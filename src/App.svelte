@@ -1,6 +1,7 @@
 <script lang="ts">
   import BootSequence from "./components/BootSequence.svelte";
   import GateLock from "./components/GateLock.svelte";
+  import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
   import Auth from "./routes/Auth.svelte";
   import Cockpit from "./routes/Cockpit.svelte";
@@ -48,6 +49,7 @@
   {/if}
 {:else}
   <div class="app-shell" data-theme="dark">
+    <DeckDock />
     {#if page === "landing"}
       <Landing />
     {:else if page === "cockpit"}
