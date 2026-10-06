@@ -15,6 +15,7 @@
   import MachinaModule from "./routes/MachinaModule.svelte";
   import StampModule from "./routes/StampModule.svelte";
   import FleetModule from "./routes/FleetModule.svelte";
+  import SentinelModule from "./routes/SentinelModule.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
 
@@ -32,6 +33,7 @@
       case "/machina":  return "machina";
       case "/stamp":    return "stamp";
       case "/fleet":    return "fleet";
+      case "/sentinel": return "sentinel";
       default:          return "landing";
     }
   });
@@ -76,6 +78,8 @@
       <StampModule />
     {:else if page === "fleet"}
       <FleetModule />
+    {:else if page === "sentinel"}
+      <SentinelModule />
     {/if}
   </div>
 {/if}
