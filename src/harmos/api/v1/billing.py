@@ -228,7 +228,6 @@ async def get_metering_breakdown(tenant: dict = Depends(require_auth)):
 # SECTION 3: SUBSCRIPTION LIFECYCLE & UPGRADES
 # ==============================================================================
 
-@router.post("/v1/billing/upgrade")
 @router.post("/billing/upgrade")
 async def upgrade_plan(body: SubscriptionUpgradeRequest, tenant: dict = Depends(require_auth)):
     """

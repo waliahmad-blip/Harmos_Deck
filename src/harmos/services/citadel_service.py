@@ -1100,6 +1100,7 @@ class PhysicalUnclonableFunction:
 
     def evaluate_challenge(self, challenge_nonce: str) -> str:
         """Evaluates PUF challenge using recovered silicon secret and HMAC-SHA384."""
+        self._crps_evaluated = getattr(self, "_crps_evaluated", 0) + 1
         noisy_sample = self._sample_sram_cells(noise_rate=0.04)
         secret = self.extractor.reconstruct(noisy_sample, self.helper_data) or self._golden_secret
         h = hmac.new(secret, challenge_nonce.encode("utf-8"), hashlib.sha384)

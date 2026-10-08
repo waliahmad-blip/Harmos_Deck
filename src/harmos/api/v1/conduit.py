@@ -891,7 +891,16 @@ async def sanitize_ingress_payload(body: IngressSanitizeRequest):
 )
 async def get_sanitizer_stats():
     """Returns cumulative metrics on screened payloads, accepted vs blocked, and violation breakdown."""
-    stats = conduit_pipeline.sanitizer.get_statistics()
+    records = conduit_pipeline.sanitizer.audit_log
+    by_level: dict = {}
+    for r in records:
+        by_level[r.violation_level] = by_level.get(r.violation_level, 0) + 1
+    stats = {
+        "total_screened": len(records),
+        "accepted": sum(1 for r in records if r.is_accepted),
+        "blocked": sum(1 for r in records if not r.is_accepted),
+        "violations_by_level": by_level,
+    }
     tot = stats.get("total_screened", 0)
     acc = stats.get("accepted", 0)
     blk = stats.get("blocked", 0)

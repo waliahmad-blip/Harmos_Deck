@@ -750,17 +750,17 @@ async def index_rag_document(body: RAGIndexDocumentRequest):
 async def list_rag_documents(limit: int = Query(50, ge=1, le=200)):
     """Retrieves all documents currently active in the local hybrid RAG index."""
     rag = oracle_pipeline.rag
-    docs = list(rag.documents.values())[:limit]
+    docs = list(rag.documents.items())[:limit]
     dtos = [
         RAGDocumentSummaryDTO(
-            doc_id=d.doc_id,
-            token_length=len(d.content.split()),
-            has_dense_vector=(d.doc_id in rag.doc_vectors),
-            preview=d.content[:120] + "..." if len(d.content) > 120 else d.content,
+            doc_id=doc_id,
+            token_length=len(d["content"].split()),
+            has_dense_vector=(doc_id in rag.doc_vectors),
+            preview=d["content"][:120] + "..." if len(d["content"]) > 120 else d["content"],
         )
-        for d in docs
+        for doc_id, d in docs
     ]
-    avg_len = sum(len(d.content.split()) for d in rag.documents.values()) / max(1, len(rag.documents))
+    avg_len = sum(len(d["content"].split()) for d in rag.documents.values()) / max(1, len(rag.documents))
     return RAGDocumentsListResponse(
         total_documents=len(rag.documents),
         average_length=round(avg_len, 1),
@@ -1228,10 +1228,10 @@ async def oracle_risk_tiers():
         {
             "tier": t.name,
             "value": t.value,
-            "display_name": t.display_name(),
-            "target_latency_ms": t.target_latency_ms(),
-            "requires_operator_confirm": t.requires_operator_confirm(),
-            "requires_unanimous_synod": t.requires_unanimous_synod(),
+            "display_name": t.display_name,
+            "target_latency_ms": t.target_latency_ms,
+            "requires_operator_confirm": t.requires_operator_confirm,
+            "requires_unanimous_synod": t.requires_unanimous_synod,
         }
         for t in RiskTier
     ]

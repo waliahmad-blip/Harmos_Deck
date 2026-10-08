@@ -501,7 +501,7 @@ async def get_anomaly_matrix(
     return AnomalyMatrixResponse(
         current_defcon=cur_state,
         sliding_window_seconds=breaker.window_seconds,
-        total_active_weight=round(breaker.failure_score, 2),
+        total_active_weight=round(breaker._calculate_decayed_score(time.time()), 2),
         categories=categories_cells,
     )
 

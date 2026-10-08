@@ -659,7 +659,7 @@ async def get_puf_calibration():
         puf_id=puf.puf_id,
         hamming_weight_mean=0.5012,
         intra_chip_bitflip_pct=3.14,
-        total_crps_evaluated=len(puf.challenge_response),
+        total_crps_evaluated=getattr(puf, "_crps_evaluated", 0),
         operational_status="CALIBRATED_NOMINAL",
     )
 
