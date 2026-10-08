@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -127,6 +128,39 @@
   let bidDepth = $derived(bids.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([o.price, prev + o.qty]); return acc; }, [] as number[][]));
   let askDepth = $derived(asks.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([o.price, prev + o.qty]); return acc; }, [] as number[][]));
   const DEPTH_MAX = 80;
+
+  // ── 13b · DEPTH WAVE hero (finalized redesign — option A) ─────────
+  // Two glowing cumulative waves collide at the spread line. The area
+  // magnitudes are the real bid/ask depth; a slow sine shimmer travels
+  // along the glow lines so the study reads alive without lying about
+  // liquidity. Unique motion vocabulary — no radar, no sweep, no chase.
+  let wavePhase = $state(0);
+
+  /** Sample the cumulative step data into a flowing wave path.
+   *  side: "bid" draws left→mid, "ask" draws mid→right. */
+  function wavePath(side: "bid" | "ask", phase: number, fill: boolean): string {
+    const steps = side === "bid" ? bidDepth : askDepth;
+    if (!steps.length) return "";
+    const X0 = 60, XM = 500, X1 = 940, BASE = 218, TOP = 26;
+    const maxQ = Math.max(...steps.map(([, q]) => q), 1);
+    const pts: string[] = [];
+    const N = 48;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      // cumulative profile: interpolate through the real step ladder
+      const f = t * (steps.length - 1);
+      const lo = Math.floor(f), hi = Math.min(steps.length - 1, lo + 1);
+      const q = steps[lo][1] + (steps[hi][1] - steps[lo][1]) * (f - lo);
+      const shimmer = Math.sin(phase + t * Math.PI * 2.2) * 4;
+      const y = BASE - (q / maxQ) * (BASE - TOP) + shimmer * (0.35 + 0.65 * t);
+      const x = side === "bid" ? X0 + t * (XM - X0) : X1 - t * (X1 - XM);
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    if (!fill) return `M ${pts.join(" L ")}`;
+    const basePts = side === "bid" ? `L ${XM},${BASE} L ${X0},${BASE} Z` : `L ${XM},${BASE} L ${X1},${BASE} Z`;
+    return `M ${pts.join(" L ")} ${basePts}`;
+  }
+
   function depthPts(steps: number[][], flip: boolean): string {
     if (!steps.length) return "";
     let pts = flip ? `100,0 ` : `0,0 `;
@@ -177,19 +211,24 @@
   // ── timers / wiring ────────────────────────────────────────────
   let timers: ReturnType<typeof setInterval>[] = [];
   let t2: ReturnType<typeof setTimeout>[] = [];
-  onMount(() => {
+  onMount(async () => {
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    void tryLoad(gateway.machina.passports, (d) => { const p = (d as { passports?: Passport[] }).passports; if (Array.isArray(p) && p.length) passports = p; }, (s) => { passSrc = s; });
-    void tryLoad(gateway.machina.channels, (d) => { const c = (d as { channels?: Channel[] }).channels; if (Array.isArray(c) && c.length) channels = c; }, (s) => { chanSrc = s; });
-    void tryLoad(gateway.machina.slas, (d) => { const s = (d as { agreements?: Sla[] }).agreements ?? (d as { slas?: Sla[] }).slas; if (Array.isArray(s) && s.length) slas = s; }, (s) => { slaSrc = s; });
-    void tryLoad(gateway.machina.orderbook, (d) => { const ob = d as { bids?: Order[]; asks?: Order[] }; if (Array.isArray(ob.bids) && ob.bids.length) bids = ob.bids; if (Array.isArray(ob.asks) && ob.asks.length) asks = ob.asks; }, (s) => { exchSrc = s; });
-    void tryLoad(gateway.machina.trades, (d) => { const t = (d as { trades?: typeof trades }).trades; if (Array.isArray(t) && t.length) trades = t; }, () => {});
+    if (await probeGateway()) {
+    void tryLoad(gateway.machina.passports, (d) => { const p = (d as { passports?: Passport[] }).passports; { const rows = keyedRows<Passport>(p, "did"); if (rows) passports = rows; } }, (s) => { passSrc = s; });
+    void tryLoad(gateway.machina.channels, (d) => { const c = (d as { channels?: Channel[] }).channels; { const rows = keyedRows<Channel>(c, "id"); if (rows) channels = rows; } }, (s) => { chanSrc = s; });
+    void tryLoad(gateway.machina.slas, (d) => { const s = (d as { agreements?: Sla[] }).agreements ?? (d as { slas?: Sla[] }).slas; { const rows = keyedRows<Sla>(s, "id"); if (rows) slas = rows; } }, (s) => { slaSrc = s; });
+    void tryLoad(gateway.machina.orderbook, (d) => { const ob = d as { bids?: Order[]; asks?: Order[] }; { const b = keyedRows<Order>(ob.bids, "owner"); if (b) bids = b; } { const a = keyedRows<Order>(ob.asks, "owner"); if (a) asks = a; } }, (s) => { exchSrc = s; });
+    void tryLoad(gateway.machina.trades, (d) => { const t = (d as { trades?: typeof trades }).trades; { const rows = keyedRows<typeof trades[number]>(t, "id"); if (rows) trades = rows; } }, () => {});
     void tryLoad(gateway.machina.networkStats, (d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; }, (s) => { netSrc = s; });
-    void tryLoad(gateway.machina.certificates, (d) => { const c = (d as { certificates?: Cert[] }).certificates; if (Array.isArray(c) && c.length) certs = c; }, (s) => { certSrc = s; });
-    void tryLoad(gateway.machina.agentTelemetry, (d) => { const a = (d as { agents?: AgentT[] }).agents; if (Array.isArray(a) && a.length) agents = a; }, (s) => { teleSrc = s; });
+    void tryLoad(gateway.machina.certificates, (d) => { const c = (d as { certificates?: Cert[] }).certificates; { const rows = keyedRows<Cert>(c, "id"); if (rows) certs = rows; } }, (s) => { certSrc = s; });
+
+    void tryLoad(gateway.machina.agentTelemetry, (d) => { const a = (d as { agents?: AgentT[] }).agents; { const rows = keyedRows<AgentT>(a, "name"); if (rows) agents = rows; } }, (s) => { teleSrc = s; });
+    }
     ready = true;
+    // depth-wave shimmer — 9fps sine phase, cheap and calm
+    timers.push(setInterval(() => { wavePhase += 0.28; }, 110));
     timers.push(setInterval(() => {
       agents = agents.map((a) => ({ ...a, lastSeen: a.lastSeen + 2, cpu: Math.max(5, Math.min(97, a.cpu + Math.floor(Math.random() * 11) - 5)) }));
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
@@ -217,6 +256,51 @@
     <div class="m-metric"><span class="mm-label mono">CHANNELS OPEN</span><span class="mm-value" style="color:{G}">{net.channels}</span><span class="mm-sub mono">off-chain lanes</span></div>
     <div class="m-metric"><span class="mm-label mono">TRADE VOLUME</span><span class="mm-value" style="color:#00e5ff">{net.volume}</span><span class="mm-sub mono">HRC this epoch</span></div>
     <div class="m-metric"><span class="mm-label mono">SLA COVERAGE</span><span class="mm-value" style="color:#a855f7">{net.sla}%</span><span class="mm-sub mono">under contract</span></div>
+  </section>
+
+  <!-- DEPTH WAVE — finalized orderbook hero (option A): two glowing
+       cumulative waves collide at the spread line. Areas are the real
+       bid/ask depth; only the glow lines shimmer. -->
+  <section class="mach-panel dw-hero" aria-label="Orderbook depth wave">
+    <div class="sp-head">
+      <div><div class="m-section-title mono">DEPTH WAVE · ORDERBOOK LIQUIDITY</div><p class="sp-sub">Cumulative bids and asks meet at the mid — live when the gateway serves the book</p></div>
+      <span class="src-chip mono" class:live={exchSrc === "LIVE"}>{exchSrc === "LIVE" ? "LIVE" : "SIM"}</span>
+    </div>
+    <div class="dw-stage">
+      <svg viewBox="0 0 1000 240" class="dw-svg" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="dw-bid-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#22c55e" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#22c55e" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="dw-ask-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ef4444" stop-opacity="0.35" />
+            <stop offset="1" stop-color="#ef4444" stop-opacity="0.02" />
+          </linearGradient>
+        </defs>
+        <path d={wavePath("bid", wavePhase, true)} fill="url(#dw-bid-fill)" />
+        <path d={wavePath("ask", wavePhase, true)} fill="url(#dw-ask-fill)" />
+        <path d={wavePath("bid", wavePhase, false)} class="dw-line dw-bid" />
+        <path d={wavePath("ask", wavePhase, false)} class="dw-line dw-ask" />
+        <line x1="500" y1="18" x2="500" y2="224" class="dw-midline" />
+      </svg>
+      <div class="dw-midchip mono"><b>MID {mid}</b><span>SPREAD {spread}</span></div>
+      <span class="dw-axis mono dw-axis-l">◀ CUMULATIVE BIDS</span>
+      <span class="dw-axis mono dw-axis-r">CUMULATIVE ASKS ▶</span>
+    </div>
+    <div class="dw-ladder mono">
+      <div class="dw-lcol">
+        {#each bids.slice(0, 3) as o, i (o.price + "-dwb" + i)}
+          <div class="dw-lrow"><span class="dw-bar bid" style="width:{Math.min(100, (o.qty / 30) * 100)}%"></span><span class="dw-px">{o.price.toFixed(1)}</span><span class="dw-qty">{o.qty}</span></div>
+        {/each}
+      </div>
+      <div class="dw-lcol ask">
+        {#each asks.slice(0, 3) as o, i (o.price + "-dwa" + i)}
+          <div class="dw-lrow"><span class="dw-qty">{o.qty}</span><span class="dw-px">{o.price.toFixed(1)}</span><span class="dw-bar ask" style="width:{Math.min(100, (o.qty / 30) * 100)}%"></span></div>
+        {/each}
+      </div>
+    </div>
+    <div class="dw-foot mono">BULLS SIZE EACH TICK · RED LINE PROFILE GIVES VISUAL SPREAD · WAVES COLLIDE AT THE MID</div>
   </section>
 
   <div class="mach-grid">
@@ -545,6 +629,30 @@
   .depth-bid { fill: rgba(34,197,94,0.18); stroke: rgba(34,197,94,0.5); stroke-width: 0.5; }
   .depth-ask { fill: rgba(239,68,68,0.14); stroke: rgba(239,68,68,0.5); stroke-width: 0.5; }
   .depth-mid { stroke: rgba(245,158,11,0.4); stroke-width: 0.4; stroke-dasharray: 2 2; }
+  /* ── DEPTH WAVE hero ───────────────────────────────────────────── */
+  .dw-hero { margin-bottom: 14px; }
+  .dw-stage { position: relative; height: 240px; }
+  .dw-svg { width: 100%; height: 100%; display: block; }
+  .dw-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .dw-bid { stroke: #22c55e; filter: drop-shadow(0 0 6px rgba(34,197,94,0.55)); }
+  .dw-ask { stroke: #ef4444; filter: drop-shadow(0 0 6px rgba(239,68,68,0.55)); }
+  .dw-midline { stroke: rgba(245,158,11,0.5); stroke-width: 1; stroke-dasharray: 5 5; }
+  .dw-midchip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: baseline; padding: 4px 12px; border: 1px solid rgba(245,158,11,0.35); border-radius: 6px; background: rgba(2,4,6,0.72); backdrop-filter: blur(6px); font-size: 10px; color: #fbbf24; }
+  .dw-midchip span { color: rgba(168,200,240,0.6); font-size: 9px; }
+  .dw-axis { position: absolute; bottom: 8px; font-size: 7.5px; letter-spacing: 0.22em; color: rgba(122,160,210,0.45); }
+  .dw-axis-l { left: 14px; } .dw-axis-r { right: 14px; }
+  .dw-ladder { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+  .dw-lrow { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; font-size: 10px; color: rgba(232,236,241,0.85); overflow: hidden; }
+  .dw-lcol.ask .dw-lrow { text-align: right; }
+  .dw-bar { position: absolute; top: 0; bottom: 0; opacity: 0.14; }
+  .dw-bar.bid { right: 0; background: #22c55e; }
+  .dw-bar.ask { left: 0; background: #ef4444; }
+  .dw-px { color: #fbbf24; }
+  .dw-foot { margin-top: 10px; font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.35); text-align: center; }
+  @media (max-width: 720px) {
+    .dw-stage { height: 170px; }
+    .dw-ladder { grid-template-columns: 1fr; gap: 6px; }
+  }
   .ob-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .ob-side-sel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .side-btn { background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.25); color: #22c55e; font-size: 8px; letter-spacing: 0.12em; border-radius: 7px; padding: 7px; cursor: pointer; }

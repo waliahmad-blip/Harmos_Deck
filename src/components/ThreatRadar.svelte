@@ -40,7 +40,7 @@
 </div>
 
 <style>
-  .threat-radar { width: 240px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .threat-radar { width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
   .sweep-stage { position: relative; width: 180px; height: 180px; margin: 0 auto; border-radius: 50%; border: 1px solid rgba(122,160,210,0.14); background: radial-gradient(circle, rgba(0,229,255,0.03) 0%, transparent 70%); }
   .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; border: 1px dashed rgba(122,160,210,0.12); }
   .r-1 { width: 33%; height: 33%; }
@@ -69,6 +69,5 @@
   .b-mark.b-alert { background: var(--alert); box-shadow: 0 0 4px var(--alert); }
   .b-label { color: var(--ink-dim); }
 
-  @media (max-width: 1199px) { .threat-radar { display: none; } }
   @media (prefers-reduced-motion: reduce) { .sweep-wedge { animation: none; } .blip { animation: none; opacity: 0.85; } }
 </style>

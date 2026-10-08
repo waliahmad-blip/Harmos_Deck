@@ -5,7 +5,10 @@
   const BEATS = [
     { kicker:"SEALED SOVEREIGNS", title:"Three Minds. One Will.", body:"Harmos, Noorix, and Aegis converge to form a unified intelligence layer. Each sovereign brings unique capability — engineering, intelligence, and vigilance — bound together by cryptographic consensus.", accent:"cyan" },
     { kicker:"POST-QUANTUM SECURE", title:"Attested. Verified. Immutable.", body:"Every computation runs inside a TEE enclave with SEV-SNP attestation. ML-DSA-87 signatures anchor every decision to the ledger. Your data never leaves the sovereign boundary.", accent:"violet" },
-    { kicker:"SOVEREIGN AI INFRASTRUCTURE", title:"Command Your Intelligence.", body:"Inside the Q-Deck: twelve sovereign modules govern, create, secure, and orchestrate. Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. All linked by live telemetry and quantum trust.", accent:"amber" },
+    { kicker:"SOVEREIGN AI INFRASTRUCTURE", title:"Command Your Intelligence.", body:"Inside the Q-Deck, twelve sovereign modules act as one: Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. All linked by live telemetry and quantum trust.", accent:"amber" },
+    { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action crosses the conclave and returns a sealed receipt — ML-DSA-87 signed, Merkle-anchored into the Chronicle ledger. Inclusion proofs let anyone verify any act, forever. Trust is not promised. It is provable.", accent:"cyan" },
+    { kicker:"THE MACHINE ECONOMY", title:"Agents Pay. Agents Earn.", body:"Machina meters autonomous work in credits: threshold escrows hold funds until the quorum signs, payment channels stream micro-settlements, and the fleet bids on orders in the open book. Machines settle with machines — no invoices, no chargebacks.", accent:"amber" },
+    { kicker:"SOVEREIGN TRUST LAYER", title:"Trust, Sold as a Product.", body:"Verdict checks any counterparty before you deal — free. Custodian escrows real funds behind 3-of-4 proofs. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API.", accent:"violet" },
     { kicker:"LEVEL 5 ACCESS", title:"Initialize Your Session.", body:"The cryptographic boundary is sealed. Twenty-five operators are online. Consensus is aligned across three sovereigns. You are cleared to enter the Quantum Deck.", accent:"white" },
   ];
 
@@ -235,7 +238,7 @@
               <p class="b-body">{BEATS[beat].body}</p>
             </div>
             {#if beat===2}
-              <div class="module-preview">{#each MODULES as mod,i}<div class="mp-item" class:lit={modulesLit>i} style="--mp-color:{mod.color}"><span class="mono mp-id">{mod.id}</span><span class="mono mp-name">{mod.name}</span></div>{/each}</div>
+              <div class="module-preview">{#each MODULES as mod,i}<div class="mp-item" class:lit={modulesLit>i} style="--mp-color:{mod.color};--chase-delay:{i*0.45}s"><span class="mono mp-id">{mod.id}</span><span class="mono mp-name">{mod.name}</span></div>{/each}</div>
             {/if}
           </div>
           <div class="b-actions">
@@ -491,7 +494,7 @@
   .c-tr { top: 12px; right: 12px; transform: rotate(90deg); } .c-bl { bottom: 12px; left: 12px; transform: rotate(270deg); } .c-br { bottom: 12px; right: 12px; transform: rotate(180deg); }
   .boot-vlabel { position: absolute; right: 12px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 7px; letter-spacing: 0.35em; color: rgba(122,160,210,0.15); pointer-events: none; z-index: 3; }
 
-  .boot-inner { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px; min-height: 0; }
+  .boot-inner { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px; min-height: 0; overflow-y: auto; }
   .b-stage { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; }
   .logo-zone { position: relative; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; }
   .logo-zone.lit { animation: logo-bloom 2.5s ease both; }
@@ -538,8 +541,26 @@
   .b-body { font-size: clamp(11px, 1.2vw, 13px); color: rgba(168,200,240,0.55); line-height: 1.6; max-width: 400px; margin: 0 auto; }
   .module-preview { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 14px; }
   .mp-item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px 8px; background: rgba(0,0,0,0.25); border: 1px solid rgba(122,160,210,0.06); border-radius: 6px; opacity: 0.35; transition: all 0.4s; min-width: 50px; }
-  .mp-item.lit { opacity: 1; border-color: var(--mp-color); box-shadow: 0 0 10px var(--mp-color); }
+  .mp-item.lit { opacity: 1; animation: mp-chase 3.6s ease-in-out infinite; animation-delay: var(--chase-delay, 0s); }
+  /* mp-chase — a single glow travels chip to chip, left to right, in a
+     loop (one-by-one ignition, never all at once). Unique to the boot
+     story: no other surface in the project uses a traveling accent glow. */
+  @keyframes mp-chase {
+    0%, 100% { border-color: rgba(122,160,210,0.14); box-shadow: none; }
+    5% { border-color: var(--mp-color); box-shadow: 0 0 14px var(--mp-color), inset 0 0 6px color-mix(in srgb, var(--mp-color) 25%, transparent); }
+    13% { border-color: rgba(122,160,210,0.14); box-shadow: none; }
+  }
   .mp-id { font-size: 11px; color: var(--mp-color); } .mp-name { font-size: 6px; color: rgba(122,160,210,0.4); }
+
+  /* short viewports: keep the tray, chips and body from colliding */
+  @media (max-height: 820px) {
+    .logo-zone { width: 110px; height: 110px; }
+    .b-title { font-size: clamp(18px, 2.4vw, 26px); margin-bottom: 8px; }
+    .b-body { font-size: 11px; line-height: 1.45; }
+    .module-preview { margin-top: 8px; }
+    .b-actions { margin-top: 8px; }
+    .b-kicker { margin-bottom: 6px; }
+  }
 
   .b-actions { margin-top: 14px; flex-shrink: 0; }
   .cta-glass { position: relative; background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.2); border-radius: 8px; padding: 10px 28px; color: #00e5ff; font-size: 11px; letter-spacing: 0.2em; cursor: pointer; overflow: hidden; transition: all 0.3s; }

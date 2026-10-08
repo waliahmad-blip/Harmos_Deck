@@ -46,8 +46,8 @@
     try {
       const d = await gateway.studio.agents() as Record<string, unknown>;
       const list = (d.agents ?? d.data ?? []) as Record<string, unknown>[];
-      agents = list.map((a) => ({
-        id: String(a.id ?? a.agent_id ?? "?"),
+      agents = list.map((a, i) => ({
+        id: String(a.id ?? a.agent_id ?? i),
         name: String(a.name ?? "AGENT"),
         tier: String(a.tier ?? a.risk_level ?? "T1"),
         model: String(a.model ?? a.model_name ?? "llm"),
@@ -110,11 +110,13 @@
     templatesLoading = true;
     try {
       const d = await api.request<Record<string, unknown>>("/v1/studio/templates");
-      const list = (d.templates ?? []) as Record<string, unknown>[];
-      templates = list.map((t) => ({
-        id: String(t.id ?? "?"), name: String(t.name ?? "?"),
+      const list = (d.templates ?? d.presets ?? []) as Record<string, unknown>[];
+      templates = list.map((t, i) => ({
+        id: String(t.id ?? t.callsign ?? t.name ?? i), name: String(t.name ?? "?"),
         tier: String(t.tier ?? "T1"), description: String(t.description ?? ""),
-        preset_tools: (t.preset_tools ?? t.tools ?? []) as string[],
+        preset_tools: ((t.preset_tools ?? t.tools ??
+          (Array.isArray(t.default_tools) ? (t.default_tools as Record<string, unknown>[]).map((x) => String(x.name ?? x)) : [])
+        ) as string[]),
       }));
     } catch { templates = []; }
     finally { templatesLoading = false; }
@@ -130,9 +132,10 @@
     try {
       const d = await gateway.studio.guardrailPresets() as Record<string, unknown>;
       const list = (d.presets ?? d.guardrails ?? []) as Record<string, unknown>[];
-      guardrails = list.map((g) => ({
-        id: String(g.id ?? "?"), name: String(g.name ?? "?"),
-        framework: String(g.framework ?? "?"), rules: Number(g.rules ?? g.rule_count ?? 0),
+      guardrails = list.map((g, i) => ({
+        id: String(g.id ?? g.name ?? i), name: String(g.name ?? "?"),
+        framework: String(g.framework ?? "SOVEREIGN"),
+        rules: Array.isArray(g.rules) ? g.rules.length : Number(g.rule_count ?? 0),
         description: String(g.description ?? ""),
       }));
     } catch { guardrails = []; }
@@ -376,7 +379,7 @@
      DATA: studio.agents (GET) · studio.createAgent (POST) · studio.execute
      STATE: loading→skeleton · live→real agents · offline→honest empty
      ROUTE: #/studio · ESC returns to cockpit · keyboard operable
-     ═════════════════════════════════════════════════════════════════ -->
+     ─────────────────────────────────────────────────────────────────
   STUDIO AGENT LIFECYCLE (what the operator does here)
        1. BROWSE: the grid shows every registered agent from the gateway
        2. CREATE: the form POSTs to /v1/studio/agents → new agent appears
@@ -494,3 +497,4 @@
      Three sovereigns rose. The quorum formed. The builder ships.     FINAL AUDIT: 6 surfaces · 3 LIVE routes · 3 SPEC pre-wired · build clean.
      Component: Studio · Phase: 12 · Status: SHIPPED · 500-line law: held.
      Agent lifecycle: browse → create → execute → verify — all one page.
+     ═════════════════════════════════════════════════════════════════ -->

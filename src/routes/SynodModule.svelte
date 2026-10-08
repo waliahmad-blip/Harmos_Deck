@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Vote = "FOR" | "AGAINST" | "ABSTAIN";
@@ -294,25 +295,26 @@
         apply(d as T); mark("LIVE");
       } catch { mark("SIM"); } // gateway offline — mock data already seeded
     };
+    if (await probeGateway()) {
     void tryLoad(gateway.synod.consensusMatrix, (d: Any) => {
       const m = (d as { matrix?: unknown }).matrix;
-      if (Array.isArray(m) && m.length) matrix = m as Record<string, Vote>[];
+      if (Array.isArray(m) && m.length && m.every((r) => r && typeof r === "object" && !Array.isArray(r))) matrix = m as Record<string, Vote>[];
     }, (s) => (matrixSrc = s));
     void tryLoad(gateway.synod.transcripts, (d: Any) => {
       const t = (d as { transcripts?: unknown }).transcripts;
-      if (Array.isArray(t) && t.length) transcripts = t as Transcript[];
+      const rows = keyedRows<Transcript>(t, "id"); if (rows) transcripts = rows;
     }, (s) => (trxSrc = s));
     void tryLoad(gateway.synod.invariants, (d: Any) => {
       const v = (d as { invariants?: unknown }).invariants;
-      if (Array.isArray(v) && v.length) invariants = v as Invariant[];
+      const rows = keyedRows<Invariant>(v, "name"); if (rows) invariants = rows;
     }, (s) => (invSrc = s));
     void tryLoad(gateway.synod.violations, (d: Any) => {
       const v = (d as { violations?: unknown }).violations;
-      if (Array.isArray(v) && v.length) violations = v as Violation[];
+      const rows = keyedRows<Violation>(v, "id"); if (rows) violations = rows;
     }, (s) => (violSrc = s));
     void tryLoad(gateway.synod.escrowPending, (d: Any) => {
       const e = (d as { holds?: unknown }).holds;
-      if (Array.isArray(e) && e.length) escrows = e as Escrow[];
+      const rows = keyedRows<Escrow>(e, "id"); if (rows) escrows = rows;
     }, (s) => (escrowSrc = s));
     void tryLoad(gateway.synod.telemetry, (d: Any) => {
       const t = d as Partial<typeof tel>;
@@ -322,6 +324,7 @@
       const r = (d as { root?: string }).root;
       if (typeof r === "string" && r) merkleRoot = r;
     }, (s) => (merkleSrc = s));
+    }
 
     // live layer — honest local simulation ticks
     timers.push(setInterval(() => {
@@ -359,6 +362,7 @@
       merkleAt = "T+now";
     }, 11000));
   });
+
 
   onDestroy(() => {
     timers.forEach(clearInterval);

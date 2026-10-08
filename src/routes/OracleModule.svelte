@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -294,14 +295,20 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
+    if (await probeGateway()) {
     void tryLoad(gateway.oracle.telemetry, (d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") tel = { ...tel, ...t }; }, (s) => (telSrc = s));
-    void tryLoad(gateway.oracle.riskTiers, (d) => { const t = (d as { tiers?: Tier[] }).tiers; if (Array.isArray(t) && t.length) tiers = t; }, (s) => (tiersSrc = s));
+    void tryLoad(gateway.oracle.riskTiers, (d) => { const t = (d as { tiers?: Tier[] }).tiers; { const rows = keyedRows<Tier>(t, "id"); if (rows) tiers = rows; } }, (s) => (tiersSrc = s));
     void tryLoad(gateway.oracle.topology, () => {}, (s) => (topoSrc = s));
-    void tryLoad(gateway.oracle.pagerank, (d) => { const r = (d as { ranks?: typeof pr }).ranks; if (Array.isArray(r) && r.length) pr = r; }, () => {});
-    void tryLoad(gateway.oracle.ragDocuments, (d) => { const c = (d as { chunks?: Chunk[] }).chunks; if (Array.isArray(c) && c.length) chunks = c; }, () => {});
+    void tryLoad(gateway.oracle.pagerank, (d) => {
+      const payload = d as { ranks?: typeof pr; top_nodes?: { node_id: string; score: number }[] };
+      const r = payload.ranks ?? payload.top_nodes?.map((n) => ({ label: n.node_id, score: n.score }));
+      { const rows = keyedRows<{ label: string; score: number }>(r, "label"); if (rows) pr = rows; }
+    }, () => {});
+    void tryLoad(gateway.oracle.ragDocuments, (d) => { const c = (d as { chunks?: Chunk[] }).chunks; { const rows = keyedRows<Chunk>(c, "id"); if (rows) chunks = rows; } }, () => {});
     void tryLoad(gateway.oracle.cache, (d) => { const c = d as Partial<typeof cache>; if (typeof c.hit === "number") cache = { ...cache, ...c }; }, (s) => (cacheSrc = s));
-    void tryLoad(gateway.oracle.subsystems, (d) => { const v = (d as { subsystems?: typeof subsys }).subsystems; if (Array.isArray(v) && v.length) subsys = v; }, (s) => (subsysSrc = s));
+    void tryLoad(gateway.oracle.subsystems, (d) => { const v = (d as { subsystems?: typeof subsys }).subsystems; { const rows = keyedRows<typeof subsys[number]>(v, "name"); if (rows) subsys = rows; } }, (s) => (subsysSrc = s));
     void tryLoad(gateway.oracle.health, (d) => { const h = d as Partial<typeof oracleHealth>; if (typeof h.status === "string") oracleHealth = { ...oracleHealth, ...h }; }, (s) => (healthSrc = s));
+    }
 
     timers.push(setInterval(() => {
       tel = { rpm: Math.round(1100 + Math.random() * 200), latency: Math.round(38 + Math.random() * 9), errRate: Math.round((0.2 + Math.random() * 0.25) * 100) / 100, conns: 90 + Math.floor(Math.random() * 14) };
@@ -314,6 +321,7 @@
       beliefs = beliefs.map((b) => ({ ...b, conf: Math.max(0.02, Math.min(0.9, b.conf + (Math.random() - 0.5) * 0.04)) }));
     }, 3000));
   });
+
 
   onDestroy(() => {
     timers.forEach(clearInterval);
@@ -329,7 +337,7 @@
     <h1 class="m-title font-display">ORACLE</h1>
     <p class="m-desc">The epistemic risk engine. Every payload is classified into a risk tier, routed inside a zero-egress sandbox, and scored for belief quality — confidence, entropy, divergence, drift. Twenty-six instrument panels below.</p>
     <div class="m-endpoints mono" aria-hidden="true">
-      <span>POST /v1/oracle/route</span><span>POST /v1/oracle/epistemic-score</span><span>GET /v1/oracle/kg/pagerank</span><span>POST /v1/oracle/drift-scan</span>
+      <span>POST /v1/oracle/route</span><span>POST /v1/oracle/epistemic-score</span><span>POST /v1/oracle/kg/pagerank</span><span>POST /v1/oracle/drift-scan</span>
     </div>
   </header>
 
@@ -692,7 +700,7 @@
 
       <!-- 10 · PAGERANK VIEW -->
       <section class="ora-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">10 · PAGERANK VIEW</div><p class="sp-sub">GET /v1/oracle/kg/pagerank</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">10 · PAGERANK VIEW</div><p class="sp-sub">POST /v1/oracle/kg/pagerank</p></div></div>
         <div class="pr-list">
           {#each pr as r, i (r.label)}
             <div class="pr-row">

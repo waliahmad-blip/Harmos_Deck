@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -205,13 +206,16 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
+    if (await probeGateway()) {
     void tryLoad(gateway.genesis.engineStats, (d) => { const e = d as Partial<typeof engine>; if (typeof e.active === "number") engine = { ...engine, ...e }; }, (s) => (engineSrc = s));
-    void tryLoad(gateway.genesis.sandboxes, (d) => { const s2 = (d as { sandboxes?: Sbx[] }).sandboxes; if (Array.isArray(s2) && s2.length) sbxes = s2; }, (s) => (sbxSrc = s));
-    void tryLoad(gateway.genesis.manifests, (d) => { const m = (d as { manifests?: Manifest[] }).manifests; if (Array.isArray(m) && m.length) manifests = m; }, (s) => (manSrc = s));
-    void tryLoad(gateway.genesis.memoryStats, (d) => { const m = (d as { stats?: typeof memStats }).stats; if (Array.isArray(m) && m.length) memStats = m; }, () => {});
-    void tryLoad(gateway.genesis.syscalls, (d) => { const c = (d as { syscalls?: typeof syscalls }).syscalls; if (Array.isArray(c) && c.length) syscalls = c; }, () => {});
-    void tryLoad(gateway.genesis.policyTemplates, (d) => { const t = (d as { templates?: typeof templates }).templates; if (Array.isArray(t) && t.length) templates = t; }, () => {});
-    void tryLoad(gateway.genesis.benchmark, (d) => { const b = (d as { results?: typeof bench }).results; if (Array.isArray(b) && b.length) bench = b; }, (s) => (benchSrc = s));
+    void tryLoad(gateway.genesis.sandboxes, (d) => { const s2 = (d as { sandboxes?: Sbx[] }).sandboxes; { const rows = keyedRows<Sbx>(s2, "id"); if (rows) sbxes = rows; } }, (s) => (sbxSrc = s));
+    void tryLoad(gateway.genesis.manifests, (d) => { const m = (d as { manifests?: Manifest[] }).manifests; { const rows = keyedRows<Manifest>(m, "id"); if (rows) manifests = rows; } }, (s) => (manSrc = s));
+    void tryLoad(gateway.genesis.memoryStats, (d) => { const m = (d as { stats?: typeof memStats }).stats; { const rows = keyedRows<typeof memStats[number]>(m, "pages"); if (rows) memStats = rows; } }, () => {});
+    void tryLoad(gateway.genesis.syscalls, (d) => { const c = (d as { syscalls?: typeof syscalls }).syscalls; { const rows = keyedRows<typeof syscalls[number]>(c, "name"); if (rows) syscalls = rows; } }, () => {});
+    void tryLoad(gateway.genesis.policyTemplates, (d) => { const t = (d as { templates?: typeof templates }).templates; { const rows = keyedRows<typeof templates[number]>(t, "name"); if (rows) templates = rows; } }, () => {});
+
+    void tryLoad(gateway.genesis.benchmark, (d) => { const b = (d as { results?: typeof bench }).results; { const rows = keyedRows<typeof bench[number]>(b, "name"); if (rows) bench = rows; } }, (s) => (benchSrc = s));
+    }
 
     timers.push(setInterval(() => {
       sbxes = sbxes.map((s2) => s2.status === "RUNNING" ? { ...s2, fuel: Math.max(0, s2.fuel - (Math.random() < 0.3 ? 1 : 0)) } : s2);

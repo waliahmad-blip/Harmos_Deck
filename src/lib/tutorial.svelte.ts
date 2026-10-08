@@ -13,37 +13,52 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='topbar']",
     title: "COMMAND BAR",
-    body: "Gateway uplink status, live latency, and system controls live here. The dot color tells you if the :8002 gateway is LIVE (green) or in SIMULATED FEED (amber).",
+    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon opens this tour anytime. The dot tells you if the :8002 gateway is LIVE (green) or in SIMULATED FEED (amber).",
   },
   {
     target: "[data-tour='rail-left']",
     title: "LEFT RAIL — DEFENSE STACK",
-    body: "GENESIS, ORACLE, CITADEL, CORE, SENTINEL — the five protective modules. Every rail card has a FOCUS button that expands it full-width. Click any panel title for a 'what am I looking at' hint.",
+    body: "GENESIS, ORACLE, CITADEL, CORE, SENTINEL — the protective modules. Click any card to open its full module page. The FOCUS button expands a card full-width instead.",
   },
   {
-    target: "[data-tour='map']",
-    title: "REALM THEATER",
-    body: "Your global operations map. DRAG to orbit, SCROLL to zoom. Green pins are gateways, amber pins are escrow vaults, and the orbiting triad is the SYNOD QUORUM (2-of-3 votes, Aegis veto).",
+    target: ".chamber-root",
+    title: "SOVEREIGN CHAMBER",
+    body: "The deliberation core. Choose a scenario tile — PAY AN INVOICE, VERIFY A CONTRACT, MINT A PASSPORT, AUDIT THE LEDGER, CONTAIN A THREAT — or type a command, then SUMMON CONCLAVE to run the 5-agent pipeline: Worker → Red Team → Compliance → Reality Checker → Arbiter.",
+  },
+  {
+    target: "[data-tour='dock']",
+    title: "MODULE DOCK — ALL 12 FEATURES",
+    body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
+  },
+  {
+    target: "[data-tour='widgets']",
+    title: "DECK WIDGETS",
+    body: "THREAT RADAR sweeps for probes and containment. CONSENSUS ORBITAL shows the Synod quorum as a living orbit. RECEIPT STREAM is the Merkle-sealed audit trail, sealing in real time.",
   },
   {
     target: "[data-tour='rail-right']",
     title: "RIGHT RAIL — PROTOCOL STACK",
-    body: "STAMP (twin missions Initiation→Validation→Execution→Settlement), SYNOD (live quorum votes), CHRONICLE (Merkle audit trail), CONDUIT (p2p mesh), REALM (fleet telemetry).",
+    body: "STAMP (twin missions), SYNOD (live quorum votes), CHRONICLE (Merkle audit trail), CONDUIT (p2p mesh), REALM (fleet telemetry) — same click-to-open contract as the left rail.",
   },
   {
-    target: "[data-tour='console']",
-    title: "CONCLAVE CONSOLE",
-    body: "The verification core: submit an evaluate request and watch the 5-agent pipeline (Worker → Red Team → Compliance → Reality Checker → Arbiter) issue a signed receipt. HITL escrow items land here for approval.",
+    target: "[data-tour='telemetry']",
+    title: "RAIL TELEMETRY + FLOWS",
+    body: "RAIL TELEMETRY aggregates defense and protocol vitals on 15s pulls. Below them: VERDICT FEED (latest Synod rulings) on the left, ECONOMY FLOW (credits, pool epoch, channel volume) on the right.",
+  },
+  {
+    target: "[data-tour='ops']",
+    title: "ACTIVE OPERATIONS",
+    body: "Every in-flight operation across the mesh — escrows awaiting signatures, open payment channels, fleet dispatches, sealed verifications — plus the 24h throughput histogram at the panel floor.",
   },
   {
     target: "[data-tour='deck']",
     title: "SYSTEM DECK",
-    body: "One of your 12 Q-Deck surfaces. OPERATOR (sessions, API keys, MFA) · LEDGER (usage, credits, staking) · MACHINE ECONOMY (passports, channels, orderbook) · CHANNELS (websocket health, active alerts).",
+    body: "OPERATOR (sessions, API keys, MFA) · LEDGER (usage, credits, staking) · MACHINE ECONOMY (passports, channels, orderbook) · CHANNELS (websocket health, alerts). Click a cell to open its full popup — ESC closes.",
   },
   {
     target: "[data-tour='ticker']",
     title: "LIVE TELEMETRY",
-    body: "Blueprint-verified tokens only: ORACLE_SYNC_OK, CITADEL_ACTIVE, CORE_UPTIME, CHRONICLE_LOG, LATENCY. When the gateway is offline this stream runs in simulation mode.",
+    body: "Blueprint-verified tokens only: ORACLE_SYNC_OK, CITADEL_ACTIVE, CORE_UPTIME, CHRONICLE_LOG, LATENCY. When the gateway is offline this stream runs in simulation mode. Tour complete — press 1–0 to jump modules, Ctrl K for commands.",
   },
 ];
 

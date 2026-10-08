@@ -42,7 +42,7 @@
 </article>
 
 <style>
-  .receipt-stream { width: 280px; padding: 12px 14px; display: flex; flex-direction: column; }
+  .receipt-stream { width: 100%; padding: 12px 14px; display: flex; flex-direction: column; }
   .r-scroll {
     position: relative;
     display: flex;
@@ -92,7 +92,6 @@
   .r-status.s-pending { color: var(--amber); background: var(--amber-dim); border-color: rgba(255, 176, 0, 0.35); }
   .r-status.s-breach  { color: var(--alert); background: var(--alert-dim); border-color: rgba(255, 77, 94, 0.4); }
 
-  @media (max-width: 1199px) { .receipt-stream { display: none; } }
   @media (max-width: 767px) {
     .receipt-stream { width: 100%; max-width: 100%; }
     .r-scroll { max-height: 160px; }

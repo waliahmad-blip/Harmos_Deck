@@ -44,17 +44,48 @@
       duties: ["Threat defense", "Enclave attestation", "Quorum veto"], weight: 23 },
   ];
 
-  // ── MODULE ORBIT — the eight sovereign modules, one tap from here.
+  // ── MODULE ORBIT — every sovereign surface, one tap from here.
+  //    SENTINEL / STUDIO / EXPLORER restored: the orbit is the complete
+  //    feature map, not a subset — eleven destinations, zero hidden pages.
   interface Orb { id: string; name: string; color: string; tag: string }
   const ORBIT: Orb[] = [
-    { id: "synod",   name: "SYNOD",   color: "#00e5ff", tag: "GOVERNANCE" },
-    { id: "oracle",  name: "ORACLE",  color: "#a855f7", tag: "INTELLIGENCE" },
-    { id: "genesis", name: "GENESIS", color: "#f59e0b", tag: "CREATION" },
-    { id: "citadel", name: "CITADEL", color: "#00e5ff", tag: "SECURITY" },
-    { id: "conduit", name: "CONDUIT", color: "#a855f7", tag: "TRANSPORT" },
-    { id: "machina", name: "MACHINA", color: "#f59e0b", tag: "ECONOMY" },
-    { id: "stamp",   name: "STAMP",   color: "#00e5ff", tag: "ATTESTATION" },
-    { id: "fleet",   name: "FLEET",   color: "#a855f7", tag: "EXECUTION" },
+    { id: "synod",    name: "SYNOD",    color: "#00e5ff", tag: "GOVERNANCE" },
+    { id: "oracle",   name: "ORACLE",   color: "#a855f7", tag: "INTELLIGENCE" },
+    { id: "genesis",  name: "GENESIS",  color: "#f59e0b", tag: "CREATION" },
+    { id: "citadel",  name: "CITADEL",  color: "#00e5ff", tag: "SECURITY" },
+    { id: "conduit",  name: "CONDUIT",  color: "#a855f7", tag: "TRANSPORT" },
+    { id: "machina",  name: "MACHINA",  color: "#f59e0b", tag: "ECONOMY" },
+    { id: "stamp",    name: "STAMP",    color: "#00e5ff", tag: "ATTESTATION" },
+    { id: "fleet",    name: "FLEET",    color: "#a855f7", tag: "EXECUTION" },
+    { id: "sentinel", name: "SENTINEL", color: "#ef4444", tag: "DEFENSE" },
+    { id: "studio",   name: "STUDIO",   color: "#22c55e", tag: "BUILD" },
+    { id: "explorer", name: "EXPLORER", color: "#67e8f9", tag: "INSPECT" },
+  ];
+
+  // ── SOVEREIGN TRUST LAYER — the four consumer tiers (final names).
+  //    VERDICT is free and ships first; CUSTODIAN rides the existing
+  //    conclave/stamp escrow rails through a licensed partner (HARMOS
+  //    never touches funds); HERALD and AGORA are SIM until their
+  //    backend modules land — every card carries its honest chip.
+  interface Tier { name: string; sigil: string; color: string; glow: string;
+    tag: string; duties: string[]; price: string; priceTone: "free" | "deal" | "sim" }
+  const TIERS: Tier[] = [
+    { name: "VERDICT", sigil: "M12 3 L21 8 V16 L12 21 L3 16 V8 Z M12 8 V13 M8.5 10.5 L15.5 10.5", color: "#00e5ff", glow: "rgba(0,229,255,0.35)",
+      tag: "PRE-DEAL TRUST CHECK",
+      duties: ["Counterparty risk verdict in seconds", "Merkle-sealed report receipt", "No signup · no funds touched"],
+      price: "FREE", priceTone: "free" },
+    { name: "CUSTODIAN", sigil: "M12 3 L20 7 V12 C20 17 16.5 20 12 21 C7.5 20 4 17 4 12 V7 Z M12 8 V16 M8 12 H16", color: "#f59e0b", glow: "rgba(245,158,11,0.35)",
+      tag: "ESCROW PROOF LAYER",
+      duties: ["3-of-4 threshold escrow proof", "Licensed partner holds funds — never us", "Dispute arbitration trail, sealed"],
+      price: "1–2% PER DEAL", priceTone: "deal" },
+    { name: "HERALD", sigil: "M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z", color: "#a855f7", glow: "rgba(168,85,247,0.35)",
+      tag: "PORTABLE TRUST PASSPORT",
+      duties: ["Your verified history travels with you", "DID-bound, ML-DSA-87 signed", "Revocable · zkML attestations"],
+      price: "SUBSCRIPTION · SIM", priceTone: "sim" },
+    { name: "AGORA", sigil: "M4 7 H20 M4 12 H20 M4 17 H20 M12 4 V20", color: "#22c55e", glow: "rgba(34,197,94,0.35)",
+      tag: "MARKETPLACE TRUST API",
+      duties: ["Trust scores for listing platforms", "Verdict + Custodian rails as an API", "Built for zameen/pakwheels-class markets"],
+      price: "B2B API · SIM", priceTone: "sim" },
   ];
 </script>
 
@@ -130,6 +161,30 @@
     {/each}
   </section>
 
+  <!-- SOVEREIGN TRUST LAYER — the consumer tiers -->
+  <section class="tiers" aria-label="sovereign trust layer">
+    <span class="tiers-title mono">SOVEREIGN TRUST LAYER · CONSUMER TIERS</span>
+    <div class="tiers-row">
+      {#each TIERS as t (t.name)}
+        <article class="tier-card" style="--tc:{t.color}; --tg:{t.glow}">
+          <div class="tier-head">
+            <svg viewBox="0 0 24 24" class="tier-sigil" aria-hidden="true">
+              <path d={t.sigil} fill="none" stroke={t.color} stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+            </svg>
+            <div class="tier-ids">
+              <span class="tier-name font-display">{t.name}</span>
+              <span class="tier-tag mono">{t.tag}</span>
+            </div>
+            <span class="tier-price mono" class:tp-free={t.priceTone === "free"} class:tp-deal={t.priceTone === "deal"} class:tp-sim={t.priceTone === "sim"}>{t.price}</span>
+          </div>
+          <ul class="tier-duties">
+            {#each t.duties as d (d)}<li class="mono">{d}</li>{/each}
+          </ul>
+        </article>
+      {/each}
+    </div>
+  </section>
+
   <!-- LIVE STATUS STRIP -->
   <section class="status-strip" aria-label="live system status">
     <div class="cell"><span class="c-label mono">GATEWAY</span><span class="c-val mono" data-tone={summary.tone}>{summary.short}</span></div>
@@ -166,7 +221,9 @@
 </div>
 
 <style>
-  .landing { position: relative; min-height: 100vh; background: #020406; color: #e8ecf1; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4vh, 26px); padding: 18px clamp(16px, 4vw, 56px) 14px; z-index: 0; }
+  /* overflow-x only — the trust-tier section grows the page and the page
+     scrolls; vertical clipping would amputate it (v6 dead-space law). */
+  .landing { position: relative; min-height: 100vh; background: #020406; color: #e8ecf1; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; gap: clamp(14px, 2.4vh, 26px); padding: 18px clamp(16px, 4vw, 56px) 14px; z-index: 0; }
 
   /* ── ambient ─────────────────────────────────────────────── */
   .aurora { position: fixed; inset: -20%; pointer-events: none; z-index: 0; filter: blur(90px); background:
@@ -240,6 +297,25 @@
   .sov-weight span { font-size: 6.5px; letter-spacing: 0.14em; color: rgba(122,160,210,0.45); }
   .sov-status { font-size: 7px; letter-spacing: 0.18em; }
 
+  /* ── trust tiers ─────────────────────────────────────────── */
+  .tiers { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+  .tiers-title { font-size: 7px; letter-spacing: 0.3em; color: rgba(122,160,210,0.35); }
+  .tiers-row { display: grid; grid-template-columns: repeat(4, minmax(0, 260px)); gap: 12px; justify-content: center; width: 100%; max-width: 1120px; }
+  .tier-card { --tc: #00e5ff; --tg: rgba(0,229,255,0.3); border-radius: 13px; padding: 13px 15px; background: rgba(8,12,18,0.6); backdrop-filter: blur(14px); border: 1px solid rgba(122,160,210,0.1); border-top: 2px solid var(--tc); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 6px 18px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 9px; transition: transform 0.25s ease, box-shadow 0.25s ease; }
+  .tier-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 10px 26px rgba(0,0,0,0.4), 0 0 22px var(--tg); }
+  .tier-head { display: flex; align-items: center; gap: 9px; }
+  .tier-sigil { width: 28px; height: 28px; flex-shrink: 0; filter: drop-shadow(0 0 6px var(--tg)); }
+  .tier-ids { flex: 1; min-width: 0; }
+  .tier-name { font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; display: block; color: var(--tc); }
+  .tier-tag { font-size: 6px; letter-spacing: 0.2em; color: rgba(122,160,210,0.5); display: block; margin-top: 2px; }
+  .tier-price { font-size: 6.5px; letter-spacing: 0.12em; padding: 3px 8px; border-radius: 4px; border: 1px solid; white-space: nowrap; }
+  .tp-free { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.08); }
+  .tp-deal { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); }
+  .tp-sim  { color: rgba(122,160,210,0.7); border-color: rgba(122,160,210,0.3); background: rgba(122,160,210,0.06); }
+  .tier-duties { list-style: none; display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 7px 0 0; border-top: 1px solid rgba(122,160,210,0.07); }
+  .tier-duties li { font-size: 8px; color: rgba(168,200,240,0.6); padding-left: 12px; position: relative; line-height: 1.5; }
+  .tier-duties li::before { content: "▸"; position: absolute; left: 0; color: var(--tc); font-size: 7px; }
+
   /* ── status strip ────────────────────────────────────────── */
   .status-strip { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 1080px; }
   .cell { border-radius: 9px; background: rgba(8,12,18,0.55); backdrop-filter: blur(10px); border: 1px solid rgba(122,160,210,0.08); padding: 8px 12px; display: flex; flex-direction: column; gap: 3px; }
@@ -249,8 +325,8 @@
   /* ── module orbit ────────────────────────────────────────── */
   .orbit { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
   .orbit-title { font-size: 7px; letter-spacing: 0.3em; color: rgba(122,160,210,0.35); }
-  .orbit-row { display: grid; grid-template-columns: repeat(8, minmax(0, 108px)); gap: 10px; justify-content: center; width: 100%; max-width: 1000px; }
-  .orb-chip { --oc: #00e5ff; cursor: pointer; border-radius: 11px; background: rgba(8,12,18,0.55); backdrop-filter: blur(10px); border: 1px solid rgba(122,160,210,0.1); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+  .orbit-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 1000px; }
+  .orb-chip { --oc: #00e5ff; cursor: pointer; width: 108px; flex: 0 0 auto; border-radius: 11px; background: rgba(8,12,18,0.55); backdrop-filter: blur(10px); border: 1px solid rgba(122,160,210,0.1); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
   .orb-chip:hover { transform: translateY(-3px); border-color: var(--oc); box-shadow: 0 0 20px color-mix(in srgb, var(--oc) 30%, transparent); }
   .orb-glyph { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--oc); background: color-mix(in srgb, var(--oc) 9%, transparent); border: 1px solid color-mix(in srgb, var(--oc) 30%, transparent); }
   .orb-name { font-size: 8px; letter-spacing: 0.16em; color: rgba(232,236,241,0.85); }
@@ -263,13 +339,16 @@
 
   @media (max-width: 1080px) {
     .triad { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
+    .tiers-row { grid-template-columns: repeat(2, minmax(0, 260px)); }
     .status-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
-    .orbit-row { grid-template-columns: repeat(4, minmax(0, 108px)); }
+    .orbit-row { max-width: 470px; }
   }
   @media (max-width: 720px) {
     .triad { grid-template-columns: minmax(0, 1fr); max-width: 380px; }
+    .tiers-row { grid-template-columns: minmax(0, 1fr); max-width: 380px; }
     .status-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .orbit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 320px; }
+    .orbit-row { max-width: 230px; }
+    .orb-chip { width: 104px; }
     .hero-title { font-size: 32px; }
     .utc { display: none; }
   }

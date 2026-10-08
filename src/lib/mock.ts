@@ -61,6 +61,26 @@ export const MOCK_STATS: Record<string, Stat[]> = {
     { label: "ESCRW HITL QUEUE", value: "1 PENDING", tone: "amber" },
     { label: "RECEIPTS", value: "ML-DSA-87", tone: "intel" },
   ],
+  verdict: [
+    { label: "OPEN DISPUTES", value: "3", tone: "amber" },
+    { label: "VERDICT CHAIN", value: "SEALED · 41", tone: "proof" },
+    { label: "APPEALS", value: "1 PENDING", tone: "intel" },
+  ],
+  custodian: [
+    { label: "WALLETS", value: "4 ACTIVE", tone: "intel" },
+    { label: "HOLDS", value: "6 ESCROWED", tone: "amber" },
+    { label: "LEDGER CHAIN", value: "VALID", tone: "proof" },
+  ],
+  herald: [
+    { label: "DELIVERY RATE", value: "98.6%", tone: "intel" },
+    { label: "SUBSCRIPTIONS", value: "5 ACTIVE", tone: "intel" },
+    { label: "DEAD-LETTER", value: "0 QUEUED", tone: "proof" },
+  ],
+  agora: [
+    { label: "LISTINGS", value: "6 ACTIVE", tone: "intel" },
+    { label: "GMV", value: "1,480 HCR", tone: "proof" },
+    { label: "DISPUTED", value: "2 → VERDICT", tone: "amber" },
+  ],
 };
 
 /** Phase strip for STAMP mission lifecycle. */

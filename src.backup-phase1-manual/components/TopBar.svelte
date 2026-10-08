@@ -1,0 +1,170 @@
+<script lang="ts">
+  import { onDestroy } from "svelte";
+  import { cockpit, toggleFullscreen } from "../lib/cockpit.svelte";
+  import { link, connectionSummary, latency, sessionUptimeLabel } from "../lib/live.svelte";
+  import { startTour } from "../lib/tutorial.svelte";
+  import AudioToggle from "./AudioToggle.svelte";
+  import { onFrame, reducedMotion } from "../lib/motion.svelte";
+
+  let { onMenu }: { onMenu?: () => void } = $props();
+
+  let spark: HTMLCanvasElement;
+  const SPARK_N = 40;
+  let samples = $state<number[]>([]);
+  let clock = $state("");
+  let uptime = $state("—");
+  let tickTimer: ReturnType<typeof setInterval> | undefined;
+  let stopFrame: (() => void) | undefined;
+  let ro: ResizeObserver | undefined;
+
+  function seed(): number[] {
+    if (latency.history.length >= 4) return [...latency.history];
+    return Array.from({ length: SPARK_N }, () => 3 + Math.random() * 5);
+  }
+  function advance(): number {
+    const last = samples[samples.length - 1] ?? 5;
+    if (link.gatewayUp && latency.current > 0) return latency.current;
+    let next = last + (Math.random() - 0.5) * 1.6;
+    if (Math.random() < 0.06) next += 5;
+    return Math.max(1.5, Math.min(24, next));
+  }
+  function drawSpark(): void {
+    if (!spark) return;
+    const ctx = spark.getContext("2d");
+    if (!ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = spark.clientWidth, h = spark.clientHeight;
+    spark.width = w * dpr; spark.height = h * dpr;
+    ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+    const grad = ctx.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "#00e5ff"); grad.addColorStop(1, "#a855f7");
+    ctx.strokeStyle = grad; ctx.lineWidth = 1.1; ctx.beginPath();
+    let lastX = 0, lastY = h / 2;
+    samples.forEach((v, i) => {
+      const x = (i / (SPARK_N - 1)) * w;
+      const y = h - (v / 24) * h * 0.9 - 1;
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      lastX = x; lastY = y;
+    });
+    ctx.stroke();
+    if (!reducedMotion()) {
+      ctx.fillStyle = "rgba(74,239,247,0.35)";
+      ctx.beginPath(); ctx.arc(lastX, lastY, 4, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  $effect(() => {
+    samples = seed();
+    const sampler = setInterval(() => { samples = [...samples.slice(1), advance()]; }, 600);
+    stopFrame = onFrame(() => drawSpark());
+    tickTimer = setInterval(() => {
+      const d = new Date();
+      clock = `${String(d.getUTCHours()).padStart(2,"0")}:${String(d.getUTCMinutes()).padStart(2,"0")}:${String(d.getUTCSeconds()).padStart(2,"0")}Z`;
+      uptime = sessionUptimeLabel();
+    }, 1000);
+    if (spark && typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => drawSpark()); ro.observe(spark);
+    }
+    return () => { clearInterval(sampler); clearInterval(tickTimer); stopFrame?.(); ro?.disconnect(); };
+  });
+  onDestroy(() => stopFrame?.());
+
+  let offline = $state(false);
+  function syncOnline() { offline = typeof navigator !== "undefined" && !navigator.onLine; }
+  $effect(() => { syncOnline(); window.addEventListener("online", syncOnline); window.addEventListener("offline", syncOnline); return () => { window.removeEventListener("online", syncOnline); window.removeEventListener("offline", syncOnline); }; });
+
+  const summary = $derived(connectionSummary());
+  const badge = $derived(offline ? { short: "OFFLINE", tone: "alert" as const, label: "BROWSER OFFLINE" } : { short: summary.short, tone: summary.tone, label: summary.label });
+  const p95 = $derived.by(() => { if (latency.history.length < 5) return latency.current; const sorted = [...latency.history].sort((a,b)=>a-b); return sorted[Math.min(sorted.length-1, Math.floor(sorted.length*0.95))]; });
+  const operator = $derived({ label: "GUEST", role: "UNAUTHENTICATED" });
+
+  function openPalette() { window.dispatchEvent(new CustomEvent("qdeck:palette")); }
+  function onPaletteKey(e: KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); } }
+  $effect(() => { window.addEventListener("keydown", onPaletteKey); return () => window.removeEventListener("keydown", onPaletteKey); });
+  $effect(() => {
+    const base = "HARMOS Q-DECK · Quantum Command";
+    document.title = `${offline ? "✕ OFFLINE" : badge.tone === "intel" ? "● LIVE" : "◐ SIM"} — ${base}`;
+  });
+</script>
+
+<header class="topbar" data-tour="topbar">
+  <div class="brand">
+<img src="/harmos-logo.png" class="brand-logo" alt="HARMOS" />
+    <div class="brand-text">
+      <span class="wordmark font-display">HARMOS <span class="spectral-text">Q-DECK</span></span>
+      <span class="edition mono">QUANTUM COMMAND</span>
+    </div>
+    <span class="badge q-sync badge-{badge.tone}" title={badge.label}>
+      <span class="pulse-dot deck-pulse {badge.tone}"></span>{badge.short}
+    </span>
+    <span class="spark-box mono" title="Gateway latency">
+      <canvas bind:this={spark} class="spark" aria-hidden="true"></canvas>
+      <span class="spark-val">{samples[samples.length-1]?.toFixed(1) ?? "—"}ms</span>
+      <span class="spark-dot" aria-hidden="true"></span>
+    </span>
+    <span class="stat mono hidden-mobile">AVG {latency.avg || "—"}ms</span>
+    <span class="stat mono hidden-mobile">P95 {p95 || "—"}ms</span>
+    <span class="stat mono">T+{uptime}</span>
+    <span class="stat mono hidden-mobile">{clock}</span>
+    <span class="mono patent hidden-mobile">USPTO #63/915,788</span>
+  </div>
+
+  <div class="controls">
+    <AudioToggle />
+    <button class="ctl mono palette-hint" onclick={openPalette} aria-label="Open command palette">
+      <span class="kbd">Ctrl</span><span class="kbd">K</span>
+    </button>
+    <span class="operator mono"><span class="op-dot"></span>{operator.label}</span>
+    <button class="ctl mono" onclick={() => startTour(true)}>?</button>
+    <a class="ctl mono" href="#/">LANDING</a>
+    <button class="ctl" aria-label="Toggle fullscreen" onclick={toggleFullscreen}>
+      {#if cockpit.isFullscreen}
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v5H3M16 3v5h5M8 21v-5H3M16 21v-5h5"/></svg>
+      {:else}
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+      {/if}
+    </button>
+    <button class="ctl mobile-only" aria-label="Menu" onclick={onMenu}>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 12h14M4 18h18"/></svg>
+    </button>
+  </div>
+</header>
+
+<style>
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px;
+    background: linear-gradient(to bottom, rgba(5,7,12,0.92) 0%, rgba(5,7,12,0.6) 70%, transparent 100%);
+    pointer-events: auto;
+  }
+  .topbar::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px;
+    background: var(--spectrum-soft); opacity: 0.45; pointer-events: none;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .wordmark { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--ink); white-space: nowrap; }
+  .edition { font-size: 8px; letter-spacing: 0.3em; color: var(--ink-faint); }
+  .stat { font-size: 9px; color: var(--ink-dim); letter-spacing: 0.1em; white-space: nowrap; }
+  .patent { font-size: 9px; color: var(--ink-faint); letter-spacing: 0.1em; }
+  .spark-box { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; background: rgba(5,7,12,0.45); border: 1px solid var(--line); position: relative; }
+  .spark { width: 72px; height: 20px; display: block; }
+  .spark-val { font-size: 9px; color: var(--proof); font-variant-numeric: tabular-nums; }
+  .spark-dot { position: absolute; right: 2px; top: 50%; margin-top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--intel); box-shadow: 0 0 6px var(--intel); animation: spark-dot 0.6s ease-in-out infinite alternate; }
+  .controls { display: flex; align-items: center; gap: 10px; }
+  .ctl { padding: 6px 10px; background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--ink-dim); cursor: pointer; font-size: 10px; letter-spacing: 0.14em; text-decoration: none; display: flex; align-items: center; transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out); }
+  .ctl:hover { color: var(--intel); border-color: rgba(61,240,138,0.3); }
+  .mobile-only { display: none; }
+  .palette-hint { gap: 3px; }
+  .operator { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); padding: 3px 8px; border: 1px solid rgba(122,160,210,0.18); border-radius: 3px; white-space: nowrap; }
+  .op-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-faint); }
+  .badge-alert { color: var(--alert); background: var(--alert-dim); border: 1px solid rgba(255,77,94,0.4); }
+  .badge-alert .pulse-dot { background: var(--alert); box-shadow: 0 0 8px rgba(255,77,94,0.7); }
+  @keyframes spark-dot { from { opacity: 0.4; } to { opacity: 1; } }
+  @media (max-width: 1199px) { .stat { display: none; } }
+  @media (max-width: 991px) { .spark-box, .patent { display: none; } }
+  @media (max-width: 767px) { .edition { display: none; } .mobile-only { display: flex; } .topbar { padding: 0 12px; } .palette-hint, .operator { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
+  @media print { .topbar { background: #fff; position: static; } .controls, .spark-box { display: none; } }
+</style>

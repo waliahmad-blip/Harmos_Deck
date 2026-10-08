@@ -10,6 +10,10 @@
     { id: "machina",  name: "MACHINA",  role: "EXECUTION",      accent: "#f59e0b", icon: "⚙", desc: "Worker fleet dispatcher" },
     { id: "stamp",    name: "STAMP",    role: "ATTESTATION",    accent: "#00e5ff", icon: "✦", desc: "ML-DSA-87 notary engine" },
     { id: "fleet",    name: "FLEET",    role: "ORCHESTRATION",  accent: "#a855f7", icon: "❖", desc: "25-node health commander" },
+    { id: "verdict",  name: "VERDICT",  role: "ADJUDICATION",   accent: "#fb7185", icon: "⚖", desc: "Dispute ruling & hash-chained verdicts" },
+    { id: "custodian", name: "CUSTODIAN", role: "TREASURY",     accent: "#10b981", icon: "⬡", desc: "Wallets, escrow holds, settlements" },
+    { id: "herald",   name: "HERALD",   role: "BROADCAST",      accent: "#38bdf8", icon: "⌁", desc: "Announcement & delivery mesh" },
+    { id: "agora",    name: "AGORA",    role: "MARKETPLACE",    accent: "#fb923c", icon: "⬢", desc: "Agents pay. Agents earn." },
   ];
 </script>
 

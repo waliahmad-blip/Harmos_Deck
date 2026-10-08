@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -259,16 +260,19 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
+    if (await probeGateway()) {
     void tryLoad(gateway.citadel.attestation, (d) => { const a = d as Partial<typeof att>; if (typeof a.quote === "string") att = { ...att, ...a }; }, (s) => (attSrc = s));
-    void tryLoad(gateway.citadel.pcr, (d) => { const p = (d as { registers?: Pcr[] }).registers; if (Array.isArray(p) && p.length) pcrs = p; }, (s) => (pcrSrc = s));
+    void tryLoad(gateway.citadel.pcr, (d) => { const p = (d as { registers?: Pcr[] }).registers; { const rows = keyedRows<Pcr>(p, "idx"); if (rows) pcrs = rows; } }, (s) => (pcrSrc = s));
     void tryLoad(gateway.citadel.pufChallenge, (d) => { const n = (d as { nonce?: string }).nonce; if (typeof n === "string") pufNonce = n; }, () => {});
     void tryLoad(gateway.citadel.entropy, (d) => { const e = (d as { bytes?: string }).bytes; if (typeof e === "string") rawEntropy = e; }, () => {});
-    void tryLoad(gateway.citadel.entropyHealth, (d) => { const t = (d as { tests?: typeof nistTests }).tests; if (Array.isArray(t) && t.length) nistTests = t; }, () => {});
+    void tryLoad(gateway.citadel.entropyHealth, (d) => { const t = (d as { tests?: typeof nistTests }).tests; { const rows = keyedRows<typeof nistTests[number]>(t, "name"); if (rows) nistTests = rows; } }, () => {});
     void tryLoad(gateway.citadel.drbgStatus, (d) => { const s2 = d as Partial<typeof drbg>; if (typeof s2.reseedCount === "number") drbg = { ...drbg, ...s2 }; }, () => {});
-    void tryLoad(gateway.citadel.sealPolicies, (d) => { const p = (d as { policies?: typeof policies }).policies; if (Array.isArray(p) && p.length) policies = p; }, () => {});
+    void tryLoad(gateway.citadel.sealPolicies, (d) => { const p = (d as { policies?: typeof policies }).policies; { const rows = keyedRows<typeof policies[number]>(p, "name"); if (rows) policies = rows; } }, () => {});
     void tryLoad(gateway.citadel.zeroizeStatus, (d) => { const z = d as Partial<typeof zeroizeStatus>; if (typeof z.last === "string") zeroizeStatus = { ...zeroizeStatus, ...z }; }, () => {});
-    void tryLoad(gateway.citadel.diagnostics, (d) => { const x = (d as { components?: typeof diag }).components; if (Array.isArray(x) && x.length) diag = x; }, () => {});
-    void tryLoad(gateway.citadel.subsystems, (d) => { const x = (d as { subsystems?: typeof citSubsys }).subsystems; if (Array.isArray(x) && x.length) citSubsys = x; }, () => {});
+    void tryLoad(gateway.citadel.diagnostics, (d) => { const x = (d as { components?: typeof diag }).components; { const rows = keyedRows<typeof diag[number]>(x, "component"); if (rows) diag = rows; } }, () => {});
+
+    void tryLoad(gateway.citadel.subsystems, (d) => { const x = (d as { subsystems?: typeof citSubsys }).subsystems; { const rows = keyedRows<typeof citSubsys[number]>(x, "name"); if (rows) citSubsys = rows; } }, () => {});
+    }
 
     timers.push(setInterval(() => {
       rawEntropy = fakeHash("ent" + Date.now()).repeat(3).slice(0, 128);

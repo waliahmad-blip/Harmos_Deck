@@ -6,7 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, keyedRows } from "../lib/api";
+  import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -42,7 +43,29 @@
     { id: "P-08", name: "node-lhr", x: 12, y: 48, region: "EU", latency: 18 },
     { id: "P-09", name: "node-bom", x: 52, y: 76, region: "APAC", latency: 104 },
   ]);
-  const LINKS: [number, number][] = [[0, 2], [0, 4], [0, 7], [1, 2], [1, 5], [1, 6], [3, 5], [3, 6], [4, 8], [5, 8], [5, 7], [6, 8], [2, 7]];
+  // ── SENTINEL RADAR (finalized topology redesign — option B) ──────
+  // Polar perimeter: rings are latency bands (25/50/100/150ms), the
+  // cyan beam sweeps one revolution per 5s, and each peer blip ignites
+  // as the beam passes then cools until the next pass. Golden-angle
+  // placement keeps contacts stably spread; radius encodes latency.
+  let sweepAngle = $state(0);
+  const RADAR_R = 180;          // outer ring radius (viewBox units)
+  const LAT_MAX = 150;          // ms at the outer ring
+  function blipAngle(i: number): number { return (i * 137.5) % 360; }
+  function blipRadius(lat: number): number { return Math.max(24, Math.min(RADAR_R, (lat / LAT_MAX) * RADAR_R)); }
+  function polarX(a: number, r: number): number { return 200 + r * Math.cos(((a - 90) * Math.PI) / 180); }
+  function polarY(a: number, r: number): number { return 200 + r * Math.sin(((a - 90) * Math.PI) / 180); }
+  /** Blip heat: 1 right after the beam passes, cooling to 0.15. */
+  function blipHeat(i: number): number {
+    const d = (sweepAngle - blipAngle(i) + 360) % 360;
+    return Math.max(0.15, 1 - d / 150);
+  }
+  /** Trailing beam wedge — 34° fan behind the leading edge. */
+  function beamWedge(): string {
+    const a1 = sweepAngle, a0 = (sweepAngle - 34 + 360) % 360;
+    return `200,200 ${polarX(a0, RADAR_R).toFixed(1)},${polarY(a0, RADAR_R).toFixed(1)} ${polarX((a0 + a1) / 2, RADAR_R).toFixed(1)},${polarY((a0 + a1) / 2, RADAR_R).toFixed(1)} ${polarX(a1, RADAR_R).toFixed(1)},${polarY(a1, RADAR_R).toFixed(1)}`;
+  }
+
   let selPeer = $state(0);
   let peerSrc = $state<Src>("SIM");
   let registerName = $state("node-tyo");
@@ -133,15 +156,24 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    void tryLoad(gateway.conduit.peers, (d) => { const p = (d as { peers?: Peer[] }).peers; if (Array.isArray(p) && p.length) { peers = p; mesh = { ...mesh, peers: p.length }; } }, (s) => { peerSrc = s; meshSrc = s; });
+    if (await probeGateway()) {
+    void tryLoad(gateway.conduit.peers, (d) => { const p = (d as { peers?: Peer[] }).peers; { const rows = keyedRows<Peer>(p, "id"); if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; } } }, (s) => { peerSrc = s; meshSrc = s; });
     void tryLoad(gateway.conduit.topology, () => {}, (s) => (meshSrc = s));
-    void tryLoad(gateway.conduit.kademliaBuckets, (d) => { const b = (d as { buckets?: typeof buckets }).buckets; if (Array.isArray(b) && b.length) buckets = b; }, () => {});
-    void tryLoad(gateway.conduit.bftRecords, (d) => { const r = (d as { records?: BftRecord[] }).records; if (Array.isArray(r) && r.length) bftRecords = r; }, () => {});
-    void tryLoad(gateway.conduit.bftValidators, (d) => { const v = (d as { validators?: string[] }).validators; if (Array.isArray(v) && v.length) bftVal = v; }, () => {});
+    void tryLoad(gateway.conduit.kademliaBuckets, (d) => { const b = (d as { buckets?: typeof buckets }).buckets; { const rows = keyedRows<typeof buckets[number]>(b, "depth"); if (rows) buckets = rows; } }, () => {});
+    void tryLoad(gateway.conduit.bftRecords, (d) => { const r = (d as { records?: BftRecord[] }).records; { const rows = keyedRows<BftRecord>(r, "id"); if (rows) bftRecords = rows; } }, () => {});
+    void tryLoad(gateway.conduit.bftValidators, (d) => {
+      const v = (d as { validators?: unknown[] }).validators;
+      if (Array.isArray(v) && v.length)
+        bftVal = v.map((x) => (typeof x === "string" ? x : String((x as Record<string, unknown>).validator_id ?? "node")));
+    }, () => {});
     void tryLoad(gateway.conduit.crdtState, (d) => { const c = d as Partial<typeof crdtCounter>; if (typeof c.value === "number") crdtCounter = { ...crdtCounter, ...c }; }, () => {});
     void tryLoad(gateway.conduit.sanitizerStats, (d) => { const s2 = d as Partial<typeof sanitizerStats>; if (typeof s2.scanned === "number") sanitizerStats = { ...sanitizerStats, ...s2 }; }, () => {});
-    void tryLoad(gateway.conduit.health, () => {}, () => {});
 
+    void tryLoad(gateway.conduit.health, () => {}, () => {});
+    }
+
+    // radar beam — 5s per revolution, 50ms ticks
+    timers.push(setInterval(() => { sweepAngle = (sweepAngle + 3.6) % 360; }, 50));
     timers.push(setInterval(() => {
       mesh = { ...mesh, throughput: (780 + Math.floor(Math.random() * 80)) + " KB/s", latency: 15 + Math.floor(Math.random() * 8) };
       sessions = sessions.map((s2) => ({ ...s2, age: s2.age + 2 }));
@@ -179,18 +211,33 @@
           <span class="src-chip mono" class:live={peerSrc === "LIVE"}>{peerSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="topo-wrap">
-          <svg viewBox="0 0 100 92" class="topo-svg" aria-label="mesh topology">
-            {#each LINKS as [a, b] (a * 100 + b)}
-              <line x1={peers[a].x} y1={peers[a].y} x2={peers[b].x} y2={peers[b].y} class="tp-edge" />
+          <svg viewBox="0 0 400 400" class="radar-svg" aria-label="mesh perimeter radar">
+            <!-- latency bands -->
+            {#each [45, 90, 135, 180] as r, ri (r)}
+              <circle cx="200" cy="200" r={r} class="rd-ring" />
+              <text x="204" y={200 - r - 4} class="rd-ring-label">{[25, 50, 100, 150][ri]}ms</text>
             {/each}
+            <line x1="200" y1="12" x2="200" y2="388" class="rd-axis" />
+            <line x1="12" y1="200" x2="388" y2="200" class="rd-axis" />
+            <!-- trailing wedge + leading beam -->
+            <polygon points={beamWedge()} class="rd-wedge" />
+            <line x1="200" y1="200" x2={polarX(sweepAngle, RADAR_R)} y2={polarY(sweepAngle, RADAR_R)} class="rd-beam" />
+            <!-- this node -->
+            <circle cx="200" cy="200" r="10" class="rd-self" />
+            <circle cx="200" cy="200" r="16" class="rd-self-halo" />
+            <!-- peer contacts -->
             {#each peers as p, i (p.id)}
-              <g class="tp-peer" class:sel={selPeer === i} onclick={() => (selPeer = i)} role="button" tabindex="0" aria-label={p.name}
-                 onkeydown={(e) => e.key === "Enter" && (selPeer = i)}>
-                <circle cx={p.x} cy={p.y} r="3.4" class="tp-node" />
-                <text x={p.x} y={p.y - 5} class="tp-label">{p.name.replace("node-", "")}</text>
+              {@const a = blipAngle(i)}
+              {@const rr = blipRadius(p.latency)}
+              {@const heat = blipHeat(i)}
+              <g class="rd-peer" class:sel={selPeer === i} onclick={() => (selPeer = i)} role="button" tabindex="0" aria-label={p.name}
+                 onkeydown={(e) => e.key === "Enter" && (selPeer = i)} style="opacity:{heat}">
+                <circle cx={polarX(a, rr)} cy={polarY(a, rr)} r={selPeer === i ? 7 : 5.5} class="rd-blip" style="filter:drop-shadow(0 0 {(heat * 8).toFixed(1)}px rgba(0,229,255,0.9))" />
+                <text x={polarX(a, rr + 16)} y={polarY(a, rr + 16)} class="rd-label" text-anchor="middle">{p.name} · {p.latency}ms</text>
               </g>
             {/each}
           </svg>
+          <div class="rd-foot mono">MESH PERIMETER · SWEEP 5s · {peers.length} CONTACTS · RINGS = LATENCY BANDS</div>
           <div class="peer-side">
             <div class="ps-head mono">REGISTRY</div>
             <div class="peer-list">
@@ -310,7 +357,7 @@
           </div>
           <div class="bft-val">
             <div class="cc-title mono">VALIDATORS · {bftVal.length}</div>
-            {#each bftVal as v (v)}<span class="val-chip mono">{v.replace("node-", "")}</span>{/each}
+            {#each bftVal as v (v)}<span class="val-chip mono">{v.replace("node-", "").slice(0, 12)}</span>{/each}
           </div>
         </div>
       </section>
@@ -384,13 +431,26 @@
 
   /* 01/02/03 topology */
   .topo-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; }
-  .topo-svg { width: 100%; display: block; }
-  .tp-edge { stroke: rgba(168,85,247,0.2); stroke-width: 0.4; }
-  .tp-peer { cursor: pointer; }
-  .tp-node { fill: rgba(8,14,22,0.95); stroke: rgba(168,85,247,0.6); stroke-width: 0.5; }
-  .tp-peer:hover .tp-node { stroke: #c084fc; }
-  .tp-peer.sel .tp-node { stroke: #f59e0b; stroke-width: 0.9; filter: drop-shadow(0 0 2px rgba(245,158,11,0.7)); }
-  .tp-label { fill: rgba(200,215,235,0.6); font-size: 3.2px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
+
+  /* ── SENTINEL RADAR (option B) ─────────────────────────────────── */
+  .radar-svg { width: 100%; display: block; background: radial-gradient(circle at 50% 50%, rgba(168,85,247,0.05), transparent 65%); border-radius: 8px; }
+  .rd-ring { fill: none; stroke: rgba(168,85,247,0.16); stroke-width: 0.8; }
+  .rd-ring-label { fill: rgba(168,85,247,0.4); font-size: 8px; font-family: 'JetBrains Mono', monospace; }
+  .rd-axis { stroke: rgba(122,160,210,0.1); stroke-width: 0.7; }
+  .rd-wedge { fill: rgba(0,229,255,0.09); }
+  .rd-beam { stroke: #00e5ff; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(0,229,255,0.8)); }
+  .rd-self { fill: #a855f7; }
+  .rd-self-halo { fill: none; stroke: rgba(168,85,247,0.5); stroke-width: 1; }
+  .rd-peer { cursor: pointer; transition: opacity 0.12s linear; }
+  .rd-blip { fill: #22d3ee; stroke: rgba(2,4,6,0.8); stroke-width: 1; }
+  .rd-peer:nth-child(3n) .rd-blip { fill: #a855f7; }
+  .rd-peer:nth-child(4n) .rd-blip { fill: #f59e0b; }
+  .rd-peer.sel .rd-blip { stroke: #fbbf24; stroke-width: 2; }
+  .rd-label { fill: rgba(200,215,235,0.75); font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+  .rd-foot { margin-top: 8px; font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.35); text-align: center; }
+  @media (max-width: 720px) {
+    .rd-label { font-size: 12px; }
+  }
   .peer-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .ps-head { font-size: 7px; letter-spacing: 0.18em; color: rgba(122,160,210,0.4); }
   .peer-list { display: flex; flex-direction: column; gap: 4px; }

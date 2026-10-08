@@ -16,6 +16,10 @@
   import StampModule from "./routes/StampModule.svelte";
   import FleetModule from "./routes/FleetModule.svelte";
   import SentinelModule from "./routes/SentinelModule.svelte";
+  import VerdictModule from "./routes/VerdictModule.svelte";
+  import CustodianModule from "./routes/CustodianModule.svelte";
+  import HeraldModule from "./routes/HeraldModule.svelte";
+  import AgoraModule from "./routes/AgoraModule.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
 
@@ -34,6 +38,10 @@
       case "/stamp":    return "stamp";
       case "/fleet":    return "fleet";
       case "/sentinel": return "sentinel";
+      case "/verdict":  return "verdict";
+      case "/custodian": return "custodian";
+      case "/herald":   return "herald";
+      case "/agora":    return "agora";
       default:          return "landing";
     }
   });
@@ -80,6 +88,14 @@
       <FleetModule />
     {:else if page === "sentinel"}
       <SentinelModule />
+    {:else if page === "verdict"}
+      <VerdictModule />
+    {:else if page === "custodian"}
+      <CustodianModule />
+    {:else if page === "herald"}
+      <HeraldModule />
+    {:else if page === "agora"}
+      <AgoraModule />
     {/if}
   </div>
 {/if}

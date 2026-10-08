@@ -112,6 +112,30 @@
       { label: "ESCROW PENDING", run: () => gateway.conclave.escrowPending() },
       { label: "POLICIES", run: () => gateway.conclave.policies() },
     ],
+    verdict: [
+      { label: "OPEN DISPUTES", run: () => gateway.verdict.disputes() },
+      { label: "SUMMARY", run: () => gateway.verdict.searchPrecedents("settlement") },
+      { label: "VERIFY CHAIN", run: () => gateway.verdict.verifyChain() },
+      { label: "STATS", run: () => gateway.verdict.stats() },
+    ],
+    custodian: [
+      { label: "WALLETS", run: () => gateway.custodian.wallets() },
+      { label: "HOLDS", run: () => gateway.custodian.holds() },
+      { label: "LEDGER", run: () => gateway.custodian.ledger() },
+      { label: "STATS", run: () => gateway.custodian.stats() },
+    ],
+    herald: [
+      { label: "BROADCASTS", run: () => gateway.herald.broadcasts() },
+      { label: "DELIVERIES", run: () => gateway.herald.deliveries() },
+      { label: "24H DIGEST", run: () => gateway.herald.digest() },
+      { label: "STATS", run: () => gateway.herald.stats() },
+    ],
+    agora: [
+      { label: "LISTINGS", run: () => gateway.agora.listings() },
+      { label: "ORDERS", run: () => gateway.agora.orders() },
+      { label: "ORDER BOOK", run: () => gateway.agora.book() },
+      { label: "STATS", run: () => gateway.agora.stats() },
+    ],
   };
   // ── §2 · STATE + EVIDENCE CARDS ────────────────────────────────────────
   const mod = $derived(cockpit.focusedModule ? MODULE_MAP[cockpit.focusedModule] : null);

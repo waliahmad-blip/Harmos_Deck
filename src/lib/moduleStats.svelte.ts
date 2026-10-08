@@ -32,7 +32,7 @@
 // ═════════════════════════════════════════════════════════════════════
 
 import { gateway } from "./api";
-import { link, setProvenance } from "./live.svelte";
+import { link, scalar, setProvenance } from "./live.svelte";
 import type { Stat } from "./mock";
 
 // ── §1 · STATE CONTRACTS ────────────────────────────────────────────────
@@ -112,10 +112,7 @@ function breakerAllows(mod: string): boolean {
 
 function fmt(v: unknown): string {
   if (v === null || v === undefined) return "—";
-  if (typeof v === "object") {
-    const keys = Object.keys(v as object);
-    return keys.length ? `${keys[0].toUpperCase()} ${String((v as Record<string, unknown>)[keys[0]]).slice(0, 12)}` : "OK";
-  }
+  if (typeof v === "object") return scalar(v).toUpperCase().slice(0, 26);
   return String(v).toUpperCase().slice(0, 26);
 }
 
@@ -189,7 +186,7 @@ const PULLS: Record<string, Pull[]> = {
       const d = await gateway.conclave.merkleStatus() as Record<string, unknown>;
       return [
         { label: "MERKLE STATUS", value: fmt(d.status ?? "VERIFIED"), tone: "intel" as const },
-        { label: "ROOT", value: String(d.root ?? d.merkle_root ?? "0x9F…C2").slice(0, 10), tone: "proof" as const },
+        { label: "ROOT", value: scalar(d.root ?? d.merkle_root ?? "0x9F…C2", 10), tone: "proof" as const },
       ];
     },
     async () => {
@@ -282,6 +279,42 @@ const PULLS: Record<string, Pull[]> = {
     async () => {
       const r = await gateway.conclave.receipts(10);
       return [{ label: "RECEIPTS", value: `${r.receipts.length} SEALED`, tone: "intel" as const }];
+    },
+  ],
+  verdict: [
+    async () => {
+      const d = await gateway.verdict.stats() as Record<string, unknown>;
+      return [
+        { label: "OPEN DISPUTES", value: fmt(d.disputes_open ?? 0), tone: "amber" as const },
+        { label: "VERDICTS", value: `${d.verdicts_total ?? 0} CHAINED`, tone: "proof" as const },
+      ];
+    },
+  ],
+  custodian: [
+    async () => {
+      const d = await gateway.custodian.stats() as Record<string, unknown>;
+      return [
+        { label: "IN CUSTODY", value: `${fmt(d.total_balance ?? 0)} HCR`, tone: "intel" as const },
+        { label: "CUSTODY MODE", value: fmt(d.custody_mode ?? "SIMULATED"), tone: "amber" as const },
+      ];
+    },
+  ],
+  herald: [
+    async () => {
+      const d = await gateway.herald.stats() as Record<string, unknown>;
+      return [
+        { label: "BROADCASTS", value: fmt(d.broadcasts_total ?? 0), tone: "intel" as const },
+        { label: "DELIVERY RATE", value: `${d.delivery_rate ?? 100}%`, tone: "proof" as const },
+      ];
+    },
+  ],
+  agora: [
+    async () => {
+      const d = await gateway.agora.stats() as Record<string, unknown>;
+      return [
+        { label: "LISTINGS", value: `${d.listings_active ?? 0} ACTIVE`, tone: "intel" as const },
+        { label: "GMV", value: `${fmt(d.gmv ?? 0)} HCR`, tone: "proof" as const },
+      ];
     },
   ],
 };

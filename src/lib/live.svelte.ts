@@ -76,6 +76,29 @@ export const stream = $state({
 export const provenance = $state<Record<string, Provenance>>({});
 
 /** Set the provenance for a surface. Safe to call repeatedly. */
+/** scalar — safe display unwrap for live gateway values.
+ *  The gateway sometimes answers with nested objects or arrays where the
+ *  UI expects a number/string; naive String(v) prints "[object Object]".
+ *  scalar() digs to the first meaningful primitive instead. */
+export function scalar(v: unknown, max = 26): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  if (typeof v === "string") return v.slice(0, max);
+  if (Array.isArray(v)) {
+    if (!v.length) return "0";
+    return typeof v[0] === "object" && v[0] !== null ? String(v.length) : scalar(v[0], max);
+  }
+  if (typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    for (const k of ["status", "state", "value", "count", "level", "mode", "posture", "health", "label"]) {
+      if (k in o) return scalar(o[k], max);
+    }
+    const keys = Object.keys(o);
+    return keys.length ? scalar(o[keys[0]], max) : "OK";
+  }
+  return String(v).slice(0, max);
+}
+
 export function setProvenance(key: string, level: Provenance): void {
   provenance[key] = level;
 }
@@ -165,10 +188,15 @@ export async function probeGateway(timeoutMs = 2500): Promise<boolean> {
   const t0 = performance.now();
   try {
     const res = await fetch("/healthz", { signal: ctrl.signal });
-    link.gatewayUp = res.ok;
+    // The Vite dev server answers EVERY unknown path with 200 text/html
+    // (SPA fallback) — a status check alone would declare the gateway up
+    // and send WS + polls into the void. Only a JSON body counts as live.
+    const ct = res.headers.get("content-type") ?? "";
+    const up = res.ok && ct.includes("application/json");
+    link.gatewayUp = up;
     recordLatency(Math.max(1, Math.round(performance.now() - t0)));
-    setProvenance("gateway", res.ok ? "live" : "mock");
-    return res.ok;
+    setProvenance("gateway", up ? "live" : "mock");
+    return up;
   } catch {
     // Gateway unreachable — NOT an error state for the deck; the strategy
     // ladder simply stands on a lower rung and says so honestly.

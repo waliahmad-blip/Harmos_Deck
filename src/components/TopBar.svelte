@@ -115,7 +115,14 @@
       <span class="kbd">Ctrl</span><span class="kbd">K</span>
     </button>
     <span class="operator mono"><span class="op-dot"></span>{operator.label}</span>
-    <button class="ctl mono" onclick={() => startTour(true)}>?</button>
+    <button class="ctl tour-btn" onclick={() => startTour(true)} aria-label="Open guided tour" title="GUIDED TOUR">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2"/>
+        <circle cx="12" cy="12" r="7" opacity="0.45"/>
+        <path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4" stroke-linecap="round"/>
+        <circle cx="17.8" cy="6.2" r="1.1" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
     <a class="ctl mono" href="#/">LANDING</a>
     <button class="ctl" aria-label="Toggle fullscreen" onclick={toggleFullscreen}>
       {#if cockpit.isFullscreen}

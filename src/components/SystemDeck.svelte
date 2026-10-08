@@ -29,6 +29,10 @@
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import { countUp, type TweenHandle } from "../lib/motion.svelte";
+  import OperatorPopup from "./popups/OperatorPopup.svelte";
+  import LedgerPopup from "./popups/LedgerPopup.svelte";
+  import MachineEconomyPopup from "./popups/MachineEconomyPopup.svelte";
+  import ChannelsPopup from "./popups/ChannelsPopup.svelte";
 
   interface Row { label: string; value: string; tone?: string; }
   type DeckId = "operator" | "ledger" | "economy" | "channels";
@@ -127,6 +131,12 @@
       ];
       setProvenance("deck-channels", link.gatewayUp ? "sim" : "mock");
     }
+    // Resting-state contract: cells must show the resolved field count
+    // WITHOUT waiting for a click — the count-up roll is the open
+    // animation, not the idle state. "0 FIELDS" at rest was the v6 bug.
+    for (const id of DECK_IDS) {
+      if (expanded !== id) displayed[id] = data[id].length;
+    }
   }
   // ── §2 · EXPAND — count-up + reveal, keyed per open ─────────────────────
   // Opening a cell: expandKey++ re-fires the bracket flash + spectral
@@ -134,11 +144,9 @@
   // mid-roll cancels the roll (the handle is disposer-owned).
 
   function toggle(id: DeckId): void {
-    if (expanded === id) {
-      expanded = null;
-      rollHandle?.cancel();
-      return;
-    }
+    // Phase 12: a cell click opens the full-screen popup surface — the
+    // inline row drawer is retired. The count-up still rolls on open so
+    // the cell itself shows the resolved field count (#25 contract).
     expanded = id;
     expandKey += 1;
     rollHandle?.cancel();
@@ -148,115 +156,14 @@
       duration: 600,
       onUpdate: (v) => { displayed[id] = v; },
     });
-    void deepPull(id);
+  }
+
+  /** Popup closed (ESC, backdrop or ✕) — the cell de-highlights. */
+  function closePopup(): void {
+    expanded = null;
   }
 
   
-  // ── §5 · DEEP PULLS (Phase 9) — the real operator surfaces ────────────
-  // Each cell expansion lazily fetches its deep rows. All SPEC-aware:
-  // failures leave honest empty rows, never fake data.
-
-  interface DeepRow { label: string; value: string; action?: () => Promise<void>; actionLabel?: string; tone?: string; }
-  let deep = $state<Record<DeckId, DeepRow[]>>({ operator: [], ledger: [], economy: [], channels: [] });
-  let deepLoading = $state<Record<DeckId, boolean>>({ operator: false, ledger: false, economy: false, channels: false });
-
-  async function deepPull(id: DeckId): Promise<void> {
-    deepLoading[id] = true;
-    const rows: DeepRow[] = [];
-    try {
-      if (id === "operator") {
-        try {
-          const s = await gateway.operator.sessions() as Record<string, unknown>;
-          const sessions = (s.sessions ?? []) as Record<string, unknown>[];
-          for (const sess of sessions.slice(0, 3)) {
-            const sid = String(sess.id ?? "?");
-            rows.push({
-              label: "SESSION " + String(sess.device ?? sess.ip ?? sid).slice(0, 12),
-              value: sess.last_active ? String(sess.last_active).slice(0, 8) : "ACTIVE",
-              actionLabel: "REVOKE", tone: "proof",
-              action: async () => { await gateway.operator.revokeSession(sid); },
-            });
-          }
-        } catch { /* SPEC — sessions absent */ }
-        try {
-          const k = await gateway.operator.apiKeys() as Record<string, unknown>;
-          const keys = (k.keys ?? k.api_keys ?? []) as Record<string, unknown>[];
-          for (const key of keys.slice(0, 2)) {
-            rows.push({
-              label: "KEY " + String(key.label ?? key.prefix ?? "?").slice(0, 10),
-              value: key.last_used ? String(key.last_used).slice(0, 8) : "UNUSED",
-              actionLabel: "ROTATE", tone: "amber",
-            });
-          }
-        } catch { /* SPEC — keys absent */ }
-      }
-      else if (id === "ledger") {
-        try {
-          const c = await gateway.ledger.creditsBalance() as Record<string, unknown>;
-          rows.push({ label: "CREDITS", value: String(c.remaining ?? "∞") + " LEFT / " + String(c.total ?? "—"), tone: "intel" });
-          rows.push({ label: "STAKED", value: String(c.staked ?? 0), tone: "proof" });
-        } catch { /* SPEC */ }
-        try {
-          const inv = await gateway.ledger.invoices() as Record<string, unknown>;
-          const invoices = (inv.invoices ?? []) as Record<string, unknown>[];
-          for (const i of invoices.slice(0, 2)) {
-            rows.push({
-              label: "INVOICE " + String(i.id ?? "?").slice(0, 8),
-              value: String(i.status ?? "OPEN").toUpperCase(),
-              actionLabel: i.status === "paid" ? undefined : "PAY",
-              tone: i.status === "paid" ? "intel" : "amber",
-            });
-          }
-        } catch { /* SPEC */ }
-      }
-      else if (id === "economy") {
-        try {
-          const ob = await gateway.machina.orderbook() as Record<string, unknown>;
-          const bids = (ob.bids ?? []) as Record<string, unknown>[];
-          const asks = (ob.asks ?? []) as Record<string, unknown>[];
-          rows.push({ label: "DEPTH", value: bids.length + "B / " + asks.length + "A", tone: "proof" });
-          if (asks.length && bids.length) {
-            rows.push({ label: "SPREAD", value: String(Number(asks[0].price) - Number(bids[0].price)).slice(0, 8), tone: "intel" });
-          }
-        } catch { /* SPEC */ }
-        try {
-          const t = await gateway.machina.trades() as Record<string, unknown>;
-          const trades = (t.trades ?? []) as Record<string, unknown>[];
-          for (const trade of trades.slice(0, 2)) {
-            rows.push({
-              label: "TRADE " + String(trade.id ?? "?").slice(0, 6),
-              value: (trade.side ?? "?") + " " + (trade.quantity ?? "?") + "@" + (trade.price ?? "?"),
-              tone: trade.side === "buy" ? "intel" : "alert",
-            });
-          }
-        } catch { /* SPEC */ }
-      }
-      else if (id === "channels") {
-        try {
-          const al = await gateway.channels.activeAlerts() as Record<string, unknown>;
-          const alerts = (al.alerts ?? []) as Record<string, unknown>[];
-          for (const a of alerts.slice(0, 3)) {
-            const aid = String(a.id ?? "?");
-            rows.push({
-              label: "ALERT " + String(a.severity ?? "info").toUpperCase(),
-              value: String(a.text ?? a.channel ?? "?").slice(0, 16),
-              actionLabel: "ACK",
-              tone: a.severity === "critical" ? "alert" : "amber",
-              action: async () => { await gateway.channels.ackAlert({ id: aid }); },
-            });
-          }
-        } catch { /* SPEC */ }
-        try {
-          const cl = await gateway.channels.clients() as Record<string, unknown>;
-          const clients = (cl.clients ?? []) as Record<string, unknown>[];
-          rows.push({ label: "WS CLIENTS", value: clients.length + " CONNECTED", tone: "proof" });
-        } catch { /* SPEC */ }
-      }
-    } finally {
-      deep[id] = rows;
-      deepLoading[id] = false;
-    }
-  }
 // ── §3 · LIFECYCLE — the 20s refresh loop ────────────────────────────────
   let timer: ReturnType<typeof setInterval>;
   onMount(() => {
@@ -322,45 +229,15 @@
         <span class="cycle-fill" style="width:{cyclePct}%"></span>
       </span>
       <span class="cycle-label mono">{lastPullLabel}</span>
-
-      {#if expanded === id}
-        <div class="rows-wrap"><ul class="rows">
-          {#each data[id] as r, i (i)}
-            <li class="row-in" style="--row-delay:{i * 0.05}s">
-              <span class="k">{r.label}</span>
-              <span class="v settle {r.tone ?? ''}">{r.value}</span>
-            </li>
-          {:else}
-            <li class="rows-empty">pulling surface…</li>
-          {/each}
-
-          <!-- §5 deep rows — the Phase 9 operator surface -->
-          {#if deepLoading[id as DeckId]}
-            <li class="deep-loading">pulling deep surface…</li>
-          {:else if deep[id as DeckId].length}
-            {#each deep[id as DeckId] as dr, di (di)}
-              <li class="row-in deep-row" style="--row-delay:{di * 0.04}s">
-                <span class="k">{dr.label}</span>
-                <span class="deep-val">
-                  <span class="v {dr.tone ?? ""}">{dr.value}</span>
-                  {#if dr.actionLabel}
-                    <span
-                      class="deep-act mono"
-                      role="button"
-                      tabindex="0"
-                      onclick={(e) => { e.stopPropagation(); dr.action?.(); }}
-                      onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); dr.action?.(); } }}
-                    >{dr.actionLabel}</span>
-                  {/if}
-                </span>
-              </li>
-            {/each}
-          {/if}
-        </ul></div>
-      {/if}
     </button>
   {/each}
 </div>
+
+<!-- Phase 12 — full-screen popup surfaces (ESC / backdrop / ✕ close) -->
+{#if expanded === "operator"}<OperatorPopup onclose={closePopup} />{/if}
+{#if expanded === "ledger"}<LedgerPopup onclose={closePopup} />{/if}
+{#if expanded === "economy"}<MachineEconomyPopup onclose={closePopup} />{/if}
+{#if expanded === "channels"}<ChannelsPopup onclose={closePopup} />{/if}
 
 <style>
   .deck {
@@ -441,40 +318,6 @@
   }
   .cell { padding-bottom: 22px; } /* room for the cycle label */
 
-  .rows {
-    list-style: none;
-    margin: 10px 0 0;
-    padding: 8px 0 0;
-    border-top: 1px dashed var(--line-plain);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-size: 10px;
-    text-align: left;
-  }
-  .rows li { display: flex; justify-content: space-between; gap: 8px; }
-  .rows .k { color: var(--ink-faint); letter-spacing: 0.06em; }
-  .rows .v { color: var(--ink-dim); }
-  .rows-empty { color: var(--ink-faint); font-size: 9px; }
-
-  .v.intel { color: var(--intel); }
-  .v.amber { color: var(--amber); }
-  .v.proof { color: var(--proof); }
-  .v.alert { color: var(--alert); }
-
-
-  /* ── §5 Deep rows — Phase 9 operator surfaces ──────────────────────── */
-  .deep-row { border-top: 1px dashed var(--line-plain); padding-top: 3px; margin-top: 2px; }
-  .deep-loading { color: var(--ink-faint); font-size: 9px; font-style: italic; }
-  .deep-val { display: inline-flex; align-items: center; gap: 6px; }
-  .deep-act {
-    font-size: 7px; letter-spacing: 0.12em; padding: 1px 6px;
-    color: var(--proof); background: transparent;
-    border: 1px solid rgba(74, 239, 247, 0.3); border-radius: var(--r-xs);
-    cursor: pointer;
-    transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
-  }
-  .deep-act:hover { color: var(--proof); border-color: var(--proof); background: var(--proof-dim); }
   @media (max-width: 991px) { .deck { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 575px) { .deck { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) {

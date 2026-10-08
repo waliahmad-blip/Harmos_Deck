@@ -242,7 +242,7 @@
      DATA: conclave.receipts (GET LIVE) · receiptVerify (POST LIVE)
      STATE: loading→skeleton · live→real receipts · offline→honest empty
      ROUTE: #/explorer · ESC returns to cockpit · keyboard operable
-     ═════════════════════════════════════════════════════════════════ -->
+     ─────────────────────────────────────────────────────────────────
   EXPLORER EVIDENCE CONTRACT (what the operator does here)
        1. BROWSE: the table shows up to 50 sealed receipts from the gateway
        2. INSPECT: click a receipt → detail card shows id, verdict, confidence

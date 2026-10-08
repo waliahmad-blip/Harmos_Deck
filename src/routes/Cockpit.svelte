@@ -26,16 +26,20 @@
     import ModulePanel from "../components/ModulePanel.svelte";
   import FocusOverlay from "../components/FocusOverlay.svelte";
   import SovereignChamber from "../components/SovereignChamber.svelte";
-  import ModuleGrid from "../components/ModuleGrid.svelte";
+  // ModuleGrid retired from the deck (Phase 12): its 8 big cards duplicated
+  // the rail panels. ModuleDock is the single navigation strip now.
     import SystemDeck from "../components/SystemDeck.svelte";
   import EventTicker from "../components/EventTicker.svelte";
   import OnboardingTour from "../components/OnboardingTour.svelte";
   import CommandPalette from "../components/CommandPalette.svelte";
   import QuickActionOrb from "../components/QuickActionOrb.svelte";
-  import ReceiptStream from "../components/ReceiptStream.svelte";
-  import ThreatRadar from "../components/ThreatRadar.svelte";
   import DataProvenanceRibbon from "../components/DataProvenanceRibbon.svelte";
-  import ConsensusOrbital from "../components/ConsensusOrbital.svelte";
+  import ModuleDock from "../components/ModuleDock.svelte";
+  import DeckWidgets from "../components/DeckWidgets.svelte";
+  import ActiveOperations from "../components/ActiveOperations.svelte";
+  import RailTelemetry from "../components/RailTelemetry.svelte";
+  import VerdictFeed from "../components/VerdictFeed.svelte";
+  import EconomyFlow from "../components/EconomyFlow.svelte";
   import { MODULES, MODULE_MAP, cockpit, focusModule } from "../lib/cockpit.svelte";
   import { startLive, connectionSummary, sessionUptimeLabel, feedRateLabel } from "../lib/live.svelte";
   import { startModuleStats } from "../lib/moduleStats.svelte";
@@ -129,13 +133,17 @@
       {#each LEFT as m (m.id)}
         <ModulePanel mod={m} />
       {/each}
+      <RailTelemetry side="left" />
+      <VerdictFeed />
     </aside>
 
     <!-- CENTER — the console floats over the living ledger world;
          the garden is the global backdrop (App.svelte), not a panel -->
     <div class="center">
       <SovereignChamber />
-      <ModuleGrid />
+      <ModuleDock />
+      <DeckWidgets />
+      <ActiveOperations />
     </div>
 
     <!-- RIGHT RAIL — the protocol stack -->
@@ -143,6 +151,8 @@
       {#each RIGHT as m (m.id)}
         <ModulePanel mod={m} />
       {/each}
+      <RailTelemetry side="right" />
+      <EconomyFlow />
     </aside>
   </main>
 
@@ -177,7 +187,7 @@
       <h3 class="font-display">DECK KEYBOARD</h3>
       <ul class="mono">
         {#each MODULES as m, i (m.id)}
-          <li><span class="kbd">{i === 9 ? 0 : i + 1}</span> {m.name} <span class="h-hint">FOCUS</span></li>
+          <li>{#if i < 10}<span class="kbd">{i === 9 ? 0 : i + 1}</span>{:else}<span class="kbd">⌘K</span>{/if} {m.name} <span class="h-hint">FOCUS</span></li>
         {/each}
         <li><span class="kbd">Ctrl</span>+<span class="kbd">K</span> command palette <span class="h-hint">ANY DESTINATION</span></li>
         <li><span class="kbd">F</span> focus a hovered rail card <span class="h-hint">CARD SHORTCUT</span></li>
@@ -192,7 +202,10 @@
 <OnboardingTour />
 <CommandPalette />
 <style>
-  .cockpit { min-height: 100vh; position: relative; z-index: 10; }
+  /* TopBar is position:fixed at 56px (z 50) — the deck must clear it or
+     the rail card titles and the SOVEREIGN CHAMBER title slide under the
+     bar and clip (the v6 overlap bug). One padding owns the clearance. */
+  .cockpit { min-height: 100vh; position: relative; z-index: 10; padding-top: 56px; }
 
   /* ── Skip link — keyboard operators jump straight to the deck ────── */
   .skip-link {
@@ -241,33 +254,35 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    max-height: calc(100vh - 128px);
-    overflow-y: auto;
-    scrollbar-width: thin;
     padding-right: 2px;
   }
-  /* Cards must not flex-shrink below content height: .sweep's overflow:hidden
-     made shrunken cards clip their brief text at the border. Natural height
-     + the rail's overflow-y:auto scrolling instead. */
+  /* Phase 12: rails no longer clip at viewport height — the deck page is
+     scrollable, rails run the full grid height and terminate flush
+     (equal-rail law). Cards never flex-shrink below content height. */
   .rail > :global(.module) { flex-shrink: 0; }
-  .center { display: flex; flex-direction: column; gap: 18px; min-width: 0; justify-content: flex-end; }
+  .center { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  /* Phase 12: the room is now scrollable and rail-driven (~2300px), so the
+     chamber must NOT inherit height:100% from its own stylesheet — that
+     rule was written for the one-viewport deck and would stretch the root
+     to ~1500px, parking the 640px panel in a lake of black. height:auto
+     lets the root hug the panel at its exact shipped size. Zero-contact:
+     SovereignChamber.svelte itself is never edited — tilt, lasers,
+     constellation and every other animation stay byte-identical. */
+  .center > :global(.chamber-root) { height: auto; }
+  /* The ops table is the center column's flex terminus: it absorbs
+     whatever slack the rail-driven row height leaves so all three
+     columns terminate on one line. Inside the panel the slack lands on
+     the honest quiet-lane strip, never on invented rows. */
+  .center > :global(.ops) { flex: 1 0 auto; }
 
   /* ── Footer with the fast-lane hint ────────────────────────────────── */
 
-  /* ── Phase 11 HUD widget float stack ───────────────────────────────── */
-  .ui-float-stack {
-    position: fixed;
-    top: 72px;
-    right: 16px;
-    z-index: 45;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 240px;
-    pointer-events: none;
-  }
-  .ui-float-stack > :global(*) { pointer-events: auto; }
-  @media (max-width: 1199px) { .ui-float-stack { display: none; } }
+  /* Phase 12: the abandoned .ui-float-stack overlay is retired — it
+     covered the right rail, which is why the HUD widgets were never
+     mounted. They live in the center column now (DeckWidgets). */
+  /* Equal-rail law: extension cards absorb leftover height so both
+     rails terminate at the same line on any viewport. */
+  .rail > :global(.rail-fill) { flex: 1 0 auto; }
   .foot {
     display: flex;
     justify-content: space-between;
@@ -292,6 +307,10 @@
     .rail { position: static; }
     .kbd-hint { display: none; }
   }
+  /* Phase 12 fix: the stray 768px block below used to hide the rails
+     outright (.rail{display:none}) — every module vanished on phones.
+     Rails now stack under the center; the 767/768 conflict is resolved
+     into one consistent contract: <=767 stacks, 768-1199 two-col. */
   .offline-banner {
     margin: 10px 16px 0;
     padding: 8px 14px;
@@ -337,9 +356,7 @@
   }
 
   @media (max-width: 768px) {
-    .cockpit { padding: 12px; gap: 12px; }
-    .cockpit-grid { grid-template-columns: 1fr; }
-    .rail { display: none; }
+    .cockpit { padding: 0; }
     .center { grid-column: 1 / -1; order: -1; }
     .hud-panel { padding: 14px; }
   }

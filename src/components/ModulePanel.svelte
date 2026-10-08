@@ -27,6 +27,7 @@
   import { onMount } from "svelte";
   import type { ModuleDef } from "../lib/cockpit.svelte";
   import { cockpit, focusModule } from "../lib/cockpit.svelte";
+  import { go } from "../lib/router.svelte";
   import { MOCK_STATS } from "../lib/mock";
   import { liveStats } from "../lib/moduleStats.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
@@ -92,6 +93,21 @@
       e.preventDefault();
       focusModule(mod.id);
     }
+    if (e.key === "Enter") {
+      e.preventDefault();
+      openModule();
+    }
+  }
+
+  // ── CARD OPEN — the whole card is the launch surface ───────────────
+  // Modules with a dedicated page navigate there; rail-only surfaces
+  // (CORE / REALM / CHRONICLE) open the FocusOverlay deep view instead.
+  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
+  const hasPage = $derived(ROUTE_SET.has(mod.id));
+
+  function openModule(): void {
+    if (ROUTE_SET.has(mod.id)) go("/" + mod.id);
+    else focusModule(mod.id);
   }
 
   // ── §3 · REFRESH CYCLE — the 15s heartbeat made visible ─────────────
@@ -190,9 +206,11 @@
   class:flare={focusHover}
   style="--sweep-delay:{(mod.id.charCodeAt(0) % 6)}s"
   data-tour="module-{mod.id}"
-  aria-label="{mod.name} module card"
+  aria-label="{mod.name} module card — {hasPage ? 'open module page' : 'open focus view'}"
+  title="{mod.name} · {hasPage ? 'OPEN PAGE' : 'FOCUS VIEW'}"
   tabindex="0"
   onkeydown={onCardKey}
+  onclick={openModule}
 >
   <header class="hud-head">
     <span class="dot breathe" style="background:{colorVar}; box-shadow:0 0 8px {colorVar}"></span>
@@ -245,7 +263,7 @@
       onfocus={() => (focusHover = true)}
       onmouseout={() => (focusHover = false)}
       onblur={() => (focusHover = false)}
-      onclick={() => focusModule(mod.id)}
+      onclick={(e) => { e.stopPropagation(); focusModule(mod.id); }}
     >
       FOCUS <span class="kbd">F</span>
     </button>
@@ -260,7 +278,7 @@
   </footer>
 </div>
 <style>
-  .module { padding: 12px 14px; }
+  .module { cursor: pointer; padding: 12px 14px; }
   .module:focus-visible { outline: 2px solid var(--proof); outline-offset: 2px; }
 
   /* §19 flare — FOCUS hover: brackets flash proof-cyan (the global
@@ -275,7 +293,7 @@
   .hud-head { margin-bottom: 8px; gap: 8px; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
   h3 { margin: 0; font-size: 12px; letter-spacing: 0.16em; }
-  .hud-sub { display: block; font-size: 8px; letter-spacing: 0.14em; }
+  .hud-sub { display: block; font-size: 8px; letter-spacing: 0.14em; line-height: 1.45; margin-top: 2px; overflow-wrap: break-word; text-wrap: pretty; }
 
   .stats {
     list-style: none;
@@ -292,7 +310,7 @@
     font-size: 10px;
   }
   .k { color: var(--ink-faint); letter-spacing: 0.06em; }
-  .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .v { text-align: right; font-variant-numeric: tabular-nums; max-width: 62%; overflow-wrap: break-word; }
   .v.intel { color: var(--intel); }
   .v.amber { color: var(--amber); }
   .v.proof { color: var(--proof); }
