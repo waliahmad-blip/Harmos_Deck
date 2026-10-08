@@ -57,9 +57,25 @@
   onMount(() => {
     stopLive = startLive();
     stopStats = startModuleStats();
-    // Auto-run the guided tour on first visit (after boot overlay exits).
-    setTimeout(() => startTour(false), 3600);
+    // Auto-run the guided tour on first visit — but only once the tour
+    // targets are actually mounted. A blind 3.6s timer raced slow loads
+    // and produced invisible stuck steps; poll for the anchors instead.
+    let tourTries = 0;
+    const tourPoll = setInterval(() => {
+      tourTries++;
+      const ready =
+        document.querySelector("[data-tour='dock']") &&
+        document.querySelector("[data-tour='rail-left']") &&
+        document.querySelector("[data-tour='rail-right']");
+      if (ready) {
+        clearInterval(tourPoll);
+        startTour(false);
+      } else if (tourTries > 24) {
+        clearInterval(tourPoll); // ~12s budget, then leave auto-start off
+      }
+    }, 500);
     return () => {
+      clearInterval(tourPoll);
       stopLive?.();
       stopStats?.();
     };

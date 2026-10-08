@@ -3,39 +3,54 @@
   // USPTO Patent #63/915,788
   import { tutorial, TOUR_STEPS, nextStep, prevStep, endTour } from "../lib/tutorial.svelte";
 
-  const step = $derived(TOUR_STEPS[tutorial.step]);
   let rect = $state<{ top: number; left: number; width: number; height: number } | null>(null);
   let cardPos = $state<{ top: number; left: number }>({ top: 12, left: 12 });
 
   $effect(() => {
-    if (!tutorial.active) return;
-    const sel = TOUR_STEPS[tutorial.step].target;
-    const el = document.querySelector(sel);
-    if (!el) { rect = null; return; }
-    const r = el.getBoundingClientRect();
-    rect = { top: r.top, left: r.left, width: r.width, height: r.height };
+    if (!tutorial.active) { rect = null; return; }
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    // Smart flip: place below the target if there's room, above if not,
-    // top-clamp if neither fits. Card estimated at ~200px tall.
-    const CARD_EST = 200;
-    const GAP = 14;
-    const below = r.top + r.height + GAP;
-    const above = r.top - CARD_EST - GAP;
-    let top: number;
-    if (below + CARD_EST < window.innerHeight) {
-      top = below;             // fits below the target
-    } else if (above > 0) {
-      top = above;             // flip above the target
-    } else {
-      top = 12;                // clamp to viewport top
-    }
+    const locate = (attempt: number) => {
+      if (cancelled) return;
+      const sel = TOUR_STEPS[tutorial.step].target;
+      const el = document.querySelector(sel);
+      if (!el) {
+        rect = null;
+        // Target not in the DOM yet (route transition, lazy mount). Retry
+        // for ~3s, then stay in centered-fallback mode. The card renders
+        // regardless — the tour can NEVER go invisible-stuck again.
+        if (attempt < 12) timer = setTimeout(() => locate(attempt + 1), 250);
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      rect = { top: r.top, left: r.left, width: r.width, height: r.height };
 
-    // Horizontal: center on the target, clamp to viewport edges
-    const cardW = 360;
-    let left = r.left + (r.width / 2) - (cardW / 2);
-    left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
+      // Smart flip: place below the target if there's room, above if not,
+      // top-clamp if neither fits. Card estimated at ~200px tall.
+      const CARD_EST = 200;
+      const GAP = 14;
+      const below = r.top + r.height + GAP;
+      const above = r.top - CARD_EST - GAP;
+      let top: number;
+      if (below + CARD_EST < window.innerHeight) {
+        top = below;             // fits below the target
+      } else if (above > 0) {
+        top = above;             // flip above the target
+      } else {
+        top = 12;                // clamp to viewport top
+      }
 
-    cardPos = { top, left };
+      // Horizontal: center on the target, clamp to viewport edges
+      const cardW = 360;
+      let left = r.left + (r.width / 2) - (cardW / 2);
+      left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
+
+      cardPos = { top, left };
+    };
+
+    locate(0);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
   });
 
   function onKey(e: KeyboardEvent) {
@@ -48,16 +63,20 @@
 
 <svelte:window onkeydown={onKey} />
 
-{#if tutorial.active && rect}
-  <!-- dim cutout -->
+{#if tutorial.active}
+  <!-- dim — cutout ring only when the step target resolved -->
   <div class="dim" onclick={endTour} aria-hidden="true">
-    <div class="cut" style="top:{rect.top - 6}px; left:{rect.left - 6}px; width:{rect.width + 12}px; height:{rect.height + 12}px"></div>
+    {#if rect}
+      <div class="cut" style="top:{rect.top - 6}px; left:{rect.left - 6}px; width:{rect.width + 12}px; height:{rect.height + 12}px"></div>
+    {/if}
   </div>
 
-  <!-- card -->
+  <!-- card — ALWAYS renders while the tour is active. No target rect
+       (route transition / lazy mount) → centered fallback, never stuck. -->
   <div
     class="card hud-panel hud-in"
-    style="top:{cardPos.top}px; left:{cardPos.left}px"
+    class:centered={!rect}
+    style={rect ? `top:${cardPos.top}px; left:${cardPos.left}px` : ""}
     role="dialog"
     aria-label="Tutorial"
   >
@@ -104,6 +123,11 @@
     line-height: 1.65;
     color: var(--ink-dim);
     margin: 0 0 14px;
+  }
+  .card.centered {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
   }
   .grow { flex: 1; }
 </style>

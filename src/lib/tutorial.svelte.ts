@@ -13,12 +13,12 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='topbar']",
     title: "COMMAND BAR",
-    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon opens this tour anytime. The dot tells you if the :8002 gateway is LIVE (green) or in SIMULATED FEED (amber).",
+    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon replays this tour anytime. The dot tells you if the :8002 gateway is LIVE (green) or in SIMULATED FEED (amber) — the deck never hides which one you're looking at.",
   },
   {
     target: "[data-tour='rail-left']",
-    title: "LEFT RAIL — DEFENSE STACK",
-    body: "GENESIS, ORACLE, CITADEL, CORE, SENTINEL — the protective modules. Click any card to open its full module page. The FOCUS button expands a card full-width instead.",
+    title: "LEFT RAIL — DEFENSE STACK (7 MODULES)",
+    body: "GENESIS (agent studio & sandboxing) · ORACLE (semantic intel, 4-tier risk router) · CITADEL (HW enclave, PQ key vault) · CORE (kernel + MLTA engine) · SENTINEL (threat defense & isolation) — plus the economy wing: VERDICT (dispute adjudication with evidence, timelines and precedent citations) and CUSTODIAN (treasury custody: wallets, holds, settlements, payouts). Click any card to open its full module page; FOCUS expands it wide.",
   },
   {
     target: ".chamber-root",
@@ -27,8 +27,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='dock']",
-    title: "MODULE DOCK — ALL 12 FEATURES",
-    body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
+    title: "MODULE DOCK — ALL 14 MODULES",
+    body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET · VERDICT · CUSTODIAN · HERALD · AGORA — plus CONCLAVE and the COMMAND DECK at center. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
   },
   {
     target: "[data-tour='widgets']",
@@ -37,13 +37,13 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='rail-right']",
-    title: "RIGHT RAIL — PROTOCOL STACK",
-    body: "STAMP (twin missions), SYNOD (live quorum votes), CHRONICLE (Merkle audit trail), CONDUIT (p2p mesh), REALM (fleet telemetry) — same click-to-open contract as the left rail.",
+    title: "RIGHT RAIL — PROTOCOL STACK (7 MODULES)",
+    body: "STAMP (twin missions) · SYNOD (live quorum votes) · CHRONICLE (Merkle audit trail) · CONDUIT (p2p mesh) · REALM (fleet telemetry) — plus the machine-economy pair: HERALD (notification plane: broadcasts, subscriptions, webhooks, templates, dead-letter queue) and AGORA (agent service marketplace: listings, orders, quotes, ratings, disputes). Same click-to-open contract as the left rail.",
   },
   {
     target: "[data-tour='telemetry']",
-    title: "RAIL TELEMETRY + FLOWS",
-    body: "RAIL TELEMETRY aggregates defense and protocol vitals on 15s pulls. Below them: VERDICT FEED (latest Synod rulings) on the left, ECONOMY FLOW (credits, pool epoch, channel volume) on the right.",
+    title: "RAIL TELEMETRY + ECONOMY FLOW",
+    body: "RAIL TELEMETRY aggregates defense and protocol vitals on 15s pulls. Below them: VERDICT FEED (latest Synod rulings) on the left, ECONOMY FLOW on the right — CUSTODIAN credit totals, pool epoch, and AGORA channel volume, straight from the gateway when it's live.",
   },
   {
     target: "[data-tour='ops']",
@@ -53,7 +53,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='deck']",
     title: "SYSTEM DECK",
-    body: "OPERATOR (sessions, API keys, MFA) · LEDGER (usage, credits, staking) · MACHINE ECONOMY (passports, channels, orderbook) · CHANNELS (websocket health, alerts). Click a cell to open its full popup — ESC closes.",
+    body: "OPERATOR (sessions, API keys, MFA) · LEDGER (usage, credits, staking — settled by CUSTODIAN) · MACHINE ECONOMY (passports, channels, orderbook — cleared through AGORA) · CHANNELS (websocket health, alerts — carried by HERALD). Click a cell to open its full popup — ESC closes.",
   },
   {
     target: "[data-tour='ticker']",
