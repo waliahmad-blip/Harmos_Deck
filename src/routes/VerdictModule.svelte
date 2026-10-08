@@ -119,8 +119,12 @@
       if (dispSrc !== "LIVE") { claimantW = 2.0; respondentW = 2.0; }
     }
     if (dispSrc === "LIVE") void loadEvidence();
-    void loadTimeline();
-    void loadCitations();
+    // SIM disputes don't exist in the gateway DB — never fetch their
+    // timeline/citations (a 404 storm is the only possible answer).
+    if (dispSrc === "LIVE") {
+      void loadTimeline();
+      void loadCitations();
+    }
   }
 
   async function submitEvidence() {

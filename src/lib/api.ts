@@ -147,6 +147,12 @@ class HarmosApiClient {
     this.token = token;
   }
 
+  /** Read-only token probe — additive; lets pollers skip auth-required
+   *  endpoints when the operator hasn't logged in (silences 401 noise). */
+  hasToken(): boolean {
+    return this.token !== null;
+  }
+
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const headers: Record<string, string> = {
       "Content-Type": "application/json",

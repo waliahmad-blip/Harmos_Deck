@@ -17,7 +17,7 @@
   import { onMount } from "svelte";
   import DeckPopup from "./DeckPopup.svelte";
   import PopupSection, { type PopupRow } from "./PopupSection.svelte";
-  import { gateway } from "../../lib/api";
+  import { gateway, api } from "../../lib/api";
   import { link } from "../../lib/live.svelte";
 
   type Any = Record<string, unknown>;
@@ -68,6 +68,9 @@
   }
 
   onMount(async () => {
+    // Every /v1/billing/* endpoint is auth-required — logged-out operators
+    // keep the SIM rows instead of firing six guaranteed 401s.
+    if (!api.hasToken()) return;
     try {
       const [u, s] = await Promise.all([
         gateway.ledger.usage(),

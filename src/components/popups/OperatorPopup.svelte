@@ -17,7 +17,7 @@
   import { onMount } from "svelte";
   import DeckPopup from "./DeckPopup.svelte";
   import PopupSection, { type PopupRow } from "./PopupSection.svelte";
-  import { gateway } from "../../lib/api";
+  import { gateway, api } from "../../lib/api";
   import { link } from "../../lib/live.svelte";
 
   type Any = Record<string, unknown>;
@@ -63,6 +63,9 @@
   }
 
   onMount(async () => {
+    // Auth-required surface: logged-out operators skip the calls entirely
+    // (guaranteed 401s) and keep the SIM identity card.
+    if (!api.hasToken()) return;
     try {
       const me = await gateway.operator.me() as Any;
       identity = [

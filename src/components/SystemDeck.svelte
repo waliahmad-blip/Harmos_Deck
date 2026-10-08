@@ -26,7 +26,7 @@
   // USPTO Patent #63/915,788.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, api } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import { countUp, type TweenHandle } from "../lib/motion.svelte";
   import OperatorPopup from "./popups/OperatorPopup.svelte";
@@ -63,7 +63,16 @@
   }
 
   async function pull(): Promise<void> {
-    // OPERATOR — auth surface
+    // OPERATOR — auth surface (skip the call entirely when logged out:
+    // /v1/auth/me 401s are guaranteed, so show the honest SIM card instead)
+    if (!api.hasToken()) {
+      data.operator = [
+        { label: "OPERATOR", value: "LOCAL SESSION" },
+        { label: "MFA", value: "ARMED (SIM)", tone: "amber" },
+        { label: "API KEYS", value: "VAULT SEALED", tone: "proof" },
+      ];
+      setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
+    } else
     try {
       const me = await gateway.operator.me() as Record<string, unknown>;
       data.operator = [

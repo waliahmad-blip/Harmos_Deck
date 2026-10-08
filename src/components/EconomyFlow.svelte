@@ -19,7 +19,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, api } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import type { Stat } from "../lib/mock";
 
@@ -46,6 +46,14 @@
   }
 
   async function pull(): Promise<void> {
+    // Ledger endpoints are auth-required — logged-out operators get the
+    // honest SIM state without firing doomed requests (silences 401 noise).
+    if (!api.hasToken()) {
+      stats = [];
+      level = link.gatewayUp ? "sim" : "mock";
+      setProvenance("economy-flow", level);
+      return;
+    }
     try {
       const [fin, bal, trades] = await Promise.all([
         gateway.ledger.financialSummary().catch(() => null) as Promise<Any | null>,
