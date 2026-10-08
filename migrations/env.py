@@ -10,6 +10,16 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
+# Prefer the application's own settings so migrations always target the same
+# database the gateway serves (HARMOS_DB_URL env var overrides everything).
+import os
+from harmos.config import settings
+
+_url = os.environ.get("HARMOS_DB_URL") or (
+    ("sqlite:///" + settings.SQLITE_PATH) if settings.USE_SQLITE else settings.DATABASE_URL_SYNC
+)
+config.set_main_option("sqlalchemy.url", _url)
+
 target_metadata = Base.metadata
 
 

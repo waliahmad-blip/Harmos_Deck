@@ -2,7 +2,7 @@
 """Pydantic Schemas — Synod (Tri-Agent Deliberation Chamber)
 USPTO Patent #63/915,788 | MLTA Layer 3
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Union
 from pydantic import BaseModel, Field
 
 
@@ -23,7 +23,7 @@ class SynodDeliberateResponse(BaseModel):
     success: bool
     transcript: Dict[str, Any]
     pqc_verification: Dict[str, Any]
-    credits_remaining: Optional[int] = None
+    credits_remaining: Optional[Union[int, str]] = None
 
 
 class ConstitutionalAuditRequest(BaseModel):

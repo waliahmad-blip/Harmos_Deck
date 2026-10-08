@@ -68,7 +68,21 @@ class TestConclaveLiveDeep(unittest.TestCase):
 
         app.dependency_overrides[get_db] = mock_get_db
         cls.client = TestClient(app)
-        cls.api_headers = {"X-Harmos-API-Key": "hrm_live_test_key_enterprise_01"}
+        # Phase 4A hardening: forged/legacy API keys are rejected with 401.
+        # Register a real tenant and issue a real key through the auth plane.
+        email = "conclave-audit@harmos.dev"
+        password = "C0nclave!Audit#2026"
+        cls.client.post("/v1/auth/register", json={
+            "email": email, "password": password,
+            "tenant_name": "Conclave Audit", "plan": "enterprise"})
+        r = cls.client.post("/v1/auth/login", json={"email": email, "password": password})
+        token = r.json()["access_token"]
+        r = cls.client.post(
+            "/v1/auth/api-keys",
+            headers={"Authorization": f"Bearer {token}"},
+            json={"label": "conclave-live-suite", "scopes": ["read", "write"], "is_test": True},
+        )
+        cls.api_headers = {"X-Harmos-API-Key": r.json()["api_key"]}
 
     def setUp(self):
         """Create fresh isolated instances for agent unit tests."""

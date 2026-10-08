@@ -27,7 +27,7 @@ class EvaluateResponse(BaseModel):
     receipt_id: str
     verdict: str
     confidence_score: int
-    credits_remaining: Union[int, float]
+    credits_remaining: Union[int, float, str]
     plan: str
     receipt: Optional[Dict[str, Any]] = None
     agent_traces: Optional[Dict[str, Any]] = None

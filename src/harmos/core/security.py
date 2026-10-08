@@ -637,8 +637,14 @@ class TokenRevocationRegistry:
         return jti in self._revoked_jtis
 
     def revoke_tenant_sessions(self, tenant_id: str) -> None:
-        """Invalidates all outstanding tokens for a tenant issued prior to now."""
-        self._tenant_cutoff[tenant_id] = time.time()
+        """Invalidates all outstanding tokens for a tenant issued prior to now.
+
+        JWT ``iat`` claims are integer seconds, so the cutoff is floored to
+        whole seconds — otherwise a token minted a few hundred ms AFTER a
+        logout-all (same wall-clock second) would compare ``iat < cutoff``
+        and be rejected, locking the user out of their own fresh login.
+        """
+        self._tenant_cutoff[tenant_id] = float(int(time.time()))
 
     def is_tenant_revoked(self, tenant_id: str, issued_at: float) -> bool:
         cutoff = self._tenant_cutoff.get(tenant_id, 0.0)

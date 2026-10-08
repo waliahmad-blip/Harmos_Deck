@@ -75,7 +75,7 @@ class InvoiceStatus(str, Enum):
 class FeeResult:
     allowed: bool
     credits_consumed: int
-    credits_remaining: Union[int, float]
+    credits_remaining: Union[int, float, str]
     plan: str
     category: ActionCategory
     overage: bool = False
@@ -699,7 +699,7 @@ class FeeEngine:
             return FeeResult(
                 allowed=True,
                 credits_consumed=cost,
-                credits_remaining=float("inf"),
+                credits_remaining="unlimited",
                 plan=plan,
                 category=category,
                 cost_usd=0.0,

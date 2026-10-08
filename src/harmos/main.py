@@ -14,10 +14,15 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from prometheus_fastapi_instrumentator import Instrumentator
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
 from harmos.config import settings
 from harmos.database import Base, get_async_engine, get_sync_engine
 from harmos.api.v1.router import api_router
+from harmos.middleware import limiter
+from harmos.services.identity_service import identity_store
 
 WEB_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "harmos-frontend" / "public"
 
@@ -28,6 +33,11 @@ async def lifespan(app: FastAPI):
     if settings.ENV == "development":
         async with get_async_engine().begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+    # Phase 4 Track A — hydrate the identity plane (users/sessions/API keys)
+    # from the database, then make sure the seeded admin account is durable.
+    await identity_store.hydrate()
+    from harmos.api.v1.auth import ADMIN_EMAIL
+    await identity_store.ensure_admin(ADMIN_EMAIL)
     yield
     await get_async_engine().dispose()
 
@@ -59,6 +69,12 @@ async def telemetry_middleware(request: Request, call_next):
     response.headers["X-Trace-ID"] = trace_id
     response.headers["X-Response-Time-Ms"] = f"{(time.perf_counter() - start) * 1000:.2f}"
     return response
+
+
+# ── Rate Limiting (slowapi) ──────────────────────────────
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+app.add_middleware(SlowAPIMiddleware)
 
 
 # ── Prometheus Metrics ───────────────────────────────────

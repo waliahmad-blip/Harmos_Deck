@@ -1,5 +1,12 @@
 # -*- coding: utf-8 -*-
 """Harmos FastAPI Dependencies — Authentication, Authorization, Database Sessions.
+
+Phase 4 Track A: API keys are now validated against the persistent identity
+store (hash lookup + active/expiry/IP-allowlist checks). Before Track A, ANY
+well-formatted key was trusted — and worse, the prefix check (``hrm_``) never
+even matched issued keys (``harmos_live_``/``harmos_test_``). Both holes are
+closed here.
+
 USPTO Patent #63/915,788
 """
 from __future__ import annotations
@@ -12,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.database import AsyncSessionLocal as _get_session
 from harmos.core.security import decode_token, extract_api_key, check_permission
-from harmos.config import settings
+from harmos.services.identity_service import identity_store
 
 security_scheme = HTTPBearer(auto_error=False)
 
@@ -26,6 +33,36 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
     except Exception:
         await session.rollback()
         raise
+
+
+async def _tenant_from_api_key(request: Request) -> Optional[dict]:
+    """Validate an X-Harmos-API-Key against the persistent identity store.
+
+    Returns a tenant context on success, None when no key was presented.
+    Raises 401 when a key IS presented but fails validation — an invalid
+    credential must never silently degrade to the anonymous free tier.
+    """
+    api_key = extract_api_key(request)
+    if not api_key:
+        return None
+
+    client_ip = request.client.host if request.client else None
+    record = await identity_store.validate_api_key(api_key, client_ip=client_ip)
+    if record is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="API key is invalid, expired, revoked, or not allowed from this IP.",
+        )
+
+    account = identity_store.get_tenant(record.tenant_id)
+    return {
+        "tenant_id": record.tenant_id,
+        "role": account.role if account else "Operator Tier",
+        "plan": account.plan if account else "team",
+        "auth_method": "api_key",
+        "scopes": list(record.scopes or []),
+        "key_id": record.key_id,
+    }
 
 
 async def get_current_tenant(
@@ -48,17 +85,10 @@ async def get_current_tenant(
                 "auth_method": "jwt",
             }
 
-    # Try API Key
-    api_key = extract_api_key(request)
-    if api_key and api_key.startswith(settings.API_KEY_PREFIX):
-        # In production, validate against a database of API keys
-        # For now, accept any valid-format key as 'team' tier
-        return {
-            "tenant_id": f"apikey:{api_key[:16]}",
-            "role": "Operator Tier",
-            "plan": "team",
-            "auth_method": "api_key",
-        }
+    # Try API Key (DB-validated; raises 401 on a bad key)
+    key_ctx = await _tenant_from_api_key(request)
+    if key_ctx is not None:
+        return key_ctx
 
     # Unauthenticated → free tier
     return {
@@ -96,14 +126,9 @@ async def require_auth(
                 "auth_method": "jwt",
             }
 
-    api_key = extract_api_key(request)
-    if api_key and api_key.startswith(settings.API_KEY_PREFIX):
-        return {
-            "tenant_id": f"apikey:{api_key[:16]}",
-            "role": "Operator Tier",
-            "plan": "team",
-            "auth_method": "api_key",
-        }
+    key_ctx = await _tenant_from_api_key(request)
+    if key_ctx is not None:
+        return key_ctx
 
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

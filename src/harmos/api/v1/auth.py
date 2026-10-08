@@ -50,6 +50,7 @@ from harmos.core.security import (
 )
 from harmos.deps import get_current_tenant, require_auth
 from harmos.schemas.auth import OperatorLoginRequest, TokenResponse
+from harmos.services.identity_service import identity_store
 
 logger = logging.getLogger("harmos.auth")
 router = APIRouter()
@@ -262,12 +263,16 @@ class TOTPHelper:
         return f"otpauth://totp/{quote(issuer)}:{quote(account_name)}?secret={secret_b32}&issuer={quote(issuer)}&algorithm=SHA1&digits=6&period=30"
 
 
-# In-Memory Sovereign Identity Store (persisted to DB in production environments)
+# Identity stores — Phase 4 Track A: these dictionaries are OWNED by
+# identity_store (DB-backed, write-through). They hydrate from the database
+# at gateway boot and every mutation below persists via identity_store.
 ADMIN_EMAIL = "admin@harmos.ai"
 ADMIN_PASSWORD_HASH = "$2b$12$LJ3m4ys3GZtOYKxKMnFPee4Mdc1qdRmJSAgFwqNq5JFGhjVcQKQKm"  # "HarmosSecure2026!"
 
-TENANTS_DB: Dict[str, TenantAccount] = {
-    ADMIN_EMAIL: TenantAccount(
+TENANTS_DB: Dict[str, TenantAccount] = identity_store.tenants
+TENANTS_DB.setdefault(
+    ADMIN_EMAIL,
+    TenantAccount(
         tenant_id=ADMIN_EMAIL,
         email=ADMIN_EMAIL,
         password_hash=ADMIN_PASSWORD_HASH,
@@ -275,11 +280,11 @@ TENANTS_DB: Dict[str, TenantAccount] = {
         plan="sovereign",
         clearance="LEVEL 5 COSMIC TOP-SECRET",
         is_active=True,
-    )
-}
+    ),
+)
 
-API_KEYS_DB: Dict[str, APIKeyMetadata] = {}  # key_hash -> Metadata
-SESSIONS_DB: Dict[str, ActiveSession] = {}   # session_id -> Session
+API_KEYS_DB: Dict[str, APIKeyMetadata] = identity_store.api_keys  # key_hash -> Metadata
+SESSIONS_DB: Dict[str, ActiveSession] = identity_store.sessions   # session_id -> Session
 
 
 # ==============================================================================
@@ -320,6 +325,8 @@ async def register(body: RegisterRequest, request: Request):
         is_active=True,
     )
     TENANTS_DB[email] = tenant
+    await identity_store.save_tenant(tenant)
+    await identity_store.record_login_attempt(email, client_ip, True, "registered")
 
     security_audit.log(
         event_type=SecurityEventType.LOGIN_SUCCESS,
@@ -369,6 +376,7 @@ async def login(body: Union[OperatorLoginRequest, LoginRequest], request: Reques
 
     if not authenticated:
         brute_force_protector.record_failure(email)
+        await identity_store.record_login_attempt(email, client_ip, False, "bad_credentials")
         security_audit.log(SecurityEventType.LOGIN_FAILED, email, email, client_ip, "FAILED", {"reason": "bad_credentials"})
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials.")
 
@@ -398,13 +406,15 @@ async def login(body: Union[OperatorLoginRequest, LoginRequest], request: Reques
     SESSIONS_DB[session_id] = ActiveSession(
         session_id=session_id,
         tenant_id=email,
-        jti=decode_token(access_tok).get("jti", ""),
+        jti=(decode_token(access_tok) or {}).get("jti", ""),
         client_ip=client_ip,
         user_agent=user_agent,
         created_at=time.time(),
         last_active_at=time.time(),
         expires_at=time.time() + (settings.JWT_EXPIRE_MINUTES * 60),
     )
+    await identity_store.save_session(SESSIONS_DB[session_id])
+    await identity_store.record_login_attempt(email, client_ip, True, "login")
 
     security_audit.log(
         event_type=SecurityEventType.LOGIN_SUCCESS,
@@ -495,6 +505,7 @@ async def logout_all_sessions(tenant: dict = Depends(require_auth)):
     for s in SESSIONS_DB.values():
         if s.tenant_id == tenant_id:
             s.is_revoked = True
+    await identity_store.revoke_sessions_for(tenant_id)
     return {"status": "success", "message": f"All active sessions for tenant '{tenant_id}' terminated."}
 
 
@@ -518,6 +529,7 @@ async def setup_mfa(tenant: dict = Depends(require_auth)):
 
     account.mfa_secret = secret
     account.backup_codes = [hashlib.sha256(c.encode("ascii")).hexdigest() for c in backup_codes]
+    await identity_store.save_tenant(account)
 
     otpauth_url = TOTPHelper.get_otpauth_url(secret, tenant_id)
 
@@ -547,6 +559,7 @@ async def verify_and_activate_mfa(body: MFAVerifyRequest, tenant: dict = Depends
 
     account.mfa_enabled = True
     account.updated_at = time.time()
+    await identity_store.save_tenant(account)
 
     security_audit.log(
         event_type=SecurityEventType.LOGIN_SUCCESS,
@@ -580,6 +593,7 @@ async def disable_mfa(body: MFADisableRequest, tenant: dict = Depends(require_au
     account.mfa_secret = None
     account.backup_codes = []
     account.updated_at = time.time()
+    await identity_store.save_tenant(account)
 
     return {"status": "success", "message": "Multi-Factor Authentication deactivated."}
 
@@ -600,6 +614,7 @@ async def recover_mfa(body: MFARecoveryRequest):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or previously consumed recovery code.")
 
     account.backup_codes.remove(incoming_hash)
+    await identity_store.save_tenant(account)
 
     emergency_access = create_access_token(
         subject=email,
@@ -663,6 +678,7 @@ async def generate_new_api_key(
         is_active=True,
     )
     API_KEYS_DB[key_hash] = record
+    await identity_store.save_api_key(record)
 
     security_audit.log(
         event_type=SecurityEventType.API_KEY_CREATED,
@@ -722,6 +738,7 @@ async def revoke_api_key(key_id: str, tenant: dict = Depends(require_auth)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="API key not found.")
 
     revoked_meta = API_KEYS_DB.pop(target_hash)
+    await identity_store.delete_api_key(target_hash)
 
     security_audit.log(
         event_type=SecurityEventType.API_KEY_REVOKED,
@@ -752,6 +769,7 @@ async def rotate_api_key(key_id: str, tenant: dict = Depends(require_auth)):
 
     # Remove old key
     API_KEYS_DB.pop(target_hash)
+    await identity_store.delete_api_key(target_hash)
 
     # Issue new key
     key_info = security_engine.api_keys.generate(tenant_id=tenant_id, is_test=target_meta.is_test, scopes=target_meta.scopes)
@@ -773,6 +791,7 @@ async def rotate_api_key(key_id: str, tenant: dict = Depends(require_auth)):
         is_active=True,
     )
     API_KEYS_DB[new_hash] = new_record
+    await identity_store.save_api_key(new_record)
 
     return {
         "status": "success",
@@ -869,6 +888,8 @@ async def change_password(body: ChangePasswordRequest, tenant: dict = Depends(re
 
     account.password_hash = hash_password(body.new_password)
     account.updated_at = time.time()
+    await identity_store.save_tenant(account)
+    await identity_store.revoke_sessions_for(tenant_id)
 
     token_registry.revoke_tenant_sessions(tenant_id)
 
@@ -893,6 +914,7 @@ async def request_password_reset(body: PasswordResetRequest, request: Request):
         reset_token = secrets.token_urlsafe(32)
         account.password_reset_token = hashlib.sha256(reset_token.encode("ascii")).hexdigest()
         account.password_reset_expires = time.time() + 3600
+        await identity_store.save_tenant(account)
         logger.info("[AUTH_RESET] Password reset requested for '%s'", email)
 
     return {"status": "success", "message": "If the account exists, reset instructions have been issued."}
@@ -921,6 +943,8 @@ async def confirm_password_reset(body: PasswordResetConfirmRequest):
     target_account.password_reset_token = None
     target_account.password_reset_expires = None
     target_account.updated_at = time.time()
+    await identity_store.save_tenant(target_account)
+    await identity_store.revoke_sessions_for(target_account.tenant_id)
 
     token_registry.revoke_tenant_sessions(target_account.tenant_id)
 
@@ -988,6 +1012,7 @@ async def revoke_specific_session(session_id: str, tenant: dict = Depends(requir
 
     sess.is_revoked = True
     token_registry.revoke_jti(sess.jti, sess.expires_at)
+    await identity_store.save_session(sess)
 
     return {"status": "success", "message": f"Session '{session_id}' terminated."}
 
@@ -1048,6 +1073,7 @@ async def step_up_clearance_elevation(body: StepUpElevationRequest, tenant: dict
     elevation_window = 1800  # 30 minutes
     account.elevated_clearance = body.target_clearance
     account.elevated_until = time.time() + elevation_window
+    await identity_store.save_tenant(account)
 
     security_audit.log(
         event_type=SecurityEventType.LOGIN_SUCCESS,

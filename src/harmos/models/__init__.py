@@ -17,6 +17,15 @@ from harmos.models.sovereign import (
     SystemFleetState,
 )
 from harmos.models.studio import StudioAgentGuardrail
+from harmos.models.identity import (
+    IdentityApiKeyModel,
+    IdentityAuditEventModel,
+    IdentityLoginAttemptModel,
+    IdentitySessionModel,
+    IdentityUserModel,
+    IDENTITY_MODELS,
+    IDENTITY_TABLES,
+)
 from harmos.models.economy import (
     AgoraListing,
     AgoraOrder,
@@ -44,6 +53,13 @@ from harmos.models.economy import (
 )
 
 __all__ = [
+    "IdentityApiKeyModel",
+    "IdentityAuditEventModel",
+    "IdentityLoginAttemptModel",
+    "IdentitySessionModel",
+    "IdentityUserModel",
+    "IDENTITY_MODELS",
+    "IDENTITY_TABLES",
     "EscrowAction",
     "ExecutionReceiptModel",
     "MockAccount",
