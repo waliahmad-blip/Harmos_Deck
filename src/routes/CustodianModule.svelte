@@ -388,7 +388,18 @@
   async function loadExtendedStats() {
     try {
       const f = (await gateway.custodian.statsFlows()) as Any;
-      flows = (f.flows ?? f.by_kind ?? f) as Record<string, number>;
+      if (f.flows ?? f.by_kind) {
+        // per-kind totals map (older gateway shape)
+        flows = (f.flows ?? f.by_kind) as Record<string, number>;
+      } else if (Array.isArray(f.inflow) || Array.isArray(f.outflow)) {
+        // timeseries shape {inflow: [], outflow: []} → totals for the bar chart
+        const sum = (a: unknown[]) => a.reduce((s: number, v) => s + (Number(v) || 0), 0);
+        flows = { INFLOW: sum((f.inflow as unknown[]) ?? []), OUTFLOW: sum((f.outflow as unknown[]) ?? []) };
+      } else {
+        flows = {};
+      }
+      // never trust the wire: coerce every value to a real number
+      flows = Object.fromEntries(Object.entries(flows).map(([k, v]) => [k, Number(v) || 0]));
     } catch { flows = { FUND: 500, HOLD: 162, RELEASE: 42, SETTLE_IN: 125, SETTLE_OUT: 125, FEE: 0.31 }; }
     try { feeStats = (await gateway.custodian.statsFees()) as Any; } catch { feeStats = { fees_total: 0.31, bps: 25, min: 0.01 }; }
   }
@@ -763,8 +774,8 @@
           {#each Object.entries(flows) as [kind, amt] (kind)}
             <div class="cu-flowrow mono">
               <span class="cu-flowkind">{kind}</span>
-              <span class="cu-flowbar" style="width: {Math.min(100, Math.abs((amt as number)) / 6)}%"></span>
-              <span class="cu-flowamt">{(amt as number).toFixed(2)}</span>
+              <span class="cu-flowbar" style="width: {Math.min(100, Math.abs(Number(amt)) / 6)}%"></span>
+              <span class="cu-flowamt">{Number(amt).toFixed(2)}</span>
             </div>
           {/each}
         </div>

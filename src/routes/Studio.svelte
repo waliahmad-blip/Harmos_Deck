@@ -309,7 +309,7 @@
   .studio-error { padding: 10px; color: var(--alert); border: 1px solid rgba(255,77,94,0.3); border-radius: 4px; background: rgba(255,77,94,0.05); }
 
   .agents-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
-  .agent-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .agent-card { padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: hidden; }
   .agent-head { display: flex; align-items: center; justify-content: space-between; }
   .agent-head h3 { margin: 0; font-size: 15px; letter-spacing: 0.1em; color: var(--ink); }
   .tier-badge { font-family: var(--font-mono); font-size: 8px; padding: 2px 8px; border-radius: 2px; letter-spacing: 0.12em; }
@@ -318,9 +318,9 @@
   .tier-T3 { color: var(--alert); border: 1px solid rgba(255,77,94,0.4); background: rgba(255,77,94,0.08); }
   .tier-T4 { color: var(--proof); border: 1px solid rgba(74,239,247,0.4); background: rgba(74,239,247,0.08); }
   .agent-desc { font-size: 12px; line-height: 1.5; margin: 0; flex: 1; }
-  .agent-meta { display: flex; gap: 14px; font-size: 9px; color: var(--ink-faint); letter-spacing: 0.08em; }
+  .agent-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 9px; color: var(--ink-faint); letter-spacing: 0.08em; overflow-wrap: anywhere; word-break: break-word; }
   .agent-actions { display: flex; gap: 8px; }
-  .agent-detail { padding: 10px; border-top: 1px dashed var(--line-plain); font-size: 10px; line-height: 1.6; color: var(--ink-dim); }
+  .agent-detail { padding: 10px; border-top: 1px dashed var(--line-plain); font-size: 10px; line-height: 1.6; color: var(--ink-dim); overflow-wrap: anywhere; word-break: break-word; }
   .agent-card.selected { border-color: var(--proof); }
   .empty { text-align: center; color: var(--ink-faint); font-size: 12px; padding: 24px; }
 
@@ -328,7 +328,7 @@
   .create-form { display: flex; flex-direction: column; gap: 12px; max-width: 480px; }
   .create-form .btn-primary { justify-content: center; }
 
-  .exec-result { padding: 14px; border: 1px solid rgba(74,239,247,0.3); border-radius: 4px; background: rgba(74,239,247,0.05); color: var(--proof); font-size: 11px; letter-spacing: 0.06em; }
+  .exec-result { padding: 14px; border: 1px solid rgba(74,239,247,0.3); border-radius: 4px; background: rgba(74,239,247,0.05); color: var(--proof); font-size: 11px; letter-spacing: 0.06em; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
 
   @media (max-width: 767px) {
     .agents-grid { grid-template-columns: 1fr; }
@@ -344,7 +344,7 @@
   .t-name { font-weight: 600; color: var(--ink); letter-spacing: 0.06em; }
   .t-tier { align-self: flex-start; font-size: 8px; }
   .t-desc { margin: 0; font-size: 11px; line-height: 1.5; }
-  .t-tools { font-size: 9px; color: var(--proof); letter-spacing: 0.08em; }
+  .t-tools { font-size: 9px; color: var(--proof); letter-spacing: 0.08em; overflow-wrap: anywhere; word-break: break-word; }
   .t-clone { font-size: 10px; color: var(--proof); opacity: 0; transition: opacity 0.2s; margin-top: 4px; }
   .template-card:hover .t-clone { opacity: 1; }
 

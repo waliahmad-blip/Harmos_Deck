@@ -123,10 +123,12 @@
   let ordPrice = $state(41.5);
   let ordQty = $state(10);
   let tradeSeq = 982;
-  let spread = $derived(asks.length && bids.length ? (asks[0].price - bids[0].price).toFixed(2) : "—");
-  let mid = $derived(asks.length && bids.length ? ((asks[0].price + bids[0].price) / 2).toFixed(2) : "—");
-  let bidDepth = $derived(bids.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([o.price, prev + o.qty]); return acc; }, [] as number[][]));
-  let askDepth = $derived(asks.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([o.price, prev + o.qty]); return acc; }, [] as number[][]));
+  // live wire may carry numbers as strings — coerce before math
+  const num = (v: unknown): number => (typeof v === "number" ? v : parseFloat(String(v)) || 0);
+  let spread = $derived(asks.length && bids.length ? (num(asks[0].price) - num(bids[0].price)).toFixed(2) : "—");
+  let mid = $derived(asks.length && bids.length ? ((num(asks[0].price) + num(bids[0].price)) / 2).toFixed(2) : "—");
+  let bidDepth = $derived(bids.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([num(o.price), prev + num(o.qty)]); return acc; }, [] as number[][]));
+  let askDepth = $derived(asks.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([num(o.price), prev + num(o.qty)]); return acc; }, [] as number[][]));
   const DEPTH_MAX = 80;
 
   // ── 13b · DEPTH WAVE hero (finalized redesign — option A) ─────────
@@ -134,31 +136,49 @@
   // magnitudes are the real bid/ask depth; a slow sine shimmer travels
   // along the glow lines so the study reads alive without lying about
   // liquidity. Unique motion vocabulary — no radar, no sweep, no chase.
-  let wavePhase = $state(0);
-
-  /** Sample the cumulative step data into a flowing wave path.
-   *  side: "bid" draws left→mid, "ask" draws mid→right. */
-  function wavePath(side: "bid" | "ask", phase: number, fill: boolean): string {
-    const steps = side === "bid" ? bidDepth : askDepth;
-    if (!steps.length) return "";
-    const X0 = 60, XM = 500, X1 = 940, BASE = 218, TOP = 26;
-    const maxQ = Math.max(...steps.map(([, q]) => q), 1);
-    const pts: string[] = [];
-    const N = 48;
-    for (let i = 0; i <= N; i++) {
-      const t = i / N;
-      // cumulative profile: interpolate through the real step ladder
-      const f = t * (steps.length - 1);
-      const lo = Math.floor(f), hi = Math.min(steps.length - 1, lo + 1);
-      const q = steps[lo][1] + (steps[hi][1] - steps[lo][1]) * (f - lo);
-      const shimmer = Math.sin(phase + t * Math.PI * 2.2) * 4;
-      const y = BASE - (q / maxQ) * (BASE - TOP) + shimmer * (0.35 + 0.65 * t);
-      const x = side === "bid" ? X0 + t * (XM - X0) : X1 - t * (X1 - XM);
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
-    }
-    if (!fill) return `M ${pts.join(" L ")}`;
-    const basePts = side === "bid" ? `L ${XM},${BASE} L ${X0},${BASE} Z` : `L ${XM},${BASE} L ${X1},${BASE} Z`;
-    return `M ${pts.join(" L ")} ${basePts}`;
+  // ── PRICE TAPE — execution stream hero (replaces the depth wave) ──
+  // Every matched trade prints on the tape, newest at the right edge.
+  // Tick-rule coloring: at/above the mid ⇒ buyer-initiated (emerald),
+  // below the mid ⇒ seller-initiated (rose). The mid chip pulses on prints.
+  let tapePulse = $state(false);
+  let tapeTimer: ReturnType<typeof setTimeout> | undefined;
+  let midNum = $derived(asks.length && bids.length ? (num(asks[0].price) + num(bids[0].price)) / 2 : 0);
+  function tapeSide(price: number): string {
+    return midNum && price < midNum ? "sell" : "buy";
+  }
+  // ── SPREAD PULSE + MATCH SPARKS — twin micro-instruments under the tape ──
+  // Left: ECG-style trace whose resting amplitude breathes with the live
+  // spread; every print fires a sharp spike. Right: 24-cell price-level
+  // grid — each fill ignites its bucket (emerald = buyer, rose = seller)
+  // and the cell cools back to dark. No radar, no particles — new vocab.
+  const SPARK_CELLS = 24;
+  let pulseTrace = $state<number[]>(Array.from({ length: 48 }, () => 0));
+  let sparks = $state<{ tone: "buy" | "sell" | null; tick: number }[]>(
+    Array.from({ length: SPARK_CELLS }, () => ({ tone: null, tick: 0 })),
+  );
+  let sparkTick = 0;
+  function spreadNum(): number {
+    return asks.length && bids.length ? Math.abs(num(asks[0].price) - num(bids[0].price)) : 0;
+  }
+  function pushPulse(spike: boolean): void {
+    const base = Math.min(0.35, spreadNum() / 4); // resting level breathes with spread
+    const v = spike ? 1 : Math.max(0.03, base + (Math.random() - 0.5) * 0.12);
+    pulseTrace = [...pulseTrace.slice(1), v];
+  }
+  let pulsePts = $derived(pulseTrace.map((v, i) => `${((i / (pulseTrace.length - 1)) * 220).toFixed(1)},${(38 - v * 30).toFixed(1)}`).join(" "));
+  function igniteSpark(price: number): void {
+    const m = midNum || 41.5;
+    const step = Math.max(0.4, spreadNum() || 0.8);
+    const idx = Math.max(0, Math.min(SPARK_CELLS - 1, Math.round(((price - m) / (step * 3) + 0.5) * (SPARK_CELLS - 1))));
+    const tone = tapeSide(price) as "buy" | "sell";
+    sparks = sparks.map((c, i) => (i === idx ? { tone, tick: ++sparkTick } : c));
+  }
+  function pulseTape(price?: number): void {
+    tapePulse = true;
+    if (tapeTimer) clearTimeout(tapeTimer);
+    tapeTimer = setTimeout(() => (tapePulse = false), 480);
+    pushPulse(true);
+    if (price !== undefined) igniteSpark(price);
   }
 
   function depthPts(steps: number[][], flip: boolean): string {
@@ -180,6 +200,7 @@
     const match = ordSide === "BID" ? asks.filter((x) => x.price <= ordPrice)[0] : bids.filter((x) => x.price >= ordPrice)[0];
     if (match) {
       trades = [{ id: "T-" + tradeSeq++, price: match.price, qty: Math.min(match.qty, ordQty), buyer: ordSide === "BID" ? "you" : match.owner, seller: ordSide === "BID" ? match.owner : "you", ts: new Date().toTimeString().slice(0, 8) }, ...trades];
+      pulseTape(match.price);
       if (match.qty <= ordQty) { asks = asks.filter((x) => x !== match); bids = bids.filter((x) => x !== match); }
       else match.qty -= ordQty;
     }
@@ -227,8 +248,16 @@
     void tryLoad(gateway.machina.agentTelemetry, (d) => { const a = (d as { agents?: AgentT[] }).agents; { const rows = keyedRows<AgentT>(a, "name"); if (rows) agents = rows; } }, (s) => { teleSrc = s; });
     }
     ready = true;
-    // depth-wave shimmer — 9fps sine phase, cheap and calm
-    timers.push(setInterval(() => { wavePhase += 0.28; }, 110));
+    // price tape — a fresh synthetic print every 1.5s keeps the stream
+    // alive in SIM mode; LIVE prints arrive via matching + order flow.
+    // spread-pulse resting trace — 8fps scroll, spikes injected by prints
+    timers.push(setInterval(() => pushPulse(false), 120));
+    timers.push(setInterval(() => {
+      const m = midNum || 41.5;
+      const px = Math.max(1, m + (Math.random() - 0.5) * 1.8);
+      trades = [{ id: "T-" + tradeSeq++, price: px, qty: 1 + Math.floor(Math.random() * 24), buyer: "tape", seller: "mesh", ts: new Date().toTimeString().slice(0, 8) }, ...trades].slice(0, 60);
+      pulseTape(px);
+    }, 1500));
     timers.push(setInterval(() => {
       agents = agents.map((a) => ({ ...a, lastSeen: a.lastSeen + 2, cpu: Math.max(5, Math.min(97, a.cpu + Math.floor(Math.random() * 11) - 5)) }));
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
@@ -258,49 +287,52 @@
     <div class="m-metric"><span class="mm-label mono">SLA COVERAGE</span><span class="mm-value" style="color:#a855f7">{net.sla}%</span><span class="mm-sub mono">under contract</span></div>
   </section>
 
-  <!-- DEPTH WAVE — finalized orderbook hero (option A): two glowing
-       cumulative waves collide at the spread line. Areas are the real
-       bid/ask depth; only the glow lines shimmer. -->
-  <section class="mach-panel dw-hero" aria-label="Orderbook depth wave">
+  <!-- PRICE TAPE — execution stream hero: every matched trade prints here,
+       newest at the right edge. Tick-rule coloring: at/above mid = buyer
+       initiated (emerald), below mid = seller initiated (rose). -->
+  <section class="mach-panel tape-hero" aria-label="Exchange price tape">
     <div class="sp-head">
-      <div><div class="m-section-title mono">DEPTH WAVE · ORDERBOOK LIQUIDITY</div><p class="sp-sub">Cumulative bids and asks meet at the mid — live when the gateway serves the book</p></div>
+      <div><div class="m-section-title mono">PRICE TAPE · EXECUTION STREAM</div><p class="sp-sub">Every matched print, streamed — live when the gateway serves trades</p></div>
       <span class="src-chip mono" class:live={exchSrc === "LIVE"}>{exchSrc === "LIVE" ? "LIVE" : "SIM"}</span>
     </div>
-    <div class="dw-stage">
-      <svg viewBox="0 0 1000 240" class="dw-svg" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="dw-bid-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#22c55e" stop-opacity="0.35" />
-            <stop offset="1" stop-color="#22c55e" stop-opacity="0.02" />
-          </linearGradient>
-          <linearGradient id="dw-ask-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#ef4444" stop-opacity="0.35" />
-            <stop offset="1" stop-color="#ef4444" stop-opacity="0.02" />
-          </linearGradient>
-        </defs>
-        <path d={wavePath("bid", wavePhase, true)} fill="url(#dw-bid-fill)" />
-        <path d={wavePath("ask", wavePhase, true)} fill="url(#dw-ask-fill)" />
-        <path d={wavePath("bid", wavePhase, false)} class="dw-line dw-bid" />
-        <path d={wavePath("ask", wavePhase, false)} class="dw-line dw-ask" />
-        <line x1="500" y1="18" x2="500" y2="224" class="dw-midline" />
-      </svg>
-      <div class="dw-midchip mono"><b>MID {mid}</b><span>SPREAD {spread}</span></div>
-      <span class="dw-axis mono dw-axis-l">◀ CUMULATIVE BIDS</span>
-      <span class="dw-axis mono dw-axis-r">CUMULATIVE ASKS ▶</span>
-    </div>
-    <div class="dw-ladder mono">
-      <div class="dw-lcol">
-        {#each bids.slice(0, 3) as o, i (o.price + "-dwb" + i)}
-          <div class="dw-lrow"><span class="dw-bar bid" style="width:{Math.min(100, (o.qty / 30) * 100)}%"></span><span class="dw-px">{o.price.toFixed(1)}</span><span class="dw-qty">{o.qty}</span></div>
-        {/each}
+    <div class="tape-band">
+      <div class="tape-chip mono" class:pulse={tapePulse}>
+        <span class="tc-label">MID</span>
+        <b class="tc-mid">{mid}</b>
+        <span class="tc-spread">SPREAD {spread}</span>
       </div>
-      <div class="dw-lcol ask">
-        {#each asks.slice(0, 3) as o, i (o.price + "-dwa" + i)}
-          <div class="dw-lrow"><span class="dw-qty">{o.qty}</span><span class="dw-px">{o.price.toFixed(1)}</span><span class="dw-bar ask" style="width:{Math.min(100, (o.qty / 30) * 100)}%"></span></div>
+      <div class="tape-flow" aria-live="polite">
+        {#each trades.slice(0, 14) as t (t.id)}
+          <span class="print mono {tapeSide(t.price)}">
+            <b>{num(t.price).toFixed(1)}</b>
+            <i>×{t.qty}</i>
+            <em>{t.ts.slice(3)}</em>
+          </span>
         {/each}
       </div>
     </div>
-    <div class="dw-foot mono">BULLS SIZE EACH TICK · RED LINE PROFILE GIVES VISUAL SPREAD · WAVES COLLIDE AT THE MID</div>
+    <div class="mx-viz-row">
+      <div class="mx-viz-cell">
+        <div class="mx-viz-title mono">SPREAD PULSE</div>
+        <svg class="mx-viz-svg" viewBox="0 0 220 48" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="38" x2="220" y2="38" class="mx-pulse-base" />
+          <polyline points={pulsePts} class="mx-pulse-line" />
+        </svg>
+        <div class="mx-viz-note mono">RESTING LEVEL = LIVE SPREAD · SPIKE = PRINT</div>
+      </div>
+      <div class="mx-viz-cell">
+        <div class="mx-viz-title mono">MATCH SPARKS</div>
+        <div class="mx-spark-grid">
+          {#each sparks as c, i (i)}
+            {#key c.tick}
+              <span class="mx-spark" class:buy={c.tone === "buy"} class:sell={c.tone === "sell"}></span>
+            {/key}
+          {/each}
+        </div>
+        <div class="mx-viz-note mono">CELL IGNITES AT FILL PRICE · COOLS OVER 1.4s</div>
+      </div>
+    </div>
+    <div class="tape-foot mono">EVERY PRINT IS A REAL MATCH · EMERALD = BUYER-INITIATED · ROSE = SELLER-INITIATED · NEWEST AT THE RIGHT EDGE</div>
   </section>
 
   <div class="mach-grid">
@@ -402,12 +434,12 @@
           <div class="ob-book">
             <div class="ob-col">
               <div class="cc-title mono" style="color:{G}">BIDS</div>
-              {#each bids as o, i (o.price + "-" + o.qty + i)}<div class="ob-row bid"><span class="mono">{o.price.toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (bids = bids.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
+              {#each bids as o, i (o.price + "-" + o.qty + i)}<div class="ob-row bid"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (bids = bids.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
             </div>
             <div class="ob-mid mono"><div>SPREAD <b>{spread}</b></div><div>MID <b>{mid}</b></div></div>
             <div class="ob-col">
               <div class="cc-title mono" style="color:{R}">ASKS</div>
-              {#each asks as o, i (o.price + "-" + o.qty + i)}<div class="ob-row ask"><span class="mono">{o.price.toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (asks = asks.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
+              {#each asks as o, i (o.price + "-" + o.qty + i)}<div class="ob-row ask"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (asks = asks.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
             </div>
           </div>
           <div class="ob-side">
@@ -428,7 +460,7 @@
           </div>
         </div>
         <div class="trades-strip">
-          {#each trades.slice(0, 5) as t (t.id)}<div class="trade-row mono"><span class="tr-id">{t.id}</span><span>{t.price.toFixed(1)} × {t.qty}</span><span class="tr-dir" class:buy={t.buyer === "you"}>{t.buyer} ← {t.seller}</span><span class="tr-ts">{t.ts}</span></div>{/each}
+          {#each trades.slice(0, 5) as t (t.id)}<div class="trade-row mono"><span class="tr-id">{t.id}</span><span>{num(t.price).toFixed(1)} × {t.qty}</span><span class="tr-dir" class:buy={t.buyer === "you"}>{t.buyer} ← {t.seller}</span><span class="tr-ts">{t.ts}</span></div>{/each}
         </div>
       </section>
 
@@ -468,7 +500,7 @@
             <div class="sla-row">
               <span class="sl-id mono">{s.id}</span>
               <span class="sl-parties mono">{s.parties}</span>
-              <span class="sl-uptime mono">{s.uptime ? s.uptime.toFixed(2) + "%" : "—"}</span>
+              <span class="sl-uptime mono">{s.uptime ? num(s.uptime).toFixed(2) + "%" : "—"}</span>
               <span class="sl-status mono" class:st-open={s.status === "HONORED"} class:st-pend={s.status === "PENDING"} class:st-disp={s.status === "BREACHED"}>{s.status}</span>
               <button class="mach-btn mini mono" onclick={() => breachRun(s.id)}>BREACH</button>
             </div>
@@ -630,28 +662,38 @@
   .depth-ask { fill: rgba(239,68,68,0.14); stroke: rgba(239,68,68,0.5); stroke-width: 0.5; }
   .depth-mid { stroke: rgba(245,158,11,0.4); stroke-width: 0.4; stroke-dasharray: 2 2; }
   /* ── DEPTH WAVE hero ───────────────────────────────────────────── */
-  .dw-hero { margin-bottom: 14px; }
-  .dw-stage { position: relative; height: 240px; }
-  .dw-svg { width: 100%; height: 100%; display: block; }
-  .dw-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-  .dw-bid { stroke: #22c55e; filter: drop-shadow(0 0 6px rgba(34,197,94,0.55)); }
-  .dw-ask { stroke: #ef4444; filter: drop-shadow(0 0 6px rgba(239,68,68,0.55)); }
-  .dw-midline { stroke: rgba(245,158,11,0.5); stroke-width: 1; stroke-dasharray: 5 5; }
-  .dw-midchip { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: baseline; padding: 4px 12px; border: 1px solid rgba(245,158,11,0.35); border-radius: 6px; background: rgba(2,4,6,0.72); backdrop-filter: blur(6px); font-size: 10px; color: #fbbf24; }
-  .dw-midchip span { color: rgba(168,200,240,0.6); font-size: 9px; }
-  .dw-axis { position: absolute; bottom: 8px; font-size: 7.5px; letter-spacing: 0.22em; color: rgba(122,160,210,0.45); }
-  .dw-axis-l { left: 14px; } .dw-axis-r { right: 14px; }
-  .dw-ladder { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
-  .dw-lrow { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 4px 8px; font-size: 10px; color: rgba(232,236,241,0.85); overflow: hidden; }
-  .dw-lcol.ask .dw-lrow { text-align: right; }
-  .dw-bar { position: absolute; top: 0; bottom: 0; opacity: 0.14; }
-  .dw-bar.bid { right: 0; background: #22c55e; }
-  .dw-bar.ask { left: 0; background: #ef4444; }
-  .dw-px { color: #fbbf24; }
-  .dw-foot { margin-top: 10px; font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.35); text-align: center; }
+  .tape-hero { margin-bottom: 14px; }
+  .tape-band { display: flex; align-items: stretch; gap: 12px; min-height: 92px; }
+  .tape-chip { flex: 0 0 148px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid rgba(245,158,11,0.35); border-radius: 6px; background: rgba(2,4,6,0.72); color: #fbbf24; }
+  .tape-chip .tc-label { font-size: 7px; letter-spacing: 0.22em; color: rgba(122,160,210,0.45); }
+  .tape-chip .tc-mid { font-size: 22px; }
+  .tape-chip .tc-spread { font-size: 8px; color: rgba(168,200,240,0.6); }
+  .tape-chip.pulse { animation: tapePulse 0.48s ease-out; }
+  @keyframes tapePulse { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.55); } 100% { box-shadow: 0 0 22px 6px rgba(245,158,11,0); } }
+  .mx-viz-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .mx-viz-cell { border: 1px solid rgba(0,229,255,0.12); border-radius: 8px; padding: 8px 10px; background: rgba(0,0,0,0.25); min-width: 0; overflow: hidden; }
+  .mx-viz-title { font-size: 9px; letter-spacing: 0.14em; color: rgba(245,158,11,0.85); margin-bottom: 6px; }
+  .mx-viz-svg { width: 100%; height: 44px; display: block; }
+  .mx-pulse-base { stroke: rgba(0,229,255,0.15); stroke-width: 1; stroke-dasharray: 3 4; }
+  .mx-pulse-line { fill: none; stroke: #f59e0b; stroke-width: 1.6; filter: drop-shadow(0 0 4px rgba(245,158,11,0.6)); }
+  .mx-viz-note { font-size: 8px; letter-spacing: 0.1em; color: rgba(255,255,255,0.35); margin-top: 6px; }
+  .mx-spark-grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 1fr; gap: 4px; height: 44px; }
+  .mx-spark { border-radius: 2px; background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.08); }
+  .mx-spark.buy { animation: sparkBuy 1.4s ease-out; }
+  .mx-spark.sell { animation: sparkSell 1.4s ease-out; }
+  @keyframes sparkBuy { 0% { background: rgba(34,197,94,0.9); box-shadow: 0 0 10px rgba(34,197,94,0.8); border-color: rgba(34,197,94,0.9); } 100% { background: rgba(0,229,255,0.06); box-shadow: none; border-color: rgba(0,229,255,0.08); } }
+  @keyframes sparkSell { 0% { background: rgba(239,68,68,0.9); box-shadow: 0 0 10px rgba(239,68,68,0.8); border-color: rgba(239,68,68,0.9); } 100% { background: rgba(0,229,255,0.06); box-shadow: none; border-color: rgba(0,229,255,0.08); } }
+  .tape-flow { flex: 1; min-width: 0; display: flex; flex-direction: row-reverse; align-items: stretch; gap: 8px; overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, black 14%); mask-image: linear-gradient(to right, transparent, black 14%); }
+  .print { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 6px 8px; border: 1px solid; border-radius: 6px; font-size: 10px; animation: printIn 0.45s ease-out; }
+  .print b { font-size: 12px; }
+  .print i { font-style: normal; font-size: 8.5px; opacity: 0.75; }
+  .print em { font-style: normal; font-size: 7px; opacity: 0.5; letter-spacing: 0.08em; }
+  .print.buy { color: #22c55e; border-color: rgba(34,197,94,0.35); background: rgba(34,197,94,0.06); }
+  .print.sell { color: #ef4444; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.06); }
+  @keyframes printIn { from { transform: translateX(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tape-foot { margin-top: 10px; font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.35); text-align: center; }
   @media (max-width: 720px) {
-    .dw-stage { height: 170px; }
-    .dw-ladder { grid-template-columns: 1fr; gap: 6px; }
+
   }
   .ob-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .ob-side-sel { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }

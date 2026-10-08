@@ -368,7 +368,7 @@
     {#if history.length}
       <div class="rlog mono" aria-label="Action history">
         <span class="rlog-k">LOG</span>
-        {#each history as h (h.t)}
+        {#each history as h, i (h.t + '-' + i)}
           <button class="rlog-item {h.ok ? '' : 'fail'}" onclick={() => promote(h)} title="{h.label} — {h.text}">
             {h.label}
           </button>

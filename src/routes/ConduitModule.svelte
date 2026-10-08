@@ -53,18 +53,23 @@
   const LAT_MAX = 150;          // ms at the outer ring
   function blipAngle(i: number): number { return (i * 137.5) % 360; }
   function blipRadius(lat: number): number { return Math.max(24, Math.min(RADAR_R, (lat / LAT_MAX) * RADAR_R)); }
-  function polarX(a: number, r: number): number { return 200 + r * Math.cos(((a - 90) * Math.PI) / 180); }
-  function polarY(a: number, r: number): number { return 200 + r * Math.sin(((a - 90) * Math.PI) / 180); }
   /** Blip heat: 1 right after the beam passes, cooling to 0.15. */
   function blipHeat(i: number): number {
     const d = (sweepAngle - blipAngle(i) + 360) % 360;
     return Math.max(0.15, 1 - d / 150);
   }
-  /** Trailing beam wedge — 34° fan behind the leading edge. */
-  function beamWedge(): string {
-    const a1 = sweepAngle, a0 = (sweepAngle - 34 + 360) % 360;
-    return `200,200 ${polarX(a0, RADAR_R).toFixed(1)},${polarY(a0, RADAR_R).toFixed(1)} ${polarX((a0 + a1) / 2, RADAR_R).toFixed(1)},${polarY((a0 + a1) / 2, RADAR_R).toFixed(1)} ${polarX(a1, RADAR_R).toFixed(1)},${polarY(a1, RADAR_R).toFixed(1)}`;
-  }
+
+  // ── VIZ ROW — compact instruments (center-80 polar variants) ──
+  function mx(a: number, r: number): number { return 80 + r * Math.cos(((a - 90) * Math.PI) / 180); }
+  function my(a: number, r: number): number { return 80 + r * Math.sin(((a - 90) * Math.PI) / 180); }
+  /** Packet-flow leg duration: faster legs for lower-latency peers. */
+  function pfDur(i: number): number { return 1.6 + ((peers[i]?.latency ?? 50) / 60); }
+
+  // ── BFT round ring — live phase machine ──
+  const BFT_PHASES = ["PROPOSE", "PREVOTE", "PRECOMMIT", "COMMIT"];
+  let bftPhase = $state(0);
+  let bftRound = $state(1042);
+  function bftProposer(): number { return bftVal.length ? bftRound % bftVal.length : 0; }
 
   let selPeer = $state(0);
   let peerSrc = $state<Src>("SIM");
@@ -174,6 +179,8 @@
 
     // radar beam — 5s per revolution, 50ms ticks
     timers.push(setInterval(() => { sweepAngle = (sweepAngle + 3.6) % 360; }, 50));
+    // BFT round machine — phase advances every 850ms, round on COMMIT wrap
+    timers.push(setInterval(() => { bftPhase = (bftPhase + 1) % 4; if (bftPhase === 0) bftRound++; }, 850));
     timers.push(setInterval(() => {
       mesh = { ...mesh, throughput: (780 + Math.floor(Math.random() * 80)) + " KB/s", latency: 15 + Math.floor(Math.random() * 8) };
       sessions = sessions.map((s2) => ({ ...s2, age: s2.age + 2 }));
@@ -211,33 +218,65 @@
           <span class="src-chip mono" class:live={peerSrc === "LIVE"}>{peerSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="topo-wrap">
-          <svg viewBox="0 0 400 400" class="radar-svg" aria-label="mesh perimeter radar">
-            <!-- latency bands -->
-            {#each [45, 90, 135, 180] as r, ri (r)}
-              <circle cx="200" cy="200" r={r} class="rd-ring" />
-              <text x="204" y={200 - r - 4} class="rd-ring-label">{[25, 50, 100, 150][ri]}ms</text>
-            {/each}
-            <line x1="200" y1="12" x2="200" y2="388" class="rd-axis" />
-            <line x1="12" y1="200" x2="388" y2="200" class="rd-axis" />
-            <!-- trailing wedge + leading beam -->
-            <polygon points={beamWedge()} class="rd-wedge" />
-            <line x1="200" y1="200" x2={polarX(sweepAngle, RADAR_R)} y2={polarY(sweepAngle, RADAR_R)} class="rd-beam" />
-            <!-- this node -->
-            <circle cx="200" cy="200" r="10" class="rd-self" />
-            <circle cx="200" cy="200" r="16" class="rd-self-halo" />
-            <!-- peer contacts -->
-            {#each peers as p, i (p.id)}
-              {@const a = blipAngle(i)}
-              {@const rr = blipRadius(p.latency)}
-              {@const heat = blipHeat(i)}
-              <g class="rd-peer" class:sel={selPeer === i} onclick={() => (selPeer = i)} role="button" tabindex="0" aria-label={p.name}
-                 onkeydown={(e) => e.key === "Enter" && (selPeer = i)} style="opacity:{heat}">
-                <circle cx={polarX(a, rr)} cy={polarY(a, rr)} r={selPeer === i ? 7 : 5.5} class="rd-blip" style="filter:drop-shadow(0 0 {(heat * 8).toFixed(1)}px rgba(0,229,255,0.9))" />
-                <text x={polarX(a, rr + 16)} y={polarY(a, rr + 16)} class="rd-label" text-anchor="middle">{p.name} · {p.latency}ms</text>
-              </g>
-            {/each}
-          </svg>
-          <div class="rd-foot mono">MESH PERIMETER · SWEEP 5s · {peers.length} CONTACTS · RINGS = LATENCY BANDS</div>
+          <div class="viz-stack">
+            <div class="viz-row">
+              <!-- A · MINI PERIMETER RADAR — the same sweep, compact -->
+              <div class="viz-cell">
+                <div class="viz-title mono">PERIMETER SWEEP</div>
+                <svg viewBox="0 0 160 160" class="viz-svg" aria-label="mesh perimeter radar (compact)">
+                  {#each [18, 36, 54, 72] as r (r)}
+                    <circle cx="80" cy="80" r={r} class="rd-ring" />
+                  {/each}
+                  <line x1="80" y1="6" x2="80" y2="154" class="rd-axis" />
+                  <line x1="6" y1="80" x2="154" y2="80" class="rd-axis" />
+                  <line x1="80" y1="80" x2={mx(sweepAngle, 74)} y2={my(sweepAngle, 74)} class="rd-beam" />
+                  <circle cx="80" cy="80" r="5" class="rd-self" />
+                  {#each peers.slice(0, 8) as p2, i (p2.id)}
+                    {@const a = blipAngle(i)}
+                    {@const rr = blipRadius(p2.latency) * 0.4}
+                    {@const heat = blipHeat(i)}
+                    <circle cx={mx(a, rr)} cy={my(a, rr)} r={selPeer === i ? 4.5 : 3.2} class="rd-blip" style="filter:drop-shadow(0 0 {(heat * 6).toFixed(1)}px rgba(0,229,255,0.9))" />
+                  {/each}
+                </svg>
+                <div class="viz-cap mono">{peers.length} CONTACTS · SWEEP 5s</div>
+              </div>
+              <!-- B · PACKET FLOW — particles ride the mesh links -->
+              <div class="viz-cell">
+                <div class="viz-title mono">PACKET FLOW</div>
+                <svg viewBox="0 0 220 160" class="viz-svg viz-wide" aria-label="mesh packet flow">
+                  {#each [[149, 119], [71, 119], [71, 41], [149, 41]] as [fx, fy], i (i)}
+                    <line x1="110" y1="80" x2={fx} y2={fy} class="pf-link" />
+                    <circle cx={fx} cy={fy} r="7" class="pf-node" />
+                    <circle r="2.6" class="pf-pkt">
+                      <animateMotion dur="{pfDur(i).toFixed(2)}s" repeatCount="indefinite" path="M 110 80 L {fx} {fy}" />
+                    </circle>
+                    <circle r="2" class="pf-pkt ret">
+                      <animateMotion dur="{(pfDur(i) * 1.3).toFixed(2)}s" repeatCount="indefinite" path="M {fx} {fy} L 110 80" />
+                    </circle>
+                  {/each}
+                  <circle cx="110" cy="80" r="10" class="pf-self" />
+                </svg>
+                <div class="viz-cap mono">{mesh.throughput} · BIDIRECTIONAL</div>
+              </div>
+              <!-- C · BFT ROUND RING — consensus phases as light -->
+              <div class="viz-cell">
+                <div class="viz-title mono">BFT ROUND RING</div>
+                <svg viewBox="0 0 160 160" class="viz-svg" aria-label="BFT consensus round ring">
+                  <circle cx="80" cy="80" r="56" class="bft-track" />
+                  {#each bftVal.slice(0, 7) as v, i (v)}
+                    {@const a = i * (360 / Math.min(7, bftVal.length))}
+                    <circle cx={mx(a, 56)} cy={my(a, 56)} r="8" class="bft-val"
+                      class:proposer={i === bftProposer() && bftPhase === 0}
+                      class:voting={bftPhase === 1 || bftPhase === 2}
+                      class:committed={bftPhase === 3} />
+                  {/each}
+                  <text x="80" y="76" class="bft-phase" text-anchor="middle">{BFT_PHASES[bftPhase]}</text>
+                  <text x="80" y="91" class="bft-round" text-anchor="middle">R{bftRound}</text>
+                </svg>
+                <div class="viz-cap mono">{bftVal.length} VALIDATORS · QUORUM ⅔</div>
+              </div>
+            </div>
+          </div>
           <div class="peer-side">
             <div class="ps-head mono">REGISTRY</div>
             <div class="peer-list">
@@ -431,26 +470,34 @@
 
   /* 01/02/03 topology */
   .topo-wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; }
+  .viz-stack { min-width: 0; }
+  .viz-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .viz-cell { border: 1px solid var(--line-plain); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: rgba(4,8,12,0.4); min-width: 0; }
+  .viz-title { font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.5); }
+  .viz-svg { width: 100%; max-width: 168px; height: auto; display: block; }
+  .viz-cap { font-size: 7.5px; color: rgba(168,200,240,0.55); letter-spacing: 0.1em; text-align: center; }
+  .pf-link { stroke: rgba(168,85,247,0.25); stroke-width: 1; stroke-dasharray: 3 4; }
+  .pf-node { fill: rgba(168,85,247,0.15); stroke: #a855f7; stroke-width: 1; }
+  .pf-self { fill: rgba(168,85,247,0.35); stroke: #c084fc; stroke-width: 1.5; }
+  .pf-pkt { fill: #00e5ff; filter: drop-shadow(0 0 3px rgba(0,229,255,0.9)); }
+  .pf-pkt.ret { fill: #a855f7; }
+  .bft-track { fill: none; stroke: rgba(122,160,210,0.18); stroke-width: 1; }
+  .bft-val { fill: rgba(122,160,210,0.15); stroke: rgba(122,160,210,0.5); transition: fill 0.3s, stroke 0.3s; }
+  .bft-val.proposer { fill: rgba(245,158,11,0.75); stroke: #fbbf24; }
+  .bft-val.voting { fill: rgba(0,229,255,0.55); stroke: #00e5ff; }
+  .bft-val.committed { fill: rgba(34,197,94,0.65); stroke: #22c55e; }
+  .bft-phase { fill: #e8ecf1; font-size: 9px; letter-spacing: 0.14em; font-family: var(--font-mono, monospace); }
+  .bft-round { fill: rgba(122,160,210,0.55); font-size: 7px; letter-spacing: 0.2em; font-family: var(--font-mono, monospace); }
+  @media (max-width: 900px) { .viz-row { grid-template-columns: 1fr; } }
 
   /* ── SENTINEL RADAR (option B) ─────────────────────────────────── */
-  .radar-svg { width: 100%; display: block; background: radial-gradient(circle at 50% 50%, rgba(168,85,247,0.05), transparent 65%); border-radius: 8px; }
   .rd-ring { fill: none; stroke: rgba(168,85,247,0.16); stroke-width: 0.8; }
-  .rd-ring-label { fill: rgba(168,85,247,0.4); font-size: 8px; font-family: 'JetBrains Mono', monospace; }
   .rd-axis { stroke: rgba(122,160,210,0.1); stroke-width: 0.7; }
-  .rd-wedge { fill: rgba(0,229,255,0.09); }
   .rd-beam { stroke: #00e5ff; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(0,229,255,0.8)); }
   .rd-self { fill: #a855f7; }
-  .rd-self-halo { fill: none; stroke: rgba(168,85,247,0.5); stroke-width: 1; }
-  .rd-peer { cursor: pointer; transition: opacity 0.12s linear; }
   .rd-blip { fill: #22d3ee; stroke: rgba(2,4,6,0.8); stroke-width: 1; }
-  .rd-peer:nth-child(3n) .rd-blip { fill: #a855f7; }
-  .rd-peer:nth-child(4n) .rd-blip { fill: #f59e0b; }
-  .rd-peer.sel .rd-blip { stroke: #fbbf24; stroke-width: 2; }
-  .rd-label { fill: rgba(200,215,235,0.75); font-size: 10px; font-family: 'JetBrains Mono', monospace; }
-  .rd-foot { margin-top: 8px; font-size: 7px; letter-spacing: 0.2em; color: rgba(122,160,210,0.35); text-align: center; }
   @media (max-width: 720px) {
-    .rd-label { font-size: 12px; }
-  }
+    }
   .peer-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   .ps-head { font-size: 7px; letter-spacing: 0.18em; color: rgba(122,160,210,0.4); }
   .peer-list { display: flex; flex-direction: column; gap: 4px; }

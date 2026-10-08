@@ -531,11 +531,11 @@
         <!-- respondent pan (right) -->
         <path d="M 330 126 Q 350 146 370 126" fill="none" stroke={V} stroke-width="1.6" />
         <!-- claimant tokens -->
-        {#each evidenceTokens("CLAIMANT") as t (t)}
+        {#each evidenceTokens("CLAIMANT") as t, i (t + "-" + i)}
           <circle class="bt-token" cx={50 + (t % 4 - 1.5) * 8} cy={121 - Math.floor(t / 4) * 7} r="3.2" fill={A} style="animation-delay: {t * 0.12}s" />
         {/each}
         <!-- respondent tokens -->
-        {#each evidenceTokens("RESPONDENT") as t (t)}
+        {#each evidenceTokens("RESPONDENT") as t, i (t + "-" + i)}
           <circle class="bt-token" cx={350 + (t % 4 - 1.5) * 8} cy={121 - Math.floor(t / 4) * 7} r="3.2" fill={V} style="animation-delay: {t * 0.12}s" />
         {/each}
       </g>

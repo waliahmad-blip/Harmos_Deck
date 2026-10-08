@@ -393,7 +393,7 @@
           <div class="kt-node new" class:born={rotateState === "DONE"}><span class="mono">epoch {epoch + 1}</span><span class="kt-tag mono">IN ENCLAVE</span></div>
         </div>
         <button class="rotate-btn mono" class:running={rotateState === "ROTATING"} onclick={rotateKeys} disabled={rotateState === "ROTATING"}>{rotateState === "ROTATING" ? "ROTATING…" : rotateState === "DONE" ? "ROTATION SEALED ✓" : "INITIATE ROTATION"}</button>
-        {#if rotateLog.length}<div class="rotate-log">{#each rotateLog as l (l)}<div class="rl-line mono">▸ {l}</div>{/each}</div>{/if}
+        {#if rotateLog.length}<div class="rotate-log">{#each rotateLog as l, i (l + '-' + i)}<div class="rl-line mono">▸ {l}</div>{/each}</div>{/if}
       </section>
 
       <!-- 10/11 · PQC SIGN + VERIFY -->
