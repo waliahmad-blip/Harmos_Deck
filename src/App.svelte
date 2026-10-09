@@ -1,6 +1,19 @@
 <script lang="ts">
+  // ═════════════════════════════════════════════════════════════════════
+  // APP ROOT — boot → observer deck → unlocked deck
+  // ─────────────────────────────────────────────────────────────────────
+  // OBSERVER MODE (phase "deck" while !unlocked): every page renders
+  // live and navigation is free, but a capture-phase gatekeeper on the
+  // app shell swallows any ACTION click and summons the LockOverlay.
+  // Navigation passes the gate via explicit tags only:
+  //   [data-nav] · a[href^="#"] · a[target="_blank"]
+  // Default posture is LOCKED — an untagged control can never act, the
+  // worst it can do is open the lock. Deny by default, permit by tag.
+  // ═════════════════════════════════════════════════════════════════════
+  import { onMount } from "svelte";
   import BootSequence from "./components/BootSequence.svelte";
   import GateLock from "./components/GateLock.svelte";
+  import LockOverlay from "./components/LockOverlay.svelte";
   import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
   import Auth from "./routes/Auth.svelte";
@@ -22,6 +35,38 @@
   import AgoraModule from "./routes/AgoraModule.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
+  import { readTrust } from "./lib/trustGate";
+
+  // Observer mode = the deck is open to the eyes, closed to the hands.
+  // Fails safe: ANY non-story phase while locked resolves to observer,
+  // never to open access.
+  const isObserver = $derived(!gate.unlocked && gate.phase !== "story");
+
+  onMount(() => {
+    // Returning sovereign on a trusted device — skip story and observer
+    // mode entirely; the deck opens directly, exactly as GateLock left it.
+    if (readTrust()) {
+      gate.unlocked = true;
+      gate.phase = "deck";
+    }
+  });
+
+  /**
+   * The gatekeeper. Runs in the CAPTURE phase, before any module's own
+   * handlers fire. Navigation clicks pass; every other interactive click
+   * is swallowed and answered with the sovereign lock overlay.
+   */
+  function observerIntercept(e: MouseEvent): void {
+    if (!isObserver) return;
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (t.closest('[data-nav], a[href^="#"], a[target="_blank"]')) return;
+    if (t.closest('button, a, input, select, textarea, summary, [role="button"]')) {
+      e.preventDefault();
+      e.stopPropagation();
+      gate.lockOpen = true;
+    }
+  }
 
   const page = $derived.by(() => {
     switch (route.path) {
@@ -47,18 +92,13 @@
   });
 </script>
 
-{#if !gate.unlocked}
-  {#if gate.phase === "story"}
-    <div class="boot-wrap">
-      <BootSequence />
-    </div>
-  {:else if gate.phase === "lock"}
-    <div class="lock-wrap">
-      <GateLock />
-    </div>
-  {/if}
+{#if !gate.unlocked && gate.phase === "story"}
+  <div class="boot-wrap">
+    <BootSequence />
+  </div>
 {:else}
-  <div class="app-shell" data-theme="dark">
+  <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
+  <div class="app-shell" class:observer={isObserver} data-theme="dark" onclickcapture={observerIntercept}>
     <DeckDock />
     {#if page === "landing"}
       <Landing />
@@ -98,6 +138,19 @@
       <AgoraModule />
     {/if}
   </div>
+
+  {#if isObserver}
+    <!-- The persistent observer covenant — outside the app shell, so the
+         gatekeeper never swallows its own VERIFY summon. -->
+    <div class="observer-bar mono" role="status">
+      <span class="ob-dot" aria-hidden="true"></span>
+      <span class="ob-text">OBSERVER MODE — tour freely · every action requires sovereign clearance</span>
+      <button class="ob-verify mono" onclick={() => (gate.lockOpen = true)} type="button">VERIFY &#9656;</button>
+    </div>
+    {#if gate.lockOpen}
+      <LockOverlay />
+    {/if}
+  {/if}
 {/if}
 
 <svelte:head>
@@ -115,5 +168,75 @@
 
   .app-shell { width: 100%; min-height: 100vh; background: #020406; }
   .boot-wrap { position: fixed; inset: 0; z-index: 100; }
-  .lock-wrap { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: #020406; }
+
+  /* Observer mode visual signature — the shell carries a faint amber
+     under-glow at the foot so the state is never ambiguous. */
+  .app-shell.observer { padding-bottom: 44px; }
+
+  /* ── Observer covenant bar ─────────────────────────────────────── */
+  .observer-bar {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 250;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: min(680px, calc(100vw - 24px));
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    background: linear-gradient(180deg, rgba(10, 12, 18, 0.92), rgba(5, 7, 12, 0.92));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 158, 11, 0.08);
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #fbbf24;
+    animation: ob-bar-in 0.5s ease-out 0.3s both;
+  }
+  @keyframes ob-bar-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+  .ob-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+    animation: ob-dot-pulse 1.6s ease-in-out infinite;
+    flex: none;
+  }
+  @keyframes ob-dot-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .ob-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-verify {
+    font: inherit;
+    flex: none;
+    color: #020406;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .ob-verify:hover {
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    transform: translateY(-1px);
+  }
+
+  @media (max-width: 560px) {
+    .observer-bar { font-size: 8.5px; gap: 8px; padding: 7px 10px; bottom: 10px; }
+    .ob-text { letter-spacing: 0.1em; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .observer-bar, .ob-dot { animation: none; }
+  }
 </style>

@@ -3,13 +3,14 @@
   import { gate } from "../lib/gateState.svelte";
 
   const BEATS = [
+    { kicker:"THE UNVERIFIED MACHINE", title:"Machines Act. Nobody Can Prove It.", body:"Autonomous agents are beginning to spend, trade, and decide at machine speed. When an agent moves your money — who witnessed it? Who can prove what it did, to a court, a regulator, a stranger? Today: no one. Trust between machines is a promise. Promises don't settle.", accent:"red" },
     { kicker:"SEALED SOVEREIGNS", title:"Three Minds. One Will.", body:"Harmos, Noorix, and Aegis converge to form a unified intelligence layer. Each sovereign brings unique capability — engineering, intelligence, and vigilance — bound together by cryptographic consensus.", accent:"cyan" },
     { kicker:"POST-QUANTUM SECURE", title:"Attested. Verified. Immutable.", body:"Every computation runs inside a TEE enclave with SEV-SNP attestation. ML-DSA-87 signatures anchor every decision to the ledger. Your data never leaves the sovereign boundary.", accent:"violet" },
-    { kicker:"SOVEREIGN AI INFRASTRUCTURE", title:"Command Your Intelligence.", body:"Inside the Q-Deck, twelve sovereign modules act as one: Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. All linked by live telemetry and quantum trust.", accent:"amber" },
-    { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action crosses the conclave and returns a sealed receipt — ML-DSA-87 signed, Merkle-anchored into the Chronicle ledger. Inclusion proofs let anyone verify any act, forever. Trust is not promised. It is provable.", accent:"cyan" },
+    { kicker:"THE SOVEREIGN DECK", title:"Sixteen Modules. One Organism.", body:"Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. Studio arms the builders. And the trust wing — Verdict, Custodian, Herald, Agora — sells certainty itself. All of it commanded from one Cockpit.", accent:"amber" },
+    { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action crosses the conclave and returns a sealed receipt — ML-DSA-87 signed, Merkle-anchored into the Chronicle ledger. Inclusion proofs let anyone verify any act, forever — and the Chronicle Explorer lets anyone audit it. No account. No permission. Trust is not promised. It is provable.", accent:"cyan" },
     { kicker:"THE MACHINE ECONOMY", title:"Agents Pay. Agents Earn.", body:"Machina meters autonomous work in credits: threshold escrows hold funds until the quorum signs, payment channels stream micro-settlements, and the fleet bids on orders in the open book. Machines settle with machines — no invoices, no chargebacks.", accent:"amber" },
-    { kicker:"SOVEREIGN TRUST LAYER", title:"Trust, Sold as a Product.", body:"Verdict checks any counterparty before you deal — free. Custodian escrows real funds behind 3-of-4 proofs. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API.", accent:"violet" },
-    { kicker:"LEVEL 5 ACCESS", title:"Initialize Your Session.", body:"The cryptographic boundary is sealed. Twenty-five operators are online. Consensus is aligned across three sovereigns. You are cleared to enter the Quantum Deck.", accent:"white" },
+    { kicker:"TRUST, AS A PRODUCT", title:"Even Disputes Have a Court.", body:"Verdict checks any counterparty before you deal — free. And when deals break, its dispute court rules on sealed evidence: arbiters, citations, precedent, appeals. Custodian escrows real funds behind 3-of-4 proofs. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API. Patent pending — USPTO #63/915,788.", accent:"violet" },
+    { kicker:"THE THRESHOLD", title:"Walk the Deck. Touch Nothing.", body:"Every module is open to your eyes — live, breathing, unhidden. The moment you act, Harmos verifies you. That verification is not the wall around the product. It is the product.", accent:"white" },
   ];
 
   const MODULES = [
@@ -17,6 +18,9 @@
     {id:"G",name:"Genesis",color:"#f59e0b"},{id:"C",name:"Citadel",color:"#00e5ff"},
     {id:"D",name:"Conduit",color:"#a855f7"},{id:"M",name:"Machina",color:"#f59e0b"},
     {id:"T",name:"Stamp",color:"#00e5ff"},{id:"F",name:"Fleet",color:"#a855f7"},
+    {id:"N",name:"Sentinel",color:"#ef4444"},{id:"V",name:"Verdict",color:"#00e5ff"},
+    {id:"U",name:"Custodian",color:"#f59e0b"},{id:"H",name:"Herald",color:"#a855f7"},
+    {id:"A",name:"Agora",color:"#22c55e"},
   ];
 
   let ready = $state(false);
@@ -48,7 +52,7 @@
   let firewallBlocks = $state(84732), failedAuth = $state(3), lastIntrusion = $state("NONE");
   let totalStaked = $state(28473291), inflation = $state(4.2), burnRate = $state(1274.5);
   let feeRevenue = $state(18472.33), stakingApr = $state(11.4), unbondingQueue = $state(42);
-  let moduleHealth = $state([99,98,100,97,99,100,98,99]);
+  let moduleHealth = $state([99,98,100,97,99,100,98,99,97,100,98,99,96]);
   let bridgeEth = $state({locked:124.5,pending:3,status:"ONLINE"});
   let bridgeSol = $state({locked:892.3,pending:7,status:"ONLINE"});
   let bridgeBtc = $state({locked:18.2,pending:1,status:"DEGRADED"});
@@ -58,7 +62,7 @@
 
   onMount(() => {
     ready = true;
-    const logs = ["Loading sovereign modules...","TEE_SEV_SNP: attestation valid","ML-DSA-87: keypair generated","Ledger sync: connecting...","Genesis block: hash verified","Module_SYNOD: loaded","Module_ORACLE: loaded","Module_GENESIS: loaded","Module_CITADEL: loaded","Module_CONDUIT: loaded","Module_MACHINA: loaded","Module_STAMP: loaded","Module_FLEET: loaded","Network: 25 operators discovered","Consensus: 3/3 sovereigns aligned","Cryptographic boundary: sealed","Ready for sovereign clearance."];
+    const logs = ["Loading sovereign modules...","TEE_SEV_SNP: attestation valid","ML-DSA-87: keypair generated","Ledger sync: connecting...","Genesis block: hash verified","Module_SYNOD: loaded","Module_ORACLE: loaded","Module_GENESIS: loaded","Module_CITADEL: loaded","Module_CONDUIT: loaded","Module_MACHINA: loaded","Module_STAMP: loaded","Module_FLEET: loaded","Module_SENTINEL: loaded","Module_VERDICT: loaded","Module_CUSTODIAN: loaded","Module_HERALD: loaded","Module_AGORA: loaded","Network: 25 operators discovered","Consensus: 3/3 sovereigns aligned","Cryptographic boundary: sealed","Observer clearance: granted — actions require verification."];
     let li = 0;
     const logT = setInterval(()=>{if(li<logs.length){logLines=[...logLines,logs[li]];li++;bootProgress=Math.round((li/logs.length)*100)}else clearInterval(logT)},180);
     const upT = setInterval(()=>uptime++,1000);
@@ -110,7 +114,7 @@
   function next(){if(beat<BEATS.length-1)beat++}
   function prev(){if(beat>0)beat--}
   function gotoBeat(i:number){beat=i}
-  function finish(){gate.phase="lock"}
+  function finish(){gate.phase="deck"}
   function replay(){beat=0}
   function handleKey(e:KeyboardEvent){if(e.code==="ArrowRight")next();else if(e.code==="ArrowLeft")prev();else if(e.code==="Space"||e.code==="Enter"){if(beat===BEATS.length-1)finish();else next()}else if(e.key.toLowerCase()==="r")replay()}
 
@@ -223,7 +227,7 @@
               <span class="lz-spark sa"></span><span class="lz-spark sb"></span>
             </div>
           </div>
-          {#if beat===1}
+          {#if beat===2}
             <div class="tee-viz">
               <div class="tee-ring" class:phase={teePhase>=0}></div>
               <div class="tee-ring" class:phase={teePhase>=1} style="animation-delay:0.2s"></div>
@@ -237,13 +241,13 @@
               <h1 class="b-title font-display">{BEATS[beat].title}</h1>
               <p class="b-body">{BEATS[beat].body}</p>
             </div>
-            {#if beat===2}
+            {#if beat===3}
               <div class="module-preview">{#each MODULES as mod,i}<div class="mp-item" class:lit={modulesLit>i} style="--mp-color:{mod.color};--chase-delay:{i*0.45}s"><span class="mono mp-id">{mod.id}</span><span class="mono mp-name">{mod.name}</span></div>{/each}</div>
             {/if}
           </div>
           <div class="b-actions">
             {#if beat===BEATS.length-1}
-              <button class="cta-glass" onclick={finish} type="button"><span class="cta-glow"></span><span class="cta-text mono">&#9654; ENTER THE Q-DECK</span></button>
+              <button class="cta-glass" onclick={finish} type="button"><span class="cta-glow"></span><span class="cta-text mono">&#9654; ENTER AS OBSERVER</span></button>
             {:else}
               <span class="b-progress mono">Movement {beat+1} of {BEATS.length}</span>
             {/if}

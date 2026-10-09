@@ -21,6 +21,7 @@
   <button
     class="deck-dock"
     class:active
+    data-nav
     onclick={home}
     type="button"
     aria-label="Return to Q-Deck"

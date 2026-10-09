@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gate } from "../lib/gateState.svelte";
+  import { readTrust, sealTrust } from "../lib/trustGate";
 
   const GLYPHS = [
     { id: 0,  name: "AETHER",   shape: "cross",     color: "#00e5ff", glow: "rgba(0,229,255,0.4)" },
@@ -21,47 +22,12 @@
   // NOTE: the sovereign sequence is deliberately NOT rendered anywhere in
   // the UI. It is issued offline to the operator. The lock must stand on
   // its own — no hint, no spoiler, no bypass.
-
-  // ── TRUSTED DEVICE SEAL ─────────────────────────────────────────────
-  // After one correct sovereign entry, the machine's address (hostname)
-  // is sealed into this browser's localStorage. Every later launch from
-  // the same address skips the glyph matrix entirely — the lock opens
-  // itself. Access from any other address still demands the sequence.
-  // To re-arm the lock on a trusted machine, run in the browser console:
+  //
+  // TRUSTED DEVICE SEAL — after one correct sovereign entry, the machine's
+  // address (hostname) is sealed into this browser's localStorage via
+  // trustGate. Later launches skip the glyph matrix entirely. To re-arm
+  // the lock on a trusted machine, run in the browser console:
   //   localStorage.removeItem("harmos.trusted-device")
-  const TRUST_KEY = "harmos.trusted-device";
-  const TRUST_VERSION = 1;
-
-  function trustSig(host: string): string {
-    const s = `${CORRECT_SEQUENCE.join("-")}::${host}::HARMOS`;
-    let h = 5381;
-    for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-    return h.toString(16).padStart(8, "0");
-  }
-
-  function readTrust(): boolean {
-    try {
-      const raw = localStorage.getItem(TRUST_KEY);
-      if (!raw) return false;
-      const rec = JSON.parse(raw);
-      return rec.v === TRUST_VERSION && rec.host === location.hostname && rec.sig === trustSig(location.hostname);
-    } catch {
-      return false;
-    }
-  }
-
-  function sealTrust(): void {
-    try {
-      localStorage.setItem(TRUST_KEY, JSON.stringify({
-        v: TRUST_VERSION,
-        host: location.hostname,
-        sig: trustSig(location.hostname),
-        sealedAt: Date.now(),
-      }));
-    } catch {
-      /* private mode / blocked storage — lock simply won't persist */
-    }
-  }
 
   let entered: number[] = $state([]);
   let shake = $state(false);

@@ -215,9 +215,10 @@
   onDestroy(() => { /* listener teardown handled in onMount return */ });
 </script>
 {#if open}
-  <div class="cp-backdrop" onclick={closePalette} aria-hidden="true"></div>
+  <div class="cp-backdrop" data-nav onclick={closePalette} aria-hidden="true"></div>
   <div
     class="cp hud-panel"
+    data-nav
     role="dialog"
     aria-modal="true"
     aria-label="Command palette"

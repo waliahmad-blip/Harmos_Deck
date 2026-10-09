@@ -127,7 +127,7 @@
       hardware attestation, signed into an immutable ledger.
     </p>
     <div class="hero-cta">
-      <button class="enter-btn font-display" onclick={() => go("/cockpit")}>
+      <button class="enter-btn font-display" data-nav onclick={() => go("/cockpit")}>
         <span class="enter-glow" aria-hidden="true"></span>
         ENTER THE DECK <span class="enter-arrow">→</span>
       </button>
@@ -202,7 +202,7 @@
     <span class="orbit-title mono">SOVEREIGN MODULES · TAP TO BREACH STRAIGHT IN</span>
     <div class="orbit-row">
       {#each ORBIT as m (m.id)}
-        <button class="orb-chip" style="--oc:{m.color}" onclick={() => go("/" + m.id)} type="button">
+        <button class="orb-chip" data-nav style="--oc:{m.color}" onclick={() => go("/" + m.id)} type="button">
           <span class="orb-glyph font-display">{m.name.slice(0, 1)}</span>
           <span class="orb-name mono">{m.name}</span>
           <span class="orb-tag mono">{m.tag}</span>
