@@ -20,6 +20,7 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway, api } from "../lib/api";
+  import RevenueSplitRing from "./RevenueSplitRing.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
   import type { Stat } from "../lib/mock";
 
@@ -116,6 +117,10 @@
     <span class="fk-in">IN {inPct}%</span>
     <span class="fk-out">OUT {100 - inPct}%</span>
   </div>
+
+  <!-- the 70/20/10 echo — compact twin of the Machina §23 hero ring;
+       shares come from lib/revenue.ts so both surfaces stay in lockstep -->
+  <RevenueSplitRing compact />
 
   <ul class="stats mono">
     {#each shown as s (s.label)}

@@ -31,8 +31,8 @@
   let { side }: { side: "left" | "right" } = $props();
 
   const META = {
-    left:  { title: "RAIL TELEMETRY", sub: "DEFENSE STACK · AGGREGATE", color: "var(--intel)", pid: "rail-defense" },
-    right: { title: "RAIL TELEMETRY", sub: "PROTOCOL STACK · AGGREGATE", color: "var(--intel)", pid: "rail-protocol" },
+    left:  { title: "DEFENSE TELEMETRY", sub: "DEFENSE STACK · AGGREGATE", color: "#00e5ff", pid: "rail-defense" },
+    right: { title: "PROTOCOL TELEMETRY", sub: "PROTOCOL STACK · AGGREGATE", color: "#a855f7", pid: "rail-protocol" },
   } as const;
   const meta = $derived(META[side]);
 

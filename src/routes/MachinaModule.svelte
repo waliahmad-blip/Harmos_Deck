@@ -5,7 +5,8 @@
   // LIVE when the gateway serves; honest SIM badge on fallback.
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, untrack } from "svelte";
+  import RevenueSplitRing from "../components/RevenueSplitRing.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -127,9 +128,42 @@
   const num = (v: unknown): number => (typeof v === "number" ? v : parseFloat(String(v)) || 0);
   let spread = $derived(asks.length && bids.length ? (num(asks[0].price) - num(bids[0].price)).toFixed(2) : "—");
   let mid = $derived(asks.length && bids.length ? ((num(asks[0].price) + num(bids[0].price)) / 2).toFixed(2) : "—");
-  let bidDepth = $derived(bids.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([num(o.price), prev + num(o.qty)]); return acc; }, [] as number[][]));
-  let askDepth = $derived(asks.reduce((acc: number[][], o, i) => { const prev = i ? acc[i - 1][1] : 0; acc.push([num(o.price), prev + num(o.qty)]); return acc; }, [] as number[][]));
-  const DEPTH_MAX = 80;
+  // ── 13 · LIQUIDITY FIELD — rolling orderbook heat field ─────────
+  // Replaces the old depth polygons. Every book change (and a 1.5s
+  // heartbeat) appends one time column; intensity = order size, color =
+  // side, age dims toward the left. Truthful: columns are real snapshots.
+  const HEAT_COLS = 44;
+  const HEAT_ROWS = 18;
+  interface HeatSnap { bids: [number, number][]; asks: [number, number][] }
+  interface HeatDom { lo: number; hi: number }
+  let heatHist = $state<HeatSnap[]>([]);
+  let heatFlash = $state<{ row: number; key: number } | null>(null);
+  let heatFlashSeq = 0;
+  function snapBook(): HeatSnap {
+    return {
+      bids: bids.map((o) => [num(o.price), num(o.qty)]),
+      asks: asks.map((o) => [num(o.price), num(o.qty)]),
+    };
+  }
+  function pushHeat(): void {
+    // untracked read — the $effect caller must not subscribe to heatHist
+    heatHist = [...untrack(() => heatHist).slice(-(HEAT_COLS - 1)), snapBook()];
+  }
+  function heatDomain(): HeatDom | null {
+    const ps = heatHist.flatMap((s) => [...s.bids, ...s.asks].map((x) => x[0]));
+    if (!ps.length) return null;
+    const lo0 = Math.min(...ps), hi0 = Math.max(...ps);
+    const pad = Math.max((hi0 - lo0) * 0.18, 0.25);
+    return { lo: lo0 - pad, hi: hi0 + pad };
+  }
+  function rowOf(p: number, d: HeatDom): number {
+    return Math.max(0, Math.min(HEAT_ROWS - 1, Math.round(((d.hi - p) / (d.hi - d.lo)) * (HEAT_ROWS - 1))));
+  }
+  function flashHeat(price: number): void {
+    const d = heatDomain();
+    if (!d) return;
+    heatFlash = { row: rowOf(price, d), key: ++heatFlashSeq };
+  }
 
   // ── 13b · DEPTH WAVE hero (finalized redesign — option A) ─────────
   // Two glowing cumulative waves collide at the spread line. The area
@@ -178,20 +212,26 @@
     if (tapeTimer) clearTimeout(tapeTimer);
     tapeTimer = setTimeout(() => (tapePulse = false), 480);
     pushPulse(true);
-    if (price !== undefined) igniteSpark(price);
+    if (price !== undefined) { igniteSpark(price); flashHeat(price); }
   }
 
-  function depthPts(steps: number[][], flip: boolean): string {
-    if (!steps.length) return "";
-    let pts = flip ? `100,0 ` : `0,0 `;
-    steps.forEach(([p, q], i) => {
-      const x = 100 - ((p - 39) / 7) * 100;
-      const y = (q / DEPTH_MAX) * 100;
-      pts += `${x.toFixed(1)},${y.toFixed(1)} `;
+  // heat field — derived grid: per column, per row, strongest side wins;
+  // gaussian splash (±1 row) softens each wall into a glow
+  let heatGrid = $derived.by(() => {
+    const d = heatDomain();
+    if (!d || !heatHist.length) return null;
+    let maxQ = 0.0001;
+    heatHist.forEach((s) => [...s.bids, ...s.asks].forEach((x) => { maxQ = Math.max(maxQ, x[1]); }));
+    const cols = heatHist.map((s) => {
+      const cells = Array.from({ length: HEAT_ROWS }, () => ({ b: 0, a: 0 }));
+      for (const [p, q] of s.bids) { const r = rowOf(p, d); for (let dr = -1; dr <= 1; dr++) { const rr = r + dr; if (rr >= 0 && rr < HEAT_ROWS) cells[rr].b = Math.max(cells[rr].b, (q / maxQ) * (dr === 0 ? 1 : 0.45)); } }
+      for (const [p, q] of s.asks) { const r = rowOf(p, d); for (let dr = -1; dr <= 1; dr++) { const rr = r + dr; if (rr >= 0 && rr < HEAT_ROWS) cells[rr].a = Math.max(cells[rr].a, (q / maxQ) * (dr === 0 ? 1 : 0.45)); } }
+      return cells;
     });
-    pts += flip ? `0,${((steps[steps.length - 1][1]) / DEPTH_MAX * 100).toFixed(1)} ` : `100,${((steps[steps.length - 1][1]) / DEPTH_MAX * 100).toFixed(1)} `;
-    return pts;
-  }
+    return { cols, midRow: midNum ? rowOf(midNum, d) : -1 };
+  });
+  // capture every real book change as a column the moment it lands
+  $effect(() => { void bids; void asks; pushHeat(); });
   function submitOrder() {
     const o: Order = { price: ordPrice, qty: ordQty, owner: "you" };
     if (ordSide === "BID") bids = [...bids, o].sort((x, y) => y.price - x.price);
@@ -252,6 +292,7 @@
     // alive in SIM mode; LIVE prints arrive via matching + order flow.
     // spread-pulse resting trace — 8fps scroll, spikes injected by prints
     timers.push(setInterval(() => pushPulse(false), 120));
+    timers.push(setInterval(pushHeat, 1500)); // heat field heartbeat — time scrolls even when the book is quiet
     timers.push(setInterval(() => {
       const m = midNum || 41.5;
       const px = Math.max(1, m + (Math.random() - 0.5) * 1.8);
@@ -443,11 +484,6 @@
             </div>
           </div>
           <div class="ob-side">
-            <svg viewBox="0 0 100 100" class="depth-svg" preserveAspectRatio="none" aria-label="depth chart">
-              <polygon points={depthPts(bidDepth, true)} class="depth-bid" />
-              <polygon points={depthPts(askDepth, false)} class="depth-ask" />
-              <line x1={50} y1="0" x2={50} y2="100" class="depth-mid" />
-            </svg>
             <div class="ob-form">
               <div class="ob-side-sel">
                 <button class="side-btn mono" class:on={ordSide === "BID"} onclick={() => (ordSide = "BID")}>BID</button>
@@ -458,6 +494,39 @@
               <button class="mach-btn mono" onclick={submitOrder}>SUBMIT ORDER</button>
             </div>
           </div>
+        </div>
+        <div class="heat-wrap">
+          <div class="heat-head mono">
+            <span>13 · LIQUIDITY FIELD · DEPTH × TIME</span>
+            <span class="heat-legend">
+              <span><i class="heat-dot" style="background:#00e5ff"></i>BID WALLS</span>
+              <span><i class="heat-dot" style="background:#ff4d5e"></i>ASK WALLS</span>
+              <span><i class="heat-dot" style="background:#eaf4ff"></i>MID</span>
+            </span>
+          </div>
+          {#if heatGrid}
+            {@const off = HEAT_COLS - heatGrid.cols.length}
+            <svg viewBox="0 0 44 18" class="heat-svg" preserveAspectRatio="none" aria-label="liquidity heatmap">
+              {#each heatGrid.cols as cells, ci}
+                {@const age = heatGrid.cols.length > 1 ? ci / (heatGrid.cols.length - 1) : 1}
+                {#each cells as cell, ri}
+                  {@const v = Math.max(cell.b, cell.a)}
+                  {#if v > 0.03}
+                    <rect x={ci + off} y={ri} width="0.92" height="0.92" fill={cell.b >= cell.a ? "#00e5ff" : "#ff4d5e"} fill-opacity={(Math.min(0.95, v) * (0.22 + 0.78 * Math.pow(age, 1.4))).toFixed(2)} />
+                  {/if}
+                {/each}
+              {/each}
+              {#if heatGrid.midRow >= 0}
+                <line x1="0" y1={heatGrid.midRow + 0.5} x2="44" y2={heatGrid.midRow + 0.5} class="heat-mid" />
+              {/if}
+              {#if heatFlash}
+                {#key heatFlash.key}
+                  <rect x="42" y={heatFlash.row} width="2" height="0.92" class="heat-flash" />
+                {/key}
+              {/if}
+            </svg>
+          {/if}
+          <div class="heat-foot mono"><span>−{Math.round(heatHist.length * 1.5)}s</span><span>MID <b>{mid}</b> · SPREAD <b>{spread}</b></span><span>NOW</span></div>
         </div>
         <div class="trades-strip">
           {#each trades.slice(0, 5) as t (t.id)}<div class="trade-row mono"><span class="tr-id">{t.id}</span><span>{num(t.price).toFixed(1)} × {t.qty}</span><span class="tr-dir" class:buy={t.buyer === "you"}>{t.buyer} ← {t.seller}</span><span class="tr-ts">{t.ts}</span></div>{/each}
@@ -536,10 +605,22 @@
           <button class="mach-btn mono" onclick={() => { if (!certOut.trim()) return; certs = [{ id: "CRT-" + (215 + certs.length), agent: certOut.trim(), tier: "T3", scope: "manual-review", expiry: "2027-10-06", revoked: false }, ...certs]; certOut = ""; }}>CERTIFY</button>
         </div>
       </section>
+
+      <!-- 23 · REVENUE SPLIT · 70 / 20 / 10 — the operator's blueprint
+           moat, given a hero surface. Shares from lib/revenue.ts (single
+           authority); labels marked PENDING until the original blueprint
+           wording lands. SPEC chip: static protocol rule, not live data. -->
+      <section class="mach-panel">
+        <div class="sp-head">
+          <div><div class="m-section-title mono">23 · REVENUE SPLIT · 70 / 20 / 10</div><p class="sp-sub">PROTOCOL-ENFORCED · ENFORCED BY CUSTODIAN AT SETTLEMENT · SEALED BY CHRONICLE · AUDITED VIA EXPLORER</p></div>
+          <span class="src-chip mono">SPEC</span>
+        </div>
+        <RevenueSplitRing />
+      </section>
     </div>
   </div>
 
-  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>22 PANELS · ON-CHAIN NOTARIZED</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
+  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · ON-CHAIN NOTARIZED</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
 </div>
 
 <style>
@@ -657,10 +738,16 @@
   .ob-mid { display: flex; flex-direction: column; justify-content: center; gap: 8px; text-align: center; font-size: 7px; color: rgba(122,160,210,0.45); }
   .ob-mid b { display: block; font-size: 11px; color: #fbbf24; }
   .ob-side { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .depth-svg { width: 100%; height: 90px; display: block; border-radius: 8px; background: rgba(4,8,14,0.5); border: 1px solid rgba(122,160,210,0.07); }
-  .depth-bid { fill: rgba(34,197,94,0.18); stroke: rgba(34,197,94,0.5); stroke-width: 0.5; }
-  .depth-ask { fill: rgba(239,68,68,0.14); stroke: rgba(239,68,68,0.5); stroke-width: 0.5; }
-  .depth-mid { stroke: rgba(245,158,11,0.4); stroke-width: 0.4; stroke-dasharray: 2 2; }
+  .heat-wrap { margin-top: 12px; border: 1px solid rgba(122,160,210,0.08); border-radius: 8px; background: rgba(4,8,14,0.5); padding: 8px 10px 6px; }
+  .heat-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 8px; letter-spacing: 0.14em; color: var(--ink-faint); margin-bottom: 6px; }
+  .heat-legend { display: inline-flex; gap: 10px; }
+  .heat-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+  .heat-svg { width: 100%; height: 132px; display: block; }
+  .heat-mid { stroke: #eaf4ff; stroke-width: 0.12; stroke-dasharray: 0.9 0.6; opacity: 0.85; }
+  .heat-flash { fill: #ffffff; animation: heatflash 1.1s ease-out forwards; }
+  @keyframes heatflash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+  .heat-foot { display: flex; justify-content: space-between; font-size: 8px; letter-spacing: 0.12em; color: var(--ink-faint); margin-top: 4px; }
+  .heat-foot b { color: #fbbf24; }
   /* ── DEPTH WAVE hero ───────────────────────────────────────────── */
   .tape-hero { margin-bottom: 14px; }
   .tape-band { display: flex; align-items: stretch; gap: 12px; min-height: 92px; }

@@ -286,7 +286,7 @@
             {#each Object.entries(analytics) as [k, v] (k)}
               <div class="stat-card hud-panel">
                 <span class="s-key mono">{k.toUpperCase()}</span>
-                <span class="s-val">{String(v).slice(0, 20)}</span>
+                <span class="s-val">{Array.isArray(v) ? v.join(", ") : String(v).slice(0, 24)}</span>
               </div>
             {/each}
           </div>
@@ -356,9 +356,9 @@
   .g-desc { margin: 0; font-size: 11px; line-height: 1.5; }
 
   .analytics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
-  .stat-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; }
-  .s-key { font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); }
-  .s-val { font-size: 16px; font-weight: 600; color: var(--proof); font-variant-numeric: tabular-nums; }
+  .stat-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; min-width: 0; overflow: hidden; }
+  .s-key { font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); overflow-wrap: break-word; word-break: break-word; line-height: 1.6; }
+  .s-val { font-size: 16px; font-weight: 600; color: var(--proof); font-variant-numeric: tabular-nums; overflow-wrap: break-word; word-break: break-word; }
 
   @media (max-width: 767px) {
     .templates-grid, .guardrails-grid, .analytics-grid { grid-template-columns: 1fr; }

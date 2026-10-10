@@ -1072,3 +1072,10 @@ export const gateway = {
     statsQuotes: () => api.request<Any>("/v1/agora/stats/quotes"),
   },
 };
+
+// ═════════════════════════════════════════════════════════════════════
+// PHASE 4 ADDITION — HARMOS AGENT UPLINK (additive only, nothing above
+// is touched). The agent widget owns its own streaming fetch (SSE), so
+// it only borrows the resolved base URL from here.
+// ═════════════════════════════════════════════════════════════════════
+export const AGENT_BASE: string = API_BASE;

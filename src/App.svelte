@@ -14,6 +14,7 @@
   import BootSequence from "./components/BootSequence.svelte";
   import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
+  import HarmosAgent from "./components/HarmosAgent.svelte";
   import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
   import Auth from "./routes/Auth.svelte";
@@ -60,7 +61,10 @@
     if (!isObserver) return;
     const t = e.target;
     if (!(t instanceof Element)) return;
-    if (t.closest('[data-nav], a[href^="#"], a[target="_blank"]')) return;
+    // [data-tour-ui] — the onboarding tour's own controls (NEXT/BACK/EXIT,
+    // dim) pass so the tutorial can complete; every other interactive
+    // element still summons the lock, during AND after the tour.
+    if (t.closest('[data-nav], a[href^="#"], a[target="_blank"], [data-tour-ui]')) return;
     if (t.closest('button, a, input, select, textarea, summary, [role="button"]')) {
       e.preventDefault();
       e.stopPropagation();
@@ -152,6 +156,12 @@
     {/if}
   {/if}
 {/if}
+
+  <!-- ASK HARMOS — sovereign agent dock. Mounted OUTSIDE .app-shell so
+       the observer gatekeeper never intercepts it: talking to HARMOS is
+       the demo, not a locked action. Honest LIVE/OFFLINE badge; the
+       widget refuses to fake answers when the local model is down. -->
+  <HarmosAgent />
 
 <svelte:head>
   <title>HARMOS Q-Deck</title>

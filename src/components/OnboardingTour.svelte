@@ -65,7 +65,7 @@
 
 {#if tutorial.active}
   <!-- dim — cutout ring only when the step target resolved -->
-  <div class="dim" onclick={endTour} aria-hidden="true">
+  <div class="dim" data-tour-ui onclick={endTour} aria-hidden="true">
     {#if rect}
       <div class="cut" style="top:{rect.top - 6}px; left:{rect.left - 6}px; width:{rect.width + 12}px; height:{rect.height + 12}px"></div>
     {/if}
@@ -75,6 +75,7 @@
        (route transition / lazy mount) → centered fallback, never stuck. -->
   <div
     class="card hud-panel hud-in"
+    data-tour-ui
     class:centered={!rect}
     style={rect ? `top:${cardPos.top}px; left:${cardPos.left}px` : ""}
     role="dialog"

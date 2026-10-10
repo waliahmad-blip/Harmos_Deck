@@ -6,7 +6,7 @@
     { kicker:"THE UNVERIFIED MACHINE", title:"Machines Act. Nobody Can Prove It.", body:"Autonomous agents are beginning to spend, trade, and decide at machine speed. When an agent moves your money — who witnessed it? Who can prove what it did, to a court, a regulator, a stranger? Today: no one. Trust between machines is a promise. Promises don't settle.", accent:"red" },
     { kicker:"SEALED SOVEREIGNS", title:"Three Minds. One Will.", body:"Harmos, Noorix, and Aegis converge to form a unified intelligence layer. Each sovereign brings unique capability — engineering, intelligence, and vigilance — bound together by cryptographic consensus.", accent:"cyan" },
     { kicker:"POST-QUANTUM SECURE", title:"Attested. Verified. Immutable.", body:"Every computation runs inside a TEE enclave with SEV-SNP attestation. ML-DSA-87 signatures anchor every decision to the ledger. Your data never leaves the sovereign boundary.", accent:"violet" },
-    { kicker:"THE SOVEREIGN DECK", title:"Sixteen Modules. One Organism.", body:"Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. Studio arms the builders. And the trust wing — Verdict, Custodian, Herald, Agora — sells certainty itself. All of it commanded from one Cockpit.", accent:"amber" },
+    { kicker:"THE SOVEREIGN DECK", title:"Thirteen Sovereign Modules. One Organism.", body:"Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. Studio arms the builders. And the trust wing — Verdict, Custodian, Herald, Agora — sells certainty itself. Thirteen sovereigns, one will — commanded from the Cockpit, armed by Studio, audited by the Explorer.", accent:"amber" },
     { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action crosses the conclave and returns a sealed receipt — ML-DSA-87 signed, Merkle-anchored into the Chronicle ledger. Inclusion proofs let anyone verify any act, forever — and the Chronicle Explorer lets anyone audit it. No account. No permission. Trust is not promised. It is provable.", accent:"cyan" },
     { kicker:"THE MACHINE ECONOMY", title:"Agents Pay. Agents Earn.", body:"Machina meters autonomous work in credits: threshold escrows hold funds until the quorum signs, payment channels stream micro-settlements, and the fleet bids on orders in the open book. Machines settle with machines — no invoices, no chargebacks.", accent:"amber" },
     { kicker:"TRUST, AS A PRODUCT", title:"Even Disputes Have a Court.", body:"Verdict checks any counterparty before you deal — free. And when deals break, its dispute court rules on sealed evidence: arbiters, citations, precedent, appeals. Custodian escrows real funds behind 3-of-4 proofs. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API. Patent pending — USPTO #63/915,788.", accent:"violet" },
@@ -32,6 +32,11 @@
   let teePhase = $state(0);
   let modulesLit = $state(0);
   let threatLevel = $state(1);
+  // ── SCRAMBLE DECODE — module grid decrypts cell by cell ──────────
+  // Unlit cells cycle cipher glyphs at 14fps; the frontier cell gets a
+  // scanline sweep; when lit, the glyph locks onto its true letter.
+  const GLYPHS = "01#%&$@*+!?ΞΔΨΦ§¶Ø";
+  let decodeTick = $state(0);
 
   let liveCpu = $state(42);
   let liveMem = $state([65,82,45,90,73,58,88,70]);
@@ -69,6 +74,7 @@
     const eyeT = setInterval(()=>{eyeOpen=false;setTimeout(()=>eyeOpen=true,150)},4000);
     const teeT = setInterval(()=>teePhase=(teePhase+1)%4,1200);
     const modT = setInterval(()=>{if(modulesLit<MODULES.length)modulesLit++},300);
+    const decT = setInterval(()=>decodeTick++,70);
     const threatT = setInterval(()=>{threatLevel=Math.max(1,Math.min(5,threatLevel+(Math.random()>0.7?(Math.random()>0.5?1:-1):0)))},2500);
     const cpuT = setInterval(()=>liveCpu=30+Math.round(Math.random()*50),800);
     const memT = setInterval(()=>liveMem=liveMem.map(()=>20+Math.round(Math.random()*75)),1200);
@@ -108,7 +114,7 @@
       const evs=[`Block #${liveBlock} finalized`,`Oracle BTC: $${liveBtc.toFixed(0)}`,`Operator V${Math.round(Math.random()*25)} heartbeat`,`Proposal #${890+Math.round(Math.random()*10)} queued`,`Firewall blocked ${Math.round(Math.random()*100)} packets`,`TEE attestation refreshed`,`Stake increased +${Math.round(Math.random()*500)} HRM`,`Cross-chain tx confirmed`];
       tickerEvents=[evs[Math.floor(Math.random()*evs.length)],...tickerEvents.slice(0,7)];
     },3500);
-    return ()=>{[logT,upT,eyeT,teeT,modT,threatT,cpuT,memT,netT,blockT,latT,hashT,consT,priceT,rewardT,epochT,netMT,secT,econT,modHT,bridgeT,delT,tickT].forEach(clearInterval)};
+    return ()=>{[logT,upT,eyeT,teeT,modT,decT,threatT,cpuT,memT,netT,blockT,latT,hashT,consT,priceT,rewardT,epochT,netMT,secT,econT,modHT,bridgeT,delT,tickT].forEach(clearInterval)};
   });
 
   function next(){if(beat<BEATS.length-1)beat++}
@@ -189,7 +195,7 @@
       </div>
       <div class="modseq-wrap">
         <span class="mono modseq-label">MODULE LOAD</span>
-        <div class="modseq-grid">{#each MODULES as mod,i}<div class="modseq-item" class:lit={modulesLit>i} style="--m-color:{mod.color}"><span class="mono modseq-id">{mod.id}</span></div>{/each}</div>
+        <div class="modseq-grid">{#each MODULES as mod,i}<div class="modseq-item" class:lit={modulesLit>i} class:decoding={modulesLit===i} style="--m-color:{mod.color}"><span class="mono modseq-id">{modulesLit > i ? mod.id : GLYPHS[(decodeTick * 7 + i * 13) % GLYPHS.length]}</span></div>{/each}</div>
       </div>
       <div class="hash-wrap">
         <span class="mono hash-label">HASH #{liveBlock}</span>
@@ -479,9 +485,14 @@
   .modseq-wrap { flex-shrink: 0; margin-top: 6px; }
   .modseq-label { font-size: 7px; letter-spacing: 0.15em; color: rgba(122,160,210,0.3); margin-bottom: 3px; }
   .modseq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-  .modseq-item { background: rgba(0,0,0,0.2); border: 1px solid rgba(122,160,210,0.06); border-radius: 4px; padding: 3px; text-align: center; opacity: 0.35; transition: all 0.4s; }
-  .modseq-item.lit { opacity: 1; border-color: var(--m-color); box-shadow: 0 0 8px var(--m-color); }
-  .modseq-id { font-size: 10px; color: var(--m-color); display: block; }
+  .modseq-item { background: rgba(0,0,0,0.25); border: 1px dashed rgba(122,160,210,0.14); border-radius: 4px; padding: 3px; text-align: center; transition: all 0.4s; position: relative; overflow: hidden; }
+  .modseq-id { font-size: 10px; color: #3a4a62; display: block; }
+  .modseq-item.decoding { border-style: solid; border-color: color-mix(in srgb, var(--m-color) 45%, transparent); }
+  .modseq-item.decoding .modseq-id { color: color-mix(in srgb, var(--m-color) 70%, #7aa0d2); }
+  .modseq-item.decoding::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--m-color) 22%, transparent) 50%, transparent 65%); animation: modscan 0.5s linear infinite; }
+  @keyframes modscan { 0% { transform: translateY(-70%); } 100% { transform: translateY(70%); } }
+  .modseq-item.lit { border-style: solid; border-color: var(--m-color); box-shadow: 0 0 8px var(--m-color); }
+  .modseq-item.lit .modseq-id { color: var(--m-color); text-shadow: 0 0 8px var(--m-color); }
 
   .hash-wrap { flex-shrink: 0; margin-top: 6px; overflow: hidden; }
   .hash-label { font-size: 6px; letter-spacing: 0.1em; color: rgba(122,160,210,0.2); display: block; margin-bottom: 1px; }

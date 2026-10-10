@@ -42,8 +42,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='telemetry']",
-    title: "RAIL TELEMETRY + ECONOMY FLOW",
-    body: "RAIL TELEMETRY aggregates defense and protocol vitals on 15s pulls. Below them: VERDICT FEED (latest Synod rulings) on the left, ECONOMY FLOW on the right — CUSTODIAN credit totals, pool epoch, and AGORA channel volume, straight from the gateway when it's live.",
+    title: "TELEMETRY + ECONOMY FLOW",
+    body: "DEFENSE TELEMETRY (left rail) and PROTOCOL TELEMETRY (right rail) aggregate defense and protocol vitals on 15s pulls. Below them: VERDICT FEED (latest Synod rulings) on the left, ECONOMY FLOW on the right — CUSTODIAN credit totals, pool epoch, and AGORA channel volume, straight from the gateway when it's live.",
   },
   {
     target: "[data-tour='ops']",

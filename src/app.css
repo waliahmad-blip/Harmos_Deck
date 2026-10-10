@@ -743,6 +743,18 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 @media (max-width: 767px) {
   .hidden-mobile { display: none !important; }
   .only-mobile { display: initial; }
+
+  /* ── Mobile readability remap (approved) ──────────────────────────
+     The deck speaks in 8–11px mono — legible on desktop, sub-legible
+     on phones. Layout already stacks at this breakpoint; now the TYPE
+     rescales too. Desktop is untouched. */
+  :root {
+    --fs-micro: 11.5px;
+    --fs-caption: 12.5px;
+  }
+  .hud-table th { font-size: 10.5px; }
+  .chip { font-size: 9.5px; }
+  .btn-primary, .btn-ghost, .mach-btn, .side-btn { min-height: 40px; }
 }
 /* ==========================================================================
    §11 · COMPONENT BASE MATERIALS
