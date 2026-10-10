@@ -102,7 +102,23 @@ class Settings(BaseSettings):
     }
 
     # ── CORS ─────────────────────────────────────────────
-    CORS_ORIGINS: list[str] = ["*"]
+    # Track D hardening: locked allowlist for the public deck.
+    # Override with a JSON list via the CORS_ORIGINS env var
+    # if a new operator origin ever ships.
+    CORS_ORIGINS: list[str] = [
+        "https://harmos.ai",
+        "https://www.harmos.ai",
+        "https://shiny-chaja-d1a05a.netlify.app",
+        "http://localhost:3001",
+        "http://127.0.0.1:3001",
+    ]
+
+    # ── Track D: registration hardening ─────────────────
+    # Self-service signup plan selection. False in production:
+    # every public registration lands on the free tier and plan
+    # upgrades become an admin/billing action. Tests and local
+    # dev set ALLOW_PLAN_SELF_SELECT=1 to keep legacy behavior.
+    ALLOW_PLAN_SELF_SELECT: bool = False
 
 
 settings = Settings()

@@ -320,7 +320,11 @@ async def register(body: RegisterRequest, request: Request):
         email=email,
         password_hash=hashed,
         role=body.role if body.role in settings.PLANS else "Operator Tier",
-        plan=body.plan if body.plan in settings.PLANS else "free",
+        plan=(
+            body.plan
+            if settings.ALLOW_PLAN_SELF_SELECT and body.plan in settings.PLANS
+            else "free"
+        ),
         clearance="CONFIDENTIAL",
         is_active=True,
     )

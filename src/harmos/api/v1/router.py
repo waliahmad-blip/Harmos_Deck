@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Harmos API v1 Master Router — Aggregates all 20 module routers.
+"""Harmos API v1 Master Router — Aggregates all 21 module routers.
 USPTO Patent #63/915,788
 """
 from fastapi import APIRouter
@@ -24,6 +24,7 @@ from harmos.api.v1.verdict import router as verdict_router
 from harmos.api.v1.custodian import router as custodian_router
 from harmos.api.v1.herald import router as herald_router
 from harmos.api.v1.agora import router as agora_router
+from harmos.api.v1.agent import router as agent_router
 
 api_router = APIRouter(prefix="/v1")
 
@@ -47,3 +48,4 @@ api_router.include_router(verdict_router, tags=["Verdict"])
 api_router.include_router(custodian_router, tags=["Custodian"])
 api_router.include_router(herald_router, tags=["Herald"])
 api_router.include_router(agora_router, tags=["Agora"])
+api_router.include_router(agent_router, tags=["Agent"])
