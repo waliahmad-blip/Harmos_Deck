@@ -29,6 +29,25 @@
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => { setProvenance("explorer-page", level); });
 
+  // ── §1b · LEDGER RIVER — the timeline built from real receipts ──────
+  // Honesty contract: every river node is a real sealed receipt from the
+  // gateway. No fabricated events — when the ledger is empty the river
+  // shows its honest dry state. Clicking a node selects that receipt.
+
+  interface RiverEvent { receipt: ReceiptRow; kind: string; }
+
+  const riverEvents = $derived<RiverEvent[]>(
+    receipts.slice(0, 14).map((r) => {
+      const v = (r.verdict || "").toUpperCase();
+      const kind = v.includes("APPROVED") ? "VERDICT"
+        : v.includes("ESCROW") ? "ESCROW"
+        : v.includes("PAUSED") ? "HOLD"
+        : v.includes("HALTED") ? "HALTED"
+        : "RECEIPT";
+      return { receipt: r, kind };
+    })
+  );
+
   // ── §1 · LOAD RECEIPTS from the real gateway ────────────────────────
 
   async function loadReceipts(): Promise<void> {
@@ -95,6 +114,7 @@
         <p class="mono text-faint">MERKLE-DAG · RECEIPTS · INCLUSION PROOFS</p>
       </div>
       <span class="chip chip-{level}">{level}</span>
+      <a class="btn-ghost btn-sm" href="#/codex?ch=receipts">LEARN →</a>
       <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
 
@@ -155,9 +175,39 @@
           </div>
         {:else}
           <div class="detail-empty hud-panel">
-            <p class="mono text-faint">Select a receipt to inspect its detail and run inclusion proofs.</p>
+            <p class="mono text-faint">Select a receipt — from the ledger or the river — to inspect it and run inclusion proofs.</p>
           </div>
         {/if}
+
+        <!-- ── §2b LEDGER RIVER — sealed receipts as a living timeline ── -->
+        <div class="river-panel hud-panel" aria-label="Ledger river timeline">
+          <h2 class="micro">LEDGER RIVER · {riverEvents.length} EVENTS</h2>
+          {#if riverEvents.length}
+            <div class="lr-river">
+              <div class="lr-spine" aria-hidden="true"></div>
+              <div class="lr-traveler" aria-hidden="true"></div>
+              {#each riverEvents as ev, i (ev.receipt.receipt_id)}
+                <button
+                  class="lr-ev {i % 2 ? "right" : "left"}"
+                  class:lr-active={selected?.receipt_id === ev.receipt.receipt_id}
+                  style="animation-delay:{i * 90}ms"
+                  onclick={() => (selected = selected?.receipt_id === ev.receipt.receipt_id ? null : ev.receipt)}
+                >
+                  <span class="lr-card">
+                    <span class="lr-head">
+                      <span class="lr-chip lr-{ev.kind.toLowerCase()}">{ev.kind}</span>
+                      <span class="lr-time mono">{ev.receipt.timestamp?.slice(5, 19).replace("T", " · ") || "—"}</span>
+                    </span>
+                    <span class="lr-txt mono">{ev.receipt.receipt_id.slice(0, 18)}…</span>
+                    <span class="lr-sub mono">{ev.receipt.verdict.slice(0, 16)} · {ev.receipt.confidence_score}% confidence</span>
+                  </span>
+                </button>
+              {/each}
+            </div>
+          {:else}
+            <p class="lr-dry mono text-faint">the river is dry — no sealed receipts yet · connect the gateway to start the flow</p>
+          {/if}
+        </div>
 
         <!-- ── §3 MERKLE-DAG VISUAL ──────────────────────────────────────── -->
         <div class="dag-section hud-panel">
@@ -223,6 +273,77 @@
   .dag-canvas .dag-node.root { background: var(--harmos); box-shadow: 0 0 14px rgba(0,229,255,0.7); width: 16px; height: 16px; }
   .dag-canvas .dag-node.leaf { background: rgba(122,160,210,0.6); box-shadow: none; }
   .dag-note { position: absolute; bottom: 8px; left: 10px; font-size: 8px; }
+
+  /* ── §2b LEDGER RIVER — timeline of real sealed receipts ─────────── */
+  .river-panel { padding: 16px; }
+  .river-panel .micro { margin-bottom: 12px; }
+
+  .lr-river { position: relative; padding: 8px 0 4px; display: flex; flex-direction: column; gap: 12px; }
+  .lr-spine {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; transform: translateX(-50%);
+    background: linear-gradient(180deg, var(--harmos), var(--proof) 45%, var(--amber) 90%, transparent);
+    opacity: 0.5; border-radius: 2px;
+  }
+  .lr-traveler {
+    position: absolute; left: 50%; top: 0; width: 8px; height: 8px; border-radius: 50%;
+    transform: translateX(-50%); background: var(--harmos);
+    box-shadow: 0 0 12px var(--harmos), 0 0 26px rgba(0,229,255,0.5);
+    animation: lr-travel 5s linear infinite;
+  }
+  @keyframes lr-travel {
+    0% { top: 0; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { top: calc(100% - 8px); opacity: 0; }
+  }
+
+  .lr-ev {
+    position: relative; width: calc(50% - 14px); padding: 0; border: 0; background: none;
+    cursor: pointer; text-align: left; animation: lr-rise 0.5s var(--ease-out) both;
+  }
+  .lr-ev.left { align-self: flex-start; }
+  .lr-ev.right { align-self: flex-end; }
+  .lr-ev::before {
+    content: ""; position: absolute; top: 14px; width: 14px; height: 1px;
+    background: var(--line); opacity: 0.9;
+  }
+  .lr-ev.left::before { right: -14px; }
+  .lr-ev.right::before { left: -14px; }
+  .lr-ev::after {
+    content: ""; position: absolute; top: 11px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--proof); box-shadow: 0 0 8px rgba(74,239,247,0.7);
+  }
+  .lr-ev.left::after { right: -18px; }
+  .lr-ev.right::after { left: -18px; }
+
+  .lr-card {
+    display: flex; flex-direction: column; gap: 5px; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 6px; background: var(--glass-bg);
+    transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+  }
+  .lr-ev:hover .lr-card { border-color: var(--proof); transform: translateY(-1px); }
+  .lr-ev.lr-active .lr-card { border-color: var(--harmos); box-shadow: 0 0 0 1px rgba(0,229,255,0.25), 0 0 18px rgba(0,229,255,0.12); }
+
+  .lr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .lr-chip { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; padding: 2px 7px; border-radius: 2px; }
+  .lr-verdict { color: var(--intel); border: 1px solid rgba(61,240,138,0.4); background: rgba(61,240,138,0.08); }
+  .lr-escrow, .lr-hold { color: var(--amber); border: 1px solid rgba(255,176,0,0.4); background: rgba(255,176,0,0.08); }
+  .lr-halted { color: var(--alert); border: 1px solid rgba(255,77,94,0.4); background: rgba(255,77,94,0.08); }
+  .lr-receipt { color: var(--proof); border: 1px solid rgba(74,239,247,0.4); background: rgba(74,239,247,0.08); }
+  .lr-time { font-size: 8px; color: var(--ink-faint); letter-spacing: 0.06em; }
+  .lr-txt { font-size: 10px; color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
+  .lr-sub { font-size: 8px; color: var(--ink-faint); letter-spacing: 0.06em; }
+
+  .lr-dry { padding: 18px 6px; text-align: center; font-size: 10px; letter-spacing: 0.06em; }
+
+  @keyframes lr-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lr-traveler { animation: none; opacity: 0; }
+    .lr-ev { animation: none; }
+  }
 
   @media (max-width: 900px) { .explorer-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .detail-card { animation: none; } }

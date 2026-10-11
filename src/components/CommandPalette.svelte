@@ -29,7 +29,7 @@
   //   primary destination).
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
-  import { onMount, onDestroy } from "svelte";
+  import { onMount, onDestroy, tick } from "svelte";
   import { MODULES, cockpit, focusModule, toggleFullscreen } from "../lib/cockpit.svelte";
   import { go } from "../lib/router.svelte";
   import { startTour } from "../lib/tutorial.svelte";
@@ -63,6 +63,7 @@
       { kind: "page", label: "LANDING", hint: "Back to the front door", keywords: "landing home front start", run: () => go("/") },
       { kind: "page", label: "ORIGIN STORY", hint: "The animated explainer", keywords: "origin story tutorial explainer what is harmos", run: () => { go("/"); setTimeout(() => document.getElementById("origin")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }), 400); } },
       { kind: "page", label: "COCKPIT", hint: "The command deck root", keywords: "cockpit deck dashboard quantum deck", run: () => go("/cockpit") },
+      { kind: "page", label: "THE CODEX", hint: "Operator's guide — seven chapters teach the whole deck", keywords: "codex guide help learn manual docs how to use harmos chapters", run: () => go("/codex") },
       { kind: "action", label: "START TUTORIAL", hint: "Guided tour of every surface", keywords: "tour tutorial help learn guide", run: () => startTour(true) },
       { kind: "action", label: "TOGGLE FULLSCREEN", hint: "Immersive command mode", keywords: "fullscreen maximize immersive f11", run: () => toggleFullscreen() },
     );
@@ -162,6 +163,8 @@
     open = true;
     query = "";
     selected = 0;
+    // ⌘K means type immediately — focus the input as soon as it renders.
+    void tick().then(() => inputEl?.focus());
     // Receipts: fetch lazily on first open (20 most recent, real data).
     if (receiptIds.length === 0) {
       void gateway.conclave.receipts(20)
@@ -193,6 +196,11 @@
 
   function onKey(e: KeyboardEvent): void {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      // TopBar's onPaletteKey also sees this keystroke: it preventDefaults
+      // and dispatches qdeck:palette (which opens us). Without this guard
+      // BOTH handlers fire on one keystroke — open() then toggle-close()
+      // — and the palette never appears. Skip already-handled keystrokes.
+      if (e.defaultPrevented) return;
       e.preventDefault();
       open ? closePalette() : openPalette();
       return;

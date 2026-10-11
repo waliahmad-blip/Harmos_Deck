@@ -3,15 +3,23 @@
 
 function currentPath(): string {
   if (typeof window === "undefined") return "/";
+  const hash = window.location.hash.replace(/^#/, "").split("?")[0];
+  return hash.startsWith("/") ? hash : "/";
+}
+
+function currentRaw(): string {
+  if (typeof window === "undefined") return "/";
   const hash = window.location.hash.replace(/^#/, "");
   return hash.startsWith("/") ? hash : "/";
 }
 
-export const route = $state({ path: currentPath() });
+// path = query-stripped (routing) · raw = full hash incl. ?query (deep links)
+export const route = $state({ path: currentPath(), raw: currentRaw() });
 
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
     route.path = currentPath();
+    route.raw = currentRaw();
   });
 }
 

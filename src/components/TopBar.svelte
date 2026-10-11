@@ -123,6 +123,7 @@
         <circle cx="17.8" cy="6.2" r="1.1" fill="currentColor" stroke="none"/>
       </svg>
     </button>
+    <a class="ctl mono" href="#/codex" title="THE CODEX — operator's guide">? CODEX</a>
     <a class="ctl mono" href="#/">LANDING</a>
     <button class="ctl" aria-label="Toggle fullscreen" onclick={toggleFullscreen}>
       {#if cockpit.isFullscreen}

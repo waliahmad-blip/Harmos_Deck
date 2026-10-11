@@ -39,6 +39,19 @@
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => { setProvenance("studio-page", level); });
 
+  // ── §0b · BLUEPRINT PREVIEW — the agent card assembles as you type ──
+  // Every checklist item maps to a real creation semantic: the create
+  // route POSTs tier T1, execution runs the 5-agent conclave, and the
+  // resulting receipt is ML-DSA-87 sealed. Nothing here is decorative.
+
+  const bpName = $derived(newName.trim());
+  const bpDesc = $derived(newDesc.trim());
+  const bpNameDone = $derived(bpName.length > 0);
+  const bpPurposeDone = $derived(bpDesc.length > 0);
+  const bpTierDone = $derived(bpNameDone); // tier T1 is assigned at creation once named
+  const bpLinkDone = $derived(link.gatewayUp);
+  const bpReady = $derived(bpNameDone && bpPurposeDone && bpLinkDone);
+
   // ── §1 · LOAD AGENTS from the real gateway ─────────────────────────
 
   async function loadAgents(): Promise<void> {
@@ -167,6 +180,7 @@
         <p class="mono text-faint">BUILD · TEST · DEPLOY SOVEREIGN AGENTS</p>
       </div>
       <span class="chip chip-{level}">{level}</span>
+      <a class="btn-ghost btn-sm" href="#/codex?ch=studio">LEARN →</a>
       <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
 
@@ -215,20 +229,61 @@
       {/if}
     </section>
 
-    <!-- ── §2 CREATE FORM ──────────────────────────────────────────────── -->
+    <!-- ── §2 CREATE FORM + BLUEPRINT PREVIEW ─────────────────────────── -->
     <section class="create-section">
       <h2 class="micro">CREATE AGENT</h2>
-      <form class="create-form" onsubmit={(e) => { e.preventDefault(); void createAgent(); }}>
-        <label class="micro">NAME
-          <input class="field mono" bind:value={newName} placeholder="my_sovereign_agent" required />
-        </label>
-        <label class="micro">DESCRIPTION
-          <input class="field mono" bind:value={newDesc} placeholder="What does this agent do?" />
-        </label>
-        <button class="btn-primary" type="submit" disabled={creating}>
-          {creating ? "CREATING…" : "CREATE AGENT"}
-        </button>
-      </form>
+      <div class="create-grid">
+        <form class="create-form" onsubmit={(e) => { e.preventDefault(); void createAgent(); }}>
+          <label class="micro">NAME
+            <input class="field mono" bind:value={newName} placeholder="my_sovereign_agent" required />
+          </label>
+          <label class="micro">DESCRIPTION
+            <input class="field mono" bind:value={newDesc} placeholder="What does this agent do?" />
+          </label>
+          <button class="btn-primary" type="submit" disabled={creating}>
+            {creating ? "CREATING…" : "CREATE AGENT"}
+          </button>
+        </form>
+
+        <!-- ── §2b BLUEPRINT PREVIEW — the card assembles as you type ── -->
+        <div class="bp-preview hud-panel" class:bp-ready={bpReady} aria-label="Blueprint preview">
+          <h3 class="micro">BLUEPRINT PREVIEW</h3>
+          <div class="bp-agentcard">
+            <div class="bp-orb" class:bp-orb-on={bpNameDone} aria-hidden="true">◈</div>
+            <span class="bp-name font-display">{bpName || "unnamed_agent"}</span>
+            <span class="bp-purpose mono">
+              {bpDesc || "purpose unbound — describe what this agent does"}{#if !bpPurposeDone}<span class="bp-caret" aria-hidden="true"></span>{/if}
+            </span>
+            <div class="bp-chips">
+              <span class="bp-chip bp-chip-tier">{bpTierDone ? "TIER T1 · AUTO-ROUTE" : "TIER — PENDING"}</span>
+              <span class="bp-chip bp-chip-conclave">CONCLAVE BOUND</span>
+              <span class="bp-chip bp-chip-seal">ML-DSA-87 SEALED</span>
+            </div>
+          </div>
+          <div class="bp-checklist">
+            <h4 class="micro">DEPLOY CHECKLIST</h4>
+            <div class="bp-ck" class:bp-done={bpNameDone}>
+              <span class="bp-ck-mark">{bpNameDone ? "✓" : "○"}</span>
+              <span class="bp-ck-label mono">NAME REGISTERED</span>
+            </div>
+            <div class="bp-ck" class:bp-done={bpPurposeDone}>
+              <span class="bp-ck-mark">{bpPurposeDone ? "✓" : "○"}</span>
+              <span class="bp-ck-label mono">PURPOSE BOUND</span>
+            </div>
+            <div class="bp-ck" class:bp-done={bpTierDone}>
+              <span class="bp-ck-mark">{bpTierDone ? "✓" : "○"}</span>
+              <span class="bp-ck-label mono">TIER ROUTE · T1</span>
+            </div>
+            <div class="bp-ck" class:bp-done={bpLinkDone}>
+              <span class="bp-ck-mark">{bpLinkDone ? "✓" : "○"}</span>
+              <span class="bp-ck-label mono">GATEWAY LINK{bpLinkDone ? "" : " · OFFLINE"}</span>
+            </div>
+          </div>
+          <p class="bp-verdict mono" class:bp-verdict-on={bpReady}>
+            {bpReady ? "◈ BLUEPRINT COMPLETE — READY TO CREATE" : "◌ fill the form to arm the blueprint"}
+          </p>
+        </div>
+      </div>
     </section>
 
     <!-- ── §3 EXECUTE RESULT ────────────────────────────────────────────── -->
@@ -325,8 +380,50 @@
   .empty { text-align: center; color: var(--ink-faint); font-size: 12px; padding: 24px; }
 
   .create-section { padding-top: 20px; border-top: 1px solid var(--line-plain); }
-  .create-form { display: flex; flex-direction: column; gap: 12px; max-width: 480px; }
+  .create-grid { display: grid; grid-template-columns: minmax(280px, 480px) minmax(300px, 1fr); gap: 22px; align-items: start; margin-top: 12px; }
+  .create-form { display: flex; flex-direction: column; gap: 12px; }
   .create-form .btn-primary { justify-content: center; }
+
+  /* ── §2b BLUEPRINT PREVIEW — live card + deploy checklist ────────── */
+  .bp-preview { padding: 18px; display: flex; flex-direction: column; gap: 16px; transition: border-color 0.3s var(--ease-out), box-shadow 0.3s var(--ease-out); }
+  .bp-preview.bp-ready { border-color: var(--intel); box-shadow: 0 0 24px rgba(61,240,138,0.10); }
+
+  .bp-agentcard {
+    display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+    padding: 20px 14px; border: 1px dashed var(--line); border-radius: 8px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.06), transparent 70%);
+  }
+  .bp-orb { font-size: 30px; color: var(--ink-faint); transition: color 0.3s; }
+  .bp-orb.bp-orb-on { color: var(--harmos); animation: bp-pulse 2.4s ease-in-out infinite; }
+  @keyframes bp-pulse {
+    0%, 100% { text-shadow: 0 0 6px rgba(0,229,255,0.4); }
+    50% { text-shadow: 0 0 20px rgba(0,229,255,0.9), 0 0 40px rgba(0,229,255,0.4); }
+  }
+  .bp-name { font-size: 17px; letter-spacing: 0.12em; color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
+  .bp-purpose { font-size: 10px; color: var(--ink-dim); line-height: 1.6; min-height: 16px; overflow-wrap: anywhere; word-break: break-word; }
+  .bp-caret { display: inline-block; width: 7px; height: 11px; margin-left: 3px; vertical-align: -1px; background: var(--proof); animation: bp-blink 1s steps(2) infinite; }
+  @keyframes bp-blink { 50% { opacity: 0; } }
+
+  .bp-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .bp-chip { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; padding: 3px 8px; border-radius: 2px; }
+  .bp-chip-tier { color: var(--amber); border: 1px solid rgba(255,176,0,0.4); background: rgba(255,176,0,0.08); }
+  .bp-chip-conclave { color: var(--proof); border: 1px solid rgba(74,239,247,0.4); background: rgba(74,239,247,0.08); }
+  .bp-chip-seal { color: var(--intel); border: 1px solid rgba(61,240,138,0.4); background: rgba(61,240,138,0.08); }
+
+  .bp-checklist { display: flex; flex-direction: column; gap: 8px; border-top: 1px dashed var(--line-plain); padding-top: 14px; }
+  .bp-checklist .micro { margin-bottom: 2px; }
+  .bp-ck { display: flex; align-items: center; gap: 10px; opacity: 0.55; transition: opacity 0.25s; }
+  .bp-ck.bp-done { opacity: 1; }
+  .bp-ck-mark { font-size: 12px; color: var(--ink-faint); width: 14px; text-align: center; }
+  .bp-ck.bp-done .bp-ck-mark { color: var(--intel); text-shadow: 0 0 8px rgba(61,240,138,0.6); }
+  .bp-ck-label { font-size: 10px; letter-spacing: 0.12em; color: var(--ink-dim); }
+  .bp-ck.bp-done .bp-ck-label { color: var(--ink); }
+
+  .bp-verdict { margin: 0; font-size: 9px; letter-spacing: 0.12em; text-align: center; color: var(--ink-faint); }
+  .bp-verdict.bp-verdict-on { color: var(--intel); text-shadow: 0 0 10px rgba(61,240,138,0.4); }
+
+  @media (max-width: 900px) { .create-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .bp-orb.bp-orb-on, .bp-caret { animation: none; } }
 
   .exec-result { padding: 14px; border: 1px solid rgba(74,239,247,0.3); border-radius: 4px; background: rgba(74,239,247,0.05); color: var(--proof); font-size: 11px; letter-spacing: 0.06em; overflow-wrap: anywhere; word-break: break-word; max-width: 100%; }
 
