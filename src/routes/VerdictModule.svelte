@@ -3,7 +3,8 @@
   // VERDICT — DISPUTE ADJUDICATION LAYER · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.verdict.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
-  // Hero: BALANCE TILT — evidence weights tip the beam in real time.
+  // Hero: THE WEIGHING — evidence fills twin columns in real time;
+  // the leader's level becomes the ruling line the other side must beat.
   // Unique motion vocabulary: no radar, no sweep, no wave, no chase.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
@@ -67,36 +68,25 @@
 
   let sel = $derived(disputes[Math.min(selDisp, disputes.length - 1)]);
 
-  // ── BALANCE TILT hero ────────────────────────────────────────────
-  // Beam angle derives from the REAL weight ratio of the selected
-  // dispute's evidence pool: ±18° max, 0° when balanced or empty.
-  let tiltDeg = $derived.by(() => {
-    const total = claimantW + respondentW;
-    if (total <= 0) return 0;
-    return ((claimantW - respondentW) / total) * 18;
-  });
+  // ── THE WEIGHING hero ────────────────────────────────────────────
+  // Column fill derives from the REAL weight ratio of the selected
+  // dispute's evidence pool. The heavier side's level is drawn as the
+  // dashed ruling line — the trailing side must climb past it.
+  const TW_FLOOR = 8; // visual scale floor (weight units)
+  let twScale = $derived(Math.max(TW_FLOOR, claimantW, respondentW));
+  let cFrac = $derived(Math.min(1, claimantW / twScale));
+  let rFrac = $derived(Math.min(1, respondentW / twScale));
+  let lineW = $derived(Math.max(claimantW, respondentW));
+  let lineY = $derived(230 - (lineW / twScale) * 190);
   let balanceLabel = $derived.by(() => {
     if (claimantW + respondentW <= 0) return "AWAITING EVIDENCE";
     const m = Math.abs(claimantW - respondentW) / (claimantW + respondentW);
-    if (m < 0.25) return "DEADLOCKED — SPLIT TERRITORY";
-    return claimantW > respondentW ? "TIPPING CLAIMANT" : "TIPPING RESPONDENT";
+    if (m < 0.25) return "DEADLOCKED — NECK AND NECK";
+    return claimantW > respondentW ? "CLAIMANT LEADS THE WEIGHING" : "RESPONDENT LEADS THE WEIGHING";
   });
-
-  function beamPt(x: number): { x: number; y: number } {
-    // beam pivot at (200, 96); endpoints at ±150px rotated by tilt
-    const rad = (tiltDeg * Math.PI) / 180;
-    return { x: 200 + x * Math.cos(rad), y: 96 + x * Math.sin(rad) };
-  }
-  let beamL = $derived(beamPt(-150));
-  let beamR = $derived(beamPt(150));
-  let panL = $derived({ x: beamL.x, y: beamL.y + 34 });
-  let panR = $derived({ x: beamR.x, y: beamR.y + 34 });
-
-  function evidenceTokens(side: string): number[] {
-    const w = side === "CLAIMANT" ? claimantW : respondentW;
-    const n = Math.max(0, Math.min(8, Math.round(w * 1.6)));
-    return Array.from({ length: n }, (_, i) => i);
-  }
+  let cEv = $derived(evidence.filter((e) => e.side === "CLAIMANT").slice(-6));
+  let rEv = $derived(evidence.filter((e) => e.side === "RESPONDENT").slice(-6));
+  let sealText = $derived(sel?.ruling ? sel.ruling.replace("_FAVORED", "") : "RULED");
 
   async function loadEvidence() {
     const d = sel;
@@ -496,65 +486,99 @@
     </div>
   </section>
 
-  <!-- BALANCE TILT hero -->
+  <!-- THE WEIGHING hero -->
   <section class="mach-panel bt-hero">
     <div class="bt-head mono">
-      <span class="m-section-title">THE SCALES — {sel ? sel.dispute_id : "NO DISPUTE"}</span>
+      <span class="m-section-title">THE WEIGHING — {sel ? sel.dispute_id : "NO DISPUTE"}</span>
       <span class="src-chip" class:live={evSrc === "LIVE"}>{evSrc} EVIDENCE WEIGHTS</span>
     </div>
-    <svg class="bt-svg" viewBox="0 0 400 240" role="img" aria-label="Balance tilt hero">
+    <svg class="bt-svg" viewBox="0 0 400 270" role="img" aria-label="The weighing — evidence levels hero">
       <defs>
-        <linearGradient id="bt-beam" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color={A} stop-opacity="0.9" />
-          <stop offset="50%" stop-color="#e8ecf1" stop-opacity="0.55" />
-          <stop offset="100%" stop-color={V} stop-opacity="0.9" />
+        <linearGradient id="tw-liq-c" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color={A} stop-opacity="0.55" />
+          <stop offset="100%" stop-color={A} stop-opacity="0.10" />
         </linearGradient>
-        <radialGradient id="bt-seal" cx="50%" cy="50%" r="50%">
+        <linearGradient id="tw-liq-r" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color={V} stop-opacity="0.55" />
+          <stop offset="100%" stop-color={V} stop-opacity="0.10" />
+        </linearGradient>
+        <radialGradient id="tw-seal" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color={A} stop-opacity="0.9" />
           <stop offset="100%" stop-color={A} stop-opacity="0" />
         </radialGradient>
+        <clipPath id="tw-clip-c"><rect x="60" y="30" width="60" height="200" /></clipPath>
+        <clipPath id="tw-clip-r"><rect x="280" y="30" width="60" height="200" /></clipPath>
       </defs>
 
-      <!-- plinth + fulcrum -->
-      <line x1="40" y1="222" x2="360" y2="222" stroke="rgba(122,160,210,0.18)" stroke-width="1" />
-      <path d="M 186 222 L 200 96 L 214 222 Z" fill="rgba(122,160,210,0.07)" stroke="rgba(122,160,210,0.25)" stroke-width="1" />
-      <circle cx="200" cy="96" r="5" fill="#0a0f16" stroke="#e8ecf1" stroke-opacity="0.6" stroke-width="1.4" />
+      <!-- baseline -->
+      <line x1="36" y1="230" x2="364" y2="230" stroke="rgba(122,160,210,0.18)" stroke-width="1" />
 
-      <!-- beam (rotates with tilt) -->
-      <g style="transform: rotate({tiltDeg}deg); transform-origin: 200px 96px; transition: transform 1.1s cubic-bezier(0.34, 1.3, 0.5, 1);">
-        <line x1="50" y1="96" x2="350" y2="96" stroke="url(#bt-beam)" stroke-width="3" stroke-linecap="round" />
-        <!-- pan hangers -->
-        <line x1="50" y1="96" x2="50" y2="126" stroke="rgba(232,236,241,0.35)" stroke-width="1" />
-        <line x1="350" y1="96" x2="350" y2="126" stroke="rgba(232,236,241,0.35)" stroke-width="1" />
-        <!-- claimant pan (left) -->
-        <path d="M 30 126 Q 50 146 70 126" fill="none" stroke={A} stroke-width="1.6" />
-        <!-- respondent pan (right) -->
-        <path d="M 330 126 Q 350 146 370 126" fill="none" stroke={V} stroke-width="1.6" />
-        <!-- claimant tokens -->
-        {#each evidenceTokens("CLAIMANT") as t, i (t + "-" + i)}
-          <circle class="bt-token" cx={50 + (t % 4 - 1.5) * 8} cy={121 - Math.floor(t / 4) * 7} r="3.2" fill={A} style="animation-delay: {t * 0.12}s" />
-        {/each}
-        <!-- respondent tokens -->
-        {#each evidenceTokens("RESPONDENT") as t, i (t + "-" + i)}
-          <circle class="bt-token" cx={350 + (t % 4 - 1.5) * 8} cy={121 - Math.floor(t / 4) * 7} r="3.2" fill={V} style="animation-delay: {t * 0.12}s" />
-        {/each}
+      <!-- claimant column (left) -->
+      <rect x="60" y="30" width="60" height="200" fill="rgba(251,113,133,0.03)" stroke="rgba(251,113,133,0.30)" stroke-width="1" rx="4" />
+      {#each [0, 1, 2, 3] as t (t)}
+        <line x1="60" y1={230 - (t + 1) * 38} x2="68" y2={230 - (t + 1) * 38} stroke="rgba(251,113,133,0.25)" stroke-width="1" />
+        <line x1="332" y1={230 - (t + 1) * 38} x2="340" y2={230 - (t + 1) * 38} stroke="rgba(168,85,247,0.25)" stroke-width="1" />
+      {/each}
+      <g clip-path="url(#tw-clip-c)">
+        <g class="tw-fill" style="transform: scaleY({cFrac}); transform-origin: 90px 230px;">
+          <rect x="60" y="40" width="60" height="190" fill="url(#tw-liq-c)" />
+          <path class="tw-surface" d="M 60 40 q 15 -7 30 0 t 30 0 t 30 0 t 30 0" stroke={A} stroke-width="1.8" fill="none" vector-effect="non-scaling-stroke" />
+        </g>
       </g>
 
-      <!-- weight readouts -->
-      <text x="50" y="168" text-anchor="middle" class="bt-w" fill={A}>{claimantW.toFixed(1)}</text>
-      <text x="350" y="168" text-anchor="middle" class="bt-w" fill={V}>{respondentW.toFixed(1)}</text>
-      <text x="50" y="182" text-anchor="middle" class="bt-wl">CLAIMANT</text>
-      <text x="350" y="182" text-anchor="middle" class="bt-wl">RESPONDENT</text>
+      <!-- respondent column (right) -->
+      <rect x="280" y="30" width="60" height="200" fill="rgba(168,85,247,0.03)" stroke="rgba(168,85,247,0.30)" stroke-width="1" rx="4" />
+      <g clip-path="url(#tw-clip-r)">
+        <g class="tw-fill" style="transform: scaleY({rFrac}); transform-origin: 310px 230px;">
+          <rect x="280" y="40" width="60" height="190" fill="url(#tw-liq-r)" />
+          <path class="tw-surface" d="M 280 40 q 15 -7 30 0 t 30 0 t 30 0 t 30 0" stroke={V} stroke-width="1.8" fill="none" vector-effect="non-scaling-stroke" />
+        </g>
+      </g>
 
-      <!-- seal flash on ruling -->
-      {#if sealFlash}
-        <circle cx="200" cy="96" r="60" fill="url(#bt-seal)" class="bt-sealflash" />
-        <text x="200" y="100" text-anchor="middle" class="bt-ruled" fill={A}>RULED</text>
+      <!-- evidence tokens sink into the columns -->
+      {#each cEv as e, i (e.evidence_id)}
+        <circle class="tw-token" cx={90 + (i % 3 - 1) * 12} cy={214 - Math.floor(i / 3) * 9} r="3" fill={A} style="animation-delay: {i * 0.15}s" />
+      {/each}
+      {#each rEv as e, i (e.evidence_id)}
+        <circle class="tw-token" cx={310 + (i % 3 - 1) * 12} cy={214 - Math.floor(i / 3) * 9} r="3" fill={V} style="animation-delay: {i * 0.15}s" />
+      {/each}
+
+      <!-- ruling line = the leader's mark -->
+      {#if lineW > 0}
+        <g class="tw-lineg" style="transform: translateY({lineY - 100}px);">
+          <line x1="44" y1="100" x2="356" y2="100" stroke="#f59e0b" stroke-width="1" stroke-dasharray="5 4" opacity="0.75" />
+          <text x="352" y="93" text-anchor="end" class="tw-linetxt">RULING LINE · {lineW.toFixed(1)} w</text>
+        </g>
       {/if}
+
+      <!-- verdict seal -->
+      {#if sel?.status === "RULED"}
+        <g class="tw-stamp">
+          <circle cx="200" cy="110" r="34" fill="rgba(251,113,133,0.06)" stroke={A} stroke-width="1.4" />
+          <circle cx="200" cy="110" r="27" fill="none" stroke={A} stroke-width="0.7" stroke-dasharray="3 3" opacity="0.6" />
+          <text x="200" y="107" text-anchor="middle" class="tw-sealt" fill={A}>{sealText}</text>
+          <text x="200" y="120" text-anchor="middle" class="tw-seals" fill={A}>SEALED</text>
+        </g>
+      {:else}
+        <g opacity="0.55">
+          <circle cx="200" cy="110" r="34" fill="none" stroke="rgba(122,160,210,0.35)" stroke-width="1" stroke-dasharray="4 4" />
+          <text x="200" y="107" text-anchor="middle" class="tw-seals" fill="rgba(122,160,210,0.55)">VERDICT</text>
+          <text x="200" y="120" text-anchor="middle" class="tw-seals" fill="rgba(122,160,210,0.55)">PENDING</text>
+        </g>
+      {/if}
+      {#if sealFlash}
+        <circle cx="200" cy="110" r="52" fill="url(#tw-seal)" class="bt-sealflash" />
+      {/if}
+
+      <!-- weight readouts -->
+      <text x="90" y="248" text-anchor="middle" class="bt-w" fill={A}>{claimantW.toFixed(1)}</text>
+      <text x="310" y="248" text-anchor="middle" class="bt-w" fill={V}>{respondentW.toFixed(1)}</text>
+      <text x="90" y="262" text-anchor="middle" class="bt-wl">CLAIMANT</text>
+      <text x="310" y="262" text-anchor="middle" class="bt-wl">RESPONDENT</text>
     </svg>
     <div class="bt-foot mono">
       <span>{balanceLabel}</span>
-      <span class="bt-angle">TILT {tiltDeg >= 0 ? "+" : ""}{tiltDeg.toFixed(1)}°</span>
+      <span class="tw-lead">LINE @ {lineW > 0 ? lineW.toFixed(1) + " w" : "—"}</span>
     </div>
   </section>
 
@@ -875,18 +899,26 @@
 
   .bt-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
 
-  /* ── BALANCE TILT hero ── */
+  /* ── THE WEIGHING hero ── */
   .bt-hero { position: relative; z-index: 1; }
   .bt-svg { width: 100%; max-width: 560px; margin: 0 auto; height: auto; display: block; }
-  .bt-token { animation: bt-drop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; filter: drop-shadow(0 0 3px currentColor); }
-  @keyframes bt-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+  .tw-fill { transform-box: view-box; transition: transform 1.2s cubic-bezier(0.3, 1.1, 0.4, 1); }
+  .tw-surface { animation: tw-slosh 3.2s linear infinite; }
+  @keyframes tw-slosh { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+  .tw-token { animation: tw-drop 1.7s cubic-bezier(0.3, 0.9, 0.5, 1) both; filter: drop-shadow(0 0 3px currentColor); }
+  @keyframes tw-drop { 0% { opacity: 0; transform: translateY(-170px); } 55% { opacity: 1; } 75% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(3px); } }
+  .tw-lineg { transition: transform 1.2s cubic-bezier(0.3, 1.1, 0.4, 1); }
+  .tw-linetxt { font-family: 'JetBrains Mono', monospace; font-size: 6.5px; letter-spacing: 0.14em; fill: rgba(245,158,11,0.85); }
+  .tw-stamp { transform-box: view-box; transform-origin: 200px 110px; animation: tw-stamp 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+  @keyframes tw-stamp { 0% { transform: scale(2.2); opacity: 0; } 60% { transform: scale(0.94); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .tw-sealt { font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; }
+  .tw-seals { font-family: 'JetBrains Mono', monospace; font-size: 6px; letter-spacing: 0.3em; }
   .bt-w { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 700; }
   .bt-wl { font-family: 'JetBrains Mono', monospace; font-size: 6.5px; letter-spacing: 0.2em; fill: rgba(122,160,210,0.4); }
   .bt-sealflash { animation: bt-seal 1.2s ease-out both; }
   @keyframes bt-seal { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6); } }
-  .bt-ruled { font-family: 'Orbitron', sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0.3em; animation: bt-seal 1.2s ease-out both; }
   .bt-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(122,160,210,0.07); font-size: 7.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.4); }
-  .bt-angle { color: rgba(251,113,133,0.6); }
+  .tw-lead { color: rgba(245,158,11,0.7); }
 
   /* ── registry / evidence / ruling ── */
   .vd-list { display: flex; flex-direction: column; gap: 6px; }

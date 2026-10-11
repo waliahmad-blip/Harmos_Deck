@@ -150,6 +150,7 @@
     background: var(--spectrum-soft); opacity: 0.45; pointer-events: none;
   }
   .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-logo { width: 34px; height: 34px; object-fit: contain; flex: none; }
   .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
   .wordmark { font-weight: 700; font-size: 15px; letter-spacing: 0.12em; color: var(--ink); white-space: nowrap; }
   .edition { font-size: 8px; letter-spacing: 0.3em; color: var(--ink-faint); }
@@ -171,7 +172,20 @@
   @keyframes spark-dot { from { opacity: 0.4; } to { opacity: 1; } }
   @media (max-width: 1199px) { .stat { display: none; } }
   @media (max-width: 991px) { .spark-box, .patent { display: none; } }
-  @media (max-width: 767px) { .edition { display: none; } .mobile-only { display: flex; } .topbar { padding: 0 12px; } .palette-hint, .operator { display: none; } }
+  @media (max-width: 767px) {
+    .edition { display: none; }
+    .mobile-only { display: flex; }
+    .topbar { padding: 0 12px; }
+    .palette-hint, .operator { display: none; }
+    /* small screens: the bar cannot carry every control — keep brand,
+       status badge, tour and the menu; the rest lives in the menu */
+    .controls { gap: 6px; }
+    .controls a.ctl, .controls [aria-label="Toggle fullscreen"], .controls :global(.audio-toggle) { display: none; }
+    .brand { gap: 8px; }
+    .brand-logo { width: 28px; height: 28px; }
+    .wordmark { font-size: 13px; }
+    .badge { flex: none; }
+  }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
   @media print { .topbar { background: #fff; position: static; } .controls, .spark-box { display: none; } }
 </style>

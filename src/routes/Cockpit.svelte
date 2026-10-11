@@ -372,7 +372,9 @@
   }
 
   @media (max-width: 768px) {
-    .cockpit { padding: 0; }
+    /* keep the 56px topbar clearance — zeroing it slides the chamber
+       title and status pills under the fixed bar (mobile overlap bug) */
+    .cockpit { padding: 56px 0 0; }
     .center { grid-column: 1 / -1; order: -1; }
     .hud-panel { padding: 14px; }
   }

@@ -840,11 +840,12 @@
 
   /* ── panels ── */
   .cu-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-  .cu-row { display: grid; grid-template-columns: 150px 1fr 90px 90px; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.07); cursor: pointer; text-align: left; color: inherit; font-size: 9px; transition: border-color 0.2s ease; }
+  .cu-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.07); cursor: pointer; text-align: left; color: inherit; font-size: 9px; transition: border-color 0.2s ease; }
   .cu-row:hover { border-color: rgba(16,185,129,0.25); }
   .cu-row.sel { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
   .cu-settle { cursor: default; }
-  .cu-id { color: rgba(220,230,245,0.8); }
+  .cu-row > * { min-width: 0; }
+  .cu-id { color: rgba(220,230,245,0.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cu-owner { color: rgba(122,160,210,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cu-bal { text-align: right; font-weight: 600; }
   .cu-held { text-align: right; color: rgba(245,158,11,0.7); font-size: 8px; }
@@ -872,13 +873,15 @@
   .cu-opsrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
   .cu-statement, .cu-audit { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.08); font-size: 8px; color: rgba(122,160,210,0.6); }
   .cu-stmt-title { font-size: 7px; letter-spacing: 0.16em; color: rgba(220,230,245,0.7); }
-  .cu-holdrow { grid-template-columns: 130px 1fr auto auto; }
-  .cu-hops { display: flex; gap: 5px; }
+  .cu-holdrow { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) auto auto; }
+  .cu-hops { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
   .cu-expiring { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(245,158,11,0.12); }
   .cu-exp-label { font-size: 6.5px; letter-spacing: 0.18em; color: rgba(245,158,11,0.6); }
   .cu-exp-chip { font-size: 7px; padding: 3px 7px; border-radius: 4px; border: 1px solid rgba(245,158,11,0.3); color: rgba(245,158,11,0.85); background: rgba(245,158,11,0.06); }
-  .cu-settleform { margin-bottom: 10px; }
-  .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; }
+  .cu-settleform { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .cu-settleform .cu-input { flex: 1 1 110px; min-width: 0; }
+  .cu-settleform .cu-btn { flex: 0 0 auto; }
+  .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
   .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.08em; }
   .cu-empty { font-size: 8.5px; color: rgba(122,160,210,0.3); line-height: 1.6; margin: 4px 0; }
   .cu-ledops { display: flex; gap: 8px; align-items: center; }
@@ -893,7 +896,8 @@
   .cu-exec { padding: 5px 10px; }
 
   .cu-ledger { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
-  .cu-lrow { display: grid; grid-template-columns: 84px 64px 1fr; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; align-items: center; }
+  .cu-lrow { display: grid; grid-template-columns: minmax(0, 84px) minmax(0, 64px) minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; align-items: center; }
+  .cu-lrow > * { min-width: 0; }
   .cu-lkind { letter-spacing: 0.08em; font-size: 7.5px; }
   .cu-k-fund { color: #22c55e; }
   .cu-k-hold { color: #f59e0b; }
@@ -915,7 +919,7 @@
 
   @media (max-width: 900px) {
     .mach-grid { grid-template-columns: 1fr; }
-    .cu-row { grid-template-columns: 1fr 80px 80px; }
+    .cu-row { grid-template-columns: minmax(0, 1fr) auto auto; }
     .cu-owner { display: none; }
     .cu-form-row, .cu-form-row:last-child { grid-template-columns: 1fr 1fr; }
   }
