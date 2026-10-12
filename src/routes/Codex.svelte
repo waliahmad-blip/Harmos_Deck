@@ -1,12 +1,14 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Codex — HARMOS Q-DECK OPERATOR'S GUIDE · Phase 14
+  // Codex — HARMOS Q-DECK OPERATOR'S GUIDE · Phase 15
   // ─────────────────────────────────────────────────────────────────────
-  // The teaching surface. Seven chapters explain the entire deck — what
+  // Two modes. THE GUIDE: seven chapters teach the whole deck — what
   // HARMOS is, how the conclave rules, how receipts prove, how to build
-  // agents, what the HARMOS agent is, what live/mock means, and the
-  // keyboard contract. Every chapter deep-links into the module it
-  // teaches — the guide never just tells, it takes you there.
+  // agents, what the HARMOS agent is, what live/mock means, the keyboard
+  // contract. THE REFERENCE: every numbered panel on every module page,
+  // documented in four parts (what / see / do / provenance), searchable,
+  // deep-linkable (#/codex?m=oracle&p=11), numbered exactly as on the
+  // page it describes. Both modes link into the modules they teach.
   //
   // READ PROGRESS: chapters you visit are marked read and persisted in
   // localStorage ("qdeck:codex-read"). The rail dots are honest — they
@@ -14,9 +16,10 @@
   //
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { link, setProvenance } from "../lib/live.svelte";
   import { go, route } from "../lib/router.svelte";
+  import { REFERENCE, type ModuleRef, type PanelRef } from "../lib/codex-ref";
 
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => { setProvenance("codex-page", level); });
@@ -106,14 +109,96 @@
     if (e.key === "Escape") { e.preventDefault(); go("/cockpit"); }
   }
 
-  // Deep links: #/codex?ch=receipts opens that chapter directly (used by
-  // the LEARN → links on Explorer, Studio, and friends). Reactive on the
-  // raw hash so chapter links work even while already inside the Codex.
+  // ── §4 · REFERENCE MODE — the component encyclopedia ───────────────
+  // Every panel on every module, four parts each, numbered exactly as on
+  // the page it documents. Deep links: #/codex?m=oracle&p=11 flashes
+  // panel 11 inside the Oracle anatomy. The rail search sweeps every
+  // word of every entry across every module.
+
+  type Mode = "guide" | "ref";
+  let mode = $state<Mode>("guide");
+  let refSel = $state<string | null>(null); // module id · null = index
+  let refQ = $state<string>("");
+
+  const EXPLORED_KEY = "qdeck:codex-ref-explored";
+  let exploredSet = $state<string[]>(loadExplored());
+
+  function loadExplored(): string[] {
+    try {
+      const raw = localStorage.getItem(EXPLORED_KEY);
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch { return []; }
+  }
+
+  function selectModule(id: string): void {
+    refSel = id;
+    if (!exploredSet.includes(id)) {
+      exploredSet = [...exploredSet, id];
+      try { localStorage.setItem(EXPLORED_KEY, JSON.stringify(exploredSet)); } catch { /* nicety, not a need */ }
+    }
+  }
+
+  // Rail lists every real module; REFERENCE content joins by route.
+  interface RailModule { glyph: string; name: string; route: string; ref: ModuleRef | null; }
+  const railModules: RailModule[] = ATLAS.map((a) => ({
+    glyph: a.glyph, name: a.name, route: a.route,
+    ref: REFERENCE.find((r) => r.route === a.route) ?? null,
+  }));
+
+  const totalPanels = REFERENCE.reduce((n, m) => n + m.panels.length, 0);
+
+  interface RefHit { module: ModuleRef; panel: PanelRef; }
+  const refHits = $derived.by((): RefHit[] => {
+    const q = refQ.trim().toLowerCase();
+    if (!q) return [];
+    const hits: RefHit[] = [];
+    for (const m of REFERENCE)
+      for (const p of m.panels)
+        if (`${m.name} ${p.num} ${p.title} ${p.what} ${p.see} ${p.act} ${p.src}`.toLowerCase().includes(q))
+          hits.push({ module: m, panel: p });
+    return hits;
+  });
+
+  const entryAnchor = (num: string): string => num.split("·")[0].trim();
+
+  // Scroll to a panel entry and flash it. p may be any number the entry
+  // carries ("09 · 11" answers both p=09 and p=11).
+  async function flashEntry(p: string): Promise<void> {
+    await tick();
+    const mod = REFERENCE.find((r) => r.id === refSel);
+    const entry = mod?.panels.find((e) => e.num.split("·").map((s) => s.trim()).includes(p));
+    if (!entry) return;
+    const el = document.getElementById(`ref-p-${entryAnchor(entry.num)}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 2400);
+  }
+
+  function jumpTo(hit: RefHit): void {
+    refQ = "";
+    selectModule(hit.module.id);
+    flashEntry(entryAnchor(hit.panel.num));
+  }
+
+  // Deep links: #/codex?ch=receipts opens a Guide chapter; #/codex?m=oracle
+  // (&p=11) opens a Reference anatomy (and flashes a panel). Reactive on
+  // the raw hash so links work even while already inside the Codex.
   $effect(() => {
-    // Tracked dep: route.raw ONLY. `active` is read untracked — otherwise
-    // an in-page chapter click would refire this effect and snap back.
-    const m = route.raw.match(/[?&]ch=([a-z]+)/);
-    if (m && CHAPTERS.some((c) => c.id === m[1])) selectChapter(m[1]);
+    // Tracked dep: route.raw ONLY. `active`/`refSel` are read untracked —
+    // otherwise an in-page click would refire this effect and snap back.
+    const raw = route.raw;
+    const mm = raw.match(/[?&]m=([a-z]+)/);
+    const mp = raw.match(/[?&]p=(\d+)/);
+    const mc = raw.match(/[?&]ch=([a-z]+)/);
+    if (mm && REFERENCE.some((r) => r.id === mm[1])) {
+      mode = "ref";
+      refQ = "";
+      selectModule(mm[1]);
+      if (mp) flashEntry(mp[1]);
+      return;
+    }
+    if (mc && CHAPTERS.some((c) => c.id === mc[1])) { mode = "guide"; selectChapter(mc[1]); }
     else if (untrack(() => active) !== "orientation") selectChapter("orientation"); // bare #/codex lands on chapter 01
   });
 
@@ -133,29 +218,58 @@
     <header class="codex-head">
       <div>
         <h1 class="font-display">THE <span class="spectral-text">CODEX</span></h1>
-        <p class="mono text-faint">OPERATOR'S GUIDE · SEVEN CHAPTERS</p>
+        <p class="mono text-faint">OPERATOR'S GUIDE · SEVEN CHAPTERS + FULL REFERENCE</p>
+      </div>
+      <div class="mode-switch mono" role="tablist" aria-label="Codex mode">
+        <button class="ms-btn" class:on={mode === "guide"} role="tab" aria-selected={mode === "guide"} onclick={() => (mode = "guide")}>THE GUIDE</button>
+        <button class="ms-btn" class:on={mode === "ref"} role="tab" aria-selected={mode === "ref"} onclick={() => (mode = "ref")}>THE REFERENCE</button>
       </div>
       <span class="chip chip-{level}">{level}</span>
       <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
 
     <div class="codex-grid">
-      <!-- ── CHAPTER RAIL ─────────────────────────────────────────────── -->
-      <nav class="rail hud-panel" aria-label="Chapters">
-        <h2 class="micro">CHAPTERS</h2>
-        {#each CHAPTERS as ch (ch.id)}
-          <button class="ch" class:on={active === ch.id} onclick={() => selectChapter(ch.id)}>
-            <span class="ch-n font-display">{ch.num}</span>
-            <span class="ch-t">{ch.title}</span>
-            <span class="ch-dot" class:dim={!readSet.includes(ch.id)} aria-label={readSet.includes(ch.id) ? "read" : "unread"}></span>
+      <!-- ── CHAPTER / MODULE RAIL ─────────────────────────────────── -->
+      {#if mode === "guide"}
+        <nav class="rail hud-panel" aria-label="Chapters">
+          <h2 class="micro">CHAPTERS</h2>
+          {#each CHAPTERS as ch (ch.id)}
+            <button class="ch" class:on={active === ch.id} onclick={() => selectChapter(ch.id)}>
+              <span class="ch-n font-display">{ch.num}</span>
+              <span class="ch-t">{ch.title}</span>
+              <span class="ch-dot" class:dim={!readSet.includes(ch.id)} aria-label={readSet.includes(ch.id) ? "read" : "unread"}></span>
+            </button>
+          {/each}
+          <div class="rail-foot mono">THE GUIDE ≈ 6 MIN<br>THE REFERENCE = LOOK IT UP<br>EVERY ENTRY LINKS INTO<br>THE MODULE IT TEACHES</div>
+        </nav>
+      {:else}
+        <nav class="rail hud-panel" aria-label="Reference modules">
+          <h2 class="micro">MODULES</h2>
+          <input class="ref-search mono" bind:value={refQ} placeholder="SEARCH PANELS…" aria-label="Search every reference entry" />
+          <button class="ch" class:on={refSel === null && !refQ.trim()} onclick={() => { refSel = null; refQ = ""; }}>
+            <span class="ch-n font-display">∴</span>
+            <span class="ch-t">INDEX &amp; GRAMMAR</span>
           </button>
-        {/each}
-        <div class="rail-foot mono">READING TIME ≈ 6 MIN<br>EVERY CHAPTER LINKS INTO<br>THE MODULE IT TEACHES</div>
-      </nav>
+          {#each railModules as m (m.route)}
+            <button class="ch" class:on={refSel === m.ref?.id} disabled={!m.ref} onclick={() => { if (m.ref) { refQ = ""; selectModule(m.ref.id); } }}>
+              <span class="ch-n font-display">{m.glyph}</span>
+              <span class="ch-t">{m.name}</span>
+              {#if m.ref}
+                <span class="ch-count mono">{m.ref.panels.length}</span>
+                <span class="ch-dot" class:dim={!exploredSet.includes(m.ref.id)} aria-label={exploredSet.includes(m.ref.id) ? "explored" : "unexplored"}></span>
+              {:else}
+                <span class="ref-soon mono">SOON</span>
+              {/if}
+            </button>
+          {/each}
+          <div class="rail-foot mono">{totalPanels} PANELS DOCUMENTED<br>NUMBERS MATCH THE PAGE<br>THEY DESCRIBE</div>
+        </nav>
+      {/if}
 
       <!-- ── CHAPTER BODY ─────────────────────────────────────────────── -->
       <div class="body-col">
 
+        {#if mode === "guide"}
         {#if active === "orientation"}
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 01 · ORIENTATION</div>
@@ -307,6 +421,89 @@
           </section>
         {/if}
 
+        {:else}
+        <!-- ── REFERENCE MODE ───────────────────────────────────────── -->
+        {#if refQ.trim()}
+          <section class="chap hud-in">
+            <div class="chap-k mono">REFERENCE SEARCH</div>
+            <h2 class="font-display">{refHits.length} <span class="spectral-text">{refHits.length === 1 ? "MATCH" : "MATCHES"}</span></h2>
+            <p class="chap-p">{refHits.length ? "Click a result to open its module at that exact panel." : `Nothing in the reference matches “${refQ.trim()}” — yet.`}</p>
+          </section>
+          {#each refHits as h (h.module.id + ":" + h.panel.num)}
+            <button class="ref-hit hud-panel" onclick={() => jumpTo(h)}>
+              <span class="rh-loc mono">{h.module.glyph} {h.module.name} · {h.panel.num}</span>
+              <span class="rh-title font-display">{h.panel.title}</span>
+              <span class="rh-what">{h.panel.what}</span>
+              <span class="enter mono">OPEN →</span>
+            </button>
+          {/each}
+
+        {:else if refSel === null}
+          <section class="chap hud-in">
+            <div class="chap-k mono">THE REFERENCE</div>
+            <h2 class="font-display">EVERY PANEL. <span class="spectral-text">DECODED.</span></h2>
+            <p class="chap-p">Every numbered panel on every module page, in four parts: what it is, what the visuals mean, what you can do with it, and where the data comes from. Entry numbers match the numbers printed on the panels themselves — 23 · TOPOLOGY here is 23 · TOPOLOGY on the Oracle page. Pick a module from the rail, or search everything at once.</p>
+          </section>
+          <section class="hud-panel chap-body">
+            <h3 class="micro">THE ANIMATION GRAMMAR — READ ANY PAGE IN SIX RULES</h3>
+            <div class="fact-grid">
+              <div class="fact"><span class="fact-h intel">● PULSES</span><p>A dot riding a line is live data in flight — a packet, a current, a request. No pulse, no flow.</p></div>
+              <div class="fact"><span class="fact-h" style="color:var(--harmos)">— CYAN</span><p>The system at work: links, flows, normal operation.</p></div>
+              <div class="fact"><span class="fact-h amber">— AMBER</span><p>Attention: elevated risk, slow latency, a paused action — or the path you selected.</p></div>
+              <div class="fact"><span class="fact-h alert">— SCARLET</span><p>Breach, halt, failure. Scarlet never decorates — it always means something.</p></div>
+              <div class="fact"><span class="fact-h proof">◌ RINGS</span><p>Gauges and quorums. A filling ring is progress toward a threshold: signatures, capacity, consensus.</p></div>
+              <div class="fact"><span class="fact-h" style="color:var(--ink-dim)">╌ DASHED</span><p>A dashed line is a logical flow; a solid line is structural. All motion freezes for reduced-motion users.</p></div>
+            </div>
+          </section>
+          <section class="atlas hud-panel">
+            <h3 class="micro">PICK A MODULE · {totalPanels} PANELS DOCUMENTED</h3>
+            <div class="atlas-grid">
+              {#each railModules as m (m.route)}
+                {#if m.ref}
+                  <button class="mod ref-mod" onclick={() => m.ref && selectModule(m.ref.id)}>
+                    <span class="enter mono">OPEN →</span>
+                    <div class="mg">{m.glyph}</div>
+                    <div class="mn font-display">{m.name}</div>
+                    <div class="md">{m.ref.panels.length} entries · panels {m.ref.panels[0].num} – {m.ref.panels[m.ref.panels.length - 1].num}</div>
+                  </button>
+                {:else}
+                  <div class="mod pending" aria-disabled="true">
+                    <div class="mg">{m.glyph}</div>
+                    <div class="mn font-display">{m.name}</div>
+                    <div class="md">Anatomy in progress — the module itself is live.</div>
+                  </div>
+                {/if}
+              {/each}
+            </div>
+          </section>
+
+        {:else}
+          {@const mod = REFERENCE.find((r) => r.id === refSel)}
+          {#if mod}
+            <section class="chap hud-in">
+              <div class="chap-k mono">REFERENCE · {mod.route.toUpperCase()}</div>
+              <h2 class="font-display">{mod.glyph} <span class="spectral-text">{mod.name}</span></h2>
+              <p class="chap-p">{mod.thesis}</p>
+              <p class="chap-p"><a class="inline-link" href="#{mod.route}">ENTER {mod.name} →</a> · {mod.panels.length} entries · numbered exactly as on the page</p>
+            </section>
+            {#each mod.panels as p (p.num)}
+              <section class="ref-entry hud-panel" id="ref-p-{entryAnchor(p.num)}">
+                <div class="re-head">
+                  <span class="re-num mono">{p.num}</span>
+                  <h3 class="re-title font-display">{p.title}</h3>
+                </div>
+                <div class="re-grid">
+                  <div class="re-row"><span class="re-k mono">WHAT IT IS</span><p>{p.what}</p></div>
+                  <div class="re-row"><span class="re-k mono">WHAT YOU SEE</span><p>{p.see}</p></div>
+                  <div class="re-row"><span class="re-k mono">WHAT YOU CAN DO</span><p>{p.act}</p></div>
+                  <div class="re-row"><span class="re-k mono">PROVENANCE</span><p class="re-src mono">{p.src}</p></div>
+                </div>
+              </section>
+            {/each}
+          {/if}
+        {/if}
+        {/if}
+
       </div>
     </div>
   </div>
@@ -316,10 +513,21 @@
   .codex { min-height: 100vh; padding: 24px; position: relative; z-index: 10; }
   .codex-wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
 
-  .codex-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+  .codex-head { display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .codex-head h1 { font-size: 28px; margin: 0; letter-spacing: 0.08em; color: var(--ink); }
   .codex-head p { margin: 4px 0 0; font-size: 10px; letter-spacing: 0.2em; }
   .codex-head .chip { margin-left: auto; }
+
+  /* ── mode switch ────────────────────────────────────────────────── */
+  .mode-switch { display: flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .ms-btn {
+    padding: 7px 14px; font-size: 8.5px; letter-spacing: 0.16em; cursor: pointer;
+    background: none; border: none; color: var(--ink-faint); font-family: var(--font-mono);
+    transition: background 0.2s var(--ease-out), color 0.2s var(--ease-out);
+  }
+  .ms-btn + .ms-btn { border-left: 1px solid var(--line); }
+  .ms-btn:hover { color: var(--ink-dim); }
+  .ms-btn.on { background: rgba(0,229,255,0.08); color: var(--harmos); }
 
   .codex-grid { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: start; }
 
@@ -407,6 +615,53 @@
   }
   .key-desc { font-size: 10px; color: var(--ink-dim); }
 
+  /* ── reference mode ─────────────────────────────────────────────── */
+  .ref-search {
+    width: 100%; margin-bottom: 10px; padding: 8px 10px; font-size: 9px; letter-spacing: 0.12em;
+    background: rgba(4,8,12,0.7); border: 1px solid var(--line); border-radius: 6px;
+    color: var(--ink); outline: none; transition: border-color 0.2s var(--ease-out);
+  }
+  .ref-search::placeholder { color: var(--ink-faint); }
+  .ref-search:focus { border-color: rgba(0,229,255,0.45); }
+  .ch-count { margin-left: auto; font-size: 8px; color: var(--ink-faint); }
+  .ch-count + .ch-dot { margin-left: 6px; }
+  .ref-soon { margin-left: auto; font-size: 7px; letter-spacing: 0.14em; color: var(--ink-faint); opacity: 0.55; }
+  .ch:disabled { cursor: default; opacity: 0.45; }
+  .ch:disabled:hover { background: none; }
+
+  .ref-hit {
+    position: relative; display: flex; flex-direction: column; gap: 5px; width: 100%;
+    padding: 13px 15px; text-align: left; cursor: pointer; font: inherit;
+    transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
+    animation: codex-rise 0.4s var(--ease-out) both;
+  }
+  .ref-hit:hover { border-color: var(--harmos); transform: translateY(-2px); }
+  .ref-hit .rh-loc { font-size: 8px; letter-spacing: 0.18em; color: var(--harmos); }
+  .ref-hit .rh-title { font-size: 13px; letter-spacing: 0.08em; color: var(--ink); }
+  .ref-hit .rh-what { font-size: 10px; color: var(--ink-dim); line-height: 1.6; }
+  .ref-hit .enter { position: absolute; top: 12px; right: 13px; font-size: 8px; color: var(--harmos); opacity: 0; transition: opacity 0.2s; }
+  .ref-hit:hover .enter { opacity: 1; }
+
+  button.ref-mod { font: inherit; text-align: left; cursor: pointer; width: 100%; }
+  .mod.pending { opacity: 0.4; }
+  .mod.pending:hover { border-color: var(--line); transform: none; box-shadow: none; }
+
+  .ref-entry { padding: 16px 18px; animation: codex-rise 0.4s var(--ease-out) both; scroll-margin-top: 20px; }
+  .re-head { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px dashed var(--line-plain); }
+  .re-num { font-size: 9px; letter-spacing: 0.18em; color: var(--harmos); flex: none; }
+  .re-title { margin: 0; font-size: 13px; letter-spacing: 0.1em; color: var(--ink); }
+  .re-grid { display: flex; flex-direction: column; gap: 9px; }
+  .re-row { display: grid; grid-template-columns: 118px 1fr; gap: 12px; align-items: baseline; }
+  .re-k { font-size: 7.5px; letter-spacing: 0.22em; color: var(--ink-faint); padding-top: 1px; }
+  .re-row p { margin: 0; font-size: 10px; color: var(--ink-dim); line-height: 1.65; }
+  .re-src { color: var(--proof) !important; font-size: 8.5px !important; letter-spacing: 0.04em; }
+
+  .ref-entry.flash { animation: ref-flash 2.4s var(--ease-out); }
+  @keyframes ref-flash {
+    0%, 45% { border-color: var(--harmos); box-shadow: 0 0 0 1px rgba(0,229,255,0.5), 0 0 28px rgba(0,229,255,0.18); }
+    100% { border-color: var(--line); box-shadow: none; }
+  }
+
   @keyframes codex-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
   @media (max-width: 900px) {
@@ -415,38 +670,44 @@
     .flow-track { flex-wrap: wrap; gap: 12px; justify-content: center; }
     .flow-line, .flow-pulse { display: none; }
   }
-  @media (max-width: 768px) { .codex { padding: 14px; } }
+  @media (max-width: 768px) {
+    .codex { padding: 14px; }
+    .re-row { grid-template-columns: 1fr; gap: 3px; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .chap, .chap-body, .flow, .atlas { animation: none; }
+    .chap, .chap-body, .flow, .atlas, .ref-entry, .ref-hit { animation: none; }
     .flow-pulse { animation: none; opacity: 0; }
+    .ref-entry.flash { animation: none; border-color: var(--harmos); box-shadow: 0 0 0 1px rgba(0,229,255,0.5); }
   }
   @media print { .rail, .codex-head .btn-ghost { display: none; } }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
-     Codex — PHASE 14 SECTION MAP
+     Codex — PHASE 15 SECTION MAP
      ─────────────────────────────────────────────────────────────────
      SCRIPT: §1 chapters + read progress · §2 module atlas · §3 pipeline
-     MARKUP: rail (chapters + read dots) · 7 chapter bodies · atlas ·
-             flow strip · fact grids · steps · key contract
-     DATA: none — the Codex teaches; it does not fetch. Provenance chip
-           still reports live/mock so the lesson of chapter 06 is visible
-           on the Codex itself.
-     STATE: active chapter · readSet persisted in localStorage
-     ROUTE: #/codex · ESC returns to cockpit · palette entry CODEX
+             · §4 reference mode (search, explored dots, deep links)
+     MARKUP: mode switch · guide rail / module rail · 7 chapter bodies ·
+             reference index + animation grammar · module anatomies ·
+             search results
+     DATA: codex-ref.ts — the panel encyclopedia. Numbers mirror the
+           numbered sections inside the modules themselves.
+     STATE: mode · active chapter · readSet + exploredSet in localStorage
+     ROUTE: #/codex · ?ch=<chapter> · ?m=<module>&p=<panel> · ESC cockpit
      ─────────────────────────────────────────────────────────────────
      DESIGN LAW
        Every chapter links into the module it teaches — the guide never
        just tells, it takes you there. Read dots are honest: they track
-       where the operator has been, nothing else. No fabricated content:
-       tier semantics, verdict semantics, and the pipeline mirror the
-       real conclave contract documented in Studio and Explorer.
+       where the operator has been, nothing else. Reference numbers are
+       anchors, not decoration: they match the module markup so docs and
+       UI cannot drift apart. No fabricated content.
 
      INTEGRATION POINTS
        · App.svelte route "/codex"
        · CommandPalette page entry CODEX
        · TopBar "? CODEX" link (cockpit chrome)
        · Explorer + Studio headers carry LEARN → deep links back here
+       · lib/codex-ref.ts — reference content (panels per module)
 
-     End of Codex · Phase 14 · USPTO #63/915,788 · Three sovereigns. One quorum.
+     End of Codex · Phase 15 · USPTO #63/915,788 · Three sovereigns. One quorum.
      ═════════════════════════════════════════════════════════════════ -->
