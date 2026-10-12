@@ -8,8 +8,8 @@ gateway loads read-only (HARMOS_AGENT_INDEX).
 Usage:
     python3 scripts/agent_ingest.py /path/to/docs
 
-Requires: Ollama running with the embed model pulled:
-    ollama pull nomic-embed-text
+Requires: Ollama running with the embed model pulled (default bge-m3):
+    ollama pull bge-m3
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ import sys
 import urllib.request
 
 OLLAMA = os.getenv("HARMOS_AGENT_OLLAMA", "http://127.0.0.1:11434")
-EMBED = os.getenv("HARMOS_AGENT_EMBED", "nomic-embed-text")
+EMBED = os.getenv("HARMOS_AGENT_EMBED", "bge-m3:latest")
 OUT = os.getenv("HARMOS_AGENT_INDEX", "/var/lib/harmos/agent-index.json")
 
 CHUNK = 700
@@ -35,12 +35,33 @@ def chunks(text: str, source: str):
 
 
 def embed(text: str):
+    # num_gpu: 0 pins the tiny embedder (0.6B) to CPU — the GPUs belong to
+    # the hot reasoning models, and waiting for VRAM next to a resident
+    # 54GB model is how the first version of this script timed out
     req = urllib.request.Request(
-        f"{OLLAMA}/api/embeddings",
-        data=json.dumps({"model": EMBED, "prompt": text}).encode(),
+        f"{OLLAMA}/api/embed",
+        data=json.dumps({"model": EMBED, "input": text, "options": {"num_gpu": 0}}).encode(),
         headers={"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=60) as r:
+    for attempt in (1, 2):
+        try:
+            with urllib.request.urlopen(req, timeout=240) as r:
+                return json.loads(r.read())["embeddings"][0]
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                break
+            if attempt == 2:
+                raise
+        except (TimeoutError, urllib.error.URLError):
+            if attempt == 2:
+                raise
+            print(f"  embedder still warming (attempt {attempt}) — retrying…", flush=True)
+    req = urllib.request.Request(
+        f"{OLLAMA}/api/embeddings",
+        data=json.dumps({"model": EMBED, "prompt": text, "options": {"num_gpu": 0}}).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=240) as r:
         return json.loads(r.read())["embedding"]
 
 
@@ -49,6 +70,7 @@ def main() -> None:
         sys.exit("usage: agent_ingest.py <docs-dir>")
     root = sys.argv[1]
     out = []
+    print(f"embedding docs with {EMBED} — the first chunk warms the embedder, be patient", flush=True)
     for dirpath, _dirs, files in os.walk(root):
         for name in sorted(files):
             if not name.lower().endswith((".md", ".txt")):
