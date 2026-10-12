@@ -141,7 +141,7 @@
     { id: 1, label: "escrow", x: 22, y: 26, w: 7 }, { id: 2, label: "fx-lock", x: 78, y: 24, w: 6 },
     { id: 3, label: "puf", x: 18, y: 72, w: 6 }, { id: 4, label: "sla", x: 80, y: 70, w: 7 },
     { id: 5, label: "lane DUB-SG", x: 50, y: 12, w: 5 }, { id: 6, label: "quota", x: 8, y: 48, w: 4 },
-    { id: 7, label: "merkle", x: 92, y: 48, w: 5 }, { id: 8, label: "sentinel", x: 34, y: 88, w: 4 },
+    { id: 7, label: "merkle", x: 86, y: 48, w: 5 }, { id: 8, label: "sentinel", x: 34, y: 88, w: 4 },
     { id: 9, label: "oracle", x: 66, y: 88, w: 5 },
   ];
   const KG_EDGES: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 8], [4, 9], [3, 8], [2, 5], [7, 9]];
@@ -168,6 +168,19 @@
   });
   let hopDepth = $state(2);
   let kgVisible = $derived(new Set([0, ...KG_EDGES.flat().filter((_, i) => i % 2 === 0).slice(0, hopDepth * 4)]));
+
+  // circuit-board rendering: chips + right-angle traces with vias + current pulses
+  const HUB_ID = 0;
+  const chipW = (n: KgNode) => Math.max(13, n.label.length * 2.0 + 5) * (n.id === HUB_ID ? 1.18 : 1);
+  const chipH = (n: KgNode) => (n.id === HUB_ID ? 9.5 : 7.5);
+  const PIN_OFFSETS = [-0.25, 0, 0.25];
+  function pcbTrace(a: KgNode, b: KgNode): { d: string; vias: { x: number; y: number }[] } {
+    const mx = (a.x + b.x) / 2;
+    return {
+      d: `M${a.x},${a.y} H${mx} V${b.y} H${b.x}`,
+      vias: [{ x: mx, y: a.y }, { x: mx, y: b.y }],
+    };
+  }
 
   // ── 10 · pagerank ───────────────────────────────────────────────
   let pr = $state<{ label: string; score: number }[]>([
@@ -283,6 +296,15 @@
     { id: "chronicle", x: 76, y: 66 }, { id: "citadel", x: 50, y: 92 },
   ];
   const TOPO_EDGES: [number, number, number][] = [[0, 1, 4], [0, 2, 3], [0, 3, 6], [1, 4, 5], [2, 5, 8], [2, 6, 12], [3, 6, 4], [4, 7, 7], [5, 7, 9], [6, 7, 5]];
+
+  // subsystem bus: vertical api spine, one tap per service, latency on the tap
+  const BUS_ORDER = ["router", "oracle", "sentinel", "kg", "rag", "chronicle", "citadel"];
+  const busTaps = BUS_ORDER.map((id, i) => {
+    const idx = TOPO_NODES.findIndex((n) => n.id === id);
+    const lats = TOPO_EDGES.filter(([a, b]) => a === idx || b === idx).map(([, , l]) => l);
+    return { id, lat: lats.length ? Math.min(...lats) : 0, y: 24 + i * 10.2 };
+  });
+  const busChipW = (id: string) => Math.max(20, id.length * 2.6 + 10);
 
   // ── 25 · health ─────────────────────────────────────────────────
   let healthSrc = $state<Src>("SIM");
@@ -495,14 +517,34 @@
         </div>
         <div class="kg-wrap">
           <svg viewBox="0 0 100 100" class="kg-svg" aria-label="knowledge graph">
+            <g class="pcb-grid">
+              {#each [20, 40, 60, 80] as g (g)}
+                <line x1={g} y1="0" x2={g} y2="100" /><line x1="0" y1={g} x2="100" y2={g} />
+              {/each}
+            </g>
             {#each KG_EDGES as [a, b] (a * 100 + b)}
-              <line x1={KG_NODES[a].x} y1={KG_NODES[a].y} x2={KG_NODES[b].x} y2={KG_NODES[b].y} class="kg-edge" class:onpath={kgPathEdges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))} />
+              {@const t = pcbTrace(KG_NODES[a], KG_NODES[b])}
+              {@const onpath = kgPathEdges.some(([x, y]) => (x === a && y === b) || (x === b && y === a))}
+              <path d={t.d} class="pcb-trace" class:onpath />
+              {#each t.vias as via (via.x + "-" + via.y)}
+                <circle cx={via.x} cy={via.y} r="0.7" class="pcb-via" />
+              {/each}
+              {#if onpath}
+                <circle r="0.9" class="pcb-pulse"><animateMotion dur="1.8s" repeatCount="indefinite" path={t.d} /></circle>
+              {/if}
             {/each}
             {#each KG_NODES as n (n.id)}
-              <g class="kg-node-g" class:sel={n.id === kgA || n.id === kgB} onclick={() => { if (kgA === n.id || kgB === n.id) return; kgA = kgB; kgB = n.id; }} role="button" tabindex="0" aria-label={n.label}
+              {@const cw = chipW(n)}
+              {@const ch = chipH(n)}
+              <g class="pcb-chip-g" class:sel={n.id === kgA || n.id === kgB} class:hub={n.id === HUB_ID} onclick={() => { if (kgA === n.id || kgB === n.id) return; kgA = kgB; kgB = n.id; }} role="button" tabindex="0" aria-label={n.label}
                  onkeydown={(e) => { if (e.key === "Enter") { kgA = kgB; kgB = n.id; } }}>
-                <circle cx={n.x} cy={n.y} r={n.w / 2.2} class="kg-node" />
-                <text x={n.x} y={n.y + 0.9} class="kg-label">{n.label}</text>
+                {#each PIN_OFFSETS as po (po)}
+                  <rect x={n.x + po * cw - 0.55} y={n.y - ch / 2 - 1.1} width="1.1" height="1.1" class="pcb-pin" />
+                  <rect x={n.x + po * cw - 0.55} y={n.y + ch / 2} width="1.1" height="1.1" class="pcb-pin" />
+                {/each}
+                <rect x={n.x - cw / 2} y={n.y - ch / 2} width={cw} height={ch} rx="1" class="pcb-chip" />
+                <text x={n.x} y={n.y + (n.id === HUB_ID ? 0.2 : 1.1)} class="pcb-lbl">{n.label}</text>
+                {#if n.id === HUB_ID}<text x={n.x} y={n.y + 3.4} class="pcb-sub">pr 0.94</text>{/if}
               </g>
             {/each}
           </svg>
@@ -756,13 +798,23 @@
       <section class="ora-panel rail-panel">
         <div class="sp-head"><div><div class="m-section-title mono">23 · TOPOLOGY</div></div><span class="src-chip mono" class:live={topoSrc === "LIVE"}>{topoSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <svg viewBox="0 0 100 100" class="topo-svg" aria-label="service topology">
-          {#each TOPO_EDGES as [a, b, lat] (a * 100 + b)}
-            <line x1={TOPO_NODES[a].x} y1={TOPO_NODES[a].y} x2={TOPO_NODES[b].x} y2={TOPO_NODES[b].y} class="topo-edge" class:slow={lat > 7} />
-            <text x={(TOPO_NODES[a].x + TOPO_NODES[b].x) / 2} y={(TOPO_NODES[a].y + TOPO_NODES[b].y) / 2 - 1} class="topo-lat mono">{lat}ms</text>
-          {/each}
-          {#each TOPO_NODES as n (n.id)}
-            <circle cx={n.x} cy={n.y} r="4" class="topo-node" class:core={n.id === "citadel" || n.id === "api"} />
-            <text x={n.x} y={n.y + 8} class="topo-label">{n.id}</text>
+          <path d="M10,16 V94" class="bus-spine" />
+          <circle r="1" class="bus-pulse"><animateMotion dur="3.2s" repeatCount="indefinite" path="M10,17 V93" /></circle>
+          <g class="bus-api-g">
+            <rect x="3.5" y="8" width="13" height="7" rx="1" class="pcb-chip api-chip" />
+            <text x="10" y="12.8" class="pcb-lbl api-lbl">api</text>
+          </g>
+          {#each busTaps as tap (tap.id)}
+            {@const tw = busChipW(tap.id)}
+            {@const tapD = `M10,${tap.y} H${50 - tw / 2}`}
+            <path d={tapD} class="bus-tap" class:slow={tap.lat > 7} />
+            <circle cx="10" cy={tap.y} r="0.7" class="pcb-via" />
+            <circle r="0.8" class="bus-pulse" class:slow-pulse={tap.lat > 7}><animateMotion dur={tap.lat > 7 ? "2.8s" : "1.6s"} repeatCount="indefinite" path={tapD} /></circle>
+            <g class="bus-chip-g" class:slow={tap.lat > 7}>
+              <rect x={50 - tw / 2} y={tap.y - 3.75} width={tw} height="7.5" rx="1" class="pcb-chip" />
+              <text x="50" y={tap.y - 0.3} class="pcb-lbl">{tap.id}</text>
+              <text x="50" y={tap.y + 2.9} class="bus-lat">{tap.lat}ms</text>
+            </g>
           {/each}
         </svg>
       </section>
@@ -925,13 +977,22 @@
   .hop-ctl input { width: 60px; accent-color: #a855f7; }
   .kg-wrap { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 12px; }
   .kg-svg { width: 100%; display: block; }
-  .kg-edge { stroke: rgba(168,85,247,0.18); stroke-width: 0.5; }
-  .kg-edge.onpath { stroke: #f59e0b; stroke-width: 0.9; stroke-dasharray: 2 1.4; animation: dash-flow 8s linear infinite; }
-  .kg-node-g { cursor: pointer; }
-  .kg-node { fill: rgba(8,14,22,0.95); stroke: rgba(168,85,247,0.55); stroke-width: 0.5; transition: r 0.2s; }
-  .kg-node-g:hover .kg-node { stroke: #c084fc; }
-  .kg-node-g.sel .kg-node { stroke: #f59e0b; stroke-width: 0.9; filter: drop-shadow(0 0 2px rgba(245,158,11,0.7)); }
-  .kg-label { fill: rgba(200,215,235,0.7); font-size: 3.6px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
+  /* circuit board: chips + traces + vias + current pulses */
+  .pcb-grid line { stroke: rgba(120,170,255,0.05); stroke-width: 0.3; }
+  .pcb-trace { fill: none; stroke: rgba(168,85,247,0.26); stroke-width: 0.6; }
+  .pcb-trace.onpath { stroke: #f59e0b; stroke-width: 1; stroke-dasharray: 2.4 1.6; animation: dash-flow 6s linear infinite; }
+  .pcb-via { fill: #223048; stroke: rgba(120,170,255,0.5); stroke-width: 0.25; }
+  .pcb-pulse { fill: #f59e0b; filter: drop-shadow(0 0 1.2px rgba(245,158,11,0.9)); }
+  .pcb-chip-g { cursor: pointer; }
+  .pcb-chip-g:focus { outline: none; }
+  .pcb-chip-g:focus-visible .pcb-chip { stroke: #f59e0b; stroke-width: 0.8; filter: drop-shadow(0 0 2px rgba(245,158,11,0.7)); }
+  .pcb-chip { fill: rgba(8,14,22,0.96); stroke: rgba(168,85,247,0.6); stroke-width: 0.5; transition: stroke 0.2s; }
+  .pcb-chip-g:hover .pcb-chip { stroke: #c084fc; }
+  .pcb-chip-g.sel .pcb-chip { stroke: #f59e0b; stroke-width: 0.8; filter: drop-shadow(0 0 2px rgba(245,158,11,0.7)); }
+  .pcb-chip-g.hub .pcb-chip { stroke-width: 0.8; }
+  .pcb-pin { fill: #223048; }
+  .pcb-lbl { fill: rgba(220,232,245,0.85); font-size: 3.1px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; letter-spacing: 0.02em; }
+  .pcb-sub { fill: rgba(122,160,210,0.5); font-size: 2.2px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
   .kg-side { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-width: 0; }
   .kg-picks { display: flex; gap: 12px; font-size: 8px; color: rgba(122,160,210,0.45); }
   .kg-picks b { color: #c084fc; }
@@ -1094,12 +1155,17 @@
 
   /* ── 23 topology ──────────────────────────────────────────────── */
   .topo-svg { width: 100%; display: block; }
-  .topo-edge { stroke: rgba(168,85,247,0.2); stroke-width: 0.5; }
-  .topo-edge.slow { stroke: rgba(245,158,11,0.55); stroke-width: 0.8; stroke-dasharray: 2 1.4; }
-  .topo-lat { fill: rgba(122,160,210,0.35); font-size: 2.8px; text-anchor: middle; }
-  .topo-node { fill: rgba(8,14,22,0.95); stroke: rgba(168,85,247,0.55); stroke-width: 0.6; }
-  .topo-node.core { stroke: #22c55e; filter: drop-shadow(0 0 2px rgba(34,197,94,0.6)); }
-  .topo-label { fill: rgba(200,215,235,0.6); font-size: 3.4px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
+  /* subsystem bus: api spine + taps */
+  .bus-spine { fill: none; stroke: rgba(34,197,94,0.55); stroke-width: 1.1; stroke-dasharray: 2.6 1.8; animation: dash-flow 10s linear infinite; }
+  .bus-tap { fill: none; stroke: rgba(168,85,247,0.4); stroke-width: 0.6; }
+  .bus-tap.slow { stroke: rgba(245,158,11,0.65); }
+  .bus-pulse { fill: #22c55e; filter: drop-shadow(0 0 1.2px rgba(34,197,94,0.9)); }
+  .bus-pulse.slow-pulse { fill: #f59e0b; filter: drop-shadow(0 0 1.2px rgba(245,158,11,0.9)); }
+  .api-chip { stroke: #22c55e; stroke-width: 0.7; filter: drop-shadow(0 0 2px rgba(34,197,94,0.6)); }
+  .api-lbl { fill: #22c55e; font-weight: 600; }
+  .bus-lat { fill: rgba(122,160,210,0.55); font-size: 2.4px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
+  .bus-chip-g.slow .pcb-chip { stroke: rgba(245,158,11,0.75); }
+  .bus-chip-g.slow .bus-lat { fill: rgba(245,158,11,0.8); }
 
   /* ── 25 health ────────────────────────────────────────────────── */
   .oh-status { display: flex; gap: 9px; align-items: center; padding: 10px 12px; border-radius: 8px; background: rgba(34,197,94,0.06); border: 1px solid rgba(34,197,94,0.25); }
@@ -1143,6 +1209,7 @@
     .subsys-grid, .cache-grid { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .live-dot, .tier-edge, .rm-packet { animation: none; }
+    .live-dot, .tier-edge, .rm-packet, .pcb-trace.onpath, .bus-spine { animation: none; }
+    .pcb-pulse, .bus-pulse { display: none; }
   }
 </style>
