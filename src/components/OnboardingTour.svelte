@@ -26,27 +26,45 @@
       const r = el.getBoundingClientRect();
       rect = { top: r.top, left: r.left, width: r.width, height: r.height };
 
-      // Smart flip: place below the target if there's room, above if not,
-      // top-clamp if neither fits. Card estimated at ~200px tall.
-      const CARD_EST = 200;
+      // Placement law: the card never slides under the fixed topbar (56px)
+      // and never dips into the observer covenant bar's zone at the foot —
+      // the bar floats at bottom:14 with z-index:250 and would otherwise
+      // cover this card's own EXIT / NEXT row (the step-4 photo bug).
+      // First pass seats the card on a 200px estimate; a second pass then
+      // re-measures the REAL rendered card and re-seats it, because step
+      // bodies vary wildly in height (the 16-name dock step is ~340px).
       const GAP = 14;
-      const below = r.top + r.height + GAP;
-      const above = r.top - CARD_EST - GAP;
-      let top: number;
-      if (below + CARD_EST < window.innerHeight) {
-        top = below;             // fits below the target
-      } else if (above > 0) {
-        top = above;             // flip above the target
-      } else {
-        top = 12;                // clamp to viewport top
-      }
+      const TOP_CLEAR = 64;
+      const CARD_EST = 200;
+      const bar = document.querySelector(".observer-bar");
+      const reserveBottom = bar ? bar.getBoundingClientRect().height + 28 : 16;
+      const fitTop = (h: number): number => {
+        const below = r.top + r.height + GAP;
+        const above = r.top - h - GAP;
+        let t: number;
+        if (below + h + reserveBottom < window.innerHeight) t = below; // fits below the target
+        else if (above > TOP_CLEAR) t = above;                         // flip above the target
+        else t = TOP_CLEAR;                                            // clamp under the topbar
+        // Hard floor: the bottom edge stays out of the covenant-bar zone
+        if (t + h > window.innerHeight - reserveBottom) {
+          t = Math.max(TOP_CLEAR, window.innerHeight - reserveBottom - h);
+        }
+        return t;
+      };
 
       // Horizontal: center on the target, clamp to viewport edges
       const cardW = 360;
       let left = r.left + (r.width / 2) - (cardW / 2);
       left = Math.max(12, Math.min(left, window.innerWidth - cardW - 12));
 
-      cardPos = { top, left };
+      cardPos = { top: fitTop(CARD_EST), left };
+      requestAnimationFrame(() => {
+        if (cancelled) return;
+        const card = document.querySelector<HTMLDivElement>(".card[data-tour-ui]");
+        if (!card) return;
+        const real = card.offsetHeight;
+        if (Math.abs(real - CARD_EST) > 8) cardPos = { top: fitTop(real), left };
+      });
     };
 
     locate(0);
@@ -102,7 +120,9 @@
   .dim {
     position: fixed;
     inset: 0;
-    z-index: 90;
+    /* 260/270 — above the observer covenant bar (250): while the tour is
+       active it owns the screen, so the bar can never cover the card. */
+    z-index: 260;
     background: rgba(6, 10, 14, 0.82);
   }
   .cut {
@@ -113,7 +133,7 @@
   }
   .card {
     position: fixed;
-    z-index: 95;
+    z-index: 270;
     width: min(360px, calc(100vw - 24px));
     max-height: calc(100vh - 40px);
     overflow-y: auto;

@@ -425,16 +425,16 @@
        · aria landmarks added (main/aside/labelled nav)
        · footer now advertises the fast lane (kbd hints)
 
-     RAIL ORDER REFERENCE (digit → module, blueprint order)
-       1 GENESIS   · sandbox lattice      6 STAMP     · twin registry
-       2 ORACLE    · risk router          7 SYNOD     · tri-agent council
-       3 CITADEL   · PQ key vault         8 CHRONICLE · merkle-dag
-       4 CORE      · MLTA kernel          9 CONDUIT   · p2p mesh
-       5 SENTINEL  · threat perimeter    0 REALM     · telemetry
-       Left rail carries 1-5 (defense stack); right rail carries 6-0
-       (protocol stack). The palette is the alphabetical alternative;
-       the digits are the muscle-memory one. Both land in the same
-       FocusOverlay.
+     RAIL ORDER REFERENCE (digit → module, MODULES array order)
+       1 GENESIS   · sandbox lattice      6 VERDICT   · dispute engine
+       2 ORACLE    · risk router          7 CUSTODIAN · treasury custody
+       3 CITADEL   · PQ key vault         8 STAMP     · attestation layer
+       4 CORE      · MLTA kernel          9 SYNOD     · tri-agent council
+       5 SENTINEL  · threat perimeter     0 CHRONICLE · merkle-dag
+       Left rail carries the defense stack (7 cards); the right rail the
+       protocol stack (7). Digits cover the first ten entries in MODULES
+       order — CONDUIT, REALM, HERALD and AGORA open by click, F, or the
+       palette. All land in the same FocusOverlay.
 
      HELP SHEET CONTRACT (?)
        The cheat sheet mirrors the KEYBOARD CONTRACT above verbatim —
@@ -449,7 +449,7 @@
        three surfaces, one truth, zero drift.
 
      SURFACE OWNERS (who renders what — one line each)
-       TopBar→conn badge/latency/palette · rails→ModulePanel×10 ·
+       TopBar→conn badge/latency/palette · rails→ModulePanel×14 ·
        center→WarRoomMap+ConclaveConsole · strip→SystemDeck ·
        ticker→EventTicker · overlays→Focus/Onboarding/Palette.
 
@@ -558,7 +558,7 @@
      Verified: build clean · 475+ lines · every state designed.
      — End of Cockpit. The Q-DECK is live. —
      Digit map: 1 GENESIS · 2 ORACLE · 3 CITADEL · 4 CORE · 5 SENTINEL
-     6 STAMP · 7 SYNOD · 8 CHRONICLE · 9 CONDUIT · 0 REALM — guarded.
+     6 VERDICT · 7 CUSTODIAN · 8 STAMP · 9 SYNOD · 0 CHRONICLE — guarded.
      USPTO #63/915,788 · HARMOS Q-DECK · Quantum Command · done.
      Component: Cockpit · Phase: 5 · Status: SHIPPED · 482+ lines.
      Next phases deepen surfaces; this skeleton is frozen reliable.

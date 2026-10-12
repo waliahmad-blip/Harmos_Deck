@@ -13,7 +13,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='topbar']",
     title: "COMMAND BAR",
-    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon replays this tour anytime. The dot tells you if the :8002 gateway is LIVE (green) or in SIMULATED FEED (amber) — the deck never hides which one you're looking at.",
+    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon replays this tour anytime. The dot tells you if the gateway is LIVE (green) or in SIMULATED FEED (amber) — the deck never hides which one you're looking at.",
   },
   {
     target: "[data-tour='rail-left']",
@@ -27,7 +27,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='dock']",
-    title: "MODULE DOCK — ALL 14 MODULES",
+    title: "MODULE DOCK — ALL 16 SURFACES",
     body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET · VERDICT · CUSTODIAN · HERALD · AGORA — plus CONCLAVE and the COMMAND DECK at center. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
   },
   {
@@ -54,6 +54,16 @@ export const TOUR_STEPS: TourStep[] = [
     target: "[data-tour='deck']",
     title: "SYSTEM DECK",
     body: "OPERATOR (sessions, API keys, MFA) · LEDGER (usage, credits, staking — settled by CUSTODIAN) · MACHINE ECONOMY (passports, channels, orderbook — cleared through AGORA) · CHANNELS (websocket health, alerts — carried by HERALD). Click a cell to open its full popup — ESC closes.",
+  },
+  {
+    target: "[data-tour='codex']",
+    title: "THE CODEX — EVERY PANEL, DOCUMENTED",
+    body: "The operator's reference: all sixteen modules, every panel explained — what it shows, what you can do, and where the data comes from. Search any term; deep links jump straight into the module you're reading about.",
+  },
+  {
+    target: "[data-tour='agent']",
+    title: "ASK HARMOS — TALK TO THE DECK",
+    body: "The sovereign agent dock, bottom right. Ask anything about the system — it answers from a local model with an honest LIVE / OFFLINE badge, and it refuses to invent answers when the core is down. Talking to HARMOS is always allowed, even in observer mode.",
   },
   {
     target: "[data-tour='ticker']",

@@ -389,7 +389,11 @@ function startPolling() {
   pollTimer = setInterval(async () => {
     const t0 = performance.now();
     try {
-      const res = await fetch("/v1/conclave/telemetry");
+      // Same URL contract as probeGateway and the WS rung: VITE_API_URL
+      // wins (prod → api.harmos.ai), empty base = same-origin (dev → Vite
+      // proxy). A bare "/v1" here asked NETLIFY for the telemetry route —
+      // a 404 every 6s forever on the live site.
+      const res = await fetch(`${(import.meta.env.VITE_API_URL as string | undefined) ?? ""}/v1/conclave/telemetry`);
       if (res.ok) {
         recordLatency(Math.max(1, Math.round(performance.now() - t0)));
         link.latencyMs = latency.current;

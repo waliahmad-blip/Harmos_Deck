@@ -3,13 +3,13 @@
   import { gate } from "../lib/gateState.svelte";
 
   const BEATS = [
-    { kicker:"THE UNVERIFIED MACHINE", title:"Machines Act. Nobody Can Prove It.", body:"Autonomous agents are beginning to spend, trade, and decide at machine speed. When an agent moves your money — who witnessed it? Who can prove what it did, to a court, a regulator, a stranger? Today: no one. Trust between machines is a promise. Promises don't settle.", accent:"red" },
-    { kicker:"SEALED SOVEREIGNS", title:"Three Minds. One Will.", body:"Harmos, Noorix, and Aegis converge to form a unified intelligence layer. Each sovereign brings unique capability — engineering, intelligence, and vigilance — bound together by cryptographic consensus.", accent:"cyan" },
-    { kicker:"POST-QUANTUM SECURE", title:"Attested. Verified. Immutable.", body:"Every computation runs inside a TEE enclave with SEV-SNP attestation. ML-DSA-87 signatures anchor every decision to the ledger. Your data never leaves the sovereign boundary.", accent:"violet" },
-    { kicker:"THE SOVEREIGN DECK", title:"Thirteen Sovereign Modules. One Organism.", body:"Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. Chronicle remembers. Studio arms the builders. And the trust wing — Verdict, Custodian, Herald, Agora — sells certainty itself. Thirteen sovereigns, one will — commanded from the Cockpit, armed by Studio, audited by the Explorer.", accent:"amber" },
-    { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action crosses the conclave and returns a sealed receipt — ML-DSA-87 signed, Merkle-anchored into the Chronicle ledger. Inclusion proofs let anyone verify any act, forever — and the Chronicle Explorer lets anyone audit it. No account. No permission. Trust is not promised. It is provable.", accent:"cyan" },
-    { kicker:"THE MACHINE ECONOMY", title:"Agents Pay. Agents Earn.", body:"Machina meters autonomous work in credits: threshold escrows hold funds until the quorum signs, payment channels stream micro-settlements, and the fleet bids on orders in the open book. Machines settle with machines — no invoices, no chargebacks.", accent:"amber" },
-    { kicker:"TRUST, AS A PRODUCT", title:"Even Disputes Have a Court.", body:"Verdict checks any counterparty before you deal — free. And when deals break, its dispute court rules on sealed evidence: arbiters, citations, precedent, appeals. Custodian escrows real funds behind 3-of-4 proofs. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API. Patent pending — USPTO #63/915,788.", accent:"violet" },
+    { kicker:"THE UNVERIFIED MACHINE", title:"Machines Act. Nobody Can Prove It.", body:"AI agents are starting to spend, trade, and decide at machine speed. But when an agent moves your money, there is no receipt anyone can check — nothing a court, a regulator, or a stranger would accept. Today, trust between machines runs on promises. Promises don't settle.", accent:"red" },
+    { kicker:"SEALED SOVEREIGNS", title:"Three Minds. One Will.", body:"Harmos never decides alone. Three independent minds — Harmos, Noorix and Aegis — review every consequential act: one builds, one challenges, one guards. Two of three must agree before anything moves, so no single failure — and no single mind — can betray you.", accent:"cyan" },
+    { kicker:"POST-QUANTUM SECURE", title:"Attested. Verified. Immutable.", body:"Every decision is signed with post-quantum cryptography (ML-DSA-87) and anchored into a tamper-evident ledger. The keys live in a hardware-attested vault — open Citadel on the deck and verify a signature yourself. Proof you can touch, not a promise you have to trust.", accent:"violet" },
+    { kicker:"THE SOVEREIGN DECK", title:"Sixteen Sovereign Modules. One Organism.", body:"Synod deliberates. Oracle perceives. Genesis builds. Citadel guards. Conduit transports. Machina trades. Stamp attests. Fleet executes. Sentinel defends. And the trust wing — Verdict, Custodian, Herald, Agora — sells certainty itself. Cockpit commands it all, Studio arms the builders, Explorer audits every act. Sixteen sovereigns, one will.", accent:"amber" },
+    { kicker:"SEALED EVIDENCE", title:"Every Act Leaves a Seal.", body:"Every action returns a sealed receipt — signed, timestamped, anchored into the Chronicle ledger, a chain no one can quietly rewrite. Anyone can verify any receipt, forever — no account, no permission — and the Explorer walks the proof from leaf to root. Trust is not promised here. It is provable.", accent:"cyan" },
+    { kicker:"THE MACHINE ECONOMY", title:"Agents Pay. Agents Earn.", body:"Machina gives every agent an identity and a reputation, then opens the market: agents buy and sell compute, storage and bandwidth on a live exchange. Payment channels settle in milliseconds, and bigger deals wait in escrow until the required signatures land. Machines settle with machines — no invoices, no chargebacks.", accent:"amber" },
+    { kicker:"TRUST, AS A PRODUCT", title:"Even Disputes Have a Court.", body:"Verdict checks a counterparty before you deal — free. And when deals break, its court rules on sealed evidence: arbiters, citations, precedent, appeals. Custodian escrows funds behind 3-of-4 threshold signatures — simulated on this deck today; in production a licensed partner holds the funds, never us. Herald carries your verified history across platforms. Agora gives entire marketplaces trust as an API. Patent pending — USPTO #63/915,788.", accent:"violet" },
     { kicker:"THE THRESHOLD", title:"Walk the Deck. Touch Nothing.", body:"Every module is open to your eyes — live, breathing, unhidden. The moment you act, Harmos verifies you. That verification is not the wall around the product. It is the product.", accent:"white" },
   ];
 
@@ -21,12 +21,14 @@
     {id:"N",name:"Sentinel",color:"#ef4444"},{id:"V",name:"Verdict",color:"#00e5ff"},
     {id:"U",name:"Custodian",color:"#f59e0b"},{id:"H",name:"Herald",color:"#a855f7"},
     {id:"A",name:"Agora",color:"#22c55e"},
+    {id:"◈",name:"Cockpit",color:"#00e5ff"},{id:"⌘",name:"Studio",color:"#f59e0b"},
+    {id:"❖",name:"Explorer",color:"#22c55e"},
   ];
 
   let ready = $state(false);
   let beat = $state(0);
   let bootProgress = $state(0);
-  let logLines = $state<string[]>(["HARMOS_KERNEL v2.0.1"]);
+  let logLines = $state<string[]>(["HARMOS_KERNEL v3.0.0"]);
   let uptime = $state(0);
   let eyeOpen = $state(true);
   let teePhase = $state(0);
@@ -57,7 +59,7 @@
   let firewallBlocks = $state(84732), failedAuth = $state(3), lastIntrusion = $state("NONE");
   let totalStaked = $state(28473291), inflation = $state(4.2), burnRate = $state(1274.5);
   let feeRevenue = $state(18472.33), stakingApr = $state(11.4), unbondingQueue = $state(42);
-  let moduleHealth = $state([99,98,100,97,99,100,98,99,97,100,98,99,96]);
+  let moduleHealth = $state([99,98,100,97,99,100,98,99,97,100,98,99,96,100,98,99]);
   let bridgeEth = $state({locked:124.5,pending:3,status:"ONLINE"});
   let bridgeSol = $state({locked:892.3,pending:7,status:"ONLINE"});
   let bridgeBtc = $state({locked:18.2,pending:1,status:"DEGRADED"});
@@ -67,7 +69,7 @@
 
   onMount(() => {
     ready = true;
-    const logs = ["Loading sovereign modules...","TEE_SEV_SNP: attestation valid","ML-DSA-87: keypair generated","Ledger sync: connecting...","Genesis block: hash verified","Module_SYNOD: loaded","Module_ORACLE: loaded","Module_GENESIS: loaded","Module_CITADEL: loaded","Module_CONDUIT: loaded","Module_MACHINA: loaded","Module_STAMP: loaded","Module_FLEET: loaded","Module_SENTINEL: loaded","Module_VERDICT: loaded","Module_CUSTODIAN: loaded","Module_HERALD: loaded","Module_AGORA: loaded","Network: 25 operators discovered","Consensus: 3/3 sovereigns aligned","Cryptographic boundary: sealed","Observer clearance: granted — actions require verification."];
+    const logs = ["Loading sovereign modules...","TEE_SEV_SNP: attestation valid","ML-DSA-87: keypair generated","Ledger sync: connecting...","Genesis block: hash verified","Module_SYNOD: loaded","Module_ORACLE: loaded","Module_GENESIS: loaded","Module_CITADEL: loaded","Module_CONDUIT: loaded","Module_MACHINA: loaded","Module_STAMP: loaded","Module_FLEET: loaded","Module_SENTINEL: loaded","Module_VERDICT: loaded","Module_CUSTODIAN: loaded","Module_HERALD: loaded","Module_AGORA: loaded","Module_COCKPIT: loaded","Module_STUDIO: loaded","Module_EXPLORER: loaded","Network: 25 operators discovered","Consensus: 3/3 sovereigns aligned","Cryptographic boundary: sealed","Observer clearance: granted — actions require verification."];
     let li = 0;
     const logT = setInterval(()=>{if(li<logs.length){logLines=[...logLines,logs[li]];li++;bootProgress=Math.round((li/logs.length)*100)}else clearInterval(logT)},180);
     const upT = setInterval(()=>uptime++,1000);
@@ -139,7 +141,7 @@
   <div class="boot-grid">
     <!-- LEFT -->
     <aside class="boot-panel boot-left">
-      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SYSTEM INITIALIZATION</span><span class="mono panel-version">v2.0.1</span></div>
+      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SYSTEM INITIALIZATION</span><span class="mono panel-version">v3.0.0</span></div>
       <div class="boot-log">
         {#each logLines as line,i}<div class="log-line"><span class="mono log-time">{fmt(Math.min(i,uptime))}</span>{line}</div>{/each}
         <div class="log-cursor">_</div>
@@ -414,7 +416,7 @@
       </div>
     </aside>
   </div>
-  <footer class="boot-footer mono">HARMOS Q-DECK v2.0.1 &middot; POST-QUANTUM SECURE &middot; SEV-SNP ATTESTED &middot; BLOCK #{liveBlock}</footer>
+  <footer class="boot-footer mono">HARMOS Q-DECK v3.0.0 &middot; POST-QUANTUM SECURE &middot; SEV-SNP ATTESTED &middot; BLOCK #{liveBlock}</footer>
 </div>
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }

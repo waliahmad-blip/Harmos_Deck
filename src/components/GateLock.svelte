@@ -173,7 +173,7 @@
         <!-- 1. BOOT LOG -->
         <div class="section"><span class="mono sec-label">BOOT LOG</span>
           <div class="boot-log">
-            <div class="log-line"><span class="mono log-time">T+00:01</span>HARMOS_KERNEL v2.0.1</div>
+            <div class="log-line"><span class="mono log-time">T+00:01</span>HARMOS_KERNEL v3.0.0</div>
             <div class="log-line"><span class="mono log-time">T+00:02</span>Loading sovereign modules...</div>
             <div class="log-line"><span class="mono log-time">T+00:03</span>TEE_SEV_SNP: attestation valid</div>
             <div class="log-line"><span class="mono log-time">T+00:04</span>ML-DSA-87: keypair generated</div>

@@ -133,7 +133,7 @@
 </script>
 
 <!-- floating action orb — hidden while the chamber is open -->
-<button class="ha-fab" class:open onclick={toggle} aria-label={open ? "Close HARMOS agent" : "Ask HARMOS"} type="button">
+<button class="ha-fab" data-tour="agent" class:open onclick={toggle} aria-label={open ? "Close HARMOS agent" : "Ask HARMOS"} type="button">
   H
   <span class="ha-pulse" aria-hidden="true"></span>
 </button>
@@ -146,7 +146,7 @@
         <span class="ha-orb" aria-hidden="true">H</span>
         <div class="ha-titles">
           <h3>HARMOS <b>· SOVEREIGN AI</b></h3>
-          <span class="ha-sub mono">THIRTEEN MODULES · ONE WITNESS</span>
+          <span class="ha-sub mono">SIXTEEN MODULES · ONE WITNESS</span>
         </div>
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
           <i></i><span class="ha-live-txt">{status === "live" ? "LOCAL MODEL · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>
@@ -158,7 +158,7 @@
         {#if msgs.length === 0}
           <div class="ha-hello">
             <p class="ha-hello-big">I am <b>HARMOS</b>.</p>
-            <p>Ask me anything about this system — the thirteen modules, the quorum, the 70 / 20 / 10 split, the ledger, the custodian.</p>
+            <p>Ask me anything about this system — the sixteen modules, the quorum, the 70 / 20 / 10 split, the ledger, the custodian.</p>
             <p class="ha-honest mono">I answer from project docs via retrieval, on weights that never leave Harmos hardware. When I don't know, I say so.</p>
           </div>
         {/if}
