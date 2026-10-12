@@ -66,7 +66,7 @@
     { glyph: "⌬", name: "MACHINA",   route: "/machina",   desc: "Economics. Tiers, settlement, the sovereign fund." },
     { glyph: "✦", name: "AGORA",     route: "/agora",     desc: "The marketplace. Orders, escrow, settlement flows." },
     { glyph: "⛨", name: "CUSTODIAN", route: "/custodian", desc: "Treasury & escrow custody. Wallets, holds, payout schedules." },
-    { glyph: "◉", name: "ORACLE",    route: "/oracle",    desc: "Semantic intel. The 4-tier risk router, drift detection, RAG." },
+    { glyph: "◉", name: "ORACLE",    route: "/oracle",    desc: "Semantic intel. Risk router, drift detection, RAG — and the knowledge board: click any two chips to trace the shortest circuit between concepts." },
     { glyph: "⎇", name: "GENESIS",   route: "/genesis",   desc: "Sandboxing. WASM sandboxes, syscall audits, fuel metering." },
     { glyph: "▣", name: "CITADEL",   route: "/citadel",   desc: "Hardware enclave. Attestation, PCR registers, PQ key vault." },
     { glyph: "⚠", name: "SENTINEL",  route: "/sentinel",  desc: "Threat defense. Watchdogs, circuit breakers, quarantine." },
@@ -268,6 +268,7 @@
               <li>The badge reads <span class="intel">LIVE</span> when the local model answers, <span class="amber">OFFLINE</span> when it cannot.</li>
               <li>OFFLINE means exactly that — the agent refuses to fake an answer.</li>
               <li>Answers cite the indexed documents; when the index is empty, it says so.</li>
+              <li>The index is operator-owned: new documents join its knowledge by re-running the local ingest — HARMOS never reaches outside the machine to learn.</li>
               <li>ESC closes the presence and returns you to the deck.</li>
             </ol>
           </section>

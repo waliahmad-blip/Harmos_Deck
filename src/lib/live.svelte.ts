@@ -187,7 +187,12 @@ export async function probeGateway(timeoutMs = 2500): Promise<boolean> {
   const to = setTimeout(() => ctrl.abort(), timeoutMs);
   const t0 = performance.now();
   try {
-    const res = await fetch("/healthz", { signal: ctrl.signal });
+    // Same URL contract as every other caller: VITE_API_URL wins (prod →
+    // api.harmos.ai), empty base = same-origin (dev → Vite proxy). A bare
+    // "/healthz" on prod asks NETLIFY for a path only the gateway serves —
+    // 404 spam and a false "gateway down" verdict while the agent works.
+    const probeBase = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+    const res = await fetch(`${probeBase}/healthz`, { signal: ctrl.signal });
     // The Vite dev server answers EVERY unknown path with 200 text/html
     // (SPA fallback) — a status check alone would declare the gateway up
     // and send WS + polls into the void. Only a JSON body counts as live.
