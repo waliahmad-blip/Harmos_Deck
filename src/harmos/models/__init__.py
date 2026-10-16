@@ -95,3 +95,4 @@ __all__ = [
     "WithdrawalPolicy",
     "WithdrawalRequest",
 ]
+from harmos.models.bazar import *  # noqa: F401,F403 — Bazar plane (Drop 1)

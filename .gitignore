@@ -2,3 +2,8 @@
 __pycache__/
 *.db
 *.log
+.env
+*.enc
+*.tar.gz
+*.bak
+*.bak_*
