@@ -209,9 +209,61 @@ class HarmosApiClient {
   async getApiInfo() {
     return this.request<unknown>("/api/info");
   }
+
+  // ── DROP 5 ADDITION (additive only — nothing above is touched) ──────
+  // requestAs: like request(), but the caller carries the bearer. The
+  // Bazar owns its own 30-day herald session (localStorage, minted by
+  // OTP verify) which must never clobber the deck token on `this`.
+  // It also reads the Bazar error contract: detail is an OBJECT
+  // ({ok, error, message, context}) — the machine code surfaces, not
+  // "[object Object]".
+  async requestAs<T>(path: string, token: string | null,
+                     options: RequestInit = {}): Promise<T> {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      ...((options.headers as Record<string, string>) || {}),
+    };
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+    const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
+    if (!res.ok) {
+      const err = await res.json().catch(() => null);
+      const d = err?.detail;
+      if (d && typeof d === "object") {
+        const e = new Error(d.message || `HTTP ${res.status}`) as Error & {
+          code?: string; status?: number; context?: unknown;
+        };
+        e.code = d.error; e.status = res.status; e.context = d.context;
+        throw e;
+      }
+      throw new Error(
+        (typeof d === "string" && d) || `HTTP ${res.status}`);
+    }
+    const ct = res.headers.get("content-type") ?? "";
+    if (!ct.includes("application/json")) {
+      throw new Error(`non-JSON response from ${path} — gateway not present`);
+    }
+    return res.json() as Promise<T>;
+  }
+
+  // Raw byte PUT against a presigned upload URL (R2 SigV4 on Key Day,
+  // the gateway's dev seam until then). fetch stays inside this file —
+  // the one-fetch-authority rule holds.
+  async uploadPut(url: string, headers: Record<string, string>,
+                  bytes: Blob | File): Promise<void> {
+    const res = await fetch(url, { method: "PUT", headers, body: bytes });
+    if (!res.ok) throw new Error(`upload failed — HTTP ${res.status}`);
+  }
 }
 
 export const api = new HarmosApiClient();
+
+/** Build a query string from the pairs that are actually set. */
+function qs(params: Record<string, string | number | undefined | null>): string {
+  const parts = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== "")
+    .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`);
+  return parts.length ? `?${parts.join("&")}` : "";
+}
 
 // ═════════════════════════════════════════════════════════════════════
 // HARMOS API CLIENT — REFERENCE CONTRACT (for CODE_STANDARD §11 review)
@@ -353,6 +405,12 @@ export const api = new HarmosApiClient();
    ──────────────────────────────────────────────────────────────── */
 
 type Any = Record<string, unknown>;
+
+// Drop 5: the bazar group's payloads are server-shaped; screens cast at
+// the edge and own their interfaces. `Baz` keeps the wrappers honest
+// without pretending a server contract this file does not control.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Baz = any;
 
 /** Validate that an unknown gateway payload is a non-empty array of
  *  objects, each carrying a usable string key. Returns the typed array
@@ -1070,6 +1128,152 @@ export const gateway = {
     statsGmv: () => api.request<Any>("/v1/agora/stats/gmv"),
     statsFees: () => api.request<Any>("/v1/agora/stats/fees"),
     statsQuotes: () => api.request<Any>("/v1/agora/stats/quotes"),
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // DROP 5 ADDITION — HARMOS BAZAR (additive only; nothing above moved)
+  // The bazar payloads are server-shaped and screen-cast — `Baz` is the
+  // group's deliberately open record type (screens own their interfaces).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // 45 routes · the trading floor's full vocabulary. Authed wrappers
+  // take the herald session token as the first argument (requestAs —
+  // the deck token is never touched). Public wrappers take none.
+  // ═══════════════════════════════════════════════════════════════════
+  bazar: {
+    // ── auth (public) ──────────────────────────────────────────────
+    otpRequest: (phone_e164: string) =>
+      api.requestAs<Baz>("/v1/bazar/auth/otp", null,
+        { method: "POST", body: JSON.stringify({ phone_e164 }) }),
+    otpVerify: (phone_e164: string, code: string) =>
+      api.requestAs<Baz>("/v1/bazar/auth/otp/verify", null,
+        { method: "POST", body: JSON.stringify({ phone_e164, code }) }),
+    // ── herald ───────────────────────────────────────────────────────
+    heraldMe: (t: string) => api.requestAs<Baz>("/v1/bazar/herald/me", t),
+    heraldUpdate: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/herald/profile", t,
+        { method: "PUT", body: JSON.stringify(b) }),
+    passport: (heraldId: string) =>
+      api.requestAs<Baz>(`/v1/bazar/heralds/${encodeURIComponent(heraldId)}`, null),
+    vouch: (t: string, heraldId: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/heralds/${encodeURIComponent(heraldId)}/vouch`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    // ── listings ─────────────────────────────────────────────────────
+    listings: (p: Record<string, string | number | undefined> = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/listings${qs(p)}`, null),
+    listingCreate: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/listings", t,
+        { method: "POST", body: JSON.stringify(b) }),
+    listingCard: (id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/listings/${encodeURIComponent(id)}`, null),
+    listingEdit: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/listings/${encodeURIComponent(id)}`, t,
+        { method: "PATCH", body: JSON.stringify(b) }),
+    // ── uploads (presign → PUT bytes → reference the key) ────────────
+    uploadSign: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/uploads/sign", t,
+        { method: "POST", body: JSON.stringify(b) }),
+    uploadPut: (url: string, headers: Record<string, string>, bytes: Blob | File) =>
+      api.uploadPut(url, headers, bytes),
+    // ── deals ────────────────────────────────────────────────────────
+    dealPreview: (dealId: string) =>
+      api.requestAs<Baz>(`/v1/bazar/d/${encodeURIComponent(dealId)}/preview`, null),
+    dealOpen: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/deals", t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealsInbox: (t: string, state?: string) =>
+      api.requestAs<Baz>(`/v1/bazar/deals${qs({ state })}`, t),
+    dealRoom: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}`, t),
+    dealTerms: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/terms`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealAgree: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/agree`, t,
+        { method: "POST", body: "{}" }),
+    dealProof: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/proof`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealShipment: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/shipment`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealDeliverDigital: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/deliver-digital`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealConfirm: (t: string, id: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/confirm`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealCancel: (t: string, id: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/cancel`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealMessage: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/messages`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    dealVerifyChain: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/verify-chain`, t),
+    dealEvidence: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/evidence`, t),
+    dealDispute: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/deals/${encodeURIComponent(id)}/dispute`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    // ── disputes & appeals ───────────────────────────────────────────
+    disputeRoom: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/disputes/${encodeURIComponent(id)}`, t),
+    disputeAppeal: (t: string, id: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/disputes/${encodeURIComponent(id)}/appeal`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    // ── realms ───────────────────────────────────────────────────────
+    realmPage: (slug: string) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}`, null),
+    realmFound: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/realms", t,
+        { method: "POST", body: JSON.stringify(b) }),
+    realmRules: (t: string, slug: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/rules`, t,
+        { method: "PATCH", body: JSON.stringify(b) }),
+    realmBranding: (t: string, slug: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/branding`, t,
+        { method: "PATCH", body: JSON.stringify(b) }),
+    realmArmFees: (t: string, slug: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/fees/arm`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    realmDashboard: (t: string, slug: string) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/dashboard`, t),
+    realmMembers: (t: string, slug: string, p: Record<string, string | number | undefined> = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/members${qs(p)}`, t),
+    realmMemberAction: (t: string, slug: string, heraldId: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/members/${encodeURIComponent(heraldId)}/action`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    realmDisputes: (t: string, slug: string, p: Record<string, string | number | undefined> = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/disputes${qs(p)}`, t),
+    realmMintWidget: (t: string, slug: string, b: Any = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/realms/${encodeURIComponent(slug)}/widgets`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    badgePayload: (embedKey: string) =>
+      api.requestAs<Baz>(`/v1/bazar/w/${encodeURIComponent(embedKey)}`, null),
+    // ── settings & telemetry ─────────────────────────────────────────
+    notifPrefs: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/settings/notifications", t,
+        { method: "PUT", body: JSON.stringify(b) }),
+    telemetry: (b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/telemetry", null,
+        { method: "POST", body: JSON.stringify(b) }),
+    // ── sentinel console (sentinel-gated) ────────────────────────────
+    sentinelRealms: (t: string) =>
+      api.requestAs<Baz>("/v1/bazar/sentinel/realms", t),
+    sentinelTreasury: (t: string) =>
+      api.requestAs<Baz>("/v1/bazar/sentinel/treasury", t),
+    sentinelWards: (t: string) =>
+      api.requestAs<Baz>("/v1/bazar/sentinel/wards", t),
+    sentinelFlags: (t: string, p: Record<string, string | number | undefined> = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/sentinel/flags${qs(p)}`, t),
+    sentinelFlag: (t: string, id: string) =>
+      api.requestAs<Baz>(`/v1/bazar/sentinel/flags/${encodeURIComponent(id)}`, t),
+    sentinelFlagAction: (t: string, id: string, b: Any) =>
+      api.requestAs<Baz>(`/v1/bazar/sentinel/moderation/${encodeURIComponent(id)}/action`, t,
+        { method: "POST", body: JSON.stringify(b) }),
+    // ── meta ─────────────────────────────────────────────────────────
+    schemaReport: () => api.requestAs<Baz>("/v1/bazar/meta/schema-report", null),
+    engineHealth: () => api.requestAs<Baz>("/v1/bazar/meta/engine", null),
   },
 };
 

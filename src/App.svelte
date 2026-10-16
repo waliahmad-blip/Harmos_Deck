@@ -34,7 +34,7 @@
   import CustodianModule from "./routes/CustodianModule.svelte";
   import HeraldModule from "./routes/HeraldModule.svelte";
   import AgoraModule from "./routes/AgoraModule.svelte";
-  import BazarModule from "./routes/BazarModule.svelte";
+  import BazarApp from "./routes/bazar/BazarApp.svelte";
   import Codex from "./routes/Codex.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
@@ -75,6 +75,11 @@
   }
 
   const page = $derived.by(() => {
+    // DROP 5: the Bazar is a floor, not a page — every /bazar/* sub-path
+    // routes into BazarApp, which owns the twenty-six-screen sub-router.
+    if (route.path === "/bazar" || route.path.startsWith("/bazar/")) {
+      return "bazar";
+    }
     switch (route.path) {
       case "/cockpit":  return "cockpit";
       case "/auth":     return "auth";
@@ -145,7 +150,7 @@
     {:else if page === "agora"}
       <AgoraModule />
     {:else if page === "bazar"}
-      <BazarModule />
+      <BazarApp />
     {:else if page === "codex"}
       <Codex />
     {/if}

@@ -118,9 +118,25 @@ card on the Landing page orbit. The address is `#/bazar`.
 5. **Where to see results:** every deal, ruling, and flag has a receipt page; your
    herald profile shows your Verdict score and history.
 
-Right now the Bazar engine is fully live behind the gateway (44 routes) while the
-trading-floor screens are being built — the teaser gate at `#/bazar` says exactly
-that, honestly.
+The trading floor is open: twenty-six screens behind `#/bazar`, all talking to
+the live engine (51 routes). The floor is organized into planes:
+
+- **THE SQUARE** (`#/bazar`) — browse and search every listing, post your own.
+  Public: no passport needed to look.
+- **MY DESK** (`#/bazar/deals`) — your passport, your deal inbox (buying and
+  selling), settings. Deal rooms carry terms, payment proofs, shipment tracking,
+  the hash chain, and the dispute door.
+- **COURT** (`#/bazar/court`) — your disputes as buyer, seller, or realm owner;
+  appeals go to the Synod bench, eight wards on blind ballots.
+- **REALM consoles** (`#/bazar/realm/<name>/…`) — found a realm, then run it:
+  dashboard, roster and moderation, rules, branding, dispute monitor, embed
+  widgets.
+- **SENTINEL** (`#/bazar/sentinel`) — the flags cabinet and treasury projection.
+  This plane answers to the sentinel role; everyone else sees the door, not the
+  files — that is the plane working, not breaking.
+
+To act (not just look), tap **ENTER THE BAZAR**: one phone number, one WhatsApp
+code, and your herald passport lives on that device for thirty days.
 
 ---
 

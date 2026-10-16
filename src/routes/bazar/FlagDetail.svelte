@@ -1,0 +1,180 @@
+<script lang="ts">
+  // ═════════════════════════════════════════════════════════════════════
+  // FlagDetail — one file, and the one hammer (26/26)
+  // #/bazar/sentinel/flags/:id — the full flag plus resolution. Acting
+  // resolves EXACTLY once (open → dismissed|acted; no reopen path in the
+  // service, none here). The hammer routes to real access mechanics —
+  // passport suspension, roster closure — never to a Verdict.
+  // ═════════════════════════════════════════════════════════════════════
+  import { onMount } from "svelte";
+  import { gateway } from "../../lib/api";
+  import { go } from "../../lib/router.svelte";
+  import { bzToken, fmtTs, shortHash, errLine, FLAG_SEVERITY_COLORS }
+    from "../../lib/bazar.svelte";
+
+  let { id }: { id: string } = $props();
+
+  let flag = $state<Record<string, any> | null>(null);
+  let err = $state("");
+  let denied = $state(false);
+  let loading = $state(true);
+  let reason = $state("");
+  let busy = $state(false);
+  let actErr = $state("");
+  let actOk = $state("");
+  let confirmAction = $state("");
+
+  const isOpen = $derived(flag?.status === "open");
+
+  onMount(async () => {
+    const t = bzToken();
+    if (!t) { go("/bazar/enter"); return; }
+    try {
+      const res = await gateway.bazar.sentinelFlag(t, id);
+      flag = res.flag ?? res;
+    } catch (e) {
+      err = errLine(e);
+      denied = (e as { status?: number }).status === 403;
+    } finally {
+      loading = false;
+    }
+  });
+
+  async function resolve(action: "dismiss" | "act"): Promise<void> {
+    const t = bzToken(); if (!t) { go("/bazar/enter"); return; }
+    busy = true; actErr = ""; actOk = "";
+    try {
+      await gateway.bazar.sentinelFlagAction(t, id,
+        { action, reason: reason.trim() });
+      actOk = action === "dismiss"
+        ? "DISMISSED — on the record, with your reason."
+        : "ACTED — the hammer fell where the file said. Resolved exactly once.";
+      confirmAction = "";
+      const res = await gateway.bazar.sentinelFlag(t, id);
+      flag = res.flag ?? res;
+    } catch (e) {
+      actErr = errLine(e);
+    } finally {
+      busy = false;
+    }
+  }
+</script>
+
+{#if loading}
+  <div class="bz-empty">PULLING THE FILE…</div>
+{:else if err}
+  <div class="bz-panel">
+    <div class="bz-err">{#if denied}<b>SENTINEL-ONLY FILE.</b> {/if}{err}</div>
+    <button class="bz-btn ghost" onclick={() => go("/bazar/sentinel/flags")}>BACK TO THE CABINET</button>
+  </div>
+{:else if flag}
+  <div class="fd-grid">
+    <section class="bz-panel">
+      <div class="bz-spread">
+        <span class="bz-state-chip"
+              style="color:{FLAG_SEVERITY_COLORS[flag.severity] ?? 'var(--dim)'}">
+          {String(flag.severity ?? "").toUpperCase()} SEVERITY
+        </span>
+        <span class="bz-state-chip"
+              style="color:{isOpen ? 'var(--amber)' : 'var(--seal)'}">
+          {String(flag.status ?? "").toUpperCase()}
+        </span>
+      </div>
+      <h2 class="bz-title bz-mt" style="font-size:17px">
+        {String(flag.category ?? "").replace(/_/g, " ").toUpperCase()}
+      </h2>
+      {#if flag.summary}<p class="fd-summary">{flag.summary}</p>{/if}
+
+      <dl class="bz-mt">
+        <div class="bz-kv"><dt>FLAG</dt><dd class="bz-hash">{flag.flag_id}</dd></div>
+        <div class="bz-kv"><dt>SUBJECT HERALD</dt>
+          <dd>{#if flag?.herald_id}<button class="fd-link" onclick={() => go(`/bazar/herald/${flag?.herald_id}`)}>{flag?.herald_id}</button>{:else}PLATFORM-SCOPED{/if}</dd></div>
+        <div class="bz-kv"><dt>REALM</dt><dd>{flag.realm_id ?? "platform-wide"}</dd></div>
+        <div class="bz-kv"><dt>RAISED BY</dt><dd>{flag.raised_by ?? "the ward layer"}</dd></div>
+        <div class="bz-kv"><dt>DEDUPE KEY</dt><dd class="bz-hash">{shortHash(flag.dedupe_key, 14)}</dd></div>
+        <div class="bz-kv"><dt>RAISED</dt><dd>{fmtTs(flag.created_at)}</dd></div>
+        <div class="bz-kv"><dt>LAST TOUCHED</dt><dd>{fmtTs(flag.updated_at)}</dd></div>
+      </dl>
+
+      {#if flag.evidence?.length}
+        <span class="bz-label">STRUCTURED EVIDENCE — REFS, NOT ACCUSATIONS</span>
+        <div class="fd-ev">
+          {#each flag.evidence as ev, i (i)}
+            <div class="fd-ev-row">
+              <span class="bz-chip">{String(ev.kind ?? "ref").toUpperCase()}</span>
+              <span class="bz-hash">{shortHash(ev.ref ?? ev.hash ?? "", 18)}</span>
+              {#if ev.at}<span class="bz-dim" style="font-size:10px">{fmtTs(ev.at)}</span>{/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
+
+      {#if !isOpen}
+        <hr class="bz-hr" />
+        <span class="bz-label">RESOLUTION — WRITTEN ONCE, FINAL</span>
+        <dl>
+          <div class="bz-kv"><dt>RESOLVED AS</dt><dd>{String(flag.status).toUpperCase()}</dd></div>
+          <div class="bz-kv"><dt>BY</dt><dd>{flag.resolved_by ?? "—"}</dd></div>
+          <div class="bz-kv"><dt>AT</dt><dd>{fmtTs(flag.resolved_at)}</dd></div>
+          <div class="bz-kv"><dt>REASON</dt><dd>{flag.resolution_reason ?? "—"}</dd></div>
+        </dl>
+      {/if}
+    </section>
+
+    {#if isOpen}
+      <section class="bz-panel fd-hammer">
+        <h3 class="bz-title" style="font-size:12px; color:var(--alert)">THE ONE HAMMER</h3>
+        <p class="fd-p">Resolving writes once and never reopens. <b>Dismiss</b> says
+          the record does not support the file. <b>Act</b> routes to real access
+          mechanics — suspension, roster closure — never to a Verdict.</p>
+
+        <label class="bz-label" for="fd-reason">PUBLIC REASON — REQUIRED, SEALED</label>
+        <textarea id="fd-reason" class="bz-textarea" maxlength="500"
+                  placeholder="Why, in plain words. This goes on the permanent record."
+                  bind:value={reason}></textarea>
+
+        {#if !confirmAction}
+          <div class="bz-row bz-mt">
+            <button class="bz-btn ghost" disabled={!reason.trim()}
+                    onclick={() => (confirmAction = "dismiss")}>DISMISS THE FILE</button>
+            <button class="bz-btn danger" disabled={!reason.trim()}
+                    onclick={() => (confirmAction = "act")}>ACT ON IT</button>
+          </div>
+        {:else}
+          <div class="bz-err bz-mt">
+            {confirmAction === "act"
+              ? "ACT — route this file to real access mechanics? There is no reopen."
+              : "DISMISS — close this file as unsupported? There is no reopen."}
+            <div class="bz-row" style="margin-top:10px">
+              <button class="bz-btn danger" onclick={() => resolve(confirmAction as "act" | "dismiss")}
+                      disabled={busy}>
+                {busy ? "RESOLVING…" : "YES — RESOLVE IT"}
+              </button>
+              <button class="bz-btn ghost" onclick={() => (confirmAction = "")} disabled={busy}>STAND DOWN</button>
+            </div>
+          </div>
+        {/if}
+
+        {#if actOk}<div class="bz-ok">{actOk}</div>{/if}
+        {#if actErr}<div class="bz-err">{actErr}</div>{/if}
+      </section>
+    {/if}
+  </div>
+{/if}
+
+<style>
+  .fd-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 900px) { .fd-grid { grid-template-columns: 1fr; } }
+  .fd-summary { font-size: 13px; line-height: 1.7; color: var(--ink); margin: 8px 0 0; }
+  .fd-link {
+    background: none; border: none; padding: 0; cursor: pointer;
+    color: var(--harmos); font-family: ui-monospace, monospace; font-size: 11px;
+  }
+  .fd-ev { display: flex; flex-direction: column; gap: 6px; }
+  .fd-ev-row {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  }
+  .fd-hammer { border-color: rgba(255, 92, 92, 0.3); position: sticky; top: 84px; }
+  .fd-p { font-size: 12px; color: var(--ink); line-height: 1.7; margin: 8px 0 6px; }
+</style>
