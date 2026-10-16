@@ -1254,6 +1254,9 @@ export const gateway = {
     notifPrefs: (t: string, b: Any) =>
       api.requestAs<Baz>("/v1/bazar/settings/notifications", t,
         { method: "PUT", body: JSON.stringify(b) }),
+    // Drop 6: the herald's own signal log (the sealed outbox)
+    notifications: (t: string, p: Record<string, string | number | undefined> = {}) =>
+      api.requestAs<Baz>(`/v1/bazar/notifications${qs(p)}`, t),
     telemetry: (b: Any) =>
       api.requestAs<Baz>("/v1/bazar/telemetry", null,
         { method: "POST", body: JSON.stringify(b) }),

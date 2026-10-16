@@ -119,13 +119,17 @@ card on the Landing page orbit. The address is `#/bazar`.
    herald profile shows your Verdict score and history.
 
 The trading floor is open: twenty-six screens behind `#/bazar`, all talking to
-the live engine (51 routes). The floor is organized into planes:
+the live engine (52 routes). The floor is organized into planes:
 
 - **THE SQUARE** (`#/bazar`) — browse and search every listing, post your own.
   Public: no passport needed to look.
 - **MY DESK** (`#/bazar/deals`) — your passport, your deal inbox (buying and
-  selling), settings. Deal rooms carry terms, payment proofs, shipment tracking,
-  the hash chain, and the dispute door.
+  selling), settings, and your **signal log**: every deal signal the engine
+  sent you (or deliberately withheld — quiet hours, your own mute, the hourly
+  cap), sealed into a tamper-evident chain you can audit. While the pilot runs,
+  signals are echoed in the log and honestly marked **ECHO**; the live WhatsApp
+  channel arms the day its keys land. Deal rooms carry terms, payment proofs,
+  shipment tracking, the hash chain, and the dispute door.
 - **COURT** (`#/bazar/court`) — your disputes as buyer, seller, or realm owner;
   appeals go to the Synod bench, eight wards on blind ballots.
 - **REALM consoles** (`#/bazar/realm/<name>/…`) — found a realm, then run it:
