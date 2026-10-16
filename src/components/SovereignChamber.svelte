@@ -398,10 +398,15 @@
     border: 1px solid rgba(0,229,255,0.08); animation: ring-pulse 4s ease-in-out infinite; }
   @keyframes ring-pulse { 50% { transform: scale(1.06); opacity: 0.6; } }
 
-  /* ═══ Five Ward Theater ════════════════════════════════════════════ */
-  .ward-theater { position: relative; display: flex; align-items: center; justify-content: center; min-height: 110px; margin: 8px 0; z-index: 7; }
-  .ward-arc { display: flex; align-items: flex-end; gap: 18px; }
-  .ward-seat { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px; border-radius: 10px;
+  /* ═══ Five Ward Theater — Council Cards ════════════════════════════
+     Fix: ward names are wider than the old seats, so long labels
+     (COMPLIANCE) spilled sideways across neighbouring glyphs. Each seat
+     is now a card wide enough to hold its own name, the accent bar
+     underlines the whole card, and the arc wraps on narrow screens.
+     All entrance/lit transitions, delays, and per-seat glows unchanged. */
+  .ward-theater { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 110px; margin: 8px 0; z-index: 7; }
+  .ward-arc { display: flex; align-items: flex-end; justify-content: center; gap: 18px; flex-wrap: wrap; }
+  .ward-seat { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 92px; padding: 12px 10px 10px; border-radius: 10px;
     border: 1px solid rgba(122,160,210,0.08); background: rgba(3,5,7,0.4); transition: all 0.45s cubic-bezier(0.22,1,0.36,1);
     opacity: 0.35; transform: translateY(6px); }
   .ward-seat.lit { opacity: 1; transform: translateY(0);
@@ -412,11 +417,14 @@
   .ward-seat.lit:nth-child(5) { border-color: rgba(74,239,247,0.40); box-shadow: 0 0 24px rgba(74,239,247,0.10); }
   .seat-glyph { font-size: 18px; line-height: 1; filter: grayscale(0.6); transition: filter 0.4s; }
   .ward-seat.lit .seat-glyph { filter: none; }
-  .seat-label { font-size: 7.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
-  .seat-bar { width: 28px; height: 2px; border-radius: 1px; opacity: 0; transition: opacity 0.4s; }
+  .seat-label { font-size: 7.5px; letter-spacing: 0.18em; color: var(--ink-faint); white-space: nowrap; transition: color 0.4s; }
+  .ward-seat.lit .seat-label { color: var(--ink-dim); }
+  .seat-bar { width: 100%; height: 2px; border-radius: 1px; opacity: 0; transition: opacity 0.4s; }
   .ward-seat.lit .seat-bar { opacity: 1; }
 
-  .hex-progress { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 6; }
+  .hex-progress { pointer-events: none; }  /* Council Cards: progress hex now sits in flow below the ward row —
+     absolutely centering it over a wrapping card grid made it overlap seats on phone. */
+  .hex-progress svg { width: 40px; height: 40px; display: block; }
 
   /* ═══ Edict Card ═══════════════════════════════════════════════════ */
   .edict-card { position: relative; padding: 14px 18px; margin: 6px 0; border-radius: 10px; z-index: 8;
@@ -487,8 +495,11 @@
   @media (max-width: 720px) {
     .chamber { padding: 14px 14px; gap: 10px; min-height: auto; }
     .realm-thumb { display: none; }
-    .ward-arc { gap: 10px; }
-    .ward-seat { padding: 7px 5px; }
+    /* Council Cards on phone: two centered rows (3 + 2), cards share
+       the row evenly, names stay inside their own card. */
+    .ward-arc { gap: 8px; }
+    .ward-seat { flex: 1 1 28%; min-width: 84px; max-width: 120px; padding: 9px 6px 8px; }
+    .seat-glyph { font-size: 16px; }
     .edict-content { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: reduce) {
