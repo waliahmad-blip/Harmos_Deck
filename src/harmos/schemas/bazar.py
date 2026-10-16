@@ -31,12 +31,31 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 E164_RE = re.compile(r"^\+[1-9]\d{7,14}$")
 HERALD_ID_RE = re.compile(r"^HLD-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z]{2}$")
 CURRENCIES = {
+    # 20 fiat — ISO-4217 (PKR locked in by founder decree, phase 17)
     "USD", "EUR", "GBP", "PKR", "AED", "SAR", "INR", "BDT", "TRY", "NGN",
     "BRL", "JPY", "KRW", "CAD", "AUD", "CHF", "CNY", "EGP", "MYR", "IDR",
-    "USDT", "USDC", "BTC", "ETH",
+    # 10 crypto tokens — ticker symbols, not ISO codes
+    "USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "TRX",
 }
-PAYMENT_METHODS = {"wise", "crypto", "paypal", "bank", "other"}
-LISTING_TYPES = {"physical", "digital"}
+PAYMENT_METHODS = {
+    # Unified 17-rail global set (phase 17). Harmos never touches money —
+    # these are labels the parties agree on, sealed into the deal terms.
+    "bank_transfer", "cash", "card", "paypal", "wise", "payoneer",
+    "crypto", "jazzcash", "easypaisa", "upi", "alipay", "wechat_pay",
+    "venmo", "zelle", "revolut", "western_union", "other",
+}
+# Legacy spellings accepted at the boundary and normalised to the canonical
+# rail above, so sealed history ("bank") stays readable while new writes use
+# the unified vocabulary. The chain is never rewritten — aliases only shape
+# NEW input.
+_METHOD_ALIASES = {
+    "bank": "bank_transfer",
+    "wire": "bank_transfer",
+    "bank-wire": "bank_transfer",
+    "westernunion": "western_union",
+    "wechat": "wechat_pay",
+}
+LISTING_TYPES = {"physical", "digital", "service"}
 REALM_TYPES = {"p2p", "b2c", "b2b"}
 DISPUTE_REASONS = {
     "not_received", "not_as_described", "payment_missing", "dead_payload",
@@ -53,6 +72,78 @@ def _norm_currency(v: str) -> str:
     if v not in CURRENCIES:
         raise ValueError(f"unsupported currency: {v}")
     return v
+
+
+def _norm_method(v: str) -> str:
+    """Normalise a payment rail label against the unified 17-method set."""
+    v = v.strip().lower().replace(" ", "_")
+    v = _METHOD_ALIASES.get(v, v)
+    if v not in PAYMENT_METHODS:
+        raise ValueError(f"unknown payment method: {v}")
+    return v
+
+
+# Country display names → ISO-3166 alpha-2. The column is String(2), so the
+# boundary translates names; unknown names are rejected with a clear error
+# instead of being truncated into a lie. OFAC-blocked names resolve to their
+# blocked code and are refused by the same ``region_not_supported`` path.
+COUNTRY_NAME_TO_ISO = {
+    "AFGHANISTAN": "AF", "ALBANIA": "AL", "ALGERIA": "DZ", "ARGENTINA": "AR",
+    "ARMENIA": "AM", "AUSTRALIA": "AU", "AUSTRIA": "AT", "AZERBAIJAN": "AZ",
+    "BAHRAIN": "BH", "BANGLADESH": "BD", "BELARUS": "BY", "BELGIUM": "BE",
+    "BOLIVIA": "BO", "BOSNIA": "BA", "BOSNIA AND HERZEGOVINA": "BA",
+    "BRAZIL": "BR", "BRUNEI": "BN", "BULGARIA": "BG", "CAMBODIA": "KH",
+    "CAMEROON": "CM", "CANADA": "CA", "CHILE": "CL", "CHINA": "CN",
+    "COLOMBIA": "CO", "COSTA RICA": "CR", "CROATIA": "HR", "CUBA": "CU",
+    "CYPRUS": "CY", "CZECHIA": "CZ", "CZECH REPUBLIC": "CZ",
+    "DENMARK": "DK", "DOMINICAN REPUBLIC": "DO", "ECUADOR": "EC",
+    "EGYPT": "EG", "EL SALVADOR": "SV", "ESTONIA": "EE", "ETHIOPIA": "ET",
+    "FINLAND": "FI", "FRANCE": "FR", "GEORGIA": "GE", "GERMANY": "DE",
+    "GHANA": "GH", "GREECE": "GR", "GUATEMALA": "GT", "HONDURAS": "HN",
+    "HONG KONG": "HK", "HUNGARY": "HU", "ICELAND": "IS", "INDIA": "IN",
+    "INDONESIA": "ID", "IRAN": "IR", "IRAQ": "IQ", "IRELAND": "IE",
+    "ISRAEL": "IL", "ITALY": "IT", "JAMAICA": "JM", "JAPAN": "JP",
+    "JORDAN": "JO", "KAZAKHSTAN": "KZ", "KENYA": "KE", "KUWAIT": "KW",
+    "KYRGYZSTAN": "KG", "LAOS": "LA", "LATVIA": "LV", "LEBANON": "LB",
+    "LIBYA": "LY", "LITHUANIA": "LT", "LUXEMBOURG": "LU", "MALAYSIA": "MY",
+    "MALDIVES": "MV", "MEXICO": "MX", "MOROCCO": "MA", "MOZAMBIQUE": "MZ",
+    "MYANMAR": "MM", "NEPAL": "NP", "NETHERLANDS": "NL", "NEW ZEALAND": "NZ",
+    "NIGERIA": "NG", "NORTH KOREA": "KP", "NORTH MACEDONIA": "MK",
+    "NORWAY": "NO", "OMAN": "OM", "PAKISTAN": "PK", "PALESTINE": "PS",
+    "PANAMA": "PA", "PARAGUAY": "PY", "PERU": "PE", "PHILIPPINES": "PH",
+    "POLAND": "PL", "PORTUGAL": "PT", "QATAR": "QA", "ROMANIA": "RO",
+    "RUSSIA": "RU", "RUSSIAN FEDERATION": "RU", "SAUDI ARABIA": "SA",
+    "SENEGAL": "SN", "SERBIA": "RS", "SINGAPORE": "SG", "SLOVAKIA": "SK",
+    "SLOVENIA": "SI", "SOMALIA": "SO", "SOUTH AFRICA": "ZA",
+    "SOUTH KOREA": "KR", "KOREA": "KR", "SPAIN": "ES", "SRI LANKA": "LK",
+    "SUDAN": "SD", "SWEDEN": "SE", "SWITZERLAND": "CH", "SYRIA": "SY",
+    "TAIWAN": "TW", "TAJIKISTAN": "TJ", "TANZANIA": "TZ", "THAILAND": "TH",
+    "TUNISIA": "TN", "TURKEY": "TR", "TURKIYE": "TR", "TURKMENISTAN": "TM",
+    "UGANDA": "UG", "UKRAINE": "UA", "UNITED ARAB EMIRATES": "AE",
+    "UAE": "AE", "UNITED KINGDOM": "GB", "UK": "GB", "GREAT BRITAIN": "GB",
+    "UNITED STATES": "US", "USA": "US", "US": "US", "AMERICA": "US",
+    "URUGUAY": "UY", "UZBEKISTAN": "UZ", "VENEZUELA": "VE",
+    "VIETNAM": "VN", "VIET NAM": "VN", "YEMEN": "YE", "ZAMBIA": "ZM",
+    "ZIMBABWE": "ZW",
+}
+
+
+def _norm_country(v: str) -> str:
+    """Accept an ISO-3166 alpha-2 code OR a common country display name;
+    always return the alpha-2 code. OFAC-blocked regions refused either way."""
+    v = (v or "").strip()
+    if not v:
+        return "XX"
+    if len(v) == 2 and v.isalpha():
+        code = v.upper()
+    else:
+        code = COUNTRY_NAME_TO_ISO.get(v.upper())
+        if code is None:
+            raise ValueError(
+                "unknown country — use an ISO-3166 alpha-2 code (e.g. PK)")
+    if code in OFAC_BLOCKED:
+        raise ValueError("region_not_supported")
+    return code
 
 
 # ------------------------------------------------------------------------------
@@ -181,10 +272,10 @@ class ListingCreateIn(BaseModel):
     title: str = Field(..., min_length=4, max_length=200)
     description: Optional[str] = Field(default=None, max_length=5000)
     category: Optional[str] = Field(default=None, max_length=64)
-    listing_type: Literal["physical", "digital"] = "physical"
+    listing_type: Literal["physical", "digital", "service"] = "physical"
     price: float = Field(..., gt=0)
     currency: str = "USD"
-    country: str = Field(default="XX", min_length=2, max_length=2)
+    country: str = Field(default="XX", min_length=2, max_length=56)
     city: Optional[str] = Field(default=None, max_length=128)
     ships_worldwide: bool = True
     inspection_hours: Optional[int] = Field(default=None, ge=24, le=720)
@@ -198,20 +289,34 @@ class ListingCreateIn(BaseModel):
     @field_validator("country")
     @classmethod
     def _country(cls, v: str) -> str:
-        v = v.strip().upper()
-        if v in OFAC_BLOCKED:
-            raise ValueError("region_not_supported")
-        return v
+        return _norm_country(v)
 
     @field_validator("accepted_methods")
     @classmethod
     def _methods(cls, v: Optional[List[str]]) -> Optional[List[str]]:
         if v is None:
             return v
-        bad = set(v) - PAYMENT_METHODS
-        if bad:
-            raise ValueError(f"unknown payment methods: {sorted(bad)}")
-        return sorted(set(v))
+        return sorted({_norm_method(m) for m in v})
+
+
+class PolishListingIn(BaseModel):
+    """POST /v1/bazar/listings/polish — paste raw marketplace text, receive
+    a reviewed draft. The model proposes; the seller disposes. Nothing in
+    the response is published or sealed until the seller submits the real
+    listing form."""
+    raw_text: str = Field(..., min_length=4, max_length=8000)
+
+
+class PolishListingOut(BaseModel):
+    """The reviewed-draft projection — fields the model proposed, plus the
+    model's own name so the UI labels the draft honestly."""
+    ok: bool = True
+    title: Optional[str] = None
+    description: Optional[str] = None
+    category: Optional[str] = None
+    listing_type: Optional[str] = None
+    model: str
+    polished_at: float
 
 
 class ListingUpdateIn(BaseModel):
@@ -228,6 +333,15 @@ class ListingUpdateIn(BaseModel):
     @classmethod
     def _cur(cls, v: Optional[str]) -> Optional[str]:
         return _norm_currency(v) if v else v
+
+    @field_validator("accepted_methods")
+    @classmethod
+    def _methods(cls, v: Optional[List[str]]) -> Optional[List[str]]:
+        # phase 17 deep-audit catch: PATCH seals edits into the manifest,
+        # so the edit boundary validates rails exactly like create does.
+        if v is None:
+            return v
+        return sorted({_norm_method(m) for m in v})
 
 
 class PhotoOut(BaseModel):
@@ -283,7 +397,7 @@ class ListingSearchIn(BaseModel):
     """GET /v1/bazar/listings query params."""
     q: Optional[str] = Field(default=None, max_length=200)
     category: Optional[str] = None
-    listing_type: Optional[Literal["physical", "digital"]] = None
+    listing_type: Optional[Literal["physical", "digital", "service"]] = None
     currency: Optional[str] = None
     min_price: Optional[float] = Field(default=None, ge=0)
     max_price: Optional[float] = Field(default=None, ge=0)
@@ -316,9 +430,7 @@ class DealOpenIn(BaseModel):
     @field_validator("payment_method")
     @classmethod
     def _method(cls, v: Optional[str]) -> Optional[str]:
-        if v is not None and v not in PAYMENT_METHODS:
-            raise ValueError(f"unknown payment method: {v}")
-        return v
+        return _norm_method(v) if v else v
 
 
 class DealTermsIn(BaseModel):
@@ -436,9 +548,7 @@ class PaymentProofIn(BaseModel):
     @field_validator("method")
     @classmethod
     def _method(cls, v: str) -> str:
-        if v not in PAYMENT_METHODS:
-            raise ValueError(f"unknown payment method: {v}")
-        return v
+        return _norm_method(v)
 
     @field_validator("currency")
     @classmethod
@@ -1008,6 +1118,7 @@ SCHEMA_REGISTRY: Dict[str, Dict[str, Optional[str]]] = {
     "POST   /v1/bazar/heralds/{herald_id}/vouch":   {"in": "VouchIn",             "out": "VouchOut"},
     "GET    /v1/bazar/listings":                    {"in": "ListingSearchIn",     "out": "ListingSearchOut"},
     "POST   /v1/bazar/listings":                    {"in": "ListingCreateIn",     "out": "ListingOut"},
+    "POST   /v1/bazar/listings/polish":             {"in": "PolishListingIn",     "out": "PolishListingOut"},
     "GET    /v1/bazar/listings/{listing_id}":       {"in": None,                  "out": "ListingOut"},
     "PATCH  /v1/bazar/listings/{listing_id}":       {"in": "ListingUpdateIn",     "out": "ListingOut"},
     "POST   /v1/bazar/uploads/sign":                {"in": "UploadUrlIn",         "out": "UploadUrlOut"},

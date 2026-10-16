@@ -46,7 +46,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
@@ -575,10 +575,213 @@ def wire_otp_sender() -> str:
     return mode
 
 
+# ==============================================================================
+# SECTION 5: LISTING POLISH — paste-flow drafting against the local model
+# ==============================================================================
+# Facebook removed the Groups API in April 2024, so listings cannot be
+# fetched from the group. What the seller CAN do is paste the raw post text;
+# this seam hands it to the local agent model (read from env at call time —
+# HARMOS_AGENT_OLLAMA / HARMOS_AGENT_MODEL, the same pair the agent router
+# honours) and returns a strict-JSON draft the seller reviews before any of
+# it touches a listing. The model never publishes; the human does.
+#
+# Honesty doctrine, same as every other seam: when the model is offline the
+# route answers 503 saying exactly that; when the model answers garbage the
+# route answers 502 saying exactly that. A draft is never fabricated
+# server-side, and the response always names the model that wrote it.
+
+_POLISH_TIMEOUT = 75.0           # seconds; a 24k-class draft is not instant
+_POLISH_RATE_LIMIT = 12          # drafts per herald …
+_POLISH_RATE_WINDOW = 3600.0     # … per rolling hour
+_POLISH_MAX_RAW_CHARS = 8000     # schema enforces; belt-and-suspenders here
+
+# Mirrors the frontend's LISTING_CATEGORIES so the model's pick lands on a
+# real shelf; anything outside the set becomes None, never a new category.
+POLISH_CATEGORIES = {
+    "electronics", "fashion", "home", "vehicles",
+    "digital", "services", "collectibles", "other",
+}
+
+_POLISH_SYSTEM = (
+    "You are the Harmos Bazar listing scribe. Rewrite raw marketplace post "
+    "text into one clean, honest listing draft. Hard rules: never invent "
+    "specifications, condition, warranty, accessories, or history that the "
+    "source text does not state; never inflate claims; keep numbers exactly "
+    "as given; write in the seller's own language. Answer with STRICT JSON "
+    "only — no prose, no markdown fences — shaped exactly as: "
+    "{\"title\": string (max 80 chars), \"description\": string (max 2000 "
+    "chars), \"category\": one of [electronics, fashion, home, vehicles, "
+    "digital, services, collectibles, other] or null, \"listing_type\": one "
+    "of [physical, digital, service] or null}."
+)
+
+
+class PolishError(Exception):
+    """The polish seam's honest refusal. Carries ``http_status`` and
+    ``to_dict()`` so the router's error transporter ships it unchanged."""
+
+    def __init__(self, error: str, message: str, http_status: int = 503,
+                 context: Optional[Dict[str, Any]] = None):
+        super().__init__(message)
+        self.error = error
+        self.message = message
+        self.http_status = http_status
+        self.context = context or {}
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"ok": False, "error": self.error, "message": self.message,
+                "context": self.context}
+
+
+def polish_config() -> Dict[str, str]:
+    """Read the agent-model env pair AT CALL TIME. Key Day doctrine: env is
+    the switch, never the code — and no model name is ever hardcoded here."""
+    return {
+        "ollama_base": (_env("HARMOS_AGENT_OLLAMA")
+                        or "http://127.0.0.1:11434"),
+        "model": (_env("HARMOS_AGENT_MODEL") or "harmos:latest"),
+    }
+
+
+_POLISH_CALLS: Dict[str, List[float]] = {}
+
+
+def polish_rate_check(herald_id: str) -> None:
+    """Per-herald sliding window: 12 drafts/hour. Drafting burns real model
+    time; the cap keeps one herald from hogging the local GPU, and pruning
+    keeps the map from growing stale keys forever."""
+    now = time.time()
+    horizon = now - _POLISH_RATE_WINDOW
+    stale = [k for k, v in _POLISH_CALLS.items()
+             if not v or v[-1] < horizon]
+    for k in stale:
+        _POLISH_CALLS.pop(k, None)
+    calls = [t for t in _POLISH_CALLS.get(herald_id, []) if t > horizon]
+    if len(calls) >= _POLISH_RATE_LIMIT:
+        retry = int(_POLISH_RATE_WINDOW - (now - calls[0])) + 1
+        raise PolishError(
+            "polish_rate_limited",
+            f"draft limit reached — try again in {retry}s",
+            http_status=429, context={"retry_after_s": retry})
+    calls.append(now)
+    _POLISH_CALLS[herald_id] = calls
+
+
+def _extract_json(text: str) -> Optional[Dict[str, Any]]:
+    """Pull the first JSON object out of a model answer, tolerating code
+    fences and chatter around it. Returns None when no object parses."""
+    text = (text or "").strip()
+    if not text:
+        return None
+    if text.startswith("```"):
+        text = re.sub(r"^```[a-zA-Z]*\s*", "", text)
+        text = re.sub(r"\s*```$", "", text).strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start < 0 or end <= start:
+        return None
+    try:
+        data = json.loads(text[start:end + 1])
+    except (ValueError, TypeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def validate_polish_payload(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Clamp the model's draft to listing-schema shape. Anything outside the
+    sealed vocabularies becomes None — the seller picks manually instead of
+    the draft smuggling a new word into the chain."""
+    title = str(data.get("title") or "").strip()[:200]
+    description = str(data.get("description") or "").strip()[:5000]
+    category = str(data.get("category") or "").strip().lower()
+    if category not in POLISH_CATEGORIES:
+        category = None  # type: ignore[assignment]
+    listing_type = str(data.get("listing_type") or "").strip().lower()
+    if listing_type not in ("physical", "digital", "service"):
+        listing_type = None  # type: ignore[assignment]
+    if not title and not description:
+        raise PolishError(
+            "polish_empty_draft",
+            "the model answered, but the draft was empty — paste again "
+            "or write the listing directly",
+            http_status=502)
+    return {"title": title or None, "description": description or None,
+            "category": category, "listing_type": listing_type}
+
+
+async def polish_listing_draft(herald_id: str,
+                               raw_text: str) -> Dict[str, Any]:
+    """One paste → one reviewed draft. Rate-limited per herald, strict-JSON
+    validated, model named in the response. Raises PolishError for every
+    honest failure mode; never fabricates a draft."""
+    polish_rate_check(herald_id)
+    cfg = polish_config()
+    raw = (raw_text or "").strip()[:_POLISH_MAX_RAW_CHARS]
+    if len(raw) < 4:
+        raise PolishError("polish_nothing_to_do",
+                          "paste the listing text first", http_status=422)
+
+    base = {"model": cfg["model"], "stream": False,
+            "messages": [{"role": "system", "content": _POLISH_SYSTEM},
+                         {"role": "user", "content": raw}]}
+    try:
+        async with httpx.AsyncClient(timeout=_POLISH_TIMEOUT) as client:
+            # Same think-flag dance as the agent router: ask for a direct
+            # answer; a model that rejects `think` gets one retry without it.
+            r = None
+            for payload in ({**base, "think": False}, base):
+                r = await client.post(f"{cfg['ollama_base']}/api/chat",
+                                      json=payload)
+                if r.status_code == 400 and "think" in r.text.lower() \
+                        and payload is not base:
+                    continue
+                break
+    except (httpx.ConnectError, httpx.TimeoutException) as exc:
+        raise PolishError(
+            "polish_model_offline",
+            f"the drafting model is unreachable at {cfg['ollama_base']} — "
+            "the listing form still works; write it directly or retry "
+            "when the model host is up",
+            context={"model": cfg["model"], "detail": str(exc)[:200]}
+        ) from exc
+
+    assert r is not None
+    if r.status_code != 200:
+        raise PolishError(
+            "polish_model_error",
+            f"the drafting model answered HTTP {r.status_code} — no draft "
+            "was produced",
+            http_status=502,
+            context={"model": cfg["model"], "body": r.text[:200]})
+
+    try:
+        payload = r.json()
+    except ValueError as exc:
+        raise PolishError("polish_model_error",
+                          "the drafting model returned a non-JSON envelope",
+                          http_status=502,
+                          context={"model": cfg["model"]}) from exc
+    content = str((payload.get("message") or {}).get("content") or "")
+    data = _extract_json(content)
+    if data is None:
+        raise PolishError(
+            "polish_bad_draft",
+            "the model answered but not as a draft — nothing was filled in",
+            http_status=502,
+            context={"model": cfg["model"], "head": content[:120]})
+
+    draft = validate_polish_payload(data)
+    draft["model"] = cfg["model"]
+    draft["polished_at"] = time.time()
+    draft["ok"] = True
+    return draft
+
+
 __all__ = [
     "IntegrationConfigError", "WhatsAppDeliveryError",
     "WhatsAppCloudSender", "R2Presigner", "DevUploadSigner",
     "PresignedUpload", "build_otp_sender", "build_upload_signer",
     "dev_upload_store", "integration_status",
     "whatsapp_credentials", "r2_credentials",
+    "PolishError", "POLISH_CATEGORIES", "polish_config",
+    "polish_rate_check", "validate_polish_payload", "polish_listing_draft",
 ]

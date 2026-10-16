@@ -59,6 +59,7 @@ Endpoints (48 registry + 4 seam/meta):
   ── Listings ─────────────────────────────────────────────────────────
   GET    /bazar/listings                       search the square (public)
   POST   /bazar/listings                       post + publish a listing
+  POST   /bazar/listings/polish                AI draft from pasted text
   GET    /bazar/listings/{listing_id}          listing card (public)
   PATCH  /bazar/listings/{listing_id}          edit (re-seals manifest)
   ── Uploads ──────────────────────────────────────────────────────────
@@ -143,6 +144,7 @@ from harmos.schemas.bazar import (
     OtpRequestIn,
     OtpVerifyIn,
     PaymentProofIn,
+    PolishListingIn,
     RealmCreateIn,
     RealmRulesIn,
     ShipmentIn,
@@ -165,9 +167,11 @@ from harmos.services.bazar_engine import bazar_engine
 from harmos.services.bazar_flags import BazarFlagError, flag_service
 from harmos.services.bazar_integrations import (
     IntegrationConfigError,
+    PolishError,
     build_upload_signer,
     dev_upload_store,
     integration_status,
+    polish_listing_draft,
     wire_otp_sender,
 )
 from harmos.services.bazar_realm import (
@@ -225,6 +229,7 @@ _SERVICE_ERRORS = (
     BazarRealmError,
     BazarFlagError,
     IntegrationConfigError,
+    PolishError,
 )
 
 
@@ -597,6 +602,28 @@ async def create_listing(
         accepted_methods=body.accepted_methods)
     listing = await listing_service.publish(listing.listing_id, herald)
     return listing.to_dict()
+
+
+# NOTE: declared BEFORE /listings/{listing_id} so "polish" can never be
+# captured as a path parameter by the card route.
+@router.post("/listings/polish", summary="Polish a pasted draft with AI",
+             response_description="A reviewable draft — nothing published.")
+async def polish_listing(
+    body: PolishListingIn,
+    auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
+) -> Dict[str, Any]:
+    """The Facebook-group paste flow (Groups API is gone — this is the
+    honest replacement). The seller pastes the raw post; the local agent
+    model (HARMOS_AGENT_OLLAMA / HARMOS_AGENT_MODEL, read at call time)
+    returns a strict-JSON draft; the seller reviews and edits it in the
+    form before anything is published. Rate-limited 12 drafts/herald/hour.
+    Offline model → 503 saying so; garbage answer → 502 saying so. The
+    response always names the model that wrote the draft."""
+    herald, _session = auth
+    try:
+        return await polish_listing_draft(herald.herald_id, body.raw_text)
+    except PolishError as exc:
+        raise _http(exc) from exc
 
 
 @router.get("/listings/{listing_id}", summary="Listing card",

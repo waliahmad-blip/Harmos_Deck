@@ -144,6 +144,7 @@ class HeraldStatus:
 class ListingType:
     PHYSICAL = "physical"  # tracking-anchored inspection window
     DIGITAL = "digital"    # sealed delivery: payload hash + timestamp
+    SERVICE = "service"    # fulfilled like digital (payload / inspection-only)
 
 
 class ListingStatus:

@@ -302,8 +302,14 @@ class FxProvider:
     caps and Tier-2 thresholds — never a price promise."""
 
     STATIC_USD_RATES: Dict[str, float] = {
+        # Static pilot table — labelled "static-pilot" in every snapshot and
+        # rendered as REFERENCE-only in the UI. Covers all 20 supported fiat;
+        # crypto tickers stay absent on purpose (no static rate is honest
+        # for a volatile token) and snapshot() returns USD=None for them.
         "USD": 1.0, "EUR": 0.92, "GBP": 0.79, "PKR": 278.0, "AED": 3.67,
         "INR": 83.2, "SAR": 3.75, "TRY": 34.1, "BDT": 119.5, "NGN": 1540.0,
+        "BRL": 5.4, "JPY": 150.0, "KRW": 1380.0, "CAD": 1.36, "AUD": 1.52,
+        "CHF": 0.88, "CNY": 7.2, "EGP": 48.5, "MYR": 4.5, "IDR": 16000.0,
     }
 
     def snapshot(self, price: float, currency: str) -> Dict[str, Any]:
@@ -352,8 +358,10 @@ class ListingService:
         currency = (currency or "USD").strip().upper()
         if len(currency) < 3 or len(currency) > 8:
             raise TermsViolationError("invalid currency code")
-        if listing_type not in (ListingType.PHYSICAL, ListingType.DIGITAL):
-            raise TermsViolationError("listing_type must be physical|digital")
+        if listing_type not in (ListingType.PHYSICAL, ListingType.DIGITAL,
+                                ListingType.SERVICE):
+            raise TermsViolationError(
+                "listing_type must be physical|digital|service")
 
         async with _OwnedSession(db) as (s, owned):
             realm = await s.get(BazarRealmModel, realm_id)
@@ -941,7 +949,7 @@ class DealService:
                 raise NotPartyError("only the seller adds tracking")
             if deal.listing_type != ListingType.PHYSICAL:
                 raise InvalidTransitionError(
-                    "digital listings deliver via payload, not tracking")
+                    "non-physical listings deliver via payload, not tracking")
             courier = (courier or "").strip().lower()[:64]
             tracking_no = (tracking_no or "").strip()[:128]
             if not courier or not tracking_no:
@@ -1041,7 +1049,8 @@ class DealService:
             self._assert_transition("deliver_digital", deal)
             if seller.herald_id != deal.seller_herald_id:
                 raise NotPartyError("only the seller delivers the payload")
-            if deal.listing_type != ListingType.DIGITAL:
+            if deal.listing_type not in (ListingType.DIGITAL,
+                                         ListingType.SERVICE):
                 raise InvalidTransitionError(
                     "physical listings deliver via tracking")
 
@@ -1128,7 +1137,7 @@ class DealService:
         deal.state = DealState.COMPLETED
         deal.completed_at = now
 
-        if deal.listing_type == ListingType.DIGITAL:
+        if deal.listing_type in (ListingType.DIGITAL, ListingType.SERVICE):
             delivery = (await s.execute(
                 select(BazarDigitalDeliveryModel)
                 .where(BazarDigitalDeliveryModel.deal_id == deal.deal_id)
@@ -1262,7 +1271,8 @@ class DealService:
             )).scalars().all()
             completed = 0
             for deal in deals:
-                if deal.listing_type == ListingType.DIGITAL:
+                if deal.listing_type in (ListingType.DIGITAL,
+                                         ListingType.SERVICE):
                     realm = await s.get(BazarRealmModel, deal.realm_id)
                     if realm is not None and not realm.digital_auto_complete:
                         continue
