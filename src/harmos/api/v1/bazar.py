@@ -2,7 +2,7 @@
 """Harmos API v1 — BAZAR Router (Market Square Plane)
 USPTO Patent #63/915,788
 
-Drop 3 — the whole Bazar surface, bound. Forty-four registry routes
+Drop 3 — the whole Bazar surface, bound. Forty-seven registry routes
 (SCHEMA_REGISTRY in schemas/bazar.py is the contract) plus the seams the
 pilot needs around them: dev upload byte routes, integration status, and
 the engine health read.
@@ -47,7 +47,7 @@ Seams (Key Day — no code changes, only env):
                  presigned PUTs when the five R2_* vars are set, dev
                  in-memory byte store otherwise.
 
-Endpoints (44 registry + 4 seam/meta):
+Endpoints (47 registry + 4 seam/meta):
   ── Auth ─────────────────────────────────────────────────────────────
   POST   /bazar/auth/otp                       request a WhatsApp code
   POST   /bazar/auth/otp/verify                verify → passport + session
