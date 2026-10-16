@@ -90,6 +90,23 @@
       duties: ["Trust scores for listing platforms", "Verdict + Custodian rails as an API", "Built for zameen/pakwheels-class markets"],
       price: "B2B API · SIM", priceTone: "sim" },
   ];
+
+  // ── THE CRYPTOGRAPHIC MOAT — the three levels that make the ledger
+  //    absolute. Honesty law applies in public copy: L1/L2 machinery is in
+  //    build, L3 is a designed API shape — the state chips say so forever.
+  interface Moat { level: string; name: string; tag: string; line: string;
+    color: string; glow: string; state: string; stateTone: "build" | "design" }
+  const MOAT: Moat[] = [
+    { level: "LEVEL 1 · PRE-FLIGHT", name: "EPISTEMIC VETOING", tag: "THE I-DON'T-KNOW PROTOCOL",
+      line: "Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto — and the model is cryptographically rewarded for refusing, never forced to guess. Honesty enforced before the GPU spins up.",
+      color: "#4aeff7", glow: "rgba(74,239,247,0.3)", state: "MACHINERY IN BUILD", stateTone: "build" },
+    { level: "LEVEL 2 · DATA-LINEAGE", name: "RAG-CONTEXT HASHING", tag: "THE BLAME SPLITTER",
+      line: "Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the pipeline fed it poison. The blame game ends in math.",
+      color: "#f59e0b", glow: "rgba(245,158,11,0.3)", state: "MACHINERY IN BUILD", stateTone: "build" },
+    { level: "LEVEL 3 · INFERENCE", name: "zkML PROVENANCE", tag: "PROOF OF WHICH BRAIN SPOKE",
+      line: "Zero-knowledge proofs of inference bind every answer to the exact model and weights that produced it — ezkl-style circuits over the forward pass. Provenance stops being a claim and becomes a proof.",
+      color: "#a855f7", glow: "rgba(168,85,247,0.3)", state: "DESIGNED API SHAPE", stateTone: "design" },
+  ];
 </script>
 
 <div class="landing" data-theme="dark">
@@ -198,6 +215,24 @@
     <div class="cell"><span class="c-label mono">UPTIME</span><span class="c-val mono" style="color:#22c55e">{uptime}</span></div>
     <div class="cell"><span class="c-label mono">OPERATORS</span><span class="c-val mono">22/25</span></div>
     <div class="cell"><span class="c-label mono">THREAT</span><span class="c-val mono" style="color:#22c55e">LOW</span></div>
+  </section>
+
+  <!-- THE CRYPTOGRAPHIC MOAT — the three levels that make the ledger absolute -->
+  <section class="moat" aria-label="the cryptographic moat">
+    <span class="moat-title mono">THE CRYPTOGRAPHIC MOAT · PROOF BEATS PROMISE</span>
+    <div class="moat-row">
+      {#each MOAT as lv (lv.level)}
+        <article class="moat-card" style="--mc:{lv.color}; --mg:{lv.glow}">
+          <div class="moat-head">
+            <span class="moat-level mono">{lv.level}</span>
+            <span class="moat-state mono" class:ms-build={lv.stateTone === "build"} class:ms-design={lv.stateTone === "design"}>{lv.state}</span>
+          </div>
+          <h3 class="moat-name font-display">{lv.name}</h3>
+          <span class="moat-tag mono">{lv.tag}</span>
+          <p class="moat-line">{lv.line}</p>
+        </article>
+      {/each}
+    </div>
   </section>
 
   <!-- MODULE ORBIT -->
@@ -353,11 +388,31 @@
   .sep { color: rgba(122,160,210,0.15); }
   .entropy { color: rgba(168,85,247,0.7); font-weight: 400; }
 
+  /* ── cryptographic moat ──────────────────────────────────────────── */
+  .moat { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+  .moat-title { font-size: 7px; letter-spacing: 0.3em; color: rgba(122,160,210,0.35); }
+  .moat-row { display: grid; grid-template-columns: repeat(3, minmax(0, 300px)); gap: 12px; justify-content: center; width: 100%; }
+  .moat-card { --mc: #4aeff7; --mg: rgba(74,239,247,0.3); border-radius: 13px; padding: 15px 16px;
+    background: linear-gradient(180deg, rgba(10,18,30,0.55), rgba(6,10,16,0.72));
+    border: 1px solid rgba(122,160,210,0.14); border-top: 2px solid var(--mc);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.3);
+    transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out); }
+  .moat-card:hover { transform: translateY(-3px); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 10px 28px var(--mg); }
+  .moat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .moat-level { font-size: 7px; letter-spacing: 0.22em; color: var(--mc); }
+  .moat-state { font-size: 6.5px; letter-spacing: 0.16em; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
+  .ms-build { color: var(--mc); border: 1px solid var(--mc); opacity: 0.9; }
+  .ms-design { color: rgba(122,160,210,0.55); border: 1px solid rgba(122,160,210,0.25); }
+  .moat-name { font-size: 13.5px; font-weight: 700; letter-spacing: 0.12em; color: #eaf4ff; margin: 0 0 3px; }
+  .moat-tag { font-size: 6.5px; letter-spacing: 0.2em; color: var(--mc); display: block; margin-bottom: 8px; }
+  .moat-line { font-size: 9.5px; line-height: 1.7; color: rgba(168,200,240,0.62); margin: 0; }
+
   @media (max-width: 1080px) {
     .triad { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
     .tiers-row { grid-template-columns: repeat(2, minmax(0, 260px)); }
     .status-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 640px; }
     .orbit-row { max-width: 470px; }
+    .moat-row { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; }
   }
   @media (max-width: 720px) {
     .triad { grid-template-columns: minmax(0, 1fr); max-width: 380px; }
@@ -367,6 +422,7 @@
     .orb-chip { width: 104px; }
     .hero-title { font-size: 32px; }
     .utc { display: none; }
+    .moat-row { grid-template-columns: minmax(0, 1fr); max-width: 380px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .grid-floor, .drift i, .hero-gradient, .enter-glow, .enter-arrow, .sov-pulse, .conn-dot.live { animation: none; }

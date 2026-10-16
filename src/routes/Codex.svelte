@@ -35,6 +35,7 @@
     { id: "agent",       num: "05", title: "THE HARMOS AGENT" },
     { id: "livemock",    num: "06", title: "LIVE vs MOCK" },
     { id: "keyboard",    num: "07", title: "KEYBOARD & KEYS" },
+    { id: "moat",        num: "08", title: "THE CRYPTOGRAPHIC MOAT" },
   ];
 
   let active = $state<string>("orientation");
@@ -218,7 +219,7 @@
     <header class="codex-head">
       <div>
         <h1 class="font-display">THE <span class="spectral-text">CODEX</span></h1>
-        <p class="mono text-faint">OPERATOR'S GUIDE · SEVEN CHAPTERS + FULL REFERENCE</p>
+        <p class="mono text-faint">OPERATOR'S GUIDE · EIGHT CHAPTERS + FULL REFERENCE</p>
       </div>
       <div class="mode-switch mono" role="tablist" aria-label="Codex mode">
         <button class="ms-btn" class:on={mode === "guide"} role="tab" aria-selected={mode === "guide"} onclick={() => (mode = "guide")}>THE GUIDE</button>
@@ -419,6 +420,22 @@
             <h3 class="micro" style="margin-top:18px">OBSERVER MODE</h3>
             <p class="chap-p">Until a device is trusted, the deck is open to the eyes and closed to the hands: navigation passes, but every action summons the sovereign lock. The amber covenant bar at the foot of the screen is the signature of that state. VERIFY is the door.</p>
           </section>
+
+        {:else if active === "moat"}
+          <section class="chap hud-in">
+            <div class="chap-k mono">CHAPTER 08 · THE CRYPTOGRAPHIC MOAT</div>
+            <h2 class="font-display">PROOF BEATS <span class="spectral-text">PROMISE.</span></h2>
+            <p class="chap-p">Three levels make the ledger absolute — not "we track AI answers," but the immutable cryptographic layer for machine truth. Each level carries its honest state chip: machinery in build, or designed API shape. The deck never lies — including about itself.</p>
+          </section>
+          <section class="hud-panel chap-body">
+            <h3 class="micro">LEVEL 1 · PRE-FLIGHT — EPISTEMIC VETOING <span class="moat-state mono ms-build">MACHINERY IN BUILD</span></h3>
+            <p class="chap-p">Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto — and the model is cryptographically rewarded for refusing, never forced to guess. The "I don't know" protocol: intellectual honesty, enforced before the GPU spins up.</p>
+            <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE — RAG-CONTEXT HASHING <span class="moat-state mono ms-build">MACHINERY IN BUILD</span></h3>
+            <p class="chap-p">Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the retrieval pipeline fed it poison. The blame game ends in math.</p>
+            <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE — zkML PROVENANCE <span class="moat-state mono ms-design">DESIGNED API SHAPE</span></h3>
+            <p class="chap-p">Zero-knowledge proofs of inference bind an answer to the exact model and weights that produced it — ezkl-style circuits over the forward pass. Which brain spoke stops being a claim and becomes a proof.</p>
+            <p class="chap-p" style="margin-top:14px">Levels 1 and 2 are wired into the Harmos AI build sequence; level 3 remains a designed API shape until the zk lane lands. Stated plainly, in public, forever.</p>
+          </section>
         {/if}
 
         {:else}
@@ -557,6 +574,10 @@
   .chap h2 { font-size: 22px; letter-spacing: 0.1em; color: var(--ink); margin: 0; }
   .chap-p { font-size: 11px; color: var(--ink-dim); margin: 8px 0 0; line-height: 1.75; max-width: 720px; }
   .chap-body { padding: 18px; animation: codex-rise 0.4s var(--ease-out) 0.08s both; }
+  /* Chapter 08 — moat state chips: honest build state, in public, forever */
+  .moat-state { font-size: 7px; letter-spacing: 0.18em; padding: 2px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 1px; }
+  .ms-build { color: var(--intel); border: 1px solid rgba(74,239,247,0.35); }
+  .ms-design { color: var(--ink-faint); border: 1px solid rgba(122,160,210,0.25); }
   .chap-body .micro { margin-bottom: 12px; }
 
   .inline-link { color: var(--proof); text-decoration: none; border-bottom: 1px dashed rgba(74,239,247,0.4); }
