@@ -34,6 +34,7 @@
   import CustodianModule from "./routes/CustodianModule.svelte";
   import HeraldModule from "./routes/HeraldModule.svelte";
   import AgoraModule from "./routes/AgoraModule.svelte";
+  import BazarModule from "./routes/BazarModule.svelte";
   import Codex from "./routes/Codex.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
@@ -92,6 +93,7 @@
       case "/custodian": return "custodian";
       case "/herald":   return "herald";
       case "/agora":    return "agora";
+      case "/bazar":    return "bazar";
       case "/codex":    return "codex";
       default:          return "landing";
     }
@@ -142,6 +144,8 @@
       <HeraldModule />
     {:else if page === "agora"}
       <AgoraModule />
+    {:else if page === "bazar"}
+      <BazarModule />
     {:else if page === "codex"}
       <Codex />
     {/if}

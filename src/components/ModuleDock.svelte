@@ -41,12 +41,19 @@
     accent: string;
     /** True when a dedicated full page exists at #/<id> */
     hasRoute: boolean;
+    /** True when the icon is the inline hex-coin SVG instead of a glyph */
+    svg?: boolean;
+    /** True when the icon renders larger than the 12px glyph standard */
+    big?: boolean;
   }
 
   /** Route-owning modules get their icon/role from the retired grid
    *  (identical accents, so muscle memory survives the swap). CORE and
    *  REALM are rail-only surfaces — they open the FocusOverlay instead. */
   const ITEMS: DockItem[] = [
+    // BAZAR leads the strip — the marketplace plane, hex-coin identity,
+    // deliberately larger than the 12px glyph standard so it stands apart.
+    { id: "bazar",     name: "BAZAR",     icon: "",  accent: "#f59e0b",        hasRoute: true, svg: true, big: true },
     { id: "synod",     name: "SYNOD",     icon: "◈", accent: "var(--harmos)",  hasRoute: true },
     { id: "oracle",    name: "ORACLE",    icon: "◉", accent: "var(--noorix)",  hasRoute: true },
     { id: "genesis",   name: "GENESIS",   icon: "◆", accent: "var(--aegis)",   hasRoute: true },
@@ -67,7 +74,7 @@
 
   // CHRONICLE has no dedicated route page either — the FocusOverlay owns
   // its deep surface (DAG explorer), same as CORE and REALM.
-  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
+  const ROUTE_SET = new Set(["bazar", "synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
 
   /** Honest per-item status: live pull landed / gateway up / offline. */
   function status(id: string): "live" | "sim" | "mock" {
@@ -96,7 +103,21 @@
         aria-label="{item.name} — {item.hasRoute ? 'open module page' : 'focus module surface'}"
         title="{item.name} · {item.hasRoute ? 'OPEN PAGE' : 'FOCUS OVERLAY'} · {s.toUpperCase()}"
       >
-        <span class="di-icon" style="color:{item.accent}">{item.icon}</span>
+        <span class="di-icon" class:big={item.big} style="color:{item.accent}">
+          {#if item.svg}
+            <!-- BAZAR hex-coin — gold ring, cyan hex seal, white shine;
+                 inline SVG so it can outsize the glyph vocabulary -->
+            <svg viewBox="0 0 96 96" width="18" height="18" aria-hidden="true">
+              <circle cx="48" cy="48" r="32" fill="none" stroke="currentColor" stroke-width="5"/>
+              <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
+              <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
+              <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
+              <path d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+            </svg>
+          {:else}
+            {item.icon}
+          {/if}
+        </span>
         <span class="di-name mono">{item.name}</span>
         <span
           class="di-dot breathe"
@@ -137,7 +158,10 @@
   .dock-item:active { transform: scale(0.97); }
   .dock-item:focus-visible { outline: 2px solid var(--proof); outline-offset: 1px; }
 
-  .di-icon { font-size: 12px; line-height: 1; filter: drop-shadow(0 0 5px currentColor); }
+  .di-icon { font-size: 12px; line-height: 1; filter: drop-shadow(0 0 5px currentColor); display: inline-flex; align-items: center; }
+  /* BAZAR hex-coin: 18px against the 12px glyph standard — visibly larger,
+     on purpose. The gold ring glows a touch wider too. */
+  .di-icon.big svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 0 7px currentColor); }
   .di-name { font-size: 8.5px; letter-spacing: 0.12em; color: var(--ink-dim); }
   .dock-item:hover .di-name { color: var(--ink); }
 
