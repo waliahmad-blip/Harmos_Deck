@@ -597,9 +597,19 @@ _POLISH_MAX_RAW_CHARS = 8000     # schema enforces; belt-and-suspenders here
 
 # Mirrors the frontend's LISTING_CATEGORIES so the model's pick lands on a
 # real shelf; anything outside the set becomes None, never a new category.
+# The 20-tag shelf vocabulary — mirrors the community's pinned taxonomy
+# (phase 18): Buying & Selling (general, electronics, vehicles, fashion,
+# home, kids_baby, pets, sports, solar) · Property & Work (real_estate,
+# rentals, services) · Life & Community (food, health_beauty, weddings,
+# education, ai_tools) · Harmos-native (digital, collectibles, other).
+# Must stay in lockstep with LISTING_CATEGORIES in the frontend's
+# bazar.svelte.ts — the polish seam validates against exactly this set.
 POLISH_CATEGORIES = {
-    "electronics", "fashion", "home", "vehicles",
-    "digital", "services", "collectibles", "other",
+    "general", "electronics", "vehicles", "fashion", "home",
+    "kids_baby", "pets", "sports", "solar",
+    "real_estate", "rentals", "services",
+    "food", "health_beauty", "weddings", "education", "ai_tools",
+    "digital", "collectibles", "other",
 }
 
 _POLISH_SYSTEM = (
@@ -610,8 +620,10 @@ _POLISH_SYSTEM = (
     "as given; write in the seller's own language. Answer with STRICT JSON "
     "only — no prose, no markdown fences — shaped exactly as: "
     "{\"title\": string (max 80 chars), \"description\": string (max 2000 "
-    "chars), \"category\": one of [electronics, fashion, home, vehicles, "
-    "digital, services, collectibles, other] or null, \"listing_type\": one "
+    "chars), \"category\": one of [general, electronics, vehicles, "
+    "fashion, home, kids_baby, pets, sports, solar, real_estate, rentals, "
+    "services, food, health_beauty, weddings, education, ai_tools, "
+    "digital, collectibles, other] or null, \"listing_type\": one "
     "of [physical, digital, service] or null}."
 )
 
