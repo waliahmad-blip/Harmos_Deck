@@ -110,10 +110,61 @@ export const FLAG_CATEGORIES = [
   "settlement_anomaly", "identity_concern", "manual",
 ] as const;
 
+// ── THE 20-TAG SHELF VOCABULARY (phase 18) ──────────────────────────
+// Mirrors the community's pinned taxonomy one-for-one, grouped exactly as
+// the pinned post groups them. Slugs are the sealed wire format (what the
+// manifest signs); labels/hints are display-only. Backend lockstep: the
+// polish seam validates against the same 20 slugs (POLISH_CATEGORIES in
+// bazar_integrations.py). The "harmos" group carries the deck-native tags
+// the street list doesn't name (digital goods, collectibles, other).
 export const LISTING_CATEGORIES = [
-  "electronics", "fashion", "home", "vehicles", "digital",
-  "services", "collectibles", "other",
+  "general", "electronics", "vehicles", "fashion", "home",
+  "kids_baby", "pets", "sports", "solar",
+  "real_estate", "rentals", "services",
+  "food", "health_beauty", "weddings", "education", "ai_tools",
+  "digital", "collectibles", "other",
 ] as const;
+
+export type ListingCategory = (typeof LISTING_CATEGORIES)[number];
+
+export const CATEGORY_META: Record<ListingCategory, { label: string; hint: string; group: string }> = {
+  general:       { label: "BUY & SELL",        hint: "everything general, second-hand",     group: "street" },
+  electronics:   { label: "ELECTRONICS",       hint: "phones, laptops, consoles",           group: "street" },
+  vehicles:      { label: "AUTOS & BIKES",     hint: "cars, bikes, parts",                  group: "street" },
+  fashion:       { label: "FASHION & WEAR",    hint: "clothes, watches, bags",              group: "street" },
+  home:          { label: "HOME & FURNITURE",  hint: "furniture, appliances, decor",        group: "street" },
+  kids_baby:     { label: "KIDS & BABY",       hint: "toys, strollers, school stuff",       group: "street" },
+  pets:          { label: "PETS & ANIMALS",    hint: "pets, birds, livestock",              group: "street" },
+  sports:        { label: "SPORTS & FITNESS",  hint: "gym gear, cycles, coaching",          group: "street" },
+  solar:         { label: "SOLAR & ENERGY",    hint: "panels, inverters, batteries",        group: "street" },
+  real_estate:   { label: "REAL ESTATE",       hint: "plots, houses, shops for sale",       group: "property" },
+  rentals:       { label: "RENTALS & ROOMS",   hint: "rent, flatmates, PG",                 group: "property" },
+  services:      { label: "JOBS & SERVICES",   hint: "hiring, freelance, repairs, electricians", group: "property" },
+  food:          { label: "FOOD & CHEFS",      hint: "home chefs, tiffins, restaurants",    group: "life" },
+  health_beauty: { label: "HEALTH & BEAUTY",   hint: "clinics, salons, care",               group: "life" },
+  weddings:      { label: "WEDDINGS & EVENTS", hint: "venues, photographers, catering",     group: "life" },
+  education:     { label: "EDUCATION & SKILLS", hint: "courses, tutoring, freelancing",     group: "life" },
+  ai_tools:      { label: "AI TOOLS",          hint: "AI apps, prompts, earning with AI",   group: "life" },
+  digital:       { label: "DIGITAL GOODS",     hint: "files, keys, downloads",              group: "harmos" },
+  collectibles:  { label: "COLLECTIBLES",      hint: "cards, coins, rare finds",            group: "harmos" },
+  other:         { label: "OTHER",             hint: "anything that fits nowhere else",     group: "harmos" },
+};
+
+// Grouped rendering order for the dropdowns — same shelf order as the
+// pinned post, then the Harmos-native tags at the bottom.
+export const CATEGORY_GROUPS: { id: string; label: string; slugs: readonly ListingCategory[] }[] = [
+  { id: "street",   label: "BUYING & SELLING",   slugs: ["general", "electronics", "vehicles", "fashion", "home", "kids_baby", "pets", "sports", "solar"] },
+  { id: "property", label: "PROPERTY & WORK",    slugs: ["real_estate", "rentals", "services"] },
+  { id: "life",     label: "LIFE & COMMUNITY",   slugs: ["food", "health_beauty", "weddings", "education", "ai_tools"] },
+  { id: "harmos",   label: "HARMOS NATIVE",      slugs: ["digital", "collectibles", "other"] },
+];
+
+// Display helper — a sealed slug comes back as the street's own label;
+// anything unknown (legacy rows) passes through uppercased, never hidden.
+export function categoryLabel(slug: string): string {
+  return (CATEGORY_META as Record<string, { label: string }>)[slug]?.label
+    ?? slug.toUpperCase();
+}
 
 export const LISTING_TYPES = ["physical", "digital", "service"] as const;
 

@@ -22,7 +22,8 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { link } from "../../lib/live.svelte";
-  import { fmtMoney, errLine, LISTING_CATEGORIES, LISTING_TYPES, verdictColor }
+  import { fmtMoney, errLine, LISTING_TYPES, verdictColor, CATEGORY_GROUPS,
+    CATEGORY_META, categoryLabel }
     from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
   import MerkleRain from "./w/MerkleRain.svelte";
@@ -142,7 +143,7 @@
         <p class="bz-sub">Every listing on the floor — sealed manifests, masked sellers,
           Verdict scores on the shelf-edge. Browse freely; opening a deal room asks you to enter.</p>
       </div>
-      <button class="bz-btn cyan" onclick={() => go("/bazar/sell")}>+ POST A LISTING</button>
+      <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ POST A LISTING</button>
     </div>
 
     <div class="sq-filters">
@@ -151,7 +152,11 @@
              bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
       <select class="bz-select" bind:value={category} onchange={() => sweep()}>
         <option value="">ALL CATEGORIES</option>
-        {#each LISTING_CATEGORIES as c (c)}<option value={c}>{c.toUpperCase()}</option>{/each}
+        {#each CATEGORY_GROUPS as g (g.id)}
+          <optgroup label={g.label}>
+            {#each g.slugs as c (c)}<option value={c}>{CATEGORY_META[c].label}</option>{/each}
+          </optgroup>
+        {/each}
       </select>
       <select class="bz-select" bind:value={listingType} onchange={() => sweep()}>
         <option value="">ALL TYPES</option>
@@ -159,7 +164,7 @@
       </select>
       <input class="bz-input sq-num" type="number" min="0" placeholder="MIN" bind:value={minPrice} />
       <input class="bz-input sq-num" type="number" min="0" placeholder="MAX" bind:value={maxPrice} />
-      <button class="bz-btn" onclick={() => sweep()} disabled={loading}>
+      <button class="bz-btn" data-nav onclick={() => sweep()} disabled={loading}>
         {loading ? "SWEEPING…" : "SEARCH"}
       </button>
       <span class="sq-slash" title="Press / to jump to search">/</span>
@@ -198,11 +203,11 @@
 
     <div class="bz-grid three bz-mt">
       {#each items as c (c.listing_id)}
-        <button class="sq-card" class:sq-flash={c.listing_id === justSealedId}
+        <button class="sq-card" data-nav class:sq-flash={c.listing_id === justSealedId}
                 onclick={() => open(c)}>
           <div class="sq-card-top">
             <span class="sq-type">{c.listing_type ?? "physical"}</span>
-            <span class="sq-cat">{c.category ?? "other"}</span>
+            <span class="sq-cat">{categoryLabel(c.category ?? "other")}</span>
           </div>
           <div class="sq-title">{c.title}</div>
           <div class="sq-price">{fmtMoney(c.price, c.currency)}</div>
@@ -254,7 +259,7 @@
 
     {#if nextCursor}
       <div class="sq-more">
-        <button class="bz-btn ghost" onclick={() => { cursor = nextCursor; sweep(true); }} disabled={loading}>
+        <button class="bz-btn ghost" data-nav onclick={() => { cursor = nextCursor; sweep(true); }} disabled={loading}>
           LOAD MORE SHELVES
         </button>
       </div>

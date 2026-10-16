@@ -9,7 +9,7 @@
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
-  import { bzToken, errLine, shortHash, LISTING_CATEGORIES, LISTING_TYPES }
+  import { bzToken, errLine, shortHash, LISTING_TYPES, CATEGORY_GROUPS, CATEGORY_META }
     from "../../lib/bazar.svelte";
 
   let { id }: { id: string } = $props();
@@ -111,7 +111,11 @@
         <div>
           <label class="bz-label" for="el-cat">CATEGORY</label>
           <select id="el-cat" class="bz-select" bind:value={category}>
-            {#each LISTING_CATEGORIES as c (c)}<option value={c}>{c.toUpperCase()}</option>{/each}
+            {#each CATEGORY_GROUPS as g (g.id)}
+              <optgroup label={g.label}>
+                {#each g.slugs as c (c)}<option value={c}>{CATEGORY_META[c].label}</option>{/each}
+              </optgroup>
+            {/each}
           </select>
         </div>
         <div>

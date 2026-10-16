@@ -8,7 +8,7 @@
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
-  import { bz, fmtMoney, fmtTs, shortHash, errLine } from "../../lib/bazar.svelte";
+  import { bz, fmtMoney, fmtTs, shortHash, errLine, categoryLabel } from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
 
   let { id }: { id: string } = $props();
@@ -59,7 +59,7 @@
     <section class="bz-panel">
       <div class="bz-spread">
         <span class="bz-state-chip" style="color:var(--harmos)">{(listing.listing_type ?? "physical").toUpperCase()}</span>
-        <span class="bz-dim" style="font-size:10px">{listing.category ?? "other"}</span>
+        <span class="bz-dim" style="font-size:10px">{categoryLabel(listing.category ?? "other")}</span>
       </div>
       <h2 class="bz-title bz-mt" style="font-size:20px">{listing.title}</h2>
       <div class="lc-price">{fmtMoney(listing.price, listing.currency)}</div>

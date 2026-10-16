@@ -20,8 +20,10 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine, fmtMoney, LISTING_CATEGORIES, LISTING_TYPES,
-           PAYMENT_METHODS, FIAT_CURRENCIES, CRYPTO_CURRENCIES, FX_REF_USD }
+           PAYMENT_METHODS, FIAT_CURRENCIES, CRYPTO_CURRENCIES, FX_REF_USD,
+           CATEGORY_GROUPS, CATEGORY_META, categoryLabel }
     from "../../lib/bazar.svelte";
+  import type { ListingCategory } from "../../lib/bazar.svelte";
   import DropZone from "./w/DropZone.svelte";
 
   let title = $state("");
@@ -198,8 +200,13 @@
       <div>
         <label class="bz-label" for="sl-cat">CATEGORY</label>
         <select id="sl-cat" class="bz-select" bind:value={category}>
-          {#each LISTING_CATEGORIES as c (c)}<option value={c}>{c.toUpperCase()}</option>{/each}
+          {#each CATEGORY_GROUPS as g (g.id)}
+            <optgroup label={g.label}>
+              {#each g.slugs as c (c)}<option value={c}>{CATEGORY_META[c].label}</option>{/each}
+            </optgroup>
+          {/each}
         </select>
+        <div class="sl-cat-hint">{CATEGORY_META[category as ListingCategory]?.hint ?? ""}</div>
       </div>
       <div>
         <label class="bz-label" for="sl-type">TYPE</label>
@@ -270,7 +277,7 @@
     <div class="sl-preview-card" class:ready={valid}>
       <div class="sq-card-top">
         <span class="sq-type">{listingType}</span>
-        <span class="sq-cat">{category}</span>
+        <span class="sq-cat">{categoryLabel(category)}</span>
       </div>
       <div class="sl-pv-title">{title.trim() || "Your title lands here"}</div>
       <div class="sl-pv-price">
@@ -356,6 +363,10 @@
   }
 
   /* detail 10 — the live shelf preview card (founder pick C) */
+  .sl-cat-hint {
+    margin-top: 5px; font-size: 9.5px; letter-spacing: 1px;
+    color: var(--dim); opacity: 0.8;
+  }
   .sl-preview { position: sticky; top: 14px; }
   .sl-preview-tag {
     font-size: 8.5px; letter-spacing: 2px; color: var(--dim); margin-bottom: 8px;

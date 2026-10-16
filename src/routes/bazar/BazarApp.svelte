@@ -122,7 +122,7 @@
 
 <div class="bz-floor">
   <header class="bz-top">
-    <button class="bz-brand" onclick={() => go("/bazar")} aria-label="Bazar square">
+    <button class="bz-brand" data-nav onclick={() => go("/bazar")} aria-label="Bazar square">
       <svg viewBox="0 0 96 96" width="26" height="26" aria-hidden="true">
         <circle cx="48" cy="48" r="32" fill="none" stroke="#f59e0b" stroke-width="5"/>
         <circle cx="48" cy="48" r="25" fill="none" stroke="#f59e0b" stroke-width="1.5" opacity="0.45"/>
@@ -134,7 +134,7 @@
 
     <nav class="bz-nav" aria-label="Bazar planes">
       {#each NAV as n (n.id)}
-        <button class="bz-nav-btn" class:on={navActive(n.match)} onclick={() => go(n.to)}>
+        <button class="bz-nav-btn" data-nav class:on={navActive(n.match)} onclick={() => go(n.to)}>
           {n.label}
         </button>
       {/each}
@@ -145,14 +145,14 @@
         {live ? "GATEWAY LIVE" : "GATEWAY OFFLINE"}
       </span>
       {#if authed}
-        <button class="bz-chip me" onclick={() => go("/bazar/me")} title="My passport">
+        <button class="bz-chip me" data-nav onclick={() => go("/bazar/me")} title="My passport">
           {#if myVerdict !== undefined && myVerdict !== null}V{myVerdict} · {/if}MY PASSPORT
         </button>
-        <button class="bz-chip ghost" onclick={() => { bzSignOut(); go("/bazar"); }}>EXIT</button>
+        <button class="bz-chip ghost" data-nav onclick={() => { bzSignOut(); go("/bazar"); }}>EXIT</button>
       {:else}
-        <button class="bz-chip enter" onclick={() => go("/bazar/enter")}>ENTER THE BAZAR</button>
+        <button class="bz-chip enter" data-nav onclick={() => go("/bazar/enter")}>ENTER THE BAZAR</button>
       {/if}
-      <button class="bz-chip ghost" onclick={() => go("/cockpit")} title="Back to the deck">DECK</button>
+      <button class="bz-chip ghost" data-nav onclick={() => go("/cockpit")} title="Back to the deck">DECK</button>
     </div>
   </header>
 
