@@ -34,6 +34,7 @@
     "What does SEALED mean?",
     "Is my data sent to the cloud?",
     "What do the LIVE and SIM labels mean?",
+    "What is the cryptographic moat?",
   ];
 
   let open = $state(false);

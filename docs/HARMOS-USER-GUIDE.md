@@ -176,7 +176,8 @@ ever. If the local model is offline, the assistant says so and refuses to fake a
 answer. Press **ESC** or the **✕** to close.
 
 Good questions to try: "How do I use the Bazar?" · "Where do I see my receipts?" ·
-"What is the quorum?" · "How does escrow settle?" · "Is my data sent to the cloud?"
+"What is the quorum?" · "How does escrow settle?" · "Is my data sent to the cloud?" ·
+"What is the cryptographic moat?"
 
 ---
 
@@ -199,7 +200,34 @@ philosophy: **prove, don't claim.**
 
 ---
 
-## 12. Quick FAQ
+## 12. The Cryptographic Moat — the three levels
+
+Harmos's answer to "how do you *know* the AI is telling the truth" is three
+levels of mathematical proof, stacked. You can read them on the Landing page
+(the MOAT cards) and in Codex Chapter 08 — each card carries an honest state
+chip, because Harmos never claims a level is live before its machinery is.
+
+- **Level 1 — Epistemic Vetoing.** Before answering, the model classifies
+  whether your question is *knowable*. If it is not — future prices, private
+  facts, things no one can know — Harmos seals an **EPISTEMIC VETO**: a
+  cryptographically rewarded "I don't know" instead of a confident guess.
+  A system that cannot say "I don't know" will eventually lie to you.
+- **Level 2 — RAG-Context Hashing.** When the assistant answers from documents,
+  every retrieved chunk is hashed and bound into the answer's receipt. If the
+  answer is later disputed, the hash proves whether the model hallucinated or
+  the pipeline fed it poison — the blame split is forensic, not a guess.
+- **Level 3 — zkML Provenance.** The endgame: a zero-knowledge proof that the
+  answer came from the exact weights Harmos claims, with no swap possible.
+  Today this level is an honest **design shape** — the API seams are drawn,
+  the prover machinery is not yet bolted on, and the cards say so.
+
+**Where to see it:** the three MOAT cards on the Landing page and Codex
+Chapter 08. Each level shows its true state — MACHINERY IN BUILD or DESIGNED
+API SHAPE — never a green light it has not earned.
+
+---
+
+## 13. Quick FAQ
 
 **Is my data sent to the cloud?** No. The assistant, the wards, and the embeddings
 all run on Harmos-owned hardware. The honesty chips would tell you otherwise.
