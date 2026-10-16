@@ -47,6 +47,12 @@
   let loading = $state(false);
   let err = $state("");
   let searched = $state(false);
+  // EMPTY-SHELF vs NO-MATCH (phase 19): "searched" only means a sweep
+  // completed — the first load is a sweep too. The enriched empty-shelf
+  // hero belongs to a genuinely bare square; the no-match line belongs to
+  // an ACTIVE filter stack that came back dry.
+  const filtering = $derived(!!(q.trim() || category || listingType
+    || minPrice.toString().trim() || maxPrice.toString().trim()));
   let justSealedId = $state("");
   let searchEl: HTMLInputElement | undefined;
 
@@ -193,10 +199,39 @@
       <div class="bz-empty">
         {#if !live}
           GATEWAY OFFLINE — the square renders nothing it cannot prove.
-        {:else if searched}
+        {:else if searched && filtering}
           NOTHING ON THE SHELVES MATCHES — widen the filters or post the first listing.
         {:else}
-          THE SQUARE IS EMPTY — the first listing is one tap away.
+          <!-- EMPTY-SHELF ENRICHMENT (phase 19): an empty floor still shows
+               the work — the seal sigil, what every card will carry on its
+               face, and the full 20-tag street vocabulary, live from
+               CATEGORY_GROUPS (never a hardcoded copy). -->
+          <div class="sq-emptyhero">
+            <svg class="sq-sigil" viewBox="0 0 96 96" aria-hidden="true">
+              <circle cx="48" cy="48" r="34" fill="none" stroke="#f59e0b"
+                      stroke-width="1.5" opacity="0.5" class="sq-sigil-pulse"/>
+              <polygon points="48,28 65,38 65,58 48,68 31,58 31,38" fill="none"
+                       stroke="#f59e0b" stroke-width="3"/>
+              <polygon points="48,40 55,44 55,52 48,56 41,52 41,44" fill="none"
+                       stroke="#4aeff7" stroke-width="2" class="sq-sigil-pulse"/>
+              <circle cx="48" cy="48" r="2.5" fill="#e6edf4"/>
+            </svg>
+            <div class="sq-emptyhero-title">THE SHELF IS EMPTY — THE FIRST SEAL IS YOURS</div>
+            <p class="sq-emptyhero-sub">Every card that lands here carries its
+              receipt on its face — seal hash · Verdict · realm · payment
+              rails · age. Nothing hides in a profile page.</p>
+            <div class="sq-vocab">
+              {#each CATEGORY_GROUPS as g (g.id)}
+                <div class="sq-vocab-row">
+                  <span class="sq-vocab-group">{g.label}</span>
+                  <span class="sq-vocab-tags">
+                    {#each g.slugs as c (c)}<span class="sq-vocab-chip">{CATEGORY_META[c].label}</span>{/each}
+                  </span>
+                </div>
+              {/each}
+            </div>
+            <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ POST THE FIRST LISTING</button>
+          </div>
         {/if}
       </div>
     {/if}
@@ -377,5 +412,40 @@
       animation: none;
     }
     .sq-flash { box-shadow: none; }
+    .sq-sigil-pulse { animation: none; }
+  }
+
+  /* ── EMPTY-SHELF ENRICHMENT (phase 19) — sigil reuses sq-pulse; no new
+     keyframes (the "no duplicate animations" rule holds). ── */
+  .sq-emptyhero { text-align: center; padding: 30px 14px 10px; }
+  .sq-sigil { width: 72px; height: 72px; margin-bottom: 14px; }
+  .sq-sigil-pulse { animation: sq-pulse 3.2s ease-in-out infinite; }
+  .sq-emptyhero-title {
+    font-size: 12.5px; letter-spacing: 3px; color: var(--ink);
+    margin-bottom: 10px; font-weight: 500;
+  }
+  .sq-emptyhero-sub {
+    font-size: 11.5px; color: var(--dim); line-height: 1.7;
+    max-width: 520px; margin: 0 auto 20px;
+  }
+  .sq-vocab {
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: 660px; margin: 0 auto 22px;
+  }
+  .sq-vocab-row {
+    display: flex; gap: 12px; align-items: baseline;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .sq-vocab-group {
+    font-size: 9px; letter-spacing: 2px; color: var(--amber);
+    min-width: 132px; text-align: right; flex-shrink: 0;
+  }
+  .sq-vocab-tags { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
+  .sq-vocab-chip {
+    font-size: 9px; letter-spacing: 1.2px; color: var(--dim);
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+  }
+  @media (max-width: 700px) {
+    .sq-vocab-group { min-width: 0; width: 100%; text-align: left; }
   }
 </style>

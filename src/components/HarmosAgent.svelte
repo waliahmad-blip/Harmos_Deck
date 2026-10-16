@@ -106,6 +106,13 @@
             if (payload.delta) {
               msgs[idx] = { role: "a", text: msgs[idx].text + payload.delta };
               scrollDown();
+            } else if (payload.error) {
+              // HONESTY SEAM (phase 19): the gateway now names model faults
+              // in-band ("model rejected 404: …", "uplink lost"). Show the
+              // name — never swap in the generic silence line over a real
+              // diagnosis. Setting text here also suppresses that fallback.
+              msgs[idx] = { role: "a", text: `⚠ CORE FAULT — ${payload.error} · the gateway named it; check the gateway journal.` };
+              scrollDown();
             }
           } catch { /* partial JSON line — next chunk completes it */ }
         }
