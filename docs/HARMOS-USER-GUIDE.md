@@ -247,7 +247,32 @@ API SHAPE — never a green light it has not earned.
 
 ---
 
-## 13. Quick FAQ
+## 13. The MCP door — machines can ask for proof
+
+Proofs you can only see in a browser are proofs for one species. Harmos also
+speaks **MCP** (Model Context Protocol) at `POST /v1/mcp`, so any agent — a
+custodian bot, a regulator's script, another AI — can ask the ledger directly
+and recompute the answer itself. Three read-only tools, no account needed
+(they read what is public by design):
+
+- **`harmos_verify_receipt`** — re-verify an execution receipt's post-quantum
+  signature (ML-DSA-87), by ledger ID or by handing over the document. Ledger
+  membership is reported separately from signature validity — a valid signature
+  on a document the ledger never saw is reported as exactly that.
+- **`harmos_verify_deal_chain`** — recompute a Bazar deal's whole merkle
+  chain, leaf by leaf; any edit, deletion, or reorder names the broken
+  sequence number.
+- **`harmos_herald_passport`** — a herald's masked public passport: Verdict
+  score, sealed deals, kept word. No phone, no PII.
+
+Every verdict is recomputed live — never a cached flag — and when a thing
+cannot be proven, the tool says so in plain words instead of guessing. Point
+any MCP client at the door, or read the discovery document at
+`GET /v1/mcp/card`.
+
+---
+
+## 14. Quick FAQ
 
 **Is my data sent to the cloud?** No. The assistant, the wards, and the embeddings
 all run on Harmos-owned hardware. The honesty chips would tell you otherwise.
