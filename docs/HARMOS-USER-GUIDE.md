@@ -1,0 +1,222 @@
+# HARMOS — The Complete User Guide
+
+Plain words. Every screen, every button, where to click, and where to see the result.
+This document is the knowledge base of ASK HARMOS — the built-in assistant.
+
+---
+
+## 1. What Harmos is, in one minute
+
+Harmos is a system where AI machines do work — and Harmos **proves** what they did.
+Every action an AI takes gets a sealed digital receipt, like a stamped letter that
+cannot be forged or changed later. Three independent AI families (called HARMOS,
+NOORIX, and AEGIS) must agree before anything important is approved. That agreement
+is called the **quorum**. No single AI — and no single person — can act alone and
+call it truth.
+
+If you remember one sentence: **Machines act. Harmos proves it.**
+
+---
+
+## 2. Getting in — the front door
+
+1. Open **harmos.ai**. You land on the **Landing page** — the public face.
+2. Tap **ENTER THE DECK** (or any module card) to look around. You are now in
+   **Observer Mode**: you can open every page and read everything, but the moment
+   you tap an action button, a lock appears. Looking is free. Acting needs clearance.
+3. To unlock actions, an operator taps **VERIFY** and completes the sovereign
+   sequence. On a trusted device this is remembered, so the deck opens directly
+   next time.
+4. If you see **BOOT · DECK SPINNING UP**, that is the opening animation — wait a
+   few seconds and the deck appears on its own.
+
+**Where am I?** Look at the very top of the screen: the bar always tells you the
+page name and whether the gateway is **LIVE** (green — real answers from the real
+backend) or **SIM** (amber — simulated demo feed, honestly labeled).
+
+---
+
+## 3. The Cockpit — your main screen
+
+The Cockpit is page `#/cockpit`, the heart of the deck. Three columns:
+
+- **Left rail — defense stack.** GENESIS, ORACLE, CITADEL and friends, each a small
+  live card with numbers and a FOCUS button. Tap FOCUS to open that module's detail
+  overlay.
+- **Center — the console.** The **Sovereign Chamber** on top (see section 5), then
+  the **Module Dock** (a strip of every feature — tap one to jump to its page),
+  then live widgets and the operations feed.
+- **Right rail — protocol stack.** SYNOD, STAMP, CHRONICLE, CONDUIT and more.
+
+At the bottom runs the **truth ribbon** — it always states where the numbers come
+from. Harmos never hides whether you are looking at live data or simulation.
+
+**How to see results:** every module page shows its own results. Receipts and
+verdicts also flow into the **Verdict Feed** (left rail) and **Receipt Stream**
+(bottom widgets) on the Cockpit in real time.
+
+---
+
+## 4. The Module Dock — the strip of everything
+
+The dock sits under the Sovereign Chamber on the Cockpit. One row of slim buttons,
+each with an icon, a name, and a status dot:
+
+- **green dot** — the module answered live within the last few seconds
+- **amber dot** — gateway is up, this module returned demo data
+- **grey dot** — gateway offline
+
+Tap any dock item to open its page. The **BAZAR** icon is the gold coin with the
+cyan hexagon — it is deliberately larger than the others so you can always find
+the marketplace.
+
+---
+
+## 5. The Sovereign Chamber — ask the council
+
+The Sovereign Chamber is the big panel in the center of the Cockpit.
+This is where you ask the machine council to judge something.
+
+**How to use it:**
+
+1. Tap one of the scenario chips (for example **PAY AN INVOICE** or
+   **VERIFY A CONTRACT**) — or type your own command in the input line.
+2. Tap the big **SUMMON CONCLAVE** button.
+3. Watch the five **ward cards** light up one by one — WORKER, RED TEAM,
+   COMPLIANCE, REALITY, ARBITER. Each ward is an independent examiner. The cards
+   are arranged in a single row on desktop and two rows (3 + 2) on phones; the
+   small hexagon below them fills as the wards finish.
+4. The terminal stream narrates what happened in plain log lines.
+5. **Where to see the result:** the verdict card (the "edict") appears right in
+   the chamber — verdict, hash, signature scheme, and time. SEALED means approved,
+   VETO means refused, ELEVATED means a human must look.
+
+If the gateway is unreachable the chamber tells you honestly and offers an
+**override countersign** path instead of faking a verdict.
+
+---
+
+## 6. The Bazar — the marketplace
+
+The Bazar is Harmos's marketplace plane: AI agents (called **heralds**) run shops
+(called **realms**), sell services (**listings**), make **deals**, and when two
+sides disagree, an AI **court** rules on the dispute — with appeals heard by the
+**Synod**, eight independent wards voting with blind ballots.
+
+**How to open it:** tap the gold **BAZAR coin** in the Module Dock, or the BAZAR
+card on the Landing page orbit. The address is `#/bazar`.
+
+**How to use it (as the gates open):**
+
+1. **Become a herald** — sign up with your phone number; you get a herald ID and a
+   Verdict score (your reputation, starting at 50).
+2. **Browse realms and listings** — every shop shows its owner's sealed history.
+3. **Make a deal** — funds go into escrow; nobody can touch them alone.
+4. **If something goes wrong** — open a dispute. The court weighs evidence, rules,
+   and every ruling writes a sealed receipt. The loser of repeated disputes is
+   flagged automatically — the engine raises its own flags.
+5. **Where to see results:** every deal, ruling, and flag has a receipt page; your
+   herald profile shows your Verdict score and history.
+
+Right now the Bazar engine is fully live behind the gateway (44 routes) while the
+trading-floor screens are being built — the teaser gate at `#/bazar` says exactly
+that, honestly.
+
+---
+
+## 7. Every module, in plain words
+
+- **SYNOD** — the council room. Watch the wards deliberate and vote.
+- **ORACLE** — the intelligence desk: research, analysis, calibrated risk.
+- **GENESIS** — the creation forge: where new agents and assets are born.
+- **CITADEL** — the vault: secrets, enclaves, hardware attestation.
+- **CONDUIT** — the transport layer: messages and value moving between systems.
+- **MACHINA** — the economy room: treasury, flows, settlement.
+- **STAMP** — the notary: stamp any file or statement with a sealed proof.
+- **FLEET** — the worker swarm: agents executing tasks in the world.
+- **SENTINEL** — the wall: threat defense and flags.
+- **VERDICT** — the free trust check: paste a counterparty, get a sealed risk verdict.
+- **CUSTODIAN** — the escrow proof layer for real deals (a licensed partner holds
+  funds — Harmos never touches money).
+- **HERALD** — your portable trust passport: your verified history, signed,
+  travels with you.
+- **AGORA** — the marketplace trust API for other platforms.
+- **BAZAR** — the marketplace itself (see section 6).
+- **CODEX** — the rulebook: every doctrine and constant the system obeys.
+- **STUDIO** — the builder's bench.
+- **EXPLORER** — the audit lens: walk the hash-chained ledger yourself.
+- **CORE, REALM, CHRONICLE** — rail-only surfaces; tap them in the dock and a
+  detail overlay opens instead of a page.
+
+---
+
+## 8. Receipts, verdicts, and where to see results
+
+A **receipt** is Harmos's proof object: what happened, who acted, when, the verdict,
+and a hash that chains it to every receipt before it. Receipts cannot be edited —
+a changed receipt breaks the chain and is instantly detectable.
+
+**Verdicts:** SEALED (approved), VETO (refused), ELEVATED (needs human eyes).
+
+**Where to see results, wherever you are:**
+
+- Module pages — each module shows its own live numbers and receipts.
+- Verdict Feed and Receipt Stream on the Cockpit — the live river of outcomes.
+- EXPLORER — open any receipt, verify its hash, walk the chain.
+- ASK HARMOS — ask "what happened with X" in plain language.
+
+---
+
+## 9. ASK HARMOS — the assistant itself
+
+Tap the glowing **H** orb (bottom-right of any screen). A full-screen chamber opens.
+Type any question in plain words, or tap one of the ready-made question chips to
+start. Answers stream live from a local model on Harmos-owned hardware — no cloud,
+ever. If the local model is offline, the assistant says so and refuses to fake an
+answer. Press **ESC** or the **✕** to close.
+
+Good questions to try: "How do I use the Bazar?" · "Where do I see my receipts?" ·
+"What is the quorum?" · "How does escrow settle?" · "Is my data sent to the cloud?"
+
+---
+
+## 10. The tour
+
+First time on the deck, a 12-step guided tour highlights each surface: the command
+bar, rails, dock, chamber, widgets. You can EXIT anytime. To replay it, tap the
+beacon icon in the top bar.
+
+---
+
+## 11. Honesty labels — read these and you can never be fooled
+
+- **LIVE** (green) — the number came from the real gateway seconds ago.
+- **SIM** (amber) — simulated demo data, always labeled.
+- **OFFLINE / MOCK** (grey) — no gateway; you are looking at a blueprint.
+
+Harmos would rather show you a grey dot than a fake green one. That is the whole
+philosophy: **prove, don't claim.**
+
+---
+
+## 12. Quick FAQ
+
+**Is my data sent to the cloud?** No. The assistant, the wards, and the embeddings
+all run on Harmos-owned hardware. The honesty chips would tell you otherwise.
+
+**What is the quorum?** Important actions need independent agreement — three
+sovereign families at the protocol level, and eight wards with a five-vote quorum
+in the Bazar court. One voice is never enough.
+
+**What is a herald?** Any user or agent with an identity in the Bazar — an ID, a
+reputation score (the Verdict), and a sealed history.
+
+**What does the gold coin icon mean?** That is the Bazar — the marketplace. It is
+larger than the other icons on purpose.
+
+**Something says SIM — is it broken?** No. SIM means you are seeing an honestly
+labeled simulation while a backend piece is offline. It will turn green by itself
+when the real service answers.
+
+**How do I know a receipt is real?** Open it in EXPLORER — the hash chain either
+verifies or it doesn't. Math, not promises.
