@@ -333,6 +333,12 @@ class BazarRealmMemberModel(Base):
     removed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     removed_reason: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
 
+    # ── Verification note (Drop 5) ──────────────────────────────────────
+    # Pinned by the owner console today, by the ward layer when that
+    # machinery lands — the same column carries both. An annotation,
+    # never a Verdict movement.
+    verify_note: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+
     __table_args__ = (
         Index("ix_bazar_realm_members_unique", "realm_id", "herald_id", unique=True),
         Index("ix_bazar_realm_members_herald", "herald_id", "is_active"),
@@ -347,6 +353,7 @@ class BazarRealmMemberModel(Base):
             "realm_vouch_count": self.realm_vouch_count,
             "is_active": self.is_active,
             "joined_at": self.joined_at,
+            "verify_note": self.verify_note,
         }
 
 
@@ -1405,6 +1412,91 @@ class BazarNotificationPrefModel(Base):
             "quiet_hours": self.quiet_hours,
             "display_currency": self.display_currency,
             "locale": self.locale,
+        }
+
+
+# ==============================================================================
+# SECTION 12b: NOTIFICATION OUTBOX (DROP 6) — the chain's voice, sealed
+# ==============================================================================
+
+class BazarNotificationModel(Base):
+    """One outbound signal to one herald about one sealed deal leaf.
+
+    The outbox is the dispatcher's memory and its evidence:
+
+    * Every decision is a row — SENT, QUEUED (pending/deferred), FAILED,
+      or DROPPED. Silence is recorded with its reason, never invisible.
+    * Each herald's rows form their own hash chain
+      (``content_hash = SHA-256(prev | herald | event | body | ts)``).
+      The deal chain proves what happened; this chain proves what the
+      herald was TOLD. Two chains, two truths, cross-checkable.
+    * ``receipt`` carries the provider's answer — or ``{"echo": true}``
+      while the pilot runs on the dev sender. The last mile's honesty
+      lives in that field until Key Day.
+    """
+
+    __tablename__ = "bazar_notifications"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    notification_id: Mapped[str] = mapped_column(String(32), unique=True,
+                                                 index=True)
+
+    herald_id: Mapped[str] = mapped_column(String(32), index=True)
+    deal_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True,
+                                                   index=True)
+
+    # ── What it was about ───────────────────────────────────────────────
+    event_type: Mapped[str] = mapped_column(String(48), index=True)
+    pref_key: Mapped[str] = mapped_column(String(16), default="deal_state")
+    channel: Mapped[str] = mapped_column(String(16), default="whatsapp")
+    body: Mapped[str] = mapped_column(Text, default="")
+
+    # ── Delivery ────────────────────────────────────────────────────────
+    # pending → sent | deferred (quiet) → sent | failed (attempts out)
+    # dropped = prefs refused — terminal, recorded with the same dignity
+    status: Mapped[str] = mapped_column(String(16), default="pending",
+                                        index=True)
+    deliver_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True,
+                                                        index=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    last_error: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    receipt: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
+
+    # ── The herald-chain seal ───────────────────────────────────────────
+    prev_hash: Mapped[str] = mapped_column(String(64), default="")
+    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+
+    created_at: Mapped[float] = mapped_column(Float, default=utc_now)
+    sent_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+
+    __table_args__ = (
+        Index("ix_bazar_notifications_herald_id_id", "herald_id", "id"),
+        Index("ix_bazar_notifications_due", "status", "deliver_at"),
+    )
+
+    def verify(self) -> bool:
+        """Recompute this row's seal from its parts; True iff untampered."""
+        raw = (f"{self.prev_hash}|{self.herald_id}|{self.event_type}|"
+               f"{self.body}|{self.created_at:.6f}")
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest() == \
+            self.content_hash
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "notification_id": self.notification_id,
+            "deal_id": self.deal_id,
+            "event_type": self.event_type,
+            "pref_key": self.pref_key,
+            "channel": self.channel,
+            "body": self.body,
+            "status": self.status,
+            "deliver_at": self.deliver_at,
+            "attempts": self.attempts,
+            "last_error": self.last_error,
+            "receipt": self.receipt,
+            "content_hash": self.content_hash,
+            "created_at": self.created_at,
+            "sent_at": self.sent_at,
         }
 
 

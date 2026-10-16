@@ -105,6 +105,35 @@ async def _emit(event: str, deal: BazarDealModel,
                              event, deal.deal_id)
 
 
+# Chain-listener bus — Drop 6 (the notification dispatcher) registers here.
+# Where the observer bus fires on four REPUTATION events, chain listeners
+# hear EVERY leaf the ChainWriter seals, immediately after the flush.
+# Same isolation law: a broken listener is logged, never fatal.
+_chain_listeners: List[Callable[..., Any]] = []
+
+
+def register_chain_listener(fn: Callable[..., Any]) -> None:
+    """Signature:
+    async fn(event_type: str, deal: BazarDealModel, payload: Dict[str, Any],
+             actor_herald_id: Optional[str], db: Optional[AsyncSession])
+    Idempotent: the same function registers once, however many imports ask."""
+    if fn not in _chain_listeners:
+        _chain_listeners.append(fn)
+
+
+async def _emit_leaf(event_type: str, deal: BazarDealModel,
+                     payload: Optional[Dict[str, Any]],
+                     actor_herald_id: Optional[str],
+                     db: Optional[AsyncSession]) -> None:
+    """Fan one sealed leaf out to the listeners."""
+    for fn in _chain_listeners:
+        try:
+            await fn(event_type, deal, payload or {}, actor_herald_id, db)
+        except Exception:  # noqa: BLE001 — listener isolation is deliberate
+            logger.exception("chain listener failed for %s on %s",
+                             event_type, deal.deal_id)
+
+
 # ==============================================================================
 # SECTION 1: EXCEPTIONS — the deal plane's failure vocabulary
 # ==============================================================================
@@ -217,6 +246,9 @@ class ChainWriter:
         deal.updated_at = ts
         await db.flush()
         logger.debug("sealed %s leaf #%d (%s)", deal.deal_id, seq, event_type)
+        # The leaf exists — tell the listeners (Drop 6: notifications).
+        # Isolated by _emit_leaf; the seal never waits on a signal.
+        await _emit_leaf(event_type, deal, payload, actor_herald_id, db)
         return event
 
     @classmethod
@@ -1460,7 +1492,7 @@ __all__ = [
     "TermsViolationError",
     # Machinery
     "ChainWriter", "FxProvider", "ListingService", "DealService",
-    "register_deal_observer", "DEAL_TRANSITIONS",
+    "register_deal_observer", "register_chain_listener", "DEAL_TRANSITIONS",
     # Constants
     "DEAL_COMPLETED_DELTA", "SHIP_GRACE_HOURS", "GENESIS_REALM_ID",
     # Singletons

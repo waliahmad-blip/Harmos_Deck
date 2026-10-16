@@ -2,7 +2,7 @@
 """Harmos API v1 — BAZAR Router (Market Square Plane)
 USPTO Patent #63/915,788
 
-Drop 3 — the whole Bazar surface, bound. Forty-seven registry routes
+Drop 3 — the whole Bazar surface, bound. Forty-eight registry routes
 (SCHEMA_REGISTRY in schemas/bazar.py is the contract) plus the seams the
 pilot needs around them: dev upload byte routes, integration status, and
 the engine health read.
@@ -47,7 +47,7 @@ Seams (Key Day — no code changes, only env):
                  presigned PUTs when the five R2_* vars are set, dev
                  in-memory byte store otherwise.
 
-Endpoints (47 registry + 4 seam/meta):
+Endpoints (48 registry + 4 seam/meta):
   ── Auth ─────────────────────────────────────────────────────────────
   POST   /bazar/auth/otp                       request a WhatsApp code
   POST   /bazar/auth/otp/verify                verify → passport + session
@@ -68,6 +68,7 @@ Endpoints (47 registry + 4 seam/meta):
   ── Deals ────────────────────────────────────────────────────────────
   GET    /bazar/d/{deal_id}/preview            invite card (public)
   POST   /bazar/deals                          open a deal room
+  GET    /bazar/deals                          my inbox — buying + selling
   GET    /bazar/deals/{deal_id}                the deal room projection
   POST   /bazar/deals/{deal_id}/terms          negotiate (re-seals)
   POST   /bazar/deals/{deal_id}/agree          seller agrees → AGREED
@@ -98,12 +99,15 @@ Endpoints (47 registry + 4 seam/meta):
   GET    /bazar/w/{embed_key}                  public badge payload
   ── Settings ─────────────────────────────────────────────────────────
   PUT    /bazar/settings/notifications         notification preferences
+  GET    /bazar/notifications                   my signal log (the outbox, sealed)
   ── Telemetry ────────────────────────────────────────────────────────
   POST   /bazar/telemetry                      funnel events (public)
   ── Sentinel ─────────────────────────────────────────────────────────
   GET    /bazar/sentinel/realms                all realms, health-flagged
   GET    /bazar/sentinel/treasury              treasury projection
   GET    /bazar/sentinel/wards                 ward layer health
+  GET    /bazar/sentinel/flags                 the console's file cabinet
+  GET    /bazar/sentinel/flags/{flag_id}       one flag, full detail
   POST   /bazar/sentinel/moderation/{flag_id}/action  the one hammer
   ── Meta ─────────────────────────────────────────────────────────────
   GET    /bazar/meta/schema-report             live route contract report
@@ -158,6 +162,7 @@ from harmos.services.bazar_deals import (
     listing_service,
 )
 from harmos.services.bazar_engine import bazar_engine
+from harmos.services.bazar_flags import BazarFlagError, flag_service
 from harmos.services.bazar_integrations import (
     IntegrationConfigError,
     build_upload_signer,
@@ -174,6 +179,11 @@ from harmos.services.bazar_realm import (
     sentinel_service,
     telemetry_service,
 )
+# Drop 6: importing bazar_notify self-registers the dispatcher onto the
+# deal chain's listener bus (register() runs at import). No import, no
+# notifications — the wiring IS the import.
+from harmos.services import bazar_notify as _bazar_notify  # noqa: F401
+from harmos.services.bazar_notify import dispatcher as notify_dispatcher
 from harmos.services.bazar_reputation import (
     BazarReputationError,
     leaderboard_service,
@@ -213,6 +223,7 @@ _SERVICE_ERRORS = (
     BazarCourtError,
     BazarReputationError,
     BazarRealmError,
+    BazarFlagError,
     IntegrationConfigError,
 )
 
@@ -728,6 +739,23 @@ async def open_deal(
     return await _deal_out(deal.deal_id, herald)
 
 
+@router.get("/deals", summary="My deal inbox",
+            response_description="Buying and selling in one feed.")
+@bazar_route
+async def my_deal_inbox(
+    state: Optional[str] = Query(
+        None, description="filter by deal state (DRAFT, AGREED, …)"),
+    auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(
+        require_herald),
+) -> Dict[str, Any]:
+    """The m06 list: every room where you are buyer or seller, newest
+    activity first. Drop 5 wires the route onto the service method that
+    shipped with Drop 2 — the inbox screen reads exactly this."""
+    herald, _session = auth
+    items = await deal_service.my_deals(herald, state=state)
+    return {"items": items, "total": len(items), "ok": True}
+
+
 @router.get("/deals/{deal_id}", summary="Deal room",
             response_description="DealOut — the full room projection.")
 @bazar_route
@@ -1228,11 +1256,13 @@ async def member_action(
     auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
 ) -> Dict[str, Any]:
     """The owner's hammer, deliberately dull: remove a member from THIS
-    realm's roster, or reinstate a suspended passport. Moderation
+    realm's roster, reinstate a suspended passport, appoint or relieve a
+    moderator, or pin a verification note onto a roster row. Moderation
     controls access, never outcomes — it cannot move a Verdict, delete a
-    deal, or reverse a ruling. ``set_role`` and ``verify_note`` are in
-    the vocabulary but their machinery (role changes, ward-verified
-    notes) wires in with the Synod — the pilot answers honestly."""
+    deal, or reverse a ruling. ``set_role`` and ``verify_note`` wire in
+    with Drop 5: owner-only role changes between ``moderator`` and
+    ``member`` (the owner's own crown is untouchable), and notes the
+    console writes until the ward layer raises them itself."""
     herald, _session = auth
     realm = await dashboard_service.require_console(slug, herald)
     action = (body.action or "").strip().lower()
@@ -1246,17 +1276,12 @@ async def member_action(
         result = await moderation_service.reinstate_herald(
             herald_id, reason=reason)
     elif action == "set_role":
-        raise HTTPException(status_code=409, detail={
-            "ok": False, "error": "role_change_unwired",
-            "message": "role changes are not wired in the pilot — "
-                       "remove and reinstate are the hammer",
-            "context": {"requested_role": body.role}})
+        result = await moderation_service.set_member_role(
+            realm["realm_id"], herald_id, role=body.role or "",
+            actor=herald)
     else:  # verify_note
-        raise HTTPException(status_code=409, detail={
-            "ok": False, "error": "verify_note_unwired",
-            "message": "verification notes are raised by the ward layer, "
-                       "which wires in with the Synod (Drop 4)",
-            "context": {}})
+        result = await moderation_service.write_verify_note(
+            realm["realm_id"], herald_id, note=reason, actor=herald)
     return {"ok": True, "action": action, "herald_id": herald_id,
             "result": result}
 
@@ -1352,6 +1377,24 @@ async def set_notification_prefs(
     return await prefs_service.update_prefs(herald.herald_id, fields)
 
 
+@router.get("/notifications", summary="My signal log",
+            response_description="The herald's own notification outbox, newest first.")
+@bazar_route
+async def my_notifications(
+    limit: int = Query(20, ge=1, le=100),
+    cursor: Optional[int] = Query(None),
+    auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
+) -> Dict[str, Any]:
+    """What the marketplace told you, and whether it arrived — every row
+    with its status (SENT / QUEUED / DROPPED / FAILED) and its seal. The
+    read also sweeps due deferred rows first, so opening the log after a
+    quiet window flushes what slept."""
+    herald, _session = auth
+    await notify_dispatcher.sweep_outbox(limit=50)
+    return await notify_dispatcher.history(herald.herald_id, limit=limit,
+                                           cursor=cursor)
+
+
 # ==============================================================================
 # SECTION 13: TELEMETRY — the funnel's pulse
 # ==============================================================================
@@ -1421,11 +1464,46 @@ async def sentinel_wards(
     auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
 ) -> Dict[str, Any]:
     """p24: ruling counts and timings from the sealed record, and the
-    ward fleet's uplink state. Until the Synod wires in (Drop 4) the
-    wards report 'unwired' — the console shows honest gray, not pretend
-    green."""
+    ward fleet's uplink state. Where a ward has not reported yet the
+    console shows honest gray, not pretend green."""
     herald, _session = auth
     return await sentinel_service.ward_health(herald)
+
+
+@router.get("/sentinel/flags", summary="The moderation file cabinet",
+            response_description="Paged flags, newest first.")
+@bazar_route
+async def sentinel_flags(
+    status: Optional[str] = Query(None),
+    category: Optional[str] = Query(None),
+    severity: Optional[str] = Query(None),
+    herald_id: Optional[str] = Query(None),
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(
+        require_herald),
+) -> Dict[str, Any]:
+    """Drop 5 wires the console's cabinet onto the service that shipped
+    with Drop 4. Sentinel-gated; filters compose; the default is the
+    full cabinet, paged, newest first — a queue, not an archive."""
+    herald, _session = auth
+    return await flag_service.list_flags(
+        herald, status=status, category=category, severity=severity,
+        herald_id=herald_id, page=page, per_page=per_page)
+
+
+@router.get("/sentinel/flags/{flag_id}", summary="One flag, full detail",
+            response_description="The flag — or an honest 404.")
+@bazar_route
+async def sentinel_flag_detail(
+    flag_id: str,
+    auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(
+        require_herald),
+) -> Dict[str, Any]:
+    """One file out of the cabinet. Sentinel-gated. 404 when the flag
+    genuinely does not exist — the honest answer, never a pretend one."""
+    herald, _session = auth
+    return await flag_service.get_flag(flag_id, herald)
 
 
 @router.post("/sentinel/moderation/{flag_id}/action",
@@ -1437,10 +1515,11 @@ async def sentinel_moderation(
     body: ModerationActionIn,
     auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
 ) -> Dict[str, Any]:
-    """The one human hammer over machine flags. In the pilot there is no
-    flags table — flags are raised by the wards, and the wards arrive
-    with the Synod (Drop 4). Until then the honest answer is a 404 that
-    says exactly that, not a pretend action on a pretend flag."""
+    """The one human hammer over machine flags. Flags are raised by the
+    ward layer into ``bazar_moderation_flags`` (Drop 4); acting on one
+    resolves it exactly once — dismiss or act, with a public reason, and
+    there is no reopen path. A flag that does not exist gets an honest
+    404, not a pretend action on a pretend flag."""
     herald, _session = auth
     return await sentinel_service.moderation_action(
         flag_id, herald, action=body.action, reason=body.reason)
