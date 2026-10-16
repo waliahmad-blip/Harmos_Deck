@@ -117,9 +117,35 @@ export const LISTING_CATEGORIES = [
 
 export const LISTING_TYPES = ["physical", "digital", "service"] as const;
 
+// Unified 17-rail global set — mirrors schemas/bazar.py PAYMENT_METHODS
+// exactly (phase 17). The backend normalises legacy spellings ("bank")
+// into "bank_transfer"; new writes always use these canonical labels.
 export const PAYMENT_METHODS = [
-  "bank_transfer", "cash", "card", "crypto", "other",
+  "bank_transfer", "cash", "card", "paypal", "wise", "payoneer",
+  "crypto", "jazzcash", "easypaisa", "upi", "alipay", "wechat_pay",
+  "venmo", "zelle", "revolut", "western_union", "other",
 ] as const;
+
+// Currency vocabulary — mirrors schemas/bazar.py CURRENCIES (20 fiat +
+// 10 crypto). The sell form renders these as grouped dropdown options;
+// free-text currency entry is retired (phase 17).
+export const FIAT_CURRENCIES = [
+  "USD", "EUR", "GBP", "PKR", "AED", "SAR", "INR", "BDT", "TRY", "NGN",
+  "BRL", "JPY", "KRW", "CAD", "AUD", "CHF", "CNY", "EGP", "MYR", "IDR",
+] as const;
+export const CRYPTO_CURRENCIES = [
+  "USDT", "USDC", "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOGE", "TRX",
+] as const;
+
+// Static pilot FX table — mirrors FxProvider.STATIC_USD_RATES on the
+// backend. Rendered as REFERENCE-only in the sell form; crypto has no
+// static rate on purpose (a fixed number for a volatile token is a lie).
+export const FX_REF_USD: Record<string, number> = {
+  USD: 1.0, EUR: 0.92, GBP: 0.79, PKR: 278.0, AED: 3.67, INR: 83.2,
+  SAR: 3.75, TRY: 34.1, BDT: 119.5, NGN: 1540.0, BRL: 5.4, JPY: 150.0,
+  KRW: 1380.0, CAD: 1.36, AUD: 1.52, CHF: 0.88, CNY: 7.2, EGP: 48.5,
+  MYR: 4.5, IDR: 16000.0,
+};
 
 // ─────────────────────────────────────────────────────────────────────
 // FORMATTING — one vocabulary for every screen

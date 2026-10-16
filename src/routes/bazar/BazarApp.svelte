@@ -278,6 +278,19 @@
   :global(.bz-input:focus), :global(.bz-select:focus), :global(.bz-textarea:focus) {
     border-color: rgba(245, 158, 11, 0.5);
   }
+  /* Native <option> inherits the OS chrome, not the page theme — without an
+     explicit dark surface the dropdown list renders white-on-white and is
+     unreadable (phase 17 fix). color-scheme also darkens the arrow glyph. */
+  :global(.bz-select) { color-scheme: dark; }
+  :global(.bz-select option) {
+    background: #0a0f16;
+    color: #e6edf4;
+    padding: 8px 10px;
+  }
+  :global(.bz-select option:checked) {
+    background: rgba(245, 158, 11, 0.25);
+    color: #f5c66b;
+  }
   :global(.bz-textarea) { min-height: 88px; resize: vertical; }
   :global(.bz-btn) {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;

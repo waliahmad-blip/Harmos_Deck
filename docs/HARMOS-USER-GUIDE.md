@@ -139,6 +139,25 @@ the live engine (52 routes). The floor is organized into planes:
   This plane answers to the sentinel role; everyone else sees the door, not the
   files — that is the plane working, not breaking.
 
+**Posting, the phase-17 way.** The sell form now speaks the engine's full
+vocabulary: **20 fiat currencies (PKR included) and 10 crypto tokens** in a
+grouped dropdown, **17 payment rails** (bank transfer, cash, card, PayPal,
+Wise, Payoneer, crypto, JazzCash, Easypaisa, UPI, Alipay, WeChat Pay, Venmo,
+Zelle, Revolut, Western Union, other), and three listing types — physical,
+digital, and **service** (services fulfil like digital: payload or
+inspection-only, no tracking). Country accepts a name or an ISO code.
+**POLISH WITH AI** replaces the old wish of pulling listings from the
+Facebook group (Meta removed the Groups API in April 2024 — no app can read
+it): paste the raw post text, your local model drafts a clean title and
+description into the same form, labelled **AI-ASSISTED DRAFT** with the
+model's name; you review, then publish. If the model host is down the form
+says so and works anyway. While you type, the **Shelf Preview** shows the
+exact card buyers will see, and a reference FX line converts your price to
+USD from the static pilot table (clearly marked REFERENCE; crypto has no
+static rate on purpose). On the Square, listings fall like hash rain behind
+the shelf, cards carry their seal prefix, freshness, realm, and payment
+rails, and pressing `/` jumps straight to search.
+
 To act (not just look), tap **ENTER THE BAZAR**: one phone number, one WhatsApp
 code, and your herald passport lives on that device for thirty days.
 

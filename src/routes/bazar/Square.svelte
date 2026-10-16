@@ -5,6 +5,18 @@
   // stack (q, category, type, currency, price band); paging is cursor-
   // shaped, exactly as the gateway serves it. Every card is live or the
   // page says why not — no mock listings, ever.
+  //
+  // Phase 17 detailing (founder pick: Merkle Rain ambience + the full
+  // nine-detail menu):
+  //   1. skeleton shelves while the first sweep is in flight
+  //   2. JUST SEALED flash when a sweep finds a new head of the shelf
+  //   3. honest result-count line under the filters
+  //   4. manifest-hash prefix on every card (the seal, made visible)
+  //   5. freshness chip — how long ago the listing was sealed
+  //   6. VerdictBadge on cards (replaces bare V-score text)
+  //   7. realm tag from the card's own realm_id
+  //   8. accepted-payment mini-chips from the card's own list
+  //   9. "/" focuses search from anywhere on the page
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -13,12 +25,14 @@
   import { fmtMoney, errLine, LISTING_CATEGORIES, LISTING_TYPES, verdictColor }
     from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import MerkleRain from "./w/MerkleRain.svelte";
 
   interface Card {
     listing_id: string; title: string; price?: number; currency?: string;
     category?: string; listing_type?: string; city?: string; country?: string;
     seller_verdict?: number; seller_deal_count?: number; view_count?: number;
-    created_at?: number; status?: string;
+    created_at?: number; published_at?: number; status?: string;
+    manifest_hash?: string; accepted_methods?: string[]; realm_id?: string;
   }
 
   let q = $state("");
@@ -32,8 +46,17 @@
   let loading = $state(false);
   let err = $state("");
   let searched = $state(false);
+  let justSealedId = $state("");
+  let searchEl: HTMLInputElement | undefined;
 
   const live = $derived(link.gatewayUp);
+  // detail 3 — the count line never pretends: "24+" only when the gateway
+  // itself says there is another page behind the cursor.
+  const countLine = $derived(
+    `${items.length}${nextCursor ? "+" : ""} ${items.length === 1 && !nextCursor ? "LISTING" : "LISTINGS"} ON THE SHELF`);
+
+  let prevFirstId = "";
+  let flashTimer: ReturnType<typeof setTimeout> | undefined;
 
   async function sweep(append = false): Promise<void> {
     loading = true; err = "";
@@ -52,6 +75,15 @@
       nextCursor = res.next_cursor ?? null;
       cursor = res.cursor ?? null;
       searched = true;
+      // detail 2 — a fresh head of the shelf is a seal event the eye can
+      // catch; flash it amber for a few seconds, then settle.
+      const head = !append && items.length ? items[0].listing_id : "";
+      if (head && prevFirstId && head !== prevFirstId) {
+        justSealedId = head;
+        if (flashTimer) clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => { justSealedId = ""; }, 6000);
+      }
+      if (!append) prevFirstId = head || prevFirstId;
     } catch (e) {
       err = errLine(e);
       if (!append) items = [];
@@ -66,77 +98,168 @@
     go(`/bazar/listing/${c.listing_id}`);
   }
 
-  onMount(() => { sweep(); });
+  // detail 5 — freshness from the seal's own timestamp
+  function timeAgo(ts?: number): string {
+    if (!ts) return "";
+    const s = Math.max(0, Date.now() / 1000 - ts);
+    if (s < 60) return "JUST NOW";
+    if (s < 3600) return `${Math.floor(s / 60)}m AGO`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h AGO`;
+    return `${Math.floor(s / 86400)}d AGO`;
+  }
+
+  // detail 7 — realm_id "rlm_bazar_genesis" → "BAZAR GENESIS"
+  function realmTag(realmId?: string): string {
+    return (realmId ?? "").replace(/^rlm_/, "").replace(/_/g, " ").toUpperCase();
+  }
+
+  // detail 9 — "/" focuses search, unless the operator is already typing
+  function onKey(e: KeyboardEvent): void {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA"
+              || t.tagName === "SELECT" || t.isContentEditable)) return;
+    e.preventDefault();
+    searchEl?.focus();
+  }
+
+  onMount(() => {
+    sweep();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      if (flashTimer) clearTimeout(flashTimer);
+    };
+  });
 </script>
 
-<section class="bz-panel">
-  <div class="bz-spread">
-    <div>
-      <h2 class="bz-title">THE SQUARE</h2>
-      <p class="bz-sub">Every listing on the floor — sealed manifests, masked sellers,
-        Verdict scores on the shelf-edge. Browse freely; opening a deal room asks you to enter.</p>
+<section class="bz-panel sq-hero">
+  <MerkleRain />
+  <div class="sq-hero-body">
+    <div class="bz-spread">
+      <div>
+        <h2 class="bz-title">THE SQUARE</h2>
+        <p class="bz-sub">Every listing on the floor — sealed manifests, masked sellers,
+          Verdict scores on the shelf-edge. Browse freely; opening a deal room asks you to enter.</p>
+      </div>
+      <button class="bz-btn cyan" onclick={() => go("/bazar/sell")}>+ POST A LISTING</button>
     </div>
-    <button class="bz-btn cyan" onclick={() => go("/bazar/sell")}>+ POST A LISTING</button>
-  </div>
 
-  <div class="sq-filters">
-    <input class="bz-input sq-q" placeholder="Search titles and descriptions…"
-           bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
-    <select class="bz-select" bind:value={category} onchange={() => sweep()}>
-      <option value="">ALL CATEGORIES</option>
-      {#each LISTING_CATEGORIES as c (c)}<option value={c}>{c.toUpperCase()}</option>{/each}
-    </select>
-    <select class="bz-select" bind:value={listingType} onchange={() => sweep()}>
-      <option value="">ALL TYPES</option>
-      {#each LISTING_TYPES as t (t)}<option value={t}>{t.toUpperCase()}</option>{/each}
-    </select>
-    <input class="bz-input sq-num" type="number" min="0" placeholder="MIN" bind:value={minPrice} />
-    <input class="bz-input sq-num" type="number" min="0" placeholder="MAX" bind:value={maxPrice} />
-    <button class="bz-btn" onclick={() => sweep()} disabled={loading}>
-      {loading ? "SWEEPING…" : "SEARCH"}
-    </button>
-  </div>
-
-  {#if err && live}<div class="bz-err">{err}</div>{/if}
-
-  {#if (!err || !live) && items.length === 0 && !loading}
-    <div class="bz-empty">
-      {#if !live}
-        GATEWAY OFFLINE — the square renders nothing it cannot prove.
-      {:else if searched}
-        NOTHING ON THE SHELVES MATCHES — widen the filters or post the first listing.
-      {:else}
-        THE SQUARE IS EMPTY — the first listing is one tap away.
-      {/if}
+    <div class="sq-filters">
+      <input class="bz-input sq-q" placeholder="Search titles and descriptions…"
+             bind:this={searchEl}
+             bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
+      <select class="bz-select" bind:value={category} onchange={() => sweep()}>
+        <option value="">ALL CATEGORIES</option>
+        {#each LISTING_CATEGORIES as c (c)}<option value={c}>{c.toUpperCase()}</option>{/each}
+      </select>
+      <select class="bz-select" bind:value={listingType} onchange={() => sweep()}>
+        <option value="">ALL TYPES</option>
+        {#each LISTING_TYPES as t (t)}<option value={t}>{t.toUpperCase()}</option>{/each}
+      </select>
+      <input class="bz-input sq-num" type="number" min="0" placeholder="MIN" bind:value={minPrice} />
+      <input class="bz-input sq-num" type="number" min="0" placeholder="MAX" bind:value={maxPrice} />
+      <button class="bz-btn" onclick={() => sweep()} disabled={loading}>
+        {loading ? "SWEEPING…" : "SEARCH"}
+      </button>
+      <span class="sq-slash" title="Press / to jump to search">/</span>
     </div>
-  {/if}
 
-  <div class="bz-grid three bz-mt">
-    {#each items as c (c.listing_id)}
-      <button class="sq-card" onclick={() => open(c)}>
-        <div class="sq-card-top">
-          <span class="sq-type">{c.listing_type ?? "physical"}</span>
-          <span class="sq-cat">{c.category ?? "other"}</span>
-        </div>
-        <div class="sq-title">{c.title}</div>
-        <div class="sq-price">{fmtMoney(c.price, c.currency)}</div>
-        <div class="sq-foot">
-          <span class="sq-loc">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</span>
-          {#if c.seller_verdict !== undefined}
-            <span class="sq-v" style="color:{verdictColor(c.seller_verdict)}">V{c.seller_verdict}</span>
+    {#if searched && !err && live}
+      <div class="sq-count">{countLine}</div>
+    {/if}
+
+    {#if err && live}<div class="bz-err">{err}</div>{/if}
+
+    {#if loading && items.length === 0}
+      <!-- detail 1 — skeleton shelves: the shape of the answer while the
+           gateway is still answering -->
+      <div class="bz-grid three bz-mt" aria-busy="true">
+        {#each Array(6) as _, i (i)}
+          <div class="sq-skel">
+            <div class="sq-skel-row"></div>
+            <div class="sq-skel-title"></div>
+            <div class="sq-skel-price"></div>
+            <div class="sq-skel-row"></div>
+          </div>
+        {/each}
+      </div>
+    {:else if (!err || !live) && items.length === 0}
+      <div class="bz-empty">
+        {#if !live}
+          GATEWAY OFFLINE — the square renders nothing it cannot prove.
+        {:else if searched}
+          NOTHING ON THE SHELVES MATCHES — widen the filters or post the first listing.
+        {:else}
+          THE SQUARE IS EMPTY — the first listing is one tap away.
+        {/if}
+      </div>
+    {/if}
+
+    <div class="bz-grid three bz-mt">
+      {#each items as c (c.listing_id)}
+        <button class="sq-card" class:sq-flash={c.listing_id === justSealedId}
+                onclick={() => open(c)}>
+          <div class="sq-card-top">
+            <span class="sq-type">{c.listing_type ?? "physical"}</span>
+            <span class="sq-cat">{c.category ?? "other"}</span>
+          </div>
+          <div class="sq-title">{c.title}</div>
+          <div class="sq-price">{fmtMoney(c.price, c.currency)}</div>
+
+          <div class="sq-meta">
+            {#if c.manifest_hash}
+              <!-- detail 4 — the seal, visible on the shelf-edge -->
+              <span class="sq-seal" title="manifest hash">SEAL {c.manifest_hash.slice(0, 8)}…</span>
+            {/if}
+            {#if c.published_at ?? c.created_at}
+              <!-- detail 5 — freshness -->
+              <span class="sq-age">{timeAgo(c.published_at ?? c.created_at)}</span>
+            {/if}
+            {#if realmTag(c.realm_id)}
+              <!-- detail 7 — realm tag -->
+              <span class="sq-realm">{realmTag(c.realm_id)}</span>
+            {/if}
+          </div>
+
+          {#if c.accepted_methods && c.accepted_methods.length}
+            <!-- detail 8 — the rails this seller takes, from the card itself -->
+            <div class="sq-rails">
+              {#each c.accepted_methods.slice(0, 3) as m (m)}
+                <span class="sq-rail">{m.replace(/_/g, " ")}</span>
+              {/each}
+              {#if c.accepted_methods.length > 3}
+                <span class="sq-rail more">+{c.accepted_methods.length - 3}</span>
+              {/if}
+            </div>
           {/if}
-        </div>
-      </button>
-    {/each}
-  </div>
 
-  {#if nextCursor}
-    <div class="sq-more">
-      <button class="bz-btn ghost" onclick={() => { cursor = nextCursor; sweep(true); }} disabled={loading}>
-        LOAD MORE SHELVES
-      </button>
+          {#if c.listing_id === justSealedId}
+            <div class="sq-justsealed">◆ JUST SEALED</div>
+          {/if}
+
+          <div class="sq-foot">
+            <span class="sq-loc">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</span>
+            {#if c.seller_verdict !== undefined}
+              <!-- detail 6 — the badge, not bare text -->
+              <span class="sq-badge">
+                <VerdictBadge score={c.seller_verdict} size={16} />
+                <span class="sq-v" style="color:{verdictColor(c.seller_verdict)}">V{c.seller_verdict}</span>
+              </span>
+            {/if}
+          </div>
+        </button>
+      {/each}
     </div>
-  {/if}
+
+    {#if nextCursor}
+      <div class="sq-more">
+        <button class="bz-btn ghost" onclick={() => { cursor = nextCursor; sweep(true); }} disabled={loading}>
+          LOAD MORE SHELVES
+        </button>
+      </div>
+    {/if}
+  </div>
 </section>
 
 <section class="bz-panel bz-mt">
@@ -149,10 +272,23 @@
 </section>
 
 <style>
+  /* hero: the rain lives behind the panel chrome, never over the text */
+  .sq-hero { position: relative; overflow: hidden; }
+  .sq-hero-body { position: relative; z-index: 1; }
+
   .sq-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .sq-q { flex: 2; min-width: 200px; }
   .sq-filters .bz-select { flex: 1; min-width: 130px; }
   .sq-num { width: 90px; flex: none; }
+  .sq-slash {
+    font-size: 10px; color: var(--dim); border: 1px solid var(--line);
+    border-radius: 5px; padding: 2px 8px; user-select: none;
+  }
+
+  .sq-count {
+    margin-top: 10px; font-size: 9.5px; letter-spacing: 2px; color: var(--dim);
+  }
+
   .sq-card {
     text-align: left; cursor: pointer; font-family: inherit;
     border: 1px solid var(--line); border-radius: 10px;
@@ -171,10 +307,70 @@
   }
   .sq-title { font-size: 13.5px; font-weight: 500; line-height: 1.4; min-height: 2.6em; }
   .sq-price { font-size: 16px; color: #f5c66b; font-weight: 600; }
+
+  .sq-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .sq-seal {
+    font-size: 8.5px; letter-spacing: 1px; color: rgba(74, 239, 247, 0.75);
+    border: 1px solid rgba(74, 239, 247, 0.22); border-radius: 4px;
+    padding: 2px 6px;
+  }
+  .sq-age { font-size: 8.5px; letter-spacing: 1px; color: var(--dim); }
+  .sq-realm {
+    font-size: 8px; letter-spacing: 1.4px; color: var(--dim);
+    border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
+  }
+  .sq-rails { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sq-rail {
+    font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--dim); background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px; padding: 2px 6px;
+  }
+  .sq-rail.more { color: rgba(245, 158, 11, 0.8); }
+
+  .sq-justsealed {
+    font-size: 9px; letter-spacing: 2px; color: var(--amber);
+    animation: sq-pulse 1.2s ease-in-out infinite;
+  }
+  .sq-flash {
+    border-color: rgba(255, 176, 0, 0.65);
+    box-shadow: 0 0 18px rgba(255, 176, 0, 0.18);
+  }
+  @keyframes sq-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
   .sq-foot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
+  .sq-badge { display: inline-flex; align-items: center; gap: 6px; }
   .sq-v { font-weight: 600; }
   .sq-more { text-align: center; margin-top: 22px; }
   .sq-law { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
   .sq-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
   .sq-law p { margin: 0; }
+
+  /* skeleton shelves — same card geometry, shimmering placeholders */
+  .sq-skel {
+    border: 1px solid var(--line); border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px;
+    background: rgba(255, 255, 255, 0.015);
+  }
+  .sq-skel-row, .sq-skel-title, .sq-skel-price {
+    border-radius: 5px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%,
+      rgba(255,255,255,0.03) 75%);
+    background-size: 200% 100%;
+    animation: sq-shimmer 1.4s linear infinite;
+  }
+  .sq-skel-row { height: 10px; width: 60%; }
+  .sq-skel-title { height: 34px; width: 100%; }
+  .sq-skel-price { height: 16px; width: 40%; }
+  @keyframes sq-shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sq-justsealed, .sq-skel-row, .sq-skel-title, .sq-skel-price {
+      animation: none;
+    }
+    .sq-flash { box-shadow: none; }
+  }
 </style>

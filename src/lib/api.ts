@@ -1163,6 +1163,11 @@ export const gateway = {
     listingCreate: (t: string, b: Any) =>
       api.requestAs<Baz>("/v1/bazar/listings", t,
         { method: "POST", body: JSON.stringify(b) }),
+    // phase 17: paste raw marketplace text → AI draft (reviewed, never
+    // auto-published; backend names the model in the response)
+    listingPolish: (t: string, b: Any) =>
+      api.requestAs<Baz>("/v1/bazar/listings/polish", t,
+        { method: "POST", body: JSON.stringify(b) }),
     listingCard: (id: string) =>
       api.requestAs<Baz>(`/v1/bazar/listings/${encodeURIComponent(id)}`, null),
     listingEdit: (t: string, id: string, b: Any) =>
