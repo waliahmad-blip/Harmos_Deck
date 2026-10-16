@@ -229,7 +229,15 @@ async def agent_health() -> JSONResponse:
             r = await client.get(f"{OLLAMA_BASE}/api/tags", timeout=4.0)
             if r.status_code == 200:
                 names = [m.get("name", "") for m in r.json().get("models", [])]
-                model_up = any(n.startswith(AGENT_MODEL.split(":")[0]) for n in names)
+                # EXACT name:tag match (phase 19). The old prefix match
+                # (n.startswith("xortron")) swore the model was reachable
+                # while xortron:24k was deleted — xortron:latest merely
+                # sharing the family name satisfied it. Ollama normalises
+                # a bare name to ":latest", so normalise ours the same way
+                # before comparing. A missing tag now reads OFFLINE, which
+                # is the truth.
+                want = AGENT_MODEL if ":" in AGENT_MODEL else f"{AGENT_MODEL}:latest"
+                model_up = want in names
     except Exception:
         model_up = False
     state = "live" if (model_up and _index_chunks) else ("degraded" if model_up else "offline")
@@ -285,7 +293,11 @@ async def agent_chat(req: ChatRequest, request: Request):
                             logger.warning("ollama chat rejected (%s): %s", r.status_code, body)
                             if r.status_code == 400 and b"think" in body.lower() and payload is not base:
                                 continue
-                            yield 'data: {"delta": ""}\n\n'
+                            # HONESTY SEAM (phase 19): never stream an empty
+                            # delta and pretend the model spoke. Name the
+                            # failure in-band so the deck can show it.
+                            detail = body.decode("utf-8", "replace")[:160]
+                            yield f"data: {json.dumps({'error': f'model rejected {r.status_code}: {detail}'})}\n\n"
                             return
                         async for line in r.aiter_lines():
                             if not line:
