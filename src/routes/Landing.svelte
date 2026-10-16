@@ -47,8 +47,11 @@
   // ── MODULE ORBIT — every sovereign surface, one tap from here.
   //    SENTINEL / STUDIO / EXPLORER restored: the orbit is the complete
   //    feature map, not a subset — eleven destinations, zero hidden pages.
-  interface Orb { id: string; name: string; color: string; tag: string }
+  interface Orb { id: string; name: string; color: string; tag: string; coin?: boolean }
   const ORBIT: Orb[] = [
+    // BAZAR leads the orbit — the marketplace, hex-coin identity (phase 11),
+    // gold against the cool module palette so it stands apart on sight.
+    { id: "bazar",    name: "BAZAR",    color: "#f59e0b", tag: "MARKET", coin: true },
     { id: "synod",    name: "SYNOD",    color: "#00e5ff", tag: "GOVERNANCE" },
     { id: "oracle",   name: "ORACLE",   color: "#a855f7", tag: "INTELLIGENCE" },
     { id: "genesis",  name: "GENESIS",  color: "#f59e0b", tag: "CREATION" },
@@ -203,7 +206,20 @@
     <div class="orbit-row">
       {#each ORBIT as m (m.id)}
         <button class="orb-chip" data-nav style="--oc:{m.color}" onclick={() => go("/" + m.id)} type="button">
-          <span class="orb-glyph font-display">{m.name.slice(0, 1)}</span>
+          <span class="orb-glyph font-display">
+            {#if m.coin}
+              <!-- BAZAR hex-coin — same mark as the ModuleDock identity -->
+              <svg viewBox="0 0 96 96" width="24" height="24" aria-hidden="true">
+                <circle cx="48" cy="48" r="32" fill="none" stroke="currentColor" stroke-width="5"/>
+                <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
+                <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
+                <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
+                <path d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+              </svg>
+            {:else}
+              {m.name.slice(0, 1)}
+            {/if}
+          </span>
           <span class="orb-name mono">{m.name}</span>
           <span class="orb-tag mono">{m.tag}</span>
         </button>

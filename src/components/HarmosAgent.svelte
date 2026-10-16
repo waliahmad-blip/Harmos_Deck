@@ -20,11 +20,20 @@
 
   interface Msg { role: "u" | "a"; text: string }
 
+  // Ready-made questions — ten starting points covering how to USE the
+  // system and where to SEE results, in plain words. The revenue split is
+  // deliberately not a headline chip: it lives in Machina §23, not here.
   const CHIPS = [
+    "How do I use Harmos?",
+    "How do I use the Bazar?",
+    "Where do I see my receipts?",
     "What is the quorum?",
-    "Explain 70 / 20 / 10",
     "How does escrow settle?",
+    "How do I verify an AI answer?",
+    "What is a herald?",
+    "What does SEALED mean?",
     "Is my data sent to the cloud?",
+    "What do the LIVE and SIM labels mean?",
   ];
 
   let open = $state(false);
@@ -158,7 +167,7 @@
         {#if msgs.length === 0}
           <div class="ha-hello">
             <p class="ha-hello-big">I am <b>HARMOS</b>.</p>
-            <p>Ask me anything about this system — the sixteen modules, the quorum, the 70 / 20 / 10 split, the ledger, the custodian.</p>
+            <p>Ask me anything — how to use any module, how the Bazar works, where your receipts and results appear. I answer in plain words, step by step.</p>
             <p class="ha-honest mono">I answer from project docs via retrieval, on weights that never leave Harmos hardware. When I don't know, I say so.</p>
           </div>
         {/if}
