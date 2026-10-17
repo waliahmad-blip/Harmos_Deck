@@ -57,6 +57,12 @@ from harmos.models.bazar import (
     sha256_hex,
     utc_now,
 )
+# Phase 22 — the trust vocabulary. Leaf module (models + auth session
+# helper only): deals may import it without cycling reputation.
+from harmos.services.bazar_trust import (
+    herald_trust,
+    herald_trust_map,
+)
 
 logger = logging.getLogger("harmos.bazar.deals")
 
@@ -566,8 +572,14 @@ class ListingService:
             photos = await self._photos(s, listing_id)
             card = listing.to_dict(include_photos=photos)
             seller = await s.get(BazarHeraldModel, listing.seller_herald_id)
-            card["seller"] = (seller.to_dict(masked=True)
-                              if seller else None)
+            if seller is not None:
+                card["seller"] = seller.to_dict(masked=True)
+                # Phase 22 — the seller's trust block rides the card:
+                # derived at read time from the ledger fields + the open
+                # flag count, so the card can never drift from the chain.
+                card["seller"]["trust"] = await herald_trust(seller, db=s)
+            else:
+                card["seller"] = None
             return card
 
     async def search(self, realm_id: str = GENESIS_REALM_ID,
@@ -616,10 +628,28 @@ class ListingService:
             )).scalars().all()
 
             items = []
+            # Phase 22 — seller trust, batched: ONE herald query + ONE
+            # flag-count query for the whole page (never N+1 on a shelf).
+            # Cards gain seller_verdict / seller_deal_count / seller_trust;
+            # the square renders the badge and the tags straight off them.
+            seller_ids = [r.seller_herald_id for r in rows]
+            herald_rows = []
+            if seller_ids:
+                herald_rows = (await s.execute(
+                    select(BazarHeraldModel).where(
+                        BazarHeraldModel.herald_id.in_(seller_ids))
+                )).scalars().all()
+            heralds_by_id = {h.herald_id: h for h in herald_rows}
+            trust_by_id = await herald_trust_map(herald_rows, db=s)
             for row in rows:
                 photos = await self._photos(s, row.listing_id)
                 card = row.to_dict(include_photos=photos[:1])
                 card["photo_count"] = len(photos)
+                seller = heralds_by_id.get(row.seller_herald_id)
+                if seller is not None:
+                    card["seller_verdict"] = seller.verdict
+                    card["seller_deal_count"] = seller.sealed_deals
+                    card["seller_trust"] = trust_by_id.get(seller.herald_id)
                 items.append(card)
             return {"items": items, "total": total, "page": page,
                     "per_page": per_page,

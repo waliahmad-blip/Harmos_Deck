@@ -66,6 +66,22 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_DEFAULT_MODEL: str = "gpt-4o"
 
+    # ── Phase 23: Public Proxy Plane (OpenAI-compatible) ──
+    # Herald machine keys carry the `hmk_` prefix; the raw key is never
+    # stored — SHA-256 only, exactly like the OTP codes.
+    PROXY_KEY_PREFIX: str = "hmk_"
+    # Per-key sliding-window rate limit for /v1/proxy/chat/completions.
+    PROXY_RATE_PER_MIN: int = 60
+    # Hard cap on requested max_tokens — the proxy never lets a
+    # caller burn past this in one shot regardless of upstream.
+    PROXY_MAX_TOKENS_CAP: int = 4096
+    # Local enclave fallback (Ollama/vLLM OpenAI-compatible base URL).
+    # Empty string disables the local leg of the cascade honestly.
+    PROXY_LOCAL_URL: str = "http://127.0.0.1:11434/v1"
+    PROXY_LOCAL_MODEL: str = "llama3.1:8b"
+    # Upstream call timeout (seconds) per cascade leg.
+    PROXY_UPSTREAM_TIMEOUT: float = 45.0
+
     # ── PQC / Crypto ─────────────────────────────────────
     SIGNER_SEED: str = "harmos_sovereign_master_seed_uspto_63_915_788"
 

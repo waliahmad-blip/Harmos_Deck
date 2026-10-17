@@ -50,7 +50,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from harmos.services.bazar_auth import DevEchoSender
+from harmos.services.bazar_auth import DevEchoSender, OtpDeliveryError
 
 logger = logging.getLogger("harmos.bazar.integrations")
 
@@ -169,13 +169,17 @@ def integration_status() -> Dict[str, Any]:
 # The sender implements the OtpSender protocol from bazar_auth:
 #   async def send_code(self, phone_e164: str, code: str, **meta) -> dict
 
-class WhatsAppDeliveryError(Exception):
+class WhatsAppDeliveryError(OtpDeliveryError):
     """Delivery failed at Meta's edge. `.context` carries Meta's own error
-    payload (code, title, href) so logs stay debuggable without re-calls."""
+    payload (code, title, href) so logs stay debuggable without re-calls.
+
+    Subclasses OtpDeliveryError so the router's error transporter ships it
+    as the usual honest 502 (``otp_delivery_failed``) with the context
+    attached, instead of an unhandled 500 — a rejected OTP send is a
+    delivery failure, never a server bug."""
 
     def __init__(self, message: str, context: Optional[Dict[str, Any]] = None):
-        self.context = context or {}
-        super().__init__(message)
+        super().__init__(message, **(context or {}))
 
 
 # Meta error codes worth translating for the operator console.
@@ -261,8 +265,11 @@ class WhatsAppCloudSender:
         }
 
     async def send_code(self, phone_e164: str, code: str,
-                        **meta: Any) -> Dict[str, Any]:
-        """Deliver the OTP. Returns a delivery receipt dict; raises
+                        ttl_seconds: int = 300, **meta: Any) -> Optional[str]:
+        """Deliver the OTP. Returns the provider message id (wamid) — the
+        OtpSender protocol's contract, the same shape DevEchoSender
+        returns, so the service can store it straight onto the challenge
+        row; the full receipt stays in the logs. Raises
         WhatsAppDeliveryError with Meta's error context on rejection.
         Never raises for network wobble without retrying once — OTP
         delivery is the login path, and a single packet drop should not
@@ -282,11 +289,10 @@ class WhatsAppCloudSender:
                     body = resp.json()
                     message_id = ((body.get("messages") or [{}])[0]
                                   .get("id"))
-                    logger.info("whatsapp otp delivered to …%s (wamid %s)",
-                                phone_e164[-4:], message_id)
-                    return {"ok": True, "channel": "whatsapp",
-                            "message_id": message_id,
-                            "template": self._template}
+                    logger.info("whatsapp otp delivered to …%s (wamid %s, "
+                                "ttl %ss)", phone_e164[-4:], message_id,
+                                ttl_seconds)
+                    return message_id
                 last_error = self._parse_meta_error(resp)
                 break  # a 4xx/5xx from Meta is an answer, not a wobble
         hint = None
@@ -397,7 +403,12 @@ class R2Presigner:
         credential = f"{self._key_id}/{credential_scope}"
 
         signed_headers = "content-type;host"
-        canonical_uri = "/" + _uri_encode(self._bucket) + "/" + _uri_encode(object_key)
+        # Object keys contain real path separators (bazar/YYYY/MM/DD/…).
+        # SigV4 encodes each segment but keeps the slashes themselves —
+        # encoding them as %2F signs a different path than R2 reconstructs
+        # from the request line, which is a guaranteed SignatureDoesNotMatch.
+        canonical_uri = ("/" + _uri_encode(self._bucket) + "/"
+                         + _uri_encode(object_key, safe="/"))
 
         query_pairs = [
             ("X-Amz-Algorithm", "AWS4-HMAC-SHA256"),

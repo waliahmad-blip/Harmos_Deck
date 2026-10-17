@@ -94,5 +94,11 @@ __all__ = [
     "VerdictRecord",
     "WithdrawalPolicy",
     "WithdrawalRequest",
+    "HeraldApiKeyModel",
+    "ProxyReceiptModel",
 ]
 from harmos.models.bazar import *  # noqa: F401,F403 — Bazar plane (Drop 1)
+from harmos.models.proxy import (  # Phase 23 — proxy plane
+    HeraldApiKeyModel,
+    ProxyReceiptModel,
+)

@@ -45,13 +45,19 @@ from harmos.database import AsyncSessionLocal
 from harmos.models.bazar import (
     BazarDealEventModel,
     BazarDealModel,
+    BazarDisputeModel,
     BazarHeraldModel,
+    BazarListingModel,
+    BazarModerationFlagModel,
     BazarRealmMemberModel,
     BazarRealmModel,
     BazarVouchModel,
     BazarWidgetModel,
     DealState,
+    DisputeState,
     HeraldStatus,
+    ListingStatus,
+    RealmStatus,
     VouchStatus,
     sha256_hex,
     utc_now,
@@ -60,6 +66,9 @@ from harmos.services.bazar_deals import (
     DEAL_COMPLETED_DELTA,
     register_deal_observer,
 )
+# Phase 22 — the shared trust vocabulary (leaf module: no cycle risk;
+# this file's bazar_deals import above is the only service edge).
+from harmos.services.bazar_trust import herald_trust, herald_trust_map
 
 logger = logging.getLogger("harmos.bazar.reputation")
 
@@ -694,6 +703,9 @@ class LeaderboardService:
                           desc(BazarHeraldModel.sealed_deals))
                 .limit(max(1, min(int(limit), 100)))
             )).scalars().all()
+            # Phase 22 — one flag query for the whole board; each row
+            # carries its trust block next to the rank.
+            trust_by_id = await herald_trust_map(rows, db=s)
             return [{
                 "rank": i + 1,
                 "herald_id": h.herald_id,
@@ -702,6 +714,7 @@ class LeaderboardService:
                 "sealed_deals": h.sealed_deals,
                 "kept_word_pct": h.kept_word_pct,
                 "country_hint": h.country_hint,
+                "trust": trust_by_id.get(h.herald_id),
             } for i, h in enumerate(rows)]
 
     async def passport(self, herald_id: str,
@@ -722,6 +735,10 @@ class LeaderboardService:
             data["contested_marks"] = herald.contested_marks
             data["realm_url"] = (
                 f"https://harmos.ai/r/bazar" if herald.home_realm_id else None)
+            # Phase 22 — the trust block rides every public passport:
+            # SCAM ALERT / HARMOS VERIFIED / VERIFY BEFORE PAY, derived
+            # from the ledger fields + open flags at read time.
+            data["trust"] = await herald_trust(herald, db=s)
             return data
 
 
@@ -1017,6 +1034,103 @@ register_deal_observer(_on_deal_event)
 
 
 # ==============================================================================
+# SECTION 12: SQUARE STATS — the public floor counters (Phase 21)
+# ==============================================================================
+#
+# The deck's Square Tape (Q-Deck center column) and the public
+# ``GET /v1/bazar/stats/public`` endpoint read the same counters from
+# this one service. Doctrine, same as every surface in this module:
+#
+#   * Every number is a COUNT over real rows — no estimates, no
+#     projections, no cached lies. An empty square reads 0, and 0 is
+#     the truth at pilot scale ("crypto honesty": the UI renders
+#     EMPTY SHELF, never a padded number).
+#   * Read-only. This service never writes; it is a lens, not a pen.
+#   * Public by design — trust precedes signup. Nothing here is PII:
+#     counters and one timestamp, no herald rows, no phone fragments.
+#
+# The counters deliberately mirror the tape's vocabulary:
+#   listings_active  — live shelf depth (status = active)
+#   heralds_total    — passports minted and not burned
+#   deals_sealed     — terminal-good deals (completed + resolved)
+#   disputes_open    — court files still moving (not final)
+#   flags_open       — sentinel file cabinet, unresolved
+#   realms_total     — founded realms open for business
+#   newest_listing_at — freshness proof for the shelf counter
+
+class StatsService:
+    """Public, read-only counters for the square — Phase 21.
+
+    One method, one round-trip of COUNT queries, zero side effects.
+    Called by the bazar router's public stats route; safe to call on
+    every 15s deck cycle (each query is an indexed COUNT — cheap at
+    pilot scale, and the honest-empty contract means results are
+    rendered exactly as counted)."""
+
+    async def public_square(self, realm_id: Optional[str] = None,
+                            db: Optional[AsyncSession] = None
+                            ) -> Dict[str, Any]:
+        """The floor counters. ``realm_id=None`` counts the whole bazar
+        (all realms) — the deck tape shows the planet, not one stall."""
+        async with _OwnedSession(db) as (s, _):
+
+            listing_conds = [BazarListingModel.status == ListingStatus.ACTIVE]
+            if realm_id:
+                listing_conds.append(BazarListingModel.realm_id == realm_id)
+            listings_active = int((await s.execute(
+                select(func.count(BazarListingModel.listing_id))
+                .where(*listing_conds))).scalar_one())
+
+            newest_listing_at = (await s.execute(
+                select(func.max(BazarListingModel.published_at))
+                .where(*listing_conds))).scalar_one()
+
+            heralds_total = int((await s.execute(
+                select(func.count(BazarHeraldModel.herald_id))
+                .where(BazarHeraldModel.status != HeraldStatus.BURNED)
+            )).scalar_one())
+
+            deals_sealed = int((await s.execute(
+                select(func.count(BazarDealModel.deal_id))
+                .where(BazarDealModel.state.in_(
+                    [DealState.COMPLETED, DealState.RESOLVED]))
+            )).scalar_one())
+
+            disputes_open = int((await s.execute(
+                select(func.count(BazarDisputeModel.dispute_id))
+                .where(BazarDisputeModel.state.in_([
+                    DisputeState.OPEN,
+                    DisputeState.RULES_REVIEW,
+                    DisputeState.SYNOD_DELIBERATION,
+                    DisputeState.APPEALED,
+                ]))
+            )).scalar_one())
+
+            flags_open = int((await s.execute(
+                select(func.count(BazarModerationFlagModel.flag_id))
+                .where(BazarModerationFlagModel.status == "open")
+            )).scalar_one())
+
+            realms_total = int((await s.execute(
+                select(func.count(BazarRealmModel.realm_id))
+                .where(BazarRealmModel.status == RealmStatus.ACTIVE)
+            )).scalar_one())
+
+            return {
+                "ok": True,
+                "scope": realm_id or "all",
+                "listings_active": listings_active,
+                "heralds_total": heralds_total,
+                "deals_sealed": deals_sealed,
+                "disputes_open": disputes_open,
+                "flags_open": flags_open,
+                "realms_total": realms_total,
+                "newest_listing_at": newest_listing_at,
+                "generated_at": utc_now(),
+            }
+
+
+# ==============================================================================
 # SECTION 11: SINGLETONS
 # ==============================================================================
 
@@ -1027,6 +1141,7 @@ widget_service = WidgetService()
 leaderboard_service = LeaderboardService()
 moderation_service = ModerationService()
 roster_service = RosterService()
+stats_service = StatsService()
 
 
 __all__ = [
@@ -1036,12 +1151,12 @@ __all__ = [
     # Machinery
     "VouchService", "VerdictEngine", "RealmScoreService",
     "WidgetService", "LeaderboardService", "ModerationService",
-    "RosterService",
+    "RosterService", "StatsService",
     # Constants other planes legitimately read
     "VOUCH_WINDOW_DEALS", "VOUCH_HONORED_DELTA", "VOUCH_BROKEN_DELTA",
     "VOUCH_MIN_VERDICT", "STARTING_VERDICT",
     # Singletons
     "vouch_service", "verdict_engine", "realm_score_service",
     "widget_service", "leaderboard_service", "moderation_service",
-    "roster_service",
+    "roster_service", "stats_service",
 ]

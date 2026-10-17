@@ -113,6 +113,9 @@ Endpoints (48 registry + 4 seam/meta):
   ── Meta ─────────────────────────────────────────────────────────────
   GET    /bazar/meta/schema-report             live route contract report
   GET    /bazar/meta/engine                    bazar engine health
+  ── Square stats (Phase 21) ────────────────────────────────────────────
+  GET    /bazar/stats/public                   public floor counters
+                                               (the deck tape's feed)
 """
 from __future__ import annotations
 
@@ -193,9 +196,13 @@ from harmos.services.bazar_reputation import (
     leaderboard_service,
     moderation_service,
     roster_service,
+    stats_service,
     vouch_service,
     widget_service,
 )
+# Phase 22 — the trust vocabulary: the self-view carries the same trust
+# block the public surfaces show about you.
+from harmos.services.bazar_trust import herald_trust
 
 logger = logging.getLogger("harmos.api.bazar")
 
@@ -387,6 +394,9 @@ async def _herald_me_out(herald: BazarHeraldModel) -> Dict[str, Any]:
         "free_seals_per_month": quota["allowance"],
         "seals_remaining_this_month": quota["remaining"],
         "notification_channel": prefs.get("channel"),
+        # Phase 22 — your own trust tags, unflinching: the same block the
+        # square shows a counterparty, so you see what they see.
+        "trust": await herald_trust(herald),
     })
     return data
 
@@ -1587,9 +1597,11 @@ async def schema_report() -> Dict[str, Any]:
         "missing_from_mount": missing,
         "mounted_beyond_registry": sorted(
             e for e in extra
-            if "/uploads/dev/" not in e and "/meta/" not in e),
+            if "/uploads/dev/" not in e and "/meta/" not in e
+            and "/stats/" not in e),
         "seam_routes": sorted(e for e in extra
-                              if "/uploads/dev/" in e or "/meta/" in e),
+                              if "/uploads/dev/" in e or "/meta/" in e
+                              or "/stats/" in e),
         "contract_drift": not missing,
         "integrations": integration_status(),
         "otp_seam_mode": _OTP_MODE,
@@ -1605,3 +1617,27 @@ async def engine_health() -> Dict[str, Any]:
     with the gateway lifespan (main.py wires it); this route is how the
     status page — and the operator — know the sweeps are alive."""
     return {"ok": True, "engine": bazar_engine.engine_status()}
+
+
+# ==============================================================================
+# SECTION 16: SQUARE STATS — the public floor counters (Phase 21)
+# ==============================================================================
+
+@router.get("/stats/public", summary="Public square counters",
+            response_description="Live floor counts — no auth, no PII.")
+@bazar_route
+async def square_stats_public(
+    realm_slug: Optional[str] = Query(None),
+) -> Dict[str, Any]:
+    """The deck's Square Tape feed — and anyone else's. Browse-before-
+    signup is the funnel, and the funnel's strongest line is a live
+    number: how many listings are sealed on the floor right now, how
+    many passports exist, how many deals the notary has closed.
+
+    Doctrine: every field is a COUNT over real rows (StatsService is
+    read-only; there is nothing here to cache or fake). Zero is a
+    honest answer — the tape renders EMPTY SHELF at pilot scale and
+    that is the truth, not an embarrassment. No PII: counters and one
+    freshness timestamp, never a herald row."""
+    realm_id = await _realm_id_for(realm_slug) if realm_slug else None
+    return await stats_service.public_square(realm_id=realm_id)
