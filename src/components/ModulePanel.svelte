@@ -32,6 +32,7 @@
   import { liveStats } from "../lib/moduleStats.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
   import { scrambleText } from "../lib/motion.svelte";
+  import MerkleRain from "../routes/bazar/w/MerkleRain.svelte";
 
   let { mod }: { mod: ModuleDef } = $props();
 
@@ -212,6 +213,13 @@
   onkeydown={onCardKey}
   onclick={openModule}
 >
+  {#if mod.id === "bazar"}
+    <!-- Phase 20b: the notary's weather behind the flagship card — the
+         same MerkleRain the Square breathes, thinned to a whisper so the
+         rail stays readable. Pure ambience: pointer-events none, honors
+         reduced-motion, and the card works identically without it. -->
+    <div class="mp-rain"><MerkleRain density={0.45} opacity={0.16} /></div>
+  {/if}
   <header class="hud-head">
     <span class="dot breathe" style="background:{colorVar}; box-shadow:0 0 8px {colorVar}"></span>
     <div class="titles">
@@ -279,6 +287,15 @@
 </div>
 <style>
   .module { cursor: pointer; padding: 12px 14px; }
+
+  /* Phase 20b: MerkleRain host — anchored to the card (.hud-panel is
+     already position:relative), clipped to the panel's radius, never
+     clickable. Card content lifts one layer above the weather. */
+  .mp-rain {
+    position: absolute; inset: 0; z-index: 0;
+    pointer-events: none; border-radius: inherit; overflow: hidden;
+  }
+  .module > :not(.mp-rain) { position: relative; z-index: 1; }
   .module:focus-visible { outline: 2px solid var(--proof); outline-offset: 2px; }
 
   /* §19 flare — FOCUS hover: brackets flash proof-cyan (the global

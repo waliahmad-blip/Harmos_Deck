@@ -317,6 +317,21 @@ const PULLS: Record<string, Pull[]> = {
       ];
     },
   ],
+  // ── BAZAR (phase 20b) — the flagship joins the 15s cycle. One PUBLIC
+  // pull: the square's search endpoint answers without a token (browse-
+  // before-signup is the funnel), so the rail rolls REAL numbers — live
+  // sealed listings on the floor, honest zero included. An empty square
+  // is the truth at pilot scale, not a mock to hide.
+  bazar: [
+    async () => {
+      const d = await gateway.bazar.listings({ limit: 1 }) as Record<string, unknown>;
+      const total = Number(d.total_estimate ?? 0);
+      return [
+        { label: "LIVE LISTINGS", value: `${total} SEALED`, tone: "proof" as const },
+        { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
+      ];
+    },
+  ],
 };
 
 // ── §3b · DERIVED HELPERS — convenience reads for cards + overlays ─────

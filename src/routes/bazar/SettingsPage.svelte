@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   const EVENTS = [
     { key: "deal_opened", label: "A deal room opens with you" },
@@ -30,10 +31,13 @@
   let err = $state("");
   let saved = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the page behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const me = await gateway.bazar.heraldMe(t);
       const prefs = (me.herald ?? me).notification_prefs ?? {};
@@ -79,6 +83,18 @@
 
   {#if loading}
     <div class="bz-empty">READING YOUR PREFS…</div>
+  {:else if observer}
+    <ObserverVeil
+      plane="NOTIFICATION PREFS"
+      what="The dispatcher honors exactly what this page writes — channel, which deal events wake you, quiet hours. Stored now, live the moment the carrier keys land."
+      sees={[
+        "Channel choice — WhatsApp once its keys land, or silence",
+        "Nine deal events, each switchable",
+        "Quiet hours — the dispatcher defers, and the deferral is sealed too",
+      ]} />
+    <div class="bz-row bz-mt">
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+    </div>
   {:else}
     <span class="bz-label">CHANNEL</span>
     <div class="bz-row">
@@ -113,7 +129,7 @@
 
     <div class="bz-row bz-mt">
       <button class="bz-btn" onclick={save} disabled={busy}>{busy ? "SAVING…" : "SAVE THE PREFS"}</button>
-      <button class="bz-btn ghost" onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
     </div>
     {#if saved}<div class="bz-ok">SAVED — the dispatcher will honor this exactly.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}

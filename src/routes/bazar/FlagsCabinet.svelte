@@ -11,6 +11,7 @@
   import { bzToken, fmtAgo, shortId, errLine,
            FLAG_SEVERITIES, FLAG_SEVERITY_COLORS, FLAG_CATEGORIES }
     from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   interface Flag {
     flag_id: string; category: string; severity: string; status: string;
@@ -27,10 +28,13 @@
   let err = $state("");
   let denied = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   async function sweep(): Promise<void> {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     loading = true; err = "";
     try {
       const res = await gateway.bazar.sentinelFlags(t, {
@@ -62,9 +66,19 @@
       <p class="bz-sub">{total} files — ward-layer observations, deduplicated, each
         resolved exactly once. Until a human acts, a flag is only a file.</p>
     </div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar/sentinel")}>THE CONSOLE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/sentinel")}>THE CONSOLE</button>
   </div>
 
+  {#if observer}
+    <ObserverVeil
+      plane="THE FLAGS CABINET"
+      what="The moderation file cabinet — ward-layer observations, deduplicated, newest first. Until a human acts, a flag is only a file; each resolves exactly once."
+      sees={[
+        "The operator's queue — open files with severity, category, and subject",
+        "Filters that compose: state, category, severity",
+        "One click into any file — the evidence, and the one hammer",
+      ]} />
+  {:else}
   <div class="bz-row" style="margin-bottom:14px">
     <select class="bz-select fc-sel" bind:value={status} onchange={refilter} aria-label="Status filter">
       <option value="">ALL STATES</option>
@@ -92,7 +106,7 @@
   {:else}
     <div class="fc-list">
       {#each items as f (f.flag_id)}
-        <button class="fc-row" onclick={() => go(`/bazar/sentinel/flags/${f.flag_id}`)}>
+        <button class="fc-row" data-nav onclick={() => go(`/bazar/sentinel/flags/${f.flag_id}`)}>
           <span class="fc-sev bz-state-chip"
                 style="color:{FLAG_SEVERITY_COLORS[f.severity] ?? 'var(--dim)'}">
             {f.severity.toUpperCase()}
@@ -114,6 +128,7 @@
       <span class="bz-chip">PAGE {page} · {total} FILES</span>
       <button class="bz-btn ghost" disabled={page * 20 >= total} onclick={() => { page += 1; sweep(); }}>NEXT →</button>
     </div>
+  {/if}
   {/if}
 </section>
 

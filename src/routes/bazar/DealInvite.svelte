@@ -33,7 +33,7 @@
   <div class="bz-empty">UNSEALING THE INVITE…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else if preview}
   <section class="bz-panel di-panel">
     <span class="bz-state-chip" style="color:var(--harmos)">DEAL INVITE · PUBLIC PREVIEW</span>
@@ -50,11 +50,11 @@
     </dl>
     <div class="bz-row bz-mt">
       {#if authed}
-        <button class="bz-btn" onclick={() => go(`/bazar/deal/${id}`)}>STEP INTO THE ROOM</button>
+        <button class="bz-btn" data-nav onclick={() => go(`/bazar/deal/${id}`)}>STEP INTO THE ROOM</button>
       {:else}
-        <button class="bz-btn" onclick={() => go("/bazar/enter")}>ENTER THE BAZAR TO ANSWER</button>
+        <button class="bz-btn" data-nav onclick={() => go("/bazar/enter")}>ENTER THE BAZAR TO ANSWER</button>
       {/if}
-      <button class="bz-btn ghost" onclick={() => go("/bazar")}>JUST LOOKING</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>JUST LOOKING</button>
     </div>
     <p class="di-note">Harmos never touches the money. The room seals proofs and
       promises onto a chain; the payment itself moves between the parties.</p>

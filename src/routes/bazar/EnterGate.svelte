@@ -70,7 +70,7 @@
       <button class="bz-btn" onclick={requestOtp} disabled={!phoneOk || busy}>
         {busy ? "ASKING THE GATEWAY…" : "SEND THE CODE"}
       </button>
-      <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
     </div>
   {:else}
     <label class="bz-label" for="eg-code">THE SIX DIGITS</label>

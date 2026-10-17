@@ -60,7 +60,7 @@
       <p class="bz-sub">Carry <b style="color:#f5c66b">{slug}</b>'s sealed trust onto
         any site. The badge reads a public payload — sealed numbers, nothing else.</p>
     </div>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
   </div>
 
   <label class="bz-label" for="rw-label">BADGE LABEL — WHICH SURFACE THIS IS FOR</label>

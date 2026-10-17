@@ -142,7 +142,7 @@
 
     <!-- detail 14 — the Facebook-group paste flow -->
     <div class="sl-polish">
-      <button class="sl-polish-head" onclick={() => (polishOpen = !polishOpen)}>
+      <button class="sl-polish-head" data-nav onclick={() => (polishOpen = !polishOpen)}>
         <span>✦ POLISH WITH AI</span>
         <span class="sl-polish-sub">{polishOpen ? "HIDE" : "PASTE A RAW POST — THE MODEL DRAFTS, YOU REVIEW"}</span>
       </button>
@@ -259,7 +259,7 @@
       <button class="bz-btn" onclick={publish} disabled={!valid || busy || uploading}>
         {busy ? "SEALING THE MANIFEST…" : "PUBLISH TO THE SQUARE"}
       </button>
-      <button class="bz-btn ghost" onclick={() => go("/bazar")}>CANCEL</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>CANCEL</button>
     </div>
     {#if err}<div class="bz-err">{err}</div>{/if}
 

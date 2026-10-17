@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -17,10 +18,13 @@
   let err = $state("");
   let errCode = $state("");
   let windowOpen = $state<boolean | null>(null);
+  // OBSERVER SEAM (phase 20): no token renders the room behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { return; }  // observer: the veil stands in
     try {
       const file = await gateway.bazar.disputeRoom(t, id);
       windowOpen = !!file.appeal_window_open;
@@ -52,6 +56,16 @@
   <p class="bz-sub">The tier-1 ruling stands unless five of eight wards overturn it
     on blind ballots. You get one appeal — spend it on the record, not on heat.</p>
 
+  {#if observer}
+    <ObserverVeil
+      plane="THE APPEAL DESK"
+      what="One appeal per ruling, inside the window, party-only. Grounds stated on the record, signed, carried to the bench of eight."
+      sees={[
+        "Whether your appeal window is open — checked against the live file",
+        "The grounds form — what the court missed, pointed at the record",
+        "The bench's verdict path: blind ballots, quorum of five, sealed transcript",
+      ]} />
+  {:else}
   {#if windowOpen === false}
     <div class="bz-err">THE WINDOW HAS CLOSED — one appeal per ruling, inside the
       window. The tier-1 ruling is final and sealed.</div>
@@ -67,12 +81,13 @@
             disabled={busy || windowOpen === false}>
       {busy ? "CARRYING IT UP…" : "FILE THE APPEAL"}
     </button>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/dispute/${id}`)}>BACK TO THE FILE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/dispute/${id}`)}>BACK TO THE FILE</button>
   </div>
   {#if err}
     <div class="bz-err">{err}
       {#if errCode === "appeal_window_closed"}<p style="margin:6px 0 0">The gateway confirms: the window is closed.</p>{/if}
     </div>
+  {/if}
   {/if}
 </section>
 

@@ -52,7 +52,7 @@
   <div class="bz-empty">OPENING THE CARD…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
   </div>
 {:else}
   <div class="lc-grid">
@@ -85,9 +85,9 @@
             {opening ? "OPENING THE ROOM…" : "OPEN A DEAL ROOM"}
           </button>
         {:else}
-          <button class="bz-btn" onclick={() => go("/bazar/enter")}>ENTER TO DEAL</button>
+          <button class="bz-btn" data-nav onclick={() => go("/bazar/enter")}>ENTER TO DEAL</button>
         {/if}
-        <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button>
       </div>
       {#if openErr}<div class="bz-err">{openErr}</div>{/if}
       <p class="lc-note">Opening a room reserves the listing — one room at a time,
@@ -105,7 +105,7 @@
         </dl>
       </div>
       {#if seller.herald_id}
-        <button class="bz-btn ghost bz-mt" onclick={() => go(`/bazar/herald/${seller.herald_id}`)}>
+        <button class="bz-btn ghost bz-mt" data-nav onclick={() => go(`/bazar/herald/${seller.herald_id}`)}>
           VIEW THE FULL PASSPORT
         </button>
       {/if}

@@ -112,7 +112,7 @@
               <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
               <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
               <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
-              <path d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+              <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
             </svg>
           {:else}
             {item.icon}
@@ -162,6 +162,18 @@
   /* BAZAR hex-coin: 18px against the 12px glyph standard — visibly larger,
      on purpose. The gold ring glows a touch wider too. */
   .di-icon.big svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 0 7px currentColor); }
+
+  /* Phase 20b: flagship motion — the coin's shine arc orbits on a slow
+     nine-second sweep, so the marketplace mark reads alive in the strip
+     it leads. Component-scoped keyframes only; the no-global-keyframes
+     law stands, and reduced motion leaves the coin perfectly still. */
+  .coin-shine {
+    transform-box: view-box;
+    transform-origin: 48px 48px;
+    animation: dockcoin-sweep 9s linear infinite;
+  }
+  @keyframes dockcoin-sweep { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .coin-shine { animation: none; } }
   .di-name { font-size: 8.5px; letter-spacing: 0.12em; color: var(--ink-dim); }
   .dock-item:hover .di-name { color: var(--ink); }
 

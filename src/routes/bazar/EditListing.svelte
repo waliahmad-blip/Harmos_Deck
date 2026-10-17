@@ -11,6 +11,7 @@
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine, shortHash, LISTING_TYPES, CATEGORY_GROUPS, CATEGORY_META }
     from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -28,10 +29,13 @@
   let loading = $state(true);
 
   const sealed = $derived(status === "reserved");
+  // OBSERVER SEAM (phase 20): no token renders the page behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const res = await gateway.bazar.listingCard(id);
       const l = res.listing ?? res;
@@ -86,6 +90,18 @@
 
   {#if loading}
     <div class="bz-empty">READING THE MANIFEST…</div>
+  {:else if observer}
+    <ObserverVeil
+      plane="EDIT THE LISTING"
+      what="Every save re-seals the manifest — the version climbs, and old versions stay provable forever. Owners edit; the floor reads."
+      sees={[
+        "Your listing's current manifest, with its seal hash on top",
+        "The edit form — title, description, price, category, type",
+        "The honest lock when a deal room has the listing reserved",
+      ]} />
+    <div class="bz-row bz-mt">
+      <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/listing/${id}`)}>VIEW THE CARD</button>
+    </div>
   {:else}
     {#if sealed}
       <div class="bz-err">THIS LISTING IS RESERVED — a deal room is open against it,
@@ -131,7 +147,7 @@
       <button class="bz-btn" onclick={save} disabled={sealed || busy}>
         {busy ? "RE-SEALING…" : "SAVE & RE-SEAL"}
       </button>
-      <button class="bz-btn ghost" onclick={() => go(`/bazar/listing/${id}`)}>VIEW THE CARD</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/listing/${id}`)}>VIEW THE CARD</button>
     </div>
     {#if saved}<div class="bz-ok">RE-SEALED AS v{version} — the new manifest hash is on the ledger.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}

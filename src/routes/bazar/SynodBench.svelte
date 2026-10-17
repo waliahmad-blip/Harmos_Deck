@@ -12,6 +12,7 @@
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtTs, errLine } from "../../lib/bazar.svelte";
   import WardConstellation from "./w/WardConstellation.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   interface BenchItem {
     dispute_id: string; title?: string; status?: string;
@@ -23,10 +24,13 @@
   let wardsHealth = $state<Record<string, any> | null>(null);
   let note = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the bench behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       // Ward health is a sentinel view; a non-sentinel herald gets an
       // honest 403 and the bench still renders from their own appeals.
@@ -74,12 +78,24 @@
 
   {#if loading}
     <div class="bz-empty">ASSEMBLING THE BENCH…</div>
+  {:else if observer}
+    <div class="sb-observer">
+      <WardConstellation votes={0} quorum={5} sealed={false} />
+      <ObserverVeil
+        plane="THE SYNOD BENCH"
+        what="Every appeal you carry here deliberates as a live constellation — a star lights when a ward's blind ballot lands, the vote sealed until the bench seals."
+        sees={[
+          "Your appeals, each drawn as its own ward constellation",
+          "Ballots landing in real time — count visible, votes blind",
+          "The sealed outcome the moment the bench closes",
+        ]} />
+    </div>
   {:else if items.length === 0}
     <div class="bz-empty">{note}</div>
   {:else}
     <div class="bz-grid two">
       {#each items as it (it.dispute_id)}
-        <button class="sb-card" onclick={() => go(`/bazar/dispute/${it.dispute_id}`)}>
+        <button class="sb-card" data-nav onclick={() => go(`/bazar/dispute/${it.dispute_id}`)}>
           <WardConstellation
             votes={it.ballots ?? 0}
             quorum={it.quorum ?? 5}

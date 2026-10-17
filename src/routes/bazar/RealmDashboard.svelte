@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtMoney, fmtTs, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { slug }: { slug: string } = $props();
 
@@ -16,10 +17,13 @@
   let err = $state("");
   let denied = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       dash = await gateway.bazar.realmDashboard(t, slug);
     } catch (e) {
@@ -33,12 +37,26 @@
 
 {#if loading}
   <div class="bz-empty">OPENING THE CONSOLE…</div>
+{:else if observer}
+  <section class="bz-panel">
+    <span class="bz-state-chip" style="color:#f59e0b">OWNER CONSOLE</span>
+    <h2 class="bz-title bz-mt" style="font-size:19px">THE REALM CONSOLE</h2>
+    <ObserverVeil
+      plane="THE REALM CONSOLE"
+      what="The owner chair of a realm: members, deals, treasury, open disputes — the realm's pulse, with the doors to the studio, the roster, and the public page."
+      sees={[
+        "Live counts — members, deals, open disputes, the treasury line",
+        "The doors to the studio, the roster, the widgets, the monitor",
+        "Health flags the ward layer raises on your realm",
+      ]} />
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
+  </section>
 {:else if err}
   <div class="bz-panel">
     <div class="bz-err">
       {#if denied}<b>OWNER CHAIR ONLY.</b> {/if}{err}
     </div>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
   </div>
 {:else if dash}
   <section class="bz-panel">
@@ -48,8 +66,8 @@
         <h2 class="bz-title bz-mt" style="font-size:19px">{dash.name ?? slug}</h2>
       </div>
       <div class="bz-row">
-        <button class="bz-btn cyan" onclick={() => go(`/bazar/realm/${slug}/studio`)}>STUDIO</button>
-        <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}`)}>PUBLIC PAGE</button>
+        <button class="bz-btn cyan" data-nav onclick={() => go(`/bazar/realm/${slug}/studio`)}>STUDIO</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}`)}>PUBLIC PAGE</button>
       </div>
     </div>
 
@@ -70,16 +88,16 @@
   </section>
 
   <div class="bz-grid two bz-mt">
-    <button class="rd-door" onclick={() => go(`/bazar/realm/${slug}/roster`)}>
+    <button class="rd-door" data-nav onclick={() => go(`/bazar/realm/${slug}/roster`)}>
       <b>THE ROSTER</b><span>members · moderators · remove · reinstate · verify notes</span>
     </button>
-    <button class="rd-door" onclick={() => go(`/bazar/realm/${slug}/disputes`)}>
+    <button class="rd-door" data-nav onclick={() => go(`/bazar/realm/${slug}/disputes`)}>
       <b>DISPUTE MONITOR</b><span>every dispute touching your realm, watched</span>
     </button>
-    <button class="rd-door" onclick={() => go(`/bazar/realm/${slug}/studio`)}>
+    <button class="rd-door" data-nav onclick={() => go(`/bazar/realm/${slug}/studio`)}>
       <b>REALM STUDIO</b><span>rules · branding · the tithe covenant</span>
     </button>
-    <button class="rd-door" onclick={() => go(`/bazar/realm/${slug}/widgets`)}>
+    <button class="rd-door" data-nav onclick={() => go(`/bazar/realm/${slug}/widgets`)}>
       <b>EMBED BADGES</b><span>carry the realm's trust to any site</span>
     </button>
   </div>

@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtTs, fmtMoney, shortHash, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
   import CourtReveal from "./w/CourtReveal.svelte";
 
   let { id }: { id: string } = $props();
@@ -16,6 +17,9 @@
   let file = $state<Record<string, any> | null>(null);
   let err = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   const dispute = $derived(file?.dispute ?? file ?? {});
   const ruling = $derived(file?.ruling ?? null);
@@ -24,7 +28,7 @@
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       file = await gateway.bazar.disputeRoom(t, id);
     } catch (e) {
@@ -37,9 +41,23 @@
 
 {#if loading}
   <div class="bz-empty">OPENING THE COURT FILE…</div>
+{:else if observer}
+  <section class="bz-panel">
+    <span class="bz-state-chip" style="color:var(--alert)">DISPUTE FILE</span>
+    <h2 class="bz-title bz-mt" style="font-size:17px">THE DISPUTE ROOM</h2>
+    <ObserverVeil
+      plane="THE DISPUTE ROOM"
+      what="One dispute's full file: the claim, the evidence chain leaf by leaf, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only — the file is their business."
+      sees={[
+        "The claim and the whole evidence chain, every leaf verifiable",
+        "The ruling unfolded on the page — outcome, reasoning, transcript hash",
+        "The appeal door, open exactly once, inside its window",
+      ]} />
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button>
+  </section>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button></div>
 {:else}
   <section class="bz-panel">
     <div class="bz-spread">
@@ -50,7 +68,7 @@
           stake {fmtMoney(dispute.price, dispute.currency)}</p>
       </div>
       {#if dispute.deal_id}
-        <button class="bz-btn ghost" onclick={() => go(`/bazar/deal/${dispute.deal_id}`)}>THE DEAL ROOM</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/deal/${dispute.deal_id}`)}>THE DEAL ROOM</button>
       {/if}
     </div>
 
@@ -90,13 +108,13 @@
         <h3 class="bz-title" style="font-size:12px">THE APPEAL WINDOW IS OPEN</h3>
         <p class="bz-sub">One appeal per ruling, inside the window. Tier-2 is the
           Synod — eight wards, blind ballots, quorum of five.</p>
-        <button class="bz-btn danger" onclick={() => go(`/bazar/appeal/${id}`)}>CARRY IT TO THE SYNOD</button>
+        <button class="bz-btn danger" data-nav onclick={() => go(`/bazar/appeal/${id}`)}>CARRY IT TO THE SYNOD</button>
       </section>
     {:else if appeal}
       <section class="bz-panel bz-mt">
         <div class="bz-spread">
           <h3 class="bz-title" style="font-size:12px">APPEALED — THE SYNOD HAS IT</h3>
-          <button class="bz-btn cyan" onclick={() => go("/bazar/synod")}>WATCH THE BENCH</button>
+          <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/synod")}>WATCH THE BENCH</button>
         </div>
         <dl class="bz-mt">
           <div class="bz-kv"><dt>APPEALED</dt><dd>{fmtTs(appeal.created_at ?? appeal.appealed_at)}</dd></div>

@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let displayName = $state("");
   let tradeFocus = $state("");
@@ -19,10 +20,13 @@
   let err = $state("");
   let saved = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the page behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const me = await gateway.bazar.heraldMe(t);
       const h = me.herald ?? me;
@@ -66,6 +70,17 @@
 
   {#if loading}
     <div class="bz-empty">LOADING…</div>
+  {:else if observer}
+    <ObserverVeil
+      plane="EDIT THE PASSPORT"
+      what="Cosmetics only — display name, trade focus, bio, currency, locale. Your Verdict, tier, and sealed counts answer to the chain, never to this form."
+      sees={[
+        "The five cosmetic fields, prefilled from your live passport",
+        "Edits sealed and visible on your public passport immediately",
+      ]} />
+    <div class="bz-row bz-mt">
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+    </div>
   {:else}
     <label class="bz-label" for="pe-name">DISPLAY NAME — SHOWN ON YOUR PASSPORT</label>
     <input id="pe-name" class="bz-input" maxlength="60" bind:value={displayName} />
@@ -90,7 +105,7 @@
 
     <div class="bz-row bz-mt">
       <button class="bz-btn" onclick={save} disabled={busy}>{busy ? "SEALING…" : "SAVE THE EDITS"}</button>
-      <button class="bz-btn ghost" onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
     </div>
     {#if saved}<div class="bz-ok">SAVED — the passport shows the new face immediately.</div>{/if}
     {#if err}<div class="bz-err">{err}</div>{/if}

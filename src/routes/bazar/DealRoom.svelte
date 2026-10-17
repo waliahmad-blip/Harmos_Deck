@@ -18,6 +18,7 @@
   import { go } from "../../lib/router.svelte";
   import { bz, bzToken, fmtMoney, fmtTs, shortHash, shortId, errLine,
            DEAL_STATE_META, PAYMENT_METHODS } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
   import DropZone from "./w/DropZone.svelte";
   import ChainRiver from "./w/ChainRiver.svelte";
 
@@ -26,6 +27,9 @@
   let room = $state<Record<string, any> | null>(null);
   let err = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
   let busy = $state(false);
   let actionErr = $state("");
   let actionOk = $state("");
@@ -72,7 +76,7 @@
 
   async function refresh(): Promise<void> {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       room = await gateway.bazar.dealRoom(t, id);
       err = "";
@@ -206,9 +210,29 @@
 
 {#if loading}
   <div class="bz-empty">STEPPING INTO THE ROOM…</div>
+{:else if observer}
+  <section class="bz-panel">
+    <div class="bz-spread">
+      <div>
+        <span class="bz-state-chip" style="color:var(--intel)">NOTARY ROOM</span>
+        <h2 class="bz-title bz-mt" style="font-size:18px">THE DEAL ROOM</h2>
+      </div>
+    </div>
+    <ObserverVeil
+      plane="THE DEAL ROOM"
+      what="One room per deal — terms, masked parties, the state rail, and every proof sealed onto the chain as it happens. Harmos never touches the money; the room seals PROOFS."
+      sees={[
+        "The state rail — draft to completed — with the exact action the room waits for",
+        "The sealed timeline, verifiable leaf by leaf with one click",
+        "Room messages, the evidence pack, and the court door if it all goes wrong",
+      ]} />
+    <div class="bz-row bz-mt">
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/deals")}>BACK TO THE INBOX</button>
+    </div>
+  </section>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar/deals")}>BACK TO THE INBOX</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/deals")}>BACK TO THE INBOX</button></div>
 {:else}
   <div class="dr-head bz-panel">
     <div class="bz-spread">
@@ -361,7 +385,7 @@
           {/if}
         </dl>
         {#if listing.listing_id}
-          <button class="bz-btn ghost bz-mt" onclick={() => go(`/bazar/listing/${listing.listing_id}`)}>THE SEALED MANIFEST</button>
+          <button class="bz-btn ghost bz-mt" data-nav onclick={() => go(`/bazar/listing/${listing.listing_id}`)}>THE SEALED MANIFEST</button>
         {/if}
       </section>
 

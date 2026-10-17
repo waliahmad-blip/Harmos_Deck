@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { slug }: { slug: string } = $props();
 
@@ -22,10 +23,13 @@
   let err = $state("");
   let ok = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const r = await gateway.bazar.realmPage(slug);
       const d = r.realm ?? r;
@@ -78,11 +82,20 @@
       <p class="bz-sub">The owner's editor for <b style="color:#f5c66b">{slug}</b> —
         law, face, and tithe.</p>
     </div>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
   </div>
 
   {#if loading}
     <div class="bz-empty">OPENING THE STUDIO…</div>
+  {:else if observer}
+    <ObserverVeil
+      plane="THE REALM STUDIO"
+      what="The owner's editor — the realm's law, its face, and the tithe covenant. Rules and branding re-seal on save; the covenant ARMS once, publicly, and stands forever."
+      sees={[
+        "The rules editor — the law every member of this realm trades under",
+        "Branding: the realm's color and tagline, previewed before it seals",
+        "The tithe covenant — one-way, public, and never editable once armed",
+      ]} />
   {:else}
     {#if err}<div class="bz-err">{err}</div>{/if}
     {#if ok}<div class="bz-ok">{ok}</div>{/if}

@@ -36,7 +36,7 @@
   <div class="bz-empty">OPENING THE REALM…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else}
   <section class="bz-panel rp-hero" style="--rc:{r.brand_color ?? "#f59e0b"}">
     <span class="bz-state-chip" style="color:var(--rc)">REALM · {slug.toUpperCase()}</span>
@@ -63,7 +63,7 @@
     {:else}
       <div class="bz-grid three bz-mt">
         {#each shelves as c (c.listing_id)}
-          <button class="rp-card" onclick={() => go(`/bazar/listing/${c.listing_id}`)}>
+          <button class="rp-card" data-nav onclick={() => go(`/bazar/listing/${c.listing_id}`)}>
             <span class="rp-card-title">{c.title}</span>
             <span class="rp-card-price">{fmtMoney(c.price, c.currency)}</span>
           </button>

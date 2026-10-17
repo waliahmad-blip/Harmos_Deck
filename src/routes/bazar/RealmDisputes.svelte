@@ -9,6 +9,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtMoney, fmtTs, errLine } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { slug }: { slug: string } = $props();
 
@@ -17,10 +18,13 @@
   let err = $state("");
   let denied = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const res = await gateway.bazar.realmDisputes(t, slug);
       rows = (res.items ?? res.disputes ?? []) as Record<string, any>[];
@@ -36,10 +40,23 @@
 
 {#if loading}
   <div class="bz-empty">WATCHING THE DOCKET…</div>
+{:else if observer}
+  <section class="bz-panel">
+    <h2 class="bz-title">DISPUTE MONITOR</h2>
+    <ObserverVeil
+      plane="THE DISPUTE MONITOR"
+      what="Pressure on the realm — seen, not ruled. The court rules; the owner watches and keeps the house honest."
+      sees={[
+        "Open and total dispute counts across the realm",
+        "Every dispute file the realm's deals produce",
+        "The direct door into each file",
+      ]} />
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
+  </section>
 {:else if err}
   <div class="bz-panel">
     <div class="bz-err">{#if denied}<b>OWNER CHAIR ONLY.</b> {/if}{err}</div>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}`)}>THE PUBLIC PAGE</button>
   </div>
 {:else}
   <section class="bz-panel">
@@ -49,7 +66,7 @@
         <p class="bz-sub">Pressure on <b style="color:#f5c66b">{slug}</b> — seen,
           not ruled. The court rules; you watch and keep your house honest.</p>
       </div>
-      <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
+      <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
     </div>
 
     {#if stats.open !== undefined || stats.total !== undefined}
@@ -65,7 +82,7 @@
     {:else}
       <div class="rds-list bz-mt">
         {#each rows as d (d.dispute_id)}
-          <button class="rds-row" onclick={() => go(`/bazar/dispute/${d.dispute_id}`)}>
+          <button class="rds-row" data-nav onclick={() => go(`/bazar/dispute/${d.dispute_id}`)}>
             <span class="bz-state-chip" style="color:var(--alert)">{String(d.status ?? "open").toUpperCase()}</span>
             <span class="rds-title">{d.listing_title ?? `Dispute ${String(d.dispute_id).slice(0, 8)}`}</span>
             <span class="rds-price">{fmtMoney(d.price, d.currency)}</span>

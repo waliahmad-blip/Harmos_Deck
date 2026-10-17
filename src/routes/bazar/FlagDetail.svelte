@@ -11,6 +11,7 @@
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtTs, shortHash, errLine, FLAG_SEVERITY_COLORS }
     from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -18,6 +19,9 @@
   let err = $state("");
   let denied = $state(false);
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
   let reason = $state("");
   let busy = $state(false);
   let actErr = $state("");
@@ -28,7 +32,7 @@
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       const res = await gateway.bazar.sentinelFlag(t, id);
       flag = res.flag ?? res;
@@ -62,10 +66,26 @@
 
 {#if loading}
   <div class="bz-empty">PULLING THE FILE…</div>
+{:else if observer}
+  <section class="bz-panel">
+    <span class="bz-state-chip" style="color:var(--alert)">MODERATION FILE</span>
+    <h2 class="bz-title bz-mt" style="font-size:17px">THE FLAG FILE</h2>
+    <ObserverVeil
+      plane="THE FLAG FILE"
+      what="One file, and the one hammer. The full flag plus its resolution — acting resolves EXACTLY once, and the hammer routes to real access mechanics, never to a Verdict."
+      sees={[
+        "The full file — severity, subject, dedupe key, structured evidence",
+        "The resolution record, written once and final",
+        "The one hammer: dismiss or act, with a public sealed reason",
+      ]} />
+    <div class="bz-row bz-mt">
+      <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/sentinel/flags")}>BACK TO THE CABINET</button>
+    </div>
+  </section>
 {:else if err}
   <div class="bz-panel">
     <div class="bz-err">{#if denied}<b>SENTINEL-ONLY FILE.</b> {/if}{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar/sentinel/flags")}>BACK TO THE CABINET</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/sentinel/flags")}>BACK TO THE CABINET</button>
   </div>
 {:else if flag}
   <div class="fd-grid">
@@ -88,7 +108,7 @@
       <dl class="bz-mt">
         <div class="bz-kv"><dt>FLAG</dt><dd class="bz-hash">{flag.flag_id}</dd></div>
         <div class="bz-kv"><dt>SUBJECT HERALD</dt>
-          <dd>{#if flag?.herald_id}<button class="fd-link" onclick={() => go(`/bazar/herald/${flag?.herald_id}`)}>{flag?.herald_id}</button>{:else}PLATFORM-SCOPED{/if}</dd></div>
+          <dd>{#if flag?.herald_id}<button class="fd-link" data-nav onclick={() => go(`/bazar/herald/${flag?.herald_id}`)}>{flag?.herald_id}</button>{:else}PLATFORM-SCOPED{/if}</dd></div>
         <div class="bz-kv"><dt>REALM</dt><dd>{flag.realm_id ?? "platform-wide"}</dd></div>
         <div class="bz-kv"><dt>RAISED BY</dt><dd>{flag.raised_by ?? "the ward layer"}</dd></div>
         <div class="bz-kv"><dt>DEDUPE KEY</dt><dd class="bz-hash">{shortHash(flag.dedupe_key, 14)}</dd></div>

@@ -10,6 +10,7 @@
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtAgo, errLine, verdictColor } from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   let { slug }: { slug: string } = $props();
 
@@ -25,6 +26,9 @@
   let roleFilter = $state("");
   let err = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
   let busyId = $state("");
   let rowMsg = $state<Record<string, string>>({});
   let rowErr = $state<Record<string, string>>({});
@@ -36,7 +40,7 @@
 
   async function sweep(): Promise<void> {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     loading = true; err = "";
     try {
       const res = await gateway.bazar.realmMembers(t, slug, {
@@ -85,9 +89,19 @@
       <p class="bz-sub">{total} souls under this realm's law. Access actions only —
         no hammer here touches a Verdict, a deal, or a ruling.</p>
     </div>
-    <button class="bz-btn ghost" onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
   </div>
 
+  {#if observer}
+    <ObserverVeil
+      plane="THE ROSTER"
+      what="Every member of this realm, their per-realm stats, and the owner's four hammers — remove, reinstate, set_role, verify_note. Access actions only: no hammer here touches a Verdict, a deal, or a ruling."
+      sees={[
+        "The full member list with roles, Verdict scores, deals and vouches inside this realm",
+        "Pinned verify notes — the console's word on a herald, public to the owner",
+        "The honest count of souls under this realm's law",
+      ]} />
+  {:else}
   <div class="bz-row" style="margin-bottom:12px">
     {#each ["", "owner", "moderator", "member"] as r (r)}
       <button class="bz-chip" class:enter={roleFilter === r} style="cursor:pointer"
@@ -107,7 +121,7 @@
       {#each members as m (m.herald_id)}
         <div class="rr-row" class:inactive={!m.is_active}>
           <div class="rr-id">
-            <button class="rr-name" onclick={() => go(`/bazar/herald/${m.herald_id}`)}>
+            <button class="rr-name" data-nav onclick={() => go(`/bazar/herald/${m.herald_id}`)}>
               {m.display_name ?? `Herald ${m.herald_id.slice(0, 10)}`}
             </button>
             <span class="rr-sub">
@@ -188,6 +202,7 @@
       <span class="bz-chip">PAGE {page}</span>
       <button class="bz-btn ghost" disabled={page * 25 >= total} onclick={() => { page += 1; sweep(); }}>NEXT →</button>
     </div>
+  {/if}
   {/if}
 </section>
 

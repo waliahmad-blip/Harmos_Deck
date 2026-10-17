@@ -249,7 +249,7 @@
                 <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
                 <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
                 <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
-                <path d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+                <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
               </svg>
             {:else}
               {m.name.slice(0, 1)}
@@ -380,6 +380,16 @@
   .orb-chip { --oc: #00e5ff; cursor: pointer; width: 108px; flex: 0 0 auto; border-radius: 11px; background: rgba(8,12,18,0.55); backdrop-filter: blur(10px); border: 1px solid rgba(122,160,210,0.1); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
   .orb-chip:hover { transform: translateY(-3px); border-color: var(--oc); box-shadow: 0 0 20px color-mix(in srgb, var(--oc) 30%, transparent); }
   .orb-glyph { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 14px; font-weight: 800; color: var(--oc); background: color-mix(in srgb, var(--oc) 9%, transparent); border: 1px solid color-mix(in srgb, var(--oc) 30%, transparent); }
+
+  /* Phase 20b: the same shine sweep the dock coin carries — one motion
+     vocabulary for the flagship mark, component-scoped here as there. */
+  .coin-shine {
+    transform-box: view-box;
+    transform-origin: 48px 48px;
+    animation: orbitcoin-sweep 9s linear infinite;
+  }
+  @keyframes orbitcoin-sweep { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .coin-shine { animation: none; } }
   .orb-name { font-size: 8px; letter-spacing: 0.16em; color: rgba(232,236,241,0.85); }
   .orb-tag { font-size: 5.5px; letter-spacing: 0.18em; color: rgba(122,160,210,0.4); }
 

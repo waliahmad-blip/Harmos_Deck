@@ -31,8 +31,9 @@
   // no duplicates, no new global keyframes beyond the widgets' own.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
+  import { onMount } from "svelte";
   import { route, go } from "../../lib/router.svelte";
-  import { link } from "../../lib/live.svelte";
+  import { link, probeGateway } from "../../lib/live.svelte";
   import { bz, bzSignOut } from "../../lib/bazar.svelte";
 
   import Square from "./Square.svelte";
@@ -118,6 +119,15 @@
   function navActive(m: readonly string[]): boolean {
     return m.includes(screen.id);
   }
+
+  // GATEWAY TRUTH ON DIRECT ENTRY (phase 20): startLive() is only fired by
+  // the Cockpit — a deep link or bookmark straight into #/bazar never
+  // probes, so the chip lied OFFLINE over a live gateway and the Square
+  // rendered its offline branch instead of the shelf. If nobody has
+  // probed yet (lastProbe === 0), the floor probes for itself.
+  onMount(() => {
+    if (!link.lastProbe) void probeGateway();
+  });
 </script>
 
 <div class="bz-floor">
@@ -290,6 +300,17 @@
   :global(.bz-select option:checked) {
     background: rgba(245, 158, 11, 0.25);
     color: #f5c66b;
+  }
+  /* Phase 20: the grouped selects (Square filter, Sell, Edit) introduced
+     <optgroup> label rows — and nothing styled them, so the native chrome
+     painted them white-on-white. Same dark surface as the options, amber
+     label so the group reads as a heading, not a choice. */
+  :global(.bz-select optgroup) {
+    background: #0a0f16;
+    color: var(--amber);
+    font-style: normal;
+    font-weight: 600;
+    letter-spacing: 1px;
   }
   :global(.bz-textarea) { min-height: 88px; resize: vertical; }
   :global(.bz-btn) {

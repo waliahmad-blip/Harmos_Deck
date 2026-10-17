@@ -56,7 +56,7 @@
   <div class="bz-empty">READING THE PASSPORT…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else if passport}
   <div class="hp-grid">
     <section class="bz-panel hp-main">
@@ -87,11 +87,11 @@
         hold the stake. One stake per pair, ever.</p>
       {#if self}
         <div class="bz-empty">THIS IS YOUR OWN PASSPORT — the vow is for others.
-          <br /><button class="bz-btn ghost bz-mt" onclick={() => go("/bazar/me")}>OPEN MY DESK VIEW</button>
+          <br /><button class="bz-btn ghost bz-mt" data-nav onclick={() => go("/bazar/me")}>OPEN MY DESK VIEW</button>
         </div>
       {:else if !authed}
         <div class="bz-empty">ENTER THE BAZAR TO STAKE A VOUCH.
-          <br /><button class="bz-btn bz-mt" onclick={() => go("/bazar/enter")}>ENTER</button>
+          <br /><button class="bz-btn bz-mt" data-nav onclick={() => go("/bazar/enter")}>ENTER</button>
         </div>
       {:else}
         <label class="bz-label" for="hp-note">NOTE — OPTIONAL, PUBLIC</label>

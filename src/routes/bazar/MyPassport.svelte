@@ -9,6 +9,7 @@
   import { go } from "../../lib/router.svelte";
   import { bz, bzToken, fmtTs, errLine } from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   interface Signal {
     notification_id: string; deal_id?: string | null; event_type: string;
@@ -21,6 +22,9 @@
   let loading = $state(true);
   let signals = $state<Signal[]>([]);
   let signalsErr = $state("");
+  // OBSERVER SEAM (phase 20): no token renders the passport's frame behind
+  // the veil instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   const herald = $derived(me?.herald ?? me ?? {});
 
@@ -36,7 +40,7 @@
 
   onMount(async () => {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     try {
       me = await gateway.bazar.heraldMe(t);
     } catch (e) {
@@ -56,6 +60,30 @@
 
 {#if loading}
   <div class="bz-empty">READING YOUR PASSPORT…</div>
+{:else if observer}
+  <div class="mp-grid">
+    <section class="bz-panel">
+      <h2 class="bz-title">MY PASSPORT</h2>
+      <p class="bz-sub">The unmasked passport — Verdict score, seal quota, tier,
+        kept-word rate. It is yours; observers see the door, not the herald.</p>
+      <ObserverVeil
+        plane="MY PASSPORT"
+        what="Your herald identity unmasked: the Verdict badge, seal quota, kept-word rate, home realm — plus the doors to edit, settings, and the deal inbox."
+        sees={[
+          "Your Verdict badge and tier, live from the ledger",
+          "Seal quota, kept-word rate, sealed deal count",
+          "Your signal log — every marketplace message sealed, even the muted ones",
+        ]} />
+    </section>
+    <div class="mp-side">
+      <section class="bz-panel">
+        <h3 class="bz-title" style="font-size:12px">HOW THE VERDICT MOVES</h3>
+        <p class="mp-law">Sealed deals lift it. Lost disputes cut it. Vouches you hold
+          pull it both ways. Nothing else touches it — not you, not a realm owner,
+          not the platform. The chain decides.</p>
+      </section>
+    </div>
+  </div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div></div>
 {:else}
@@ -82,8 +110,8 @@
         <div class="bz-kv"><dt>ON THE LEDGER SINCE</dt><dd>{fmtTs(herald.created_at)}</dd></div>
       </dl>
       <div class="bz-row bz-mt">
-        <button class="bz-btn cyan" onclick={() => go("/bazar/me/edit")}>EDIT PROFILE</button>
-        <button class="bz-btn ghost" onclick={() => go(`/bazar/herald/${herald.herald_id}`)}>SEE THE PUBLIC VIEW</button>
+        <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/me/edit")}>EDIT PROFILE</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/herald/${herald.herald_id}`)}>SEE THE PUBLIC VIEW</button>
       </div>
     </section>
 
@@ -91,10 +119,10 @@
       <section class="bz-panel">
         <h3 class="bz-title" style="font-size:12px">YOUR DESK</h3>
         <div class="mp-links">
-          <button class="mp-link" onclick={() => go("/bazar/deals")}>DEAL INBOX <span>buying & selling</span></button>
-          <button class="mp-link" onclick={() => go("/bazar/sell")}>POST A LISTING <span>to the square</span></button>
-          <button class="mp-link" onclick={() => go("/bazar/settings")}>NOTIFICATIONS <span>channel & prefs</span></button>
-          <button class="mp-link" onclick={() => go("/bazar/found")}>FOUND A REALM <span>your own law</span></button>
+          <button class="mp-link" data-nav onclick={() => go("/bazar/deals")}>DEAL INBOX <span>buying & selling</span></button>
+          <button class="mp-link" data-nav onclick={() => go("/bazar/sell")}>POST A LISTING <span>to the square</span></button>
+          <button class="mp-link" data-nav onclick={() => go("/bazar/settings")}>NOTIFICATIONS <span>channel & prefs</span></button>
+          <button class="mp-link" data-nav onclick={() => go("/bazar/found")}>FOUND A REALM <span>your own law</span></button>
         </div>
       </section>
       <section class="bz-panel">

@@ -10,6 +10,7 @@
   import { go } from "../../lib/router.svelte";
   import { bzToken, fmtMoney, fmtAgo, errLine, DEAL_STATES, DEAL_STATE_META }
     from "../../lib/bazar.svelte";
+  import ObserverVeil from "./ObserverVeil.svelte";
 
   interface Row {
     deal_id: string; deal_no?: string; state: string; price?: number;
@@ -20,10 +21,13 @@
   let filter = $state("");
   let err = $state("");
   let loading = $state(true);
+  // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
+  // instead of bouncing to the phone gate.
+  const observer = !bzToken();
 
   async function sweep(): Promise<void> {
     const t = bzToken();
-    if (!t) { go("/bazar/enter"); return; }
+    if (!t) { loading = false; return; }  // observer: the veil stands in
     loading = true; err = "";
     try {
       const res = await gateway.bazar.dealsInbox(t, filter || undefined);
@@ -51,9 +55,19 @@
       <p class="bz-sub">Every room where you are buyer or seller. Tap a row to step
         inside — terms, proofs, the chain, the court door.</p>
     </div>
-    <button class="bz-btn cyan" onclick={() => go("/bazar")}>BROWSE THE SQUARE</button>
+    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar")}>BROWSE THE SQUARE</button>
   </div>
 
+  {#if observer}
+    <ObserverVeil
+      plane="THE DEAL INBOX"
+      what="Buying and selling in one feed — every room where you stand as buyer or seller, newest activity first, filtered by deal state."
+      sees={[
+        "Every deal room you stand in, with its live state chip",
+        "One click into any room — terms, proofs, the chain, the court door",
+        "State filters across the nine deal states",
+      ]} />
+  {:else}
   <div class="bz-row" style="margin-bottom:14px">
     <button class="bz-chip" class:enter={filter === ""} style="cursor:pointer"
             onclick={() => setFilter("")}>ALL</button>
@@ -74,7 +88,7 @@
   {:else}
     <div class="di-list">
       {#each items as d (d.deal_id)}
-        <button class="di-row" onclick={() => go(`/bazar/deal/${d.deal_id}`)}>
+        <button class="di-row" data-nav onclick={() => go(`/bazar/deal/${d.deal_id}`)}>
           <span class="di-state bz-state-chip"
                 style="color:{DEAL_STATE_META[d.state]?.color ?? 'var(--dim)'}">
             {DEAL_STATE_META[d.state]?.label ?? d.state.toUpperCase()}
@@ -86,6 +100,7 @@
         </button>
       {/each}
     </div>
+  {/if}
   {/if}
 </section>
 

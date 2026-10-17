@@ -72,7 +72,7 @@
     <button class="bz-btn" onclick={found} disabled={!slugOk || !name.trim() || busy}>
       {busy ? "SEALING THE GENESIS ACT…" : "FOUND THE REALM"}
     </button>
-    <button class="bz-btn ghost" onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
   </div>
   {#if err}<div class="bz-err">{err}</div>{/if}
 </section>
