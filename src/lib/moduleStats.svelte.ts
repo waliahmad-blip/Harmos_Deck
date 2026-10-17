@@ -323,25 +323,31 @@ const PULLS: Record<string, Pull[]> = {
   // sealed listings on the floor, honest zero included. An empty square
   // is the truth at pilot scale, not a mock to hide.
   bazar: [
+    // ── PHASE 21 (rev a) — ONE pull, both endpoints. The engine's land()
+    // REPLACES a module's stat list on every landing, so two separate
+    // pulls would overwrite each other's labels every cycle (the tape's
+    // LISTINGS cell went dark that way). One pull, four labels, one
+    // landing — and each endpoint fails independently: a dark endpoint
+    // drops its labels for the cycle instead of poisoning the other.
     async () => {
-      const d = await gateway.bazar.listings({ limit: 1 }) as Record<string, unknown>;
-      const total = Number(d.total_estimate ?? 0);
-      return [
-        { label: "LIVE LISTINGS", value: `${total} SEALED`, tone: "proof" as const },
-        { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
-      ];
-    },
-    // ── PHASE 21 — the square's own counters ride the same cycle. One
-    // public pull (stats/public needs no token): passports minted and
-    // deals the notary has sealed. The Square Tape on the ops panel
-    // reads these exact landings via liveStats["bazar"] — one owner
-    // per number, zero extra cadence.
-    async () => {
-      const d = await gateway.bazar.statsPublic() as Record<string, unknown>;
-      return [
-        { label: "HERALDS", value: `${Number(d.heralds_total ?? 0)} VERIFIED`, tone: "intel" as const },
-        { label: "DEALS SEALED", value: `${Number(d.deals_sealed ?? 0)} SEALED`, tone: "proof" as const },
-      ];
+      const stats: Stat[] = [];
+      try {
+        const d = await gateway.bazar.listings({ limit: 1 }) as Record<string, unknown>;
+        const total = Number(d.total_estimate ?? 0);
+        stats.push(
+          { label: "LIVE LISTINGS", value: `${total} SEALED`, tone: "proof" as const },
+          { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
+        );
+      } catch { /* listings dark this cycle — counters may still land */ }
+      try {
+        const d = await gateway.bazar.statsPublic() as Record<string, unknown>;
+        stats.push(
+          { label: "HERALDS", value: `${Number(d.heralds_total ?? 0)} VERIFIED`, tone: "intel" as const },
+          { label: "DEALS SEALED", value: `${Number(d.deals_sealed ?? 0)} SEALED`, tone: "proof" as const },
+        );
+      } catch { /* stats dark this cycle — listings may still land */ }
+      if (stats.length === 0) throw new Error("bazar: both endpoints dark");
+      return stats;
     },
   ],
 };
