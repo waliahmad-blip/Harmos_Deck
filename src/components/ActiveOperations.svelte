@@ -26,6 +26,7 @@
   import { onMount } from "svelte";
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
+  import SquareTape from "./SquareTape.svelte";
 
   type Any = Record<string, unknown>;
   type OpClass = "ESCROW" | "CHANNEL" | "DISPATCH" | "VERIFY";
@@ -196,6 +197,12 @@
       <div class="ops-empty mono">no operations in flight — the queue is clear</div>
     {/each}
   </div>
+
+  <!-- PHASE 21 — THE SQUARE TAPE: the bazar's live floor counters ride
+       the 15s moduleStats cycle (this panel owns no bazar fetch); the
+       strip sits between the work queue and the quiet-lane footer so
+       the market is one glance from the operations table. -->
+  <SquareTape />
 
   <!-- Quiet-lane filler: when the center column is taller than the live
        queue (few ops in flight), the slack becomes an honest calm-state

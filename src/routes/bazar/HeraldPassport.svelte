@@ -11,6 +11,7 @@
   import { go } from "../../lib/router.svelte";
   import { bz, fmtTs, errLine } from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import TrustTags from "./w/TrustTags.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -66,6 +67,10 @@
           <h2 class="bz-title" style="font-size:18px">{passport.display_name ?? "A HERALD"}</h2>
           <p class="bz-sub" style="margin-bottom:6px">{passport.trade_focus ?? "Trade focus unstated"}</p>
           <span class="bz-chip">HERALD {id.slice(0, 10)}…</span>
+          {#if passport.trust}
+            <!-- phase 22 — the trust chips, same block the square shows -->
+            <div class="hp-trust"><TrustTags trust={passport.trust} /></div>
+          {/if}
         </div>
       </div>
       {#if passport.bio}<p class="hp-bio">{passport.bio}</p>{/if}
@@ -112,6 +117,7 @@
   .hp-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .hp-grid { grid-template-columns: 1fr; } }
   .hp-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .hp-trust { margin-top: 8px; }
   .hp-bio { font-size: 12.5px; line-height: 1.7; color: var(--ink); margin: 14px 0 0; white-space: pre-wrap; }
   .hp-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; }
 </style>

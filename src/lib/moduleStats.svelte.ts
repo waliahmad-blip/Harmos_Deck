@@ -331,6 +331,18 @@ const PULLS: Record<string, Pull[]> = {
         { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
       ];
     },
+    // ── PHASE 21 — the square's own counters ride the same cycle. One
+    // public pull (stats/public needs no token): passports minted and
+    // deals the notary has sealed. The Square Tape on the ops panel
+    // reads these exact landings via liveStats["bazar"] — one owner
+    // per number, zero extra cadence.
+    async () => {
+      const d = await gateway.bazar.statsPublic() as Record<string, unknown>;
+      return [
+        { label: "HERALDS", value: `${Number(d.heralds_total ?? 0)} VERIFIED`, tone: "intel" as const },
+        { label: "DEALS SEALED", value: `${Number(d.deals_sealed ?? 0)} SEALED`, tone: "proof" as const },
+      ];
+    },
   ],
 };
 
@@ -462,6 +474,8 @@ export function startModuleStats(): () => void {
    // conduit   : PEERS (n LINKED) · TOPOLOGY
    // realm     : FLEET POSTURE (DEFCON n) · ACTIVE AGENTS (n/20) · CONTAINMENT
    // conclave  : HITL ESCROW QUEUE (n PENDING, amber) · RECEIPTS (n SEALED)
+   // bazar     : LIVE LISTINGS (n SEALED, proof) · THE SQUARE (STOCKED/EMPTY
+   //             SHELF) · HERALDS (n VERIFIED) · DEALS SEALED (n) — phase 21
    // Tones: intel = emerald live · proof = cyan telemetry · amber = caution.
    // Numeric-bearing labels become sparkline series (§1 history store):
    // SANDBOXES · QUARANTINE · TWINS · CHANNELS · PEERS · DEFCON · AGENTS ·

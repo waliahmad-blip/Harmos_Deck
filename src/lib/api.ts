@@ -1282,6 +1282,30 @@ export const gateway = {
     // ── meta ─────────────────────────────────────────────────────────
     schemaReport: () => api.requestAs<Baz>("/v1/bazar/meta/schema-report", null),
     engineHealth: () => api.requestAs<Baz>("/v1/bazar/meta/engine", null),
+    // ── square stats (Phase 21 — public floor counters; the deck's ───
+    // Square Tape and the moduleStats bazar pulls read this. No token.)
+    statsPublic: (realmSlug?: string) =>
+      api.requestAs<Baz>(`/v1/bazar/stats/public${qs({ realm_slug: realmSlug })}`, null),
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // PHASE 23 ADDITION — THE PUBLIC PROXY PLANE (additive only; nothing
+  // above moved). Herald machine keys (hmk_) + sealed receipts. Key
+  // management rides the herald session bearer; receipt verification is
+  // public — proof that needs permission is not proof.
+  // ═══════════════════════════════════════════════════════════════════
+  proxy: {
+    keyMint: (t: string, label: string) =>
+      api.requestAs<Baz>("/v1/proxy/keys", t,
+        { method: "POST", body: JSON.stringify({ label }) }),
+    keys: (t: string) => api.requestAs<Baz>("/v1/proxy/keys", t),
+    keyRevoke: (t: string, keyId: string) =>
+      api.requestAs<Baz>(`/v1/proxy/keys/${encodeURIComponent(keyId)}`, t,
+        { method: "DELETE" }),
+    receipts: (t: string, limit = 25) =>
+      api.requestAs<Baz>(`/v1/proxy/receipts${qs({ limit })}`, t),
+    receiptVerify: (receiptId: string) =>
+      api.requestAs<Baz>(`/v1/receipts/${encodeURIComponent(receiptId)}/verify`, null),
   },
 };
 

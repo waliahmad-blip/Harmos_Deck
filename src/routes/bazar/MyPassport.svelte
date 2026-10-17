@@ -9,6 +9,7 @@
   import { go } from "../../lib/router.svelte";
   import { bz, bzToken, fmtTs, errLine } from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import TrustTags from "./w/TrustTags.svelte";
   import ObserverVeil from "./ObserverVeil.svelte";
 
   interface Signal {
@@ -17,11 +18,26 @@
     receipt?: { echo?: boolean } | null;
   }
 
+  // Phase 23 — herald machine keys (hmk_) for the public proxy plane.
+  interface MachineKey {
+    key_id: string; key_prefix: string; label: string; is_active: boolean;
+    created_at?: number; last_used_at?: number;
+    calls_total?: number; tokens_total?: number;
+  }
+
   let me = $state<Record<string, any> | null>(null);
   let err = $state("");
   let loading = $state(true);
   let signals = $state<Signal[]>([]);
   let signalsErr = $state("");
+  let keys = $state<MachineKey[]>([]);
+  let keysErr = $state("");
+  let keyLabel = $state("");
+  let mintBusy = $state(false);
+  let mintErr = $state("");
+  let freshKey = $state("");      // shown ONCE, then cleared from state
+  let freshCopied = $state(false);
+  let revokeBusy = $state("");
   // OBSERVER SEAM (phase 20): no token renders the passport's frame behind
   // the veil instead of bouncing to the phone gate.
   const observer = !bzToken();
@@ -55,7 +71,63 @@
     } catch (e) {
       signalsErr = errLine(e);
     }
+    await loadKeys();
   });
+
+  // ── Phase 23: machine keys for the public proxy ─────────────────────
+  async function loadKeys(): Promise<void> {
+    const t = bzToken();
+    if (!t) return;
+    try {
+      const res = await gateway.proxy.keys(t);
+      keys = (res.items ?? []) as MachineKey[];
+    } catch (e) {
+      keysErr = errLine(e);
+    }
+  }
+
+  async function mintKey(): Promise<void> {
+    const t = bzToken();
+    if (!t || mintBusy) return;
+    mintBusy = true; mintErr = ""; freshKey = ""; freshCopied = false;
+    try {
+      const res = await gateway.proxy.keyMint(t, keyLabel.trim() || "default");
+      freshKey = String(res.api_key ?? "");
+      keyLabel = "";
+      await loadKeys();
+    } catch (e) {
+      mintErr = errLine(e);
+    } finally {
+      mintBusy = false;
+    }
+  }
+
+  async function copyFreshKey(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(freshKey);
+      freshCopied = true;
+    } catch { /* clipboard denied — the text stays selectable */ }
+  }
+
+  function dismissFreshKey(): void {
+    // The row stores only the digest — dismissing is safe; the key is
+    // unrecoverable after this and the herald mints a new one if lost.
+    freshKey = ""; freshCopied = false;
+  }
+
+  async function revokeKey(keyId: string): Promise<void> {
+    const t = bzToken();
+    if (!t || revokeBusy) return;
+    revokeBusy = keyId;
+    try {
+      await gateway.proxy.keyRevoke(t, keyId);
+      await loadKeys();
+    } catch (e) {
+      keysErr = errLine(e);
+    } finally {
+      revokeBusy = "";
+    }
+  }
 </script>
 
 {#if loading}
@@ -98,6 +170,11 @@
             <span class="bz-chip">TIER {herald.tier ?? 1}</span>
             <span class="bz-chip">{String(herald.status ?? "active").toUpperCase()}</span>
           </div>
+          {#if herald.trust}
+            <!-- phase 22 — your own tags, unflinching: what the square
+                 shows a counterparty about you -->
+            <div class="mp-trust"><TrustTags trust={herald.trust} /></div>
+          {/if}
         </div>
       </div>
       <dl class="bz-mt">
@@ -130,6 +207,66 @@
         <p class="mp-law">Sealed deals lift it. Lost disputes cut it. Vouches you hold
           pull it both ways. Nothing else touches it — not you, not a realm owner,
           not the platform. The chain decides.</p>
+      </section>
+      <section class="bz-panel">
+        <h3 class="bz-title" style="font-size:12px">MACHINE KEYS — THE PUBLIC PROXY</h3>
+        <p class="mp-law" style="margin-top:6px">hmk_ keys let your code call the
+          OpenAI-compatible proxy (<span class="bz-hash">/v1/proxy/chat/completions</span>) —
+          every call sealed with a receipt anyone can verify. The raw key is shown
+          ONCE at mint; only its digest is stored.</p>
+
+        {#if freshKey}
+          <div class="mp-freshkey">
+            <div class="mp-freshkey-warn">SHOWN ONCE — copy it now. It cannot be recovered.</div>
+            <div class="mp-freshkey-row">
+              <code class="mp-freshkey-val">{freshKey}</code>
+              <button class="bz-btn" onclick={copyFreshKey}>{freshCopied ? "COPIED" : "COPY"}</button>
+              <button class="bz-btn ghost" onclick={dismissFreshKey}>DONE</button>
+            </div>
+          </div>
+        {/if}
+
+        <div class="mp-keymint">
+          <input class="bz-input" maxlength="80" placeholder="Key label (e.g. my-trading-bot)"
+                 bind:value={keyLabel} />
+          <button class="bz-btn cyan" onclick={mintKey} disabled={mintBusy}>
+            {mintBusy ? "MINTING…" : "+ MINT A KEY"}
+          </button>
+        </div>
+        {#if mintErr}<div class="bz-err">{mintErr}</div>{/if}
+
+        {#if keysErr}
+          <div class="bz-err" style="margin-top:10px">{keysErr}</div>
+        {:else if keys.length === 0}
+          <div class="bz-empty" style="padding:18px 10px">
+            NO MACHINE KEYS — the first one opens the sealed proxy to your code.
+          </div>
+        {:else}
+          <div class="mp-keys">
+            {#each keys as k (k.key_id)}
+              <div class="mp-key" class:mp-key-dead={!k.is_active}>
+                <div class="mp-key-top">
+                  <span class="bz-hash">{k.key_prefix}…</span>
+                  <span class="mp-key-label">{k.label}</span>
+                  <span class="mp-key-state" style="color:{k.is_active ? 'var(--seal)' : 'var(--alert)'}">
+                    {k.is_active ? "LIVE" : "REVOKED"}
+                  </span>
+                </div>
+                <div class="mp-key-meta">
+                  {k.calls_total ?? 0} CALLS · {(k.tokens_total ?? 0).toLocaleString()} TOKENS
+                  {#if k.last_used_at} · LAST {fmtTs(k.last_used_at)}{/if}
+                </div>
+                {#if k.is_active}
+                  <button class="bz-btn ghost mp-key-revoke"
+                          disabled={revokeBusy === k.key_id}
+                          onclick={() => revokeKey(k.key_id)}>
+                    {revokeBusy === k.key_id ? "REVOKING…" : "REVOKE"}
+                  </button>
+                {/if}
+              </div>
+            {/each}
+          </div>
+        {/if}
       </section>
       <section class="bz-panel">
         <h3 class="bz-title" style="font-size:12px">RECENT SIGNALS</h3>
@@ -165,6 +302,7 @@
   .mp-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .mp-grid { grid-template-columns: 1fr; } }
   .mp-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .mp-trust { margin-top: 8px; }
   .mp-side { display: flex; flex-direction: column; gap: 16px; }
   .mp-links { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
   .mp-link {
@@ -191,4 +329,30 @@
   .mp-signal-echo { font-size: 8px; letter-spacing: 1.5px; color: var(--amber); }
   .mp-signal-ts { margin-left: auto; font-size: 9.5px; color: var(--dim); }
   .mp-signal-body { font-size: 11px; color: var(--dim); line-height: 1.55; }
+
+  /* ── Phase 23: machine keys panel ─────────────────────────────── */
+  .mp-keymint { display: flex; gap: 8px; margin-top: 12px; }
+  .mp-keymint .bz-input { flex: 1; }
+  .mp-keys { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .mp-key {
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .mp-key-dead { opacity: 0.55; }
+  .mp-key-top { display: flex; gap: 10px; align-items: center; }
+  .mp-key-label { font-size: 10px; color: var(--ink); letter-spacing: 0.5px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mp-key-state { font-size: 8px; letter-spacing: 1.6px; font-weight: 600; }
+  .mp-key-meta { font-size: 8.5px; letter-spacing: 1px; color: var(--dim); margin-top: 5px; }
+  .mp-key-revoke { margin-top: 8px; font-size: 8px; padding: 4px 10px; }
+  .mp-freshkey {
+    margin-top: 12px; border: 1px solid rgba(245, 158, 11, 0.5);
+    border-radius: 8px; padding: 10px 12px;
+    background: rgba(245, 158, 11, 0.06);
+  }
+  .mp-freshkey-warn { font-size: 8.5px; letter-spacing: 1.6px; color: var(--amber); font-weight: 600; margin-bottom: 8px; }
+  .mp-freshkey-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .mp-freshkey-val {
+    flex: 1; min-width: 200px; font-size: 11px; color: var(--ink);
+    word-break: break-all; user-select: all;
+  }
 </style>

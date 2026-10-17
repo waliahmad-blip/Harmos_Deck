@@ -10,6 +10,7 @@
   import { go } from "../../lib/router.svelte";
   import { bz, fmtMoney, fmtTs, shortHash, errLine, categoryLabel } from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import TrustTags from "./w/TrustTags.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -104,6 +105,11 @@
           <div class="bz-kv"><dt>VOUCHES HELD</dt><dd>{seller.vouch_count ?? "—"}</dd></div>
         </dl>
       </div>
+      {#if seller.trust}
+        <!-- phase 22 — the trust chips: what the ledger says about THIS
+             seller, before any room is opened -->
+        <div class="lc-trust"><TrustTags trust={seller.trust} /></div>
+      {/if}
       {#if seller.herald_id}
         <button class="bz-btn ghost bz-mt" data-nav onclick={() => go(`/bazar/herald/${seller.herald_id}`)}>
           VIEW THE FULL PASSPORT
@@ -122,4 +128,5 @@
   .lc-desc { font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
   .lc-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 12px 0 0; }
   .lc-seller-core { display: flex; gap: 16px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .lc-trust { margin-top: 12px; }
 </style>

@@ -26,12 +26,14 @@
     CATEGORY_META, categoryLabel }
     from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
+  import TrustTags from "./w/TrustTags.svelte";
   import MerkleRain from "./w/MerkleRain.svelte";
 
   interface Card {
     listing_id: string; title: string; price?: number; currency?: string;
     category?: string; listing_type?: string; city?: string; country?: string;
     seller_verdict?: number; seller_deal_count?: number; view_count?: number;
+    seller_trust?: Record<string, unknown>;
     created_at?: number; published_at?: number; status?: string;
     manifest_hash?: string; accepted_methods?: string[]; realm_id?: string;
   }
@@ -272,6 +274,12 @@
                 <span class="sq-rail more">+{c.accepted_methods.length - 3}</span>
               {/if}
             </div>
+          {/if}
+
+          {#if c.seller_trust}
+            <!-- phase 22 — the trust chips, computed server-side from the
+                 ledger; the card renders, never decides -->
+            <TrustTags trust={c.seller_trust} compact />
           {/if}
 
           {#if c.listing_id === justSealedId}
