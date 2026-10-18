@@ -8,7 +8,7 @@
 
 const TRUST_KEY = "harmos.trusted-device";
 const TRUST_VERSION = 1;
-const SEQUENCE_FINGERPRINT = [0, 4, 8, 11];
+const SEQUENCE_FINGERPRINT = [11, 2, 7, 4];
 
 function trustSig(host: string): string {
   const s = `${SEQUENCE_FINGERPRINT.join("-")}::${host}::HARMOS`;
