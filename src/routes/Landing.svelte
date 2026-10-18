@@ -10,12 +10,20 @@
   // Charts/animation: CSS keyframes + SVG only — zero libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { go } from "../lib/router.svelte";
+  import { gate } from "../lib/gateState.svelte";
   import {
     link, connPhase, connectionSummary, deckClock, feedStats,
     latency, sessionUptimeLabel,
   } from "../lib/live.svelte";
 
   const summary = $derived(connectionSummary());
+
+  // ── LANE 2 GATE — the Ask lane opens only for unlocked sessions.
+  //    Locked visitors meet the sovereign lock overlay instead; the door
+  //    stays visible so the lane is discoverable, never enterable.
+  function openAsk(): void {
+    if (gate.unlocked) { go("/ask"); } else { gate.lockOpen = true; }
+  }
 
   // ── LIVE CELLS — every read touches deckClock.t so the whole page
   //    breathes on the shared one-second heartbeat (no extra timers).
@@ -152,6 +160,44 @@
         ENTER THE DECK <span class="enter-arrow">→</span>
       </button>
       <span class="enter-hint mono">or press any module below · Ctrl+K palette inside</span>
+    </div>
+  </section>
+
+  <!-- LANE 2 DOOR — the consumer threshold. One calm door on the operator
+       landing: daily users tap through to Ask, operators keep the deck.
+       Motif: the threshold seam — a parting line with a travelling glint. -->
+  <section class="lane2-door" aria-label="lane 2 — ask harmos">
+    <div class="door-frame">
+      <i class="door-seam" aria-hidden="true"></i>
+      <div class="door-copy">
+        <span class="door-kicker mono">LANE 2 · TRUST DECISION LAYER · FOR EVERYONE</span>
+        <h2 class="door-title font-display">ASK ANYTHING.<br /><span class="door-accent">GET A VERDICT.</span></h2>
+        <p class="door-sub">
+          Every answer sealed as a verdict — with its evidence, its repair, and a
+          public receipt anyone can verify. No signup. No funds touched.
+          UNKNOWN is an answer, not a failure.
+        </p>
+        <div class="door-faces mono" aria-hidden="true">
+          <span class="df df-use">USE</span>
+          <span class="df df-check">CHECK</span>
+          <span class="df df-dnu">DO&nbsp;NOT&nbsp;USE</span>
+          <span class="df df-unk">UNKNOWN</span>
+        </div>
+      </div>
+      <button class="door-enter font-display" onclick={openAsk} type="button">
+        <svg viewBox="0 0 24 24" class="door-sigil" aria-hidden="true">
+          <path d="M5 21 V8 L12 3 L19 8 V21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M5 21 H19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M10.4 10.4 c0-1.4 1-2.3 2.2-2.3 c1.2 0 2.1.9 2.1 2.1 c0 1.7-2 1.8-2 3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="12.7" cy="16.3" r="0.9" fill="currentColor"/>
+        </svg>
+        <span class="door-enter-text">OPEN ASK</span>
+        {#if !gate.unlocked}
+          <span class="door-lock mono">◈ LOCKED · UNLOCK TO ENTER</span>
+        {:else}
+          <span class="door-enter-sub mono">FREE · NO SIGNUP</span>
+        {/if}
+      </button>
     </div>
   </section>
 
@@ -436,5 +482,53 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .grid-floor, .drift i, .hero-gradient, .enter-glow, .enter-arrow, .sov-pulse, .conn-dot.live { animation: none; }
+  }
+
+  /* ── LANE 2 DOOR — the consumer threshold ─────────────────── */
+  .lane2-door { width: 100%; max-width: 1180px; }
+  .door-frame { position: relative; display: flex; align-items: center; gap: clamp(18px, 4vw, 48px); padding: clamp(20px, 3.4vh, 34px) clamp(20px, 3.6vw, 44px); border-radius: 18px; background: linear-gradient(160deg, rgba(14,22,34,0.72), rgba(7,11,18,0.92)); border: 1px solid rgba(0,229,255,0.16); backdrop-filter: blur(14px); overflow: hidden; transition: border-color .3s ease; }
+  .door-frame:hover { border-color: rgba(0,229,255,0.3); }
+
+  /* the threshold seam — a parting line down the middle, one glint travels it */
+  .door-seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: linear-gradient(180deg, transparent, rgba(0,229,255,0.35), transparent); opacity: .45; transition: opacity .3s ease; }
+  .door-frame:hover .door-seam { opacity: .9; }
+  .door-seam::after { content: ""; position: absolute; left: -2px; width: 5px; height: 26px; border-radius: 3px; background: #00e5ff; filter: blur(2px); opacity: 0; animation: lane2-seam-glint 5.2s ease-in-out infinite; }
+  @keyframes lane2-seam-glint {
+    0% { top: 6%; opacity: 0; }
+    15% { opacity: .9; }
+    55% { top: 78%; }
+    70% { opacity: .9; }
+    85%, 100% { top: 88%; opacity: 0; }
+  }
+
+  .door-copy { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
+  .door-kicker { font-size: 10px; letter-spacing: .28em; color: #67e8f9; }
+  .door-title { font-size: clamp(26px, 4.4vw, 46px); line-height: 1.02; margin: 0; letter-spacing: .02em; }
+  .door-accent { color: #00e5ff; text-shadow: 0 0 26px rgba(0,229,255,0.45); }
+  .door-sub { font-size: 13.5px; line-height: 1.55; color: #9aa7b8; margin: 0; max-width: 56ch; }
+  .door-faces { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .df { font-size: 9.5px; letter-spacing: .18em; padding: 4px 10px; border-radius: 999px; border: 1px solid; }
+  .df-use { color: #34d399; border-color: rgba(52,211,153,0.4); background: rgba(52,211,153,0.08); }
+  .df-check { color: #fbbf24; border-color: rgba(251,191,36,0.4); background: rgba(251,191,36,0.08); }
+  .df-dnu { color: #f87171; border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.08); }
+  .df-unk { color: #c084fc; border-color: rgba(192,132,252,0.4); background: rgba(192,132,252,0.08); }
+
+  .door-enter { position: relative; margin-left: auto; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 28px; border-radius: 14px; border: 1px solid rgba(0,229,255,0.35); background: rgba(0,229,255,0.06); color: #00e5ff; cursor: pointer; font-size: 15px; letter-spacing: .14em; transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+  .door-enter:hover { transform: translateY(-2px); border-color: rgba(0,229,255,0.75); background: rgba(0,229,255,0.12); }
+  .door-enter:focus-visible { outline: 2px solid rgba(0,229,255,0.8); outline-offset: 3px; }
+  .door-sigil { width: 34px; height: 34px; transition: transform .3s ease; }
+  .door-enter:hover .door-sigil { transform: scale(1.08); }
+  .door-enter-sub { font-size: 8.5px; letter-spacing: .22em; color: #7f8ea1; }
+  .door-lock { font-size: 8px; letter-spacing: .2em; color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); background: rgba(245,158,11,0.07); border-radius: 999px; padding: 3px 9px; }
+
+  @media (max-width: 860px) {
+    .door-frame { flex-direction: column; align-items: stretch; }
+    .door-seam { display: none; }
+    .door-enter { margin-left: 0; flex-direction: row; justify-content: center; padding: 16px 20px; }
+    .door-sigil { width: 24px; height: 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .door-seam::after { animation: none; opacity: .35; top: 40%; }
+    .door-enter, .door-sigil { transition: none; }
   }
 </style>

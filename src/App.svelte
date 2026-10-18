@@ -36,14 +36,27 @@
   import AgoraModule from "./routes/AgoraModule.svelte";
   import BazarApp from "./routes/bazar/BazarApp.svelte";
   import Codex from "./routes/Codex.svelte";
+  import AskHome from "./routes/ask/AskHome.svelte";
+  import PublicReceipt from "./routes/ask/PublicReceipt.svelte";
   import { gate } from "./lib/gateState.svelte";
-  import { route } from "./lib/router.svelte";
+  import { route, go } from "./lib/router.svelte";
   import { readTrust } from "./lib/trustGate";
 
   // Observer mode = the deck is open to the eyes, closed to the hands.
   // Fails safe: ANY non-story phase while locked resolves to observer,
   // never to open access.
   const isObserver = $derived(!gate.unlocked && gate.phase !== "story");
+
+  // LANE 2 GATE — /ask opens only for unlocked sessions. An observer who
+  // types the URL is walked back to the threshold and shown the lock.
+  // /verify/:id stays public on purpose: a receipt must verify for anyone,
+  // anywhere — gating it would break the public-receipt doctrine.
+  $effect(() => {
+    if (route.path === "/ask" && !gate.unlocked && gate.phase !== "story") {
+      gate.lockOpen = true;
+      go("/");
+    }
+  });
 
   onMount(() => {
     // Returning sovereign on a trusted device — skip story and observer
@@ -80,6 +93,8 @@
     if (route.path === "/bazar" || route.path.startsWith("/bazar/")) {
       return "bazar";
     }
+    if (route.path === "/ask") return "ask";
+    if (route.path.startsWith("/verify/")) return "verify";
     switch (route.path) {
       case "/cockpit":  return "cockpit";
       case "/auth":     return "auth";
@@ -153,6 +168,10 @@
       <BazarApp />
     {:else if page === "codex"}
       <Codex />
+    {:else if page === "ask"}
+      <AskHome />
+    {:else if page === "verify"}
+      <PublicReceipt receiptId={route.path.split("/")[2] ?? ""} />
     {/if}
   </div>
 
