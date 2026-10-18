@@ -179,7 +179,7 @@ let probeInFlight = false;
  *  Aborts after `timeoutMs` (default 2500 — the boot failsafe budget).
  *  Records latency telemetry and provenance for the gateway surface.
  *  Concurrent probes collapse — one in-flight probe at a time. */
-export async function probeGateway(timeoutMs = 2500): Promise<boolean> {
+export async function probeGateway(timeoutMs = 8000): Promise<boolean> {
   if (probeInFlight) return link.gatewayUp;
   probeInFlight = true;
   connPhase.phase = "probing";
