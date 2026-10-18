@@ -51,8 +51,13 @@ app = FastAPI(
     description="Zero-Trust Execution Verification & Post-Quantum Receipt Gateway for Autonomous AI Agents (USPTO #63/915,788)",
     version="2.0.0",
     lifespan=lifespan,
-    docs_url="/docs",
-    redoc_url="/redoc",
+    # The API blueprint is a development convenience, not a public
+    # document: outside development the schema, docs and redoc go dark.
+    # ENV=development brings them back — env is the switch, never a
+    # code change; same doctrine as every other seam.
+    docs_url="/docs" if settings.ENV == "development" else None,
+    redoc_url="/redoc" if settings.ENV == "development" else None,
+    openapi_url="/openapi.json" if settings.ENV == "development" else None,
 )
 
 # ── CORS ─────────────────────────────────────────────────
