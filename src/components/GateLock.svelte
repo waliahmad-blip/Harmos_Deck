@@ -18,7 +18,7 @@
     { id: 11, name: "OMEGA",    shape: "eye",       color: "#f43f5e", glow: "rgba(244,63,94,0.4)" },
   ];
 
-  const CORRECT_SEQUENCE = [0, 4, 8, 11];
+  const CORRECT_SEQUENCE = [11, 2, 7, 4];
   // NOTE: the sovereign sequence is deliberately NOT rendered anywhere in
   // the UI. It is issued offline to the operator. The lock must stand on
   // its own — no hint, no spoiler, no bypass.

@@ -11,10 +11,10 @@
 - Background: #020406
 - Font: JetBrains Mono + Orbitron
 - Router: Hash router (#/cockpit, #/synod, etc.)
-- Gate Code: **** (SHA-256 verified)
+- Gate: glyph-sequence lock (sequence intentionally undocumented)
 
 ## FLOW
-BootSequence (story) → GateLock (code ****) → Q-Deck Dashboard → Module Pages
+BootSequence (story) → GateLock → Q-Deck Dashboard → Module Pages
 
 ## ROUTES (13 total) — ALL WIRED IN APP.SVELTE
 | Route | Component | Status | Notes |
