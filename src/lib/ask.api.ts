@@ -53,9 +53,17 @@
 
 // ─────────────────────────────────────────────────────────────────────
 // SECTION 1 · BASE URL RESOLUTION
-// The deck resolves its gateway exactly once, here, for the Ask plane:
-// same-origin in production (the reverse proxy fronts :8002), the
-// explicit override when the operator runs the gateway on its own host.
+// The deck resolves its gateway exactly once, here, for the Ask plane.
+// Resolution order, most-explicit first:
+//   1. __ASK_API_BASE__  — Vite define injection, if the pipeline pins it
+//   2. VITE_API_URL      — the deck's own contract (api.ts); if the deck
+//                          can reach the gateway, the Ask plane rides the
+//                          same wire
+//   3. <meta name="harmos-api-base"> — operator override, no rebuild
+//   4. hostname law      — the deployment truth: the gateway lives at
+//                          api.harmos.ai behind the tunnel; only a local
+//                          dev server gets same-origin (the Vite proxy
+//                          fronts :8002 there)
 // ─────────────────────────────────────────────────────────────────────
 
 declare const __ASK_API_BASE__: string | undefined;
@@ -68,11 +76,23 @@ function resolveBase(): string {
     }
   } catch { /* define absent — fall through */ }
   try {
+    const env = import.meta.env.VITE_API_URL as string | undefined;
+    if (env) return env;
+  } catch { /* env absent — fall through */ }
+  try {
     const meta = document.querySelector(
       'meta[name="harmos-api-base"]',
     ) as HTMLMetaElement | null;
     if (meta?.content) return meta.content;
   } catch { /* SSR / test env — fall through */ }
+  try {
+    const host = location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") return "";
+    if (host === "harmos.ai" || host.endsWith(".harmos.ai")
+        || host.endsWith(".netlify.app")) {
+      return "https://api.harmos.ai";
+    }
+  } catch { /* non-browser env — fall through */ }
   return "";
 }
 
