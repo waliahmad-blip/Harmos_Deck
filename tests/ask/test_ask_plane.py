@@ -746,7 +746,15 @@ class TestClaimDecomposition:
         claims = decompose_claims(
             "Paris is the capital of France and has been for centuries.",
             AskDomain.GENERAL, AskRisk.LOW)
-        assert claims and all("claim_id" in c for c in claims)
+        assert claims
+        for c in claims:
+            assert {"idx", "text", "text_hash", "type", "risk"} <= set(c)
+            assert len(c["text_hash"]) == 64
+        again = decompose_claims(
+            "Paris is the capital of France and has been for centuries.",
+            AskDomain.GENERAL, AskRisk.LOW)
+        assert [c["text_hash"] for c in again] == \
+            [c["text_hash"] for c in claims]
 
 
 ALL_CLAIM_TYPES = (ClaimType.FACT, ClaimType.INSTRUCTION, ClaimType.CODE,
@@ -780,24 +788,27 @@ class TestClaimBinding:
         return EvidenceBundle(query_id="q", available=True, items=[item])
 
     def test_supported_claim_gets_sources(self):
-        claims = [{"claim_id": "c1", "claim_type": ClaimType.NAMED_ENTITY,
-                   "text": "paris is the capital of france",
-                   "support": ClaimSupport.UNSUPPORTED,
-                   "source_urls": []}]
+        claims = [{"idx": 0, "text": "paris is the capital of france",
+                   "text_hash": sha256_hex(b"paris is the capital of france"),
+                   "type": ClaimType.FACT, "risk": AskRisk.LOW}]
         bound = bind_claims_to_evidence(claims, self._bundle())
-        assert bound[0]["source_urls"]
+        assert bound[0]["sources"]
         assert bound[0]["support"] in (
             ClaimSupport.SUPPORTED, ClaimSupport.MIXED)
 
-    def test_dark_bundle_marks_unsupported_not_fabricated(self):
+    def test_dark_bundle_marks_unknown_not_fabricated(self):
         dark = EvidenceBundle(query_id="q", available=False,
                               unavailability_reason="ask_evidence_unavailable")
-        claims = [{"claim_id": "c1", "claim_type": ClaimType.FACT,
+        claims = [{"idx": 0,
                    "text": "some event happened somewhere today",
-                   "support": ClaimSupport.UNSUPPORTED, "source_urls": []}]
+                   "text_hash": sha256_hex(
+                       b"some event happened somewhere today"),
+                   "type": ClaimType.FACT, "risk": AskRisk.LOW}]
         bound = bind_claims_to_evidence(claims, dark)
-        assert bound[0]["support"] == ClaimSupport.UNSUPPORTED
-        assert bound[0]["source_urls"] == []
+        # the honest dark seam: claims go UNKNOWN with empty sources —
+        # never fabricated support, never a verdict-serving label
+        assert bound[0]["support"] == ClaimSupport.UNKNOWN
+        assert bound[0]["sources"] == []
 
 
 class TestRateWindow:
@@ -875,7 +886,7 @@ class TestEvidencePersistence:
     def test_projection_is_minimal(self):
         proj = rows_to_projection(items_to_rows(self._bundle()))
         assert set(proj[0].keys()) <= {
-            "url", "tier", "stance", "snippet_hash"}
+            "url", "tier", "stance", "snippet_hash", "published_at"}
 
     def test_projection_feeds_diff(self):
         rows = items_to_rows(self._bundle())
@@ -895,7 +906,8 @@ class TestRetrievalBudgets:
 
     def test_budget_discipline_is_positive(self):
         b = budget_for("l1")
-        assert b.max_results > 0 and b.max_claims > 0
+        assert b.max_calls > 0 and b.max_results_per_call > 0
+        assert b.timeout_s > 0
 
     def test_registry_report_lists_tiers(self):
         report = source_registry_report()
@@ -982,7 +994,8 @@ class TestLegends:
 
     def test_grades_never_percentages(self):
         for entry in GRADE_LEGEND.values():
-            assert "%" not in entry.get("label", "")
+            assert isinstance(entry, str)
+            assert "%" not in entry
 
     def test_unknown_is_served_as_honest(self):
         assert "couldn't" in VERDICT_LEGEND["unknown"]["simple"].lower() \

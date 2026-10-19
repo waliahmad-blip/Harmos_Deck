@@ -282,7 +282,11 @@ def freshness_for(published_at: Optional[float], domain: str,
     UNKNOWN is the honest answer when the source carries no date — a
     missing date never borrows freshness it cannot prove.
     """
-    if not published_at:
+    # None is a missing date — UNKNOWN, no borrowed freshness. But 0.0
+    # (epoch spoof) is a PROVIDED date: it walks the horizon like any
+    # other, so a calendar attack can neither stale math nor freshen news
+    # beyond what the horizon allows.
+    if published_at is None:
         return FreshnessState.UNKNOWN
     horizon = _FRESHNESS_HORIZONS_DAYS.get(domain, 730.0)
     age_days = max(0.0, ((now or utc_now()) - published_at) / 86400.0)

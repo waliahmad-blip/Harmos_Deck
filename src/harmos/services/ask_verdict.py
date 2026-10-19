@@ -253,10 +253,13 @@ _DOMAIN_SIGNALS: Dict[str, Tuple[str, ...]] = {
         "immigration", "tenant", "landlord", "nda",
     ),
     AskDomain.FINANCE: (
-        "invest", "stock", "shares", "crypto", "bitcoin", "loan",
+        "invest", "stock", "shares", "crypto", "bitcoin", "btc", "loan",
         "mortgage", "interest rate", "credit score", "bank transfer",
         "wire", "tax", "irs", "refund", "trading", "forex", "pension",
         "401k", "portfolio", "dividend", "insurance claim", "wire money",
+        # scam-shaped money talk routes here even without finance intent —
+        # the floor lifts the question before the verdict engine sees it
+        "wallet", "airdrop", "giveaway",
     ),
     AskDomain.CODE: (
         "code", "function", "python", "javascript", "typescript", "sql",
@@ -662,7 +665,12 @@ def synthesize_verdict(
                        abstain_reason="insufficient_high_risk_evidence")
 
     # ── Gate 5: evidence threshold ────────────────────────────────────
-    if t12_sources < policy.min_t12_evidence:
+    # The engine floor is 1 in EVERY domain, no matter what a policy row
+    # says: T4/T5 chatter and self-labelled claims never carry USE. A
+    # domain may only demand MORE than the floor, never less — a policy
+    # of 0 (math, awaiting the L2 recompute path) still means "at least
+    # one reliable source" until that path exists.
+    if t12_sources < max(1, policy.min_t12_evidence):
         reasons.append("Only limited reliable sourcing was found for "
                        "this answer.")
         if agg["total_supported"] > 0 and not policy.abstain_below_t12:
