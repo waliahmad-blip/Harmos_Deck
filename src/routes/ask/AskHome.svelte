@@ -419,19 +419,19 @@
   {#if trustStrip.stats}
     <section class="trust-strip" aria-label="Public trust statistics">
       <span class="t-stat">
-        <strong>{trustStrip.stats.total_verified.toLocaleString()}</strong>
-        verified answers
+        <strong>{(trustStrip.stats.verifications_sealed ?? 0).toLocaleString()}</strong>
+        verifications sealed
       </span>
       <span class="t-stat">
         <strong>{rateLabel(trustStrip.stats.abstention_rate)}</strong>
         honest UNKNOWNs
       </span>
       <span class="t-stat">
-        <strong>{rateLabel(trustStrip.stats.repair_accept_rate)}</strong>
-        repairs accepted
+        <strong>{rateLabel(trustStrip.stats.cache_hit_share)}</strong>
+        served from sealed cache
       </span>
       <span class="t-stat">
-        <strong>{rateLabel(trustStrip.stats.appeal_overturn_rate)}</strong>
+        <strong>{(trustStrip.stats.appeals_overturned ?? 0).toLocaleString()}</strong>
         verdicts overturned
       </span>
     </section>

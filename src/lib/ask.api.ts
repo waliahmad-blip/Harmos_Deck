@@ -409,13 +409,13 @@ export interface PublicReceipt {
 
 /** The public trust aggregate — impersonal, rounded, honest. */
 export interface AskTrustStats {
-  window_days: number;
-  total_verified: number;
-  verdict_mix: Record<VerdictState, number>;
-  abstention_rate: number;      // UNKNOWN share — shown as a feature
-  repair_accept_rate: number;
-  appeal_overturn_rate: number;
-  evidence_available_rate: number;
+  ok?: boolean;
+  verifications_sealed: number;
+  verdict_distribution?: Record<string, number>;
+  abstention_rate: number;
+  cache_hit_share: number;
+  appeals_overturned: number;
+  doctrine?: string;
 }
 
 /** Telemetry — the whitelisted event stream. Fire and forget. */

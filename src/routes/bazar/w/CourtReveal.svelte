@@ -1,10 +1,18 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // CourtReveal — the ruling unfolds (anim 5/5)
-  // A dispute ruling arrives as a sealed scroll that unfolds once: the
-  // gavel line, the outcome word (BUYER / SELLER / SPLIT), the reasoning,
-  // the transcript hash. Used in DisputeRoom when a ruling exists.
-  // Props: outcome, summary, transcriptHash, ruledAt, tier.
+  // CourtReveal → THE SCROLL (W2 · batch 8 full replacement)
+  // ─────────────────────────────────────────────────────────────────────
+  // The ruling arrives as a gold-banded scroll that UNROLLS top to
+  // bottom, once: the upper roller holds, the body of the parchment
+  // extends downward (clip-path reveal, --silk-3), the lower roller
+  // travels with the leading edge, and the verdict line illuminates
+  // LAST — the court speaks after the document has fully opened.
+  //
+  // Reduced-motion: the scroll simply fades in whole, verdict lit.
+  // No hex draw, no perspective unfold — the old CourtReveal motion
+  // vocabulary is retired. Owns its own keyframes; touches nothing global.
+  //
+  // Props (unchanged): outcome, summary, transcriptHash, ruledAt, tier.
   // ═════════════════════════════════════════════════════════════════════
   import { fmtTs, shortHash } from "../../../lib/bazar.svelte";
 
@@ -18,58 +26,103 @@
     : outcome === "split" ? "var(--intel)" : "var(--dim)");
 </script>
 
-<div class="crv" style="--oc:{tone}" role="article" aria-label="Court ruling">
-  <div class="crv-head">
-    <svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true">
-      <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" fill="none"
-               stroke="var(--oc)" stroke-width="2.5" class="crv-hex"/>
-      <text x="24" y="30" text-anchor="middle" font-size="16" fill="var(--oc)">⚖</text>
-    </svg>
-    <div>
-      <div class="crv-kicker">TIER-{tier} RULING · SEALED</div>
-      <div class="crv-outcome">
-        {#if outcome}FOR THE {outcome.toUpperCase()}{:else}RULING SEALED{/if}
-      </div>
+<div class="sc" style="--oc:{tone}" role="article" aria-label="Court ruling">
+  <!-- the upper roller — fixed, gold-banded ends -->
+  <div class="sc-roller" aria-hidden="true">
+    <span class="sc-knob"></span><span class="sc-rod"></span><span class="sc-knob"></span>
+  </div>
+
+  <!-- the parchment body: unrolls downward once -->
+  <div class="sc-body">
+    <div class="sc-kicker">TIER-{tier} RULING · SEALED</div>
+    <div class="sc-outcome">
+      {#if outcome}FOR THE {outcome.toUpperCase()}{:else}RULING SEALED{/if}
+    </div>
+    {#if summary}<p class="sc-summary">{summary}</p>{/if}
+    <div class="sc-foot">
+      {#if transcriptHash}
+        <span class="bz-hash">transcript {shortHash(transcriptHash, 12)}</span>
+      {/if}
+      {#if ruledAt}<span class="sc-at">{fmtTs(ruledAt)}</span>{/if}
     </div>
   </div>
-  {#if summary}<p class="crv-summary">{summary}</p>{/if}
-  <div class="crv-foot">
-    {#if transcriptHash}
-      <span class="bz-hash">transcript {shortHash(transcriptHash, 12)}</span>
-    {/if}
-    {#if ruledAt}<span class="crv-at">{fmtTs(ruledAt)}</span>{/if}
+
+  <!-- the lower roller travels with the leading edge -->
+  <div class="sc-roller sc-roller-low" aria-hidden="true">
+    <span class="sc-knob"></span><span class="sc-rod"></span><span class="sc-knob"></span>
   </div>
 </div>
 
 <style>
-  .crv {
-    border: 1px solid var(--oc); border-radius: 12px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--oc) 8%, transparent), transparent 70%);
-    padding: 18px 20px;
-    animation: crv-unfold 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
-    transform-origin: top center;
+  .sc { position: relative; padding: 0 6px; }
+
+  /* ── the rollers ──────────────────────────────────────────────────── */
+  .sc-roller {
+    display: flex; align-items: center; gap: 0;
+    height: 12px; position: relative; z-index: 2;
   }
-  .crv-head { display: flex; gap: 14px; align-items: center; }
-  .crv-hex { stroke-dasharray: 130; stroke-dashoffset: 130; animation: crv-draw 1.1s 0.2s ease forwards; }
-  .crv-kicker { font-size: 9px; letter-spacing: 2.2px; color: var(--dim); }
-  .crv-outcome {
+  .sc-rod {
+    flex: 1; height: 7px; border-radius: 4px;
+    background: linear-gradient(180deg,
+      var(--bz-gold-hi, #ffd977) 0%, var(--bz-gold, #f0b429) 45%, var(--bz-gold-lo, #9a6a0a) 100%);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  }
+  .sc-knob {
+    width: 9px; height: 12px; border-radius: 3px; flex: none;
+    background: linear-gradient(180deg,
+      var(--bz-gold-hi, #ffd977), var(--bz-gold-lo, #9a6a0a));
+  }
+  .sc-roller-low {
+    animation: sc-travel var(--silk-3, 560ms) var(--silk-in-out, ease) both;
+  }
+
+  /* ── the parchment: clip-reveal top → bottom ─────────────────────── */
+  .sc-body {
+    border-left: 1px solid var(--oc);
+    border-right: 1px solid var(--oc);
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--oc) 7%, transparent), transparent 55%),
+      rgba(255, 255, 255, 0.015);
+    padding: 16px 20px 14px;
+    margin: -2px 3px;
+    clip-path: inset(0 0 100% 0);
+    animation: sc-unroll var(--silk-3, 560ms) var(--silk-in-out, ease) 60ms both;
+  }
+  .sc-kicker { font-size: 9px; letter-spacing: 2.2px; color: var(--dim); }
+
+  /* the verdict line illuminates LAST — after the parchment has opened */
+  .sc-outcome {
     font-size: 19px; letter-spacing: 2.5px; font-weight: 600; color: var(--oc);
-    text-shadow: 0 0 18px color-mix(in srgb, var(--oc) 55%, transparent);
+    opacity: 0.25;
+    animation: sc-speak var(--silk-2, 320ms) var(--silk-out, ease-out)
+               calc(var(--silk-3, 560ms) + 120ms) both;
   }
-  .crv-summary { margin: 14px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
-  .crv-foot {
+  .sc-summary { margin: 14px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+  .sc-foot {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     margin-top: 14px; padding-top: 10px;
     border-top: 1px dashed rgba(255, 255, 255, 0.08);
   }
-  .crv-at { font-size: 10px; color: var(--dim); }
-  @keyframes crv-unfold {
-    0% { transform: perspective(600px) rotateX(-70deg); opacity: 0; }
-    100% { transform: perspective(600px) rotateX(0deg); opacity: 1; }
+  .sc-at { font-size: 10px; color: var(--dim); }
+
+  @keyframes sc-unroll {
+    0% { clip-path: inset(0 0 100% 0); }
+    100% { clip-path: inset(0 0 0% 0); }
   }
-  @keyframes crv-draw { to { stroke-dashoffset: 0; } }
+  @keyframes sc-travel {
+    0% { transform: translateY(calc(-100% + 12px)); opacity: 0; }
+    12% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes sc-speak {
+    0% { opacity: 0.25; text-shadow: none; }
+    100% { opacity: 1; text-shadow: 0 0 18px color-mix(in srgb, var(--oc) 55%, transparent); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .crv, .crv-hex { animation: none; }
-    .crv-hex { stroke-dashoffset: 0; }
+    .sc-body { animation: sc-fade var(--silk-1, 160ms) ease-out both; clip-path: none; }
+    .sc-roller-low { animation: none; }
+    .sc-outcome { animation: none; opacity: 1; }
   }
+  @keyframes sc-fade { from { opacity: 0; } to { opacity: 1; } }
 </style>

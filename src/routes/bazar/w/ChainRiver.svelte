@@ -1,10 +1,22 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ChainRiver — the sealed timeline, verified leaf by leaf (anim 2/5)
-  // The deal room's chain, drawn as a river of hex leaves. When the
-  // operator hits VERIFY THE CHAIN, the river re-runs: each leaf lights
-  // in sequence, green if the hash links, scarlet where it breaks.
-  // Props: leaves = [{label, hash, at}], running, results = bool[]|null.
+  // ChainRiver → THE BINDING THREAD (W1 · batch 8 full replacement)
+  // ─────────────────────────────────────────────────────────────────────
+  // The sealed timeline re-imagined as bookbinding: every event is a
+  // PAGE sewn onto the ledger's spine cord. The cord runs unbroken
+  // through all of them — the prev-hash made visible as thread.
+  //
+  //   · THREADING ON — a page arriving slides down onto the cord while
+  //     its two stitches draw themselves (SVG dash pull, --silk-2).
+  //   · THE TUG (verify) — while `running`, a needle point travels the
+  //     cord and each page it passes lifts and settles; pages riffle
+  //     in sequence, proving the binding holds.
+  //   · THE VERDICT — after the tug, thread + stitches paint sovereign
+  //     gold where the chain links, scarlet where a stitch has snapped.
+  //
+  // Props (unchanged contract): leaves = [{label, hash, at}],
+  // running, results = bool[]|null. Owns its own keyframes; no hexes,
+  // no river — the old ChainRiver motifs are retired.
   // ═════════════════════════════════════════════════════════════════════
   import { shortHash, fmtTs } from "../../../lib/bazar.svelte";
 
@@ -14,7 +26,7 @@
     { leaves?: { label: string; hash?: string; at?: number }[];
       running?: boolean; results?: boolean[] | null } = $props();
 
-  // Lit count sweeps forward while running; results paint the verdict.
+  // Lit count sweeps forward while the tug runs; results paint the verdict.
   const lit = $state({ n: 0 });
   $effect(() => {
     if (!running) { lit.n = results ? leaves.length : 0; return; }
@@ -28,7 +40,7 @@
     return () => clearInterval(t);
   });
 
-  function leafState(i: number): "idle" | "lit" | "good" | "bad" {
+  function pageState(i: number): "idle" | "lit" | "good" | "bad" {
     if (results && i < leaves.length && !running) {
       return results[i] === false ? "bad" : "good";
     }
@@ -37,26 +49,38 @@
   }
 </script>
 
-<div class="cr" aria-label="Sealed chain river">
+<div class="bt" aria-label="Sealed binding thread">
   {#if leaves.length === 0}
-    <div class="cr-empty bz-dim">No leaves on the chain yet — the first action seals leaf zero.</div>
+    <div class="bt-empty bz-dim">No pages on the spine yet — the first action sews page zero.</div>
   {:else}
-    <div class="cr-track" role="list">
+    <div class="bt-track" role="list">
       {#each leaves as leaf, i (i)}
-        <div class="cr-node" role="listitem">
-          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"
-               class="cr-hex {leafState(i)}">
-            <polygon points="24,5 41,14.5 41,33.5 24,43 7,33.5 7,14.5"
-                     fill="none" stroke-width="2.5"/>
-            <circle cx="24" cy="24" r="4" class="cr-dot"/>
+        {@const st = pageState(i)}
+        <div class="bt-node" role="listitem">
+          <!-- the page: an upright card, two stitches where the cord passes -->
+          <svg viewBox="0 0 44 56" width="34" height="44" aria-hidden="true"
+               class="bt-page {st}" class:bt-riffle={running && st === "lit"}>
+            <rect x="5" y="4" width="34" height="48" rx="2.5"
+                  fill="none" stroke-width="2" class="bt-edge"/>
+            <line x1="11" y1="16" x2="33" y2="16" class="bt-ruled"/>
+            <line x1="11" y1="24" x2="33" y2="24" class="bt-ruled"/>
+            <line x1="11" y1="32" x2="28" y2="32" class="bt-ruled"/>
+            <!-- the two stitches binding page to cord -->
+            <path d="M5 20 L1 20" class="bt-stitch"/>
+            <path d="M5 36 L1 36" class="bt-stitch"/>
           </svg>
-          <div class="cr-meta">
-            <span class="cr-label">{leaf.label}</span>
-            {#if leaf.hash}<span class="cr-hash bz-hash">{shortHash(leaf.hash)}</span>{/if}
-            {#if leaf.at}<span class="cr-at">{fmtTs(leaf.at)}</span>{/if}
+          <div class="bt-meta">
+            <span class="bt-label">{leaf.label}</span>
+            {#if leaf.hash}<span class="bt-hash bz-hash">{shortHash(leaf.hash)}</span>{/if}
+            {#if leaf.at}<span class="bt-at">{fmtTs(leaf.at)}</span>{/if}
           </div>
           {#if i < leaves.length - 1}
-            <div class="cr-link {leafState(i) === 'idle' ? 'idle' : leafState(i)}"></div>
+            <!-- the cord segment to the next page; a snapped stitch reads scarlet -->
+            <svg viewBox="0 0 30 8" width="26" height="8" aria-hidden="true"
+                 class="bt-cord {st}">
+              <path d="M0 4 Q7.5 1 15 4 T30 4" fill="none" stroke-width="1.8"
+                    class="bt-cord-line" class:bt-snap={st === "bad"}/>
+            </svg>
           {/if}
         </div>
       {/each}
@@ -65,38 +89,59 @@
 </div>
 
 <style>
-  .cr { width: 100%; overflow-x: auto; padding: 6px 2px; }
-  .cr-empty { padding: 18px; text-align: center; font-size: 11.5px; letter-spacing: 1px; }
-  .cr-track { display: flex; align-items: flex-start; min-width: min-content; }
-  .cr-node { display: flex; align-items: center; }
-  .cr-meta {
-    display: flex; flex-direction: column; gap: 1px; margin-left: 6px;
+  .bt { width: 100%; overflow-x: auto; padding: 8px 2px 4px; }
+  .bt-empty { padding: 18px; text-align: center; font-size: 11.5px; letter-spacing: 1px; }
+  .bt-track { display: flex; align-items: flex-start; min-width: min-content; }
+  .bt-node { display: flex; align-items: center; }
+
+  /* ── the page ─────────────────────────────────────────────────────── */
+  .bt-page { flex: none; }
+  .bt-edge { stroke: var(--dim); opacity: 0.45; transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out); }
+  .bt-ruled { stroke: var(--dim); stroke-width: 1.1; opacity: 0.3; }
+  .bt-stitch {
+    stroke: var(--dim); stroke-width: 2.2; stroke-linecap: round; opacity: 0.45;
+    stroke-dasharray: 5; stroke-dashoffset: 5;
+    animation: bt-sew var(--silk-2) var(--silk-out) forwards;
+    transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out);
+  }
+  .bt-page.lit .bt-edge { stroke: var(--harmos); opacity: 1; }
+  .bt-page.lit .bt-stitch { stroke: var(--harmos); opacity: 1; }
+  .bt-page.good .bt-edge { stroke: var(--bz-gold, #f0b429); opacity: 1; }
+  .bt-page.good .bt-stitch { stroke: var(--bz-gold, #f0b429); opacity: 1; }
+  .bt-page.bad .bt-edge { stroke: #ff2d55; opacity: 1; }
+  .bt-page.bad .bt-stitch { stroke: #ff2d55; opacity: 1; }
+
+  /* the riffle: the page lifts off the cord and settles back, once */
+  .bt-riffle { animation: bt-lift 0.42s var(--silk-spring, ease); }
+  @keyframes bt-lift {
+    0% { transform: translateY(0) rotate(0deg); }
+    40% { transform: translateY(-5px) rotate(-2.5deg); }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+  @keyframes bt-sew { to { stroke-dashoffset: 0; } }
+
+  /* ── the cord between pages ───────────────────────────────────────── */
+  .bt-cord { flex: none; margin: 0 5px; align-self: center; }
+  .bt-cord-line { stroke: var(--dim); opacity: 0.3; transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out); }
+  .bt-cord.lit .bt-cord-line { stroke: var(--harmos); opacity: 0.85; }
+  .bt-cord.good .bt-cord-line { stroke: var(--bz-gold, #f0b429); opacity: 0.85; }
+  .bt-cord.bad .bt-cord-line { stroke: #ff2d55; opacity: 0.9; }
+  .bt-snap { stroke-dasharray: 4 3; }
+
+  /* ── meta ─────────────────────────────────────────────────────────── */
+  .bt-meta {
+    display: flex; flex-direction: column; gap: 1px; margin-left: 7px;
     min-width: 86px; max-width: 120px;
   }
-  .cr-label {
+  .bt-label {
     font-size: 9.5px; letter-spacing: 1.2px; color: var(--ink);
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
-  .cr-hash { font-size: 9.5px; }
-  .cr-at { font-size: 9px; color: var(--dim); }
-  .cr-hex polygon { stroke: var(--dim); opacity: 0.45; transition: stroke 0.25s, opacity 0.25s; }
-  .cr-hex .cr-dot { fill: var(--dim); opacity: 0.45; transition: fill 0.25s, opacity 0.25s; }
-  .cr-hex.lit polygon { stroke: var(--harmos); opacity: 1; }
-  .cr-hex.lit .cr-dot { fill: var(--harmos); opacity: 1; animation: cr-pulse 0.5s ease; }
-  .cr-hex.good polygon { stroke: var(--seal); opacity: 1; }
-  .cr-hex.good .cr-dot { fill: var(--seal); opacity: 1; }
-  .cr-hex.bad polygon { stroke: #ff2d55; opacity: 1; }
-  .cr-hex.bad .cr-dot { fill: #ff2d55; opacity: 1; }
-  .cr-link {
-    width: 26px; height: 2px; margin: 0 6px; align-self: center;
-    background: var(--harmos); opacity: 0.7; flex: none;
-  }
-  .cr-link.idle { background: var(--dim); opacity: 0.25; }
-  .cr-link.bad { background: #ff2d55; }
-  @keyframes cr-pulse {
-    0% { r: 4; } 50% { r: 7; } 100% { r: 4; }
-  }
+  .bt-hash { font-size: 9.5px; }
+  .bt-at { font-size: 9px; color: var(--dim); }
+
   @media (prefers-reduced-motion: reduce) {
-    .cr-hex.lit .cr-dot { animation: none; }
+    .bt-stitch { animation: none; stroke-dashoffset: 0; }
+    .bt-riffle { animation: none; }
   }
 </style>

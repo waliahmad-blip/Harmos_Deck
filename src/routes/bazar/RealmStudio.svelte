@@ -1,9 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RealmStudio — rules, branding, the tithe covenant (21/26)
-  // #/bazar/realm/:slug/studio — the owner's editor. Rules and branding
-  // re-seal on save; the tithe covenant ARMS once, publicly, and the
-  // armed covenant is law the realm page shows forever.
+  // RealmStudio — 6.5A "The Engraver's Bench" (21/26 · #/bazar/realm/:slug/studio)
+  // The owner's editor as a workbench: the law is engraved letter by
+  // letter into the block, branding is enamel chosen from the pot, and
+  // the tithe covenant is a die that strikes exactly once — the struck
+  // face is law the realm page shows forever.
+  // Motifs unique to this screen: engraved block face, enamel pot, the
+  // one-way die strike. Not the notary press (W3) — that embosses paper;
+  // this cuts metal.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -78,8 +82,8 @@
 <section class="bz-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">REALM STUDIO</h2>
-      <p class="bz-sub">The owner's editor for <b style="color:#f5c66b">{slug}</b> —
+      <h2 class="bz-title">THE ENGRAVER'S BENCH</h2>
+      <p class="bz-sub">The owner's editor for <b class="bz-gold-text">{slug}</b> —
         law, face, and tithe.</p>
     </div>
     <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/realm/${slug}/console`)}>THE CONSOLE</button>
@@ -102,55 +106,67 @@
 
     <div class="bz-grid two">
       <div>
-        <span class="bz-label">THE REALM'S LAW — RULES EVERY MEMBER TRADES UNDER</span>
-        <textarea class="bz-textarea rs-rules" maxlength="4000" bind:value={rules}
-                  placeholder="Inspection windows, courier preferences, what gets a member removed…"></textarea>
+        <span class="bz-label">THE BLOCK — LAW EVERY MEMBER TRADES UNDER</span>
+        <div class="eb-block">
+          <textarea class="bz-textarea eb-cut" maxlength="4000" bind:value={rules}
+                    aria-label="The realm's law"
+                    placeholder="Inspection windows, courier preferences, what gets a member removed…"></textarea>
+          <span class="eb-burin" class:eb-burin-live={busy === "rules"} aria-hidden="true"></span>
+        </div>
         <button class="bz-btn bz-mt" onclick={saveRules} disabled={busy === "rules"}>
-          {busy === "rules" ? "SEALING…" : "SEAL THE RULES"}
+          {busy === "rules" ? "CUTTING…" : "CUT THE LAW INTO THE BLOCK"}
         </button>
       </div>
 
       <div>
-        <span class="bz-label">THE FACE — BRAND COLOR + TAGLINE</span>
+        <span class="bz-label">THE ENAMEL — BRAND COLOR + TAGLINE</span>
         <div class="bz-row">
-          <input type="color" class="rs-color" bind:value={brandColor} aria-label="Brand color" />
+          <span class="eb-pot" style="--rc:{brandColor}">
+            <input type="color" class="eb-pot-input" bind:value={brandColor} aria-label="Brand color" />
+          </span>
           <input class="bz-input" maxlength="120" placeholder="Tagline" bind:value={tagline} />
         </div>
-        <div class="rs-preview bz-mt" style="--rc:{brandColor}">
+        <div class="eb-dip bz-mt" style="--rc:{brandColor}">
           <span class="bz-state-chip" style="color:var(--rc)">{slug.toUpperCase()}</span>
-          <span class="rs-tag">{tagline || "Your tagline stands here"}</span>
+          <span class="eb-tag">{tagline || "Your tagline stands here"}</span>
+          <span class="eb-dip-edge" aria-hidden="true"></span>
         </div>
         <button class="bz-btn bz-mt" onclick={saveBranding} disabled={busy === "brand"}>
-          {busy === "brand" ? "SEALING…" : "SEAL THE BRANDING"}
+          {busy === "brand" ? "FIRING…" : "FIRE THE ENAMEL"}
         </button>
       </div>
     </div>
 
     <hr class="bz-hr" />
 
-    <span class="bz-label">THE TITHE COVENANT</span>
+    <!-- the one-way die -->
+    <span class="bz-label">THE TITHE DIE — STRIKES ONCE, NEVER RECUT</span>
     {#if armed}
-      <div class="bz-ok" style="margin-top:8px">ARMED — {feePct}% of every sealed deal flows by
-        covenant. Public, sealed, and not editable from anywhere.</div>
+      <div class="eb-dieface bz-mt" aria-live="polite">
+        <span class="eb-dieface-num">{feePct}%</span>
+        <span class="eb-dieface-cap">PER SEALED DEAL · ARMED · PUBLIC FOREVER</span>
+      </div>
     {:else if !armConfirm}
       <div class="bz-row" style="margin-top:8px">
-        <input class="bz-input rs-fee" type="number" min="0" max="20" step="0.1"
-               placeholder="2.5" bind:value={feePct} />
+        <input class="bz-input eb-fee" type="number" min="0" max="20" step="0.1"
+               placeholder="2.5" bind:value={feePct} aria-label="Tithe percent" />
         <button class="bz-btn" onclick={() => (armConfirm = true)}
                 disabled={!feePct || Number(feePct) < 0 || Number(feePct) > 20}>
-          ARM THE COVENANT
+          READY THE DIE
         </button>
       </div>
-      <p class="rs-warn">Arming is a one-way sealed act. The covenant shows on your
+      <p class="eb-warn">Arming is a one-way sealed act. The covenant shows on your
         public realm page forever.</p>
     {:else}
-      <div class="bz-err" style="margin-top:8px">
-        ARM <b>{feePct}%</b> PER SEALED DEAL? This seals publicly and does not un-arm.
+      <div class="eb-anvil" class:eb-striking={busy === "arm"}>
+        <div class="bz-err" style="margin:0">
+          STRIKE <b>{feePct}%</b> PER SEALED DEAL INTO THE RECORD? It does not un-arm.
+        </div>
         <div class="bz-row" style="margin-top:10px">
           <button class="bz-btn danger" onclick={arm} disabled={busy === "arm"}>
-            {busy === "arm" ? "ARMING…" : "YES — ARM IT"}
+            {busy === "arm" ? "STRIKING…" : "STRIKE THE DIE"}
           </button>
-          <button class="bz-btn ghost" onclick={() => (armConfirm = false)}>NOT YET</button>
+          <button class="bz-btn ghost" onclick={() => (armConfirm = false)}>SET IT DOWN</button>
         </div>
       </div>
     {/if}
@@ -158,16 +174,90 @@
 </section>
 
 <style>
-  .rs-rules { min-height: 180px; }
-  .rs-color {
-    width: 52px; height: 42px; border: 1px solid var(--line); border-radius: 8px;
-    background: none; cursor: pointer; padding: 2px; flex: none;
+  /* ── the engraving block ─────────────────────────────────────────── */
+  .eb-block { position: relative; }
+  .eb-cut {
+    min-height: 180px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+    border-color: var(--bz-gold-faint);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
   }
-  .rs-preview {
-    border: 1px solid var(--line); border-top: 2px solid var(--rc);
+  .eb-cut:focus { border-color: var(--bz-gold-line); }
+  .eb-burin {
+    position: absolute; right: 10px; bottom: 10px;
+    width: 22px; height: 2px; border-radius: 1px;
+    background: var(--bz-gold-lo); transform: rotate(-32deg);
+    opacity: 0.4; pointer-events: none;
+  }
+  .eb-burin-live {
+    opacity: 1; background: var(--bz-gold);
+    animation: eb-cut-move 0.9s var(--silk-in-out) infinite;
+  }
+  @keyframes eb-cut-move {
+    0%, 100% { transform: rotate(-32deg) translateX(0); }
+    50%      { transform: rotate(-32deg) translateX(-14px); }
+  }
+
+  /* ── the enamel pot + dip preview ────────────────────────────────── */
+  .eb-pot {
+    position: relative; width: 46px; height: 42px; flex: none;
+    border: 1px solid var(--line); border-radius: 6px 6px 10px 10px;
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 30%, var(--rc), transparent 75%),
+      rgba(255, 255, 255, 0.02);
+    overflow: hidden;
+  }
+  .eb-pot-input {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0; cursor: pointer;
+  }
+  .eb-dip {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line);
     border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 8px;
   }
-  .rs-tag { font-size: 12px; color: var(--ink); }
-  .rs-fee { width: 120px; flex: none; }
-  .rs-warn { font-size: 10.5px; color: var(--amber); margin: 8px 0 0; }
+  .eb-dip-edge {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
+    background: linear-gradient(90deg, var(--rc), transparent 85%);
+    opacity: 0.7;
+  }
+  .eb-tag { font-size: 12px; color: var(--ink); }
+
+  /* ── the tithe die ───────────────────────────────────────────────── */
+  .eb-fee { width: 120px; flex: none; }
+  .eb-warn { font-size: 10.5px; color: var(--amber); margin: 8px 0 0; }
+  .eb-anvil {
+    margin-top: 8px; border: 1px dashed rgba(255, 45, 85, 0.4);
+    border-radius: 10px; padding: 14px;
+  }
+  .eb-striking { animation: eb-strike 0.5s var(--silk-in-out) infinite; }
+  @keyframes eb-strike {
+    0%, 100% { transform: translateY(0); }
+    40%      { transform: translateY(3px); }
+    60%      { transform: translateY(1px); }
+  }
+  .eb-dieface {
+    display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
+    border: 2px solid var(--bz-gold-line); border-radius: 8px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(240, 180, 41, 0.14), transparent 60%),
+      rgba(255, 255, 255, 0.02);
+    box-shadow: var(--bz-shadow-gold);
+    padding: 18px 30px;
+    animation: eb-face-in var(--silk-3) var(--silk-spring) both;
+  }
+  @keyframes eb-face-in {
+    from { transform: scale(1.25); opacity: 0; }
+    to   { transform: scale(1);    opacity: 1; }
+  }
+  .eb-dieface-num {
+    font-family: var(--font-mono); font-size: 26px; font-weight: 700;
+    color: var(--bz-gold-ink);
+  }
+  .eb-dieface-cap { font-size: 7.5px; letter-spacing: 2.2px; color: var(--bz-gold-lo); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eb-burin-live, .eb-striking, .eb-dieface { animation: none; }
+  }
 </style>

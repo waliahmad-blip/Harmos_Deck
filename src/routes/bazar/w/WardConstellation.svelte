@@ -1,13 +1,20 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // WardConstellation — eight wards, blind ballots (anim 3/5)
-  // The Synod bench drawn as a constellation: eight ward stars on an
-  // ellipse, quorum arc in the middle. Ballots are BLIND — a star
-  // lights when its ward's ballot lands, but the vote itself is never
-  // shown until the bench seals. Props:
+  // WardConstellation → THE EIGHT MASKS (W7 · batch 8 full replacement)
+  // ─────────────────────────────────────────────────────────────────────
+  // The Synod bench as eight blank theater masks standing on a bench
+  // rail. A ballot LANDS = one mask turns toward the light (rotateY,
+  // --silk-2) — the face stays BLANK, because the ballot is blind:
+  // you see that a ward has spoken, never how. When all eight have
+  // turned, the bench speaks the sealed outcome beneath the rail.
+  //
+  // No constellation, no stars, no ellipse — the old ward sky is
+  // retired. Owns its own keyframes; touches nothing global.
+  //
+  // Props (unchanged):
   //   votes   — number of ballots landed (0..8)
   //   quorum  — ballots needed (5 in the pilot)
-  //   sealed  — bench sealed: stars settle into the outcome color
+  //   sealed  — bench sealed: masks settle into the outcome color
   //   outcome — "uphold" | "overturn" | null (only meaningful sealed)
   // ═════════════════════════════════════════════════════════════════════
   let { votes = 0, quorum = 5, sealed = false, outcome = null as string | null }:
@@ -18,54 +25,100 @@
     "ARBITER", "SCRIBE", "WITNESS", "WARDEN",
   ];
 
-  function starPos(i: number): { x: number; y: number } {
-    const a = (i / WARDS.length) * Math.PI * 2 - Math.PI / 2;
-    return { x: 50 + 42 * Math.cos(a), y: 50 + 40 * Math.sin(a) };
-  }
-
   const outcomeColor = $derived(
     !sealed ? "var(--harmos)"
     : outcome === "overturn" ? "var(--alert)"
     : outcome === "uphold" ? "var(--seal)" : "var(--amber)");
 </script>
 
-<div class="wc" aria-label="Synod ward constellation">
-  <svg viewBox="0 0 100 100" class="wc-svg" role="img"
+<div class="em" aria-label="Synod bench — the eight masks">
+  <div class="em-bench" role="img"
        aria-label={`${votes} of ${WARDS.length} blind ballots landed, quorum ${quorum}`}>
-    <ellipse cx="50" cy="50" rx="42" ry="40" fill="none"
-             stroke="var(--line)" stroke-width="0.4" stroke-dasharray="2 2"/>
     {#each WARDS as w, i (w)}
-      {@const p = starPos(i)}
-      <g class="wc-star" class:lit={i < votes}
-         style="--sc:{sealed ? outcomeColor : 'var(--harmos)'}">
-        <circle cx={p.x} cy={p.y} r="6.5" class="wc-halo"/>
-        <polygon points="{p.x},{p.y - 5} {p.x + 4.4},{p.y + 3.2} {p.x - 4.4},{p.y + 3.2}"
-                 class="wc-tri"/>
-        <text x={p.x} y={p.y > 50 ? p.y + 12 : p.y - 9}
-              class="wc-name" text-anchor="middle">{w}</text>
-      </g>
+      <div class="em-seat">
+        <!-- the mask turns toward the light when its ballot lands;
+             the face stays blank — the vote is never shown -->
+        <div class="em-mask" class:turned={i < votes}
+             style="--mc:{sealed ? outcomeColor : 'var(--harmos)'}"
+             title="{w} — ballot {i < votes ? 'landed' : 'awaited'} (blind)">
+          <svg viewBox="0 0 40 52" width="34" height="44" aria-hidden="true">
+            <!-- a blank theater face: smooth brow, closed eyes, sealed mouth —
+                 deliberately featureless, because the ballot is blind -->
+            <path class="em-face"
+                  d="M20 3 C31 3 36 12 36 24 C36 39 29 49 20 49 C11 49 4 39 4 24 C4 12 9 3 20 3 Z"
+                  fill="none" stroke-width="2"/>
+            <path class="em-eye" d="M11 22 Q15 20 18 22" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="em-eye" d="M22 22 Q25 20 29 22" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+            <path class="em-mouth" d="M15 37 Q20 38.5 25 37" fill="none" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="em-name">{w}</span>
+      </div>
     {/each}
-    <text x="50" y="47" class="wc-count" text-anchor="middle">{votes}/{WARDS.length}</text>
-    <text x="50" y="56" class="wc-quorum" text-anchor="middle">
-      {sealed ? (outcome ? outcome.toUpperCase() : "SEALED") : `QUORUM ${quorum}`}
-    </text>
-  </svg>
+    <div class="em-rail" aria-hidden="true"></div>
+  </div>
+
+  <div class="em-verdict" style="--mc:{outcomeColor}">
+    {#if sealed}
+      <span class="em-count">{WARDS.length}/{WARDS.length}</span>
+      <span class="em-word">{outcome ? outcome.toUpperCase() : "SEALED"}</span>
+    {:else}
+      <span class="em-count">{votes}/{WARDS.length}</span>
+      <span class="em-word dim">QUORUM {quorum} · BALLOTS BLIND</span>
+    {/if}
+  </div>
 </div>
 
 <style>
-  .wc { width: 100%; display: flex; justify-content: center; }
-  .wc-svg { width: min(340px, 86vw); height: auto; }
-  .wc-halo { fill: none; stroke: var(--dim); stroke-width: 0.5; opacity: 0.5; transition: all 0.3s; }
-  .wc-tri { fill: none; stroke: var(--dim); stroke-width: 1; opacity: 0.55; transition: all 0.3s; }
-  .wc-star.lit .wc-halo { stroke: var(--sc); opacity: 1; animation: wc-glow 0.7s ease; }
-  .wc-star.lit .wc-tri { stroke: var(--sc); fill: var(--sc); fill-opacity: 0.25; opacity: 1; }
-  .wc-name { font-size: 4.4px; fill: var(--dim); letter-spacing: 0.6px; }
-  .wc-count { font-size: 11px; fill: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .wc-quorum { font-size: 4.6px; fill: var(--dim); letter-spacing: 1.4px; }
-  @keyframes wc-glow {
-    0% { stroke-width: 0.5; } 50% { stroke-width: 2.2; } 100% { stroke-width: 0.9; }
+  .em { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+  /* ── the bench rail ───────────────────────────────────────────────── */
+  .em-bench {
+    position: relative;
+    display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 18px 16px;
+    perspective: 700px;             /* the turn needs a stage */
   }
+  .em-rail {
+    position: absolute; left: 6px; right: 6px; bottom: 6px; height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(90deg,
+      transparent, var(--bz-gold-line, rgba(240, 180, 41, 0.32)) 12%,
+      var(--bz-gold-line, rgba(240, 180, 41, 0.32)) 88%, transparent);
+  }
+
+  .em-seat {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    position: relative; z-index: 1;
+  }
+  .em-name { font-size: 8px; letter-spacing: 1.4px; color: var(--dim); }
+
+  /* ── the mask: faces away (edge-on) until its ballot lands ────────── */
+  .em-mask {
+    transform: rotateY(72deg);       /* standing at profile, unreadable */
+    transform-style: preserve-3d;
+    transition: transform var(--silk-3, 560ms) var(--silk-out, ease-out);
+    opacity: 0.45;
+  }
+  .em-mask.turned {
+    transform: rotateY(0deg);        /* turned toward the light */
+    opacity: 1;
+  }
+  .em-face { stroke: var(--dim); transition: stroke var(--silk-2, 320ms) var(--silk-out, ease-out); }
+  .em-eye, .em-mouth { stroke: var(--dim); opacity: 0.6; transition: stroke var(--silk-2, 320ms) var(--silk-out, ease-out); }
+  .em-mask.turned .em-face { stroke: var(--mc); }
+  .em-mask.turned .em-eye, .em-mask.turned .em-mouth { stroke: var(--mc); opacity: 0.85; }
+
+  /* ── the bench speaks ─────────────────────────────────────────────── */
+  .em-verdict {
+    display: flex; align-items: baseline; gap: 12px;
+    font-family: var(--font-mono);
+  }
+  .em-count { font-size: 15px; font-weight: 600; color: var(--mc); font-variant-numeric: tabular-nums; }
+  .em-word { font-size: 10px; letter-spacing: 2.4px; color: var(--mc); }
+  .em-word.dim { color: var(--dim); }
+
   @media (prefers-reduced-motion: reduce) {
-    .wc-star.lit .wc-halo { animation: none; }
+    .em-mask, .em-face, .em-eye, .em-mouth { transition: none; }
   }
 </style>

@@ -1,9 +1,20 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // DisputeRoom — the court file (13/26 · #/bazar/dispute/:id)
-  // The ruling, the evidence refs, the appeal window — party-only.
-  // When a ruling exists it arrives through CourtReveal; when the appeal
-  // window is open, the door to the Synod is here.
+  // DisputeRoom → THE CASE FILE (screen 4.1A · #/bazar/dispute/:id)
+  // ─────────────────────────────────────────────────────────────────────
+  // The dispute as a dark-violet dossier on the tribunal's desk:
+  //
+  //   · THE EXHIBITS — evidence refs are paperclipped to the folder,
+  //     each one lifting off its clip a breath on hover.
+  //   · THE WINDOW BAND — while the appeal window stands, a violet band
+  //     runs down the folder's edge; when the file carries the window's
+  //     close time, the band says exactly when it shuts. No countdown
+  //     is ever faked — the band exists only while the gateway says OPEN.
+  //   · THE RULING — arrives through W2 (the Scroll): unrolls once,
+  //     verdict illuminates last.
+  //
+  // Party-only. The violet is the tribunal's own color — it never
+  // leaks into the market families.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -25,6 +36,8 @@
   const ruling = $derived(file?.ruling ?? null);
   const appeal = $derived(file?.appeal ?? null);
   const windowOpen = $derived(!!file?.appeal_window_open);
+  const windowUntil = $derived(
+    (file?.appeal_window_until ?? dispute.appeal_window_until ?? 0) as number);
 
   onMount(async () => {
     const t = bzToken();
@@ -40,17 +53,17 @@
 </script>
 
 {#if loading}
-  <div class="bz-empty">OPENING THE COURT FILE…</div>
+  <div class="bz-empty">OPENING THE CASE FILE…</div>
 {:else if observer}
   <section class="bz-panel">
     <span class="bz-state-chip" style="color:var(--alert)">DISPUTE FILE</span>
-    <h2 class="bz-title bz-mt" style="font-size:17px">THE DISPUTE ROOM</h2>
+    <h2 class="bz-title bz-mt" style="font-size:17px">THE CASE FILE</h2>
     <ObserverVeil
       plane="THE DISPUTE ROOM"
-      what="One dispute's full file: the claim, the evidence chain leaf by leaf, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only — the file is their business."
+      what="One dispute's full file: the claim, the evidence chain link by link, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only — the file is their business."
       sees={[
-        "The claim and the whole evidence chain, every leaf verifiable",
-        "The ruling unfolded on the page — outcome, reasoning, transcript hash",
+        "The claim and the whole evidence chain, every link verifiable",
+        "The ruling unrolled on the page — outcome, reasoning, transcript hash",
         "The appeal door, open exactly once, inside its window",
       ]} />
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button>
@@ -59,31 +72,36 @@
   <div class="bz-panel"><div class="bz-err">{err}</div>
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button></div>
 {:else}
-  <section class="bz-panel">
+  <!-- the dossier: the violet window band rides its right edge -->
+  <section class="bz-panel cf-dossier" class:cf-window={windowOpen && !appeal}>
+    {#if windowOpen && !appeal}
+      <div class="cf-band" aria-hidden="true"></div>
+    {/if}
     <div class="bz-spread">
       <div>
-        <span class="bz-state-chip" style="color:var(--alert)">DISPUTE · {String(dispute.status ?? "open").toUpperCase()}</span>
+        <span class="bz-state-chip" style="color:#a855f7">CASE FILE · {String(dispute.status ?? "open").toUpperCase()}</span>
         <h2 class="bz-title bz-mt" style="font-size:17px">{dispute.listing_title ?? `Dispute ${id.slice(0, 8)}`}</h2>
         <p class="bz-sub" style="margin:0">filed {fmtTs(dispute.created_at ?? dispute.filed_at)} ·
           stake {fmtMoney(dispute.price, dispute.currency)}</p>
       </div>
       {#if dispute.deal_id}
-        <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/deal/${dispute.deal_id}`)}>THE DEAL ROOM</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/deal/${dispute.deal_id}`)}>THE LEDGER TABLE</button>
       {/if}
     </div>
 
     {#if dispute.claim}
-      <div class="dsp-claim">
+      <div class="cf-claim">
         <span class="bz-label" style="margin-top:0">THE CLAIM</span>
         <p>{dispute.claim}</p>
       </div>
     {/if}
 
     {#if dispute.evidence?.length}
-      <span class="bz-label">EVIDENCE ON THE RECORD</span>
-      <div class="dsp-ev">
+      <span class="bz-label">EXHIBITS ON THE RECORD</span>
+      <div class="cf-ex">
         {#each dispute.evidence as ev, i (i)}
-          <div class="dsp-ev-row">
+          <div class="cf-exhibit">
+            <span class="cf-clip" aria-hidden="true"></span>
             <span class="bz-chip">{String(ev.kind ?? "ref").toUpperCase()}</span>
             <span class="bz-hash">{shortHash(ev.ref ?? ev.hash ?? "", 18)}</span>
             <span class="bz-dim" style="font-size:10px">{fmtTs(ev.at ?? ev.created_at)}</span>
@@ -104,10 +122,11 @@
     </div>
 
     {#if windowOpen && !appeal}
-      <section class="bz-panel bz-mt dsp-appeal-door">
+      <section class="bz-panel bz-mt cf-appeal-door">
         <h3 class="bz-title" style="font-size:12px">THE APPEAL WINDOW IS OPEN</h3>
-        <p class="bz-sub">One appeal per ruling, inside the window. Tier-2 is the
-          Synod — eight wards, blind ballots, quorum of five.</p>
+        <p class="bz-sub">One appeal per ruling, inside the window.
+          {#if windowUntil}The gateway says it closes {fmtTs(windowUntil)}.{/if}
+          Tier-2 is the Synod — eight wards, blind ballots, quorum of five.</p>
         <button class="bz-btn danger" data-nav onclick={() => go(`/bazar/appeal/${id}`)}>CARRY IT TO THE SYNOD</button>
       </section>
     {:else if appeal}
@@ -131,12 +150,43 @@
 {/if}
 
 <style>
-  .dsp-claim { margin-top: 14px; }
-  .dsp-claim p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
-  .dsp-ev { display: flex; flex-direction: column; gap: 6px; }
-  .dsp-ev-row {
-    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
-    padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  /* the dossier carries the tribunal's violet */
+  .cf-dossier { position: relative; border-color: rgba(168, 85, 247, 0.22); }
+  .cf-band {
+    position: absolute; top: 10px; bottom: 10px; right: -1px; width: 3px;
+    background: linear-gradient(180deg,
+      rgba(168, 85, 247, 0.9), rgba(168, 85, 247, 0.25));
+    border-radius: 2px;
   }
-  .dsp-appeal-door { border-color: rgba(255, 92, 92, 0.3); }
+  .cf-claim { margin-top: 14px; }
+  .cf-claim p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
+
+  /* the exhibits — paperclipped to the folder */
+  .cf-ex { display: flex; flex-direction: column; gap: 8px; }
+  .cf-exhibit {
+    position: relative;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 9px 12px 9px 16px;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: rgba(255, 255, 255, 0.015);
+    transition: transform var(--silk-1) var(--silk-out),
+                border-color var(--silk-1) var(--silk-out);
+  }
+  .cf-exhibit:hover {
+    transform: translateY(-2px);      /* lifts off its clip a breath */
+    border-color: rgba(168, 85, 247, 0.4);
+  }
+  .cf-clip {
+    position: absolute; left: -5px; top: 50%; margin-top: -8px;
+    width: 8px; height: 16px;
+    border: 2px solid rgba(168, 85, 247, 0.75);
+    border-right: none;
+    border-radius: 5px 0 0 5px;
+  }
+  .cf-appeal-door { border-color: rgba(168, 85, 247, 0.35); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cf-exhibit { transition: border-color var(--silk-1) ease-out; }
+    .cf-exhibit:hover { transform: none; }
+  }
 </style>

@@ -1,10 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // HeraldPassport — the public trust passport (4/26)
-  // #/bazar/herald/:id — what a counterparty sees before opening a room:
-  // Verdict, sealed counts, kept-word %, vouch stakes. Masked by design:
-  // no PII, no phone. Authed heralds can stake a vouch from here —
-  // one stake per pair, ever; a vow, not a button.
+  // HeraldPassport — 5.2A "Consul Stamps" (4/26)
+  // #/bazar/herald/:id — someone else's passport, examined the way a
+  // consul reads a foreign document: every proven counter pressed onto
+  // the page as a round rubber stamp, inked at its own angle. Staking a
+  // vouch presses YOUR stamp beside theirs.
+  // Motifs unique to this screen: large round ink stamps in muted consular
+  // colors, pressed at angles. Not the small square hallmark punches (W5),
+  // not the brass embosser (W6) — these are ink, not metal.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -22,6 +25,7 @@
   let vouchBusy = $state(false);
   let vouchMsg = $state("");
   let vouchErr = $state("");
+  let vouchStamped = $state(false);
 
   const authed = $derived(!!bz.session?.token);
   const self = $derived(
@@ -45,12 +49,38 @@
         vouchNote.trim() ? { note: vouchNote.trim() } : {});
       vouchMsg = "VOUCH STAKED — your Verdict now rides on theirs.";
       vouchNote = "";
+      vouchStamped = true;
     } catch (e) {
       vouchErr = errLine(e);
     } finally {
       vouchBusy = false;
     }
   }
+
+  interface Stamp {
+    label: string; value: string; ink: string; tilt: number;
+  }
+
+  // One stamp per proven counter. Deterministic tilts, honest values —
+  // an unproven field reads "—", it is never dressed up.
+  const stamps = $derived.by((): Stamp[] => {
+    if (!passport) return [];
+    const p = passport;
+    return [
+      { label: "SEALED DEALS", value: String(p.deal_count ?? "—"),
+        ink: "rgba(240, 180, 41, 0.9)", tilt: -6 },
+      { label: "KEPT WORD", value: p.kept_word_pct != null ? `${p.kept_word_pct}%` : "—",
+        ink: "rgba(126, 200, 160, 0.85)", tilt: 4 },
+      { label: "VOUCHES GIVEN", value: String(p.vouches_given ?? "—"),
+        ink: "rgba(148, 163, 184, 0.8)", tilt: -3 },
+      { label: "VOUCHES HELD", value: String(p.vouches_received ?? "—"),
+        ink: "rgba(168, 130, 220, 0.85)", tilt: 7 },
+      { label: "DISPUTES LOST", value: String(p.disputes_lost ?? "—"),
+        ink: "rgba(220, 100, 100, 0.8)", tilt: -8 },
+      { label: "ON THE LEDGER SINCE", value: fmtTs(p.created_at),
+        ink: "rgba(148, 163, 184, 0.7)", tilt: 5 },
+    ];
+  });
 </script>
 
 {#if loading}
@@ -59,30 +89,33 @@
   <div class="bz-panel"><div class="bz-err">{err}</div>
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else if passport}
-  <div class="hp-grid">
-    <section class="bz-panel hp-main">
-      <div class="hp-head">
+  <div class="cs-grid">
+    <section class="bz-panel cs-main">
+      <div class="cs-head">
         <VerdictBadge score={passport.verdict_score ?? null} label="VERDICT" size={110} />
         <div>
           <h2 class="bz-title" style="font-size:18px">{passport.display_name ?? "A HERALD"}</h2>
           <p class="bz-sub" style="margin-bottom:6px">{passport.trade_focus ?? "Trade focus unstated"}</p>
           <span class="bz-chip">HERALD {id.slice(0, 10)}…</span>
           {#if passport.trust}
-            <!-- phase 22 — the trust chips, same block the square shows -->
-            <div class="hp-trust"><TrustTags trust={passport.trust} /></div>
+            <div class="cs-trust"><TrustTags trust={passport.trust} /></div>
           {/if}
         </div>
       </div>
-      {#if passport.bio}<p class="hp-bio">{passport.bio}</p>{/if}
-      <dl class="bz-mt">
-        <div class="bz-kv"><dt>SEALED DEALS</dt><dd>{passport.deal_count ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>KEPT WORD</dt><dd>{passport.kept_word_pct != null ? `${passport.kept_word_pct}%` : "—"}</dd></div>
-        <div class="bz-kv"><dt>VOUCHES GIVEN</dt><dd>{passport.vouches_given ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>VOUCHES HELD</dt><dd>{passport.vouches_received ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>DISPUTES LOST</dt><dd>{passport.disputes_lost ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>ON THE LEDGER SINCE</dt><dd>{fmtTs(passport.created_at)}</dd></div>
-      </dl>
-      <p class="hp-note">Masked by design — no phone, no name you did not choose to
+      {#if passport.bio}<p class="cs-bio">{passport.bio}</p>{/if}
+
+      <!-- the consular stamps: each proven counter pressed in ink -->
+      <div class="cs-stamps" role="list">
+        {#each stamps as st, i (st.label)}
+          <div class="cs-stamp" role="listitem"
+               style="--i:{i}; --ink:{st.ink}; --tilt:{st.tilt}deg">
+            <span class="cs-stamp-val">{st.value}</span>
+            <span class="cs-stamp-label">{st.label}</span>
+          </div>
+        {/each}
+      </div>
+
+      <p class="cs-note">Masked by design — no phone, no name you did not choose to
         show. What you see is what the chain can prove.</p>
     </section>
 
@@ -99,13 +132,19 @@
           <br /><button class="bz-btn bz-mt" data-nav onclick={() => go("/bazar/enter")}>ENTER</button>
         </div>
       {:else}
-        <label class="bz-label" for="hp-note">NOTE — OPTIONAL, PUBLIC</label>
-        <textarea id="hp-note" class="bz-textarea" maxlength="280"
+        <label class="bz-label" for="cs-note">NOTE — OPTIONAL, PUBLIC</label>
+        <textarea id="cs-note" class="bz-textarea" maxlength="280"
                   placeholder="Why do you stand behind this herald?"
                   bind:value={vouchNote}></textarea>
-        <button class="bz-btn bz-mt" onclick={stakeVouch} disabled={vouchBusy}>
-          {vouchBusy ? "STAKING…" : "STAKE MY VERDICT"}
+        <button class="bz-btn bz-mt" onclick={stakeVouch} disabled={vouchBusy || vouchStamped}>
+          {vouchBusy ? "STAKING…" : vouchStamped ? "YOUR STAMP IS ON THE PAGE" : "STAKE MY VERDICT"}
         </button>
+        {#if vouchStamped}
+          <!-- your own stamp, pressed the moment the vow seals -->
+          <div class="cs-vouchstamp" aria-hidden="true">
+            <span class="cs-vouchstamp-in">VOUCHED</span>
+          </div>
+        {/if}
         {#if vouchMsg}<div class="bz-ok">{vouchMsg}</div>{/if}
         {#if vouchErr}<div class="bz-err">{vouchErr}</div>{/if}
       {/if}
@@ -114,10 +153,62 @@
 {/if}
 
 <style>
-  .hp-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
-  @media (max-width: 860px) { .hp-grid { grid-template-columns: 1fr; } }
-  .hp-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-  .hp-trust { margin-top: 8px; }
-  .hp-bio { font-size: 12.5px; line-height: 1.7; color: var(--ink); margin: 14px 0 0; white-space: pre-wrap; }
-  .hp-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; }
+  .cs-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .cs-grid { grid-template-columns: 1fr; } }
+  .cs-head { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  .cs-trust { margin-top: 8px; }
+  .cs-bio { font-size: 12.5px; line-height: 1.7; color: var(--ink); margin: 14px 0 0; white-space: pre-wrap; }
+  .cs-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 16px 0 0; }
+
+  /* ── consular stamps ─────────────────────────────────────────────── */
+  .cs-stamps {
+    display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px;
+    padding: 6px 2px;
+  }
+  .cs-stamp {
+    width: 108px; height: 108px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px; text-align: center; padding: 12px;
+    border: 2.5px solid var(--ink);
+    outline: 1px solid var(--ink); outline-offset: -6px;
+    color: var(--ink);
+    transform: rotate(var(--tilt));
+    opacity: 0.9;
+    mix-blend-mode: screen;
+    animation: cs-press var(--silk-3) var(--silk-spring) both;
+    animation-delay: calc(var(--i) * var(--silk-stagger) + 120ms);
+  }
+  @keyframes cs-press {
+    0%   { transform: rotate(0deg) scale(1.7); opacity: 0; }
+    55%  { transform: rotate(var(--tilt)) scale(0.94); opacity: 1; }
+    100% { transform: rotate(var(--tilt)) scale(1); opacity: 0.9; }
+  }
+  .cs-stamp-val {
+    font-family: var(--font-mono); font-size: 14px; font-weight: 700;
+    letter-spacing: 0.5px; line-height: 1.1;
+  }
+  .cs-stamp-label {
+    font-size: 6.5px; letter-spacing: 1.6px; font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* ── your vouch stamp ────────────────────────────────────────────── */
+  .cs-vouchstamp {
+    margin-top: 14px; display: grid; place-items: center;
+    width: 120px; height: 120px; border-radius: 50%;
+    border: 3px double rgba(240, 180, 41, 0.85);
+    color: var(--bz-gold-ink);
+    transform: rotate(-9deg);
+    animation: cs-press var(--silk-3) var(--silk-spring) both;
+  }
+  .cs-vouchstamp-in {
+    font-size: 10px; letter-spacing: 3px; font-weight: 700;
+    border-top: 1px solid rgba(240, 180, 41, 0.6);
+    border-bottom: 1px solid rgba(240, 180, 41, 0.6);
+    padding: 4px 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cs-stamp, .cs-vouchstamp { animation: none; }
+  }
 </style>

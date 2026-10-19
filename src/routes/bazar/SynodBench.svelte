@@ -1,11 +1,17 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // SynodBench — eight wards, blind ballots (16/26 · #/bazar/synod)
-  // The bench of appeals. Your appealed disputes render as
-  // constellations: a star lights when a ballot lands, the vote stays
-  // blind until the bench seals, then the outcome settles across the
-  // stars. Deliberation runs against the local model server (Drop 4) —
-  // when the wards are quiet, the bench says so honestly.
+  // SynodBench → THE OCTAGON TABLE (screen 4.4A · #/bazar/synod)
+  // ─────────────────────────────────────────────────────────────────────
+  // The bench of appeals, seen from above: eight ward seats around an
+  // octagonal table. A landed ballot sweeps a violet glow around that
+  // seat's rim — the count is visible, the vote stays BLIND. The seal
+  // at the center of the table stays dark until all eight have turned;
+  // then it reads the outcome.
+  //
+  // Deliberation runs against the local model server (Drop 4) — when
+  // the wards are quiet, the bench says so honestly. The observer seam
+  // shows the Eight Masks (W7) as the bench's instrument diagram —
+  // honestly labeled, never a mock case.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -27,6 +33,19 @@
   // OBSERVER SEAM (phase 20): no token renders the bench behind the veil
   // instead of bouncing to the phone gate.
   const observer = !bzToken();
+
+  // the eight seats, clocked around the table from the top
+  function seat(i: number): { x: number; y: number } {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    return { x: 100 + 78 * Math.cos(a), y: 100 + 78 * Math.sin(a) };
+  }
+  const SEATS = Array.from({ length: 8 }, (_, i) => seat(i));
+
+  function outcomeColor(sealed: boolean, outcome: string | null | undefined): string {
+    if (!sealed) return "#a855f7";
+    return outcome === "overturn" ? "var(--alert)"
+      : outcome === "uphold" ? "var(--seal)" : "var(--amber)";
+  }
 
   onMount(async () => {
     const t = bzToken();
@@ -71,21 +90,22 @@
   });
 </script>
 
-<section class="bz-panel">
-  <h2 class="bz-title">THE SYNOD BENCH</h2>
-  <p class="bz-sub">Eight wards. Blind ballots. Quorum of five. A star lights when
-    a ballot lands — the vote itself stays sealed until the bench does.</p>
+<section class="bz-panel ot-panel">
+  <h2 class="bz-title">THE OCTAGON TABLE</h2>
+  <p class="bz-sub">Eight seats. Blind ballots. Quorum of five. A seat's rim glows
+    when its ballot lands — the vote itself stays sealed until the table's
+    center seal breaks dark.</p>
 
   {#if loading}
-    <div class="bz-empty">ASSEMBLING THE BENCH…</div>
+    <div class="bz-empty">SETTING THE TABLE…</div>
   {:else if observer}
-    <div class="sb-observer">
+    <div class="ot-observer">
       <WardConstellation votes={0} quorum={5} sealed={false} />
       <ObserverVeil
         plane="THE SYNOD BENCH"
-        what="Every appeal you carry here deliberates as a live constellation — a star lights when a ward's blind ballot lands, the vote sealed until the bench seals."
+        what="Every appeal you carry here sits at its own octagon table — a seat's rim glows when a ward's blind ballot lands, the vote sealed until the bench seals."
         sees={[
-          "Your appeals, each drawn as its own ward constellation",
+          "Your appeals, each drawn as its own eight-seat table",
           "Ballots landing in real time — count visible, votes blind",
           "The sealed outcome the moment the bench closes",
         ]} />
@@ -95,14 +115,39 @@
   {:else}
     <div class="bz-grid two">
       {#each items as it (it.dispute_id)}
-        <button class="sb-card" data-nav onclick={() => go(`/bazar/dispute/${it.dispute_id}`)}>
-          <WardConstellation
-            votes={it.ballots ?? 0}
-            quorum={it.quorum ?? 5}
-            sealed={it.status === "sealed" || !!it.outcome}
-            outcome={it.outcome ?? null} />
-          <div class="sb-meta">
-            <span class="sb-title">{it.title ?? `Appeal ${it.dispute_id.slice(0, 8)}`}</span>
+        {@const sealed = it.status === "sealed" || !!it.outcome}
+        {@const oc = outcomeColor(sealed, it.outcome)}
+        <button class="ot-card" data-nav onclick={() => go(`/bazar/dispute/${it.dispute_id}`)}>
+          <!-- the table, from above -->
+          <svg viewBox="0 0 200 200" class="ot-table" role="img"
+               aria-label={`${it.ballots ?? 0} of 8 blind ballots landed, quorum ${it.quorum ?? 5}`}>
+            <!-- the octagon top -->
+            <polygon points="100,14 160.8,39.2 186,100 160.8,160.8 100,186 39.2,160.8 14,100 39.2,39.2"
+                     fill="rgba(168, 85, 247, 0.03)" stroke="rgba(168, 85, 247, 0.3)" stroke-width="1.5"/>
+            <polygon points="100,30 149.5,50.5 170,100 149.5,149.5 100,170 50.5,149.5 30,100 50.5,50.5"
+                     fill="none" stroke="rgba(168, 85, 247, 0.12)" stroke-width="1"/>
+            <!-- the seats: a landed ballot sweeps the rim violet -->
+            {#each SEATS as s, i (i)}
+              <g class="ot-seat" class:lit={i < (it.ballots ?? 0)}
+                 style="--oc:{sealed ? oc : '#a855f7'}">
+                <rect x={s.x - 9} y={s.y - 9} width="18" height="18" rx="3"
+                      class="ot-seat-rim"/>
+                <circle cx={s.x} cy={s.y} r="2.6" class="ot-seat-core"/>
+              </g>
+            {/each}
+            <!-- the center seal — dark until the bench speaks -->
+            <g class="ot-seal" class:broken={sealed} style="--oc:{oc}">
+              <rect x="76" y="82" width="48" height="36" rx="4" class="ot-seal-face"/>
+              <text x="100" y="99" text-anchor="middle" class="ot-seal-count">
+                {sealed ? (it.outcome ?? "sealed").toUpperCase() : `${it.ballots ?? 0}/8`}
+              </text>
+              <text x="100" y="111" text-anchor="middle" class="ot-seal-sub">
+                {sealed ? "THE BENCH HAS SPOKEN" : `QUORUM ${it.quorum ?? 5}`}
+              </text>
+            </g>
+          </svg>
+          <div class="ot-meta">
+            <span class="ot-title">{it.title ?? `Appeal ${it.dispute_id.slice(0, 8)}`}</span>
             <span class="bz-dim" style="font-size:10px">
               appealed {fmtTs(it.appealed_at)} · {String(it.status ?? "deliberating").toUpperCase()}
             </span>
@@ -134,14 +179,49 @@
 </section>
 
 <style>
-  .sb-card {
+  .ot-panel { border-color: rgba(168, 85, 247, 0.18); }
+  .ot-observer { display: flex; flex-direction: column; gap: 16px; }
+
+  .ot-card {
     display: flex; flex-direction: column; gap: 8px; align-items: center;
     background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-radius: 12px; padding: 16px; cursor: pointer;
     font-family: inherit; color: var(--ink);
-    transition: border-color 0.2s, transform 0.15s;
+    transition: border-color var(--silk-1) var(--silk-out),
+                transform var(--silk-1) var(--silk-out);
   }
-  .sb-card:hover { border-color: rgba(168, 85, 247, 0.45); transform: translateY(-2px); }
-  .sb-meta { display: flex; flex-direction: column; gap: 3px; align-items: center; }
-  .sb-title { font-size: 12px; letter-spacing: 0.5px; }
+  .ot-card:hover { border-color: rgba(168, 85, 247, 0.45); transform: translateY(-2px); }
+  .ot-table { width: min(300px, 80vw); height: auto; }
+
+  /* the seat: rim + core; lit = the violet sweep around the rim */
+  .ot-seat-rim {
+    fill: rgba(255, 255, 255, 0.02);
+    stroke: var(--dim); stroke-width: 1; opacity: 0.5;
+    transition: stroke var(--silk-2) var(--silk-out), opacity var(--silk-2) var(--silk-out),
+                fill var(--silk-2) var(--silk-out);
+  }
+  .ot-seat-core { fill: var(--dim); opacity: 0.5; transition: fill var(--silk-2) var(--silk-out), opacity var(--silk-2) var(--silk-out); }
+  .ot-seat.lit .ot-seat-rim {
+    stroke: var(--oc); opacity: 1;
+    fill: color-mix(in srgb, var(--oc) 16%, transparent);
+    filter: drop-shadow(0 0 5px var(--oc));
+  }
+  .ot-seat.lit .ot-seat-core { fill: var(--oc); opacity: 1; }
+
+  /* the center seal: dark until the bench speaks */
+  .ot-seal-face {
+    fill: #0a0a10; stroke: var(--dim); stroke-width: 1; opacity: 0.8;
+    transition: stroke var(--silk-2) var(--silk-out);
+  }
+  .ot-seal.broken .ot-seal-face { stroke: var(--oc); }
+  .ot-seal-count { font-size: 11px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+  .ot-seal.broken .ot-seal-count { fill: var(--oc); }
+  .ot-seal-sub { font-size: 4.6px; letter-spacing: 1.4px; fill: var(--dim); }
+
+  .ot-meta { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .ot-title { font-size: 12px; letter-spacing: 0.5px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ot-seat-rim, .ot-seat-core, .ot-seal-face { transition: none; }
+  }
 </style>

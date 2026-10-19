@@ -1,20 +1,18 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // CourtDocket — the court's front bench (15/26 · #/bazar/court)
+  // CourtDocket → THE DOCKET BOARD (screen 4.3A · #/bazar/court)
   // ─────────────────────────────────────────────────────────────────────
-  // Phase 20 rebuild — TWO changes, one doctrine:
+  // The court's front bench as a pegboard: every case is a numbered
+  // placard hung on a peg, grouped into three rows — HEARING / DECIDED /
+  // APPEALED. Hovering lifts a placard off its peg; a case's row is
+  // drawn from its live status, never assumed. Empty rows hang bare
+  // pegs — an honest board shows the hooks even when nothing hangs.
   //
-  //   1. OBSERVER MODE. The bench no longer bounces the unentered to the
-  //      phone gate. The whole plane renders for everyone — the flow of
-  //      a dispute, the anatomy of a ruling, the law of the court — and
-  //      only the docket itself (your files) waits behind the veil.
-  //
-  //   2. THE VISIBLE COURT. The bench used to be a bare list; now the
-  //      plane shows its machinery: the dispute-flow line from sealed
-  //      deal to sealed ruling, and CourtReveal drawn as the anatomy of
-  //      what every ruling looks like when it lands. These are
-  //      INSTRUMENT DIAGRAMS, honestly labeled — not mock disputes. The
-  //      docket rows below them remain live-or-silent, as always.
+  // Kept from phase 20, restyled for the tribunal: OBSERVER MODE (the
+  // whole plane renders for everyone; only the docket itself waits
+  // behind the veil) and THE VISIBLE COURT (the dispute-flow line and
+  // the ruling anatomy as honestly-labeled instrument diagrams — never
+  // mock disputes). The rows remain live-or-silent, as always.
   //
   // Your disputes, gathered honestly: every deal room you stand in is
   // asked for its dispute; every realm you own reports its monitor. No
@@ -52,6 +50,22 @@
     { id: "seal",    label: "RULING SEALED",   hint: "transcript hash on-chain" },
   ] as const;
 
+  // ── the three peg rows: drawn from live status, never assumed ──────
+  function rowOf(r: DocketRow): "hearing" | "appealed" | "decided" {
+    const s = String(r.status ?? "open").toLowerCase();
+    if (s.includes("appeal")) return "appealed";
+    if (["open", "hearing", "deliberating", "weighing"].includes(s)) return "hearing";
+    return "decided";
+  }
+  const hearing = $derived(rows.filter((r) => rowOf(r) === "hearing"));
+  const decided = $derived(rows.filter((r) => rowOf(r) === "decided"));
+  const appealed = $derived(rows.filter((r) => rowOf(r) === "appealed"));
+  const pegRows = $derived([
+    { id: "hearing", label: "HEARING", rows: hearing },
+    { id: "decided", label: "DECIDED", rows: decided },
+    { id: "appealed", label: "APPEALED", rows: appealed },
+  ]);
+
   onMount(async () => {
     if (observer) { loading = false; return; }
     const t = bzToken()!;
@@ -84,7 +98,7 @@
         } catch { /* a room that won't open for you isn't your docket */ }
       }
       if (found.length === 0) {
-        note = "NO DISPUTES ON YOUR LEDGER — may it stay that way.";
+        note = "NO PLACARDS ON YOUR BOARD — may it stay that way.";
       }
     } catch (e) {
       note = errLine(e);
@@ -95,10 +109,10 @@
   });
 </script>
 
-<section class="bz-panel">
+<section class="bz-panel db-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">THE COURT DOCKET</h2>
+      <h2 class="bz-title">THE DOCKET BOARD</h2>
       <p class="bz-sub">Your disputes — as buyer, seller, or realm owner. The pilot
         has no global feed by design: the court's business is the parties' business.</p>
     </div>
@@ -107,19 +121,20 @@
 
   <!-- THE DISPUTE FLOW — the plane's machinery, drawn. Static stations,
        honest labels; nothing here claims a live case exists. -->
-  <div class="cd-flow" role="img"
+  <div class="db-flow" role="img"
        aria-label="How a dispute flows: deal sealed, proofs land, dispute opened, tier one engine, tier two synod, ruling sealed">
     {#each FLOW as st, i (st.id)}
-      <div class="cd-station">
-        <div class="cd-node" class:cd-node-alert={st.id === "dispute"}
-             class:cd-node-seal={st.id === "seal"}>
-          <span class="cd-node-num">{i + 1}</span>
+      <div class="db-station">
+        <div class="db-placard-mini" class:db-mini-alert={st.id === "dispute"}
+             class:db-mini-seal={st.id === "seal"}>
+          <span class="db-peg" aria-hidden="true"></span>
+          <span class="db-mini-num">{i + 1}</span>
         </div>
-        <div class="cd-station-label">{st.label}</div>
-        <div class="cd-station-hint">{st.hint}</div>
+        <div class="db-station-label">{st.label}</div>
+        <div class="db-station-hint">{st.hint}</div>
       </div>
       {#if i < FLOW.length - 1}
-        <div class="cd-link" aria-hidden="true">
+        <div class="db-link" aria-hidden="true">
           <svg viewBox="0 0 40 10" preserveAspectRatio="none">
             <line x1="0" y1="5" x2="34" y2="5" stroke="var(--line)" stroke-width="1.2"/>
             <polygon points="34,1.5 40,5 34,8.5" fill="var(--dim)"/>
@@ -130,30 +145,50 @@
   </div>
 
   {#if loading}
-    <div class="bz-empty">GATHERING THE FILES…</div>
+    <div class="bz-empty">HANGING THE PLACARDS…</div>
   {:else if observer}
     <ObserverVeil
       plane="THE DOCKET"
-      what="Every dispute you stand in — buyer, seller, or realm owner — gathers here as a live row: status, the deal's sealed title, the money at stake, the clock."
+      what="Every dispute you stand in — buyer, seller, or realm owner — hangs here as a placard: status, the deal's sealed title, the money at stake, the clock."
       sees={[
         "Your open disputes, pulled from your deal rooms and your realms",
-        "One click into any dispute room — the evidence chain, the proofs, the rulings",
-        "The honest empty state when your ledger is clean",
+        "One click into any case file — the evidence chain, the proofs, the rulings",
+        "The honest bare board when your ledger is clean",
       ]} />
-  {:else if rows.length === 0}
-    <div class="bz-empty">{note}</div>
   {:else}
-    <div class="cd-list">
-      {#each rows as r (r.dispute_id)}
-        <button class="cd-row" data-nav onclick={() => go(`/bazar/dispute/${r.dispute_id}`)}>
-          <span class="bz-state-chip" style="color:var(--alert)">{String(r.status ?? "open").toUpperCase()}</span>
-          <span class="cd-title">{r.title ?? `Dispute ${r.dispute_id.slice(0, 8)}`}</span>
-          <span class="cd-kind">{r.kind === "realm" ? `REALM · ${r.realm}` : "YOUR DEAL"}</span>
-          <span class="cd-price">{fmtMoney(r.price, r.currency)}</span>
-          <span class="cd-when">{fmtTs(r.at)}</span>
-        </button>
-      {/each}
-    </div>
+    <!-- the three peg rows -->
+    {#each pegRows as row (row.id)}
+      <div class="db-pegrow">
+        <div class="db-pegrow-label">{row.label}</div>
+        {#if row.rows.length === 0}
+          <div class="db-barepegs" aria-hidden="true">
+            <span class="db-peg-lg"></span><span class="db-peg-lg"></span><span class="db-peg-lg"></span>
+            <span class="db-bare-note">bare pegs — nothing {row.label.toLowerCase()} on your ledger</span>
+          </div>
+        {:else}
+          <div class="db-placards">
+            {#each row.rows as r (r.dispute_id)}
+              <button class="db-placard" data-nav onclick={() => go(`/bazar/dispute/${r.dispute_id}`)}>
+                <span class="db-peg" aria-hidden="true"></span>
+                <span class="db-placard-state bz-state-chip"
+                      style="color:{row.id === 'hearing' ? '#a855f7' : row.id === 'appealed' ? 'var(--amber)' : 'var(--seal)'}">
+                  {String(r.status ?? "open").toUpperCase()}
+                </span>
+                <span class="db-title">{r.title ?? `Dispute ${r.dispute_id.slice(0, 8)}`}</span>
+                <span class="db-kind">{r.kind === "realm" ? `REALM · ${r.realm}` : "YOUR DEAL"}</span>
+                <span class="db-placard-foot">
+                  <span class="db-price">{fmtMoney(r.price, r.currency)}</span>
+                  <span class="db-when">{fmtTs(r.at)}</span>
+                </span>
+              </button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/each}
+    {#if note && rows.length === 0}
+      <div class="bz-empty">{note}</div>
+    {/if}
   {/if}
 </section>
 
@@ -162,12 +197,12 @@
   <p class="bz-sub">When the engine or the bench decides, the ruling arrives exactly
     like this — outcome, reasoning, transcript hash. Drawn here as an empty
     instrument: no ruling exists until the record produces one.</p>
-  <div class="cd-anatomy">
+  <div class="db-anatomy">
     <CourtReveal tier={1} />
-    <div class="cd-anatomy-notes">
-      <div class="cd-note"><b>THE OUTCOME WORD</b><p>Buyer, seller, or split — colored so the shelf reads it at arm's length.</p></div>
-      <div class="cd-note"><b>THE REASONING</b><p>Which chain leaves weighed: the payment proof, the shipping seal, the timings.</p></div>
-      <div class="cd-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it — the ruling is checkable forever.</p></div>
+    <div class="db-anatomy-notes">
+      <div class="db-note"><b>THE OUTCOME WORD</b><p>Buyer, seller, or split — colored so the bench reads it at arm's length.</p></div>
+      <div class="db-note"><b>THE REASONING</b><p>Which chain links weighed: the payment proof, the shipping seal, the timings.</p></div>
+      <div class="db-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it — the ruling is checkable forever.</p></div>
     </div>
   </div>
 </section>
@@ -175,66 +210,106 @@
 <section class="bz-panel bz-mt">
   <h3 class="bz-title" style="font-size:12px">HOW THE COURT RULES</h3>
   <div class="bz-grid three bz-mt">
-    <div class="cd-law"><b>TIER 1 — THE COURT</b><p>The engine weighs the sealed record — chain leaves, proofs, timings — and rules. Fast, mechanical, on the record.</p></div>
-    <div class="cd-law"><b>TIER 2 — THE SYNOD</b><p>One appeal inside the window carries the file to eight wards voting blind ballots, quorum of five.</p></div>
-    <div class="cd-law"><b>THE RECORD DECIDES</b><p>Nobody rules on vibes. Every ruling cites the chain and seals a transcript hash.</p></div>
+    <div class="db-law"><b>TIER 1 — THE COURT</b><p>The engine weighs the sealed record — chain links, proofs, timings — and rules. Fast, mechanical, on the record.</p></div>
+    <div class="db-law"><b>TIER 2 — THE SYNOD</b><p>One appeal inside the window carries the file to eight wards voting blind ballots, quorum of five.</p></div>
+    <div class="db-law"><b>THE RECORD DECIDES</b><p>Nobody rules on vibes. Every ruling cites the chain and seals a transcript hash.</p></div>
   </div>
 </section>
 
 <style>
-  /* ── the dispute flow line ─────────────────────────────────────────── */
-  .cd-flow {
+  .db-panel { border-color: rgba(168, 85, 247, 0.18); }
+
+  /* ── the dispute flow line — stations as mini placards on pegs ─────── */
+  .db-flow {
     display: flex; align-items: flex-start; gap: 6px;
-    margin: 6px 0 18px; padding: 14px 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.09); border-radius: 10px;
+    margin: 6px 0 18px; padding: 16px 12px 14px;
+    border: 1px dashed rgba(168, 85, 247, 0.22); border-radius: 10px;
     background: rgba(255, 255, 255, 0.015);
     overflow-x: auto;
   }
-  .cd-station { flex: 1 0 108px; min-width: 108px; text-align: center; }
-  .cd-node {
-    width: 34px; height: 34px; margin: 0 auto 8px;
-    border: 1.5px solid var(--dim); border-radius: 50%;
+  .db-station { flex: 1 0 108px; min-width: 108px; text-align: center; }
+  .db-placard-mini {
+    position: relative;
+    width: 36px; height: 30px; margin: 0 auto 8px;
+    border: 1.5px solid var(--dim); border-radius: 3px;
     display: flex; align-items: center; justify-content: center;
     background: rgba(255, 255, 255, 0.02); opacity: 0.9;
   }
-  .cd-node-num { font-size: 11px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-  .cd-node-alert { border-color: var(--alert); }
-  .cd-node-seal { border-color: var(--seal); }
-  .cd-station-label { font-size: 8.5px; letter-spacing: 1.6px; color: var(--ink); font-weight: 600; }
-  .cd-station-hint { font-size: 9px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
-  .cd-link { flex: 0 0 34px; padding-top: 12px; }
-  .cd-link svg { width: 100%; height: 10px; display: block; }
+  .db-mini-alert { border-color: var(--alert); }
+  .db-mini-seal { border-color: var(--seal); }
+  .db-mini-num { font-size: 11px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .db-station-label { font-size: 8.5px; letter-spacing: 1.6px; color: var(--ink); font-weight: 600; }
+  .db-station-hint { font-size: 9px; color: var(--dim); margin-top: 3px; line-height: 1.45; }
+  .db-link { flex: 0 0 34px; padding-top: 10px; }
+  .db-link svg { width: 100%; height: 10px; display: block; }
+
+  /* ── the peg ───────────────────────────────────────────────────────── */
+  .db-peg {
+    position: absolute; top: -5px; left: 50%; margin-left: -3px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c9a0f0, #a855f7 60%, #5b21b6);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  }
+
+  /* ── the peg rows ──────────────────────────────────────────────────── */
+  .db-pegrow { margin-top: 18px; }
+  .db-pegrow-label {
+    font-size: 9px; letter-spacing: 2.4px; color: #a855f7;
+    padding-bottom: 6px; margin-bottom: 10px;
+    border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+  }
+  .db-barepegs {
+    display: flex; align-items: center; gap: 26px; padding: 8px 4px 2px;
+  }
+  .db-peg-lg {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #c9a0f0, #a855f7 60%, #5b21b6);
+    opacity: 0.4;
+  }
+  .db-bare-note { font-size: 10px; letter-spacing: 1px; color: var(--dim); }
+
+  /* ── the placards ──────────────────────────────────────────────────── */
+  .db-placards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 720px) { .db-placards { grid-template-columns: 1fr; } }
+  .db-placard {
+    position: relative;
+    display: flex; flex-direction: column; gap: 7px; text-align: left;
+    font-family: inherit; color: var(--ink); cursor: pointer;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 14px 14px 12px;
+    box-shadow: var(--bz-shadow-1, 0 2px 14px rgba(0, 0, 0, 0.35));
+    transition: transform var(--silk-2) var(--silk-out),
+                border-color var(--silk-1) var(--silk-out),
+                box-shadow var(--silk-2) var(--silk-out);
+  }
+  .db-placard:hover {
+    transform: translateY(-5px);          /* lifted off its peg */
+    border-color: rgba(168, 85, 247, 0.5);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  }
+  .db-title { font-size: 12.5px; font-weight: 500; }
+  .db-kind { font-size: 9px; letter-spacing: 1.4px; color: var(--dim); }
+  .db-placard-foot { display: flex; justify-content: space-between; align-items: baseline; }
+  .db-price { font-size: 12px; color: var(--bz-gold-ink, #f5c66b); font-weight: 600; }
+  .db-when { font-size: 10px; color: var(--dim); }
 
   /* ── the ruling anatomy ────────────────────────────────────────────── */
-  .cd-anatomy {
+  .db-anatomy {
     display: grid; grid-template-columns: minmax(280px, 1fr) 1fr;
     gap: 18px; align-items: start; margin-top: 10px;
   }
-  .cd-anatomy-notes { display: flex; flex-direction: column; gap: 12px; }
-  .cd-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: var(--seal); margin-bottom: 4px; }
-  .cd-note p { margin: 0; font-size: 11px; color: var(--dim); line-height: 1.6; }
-  @media (max-width: 860px) { .cd-anatomy { grid-template-columns: 1fr; } }
+  .db-anatomy-notes { display: flex; flex-direction: column; gap: 12px; }
+  .db-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: #a855f7; margin-bottom: 4px; }
+  .db-note p { margin: 0; font-size: 11px; color: var(--dim); line-height: 1.6; }
+  @media (max-width: 860px) { .db-anatomy { grid-template-columns: 1fr; } }
 
-  /* ── the docket rows (unchanged behavior, nav-tagged) ──────────────── */
-  .cd-list { display: flex; flex-direction: column; gap: 8px; }
-  .cd-row {
-    display: grid; grid-template-columns: 110px 1fr 130px 100px 110px;
-    gap: 12px; align-items: center; text-align: left;
-    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
-    border-radius: 9px; padding: 12px 14px; cursor: pointer;
-    font-family: inherit; color: var(--ink);
-    transition: border-color 0.2s, transform 0.15s;
+  .db-law { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
+  .db-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
+  .db-law p { margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .db-placard { transition: border-color var(--silk-1) ease-out; }
+    .db-placard:hover { transform: none; }
   }
-  .cd-row:hover { border-color: rgba(255, 92, 92, 0.4); transform: translateX(3px); }
-  .cd-title { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cd-kind { font-size: 9px; letter-spacing: 1.4px; color: var(--dim); }
-  .cd-price { font-size: 12px; color: #f5c66b; text-align: right; }
-  .cd-when { font-size: 10px; color: var(--dim); text-align: right; }
-  @media (max-width: 720px) {
-    .cd-row { grid-template-columns: 100px 1fr 90px; }
-    .cd-kind, .cd-when { display: none; }
-  }
-  .cd-law { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
-  .cd-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
-  .cd-law p { margin: 0; }
 </style>

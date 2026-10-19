@@ -1,25 +1,18 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // SentinelConsole — the sentinel plane (24/26 · #/bazar/sentinel)
+  // SentinelConsole — 7.1A "The Warden's Desk" (24/26 · #/bazar/sentinel)
   // ─────────────────────────────────────────────────────────────────────
-  // Phase 20 rebuild — TWO changes, one doctrine:
+  // The sentinel plane as the warden's desk at night: three drawers —
+  // realm health, the treasury, the ward uplink — each sliding open
+  // under its pull handle, and the eight masks (W7) standing on the
+  // desktop, lit only by wards that have genuinely reported to YOU.
   //
-  //   1. OBSERVER MODE. The plane no longer bounces the unentered to the
-  //      phone gate. The console frame renders for everyone — the ward
-  //      constellation included — and only the sentinel's three live
-  //      views (realms, treasury, ward reports) wait behind the veil.
+  // OBSERVER MODE kept: the frame renders for everyone; the three live
+  // views wait behind the veil. An idle desk at 0/8 is the honest
+  // picture, never a pretend-green one.
   //
-  //   2. THE VISIBLE WARD LAYER. The uplink panel was a bare key-value
-  //      list; now the eight wards are drawn as the constellation they
-  //      are (WardConstellation, anim 3/5 — the same instrument the
-  //      Synod bench uses). Stars light only for wards that have
-  //      genuinely reported to YOU — an idle constellation at 0/8 is the
-  //      honest picture, never a pretend-green one.
-  //
-  // Three live views from the operator chair: all realms health-flagged,
-  // the treasury projection, and the ward layer's uplink. Sentinel-gated
-  // at the gateway — a non-sentinel herald gets the honest 403 and this
-  // page shows exactly that.
+  // Motifs unique to this screen: desk drawers with pull handles. No
+  // lamps, no lanterns — the warden works by the masks' light.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -40,8 +33,7 @@
 
   // A ward "reporting" = its key is present and truthy in the uplink
   // payload. Gray until proven — the console never lights a ward that
-  // has not spoken. The constellation has eight stars (the ward layer's
-  // own count), so the lit count is capped at eight.
+  // has not spoken.
   const wardsReporting = $derived(
     wards ? Math.min(8, Object.values(wards).filter((v) => !!v).length) : 0);
 
@@ -80,7 +72,7 @@
   <section class="bz-panel">
     <div class="bz-spread">
       <div>
-        <h2 class="bz-title">THE SENTINEL PLANE</h2>
+        <h2 class="bz-title">THE WARDEN'S DESK</h2>
         <p class="bz-sub">The ward layer watches every realm: flags, treasury
           drift, deal anomalies. The chair sees all of it; the floor sees
           that the chair exists.</p>
@@ -88,17 +80,17 @@
       <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sentinel/flags")}>THE FLAGS CABINET</button>
     </div>
 
-    <!-- THE WARD CONSTELLATION — drawn for everyone, lit only by truth.
-         Observer or quiet uplink: 0/8, honestly idle. -->
-    <div class="sc-ward">
+    <!-- THE EIGHT MASKS on the desktop — drawn for everyone, lit only
+         by truth. Observer or quiet uplink: 0/8, honestly idle. -->
+    <div class="wd-masks">
       <WardConstellation votes={wardsReporting} quorum={5} sealed={false} />
-      <p class="sc-ward-caption">
+      <p class="wd-masks-caption">
         {#if observer}
-          THE WARD LAYER, IDLE — eight wards watch the floor. An entered
+          THE WARD LAYER, IDLE — eight masks watch the floor. An entered
           sentinel sees which of them are reporting right now.
         {:else if wardsReporting === 0}
-          NO WARD HAS REPORTED TO YOU YET — the constellation stays gray
-          on purpose. It never pretends a ward is watching when it is not.
+          NO WARD HAS REPORTED TO YOU YET — the masks stay gray
+          on purpose. They never pretend a ward is watching when it is not.
         {:else}
           {wardsReporting} OF 8 WARDS REPORTING — lit only by live uplinks.
         {/if}
@@ -106,8 +98,9 @@
     </div>
   </section>
 
-  <div class="sc-grid bz-mt">
-    <section class="bz-panel">
+  <div class="wd-grid bz-mt">
+    <section class="bz-panel wd-drawer" style="--i:0">
+      <div class="wd-pull" aria-hidden="true"><span></span></div>
       <h3 class="bz-title" style="font-size:12px">REALMS — HEALTH-FLAGGED</h3>
       {#if observer}
         <ObserverVeil
@@ -121,28 +114,29 @@
       {:else if realms.length === 0}
         <div class="bz-empty">NO REALMS REPORTING — or the view is quiet tonight.</div>
       {:else}
-        <div class="sc-realms bz-mt">
+        <div class="wd-realms bz-mt">
           {#each realms as r (r.realm_id ?? r.slug)}
             {@const heat = Math.min(1, ((r.open_flags ?? 0) + (r.open_disputes ?? 0)) / 5)}
-            <button class="sc-realm" data-nav onclick={() => go(`/bazar/realm/${r.slug}`)}>
-              <span class="sc-realm-name">{r.name ?? r.slug}</span>
-              <span class="sc-realm-flags">
+            <button class="wd-realm" data-nav onclick={() => go(`/bazar/realm/${r.slug}`)}>
+              <span class="wd-realm-name">{r.name ?? r.slug}</span>
+              <span class="wd-realm-flags">
                 {#if r.open_flags}<span class="bz-state-chip" style="color:var(--alert)">{r.open_flags} FLAGS</span>{/if}
                 {#if r.open_disputes}<span class="bz-state-chip" style="color:var(--amber)">{r.open_disputes} DISPUTES</span>{/if}
               </span>
-              <span class="sc-health" role="img"
+              <span class="wd-health" role="img"
                     aria-label={`health load ${Math.round(heat * 100)} percent`}>
-                <span class="sc-health-fill"
+                <span class="wd-health-fill"
                       style="width:{Math.max(4, heat * 100)}%; --hc:{heat > 0.5 ? 'var(--alert)' : heat > 0.2 ? 'var(--amber)' : 'var(--seal)'}"></span>
               </span>
-              <span class="sc-realm-meta bz-dim">{r.member_count ?? "—"} members · {r.deal_count ?? "—"} deals</span>
+              <span class="wd-realm-meta bz-dim">{r.member_count ?? "—"} members · {r.deal_count ?? "—"} deals</span>
             </button>
           {/each}
         </div>
       {/if}
     </section>
 
-    <section class="bz-panel">
+    <section class="bz-panel wd-drawer" style="--i:1">
+      <div class="wd-pull" aria-hidden="true"><span></span></div>
       <h3 class="bz-title" style="font-size:12px">TREASURY PROJECTION</h3>
       {#if observer}
         <ObserverVeil
@@ -168,7 +162,8 @@
       {/if}
     </section>
 
-    <section class="bz-panel">
+    <section class="bz-panel wd-drawer" style="--i:2">
+      <div class="wd-pull" aria-hidden="true"><span></span></div>
       <h3 class="bz-title" style="font-size:12px">WARD LAYER UPLINK</h3>
       {#if observer}
         <ObserverVeil
@@ -187,7 +182,7 @@
             </div>
           {/each}
         </dl>
-        <p class="sc-honest">Where a ward has not reported yet the number reads gray
+        <p class="wd-honest">Where a ward has not reported yet the number reads gray
           on purpose — the console never pretends a ward is watching when it is not.</p>
       {:else}
         <div class="bz-empty">NO UPLINK — honest gray, not pretend green.</div>
@@ -197,38 +192,64 @@
 {/if}
 
 <style>
-  /* ── the ward constellation stage ──────────────────────────────────── */
-  .sc-ward {
+  /* ── the masks on the desktop ────────────────────────────────────── */
+  .wd-masks {
     margin: 4px 0 2px; padding: 10px 12px 12px;
     border: 1px dashed rgba(255, 255, 255, 0.09); border-radius: 10px;
     background: rgba(255, 255, 255, 0.015);
   }
-  .sc-ward-caption {
+  .wd-masks-caption {
     margin: 8px auto 0; max-width: 520px; text-align: center;
     font-size: 10.5px; letter-spacing: 0.4px; color: var(--dim); line-height: 1.6;
   }
 
-  /* ── the three live panels ─────────────────────────────────────────── */
-  .sc-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
-  @media (max-width: 1000px) { .sc-grid { grid-template-columns: 1fr; } }
-  .sc-realms { display: flex; flex-direction: column; gap: 8px; }
-  .sc-realm {
+  /* ── the three drawers ───────────────────────────────────────────── */
+  .wd-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 1000px) { .wd-grid { grid-template-columns: 1fr; } }
+  .wd-drawer {
+    animation: wd-drawer-open var(--silk-4) var(--silk-out) both;
+    animation-delay: calc(var(--i) * var(--silk-stagger) + 80ms);
+  }
+  @keyframes wd-drawer-open {
+    from { transform: translateY(14px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .wd-pull {
+    display: flex; justify-content: center; margin: -4px 0 10px;
+  }
+  .wd-pull span {
+    width: 52px; height: 7px; border-radius: 4px;
+    border: 1px solid var(--bz-gold-faint);
+    background: rgba(240, 180, 41, 0.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+
+  /* ── realm watch rows ────────────────────────────────────────────── */
+  .wd-realms { display: flex; flex-direction: column; gap: 8px; }
+  .wd-realm {
     display: flex; flex-direction: column; gap: 6px; text-align: left;
     background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-radius: 9px; padding: 12px 14px; cursor: pointer;
-    font-family: inherit; color: var(--ink); transition: border-color 0.2s;
+    font-family: inherit; color: var(--ink);
+    transition: border-color var(--silk-2) var(--silk-out);
   }
-  .sc-realm:hover { border-color: rgba(245, 158, 11, 0.4); }
-  .sc-realm-name { font-size: 12.5px; font-weight: 500; }
-  .sc-realm-flags { display: flex; gap: 6px; flex-wrap: wrap; }
-  .sc-health {
+  .wd-realm:hover { border-color: var(--bz-gold-line); }
+  .wd-realm-name { font-size: 12.5px; font-weight: 500; }
+  .wd-realm-flags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .wd-health {
     display: block; height: 3px; border-radius: 2px;
     background: rgba(255, 255, 255, 0.06); overflow: hidden;
   }
-  .sc-health-fill {
+  .wd-health-fill {
     display: block; height: 100%; border-radius: 2px;
-    background: var(--hc, var(--seal)); transition: width 0.4s ease;
+    background: var(--hc, var(--seal));
+    transition: width var(--silk-3) var(--silk-out);
   }
-  .sc-realm-meta { font-size: 10px; }
-  .sc-honest { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 12px 0 0; }
+  .wd-realm-meta { font-size: 10px; }
+  .wd-honest { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 12px 0 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wd-drawer { animation: none; }
+    .wd-realm, .wd-health-fill { transition: none; }
+  }
 </style>

@@ -1,9 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // FoundRealm — your own law (17/26 · #/bazar/found)
-  // A realm is a sovereign storefront: your rules, your branding, your
-  // tithe — and the court holding the line over all of it. Founding
-  // seals the genesis act of the realm onto the ledger.
+  // FoundRealm — 6.1A "The Charter Table" (17/26 · #/bazar/found)
+  // Founding a realm is drafting a charter at the long table: each field
+  // is an article of the charter, the slug engraves itself onto the
+  // address plate as you type, and founding signs the genesis act with
+  // a stroke that draws itself across the signature line.
+  // Motifs unique to this screen: charter articles, engraved address
+  // plate, self-drawing signature stroke. No arch, no seal ring, no
+  // wax — a signature, not a stamp.
   // ═════════════════════════════════════════════════════════════════════
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
@@ -44,53 +48,148 @@
   }
 </script>
 
-<section class="bz-panel fr-panel">
-  <h2 class="bz-title">FOUND A REALM</h2>
-  <p class="bz-sub">Your storefront, your rules, your tithe — inside Harmos law.
-    The genesis act seals onto the ledger the moment you found it.</p>
+<section class="bz-panel ct-panel">
+  <div class="ct-charter">
+    <span class="ct-doccap">CHARTER OF FOUNDING · GENESIS ACT</span>
+    <h2 class="bz-title">FOUND A REALM</h2>
+    <p class="bz-sub">Your storefront, your rules, your tithe — inside Harmos law.
+      The genesis act seals onto the ledger the moment you found it.</p>
 
-  <label class="bz-label" for="fr-name">REALM NAME</label>
-  <input id="fr-name" class="bz-input" maxlength="60"
-         placeholder="Lahore Refurbished Tech" bind:value={name} oninput={onName} />
+    <div class="ct-article" style="--i:0">
+      <span class="ct-artnum">ARTICLE I</span>
+      <label class="bz-label" for="ct-name">THE REALM'S NAME</label>
+      <input id="ct-name" class="bz-input" maxlength="60"
+             placeholder="Lahore Refurbished Tech" bind:value={name} oninput={onName} />
+    </div>
 
-  <label class="bz-label" for="fr-slug">THE SLUG — YOUR ADDRESS ON THE FLOOR</label>
-  <input id="fr-slug" class="bz-input" maxlength="40"
-         placeholder="lahore-refurb-tech" bind:value={slug}
-         oninput={() => (slugTouched = true)} />
-  <p class="fr-addr">harmos.ai/#/bazar/realm/<b>{slug || "…"}</b></p>
+    <div class="ct-article" style="--i:1">
+      <span class="ct-artnum">ARTICLE II</span>
+      <label class="bz-label" for="ct-slug">THE ADDRESS — ENGRAVED AS YOU TYPE</label>
+      <input id="ct-slug" class="bz-input" maxlength="40"
+             placeholder="lahore-refurb-tech" bind:value={slug}
+             oninput={() => (slugTouched = true)} />
+      <div class="ct-plate" class:ct-plate-ok={slugOk}>
+        <span class="ct-plate-pre">harmos.ai/#/bazar/realm/</span><b>{slug || "…"}</b>
+        {#if slug && !slugOk}<span class="ct-plate-bad">NOT A VALID ADDRESS</span>{/if}
+      </div>
+    </div>
 
-  <label class="bz-label" for="fr-tag">TAGLINE</label>
-  <input id="fr-tag" class="bz-input" maxlength="120"
-         placeholder="Every laptop inspected, every deal sealed." bind:value={tagline} />
+    <div class="ct-article" style="--i:2">
+      <span class="ct-artnum">ARTICLE III</span>
+      <label class="bz-label" for="ct-tag">THE TAGLINE</label>
+      <input id="ct-tag" class="bz-input" maxlength="120"
+             placeholder="Every laptop inspected, every deal sealed." bind:value={tagline} />
+    </div>
 
-  <label class="bz-label" for="fr-fee">REALM TITHE — % PER SEALED DEAL</label>
-  <input id="fr-fee" class="bz-input" type="number" min="0" max="20" step="0.1" bind:value={feePct} />
-  <p class="fr-note">The tithe arms by covenant later (Realm Studio → Fees) — arming
-    is a sealed act, and the covenant is public on your realm page.</p>
+    <div class="ct-article" style="--i:3">
+      <span class="ct-artnum">ARTICLE IV</span>
+      <label class="bz-label" for="ct-fee">THE TITHE — % PER SEALED DEAL</label>
+      <input id="ct-fee" class="bz-input" type="number" min="0" max="20" step="0.1" bind:value={feePct} />
+      <p class="ct-note">The tithe arms by covenant later (Realm Studio → Fees) — arming
+        is a sealed act, and the covenant is public on your realm page.</p>
+    </div>
 
-  <div class="bz-row bz-mt">
-    <button class="bz-btn" onclick={found} disabled={!slugOk || !name.trim() || busy}>
-      {busy ? "SEALING THE GENESIS ACT…" : "FOUND THE REALM"}
-    </button>
-    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+    <!-- the signature line: the stroke draws itself while the act seals -->
+    <div class="ct-signline">
+      <svg class="ct-sign" viewBox="0 0 220 40" aria-hidden="true">
+        <path class="ct-stroke" class:ct-stroke-go={busy}
+              d="M 8 30 C 30 8, 44 34, 62 20 S 96 6, 116 24 S 160 32, 176 14 L 212 22"
+              fill="none" />
+        <line class="ct-rule" x1="4" y1="36" x2="216" y2="36" />
+      </svg>
+      <div class="bz-row" style="margin-top:4px">
+        <button class="bz-btn" onclick={found} disabled={!slugOk || !name.trim() || busy}>
+          {busy ? "SEALING THE GENESIS ACT…" : "SIGN & FOUND THE REALM"}
+        </button>
+        <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>
+      </div>
+      {#if err}<div class="bz-err">{err}</div>{/if}
+    </div>
   </div>
-  {#if err}<div class="bz-err">{err}</div>{/if}
 </section>
 
-<section class="bz-panel bz-mt fr-panel">
+<section class="bz-panel bz-mt ct-panel">
   <h3 class="bz-title" style="font-size:12px">WHAT A REALM OWNER CAN — AND CANNOT</h3>
   <div class="bz-grid two bz-mt">
-    <div class="fr-law"><b>CAN</b><p>Set rules and branding. Arm a tithe covenant. Moderate the roster — remove, reinstate, appoint moderators, pin verify notes. Watch the dispute monitor. Mint embed badges.</p></div>
-    <div class="fr-law"><b>CANNOT — NOBODY CAN</b><p>Move a Verdict. Delete a deal. Reverse a ruling. Touch escrowed proofs. Moderation controls access; the chain controls truth. That line is the product.</p></div>
+    <div class="ct-law"><b>CAN</b><p>Set rules and branding. Arm a tithe covenant. Moderate the roster — remove, reinstate, appoint moderators, pin verify notes. Watch the dispute monitor. Mint embed badges.</p></div>
+    <div class="ct-law ct-law-never"><b>CANNOT — NOBODY CAN</b><p>Move a Verdict. Delete a deal. Reverse a ruling. Touch escrowed proofs. Moderation controls access; the chain controls truth. That line is the product.</p></div>
   </div>
 </section>
 
 <style>
-  .fr-panel { max-width: 620px; margin-left: auto; margin-right: auto; }
-  .fr-addr { font-size: 10.5px; color: var(--dim); margin: 6px 0 0; }
-  .fr-addr b { color: #f5c66b; }
-  .fr-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 6px 0 0; }
-  .fr-law { font-size: 11.5px; color: var(--dim); line-height: 1.7; }
-  .fr-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
-  .fr-law p { margin: 0; }
+  .ct-panel { max-width: 620px; margin-left: auto; margin-right: auto; }
+
+  /* ── the charter document ────────────────────────────────────────── */
+  .ct-charter {
+    border-left: 2px solid var(--bz-gold-line);
+    padding-left: 18px;
+  }
+  .ct-doccap {
+    display: inline-block; font-size: 8px; letter-spacing: 2.6px;
+    color: var(--bz-gold-lo); border: 1px solid var(--bz-gold-faint);
+    border-radius: 4px; padding: 4px 8px; margin-bottom: 10px;
+  }
+  .ct-article {
+    position: relative; margin-top: 18px;
+    animation: ct-clause var(--silk-3) var(--silk-out) both;
+    animation-delay: calc(var(--i) * var(--silk-stagger));
+  }
+  @keyframes ct-clause {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .ct-artnum {
+    display: block; font-size: 7.5px; letter-spacing: 3px;
+    color: var(--bz-gold-lo); margin-bottom: 2px;
+  }
+  .ct-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 6px 0 0; }
+
+  /* ── the engraved address plate ──────────────────────────────────── */
+  .ct-plate {
+    margin-top: 8px; display: flex; align-items: baseline; gap: 0;
+    flex-wrap: wrap;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 4px rgba(0, 0, 0, 0.5);
+    padding: 9px 12px; font-family: var(--font-mono);
+    font-size: 11px; color: var(--dim);
+    transition: border-color var(--silk-2) var(--silk-out),
+                box-shadow var(--silk-2) var(--silk-out);
+  }
+  .ct-plate b { color: var(--bz-gold-ink); letter-spacing: 0.5px; }
+  .ct-plate-ok {
+    border-color: var(--bz-gold-line);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+                0 0 14px rgba(240, 180, 41, 0.12);
+  }
+  .ct-plate-bad {
+    margin-left: auto; font-size: 8px; letter-spacing: 1.6px;
+    color: var(--alert); font-weight: 600;
+  }
+
+  /* ── the signature line ──────────────────────────────────────────── */
+  .ct-signline { margin-top: 22px; }
+  .ct-sign { display: block; width: 220px; height: 40px; }
+  .ct-rule { stroke: var(--bz-gold-faint); stroke-width: 1; }
+  .ct-stroke {
+    stroke: var(--bz-gold-ink); stroke-width: 1.8; stroke-linecap: round;
+    stroke-dasharray: 300; stroke-dashoffset: 300;
+  }
+  .ct-stroke-go { animation: ct-sign-go 1.4s var(--silk-in-out) infinite; }
+  @keyframes ct-sign-go {
+    0%   { stroke-dashoffset: 300; }
+    70%  { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 0; opacity: 0.4; }
+  }
+
+  /* ── the covenant columns ────────────────────────────────────────── */
+  .ct-law { font-size: 11.5px; color: var(--dim); line-height: 1.7; }
+  .ct-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
+  .ct-law-never b { color: var(--alert); }
+  .ct-law p { margin: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ct-article { animation: none; }
+    .ct-stroke-go { animation: none; stroke-dashoffset: 0; }
+  }
 </style>

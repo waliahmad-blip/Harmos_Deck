@@ -1,10 +1,13 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // RealmRoster — the owner's roster (20/26 · #/bazar/realm/:slug/roster)
-  // Every member, their per-realm stats, and the four hammers — remove,
-  // reinstate, set_role, verify_note. Drop 5 wires the last two for
-  // real: owner-only role changes (the crown never moves), and console-
-  // written verify notes into the column migration 0004 adds.
+  // RealmRoster — 6.4A "The Muster Roll" (20/26 · #/bazar/realm/:slug/roster)
+  // Every member answers roll call: present souls carry a tally mark in
+  // the margin, removed souls are struck through but never erased — the
+  // roll is a record, not a rewrite. The owner's four hammers are ink
+  // marks in the same margin: remove, reinstate, set_role, verify_note.
+  // Motifs unique to this screen: margin tallies, struck names, ruled
+  // roll lines. Not the ledger table (3.2A) — that is a two-page book
+  // of entries; this is a single-column roll with a margin.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -85,7 +88,7 @@
 <section class="bz-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">THE ROSTER</h2>
+      <h2 class="bz-title">THE MUSTER ROLL</h2>
       <p class="bz-sub">{total} souls under this realm's law. Access actions only —
         no hammer here touches a Verdict, a deal, or a ruling.</p>
     </div>
@@ -113,86 +116,103 @@
 
   {#if err}<div class="bz-err">{err}</div>{/if}
   {#if loading}
-    <div class="bz-empty">READING THE ROSTER…</div>
+    <div class="bz-empty">CALLING THE ROLL…</div>
   {:else if members.length === 0 && !err}
     <div class="bz-empty">NO MEMBERS UNDER THIS FILTER.</div>
   {:else}
-    <div class="rr-list">
-      {#each members as m (m.herald_id)}
-        <div class="rr-row" class:inactive={!m.is_active}>
-          <div class="rr-id">
-            <button class="rr-name" data-nav onclick={() => go(`/bazar/herald/${m.herald_id}`)}>
-              {m.display_name ?? `Herald ${m.herald_id.slice(0, 10)}`}
-            </button>
-            <span class="rr-sub">
-              <span class="bz-state-chip" style="color:{m.role === 'owner' ? '#f59e0b' : m.role === 'moderator' ? 'var(--intel)' : 'var(--dim)'}">{m.role.toUpperCase()}</span>
-              {#if m.verdict_score !== undefined}
-                <span style="color:{verdictColor(m.verdict_score)}; font-size:11px">V{m.verdict_score}</span>
-              {/if}
-              <span class="bz-dim" style="font-size:10px">joined {fmtAgo(m.joined_at)}</span>
-            </span>
-            {#if m.verify_note}
-              <span class="rr-note">◈ {m.verify_note}</span>
-            {/if}
-          </div>
-          <div class="rr-stats">
-            <span>{m.realm_deal_count} deals</span>
-            <span>{m.realm_vouch_count} vouches</span>
-          </div>
-          <div class="rr-actions">
-            {#if m.role !== "owner" && m.is_active}
-              <button class="bz-btn ghost rr-btn" disabled={busyId === m.herald_id}
-                      onclick={() => hammer(m.herald_id, "set_role",
-                        { role: m.role === "moderator" ? "member" : "moderator" })}>
-                {m.role === "moderator" ? "RELIEVE" : "MAKE MOD"}
-              </button>
-              <button class="bz-btn ghost rr-btn" disabled={busyId === m.herald_id}
-                      onclick={() => { noteFor = noteFor === m.herald_id ? "" : m.herald_id; noteText = ""; }}>
-                NOTE
-              </button>
-              <button class="bz-btn danger rr-btn" disabled={busyId === m.herald_id}
-                      onclick={() => { reasonFor = m.herald_id; reasonAction = "remove"; reasonText = ""; }}>
-                REMOVE
-              </button>
-            {:else if !m.is_active}
-              <button class="bz-btn cyan rr-btn" disabled={busyId === m.herald_id}
-                      onclick={() => { reasonFor = m.herald_id; reasonAction = "reinstate"; reasonText = ""; }}>
-                REINSTATE
-              </button>
+    <div class="mr-roll">
+      {#each members as m, i (m.herald_id)}
+        <div class="mr-line" class:mr-struck={!m.is_active} style="--i:{i}">
+          <!-- the margin: presence tally + role rank -->
+          <div class="mr-margin" aria-hidden="true">
+            {#if m.is_active}
+              <svg class="mr-tally" viewBox="0 0 18 22">
+                <path d="M 3 18 L 15 4" stroke="var(--bz-gold)" stroke-width="2"
+                      stroke-linecap="round" fill="none" />
+              </svg>
             {:else}
-              <span class="bz-dim" style="font-size:9.5px; letter-spacing:1.5px">THE CROWN — UNTOUCHABLE</span>
+              <svg class="mr-tally" viewBox="0 0 18 22">
+                <path d="M 3 4 L 15 18 M 15 4 L 3 18" stroke="var(--alert)"
+                      stroke-width="1.6" stroke-linecap="round" fill="none" />
+              </svg>
             {/if}
           </div>
 
-          {#if noteFor === m.herald_id}
-            <div class="rr-notebox">
-              <input class="bz-input" maxlength="256" bind:value={noteText}
-                     placeholder="Verify note — pinned to this roster row, public to the console" />
-              <div class="bz-row" style="margin-top:8px">
-                <button class="bz-btn cyan rr-btn" disabled={!noteText.trim() || busyId === m.herald_id}
-                        onclick={() => hammer(m.herald_id, "verify_note", { note: noteText.trim() })}>
-                  PIN THE NOTE
-                </button>
-                <button class="bz-btn ghost rr-btn" onclick={() => (noteFor = "")}>CANCEL</button>
-              </div>
+          <div class="mr-body">
+            <div class="mr-id">
+              <button class="mr-name" data-nav onclick={() => go(`/bazar/herald/${m.herald_id}`)}>
+                {m.display_name ?? `Herald ${m.herald_id.slice(0, 10)}`}
+              </button>
+              <span class="mr-sub">
+                <span class="bz-state-chip" style="color:{m.role === 'owner' ? 'var(--bz-gold)' : m.role === 'moderator' ? 'var(--intel)' : 'var(--dim)'}">{m.role.toUpperCase()}</span>
+                {#if m.verdict_score !== undefined}
+                  <span style="color:{verdictColor(m.verdict_score)}; font-size:11px">V{m.verdict_score}</span>
+                {/if}
+                <span class="bz-dim" style="font-size:10px">joined {fmtAgo(m.joined_at)}</span>
+              </span>
+              {#if m.verify_note}
+                <span class="mr-note">◈ {m.verify_note}</span>
+              {/if}
             </div>
-          {/if}
-          {#if reasonFor === m.herald_id}
-            <div class="rr-notebox">
-              <input class="bz-input" maxlength="256" bind:value={reasonText}
-                     placeholder="Public reason — required, sealed into the record" />
-              <div class="bz-row" style="margin-top:8px">
-                <button class="bz-btn danger rr-btn" disabled={!reasonText.trim() || busyId === m.herald_id}
-                        onclick={() => hammer(m.herald_id, reasonAction, { note: reasonText.trim() })}>
-                  {reasonAction === "remove" ? "REMOVE FROM THIS REALM" : "REINSTATE THE PASSPORT"}
-                </button>
-                <button class="bz-btn ghost rr-btn" onclick={() => (reasonFor = "")}>CANCEL</button>
-              </div>
+            <div class="mr-stats">
+              <span>{m.realm_deal_count} deals</span>
+              <span>{m.realm_vouch_count} vouches</span>
             </div>
-          {/if}
+            <div class="mr-actions">
+              {#if m.role !== "owner" && m.is_active}
+                <button class="bz-btn ghost mr-btn" disabled={busyId === m.herald_id}
+                        onclick={() => hammer(m.herald_id, "set_role",
+                          { role: m.role === "moderator" ? "member" : "moderator" })}>
+                  {m.role === "moderator" ? "RELIEVE" : "MAKE MOD"}
+                </button>
+                <button class="bz-btn ghost mr-btn" disabled={busyId === m.herald_id}
+                        onclick={() => { noteFor = noteFor === m.herald_id ? "" : m.herald_id; noteText = ""; }}>
+                  NOTE
+                </button>
+                <button class="bz-btn danger mr-btn" disabled={busyId === m.herald_id}
+                        onclick={() => { reasonFor = m.herald_id; reasonAction = "remove"; reasonText = ""; }}>
+                  REMOVE
+                </button>
+              {:else if !m.is_active}
+                <button class="bz-btn cyan mr-btn" disabled={busyId === m.herald_id}
+                        onclick={() => { reasonFor = m.herald_id; reasonAction = "reinstate"; reasonText = ""; }}>
+                  REINSTATE
+                </button>
+              {:else}
+                <span class="bz-dim" style="font-size:9.5px; letter-spacing:1.5px">THE CROWN — UNTOUCHABLE</span>
+              {/if}
+            </div>
 
-          {#if rowMsg[m.herald_id]}<div class="bz-ok" style="margin:8px 0 0">{rowMsg[m.herald_id]}</div>{/if}
-          {#if rowErr[m.herald_id]}<div class="bz-err" style="margin:8px 0 0">{rowErr[m.herald_id]}</div>{/if}
+            {#if noteFor === m.herald_id}
+              <div class="mr-inkbox">
+                <input class="bz-input" maxlength="256" bind:value={noteText}
+                       placeholder="Verify note — pinned to this roll line, public to the console" />
+                <div class="bz-row" style="margin-top:8px">
+                  <button class="bz-btn cyan mr-btn" disabled={!noteText.trim() || busyId === m.herald_id}
+                          onclick={() => hammer(m.herald_id, "verify_note", { note: noteText.trim() })}>
+                    PIN THE NOTE
+                  </button>
+                  <button class="bz-btn ghost mr-btn" onclick={() => (noteFor = "")}>CANCEL</button>
+                </div>
+              </div>
+            {/if}
+            {#if reasonFor === m.herald_id}
+              <div class="mr-inkbox">
+                <input class="bz-input" maxlength="256" bind:value={reasonText}
+                       placeholder="Public reason — required, sealed into the record" />
+                <div class="bz-row" style="margin-top:8px">
+                  <button class="bz-btn danger mr-btn" disabled={!reasonText.trim() || busyId === m.herald_id}
+                          onclick={() => hammer(m.herald_id, reasonAction, { note: reasonText.trim() })}>
+                    {reasonAction === "remove" ? "STRIKE FROM THIS REALM" : "RESTORE THE PASSPORT"}
+                  </button>
+                  <button class="bz-btn ghost mr-btn" onclick={() => (reasonFor = "")}>CANCEL</button>
+                </div>
+              </div>
+            {/if}
+
+            {#if rowMsg[m.herald_id]}<div class="bz-ok" style="margin:8px 0 0">{rowMsg[m.herald_id]}</div>{/if}
+            {#if rowErr[m.herald_id]}<div class="bz-err" style="margin:8px 0 0">{rowErr[m.herald_id]}</div>{/if}
+          </div>
         </div>
       {/each}
     </div>
@@ -207,23 +227,47 @@
 </section>
 
 <style>
-  .rr-list { display: flex; flex-direction: column; gap: 10px; }
-  .rr-row {
-    border: 1px solid var(--line); border-radius: 10px; padding: 14px;
-    background: rgba(255, 255, 255, 0.02);
-    display: flex; flex-direction: column; gap: 8px;
+  /* ── the roll: margin + ruled lines ──────────────────────────────── */
+  .mr-roll {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   }
-  .rr-row.inactive { opacity: 0.55; }
-  .rr-id { display: flex; flex-direction: column; gap: 5px; }
-  .rr-name {
+  .mr-line {
+    display: grid; grid-template-columns: 34px 1fr;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    background: rgba(255, 255, 255, 0.012);
+    animation: mr-called var(--silk-2) var(--silk-out) both;
+    animation-delay: calc(var(--i) * 26ms);
+  }
+  .mr-line:last-child { border-bottom: none; }
+  @keyframes mr-called {
+    from { opacity: 0; transform: translateX(-6px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .mr-margin {
+    display: grid; place-items: center;
+    border-right: 1px solid var(--bz-gold-faint);
+    background: rgba(240, 180, 41, 0.025);
+  }
+  .mr-tally { width: 16px; height: 20px; }
+  .mr-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .mr-struck .mr-body { opacity: 0.55; }
+  .mr-struck .mr-name { text-decoration: line-through; text-decoration-color: var(--alert); }
+
+  .mr-id { display: flex; flex-direction: column; gap: 5px; }
+  .mr-name {
     background: none; border: none; padding: 0; cursor: pointer;
     color: var(--ink); font-family: inherit; font-size: 13px; text-align: left;
   }
-  .rr-name:hover { color: #f5c66b; }
-  .rr-sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .rr-note { font-size: 10.5px; color: var(--seal); }
-  .rr-stats { display: flex; gap: 14px; font-size: 10.5px; color: var(--dim); }
-  .rr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .rr-btn { padding: 7px 12px; font-size: 9.5px; }
-  .rr-notebox { border-top: 1px dashed var(--line); padding-top: 10px; }
+  .mr-name:hover { color: var(--bz-gold-ink); }
+  .mr-sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .mr-note { font-size: 10.5px; color: var(--seal); }
+  .mr-stats { display: flex; gap: 14px; font-size: 10.5px; color: var(--dim); }
+  .mr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .mr-btn { padding: 7px 12px; font-size: 9.5px; }
+  .mr-inkbox { border-top: 1px dashed var(--bz-gold-faint); padding-top: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mr-line { animation: none; }
+  }
 </style>

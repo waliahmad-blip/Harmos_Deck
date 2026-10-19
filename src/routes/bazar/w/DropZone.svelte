@@ -1,12 +1,23 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // DropZone — proof sealing with a live hash ring (anim 4/5)
-  // Drag a payment proof (or tap to pick). The ring sweeps as the
-  // content SHA-256 is computed locally — the hash that will seal onto
-  // the deal chain. Emits onsealed({ file, sha256 }) upward; the parent
-  // owns the upload + proof call. Never fetches anything itself.
+  // DropZone → THE NOTARY PRESS (W3 · batch 8 full replacement)
+  // ─────────────────────────────────────────────────────────────────────
+  // Proof sealing as a letterpress: the file lands on the press bed,
+  // the plate LOWERS (--silk-in), and the SHA-256 embosses itself
+  // character by character into the face — the same content hash that
+  // seals onto the deal chain. Sealed = the proof lifts out wearing
+  // the embossed face.
+  //
+  //   idle     — the open bed, dashed press outline, hint engraved
+  //   hashing  — the plate is down; hash characters emboss in sequence
+  //   done     — plate rises; the sealed card sits on the bed, hash on
+  //
+  // The hash is still computed here, on the device — the press is the
+  // metaphor, the crypto is real. Emits onsealed({ file, sha256 })
+  // upward; the parent owns upload + the proof call. No ring sweep,
+  // no spinning hex — the old DropZone motion vocabulary is retired.
   // ═════════════════════════════════════════════════════════════════════
-  let { accept = "image/*,application/pdf", hint = "Drop the payment proof here — or tap to choose",
+  let { accept = "image/*,application/pdf", hint = "Lay the payment proof on the press — or tap to choose",
         onsealed = (_: { file: File; sha256: string }) => {} }:
     { accept?: string; hint?: string;
       onsealed?: (r: { file: File; sha256: string }) => void } = $props();
@@ -17,8 +28,18 @@
   let err = $state("");
   let fileInput: HTMLInputElement | undefined = $state();
 
+  // emboss reveal: characters of the hash appear one by one while the
+  // plate is down (hashing) — capped so long hashes still finish fast.
+  const shown = $state({ n: 0 });
+  $effect(() => {
+    if (!hashing) return;
+    shown.n = 0;
+    const t = setInterval(() => { shown.n += 1; }, 18);
+    return () => clearInterval(t);
+  });
+
   async function seal(file: File): Promise<void> {
-    err = ""; done = null; hashing = true;
+    err = ""; done = null; hashing = true; shown.n = 0;
     try {
       const buf = await file.arrayBuffer();
       const digest = await crypto.subtle.digest("SHA-256", buf);
@@ -41,65 +62,107 @@
   }
 </script>
 
-<div class="dz" class:over class:hashing class:done={!!done}
-     role="button" tabindex="0" aria-label="Proof dropzone"
+<div class="np" class:over class:hashing class:done={!!done}
+     role="button" tabindex="0" aria-label="Proof notary press"
      ondragover={(e) => { e.preventDefault(); over = true; }}
      ondragleave={() => (over = false)}
      ondrop={onDrop}
      onclick={() => fileInput?.click()}
      onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") fileInput?.click(); }}>
-  <input bind:this={fileInput} type="file" {accept} class="dz-file"
+  <input bind:this={fileInput} type="file" {accept} class="np-file"
          onchange={(e) => {
            const f = (e.target as HTMLInputElement).files?.[0];
            if (f) seal(f);
          }} />
-  <svg viewBox="0 0 96 96" width="46" height="46" aria-hidden="true" class="dz-ring-svg">
-    <circle cx="48" cy="48" r="34" fill="none" stroke="var(--line)" stroke-width="3"/>
-    <circle cx="48" cy="48" r="34" fill="none" stroke-width="3"
-            class="dz-sweep" stroke={done ? "var(--seal)" : "var(--harmos)"} />
-    <polygon points="48,36 60,43 60,57 48,64 36,57 36,43" fill="none"
-             stroke={done ? "var(--seal)" : "var(--dim)"} stroke-width="2.5"/>
-  </svg>
+
+  <!-- the press: bed + lowering plate -->
+  <div class="np-press" aria-hidden="true">
+    <div class="np-plate"></div>
+    <div class="np-bed">
+      <div class="np-sheet" class:np-sheet-done={!!done}>
+        {#if done}
+          <span class="np-emboss bz-hash">{done.sha256.slice(0, 16)}</span>
+        {:else if hashing}
+          <span class="np-emboss bz-hash">{"✳".repeat(Math.min(16, shown.n))}</span>
+        {/if}
+      </div>
+    </div>
+  </div>
+
   {#if done}
-    <div class="dz-done">
-      <span class="dz-name">{done.name} · {(done.size / 1024).toFixed(0)} KB</span>
-      <span class="dz-hash bz-hash">sha256 {done.sha256.slice(0, 16)}…{done.sha256.slice(-8)}</span>
-      <span class="dz-sealed">CONTENT HASHED — READY TO SEAL</span>
+    <div class="np-done">
+      <span class="np-name">{done.name} · {(done.size / 1024).toFixed(0)} KB</span>
+      <span class="np-hash bz-hash">sha256 {done.sha256.slice(0, 16)}…{done.sha256.slice(-8)}</span>
+      <span class="np-sealed">EMBOSSED — READY TO SEAL</span>
     </div>
   {:else}
-    <p class="dz-hint">{hashing ? "HASHING CONTENT…" : hint}</p>
-    <p class="dz-sub">The hash is computed here, on your device — the file itself uploads next.</p>
+    <p class="np-hint">{hashing ? "THE PLATE IS DOWN — EMBOSSING…" : hint}</p>
+    <p class="np-sub">The hash is computed here, on your device — the file itself uploads next.</p>
   {/if}
-  {#if err}<p class="dz-err">{err}</p>{/if}
+  {#if err}<p class="np-err">{err}</p>{/if}
 </div>
 
 <style>
-  .dz {
+  .np {
     border: 1.5px dashed var(--line); border-radius: 12px;
-    padding: 26px 18px; text-align: center; cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
-    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 24px 18px; text-align: center; cursor: pointer;
+    transition: border-color var(--silk-1, 160ms) var(--silk-out, ease-out),
+                background var(--silk-1, 160ms) var(--silk-out, ease-out);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
-  .dz:hover, .dz.over { border-color: rgba(0, 229, 255, 0.55); background: rgba(0, 229, 255, 0.04); }
-  .dz.done { border-color: rgba(74, 239, 247, 0.45); border-style: solid; }
-  .dz-file { display: none; }
-  .dz-ring-svg { flex: none; }
-  .dz-sweep {
-    stroke-dasharray: 214; stroke-dashoffset: 214;
-    transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  .np:hover, .np.over {
+    border-color: var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55));
+    background: var(--bz-gold-ghost, rgba(240, 180, 41, 0.035));
   }
-  .dz.hashing .dz-sweep { animation: dz-spin 1s linear infinite; stroke-dashoffset: 60; }
-  .dz.done .dz-sweep { stroke-dashoffset: 0; animation: none; }
-  .dz-hint { margin: 0; font-size: 12px; letter-spacing: 1px; color: var(--ink); }
-  .dz-sub { margin: 0; font-size: 10.5px; color: var(--dim); }
-  .dz-done { display: flex; flex-direction: column; gap: 4px; align-items: center; }
-  .dz-name { font-size: 12px; color: var(--ink); }
-  .dz-hash { font-size: 10px; }
-  .dz-sealed { font-size: 9px; letter-spacing: 2px; color: var(--seal); }
-  .dz-err { margin: 0; font-size: 11px; color: var(--alert); }
-  @keyframes dz-spin { to { transform: rotate(360deg); } }
-  .dz.hashing .dz-ring-svg { animation: dz-spin 1.4s linear infinite; transform-origin: 50% 50%; }
+  .np.done { border-color: var(--bz-gold-line, rgba(240, 180, 41, 0.32)); border-style: solid; }
+  .np-file { display: none; }
+
+  /* ── the press mechanism ──────────────────────────────────────────── */
+  .np-press { position: relative; width: 150px; height: 74px; }
+  .np-plate {
+    position: absolute; left: 8px; right: 8px; top: 0; height: 16px;
+    border-radius: 3px;
+    background: linear-gradient(180deg,
+      var(--bz-gold-hi, #ffd977), var(--bz-gold, #f0b429) 55%, var(--bz-gold-lo, #9a6a0a));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    transform: translateY(0);
+    transition: transform var(--silk-2, 320ms) var(--silk-in, ease-in);
+  }
+  .np.hashing .np-plate { transform: translateY(34px); }      /* the plate lowers onto the sheet */
+  .np.done .np-plate { transform: translateY(0); transition-timing-function: var(--silk-out, ease-out); }
+  .np-bed {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
+    border: 1px solid var(--line); border-radius: 4px;
+    background: rgba(255, 255, 255, 0.02);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .np-sheet {
+    width: 118px; height: 32px; border-radius: 2px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex; align-items: center; justify-content: center;
+    transition: transform var(--silk-2, 320ms) var(--silk-spring, ease),
+                border-color var(--silk-2, 320ms) var(--silk-out, ease-out);
+  }
+  .np-sheet-done {
+    transform: translateY(-3px);                 /* the sealed proof lifts out */
+    border-color: var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 0 0 1px var(--bz-gold-faint, rgba(240, 180, 41, 0.07));
+  }
+  .np-emboss {
+    font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #f5c66b);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);   /* incised, not glowing */
+  }
+
+  .np-hint { margin: 0; font-size: 12px; letter-spacing: 1px; color: var(--ink); }
+  .np-sub { margin: 0; font-size: 10.5px; color: var(--dim); }
+  .np-done { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .np-name { font-size: 12px; color: var(--ink); }
+  .np-hash { font-size: 10px; }
+  .np-sealed { font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #f5c66b); }
+  .np-err { margin: 0; font-size: 11px; color: var(--alert); }
+
   @media (prefers-reduced-motion: reduce) {
-    .dz.hashing .dz-ring-svg, .dz.hashing .dz-sweep { animation: none; }
+    .np-plate, .np-sheet { transition: none; }
   }
 </style>

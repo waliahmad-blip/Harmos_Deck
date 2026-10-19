@@ -1,6 +1,17 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EditListing — seller-only edit (10/26 · #/bazar/sell/:id)
+  // EditListing → THE AMENDMENT SLIP (screen 2.4A · #/bazar/sell/:id)
+  // ─────────────────────────────────────────────────────────────────────
+  // Seller-only edit, re-hung as the market's amendment practice: you
+  // never rewrite the original notice — you clip an amendment slip onto
+  // it. The fields below ARE the slip, clipped under the manifest line.
+  //
+  //   · THE VERSION DIAL — a brass dial top-right that CLICKS +1 the
+  //     moment a save seals (one notch, silk-spring, then still).
+  //   · THE FILED SLIPS — previous versions fan out behind the notice
+  //     like slips in a folder: one edge per past version (capped at 5
+  //     visible edges, then a "+N earlier" count — honest, not faked).
+  //
   // Any content change bumps the version and re-seals the manifest hash —
   // a buyer who engaged against version 3 can prove what version 3 said.
   // A RESERVED listing refuses edits: content is sealed while a room is
@@ -27,11 +38,16 @@
   let err = $state("");
   let saved = $state(false);
   let loading = $state(true);
+  let dialTick = $state(0);   // bumps on every seal — the dial clicks once
 
   const sealed = $derived(status === "reserved");
   // OBSERVER SEAM (phase 20): no token renders the page behind the veil
   // instead of bouncing to the phone gate.
   const observer = !bzToken();
+
+  // the filed slips: one visible edge per past version, capped at 5
+  const filedSlips = $derived(Math.min(5, Math.max(0, version - 1)));
+  const earlierSlips = $derived(Math.max(0, version - 1 - 5));
 
   onMount(async () => {
     const t = bzToken();
@@ -70,6 +86,7 @@
       version = l.version ?? version + 1;
       manifestHash = l.manifest_hash ?? manifestHash;
       saved = true;
+      dialTick += 1;   // the dial clicks to the new version
     } catch (e) {
       err = errLine(e);
     } finally {
@@ -78,14 +95,21 @@
   }
 </script>
 
-<section class="bz-panel el-panel">
+<section class="bz-panel am-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">EDIT THE LISTING</h2>
+      <h2 class="bz-title">FILE AN AMENDMENT</h2>
       <p class="bz-sub">Every save re-seals the manifest — v{version} → v{version + 1}.
         Old versions stay provable forever.</p>
     </div>
-    <span class="bz-state-chip" style="color:var(--amber)">v{version}</span>
+    <!-- THE VERSION DIAL — clicks one notch per seal -->
+    {#key dialTick}
+      <div class="am-dial" class:am-tick={dialTick > 0}
+           title="Manifest version — climbs one notch per re-seal">
+        <span class="am-dial-v">v{version}</span>
+        <span class="am-dial-label">VERSION</span>
+      </div>
+    {/key}
   </div>
 
   {#if loading}
@@ -108,44 +132,61 @@
         so the content is sealed until the room closes. That is the notary working
         as designed, not a bug.</div>
     {/if}
-    {#if manifestHash}
-      <p class="bz-hash" style="font-size:10px">CURRENT MANIFEST SEAL · {shortHash(manifestHash, 16)}</p>
-    {/if}
 
-    <fieldset class="el-fields" disabled={sealed || busy}>
-      <label class="bz-label" for="el-title">TITLE</label>
-      <input id="el-title" class="bz-input" maxlength="120" bind:value={title} />
+    <!-- THE NOTICE + ITS FILED SLIPS — past versions fan out behind -->
+    <div class="am-stack">
+      {#each Array(filedSlips) as _, i (i)}
+        <div class="am-filed" style="--i:{i}" aria-hidden="true"></div>
+      {/each}
 
-      <label class="bz-label" for="el-desc">DESCRIPTION</label>
-      <textarea id="el-desc" class="bz-textarea" maxlength="4000" bind:value={description}></textarea>
+      <div class="am-notice">
+        {#if manifestHash}
+          <p class="bz-hash am-seal-line">CURRENT MANIFEST SEAL · {shortHash(manifestHash, 16)}</p>
+        {/if}
+        {#if earlierSlips > 0}
+          <p class="am-earlier">+{earlierSlips} EARLIER VERSION{earlierSlips === 1 ? "" : "S"} FILED — ALL PROVABLE</p>
+        {/if}
 
-      <div class="bz-grid three">
-        <div>
-          <label class="bz-label" for="el-price">PRICE</label>
-          <input id="el-price" class="bz-input" type="number" min="0" step="0.01" bind:value={price} />
-        </div>
-        <div>
-          <label class="bz-label" for="el-cat">CATEGORY</label>
-          <select id="el-cat" class="bz-select" bind:value={category}>
-            {#each CATEGORY_GROUPS as g (g.id)}
-              <optgroup label={g.label}>
-                {#each g.slugs as c (c)}<option value={c}>{CATEGORY_META[c].label}</option>{/each}
-              </optgroup>
-            {/each}
-          </select>
-        </div>
-        <div>
-          <label class="bz-label" for="el-type">TYPE</label>
-          <select id="el-type" class="bz-select" bind:value={listingType}>
-            {#each LISTING_TYPES as t (t)}<option value={t}>{t.toUpperCase()}</option>{/each}
-          </select>
+        <!-- the amendment slip: clipped to the notice by one brass clip -->
+        <div class="am-slip">
+          <span class="am-clip" aria-hidden="true"></span>
+          <fieldset class="am-fields" disabled={sealed || busy}>
+            <label class="bz-label" for="el-title">AMENDED TITLE</label>
+            <input id="el-title" class="bz-input" maxlength="120" bind:value={title} />
+
+            <label class="bz-label" for="el-desc">AMENDED DESCRIPTION</label>
+            <textarea id="el-desc" class="bz-textarea" maxlength="4000" bind:value={description}></textarea>
+
+            <div class="bz-grid three">
+              <div>
+                <label class="bz-label" for="el-price">PRICE</label>
+                <input id="el-price" class="bz-input" type="number" min="0" step="0.01" bind:value={price} />
+              </div>
+              <div>
+                <label class="bz-label" for="el-cat">CATEGORY</label>
+                <select id="el-cat" class="bz-select" bind:value={category}>
+                  {#each CATEGORY_GROUPS as g (g.id)}
+                    <optgroup label={g.label}>
+                      {#each g.slugs as c (c)}<option value={c}>{CATEGORY_META[c].label}</option>{/each}
+                    </optgroup>
+                  {/each}
+                </select>
+              </div>
+              <div>
+                <label class="bz-label" for="el-type">TYPE</label>
+                <select id="el-type" class="bz-select" bind:value={listingType}>
+                  {#each LISTING_TYPES as t (t)}<option value={t}>{t.toUpperCase()}</option>{/each}
+                </select>
+              </div>
+            </div>
+          </fieldset>
         </div>
       </div>
-    </fieldset>
+    </div>
 
     <div class="bz-row bz-mt">
       <button class="bz-btn" onclick={save} disabled={sealed || busy}>
-        {busy ? "RE-SEALING…" : "SAVE & RE-SEAL"}
+        {busy ? "PRESSING THE SEAL…" : "FILE THE AMENDMENT"}
       </button>
       <button class="bz-btn ghost" data-nav onclick={() => go(`/bazar/listing/${id}`)}>VIEW THE CARD</button>
     </div>
@@ -155,7 +196,72 @@
 </section>
 
 <style>
-  .el-panel { max-width: 700px; margin: 0 auto; }
-  .el-fields { border: none; padding: 0; margin: 0; }
-  .el-fields:disabled { opacity: 0.55; }
+  .am-panel { max-width: 700px; margin: 0 auto; }
+
+  /* ── THE VERSION DIAL ─────────────────────────────────────────────── */
+  .am-dial {
+    width: 64px; height: 64px; flex: none;
+    border-radius: 50%;
+    border: 2px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    background:
+      radial-gradient(circle at 34% 28%,
+        var(--bz-gold-faint, rgba(240, 180, 41, 0.07)), transparent 60%),
+      rgba(255, 255, 255, 0.02);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .am-dial.am-tick { animation: am-click var(--silk-2) var(--silk-spring) both; }
+  @keyframes am-click {
+    0% { transform: rotate(0deg); }
+    45% { transform: rotate(14deg); }
+    100% { transform: rotate(0deg); }
+  }
+  .am-dial-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bz-gold-ink, #f5c66b); }
+  .am-dial-label { font-size: 7px; letter-spacing: 1.8px; color: var(--dim); }
+
+  /* ── THE FILED SLIPS — edges fanning out behind the notice ────────── */
+  .am-stack { position: relative; margin-top: 8px; }
+  .am-filed {
+    position: absolute; inset: 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.012);
+    transform: rotate(calc((var(--i) + 1) * -1.3deg)) translateY(calc((var(--i) + 1) * -3px));
+    transform-origin: 50% 100%;
+  }
+
+  .am-notice {
+    position: relative;
+    border: 1px solid var(--line); border-radius: 6px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 40%);
+    padding: 14px 16px;
+  }
+  .am-seal-line { font-size: 10px; margin: 0 0 4px; }
+  .am-earlier {
+    margin: 2px 0 0; font-size: 8.5px; letter-spacing: 1.8px; color: var(--dim);
+  }
+
+  /* ── THE AMENDMENT SLIP — clipped under the manifest line ─────────── */
+  .am-slip {
+    position: relative; margin-top: 14px;
+    border: 1px dashed var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-radius: 4px;
+    background: var(--bz-gold-ghost, rgba(240, 180, 41, 0.035));
+    padding: 18px 16px 10px;
+  }
+  .am-clip {
+    position: absolute; top: -9px; left: 26px;
+    width: 12px; height: 20px;
+    border: 2.5px solid var(--bz-gold, #f0b429);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    background: transparent;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  .am-fields { border: none; padding: 0; margin: 0; }
+  .am-fields:disabled { opacity: 0.55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .am-dial.am-tick { animation: none; }
+  }
 </style>

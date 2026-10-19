@@ -1,9 +1,18 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // DealsInbox — the m06 list (11/26 · #/bazar/deals)
-  // Buying and selling in one feed, newest activity first. Reads the
-  // Drop 5 inbox route (GET /v1/bazar/deals) — the service method shipped
-  // with Drop 2, the route is this drop's rider. State chips filter.
+  // DealsInbox → THE PIGEONHOLES (screen 3.3A · #/bazar/deals · batch 3)
+  // ─────────────────────────────────────────────────────────────────────
+  // The concierge's pigeonhole wall: every deal is a letter resting in
+  // its slot — BUYING letters in the left-hand holes, SELLING in the
+  // right. A letter with fresh activity slides out of its hole a finger's
+  // width with an unread ribbon on its corner; hovering pulls it halfway
+  // out. Opening a letter steps into the room.
+  //
+  // "Fresh" is honest: the two newest-updated letters in each column
+  // carry the ribbon — drawn from updated_at, never invented.
+  //
+  // Reads the Drop 5 inbox route (GET /v1/bazar/deals). State chips
+  // filter the wall. Buying and selling in one feed, newest first.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -24,6 +33,25 @@
   // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
   // instead of bouncing to the phone gate.
   const observer = !bzToken();
+
+  // the two columns of holes — letters keep the feed's newest-first order
+  const buying = $derived(items.filter((d) => d.role === "buyer"));
+  const selling = $derived(items.filter((d) => d.role !== "buyer"));
+
+  // fresh activity: the two newest-updated letters per column ride proud
+  function freshIds(col: Row[]): Set<string> {
+    return new Set(
+      [...col]
+        .sort((a, b) => (b.updated_at ?? 0) - (a.updated_at ?? 0))
+        .slice(0, 2)
+        .map((d) => d.deal_id));
+  }
+  const freshBuy = $derived(freshIds(buying));
+  const freshSell = $derived(freshIds(selling));
+  const columns = $derived([
+    { label: "BUYING — LETTERS TO YOU", col: buying, fresh: freshBuy },
+    { label: "SELLING — LETTERS FROM YOUR STALL", col: selling, fresh: freshSell },
+  ]);
 
   async function sweep(): Promise<void> {
     const t = bzToken();
@@ -51,11 +79,12 @@
 <section class="bz-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">DEAL INBOX</h2>
-      <p class="bz-sub">Every room where you are buyer or seller. Tap a row to step
-        inside — terms, proofs, the chain, the court door.</p>
+      <h2 class="bz-title">THE PIGEONHOLES</h2>
+      <p class="bz-sub">Every room where you are buyer or seller, filed as letters —
+        buying left, selling right. Pull a letter to step inside: terms,
+        proofs, the chain, the court door.</p>
     </div>
-    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar")}>BROWSE THE SQUARE</button>
+    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar")}>BROWSE THE WALL</button>
   </div>
 
   {#if observer}
@@ -81,23 +110,43 @@
 
   {#if err}<div class="bz-err">{err}</div>{/if}
   {#if loading}
-    <div class="bz-empty">READING THE INBOX…</div>
+    <div class="bz-empty">READING THE PIGEONHOLES…</div>
   {:else if items.length === 0 && !err}
-    <div class="bz-empty">NO ROOMS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} —
-      the square is where the first one starts.</div>
+    <div class="bz-empty">NO LETTERS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} —
+      the wall is where the first one starts.</div>
   {:else}
-    <div class="di-list">
-      {#each items as d (d.deal_id)}
-        <button class="di-row" data-nav onclick={() => go(`/bazar/deal/${d.deal_id}`)}>
-          <span class="di-state bz-state-chip"
-                style="color:{DEAL_STATE_META[d.state]?.color ?? 'var(--dim)'}">
-            {DEAL_STATE_META[d.state]?.label ?? d.state.toUpperCase()}
-          </span>
-          <span class="di-title">{d.listing_title ?? `Deal ${d.deal_no ?? d.deal_id.slice(0, 8)}`}</span>
-          <span class="di-role">{d.role === "buyer" ? "YOU BUY" : "YOU SELL"}</span>
-          <span class="di-price">{fmtMoney(d.price, d.currency)}</span>
-          <span class="di-when">{fmtAgo(d.updated_at)}</span>
-        </button>
+    <div class="ph-wall">
+      {#each columns as c (c.label)}
+        <div class="ph-col">
+          <div class="ph-col-label">{c.label}</div>
+          {#if c.col.length === 0}
+            <div class="ph-hole-empty">AN EMPTY HOLE — no letters on this side.</div>
+          {:else}
+            <div class="ph-holes">
+              {#each c.col as d (d.deal_id)}
+                <button class="ph-letter" data-nav
+                        class:ph-fresh={c.fresh.has(d.deal_id)}
+                        onclick={() => go(`/bazar/deal/${d.deal_id}`)}>
+                  {#if c.fresh.has(d.deal_id)}
+                    <span class="ph-ribbon" aria-hidden="true"></span>
+                  {/if}
+                  <span class="ph-row1">
+                    <span class="ph-state bz-state-chip"
+                          style="color:{DEAL_STATE_META[d.state]?.color ?? 'var(--dim)'}">
+                      {DEAL_STATE_META[d.state]?.label ?? d.state.toUpperCase()}
+                    </span>
+                    <span class="ph-when">{fmtAgo(d.updated_at)}</span>
+                  </span>
+                  <span class="ph-title">{d.listing_title ?? `Deal ${d.deal_no ?? d.deal_id.slice(0, 8)}`}</span>
+                  <span class="ph-row2">
+                    <span class="ph-role">{d.role === "buyer" ? "YOU BUY" : "YOU SELL"}</span>
+                    <span class="ph-price">{fmtMoney(d.price, d.currency)}</span>
+                  </span>
+                </button>
+              {/each}
+            </div>
+          {/if}
+        </div>
       {/each}
     </div>
   {/if}
@@ -105,22 +154,67 @@
 </section>
 
 <style>
-  .di-list { display: flex; flex-direction: column; gap: 8px; }
-  .di-row {
-    display: grid; grid-template-columns: 130px 1fr 90px 110px 80px;
-    gap: 12px; align-items: center; text-align: left;
-    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
-    border-radius: 9px; padding: 12px 14px; cursor: pointer;
-    font-family: inherit; color: var(--ink);
-    transition: border-color 0.2s, transform 0.15s;
+  /* ── the wall: two banks of holes ─────────────────────────────────── */
+  .ph-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 760px) { .ph-wall { grid-template-columns: 1fr; } }
+  .ph-col-label {
+    font-size: 9px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #f5c66b);
+    margin-bottom: 10px; padding-bottom: 6px;
+    border-bottom: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
   }
-  .di-row:hover { border-color: rgba(245, 158, 11, 0.4); transform: translateX(3px); }
-  .di-title { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .di-role { font-size: 9px; letter-spacing: 1.6px; color: var(--dim); }
-  .di-price { font-size: 12.5px; color: #f5c66b; font-weight: 600; text-align: right; }
-  .di-when { font-size: 10px; color: var(--dim); text-align: right; }
-  @media (max-width: 720px) {
-    .di-row { grid-template-columns: 110px 1fr 80px; }
-    .di-role, .di-when { display: none; }
+  .ph-hole-empty {
+    border: 1px dashed var(--line); border-radius: 6px;
+    padding: 22px 14px; text-align: center;
+    font-size: 10.5px; letter-spacing: 1px; color: var(--dim);
+  }
+  .ph-holes { display: flex; flex-direction: column; gap: 9px; }
+
+  /* ── the letter in its slot ───────────────────────────────────────── */
+  .ph-letter {
+    position: relative;
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+    font-family: inherit; color: var(--ink); cursor: pointer;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    border: 1px solid var(--line); border-radius: 3px;
+    padding: 11px 13px;
+    /* the slot's shadow above the letter — it reads as resting IN a hole */
+    box-shadow: inset 0 6px 10px -8px rgba(0, 0, 0, 0.9);
+    transition: transform var(--silk-2) var(--silk-out),
+                border-color var(--silk-1) var(--silk-out),
+                box-shadow var(--silk-2) var(--silk-out);
+  }
+  .ph-letter:hover {
+    transform: translateX(9px);           /* pulled halfway out */
+    border-color: var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55));
+    box-shadow: inset 0 6px 10px -8px rgba(0, 0, 0, 0.9),
+                var(--bz-shadow-gold, 0 4px 26px rgba(240, 180, 41, 0.14));
+  }
+  /* fresh activity: the letter already rides a finger's width proud */
+  .ph-letter.ph-fresh {
+    transform: translateX(5px);
+    border-color: var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+  }
+  .ph-letter.ph-fresh:hover { transform: translateX(11px); }
+
+  /* the unread ribbon on the corner */
+  .ph-ribbon {
+    position: absolute; top: -1px; right: 12px;
+    width: 8px; height: 16px;
+    background: linear-gradient(180deg, var(--bz-gold, #f0b429), var(--bz-gold-lo, #9a6a0a));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  }
+
+  .ph-row1 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ph-row2 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .ph-title {
+    font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ph-role { font-size: 9px; letter-spacing: 1.6px; color: var(--dim); }
+  .ph-price { font-size: 12.5px; color: var(--bz-gold-ink, #f5c66b); font-weight: 600; }
+  .ph-when { font-size: 10px; color: var(--dim); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ph-letter, .ph-letter.ph-fresh { transition: none; transform: none; }
+    .ph-letter:hover { transform: none; }
   }
 </style>
