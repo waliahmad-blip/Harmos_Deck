@@ -14,15 +14,19 @@
   //   · The repair hash is visible — the repair is sealed too.
   //   · Accepting a repair is feedback, not a verdict upgrade.
   //
-  // NEW MOTIF (deck-clean): THE MEND SEAM — the block's top edge is a
-  // stitched seam: a row of spectrum dashes that draw themselves left
-  // to right when the block opens, like a tear being sewn shut. The
-  // stitch line carries the triad spectrum (harmos→noorix→aegis) —
-  // the three sovereigns closing a wound in the answer. No card in
-  // the deck uses stitchwork; this block owns it.
+  // NEW MOTIF (deck-clean): THE CORRECTION LOOM — the block's top
+  // edge is a loom: 25 vertical warp threads waiting in violet half
+  // -light. Opening the block sends ONE shuttle across, laying the
+  // weft thread in the triad spectrum (harmos→noorix→aegis); each
+  // warp thread sways as the shuttle passes it. Inside, the wrong
+  // line's jagged thread UNRAVELS — pulled out of the weave until
+  // only its ghost remains — while the corrected answer weaves in
+  // row by row, each paragraph revealed behind a shuttle's bright
+  // leading edge. No stitchwork, no ink-settle: this block owns the
+  // loom.
   //
   // COLLAPSE DOCTRINE
-  //   Collapsed: issue line + seam + expand affordance.
+  //   Collapsed: issue line + idle loom + expand affordance.
   //   Expanded: corrected answer, next step, escalation, hash, accept.
   //   The collapsed state exists so a DO_NOT_USE card stays SHORT —
   //   the verdict is the headline, the repair is the appendix.
@@ -44,10 +48,10 @@
   // and the user is entitled to know which one they are reading.
   //
   // PARTS MAP (top to bottom)
-  //   seam        — the spectrum stitch, sews itself on open
+  //   loom        — warp threads, shuttle pass, spectrum weft on open
   //   header      — title + path chip + chevron (the toggle)
   //   issue line  — what failed, in quotes, always visible
-  //   tear        — the jagged underline the seam closes
+  //   tear        — the wrong line's thread; unravels when opened
   //   body        — corrected answer / next step / escalation
   //   actions     — accept, reject, hash copy
   //   provenance  — path + hash + seal note
@@ -86,8 +90,9 @@
     cardActions.feedbackGiven[queryId] === "repair_rejected",
   );
 
-  // Corrected answer paragraphs — same ink-settle family as the
-  // AnswerCard, slower: a repair deserves a deliberate entrance.
+  // Corrected answer paragraphs — each one is a weft row, revealed
+  // left to right behind a shuttle's leading edge (see .repair-ink).
+  // Staggered by --settle-i so the correction weaves, not pops.
   const repairParagraphs = $derived(
     repair.corrected_answer
       .split(/\n{2,}/)
@@ -153,30 +158,42 @@
   class:offered
   aria-label="Repair"
 >
-  <!-- ── the mend seam — the stitch line that draws itself ────────── -->
-  <div class="seam" aria-hidden="true">
-    <svg class="seam-svg" viewBox="0 0 600 10"
+  <!-- ── the correction loom — warp, shuttle, weft ────────────────── -->
+  <div class="loom" aria-hidden="true">
+    <svg class="loom-svg" viewBox="0 0 600 26"
          preserveAspectRatio="none" role="presentation">
       <defs>
-        <linearGradient id="mend-spectrum" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="loom-spectrum" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="var(--harmos)" />
           <stop offset="0.48" stop-color="var(--noorix)" />
           <stop offset="1" stop-color="var(--aegis)" />
         </linearGradient>
       </defs>
-      <!-- the stitch: dashes with gaps, drawn by dashoffset sweep -->
+      <!-- the warp — 25 threads standing in violet half-light -->
+      {#each Array(25) as _, i}
+        <line
+          class="warp-thread"
+          x1={12 + i * 24} y1="3"
+          x2={12 + i * 24} y2="23"
+          style="--w: {i}"
+        />
+      {/each}
+      <!-- the weft — woven across only while the repair is open -->
       <line
-        class="seam-line"
-        class:sewn={expanded}
-        x1="4" y1="5" x2="596" y2="5"
-        stroke="url(#mend-spectrum)"
+        class="weft-thread"
+        class:woven={expanded}
+        x1="4" y1="13" x2="596" y2="13"
+        stroke="url(#loom-spectrum)"
         stroke-width="2"
         stroke-linecap="round"
-        stroke-dasharray="10 8"
+        pathLength="100"
       />
-      <!-- the needle knot at the seam's head -->
-      <circle class="seam-knot" cx="4" cy="5" r="3"
-              fill="var(--harmos)" />
+      <!-- the shuttle — one pass per opening, leading the weft -->
+      {#if expanded}
+        <g class="shuttle">
+          <path d="M0 13 L8 9.5 L16 13 L8 16.5 Z" fill="var(--noorix)" />
+        </g>
+      {/if}
     </svg>
   </div>
 
@@ -203,13 +220,15 @@
     <p class="issue-line">
       {repair.issue_line}
     </p>
-    <!-- the torn edge — the issue line's underline is a jagged tear,
-         and the seam above is what sews it shut. Two halves of one
-         metaphor: this answer tore here; the mend holds it. -->
+    <!-- the wrong line's thread — a jagged amber thread under the
+         issue line. While the block is closed it lies intact; when
+         the loom opens, the thread is PULLED OUT of the weave —
+         it unravels rightward until only its ghost remains. -->
     <svg class="tear" viewBox="0 0 600 8" preserveAspectRatio="none"
          aria-hidden="true">
       <polyline
         class="tear-line"
+        class:unraveled={expanded}
         points="0,4 30,2 62,6 95,3 128,5 160,1 195,6 228,3 262,5
                 296,2 330,6 364,3 398,5 432,2 466,6 500,3 534,5
                 568,2 600,4"
@@ -217,7 +236,7 @@
         stroke="var(--amber)"
         stroke-width="1.2"
         stroke-linejoin="round"
-        opacity="0.5"
+        pathLength="100"
       />
     </svg>
   {/if}
@@ -370,56 +389,73 @@
       0 0 22px rgba(168, 85, 247, 0.10);
   }
 
-  /* ── the mend seam ───────────────────────────────────────────────── */
-  /* Geometry: the SVG is a 600×10 viewBox stretched to the block's
-     full width (preserveAspectRatio="none"), so the stitch density is
-     constant in CSS pixels only on desktop; on mobile the dashes
-     stretch slightly — acceptable, the seam is decorative-semantic,
-     not a measurement (the rail owns measurement; the seam owns the
-     metaphor). The knot at x=4 marks where the needle went in. */
-  .seam {
-    height: 10px;
+  /* ── the correction loom ─────────────────────────────────────────── */
+  /* Geometry: the SVG is a 600×26 viewBox stretched to the block's
+     full width (preserveAspectRatio="none") — the warp spacing is
+     exact on desktop and softens slightly on mobile, which reads as
+     hand-woven rather than machined. The loom is decorative-semantic,
+     not a measurement (the dial owns measurement; the loom owns the
+     metaphor). */
+  .loom {
+    height: 26px;
     margin: 0 -16px;
     padding: 0 4px;
   }
 
-  .seam-svg {
+  .loom-svg {
     width: 100%;
-    height: 10px;
+    height: 26px;
     display: block;
   }
 
-  /* The stitch draws itself when the block opens: dashoffset sweeps
-     from a full offset to zero over 0.9s — the seam is SEWN, live.
-     Collapsed, the seam rests half-sewn (a repair not yet read).
-     The dash rhythm (10 on, 8 off) reads as a running stitch at any
-     width ≥ 240px; below that the SVG stretch softens it into a
-     dotted line, which still reads as mend-work. */
-  .seam-line {
-    stroke-dashoffset: 18;
+  /* the warp — violet half-light while waiting, brightening as the
+     shuttle works; each thread sways once, the moment the shuttle
+     passes it (delay = thread index × 44ms ≈ the pass duration) */
+  .warp-thread {
+    stroke: rgba(168, 85, 247, 0.2);
+    stroke-width: 0.8;
+    transition: stroke 0.5s ease;
+  }
+
+  .repair.expanded .warp-thread {
+    stroke: rgba(168, 85, 247, 0.42);
+    animation: warp-sway 0.5s ease calc(var(--w) * 44ms);
+  }
+
+  @keyframes warp-sway {
+    0%, 100% { transform: translateX(0); }
+    40% { transform: translateX(1.4px); }
+    70% { transform: translateX(-1px); }
+  }
+
+  /* the weft — drawn across by dashoffset as the shuttle passes.
+     Collapsed, the weft is unwoven: offset 100, invisible. */
+  .weft-thread {
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
     opacity: 0.55;
-    transition: stroke-dashoffset 0.9s cubic-bezier(0.3, 0.8, 0.3, 1),
+    transition: stroke-dashoffset 1.15s cubic-bezier(0.3, 0.7, 0.3, 1),
                 opacity 0.5s ease;
   }
 
-  .seam-line.sewn {
+  .weft-thread.woven {
     stroke-dashoffset: 0;
     opacity: 1;
     filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.5));
   }
 
-  /* The knot breathes on a 3.4s cycle — slower than the escalation
-     glyph's 2.6s, so the two never phase-lock into a pattern that
-     reads as a siren. Ambient, not alarming: the repair already
-     happened; nothing here is on fire. */
-  .seam-knot {
-    filter: drop-shadow(0 0 4px var(--harmos));
-    animation: knot-breathe 3.4s ease-in-out infinite;
+  /* the shuttle — one pass per opening, 1.15s, exactly the weft's
+     draw time: the weft is never ahead of its shuttle. */
+  .shuttle {
+    animation: shuttle-pass 1.15s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+    filter: drop-shadow(0 0 6px var(--noorix));
   }
 
-  @keyframes knot-breathe {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
+  @keyframes shuttle-pass {
+    0% { transform: translateX(-14px); opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { transform: translateX(590px); opacity: 0; }
   }
 
   /* ── the header row ──────────────────────────────────────────────── */
@@ -505,7 +541,7 @@
 
   /* ── the expanded body ───────────────────────────────────────────── */
   /* The body opens as one piece (body-open) and its paragraphs settle
-     individually (repair-ink-settle). Two nested time scales, one
+     individually (weave-in + row-shuttle). Two nested time scales, one
      reading rhythm: the container arrives, then the words land. */
   .repair-body {
     display: flex;
@@ -526,28 +562,46 @@
     padding: 4px 2px;
   }
 
-  /* The repair's ink settle — same family as the AnswerCard, slower
-     and from a colder start: a repair enters deliberately. */
+  /* The correction weaves in: each paragraph is a weft row, revealed
+     left → right by a clip sweep — never a blur, never a pop. A
+     repair is WOVEN: the user watches the corrected words get laid
+     down, row by row, behind the shuttle's leading edge. */
   .repair-ink {
+    position: relative;
     margin: 0;
     font-size: 14.5px;
     line-height: 1.7;
     color: var(--ink);
-    opacity: 0;
-    filter: blur(4px);
-    transform: translateY(6px);
-    animation: repair-ink-settle 0.8s cubic-bezier(0.22, 0.9, 0.3, 1)
-      forwards;
-    animation-delay: calc(var(--settle-i, 0) * 120ms + 100ms);
+    clip-path: inset(-2px 100% -2px 0);
+    animation: weave-in 0.7s cubic-bezier(0.3, 0.75, 0.3, 1) forwards;
+    animation-delay: calc(var(--settle-i, 0) * 160ms + 300ms);
   }
 
-  @keyframes repair-ink-settle {
-    60% { filter: blur(1px); }
-    100% {
-      opacity: 1;
-      filter: blur(0);
-      transform: translateY(0);
-    }
+  @keyframes weave-in {
+    to { clip-path: inset(-2px 0 -2px 0); }
+  }
+
+  /* the row shuttle — the bright leading edge of each woven row */
+  .repair-ink::before {
+    content: "";
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    left: 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--noorix);
+    box-shadow: 0 0 8px var(--noorix);
+    opacity: 0;
+    pointer-events: none;
+    animation: row-shuttle 0.7s cubic-bezier(0.3, 0.75, 0.3, 1) forwards;
+    animation-delay: calc(var(--settle-i, 0) * 160ms + 300ms);
+  }
+
+  @keyframes row-shuttle {
+    0% { left: 0; opacity: 0.95; }
+    88% { opacity: 0.95; }
+    100% { left: calc(100% - 3px); opacity: 0; }
   }
 
   /* ── the next step ───────────────────────────────────────────────── */
@@ -706,7 +760,7 @@
     text-shadow: none;
   }
 
-  /* ── the torn edge under the issue line ──────────────────────────── */
+  /* ── the wrong line's thread under the issue line ────────────────── */
   .tear {
     width: 100%;
     height: 8px;
@@ -714,14 +768,21 @@
     margin-top: -6px;
   }
 
+  /* pathLength=100 normalizes the jagged polyline to 100 units, so
+     dasharray 100 = fully threaded. Open the block and the thread is
+     pulled OUT: offset sweeps to -100 (the thread exits rightward)
+     and only its ghost stays — the wrong line has been unraveled. */
   .tear-line {
-    stroke-dasharray: 600;
-    stroke-dashoffset: 600;
-    animation: tear-draw 0.7s ease 0.15s forwards;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 0;
+    opacity: 0.5;
+    transition: stroke-dashoffset 1s cubic-bezier(0.5, 0, 0.7, 0.4) 0.15s,
+                opacity 0.6s ease 0.85s;
   }
 
-  @keyframes tear-draw {
-    to { stroke-dashoffset: 0; }
+  .tear-line.unraveled {
+    stroke-dashoffset: -100;
+    opacity: 0.08;
   }
 
   /* ── the provenance row ──────────────────────────────────────────── */
@@ -849,7 +910,7 @@
   /* The block goes full-width, the path chip hides (it rides the
      header's title attribute instead), and the action rail stacks
      vertically — thumbs are the constraint, and 44px tap targets are
-     the floor. The seam stays: it is the block's signature and it
+     the floor. The loom stays: it is the block's signature and it
      costs nothing on a small screen. */
   @media (max-width: 640px) {
     .repair {
@@ -857,7 +918,7 @@
       border-radius: 12px;
     }
 
-    .seam {
+    .loom {
       margin: 0 -12px;
     }
 
@@ -888,21 +949,31 @@
     }
   }
 
-  /* ── reduced motion: the seam rests sewn, the ink is present ─────── */
+  /* ── reduced motion: the weft rests woven, the words are present ─── */
   @media (prefers-reduced-motion: reduce) {
-    .seam-line,
-    .seam-line.sewn {
+    .weft-thread,
+    .weft-thread.woven {
       transition: none;
       stroke-dashoffset: 0;
       opacity: 1;
     }
 
-    .tear-line {
+    .warp-thread,
+    .repair.expanded .warp-thread {
       animation: none;
-      stroke-dashoffset: 0;
     }
 
-    .seam-knot,
+    .shuttle {
+      display: none;
+    }
+
+    .tear-line,
+    .tear-line.unraveled {
+      transition: none;
+      stroke-dashoffset: 0;
+      opacity: 0.5;
+    }
+
     .esc-glyph {
       animation: none;
     }
@@ -914,10 +985,15 @@
       opacity: 1;
       filter: none;
       transform: none;
+      clip-path: none;
+    }
+
+    .repair-ink::before {
+      display: none;
     }
   }
 
-  /* ── narrowest phones: the rail stacks, the seam stays ───────────── */
+  /* ── narrowest phones: the actions stack, the loom stays ────────── */
   @media (max-width: 380px) {
     .repair-head {
       gap: 8px;
@@ -942,9 +1018,9 @@
     }
   }
 
-  /* ── forced colors: the seam and tear flatten to plain lines ─────── */
+  /* ── forced colors: the loom and thread flatten to plain lines ───── */
   @media (forced-colors: active) {
-    .seam-svg,
+    .loom-svg,
     .tear {
       display: none;
     }
@@ -973,7 +1049,7 @@
       padding: 4px 22px 18px;
     }
 
-    .seam {
+    .loom {
       margin: 0 -22px;
     }
 
@@ -1002,7 +1078,16 @@
       display: none;
     }
 
-    .seam-svg {
+    .loom-svg {
+      display: none;
+    }
+
+    .repair-ink {
+      clip-path: none;
+      animation: none;
+    }
+
+    .repair-ink::before {
       display: none;
     }
   }

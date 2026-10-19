@@ -47,7 +47,8 @@
   onMount(() => {
     askBoot();
     startDust();
-    return () => stopDust();
+    startPromptRotation();
+    return () => { stopDust(); stopPromptRotation(); };
   });
 
   // ── the first-visit hero — dismissed once, gone forever ───────────
@@ -68,12 +69,19 @@
     try { localStorage.setItem(HERO_KEY, "1"); } catch { /* private */ }
   }
 
-  // ── the aperture — dilates on submit ──────────────────────────────
-  let apertureOpen = $state(false);
+  // ── THE PRISM GATE — the composer's instrument ────────────────────
+  // The question enters as a single beam. While you type, the prism
+  // splits it into four spectral shards — one per verdict color —
+  // because every question is being decomposed before it is answered.
+  // On submit the shards collapse into one white beam that fires
+  // straight down into the verdict stage. (Replaces the spectrum
+  // aperture; the deck has never had a prism.)
+  let beamFire = $state(false);
+  const shardsLive = $derived(composer.draft.trim().length > 0);
 
-  function pulseAperture(): void {
-    apertureOpen = true;
-    setTimeout(() => (apertureOpen = false), 1400);
+  function fireBeam(): void {
+    beamFire = true;
+    setTimeout(() => (beamFire = false), 1500);
   }
 
   // ── trust dust — the ambient canvas ───────────────────────────────
@@ -166,7 +174,7 @@
   async function ask(): Promise<void> {
     if (!canAsk) return;
     resetCardActions();
-    pulseAperture();
+    fireBeam();
     await submitDraft();
   }
 
@@ -185,13 +193,42 @@
     textareaEl?.focus();
   }
 
-  // ── example questions — the hero's teaching aids ──────────────────
+  // ── example prompts — twelve, with a rotating spotlight ───────────
+  // The grid shows them all; the spotlight under the composer cycles
+  // one every 6 seconds (paused on hover and under reduced motion) so
+  // the page teaches the breadth of checkable questions on its own.
   const EXAMPLES = [
     "Is it safe to take ibuprofen with my blood pressure medication?",
     "Did the central bank raise rates this week?",
     "What is the half-life of carbon-14?",
     "Is this 'guaranteed 300% returns' pool legitimate?",
+    "Does shaving make hair grow back thicker?",
+    "Is 2 + 2 equal to 5?",
+    "Can I legally record a phone call in my country?",
+    "Is the 'IRS gift card' phone call a scam?",
+    "Do we really use only ten percent of our brains?",
+    "Is it safe to run rm -rf on a folder I own?",
+    "Did the navy ship collision actually happen last week?",
+    "Will it rain in Lisbon tomorrow?",
   ];
+
+  let promptIdx = $state(0);
+  let promptHover = $state(false);
+  let promptTimer: ReturnType<typeof setInterval> | null = null;
+
+  function startPromptRotation(): void {
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;   // the spotlight stays still — stillness is honest
+    }
+    promptTimer = setInterval(() => {
+      if (!promptHover) promptIdx = (promptIdx + 1) % EXAMPLES.length;
+    }, 6000);
+  }
+
+  function stopPromptRotation(): void {
+    if (promptTimer) clearInterval(promptTimer);
+  }
 
   function useExample(q: string): void {
     composer.draft = q;
@@ -269,11 +306,24 @@
 
   <!-- ── the composer ──────────────────────────────────────────────── -->
   <section class="composer-shell" aria-label="Ask">
-    <!-- the spectrum aperture -->
-    <div class="aperture" class:open={apertureOpen} aria-hidden="true">
-      <span class="ap-ring r1"></span>
-      <span class="ap-ring r2"></span>
-      <span class="ap-ring r3"></span>
+    <!-- the prism gate — decomposition made visible -->
+    <div class="prism" class:shards={shardsLive} class:fire={beamFire}
+         aria-hidden="true">
+      <svg viewBox="0 0 200 128" class="prism-svg">
+        <!-- the entering beam: your question, unexamined -->
+        <line x1="100" y1="0" x2="100" y2="16" class="beam-in" />
+        <!-- the crystal -->
+        <path d="M100 16 L166 108 L34 108 Z" class="prism-face" />
+        <path d="M100 16 L100 108 M100 16 L67 108 M100 16 L133 108"
+              class="prism-facets" />
+        <!-- the settled beam: fires on submit, straight into the stage -->
+        <line x1="100" y1="108" x2="100" y2="128" class="beam-out" />
+      </svg>
+      <!-- the four spectral shards — one per verdict color -->
+      <span class="shard sh-use"></span>
+      <span class="shard sh-check"></span>
+      <span class="shard sh-dnu"></span>
+      <span class="shard sh-unk"></span>
     </div>
 
     <div class="composer glass-2">
@@ -346,6 +396,23 @@
         {/if}
       </div>
     </div>
+
+    <!-- the rotating spotlight — twelve teaching prompts, one at a time -->
+    <div class="spotlight" role="group" aria-label="Example questions"
+         onmouseenter={() => (promptHover = true)}
+         onmouseleave={() => (promptHover = false)}>
+      <span class="spot-label">TRY ASKING</span>
+      {#key promptIdx}
+        <button class="spot-prompt" onclick={() => useExample(EXAMPLES[promptIdx])}>
+          {EXAMPLES[promptIdx]}
+        </button>
+      {/key}
+      <span class="spot-dots" aria-hidden="true">
+        {#each EXAMPLES as _, i}
+          <i class="spot-dot" class:lit={i === promptIdx}></i>
+        {/each}
+      </span>
+    </div>
   </section>
 
   <!-- ── the trust strip — public aggregate, impersonal ────────────── -->
@@ -366,6 +433,15 @@
       <span class="t-stat">
         <strong>{rateLabel(trustStrip.stats.appeal_overturn_rate)}</strong>
         verdicts overturned
+      </span>
+    </section>
+  {:else if trustStrip.failed}
+    <!-- the honest chip: when the counters cannot be served, the page
+         says so in the strip's own place — never an estimated number -->
+    <section class="trust-strip trust-strip--offline" aria-label="Trust statistics unavailable">
+      <span class="t-off">
+        <span class="t-off-dot" aria-hidden="true"></span>
+        TRUST COUNTERS OFFLINE — the gateway did not answer; nothing here is estimated
       </span>
     </section>
   {/if}
@@ -761,61 +837,200 @@
     box-shadow: 0 0 16px var(--intel-glow);
   }
 
-  /* ── the composer + spectrum aperture ────────────────────────────── */
+  /* ── the composer + THE PRISM GATE ───────────────────────────────── */
   .composer-shell {
     position: relative;
   }
 
-  /* THE SPECTRUM APERTURE — three concentric rounded rings that dilate
-     on submit. Closed at rest (tight, dim); on submit they open
-     outward through the triad spectrum and fade. A shutter, not a
-     spinner: the page is taking a reading. */
-  .aperture {
+  /* THE PRISM GATE — a cut-glass prism above the composer. The question
+     enters as one dim beam; while typing, four spectral shards splay
+     out of the crystal's base (one per verdict color — the question is
+     being decomposed); on submit the shards collapse inward and a
+     single white beam fires straight down into the verdict stage.
+     The deck has shutters and radars; a prism is the instrument that
+     shows a thing being SPLIT before it is judged. */
+  .prism {
     position: absolute;
-    inset: -18px;
+    top: -128px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 128px;
     pointer-events: none;
-    display: grid;
-    place-items: center;
+    z-index: 0;
   }
 
-  .ap-ring {
-    position: absolute;
-    border-radius: 24px;
-    opacity: 0;
-    transition: all 1.1s cubic-bezier(0.22, 0.9, 0.3, 1);
+  .prism-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
   }
 
-  .ap-ring.r1 {
-    inset: 8px;
-    border: 1.5px solid var(--harmos);
+  .beam-in {
+    stroke: var(--ink-dim);
+    stroke-width: 1.5;
+    opacity: 0.35;
+    transition: opacity 0.4s ease, stroke 0.4s ease;
   }
 
-  .ap-ring.r2 {
-    inset: 2px;
-    border: 1.5px solid var(--noorix);
-  }
-
-  .ap-ring.r3 {
-    inset: -4px;
-    border: 1.5px solid var(--aegis);
-  }
-
-  .aperture.open .ap-ring.r1 {
+  .prism.shards .beam-in {
+    stroke: #e8ecf1;
     opacity: 0.9;
-    inset: -6px;
-    transition-delay: 0ms;
   }
 
-  .aperture.open .ap-ring.r2 {
-    opacity: 0.65;
-    inset: -14px;
-    transition-delay: 90ms;
+  .prism-face {
+    fill: rgba(74, 239, 247, 0.05);
+    stroke: var(--proof);
+    stroke-width: 1.4;
+    stroke-linejoin: round;
+    transition: fill 0.5s ease, filter 0.5s ease;
   }
 
-  .aperture.open .ap-ring.r3 {
-    opacity: 0.4;
-    inset: -22px;
-    transition-delay: 180ms;
+  .prism-facets {
+    fill: none;
+    stroke: rgba(74, 239, 247, 0.25);
+    stroke-width: 0.7;
+  }
+
+  .prism.shards .prism-face {
+    fill: rgba(74, 239, 247, 0.1);
+    filter: drop-shadow(0 0 10px rgba(74, 239, 247, 0.35));
+  }
+
+  .prism.fire .prism-face {
+    fill: rgba(232, 236, 241, 0.16);
+    filter: drop-shadow(0 0 18px rgba(232, 236, 241, 0.6));
+  }
+
+  /* the four shards — born at the prism's base corners, splayed outward
+     while the draft lives, snapped back to center when the beam fires */
+  .shard {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    width: 2px;
+    height: 34px;
+    border-radius: 2px;
+    opacity: 0;
+    transform-origin: bottom center;
+    transition: transform 0.7s cubic-bezier(0.3, 1.2, 0.3, 1),
+                opacity 0.5s ease;
+  }
+
+  .shard.sh-use   { background: var(--proof); box-shadow: 0 0 8px var(--proof); }
+  .shard.sh-check { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .shard.sh-dnu   { background: var(--alert); box-shadow: 0 0 8px var(--alert); }
+  .shard.sh-unk   { background: var(--intel); box-shadow: 0 0 8px var(--intel); }
+
+  .prism.shards .shard {
+    opacity: 0.95;
+  }
+
+  .prism.shards .shard.sh-use   { transform: translate(-58px, 6px) rotate(-48deg); }
+  .prism.shards .shard.sh-check { transform: translate(-20px, 12px) rotate(-16deg); }
+  .prism.shards .shard.sh-dnu   { transform: translate(20px, 12px) rotate(16deg); }
+  .prism.shards .shard.sh-unk   { transform: translate(58px, 6px) rotate(48deg); }
+
+  /* collapse: the shards snap home as the beam fires */
+  .prism.fire .shard {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+    transition: all 0.35s cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+
+  .beam-out {
+    stroke: #e8ecf1;
+    stroke-width: 2.5;
+    opacity: 0;
+    filter: drop-shadow(0 0 6px rgba(232, 236, 241, 0.9));
+  }
+
+  .prism.fire .beam-out {
+    opacity: 1;
+    animation: prism-beam-fire 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  @keyframes prism-beam-fire {
+    0%   { stroke-dasharray: 0 24; stroke-dashoffset: 0; }
+    35%  { stroke-dasharray: 24 24; stroke-dashoffset: 0; }
+    100% { stroke-dasharray: 24 24; stroke-dashoffset: 0; opacity: 0; }
+  }
+
+  /* the rotating spotlight — one teaching prompt at a time */
+  .spotlight {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 34px;
+  }
+
+  .spot-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    color: var(--ink-dim);
+    flex-shrink: 0;
+  }
+
+  .spot-prompt {
+    flex: 1;
+    text-align: left;
+    background: none;
+    border: none;
+    border-bottom: 1px dashed rgba(74, 239, 247, 0.3);
+    color: var(--proof);
+    font-size: 13px;
+    padding: 6px 2px;
+    cursor: pointer;
+    transition: color 0.25s ease, border-color 0.25s ease;
+    animation: spot-in 0.6s ease both;
+  }
+
+  .spot-prompt:hover {
+    color: #e8ecf1;
+    border-bottom-color: var(--proof);
+  }
+
+  @keyframes spot-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .spot-dots {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .spot-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--line);
+    transition: background 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  .spot-dot.lit {
+    background: var(--proof);
+    box-shadow: 0 0 6px var(--proof);
+  }
+
+  @media (max-width: 720px) {
+    .prism {
+      top: -96px;
+      width: 150px;
+      height: 96px;
+    }
+    .spotlight {
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prism .shard, .prism-face, .beam-in { transition: none; }
+    .prism.fire .beam-out { animation: none; opacity: 0.8; }
+    .spot-prompt { animation: none; }
   }
 
   .composer {
@@ -1011,6 +1226,39 @@
     color: var(--proof);
     font-size: 12px;
     margin-right: 5px;
+  }
+
+  /* the offline chip — same dashed frame, amber honesty instead of
+     cyan proof; a slow breath on the dot, still under reduced motion */
+  .trust-strip--offline {
+    border-color: rgba(255, 176, 0, 0.3);
+  }
+
+  .t-off {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    color: var(--warn, #ffb000);
+  }
+
+  .t-off-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--warn, #ffb000);
+    animation: t-off-breath 2.4s ease-in-out infinite;
+  }
+
+  @keyframes t-off-breath {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .t-off-dot { animation: none; }
   }
 
   /* ── the verdict stage ───────────────────────────────────────────── */
@@ -1418,22 +1666,12 @@
       gap: 12px;
       justify-content: flex-start;
     }
-
-    .aperture {
-      inset: -8px;
-    }
   }
 
-  /* ── reduced motion: the dust never starts, the aperture holds ───── */
+  /* ── reduced motion: the dust never starts, the prism stays still ── */
   @media (prefers-reduced-motion: reduce) {
     .dust {
       display: none;
-    }
-
-    .ap-ring,
-    .aperture.open .ap-ring {
-      transition: none;
-      opacity: 0.3;
     }
 
     .hero,

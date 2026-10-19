@@ -17,11 +17,18 @@
   // for prose, JetBrains Mono for everything that must be exact,
   // semantic tokens only.
   //
-  // NEW MOTIF (deck-clean): INK SETTLE — the answer text does not
-  // type or stream (a verified answer is a finished document, not a
-  // chat bubble). It materializes as ink settling into paper: a soft
-  // blur-to-focus rise, line by line, top to bottom, 40ms stagger.
-  // No skeleton shimmer, no cursor blink, no typing dots.
+  // NEW MOTIF (deck-clean): THE CONSTELLATION BRIEF — the checked
+  // claims form a star map above the ledger. Each claim is a star:
+  // its position is deterministic (derived from the claim's own id —
+  // the same claim always lands in the same sky), its size follows
+  // the number of sources bound to it, its color follows its support
+  // posture. Consecutive SUPPORTED claims draw an edge — the
+  // constellation is literally the support chain; unchecked stars
+  // flicker; contradicted ones burn red. The answer text itself
+  // arrives with a FOCUS PULL — a slight letter-spacing contraction
+  // and settle, like a lens finding the brief — never a blur-settle,
+  // never a stream. No element here is decorative: every star is a
+  // claim, every edge is a support link.
   //
   // HONESTY CONTRACT: every element on this card traces to a field on
   // AskCard. No field → no element. The card NEVER renders content the
@@ -72,10 +79,98 @@
   const createdLabel = $derived(stampUtc(card.created_at));
   const myFeedback = $derived(cardActions.feedbackGiven[card.query_id]);
 
-  // ── answer paragraphs — the ink-settle unit is the paragraph ──────
+  // ── answer paragraphs — the focus-pull unit is the paragraph ──────
   const paragraphs = $derived(
     card.answer.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean),
   );
+
+  // ── CONSTELLATION BRIEF — the claims as a star map ───────────────
+  // Position is deterministic: the claim's own id seeds it, so the
+  // same claim always lands in the same sky (no layout lottery
+  // between renders). Size = sources bound; color = support token.
+  interface StarPoint {
+    x: number;
+    y: number;
+    r: number;
+    token: string;
+    support: string;
+  }
+
+  /** Deterministic sky position from the claim id's hex bytes. */
+  function starPos(seed: string): { x: number; y: number } {
+    const h = seed.replace(/[^0-9a-f]/gi, "").padEnd(8, "7");
+    const nx = parseInt(h.slice(0, 4), 16) / 0xffff;
+    const ny = parseInt(h.slice(4, 8), 16) / 0xffff;
+    return {
+      x: 22 + Math.round(nx * 256),
+      y: 14 + Math.round(ny * 90),
+    };
+  }
+
+  const constellationStars = $derived.by((): StarPoint[] => {
+    return card.claims.map((c, i) => {
+      const sf = SUPPORT_FACES[c.support] ?? SUPPORT_FACES.unknown;
+      const bound = Math.min(c.source_urls.length, 4);
+      return {
+        ...starPos(c.claim_id || `claim-${i}`),
+        r: 2.2 + bound * 0.9,
+        token: sf.token,
+        support: c.support,
+      };
+    });
+  });
+
+  /** The support chain — an edge between two consecutive claims ONLY
+   *  when both are supported. The constellation cannot lie: a gap in
+   *  support is a gap in the sky. */
+  const constellationEdges = $derived.by(() => {
+    const edges: { x1: number; y1: number; x2: number; y2: number;
+                   i: number }[] = [];
+    for (let i = 0; i + 1 < constellationStars.length; i++) {
+      const a = constellationStars[i];
+      const b = constellationStars[i + 1];
+      if (a.support === "supported" && b.support === "supported") {
+        edges.push({ x1: a.x, y1: a.y, x2: b.x, y2: b.y, i });
+      }
+    }
+    return edges;
+  });
+
+  // ── receipt visibility — the three honest states ─────────────────
+  // private  · only the herald; the link 404s for strangers
+  // unlisted · anyone WITH the link verifies; no public surface
+  // public   · eligible for public surfaces (the hall of receipts)
+  const VIS_CYCLE = ["private", "unlisted", "public"] as const;
+
+  const currentVisibility = $derived(
+    card.receipt.visibility ||
+      (card.receipt.is_public ? "public" : "private"),
+  );
+
+  const VIS_FACES: Record<string, { label: string; note: string }> = {
+    private: {
+      label: "PRIVATE",
+      note: "Only you. The link 404s for everyone else.",
+    },
+    unlisted: {
+      label: "UNLISTED",
+      note: "Anyone WITH the link can verify. No public surface lists it.",
+    },
+    public: {
+      label: "PUBLIC",
+      note: "Verifiable by link AND eligible for public surfaces.",
+    },
+  };
+
+  /** Cycle the seal footer's visibility chip: private → unlisted →
+   *  public → private. Unlisted is the middle stop — the link works,
+   *  the surface doesn't. */
+  function cycleVisibility(): void {
+    const i = VIS_CYCLE.indexOf(
+      currentVisibility as (typeof VIS_CYCLE)[number]);
+    const next = VIS_CYCLE[(i + 1) % VIS_CYCLE.length];
+    void publishReceipt(next !== "private", next);
+  }
 
   // ── grade chip label: "TRUST HIGH" — never a percentage ──────────
   function gradeChip(label: string, grade: string): string {
@@ -163,13 +258,13 @@
     </span>
   </div>
 
-  <!-- ── 3 · the answer — ink settle, paragraph by paragraph ──────── -->
+  <!-- ── 3 · the answer — focus pull, paragraph by paragraph ──────── -->
   <div class="answer" aria-label="Answer">
     {#each paragraphs as para, i}
-      <p class="ink-line" style="--settle-i: {i}">{para}</p>
+      <p class="brief-line" style="--settle-i: {i}">{para}</p>
     {/each}
     {#if verdict.escalation_note}
-      <p class="escalation-note ink-line"
+      <p class="escalation-note brief-line"
          style="--settle-i: {paragraphs.length}">
         {verdict.escalation_note}
       </p>
@@ -197,11 +292,42 @@
         <h3>CHECKED CLAIMS</h3>
         <span class="claims-count">{card.claims.length}</span>
       </header>
+
+      <!-- the constellation — every star is a claim, every edge is a
+           support link. Unchecked stars flicker; contradicted burn. -->
+      <div class="star-map" aria-hidden="true">
+        <svg class="star-map-svg" viewBox="0 0 300 120">
+          {#each constellationEdges as e}
+            <line
+              class="star-edge"
+              x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2}
+              pathLength="100"
+              style="--e-i: {e.i}"
+            />
+          {/each}
+          {#each constellationStars as s, i}
+            <circle
+              class="star-halo"
+              cx={s.x} cy={s.y} r={s.r + 3.5}
+              style="--star-c: var(--{s.token}); --s-i: {i}"
+            />
+            <circle
+              class="star"
+              class:star-flicker={s.support === "unknown"}
+              cx={s.x} cy={s.y} r={s.r}
+              style="--star-c: var(--{s.token}); --s-i: {i}"
+            />
+          {/each}
+        </svg>
+      </div>
+
       <ul class="claim-list">
         {#each card.claims as claim, i}
           {@const sf = SUPPORT_FACES[claim.support] ??
             SUPPORT_FACES.unknown}
-          <li class="claim ink-line" style="--settle-i: {i + 2}">
+          <li class="claim brief-line" style="--settle-i: {i + 2}">
+            <span class="claim-star" style="color: var(--{sf.token})"
+                  aria-hidden="true">✦</span>
             <span class="claim-text">{claim.text}</span>
             <span class="claim-chip" style="--cc: var(--{sf.token})"
                   title="{claim.source_urls.length} source(s) bound">
@@ -236,11 +362,14 @@
           REPAIR
         </button>
       {/if}
-      <button class="act" onclick={() => void createWatch(24)}
+      <button class="act watch-act" onclick={() => void createWatch(24)}
               disabled={cardActions.busy === "watch" ||
-                        Boolean(cardActions.watchCreated)}>
+                        Boolean(cardActions.watchCreated)}
+              title="Save this question — we re-check it and tell you if the verdict moves">
         <span class="act-glyph" aria-hidden="true">◉</span>
-        {cardActions.watchCreated ? "WATCHING" : "WATCH"}
+        {cardActions.watchCreated
+          ? "SAVED — RE-CHECK SET"
+          : "SAVE FOR RE-CHECK"}
       </button>
       <button class="act" onclick={openShare}>
         <span class="act-glyph" aria-hidden="true">⧉</span>
@@ -289,14 +418,13 @@
       </button>
       <button
         class="seal-link"
-        class:live={card.receipt.is_public}
-        onclick={() => void publishReceipt(!card.receipt.is_public)}
+        class:live={currentVisibility !== "private"}
+        data-vis={currentVisibility}
+        onclick={cycleVisibility}
         disabled={cardActions.busy === "visibility"}
-        title={card.receipt.is_public
-          ? "Anyone with the link can verify — click to make private"
-          : "Private — click to publish the receipt"}
+        title="{VIS_FACES[currentVisibility].note} — click to change"
       >
-        {card.receipt.is_public ? "PUBLIC" : "PRIVATE"}
+        {VIS_FACES[currentVisibility].label}
       </button>
     {/if}
   </div>
@@ -322,18 +450,28 @@
       <p class="pop-note">
         The verify link shows the sealed receipt — verdict, hashes,
         chain position. It never shows your identity.
-        {#if !card.receipt.is_public}
-          The receipt is <strong>private</strong> right now — publish
-          it before sharing, or the link will 404 for strangers.
+        {#if currentVisibility === "private"}
+          The receipt is <strong>private</strong> right now — choose
+          UNLISTED or PUBLIC below, or the link will 404 for strangers.
         {/if}
       </p>
-      {#if !card.receipt.is_public}
-        <button class="pop-act publish-act"
-                onclick={() => void publishReceipt(true)}
-                disabled={cardActions.busy === "visibility"}>
-          PUBLISH RECEIPT
-        </button>
-      {/if}
+
+      <!-- the visibility chooser — three honest states, each with its
+           consequence written on the button -->
+      <div class="vis-choices" role="group" aria-label="Receipt visibility">
+        {#each VIS_CYCLE as vis}
+          <button
+            class="vis-opt"
+            class:on={currentVisibility === vis}
+            onclick={() => void publishReceipt(vis !== "private", vis)}
+            disabled={cardActions.busy === "visibility" ||
+                      currentVisibility === vis}
+          >
+            <span class="vis-opt-label">{VIS_FACES[vis].label}</span>
+            <span class="vis-opt-note">{VIS_FACES[vis].note}</span>
+          </button>
+        {/each}
+      </div>
       <div class="link-row">
         <code class="link-text">
           {verifyLink(card.receipt.receipt_id)}
@@ -446,29 +584,174 @@
     gap: 12px;
   }
 
-  /* Ink settle: blur-to-focus rise, staggered by --settle-i. A verified
-     answer is a finished document — it materializes, it does not type. */
-  .ink-line {
+  /* Focus pull: the brief arrives like a lens finding it — a slight
+     letter-spacing contraction and a 5px settle, staggered by
+     --settle-i. No blur, no stream: a verified answer is a finished
+     document — it comes into focus, it does not type. */
+  .brief-line {
     margin: 0;
     font-family: var(--font-body);
     font-size: 15px;
     line-height: 1.72;
     color: var(--ink);
-    letter-spacing: 0.005em;
     opacity: 0;
-    filter: blur(5px);
-    transform: translateY(7px);
-    animation: ink-settle 0.7s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
+    letter-spacing: 0.045em;
+    transform: translateY(5px);
+    animation: brief-focus 0.65s cubic-bezier(0.22, 0.9, 0.3, 1) forwards;
     animation-delay: calc(var(--settle-i, 0) * 90ms + 150ms);
   }
 
-  @keyframes ink-settle {
-    60% { filter: blur(1px); }
+  @keyframes brief-focus {
     100% {
       opacity: 1;
-      filter: blur(0);
+      letter-spacing: 0.005em;
       transform: translateY(0);
     }
+  }
+
+  /* ── the constellation star map ──────────────────────────────────── */
+  .star-map {
+    border: 1px solid var(--line-plain);
+    border-radius: 12px;
+    background:
+      radial-gradient(
+        140% 120% at 50% 0%,
+        rgba(74, 239, 247, 0.03),
+        transparent 60%
+      );
+    overflow: hidden;
+  }
+
+  .star-map-svg {
+    display: block;
+    width: 100%;
+    height: 110px;
+  }
+
+  /* an edge is a support link — it draws itself between its stars,
+     staggered, so the constellation assembles in claim order */
+  .star-edge {
+    stroke: var(--intel);
+    stroke-width: 0.8;
+    opacity: 0.55;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: edge-draw 0.6s ease-out
+      calc(0.5s + var(--e-i) * 0.3s) forwards;
+  }
+
+  @keyframes edge-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .star {
+    fill: var(--star-c);
+    opacity: 0;
+    animation: star-ignite 0.5s ease calc(var(--s-i) * 0.22s) forwards;
+  }
+
+  .star-halo {
+    fill: none;
+    stroke: var(--star-c);
+    stroke-width: 0.6;
+    opacity: 0;
+    animation: halo-ignite 0.5s ease calc(var(--s-i) * 0.22s) forwards;
+  }
+
+  @keyframes star-ignite {
+    0% { opacity: 0; transform: scale(0.4); transform-origin: center;
+         transform-box: fill-box; }
+    65% { opacity: 1; transform: scale(1.5); transform-origin: center;
+          transform-box: fill-box; }
+    100% { opacity: 1; transform: scale(1); transform-origin: center;
+           transform-box: fill-box; }
+  }
+
+  @keyframes halo-ignite {
+    0% { opacity: 0; }
+    100% { opacity: 0.28; }
+  }
+
+  /* unchecked stars flicker — the map says "not verified" in light */
+  .star.star-flicker {
+    animation:
+      star-ignite 0.5s ease calc(var(--s-i) * 0.22s) forwards,
+      star-flicker 2.2s ease-in-out
+        calc(0.6s + var(--s-i) * 0.22s) infinite;
+  }
+
+  @keyframes star-flicker {
+    0%, 100% { opacity: 1; }
+    45% { opacity: 0.35; }
+    60% { opacity: 0.8; }
+  }
+
+  /* the star bullet — each ledger row carries its own star, matching
+     the map above it */
+  .claim-star {
+    flex: none;
+    font-size: 10px;
+    line-height: 1.6;
+    text-shadow: 0 0 6px currentColor;
+  }
+
+  /* ── the visibility chooser ──────────────────────────────────────── */
+  .vis-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .vis-opt {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: left;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .vis-opt:hover:not(:disabled) {
+    border-color: var(--line-strong);
+  }
+
+  .vis-opt.on {
+    border-color: var(--proof);
+    background: var(--proof-dim);
+  }
+
+  .vis-opt:disabled {
+    cursor: default;
+  }
+
+  .vis-opt-label {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--ink);
+  }
+
+  .vis-opt.on .vis-opt-label {
+    color: var(--proof);
+    text-shadow: 0 0 8px var(--proof-glow);
+  }
+
+  .vis-opt-note {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-dim);
+  }
+
+  /* the seal footer's 3-state visibility chip */
+  .seal-link[data-vis="unlisted"] {
+    color: var(--amber);
+    border-bottom-color: rgba(255, 176, 0, 0.4);
   }
 
   .escalation-note {
@@ -906,16 +1189,6 @@
     border-color: var(--line);
   }
 
-  .publish-act {
-    color: var(--intel);
-    border-color: rgba(61, 240, 138, 0.4);
-  }
-
-  .publish-act:hover:not(:disabled) {
-    box-shadow: 0 0 16px var(--intel-glow);
-    border-color: var(--intel);
-  }
-
   .link-row {
     display: flex;
     gap: 8px;
@@ -993,9 +1266,13 @@
       gap: 14px;
     }
 
-    .ink-line {
+    .brief-line {
       font-size: 14.5px;
       line-height: 1.66;
+    }
+
+    .star-map-svg {
+      height: 90px;
     }
 
     .risk-chip {
@@ -1021,7 +1298,7 @@
     }
   }
 
-  /* ── reduced motion: the ink is simply there ─────────────────────── */
+  /* ── reduced motion: the brief is simply there, the sky complete ─── */
   @media (prefers-reduced-motion: reduce) {
     .acard,
     .acard.settled {
@@ -1030,11 +1307,26 @@
       transform: none;
     }
 
-    .ink-line {
+    .brief-line {
       animation: none;
       opacity: 1;
-      filter: none;
+      letter-spacing: 0.005em;
       transform: none;
+    }
+
+    .star,
+    .star-halo {
+      animation: none;
+      opacity: 1;
+    }
+
+    .star-halo {
+      opacity: 0.28;
+    }
+
+    .star-edge {
+      animation: none;
+      stroke-dashoffset: 0;
     }
 
     .dark-dot {

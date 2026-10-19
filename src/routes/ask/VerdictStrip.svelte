@@ -1,23 +1,25 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // VerdictStrip — the verdict rail (Ask screen 2/6 · routes/ask/)
+  // VerdictStrip — THE RADAR VERDICT (Ask screen 2/6 · routes/ask/)
   // ─────────────────────────────────────────────────────────────────────
-  // The four verdicts as a single calibrated rail: USE · CHECK ·
-  // DO_NOT_USE · UNKNOWN. The active verdict's bead travels to its
-  // station; the rail's tick marks read like an instrument, because a
-  // verdict IS an instrument reading — never a decoration.
+  // The four verdicts as a semicircular instrument dial: USE · CHECK ·
+  // DO_NOT_USE · UNKNOWN, left to right as four 45° zones on the rim.
+  // A verdict IS an instrument reading — never a decoration.
   //
   // DESIGN FAMILY: obsidian-sapphire canvas, glass-2 panel, Space
   // Grotesk / JetBrains Mono, semantic tokens only (var(--intel),
   // var(--amber), var(--alert), var(--proof)).
   //
-  // NEW MOTIF (not used anywhere in the deck): CALIBRATION TICKS —
-  // the rail is engraved with fine measurement ticks like a precision
-  // instrument, and the verdict bead settles with a two-beat "land"
-  // (approach, overshoot 2%, settle). No orbitals, no radar sweeps,
-  // no rain — this rail owns its own physics.
+  // NEW MOTIF (unique to this strip; replaces the calibration rail):
+  // THE RADAR VERDICT — while the pipeline works, the needle sweeps
+  // the whole dial and the four zones chase-glow around the rim. When
+  // the card lands the needle swings in, HESITATES over the runner-up
+  // zone — the hold length is driven by the trust grade, so a shaky
+  // verdict visibly hesitates longer — overshoots 4°, then locks dead
+  // center while ONE echo ring pulses out of the zone. No rail, no
+  // bead, no sweep borrowed from anywhere else in the deck.
   //
-  // STATE × TOKEN × GLYPH — the rail's whole vocabulary:
+  // STATE × TOKEN × GLYPH — the dial's whole vocabulary:
   //   use         · var(--intel)  · ●  · "Looks good. You can use this."
   //   check       · var(--amber)  · ◐  · "Verify the details yourself."
   //   do_not_use  · var(--alert)  · ○  · "This one failed its checks."
@@ -25,11 +27,12 @@
   //
   // PROPS
   //   card     — the AskCard whose verdict is rendered (null = idle)
-  //   phase    — the pipeline phase; drives the scan bead while awaiting
-  //   compact  — rail + chip only (history rows, share previews)
+  //   phase    — the pipeline phase; drives the needle sweep while busy
+  //   compact  — dial + chip only (history rows, share previews)
   //
   // SUB-PARTS (top to bottom)
-  //   rail        — bed, 41 calibration ticks, 4 station wells, bead
+  //   dial        — rim, engraved ticks, 4 zone arcs, needle, echo ring
+  //   stations    — 4 interactive chips under the dial (self-teaching)
   //   readout     — state chip + plain-language line + flags
   //   reasons     — two human reasons, expandable to the full list
   //   explanation — the verdict's own paragraph
@@ -89,11 +92,84 @@
   );
   const phaseFace = $derived(PHASE_FACES[phase] ?? PHASE_FACES.idle);
 
-  // Bead position as a percentage across the rail. Idle parks at -1
-  // (off-rail, hidden); each station centers at (i + 0.5) / 4.
-  const beadLeft = $derived(
-    activeIndex < 0 ? -12 : ((activeIndex + 0.5) / STATIONS.length) * 100,
+  // ── RADAR VERDICT — the dial geometry ────────────────────────────
+  // Semicircle, four 45° zones in rail order: USE at the far left
+  // (180°) … UNKNOWN at the far right (0°). Angles are mathematical
+  // (0° = east, counter-clockwise); the needle's CSS rotation is
+  // clockwise-from-north, and needleRotate() keeps the two in
+  // lockstep. Every arc is traced as a polyline — no SVG arc flags.
+  const DIAL_CX = 100;
+  const DIAL_CY = 104;
+  const DIAL_R = 84;
+
+  function polar(angleDeg: number, r: number): { x: number; y: number } {
+    const a = (angleDeg * Math.PI) / 180;
+    return {
+      x: DIAL_CX + r * Math.cos(a),
+      y: DIAL_CY - r * Math.sin(a),
+    };
+  }
+
+  /** The full semicircle path at radius r (24 segments). */
+  function fullArc(r: number): string {
+    const pts: string[] = [];
+    for (let k = 0; k <= 24; k++) {
+      const p = polar(180 - (180 * k) / 24, r);
+      pts.push(`${k === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`);
+    }
+    return pts.join(" ");
+  }
+
+  /** A zone's 45° arc, traced as 7 segments. */
+  function zoneArc(i: number, r: number = DIAL_R): string {
+    const a0 = 180 - i * 45;
+    const pts: string[] = [];
+    for (let k = 0; k <= 7; k++) {
+      const p = polar(a0 - (45 * k) / 7, r);
+      pts.push(`${k === 0 ? "M" : "L"} ${p.x.toFixed(2)} ${p.y.toFixed(2)}`);
+    }
+    return pts.join(" ");
+  }
+
+  /** Zone midpoint — where the echo ring and lock pip sit. */
+  function zoneMid(i: number, r: number = DIAL_R): { x: number; y: number } {
+    return polar(180 - (i + 0.5) * 45, r);
+  }
+
+  /** Needle rotation (CSS deg, clockwise from north) for zone i.
+   *  Zone centers land at -67.5°, -22.5°, +22.5°, +67.5°. */
+  function needleRotate(i: number): number {
+    return (i + 0.5) * 45 - 90;
+  }
+
+  /** The hesitation point: the neighbouring zone on the sweep side.
+   *  The needle pauses over the runner-up before committing — the
+   *  dial admits the verdict was contested. */
+  function hesitateRotate(i: number): number {
+    return needleRotate(i > 0 ? i - 1 : 1);
+  }
+
+  /** The hesitation is honest: settle time follows the trust grade.
+   *  A low-confidence verdict visibly hesitates longer; a high one
+   *  snaps in. */
+  function settleMsFor(grade: string): number {
+    switch (grade) {
+      case "high": return 950;
+      case "medium": return 1450;
+      case "low": return 2050;
+      default: return 2350;
+    }
+  }
+
+  const settleDuration = $derived(
+    settleMsFor(card?.verdict.trust ?? "unknown"),
   );
+
+  /** Rim ticks engraved every 9°; majors at the four zone seams. */
+  const RIM_TICKS = Array.from({ length: 21 }, (_, i) => ({
+    a: i * 9,
+    major: i % 5 === 0,
+  }));
 
   // The verdict reasons, capped at two lines on the rail — the full
   // list lives on the AnswerCard.
@@ -155,63 +231,107 @@
   aria-label="Verdict"
   aria-live="polite"
 >
-  <!-- ── the rail itself ─────────────────────────────────────────── -->
-  <div class="rail" role="img"
+  <!-- ── the radar dial ──────────────────────────────────────────── -->
+  <div class="dial" role="img"
        aria-label={face ? `Verdict: ${face.label}` : "No verdict yet"}>
-    <div class="rail-bed"></div>
+    <svg class="dial-svg" viewBox="0 0 200 112" aria-hidden="true">
+      <!-- dial bed: outer rim + inner hairline -->
+      <path class="dial-rim" d={fullArc(99)} />
+      <path class="dial-hairline" d={fullArc(76)} />
 
-    <!-- calibration ticks — the instrument engraving -->
-    <div class="ticks" aria-hidden="true">
-      {#each Array(41) as _, i}
-        <span
-          class="tick"
-          class:major={i % 10 === 0}
-          class:mid={i % 5 === 0 && i % 10 !== 0}
-          style="left: {i * 2.5}%"
-        ></span>
+      <!-- engraved rim ticks — every 9°, majors at the zone seams -->
+      {#each RIM_TICKS as t}
+        {@const p0 = polar(t.a, t.major ? 88 : 91)}
+        {@const p1 = polar(t.a, t.major ? 98 : 95)}
+        <line
+          class="rim-tick"
+          class:major={t.major}
+          x1={p0.x.toFixed(2)} y1={p0.y.toFixed(2)}
+          x2={p1.x.toFixed(2)} y2={p1.y.toFixed(2)}
+        />
+      {/each}
+
+      <!-- the four verdict zones — 45° arcs on the rim -->
+      {#each STATIONS as state, i}
+        <path
+          class="zone-arc"
+          class:lit={i === activeIndex && !scanning}
+          class:dimmed={activeIndex >= 0 && i !== activeIndex && !scanning}
+          d={zoneArc(i)}
+          style="--zone-c: {tokenVar(VERDICT_FACES[state].token)};
+                 --zone-i: {i}"
+        />
+      {/each}
+
+      <!-- echo ring + lock pip at each zone midpoint -->
+      {#each STATIONS as state, i}
+        {@const m = zoneMid(i)}
+        <circle
+          class="zone-echo"
+          class:lit={i === activeIndex && !scanning}
+          cx={m.x.toFixed(2)} cy={m.y.toFixed(2)} r="6"
+          style="--zone-c: {tokenVar(VERDICT_FACES[state].token)}"
+        />
+        <circle
+          class="zone-pip"
+          class:lit={i === activeIndex && !scanning}
+          cx={m.x.toFixed(2)} cy={m.y.toFixed(2)} r="3"
+          style="--zone-c: {tokenVar(VERDICT_FACES[state].token)}"
+        />
+      {/each}
+
+      <!-- the needle — keyed so every new verdict restarts the settle -->
+      {#key `${activeState ?? "none"}-${card?.query_id ?? "idle"}-${scanning}`}
+        <g
+          class="needle"
+          class:sweeping={scanning}
+          class:settling={!scanning && activeIndex >= 0}
+          class:parked={!scanning && activeIndex < 0}
+          style={!scanning && activeIndex >= 0 && face
+            ? `--to: ${needleRotate(activeIndex)}deg;
+               --hesitate: ${hesitateRotate(activeIndex)}deg;
+               --settle-ms: ${settleDuration}ms;
+               --needle-c: ${tokenVar(face.token)}`
+            : ""}
+        >
+          <line
+            class="needle-line"
+            x1={DIAL_CX} y1={DIAL_CY}
+            x2={DIAL_CX} y2={DIAL_CY - DIAL_R + 10}
+          />
+          <circle
+            class="needle-tip"
+            cx={DIAL_CX} cy={DIAL_CY - DIAL_R + 10} r="2.4"
+          />
+        </g>
+      {/key}
+      <circle class="needle-hub" cx={DIAL_CX} cy={DIAL_CY} r="4" />
+    </svg>
+
+    <!-- the four stations — interactive chips under the dial.
+         Hover (or focus) one and the readout teaches its meaning. -->
+    <div class="dial-stations">
+      {#each STATIONS as state, i}
+        {@const f = VERDICT_FACES[state]}
+        <button
+          type="button"
+          class="station"
+          aria-label="{f.label} — {f.simple}"
+          class:lit={i === activeIndex}
+          class:dimmed={activeIndex >= 0 && i !== activeIndex}
+          class:hovered={hoveredState === state}
+          style="--station-c: {tokenVar(f.token)}"
+          onmouseenter={() => hoverStation(state)}
+          onmouseleave={() => hoverStation(null)}
+          onfocus={() => hoverStation(state)}
+          onblur={() => hoverStation(null)}
+          onclick={onOpenLegend}
+        >
+          <span class="station-glyph">{f.glyph}</span>
+          <span class="station-label">{f.label}</span>
+        </button>
       {/each}
     </div>
-
-    <!-- station wells -->
-    {#each STATIONS as state, i}
-      {@const f = VERDICT_FACES[state]}
-      <div
-        class="station"
-        role="button"
-        tabindex="0"
-        aria-label="{f.label} — {f.simple}"
-        class:lit={i === activeIndex}
-        class:dimmed={activeIndex >= 0 && i !== activeIndex}
-        class:hovered={hoveredState === state}
-        style="left: {((i + 0.5) / STATIONS.length) * 100}%;
-               --station-c: {tokenVar(f.token)}"
-        onmouseenter={() => hoverStation(state)}
-        onmouseleave={() => hoverStation(null)}
-        onfocus={() => hoverStation(state)}
-        onblur={() => hoverStation(null)}
-        onclick={onOpenLegend}
-        onkeydown={(e) => {
-          if ((e.key === "Enter" || e.key === " ") && onOpenLegend) {
-            e.preventDefault();
-            onOpenLegend();
-          }
-        }}
-      >
-        <span class="station-glyph">{f.glyph}</span>
-        <span class="station-label">{f.label}</span>
-      </div>
-    {/each}
-
-    <!-- the bead: travels + settles, or sweeps while scanning -->
-    {#if scanning}
-      <div class="bead scan-bead" aria-hidden="true"></div>
-    {:else if activeIndex >= 0 && face}
-      <div
-        class="bead verdict-bead"
-        style="left: {beadLeft}%; --bead-c: {tokenVar(face.token)}"
-        aria-hidden="true"
-      ></div>
-    {/if}
   </div>
 
   <!-- ── the readout row ─────────────────────────────────────────── -->
@@ -361,65 +481,187 @@
     opacity: 0.72;
   }
 
-  /* ── the rail ────────────────────────────────────────────────────── */
-  .rail {
+  /* ── the radar dial ──────────────────────────────────────────────── */
+  .dial {
     position: relative;
-    height: 52px;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
 
-  .rail-bed {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 26px;
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      var(--line-strong) 4%,
-      var(--line-strong) 96%,
-      transparent 100%
-    );
+  .dial-svg {
+    display: block;
+    width: min(330px, 92%);
+    margin: 0 auto;
+    overflow: visible;
   }
 
-  /* calibration ticks — the NEW motif: a precision-instrument rail.
-     Fine vertical hairlines, majors at every 10th, mids at every 5th. */
-  .ticks {
-    position: absolute;
-    inset: 0;
+  .compact .dial-svg {
+    width: 150px;
+    margin: 0;
   }
 
-  .tick {
-    position: absolute;
-    top: 22px;
-    width: 1px;
-    height: 6px;
-    background: var(--line);
-    transform: translateX(-0.5px);
+  .dial-rim {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
   }
 
-  .tick.mid {
-    top: 20px;
-    height: 10px;
-    background: var(--line-strong);
+  .dial-hairline {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 0.6;
+    opacity: 0.7;
   }
 
-  .tick.major {
-    top: 18px;
-    height: 14px;
-    background: var(--ink-faint);
+  .rim-tick {
+    stroke: var(--line);
+    stroke-width: 0.8;
   }
 
-  /* ── the stations ────────────────────────────────────────────────── */
+  .rim-tick.major {
+    stroke: var(--ink-faint);
+    stroke-width: 1.1;
+  }
+
+  /* ── the verdict zones ─────────────────────────────────────────── */
+  .zone-arc {
+    fill: none;
+    stroke: var(--zone-c);
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0.26;
+    transition: opacity 0.5s ease;
+  }
+
+  .zone-arc.lit {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px var(--zone-c));
+  }
+
+  .zone-arc.dimmed {
+    opacity: 0.1;
+  }
+
+  /* while the pipeline works the zones chase-glow around the rim —
+     the dial is live and searching. A chase, not a spinner. */
+  .scanning .zone-arc {
+    animation: zone-chase 1.6s ease-in-out infinite;
+    animation-delay: calc(var(--zone-i) * 0.2s);
+  }
+
+  @keyframes zone-chase {
+    0%, 100% { opacity: 0.18; }
+    50% { opacity: 0.8; }
+  }
+
+  /* ── echo ring + lock pip ──────────────────────────────────────── */
+  .zone-echo {
+    fill: none;
+    stroke: var(--zone-c);
+    stroke-width: 1;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* one echo, fired once as the needle locks — the dial's signature */
+  .zone-echo.lit {
+    animation: radar-echo 1.15s ease-out 0.55s both;
+  }
+
+  @keyframes radar-echo {
+    0% { opacity: 0.9; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(3.4); }
+  }
+
+  .zone-pip {
+    fill: var(--zone-c);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .zone-pip.lit {
+    opacity: 1;
+    animation: pip-pulse 2.8s ease-in-out 1.2s infinite;
+  }
+
+  @keyframes pip-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+
+  /* ── the needle ────────────────────────────────────────────────── */
+  .needle {
+    transform-box: view-box;
+    transform-origin: 100px 104px;
+  }
+
+  .needle-line {
+    stroke: var(--needle-c, var(--proof));
+    stroke-width: 2;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px var(--needle-c, var(--proof)));
+  }
+
+  .needle-tip {
+    fill: var(--needle-c, var(--proof));
+  }
+
+  .needle.parked {
+    transform: rotate(-90deg);
+    opacity: 0.35;
+    transition: transform 0.6s ease, opacity 0.4s ease;
+  }
+
+  /* the sweep — side to side while the pipeline thinks */
+  .needle.sweeping {
+    animation: radar-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1)
+      infinite alternate;
+  }
+
+  @keyframes radar-sweep {
+    from { transform: rotate(-76deg); }
+    to { transform: rotate(76deg); }
+  }
+
+  /* the settle — swing in from the sweep side, HESITATE over the
+     runner-up zone (hold length = trust grade, set inline), tiny
+     4° overshoot, then lock. The hesitation is the honest part. */
+  .needle.settling {
+    animation: radar-settle var(--settle-ms, 1200ms)
+      cubic-bezier(0.33, 0.9, 0.35, 1) both;
+  }
+
+  @keyframes radar-settle {
+    0% { transform: rotate(-76deg); }
+    42% { transform: rotate(var(--hesitate)); }
+    62% { transform: rotate(var(--hesitate)); }
+    86% { transform: rotate(calc(var(--to) + 4deg)); }
+    100% { transform: rotate(var(--to)); }
+  }
+
+  .needle-hub {
+    fill: var(--ink-dim);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+
+  /* ── the stations — chips under the dial ───────────────────────── */
+  .dial-stations {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding: 0 2px;
+  }
+
   .station {
-    position: absolute;
-    top: 0;
-    transform: translateX(-50%);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    cursor: pointer;
     transition: opacity 0.4s ease;
   }
 
@@ -433,8 +675,6 @@
   }
 
   .station-label {
-    position: absolute;
-    top: 38px;
     font-family: var(--font-mono);
     font-size: 8.5px;
     letter-spacing: 0.14em;
@@ -453,7 +693,7 @@
   }
 
   .station.dimmed {
-    opacity: 0.28;
+    opacity: 0.4;
   }
 
   .station.hovered {
@@ -477,70 +717,6 @@
   @keyframes station-breathe {
     0%, 100% { opacity: 0.85; }
     50% { opacity: 1; }
-  }
-
-  /* ── the beads ───────────────────────────────────────────────────── */
-  .bead {
-    position: absolute;
-    top: 22px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    transform: translate(-50%, 0);
-    pointer-events: none;
-  }
-
-  /* the scan bead: a proof-cyan dot sweeping the rail while the
-     pipeline thinks. A sweep, not a spinner — this rail is an
-     instrument being read. */
-  .scan-bead {
-    background: var(--proof);
-    box-shadow: 0 0 12px var(--proof-glow), 0 0 4px var(--proof);
-    animation: rail-sweep 1.7s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  }
-
-  @keyframes rail-sweep {
-    0% { left: 2%; opacity: 0; }
-    8% { opacity: 1; }
-    48% { left: 96%; }
-    52% { left: 96%; }
-    92% { opacity: 1; }
-    100% { left: 2%; opacity: 0; }
-  }
-
-  /* the verdict bead: travels to its station and LANDS — the two-beat
-     settle (approach, 2% overshoot, rest) is the signature. */
-  .verdict-bead {
-    background: var(--bead-c);
-    box-shadow:
-      0 0 16px var(--bead-c),
-      0 0 5px var(--bead-c),
-      inset 0 0 3px rgba(255, 255, 255, 0.65);
-    transition: left 0.9s cubic-bezier(0.34, 1.3, 0.5, 1);
-    animation: bead-land 0.9s cubic-bezier(0.34, 1.3, 0.5, 1) both,
-               bead-pulse 3.2s ease-in-out 0.9s infinite;
-  }
-
-  @keyframes bead-land {
-    0% { transform: translate(-50%, 0) scale(0.4); opacity: 0; }
-    55% { transform: translate(-50%, 0) scale(1.25); opacity: 1; }
-    75% { transform: translate(-50%, 0) scale(0.94); }
-    100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
-  }
-
-  @keyframes bead-pulse {
-    0%, 100% {
-      box-shadow:
-        0 0 16px var(--bead-c),
-        0 0 5px var(--bead-c),
-        inset 0 0 3px rgba(255, 255, 255, 0.65);
-    }
-    50% {
-      box-shadow:
-        0 0 26px var(--bead-c),
-        0 0 9px var(--bead-c),
-        inset 0 0 4px rgba(255, 255, 255, 0.8);
-    }
   }
 
   /* ── the readout row ─────────────────────────────────────────────── */
@@ -723,13 +899,19 @@
       box-shadow: none;
     }
 
-    .bead {
-      border: 1px solid CanvasText;
+    .needle-line {
+      stroke: CanvasText;
+      filter: none;
     }
 
-    .tick,
-    .rail-bed {
-      background: CanvasText;
+    .needle-tip {
+      fill: CanvasText;
+    }
+
+    .rim-tick,
+    .rim-tick.major,
+    .dial-rim {
+      stroke: CanvasText;
     }
   }
 
@@ -760,43 +942,12 @@
     border-radius: 12px;
   }
 
-  .vstrip.compact .rail {
-    height: 34px;
+  .vstrip.compact .dial {
     margin-bottom: 8px;
   }
 
-  .vstrip.compact .rail-bed {
-    top: 17px;
-  }
-
-  .vstrip.compact .tick {
-    top: 14px;
-    height: 4px;
-  }
-
-  .vstrip.compact .tick.mid {
-    top: 13px;
-    height: 7px;
-  }
-
-  .vstrip.compact .tick.major {
-    top: 11px;
-    height: 10px;
-  }
-
-  .vstrip.compact .station-label {
+  .vstrip.compact .dial-stations {
     display: none;
-  }
-
-  .vstrip.compact .station-glyph {
-    font-size: 10px;
-    margin-top: 4px;
-  }
-
-  .vstrip.compact .bead {
-    top: 13px;
-    width: 8px;
-    height: 8px;
   }
 
   .vstrip.compact .readout {
@@ -895,7 +1046,7 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ── print: the rail becomes a plain instrument reading ──────────── */
+  /* ── print: the dial becomes a plain instrument reading ──────────── */
   @media print {
     .vstrip {
       border: 1px solid #888;
@@ -903,10 +1054,16 @@
       box-shadow: none;
     }
 
-    .scan-bead,
-    .verdict-bead {
+    .needle {
       animation: none;
-      box-shadow: none;
+    }
+
+    .needle-line {
+      filter: none;
+    }
+
+    .zone-echo {
+      display: none;
     }
 
     .legend-btn {
@@ -925,7 +1082,7 @@
       gap: 32px;
     }
   }
-  /* ── mobile: tighter rail, condensed station labels ──────────────── */
+  /* ── mobile: tighter dial, condensed station labels ──────────────── */
   @media (max-width: 640px) {
     .vstrip {
       padding: 14px 12px 12px;
@@ -936,8 +1093,8 @@
       padding: 8px 10px;
     }
 
-    .rail {
-      height: 46px;
+    .dial-svg {
+      width: min(260px, 100%);
     }
 
     .station-label {
@@ -990,7 +1147,7 @@
 
   /* ── narrowest phones: thin the tick field, keep the instrument ──── */
   @media (max-width: 380px) {
-    .tick:not(.major):not(.mid) {
+    .rim-tick:not(.major) {
       display: none;
     }
 
@@ -999,17 +1156,34 @@
     }
   }
 
-  /* ── reduced motion: the instrument goes still, stays readable ────── */
+  /* ── reduced motion: the instrument goes still, stays readable ──────
+     The needle JUMPS to its zone (no sweep, no hesitation theater),
+     the echo never fires, the zones stop chasing. The verdict itself
+     never hides — only the physics does. */
   @media (prefers-reduced-motion: reduce) {
-    .scan-bead,
-    .verdict-bead,
+    .needle {
+      animation: none;
+    }
+
+    .needle.settling {
+      transform: rotate(var(--to));
+    }
+
+    .needle.sweeping {
+      animation: none;
+      opacity: 0.5;
+    }
+
+    .zone-arc,
+    .zone-echo,
+    .zone-pip,
     .station.lit .station-glyph,
     .escalate-flag {
       animation: none;
     }
 
-    .verdict-bead {
-      transition: none;
+    .zone-pip.lit {
+      opacity: 1;
     }
   }
 </style>

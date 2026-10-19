@@ -12,11 +12,15 @@
   //   mobile  (<900px) — bottom sheet, 85dvh max, rises up
   // Same markup, two geometries, one media query seam.
   //
-  // NEW MOTIF (deck-clean): THE TIER SPINE — a vertical graduated
-  // spine on the left edge of the drawer, one segment per tier, each
-  // segment lit in its tier's weight (T1 solid bright → T4 faint).
-  // Sources hang off the spine like specimens on a rack. The deck has
-  // no spine anywhere; this drawer owns it.
+  // NEW MOTIF (deck-clean): PRISM REFRACTION — at the drawer's head,
+  // one white beam (the raw question) strikes a prism and fans out
+  // into one colored ray per source tier: T1 sapphire, T2 proof-cyan,
+  // T3 violet, T4 dim grey. Ray thickness follows the tier's source
+  // count; T5 spam is drawn as a BLOCKED stub because the pipeline
+  // drops it before this list — doctrine, shown, not hidden. Filter
+  // the rack and the unselected rays dim, so the header always
+  // mirrors the filtering truthfully. No spine, no shards: this
+  // drawer owns refraction.
   //
   // HONESTY CONTRACT
   //   · A source row shows ONLY what the pipeline served: url, title,
@@ -56,7 +60,7 @@
     onClose,
   }: Props = $props();
 
-  // ── tier grouping — the spine's rack order ────────────────────────
+  // ── tier grouping — the rack's order, top tier first ──────────────
   const TIER_ORDER: SourceTier[] = ["t1", "t2", "t3", "t4"];
 
   interface TierGroup {
@@ -90,9 +94,34 @@
     return c;
   });
 
-  // ── spine geometry: segment height ∝ item count ───────────────────
-  function spineFlex(count: number): number {
-    return Math.max(count, 0.6);
+  // ── PRISM REFRACTION — the header's ray geometry ──────────────────
+  // One white beam in at the left; one ray per tier out at the right.
+  // Rays fan from the prism apex (116, 60) to the right edge, spread
+  // evenly between y=18 and y=102 in tier order (T1 highest). Stroke
+  // width follows the tier's source count — the ray IS the tally.
+  interface RefractionRay {
+    tier: SourceTier;
+    count: number;
+    y2: number;
+    color: string;
+    width: number;
+  }
+
+  const rays = $derived.by((): RefractionRay[] => {
+    const n = groups.length;
+    return groups.map((g, i) => ({
+      tier: g.tier,
+      count: g.items.length,
+      y2: n === 1 ? 60 : 18 + (i * 84) / (n - 1),
+      color: tierToken(g.tier),
+      width: Math.min(1.4 + g.items.length * 0.9, 5.5),
+    }));
+  });
+
+  /** A ray dims when the tier filter excludes it — the header never
+   *  pretends the filter away. */
+  function rayDimmed(tier: SourceTier): boolean {
+    return tierFilter !== "all" && tierFilter !== tier;
   }
 
   // ── source click: open the real page, count the trust signal ──────
@@ -148,7 +177,7 @@
 
   // ── the filter bar — narrow the rack by tier or stance ────────────
   // Filtering is a VIEW concern only: it never hides the tally, and
-  // the spine always shows the full grouping, dimming filtered tiers.
+  // the refraction header dims the excluded rays to match.
   let tierFilter = $state<SourceTier | "all">("all");
   let stanceFilter = $state<string>("all");
 
@@ -237,6 +266,62 @@
       </button>
     </header>
 
+    <!-- ── PRISM REFRACTION — one beam in, one ray per tier out ────
+         The raw question is the white beam; the prism splits it into
+         the tiers that actually carried the answer. Ray thickness =
+         source count. T5 is drawn as a blocked stub: the pipeline
+         drops spam before it ever reaches this list. -->
+    {#if available && evidence.length > 0}
+      <div class="refraction" aria-hidden="true">
+        <svg class="refraction-svg" viewBox="0 0 320 120">
+          <!-- the incoming beam — the question itself -->
+          <line
+            class="rb-beam"
+            x1="6" y1="60" x2="92" y2="60"
+            pathLength="100"
+          />
+
+          <!-- the prism -->
+          <path class="rb-prism" d="M92 36 L92 84 L116 60 Z" />
+          <line class="rb-prism-edge" x1="92" y1="36" x2="116" y2="60" />
+          <line class="rb-prism-edge" x1="92" y1="84" x2="116" y2="60" />
+
+          <!-- the refracted rays — one per tier that carried sources -->
+          {#each rays as ray, i}
+            <line
+              class="rb-ray"
+              class:dimmed={rayDimmed(ray.tier)}
+              x1="116" y1="60" x2="252" y2={ray.y2}
+              pathLength="100"
+              style="--ray-c: {ray.color}; --ray-i: {i};
+                     stroke-width: {ray.width}"
+            />
+            <text
+              class="rb-ray-tag"
+              class:dimmed={rayDimmed(ray.tier)}
+              x="260" y={ray.y2 + 3}
+              style="fill: {ray.color}; --ray-i: {i}"
+            >{ray.tier.toUpperCase()}·{ray.count}</text>
+          {/each}
+
+          <!-- the blocked stub — T5 spam, dropped before this list -->
+          <line
+            class="rb-blocked"
+            x1="116" y1="60" x2="188" y2="106"
+            pathLength="100"
+            style="--ray-i: {rays.length}"
+          />
+          <line class="rb-blocked-bar"
+                x1="182" y1="100" x2="194" y2="112" />
+          <text
+            class="rb-blocked-tag"
+            x="202" y="110"
+            style="--ray-i: {rays.length}"
+          >T5 BLOCKED</text>
+        </svg>
+      </div>
+    {/if}
+
     <!-- ── stance tally strip ────────────────────────────────────── -->
     {#if available && evidence.length > 0}
       <div class="tally" role="group" aria-label="Stance tally">
@@ -284,7 +369,7 @@
       </div>
     {/if}
 
-    <!-- ── body: the spine + the rack ────────────────────────────── -->
+    <!-- ── body: the rack (refraction header lives above) ────────── -->
     <div class="drawer-body">
       {#if !available}
         <div class="dark-state">
@@ -312,22 +397,6 @@
         </div>
       {:else}
         <div class="rack">
-          <!-- the tier spine -->
-          <div class="spine" aria-hidden="true">
-            {#each groups as g}
-              <div
-                class="spine-seg"
-                class:seg-dimmed={filtersActive &&
-                  !filteredGroups.some((f) => f.tier === g.tier)}
-                style="flex-grow: {spineFlex(g.items.length)};
-                       --seg-c: {tierToken(g.tier)}"
-                title="{tierFace(g.tier).label} — {tierFace(g.tier).hint}"
-              >
-                <span class="spine-tag">{g.tier.toUpperCase()}</span>
-              </div>
-            {/each}
-          </div>
-
           <!-- the specimen rack -->
           <div class="sources">
             {#if filteredGroups.length === 0}
@@ -340,12 +409,15 @@
             {/if}
             {#each filteredGroups as g}
               <div class="tier-block">
-                <div class="tier-head">
+                <div class="tier-head" style="--tier-c: {tierToken(g.tier)}"
+                     title="{tierFace(g.tier).label} — {tierFace(g.tier).hint}">
+                  <span class="tier-ray" aria-hidden="true"></span>
                   <span class="tier-name"
                         style="color: {tierToken(g.tier)}">
                     {tierFace(g.tier).label}
                   </span>
                   <span class="tier-hint">{tierFace(g.tier).hint}</span>
+                  <span class="tier-count">{g.items.length}</span>
                 </div>
 
                 {#each g.items as item, i}
@@ -544,58 +616,122 @@
   }
 
   .rack {
-    display: flex;
-    gap: 12px;
     min-height: 100%;
   }
 
-  /* ── THE TIER SPINE — this drawer's signature ────────────────────── */
-  .spine {
-    flex: none;
-    width: 26px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 4px 0;
+  /* ── PRISM REFRACTION — this drawer's signature ──────────────────── */
+  .refraction {
+    border-bottom: 1px solid var(--line-plain);
+    background:
+      radial-gradient(
+        120% 160% at 12% 50%,
+        rgba(232, 236, 241, 0.04),
+        transparent 55%
+      );
   }
 
-  .spine-seg {
-    position: relative;
+  .refraction-svg {
+    display: block;
     width: 100%;
-    min-height: 28px;
-    border-radius: 4px;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--seg-c) 26%, transparent),
-      color-mix(in srgb, var(--seg-c) 9%, transparent)
-    );
-    border-left: 2px solid var(--seg-c);
-    animation: spine-grow 0.5s ease both;
-    cursor: help;
+    height: 108px;
   }
 
-  @keyframes spine-grow {
-    from { transform: scaleY(0.4); opacity: 0; }
-    to { transform: scaleY(1); opacity: 1; }
+  /* the incoming beam — the question itself, plain white ink */
+  .rb-beam {
+    stroke: var(--ink);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    animation: rb-draw 0.5s ease-out both;
+    filter: drop-shadow(0 0 4px rgba(232, 236, 241, 0.5));
   }
 
-  .spine-tag {
-    position: absolute;
-    top: 4px;
-    left: 50%;
-    transform: translateX(-50%);
+  /* the prism — glass face, faint engraved edges */
+  .rb-prism {
+    fill: rgba(232, 236, 241, 0.05);
+    stroke: var(--ink-faint);
+    stroke-width: 1;
+    animation: rb-prism-in 0.4s ease 0.35s both;
+  }
+
+  .rb-prism-edge {
+    stroke: rgba(232, 236, 241, 0.25);
+    stroke-width: 0.6;
+    animation: rb-prism-in 0.4s ease 0.35s both;
+  }
+
+  @keyframes rb-prism-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* the refracted rays — each draws out of the apex in tier order,
+     staggered, thickness = source count (set inline) */
+  .rb-ray {
+    stroke: var(--ray-c);
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    animation: rb-draw 0.55s ease-out
+      calc(0.45s + var(--ray-i) * 0.16s) both;
+    filter: drop-shadow(0 0 4px var(--ray-c));
+    transition: opacity 0.35s ease;
+  }
+
+  .rb-ray.dimmed,
+  .rb-ray-tag.dimmed {
+    opacity: 0.14;
+  }
+
+  @keyframes rb-draw {
+    from { stroke-dashoffset: 100; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .rb-ray-tag {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    animation: rb-tag-in 0.4s ease
+      calc(0.75s + var(--ray-i) * 0.16s) both;
+    transition: opacity 0.35s ease;
+  }
+
+  /* the blocked stub — T5 spam never racks; the dash says "dropped" */
+  .rb-blocked {
+    stroke: var(--ink-faint);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    animation: rb-draw 0.4s ease-out
+      calc(0.45s + var(--ray-i) * 0.16s) both;
+    opacity: 0.55;
+  }
+
+  .rb-blocked-bar {
+    stroke: var(--alert);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    animation: rb-prism-in 0.3s ease
+      calc(0.8s + var(--ray-i) * 0.16s) both;
+  }
+
+  .rb-blocked-tag {
     font-family: var(--font-mono);
     font-size: 7.5px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    color: var(--seg-c);
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
+    letter-spacing: 0.12em;
+    fill: var(--ink-faint);
+    animation: rb-tag-in 0.4s ease
+      calc(0.8s + var(--ray-i) * 0.16s) both;
+  }
+
+  @keyframes rb-tag-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 
   /* ── the specimen rack ───────────────────────────────────────────── */
   .sources {
-    flex: 1;
     display: flex;
     flex-direction: column;
     gap: 16px;
@@ -610,8 +746,30 @@
 
   .tier-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
+    cursor: help;
+  }
+
+  /* the ray lead-in — each tier block opens with a short ray in its
+     own color, the refraction continued down into the rack */
+  .tier-ray {
+    flex: none;
+    width: 26px;
+    height: 2px;
+    border-radius: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--tier-c, var(--line)),
+      color-mix(in srgb, var(--tier-c, var(--line)) 25%, transparent)
+    );
+    box-shadow: 0 0 6px var(--tier-c, transparent);
+    animation: tier-ray-in 0.45s ease-out both;
+  }
+
+  @keyframes tier-ray-in {
+    from { transform: scaleX(0); transform-origin: left; opacity: 0; }
+    to { transform: scaleX(1); transform-origin: left; opacity: 1; }
   }
 
   .tier-name {
@@ -619,6 +777,18 @@
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.2em;
+  }
+
+  .tier-count {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 7px;
   }
 
   .tier-hint {
@@ -846,11 +1016,6 @@
     border-color: rgba(255, 77, 94, 0.35);
   }
 
-  .seg-dimmed {
-    opacity: 0.18;
-    filter: saturate(0.3);
-  }
-
   .filter-empty {
     margin: 18px 6px;
     font-size: 13px;
@@ -995,12 +1160,8 @@
       padding-top: 26px;
     }
 
-    .spine {
-      width: 20px;
-    }
-
-    .spine-tag {
-      font-size: 7px;
+    .refraction-svg {
+      height: 92px;
     }
 
     .meta-url {
@@ -1008,13 +1169,29 @@
     }
   }
 
-  /* ── reduced motion: the rack simply appears ─────────────────────── */
+  /* ── reduced motion: the refraction is fully drawn, the physics
+     gone — beam, rays and rack simply appear in their final state ── */
   @media (prefers-reduced-motion: reduce) {
     .drawer,
     .drawer-veil,
     .source-card,
-    .spine-seg,
     .dark-glyph {
+      animation: none;
+    }
+
+    .rb-beam,
+    .rb-ray,
+    .rb-blocked {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .rb-prism,
+    .rb-prism-edge,
+    .rb-ray-tag,
+    .rb-blocked-bar,
+    .rb-blocked-tag,
+    .tier-ray {
       animation: none;
     }
   }

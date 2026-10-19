@@ -403,22 +403,30 @@ export async function createWatch(cadenceHours = 24): Promise<string> {
   }
 }
 
-export async function publishReceipt(isPublic: boolean): Promise<string> {
+export async function publishReceipt(isPublic: boolean,
+                                     visibility = ""): Promise<string> {
   const card = pipeline.card;
   if (!card) return say("No active card.", "warn");
   if (cardActions.busy) return cardActions.toast;
   cardActions.busy = "visibility";
+  const vis = visibility || (isPublic ? "public" : "private");
   try {
-    await askApi.setReceiptVisibility(card.query_id, isPublic);
+    await askApi.setReceiptVisibility(
+      card.query_id, isPublic,
+      vis as import("./ask.api").ReceiptVisibility);
     pipeline.card = {
       ...card,
-      receipt: { ...card.receipt, is_public: isPublic },
+      receipt: { ...card.receipt, is_public: isPublic,
+                 visibility: vis as import("./ask.api").ReceiptVisibility },
     };
-    if (isPublic) track(ASK_EVENTS.RECEIPT_SHARED,
+    if (vis !== "private") track(ASK_EVENTS.RECEIPT_SHARED,
       { query_id: card.query_id });
-    return say(isPublic
-      ? "Receipt is public — anyone with the link can verify."
-      : "Receipt is private again.");
+    return say(
+      vis === "public"
+        ? "Receipt is public — anyone with the link can verify."
+        : vis === "unlisted"
+          ? "Receipt is unlisted — the link verifies, no public surface."
+          : "Receipt is private again.");
   } catch (err) {
     return say(err instanceof AskApiError ? err.detail : "Not changed.",
       "err");
@@ -558,9 +566,11 @@ export const OFFLINE_LEGEND: Record<string, {
 export const trustStrip = $state<{
   stats: AskTrustStats | null;
   loading: boolean;
+  failed: boolean;   // gateway unreachable — the honest chip shows
 }>({
   stats: null,
   loading: false,
+  failed: false,
 });
 
 let trustFetched = false;
@@ -570,9 +580,13 @@ export async function loadTrustStats(): Promise<void> {
   trustStrip.loading = true;
   try {
     trustStrip.stats = await askApi.trustStats();
+    trustStrip.failed = false;
     trustFetched = true;
   } catch {
     trustStrip.stats = null;
+    trustStrip.failed = true;
+    // the honest chip paints from this flag — its showing is signal too
+    track(ASK_EVENTS.OFFLINE_CHIP_SEEN);
   } finally {
     trustStrip.loading = false;
   }
@@ -595,7 +609,7 @@ export async function loadWatches(): Promise<void> {
   watches.error = "";
   try {
     const res = await askApi.watches();
-    watches.rows = res.watches;
+    watches.rows = res.rows;
   } catch (err) {
     watches.error = err instanceof AskApiError
       ? err.detail : "watches unavailable";
@@ -628,7 +642,7 @@ export async function loadAppeals(): Promise<void> {
   appeals.error = "";
   try {
     const res = await askApi.appeals();
-    appeals.rows = res.appeals;
+    appeals.rows = res.rows;
   } catch (err) {
     appeals.error = err instanceof AskApiError
       ? err.detail : "appeals unavailable";

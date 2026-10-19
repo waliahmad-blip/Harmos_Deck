@@ -12,11 +12,14 @@
   // All three are reported SEPARATELY, never collapsed into one green
   // blob: a receipt that fails one check shows exactly which one.
   //
-  // NEW MOTIF (deck-clean): THE SEAL RING — a single conic-gradient
-  // ring that fills as checks resolve, with three spokes at 120°
-  // intervals, one per check. A passing spoke lights solid; a failing
-  // spoke burns alert-red; an unchecked spoke stays a ghost. No gauge,
-  // no percentage, no orbit — a wax seal rendered as an instrument.
+  // NEW MOTIF (deck-clean): THE OBSIDIAN MONOLITH — a tapered black
+  // slab standing on a ground shadow, three runes carved down its
+  // face, one per check. As the page paints, the runes IGNITE in
+  // sequence top to bottom: a passing rune lights sapphire, a
+  // failing one burns alert-red. If an appeal overturned the verdict
+  // the monolith itself is CRACKED — a jagged fissure runs its full
+  // height and bleeds red, pulsing: the stone records the correction
+  // forever. No ring, no spokes, no gauge — the receipt is a monument.
   //
   // THE OVERTURN DOCTRINE
   //   If an appeal overturned this verdict, the page leads with the
@@ -93,19 +96,19 @@
   const passCount = $derived(checks.filter((c) => c.ok).length);
   const allPass = $derived(checks.length === 3 && passCount === 3);
 
-  // ── the seal ring geometry ────────────────────────────────────────
-  // Three spokes at 120°. Ring fill fraction = passCount / 3 — a
-  // discrete, honest fill: thirds, never a fake continuous gauge.
-  const ringFill = $derived(passCount / 3);
+  // ── the monolith geometry ─────────────────────────────────────────
+  // Three runes carved down the slab's face, one per check, igniting
+  // in sequence (stagger = --rune-i × 0.45s). The crack path runs the
+  // slab's full height and is drawn only when the verdict was
+  // overturned — the fissure is the correction, carved in stone.
+  const RUNE_Y = [58, 102, 146];
 
-  const RING_R = 84;             // svg radius
-  const RING_C = 2 * Math.PI * RING_R;
-
-  /** Spoke endpoint on the ring for index i (0,1,2) at 120° steps,
-   *  starting at 12 o'clock (−90°). */
-  function spokePoint(i: number, r: number): { x: number; y: number } {
-    const angle = (-90 + i * 120) * (Math.PI / 180);
-    return { x: 100 + r * Math.cos(angle), y: 100 + r * Math.sin(angle) };
+  function runeGlyph(key: string): string {
+    switch (key) {
+      case "sig": return "◈";
+      case "chain": return "⛓";
+      default: return "❖";
+    }
   }
 
   // ── copy rows ─────────────────────────────────────────────────────
@@ -175,7 +178,7 @@
   {#if loading}
     <!-- ── the loading seal ────────────────────────────────────────── -->
     <div class="v-loading" role="status">
-      <div class="load-ring" aria-hidden="true"></div>
+      <div class="load-slab" aria-hidden="true"></div>
       <span>checking the chain…</span>
     </div>
   {:else if error}
@@ -212,42 +215,59 @@
     <!-- ── the seal ────────────────────────────────────────────────── -->
     <section class="seal-stage glass-2" aria-label="Verification checks">
       <div class="seal-wrap">
-        <svg class="seal-ring" viewBox="0 0 200 200" role="img"
+        <svg class="monolith" viewBox="0 0 200 204" role="img"
              aria-label="{passCount} of 3 checks passing">
-          <!-- the track -->
-          <circle cx="100" cy="100" r={RING_R}
-                  class="ring-track" />
-          <!-- the fill — discrete thirds -->
-          <circle
-            cx="100" cy="100" r={RING_R}
-            class="ring-fill"
-            class:burned={!allPass && !loading}
-            stroke-dasharray={RING_C}
-            stroke-dashoffset={RING_C * (1 - ringFill)}
-          />
-          <!-- the three spokes -->
-          {#each checks as check, i}
-            {@const outer = spokePoint(i, RING_R + 14)}
-            {@const inner = spokePoint(i, RING_R - 22)}
-            <line
-              x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y}
-              class="spoke"
-              class:spoke-ok={check.ok}
-              class:spoke-bad={!check.ok}
-            />
-            <!-- the spoke's pip -->
-            <circle
-              cx={outer.x} cy={outer.y} r="5"
-              class="pip"
-              class:pip-ok={check.ok}
-              class:pip-bad={!check.ok}
-            />
-          {/each}
-          <!-- the hub glyph -->
-          <text x="100" y="94" class="hub-glyph" text-anchor="middle">
-            {face?.glyph ?? "◌"}
-          </text>
-          <text x="100" y="118" class="hub-label" text-anchor="middle">
+          <defs>
+            <linearGradient id="obsidian-face"
+                            x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#161d26" />
+              <stop offset="0.55" stop-color="#0a0e14" />
+              <stop offset="1" stop-color="#04060a" />
+            </linearGradient>
+          </defs>
+
+          <!-- the ground shadow — the slab STANDS, it does not float -->
+          <ellipse class="mono-shadow" cx="100" cy="188" rx="54" ry="6" />
+
+          <!-- the slab — tapered obsidian, beveled edges -->
+          <g class="slab" class:cracked={receipt.overturned}
+             class:all-pass={allPass}>
+            <path class="slab-face" d="M64 14 L136 14 L145 184 L55 184 Z" />
+            <line class="slab-bevel" x1="136" y1="14" x2="145" y2="184" />
+            <line class="slab-bevel left" x1="64" y1="14" x2="55" y2="184" />
+
+            <!-- the three runes — one per check, igniting in sequence -->
+            {#each checks as check, i}
+              <g
+                class="rune"
+                class:rune-ok={check.ok}
+                class:rune-bad={!check.ok}
+                style="--rune-i: {i}"
+              >
+                <circle class="rune-carve" cx="100" cy={RUNE_Y[i]} r="15" />
+                <text class="rune-glyph" x="100" y={RUNE_Y[i] + 5}
+                      text-anchor="middle">{runeGlyph(check.key)}</text>
+              </g>
+            {/each}
+
+            <!-- the crack — carved only when an appeal overturned the
+                 verdict; the bleed pulses red, forever -->
+            {#if receipt.overturned}
+              <path
+                class="crack"
+                pathLength="100"
+                d="M104 14 L94 48 L110 82 L92 118 L108 152 L97 184"
+              />
+              <path
+                class="crack-bleed"
+                pathLength="100"
+                d="M104 14 L94 48 L110 82 L92 118 L108 152 L97 184"
+              />
+            {/if}
+          </g>
+
+          <!-- the count, engraved at the slab's foot -->
+          <text x="100" y="199" class="mono-count" text-anchor="middle">
             {passCount}/3
           </text>
         </svg>
@@ -437,17 +457,23 @@
     color: var(--ink-dim);
   }
 
-  .load-ring {
-    width: 44px;
+  /* the loading slab — the monolith's ghost, breathing while the
+     chain is checked. A slab, never a spinner. */
+  .load-slab {
+    width: 26px;
     height: 44px;
-    border-radius: 50%;
-    border: 2px solid var(--line);
-    border-top-color: var(--proof);
-    animation: ring-turn 1s linear infinite;
+    border-radius: 3px;
+    background: linear-gradient(160deg, #161d26, #04060a);
+    border: 1px solid var(--line-strong);
+    animation: slab-breathe 1.6s ease-in-out infinite;
   }
 
-  @keyframes ring-turn {
-    to { transform: rotate(360deg); }
+  @keyframes slab-breathe {
+    0%, 100% { opacity: 0.4; box-shadow: none; }
+    50% {
+      opacity: 1;
+      box-shadow: 0 0 16px rgba(74, 239, 247, 0.25);
+    }
   }
 
   /* ── the honest miss ─────────────────────────────────────────────── */
@@ -546,84 +572,150 @@
     justify-content: center;
   }
 
-  .seal-ring {
+  /* ── THE OBSIDIAN MONOLITH — this page's signature ───────────────── */
+  .monolith {
     width: 190px;
-    height: 190px;
+    height: 194px;
     flex: none;
+    overflow: visible;
   }
 
-  .ring-track {
-    fill: none;
-    stroke: var(--line);
-    stroke-width: 3;
+  .mono-shadow {
+    fill: #000;
+    opacity: 0.55;
   }
 
-  /* THE SEAL RING — the fill is a discrete third per passing check.
-     A failing receipt shows a partial ring and burnt spokes; the ring
-     never smooths over a failure with a gradient of forgiveness. */
-  .ring-fill {
-    fill: none;
+  /* the slab — obsidian gradient face, faint bevels. When every check
+     passes the face takes a thin sapphire rim-light: the monument
+     glows only when it earns it. */
+  .slab-face {
+    fill: url(#obsidian-face);
+    stroke: var(--line-strong);
+    stroke-width: 1.2;
+    transition: stroke 0.6s ease, filter 0.6s ease;
+  }
+
+  .slab.all-pass .slab-face {
+    stroke: rgba(74, 239, 247, 0.55);
+    filter: drop-shadow(0 0 10px rgba(74, 239, 247, 0.18));
+  }
+
+  .slab-bevel {
+    stroke: rgba(232, 236, 241, 0.14);
+    stroke-width: 1;
+  }
+
+  .slab-bevel.left {
+    stroke: rgba(232, 236, 241, 0.06);
+  }
+
+  /* the tremor — one short shudder as the crack lands */
+  .slab.cracked {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: slab-tremor 0.6s ease 0.5s both;
+  }
+
+  @keyframes slab-tremor {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-1.6px); }
+    55% { transform: translateX(1.2px); }
+    80% { transform: translateX(-0.6px); }
+  }
+
+  /* the runes — carved faint, igniting in sequence. A passing rune
+     lights sapphire; a failing one burns alert-red. The ignite is
+     staggered by --rune-i so the checks read top to bottom, in the
+     order the verifier runs them. */
+  .rune {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .rune-carve {
+    fill: rgba(232, 236, 241, 0.03);
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    opacity: 0.3;
+    animation: rune-ignite 0.55s ease
+      calc(0.35s + var(--rune-i) * 0.45s) both;
+  }
+
+  .rune-glyph {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    fill: var(--ink-faint);
+    opacity: 0.3;
+    animation: rune-ignite 0.55s ease
+      calc(0.35s + var(--rune-i) * 0.45s) both;
+  }
+
+  @keyframes rune-ignite {
+    0% { opacity: 0.1; transform: scale(0.8); }
+    60% { opacity: 1; transform: scale(1.12); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .rune-ok .rune-carve {
     stroke: var(--intel);
-    stroke-width: 5;
-    stroke-linecap: round;
-    transform: rotate(-90deg);
-    transform-origin: 100px 100px;
-    transition: stroke-dashoffset 1s cubic-bezier(0.3, 0.9, 0.3, 1);
     filter: drop-shadow(0 0 6px var(--intel-glow));
   }
 
-  .ring-fill.burned {
-    stroke: var(--alert);
-    filter: drop-shadow(0 0 6px rgba(255, 77, 94, 0.4));
-  }
-
-  .spoke {
-    stroke: var(--line-strong);
-    stroke-width: 1.5;
-    stroke-dasharray: 3 4;
-  }
-
-  .spoke-ok {
-    stroke: var(--intel);
-    stroke-dasharray: none;
-    filter: drop-shadow(0 0 3px var(--intel-glow));
-  }
-
-  .spoke-bad {
-    stroke: var(--alert);
-    stroke-dasharray: none;
-    filter: drop-shadow(0 0 3px rgba(255, 77, 94, 0.5));
-  }
-
-  .pip {
-    fill: var(--bg-card);
-    stroke: var(--line-strong);
-    stroke-width: 1.5;
-  }
-
-  .pip-ok {
+  .rune-ok .rune-glyph {
     fill: var(--intel);
-    stroke: var(--intel);
     filter: drop-shadow(0 0 5px var(--intel-glow));
   }
 
-  .pip-bad {
-    fill: var(--alert);
+  .rune-bad .rune-carve {
     stroke: var(--alert);
+    filter: drop-shadow(0 0 6px rgba(255, 77, 94, 0.5));
+  }
+
+  .rune-bad .rune-glyph {
+    fill: var(--alert);
     filter: drop-shadow(0 0 5px rgba(255, 77, 94, 0.5));
   }
 
-  .hub-glyph {
-    font-family: var(--font-mono);
-    font-size: 26px;
-    fill: var(--ink);
+  /* the crack — the fissure draws itself down the slab, then the red
+     bleed follows into it and pulses, forever. The chain does not
+     delete; the stone records the correction. */
+  .crack {
+    fill: none;
+    stroke: #020304;
+    stroke-width: 3.4;
+    stroke-linejoin: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: crack-draw 0.8s cubic-bezier(0.5, 0, 0.6, 1) 0.4s forwards;
   }
 
-  .hub-label {
+  .crack-bleed {
+    fill: none;
+    stroke: var(--alert);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation:
+      crack-draw 0.8s cubic-bezier(0.5, 0, 0.6, 1) 0.55s forwards,
+      bleed-pulse 2.6s ease-in-out 1.6s infinite;
+    filter: drop-shadow(0 0 5px rgba(255, 77, 94, 0.6));
+  }
+
+  @keyframes crack-draw {
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes bleed-pulse {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+
+  .mono-count {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.18em;
     fill: var(--ink-dim);
   }
 
@@ -973,16 +1065,26 @@
     }
   }
 
-  /* ── reduced motion ──────────────────────────────────────────────── */
+  /* ── reduced motion: the monolith stands already-carved ──────────── */
   @media (prefers-reduced-motion: reduce) {
-    .load-ring,
+    .load-slab,
     .check-row,
-    .overturn {
+    .overturn,
+    .slab.cracked,
+    .rune-carve,
+    .rune-glyph {
       animation: none;
+      opacity: 1;
     }
 
-    .ring-fill {
-      transition: none;
+    .crack,
+    .crack-bleed {
+      animation: none;
+      stroke-dashoffset: 0;
+    }
+
+    .crack-bleed {
+      opacity: 0.9;
     }
   }
 
@@ -1004,10 +1106,15 @@
       display: none;
     }
 
-    .ring-fill,
-    .pip,
-    .spoke {
+    .rune-carve,
+    .rune-glyph,
+    .crack-bleed,
+    .slab-face {
       filter: none;
+    }
+
+    .crack-bleed {
+      stroke: #888;
     }
   }
 </style>

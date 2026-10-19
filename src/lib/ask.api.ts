@@ -7,21 +7,23 @@
 // session and stores live in ask.svelte.ts, the styling lives in the
 // screens. Three layers, three files, no overlap.
 //
-// WHAT THIS CLIENT TALKS TO (backend: src/harmos/api/v1/ask.py)
-//   POST /v1/ask                    — the verification pipeline
+// WHAT THIS CLIENT TALKS TO (backend: src/harmos/api/v1/ask.py —
+// paths verified against the live router, not the spec's shorthand)
+//   POST /v1/ask/query              — the verification pipeline
 //   GET  /v1/ask/history            — the herald's query ledger
-//   GET  /v1/ask/{query_id}         — one card, refetched by id
-//   POST /v1/ask/check              — check an answer pasted from elsewhere
-//   POST /v1/ask/{query_id}/feedback — thumb / repair accept / report
-//   POST /v1/ask/{query_id}/appeal  — open an appeal against a verdict
+//   GET  /v1/ask/query/{query_id}   — one card, refetched by id
+//   POST /v1/ask/check-answer       — check an answer from elsewhere
+//   POST /v1/ask/query/{query_id}/feedback — thumb / repair accept
+//   POST /v1/ask/query/{query_id}/appeal   — challenge the verdict
 //   GET  /v1/ask/appeals            — the herald's appeal docket
-//   POST /v1/ask/watch              — watchtower: alert me if this changes
-//   GET  /v1/ask/watches            — the herald's watch list
-//   POST /v1/ask/watches/{id}/close — retire a watch
-//   GET  /v1/verify/{receipt_id}    — the PUBLIC receipt (no auth)
-//   POST /v1/ask/{query_id}/receipt/visibility — publish / unpublish
-//   GET  /v1/ask/legend             — the served verdict + grade copy
-//   GET  /v1/ask/trust-stats        — public, aggregate, impersonal
+//   POST /v1/ask/query/{query_id}/watch    — alert me if this changes
+//   GET  /v1/ask/watchlist          — the herald's watch list
+//   DELETE /v1/ask/watch/{watch_id} — retire a watch
+//   POST /v1/ask/query/{query_id}/share    — visibility public/unlisted
+//   DELETE /v1/ask/query/{query_id}/share  — back to private
+//   GET  /v1/ask/verify/{receipt_id}       — the PUBLIC receipt
+//   GET  /v1/ask/meta/verdict-legend — the served verdict + grade copy
+//   GET  /v1/ask/stats/public       — public, aggregate, impersonal
 //   POST /v1/ask/telemetry          — the whitelisted event stream
 //
 // AUTH — THE THREE DOORS (mirrors the backend's ask_auth dependency)
@@ -41,7 +43,7 @@
 //   · Content-Type: application/json on every request, no exceptions.
 //   · Non-2xx → AskApiError with status + machine code + human detail.
 //   · A 200 text/html (dev-server SPA fallback) is REFUSED, not parsed.
-//   · Every mutating call is POST; every read is GET; nothing else.
+//   · Mutations are POST, retirements are DELETE, reads are GET.
 //   · Timeouts: the caller owns the AbortSignal; helpers below build
 //     them with sane budgets (8s query, 4s reads, 3s telemetry).
 //   · No response is ever cached in this file. The BACKEND owns the
@@ -235,6 +237,10 @@ export interface AskRepairCard {
 }
 
 /** The receipt stub the card carries — the full seal is at /verify. */
+/** Receipt visibility — the three honest states. `unlisted` verifies
+ *  by link but never appears on a public surface. */
+export type ReceiptVisibility = "private" | "unlisted" | "public";
+
 export interface AskReceiptStub {
   receipt_id: string;
   merkle_root: string;
@@ -244,6 +250,9 @@ export interface AskReceiptStub {
   prev_hash: string;
   created_at: number;
   is_public: boolean;
+  /** Present when the gateway serves the 3-state model; absent on
+   *  older payloads (derive from is_public). */
+  visibility?: ReceiptVisibility;
 }
 
 /** The cache badge — a served-from-cache card says so, with its age. */
@@ -498,7 +507,7 @@ export class AskApiClient {
   }
 
   private async request<T>(path: string, options: {
-    method?: "GET" | "POST";
+    method?: "GET" | "POST" | "DELETE";
     body?: unknown;
     signal?: AbortSignal;
     anonymous?: boolean;         // the verify page walks no door
@@ -557,7 +566,7 @@ export class AskApiClient {
 
   /** The pipeline. The one call the whole product hangs on. */
   ask(body: AskQueryBody, signal?: AbortSignal): Promise<AskCard> {
-    return this.request<AskCard>("/v1/ask", {
+    return this.request<AskCard>("/v1/ask/query", {
       method: "POST", body,
       signal: budgetSignal(ASK_TIMEOUTS.query_ms, signal),
     });
@@ -569,7 +578,7 @@ export class AskApiClient {
     answer: string;
     source_url?: string;
   }, signal?: AbortSignal): Promise<AskCard> {
-    return this.request<AskCard>("/v1/ask/check", {
+    return this.request<AskCard>("/v1/ask/check-answer", {
       method: "POST", body,
       signal: budgetSignal(ASK_TIMEOUTS.check_ms, signal),
     });
@@ -578,7 +587,7 @@ export class AskApiClient {
   /** One card by id — history row tap, refresh, share link landing. */
   getQuery(queryId: string, signal?: AbortSignal): Promise<AskCard> {
     return this.request<AskCard>(
-      `/v1/ask/${encodeURIComponent(queryId)}`, {
+      `/v1/ask/query/${encodeURIComponent(queryId)}`, {
         signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
       });
   }
@@ -597,7 +606,7 @@ export class AskApiClient {
   feedback(queryId: string, body: AskFeedbackBody,
            signal?: AbortSignal): Promise<AskFeedbackResult> {
     return this.request<AskFeedbackResult>(
-      `/v1/ask/${encodeURIComponent(queryId)}/feedback`, {
+      `/v1/ask/query/${encodeURIComponent(queryId)}/feedback`, {
         method: "POST", body,
         signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
       });
@@ -607,15 +616,15 @@ export class AskApiClient {
   appeal(queryId: string, body: AskAppealBody,
          signal?: AbortSignal): Promise<AskAppeal> {
     return this.request<AskAppeal>(
-      `/v1/ask/${encodeURIComponent(queryId)}/appeal`, {
+      `/v1/ask/query/${encodeURIComponent(queryId)}/appeal`, {
         method: "POST", body,
         signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
       });
   }
 
   /** The herald's appeal docket. */
-  appeals(signal?: AbortSignal): Promise<{ appeals: AskAppeal[] }> {
-    return this.request<{ appeals: AskAppeal[] }>("/v1/ask/appeals", {
+  appeals(signal?: AbortSignal): Promise<{ rows: AskAppeal[] }> {
+    return this.request<{ rows: AskAppeal[] }>("/v1/ask/appeals", {
       signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
     });
   }
@@ -624,15 +633,15 @@ export class AskApiClient {
   watch(queryId: string, body: AskWatchBody = {},
         signal?: AbortSignal): Promise<AskWatch> {
     return this.request<AskWatch>(
-      `/v1/ask/${encodeURIComponent(queryId)}/watch`, {
+      `/v1/ask/query/${encodeURIComponent(queryId)}/watch`, {
         method: "POST", body,
         signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
       });
   }
 
   /** The herald's watch list. */
-  watches(signal?: AbortSignal): Promise<{ watches: AskWatch[] }> {
-    return this.request<{ watches: AskWatch[] }>("/v1/ask/watches", {
+  watches(signal?: AbortSignal): Promise<{ rows: AskWatch[] }> {
+    return this.request<{ rows: AskWatch[] }>("/v1/ask/watchlist", {
       signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
     });
   }
@@ -641,19 +650,31 @@ export class AskApiClient {
   closeWatch(watchId: string,
              signal?: AbortSignal): Promise<AskAck> {
     return this.request<AskAck>(
-      `/v1/ask/watches/${encodeURIComponent(watchId)}/close`, {
-        method: "POST",
+      `/v1/ask/watch/${encodeURIComponent(watchId)}`, {
+        method: "DELETE",
         signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
       });
   }
 
-  /** Publish / unpublish the receipt. The verify page only shows what
-   *  the herald chose to publish — the default is PRIVATE. */
+  /** Set the receipt's visibility. The default is PRIVATE; UNLISTED
+   *  verifies by link without appearing on any public surface; PUBLIC
+   *  is eligible for public surfaces. PRIVATE is the DELETE — the
+   *  backend's unshare; the other two are the share POST. */
   setReceiptVisibility(queryId: string, isPublic: boolean,
+                       visibility?: ReceiptVisibility,
                        signal?: AbortSignal): Promise<AskAck> {
+    const vis = visibility ?? (isPublic ? "public" : "private");
+    if (vis === "private") {
+      return this.request<AskAck>(
+        `/v1/ask/query/${encodeURIComponent(queryId)}/share`, {
+          method: "DELETE",
+          signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
+        });
+    }
     return this.request<AskAck>(
-      `/v1/ask/${encodeURIComponent(queryId)}/receipt/visibility`, {
-        method: "POST", body: { is_public: isPublic },
+      `/v1/ask/query/${encodeURIComponent(queryId)}/share`, {
+        method: "POST",
+        body: { visibility: vis },
         signal: budgetSignal(ASK_TIMEOUTS.write_ms, signal),
       });
   }
@@ -663,7 +684,7 @@ export class AskApiClient {
   verifyReceipt(receiptId: string,
                 signal?: AbortSignal): Promise<PublicReceipt> {
     return this.request<PublicReceipt>(
-      `/v1/verify/${encodeURIComponent(receiptId)}`, {
+      `/v1/ask/verify/${encodeURIComponent(receiptId)}`, {
         anonymous: true,
         signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
       });
@@ -672,7 +693,7 @@ export class AskApiClient {
   /** The served legend — verdict + grade copy. The UI never hardcodes
    *  the doctrine's words; it serves what the backend serves. */
   legend(signal?: AbortSignal): Promise<AskLegend> {
-    return this.request<AskLegend>("/v1/ask/legend", {
+    return this.request<AskLegend>("/v1/ask/meta/verdict-legend", {
       anonymous: true,
       signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
     });
@@ -680,7 +701,7 @@ export class AskApiClient {
 
   /** Public, aggregate, impersonal trust stats — the landing strip. */
   trustStats(signal?: AbortSignal): Promise<AskTrustStats> {
-    return this.request<AskTrustStats>("/v1/ask/trust-stats", {
+    return this.request<AskTrustStats>("/v1/ask/stats/public", {
       anonymous: true,
       signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
     });
@@ -734,6 +755,7 @@ export const ASK_EVENTS = {
   HISTORY_OPENED: "history_opened",
   CHECK_ANSWER_USED: "check_answer_used",
   COPY_ANSWER: "copy_answer",
+  OFFLINE_CHIP_SEEN: "offline_chip_seen",
 } as const;
 
 export type AskTelemetryEvent =
@@ -796,7 +818,7 @@ export function normalizeVerdict(raw: unknown): AskVerdictCard {
     abstained: Boolean(o.abstained),
     abstain_reason: asStr(o.abstain_reason),
     escalation_note: asStr(o.escalation_note),
-    repair_wanted: Boolean(o.repair_wanted),
+    repair_wanted: Boolean(o.repair_wanted ?? o.repair_offered),
   };
 }
 
@@ -843,6 +865,9 @@ export function normalizeCard(raw: unknown): AskCard {
       prev_hash: asStr(receipt.prev_hash),
       created_at: asNum(receipt.created_at),
       is_public: Boolean(receipt.is_public),
+      visibility: (asStr(receipt.visibility) ||
+        (Boolean(receipt.is_public) ? "public" : "private")
+      ) as AskReceiptStub["visibility"],
     },
     cache: {
       hit: Boolean(cache.hit),
@@ -861,6 +886,7 @@ export function normalizeCard(raw: unknown): AskCard {
 export function normalizePublicReceipt(raw: unknown): PublicReceipt {
   const o = asObj(raw);
   const checks = asObj(o.checks);
+  const att = asObj(o.attestation);
   return {
     receipt_id: asStr(o.receipt_id),
     merkle_root: asStr(o.merkle_root),
@@ -868,18 +894,20 @@ export function normalizePublicReceipt(raw: unknown): PublicReceipt {
     answer_hash: asStr(o.answer_hash),
     evidence_root: asStr(o.evidence_root),
     prev_hash: asStr(o.prev_hash),
-    signature: asStr(o.signature),
-    signer: asStr(o.signer),
-    created_at: asNum(o.created_at),
+    signature: asStr(o.signature) || asStr(att.public_key),
+    signer: asStr(o.signer) || asStr(att.algorithm, "ML-DSA-87"),
+    created_at: asNum(o.created_at) || asNum(o.signed_at),
     verdict_state: asStr(o.verdict_state, "unknown") as VerdictState,
     domain: asStr(o.domain, "general") as AskDomain,
     checks: {
       signature_valid: Boolean(checks.signature_valid),
-      chain_link_valid: Boolean(checks.chain_link_valid),
-      evidence_root_valid: Boolean(checks.evidence_root_valid),
+      chain_link_valid: Boolean(checks.chain_link_valid ??
+        checks.chain_linkage_intact),
+      evidence_root_valid: Boolean(checks.evidence_root_valid ??
+        checks.merkle_root_recomputes),
     },
-    overturned: Boolean(o.overturned),
-    overturn_note: asStr(o.overturn_note),
+    overturned: Boolean(o.overturned) || Boolean(asStr(o.appeal_note)),
+    overturn_note: asStr(o.overturn_note) || asStr(o.appeal_note),
   };
 }
 
@@ -981,21 +1009,21 @@ export async function copyText(text: string): Promise<boolean> {
 // ─────────────────────────────────────────────────────────────────────
 
 export const ASK_ROUTES = {
-  ask: { method: "POST", path: "/v1/ask" },
-  check: { method: "POST", path: "/v1/ask/check" },
+  ask: { method: "POST", path: "/v1/ask/query" },
+  check: { method: "POST", path: "/v1/ask/check-answer" },
   history: { method: "GET", path: "/v1/ask/history" },
-  query: { method: "GET", path: "/v1/ask/:query_id" },
-  feedback: { method: "POST", path: "/v1/ask/:query_id/feedback" },
-  appeal: { method: "POST", path: "/v1/ask/:query_id/appeal" },
+  query: { method: "GET", path: "/v1/ask/query/:query_id" },
+  feedback: { method: "POST", path: "/v1/ask/query/:query_id/feedback" },
+  appeal: { method: "POST", path: "/v1/ask/query/:query_id/appeal" },
   appeals: { method: "GET", path: "/v1/ask/appeals" },
-  watch: { method: "POST", path: "/v1/ask/:query_id/watch" },
-  watches: { method: "GET", path: "/v1/ask/watches" },
-  watchClose: { method: "POST", path: "/v1/ask/watches/:watch_id/close" },
-  visibility: { method: "POST",
-    path: "/v1/ask/:query_id/receipt/visibility" },
-  verify: { method: "GET", path: "/v1/verify/:receipt_id" },
-  legend: { method: "GET", path: "/v1/ask/legend" },
-  trustStats: { method: "GET", path: "/v1/ask/trust-stats" },
+  watch: { method: "POST", path: "/v1/ask/query/:query_id/watch" },
+  watches: { method: "GET", path: "/v1/ask/watchlist" },
+  watchClose: { method: "DELETE", path: "/v1/ask/watch/:watch_id" },
+  share: { method: "POST", path: "/v1/ask/query/:query_id/share" },
+  unshare: { method: "DELETE", path: "/v1/ask/query/:query_id/share" },
+  verify: { method: "GET", path: "/v1/ask/verify/:receipt_id" },
+  legend: { method: "GET", path: "/v1/ask/meta/verdict-legend" },
+  trustStats: { method: "GET", path: "/v1/ask/stats/public" },
   telemetry: { method: "POST", path: "/v1/ask/telemetry" },
 } as const;
 

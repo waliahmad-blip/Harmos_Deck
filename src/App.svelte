@@ -38,8 +38,9 @@
   import Codex from "./routes/Codex.svelte";
   import AskHome from "./routes/ask/AskHome.svelte";
   import PublicReceipt from "./routes/ask/PublicReceipt.svelte";
+  import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
-  import { route, go } from "./lib/router.svelte";
+  import { route } from "./lib/router.svelte";
   import { readTrust } from "./lib/trustGate";
 
   // Observer mode = the deck is open to the eyes, closed to the hands.
@@ -47,16 +48,10 @@
   // never to open access.
   const isObserver = $derived(!gate.unlocked && gate.phase !== "story");
 
-  // LANE 2 GATE — /ask opens only for unlocked sessions. An observer who
-  // types the URL is walked back to the threshold and shown the lock.
-  // /verify/:id stays public on purpose: a receipt must verify for anyone,
-  // anywhere — gating it would break the public-receipt doctrine.
-  $effect(() => {
-    if (route.path === "/ask" && !gate.unlocked && gate.phase !== "story") {
-      gate.lockOpen = true;
-      go("/");
-    }
-  });
+  // LANE 2 DOCTRINE (phase 24 audit — public-door ruling): /ask is the
+  // consumer funnel — anonymous first-class, no lock, no boot wall.
+  // /verify/:id stays public: a receipt must verify for anyone, anywhere.
+  // Both render outside the deck shell, below.
 
   onMount(() => {
     // Returning sovereign on a trusted device — skip story and observer
@@ -93,8 +88,14 @@
     if (route.path === "/bazar" || route.path.startsWith("/bazar/")) {
       return "bazar";
     }
-    if (route.path === "/ask") return "ask";
-    if (route.path.startsWith("/verify/")) return "verify";
+    // LANE 2: /ask and /ask/c/:id shared cards, /verify/:id receipts —
+    // routed here, rendered outside the deck shell below.
+    if (route.path === "/ask" || route.path.startsWith("/ask/")) {
+      return "ask";
+    }
+    if (route.path.startsWith("/verify/")) {
+      return "verify";
+    }
     switch (route.path) {
       case "/cockpit":  return "cockpit";
       case "/auth":     return "auth";
@@ -118,9 +119,34 @@
       default:          return "landing";
     }
   });
+
+  // Lane 2 path params — the hash arrives raw; segments are encoded.
+  const verifyId = $derived(
+    route.path.startsWith("/verify/")
+      ? decodeURIComponent(route.path.split("/")[2] ?? "")
+      : "");
+  const askCardId = $derived(
+    route.path.startsWith("/ask/c/")
+      ? decodeURIComponent(route.path.split("/")[3] ?? "")
+      : "");
+
+  // A shared-card link opens the card straight into the ask store —
+  // the same door the history rail's rows use.
+  $effect(() => {
+    if (page === "ask" && askCardId) void loadQuery(askCardId);
+  });
 </script>
 
-{#if !gate.unlocked && gate.phase === "story"}
+{#if page === "ask"}
+  <!-- LANE 2 — the consumer plane: no deck chrome, no observer gate,
+       no boot wall. {#key} restarts the screen per shared-card id. -->
+  {#key askCardId}
+    <AskHome />
+  {/key}
+{:else if page === "verify"}
+  <!-- the public proof page — clean by design, even on a first visit -->
+  <PublicReceipt receiptId={verifyId} />
+{:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
   </div>
@@ -168,10 +194,6 @@
       <BazarApp />
     {:else if page === "codex"}
       <Codex />
-    {:else if page === "ask"}
-      <AskHome />
-    {:else if page === "verify"}
-      <PublicReceipt receiptId={route.path.split("/")[2] ?? ""} />
     {/if}
   </div>
 
@@ -192,11 +214,15 @@
   <!-- ASK HARMOS — sovereign agent dock. Mounted OUTSIDE .app-shell so
        the observer gatekeeper never intercepts it: talking to HARMOS is
        the demo, not a locked action. Honest LIVE/OFFLINE badge; the
-       widget refuses to fake answers when the local model is down. -->
-  <HarmosAgent />
+       widget refuses to fake answers when the local model is down.
+       Lane 2 pages are the consumer agent themselves — the deck dock
+       does not follow the user there. -->
+  {#if page !== "ask" && page !== "verify"}
+    <HarmosAgent />
+  {/if}
 
 <svelte:head>
-  <title>HARMOS Q-Deck</title>
+  <title>{page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : "HARMOS Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
