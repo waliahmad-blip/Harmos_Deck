@@ -164,7 +164,7 @@
     if (!link.lastProbe) void probeGateway();
     const reduced = typeof matchMedia !== "undefined"
       && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!reduced) curtain = true;
+    if (!reduced) { curtain = true; setTimeout(() => { curtain = false; }, 1800); }
     void tick().then(measureThread);
     const onResize = () => measureThread();
     window.addEventListener("resize", onResize);
@@ -321,10 +321,10 @@
   .curtain-half.left::after { right: 0; }
   .curtain-half.right::after { left: 0; }
   .curtain-half.left {
-    animation: curtain-part-l var(--silk-4) var(--silk-in-out) 120ms forwards;
+    animation: curtain-part-l var(--silk-4, .9s) var(--silk-in-out, cubic-bezier(.83, 0, .17, 1)) 120ms forwards;
   }
   .curtain-half.right {
-    animation: curtain-part-r var(--silk-4) var(--silk-in-out) 120ms forwards;
+    animation: curtain-part-r var(--silk-4, .9s) var(--silk-in-out, cubic-bezier(.83, 0, .17, 1)) 120ms forwards;
   }
   @keyframes curtain-part-l {
     0% { transform: translateX(0); }
