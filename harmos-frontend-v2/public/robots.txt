@@ -1,0 +1,29 @@
+# ═══════════════════════════════════════════════
+# HARMOS Q-DECK — robots policy
+# Zero-trust gateway, open front door: every
+# legitimate crawler is welcome at the deck.
+# ═══════════════════════════════════════════════
+
+User-agent: *
+Allow: /
+
+# AI & answer-engine crawlers — explicitly welcome
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://harmos.ai/sitemap.xml

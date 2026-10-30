@@ -1,0 +1,56 @@
+{
+  "info": {
+    "name": "Harmos AI — Sovereign Verification Gateway",
+    "description": "Zero-Trust Execution Verification & Post-Quantum Receipt Gateway for Autonomous AI Agents (USPTO #63/915,788)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://127.0.0.1:8002" }],
+  "item": [
+    {
+      "name": "Conclave",
+      "item": [
+        { "name": "Evaluate Tool Call", "request": { "method": "POST", "url": "{{baseUrl}}/v1/conclave/evaluate", "body": { "mode": "raw", "raw": "{\"agent_id\":\"agent_finance_01\",\"tool_name\":\"issue_refund\",\"parameters\":{\"order_id\":\"8812\",\"amount\":24.00}}" }, "header": [{ "key": "Content-Type", "value": "application/json" }] } },
+        { "name": "Get Receipts", "request": { "method": "GET", "url": "{{baseUrl}}/v1/receipts?limit=50" } },
+        { "name": "Verify Receipt", "request": { "method": "POST", "url": "{{baseUrl}}/v1/receipts/verify" } }
+      ]
+    },
+    {
+      "name": "Synod",
+      "item": [
+        { "name": "Deliberate", "request": { "method": "POST", "url": "{{baseUrl}}/v1/synod/deliberate", "body": { "mode": "raw", "raw": "{\"agent_id\":\"agent_finance_01\",\"tool_name\":\"process_payment\",\"parameters\":{\"amount\":45.0}}" } } }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "Login", "request": { "method": "POST", "url": "{{baseUrl}}/v1/auth/login", "body": { "mode": "raw", "raw": "{\"email\":\"admin@harmos.ai\",\"password\":\"HarmosSecure2026!\"}" } } }
+      ]
+    },
+    {
+      "name": "Fleet",
+      "item": [
+        { "name": "Get Status", "request": { "method": "GET", "url": "{{baseUrl}}/v1/fleet/status" } },
+        { "name": "Set Containment", "request": { "method": "POST", "url": "{{baseUrl}}/v1/fleet/containment", "body": { "mode": "raw", "raw": "{\"contained\":true,\"reason\":\"DEFCON 1 drill\"}" } } }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        { "name": "Get Usage", "request": { "method": "GET", "url": "{{baseUrl}}/v1/billing/usage" } },
+        { "name": "Get Plans", "request": { "method": "GET", "url": "{{baseUrl}}/v1/billing/plans" } }
+      ]
+    },
+    {
+      "name": "Studio",
+      "item": [
+        { "name": "Get Agents", "request": { "method": "GET", "url": "{{baseUrl}}/v1/studio/agents" } }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/healthz" } }
+      ]
+    }
+  ]
+}

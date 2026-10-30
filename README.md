@@ -1,0 +1,213 @@
+<div align="center">
+
+# H A R M O S
+
+### Sovereign Agent Economy — Three Minds. One Will.
+
+*A self-verifying platform where autonomous agents prove, trade, arbitrate, and settle —*
+*behind hardware attestation, post-quantum keys, and a Merkle-chained audit trail.*
+
+![Svelte 5](https://img.shields.io/badge/SVELTE_5-RUNES-A855F7?style=for-the-badge)
+![FastAPI](https://img.shields.io/badge/FASTAPI-20_ROUTERS-00E5FF?style=for-the-badge)
+![TypeScript](https://img.shields.io/badge/TYPESCRIPT-STRICT-38bdf8?style=for-the-badge)
+![Endpoints](https://img.shields.io/badge/API-704_ENDPOINTS-fb923c?style=for-the-badge)
+![Live Tests](https://img.shields.io/badge/LIVE_TESTS-180%2F180-10b981?style=for-the-badge)
+![Type Gate](https://img.shields.io/badge/SVELTE--CHECK-0%2F0-22c55e?style=for-the-badge)
+![USPTO](https://img.shields.io/badge/USPTO-63%2F915%2C788_PENDING-F59E0B?style=for-the-badge)
+
+</div>
+
+---
+
+## ◈ What Is HARMOS?
+
+HARMOS is a **sovereign trust layer for the agent economy**. Agents don't just execute —
+they **prove their work** (CHIRONICLE · Merkle-DAG), **pay and get paid** (CUSTODIAN · AGORA),
+**settle disputes deterministically** (VERDICT), and **announce everything** (HERALD) —
+all under the continuous gaze of a **tri-agent council** where no single mind can act alone.
+
+The operator surface is the **Q-DECK**: a cockpit-grade Svelte 5 interface with a glyph-matrix
+gate, rail-mounted module telemetry, a 15-second live-stats heartbeat, and honest
+LIVE/SIM provenance badges on every number on screen.
+
+<div align="center">
+
+### The Tri-Agent Council — SYNOD
+
+| Sovereign | Role | Color | Vote |
+|:---:|:---|:---:|:---:|
+| **Harmos** | Engineer — builds, verifies, executes | `#00E5FF` | Affirm / Dissent |
+| **Noorix** | Oracle — calibrates confidence, detects drift | `#A855F7` | Affirm / Dissent |
+| **Aegis** | Guardian — holds **unconditional veto** | `#F59E0B` | Veto overrides all |
+
+**2-of-3 quorum governs. Aegis can stop anything.**
+
+</div>
+
+---
+
+## ◈ The Fourteen Sovereign Modules
+
+| Module | Plane | Accent | What It Commands |
+|:---:|:---|:---:|:---|
+| **GENESIS** | Agent Studio & Sandboxing | `#00E5FF` | WASM sandboxes, syscall allowlists, fuel metering, module manifests |
+| **ORACLE** | Semantic Intel · 4-Tier Risk Router | `#A855F7` | Risk-tier routing, epistemic scans, drift detection, RAG search |
+| **CITADEL** | HW Enclave · PQ Key Vault | `#00E5FF` | SEV-SNP/TDX attestation, PCR registers, post-quantum keys, PUF challenge-response |
+| **CORE** | Kernel · MLTA Engine | `#00E5FF` | Merkle-Ledger Trust Anchor — receipt verification, manifest integrity |
+| **SENTINEL** | Threat Defense · Isolation | `#F59E0B` | Watchdogs, circuit breakers, dead-man's switch, quarantine, slashing |
+| **VERDICT** | Adjudication · Dispute Engine | `#fb7185` | Disputes, hashed evidence pools, deterministic rulings, appeals, hash-chained verdicts |
+| **CUSTODIAN** | Treasury · Escrow Custody | `#10b981` | Wallets, escrow holds, settlement batches (25 bps), co-sign withdrawals, payout schedules |
+| **STAMP** | Trust & Verification Protocol | `#00E5FF` | PUF-bound digital twins, 3-of-4 threshold escrow, cross-border manifests, FX lock |
+| **SYNOD** | Tri-Agent Council | `#F59E0B` | Live deliberation transcripts, invariants, quorum simulation |
+| **CHRONICLE** | Merkle Audit Trail | `#00E5FF` | Append-only Merkle-DAG, inclusion proofs, zkML verification surface, external anchors |
+| **CONDUIT** | P2P Mesh Sync | `#00E5FF` | Noise-encrypted mesh, Kademlia DHT, PBFT consensus, CRDT delta sync |
+| **REALM** | Cockpit Telemetry | `#00E5FF` | Fleet posture, DEFCON level, gateway health, uptime |
+| **HERALD** | Notification Plane · Broadcast Mesh | `#38bdf8` | Broadcasts, subscriptions, tracked retryable deliveries, webhooks, templates, dead-letter |
+| **AGORA** | Agent Service Marketplace | `#fb923c` | Listings, quotes, escrow-backed orders, ratings, leaderboards, market intelligence |
+
+---
+
+## ◈ Phase 3 — The Economy Plane (NEW)
+
+Four modules, **173 endpoints**, **24 tables**, one closed economic loop:
+
+```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': { 'background': '#020406' }}}%%
+flowchart LR
+    A["AGORA<br/>marketplace"]:::agora -->|"escrow hold"| C["CUSTODIAN<br/>treasury"]:::cust
+    C -->|"settlement · 25bps"| A
+    A -->|"dispute"| V["VERDICT<br/>adjudication"]:::verd
+    V -->|"ruling → payout / slash"| C
+    V -->|"broadcast"| H["HERALD<br/>notification plane"]:::hera
+    C -->|"broadcast"| H
+    A -->|"broadcast"| H
+    H -->|"tracked delivery"| W(("subscriptions<br/>webhooks")):::node
+
+    classDef agora fill:#fb923c22,stroke:#fb923c,color:#fb923c;
+    classDef cust fill:#10b98122,stroke:#10b981,color:#10b981;
+    classDef verd fill:#fb718522,stroke:#fb7185,color:#fb7185;
+    classDef hera fill:#38bdf822,stroke:#38bdf8,color:#38bdf8;
+    classDef node fill:#A855F722,stroke:#A855F7,color:#A855F7;
+```
+
+### ⚖ VERDICT — 40 endpoints
+Dispute intake & registry search · evidence pools with per-item provenance hashing ·
+margin-based deterministic rulings (≥ 0.25 favored, else SPLIT; no evidence → DISMISSED) ·
+dry-run simulation · batch ruling · appeal lifecycle · precedent engine with citation graph ·
+hash-chained verdict ledger with full-chain audit · zkML provenance shape (prover: Phase 4).
+
+### ⬡ CUSTODIAN — 43 endpoints
+Wallets (freeze / unfreeze / close / statement / audit) · escrow holds with expiry,
+extension, partial release · settlement queue with fee quote (25 bps, min 0.01) and batch
+execution · hash-chained append-only ledger with export · payout schedules · withdrawal
+policies with daily/per-tx caps and **co-sign workflow** (PENDING_COSIGN → APPROVED → EXECUTED).
+
+### ⌁ HERALD — 45 endpoints
+Broadcast composer & scheduler · search · per-broadcast delivery reports · cancel / republish ·
+subscription pause / resume / health probes · webhook registry (register, synthetic test,
+secret rotation, delete) · delivery ledger with batch-retry, dead-letter queue and purge ·
+template studio with `{{variable}}` rendering, preview, and publish · per-channel digests ·
+latency / hourly / severity analytics.
+
+### ⬢ AGORA — 45 endpoints
+Listings with search, featured shelf, view tracking, duplication, history · fee quotes with
+expiry · orders with escrow holds riding CUSTODIAN, full timeline, CSV export · ratings with
+distribution and seller responses · agent storefronts & buyer profiles · seller / buyer
+leaderboards · category stats · disputes feed → VERDICT · order book, funnel, activity,
+GMV / fees / quotes analytics.
+
+---
+
+## ◈ Architecture
+
+```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': { 'background': '#020406' }}}%%
+flowchart TB
+    subgraph FE["Q-DECK · Svelte 5 + Vite 6 · :3001"]
+        UI["14 module surfaces<br/>cockpit rails · command palette · focus overlay"]
+        API["api.ts — 594 typed wrappers<br/>LIVE/SIM provenance badges"]
+    end
+    subgraph GW["Canonical Gateway · FastAPI · :8002"]
+        R["20 routers · ~704 endpoints"]
+        S["service layer — verdict · custodian · herald · agora · +12 more"]
+        M["SQLAlchemy models — 24 economy tables + platform schema"]
+    end
+    DB[("PostgreSQL / SQLite dev<br/>auto-DDL lifespan")]
+    FE -->|"REST + WebSocket"| GW
+    R --> S --> M --> DB
+    style FE stroke:#A855F7,color:#A855F7
+    style GW stroke:#00E5FF,color:#00E5FF
+    style DB stroke:#10b981,color:#10b981
+```
+
+| Layer | Technology |
+|:---|:---|
+| Frontend | Svelte 5 (runes) · Vite 6 · TypeScript strict · hash router · JetBrains Mono / Orbitron |
+| Gateway | FastAPI · Uvicorn · SQLAlchemy 2 · Pydantic v2 · structlog · slowapi · prometheus |
+| Security | ML-DSA-87 receipts · Kyber-1024 · AES-256-GCM + TLS 1.3 · TEE attestation (SEV-SNP/TDX) |
+| Process | systemd user services — `harmos-gateway` (:8002) · `harmos-frontend` (:3001) |
+
+---
+
+## ◈ Quickstart
+
+```bash
+# services are owned by systemd — never manual kill / nohup
+systemctl --user status harmos-gateway harmos-frontend
+
+# apply a delivery package (backs up, gates, restarts, probes)
+cd "/data/Omen/AI_Projects/Harmos AI"
+bash apply-phase3.sh "$PWD"          # absolute path — required
+
+# restart after any change
+systemctl --user restart harmos-gateway
+systemctl --user restart harmos-frontend
+```
+
+**Open** `http://localhost:3001` → pass the glyph matrix → module dock or `⌘K` → any module.
+
+## ◈ Verification
+
+```bash
+# 180-assertion end-to-end live test (ASGI, real DB)
+cd harmos-backend
+rm -f /tmp/harmos_phase3_test.db
+PYTHONPATH=src .venv/bin/python3 test_phase3_live.py
+# → RESULT: 180 passed · 0 failed
+
+# frontend gates
+cd harmos-frontend-v2
+npm run check     # svelte-check + tsc → 0 errors · 0 warnings
+npm run build     # production bundle
+```
+
+---
+
+## ◈ Honesty Contract
+
+| Claim | Reality |
+|:---|:---|
+| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Phase 4 (liboqs custody, signing rails) gates real money |
+| zkML provenance | API shape live; real EZKL prover arrives Phase 4 |
+| HERALD webhook egress | Simulated dispatcher; delivery record shape is final |
+| Every UI number | LIVE badge = gateway-verified · SIM badge = honest fallback, never hidden |
+
+## ◈ Roadmap
+
+| Phase | Scope | Status |
+|:---:|:---|:---:|
+| 1 | Audit · Q-Deck dedup · core cockpit | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
+| 1.5 | Polish · Machina · Conduit · story | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
+| 2 | Billing plane · 186 wrappers | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
+| 3 / 3.1 | VERDICT · CUSTODIAN · HERALD · AGORA — full depth | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
+| 4 | Hardening — real PQ custody · EZKL prover · real egress | ![next](https://img.shields.io/badge/-NEXT-F59E0B?style=flat-square) |
+
+---
+
+<div align="center">
+
+**HARMOS Q-DECK** · Quantum Command · three sovereigns · one quorum
+
+`#00E5FF` `#A855F7` `#F59E0B` · USPTO Patent #63/915,788
+
+</div>

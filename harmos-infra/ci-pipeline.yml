@@ -1,0 +1,66 @@
+name: Harmos AI — Sovereign Verification CI/CD
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend-test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: harmos, POSTGRES_PASSWORD: harmos, POSTGRES_DB: harmos_test }
+        ports: ["5432:5432"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ".[dev]"
+        working-directory: harmos-backend
+      - run: pytest tests/ -v
+        working-directory: harmos-backend
+        env:
+          DATABASE_URL: postgresql+asyncpg://harmos:harmos@localhost:5432/harmos_test
+          USE_SQLITE: false
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+        working-directory: harmos-frontend
+      - run: npm run build
+        working-directory: harmos-frontend
+
+  sdk-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci && npm run build
+        working-directory: harmos-sdk
+
+  docker:
+    needs: [backend-test, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t harmos-backend:${{ github.sha }} harmos-backend/
+
+  load-test:
+    needs: [docker]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d
+        working-directory: harmos-backend
+      - uses: grafana/k6-action@v0.3
+        with:
+          filename: harmos-infra/k6/load-test.js
+      - run: docker compose down
+        working-directory: harmos-backend

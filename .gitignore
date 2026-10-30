@@ -1,0 +1,85 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/          # Python packaging lib/ at repo ROOT ONLY — never src/lib
+/lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments & secrets
+venv/
+env/
+ENV/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+id_rsa*
+id_ed25519*
+secrets.json
+credentials.json
+
+# SQLite databases & runtime persistence
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.sqlite-journal
+apps/gateway/harmos.db
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / Web dependencies (if generated)
+node_modules/
+.npm
+npm-debug.log*
+
+# OS Generated
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+src.backup-*/
+.venv/
+
+# Pre-baseline git histories (renamed at Phase A, kept on disk)
+.git.pre-baseline
+
+# Runtime artifacts, archives, and stray env files
+harmos.db.*
+*.log
+*.tar.gz
+*.enc
+*.zip
+backups/phase*/
+keys/
+*.env

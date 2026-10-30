@@ -1,0 +1,53 @@
+replicaCount: 3
+
+image:
+  repository: harmos-backend
+  tag: "2.0.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8002
+
+ingress:
+  enabled: true
+  className: nginx
+  hosts:
+    - host: api.harmos.ai
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: harmos-tls
+      hosts:
+        - api.harmos.ai
+
+postgresql:
+  enabled: true
+  auth:
+    username: harmos
+    password: harmos
+    database: harmos
+
+redis:
+  enabled: true
+  architecture: standalone
+
+resources:
+  requests:
+    memory: "256Mi"
+    cpu: "250m"
+  limits:
+    memory: "512Mi"
+    cpu: "500m"
+
+autoscaling:
+  enabled: true
+  minReplicas: 3
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+env:
+  HARMOS_ENV: production
+  HARMOS_LOG_LEVEL: info
+  SECRET_KEY: "change-me-in-production"

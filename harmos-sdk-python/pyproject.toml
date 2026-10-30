@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "harmos-ai"
+version = "2.0.0"
+description = "Harmos AI Sovereign Verification Gateway — Python SDK (USPTO #63/915,788)"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "Wali Ahmad", email = "admin@harmos.ai"}]
+dependencies = ["httpx>=0.27.0,<1.0.0", "pydantic>=2.9.0,<3.0.0"]
+keywords = ["harmos", "ai-security", "post-quantum", "verification", "autonomous-agents"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
