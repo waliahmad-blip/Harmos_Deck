@@ -30,8 +30,9 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
+      - run: uv pip install --python .venv/bin/python mypy
       # Stage 0 records the count; gating from Stage 4
-      - run: uv run mypy src/harmos --ignore-missing-imports
+      - run: .venv/bin/python -m mypy src/harmos --ignore-missing-imports
         continue-on-error: true
 
   audit:
@@ -62,7 +63,7 @@ jobs:
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
       - run: .venv/bin/python -m alembic upgrade head
-          # F41: migration chain covers ~39 of 73 tables; models create the
+      # F41: migration chain covers ~39 of 73 tables; models create the
       # rest at runtime. Repair scheduled for Stage 4 per Ledger §5.
       - run: .venv/bin/python -m alembic check
         continue-on-error: true
@@ -80,7 +81,6 @@ jobs:
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
       - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
-      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
       # Stage 0 baseline — 13 suites were written against the simulation.
       # Gating from Stage 1, per Ledger §7 Part 12.
       - run: .venv/bin/python -m pytest tests/ test_phase3_live.py test_phase4a_live.py -q --tb=short
@@ -90,4 +90,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t harmos-backend:ci harmos-backend
+      - run: docker build -t harmos-backend:ci .
