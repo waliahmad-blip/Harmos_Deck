@@ -46,7 +46,7 @@ services:
       - DATABASE_URL=postgresql+asyncpg://harmos:harmos@postgres:5432/harmos
       - DATABASE_URL_SYNC=postgresql://harmos:harmos@postgres:5432/harmos
       - REDIS_URL=redis://redis:6379/0
-      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - SECRET_KEY=${SECRET_KEY:?SECRET_KEY must be set}
     depends_on:
       postgres:
         condition: service_healthy

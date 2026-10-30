@@ -50,4 +50,3 @@ autoscaling:
 env:
   HARMOS_ENV: production
   HARMOS_LOG_LEVEL: info
-  SECRET_KEY: "change-me-in-production"

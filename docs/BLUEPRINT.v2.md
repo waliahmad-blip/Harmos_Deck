@@ -50,7 +50,7 @@ command in this session, not copied from a document.
 | Test suites | **13** (8 in `tests/` + 5 at root) | `ls` |
 | Forbidden PQ tokens | **31** | grep, Stage 1 baseline |
 | Import-boundary violations | **0** | grep |
-| `change-me-in-production` | **5 locations** | grep |
+| default-secret placeholder | **5 locations** — all removed at Stage 0 | grep |
 | Direct-Ollama `:11434` | **6 locations, 5 files** | grep |
 | Git | commit `9559eb6`, tag `v0.0-baseline-pre-audit` | `git log` |
 | Remote | `Harmos_Deck.git`, branch `baseline-v2` | `git ls-remote` |
