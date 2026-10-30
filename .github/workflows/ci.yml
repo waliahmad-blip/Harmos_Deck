@@ -42,7 +42,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23 pip-audit
       - run: uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt
-          # F40: ecdsa 0.19.2 (PYSEC-2026-1325) and python-jose 3.5.0
+      # F40: ecdsa 0.19.2 (PYSEC-2026-1325) and python-jose 3.5.0
       # (PYSEC-2026-4298) have no fix version. python-jose is replaced
       # at Stage 1; until then these two IDs are accepted and recorded.
       - run: pip-audit -r /tmp/req.txt \
@@ -78,7 +78,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
-      - run: uv sync --frozen
+      - run: uv sync --frozen --no-dev
+      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
       - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
       # Stage 0 baseline — 13 suites were written against the simulation.
       # Gating from Stage 1, per Ledger §7 Part 12.
