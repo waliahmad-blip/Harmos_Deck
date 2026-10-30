@@ -19,7 +19,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
-      - run: uv run ruff check src/
+      - run: uv pip install --python .venv/bin/python ruff
+      - run: .venv/bin/python -m ruff check src/
 
   typecheck:
     runs-on: ubuntu-latest
@@ -55,8 +56,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
-      - run: uv run alembic upgrade head
-      - run: uv run alembic check
+      - run: .venv/bin/python -m alembic upgrade head
+      - run: .venv/bin/python -m alembic check
 
   test:
     runs-on: ubuntu-latest
@@ -70,9 +71,10 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen
+      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
       # Stage 0 baseline — 13 suites were written against the simulation.
       # Gating from Stage 1, per Ledger §7 Part 12.
-      - run: uv run pytest -q --tb=short
+      - run: .venv/bin/python -m pytest tests/ test_phase3_live.py test_phase4a_live.py -q --tb=short
         continue-on-error: true
 
   docker:

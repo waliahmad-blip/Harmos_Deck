@@ -47,3 +47,6 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/harmos"]
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]

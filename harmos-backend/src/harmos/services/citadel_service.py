@@ -507,11 +507,6 @@ class CitadelHealthTelemetry:
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
-        mr_signer = data[128:160]
-        isv_prod_id, isv_svn = struct.unpack_from("<HH", data, 256)
-        report_data = data[320:384]
-        return cls(cpu_svn, misc_select, attributes, mr_enclave, mr_signer, isv_prod_id, isv_svn, report_data)
-
 import ctypes
 from ctypes import wintypes
 import hashlib
@@ -1751,15 +1746,6 @@ def secure_zero_memory(target: Any) -> None:
     elif isinstance(target, list):
         for i in range(len(target)):
             target[i] = 0
-
-        u_cand = hashlib.shake_256(r_cand + pk[:32] + b"\x10").digest(1408)
-        v_cand = hashlib.shake_256(r_cand + m_cand + b"\x20").digest(160)
-        ct_cand = u_cand + v_cand
-
-        if hmac.compare_digest(ciphertext, ct_cand):
-            return k_cand
-        # Implicit rejection: pseudorandom fallback derived from z
-        return hashlib.sha3_256(z + ciphertext).digest()
 
 
 # ==============================================================================
