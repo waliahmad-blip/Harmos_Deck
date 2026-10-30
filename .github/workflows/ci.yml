@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main, stage0-foundation, stage1-real-pqc, stage2-zk-conservation, stage3-anchoring, stage4-hardening]
+  pull_request:
+    branches: [main]
+
+defaults:
+  run:
+    working-directory: harmos-backend
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23
+      - run: uv sync --frozen --no-dev
+      - run: uv run ruff check src/
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23
+      - run: uv sync --frozen --no-dev
+      # Stage 0 records the count; gating from Stage 4
+      - run: uv run mypy src/harmos --ignore-missing-imports
+        continue-on-error: true
+
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23 pip-audit
+      - run: uv export --frozen --no-dev --format requirements-txt > /tmp/req.txt
+      - run: pip-audit -r /tmp/req.txt
+
+  migrations:
+    runs-on: ubuntu-latest
+    env:
+      USE_SQLITE: "true"
+      SQLITE_PATH: /tmp/ci.db
+      SECRET_KEY: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23
+      - run: uv sync --frozen --no-dev
+      - run: uv run alembic upgrade head
+      - run: uv run alembic check
+
+  test:
+    runs-on: ubuntu-latest
+    env:
+      USE_SQLITE: "true"
+      SQLITE_PATH: /tmp/ci.db
+      SECRET_KEY: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23
+      - run: uv sync --frozen
+      # Stage 0 baseline — 13 suites were written against the simulation.
+      # Gating from Stage 1, per Ledger §7 Part 12.
+      - run: uv run pytest -q --tb=short
+        continue-on-error: true
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t harmos-backend:ci harmos-backend
