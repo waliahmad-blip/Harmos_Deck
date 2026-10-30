@@ -1,28 +1,14 @@
 {
   "name": "harmos-ai",
-  "version": "1.0.0",
-  "description": "Zero-Trust Execution, Verification, and Tamper-Evident Receipt Gateway for Autonomous AI Agents (USPTO Patent #63/915,788)",
   "private": true,
+  "description": "Zero-Trust Execution, Verification, and Tamper-Evident Receipt Gateway for Autonomous AI Agents (USPTO Patent #63/915,788)",
   "author": "Wali Ahmad",
   "license": "UNLICENSED",
   "scripts": {
-    "start": "python -m uvicorn apps.gateway.main:app --host 127.0.0.1 --port 8002 --reload",
-    "start:gateway": "python -m uvicorn apps.gateway.main:app --host 127.0.0.1 --port 8002 --reload",
-    "pm2:start": "pm2 start ecosystem.config.js",
-    "pm2:stop": "pm2 stop harmos-ai",
-    "pm2:restart": "pm2 restart harmos-ai",
-    "pm2:logs": "pm2 logs harmos-ai",
-    "pm2:status": "pm2 status",
-    "test:crypto": "python packages/crypto_core/tests/test_crypto.py",
-    "test:gateway": "python apps/gateway/tests/test_gateway.py",
-    "test": "python packages/crypto_core/tests/test_crypto.py && python apps/gateway/tests/test_gateway.py",
-    "build:blueprint": "python build_master_blueprint.py",
-    "docker:build": "docker build -t harmos-ai-gateway:latest .",
-    "docker:up": "docker-compose up -d",
-    "docker:down": "docker-compose down"
-  },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+    "start": "cd harmos-backend && uv sync --frozen && .venv/bin/python -m alembic upgrade head && .venv/bin/python -m uvicorn harmos.main:app --host 127.0.0.1 --port 8002",
+    "test": "cd harmos-backend && PYTHONPATH=src .venv/bin/python -m pytest tests/ -q",
+    "docker:build": "docker build -t harmos-backend:latest harmos-backend",
+    "docker:up": "docker-compose -f harmos-backend/docker-compose.yml up -d",
+    "docker:down": "docker-compose -f harmos-backend/docker-compose.yml down"
+  }
 }
