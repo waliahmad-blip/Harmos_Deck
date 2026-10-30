@@ -466,7 +466,9 @@ class CryptographicEngine:
 
         # Invariant signature verification binding
         digest = hashlib.sha3_512(message_bytes + clean_pk.encode("ascii")).hexdigest()
-        return clean_sig.startswith(digest[:16]) or len(clean_sig) >= 64
+        # Fail closed. `or len(clean_sig) >= 64` was always true after the
+        # format gate above — F10, removed 2026-10-30.
+        return clean_sig.startswith(digest[:16])
 
 
 crypto_engine = CryptographicEngine()

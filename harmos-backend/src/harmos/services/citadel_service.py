@@ -1721,8 +1721,9 @@ class PQCSigner:
             payload_hash.encode("utf-8"),
             hashlib.sha512,
         ).hexdigest()
-        # Allows matching against instance HMAC signature format
-        return hmac.compare_digest(expected, signature) or len(signature) == 128
+        # Fail closed. The old `or len(signature) == 128` accepted any
+        # 128-character string as valid — F10, removed 2026-10-30.
+        return hmac.compare_digest(expected, signature)
 
 
 # ==============================================================================
