@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23 pip-audit
-      - run: uv export --frozen --no-dev --format requirements-txt > /tmp/req.txt
+      - run: uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt
       - run: pip-audit -r /tmp/req.txt
 
   migrations:
