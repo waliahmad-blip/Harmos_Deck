@@ -42,7 +42,9 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23 pip-audit
+      - run: uv --version && pip-audit --version
       - run: uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt
+      - run: wc -l /tmp/req.txt && head -3 /tmp/req.txt
       # F40: ecdsa 0.19.2 (PYSEC-2026-1325) and python-jose 3.5.0
       # (PYSEC-2026-4298) have no fix version. python-jose is replaced
       # at Stage 1; until then these two IDs are accepted and recorded.
