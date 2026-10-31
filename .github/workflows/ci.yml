@@ -41,16 +41,29 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install uv==0.12.23 pip-audit
-      - run: uv --version && pip-audit --version
-      - run: uv export --frozen --no-dev --no-emit-project --format requirements-txt > /tmp/req.txt
-      - run: wc -l /tmp/req.txt && head -3 /tmp/req.txt
-      # F40: ecdsa 0.19.2 (PYSEC-2026-1325) and python-jose 3.5.0
-      # (PYSEC-2026-4298) have no fix version. python-jose is replaced
-      # at Stage 1; until then these two IDs are accepted and recorded.
-      - run: pip-audit -r /tmp/req.txt \
-          --ignore-vuln PYSEC-2026-1325 \
-          --ignore-vuln PYSEC-2026-4298
+      - name: Fingerprint
+        run: |
+          python --version && pip --version
+          git rev-parse HEAD
+          sha256sum pyproject.toml uv.lock
+          head -3 uv.lock
+      - name: Install tools (pinned, isolated)
+        run: |
+          python -m venv /tmp/auditenv
+          /tmp/auditenv/bin/pip install -q uv==0.12.23 pip-audit==2.10.1
+      - name: Export
+        run: |
+          /tmp/auditenv/bin/uv export --frozen --no-dev --no-emit-project \
+            --format requirements-txt > /tmp/req.txt
+          wc -l /tmp/req.txt && sha256sum /tmp/req.txt
+      - name: Audit
+        run: |
+          set -o pipefail
+          /tmp/auditenv/bin/pip-audit --verbose -r /tmp/req.txt \
+            --ignore-vuln PYSEC-2026-1325 \
+            --ignore-vuln PYSEC-2026-4298 \
+            --format json > /tmp/audit-report.json \
+            || { echo "--- AUDIT REPORT ---"; cat /tmp/audit-report.json; exit 1; }
 
   migrations:
     runs-on: ubuntu-latest
