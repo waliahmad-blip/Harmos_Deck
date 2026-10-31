@@ -12,9 +12,11 @@ disagree, the Ledger wins until amended by a dated decision entry (§16.10).
 
 ## 1. What HARMOS is
 
-HARMOS is a receipt system for the machine economy. An AI agent asks to act —
-pay, ship, deliver, transfer — and the system checks the request, seals it with
-a post-quantum signature, and chains it into a daily fingerprint. That
+HARMOS is a receipt system for the machine economy — the court, the notary, the
+escrow, and the receipt for transactions between AI agents and physical goods.
+An agent pays for compute; a container of roses crosses four borders and thirty
+organisations. Both produce the same thing: a receipt sealed with a
+post-quantum signature and chained into a daily fingerprint.That
 fingerprint is anchored into Bitcoin's public record, so the proof outlives the
 company. Anyone can verify any receipt, free, without an account, without
 asking us. We do not ask you to trust us; we ask you to check us.

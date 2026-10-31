@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """Harmos Ask — Pipeline Orchestrator + Cache + Receipt Seal (Phase 24).
 
-One file, one responsibility: move a question from the user's keyboard to
-a sealed Answer Card, honestly.
+Two surfaces, one doctrine: move a question from the user's keyboard to a
+sealed Answer Card honestly, and let any stranger re-prove the seal later.
 
-The flow, in order, with no silent paths:
+Surface one — the answer pipeline. The flow, in order, with no silent paths:
 
     validate → L0 guardrail → classify (domain + risk) → cache lookup
       → [hit: serve sealed verdict, count it, done]
@@ -13,32 +13,79 @@ The flow, in order, with no silent paths:
                → repair (if the verdict warrants) → seal receipt
                → store cache (if policy allows) → metrics → respond]
 
-Every terminal path — served, refused, cached, failed — writes exactly
-one metrics event and (for served paths) one sealed receipt. A query
-without a receipt is a query that never happened.
+Every terminal path — served, refused, cached, failed — writes exactly one
+metrics event and (for served paths) one sealed receipt. A query without a
+receipt is a query that never happened.
+
+Surface two — the public verification surface. A stranger enters a receipt
+id; the pipeline resolves it, verifies the ML-DSA-87 signature with the key
+embedded in the receipt itself, walks the binding path from leaf to root,
+and returns a verdict. The answer to a verification is itself sealed with
+the gateway's own key, so the answer is a receipt too. Both signatures are
+real: the one signer lives in harmos.lib.merkle, reads
+HARMOS_PQC_PRIVATE_KEY, and raises KeyNotConfiguredError when the key is
+absent. No seed literal, no fallback key, ever — an unsigned receipt is
+refused, never minted.
+
+What a verdict means — stated plainly, because a badge that overclaims is a
+lie in a status field:
+
+* VERIFIED means exactly this and nothing more: the receipt's signature
+  re-proves under its embedded public key, the binding path recomputes the
+  recorded root, and the chain link is intact. It certifies the seal —
+  provenance and integrity — never the truth of the answer inside it.
+* COMPROMISED means at least one of those re-proofs failed. The card names
+  which one; a receipt can fail its signature and still recompute its root.
+* The daily anchor is reported beside the verdict, never inside it: a
+  missing anchor is not a failed signature. It means the day is not yet
+  bound to an outside chain, and the card says so instead of inventing a
+  block height.
+* Cache hits still verify: a cached card carries the same seal it was
+  sealed with, its age on its face, and the same /verify math behind it.
+  The cache buys speed; it never buys a bypass.
 
 Failure doctrine: any dark seam (no model leg, dark search) produces an
-honest UNKNOWN / 502, never a fabricated answer, never a fabricated
-source, never a fabricated verdict. Same doctrine as the OTP seam, the
-upload seam, the proxy cascade: the system refuses to bluff.
+honest UNKNOWN / 502, never a fabricated answer, never a fabricated source,
+never a fabricated verdict. The system refuses to bluff.
+
+Quick proof that the pieces work without a database or a signing key:
+
+>>> MerklePathWalker().walk(
+...     question_hash="aa" * 32, answer_hash="bb" * 32,
+...     evidence_root="cc" * 32, prev_hash="",
+...     expected_root=receipt_root("aa" * 32, "bb" * 32, "cc" * 32, ""),
+... ).recomputes
+True
+>>> VerdictAssembler.combine_verdict(signature_valid=False, path_recomputes=True, chain_intact=True)
+'COMPROMISED'
+>>> SignatureVerifier().check(
+...     receipt_id="rcpt_demo", nonce="n1", question_hash="aa" * 32,
+...     merkle_root="bb" * 32, signature="00" * 4627, public_key="00" * 2592,
+... ).signature_valid
+False
 
 USPTO Patent #63/915,788
 """
 from __future__ import annotations
 
+import enum
+import hashlib
+import json
+import os
 import re
 import secrets
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Final, List, Mapping, Optional, Tuple
 
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.config import settings
 from harmos.database import AsyncSessionLocal
-from harmos.lib.merkle import PQCSigner
+from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt
 from harmos.models.ask import (
     AppealStatus, AskAppealModel, AskChannel, AskClaimModel, AskDomain,
@@ -67,6 +114,274 @@ from harmos.services.ask_verdict import (
 )
 from harmos.services.bazar_auth import _OwnedSession
 
+# Logging: structlog when present, the same call shape over stdlib otherwise.
+
+try:
+    import structlog
+
+    _log: Any = structlog.get_logger("harmos.ask")
+except ImportError:
+    import logging as _stdlib_logging
+
+    class _StdlibLog:
+        """Keyword-shaped logging over stdlib for installs without structlog."""
+
+        def __init__(self, name: str) -> None:
+            self._inner = _stdlib_logging.getLogger(name)
+
+        def _emit(self, level: int, event: str, fields: Dict[str, Any]) -> None:
+            if fields:
+                self._inner.log(level, "%s %s", event, fields)
+            else:
+                self._inner.log(level, "%s", event)
+
+        def debug(self, event: str, **fields: Any) -> None:
+            self._emit(_stdlib_logging.DEBUG, event, fields)
+
+        def info(self, event: str, **fields: Any) -> None:
+            self._emit(_stdlib_logging.INFO, event, fields)
+
+        def warning(self, event: str, **fields: Any) -> None:
+            self._emit(_stdlib_logging.WARNING, event, fields)
+
+        def error(self, event: str, **fields: Any) -> None:
+            self._emit(_stdlib_logging.ERROR, event, fields)
+
+    _log = _StdlibLog("harmos.ask")
+
+# Prometheus metrics, guarded so a scrape problem never takes a question
+# down with it. The DB calibration stream (write_metric, below) stays the
+# system of record; these counters are the ops dashboard's live pulse.
+
+try:
+    from prometheus_client import Counter as _PromCounter
+    from prometheus_client import Histogram as _PromHistogram
+except ImportError:
+    _PromCounter = None
+    _PromHistogram = None
+
+
+class _NullMetric:
+    """Inert stand-in when prometheus_client is absent."""
+
+    def labels(self, *args: Any, **kwargs: Any) -> _NullMetric:
+        return self
+
+    def inc(self, amount: float = 1.0) -> None:
+        return None
+
+    def observe(self, value: float) -> None:
+        return None
+
+
+def _counter(name: str, doc: str, labels: Tuple[str, ...]) -> Any:
+    if _PromCounter is None:
+        return _NullMetric()
+    try:
+        return _PromCounter(name, doc, labelnames=list(labels))
+    except ValueError:
+        # Already registered in this process by an earlier import.
+        return _NullMetric()
+
+
+def _histogram(name: str, doc: str, buckets: Tuple[float, ...]) -> Any:
+    if _PromHistogram is None:
+        return _NullMetric()
+    try:
+        return _PromHistogram(name, doc, buckets=list(buckets))
+    except ValueError:
+        return _NullMetric()
+
+
+def _record(counter: Any, **labels: str) -> None:
+    try:
+        counter.labels(**labels).inc()
+    except Exception:
+        return
+
+
+def _observe(histogram: Any, seconds: float) -> None:
+    try:
+        histogram.observe(seconds)
+    except Exception:
+        return
+
+
+_ASK_QUERIES = _counter(
+    "harmos_ask_queries_total",
+    "Ask queries by outcome",
+    ("outcome",),
+)
+
+_ASK_CACHE_HITS = _counter(
+    "harmos_ask_cache_hits_total",
+    "Sealed cache hits served, by domain",
+    ("domain",),
+)
+
+_ASK_VERIFICATIONS = _counter(
+    "harmos_ask_verifications_total",
+    "Public receipt verifications by outcome",
+    ("outcome",),
+)
+
+_ASK_REFUSALS = _counter(
+    "harmos_ask_refusals_total",
+    "Refusals by reason — every wall counts itself",
+    ("reason",),
+)
+
+_ASK_LATENCY = _histogram(
+    "harmos_ask_latency_seconds",
+    "End-to-end ask latency, from arrival to sealed card",
+    (0.005, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.5, 5.0, 10.0, 30.0),
+)
+
+
+def _refuse(reason: str) -> None:
+    """One refusal, one counter — the funnel's honesty tax."""
+    _record(_ASK_REFUSALS, reason=reason)
+
+
+# ==============================================================================
+# ERROR TAXONOMY — the pipeline's own failures, fail-closed everywhere
+# ==============================================================================
+
+class AskPipelineError(Exception):
+    """Root of every failure this module raises; message plus a details map."""
+
+    def __init__(self, message: str, **details: Any) -> None:
+        super().__init__(message)
+        self.message = message
+        self.details: Dict[str, Any] = dict(details)
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "error": type(self).__name__,
+            "message": self.message,
+            "details": self.details,
+        }
+
+
+class SignatureVerificationError(AskPipelineError):
+    """A receipt's ML-DSA-87 signature did not re-prove under its own key."""
+
+
+class MerklePathError(AskPipelineError):
+    """The binding path from leaf to root did not recompute the recorded root."""
+
+
+class AnchorMissingError(AskPipelineError):
+    """The daily fingerprint has no external anchor yet; strict paths refuse."""
+
+
+class ReceiptNotFoundError(AskPipelineError, AskNotFoundError):
+    """A receipt id that does not resolve — missing and private look identical."""
+
+    def __init__(self, message: str, **details: Any) -> None:
+        # Cooperative with the legacy plane: the ask router's existing
+        # ``except AskNotFoundError`` handlers keep catching this, while the
+        # details the router reads (receipt_id and friends) survive intact.
+        AskNotFoundError.__init__(self, message, **details)
+        self.message = message
+        self.details = dict(details)
+
+
+class RateLimitedError(AskPipelineError, AskRateError):
+    """The caller burned their window; retry after the stated seconds."""
+
+    def __init__(self, message: str, **details: Any) -> None:
+        AskRateError.__init__(self, message, **details)
+        self.message = message
+        self.details = dict(details)
+
+
+class PolicyViolationError(AskPipelineError, AskPolicyError):
+    """Policy refused the request; the message says which gate."""
+
+    def __init__(self, message: str, **details: Any) -> None:
+        AskPolicyError.__init__(self, message, **details)
+        self.message = message
+        self.details = dict(details)
+
+
+# ==============================================================================
+# CONSTANTS — sizes, domains, verdict vocabulary, evidence tiers
+# ==============================================================================
+
+PQC_SIGNING_KEY_ENV: Final[str] = "HARMOS_PQC_PRIVATE_KEY"
+
+SIGNATURE_HEX_LENGTH: Final[int] = 9254    # 4,627 bytes as hex
+PUBLIC_KEY_HEX_LENGTH: Final[int] = 5184   # 2,592 bytes as hex
+FINGERPRINT_HEX_LENGTH: Final[int] = 16
+
+# Domain separation. Every hash this module is free to change carries a
+# versioned tag ending in NUL; the two formulas pinned by the persisted
+# receipt format (receipt_root and the signature binding) are documented
+# at their definitions instead — changing those would orphan the ledger.
+DOMAIN_ANSWER_SEAL: Final[bytes] = b"harmos/ask/answer-seal/v1\x00"
+DOMAIN_DAILY_ROOT: Final[bytes] = b"harmos/ask/daily-root/v1\x00"
+DOMAIN_RECEIPT_HASH: Final[bytes] = b"harmos/ask/receipt-hash/v1\x00"
+
+SIG_CONTEXT_ANSWER_SEAL: Final[bytes] = b"harmos/ask/answer-seal/v1"
+
+# Evidence tiers, named once. Strong tiers carry a claim alone; T5 items
+# never enter the binding pool at all.
+STRONG_SOURCE_TIERS: Final[Tuple[str, ...]] = (SourceTier.T1, SourceTier.T2)
+EXCLUDED_FROM_BINDING: Final[Tuple[str, ...]] = (SourceTier.T5,)
+
+
+class VerifySealVerdict(str, enum.Enum):
+    """The public verification answer's vocabulary — two states, no fluff.
+
+    The seal either re-proves or it does not. The daily anchor never enters
+    this enum: a day waiting for its outside chain is a fact about the
+    anchor, not a fact about the signature.
+    """
+    VERIFIED = "VERIFIED"
+    COMPROMISED = "COMPROMISED"
+
+
+def _fingerprint_text(value: Any) -> str:
+    """KeyFingerprint objects render through their ``hex``; plain strings pass."""
+    as_hex = getattr(value, "hex", None)
+    if callable(as_hex):
+        return str(as_hex())
+    return str(value)
+
+
+def _signing_key_configured() -> bool:
+    """True when HARMOS_PQC_PRIVATE_KEY is present.
+
+    An honest probe: this says a key is configured, not that it works —
+    loading and checking is the signer's job, on first use.
+    """
+    return bool(os.environ.get(PQC_SIGNING_KEY_ENV, "").strip())
+
+
+class _SigningContext:
+    """Lazily resolves the one real signer from HARMOS_PQC_PRIVATE_KEY.
+
+    The F9 fix lives here. The seed used to come from a settings literal;
+    now the key comes from the environment on first use and a missing key
+    raises KeyNotConfiguredError — no fallback, no invented seed. Nothing
+    is cached from a failure, so a retry sees a fixed environment at once.
+    """
+
+    __slots__ = ("_signer",)
+
+    def __init__(self, signer: Optional[PQCSigner] = None) -> None:
+        self._signer = signer
+
+    def resolve(self) -> PQCSigner:
+        if self._signer is None:
+            self._signer = PQCSigner()
+        return self._signer
+
+    @property
+    def is_resolved(self) -> bool:
+        return self._signer is not None
+
 
 # ==============================================================================
 # SECTION 1: AUTH CONTEXT — who is asking, from where, with what rights
@@ -76,11 +391,18 @@ from harmos.services.bazar_auth import _OwnedSession
 class AskAuthContext:
     """The pipeline's identity input. Three shapes, honestly ranked:
 
-      herald   — bazar session bearer: full rights (history, watch,
-                 appeal, L2 on request).
-      machine  — hmk_ key: full rights, billed to the key's herald.
+      herald    — bazar session bearer: full rights (history, watch,
+                  appeal, L2 on request).
+      machine   — hmk_ key: full rights, billed to the key's herald.
       anonymous — no credential: L0/L1 only, no history, rate-limited
-                 harder. The funnel matters; the wall does not move.
+                  harder. The funnel matters; the wall does not move.
+
+    >>> AskAuthContext(herald_id="h1").principal
+    'herald:h1'
+    >>> AskAuthContext(key_id="hmk_demo").principal
+    'key:hmk_demo'
+    >>> AskAuthContext(client_ip="203.0.113.7").principal
+    'anon:203.0.113.7'
     """
     herald_id: Optional[str] = None
     key_id: Optional[str] = None
@@ -110,7 +432,7 @@ class AskAuthContext:
 # SECTION 2: RATE LIMITS — the anonymous funnel is generous, not free
 # ==============================================================================
 
-_RATE_LIMITS = {
+_RATE_LIMITS: Final[Dict[str, Tuple[int, int]]] = {
     # principal-class → (max queries, window seconds)
     "herald": (120, 3600),
     "key": (600, 3600),
@@ -122,7 +444,16 @@ class _SlidingWindow:
     """In-memory sliding window — same construction as the proxy plane's
     limiter. Per-process; the systemd unit runs one process, and the
     limits are abuse walls, not billing meters (billing rides on
-    receipts, which are exact)."""
+    receipts, which are exact).
+
+    >>> window = _SlidingWindow()
+    >>> window.check("bucket-demo", 2, 60.0)[0]
+    True
+    >>> window.check("bucket-demo", 2, 60.0)[0]
+    True
+    >>> window.check("bucket-demo", 2, 60.0)[0]
+    False
+    """
 
     def __init__(self) -> None:
         self._hits: Dict[str, List[float]] = {}
@@ -145,15 +476,20 @@ _rate_window = _SlidingWindow()
 
 
 def check_rate_limit(auth: AskAuthContext) -> None:
-    """Raises AskRateError with a human retry line. Anonymous callers get
-    the funnel limit; heralds and keys get theirs. The error names the
-    class, never the exact budget — budgets are not an attacker's map."""
+    """Raises RateLimitedError with a human retry line. Anonymous callers
+    get the funnel limit; heralds and keys get theirs. The error names the
+    class, never the exact budget — budgets are not an attacker's map.
+
+    >>> check_rate_limit(AskAuthContext(client_ip="203.0.113.9")) is None
+    True
+    """
     cls = ("herald" if auth.herald_id else
            "key" if auth.key_id else "anon")
     limit, window = _RATE_LIMITS[cls]
     ok, retry = _rate_window.check(auth.principal, limit, window)
     if not ok:
-        raise AskRateError(
+        _refuse("rate-limited")
+        raise RateLimitedError(
             "too many questions too quickly — slow down and retry",
             retry_after_s=int(retry), anonymous=auth.anonymous)
 
@@ -163,7 +499,7 @@ def check_rate_limit(auth: AskAuthContext) -> None:
 # than the query budget. Without these walls the feedback and
 # telemetry doors are anonymous, unthrottled INSERT paths — a quiet
 # table-bloat vector even though every field is length-capped.
-_SOFT_LIMITS = {
+_SOFT_LIMITS: Final[Dict[str, Tuple[int, int]]] = {
     # bucket kind → (max calls, window seconds)
     "feedback": (60, 3600),
     "telemetry": (240, 3600),
@@ -178,7 +514,8 @@ def check_soft_limit(kind: str, principal: str) -> None:
     limit, window = _SOFT_LIMITS[kind]
     ok, retry = _rate_window.check(f"{kind}:{principal}", limit, window)
     if not ok:
-        raise AskRateError(
+        _refuse(f"rate-limited-{kind}")
+        raise RateLimitedError(
             "too many requests too quickly — slow down and retry",
             retry_after_s=int(retry))
 
@@ -227,6 +564,16 @@ def decompose_claims(answer: str, domain: str, risk: str
     with 40 claims gets its 12 most checkable, longest first — the
     weakest-link doctrine means dropping short connective tissue loses
     almost nothing.
+
+    >>> claims = decompose_claims(
+    ...     "Step 1: preheat the oven. The oven runs at 200 degrees today.",
+    ...     "general", "low")
+    >>> len(claims)
+    2
+    >>> any(c["type"] == ClaimType.INSTRUCTION for c in claims)
+    True
+    >>> all(c["risk"] == "low" for c in claims)
+    True
     """
     if not answer or not answer.strip():
         return []
@@ -275,9 +622,22 @@ def bind_claims_to_evidence(claims: List[Dict[str, Any]],
     its support posture.
 
     The L1 binding is honest about its method: stance-tagged items from
-    the retriever, claim-term overlap, T4/T5 items never carry a claim
-    alone. A claim with no overlapping evidence is UNKNOWN — and UNKNOWN
-    claims drag the verdict toward CHECK, per the aggregation doctrine.
+    the retriever, claim-term overlap, and tier discipline read from the
+    named constants — T5 items never enter the binding pool at all, and
+    T4-only support reads as MIXED because a weak tier never carries a
+    claim alone. A claim with no overlapping evidence is UNKNOWN — and
+    UNKNOWN claims drag the verdict toward CHECK, per the aggregation
+    doctrine.
+
+    >>> empty = EvidenceBundle(query_id="q-demo", available=False, items=[])
+    >>> bound = bind_claims_to_evidence(
+    ...     [{"idx": 0, "text": "Roses need water to cross borders.",
+    ...       "text_hash": "ab", "type": ClaimType.FACT, "risk": "low"}],
+    ...     empty)
+    >>> bound[0]["support"] == ClaimSupport.UNKNOWN
+    True
+    >>> bound[0]["sources"]
+    []
     """
     if not bundle.available or not bundle.items:
         for c in claims:
@@ -287,8 +647,7 @@ def bind_claims_to_evidence(claims: List[Dict[str, Any]],
                       "sources": [], "contradictions": []})
         return claims
 
-    usable = [i for i in bundle.items
-              if i.tier not in (SourceTier.T5,)]
+    usable = [i for i in bundle.items if i.tier not in EXCLUDED_FROM_BINDING]
 
     for c in claims:
         terms = {w for w in re.findall(r"[a-z]{4,}", c["text"].lower())}
@@ -309,7 +668,7 @@ def bind_claims_to_evidence(claims: List[Dict[str, Any]],
                 supports.append(item.url)  # topical overlap without
                                            # negation reads as weak support
 
-        strong = any(t in (SourceTier.T1, SourceTier.T2) for t in tiers_seen)
+        strong = any(t in STRONG_SOURCE_TIERS for t in tiers_seen)
         if contradicts and not supports:
             support = ClaimSupport.UNSUPPORTED
         elif contradicts and supports:
@@ -339,7 +698,16 @@ def bind_claims_to_evidence(claims: List[Dict[str, Any]],
 def claim_assessments(claims: List[Dict[str, Any]]) -> List[ClaimAssessment]:
     """Adapt the persisted claim dicts into the verdict engine's
     assessment objects — the boundary where pipeline shape becomes
-    policy shape."""
+    policy shape.
+
+    >>> assessments = claim_assessments([{
+    ...     "support": ClaimSupport.SUPPORTED,
+    ...     "confidence": GradeLevel.HIGH,
+    ...     "freshness": FreshnessState.CURRENT,
+    ...     "risk": "low", "type": ClaimType.FACT}])
+    >>> len(assessments)
+    1
+    """
     return [
         ClaimAssessment(
             support=c.get("support", ClaimSupport.UNKNOWN),
@@ -460,6 +828,7 @@ async def generate_answer(question: str) -> GeneratedAnswer:
     The pipeline never answers from its own imagination."""
     legs = configured_legs()
     if not legs:
+        _refuse("upstream-unconfigured")
         raise AskUpstreamError(
             "no answer model is configured on this gateway — "
             "set ANTHROPIC_API_KEY or OPENAI_API_KEY",
@@ -472,6 +841,7 @@ async def generate_answer(question: str) -> GeneratedAnswer:
             return await _generate_openai(question)
         except Exception as exc:
             errors.append(f"{leg}: {str(exc)[:120]}")
+    _refuse("upstream-failed")
     raise AskUpstreamError(
         "every configured answer leg failed", legs=legs, errors=errors)
 
@@ -487,7 +857,9 @@ class QueryCacheService:
     policy allows + scope decided + evidence sealed. A cached verdict
     always carries its sealed age on its face — the card shows
     "verified N hours ago" because a cache that hides its age is a
-    lie by omission.
+    lie by omission. And cache hits still verify: the card a hit serves
+    carries the same seal it was sealed with, and the same /verify math
+    re-proves it. The cache buys speed; it never buys a bypass.
     """
 
     async def lookup(self, normalized: str,
@@ -525,8 +897,12 @@ class QueryCacheService:
         cache's hit-rate math stays true."""
         ttl = cache_ttl_for(domain)
         if ttl <= 0:
+            _log.debug("harmos.ask.cache_store_refused", reason="zero-ttl",
+                       domain=domain)
             return None
         if scope != CacheScope.GLOBAL:
+            _log.debug("harmos.ask.cache_store_refused", reason="scope",
+                       scope=scope)
             return None
         # UNKNOWN verdicts cache briefly at most — an abstention is a
         # state of the world, not a fact about it.
@@ -585,7 +961,692 @@ query_cache = QueryCacheService()
 
 
 # ==============================================================================
-# SECTION 7: THE RECEIPT SEALER — sign, chain, persist, verify
+# SECTION 7: THE PUBLIC VERIFICATION SURFACE — resolve, verify, walk, seal
+# ==============================================================================
+
+def receipt_root(question_hash: str, answer_hash: str, evidence_root: str,
+                 prev_hash: str) -> str:
+    """The receipt binding formula: sha256(question | answer | evidence | prev).
+
+    Pinned by the persisted format — AskReceiptModel.recompute_root mirrors
+    it byte-for-byte and every sealed receipt already on disk carries a
+    root computed this way, so a domain tag here would orphan the ledger.
+    The tags live on the hashes this module is free to change instead.
+
+    >>> root = receipt_root("aa" * 32, "bb" * 32, "cc" * 32, "")
+    >>> len(root)
+    64
+    >>> receipt_root("aa" * 32, "bb" * 32, "cc" * 32, "") == root
+    True
+    >>> receipt_root("aa" * 32, "bb" * 32, "cc" * 32, "") != receipt_root(
+    ...     "aa" * 32, "bb" * 32, "dd" * 32, "")
+    True
+    """
+    return sha256_hex(
+        f"{question_hash}|{answer_hash}|{evidence_root}|{prev_hash}".encode())
+
+
+@dataclass
+class ResolvedReceipt:
+    """A receipt's signed fields, lifted from the row a stranger asked about.
+
+    Everything here is what the seal covers; nothing here is the question
+    or answer text — a public verification sees hashes, verdict and
+    attestation, never content.
+    """
+    receipt_id: str
+    query_id: str
+    question_hash: str
+    answer_hash: str
+    evidence_root: str
+    merkle_root: str
+    prev_hash: str
+    nonce: str
+    signature: str
+    public_key: str
+    signed_at: float
+    verdict_state: str
+    level_served: str
+    visibility: str
+    domain: str = ""
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "receipt_id": self.receipt_id,
+            "query_id": self.query_id,
+            "question_hash": self.question_hash,
+            "answer_hash": self.answer_hash,
+            "evidence_root": self.evidence_root,
+            "merkle_root": self.merkle_root,
+            "prev_hash": self.prev_hash,
+            "verdict_state": self.verdict_state,
+            "level_served": self.level_served,
+            "visibility": self.visibility,
+            "domain": self.domain,
+            "signed_at": self.signed_at,
+        }
+
+
+class ReceiptResolver:
+    """Looks up a receipt by id and returns its signed fields.
+
+    The visibility ladder is the resolver's whole politics: a private
+    receipt answers exactly like a missing one, because the existence of
+    the seal is itself private. Unlisted resolves by link; public
+    resolves and lists.
+    """
+
+    @staticmethod
+    def visibility_allows(visibility: Optional[str]) -> bool:
+        """Empty and private both answer like missing — the stranger learns nothing.
+
+        >>> (ReceiptResolver.visibility_allows("public"),
+        ...  ReceiptResolver.visibility_allows("unlisted"),
+        ...  ReceiptResolver.visibility_allows("private"),
+        ...  ReceiptResolver.visibility_allows(""))
+        (True, True, False, False)
+        """
+        if not visibility:
+            return False
+        return visibility.strip().lower() != "private"
+
+    async def resolve(self, receipt_id: str,
+                      db: Optional[AsyncSession] = None
+                      ) -> ResolvedReceipt:
+        """Lift the receipt row, or refuse. Private and missing refuse identically."""
+        async with _OwnedSession(db) as (s, _):
+            row = (await s.execute(
+                select(AskReceiptModel).where(
+                    AskReceiptModel.receipt_id == receipt_id)
+            )).scalar_one_or_none()
+            if row is None:
+                _refuse("receipt-not-found")
+                raise ReceiptNotFoundError("receipt not found",
+                                           receipt_id=receipt_id)
+            if not self.visibility_allows(row.visibility):
+                _refuse("receipt-private")
+                raise ReceiptNotFoundError("receipt not found",
+                                           receipt_id=receipt_id)
+            domain = (await s.execute(
+                select(AskQueryModel.domain).where(
+                    AskQueryModel.query_id == row.query_id)
+            )).scalar_one_or_none() or "general"
+            return ResolvedReceipt(
+                receipt_id=row.receipt_id,
+                query_id=row.query_id,
+                question_hash=row.question_hash,
+                answer_hash=row.answer_hash,
+                evidence_root=row.evidence_root,
+                merkle_root=row.merkle_root,
+                prev_hash=row.prev_hash or "",
+                nonce=row.nonce,
+                signature=row.signature,
+                public_key=row.public_key,
+                signed_at=float(row.signed_at or 0.0),
+                verdict_state=row.verdict_state,
+                level_served=row.level_served,
+                visibility=(row.visibility or "private"),
+                domain=domain,
+            )
+
+
+@dataclass
+class SignatureCheck:
+    """The structured outcome of one signature verification.
+
+    A bare boolean cannot say WHY a signature failed; this can — and a
+    refusal that names its reason is an answer a court can read.
+    """
+    signature_valid: bool
+    signature_format_ok: bool
+    public_key_format_ok: bool
+    digest: str
+    reason: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "valid": self.signature_valid,
+            "signature_format_ok": self.signature_format_ok,
+            "public_key_format_ok": self.public_key_format_ok,
+            "digest": self.digest,
+            "reason": self.reason,
+        }
+
+
+class SignatureVerifier:
+    """Wraps PQCSigner.verify_signature_static and returns a structured result.
+
+    The length gates in front are fast-fails, never substitutes: the real
+    check is the lattice verification, and it fails closed on every path.
+    The digest formula is pinned by the persisted attestation — the
+    receipt library signs exactly this binding, and every sealed receipt
+    already carries a signature over it.
+
+    >>> verifier = SignatureVerifier()
+    >>> forged = verifier.check(
+    ...     receipt_id="rcpt_demo", nonce="n1", question_hash="aa" * 32,
+    ...     merkle_root="bb" * 32, signature="00" * 4627,
+    ...     public_key="00" * 2592)
+    >>> (forged.signature_valid, forged.signature_format_ok,
+    ...  forged.public_key_format_ok)
+    (False, True, True)
+    >>> malformed = verifier.check(
+    ...     receipt_id="r", nonce="n", question_hash="aa" * 32,
+    ...     merkle_root="bb" * 32, signature="tooshort",
+    ...     public_key="00" * 2592)
+    >>> (malformed.signature_format_ok, malformed.signature_valid)
+    (False, False)
+    >>> try:
+    ...     verifier.require(forged)
+    ... except SignatureVerificationError:
+    ...     print("unverified artefact refused")
+    unverified artefact refused
+    """
+
+    @staticmethod
+    def binding_digest(receipt_id: str, nonce: str, question_hash: str,
+                       merkle_root: str) -> str:
+        """The binding every sealed receipt commits to: id, nonce, question, root."""
+        return f"{receipt_id}:{nonce}:{question_hash}:{merkle_root}"
+
+    def check(self, *, receipt_id: str, nonce: str, question_hash: str,
+              merkle_root: str, signature: str,
+              public_key: str) -> SignatureCheck:
+        digest = self.binding_digest(receipt_id, nonce, question_hash,
+                                     merkle_root)
+        sig_format_ok = (isinstance(signature, str)
+                         and len(signature) == SIGNATURE_HEX_LENGTH)
+        pk_format_ok = (isinstance(public_key, str)
+                        and len(public_key) == PUBLIC_KEY_HEX_LENGTH)
+        if not sig_format_ok:
+            return SignatureCheck(
+                False, sig_format_ok, pk_format_ok, digest,
+                f"signature must be {SIGNATURE_HEX_LENGTH} hex characters")
+        if not pk_format_ok:
+            return SignatureCheck(
+                False, sig_format_ok, pk_format_ok, digest,
+                f"public key must be {PUBLIC_KEY_HEX_LENGTH} hex characters")
+        ok = PQCSigner.verify_signature_static(digest, signature, public_key)
+        return SignatureCheck(
+            bool(ok), sig_format_ok, pk_format_ok, digest,
+            "verified" if ok else
+            "signature does not verify under the receipt's public key")
+
+    def check_receipt(self, resolved: ResolvedReceipt) -> SignatureCheck:
+        """Verify a resolved receipt against the key embedded in it."""
+        return self.check(
+            receipt_id=resolved.receipt_id,
+            nonce=resolved.nonce,
+            question_hash=resolved.question_hash,
+            merkle_root=resolved.merkle_root,
+            signature=resolved.signature,
+            public_key=resolved.public_key)
+
+    @staticmethod
+    def require(check: SignatureCheck) -> None:
+        """Strict form: an unverified signature stops the line."""
+        if not check.signature_valid:
+            raise SignatureVerificationError(
+                "receipt signature did not verify under its embedded public key",
+                reason=check.reason)
+
+
+@dataclass
+class MerkleStep:
+    """One labelled binding on the path from leaf to root."""
+    label: str
+    value_hex: str
+    note: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"label": self.label, "value": self.value_hex,
+                "note": self.note}
+
+
+@dataclass
+class MerklePathWalk:
+    """The walked path, every step labelled, and whether it re-proves."""
+    steps: List[MerkleStep]
+    root_recomputed: str
+    root_recorded: str
+    recomputes: bool
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "steps": [step.to_dict() for step in self.steps],
+            "root_recomputed": self.root_recomputed,
+            "root_recorded": self.root_recorded,
+            "recomputes": self.recomputes,
+        }
+
+
+class MerklePathWalker:
+    """Walks the inclusion proof from leaf to root, labelling every step.
+
+    The receipt's root is one hash over four bindings, so the "path" is
+    the ordered bindings themselves — what was answered, what was asked,
+    what evidence stood behind it, and the seal of the receipt before it.
+    The walker recomputes the root from those four values exactly as the
+    sealer computed it, and a mismatch is tamper, not ambiguity.
+
+    >>> walker = MerklePathWalker()
+    >>> root = receipt_root("aa" * 32, "bb" * 32, "cc" * 32, "")
+    >>> good = walker.walk(question_hash="aa" * 32, answer_hash="bb" * 32,
+    ...                    evidence_root="cc" * 32, prev_hash="",
+    ...                    expected_root=root)
+    >>> good.recomputes
+    True
+    >>> [step.label for step in good.steps]
+    ['leaf:answer_hash', 'bind:question_hash', 'bind:evidence_root', 'bind:chain_prev']
+    >>> bad = walker.walk(question_hash="aa" * 32, answer_hash="bb" * 32,
+    ...                   evidence_root="cc" * 32, prev_hash="",
+    ...                   expected_root="00" * 32)
+    >>> bad.recomputes
+    False
+    >>> try:
+    ...     walker.require(bad)
+    ... except MerklePathError:
+    ...     print("binding path refused")
+    binding path refused
+    """
+
+    def walk(self, *, question_hash: str, answer_hash: str,
+             evidence_root: str, prev_hash: str,
+             expected_root: str) -> MerklePathWalk:
+        steps = [
+            MerkleStep("leaf:answer_hash", answer_hash,
+                       "what was answered"),
+            MerkleStep("bind:question_hash", question_hash,
+                       "what was asked"),
+            MerkleStep("bind:evidence_root", evidence_root,
+                       "what evidence stood behind it"),
+            MerkleStep("bind:chain_prev", prev_hash or "",
+                       "the seal of the receipt before this one"),
+        ]
+        recomputed = receipt_root(question_hash, answer_hash, evidence_root,
+                                  prev_hash)
+        return MerklePathWalk(
+            steps=steps,
+            root_recomputed=recomputed,
+            root_recorded=expected_root,
+            recomputes=recomputed == expected_root)
+
+    def walk_receipt(self, resolved: ResolvedReceipt) -> MerklePathWalk:
+        """Walk a resolved receipt's own bindings against its recorded root."""
+        return self.walk(
+            question_hash=resolved.question_hash,
+            answer_hash=resolved.answer_hash,
+            evidence_root=resolved.evidence_root,
+            prev_hash=resolved.prev_hash,
+            expected_root=resolved.merkle_root)
+
+    @staticmethod
+    def require(walk: MerklePathWalk) -> None:
+        """Strict form: a path that does not re-prove stops the line."""
+        if not walk.recomputes:
+            raise MerklePathError(
+                "the binding path does not recompute the recorded root",
+                root_recorded=walk.root_recorded,
+                root_recomputed=walk.root_recomputed)
+
+
+@dataclass
+class AnchorRecord:
+    """The daily fingerprint a receipt's day rolls up into."""
+    day: str                     # UTC "YYYY-MM-DD"
+    daily_root: str
+    block_height: Optional[int]  # honestly None until an outside chain answers
+    anchored_at: Optional[float]
+    source: str
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "present": True,
+            "day": self.day,
+            "daily_root": self.daily_root,
+            "block_height": self.block_height,
+            "anchored_at": self.anchored_at,
+            "status": ("ANCHORED" if self.block_height is not None
+                       else "PENDING_EXTERNAL_ANCHOR"),
+            "source": self.source,
+        }
+
+
+class DailyAnchorLedger:
+    """Daily fingerprints over the sealed ledger, in ledger order.
+
+    The root is real work: every receipt sealed that UTC day, id order,
+    one domain-separated digest. The block height is honestly None until
+    an external anchor provider is wired to this gateway — the record
+    says PENDING_EXTERNAL_ANCHOR rather than inventing a height, because
+    a missing anchor is not a failed signature and a fake height is a
+    lie in a status field.
+
+    >>> ledger = DailyAnchorLedger()
+    >>> ledger.day_of(0.0)
+    '1970-01-01'
+    >>> root = ledger.compute_daily_root("1970-01-01", ["aa", "bb"])
+    >>> len(root)
+    64
+    >>> ledger.compute_daily_root("1970-01-01", ["aa", "bb"]) == root
+    True
+    >>> ledger.compute_daily_root("1970-01-01", ["bb", "aa"]) == root
+    False
+    >>> try:
+    ...     DailyAnchorLedger.require(None)
+    ... except AnchorMissingError:
+    ...     print("anchor absent, verdict unaffected")
+    anchor absent, verdict unaffected
+    """
+
+    @staticmethod
+    def day_of(signed_at: float) -> str:
+        """The UTC day a seal belongs to."""
+        return datetime.fromtimestamp(signed_at, tz=timezone.utc).strftime(
+            "%Y-%m-%d")
+
+    def compute_daily_root(self, day: str,
+                           receipt_hashes: List[str]) -> str:
+        """Domain-separated digest over the day and its receipt hashes, in order.
+
+        Order is part of the root — the same seals in a different order
+        are a different day, and the doctest above proves it.
+        """
+        payload = day + "|" + "|".join(receipt_hashes)
+        return hashlib.sha256(
+            DOMAIN_DAILY_ROOT + payload.encode("utf-8")).hexdigest()
+
+    async def anchor_for(self, resolved: ResolvedReceipt,
+                         db: Optional[AsyncSession] = None
+                         ) -> Optional[AnchorRecord]:
+        """Roll up the receipt's UTC day into its daily fingerprint."""
+        day = self.day_of(resolved.signed_at)
+        start_dt = datetime.strptime(day, "%Y-%m-%d").replace(
+            tzinfo=timezone.utc)
+        start = start_dt.timestamp()
+        end = (start_dt + timedelta(days=1)).timestamp()
+        async with _OwnedSession(db) as (s, _):
+            rows = (await s.execute(
+                select(AskReceiptModel.receipt_hash)
+                .where(AskReceiptModel.signed_at >= start,
+                       AskReceiptModel.signed_at < end)
+                .order_by(AskReceiptModel.id)
+            )).scalars().all()
+        if not rows:
+            return None
+        return AnchorRecord(
+            day=day,
+            daily_root=self.compute_daily_root(day, list(rows)),
+            block_height=None,
+            anchored_at=None,
+            source="PENDING_EXTERNAL_ANCHOR")
+
+    @staticmethod
+    def require(record: Optional[AnchorRecord]) -> AnchorRecord:
+        """Strict anchor gate: raises while no outside chain has answered."""
+        if record is None or record.block_height is None:
+            raise AnchorMissingError(
+                "the daily fingerprint has no external anchor yet — the "
+                "seal stands on its own; the day binds to an outside chain "
+                "when an anchor provider answers",
+                day=(record.day if record is not None else ""))
+        return record
+
+
+class VerdictAssembler:
+    """Builds the answer card for one receipt verification.
+
+    The card carries: the signature status with its reason, the key
+    fingerprint of the answering gateway (or an honest None when no key is
+    configured), the labelled Merkle path, the daily root, and the anchor
+    block height — which is null until an outside chain answers, and the
+    card says so instead of pretending.
+
+    >>> VerdictAssembler.combine_verdict(
+    ...     signature_valid=True, path_recomputes=True, chain_intact=True)
+    'VERIFIED'
+    >>> VerdictAssembler.combine_verdict(
+    ...     signature_valid=True, path_recomputes=True, chain_intact=False)
+    'COMPROMISED'
+    >>> resolved = ResolvedReceipt(
+    ...     receipt_id="rcpt_demo", query_id="q_demo",
+    ...     question_hash="aa" * 32, answer_hash="bb" * 32,
+    ...     evidence_root="cc" * 32,
+    ...     merkle_root=receipt_root("aa" * 32, "bb" * 32, "cc" * 32, ""),
+    ...     prev_hash="", nonce="n1", signature="00" * 4627,
+    ...     public_key="00" * 2592, signed_at=0.0, verdict_state="approve",
+    ...     level_served="l1", visibility="public", domain="general")
+    >>> card = verdict_assembler.assemble(resolved, chain_intact=True,
+    ...                                   anchor=None)
+    >>> card["verify_verdict"]
+    'COMPROMISED'
+    >>> card["checks"]["merkle_root_recomputes"]
+    True
+    >>> card["daily_anchor"]["present"]
+    False
+    """
+
+    def __init__(self, verifier: Optional[SignatureVerifier] = None,
+                 walker: Optional[MerklePathWalker] = None) -> None:
+        self.verifier = verifier or signature_verifier
+        self.walker = walker or merkle_path_walker
+
+    @staticmethod
+    def combine_verdict(*, signature_valid: bool, path_recomputes: bool,
+                        chain_intact: bool) -> str:
+        """VERIFIED only when every seal check re-proves. The anchor never
+        enters this — a missing anchor is not a failed signature."""
+        if signature_valid and path_recomputes and chain_intact:
+            return VerifySealVerdict.VERIFIED.value
+        return VerifySealVerdict.COMPROMISED.value
+
+    def assemble(self, resolved: ResolvedReceipt, *, chain_intact: bool,
+                 anchor: Optional[AnchorRecord],
+                 appeal_note: str = "",
+                 answering_fingerprint: Optional[str] = None
+                 ) -> Dict[str, Any]:
+        """One place defines the verification card's shape — the same
+        doctrine as _result_from_parts on the answer side. Legacy keys
+        keep their exact names; the new keys extend, never replace."""
+        sig_check = self.verifier.check_receipt(resolved)
+        walk = self.walker.walk_receipt(resolved)
+        verdict = self.combine_verdict(
+            signature_valid=sig_check.signature_valid,
+            path_recomputes=walk.recomputes,
+            chain_intact=chain_intact)
+        if verdict == VerifySealVerdict.COMPROMISED.value:
+            _log.warning("harmos.ask.seal_compromised",
+                         receipt_id=resolved.receipt_id,
+                         reason=sig_check.reason)
+        return {
+            # legacy flat keys — byte-for-byte the names the router serves
+            "ok": True,
+            "receipt_id": resolved.receipt_id,
+            "verdict_state": resolved.verdict_state,
+            "level_served": resolved.level_served,
+            "signed_at": resolved.signed_at,
+            "created_at": resolved.signed_at,
+            "domain": resolved.domain or "general",
+            "merkle_root": resolved.merkle_root,
+            "prev_hash": resolved.prev_hash,
+            "signature": resolved.signature,
+            "signer": resolved.public_key,
+            "checks": {
+                "merkle_root_recomputes": walk.recomputes,
+                "chain_linkage_intact": bool(chain_intact),
+                "signature_valid": sig_check.signature_valid,
+            },
+            "all_checks_pass": verdict == VerifySealVerdict.VERIFIED.value,
+            "question_hash": resolved.question_hash,
+            "answer_hash": resolved.answer_hash,
+            "evidence_root": resolved.evidence_root,
+            "appeal_note": appeal_note,
+            "attestation": {
+                "algorithm": "ML-DSA-87",
+                "public_key": resolved.public_key,
+            },
+            # the verification surface, added by this rewrite
+            "verify_verdict": verdict,
+            "signature_status": sig_check.to_dict(),
+            "key_fingerprint": answering_fingerprint,
+            "merkle_path": walk.to_dict(),
+            "daily_anchor": (anchor.to_dict() if anchor is not None else {
+                "present": False,
+                "day": "",
+                "daily_root": "",
+                "block_height": None,
+                "status": "NO_LEDGER_ROWS",
+            }),
+        }
+
+
+@dataclass
+class SealedAnswer:
+    """The verification answer's own seal — the answer is a receipt too."""
+    digest: str
+    signature: str
+    public_key: str
+    fingerprint: str
+    algorithm: str = "ML-DSA-87"
+    sealed_at: float = 0.0
+
+    def verify(self) -> Tuple[bool, str]:
+        """Real verification of this seal; fails closed, never raises.
+
+        >>> forged = SealedAnswer(digest="ab" * 32, signature="00" * 4627,
+        ...                       public_key="00" * 2592,
+        ...                       fingerprint="00" * 8)
+        >>> forged.verify()[0]
+        False
+        """
+        if not isinstance(self.signature, str) or \
+                len(self.signature) != SIGNATURE_HEX_LENGTH:
+            return False, f"signature must be {SIGNATURE_HEX_LENGTH} hex characters"
+        if not isinstance(self.public_key, str) or \
+                len(self.public_key) != PUBLIC_KEY_HEX_LENGTH:
+            return False, f"public key must be {PUBLIC_KEY_HEX_LENGTH} hex characters"
+        if PQCSigner.verify_signature_static(
+                self.digest, self.signature, self.public_key,
+                SIG_CONTEXT_ANSWER_SEAL):
+            return True, "answer seal verified"
+        return False, "signature does not verify under the recorded public key"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "digest": self.digest,
+            "signature": self.signature,
+            "public_key": self.public_key,
+            "fingerprint": self.fingerprint,
+            "algorithm": self.algorithm,
+            "sealed_at": self.sealed_at,
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> SealedAnswer:
+        """Parse a sealed answer off the wire, tolerating absent optionals."""
+        return cls(
+            digest=str(data.get("digest", "")),
+            signature=str(data.get("signature", "")),
+            public_key=str(data.get("public_key", "")),
+            fingerprint=str(data.get("fingerprint", "")),
+            algorithm=str(data.get("algorithm", "ML-DSA-87")),
+            sealed_at=float(data.get("sealed_at") or 0.0))
+
+
+class AnswerSealer:
+    """Seals the assembled verdict so the answer itself is a receipt.
+
+    Signing is randomized — two seals of the same card differ — so the
+    answer's identity lives in the digest, never in byte-comparing
+    signatures. The digest commits to the card exactly as assembled,
+    before the seal block is attached; strip ``sealed_answer`` and
+    ``seal_note`` to re-derive the payload. A missing signing key raises
+    KeyNotConfiguredError: the gateway refuses to hand out an unsealed
+    answer and pretend it was sealed.
+
+    >>> AnswerSealer.canonical_payload({"b": 2, "a": [1, 2]})
+    '{"a":[1,2],"b":2}'
+    >>> import os
+    >>> saved = os.environ.pop("HARMOS_PQC_PRIVATE_KEY", None)
+    >>> try:
+    ...     AnswerSealer().seal({"ok": True})
+    ... except KeyNotConfiguredError:
+    ...     print("no signing key configured; answer left unsealed, caller told")
+    ... finally:
+    ...     if saved is not None:
+    ...         os.environ["HARMOS_PQC_PRIVATE_KEY"] = saved
+    no signing key configured; answer left unsealed, caller told
+    >>> fake = {"ok": True, "sealed_answer": {"digest": "cd" * 32,
+    ...         "signature": "00" * 4627, "public_key": "00" * 2592}}
+    >>> AnswerSealer().verify_response(fake)[0]
+    False
+    """
+
+    def __init__(self, signer: Optional[PQCSigner] = None) -> None:
+        self._signing = _SigningContext(signer)
+
+    @staticmethod
+    def canonical_payload(card: Mapping[str, Any]) -> str:
+        """Deterministic serialization — the seal commits to exactly these bytes."""
+        return json.dumps(card, sort_keys=True, separators=(",", ":"),
+                          default=str)
+
+    @property
+    def configured(self) -> bool:
+        """True when a signer is injected or HARMOS_PQC_PRIVATE_KEY is set."""
+        return self._signing.is_resolved or _signing_key_configured()
+
+    def fingerprint_if_available(self) -> Optional[str]:
+        """The answering key's fingerprint, or None when no key is configured."""
+        if not self.configured:
+            return None
+        return _fingerprint_text(self._signing.resolve().fingerprint)
+
+    def seal(self, card: Dict[str, Any]) -> SealedAnswer:
+        """Sign the card's canonical payload with the one real signer."""
+        payload = self.canonical_payload(card)
+        digest = hashlib.sha256(
+            DOMAIN_ANSWER_SEAL + payload.encode("utf-8")).digest()
+        signer = self._signing.resolve()
+        signature = signer.sign(digest, SIG_CONTEXT_ANSWER_SEAL)
+        return SealedAnswer(
+            digest=digest.hex(),
+            signature=signature,
+            public_key=signer.public_key_hex,
+            fingerprint=_fingerprint_text(signer.fingerprint),
+            sealed_at=utc_now())
+
+    @classmethod
+    def payload_of(cls, response: Mapping[str, Any]) -> str:
+        """Re-derive the canonical payload from a served response — strip
+        the seal block first, since the seal never covers itself."""
+        stripped = {k: v for k, v in response.items()
+                    if k not in ("sealed_answer", "seal_note")}
+        return cls.canonical_payload(stripped)
+
+    def verify_response(self, response: Mapping[str, Any]) -> Tuple[bool, str]:
+        """Full round-trip check of a served verification answer, no DB needed."""
+        sealed = response.get("sealed_answer")
+        if not isinstance(sealed, Mapping):
+            return False, "the response carries no sealed answer"
+        digest = hashlib.sha256(
+            DOMAIN_ANSWER_SEAL + self.payload_of(response).encode("utf-8")
+        ).hexdigest()
+        if not secrets.compare_digest(digest, str(sealed.get("digest", ""))):
+            return False, "the seal's digest does not match the response payload"
+        return SealedAnswer.from_dict(sealed).verify()
+
+
+receipt_resolver = ReceiptResolver()
+signature_verifier = SignatureVerifier()
+merkle_path_walker = MerklePathWalker()
+daily_anchor_ledger = DailyAnchorLedger()
+verdict_assembler = VerdictAssembler()
+answer_sealer = AnswerSealer()
+
+
+# ==============================================================================
+# SECTION 8: THE RECEIPT SEALER — sign, chain, persist, verify
 # ==============================================================================
 
 class AskReceiptService:
@@ -596,15 +1657,52 @@ class AskReceiptService:
         answer_hash   = sha256(served or repaired answer)
         evidence_root = merkle over the query's evidence snippet hashes
         merkle_root   = sha256(question | answer | evidence | prev_hash)
-        receipt_hash  = sha256(receipt_id | nonce | merkle_root | ts)
+        receipt_hash  = domain-tagged sha256(id | nonce | root | ts)
 
     The signature binds receipt_id + nonce + manifest(question_hash) +
     root via the same PQCSigner / ExecutionReceipt pair the proxy uses —
-    one signer seed, one attestation format, two planes.
+    one signer, one attestation format, two planes. The signer reads
+    HARMOS_PQC_PRIVATE_KEY on first use; a missing key refuses the seal
+    instead of minting an unsigned receipt.
     """
 
-    def __init__(self) -> None:
-        self._signer = PQCSigner(settings.SIGNER_SEED)
+    def __init__(self, *,
+                 signer: Optional[PQCSigner] = None,
+                 resolver: Optional[ReceiptResolver] = None,
+                 signature_verifier: Optional[SignatureVerifier] = None,
+                 path_walker: Optional[MerklePathWalker] = None,
+                 anchor_ledger: Optional[DailyAnchorLedger] = None,
+                 verdict_assembler: Optional[VerdictAssembler] = None,
+                 answer_sealer: Optional[AnswerSealer] = None) -> None:
+        # The F9 fix: no settings seed, no fallback. First use resolves
+        # HARMOS_PQC_PRIVATE_KEY; an absent key raises KeyNotConfiguredError.
+        self._signing = _SigningContext(signer)
+        self.resolver = resolver or receipt_resolver
+        self.signature_verifier = signature_verifier or signature_verifier
+        self.path_walker = path_walker or merkle_path_walker
+        self.anchor_ledger = anchor_ledger or daily_anchor_ledger
+        self.verdict_assembler = verdict_assembler or verdict_assembler
+        self.answer_sealer = answer_sealer or answer_sealer
+
+    @property
+    def signer(self) -> PQCSigner:
+        """The one real signer; resolves HARMOS_PQC_PRIVATE_KEY on first use."""
+        return self._signing.resolve()
+
+    def describe(self) -> Dict[str, Any]:
+        """Operational honesty for the ops page: what is wired, what is configured."""
+        return {
+            "signing_algorithm": "ML-DSA-87",
+            "signing_key_configured": (self._signing.is_resolved
+                                        or _signing_key_configured()),
+            "signing_key_source": PQC_SIGNING_KEY_ENV,
+            "resolver": type(self.resolver).__name__,
+            "verifier": type(self.signature_verifier).__name__,
+            "path_walker": type(self.path_walker).__name__,
+            "anchor_ledger": type(self.anchor_ledger).__name__,
+            "verdict_assembler": type(self.verdict_assembler).__name__,
+            "answer_sealer": type(self.answer_sealer).__name__,
+        }
 
     async def _chain_head(self, s: AsyncSession) -> str:
         row = (await s.execute(
@@ -620,13 +1718,22 @@ class AskReceiptService:
         """Write the receipt. Called on every SERVED path — approval,
         abstention, refusal-shaped UNKNOWN. The seal covers what was
         asked, what was answered, what evidence stood behind it, and
-        what verdict was given. Nothing else exists."""
+        what verdict was given. Nothing else exists — and without a
+        signing key, nothing at all exists: the seal is refused."""
+        if not self._signing.is_resolved and not _signing_key_configured():
+            _refuse("signing-key-missing")
+            _log.error("harmos.ask.seal_refused",
+                       reason="no signing key configured",
+                       query_id=query.query_id)
+            raise KeyNotConfiguredError(
+                f"{PQC_SIGNING_KEY_ENV} is not set; refusing to mint an "
+                f"unsigned receipt")
         async with _OwnedSession(db) as (s, _):
             prev_hash = await self._chain_head(s)
             q_hash = query.question_hash
             a_hash = answer_fingerprint(answer_text)
-            merkle_root = sha256_hex(
-                f"{q_hash}|{a_hash}|{evidence_root}|{prev_hash}".encode())
+            merkle_root = receipt_root(q_hash, a_hash, evidence_root,
+                                       prev_hash)
 
             receipt_id = f"rcpt_{secrets.token_hex(12)}"
             verdict = ConclaveVerdict(
@@ -651,7 +1758,7 @@ class AskReceiptService:
                 verdict=verdict,
                 manifest_hash=q_hash,
                 merkle_root=merkle_root,
-                signer=self._signer,
+                signer=self.signer,
             )
             signed = receipt.to_dict()
 
@@ -671,9 +1778,13 @@ class AskReceiptService:
                 public_key=signed["cryptographic_attestation"]["public_key"],
                 signed_at=utc_now(),
             )
+            # receipt_hash is opaque, stored once and never recomputed, so
+            # new rows carry the domain tag while existing rows keep their
+            # stored values untouched — the chain links by value, not formula.
             row.receipt_hash = sha256_hex(
-                f"{receipt_id}|{receipt.nonce}|{merkle_root}"
-                f"|{row.signed_at:.6f}".encode())
+                DOMAIN_RECEIPT_HASH
+                + f"{receipt_id}|{receipt.nonce}|{merkle_root}"
+                  f"|{row.signed_at:.6f}".encode())
             s.add(row)
             await s.flush()
             return row
@@ -697,105 +1808,114 @@ class AskReceiptService:
                     AskReceiptModel.receipt_id == receipt_id)
             )).scalar_one_or_none()
             if row is None:
-                raise AskNotFoundError("receipt not found",
-                                       receipt_id=receipt_id)
+                _refuse("receipt-not-found")
+                raise ReceiptNotFoundError("receipt not found",
+                                           receipt_id=receipt_id)
             return row
+
+    async def _chain_link_intact(self, prev_hash: str,
+                                 db: Optional[AsyncSession] = None) -> bool:
+        """The predecessor's seal exists in the ledger — or this is the genesis row."""
+        if not prev_hash:
+            return True
+        async with _OwnedSession(db) as (s, _):
+            found = (await s.execute(
+                select(AskReceiptModel.receipt_hash).where(
+                    AskReceiptModel.receipt_hash == prev_hash)
+            )).scalar_one_or_none()
+            return found is not None
+
+    async def _appeal_note_for(self, query_id: str,
+                               db: Optional[AsyncSession] = None
+                               ) -> str:
+        """The correction ledger, surfaced on the receipt's face."""
+        async with _OwnedSession(db) as (s, _):
+            verdict_row = (await s.execute(
+                select(AskVerdictModel).where(
+                    AskVerdictModel.query_id == query_id)
+            )).scalar_one_or_none()
+            if verdict_row is None:
+                return ""
+            overturned = (await s.execute(
+                select(func.count(AskAppealModel.id)).where(
+                    AskAppealModel.verdict_id == verdict_row.verdict_id,
+                    AskAppealModel.status == AppealStatus.OVERTURNED)
+            )).scalar_one()
+            if overturned:
+                return ("This verdict was challenged and overturned on "
+                        "appeal — the correction ledger stands beside the "
+                        "seal.")
+            return ""
 
     async def verify(self, receipt_id: str,
                      db: Optional[AsyncSession] = None) -> Dict[str, Any]:
         """Public re-verification — no token, no herald check. Whoever
         holds the receipt id may check the math. Every check is reported
-        SEPARATELY: root recomputation, chain linkage, signature. A
-        receipt can fail one and pass others, and the honest answer
-        names which. Same doctrine as the proxy verify, extended with
-        the appeal ledger: an overturned verdict shows on the face of
-        its receipt."""
-        async with _OwnedSession(db) as (s, _):
-            row = (await s.execute(
-                select(AskReceiptModel).where(
-                    AskReceiptModel.receipt_id == receipt_id)
-            )).scalar_one_or_none()
-            if row is None:
-                raise AskNotFoundError("receipt not found",
-                                       receipt_id=receipt_id)
-            # VISIBILITY GATE (phase 24 audit): the three-state model is
-            # a capability ladder — private never verifies for strangers,
-            # unlisted verifies only by link, public verifies and lists.
-            # A private receipt answers exactly like a missing one: the
-            # existence of the seal is itself private.
-            if (row.visibility or "private") == "private":
-                raise AskNotFoundError("receipt not found",
-                                       receipt_id=receipt_id)
+        SEPARATELY: signature, binding path, chain linkage. A receipt can
+        fail one and pass others, and the honest answer names which. The
+        daily anchor rides beside the verdict — a missing anchor is not
+        a failed signature — and the answer itself is sealed when a
+        signing key is configured, or the card says why it is not.
 
-            recomputed_root = row.recompute_root()
-            root_ok = recomputed_root == row.merkle_root
+        The visibility gate lives in the resolver: a private receipt
+        answers exactly like a missing one, because the existence of
+        the seal is itself private.
+        """
+        started = time.perf_counter()
+        resolved = await self.resolver.resolve(receipt_id, db=db)
+        chain_intact = await self._chain_link_intact(resolved.prev_hash,
+                                                     db=db)
+        anchor = await self.anchor_ledger.anchor_for(resolved, db=db)
+        appeal_note = await self._appeal_note_for(resolved.query_id, db=db)
 
-            prev = (await s.execute(
-                select(AskReceiptModel.receipt_hash).where(
-                    AskReceiptModel.receipt_hash == row.prev_hash)
-            )).scalar_one_or_none() if row.prev_hash else None
-            chain_ok = (not row.prev_hash) or prev is not None
+        card = self.verdict_assembler.assemble(
+            resolved,
+            chain_intact=chain_intact,
+            anchor=anchor,
+            appeal_note=appeal_note,
+            answering_fingerprint=self.answer_sealer.fingerprint_if_available())
 
-            digest = (f"{row.receipt_id}:{row.nonce}:{row.question_hash}"
-                      f":{row.merkle_root}")
-            sig_ok = PQCSigner.verify_signature_static(
-                digest, row.signature, row.public_key)
+        if self.answer_sealer.configured:
+            sealed = self.answer_sealer.seal(card)
+            card["sealed_answer"] = sealed.to_dict()
+            card["seal_note"] = ""
+        else:
+            # Honest degrade: the checks above are complete without a
+            # signing key — only the answer's own seal is absent, and the
+            # card says so rather than pretending.
+            card["sealed_answer"] = None
+            card["seal_note"] = ("answer sealing requires "
+                                 f"{PQC_SIGNING_KEY_ENV}; the receipt checks "
+                                 "above are complete without it")
+            _log.warning("harmos.ask.answer_seal_unavailable",
+                         receipt_id=receipt_id)
 
-            # the appeal ledger, surfaced on the receipt's face
-            verdict_row = (await s.execute(
-                select(AskVerdictModel).where(
-                    AskVerdictModel.query_id == row.query_id)
-            )).scalar_one_or_none()
-            query_domain = (await s.execute(
-                select(AskQueryModel.domain).where(
-                    AskQueryModel.query_id == row.query_id)
-            )).scalar_one_or_none() or "general"
-            appeal_note = ""
-            if verdict_row is not None:
-                overturned = (await s.execute(
-                    select(func.count(AskAppealModel.id)).where(
-                        AskAppealModel.verdict_id == verdict_row.verdict_id,
-                        AskAppealModel.status == AppealStatus.OVERTURNED)
-                )).scalar_one()
-                if overturned:
-                    appeal_note = ("This verdict was challenged and "
-                                   "overturned on appeal — the correction "
-                                   "ledger stands beside the seal.")
+        _record(_ASK_VERIFICATIONS,
+                outcome=str(card["verify_verdict"]).lower())
+        _observe(_ASK_LATENCY, time.perf_counter() - started)
+        return card
 
-            return {
-                "ok": True,
-                "receipt_id": row.receipt_id,
-                "verdict_state": row.verdict_state,
-                "level_served": row.level_served,
-                "signed_at": row.signed_at,
-                "created_at": row.signed_at,
-                "domain": query_domain,
-                "merkle_root": row.merkle_root,
-                "prev_hash": row.prev_hash,
-                "signature": row.signature,
-                "signer": row.public_key,
-                "checks": {
-                    "merkle_root_recomputes": root_ok,
-                    "chain_linkage_intact": chain_ok,
-                    "signature_valid": bool(sig_ok),
-                },
-                "all_checks_pass": bool(root_ok and chain_ok and sig_ok),
-                "question_hash": row.question_hash,
-                "answer_hash": row.answer_hash,
-                "evidence_root": row.evidence_root,
-                "appeal_note": appeal_note,
-                "attestation": {
-                    "algorithm": "ML-DSA-87",
-                    "public_key": row.public_key,
-                },
-            }
+    async def verify_and_seal(self, receipt_id: str,
+                             db: Optional[AsyncSession] = None
+                             ) -> Dict[str, Any]:
+        """Strict form: the answer must itself be a sealed receipt, or the call fails."""
+        if not self.answer_sealer.configured:
+            raise KeyNotConfiguredError(
+                f"{PQC_SIGNING_KEY_ENV} is not set; the answer cannot be "
+                f"sealed")
+        card = await self.verify(receipt_id, db=db)
+        if card.get("sealed_answer") is None:
+            raise SignatureVerificationError(
+                "the answer seal could not be produced",
+                receipt_id=receipt_id)
+        return card
 
 
 receipt_service = AskReceiptService()
 
 
 # ==============================================================================
-# SECTION 8: METRICS — every terminal path writes exactly one event
+# SECTION 9: METRICS — every terminal path writes exactly one event
 # ==============================================================================
 
 async def write_metric(event: str, *, query_id: Optional[str] = None,
@@ -822,7 +1942,7 @@ async def write_metric(event: str, *, query_id: Optional[str] = None,
 
 
 # ==============================================================================
-# SECTION 9: THE PIPELINE — run_verification, the one entry point
+# SECTION 10: THE PIPELINE — run_verification, the one entry point
 # ==============================================================================
 
 @dataclass
@@ -844,7 +1964,16 @@ class AskResult:
 def claim_card(c: Dict[str, Any]) -> Dict[str, Any]:
     """Project one internal claim dict into the card's claim shape.
     ``claim_id`` prefers the persisted id, falls back to the text hash
-    (hex — the constellation's star seed), finally to the index."""
+    (hex — the constellation's star seed), finally to the index.
+
+    >>> card = claim_card({"idx": 3, "text": "Roses need water.",
+    ...                    "text_hash": "ab" * 32, "support": "unknown",
+    ...                    "sources": []})
+    >>> card["claim_id"]
+    'abababababababab'
+    >>> card["source_urls"]
+    []
+    """
     srcs = c.get("sources") or []
     urls: List[str] = []
     for s in srcs:
@@ -1062,6 +2191,8 @@ class AskPipeline:
                    "claims": len(claims),
                    "repair_offered": bool(
                        repair_result and repair_result.offered)})
+        _record(_ASK_QUERIES, outcome="served")
+        _observe(_ASK_LATENCY, query.latency_ms / 1000.0)
 
         return self._result_from_parts(
             query=query, answer_text=generated.text, decision=decision,
@@ -1082,7 +2213,9 @@ class AskPipeline:
                                auth: AskAuthContext,
                                started: float) -> AskResult:
         """The cheap path: serve the sealed verdict, count everything,
-        show the seal's age on the card's face."""
+        show the seal's age on the card's face. Cache hits still verify —
+        the card carries the original receipt id and the same /verify
+        math re-proves it; the cache never buys a bypass."""
         await query_cache.record_hit(cached.cache_id)
         now = utc_now()
         age_s = max(0.0, now - cached.created_at)
@@ -1109,6 +2242,9 @@ class AskPipeline:
             level=VerifyLevel.L1, domain=cached.domain,
             verdict_state=cached.verdict_state, cache_hit=True,
             latency_ms=query.latency_ms)
+        _record(_ASK_CACHE_HITS, domain=cached.domain or "general")
+        _record(_ASK_QUERIES, outcome="cache-hit")
+        _observe(_ASK_LATENCY, query.latency_ms / 1000.0)
 
         repair_result = repair_from_cache(
             {"repair_offered": bool(cached.repair_text),
@@ -1238,7 +2374,17 @@ pipeline = AskPipeline()
 
 
 def _human_age(seconds: float) -> str:
-    """"verified 3 hours ago" — the cache badge's honest age line."""
+    """"verified 3 hours ago" — the cache badge's honest age line.
+
+    >>> _human_age(30)
+    'just now'
+    >>> _human_age(5400)
+    '1 hour ago'
+    >>> _human_age(7200)
+    '2 hours ago'
+    >>> _human_age(172800)
+    '2 days ago'
+    """
     if seconds < 90:
         return "just now"
     minutes = int(seconds // 60)
@@ -1252,7 +2398,7 @@ def _human_age(seconds: float) -> str:
 
 
 # ==============================================================================
-# SECTION 10: HISTORY — the sealed memory list
+# SECTION 11: HISTORY — the sealed memory list
 # ==============================================================================
 
 async def list_history(auth: AskAuthContext, limit: int = 25,
@@ -1369,7 +2515,7 @@ async def get_query_card(query_id: str, auth: AskAuthContext,
 
 
 # ==============================================================================
-# SECTION 11: FEEDBACK — calibration intake, never verdict edits
+# SECTION 12: FEEDBACK — calibration intake, never verdict edits
 # ==============================================================================
 
 async def record_feedback(query_id: str, kind: str, note: str,
@@ -1380,7 +2526,8 @@ async def record_feedback(query_id: str, kind: str, note: str,
     edits a sealed verdict — only an overturned appeal writes the
     correction ledger. That separation is the integrity story."""
     if not is_valid_feedback(kind):
-        raise AskPolicyError("unknown feedback kind", kind=kind)
+        _refuse("feedback-kind")
+        raise PolicyViolationError("unknown feedback kind", kind=kind)
     check_soft_limit("feedback", auth.principal)
     async with _OwnedSession(db) as (s, _):
         verdict = (await s.execute(
@@ -1398,7 +2545,7 @@ async def record_feedback(query_id: str, kind: str, note: str,
 
 
 # ==============================================================================
-# SECTION 12: APPEALS — the correction ledger's front door
+# SECTION 13: APPEALS — the correction ledger's front door
 # ==============================================================================
 
 async def open_appeal(query_id: str, reason: str, auth: AskAuthContext,
@@ -1412,7 +2559,8 @@ async def open_appeal(query_id: str, reason: str, auth: AskAuthContext,
                            "challenge a verdict")
     reason = (reason or "").strip()
     if len(reason) < 10:
-        raise AskPolicyError(
+        _refuse("appeal-reason")
+        raise PolicyViolationError(
             "tell us why you disagree — ten characters minimum")
 
     async with _OwnedSession(db) as (s, _):
@@ -1445,7 +2593,7 @@ async def open_appeal(query_id: str, reason: str, auth: AskAuthContext,
 
 
 # ==============================================================================
-# SECTION 13: WATCHES — "alert me if this changes"
+# SECTION 14: WATCHES — "alert me if this changes"
 # ==============================================================================
 
 async def create_watch(query_id: str, auth: AskAuthContext,
@@ -1522,7 +2670,7 @@ async def list_watches(auth: AskAuthContext,
 
 
 # ==============================================================================
-# SECTION 14: CHECK-EXISTING — the extension/proxy capture path
+# SECTION 15: CHECK-EXISTING — the extension/proxy capture path
 # ==============================================================================
 
 class CheckExistingMixin:
@@ -1545,11 +2693,13 @@ class CheckExistingMixin:
         q = validate_question(question)
         a = (answer or "").strip()
         if len(a) < 10:
-            raise AskPolicyError(
+            _refuse("capture-too-short")
+            raise PolicyViolationError(
                 "the captured answer is too short to verify — capture "
                 "the model's full answer")
         if len(a) > 12000:
-            raise AskPolicyError(
+            _refuse("capture-too-long")
+            raise PolicyViolationError(
                 "the captured answer is too long — capture the answer "
                 "body, not the whole page", max_chars=12000)
 
@@ -1651,6 +2801,8 @@ class CheckExistingMixin:
             abstained=decision.abstained, latency_ms=query.latency_ms,
             extra={"capture": source_surface,
                    "evidence_items": len(bundle.items)})
+        _record(_ASK_QUERIES, outcome="capture-served")
+        _observe(_ASK_LATENCY, query.latency_ms / 1000.0)
 
         return self._result_from_parts(
             query=query, answer_text=a, decision=decision, bundle=bundle,
@@ -1671,7 +2823,7 @@ AskPipeline.run_check_existing = CheckExistingMixin.run_check_existing
 
 
 # ==============================================================================
-# SECTION 15: WATCH CONTROL + APPEAL LEDGER + PUBLIC TRUST COUNTERS
+# SECTION 16: WATCH CONTROL + APPEAL LEDGER + PUBLIC TRUST COUNTERS
 # ==============================================================================
 
 async def close_watch(watch_id: str, auth: AskAuthContext,
@@ -1767,7 +2919,7 @@ async def public_trust_stats(db: Optional[AsyncSession] = None
 
 
 # ==============================================================================
-# SECTION 16: RECEIPT VISIBILITY — public sharing is an explicit act
+# SECTION 17: RECEIPT VISIBILITY — public sharing is an explicit act
 # ==============================================================================
 
 async def set_receipt_visibility(query_id: str, make_public: bool,
@@ -1804,7 +2956,8 @@ async def set_receipt_visibility(query_id: str, make_public: bool,
         target = visibility.strip().lower() if visibility else (
             "public" if make_public else "private")
         if target not in RECEIPT_VISIBILITIES:
-            raise AskPolicyError(
+            _refuse("visibility-unknown")
+            raise PolicyViolationError(
                 f"unknown receipt visibility '{target}' — must be one "
                 f"of {', '.join(RECEIPT_VISIBILITIES)}")
         receipt.visibility = target
@@ -1816,3 +2969,70 @@ async def set_receipt_visibility(query_id: str, make_public: bool,
             "share_url": (f"/#/verify/{receipt.receipt_id}"
                           if make_public else None),
         }
+
+
+__all__: List[str] = [
+    # pipeline entry points and models the router imports
+    "AskPipeline",
+    "pipeline",
+    "AskResult",
+    "AskAuthContext",
+    "GeneratedAnswer",
+    "CheckExistingMixin",
+    # receipt plane
+    "AskReceiptService",
+    "receipt_service",
+    "receipt_root",
+    "ResolvedReceipt",
+    "ReceiptResolver",
+    "receipt_resolver",
+    "SignatureCheck",
+    "SignatureVerifier",
+    "signature_verifier",
+    "MerkleStep",
+    "MerklePathWalk",
+    "MerklePathWalker",
+    "merkle_path_walker",
+    "AnchorRecord",
+    "DailyAnchorLedger",
+    "daily_anchor_ledger",
+    "VerdictAssembler",
+    "verdict_assembler",
+    "SealedAnswer",
+    "AnswerSealer",
+    "answer_sealer",
+    "VerifySealVerdict",
+    # error taxonomy
+    "AskPipelineError",
+    "ReceiptNotFoundError",
+    "SignatureVerificationError",
+    "MerklePathError",
+    "AnchorMissingError",
+    "RateLimitedError",
+    "PolicyViolationError",
+    # cache
+    "QueryCacheService",
+    "query_cache",
+    # functional surface
+    "check_rate_limit",
+    "check_soft_limit",
+    "decompose_claims",
+    "bind_claims_to_evidence",
+    "claim_assessments",
+    "configured_legs",
+    "generate_answer",
+    "write_metric",
+    "claim_card",
+    "receipt_card",
+    "cache_card",
+    "list_history",
+    "get_query_card",
+    "record_feedback",
+    "open_appeal",
+    "create_watch",
+    "list_watches",
+    "close_watch",
+    "list_appeals",
+    "public_trust_stats",
+    "set_receipt_visibility",
+]

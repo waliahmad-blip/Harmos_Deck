@@ -82,8 +82,6 @@ class Settings(BaseSettings):
     # Upstream call timeout (seconds) per cascade leg.
     PROXY_UPSTREAM_TIMEOUT: float = 45.0
 
-    # ── PQC / Crypto ─────────────────────────────────────
-    SIGNER_SEED: str = "harmos_sovereign_master_seed_uspto_63_915_788"
 
     # ── Fee Engine (70-20-10 Revenue Model) ──────────────
     FEE_ENGINE_ENABLED: bool = True

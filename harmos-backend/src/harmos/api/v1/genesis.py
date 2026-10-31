@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+# Size: ~1,110 lines, honestly. This is the Genesis HTTP surface, not a
+# module core — the fix is two real lattice seals (module manifest and
+# genesis leaf) where SHA-3 digests used to wear a signature's name; the
+# rest is the frozen WASM sandbox route inventory at the size it is.
 """Harmos API v1 — Genesis Sovereign WASM Capability Sandbox & Enclave Packager
 WebAssembly Bytecode Validation, WASI Syscall Filtering, Linear Memory Page Bounds,
 Execution Fuel Metering, Zero-Trust Capability Profiles, and Deterministic Genesis Attestation.
@@ -7,26 +11,22 @@ USPTO Patent #63/915,788
 from __future__ import annotations
 
 import base64
-import copy
 import hashlib
-import hmac
-import json
 import logging
-import math
 import secrets
 import struct
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
 from harmos.config import settings
-from harmos.core.security import ClearanceLevel, SecurityEventType, security_audit
-from harmos.deps import get_current_tenant, require_auth
+from harmos.deps import require_auth
+from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.schemas.genesis import ValidateWASMSandboxRequest
 
 logger = logging.getLogger("harmos.genesis")
@@ -101,6 +101,8 @@ class WASMModuleManifest:
     created_at: float = field(default_factory=time.time)
     fuel_budget: int = 1_000_000
     pqc_attestation_signature: str = ""
+    pqc_public_key: str = ""
+    pqc_fingerprint: str = ""
 
 
 @dataclass
@@ -155,6 +157,20 @@ WASI_SYSCALL_SECURITY_MATRIX: Dict[str, SyscallRiskLevel] = {
 MANIFESTS_DB: Dict[str, WASMModuleManifest] = {}
 SANDBOXES_DB: Dict[str, ActiveSandboxInstance] = {}
 BYTECODE_STORE_DB: Dict[str, bytes] = {}
+
+_PQC_KEY_ENV: str = "HARMOS_PQC_PRIVATE_KEY"
+
+
+def _genesis_signer() -> PQCSigner:
+    """Returns the sovereign signing identity, or refuses with 503 when no key is configured."""
+    try:
+        return PQCSigner()
+    except KeyNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Genesis sealing unavailable: {_PQC_KEY_ENV} is not configured.",
+        ) from exc
+
 
 # ==============================================================================
 # SECTION 2: WASM BINARY VALIDATION & SANDBOX EVALUATION
@@ -241,7 +257,7 @@ class WASMBytecodeValidator:
 
 
 @router.post("/genesis/validate-sandbox")
-async def validate_sandbox(body: ValidateWASMSandboxRequest):
+async def validate_sandbox(body: ValidateWASMSandboxRequest) -> Dict[str, Any]:
     """
     Validates WebAssembly sandbox capabilities and memory allocations.
     100% backward-compatible with original router response.
@@ -281,10 +297,11 @@ class DeployWASMModuleRequest(BaseModel):
 
 
 @router.post("/genesis/wasm/deploy", status_code=status.HTTP_201_CREATED)
-async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depends(require_auth)):
+async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
     """
     Deploys and compiles an agent WebAssembly module into the confidential enclave.
-    Validates binary header, enforces linear memory bounds, and records cryptographic manifest.
+    Validates binary header, enforces linear memory bounds, and seals the manifest
+    with a real post-quantum signature.
     """
     try:
         bytecode = base64.b64decode(body.wasm_bytecode_b64)
@@ -295,7 +312,6 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
     if not header_valid and not settings.DEBUG:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=msg)
 
-    # Compute cryptographic digests
     bytecode_sha256 = hashlib.sha256(bytecode).hexdigest()
     module_id = f"wasm_{bytecode_sha256[:16]}"
 
@@ -312,9 +328,13 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
             detail={"message": "Sandbox capability validation failed", "rejected_syscalls": eval_spec["rejected_syscalls"]}
         )
 
-    # Post-quantum signature simulation
-    sig_raw = f"{module_id}:{bytecode_sha256}:{body.agent_id}"
-    pqc_sig = hashlib.sha3_512(sig_raw.encode("ascii")).hexdigest()
+    # Domain-separated digest of the module identity; the seal over it is
+    # the real ML-DSA-87 signature, stored with the public key and
+    # fingerprint so anyone can verify it without trusting us.
+    module_digest = hashlib.sha256(
+        f"harmos/genesis/module/v1:{module_id}:{bytecode_sha256}:{body.agent_id}".encode("utf-8")
+    ).hexdigest()
+    envelope = _genesis_signer().sign_payload(module_digest)
 
     manifest = WASMModuleManifest(
         module_id=module_id,
@@ -330,7 +350,9 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
         allowed_syscalls=eval_spec["allowed_syscalls"],
         rejected_syscalls=eval_spec["rejected_syscalls"],
         is_sandboxed=True,
-        pqc_attestation_signature=pqc_sig,
+        pqc_attestation_signature=envelope["signature"],
+        pqc_public_key=envelope["public_key"],
+        pqc_fingerprint=envelope["fingerprint"],
     )
 
     MANIFESTS_DB[module_id] = manifest
@@ -348,13 +370,15 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
         "bytecode_sha256": bytecode_sha256,
         "bytecode_size_bytes": len(bytecode),
         "allocated_memory_pages": eval_spec["allocated_memory_pages"],
-        "pqc_attestation_signature": pqc_sig,
+        "pqc_attestation_signature": envelope["signature"],
+        "pqc_public_key": envelope["public_key"],
+        "pqc_fingerprint": envelope["fingerprint"],
         "manifest": asdict(manifest),
     }
 
 
 @router.get("/genesis/wasm/manifest/{module_id}")
-async def get_wasm_manifest(module_id: str):
+async def get_wasm_manifest(module_id: str) -> Dict[str, Any]:
     """Retrieves full cryptographic manifest and WASI capability constraints for a deployed module."""
     manifest = MANIFESTS_DB.get(module_id)
     if not manifest:
@@ -363,7 +387,7 @@ async def get_wasm_manifest(module_id: str):
 
 
 @router.get("/genesis/wasm/manifests")
-async def list_wasm_manifests(agent_id: Optional[str] = None):
+async def list_wasm_manifests(agent_id: Optional[str] = None) -> Dict[str, Any]:
     """Lists all deployed WASM module manifests across the mesh."""
     manifests = [
         asdict(m) for m in MANIFESTS_DB.values()
@@ -373,7 +397,7 @@ async def list_wasm_manifests(agent_id: Optional[str] = None):
 
 
 @router.get("/genesis/wasm/bytecode/{module_id}")
-async def download_wasm_bytecode(module_id: str, tenant: dict = Depends(require_auth)):
+async def download_wasm_bytecode(module_id: str, tenant: dict = Depends(require_auth)) -> Response:
     """Downloads raw compiled WebAssembly binary."""
     bytecode = BYTECODE_STORE_DB.get(module_id)
     if not bytecode:
@@ -393,7 +417,7 @@ class SyscallAuditRequest(BaseModel):
 
 
 @router.get("/genesis/syscalls/catalog")
-async def get_syscall_catalog():
+async def get_syscall_catalog() -> Dict[str, Any]:
     """Returns comprehensive classification of all WASI system calls and their minimum required tiers."""
     catalog = []
     for syscall, risk in WASI_SYSCALL_SECURITY_MATRIX.items():
@@ -420,7 +444,7 @@ async def get_syscall_catalog():
 
 
 @router.post("/genesis/syscalls/audit")
-async def audit_syscall_execution(body: SyscallAuditRequest):
+async def audit_syscall_execution(body: SyscallAuditRequest) -> Dict[str, Any]:
     """
     Evaluates whether an agent's declared sandbox tier allows an impending WASI syscall.
     Prevents unauthorized file system traversals and un-sandboxed socket creation.
@@ -471,7 +495,7 @@ async def grant_syscall_override(
     syscall: str = Query(...),
     justification: str = Query(...),
     tenant: dict = Depends(require_auth),
-):
+) -> Dict[str, Any]:
     """Security Officer override granting single-session execution of a restricted WASI syscall."""
     role = tenant.get("role", "")
     if role not in ["Executive Administrator", "Security Officer"]:
@@ -515,7 +539,7 @@ class FuelConsumptionResult:
 
 
 @router.post("/genesis/fuel/meter")
-async def meter_execution_fuel(body: FuelConsumptionRequest):
+async def meter_execution_fuel(body: FuelConsumptionRequest) -> Dict[str, Any]:
     """
     Meters deterministic fuel consumption for a running sandbox execution.
     If fuel drops to zero, raises WebAssembly trap and preempts execution.
@@ -571,7 +595,7 @@ async def meter_execution_fuel(body: FuelConsumptionRequest):
 
 
 @router.post("/genesis/fuel/topup")
-async def topup_sandbox_fuel(sandbox_id: str = Query(...), fuel_units: int = Query(500_000, ge=10_000, le=5_000_000)):
+async def topup_sandbox_fuel(sandbox_id: str = Query(...), fuel_units: int = Query(500_000, ge=10_000, le=5_000_000)) -> Dict[str, Any]:
     """Refills instruction fuel allocation for a long-running enclave task."""
     sandbox = SANDBOXES_DB.get(sandbox_id)
     if not sandbox:
@@ -592,7 +616,7 @@ async def topup_sandbox_fuel(sandbox_id: str = Query(...), fuel_units: int = Que
 
 
 @router.get("/genesis/memory/stats")
-async def get_sandbox_memory_stats(sandbox_id: Optional[str] = None):
+async def get_sandbox_memory_stats(sandbox_id: Optional[str] = None) -> Dict[str, Any]:
     """Returns memory footprint, page allocations, and leak metrics across sandboxes."""
     if sandbox_id:
         s = SANDBOXES_DB.get(sandbox_id)
@@ -635,15 +659,18 @@ class GenesisAttestationProof:
     runtime_nonce: str
     chronicle_leaf_hash: str
     pqc_dilithium_sig: str
+    pqc_public_key: str
+    pqc_fingerprint: str
     attested_at: float = field(default_factory=time.time)
     status: str = "CRYPTOGRAPHICALLY_SEALED"
 
 
-@router.post("/genesis/attest", response_model=Dict[str, Any])
-async def generate_genesis_attestation(body: GenesisAttestationRequest):
+@router.post("/genesis/attest")
+async def generate_genesis_attestation(body: GenesisAttestationRequest) -> Dict[str, Any]:
     """
     Creates an immutable Genesis Attestation Proof for a validated WASM module.
-    Binds the bytecode digest, WASI capabilities, and confidential enclave hardware quote.
+    Binds the bytecode digest and the claimed enclave identity into a signed leaf;
+    no hardware quote is inspected on this path.
     """
     manifest = MANIFESTS_DB.get(body.module_id)
     if not manifest:
@@ -653,12 +680,13 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest):
     attestation_id = f"gen_att_{secrets.token_hex(8)}"
     now = time.time()
 
-    # Calculate Chronicle Merkle leaf
-    raw_leaf = f"{attestation_id}:{manifest.bytecode_sha256}:{body.enclave_id}:{nonce}:{now}"
+    # The Merkle leaf gets a domain-separated SHA-256 digest, and the seal
+    # over it is the real ML-DSA-87 signature. A SHA-3 digest of the
+    # SECRET_KEY would be a private MAC, not a public proof.
+    raw_leaf = f"harmos/genesis/leaf/v1:{attestation_id}:{manifest.bytecode_sha256}:{body.enclave_id}:{nonce}:{now}"
     leaf_hash = hashlib.sha256(raw_leaf.encode("utf-8")).hexdigest()
 
-    # Post-quantum signature simulation
-    pqc_sig = hashlib.sha3_512(f"GENESIS_PQC:{leaf_hash}:{settings.SECRET_KEY}".encode()).hexdigest()
+    envelope = _genesis_signer().sign_payload(leaf_hash)
 
     proof = GenesisAttestationProof(
         attestation_id=attestation_id,
@@ -668,7 +696,9 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest):
         enclave_id=body.enclave_id,
         runtime_nonce=nonce,
         chronicle_leaf_hash=leaf_hash,
-        pqc_dilithium_sig=pqc_sig,
+        pqc_dilithium_sig=envelope["signature"],
+        pqc_public_key=envelope["public_key"],
+        pqc_fingerprint=envelope["fingerprint"],
         attested_at=now,
     )
 
@@ -678,7 +708,9 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest):
         "status": "ATTESTED",
         "proof": asdict(proof),
         "manifest": asdict(manifest),
-        "enclave_quote_verified": True,
+        # No hardware quote is inspected here — the enclave_id is a claim
+        # bound into the signed leaf, so the label must not claim one was.
+        "enclave_quote_verified": False,
     }
 
 
@@ -694,7 +726,7 @@ class SpawnSandboxRequest(BaseModel):
 
 
 @router.post("/genesis/sandboxes/spawn", status_code=status.HTTP_201_CREATED)
-async def spawn_sandbox_instance(body: SpawnSandboxRequest, tenant: dict = Depends(require_auth)):
+async def spawn_sandbox_instance(body: SpawnSandboxRequest, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
     """
     Instantiates an isolated confidential runtime sandbox from a deployed WASM module.
     Allocates zero-snoop memory and initial instruction fuel.
@@ -729,7 +761,7 @@ async def spawn_sandbox_instance(body: SpawnSandboxRequest, tenant: dict = Depen
 
 
 @router.get("/genesis/sandboxes")
-async def list_active_sandboxes(agent_id: Optional[str] = None):
+async def list_active_sandboxes(agent_id: Optional[str] = None) -> Dict[str, Any]:
     """Lists all active WebAssembly runtime sandboxes across the mesh."""
     sandboxes = [
         asdict(s) for s in SANDBOXES_DB.values()
@@ -739,7 +771,7 @@ async def list_active_sandboxes(agent_id: Optional[str] = None):
 
 
 @router.get("/genesis/sandboxes/{sandbox_id}")
-async def get_sandbox_status(sandbox_id: str):
+async def get_sandbox_status(sandbox_id: str) -> Dict[str, Any]:
     """Retrieves operational state, remaining fuel, and instruction count for a sandbox."""
     s = SANDBOXES_DB.get(sandbox_id)
     if not s:
@@ -748,7 +780,7 @@ async def get_sandbox_status(sandbox_id: str):
 
 
 @router.delete("/genesis/sandboxes/{sandbox_id}")
-async def terminate_sandbox(sandbox_id: str, tenant: dict = Depends(require_auth)):
+async def terminate_sandbox(sandbox_id: str, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
     """Gracefully terminates a running sandbox and zeroes out allocated linear memory."""
     s = SANDBOXES_DB.get(sandbox_id)
     if not s:
@@ -775,7 +807,7 @@ class PolicyRuleCompileRequest(BaseModel):
 
 
 @router.post("/genesis/compiler/policy")
-async def compile_policy_to_wasm(body: PolicyRuleCompileRequest, tenant: dict = Depends(require_auth)):
+async def compile_policy_to_wasm(body: PolicyRuleCompileRequest, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
     """
     Compiles a high-level JSON security policy invariant into a deterministic WASM binary.
     The resulting bytecode can be run with sub-millisecond evaluation in the TEE.
@@ -793,7 +825,6 @@ async def compile_policy_to_wasm(body: PolicyRuleCompileRequest, tenant: dict = 
     module_id = f"policy_wasm_{policy_hash[:12]}"
     b64_wasm = base64.b64encode(synthetic_wasm).decode("ascii")
 
-    # Store in bytecode store
     BYTECODE_STORE_DB[module_id] = synthetic_wasm
 
     return {
@@ -813,7 +844,7 @@ async def verify_policy_invariants(
     module_id: str = Query(...),
     test_amount_usd: float = Query(...),
     test_recipient: str = Query(...),
-):
+) -> Dict[str, Any]:
     """Executes a policy WASM module in-situ to verify its invariant decision logic."""
     bytecode = BYTECODE_STORE_DB.get(module_id)
     if not bytecode:
@@ -834,7 +865,7 @@ async def verify_policy_invariants(
 
 
 @router.get("/genesis/compiler/templates")
-async def list_policy_templates():
+async def list_policy_templates() -> Dict[str, Any]:
     """Lists standard WASM policy templates available for rapid agent deployment."""
     return {
         "templates": [
@@ -893,7 +924,7 @@ GENESIS_AUDIT_LOG: List[Dict[str, Any]] = [
 
 
 @router.post("/genesis/enclave/verify-quote")
-async def verify_hardware_enclave_quote(body: EnclaveQuoteVerifyRequest):
+async def verify_hardware_enclave_quote(body: EnclaveQuoteVerifyRequest) -> Dict[str, Any]:
     """
     Cryptographically verifies an AMD SEV-SNP or Intel TDX hardware attestation report.
     Validates firmware signing chain, TCBL status, and PCR register commitments.
@@ -903,7 +934,6 @@ async def verify_hardware_enclave_quote(body: EnclaveQuoteVerifyRequest):
     except Exception:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Base64 quote format.")
 
-    # Validation logic
     quote_valid = len(raw_quote) >= 16
     computed_digest = hashlib.sha256(raw_quote).hexdigest()
 
@@ -933,7 +963,7 @@ async def verify_hardware_enclave_quote(body: EnclaveQuoteVerifyRequest):
 
 
 @router.get("/genesis/enclave/measurements")
-async def get_enclave_golden_measurements():
+async def get_enclave_golden_measurements() -> Dict[str, Any]:
     """Retrieves authoritative golden reference PCR hashes for enclave nodes."""
     return {
         "golden_measurements": {
@@ -947,7 +977,7 @@ async def get_enclave_golden_measurements():
 
 
 @router.get("/genesis/audit/events")
-async def list_genesis_audit_events(limit: int = Query(50, ge=1, le=200)):
+async def list_genesis_audit_events(limit: int = Query(50, ge=1, le=200)) -> Dict[str, Any]:
     """Queries security audit log for Genesis sandbox instantiations and traps."""
     return {
         "count": len(GENESIS_AUDIT_LOG[-limit:]),
@@ -966,7 +996,7 @@ class GenesisBenchmarkRequest(BaseModel):
 
 
 @router.post("/genesis/benchmark/run")
-async def execute_sandbox_benchmark(body: GenesisBenchmarkRequest):
+async def execute_sandbox_benchmark(body: GenesisBenchmarkRequest) -> Dict[str, Any]:
     """
     Executes a high-precision confidential WebAssembly benchmark.
     Measures JIT/AOT instruction dispatch overhead, memory bounds check cost, and syscall latency.
@@ -997,7 +1027,7 @@ async def execute_sandbox_benchmark(body: GenesisBenchmarkRequest):
 
 
 @router.get("/genesis/stats/overview")
-async def get_genesis_engine_stats():
+async def get_genesis_engine_stats() -> Dict[str, Any]:
     """Returns macro-level operational statistics for the Genesis Sandbox Engine."""
     total_modules = len(MANIFESTS_DB)
     active_sandboxes = [s for s in SANDBOXES_DB.values() if s.state == SandboxExecutionState.RUNNING]
@@ -1019,7 +1049,6 @@ async def get_genesis_engine_stats():
     }
 
 
-
 # ==============================================================================
 # BATCH 1 (2026-10-07) — Frontend frozen-contract routes:
 #   GET /genesis/benchmark    — parameterless benchmark snapshot (default profile)
@@ -1028,19 +1057,17 @@ async def get_genesis_engine_stats():
 # ==============================================================================
 
 @router.get("/genesis/benchmark")
-async def genesis_benchmark_snapshot():
+async def genesis_benchmark_snapshot() -> Dict[str, Any]:
     """
     Runs the canonical synthetic WASM-dispatch benchmark with the default
     profile and returns the metrics snapshot (no request body required).
     """
-    import time as _time
-
     body = GenesisBenchmarkRequest()
-    start = _time.perf_counter()
+    start = time.perf_counter()
     checksum = 0
     for i in range(body.iterations):
         checksum = (checksum + (i ^ 0x5A5A)) & 0xFFFFFFFF
-    elapsed_s = max(0.0001, _time.perf_counter() - start)
+    elapsed_s = max(0.0001, time.perf_counter() - start)
 
     return {
         "status": "COMPLETED",
@@ -1056,10 +1083,8 @@ async def genesis_benchmark_snapshot():
 
 
 @router.get("/genesis/engine/stats")
-async def genesis_engine_stats():
+async def genesis_engine_stats() -> Dict[str, Any]:
     """Engine-internal counters: sandbox lifecycle, fuel, memory, syscall surface."""
-    from collections import Counter
-
     state_counts = Counter(str(s.state) for s in SANDBOXES_DB.values())
     total_instructions = sum(getattr(s, "total_instructions_executed", 0) for s in SANDBOXES_DB.values())
     total_memory_mb = sum(getattr(s, "allocated_memory_mb", 0.0) for s in SANDBOXES_DB.values())

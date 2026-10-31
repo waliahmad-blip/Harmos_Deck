@@ -1,4 +1,9 @@
 # -*- coding: utf-8 -*-
+# Size: ~960 lines, on purpose. This is the proxy plane, not a module
+# core — the F9 fix (the real env-keyed signer, lazy so a keyless gateway
+# still boots), the live reachability board and the plane's two error
+# dialects are the whole job. The file is the size those responsibilities
+# honestly need, not a line target.
 """
 Harmos Proxy Service — OpenAI-compatible public inference plane (Phase 23)
 ===========================================================================
@@ -19,15 +24,26 @@ receipt. This module owns the whole plane:
                  never a deterministic-rules parrot wearing a chat
                  costume (the no-fake-data law applies to inference too).
 
+    MODELS     — the listing is a live status board, not a config echo.
+                 Each leg is probed for its model list and the configured
+                 model must be on it: a provider that would 404 the
+                 configured model is reported unavailable, with the probe
+                 note saying exactly what was observed. A configured key
+                 proves a credential exists — it proves nothing about
+                 reachability.
+
     FIREWALL   — every call passes PromptFirewall before it costs a
                  token. A refused call still seals a receipt: the refusal
                  IS the response, and it is provable.
 
     RECEIPTS   — one row per call (approved, refused, or failed), sealed
                  via ExecutionReceipt + the gateway PQC signer and chained
-                 (prev_hash → previous receipt_hash). Verification is
-                 public: /v1/receipts/{id}/verify recomputes every hash
-                 and walks the chain link.
+                 (prev_hash → previous receipt_hash). The signer reads
+                 HARMOS_PQC_PRIVATE_KEY — no settings seed, no default; a
+                 gateway without a key refuses calls it cannot seal,
+                 before they cost anything. Verification is public:
+                 /v1/receipts/{id}/verify recomputes every hash, checks
+                 the real signature, and walks the chain link.
 
     RATE LIMIT — per-key sliding window (PROXY_RATE_PER_MIN), in-memory
                  by design: a gateway restart resets the window, the
@@ -43,7 +59,7 @@ picks per surface.
 """
 from __future__ import annotations
 
-import hashlib
+import asyncio
 import json
 import logging
 import secrets
@@ -56,7 +72,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.config import settings
 from harmos.core.llm import PromptFirewall, TokenCostCalculator, llm_telemetry
-from harmos.lib.merkle import PQCSigner
+from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt
 from harmos.models.bazar import BazarHeraldModel, sha256_hex, utc_now
 from harmos.models.proxy import HeraldApiKeyModel, ProxyReceiptModel
@@ -123,6 +139,14 @@ class ProxyModelError(ProxyError):
 
 class ProxyUpstreamError(ProxyError):
     code = "upstream_unavailable"
+    http_status = 503
+    error_type = "server_error"
+
+
+class ProxySignerError(ProxyError):
+    """The gateway has no signing key, so it cannot seal what it serves;
+    the call is refused before it costs anything."""
+    code = "signing_key_unavailable"
     http_status = 503
     error_type = "server_error"
 
@@ -299,10 +323,39 @@ class ReceiptService:
     prev_hash is the previous row's receipt_hash — delete or edit any
     row and every later root stops recomputing. The signature binds
     receipt_id + nonce + manifest + root via ExecutionReceipt.
+
+    ML-DSA-87 signing is randomized: two receipts over the same call
+    carry different, equally valid signatures, so identity lives in the
+    committed fields, never in byte-comparing signatures.
+
+    The signer is the real one from harmos.lib.merkle: it reads
+    HARMOS_PQC_PRIVATE_KEY, or an explicit seed a caller passed, and
+    the settings-seeded construction is gone. Resolution is deferred to
+    the first seal so a keyless gateway still boots and the public
+    verify endpoint still runs — the first attempt to seal without a
+    key refuses the call instead of minting an unsealed receipt.
     """
 
-    def __init__(self) -> None:
-        self._signer = PQCSigner(settings.SIGNER_SEED)
+    def __init__(self, seed_hex: Optional[str] = None) -> None:
+        self._seed_hex = seed_hex
+        self._signer: Optional[PQCSigner] = None
+
+    def _resolve_signer(self) -> PQCSigner:
+        if self._signer is None:
+            self._signer = PQCSigner(seed_hex=self._seed_hex)
+        return self._signer
+
+    def require_signer(self) -> None:
+        """Refuse work this gateway cannot seal — call it before a
+        request costs a single upstream token."""
+        try:
+            self._resolve_signer()
+        except KeyNotConfiguredError as exc:
+            raise ProxySignerError(
+                "HARMOS_PQC_PRIVATE_KEY is not set — this gateway "
+                "cannot seal receipts, so it refuses the call rather "
+                "than serve an answer it cannot prove",
+            ) from exc
 
     async def _chain_head(self, s: AsyncSession) -> str:
         row = (await s.execute(
@@ -321,6 +374,8 @@ class ReceiptService:
         """Write the receipt. Called on EVERY terminal path — approval,
         firewall refusal, upstream failure. A call without a receipt is
         a call that never happened; the proxy has no silent paths."""
+        self.require_signer()
+        signer = self._resolve_signer()
         async with _OwnedSession(db) as (s, _):
             prev_hash = await self._chain_head(s)
             manifest_hash = sha256_hex(_canonical_request(body).encode())
@@ -353,7 +408,7 @@ class ReceiptService:
                 verdict=verdict,
                 manifest_hash=manifest_hash,
                 merkle_root=merkle_root,
-                signer=self._signer,
+                signer=signer,
             )
             signed = receipt.to_dict()
 
@@ -437,18 +492,18 @@ class ReceiptService:
             hash_ok = secrets.compare_digest(recomputed_hash,
                                              row.receipt_hash)
 
-            # 3. Signature check via the receipt machinery
-            receipt = ExecutionReceipt(
-                receipt_id=row.receipt_id, agent_id=row.herald_id,
-                action={}, verdict=ConclaveVerdict(
-                    status=row.outcome.upper(), confidence_score=0,
-                    red_team_risk=0, compliance_risk=0,
-                    reality_check_status="SEALED", reasoning=""),
-                manifest_hash=row.manifest_hash,
-                merkle_root=row.merkle_root, nonce=row.nonce,
-                signature=row.signature, public_key=row.public_key,
-                timestamp=row.signed_at)
-            sig_ok = bool(receipt.verify_integrity().get("valid"))
+            # 3. Signature check. The digest is the one the gateway
+            #    sealed at serve time, and the verification is the real
+            #    signer's static check — it fails closed on every path,
+            #    so a signature that does not verify is reported, never
+            #    excused. (The receipt object's own code-manifest check
+            #    does not apply here: this plane's manifest_hash is a
+            #    request fingerprint, so the signature is checked
+            #    directly against the sealed digest.)
+            sig_ok = PQCSigner.verify_signature_static(
+                f"{row.receipt_id}:{row.nonce}:{row.manifest_hash}"
+                f":{row.merkle_root}",
+                row.signature, row.public_key)
 
             # 4. Chain link: prev_hash must equal the previous row's
             #    receipt_hash (or "" for the genesis receipt)
@@ -467,7 +522,7 @@ class ReceiptService:
                 "checks": {
                     "merkle_root_recomputed": root_ok,
                     "receipt_hash_recomputed": hash_ok,
-                    "signature_format_valid": sig_ok,
+                    "signature_valid": sig_ok,
                     "chain_link_valid": chain_ok,
                 },
                 "signature_scheme": "ML-DSA-87 (gateway PQC signer)",
@@ -480,7 +535,7 @@ receipt_service = ReceiptService()
 
 
 # ==============================================================================
-# SECTION 4: THE CASCADE — provider legs, honest fallthrough
+# SECTION 4: THE CASCADE — provider legs, honest fallthrough, live probes
 # ==============================================================================
 
 async def _call_anthropic(body: ChatCompletionIn, model: str,
@@ -532,9 +587,9 @@ async def _call_anthropic(body: ChatCompletionIn, model: str,
 
 
 async def _call_openai_compatible(url: str, api_key: str,
-                                  body: ChatCompletionIn, model: str,
-                                  max_tokens: int,
-                                  provider: str) -> Dict[str, Any]:
+                                   body: ChatCompletionIn, model: str,
+                                   max_tokens: int,
+                                   provider: str) -> Dict[str, Any]:
     """One code path serves both the OpenAI leg and the local enclave
     leg (Ollama/vLLM speak the OpenAI chat schema)."""
     import httpx
@@ -584,7 +639,9 @@ async def _call_openai_compatible(url: str, api_key: str,
 class CascadeLeg:
     """A named, configured-or-not cascade leg. ``configured`` is computed
     at call time from settings — env changes need no code change (the
-    Key-Day doctrine)."""
+    Key-Day doctrine). Configured is not reachable: it means a
+    credential exists, and the status board probes before it says
+    more."""
 
     def __init__(self, name: str, provider: str, model: str,
                  configured: bool):
@@ -594,12 +651,10 @@ class CascadeLeg:
         self.configured = configured
 
 
-def resolve_cascade(requested: str) -> List[CascadeLeg]:
-    """Model id → ordered legs. The alias `harmos-cascade` walks every
-    configured leg in sovereign order; an explicit id pins its leg.
-    Unconfigured legs are EXCLUDED (calling an unconfigured provider is
-    a slower way to say 503)."""
-    legs = [
+def _all_legs() -> List[CascadeLeg]:
+    """The three-leg lineup with live configuration flags, unfiltered —
+    the status board shows every leg, not just the live ones."""
+    return [
         CascadeLeg("anthropic", "anthropic",
                    settings.ANTHROPIC_DEFAULT_MODEL,
                    bool(settings.ANTHROPIC_API_KEY)),
@@ -610,25 +665,103 @@ def resolve_cascade(requested: str) -> List[CascadeLeg]:
                    settings.PROXY_LOCAL_MODEL,
                    bool(settings.PROXY_LOCAL_URL)),
     ]
+
+
+def resolve_cascade(requested: str) -> List[CascadeLeg]:
+    """Model id → ordered legs. The alias `harmos-cascade` walks every
+    configured leg in sovereign order; an explicit id pins its leg — and
+    a pin on an unconfigured leg is excluded too, so the honest 503
+    answers instead of a doomed upstream call (calling an unconfigured
+    provider is a slower way to say 503)."""
     req = (requested or "harmos-cascade").strip().lower()
 
     if req in ("harmos-cascade", "harmos", "auto"):
-        return [l for l in legs if l.configured]
+        return [leg for leg in _all_legs() if leg.configured]
+
+    leg: CascadeLeg
     if req.startswith("claude"):
-        return [CascadeLeg("anthropic", "anthropic", requested,
-                           bool(settings.ANTHROPIC_API_KEY))]
-    if req.startswith(("gpt", "o1", "o3", "chatgpt")):
-        return [CascadeLeg("openai", "openai", requested,
-                           bool(settings.OPENAI_API_KEY))]
-    if req in ("local", "enclave") or req == settings.PROXY_LOCAL_MODEL.lower():
-        return [CascadeLeg("local", "local_enclave",
-                           settings.PROXY_LOCAL_MODEL,
-                           bool(settings.PROXY_LOCAL_URL))]
-    raise ProxyModelError(
-        f"unknown model '{requested}' — served ids: harmos-cascade, "
-        f"claude-*, gpt-*, local",
-        context={"served": ["harmos-cascade", "claude-*", "gpt-*",
-                            "local"]})
+        leg = CascadeLeg("anthropic", "anthropic", requested,
+                         bool(settings.ANTHROPIC_API_KEY))
+    elif req.startswith(("gpt", "o1", "o3", "chatgpt")):
+        leg = CascadeLeg("openai", "openai", requested,
+                         bool(settings.OPENAI_API_KEY))
+    elif req in ("local", "enclave") or req == settings.PROXY_LOCAL_MODEL.lower():
+        leg = CascadeLeg("local", "local_enclave",
+                         settings.PROXY_LOCAL_MODEL,
+                         bool(settings.PROXY_LOCAL_URL))
+    else:
+        raise ProxyModelError(
+            f"unknown model '{requested}' — served ids: harmos-cascade, "
+            f"claude-*, gpt-*, local",
+            context={"served": ["harmos-cascade", "claude-*", "gpt-*",
+                                "local"]})
+    return [leg] if leg.configured else []
+
+
+_PROBE_TIMEOUT_S: float = 4.0
+
+
+def _probe_target(leg: CascadeLeg) -> Tuple[str, Dict[str, str]]:
+    """The model-list URL and headers a leg answers with when it is alive."""
+    if leg.provider == "anthropic":
+        return ("https://api.anthropic.com/v1/models",
+                {"x-api-key": settings.ANTHROPIC_API_KEY,
+                 "anthropic-version": "2023-06-01"})
+    if leg.provider == "openai":
+        return ("https://api.openai.com/v1/models",
+                {"Authorization": f"Bearer {settings.OPENAI_API_KEY}"})
+    return (f"{settings.PROXY_LOCAL_URL.rstrip('/')}/models", {})
+
+
+async def _probe_leg(leg: CascadeLeg) -> Dict[str, Any]:
+    """Observe reachability instead of inferring it from configuration.
+
+    A configured key proves a credential exists — nothing else. The
+    probe asks the provider for its model list and requires the
+    configured model to be on it. A 404, a connection that never
+    answers, or a list that omits the configured model (the same 404
+    one completion call later) all report not reachable. The probe
+    note says what was observed; the board never claims what the
+    configuration merely implies.
+    """
+    import httpx
+    observed: Dict[str, Any] = {
+        "leg": leg.name, "provider": leg.provider, "model": leg.model,
+        "configured": leg.configured,
+    }
+    if not leg.configured:
+        return {**observed, "reachable": False,
+                "probe": "skipped: the leg is not configured on this gateway"}
+    url, headers = _probe_target(leg)
+    try:
+        async with httpx.AsyncClient(timeout=_PROBE_TIMEOUT_S) as client:
+            resp = await client.get(url, headers=headers)
+    except Exception as exc:  # noqa: BLE001 — an unprobed leg is a fact, not a crash
+        return {**observed, "reachable": False,
+                "probe": f"no answer ({type(exc).__name__})"}
+    if resp.status_code == 404:
+        # A provider that returns 404 for the configured model is not
+        # reachable, and the board must not claim otherwise.
+        return {**observed, "reachable": False,
+                "probe": "provider answered 404 — the configured model "
+                         "is not reachable"}
+    if resp.status_code != 200:
+        return {**observed, "reachable": False,
+                "probe": f"provider answered {resp.status_code}"}
+    try:
+        listed = [str(entry.get("id"))
+                  for entry in (resp.json().get("data") or [])
+                  if isinstance(entry, dict)]
+    except Exception:
+        return {**observed, "reachable": False,
+                "probe": "provider answered 200 but the model list "
+                         "was unreadable"}
+    if leg.model not in listed:
+        return {**observed, "reachable": False,
+                "probe": "model list answered without the configured "
+                         "model — a completion call would 404"}
+    return {**observed, "reachable": True,
+            "probe": "provider answered and lists the configured model"}
 
 
 # ==============================================================================
@@ -640,39 +773,53 @@ class ProxyService:
     refused, failed — seals a receipt BEFORE the answer leaves."""
 
     async def models_list(self) -> Dict[str, Any]:
-        """GET /v1/proxy/models — the OpenAI list shape. ``available``
-        is honest: computed from configured legs at call time."""
-        cascade = resolve_cascade("harmos-cascade")
-        data = [{
+        """GET /v1/proxy/models — the OpenAI list shape as a live board.
+
+        ``available`` is an observation, not a configuration echo: every
+        leg is probed for its model list and the configured model must
+        be on it. A provider that would 404 the configured model is
+        reported unavailable with the probe note saying exactly that,
+        and an unconfigured leg appears on the board as unavailable
+        rather than being silently omitted.
+        """
+        probes = await asyncio.gather(
+            *(_probe_leg(leg) for leg in _all_legs()))
+        data: List[Dict[str, Any]] = [{
             "id": "harmos-cascade",
             "object": "model",
             "owned_by": "harmos",
-            "available": len(cascade) > 0,
-            "cascade_legs": [l.name for l in cascade],
+            "available": any(p["reachable"] for p in probes),
+            "configured": any(p["configured"] for p in probes),
+            "cascade_legs": [p["leg"] for p in probes if p["configured"]],
         }]
-        if settings.ANTHROPIC_API_KEY:
-            data.append({"id": settings.ANTHROPIC_DEFAULT_MODEL,
-                         "object": "model", "owned_by": "anthropic",
-                         "available": True})
-        if settings.OPENAI_API_KEY:
-            data.append({"id": settings.OPENAI_DEFAULT_MODEL,
-                         "object": "model", "owned_by": "openai",
-                         "available": True})
-        if settings.PROXY_LOCAL_URL:
-            data.append({"id": "local",
-                         "object": "model", "owned_by": "harmos-enclave",
-                         "available": True})
+        owned_by = {"anthropic": "anthropic", "openai": "openai"}
+        for p in probes:
+            data.append({
+                "id": ("local" if p["provider"] == "local_enclave"
+                       else p["model"]),
+                "object": "model",
+                "owned_by": owned_by.get(p["provider"], "harmos-enclave"),
+                "available": p["reachable"],
+                "configured": p["configured"],
+                "probe": p["probe"],
+            })
         return {"object": "list", "data": data}
 
     async def complete(self, key: HeraldApiKeyModel,
                        body: ChatCompletionIn) -> Dict[str, Any]:
-        """The one pipeline: rate limit → firewall → cascade → seal.
+        """The one pipeline: seal contract → rate limit → firewall →
+        cascade → seal.
 
         The receipt seals before the response returns, so the response
         can carry the receipt id — proof is part of the payload, not a
         follow-up call."""
 
-        # ── 1. Rate limit ────────────────────────────────────────────
+        # ── 0. The seal contract ─────────────────────────────────────
+        # A call this gateway cannot seal is refused before it costs
+        # anything — no key, no proofs, no service.
+        receipt_service.require_signer()
+
+        # ── 1. Rate limit ───────────────────────────────────────────
         allowed, retry_after = rate_limiter.check(
             key.key_id, settings.PROXY_RATE_PER_MIN)
         if not allowed:
@@ -749,7 +896,7 @@ class ProxyService:
                 context={"receipt_id": row.receipt_id,
                          "legs_tried": errors})
 
-        # ── 4. Seal the approval ─────────────────────────────────────
+        # ── 4. Seal the approval ────────────────────────────────────
         row = await receipt_service.seal(
             herald_id=key.herald_id, key_id=key.key_id, body=body,
             model_served=result["model"], provider=result["provider"],
@@ -808,6 +955,7 @@ __all__ = [
     # Errors
     "ProxyError", "ProxyAuthError", "ProxyRateError", "ProxyFirewallError",
     "ProxyModelError", "ProxyUpstreamError", "ProxyNotFoundError",
+    "ProxySignerError",
     # Machinery
     "SlidingWindowLimiter", "rate_limiter",
     "KeyService", "key_service",

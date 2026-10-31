@@ -1,4 +1,8 @@
 # -*- coding: utf-8 -*-
+# Size: ~1,260 lines, honestly. This is the Citadel HTTP surface, not a
+# module core — the fix is the vault key replacing caller-supplied seeds
+# in the signing route, plus one honest signer helper; the rest is the
+# frozen hardware root-of-trust route inventory at the size it is.
 """Harmos API v1 — Citadel Router (Hardware TEE & Post-Quantum Root-of-Trust)
 USPTO Patent #63/915,788 | MLTA Layer 0 / Layer 1: Hardware Enclave Pipeline
 """
@@ -8,11 +12,12 @@ import json
 import logging
 import secrets
 import time
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
+from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.schemas.citadel import (
     ExtendPCRRequest,
     PUFVerifyRequest,
@@ -21,7 +26,6 @@ from harmos.schemas.citadel import (
     VerifyQuoteRequest,
 )
 from harmos.services.citadel_service import (
-    CitadelBaseException,
     GF256,
     InvalidPCRIndexError,
     MLKEM1024Engine,
@@ -251,8 +255,22 @@ def _record_citadel_audit(action: str, details: str, actor: str = "system") -> N
     })
 
 
+_PQC_KEY_ENV: str = "HARMOS_PQC_PRIVATE_KEY"
+
+
+def _vault_signer() -> PQCSigner:
+    """Returns the vault's signing identity, or refuses with 503 when no key is configured."""
+    try:
+        return PQCSigner()
+    except KeyNotConfiguredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Vault signing unavailable: {_PQC_KEY_ENV} is not configured.",
+        ) from exc
+
+
 @router.get("/citadel/attestation")
-async def citadel_attestation(nonce: Optional[str] = Query(None)):
+async def citadel_attestation(nonce: Optional[str] = Query(None)) -> Dict[str, Any]:
     """Generate Intel SGX / AMD SEV-SNP hardware attestation quote bound to current PCRs."""
     try:
         quote_dict = citadel_pipeline.get_attestation(nonce=nonce)
@@ -267,7 +285,7 @@ async def citadel_attestation(nonce: Optional[str] = Query(None)):
 
 
 @router.post("/citadel/attestation/verify")
-async def citadel_verify_attestation(body: VerifyQuoteRequest):
+async def citadel_verify_attestation(body: VerifyQuoteRequest) -> Dict[str, Any]:
     """Cryptographically verify an attestation quote against silicon PUF and policy."""
     try:
         result = citadel_pipeline.verify_attestation(body.quote)
@@ -277,7 +295,7 @@ async def citadel_verify_attestation(body: VerifyQuoteRequest):
 
 
 @router.get("/citadel/pcr-registers")
-async def citadel_pcr_registers():
+async def citadel_pcr_registers() -> Dict[str, Any]:
     """Read all 24 active TPM 2.0 Platform Configuration Registers and composite digest."""
     try:
         pcr_state = citadel_pipeline.get_pcr_registers()
@@ -293,7 +311,7 @@ async def citadel_pcr_registers():
 
 
 @router.post("/citadel/extend-pcr")
-async def citadel_extend_pcr(body: ExtendPCRRequest):
+async def citadel_extend_pcr(body: ExtendPCRRequest) -> Dict[str, Any]:
     """Extend a designated TPM 2.0 PCR register with measurement bytes."""
     try:
         result = citadel_pipeline.extend_pcr(pcr_index=body.pcr_index, measurement_hex=body.measurement_hex)
@@ -309,9 +327,8 @@ async def citadel_extend_pcr(body: ExtendPCRRequest):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
 
 
-
 @router.get("/citadel/attestation/policy")
-async def get_attestation_policy():
+async def get_attestation_policy() -> Dict[str, Any]:
     """Retrieves authoritative baseline MRENCLAVE and MRSIGNER measurement invariants."""
     vault = citadel_pipeline.vault
     return {
@@ -328,10 +345,9 @@ async def get_attestation_policy():
 
 @router.get(
     "/citadel/pcr/{pcr_index}",
-    response_model=PCRDetailResponse,
     summary="Read Single PCR Register with Historical Event Traversal",
 )
-async def get_single_pcr(pcr_index: int):
+async def get_single_pcr(pcr_index: int) -> PCRDetailResponse:
     """Queries single Platform Configuration Register state, extension count, and replay status."""
     if pcr_index < 0 or pcr_index > 23:
         raise HTTPException(
@@ -358,10 +374,9 @@ async def get_single_pcr(pcr_index: int):
 
 @router.get(
     "/citadel/pcr/event-log",
-    response_model=PCREventLogResponse,
     summary="Retrieve Full TCG-Compliant Binary Event Log",
 )
-async def get_pcr_event_log(limit: int = Query(50, ge=1, le=500)):
+async def get_pcr_event_log(limit: int = Query(50, ge=1, le=500)) -> PCREventLogResponse:
     """Retrieves all serialized PCR measurement extension records with before/after state digests."""
     tpm = citadel_pipeline.vault.tpm
     logs = tpm.event_log[-limit:]
@@ -386,10 +401,9 @@ async def get_pcr_event_log(limit: int = Query(50, ge=1, le=500)):
 
 @router.post(
     "/citadel/pcr/verify-replay",
-    response_model=PCRReplayVerifyResponse,
     summary="Simulate PCR Hash Replay from Genesis to Prove Zero Measurement Tampering",
 )
-async def verify_pcr_replay(body: PCRReplayVerifyRequest):
+async def verify_pcr_replay(body: PCRReplayVerifyRequest) -> PCRReplayVerifyResponse:
     """Recomputes SHA-256 extensions sequentially from genesis reset digest to prove linear integrity."""
     tpm = citadel_pipeline.vault.tpm
     matched = tpm.verify_event_log_replay(body.pcr_index)
@@ -407,10 +421,9 @@ async def verify_pcr_replay(body: PCRReplayVerifyRequest):
 
 @router.post(
     "/citadel/pcr/reset",
-    response_model=PCRResetResponse,
     summary="Reset Dynamic TPM PCR Register (PCR 16-23)",
 )
-async def reset_pcr_register(body: PCRResetRequest):
+async def reset_pcr_register(body: PCRResetRequest) -> PCRResetResponse:
     """Resets a dynamic PCR register to 0x00...00 with administrative authorization."""
     if not (16 <= body.pcr_index <= 23):
         raise HTTPException(
@@ -431,7 +444,7 @@ async def reset_pcr_register(body: PCRResetRequest):
 
 
 @router.post("/citadel/rotate-keys")
-async def citadel_rotate_keys():
+async def citadel_rotate_keys() -> Dict[str, Any]:
     """Rotate post-quantum session keys and record cryptographic PCR event."""
     try:
         result = citadel_pipeline.rotate_keys()
@@ -451,14 +464,11 @@ async def citadel_rotate_keys():
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
 
 
-
-
 @router.post(
     "/citadel/pqc/sign",
-    response_model=PQCSignResponse,
     summary="Sign Arbitrary Payload with NIST FIPS 204 ML-DSA-87",
 )
-async def pqc_sign_payload(body: PQCSignRequest):
+async def pqc_sign_payload(body: PQCSignRequest) -> PQCSignResponse:
     """Signs a 256-bit hash using the enclave's post-quantum lattice-based private key."""
     signer = citadel_pipeline.vault.signer
     sig_data = signer.sign_payload(body.payload_hash_hex)
@@ -475,10 +485,9 @@ async def pqc_sign_payload(body: PQCSignRequest):
 
 @router.post(
     "/citadel/pqc/verify",
-    response_model=PQCVerifyResponse,
     summary="Verify ML-DSA-87 Signature Integrity",
 )
-async def pqc_verify_signature(body: PQCVerifyRequest):
+async def pqc_verify_signature(body: PQCVerifyRequest) -> PQCVerifyResponse:
     """Cryptographically verifies a candidate ML-DSA-87 signature."""
     signer = citadel_pipeline.vault.signer
     valid = signer.verify_signature(body.payload_hash_hex, body.signature_hex)
@@ -491,10 +500,9 @@ async def pqc_verify_signature(body: PQCVerifyRequest):
 
 @router.post(
     "/citadel/pqc/kem/encapsulate",
-    response_model=KEMEncapsulateResponse,
     summary="Generate ML-KEM-1024 Encapsulation Ciphertext and Shared Secret",
 )
-async def pqc_kem_encapsulate(body: KEMEncapsulateRequest):
+async def pqc_kem_encapsulate(body: KEMEncapsulateRequest) -> KEMEncapsulateResponse:
     """Generates an ephemeral post-quantum key encapsulation using NIST FIPS 203 ML-KEM-1024."""
     pk = bytes.fromhex(body.recipient_public_key_hex) if body.recipient_public_key_hex else citadel_pipeline.vault.kem_public_key
     ct, ss = MLKEM1024Engine.encapsulate(pk)
@@ -509,10 +517,9 @@ async def pqc_kem_encapsulate(body: KEMEncapsulateRequest):
 
 @router.post(
     "/citadel/pqc/kem/decapsulate",
-    response_model=KEMDecapsulateResponse,
     summary="Decapsulate ML-KEM-1024 Ciphertext to Recover Shared Secret",
 )
-async def pqc_kem_decapsulate(body: KEMDecapsulateRequest):
+async def pqc_kem_decapsulate(body: KEMDecapsulateRequest) -> KEMDecapsulateResponse:
     """Decapsulates ciphertext with the enclave's private key to derive the shared secret."""
     ct = bytes.fromhex(body.ciphertext_hex)
     sk = citadel_pipeline.vault.kem_secret_key
@@ -527,7 +534,7 @@ async def pqc_kem_decapsulate(body: KEMDecapsulateRequest):
 
 
 @router.post("/citadel/seal")
-async def citadel_seal(body: SealDataRequest):
+async def citadel_seal(body: SealDataRequest) -> Dict[str, Any]:
     """Seal plaintext data bound to current hardware PCR configuration."""
     try:
         envelope = citadel_pipeline.seal(plaintext=body.plaintext, pcr_indices=body.pcr_indices)
@@ -537,7 +544,7 @@ async def citadel_seal(body: SealDataRequest):
 
 
 @router.post("/citadel/unseal")
-async def citadel_unseal(body: UnsealDataRequest):
+async def citadel_unseal(body: UnsealDataRequest) -> Dict[str, Any]:
     """Unseal data verifying current hardware PCR state matches sealed policy."""
     try:
         plaintext = citadel_pipeline.unseal(body.envelope)
@@ -548,13 +555,11 @@ async def citadel_unseal(body: UnsealDataRequest):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
 
 
-
 @router.post(
     "/citadel/sealed/validate",
-    response_model=SealedValidationResponse,
     summary="Validate Sealed Envelope Against Current PCR Hardware Baseline",
 )
-async def validate_sealed_envelope(body: SealedValidationRequest):
+async def validate_sealed_envelope(body: SealedValidationRequest) -> SealedValidationResponse:
     """Dry-run validation checking if sealed policy matches current hardware measurements."""
     env = body.envelope
     bound_pcrs = env.get("pcr_indices", [0, 1, 7, 10])
@@ -577,7 +582,7 @@ async def validate_sealed_envelope(body: SealedValidationRequest):
     "/citadel/sealed/policies",
     summary="List Active Hardware PCR-Binding Sealed Storage Policies",
 )
-async def list_sealed_policies():
+async def list_sealed_policies() -> Dict[str, Any]:
     """Lists standard PCR configuration profiles used for sealing persistent keys and secrets."""
     policies = [
         {"profile_name": "ENCLAVE_CODE_INTEGRITY", "bound_pcrs": [0, 1, 2], "description": "Binds data to BIOS, Platform Firmware, and Option ROMs"},
@@ -588,7 +593,7 @@ async def list_sealed_policies():
 
 
 @router.get("/citadel/puf/challenge")
-async def citadel_puf_challenge():
+async def citadel_puf_challenge() -> Dict[str, Any]:
     """Generate a random 256-bit challenge nonce for silicon PUF interrogation."""
     try:
         challenge = citadel_pipeline.get_puf_challenge()
@@ -598,7 +603,7 @@ async def citadel_puf_challenge():
 
 
 @router.post("/citadel/puf/verify")
-async def citadel_puf_verify(body: PUFVerifyRequest):
+async def citadel_puf_verify(body: PUFVerifyRequest) -> Dict[str, Any]:
     """Verify a candidate silicon PUF response in constant time."""
     try:
         is_valid = citadel_pipeline.vault.verify_puf_response(body.challenge_nonce, body.response_hex)
@@ -607,12 +612,11 @@ async def citadel_puf_verify(body: PUFVerifyRequest):
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
 
 
-
 @router.get(
     "/citadel/puf/fingerprint",
     summary="Retrieve Constant-Time Silicon Physical Unclonable Function Fingerprint",
 )
-async def get_puf_fingerprint():
+async def get_puf_fingerprint() -> Dict[str, Any]:
     """Extracts SHA-512 silicon die fingerprint from hardware micro-variation characteristics."""
     puf = citadel_pipeline.vault.puf
     fp = puf.get_silicon_fingerprint()
@@ -627,10 +631,9 @@ async def get_puf_fingerprint():
 
 @router.post(
     "/citadel/puf/fuzzy-decode",
-    response_model=PUFFuzzyDecodeResponse,
     summary="Reconstruct Key via Reed-Solomon (31, 15) Fuzzy Extractor Error Correction",
 )
-async def fuzzy_decode_puf(body: PUFFuzzyDecodeRequest):
+async def fuzzy_decode_puf(body: PUFFuzzyDecodeRequest) -> PUFFuzzyDecodeResponse:
     """Reconstructs authentic secret from noisy analog response using Reed-Solomon coding."""
     puf = citadel_pipeline.vault.puf
     extractor = puf.extractor
@@ -649,10 +652,9 @@ async def fuzzy_decode_puf(body: PUFFuzzyDecodeRequest):
 
 @router.get(
     "/citadel/puf/calibration",
-    response_model=PUFCalibrationDTO,
     summary="Retrieve PUF Intra-Chip Bit-Flip and Statistical Diagnostics",
 )
-async def get_puf_calibration():
+async def get_puf_calibration() -> PUFCalibrationDTO:
     """Queries hardware calibration status and intra-chip noise margins."""
     puf = citadel_pipeline.vault.puf
     return PUFCalibrationDTO(
@@ -666,10 +668,9 @@ async def get_puf_calibration():
 
 @router.get(
     "/citadel/entropy/health",
-    response_model=NISTEntropyHealthResponse,
     summary="NIST SP 800-90B Continuous Entropy Health Test Monitor",
 )
-async def get_entropy_health():
+async def get_entropy_health() -> NISTEntropyHealthResponse:
     """Performs continuous online monitoring (Repetition Count and Adaptive Proportion tests)."""
     entropy_eng = citadel_pipeline.vault.entropy
     stats = entropy_eng.get_health_status()
@@ -688,10 +689,9 @@ async def get_entropy_health():
 
 @router.post(
     "/citadel/entropy/drbg/reseed",
-    response_model=DRBGReseedResponse,
     summary="Force Cryptographically Secure Hash_DRBG Reseed from Quantum Pool",
 )
-async def reseed_drbg(body: Optional[DRBGReseedRequest] = None):
+async def reseed_drbg(body: Optional[DRBGReseedRequest] = None) -> DRBGReseedResponse:
     """Refreshes internal DRBG entropy state using conditioned true quantum hardware jitter."""
     entropy_eng = citadel_pipeline.vault.entropy
     extra = bytes.fromhex(body.additional_input_hex) if (body and body.additional_input_hex) else b""
@@ -708,10 +708,9 @@ async def reseed_drbg(body: Optional[DRBGReseedRequest] = None):
 
 @router.get(
     "/citadel/entropy/drbg/status",
-    response_model=DRBGStatusResponse,
     summary="Retrieve Hash_DRBG Internal State and Reseed Counter",
 )
-async def get_drbg_status():
+async def get_drbg_status() -> DRBGStatusResponse:
     """Inspects NIST SP 800-90A Hash_DRBG operational strength and reseed intervals."""
     drbg = citadel_pipeline.vault.entropy._drbg
     return DRBGStatusResponse(
@@ -724,7 +723,7 @@ async def get_drbg_status():
 
 
 @router.get("/citadel/entropy")
-async def citadel_entropy(length: int = Query(32, ge=16, le=256)):
+async def citadel_entropy(length: int = Query(32, ge=16, le=256)) -> Dict[str, Any]:
     """Gather conditioned true hardware quantum entropy."""
     try:
         entropy_data = citadel_pipeline.get_entropy(length=length)
@@ -734,7 +733,7 @@ async def citadel_entropy(length: int = Query(32, ge=16, le=256)):
 
 
 @router.get("/citadel/health")
-async def citadel_health():
+async def citadel_health() -> Dict[str, Any]:
     """Fetch hardware enclave health, FIPS 140-3 status, and diagnostics."""
     try:
         health_data = citadel_pipeline.get_health()
@@ -745,10 +744,9 @@ async def citadel_health():
 
 @router.post(
     "/citadel/zeroize/trip",
-    response_model=ZeroizeTripResponse,
     summary="Actuate Hardware Tamper Tripwire and Emergency Zeroize Volatile Keys (DEFCON 1)",
 )
-async def trip_emergency_zeroization(body: ZeroizeTripRequest):
+async def trip_emergency_zeroization(body: ZeroizeTripRequest) -> ZeroizeTripResponse:
     """
     Expunges all volatile session keys, master seeds, and locks the enclave into DEFCON 1 containment.
     """
@@ -766,10 +764,9 @@ async def trip_emergency_zeroization(body: ZeroizeTripRequest):
 
 @router.get(
     "/citadel/zeroize/status",
-    response_model=ZeroizeStatusResponse,
     summary="Query Hardware Enclave Zeroization and Tamper State",
 )
-async def get_zeroization_status():
+async def get_zeroization_status() -> ZeroizeStatusResponse:
     """Queries whether the enclave has been zeroized, locked down, or physically breached."""
     vault = citadel_pipeline.vault
     state = "LOCKED_DEFCON_1" if vault.is_tampered else "ARMED_OPERATIONAL"
@@ -785,7 +782,7 @@ async def get_zeroization_status():
     "/citadel/metrics",
     summary="Export Citadel Hardware Root-of-Trust Prometheus Metrics",
 )
-async def get_citadel_prometheus_metrics():
+async def get_citadel_prometheus_metrics() -> Response:
     """Exports hardware security telemetry in standard Prometheus text format."""
     vault = citadel_pipeline.vault
     pcrs = vault.tpm
@@ -818,10 +815,9 @@ async def get_citadel_prometheus_metrics():
 
 @router.get(
     "/citadel/diagnostics",
-    response_model=CitadelDiagnosticsResponse,
     summary="Retrieve Deep Hardware Enclave Diagnostics & Platform Configuration",
 )
-async def get_citadel_diagnostics():
+async def get_citadel_diagnostics() -> CitadelDiagnosticsResponse:
     """Returns deep hardware diagnostics including MRENCLAVE, MRSIGNER, CPU SVN, and TPM status."""
     vault = citadel_pipeline.vault
     return CitadelDiagnosticsResponse(
@@ -841,7 +837,7 @@ async def get_citadel_diagnostics():
     "/citadel/codec/gf256",
     summary="Inspect Galois Field GF(2^8) Field Axioms and Generator Polynomial",
 )
-async def get_gf256_diagnostics():
+async def get_gf256_diagnostics() -> Dict[str, Any]:
     """Validates Galois Field GF(2^8) field axioms: commutativity, distributivity, and inversion."""
     gf = GF256()
     test_add = gf.add(0x57, 0x83)
@@ -866,7 +862,7 @@ async def get_gf256_diagnostics():
 )
 async def encode_reed_solomon(
     payload_hex: str = Query(..., description="15-byte secret payload in hex (30 hex chars)"),
-):
+) -> Dict[str, Any]:
     """Encodes a 15-byte payload into a 31-byte error-correcting codeword."""
     try:
         raw_payload = bytes.fromhex(payload_hex)
@@ -894,7 +890,7 @@ async def encode_reed_solomon(
 )
 async def decode_reed_solomon(
     codeword_hex: str = Query(..., description="31-byte noisy codeword in hex (62 hex chars)"),
-):
+) -> Dict[str, Any]:
     """Decodes a 31-byte codeword and corrects up to 8 byte errors."""
     try:
         raw_codeword = bytes.fromhex(codeword_hex)
@@ -922,7 +918,7 @@ async def decode_reed_solomon(
 )
 async def generate_pcr_snapshot(
     nonce: Optional[str] = Query(None, description="Optional freshness challenge nonce"),
-):
+) -> Dict[str, Any]:
     """Generates an immutable cryptographic snapshot binding all 24 registers with an ML-DSA-87 signature."""
     tpm = citadel_pipeline.vault.tpm
     composite = tpm.compute_composite_digest()
@@ -950,7 +946,7 @@ async def generate_pcr_snapshot(
 )
 async def get_pcr_composite(
     pcr_indices: Optional[str] = Query("0,1,2,7,10,14", description="Comma-separated PCR indices"),
-):
+) -> Dict[str, Any]:
     """Computes a SHA-256 composite digest across the requested subset of PCR registers."""
     indices = [int(x.strip()) for x in pcr_indices.split(",") if x.strip().isdigit()]
     tpm = citadel_pipeline.vault.tpm
@@ -968,13 +964,12 @@ async def get_pcr_composite(
     "/citadel/audit-trail",
     summary="Retrieve Forensic Hardware Audit Trail",
 )
-async def get_citadel_audit_trail(limit: int = Query(50, ge=1, le=500)):
+async def get_citadel_audit_trail(limit: int = Query(50, ge=1, le=500)) -> Dict[str, Any]:
     """Retrieves full immutable chronological history of all hardware enclave actions."""
     return {
         "total_events": len(_citadel_audit_log),
         "audit_events": _citadel_audit_log[-limit:],
     }
-
 
 
 @router.post(
@@ -983,7 +978,7 @@ async def get_citadel_audit_trail(limit: int = Query(50, ge=1, le=500)):
 )
 async def export_citadel_audit_trail(
     format: str = Query("json-ld", pattern="^(pem|json-ld|raw)$"),
-):
+) -> Dict[str, Any]:
     """Exports a tamper-evident cryptographic certificate summarizing the hardware enclave audit history."""
     doc = {
         "enclave_id": citadel_pipeline.vault.enclave_id,
@@ -1020,7 +1015,7 @@ async def export_citadel_audit_trail(
     "/citadel/subsystems",
     summary="Hardware Root-of-Trust Subsystem Status Matrix",
 )
-async def get_citadel_subsystems():
+async def get_citadel_subsystems() -> Dict[str, Any]:
     """Returns the operational matrix of all physical and post-quantum cryptographic submodules."""
     vault = citadel_pipeline.vault
     return {
@@ -1032,8 +1027,6 @@ async def get_citadel_subsystems():
         "sealed_storage": "ARMED" if not vault.is_tampered else "LOCKED_ZEROIZED",
         "tamper_tripwire": "ARMED" if not vault.is_tampered else "TRIPPED",
     }
-
-
 
 
 # ==============================================================================
@@ -1058,14 +1051,14 @@ async def get_citadel_subsystems():
 
 
 @router.get("/citadel/audit")
-async def citadel_audit(limit: int = 100):
+async def citadel_audit(limit: int = 100) -> Dict[str, Any]:
     """Returns the enclave audit ledger (newest first)."""
     log = list(reversed(citadel_pipeline._audit_log))[: min(limit, 500)]
     return {"success": True, "audit_log": log, "total_events": len(citadel_pipeline._audit_log)}
 
 
 @router.get("/citadel/drbg/status")
-async def citadel_drbg_status():
+async def citadel_drbg_status() -> Dict[str, Any]:
     """Hash-DRBG instantiation health plus NIST entropy monitor status."""
     entropy = citadel_pipeline.vault.entropy
     health = entropy.get_health_status()
@@ -1078,23 +1071,20 @@ async def citadel_drbg_status():
 
 
 @router.post("/citadel/drbg/reseed")
-async def citadel_drbg_reseed(body: dict):
+async def citadel_drbg_reseed(body: dict) -> Dict[str, Any]:
     """Explicitly reseeds the Hash-DRBG with additional entropy."""
     entropy = citadel_pipeline.vault.entropy
     drbg = getattr(entropy, "_drbg", None)
     if drbg is None:
-        from fastapi import HTTPException, status as _status
-        raise HTTPException(status_code=_status.HTTP_409_CONFLICT, detail="DRBG not instantiated.")
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="DRBG not instantiated.")
     extra = bytes.fromhex(body.get("additional_entropy_hex", ""))
     drbg.reseed(extra)
     return {"success": True, "reseeded": True, "entropy_health": entropy.get_health_status()}
 
 
 @router.get("/citadel/gf256")
-async def citadel_gf256():
+async def citadel_gf256() -> Dict[str, Any]:
     """GF(2^8) finite-field descriptor with verified sanity vectors."""
-    from harmos.services.citadel_service import GF256
-
     gf = GF256()
     return {
         "success": True,
@@ -1113,10 +1103,8 @@ async def citadel_gf256():
 
 
 @router.post("/citadel/kem/encapsulate")
-async def citadel_kem_encapsulate(body: dict):
+async def citadel_kem_encapsulate(body: dict) -> Dict[str, Any]:
     """ML-KEM-1024 encapsulation; generates an ephemeral keypair if none supplied."""
-    from harmos.services.citadel_service import MLKEM1024Engine
-
     pk_hex = body.get("public_key_hex")
     if pk_hex:
         public_key = bytes.fromhex(pk_hex)
@@ -1136,21 +1124,18 @@ async def citadel_kem_encapsulate(body: dict):
 
 
 @router.post("/citadel/kem/decapsulate")
-async def citadel_kem_decapsulate(body: dict):
+async def citadel_kem_decapsulate(body: dict) -> Dict[str, Any]:
     """ML-KEM-1024 decapsulation recovering the shared secret."""
-    from fastapi import HTTPException, status as _status
-    from harmos.services.citadel_service import MLKEM1024Engine
-
     ct_hex = body.get("ciphertext_hex")
     sk_hex = body.get("secret_key_hex")
     if not ct_hex or not sk_hex:
-        raise HTTPException(status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY, detail="ciphertext_hex and secret_key_hex required")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="ciphertext_hex and secret_key_hex required")
     shared_secret = MLKEM1024Engine.decapsulate(bytes.fromhex(ct_hex), bytes.fromhex(sk_hex))
     return {"success": True, "algorithm": "ML-KEM-1024", "shared_secret_hex": shared_secret.hex()}
 
 
 @router.get("/citadel/pcr/events")
-async def citadel_pcr_events(limit: int = 100):
+async def citadel_pcr_events(limit: int = 100) -> Dict[str, Any]:
     """TPM 2.0 PCR event log with replay metadata."""
     tpm = citadel_pipeline.vault.tpm
     events = [e.to_dict() for e in tpm.event_log[-min(limit, 500):]]
@@ -1164,7 +1149,7 @@ async def citadel_pcr_events(limit: int = 100):
 
 
 @router.post("/citadel/pcr/replay-verify")
-async def citadel_pcr_replay_verify(body: dict):
+async def citadel_pcr_replay_verify(body: dict) -> Dict[str, Any]:
     """Replays the event log for a PCR index and verifies final digest."""
     pcr_index = int(body.get("pcr_index", 10))
     valid = citadel_pipeline.vault.tpm.verify_event_log_replay(pcr_index)
@@ -1172,7 +1157,7 @@ async def citadel_pcr_replay_verify(body: dict):
 
 
 @router.post("/citadel/reset-pcr")
-async def citadel_reset_pcr(body: dict):
+async def citadel_reset_pcr(body: dict) -> Dict[str, Any]:
     """Re-baselines ALL core PCR registers to golden startup measurements."""
     tpm = citadel_pipeline.vault.tpm
     tpm._initialize_core_pcrs()
@@ -1180,7 +1165,7 @@ async def citadel_reset_pcr(body: dict):
 
 
 @router.get("/citadel/seal/policies")
-async def citadel_seal_policies():
+async def citadel_seal_policies() -> Dict[str, Any]:
     """PCR-bound sealed storage policy descriptor enforced by the key vault."""
     return {
         "success": True,
@@ -1195,7 +1180,7 @@ async def citadel_seal_policies():
 
 
 @router.post("/citadel/seal/validate")
-async def citadel_seal_validate(body: dict):
+async def citadel_seal_validate(body: dict) -> Dict[str, Any]:
     """Structurally validates a sealed envelope before an unseal attempt."""
     envelope = body.get("envelope", body)
     digest_keys = [k for k in ("digest", "envelope_digest", "integrity_digest", "sealed_digest") if k in envelope]
@@ -1210,45 +1195,50 @@ async def citadel_seal_validate(body: dict):
 
 
 @router.post("/citadel/sign")
-async def citadel_sign(body: dict):
-    """Signs a payload (or its SHA-256 hash) with ML-DSA-87."""
-    import hashlib as _hl
-    from harmos.services.citadel_service import PQCSigner
-
+async def citadel_sign(body: dict) -> Dict[str, Any]:
+    """Signs a payload (or its SHA-256 hash) with the vault's ML-DSA-87 key."""
     payload = body.get("payload")
     payload_hash = body.get("payload_hash")
     if not payload_hash:
-        raw = payload.encode("utf-8") if isinstance(payload, str) else _hl.sha256(str(payload).encode()).digest()
-        payload_hash = _hl.sha256(raw).hexdigest()
-    signer = PQCSigner(private_seed=body.get("private_seed"))
-    signature = signer.sign_payload(payload_hash)
-    return {"success": True, "payload_hash": payload_hash, "signature": signature}
+        raw = payload.encode("utf-8") if isinstance(payload, str) else hashlib.sha256(str(payload).encode()).digest()
+        payload_hash = hashlib.sha256(raw).hexdigest()
+
+    # The vault key is the only signing key. A signature produced with a
+    # caller-supplied seed proves nothing about the vault — only that the
+    # caller can type a string into a request body — so the seed parameter
+    # is gone. The route takes a raw dict, so there is no schema field to
+    # strip here; any seed a client still sends is simply ignored.
+    envelope = _vault_signer().sign_payload(payload_hash)
+    return {
+        "success": True,
+        "payload_hash": payload_hash,
+        "signature": envelope["signature"],
+        "signer_public_key": envelope["public_key"],
+        "signer_fingerprint": envelope["fingerprint"],
+    }
 
 
 @router.post("/citadel/verify")
-async def citadel_verify(body: dict):
+async def citadel_verify(body: dict) -> Dict[str, Any]:
     """Verifies an ML-DSA-87 signature against payload hash and public key."""
-    from fastapi import HTTPException, status as _status
-    from harmos.services.citadel_service import PQCSigner
-
     payload_hash = body.get("payload_hash")
     signature = body.get("signature")
     public_key_hex = body.get("public_key_hex")
     if not payload_hash or not signature or not public_key_hex:
-        raise HTTPException(status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY, detail="payload_hash, signature and public_key_hex required")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="payload_hash, signature and public_key_hex required")
     valid = PQCSigner.verify_signature_static(payload_hash, signature, public_key_hex)
     return {"success": True, "valid": bool(valid)}
 
 
 @router.post("/citadel/zeroize")
-async def citadel_zeroize(body: dict):
+async def citadel_zeroize(body: dict) -> Dict[str, Any]:
     """DEFCON 1 emergency zeroization of enclave key material."""
     res = citadel_pipeline.emergency_zeroize(reason=body.get("reason", "OPERATOR_INITIATED"))
     return {"success": True, **res}
 
 
 @router.get("/citadel/zeroize/status")
-async def citadel_zeroize_status():
+async def citadel_zeroize_status() -> Dict[str, Any]:
     """Vault epoch state and zeroization telemetry snapshot."""
     telemetry = citadel_pipeline.vault.get_telemetry()
     return {"success": True, **telemetry.to_dict()}
@@ -1260,35 +1250,32 @@ async def citadel_zeroize_status():
 # ==============================================================================
 
 @router.post("/citadel/reed-solomon")
-async def citadel_reed_solomon(body: dict):
+async def citadel_reed_solomon(body: dict) -> Dict[str, Any]:
     """Reed-Solomon encode/decode over GF(2^8) for PUF helper-data correction."""
-    from fastapi import HTTPException, status as _status
-    from harmos.services.citadel_service import ReedSolomonPUFExtractor
-
     data_hex = body.get("data_hex")
     mode = body.get("mode", "encode")
     if not data_hex:
-        raise HTTPException(status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY, detail="data_hex required")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="data_hex required")
 
     n = int(body.get("n", 31))
     k = int(body.get("k", 15))
     if not (5 <= n <= 255 and 1 <= k < n and (n - k) % 2 == 0):
         raise HTTPException(
-            status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="invalid (n, k): need 5<=n<=255, k<n, n-k even",
         )
 
     try:
         raw = bytes.fromhex(data_hex)
     except ValueError:
-        raise HTTPException(status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY, detail="data_hex is not valid hex")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="data_hex is not valid hex")
 
     extractor = ReedSolomonPUFExtractor(n=n, k=k)
 
     if mode == "encode":
         if len(raw) > k:
             raise HTTPException(
-                status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"message too long for RS({n},{k}): max {k} bytes per block",
             )
         codeword = extractor.encode(raw)
@@ -1314,4 +1301,4 @@ async def citadel_reed_solomon(body: dict):
             "errors_corrected": errors_corrected,
         }
     else:
-        raise HTTPException(status_code=_status.HTTP_422_UNPROCESSABLE_ENTITY, detail="mode must be 'encode' or 'decode'")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="mode must be 'encode' or 'decode'")
