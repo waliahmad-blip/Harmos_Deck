@@ -35,6 +35,7 @@ from harmos.services.chronicle_service import (
     ChannelNotFoundError,
     ChannelSensitivity,
     ChannelTamperDetectedError,
+    ChronicleBaseException,
     CircuitVerificationStatus,
     CrossChainTarget,
     InclusionProofEngine,

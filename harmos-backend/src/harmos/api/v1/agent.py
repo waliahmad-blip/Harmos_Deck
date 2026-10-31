@@ -234,7 +234,7 @@ async def agent_health() -> JSONResponse:
                 # tag sharing the family name satisfied it. Ollama
                 # normalises a bare name to ":latest", so normalise ours
                 # the same way before comparing. A missing tag now reads
-                # OFFLINE, which is the truth.
+                # OFFLINE
                 want = AGENT_MODEL if ":" in AGENT_MODEL else f"{AGENT_MODEL}:latest"
                 model_up = want in names
     except Exception:

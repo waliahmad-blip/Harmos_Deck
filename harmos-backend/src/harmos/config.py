@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     REDIS_PREFIX: str = "harmos:"
 
     # ── Authentication ───────────────────────────────────
-    SECRET_KEY: str = "change-me-in-production-use-64-char-random-string"
+    SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRE_MINUTES: int = 60
     JWT_REFRESH_EXPIRE_DAYS: int = 30

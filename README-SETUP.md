@@ -1,84 +1,45 @@
-# HARMOS Phase 4 — ASK HARMOS Agent + 70/20/10 Revenue Ring
+# HARMOS — Setup
 
-Two features, both design-approved:
+One chain, three steps. Everything else in this repo is either a library or a
+historical note.
 
-1. **ASK HARMOS floating dock** (frontend + backend) — visitors talk to HARMOS itself. Real local model via Ollama on your server, RAG over your project docs, SSE streaming. Honest CORE OFFLINE state when the model is not deployed — it refuses to fake answers.
-2. **REVENUE SPLIT · 70 / 20 / 10 orbital ring** — hero section §23 in Machina + compact echo in the cockpit ECONOMY FLOW panel. Shares come from ONE config file.
+## The chain
 
----
+    cd harmos-backend
+    uv sync --frozen
+    .venv/bin/python -m alembic upgrade head
+    .venv/bin/python -m uvicorn harmos.main:app --host 127.0.0.1 --port 8002
 
-## PART 1 — Frontend (harmos-frontend-v2)
+`uv sync --frozen` installs exactly what `uv.lock` says. If the lock is stale
+the command fails rather than silently re-resolving.
 
-Download `harmos-phase4-frontend.tar.gz` to the project root (`/data/Omen/AI_Projects/Harmos AI/`), then run these lines one by one:
+## Environment
 
-```bash
-cd "/data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2"
-mkdir -p ../backups/phase4-pre
-for f in src/App.svelte src/lib/api.ts src/components/EconomyFlow.svelte src/routes/MachinaModule.svelte; do cp --parents "$f" ../backups/phase4-pre/; done
-tar -xzf ../harmos-phase4-frontend.tar.gz
-npm run build
-```
+Copy `.env.example` to `.env` and fill it in. `SECRET_KEY` has no default — the
+app will not boot without it.
 
-New files added (no backup needed, they did not exist): `src/lib/revenue.ts`, `src/components/RevenueSplitRing.svelte`, `src/components/HarmosAgent.svelte`.
+## Tests
 
-Then restart the frontend systemd user service and hard-refresh (Ctrl+Shift+R).
+    cd harmos-backend
+    PYTHONPATH=src .venv/bin/python -m pytest tests/ -q
 
-### What you should see
-- Every page: a glowing **H orb** bottom-right. Click → chat panel with `CORE OFFLINE` badge until the backend model is live (Part 3).
-- Cockpit right rail → ECONOMY FLOW now carries the compact 70/20/10 ring.
-- Machina → new §23 REVENUE SPLIT panel with the orbital ring hero.
-- The lock still governs everything EXCEPT the agent dock (that was the approved design — talking to HARMOS is the demo).
+## Services
 
----
+The gateway runs as a systemd user unit:
 
-## PART 2 — Backend (harmos-backend)
+    systemctl --user status harmos-gateway.service
+    systemctl --user restart harmos-gateway.service
 
-Download `harmos-phase4-backend.tar.gz` to the project root, then:
+## Agent inference
 
-```bash
-cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
-mkdir -p ../backups/phase4-pre-backend
-cp --parents src/harmos/api/v1/router.py ../backups/phase4-pre-backend/
-tar -xzf ../harmos-phase4-backend.tar.gz
-```
+The agent does not talk to Ollama directly. It calls the gateway:
 
-New file: `src/harmos/api/v1/agent.py` (+ `scripts/agent_ingest.py`). `router.py` gains two additive lines only.
+    POST http://127.0.0.1:8100/v1/agent/harmos/chat
 
----
+The model is pinned in the gateway's manifest, not here.
 
-## PART 3 — Bring the model online (your server, one time)
+## What this file used to say
 
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-ollama pull qwen2.5:7b-instruct-q4_K_M
-ollama pull nomic-embed-text
-```
-
-Then build the knowledge index — put the project docs (blueprint, READMEs, module docs) into one folder and run:
-
-```bash
-sudo mkdir -p /var/lib/harmos
-sudo chown $USER:$USER /var/lib/harmos
-cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
-python3 scripts/agent_ingest.py /path/to/harmos-docs
-```
-
-Restart the gateway via systemd as usual. Verify:
-
-```bash
-curl -s https://api.harmos.ai/v1/agent/health
-```
-
-You want `"status": "live"`. Open harmos.ai → click the H orb → badge flips to `LOCAL MODEL · LIVE` and answers stream in.
-
-Optional env overrides (gateway service): `HARMOS_AGENT_OLLAMA`, `HARMOS_AGENT_MODEL`, `HARMOS_AGENT_EMBED`, `HARMOS_AGENT_INDEX`.
-
----
-
-## PART 4 — STILL PENDING: your blueprint wording
-
-`src/lib/revenue.ts` holds the three shares with `[ SHARE α · BLUEPRINT PENDING ]` labels. **Paste the 70-20-10 section from your original blueprint** (or drop the file in chat) and I will:
-1. Swap in your exact labels/descriptions (one file, both surfaces update).
-2. Add the blueprint to the agent's docs so HARMOS explains the split in your words.
-
-**Not pushed anywhere.** Frontend goes to `main`, backend to `master` of `waliahmad-blip/Harmos_Deck` — only when you say.
+It documented a Phase-4 install with `ollama pull qwen2.5:7b-instruct-q4_K_M`
+and a health check against `api.harmos.ai`. Both are gone: inference moved
+behind the gateway, and the public tunnel is suspended until Gate 1.
