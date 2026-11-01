@@ -1184,6 +1184,15 @@ class EnclaveMemoryWatchdog:
             return "win32-virtualquery"
         return "posix-simulation"
 
+    @property
+    def canary_buffers(self) -> list[bytearray]:
+        """Live canary pages. Read-only view for the PCR audit endpoint."""
+        return self._canary_buffers
+
+    def canary_digest(self, index: int) -> str:
+        """Domain-separated digest of the live canary page at ``index``."""
+        return _domain_digest(DOMAIN_CANARY, bytes(self._canary_buffers[index]).hex())
+
     def get_process_telemetry(self) -> dict[str, int]:
         """Working set and handle counts; see process_memory_telemetry()."""
         return process_memory_telemetry()
@@ -1521,6 +1530,21 @@ class CircuitBreaker:
         if decayed_score > SCORE_DEFCON_4:
             return DefconLevel.DEFCON_4_GUARDED
         return DefconLevel.DEFCON_5_NORMAL
+
+    @property
+    def is_contained(self) -> bool:
+        """True while the breaker is OPEN — containment is active."""
+        return self.state is BreakerState.OPEN
+
+    @property
+    def is_contained(self) -> bool:
+        """True while the breaker is OPEN — containment is active."""
+        return self.state is BreakerState.OPEN
+
+    @property
+    def is_contained(self) -> bool:
+        """True while the breaker is OPEN — containment is active."""
+        return self.state is BreakerState.OPEN
 
     def _critical_count(self) -> int:
         return sum(
@@ -2250,6 +2274,12 @@ class PulseMonitor:
             self.pulses_history.pop(0)
         return pulse
 
+    def list_pulses(self, limit: int = 50) -> list[HeartbeatPulseDTO]:
+        """Most recent first, capped at PULSE_HISTORY_LIMIT in memory."""
+        if limit <= 0:
+            return []
+        return list(reversed(self.pulses_history[-limit:]))
+
     def verify_pulse(
         self,
         pulse: HeartbeatPulseDTO,
@@ -2676,7 +2706,7 @@ class SlashKernel:
     >>> kernel.register_stake("agent-a", 300.0)
     800.0
     >>> kernel.get_stake("agent-unknown")
-    10000.0
+    0.0
     >>> len(kernel.get_merkle_root())
     64
     >>> TIER_PERCENTAGES[SlashingTier.CATASTROPHIC_TREASON_100_PCT]
@@ -2719,8 +2749,8 @@ class SlashKernel:
         return self.stake_ledger[entity_id]
 
     def get_stake(self, entity_id: str) -> float:
-        """Current collateral. Unknown entities carry the default stake."""
-        return self.stake_ledger.get(entity_id, self.default_stake_usd)
+        """Current collateral. Unknown entities carry no stake."""
+        return self.stake_ledger.get(entity_id, 0.0)
 
     def get_merkle_root(self) -> str:
         """Root over every certificate digest ever minted, promotion-shaped."""

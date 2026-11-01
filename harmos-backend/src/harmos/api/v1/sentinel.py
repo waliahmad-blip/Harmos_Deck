@@ -42,6 +42,9 @@ from harmos.services.sentinel_service import (
     sentinel_pipeline,
     AnomalyCategory,
     AnomalySeverity,
+    ContainmentActiveError,
+    DefconLevel,
+    PolicyViolationError,
     SlashingTier,
 )
 
@@ -328,7 +331,7 @@ async def list_heartbeats(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Retrieves recent post-quantum signed enclave liveliness pulses."""
-    pulses = sentinel_pipeline.heartbeat_engine.list_pulses(limit=limit)
+    pulses = sentinel_pipeline.pulse_monitor.list_pulses(limit=limit)
     return {"success": True, "heartbeats": pulses, "total_recorded": len(pulses)}
 
 
@@ -353,7 +356,7 @@ async def get_tpm_pcr_log(
     entries = _tpm_pcr_event_log[-limit:]
     if not entries:
         # Fallback to current PCR state
-        curr_pcr = sentinel_pipeline.heartbeat_engine.pcr_10_current
+        curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
         digest_hex = hashlib.sha256(
             f"BOOT_ENCLAVE_GOLDEN_BASELINE:{sentinel_pipeline.enclave_id}:10:{curr_pcr}".encode("utf-8")
         ).hexdigest()
@@ -388,7 +391,7 @@ async def generate_tpm_quote(
     """
     nonce = body.nonce if (body and body.nonce) else secrets.token_hex(16)
     pcr_index = body.pcr_bank if body else 10
-    curr_pcr = sentinel_pipeline.heartbeat_engine.pcr_10_current
+    curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
 
     quote_payload = f"{sentinel_pipeline.enclave_id}:{pcr_index}:{curr_pcr}:{nonce}"
     digest_hex = hashlib.sha256(quote_payload.encode("utf-8")).hexdigest()
@@ -403,7 +406,7 @@ async def generate_tpm_quote(
         quote_public_key=payload["public_key"],
         quote_fingerprint=payload["fingerprint"],
         timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        hardware_tpm_present=sentinel_pipeline.heartbeat_engine.hardware_tpm_anchored,
+        hardware_tpm_present=sentinel_pipeline.pulse_monitor.hardware_tpm_anchored,
     )
 
 
@@ -416,7 +419,7 @@ async def verify_tpm_quote(
     Validates the cryptographic authenticity and fresh nonces of an Enclave TPM 2.0 quote.
     """
     q = body.quote
-    curr_pcr = sentinel_pipeline.heartbeat_engine.pcr_10_current
+    curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
     pcr_match = (q.pcr_digest == curr_pcr)
 
     quote_payload = f"{q.enclave_id}:{q.pcr_bank}:{q.pcr_digest}:{q.nonce}"
@@ -473,9 +476,9 @@ async def get_watchdog_canaries(
     canaries = [
         {
             "page_id": f"page_canary_0x{i:04X}",
-            "intact": (c == watchdog.canary_golden),
-            "expected_hash": hashlib.sha256(watchdog.canary_golden).hexdigest()[:16],
-            "current_hash": hashlib.sha256(c).hexdigest()[:16],
+            "intact": watchdog.canary_digest(i) == watchdog.canary_expected_hashes[i],
+            "expected_hash": watchdog.canary_expected_hashes[i][:16],
+            "current_hash": watchdog.canary_digest(i)[:16],
         }
         for i, c in enumerate(watchdog.canary_buffers)
     ]
@@ -485,7 +488,7 @@ async def get_watchdog_canaries(
         "intact_count": sum(1 for c in canaries if c["intact"]),
         "wx_enforcement": True,
         "canaries": canaries,
-        "code_section_hash": watchdog.code_section_golden,
+        "code_section_hash": watchdog.golden_image_hash,
     }
 
 
@@ -612,7 +615,7 @@ async def get_anomaly_matrix(
     return AnomalyMatrixResponse(
         current_defcon=cur_state,
         sliding_window_seconds=breaker.window_seconds,
-        total_active_weight=round(breaker._calculate_decayed_score(time.time()), 2),
+        total_active_weight=round(breaker.decayed_score(time.time()), 2),
         categories=categories_cells,
     )
 
@@ -857,7 +860,7 @@ async def list_slashing_certificates(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Lists historical ML-DSA-87 signed slashing certificates."""
-    certs = sentinel_pipeline.slashing_engine.list_certificates(limit=limit)
+    certs = sentinel_pipeline.slash_kernel.list_certificates(limit=limit)
     return {"success": True, "certificates": certs, "count": len(certs)}
 
 
@@ -866,7 +869,7 @@ async def get_slashing_merkle_root(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Retrieves current Merkle DAG root anchoring all stake slashing executions."""
-    root = sentinel_pipeline.slashing_engine.get_merkle_root()
+    root = sentinel_pipeline.slash_kernel.get_merkle_root()
     return {"success": True, "slashing_merkle_root": root}
 
 
@@ -877,7 +880,7 @@ async def file_slashing_appeal(
 ) -> Dict[str, Any]:
     """Files an arbitration appeal against a slashing certificate."""
     try:
-        appeal = sentinel_pipeline.slashing_engine.file_appeal(
+        appeal = sentinel_pipeline.slash_kernel.file_appeal(
             certificate_id=body.certificate_id,
             justification=body.justification,
             appellant_id=body.appellant_id,
@@ -894,7 +897,7 @@ async def arbitrate_slashing_appeal(
 ) -> Dict[str, Any]:
     """Arbitrates a pending slashing appeal with Synod council resolution."""
     try:
-        result = sentinel_pipeline.slashing_engine.arbitrate_appeal(
+        result = sentinel_pipeline.slash_kernel.arbitrate_appeal(
             appeal_id=body.appeal_id,
             uphold=body.uphold,
             arbitrated_by=body.arbitrated_by,
@@ -910,7 +913,7 @@ async def get_slashing_certificate(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Retrieves an individual post-quantum ML-DSA-87 signed slashing certificate."""
-    engine = sentinel_pipeline.slashing_engine
+    engine = sentinel_pipeline.slash_kernel
     cert = engine.certificates.get(certificate_id)
     if not cert:
         raise HTTPException(
@@ -933,7 +936,7 @@ async def deposit_staking_collateral(
     tenant: dict = Depends(get_current_tenant),
 ) -> StakingDepositResponse:
     """Deposits collateral stake into the Sentinel slashing escrow ledger."""
-    engine = sentinel_pipeline.slashing_engine
+    engine = sentinel_pipeline.slash_kernel
     cur_stake = engine.get_stake(body.agent_id)
     new_stake = cur_stake + body.amount_usd
     engine.register_stake(body.agent_id, stake_amount_usd=new_stake)
@@ -956,7 +959,7 @@ async def get_agent_staking_profile(
     tenant: dict = Depends(get_current_tenant),
 ) -> AgentStakingProfile:
     """Queries collateral standing, slash history, and reputation for an autonomous agent."""
-    engine = sentinel_pipeline.slashing_engine
+    engine = sentinel_pipeline.slash_kernel
     stake = engine.get_stake(agent_id)
 
     qm_status = sentinel_pipeline.quarantine_manager.get_agent_status(agent_id)
@@ -984,7 +987,7 @@ async def get_staking_pool_summary(
     tenant: dict = Depends(get_current_tenant),
 ) -> StakingPoolSummaryResponse:
     """Aggregates global economic staking collateral, slashing yields, and insurance reserve."""
-    engine = sentinel_pipeline.slashing_engine
+    engine = sentinel_pipeline.slash_kernel
     total_stake = sum(engine.stake_ledger.values())
     total_slashed = sum(getattr(c, "slashed_amount_usd", 0.0) for c in engine.certificates.values())
 
@@ -1007,19 +1010,21 @@ async def actuate_emergency_containment(
     if not fee.allowed:
         raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=fee.message)
 
-    rcpt = sentinel_pipeline.containment_orchestrator.actuate_emergency_containment(
+    transition = sentinel_pipeline.containment.apply_defcon(
+        level=DefconLevel.DEFCON_1_CONTAINMENT,
         reason=body.reason,
         triggered_by=body.triggered_by,
         compromised_nodes=body.compromised_nodes,
     )
+    receipt = transition.get("receipt") or {}
     _record_containment_action(
         action_type="EMERGENCY_CONTAINMENT_ACTUATED",
         triggered_by=body.triggered_by,
         reason=body.reason,
         defcon="DEFCON_1_CONTAINMENT",
-        receipt_id=rcpt.receipt_id,
+        receipt_id=receipt.get("receipt_id", ""),
     )
-    return {"success": True, "containment_receipt": rcpt.to_dict(), "credits_remaining": fee.credits_remaining}
+    return {"success": True, "containment_receipt": receipt, "credits_remaining": fee.credits_remaining}
 
 
 @router.post("/sentinel/containment/deescalate")
@@ -1029,8 +1034,10 @@ async def deescalate_emergency_containment(
 ) -> Dict[str, Any]:
     """De-escalates emergency containment and clears network interface locks."""
     try:
-        res = sentinel_pipeline.containment_orchestrator.deescalate_containment(
-            authorized_by=body.authorized_by,
+        transition = sentinel_pipeline.containment.apply_defcon(
+            level=DefconLevel.DEFCON_5_NORMAL,
+            reason=f"De-escalation authorised by {body.authorized_by}",
+            triggered_by=body.authorized_by,
             role=body.role,
         )
         _record_containment_action(
@@ -1039,8 +1046,8 @@ async def deescalate_emergency_containment(
             reason="Role-verified de-escalation",
             defcon="DEFCON_5_NORMAL",
         )
-        return {"success": True, "result": res}
-    except PermissionError as e:
+        return {"success": True, "result": transition}
+    except (ContainmentActiveError, PolicyViolationError) as e:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(e))
 
 
@@ -1060,7 +1067,7 @@ async def isolate_compromised_node(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Severing a compromised node from peer-to-peer gossip and zeroizing session keys."""
-    orchestrator = sentinel_pipeline.containment_orchestrator
+    orchestrator = sentinel_pipeline.containment
     is_contained_now = orchestrator.is_fleet_contained
 
     _record_containment_action(
@@ -1160,9 +1167,9 @@ async def sentinel_health_diagnostic() -> SentinelHealthResponse:
         subsystems=subsystems,
         signer=SignerStatusDTO(**signer_probe),
         pqc_signer_online=signer_ok,
-        merkle_tree_leaves=len(sentinel_pipeline.slashing_engine.merkle_leaves),
-        merkle_root=sentinel_pipeline.slashing_engine.get_merkle_root(),
-        code_manifest_hash=hashlib.sha256(sentinel_pipeline.watchdog.code_section_golden.encode()).hexdigest(),
+        merkle_tree_leaves=len(sentinel_pipeline.slash_kernel.merkle_leaves),
+        merkle_root=sentinel_pipeline.slash_kernel.get_merkle_root(),
+        code_manifest_hash=hashlib.sha256(sentinel_pipeline.watchdog.golden_image_hash.encode()).hexdigest(),
         active_in_memory_receipts=len(_containment_audit_log),
-        pending_escrows=len([a for a in sentinel_pipeline.slashing_engine.appeals_registry.values() if a.get("status") == "PENDING_ARBITRATION"]),
+        pending_escrows=len([a for a in sentinel_pipeline.slash_kernel.appeals_registry.values() if a.get("status") == "PENDING_ARBITRATION"]),
     )
