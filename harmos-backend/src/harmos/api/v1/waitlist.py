@@ -26,7 +26,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select
 
 from harmos.config import settings
-from harmos.core.security import SecurityEventType, security_audit
+from harmos.core.security import SecurityEventType, integrity_mac, security_audit
 from harmos.database import AsyncSessionLocal
 from harmos.deps import get_current_tenant, get_db, require_auth
 from harmos.models.core import WaitlistEntry
@@ -208,8 +208,11 @@ async def join_waitlist(
     my_referral_code = f"REF-{secrets.token_hex(4).upper()}"
     now = time.time()
 
-    raw_attestation = f"{ticket_id}:{clean_email}:{now}:{settings.SECRET_KEY}"
-    pqc_seal = hashlib.sha3_256(raw_attestation.encode("ascii")).hexdigest()
+    pqc_seal = integrity_mac(
+        "harmos:waitlist:attestation:v1",
+        f"{ticket_id}:{clean_email}:{now}",
+        digestmod=hashlib.sha3_256,
+    )
 
     # Calculate initial priority score
     base_priority = 100
@@ -755,8 +758,11 @@ async def verify_ticket_cryptographic_seal(ticket_id: str):
     if not cand:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket not found.")
 
-    expected_attestation = f"{clean_id}:{cand.email}:{cand.created_at}:{settings.SECRET_KEY}"
-    expected_seal = hashlib.sha3_256(expected_attestation.encode("ascii")).hexdigest()
+    expected_seal = integrity_mac(
+        "harmos:waitlist:attestation:v1",
+        f"{clean_id}:{cand.email}:{cand.created_at}",
+        digestmod=hashlib.sha3_256,
+    )
     seal_valid = hmac.compare_digest(expected_seal, cand.pqc_attestation_seal)
 
     return TicketVerificationResult(

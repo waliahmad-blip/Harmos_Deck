@@ -22,6 +22,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, R
 from pydantic import BaseModel, Field
 
 from harmos.config import settings
+from harmos.core.security import integrity_mac
 from harmos.deps import get_current_tenant, require_auth
 from harmos.services.fee_engine import (
     ActionCategory,
@@ -551,8 +552,10 @@ async def initiate_crypto_settlement(body: CryptoCheckoutRequest, tenant: dict =
     amount_asset = pricing_oracle.convert_usd_to_asset(body.amount_usd, body.asset)
 
     # Simulated deposit address derived deterministically
-    raw = f"{tenant_id}:{body.asset.value}:{settings.SECRET_KEY}"
-    deposit_address = f"0x{hashlib.sha256(raw.encode()).hexdigest()[:40]}"
+    deposit_address = "0x" + integrity_mac(
+        "harmos:billing:deposit:v1",
+        f"{tenant_id}:{body.asset.value}",
+    )[:40]
     intent_id = f"pi_crypto_{secrets.token_hex(12)}"
 
     return {

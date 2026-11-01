@@ -807,6 +807,12 @@ class ABACPolicyEngine:
 abac_engine = ABACPolicyEngine()
 
 
+def integrity_mac(label: str, message: str, *, digestmod=hashlib.sha256) -> str:
+    """Labeled HMAC over the app secret. Integrity, not authenticity."""
+    key = settings.SECRET_KEY.encode("utf-8")
+    return hmac.new(key, f"{label}:{message}".encode("utf-8"), digestmod).hexdigest()
+
+
 class CryptographicEngine:
     """The cryptographic surface the rest of the backend calls.
 
