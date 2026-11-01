@@ -142,8 +142,15 @@ from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 # Logging: structlog when present, the same call shape over stdlib otherwise.
 
 try:
+    import sys
+
     import structlog
 
+    # Logs belong on stderr. doctest captures stdout, so a log line on
+    # stdout turns every example that returns a value into a failure.
+    structlog.configure(
+        logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
+    )
     _log: Any = structlog.get_logger("harmos.security")
 except ImportError:
     import logging as _stdlib_logging
@@ -2167,7 +2174,7 @@ class SecurityAuditLogger:
 
         _log.info(
             "harmos.security_audit",
-            event=event_type.value,
+            event_type=event_type.value,
             tenant=tenant_id,
             principal=principal_id,
             status=status,
