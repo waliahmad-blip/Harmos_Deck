@@ -357,7 +357,7 @@
     border: 1px solid var(--bz-gold-line);
     border-radius: 14px;
     background:
-      linear-gradient(180deg, rgba(240, 180, 41, 0.05), rgba(240, 180, 41, 0.015) 40%, transparent),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015) 40%, transparent),
       rgba(255, 255, 255, 0.015);
     box-shadow: var(--bz-shadow-1), inset 0 0 0 1px rgba(2, 4, 6, 0.6);
     padding: 10px 64px 10px 10px;   /* room for the edge tabs on the right */
@@ -404,7 +404,7 @@
     width: 26px; height: 26px; display: grid; place-items: center;
     border: 1.5px solid var(--bz-gold); border-radius: 4px;
     color: var(--bz-gold-ink); font-size: 10px;
-    background: rgba(240, 180, 41, 0.08);
+    background: rgba(255, 255, 255, 0.08);
     transform: rotate(-3deg);
     animation: pp-punch var(--silk-2) var(--silk-spring) both;
     animation-delay: calc(var(--i) * var(--silk-stagger));
@@ -425,7 +425,7 @@
   .pp-tab {
     position: relative; left: 0; width: 58px;
     display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
-    background: linear-gradient(90deg, rgba(240, 180, 41, 0.14), rgba(240, 180, 41, 0.05));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
     border: 1px solid var(--bz-gold-line); border-left: none;
     border-radius: 0 8px 8px 0;
     padding: 9px 8px 9px 10px; cursor: pointer; font-family: inherit;
@@ -440,7 +440,7 @@
   }
   .pp-tab:hover, .pp-tab:focus-visible {
     width: 74px;
-    background: linear-gradient(90deg, rgba(240, 180, 41, 0.24), rgba(240, 180, 41, 0.09));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.09));
   }
   .pp-tab-label {
     font-size: 8.5px; letter-spacing: 1.6px; font-weight: 600;
@@ -486,7 +486,7 @@
   .pp-freshkey {
     margin-top: 12px; border: 1px solid var(--bz-gold-line);
     border-radius: 8px; padding: 10px 12px;
-    background: rgba(240, 180, 41, 0.06);
+    background: rgba(255, 255, 255, 0.06);
   }
   .pp-freshkey-warn { font-size: 8.5px; letter-spacing: 1.6px; color: var(--bz-gold-hi); font-weight: 600; margin-bottom: 8px; }
   .pp-freshkey-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

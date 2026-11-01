@@ -160,7 +160,7 @@
   .ct-plate-ok {
     border-color: var(--bz-gold-line);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 4px rgba(0, 0, 0, 0.5),
-                0 0 14px rgba(240, 180, 41, 0.12);
+                0 0 14px rgba(255, 255, 255, 0.12);
   }
   .ct-plate-bad {
     margin-left: auto; font-size: 8px; letter-spacing: 1.6px;

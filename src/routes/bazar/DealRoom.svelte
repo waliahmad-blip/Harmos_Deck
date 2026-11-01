@@ -468,7 +468,7 @@
 {/if}
 
 <style>
-  .lt-price { font-size: 24px; font-weight: 600; color: var(--bz-gold-ink, #f5c66b); }
+  .lt-price { font-size: 24px; font-weight: 600; color: var(--bz-gold-ink, #e8e8e8); }
 
   /* ── the state rail as ledger tabs ────────────────────────────────── */
   .lt-rail { display: flex; gap: 4px; margin-top: 16px; flex-wrap: wrap; }
@@ -492,20 +492,20 @@
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     font-family: var(--font-display); font-size: 10.5px; letter-spacing: 2px; font-weight: 600;
     padding: 10px 18px; cursor: pointer;
-    color: var(--bz-gold-ink, #f5c66b);
-    border: 2px solid var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55));
+    color: var(--bz-gold-ink, #e8e8e8);
+    border: 2px solid var(--bz-gold-line-hi, rgba(255, 255, 255, 0.55));
     border-radius: 3px;
     background:
-      linear-gradient(180deg, rgba(240, 180, 41, 0.14), rgba(240, 180, 41, 0.05));
-    box-shadow: 0 3px 0 var(--bz-gold-lo, #9a6a0a), 0 5px 12px rgba(0, 0, 0, 0.4);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    box-shadow: 0 3px 0 var(--bz-gold-lo, #6b6b6b), 0 5px 12px rgba(0, 0, 0, 0.4);
     transition: transform var(--silk-1) var(--silk-out),
                 box-shadow var(--silk-1) var(--silk-out),
                 opacity var(--silk-1) var(--silk-out);
   }
-  .lt-stamp:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 var(--bz-gold-lo, #9a6a0a), var(--bz-shadow-gold, 0 4px 26px rgba(240, 180, 41, 0.14)); }
+  .lt-stamp:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 var(--bz-gold-lo, #6b6b6b), var(--bz-shadow-gold, 0 4px 26px rgba(255, 255, 255, 0.14)); }
   .lt-stamp:active:not(:disabled) {
     transform: translateY(2px);              /* the press lands */
-    box-shadow: 0 1px 0 var(--bz-gold-lo, #9a6a0a), 0 2px 6px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 1px 0 var(--bz-gold-lo, #6b6b6b), 0 2px 6px rgba(0, 0, 0, 0.4);
   }
   .lt-stamp:disabled { opacity: 0.4; cursor: not-allowed; }
   .lt-stamp.cyan {
@@ -544,14 +544,14 @@
       rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.15) 50%, rgba(0, 0, 0, 0.55));
   }
   .lt-page-head {
-    font-size: 8.5px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #f5c66b);
+    font-size: 8.5px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #e8e8e8);
     padding-bottom: 6px; margin-bottom: 8px;
-    border-bottom: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-bottom: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
   }
   .lt-entry {
     display: flex; flex-direction: column; gap: 3px;
     padding: 7px 9px; margin-bottom: 7px;
-    border-left: 2px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-left: 2px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     background: rgba(255, 255, 255, 0.02);
     /* the inscription — each entry writes itself in as it lands */
     animation: lt-inscribe var(--silk-2) var(--silk-out) both;
@@ -561,7 +561,7 @@
     0% { opacity: 0; transform: translateX(-6px); }
     100% { opacity: 1; transform: translateX(0); }
   }
-  .lt-page-r .lt-entry { border-left: none; border-right: 2px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32)); text-align: right; }
+  .lt-page-r .lt-entry { border-left: none; border-right: 2px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32)); text-align: right; }
   .lt-entry-body { font-size: 12px; color: var(--ink); line-height: 1.5; white-space: pre-wrap; }
   .lt-entry-at { font-size: 9px; color: var(--dim); }
   .lt-page-empty { font-size: 11px; padding: 8px 2px; }

@@ -43,7 +43,7 @@
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else}
   <!-- the gate: two posts, one straight lintel, the realm's banner -->
-  <section class="tg-gate" style="--rc:{r.brand_color ?? '#f0b429'}">
+  <section class="tg-gate" style="--rc:{r.brand_color ?? '#f5f5f5'}">
     <div class="tg-beams" aria-hidden="true">
       <span class="tg-post tg-post-l"></span>
       <span class="tg-post tg-post-r"></span>
@@ -82,7 +82,7 @@
     {:else}
       <div class="bz-grid three bz-mt">
         {#each shelves as c, i (c.listing_id)}
-          <button class="tg-window" data-nav style="--i:{i}; --rc:{r.brand_color ?? '#f0b429'}"
+          <button class="tg-window" data-nav style="--i:{i}; --rc:{r.brand_color ?? '#f5f5f5'}"
                   onclick={() => go(`/bazar/listing/${c.listing_id}`)}>
             <span class="tg-window-title">{c.title}</span>
             <span class="tg-window-sill" aria-hidden="true"></span>

@@ -64,13 +64,13 @@
   .sc-rod {
     flex: 1; height: 7px; border-radius: 4px;
     background: linear-gradient(180deg,
-      var(--bz-gold-hi, #ffd977) 0%, var(--bz-gold, #f0b429) 45%, var(--bz-gold-lo, #9a6a0a) 100%);
+      var(--bz-gold-hi, #ffffff) 0%, var(--bz-gold, #f5f5f5) 45%, var(--bz-gold-lo, #6b6b6b) 100%);
     box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
   .sc-knob {
     width: 9px; height: 12px; border-radius: 3px; flex: none;
     background: linear-gradient(180deg,
-      var(--bz-gold-hi, #ffd977), var(--bz-gold-lo, #9a6a0a));
+      var(--bz-gold-hi, #ffffff), var(--bz-gold-lo, #6b6b6b));
   }
   .sc-roller-low {
     animation: sc-travel var(--silk-3, 560ms) var(--silk-in-out, ease) both;

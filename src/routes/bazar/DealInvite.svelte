@@ -52,7 +52,7 @@
   <div class="bz-empty">WALKING TO THE DOOR…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE WALL</button></div>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE BOARD</button></div>
 {:else if preview}
   <section class="ds-scene" class:ds-through={doorOpen}>
     <!-- the door, ajar, light spilling onto the step -->
@@ -106,21 +106,21 @@
   .ds-light {
     position: absolute; inset: 0;
     background: linear-gradient(180deg,
-      var(--bz-gold-glow, rgba(240, 180, 41, 0.16)),
-      var(--bz-gold-faint, rgba(240, 180, 41, 0.07)) 70%);
+      var(--bz-gold-glow, rgba(255, 255, 255, 0.16)),
+      var(--bz-gold-faint, rgba(255, 255, 255, 0.07)) 70%);
     transition: opacity var(--silk-3) var(--silk-out);
   }
   .ds-light::after {
     content: "";
     position: absolute; top: 100%; left: 12%; right: 12%; height: 26px;
     background: linear-gradient(180deg,
-      var(--bz-gold-faint, rgba(240, 180, 41, 0.07)), transparent);
+      var(--bz-gold-faint, rgba(255, 255, 255, 0.07)), transparent);
     clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
   }
   .ds-door {
     position: absolute; inset: 0;
-    background: linear-gradient(180deg, #17110a, #0d0906);
-    border: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    background: linear-gradient(180deg, #0a0a0a, #050505);
+    border: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     transform-origin: left center;
     transform: rotateY(-28deg);            /* standing ajar */
     transition: transform var(--silk-3) var(--silk-in-out);
@@ -129,7 +129,7 @@
     content: "";                            /* the knob */
     position: absolute; right: 10px; top: 50%;
     width: 6px; height: 6px; border-radius: 50%;
-    background: var(--bz-gold, #f0b429);
+    background: var(--bz-gold, #f5f5f5);
   }
   .ds-through .ds-door { transform: rotateY(-84deg); }   /* swings open */
   .ds-through .ds-light { opacity: 1; }
@@ -138,7 +138,7 @@
   .ds-shingle {
     position: relative;
     margin-top: 34px; padding: 18px 20px 16px;
-    border: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     border-radius: 6px;
     background:
       linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
@@ -154,12 +154,12 @@
   .ds-chain {
     position: absolute; top: -34px; width: 1.5px; height: 34px;
     background: repeating-linear-gradient(180deg,
-      var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55)) 0 3px, transparent 3px 6px);
+      var(--bz-gold-line-hi, rgba(255, 255, 255, 0.55)) 0 3px, transparent 3px 6px);
   }
   .ds-chain.left { left: 18%; }
   .ds-chain.right { right: 18%; }
 
-  .ds-price { font-size: 26px; font-weight: 600; color: var(--bz-gold-ink, #f5c66b); margin: 8px 0; }
+  .ds-price { font-size: 26px; font-weight: 600; color: var(--bz-gold-ink, #e8e8e8); margin: 8px 0; }
   .ds-notes { font-size: 12.5px; color: var(--ink); line-height: 1.7; white-space: pre-wrap; }
   .ds-actions { justify-content: center; }
   .ds-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; }

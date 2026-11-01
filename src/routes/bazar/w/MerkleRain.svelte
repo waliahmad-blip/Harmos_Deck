@@ -85,7 +85,7 @@
       ctx!.save();
       ctx!.translate(x, y);
       ctx!.rotate(rot);
-      ctx!.strokeStyle = `rgba(240, 180, 41, ${a.toFixed(3)})`;
+      ctx!.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
       ctx!.lineWidth = 1;
       ctx!.beginPath();
       ctx!.moveTo(-s / 2, -s / 2);

@@ -106,10 +106,10 @@
   }
   .bt-page.lit .bt-edge { stroke: var(--harmos); opacity: 1; }
   .bt-page.lit .bt-stitch { stroke: var(--harmos); opacity: 1; }
-  .bt-page.good .bt-edge { stroke: var(--bz-gold, #f0b429); opacity: 1; }
-  .bt-page.good .bt-stitch { stroke: var(--bz-gold, #f0b429); opacity: 1; }
-  .bt-page.bad .bt-edge { stroke: #ff2d55; opacity: 1; }
-  .bt-page.bad .bt-stitch { stroke: #ff2d55; opacity: 1; }
+  .bt-page.good .bt-edge { stroke: var(--bz-gold, #f5f5f5); opacity: 1; }
+  .bt-page.good .bt-stitch { stroke: var(--bz-gold, #f5f5f5); opacity: 1; }
+  .bt-page.bad .bt-edge { stroke: #fb2c36; opacity: 1; }
+  .bt-page.bad .bt-stitch { stroke: #fb2c36; opacity: 1; }
 
   /* the riffle: the page lifts off the cord and settles back, once */
   .bt-riffle { animation: bt-lift 0.42s var(--silk-spring, ease); }
@@ -124,8 +124,8 @@
   .bt-cord { flex: none; margin: 0 5px; align-self: center; }
   .bt-cord-line { stroke: var(--dim); opacity: 0.3; transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out); }
   .bt-cord.lit .bt-cord-line { stroke: var(--harmos); opacity: 0.85; }
-  .bt-cord.good .bt-cord-line { stroke: var(--bz-gold, #f0b429); opacity: 0.85; }
-  .bt-cord.bad .bt-cord-line { stroke: #ff2d55; opacity: 0.9; }
+  .bt-cord.good .bt-cord-line { stroke: var(--bz-gold, #f5f5f5); opacity: 0.85; }
+  .bt-cord.bad .bt-cord-line { stroke: #fb2c36; opacity: 0.9; }
   .bt-snap { stroke-dasharray: 4 3; }
 
   /* ── meta ─────────────────────────────────────────────────────────── */

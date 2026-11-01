@@ -68,7 +68,7 @@
     const p = passport;
     return [
       { label: "SEALED DEALS", value: String(p.deal_count ?? "—"),
-        ink: "rgba(240, 180, 41, 0.9)", tilt: -6 },
+        ink: "rgba(255, 255, 255, 0.9)", tilt: -6 },
       { label: "KEPT WORD", value: p.kept_word_pct != null ? `${p.kept_word_pct}%` : "—",
         ink: "rgba(126, 200, 160, 0.85)", tilt: 4 },
       { label: "VOUCHES GIVEN", value: String(p.vouches_given ?? "—"),
@@ -196,15 +196,15 @@
   .cs-vouchstamp {
     margin-top: 14px; display: grid; place-items: center;
     width: 120px; height: 120px; border-radius: 50%;
-    border: 3px double rgba(240, 180, 41, 0.85);
+    border: 3px double rgba(255, 255, 255, 0.85);
     color: var(--bz-gold-ink);
     transform: rotate(-9deg);
     animation: cs-press var(--silk-3) var(--silk-spring) both;
   }
   .cs-vouchstamp-in {
     font-size: 10px; letter-spacing: 3px; font-weight: 700;
-    border-top: 1px solid rgba(240, 180, 41, 0.6);
-    border-bottom: 1px solid rgba(240, 180, 41, 0.6);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
     padding: 4px 2px;
   }
 

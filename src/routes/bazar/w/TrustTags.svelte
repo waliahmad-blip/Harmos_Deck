@@ -121,16 +121,16 @@
 
   /* the tint lives in the metal */
   .hm-ok {
-    color: var(--seal); border-color: rgba(61, 240, 138, 0.45);
-    background: linear-gradient(180deg, rgba(61, 240, 138, 0.12), rgba(61, 240, 138, 0.04));
+    color: var(--seal); border-color: rgba(0, 187, 127, 0.45);
+    background: linear-gradient(180deg, rgba(0, 187, 127, 0.12), rgba(0, 187, 127, 0.04));
   }
   .hm-warn {
-    color: var(--amber); border-color: rgba(255, 176, 0, 0.42);
-    background: linear-gradient(180deg, rgba(255, 176, 0, 0.11), rgba(255, 176, 0, 0.035));
+    color: var(--amber); border-color: rgba(229, 229, 229, 0.42);
+    background: linear-gradient(180deg, rgba(229, 229, 229, 0.11), rgba(229, 229, 229, 0.035));
   }
   .hm-alert {
-    color: #ff2d55; border-color: rgba(255, 45, 85, 0.5);
-    background: linear-gradient(180deg, rgba(255, 45, 85, 0.13), rgba(255, 45, 85, 0.045));
+    color: #fb2c36; border-color: rgba(251, 44, 54, 0.5);
+    background: linear-gradient(180deg, rgba(251, 44, 54, 0.13), rgba(251, 44, 54, 0.045));
   }
   .hm-dim {
     color: var(--dim); border-color: var(--line);
