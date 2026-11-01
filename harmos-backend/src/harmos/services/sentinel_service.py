@@ -2111,6 +2111,8 @@ class ContainmentController:
             role=role,
         )
         self.contained_nodes.clear()
+        if result.get("status") == "APPLIED":
+            result["status"] = "DE_ESCALATED"
         return result
 
     def zeroize(self, reason: str = "tamper-suspected") -> dict[str, Any]:
@@ -2449,6 +2451,25 @@ class DeadMansSwitchEngine:
         )
         return self.tripped, status
 
+    def peek_status(self) -> DeadMansSwitchStatus:
+        """Read the switch without latching or firing the panic callback.
+
+        Status endpoints call this. Asking what the switch thinks must not
+        be the thing that trips it.
+        """
+        now = time.time()
+        silence = now - self.heartbeat_monitor.last_pulse_timestamp
+        return DeadMansSwitchStatus(
+            armed=self.armed,
+            last_pulse_timestamp=self.heartbeat_monitor.last_pulse_timestamp,
+            silence_duration_seconds=round(silence, 3),
+            timeout_threshold_seconds=self.timeout_seconds,
+            tripped=self.tripped,
+            time_until_trip_seconds=round(
+                max(0.0, self.timeout_seconds - silence), 3
+            ),
+        )
+
     def __repr__(self) -> str:
         return (
             f"DeadMansSwitchEngine(armed={self.armed!r}, tripped={self.tripped!r}, "
@@ -2575,6 +2596,10 @@ class ByzantineQuarantineManager:
         if record.status is AgentQuarantineStatus.EXPELLED:
             raise PolicyViolationError(
                 f"agent {agent_id!r} is permanently expelled and cannot re-attest"
+            )
+        if record.status is AgentQuarantineStatus.HEALTHY:
+            raise PolicyViolationError(
+                f"agent {agent_id!r} is healthy; re-attestation is only for quarantined agents"
             )
         challenge = _domain_digest(
             DOMAIN_CHALLENGE, f"CHALLENGE|{agent_id}|{time.time()}|{secrets.token_hex(16)}"
@@ -3035,7 +3060,11 @@ class HarmosSentinelPipeline:
 
     def emit_heartbeat(self, custom_pcr: str | None = None) -> dict[str, Any]:
         """Mint the next signed pulse; the DMS timer reads its timestamp."""
-        return self.pulse_monitor.emit_pulse(custom_pcr_measurement=custom_pcr).to_dict()
+        pulse = self.pulse_monitor.emit_pulse(custom_pcr_measurement=custom_pcr).to_dict()
+        # A fresh pulse is proof of life: clear the latch so the switch can heal.
+        if self.dead_mans_switch.tripped:
+            self.dead_mans_switch.arm()
+        return pulse
 
     def verify_heartbeat_pulse(self, pulse_dict: Mapping[str, Any]) -> tuple[bool, str]:
         """Validate an incoming pulse dict end to end."""
@@ -3043,9 +3072,13 @@ class HarmosSentinelPipeline:
         return self.pulse_monitor.verify_pulse(pulse)
 
     def check_dead_mans_switch(self) -> dict[str, Any]:
-        """Evaluate pulse silence against the trip threshold."""
-        _tripped, status = self.dead_mans_switch.evaluate_switch()
-        return status.to_dict()
+        """Read pulse silence against the trip threshold without actuating.
+
+        The GET route calls this; a status read must not be the thing that
+        trips the switch. The POST ping route calls evaluate_switch directly
+        when it genuinely wants the latch to fire.
+        """
+        return self.dead_mans_switch.peek_status().to_dict()
 
     def record_violation(
         self,
@@ -3136,7 +3169,7 @@ class HarmosSentinelPipeline:
     def get_system_defense_status(self) -> dict[str, Any]:
         """The honest whole picture, advisory labels included."""
         breaker_report = self.circuit_breaker.get_status_report().to_dict()
-        _tripped, dms_status = self.dead_mans_switch.evaluate_switch()
+        dms_status = self.dead_mans_switch.peek_status()
         quarantined = self.quarantine_manager.list_quarantined_agents()
         return {
             "enclave_id": self.enclave_id,

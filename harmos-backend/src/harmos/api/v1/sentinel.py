@@ -321,6 +321,8 @@ async def sentinel_heartbeat(
         "extended_measurement": custom_pcr or "NOMINAL_PULSE_HEARTBEAT",
         "timestamp": pulse_dict.get("timestamp", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
         "signature": pulse_dict.get("signature", ""),
+        "public_key": pulse_dict.get("public_key", ""),
+        "fingerprint": pulse_dict.get("fingerprint", ""),
     })
     return {"success": True, "pulse": pulse, "credits_remaining": fee.credits_remaining}
 
@@ -953,6 +955,22 @@ async def deposit_staking_collateral(
     )
 
 
+@router.get("/sentinel/staking/pool")
+async def get_staking_pool_summary(
+    tenant: dict = Depends(get_current_tenant),
+) -> StakingPoolSummaryResponse:
+    """Aggregates global economic staking collateral, slashing yields, and insurance reserve."""
+    engine = sentinel_pipeline.slash_kernel
+    total_stake = sum(engine.stake_ledger.values())
+    total_slashed = sum(getattr(c, "slashed_amount_usd", 0.0) for c in engine.certificates.values())
+
+    return StakingPoolSummaryResponse(
+        total_collateral_staked_usd=round(total_stake, 2),
+        total_slashed_proceeds_usd=round(total_slashed, 2),
+        active_stakers_count=len(engine.stake_ledger),
+        insurance_reserve_usd=round(total_slashed * 0.40, 2),
+        slashing_merkle_root=engine.get_merkle_root(),
+    )
 @router.get("/sentinel/staking/{agent_id}")
 async def get_agent_staking_profile(
     agent_id: str,
@@ -982,22 +1000,6 @@ async def get_agent_staking_profile(
     )
 
 
-@router.get("/sentinel/staking/pool")
-async def get_staking_pool_summary(
-    tenant: dict = Depends(get_current_tenant),
-) -> StakingPoolSummaryResponse:
-    """Aggregates global economic staking collateral, slashing yields, and insurance reserve."""
-    engine = sentinel_pipeline.slash_kernel
-    total_stake = sum(engine.stake_ledger.values())
-    total_slashed = sum(getattr(c, "slashed_amount_usd", 0.0) for c in engine.certificates.values())
-
-    return StakingPoolSummaryResponse(
-        total_collateral_staked_usd=round(total_stake, 2),
-        total_slashed_proceeds_usd=round(total_slashed, 2),
-        active_stakers_count=len(engine.stake_ledger),
-        insurance_reserve_usd=round(total_slashed * 0.40, 2),
-        slashing_merkle_root=engine.get_merkle_root(),
-    )
 
 
 @router.post("/sentinel/containment/emergency")
