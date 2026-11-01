@@ -151,8 +151,9 @@ class ProxyReceiptModel(Base):
 
     # ── The signature (ExecutionReceipt via the gateway PQC signer) ───
     nonce: Mapped[str] = mapped_column(String(32))
-    signature: Mapped[str] = mapped_column(String(128))
-    public_key: Mapped[str] = mapped_column(String(80))
+    signature: Mapped[str] = mapped_column(Text)
+    public_key: Mapped[str] = mapped_column(Text)
+    key_fingerprint: Mapped[str] = mapped_column(String(64), default="")
     signed_at: Mapped[str] = mapped_column(String(32))  # ISO-8601 Z
 
     # ── Metering ──────────────────────────────────────────────────────

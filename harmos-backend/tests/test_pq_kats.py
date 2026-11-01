@@ -182,3 +182,38 @@ class TestSelfConsistency:
         seed = k.private_bytes_raw()
         k2 = mldsa.MLDSA87PrivateKey.from_seed_bytes(seed)
         assert k2.public_key().public_bytes_raw() == k.public_key().public_bytes_raw()
+
+def test_signature_columns_hold_real_hex():
+    """0007: signature/public_key are Text and survive real ML-DSA-87 sizes."""
+    from sqlalchemy import create_engine, inspect, text
+    from harmos.database import Base
+    import harmos.models.proxy  # noqa: F401  registers proxy_receipts
+    import harmos.models.core   # noqa: F401  registers execution_receipts
+
+    sig_hex = "ab" * SIGNATURE_BYTES
+    pk_hex = "cd" * PUBLIC_KEY_BYTES
+    assert len(sig_hex) == 9254
+    assert len(pk_hex) == 5184
+
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+
+    cols = {c["name"]: c["type"] for c in inspect(engine).get_columns("proxy_receipts")}
+    assert type(cols["signature"]).__name__ == "TEXT"
+    assert type(cols["public_key"]).__name__ == "TEXT"
+
+    with engine.begin() as conn:
+        conn.execute(text(
+            "INSERT INTO proxy_receipts (receipt_id, herald_id, key_id,"
+            " model_requested, model_served, provider, outcome, manifest_hash,"
+            " response_hash, merkle_root, prev_hash, receipt_hash, nonce,"
+            " signature, public_key, signed_at, created_at, key_fingerprint,"
+            " prompt_tokens, completion_tokens, latency_ms, cost_usd)"
+            " VALUES ('r1','h1','k1','m','m','p','approved','a','b','c','','d','n',"
+            " :sig, :pk, '2026-11-01T00:00:00Z', 0, '', 0, 0, 0, 0)"
+        ), {"sig": sig_hex, "pk": pk_hex})
+        got = conn.execute(text(
+            "SELECT signature, public_key FROM proxy_receipts")).one()
+
+    assert got[0] == sig_hex
+    assert got[1] == pk_hex

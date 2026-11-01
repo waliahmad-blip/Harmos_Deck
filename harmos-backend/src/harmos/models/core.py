@@ -36,6 +36,7 @@ class ExecutionReceiptModel(Base):
     code_manifest_hash: Mapped[str] = mapped_column(String(64))
     merkle_leaf_hash: Mapped[str] = mapped_column(String(64))
     pqc_signature_hex: Mapped[str] = mapped_column(Text)
+    key_fingerprint: Mapped[str] = mapped_column(String(64), default="")
     full_receipt_json: Mapped[str] = mapped_column(Text)
 
 
