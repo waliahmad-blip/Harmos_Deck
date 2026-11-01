@@ -7,12 +7,12 @@
   // veil names the plane, says honestly what an entered herald sees
   // here, and offers the door.
   //
-  // Curtain Rise redesign: the panel opens as two veil panes parting
-  // from the center seam (silk-in-out, silk-3), revealing the plane's
-  // vocabulary; the "entered heralds see" bullets rise with a silk
-  // stagger behind it. The veiled-arch mark echoes the Caravan Arch —
-  // the same door, seen through cloth. Under reduced motion the veil
-  // simply is not drawn: the panel fades in whole, once.
+  // Ticker Exchange redesign: the panel opens as two shutter panes
+  // parting from the center seam (silk-in-out, silk-3), revealing the
+  // plane's vocabulary; the "entered heralds see" bullets rise with a
+  // silk stagger behind it. The mark is the exchange's quote-bars
+  // glyph. Under reduced motion the shutter is not drawn: the panel
+  // fades in whole, once.
   //
   // HONESTY LAW: the veil never fakes the plane's data. It shows the
   // frame and the vocabulary; the ledger behind the glass stays the
@@ -34,16 +34,14 @@
   <div class="ov-rail" aria-hidden="true"></div>
   <div class="ov-body">
     <div class="ov-head">
-      <!-- the veiled arch — the Caravan Arch behind gauze -->
+      <!-- the quote-bars mark, dimmed — the exchange behind glass -->
       <svg class="ov-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
-        <path d="M14 54 L14 32 Q14 14 32 14 Q50 14 50 32 L50 54"
-              fill="none" stroke="var(--bz-gold)" stroke-width="3" stroke-linecap="round"
-              opacity="0.9"/>
-        <path d="M14 40 Q32 30 50 40" fill="none" stroke="var(--bz-gold-hi)"
-              stroke-width="1.2" opacity="0.5"/>
-        <path d="M14 46 Q32 36 50 46" fill="none" stroke="var(--bz-gold-hi)"
-              stroke-width="1" opacity="0.3"/>
-        <circle cx="32" cy="28" r="2.4" fill="var(--harmos)" opacity="0.85"/>
+        <line x1="10" y1="52" x2="54" y2="52" stroke="var(--bz-gold)" stroke-width="3"
+              stroke-linecap="round" opacity="0.9"/>
+        <rect x="16" y="34" width="6" height="12" fill="var(--bz-gold-lo)" opacity="0.8"/>
+        <rect x="29" y="26" width="6" height="20" fill="var(--bz-gold)" opacity="0.8"/>
+        <rect x="42" y="16" width="6" height="30" fill="var(--bz-gold-hi)" opacity="0.9"/>
+        <circle cx="45" cy="16" r="2.4" fill="var(--seal)" opacity="0.85"/>
       </svg>
       <div>
         <div class="ov-chip">OBSERVER VIEW</div>
@@ -72,7 +70,7 @@
         one phone number, thirty days, no password.</span>
     </div>
   </div>
-  <!-- the two veil panes — they part once, then leave the flow -->
+  <!-- the two shutter panes — they part once, then leave the flow -->
   <div class="ov-veil left" aria-hidden="true"></div>
   <div class="ov-veil right" aria-hidden="true"></div>
 </div>
@@ -82,9 +80,9 @@
     position: relative;
     display: flex;
     border: 1px solid var(--bz-gold-line);
-    border-radius: 12px;
+    border-radius: 6px;
     background:
-      linear-gradient(180deg, var(--bz-gold-faint), rgba(240, 180, 41, 0.02));
+      linear-gradient(180deg, var(--bz-gold-faint), rgba(255, 255, 255, 0.02));
     overflow: hidden; margin: 14px 0;
     box-shadow: var(--bz-shadow-1);
   }
@@ -133,19 +131,19 @@
   .ov-foot {
     display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
     margin-top: 16px; padding-top: 14px;
-    border-top: 1px dashed rgba(240, 180, 41, 0.18);
+    border-top: 1px dashed rgba(255, 255, 255, 0.18);
   }
   .ov-honest { font-size: 10px; color: var(--dim); line-height: 1.55; flex: 1; min-width: 220px; }
 
-  /* ── THE VEIL PANES — sheer gold gauze parting from the seam ─────── */
+  /* ── THE SHUTTER PANES — steel slats parting from the seam ──────── */
   .ov-veil {
     position: absolute; top: 0; bottom: 0; width: 50.5%;
     pointer-events: none;
     background:
       repeating-linear-gradient(90deg,
-        rgba(240, 180, 41, 0.10) 0 6px,
-        rgba(240, 180, 41, 0.045) 6px 12px),
-      rgba(10, 8, 4, 0.55);
+        rgba(255, 255, 255, 0.06) 0 6px,
+        rgba(255, 255, 255, 0.025) 6px 12px),
+      rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(1.5px);
   }
   .ov-veil.left {

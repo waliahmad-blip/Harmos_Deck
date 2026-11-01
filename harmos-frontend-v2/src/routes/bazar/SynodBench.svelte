@@ -42,7 +42,7 @@
   const SEATS = Array.from({ length: 8 }, (_, i) => seat(i));
 
   function outcomeColor(sealed: boolean, outcome: string | null | undefined): string {
-    if (!sealed) return "#a855f7";
+    if (!sealed) return "#3080ff";
     return outcome === "overturn" ? "var(--alert)"
       : outcome === "uphold" ? "var(--seal)" : "var(--amber)";
   }
@@ -123,13 +123,13 @@
                aria-label={`${it.ballots ?? 0} of 8 blind ballots landed, quorum ${it.quorum ?? 5}`}>
             <!-- the octagon top -->
             <polygon points="100,14 160.8,39.2 186,100 160.8,160.8 100,186 39.2,160.8 14,100 39.2,39.2"
-                     fill="rgba(168, 85, 247, 0.03)" stroke="rgba(168, 85, 247, 0.3)" stroke-width="1.5"/>
+                     fill="rgba(48, 128, 255, 0.03)" stroke="rgba(48, 128, 255, 0.3)" stroke-width="1.5"/>
             <polygon points="100,30 149.5,50.5 170,100 149.5,149.5 100,170 50.5,149.5 30,100 50.5,50.5"
-                     fill="none" stroke="rgba(168, 85, 247, 0.12)" stroke-width="1"/>
+                     fill="none" stroke="rgba(48, 128, 255, 0.12)" stroke-width="1"/>
             <!-- the seats: a landed ballot sweeps the rim violet -->
             {#each SEATS as s, i (i)}
               <g class="ot-seat" class:lit={i < (it.ballots ?? 0)}
-                 style="--oc:{sealed ? oc : '#a855f7'}">
+                 style="--oc:{sealed ? oc : '#3080ff'}">
                 <rect x={s.x - 9} y={s.y - 9} width="18" height="18" rx="3"
                       class="ot-seat-rim"/>
                 <circle cx={s.x} cy={s.y} r="2.6" class="ot-seat-core"/>
@@ -179,7 +179,7 @@
 </section>
 
 <style>
-  .ot-panel { border-color: rgba(168, 85, 247, 0.18); }
+  .ot-panel { border-color: rgba(48, 128, 255, 0.18); }
   .ot-observer { display: flex; flex-direction: column; gap: 16px; }
 
   .ot-card {
@@ -190,7 +190,7 @@
     transition: border-color var(--silk-1) var(--silk-out),
                 transform var(--silk-1) var(--silk-out);
   }
-  .ot-card:hover { border-color: rgba(168, 85, 247, 0.45); transform: translateY(-2px); }
+  .ot-card:hover { border-color: rgba(48, 128, 255, 0.45); transform: translateY(-2px); }
   .ot-table { width: min(300px, 80vw); height: auto; }
 
   /* the seat: rim + core; lit = the violet sweep around the rim */

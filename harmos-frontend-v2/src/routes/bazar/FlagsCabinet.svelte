@@ -152,7 +152,7 @@
     position: relative;
     display: grid; grid-template-columns: 92px 170px 1fr 100px 100px 70px;
     gap: 10px; align-items: center; text-align: left;
-    background: linear-gradient(180deg, rgba(240, 180, 41, 0.045), rgba(255, 255, 255, 0.015));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
     border: 1px solid var(--line);
     border-radius: 4px 8px 8px 4px; padding: 11px 14px 11px 16px;
     cursor: pointer; font-family: inherit; color: var(--ink);

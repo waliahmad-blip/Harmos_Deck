@@ -1,22 +1,19 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ListingCard → THE HANGING TAG (screen 2.2B · #/bazar/listing/:id)
+  // ListingCard → THE QUOTE SHEET (screen 2.2C · #/bazar/listing/:id)
   // ─────────────────────────────────────────────────────────────────────
-  // The public listing as an oversized price tag hung from a brass
-  // eyelet: it swings in on a silk-spring and settles dead still, the
-  // way a real tag does.
+  // The public listing as an exchange quote sheet — a punched ticket
+  // that flips on its perforation:
   //
-  //   · FRONT — what the seller wants you to see: type, category,
-  //     title, price, description, the plain facts.
-  //   · THE FLIP — tap the tag and it turns on its string (rotateY):
-  //     the back is the NOTARY'S SIDE — manifest seal, full version
-  //     lineage, listed date, status. The receipt is literally on the
-  //     back of the price tag.
+  //   · FRONT — the quote: type, category, title, the big mono price,
+  //     description, the plain facts.
+  //   · THE FLIP — tap the sheet and it turns (rotateY): the back is
+  //     the TAPE — manifest seal, full version lineage, listed date,
+  //     status. The receipt is literally on the back of the quote.
   //
-  //   The deal-room door rides BESIDE the tag, never on a flipping
+  //   The deal-room door rides BESIDE the sheet, never on a flipping
   //   face — a call to action should never be on the far side of a
   //   gesture. Masked seller panel keeps its own column.
-  //   No display case, no velvet — the case vocabulary is retired.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway } from "../../lib/api";
@@ -63,7 +60,7 @@
   }
 
   function flip(e: MouseEvent | KeyboardEvent): void {
-    // flipping is a tag gesture; buttons nested in a face must not flip it
+    // flipping is a sheet gesture; buttons nested in a face must not flip it
     const t = e.target as HTMLElement | null;
     if (t && t.closest("button, a, input, select, textarea")) return;
     flipped = !flipped;
@@ -71,28 +68,27 @@
 </script>
 
 {#if loading}
-  <div class="bz-empty">LIFTING THE TAG…</div>
+  <div class="bz-empty">PULLING THE QUOTE…</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
-    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE WALL</button>
+    <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE BOARD</button>
   </div>
 {:else}
   <div class="ht-grid">
     <div class="ht-left">
-      <!-- THE TAG — swings in from the eyelet, flips on its string -->
-      <div class="ht-string" aria-hidden="true"></div>
+      <!-- THE QUOTE SHEET — rises onto the board, flips on its edge -->
       <div class="ht-stage" style="perspective: 900px">
         <div class="ht-tag" class:ht-flipped={flipped}
              role="button" tabindex="0" aria-pressed={flipped}
-             aria-label="Listing tag — activate to flip to the sealed side"
+             aria-label="Quote sheet — activate to flip to the sealed side"
              onclick={flip}
              onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipped = !flipped; } }}>
 
-          <!-- FRONT — the seller's face -->
+          <!-- FRONT — the seller's quote -->
           <div class="ht-face ht-front">
-            <span class="ht-eyelet" aria-hidden="true"></span>
+            <span class="ht-perf" aria-hidden="true"></span>
             <div class="bz-spread">
-              <span class="bz-state-chip" style="color:var(--harmos)">{(listing.listing_type ?? "physical").toUpperCase()}</span>
+              <span class="bz-state-chip" style="color:var(--seal)">{(listing.listing_type ?? "physical").toUpperCase()}</span>
               <span class="bz-dim" style="font-size:10px">{categoryLabel(listing.category ?? "other")}</span>
             </div>
             <h2 class="bz-title bz-mt" style="font-size:20px">{listing.title}</h2>
@@ -105,12 +101,12 @@
               <div class="bz-kv"><dt>SHIPS WORLDWIDE</dt><dd>{listing.ships_worldwide ? "YES" : "NO"}</dd></div>
               <div class="bz-kv"><dt>INSPECTION WINDOW</dt><dd>{listing.inspection_hours ?? "—"} hours</dd></div>
             </dl>
-            <div class="ht-fliphint">TAP THE TAG — THE SEAL IS ON THE BACK</div>
+            <div class="ht-fliphint">TAP THE SHEET — THE SEAL IS ON THE BACK</div>
           </div>
 
-          <!-- BACK — the notary's side: the receipt -->
+          <!-- BACK — the tape: the receipt -->
           <div class="ht-face ht-back">
-            <span class="ht-eyelet" aria-hidden="true"></span>
+            <span class="ht-perf" aria-hidden="true"></span>
             <div class="ht-back-head">THE SEALED SIDE</div>
             <dl class="bz-mt">
               <div class="bz-kv"><dt>MANIFEST VERSION</dt><dd>v{listing.version ?? 1}</dd></div>
@@ -122,14 +118,14 @@
                 <div class="bz-kv"><dt>STATUS</dt><dd>{String(listing.status).toUpperCase()}</dd></div>
               {/if}
             </dl>
-            <p class="ht-note">If this tag ever changes, the version you saw
-              stays provable — the wall keeps every impression.</p>
+            <p class="ht-note">If this quote ever changes, the version you saw
+              stays provable — the board keeps every impression.</p>
             <div class="ht-fliphint">TAP AGAIN — BACK TO THE FRONT</div>
           </div>
         </div>
       </div>
 
-      <!-- the deal-room door — beside the tag, never on a flipping face -->
+      <!-- the deal-room door — beside the sheet, never on a flipping face -->
       <div class="bz-row bz-mt">
         {#if authed}
           <button class="bz-btn" onclick={openRoom} disabled={opening}>
@@ -138,7 +134,7 @@
         {:else}
           <button class="bz-btn" data-nav onclick={() => go("/bazar/enter")}>ENTER TO DEAL</button>
         {/if}
-        <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE WALL</button>
+        <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE BOARD</button>
       </div>
       {#if openErr}<div class="bz-err">{openErr}</div>{/if}
       <p class="ht-note">Opening a room reserves the listing — one room at a time,
@@ -173,75 +169,68 @@
   .ht-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .ht-grid { grid-template-columns: 1fr; } }
 
-  /* ── the string + eyelet ──────────────────────────────────────────── */
-  .ht-string {
-    width: 2px; height: 26px; margin: 0 auto -2px;
-    background: linear-gradient(180deg,
-      transparent, var(--bz-gold-line, rgba(240, 180, 41, 0.32)) 40%,
-      var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55)));
-  }
-
   .ht-tag {
     position: relative;
     transform-style: preserve-3d;
-    transform-origin: 50% 0%;
     cursor: pointer;
-    /* the swing-in: hung and settling, one overshoot, then dead still */
-    animation: ht-swing var(--silk-3) var(--silk-spring) both;
+    /* the quote lands on the board: one rise, dead still */
+    animation: ht-rise var(--silk-3) var(--silk-out) both;
     transition: transform var(--silk-3) var(--silk-in-out);
   }
   .ht-tag.ht-flipped { transform: rotateY(180deg); animation: none; }
-  @keyframes ht-swing {
-    0% { transform: rotate(4.5deg); }
-    55% { transform: rotate(-2.2deg); }
-    80% { transform: rotate(0.8deg); }
-    100% { transform: rotate(0deg); }
+  @keyframes ht-rise {
+    0% { opacity: 0; transform: translateY(12px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 
-  /* ── the tag faces — punched corner + eyelet hole, not a rectangle ── */
+  /* ── the sheet faces — ticket corner cut + perforation strip ─────── */
   .ht-face {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    border: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
-    border-radius: 10px;
+    border: 1px solid var(--bz-gold-line, #2e2e2e);
+    border-radius: 4px;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 88%);
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008)),
-      linear-gradient(180deg, var(--bz-gold-ghost, rgba(240, 180, 41, 0.035)), transparent 30%);
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
     padding: 26px 22px 20px;
     min-height: 380px;
-    box-shadow: var(--bz-shadow-2, 0 6px 28px rgba(0, 0, 0, 0.45));
+    box-shadow: var(--bz-shadow-2, 0 10px 40px rgba(0, 0, 0, 0.6));
     position: relative;
   }
   .ht-back {
     position: absolute; inset: 0;
     transform: rotateY(180deg);
     background:
-      linear-gradient(180deg, rgba(240, 180, 41, 0.05), transparent 40%),
-      #0a0d12;
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+      #050505;
   }
-  .ht-eyelet {
-    position: absolute; top: 9px; left: 50%; margin-left: -7px;
-    width: 14px; height: 14px; border-radius: 50%;
-    border: 3px solid var(--bz-gold, #f0b429);
-    background: var(--bg, #020406);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8),
-                0 0 6px var(--bz-gold-glow, rgba(240, 180, 41, 0.16));
+  /* the perforation — a dashed tear line across the top of the sheet */
+  .ht-perf {
+    position: absolute; top: 12px; left: 18px; right: 18px; height: 0;
+    border-top: 1px dashed var(--bz-gold-line-hi, #525252);
+    opacity: 0.7;
   }
 
-  .ht-price { font-size: 28px; font-weight: 600; color: var(--bz-gold-ink, #f5c66b); margin: 8px 0 4px; }
+  .ht-price {
+    font-family: var(--font-mono);
+    font-size: 30px; font-weight: 600; letter-spacing: 0.5px;
+    color: var(--bz-gold-ink, #e8e8e8); margin: 10px 0 4px;
+    font-variant-numeric: tabular-nums;
+  }
   .ht-desc { font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
   .ht-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 12px 0 0; }
 
   .ht-back-head {
     font-size: 10px; letter-spacing: 2.6px; font-weight: 600;
-    color: var(--bz-gold-ink, #f5c66b); margin-top: 8px;
+    color: var(--bz-gold-ink, #e8e8e8); margin-top: 8px;
+    font-family: var(--font-mono);
   }
 
   .ht-fliphint {
     margin-top: 16px; text-align: center;
     font-size: 8.5px; letter-spacing: 2.2px; color: var(--dim);
     border-top: 1px dashed rgba(255, 255, 255, 0.07); padding-top: 10px;
+    font-family: var(--font-mono);
   }
 
   .ht-seller-core { display: flex; gap: 16px; align-items: center; margin-top: 14px; flex-wrap: wrap; }

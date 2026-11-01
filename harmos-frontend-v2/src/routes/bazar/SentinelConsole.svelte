@@ -220,7 +220,7 @@
   .wd-pull span {
     width: 52px; height: 7px; border-radius: 4px;
     border: 1px solid var(--bz-gold-faint);
-    background: rgba(240, 180, 41, 0.05);
+    background: rgba(255, 255, 255, 0.05);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
   }
 

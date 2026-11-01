@@ -79,7 +79,7 @@
     {/if}
     <div class="bz-spread">
       <div>
-        <span class="bz-state-chip" style="color:#a855f7">CASE FILE · {String(dispute.status ?? "open").toUpperCase()}</span>
+        <span class="bz-state-chip" style="color:#3080ff">CASE FILE · {String(dispute.status ?? "open").toUpperCase()}</span>
         <h2 class="bz-title bz-mt" style="font-size:17px">{dispute.listing_title ?? `Dispute ${id.slice(0, 8)}`}</h2>
         <p class="bz-sub" style="margin:0">filed {fmtTs(dispute.created_at ?? dispute.filed_at)} ·
           stake {fmtMoney(dispute.price, dispute.currency)}</p>
@@ -151,11 +151,11 @@
 
 <style>
   /* the dossier carries the tribunal's violet */
-  .cf-dossier { position: relative; border-color: rgba(168, 85, 247, 0.22); }
+  .cf-dossier { position: relative; border-color: rgba(48, 128, 255, 0.22); }
   .cf-band {
     position: absolute; top: 10px; bottom: 10px; right: -1px; width: 3px;
     background: linear-gradient(180deg,
-      rgba(168, 85, 247, 0.9), rgba(168, 85, 247, 0.25));
+      rgba(48, 128, 255, 0.9), rgba(48, 128, 255, 0.25));
     border-radius: 2px;
   }
   .cf-claim { margin-top: 14px; }
@@ -174,16 +174,16 @@
   }
   .cf-exhibit:hover {
     transform: translateY(-2px);      /* lifts off its clip a breath */
-    border-color: rgba(168, 85, 247, 0.4);
+    border-color: rgba(48, 128, 255, 0.4);
   }
   .cf-clip {
     position: absolute; left: -5px; top: 50%; margin-top: -8px;
     width: 8px; height: 16px;
-    border: 2px solid rgba(168, 85, 247, 0.75);
+    border: 2px solid rgba(48, 128, 255, 0.75);
     border-right: none;
     border-radius: 5px 0 0 5px;
   }
-  .cf-appeal-door { border-color: rgba(168, 85, 247, 0.35); }
+  .cf-appeal-door { border-color: rgba(48, 128, 255, 0.35); }
 
   @media (prefers-reduced-motion: reduce) {
     .cf-exhibit { transition: border-color var(--silk-1) ease-out; }

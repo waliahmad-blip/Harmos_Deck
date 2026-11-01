@@ -228,7 +228,7 @@
   .eb-fee { width: 120px; flex: none; }
   .eb-warn { font-size: 10.5px; color: var(--amber); margin: 8px 0 0; }
   .eb-anvil {
-    margin-top: 8px; border: 1px dashed rgba(255, 45, 85, 0.4);
+    margin-top: 8px; border: 1px dashed rgba(251, 44, 54, 0.4);
     border-radius: 10px; padding: 14px;
   }
   .eb-striking { animation: eb-strike 0.5s var(--silk-in-out) infinite; }
@@ -241,7 +241,7 @@
     display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
     border: 2px solid var(--bz-gold-line); border-radius: 8px;
     background:
-      radial-gradient(circle at 30% 25%, rgba(240, 180, 41, 0.14), transparent 60%),
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), transparent 60%),
       rgba(255, 255, 255, 0.02);
     box-shadow: var(--bz-shadow-gold);
     padding: 18px 30px;

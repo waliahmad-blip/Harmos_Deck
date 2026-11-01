@@ -175,9 +175,9 @@
   /* ── corner tape: the face is taped to the desk ──────────────────── */
   .rt-tape {
     position: absolute; width: 54px; height: 16px;
-    background: rgba(240, 180, 41, 0.14);
-    border-left: 1px dashed rgba(240, 180, 41, 0.35);
-    border-right: 1px dashed rgba(240, 180, 41, 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    border-left: 1px dashed rgba(255, 255, 255, 0.35);
+    border-right: 1px dashed rgba(255, 255, 255, 0.35);
     pointer-events: none;
   }
   .rt-tape-tl { top: -7px; left: 18px; transform: rotate(-38deg); }

@@ -1,0 +1,74 @@
+/* ═════════════════════════════════════════════════════════════════════
+   HARMOS BAZAR — THE TICKER EXCHANGE · token layer (replaces bazar-gold.css)
+   ─────────────────────────────────────────────────────────────────────
+   The Sovereign Gold doctrine is retired. The Bazar now trades on the
+   Exchange doctrine: pure black floor, white quote ink, hairline steel
+   rules, and market-signal color only where a number moves —
+   emerald up, red down, blue intel. Every legacy token name is
+   preserved (all --bz-gold-* and --silk-* identifiers), so all
+   twenty-seven screens and every widget re-theme without a single
+   edit to their own markup. Only the VALUES changed.
+
+   Palette contract (the approved Ticker Exchange):
+     floor      #000000   ink        #f5f5f5
+     dim        #8f8f8f   rule       #2e2e2e
+     up/seal    #00bb7f   down/alert #fb2c36   intel #3080ff
+   Type contract (already loaded by the deck shell — zero new fonts):
+     display/body  Space Grotesk    data/quotes  JetBrains Mono
+   ═════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── accent family (was: brass/gold · now: quote white) ─────────── */
+  --bz-gold: #f5f5f5;
+  --bz-gold-hi: #ffffff;
+  --bz-gold-lo: #6b6b6b;
+  --bz-gold-ink: #e8e8e8;
+
+  /* ── rules and edges (was: gold filigree · now: hairline steel) ──── */
+  --bz-gold-line: #2e2e2e;
+  --bz-gold-line-hi: #525252;
+  --bz-gold-faint: rgba(255, 255, 255, 0.05);
+  --bz-gold-ghost: rgba(255, 255, 255, 0.07);
+  --bz-gold-glow: rgba(255, 255, 255, 0.08);
+
+  /* the sovereign hem → a single white hairline, fading at the ends */
+  --bz-gold-edge: linear-gradient(90deg,
+    transparent, rgba(255, 255, 255, 0.4) 50%, transparent);
+  /* the sheen → white-on-white metal for wordmark accents */
+  --bz-gold-sheen: linear-gradient(180deg, #ffffff, #c9c9c9);
+
+  /* ── elevation (no warm glow; depth only) ────────────────────────── */
+  --bz-shadow-1: 0 2px 14px rgba(0, 0, 0, 0.5);
+  --bz-shadow-2: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --bz-shadow-gold: 0 6px 24px rgba(0, 0, 0, 0.55);
+  --bz-shadow-gold-hi: 0 8px 30px rgba(0, 0, 0, 0.65);
+
+  /* ── silk motion family (names preserved, cadence tightened) ────── */
+  --silk-1: 0.15s;
+  --silk-2: 0.3s;
+  --silk-3: 0.5s;
+  --silk-4: 0.9s;
+  --silk-out: cubic-bezier(0.19, 1, 0.22, 1);
+  --silk-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --silk-in-out: cubic-bezier(0.83, 0, 0.17, 1);
+  --silk-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --silk-drift: cubic-bezier(0.45, 0, 0.55, 1);
+  --silk-stagger: 48ms;
+}
+
+/* ── FLOOR-LOCAL GLOBALS ──────────────────────────────────────────────
+   The deck's global tokens stay untouched for the rest of the app;
+   inside .bz-floor they resolve to the Exchange contract. Every bazar
+   screen renders inside .bz-floor (position:fixed children still
+   inherit custom properties from their DOM ancestors). */
+.bz-floor {
+  --bg: #000000;
+  --ink: #f5f5f5;
+  --dim: #8f8f8f;
+  --line: #2e2e2e;
+  /* market-signal semantics */
+  --seal: #00bb7f;    /* sealed / kept / up                        */
+  --alert: #fb2c36;   /* disputed / denied / down                  */
+  --amber: #e5e5e5;   /* attention without a hue — quote white     */
+  --intel: #3080ff;   /* information                               */
+}

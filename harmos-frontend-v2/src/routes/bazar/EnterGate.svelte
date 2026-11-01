@@ -1,22 +1,24 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // EnterGate — THE CURTAIN GATE (family 1A · screen #/bazar/enter)
+  // EnterGate — THE ADMISSION DESK (family 1A · screen #/bazar/enter)
   // ─────────────────────────────────────────────────────────────────────
-  // The Bazar's front door, redesigned under the Curtain Rise doctrine:
+  // The Bazar's front door, redesigned under the Ticker Exchange
+  // doctrine:
   //
-  //   · THE RAIL OF RINGS — the six-digit WhatsApp code is a curtain
-  //     rail carrying six rings. Empty rings hang raised and dim; each
-  //     digit you type lowers its ring with a silk-spring drop and fills
-  //     it gold. Paste distributes across the rail. Backspace on an
-  //     empty ring retreats to the one before. The rail is six real
-  //     inputs — keyboard, paste and autofill all stay honest.
+  //   · THE PRINT LINE — the six-digit WhatsApp code is a ticker rail
+  //     carrying six quote cells. Empty cells sit raised and dim; each
+  //     digit you type prints its cell down onto the line with a
+  //     silk-spring drop and inks it white. Paste distributes across
+  //     the rail. Backspace on an empty cell retreats to the one before.
+  //     The rail is six real inputs — keyboard, paste and autofill all
+  //     stay honest.
   //
-  //   · THE PARTING — stepping from phone to code parts the step panels
-  //     sideways (silk-in-out), the way the floor's own curtain parts.
+  //   · THE HANDOFF — stepping from phone to code slides the step panels
+  //     sideways (silk-in-out), like the tape rolling to the next line.
   //     The panels are keyed on the step so the motion restarts cleanly.
   //
-  //   · THE SWEEP — a successful verify drops every ring at once and a
-  //     gold sheen crosses the rail before the route changes. Cosmetic
+  //   · THE SWEEP — a successful verify drops every cell at once and a
+  //     white sheen crosses the rail before the route changes. Cosmetic
   //     only: the session is already sealed by the gateway at that point.
   //
   // CONTRACT (unchanged): two steps, phone → WhatsApp OTP → bearer
@@ -95,7 +97,7 @@
     try {
       await gateway.bazar.otpRequest(phone.trim());
       step = "code";
-      setTimeout(() => focusRing(0), 120); // after the parting settles
+      setTimeout(() => focusRing(0), 120); // after the handoff settles
     } catch (e) {
       err = errLine(e);
       errCode = (e as { code?: string }).code ?? "";
@@ -130,26 +132,13 @@
 
 <section class="bz-panel gold eg-panel">
   <div class="eg-hero">
-    <!-- the Caravan Arch, door-sized — the same threshold the chrome carries -->
-    <svg class="eg-arch" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-      <defs>
-        <linearGradient id="egGold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffd977"/>
-          <stop offset="0.5" stop-color="#f0b429"/>
-          <stop offset="1" stop-color="#9a6a0a"/>
-        </linearGradient>
-      </defs>
-      <path d="M10 56 L10 30 Q10 10 32 10 Q54 10 54 30 L54 56"
-            fill="none" stroke="url(#egGold)" stroke-width="4" stroke-linecap="round"/>
-      <path d="M18 56 L18 32 Q18 18 32 18 Q46 18 46 32 L46 56"
-            fill="none" stroke="url(#egGold)" stroke-width="1.4" opacity="0.5"/>
-      <line x1="4" y1="56" x2="60" y2="56" stroke="url(#egGold)" stroke-width="3"
-            stroke-linecap="round" opacity="0.9"/>
-      <g class="eg-lantern">
-        <line x1="32" y1="10" x2="32" y2="20" stroke="#f0b429" stroke-width="1.2" opacity="0.8"/>
-        <circle cx="32" cy="24" r="4" fill="none" stroke="#00e5ff" stroke-width="1.6"/>
-        <circle class="eg-lantern-core" cx="32" cy="24" r="1.8" fill="#00e5ff"/>
-      </g>
+    <!-- the quote mark, desk-sized — the same glyph the chrome carries -->
+    <svg class="eg-mark" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+      <line x1="6" y1="54" x2="58" y2="54" stroke="#f5f5f5" stroke-width="3" stroke-linecap="round"/>
+      <rect x="12" y="34" width="7" height="14" fill="#8f8f8f"/>
+      <rect x="27" y="24" width="7" height="24" fill="#c9c9c9"/>
+      <rect x="42" y="12" width="7" height="36" fill="#ffffff"/>
+      <circle class="eg-tick-core" cx="45.5" cy="12" r="3" fill="#00bb7f"/>
     </svg>
     <div>
       <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span></h2>
@@ -175,9 +164,10 @@
         </div>
       {:else}
         <span class="bz-label">THE SIX DIGITS — FROM WHATSAPP</span>
-        <!-- THE RAIL OF RINGS — six rings on one rail; each digit lowers
-             its ring and fills it gold. Six real inputs: paste, arrows,
-             backspace and Enter all behave as the rail suggests. -->
+        <!-- THE PRINT LINE — six quote cells on one rail; each digit
+             prints its cell onto the line and inks it white. Six real
+             inputs: paste, arrows, backspace and Enter all behave as
+             the rail suggests. -->
         <div class="rail" class:entered role="group" aria-label="Six digit code">
           <div class="rail-bar" aria-hidden="true"><span class="rail-sheen"></span></div>
           <div class="rail-rings">
@@ -204,7 +194,7 @@
         <p class="eg-hint">The code is six digits. Paste works anywhere on the rail.</p>
         <div class="bz-row bz-mt">
           <button class="bz-btn" onclick={verify} disabled={!codeOk || busy || entered}>
-            {entered ? "THE CURTAIN RISES…" : busy ? "VERIFYING…" : "VERIFY & ENTER"}
+            {entered ? "THE FLOOR OPENS…" : busy ? "VERIFYING…" : "VERIFY & ENTER"}
           </button>
           <button class="bz-btn ghost" onclick={() => { step = "phone"; err = ""; digits = ["", "", "", "", "", ""]; }}>
             WRONG NUMBER
@@ -234,7 +224,7 @@
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
         <rect x="7" y="4" width="18" height="24" rx="2.5" fill="none"
               stroke="var(--bz-gold)" stroke-width="1.8"/>
-        <line x1="11" y1="11" x2="21" y2="11" stroke="var(--harmos)" stroke-width="1.6"/>
+        <line x1="11" y1="11" x2="21" y2="11" stroke="var(--seal)" stroke-width="1.6"/>
         <line x1="11" y1="16" x2="21" y2="16" stroke="var(--dim)" stroke-width="1.3"/>
         <line x1="11" y1="21" x2="17" y2="21" stroke="var(--dim)" stroke-width="1.3"/>
       </svg>
@@ -244,7 +234,7 @@
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
         <circle cx="12" cy="16" r="7" fill="none" stroke="var(--bz-gold)" stroke-width="1.8"/>
-        <circle cx="20" cy="16" r="7" fill="none" stroke="var(--harmos)" stroke-width="1.8"/>
+        <circle cx="20" cy="16" r="7" fill="none" stroke="var(--seal)" stroke-width="1.8"/>
       </svg>
       <b>DEAL ROOMS</b>
       <p>Open rooms, seal payment proofs, ship, confirm — every step a merkle leaf.</p>
@@ -252,7 +242,7 @@
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">
         <path d="M8 18 Q8 10 16 10 Q24 10 24 18" fill="none" stroke="var(--bz-gold)" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M11 20 Q11 14 16 14 Q21 14 21 20" fill="none" stroke="var(--harmos)" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M11 20 Q11 14 16 14 Q21 14 21 20" fill="none" stroke="var(--seal)" stroke-width="1.5" stroke-linecap="round"/>
         <circle cx="16" cy="22" r="1.8" fill="var(--seal)"/>
       </svg>
       <b>A VOICE THAT MATTERS</b>
@@ -264,25 +254,16 @@
 <style>
   .eg-panel { max-width: 600px; margin: 0 auto; }
 
-  /* ── HERO — the arch, door-sized, with the swaying lantern ────────── */
+  /* ── HERO — the quote mark, desk-sized, with the pulsing tick ─────── */
   .eg-hero { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 8px; }
-  .eg-arch { flex: 0 0 auto; margin-top: 2px; }
-  .eg-lantern {
-    transform-box: fill-box;
-    transform-origin: 50% 0%;
-    animation: eg-lantern-sway 5.2s var(--silk-drift) infinite;
-  }
-  .eg-lantern-core { animation: eg-lantern-glow 2.6s var(--silk-in-out) infinite; }
-  @keyframes eg-lantern-sway {
-    0%, 100% { transform: rotate(-3deg); }
-    50% { transform: rotate(3deg); }
-  }
-  @keyframes eg-lantern-glow {
-    0%, 100% { opacity: 0.65; }
+  .eg-mark { flex: 0 0 auto; margin-top: 2px; }
+  .eg-tick-core { animation: eg-tick-pulse 2.6s var(--silk-in-out) infinite; }
+  @keyframes eg-tick-pulse {
+    0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
   }
 
-  /* ── THE PARTING — each step enters from its own side of the curtain ─ */
+  /* ── THE HANDOFF — each step slides in from its own side of the tape ─ */
   .eg-step { animation: eg-step-in-l var(--silk-3) var(--silk-out) both; }
   .eg-step.parted { animation-name: eg-step-in-r; }
   @keyframes eg-step-in-l {
@@ -299,10 +280,10 @@
   .eg-keyday { margin: 8px 0 0; }
   .eg-dev { margin: 8px 0 0; font-size: 10.5px; }
 
-  /* ── THE RAIL OF RINGS ────────────────────────────────────────────── */
+  /* ── THE PRINT LINE ───────────────────────────────────────────────── */
   .rail { position: relative; margin-top: 10px; padding: 4px 6px 0; }
   .rail-bar {
-    position: relative; height: 3px; border-radius: 2px; overflow: hidden;
+    position: relative; height: 2px; overflow: hidden;
     background: linear-gradient(90deg,
       transparent, var(--bz-gold-line) 8%, var(--bz-gold-line) 92%, transparent);
   }
@@ -327,10 +308,10 @@
   }
   .ring-slot {
     display: flex; flex-direction: column; align-items: center;
-    margin-top: -3px; /* rings hang FROM the rail */
+    margin-top: -2px; /* cells hang FROM the print line */
   }
   .ring-thread {
-    width: 1.5px; height: 10px;
+    width: 1px; height: 10px;
     background: linear-gradient(180deg, var(--bz-gold-line), transparent);
     transition: height var(--silk-2) var(--silk-spring),
                 background var(--silk-2) var(--silk-out);
@@ -340,9 +321,9 @@
     background: linear-gradient(180deg, var(--bz-gold), var(--bz-gold-line));
   }
   .ring {
-    width: 44px; height: 44px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 6px;
     background: rgba(255, 255, 255, 0.02);
-    border: 1.5px solid var(--line);
+    border: 1px solid var(--line);
     color: var(--ink); caret-color: var(--bz-gold);
     font-family: var(--font-mono); font-size: 17px; text-align: center;
     outline: none;
@@ -358,29 +339,29 @@
     box-shadow: 0 0 0 3px var(--bz-gold-faint);
   }
   .ring-slot.filled .ring {
-    transform: translateY(6px); /* the ring drops as the digit lands */
+    transform: translateY(6px); /* the cell prints down as the digit lands */
     border-color: var(--bz-gold);
     background: var(--bz-gold-faint);
     color: var(--bz-gold-ink);
     box-shadow: var(--bz-shadow-gold);
   }
   .rail.entered .ring {
-    border-color: var(--bz-gold-hi);
-    color: var(--bz-gold-hi);
-    background: var(--bz-gold-glow);
+    border-color: var(--seal);
+    color: var(--seal);
+    background: rgba(0, 187, 127, 0.07);
   }
   .ring:disabled { opacity: 0.85; }
 
-  /* ── WHAT THE CODE BUYS — three gold-edged tiles ──────────────────── */
+  /* ── WHAT THE CODE BUYS — three hairline tiles ────────────────────── */
   .eg-law {
     font-size: 11.5px; color: var(--dim); line-height: 1.6;
-    padding: 14px; border-radius: 10px;
+    padding: 14px; border-radius: 6px;
     border: 1px solid var(--line);
     background: linear-gradient(180deg, var(--bz-gold-ghost), transparent 55%);
     transition: border-color var(--silk-1) var(--silk-out),
                 transform var(--silk-1) var(--silk-out);
   }
-  .eg-law:hover { border-color: var(--bz-gold-line); transform: translateY(-2px); }
+  .eg-law:hover { border-color: var(--bz-gold-line-hi); transform: translateY(-2px); }
   .eg-law svg { display: block; margin-bottom: 8px; }
   .eg-law b {
     display: block; color: var(--ink); font-family: var(--font-display);
@@ -388,17 +369,17 @@
   }
   .eg-law p { margin: 0; }
 
-  /* ── REDUCED MOTION — the gate without the theatre ────────────────── */
+  /* ── REDUCED MOTION — the desk without the theatre ────────────────── */
   @media (prefers-reduced-motion: reduce) {
     .eg-step { animation-duration: var(--silk-1); animation-timing-function: ease-out; }
-    .eg-lantern, .eg-lantern-core { animation: none; }
+    .eg-tick-core { animation: none; }
     .rail.entered .rail-sheen { animation: none; opacity: 0; }
     .ring, .ring-thread { transition: none; }
   }
 
   @media (max-width: 560px) {
     .eg-hero { gap: 12px; }
-    .eg-arch { width: 36px; height: 36px; }
+    .eg-mark { width: 36px; height: 36px; }
     .ring { width: 40px; height: 40px; font-size: 15px; }
     .rail-rings { max-width: 320px; }
   }

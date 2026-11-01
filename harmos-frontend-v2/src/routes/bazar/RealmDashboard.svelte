@@ -171,7 +171,7 @@
   }
   .sv-flag {
     display: grid; place-items: center; min-width: 64px; padding: 8px 10px;
-    background: linear-gradient(135deg, rgba(240, 180, 41, 0.16), rgba(240, 180, 41, 0.05));
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
     border: 1px solid var(--bz-gold-line);
     clip-path: polygon(0 0, 100% 0, 100% 70%, 88% 100%, 0 100%);
     border-radius: 4px;

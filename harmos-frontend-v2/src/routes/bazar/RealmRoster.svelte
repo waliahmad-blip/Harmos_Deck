@@ -247,7 +247,7 @@
   .mr-margin {
     display: grid; place-items: center;
     border-right: 1px solid var(--bz-gold-faint);
-    background: rgba(240, 180, 41, 0.025);
+    background: rgba(255, 255, 255, 0.025);
   }
   .mr-tally { width: 16px; height: 20px; }
   .mr-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }

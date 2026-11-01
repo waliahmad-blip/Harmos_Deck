@@ -84,7 +84,7 @@
         buying left, selling right. Pull a letter to step inside: terms,
         proofs, the chain, the court door.</p>
     </div>
-    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar")}>BROWSE THE WALL</button>
+    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar")}>BROWSE THE BOARD</button>
   </div>
 
   {#if observer}
@@ -113,7 +113,7 @@
     <div class="bz-empty">READING THE PIGEONHOLES…</div>
   {:else if items.length === 0 && !err}
     <div class="bz-empty">NO LETTERS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} —
-      the wall is where the first one starts.</div>
+      the board is where the first one starts.</div>
   {:else}
     <div class="ph-wall">
       {#each columns as c (c.label)}
@@ -158,9 +158,9 @@
   .ph-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 760px) { .ph-wall { grid-template-columns: 1fr; } }
   .ph-col-label {
-    font-size: 9px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #f5c66b);
+    font-size: 9px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #e8e8e8);
     margin-bottom: 10px; padding-bottom: 6px;
-    border-bottom: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-bottom: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
   }
   .ph-hole-empty {
     border: 1px dashed var(--line); border-radius: 6px;
@@ -185,14 +185,14 @@
   }
   .ph-letter:hover {
     transform: translateX(9px);           /* pulled halfway out */
-    border-color: var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55));
+    border-color: var(--bz-gold-line-hi, rgba(255, 255, 255, 0.55));
     box-shadow: inset 0 6px 10px -8px rgba(0, 0, 0, 0.9),
-                var(--bz-shadow-gold, 0 4px 26px rgba(240, 180, 41, 0.14));
+                var(--bz-shadow-gold, 0 4px 26px rgba(255, 255, 255, 0.14));
   }
   /* fresh activity: the letter already rides a finger's width proud */
   .ph-letter.ph-fresh {
     transform: translateX(5px);
-    border-color: var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-color: var(--bz-gold-line, rgba(255, 255, 255, 0.32));
   }
   .ph-letter.ph-fresh:hover { transform: translateX(11px); }
 
@@ -200,7 +200,7 @@
   .ph-ribbon {
     position: absolute; top: -1px; right: 12px;
     width: 8px; height: 16px;
-    background: linear-gradient(180deg, var(--bz-gold, #f0b429), var(--bz-gold-lo, #9a6a0a));
+    background: linear-gradient(180deg, var(--bz-gold, #f5f5f5), var(--bz-gold-lo, #6b6b6b));
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
   }
 
@@ -210,7 +210,7 @@
     font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .ph-role { font-size: 9px; letter-spacing: 1.6px; color: var(--dim); }
-  .ph-price { font-size: 12.5px; color: var(--bz-gold-ink, #f5c66b); font-weight: 600; }
+  .ph-price { font-size: 12.5px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
   .ph-when { font-size: 10px; color: var(--dim); }
 
   @media (prefers-reduced-motion: reduce) {

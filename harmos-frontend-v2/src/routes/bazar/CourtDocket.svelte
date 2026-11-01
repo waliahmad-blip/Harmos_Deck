@@ -171,7 +171,7 @@
               <button class="db-placard" data-nav onclick={() => go(`/bazar/dispute/${r.dispute_id}`)}>
                 <span class="db-peg" aria-hidden="true"></span>
                 <span class="db-placard-state bz-state-chip"
-                      style="color:{row.id === 'hearing' ? '#a855f7' : row.id === 'appealed' ? 'var(--amber)' : 'var(--seal)'}">
+                      style="color:{row.id === 'hearing' ? '#3080ff' : row.id === 'appealed' ? 'var(--amber)' : 'var(--seal)'}">
                   {String(r.status ?? "open").toUpperCase()}
                 </span>
                 <span class="db-title">{r.title ?? `Dispute ${r.dispute_id.slice(0, 8)}`}</span>
@@ -217,13 +217,13 @@
 </section>
 
 <style>
-  .db-panel { border-color: rgba(168, 85, 247, 0.18); }
+  .db-panel { border-color: rgba(48, 128, 255, 0.18); }
 
   /* ── the dispute flow line — stations as mini placards on pegs ─────── */
   .db-flow {
     display: flex; align-items: flex-start; gap: 6px;
     margin: 6px 0 18px; padding: 16px 12px 14px;
-    border: 1px dashed rgba(168, 85, 247, 0.22); border-radius: 10px;
+    border: 1px dashed rgba(48, 128, 255, 0.22); border-radius: 10px;
     background: rgba(255, 255, 255, 0.015);
     overflow-x: auto;
   }
@@ -247,23 +247,23 @@
   .db-peg {
     position: absolute; top: -5px; left: 50%; margin-left: -3px;
     width: 6px; height: 6px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #c9a0f0, #a855f7 60%, #5b21b6);
+    background: radial-gradient(circle at 35% 30%, #7ab2ff, #3080ff 60%, #1a4fa8);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
   }
 
   /* ── the peg rows ──────────────────────────────────────────────────── */
   .db-pegrow { margin-top: 18px; }
   .db-pegrow-label {
-    font-size: 9px; letter-spacing: 2.4px; color: #a855f7;
+    font-size: 9px; letter-spacing: 2.4px; color: #3080ff;
     padding-bottom: 6px; margin-bottom: 10px;
-    border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+    border-bottom: 1px solid rgba(48, 128, 255, 0.25);
   }
   .db-barepegs {
     display: flex; align-items: center; gap: 26px; padding: 8px 4px 2px;
   }
   .db-peg-lg {
     width: 8px; height: 8px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #c9a0f0, #a855f7 60%, #5b21b6);
+    background: radial-gradient(circle at 35% 30%, #7ab2ff, #3080ff 60%, #1a4fa8);
     opacity: 0.4;
   }
   .db-bare-note { font-size: 10px; letter-spacing: 1px; color: var(--dim); }
@@ -285,13 +285,13 @@
   }
   .db-placard:hover {
     transform: translateY(-5px);          /* lifted off its peg */
-    border-color: rgba(168, 85, 247, 0.5);
+    border-color: rgba(48, 128, 255, 0.5);
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   }
   .db-title { font-size: 12.5px; font-weight: 500; }
   .db-kind { font-size: 9px; letter-spacing: 1.4px; color: var(--dim); }
   .db-placard-foot { display: flex; justify-content: space-between; align-items: baseline; }
-  .db-price { font-size: 12px; color: var(--bz-gold-ink, #f5c66b); font-weight: 600; }
+  .db-price { font-size: 12px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
   .db-when { font-size: 10px; color: var(--dim); }
 
   /* ── the ruling anatomy ────────────────────────────────────────────── */
@@ -300,7 +300,7 @@
     gap: 18px; align-items: start; margin-top: 10px;
   }
   .db-anatomy-notes { display: flex; flex-direction: column; gap: 12px; }
-  .db-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: #a855f7; margin-bottom: 4px; }
+  .db-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: #3080ff; margin-bottom: 4px; }
   .db-note p { margin: 0; font-size: 11px; color: var(--dim); line-height: 1.6; }
   @media (max-width: 860px) { .db-anatomy { grid-template-columns: 1fr; } }
 

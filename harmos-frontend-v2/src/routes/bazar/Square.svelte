@@ -1,25 +1,24 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Square → THE NOTICE WALL (screen 2.1B · #/bazar · batch 2)
+  // Square → THE QUOTE BOARD (screen 2.1C · #/bazar · exchange doctrine)
   // ─────────────────────────────────────────────────────────────────────
-  // The market floor re-hung as a merchant's pinned-notice wall. Every
-  // listing is a notice card held to the wall by a single brass pin.
+  // The market floor re-set as an exchange quote board. Every listing
+  // is a quoted line on the tape: type, title, seal, price, verdict,
+  // age — one row per quote, hairline-ruled, numbered like a board.
   //
-  //   · THE RE-PIN — a sweep (search, filter, page) lifts the matching
-  //     notices and pins them back with a --silk-stagger cadence between
-  //     siblings; each card carries a hair of deterministic lean drawn
-  //     from its own id, so the wall feels hand-pinned, never gridded.
-  //   · THE TACK RAIL — every active filter becomes a brass tack on the
-  //     rail above the wall; pulling a tack out removes that filter and
-  //     the wall re-pins. The filter row stays for editing; the rail
-  //     tells the truth at a glance.
-  //   · THE CRIER'S POST — the search input, engraved with its "/" key.
+  //   · THE RE-QUOTE — a sweep (search, filter, page) lifts the matching
+  //     quotes onto the board with a --silk-stagger cadence between
+  //     siblings; rows rise, never lean. The board is a terminal, not
+  //     a wall.
+  //   · THE FILTER STRIP — every active filter becomes a chip on the
+  //     strip above the board; clearing one re-quotes the board.
+  //   · THE QUOTE LINE — the search input, engraved with its "/" key.
   //
-  // Phase 17 detailing kept in full: skeleton notices while the first
-  // sweep is in flight · JUST SEALED flash on a new head of the wall ·
-  // honest result-count line · manifest-hash prefix on every card ·
+  // Phase 17 detailing kept in full: skeleton quotes while the first
+  // sweep is in flight · JUST SEALED flash on a new head of the board ·
+  // honest result-count line · manifest-hash prefix on every quote ·
   // freshness chip · VerdictBadge · realm tag · payment mini-chips ·
-  // "/" focuses search. Every card is live or the page says why not —
+  // "/" focuses search. Every quote is live or the page says why not —
   // no mock listings, ever. Ambience: the Ledger Snow (W4).
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
@@ -53,8 +52,8 @@
   let loading = $state(false);
   let err = $state("");
   let searched = $state(false);
-  // EMPTY-SHELF vs NO-MATCH (phase 19): "searched" only means a sweep
-  // completed — the first load is a sweep too. The enriched empty-wall
+  // EMPTY-BOARD vs NO-MATCH (phase 19): "searched" only means a sweep
+  // completed — the first load is a sweep too. The enriched empty-board
   // hero belongs to a genuinely bare square; the no-match line belongs to
   // an ACTIVE filter stack that came back dry.
   const filtering = $derived(!!(q.trim() || category || listingType
@@ -66,9 +65,9 @@
   // detail 3 — the count line never pretends: "24+" only when the gateway
   // itself says there is another page behind the cursor.
   const countLine = $derived(
-    `${items.length}${nextCursor ? "+" : ""} ${items.length === 1 && !nextCursor ? "NOTICE" : "NOTICES"} PINNED`);
+    `${items.length}${nextCursor ? "+" : ""} ${items.length === 1 && !nextCursor ? "QUOTE" : "QUOTES"} ON THE BOARD`);
 
-  // THE TACK RAIL — active filters, each removable with one pull.
+  // THE FILTER STRIP — active filters, each removable with one tap.
   interface Tack { id: string; label: string; clear: () => void }
   const tacks = $derived<Tack[]>([
     ...(q.trim() ? [{ id: "q", label: `“${q.trim().slice(0, 18)}”`, clear: () => { q = ""; sweep(); } }] : []),
@@ -98,8 +97,8 @@
       nextCursor = res.next_cursor ?? null;
       cursor = res.cursor ?? null;
       searched = true;
-      // detail 2 — a fresh head of the wall is a seal event the eye can
-      // catch; flash it amber for a few seconds, then settle.
+      // detail 2 — a fresh head of the board is a seal event the eye can
+      // catch; flash it emerald for a few seconds, then settle.
       const head = !append && items.length ? items[0].listing_id : "";
       if (head && prevFirstId && head !== prevFirstId) {
         justSealedId = head;
@@ -136,15 +135,6 @@
     return (realmId ?? "").replace(/^rlm_/, "").replace(/_/g, " ").toUpperCase();
   }
 
-  // the hand-pinned lean: ±1.6°, drawn deterministically from the card's
-  // own id so the same notice always leans the same way — character,
-  // not noise.
-  function lean(id: string): number {
-    let h = 0;
-    for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
-    return ((h % 33) - 16) / 10;
-  }
-
   // detail 9 — "/" focuses search, unless the operator is already typing
   function onKey(e: KeyboardEvent): void {
     if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -170,16 +160,16 @@
   <div class="nw-hero-body">
     <div class="bz-spread">
       <div>
-        <h2 class="bz-title">THE NOTICE WALL</h2>
-        <p class="bz-sub">Every listing pinned to the wall — sealed manifests, masked sellers,
-          Verdict scores on the pin-edge. Browse freely; opening a deal room asks you to enter.</p>
+        <h2 class="bz-title">THE SQUARE — QUOTE BOARD</h2>
+        <p class="bz-sub">Every listing quoted on the board — sealed manifests, masked sellers,
+          Verdict scores on the line. Browse freely; opening a deal room asks you to enter.</p>
       </div>
-      <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ PIN A LISTING</button>
+      <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ LIST AN ASSET</button>
     </div>
 
-    <!-- THE CRIER'S POST + filter row -->
+    <!-- THE QUOTE LINE + filter row -->
     <div class="nw-filters">
-      <input class="bz-input nw-q" placeholder="Ask the crier — search titles and descriptions…"
+      <input class="bz-input nw-q" placeholder="Query the tape — search titles and descriptions…"
              bind:this={searchEl}
              bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
       <select class="bz-select" bind:value={category} onchange={() => sweep()}>
@@ -197,19 +187,19 @@
       <input class="bz-input nw-num" type="number" min="0" placeholder="MIN" bind:value={minPrice} />
       <input class="bz-input nw-num" type="number" min="0" placeholder="MAX" bind:value={maxPrice} />
       <button class="bz-btn" data-nav onclick={() => sweep()} disabled={loading}>
-        {loading ? "PINNING…" : "SEARCH"}
+        {loading ? "QUOTING…" : "SEARCH"}
       </button>
       <span class="nw-slash" title="Press / to jump to search">/</span>
     </div>
 
-    <!-- THE TACK RAIL — active filters as brass tacks; pull to remove -->
+    <!-- THE FILTER STRIP — active filters as chips; tap to clear -->
     {#if tacks.length}
       <div class="nw-tackrail" aria-label="Active filters">
-        <span class="nw-tackrail-label">PINNED FILTERS</span>
+        <span class="nw-tackrail-label">ACTIVE FILTERS</span>
         {#each tacks as t (t.id)}
           <button class="nw-tack" data-nav onclick={t.clear}
-                  title="Pull this tack — remove the filter">
-            <span class="nw-tack-head" aria-hidden="true"></span>{t.label} ✕
+                  title="Clear this filter">
+            {t.label} ✕
           </button>
         {/each}
       </div>
@@ -222,45 +212,48 @@
     {#if err && live}<div class="bz-err">{err}</div>{/if}
 
     {#if loading && items.length === 0}
-      <!-- skeleton notices: the shape of the answer while the gateway
-           is still answering — paper blanks, each with its pin -->
-      <div class="bz-grid three bz-mt" aria-busy="true">
+      <!-- skeleton quotes: the shape of the answer while the gateway
+           is still answering — blank quote rows on the board -->
+      <div class="nw-board bz-mt" aria-busy="true">
         {#each Array(6) as _, i (i)}
           <div class="nw-skel" style="--i:{i}">
-            <span class="nw-skel-pin"></span>
-            <div class="nw-skel-row"></div>
-            <div class="nw-skel-title"></div>
-            <div class="nw-skel-price"></div>
-            <div class="nw-skel-row"></div>
+            <div class="nw-skel-cell" style="width:64px"></div>
+            <div class="nw-skel-cell" style="width:100%"></div>
+            <div class="nw-skel-cell" style="width:88px"></div>
+            <div class="nw-skel-cell" style="width:64px"></div>
+            <div class="nw-skel-cell" style="width:44px"></div>
           </div>
         {/each}
       </div>
     {:else if (!err || !live) && items.length === 0}
       <div class="bz-empty">
         {#if !live}
-          GATEWAY OFFLINE — the wall renders nothing it cannot prove.
+          GATEWAY OFFLINE — the board quotes nothing it cannot prove.
         {:else if searched && filtering}
-          NOTHING PINNED MATCHES — pull a tack or pin the first listing.
+          NO QUOTE MATCHES — clear a filter or list the first asset.
         {:else}
-          <!-- EMPTY-WALL ENRICHMENT: a bare wall still shows the work —
-               one brass pin waiting, what every notice will carry on its
-               face, and the full 20-tag street vocabulary, live from
-               CATEGORY_GROUPS (never a hardcoded copy). -->
+          <!-- EMPTY-BOARD ENRICHMENT: a bare board still shows the work —
+               what every quote will carry on its line, and the full
+               20-tag street vocabulary, live from CATEGORY_GROUPS
+               (never a hardcoded copy). -->
           <div class="nw-emptyhero">
             <svg class="nw-wallsign" viewBox="0 0 96 96" aria-hidden="true">
-              <!-- the bare wall: one pin, one string, no notice yet -->
-              <circle cx="48" cy="26" r="5" fill="none" stroke="var(--bz-gold)" stroke-width="2.5"/>
-              <circle cx="48" cy="26" r="1.6" fill="var(--bz-gold)"/>
-              <path d="M48 31 L48 44" stroke="var(--bz-gold)" stroke-width="1.4"
-                    stroke-dasharray="2.5 2.5" opacity="0.6"/>
-              <rect x="30" y="46" width="36" height="26" rx="2" fill="none"
-                    stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.55"/>
-              <line x1="14" y1="80" x2="82" y2="80" stroke="var(--bz-gold-line)"
-                    stroke-width="2" stroke-linecap="round"/>
+              <!-- the bare board: three quote bars, no quote yet -->
+              <line x1="16" y1="78" x2="80" y2="78" stroke="var(--bz-gold)" stroke-width="2.5"
+                    stroke-linecap="round"/>
+              <rect x="26" y="54" width="7" height="18" fill="none"
+                    stroke="var(--dim)" stroke-width="1.5" opacity="0.55"/>
+              <rect x="44" y="40" width="7" height="32" fill="none"
+                    stroke="var(--dim)" stroke-width="1.5" opacity="0.7"/>
+              <rect x="62" y="24" width="7" height="48" fill="none"
+                    stroke="var(--bz-gold)" stroke-width="1.8"/>
+              <circle cx="47.5" cy="24" r="2.4" fill="var(--seal)"/>
+              <path d="M20 34 L34 30 L44 32" stroke="var(--dim)" stroke-width="1.2"
+                    stroke-dasharray="2.5 2.5" fill="none" opacity="0.5"/>
             </svg>
-            <div class="nw-emptyhero-title">THE WALL IS BARE — THE FIRST PIN IS YOURS</div>
-            <p class="nw-emptyhero-sub">Every notice that lands here carries its
-              receipt on its face — seal hash · Verdict · realm · payment
+            <div class="nw-emptyhero-title">THE BOARD IS BARE — THE FIRST QUOTE IS YOURS</div>
+            <p class="nw-emptyhero-sub">Every quote that lands here carries its
+              receipt on its line — seal hash · Verdict · realm · payment
               rails · age. Nothing hides in a profile page.</p>
             <div class="nw-vocab">
               {#each CATEGORY_GROUPS as g (g.id)}
@@ -272,74 +265,79 @@
                 </div>
               {/each}
             </div>
-            <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ PIN THE FIRST LISTING</button>
+            <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/sell")}>+ LIST THE FIRST ASSET</button>
           </div>
         {/if}
       </div>
     {/if}
 
-    <div class="bz-grid three bz-mt">
-      {#each items as c, i (c.listing_id)}
-        <button class="nw-card" data-nav class:nw-flash={c.listing_id === justSealedId}
-                style="--i:{i % 24}; --lean:{lean(c.listing_id)}deg"
-                onclick={() => open(c)}>
-          <!-- the brass pin holding this notice to the wall -->
-          <span class="nw-pin" aria-hidden="true"></span>
-          <div class="nw-card-top">
-            <span class="nw-type">{c.listing_type ?? "physical"}</span>
-            <span class="nw-cat">{categoryLabel(c.category ?? "other")}</span>
-          </div>
-          <div class="nw-title">{c.title}</div>
-          <div class="nw-price">{fmtMoney(c.price, c.currency)}</div>
-
-          <div class="nw-meta">
-            {#if c.manifest_hash}
-              <span class="nw-seal" title="manifest hash">SEAL {c.manifest_hash.slice(0, 8)}…</span>
-            {/if}
-            {#if c.published_at ?? c.created_at}
-              <span class="nw-age">{timeAgo(c.published_at ?? c.created_at)}</span>
-            {/if}
-            {#if realmTag(c.realm_id)}
-              <span class="nw-realm">{realmTag(c.realm_id)}</span>
-            {/if}
-          </div>
-
-          {#if c.accepted_methods && c.accepted_methods.length}
-            <div class="nw-rails">
-              {#each c.accepted_methods.slice(0, 3) as m (m)}
-                <span class="nw-rail">{m.replace(/_/g, " ")}</span>
-              {/each}
-              {#if c.accepted_methods.length > 3}
-                <span class="nw-rail more">+{c.accepted_methods.length - 3}</span>
+    {#if items.length}
+      <!-- THE QUOTE BOARD — one ruled line per listing -->
+      <div class="nw-board bz-mt">
+        <div class="nw-board-head" aria-hidden="true">
+          <span>TYPE / CATEGORY</span>
+          <span>LISTING</span>
+          <span>SEAL</span>
+          <span class="nw-num-col">PRICE</span>
+          <span class="nw-num-col">VERDICT</span>
+        </div>
+        {#each items as c, i (c.listing_id)}
+          <button class="nw-row" data-nav class:nw-flash={c.listing_id === justSealedId}
+                  style="--i:{i % 24}"
+                  onclick={() => open(c)}>
+            <span class="nw-cell nw-kind">
+              <span class="nw-type">{c.listing_type ?? "physical"}</span>
+              <span class="nw-cat">{categoryLabel(c.category ?? "other")}</span>
+            </span>
+            <span class="nw-cell nw-main">
+              <span class="nw-title">{c.title}</span>
+              <span class="nw-sub">
+                <span class="nw-loc">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</span>
+                {#if realmTag(c.realm_id)}
+                  <span class="nw-realm">{realmTag(c.realm_id)}</span>
+                {/if}
+                {#if c.accepted_methods && c.accepted_methods.length}
+                  {#each c.accepted_methods.slice(0, 3) as m (m)}
+                    <span class="nw-rail">{m.replace(/_/g, " ")}</span>
+                  {/each}
+                  {#if c.accepted_methods.length > 3}
+                    <span class="nw-rail more">+{c.accepted_methods.length - 3}</span>
+                  {/if}
+                {/if}
+              </span>
+              {#if c.seller_trust}
+                <TrustTags trust={c.seller_trust} compact />
               {/if}
-            </div>
-          {/if}
-
-          {#if c.seller_trust}
-            <TrustTags trust={c.seller_trust} compact />
-          {/if}
-
-          {#if c.listing_id === justSealedId}
-            <div class="nw-justsealed">◆ JUST SEALED</div>
-          {/if}
-
-          <div class="nw-foot">
-            <span class="nw-loc">{[c.city, c.country].filter(Boolean).join(", ") || "—"}</span>
-            {#if c.seller_verdict !== undefined}
-              <span class="nw-badge">
+              {#if c.listing_id === justSealedId}
+                <span class="nw-justsealed">◆ JUST SEALED</span>
+              {/if}
+            </span>
+            <span class="nw-cell nw-sealcol">
+              {#if c.manifest_hash}
+                <span class="nw-seal" title="manifest hash">SEAL {c.manifest_hash.slice(0, 8)}…</span>
+              {/if}
+              {#if c.published_at ?? c.created_at}
+                <span class="nw-age">{timeAgo(c.published_at ?? c.created_at)}</span>
+              {/if}
+            </span>
+            <span class="nw-cell nw-price">{fmtMoney(c.price, c.currency)}</span>
+            <span class="nw-cell nw-verdict">
+              {#if c.seller_verdict !== undefined}
                 <VerdictBadge score={c.seller_verdict} size={16} />
                 <span class="nw-v" style="color:{verdictColor(c.seller_verdict)}">V{c.seller_verdict}</span>
-              </span>
-            {/if}
-          </div>
-        </button>
-      {/each}
-    </div>
+              {:else}
+                <span class="nw-age">—</span>
+              {/if}
+            </span>
+          </button>
+        {/each}
+      </div>
+    {/if}
 
     {#if nextCursor}
       <div class="nw-more">
         <button class="bz-btn ghost" data-nav onclick={() => { cursor = nextCursor; sweep(true); }} disabled={loading}>
-          PIN MORE NOTICES
+          LOAD MORE QUOTES
         </button>
       </div>
     {/if}
@@ -347,7 +345,7 @@
 </section>
 
 <section class="bz-panel bz-mt">
-  <h3 class="bz-title" style="font-size:12px">HOW THE WALL KEEPS YOU SAFE</h3>
+  <h3 class="bz-title" style="font-size:12px">HOW THE EXCHANGE KEEPS YOU SAFE</h3>
   <div class="bz-grid three bz-mt">
     <div class="nw-law"><b>SEALED MANIFEST</b><p>The listing you engage against is hash-sealed. If the seller edits it later, the version you saw is provable.</p></div>
     <div class="nw-law"><b>MASKED SELLERS</b><p>Verdict score and sealed history are public; identity is not. Trust the ledger, not the stranger.</p></div>
@@ -361,160 +359,172 @@
   .nw-hero-body { position: relative; z-index: 1; }
 
   .nw-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  .nw-q { flex: 2; min-width: 200px; }
+  .nw-q { flex: 2; min-width: 200px; font-family: var(--font-mono); font-size: 12px; }
   .nw-filters .bz-select { flex: 1; min-width: 130px; }
   .nw-num { width: 90px; flex: none; }
   .nw-slash {
     font-size: 10px; color: var(--dim); border: 1px solid var(--line);
-    border-radius: 5px; padding: 2px 8px; user-select: none;
+    border-radius: 3px; padding: 2px 8px; user-select: none;
+    font-family: var(--font-mono);
   }
 
-  /* ── THE TACK RAIL ────────────────────────────────────────────────── */
+  /* ── THE FILTER STRIP ─────────────────────────────────────────────── */
   .nw-tackrail {
     display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     margin-top: 12px; padding-top: 10px;
-    border-top: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border-top: 1px solid var(--bz-gold-line, #2e2e2e);
   }
   .nw-tackrail-label { font-size: 8.5px; letter-spacing: 2px; color: var(--dim); }
   .nw-tack {
     display: inline-flex; align-items: center; gap: 7px;
-    font-family: inherit; font-size: 9px; letter-spacing: 1.6px;
-    color: var(--bz-gold-ink, #f5c66b); cursor: pointer;
-    background: var(--bz-gold-faint, rgba(240, 180, 41, 0.07));
-    border: 1px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
-    border-radius: 4px; padding: 4px 9px;
+    font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.6px;
+    color: var(--bz-gold-ink, #e8e8e8); cursor: pointer;
+    background: var(--bz-gold-faint, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--bz-gold-line, #2e2e2e);
+    border-radius: 3px; padding: 4px 9px;
     transition: background var(--silk-1) var(--silk-out),
                 transform var(--silk-1) var(--silk-out);
   }
-  .nw-tack:hover { background: var(--bz-gold-glow, rgba(240, 180, 41, 0.16)); transform: translateY(-1px); }
-  .nw-tack-head {
-    width: 7px; height: 7px; border-radius: 50%; flex: none;
-    background: radial-gradient(circle at 35% 30%,
-      var(--bz-gold-hi, #ffd977), var(--bz-gold, #f0b429) 55%, var(--bz-gold-lo, #9a6a0a));
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-  }
+  .nw-tack:hover { background: var(--bz-gold-glow, rgba(255, 255, 255, 0.08)); transform: translateY(-1px); }
 
   .nw-count {
     margin-top: 10px; font-size: 9.5px; letter-spacing: 2px; color: var(--dim);
+    font-family: var(--font-mono);
   }
 
-  /* ── THE PINNED NOTICE ────────────────────────────────────────────── */
-  .nw-card {
-    position: relative;
-    text-align: left; cursor: pointer; font-family: inherit;
+  /* ── THE QUOTE BOARD ──────────────────────────────────────────────── */
+  .nw-board {
     border: 1px solid var(--line); border-radius: 4px;
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
-    padding: 18px 14px 14px;
-    color: var(--ink); display: flex; flex-direction: column; gap: 8px;
-    box-shadow: var(--bz-shadow-1, 0 2px 14px rgba(0, 0, 0, 0.35));
-    /* the re-pin: each notice drops in on its own stagger beat, carrying
-       its permanent hand-pinned lean */
-    animation: nw-pin-on var(--silk-2) var(--silk-spring) both;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.012);
+  }
+  .nw-board-head {
+    display: grid;
+    grid-template-columns: 150px 1fr 150px 130px 100px;
+    gap: 14px; align-items: center;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 8.5px; letter-spacing: 2.2px; color: var(--dim);
+    font-family: var(--font-mono);
+  }
+  .nw-num-col { text-align: right; }
+
+  .nw-row {
+    display: grid;
+    grid-template-columns: 150px 1fr 150px 130px 100px;
+    gap: 14px; align-items: center;
+    width: 100%; text-align: left; cursor: pointer; font-family: inherit;
+    border: none; border-bottom: 1px solid var(--line);
+    border-left: 2px solid transparent;
+    background: none;
+    padding: 12px 16px 12px 14px;
+    color: var(--ink);
+    animation: nw-quote-in var(--silk-2) var(--silk-out) both;
     animation-delay: calc(var(--i) * var(--silk-stagger, 48ms));
-    transform: rotate(var(--lean));
-    transition: border-color var(--silk-1) var(--silk-out),
-                box-shadow var(--silk-1) var(--silk-out);
+    transition: background var(--silk-1) var(--silk-out),
+                border-left-color var(--silk-1) var(--silk-out);
   }
-  .nw-card:hover {
-    border-color: var(--bz-gold-line-hi, rgba(240, 180, 41, 0.55));
-    box-shadow: var(--bz-shadow-gold, 0 4px 26px rgba(240, 180, 41, 0.14));
-    transform: rotate(0deg) translateY(-2px);
+  .nw-row:last-child { border-bottom: none; }
+  .nw-row:hover {
+    background: rgba(255, 255, 255, 0.035);
+    border-left-color: var(--bz-gold);
   }
-  @keyframes nw-pin-on {
-    0% { opacity: 0; transform: translateY(-7px) rotate(calc(var(--lean) * 2.4)); }
-    100% { opacity: 1; transform: translateY(0) rotate(var(--lean)); }
-  }
-
-  /* the brass pin — radial metal, a pinhead shadow on the paper */
-  .nw-pin {
-    position: absolute; top: 6px; left: 50%; margin-left: -5px;
-    width: 10px; height: 10px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%,
-      var(--bz-gold-hi, #ffd977), var(--bz-gold, #f0b429) 55%, var(--bz-gold-lo, #9a6a0a));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7), 0 0 6px var(--bz-gold-glow, rgba(240, 180, 41, 0.16));
+  @keyframes nw-quote-in {
+    0% { opacity: 0; transform: translateY(-6px); }
+    100% { opacity: 1; transform: translateY(0); }
   }
 
-  .nw-card-top { display: flex; justify-content: space-between; margin-top: 4px; }
+  .nw-cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .nw-type, .nw-cat {
     font-size: 8.5px; letter-spacing: 1.6px; color: var(--dim);
-    text-transform: uppercase;
+    text-transform: uppercase; font-family: var(--font-mono);
   }
-  .nw-title { font-size: 13.5px; font-weight: 500; line-height: 1.4; min-height: 2.6em; }
-  .nw-price { font-size: 16px; color: var(--bz-gold-ink, #f5c66b); font-weight: 600; }
-
-  .nw-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .nw-seal {
-    font-size: 8.5px; letter-spacing: 1px; color: rgba(74, 239, 247, 0.75);
-    border: 1px solid rgba(74, 239, 247, 0.22); border-radius: 4px;
-    padding: 2px 6px;
+  .nw-type { color: var(--bz-gold-ink, #e8e8e8); }
+  .nw-main { gap: 5px; }
+  .nw-title {
+    font-size: 13.5px; font-weight: 500; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
   }
-  .nw-age { font-size: 8.5px; letter-spacing: 1px; color: var(--dim); }
+  .nw-sub { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .nw-loc { font-size: 9.5px; color: var(--dim); letter-spacing: 0.6px; }
   .nw-realm {
     font-size: 8px; letter-spacing: 1.4px; color: var(--dim);
-    border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px;
+    border: 1px solid var(--line); border-radius: 3px; padding: 2px 6px;
   }
-  .nw-rails { display: flex; flex-wrap: wrap; gap: 5px; }
   .nw-rail {
     font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
     color: var(--dim); background: rgba(255, 255, 255, 0.03);
-    border-radius: 4px; padding: 2px 6px;
+    border-radius: 3px; padding: 2px 6px; font-family: var(--font-mono);
   }
-  .nw-rail.more { color: var(--bz-gold-ink, #f5c66b); }
+  .nw-rail.more { color: var(--bz-gold-ink, #e8e8e8); }
+
+  .nw-sealcol { gap: 5px; }
+  .nw-seal {
+    font-size: 8.5px; letter-spacing: 1px; color: var(--seal);
+    border: 1px solid rgba(0, 187, 127, 0.25); border-radius: 3px;
+    padding: 2px 6px; font-family: var(--font-mono);
+    align-self: flex-start;
+  }
+  .nw-age { font-size: 8.5px; letter-spacing: 1px; color: var(--dim); font-family: var(--font-mono); }
+
+  .nw-price {
+    font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+    color: var(--bz-gold-ink, #e8e8e8); text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .nw-verdict {
+    flex-direction: row; align-items: center; gap: 6px;
+    justify-content: flex-end;
+  }
+  .nw-v { font-weight: 600; font-family: var(--font-mono); font-size: 12px; }
 
   .nw-justsealed {
-    font-size: 9px; letter-spacing: 2px; color: var(--amber);
+    font-size: 9px; letter-spacing: 2px; color: var(--seal);
+    font-family: var(--font-mono);
     animation: nw-pulse 1.2s ease-in-out infinite;
   }
   .nw-flash {
-    border-color: rgba(255, 176, 0, 0.65);
-    box-shadow: 0 0 18px rgba(255, 176, 0, 0.18);
+    border-left-color: var(--seal);
+    background: rgba(0, 187, 127, 0.05);
   }
   @keyframes nw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
-  .nw-foot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); }
-  .nw-badge { display: inline-flex; align-items: center; gap: 6px; }
-  .nw-v { font-weight: 600; }
   .nw-more { text-align: center; margin-top: 22px; }
   .nw-law { font-size: 11.5px; color: var(--dim); line-height: 1.6; }
   .nw-law b { display: block; color: var(--ink); font-size: 10px; letter-spacing: 2px; margin-bottom: 6px; }
   .nw-law p { margin: 0; }
 
-  /* skeleton notices — paper blanks with pins, shimmer preserved */
+  /* skeleton quotes — blank ruled lines, shimmer preserved */
   .nw-skel {
-    position: relative;
-    border: 1px solid var(--line); border-radius: 4px; padding: 18px 14px 14px;
-    display: flex; flex-direction: column; gap: 10px;
-    background: rgba(255, 255, 255, 0.015);
+    display: grid;
+    grid-template-columns: 150px 1fr 150px 130px 100px;
+    gap: 14px; align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--line);
   }
-  .nw-skel-pin {
-    position: absolute; top: 6px; left: 50%; margin-left: -4px;
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--line);
-  }
-  .nw-skel-row, .nw-skel-title, .nw-skel-price {
-    border-radius: 5px;
+  .nw-skel:last-child { border-bottom: none; }
+  .nw-skel-cell {
+    height: 12px; border-radius: 3px;
     background: linear-gradient(90deg,
       rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%,
       rgba(255,255,255,0.03) 75%);
     background-size: 200% 100%;
     animation: nw-shimmer 1.4s linear infinite;
   }
-  .nw-skel-row { height: 10px; width: 60%; }
-  .nw-skel-title { height: 34px; width: 100%; }
-  .nw-skel-price { height: 16px; width: 40%; }
   @keyframes nw-shimmer {
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .nw-card { animation: none; transform: rotate(var(--lean)); }
-    .nw-justsealed, .nw-skel-row, .nw-skel-title, .nw-skel-price { animation: none; }
-    .nw-flash { box-shadow: none; }
+    .nw-row { animation: none; }
+    .nw-justsealed, .nw-skel-cell { animation: none; }
+    .nw-flash { background: none; }
   }
 
-  /* ── EMPTY-WALL ENRICHMENT ────────────────────────────────────────── */
+  /* ── EMPTY-BOARD ENRICHMENT ───────────────────────────────────────── */
   .nw-emptyhero { text-align: center; padding: 30px 14px 10px; }
   .nw-wallsign { width: 72px; height: 72px; margin-bottom: 14px; }
   .nw-emptyhero-title {
@@ -534,13 +544,29 @@
     flex-wrap: wrap; justify-content: center;
   }
   .nw-vocab-group {
-    font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #f5c66b);
+    font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #e8e8e8);
     min-width: 132px; text-align: right; flex-shrink: 0;
+    font-family: var(--font-mono);
   }
   .nw-vocab-tags { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; }
   .nw-vocab-chip {
     font-size: 9px; letter-spacing: 1.2px; color: var(--dim);
     border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px;
+  }
+  @media (max-width: 900px) {
+    .nw-board-head { display: none; }
+    .nw-row, .nw-skel {
+      grid-template-columns: 1fr 120px;
+      grid-template-areas:
+        "main price"
+        "kind verdict"
+        "seal seal";
+    }
+    .nw-kind { grid-area: kind; flex-direction: row; gap: 8px; }
+    .nw-main { grid-area: main; }
+    .nw-sealcol { grid-area: seal; flex-direction: row; align-items: center; }
+    .nw-price { grid-area: price; align-self: start; }
+    .nw-verdict { grid-area: verdict; }
   }
   @media (max-width: 700px) {
     .nw-vocab-group { min-width: 0; width: 100%; text-align: left; }

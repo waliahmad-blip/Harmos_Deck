@@ -202,10 +202,10 @@
   .am-dial {
     width: 64px; height: 64px; flex: none;
     border-radius: 50%;
-    border: 2px solid var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border: 2px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     background:
       radial-gradient(circle at 34% 28%,
-        var(--bz-gold-faint, rgba(240, 180, 41, 0.07)), transparent 60%),
+        var(--bz-gold-faint, rgba(255, 255, 255, 0.07)), transparent 60%),
       rgba(255, 255, 255, 0.02);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
@@ -216,7 +216,7 @@
     45% { transform: rotate(14deg); }
     100% { transform: rotate(0deg); }
   }
-  .am-dial-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bz-gold-ink, #f5c66b); }
+  .am-dial-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bz-gold-ink, #e8e8e8); }
   .am-dial-label { font-size: 7px; letter-spacing: 1.8px; color: var(--dim); }
 
   /* ── THE FILED SLIPS — edges fanning out behind the notice ────────── */
@@ -244,15 +244,15 @@
   /* ── THE AMENDMENT SLIP — clipped under the manifest line ─────────── */
   .am-slip {
     position: relative; margin-top: 14px;
-    border: 1px dashed var(--bz-gold-line, rgba(240, 180, 41, 0.32));
+    border: 1px dashed var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     border-radius: 4px;
-    background: var(--bz-gold-ghost, rgba(240, 180, 41, 0.035));
+    background: var(--bz-gold-ghost, rgba(255, 255, 255, 0.035));
     padding: 18px 16px 10px;
   }
   .am-clip {
     position: absolute; top: -9px; left: 26px;
     width: 12px; height: 20px;
-    border: 2.5px solid var(--bz-gold, #f0b429);
+    border: 2.5px solid var(--bz-gold, #f5f5f5);
     border-bottom: none;
     border-radius: 6px 6px 0 0;
     background: transparent;

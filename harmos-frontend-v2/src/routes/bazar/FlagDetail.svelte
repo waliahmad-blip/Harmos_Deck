@@ -266,7 +266,7 @@
   .gb-hammer-haft {
     position: absolute; top: 12px; right: 16px;
     width: 4px; height: 26px; border-radius: 2px;
-    background: linear-gradient(90deg, rgba(240, 180, 41, 0.5), rgba(240, 180, 41, 0.2));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
     transform: rotate(28deg); transform-origin: top center;
   }
 
