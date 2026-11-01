@@ -17,6 +17,7 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | 2026-10-30 | `harmos-backend/src/harmos/services/citadel_service.py` | EDIT | — | compile OK · no bypass in any return | uncommitted | D21 | removed `or len(signature) == 128` |
 | 2026-10-30 | `harmos-backend/src/harmos/core/security.py` | EDIT | — | compile OK · no bypass in any return | uncommitted | D21 | removed `or len(clean_sig) >= 64` |
 | 2026-10-30 | `docs/BLUEPRINT.v2.md` | NEW | 280 | 10 sections · §4.1 at line 123 | uncommitted | B1 | Gate B1 approved |
+| 2026-11-01 | security.py + api/v1/billing.py + api/v1/waitlist.py | EDIT | 3 files · +22/−7 | labeled-HMAC sweep; ruff clean; residue grep clean | 87e6d22 | 1 | T15; note security.py:2269 | 87e6d22 | 1 | T15; waitlist seal path dead (F22, no column) — code correct, unreachable; security.py:2269 key-registry out of scope |
 
 ## R15 — external resources, Founder-confirmed
 
@@ -83,6 +84,7 @@ One row per delivered work unit. This is HISTORY; STATE.yaml is the FUTURE pan.
 | 2026-10-31 | Sentinel remediation layer 1: canary_buffers, router-618 decayed_score, get_stake+doctest | code | 140 passed / 20 failed | 9a84bb5 | WIP, batch protocol next |
 | 2026-10-31 | Full-suite attempt | probe | collection error | — | F41 OPEN: chronicle blocks battery |
 | 2026-10-31 | DB read | probe | 14 receipts, latest sig 72 chars | — | Genesis Epoch 0 pending (T04) |
+| 2026-11-01 | waitlist seal path | finding | WaitlistEntry has no pqc_attestation_seal (models/core.py:73-83; DB 6 cols) | — | F22 OPEN: join_waitlist TypeError; pre-existing, not T15 |
 
 ## Process error log (P-entries)
 - P-01: WO5 one-by-one protocol cost ~2 weeks of friction before review. Cure: D24 batch protocol + D27 field pilots.
