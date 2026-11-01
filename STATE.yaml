@@ -1,0 +1,66 @@
+# ============================================================================
+# HARMOS STATE — deterministic forward-pan working state (Ledger D22, D30)
+# RULES: (1) Single writer only: check lock before modifying.
+#        (2) Update after every work unit, then git commit.
+#        (3) Every claim must carry an executable verifying command.
+#        (4) Ambiguous fractions and progress percentages are strictly forbidden.
+# ============================================================================
+meta:
+  version: 3
+  updated: "2026-11-01T20:30:00Z"
+  authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
+  lock_status: "unlocked"
+  last_writer: "session_setup"
+
+env_fingerprint:
+  project_root: "/data/Omen/AI_Projects/Harmos AI"
+  backend_root: "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
+  db_canonical_path: "/data/Omen/AI_Projects/Harmos AI/harmos.db"
+  python_venv: "harmos-backend/.venv/bin/python"
+  cryptography_version: "50.0.2"
+
+position:
+  stage: 1
+  stage_name: "Real PQC"
+  current_target: "T14 batch-tool hardening & RT remediation"
+  next_action: "Harden apply_fixes.py and probe_batch.py per RT findings, verify with py_compile."
+
+verified_facts:
+  gate0:
+    status: "CLOSED"
+    ref: "da967ee"
+    verify_cmd: "git -C harmos-backend rev-parse --verify v0.1.0-foundation"
+  signer:
+    status: "REAL ML-DSA-87"
+    ref: "25018b0"
+    verify_cmd: ".venv/bin/pytest tests/test_pq_kats.py -q -p no:warnings"
+  sentinel_wip:
+    status: "COMMITTED"
+    ref: "9a84bb5"
+    breakdown: {passed: 140, failing: 20, collected: 160}
+    verify_cmd: ".venv/bin/pytest tests/test_sentinel_live.py -q --tb=no -p no:warnings"
+  full_suite_collection:
+    status: "BLOCKED"
+    blocker: "F41 chronicle collection error"
+    verify_cmd: ".venv/bin/pytest tests/test_chronicle_live.py --collect-only -q"
+  receipts_state:
+    status: "14 pre-genesis records (72-char fake sigs)"
+    verify_cmd: "python3 scripts/db_check.py"
+
+open_threads:
+  T01: {id: "T01", item: "F41 chronicle collection error", next: "Run collection probe, author fixes.json, apply."}
+  T02: {id: "T02", item: "Sentinel 20 failing tests", next: "probe_batch.py -> fixes.json -> apply_fixes.py"}
+  T03: {id: "T03", item: "Remaining test suites", next: "triage_suite.py per suite"}
+  T04: {id: "T04", item: "Genesis Epoch 0", next: "Flag pre-genesis entries, mint receipt #15"}
+  T05: {id: "T05", item: "Gate 1 verification battery", next: "scripts/gate_check.sh all-PASS"}
+  T14: {id: "T14", item: "Batch-tool RT remediation", next: "Atomic rollbacks, CRLF safety, safe env in probe_batch, T1 create guardrails."}
+
+unverified_claims:
+  - "cloudflared-harmos.service tunnel status is active"
+  - "CI audit stale-lock repro under clean clone"
+
+precedence_ladder:
+  level_1: "Wali's direct orders (subject to reversibility rules; gate checks cannot be bypassed)"
+  level_2: "Master Ledger v1.2 + D-entries"
+  level_3: "AI engineering judgment in unconstrained areas"
+  irreversible_actions: "Require verified backup + rollback steps recorded on disk prior to execution"

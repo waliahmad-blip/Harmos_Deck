@@ -54,3 +54,48 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | F30 | `verify_signature_static` accepted any 128-char string | `citadel_service.py:1725` — mitigated D21 |
 | F31 | `verify_mldsa87_signature` accepted any 64+ char string | `security.py` — mitigated D21 |
 | F32 | `merkle.py` verifier is a prefix check | `merkle.py:75` — Stage 1 |
+## Stage 1 — delivered
+
+| Date | File | NEW/EDIT | wc -l | Verify | Commit | Stage | Notes |
+|---|---|---|---|---|---|---|---|
+| 2026-10-31 | `harmos-backend/src/harmos/lib/merkle.py` | EDIT | 2,216 | compile OK · doctest 51/51 · zero forbidden tokens | `771bfdb` | Stage 1 D1 | real ML-DSA-87 signer |
+| 2026-10-31 | `harmos-backend/src/harmos/services/citadel_service.py` | EDIT | 2,216 | compile OK · doctest 51/51 | `771bfdb` | Stage 1 D3 | duplicate signer deleted · GF256 generator 0x02→0x03 · `.hex()` fix · epoch ordering fix |
+| 2026-10-31 | `harmos-backend/tests/test_citadel_live.py` | REWRITE | 2,651 | 436 passed, 0 failed | `771bfdb` | Stage 1 D7 | first of 13 suites |
+
+## Stage 1 — service defects found by the suite
+
+| # | Defect | Evidence | Failures cleared |
+|---|---|---|---|
+| F42 | `GF256.GENERATOR = 0x02` not primitive under `0x11B`; the comment asserted the opposite | `citadel_service.py:443` | 65 |
+| F43 | `.hex()` called on a hex string in the attestation quote | `citadel_service.py:1512` | 26 |
+| F44 | ML-KEM absent from this build of `cryptography 50.0.2`; §3 claims it is available | `MLKEMUnavailableError` | 11 |
+| F45 | `rotate_keys` consumed an epoch number on a failed rotation | `citadel_service.py:2061` | 1 |
+
+# HARMOS EXECUTION LOG (WO5 Part 7.1 — created late, per P-03)
+One row per delivered work unit. This is HISTORY; STATE.yaml is the FUTURE pan.
+
+| Date | Unit | Type | Evidence | Commit | Notes |
+|---|---|---|---|---|---|
+| 2026-10-2x | Phase A safety: snapshot+tar+git init+remote+tag v0.0-baseline-pre-audit | ops | git | (see git) | checksums owed -> T09 |
+| 2026-10-2x | Stage 0: uv lock (101 pkgs), CI 6-job workflow, secrets purge | build | CI runs | da967ee | Gate 0 CLOSED, tag v0.1.0-foundation |
+| 2026-10-2x | Stage 1 core: real ML-DSA-87 signer, NIST KATs, forbidden-token gate | code | tests | 25018b0 | env-keyed, never string default |
+| 2026-10-30 | Stage 1 sweep: all fake-signature call sites -> real signer | code | citadel 436 passed | 771bfdb | "sweep complete" |
+| 2026-10-31 | Sentinel remediation layer 1: canary_buffers, router-618 decayed_score, get_stake+doctest | code | 140 passed / 20 failed | 9a84bb5 | WIP, batch protocol next |
+| 2026-10-31 | Full-suite attempt | probe | collection error | — | F41 OPEN: chronicle blocks battery |
+| 2026-10-31 | DB read | probe | 14 receipts, latest sig 72 chars | — | Genesis Epoch 0 pending (T04) |
+
+## Process error log (P-entries)
+- P-01: WO5 one-by-one protocol cost ~2 weeks of friction before review. Cure: D24 batch protocol + D27 field pilots.
+- P-02: Proposed STATE.yaml without crediting existing WO5 Part 7 (half the mechanism existed). Cure: D22 framed as Part-7 upgrade.
+- P-03: Execution log (WO5 7.1) existed on paper, never created on disk, no checkpoint caught it. Cure: this file; STATE.yaml mandatory before work resumes.
+- P-04: Advisor AI handed manual work while removing manual work (patches left in volatile chat context). Cure: This chat adopts the resume protocol + patches explicitly staged to disk below.
+
+## Pending evidence owed here
+- [ ] Phase-A tarball SHA-256 + snapshot SHA-256 (T09)
+- [ ] D21 bypass greps from harmos-backend/ (T08)
+- [ ] tunnel state (T09)
+
+## T14 Pending Patch Specs (For Self-Pilot)
+1. **probe_batch.py env-injection:** In `probe_cmd`, `subprocess.run` must receive the exact safe `RUN_ENV` block used in `triage_suite.py` (PYTHONPATH=src, HARMOS_PQC_PRIVATE_KEY, SECRET_KEY=ci-only-not-a-secret, USE_SQLITE=true, SQLITE_PATH=/tmp/probe.db) so it doesn't touch the real Dev DB.
+2. **apply_fixes.py create-staging (D29):** T1 `create` fixes bypass review. In `--apply`, if `create` file is <100 lines, print its full content to the REVIEW CARD. If >=100 lines, write to a `.fix_backups/<ts>/proposed/` dir for diffing before it counts.
+3. **Red-team prompt update:** Add "Construct a malicious or sloppy create fix that passes --check and smuggles bad code" to the `apply_fixes.py` attack surface.

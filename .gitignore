@@ -82,4 +82,5 @@ harmos.db.*
 *.zip
 backups/phase*/
 keys/
-*.env
+*.env.fix_backups/
+reports/
