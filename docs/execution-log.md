@@ -17,7 +17,7 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | 2026-10-30 | `harmos-backend/src/harmos/services/citadel_service.py` | EDIT | — | compile OK · no bypass in any return | uncommitted | D21 | removed `or len(signature) == 128` |
 | 2026-10-30 | `harmos-backend/src/harmos/core/security.py` | EDIT | — | compile OK · no bypass in any return | uncommitted | D21 | removed `or len(clean_sig) >= 64` |
 | 2026-10-30 | `docs/BLUEPRINT.v2.md` | NEW | 280 | 10 sections · §4.1 at line 123 | uncommitted | B1 | Gate B1 approved |
-| 2026-11-01 | security.py + api/v1/billing.py + api/v1/waitlist.py | EDIT | 3 files · +22/−7 | labeled-HMAC sweep; ruff clean; residue grep clean | 87e6d22 | 1 | T15; note security.py:2269 | 87e6d22 | 1 | T15; waitlist seal path dead (F22, no column) — code correct, unreachable; security.py:2269 key-registry out of scope |
+| 2026-11-01 | security.py + api/v1/billing.py + api/v1/waitlist.py | EDIT | 3 files · +22/−7 | labeled-HMAC sweep; ruff clean; residue grep clean | 87e6d22 | 1 | T15; waitlist seal path dead (F22, no column) — code correct, unreachable; security.py:2269 key-registry out of scope |
 
 ## R15 — external resources, Founder-confirmed
 
