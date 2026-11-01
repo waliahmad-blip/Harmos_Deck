@@ -19,6 +19,7 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | 2026-10-30 | `docs/BLUEPRINT.v2.md` | NEW | 280 | 10 sections · §4.1 at line 123 | uncommitted | B1 | Gate B1 approved |
 | 2026-11-01 | security.py + api/v1/billing.py + api/v1/waitlist.py | EDIT | 3 files · +22/−7 | labeled-HMAC sweep; ruff clean; residue grep clean | 87e6d22 | 1 | T15; waitlist seal path dead (F22, no column) — code correct, unreachable; security.py:2269 key-registry out of scope |
 | 2026-11-01 | `migrations/versions/0007_citadel_keys.py` | NEW | 85 | replay 0001→0007 from zero · citadel_keys 7 cols · signature/public_key TEXT | `11a8bdc` | 1 | T16; migrations exempt-declared |
+| 2026-11-02 | sentinel_service.py + api/v1/sentinel.py + test_sentinel_live.py | EDIT | 3 files | 159 passed / 0 failed · ruff clean | `f495b92` | 1 | T02 closed; 20 reds → 0 |
 
 ## R15 — external resources, Founder-confirmed
 
@@ -33,6 +34,9 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | `services/rag/embedding.py` | `EMBED_MODEL = "noorix-embed"` · `VECTOR_DIM = 1024` | 2026-10-30 |
 | 2026-11-01 | execution_receipts schema | finding | no migration creates it; depends on Base.metadata.create_all | — | F23 OPEN: alembic alone cannot rebuild DB |
 | 2026-11-01 | SQLITE_PATH resolution | finding | config.py:44 default ROOT_DIR/harmos.db; ENV=production resolves /tmp/harmos_verify.db | — | F24 OPEN: restart would move live service to throwaway DB |
+| 2026-11-02 | staking/pool route shadowed | finding | {agent_id} declared before pool; GET returned agent profile with 200 | — | F25 CLOSED: route reordered |
+| 2026-11-02 | execute_slashing return types | finding | kernel returns SlashingCertificate object; pipeline returns .to_dict() | — | F26 OPEN: same name, two types |
+| 2026-11-02 | trip route receipt id | finding | trip_record.get('containment_receipt_id') always None; TripProof has no such field | — | F27 OPEN: audit row logs null |
 
 ## R16 — permissions granted, verbatim
 
