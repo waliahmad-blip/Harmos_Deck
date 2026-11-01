@@ -37,7 +37,6 @@ from harmos.services.chronicle_service import (
     EVMAnchorSerializer,
     EpochCheckpointer,
     InclusionProofEngine,
-    MLDSA87Engine,
     MerkleDAGEngine,
     ModelRegistry,
     PoseidonSpongeEmulation,
@@ -287,12 +286,7 @@ class TestChronicleLiveDeep(unittest.TestCase):
         self.assertTrue(cp.epoch_root_hash)
         self.assertTrue(cp.pqc_signature)
 
-        is_sig_valid = MLDSA87Engine.verify(
-            public_key_hex=cp.pqc_public_key,
-            message=cp.epoch_root_hash.encode("ascii"),
-            signature_hex=cp.pqc_signature,
-        )
-        self.assertTrue(is_sig_valid)
+        self.assertTrue(EpochCheckpointer.verify_epoch_signature(cp))
 
     def test_12_full_pipeline_end_to_end(self):
         """Verifies end-to-end event ingestion, DAG synchronization, proofs, and telemetry."""
