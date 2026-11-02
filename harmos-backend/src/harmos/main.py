@@ -5,6 +5,8 @@ USPTO Patent #63/915,788
 """
 from __future__ import annotations
 
+import sqlite3
+import structlog
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -24,6 +26,21 @@ from harmos.api.v1.router import api_router
 from harmos.middleware import limiter
 from harmos.services.identity_service import identity_store
 
+log = structlog.get_logger()
+
+
+def _log_genesis() -> None:
+    """Boot-time master fingerprint. A missing row must not stop the gateway."""
+    try:
+        conn = sqlite3.connect(f"file:{settings.SQLITE_PATH}?mode=ro", uri=True)
+        row = conn.execute("select fingerprint, algorithm from genesis_epoch where epoch = 0").fetchone()
+        conn.close()
+    except Exception as exc:
+        log.warning("harmos.genesis.unreadable", error=type(exc).__name__)
+        return
+    if row:
+        log.info("harmos.genesis.epoch0", fingerprint=row[0], algorithm=row[1])
+
 WEB_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "harmos-frontend" / "public"
 
 
@@ -38,6 +55,7 @@ async def lifespan(app: FastAPI):
     await identity_store.hydrate()
     from harmos.api.v1.auth import ADMIN_EMAIL
     await identity_store.ensure_admin(ADMIN_EMAIL)
+    _log_genesis()
 
     from harmos.services.bazar_engine import bazar_engine   # DROP 3
     await bazar_engine.start()                              # DROP 3
