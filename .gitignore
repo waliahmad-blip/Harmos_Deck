@@ -85,3 +85,6 @@ keys/
 *.env.fix_backups/
 reports/
 .bazar-backup-*
+
+*.env
+.fix_backups/
