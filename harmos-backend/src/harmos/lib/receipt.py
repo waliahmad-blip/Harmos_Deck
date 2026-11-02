@@ -19,9 +19,26 @@ import logging
 import os
 import secrets
 import time
-from typing import Any
+from typing import Any, Final
 
 from harmos.lib.merkle import PQCSigner
+
+DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v1\x00"
+
+
+def receipt_attestation_digest(
+    receipt_id: str,
+    nonce: str,
+    manifest_hash: str,
+    merkle_root: str,
+) -> str:
+    """The 32-byte binding digest a receipt signature commits to.
+
+    Must stay in lockstep with conclave_service.receipt_attestation_digest;
+    a drift between the two fails closed rather than accepting a fake.
+    """
+    payload = f"{receipt_id}:{nonce}:{manifest_hash}:{merkle_root}"
+    return hashlib.sha256(DOMAIN_RECEIPT_BINDING + payload.encode("utf-8")).hexdigest()
 
 logger = logging.getLogger("harmos.lib.receipt")
 
@@ -91,7 +108,8 @@ class ExecutionReceipt:
         """
         nonce = secrets.token_hex(12)
         timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        sig_data = signer.sign_payload(f"{receipt_id}:{nonce}:{manifest_hash}:{merkle_root}")
+        sig_data = signer.sign_payload(
+            receipt_attestation_digest(receipt_id, nonce, manifest_hash, merkle_root))
         return cls(receipt_id, agent_id, action, verdict, manifest_hash, merkle_root,
                   nonce, sig_data["signature"], signer.public_key_hex, timestamp,
                   code_manifest=code_manifest)
@@ -152,7 +170,8 @@ class ExecutionReceipt:
         because an overall verdict must not overclaim past a check that
         did not pass.
         """
-        digest = f"{self.receipt_id}:{self.nonce}:{self.manifest_hash}:{self.merkle_root}"
+        digest = receipt_attestation_digest(
+            self.receipt_id, self.nonce, self.manifest_hash, self.merkle_root)
         signature_valid = PQCSigner.verify_signature_static(digest, self.signature, self.public_key)
 
         recomputed, reason = self._manifest_recomputation()

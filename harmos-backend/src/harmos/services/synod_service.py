@@ -2047,7 +2047,7 @@ class SynodPipeline:
         leaf_match = recalculated_leaf == transcript.merkle_leaf_hash
 
         # 2. Verify Post-Quantum ML-DSA-87 signature
-        sig_valid = self.pqc_signer.verify_signature(
+        sig_valid = self.pqc_signer.verify_message(
             transcript.merkle_leaf_hash.encode("utf-8"),
             transcript.pqc_signature,
             transcript.pqc_public_key,
@@ -2057,7 +2057,7 @@ class SynodPipeline:
             "transcript_id": transcript_id,
             "leaf_match": leaf_match,
             "sig_valid": sig_valid,
-            "merkle_root": self.merkle_tree.root or "",
+            "merkle_root": self.merkle_tree.root_hex,
             "verified": leaf_match and sig_valid,
         }
 

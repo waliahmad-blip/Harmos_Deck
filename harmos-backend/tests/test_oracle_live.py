@@ -209,7 +209,7 @@ class TestHarmosOracleLive(unittest.TestCase):
         )
         self.assertIsNotNone(transcript.reasoning_id)
         self.assertGreaterEqual(transcript.epistemic_manifold.epistemic_certainty, 0.85)
-        self.assertTrue(transcript.pqc_signature.startswith("04mldsa_"))
+        self.assertEqual(len(bytes.fromhex(transcript.pqc_signature)), 4627)
         self.assertGreater(len(transcript.merkle_leaf_hash), 10)
 
     def test_13_fastapi_rest_route(self):
