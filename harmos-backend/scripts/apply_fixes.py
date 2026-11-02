@@ -46,6 +46,12 @@ def die(msg: str, code: int = 1) -> None:
     sys.exit(code)
 
 
+def _adapt(text: str, newline: str) -> str:
+    """Callers always write \n; the target file may use \r\n."""
+    unified = text.replace("\r\n", "\n")
+    return unified if newline == "\n" else unified.replace("\n", newline)
+
+
 def read_file_raw(p: Path) -> tuple[str, str]:
     with open(p, "r", encoding="utf-8", newline="") as f:
         content = f.read()
@@ -54,7 +60,7 @@ def read_file_raw(p: Path) -> tuple[str, str]:
 
 
 def write_file_raw(p: Path, content: str, newline: str) -> None:
-    with open(p, "w", encoding="utf-8", newline=newline) as f:
+    with open(p, "w", encoding="utf-8", newline="") as f:
         f.write(content)
 
 
@@ -114,8 +120,8 @@ def check_replace(fix: dict) -> tuple[bool, int | None, str]:
     p = safe_target(fix["file"])
     if not p.exists():
         return False, None, "File does not exist"
-    text, _ = read_file_raw(p)
-    find_str = fix.get("find", "")
+    text, newline = read_file_raw(p)
+    find_str = _adapt(fix.get("find", ""), newline)
     if not find_str:
         return False, None, "Empty 'find' string"
     count = text.count(find_str)
@@ -187,12 +193,12 @@ def run(mode: str, fixes_path: Path) -> None:
             content, newline = read_file_raw(p)
 
             for pos, fix in sorted(items, key=lambda t: -t[0]):
-                find_str = fix["find"]
-                rep_str = fix["replace"]
+                find_str = _adapt(fix["find"], newline)
+                rep_str = _adapt(fix["replace"], newline)
                 assert content[pos:pos + len(find_str)] == find_str, f"Anchor mismatch at {pos}"
                 content = content[:pos] + rep_str + content[pos + len(find_str):]
 
-            write_file_raw(p, content, newline)
+            write_file_raw(p, content, "")
             applied_files.append(p)
             print(f"  [APPLIED] {rel}: {len(items)} fix(es)")
 
