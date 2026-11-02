@@ -1,0 +1,56 @@
+# Stage 1 — Gate 1 Report (Real PQC)
+
+Branch: stage1-real-pqc
+Date: 2026-11-02
+
+## Gate result
+
+gate1_fails(stage1) = 0 — 1068 passed, 0 failed.
+
+Mandatory invocation:
+    cd harmos-backend && set -a; . ~/.config/harmos/pqc.env; set +a
+    USE_SQLITE=true SQLITE_PATH=/tmp/sentinel_test.db ALLOW_PLAN_SELF_SELECT=1 .venv/bin/python -m pytest tests/ -q
+
+ALLOW_PLAN_SELF_SELECT=1 is required. With the production default of False,
+tenant registration silently downgrades to the free plan and two fee-gated
+endpoints return 402. Without it the gate number is not reproducible.
+
+## Genesis Epoch 0
+
+genesis_epoch: (0, 1e4f07b9c5944dcf, ML-DSA-87, public key 5184 hex, 14)
+execution_receipts: 16 total — 2 canon, 14 pre_genesis_non_canon
+First real receipt: rcpt_31c3023375884207, signature 9254 hex
+Boot log: harmos.genesis.epoch0 algorithm=ML-DSA-87 fingerprint=1e4f07b9c5944dcf
+Alembic head: 0008_genesis_epoch
+Snapshot of record: harmos.db.snapshot_1793639594
+
+## Findings closed this stage
+
+F28 MerkleTree API drift — fc77e4c
+F29 receipt digest contract — fb93460
+F30 reclassified: environment default, not a defect
+F31 Merkle proof tuple indexing — b48562b
+F32 stale root test duplicates — 1aa683a
+F33 sign/verify pairing — fb93460
+F34 MerkleTree._hash does not exist — b48562b
+F35 boot log genesis fingerprint — 9c0356b
+F36 key_fingerprint never populated — 577da2e
+
+## Findings carried forward
+
+F22 waitlist seal path dead (no pqc_attestation_seal column)
+F23 execution_receipts has no migration (schema depends on create_all)
+F24 RETRACTED: not reproducible on HEAD. config.py has no ENV=production path
+    branch; nothing in src/ or migrations/ references harmos_verify.db.
+F26 execute_slashing returns two types under one name
+F27 containment_receipt_id always None
+F33 trap remains: sign pairs with verify_message, sign_payload with
+    verify_signature_static. Calling verify_signature on sign output fails silently.
+F37 apply_fixes.py doubles CR on CRLF files; its line-ending invariant is false
+    for CRLF. Workaround: normalise double-CR after every apply.
+
+## Honest caveat
+
+F31, F34 and F36 were invisible to a green suite — F31/F34 because no test
+covered the routes, F36 because no test asserted the column. A zero-failure
+count measures coverage, not correctness.
