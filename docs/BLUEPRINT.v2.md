@@ -281,3 +281,33 @@ files; `code-server` running.
 
 **C. Open questions.** `Harmos_Deck` visibility unverified. `BASE_MANIFEST.json`
 entry count is 99, one message said 100. The `:3000` listener is unidentified.
+## Stage 2 — ZK Conservation (declared scope)
+
+Status: NOT STARTED. Defined here from the Ledger (F2, D02, Section 2) so the
+plan exists before the code, per R8.
+
+Goal: close F2 — EZKL is undeclared and unwired. Deliver real ZK artefacts,
+not a hand-rolled proof system.
+
+Scope:
+1. Engine: EZKL (halo2/KZG, BN254) behind a router. Engine #1, not the only
+   engine, and never described as post-quantum. The BN254 lifetime is finite
+   and must be disclosed in the same breath as the claim.
+2. Artefacts: a real circuit (.onnx), parameter set (.srs), a committed
+   verifying key (vk.key) and a proof.json produced at build time. The Ledger
+   records zero ZK artefacts today.
+3. Contract: proofs cover liveness/conservation statements only. A ZK proof
+   never substitutes for an ML-DSA-87 signature and never appears in a
+   receipt binding.
+4. Import boundary: runtime code must not import packages/crypto_core. That
+   package is frozen research and stays unreachable from served paths; the
+   gate must fail the build if the boundary is crossed.
+5. Verification: a proof verifies against the committed vk, and a tampered
+   proof is rejected. Both are tests, not assertions.
+
+Out of scope: WASM sandbox (F3, deferred), SLH-DSA (not in the installed
+library), chain anchoring (Stage 3).
+
+Gate 2 exit criteria: artefacts exist in the repo, vk committed, the router
+selects the engine by name, the import-boundary gate is green, proof and
+tamper tests are green, and no public claim says post-quantum ZK.
