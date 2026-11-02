@@ -39,7 +39,7 @@ import sqlite3, sys
 c = sqlite3.connect("file:../harmos.db?mode=ro", uri=True)
 total = c.execute("SELECT COUNT(*) FROM execution_receipts").fetchone()[0]
 row = c.execute("SELECT length(pqc_signature_hex) FROM execution_receipts ORDER BY rowid DESC LIMIT 1").fetchone()
-flagged = 0
+flagged = sum(1 for r in c.execute("SELECT canon_status FROM execution_receipts") if r[0] == "pre_genesis_non_canon")
 cols = [r[1] for r in c.execute("PRAGMA table_info(execution_receipts)")]
 if "canonical" in cols or "pre_genesis" in cols:
     col = "canonical" if "canonical" in cols else "pre_genesis"
@@ -47,7 +47,7 @@ if "canonical" in cols or "pre_genesis" in cols:
 print(f"OK total={total} latest_len={row[0] if row else 0} flagged={flagged}")
 PY
 )
-if echo "$G" | grep -q "latest_len=9" ; then echo "  [PASS] receipts: $G"; PASS=$((PASS+1))
+if echo "$G" | grep -q "latest_len=9" && echo "$G" | grep -q "flagged=14" ; then echo "  [PASS] receipts: $G"; PASS=$((PASS+1))
 else echo "  [FAIL] receipts (Genesis pending?): $G"; FAIL=$((FAIL+1)); fi
 
 # 5. D21 bypass clauses gone (both greps must be empty)
