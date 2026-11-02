@@ -54,3 +54,22 @@ F37 apply_fixes.py doubles CR on CRLF files; its line-ending invariant is false
 F31, F34 and F36 were invisible to a green suite — F31/F34 because no test
 covered the routes, F36 because no test asserted the column. A zero-failure
 count measures coverage, not correctness.
+
+## Addendum — 2026-11-02 22:40
+
+T05 executed: scripts/gate_check.sh reports 5 PASS / 0 FAIL; tag authorized.
+
+F24 CORRECTION: /tmp/harmos_verify.db is the canonical TEST database, exported by
+scripts/test_env.sh. It is not debris and must not be deleted. The production half
+of the retraction stands: config.py has no ENV=production path branch.
+
+F38 NEW, OPEN: gate_check.sh check 4 is inert. It looks for a column named
+"canonical" or "pre_genesis"; migration 0008 created "canon_status". The branch
+never fires, flagged stays 0, and the pass criterion greps only latest_len=9, so
+the check cannot fail. The genesis split is therefore unverified by the gate.
+
+FINDING IDS COLLIDE: docs/execution-log.md carries two schemes for F22-F32.
+Renumbering is required before Stage 2 planning.
+
+STATE.yaml STALE: meta.updated 2026-11-01T17:40Z. T02, T04, T05, T15, T16 are
+closed but still listed open; receipts_state still says 14 pre-genesis records.
