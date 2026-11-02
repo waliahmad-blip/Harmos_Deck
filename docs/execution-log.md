@@ -175,3 +175,19 @@ F33 OPEN (documented only). sign() pairs with verify_message(); sign_payload()
   pairs with verify_signature_static(). Calling verify_signature() on sign()
   output fails silently rather than loudly. All call sites fixed in fb93460;
   the trap remains for future authors.
+
+## F22 CLOSED — 2026-11-03
+
+Two migrations were needed, and the second only surfaced after the first
+proved the path end to end:
+
+  0011_waitlist_persistence  — nine columns the record carried, table did not
+  0012_waitlist_created_epoch — created_at kept as REAL; the ISO round-trip
+                                truncated microseconds, so a hydrated
+                                record could not reproduce its MAC
+
+hydrate_waitlist_from_db restores the in-memory index at startup and skips
+ids already present, so a hydrate cannot clobber live referral counters.
+
+Verified: joined HRM-468FA402 under the new code, restarted the service,
+POST /waitlist/ticket/HRM-468FA402/verify-signature returned is_valid true.
