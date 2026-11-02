@@ -162,10 +162,13 @@ async def hydrate_waitlist_from_db() -> int:
     for row in rows:
         if row.ticket_id in WAITLIST_CANDIDATES_DB:
             continue
-        try:
-            created = datetime.fromisoformat(row.created_at).timestamp()
-        except (TypeError, ValueError):
-            created = time.time()
+        if row.created_at_epoch is not None:
+            created = row.created_at_epoch
+        else:
+            try:
+                created = datetime.fromisoformat(row.created_at).timestamp()
+            except (TypeError, ValueError):
+                created = time.time()
         try:
             entry_status = TicketStatus(row.status)
         except ValueError:
@@ -202,6 +205,7 @@ async def _persist_waitlist_to_db(record: WaitlistCandidateRecord) -> None:
                 email=record.email,
                 organization=record.organization,
                 created_at=now_str,
+                created_at_epoch=record.created_at,
                 ip_address=record.ip_address,
                 status=record.status.value,
                 priority_score=record.priority_score,

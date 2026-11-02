@@ -91,6 +91,7 @@ class WaitlistEntry(Base):
     invited_at: Mapped[float | None] = mapped_column(Float, nullable=True)
     onboarding_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
     enterprise_survey: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at_epoch: Mapped[float | None] = mapped_column(Float, nullable=True)
 
 
 class MockAccount(Base):
