@@ -37,6 +37,11 @@ Every R15 confirmation and every R16 permission is recorded verbatim.
 | 2026-11-02 | staking/pool route shadowed | finding | {agent_id} declared before pool; GET returned agent profile with 200 | — | F25 CLOSED: route reordered |
 | 2026-11-02 | execute_slashing return types | finding | kernel returns SlashingCertificate object; pipeline returns .to_dict() | — | F26 OPEN: same name, two types |
 | 2026-11-02 | trip route receipt id | finding | trip_record.get('containment_receipt_id') always None; TripProof has no such field | — | F27 OPEN: audit row logs null |
+| 2026-11-02 | F41 chronicle collection | finding | missing HARMOS_PQC_PRIVATE_KEY, not the module; suite collects 14/15 | — | F41 CLOSED: env block required |
+| 2026-11-02 | full-suite baseline | probe | 19 failed / 1048 passed / 1067 tests | — | gate1_fails(stage1)=19; sentinel 0 |
+| 2026-11-02 | MerkleTree API drift | finding | add_leaf→append, leaves→_leaves; conclave+synod ~10 fails | — | F28 OPEN: callers use old names |
+| 2026-11-02 | HexDecodeError | finding | merkle.py:492 rejects non-hex digest; ~5 fails | — | F29 OPEN |
+| 2026-11-02 | fee engine 402 | finding | temp DB has no credits; fee-gated routes refuse | — | F30 OPEN: fixture-side |
 
 ## R16 — permissions granted, verbatim
 
