@@ -34,7 +34,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.deps import get_current_tenant, get_db
-from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
+from harmos.lib.merkle import KeyNotConfiguredError, POSITION_LEFT, PQCSigner, node_hash_hex
 from harmos.models.sovereign import SynodTranscriptModel
 from harmos.schemas.synod import (
     ChamberDebateRequest,
@@ -577,22 +577,22 @@ async def get_deliberation_merkle_proof(transcript_id: str) -> SynodMerkleProofR
         leaf_index = len(leaves) - 1
 
     proof_raw = tree.get_proof(leaf_index)
-    proof_steps = [SynodMerkleProofStep(hash=p["hash"], position=p["position"]) for p in proof_raw]
+    proof_steps = [SynodMerkleProofStep(hash=p[1].hex(), position="left" if p[0] == POSITION_LEFT else "right") for p in proof_raw]
 
     curr = leaf_hash
     for step in proof_steps:
         if step.position == "left":
-            curr = tree._hash(step.hash + curr)
+            curr = node_hash_hex(step.hash, curr)
         else:
-            curr = tree._hash(curr + step.hash)
+            curr = node_hash_hex(curr, step.hash)
 
     return SynodMerkleProofResponse(
         transcript_id=transcript_id,
         leaf_index=leaf_index,
         leaf_hash=leaf_hash,
-        merkle_root=tree.root,
+        merkle_root=tree.root_hex,
         proof_path=proof_steps,
-        verified=(curr == tree.root),
+        verified=(curr == tree.root_hex),
     )
 
 

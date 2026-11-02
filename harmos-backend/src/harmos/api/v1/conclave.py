@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.merkle import POSITION_LEFT, node_hash_hex
 from harmos.deps import get_current_tenant, get_db
 from harmos.models.core import EscrowAction, ExecutionReceiptModel, PolicyInvariant
 from harmos.schemas.conclave import (
@@ -514,22 +515,22 @@ async def get_receipt_merkle_proof(
         leaf_index = len(leaves) - 1
 
     proof_raw = conclave_pipeline.tree.get_proof(leaf_index)
-    proof_steps = [MerkleProofStep(hash=p["hash"], position=p["position"]) for p in proof_raw]
+    proof_steps = [MerkleProofStep(hash=p[1].hex(), position="left" if p[0] == POSITION_LEFT else "right") for p in proof_raw]
 
     curr = leaf_hash
     for step in proof_steps:
         if step.position == "left":
-            curr = conclave_pipeline.tree._hash(step.hash + curr)
+            curr = node_hash_hex(step.hash, curr)
         else:
-            curr = conclave_pipeline.tree._hash(curr + step.hash)
+            curr = node_hash_hex(curr, step.hash)
 
-    verified = (curr == conclave_pipeline.tree.root)
+    verified = (curr == conclave_pipeline.tree.root_hex)
 
     return MerkleProofResponse(
         receipt_id=receipt_id,
         leaf_index=leaf_index,
         leaf_hash=leaf_hash,
-        merkle_root=conclave_pipeline.tree.root,
+        merkle_root=conclave_pipeline.tree.root_hex,
         proof_path=proof_steps,
         verified=verified,
         inclusion_timestamp=created_at,
@@ -1165,7 +1166,7 @@ async def check_health(db: AsyncSession = Depends(get_db)):
         subsystems=diag,
         pqc_signer_online=bool(conclave_pipeline.signer.public_key_hex),
         merkle_tree_leaves=leaves_count,
-        merkle_root=conclave_pipeline.tree.root,
+        merkle_root=conclave_pipeline.tree.root_hex,
         code_manifest_hash=conclave_pipeline.manifest_hash,
         active_in_memory_receipts=len(_in_memory_receipts),
         pending_escrows=len([e for e in _in_memory_escrows.values() if e.get("status") in ("PENDING", "PENDING_REVIEW")]),
