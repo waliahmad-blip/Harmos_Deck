@@ -88,3 +88,4 @@ reports/
 
 *.env
 .fix_backups/
+harmos.db-*
