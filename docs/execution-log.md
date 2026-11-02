@@ -135,3 +135,25 @@ file. Those older IDs are retired; reference them with a PF prefix.
 | F32 | PF32 | merkle.py verifier was a prefix check |
 
 F22-F38 WITHOUT a prefix refer only to Stage 1 findings. F41-F45 are unique.
+
+## F22 RESTATED — 2026-11-03 (not closed)
+
+The recorded F22 ("join_waitlist raises TypeError; no pqc_attestation_seal
+column") is NOT reproducible. WaitlistCandidateRecord declares the field;
+_persist_waitlist_to_db passes only the six WaitlistEntry columns, so the
+TypeError it describes does not occur. No AttributeError either — every
+reader resolves against the in-memory dict.
+
+The real defect: WAITLIST_CANDIDATES_DB is a module-level dict, written at
+line 245 and never rehydrated. waitlist_entries is write-only — no code path
+reads it. The attestation seal is never persisted.
+
+Consequence: after any restart, /waitlist/ticket/verify returns 404 for a
+ticket whose row still exists in the DB. Persistent storage that is never
+read is indistinguishable from no storage.
+
+Fix shape: migration 0011 adds the nine unpresented fields to
+waitlist_entries (priority_score, referral_code, referred_by,
+referral_count, pqc_attestation_seal, assigned_batch, invited_at,
+onboarding_token, enterprise_survey); persist them; hydrate at startup.
+Verify: join, restart the service, verify still returns is_valid=True.
