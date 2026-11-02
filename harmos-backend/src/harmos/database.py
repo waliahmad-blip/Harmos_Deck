@@ -42,10 +42,24 @@ def _engine_kwargs() -> dict:
     }
 
 
+def _attach_sqlite_pragmas(engine) -> None:
+    """SQLite enforces foreign keys per connection; every engine needs this."""
+    if not settings.USE_SQLITE:
+        return
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _set_sqlite_pragma(dbapi_connection, connection_record):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA journal_mode=WAL;")
+        cursor.execute("PRAGMA foreign_keys=ON;")
+        cursor.close()
+
+
 def get_async_engine():
     global _async_engine
     if _async_engine is None:
         _async_engine = create_async_engine(_build_async_url(), **_engine_kwargs())
+        _attach_sqlite_pragmas(_async_engine)
     return _async_engine
 
 
@@ -53,13 +67,7 @@ def get_sync_engine():
     global _sync_engine
     if _sync_engine is None:
         engine = create_engine(_build_sync_url(), **_engine_kwargs())
-        if settings.USE_SQLITE:
-            @event.listens_for(engine, "connect")
-            def _set_sqlite_pragma(dbapi_connection, connection_record):
-                cursor = dbapi_connection.cursor()
-                cursor.execute("PRAGMA journal_mode=WAL;")
-                cursor.execute("PRAGMA foreign_keys=ON;")
-                cursor.close()
+        _attach_sqlite_pragmas(engine)
         _sync_engine = engine
     return _sync_engine
 
