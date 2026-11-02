@@ -7,10 +7,10 @@
 # ============================================================================
 meta:
   version: 4
-  updated: "2026-11-02T23:00:00Z"
+  updated: "2026-11-03T00:30:00Z"
   authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
   lock_status: "unlocked"
-  last_writer: "f41_closure"
+  last_writer: "stage1_closeout"
 
 env_fingerprint:
   project_root: "/data/Omen/AI_Projects/Harmos AI"
@@ -22,8 +22,8 @@ env_fingerprint:
 position:
   stage: 1
   stage_name: "Real PQC"
-  current_target: "Stage 1 CLOSED at tag v0.2.0-real-pqc; Stage 2 not started"
-  next_action: "Decide T14 tooling batch (F37 CRLF) before Stage 2; FTS asymmetry open."
+  current_target: "Stage 1 CLOSED at v0.2.1; Stage 2 not started"
+  next_action: "FTS asymmetry, then F22, F26, F27, F33."
 
 verified_facts:
   gate0:
@@ -37,7 +37,7 @@ verified_facts:
   sentinel_wip:
     status: "COMMITTED"
     ref: "9a84bb5"
-    breakdown: {passed: 140, failing: 20, collected: 160}
+    breakdown: {passed: 1069, failing: 0, collected: 1069}
     verify_cmd: ". scripts/test_env.sh && .venv/bin/pytest tests/test_sentinel_live.py -q --tb=no -p no:warnings"
   chronicle_suite:
     status: "PASSING"
