@@ -7,7 +7,7 @@
 # ============================================================================
 meta:
   version: 4
-  updated: "2026-11-01T17:40:32Z"
+  updated: "2026-11-02T23:00:00Z"
   authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
   lock_status: "unlocked"
   last_writer: "f41_closure"
@@ -22,8 +22,8 @@ env_fingerprint:
 position:
   stage: 1
   stage_name: "Real PQC"
-  current_target: "Stage 1 close-out: T15 labeled HMAC, T16 migration 0007"
-  next_action: "Labeled HMAC in waitlist.py:211,758 and billing.py:554; author alembic 0007; then T02."
+  current_target: "Stage 1 CLOSED at tag v0.2.0-real-pqc; Stage 2 not started"
+  next_action: "Decide T14 tooling batch (F37 CRLF) before Stage 2; FTS asymmetry open."
 
 verified_facts:
   gate0:
@@ -48,14 +48,14 @@ verified_facts:
     note: "F41 cleared; chronicle collects and passes. Other suites remain under T03."
     verify_cmd: ". scripts/test_env.sh && .venv/bin/pytest tests/test_chronicle_live.py --collect-only -q"
   receipts_state:
-    status: "14 pre-genesis records (72-char fake sigs)"
+    status: "16 records: 2 canon, 14 pre_genesis_non_canon; genesis_epoch recorded; alembic 0009"
     verify_cmd: "python3 scripts/db_check.py"
   stage1_scope:
     private_seed_removed: {status: "DONE", verify_cmd: "grep -rn private_seed src/harmos/ --include=*.py"}
     receipt_recompute: {status: "DONE", verify_cmd: "grep -n _manifest_recomputation src/harmos/lib/receipt.py"}
     duplicate_signers: {status: "DONE", note: "one PQCSigner (merkle.py:1858); KeyRing.sign delegates. _SigningContext x4 is unrelated DRY, not signer scope."}
-    labeled_hmac: {status: "NOT DONE", note: "waitlist.py:211,758; billing.py:554"}
-    migration_0007: {status: "NOT DONE", note: "no 0007_*.py found"}
+    labeled_hmac: {status: "DONE", ref: "87e6d22"}
+    migration_0007: {status: "DONE", ref: "11a8bdc"}
 
 open_threads:
   T02: {id: "T02", item: "Sentinel 20 failing tests", next: "probe_batch.py -> fixes.json -> apply_fixes.py"}
