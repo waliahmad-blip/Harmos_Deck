@@ -157,3 +157,21 @@ waitlist_entries (priority_score, referral_code, referred_by,
 referral_count, pqc_attestation_seal, assigned_batch, invited_at,
 onboarding_token, enterprise_survey); persist them; hydrate at startup.
 Verify: join, restart the service, verify still returns is_valid=True.
+
+## F26 / F27 / F33 status — 2026-11-03
+
+F26 DOWNGRADED (no code change). kernel.execute_slashing (sentinel_service.py:2784)
+  returns SlashingCertificate; pipeline.execute_slashing (3154) returns
+  .to_dict(). The only caller is sentinel.py:850 using the pipeline. No live
+  break; the hazard is one name for two types. Rename or split is future work.
+
+F27 CLOSED (fe8193f). TripProof carries proof_id, never containment_receipt_id.
+  _record_containment_action fabricated "rcpt_cnt_<token>" whenever no receipt
+  existed. Now stores receipt_id as given (None when absent) plus a separate
+  proof_id fed from the signed TripProof. Verified by two printed entries,
+  neither invented.
+
+F33 OPEN (documented only). sign() pairs with verify_message(); sign_payload()
+  pairs with verify_signature_static(). Calling verify_signature() on sign()
+  output fails silently rather than loudly. All call sites fixed in fb93460;
+  the trap remains for future authors.
