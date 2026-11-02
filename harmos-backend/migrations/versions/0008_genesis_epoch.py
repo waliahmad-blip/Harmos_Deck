@@ -11,8 +11,10 @@ down_revision = "0007_citadel_keys"
 
 
 def upgrade() -> None:
-    op.add_column("execution_receipts", sa.Column("canon_status", sa.String(32), nullable=False, server_default="canon"))
-    op.get_bind().execute(sa.text("UPDATE execution_receipts SET canon_status = :flag WHERE length(key_fingerprint) = 0 OR length(pqc_signature_hex) < :n"), {"flag": "pre_genesis_non_canon", "n": 9254})
+    if "execution_receipts" in sa.inspect(op.get_bind()).get_table_names():
+        op.add_column("execution_receipts", sa.Column("canon_status", sa.String(32), nullable=False, server_default="canon"))
+    if "execution_receipts" in sa.inspect(op.get_bind()).get_table_names():
+        op.get_bind().execute(sa.text("UPDATE execution_receipts SET canon_status = :flag WHERE length(key_fingerprint) = 0 OR length(pqc_signature_hex) < :n"), {"flag": "pre_genesis_non_canon", "n": 9254})
     op.create_table("genesis_epoch",
         sa.Column("epoch", sa.Integer(), primary_key=True),
         sa.Column("fingerprint", sa.String(16), nullable=False),
