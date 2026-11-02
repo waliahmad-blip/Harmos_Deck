@@ -211,6 +211,7 @@ def _record_containment_action(
     reason: str,
     defcon: str,
     receipt_id: Optional[str] = None,
+    proof_id: Optional[str] = None,
 ) -> None:
     """Appends an event to the immutable containment audit log."""
     _containment_audit_log.append({
@@ -219,7 +220,8 @@ def _record_containment_action(
         "triggered_by": triggered_by,
         "reason": reason,
         "defcon_level": defcon,
-        "receipt_id": receipt_id or f"rcpt_cnt_{secrets.token_hex(6)}",
+        "receipt_id": receipt_id,
+        "proof_id": proof_id,
     })
 
 
@@ -505,8 +507,8 @@ async def trip_circuit_breaker(
         reason=body.reason,
         authorized_by=actor,
     )
-    rcpt_id = trip_record.get("containment_receipt_id") if isinstance(trip_record, dict) else None
-    _record_containment_action("CIRCUIT_BREAKER_TRIP", actor, body.reason, "DEFCON_1_CONTAINMENT", rcpt_id)
+    trip_proof_id = trip_record.get("proof_id") if isinstance(trip_record, dict) else None
+    _record_containment_action("CIRCUIT_BREAKER_TRIP", actor, body.reason, "DEFCON_1_CONTAINMENT", proof_id=trip_proof_id)
     return {"success": True, "circuit_breaker": trip_record}
 
 
