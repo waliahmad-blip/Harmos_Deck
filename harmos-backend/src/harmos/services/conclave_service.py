@@ -113,7 +113,7 @@ from typing import Any, Dict, Final, Iterable, List, Mapping, Optional, Set, Tup
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
+from harmos.lib.merkle import KeyFingerprint, KeyNotConfiguredError, PQCSigner
 from harmos.lib.merkle import MerkleTree, leaf_hash_hex
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt, generate_code_manifest
 from harmos.models.core import (
@@ -2842,6 +2842,7 @@ class ConclavePipeline:
                     code_manifest_hash=receipt.manifest_hash,
                     merkle_leaf_hash=leaf_hash,
                     pqc_signature_hex=receipt.signature,
+                    key_fingerprint=KeyFingerprint.from_public_key(bytes.fromhex(receipt.public_key)).value,
                     full_receipt_json=json.dumps(receipt.to_dict(), default=str),
                 ))
                 await db.commit()
