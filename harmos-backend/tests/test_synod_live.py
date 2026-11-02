@@ -299,7 +299,7 @@ class TestSynodLiveDeep(unittest.TestCase):
 
         self.assertNotEqual(root_initial, root_after_one)
         self.assertNotEqual(root_after_one, root_after_two)
-        self.assertEqual(len(self.pipeline.merkle_tree.leaves), 2)
+        self.assertEqual(len(self.pipeline.merkle_tree), 2)
 
     def test_12_api_deliberate_and_fee_deduction(self):
         """Test 12: REST API POST /v1/synod/deliberate endpoint and tenant credit consumption."""

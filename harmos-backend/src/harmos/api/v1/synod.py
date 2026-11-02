@@ -567,13 +567,13 @@ async def get_deliberation_merkle_proof(transcript_id: str) -> SynodMerkleProofR
 
     leaf_hash = transcript.merkle_leaf_hash
     tree = synod_pipeline.merkle_tree
-    leaves = tree.leaves
+    leaves = tree.leaves_hex()
 
     try:
         leaf_index = leaves.index(leaf_hash)
     except ValueError:
-        tree.add_leaf(leaf_hash)
-        leaves = tree.leaves
+        tree.append(leaf_hash)
+        leaves = tree.leaves_hex()
         leaf_index = len(leaves) - 1
 
     proof_raw = tree.get_proof(leaf_index)
@@ -1107,7 +1107,7 @@ async def get_merkle_root() -> Dict[str, Any]:
     """Returns current Merkle Flight Recorder root and leaf count."""
     return {
         "merkle_root": synod_pipeline.compute_merkle_root(),
-        "leaves_count": len(synod_pipeline.merkle_tree.leaves),
+        "leaves_count": len(synod_pipeline.merkle_tree),
     }
 
 
@@ -1273,7 +1273,7 @@ async def get_synod_prometheus_metrics() -> Response:
     rej = telem.get("quorum_rejected", 0)
     vetoes = telem.get("vetoes_engaged", 0)
     escrow = telem.get("escrow_held", 0)
-    leaves = len(synod_pipeline.merkle_tree.leaves)
+    leaves = len(synod_pipeline.merkle_tree)
 
     lines = [
         "# HELP harmos_synod_evaluations_total Total Tri-Agent deliberations evaluated",
@@ -1319,7 +1319,7 @@ async def get_synod_health() -> SynodHealthResponse:
         "error": "UNHEALTHY",
     }[signer_probe["status"]]
     telem = synod_pipeline.get_telemetry()
-    leaves = len(synod_pipeline.merkle_tree.leaves)
+    leaves = len(synod_pipeline.merkle_tree)
 
     subsystems = {
         "harmos_engineer": "NOMINAL",

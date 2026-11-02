@@ -1876,7 +1876,7 @@ class SynodPipeline:
         }
         canonical_leaf = canonical_json_dumps(raw_leaf_data)
         merkle_leaf_hash = hashlib.sha256(canonical_leaf.encode("utf-8")).hexdigest()
-        self.merkle_tree.add_leaf(merkle_leaf_hash)
+        self.merkle_tree.append(merkle_leaf_hash)
 
         # 5. NIST FIPS 204 ML-DSA-87 Attestation Signature
         pqc_sig = self.pqc_signer.sign(merkle_leaf_hash.encode("utf-8"))
@@ -2071,8 +2071,8 @@ class SynodPipeline:
             "vetoes_engaged": self.vetoes_engaged,
             "escrow_held": self.escrow_held,
             "average_latency_ms": round(avg_latency, 3),
-            "merkle_tree_leaves": len(self.merkle_tree.leaves),
-            "merkle_root": self.merkle_tree.root or "",
+            "merkle_tree_leaves": len(self.merkle_tree),
+            "merkle_root": self.merkle_tree.root_hex,
             "harmos_stats": self.harmos.get_stats(),
             "noorix_stats": self.noorix.get_stats(),
             "aegis_stats": self.aegis.get_stats(),

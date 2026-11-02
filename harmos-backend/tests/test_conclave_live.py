@@ -341,8 +341,8 @@ class TestConclaveLiveDeep(unittest.TestCase):
 
     def test_09_sovereign_merkle_tree_integrity_and_leaves(self):
         """Verify Merkle flight recorder tree root updates and leaf anchoring."""
-        initial_leaves = len(self.pipeline.tree.leaves)
-        initial_root = self.pipeline.tree.root
+        initial_leaves = len(self.pipeline.tree)
+        initial_root = self.pipeline.tree.root_hex
 
         # Execute evaluation to append leaf
         receipt, trace = asyncio.run(
@@ -353,8 +353,8 @@ class TestConclaveLiveDeep(unittest.TestCase):
                 rp="Anchor test",
             )
         )
-        updated_leaves = len(self.pipeline.tree.leaves)
-        updated_root = self.pipeline.tree.root
+        updated_leaves = len(self.pipeline.tree)
+        updated_root = self.pipeline.tree.root_hex
 
         self.assertEqual(updated_leaves, initial_leaves + 1)
         self.assertNotEqual(initial_root, updated_root)

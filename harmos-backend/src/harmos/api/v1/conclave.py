@@ -505,12 +505,12 @@ async def get_receipt_merkle_proof(
             detail=f"Execution receipt '{receipt_id}' not found in audit index.",
         )
 
-    leaves = conclave_pipeline.tree.leaves
+    leaves = conclave_pipeline.tree.leaves_hex()
     try:
         leaf_index = leaves.index(leaf_hash)
     except ValueError:
-        conclave_pipeline.tree.add_leaf(leaf_hash)
-        leaves = conclave_pipeline.tree.leaves
+        conclave_pipeline.tree.append(leaf_hash)
+        leaves = conclave_pipeline.tree.leaves_hex()
         leaf_index = len(leaves) - 1
 
     proof_raw = conclave_pipeline.tree.get_proof(leaf_index)
@@ -1016,8 +1016,8 @@ async def get_manifest():
 async def merkle_status():
     """Retrieves real-time status and Merkle root digest of the sovereign execution tree."""
     return MerkleStatusResponse(
-        total_leaves=len(conclave_pipeline.tree.leaves),
-        merkle_root=conclave_pipeline.tree.root,
+        total_leaves=len(conclave_pipeline.tree),
+        merkle_root=conclave_pipeline.tree.root_hex,
         signer_public_key=conclave_pipeline.signer.public_key_hex,
         manifest_hash=conclave_pipeline.manifest_hash,
     )
@@ -1155,7 +1155,7 @@ async def run_scenario_matrix(db: AsyncSession = Depends(get_db)):
 async def check_health(db: AsyncSession = Depends(get_db)):
     """Performs deep health check across all 5 verification pipeline subsystems."""
     diag = await diagnose_pipeline_health(db=db)
-    leaves_count = len(conclave_pipeline.tree.leaves)
+    leaves_count = len(conclave_pipeline.tree)
 
     status_str = "HEALTHY" if diag.get("all_agents_healthy") else "DEGRADED"
 
