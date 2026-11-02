@@ -82,6 +82,15 @@ class WaitlistEntry(Base):
     created_at: Mapped[str] = mapped_column(String(40))
     ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
     status: Mapped[str] = mapped_column(String(32), index=True)
+    priority_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    referral_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    referred_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    referral_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    pqc_attestation_seal: Mapped[str | None] = mapped_column(Text, nullable=True)
+    assigned_batch: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    invited_at: Mapped[float | None] = mapped_column(Float, nullable=True)
+    onboarding_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    enterprise_survey: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class MockAccount(Base):

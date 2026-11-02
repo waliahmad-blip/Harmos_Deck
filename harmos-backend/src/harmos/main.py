@@ -56,6 +56,8 @@ async def lifespan(app: FastAPI):
     from harmos.api.v1.auth import ADMIN_EMAIL
     await identity_store.ensure_admin(ADMIN_EMAIL)
     _log_genesis()
+    from harmos.api.v1.waitlist import hydrate_waitlist_from_db
+    await hydrate_waitlist_from_db()
 
     from harmos.services.bazar_engine import bazar_engine   # DROP 3
     await bazar_engine.start()                              # DROP 3

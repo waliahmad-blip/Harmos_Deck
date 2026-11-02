@@ -146,6 +146,52 @@ COHORTS_DB: Dict[str, CohortBatch] = {
 # SECTION 2: EARLY ACCESS ENQUEUE & STATS ENDPOINTS
 # ==============================================================================
 
+async def hydrate_waitlist_from_db() -> int:
+    """Rebuild the in-memory index from waitlist_entries at startup.
+
+    Without this the dict starts empty on every boot: an issued ticket then
+    verifies as missing while its row sits in the table.
+    """
+    try:
+        async with AsyncSessionLocal() as session:
+            rows = (await session.execute(select(WaitlistEntry))).scalars().all()
+    except Exception as exc:
+        logger.warning("[WAITLIST_HYDRATE] read failed: %s", exc)
+        return 0
+    loaded = 0
+    for row in rows:
+        if row.ticket_id in WAITLIST_CANDIDATES_DB:
+            continue
+        try:
+            created = datetime.fromisoformat(row.created_at).timestamp()
+        except (TypeError, ValueError):
+            created = time.time()
+        try:
+            entry_status = TicketStatus(row.status)
+        except ValueError:
+            entry_status = TicketStatus.ENQUEUED
+        WAITLIST_CANDIDATES_DB[row.ticket_id] = WaitlistCandidateRecord(
+            ticket_id=row.ticket_id,
+            email=row.email,
+            organization=row.organization or "Independent",
+            created_at=created,
+            ip_address=row.ip_address,
+            status=entry_status,
+            priority_score=row.priority_score if row.priority_score is not None else 100,
+            referral_code=row.referral_code or "",
+            referred_by=row.referred_by,
+            referral_count=row.referral_count or 0,
+            pqc_attestation_seal=row.pqc_attestation_seal or "",
+            assigned_batch=row.assigned_batch or "BATCH-04-ENTERPRISE",
+            invited_at=row.invited_at,
+            onboarding_token=row.onboarding_token,
+            enterprise_survey=json.loads(row.enterprise_survey) if row.enterprise_survey else None,
+        )
+        loaded += 1
+    logger.info("[WAITLIST_HYDRATE] restored %s ticket(s)", loaded)
+    return loaded
+
+
 async def _persist_waitlist_to_db(record: WaitlistCandidateRecord) -> None:
     """Safely persists candidate into PostgreSQL early_access_waitlist model."""
     try:
@@ -158,6 +204,15 @@ async def _persist_waitlist_to_db(record: WaitlistCandidateRecord) -> None:
                 created_at=now_str,
                 ip_address=record.ip_address,
                 status=record.status.value,
+                priority_score=record.priority_score,
+                referral_code=record.referral_code,
+                referred_by=record.referred_by,
+                referral_count=record.referral_count,
+                pqc_attestation_seal=record.pqc_attestation_seal,
+                assigned_batch=record.assigned_batch,
+                invited_at=record.invited_at,
+                onboarding_token=record.onboarding_token,
+                enterprise_survey=json.dumps(record.enterprise_survey) if record.enterprise_survey is not None else None,
             )
             session.add(db_entry)
             await session.commit()
