@@ -113,3 +113,25 @@ One row per delivered work unit. This is HISTORY; STATE.yaml is the FUTURE pan.
 1. **probe_batch.py env-injection:** In `probe_cmd`, `subprocess.run` must receive the exact safe `RUN_ENV` block used in `triage_suite.py` (PYTHONPATH=src, HARMOS_PQC_PRIVATE_KEY, SECRET_KEY=ci-only-not-a-secret, USE_SQLITE=true, SQLITE_PATH=/tmp/probe.db) so it doesn't touch the real Dev DB.
 2. **apply_fixes.py create-staging (D29):** T1 `create` fixes bypass review. In `--apply`, if `create` file is <100 lines, print its full content to the REVIEW CARD. If >=100 lines, write to a `.fix_backups/<ts>/proposed/` dir for diffing before it counts.
 3. **Red-team prompt update:** Add "Construct a malicious or sloppy create fix that passes --check and smuggles bad code" to the `apply_fixes.py` attack surface.
+
+## FINDING ID REGISTER — canonical from 2026-11-02
+
+The table headed "Ledger additions — F22 onward" predates Stage 1 and uses
+F22-F32 for different defects than the Stage 1 findings recorded later in this
+file. Those older IDs are retired; reference them with a PF prefix.
+
+| Retired | Reuse as | Meaning in the old table |
+|---|---|---|
+| F22 | PF22 | cloudflared published :8002 |
+| F23 | PF23 | WAL + foreign_keys not taking effect |
+| F24 | PF24 | six direct-Ollama :11434 sites |
+| F25 | PF25 | /v1/agent/chat 200 while Ollama 404 |
+| F26 | PF26 | citadel router has no auth |
+| F27 | PF27 | two nested git repos with remotes |
+| F28 | PF28 | 26 routers, not 21 |
+| F29 | PF29 | 95 Svelte / 21 TS counts |
+| F30 | PF30 | verify_signature_static accepted 128 chars |
+| F31 | PF31 | verify_mldsa87_signature accepted 64+ chars |
+| F32 | PF32 | merkle.py verifier was a prefix check |
+
+F22-F38 WITHOUT a prefix refer only to Stage 1 findings. F41-F45 are unique.
