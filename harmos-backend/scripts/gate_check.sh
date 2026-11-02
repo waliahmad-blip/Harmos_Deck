@@ -55,6 +55,7 @@ D21=$(grep -n "or len(clean_sig) >= 64" "$B/src/harmos/core/security.py" 2>/dev/
       grep -n "or len(signature) == 128" "$B/src/harmos/services/citadel_service.py" 2>/dev/null)
 if [ -z "$D21" ]; then echo "  [PASS] D21 bypasses absent"; PASS=$((PASS+1))
 else echo "  [FAIL] D21 bypass present: $D21"; FAIL=$((FAIL+1)); fi
+chk "import boundary (no crypto_core)" "$B/.venv/bin/python" "$B/scripts/check_import_boundary.py"
 
 # 6. Optional: full suite
 if [ "${1:-}" = "--with-suite" ]; then
