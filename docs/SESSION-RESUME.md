@@ -7,7 +7,7 @@ Written 2026-11-03. Read this first. It supersedes chat memory.
 Repo root: /data/Omen/AI_Projects/Harmos AI  (single git repo; harmos-backend
 and harmos-frontend-v2 are NOT separate repos)
 Branch: stage1-real-pqc
-HEAD at handoff: 451a8b0  (see section 3 for the full commit list)
+HEAD at handoff: see git log -1. The commit that added this file is the tip; 451a8b0 is its parent.
 Tags: v0.2.0-real-pqc -> 3861c97, v0.2.1 -> f38508f  (both pushed)
 Remote: origin = github.com/waliahmad-blip/Harmos_Deck.git
 Everything is committed and pushed as of HEAD. Nothing is local-only.
@@ -98,9 +98,9 @@ OPEN:
         .to_dict(). Only caller uses the pipeline. Naming trap, not a live break.
   F33   trap documented: sign() pairs with verify_message(), sign_payload() with
         verify_signature_static(). verify_signature on sign output fails SILENTLY.
-  F47   ezkl 23.0.5 installed but onnx and torch are not, so no circuit can be
-        compiled and no artefact exists. Blocks Stage 2 scope item 2.
-  PF23  WAL + foreign_keys context: RESOLVED for both engines in 555b689.
+  F47   (F46 intentionally unused) ezkl 23.0.5 installed but onnx and torch
+        are not, so no circuit can be compiled and no artefact exists.
+  PF23  RESOLVED 555b689 — WAL + foreign_keys enforced on both engines
 
 CORRECTIONS to earlier records:
   F24 is RETRACTED. config.py has no ENV=production path branch. /tmp/harmos_verify.db
