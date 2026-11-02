@@ -221,7 +221,12 @@ async def _persist_waitlist_to_db(record: WaitlistCandidateRecord) -> None:
             session.add(db_entry)
             await session.commit()
     except Exception as e:
-        logger.warning("[WAITLIST_DB_SYNC] Non-fatal fallback for WaitlistEntry: %s", str(e))
+        logger.error(
+            "[WAITLIST_DB_SYNC] ticket %s not persisted, it will not survive a restart: %s",
+            record.ticket_id,
+            e,
+            exc_info=True,
+        )
 
 
 @router.post("/waitlist/join")
