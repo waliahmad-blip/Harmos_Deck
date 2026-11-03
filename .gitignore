@@ -89,3 +89,5 @@ reports/
 *.env
 .fix_backups/
 harmos.db-*
+!harmos-backend/artifacts/vk.key
+!harmos-backend/artifacts/vk.key

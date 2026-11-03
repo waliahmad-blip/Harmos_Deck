@@ -237,3 +237,5 @@ Known gap: test_conservation_zk.py SKIPS in CI because pk.key and kzg.srs are
 gitignored. Gate 2 rests partly on local evidence.
 
 Next: Stage 3 (anchoring) not started.
+## 9. Session 2026-11-03 (night) — Stage 2 evidence audited
+vk.key tracked: ddda5a7, sha256 6756b823 78ca0608 d1051281 c1f7f22c0f ed8670 459774a5 f4fd4618 96fd1dc0. Router #22 absent: no api/v1/verify.py, no /verify/* in 739 routes. F2 closure NOT supported. Also absent: build_conservation_circuit.py, conservation.ezkl, provers/__init__.py. Routes: 739 total, agora 41, conclave 13, synod 25, receipts 8, no /verify. Wire audit: 0 real dead frontend calls (38 raw = artefacts/comment/ws). Ledger stale: head 0006->0012, "version control NONE", "CI none", "13 suites", 2000-line floor (struck by D30). Next: D31 delivery verification, D32 inference policy, then Stage 2 wiring.
