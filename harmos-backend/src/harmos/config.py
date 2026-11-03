@@ -75,12 +75,17 @@ class Settings(BaseSettings):
     # Hard cap on requested max_tokens — the proxy never lets a
     # caller burn past this in one shot regardless of upstream.
     PROXY_MAX_TOKENS_CAP: int = 4096
-    # Local enclave fallback (Ollama/vLLM OpenAI-compatible base URL).
-    # Empty string disables the local leg of the cascade honestly.
-    PROXY_LOCAL_URL: str = "http://127.0.0.1:11434/v1"
+    # noorix-gateway, local weights only. This is the ONLY permitted inference
+    # route — not one leg of a cascade. There is no cloud fallback, even on
+    # failure. Part 4.1: the URL is confirmed by the Founder, never invented.
+    PROXY_LOCAL_URL: str = "http://172.28.0.1:8200/v1"
     PROXY_LOCAL_MODEL: str = "llama3.1:8b"
     # Upstream call timeout (seconds) per cascade leg.
     PROXY_UPSTREAM_TIMEOUT: float = 45.0
+    # Offline queue: how long a queued inference request stays valid before it
+    # is dropped, and the retry backoff once the local model answers again.
+    OFFLINE_QUEUE_MAX_AGE_H: int = 24
+    OFFLINE_RETRY_BACKOFF_S: int = 30
 
 
     # ── Fee Engine (70-20-10 Revenue Model) ──────────────

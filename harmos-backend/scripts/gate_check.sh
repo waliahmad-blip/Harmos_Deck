@@ -1,6 +1,5 @@
-#!/usr/bin/env bash
-# HARMOS gate_check.sh — Gate 1 battery (Ledger §5 Stage 1 + DoD 1-4, 10).
-# All rows must print PASS before tag v0.2.0-real-pqc.
+# HARMOS gate_check.sh — stage battery. Stage 1 rows authorize v0.2.0-real-pqc;
+# the inference and zk rows are Gate 2 evidence and are not Stage 1 claims.
 # Usage: bash scripts/gate_check.sh  [--with-suite]
 set -u
 B="$(cd "$(dirname "$0")/.." && pwd)"
@@ -56,7 +55,9 @@ D21=$(grep -n "or len(clean_sig) >= 64" "$B/src/harmos/core/security.py" 2>/dev/
 if [ -z "$D21" ]; then echo "  [PASS] D21 bypasses absent"; PASS=$((PASS+1))
 else echo "  [FAIL] D21 bypass present: $D21"; FAIL=$((FAIL+1)); fi
 chk "import boundary (no crypto_core)" "$B/.venv/bin/python" "$B/scripts/check_import_boundary.py"
+chk "inference boundary (local weights only)" "$B/.venv/bin/python" "$B/scripts/check_inference_boundary.py"
 chk "zk artefacts (vk hash, manifest)" "$B/.venv/bin/python" "$B/scripts/check_zk_artifacts.py"
+chk "conservation zk (proof + tamper rejected)" env PYTHONPATH=src HARMOS_PQC_PRIVATE_KEY=$(python3 -c "import secrets;print(secrets.token_hex(32))") SECRET_KEY=ci-only-not-a-secret USE_SQLITE=true SQLITE_PATH=/tmp/gate_zk.db "$B/.venv/bin/pytest" tests/test_conservation_zk.py -q --tb=no -p no:warnings
 
 # 6. Optional: full suite
 if [ "${1:-}" = "--with-suite" ]; then
@@ -64,6 +65,6 @@ if [ "${1:-}" = "--with-suite" ]; then
 fi
 
 echo "=== RESULT: $PASS PASS / $FAIL FAIL ==="
-[ "$FAIL" -eq 0 ] && echo "GATE 1 GREEN — tag v0.2.0-real-pqc is authorized." \
-                  || echo "GATE 1 RED — close the FAIL rows; do not tag."
+[ "$FAIL" -eq 0 ] && echo "BATTERY GREEN — Stage 1 rows clear v0.2.0-real-pqc; zk row is Gate 2 evidence." \
+                  || echo "BATTERY RED — close the FAIL rows; do not tag."
 exit $FAIL
