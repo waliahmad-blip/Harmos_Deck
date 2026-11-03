@@ -57,3 +57,18 @@ def select_engine(name: str = "ezkl") -> ZkEngine:
             f"{name} cannot run here; missing: " + ", ".join(absent)
         )
     return engine
+
+
+def engine_module(name: str = "ezkl"):
+    """Resolve the selected engine to its implementation module.
+
+    Imported lazily on purpose: the router must stay importable on a host
+    without the toolchain, so it can report unavailability rather than fail
+    at import time.
+    """
+    engine = select_engine(name)
+    if engine.name == "ezkl":
+        from harmos.provers import ezkl_engine
+
+        return ezkl_engine
+    raise ZkEngineUnavailable(f"no implementation registered for {name!r}")
