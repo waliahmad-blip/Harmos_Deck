@@ -201,3 +201,19 @@ Why it stands: precedence ladder item 1, Founder-executed, reversible, and the
   alternative was leaving a NameError on a live verification path.
 Rule going forward: conclave_service.py, merkle.py, receipt.py and
   sentinel_service.py are hand-applied only, including one-line imports.
+
+## F47 CLOSED — 2026-11-03
+
+Toolchain installed and verified:
+  torch 2.15.0+cu132   (CUDA build; EZKL runs these circuits on CPU, so ~2 GB
+                        of GPU libraries are unused. CPU wheel would shrink the
+                        venv from 5.5 GB. Decision deferred, not forgotten.)
+  onnx  1.23.2
+  ezkl  23.0.5
+  venv  5.5 GB, /data has 1.6 TB free
+
+Proof the lock and venv agree: uv sync --frozen --extra dev, then
+ruff check src/ -> All checks passed. ruff survived the frozen sync, so the
+F49 fix is proven rather than assumed.
+
+Proof the engine is usable: EZKL.available True, missing ().
