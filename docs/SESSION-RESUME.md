@@ -177,3 +177,44 @@ Constraints that still bind:
   - never point pytest at ../harmos.db; copy first
   - never weaken signature assertions (4627 B/9254 hex, pk 2592 B/5184 hex)
   - packages/crypto_core stays frozen; the boundary gate enforces it
+
+## 8. Session 2026-11-03 — Stage 2 item 2 unblocked (install only)
+
+Start state: HEAD 7fac7dd on stage1-real-pqc, working tree clean, matching handoff.
+
+Checkpoint re-measured, not inherited:
+  1073 passed in 4.05s   (expected 1073)
+  6 PASS / 0 FAIL        (GATE 1 GREEN, v0.2.0-real-pqc authorized)
+Matched, so the install proceeded.
+
+Package gate (PART 3.2): Founder approved; WHAT/WHY/SIZE stated with torch ~2GB
+flagged first. Ran `uv sync --frozen --extra dev`, not the plain form in §7 — the
+frozen form succeeded, so the lock was already complete for the dev extra.
+git status after the sync was empty: uv.lock did not change.
+
+Landed: torch 2.15.0+cu132, onnx 1.23.2, ezkl 23.0.5, triton 3.9.0, sympy 1.14.0,
+numpy 2.5.4. The wheel is the cu132 CUDA build, so the real download was multi-GB,
+not the "hundreds of MB" §7 claims. EZKL.available imported and evaluated True.
+
+Suite after install: 1073 passed, exit 0. Identical count. tests/test_zk_router.py
+forces the unavailable branch instead of relying on genuine absence — a prediction
+that it would break once torch landed was wrong; the stronger test won.
+pytest-asyncio 1.4.1 -> 0.26.0 (lock pin) moved nothing.
+
+Side effects, unresolved: the sync removed ruff, requests and urllib3 from .venv.
+ruff is a D23 hard-gate leg, so no file verdict is battery-complete until that is
+settled — PATH binary, or add ruff to the lock with its own commit. requests and
+urllib3 absence is only harmless if nothing under src/harmos imports them; not yet
+scanned. .venv is also the interpreter harmos-gateway.service runs from, so the
+CUDA stack now sits in the serving venv. Service not restarted.
+
+Open before any Gate 2 claim: circuits/conservation.onnx, artifacts/vk.key,
+provers/ezkl_engine.py (Ledger path) vs committed src/harmos/services/zk_router.py
+(naming decision, Founder), router #22 in api/v1/verify.py, tag v0.3.0-zk, and a
+gate_check row proving the artefacts exist and a tampered proof is rejected. §7's
+gen_srs step also conflicts with the Ledger's SRS downloaded by pinned SHA-256 —
+provenance decision, not an AI call. §7's "Next command" is superseded by the
+frozen form above. Ledger version gap (file v1.0 / header 1.2 / standing order
+v1.1) still needs a dated Founder entry.
+
+Next: resolve ruff, then Stage 2 item 2 artefacts.
