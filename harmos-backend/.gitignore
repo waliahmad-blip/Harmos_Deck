@@ -8,3 +8,6 @@ __pycache__/
 *.bak
 *.bak_*
 reports/
+artifacts/pk.key
+circuits/kzg.srs
+circuits/*.compiled

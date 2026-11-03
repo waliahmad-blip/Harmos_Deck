@@ -1,0 +1,13 @@
+{
+  "circuit": "conservation",
+  "statement": "sum(amounts) - claimed_total == 0",
+  "engine": "ezkl 23.0.5",
+  "curve": "BN254",
+  "post_quantum": false,
+  "input_scale": 8,
+  "param_scale": 8,
+  "srs_sha256": "41509f380362a8d14401c5ae92073154922fe23e45459ce6f696f58607655db7",
+  "srs_bytes": 16777476,
+  "vk_sha256": "936e7bdbc2236f09c58699fa9fbd95a99d7acae3da54e9090a1847b71385236e",
+  "vk_bytes": 263431
+}
