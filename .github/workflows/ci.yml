@@ -19,7 +19,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
-      - run: uv pip install --python .venv/bin/python ruff
+      - run: uv pip install --python .venv/bin/python ruff==0.17.3
       - run: .venv/bin/python -m ruff check src/
 
   typecheck:
