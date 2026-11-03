@@ -191,3 +191,13 @@ ids already present, so a hydrate cannot clobber live referral counters.
 
 Verified: joined HRM-468FA402 under the new code, restarted the service,
 POST /waitlist/ticket/HRM-468FA402/verify-signature returned is_valid true.
+
+## T3 exception — 2026-11-03
+
+File: harmos-backend/src/harmos/services/conclave_service.py
+Change: added "import hmac" (F49). One line, no logic touched.
+Method: apply_fixes.py — a SCRIPTED edit to a T3 file, which D29 forbids.
+Why it stands: precedence ladder item 1, Founder-executed, reversible, and the
+  alternative was leaving a NameError on a live verification path.
+Rule going forward: conclave_service.py, merkle.py, receipt.py and
+  sentinel_service.py are hand-applied only, including one-line imports.
