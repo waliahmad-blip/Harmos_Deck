@@ -218,3 +218,22 @@ frozen form above. Ledger version gap (file v1.0 / header 1.2 / standing order
 v1.1) still needs a dated Founder entry.
 
 Next: resolve ruff, then Stage 2 item 2 artefacts.
+
+## 8. Stage 2 closed — 2026-11-03
+
+Tag v0.3.0-zk at 308dc56. Battery 7 PASS / 0 FAIL. Suite 1076.
+
+Built: conservation circuit (sum(amounts) - claimed_total, public residual),
+ezkl 23.0.5 engine at src/harmos/provers/ezkl_engine.py, router dispatch via
+zk_router.engine_module, artefacts committed with manifest hashes.
+
+F50 was the finding that mattered: the first circuit proved only that a sum was
+computed. A batch claiming 41.0 against amounts summing to 40.0 verified True
+because the claim was never an input. Redesign made the claim an input and the
+residual a public output; the verifier enforces residual == 0.
+
+Deferred: api/v1/verify.py and POST /verify/proof/{batch_id} (no consumer yet).
+Known gap: test_conservation_zk.py SKIPS in CI because pk.key and kzg.srs are
+gitignored. Gate 2 rests partly on local evidence.
+
+Next: Stage 3 (anchoring) not started.

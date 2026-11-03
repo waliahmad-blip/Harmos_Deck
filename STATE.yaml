@@ -7,7 +7,7 @@
 # ============================================================================
 meta:
   version: 4
-  updated: "2026-11-03T00:30:00Z"
+  updated: "2026-11-03T14:40:00Z"
   authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
   lock_status: "unlocked"
   last_writer: "stage1_closeout"
@@ -22,8 +22,8 @@ env_fingerprint:
 position:
   stage: 1
   stage_name: "Real PQC"
-  current_target: "Stage 1 CLOSED at v0.2.1; Stage 2 not started"
-  next_action: "FTS asymmetry, then F22, F26, F27, F33."
+  current_target: "Stage 2 CLOSED at v0.3.0-zk; Stage 3 not started"
+  next_action: "Stage 3 not started. Deferred: ZK API surface (api/v1/verify.py). Known gap: CI cannot run test_conservation_zk.py."
 
 verified_facts:
   gate0:
