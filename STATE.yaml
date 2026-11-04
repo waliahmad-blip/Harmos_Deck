@@ -7,10 +7,10 @@
 # ============================================================================
 meta:
   version: 4
-  updated: "2026-11-03T14:40:00Z"
+  updated: "2026-11-04T00:00:00Z"
   authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
   lock_status: "unlocked"
-  last_writer: "stage1_closeout"
+  last_writer: "stage2_router22"
 
 env_fingerprint:
   project_root: "/data/Omen/AI_Projects/Harmos AI"
@@ -20,10 +20,10 @@ env_fingerprint:
   cryptography_version: "50.0.2"
 
 position:
-  stage: 1
-  stage_name: "Real PQC"
-  current_target: "Stage 2 CLOSED at v0.3.0-zk; Stage 3 not started"
-  next_action: "Stage 3 not started. Deferred: ZK API surface (api/v1/verify.py). Known gap: CI cannot run test_conservation_zk.py."
+  stage: 2
+  stage_name: "ZK Conservation — tagged v0.3.0-zk, evidence INCOMPLETE"
+  current_target: "Router #22 EXISTS (api/v1/verify.py, 5bb044b, 2884 lines) but is WIP: X1 open. build_conservation_circuit.py EXISTS (fb4057c, 588 lines) and reproduces vk_sha256 6756b823...96fd1dc0. provers/__init__.py EXISTS (5bb044b). ezkl_engine.py hardened (8e70fac). conservation.ezkl still ABSENT; conservation.compiled exists untracked. Stage 3 not started."
+  next_action: "1) Resolve X1 — rate limit not enforced in the test app; consultation owed per D25. 2) Dated D-entry for registration in api/v1/router.py, which is not on EDIT(28). 3) Dated D-entries for two divergences: emits conservation.compiled where the Ledger names compiled .ezkl; reproduces the shipped scale-2^8 two-input circuit rather than the specified scale-2^12 three-flow one. 4) Inference battery still RED: ask_repair.py:353/373 and proxy_service.py:565/707/711/874 remain."
 
 verified_facts:
   gate0:
@@ -56,7 +56,16 @@ verified_facts:
     duplicate_signers: {status: "DONE", note: "one PQCSigner (merkle.py:1858); KeyRing.sign delegates. _SigningContext x4 is unrelated DRY, not signer scope."}
     labeled_hmac: {status: "DONE", ref: "87e6d22"}
     migration_0007: {status: "DONE", ref: "11a8bdc"}
-
+  stage2_artifacts:
+    builder: {status: "DONE", ref: "fb4057c", lines: 588, verify_cmd: ".venv/bin/python scripts/build_conservation_circuit.py --check"}
+    ezkl_engine: {status: "HARDENED", ref: "8e70fac", lines: 746, verify_cmd: ". scripts/test_env.sh && .venv/bin/pytest tests/test_conservation_zk.py -q -p no:warnings"}
+    provers_init: {status: "DONE", ref: "5bb044b", lines: 1}
+    router22: {status: "WIP", ref: "5bb044b", lines: 2884, verify_cmd: ". scripts/test_env.sh && .venv/bin/pytest tests/test_verify_router.py -q -p no:warnings", note: "181 passed, 1 failed (X1), 0 skipped"}
+    determinism: {status: "MEASURED", note: "onnx->compiled NOT byte-stable (0984a464 vs 609f4ecf); compiled->vk byte-stable (6756b823 both runs); vk->manifest matches", verify_cmd: ".venv/bin/python scripts/build_conservation_circuit.py --check"}
+  gateway_leg:
+    status: "DONE"
+    ref: "55fc970"
+    verify_cmd: "grep -n HARMOS_INFERENCE_BASE src/harmos/config.py"
 open_threads:
   T02: {id: "T02", item: "Sentinel 20 failing tests", next: "probe_batch.py -> fixes.json -> apply_fixes.py"}
   T03: {id: "T03", item: "Remaining test suites", next: "triage_suite.py per suite"}
@@ -65,8 +74,11 @@ open_threads:
   T14: {id: "T14", item: "Batch-tool RT remediation", next: "Atomic rollbacks, CRLF safety, safe env in probe_batch, T1 create guardrails."}
   T15: {id: "T15", item: "Labeled HMAC for raw SECRET_KEY digests", next: "waitlist.py:211,758; billing.py:554 -> hmac.new with label"}
   T16: {id: "T16", item: "Migration 0007 (citadel_keys + fingerprint, sig columns Text)", next: "Author alembic 0007; verify schema"}
-
+  T17: {id: "T17", item: "X1 rate limit not enforced in test app", next: "D25 consultation owed. Measured: _dynamic_route_limits holds both endpoints under correct keys, limiter.enabled True, limit callable returns configured string, SlowAPIMiddleware added — still 200."}
+  T18: {id: "T18", item: "Router #22 registration in api/v1/router.py", next: "Dated D-entry required: router.py is not on EDIT(28); the Ledger names main.py as the registration point."}
+  T19: {id: "T19", item: "Two Stage 2 divergences", next: "Dated D-entries: emits conservation.compiled where the Ledger names compiled .ezkl; reproduces the shipped scale-2^8 two-input circuit rather than the specified scale-2^12 three-flow one."}
 closed_threads:
+
   C01:
     id: "C01"
     item: "F41 chronicle collection error"

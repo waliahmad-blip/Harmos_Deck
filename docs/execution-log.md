@@ -217,3 +217,28 @@ ruff check src/ -> All checks passed. ruff survived the frozen sync, so the
 F49 fix is proven rather than assumed.
 
 Proof the engine is usable: EZKL.available True, missing ().
+
+## Stage 2 — gateway leg (GW1-GW5) — 2026-11-04
+Files: src/harmos/config.py (EDIT, 147 lines), src/harmos/services/ask_pipeline.py (EDIT, 3081 lines)
+Commit: 55fc970 (2 files, +51/-2)
+Verify: py_compile OK, ruff All checks passed, token scan clean
+Notes: three config slots with no defaults; gateway leg ordered first; _generate_gateway added; dispatch fixed so a non-anthropic leg no longer falls through to OpenAI; fail-closed refusal names the unconfirmed resource.
+
+## Stage 2 — ezkl_engine hardened — 2026-11-04
+Files: src/harmos/provers/ezkl_engine.py (EDIT, 746 lines)
+Commit: 8e70fac (1 file, +729/-26)
+Verify: py_compile OK, ruff clean, token scan clean, tests/test_conservation_zk.py 3 passed
+Notes: manifest-pinned vk/SRS digests before any engine call; verify() returns a typed verdict and never raises; 11-state outcome taxonomy; F50 property preserved (balanced requires verified AND residual == "0"). Rebuild-blocked items documented, not stubbed.
+
+## Stage 2 — reproducible circuit builder (BC1) — 2026-11-04
+Files: scripts/build_conservation_circuit.py (NEW, 588 lines)
+Commit: fb4057c (1 file, +589)
+Verify: py_compile OK, ruff clean, token scan clean, --check reproduced vk_sha256 6756b823...96fd1dc0
+Notes: measured determinism contract — onnx->compiled NOT byte-stable (0984a464 vs 609f4ecf), compiled->vk byte-stable, vk->manifest matches. settings.json validated, never regenerated (carries a timestamp). Divergences recorded: emits conservation.compiled where the Ledger names compiled .ezkl; reproduces the shipped scale-2^8 two-input circuit rather than the specified scale-2^12 three-flow one.
+
+## Stage 2 — Router #22 verify surface (WIP) — 2026-11-04
+Files: src/harmos/api/v1/verify.py (NEW, 2884 lines), src/harmos/provers/__init__.py (NEW, 1 line), tests/test_verify_router.py (NEW, 2302 lines)
+Commit: 5bb044b (3 files, +5187)
+Verify: py_compile OK, ruff clean, token scan clean, pytest 181 passed / 1 failed / 0 skipped
+Notes: POST /verify/proof/{batch_id} and GET /verify/artifacts/{digest}, both slowapi-limited. All 11 engine outcomes mapped; unbalanced_residual is 200 with balanced=false; unknown outcomes fail closed to 500. Artifact route is a digest lookup against a fixed allowlist. Validators anchored; BATCH_ID_RE now requires at least one alphanumeric so ".." is rejected. Config is 11 named slots with no defaults, fail-closed at import.
+OPEN X1: rate limit not enforced in the test app. Measured: _dynamic_route_limits holds both endpoints under the correct keys, limiter.enabled True, limit callable returns the configured string, SlowAPIMiddleware added — still 200. Consultation owed per D25. Router #22 is NOT done: Part 10 requires rate-limited + idempotent + content-addressed; idempotency and content-addressing are proven, the rate limit is not.
