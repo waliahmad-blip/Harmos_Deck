@@ -1765,9 +1765,11 @@ def test_x1_proof_route_returns_429_past_the_limit(
 
     with TestClient(app) as test_client:
         body = body_for_balanced()
-        first = test_client.post(PROOF_PREFIX + "rate-1", json=body)
-        second = test_client.post(PROOF_PREFIX + "rate-2", json=body)
-        third = test_client.post(PROOF_PREFIX + "rate-3", json=body)
+        # slowapi keys on the request URL, so distinct ids each open their own
+        # bucket and the limit never trips.
+        first = test_client.post(PROOF_PREFIX + "rate-limit", json=body)
+        second = test_client.post(PROOF_PREFIX + "rate-limit", json=body)
+        third = test_client.post(PROOF_PREFIX + "rate-limit", json=body)
 
     assert_status(first, 200)
     assert_status(second, 200)
