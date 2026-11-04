@@ -64,6 +64,11 @@ class Settings(BaseSettings):
     ANTHROPIC_DEFAULT_MODEL: str = "claude-3-5-sonnet-20241022"
     ANTHROPIC_HAIKU_MODEL: str = "claude-3-5-haiku-20241022"
     OPENAI_API_KEY: str = ""
+    # Local inference gateway (Part 4.1/4.3): no default, so an unset base
+    # means the leg is absent rather than silently pointing elsewhere.
+    HARMOS_INFERENCE_BASE: str = ""
+    HARMOS_INFERENCE_KEY: str = ""
+    HARMOS_INFERENCE_MODEL: str = ""
     OPENAI_DEFAULT_MODEL: str = "gpt-4o"
 
     # ── Phase 23: Public Proxy Plane (OpenAI-compatible) ──

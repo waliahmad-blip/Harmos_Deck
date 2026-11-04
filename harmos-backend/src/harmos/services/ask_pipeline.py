@@ -751,6 +751,8 @@ def configured_legs() -> List[str]:
     the proxy plane shares this doctrine: an unconfigured provider is
     listed nowhere."""
     legs: List[str] = []
+    if settings.HARMOS_INFERENCE_BASE and settings.HARMOS_INFERENCE_KEY:
+        legs.append("gateway")
     if settings.ANTHROPIC_API_KEY:
         legs.append("anthropic")
     if settings.OPENAI_API_KEY:
@@ -822,6 +824,45 @@ async def _generate_openai(question: str) -> GeneratedAnswer:
         latency_ms=round((time.perf_counter() - start) * 1000.0, 2))
 
 
+async def _generate_gateway(question: str) -> GeneratedAnswer:
+    """Local inference leg. Base and key are config slots with no default,
+    so an unconfigured gateway is absent from configured_legs() instead of
+    silently falling back to a vendor (Part 4.1/4.3)."""
+    import httpx
+    base = settings.HARMOS_INFERENCE_BASE.rstrip("/")
+    payload: Dict[str, Any] = {
+        "max_tokens": 900,
+        "messages": [
+            {"role": "system",
+             "content": ("Answer the user's question directly, completely, "
+                         "and in plain language. No preamble, no "
+                         "disclaimers about being an AI. If you do not "
+                         "know, say exactly that.")},
+            {"role": "user", "content": question},
+        ],
+    }
+    if settings.HARMOS_INFERENCE_MODEL:
+        payload["model"] = settings.HARMOS_INFERENCE_MODEL
+    start = time.perf_counter()
+    async with httpx.AsyncClient(timeout=30.0) as client:
+        resp = await client.post(
+            base + "/chat/completions",
+            headers={"Authorization": "Bearer " + settings.HARMOS_INFERENCE_KEY},
+            json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+    choice = (data.get("choices") or [{}])[0]
+    text = (choice.get("message") or {}).get("content", "")
+    usage = data.get("usage", {}) or {}
+    return GeneratedAnswer(
+        text=text.strip(),
+        model=str(data.get("model") or settings.HARMOS_INFERENCE_MODEL or "gateway"),
+        provider="gateway",
+        prompt_tokens=int(usage.get("prompt_tokens") or 0),
+        completion_tokens=int(usage.get("completion_tokens") or 0),
+        latency_ms=round((time.perf_counter() - start) * 1000.0, 2))
+
+
 async def generate_answer(question: str) -> GeneratedAnswer:
     """Route to the first configured leg; fall through honestly. No leg
     configured → AskUpstreamError(502), and the metrics stream counts it.
@@ -830,12 +871,15 @@ async def generate_answer(question: str) -> GeneratedAnswer:
     if not legs:
         _refuse("upstream-unconfigured")
         raise AskUpstreamError(
-            "no answer model is configured on this gateway — "
-            "set ANTHROPIC_API_KEY or OPENAI_API_KEY",
+            "no answer model is configured — set HARMOS_INFERENCE_BASE "
+            "and HARMOS_INFERENCE_KEY for the local gateway, or an "
+            "explicit cloud key (ANTHROPIC_API_KEY / OPENAI_API_KEY)",
             configured=legs)
     errors: List[str] = []
     for leg in legs:
         try:
+            if leg == "gateway":
+                return await _generate_gateway(question)
             if leg == "anthropic":
                 return await _generate_anthropic(question)
             return await _generate_openai(question)
