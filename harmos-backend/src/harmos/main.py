@@ -23,6 +23,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from harmos.config import settings
 from harmos.database import Base, get_async_engine, get_sync_engine
 from harmos.api.v1.router import api_router
+from harmos.api.v1.verify import router as verify_router
 from harmos.middleware import limiter
 from harmos.services.identity_service import identity_store
 
@@ -112,6 +113,10 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 # ── Mount API Router ─────────────────────────────────────
 app.include_router(api_router)
+# Router #22 mounts OUTSIDE the api_router assembly, per EDIT(28) "register
+# verify router" (D32). Do not move it into api_router: that changes mount
+# topology and is recorded as deliberate in D32 item 4.
+app.include_router(verify_router, prefix="/v1")
 
 
 # ── Health Check ─────────────────────────────────────────
