@@ -1993,7 +1993,7 @@ router = APIRouter(prefix="/verify", tags=["verify"])
         429: {"description": "Rate limited."},
     },
 )
-@limiter.limit(proof_rate_limit)
+@limiter.shared_limit(proof_rate_limit, scope="verify-proof")
 def submit_proof(
     request: Request,
     batch_id: str,
@@ -2058,7 +2058,7 @@ def submit_proof(
         503: {"description": "Artifact bytes drifted from their published digest."},
     },
 )
-@limiter.limit(artifact_rate_limit)
+@limiter.shared_limit(artifact_rate_limit, scope="verify-artifact")
 def get_artifact(
     request: Request,
     digest: str,

@@ -2302,3 +2302,28 @@ def test_submission_model_does_not_decode_the_signature() -> None:
     submission = verify.ProofSubmission(**body_for_balanced())
     assert not hasattr(submission, "decode_signature")
     assert submission.signature == "a" * verify.SIGNATURE_HEX_LEN
+
+
+def test_rate_limit_is_shared_across_distinct_batch_ids(
+    app: FastAPI, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A route-scoped limit must cover distinct batch ids.
+
+    slowapi's default key_style="url" scopes each bucket to the request path, so
+    posting to different ids never trips and the endpoint is effectively
+    unlimited in production (T20). This asserts the scope is the route instead.
+    """
+    patched = verify.SETTINGS.model_copy(update={"rate_limit_proof": "2/minute"})
+    monkeypatch.setattr(verify, "SETTINGS", patched)
+    reset_limiter()
+
+    with TestClient(app) as test_client:
+        body = body_for_balanced()
+        first = test_client.post(PROOF_PREFIX + "scope-a", json=body)
+        second = test_client.post(PROOF_PREFIX + "scope-b", json=body)
+        third = test_client.post(PROOF_PREFIX + "scope-c", json=body)
+
+    assert_status(first, 200)
+    assert_status(second, 200)
+    assert_status(third, 429)
+    reset_limiter()
