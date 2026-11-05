@@ -3212,6 +3212,67 @@ class HarmosSentinelPipeline:
 sentinel_pipeline = HarmosSentinelPipeline()
 
 
+def classify_stale_epochs(
+    rows: list[Mapping[str, Any]],
+    *,
+    now: float,
+    threshold_hours: float = 26.0,
+) -> list[dict[str, Any]]:
+    """Turn candidate anchor rows into SENTINEL alerts for unanchored epochs.
+
+    A row is stale when its status is "pending" and it was submitted more than
+    ``threshold_hours`` ago. Only pending rows qualify: a completed epoch is
+    finished, and a failed submission is a different failure with a different
+    owner, so neither is reported here.
+
+    A row past twice the threshold escalates to CRITICAL. One missed day is a
+    wobble; two means the upgrade path itself is broken.
+    """
+    if isinstance(now, bool) or not isinstance(now, (int, float)):
+        raise SentinelError(f"now must be a number, got {type(now).__name__}")
+    if (
+        isinstance(threshold_hours, bool)
+        or not isinstance(threshold_hours, (int, float))
+        or threshold_hours <= 0
+    ):
+        raise SentinelError(
+            f"threshold_hours must be positive, got {threshold_hours!r}"
+        )
+
+    threshold_s = float(threshold_hours) * 3600.0
+    alerts: list[dict[str, Any]] = []
+    for row in rows:
+        if row["status"] != "pending":
+            continue
+        submitted_at = row["submitted_at"]
+        if isinstance(submitted_at, bool) or not isinstance(
+            submitted_at, (int, float)
+        ):
+            raise SentinelError(
+                f"epoch_day {row['epoch_day']!r} has a non-numeric "
+                f"submitted_at ({type(submitted_at).__name__})"
+            )
+        age_s = float(now) - float(submitted_at)
+        if age_s <= threshold_s:
+            continue
+        alerts.append(
+            {
+                "epoch_day": row["epoch_day"],
+                "anchor_id": row["anchor_id"],
+                "merkle_root": row["merkle_root"],
+                "age_hours": round(age_s / 3600.0, 1),
+                "severity": (
+                    AnomalySeverity.CRITICAL.value
+                    if age_s > 2.0 * threshold_s
+                    else AnomalySeverity.HIGH.value
+                ),
+            }
+        )
+
+    alerts.sort(key=lambda alert: (-alert["age_hours"], alert["epoch_day"]))
+    return alerts
+
+
 __all__: Final = (
     "AnomalyCategory",
     "AnomalySeverity",
@@ -3223,6 +3284,7 @@ __all__: Final = (
     "ByzantineViolationEvent",
     "CircuitBreaker",
     "CircuitBreakerStatusReport",
+    "classify_stale_epochs",
     "ContainmentAction",
     "ContainmentActiveError",
     "ContainmentController",
