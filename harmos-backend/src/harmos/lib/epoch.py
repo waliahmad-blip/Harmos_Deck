@@ -1,0 +1,401 @@
+"""RFC 6962-shaped Merkle roots over receipt digests, plus inclusion paths.
+
+Each day's receipts are hashed to 32-byte digests and folded into a single epoch
+root; that root is the only value committed outside this system, and an inclusion
+path is how one receipt proves it belongs to it. Leaves and interior nodes are
+domain-separated with 0x00 and 0x01 prefixes so that a leaf hash can never be
+replayed as a node hash. Every function here is pure: same arguments, same bytes,
+no I/O, no environment, no clock.
+
+Leaves are ordered by sorted digest value, not by arrival. Receipt rows come back
+from SQLite in whatever order the query planner chooses, so a root that depended
+on iteration order would differ between two runs over identical data and could
+not be re-derived by anyone checking the commitment. Sorting makes the root a
+function of the set rather than of the traversal.
+
+An epoch with no receipts deliberately has no root. Raising is the honest
+behaviour: committing an empty epoch would anchor nothing while looking as though
+it anchored something.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+from collections.abc import Iterable, Sequence
+
+__all__ = [
+    "DIGEST_BYTES",
+    "DIGEST_HEX_LEN",
+    "DigestFormatError",
+    "DigestHexError",
+    "DigestLengthError",
+    "DigestNotInEpochError",
+    "DigestTypeError",
+    "DuplicateDigestError",
+    "EmptyEpochError",
+    "EpochError",
+    "InclusionPathError",
+    "LeafCountError",
+    "epoch_root",
+    "epoch_root_bytes",
+    "inclusion_path",
+    "leaf_hash",
+    "node_hash",
+    "normalise_digest",
+    "normalize_digests",
+    "root_from_path",
+    "verify_inclusion",
+]
+
+DIGEST_BYTES = 32
+DIGEST_HEX_LEN = 64
+
+_LEAF_PREFIX = b"\x00"
+_NODE_PREFIX = b"\x01"
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+
+# --------------------------------------------------------------------------
+# Failures
+# --------------------------------------------------------------------------
+
+
+class EpochError(Exception):
+    """Base class for every rejection this module can raise."""
+
+
+class EmptyEpochError(EpochError, ValueError):
+    """An epoch with no receipts has nothing to anchor and gets no root."""
+
+
+class DigestFormatError(EpochError, ValueError):
+    """A digest, or an element of a digest collection, has the wrong shape."""
+
+
+class DigestLengthError(DigestFormatError):
+    """A digest has the wrong number of bytes or hexadecimal characters."""
+
+
+class DigestHexError(DigestFormatError):
+    """A string digest contains characters outside the hexadecimal alphabet."""
+
+
+class DigestTypeError(DigestFormatError, TypeError):
+    """A digest is neither a hexadecimal string nor a bytes-like object."""
+
+
+class DuplicateDigestError(EpochError, ValueError):
+    """The same digest appeared more than once in one epoch."""
+
+
+class InclusionPathError(EpochError, ValueError):
+    """An inclusion path does not have the length the tree shape requires."""
+
+
+class LeafCountError(EpochError, ValueError):
+    """leaf_count is not at least one, or index falls outside it."""
+
+
+class DigestNotInEpochError(EpochError, ValueError):
+    """The digest being proved is not a member of the supplied epoch."""
+
+
+# --------------------------------------------------------------------------
+# Boundary validation
+# --------------------------------------------------------------------------
+
+
+def normalise_digest(value: str | bytes | bytearray | memoryview) -> bytes:
+    """Return one digest as exactly 32 raw bytes.
+
+    A string must be 64 hexadecimal characters in either case; a buffer must
+    already be 32 bytes. A wrong-length string fails on length before its
+    characters are inspected, so a truncated digest is never misreported as a
+    hex problem, and a right-length string with a stray character fails loudly
+    rather than being half-parsed.
+    """
+    if isinstance(value, str):
+        if len(value) != DIGEST_HEX_LEN:
+            raise DigestLengthError(
+                f"hex digest must be {DIGEST_HEX_LEN} characters, "
+                f"got {len(value)}"
+            )
+        offenders = sorted({char for char in value if char not in _HEX_DIGITS})
+        if offenders:
+            raise DigestHexError(
+                f"digest contains non-hexadecimal characters {offenders[:4]!r}"
+            )
+        return bytes.fromhex(value)
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        raw = bytes(value)
+        if len(raw) != DIGEST_BYTES:
+            raise DigestLengthError(
+                f"raw digest must be {DIGEST_BYTES} bytes, got {len(raw)}"
+            )
+        return raw
+    raise DigestTypeError(
+        f"digest must be str or bytes-like, got {type(value).__name__}"
+    )
+
+
+def normalize_digests(
+    values: Iterable[str | bytes], allow_duplicates: bool = False
+) -> list[bytes]:
+    """Validate, sort and de-duplicate a collection of digests.
+
+    The result is ordered by raw byte value, so it depends only on which digests
+    were supplied. A single string or buffer is rejected instead of being
+    iterated element by element, and a one-shot generator is consumed exactly
+    once. Duplicates raise unless allow_duplicates is True, because two receipts
+    sharing a digest means something upstream is broken and an anchor should
+    refuse rather than silently absorb it.
+    """
+    if isinstance(values, (str, bytes, bytearray, memoryview)):
+        raise DigestTypeError(
+            "expected a collection of digests, got a single "
+            f"{type(values).__name__}"
+        )
+    try:
+        supplied = list(values)
+    except TypeError as exc:
+        raise DigestTypeError(
+            f"expected an iterable of digests, got {type(values).__name__}"
+        ) from exc
+
+    digests = [normalise_digest(value) for value in supplied]
+    digests.sort()
+    if not allow_duplicates:
+        for previous, current in zip(digests, digests[1:]):
+            if previous == current:
+                raise DuplicateDigestError(
+                    f"duplicate digest {current.hex()} appears more than once"
+                )
+    return digests
+
+
+# --------------------------------------------------------------------------
+# Hashes
+# --------------------------------------------------------------------------
+
+
+def _leaf_hash(digest: bytes) -> bytes:
+    return hashlib.sha256(_LEAF_PREFIX + digest).digest()
+
+
+def _node_hash(left: bytes, right: bytes) -> bytes:
+    return hashlib.sha256(_NODE_PREFIX + left + right).digest()
+
+
+def leaf_hash(digest: bytes) -> bytes:
+    """RFC 6962 leaf hash: SHA256(0x00 || digest).
+
+    The 0x00 prefix is what stops a leaf from ever being replayed as an interior
+    node. Rejects a digest that is not 32 bytes with DigestLengthError.
+    """
+    return _leaf_hash(normalise_digest(digest))
+
+
+def node_hash(left: bytes, right: bytes) -> bytes:
+    """RFC 6962 interior node hash: SHA256(0x01 || left || right).
+
+    Both arguments must be 32-byte hashes; anything else raises DigestLengthError.
+    """
+    return _node_hash(normalise_digest(left), normalise_digest(right))
+
+
+# --------------------------------------------------------------------------
+# Tree shape
+# --------------------------------------------------------------------------
+
+
+def _split(count: int) -> int:
+    """Largest power of two strictly less than count. Only called with count > 1."""
+    return 1 << ((count - 1).bit_length() - 1)
+
+
+def _subtree_root(leaves: Sequence[bytes], lo: int, hi: int) -> bytes:
+    count = hi - lo
+    if count == 1:
+        return _leaf_hash(leaves[lo])
+    split = _split(count)
+    return _node_hash(
+        _subtree_root(leaves, lo, lo + split),
+        _subtree_root(leaves, lo + split, hi),
+    )
+
+
+def _subtree_path(leaves: Sequence[bytes], lo: int, hi: int, index: int) -> list[bytes]:
+    count = hi - lo
+    if count == 1:
+        return []
+    split = _split(count)
+    mid = lo + split
+    if index < mid:
+        return _subtree_path(leaves, lo, mid, index) + [_subtree_root(leaves, mid, hi)]
+    return _subtree_path(leaves, mid, hi, index) + [_subtree_root(leaves, lo, mid)]
+
+
+def _path_length(index: int, leaf_count: int) -> int:
+    """Sibling count between one leaf and the root, from the split rule alone."""
+    depth = 0
+    while leaf_count > 1:
+        split = _split(leaf_count)
+        if index < split:
+            leaf_count = split
+        else:
+            index -= split
+            leaf_count -= split
+        depth += 1
+    return depth
+
+
+def _check_position(index: int, leaf_count: int) -> None:
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise LeafCountError(f"index must be an int, got {type(index).__name__}")
+    if isinstance(leaf_count, bool) or not isinstance(leaf_count, int):
+        raise LeafCountError(
+            f"leaf_count must be an int, got {type(leaf_count).__name__}"
+        )
+    if leaf_count < 1:
+        raise LeafCountError(f"leaf_count must be at least 1, got {leaf_count}")
+    if index < 0 or index >= leaf_count:
+        raise LeafCountError(
+            f"index {index} is outside 0..{leaf_count - 1}"
+        )
+
+
+def _normalise_path(path: Iterable[str]) -> list[bytes]:
+    if isinstance(path, (str, bytes, bytearray, memoryview)):
+        raise InclusionPathError(
+            f"path must be a collection of hashes, got a single "
+            f"{type(path).__name__}"
+        )
+    try:
+        elements = list(path)
+    except TypeError as exc:
+        raise InclusionPathError(
+            f"path must be iterable, got {type(path).__name__}"
+        ) from exc
+    return [normalise_digest(element) for element in elements]
+
+
+# --------------------------------------------------------------------------
+# Roots
+# --------------------------------------------------------------------------
+
+
+def epoch_root_bytes(
+    digests: Iterable[str | bytes], allow_duplicates: bool = False
+) -> bytes:
+    """Fold one epoch's receipts into a single 32-byte root.
+
+    Raises EmptyEpochError when no receipts are supplied, DuplicateDigestError
+    when a digest repeats and allow_duplicates is False, and the DigestFormatError
+    family when an element is malformed.
+    """
+    leaves = normalize_digests(digests, allow_duplicates=allow_duplicates)
+    if not leaves:
+        raise EmptyEpochError("epoch contains 0 receipts and has no root")
+    return _subtree_root(leaves, 0, len(leaves))
+
+
+def epoch_root(digests: Iterable[str | bytes], allow_duplicates: bool = False) -> str:
+    """The epoch root as 64 lowercase hexadecimal characters."""
+    return epoch_root_bytes(digests, allow_duplicates=allow_duplicates).hex()
+
+
+# --------------------------------------------------------------------------
+# Inclusion
+# --------------------------------------------------------------------------
+
+
+def inclusion_path(digests: Iterable[str | bytes], digest: str | bytes) -> list[str]:
+    """Sibling hashes proving one digest belongs to this epoch, deepest first.
+
+    The path carries no left/right flags. Orientation is re-derived by the
+    verifier from index and leaf_count, so a party who rewrites the wire format
+    cannot flip a branch without changing the root. Raises
+    DigestNotInEpochError when the digest is absent, EmptyEpochError when there
+    are no receipts, and DuplicateDigestError when the epoch is ambiguous.
+    """
+    leaves = normalize_digests(digests)
+    if not leaves:
+        raise EmptyEpochError("epoch contains 0 receipts and has no path")
+    target = normalise_digest(digest)
+    try:
+        index = leaves.index(target)
+    except ValueError as exc:
+        raise DigestNotInEpochError(
+            f"digest {target.hex()} is not in this epoch"
+        ) from exc
+    return [sibling.hex() for sibling in _subtree_path(leaves, 0, len(leaves), index)]
+
+
+def root_from_path(
+    digest: str | bytes,
+    index: int,
+    leaf_count: int,
+    path: Iterable[str],
+) -> str:
+    """Recompute an epoch root from one digest, its position and its path.
+
+    The strict sibling of verify_inclusion: it raises LeafCountError for a
+    non-positive leaf_count or an out-of-range index, InclusionPathError when the
+    path length does not match what the tree shape requires, and the
+    DigestFormatError family for malformed digests or path elements.
+    """
+    leaf = normalise_digest(digest)
+    _check_position(index, leaf_count)
+    siblings = _normalise_path(path)
+    expected = _path_length(index, leaf_count)
+    if len(siblings) != expected:
+        raise InclusionPathError(
+            f"index {index} of {leaf_count} leaves needs {expected} path "
+            f"elements, got {len(siblings)}"
+        )
+
+    directions: list[bool] = []
+    cursor_index = index
+    cursor_count = leaf_count
+    while cursor_count > 1:
+        split = _split(cursor_count)
+        went_left = cursor_index < split
+        directions.append(went_left)
+        if went_left:
+            cursor_count = split
+        else:
+            cursor_index -= split
+            cursor_count -= split
+
+    current = _leaf_hash(leaf)
+    for sibling, went_left in zip(siblings, reversed(directions)):
+        if went_left:
+            current = _node_hash(current, sibling)
+        else:
+            current = _node_hash(sibling, current)
+    return current.hex()
+
+
+def verify_inclusion(
+    digest: str | bytes,
+    index: int,
+    leaf_count: int,
+    path: Iterable[str],
+    root: str | bytes,
+) -> bool:
+    """Report whether one digest is included in the tree that produced `root`.
+
+    Never raises. A malformed digest, a path of the wrong length for the given
+    index and leaf_count, an out-of-range index or a non-positive leaf_count all
+    return False, so a hostile caller receives a rejection rather than a
+    traceback. Comparison uses hmac.compare_digest and the path length is derived
+    from the tree shape, so a missing or padded element is refused rather than
+    tolerated.
+    """
+    try:
+        computed = root_from_path(digest, index, leaf_count, path)
+        expected = normalise_digest(root).hex()
+    except Exception:  # noqa: BLE001 - returning False is the documented contract
+        return False
+    return hmac.compare_digest(computed, expected)
