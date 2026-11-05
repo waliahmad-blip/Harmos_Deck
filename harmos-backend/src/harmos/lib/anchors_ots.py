@@ -136,6 +136,7 @@ class CalendarVerdict:
     url: str
     accepted: bool
     error: str | None = None
+    proof: bytes | None = None
 
 
 @dataclass
@@ -475,6 +476,7 @@ def submit_root(
     for url in urls:
         accepted = False
         failure: str | None = None
+        accepted_candidate: bytes | None = None
         for _ in range(attempts):
             try:
                 candidate = _submit_to_calendar(url, root, urls, float(timeout))
@@ -486,11 +488,17 @@ def submit_root(
                 continue
             accepted = True
             failure = None
+            accepted_candidate = candidate
             if accepted_proof is None:
                 accepted_proof = candidate
             break
         verdicts.append(
-            CalendarVerdict(url=url, accepted=accepted, error=failure)
+            CalendarVerdict(
+                url=url,
+                accepted=accepted,
+                error=failure,
+                proof=accepted_candidate,
+            )
         )
 
     if accepted_proof is None:

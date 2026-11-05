@@ -1597,3 +1597,25 @@ def test_check_anchors_threshold_override_shortens_window(check_anchors_settings
         ["--now", str(now), "--threshold-hours", "1.0", "--json"]
     )
     assert code == 3
+
+def test_anchor_epoch_writes_one_proof_row_per_accepting_calendar(
+    monkeypatch, anchor_script_settings
+):
+    hashes = _anchor_receipt_hashes(3, "two-calendars")
+    payload = _pending_ots_proof(bytes.fromhex(_expected_anchor_root(hashes)))
+    _insert_anchor_receipts(anchor_script_settings, _ANCHOR_DAY, hashes)
+    with _FakeCalendarServer(payload=payload) as first, _FakeCalendarServer(
+        payload=payload
+    ) as second:
+        _script_ots_env(monkeypatch, first.url, second.url)
+        code = anchor_script.main(["--epoch-day", _ANCHOR_DAY])
+    assert code == 0
+    anchors, proofs = _fetch_anchor_rows(anchor_script_settings)
+    assert len(anchors) == 1
+    assert len(proofs) == 2
+    assert {row["calendar_url"] for row in proofs} == {first.url, second.url}
+    for row in proofs:
+        assert (
+            row["proof_sha256"]
+            == hashlib.sha256(row["proof_bytes"]).hexdigest()
+        )

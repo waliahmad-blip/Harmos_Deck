@@ -497,27 +497,32 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                         "created_at": now,
                     },
                 )
-                first_accepted = next(iter(accepted))
-                proof_bytes = submission.proof
-                proof_id = secrets.token_hex(20)
-                conn.execute(
-                    sa.text(proof_insert),
-                    {
-                        "proof_id": proof_id,
-                        "anchor_id": anchor_id,
-                        "calendar_url": first_accepted.url,
-                        "proof_format": "ots-detached",
-                        "proof_bytes": proof_bytes,
-                        "proof_sha256": hashlib.sha256(proof_bytes).hexdigest(),
-                        "proof_bytes_len": len(proof_bytes),
-                        # Observed from the stored proof at upgrade time; a count
-                        # written here that nothing measured is a claim, not a
-                        # reading.
-                        "pending_attestations": 0,
-                        "received_at": now,
-                        "created_at": now,
-                    },
-                )
+                # One row per accepting calendar. anchor_proofs is UNIQUE(anchor_id,
+                # calendar_url), so the schema is shaped for this; storing only the
+                # first proof would protect against a calendar being down, not
+                # against one being wrong later.
+                for verdict in accepted:
+                    proof_bytes = verdict.proof
+                    if not proof_bytes:
+                        continue
+                    conn.execute(
+                        sa.text(proof_insert),
+                        {
+                            "proof_id": secrets.token_hex(20),
+                            "anchor_id": anchor_id,
+                            "calendar_url": verdict.url,
+                            "proof_format": "ots-detached",
+                            "proof_bytes": proof_bytes,
+                            "proof_sha256": hashlib.sha256(proof_bytes).hexdigest(),
+                            "proof_bytes_len": len(proof_bytes),
+                            # Observed from the stored proof at upgrade time; a
+                            # count written here that nothing measured is a
+                            # claim, not a reading.
+                            "pending_attestations": 0,
+                            "received_at": now,
+                            "created_at": now,
+                        },
+                    )
         except sa.exc.SQLAlchemyError as exc:
             detail = _redact(
                 str(exc), resolved_url, settings.DATABASE_URL_SYNC
