@@ -49,11 +49,14 @@ def upgrade():
     op.create_index("ix_epoch_anchors_epoch_day", "epoch_anchors", ["epoch_day"], unique=False)
     op.create_index("ix_epoch_anchors_status", "epoch_anchors", ["status", "submitted_at"], unique=False)
 
-    # Foreign keys are inert unless every connection sets PRAGMA foreign_keys=ON, and the application does not currently do that.
-    # Therefore:
-    # - declare the FK in the schema anyway, because it documents intent and will enforce itself once the pragma listener exists;
-    # - never rely on the FK to reject a write in application code;
-    # - add a comment in the file saying exactly this, so nobody later mistakes the declared FK for an active constraint.
+    # The FK below is enforced. harmos.database binds PRAGMA foreign_keys=ON to the connect
+    # event of every engine it builds, and scripts/anchor_epoch.py -- the only writer of
+    # anchor_proofs -- builds through that factory. Guarded by
+    # test_orphan_anchor_proof_is_refused_by_the_database.
+    #
+    # It is still no substitute for a check in application code: the pragma is per
+    # connection, so any future tool that opens its own sqlite3 handle is inert again
+    # unless it asks for enforcement.
     op.create_table(
         "anchor_proofs",
         sa.Column("id", sa.Integer(), primary_key=True, autoincrement=True, nullable=False),

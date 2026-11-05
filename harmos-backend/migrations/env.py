@@ -33,9 +33,20 @@ def run_migrations_offline() -> None:
 def run_migrations_online() -> None:
     connectable = engine_from_config(config.get_section(config.config_ini_section, {}), prefix="sqlalchemy.", poolclass=pool.NullPool)
     with connectable.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            # This module imports harmos.database, so the FK pragma would arrive with any
+            # engine routed through its factory — and batch_alter_table drops and recreates
+            # tables, which FK enforcement breaks mid-rebuild. Stated here rather than left
+            # to chance. Must precede context.configure: the pragma no-ops inside a transaction.
+            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()
+        # begin_transaction() is a no-op for SQLite ("assume non-transactional DDL"), so
+        # the version stamp lands in an implicit transaction that connection.close() throws
+        # away: the tables appear, alembic_version stays empty, and a later upgrade replays
+        # from 0001. Committing here is what makes `alembic upgrade head` build a database.
+        connection.commit()
 
 
 if context.is_offline_mode():

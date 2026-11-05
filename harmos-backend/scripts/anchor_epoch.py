@@ -41,6 +41,7 @@ from collections.abc import Mapping
 import sqlalchemy as sa
 
 from harmos.config import Settings
+from harmos.database import engine_for
 from harmos.lib.epoch import (
     epoch_root,
     inclusion_path,
@@ -208,12 +209,10 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
         return code, payload
 
     settings = Settings()
-    resolved_url = (
-        f"sqlite:///{settings.SQLITE_PATH}"
-        if settings.USE_SQLITE
-        else settings.DATABASE_URL_SYNC
-    )
-    engine = sa.create_engine(resolved_url, future=True)
+    # Built through harmos.database so the connection carries the SQLite pragmas. A bare
+    # sa.create_engine here runs with foreign keys off, which is how an anchor_proofs
+    # orphan became writable in the first place.
+    engine = engine_for(settings)
     try:
         receipt_sql = sa.text(
             "SELECT receipt_id, receipt_hash FROM ask_receipts "

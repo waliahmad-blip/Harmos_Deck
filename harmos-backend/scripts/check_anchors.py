@@ -38,6 +38,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import sqlalchemy as sa
 
 from harmos.config import Settings
+from harmos.database import engine_for
 from harmos.services.sentinel_service import AnomalySeverity, classify_stale_epochs
 
 logger = logging.getLogger("harmos.scripts.check_anchors")
@@ -145,8 +146,8 @@ def _settings_failure_slots(exc: BaseException) -> List[str]:
     return slots
 
 
-def _fetch_stale_candidates(database_url: str, cutoff: float) -> List[Dict[str, Any]]:
-    engine = sa.create_engine(database_url, future=True)
+def _fetch_stale_candidates(settings: Settings, cutoff: float) -> List[Dict[str, Any]]:
+    engine = engine_for(settings)
     try:
         with engine.connect() as connection:
             rows = connection.execute(_STALE_CANDIDATES_SQL, {"cutoff": cutoff})
@@ -264,7 +265,7 @@ def _run(args: argparse.Namespace) -> Tuple[int, Optional[Dict[str, Any]]]:
     cutoff = now - threshold_hours * 3600.0
 
     try:
-        candidate_rows = _fetch_stale_candidates(database_url, cutoff)
+        candidate_rows = _fetch_stale_candidates(settings, cutoff)
     except (sa.exc.SQLAlchemyError, OSError) as exc:
         _log_failure_with_traceback(
             "database error reading epoch_anchors", exc, (database_url,)

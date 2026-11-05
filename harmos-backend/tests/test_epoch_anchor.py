@@ -18,13 +18,17 @@ network, no environment.
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import itertools
 import json
+import os
 import random
 import re
 import socket
+import sqlite3
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,6 +36,8 @@ from typing import Any, Iterator
 
 import pytest
 import sqlalchemy as sa
+from alembic import command
+from alembic.config import Config
 from opentimestamps.core.notary import (
     BitcoinBlockHeaderAttestation,
     PendingAttestation,
@@ -39,6 +45,7 @@ from opentimestamps.core.notary import (
 from opentimestamps.core.serialize import BytesSerializationContext
 from opentimestamps.core.timestamp import Timestamp
 
+from harmos.database import engine_for
 from harmos.lib import anchors_ots as ots
 from harmos.lib import epoch, merkle
 from harmos.services.sentinel_service import (
@@ -984,7 +991,14 @@ class _AnchorScriptSettings:
     def __init__(self, sqlite_path: str) -> None:
         self.USE_SQLITE = True
         self.SQLITE_PATH = sqlite_path
+        self.DATABASE_URL = f"sqlite+aiosqlite:///{sqlite_path}"
         self.DATABASE_URL_SYNC = f"sqlite:///{sqlite_path}"
+        # The engine contract in harmos.database reads all seven fields on both branches.
+        # Supplying three of them turned every script test into an AttributeError that
+        # looked like a regression in the script itself.
+        self.DB_ECHO = False
+        self.DB_POOL_SIZE = 5
+        self.DB_MAX_OVERFLOW = 10
 
 
 @pytest.fixture()
@@ -1619,3 +1633,200 @@ def test_anchor_epoch_writes_one_proof_row_per_accepting_calendar(
             row["proof_sha256"]
             == hashlib.sha256(row["proof_bytes"]).hexdigest()
         )
+
+# ---------------------------------------------------------------------------
+# Stage 4 — SQLite foreign keys are enforced, not merely declared
+# ---------------------------------------------------------------------------
+#
+# 0014 declares anchor_proofs.anchor_id -> epoch_anchors.anchor_id. SQLite ignores that
+# on any connection that never asks for enforcement, so the declaration alone was worth
+# nothing. These tests exist to keep it worth something.
+
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+_INSERT_ANCHOR = sa.text(
+    "INSERT INTO epoch_anchors ("
+    " anchor_id, epoch_day, merkle_root, root_domain, receipt_count,"
+    " leaf_set_digest, calendar_urls, status, submitted_at, created_at"
+    ") VALUES ("
+    " :anchor_id, :epoch_day, :merkle_root, :root_domain, :receipt_count,"
+    " :leaf_set_digest, :calendar_urls, :status, :submitted_at, :created_at"
+    ")"
+)
+
+_INSERT_PROOF = sa.text(
+    "INSERT INTO anchor_proofs ("
+    " proof_id, anchor_id, calendar_url, proof_format, proof_bytes,"
+    " proof_sha256, proof_bytes_len, pending_attestations, received_at, created_at"
+    ") VALUES ("
+    " :proof_id, :anchor_id, :calendar_url, :proof_format, :proof_bytes,"
+    " :proof_sha256, :proof_bytes_len, :pending_attestations, :received_at, :created_at"
+    ")"
+)
+
+
+@contextmanager
+def _temporary_env(name: str, value: str) -> Iterator[None]:
+    previous = os.environ.get(name)
+    os.environ[name] = value
+    try:
+        yield
+    finally:
+        if previous is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = previous
+
+
+@pytest.fixture(scope="module")
+def migrated_database(tmp_path_factory) -> Path:
+    """A database built by the shipped migration chain, once per module.
+
+    The constraint under test is written by 0014, so the schema has to be the one 0014
+    produces. A sa.Table replica would enforce whatever DDL the test author typed and say
+    nothing about what ships.
+    """
+    db_path = tmp_path_factory.mktemp("fk_enforcement") / "migrated.db"
+    config = Config()
+    config.set_main_option("script_location", str(_BACKEND_ROOT / "migrations"))
+    config.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
+    with _temporary_env("HARMOS_DB_URL", f"sqlite:///{db_path}"):
+        command.upgrade(config, "head")
+    return db_path
+
+
+def _app_engine(db_path: Path) -> sa.Engine:
+    """The engine the cron writer builds, not a convenient stand-in."""
+    return engine_for(_AnchorScriptSettings(str(db_path)))
+
+
+def _anchor_values(anchor_id: str, epoch_day: int) -> dict[str, Any]:
+    return {
+        "anchor_id": anchor_id,
+        "epoch_day": epoch_day,
+        "merkle_root": "0" * 64,
+        "root_domain": "harmos/epoch/v1",
+        "receipt_count": 1,
+        "leaf_set_digest": "1" * 64,
+        "calendar_urls": '["https://alice.btc.calendar.example"]',
+        "status": "pending",
+        "submitted_at": 1783123200.0,
+        "created_at": 1783123200.0,
+    }
+
+
+def _proof_values(proof_id: str, anchor_id: str, calendar_url: str) -> dict[str, Any]:
+    payload = b"\x00fk-enforcement-payload"
+    return {
+        "proof_id": proof_id,
+        "anchor_id": anchor_id,
+        "calendar_url": calendar_url,
+        "proof_format": "ots-pending",
+        "proof_bytes": payload,
+        "proof_sha256": hashlib.sha256(payload).hexdigest(),
+        "proof_bytes_len": len(payload),
+        "pending_attestations": 2,
+        "received_at": 1783123200.0,
+        "created_at": 1783123200.0,
+    }
+
+
+def test_foreign_key_pragma_is_on_for_every_connection(migrated_database: Path) -> None:
+    engine = _app_engine(migrated_database)
+    try:
+        with engine.connect() as first:
+            assert first.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+        with engine.connect() as second:
+            # The pragma is per connection. A listener that fires once is the same bug
+            # wearing a different coat, so the second connection is asserted too.
+            assert second.exec_driver_sql("PRAGMA foreign_keys").scalar() == 1
+    finally:
+        engine.dispose()
+
+
+def test_anchor_proof_with_a_real_parent_is_accepted(migrated_database: Path) -> None:
+    engine = _app_engine(migrated_database)
+    anchor_id = "anc-control-0001"
+    try:
+        with engine.begin() as conn:
+            conn.execute(_INSERT_ANCHOR, _anchor_values(anchor_id, 20260704))
+            conn.execute(
+                _INSERT_PROOF,
+                _proof_values(
+                    "prf-control-0001", anchor_id, "https://alice.example/accepted"
+                ),
+            )
+            stored = conn.execute(
+                sa.text("SELECT COUNT(*) FROM anchor_proofs WHERE anchor_id = :a"),
+                {"a": anchor_id},
+            ).scalar()
+        assert stored == 1
+    finally:
+        engine.dispose()
+
+
+def test_orphan_anchor_proof_is_refused_by_the_database(
+    migrated_database: Path,
+) -> None:
+    engine = _app_engine(migrated_database)
+    try:
+        with pytest.raises(sa.exc.IntegrityError) as excinfo:
+            with engine.begin() as conn:
+                conn.execute(
+                    _INSERT_PROOF,
+                    _proof_values(
+                        "prf-orphan-0001",
+                        "anc-never-inserted",
+                        "https://alice.example/orphan",
+                    ),
+                )
+        # Every other 0014 constraint is satisfied, so the FK is the only thing that can
+        # have fired. The type alone would not prove that: NOT NULL raises the same one.
+        assert isinstance(excinfo.value.orig, sqlite3.IntegrityError)
+        assert "FOREIGN KEY constraint failed" in str(excinfo.value.orig)
+    finally:
+        engine.dispose()
+
+
+_ENGINE_FACTORIES = frozenset({"create_engine", "create_async_engine"})
+
+
+def _engine_factory_called(func: ast.expr) -> str | None:
+    """The factory name behind a call, for both `create_engine(...)` and `sa.create_engine(...)`.
+
+    The bare-name form is what a new script reaches for after `from sqlalchemy import
+    create_engine`, and an attribute-only match steps straight past it.
+    """
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return None
+
+
+def test_no_module_builds_an_engine_outside_database() -> None:
+    """A bare create_engine anywhere else silently loses the foreign key pragma."""
+    factory = _BACKEND_ROOT / "src" / "harmos" / "database.py"
+    offenders: list[str] = []
+    scanned = 0
+    for root in (_BACKEND_ROOT / "src", _BACKEND_ROOT / "scripts"):
+        for path in sorted(root.rglob("*.py")):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            calls = [
+                node
+                for node in ast.walk(tree)
+                if isinstance(node, ast.Call)
+                and _engine_factory_called(node.func) in _ENGINE_FACTORIES
+            ]
+            if path == factory:
+                # Where those calls belong. Finding them here is also the proof that the
+                # walk can see them at all: a scan that matches nothing reports a clean
+                # tree no matter what the tree contains.
+                assert calls, "scanner found no engine construction in the factory itself"
+                continue
+            scanned += 1
+            offenders.extend(
+                f"{path.relative_to(_BACKEND_ROOT)}:{node.lineno}" for node in calls
+            )
+    assert scanned > 0
+    assert offenders == []
