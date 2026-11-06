@@ -1,7 +1,8 @@
 # THREAT_MODEL
 
-Revision: 2026-11-06 · describes commit a7b001e. Row IDs are stable; a removed
-assumption is retired in place rather than renumbered.
+Revision: 2026-11-06. Row IDs are stable; a removed assumption is retired in
+place rather than renumbered. The authoritative version is the one in git —
+`git log -1 -- THREAT_MODEL.md` names the commit that last changed it.
 
 Every row below names an assumption this system actually rests on and the test that proves it still holds. A row marked `TESTED` cites a real test node; `PARTIAL` means a test covers part of the claim and the row says which part is uncovered; `OPEN` means no test exists and the assumption is upheld by review alone.
 
