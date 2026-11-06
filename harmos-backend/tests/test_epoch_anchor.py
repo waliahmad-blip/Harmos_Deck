@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import importlib
 import itertools
 import json
 import os
@@ -1830,3 +1831,115 @@ def test_no_module_builds_an_engine_outside_database() -> None:
             )
     assert scanned > 0
     assert offenders == []
+
+# ---------------------------------------------------------------------------
+# Stage 4 — the threat model is executable, not a document
+# ---------------------------------------------------------------------------
+#
+# THREAT_MODEL.md names an assumption per row and the test that holds it up. These
+# three gates keep that true: the migration chain really builds, the verifier really
+# imports nothing from us, and every cited node id really resolves.
+
+_MIGRATION_HEAD = "0014_anchors_proofs"
+
+
+def test_fresh_migration_chain_builds_and_stamps_head(migrated_database: Path) -> None:
+    connection = sqlite3.connect(migrated_database)
+    try:
+        stamps = connection.execute("SELECT version_num FROM alembic_version").fetchall()
+        tables = connection.execute(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type='table'"
+        ).fetchone()[0]
+        orphans = connection.execute("PRAGMA foreign_key_check").fetchall()
+    finally:
+        connection.close()
+
+    # The stamp is the part a rolled-back run never leaves behind. DDL autocommits on
+    # pysqlite, the version INSERT does not, so an unstamped database looks half-built
+    # and replays from 0001 on the next upgrade.
+    assert stamps == [(_MIGRATION_HEAD,)]
+    assert tables > 70
+    assert orphans == []
+
+
+def test_verifier_scripts_import_nothing_from_harmos() -> None:
+    verifiers = [
+        _BACKEND_ROOT / "scripts" / "verify_receipt_signature.py",
+        _BACKEND_ROOT / "scripts" / "verify_conservation_proof.py",
+    ]
+    leaked: list[str] = []
+    for path in verifiers:
+        assert path.is_file(), f"{path.name} is missing"
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                leaked.extend(
+                    f"{path.name}:{node.lineno} import {alias.name}"
+                    for alias in node.names
+                    if alias.name.split(".")[0] == "harmos"
+                )
+            elif isinstance(node, ast.ImportFrom):
+                module = node.module or ""
+                if module.split(".")[0] == "harmos":
+                    leaked.append(f"{path.name}:{node.lineno} from {module}")
+
+    # Independence is the whole argument. A verdict produced by our own routines says
+    # only that our routines agree with themselves.
+    assert leaked == []
+
+
+_THREAT_DOCUMENT = _BACKEND_ROOT / "THREAT_MODEL.md"
+_THREAT_STATUSES = frozenset({"TESTED", "PARTIAL", "OPEN"})
+
+
+def _threat_rows() -> list[list[str]]:
+    rows: list[list[str]] = []
+    for line in _THREAT_DOCUMENT.read_text(encoding="utf-8").splitlines():
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and re.fullmatch(r"T\d+", cells[0]):
+            rows.append(cells)
+    return rows
+
+
+def _unresolved(node: str) -> str | None:
+    """None when the node id names a real callable, otherwise why it does not."""
+    module_path, _, attribute = node.partition("::")
+    if not module_path or not attribute:
+        return f"{node!r} is not a module::test node id"
+    try:
+        target: Any = importlib.import_module(
+            module_path.replace("/", ".").removesuffix(".py")
+        )
+    except Exception as exc:
+        return f"{node!r} does not import: {exc}"
+    for part in attribute.split("::"):
+        target = getattr(target, part, None)
+        if target is None:
+            return f"{node!r} has no attribute {part!r}"
+    return None if callable(target) else f"{node!r} is not callable"
+
+
+def test_threat_model_rows_cite_tests_that_exist() -> None:
+    assert _THREAT_DOCUMENT.is_file(), "THREAT_MODEL.md is missing"
+    rows = _threat_rows()
+    assert len(rows) >= 29, f"parsed only {len(rows)} threat rows"
+
+    problems: list[str] = []
+    for tid, _assumption, _if_false, enforced, cited, status in rows:
+        if status not in _THREAT_STATUSES:
+            problems.append(f"{tid}: unknown status {status!r}")
+        # A placeholder must never ship: an unfilled row is a claim with no owner.
+        if "TODO" in enforced or "TODO" in cited:
+            problems.append(f"{tid}: placeholder left in the row")
+            continue
+        cited_tests = [cell.strip("` ") for cell in cited.split(",")]
+        cited_tests = [cell for cell in cited_tests if cell and cell != "none"]
+        if status == "TESTED" and not cited_tests:
+            problems.append(f"{tid}: TESTED but cites no test")
+        for node in cited_tests:
+            reason = _unresolved(node)
+            if reason is not None:
+                problems.append(f"{tid}: {reason}")
+
+    assert "TESTED" in {row[5] for row in rows}, "no TESTED row: the scan is vacuous"
+    assert problems == []
