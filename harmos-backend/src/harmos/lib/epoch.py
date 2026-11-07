@@ -25,6 +25,7 @@ import hmac
 from collections.abc import Iterable, Sequence
 
 __all__ = [
+    "ConsistencyRangeError",
     "DIGEST_BYTES",
     "DIGEST_HEX_LEN",
     "DigestFormatError",
@@ -37,6 +38,7 @@ __all__ = [
     "EpochError",
     "InclusionPathError",
     "LeafCountError",
+    "consistency_path",
     "epoch_root",
     "epoch_root_bytes",
     "inclusion_path",
@@ -44,7 +46,9 @@ __all__ = [
     "node_hash",
     "normalise_digest",
     "normalize_digests",
+    "root_at_size",
     "root_from_path",
+    "verify_consistency",
     "verify_inclusion",
 ]
 
@@ -99,6 +103,10 @@ class LeafCountError(EpochError, ValueError):
 
 class DigestNotInEpochError(EpochError, ValueError):
     """The digest being proved is not a member of the supplied epoch."""
+
+
+class ConsistencyRangeError(EpochError, ValueError):
+    """The two sizes cannot be compared, or one leaf sequence is not a prefix of the other."""
 
 
 # --------------------------------------------------------------------------
@@ -399,3 +407,154 @@ def verify_inclusion(
     except Exception:  # noqa: BLE001 - returning False is the documented contract
         return False
     return hmac.compare_digest(computed, expected)
+
+# --------------------------------------------------------------------------
+# Consistency
+# --------------------------------------------------------------------------
+#
+# Inclusion proves one digest sits in one tree. Consistency proves one tree is a
+# prefix of another, and without it an operator can present two histories that each
+# verify on their own while no auditor can see that they forked.
+#
+# Unlike everything above, these take their leaves in the caller's order and never
+# sort. At the checkpoint level the leaves are day roots appended in epoch_day order,
+# and sorting them by hash value would destroy the append-only structure the proof
+# exists to demonstrate.
+
+
+def _normalise_log(leaves: Iterable[str | bytes]) -> list[bytes]:
+    """Validate leaves as a sequence, preserving the order supplied."""
+    if isinstance(leaves, (str, bytes, bytearray, memoryview)):
+        raise DigestTypeError(
+            f"expected a sequence of leaves, got a single {type(leaves).__name__}"
+        )
+    try:
+        supplied = list(leaves)
+    except TypeError as exc:
+        raise DigestTypeError(
+            f"expected an iterable of leaves, got {type(leaves).__name__}"
+        ) from exc
+    return [normalise_digest(leaf) for leaf in supplied]
+
+
+def _subproof(
+    leaves: Sequence[bytes], lo: int, hi: int, m: int, complete: bool
+) -> list[bytes]:
+    """RFC 6962 SUBPROOF over leaves[lo:hi] for the older size m."""
+    count = hi - lo
+    if m == count:
+        return [] if complete else [_subtree_root(leaves, lo, hi)]
+    split = _split(count)
+    mid = lo + split
+    if m <= split:
+        return _subproof(leaves, lo, mid, m, complete) + [
+            _subtree_root(leaves, mid, hi)
+        ]
+    return _subproof(leaves, mid, hi, m - split, False) + [
+        _subtree_root(leaves, lo, mid)
+    ]
+
+
+def root_at_size(leaves: Iterable[str | bytes], size: int) -> str:
+    """Root of the first `size` leaves, in the order they were supplied.
+
+    Raises LeafCountError when size is not an int, is below one, or exceeds the
+    number of leaves, and the DigestFormatError family for a malformed leaf.
+    """
+    if isinstance(size, bool) or not isinstance(size, int):
+        raise LeafCountError(f"size must be an int, got {type(size).__name__}")
+    ordered = _normalise_log(leaves)
+    if size < 1:
+        raise LeafCountError(f"size must be at least 1, got {size}")
+    if size > len(ordered):
+        raise LeafCountError(
+            f"size {size} exceeds the {len(ordered)} leaves supplied"
+        )
+    return _subtree_root(ordered, 0, size).hex()
+
+
+def consistency_path(
+    old_leaves: Iterable[str | bytes], new_leaves: Iterable[str | bytes]
+) -> list[str]:
+    """RFC 6962 consistency proof, deepest first, with no direction flags.
+
+    The older sequence must be a prefix of the newer one, because that is the only
+    relationship a consistency proof can describe; two unrelated sets get
+    ConsistencyRangeError rather than a proof of nothing. The verifier re-derives
+    orientation from the two sizes alone, so a rewritten wire format cannot flip a
+    branch without changing a root.
+    """
+    old = _normalise_log(old_leaves)
+    new = _normalise_log(new_leaves)
+    if not old or not new:
+        raise ConsistencyRangeError("both tree sizes must be at least 1")
+    if len(old) > len(new):
+        raise ConsistencyRangeError(
+            f"old size {len(old)} exceeds new size {len(new)}"
+        )
+    if new[: len(old)] != old:
+        raise ConsistencyRangeError(
+            "the older leaf sequence is not a prefix of the newer one"
+        )
+    return [node.hex() for node in _subproof(new, 0, len(new), len(old), True)]
+
+
+def verify_consistency(
+    old_size: int,
+    new_size: int,
+    old_root: str | bytes,
+    new_root: str | bytes,
+    path: Iterable[str],
+) -> bool:
+    """Report whether the tree of new_size extends the one of old_size.
+
+    Never raises, matching verify_inclusion: a malformed root, a path that cannot
+    describe the two sizes, or arithmetic that runs off the end all return False.
+    """
+    try:
+        if isinstance(old_size, bool) or not isinstance(old_size, int):
+            return False
+        if isinstance(new_size, bool) or not isinstance(new_size, int):
+            return False
+        if old_size < 1 or new_size < 1 or old_size > new_size:
+            return False
+        old_digest = normalise_digest(old_root)
+        new_digest = normalise_digest(new_root)
+        nodes = _normalise_path(path)
+        if old_size == new_size:
+            return not nodes and hmac.compare_digest(old_digest, new_digest)
+        if not nodes:
+            return False
+
+        # The older root is implicit when the older size is a power of two, and
+        # carried explicitly in the proof when it is not.
+        proof = [old_digest, *nodes] if old_size & (old_size - 1) == 0 else nodes
+
+        first = old_size - 1
+        last = new_size - 1
+        while first & 1:
+            first >>= 1
+            last >>= 1
+
+        old_running = new_running = proof[0]
+        for node in proof[1:]:
+            if last == 0:
+                return False
+            if first & 1 or first == last:
+                old_running = _node_hash(node, old_running)
+                new_running = _node_hash(node, new_running)
+                while first and not first & 1:
+                    first >>= 1
+                    last >>= 1
+            else:
+                new_running = _node_hash(new_running, node)
+            first >>= 1
+            last >>= 1
+
+        return (
+            last == 0
+            and hmac.compare_digest(old_running, old_digest)
+            and hmac.compare_digest(new_running, new_digest)
+        )
+    except Exception:  # noqa: BLE001 - returning False is the documented contract
+        return False

@@ -1961,3 +1961,137 @@ def test_foreign_key_pragma_is_on_for_an_async_connection(migrated_database: Pat
         assert asyncio.run(pragma_state()) == 1
     finally:
         asyncio.run(engine.dispose())
+
+
+# ---------------------------------------------------------------------------
+# Tier 1A — consistency proofs over the checkpoint log
+# ---------------------------------------------------------------------------
+#
+# These leaves are day roots in the real system. Here they are plain digests, in
+# supplied order, which is the only relationship the functions care about.
+
+_CONSISTENCY_SIZES = list(range(1, 18))
+
+
+def _log_leaves(count: int, seed: str = "consistency") -> list[str]:
+    return [
+        hashlib.sha256(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
+    ]
+
+
+_CONSISTENCY_PAIRS = [
+    (old, new)
+    for old in _CONSISTENCY_SIZES
+    for new in _CONSISTENCY_SIZES
+    if old <= new
+]
+
+
+@pytest.mark.parametrize("old_size, new_size", _CONSISTENCY_PAIRS)
+def test_consistency_proof_round_trips_for_every_size_pair(old_size, new_size):
+    leaves = _log_leaves(new_size)
+    path = epoch.consistency_path(leaves[:old_size], leaves)
+    assert epoch.verify_consistency(
+        old_size,
+        new_size,
+        epoch.root_at_size(leaves, old_size),
+        epoch.root_at_size(leaves, new_size),
+        path,
+    )
+
+
+def test_consistency_proof_grows_by_one_leaf():
+    leaves = _log_leaves(6)
+    path = epoch.consistency_path(leaves[:5], leaves)
+    assert epoch.verify_consistency(
+        5, 6, epoch.root_at_size(leaves, 5), epoch.root_at_size(leaves, 6), path
+    )
+
+
+def test_consistency_proof_grows_by_five_leaves():
+    leaves = _log_leaves(10)
+    path = epoch.consistency_path(leaves[:5], leaves)
+    assert epoch.verify_consistency(
+        5, 10, epoch.root_at_size(leaves, 5), epoch.root_at_size(leaves, 10), path
+    )
+
+
+def test_same_size_proof_is_empty_and_still_verifies():
+    leaves = _log_leaves(5)
+    root = epoch.root_at_size(leaves, 5)
+    assert epoch.consistency_path(leaves, leaves) == []
+    assert epoch.verify_consistency(5, 5, root, root, [])
+
+
+def test_forged_consistency_proof_is_rejected():
+    leaves = _log_leaves(7)
+    # A genuine proof for 5 -> 7 must not satisfy a claim of 5 -> 6.
+    path = epoch.consistency_path(leaves[:5], leaves)
+    assert (
+        epoch.verify_consistency(
+            5, 6, epoch.root_at_size(leaves, 5), epoch.root_at_size(leaves, 6), path
+        )
+        is False
+    )
+
+
+@pytest.mark.parametrize("size", [2, 3, 4, 5, 8, 9])
+def test_any_flipped_path_character_is_rejected(size):
+    leaves = _log_leaves(size)
+    path = epoch.consistency_path(leaves[: size - 1], leaves)
+    old_root = epoch.root_at_size(leaves, size - 1)
+    new_root = epoch.root_at_size(leaves, size)
+    for element_index, element in enumerate(path):
+        for position, character in enumerate(element):
+            replacement = "0" if character != "0" else "1"
+            tampered = list(path)
+            tampered[element_index] = (
+                element[:position] + replacement + element[position + 1 :]
+            )
+            assert (
+                epoch.verify_consistency(size - 1, size, old_root, new_root, tampered)
+                is False
+            ), f"flip at element {element_index} position {position} verified"
+
+
+@pytest.mark.parametrize(
+    "old_size, new_size, path",
+    [
+        (-1, 5, []),
+        (0, 5, []),
+        (6, 5, []),
+        (2, 5, []),
+        (1, 1, ["zz" * 32]),
+        (2, 4, "not-a-path"),
+    ],
+)
+def test_verify_consistency_refuses_without_raising(old_size, new_size, path):
+    leaves = _log_leaves(8)
+    assert (
+        epoch.verify_consistency(
+            old_size,
+            new_size,
+            epoch.root_at_size(leaves, 1),
+            epoch.root_at_size(leaves, 5),
+            path,
+        )
+        is False
+    )
+
+
+def test_verify_consistency_refuses_hostile_roots():
+    leaves = _log_leaves(4)
+    good = epoch.root_at_size(leaves, 4)
+    for hostile in (None, "", "zz", b"", [], 3.14, "a" * 62, "a" * 10_000):
+        assert epoch.verify_consistency(2, 4, hostile, good, []) is False
+        assert epoch.verify_consistency(2, 4, good, hostile, []) is False
+
+
+def test_consistency_range_error_is_raised():
+    leaves = _log_leaves(6)
+    with pytest.raises(epoch.ConsistencyRangeError):
+        epoch.consistency_path([], leaves)
+    with pytest.raises(epoch.ConsistencyRangeError):
+        epoch.consistency_path(leaves, leaves[:3])
+    with pytest.raises(epoch.ConsistencyRangeError):
+        epoch.consistency_path(_log_leaves(4, "a-different-log"), leaves)
