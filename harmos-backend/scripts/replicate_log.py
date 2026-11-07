@@ -106,15 +106,18 @@ def resolve_database() -> Path:
     return chosen
 
 
-def assert_database_free(db_path: Path) -> None:
-    """Refuse to read while another pid holds the file open.
+def note_concurrent_readers(db_path: Path) -> None:
+    """Report other pids holding the file. Never refuse.
 
-    Same guard shape as verify_all.py: name the pid, exit 3, write nothing.
+    A backup that will not run while the database is in use is a backup that never
+    runs: the gateway is up continuously. SQLite in WAL mode allows concurrent
+    readers and this connection is opened read-only, so concurrency is expected
+    rather than dangerous. verify_all.py refuses for a different reason — it runs
+    test suites against the same file — and that guard does not belong here.
     """
+    holders: list[str] = []
     for proc in Path("/proc").iterdir():
-        if not proc.name.isdigit():
-            continue
-        if int(proc.name) == os.getpid():
+        if not proc.name.isdigit() or int(proc.name) == os.getpid():
             continue
         try:
             fds = list((proc / "fd").iterdir())
@@ -126,9 +129,13 @@ def assert_database_free(db_path: Path) -> None:
             except OSError:
                 continue
             if target == str(db_path):
-                raise DatabaseHeldError(
-                    f"{db_path} is held by pid {proc.name}"
-                )
+                holders.append(proc.name)
+                break
+    if holders:
+        print(
+            f"note: {db_path.name} is open in pid(s) {', '.join(sorted(holders))};"
+            " copying read-only"
+        )
 
 
 def open_read_only(db_path: Path) -> sqlite3.Connection:
@@ -301,7 +308,7 @@ def finish_manifest(dest: Path, manifest: dict[str, object]) -> None:
 
 def run_replication(dest: Path) -> int:
     db_path = resolve_database()
-    assert_database_free(db_path)
+    note_concurrent_readers(db_path)
     dest.mkdir(parents=True, exist_ok=True)
 
     manifest = build_record(dest, db_path)
