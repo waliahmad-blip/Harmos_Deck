@@ -25,6 +25,7 @@ import hmac
 from collections.abc import Iterable, Sequence
 
 __all__ = [
+    "CHECKPOINT_DOMAIN",
     "ConsistencyRangeError",
     "DIGEST_BYTES",
     "DIGEST_HEX_LEN",
@@ -38,6 +39,7 @@ __all__ = [
     "EpochError",
     "InclusionPathError",
     "LeafCountError",
+    "checkpoint_leaf",
     "consistency_path",
     "epoch_root",
     "epoch_root_bytes",
@@ -58,6 +60,11 @@ DIGEST_HEX_LEN = 64
 _LEAF_PREFIX = b"\x00"
 _NODE_PREFIX = b"\x01"
 _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
+
+# Both levels of the log use the same 0x00/0x01 structure, so a checkpoint leaf and
+# a receipt leaf would otherwise be the same kind of object. This domain string plus
+# the day number inside the preimage keeps them distinct families.
+CHECKPOINT_DOMAIN: bytes = b"harmos/epoch/checkpoint/v1\x00"
 
 
 # --------------------------------------------------------------------------
@@ -558,3 +565,22 @@ def verify_consistency(
         )
     except Exception:  # noqa: BLE001 - returning False is the documented contract
         return False
+
+def checkpoint_leaf(epoch_day: int, day_root: str | bytes) -> str:
+    """The leaf a checkpoint tree stores for one day, as lowercase hexadecimal.
+
+    The day number is inside the preimage, so a checkpoint leaf cannot be moved
+    onto another day, and CHECKPOINT_DOMAIN keeps it a different family from a
+    receipt leaf. Without that, the two levels share a hash structure and a proof
+    from one would be indistinguishable from a proof in the other.
+    """
+    if isinstance(epoch_day, bool) or not isinstance(epoch_day, int):
+        raise LeafCountError(
+            f"epoch_day must be an int, got {type(epoch_day).__name__}"
+        )
+    if epoch_day < 0:
+        raise LeafCountError(f"epoch_day must be non-negative, got {epoch_day}")
+    root = normalise_digest(day_root)
+    return hashlib.sha256(
+        CHECKPOINT_DOMAIN + epoch_day.to_bytes(4, "big") + root
+    ).hexdigest()

@@ -2197,3 +2197,38 @@ def test_verify_inclusion_never_raises():
         assert epoch.verify_inclusion(leaf, 0, 4, [], hostile) is False
     for hostile_index in (-1, 4, 99, True, "0", None):
         assert epoch.verify_inclusion(leaf, hostile_index, 4, [], root) is False
+
+# ---------------------------------------------------------------------------
+# Level separation — a checkpoint leaf is not a receipt leaf
+# ---------------------------------------------------------------------------
+
+
+def test_checkpoint_leaf_is_deterministic_lowercase_hex():
+    root = hashlib.sha256(b"day-root").hexdigest()
+    leaf = epoch.checkpoint_leaf(20260704, root)
+    assert leaf == epoch.checkpoint_leaf(20260704, root)
+    assert len(leaf) == epoch.DIGEST_HEX_LEN
+    assert leaf == leaf.lower()
+
+
+def test_checkpoint_leaf_changes_with_the_day_and_with_the_root():
+    first = hashlib.sha256(b"root-one").hexdigest()
+    second = hashlib.sha256(b"root-two").hexdigest()
+    assert epoch.checkpoint_leaf(20260704, first) != epoch.checkpoint_leaf(20260705, first)
+    assert epoch.checkpoint_leaf(20260704, first) != epoch.checkpoint_leaf(20260704, second)
+
+
+def test_checkpoint_leaf_is_not_a_receipt_leaf():
+    root = hashlib.sha256(b"day-root").hexdigest()
+    assert epoch.checkpoint_leaf(20260704, root) != root
+    assert epoch.checkpoint_leaf(20260704, root) != epoch.leaf_hash(root).hex()
+
+
+def test_checkpoint_leaf_rejects_a_bad_day_or_root():
+    root = hashlib.sha256(b"day-root").hexdigest()
+    for bad_day in (-1, True, "20260704", 3.5, None):
+        with pytest.raises(epoch.LeafCountError):
+            epoch.checkpoint_leaf(bad_day, root)
+    for bad_root in ("", "zz", "a" * 62, None):
+        with pytest.raises(epoch.EpochError):
+            epoch.checkpoint_leaf(20260704, bad_root)
