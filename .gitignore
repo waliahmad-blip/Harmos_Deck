@@ -90,4 +90,14 @@ reports/
 .fix_backups/
 harmos.db-*
 !harmos-backend/artifacts/vk.key
-!harmos-backend/artifacts/vk.key
+# Record mutators — never committed
+harmos-backend/scripts/ledger_fix_*.py
+harmos-backend/scripts/ledger_amend_*.py
+harmos-backend/scripts/state_update_*.py
+# Draft and staging artefacts
+harmos-backend/staging/
+# Editor and agent backups
+*.bak-*
+
+# One-off patch specifications, not source
+harmos-backend/fixes_*.json
