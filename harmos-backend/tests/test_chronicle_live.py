@@ -69,11 +69,23 @@ class TestChronicleLiveDeep(unittest.TestCase):
         cls.client = TestClient(app)
         # Phase 4A hardening: forged/legacy API keys are rejected with 401.
         # Register a real tenant and issue a real key through the auth plane.
-        email = "chronicle-audit@harmos.dev"
+        email = "core+chronicle@harmos.ai"
         password = "Chr0nicle!Audit#2026"
         cls.client.post("/v1/auth/register", json={
             "email": email, "password": password,
             "tenant_name": "Chronicle Audit", "plan": "enterprise"})
+        # /register applies a requested plan only when ALLOW_PLAN_SELF_SELECT is on,
+        # and it is off by design: a public form must never grant an unlimited tier.
+        # This suite exercises a priced action, so it states the tier it needs on the
+        # tenant instead of asking for one in the request body.
+        import asyncio
+
+        from harmos.services.identity_service import identity_store
+
+        tenant = identity_store.get_tenant(email)
+        assert tenant is not None, "registration did not persist the tenant"
+        tenant.plan = "enterprise"
+        asyncio.run(identity_store.save_tenant(tenant))
         r = cls.client.post("/v1/auth/login", json={"email": email, "password": password})
         token = r.json()["access_token"]
         r = cls.client.post(

@@ -62,7 +62,7 @@ class TestSynodLiveDeep(unittest.TestCase):
         cls.client = TestClient(app)
         # Phase 4A hardening: forged/legacy API keys are rejected with 401.
         # Register a real tenant and issue a real key through the auth plane.
-        email = "synod-audit@harmos.dev"
+        email = "core+synod@harmos.ai"
         password = "Syn0d!Audit#2026"
         cls.client.post("/v1/auth/register", json={
             "email": email, "password": password,

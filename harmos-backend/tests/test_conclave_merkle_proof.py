@@ -33,7 +33,7 @@ class TestConclaveMerkleProof(unittest.TestCase):
         app.dependency_overrides[get_db] = mock_get_db
         cls.client = TestClient(app)
 
-        email = "merkle-proof@harmos.dev"
+        email = "core+merkle@harmos.ai"
         password = "Merkle!Proof#2026"
         cls.client.post("/v1/auth/register", json={
             "email": email, "password": password,
