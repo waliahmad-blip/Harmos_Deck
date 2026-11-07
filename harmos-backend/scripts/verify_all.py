@@ -92,18 +92,11 @@ PINNED_ARTIFACTS: tuple[tuple[str, str, int], ...] = (
 # - a test not listed here MUST pass; if it fails, the suite fails
 # - review_by MUST be in the future; past dates are permanent graveyards and fail
 # - reason MUST be a full sentence, not a shrug
-KNOWN_FAILURES: dict[str, tuple[str, str]] = {
-    "tests/test_chronicle_live.py::TestChronicleLiveDeep::test_15_rest_api_dag_inclusion_proof_and_cross_chain_anchors": (
-        "This test drives the live REST DAG inclusion proof and cross-chain anchor path "
-        "and has failed since commit 52d7e6d for a reason unrelated to current work.",
-        "2027-06-30",
-    ),
-    "tests/test_stamp_live.py::TestStampServiceLive::test_15_rest_api_cross_border_mirror_fx_and_status": (
-        "This test drives the live REST cross-border mirror and FX status path and has "
-        "failed since commit 52d7e6d for a reason unrelated to current work.",
-        "2027-06-30",
-    ),
-}
+# Empty, and it should stay that way. An entry here is an excuse, and the gate fails
+# when an excused test starts passing. Both entries were removed on 2026-11-07 once
+# the real cause was found — tenants registering as 'free' while the tests asserted a
+# priced action — and the suite went to 1655 passed, 0 failed.
+KNOWN_FAILURES: dict[str, tuple[str, str]] = {}
 
 PYTEST_BASE_ARGS: tuple[str, ...] = (
     "-v",
