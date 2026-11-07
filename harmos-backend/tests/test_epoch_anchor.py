@@ -2232,3 +2232,98 @@ def test_checkpoint_leaf_rejects_a_bad_day_or_root():
     for bad_root in ("", "zz", "a" * 62, None):
         with pytest.raises(epoch.EpochError):
             epoch.checkpoint_leaf(20260704, bad_root)
+
+# ==============================================================================
+# PLANE REGISTRY GATE — harmos.lib.planes must cover every mounted /v1/ prefix
+# ==============================================================================
+
+
+def _mounted_v1_prefixes_from_openapi() -> set[str]:
+    from harmos.main import app
+
+    return {
+        p.split("/")[2]
+        for p in app.openapi()["paths"]
+        if p.startswith("/v1/")
+    }
+
+
+def _mounted_v1_prefixes_from_routes() -> set[str]:
+    """Includes WebSocket and include_in_schema=False routes, which openapi omits."""
+    from harmos.main import app
+
+    prefixes: set[str] = set()
+    for route in app.routes:
+        path = getattr(route, "path", "")
+        if path.startswith("/v1/"):
+            parts = path.split("/")
+            if len(parts) > 2 and parts[2]:
+                prefixes.add(parts[2])
+    return prefixes
+
+
+def test_plane_registry_covers_every_mounted_prefix_exactly_once() -> None:
+    from collections import Counter
+
+    from harmos.lib.planes import PLANES, SURFACES
+
+    mounted = _mounted_v1_prefixes_from_openapi()
+    assert mounted, "app.openapi() exposes no /v1/ prefixes; the gate would pass vacuously"
+
+    registered = Counter([p.key for p in PLANES] + list(SURFACES))
+    duplicates = sorted(k for k, n in registered.items() if n > 1)
+    assert not duplicates, f"prefixes registered more than once: {duplicates}"
+
+    stragglers = sorted(p for p in mounted if registered[p] != 1)
+    assert not stragglers, f"mounted prefixes in neither PLANES nor SURFACES: {stragglers}"
+
+
+def test_plane_registry_registers_nothing_on_faith() -> None:
+    from harmos.lib.planes import NON_HTTP, PLANES, SURFACES
+
+    http_prefixes = _mounted_v1_prefixes_from_openapi()
+    assert http_prefixes, "app.openapi() exposes no /v1/ prefixes; the gate would pass vacuously"
+
+    # WebSocket routes never appear in the OpenAPI schema, so the registry names them.
+    # The declaration is checked rather than trusted: a name in NON_HTTP that the schema
+    # does serve is a stale claim, and it fails here.
+    served = sorted(NON_HTTP & http_prefixes)
+    assert not served, f"declared non-HTTP prefixes that the schema serves: {served}"
+
+    registered = {p.key for p in PLANES} | set(SURFACES)
+    mounted = http_prefixes | set(NON_HTTP)
+
+    unmounted = sorted(registered - mounted)
+    assert not unmounted, f"registered prefixes that are not mounted: {unmounted}"
+
+    uncovered = sorted(mounted - registered)
+    assert not uncovered, f"mounted routes outside the registry: {uncovered}"
+
+
+def test_plane_count_equals_describe_length() -> None:
+    from harmos.lib.planes import PLANES, describe, plane_count
+
+    described = describe()
+    assert plane_count() == len(described)
+    assert [d["key"] for d in described] == [p.key for p in PLANES]
+
+
+def test_plane_registry_imports_no_environment() -> None:
+    import subprocess
+    import sys
+
+    code = (
+        "import sys, harmos.lib.planes; "
+        "print(','.join(sorted(m for m in "
+        "('harmos.database', 'sqlalchemy', 'fastapi', 'httpx') if m in sys.modules)))"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", code],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    assert result.stdout.strip() == "", (
+        f"importing harmos.lib.planes pulled in: {result.stdout.strip()}"
+    )

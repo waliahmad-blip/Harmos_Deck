@@ -96,9 +96,16 @@ __all__ = [
     "WithdrawalRequest",
     "HeraldApiKeyModel",
     "ProxyReceiptModel",
+    "EpochAnchorModel",
+    "AnchorProofModel",
 ]
 from harmos.models.bazar import *  # noqa: F401,F403 — Bazar plane (Drop 1)
 from harmos.models.proxy import (  # Phase 23 — proxy plane
     HeraldApiKeyModel,
     ProxyReceiptModel,
+)
+import harmos.models.ask  # noqa: F401 - registers the Ask plane tables
+from harmos.models.anchors import (  # Migration 0014 — epoch anchors + OTS proofs
+    AnchorProofModel,
+    EpochAnchorModel,
 )

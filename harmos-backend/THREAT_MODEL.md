@@ -40,6 +40,8 @@ Deployment facts that bound what follows. `settings.USE_SQLITE` is true and the 
 | T28 | The declared dependency set matches the installed runtime: the pin in `pyproject.toml` / `requirements.txt` includes the library version actually in the venv. | A lockfile excluding the running version means the build is not reproducible from its own declarations, and a fresh install silently downgrades the crypto library under the signer. | `pyproject.toml` | `none` | OPEN |
 | T29 | The hand-rolled BN254/Poseidon/R1CS tree under `packages/crypto_core/` is frozen research, banned from runtime and held for patent counsel. | Frozen research code reaches production, so the shipped arithmetic is unaudited, carries a patent header over a liability, and the FIPS-validated path is bypassed. | `tests/test_no_simulated_pq.py:TestImportBoundary.test_nothing_imports_packages` | `tests/test_no_simulated_pq.py::TestImportBoundary::test_nothing_imports_packages` | PARTIAL |
 
+| T30 | Agent isolation is enforced at process level: one agent cannot read another's memory or the database secret. The WASM sandbox is IN BUILD and provides nothing today. | Two agents share a memory space or a credential, so one compromised agent reads another's data and the isolation claim is false. No test yet proves the process boundary holds. | `none` | `none` | OPEN |
+
 ## Open assumptions
 
 - **T14** — Recover the 14 legacy receipts and receipt #15 named by the genesis record, or produce a signed statement of what happened to them. Until then the provenance gap is recorded as unknown and is not explained.

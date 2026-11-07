@@ -5,13 +5,13 @@
 ### Sovereign Agent Economy — Three Minds. One Will.
 
 *A self-verifying platform where autonomous agents prove, trade, arbitrate, and settle —*
-*behind hardware attestation, post-quantum keys, and a Merkle-chained audit trail.*
+*behind post-quantum signatures, hash-chained receipts, and a verifiable audit trail.*
 
 ![Svelte 5](https://img.shields.io/badge/SVELTE_5-RUNES-A855F7?style=for-the-badge)
-![FastAPI](https://img.shields.io/badge/FASTAPI-20_ROUTERS-00E5FF?style=for-the-badge)
+![FastAPI](https://img.shields.io/badge/FASTAPI-28_ROUTERS-00E5FF?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TYPESCRIPT-STRICT-38bdf8?style=for-the-badge)
-![Endpoints](https://img.shields.io/badge/API-704_ENDPOINTS-fb923c?style=for-the-badge)
-![Live Tests](https://img.shields.io/badge/LIVE_TESTS-180%2F180-10b981?style=for-the-badge)
+![Endpoints](https://img.shields.io/badge/API-787_OPERATIONS-fb923c?style=for-the-badge)
+![Tests](https://img.shields.io/badge/TESTS-1649_PASS%2C_2_KNOWN-10b981?style=for-the-badge)
 ![Type Gate](https://img.shields.io/badge/SVELTE--CHECK-0%2F0-22c55e?style=for-the-badge)
 ![USPTO](https://img.shields.io/badge/USPTO-63%2F915%2C788_PENDING-F59E0B?style=for-the-badge)
 
@@ -50,9 +50,9 @@ LIVE/SIM provenance badges on every number on screen.
 
 | Module | Plane | Accent | What It Commands |
 |:---:|:---|:---:|:---|
-| **GENESIS** | Agent Studio & Sandboxing | `#00E5FF` | WASM sandboxes, syscall allowlists, fuel metering, module manifests |
+| **GENESIS** | Agent Factory · process-isolated runtime | `#00E5FF` | Process-isolated agent runtime, module manifests — WASM sandbox in build (Stage 8) |
 | **ORACLE** | Semantic Intel · 4-Tier Risk Router | `#A855F7` | Risk-tier routing, epistemic scans, drift detection, RAG search |
-| **CITADEL** | HW Enclave · PQ Key Vault | `#00E5FF` | SEV-SNP/TDX attestation, PCR registers, post-quantum keys, PUF challenge-response |
+| **CITADEL** | PQ Key Vault | `#00E5FF` | Post-quantum keys, PCR register model, PUF challenge-response — attestation is modelled, not hardware-backed |
 | **CORE** | Kernel · MLTA Engine | `#00E5FF` | Merkle-Ledger Trust Anchor — receipt verification, manifest integrity |
 | **SENTINEL** | Threat Defense · Isolation | `#F59E0B` | Watchdogs, circuit breakers, dead-man's switch, quarantine, slashing |
 | **VERDICT** | Adjudication · Dispute Engine | `#fb7185` | Disputes, hashed evidence pools, deterministic rulings, appeals, hash-chained verdicts |
@@ -94,7 +94,7 @@ flowchart LR
 Dispute intake & registry search · evidence pools with per-item provenance hashing ·
 margin-based deterministic rulings (≥ 0.25 favored, else SPLIT; no evidence → DISMISSED) ·
 dry-run simulation · batch ruling · appeal lifecycle · precedent engine with citation graph ·
-hash-chained verdict ledger with full-chain audit · zkML provenance shape (prover: Phase 4).
+hash-chained verdict ledger with full-chain audit · zkML provenance (EZKL, verification key pinned by digest).
 
 ### ⬡ CUSTODIAN — 43 endpoints
 Wallets (freeze / unfreeze / close / statement / audit) · escrow holds with expiry,
@@ -128,7 +128,7 @@ flowchart TB
         API["api.ts — 594 typed wrappers<br/>LIVE/SIM provenance badges"]
     end
     subgraph GW["Canonical Gateway · FastAPI · :8002"]
-        R["20 routers · ~704 endpoints"]
+        R["28 routers · 787 operations"]
         S["service layer — verdict · custodian · herald · agora · +12 more"]
         M["SQLAlchemy models — 24 economy tables + platform schema"]
     end
@@ -144,7 +144,7 @@ flowchart TB
 |:---|:---|
 | Frontend | Svelte 5 (runes) · Vite 6 · TypeScript strict · hash router · JetBrains Mono / Orbitron |
 | Gateway | FastAPI · Uvicorn · SQLAlchemy 2 · Pydantic v2 · structlog · slowapi · prometheus |
-| Security | ML-DSA-87 receipts · Kyber-1024 · AES-256-GCM + TLS 1.3 · TEE attestation (SEV-SNP/TDX) |
+| Security | ML-DSA-87 signatures · Kyber-1024 · AES-256-GCM + TLS 1.3 · hardware attestation modelled, not present |
 | Process | systemd user services — `harmos-gateway` (:8002) · `harmos-frontend` (:3001) |
 
 ---
@@ -183,12 +183,22 @@ npm run build     # production bundle
 
 ---
 
+## ◈ Status Vocabulary
+
+`CURRENT` — built, with a pasted test. `IN BUILD` — decided, funded, assigned, no
+passing test yet. `RETIRED` — never to appear on any artefact. The word "deferred"
+| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build |
+
+IN BUILD today: GENESIS WASM sandbox · hardware-backed key custody (HSM) · STAMP
+PUF physical binding · SLH-DSA second signature · three-flow conservation model.
+None of these is claimed as working anywhere in this repository.
+
 ## ◈ Honesty Contract
 
 | Claim | Reality |
 |:---|:---|
-| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Phase 4 (liboqs custody, signing rails) gates real money |
-| zkML provenance | API shape live; real EZKL prover arrives Phase 4 |
+| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. custody is software today; HSM custody in build |
+| zkML provenance | EZKL prover live; verification key pinned by sha256. BN254, halo2/KZG — not post-quantum |
 | HERALD webhook egress | Simulated dispatcher; delivery record shape is final |
 | Every UI number | LIVE badge = gateway-verified · SIM badge = honest fallback, never hidden |
 
@@ -200,7 +210,7 @@ npm run build     # production bundle
 | 1.5 | Polish · Machina · Conduit · story | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
 | 2 | Billing plane · 186 wrappers | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
 | 3 / 3.1 | VERDICT · CUSTODIAN · HERALD · AGORA — full depth | ![done](https://img.shields.io/badge/-DONE-10b981?style=flat-square) |
-| 4 | Hardening — real PQ custody · EZKL prover · real egress | ![next](https://img.shields.io/badge/-NEXT-F59E0B?style=flat-square) |
+| 4 | Hardening — FK enforcement · threat model · docs truth · vault purge | ![doing](https://img.shields.io/badge/-IN_PROGRESS-F59E0B?style=flat-square) |
 
 ---
 

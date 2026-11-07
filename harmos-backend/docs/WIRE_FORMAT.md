@@ -10,7 +10,7 @@
 
 This document is normative. Where it disagrees with any implementation, the document governs and the implementation is defective. The key words MUST, MUST NOT, REQUIRED, SHOULD, SHOULD NOT and MAY are used as described in RFC 2119 and RFC 8174.
 
-The Status column in the field tables uses two values. CURRENT means the measured system establishes that the element exists. PLANNED means this document defines the element and the implementation does not yet contain it. Every PLANNED element MUST exist in the implementation before the freeze tag. Any element in the implementation that this document does not define MUST be removed or added here before the freeze tag.
+The Status column in the field tables uses two values. CURRENT means the measured system establishes that the element exists. IN BUILD means this document defines the element and the implementation does not yet contain it. Every IN BUILD element MUST exist in the implementation before the freeze tag. Any element in the implementation that this document does not define MUST be removed or added here before the freeze tag.
 
 ---
 
@@ -114,11 +114,11 @@ Hash preimages are not canonical-encoded objects. Each preimage is defined expli
 
 | Name | Bytes | Status |
 |---|---|---|
-| `RECEIPT_DOMAIN` | `harmos/receipt/v1` followed by 0x00 | PLANNED |
-| `CONTENT_DOMAIN` | `harmos/content/v1` followed by 0x00 | PLANNED |
+| `RECEIPT_DOMAIN` | `harmos/receipt/v1` followed by 0x00 | IN BUILD |
+| `CONTENT_DOMAIN` | `harmos/content/v1` followed by 0x00 | IN BUILD |
 | `CHECKPOINT_DOMAIN` | `harmos/epoch/checkpoint/v1` followed by 0x00 | CURRENT |
-| `REGISTRY_LEAF_DOMAIN` | `harmos/registry/leaf/v1` followed by 0x00 | PLANNED |
-| `LOG_ID_DOMAIN` | `harmos/log-id/v1` followed by 0x00 | PLANNED |
+| `REGISTRY_LEAF_DOMAIN` | `harmos/registry/leaf/v1` followed by 0x00 | IN BUILD |
+| `LOG_ID_DOMAIN` | `harmos/log-id/v1` followed by 0x00 | IN BUILD |
 | Day-tree leaf prefix | the single byte 0x00 | CURRENT |
 | Tree interior-node prefix | the single byte 0x01 | CURRENT |
 
@@ -184,26 +184,26 @@ The inclusion fields cannot be signed. Their values depend on the receipt digest
 
 | # | Name | Type | Encoding | Required | Status | Why |
 |---|---|---|---|---|---|---|
-| 1 | `format_version` | `u16` | big-endian; value 1 | Yes | PLANNED | Selects the decoding rules. An unknown value is refused, not guessed. |
-| 2 | `canon_spec_digest` | `bytes32` | SHA-256 of this file at the freeze tag (§11.4) | Yes | PLANNED | Binds the receipt to the exact text of the rules it was produced under. |
-| 3 | `log_id` | `bytes32` | §5.6 | Yes | PLANNED | Prevents a receipt from one log being presented as part of another. |
+| 1 | `format_version` | `u16` | big-endian; value 1 | Yes | IN BUILD | Selects the decoding rules. An unknown value is refused, not guessed. |
+| 2 | `canon_spec_digest` | `bytes32` | SHA-256 of this file at the freeze tag (§11.4) | Yes | IN BUILD | Binds the receipt to the exact text of the rules it was produced under. |
+| 3 | `log_id` | `bytes32` | §5.6 | Yes | IN BUILD | Prevents a receipt from one log being presented as part of another. |
 | 4 | `receipt_id` | `u64` | big-endian; ≥ 15 | Yes | CURRENT | Stable identifier of the receipt. It is separate from leaf index forever. |
-| 5 | `receipt_type` | `token(≤64)` | ASCII | Yes | PLANNED | Tells the relying party what kind of statement the content is. One value is reserved (§4.4). |
-| 6 | `issuer_id` | `token(≤255)` | ASCII | Yes | PLANNED | Names the issuer, and scopes the `prev_receipt_hash` chain. |
-| 7 | `signed_at` | `u64` | Unix time in seconds, UTC, no leap seconds | Yes | PLANNED | The issuer's signed claim of signing time. It also determines `epoch_day`. It is not trusted time. The anchor gives the upper bound. |
-| 8 | `salt` | `bytes32` | 32 bytes from a cryptographically secure generator | Yes | PLANNED | Makes the receipt digest and `content_hash` resistant to dictionary attacks on low-entropy content. MUST be unique across the log. |
-| 9 | `content_hash` | `bytes32` | §5.1 | Yes | PLANNED | Commits to the attested content without disclosing it. It has its own domain prefix. |
-| 10 | `hash_alg` | `token(≤64)` | OID in dotted decimal; `2.16.840.1.101.3.4.2.1` (SHA-256) | Yes | PLANNED | Names the hash for every digest in this object, so that a future version can change it explicitly. |
-| 11 | `prev_receipt_hash` | `bytes32` | receipt digest of this issuer's previous receipt, or 32 zero bytes | Yes | PLANNED | Proxy-plane chain. Records issuance order, which leaf order (sorted by digest) does not record. |
-| 12 | `sig_alg` | `token(≤64)` | OID in dotted decimal; `2.16.840.1.101.3.4.3.19` (ML-DSA-87) | Yes | PLANNED (the algorithm is CURRENT; the OID field is PLANNED) | Binds the algorithm into the signed bytes, which prevents algorithm substitution. |
-| 13 | `sig_ctx` | `token(≤255)` | ASCII; `harmos/receipt-sig/v1` | Yes | PLANNED | The FIPS 204 context string. It separates HARMOS receipt signatures from any other use of the same key. |
-| 14 | `key_id` | `bytes32` | SHA-256 of the raw 2,592-byte public key, with no prefix | Yes | PLANNED | Names the signing key in the registry. |
-| 15 | `registry_ref.tree_size` | `u64` | big-endian; ≥ 1 | Yes | PLANNED | The size of the registry state under which the issuer claims the key was registered. |
-| 16 | `registry_ref.root` | `bytes32` | registry tree root at that size (§6.4) | Yes | PLANNED | Lets a future verifier prove the key's registration without trusting the present. |
-| 17 | `proof_descriptor.proof_system_id` | `token(≤64)` | §7 | Yes | PLANNED | Names the conservation proof system, or `none`. |
-| 18 | `proof_descriptor.vk_sha256` | `bytes32` | §7 | Yes | PLANNED (the vk sha256 pin exists in the manifest) | Pins the verification key. |
-| 19 | `proof_descriptor.srs_sha256` | `bytes32` | §7 | Yes | PLANNED | Pins the structured reference string. |
-| 20 | `proof_descriptor.srs_provenance_id` | `token(≤255)` | §7 | Yes | PLANNED | Names the ceremony output the reference string is claimed to derive from. |
+| 5 | `receipt_type` | `token(≤64)` | ASCII | Yes | IN BUILD | Tells the relying party what kind of statement the content is. One value is reserved (§4.4). |
+| 6 | `issuer_id` | `token(≤255)` | ASCII | Yes | IN BUILD | Names the issuer, and scopes the `prev_receipt_hash` chain. |
+| 7 | `signed_at` | `u64` | Unix time in seconds, UTC, no leap seconds | Yes | IN BUILD | The issuer's signed claim of signing time. It also determines `epoch_day`. It is not trusted time. The anchor gives the upper bound. |
+| 8 | `salt` | `bytes32` | 32 bytes from a cryptographically secure generator | Yes | IN BUILD | Makes the receipt digest and `content_hash` resistant to dictionary attacks on low-entropy content. MUST be unique across the log. |
+| 9 | `content_hash` | `bytes32` | §5.1 | Yes | IN BUILD | Commits to the attested content without disclosing it. It has its own domain prefix. |
+| 10 | `hash_alg` | `token(≤64)` | OID in dotted decimal; `2.16.840.1.101.3.4.2.1` (SHA-256) | Yes | IN BUILD | Names the hash for every digest in this object, so that a future version can change it explicitly. |
+| 11 | `prev_receipt_hash` | `bytes32` | receipt digest of this issuer's previous receipt, or 32 zero bytes | Yes | IN BUILD | Proxy-plane chain. Records issuance order, which leaf order (sorted by digest) does not record. |
+| 12 | `sig_alg` | `token(≤64)` | OID in dotted decimal; `2.16.840.1.101.3.4.3.19` (ML-DSA-87) | Yes | IN BUILD (the algorithm is CURRENT; the OID field is IN BUILD) | Binds the algorithm into the signed bytes, which prevents algorithm substitution. |
+| 13 | `sig_ctx` | `token(≤255)` | ASCII; `harmos/receipt-sig/v1` | Yes | IN BUILD | The FIPS 204 context string. It separates HARMOS receipt signatures from any other use of the same key. |
+| 14 | `key_id` | `bytes32` | SHA-256 of the raw 2,592-byte public key, with no prefix | Yes | IN BUILD | Names the signing key in the registry. |
+| 15 | `registry_ref.tree_size` | `u64` | big-endian; ≥ 1 | Yes | IN BUILD | The size of the registry state under which the issuer claims the key was registered. |
+| 16 | `registry_ref.root` | `bytes32` | registry tree root at that size (§6.4) | Yes | IN BUILD | Lets a future verifier prove the key's registration without trusting the present. |
+| 17 | `proof_descriptor.proof_system_id` | `token(≤64)` | §7 | Yes | IN BUILD | Names the conservation proof system, or `none`. |
+| 18 | `proof_descriptor.vk_sha256` | `bytes32` | §7 | Yes | IN BUILD (the vk sha256 pin exists in the manifest) | Pins the verification key. |
+| 19 | `proof_descriptor.srs_sha256` | `bytes32` | §7 | Yes | IN BUILD | Pins the structured reference string. |
+| 20 | `proof_descriptor.srs_provenance_id` | `token(≤255)` | §7 | Yes | IN BUILD | Names the ceremony output the reference string is claimed to derive from. |
 
 Constraints on the signed body:
 
@@ -222,7 +222,7 @@ Constraints on the signed body:
 | 4 | `day_tree_size` | `u64` | number of leaves in the day tree; ≥ 1 | Yes | CURRENT | The proof states its tree size. |
 | 5 | `day_path` | `list<bytes32>(≤64)` | RFC 6962 audit path, leaf to root | Yes | CURRENT | Proves inclusion of the receipt digest in `day_root`. |
 | 6 | `day_root` | `bytes32` | §5.3 | Yes | CURRENT | The root the day path must reproduce. |
-| 7 | `checkpoint_leaf_index` | `u64` | checkpoint position `p` | Yes | PLANNED | Days with no receipts have no checkpoint leaf, so `p` cannot be derived from `epoch_day`. It must be stated. |
+| 7 | `checkpoint_leaf_index` | `u64` | checkpoint position `p` | Yes | IN BUILD | Days with no receipts have no checkpoint leaf, so `p` cannot be derived from `epoch_day`. It must be stated. |
 | 8 | `log_tree_size` | `u64` | number of leaves in the checkpoint tree; ≥ 1 | Yes | CURRENT | States the checkpoint tree size. |
 | 9 | `checkpoint_path` | `list<bytes32>(≤64)` | RFC 6962 audit path, leaf to root | Yes | CURRENT | Proves inclusion of (`epoch_day`, `day_root`) in `checkpoint_root`. |
 | 10 | `checkpoint_root` | `bytes32` | §5.4 | Yes | CURRENT | The value that is anchored. |
@@ -236,7 +236,7 @@ The value `harmos.registry_head` is reserved for registry-head receipts (§6.5).
 | # | Name | Type | Encoding | Required | Status | Why |
 |---|---|---|---|---|---|---|
 | 1 | `anchor` | `bytes(≤65536)` | serialized OpenTimestamps detached timestamp (§9, step 22); length 0 means absent | Yes | CURRENT (the OTS anchoring path exists) | Binds `checkpoint_root` to a Bitcoin block header. |
-| 2 | `cosignatures` | `list<cosignature>(≤16)` | see below | Yes | PLANNED | Reserved slot for witness cosignatures on the checkpoint. The policy is undefined (§13). |
+| 2 | `cosignatures` | `list<cosignature>(≤16)` | see below | Yes | IN BUILD | Reserved slot for witness cosignatures on the checkpoint. The policy is undefined (§13). |
 
 A cosignature is a struct of three fields:
 
@@ -309,15 +309,15 @@ The genesis statement is a canonical-encoded struct:
 
 | # | Name | Type | Status | Why |
 |---|---|---|---|---|
-| 1 | `format_version` | `u16` | PLANNED | Encoding rules for this statement. |
-| 2 | `log_name` | `token(≤255)` | PLANNED | Human identifier. |
-| 3 | `first_receipt_id` | `u64` | PLANNED | Value 15. The first receipt admitted to the log. |
-| 4 | `excluded_first` | `u64` | PLANNED | Value 1. |
-| 5 | `excluded_last` | `u64` | PLANNED | Value 14. |
-| 6 | `exclusion_statement_sha256` | `bytes32` | PLANNED | SHA-256 of the published prose statement explaining the fourteen excluded receipts. |
-| 7 | `genesis_registry_tree_size` | `u64` | PLANNED | Size of the registry at genesis. ≥ 1. |
-| 8 | `genesis_registry_root` | `bytes32` | PLANNED | Registry root at that size. |
-| 9 | `canon_spec_digest` | `bytes32` | PLANNED | As in §4.2. |
+| 1 | `format_version` | `u16` | IN BUILD | Encoding rules for this statement. |
+| 2 | `log_name` | `token(≤255)` | IN BUILD | Human identifier. |
+| 3 | `first_receipt_id` | `u64` | IN BUILD | Value 15. The first receipt admitted to the log. |
+| 4 | `excluded_first` | `u64` | IN BUILD | Value 1. |
+| 5 | `excluded_last` | `u64` | IN BUILD | Value 14. |
+| 6 | `exclusion_statement_sha256` | `bytes32` | IN BUILD | SHA-256 of the published prose statement explaining the fourteen excluded receipts. |
+| 7 | `genesis_registry_tree_size` | `u64` | IN BUILD | Size of the registry at genesis. ≥ 1. |
+| 8 | `genesis_registry_root` | `bytes32` | IN BUILD | Registry root at that size. |
+| 9 | `canon_spec_digest` | `bytes32` | IN BUILD | As in §4.2. |
 
 ```
 log_id = SHA-256( LOG_ID_DOMAIN || canonical(genesis_statement) )
@@ -333,15 +333,15 @@ Receipt 15 is the first receipt admitted to the log, the log's leaf 1 by issuanc
 
 | # | Name | Type | Encoding | Required | Status | Why |
 |---|---|---|---|---|---|---|
-| 1 | `registry_format` | `u16` | value 1 | Yes | PLANNED | Encoding rules for the entry. |
-| 2 | `key_id` | `bytes32` | SHA-256 of the raw public key | Yes | PLANNED | Join key from the receipt. |
-| 3 | `sig_alg` | `token(≤64)` | OID in dotted decimal | Yes | PLANNED | Algorithm the key belongs to. |
-| 4 | `pubkey_hex` | `bytes(2592)` | Raw public key bytes in canonical form. Lowercase hex (5,184 characters) only in text transport (§3.6). | Yes | PLANNED | The key material itself, so verification needs no other source. |
-| 5 | `valid_from_tree_size` | `u64` | checkpoint position | Yes | PLANNED | First checkpoint position at which this key may sign. |
-| 6 | `custody` | `token(≤255)` | ASCII label, for example `aws-kms` or `local-seed` | Yes | PLANNED | Records custody for audit. Not interpreted by verifiers. |
-| 7 | `status` | `u8` | 1 = ACTIVE, 2 = REVOKED | Yes | PLANNED | Lifecycle state. |
-| 8 | `revoked_at_tree_size` | `u64` | checkpoint position; `0xFFFFFFFFFFFFFFFF` when ACTIVE | Yes | PLANNED | First checkpoint position at which the key is no longer valid. |
-| 9 | `reason` | `text(≤1024)` | ASCII; empty when ACTIVE, non-empty when REVOKED | Yes | PLANNED | Why the key was revoked, for example retired, superseded or compromised. |
+| 1 | `registry_format` | `u16` | value 1 | Yes | IN BUILD | Encoding rules for the entry. |
+| 2 | `key_id` | `bytes32` | SHA-256 of the raw public key | Yes | IN BUILD | Join key from the receipt. |
+| 3 | `sig_alg` | `token(≤64)` | OID in dotted decimal | Yes | IN BUILD | Algorithm the key belongs to. |
+| 4 | `pubkey_hex` | `bytes(2592)` | Raw public key bytes in canonical form. Lowercase hex (5,184 characters) only in text transport (§3.6). | Yes | IN BUILD | The key material itself, so verification needs no other source. |
+| 5 | `valid_from_tree_size` | `u64` | checkpoint position | Yes | IN BUILD | First checkpoint position at which this key may sign. |
+| 6 | `custody` | `token(≤255)` | ASCII label, for example `aws-kms` or `local-seed` | Yes | IN BUILD | Records custody for audit. Not interpreted by verifiers. |
+| 7 | `status` | `u8` | 1 = ACTIVE, 2 = REVOKED | Yes | IN BUILD | Lifecycle state. |
+| 8 | `revoked_at_tree_size` | `u64` | checkpoint position; `0xFFFFFFFFFFFFFFFF` when ACTIVE | Yes | IN BUILD | First checkpoint position at which the key is no longer valid. |
+| 9 | `reason` | `text(≤1024)` | ASCII; empty when ACTIVE, non-empty when REVOKED | Yes | IN BUILD | Why the key was revoked, for example retired, superseded or compromised. |
 
 ### 6.2 Registry rules
 
@@ -560,7 +560,7 @@ These checks apply to a party holding all sealed receipts and trees. They are no
 - No vector in this table contains an invented value.
 - Hex given below is derived solely from the encoding rules of this document.
 - Every value that depends on a key, a signature, a hash computation or an anchor is VECTOR-PENDING until the named command emits it and a second implementation reproduces it.
-- The vector generator `scripts/emit_vectors.py` is PLANNED and does not exist at the date of this document. It MUST NOT use the production signing key. It MUST use a test `log_id` derived from a genesis statement whose `log_name` is `harmos-test-vectors`.
+- The vector generator `scripts/emit_vectors.py` is IN BUILD and does not exist at the date of this document. It MUST NOT use the production signing key. It MUST use a test `log_id` derived from a genesis statement whose `log_name` is `harmos-test-vectors`.
 - Positive vectors that require a Bitcoin anchor cannot be produced against mainnet before the first anchor. They MUST be produced against a regtest chain, with the header source recorded alongside the vector.
 
 ### 10.2 Vectors
