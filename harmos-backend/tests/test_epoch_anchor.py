@@ -2248,20 +2248,6 @@ def _mounted_v1_prefixes_from_openapi() -> set[str]:
     }
 
 
-def _mounted_v1_prefixes_from_routes() -> set[str]:
-    """Includes WebSocket and include_in_schema=False routes, which openapi omits."""
-    from harmos.main import app
-
-    prefixes: set[str] = set()
-    for route in app.routes:
-        path = getattr(route, "path", "")
-        if path.startswith("/v1/"):
-            parts = path.split("/")
-            if len(parts) > 2 and parts[2]:
-                prefixes.add(parts[2])
-    return prefixes
-
-
 def test_plane_registry_covers_every_mounted_prefix_exactly_once() -> None:
     from collections import Counter
 

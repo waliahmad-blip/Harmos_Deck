@@ -196,7 +196,7 @@ None of these is claimed as working anywhere in this repository.
 
 | Claim | Reality |
 |:---|:---|
-| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. custody is software today; HSM custody in build |
+| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build |
 | zkML provenance | EZKL prover live; verification key pinned by sha256. BN254, halo2/KZG — not post-quantum |
 | HERALD webhook egress | Simulated dispatcher; delivery record shape is final |
 | Every UI number | LIVE badge = gateway-verified · SIM badge = honest fallback, never hidden |
