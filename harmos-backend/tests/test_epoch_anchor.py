@@ -19,6 +19,7 @@ network, no environment.
 from __future__ import annotations
 
 import ast
+import asyncio
 import hashlib
 import importlib
 import itertools
@@ -46,7 +47,7 @@ from opentimestamps.core.notary import (
 from opentimestamps.core.serialize import BytesSerializationContext
 from opentimestamps.core.timestamp import Timestamp
 
-from harmos.database import engine_for
+from harmos.database import _build_async_engine, engine_for
 from harmos.lib import anchors_ots as ots
 from harmos.lib import epoch, merkle
 from harmos.services.sentinel_service import (
@@ -1943,3 +1944,20 @@ def test_threat_model_rows_cite_tests_that_exist() -> None:
 
     assert "TESTED" in {row[5] for row in rows}, "no TESTED row: the scan is vacuous"
     assert problems == []
+def test_foreign_key_pragma_is_on_for_an_async_connection(migrated_database: Path) -> None:
+    """The listener attaches to the sync engine inside the async wrapper, so prove it there.
+
+    Nothing else in this suite opens an async connection. That is exactly how a broken
+    connect listener survived 167 sync-only tests and only surfaced in the live modules.
+    """
+    engine = _build_async_engine(_AnchorScriptSettings(str(migrated_database)))
+    try:
+
+        async def pragma_state() -> int:
+            async with engine.connect() as connection:
+                result = await connection.exec_driver_sql("PRAGMA foreign_keys")
+                return int(result.scalar())
+
+        assert asyncio.run(pragma_state()) == 1
+    finally:
+        asyncio.run(engine.dispose())

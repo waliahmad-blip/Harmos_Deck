@@ -11,6 +11,7 @@ from __future__ import annotations
 #    engine that belongs to the caller, and dispose_engines() will not touch it.
 
 import logging
+import sqlite3
 import threading
 from contextlib import asynccontextmanager
 from typing import Any, AsyncIterator, Protocol
@@ -92,13 +93,19 @@ def _async_url(config: _SettingsLike) -> str | URL:
 def _ensure_wal_journal_mode(dbapi_connection: Any) -> None:
     global _wal_warning_logged
 
+    # The comparison needs a synchronous cursor; under aiosqlite fetchone() is awaitable,
+    # so reading it here produces an unawaited coroutine and a "current mode: unknown"
+    # warning on every async connection. There the pragma is re-issued instead, which is
+    # idempotent for a file already in WAL.
+    readable = isinstance(dbapi_connection, sqlite3.Connection)
     current = "unknown"
     cursor = dbapi_connection.cursor()
     try:
-        row = cursor.execute("PRAGMA journal_mode").fetchone()
-        current = str(row[0]).lower() if row else ""
-        if current == "wal":
-            return
+        if readable:
+            row = cursor.execute("PRAGMA journal_mode").fetchone()
+            current = str(row[0]).lower() if row else ""
+            if current == "wal":
+                return
         # WAL is stored in the database file, not carried per connection: once it is set
         # for this file, every later connection takes the branch above.
         cursor.execute("PRAGMA journal_mode = WAL")
@@ -125,12 +132,15 @@ def _on_sqlite_connect(dbapi_connection: Any, _connection_record: Any) -> None:
     try:
         cursor.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
         cursor.execute("PRAGMA foreign_keys = ON")
-        # No-op if a transaction is already open, and a silent no-op is the worst kind:
-        # read it back and refuse the connection rather than run with orphans writable.
-        if cursor.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
-            raise RuntimeError(
-                "SQLite foreign key enforcement did not engage on this connection"
-            )
+        # Read the pragma back only on a raw sqlite3 handle. Under aiosqlite this is an
+        # adapter whose fetchone() is awaitable, and calling it from a synchronous
+        # connect listener leaves a coroutine unawaited and corrupts the connection for
+        # every caller after it — worse than the silent no-op the check exists to catch.
+        if isinstance(dbapi_connection, sqlite3.Connection):
+            if cursor.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+                raise RuntimeError(
+                    "SQLite foreign key enforcement did not engage on this connection"
+                )
     finally:
         cursor.close()
     _ensure_wal_journal_mode(dbapi_connection)
