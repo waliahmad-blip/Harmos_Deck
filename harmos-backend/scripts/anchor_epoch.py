@@ -231,7 +231,9 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                 ).fetchone()
         except sa.exc.SQLAlchemyError as exc:
             detail = _redact(
-                str(exc), resolved_url, settings.DATABASE_URL_SYNC
+                str(exc),
+                engine.url.render_as_string(hide_password=True),
+                settings.DATABASE_URL_SYNC,
             )
             logger.exception("database error: %s", detail)
             return emit(
@@ -413,7 +415,9 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
             )
         except AnchorsOtsError as exc:
             detail = _redact(
-                str(exc), resolved_url, settings.DATABASE_URL_SYNC
+                str(exc),
+                engine.url.render_as_string(hide_password=True),
+                settings.DATABASE_URL_SYNC,
             )
             logger.exception("internal error from submit_root: %s", detail)
             return emit(
@@ -524,7 +528,9 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                     )
         except sa.exc.SQLAlchemyError as exc:
             detail = _redact(
-                str(exc), resolved_url, settings.DATABASE_URL_SYNC
+                str(exc),
+                engine.url.render_as_string(hide_password=True),
+                settings.DATABASE_URL_SYNC,
             )
             logger.exception("write failure: %s", detail)
             return emit(
