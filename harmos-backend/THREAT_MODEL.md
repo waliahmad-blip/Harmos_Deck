@@ -6,7 +6,7 @@ place rather than renumbered. The authoritative version is the one in git —
 
 Every row below names an assumption this system actually rests on and the test that proves it still holds. A row marked `TESTED` cites a real test node; `PARTIAL` means a test covers part of the claim and the row says which part is uncovered; `OPEN` means no test exists and the assumption is upheld by review alone.
 
-Deployment facts that bound what follows. `settings.USE_SQLITE` is true and the live database is a single SQLite file. `ask_receipts` holds zero rows, so no receipt exists and no epoch root exists; nothing is anchored to Bitcoin, and pending proofs are pending because there is nothing to anchor rather than because the node is behind. The node is at the tip with `initialblockdownload=false`. The zero-knowledge layer proves a conservation relation under a pinned verification key and is not post-quantum; permanence comes from hash anchoring plus ML-DSA-87 signatures. The patent record is USPTO #63/915,788 provisional filed, utility filing planned; two other places in the project state a different position and that contradiction is unresolved here.
+Deployment facts that bound what follows. `settings.USE_SQLITE` is true and the live database is a single SQLite file. `ask_receipts` holds zero rows, so no receipt exists and no epoch root exists; nothing is anchored to Bitcoin, and pending proofs are pending because there is nothing to anchor rather than because the node is behind. The node is at the tip with `initialblockdownload=false`. The zero-knowledge layer proves a conservation relation under a pinned verification key and is not post-quantum; permanence comes from hash anchoring plus ML-DSA-87 signatures. The patent record is USPTO #63/915,788 provisional filed, utility filing not yet made; two other places in the project state a different position and that contradiction is unresolved here.
 
 | ID | Assumption | If this is false | Enforced at | Test | Status |
 |----|------------|------------------|-------------|------|--------|
@@ -62,4 +62,4 @@ Deployment facts that bound what follows. `settings.USE_SQLITE` is true and the 
 
 - Bitcoin's own assumptions: consensus, hash rate distribution, and reorg depth beyond the confirmation policy the anchoring job applies.
 - Compromise of the host, the operator, the environment holding the signing seed, or the Python runtime; these bound every row above and are not separately mitigated here.
-- The unresolved contradiction in the patent record, and any statement of legal status beyond USPTO #63/915,788 provisional filed with a utility filing planned.
+- The unresolved contradiction in the patent record, and any statement of legal status beyond USPTO #63/915,788 provisional filed with a utility filing not yet made.
