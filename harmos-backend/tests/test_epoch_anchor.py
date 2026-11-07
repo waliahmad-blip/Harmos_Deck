@@ -2095,3 +2095,105 @@ def test_consistency_range_error_is_raised():
         epoch.consistency_path(leaves, leaves[:3])
     with pytest.raises(epoch.ConsistencyRangeError):
         epoch.consistency_path(_log_leaves(4, "a-different-log"), leaves)
+
+
+# ---------------------------------------------------------------------------
+# Tier 1B — the two Merkle implementations, compared rather than assumed
+# ---------------------------------------------------------------------------
+#
+# epoch.py uses RFC 6962 splits with bare 0x00/0x01 prefixes; merkle.py promotes
+# the odd node and uses versioned prefixes. The claim is that they build the same
+# tree shape and differ only in domain separation. These tests check the claim.
+
+
+def _sorted_leaves(count: int, seed: str = "differential") -> list[str]:
+    digests = [
+        hashlib.sha256(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
+    ]
+    return sorted(digests)
+
+
+def _local_root(leaves: list[bytes]) -> bytes:
+    """RFC 6962 split, written out, over merkle.py's domain prefixes."""
+    if len(leaves) == 1:
+        return hashlib.sha256(merkle.DOMAIN_LEAF + leaves[0]).digest()
+    split = 1 << ((len(leaves) - 1).bit_length() - 1)
+    return hashlib.sha256(
+        merkle.DOMAIN_NODE
+        + _local_root(leaves[:split])
+        + _local_root(leaves[split:])
+    ).digest()
+
+
+@pytest.mark.parametrize("count", range(1, 17))
+def test_both_implementations_build_the_same_tree_shape(count):
+    leaves = _sorted_leaves(count)
+    raw = [bytes.fromhex(leaf) for leaf in leaves]
+    # Same 32 bytes on both sides: normalise_leaf encodes text as UTF-8, so hex
+    # strings would hash ASCII and compare two different inputs.
+    assert merkle.MerkleTree(raw).root.hex() == _local_root(raw).hex()
+
+
+@pytest.mark.parametrize("count", range(2, 9))
+def test_the_prefixes_are_what_makes_the_roots_differ(count):
+    leaves = _sorted_leaves(count)
+    raw = [bytes.fromhex(leaf) for leaf in leaves]
+    assert epoch.epoch_root(leaves) != merkle.MerkleTree(raw).root.hex()
+
+
+def test_order_changes_the_merkle_root_and_not_the_epoch_root():
+    leaves = _sorted_leaves(6)
+    shuffled = list(leaves)
+    shuffled = list(leaves)
+    random.Random(20261106).shuffle(shuffled)
+    assert shuffled != leaves
+    raw = [bytes.fromhex(leaf) for leaf in leaves]
+    raw_shuffled = [bytes.fromhex(leaf) for leaf in shuffled]
+    assert merkle.MerkleTree(raw_shuffled).root != merkle.MerkleTree(raw).root
+    assert epoch.epoch_root(shuffled) == epoch.epoch_root(leaves)
+
+
+@pytest.mark.parametrize("count", range(1, 18))
+def test_every_position_round_trips(count):
+    leaves = _sorted_leaves(count)
+    root = epoch.epoch_root(leaves)
+    for index, leaf in enumerate(sorted(leaves)):
+        path = epoch.inclusion_path(leaves, leaf)
+        assert path == epoch.inclusion_path(leaves, leaf)
+        for element in path:
+            assert len(element) == epoch.DIGEST_HEX_LEN
+            assert element == element.lower()
+            assert all(character in "0123456789abcdef" for character in element)
+        assert epoch.verify_inclusion(leaf, index, count, path, root) is True
+
+
+@pytest.mark.parametrize("count", [2, 3, 4, 5, 8, 9])
+def test_every_flipped_inclusion_character_is_rejected(count):
+    leaves = _sorted_leaves(count)
+    root = epoch.epoch_root(leaves)
+    index = count - 1
+    leaf = sorted(leaves)[index]
+    path = epoch.inclusion_path(leaves, leaf)
+    for element_index, element in enumerate(path):
+        for position, character in enumerate(element):
+            tampered = list(path)
+            tampered[element_index] = (
+                element[:position]
+                + ("0" if character != "0" else "1")
+                + element[position + 1 :]
+            )
+            assert (
+                epoch.verify_inclusion(leaf, index, count, tampered, root) is False
+            ), f"flip at element {element_index} position {position} verified"
+
+
+def test_verify_inclusion_never_raises():
+    leaves = _sorted_leaves(4)
+    root = epoch.epoch_root(leaves)
+    leaf = sorted(leaves)[0]
+    for hostile in (None, "", "zz", b"", [], 3.14, "a" * 10_000):
+        assert epoch.verify_inclusion(hostile, 0, 4, [], root) is False
+        assert epoch.verify_inclusion(leaf, 0, 4, [hostile], root) is False
+        assert epoch.verify_inclusion(leaf, 0, 4, [], hostile) is False
+    for hostile_index in (-1, 4, 99, True, "0", None):
+        assert epoch.verify_inclusion(leaf, hostile_index, 4, [], root) is False
