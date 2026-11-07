@@ -186,8 +186,7 @@ npm run build     # production bundle
 ## ◈ Status Vocabulary
 
 `CURRENT` — built, with a pasted test. `IN BUILD` — decided, funded, assigned, no
-passing test yet. `RETIRED` — never to appear on any artefact. The word "deferred"
-| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build |
+passing test yet. `RETIRED` — never to appear on any artefact.
 
 IN BUILD today: GENESIS WASM sandbox · hardware-backed key custody (HSM) · STAMP
 PUF physical binding · SLH-DSA second signature · three-flow conservation model.

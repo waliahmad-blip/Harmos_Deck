@@ -476,7 +476,7 @@ The envelope fields are a convenience for locating and checking the key. The ver
 
 - Steps are executed in the order given.
 - Verification stops at the first failing step. The verdict is the error assigned to that step.
-- Every step is fail-closed. No step has a warning outcome. No failure is downgraded, deferred or retried with relaxed parameters.
+- Every step is fail-closed. No step has a warning outcome. No failure is downgraded, postponed or retried with relaxed parameters.
 - Two conforming verifiers given the same inputs produce the same verdict line (§12).
 
 ### 9.3 Steps
