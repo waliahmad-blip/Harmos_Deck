@@ -18,6 +18,7 @@
 | PQ-100 ladder | **0 of 7** (D120) — published as measured |
 | Register | D1–D121 · C1–C20 · F1–F39 · E1–E14 · ledger 2,331 lines |
 | P0 rows open | merkle.py (P0-01), security.py (P0-03), circuit (P0-05); epoch.py is a decision row (P0-04); verify.py closed (P0-02, F39) |
+| Open finding on the manifest path | F38 — KeyFingerprint accepts 16 hex while ML-DSA-87 keys hash to 64; two self-tests fail (pre-existing, proven) |
 
 ## 2 · The four gates and the fifth surface
 
@@ -37,6 +38,7 @@ The frontend is built boot → gates → doors. All measured on disk:
 |---|---|---|
 | Now — docs | the RAG batch uploads; sessions resume in WebUI | the corpus complete |
 | Presenter build | `harmos-presenter/` per VOICE_PRESENTER.md, on the founder's server | the H button goes live |
+| Frontend debt | resolve the eight ghost screens (D115 — build or remove), consolidate the copy modules (D114), the claim render gate (D117), the frontend CI job (D116) | the 122 claim errors stay prevented; `npm run check` becomes a gate, not an observation |
 | Stage 4 close | P0-01 merkle.py, P0-03 security.py, then P0-05 (D79/D80/D81 first — circuit work before those decisions may be wasted) | C16 lifts; new feature files allowed |
 | Bazar API | shared rate store (redis ≥5.1.0, already a dependency), per-tenant sub-tree roots | C12 lifts; the first tenant can sign |
 | ASK completion | §23.1 ingestion contract, S4 calibration tables, threshold set `ask-v1`, provider registrations (founder's) | Lane 2 issues real receipts |
@@ -73,6 +75,7 @@ published at 0/7.
 | Reranker model, clone path, drama-3, eval thresholds | the presenter build |
 | Supply-chain scope and signer | the supply-chain ledger section |
 | The two dossiers | the presenter's approved-answers corpus |
+| **D106** | the co-founder's public-service status — legal, resolves before term sheets |
 
 ## 6 · Files declared, not yet built
 
