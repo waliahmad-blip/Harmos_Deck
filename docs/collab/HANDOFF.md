@@ -90,6 +90,7 @@ Then `P0-01 lib/merkle.py`.
 - put the ledger into RAG — paste it whole into the DOCS 1.05M window
 - route noorix-coder ↔ challenger as corroboration — same blob (C13)
 - clone any voice but the owner's (VOICE_PRESENTER §5A)
+- break the presenter pipeline — BACKEND-AI never touches `harmos-presenter/`; the frontend touches only its client module and the H button (VOICE_PRESENTER §14)
 - re-raise RETIRED findings; consume a name value as a parameter (C20)
 
 ## MODEL ROUTING
