@@ -129,4 +129,4 @@ so a developer with pqc.env sourced is unaffected.
 - No threshold edited at query time (C10).
 - No absolute length weakened (Section 3 — T1's rule).
 - No founder slot filled by an AI, including this one. A slot that says
-  UNVERIFIED stays a slot until the founder's word lands in it.
+  UNVERIFIED — founder decision — stays a slot until the founder's word lands in it.
