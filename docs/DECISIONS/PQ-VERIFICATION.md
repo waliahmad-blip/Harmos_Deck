@@ -56,14 +56,14 @@ First anchor cut, receipts flowing — then this programme runs end to end,
 
 ## 3 · The PQ-100 ladder — rung acceptance tests (D120 §2)
 
-| Rung | Acceptance test | Pass condition | Classical \| quantum |
+| Rung | Acceptance test | Pass condition | Classical / quantum |
 |---|---|---|---|
-| R1 ML-DSA-87 receipts | KAT vectors (`tests/vectors/mldsa87_kat.json`, 348,766 B, measured) round-trip; `len(sig) == 4,627` and `len(pk) == 2,592` asserted on every call | all KAT pass; one flipped byte → reject with the correct error | ~2^192 \| ~2^128 (Cat 5, Module-LWE/SIS) |
-| R2 SLH-DSA daily root | second-family signature verifies; `len(sig) == 29,792` asserted | independent assumption documented — if the lattice breaks, daily roots remain attributable | ~2^192 \| ~2^128 (Cat 5, hash-only) |
-| R3 SHA-384 checkpoint root | root digest re-derived by two independent tools (G0 pattern); consistency proofs under the wider hash | byte-for-byte agreement | collision 2^192 \| 2^128 (BHT 2^(n/3), n=384) |
+| R1 ML-DSA-87 receipts | KAT vectors (`tests/vectors/mldsa87_kat.json`, 348,766 B, measured) round-trip; `len(sig) == 4,627` and `len(pk) == 2,592` asserted on every call | all KAT pass; one flipped byte → reject with the correct error | ~2^192 / ~2^128 (Cat 5, Module-LWE/SIS) |
+| R2 SLH-DSA daily root | second-family signature verifies; `len(sig) == 29,792` asserted | independent assumption documented — if the lattice breaks, daily roots remain attributable | ~2^192 / ~2^128 (Cat 5, hash-only) |
+| R3 SHA-384 checkpoint root | root digest re-derived by two independent tools (G0 pattern); consistency proofs under the wider hash | byte-for-byte agreement | collision 2^192 / 2^128 (BHT 2^(n/3), n=384) |
 | R4 hash-only permanence | the anchor path greps clean of every number-theoretic primitive; OTS proof verifies against a Bitcoin header | zero hits, proof verifies | none needed — hashes only |
-| R5 ML-KEM transport | hybrid handshake completes; the wheel's `mlkem` module was measured present 2026-11-08 | key establishment succeeds; the classical leg, if any, documented | ML-KEM-768: Category 3 (≈ AES-192: 2^192 \| 2^96 under Grover) |
-| R6 session tokens | the JWT algorithm probe recorded — the one unresolved row of the 2026-11-08 posture | HS256 passes (HMAC-SHA-256: 2^256 \| 2^128 key search); ES256/RS256 fail the rung (Shor) | per algorithm |
+| R5 ML-KEM transport | hybrid handshake completes; the wheel's `mlkem` module was measured present 2026-11-08 | key establishment succeeds; the classical leg, if any, documented | ML-KEM-768: Category 3 (≈ AES-192: 2^192 / 2^96 under Grover) |
+| R6 session tokens | the JWT algorithm probe recorded — the one unresolved row of the 2026-11-08 posture | HS256 passes (HMAC-SHA-256: 2^256 / 2^128 key search); ES256/RS256 fail the rung (Shor) | per algorithm |
 | R7 KUN-PQ | the twelve (§5) + the E-series over the constraints (§6) + E13 agreement on the proof transcript | all twelve green; rank gate clean; two implementations agree | unconditional in the quantum random oracle model — no believed-hard assumption (the only rung with this property) |
 
 One passing test establishes a rung (the status vocabulary). The ladder is
@@ -88,7 +88,7 @@ Carried from the founder's brief; these bind KUN-PQ and are not negotiable:
 | 1 | Golden vector, N=4, residual 10^-12 | accept |
 | 2 | Perturb one ψ cell by 1 ulp | reject |
 | 3 | Set ⟨φ\vertψ⟩ = 1+ε | reject |
-| 4 | Pure state (ρ = \|ψ⟩⟨ψ\|) | terms 5, 6 constant — assert they still evaluate |
+| 4 | Pure state ($\rho=\vert\psi\rangle\langle\psi\vert$) | terms 5, 6 constant — assert they still evaluate |
 | 5 | Ω = 1 | ln Ω = 0 |
 | 6 | Negative λ_i | reject |
 | 7 | λ_i not summing to 1 | reject |
