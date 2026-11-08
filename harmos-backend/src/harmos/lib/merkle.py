@@ -463,12 +463,8 @@ class UnknownFingerprintError(PQCSignerError, ValueError):
     """No key with the given fingerprint is held."""
 
 
-class KeyRingEmptyError(PQCSignerError):
-    """The key ring has no active signer."""
 
 
-class KeyRegistryError(PQCSignerError):
-    """A citadel_keys operation failed."""
 
 
 class CustodyClosedError(PQCSignerError):
@@ -2056,243 +2052,21 @@ def _verify_core(message: bytes, sig: Any, pub: Any, context: Any) -> bool:
 # KEY REGISTRY (citadel_keys)
 # ==============================================================================
 
-@dataclass(frozen=True)
-class KeyRecord:
-    """One row of citadel_keys, with the public key kept as hex."""
-
-    mech: str
-    public_key: str
-    fingerprint: str
-    created_at: int
-    retired_at: int | None
-
-    @property
-    def active(self) -> bool:
-        return self.retired_at is None
-
-    @classmethod
-    def from_row(cls, row: Sequence[Any]) -> KeyRecord:
-        mech, public_key, fingerprint, created_at, retired_at = tuple(row)
-        return cls(
-            mech=str(mech),
-            public_key=str(public_key),
-            fingerprint=str(fingerprint),
-            created_at=int(created_at),
-            retired_at=None if retired_at is None else int(retired_at),
-        )
 
 
-_SELECT_ACTIVE = (
-    "SELECT mech, public_key, fingerprint, created_at, retired_at "
-    "FROM citadel_keys WHERE mech = :mech AND retired_at IS NULL "
-    "ORDER BY created_at DESC LIMIT 1"
-)
-
-_SELECT_HISTORY = (
-    "SELECT mech, public_key, fingerprint, created_at, retired_at "
-    "FROM citadel_keys WHERE mech = :mech "
-    "ORDER BY created_at ASC, fingerprint ASC"
-)
-
-_RETIRE_ACTIVE = (
-    "UPDATE citadel_keys SET retired_at = :now "
-    "WHERE mech = :mech AND retired_at IS NULL"
-)
-
-_RETIRE_ONE = (
-    "UPDATE citadel_keys SET retired_at = :now "
-    "WHERE mech = :mech AND fingerprint = :fingerprint AND retired_at IS NULL"
-)
-
-_INSERT_KEY = (
-    "INSERT INTO citadel_keys (mech, public_key, fingerprint, created_at, retired_at) "
-    "VALUES (:mech, :public_key, :fingerprint, :created_at, NULL)"
-)
-
-KEYS_TABLE: typing.Final = "citadel_keys"
-KEYS_SCHEMA_COLUMNS: typing.Final = ("mech", "public_key", "fingerprint", "created_at", "retired_at")
 
 
-class KeyRegistry:
-    """Reads and writes the citadel_keys table through a caller-supplied session factory.
 
-    This class does not import harmos.database. The caller decides which
-    database and session it gets. Each method opens one session and closes
-    it when done.
-    """
 
-    def __init__(self, session_factory: Callable[[], SessionLike]) -> None:
-        self._session_factory = session_factory
 
-    @staticmethod
-    def schema_sql() -> str:
-        return (
-            "CREATE TABLE IF NOT EXISTS citadel_keys (\n"
-            "    mech TEXT NOT NULL,\n"
-            "    public_key TEXT NOT NULL,\n"
-            "    fingerprint TEXT NOT NULL,\n"
-            "    created_at INTEGER NOT NULL,\n"
-            "    retired_at INTEGER\n"
-            ")"
-        )
 
-    def active(self, mech: str) -> KeyRecord | None:
-        with self._session_factory() as session:
-            row = session.execute(_sql_text(_SELECT_ACTIVE), {"mech": mech}).first()
-        return None if row is None else KeyRecord.from_row(row)
 
-    def history(self, mech: str) -> list[KeyRecord]:
-        with self._session_factory() as session:
-            rows = session.execute(_sql_text(_SELECT_HISTORY), {"mech": mech}).all()
-        return [KeyRecord.from_row(row) for row in rows]
-
-    def register(
-        self,
-        mech: str,
-        public_key_hex: str,
-        created_at: int | None = None,
-    ) -> KeyRecord:
-        """Insert a new active key and retire the previous one for this mechanism.
-
-        Both statements run in one transaction. A failure rolls back, so the
-        mechanism is never left with no active key because of a partial write.
-        """
-        if not isinstance(mech, str) or MECH_PATTERN.fullmatch(mech) is None:
-            raise KeyRegistryError("mech must be a lowercase identifier")
-        raw = _decode_hex(public_key_hex, "public key", PublicKeyEncodingError)
-        require_public_key(raw)
-        fingerprint = KeyFingerprint.from_public_key(raw).value
-        now = int(time.time()) if created_at is None else int(created_at)
-        try:
-            with self._session_factory() as session:
-                try:
-                    session.execute(_sql_text(_RETIRE_ACTIVE), {"mech": mech, "now": now})
-                    session.execute(
-                        _sql_text(_INSERT_KEY),
-                        {
-                            "mech": mech,
-                            "public_key": public_key_hex.lower(),
-                            "fingerprint": fingerprint,
-                            "created_at": now,
-                        },
-                    )
-                    session.commit()
-                except Exception:
-                    session.rollback()
-                    raise
-        except Exception as exc:
-            _log.warning("registry.register_failed", mech=mech)
-            raise KeyRegistryError(f"could not register a key for {mech!r}") from exc
-        _log.info("registry.registered", mech=mech, fingerprint=fingerprint)
-        return KeyRecord(mech, public_key_hex.lower(), fingerprint, now, None)
-
-    def retire(self, mech: str, fingerprint: str, retired_at: int | None = None) -> bool:
-        now = int(time.time()) if retired_at is None else int(retired_at)
-        with self._session_factory() as session:
-            try:
-                result = session.execute(
-                    _sql_text(_RETIRE_ONE),
-                    {"mech": mech, "fingerprint": fingerprint, "now": now},
-                )
-                session.commit()
-            except Exception:
-                session.rollback()
-                raise
-        return bool(getattr(result, "rowcount", 0))
 
 
 # ==============================================================================
 # KEY RING
 # ==============================================================================
 
-class KeyRing:
-    """Several signers with one active. Old keys stay available for verification.
-
-    Rotation changes which key signs new receipts. It does not remove the old
-    key from the ring, so receipts signed before the rotation still verify.
-    """
-
-    def __init__(self, signers: Iterable[PQCSigner] = ()) -> None:
-        self._by_fingerprint: dict[str, PQCSigner] = {}
-        self._order: list[str] = []
-        self._active_fingerprint: str | None = None
-        for signer in signers:
-            self.add(signer)
-
-    def add(self, signer: PQCSigner) -> str:
-        if not isinstance(signer, PQCSigner):
-            raise PQCSignerError("only PQCSigner instances can join a key ring")
-        fingerprint = signer.fingerprint
-        if fingerprint in self._by_fingerprint:
-            return fingerprint
-        self._by_fingerprint[fingerprint] = signer
-        self._order.append(fingerprint)
-        if self._active_fingerprint is None:
-            self._active_fingerprint = fingerprint
-        return fingerprint
-
-    def get(self, fingerprint: str) -> PQCSigner:
-        try:
-            return self._by_fingerprint[fingerprint]
-        except KeyError:
-            raise UnknownFingerprintError(f"no key with fingerprint {fingerprint!r}") from None
-
-    def activate(self, fingerprint: str) -> PQCSigner:
-        signer = self.get(fingerprint)
-        self._active_fingerprint = fingerprint
-        _log.info("keyring.activated", fingerprint=fingerprint)
-        return signer
-
-    @property
-    def active(self) -> PQCSigner:
-        if self._active_fingerprint is None:
-            raise KeyRingEmptyError("the key ring has no active signer")
-        return self._by_fingerprint[self._active_fingerprint]
-
-    def sign(self, data: str | bytes | bytearray | memoryview, context: bytes | None = None) -> str:
-        return self.active.sign(data, context)
-
-    def verify_which(
-        self,
-        digest: bytes | str,
-        sig: bytes | str,
-        context: bytes | None = None,
-    ) -> str | None:
-        """Return the fingerprint of the key that verifies, newest first, or None."""
-        for fingerprint in reversed(self._order):
-            signer = self._by_fingerprint[fingerprint]
-            if PQCSigner.verify_signature_static(digest, sig, signer.public_key_bytes, context):
-                return fingerprint
-        return None
-
-    def verify_any(
-        self,
-        digest: bytes | str,
-        sig: bytes | str,
-        context: bytes | None = None,
-    ) -> bool:
-        return self.verify_which(digest, sig, context) is not None
-
-    def fingerprints(self) -> list[str]:
-        return list(self._order)
-
-    def snapshot(self) -> dict[str, Any]:
-        return {
-            "active": self._active_fingerprint,
-            "keys": [
-                {"fingerprint": fp, "public_key": self._by_fingerprint[fp].public_key_hex}
-                for fp in self._order
-            ],
-        }
-
-    def __len__(self) -> int:
-        return len(self._order)
-
-    def __contains__(self, fingerprint: object) -> bool:
-        return fingerprint in self._by_fingerprint
-
-    def __iter__(self) -> Iterator[PQCSigner]:
-        return iter([self._by_fingerprint[fp] for fp in self._order])
 
 
 # ==============================================================================
@@ -2304,33 +2078,10 @@ class KeyRing:
 # for a later reader to find in RAM.
 # ==============================================================================
 
-def generate_seed_hex() -> str:
-    """A fresh 32-byte signing seed as 64 lowercase hex characters."""
-    return os.urandom(SEED_BYTES).hex()
 
 
-def validate_seed_hex(seed_hex: str) -> str:
-    """Decode, length-check and re-encode a seed, returning canonical hex."""
-    raw = require_seed(_decode_hex(seed_hex, "signing seed", MalformedSeedError))
-    return raw.hex()
 
 
-def load_seed_hex(seed_hex: str | None = None) -> str:
-    """Resolve a seed from an explicit argument or the environment, or refuse.
-
-    There is no generated fallback. A missing seed is an operational error,
-    not an opportunity to invent a key nobody asked for.
-    """
-    if seed_hex is not None:
-        if not isinstance(seed_hex, str):
-            raise MalformedSeedError(f"seed must be hex text, not {type(seed_hex).__name__}")
-        if not seed_hex:
-            raise MissingKeyError("an empty seed was supplied")
-        return validate_seed_hex(seed_hex)
-    env_value = os.environ.get(KEY_ENV_VAR, "").strip()
-    if not env_value:
-        raise MissingKeyError(f"{KEY_ENV_VAR} is not set; no fallback seed exists")
-    return validate_seed_hex(env_value)
 
 
 def zeroize(buffer: bytearray) -> None:
@@ -2353,55 +2104,6 @@ def zeroize(buffer: bytearray) -> None:
         view.release()
 
 
-class SeedCustody:
-    """Short-lived holder for a signing seed that wipes itself on close."""
-
-    __slots__ = ("_seed", "_closed")
-
-    def __init__(self, seed_hex: str | None = None) -> None:
-        resolved = load_seed_hex(seed_hex)
-        self._seed: bytes = require_seed(
-            _decode_hex(resolved, "signing seed", MalformedSeedError)
-        )
-        self._closed = False
-
-    def _require_open(self) -> None:
-        if self._closed:
-            raise CustodyClosedError("seed custody is closed and the seed has been wiped")
-
-    def hex(self) -> str:
-        self._require_open()
-        return self._seed.hex()
-
-    def make_signer(self) -> PQCSigner:
-        self._require_open()
-        return PQCSigner(self.hex())
-
-    def close(self) -> None:
-        if self._closed:
-            return
-        holder = bytearray(self._seed)
-        zeroize(holder)
-        self._seed = b""
-        self._closed = True
-
-    def __enter__(self) -> SeedCustody:
-        self._require_open()
-        return self
-
-    def __exit__(self, *exc: object) -> bool:
-        self.close()
-        return False
-
-    def __del__(self) -> None:
-        try:
-            self.close()
-        except Exception:
-            pass
-
-    def __repr__(self) -> str:
-        state = "closed" if self._closed else "open"
-        return f"SeedCustody({state})"
 
 
 # ==============================================================================
@@ -2910,50 +2612,8 @@ def check_manifest_tamper_refused() -> str:
     raise AssertionError("tampered manifest restored")
 
 
-@_self_test
-def check_registry_shape() -> str:
-    if importlib.util.find_spec("sqlalchemy") is None:
-        return "skipped: sqlalchemy not installed"
-    statements: list[str] = []
-    registry = KeyRegistry(lambda: _RecordingSession(statements))
-    signer = _probe_signer()
-    record = registry.register("signer", signer.public_key_hex, created_at=1000)
-    _expect(record.fingerprint == signer.fingerprint and record.active, "record shape wrong")
-    _expect(statements and statements[0].startswith("UPDATE citadel_keys"), "retire not first")
-    _expect(
-        any(s.startswith("INSERT INTO citadel_keys") for s in statements),
-        "insert statement missing",
-    )
-    _expect("COMMIT" in statements, "registration not committed")
-    schema = KeyRegistry.schema_sql()
-    for column in KEYS_SCHEMA_COLUMNS:
-        _expect(column in schema, f"schema lacks column {column}")
-    row = ("signer", signer.public_key_hex, signer.fingerprint, 1000, None)
-    _expect(KeyRecord.from_row(row).active, "row with null retired_at not active")
-    return "register retires then inserts in one transaction"
 
 
-@_self_test
-def check_keyring_rotation() -> str:
-    old = _probe_signer()
-    new = _probe_signer()
-    ring = KeyRing([old])
-    ring.add(new)
-    digest = hashlib.sha256(b"rotation").digest()
-    old_sig = old.sign(digest)
-    ring.activate(new.fingerprint)
-    _expect(ring.active.fingerprint == new.fingerprint, "activation ignored")
-    new_sig = ring.sign(digest)
-    _expect(ring.verify_any(digest, old_sig), "pre-rotation receipt no longer verifies")
-    _expect(ring.verify_which(digest, new_sig) == new.fingerprint, "new signature attributed wrongly")
-    _expect(len(ring) == 2 and old.fingerprint in ring, "ring lost the old key")
-    try:
-        ring.get("0" * 16)
-    except UnknownFingerprintError:
-        pass
-    else:
-        raise AssertionError("unknown fingerprint resolved")
-    return "old key verifies after rotation; new key signs"
 
 
 @_self_test
@@ -3472,6 +3132,40 @@ def check_verification_policy() -> str:
 
 
 @_self_test
+def check_schema_matches_migrations() -> str:
+    """Migration 0007 is the only authority for citadel_keys columns.
+
+    F37: lib/merkle.py carried a second schema definition whose column names
+    did not exist in the table, and its test asserted the SQL string rather
+    than the database. This asserts the migration's declared columns against a
+    frozen expected set, so a later edit to 0007 that WIRE_FORMAT section 9
+    depends on cannot pass unnoticed.
+
+    Never opens ../harmos.db: D35 section 6 forbids pointing tests at the live
+    file. The migration text is the authority, and it is read-only.
+    """
+    import pathlib
+    import re
+
+    expected = {
+        "key_id", "fingerprint", "public_key_hex", "algorithm",
+        "created_at", "retired_at", "is_active",
+    }
+    migration = pathlib.Path(__file__).resolve().parents[3] / (
+        "migrations/versions/0007_citadel_keys.py"
+    )
+    if not migration.is_file():
+        return f"skipped: {migration} not found"
+
+    text = migration.read_text()
+    found = set(
+        re.findall(r'^\s*sa\.Column\(\s*"([a-z_]+)"', text, re.MULTILINE)
+    )
+    _expect(found == expected, f"0007 columns drifted: missing {expected - found}, "
+                              f"extra {found - expected}")
+    return "0007 declares exactly the seven citadel_keys columns"
+
+@_self_test
 def check_signature_envelope_roundtrip() -> str:
     signer = _probe_signer()
     digest = hashlib.sha256(b"envelope-roundtrip").digest()
@@ -3504,69 +3198,8 @@ def check_signature_envelope_roundtrip() -> str:
     return "wire envelope roundtrip verified; mislabelling refused"
 
 
-@_self_test
-def check_keyring_snapshot_and_order() -> str:
-    ring = KeyRing()
-    _expect(len(ring) == 0, "empty ring has length")
-    try:
-        ring.active
-    except KeyRingEmptyError:
-        pass
-    else:
-        raise AssertionError("empty ring produced an active signer")
-    first = _probe_signer()
-    second = _probe_signer()
-    third = _probe_signer()
-    for signer in (first, second, third):
-        ring.add(signer)
-    _expect(
-        ring.fingerprints() == [first.fingerprint, second.fingerprint, third.fingerprint],
-        "insertion order lost",
-    )
-    _expect(ring.active.fingerprint == first.fingerprint, "first key is not active by default")
-    ring.activate(third.fingerprint)
-    snapshot = ring.snapshot()
-    _expect(snapshot["active"] == third.fingerprint, "snapshot active fingerprint wrong")
-    _expect(
-        [item["fingerprint"] for item in snapshot["keys"]] == ring.fingerprints(),
-        "snapshot keys disagree with the ring order",
-    )
-    _expect(
-        ring.add(first) == first.fingerprint and len(ring) == 3,
-        "re-adding duplicated the key",
-    )
-    try:
-        ring.add(object())  # type: ignore[arg-type]
-    except PQCSignerError:
-        pass
-    else:
-        raise AssertionError("foreign object joined the ring")
-    digest = hashlib.sha256(b"ring-order").digest()
-    _expect(
-        ring.verify_which(digest, second.sign(digest)) == second.fingerprint,
-        "second key not attributed",
-    )
-    _expect(first.fingerprint in ring and "0" * 16 not in ring, "membership test broken")
-    return "ring order, snapshots and attribution behave"
 
 
-@_self_test
-def check_registry_retire_flow() -> str:
-    if importlib.util.find_spec("sqlalchemy") is None:
-        return "skipped: sqlalchemy not installed"
-    statements: list[str] = []
-    registry = KeyRegistry(lambda: _RecordingSession(statements))
-    _expect(registry.active("signer") is None, "probe session reported an active key")
-    _expect(registry.history("signer") == [], "probe session reported history")
-    retired = registry.retire("signer", "a" * 16)
-    _expect(retired, "retire claimed no rows were touched")
-    _expect(
-        any(statement.startswith("UPDATE citadel_keys") for statement in statements),
-        "no retire statement recorded",
-    )
-    _expect("COMMIT" in statements, "retire was not committed")
-    _expect("ROLLBACK" not in statements, "retire rolled back")
-    return "retire updates, commits and reports rowcount"
 
 
 @_self_test
@@ -3587,54 +3220,6 @@ def check_fingerprint_discipline() -> str:
     return "fingerprints are checked for shape and key binding"
 
 
-@_self_test
-def check_seed_custody() -> str:
-    seed = generate_seed_hex()
-    _expect(len(seed) == SEED_HEX_LEN, "generated seed has the wrong length")
-    _expect(validate_seed_hex(seed) == seed, "generated seed failed validation")
-    custody = SeedCustody(seed)
-    _expect(custody.hex() == seed, "custody mangled the seed")
-    signer = custody.make_signer()
-    _expect(signer.fingerprint == PQCSigner(seed).fingerprint, "custody built the wrong signer")
-    digest = hashlib.sha256(b"custody").digest()
-    _expect(signer.verify_signature(digest, signer.sign(digest)), "custody-built signer cannot sign")
-    custody.close()
-    try:
-        custody.hex()
-    except CustodyClosedError:
-        pass
-    else:
-        raise AssertionError("closed custody still hands out seeds")
-    try:
-        custody.make_signer()
-    except CustodyClosedError:
-        pass
-    else:
-        raise AssertionError("closed custody still builds signers")
-    with SeedCustody(seed) as live:
-        _expect(live.hex() == seed, "context manager mangled the seed")
-    buffer = bytearray(b"sensitive")
-    zeroize(buffer)
-    _expect(bytes(buffer) == b"\x00" * len(buffer), "zeroize left bytes behind")
-    try:
-        zeroize("not a bytearray")  # type: ignore[arg-type]
-    except TypeError:
-        pass
-    else:
-        raise AssertionError("zeroize accepted a non-mutable value")
-    os.environ[KEY_ENV_VAR] = seed
-    try:
-        _expect(load_seed_hex() == seed, "environment seed ignored")
-    finally:
-        os.environ.pop(KEY_ENV_VAR, None)
-    with _without_env(KEY_ENV_VAR):
-        try:
-            load_seed_hex(None)
-        except MissingKeyError:
-            pass
-        else:
-            raise AssertionError("missing seed did not raise")
-    return "seed generation, custody, zeroize and loading all behave"
 
 
 @_self_test
@@ -3833,14 +3418,7 @@ __all__: typing.Final = (
     "PQCSigner",
     "SignatureEnvelope",
     "KeyFingerprint",
-    "KeyRing",
-    "KeyRegistry",
-    "KeyRecord",
     "VerificationPolicy",
-    "SeedCustody",
-    "generate_seed_hex",
-    "load_seed_hex",
-    "validate_seed_hex",
     "zeroize",
     # guards
     "require_signature",
@@ -3890,7 +3468,5 @@ __all__: typing.Final = (
     "EnvelopeMismatchError",
     "RotationError",
     "UnknownFingerprintError",
-    "KeyRingEmptyError",
-    "KeyRegistryError",
     "CustodyClosedError",
 )
