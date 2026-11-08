@@ -81,11 +81,12 @@ published at 0/7.
 
 | File | Declared by | State |
 |---|---|---|
-| `PARAMETERS.md` | D93 M4, tawātur | authored in this same batch |
+| `PARAMETERS.md` | D93 M4, tawātur | committed `b3939ca` |
 | `docs/cosmos/ABJAD_CHARTER.md` | ledger §6 | absent; founder's framing |
 | `SECURITY.md` · `LICENSE` · `CHANGELOG.md` | good practice | absent; LICENSE is a legal decision |
 | `workspace/bin/ws-check` | QUALITY_GATE.md | specified as `scripts/ws_check.py`, not built |
 | `scripts/emit_vectors.py` | WIRE_FORMAT's 25 VECTOR-PENDING | absent; freezing waits on it |
+| `docs/collab/QDECK-CONCLAVE.md` | the 2026-11-08 cross-check: no document defines the Harmos/Noorix/Aegis roles, the quorum or the veto | declared; design pending the founder's four governance answers |
 
 ## 7 · What this roadmap forbids
 
