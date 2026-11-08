@@ -9,5 +9,6 @@
   "srs_sha256": "41509f380362a8d14401c5ae92073154922fe23e45459ce6f696f58607655db7",
   "srs_bytes": 16777476,
   "vk_sha256": "6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0",
-  "vk_bytes": 263431
+  "vk_bytes": 263431,
+  "post_quantum_note": "quarantined by design (D75, C2): no receipt validity or security claim rests on this proof. Receipt-loop PQ posture: ledger Section 17. PQ successor: KUN-PQ, hash-based constraints, invented in this project - false until it succeeds."
 }
