@@ -1,7 +1,9 @@
 # THEME CONTRACT
 
-Extracted from the existing frontend on 2026-11-08. These are the values the
-code already uses, by frequency. This file records them; it does not invent them.
+Extracted from the existing frontend on 2026-11-08. Spacing, radius and shadow
+were extracted that day; z-index was extracted the same day from an untruncated
+census. These are the values the code already uses, by frequency. This file
+records them; it does not invent them.
 
 Ledger: §29, D110, C15. Every new screen uses these and no others.
 
@@ -177,40 +179,89 @@ Rule for new code: use the large or medium panel shadow, or none. Glow is
 reserved for STATE — pass, caution, proof — and a glow on a neutral surface
 dilutes the signal the glow exists to carry.
 
-### 6.5 · Still not extracted
+### 6.5 · z-index — extracted 2026-11-08, untruncated census
 
-| Token group | Status |
-|---|---|
-| z-index layers | **UNVERIFIED — not extracted.** A layer stack guessed wrong causes bugs that look like logic errors |
+Measured with the §7 commands. In `.svelte`: 134 raw matches, one of which is
+prose (a comment fragment, `z-index:250 and would otherwise`), so **133
+declarations over 34 distinct literal values**. In `.css`: **7 declarations —
+5 through the four semantic tokens, 2 hardcoded `z-index: 1`.**
 
-No new screen may set a z-index until that is measured. Command is in §7,
-extended below.
+**The intended interface — the semantic tokens, all in `.css`:**
+
+| Token | Uses | Role |
+|---|---|---|
+| `--z-backdrop` | 2 | behind everything |
+| `--z-overlay` | 1 | modal overlay |
+| `--z-focus` | 1 | topmost emphasis |
+| `--z-toast` | 1 | transient notifications |
+
+**What actually exists — the 133 literals, in six bands:**
+
+| Band | Values present | Uses | What lives there |
+|---|---|---|---|
+| base 0–10 | 0 · 1 · 2 · 3 · 4 · 5 · 6 · 7 · 8 · 10 | 99 | stacking inside a component; `0` (22 uses) is a stacking-context reset, not a smell |
+| overlay 40–61 | 40 · 41 · 50 · 51 · 60 · 61 | 12 | sticky bars, dropdowns, chips — the +1 pairs (40/41, 50/51, 60/61) are hand-tuned "one above its base" |
+| chrome 80 | 80 | 1 | a single nav/header layer |
+| popovers 96–119 | 96 · 99 · 100 · 101 · 105 · 110 · 115 · 116 · 118 · 119 | 11 | toasts, menus, dialogs — the densest hand-tuned band |
+| high 200 | 200 | 3 | one high modal/drawer |
+| topmost 250–400 | 250 · 260 · 270 · 300 · 320 · 400 | 7 | tooltips, celebration, debug overlays |
+
+By frequency, all 34: `1` (45) · `0` (22) · `2` (7) · `10` (7) · `3` (4) ·
+`7` (4) · `60` (4) · `4` (3) · `5` (3) · `40` (3) · `200` (3) · `6` (2) ·
+`8` (2) · `50` (2) · `100` (2) · `260` (2) · one use each: `41` `51` `61`
+`80` `96` `99` `101` `105` `110` `115` `116` `118` `119` `250` `270` `300`
+`320` `400`.
+
+**What the values imply.** The same story as §6: **accrued, not designed.**
+A semantic layer vocabulary exists and is coherent — but it carries only 5 of
+140 declarations (3.6%); 95% of layer decisions are per-component literals. The
+bands themselves are orderly — nothing below 0, nothing above 400, no band
+interleaving — so the accrued stack is usable today. The fragility is the +1
+pairs and the 96–119 cluster: eleven values hand-tuned to sit "one above"
+something, which is where z-index conflicts begin when two components meet.
+
+**Rule for new code:**
+
+1. Prefer the four `--z-*` tokens when the layer fits; that is why they exist.
+2. A literal is permitted only if it is one of the 34 values above.
+3. A NEW value — anything not in the table — requires amending this contract
+   first (§1).
+4. Nothing may exceed 400. A component needing above-400 is misdesigned, not
+   under-layered.
+5. `z-index: 0` is a legitimate stacking-context reset.
+
+---
 
 ## 7 · Extraction commands — re-derive any row above
+
+```bash
 cd "/data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2"
 
-1 colours by frequency
-grep -rhoE '#[0-9a-fA-F]{6}\b' src --include='.svelte' --include='.css'
-| sort | uniq -c | sort -rn | head -25
+# 1 · colours by frequency
+grep -rhoE '#[0-9a-fA-F]{6}\b' src --include='*.svelte' --include='*.css' | sort | uniq -c | sort -rn | head -25
 
-2 fonts
-grep -rhoE 'font-family:[^;]+' src --include='.svelte' --include='.css' | sort -u
+# 2 · fonts
+grep -rhoE 'font-family:[^;]+' src --include='*.svelte' --include='*.css' | sort -u
 
-3 durations
+# 3 · durations
 grep -rhoE '[0-9.]+m?s\b' src --include='*.svelte' | sort | uniq -c | sort -rn | head -15
 
-4 easing
-grep -rhoE 'cubic-bezier([^)]+)' src --include='.svelte' --include='.css' | sort | uniq -c | sort -rn
+# 4 · easing
+grep -rhoE 'cubic-bezier\([^)]+\)' src --include='*.svelte' --include='*.css' | sort | uniq -c | sort -rn
 
-5 spacing
-grep -rhoE '(padding|gap|margin)[^:]:[^;]+' src --include='.svelte' | sort | uniq -c | sort -rn | head -25
+# 5 · spacing
+grep -rhoE '(padding|gap|margin)[^:]:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn | head -25
 
-6 radius and shadow
-grep -rhoE 'border-radius:[^;]+' src --include='.svelte' | sort | uniq -c | sort -rn | head -15
-grep -rhoE 'box-shadow:[^;]+' src --include='.svelte' | sort | uniq -c | sort -rn | head -15
-# z-index layers
-grep -rhoE 'z-index:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn | head -15
+# 6 · radius and shadow
+grep -rhoE 'border-radius:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn | head -15
+grep -rhoE 'box-shadow:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn | head -15
 
+# 7 · z-index, .svelte — UNTRUNCATED: a head cut hides the tail bands
+grep -rhoE 'z-index:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn
+
+# 8 · z-index, .css — where the semantic tokens live
+grep -rhoE 'z-index:[^;]+' src --include='*.css' | sort | uniq -c | sort -rn
+```
 
 ---
 
