@@ -251,3 +251,19 @@ Needed before the H button links out: the repo path.
 - The service is IN BUILD and quarantined from the platform: it never touches
   T3 paths, keys, or the signing machinery. Its only platform calls are
   public: verify a receipt, fetch a verdict — through the public API.
+
+## 14 · Protection — binding on BACKEND-AI and FRONTEND-AI
+
+The voice pipeline is the next build, and neither AI may break it:
+
+- **BACKEND-AI:** `harmos-presenter/` is outside scope entirely. Never edit
+  it, never import from it, never rewire the noorix gateway base, the fleet
+  tags it routes to, its config slots, or its loopback binding. A task that
+  would touch any of these stops, and the answer is "the presenter session
+  does it".
+- **FRONTEND-AI:** the client module and the H button are the only frontend
+  work, under this document. No invented presenter routes, no presenter API
+  calls outside the client module, never the voice clip in this tree.
+- **Enforcement:** changes to the gateway, the fleet tags, or the config
+  slots the presenter binds to are presenter changes and go through this
+  document — never through a drive-by edit inside another task.
