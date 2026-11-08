@@ -31,7 +31,7 @@ master ledger. Where any of them disagree, `HARMOS_MASTER_LEDGER_v1.6.md` wins.
 | Verifier | CURRENT | Router #22, rate-limited, fail-closed |
 | Conservation proof | CURRENT, **quarantined** | EZKL 23.0.5, halo2 + KZG over BN254. See the honesty section |
 | Database | CURRENT | SQLite + WAL, foreign keys enforced on every connection |
-| Suite | CURRENT | 1,655 passed from a bare shell |
+| Suite | CURRENT | 1,682 passed from a bare shell (re-gated 2026-11-08) |
 
 Everything else is IN BUILD and is listed as such in the ledger.
 
