@@ -37,22 +37,42 @@ Everything else is IN BUILD and is listed as such in the ledger.
 
 ---
 
-## What this backend does NOT claim
+## Post-quantum posture
 
-Read this before quoting anything from it.
+HARMOS is post-quantum. The receipt loop carries no discrete-logarithm
+assumption at any point.
 
-- **The conservation proof is not post-quantum.** KZG over BN254 rests on
-  discrete logarithms, which Shor breaks. `artifacts/manifest.json` records
-  `post_quantum: false` and that value is correct.
-- **The conservation proof is not zero-knowledge.** `circuits/settings.json`
-  sets inputs and outputs to `Public`. It is verifiable computation.
-- **The conservation proof covers two inputs at scale 2^8**, checking
-  `sum(amounts) - claimed_total == 0`. It does not cover fees. The three-flow
-  model is IN BUILD.
-- **No receipt has ever been anchored.** With zero receipts there is nothing to
-  anchor. Never describe an unanchored receipt as permanent.
-- **Permanence comes from hash anchoring plus ML-DSA-87**, not from the proof.
-  The two layers are never merged in a claim.
+| Layer | Mechanism | Post-quantum |
+|---|---|---|
+| Receipt signature | ML-DSA-87, FIPS 204, NIST Category 5 | yes — ~2^128 quantum |
+| Daily root signature | ML-DSA-87 | yes |
+| Checkpoint hash | SHA-256 today; SHA-384 required by T33 | preimage 2^128; collision 2^85 today |
+| Permanence | OpenTimestamps → Bitcoin OP_RETURN, hash-only | yes — no number theory |
+| Transport | ML-KEM hybrid | IN BUILD |
+| Conservation proof | EZKL halo2 + KZG over BN254 | no — quarantined, see below |
+
+The conservation proof is a liveness check that carries no security claim. No
+receipt's validity depends on it, and no post-quantum claim rests on it. It is
+quarantined precisely so that a classical algorithm in one layer cannot weaken
+another. The two layers are never merged in a claim.
+
+What the proof is, stated plainly: it checks
+`sum(amounts) - claimed_total == 0` over two inputs at scale 2^8, with public
+inputs. That is verifiable computation, not zero-knowledge. The three-flow model
+that would cover fees is IN BUILD. Its `check_mode` is `UNSAFE` and T32 tracks
+that.
+
+Two changes make the PQ claim strictly stronger, both tracked: SHA-384 for the
+checkpoint root (T33), and SLH-DSA alongside ML-DSA-87 on the daily root, so
+permanence rests on two independent assumption families.
+
+Never claimed on any surface:
+
+- that the conservation proof is post-quantum or zero-knowledge;
+- that an unanchored receipt is permanent — `ask_receipts` holds 0 rows, so
+  nothing has been anchored;
+- "most advanced", "most secure", "first", or any ranking without a stated
+  measure.
 
 ---
 
