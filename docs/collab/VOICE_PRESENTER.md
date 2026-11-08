@@ -165,7 +165,7 @@ hears an untested tongue.
 | project facts | `load_audit.py` | `harmos-backend/docs/AUDIT.md`, `THREAT_MODEL.md`, `docs/DECISIONS/` (PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION) |
 | market & competitors | `load_competitors.py` | ledger §10 funded slices + public sources, dated; never a competitor's internals as fact |
 | technical depth | `load_tech_notes.py` | `WIRE_FORMAT.md`, `CBOM.json`, `docs/collab/CONTRACT.md`, `ASK_CONTRACT.md`, `QUALITY_GATE.md`, `MODELS.md`, `MODEL_PROMPTS.md`, `HANDOFF.md`, `RESUME_FORMAT.md` |
-| approved answers | `load_approved_answers.py` | the founder's dossiers + the top 15–20 investor Q&As — **UNVERIFIED — founder dossiers pending; slots open** |
+| approved answers | `load_approved_answers.py` | `docs/DOSSIERS/wali-ahmad.md`, `docs/DOSSIERS/noorish-sabah.md` (received 2026-11-08) + the top 15–20 investor Q&As — Q&As still pending |
 | banned claims | hard filter on the ANSWER | §8 below — not a corpus tier, a guard |
 
 Chunk counts per tier: **estimates until first ingest** — project facts ~200
@@ -219,9 +219,7 @@ Co-Founder & CEO; Noorish Sabah — Co-Founder & President.** No document in
 the corpus may contradict this. The older ledger §0/§14 rows say CTO/CEO
 respectively — the in-place correction is queued as a status-surface fix.
 
-Dossiers: **UNVERIFIED — founder dossiers pending.** When received they slot
-into `load_approved_answers.py`'s corpus with their own confidence tier, and
-the golden set gains their questions.
+Dossiers: RECEIVED 2026-11-08 — corpus versions at `docs/DOSSIERS/wali-ahmad.md` and `docs/DOSSIERS/noorish-sabah.md`: redacted, canon-titled, conflict-checked against the ledger, with golden-set seed questions and the D106 routing. The loader reads those files; they are presenter corpus, never RAG knowledge.
 
 ## 11 · Eval sets and thresholds (proposed; the founder marks the pass bar)
 
