@@ -206,6 +206,8 @@ NEW FINDINGS, v1.5:
 | F34 | TPM present but `harmos` not in group `tss`; tpm2-tools ambiguous | MEDIUM | measured | Permission request before sealing |
 | F35 | 33 of 56 swallowing handlers are in lib/merkle.py, the crypto core | HIGH | D70 | Triage in that file first |
 | F36 | 181 BLE001 blind-except, 0 bare E722, 6 T201 prints | MEDIUM | D71 | Triage, do not mass-fix |
+| F37 | lib/merkle.py carried a second schema authority for citadel_keys whose SQL named columns that do not exist in the live table. KeyRegistry.register() would raise no such column: mech on first call. Zero external callers. Its test asserted the SQL string against a fake session, never a database. | HIGH as a capability, LOW as code: WIRE_FORMAT section 9 steps 17-19 specify registry verification with four error codes, and no working backing store existed. citadel_keys holds 0 rows. | lib/merkle.py KeyRegistry (deleted e8af43b) | check_schema_matches_migrations (new) | CLOSED 2026-11-08 |
+| F38 | KeyFingerprint rejects any fingerprint that is not 16 lowercase hex characters, while an ML-DSA-87 public key hashes to 64 hex. signed_manifest_roundtrip and signed_manifest_tamper fail on this. Proved PRE-EXISTING: the 51/53 baseline from the pre-P0-01 backup shows the identical two failures. | A fingerprint representation narrower than the hash it names. Any manifest signing path that reaches it fails, and the suite never covered it because merkle self-tests are not collected by pytest. | lib/merkle.py KeyFingerprint | none | OPEN |
 
 ────────────────────────────────────────────────────────────────────────────────
 SECTION 5 — REMEDIATION STAGES  [carried; Stage 4 open items updated]
