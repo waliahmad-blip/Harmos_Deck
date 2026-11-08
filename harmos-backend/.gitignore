@@ -12,3 +12,5 @@ artifacts/pk.key
 circuits/kzg.srs
 circuits/*.compiled
 logs/
+.pytest_cache/
+.ruff_cache/

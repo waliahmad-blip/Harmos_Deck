@@ -1,129 +1,128 @@
-# HARMOS Q-DECK
+# HARMOS backend
 
-**Sovereign, quantum-secure, decentralized intelligence OS — command console.**
+The verification gateway for HARMOS. Receipts are signed, anchored, and
+verifiable by a stranger without an account.
 
-`v3.0.0` · Svelte 5 + Vite · USPTO #63/915,788 · Private repository
-
----
-
-## What this is
-
-HARMOS is a single-operator command deck for a sovereign AI infrastructure: governance, intelligence, creation, security, transport, economy, attestation and fleet — rendered as one glassmorphic deep-console interface. Every module page is a live operations console, not a dashboard mockup: panels stream telemetry, controls mutate simulated state, and the whole deck is gated behind a sovereign lock.
-
-This repository is the **frontend** (`harmos-frontend-v2`). It runs fully self-contained in `SIM` mode — every endpoint, feed and telemetry stream is simulated in-browser with honest `LIVE`/`SIM` chips on screen. When the Harmos verification gateway (FastAPI, `:8002`) is running, the same UI flips to `LIVE` over the wire with zero code changes.
+USPTO #63/915,788 (provisional filed). Private repository.
 
 ---
 
-## The gate
+## Status vocabulary — three values, no others
 
-- **Boot sequence** — four-beat sovereign story; click through to the lock.
-- **Glyph matrix** — a 12-glyph lock. The sovereign sequence is **not in this repository**; it is issued offline to the operator. After one correct entry the machine is **sealed** into the browser (`localStorage`), and every later launch from that address opens the deck without re-entry. Access from any other address still demands the sequence.
-- To re-arm the lock on a sealed machine, run in the browser console:
-
-```js
-localStorage.removeItem("harmos.trusted-device");
-```
-
-## The deck
-
-| Module | Route | Console |
-|---|---|---|
-| Landing | `/` | Hero — sovereign triad, live status strip, module orbit |
-| Q-Deck (cockpit) | `/cockpit` | Command grid, focused-module overlay, live feeds |
-| Synod | `/synod` | Governance — 1075-line console |
-| Oracle | `/oracle` | Semantic intelligence — 1140-line console |
-| Genesis | `/genesis` | Agent/sandbox creation — WASM spawn, fuel metering |
-| Citadel | `/citadel` | Security — TEE attestation, PCR registers |
-| Conduit | `/conduit` | Transport — mesh, KEM roundtrip, BFT, sanitizer |
-| Machina | `/machina` | Economy — passports, channels, order book, SLA |
-| Stamp | `/stamp` | Attestation — certificates, revocation |
-| Fleet | `/fleet` | Orchestration — fleet management |
-
-Every page carries a **RETURN TO DECK** rail tab on the left screen edge (resting state is a 20px handle that cannot overlap content; the label expands on hover).
-
----
-
-## Tech stack
-
-- **Svelte 5** — runes (`$state` / `$derived` / `$effect`), no component boilerplate
-- **Vite 6** — dev server & preview
-- **TypeScript** — strict, checked with `svelte-check` (0 errors, 0 warnings)
-- **Zero UI dependencies** — no component library; CSS keyframes + inline SVG only
-- **Three.js / GSAP** available in the toolchain for canvas work
-- **Hash router** (`src/lib/router.svelte.ts`) — zero-dependency, two routes deep
-
-## Design system
-
-| Token | Value |
+| Tag | Means |
 |---|---|
-| Background | `#020406` |
-| Harmos cyan | `#00e5ff` |
-| Noorix violet | `#a855f7` |
-| Aegis amber | `#f59e0b` |
-| Live green / alert red | `#22c55e` / `#ef4444` |
-| Type | Orbitron (display) · JetBrains Mono (data) |
+| CURRENT | a passing test establishes it exists |
+| IN BUILD | decided, assigned, no passing test |
+| RETIRED | never on any artifact |
 
-`prefers-reduced-motion` is respected across all animations.
+The same vocabulary is used in `THREAT_MODEL.md`, `docs/WIRE_FORMAT.md` and the
+master ledger. Where any of them disagree, `HARMOS_MASTER_LEDGER_v1.6.md` wins.
 
 ---
 
-## Getting started
+## What exists
 
-```bash
-npm install
-npm run dev        # http://localhost:5173 (or next free port)
-```
+| Layer | State | Detail |
+|---|---|---|
+| Receipt signature | CURRENT | ML-DSA-87 (FIPS 204). Signature 4,627 B / 9,254 hex, asserted every call |
+| Two-level log | CURRENT | day tree → checkpoint tree, RFC 6962 hashing, domain-separated |
+| Consistency proofs | CURRENT | `lib/epoch.py`, 172 cases |
+| Anchoring | CURRENT code, **no anchor exists** | OpenTimestamps → OP_RETURN. `ask_receipts` holds 0 rows, so nothing has been anchored |
+| Verifier | CURRENT | Router #22, rate-limited, fail-closed |
+| Conservation proof | CURRENT, **quarantined** | EZKL 23.0.5, halo2 + KZG over BN254. See the honesty section |
+| Database | CURRENT | SQLite + WAL, foreign keys enforced on every connection |
+| Suite | CURRENT | 1,655 passed from a bare shell |
 
-Other scripts:
-
-```bash
-npm run build      # type-check + production build → dist/
-npm run preview    # serve the production build
-npm run check      # svelte-check only
-```
-
-## Connecting the gateway (LIVE mode)
-
-By default the API layer (`src/lib/api.ts`) speaks to the FastAPI verification gateway at `127.0.0.1:8002` through the dev/preview server proxy. To point at a gateway directly:
-
-```bash
-VITE_API_URL=http://127.0.0.1:8002 npm run dev
-```
-
-Every panel stays honest about its state: `SIM` when simulated, `LIVE` when served by the gateway.
+Everything else is IN BUILD and is listed as such in the ledger.
 
 ---
 
-## Project structure
+## What this backend does NOT claim
 
-```
-src/
-├── App.svelte                  # gate branch + route table + DeckDock mount
-├── main.ts
-├── components/
-│   ├── BootSequence.svelte     # four-beat sovereign story
-│   ├── GateLock.svelte         # glyph matrix + trusted-device seal
-│   ├── DeckDock.svelte         # RETURN TO DECK rail tab (all pages)
-│   ├── ModulePanel.svelte      # cockpit card + scramble engine
-│   └── QuickActionOrb.svelte   # command orb
-├── lib/
-│   ├── api.ts                  # gateway client (SIM fallbacks, LIVE routes)
-│   ├── router.svelte.ts        # hash router
-│   ├── gateState.svelte.ts     # gate phase / unlock state
-│   ├── live.svelte.ts          # shared live engine (link, clock, feeds)
-│   └── cockpit.svelte.ts       # module registry + focus state
-└── routes/                     # one deep console per module
-```
+Read this before quoting anything from it.
 
-## Conventions
-
-- **Honesty first** — nothing pretends to be live. Chips say `SIM` or `LIVE`.
-- **Gateway-first API** — every client method tries the gateway, degrades to sim.
-- **Reactivity rules** — effects never read a `$state` they write (plain mirrors for history); `bind:this` only into reactive containers.
-- **No dead files** — anything in `src/` is wired. `.bak`/`*_before_*` variants are never committed.
+- **The conservation proof is not post-quantum.** KZG over BN254 rests on
+  discrete logarithms, which Shor breaks. `artifacts/manifest.json` records
+  `post_quantum: false` and that value is correct.
+- **The conservation proof is not zero-knowledge.** `circuits/settings.json`
+  sets inputs and outputs to `Public`. It is verifiable computation.
+- **The conservation proof covers two inputs at scale 2^8**, checking
+  `sum(amounts) - claimed_total == 0`. It does not cover fees. The three-flow
+  model is IN BUILD.
+- **No receipt has ever been anchored.** With zero receipts there is nothing to
+  anchor. Never describe an unanchored receipt as permanent.
+- **Permanence comes from hash anchoring plus ML-DSA-87**, not from the proof.
+  The two layers are never merged in a claim.
 
 ---
 
-## License / notice
+## Quick start
+uv sync --frozen --no-dev
+.venv/bin/python -m alembic upgrade head
+.venv/bin/python -m uvicorn harmos.main:app --host 0.0.0.0 --port 8002
 
-Patent pending — USPTO #63/915,788. Private source.
+
+Health: `curl -f http://127.0.0.1:8002/healthz`
+
+---
+
+## Tests
+
+The suite runs without any local secrets. `conftest.py` installs a fixture
+signing key and the eleven `HARMOS_VERIFY_*` slots only where they are unset,
+so a developer with `pqc.env` sourced is unaffected.
+env -u HARMOS_PQC_PRIVATE_KEY .venv/bin/python -m pytest -q
+
+
+Expect `1655 passed`. Coverage is unmeasured — 1,655 green tests say nothing
+about which modules are untouched.
+
+---
+
+## Configuration
+
+Every operational knob is a required environment slot with no default. A missing
+slot fails closed at import and names itself.
+
+`src/harmos/api/v1/verify.py` reads eleven `HARMOS_VERIFY_*` slots. Note the
+ceilings: `HARMOS_VERIFY_MAX_PROOF_BYTES` rejects anything above **4 MiB**;
+`HARMOS_VERIFY_MAX_ARTIFACT_BYTES` defaults to 8 MiB.
+
+`circuits/kzg.srs` is 16,777,476 B and **exceeds the artifact cap by exactly
+2.0×**, so the artifact route cannot currently serve the file the verifier
+needs. Recorded as a defect, not fixed.
+
+---
+
+## Repository layout
+src/harmos/
+api/v1/ 26 route files, 32 /v1/ prefixes
+core/ security.py (T3 boundary), llm.py
+lib/ merkle.py (signing), epoch.py (RFC 6962), anchors_ots.py, planes.py
+models/ 73 tables
+provers/ ezkl_engine.py
+services/ ask, chronicle, conclave, sentinel, synod, bazar, ...
+migrations/ 0001..0012, 0014; 0013 reserved
+circuits/ EZKL artifacts and the SRS
+artifacts/ vk.key (tracked; its digest is the acceptance test), manifest.json
+scripts/ verify_all.py, anchor_epoch.py, check_anchors.py, replicate_log.py
+
+
+`lib/planes.py` is the single source of the module count: 18 planes, 14
+surfaces. Never type that number in prose — read it from `plane_count()`.
+
+---
+
+## Provenance
+
+- Wire format: `docs/WIRE_FORMAT.md` (normative; where it and the code disagree,
+  the document wins)
+- Threat model: `THREAT_MODEL.md` (30 rows, each citing a test)
+- Decisions: `HARMOS_MASTER_LEDGER_v1.6.md` at the repository root
+- Two-AI boundary: `docs/collab/CONTRACT.md`
+
+---
+
+## Licence
+
+UNLICENSED. All rights reserved.
