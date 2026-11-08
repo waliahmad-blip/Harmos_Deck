@@ -206,7 +206,7 @@ The registration record, one row per `provider_id` + `provider_version`:
 | `lineage_id` | token | the TRAINING FAMILY, not the vendor — three aliases of one family are one lineage (C13) |
 | `registered_at` | unix seconds | |
 | `calibration_ref` | pointer | the per-domain S4 table version covering this row |
-| `status` | `ACTIVE` \| `RETIRED` | retired providers still verify in old receipts; never accept new |
+| `status` | `ACTIVE` or `RETIRED` | retired providers still verify in old receipts; never accept new |
 
 **Which providers appear on the list, in what order, and with what funding —
 UNVERIFIED — founder decision.** The rule above is the contract: an
