@@ -1827,9 +1827,15 @@ fragments. So motion is registered like copy is.
   that appears in no registry entry. Same shape as the copy scan in D66 §3,
   which is why that scan needs to exist anyway.
 
-  MAX ONE REGISTERED ANIMATION PER SCREEN. §11 of the main ledger already sets
-  this for the deck: "one VERIFIED-stamp animation per slide max." The same
-  ceiling applies to the product, for the same reason.
+  EMPHASIS CEILING. Section 11 sets one VERIFIED-stamp animation per slide
+  for the deck. That is a ceiling on EMPHASIS, not on animation total: a
+  screen needs entry, exit, ambient live-state, progress and error motion,
+  and five is normal. The product rule is at most one emphasis or
+  celebration animation visible at a time, because two things competing for
+  attention means neither wins.
+  CORRECTION 2026-11-08: an earlier version of this paragraph claimed one
+  animation per screen. That was invented here, not derived from Section 11,
+  and it was wrong.
 
 29.3 WHAT A NEW SCREEN MUST ALSO CARRY
 
