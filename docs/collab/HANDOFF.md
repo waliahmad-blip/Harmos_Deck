@@ -17,7 +17,7 @@ its commit.
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — CONTRACT.md untouched all session; re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | **0 of 7** (D120) — published as measured |
 | Receipts / anchors | **zero and zero** — nothing is "permanent" yet |
-| Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder's addendum, 2026-11-08). Ledger §0/§14 rows predate this — correction queued for the founder's hand |
+| Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder's addendum, 2026-11-08). Ledger §0 corrected to match this date |
 
 The contract digest MUST equal `sha256sum docs/collab/CONTRACT.md`. A mismatch
 is a boundary change without a CR.
