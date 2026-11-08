@@ -375,7 +375,7 @@ F --> G[Verify against public inputs]
 | `a_re, a_im, b_re, b_im` | Advice | operand pairs |
 | `psi_re, psi_im` | Advice | $\psi_{n,j}$ |
 | `rho_re, rho_im` | Advice | $\hat\rho_{ij}$ |
-| `phi_re, phi_im` | Advice | $\langle\phi|$ dual |
+| `phi_re, phi_im` | Advice | $\langle\phi\rvert$ dual |
 | `lam` | Advice | eigenvalues $\lambda_i$ |
 | `res_re, res_im` | Advice | residual accumulator |
 | `q_kun` | Selector | **enabled on exactly one row** — this is $\delta(t-t_0)$ |
