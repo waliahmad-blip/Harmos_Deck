@@ -2295,7 +2295,7 @@ DECISION ENTRY D121 (2026-11-08) — THE TWO RECORDS AND THE UNIVERSE, MEASURED.
    that command applied. Ibn Rushd's rule stands (D92 §9): truth does not
    contradict truth.
 
-EXPERIMENT E14 — IJMAA... IHSĀʾ AL-ASMĀʾ (THE COUNTING OF THE NAMES).
+EXPERIMENT E14 — IHSĀʾ AL-ASMĀʾ (THE COUNTING OF THE NAMES).
 Method: compute the abjad value of each of the 99 Names under BOTH
 circulating conventions (with and without the definite article; they differ
 by exactly 31 per article-bearing name). For each value, run E7's honest
