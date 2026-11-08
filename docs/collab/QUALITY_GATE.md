@@ -98,23 +98,106 @@ Two mechanical rules, checkable by one script:
   evidence pointers whose `.out` files exist and whose recorded hashes match.
 
 A gate you can pass by editing a YAML is not a gate. Evidence `.out` files are
-hashed into the append-only log, and the checker recomputes.
+hashed into the append-only log, and the checker recomputes. The checker is
+specified below, in full, so it can be built without archaeology.
 
 ---
 
-## What a task record holds
+## ws-check — the enforcement script
+
+**SPECIFICATION. Implementation NOT BUILT** — see the STATUS section. Nothing
+below exists as code yet; every claim about its behaviour is design, not fact.
+
+### Location
+
+`scripts/ws_check.py`. The `scripts/` tree exists (26 scripts); a `workspace/`
+tree does not (measured 2026-11-08). `scripts/*.py` are D23-exempt per the
+v1.4 register — v1.4 is absent from disk, so the exemption is carried, not
+re-verified — and either way this is tooling, not a feature file, so C16 does
+not bar it.
+
+### Inputs
+
+| Input | Meaning |
+|---|---|
+| `tasks/*.yaml` | one task record per file, schema below |
+| `evidence/**` | evidence files, convention `evidence/<task_id>/<gate>-<slot>.out` |
+| `logs/ws_evidence.jsonl` | the append-only evidence log, one JSON line per accepted evidence |
+
+### Rules
+
+1. **L1 — no forward jump.** A task fails if any task with a lower id, or any
+   task in its `depends_on` closure, has state `OPEN` or `BLOCKED`.
+2. **L2 — sealed means twelve pointers.** `state: SEALED` requires G0–G5 each
+   with non-null `e1` and `e2` whose files exist and whose hashes match the log.
+3. **Hash recomputation.** For every pointer on every task, recompute
+   `sha256` over the evidence file's **raw bytes** and compare with the LAST
+   log line for that `(task_id, gate, slot)`. Earlier lines are history; the
+   last line is the current record. A file that matches an earlier line but
+   not the last is a mismatch.
+4. **Log integrity.** The log must exist, parse as JSONL, and carry strictly
+   increasing sequence numbers. A missing or unparseable log is a failure in
+   itself, never a pass.
+
+### Log line format
+
+```json
+{"seq": 1, "task_id": "TASK-0001", "gate": "G2", "slot": "e1",
+ "path": "evidence/TASK-0001/G2-e1.out", "sha256": "<64 hex>",
+ "bytes": 1284, "recorded_at": 1793697801, "recorded_by": "harmos"}
+```
+
+### Exit codes — distinct per failure, so a caller can branch on the number
+
+| Code | Failure |
+|---|---|
+| 0 | PASS — every rule held |
+| 2 | usage error — bad arguments |
+| 3 | `tasks/` missing or empty |
+| 4 | `evidence/` missing |
+| 5 | task YAML parse or schema error — prints the file and the reason |
+| 6 | L1 violation — prints the task id and the blocking dependency |
+| 7 | L2 violation — prints the task id and the gate that is short |
+| 8 | evidence file missing — prints the pointer |
+| 9 | hash mismatch — prints the pointer, recorded hash, recomputed hash |
+| 10 | log missing or unparseable |
+
+### Prints
+
+- Success: one line per task, `TASK-0004 SEALED 12/12` or `TASK-0005 OPEN 4/12`,
+  then a final `ws-check: PASS tasks=<n> sealed=<m> pointers=<k>`.
+- Every failure: `ws-check: FAIL <exit-code> <detail>` on stderr, naming the
+  offending task or pointer, nothing else — machine-parseable, no prose.
+
+### Task record schema
+
+```yaml
 id: TASK-0001
 title: "one line"
 state: OPEN | BLOCKED | SEALED
 depends_on: []
 artifact:
-path:
-sha256:
+  path: ""
+  sha256: ""
 gates:
-G0: { e1: , e2: }
-...
-G5: { e1: , e2: }
+  G0: { e1: "evidence/TASK-0001/G0-e1.out", e2: "evidence/TASK-0001/G0-e2.out" }
+  G1: { e1: "", e2: "" }
+  G2: { e1: "", e2: "" }
+  G3: { e1: "", e2: "" }
+  G4: { e1: "", e2: "" }
+  G5: { e1: "", e2: "" }
+```
 
+---
+
+## STATUS — honest state, 2026-11-08
+
+**Specification complete. Implementation NOT BUILT.** Also absent, by
+measurement: `tasks/`, `evidence/`, `logs/ws_evidence.jsonl` — exit codes 3,
+4 and 10 are the correct response to that absence, which is the design
+behaving properly on an unbuilt programme, not a bug. Do not claim the gate
+is enforced until ws-check exists and a pipeline runs it (D74: no verify_all
+in CI today either).
 
 ---
 
