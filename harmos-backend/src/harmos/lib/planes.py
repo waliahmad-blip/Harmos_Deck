@@ -331,8 +331,8 @@ SURFACES: frozenset[str] = frozenset({
     "waitlist",
     # WebSocket transport. Carries plane traffic, owns no data.
     "ws",
-    # Conservation proof surface (EZKL, halo2-KZG over BN254,
-    # post_quantum: false). It proves statements for planes, it is not one.
+    # Conservation proof surface (EZKL, halo2-KZG over BN254). It proves
+    # statements for planes; it is not one.
     "zkml",
 })
 
