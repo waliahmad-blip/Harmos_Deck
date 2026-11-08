@@ -369,24 +369,37 @@ D69 (2026-11-08) — THE GREEN SUITE WAS ENVIRONMENT-DEPENDENT. CLOSED.
        v3.0. Logged P2, not fixed.
 7. STATUS: CLOSED. DoD item 4 ("nothing DONE without a test") is no longer
    environment-conditional.
-D70 (2026-11-08) — SWALLOWING HANDLERS: 56, AND WHERE THEY ARE.
-1. CORRECTION OF D68 §2: the count is 56, not 11. D68's figure came from a
-   narrower pattern.
-2. DISTRIBUTION, measured: lib/merkle.py 33, api/v1/conclave.py 5, core/llm.py 4,
-   services/synod_service.py 2, services/oracle_service.py 2, and one each in
+D70 (2026-11-08) — SWALLOWING HANDLERS: 56 COUNTED, 33 IN merkle.py. RETIRED.
+1. MEASURED: 56 handlers whose body is only pass or continue. Distribution:
+   lib/merkle.py 33, api/v1/conclave.py 5, core/llm.py 4,
+   services/synod_service.py 2, services/oracle_service.py 2, one each in
    api/v1/agent.py, api/v1/websocket.py, models/identity.py,
    services/ask_evidence.py, services/ask_pipeline.py, services/ask_repair.py,
    services/bazar_engine.py, services/bazar_notify.py,
    services/conclave_service.py, services/custodian_service.py.
-3. THE FINDING IS THE RATIO, NOT THE TOTAL. 33 of 56 sit in lib/merkle.py, the
-   module that owns signing, verification and the Merkle tree. A swallowed
-   exception there records a verification failure as success.
-4. RULE, binding: any swallow reachable from a signing, verification or
-   canonicalisation path is a defect of the product's only claim, and is
-   triaged before any other quality work.
-5. T3 CLASS: lib/merkle.py is T3 per D30 item 4. Hand edits only. No script.
-6. NOT DONE: no triage has been performed. This entry records the measurement
-   and sets the order (P0-01, Section 31.5).
+2. THIS ENTRY'S FINDING IS RETIRED BY MEASUREMENT, 2026-11-08. The count is
+   right and the conclusion was wrong. Item 3 claimed a swallowed exception in
+   merkle.py records a verification failure as success. An AST pass naming the
+   ENCLOSING FUNCTION for all 33 shows where they actually sit.
+3. THE 33, BY ENCLOSING FUNCTION: __del__ at 2399; and 32 inside check_*
+   self-test functions (2663, 2831, 2861, 2893, 2952, 2969, 3031, 3046, 3058,
+   3092, 3117, 3137, 3157, 3175, 3273, 3285, 3291, 3331, 3358, 3426, 3468,
+   3492, 3500, 3513, 3540, 3577, 3604, 3621, 3633). ZERO sit inside PQCSigner,
+   verify_merkle_proof, _verify_core, anchor_batch or verify_anchor_record.
+4. WHAT THEY ACTUALLY ARE: __del__ cannot raise, so its pass is correct; and
+   the check_* idiom is except X: pass / else: raise AssertionError, which is
+   the standard way to assert that something raises. Neither executes on a
+   production path.
+5. WHY THIS ENTRY WAS WRONG: a count was reported as a finding without asking
+   what the count was counting. D71 section 4 requires parser counts over grep
+   counts; this adds the missing half — a count is not a finding until its
+   location is known.
+6. RULE THAT SURVIVES, narrower and enforceable: any swallow reachable from a
+   signing, verification or canonicalisation path is a defect. A pre-commit
+   check on those five symbols is the enforcement, not a file-wide ban.
+7. T3 CLASS: merkle.py is T3 per D30 item 4. Hand edits only. No script.
+8. CONSEQUENCE: P0-01 drops from HIGH to LOW. The 33 handlers are not the work.
+   The real defect in this file is recorded as F37.
 D71 (2026-11-08) — EXCEPT AND PRINT COUNTS, BY RULE RATHER THAN BY GREP.
 1. PARSER NUMBERS GOVERN. D68's 229 blanket / 86 print came from grep and
    counted comments and docstrings. Measured with ruff as a parser:
