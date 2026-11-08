@@ -208,6 +208,7 @@ NEW FINDINGS, v1.5:
 | F36 | 181 BLE001 blind-except, 0 bare E722, 6 T201 prints | MEDIUM | D71 | Triage, do not mass-fix |
 | F37 | lib/merkle.py carried a second schema authority for citadel_keys whose SQL named columns that do not exist in the live table. KeyRegistry.register() would raise no such column: mech on first call. Zero external callers. Its test asserted the SQL string against a fake session, never a database. | HIGH as a capability, LOW as code: WIRE_FORMAT section 9 steps 17-19 specify registry verification with four error codes, and no working backing store existed. citadel_keys holds 0 rows. | lib/merkle.py KeyRegistry (deleted e8af43b) | check_schema_matches_migrations (new) | CLOSED 2026-11-08 |
 | F38 | KeyFingerprint rejects any fingerprint that is not 16 lowercase hex characters, while an ML-DSA-87 public key hashes to 64 hex. signed_manifest_roundtrip and signed_manifest_tamper fail on this. Proved PRE-EXISTING: the 51/53 baseline from the pre-P0-01 backup shows the identical two failures. | A fingerprint representation narrower than the hash it names. Any manifest signing path that reaches it fails, and the suite never covered it because merkle self-tests are not collected by pytest. | lib/merkle.py KeyFingerprint | none | OPEN |
+| F39 | verify.py carried 561 lines of self-test code in 24 SELF_TESTS entries, reachable only by running the module by hand. Measured: nothing in tests/ calls them, so those 561 lines contributed ZERO to the quoted 1,655. | Evidence that looks like coverage and is not, the same class as E4 INCOMPLETE and D70 count. | tests/test_verify_selftests.py (50b6dfe) | 27 tests, suite 1655 to 1682 | CLOSED 2026-11-08 |
 
 ────────────────────────────────────────────────────────────────────────────────
 SECTION 5 — REMEDIATION STAGES  [carried; Stage 4 open items updated]
@@ -1965,7 +1966,7 @@ SECTION 31 — PRODUCTION GRADE REGISTER  [NEW: fix the half-finished first]
   | Row | File | Lines | Named defect | Status |
   |---|---|---|---|---|
   | P0-01 | src/harmos/lib/merkle.py | 3,896 | 33 of the project's 56 swallowing handlers; schema DDL at :2130 that duplicates migration 0007; own critical function 226 lines | OPEN |
-  | P0-02 | src/harmos/api/v1/verify.py | 2,883 | the verifier an attacker reads first, at this length; 6 of 6 T201 prints live here | OPEN |
+  | P0-02 | src/harmos/api/v1/verify.py | 2,884 | MEASURED 2026-11-08: 0 swallowed handlers, largest function 78 lines, 2 prints, both in selftest_entrypoint. Real defect was F39: 561 lines of self-tests pytest never ran, wired in 50b6dfe. Remaining 1,201 lines are declarations, not code. Advisory only | CLOSED |
   | P0-03 | src/harmos/core/security.py | 2,568 | longest function 124 lines; T3 boundary with no named invariants | OPEN |
   | P0-04 | src/harmos/lib/epoch.py | 559 | NOT a length problem — 172 consistency cases pass. Open item is the D95 MMR decision, not quality | DECISION |
   | P0-05 | circuit (circuits/, provers/ezkl_engine.py) | — | check_mode UNSAFE (F24); SRS 4x oversized (D81); srs_path required by the verifier against an 8 MiB cap (D67 §5) | OPEN |
