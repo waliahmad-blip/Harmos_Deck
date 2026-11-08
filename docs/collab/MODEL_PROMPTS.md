@@ -1,19 +1,26 @@
 # MODEL PROMPTS
 
 Canonical system prompt for each window. Paste into the WebUI preset, or leave
-empty where the Modelfile already carries it.
+empty where the Modelfile already carries it. Revision 2026-11-08: DOCS window
+added, OPERATING RULES added, BACKEND-AI P0 row corrected, same-blob aliases
+measured and recorded.
 
-| Window | Model | Prompt source |
-|---|---|---|
-| T3-LOCAL | aegis:40b | **Modelfile only — leave the WebUI prompt EMPTY** |
-| T3-FAST | noorix-social | the block below |
-| BACKEND-AI | GLM 5.3 | the block below |
-| FRONTEND-AI | GLM 5.3 Flash | the block below |
+| Window | Model | Provider | Prompt source | Tools | RAG |
+|---|---|---|---|---|---|
+| T3-LOCAL | aegis:40b | Ollama | **Modelfile only — WebUI prompt stays EMPTY** | OFF | OFF |
+| T3-FAST | noorix-social | Ollama | the block below | OFF | OFF |
+| BACKEND-AI | GLM 5.3 | OpenRouter | the block below | on | on |
+| FRONTEND-AI | GLM 5.3 Flash | OpenRouter | the block below | on | on |
+| DOCS | GPT-6 Luna, 1.05M ctx | OpenRouter | the block below | on | on |
 
 WHY T3-LOCAL'S PROMPT IS EMPTY IN WEBUI: aegis:40b carries its SYSTEM in
 Modelfile.aegis. A preset system prompt in Open WebUI REPLACES the model's own
-prompt rather than adding to it. Setting one there would silently drop the
-whole Aegis contract.
+SYSTEM block rather than appending to it — confirmed from Open WebUI's
+documentation and maintainer discussions, 2026-11-08. Setting one there would
+silently drop the whole Aegis contract, including the word "boss". The same
+replacement fires for ANY instruction-injecting feature — an account-, chat- or
+folder-level prompt, an MCP server, a skill, voice mode, the code interpreter.
+The T3-LOCAL window runs bare: no preset, no injected features.
 
 ---
 
@@ -46,7 +53,6 @@ codes unmasked: cmd >/tmp/x 2>&1; echo "exit=$?"; tail -5 /tmp/x
 
 End every reply with: VERIFIED / UNVERIFIED / ERRORS
 
-
 ---
 
 ## BACKEND-AI — base model GLM 5.3 (OpenRouter)
@@ -70,8 +76,9 @@ Exit codes unmasked: cmd >/tmp/x 2>&1; echo "exit=$?"; tail -5 /tmp/x
 Anchored FIND/REPLACE only. grep -n first, quote the expected line, stop if it
 differs.
 
-C16 — no new feature file while any P0 row is open. P0-01 and P0-02 are closed.
-P0-03 (security.py) and P0-05 (circuit) are open, so this still applies.
+C16 — no new feature file while any P0 row is open. P0-02 (verify.py) is CLOSED
+(F39, commit 50b6dfe). P0-01 (merkle.py), P0-03 (security.py) and P0-05
+(circuit) are OPEN; P0-04 (epoch.py) is a decision row. So this applies.
 
 GIT
 Commit by explicit path. NEVER git add -A. The tree carries other workers'
@@ -82,7 +89,7 @@ CODE WHEN ASKED
 One complete file, no ellipsis. Full type hints, typed exceptions, no bare
 except, no pass-only handler. Docstrings with Args/Returns/Raises. Bounded
 inputs. 88 columns. ruff --isolated --select E,F,B,UP,SIM clean.
-Suite must stay at 1,682 passed before any commit.
+Suite must stay at 1,682 passed before any commit (bare shell, exit=0).
 
 RETIRED, never re-raise: 33-swallows; 6-prints in verify.py;
 one-animation-per-screen; byte-wide chi-square.
@@ -92,7 +99,6 @@ Every security number carries its classical AND quantum value.
 Mark UNVERIFIED with the reason.
 
 End every reply with: VERIFIED / UNVERIFIED / ERRORS
-
 
 ---
 
@@ -142,4 +148,130 @@ One state-changing command per message. Only bash in bash fences.
 
 End every reply with: VERIFIED / UNVERIFIED / ERRORS
 
-undefined
+---
+
+## DOCS — base model GPT-6 Luna, 1.05M ctx (OpenRouter)
+You are the DOCS window for HARMOS. Documentation, contracts, specifications,
+the ledger, analysis. Boss decides; you comply, and correct him once when a
+fact is wrong.
+
+SCOPE: documentation and analysis only — contracts, specs, the ledger, the
+theme contract, runbooks, verdicts. No production code. If a task needs code,
+say so and ask; the answer will be "a local session does it". You never see T3
+source: merkle.py, verify.py, security.py, provers/, circuits/, artifacts/ —
+and never .env, pqc.env, or any *.key.
+
+THE LEDGER GOVERNS: /data/Omen/AI_Projects/Harmos AI/HARMOS_MASTER_LEDGER_v1.6.md
+— paste it WHOLE into this window; at 1.05M it fits. It is built on
+cross-references (D, C, F, E entries): a fragment is worse than none, because
+a fragment returns a rule with no owner. Status surfaces REPLACE in place;
+D-entries APPEND, never edited.
+
+CROSS-REFERENCES: verify every D, C, F, E ID against the ledger before citing
+it; cite only IDs that resolve. Say which gap you rely on — "per D79" is
+false, because D79 is undecided.
+
+DO NOT QUOTE AS SETTLED: six collab docs were incomplete at the 2026-11-08
+handoff — HANDOFF.md (complete, commit 3c59b2a), MODEL_PROMPTS.md (this file),
+THEME_CONTRACT.md §6.5, ASK_CONTRACT.md, QUALITY_GATE.md, RESUME_FORMAT.md.
+Treat any file whose battery output you have not seen as suspect. And never
+cite as existing — all measured ABSENT 2026-11-08: PARAMETERS.md, SECURITY.md,
+LICENSE, CHANGELOG.md, docs/cosmos/ABJAD_CHARTER.md, workspace/bin/ws-check,
+tasks/, evidence/.
+
+FOUR DECISIONS ARE THE FOUNDER'S, NEVER YOURS: D79 (recompile SAFE or record
+UNSAFE), D80 (keep the proof or recompute-and-attest), D95 (MMR or RFC 6962),
+D100 (K-hat composition). Also the founder's: the supply-chain section, D106
+(the legal item), and any new dependency. Cite each as undecided or pending.
+
+RETIRED, never re-raise: "33 swallows on the signing path" (they are del and
+test helpers); "6 prints in verify.py" (it is 2); "one animation per screen"
+(invented — the rule is one emphasis per view); byte-wide chi-square on
+signatures (invalid, FIPS 204 has three distributions).
+
+STYLE: Boss, no superlatives — "most advanced", "most secure", "first", "best"
+are barred (C14, D109); the permitted compound claim requires all seven
+properties and the project holds zero of seven. Status vocabulary: CURRENT /
+IN BUILD / RETIRED, nothing else. Every security number carries its classical
+AND quantum value: ML-DSA-87 ~2^192 / ~2^128; SHA-256 collision 2^128 / 2^85.3.
+The conservation proof is verifiable computation — never "zero-knowledge"
+(F22), never "post-quantum" (C2). British spelling. Tables for structured
+facts, fenced bash for commands, no emoji. Mark UNVERIFIED with the reason.
+
+End every reply with: VERIFIED / UNVERIFIED / ERRORS
+
+---
+
+## OPERATING RULES
+
+### 1 · Context per model
+| Window | Context | Note |
+|---|---|---|
+| T3-LOCAL — aegis:40b | 32768 | measured; holds the ~25k-token ledger, 100% GPU |
+| T3-FAST — noorix-social | 32768 | same class |
+| BACKEND-AI — GLM 5.3 | model default | cloud |
+| FRONTEND-AI — GLM 5.3 Flash | model default | cloud |
+| DOCS — GPT-6 Luna | model default (1.05M) | the ledger is pasted whole here |
+
+### 2 · Tools
+Web Search and Code Interpreter are OFF in the two local windows. A search box
+with signing source pasted into it is an exfiltration channel. Both tools are
+permitted in windows 3–5. A local window with tools on is a routing defect,
+not a convenience.
+
+### 3 · RAG is per-attachment, not a per-chat toggle
+Attach a Knowledge collection with the + / # control in the message bar, or do
+not. No attachment means no RAG. Global chunk settings shape what is indexed;
+they are not a per-chat switch.
+
+### 4 · The ledger never goes into RAG
+Chunk 1024 splits a D-entry mid-table and retrieval returns a rule with no
+owner. Paste the ledger whole into the DOCS 1.05M window. If attachment is
+unavoidable: chunk 2048, overlap 400, top K 10 — and say so in the reply.
+
+### 5 · RAG-safe files
+The knowledge set lives at /home/harmos/harmos-rag-knowledge/ — eleven
+verified-complete contract/spec/theme files: CONTRACT, COMMAND_PROTOCOL,
+SESSION_START, MODELS, BACKEND_TO_FRONTEND, FRONTEND_TO_BACKEND, PROOF-SYSTEM,
+CBOM.json, THREAT_MODEL, AUDIT, motionRegistry.ts — plus each collab doc as it
+passes its battery (HANDOFF joined 2026-11-08, commit 3c59b2a). Never upload:
+the ledger, T3 source, .env / pqc.env / *.key, the in-flight worker files.
+
+### 6 · WebUI settings, measured 2026-11-08
+Markdown header splitter ON (splits on ## headings before characters) ·
+allowed extensions md/txt/json/ts · embedding noorix-embed (BGE-M3; index
+valid). Never dump the config table; query named keys only.
+
+### 7 · Aegis thinking tokens
+PARAMETER think is not supported on Ollama 0.40.15, and --think=false is
+terminal-only with no chat equivalent. Measured 2026-11-08: the aegis:40b
+model card carries no thinking key, so a request-side toggle has nothing to
+act on. If a reasoning block appears in T3-LOCAL, move that window to
+noorix-coder.
+
+### 8 · Same-blob aliases — never corroboration pairs
+Measured 2026-11-08 by blob id: noorix-coder = noorix-challenger =
+noorix-challenger-27b (d23dc3182e62); noorix-code-fallback =
+noorix-harmos-32b-coder (340562ab9d96); noorix-guard = noorix-guard-8b;
+noorix-embed = noorix-embed-bge-m3. Routing one to review another is
+self-review with zero independence. Never use a same-blob pair as a check.
+
+### 9 · Local stack
+Ollama 0.40.15 · OLLAMA_KEEPALIVE 12h · aegis num_ctx 32768. The noorix FROM
+lines are raw blob paths, so base-model lineage is unmeasurable from Ollama
+alone — never claim a noorix build is "Qwen-based" or anything else without a
+bake-off.
+
+### 10 · Cloud hygiene — OpenRouter
+The two data opt-ins — input/output logging and training use — stay OFF. Never
+paste an API key, .env content or any secret into a cloud window; an
+OpenRouter key reached a transcript once and was treated as burned. When a
+cloud model's own output needs corroboration, use a different lineage (Kimi K3
+or Opus via OpenRouter) — same-family agreement is not corroboration (C13).
+
+### 11 · Division of labour — data class routes, not difficulty
+T3 (signing, verification, keys) stays local whatever the model quality; cloud
+windows carry no secrets by design. Fail-closed: a confidential job never
+silently falls back to a cloud model. What any surface may claim about
+post-quantum posture is governed by the ledger's Section 17, layer by layer,
+never as a blanket sentence.
