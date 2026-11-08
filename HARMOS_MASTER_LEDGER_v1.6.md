@@ -706,9 +706,18 @@ D90 (2026-11-08) — THE TEN EXPERIMENTS: ANDALUSIAN AND ISLAMIC GOLDEN AGE METH
    system is an intersection of surfaces; the witness is a point on all of
    them. Compute the rank of the constraint Jacobian at the witness. If
    rank < unknowns, the system is under-constrained and there is a hole.
-   EXPECTED: this test will find holes. It detects the KUN homogeneity bug
-   (rescaling ψ and φ) and the Ω/E_res joint shift in one computation.
    MARKET: automated under-constraint detection. HIGHEST VALUE ON THIS LIST.
+   RUN 2026-11-08, scripts/rank_test.py, 4 systems, 35-check self-test, exit 3.
+   RESULT: the Ω/E_res joint shift is REAL. Its residual is exactly zero at
+   every displacement scale, so no order of term closes it, and the 64-bit
+   decomposition constrains nothing that reaches accept/reject.
+   THE EXPECTATION ABOVE WAS HALF WRONG, and the correction matters more
+   than the confirmation: ψ/φ rescaling is LINEARISED, not a hole. Its
+   residual grows as eps^2 (measured order 2.00), so a second-order term
+   closes it and it was never a productive direction. What survives is
+   narrower but still true — the normalisation does not pin ‖ψ‖, which is
+   why a norm constraint is required, for that reason and not for
+   homogeneity. A rank test alone would have reported both as holes.
 4. E2 AL-KARAJI RECURRENCE — al-Karaji (953–1029) systematised sums of
    powers; Newton's identities p_k = Σ λ_i^k = Tr(ρ^k) are a sums-of-powers
    problem. Implement the linear recurrence instead of repeated matmul.
@@ -718,9 +727,24 @@ D90 (2026-11-08) — THE TEN EXPERIMENTS: ANDALUSIAN AND ISLAMIC GOLDEN AGE METH
    compare against τ. EXPECTED: KUN passes; the conservation circuit FAILS on
    RANGE, not precision (F23, ±128). This is the method working correctly.
 6. E4 AL-KINDI NONCE ANALYSIS — al-Kindi (801–873) invented frequency
-   analysis. Sign 10^5 messages and analyse for nonce repetition and byte
-   bias. A repeated nonce in ML-DSA is as fatal as in ECDSA. EXPECTED: passes.
-   COST: one hour. VALUE: it turns "we use a library" into "we checked it".
+   analysis. Analyse signatures for structure that must not exist: repeated
+   signatures, frozen byte offsets, non-uniform hash output, malformed
+   hints. A repeated masking vector in ML-DSA is as fatal as a repeated
+   nonce in ECDSA. COST: one hour. VALUE: turns "we use a library" into
+   "we checked it".
+   RUN 2026-11-08, scripts/nonce_analysis.py, 2,000 signatures, 35-check
+   self-test. RESULT: VERDICT INCOMPLETE, exit 4.
+   Six of six verdict tests PASSED: no duplicate signature across distinct
+   messages, every length 4627, c_tilde uniform, hints strictly ascending
+   with at most omega entries and zero padding, no frozen byte offset.
+   Four instrumented tests SKIPPED. cryptography's native signer draws from
+   a native RNG, so Python-level patching never fires (measured rng_calls 0)
+   and sign() accepts only ['data', 'context']. MASKING-VECTOR REUSE IS
+   THEREFORE UNTESTED, and the tool reports INCOMPLETE rather than pass.
+   Unblock: an optional rnd: bytes | None parameter on PQCSigner.sign.
+   CORRECTION: the entry above said "sign 10^5 messages". 2,000 were used,
+   which is what the uniformity test needs at 64 bytes per c_tilde. The
+   larger figure was never required and is not claimed.
 7. E5 IBN AL-SHATIR PARSIMONY — fix subsets of the 16 parameters at zero and
    re-solve. EXPECTED: most drop out, since eight are unnamed in any term.
 8. E6 AL-KHAZINI MEDIUM CORRECTION — measure clock skew and compare against
