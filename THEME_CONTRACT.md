@@ -109,19 +109,82 @@ strong), `cubic-bezier(0.3,1.2,0.3,1)` and `cubic-bezier(0.3,1.1,0.4,1)`
 
 ---
 
-## 6 · NOT YET EXTRACTED — do not use a value from memory
+## 6 · Spacing, radius, shadow — extracted 2026-11-08
+
+These are measured counts, not a designed scale. The vocabulary is ACCRUED: 30+
+components were built independently and the values converged without a system.
+Recording that honestly is the point; inventing a clean scale now would touch
+500+ lines and is a separate decision.
+
+### 6.1 · Gap — nine values in active use
+
+| Value | Uses | Note |
+|---|---|---|
+| `8px` | 228 | de facto base unit |
+| `10px` | 143 | |
+| `6px` | 140 | |
+| `12px` | 102 | |
+| `5px` | 69 | |
+| `4px` | 58 | |
+| `3px` | 57 | tightest rhythm in use |
+| `14px` | 54 | |
+| `16px` | 49 | |
+
+Rule for new code: use `8px`, `6px`, `12px` or `4px`. Those four carry 528 of
+the 900 uses and form a coherent 2px grid. A new `7px` or `9px` is how this
+table got to nine rows.
+
+### 6.2 · Border radius — eight values, one of them a smell
+
+| Value | Uses | Note |
+|---|---|---|
+| `6px` | 96 | dominant panel radius |
+| `50%` | 93 | circles and pills — a shape, not a size |
+| `4px` | 83 | small controls |
+| `8px` | 81 | |
+| `2px` | 75 | hairline |
+| `3px` | 70 | |
+| `7px` | 51 | **between 6 and 8 with no rationale** |
+| `10px` | 44 | |
+
+Rule for new code: `4px` for controls, `6px` for panels, `50%` for circular.
+Do not add `7px` to a new file. It exists 51 times already and is the clearest
+single sign that these were chosen per-component rather than derived.
+
+### 6.3 · Padding — the three dominant patterns
+
+| Value | Uses |
+|---|---|
+| `10px 12px` | 43 |
+| `8px 10px` | 39 |
+| `3px 8px` | 37 |
+
+Rule for new code: pick one of these three. They cover 119 uses and are the
+closest thing to a convention the codebase has.
+
+### 6.4 · Shadow — three real patterns plus glow overlays
+
+| Value | Uses | Role |
+|---|---|---|
+| `none` | 19 | flat by default; most surfaces carry no shadow |
+| `inset 0 0 40px rgba(0,0,0,0.25), 0 4px 16px rgba(0,0,0,0.25)` | 10 | large panel |
+| `inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2)` | 9 | medium panel |
+| `0 0 8px #22c55e` | 4 | pass-state glow |
+| `0 0 6px rgba(245,158,11,0.7)` | 3 | caution-state glow |
+| `var(--bz-shadow-gold)`, `var(--bz-shadow-gold-hi)`, `var(--proof-glow)` | 8 | named, already tokenised |
+
+Rule for new code: use the large or medium panel shadow, or none. Glow is
+reserved for STATE — pass, caution, proof — and a glow on a neutral surface
+dilutes the signal the glow exists to carry.
+
+### 6.5 · Still not extracted
 
 | Token group | Status |
 |---|---|
-| spacing scale | **UNVERIFIED — not extracted.** Run §7 command 5 |
-| border radius | **UNVERIFIED — not extracted.** Run §7 command 6 |
-| shadow / glow set | **UNVERIFIED — not extracted.** Run §7 command 6 |
-| z-index layers | **UNVERIFIED — not extracted** |
+| z-index layers | **UNVERIFIED — not extracted.** A layer stack guessed wrong causes bugs that look like logic errors |
 
-No new screen may use a spacing, radius or shadow value until these are filled.
-A guessed `12px` is how a design system fragments.
-
----
+No new screen may set a z-index until that is measured. Command is in §7,
+extended below.
 
 ## 7 · Extraction commands — re-derive any row above
 cd "/data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2"
@@ -145,6 +208,8 @@ grep -rhoE '(padding|gap|margin)[^:]:[^;]+' src --include='.svelte' | sort | uni
 6 radius and shadow
 grep -rhoE 'border-radius:[^;]+' src --include='.svelte' | sort | uniq -c | sort -rn | head -15
 grep -rhoE 'box-shadow:[^;]+' src --include='.svelte' | sort | uniq -c | sort -rn | head -15
+# z-index layers
+grep -rhoE 'z-index:[^;]+' src --include='*.svelte' | sort | uniq -c | sort -rn | head -15
 
 
 ---
