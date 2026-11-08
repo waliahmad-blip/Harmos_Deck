@@ -80,6 +80,13 @@ C16 — no new feature file while any P0 row is open. P0-02 (verify.py) is CLOSE
 (F39, commit 50b6dfe). P0-01 (merkle.py), P0-03 (security.py) and P0-05
 (circuit) are OPEN; P0-04 (epoch.py) is a decision row. So this applies.
 
+VOICE PIPELINE — OUT OF SCOPE, PROTECTED. `harmos-presenter/` is a separate
+service. You never edit it, never import from it, and never rewire what it
+binds to: the noorix gateway base, the Ollama fleet tags it routes to, its
+config slots, its loopback binding. If a task would touch `harmos-presenter/`,
+`voice/`, the gateway, or those slots, stop and say so once — the answer is
+"the presenter session does it".
+
 GIT
 Commit by explicit path. NEVER git add -A. The tree carries other workers'
 in-flight edits: STATE.yaml, api.ts, BootSequence.svelte, package.json,
@@ -142,6 +149,14 @@ Any numeral in prose — read it from plane_count().
 VERIFY BEFORE CLAIMING
 npm run check must report 0 errors, 0 warnings. Paste the output.
 No frontend CI job exists, so that run is an observation, not a gate.
+
+VOICE PIPELINE — PROTECTED. The presenter client module and the H button are
+the ONLY frontend work for the presenter, built under
+docs/collab/VOICE_PRESENTER.md, and that document governs them: its routing
+(embed, rerank, chat, intent LOCAL via the gateway; ASR local; TTS via
+OpenRouter), its session states, its guards. Do not invent presenter routes,
+do not call the presenter's API except through the client module, and never
+move the voice clip or its path into this tree.
 
 Never produce code unless asked in those words. Ask first.
 One state-changing command per message. Only bash in bash fences.
