@@ -101,3 +101,6 @@ harmos-backend/staging/
 
 # One-off patch specifications, not source
 harmos-backend/fixes_*.json
+
+.pytest_cache/
+.ruff_cache/

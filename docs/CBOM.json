@@ -424,6 +424,114 @@
           "value": "Section 17"
         }
       ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/jwt",
+      "name": "JWT (python-jose)",
+      "description": "Session tokens via python-jose. The signing algorithm has NOT been probed. HS256 halves to 128 bits under Grover and is acceptable; ES256 or RS256 is Shor-forgeable. This row exists so the inventory cannot carry an unknown.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "unprobed",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "UNKNOWN - algorithm not probed"
+        },
+        {
+          "name": "harmos:status",
+          "value": "UNVERIFIED"
+        },
+        {
+          "name": "harmos:nextAction",
+          "value": "probe the configured alg; HS256 acceptable, ES256/RS256 are not"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Section 17, D105"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/rfc3161-tsa",
+      "name": "RFC 3161 timestamp (qualified TSA)",
+      "description": "Second independent anchor alongside OpenTimestamps per D43. Proves existence at genTime attested by a named authority, where OTS proves existence before block N. Neither subsumes the other. Fail-closed: complete only when the imprint matches a freshly computed digest, genTime is within tolerance, and the signature chains to a pinned CA.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "RFC 3161",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "inherits the TSA CA key; classical in practice"
+        },
+        {
+          "name": "harmos:status",
+          "value": "IN BUILD"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "D43, D59 section 3"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/lms-xmss",
+      "name": "LMS / XMSS",
+      "description": "SP 800-208 stateful hash-based signatures. Rests on the hash function alone, no lattice assumption. Caliptra, shipped by AMD, Google, Microsoft and NVIDIA, uses LMS in production silicon. Cost: stateful, every one-time key used exactly once, and a counter rollback forges.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "parameterSetIdentifier": "LMS_SHA256_M24_H15",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "keygen",
+            "sign",
+            "verify"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum, hash-only"
+        },
+        {
+          "name": "harmos:status",
+          "value": "IN BUILD"
+        },
+        {
+          "name": "harmos:stateful",
+          "value": "counter must be sealed; the firmware TPM is the right home"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "D84"
+        }
+      ]
     }
   ]
 }
