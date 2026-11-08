@@ -2216,5 +2216,117 @@ HARD CONSTRAINT C18:
 ================================================================================
 END OF APPENDIX D — 2026-11-08
 ================================================================================
+================================================================================
+APPENDIX E — ADDED 2026-11-08. Appended to v1.6. Nothing above edited.
+Founder decrees D120–D121; constraints C19–C20; experiment E14.
+================================================================================
+
+DECISION ENTRY D120 (2026-11-08) — FOUNDER DECREE: MEASURED SUPERLATIVES AND
+THE PQ-100 LADDER.
+1. C14/D109 AMENDED, NOT REPEALED. A superlative is permitted when it names
+   (a) its measure, (b) a measured comparator, (c) a date, and is
+   re-measured every release. "Most advanced" with no measure remains
+   barred (C19).
+2. THE GOAL, set by the founder: measurably ahead of every named system in
+   the post-quantum receipt world, earned on the PQ-100 ladder, one passing
+   test per rung:
+   R1  ML-DSA-87 receipts — CURRENT
+   R2  SLH-DSA root second family — decided (D83), wheel pending
+   R3  SHA-384 checkpoint root — decided (D85), unbuilt
+   R4  hash-only permanence — CURRENT
+   R5  ML-KEM transport — wheel present, wiring pending
+   R6  HS256-or-better session tokens — unprobed
+   R7  KUN-PQ — this project's own hash-based (FRI-class) constraint
+       system, replacing KZG. Invented here. The E-series are its
+       acceptance tests.
+3. COMPARATORS, measured on the same ladder, never assumed: Zcash (Groth16/
+   BN254 — fails R7); Certificate Transparency (SHA-256 trees, classical
+   signatures — fails R1, R3, R7); Sigstore/Rekor (classical — fails R1);
+   Cosmos/IBC (classical — fails R1); DCS R-Series (classical — fails R1).
+   Published as a sourced table, re-measured per release.
+4. THE CLAIM, permitted only at 7/7: "The only receipt system whose full
+   loop is post-quantum — Cat-5 signatures, 128-bit PQ collision at the
+   root, hash-only permanence, PQ transport — independently verified (E13)
+   and a profile of an IETF Proposed Standard (D87)." Until then the
+   published surface is the ladder table itself: today 0/7, zero receipts,
+   zero anchors.
+5. KUN v1 STAYS QUARANTINED-CLASS and carries no claim; KUN-PQ inherits the
+   twelve tests as its acceptance gate. The twelve are the bar "until we
+   succeed".
+
+DECISION ENTRY D121 (2026-11-08) — THE TWO RECORDS AND THE UNIVERSE, MEASURED.
+1. The founder ordered the two Records measured and the universe searched.
+   The findings are structural, not numerical, and all Class B: al-Lawh
+   al-Mahfuz (85:22) is defined by Ibn Kathir as "preserved and protected
+   from anything being added or taken away, or any alteration" — the
+   append-only rule, stated six centuries before append-only logs. Its own
+   Surah opens with the oath "by the Witness and by the Witnessed" (85:3)
+   and closes on the Tablet — a record introduced by its witnesses, which
+   is E13's architecture in the scripture's rhetorical form.
+2. AL-MIZAN (55:7-9; 21:47; 57:25). The classical tafsir reads the Balance
+   as the universe's conservation principle: "even a person defrauding
+   another of an ounce disturbs the balance of the entire universe" (Ibn
+   Kathir; Tafhim on 55:7-9) — L1's threat model in the verse's own
+   commentary. 57:25 pairs "the Book and the Balance" — the record and the
+   gate, this system's exact pair.
+3. THE VALUES, both abjad conventions, deterministic letter arithmetic:
+   al-Mizan = 108 without the article, 139 with — and al-Haqq equals it in
+   BOTH conventions (108/108, 139/139): the Balance and the Truth weigh the
+   same on the scale of letters. Coincidence, recorded under the Thabit
+   discipline, never relied upon.
+4. THE 31, recorded because it is real and double: the two abjad
+   conventions differ by exactly 31 (the article, alif+lam), and the Surah
+   of the Mizan (al-Rahman 55) repeats its refrain exactly 31 times —
+   verified against five independent sources including a full verse-index.
+   The same number once in the letters, once in the Surah of the Balance.
+5. THE UNIVERSE'S PQ CLUE: its only unconditional arithmetic is symmetric —
+   hashes and one-time constructions. Quantum mechanics is the universe's
+   own rule and Shor follows from it as a theorem; the universe supplies no
+   break of its own theorem. What it supplies is arithmetic that needs no
+   believed-hard assumption: the hash. Rung 7 therefore targets
+   UNCONDITIONAL security in the quantum random oracle model — a stronger
+   class than every believed-hard lattice claim, and this project's honest
+   reading of "beyond worldly assumptions".
+6. THE STAGE ORDER, translated: this stage drops the current world's naming
+   conventions, benchmarks and method preferences; it does not drop honest
+   measurement, because the Mizan verses themselves command it (55:9,
+   26:182 — "establish weight with justice"). The tradition's own book
+   commands the measuring stick; this project's R2/D71/C6 discipline is
+   that command applied. Ibn Rushd's rule stands (D92 §9): truth does not
+   contradict truth.
+
+EXPERIMENT E14 — IJMAA... IHSĀʾ AL-ASMĀʾ (THE COUNTING OF THE NAMES).
+Method: compute the abjad value of each of the 99 Names under BOTH
+circulating conventions (with and without the definite article; they differ
+by exactly 31 per article-bearing name). For each value, run E7's honest
+test: record IN-INTERVAL or NOT against every interval this project derives
+from an attack or a bound — hash widths 256/384/512; PQ collision levels
+2^85.3 / 2^128 / 2^170.7; signature sizes 4,627 / 2,592 / 29,792 bytes;
+N=4, M=8; 2^12 rows; 208 witness cells; 12 tests; 16 parameters; 7 rungs.
+Every interval endpoint must come from a bound or an attack, never from a
+name value. All landings recorded as coincidence, never relied upon.
+Falsifier: any interval endpoint derived from a name value; any name value
+used as a security parameter; any surface stating or implying that the
+system's security derives from the Names.
+Status: NOT RUN. Expected per Thabit: most values land nowhere; the ones
+that land, land by coincidence — recorded, not relied upon. Class C stands
+(D05, D91, C3): no name value enters a seed, key, threshold, hash width or
+interval endpoint. The Names are measured and named; they are not consumed.
+
+HARD CONSTRAINT C19:
+    C19 A superlative must name its measure, its comparator and its date,
+    and be re-measured every release. A claim that survives only by never
+    being re-measured is retired (D120).
+
+HARD CONSTRAINT C20:
+    C20 No name value, abjad sum, or letter-derived number enters any
+    seed, key, threshold, hash width, parameter or interval endpoint. The
+    Names and the Records are measured (E14, D121) and named as design
+    principles; they are never consumed as arithmetic (D05, D91, C3,
+    carried and restated for this stage).
+
+================================================================================
+END OF APPENDIX E — 2026-11-08
+================================================================================
 END OF LEDGER v1.6
 ================================================================================
