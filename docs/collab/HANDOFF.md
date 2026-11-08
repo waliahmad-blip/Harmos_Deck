@@ -64,7 +64,8 @@ Then `P0-01 lib/merkle.py`.
 - **D83 form** — SLH-DSA: wait for the wheel, new dependency, or LMS (D84)
 - **D106** — co-founder's public-service status; legal, before term sheets
 - **Supply-chain section** — blocked on founder scope + signer answers
-- **Presenter slots** — reranker model · clone path (per-request vs persistent reference_id) · drama-3 · eval thresholds · the two dossiers
+- **Presenter slots** — reranker model · clone path (per-request vs persistent reference_id) · drama-3 · eval thresholds · the 15–20 investor Q&As (dossiers received 2026-11-08)
+- **Q-DECK triad** — four answers: is 2-of-3 with unconditional Aegis veto confirmed? who are the conclave's other two agents? do the three names render on the deck? is the conclave wired to real tool calls (CURRENT) or designed (IN BUILD)?
 
 ## THE WORK QUEUE, IN ORDER
 
@@ -72,6 +73,7 @@ Then `P0-01 lib/merkle.py`.
 |---|---|---|
 | 1 | 24-file batch upload | now |
 | 2 | `harmos-presenter/` build | design complete (`f962a0d`); builds in resumed sessions |
+| 2b | `docs/collab/QDECK-CONCLAVE.md` — the triad's design: roles, 2-of-3 quorum, Aegis veto, deck rendering | pending the founder's four answers |
 | 3 | P0-01 merkle.py → P0-03 security.py → P0-05 circuit | C16 lifts when closed |
 | 4 | Bazar API: shared rate store (redis ≥5.1.0) | C12 blocker |
 | 5 | ASK completion: §23.1 ingestion, S4 tables, `ask-v1` | Lane 2 issues receipts |
