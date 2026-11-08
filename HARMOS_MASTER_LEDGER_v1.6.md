@@ -77,7 +77,7 @@ Core loop: Act → Review → Seal → Verify  /  "Do it. Check it. Lock it. Pro
 Patent: USPTO #63/915,788 provisional filed. Utility not yet filed.
 Entity: Harmos Inc. (Delaware C-Corp). Operations: Lahore, Pakistan.
 Raise: $5M seed · $15M pre / $20M post · 24 months.
-Founders: Wali Ahmad (Founder & CTO), Noorish Sabah (Co-Founder & CEO).
+Founders: Wali Ahmad (Co-Founder & CEO), Noorish Sabah (Co-Founder & President). [Titles corrected 2026-11-08 per the founder's addendum.]
 
 ⚠ CORRECTION: the Delaware C-Corp is why a US legal order reaches this project
 regardless of where its storage sits. Any "sovereign EU hosting" claim must say
