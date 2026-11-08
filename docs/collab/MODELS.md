@@ -17,7 +17,7 @@ out to Chinese labs is the contradiction a diligence team finds first.
 | Backend | GLM 5.3 | $1.40 / $4.40 | agentic 53.1 — the number backend needs |
 | Backend bulk | GPT-6 Luna | $0.10 / $0.50 | pending the A/B test |
 | Large writes | Claude Sonnet 5.5 | $2 / $10 | only if the cheap tier fails |
-| T3 crypto | noorix-coder (Qwen3.5-27B) | $0 local | 262K ctx, already installed |
+| T3 crypto | aegis:40b — the T3-LOCAL canon | $0 local | the Modelfile carries the contract; the WebUI preset stays EMPTY (MODEL_PROMPTS) |
 | T3 fast | noorix-social (Qwen3-30B-A3B MoE) | $0 local | ~3B active, faster |
 | Local upgrade | Flint 40B | $0 local | after Ollama 0.40.15, pending A/B |
 
