@@ -2137,5 +2137,84 @@ C17 No completion claim without the status surface replaced. A task is complete
 
 ================================================================================
 END OF APPENDIX C — 2026-11-08
-================================================================================END OF LEDGER v1.6
+================================================================================================================================================================
+APPENDIX D — ADDED 2026-11-08. Appended to v1.6. Nothing above edited.
+The truth boundary: claim classes, truth receipts, and constraint C18.
+================================================================================
+
+DECISION ENTRY D118 (2026-11-08) — THE TRUTH BOUNDARY, AND WHAT HARMOS MAY CLAIM.
+1. TWO RESULTS GOVERN, and both are theorems, not opinions. Universal
+   truth-determination is impossible for any machine, classical or quantum
+   (Gödel's incompleteness theorems, 1931; the halting problem, 1936). And a
+   weak, randomised verifier can check ANY claim encodable as a computation
+   against an all-powerful lying prover (IP = PSPACE, Shamir 1992; the PCP
+   theorem). Product consequence: HARMOS determines truth exactly where a
+   claim carries a MECHANICAL WITNESS, and never elsewhere.
+2. THREE CLAIM CLASSES, binding on every surface:
+   CL-1 MECHANICAL — a computation with an artifact witness (a proof, a test
+        run, a digest, a sum). Receives TRUTH RECEIPTS: PROVEN or DISPROVEN,
+        re-runnable by any stranger.
+   CL-2 WITNESS-RELATIVE — reports what a named source says. Receives the four
+        ASK verdicts, always naming the witness chain. "True according to W"
+        is the strongest form available and the only one permitted.
+   CL-3 OPEN-WORLD — about the world, no mechanical witness (safety, markets,
+        prognosis). Receives the four ASK verdicts; UNKNOWN is expected to
+        dominate; PROVEN is FORBIDDEN.
+3. THE REGISTRY lives in ASK_CONTRACT §16, same pattern as the provider
+   allowlist (D98 §3): a class is registered or it is not, and registration
+   is the FOUNDER's. No class self-registers.
+4. CONDITIONAL TRUTH, the detail a skeptic finds first: a truth receipt is
+   always PROVEN OR DISPROVEN OVER A COMMITTED WITNESS. It never certifies
+   that the witness matches the world; witness fidelity is a CL-2 question.
+   Witness custody has two shapes. Where the witness is itself a log object
+   (the amounts transcript is the log), it is ANCHORED. Where it is not (a
+   proof artifact, a test run), the witness HASH is committed in the receipt
+   and the artifact is held by the claimant or published out of band, under
+   a byte cap recorded in the class's contract — never assumed to live in
+   the log. A PROVEN therefore renders as "over witness W (sha256)", never
+   as a bare "TRUE".
+5. THREE OUTCOMES, NOT TWO — a checker that crashes or errors issues NO
+   receipt (E_CHECKER_FAILED). Checker failure is never DISPROVEN. And
+   byte-for-byte agreement between the two implementations requires
+   DETERMINISTIC checkers: same witness in, same transcript bytes out —
+   fixed seeds, no timestamps in the transcript. DISPROVEN is often the
+   cheaper direction: a counterexample is a short witness; PROVEN needs
+   the full artifact. Cheap refutation is a feature.
+6. PRECEDENTS, recorded so the constraint is not mistaken for modesty: the
+   Lean proof assistant, with hundreds of thousands of machine-checked
+   theorems, shipped kernel soundness bugs in 2026 that produced an illicit
+   Collatz disproof; the remedy was a second independent kernel (Con-Leche)
+   checked by a dozen other proof checkers. Witnet's banner "100% Truth,
+   0% Trust" is disavowed by its own documentation, which says it is "not
+   designed to guarantee that the provided answer is a true fact". Statement
+   fidelity — proving what was asked, not something else — is a permanent
+   HUMAN obligation on every CL-1 class.
+7. THE REGRESS STOPPER: no PROVEN is issuable for a claim class whose checker
+   lacks TWO independent implementations agreeing byte for byte (§25, D101,
+   E13, C13). One checker is one kernel, and one kernel already burned a
+   community that formalises for a living.
+8. FIRST TWO CANDIDATE CLASSES, registration pending the founder:
+   (a) receipt inclusion — CURRENT today; the receipt loop is its own checker;
+   (b) conservation recompute-and-attest — contingent on D80 resolving to
+       Option A; the checker is the sum itself (Σin − Σout − Σfees = 0),
+       the witness is the anchored amounts transcript; PQ rests on hashes
+       and ML-DSA-87 (~2^192 classical, ~2^128 quantum) only — no SRS, no
+       ceremony, no range ceiling.
+9. PQ IS ORTHOGONAL AND RAISES THE BAR: a wrong PROVEN is permanent, so
+   two-implementation agreement plus a statement contract is the price of
+   permanence, not a nicety. C14 governs every wording: "truth machine" and
+   "100% truth" are barred superlatives with no stated measure.
+
+HARD CONSTRAINT C18:
+
+    C18 No "true", "truth" or "PROVEN" for a CL-2 or CL-3 claim. A truth
+    receipt requires a pinned checker digest, a human-audited statement
+    contract, and two independent DETERMINISTIC checker implementations
+    agreeing (D118, E13, C13), and every PROVEN names the witness it was
+    proven over. ASK grades support everywhere else (C11).
+
+================================================================================
+END OF APPENDIX D — 2026-11-08
+================================================================================
+END OF LEDGER v1.6
 ================================================================================
