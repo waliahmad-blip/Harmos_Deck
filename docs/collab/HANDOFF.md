@@ -13,7 +13,7 @@ unless a source is named.
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `486b0be` |
 | Suite | **1,682 passed, 32 warnings, exit=0** — bare shell, re-run 2026-11-08 |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,219 lines · D1–D118 · C1–C18 |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,331 lines · D1–D121 · C1–C20 · E1–E14 |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` |
 | Receipts | `ask_receipts` 0 rows · anchors 0 — nothing is anchored, nothing is "permanent" |
 | Signatures | ML-DSA-87: 4,627 B / 9,254 hex · pk 2,592 B / 5,184 hex — absolute |
