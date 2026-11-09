@@ -306,6 +306,10 @@
         {
           "name": "harmos:ledgerRef",
           "value": "D75, D77, D79, D80, C2"
+        },
+        {
+          "name": "harmos:classicalStrength",
+          "value": "~2^128 (BN254 discrete log) classical; quantum BROKEN by Shor \u2014 quarantined, no security claim (D75, C2)"
         }
       ]
     },
@@ -530,6 +534,10 @@
         {
           "name": "harmos:ledgerRef",
           "value": "D84"
+        },
+        {
+          "name": "harmos:classicalStrength",
+          "value": "hash-based (SP 800-208): security classical and quantum from the hash; stateful \u2014 one-time keys (D84)"
         }
       ]
     }
