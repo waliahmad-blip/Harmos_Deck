@@ -2355,5 +2355,36 @@ HARD CONSTRAINT C20:
 ================================================================================
 END OF APPENDIX E — 2026-11-08
 ================================================================================
+DECISION ENTRY D122 (2026-11-09) - LINE FLOORS RETIRED; COHESION
+GOVERNORS ADOPTED.
+1. ALL FOUR FLOORS ARE STRUCK AS NUMBERS: R13's 2000 (already struck by
+   D23/D30), Part 2's >=2000, the closing law's 2000, and CODE_STANDARD
+   §1.2's >=500. A count is not a finding (D23 §5). This closes the
+   red-team's blocker (three simultaneous floors).
+2. THE ENGINEERING REASON, RECORDED: line floors damage complex and
+   cryptographic codebases specifically - they incentivize padding
+   (attack and audit surface: BoringCrypto's own rule is crypto code
+   stays as small as possible), they miss the true defect correlate
+   (long functions: this project measured merkle.py's 226-line critical
+   function as P0-01 while verify.py's 78-line largest passed at 2,884
+   total lines), and they force coupling of small security modules that
+   must stay isolated.
+3. ADOPTED INSTEAD (CODE_STANDARD §1.2 amended in place, its production-
+   grade intent unchanged): functions <=80 lines hard, ~50 preferred;
+   anti-stub via Section 32 H1-H14 plus the state matrix; review
+   triggers (over 500 names one cohesive responsibility or splits; new
+   under 50 justifies or merges); completion proof-based (battery,
+   assertions, regression test - C17). Crypto paths: smallest
+   reviewable module wins; never padded to a number.
+4. EVIDENCE RECORDED: Appendix A's ten files at exactly 500-501 lines
+   (floor-satisfaction, not cohesion); F39 (561 lines that scored zero
+   - a stub can be long); the presenter's chunking.py (455 lines,
+   8/8 proof) and settings.py (195 lines, fail-closed proven) are
+   production grade while failing the retired floor.
+5. C16 SCOPED BY ITS OWN RATIONALE (Section 31.1, T3 inheritance): C16
+   bars new feature files importing from an open-P0 module. Frontend
+   phases 11-18 and D117's claim gate proceed in parallel per D117's
+   own scheduling; they build on no P0 path.
+================================================================================
 END OF LEDGER v1.6
 ================================================================================
