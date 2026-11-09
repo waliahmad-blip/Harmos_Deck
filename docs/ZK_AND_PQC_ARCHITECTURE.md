@@ -10,7 +10,7 @@
 
 | Guarantee | Mechanism | Quantum-resistant? | What it proves | What it does not prove |
 |---|---|---|---|---|
-| **Signature authenticity** | ML-DSA-87, FIPS 204, NIST category 5. Signature 4,627 bytes; public key 2,592 bytes per receipt. | **Yes**, under the ML-DSA-87 assumption: forgery costs $\approx 2^{192}$ operations. | That the exact receipt bytes were signed by the holder of the private key matching the pinned public key. | That the signer was authorized, that the key was not stolen or misused, that the receipt's contents are true, or anything about the ZK layer. |
+| **Signature authenticity** | ML-DSA-87, FIPS 204, NIST category 5. Signature 4,627 bytes; public key 2,592 bytes per receipt. | **Yes**, under the ML-DSA-87 assumption: forgery costs $\approx 2^{192}$ classical and $\approx 2^{128}$ quantum operations (NIST Category 5 floor — both values, always: C5). | That the exact receipt bytes were signed by the holder of the private key matching the pinned public key. | That the signer was authorized, that the key was not stolen or misused, that the receipt's contents are true, or anything about the ZK layer. |
 | **Arithmetic conservation (scoped)** | EZKL 23.0.5, halo2/KZG proof system, BN254 curve. Statement `sum(amounts) - claimed_total == 0` at scale $2^8$, two inputs. Verification key pinned by SHA-256. | **No.** `artifacts/manifest.json` records `post_quantum: false`. Security rests on BN254 discrete logarithms, which Shor's algorithm breaks. | That the committed witness satisfies the pinned relation under the pinned verification key. | That the amounts correspond to real, distinct, or authorized funds; that `claimed_total` is correct for any purpose outside the equation; that the deferred three-flow model (T21) exists or works. |
 | **Permanence / existence in time** | Daily epoch Merkle root embedded in a Bitcoin `OP_RETURN`; each receipt carries an `.ots` proof chaining receipt → daily root → Bitcoin block. | Not a discrete-log claim. Rests on SHA-256 preimage resistance (Grover: $2^{256} \rightarrow 2^{128}$) and Bitcoin consensus. Not the same class of claim as row 1. | That the daily root existed no later than a specific Bitcoin block height. | When the receipt itself was created (only an upper bound), that the receipt is truthful, or that a shallow reorg cannot move the anchor. |
 
@@ -62,7 +62,7 @@ That the receipt bytes are bound to a specific private key, and that producing a
 
 ---
 
-## 3. Zero-knowledge conservation
+## 3. Arithmetic conservation (scoped) — the current build is verifiable computation, not zero-knowledge (F22)
 
 ### What exists
 
@@ -74,6 +74,7 @@ That the receipt bytes are bound to a specific private key, and that producing a
 | `post_quantum` (from `artifacts/manifest.json`, verbatim) | `false` |
 | `input_scale` | `8` |
 | `param_scale` | `8` |
+| `input_visibility` (measured, settings.json) | `Public` — nothing is hidden in this deployment (F22) |
 
 `post_quantum: false` is recorded in the manifest by the build, not by this document. It is the accurate description: **BN254 is an elliptic curve whose security depends on the discrete logarithm problem, and Shor's algorithm solves that problem on a sufficiently large quantum computer.** The proof system is not post-quantum and is not claimed to be.
 
@@ -119,7 +120,7 @@ The limit of this fact: verification-key stability demonstrates determinism down
 
 ### What it proves
 
-That a prover holding a witness satisfying the pinned relation can produce a proof that the pinned verification key accepts, without revealing the individual amounts to the verifier. Soundness and zero-knowledge both rest on BN254 and on the pinned KZG parameters.
+That a prover holding a witness satisfying the pinned relation can produce a proof that the pinned verification key accepts. **Measured correction (F22, 2026-11-08): the deployed circuit sets `input_visibility: Public` — the amounts are revealed; this build is verifiable computation, not a hiding proof.** The hiding property is a capacity of the halo2/KZG design under its classical assumptions, not a property of this deployment — and it is void against a quantum adversary in any case (BN254). Soundness rests on BN254 and on the pinned KZG parameters.
 
 ### What it does not prove — stated here, not elsewhere
 
