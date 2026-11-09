@@ -15,7 +15,7 @@ formally amended by a dated D-entry.
 
 POSITION: Stage 4 hardening. Branch `stage1-real-pqc`, HEAD a62cbc8 (at
 block write time, 2026-11-08). v0.4.0-anchored NOT CUT. v0.5.0 NOT CUT.
-Zero receipts, zero anchors.
+Zero ASK receipts (ask_receipts 0); zero anchored checkpoints (epoch_anchors 0); the main receipt log carries 16 receipts - 14 pre-genesis non-canon, 2 canon (SESSION-RESUME 2026-11-03; current count UNVERIFIED - re-measure before presenting).
 
 MEASURED THIS SESSION (2026-11-08, by pasted command output)
 - Suite: 1,682 passed, 0 failed, exit=0 FROM A BARE SHELL (re-gated this

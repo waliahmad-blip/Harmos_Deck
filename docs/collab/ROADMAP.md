@@ -14,7 +14,7 @@
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` |
 | Suite | 1,682 passed from a bare shell, exit=0 (re-gated this date) |
-| Receipts / anchors | **zero and zero** — nothing is permanent, nothing is "on Bitcoin" yet |
+| Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) - zero ASK receipts, zero anchors; nothing is permanent yet |
 | PQ-100 ladder | **0 of 7** (D120) — published as measured |
 | Register | D1–D121 · C1–C20 · F1–F39 · E1–E14 · ledger 2,331 lines |
 | P0 rows open | merkle.py (P0-01), security.py (P0-03), circuit (P0-05); epoch.py is a decision row (P0-04); verify.py closed (P0-02, F39) |

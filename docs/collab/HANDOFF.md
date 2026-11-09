@@ -18,7 +18,7 @@ its commit.
 | Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,358 lines · D1–D121 · C1–C20 · E1–E14 |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — CONTRACT.md untouched all session; re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | **0 of 7** (D120) — published as measured |
-| Receipts / anchors | **zero and zero** — nothing is "permanent" yet |
+| Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) - zero ASK receipts, zero anchors; nothing is permanent yet |
 | Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder's addendum, 2026-11-08). Ledger §0 corrected to match this date |
 
 The contract digest MUST equal `sha256sum docs/collab/CONTRACT.md`. A mismatch

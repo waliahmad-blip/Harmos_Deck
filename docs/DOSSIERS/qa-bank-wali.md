@@ -42,7 +42,7 @@
 |---|---|---|
 | 26 | What is HARMOS in one line? | The receipt system for the machine economy — never "AI receipts" alone: AI agent acts sealed with ML-DSA-87; physical goods and global supply-chain events bound to cryptographic proof (the patent-pending cargo binding); marketplace transactions verified through Bazar (§24); any model's answer graded through ASK (§23) — anchored into Bitcoin, verifiable by any stranger for free (ledger §0) |
 | 27 | Who is Wali Ahmad at HARMOS? | Co-Founder & CEO — canon titles, corrected 2026-11-08 (ledger §0) |
-| 28 | Is the system live? | The engine is built and gated — 1,682 tests passing from a bare shell. Zero receipts, zero anchors today; receipts begin at genesis and the first anchor is the launch gate (measured state; ledger §3) |
+| 28 | Is the system live? | The engine is built and gated - 1,682 tests passing from a bare shell. 16 receipts in the log (14 pre-genesis non-canon, 2 canon) but ZERO anchors - nothing is permanent until the first anchor; the first anchor is the launch gate (ledger §3; SESSION-RESUME 2026-11-03) |
 | 29 | Why post-quantum? | NIST IR 8547 deprecates quantum-vulnerable cryptography after 2030 and disallows it after 2035; this stack is already on the replacements (ledger D82) |
 | 30 | What does forging a receipt cost? | About 2^192 classical, about 2^128 quantum, against a Category 5 standard — both numbers, always (ledger §9, C5) |
 | 31 | Why ML-DSA-87? | FIPS 204, NIST Category 5 — the strongest finalised post-quantum signature standard (ledger D82 §5) |

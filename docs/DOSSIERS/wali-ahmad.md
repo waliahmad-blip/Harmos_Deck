@@ -32,7 +32,7 @@ is the founder's own document, his to amend.
 
 | Claim in the resume | Measured canon | The presenter renders |
 |---|---|---|
-| system live from genesis receipt #15; anchored daily | zero receipts, zero anchors — measured | "The engine is built and gated — 1,682 passing tests. Receipts begin at genesis; nothing is anchored yet; the design anchors daily once live." |
+| system live from genesis receipt #15; anchored daily | zero ASK receipts, zero anchors - measured (ledger §3); the main log carries 16 receipts (14 pre-genesis non-canon, 2 canon) | "The engine is built and gated — 1,682 passing tests. Receipts begin at genesis; nothing is anchored yet; the design anchors daily once live." |
 | verifiable free in about five seconds via harmos.ai/ask | the verify and ask routes exist; zero receipts | "The verify path is built and fail-closed; it proves its first receipt at launch." |
 | ML-DSA-87 "quantum-proof" signature | ML-DSA-87, FIPS 204, Category 5 | "ML-DSA-87 — about 2^192 classical, about 2^128 quantum" |
 | forging demands 1,491 sun-years, five-in-a-quintillion | retired framing (ledger Section 9) | banned — classical arithmetic misused for a quantum claim |
