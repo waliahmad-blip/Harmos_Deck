@@ -86,7 +86,7 @@ published at 0/7.
 | `SECURITY.md` · `LICENSE` · `CHANGELOG.md` | good practice | absent; LICENSE is a legal decision |
 | `workspace/bin/ws-check` | QUALITY_GATE.md | specified as `scripts/ws_check.py`, not built |
 | `scripts/emit_vectors.py` | WIRE_FORMAT's 25 VECTOR-PENDING | absent; freezing waits on it |
-| `docs/collab/QDECK-CONCLAVE.md` | the 2026-11-08 cross-check: no document defines the Harmos/Noorix/Aegis roles, the quorum or the veto | declared; design pending the founder's four governance answers |
+| `docs/collab/QDECK-CONCLAVE.md` | the triad's design | authored — canon: harmos-system-prompt.md (45/32/23, AFFIRM/DISSENT/VETO, unconditional Aegis veto); five governance answers open (Q1–Q5) |
 
 ## 7 · What this roadmap forbids
 
