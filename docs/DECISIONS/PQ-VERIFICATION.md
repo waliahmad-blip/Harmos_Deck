@@ -122,8 +122,7 @@ conflate the two.
 
 $$k > \frac{\log(V/C)}{\log(1/p)}$$
 
-with $V$, $C$, $p$ published in `PARAMETERS.md` (authored in this same batch;
-until it commits — UNVERIFIED — `ls PARAMETERS.md`). Recorded: today k = 2
+with $V$, $C$, $p$ published in `PARAMETERS.md` §5 (committed b3939ca; the values remain UNVERIFIED — founder decision). Recorded: today k = 2
 is unstated and means nothing. The equation fires at completion over the
 witness quorum (§26) and completes D93's M4.
 
