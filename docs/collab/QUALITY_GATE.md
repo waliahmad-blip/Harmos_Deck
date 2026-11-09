@@ -222,3 +222,24 @@ project scale.
 
 C17 defines completion: gate evidence, ledger row REPLACED, CR block appended if
 a rendered surface changed, PGR row updated, line-count arithmetic checked.
+
+---
+
+## repo_audit — repository hygiene gate (declared, not built)
+
+Same honesty as ws-check: specified here, implementation not built. A run of
+this gate checks, and fails on:
+
+| # | Check |
+|---|---|
+| 1 | no `.bak*` files in the tree — gitignored is not enough; they accumulate |
+| 2 | no untracked contracts (Modelfile.aegis sat untracked for a day) |
+| 3 | caches ignored and absent from git |
+| 4 | no object over 100 MB in the tree (pk.key is 528 MiB — D102 purge pending) |
+| 5 | `.fix_backups/` resolved per D107 |
+| 6 | tracked-file count re-measured and recorded (449 today vs the ledger Section 3 row's 416) |
+| 7 | every corpus file passes check 6b — no escaped pipes in any table cell |
+| 8 | every changed fact dependency-swept: grep the corpus for the stale claim |
+
+Exit codes and prints follow the ws-check pattern. Until built, this table
+is the checklist the audit runs by hand — as it did on 2026-11-08.
