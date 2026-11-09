@@ -221,8 +221,7 @@ A calibration figure from a handful of observations is noise. S4 carries a
 per-domain floor, `N_min`:
 
 - **The floor's value — UNVERIFIED — founder decision.** It belongs in the
-  threshold constants block (and in `PARAMETERS.md` once that file exists — it
-  is absent today, measured 2026-11-08).
+  threshold constants block (recorded in `PARAMETERS.md` §8 — committed b3939ca)
 
 Below `N_min` for a provider on a domain, S4 returns `unqualified` for that
 provider, and:
