@@ -7,6 +7,7 @@
 | Machinery, measured | `services/conclave_service.py` 3,544 lines (P1 row) · `api/v1/conclave.py` mounted · `test_conclave_live.py` · the triad's Modelfiles: `Modelfile.harmos`, `Modelfile.aegis` · the noorix fleet and gateway |
 | Ledger | §1 planes SYNOD/ORACLE/SENTINEL · D05 Class A/B · C9 · C13 · C16 |
 | Open | the founder's five governance answers (§6) — no AI takes them |
+| Canon | **harmos-system-prompt.md — tracked, 571 lines — already defines the triad** (CANON CORRECTION: the earlier claim that no document defined it was wrong): weights 45/32/23, AFFIRM / DISSENT / VETO recorded positions, AEGIS unconditional veto, the conclave as the SYNOD tri-agent council |
 | Corpus | presenter corpus source — `load_audit.py` tier; cited by qa-bank-wali Q38 |
 
 ---
@@ -15,9 +16,9 @@
 
 | Agent | Name | Fleet reality (measured) | Role |
 |---|---|---|---|
-| The Engineer | **Harmos** | `Modelfile.harmos` + `harmos-system-prompt.md`; the platform's own name | the builder: proposes every act, drafts every seal, owns the build |
-| The Intelligence | **Noorix** | the 12-model local fleet + the deployed gateway (OpenAI-compatible base) | the analyst: corroborates, challenges, routes — the mind that checks the hand |
-| The Watcher | **Aegis** | `aegis:40b` (22 GB), `Modelfile.aegis` untracked in tree, T3-LOCAL canon | the security eye: reviews every act against the contract, holds the veto |
+| The Engineer | **Harmos** | `Modelfile.harmos` + `harmos-system-prompt.md`; the platform's own name | the builder: proposes every act, drafts every seal, owns the build — ENGINEERING, weight 45% (canon) |
+| The Intelligence | **Noorix** | the 12-model local fleet + the deployed gateway (OpenAI-compatible base) | the analyst: corroborates, challenges, routes — the mind that checks the hand — INTELLIGENCE, weight 32% (canon) |
+| The Watcher | **Aegis** | `aegis:40b` (22 GB), `Modelfile.aegis` tracked (0c42b25), T3-LOCAL canon | the security eye: reviews every act against the contract, holds the veto — VIGILANCE, weight 23% (canon) |
 
 The names are Class A cosmetic-symbolic (D05): load-bearing as identity, never
 as security. The security comes from the signatures and the log.
@@ -57,6 +58,10 @@ Prove it." (ledger §0). The conclave owns the Review stage, in two tiers:
 Minor acts pass on the score; major acts meet the full conclave. The
 two-tier shape is the resume's claim; the wiring is Q4's measurement.
 
+NOTE: ORACLE carries two canon descriptions — ledger §1 "The Safety Check";
+the system prompt "Perception — semantic intelligence and tier risk routing".
+Both recorded; neither is amended here; a future session reconciles them.
+
 ### 2b · The plane mapping — where the conclave lives
 
 | Plane | Ledger role (§1) | In the conclave |
@@ -89,9 +94,19 @@ per-tenant namespace, per-tenant sub-tree roots — and C12 blocks paid tenants
 until quota leaves process memory. The Q-DECK is the BAZAR-API surface for
 agent verification.
 
+### 2e · The validator pool — sovereigns govern, validators settle
+
+The canon reconciles the "five-agent" confusion itself: the blueprint speaks
+of a 5-validator Light/Full/Supreme pool for settlement rewards; the deck
+presents the three-sovereign quorum. The sovereigns govern; the validator
+pool settles and earns (paid from the settlement pool). Two different
+structures — the resume's "5-agent conclave" conflated them, and the canon's
+own reconciliation governs every answer. (Largely answers Q2; founder
+confirm.)
+
 ## 3 · The quorum rule
 
-**2-of-3 among the sovereign agents, with the Watcher's veto binding.**
+**2-of-3 among the sovereign agents, with the Watcher's veto binding.** (canon: "AEGIS holds unconditional veto on unsafe acts… existential decisions require a 2-of-3 conclave with recorded positions — AFFIRM / DISSENT / VETO — and every conclave outcome is sealed into the ledger.")
 
 What this means, precisely:
 
@@ -155,7 +170,7 @@ receipt makes the review itself verifiable.
 
 | # | Question | State |
 |---|---|---|
-| Q1 | Is the unconditional Aegis veto confirmed as built (measure `conclave_service.py`), or design target? | **UNVERIFIED — founder decision** |
+| Q1 | Is the unconditional Aegis veto confirmed as built (measure `conclave_service.py`), or design target? | **UNVERIFIED — canon describes the veto; the implementation is unmeasured — founder decision, or one measured run** |
 | Q2 | The resume says a 5-agent conclave with three sovereign agents — who are the other two (SYNOD board members? ORACLE? SENTINEL?) | **UNVERIFIED — founder decision** |
 | Q3 | Do the three names render on the deck UI today, or is §4 the design for an unbuilt rendering? | **UNVERIFIED — founder decision** |
 | Q4 | Is the conclave wired to actual tool calls today (CURRENT) or designed (IN BUILD)? `test_conclave_live.py` exists — does it pass from a bare shell? | **UNVERIFIED — founder decision, or one measured suite run** |
