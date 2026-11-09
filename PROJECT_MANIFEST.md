@@ -26,7 +26,7 @@ C:\Harmos AI\
 ├── launch.ps1            # unified launcher: gateway + Q-DECK + browser
 ├── run_gateway.py        # single-command gateway runner
 ├── ecosystem.config.js   # PM2 process definition
-├── ci-pipeline.yml       # CI: crypto core + gateway test suites
+├── .github/workflows/ci.yml  # CI: 6 jobs (lint, typecheck, audit, migrations, test, docker)
 └── README.md / CODE_STANDARD* (law lives in harmos-frontend-v2/)
 ```
 
