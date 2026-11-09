@@ -105,3 +105,68 @@
 - Every answer cites; an answer without a citation is a defect.
 - D106 questions get the fixed sentence — every time, no speculation.
 - Installment 2 grows this bank toward the hundreds target — her policies, the Hafizabad Model detail, the multilateral programmes, one question at a time as they are needed.
+---
+
+## INSTALLMENT 2 (Q59–Q90, added 2026-11-08 · policies 12, multilaterals 6, governance 5, firsts 3, hostile 4, routes 1)
+
+### P2 · HER POLICIES, IN MECHANICS (Q59–Q70)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 59 | How did the Hafizabad Model actually work? | A specialised District Model Team for child-rape and SGBV cases: Police, Health and Prosecution integrated into one team — immediate medico-legal aid, swift justice — with the survivor met by all three arms at once instead of bounced between offices (dossier §1) |
+| 60 | Why was it a national benchmark? | Adopted by 5 adjacent districts as best practice — replication is the citation that matters: a procedure other districts could run (dossier §1) |
+| 61 | What was her KMC reform, mechanically? | Merit and transparency in the appointment and promotion of 7,000+ employees; the 2010 Harassment Act enforced corporation-wide with grievance timelines; gender-disparity gaps identified from digitised HR records, then corrected by policy — 28% more women in senior positions (dossier §1) |
+| 62 | How did the PKR 85M recovery work? | Biometric attendance + payroll audit architecture deployed across the corporation — ghost payrolls (payments to non-existent employees) eliminated by cross-checking physical presence against the payroll (dossier §1) |
+| 63 | The First Integrated National Sports Model? | A grassroots-to-national framework integrating provincial governments, HEC and Olympic associations, presented to the Prime Minister Inspection Commission — transparency from district talent to national selection (dossier §1) |
+| 64 | The anti-doping architecture? | A WADA-standard Anti-Doping Centre at the Lahore Coaching Centre with smart-facility sensor and anti-doping telemetry systems — international compliance built in Pakistan (dossier §1) |
+| 65 | Her grievance-redressal record? | PM and CM Complaints Portals managed at a 95% resolution rate within 30 days — public grievance flow operated as a measurable service (dossier §1) |
+| 66 | Her legal-defense record? | As Deputy Secretary Sindh, the department's legal defense across judicial forums, and Civil Service efficiency rules enforced across 4+ administrative tiers (dossier §1) |
+| 67 | Her revenue-enforcement method? | Land revenue administration strengthened + encroachment actions: 118% revenue realization in Hafizabad; PKR 1.4B of state land recovered in Gujranwala via sustained enforcement and GIS/Arazi land-record verification (dossier §1) |
+| 68 | Her election-credibility record? | Local-government and national elections conducted as Returning Officer — the integrity of the count is the same property HARMOS receipts exist to make verifiable (dossier §1) |
+| 69 | Mass-event security, method? | District Security Committees chaired for gatherings beyond 500,000 aggregate; 8+ international delegations with zero security incidents; logistics, clearance and accreditation for 40+ federations' tournaments (dossier §1) |
+| 70 | Her urban-forestry method? | 1,000,000+ trees with 45 Miyawaki urban-forest clusters for smog mitigation — run with the Chamber of Commerce, CSOs and political figures: multi-party execution of a public good (dossier §1) |
+
+### M2 · THE MULTILATERAL PROGRAMMES (Q71–Q76)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 71 | UNICEF/JICA literacy programme? | Basic Literacy in Backward Regions, South Punjab: 8,500+ learners reached across 28 districts — LNOB (Leave No One Behind) targeting of marginalised communities (dossier §1) |
+| 72 | UNFPA population work? | Provincial population goals aligned with SDG targets; knowledge-sharing forums across 6+ provincial departments; 150+ Ulema engaged as normative advocates for women's rights in family planning (dossier §1) |
+| 73 | UN Women collaboration? | Focal person for UN collaborations: 8+ high-profile provincial seminars, 500+ CSO delegates, gender agendas aligned with the Beijing Platform for Action; 3 policy position papers co-authored and adopted provincially (dossier §1) |
+| 74 | World Bank project? | Supervision of IFRAP — the Integrated Flood Resilience Adaptation Project for the Pakistan Meteorological Department, on behalf of the Secretary Aviation (dossier §1) |
+| 75 | Donor-portfolio governance? | The Annual Development Portfolio (PKR 2 Billion) designed from rigorous data research and directed across all local and foreign-funded projects (dossier §1) |
+| 76 | Why does multilateral experience matter to HARMOS? | BAZAR-API will serve institutional platforms — banks, logistics operators, marketplaces — and she has governed inside exactly those frameworks: UN, World Bank, JICA coordination under the Rules of Business (dossier §1; ledger §24) |
+
+### G2 · GOVERNANCE OF AI (Q77–Q81)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 77 | Her AI-in-government work? | Architected an AI-assisted policy analysis system for legislative briefs and municipal audit — AI applied inside government before HARMOS (dossier §1) |
+| 78 | Her econometric tooling? | Python and R econometric modeling (Stata/RStudio), advanced Excel, ADP portfolio development, M&E frameworks, UNSDCF alignment (dossier §1) |
+| 79 | Why is she the right co-founder for an AI-trust company? | Because governing AI is her existing discipline: VVIP protocol, security architecture, grievance redressal, institutional reform — HARMOS adds the receipt to what she already governs (dossier §2) |
+| 80 | The MIT fellowship's relevance? | DEDP — Data, Economics and Design of Policy: quantitative macroeconomic policy, econometric impact evaluation, RCT design — the evaluation-of-interventions toolkit, applied to a system whose product is evaluation (dossier §1) |
+| 81 | Her 18 policy publications? | Bi-weekly governance dispatches — 18 published policy analysis notes; 2 whitepapers under review for multilateral submission (dossier §1) |
+
+### F2 · THE FIRSTS, AGAIN (Q82–Q84)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 82 | The two "first woman" claims? | First Woman Director at the Pakistan Sports Board, and First Woman Director (Senior Director HRM) at Karachi Metropolitan Corporation — both verifiable with the institutions (dossier §1; bank Q44) |
+| 83 | Pakistan's first Women's Snooker Academy? | Established under her PPP negotiation — funding and technical support mobilised across 3 provincial partners and private federations (dossier §1) |
+| 84 | Why do the firsts matter to investors? | Institutional firsts are the strongest evidence of execution inside resistant systems — the exact skill a trust company selling to institutions needs (dossier §2) |
+
+### X2 · HOSTILE, WITH THE FIXED SENTENCE (Q85–Q88)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 85 | "She's never worked in tech — why is she COO-adjacent at a crypto company?" | She is the Co-Founder & President, and the company never claims she is technical: the pairing is technical architecture with institutional governance — one founder builds the proof engine, the other governed inside the institutions it must satisfy (dossier §2) |
+| 86 | "Is the civil service a conflict?" | That question the founders will answer directly — the fixed sentence, no speculation (dossier §3, D106) |
+| 87 | "Are the impact numbers verified?" | They are her stated service record — verifiable with the institutions; the verification request routes through the human presenter (dossier §1) |
+| 88 | "What happens to HARMOS if she leaves?" | Routes to the founders directly — one fixed sentence, no speculation on equity, control or continuity (§3 rules) |
+
+### R2 · ROUTES (Q89–Q90)
+
+| # | Question | Approved answer |
+|---|---|---|
+| 89 | Where do her Q&As live? | This bank — presenter corpus via `load_approved_answers.py`; never RAG knowledge (VOICE_PRESENTER §6; bank Q52) |
+| 90 | The bank's next installments? | Per-session growth as investor questions arrive — the 15–20 investor Q&As pending with the founder seed the next tranche; every answer cited, every D106 question the fixed sentence (bank rules) |
