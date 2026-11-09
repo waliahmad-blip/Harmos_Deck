@@ -56,7 +56,7 @@ LIVE/SIM provenance badges on every number on screen.
 | **CORE** | Kernel · MLTA Engine | `#00E5FF` | Merkle-Ledger Trust Anchor — receipt verification, manifest integrity |
 | **SENTINEL** | Threat Defense · Isolation | `#F59E0B` | Watchdogs, circuit breakers, dead-man's switch, quarantine, slashing |
 | **VERDICT** | Adjudication · Dispute Engine | `#fb7185` | Disputes, hashed evidence pools, deterministic rulings, appeals, hash-chained verdicts |
-| **CUSTODIAN** | Treasury · Escrow Custody | `#10b981` | Wallets, escrow holds, settlement batches (25 bps), co-sign withdrawals, payout schedules |
+| **CUSTODIAN** | Treasury · Escrow Custody | `#10b981` | Wallets, escrow holds, settlement batches (fee values founder-set), co-sign withdrawals, payout schedules |
 | **STAMP** | Trust & Verification Protocol | `#00E5FF` | PUF-bound digital twins, 3-of-4 threshold escrow, cross-border manifests, FX lock |
 | **SYNOD** | Tri-Agent Council | `#F59E0B` | Live deliberation transcripts, invariants, quorum simulation |
 | **CHRONICLE** | Merkle Audit Trail | `#00E5FF` | Append-only Merkle-DAG, inclusion proofs, zkML verification surface, external anchors |
