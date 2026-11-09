@@ -13,53 +13,80 @@ formally amended by a dated D-entry.
 ===== BEGIN CURRENT STATE — replace between these markers each session =====
 ================================================================================
 
-POSITION: Stage 4 hardening. Branch `stage1-real-pqc`, HEAD 2b0e260.
-v0.4.0-anchored NOT CUT. v0.5.0 NOT CUT. Zero receipts, zero anchors.
+POSITION: Stage 4 hardening. Branch `stage1-real-pqc`, HEAD a62cbc8 (at
+block write time, 2026-11-08). v0.4.0-anchored NOT CUT. v0.5.0 NOT CUT.
+Zero receipts, zero anchors.
 
 MEASURED THIS SESSION (2026-11-08, by pasted command output)
-- OpenSSL 3.0.13: no ML-DSA, no SLH-DSA available to CLI paths
-- EZKL is a binary wheel; halo2 dependency versions invisible to uv.lock
-- Ed25519 NOT on any signing path (3 hits, all comments or a DID string)
-- /dev/tpm0 and /dev/tpmrm0 present; user `harmos` not in group `tss`
-- NIST IR 8547 cited nowhere in the project
-- HARMOS_VERIFY_MAX_ARTIFACT_BYTES=8388608; kzg.srs=16777476 (exactly 2x over)
+- Suite: 1,682 passed, 0 failed, exit=0 FROM A BARE SHELL (re-gated this
+  date; the 24 verify self-tests are wired in, F39/50b6dfe). Coverage still
+  unmeasured (D104).
+- cryptography 50.0.2 (uv.lock 400): ML-KEM PRESENT (import-probed),
+  SLH-DSA ABSENT — D83's second family needs a dependency or a wait.
+- OpenSSL 3.0.13: no ML-DSA, no SLH-DSA to CLI paths. Ollama 0.40.15;
+  aegis:40b card has NO thinking key.
+- Ed25519 NOT on any signing path (3 hits, all comments or a DID string).
 - circuits/settings.json: logrows 17, num_rows 38, check_mode UNSAFE,
-  input_visibility Public, output_visibility Public, param_visibility Fixed,
-  input_scale 8, lookup_range [-32768,32768]
-- suite: 1655 collected, 0 errors, 1655 passed FROM A BARE SHELL. The pqc.env
-  dependency is closed (D69 section 5). Coverage still unmeasured (D104).
+  input/output_visibility Public, scale 8, range ±128 units (F23).
+- manifest.json: post_quantum false + quarantine note; SRS 16,777,476 B
+  (2x over the artifact cap, D81); vk 263,431 B digest-pinned.
+- WebUI RAG settings applied and read back: markdown header splitter ON,
+  extensions md/txt/json/ts, base_url clean.
+- CI: 6 jobs (lint, typecheck, audit, migrations, test, docker) — no
+  verify_all, no frontend (D74, D116).
+- Tracked files: 449 (the Section 3 row's 416 is stale).
 
 TOP BLOCKERS, IN ORDER
-1. The conservation proof is not zero-knowledge. Inputs and outputs are Public.
-   Every use of the word "ZK" on a rendered surface is currently false (F22).
-2. check_mode UNSAFE is a soundness setting recorded in no document (F24).
-3. lib/merkle.py carries 33 of the project's 56 swallowing handlers, plus a
-   schema DDL at :2130 (P0-01). C16 bars every new feature file until it closes.
-4. The circuit's arithmetic range is ±128 units; no ledger row states it (F23).
-5. A 256-bit hash gives ~85-bit post-quantum COLLISION resistance, which is
-   what Merkle and FRI soundness rest on. §8's "sovereign under Grover" is
-   true for preimage only (F25).
+1. F22 — the conservation proof is not zero-knowledge; inputs are Public.
+   Every "ZK" on a rendered surface is false. Vocabulary sweep open.
+2. F24/D79 — check_mode UNSAFE is a soundness setting, recorded, undecided:
+   recompile SAFE (changes the vk digest) or record as accepted scope.
+3. P0-01 lib/merkle.py OPEN (schema DDL at :2130); P0-03 security.py OPEN
+   (never measured, no named invariants); P0-05 circuit OPEN (D79/D80/D81
+   decide whether it stays). C16 bars new feature files until they close.
+4. F38 — KeyFingerprint accepts 16 hex; ML-DSA-87 keys hash to 64. Two
+   self-tests fail. Proven pre-existing.
+5. F25/D85 — SHA-256 collision is ~2^85.3 PQ; the checkpoint root moves to
+   SHA-384 (decided, unbuilt; free until the first anchor).
 
 CLOSED THIS SESSION
-- Ed25519-on-a-signing-path: NOT PRESENT. E2/Section 2 text is stale; correct
-  it in place at next edit. The PQ claim survives this check.
-- halo2_gadgets <0.5.0 in the pinned vk: UNRESOLVED, not closed. Cannot be
-  determined from uv.lock (F26).
+- The collab corpus: six incomplete files completed, battery-passed,
+  committed. Knowledge set: 26 files at /home/harmos/harmos-rag-knowledge/,
+  manifest /home/harmos/harmos-upload-manifest.sha256. Never into RAG: the
+  ledger (whole-paste into DOCS), T3 source, secrets, dossiers/QA banks.
+- Founder decrees D120/D121 + C19/C20 + E14 appended (Appendix E, f2eecdd);
+  truth boundary D118/C18 (Appendix D, ac57d3f); titles corrected — Wali
+  Ahmad Co-Founder & CEO, Noorish Sabah Co-Founder & President (4cbd95c).
+- KUN-CONSTRAINT-SYSTEM v2 (KUN-PQ: FRI/SHA-384, QROM-unconditional) and
+  PQ-VERIFICATION (the after-completion programme) authored and committed.
+- VOICE_PRESENTER, ROADMAP, QDECK-CONCLAVE (canon: harmos-system-prompt.md
+  45/32/23, AFFIRM/DISSENT/VETO), PARAMETERS.md authored and committed;
+  both founder dossiers + 161 Q&A committed (presenter corpus, docs/DOSSIERS).
+- Audit close-out: AUDIT tables, CBOM C5, ZK-doc F22 reconciliation, QDECK
+  canon amendment, patent wording aligned, README suite lines,
+  Modelfile.aegis tracked (0c42b25), repo_audit declared in QUALITY_GATE.
 
 HANDOVER, BINDING
-1. Read this block, then D69 downward, then Sections 17–22, then Appendix A
-   (18.1, 23–27, and the gaps register at Section 27), then the register.
+1. Read this block, then D69 downward, then Sections 17-22, then Appendix A
+   (18.1, 23-27), then Appendix D (D118), then Appendix E (D120-D121), then
+   the register.
 2. Run `scripts/verify_all.py --self-test` before believing any claim.
-3. Never "zero-knowledge" for a public-input circuit.
-4. Never "permanent" for an unanchored receipt.
-5. Never a module count in prose. Read `plane_count()`.
-6. Commit by explicit path only. `.pytest_cache/` and `.ruff_cache/` are NOT
-   gitignored. No `git add -A`.
-7. Tag pushes need written permission (R16).
-8. When a fact is missing, ask. Do not invent an endpoint, a column, a number,
-   or a UUID.
-9. Appendix A is where ASK, the Bazar API, the second verifier and the gaps
-   register live. A reader who stops at Section 22 has missed the product.
+3. Never "zero-knowledge" for a public-input circuit. Never "post-quantum"
+   for BN254. Never "permanent" for an unanchored receipt.
+4. Never a module count in prose — read `plane_count()`. Never a superlative
+   without its measure, its comparator and its date (C19).
+5. Commit by explicit path only. No `git add -A`. The tree carries other
+   workers' in-flight edits: STATE.yaml, BLUEPRINT.v2.md, wire_audit.py,
+   package.json, BootSequence.svelte, api.ts.
+6. Tag pushes need written permission (R16). When a fact is missing, ask —
+   never invent an endpoint, a column, a number, or a UUID (R8).
+7. Corpus rules live in docs/collab/HANDOFF.md RAG STATE — binding: nothing
+   enters the knowledge set without its battery; no escaped pipes in table
+   cells (6b, table lines only — math-mode norm bars are legitimate); patch
+   anchors are read from disk, never memory; a changed fact gets a
+   dependency sweep; the knowledge copy is refreshed after every corpus change.
+8. Before resuming: docs/collab/HANDOFF.md is the queue — upload the 26
+   files against the manifest, then the presenter build opens.
 
 ================================================================================
 ===== END CURRENT STATE =====
