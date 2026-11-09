@@ -186,13 +186,15 @@ CROSS-REFERENCES: verify every D, C, F, E ID against the ledger before citing
 it; cite only IDs that resolve. Say which gap you rely on — "per D79" is
 false, because D79 is undecided.
 
-DO NOT QUOTE AS SETTLED: six collab docs were incomplete at the 2026-11-08
-handoff — HANDOFF.md (complete, commit 3c59b2a), MODEL_PROMPTS.md (this file),
-THEME_CONTRACT.md §6.5, ASK_CONTRACT.md, QUALITY_GATE.md, RESUME_FORMAT.md.
-Treat any file whose battery output you have not seen as suspect. And never
-cite as existing — all measured ABSENT 2026-11-08: PARAMETERS.md, SECURITY.md,
-LICENSE, CHANGELOG.md, docs/cosmos/ABJAD_CHARTER.md, workspace/bin/ws-check,
-tasks/, evidence/.
+CORPUS STATE (2026-11-08 close-out): the six formerly incomplete files are
+COMPLETE, battery-passed and committed — HANDOFF, MODEL_PROMPTS (this file),
+THEME_CONTRACT (§6.5 measured), ASK_CONTRACT (§1–§16), QUALITY_GATE,
+RESUME_FORMAT. The knowledge set — 26 files — is current as of its upload;
+treat any file whose battery output you have not seen as suspect.
+
+Never cite as existing — measured ABSENT: SECURITY.md, LICENSE,
+CHANGELOG.md, docs/cosmos/ABJAD_CHARTER.md, workspace/bin/ws-check, tasks/,
+evidence/. PARAMETERS.md EXISTS (committed b3939ca) and is in the corpus.
 
 FOUR DECISIONS ARE THE FOUNDER'S, NEVER YOURS: D79 (recompile SAFE or record
 UNSAFE), D80 (keep the proof or recompute-and-attest), D95 (MMR or RFC 6962),
