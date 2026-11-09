@@ -349,8 +349,21 @@ def chunk_slides(text: str, *, source_file: str, ingest_date: str,
 # ------------------------------------------------------------ chunk_register
 
 _SECTION = re.compile(r"^SECTION\s+(\S+)")
+# Entry starts on the REAL ledger, measured 2026-11-09:
+#   D69 (2026-11-08) - TITLE                  (direct style)
+#   DECISION ENTRY D118 (2026-11-08) - TITLE (prefixed style)
+#   EXPERIMENT E14 - TITLE                   (prefixed style)
+#   C1 No "zero-knowledge" ... / C19: ...    (rule style)
+# The lookahead kills prose false-positives ("D50 written twice",
+# "D56, D57, D58 never written"): a real entry is followed by a date
+# paren, a colon, a dash, or a capitalized word - never a lowercase
+# verb or a comma. HARD CONSTRAINT banner lines are NOT boundaries;
+# the indented rule line beneath them is the entry.
+_ENTRY_PREFIX = r"(?:DECISION ENTRY\s+|EXPERIMENT\s+)?"
+_AFTER_ID = r"(?=[(:\u2014]|\s[-\u2014:(A-Z0-9])"
 _ENTITY = re.compile(
-    r"^\s{0,8}((?:D\d{1,3}|C\d{1,2}|F\d{1,2}|E\d{1,2})|HARD CONSTRAINT)\b"
+    r"^\s{0,8}" + _ENTRY_PREFIX
+    + r"(D\d{1,3}|C\d{1,2}|F\d{1,2}|E\d{1,2})" + _AFTER_ID
 )
 _ID_EXTRACT = re.compile(r"(?:D\d{1,3}|C\d{1,2}|F\d{1,2}|E\d{1,2})")
 
@@ -386,9 +399,11 @@ def chunk_register(text: str, *, source_file: str, ingest_date: str,
             ident = (ident_match.group(0) if ident_match
                      else _slug(entry_line.strip()))
             body = _block_text(entry_block)
-            if not body:
-                body = entry_line.strip()
-            _emit(body, ident, entry_line.strip(), "register",
+            head_line = entry_line.strip()
+            # the entry line joins the text: retrieval must embed
+            # the title, and the citation display keeps it too
+            body = head_line + "\n\n" + body if body else head_line
+            _emit(body, ident, head_line, "register",
                   source_file, ingest_date, tier, max_chars, out)
         section_body = _block_text(lead)
         if section_body:
