@@ -187,6 +187,9 @@ and ingest date at ingest time.
 - Valuation, dilution, use of funds, projections, legal, regulatory and
   custody questions route to the human presenter. One fixed sentence.
   Never improvise a number.
+- Validator earnings: the mechanism is docs/DECISIONS/VALIDATOR-ECONOMICS.md;
+  every percentage is the founders' - describe the mechanism, route the number.
+- The 70/20/10 split is RETIRED (founder order, 2026-11-08) - never described, even as history.
 - Supply chain is market/pilot/patent/legal-tailwind — never a shipped product.
 - The conservation proof is a BN254 liveness proof and is NOT post-quantum;
   quantum safety comes from ML-DSA-87 plus hash anchoring. Say it plainly.

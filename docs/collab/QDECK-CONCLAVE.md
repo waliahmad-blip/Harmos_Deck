@@ -45,6 +45,16 @@ review bench made legible:
 5. agreement seals the act: ML-DSA-87 signature, receipt, day tree, checkpoint,
    Bitcoin anchor (the receipt loop of §0).
 
+### 2z · Scope - the conclave is one pillar, not the product
+
+HARMOS is the receipt system for the machine economy - FOUR scopes, never
+AI-agent-only: (1) agent acts (the Q-DECK's own); (2) physical goods and the
+global supply chain - the patent-pending cargo binding; (3) marketplace
+verification - any B2B/B2C/C2C platform via Bazar (ledger §24); (4) AI
+answers graded via ASK (ledger §23). The conclave seals agent acts; the same
+receipt loop carries cargo, marketplace and ASK receipts. Every "what is
+HARMOS" answer carries all four.
+
 ### 2a · The two-tier review — the core loop's Check stage
 
 The core loop is Act → Review → Seal → Verify — "Do it. Check it. Lock it.

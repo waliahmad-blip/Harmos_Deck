@@ -98,6 +98,20 @@ except, no pass-only handler. Docstrings with Args/Returns/Raises. Bounded
 inputs. 88 columns. ruff --isolated --select E,F,B,UP,SIM clean.
 Suite must stay at 1,682 passed before any commit (bare shell, exit=0).
 
+FOUR SCOPES, NEVER ONE (founder order, 2026-11-08): HARMOS receipts cover
+(1) autonomous-agent acts, (2) physical goods and the global supply chain
+- the patent-pending cargo binding, (3) marketplace verification - any
+B2B/B2C/C2C platform via Bazar (ledger §24), (4) AI answers graded via ASK
+(ledger §23). A surface framing HARMOS as agent-only is defective.
+
+SETTLEMENT (founder order, 2026-11-08): the 70/20/10 revenue-split protocol
+is RETIRED - never implement it in any service, route, migration, model,
+component or surface; a task needing it stops and says so. Two settlement
+features exist as design, neither deployed: the validator settlement pool
+and the tiered fee schedule. Validator earnings: mechanism in
+docs/DECISIONS/VALIDATOR-ECONOMICS.md; every number is the founders' -
+never quote one.
+
 RETIRED, never re-raise: 33-swallows; 6-prints in verify.py;
 one-animation-per-screen; byte-wide chi-square.
 
@@ -148,6 +162,20 @@ Any numeral in prose — read it from plane_count().
 
 VERIFY BEFORE CLAIMING
 npm run check must report 0 errors, 0 warnings. Paste the output.
+
+FOUR SCOPES, NEVER ONE (founder order, 2026-11-08): HARMOS receipts cover
+(1) autonomous-agent acts, (2) physical goods and the global supply chain
+- the patent-pending cargo binding, (3) marketplace verification - any
+B2B/B2C/C2C platform via Bazar (ledger §24), (4) AI answers graded via ASK
+(ledger §23). A surface framing HARMOS as agent-only is defective.
+
+SETTLEMENT (founder order, 2026-11-08): the 70/20/10 revenue-split protocol
+is RETIRED - never implement it in any service, route, migration, model,
+component or surface; a task needing it stops and says so. Two settlement
+features exist as design, neither deployed: the validator settlement pool
+and the tiered fee schedule. Validator earnings: mechanism in
+docs/DECISIONS/VALIDATOR-ECONOMICS.md; every number is the founders' -
+never quote one.
 No frontend CI job exists, so that run is an observation, not a gate.
 
 VOICE PIPELINE — PROTECTED. The presenter client module and the H button are
