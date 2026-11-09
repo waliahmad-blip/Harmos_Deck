@@ -7,7 +7,7 @@
 
 Project: HARMOS Q-DECK — Quantum Command  
 Stack: Svelte 5 (runes) · TypeScript (strict) · Vite 6 · Three.js · GSAP  
-Patent: USPTO #63/915,788 · Author: Wali Ahmad — Harmos  
+Patent: USPTO Provisional #63/915,788 · Author: Wali Ahmad — Harmos  
 Design language: **Spectral Sovereign** (see §3)
 
 ---
