@@ -36,4 +36,4 @@ Date: 2026-10-14 · Phase 1 of 6 · Status: production-grade, runtime-verified
 Do NOT run anything yet. Drops 2-5 complete the service layer, routers,
 WhatsApp client, and frontend before any of this touches your machine.
 
-USPTO Patent #63/915,788
+USPTO Provisional #63/915,788 (filed; utility not yet made)

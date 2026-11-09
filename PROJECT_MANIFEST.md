@@ -1,5 +1,5 @@
 # Harmos AI v4.0 — Project Manifest
-# USPTO Patent #63/915,788
+# USPTO Provisional #63/915,788 (filed; utility not yet made)
 # Updated: Phase 2B Repo Hygiene · Spectral Sovereign era
 
 ## Repository Structure (post-cleanup, 2026-09-24)
@@ -52,4 +52,4 @@ veto). Three sovereigns. One quorum. One standard.
 
 ## Architect
 Wali Ahmad — Founder & Principal Sovereign Architect
-USPTO Patent #63/915,788
+USPTO Provisional #63/915,788 (filed; utility not yet made)
