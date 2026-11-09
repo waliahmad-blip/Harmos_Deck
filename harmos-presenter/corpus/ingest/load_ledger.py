@@ -10,8 +10,11 @@ Design, binding:
 2. FAIL CLOSED on shape, not just existence. A ledger under a minimum
    size is not the ledger - a truncated or wrong file raises, naming
    the path, the size, and the floor. Empty raises. Missing raises.
-3. TIER 'register'. ingest_date is supplied by refresh.py (the caller),
-   never generated here (chunking's determinism rule: no clocks inside).
+3. TIER 'project facts' per VOICE_PRESENTER §6's corpus map (read
+   from disk 2026-11-09) - the ledger feeds the same tier as the
+   blueprint, deck, and audit files. ingest_date is supplied by
+   refresh.py (the caller), never generated here (chunking's
+   determinism rule: no clocks inside).
 4. The chunker owns the cutting. This loader owns: existence, encoding,
    size floor, tier label, and the hand-off. A ChunkingError from the
    chunker is re-raised with the ledger path prefixed - the operator
@@ -82,7 +85,7 @@ def load_ledger(ledger_path: Path, *, ingest_date: str,
             text,
             source_file=str(ledger_path),
             ingest_date=ingest_date,
-            tier="register",
+            tier="project facts",
             max_chars=max_chars,
         )
     except ChunkingError as exc:

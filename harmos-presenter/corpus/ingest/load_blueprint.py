@@ -10,12 +10,12 @@ Design, binding (mirrors load_ledger.py, file 3):
 2. FAIL CLOSED on shape, not just existence. A blueprint under a minimum
    size is not the blueprint - a truncated or wrong file raises, naming
    the path, the size, and the floor. Empty raises. Missing raises.
-3. TIER 'blueprint-draft', anchored to the document's own header
-   (Status: DRAFT, awaiting Gate B1; read from disk 2026-11-09). The
-   blueprint's own Authority note says the master ledger wins on
-   conflict, so it loads one confidence class below 'register'. When
-   Gate B1 approves the document, or if VOICE_PRESENTER fixes a tier
-   vocabulary, this constant is the one line to change.
+3. TIER 'project facts' per VOICE_PRESENTER §6's corpus map (read
+   from disk 2026-11-09): the blueprint feeds the same tier as the
+   ledger, deck, and audit files. The document's own DRAFT status
+   (Status: DRAFT, awaiting Gate B1) and its Authority note (the
+   ledger wins on conflict) stay on record here - Gate B1 approval
+   changes the banner, not the tier.
 4. The chunker owns the cutting (chunk_sections: '##' and '###'
    boundaries). This loader owns: existence, encoding, size floor, tier
    label, and the hand-off. A ChunkingError from the chunker is
@@ -43,7 +43,7 @@ __all__ = ["BLUEPRINT_MIN_BYTES", "BLUEPRINT_TIER", "BlueprintLoadError",
            "load_blueprint"]
 
 BLUEPRINT_MIN_BYTES = 10_000
-BLUEPRINT_TIER = "blueprint-draft"
+BLUEPRINT_TIER = "project facts"
 
 
 class BlueprintLoadError(RuntimeError):
@@ -102,3 +102,4 @@ def load_blueprint(blueprint_path: Path, *, ingest_date: str,
         )
     except ChunkingError as exc:
         raise BlueprintLoadError(f"{label}: chunking failed: {exc}") from exc
+    
