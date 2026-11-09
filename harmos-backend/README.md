@@ -94,7 +94,7 @@ so a developer with `pqc.env` sourced is unaffected.
 env -u HARMOS_PQC_PRIVATE_KEY .venv/bin/python -m pytest -q
 
 
-Expect `1655 passed`. Coverage is unmeasured — 1,655 green tests say nothing
+Expect `1,682 passed` (bare shell, re-gated 2026-11-08). Coverage is unmeasured — 1,682 green tests say nothing
 about which modules are untouched.
 
 ---
@@ -106,7 +106,7 @@ slot fails closed at import and names itself.
 
 `src/harmos/api/v1/verify.py` reads eleven `HARMOS_VERIFY_*` slots. Note the
 ceilings: `HARMOS_VERIFY_MAX_PROOF_BYTES` rejects anything above **4 MiB**;
-`HARMOS_VERIFY_MAX_ARTIFACT_BYTES` defaults to 8 MiB.
+`HARMOS_VERIFY_MAX_ARTIFACT_BYTES` rejects above 8 MiB — and neither slot has a default: every slot fails closed at import (D69).
 
 `circuits/kzg.srs` is 16,777,476 B and **exceeds the artifact cap by exactly
 2.0×**, so the artifact route cannot currently serve the file the verifier
