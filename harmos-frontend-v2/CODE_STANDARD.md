@@ -16,11 +16,26 @@ Design language: **Spectral Sovereign** (see §3)
 
 1. **NO MVP. PRODUCTION GRADE ONLY.** Every file ships as if a paying
    defense customer audits it tomorrow.
-2. **Every file we create, edit, or rewrite must be ≥ 500 lines** of
-   real, functional, documented production code. If a file cannot
-   legitimately reach 500 lines of real content, it must be enriched
-   (states, a11y, telemetry, docs) or merged — never padded with
-   filler, never stubbed, never `// TODO`.
+2. **PRODUCTION GRADE IS MEASURED, NOT COUNTED (D122, 2026-11-09).**
+   Files have NO line floor. Completeness is enforced by these
+   governors instead:
+   - Functions: ≤ 80 lines hard ceiling; ~50 preferred. Long
+     functions are the defect correlate this project measured
+     (merkle.py's 226-line critical function is P0-01; verify.py's
+     78-line largest function passed).
+   - Anti-stub: Section 32 H1–H14 plus the full state matrix
+     (§4). A stub can be long (F39: 561 lines that scored zero);
+     the matrix catches what a count cannot.
+   - Review triggers, not requirements: a file over 500 lines
+     names ONE cohesive responsibility at review or splits; a new
+     file under 50 lines justifies itself or merges. Questions at
+     review - never padding.
+   - Completion is proof-based: battery, assertions, a regression
+     test (C17). A padded 500-line file fails review; a proven
+     300-line component passes it.
+   - Crypto paths stay SMALL: the smallest reviewable module wins
+     (BoringCrypto principle). Never pad a security path to reach
+     a number.
 3. **Report after every phase.** Phases run strictly in order. After
    each phase: files touched, feature checklist, build status,
    decisions/surprises, next-phase preview.
@@ -409,7 +424,7 @@ frontend fabricates with an honest chip.
 [ ] Reduced-motion pass — final states render legibly
 [ ] Keyboard-only pass on touched surfaces
 [ ] Provenance chips present on any new data surface
-[ ] Line count audit: touched files >= 500 lines
+[ ] Function-length audit: no function over 80 lines; files >500 named cohesive or split; <50 justified (D122)
 [ ] Phase report filed in the fixed format
 ```
 
