@@ -11,7 +11,7 @@
 ![FastAPI](https://img.shields.io/badge/FASTAPI-28_ROUTERS-00E5FF?style=for-the-badge)
 ![TypeScript](https://img.shields.io/badge/TYPESCRIPT-STRICT-38bdf8?style=for-the-badge)
 ![Endpoints](https://img.shields.io/badge/API-787_OPERATIONS-fb923c?style=for-the-badge)
-![Tests](https://img.shields.io/badge/TESTS-1649_PASS%2C_2_KNOWN-10b981?style=for-the-badge)
+![Tests](https://img.shields.io/badge/TESTS-1682_PASS-10b981?style=for-the-badge)
 ![Type Gate](https://img.shields.io/badge/SVELTE--CHECK-0%2F0-22c55e?style=for-the-badge)
 ![USPTO](https://img.shields.io/badge/USPTO-63%2F915%2C788_PENDING-F59E0B?style=for-the-badge)
 
@@ -22,7 +22,7 @@
 ## ◈ What Is HARMOS?
 
 HARMOS is a **sovereign trust layer for the agent economy**. Agents don't just execute —
-they **prove their work** (CHIRONICLE · Merkle-DAG), **pay and get paid** (CUSTODIAN · AGORA),
+they **prove their work** (CHRONICLE · Merkle-DAG), **pay and get paid** (CUSTODIAN · AGORA · BAZAR · MACHINA),
 **settle disputes deterministically** (VERDICT), and **announce everything** (HERALD) —
 all under the continuous gaze of a **tri-agent council** where no single mind can act alone.
 
@@ -46,7 +46,7 @@ LIVE/SIM provenance badges on every number on screen.
 
 ---
 
-## ◈ The Fourteen Sovereign Modules
+## ◈ The Sovereign Modules (18 planes — computed by `plane_count()`, never typed; the canonical list: `harmos-backend/src/harmos/lib/planes.py`)
 
 | Module | Plane | Accent | What It Commands |
 |:---:|:---|:---:|:---|
@@ -69,7 +69,7 @@ LIVE/SIM provenance badges on every number on screen.
 
 ## ◈ Phase 3 — The Economy Plane (NEW)
 
-Four modules, **173 endpoints**, **24 tables**, one closed economic loop:
+Four modules (one slice of the 18 planes; endpoint and table numerals are computed, never typed), one closed economic loop:
 
 ```mermaid
 %%{init: {'theme': 'dark', 'themeVariables': { 'background': '#020406' }}}%%
@@ -98,7 +98,7 @@ hash-chained verdict ledger with full-chain audit · zkML provenance (EZKL, veri
 
 ### ⬡ CUSTODIAN — 43 endpoints
 Wallets (freeze / unfreeze / close / statement / audit) · escrow holds with expiry,
-extension, partial release · settlement queue with fee quote (25 bps, min 0.01) and batch
+extension, partial release · settlement queue with fee quote (fee values are founder-set; quoted rates were retired placeholders) and batch
 execution · hash-chained append-only ledger with export · payout schedules · withdrawal
 policies with daily/per-tx caps and **co-sign workflow** (PENDING_COSIGN → APPROVED → EXECUTED).
 
@@ -124,15 +124,15 @@ GMV / fees / quotes analytics.
 %%{init: {'theme': 'dark', 'themeVariables': { 'background': '#020406' }}}%%
 flowchart TB
     subgraph FE["Q-DECK · Svelte 5 + Vite 6 · :3001"]
-        UI["14 module surfaces<br/>cockpit rails · command palette · focus overlay"]
-        API["api.ts — 594 typed wrappers<br/>LIVE/SIM provenance badges"]
+        UI["module surfaces<br/>cockpit rails · command palette · focus overlay"]
+        API["api.ts — typed wrappers<br/>LIVE/SIM provenance badges"]
     end
     subgraph GW["Canonical Gateway · FastAPI · :8002"]
-        R["28 routers · 787 operations"]
-        S["service layer — verdict · custodian · herald · agora · +12 more"]
+        R["26 route files · 32 /v1/ prefixes · operations counted by the CI audit"]
+        S["service layer — verdict · custodian · herald · agora · bazar · ask · +12 more"]
         M["SQLAlchemy models — 24 economy tables + platform schema"]
     end
-    DB[("PostgreSQL / SQLite dev<br/>auto-DDL lifespan")]
+    DB[("SQLite · WAL · FK-enforced on every connection<br/>(PostgreSQL exists in the backend dev stack only)")]
     FE -->|"REST + WebSocket"| GW
     R --> S --> M --> DB
     style FE stroke:#A855F7,color:#A855F7
@@ -144,7 +144,7 @@ flowchart TB
 |:---|:---|
 | Frontend | Svelte 5 (runes) · Vite 6 · TypeScript strict · hash router · JetBrains Mono / Orbitron |
 | Gateway | FastAPI · Uvicorn · SQLAlchemy 2 · Pydantic v2 · structlog · slowapi · prometheus |
-| Security | ML-DSA-87 signatures · Kyber-1024 · AES-256-GCM + TLS 1.3 · hardware attestation modelled, not present |
+| Security | ML-DSA-87 (FIPS 204, Category 5) · ML-KEM (FIPS 203) hybrid in build · AES-256-GCM + TLS 1.3 · hardware attestation modelled, not present — every security number carries classical and quantum values (C5) |
 | Process | systemd user services — `harmos-gateway` (:8002) · `harmos-frontend` (:3001) |
 
 ---
@@ -196,7 +196,7 @@ None of these is claimed as working anywhere in this repository.
 
 | Claim | Reality |
 |:---|:---|
-| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build |
+| CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build. Zero receipts anchored at present — the ledger begins at genesis |
 | zkML provenance | EZKL prover live; verification key pinned by sha256. BN254, halo2/KZG — not post-quantum |
 | HERALD webhook egress | Simulated dispatcher; delivery record shape is final |
 | Every UI number | LIVE badge = gateway-verified · SIM badge = honest fallback, never hidden |
