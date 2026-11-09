@@ -3,7 +3,7 @@
 For an external reviewer. This file exists so your budget goes on what we
 missed, not on what we already know.
 
-Status: 2026-11-08. Zero receipts, zero anchors, no external audit yet.
+Status: 2026-11-08. 16 receipts in the log (14 pre-genesis non-canon, 2 canon); zero ASK receipts; zero anchors; no external audit yet.
 
 ---
 
