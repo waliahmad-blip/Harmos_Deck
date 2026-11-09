@@ -6,7 +6,8 @@
 | Authority | the founder's governance claim (resume: 5-agent conclave, three sovereign agents, 2-of-3 quorum, unconditional Aegis veto) + the cross-check finding that no document defines it |
 | Machinery, measured | `services/conclave_service.py` 3,544 lines (P1 row) · `api/v1/conclave.py` mounted · `test_conclave_live.py` · the triad's Modelfiles: `Modelfile.harmos`, `Modelfile.aegis` · the noorix fleet and gateway |
 | Ledger | §1 planes SYNOD/ORACLE/SENTINEL · D05 Class A/B · C9 · C13 · C16 |
-| Open | the founder's four governance answers (§6) — no AI takes them |
+| Open | the founder's five governance answers (§6) — no AI takes them |
+| Corpus | presenter corpus source — `load_audit.py` tier; cited by qa-bank-wali Q38 |
 
 ---
 
@@ -21,6 +22,15 @@
 The names are Class A cosmetic-symbolic (D05): load-bearing as identity, never
 as security. The security comes from the signatures and the log.
 
+### 1a · The Watcher's operational posture (binding)
+
+Aegis runs T3-LOCAL: aegis:40b on Ollama, tools OFF, no RAG, and the WebUI
+preset stays EMPTY — a preset replaces the Modelfile SYSTEM and would drop
+the Watcher's whole contract (MODEL_PROMPTS). The Watcher never leaves the
+machine, and nothing it reviews leaves with it. No reasoning toggle exists
+on this Ollama (0.40.15); if a reasoning block appears, the window moves to
+noorix-coder — the recorded fallback.
+
 ## 2 · What the conclave is for
 
 The Q-DECK is the zero-trust execution verification gateway: every tool call
@@ -33,6 +43,51 @@ review bench made legible:
 4. **Aegis** (the Watcher) checks it against the contract — with veto;
 5. agreement seals the act: ML-DSA-87 signature, receipt, day tree, checkpoint,
    Bitcoin anchor (the receipt loop of §0).
+
+### 2a · The two-tier review — the core loop's Check stage
+
+The core loop is Act → Review → Seal → Verify — "Do it. Check it. Lock it.
+Prove it." (ledger §0). The conclave owns the Review stage, in two tiers:
+
+| Tier | Machinery | Class |
+|---|---|---|
+| 1 · scoring | ORACLE — the Safety Check — scores every act | milliseconds, every act |
+| 2 · escalation | major decisions escalate to the board — SYNOD, the Review Board, where the triad deliberates | board, major acts |
+
+Minor acts pass on the score; major acts meet the full conclave. The
+two-tier shape is the resume's claim; the wiring is Q4's measurement.
+
+### 2b · The plane mapping — where the conclave lives
+
+| Plane | Ledger role (§1) | In the conclave |
+|---|---|---|
+| SYNOD | The Review Board | the deliberation bench — the 2-of-3 + veto itself |
+| ORACLE | The Safety Check | tier-1 millisecond scoring (2a) |
+| SENTINEL | The Automatic Safety Guard | the breaker: halt, alarm, trip |
+| MACHINA | Agent Banking & Identity | who the agents are — identity, accounts, the DID method (F29) |
+| CONDUIT | The Private Network | how the parts talk — in-process WS today |
+| CORE / CHRONICLE | Fingerprint / Permanent Record | where the seal lands — the receipt loop |
+| VERDICT | Dispute Resolution | where a conclave decision is challenged (§4b) |
+
+The conclave is the productisation of the SYNOD/ORACLE/SENTINEL machinery —
+named agents over existing planes, no new plane.
+
+### 2c · Independence — C13 binds the bench
+
+Corroboration is worthless if the corroborator shares a blob with the
+proposer. C13 applies inside the triad: Noorix's internal reviews never
+route a same-blob pair (noorix-coder and noorix-challenger are one blob,
+measured), and the conclave's agents are independent models or the review
+is self-review. Independence is the bench's defining property — the same
+argument as E13's second verifier, applied to every act.
+
+### 2d · Multi-tenant exposure — the Q-DECK as product
+
+Exposed as a multi-tenant service: zero-trust API governance, metering and
+billing, compliance audit (resume). Tenant isolation follows §24 — one log,
+per-tenant namespace, per-tenant sub-tree roots — and C12 blocks paid tenants
+until quota leaves process memory. The Q-DECK is the BAZAR-API surface for
+agent verification.
 
 ## 3 · The quorum rule
 
@@ -52,6 +107,15 @@ with the implemented quorum as plain 2-of-3. The resume claims it; the code
 is unmeasured against the claim. Until measured or confirmed, the presenter
 says "designed with an unconditional veto" — never "has".
 
+### 3a · Fail-closed — the quorum's failure rule
+
+No quorum, no seal. If the conclave cannot reach 2-of-3 — agents down,
+gateway unreachable — the act does not seal; it queues or fails visibly,
+never silently. The one open policy: Aegis unavailable. Does the Watcher's
+absence block sealing (fail-closed, veto-by-absence) or permit 2-of-3
+without the veto (availability)? Founder decision — Q5 (§6). Until answered,
+the presenter says "fail-closed" — the project doctrine.
+
 ## 4 · On the frontend — the Q-DECK rendering
 
 The Q-DECK deck (REALM-adjacent, gate 1 of the four) renders the conclave
@@ -69,6 +133,13 @@ beside the acts it sealed:
 the deck UI as governors today, or this section is the design for a build
 not yet wired.
 
+### 4b · Dispute — a conclave verdict is not final
+
+A sealed refusal or veto is disputable like any verdict: the VERDICT plane
+carries it — dispute, re-grade, new receipt with `supersedes`, original
+never mutated (§23.2 pattern). The machine court has its own appeal path,
+and the appeal is itself a receipt.
+
 ## 5 · Why a machine court
 
 The four laws (ledger §2) name the symmetry; the conclave operationalises
@@ -80,7 +151,7 @@ is metered. The triad is the machine court a receipts system needs: an act
 that was never reviewed by a second mind is an act nobody can trust, and the
 receipt makes the review itself verifiable.
 
-## 6 · The founder's four answers — OPEN SLOTS
+## 6 · The founder's five answers — OPEN SLOTS
 
 | # | Question | State |
 |---|---|---|
@@ -88,6 +159,7 @@ receipt makes the review itself verifiable.
 | Q2 | The resume says a 5-agent conclave with three sovereign agents — who are the other two (SYNOD board members? ORACLE? SENTINEL?) | **UNVERIFIED — founder decision** |
 | Q3 | Do the three names render on the deck UI today, or is §4 the design for an unbuilt rendering? | **UNVERIFIED — founder decision** |
 | Q4 | Is the conclave wired to actual tool calls today (CURRENT) or designed (IN BUILD)? `test_conclave_live.py` exists — does it pass from a bare shell? | **UNVERIFIED — founder decision, or one measured suite run** |
+| Q5 | Aegis unavailable: fail-closed (veto-by-absence) or 2-of-3 without the veto (availability)? | **UNVERIFIED — founder decision** |
 
 Q4 has a measurement path: a bare-shell run of the conclave tests would
 convert the slot to CURRENT or IN BUILD with evidence, no founder decision
@@ -101,3 +173,6 @@ needed. It has not been run this session.
   3,544 lines) and this document does not touch it.
 - Not permission for a new feature file while P0 rows are open (C16) — this
   is a design document in `docs/collab/`, not a feature.
+- Not a substitute for E13: the conclave is machine review of acts; "anyone
+  can verify" still requires the second independent verifier (§25, D101).
+  The bench reviews; the world verifies; both are needed.
