@@ -52,7 +52,7 @@
 | 35 | What is KUN-PQ? | This project's own hash-based constraint system, targeting unconditional security in the quantum random oracle model — the seventh rung, invented here (KUN-CONSTRAINT-SYSTEM v2) |
 | 36 | What is the receipts-1-to-14 story? | The pre-launch self-audit found placeholder cryptography in development receipts 1–14 and voided all fourteen publicly — the public ledger begins at receipt #15. That honesty discipline is the company's origin story (dossier §2; ledger §28.3) |
 | 37 | How does anyone verify? | At /verify with a receipt id — no account, no trust in the operator; and "anyone can verify" becomes a measurement the day the E13 second verifier exists (ledger §25, D101) |
-| 38 | Who are Harmos, Noorix and Aegis? | The three sovereign agents of the Q-DECK conclave — the Engineer, the Intelligence, the Watcher. Design document pending the founder's four governance answers (HANDOFF 2b; QDECK-CONCLAVE, in build) |
+| 38 | Who are Harmos, Noorix and Aegis? | The three sovereign agents of the Q-DECK conclave — the Engineer, the Intelligence, the Watcher — a two-tier machine court: ORACLE scores in milliseconds, major acts escalate to the SYNOD board, 2-of-3 with an unconditional Aegis veto, fail-closed. Design: docs/collab/QDECK-CONCLAVE.md; five governance slots open with the founder (§6) |
 | 39 | What patents exist? | One USPTO provisional filed — 63/915,788. The resume's second filing is unconfirmed: any surface carries one until the founder confirms (dossier §3; ledger §0) |
 | 40 | When does HARMOS launch? | Targeted global launch, 1 January 2027 — IN BUILD, said as such (dossier §2) |
 
