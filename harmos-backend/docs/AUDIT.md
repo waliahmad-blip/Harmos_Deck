@@ -65,10 +65,10 @@ State this as fact only after verifying it yourself. Each line has a command.
 | ML-DSA-87 signatures are 4,627 B and every call asserts it | `grep -n '4627' src/harmos/lib/merkle.py` |
 | Exactly one signer class exists in `src/` | `grep -rn 'class PQCSigner' src/` |
 | The seed comes from the environment with no string default | `grep -n 'KEY_ENV_VAR' src/harmos/lib/merkle.py` |
-| `packages/` is never imported by `src/` | `grep -rn 'packages' src/harmos \| grep import` |
-| Day-tree and checkpoint-tree families are domain-separated | `grep -n 'CHECKPOINT_DOMAIN\|LEAF_PREFIX\|NODE_PREFIX' src/harmos/lib/*.py` |
+| `packages/` is never imported by `src/` | `grep -rn -e 'import.*packages' -e 'from packages' src/harmos` |
+| Day-tree and checkpoint-tree families are domain-separated | `grep -rn -e CHECKPOINT_DOMAIN -e LEAF_PREFIX -e NODE_PREFIX src/harmos/lib/` |
 | 172 consistency cases pass | `pytest tests/test_epoch_anchor.py -q` |
-| Full suite green from a bare shell | `pytest -q` → 1655 passed |
+| Full suite green from a bare shell | `pytest -q` → 1,682 passed (re-gated 2026-11-08) |
 | Eight gates self-test their own detectors | `python scripts/verify_all.py --self-test` |
 
 ---
