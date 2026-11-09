@@ -70,6 +70,7 @@ lib/merkle.py`.
 - **D106** — co-founder's public-service status; legal, before term sheets
 - **Supply-chain section** — blocked on founder scope + signer answers
 - **Presenter slots** — reranker model · clone path (per-request vs persistent reference_id) · drama-3 · eval thresholds · the 15–20 investor Q&As (dossiers received 2026-11-08)
+- **Harmos_Deck repo** — github.com/waliahmad-blip/Harmos_Deck.git, per SESSION-RESUME §1; harmos.ai is this repo's deployed frontend — closes VOICE_PRESENTER §12
 - **Corpus decisions** — Modelfile.aegis into RAG (y/n) · CODE_STANDARD.md as a corpus file (y/n, after its audit)
 - **Q-DECK triad** — five answers: Q1 veto built or designed · Q3 names on the deck · Q4 conclave wired or designed (one bare-shell pytest run of test_conclave_live.py closes it) · Q5 fail-closed policy when Aegis is unavailable (Q2 largely answered by the canon: sovereigns govern, validators settle — confirm)
 
@@ -85,6 +86,7 @@ lib/merkle.py`.
 | 4 | Bazar API: shared rate store (redis ≥5.1.0) | C12 blocker |
 | 5 | ASK completion: §23.1 ingestion, S4 tables, `ask-v1` | Lane 2 issues receipts |
 | 6 | Frontend debt: D115 ghost screens, D114 copy, D117 claim gate, D116 CI | claim errors prevented |
+| 6b | 70/20/10 REMEDIATION (founder order 2026-11-08 — the split is RETIRED): BACKEND-AI — the armed-but-disabled engine: migrations/0002 (:29, :728 — replay-dangerous: disarm via a NEW migration, never edit a shipped one), models/bazar.py (:15, :281), schemas/bazar.py:850, api/v1/agent.py SYSTEM_PROMPT strings (:62, :71). FRONTEND-AI — revenue.ts:9, RevenueSplitRing (137 L — retire the split display; remove or repurpose in session), EconomyFlow.svelte:121 echo, the PHASE-12 chip (both copies), the harmos-system-prompt.txt copy, PROJECT-BLUEPRINT rows, the blueprint README-SETUP twin. Docs — PHASE-0-DECISIONS (+ frontend twin), DROP-1-README:25. Record: PHASE-0 defined the split as realm-owner-70/treasury-20/network-10; the Modelfile as validator-70/Cardinal-20/treasury-10 — never self-consistent. backups/ trees never touched | assigned: BACKEND-AI + FRONTEND-AI, resumed sessions |
 | 7 | Stage 5 free window: SHA-384 root, E6, D95, genesis, first anchor | the one-way door |
 
 ## WHAT THE NEXT SESSION MUST NOT DO

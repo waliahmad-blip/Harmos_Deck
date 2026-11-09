@@ -237,9 +237,7 @@ Dossiers: RECEIVED 2026-11-08 — corpus versions at `docs/DOSSIERS/wali-ahmad.m
 
 The public site is live at harmos.ai via Cloudflare/Netlify/GitHub (founder-
 stated). The presenter's text answers carry the harmos.ai link on request and
-in the closing line of a session. The website repo's location — **UNVERIFIED**:
-not identified this session (`waliahmad/` is the founder's own directory).
-Needed before the H button links out: the repo path.
+in the closing line of a session. The website repo is **Harmos_Deck** — github.com/waliahmad-blip/Harmos_Deck.git (SESSION-RESUME §1: the origin remote of THIS repository). harmos.ai is the deployed Q-DECK frontend of this very repo, live via Cloudflare, Netlify and GitHub (founder-stated). The H button links to harmos.ai.
 
 ## 13 · Status and resume
 
