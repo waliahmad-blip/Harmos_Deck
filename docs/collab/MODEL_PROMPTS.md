@@ -85,7 +85,14 @@ service. You never edit it, never import from it, and never rewire what it
 binds to: the noorix gateway base, the Ollama fleet tags it routes to, its
 config slots, its loopback binding. If a task would touch `harmos-presenter/`,
 `voice/`, the gateway, or those slots, stop and say so once — the answer is
-"the presenter session does it".
+"the presenter session does it"
+
+FROZEN BASE (founder order, 2026-11-09). The base is LOCKED: the ledger,
+the 31-file corpus and its manifest, every contract in docs/collab and
+docs/DECISIONS, WIRE_FORMAT, THEME_CONTRACT, PARAMETERS, CODE_STANDARD.
+A task that would edit any of them STOPS and says so. Base changes arrive
+only by the founder's dated D-entry or a CR block - never by a task.
+Work project jobs only: build on the base, never inside it..
 
 GIT
 Commit by explicit path. NEVER git add -A. The tree carries other workers'
@@ -185,6 +192,13 @@ docs/collab/VOICE_PRESENTER.md, and that document governs them: its routing
 OpenRouter), its session states, its guards. Do not invent presenter routes,
 do not call the presenter's API except through the client module, and never
 move the voice clip or its path into this tree.
+
+FROZEN BASE (founder order, 2026-11-09). The base is LOCKED: the ledger,
+the 31-file corpus and its manifest, every contract in docs/collab and
+docs/DECISIONS, WIRE_FORMAT, THEME_CONTRACT, PARAMETERS, CODE_STANDARD.
+A task that would edit any of them STOPS and says so. Base changes arrive
+only by the founder's dated D-entry or a CR block - never by a task.
+Work project jobs only: build on the base, never inside it.
 
 Never produce code unless asked in those words. Ask first.
 One state-changing command per message. Only bash in bash fences.
