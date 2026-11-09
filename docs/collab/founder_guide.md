@@ -266,7 +266,7 @@ harmos-presenter/           ← NEW top-level (see VOICE_PRESENTER.md §3 for th
 
 ## 9 · The founder's standing decisions (open — none block the build)
 
-CODE_STANDARD.md as corpus file 30 (y/n) · Modelfile.aegis + system prompt into RAG (y/n) · harmos base model (y/n + which) · F38 contract-or-defect · the line-floor D-entry · F40/F41 · WIRE_FORMAT 570/571 · pool share/weights/cadence · affiliate percentages · settings trio (memories/title/interpreter) · Q1/Q3/Q4/Q5 · supply-chain two · D106 · investor Q&As · voice clip.
+CODE_STANDARD.md as corpus file 31 (y/n) · Modelfile.aegis + system prompt into RAG (y/n) · harmos base model (y/n + which) · F38 contract-or-defect · the line-floor D-entry — FOUR floors to reconcile: D23's retired 1000, Part 2's >=2000, the closing law's 2000, CODE_STANDARD 1.2's >=500 · the execution-log's F40/F41 (findings beyond the ledger's F1-F39 register; F41 recorded CLOSED there — reconcile or register) · WIRE_FORMAT 570/571 · pool share/weights/cadence · affiliate percentages · settings trio (memories/title/interpreter) · Q1/Q3/Q4/Q5 · supply-chain two · D106 · investor Q&As · voice clip.
 
 ---
 
