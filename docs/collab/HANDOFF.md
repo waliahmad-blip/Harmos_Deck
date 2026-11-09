@@ -1,3 +1,5 @@
+- Carried-class citations: D28, D36, D43, D51, F17 cite ledger v1.4, never committed — carried, not wrong; do not re-investigate
+- Corpus rules, binding: nothing enters the knowledge set without its battery · no escaped pipes in table cells (check 6b, table rows only — math-mode norms are legitimate) · patch anchors read from disk, never memory · a changed fact gets a dependency sweep · refresh the knowledge copy after every corpus change
 # HANDOFF — the baton
 
 Updated by whoever finishes a stage. A session that ends without updating this
@@ -11,7 +13,7 @@ its commit.
 
 | Field | Value |
 |---|---|
-| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `cf1a208` at this writing |
+| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `a4e4d6f` at this writing |
 | Suite | **1,682 passed, 32 warnings, exit=0** — bare shell, re-gated this session |
 | Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · **2,331 lines** · D1–D121 · C1–C20 · F1–F39 · E1–E14 |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — CONTRACT.md untouched all session; re-verify with `sha256sum` before trusting |
@@ -45,15 +47,18 @@ P0 rows — C16 bars every new feature file while any is open:
 | ROADMAP | `e2dbfbb` + `f0e1a9e` — four gates, fifth surface, build order |
 | PARAMETERS.md created | `b3939ca` + `a467a4a` — the register's own missing file, provenance per row |
 | Corrections | README suite line `9bec43c` · MODELS T3 row `cf1a208` · manifest quarantine note `052e4b6` |
-| RAG knowledge set | **23 files** at `/home/harmos/harmos-rag-knowledge/` — WebUI settings applied and read back |
+| RAG knowledge set | **26 files**, upload-ready — manifest at /home/harmos/harmos-upload-manifest.sha256 |
+| Audit close-out | AUDIT tables, CBOM C5, ZK-doc F22, QDECK canon amendment, patent wording, README suite lines, Modelfile.aegis tracked (0c42b25) |
+| Corpus de-staled | MODEL_PROMPTS DOCS block, ASK §12, PQ-VERIFICATION §7.1 (PARAMETERS exists, b3939ca); WIRE_FORMAT battery: rows 570/572 + escaped pipes RECORDED, founder-gated; repo_audit declared in QUALITY_GATE |
 
 ## NEXT SINGLE ACTION
 
-The **24-file batch upload** into the WebUI Knowledge collection (23 on disk +
-`WIRE_FORMAT.md`), then resume in WebUI and begin `harmos-presenter/` per
-VOICE_PRESENTER.md — build order: config → corpus → store → retrieve → answer
-→ guards → router → voice → api → eval, one file per message with pasted proof.
-Then `P0-01 lib/merkle.py`.
+The **26-file batch upload** into the WebUI Knowledge collection — the whole
+directory `/home/harmos/harmos-rag-knowledge/`, verified against
+`/home/harmos/harmos-upload-manifest.sha256` — then resume in WebUI and begin
+`harmos-presenter/` per VOICE_PRESENTER.md: config → corpus loaders → store →
+retrieve → answer → guards → router → voice → api → eval. Then `P0-01
+lib/merkle.py`.
 
 ## BLOCKED ON — founder decisions; no AI takes them
 
@@ -65,7 +70,8 @@ Then `P0-01 lib/merkle.py`.
 - **D106** — co-founder's public-service status; legal, before term sheets
 - **Supply-chain section** — blocked on founder scope + signer answers
 - **Presenter slots** — reranker model · clone path (per-request vs persistent reference_id) · drama-3 · eval thresholds · the 15–20 investor Q&As (dossiers received 2026-11-08)
-- **Q-DECK triad** — four answers: is 2-of-3 with unconditional Aegis veto confirmed? who are the conclave's other two agents? do the three names render on the deck? is the conclave wired to real tool calls (CURRENT) or designed (IN BUILD)?
+- **Corpus decisions** — Modelfile.aegis into RAG (y/n) · CODE_STANDARD.md as a corpus file (y/n, after its audit)
+- **Q-DECK triad** — five answers: Q1 veto built or designed · Q3 names on the deck · Q4 conclave wired or designed (one bare-shell pytest run of test_conclave_live.py closes it) · Q5 fail-closed policy when Aegis is unavailable (Q2 largely answered by the canon: sovereigns govern, validators settle — confirm)
 
 ## THE WORK QUEUE, IN ORDER
 
@@ -73,8 +79,9 @@ Then `P0-01 lib/merkle.py`.
 |---|---|---|
 | 1 | 24-file batch upload | now |
 | 2 | `harmos-presenter/` build | design complete (`f962a0d`); builds in resumed sessions |
-| 2b | `docs/collab/QDECK-CONCLAVE.md` — the triad's design: roles, 2-of-3 quorum, Aegis veto, deck rendering | pending the founder's four answers |
+| 2b | QDECK-CONCLAVE triad design | authored — canon: harmos-system-prompt.md (45/32/23, AFFIRM/DISSENT/VETO, unconditional veto); five answers open (Q1–Q5) |
 | 3 | P0-01 merkle.py → P0-03 security.py → P0-05 circuit | C16 lifts when closed |
+| 3b | Operational hygiene: F30 heartbeat · F31 UUID rotation + file-read · F34 TPM group · F26 halo2 version probe · F29 DID real-or-aspirational | recorded findings, unowned |
 | 4 | Bazar API: shared rate store (redis ≥5.1.0) | C12 blocker |
 | 5 | ASK completion: §23.1 ingestion, S4 tables, `ask-v1` | Lane 2 issues receipts |
 | 6 | Frontend debt: D115 ghost screens, D114 copy, D117 claim gate, D116 CI | claim errors prevented |
@@ -111,16 +118,18 @@ OpenRouter, owner's cloned voice, consent-gated.
 
 ## RAG STATE
 
-23 files at `/home/harmos/harmos-rag-knowledge/`: the collab set (CONTRACT,
+26 files at `/home/harmos/harmos-rag-knowledge/`: the collab set (CONTRACT,
 COMMAND_PROTOCOL, SESSION_START, MODELS, both relays, HANDOFF, MODEL_PROMPTS,
-QUALITY_GATE, RESUME_FORMAT, ROADMAP), THREAT_MODEL, AUDIT, BACKEND_README,
-PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION, VOICE_PRESENTER,
-CBOM.json, motionRegistry.ts, THEME_CONTRACT, ASK_CONTRACT, PARAMETERS.
-Settings applied and read back: header splitter ON · extensions md/txt/json/ts ·
-base_url clean. Never into RAG: the ledger (whole-paste only), T3 source,
-`.env`/`pqc.env`/`*.key`, the owner's voice clip (biometric — `voice/owner.wav`
-stays on the presenter server, gitignored).
-
+QUALITY_GATE, RESUME_FORMAT, ROADMAP, QDECK-CONCLAVE), THREAT_MODEL, AUDIT,
+BACKEND_README, PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION,
+VOICE_PRESENTER, ZK_AND_PQC_ARCHITECTURE, WIRE_FORMAT, CBOM.json,
+motionRegistry.ts, THEME_CONTRACT, ASK_CONTRACT, PARAMETERS. Settings applied
+and read back: header splitter ON, extensions md/txt/json/ts, base_url clean.
+Upload manifest: /home/harmos/harmos-upload-manifest.sha256 - verify against
+it after upload. Never into RAG: the ledger (whole-paste only into the DOCS
+window), T3 source, `.env`/`pqc.env`/`*.key`, the owner's voice clip
+(biometric), the dossiers and QA banks (presenter corpus, `docs/DOSSIERS/`),
+the in-flight worker files.
 ## MEASURED CONSTANTS (for the next AI)
 
 - Suite 1,682 bare-shell; KAT 348,766 B; signatures 4,627 B / pk 2,592 B — absolute
