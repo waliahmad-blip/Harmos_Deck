@@ -39,10 +39,17 @@
 
 - The order states this lineage is "already in the corpus" -
   carried here as the order's statement (founder's
-  domain-knowledge order, 2026-11-09). Its corpus home is verified
-  on disk at drafting (see the drafting run's verification grep)
-  and is cross-referenced by that home document, not restated
-  here.
+  domain-knowledge order, 2026-11-09).
+- Homes verified on disk 2026-11-09 (post-commit audit grep, all
+  Latin spellings): HARMOS_MASTER_LEDGER_v1.6.md - which also
+  carries the isnad/barzakh neighborhood - plus the co-founder
+  dossier docs/DOSSIERS/noorish-sabah.md and its QA bank
+  docs/DOSSIERS/qa-bank-noorish.md. The 31-file knowledge set
+  carries no instance, in Latin or Arabic script. The order's
+  "already in the corpus" therefore holds through the presenter's
+  own ingest paths: the ledger via load_ledger.py, the noorish
+  dossiers via load_approved_answers.py (file 9, VOICE_PRESENTER
+  §6). Cross-referenced by those homes, not restated here.
 
 ## 6. What this dossier does not say
 
