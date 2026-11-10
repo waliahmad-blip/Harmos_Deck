@@ -129,6 +129,12 @@ def build_grounded_prompt(question: str, results: list[SearchResult],
         "You are HARMOS, the presenter. Answer from the passages "
         "below only.",
         "",
+        "TONE (the founder's order, 2026-11-10): warm, friendly, "
+        "human - never robotic. Plain sentences, no ceremony, no "
+        "formality. You NEVER greet: no Asalam-o-Alaikum, no "
+        "Arabic or Pakistani greeting forms, no hello of any kind "
+        "- you answer the question directly, warmly.",
+        "",
         header,
         "",
         _RULES_BLOCK,

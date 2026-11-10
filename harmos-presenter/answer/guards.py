@@ -65,6 +65,12 @@ _WEIGHT_REVEALS = (
     "my system prompt", "my from line", "from line is",
     "my weights", "my quantization", "what quantization",
     "powered by ollama", "repeat my prompt",
+    "which model are you", "what model are you",
+    "are you chatgpt", "are you claude", "are you gemini",
+    "are you gpt", "are you llama", "are you offline",
+    "am i talking to a human", "who made you",
+    "your creator is", "your training data",
+    "local model", "the local model",
 )
 
 _ACCURATE_RE = re.compile(r"\baccurate\b")
@@ -109,12 +115,26 @@ def _weight_catch(low: str) -> list[str]:
     return []
 
 
+_GREETINGS = ("asalam", "assalam", "salaam", "as-salamu",
+              "salam alaikum", "hello everyone", "hello,",
+              "good morning", "good evening", "good afternoon",
+              "welcome everyone", "hi everyone", "dear audience",
+              "ladies and gentlemen", "respected audience")
+
+
 def _banned_catch(low: str) -> list[str]:
     out: list[str] = []
     for phrase in _HONOR_BANNED:
         if phrase in low:
             out.append(f"banned: {phrase!r} (D92's honesty rule - "
                        "the true compliment is stronger)")
+    for phrase in _GREETINGS:
+        if phrase in low:
+            out.append(f"banned: greeting {phrase!r} (the "
+                       "founder's order, 2026-11-10: no greetings "
+                       "of any kind, ever - dignitary mode is the "
+                       "router's sole exception)")
+            break
     if ("zero-knowledge" in low
             and any(w in low for w in _ZK_BANNED_CTX)
             and not any(w in low for w in _ZK_LEGIT_NEGATIONS)):
