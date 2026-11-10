@@ -413,6 +413,68 @@ update. One task per chat. RESUME when a window fills.
 
 ---
 
+## 16 · THE SWITCHING TABLE
+
+| From | To | How | Carry |
+|---|---|---|---|
+| Backend -> Frontend | new chat | dropdown | RESUME block |
+| Frontend -> Backend | new chat | dropdown | RESUME block |
+| Any -> KUN | new chat | dropdown | KUN doc + problem |
+| GLM -> Carbon (same task) | SAME chat | dropdown (preset travels) | nothing |
+| Any -> T3-LOCAL | new chat | dropdown | the code under audit |
+| Any window fills | RESUME to a new chat | any model | the RESUME as opener |
+
+## 17 · THE KUN BENCH — invocation rules
+
+| KUN milestone | Model | What it gets |
+|---|---|---|
+| Daily KUN drafting (LaTeX, terms, dossier) | GPT-6.1 Terra (dual-purpose) | the KUN doc + the task |
+| The 12-test design + the tau-bound derivation | Claude Fable 5.2 (ProofBench 100%) | the KUN-CONSTRAINT-SYSTEM doc + the proof draft |
+| Full-context review (brief + ledger + code in one window) | Gemini 4 Carbon (1M, GraphWalks 96.2%) | everything |
+| The soundness argument (is the constraint system airtight?) | GPT-6 Astra (TCSExam 71.9) | constraints + edge cases |
+| The quantum-mechanics layer | GPT-5.5 (QuantumAlg 60.4%) | terms + physics |
+| Second-lineage verification | Kimi K3.1 Pro (ProofBench 91%) | the proof + the test list |
+
+BENCH COST: ~$50-100 across the build — milestones only. ONE test at a
+time (the Fable truncation mitigation).
+
+## 18 · WHAT THE FLEET NEVER DOES
+
+- Never puts T3 source in a cloud window
+- Never corroborates within a family (C13)
+- Never runs the KUN bench daily
+- Never attaches the collection in a local window
+- Never pastes the ledger anywhere but DOCS
+- Never reveals model identity, economics figures, or founder-only numbers
+- Never opens a chat without HANDOFF (or a GO-TO) as the opener
+
+## 19 · THE PRESET MAP
+
+| WebUI model entry | Paste | Status |
+|---|---|---|
+| aegis:40b | NOTHING — empty forever (Modelfile.aegis is the prompt) | live, 0 |
+| noorix-social | the T3-FAST block | live |
+| or.Z.ai: GLM 5.3 | the BACKEND-AI block | live |
+| GPT Luna Latest | the FRONTEND-AI block | live |
+| or.DeepSeek | dormant (Muse Ember takes DOCS) | dormant |
+| Muse Ember entry | the DOCS block | TO PASTE |
+| Gemini 4 Carbon (when listed) | BACKEND + FRONTEND blocks (two entries) | TO ADD |
+| GPT-6.1 Terra | BACKEND + FRONTEND blocks (per-task alternate) | TO ADD |
+| KUN bench entries (Fable, Astra, 5.5, Kimi) | no presets — invoked with the KUN doc | TO ADD |
+
+AFTER ANY CHANGE to MODEL_PROMPTS.md, RE-PASTE the four blocks into
+their WebUI presets — the preset, not the file, binds the chat.
+
+## 20 · THE SESSION RITUAL
+
+Open window -> pick the model per the flowchart -> paste HANDOFF (or a
+GO-TO) -> attach the collection (cloud only) -> paste the ledger whole
+(DOCS only) -> give the work order -> demand the three-line ending ->
+accept no "done" without the battery, the commit sha, and the HANDOFF
+update. One task per chat. RESUME when a window fills.
+
+---
+
 ## 21 · THE WORK MAP — every remaining task, its seat, its model
 
 HANDOFF's queue governs ORDER; this map adds the seat, model and files
