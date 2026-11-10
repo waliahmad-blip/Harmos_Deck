@@ -14,7 +14,13 @@ Design, binding:
    from disk 2026-11-09) - the ledger feeds the same tier as the
    blueprint, deck, and audit files. ingest_date is supplied by
    refresh.py (the caller), never generated here (chunking's
-   determinism rule: no clocks inside).
+   determinism rule: no clocks inside).   IDS NAMESPACED with the
+   'ledger:' prefix (2026-11-10): the first full-corpus run
+   caught bare 'preamble' AND bare numeric section ids colliding
+   with the blueprint's (refresh.py's global-uniqueness guard
+   refused both, pre-write). Every non-entry source_id now
+   carries 'ledger:'; entry chunks keep bare D/C/E/F ids -
+   unique corpus-wide, the citation practice, census-verified.
 4. The chunker owns the cutting. This loader owns: existence, encoding,
    size floor, tier label, and the hand-off. A ChunkingError from the
    chunker is re-raised with the ledger path prefixed - the operator
@@ -27,6 +33,8 @@ Design, binding:
 """
 from __future__ import annotations
 
+import re
+from dataclasses import replace
 from pathlib import Path
 
 from ..chunking import Chunk, ChunkingError, chunk_register
@@ -34,6 +42,7 @@ from ..chunking import Chunk, ChunkingError, chunk_register
 __all__ = ["LEDGER_MIN_BYTES", "LedgerLoadError", "load_ledger"]
 
 LEDGER_MIN_BYTES = 100_000
+_ENTRY_ID = re.compile(r"^(?:D\d{1,3}|C\d{1,2}|F\d{1,2}|E\d{1,2})(?::p\d+)?$")
 
 
 class LedgerLoadError(RuntimeError):
@@ -81,7 +90,7 @@ def load_ledger(ledger_path: Path, *, ingest_date: str,
             "the loader"
         ) from exc
     try:
-        return chunk_register(
+        chunks = chunk_register(
             text,
             source_file=str(ledger_path),
             ingest_date=ingest_date,
@@ -90,3 +99,7 @@ def load_ledger(ledger_path: Path, *, ingest_date: str,
         )
     except ChunkingError as exc:
         raise LedgerLoadError(f"{label}: chunking failed: {exc}") from exc
+    return [replace(c, source_id=c.source_id
+                    if _ENTRY_ID.match(c.source_id)
+                    else f"ledger:{c.source_id}")
+            for c in chunks]
