@@ -122,6 +122,23 @@ surfaces. That is a fact, not an omission.
 
 ---
 
+### 4.0 · The four frontend gates — the doors, above the planes
+
+The planes are the system's modules (the 18-plane registry). The GATES
+are the frontend's four doors — measured in App.svelte, canon in
+ROADMAP §2 and QDECK-CONCLAVE §2z:
+
+| Gate | Route | What it is |
+|---|---|---|
+| 1 · DECK | boot → observer deck → unlocked deck | the control room (REALM's surface) |
+| 2 · BAZAR | `/bazar` — a floor, not a page | the verified marketplace: B2B/B2C/C2C |
+| 3 · ASK | `/ask` — Lane 2 | verify the truth of AI answers — any model's answer graded with evidence and a receipt |
+| 4 · VERIFY | `/verify/:id` — Lane 1 | the receipt gate: the world verifies receipts anchored on Bitcoin |
+
+Not to be confused with the completion Gates 1–5 in §5 (those mark when
+claims become true). The four DOORS exist today: deck, bazar, ask,
+verify — all built, zero anchors so far.
+
 ### 4.1 Public gateways — Bazar and Ask
 
 Two surfaces sit on top of the 16 modules. They are not modules; they are the
@@ -311,3 +328,88 @@ library), chain anchoring (Stage 3).
 Gate 2 exit criteria: artefacts exist in the repo, vk committed, the router
 selects the engine by name, the import-boundary gate is green, proof and
 tamper tests are green, and no public claim says post-quantum ZK.
+
+## 11. Bitcoin anchoring procedure (summary of Ledger §13)
+
+Receipts do NOT go on Bitcoin. The daily Merkle ROOT — one 32-byte
+fingerprint of the whole day — is embedded in a Bitcoin transaction via
+OP_RETURN using the OpenTimestamps standard. Each receipt carries an .ots
+proof chaining receipt -> root -> block. Verification terminates inside a
+Bitcoin block and is visible on mempool.space.
+
+Calendars (at least two, free, trustless):
+  alice.btc.calendar.opentimestamps.org
+  bob.btc.calendar.opentimestamps.org
+
+Confirmation wait: ~1-6h, worst ~24h. Then ots upgrade against a PRUNED
+BITCOIN NODE (not a block explorer), and ots verify returns the attesting
+block number.
+
+Operational shape: scripts/anchor_epoch.py on cron; an anchors table with
+proof columns; alarm when an epoch is unanchored >26h, raised through
+SENTINEL and tested by a forged stale epoch.
+
+Ask UI chain: receipt id -> signature verified -> key fingerprint -> Merkle
+path -> root -> anchor block height.
+
+Tag: v0.4.0-anchored.
+
+## 12. Decision log (summary of Ledger §15; full text there)
+
+D01 Cosmic framing as pattern library and naming only, never cryptography.
+D02 EZKL as engine #1 behind a router; BN254 lifetime disclosed; permanence
+    is hash anchoring; SLH-DSA deferred, not in the installed library.
+D03 One real signer; all simulation classes deleted; anti-regression CI.
+D04 Genesis Epoch ceremony: 14 receipts voided and flagged; #15 is first real.
+D05 Abjad and symbolic numbers: Class A/B allowed, Class C forbidden.
+D06 Blueprint before code; deck never outruns build; claims tied to CI.
+D07 Raise set at 5M / 15M pre / 20M post; pre-build raise forbidden.
+D08 Team structure: Noorish Co-Founder and CEO; Wali Founder and CTO.
+D09 Forbes off slides until active.
+D10 Harvard future tense only.
+D11 Flaw story reframed as origin story: the ledger begins at receipt #15.
+D12 Supply chain as market and pilot, never as shipped product.
+D13 Final deck is 10 slides, pure content, email-standalone.
+D14 Slogan approved, gated on Stage 3 anchoring being live.
+D15 Deck ships only when /audit resolves, receipt #15 exists and Ask is live.
+D16-D21 NOT RETRIEVED — read Ledger §15 directly before relying on them.
+D22 STATE and resume protocol: STATE.yaml is the forward pan, execution-log
+    the history pan; if it is not in STATE.yaml it never happened.
+D23 Line floor retired as a number; battery plus anti-filler are the gates.
+D24 Batch protocol: probe, fixes.json, check, apply, suite, one commit.
+D25 Cross-AI consultation: STUCK means two failed attempts or a question the
+    Ledger cannot answer; advisor answers are input, not authority.
+D26 One-glance status: scripts/status.sh before any session first action.
+D27 Field pilots.
+D28-D29 T3 boundary: manual review for anything reachable from signing,
+    verification or canonicalisation paths.
+D30 Supremacy fixes: line floors struck, git is the version control authority,
+    precedence split by reversibility, T3 boundary redefined.
+
+## 17. Inference policy — LOCAL WEIGHTS ONLY (mandatory)
+
+All model inference runs on this server against local weights served by Ollama
+through noorix-gateway. No external inference API is used, ever.
+
+Rules:
+1. The only permitted inference route is noorix-gateway, reached through the
+   local shim at http://172.28.0.1:8200/v1 (named config slot, no default,
+   fail closed if unset).
+2. Model weights are local. The base is noorix; model tags are set per agent
+   (HARMOS_AGENT_MODEL in the systemd override).
+3. Direct calls to Ollama on :11434 from application code are FORBIDDEN.
+   They bypass the gateway, its auth, its rate limits and its audit trail.
+   This is the Phase-A finding recorded as six direct-Ollama sites.
+4. No hosted inference endpoint may serve HARMOS's own inference, in source,
+   config or environment, and there is no cloud fallback even on failure.
+   One exception only: proxy_service customer legs, where a customer's chosen
+   provider is proxied on their behalf and the sealed receipt records which
+   provider and model served the call.
+5. A missing or unreachable local model is a hard error. It is never silently
+   substituted with a remote one.
+
+Enforcement: scripts/check_inference_boundary.py fails the build on any
+external inference host or direct :11434 reference, allowlisted only for
+proxy_service.py (customer legs) and synod_service.py (the egress detector).
+Status: written but NOT yet wired into scripts/gate_check.sh — until that row
+exists this policy is reviewed by hand, not enforced by CI.
