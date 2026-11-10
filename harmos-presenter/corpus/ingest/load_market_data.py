@@ -33,10 +33,9 @@ Design, binding:
 6. ingest_date is supplied by refresh.py (the caller), never
    generated here (chunking's determinism rule: no clocks inside).
 7. FLOORS measured from disk 2026-11-10 (battery obs), half-ratio
-   policy. pakistan-market-2026.md's floor is PROVISIONAL at 3,000
-   bytes: its 2.12 obs line was truncated from the paste - the
-   loader's own run prints the real size; reconcile at first
-   refresh if the printed size says otherwise.
+   policy. pakistan-market-2026.md measured 9,089 bytes at the
+   9b battery run (2026-11-10); its floor is 4,000, reconciled
+   from the provisional 3,000 the same day.
 """
 from __future__ import annotations
 
@@ -63,7 +62,7 @@ MARKET_FILES: dict[str, int] = {
     "bitcoin-anchors-2027.md": 1_000,
     "regulatory-2027.md": 1_000,
     "western-markets-2027.md": 1_000,
-    "pakistan-market-2026.md": 3_000,  # provisional - design note 7
+    "pakistan-market-2026.md": 4_000,  # half of 9,089, measured 2026-11-10
     "middle-east-2027.md": 3_000,
     "live-feed-sources.md": 1_500,
 }
