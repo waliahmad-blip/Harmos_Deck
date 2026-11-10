@@ -282,3 +282,206 @@ cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend" && env -u HARMOS_PQC_PRIVAT
 # manifest regenerate
 (cd /home/harmos/harmos-rag-knowledge && sha256sum * > /home/harmos/harmos-upload-manifest.sha256)
 ```
+---
+
+## 12 · THE FLEET — live-verified 2026-11-10
+
+THE ONE RULE: you never pick a model. You pick a TASK. The task's TYPE
+names the model automatically.
+
+| Seat | Primary | Alternates (same preset, dropdown) | Price in/out per 1M |
+|---|---|---|---|
+| T3-LOCAL | aegis:40b (local) | none — containment law | $0 |
+| T3-FAST | noorix-social (local) | none — containment law | $0 |
+| BACKEND-AI | GLM 5.3 | Gemini 4 Carbon (P0 closes) · GPT-6.1 Terra (agentic) | $1.40/$4.40 |
+| FRONTEND-AI | Gemini 4 Carbon | GPT-6.1 Terra (routine) · GPT-6 Luna (budget) | $2/$10 intro |
+| DOCS | Muse Ember | Tencent Hy4 (fallback) · Claude Fable 5.2 batch (decisive docs) | $0.10/$0.50 |
+| KUN bench | Claude Fable 5.2 (proofs) | Gemini 4 Carbon (context) · GPT-6 Astra (theory) · GPT-5.5 (quantum) · Kimi K3.1 (verifier) | $8/$40, rare |
+| TTS | fish s2.1-pro | drama-3 · Piper | $15/1M bytes |
+| Presenter runtime | noorix-embed · router · judge · faster-whisper | none | $0 |
+
+C13 FORBIDDEN PAIRS (same lineage, never corroborate):
+Terra+Astra+Luna (OpenAI) · GLM+FlashX (Z.ai) · Carbon+Gemini (Google).
+Cross-family checks: Gemini<->GLM · Claude<->Kimi.
+
+FALLBACKS: Muse Ember drifts -> Qwen3.7-Plus ($0.32/$1.28). Carbon
+absent from your OpenRouter list -> Terra takes frontend primary.
+Luna ($0.10/$0.50) is the routine-phase budget keeper.
+
+NOTE ON CLAUDE FABLE (live-checked 2026-11-10): its documented
+restrictions (message caps, agentic refusals, windows) live in Claude
+Code / the consumer subscription — NOT in the raw API OpenRouter
+resells. Via OpenRouter: no caps, pay per token. One persistent risk:
+long-output truncation — mitigate by ONE test at a time (the 12-test
+structure already does this). Kimi K3.1 remains the second-lineage
+verifier (C13).
+
+## 13 · WHEN TO SWITCH — the three triggers
+
+| Trigger | Example | What you do |
+|---|---|---|
+| Task type changes mid-session | backend becomes frontend | NEW chat, paste a RESUME/GO-TO block |
+| Hardness wall | GLM stuck on P0-01 after two attempts | SAME chat, dropdown to Carbon (preset travels) |
+| KUN milestone | the 12-test design | NEW chat, bench model, paste the KUN doc + problem |
+
+## 14 · WHAT DOCUMENTS PER SEAT
+
+| Seat | Always | On demand | NEVER |
+|---|---|---|---|
+| T3-LOCAL | paste HANDOFF | code under audit in the message | the collection; the whole ledger |
+| T3-FAST | paste HANDOFF | code under audit | same |
+| BACKEND-AI | HANDOFF + attach collection | WIRE_FORMAT if receipt format; the D-entries needed | T3 source |
+| FRONTEND-AI | HANDOFF + attach collection | the CR block when relayed | harmos-presenter/ except the client |
+| DOCS | HANDOFF + collection + LEDGER WHOLE | any file being edited | T3 source; secrets; dossiers |
+| KUN bench | the KUN doc + the problem | code/proof under review | the whole collection |
+
+THE THREE ATTACHMENT RULES:
+1. LOCAL: paste, never attach.
+2. CLOUD: attach the collection once per chat; paste the task.
+3. THE LEDGER: whole, ONLY in DOCS. Sections elsewhere, pasted.
+
+## 15 · THE FLOWCHART
+
+```text
+START: I have a task
+  |
+  +-- Touches signing, keys, circuits?
+  |     YES -> aegis:40b. Paste the code. No collection.
+  |     NO  |
+  +-- Backend code (Python, services, migrations)?
+  |     YES -> GLM 5.3 (fast) or Carbon (hard).
+  |     NO  |
+  +-- Frontend code (Svelte, routes)?
+  |     YES -> Carbon (hard) or Terra (routine).
+  |     NO  |
+  +-- A document, contract, audit?
+  |     YES -> Muse Ember. Collection + ledger whole.
+  |     NO  |
+  +-- KUN equation, proof, constraint?
+  |     YES -> the bench: Fable / Carbon / Astra / 5.5.
+  |     NO  |
+  +-- A quick non-security check?
+        YES -> noorix-social.
+        NO  -> re-read HANDOFF NEXT SINGLE ACTION.
+16 · THE SWITCHING TABLE
+From	To	How	Carry
+Backend -> Frontend	new chat	dropdown	RESUME block
+Frontend -> Backend	new chat	dropdown	RESUME block
+Any -> KUN	new chat	dropdown	KUN doc + problem
+GLM -> Carbon (same task)	SAME chat	dropdown	nothing
+Any -> T3-LOCAL	new chat	dropdown	the code under audit
+Any window fills	RESUME to a new chat	any model	the RESUME as opener
+17 · THE KUN BENCH — invocation rules
+KUN milestone	Model	What it gets
+Daily KUN drafting	GPT-6.1 Terra (dual-purpose)	the KUN doc + the task
+The 12-test design + the tau-bound	Claude Fable 5.2 (ProofBench 100%)	the KUN-CONSTRAINT-SYSTEM doc + the proof draft
+Full-context review (brief + ledger + code)	Gemini 4 Carbon (1M, GraphWalks 96.2%)	everything
+The soundness argument	GPT-6 Astra (TCSExam 71.9)	constraints + edge cases
+The quantum-mechanics layer	GPT-5.5 (QuantumAlg 60.4%)	terms + physics
+Second-lineage verification	Kimi K3.1 Pro (ProofBench 91%)	the proof + the test list
+BENCH COST: ~$50-100 across the build — milestones only. ONE test at a
+time (the Fable truncation mitigation).
+
+18 · WHAT THE FLEET NEVER DOES
+Never puts T3 source in a cloud window
+Never corroborates within a family (C13)
+Never runs the KUN bench daily
+Never attaches the collection in a local window
+Never pastes the ledger anywhere but DOCS
+Never reveals model identity, economics figures, or founder-only numbers
+Never opens a chat without HANDOFF (or a GO-TO) as the opener
+19 · THE PRESET MAP
+WebUI model entry	Paste	Status
+aegis:40b	NOTHING — empty forever	live, 0
+noorix-social	the T3-FAST block	live
+or.Z.ai: GLM 5.3	the BACKEND-AI block	live
+GPT Luna Latest	the FRONTEND-AI block	live
+or.DeepSeek	dormant	dormant
+Muse Ember	the DOCS block	TO PASTE
+Gemini 4 Carbon (when listed)	BACKEND + FRONTEND blocks (two entries)	TO ADD
+GPT-6.1 Terra	BACKEND + FRONTEND blocks	TO ADD
+KUN bench entries	no presets — invoked with the KUN doc	TO ADD
+AFTER ANY CHANGE to MODEL_PROMPTS.md, RE-PASTE the four blocks into
+their WebUI presets — the preset, not the file, binds the chat.
+
+20 · THE SESSION RITUAL
+Open window -> pick the model per the flowchart -> paste HANDOFF (or a
+GO-TO) -> attach the collection (cloud only) -> paste the ledger whole
+(DOCS only) -> give the work order -> demand the three-line ending ->
+accept no "done" without the battery, the commit sha, and the HANDOFF
+update. One task per chat. RESUME when a window fills.
+
+---
+
+## 21 · THE WORK MAP — every remaining task, its seat, its model
+
+HANDOFF's queue governs ORDER; this map adds the seat, model and files
+per task. When a task closes: HANDOFF updates (the ritual) and the row
+flips. "What's next?" = take the top OPEN row in YOUR seat; if it is
+not yours, emit a GO-TO.
+
+### P · PRESENTER TRACK — the dedicated build session (ADDON orders govern)
+
+| # | Task | Files | Seat → Model | State |
+|---|---|---|---|---|
+| P-1 | Blueprint re-ingest proof (§4.0 four gates) | `docs/BLUEPRINT.v2.md` | build session | OPEN |
+| P-2 | Loaders 5-9: deck, audit, competitors, tech_notes, approved_answers | `harmos-presenter/corpus/ingest/` | build session | in flight |
+| P-3 | Domain layer: 26 dossiers + 5 loaders (ADDON Pt 2, live-data dated) | `docs/DOSSIERS/market/`, `canon/` | build session | queued |
+| P-4 | Core: store 10 → embed 11 → rerank 12 → refresh 13 → search 14 (speed governors bind 10-12) | `harmos-presenter/corpus/` | build session | queued |
+| P-5 | Answer: prompt 15 → cite 16 → generate 17 → guards 18 (economics ban, weight-identity ban, banned claims) | `answer/` | build session | queued |
+| P-6 | Voice: intent 19 → asr 20 → vad 21 → tts 22 → session 23 — the CLIP REQUEST fires here | `voice/` | build session → founder | queued |
+| P-7 | API 24-25 · eval 26-29 (+ Part-2 eval additions) · scripts 30-32 · README 33 | `api/`, `eval/` | build session | queued |
+| P-8 | harmos model build | `Modelfile.harmos` | FOUNDER (the FROM word) → build session | blocked |
+| P-9 | Voice clip 10-30 s → `voice/owner.wav` | consent-gated, gitignored | FOUNDER | fires at P-6 |
+
+### B · BACKEND TRACK
+
+| # | Task | Files | Seat → Model | State |
+|---|---|---|---|---|
+| B-1 | P0-01 merkle.py — schema DDL :2130 | `src/harmos/lib/merkle.py` | T3-LOCAL review → BACKEND-AI (GLM; Carbon if stuck) | **OPEN — the C16 unlocker, first** |
+| B-2 | P0-03 security.py — measure + name invariants | `src/harmos/core/security.py` | same | OPEN |
+| B-3 | P0-05 circuit disposition | `circuits/`, `provers/` | FOUNDER (D79/D80/D81) → BACKEND-AI | gated |
+| B-4 | 6b remediation: disarm migration 0002 via a NEW migration; bazar models/schemas; agent.py strings | `migrations/`, `models/bazar.py`, `schemas/bazar.py:850`, `api/v1/agent.py:62,71` | BACKEND-AI (GLM) | assigned |
+| B-5 | Bazar C12 shared rate store | `services/` (redis ≥5.1.0) | BACKEND-AI | queued |
+| B-6 | ASK §23.1 ingestion + S4 tables + `ask-v1` thresholds | `services/ask_*.py`, ASK_CONTRACT §11-16 | BACKEND-AI | queued |
+| B-7 | Hygiene: F30 heartbeat · F31 UUID rotation+file-read · F34 TPM · F26 halo2 probe · F29 DID | `scripts/`, crons | BACKEND-AI | queued |
+| B-8 | Stage 5 free window: SHA-384 root (D85) · E6 · genesis · first anchor | `lib/epoch.py` | FOUNDER decisions → BACKEND-AI | gated |
+
+### F · FRONTEND TRACK
+
+| # | Task | Files | Seat → Model | State |
+|---|---|---|---|---|
+| F-1 | Phases 11-18 (Auth → Studio → Explorer → WS → A+ → sweep → verify → deliver) | `src/routes/`, `src/components/` | FRONTEND-AI (Carbon hard; Terra routine; Luna budget) | queued — D122 unblocked |
+| F-2 | D115: the 8 ghost screens — build or remove | build package, `routes/` | FRONTEND-AI | queued |
+| F-3 | D114: consolidate to copy.ts | `src/lib/copy.ts`, `glossary.ts`, `verifyCopy.ts` | FRONTEND-AI | queued |
+| F-4 | D117: the claim render gate | frontend `scripts/` | FRONTEND-AI | queued |
+| F-5 | D116: the frontend CI job | `.github/workflows/ci.yml` | FRONTEND-AI | queued |
+| F-6 | 6b remediation: revenue.ts, RevenueSplitRing, EconomyFlow echo, PHASE-12 chips, prompt copies, blueprint rows | `src/lib/`, `src/components/` | FRONTEND-AI | assigned |
+| F-7 | H button + presenter client — LAST, after P-7 | `src/lib/presenter-client.ts`, `components/HButton.svelte` | FRONTEND-AI | gated on P-7 |
+
+### FDR · FOUNDER TRACK — decisions, never GO-TOs
+
+D79 · D80 · D95 · D100 residual · D83 form · D106 · the supply-chain two ·
+WIRE_FORMAT 570/571 · F38 contract-or-defect · F40/F41 registration ·
+economics slots · Q1/Q3/Q4/Q5 · P-8 the FROM word · P-9 the clip ·
+the investor Q&As · the Container-2 deck changelist (manual, no AI).
+
+---
+
+## 22 · THE AUTOMATION — your daily loop, end to end
+
+```text
+YOU: Open any chat. Paste HANDOFF (or a GO-TO you were handed).
+     Say: "What's next?"
+      |
+MODEL: reads the WORK MAP via the collection
+      |
+  +--- the task is in my seat → execute → battery → commit →
+  |    update HANDOFF → done
+  |
+  +--- the task is NOT mine → emits the GO-TO block
+       (TO: seat + model, ATTACH, PASTE: the RESUME block)
+       → hands it to you
+      |
+YOU: open the named chat → paste the GO-TO block → the work continues
+     → repeat. That is the whole job.
