@@ -62,6 +62,7 @@ APPROVED_FILES: dict[str, int] = {
     "noorish-sabah.md": 1_900,
     "qa-bank-wali.md": 10_800,
     "qa-bank-noorish.md": 10_700,
+    "protocol-contacts.md": 3_000,
 }
 
 

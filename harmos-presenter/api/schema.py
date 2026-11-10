@@ -53,6 +53,7 @@ class Question:
     modality: str
     persona: str = "harmos"
     session_id: str = ""
+    asker_name: str = ""
 
     def validate(self) -> None:
         problems: list[str] = []
@@ -72,6 +73,9 @@ class Question:
                 or not self.session_id.strip():
             problems.append("session_id: a non-empty string is "
                             "required (app.py mints it)")
+        if not isinstance(self.asker_name, str):
+            problems.append("asker_name: a string "
+                            "(blank if unknown)")
         if problems:
             raise SchemaError("Question refused - "
                               + "; ".join(problems))

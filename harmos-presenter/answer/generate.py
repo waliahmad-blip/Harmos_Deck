@@ -125,6 +125,7 @@ def _parse_answer(response: object, label: str) -> str:
 def generate_answer(question: str, results: list[SearchResult], *,
                     base_url: str, model: str,
                     modality: str | None = None,
+                    asker_name: str | None = None,
                     max_tokens: int = 2048, timeout: float = 120.0,
                     generate_fn=None) -> tuple[str, list[str]]:
     """Grounded generate: question + passages -> (answer, cited uids).
@@ -148,7 +149,8 @@ def generate_answer(question: str, results: list[SearchResult], *,
     if not results:
         return NO_CITATION_REPLY, []
     prompt = build_grounded_prompt(question, list(results),
-                                    modality=modality)
+                                   modality=modality,
+                                   asker_name=asker_name)
     fetch = generate_fn if generate_fn is not None else _http_generate
     try:
         response = fetch(prompt, base_url=base_url, model=model,

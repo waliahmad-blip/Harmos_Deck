@@ -47,7 +47,7 @@ from urllib.parse import urlparse
 from ..answer.cite import resolve_citation
 from ..answer.generate import extract_cited_uids
 from ..answer.guards import BANNED_HANDOFF, check_answer
-from ..answer.prompt import NO_CITATION_REPLY
+from ..answer.prompt import NAME_ASK_LINE, NO_CITATION_REPLY
 from ..router.intent import INTENT_LABELS
 from ..voice.tts import DISCLOSURE_LINE
 from .schema import (Answer, HealthResponse, PERSONAS, Question,
@@ -77,7 +77,7 @@ def _tier_for(intent: str) -> str | None:
 
 def build_pipeline(*, search_fn: Callable, generate_fn: Callable,
                    intent_fn: Callable, guard_fn: Callable,
-                   cite_fn: Callable) -> Callable:
+                   cite_fn: Callable, names: dict) -> Callable:
     """Assemble the per-ask pipeline from injectable parts.
 
     Every part defaults to its committed module at serve()
@@ -85,6 +85,17 @@ def build_pipeline(*, search_fn: Callable, generate_fn: Callable,
     gateway, the store, or the network.
     """
     def run(question: Question):
+        provided = (question.asker_name or "").strip()
+        if provided:
+            names[question.session_id] = provided
+        name = provided or names.get(question.session_id, "")
+        if not name:
+            guarded = guard_fn(NAME_ASK_LINE)
+            return Answer.build(session_id=question.session_id,
+                                persona=question.persona,
+                                modality=question.modality,
+                                answer=guarded.text,
+                                citations=(), intent=None)
         intent, _confidence = intent_fn(question.question)
         if intent == "money-legal":
             guarded = guard_fn(_MONEY_LEGAL_REPLY)
@@ -110,7 +121,7 @@ def build_pipeline(*, search_fn: Callable, generate_fn: Callable,
                                 citations=(), intent=intent)
         answer_text, cited_uids = generate_fn(
             question.question, results,
-            modality=question.modality)
+            modality=question.modality, asker_name=name)
         guarded = guard_fn(answer_text)
         citations = tuple(cite_fn(uid) for uid in cited_uids)
         return Answer.build(session_id=question.session_id,
@@ -173,7 +184,8 @@ def make_handler(pipeline: Callable, *,
                     question=data.get("question", ""),
                     modality=data.get("modality", ""),
                     persona=data.get("persona", "harmos"),
-                    session_id=data.get("session_id", ""))
+                    session_id=data.get("session_id", ""),
+                    asker_name=data.get("asker_name", ""))
                 question.validate()
                 sessions.setdefault(question.session_id, None)
                 answer = pipeline(question)

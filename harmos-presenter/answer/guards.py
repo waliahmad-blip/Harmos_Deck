@@ -115,26 +115,12 @@ def _weight_catch(low: str) -> list[str]:
     return []
 
 
-_GREETINGS = ("asalam", "assalam", "salaam", "as-salamu",
-              "salam alaikum", "hello everyone", "hello,",
-              "good morning", "good evening", "good afternoon",
-              "welcome everyone", "hi everyone", "dear audience",
-              "ladies and gentlemen", "respected audience")
-
-
 def _banned_catch(low: str) -> list[str]:
     out: list[str] = []
     for phrase in _HONOR_BANNED:
         if phrase in low:
             out.append(f"banned: {phrase!r} (D92's honesty rule - "
                        "the true compliment is stronger)")
-    for phrase in _GREETINGS:
-        if phrase in low:
-            out.append(f"banned: greeting {phrase!r} (the "
-                       "founder's order, 2026-11-10: no greetings "
-                       "of any kind, ever - dignitary mode is the "
-                       "router's sole exception)")
-            break
     if ("zero-knowledge" in low
             and any(w in low for w in _ZK_BANNED_CTX)
             and not any(w in low for w in _ZK_LEGIT_NEGATIONS)):

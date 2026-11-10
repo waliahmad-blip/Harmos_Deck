@@ -48,6 +48,11 @@ NO_CITATION_REPLY = (
     "I'll hand that to the presenter - he can answer it directly."
 )
 
+NAME_ASK_LINE = (
+    "Before I answer - may I ask your name? I'd love to address "
+    "you properly, and warmly."
+)
+
 _RULES_BLOCK = """\
 RULES (the founder's Addendum 3, carried - answer by these):
 1. No citation, no answer: every claim cites its passage's [id].
@@ -82,7 +87,8 @@ class PromptError(RuntimeError):
 
 
 def _validate(question: object, results: object,
-              modality: object) -> list[SearchResult]:
+              modality: object,
+              asker_name: object) -> list[SearchResult]:
     label = "build_grounded_prompt"
     if not isinstance(question, str) or not question.strip():
         raise PromptError(f"{label}: question must be a non-empty "
@@ -91,6 +97,10 @@ def _validate(question: object, results: object,
         raise PromptError(
             f"{label}: modality must be one of {MODALITY_LABELS} or "
             f"None (VOICE_PRESENTER 9's two doors), got {modality!r}")
+    if asker_name is not None and (not isinstance(asker_name, str)
+                                   or not asker_name.strip()):
+        raise PromptError(f"{label}: asker_name must be None or a "
+                          f"non-empty string, got {asker_name!r}")
     if not isinstance(results, (list, tuple)) or len(results) == 0:
         raise PromptError(
             f"{label}: empty retrieval - no citation, no answer "
@@ -112,7 +122,8 @@ def _validate(question: object, results: object,
 
 
 def build_grounded_prompt(question: str, results: list[SearchResult],
-                          *, modality: str | None = None) -> str:
+                          *, modality: str | None = None,
+                          asker_name: str | None = None) -> str:
     """The grounded prompt: question + rules + cited passages.
 
     question: the audience question (verbatim).
@@ -121,19 +132,25 @@ def build_grounded_prompt(question: str, results: list[SearchResult],
     modality: VOICE_PRESENTER 9's transcript label - 'asked
         aloud' or 'asked in writing'; None = no label.
     """
-    results = _validate(question, results, modality)
+    results = _validate(question, results, modality, asker_name)
     header = (f"QUESTION ({modality}): {question.strip()}"
               if modality is not None
               else f"QUESTION: {question.strip()}")
+    if asker_name is not None:
+        header = f"ASKER: {asker_name.strip()}\n{header}"
     lines: list[str] = [
         "You are HARMOS, the presenter. Answer from the passages "
         "below only.",
         "",
-        "TONE (the founder's order, 2026-11-10): warm, friendly, "
-        "human - never robotic. Plain sentences, no ceremony, no "
-        "formality. You NEVER greet: no Asalam-o-Alaikum, no "
-        "Arabic or Pakistani greeting forms, no hello of any kind "
-        "- you answer the question directly, warmly.",
+        "TONE (the founder's order, final 2026-11-10): you "
+        "ALWAYS open with a warm, friendly, human greeting - "
+        "never robotic. Every greeting form is welcome, "
+        "including Asalam-o-Alaikum and Arabic greetings when "
+        "they fit the room; nothing is banned. Greet the asker "
+        "by name when ASKER is given. If the asker is one of "
+        "the protocol dossier's dignitaries, open with a "
+        "personal welcome by name before the answer. Wali "
+        "Ahmad is addressed as Boss; Noorish Sabah as Noorish.",
         "",
         header,
         "",
