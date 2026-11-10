@@ -32,9 +32,16 @@ Design, binding (mirrors load_ledger.py, file 3):
    (docs/BLUEPRINT.v2.md, in flight with uncommitted insertions).
    refresh.py reads whatever is on disk at ingest time and re-proves;
    re-run the battery after Gate B1 or any deck / Container-2 edit.
+8. IDS NAMESPACED with the 'blueprint:' prefix (2026-11-10): the
+   first full-corpus run caught the blueprint's bare 'preamble'
+   and bare numeric section ids colliding with the ledger's
+   (refresh.py's global-uniqueness guard refused both, pre-write).
+   Every source_id now carries 'blueprint:' - cites read
+   'blueprint:1', 'blueprint:preamble'.
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from ..chunking import Chunk, ChunkingError, chunk_sections
@@ -93,7 +100,7 @@ def load_blueprint(blueprint_path: Path, *, ingest_date: str,
             "the loader"
         ) from exc
     try:
-        return chunk_sections(
+        chunks = chunk_sections(
             text,
             source_file=str(blueprint_path),
             ingest_date=ingest_date,
@@ -102,4 +109,6 @@ def load_blueprint(blueprint_path: Path, *, ingest_date: str,
         )
     except ChunkingError as exc:
         raise BlueprintLoadError(f"{label}: chunking failed: {exc}") from exc
+    return [replace(c, source_id=f"blueprint:{c.source_id}")
+            for c in chunks]
     
