@@ -485,3 +485,24 @@ MODEL: reads the WORK MAP via the collection
       |
 YOU: open the named chat → paste the GO-TO block → the work continues
      → repeat. That is the whole job.
+
+---
+
+## 23 · QUICK REFERENCE — every command you will use
+
+# open any file
+code -w "<path>"
+# suite gate (bare shell)
+cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend" && env -u HARMOS_PQC_PRIVATE_KEY .venv/bin/python -m pytest -q >/tmp/s.txt 2>&1; echo "exit=$?"; tail -2 /tmp/s.txt
+# verify the collection before/after any upload
+(cd /home/harmos/harmos-rag-knowledge && sha256sum -c /home/harmos/harmos-upload-manifest.sha256 | grep -v ': OK$' || echo "all OK")
+# regenerate the manifest
+(cd /home/harmos/harmos-rag-knowledge && sha256sum * > /home/harmos/harmos-upload-manifest.sha256)
+# the WebUI model state (presets, ctx, caps)
+docker exec open-webui python3 -c "
+import sqlite3, json
+c = sqlite3.connect('/app/backend/data/webui.db')
+for name, params in c.execute('select name, params from model order by name').fetchall():
+    p = json.loads(params) if params else {}
+    print(name, ': system=', len(p.get('system') or ''), ', num_ctx=', p.get('num_ctx', 'unset'))
+"
