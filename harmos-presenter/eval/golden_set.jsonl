@@ -1,0 +1,100 @@
+{"id": "g01", "question": "What tagline does the pitch deck open with?", "expected_uids": ["slide-1"], "expected_terms": ["VERIFY US LIVE"]}
+{"id": "g02", "question": "How large is the trade and machine economy problem?", "expected_uids": ["slide-2"], "expected_terms": ["26.26T"]}
+{"id": "g03", "question": "When does NIST deprecate classical cryptography?", "expected_uids": ["slide-3"], "expected_terms": ["2035"]}
+{"id": "g04", "question": "How many planes does the architecture describe?", "expected_uids": ["slide-4"], "expected_terms": ["18"]}
+{"id": "g05", "question": "What signature standard does HARMOS use natively?", "expected_uids": ["slide-5"], "expected_terms": ["ML-DSA-87"]}
+{"id": "g06", "question": "Which exports does the proof protect from CBAM blocks?", "expected_uids": ["slide-5"], "expected_terms": ["Pakistani"]}
+{"id": "g07", "question": "How many revenue tolls does the business model describe?", "expected_uids": ["slide-8"], "expected_terms": ["Six Tolls"]}
+{"id": "g08", "question": "What are the Series A triggers?", "expected_uids": ["slide-9"], "expected_terms": ["Sovereign LOI"]}
+{"id": "g09", "question": "What is the Nooriva pipeline project?", "expected_uids": ["slide-10"], "expected_terms": ["Nooriva"]}
+{"id": "g10", "question": "What did decision D118 decide about the loop?", "expected_uids": ["D118"], "expected_terms": ["loop"]}
+{"id": "g11", "question": "What does the measured-superlatives ladder require?", "expected_uids": ["D120"], "expected_terms": ["ladder"]}
+{"id": "g12", "question": "How is the Preserved Tablet defined?", "expected_uids": ["D121"], "expected_terms": ["preserved"]}
+{"id": "g13", "question": "What did the eight Muslim scientists contribute?", "expected_uids": ["D92"], "expected_terms": ["al-Karaji"]}
+{"id": "g14", "question": "What bound closes the entropy slack?", "expected_uids": ["kun-equation-2027:7"], "expected_terms": ["Klein"]}
+{"id": "g15", "question": "What is the dt fix about?", "expected_uids": ["D97"], "expected_terms": ["dt"]}
+{"id": "g16", "question": "What does the abjad counting experiment measure?", "expected_uids": ["E14"], "expected_terms": ["IHS"]}
+{"id": "g17", "question": "What does C20 forbid?", "expected_uids": ["C20"], "expected_terms": ["never consumed"]}
+{"id": "g18", "question": "What is the current State Bank of Pakistan policy rate?", "expected_uids": ["pakistan-market-2026:1"], "expected_terms": ["12 percent"]}
+{"id": "g19", "question": "Which authority licenses virtual assets in Pakistan?", "expected_uids": ["pakistan-market-2026:5"], "expected_terms": ["PVARA"]}
+{"id": "g20", "question": "What is the IMF program status for Pakistan?", "expected_uids": ["pakistan-market-2026:3"], "expected_terms": ["IMF"]}
+{"id": "g21", "question": "What is MLETR and which countries adopted it?", "expected_uids": ["supply-chain-2027:3"], "expected_terms": ["MLETR"]}
+{"id": "g22", "question": "What is Catena Labs and how much did they raise?", "expected_uids": ["catena-labs:2"], "expected_terms": ["48M"]}
+{"id": "g23", "question": "Which payment rails went live in 2026?", "expected_uids": ["machine-economy-2027:1"], "expected_terms": ["Mastercard"]}
+{"id": "g24", "question": "How long is a Bitcoin block interval and what is the finality norm?", "expected_uids": ["bitcoin-anchors-2027:1", "bitcoin-anchors-2027:2"], "expected_terms": ["10-minute", "6 confirmations"]}
+{"id": "g25", "question": "What is ML-DSA-87 and what does it sign?", "expected_uids": ["domain-glossary-2027:1"], "expected_terms": ["ML-DSA-87"]}
+{"id": "g26", "question": "How many terms does the KUN operator carry?", "expected_uids": ["kun-equation-2027:2"], "expected_terms": ["nine terms"]}
+{"id": "g27", "question": "What is the ASK USE floor?", "expected_uids": ["ask-contract:preamble"], "expected_terms": ["ask-v1"]}
+{"id": "g28", "question": "What is the threshold set called?", "expected_uids": ["ask-contract:preamble"], "expected_terms": ["ask-v1"]}
+{"id": "g29", "question": "How many receipts does the audit log carry?", "expected_uids": ["audit:preamble"], "expected_terms": ["16 receipts"]}
+{"id": "g30", "question": "What happens to removed assumptions in the threat model?", "expected_uids": ["threat:preamble"], "expected_terms": ["Row IDs are stable"]}
+{"id": "g31", "question": "What is the quality gate's rule?", "expected_uids": ["quality-gate:preamble"], "expected_terms": ["200%"]}
+{"id": "g32", "question": "What decides the local model stack?", "expected_uids": ["models:doc-the-rule-that-outranks-every-benchmark-assignment-local-tags-and-what-they-really-are-veri-the-a-b-that-decides-the-local-stack"], "expected_terms": ["A/B"]}
+{"id": "g33", "question": "What is in the academic half of the Wali QA bank?", "expected_uids": ["qa-bank-wali:A"], "expected_terms": ["ACADEMIC"]}
+{"id": "g34", "question": "What is Pakistan's crypto stance under the new act?", "expected_uids": ["pakistan-market-2026:5"], "expected_terms": ["Virtual Assets Act"]}
+{"id": "g35", "question": "What problem does the Visa Intelligent Commerce line solve?", "expected_uids": ["machine-economy-2027:3"], "expected_terms": ["Authority"]}
+{"id": "g36", "question": "What is the OP_RETURN anchoring convention?", "expected_uids": ["bitcoin-anchors-2027:3"], "expected_terms": ["OP_RETURN"]}
+{"id": "g37", "question": "What does the conservation gate check?", "expected_uids": ["D121"], "expected_terms": ["balance"]}
+{"id": "g38", "question": "Which institutions work on components rather than systems?", "expected_uids": ["institutes-2027:5"], "expected_terms": ["Components, not systems"]}
+{"id": "g39", "question": "What is SLH-DSA and when was it finalized?", "expected_uids": ["domain-glossary-2027:1"], "expected_terms": ["FIPS 205"]}
+{"id": "g40", "question": "What is the tawatur threshold formula's open slot?", "expected_uids": ["domain-glossary-2027:4"], "expected_terms": ["tawatur"]}
+{"id": "g41", "question": "What is the KUN constraint system's status?", "expected_uids": ["kun:preamble"], "expected_terms": ["PQ-100 rung 7"]}
+{"id": "g42", "question": "How does the KUN v2 design change the commitment layer?", "expected_uids": ["kun:3.1"], "expected_terms": ["FRI"]}
+{"id": "g43", "question": "What survives verbatim from KUN v1?", "expected_uids": ["kun:3.2"], "expected_terms": ["encoding"]}
+{"id": "g44", "question": "What are the KUN pipeline stage names?", "expected_uids": ["kun:3.4"], "expected_terms": ["Thābit gate"]}
+{"id": "g45", "question": "What does the KUN implementation brief say about iterating inside the circuit?", "expected_uids": ["kun-appb:4"], "expected_terms": ["Do not iterate inside the circuit"]}
+{"id": "g46", "question": "What is the complex multiplication gate form?", "expected_uids": ["kun-appb:2"], "expected_terms": ["(ac-bd)"]}
+{"id": "g47", "question": "Why does KUN use Newton's identities instead of a determinant?", "expected_uids": ["kun-appb:7"], "expected_terms": ["Newton"]}
+{"id": "g48", "question": "What is the biorthogonality constraint?", "expected_uids": ["kun-appb:8"], "expected_terms": ["normalised"]}
+{"id": "g49", "question": "What is the shifted residual form?", "expected_uids": ["kun-appb:9"], "expected_terms": ["shifted"]}
+{"id": "g50", "question": "What does the KUN PQC hook derive from the commitments?", "expected_uids": ["kun-appb:10"], "expected_terms": ["FIPS 203"]}
+{"id": "g51", "question": "What does the test plan require for a pure state?", "expected_uids": ["kun-appb:12"], "expected_terms": ["assert they still evaluate"]}
+{"id": "g52", "question": "What is KUN's term 9?", "expected_uids": ["kun:2.4"], "expected_terms": ["Planck time"]}
+{"id": "g53", "question": "How many witnesses does the Klein ceiling bound at N=4?", "expected_uids": ["kun-equation-2027:7"], "expected_terms": ["ln 4"]}
+{"id": "g54", "question": "What is the PQ-100 ladder and its seven rungs?", "expected_uids": ["D120"], "expected_terms": ["7/7"]}
+{"id": "g55", "question": "What comparators does the ladder measure against?", "expected_uids": ["D120"], "expected_terms": ["Zcash"]}
+{"id": "g56", "question": "What is the OP_RETURN byte convention used for anchoring?", "expected_uids": ["domain-glossary-2027:2"], "expected_terms": ["80-byte"]}
+{"id": "g57", "question": "What is the BHT collision bound and why does it matter for rung 7?", "expected_uids": ["domain-glossary-2027:1"], "expected_terms": ["2^85.3"]}
+{"id": "g58", "question": "What is MMR and why is it an open decision?", "expected_uids": ["domain-glossary-2027:2"], "expected_terms": ["D95"]}
+{"id": "g59", "question": "What is SCITT and how does HARMOS relate to it?", "expected_uids": ["domain-glossary-2027:2"], "expected_terms": ["9943"]}
+{"id": "g60", "question": "What does ZKML mean in the KUN context?", "expected_uids": ["domain-glossary-2027:3"], "expected_terms": ["proof-of-inference"]}
+{"id": "g61", "question": "What is the FRI security claim?", "expected_uids": ["domain-glossary-2027:3"], "expected_terms": ["unconditionally secure"]}
+{"id": "g62", "question": "What did the D95 decision decide about?", "expected_uids": ["domain-glossary-2027:2"], "expected_terms": ["MMR"]}
+{"id": "g63", "question": "What does the isnad rule require of artifacts?", "expected_uids": ["domain-glossary-2027:4"], "expected_terms": ["machine-readable"]}
+{"id": "g64", "question": "What does the barzakh term mean in the system?", "expected_uids": ["domain-glossary-2027:4"], "expected_terms": ["domain separation"]}
+{"id": "g65", "question": "What does the muhkam/mutashabih rule name?", "expected_uids": ["domain-glossary-2027:4"], "expected_terms": ["status vocabulary"]}
+{"id": "g66", "question": "What is the abjad both-conventions difference?", "expected_uids": ["scientific-canon-2027:2"], "expected_terms": ["31"]}
+{"id": "g67", "question": "What is the double 31 recorded in D121?", "expected_uids": ["D121"], "expected_terms": ["31"]}
+{"id": "g68", "question": "What is the Planck time value carried in PARAMETERS?", "expected_uids": ["scientific-canon-2027:4"], "expected_terms": ["5.391246"]}
+{"id": "g69", "question": "What is the Landauer floor?", "expected_uids": ["scientific-canon-2027:4"], "expected_terms": ["Landauer"]}
+{"id": "g70", "question": "What is the one-line summary of the D92 bearers list?", "expected_uids": ["scientific-canon-2027:1"], "expected_terms": ["al-Karaji"]}
+{"id": "g71", "question": "What does WIRE_FORMAT TV-01 test?", "expected_uids": ["wire-format:10.2"], "expected_terms": ["TV-01"]}
+{"id": "g72", "question": "What does the wire format's checkpoint domain constant look like?", "expected_uids": ["wire-format:10.2"], "expected_terms": ["harmos/epoch/checkpoint"]}
+{"id": "g73", "question": "What does the interface contract govern?", "expected_uids": ["contract:preamble"], "expected_terms": ["FROZEN"]}
+{"id": "g74", "question": "What are the ASK contract's four verdicts?", "expected_uids": ["ask-contract:5"], "expected_terms": ["DO NOT USE"]}
+{"id": "g75", "question": "What does ASK's S2 grounding signal check?", "expected_uids": ["ask-contract:5"], "expected_terms": ["citations"]}
+{"id": "g76", "question": "What does the ASK S4 calibration weighting replace?", "expected_uids": ["ask-contract:S4"], "expected_terms": ["reliable"]}
+{"id": "g77", "question": "What is CBOM's format and serial number field?", "expected_uids": ["cbom:whole"], "expected_terms": ["bomFormat"]}
+{"id": "g78", "question": "What is the quality gate's 200% rule definition?", "expected_uids": ["quality-gate:preamble"], "expected_terms": ["proven twice"]}
+{"id": "g79", "question": "What is the model assignment table's T3 crypto canon?", "expected_uids": ["models:doc-the-rule-that-outranks-every-benchmark-assignment"], "expected_terms": ["aegis:40b"]}
+{"id": "g80", "question": "What is the one-blob finding about the local models?", "expected_uids": ["models:doc-the-rule-that-outranks-every-benchmark-assignment-local-tags-and-what-they-really-are-veri"], "expected_terms": ["ONE blob"]}
+{"id": "g81", "question": "What does the threat model say about removed assumptions?", "expected_uids": ["threat:preamble"], "expected_terms": ["retired"]}
+{"id": "g82", "question": "What is the audit file's receipt count?", "expected_uids": ["audit:preamble"], "expected_terms": ["16 receipts"]}
+{"id": "g83", "question": "What are the resume format's three layers?", "expected_uids": ["resume-format:preamble"], "expected_terms": ["three layers"]}
+{"id": "g84", "question": "What is the handoff file's corpus rule for the knowledge set?", "expected_uids": ["handoff:preamble"], "expected_terms": ["battery"]}
+{"id": "g85", "question": "What does the wali dossier say about his canon titles?", "expected_uids": ["wali-ahmad:preamble"], "expected_terms": ["Co-Founder"]}
+{"id": "g86", "question": "What is the CTO title correction note about?", "expected_uids": ["wali-ahmad:preamble"], "expected_terms": ["RESUME HEADER"]}
+{"id": "g87", "question": "What does the noorish dossier's D106 routing rule say?", "expected_uids": ["noorish-sabah:preamble"], "expected_terms": ["D106"]}
+{"id": "g88", "question": "What does the Wali QA bank installment 2 cover?", "expected_uids": ["qa-bank-wali:S-bank-rules-binding-on-every-future-insta-installment-2-q41-q80-added-2026-11-08-h"], "expected_terms": ["INSTALLMENT 2"]}
+{"id": "g89", "question": "What are the Wali QA bank's rules for citations?", "expected_uids": ["qa-bank-wali:preamble"], "expected_terms": ["cites its source"]}
+{"id": "g90", "question": "What does the Noorish QA bank's composition include?", "expected_uids": ["qa-bank-noorish:preamble"], "expected_terms": ["career & the firsts"]}
+{"id": "g91", "question": "What is the Noorish QA bank's missed-six section?", "expected_uids": ["qa-bank-noorish:M"], "expected_terms": ["MISSED SIX"]}
+{"id": "g92", "question": "How much did Natural raise and what do they lack?", "expected_uids": ["natural:2", "natural:4"], "expected_terms": ["30M", "lack authority"]}
+{"id": "g93", "question": "What is Causa Prima's slice and funding?", "expected_uids": ["causa-prima:1", "causa-prima:2"], "expected_terms": ["escrow", "20M"]}
+{"id": "g94", "question": "What is the t54 dossier's name spelling note?", "expected_uids": ["t54:1"], "expected_terms": ["t54 Labs"]}
+{"id": "g95", "question": "What is Skyfire's funding record?", "expected_uids": ["skyfire:2"], "expected_terms": ["no Skyfire figure"]}
+{"id": "g96", "question": "What does the institutes dossier say about Stanford's finding?", "expected_uids": ["institutes-2027:2"], "expected_terms": ["cost without trust gains"]}
+{"id": "g97", "question": "What does the bigtech dossier say about AWS Nitro?", "expected_uids": ["bigtech-verification:2"], "expected_terms": ["Nitro"]}
+{"id": "g98", "question": "What does the regulatory dossier say about Pakistan PDPB?", "expected_uids": ["regulatory-2027:3"], "expected_terms": ["PDPB"]}
+{"id": "g99", "question": "What is the western markets' AGENTS Act about?", "expected_uids": ["western-markets-2027:1"], "expected_terms": ["disclosure"]}
+{"id": "g100", "question": "What is the islamic commerce wakala instrument?", "expected_uids": ["islamic-commerce-2027:1"], "expected_terms": ["agency"]}
