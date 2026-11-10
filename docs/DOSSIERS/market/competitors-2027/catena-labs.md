@@ -19,8 +19,8 @@
 
 - $48M (deck of record, slide 7, commit 31f08fe; carrying
   TechCrunch / PR Newswire / FinSMEs reporting, 2026).
-- Part of a tracked competitive total of ~$165M across the named
-  fundings (deck of record, slide 7).
+- The deck's tracked competitive funding total: ~$165M (deck of
+  record, slide 7, commit 31f08fe).
 
 ## 3. What they HOLD
 
