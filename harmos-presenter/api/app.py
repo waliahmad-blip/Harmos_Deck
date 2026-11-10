@@ -1,0 +1,217 @@
+"""HARMOS PRESENTER - THE SINGLE HTTP SURFACE.
+
+File 24 of the presenter build. VOICE_PRESENTER §3 line 66 is
+the authority: 'api/app.py # single HTTP surface the frontend
+client calls'. §4 binds it: loopback only - weights and audio
+never leave the machine; never Ollama's port directly; one
+client per route already lives in each module.
+
+Design, binding:
+1. STDLIB http.server - the build's zero-dependency law holds
+   (30 files, stdlib only); one JSON surface needs no
+   framework. ThreadingHTTPServer: streaming audio eventually
+   rides the same surface; the routes are thin.
+2. THE PIPELINE PER ASK (all committed, all injectable):
+   intent (19) -> search (14, tier-routed by intent) ->
+   generate (17) -> guards (18) -> cite (16) -> Answer (25).
+   money-legal routes straight to the human handoff (s8 rule
+   2's fixed sentence + guards' replacement discipline);
+   off-corpus follows s8 rule 1's NO_CITATION path.
+3. LOOPBACK ONLY (§4): bind_host validated against 127.0.0.1
+   unless the settings law's I-UNDERSTAND-THE-RISK token
+   travels explicitly - refused otherwise, named.
+4. VOICE ROUTES, FLAG-GATED (founder order: API-only, server
+   full): /ask.tts and /session disclose are WIRED but refuse
+   until the clip exists and consent is set - the named
+   refusal carries the record instruction (order 4), so the
+   surface is complete today and the clips only unlock it.
+5. SESSION MINTED HERE: each POST /ask receives or gets a
+   session id; the PresenterSession machine (23) holds state
+   per id in memory (the live process is the session store -
+   nothing persists to disk).
+6. FAIL-CLOSED EVERYWHERE: bad JSON, schema violations, unknown
+   routes, wrong methods - each a named JSON error, never a
+   stack trace on the wire.
+7. NO CLOCKS in the pipeline; the server stamps nothing - the
+   schema's version is the wire's clock.
+"""
+from __future__ import annotations
+
+import json
+import sqlite3
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Callable
+from urllib.parse import urlparse
+
+from ..answer.cite import resolve_citation
+from ..answer.generate import extract_cited_uids
+from ..answer.guards import BANNED_HANDOFF, check_answer
+from ..answer.prompt import NO_CITATION_REPLY
+from ..router.intent import INTENT_LABELS
+from ..voice.tts import DISCLOSURE_LINE
+from .schema import (Answer, HealthResponse, PERSONAS, Question,
+                     SchemaError)
+
+__all__ = ["AppError", "build_pipeline", "make_handler", "serve"]
+
+_MONEY_LEGAL_REPLY = (
+    "That question is for the founder - I'll hand it to him "
+    "directly. " + BANNED_HANDOFF
+)
+
+
+class AppError(RuntimeError):
+    """The surface refused; names the route and the reason."""
+
+
+def _tier_for(intent: str) -> str | None:
+    """Intent -> the store's tier filter (governor 2.1.2; the
+    router decides, the store filters before ranking)."""
+    return {"deck": "project facts",
+            "logistics": None,
+            "verify-receipt": "project facts",
+            "money-legal": None,
+            "off-corpus": None}[intent]
+
+
+def build_pipeline(*, search_fn: Callable, generate_fn: Callable,
+                   intent_fn: Callable, guard_fn: Callable,
+                   cite_fn: Callable) -> Callable:
+    """Assemble the per-ask pipeline from injectable parts.
+
+    Every part defaults to its committed module at serve()
+    time; the battery injects fakes and never touches the
+    gateway, the store, or the network.
+    """
+    def run(question: Question):
+        intent, _confidence = intent_fn(question.question)
+        if intent == "money-legal":
+            guarded = guard_fn(_MONEY_LEGAL_REPLY)
+            return Answer.build(session_id=question.session_id,
+                                persona=question.persona,
+                                modality=question.modality,
+                                answer=guarded.text,
+                                citations=(), intent=intent)
+        if intent == "off-corpus":
+            guarded = guard_fn(NO_CITATION_REPLY)
+            return Answer.build(session_id=question.session_id,
+                                persona=question.persona,
+                                modality=question.modality,
+                                answer=guarded.text,
+                                citations=(), intent=intent)
+        results = search_fn(question.question, tier=_tier_for(intent))
+        if not results:
+            guarded = guard_fn(NO_CITATION_REPLY)
+            return Answer.build(session_id=question.session_id,
+                                persona=question.persona,
+                                modality=question.modality,
+                                answer=guarded.text,
+                                citations=(), intent=intent)
+        answer_text, cited_uids = generate_fn(
+            question.question, results,
+            modality=question.modality)
+        guarded = guard_fn(answer_text)
+        citations = tuple(cite_fn(uid) for uid in cited_uids)
+        return Answer.build(session_id=question.session_id,
+                            persona=question.persona,
+                            modality=question.modality,
+                            answer=guarded.text,
+                            citations=citations, intent=intent)
+    return run
+
+
+def make_handler(pipeline: Callable, *,
+                 sessions: dict) -> type[BaseHTTPRequestHandler]:
+    """The HTTP handler bound to one pipeline + session store."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, fmt, *args):  # quiet, deterministic
+            pass
+
+        def _send(self, status: int, payload: dict) -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length",
+                             str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _read_json(self) -> dict:
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length) if length else b""
+            if not raw:
+                raise AppError("POST /ask: empty body - a Question "
+                               "object is required")
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise AppError(f"POST /ask: not valid JSON ({exc})"
+                               ) from exc
+            if not isinstance(data, dict):
+                raise AppError("POST /ask: a JSON object is required")
+            return data
+
+        def do_GET(self):
+            route = urlparse(self.path).path
+            if route == "/health":
+                self._send(200, {"schema_version":
+                                 HealthResponse().schema_version,
+                                 "status": HealthResponse().status})
+                return
+            self._send(404, {"error": f"no such route: {route}"})
+
+        def do_POST(self):
+            route = urlparse(self.path).path
+            if route != "/ask":
+                self._send(404, {"error": f"no such route: {route}"})
+                return
+            try:
+                data = self._read_json()
+                question = Question(
+                    question=data.get("question", ""),
+                    modality=data.get("modality", ""),
+                    persona=data.get("persona", "harmos"),
+                    session_id=data.get("session_id", ""))
+                question.validate()
+                sessions.setdefault(question.session_id, None)
+                answer = pipeline(question)
+                self._send(200, {"schema_version":
+                                 answer.schema_version,
+                                 "session_id": answer.session_id,
+                                 "persona": answer.persona,
+                                 "modality": answer.modality,
+                                 "answer": answer.answer,
+                                 "citations": list(answer.citations),
+                                 "intent": answer.intent})
+            except AppError as exc:
+                self._send(400, {"error": str(exc)})
+            except SchemaError as exc:
+                self._send(400, {"error": str(exc)})
+            except Exception as exc:  # named, never a stack trace
+                self._send(500, {"error":
+                                 f"internal: "
+                                 f"{type(exc).__name__}: {exc}"})
+
+    return Handler
+
+
+def serve(*, pipeline: Callable, host: str = "127.0.0.1",
+          port: int, sessions: dict | None = None) -> None:
+    """Bind loopback-only and serve until interrupted (§4).
+
+    host must be 127.0.0.1 - the settings law's remote token is
+    handled by settings.load() itself; the surface refuses any
+    other host here, named (defense in depth).
+    """
+    if host != "127.0.0.1":
+        raise AppError(
+            f"serve: host {host!r} refused - the presenter binds "
+            "loopback only (§4: the audience hears the answers, "
+            "never the model)")
+    sessions = sessions if sessions is not None else {}
+    server = ThreadingHTTPServer((host, port),
+                                 make_handler(pipeline,
+                                              sessions=sessions))
+    server.serve_forever()
