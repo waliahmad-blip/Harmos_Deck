@@ -29,7 +29,7 @@
 
 ## 2. NIST news and PQC releases
 
-- Endpoint: https://www.nist.gov/news-events/news; PQC project
+- Endpoints: https://www.nist.gov/news-events/news; PQC project
   pages under https://csrc.nist.gov/ (Computer Security Resource
   Center).
 - Cadence: event-driven (IR publications, CNSA advisories,
@@ -39,7 +39,7 @@
 
 ## 3. NY Fed GSCPI
 
-- Endpoint: https://www.newyorkfed.org/research/policy/gscpi
+- Endpoints: https://www.newyorkfed.org/research/policy/gscpi
 - Cadence: monthly GSCPI release.
 - Refreshes: supply-chain-2027.md §2 (pressure series).
 
@@ -55,14 +55,14 @@
 
 ## 5. PBS - Pakistan Bureau of Statistics (re-verified on every touch)
 
-- Endpoint: https://www.pbs.gov.pk/
+- Endpoints: https://www.pbs.gov.pk/
 - Cadence: monthly trade summaries and monthly bulletins.
 - Refreshes: pakistan-market-2026.md §2 (trade deficit, export
   mix).
 
 ## 6. GASTAT (Gulf / Saudi official statistics)
 
-- Endpoint: https://www.stats.gov.sa/
+- Endpoints: https://www.stats.gov.sa/
 - Cadence: monthly statistical releases.
 - Refreshes: middle-east-2027.md trade and corridor figures as
   GASTAT publishes them.
