@@ -35,7 +35,7 @@ C13 FORBIDDEN PAIRS (same lineage, never corroborate): Terra+Astra+Luna
 (OpenAI) · GLM+FlashX (Z.ai) · Carbon+Gemini variants (Google).
 Cross-family checks: Gemini<->GLM · Claude<->Kimi.
 
-FALLBACKS: Muse Ember drifts -> Qwen3.7-Plus ($0.32/$1.28). Carbon
+FALLBACKS: Hy4 drifts -> Qwen3.7-Plus ($0.32/$1.28). Carbon
 absent from OpenRouter -> Terra takes frontend. Luna = budget keeper.
 
 CLAUDE FABLE NOTE (live-checked): its caps/refusals live in Claude
@@ -192,7 +192,7 @@ START: I have a task
   |     YES -> Carbon (hard) or Terra (routine).
   |     NO  |
   +-- A document, contract, audit?
-  |     YES -> Muse Ember. Collection + ledger whole.
+  |     YES -> Tencent Hy4. Collection + ledger whole.
   |     NO  |
   +-- KUN equation, proof, constraint?
   |     YES -> the bench: Fable / Carbon / Astra / 5.5.

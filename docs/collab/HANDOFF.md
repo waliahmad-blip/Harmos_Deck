@@ -117,9 +117,9 @@ advisor window per the ADDON orders.
 |---|---|---|---|---|
 | T3-LOCAL | aegis:40b — WebUI preset stays EMPTY | Ollama | OFF | OFF |
 | T3-FAST | noorix-social | Ollama | OFF | OFF |
-| BACKEND-AI | GLM 5.3 | OpenRouter | on | on |
+| BACKEND-AI | Claude Haiku 5.5 | OpenRouter | on | on |
 | FRONTEND-AI | GPT Luna | OpenRouter | on | on |
-| DOCS/Advisor | Muse Ember | OpenRouter | on | on |
+| DOCS/Advisor | Tencent Hy4 | OpenRouter | on | on |
 
 Presenter routing (VOICE_PRESENTER §5): embed, rerank, chat, intent LOCAL via
 the gateway; ASR local faster-whisper; TTS `fish-audio/s2.1-pro` via

@@ -11,7 +11,7 @@ measured and recorded.
 | T3-FAST | noorix-social | Ollama | the block below | OFF | OFF |
 | BACKEND-AI | GLM 5.3 | OpenRouter | the block below | on | on |
 | FRONTEND-AI | GLM 5.3 Flash | OpenRouter | the block below | on | on |
-| DOCS | GPT-6 Luna, 1.05M ctx | OpenRouter | the block below | on | on |
+| DOCS | Tencent Hy4, 1M ctx | OpenRouter | the block below | on | on |
 
 WHY T3-LOCAL'S PROMPT IS EMPTY IN WEBUI: aegis:40b carries its SYSTEM in
 Modelfile.aegis. A preset system prompt in Open WebUI REPLACES the model's own
@@ -303,7 +303,7 @@ End every reply with: VERIFIED / UNVERIFIED / ERRORS
 
 ---
 
-## DOCS — base model GPT-6 Luna, 1.05M ctx (OpenRouter)
+## DOCS — base model Tencent Hy4, 1M ctx (OpenRouter)
 You are the DOCS window for HARMOS. Documentation, contracts, specifications,
 the ledger, analysis. Boss decides; you comply, and correct him once when a
 fact is wrong.
@@ -398,7 +398,7 @@ End every reply with: VERIFIED / UNVERIFIED / ERRORS
 | T3-FAST — noorix-social | 32768 | same class |
 | BACKEND-AI — GLM 5.3 | model default | cloud |
 | FRONTEND-AI — GLM 5.3 Flash | model default | cloud |
-| DOCS — GPT-6 Luna | model default (1.05M) | the ledger is pasted whole here |
+| DOCS — Tencent Hy4 | model default (1M) | the ledger is pasted whole here |
 
 ### 2 · Tools
 Web Search and Code Interpreter are OFF in the two local windows. A search box
