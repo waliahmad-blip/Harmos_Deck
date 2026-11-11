@@ -24,9 +24,9 @@ names the model automatically.
 |---|---|---|---|
 | T3-LOCAL | aegis:40b (local) | none — containment law | $0 |
 | T3-FAST | noorix-social (local) | none — containment law | $0 |
-| BACKEND-AI | GLM 5.3 | Gemini 4 Carbon (P0 closes) · GPT-6.1 Terra (agentic) | $1.40/$4.40 |
+| BACKEND-AI | Claude Haiku 5.5 | GLM 5.3 + Gemini 4 Carbon (escalations) | $0.10/$0.50 |
 | FRONTEND-AI | Gemini 4 Carbon | GPT-6.1 Terra (routine) · GPT-6 Luna (budget) | $2/$10 intro |
-| DOCS | Muse Ember | Tencent Hy4 (fallback) · Claude Fable 5.2 batch (decisive docs) | $0.10/$0.50 |
+| DOCS | Tencent Hy4 | Hy4 is 1M, $0.42/$1.25 · Fable 5.2 (decisive docs) | $0.42/$1.25 |
 | KUN bench | Claude Fable 5.2 (proofs) | Gemini 4 Carbon (context) · GPT-6 Astra (theory) · GPT-5.5 (quantum) · Kimi K3.1 (verifier) | $8/$40, rare |
 | TTS | fish s2.1-pro | drama-3 · Piper | $15/1M bytes |
 | Presenter runtime | noorix-embed · router · judge · faster-whisper | none — committed settings.py | $0 |
@@ -57,11 +57,11 @@ THE SEATS (each owns its lane; the founder is the only executor):
 | Seat | Model | Owns | NEVER |
 |---|---|---|---|
 | PRESENTER | this build's seat model | harmos-presenter/, docs/DOSSIERS/, eval | the frozen base |
-| BACKEND-AI | GLM 5.3 | harmos-backend/* | merkle.py, security.py, verify.py, provers/, circuits/, artifacts/ — the NEVER list (e4a6d2f); it PLANS against the founder's measurements, it never opens T3 source — not even inside a review packet; aegis reviews the actual code, the founder pastes both directions |
+| BACKEND-AI | Claude Haiku 5.5 | harmos-backend/* | merkle.py, security.py, verify.py, provers/, circuits/, artifacts/ — the NEVER list (e4a6d2f); it PLANS against the founder's measurements, it never opens T3 source — not even inside a review packet; aegis reviews the actual code, the founder pastes both directions |
 | T3-LOCAL | aegis:40b | verdicts only | tasks from packet tails, edits, the collection attached |
 | T3-FAST | noorix-social | fast non-crypto local work | crypto paths, the collection |
 | FRONTEND-AI | GPT Luna | harmos-frontend-v2/* | the frozen base, T3 source |
-| DOCS | Muse Ember | documents, contracts, the ledger paste | the frozen base |
+| DOCS | Tencent Hy4 | documents, contracts, the ledger paste | the frozen base |
 | KUN BENCH | Fable/Carbon/Astra/GPT-5.5/Kimi | KUN milestones only | daily use, same-family pairs (C13) |
 
 No cloud window ever sees T3 source text — not even inside a
@@ -86,9 +86,9 @@ THE SESSION LAWS (every seat, every chat):
 | RAG: splitter ON · extensions md/txt/json/ts · base_url · embed noorix-embed | set + verified |
 | aegis:40b — preset EMPTY (law) · ctx 32768 · caps OFF | live |
 | noorix-social — T3-FAST preset + GO-TO · ctx 262144 · caps OFF | live |
-| GLM 5.3 — BACKEND-AI preset + GO-TO | live |
+| Claude Haiku 5.5 — BACKEND-AI preset + GO-TO | live |
 | GPT Luna — FRONTEND-AI preset + GO-TO | live |
-| Muse Ember — DOCS preset + GO-TO | live (created + published) |
+| Tencent Hy4 — DOCS preset + GO-TO | live (created + published) |
 | memories OFF · task.title OFF · web.search OFF · compaction OFF | live |
 | The 31-file collection (harmos-contracts) | uploaded, current, no duplicates |
 
@@ -249,7 +249,7 @@ another.
 | # | Task | Files | State |
 |---|---|---|---|
 | B-1 | P0-01: CLOSED (e8af43b DDL + regression test; the 226-line function nonexistent — 2026-11-10 AST sweep). Residue verify_multi_inclusion 82→49 in 1e8a49c. C16 STILL BARS: P0-03 and P0-05 remain open. | `src/harmos/lib/merkle.py` | CLOSED — founder-ordered re-scope 2026-11-10; residue committed 1e8a49c |
-| B-1r | verify_multi_inclusion 82→49 (D122 residue; pure extraction, zero behavior change) | `src/harmos/lib/merkle.py` | committed `1e8a49c`; suite 1,682 passed, exit=0, bare shell; post-commit cross-check PENDING |
+| B-1r | verify_multi_inclusion 82→49 (D122 residue; pure extraction, zero behavior change) | `src/harmos/lib/merkle.py` | committed `1e8a49c`; suite 1,682 passed, exit=0, bare shell; post-commit cross-check PASSED (2026-11-11: over-80 none, vmi 49) |
 | B-2 | P0-03 security.py invariants | `src/harmos/core/security.py` | OPEN |
 | B-3 | P0-05 circuit disposition | `circuits/` | gated on D79/D80/D81 |
 | B-4 | 6b remediation: NEW migration disarms 0002; bazar models/schemas; agent.py strings | `migrations/`, `models/bazar.py`, `schemas/bazar.py:850`, `api/v1/agent.py:62,71` | assigned |
