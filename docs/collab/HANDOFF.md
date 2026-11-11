@@ -15,7 +15,7 @@ its commit.
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `02b0941` at this writing (moves with every commit - trust git log, not this row) |
 | Suite | **1,682 passed, 32 warnings, exit=0** — bare shell, re-gated this session |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,389 lines · D1–D122 · C1–C20 · E1–E14 |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,395 lines · D1–D122 · C1–C20 · E1–E14 |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — CONTRACT.md untouched all session; re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | **0 of 7** (D120) — published as measured |
 | Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) - zero ASK receipts, zero anchors; nothing is permanent yet |
