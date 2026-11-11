@@ -3,13 +3,13 @@
 # HANDOFF — the baton
 
 Updated by whoever finishes a stage. A session that ends without updating this
-file leaves the next session guessing. This revision: 2026-11-08, end of the
-collab-corpus programme. Every value below was measured this session or names
+file leaves the next session guessing. This revision: 2026-11-11, the
+deep-audit fix. Every value below is current as of this date or names
 its commit.
 
 ---
 
-## NOW · 2026-11-08
+## NOW · 2026-11-11
 
 | Field | Value |
 |---|---|
@@ -47,18 +47,17 @@ P0 rows — C16 bars every new feature file while any is open:
 | ROADMAP | `e2dbfbb` + `f0e1a9e` — four gates, fifth surface, build order |
 | PARAMETERS.md created | `b3939ca` + `a467a4a` — the register's own missing file, provenance per row |
 | Corrections | README suite line `9bec43c` · MODELS T3 row `cf1a208` · manifest quarantine note `052e4b6` |
-| RAG knowledge set | **26 files**, upload-ready — manifest at /home/harmos/harmos-upload-manifest.sha256 |
+| RAG knowledge set | **31 files**, uploaded + verified 2026-11-11 (three-True check) — manifest at /home/harmos/harmos-upload-manifest.sha256 |
 | Audit close-out | AUDIT tables, CBOM C5, ZK-doc F22, QDECK canon amendment, patent wording, README suite lines, Modelfile.aegis tracked (0c42b25) |
 | Corpus de-staled | MODEL_PROMPTS DOCS block, ASK §12, PQ-VERIFICATION §7.1 (PARAMETERS exists, b3939ca); WIRE_FORMAT battery: rows 570/572 + escaped pipes RECORDED, founder-gated; repo_audit declared in QUALITY_GATE |
 
 ## NEXT SINGLE ACTION
 
-The **26-file batch upload** into the WebUI Knowledge collection — the whole
-directory `/home/harmos/harmos-rag-knowledge/`, verified against
-`/home/harmos/harmos-upload-manifest.sha256` — then resume in WebUI and begin
-`harmos-presenter/` per VOICE_PRESENTER.md: config → corpus loaders → store →
-retrieve → answer → guards → router → voice → api → eval. Then `P0-03
-lib/security.py` (P0-01 closed 2026-11-10).
+**B-1r**: verify_multi_inclusion 82→≤80 — GLM's packet is emitted; relay
+through the standing aegis thread (packet → verdict → approved → edit →
+suite 1,682 exit=0 → commit). Then **B-4** — the 6b remediation (GLM's
+standing order carries it). The presenter build (33 files complete,
+`35c0c83`) continues in the advisor window per the ADDON orders.
 
 ## BLOCKED ON — founder decisions; no AI takes them
 
@@ -78,7 +77,7 @@ lib/security.py` (P0-01 closed 2026-11-10).
 
 | # | Item | State |
 |---|---|---|
-| 1 | 24-file batch upload | now |
+| 1 | ~~batch upload~~ | **DONE 2026-11-10 — 31 files, verified** |
 | 2 | `harmos-presenter/` build | design complete (`f962a0d`); builds in resumed sessions |
 | 2b | QDECK-CONCLAVE triad design | authored — canon: harmos-system-prompt.md (45/32/23, AFFIRM/DISSENT/VETO, unconditional veto); five answers open (Q1–Q5) |
 | 3 | P0-03 security.py → P0-05 circuit | C16 lifts when both close (P0-01 closed 2026-11-10) |
@@ -112,8 +111,8 @@ lib/security.py` (P0-01 closed 2026-11-10).
 | T3-LOCAL | aegis:40b — WebUI preset stays EMPTY | Ollama | OFF | OFF |
 | T3-FAST | noorix-social | Ollama | OFF | OFF |
 | BACKEND-AI | GLM 5.3 | OpenRouter | on | on |
-| FRONTEND-AI | GLM 5.3 Flash | OpenRouter | on | on |
-| DOCS | GPT-6 Luna (1.05M ctx) | OpenRouter | on | on |
+| FRONTEND-AI | GPT Luna | OpenRouter | on | on |
+| DOCS/Advisor | Muse Ember | OpenRouter | on | on |
 
 Presenter routing (VOICE_PRESENTER §5): embed, rerank, chat, intent LOCAL via
 the gateway; ASR local faster-whisper; TTS `fish-audio/s2.1-pro` via
@@ -121,7 +120,7 @@ OpenRouter, owner's cloned voice, consent-gated.
 
 ## RAG STATE
 
-26 files at `/home/harmos/harmos-rag-knowledge/`: the collab set (CONTRACT,
+31 files at `/home/harmos/harmos-rag-knowledge/` (verified 2026-11-11): the collab set (CONTRACT,
 COMMAND_PROTOCOL, SESSION_START, MODELS, both relays, HANDOFF, MODEL_PROMPTS,
 QUALITY_GATE, RESUME_FORMAT, ROADMAP, QDECK-CONCLAVE), THREAT_MODEL, AUDIT,
 BACKEND_README, PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION,
