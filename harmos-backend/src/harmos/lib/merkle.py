@@ -1185,6 +1185,73 @@ class MerkleMultiProof:
         return cls(leaves, indices, tuple(levels), size)
 
 
+def _replay_multi_levels(
+    level_nodes: Sequence[Sequence[Sequence[Any]]],
+    sizes: Sequence[int],
+    positions: set[int],
+    hashes: dict[tuple[int, int], bytes],
+) -> set[int] | None:
+    """Replay every level of a multi-leaf inclusion proof.
+    Pure extraction from ``verify_multi_inclusion`` (B-1r): consume
+    sibling nodes in proof-generation order, require every emitted
+    node to be consumed, and fold consumed nodes into parent hashes,
+    level by level.
+    Args:
+        level_nodes: Sibling nodes per level, in proof order.
+        sizes: Level sizes rebuilt from ``tree_size`` (promotion
+            shape); ``len(sizes) - 1`` levels are replayed.
+        positions: Occupied leaf positions; replaced by the parent
+            set after each level.
+        hashes: Node-hash store, updated in place.
+    Returns:
+        The final position set (``{0}`` at the root), or None when
+        the level discipline is violated: a node shortage, a stray
+        unconsumed node, a malformed step, a wrong side label, or
+        an unbuildable parent.
+    Raises:
+        Nothing of its own: exceptions from digest decoding
+        propagate to the caller, whose ``except Exception`` maps
+        them to False - unchanged from the inlined form.
+    """
+    for level_index in range(len(sizes) - 1):
+        nodes = level_nodes[level_index]
+        consumed = 0
+        next_positions: set[int] = set()
+        for pos in sorted(positions):
+            next_positions.add(pos >> 1)
+            sibling = pos ^ 1
+            if sibling in positions:
+                continue
+            if sibling >= sizes[level_index]:
+                continue
+            if consumed >= len(nodes):
+                return None
+            step = nodes[consumed]
+            consumed += 1
+            if not isinstance(step, (list, tuple)) or len(step) != 2:
+                return None
+            side, sibling_value = step
+            expected = POSITION_RIGHT if pos % 2 == 0 else POSITION_LEFT
+            if side != expected:
+                return None
+            hashes[(level_index, sibling)] = _digest_bytes(sibling_value)
+        if consumed != len(nodes):
+            return None
+        for parent in sorted(next_positions):
+            left = parent * 2
+            right = left + 1
+            h_left = hashes.get((level_index, left))
+            h_right = hashes.get((level_index, right))
+            if h_left is not None and h_right is not None:
+                hashes[(level_index + 1, parent)] = node_hash(h_left, h_right)
+            elif h_left is not None and right >= sizes[level_index]:
+                hashes[(level_index + 1, parent)] = h_left
+            else:
+                return None
+        positions = next_positions
+    return positions
+
+
 def verify_multi_inclusion(
     indices: Sequence[int],
     leaves: Sequence[str | bytes],
@@ -1225,42 +1292,9 @@ def verify_multi_inclusion(
             (0, index): value for index, value in leaf_map.items()
         }
         positions: set[int] = set(leaf_map)
-        for level_index in range(len(sizes) - 1):
-            nodes = level_nodes[level_index]
-            consumed = 0
-            next_positions: set[int] = set()
-            for pos in sorted(positions):
-                next_positions.add(pos >> 1)
-                sibling = pos ^ 1
-                if sibling in positions:
-                    continue
-                if sibling >= sizes[level_index]:
-                    continue
-                if consumed >= len(nodes):
-                    return False
-                step = nodes[consumed]
-                consumed += 1
-                if not isinstance(step, (list, tuple)) or len(step) != 2:
-                    return False
-                side, sibling_value = step
-                expected = POSITION_RIGHT if pos % 2 == 0 else POSITION_LEFT
-                if side != expected:
-                    return False
-                hashes[(level_index, sibling)] = _digest_bytes(sibling_value)
-            if consumed != len(nodes):
-                return False
-            for parent in sorted(next_positions):
-                left = parent * 2
-                right = left + 1
-                h_left = hashes.get((level_index, left))
-                h_right = hashes.get((level_index, right))
-                if h_left is not None and h_right is not None:
-                    hashes[(level_index + 1, parent)] = node_hash(h_left, h_right)
-                elif h_left is not None and right >= sizes[level_index]:
-                    hashes[(level_index + 1, parent)] = h_left
-                else:
-                    return False
-            positions = next_positions
+        positions = _replay_multi_levels(level_nodes, sizes, positions, hashes)
+        if positions is None:
+            return False
         if positions != {0}:
             return False
         expected_root = _digest_bytes(root)
