@@ -53,11 +53,18 @@ P0 rows — C16 bars every new feature file while any is open:
 
 ## NEXT SINGLE ACTION
 
-**B-1r**: verify_multi_inclusion 82→≤80 — GLM's packet is emitted; relay
-through the standing aegis thread (packet → verdict → approved → edit →
-suite 1,682 exit=0 → commit). Then **B-4** — the 6b remediation (GLM's
-standing order carries it). The presenter build (33 files complete,
-`35c0c83`) continues in the advisor window per the ADDON orders.
+**B-4**: the 6b remediation, BACKEND half — new migration
+`0015_retire_revenue_split` (versions/ tops at `0014_anchors_proofs`,
+revision string read from disk), drop the three `split_*_pct` columns,
+`import sqlalchemy as sa` in the header, aegis CORRECTIONS folded
+(import + down_revision from disk), fee_engine.py and billing.py OUT by
+founder decision, retire the sentinel/treasury route. Pre-apply anchor
+reads done; UNREAD windows (schemas :1021, bazar_realm.py :636–674,
+api/v1/bazar.py :1484–1494) finalize from them. Suite (1,682 or a named
+deleted-test delta) → commit by explicit path → HANDOFF flip →
+cross-check. B-1r CLOSED: `e8af43b` + `1e8a49c` (82→49), cross-check
+PASSED. The presenter build (33 files, `35c0c83`) continues in the
+advisor window per the ADDON orders.
 
 ## BLOCKED ON — founder decisions; no AI takes them
 
