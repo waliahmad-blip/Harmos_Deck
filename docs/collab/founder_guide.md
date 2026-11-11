@@ -42,6 +42,41 @@ CLAUDE FABLE NOTE (live-checked): its caps/refusals live in Claude
 Code (the consumer product), NOT the API OpenRouter resells. Via
 OpenRouter: no caps, pay per token. ONE test at a time (truncation).
 
+## 1a · THE HIERARCHY — seats, the frozen base, the session laws
+
+THE FROZEN BASE (founder order, 2026-11-09) — THE ROOT CONSTRAINT,
+ABOVE EVERY SEAT: the 31-file corpus, the ledger, every contract in
+docs/collab and docs/DECISIONS, WIRE_FORMAT, THEME_CONTRACT,
+PARAMETERS, CODE_STANDARD — LOCKED. No AI edits any of them. A task
+that would touch them STOPS and says so. Base changes arrive ONLY
+by the founder's dated D-entry or a founder-ordered amendment (the
+freeze's own exception path). This binds EVERY seat.
+
+THE SEATS (each owns its lane; the founder is the only executor):
+
+| Seat | Model | Owns | NEVER |
+|---|---|---|---|
+| PRESENTER | this build's seat model | harmos-presenter/, docs/DOSSIERS/, eval | the frozen base |
+| BACKEND-AI | GLM 5.3 | harmos-backend/* | merkle.py, security.py, verify.py, provers/, circuits/, artifacts/ — the NEVER list (e4a6d2f); it PLANS against the founder's measurements, it never opens T3 source — not even inside a review packet; aegis reviews the actual code, the founder pastes both directions |
+| T3-LOCAL | aegis:40b | verdicts only | tasks from packet tails, edits, the collection attached |
+| T3-FAST | noorix-social | fast non-crypto local work | crypto paths, the collection |
+| FRONTEND-AI | GPT Luna | harmos-frontend-v2/* | the frozen base, T3 source |
+| DOCS | Muse Ember | documents, contracts, the ledger paste | the frozen base |
+| KUN BENCH | Fable/Carbon/Astra/GPT-5.5/Kimi | KUN milestones only | daily use, same-family pairs (C13) |
+
+No cloud window ever sees T3 source text — not even inside a
+review packet. The relay is the only door: GLM plans, aegis
+reviews, the founder pastes both directions and runs every
+terminal command.
+
+THE SESSION LAWS (every seat, every chat):
+- Every reply ends: VERIFIED / UNVERIFIED / ERRORS
+- One task per chat; a RESUME block (per RESUME_FORMAT.md) when a
+  window fills
+- Nothing is "done" without: battery pasted + commit sha + HANDOFF
+  updated (C17)
+- The founder is the ONLY executor — AIs never touch the machine
+
 ---
 
 ## 2 · WEBUI — the complete state (all set, nothing left)
@@ -213,8 +248,8 @@ another.
 
 | # | Task | Files | State |
 |---|---|---|---|
-| B-1 | P0-01: CLOSED (e8af43b DDL + regression test; the 226-line function nonexistent — 2026-11-10 AST sweep: largest merkle.py function is 82 lines). Residue: verify_multi_inclusion at 82 — trim to <=80, Backend-AI, trivial. C16 STILL BARS: P0-03 and P0-05 remain open. | `src/harmos/lib/merkle.py` | CLOSED — founder-ordered re-scope 2026-11-10 |
-| B-1r | verify_multi_inclusion 82→≤80 (D122 residue; pure extraction, zero behavior change) | `src/harmos/lib/merkle.py` | Backend-AI via the packet relay, in flight |
+| B-1 | P0-01: CLOSED (e8af43b DDL + regression test; the 226-line function nonexistent — 2026-11-10 AST sweep). Residue verify_multi_inclusion 82→49 in 1e8a49c. C16 STILL BARS: P0-03 and P0-05 remain open. | `src/harmos/lib/merkle.py` | CLOSED — founder-ordered re-scope 2026-11-10; residue committed 1e8a49c |
+| B-1r | verify_multi_inclusion 82→49 (D122 residue; pure extraction, zero behavior change) | `src/harmos/lib/merkle.py` | committed `1e8a49c`; suite 1,682 passed, exit=0, bare shell; post-commit cross-check PENDING |
 | B-2 | P0-03 security.py invariants | `src/harmos/core/security.py` | OPEN |
 | B-3 | P0-05 circuit disposition | `circuits/` | gated on D79/D80/D81 |
 | B-4 | 6b remediation: NEW migration disarms 0002; bazar models/schemas; agent.py strings | `migrations/`, `models/bazar.py`, `schemas/bazar.py:850`, `api/v1/agent.py:62,71` | assigned |

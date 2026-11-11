@@ -28,7 +28,7 @@ P0 rows — C16 bars every new feature file while any is open:
 
 | Row | File | State |
 |---|---|---|
-| P0-01 | `src/harmos/lib/merkle.py` | CLOSED — e8af43b (the duplicate DDL deleted, check_schema_matches_migrations() added at :3135-3166); the 226-line function nonexistent per the 2026-11-10 AST sweep (largest is verify_multi_inclusion at 82 — Backend-AI trims to <=80, trivial residue). C16 STILL BARS: P0-03 and P0-05 remain open. |
+| P0-01 | `src/harmos/lib/merkle.py` | CLOSED — e8af43b (duplicate DDL deleted; check_schema_matches_migrations() at :3135-3166); the 226-line function nonexistent per the 2026-11-10 AST sweep. verify_multi_inclusion cut 82→49 lines in 1e8a49c (zero behavior change; cross-check pending). C16 STILL BARS: P0-03 and P0-05 remain open. |
 | P0-02 | `src/harmos/api/v1/verify.py` | CLOSED — F39 wired by `50b6dfe` |
 | P0-03 | `src/harmos/core/security.py` | OPEN — never measured, no named invariants |
 | P0-04 | `src/harmos/lib/epoch.py` | DECISION — D95, before the first anchor |
