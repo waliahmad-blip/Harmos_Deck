@@ -28,7 +28,7 @@ P0 rows — C16 bars every new feature file while any is open:
 
 | Row | File | State |
 |---|---|---|
-| P0-01 | `src/harmos/lib/merkle.py` | OPEN — schema DDL at :2130 duplicates migration 0007 |
+| P0-01 | `src/harmos/lib/merkle.py` | CLOSED — e8af43b (the duplicate DDL deleted, check_schema_matches_migrations() added at :3135-3166); the 226-line function nonexistent per the 2026-11-10 AST sweep (largest is verify_multi_inclusion at 82 — Backend-AI trims to <=80, trivial residue). C16 STILL BARS: P0-03 and P0-05 remain open. |
 | P0-02 | `src/harmos/api/v1/verify.py` | CLOSED — F39 wired by `50b6dfe` |
 | P0-03 | `src/harmos/core/security.py` | OPEN — never measured, no named invariants |
 | P0-04 | `src/harmos/lib/epoch.py` | DECISION — D95, before the first anchor |
@@ -57,8 +57,8 @@ The **26-file batch upload** into the WebUI Knowledge collection — the whole
 directory `/home/harmos/harmos-rag-knowledge/`, verified against
 `/home/harmos/harmos-upload-manifest.sha256` — then resume in WebUI and begin
 `harmos-presenter/` per VOICE_PRESENTER.md: config → corpus loaders → store →
-retrieve → answer → guards → router → voice → api → eval. Then `P0-01
-lib/merkle.py`.
+retrieve → answer → guards → router → voice → api → eval. Then `P0-03
+lib/security.py` (P0-01 closed 2026-11-10).
 
 ## BLOCKED ON — founder decisions; no AI takes them
 
