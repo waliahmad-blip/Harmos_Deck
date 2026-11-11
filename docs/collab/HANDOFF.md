@@ -81,7 +81,7 @@ lib/security.py` (P0-01 closed 2026-11-10).
 | 1 | 24-file batch upload | now |
 | 2 | `harmos-presenter/` build | design complete (`f962a0d`); builds in resumed sessions |
 | 2b | QDECK-CONCLAVE triad design | authored — canon: harmos-system-prompt.md (45/32/23, AFFIRM/DISSENT/VETO, unconditional veto); five answers open (Q1–Q5) |
-| 3 | P0-01 merkle.py → P0-03 security.py → P0-05 circuit | C16 lifts when closed |
+| 3 | P0-03 security.py → P0-05 circuit | C16 lifts when both close (P0-01 closed 2026-11-10) |
 | 3b | Operational hygiene: F30 heartbeat · F31 UUID rotation + file-read · F34 TPM group · F26 halo2 version probe · F29 DID real-or-aspirational | recorded findings, unowned |
 | 4 | Bazar API: shared rate store (redis ≥5.1.0) | C12 blocker |
 | 5 | ASK completion: §23.1 ingestion, S4 tables, `ask-v1` | Lane 2 issues receipts |
