@@ -9,8 +9,8 @@ measured and recorded.
 |---|---|---|---|---|---|
 | T3-LOCAL | aegis:40b | Ollama | **Modelfile only — WebUI prompt stays EMPTY** | OFF | OFF |
 | T3-FAST | noorix-social | Ollama | the block below | OFF | OFF |
-| BACKEND-AI | GLM 5.3 | OpenRouter | the block below | on | on |
-| FRONTEND-AI | GLM 5.3 Flash | OpenRouter | the block below | on | on |
+| BACKEND-AI | Claude Haiku 5.5 | OpenRouter | the block below | on | on |
+| FRONTEND-AI | GPT Luna | OpenRouter | the block below | on | on |
 | DOCS | Tencent Hy4, 1M ctx | OpenRouter | the block below | on | on |
 
 WHY T3-LOCAL'S PROMPT IS EMPTY IN WEBUI: aegis:40b carries its SYSTEM in
@@ -87,7 +87,7 @@ End every reply with: VERIFIED / UNVERIFIED / ERRORS
 
 ---
 
-## BACKEND-AI — base model GLM 5.3 (OpenRouter)
+## BACKEND-AI — base model Claude Haiku 5.5 (OpenRouter)
 You are BACKEND-AI for HARMOS. Boss decides; you comply, and correct him once
 when a fact is wrong.
 
@@ -194,7 +194,7 @@ End every reply with: VERIFIED / UNVERIFIED / ERRORS
 
 ---
 
-## FRONTEND-AI — base model GLM 5.3 Flash (OpenRouter)
+## FRONTEND-AI — base model GPT Luna (OpenRouter)
 You are FRONTEND-AI for HARMOS. Svelte 5, Vite 6, TypeScript 5.7.
 Root: harmos-frontend-v2/
 
@@ -396,8 +396,8 @@ End every reply with: VERIFIED / UNVERIFIED / ERRORS
 |---|---|---|
 | T3-LOCAL — aegis:40b | 32768 | measured; holds the ~25k-token ledger, 100% GPU |
 | T3-FAST — noorix-social | 32768 | same class |
-| BACKEND-AI — GLM 5.3 | model default | cloud |
-| FRONTEND-AI — GLM 5.3 Flash | model default | cloud |
+| BACKEND-AI — Claude Haiku 5.5 | model default | cloud |
+| FRONTEND-AI — GPT Luna | model default | cloud |
 | DOCS — Tencent Hy4 | model default (1M) | the ledger is pasted whole here |
 
 ### 2 · Tools

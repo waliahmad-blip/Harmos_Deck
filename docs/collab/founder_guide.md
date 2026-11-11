@@ -186,7 +186,7 @@ START: I have a task
   |     YES -> aegis:40b. Paste the code. No collection.
   |     NO  |
   +-- Backend code (Python, services, migrations)?
-  |     YES -> GLM 5.3 (fast) or Carbon (hard).
+  |     YES -> Claude Haiku 5.5 (fast) or Carbon (hard).
   |     NO  |
   +-- Frontend code (Svelte, routes)?
   |     YES -> Carbon (hard) or Terra (routine).
@@ -306,8 +306,8 @@ THE KUN BENCH — invocation procedure (when a milestone fires):
 LOCAL WINDOWS (aegis, noorix-social): paste code in the message —
 NEVER attach the collection. The containment law.
 
-CLOUD WINDOWS (GLM, Luna, Muse): attach the collection once per chat
-with the +/# control. Paste the ledger whole ONLY in Muse Ember.
+CLOUD WINDOWS (Haiku, Luna, Hy4): attach the collection once per chat
+with the +/# control. Paste the ledger whole ONLY in Hy4 (the DOCS seat).
 
 FOUNDER DECISIONS arrive as 'This needs your decision: [question]'
 — from any AI. They are decisions, never GO-TOs. The open list is
@@ -359,9 +359,9 @@ Q&As · the Container-2 deck changelist (manual, no AI).
 |---|---|---|
 | aegis:40b | NOTHING — empty forever (Modelfile.aegis is the prompt) | LIVE |
 | noorix-social | T3-FAST block (with GO-TO) | LIVE |
-| or.Z.ai: GLM 5.3 | BACKEND-AI block (with GO-TO) | LIVE |
+| or.Anthropic: Claude Haiku 5.5 | BACKEND-AI block (with GO-TO) | LIVE |; GLM 5.3 renamed [BACKEND-ESCALATION] |
 | GPT Luna Latest | FRONTEND-AI block (with GO-TO) | LIVE |
-| or.Meta: Muse Ember | DOCS block (with GO-TO) | LIVE |
+| or.Tencent: Hy4 | DOCS block (with GO-TO) | LIVE |
 | or.DeepSeek | dormant | dormant |
 | Gemini 4 Carbon / GPT-6.1 Terra | BACKEND + FRONTEND blocks | TO ADD when invoked |
 | KUN bench (Fable, Astra, 5.5, Kimi) | no presets — KUN doc pasted per milestone | TO ADD at milestones |
