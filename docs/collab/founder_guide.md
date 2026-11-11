@@ -213,7 +213,8 @@ another.
 
 | # | Task | Files | State |
 |---|---|---|---|
-| B-1 | P0-01 merkle.py schema DDL :2130 | `src/harmos/lib/merkle.py` | OPEN — the C16 unlocker, first |
+| B-1 | P0-01: CLOSED (e8af43b DDL + regression test; the 226-line function nonexistent — 2026-11-10 AST sweep: largest merkle.py function is 82 lines). Residue: verify_multi_inclusion at 82 — trim to <=80, Backend-AI, trivial. C16 STILL BARS: P0-03 and P0-05 remain open. | `src/harmos/lib/merkle.py` | CLOSED — founder-ordered re-scope 2026-11-10 |
+| B-1r | verify_multi_inclusion 82→≤80 (D122 residue; pure extraction, zero behavior change) | `src/harmos/lib/merkle.py` | Backend-AI via the packet relay, in flight |
 | B-2 | P0-03 security.py invariants | `src/harmos/core/security.py` | OPEN |
 | B-3 | P0-05 circuit disposition | `circuits/` | gated on D79/D80/D81 |
 | B-4 | 6b remediation: NEW migration disarms 0002; bazar models/schemas; agent.py strings | `migrations/`, `models/bazar.py`, `schemas/bazar.py:850`, `api/v1/agent.py:62,71` | assigned |
@@ -233,6 +234,49 @@ another.
 | F-5 | D116: frontend CI job | `.github/workflows/ci.yml` | queued |
 | F-6 | 6b remediation: revenue.ts, RevenueSplitRing, EconomyFlow, PHASE-12 chips, prompt copies | `src/lib/`, `src/components/` | assigned |
 | F-7 | H button + presenter client | `src/lib/presenter-client.ts` | gated on P-7 |
+
+## 10a · THE CRYPTO-PATH RELAY — the two-paste loop
+
+When Backend-AI works on a crypto-path file (merkle.py,
+security.py, circuits/), the flow is ALWAYS:
+1. Backend-AI emits a REVIEW-PACKET (one fenced block)
+2. THE FOUNDER copies ONLY the fenced block (cut at its end fence
+   — never carry the AI's commentary around it)
+3. THE FOUNDER pastes it into the aegis chat (the standing
+   T3-LOCAL thread)
+4. Aegis returns: SAFE TO PROCEED / ANCHORS DIFFER / CORRECTIONS
+5. THE FOUNDER pastes the verdict into the Backend-AI chat +
+   "approved"
+6. THE FOUNDER runs the terminal commands (grep, sed, the suite) —
+   the AIs never touch the machine; the founder is the executor.
+   When aegis needs an anchor output, the FOUNDER runs the
+   command and pastes the output into the aegis chat.
+7. Backend-AI edits → the founder runs the suite (1,682 exit=0)
+   → commit → battery → HANDOFF updated → cross-check after commit
+
+TWO windows side-by-side: Backend-AI (left), aegis (right).
+Two pastes per crypto task — never five sequential chats.
+
+THE KUN BENCH — invocation procedure (when a milestone fires):
+1. Add the bench model to WebUI (Workspace → Models → + → the
+   OpenRouter model: anthropic/claude-fable-5.2, etc.)
+2. No preset needed — the KUN doc is pasted into the chat as the
+   task message
+3. Open the chat → paste the KUN-CONSTRAINT-SYSTEM doc + the
+   specific problem → work → the bench emits its analysis
+4. The bench runs at MILESTONES only — never daily
+5. Kimi K3.1 verifies second-lineage (C13 — never same-family
+   pairs: Terra+Astra+Luna / GLM+FlashX / Carbon+Gemini variants)
+
+LOCAL WINDOWS (aegis, noorix-social): paste code in the message —
+NEVER attach the collection. The containment law.
+
+CLOUD WINDOWS (GLM, Luna, Muse): attach the collection once per chat
+with the +/# control. Paste the ledger whole ONLY in Muse Ember.
+
+FOUNDER DECISIONS arrive as 'This needs your decision: [question]'
+— from any AI. They are decisions, never GO-TOs. The open list is
+§12.
 
 ## 11 · THE FOUR FILE STRUCTURES (updated)
 
