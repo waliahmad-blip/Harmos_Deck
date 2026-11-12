@@ -874,8 +874,8 @@ named. This table is the answer to that question and nothing else may be said.
 | Receipt signature | ML-DSA-87 (FIPS 204) | YES | ~2^192 | ~2^128 | keep |
 | Root signature | ML-DSA-87 | YES | ~2^192 | ~2^128 | add SLH-DSA (D83) |
 | Leaf leg | *(none live — measured)* | — | — | — | correct §2 text |
-| Checkpoint hash | SHA-256 | MARGINAL | 2^128 coll | **2^85 coll** | SHA-384 (D85) |
-| Receipt digest | SHA-256 | MARGINAL | — | 2^85 coll | acceptable if root is wider |
+| Receipt digest | SHA-256 | **NO for the claim** | — | 2^85 coll | SHA-512 (D140). The payload is attacker-chosen, so this is a chosen-prefix collision, not a second preimage. A wider root cannot see a leaf collision |
+| Checkpoint hash | SHA-256 | **NO for the claim** | 2^128 coll | **2^85 coll** | SHA-512 (D140), and every internal node with it |
 | Permanence | OTS → Bitcoin OP_RETURN | YES | — | — | hash-only, no number theory |
 | Conservation proof | halo2 + KZG / BN254 | **NO** | ~2^128 | **BROKEN** | D75, D80 |
 | Transport | unrecorded; RFC 10024 hybrids published Aug 2026 | **PROBABLY NOT** | — | BROKEN | wire X25519MLKEM768 (Cat-3) or SecP384r1MLKEM1024 (Cat-5); D132 §1-2, queue 16 |
@@ -3074,6 +3074,118 @@ verified after the edit; a zero count means the paste clipped and the edit is
 incomplete (D71 §4 extended, D139 §6-8).
 
 END OF APPENDIX G — COMPLETE. Parts 3A, 3B, 3C, 3D. D125-D139, F40-F43, C21-C25.
+
+================================================================================
+APPENDIX H — ADDED 2026-11-13, later session. Appended to v1.7. Nothing above
+edited except the two Section 17 hash rows, which are status surfaces replaced
+in place under Section 30.2.
+================================================================================
+
+DECISION ENTRY D140 (2026-11-13) — SHA-512, OPTION A: THE FOUNDER DECISION AND
+THE ARGUMENT THAT FORCED IT.
+1. THE DECISION, founder, 2026-11-13: every digest in a HARMOS object moves to
+   SHA-512. OID 2.16.840.1.101.3.4.2.3. Not the root alone.
+2. WHY NOT ROOT-ONLY. The advisor first recommended a separate root_hash_alg
+   with leaves left at SHA-256. That was WRONG. A receipt digest commits a
+   payload the USER chooses. Leaves at SHA-256 admit a BHT chosen-prefix
+   collision at 2^85.3: the adversary submits benign X, obtains a receipt, then
+   presents malicious Y with H(X)=H(Y), and it verifies. The wider root cannot
+   see it — the collision is at the leaf, below the tree. The same holds for
+   every internal node.
+3. THEREFORE AMENDED BY APPEND: D85 §3's "receipt digests may remain SHA-256
+   for compatibility" is WITHDRAWN for attacker-chosen payloads. Section 17's
+   "acceptable if root is wider" is WITHDRAWN and the row replaced.
+4. WHY 512 AND NOT 384: identical compression core and identical throughput on
+   64-bit; 2^170.7 post-quantum collision against 2^128; sixteen extra bytes
+   per digest against a 4,627-byte signature. CNSA 2.0 permits SHA-384 or
+   SHA-512. D85 said "SHA-384 minimum"; 512 satisfies it.
+5. WHAT DOES NOT MOVE: Bitcoin's internal SHA-256. It is Bitcoin's hash, not
+   ours to change. Our fixed root takes second-preimage 2^128 through it. The
+   calendar remains a convenience, never a trust anchor (D133).
+6. D85's TITLE IS CORRECTED. "A one-line fix" is true of the hash call and
+   FALSE of the format. WIRE_FORMAT field 10 hash_alg names the hash for EVERY
+   digest; the object carries fixed bytes32 fields and an 88-byte
+   proof-descriptor sentinel. Widening changes the canonical encoding:
+   format_version 2, field renames, sentinel recomputed, D105 skew matrix.
+7. MIGRATION IS REQUIRED, NOT AN ALTERNATIVE. Sixteen receipts exist, fourteen
+   pre_genesis_non_canon and two canon. Version 1 must keep verifying.
+   Coexistence is Option A's migration mechanism, not a competing choice.
+8. THE WINDOW: zero anchors today. Free now; a new log after the first
+   anchored root.
+9. MEASURED SURFACE, line numbers only: merkle.py 33 SHA-256 sites and zero
+   SHA-384; epoch.py three sites at 198, 202, 584 and zero SHA-384;
+   anchors_ots.py zero direct sites.
+10. STILL FOUNDER-GATED: does KUN-PQ's inner hash stay SHA-384 (D120 R7) or
+    move to 512? NOT ASSUMED. D95 and D83 form must be answered in the same
+    freeze so the format is written once.
+11. R3's LADDER WORDING IS AMENDED: "SHA-384 checkpoint root" becomes "SHA-512
+    throughout the object". The rung count stays seven.
+
+DECISION ENTRY D141 (2026-11-13) — THE LOCAL REVIEWER: gpt-oss-120b, AND WHY
+LINEAGE DECIDED IT.
+1. MEASURED: pulled and present. Fifteen tags after retirement.
+2. THE ARGUMENT: the T3 coder is noorix-coder, Qwen lineage. A Qwen reviewer
+   shares its training assumptions — C13's exact prohibition, two readings of
+   one assumption. gpt-oss is a different family. Independence is the property
+   being bought, not benchmark rank.
+3. NEMOTRON CONSIDERED AND DECLINED for this seat. The founder's own table
+   gives its optimal hardware as two B200, 384 GB, against this box's 48 GB.
+   A 1M context is unreachable here regardless of its RULER score. The same
+   table gives gpt-oss the LiveCodeBench row. Two facts remain UNVERIFIED —
+   whether it is MoE with small active parameters, and whether a low-bit build
+   exists. Search was unavailable; neither was guessed.
+4. FIT: about 65 GB MXFP4 across 48 GB VRAM and 60 GB RAM with expert offload.
+   Slow, and the founder accepted slow.
+5. ROLE: reviewer, not author. It reads T3 locally and sends source nowhere.
+   The author remains noorix-coder or the founder's hand.
+6. NOT YET PROVEN. No review task has been run. The seat is claimed, not
+   earned. One real review is the acceptance test.
+
+DECISION ENTRY D142 (2026-11-13) — THE FLEET AND PRESET PURGE, MEASURED.
+1. PRESETS: eleven rows to zero. Four carried live retired-workflow prompts
+   totalling 34,662 characters. Database backed up first. The corpus wipe had
+   not touched them — the old workflow had a second door.
+2. .fix_presets.py read MODEL_PROMPTS.md and republished four blocks, and
+   would have created a Muse Ember persona. Muse Ember was absent from the
+   model table, so it never ran. REMOVED.
+3. F40 CORRECTION: the hypothesis that this script produces .fix_backups is
+   FALSIFIED — grep found no shutil, no copy2, no backup and no docker call.
+   The producer remains UNKNOWN. Eleven directories are still on disk.
+4. MODELS RETIRED: noorix-code-fallback and noorix-harmos-32b-coder, one blob
+   340562ab9d96. 23 GB of disk and 28 GB of VRAM. Irreversible from the
+   Modelfile alone: its FROM is a blob path, not a named upstream model.
+5. KEEP: noorix-coder, noorix-judge, noorix-embed, gpt-oss:120b. aegis:40b is
+   still on disk and its disposition is FOUNDER-GATED.
+6. CLAUDE CODE INSTALLED: 2.1.323 at ~/.npm-global/bin/claude, after EACCES on
+   /usr/lib; npm's global prefix moved to $HOME/.npm-global. NOT WIRED. C21
+   still bars the first cloud task.
+
+DECISION ENTRY D143 (2026-11-13) — FOUR ADVISOR ERRORS, RECORDED.
+1. A line-count delta asserted from memory as 103 when the block was 117
+   lines. The file was right; the assertion was wrong. C25 adopted.
+2. A DEFER resolution recommended for three ghost screens, which D115 §3
+   forbids. Withdrawn and corrected in D136 §5.
+3. "You are not blocked, start now" — said while C21's two gates did not exist
+   and Claude Code was not installed. The founder caught it. Withdrawn.
+4. The .fix_backups producer named as leading candidate before the whole file
+   was read. Falsified in D142 §3.
+5. THE PATTERN: every one was a claim made before measurement. C25 and C26 are
+   the rules that fix all four.
+
+F44 (2026-11-13) — THE PASTED SNAPSHOT IS NOT THE FILE. OPEN.
+The ledger attached as a knowledge base is a normalized pre-edit snapshot:
+2,433 lines, Version 1.6, HEAD a62cbc8, P0-01 OPEN, the five-window relay. The
+disk file is 3,078 lines and Version 1.7. Twice this session an anchor built
+from the snapshot failed, because Section 17's prose block carries two-space
+indentation the snapshot stripped. Severity MEDIUM. The snapshot is history,
+not authority. C26 adopts the rule.
+
+C26 Every FIND anchor is read from disk in the same session, by sed or grep,
+before the edit is issued. A pasted or attached copy of a file is a snapshot,
+not the file: it may be stale and its whitespace may be normalized. Two
+anchors failed this way on 2026-11-13 (F44).
+
+END OF APPENDIX H — COMPLETE. D140-D143, F44, C26.
 ================================================================================
 END OF LEDGER v1.6
 ================================================================================
