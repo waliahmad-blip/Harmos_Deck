@@ -285,7 +285,7 @@ sequence. The permission is recorded, the order is the founder's.
 | 9 | Coverage measurement (D104, pytest-cov) and the swallowing-handler census on signing, verification, canonicalisation | Screen 1 | which T3-reachable files have ZERO coverage |
 | 10 | CI: wire verify_all.py, widen ruff one family at a time | Screen 1 | D74 order; frontend job comes with the frontend phase |
 | 11 | E13 second independent verifier, plus canonicalisation golden vectors | Screen 1 spec, independent author | C13 diversity; byte-for-byte verdict agreement |
-| 12 | Stage 5 free window: SHA-384 root (D85) · SLH-DSA form (D83) · E6 clock skew · D95 · genesis (§28.3) · restore drill (§28.2) · FIRST ANCHOR | founder + Screen 3 | THE ONE-WAY DOOR. E6 must run before the first anchor |
+| 12 | Stage 5 free window: SHA-512 for every HARMOS digest (D140; D85 amended) · SLH-DSA form (D83) · E6 clock skew · D95 · genesis (§28.3) · restore drill (§28.2) · FIRST ANCHOR | founder + Screen 3 | THE ONE-WAY DOOR. E6 must run before the first anchor |
 | 13 | Frontend: B-4 frontend half (owes CR-0002, 2-field treasury) · D115 ghost screens · D114 copy consolidation · D117 claim gate · D116 CI · THEME_CONTRACT extraction (D110) · motionRegistry (D111, C15) · phases 11–18 | Screen 1 | theme before screens; one dictionary before the scan |
 | 14 | Presenter: eval run (40 golden, 10 refusal, 10 banned), H button go-live | Screen 1 client module only | VOICE_PRESENTER §14 boundary; no citation, no answer |
 | 15 | Research track: KUN-PQ (R7), remaining E-series | advisor + Screen 3 | twelve tests are the bar; never blocks the receipt loop |
@@ -363,7 +363,7 @@ E13 is the highest-value unbuilt item in the project (D101). Without it,
 
 KUN rides queue item 15. It is the project's most original work and it buys
 zero launch value. Four hard notes, binding on any implementation:
-1. R7 requires FRI-class plus SHA-384 (D120). A halo2/KZG variant is NOT
+1. R7 requires FRI-class plus SHA-384 (D120); moving KUN-PQ inner hash to SHA-512 is FOUNDER-GATED (D140 §10). A halo2/KZG variant is NOT
    post-quantum; D80 Option D already names that trap.
 2. The residual bound is a NUMERICAL ACCEPTANCE TEST, not cryptographic
    soundness. The verifier must recompute the residual deterministically, in
@@ -382,7 +382,7 @@ zero launch value. Four hard notes, binding on any implementation:
 2. R1 primitive vectors pass: the KAT and the 24 verify self-tests (F39).
 3. E13's second verifier agrees byte for byte on the FIRST receipt.
 4. E6 clock skew measured against the signed_at-to-anchor gap (D90 §8).
-5. The format is suite-agile and frozen: SHA-384 root (D85), SLH-DSA co-sign
+5. The format is suite-agile and frozen: SHA-512 for every HARMOS digest (D140), SLH-DSA co-sign
    (D83), D95 decided.
 Plus the restore drill once before the first anchored root (§28.2) and the
 genesis preconditions (§28.3). After log_id is first used the statement cannot
@@ -438,7 +438,7 @@ The ladder is the claim instrument. Every rung names the queue item that climbs 
 |---|---|---|---|
 | R1 | ML-DSA-87 receipts | 3, 5, 11 | primitive exists, rung UNPROVEN |
 | R2 | SLH-DSA root second family | 12 (D83 form) | decided, unbuilt, wheel absent |
-| R3 | SHA-384 checkpoint root | 12 (D85) | decided, unbuilt |
+| R3 | SHA-512 for every HARMOS digest | 12 (D140; D85 amended) | decided, unbuilt |
 | R4 | hash-only permanence | 12 | design exists, zero anchors |
 | R5 | ML-KEM transport | 16 below | wheel present, NOT QUEUED until now |
 | R6 | session tokens | 17 below | rotation queued, algorithm UNPROBED |
@@ -688,14 +688,14 @@ sweep · refresh the knowledge copy after every corpus change.
   Public. SRS 16,777,476 B, exactly 2.0x the 8,388,608 B artifact cap. vk 263,431 B
   digest-pinned. pk.key 553,912,075 B, untracked, live code reads it.
 - PQ numbers, classical then quantum: SHA-256 collision 2^128 then 2^85.3 (BHT) ·
-  SHA-384 collision 2^192 then 2^128 · ML-DSA-87 ~2^192 then ~2^128 ·
+  SHA-384 collision 2^192 then 2^128 · SHA-512 collision 2^256 then 2^170.7 · ML-DSA-87 ~2^192 then ~2^128 ·
   BN254 and Ed25519 BROKEN by Shor. Ed25519 is on no signing path (3 hits, all
   comments or a DID URL).
 - 18 planes, 14 surfaces — read plane_count(), never type it. 26 route files,
   32 /v1/ prefixes, 73 tables. Migrations head 0015_retire_revenue_split.
 - Parser counts govern: BLE001 181, E722 0, T201 6 (D71). 56 swallowing handlers,
   33 in merkle.py — D70 retired as a finding; the narrower rule survives.
-- KUN-PQ target: FRI plus Fiat-Shamir, unconditional in the QROM, SHA-384 inner.
+- KUN-PQ target: FRI plus Fiat-Shamir, unconditional in the QROM, SHA-384 inner (D120; SHA-512 move FOUNDER-GATED, D140 §10).
   Twelve tests are the bar.
 - E-series: E1–E14 defined, 2 run. E1 exit 3 (the Ω/E_res joint shift is real;
   ψ/φ rescaling is linearised, not a hole). E4 exit 4 INCOMPLETE (masking-vector
