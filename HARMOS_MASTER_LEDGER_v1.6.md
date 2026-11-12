@@ -2388,11 +2388,47 @@ GOVERNORS ADOPTED.
    phases 11-18 and D117's claim gate proceed in parallel per D117's
    own scheduling; they build on no P0 path.
 ================================================================================
+DECISION ENTRY D123 (2026-11-12) - THE VERIFICATION BOUNDARY, CORRECTED.
+================================================================================
+1. An advisor-session statement that listed PQC / ZK / halo2 / KUN items as
+   "cannot be VERIFIED today" or "no AI can verify" is RETIRED as overstated.
+   It was chat text, not a corpus row; no source file carried it. Nothing
+   above this line is edited by this entry.
+2. Four classes, binding on every surface:
+   (a) VERIFIABLE-NOW - equations, bounds, KAT and vector checks, conformance
+       harnesses, the KUN-PQ twelve, the E-series, adversarial tests. A
+       competent maths or coder AI may derive and execute these. Every
+       VERIFIED line names its measure, its comparator, its date, and the
+       command output on disk, and is re-measured every release.
+   (b) FOUNDER-GATED - D79, D80, D81, D83 form, D95, D100 residual, D106,
+       economics slots, Q1/Q3/Q4/Q5. "No AI takes them" stands unchanged.
+   (c) EXTERNAL-ARTIFACT - the SLH-DSA wheel dependency, a trusted-setup
+       ceremony transcript published by its operator, the first Bitcoin
+       anchor, and a second-verifier author independent in language and
+       lineage. Code cannot supply these.
+   (d) SETTLED-FALSE, not unverifiable - KZG over BN254 is NOT post-quantum;
+       Shor breaks it; soundness depends on a ceremony HARMOS did not run;
+       manifest post_quantum: false is correct and the proof is QUARANTINED.
+3. HARMOS determines CHECKABILITY, never truth [1 - do not paste this tag].
+   "accurate", "HARMOS verifies facts", "truth machine", "100% truth", a bare
+   "TRUE" render, and "true"/"truth"/PROVEN for CL-2 or CL-3 claims remain
+   barred. A receipt without checker_sha256 and statement_contract is an
+   opinion, not a receipt.
+4. The two corpus rows that say "no AI takes them" (HANDOFF.md:69,
+   QDECK-CONCLAVE.md:9) are CORRECT and are not edited by this entry. The
+   NOT APPLICABLE rows (on-chain verification, recursion) remain recorded.
 
 ================================================================================
 END OF APPENDIX F — 2026-11-09
 ================================================================================
 
-================================================================================
+DECISION ENTRY D124 (2026-11-12) - SUITE BASELINE RE-MEASURED.
+1. Bare-shell suite re-measured at 1,686 passed, 0 failed, exit=0.
+2. Arithmetic: 1,682 + 4 new B-4 regression tests, zero deletions.
+3. collect-only 1,686 reconciled against the new test file and the
+   2-line constant update in test_epoch_anchor.py.
+4. The numeral is a record, not a filter; the gate is bare-shell
+   exit=0, re-measured every release. Nothing above is edited.
+================================================================================================================================================================
 END OF LEDGER v1.6
 ================================================================================
