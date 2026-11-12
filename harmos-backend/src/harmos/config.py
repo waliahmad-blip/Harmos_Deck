@@ -24,6 +24,7 @@ class Settings(BaseSettings):
 
     # ── Environment ──────────────────────────────────────
     ENV: Literal["development", "staging", "production"] = "development"
+    ADMIN_PASSWORD_HASH: str = ""  # bcrypt hash, loaded from .env; never in source
     DEBUG: bool = False
     LOG_LEVEL: Literal["debug", "info", "warning", "error"] = "info"
 

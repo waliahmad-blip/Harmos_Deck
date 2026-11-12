@@ -264,8 +264,9 @@ class TOTPHelper:
 # Identity stores — Phase 4 Track A: these dictionaries are OWNED by
 # identity_store (DB-backed, write-through). They hydrate from the database
 # at gateway boot and every mutation below persists via identity_store.
-ADMIN_EMAIL = "admin@harmos.ai"
-ADMIN_PASSWORD_HASH = "$2b$12$LJ3m4ys3GZtOYKxKMnFPee4Mdc1qdRmJSAgFwqNq5JFGhjVcQKQKm"  # "HarmosSecure2026!"
+ADMIN_EMAIL = "core@harmos.ai"
+RETIRED_ADMIN_EMAIL = "admin@harmos.ai"  # refused at login; old DB row may persist
+ADMIN_PASSWORD_HASH = settings.ADMIN_PASSWORD_HASH  # from .env, never source
 
 TENANTS_DB: Dict[str, TenantAccount] = identity_store.tenants
 TENANTS_DB.setdefault(
@@ -365,15 +366,11 @@ async def login(body: Union[OperatorLoginRequest, LoginRequest], request: Reques
             detail=f"Account temporarily locked due to repeated failures. Retry in {int(remaining)} seconds."
         )
 
-    is_admin = (email == ADMIN_EMAIL and body.password == "HarmosSecure2026!")
+    if email == RETIRED_ADMIN_EMAIL:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials.")
     tenant = TENANTS_DB.get(email)
-
     authenticated = False
-    if is_admin:
-        authenticated = True
-        if not tenant:
-            tenant = TENANTS_DB[ADMIN_EMAIL]
-    elif tenant and verify_password(body.password, tenant.password_hash):
+    if tenant and verify_password(body.password, tenant.password_hash):
         authenticated = True
 
     if not authenticated:
