@@ -614,7 +614,8 @@ sweep · refresh the knowledge copy after every corpus change.
 ## 13 · MEASURED CONSTANTS (for the next AI)
 
 - Suite 1,686 passed, 32 warnings, exit=0, bare shell (D124). Coverage UNMEASURED.
-- Tracked files 449. The Section 3 row of 416 is stale.
+- Tracked files 523 (git ls-files, 2026-11-13). Section 3's 416 and the 449
+  carried from 2026-11-08 are both superseded. Test files 21 (18 + 3).
 - KAT vectors 348,766 B. ML-DSA-87 sig 4,627 B / pk 2,592 B — absolute.
 - SLH-DSA-SHA2-256s sig 29,792 B (D83) — assert the length exactly.
 - `cryptography` 50.0.2: ML-KEM PRESENT, SLH-DSA ABSENT (import-probed).

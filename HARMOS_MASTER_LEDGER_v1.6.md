@@ -27,8 +27,9 @@ MEASURED THIS SESSION (2026-11-13, by pasted command output)
   F40-F43, C21-C25.
 - Contract digest 6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf
   verified equal to sha256sum docs/collab/CONTRACT.md. No boundary drift.
-- Migrations head 0015_retire_revenue_split (450bdb6). Tracked files 449,
-  carried from 2026-11-08; Section 3's 416 is stale.
+- Migrations head 0015_retire_revenue_split (450bdb6). Tracked files 523
+  (git ls-files, measured 2026-11-13); Section 3's 416 and the 449 carried
+  from 2026-11-08 are both superseded. Test files 21 (18 + 3).
 - cryptography 50.0.2: ML-KEM PRESENT, SLH-DSA ABSENT (carried, import-probed).
   OpenSSL 3.0.13: no ML-DSA, no SLH-DSA to CLI paths.
 - Ollama 0.40.15, 17 tags, 12 distinct blobs. Two RTX 3090, 60 GiB RAM.
@@ -187,17 +188,17 @@ SECTION 3 — VERIFIED TECHNICAL STATE  [replaced; v1.4 §3 was stale in 6 rows]
 | Fact | Value | Source |
 |---|---|---|
 | Repo root | "/data/Omen/AI_Projects/Harmos AI" — one repo | D58 §17 |
-| Tracked files | 416 | git ls-files, 2026-11-08 |
+| Tracked files | 523 | git ls-files, measured 2026-11-13 |
 | Python | 172 files, 118,109 lines | measured |
 | Svelte / TS | 108 files / 47,321 lines; 26 files / 8,292 lines | §3 v1.4 |
 | Backend framework | FastAPI monolith; 26 route files, 32 /v1/ prefixes | measured |
 | Router #22 | verify.py — MOUNTED at fbe36a0, rate-limited at 064683f | D32, D40 |
 | DB | SQLite, WAL, FK enforced on every connection | D45, D50 |
-| Migrations | head 0014_anchors_proofs; 0013 reserved for offline queue | D38 §4 |
+| Migrations | head 0015_retire_revenue_split; 0013 still reserved for offline queue | D38 §4, 450bdb6 |
 | Lockfile | uv.lock 499,334 B; used by CI and Dockerfile | D48 §2 |
 | CI | .github/workflows/ci.yml, 113 lines, 6 jobs, NO verify_all, NO frontend | D74 |
-| Tests on disk | 22 test files; 1405 collected from a bare shell | D69 |
-| Suite status | green from a bare shell: 1655 collected, 1655 passed, 0 errors | D69 section 5 |
+| Tests on disk | 21 test_*.py files: 18 in tests/, 3 at backend root | ls, measured 2026-11-13 |
+| Suite status | green from a bare shell: 1,686 passed, 32 warnings, exit=0 | D124, re-gated 2026-11-12 |
 | KAT vectors | tests/vectors/mldsa87_kat.json 348,766 B | measured |
 | Circuit | logrows 17, num_rows 38, scale 2^8, check_mode UNSAFE | measured |
 | vk.key | 263,431 B, sha256 6756b823…96fd1dc0, TRACKED | D42 §1 |
@@ -874,17 +875,25 @@ named. This table is the answer to that question and nothing else may be said.
 | Receipt digest | SHA-256 | MARGINAL | — | 2^85 coll | acceptable if root is wider |
 | Permanence | OTS → Bitcoin OP_RETURN | YES | — | — | hash-only, no number theory |
 | Conservation proof | halo2 + KZG / BN254 | **NO** | ~2^128 | **BROKEN** | D75, D80 |
-| Transport | unrecorded; likely X25519 | **PROBABLY NOT** | — | BROKEN | ML-KEM hybrid |
-| Session tokens | python-jose, alg unrecorded | **UNKNOWN** | — | ? | probe |
+| Transport | unrecorded; RFC 10024 hybrids published Aug 2026 | **PROBABLY NOT** | — | BROKEN | wire X25519MLKEM768 (Cat-3) or SecP384r1MLKEM1024 (Cat-5); D132 §1-2, queue 16 |
+| Session tokens | python-jose, alg unrecorded | **UNKNOWN** | — | ? | probe alg; forbid none and HS/RS confusion; R6, queue 17 |
 
 THE TWO SENTENCES THAT SURVIVE AN EXPERT:
 
   True and rare: "the whole receipt loop is post-quantum — signatures, hashes
   and permanence — and the one component that is not is quarantined and
   labelled."
-  False, and to be retired: "we invented post-quantum." NIST finalised
-  FIPS 203/204/205 in August 2024. Anyone who knows this will discount
-  everything else on the page.
+False, and to be retired: "we invented post-quantum." NIST finalised
+FIPS 203/204/205 in August 2024. Anyone who knows this will discount
+everything else on the page.
+
+⚠ CORRECTION 2026-11-13 (D132, D138): the "True and rare" sentence above is
+CONDITIONAL, not current. The checkpoint root is still SHA-256 at ~2^85
+post-quantum collision — D85 decided, unbuilt — so "hashes" is not yet a
+128-bit PQ claim. That sentence is permitted only after R3 lands. Until then
+the honest form is: "signatures and permanence are post-quantum today; the
+root hash moves to SHA-384 before the first anchor." Transport is separately
+not post-quantum (row above, queue item 16).
 
 ────────────────────────────────────────────────────────────────────────────────
 SECTION 18 — PROCUREMENT  [NEW; all prices checked 2026-11-08]
