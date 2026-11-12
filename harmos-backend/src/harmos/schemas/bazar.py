@@ -754,7 +754,6 @@ class RealmOut(BaseModel):
     tier2_escalation_usd: float
     dispute_bond_usd: float
     fees_enabled: bool
-    fee_split: Dict[str, float]
     realm_score: int
     member_count: int
     sealed_deal_count: int
@@ -847,13 +846,9 @@ class ModerationFlagOut(BaseModel):
 
 
 class TreasuryOut(BaseModel):
-    """p24 — the 70/20/10 river (projection while fees are disabled)."""
+    """p24 — treasury projection while fees are disabled."""
     fees_enabled: bool = False
     monthly_sealed_volume_usd: float
-    projected_owner_usd: float
-    projected_treasury_usd: float
-    projected_network_usd: float
-    streams: List[Dict[str, Any]] = Field(default_factory=list)
 
 
 class WardHealthOut(BaseModel):

@@ -1487,9 +1487,9 @@ async def sentinel_realms(
 async def sentinel_treasury(
     auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
 ) -> Dict[str, Any]:
-    """p23: 30-day sealed volume and the fee-split projection. While
-    fees are disabled the projections are arithmetic over sealed volume
-    — clearly labelled projection, never booked revenue."""
+    """p23: 30-day sealed volume projection. While fees are disabled the
+    figures are arithmetic over sealed volume — clearly labelled
+    projection, never booked revenue."""
     herald, _session = auth
     return await sentinel_service.treasury(herald)
 

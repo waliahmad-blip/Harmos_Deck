@@ -635,9 +635,9 @@ class SentinelService:
 
     async def treasury(self, herald: BazarHeraldModel,
                        db: Optional[AsyncSession] = None) -> Dict[str, Any]:
-        """p24 — the fee river, projected while fees are disabled. The
-        projection is arithmetic on sealed volume, not a promise: the same
-        split the realm rows carry, applied to what actually flowed."""
+        """p24 — fee projection while fees are disabled. The figures are
+        arithmetic over sealed volume: a clearly labelled projection,
+        never booked revenue."""
         await self._require_sentinel(herald)
         async with _OwnedSession(db) as (s, _):
             ago_30d = utc_now() - SECONDS_30D
@@ -653,28 +653,9 @@ class SentinelService:
                     BazarRealmModel.fees_enabled.is_(True))
             )).scalars().all()
             fees_enabled = bool(realms)
-            # Projection basis: the pilot seal fee ($0.10 beyond free tier)
-            # against sealed volume count, split per the genesis realm row.
-            genesis = await s.get(BazarRealmModel, GENESIS_REALM_ID)
-            split = (genesis.fee_split() if genesis else
-                     {"owner": 70.0, "treasury": 20.0, "network": 10.0})
-            seals_30d = int((await s.execute(
-                select(func.count(BazarDealModel.deal_id)).where(
-                    BazarDealModel.state.in_([DealState.COMPLETED,
-                                              DealState.RESOLVED]),
-                    BazarDealModel.created_at >= ago_30d)
-            )).scalar_one())
-            projected_pool = seals_30d * 0.10
             return {
                 "fees_enabled": fees_enabled,
                 "monthly_sealed_volume_usd": round(volume, 2),
-                "projected_owner_usd": round(
-                    projected_pool * split["owner"] / 100.0, 2),
-                "projected_treasury_usd": round(
-                    projected_pool * split["treasury"] / 100.0, 2),
-                "projected_network_usd": round(
-                    projected_pool * split["network"] / 100.0, 2),
-                "streams": [],
             }
 
     async def ward_health(self, herald: BazarHeraldModel,

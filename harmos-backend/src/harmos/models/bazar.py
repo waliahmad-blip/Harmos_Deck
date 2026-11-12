@@ -12,7 +12,7 @@ arbiters.
 
 Money doctrine (Phase-0 lock): Harmos never touches money. Parties pay each
 other directly (Wise / crypto / PayPal / bank); proofs are uploaded, hashed
-(SHA-256), and sealed into the deal's event chain. The 70/20/10 fee engine
+(SHA-256), and sealed into the deal's event chain. The fee engine
 is modelled here but ships DISABLED (``fees_enabled=False``) until the
 post-pilot flip, which requires a sealed 30-day advance notice.
 
@@ -247,9 +247,6 @@ class BazarRealmModel(Base):
     fee_seal_usd: Mapped[float] = mapped_column(Float, default=0.10)       # beyond free tier
     free_seals_per_month: Mapped[int] = mapped_column(Integer, default=5)
     fee_escrow_pct: Mapped[float] = mapped_column(Float, default=1.5)      # Option B only
-    split_owner_pct: Mapped[float] = mapped_column(Float, default=70.0)
-    split_treasury_pct: Mapped[float] = mapped_column(Float, default=20.0)
-    split_network_pct: Mapped[float] = mapped_column(Float, default=10.0)
     fee_flip_notice_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     # Sealed 30-day advance notice timestamp — fees may not enable before
     # fee_flip_notice_at + 30d. The Covenant forbids silent flips.
@@ -277,14 +274,6 @@ class BazarRealmModel(Base):
         """Canonical realm URL shown in branding and deal links."""
         return f"https://harmos.ai/r/{self.slug}"
 
-    def fee_split(self) -> Dict[str, float]:
-        """The 70/20/10 split as a dict — validated to sum to 100."""
-        return {
-            "owner": self.split_owner_pct,
-            "treasury": self.split_treasury_pct,
-            "network": self.split_network_pct,
-        }
-
     def to_dict(self) -> Dict[str, Any]:
         return {
             "realm_id": self.realm_id,
@@ -301,7 +290,6 @@ class BazarRealmModel(Base):
             "dispute_bond_usd": self.dispute_bond_usd,
             "digital_auto_complete": self.digital_auto_complete,
             "fees_enabled": self.fees_enabled,
-            "fee_split": self.fee_split(),
             "realm_score": self.realm_score,
             "member_count": self.member_count,
             "sealed_deal_count": self.sealed_deal_count,
