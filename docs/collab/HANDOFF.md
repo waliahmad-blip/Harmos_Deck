@@ -19,9 +19,9 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 
 | Field | Value |
 |---|---|
-| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `450bdb6` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
+| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3bcc812` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 3bcc812, 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,433 lines · D1–D124 · C1–C20 · E1–E14. The v1.7 appendix (workflow decisions) is PENDING — Part 3 of this rewrite |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Appendix A–G · D1–D139 · C1–C25 · E1–E14 · F1–F43. Appendix G landed 2026-11-13 (D125–D139, F40–F43, C21–C25). Frontmatter still reads 1.6; the bump to 1.7 is Part 4E. Line count: read from disk (C25) |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | 0 of 7 (D120) — published as measured |
 | Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
@@ -166,14 +166,19 @@ RESUME PROBES — run before believing any claim in this file (ledger HANDOVER i
     cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
     python scripts/verify_all.py --self-test
 
-Reading order: the ledger Current State block, then D69 downward, then Sections
-17–22, then Appendix A (18.1, 23–27), then Appendix D (D118), then Appendix E
-(D120–D121), then the register.
+Reading order: the ledger Current State block, then APPENDIX G (D125–D139,
+F40–F43, C21–C25), then D69 downward, then Sections 17–22, then Appendix A
+(18.1, 23–27), then Appendix D (D118), then Appendix E (D120–D121), then the
+register. Appendix G IS the two-seat workflow; skipping it loads the retired
+five-window relay.
 
-UNTIL THE PART 3 APPENDIX LANDS, THE LEDGER WINS over this file wherever they
-disagree — and they disagree today on HEAD, the suite count, the knowledge-set
-count, the P0-01 state, the migrations head, and the control flow. Read the
-ledger first; treat this file as the queue, not as the authority.
+APPENDIX G HAS LANDED (2026-11-13). The ledger's Current State block is now
+current and agrees with this file. The ledger BODY still carries stale status
+rows: Section 3 (tracked 416, migrations 0014, suite 1655), Section 17
+(transport and session rows), Section 19 (control flow, 416), Section 21 (the
+BACKEND to FRONTEND relay), Section 27 (gap register), Section 31 (PGR, P0-01
+still OPEN). Parts 4B–4D replace those. Until they do, the Current State block
+and Appendix G govern over any body row they contradict.
 
 Complete the LEDGER half of this rewrite: Part 3 (the v1.7 appendix carrying the
 workflow, fleet, corpus, harness and infrastructure decisions) and Part 4 (the
@@ -499,9 +504,16 @@ subordinate to putting one permanently verifiable receipt into the world.
 
 - Skip the final cross-check. Every file: gate → battery → gated commit →
   cross-check AFTER the commit. Founder's standing order, 2026-11-08, permanent.
-- `git add -A`. In-flight in the tree: STATE.yaml, BLUEPRINT.v2.md, wire_audit.py,
-  package.json, BootSequence.svelte, api.ts. Commit by explicit path only.
-- Commit this HANDOFF while it is partial. Parts 1 and 2 land together.
+- `git add -A`. Commit by explicit path only. The in-flight list is a SNAPSHOT,
+  never an authority (F41). Measured 2026-11-13: the tree also carried
+  .gitignore, docs/collab/MODEL_PROMPTS.md and harmos-presenter/voice/tts.py
+  modified, two unexplained .jpg deletions, and four untracked paths;
+  BLUEPRINT.v2.md had left the list. Re-read `git status --short` before every
+  commit. tts.py sits in the directory the builder must not touch.
+- Cite the constraint set: C1–C25 bind. C21 mechanical T3 exclusion and the
+  bundle guard · C22 founder-only executor, approve-before-run · C23 verification
+  diversity, ACVP plus cross-implementation · C24 no economics in any retrievable
+  corpus · C25 every count produced by a command, never asserted.
 - Let the cloud builder read T3 source. The exclusion is MECHANICAL — a working
   tree where those files do not exist. A deny list alone is not the boundary;
   documented bypasses exist.
