@@ -1,151 +1,693 @@
-- Carried-class citations: D28, D36, D43, D51, F17 cite ledger v1.4, never committed — carried, not wrong; do not re-investigate
-- Corpus rules, binding: nothing enters the knowledge set without its battery · no escaped pipes in table cells (check 6b, table rows only — math-mode norms are legitimate) · patch anchors read from disk, never memory · a changed fact gets a dependency sweep · refresh the knowledge copy after every corpus change
 # HANDOFF — the baton
 
+Revision: 2026-11-13 · the two-seat rewrite · Part 1 of 2 (sections 1–8).
 Updated by whoever finishes a stage. A session that ends without updating this
-file leaves the next session guessing. This revision: 2026-11-11, the
-deep-audit fix. Every value below is current as of this date or names
-its commit.
+file leaves the next session guessing. Every value below is current as of this
+date or names its commit.
+
+Carried-class citations: D28, D36, D43, D51, F17 cite ledger v1.4, never
+committed — carried, not wrong; do not re-investigate.
+
+Corpus rules, binding: nothing enters the knowledge set without its battery ·
+no escaped pipes in table cells (check 6b, table rows only — math-mode norms
+are legitimate) · patch anchors read from disk, never memory · a changed fact
+gets a dependency sweep · refresh the knowledge copy after every corpus change.
 
 ---
 
-## NOW · 2026-11-11
+## 1 · NOW · 2026-11-13
 
 | Field | Value |
 |---|---|
-| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `02b0941` at this writing (moves with every commit - trust git log, not this row) |
-| Suite | **1,686 passed, 32 warnings, exit=0** — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 new B-4 tests, zero deletions; dated ruling) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,433 lines · D1–D124 · C1–C20 · E1–E14 |
-| Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — CONTRACT.md untouched all session; re-verify with `sha256sum` before trusting |
-| PQ-100 ladder | **0 of 7** (D120) — published as measured |
-| Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) - zero ASK receipts, zero anchors; nothing is permanent yet |
-| Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder's addendum, 2026-11-08). Ledger §0 corrected to match this date |
+| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `450bdb6` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
+| Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · 2,433 lines · D1–D124 · C1–C20 · E1–E14. The v1.7 appendix (workflow decisions) is PENDING — Part 3 of this rewrite |
+| Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — re-verify with `sha256sum` before trusting |
+| PQ-100 ladder | 0 of 7 (D120) — published as measured |
+| Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
+| Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder addendum 2026-11-08; ledger §0 corrected) |
 
 The contract digest MUST equal `sha256sum docs/collab/CONTRACT.md`. A mismatch
 is a boundary change without a CR.
 
-P0 rows — C16 bars every new feature file while any is open:
+INCIDENT RESIDUE — OPEN (founder addendum 2026-11-12):
+- Stripe webhook secret: fixed in source, still needs the env-slot move and a rotation.
+- DEBUG environment check: unfixed.
+- Two pre-rotation DB backups on disk holding the old bcrypt hash: founder delete-or-encrypt decision.
+- JWT signing-secret rotation: recommended; kills every issued token at once.
+Blast-radius rule: anything that ever entered a cloud transcript is burned, not
+just the four items above. Git history may hold the retired credential.
+
+---
+
+## 2 · THE TWO SEATS (maximum three screens)
+
+| Screen | Seat | Model | Scope | Tools | RAG | Boundary |
+|---|---|---|---|---|---|---|
+| 1 | BUILDER | Claude Haiku 5.5 (cloud) | ALL non-T3 code: backend routes, services, schemas, migrations, tests. Then ALL frontend. Presenter: client module and H button only | Claude Code harness, ask-before-acting | reference corpus only | NEVER reads T3 source; exclusion is mechanical, not a deny list |
+| 2 | ADVISOR | cloud frontier (this chat) | design, specs, review, complex maths (KUN, PQ, bounds). NO code edits | none on the repo | ledger WHOLE + handoff + specs | never receives T3 source |
+| 3 | LOCAL | one local model, only if needed | T3 crypto edits only | hand edits | none | opens only for a T3 task; idle otherwise |
+
+Harness: Claude Code, chosen over Hermes Agent on a live comparison (2026-11-13).
+SETUP PENDING — not installed, not wired. Permission mode: ask before every
+command. The founder is the only executor and commits by explicit path.
+Backup builder: escalate one hard task to Sonnet 5.5 (same platform); GPT-6 Luna
+is the same-price alternative. Keep every builder prompt under 100K tokens
+(Haiku 5.5 price cliff).
+Optional dedicated maths window (Gemini 4 Argon via the Vertex credit, or Opus
+5.5): a founder option, NOT opened by default. Screen minimum governs.
+Open WebUI is background infrastructure (RAG, local models, presenter). It is
+not a work screen.
+
+---
+
+## 3 · LOCAL INSTRUMENTS (Screen 3 and background services)
+
+- T3 CODER: `noorix-coder:latest` (existing, 20 GB). Crypto source edits are HAND
+  EDITS ONLY (D30 item 4). Never cloud. Upgrade candidate Qwen3-Coder-Next-80B-A3B
+  is a founder decision, NOT taken.
+- `aegis:40b`: optional local review instrument. WebUI preset stays EMPTY — the
+  Modelfile owns the SYSTEM block. It is not a seat; the veto is the battery plus
+  the founder.
+- Background services, not screens: `noorix-embed` (BGE-M3, 1024-dim) for RAG;
+  the presenter brain (later, per VOICE_PRESENTER); the noorix-gateway shim.
+- The remaining noorix role tags (router, social, arabic, vision, planner,
+  meta-judge, guard, code-fallback) are NOT seats in this workflow. They remain
+  on disk. No deletion without a founder decision. C13 still binds: models
+  sharing a blob never corroborate each other.
+
+---
+
+## 4 · TRIAD MAPPING — PROPOSED, pending the ledger appendix
+
+CANON UNTIL AMENDED: QDECK-CONCLAVE and harmos-system-prompt.md — three
+sovereigns, weights 45/32/23, AFFIRM / DISSENT / VETO, unconditional veto.
+
+Proposed working mapping (becomes binding only on the Part 3 appendix):
+- HARMOS, the Engineer (45%) → the BUILDER seat.
+- NOORIX, the Intelligence (32%) → the ADVISOR seat.
+- AEGIS, the Watcher (23%) → the BATTERY plus the FOUNDER VETO.
+Conclave rule: builder AFFIRM + advisor AFFIRM + battery green; the founder's
+VETO overrides any quorum. Positions are recorded in the CR block or review row.
+
+Q1, Q3, Q4, Q5 remain FOUNDER-GATED. Q4 (conclave wired or designed) closes with
+one bare-shell pytest run of `test_conclave_live.py`.
+
+---
+
+## 5 · P0 ROWS (C16 state)
 
 | Row | File | State |
 |---|---|---|
-| P0-01 | `src/harmos/lib/merkle.py` | CLOSED — e8af43b (duplicate DDL deleted; check_schema_matches_migrations() at :3135-3166); the 226-line function nonexistent per the 2026-11-10 AST sweep. verify_multi_inclusion cut 82→49 lines in 1e8a49c (zero behavior change; cross-check pending). C16 STILL BARS: P0-03 and P0-05 remain open. |
-| P0-02 | `src/harmos/api/v1/verify.py` | CLOSED — F39 wired by `50b6dfe` |
+| P0-01 | `src/harmos/lib/merkle.py` | CLOSED — e8af43b (duplicate DDL deleted; `check_schema_matches_migrations()` added, line numbers read from disk before any patch). The 226-line function is nonexistent per the 2026-11-10 AST sweep. `verify_multi_inclusion` cut 82→49 in 1e8a49c, zero behavior change, cross-check PASSED |
+| P0-02 | `src/harmos/api/v1/verify.py` | CLOSED — F39 wired by 50b6dfe |
 | P0-03 | `src/harmos/core/security.py` | OPEN — never measured, no named invariants |
 | P0-04 | `src/harmos/lib/epoch.py` | DECISION — D95, before the first anchor |
 | P0-05 | circuits + `provers/ezkl_engine.py` | OPEN — D79/D80/D81 decide whether it stays |
 
-## CLOSED THIS SESSION — the collab-corpus programme
+C16, SCOPED BY D122 §5: bars new feature files IMPORTING from an open-P0 module.
+P0-03 and P0-05 are open, so anything importing them is barred. Frontend phases
+11–18 and the D117 claim gate build on no P0 path and may proceed in parallel.
+The old blanket "C16 bars everything" reading is retired.
+
+Open finding on the T3 path: F38 — KeyFingerprint accepts 16 hex while an
+ML-DSA-87 public key hashes to 64. Two self-tests fail. Proven pre-existing. OPEN.
+
+---
+
+## 6 · CLOSED THIS SESSION (repo, with commits)
 
 | Item | Evidence |
 |---|---|
-| The six collab docs complete | HANDOFF `3c59b2a` · MODEL_PROMPTS `602a089` · THEME `2b801ad` · ASK `93e1577`+`8f24223` · QUALITY_GATE `7dee1fc` · RESUME `d020f42` — all batteries green |
-| Truth boundary in canon | D118 + C18 (`ac57d3f`); ASK §16 claim classes, `truth-v1` receipt |
-| Founder stage decrees | D120/D121 + C19/C20 + E14 (`f2eecdd`, heading fix `c0210b1`) — PQ-100 ladder, the two Records, the counting |
-| KUN-CONSTRAINT-SYSTEM v2 | `8faf54a` + `7681647` — KUN-PQ to FRI/SHA-384; D100 resolved by the brief |
-| PQ-VERIFICATION programme | `f2d520e` + `6177065` — the after-completion test plan |
-| VOICE_PRESENTER design | `f962a0d` — split routing, FishSpeech owner-clone strictly gated, languages probe-gated |
-| ROADMAP | `e2dbfbb` + `f0e1a9e` — four gates, fifth surface, build order |
-| PARAMETERS.md created | `b3939ca` + `a467a4a` — the register's own missing file, provenance per row |
-| Corrections | README suite line `9bec43c` · MODELS T3 row `cf1a208` · manifest quarantine note `052e4b6` |
-| RAG knowledge set | **31 files**, uploaded + verified 2026-11-11 (three-True check) — manifest at /home/harmos/harmos-upload-manifest.sha256 |
-| Audit close-out | AUDIT tables, CBOM C5, ZK-doc F22, QDECK canon amendment, patent wording, README suite lines, Modelfile.aegis tracked (0c42b25) |
-| Corpus de-staled | MODEL_PROMPTS DOCS block, ASK §12, PQ-VERIFICATION §7.1 (PARAMETERS exists, b3939ca); WIRE_FORMAT battery: rows 570/572 + escaped pipes RECORDED, founder-gated; repo_audit declared in QUALITY_GATE |
+| Admin credential retired | 8ba6d18 — argon2id from a required env slot, fail-closed, rotation proven (200 login, structural checks, exposed token flushed by restart) |
+| B-4 BACKEND complete | 450bdb6 — migration `0015_retire_revenue_split` drops the three split columns; models, schemas, service and agent prompt cleaned; 4 regression tests; suite 1,686, exit=0 |
+| Relay corrected | 372bbc1 — CR-0001 withdrawn in full; CR-0002 authoritative (the treasury response is 2 fields) |
+| HANDOFF row + ledger D124 | 18496dd / ce54eb4 — suite baseline 1,682 → 1,686, +4 tests, zero deletions |
 
-## NEXT SINGLE ACTION
+B-4 FRONTEND half: status UNVERIFIED. The addendum names only the backend.
+Confirm before closing queue item 6b. The frontend owes CR-0002 (2-field
+treasury response).
+Prior-session closures (the 2026-11-11 collab-corpus programme) are recorded in
+ledger v1.6 and in git history; not repeated here.
 
-**B-4**: the 6b remediation, BACKEND half — new migration
-`0015_retire_revenue_split` (versions/ tops at `0014_anchors_proofs`,
-revision string read from disk), drop the three `split_*_pct` columns,
-`import sqlalchemy as sa` in the header, aegis CORRECTIONS folded
-(import + down_revision from disk), fee_engine.py and billing.py OUT by
-founder decision, retire the sentinel/treasury route. Pre-apply anchor
-reads done; UNREAD windows (schemas :1021, bazar_realm.py :636–674,
-api/v1/bazar.py :1484–1494) finalize from them. Suite (1,682 or a named
-deleted-test delta) → commit by explicit path → HANDOFF flip →
-cross-check. B-1r CLOSED: `e8af43b` + `1e8a49c` (82→49), cross-check
-PASSED. The presenter build (33 files, `35c0c83`) continues in the
-advisor window per the ADDON orders.
+---
 
-## BLOCKED ON — founder decisions; no AI takes them
+## 7 · INFRASTRUCTURE CHANGED THIS SESSION (no repo commit; read-back named)
 
-- **D79** — recompile SAFE or record UNSAFE; everything downstream pins to the vk digest
-- **D80** — keep the EZKL proof or recompute-and-attest (Option A is the PQ-clean path)
-- **D95** — MMR or RFC 6962. Free until the first anchored root
-- **D100 residual** — the 16 KUN parameters (composition, q_kun, N resolved by the brief)
-- **D83 form** — SLH-DSA: wait for the wheel, new dependency, or LMS (D84)
-- **D106** — co-founder's public-service status; legal, before term sheets
-- **Supply-chain section** — blocked on founder scope + signer answers
-- **Presenter slots** — reranker model · clone path (per-request vs persistent reference_id) · drama-3 · eval thresholds · the 15–20 investor Q&As (dossiers received 2026-11-08)
-- **Harmos_Deck repo** — github.com/waliahmad-blip/Harmos_Deck.git, per SESSION-RESUME §1; harmos.ai is this repo's deployed frontend — closes VOICE_PRESENTER §12
-- **Corpus decisions** — Modelfile.aegis into RAG (y/n) · CODE_STANDARD.md as a corpus file (y/n, after its audit)
-- **Q-DECK triad** — five answers: Q1 veto built or designed · Q3 names on the deck · Q4 conclave wired or designed (one bare-shell pytest run of test_conclave_live.py closes it) · Q5 fail-closed policy when Aegis is unavailable (Q2 largely answered by the canon: sovereigns govern, validators settle — confirm)
+These are infrastructure changes, not C17 completions. Evidence is named; nothing
+here is claimed as a gated repo task.
 
-## THE WORK QUEUE, IN ORDER
+- Ollama bridge FIXED: new container `ollama-relay-webui` (host network, restart
+  unless-stopped) forwards 172.28.0.1:11435 → 127.0.0.1:11434. Ollama stays on
+  loopback; no network exposure. The old relay and the other projects are
+  untouched. Evidence: listener on 172.28.0.1:11435, version reply, container
+  reach 200.
+- WebUI connections cleaned: removed the two dead Ollama URLs
+  (host.docker.internal:11434 and 172.17.0.1:11435); added the working relay;
+  17 models visible. OpenRouter connection disabled — local only. The
+  noorix-gateway shim (`services/shim.py`, 172.28.0.1:8200) identified and KEPT.
+- RAG embedding: `noorix-embed` verified at 1024 dims through the relay; Documents
+  engine set to Ollama. The endpoint correction (172.17.0.1:11435 →
+  172.28.0.1:11435) is ISSUED; application UNVERIFIED — read it back before any
+  re-index.
+- Model audit: 12 Modelfiles saved to `~/harmos-setup/*.modelfile`. Only
+  `aegis_40b` and `noorix-meta-judge-24b` carry SYSTEM prompts; the rest are base
+  plus parameters.
+- Backups taken: `~/open-webui-inspect.json`, `~/open-webui.env` (chmod 600).
+- Corpus audit: full doc inventory listed; the 31-file RAG set is a subset of a
+  larger tree. The lean-corpus plan is drafted, pending founder approval.
 
-| # | Item | State |
+---
+
+## 8 · NEXT SINGLE ACTION
+
+RESUME PROBES — run before believing any claim in this file (ledger HANDOVER item 2):
+
+    cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
+    python scripts/verify_all.py --self-test
+
+Reading order: the ledger Current State block, then D69 downward, then Sections
+17–22, then Appendix A (18.1, 23–27), then Appendix D (D118), then Appendix E
+(D120–D121), then the register.
+
+UNTIL THE PART 3 APPENDIX LANDS, THE LEDGER WINS over this file wherever they
+disagree — and they disagree today on HEAD, the suite count, the knowledge-set
+count, the P0-01 state, the migrations head, and the control flow. Read the
+ledger first; treat this file as the queue, not as the authority.
+
+Complete the LEDGER half of this rewrite: Part 3 (the v1.7 appendix carrying the
+workflow, fleet, corpus, harness and infrastructure decisions) and Part 4 (the
+Current State, PGR and gap-register replacements, plus the §19/§21 amendments,
+each delivered in the four-part format of §30.3).
+
+Until that appendix lands, the ledger WINS: the old five-window relay in §19 and
+§21 remains the law, and the triad mapping in section 4 above is PROPOSED only.
+
+Immediately after, in order:
+1. Incident residue closure (section 1) — before any new backend feature.
+2. Claude Code setup for Screen 1 (ask-before-acting, mechanical T3 exclusion).
+3. The backend queue (Part 2, section 10). Backend first, then frontend, same
+   two seats.
+---
+
+## 9 · BLOCKED ON — founder decisions; no AI takes them
+
+CARRIED (ledger §31, D123 class b):
+- D79 — recompile SAFE or record UNSAFE as accepted scope. Everything downstream
+  pins to the vk digest. D79 and D81 are ONE work item (a recompile changes the
+  SRS requirement).
+- D80 — keep the EZKL proof or recompute-and-attest. Option A is the PQ-clean path.
+- D95 — MMR or RFC 6962. Free until the first anchored root, impossible after.
+- D100 residual — the 16 KUN parameters. Composition, q_kun and N resolved by the
+  brief; the parameter set is not.
+- D83 form — SLH-DSA: wait for the wheel, take a new dependency, or LMS (D84).
+- D106 — co-founder's public-service status. Legal, before term sheets.
+- Supply-chain section — blocked on founder scope plus signer answers.
+- Presenter slots — reranker model · clone path (per-request vs persistent
+  reference_id) · drama-3 · eval thresholds · the 15–20 investor Q&As.
+- Harmos_Deck repo — github.com/waliahmad-blip/Harmos_Deck.git per SESSION-RESUME
+  §1; harmos.ai is this repo's deployed frontend. Closes VOICE_PRESENTER §12.
+- Corpus decisions — Modelfile.aegis into RAG (y/n) · CODE_STANDARD.md as a corpus
+  file (y/n, after its audit).
+- Q-DECK triad — Q1 veto built or designed · Q3 names on the deck · Q4 conclave
+  wired or designed (one bare-shell pytest run of test_conclave_live.py closes it)
+  · Q5 fail-closed policy when Aegis is unavailable. Q2 largely answered by canon
+  (sovereigns govern, validators settle) — confirm.
+
+NEW THIS SESSION (2026-11-13):
+- Harness confirmation: Claude Code recommended over Hermes Agent on a live
+  comparison. Setup NOT started. Founder confirms before install.
+- Advisor seat identity: this chat, or a dedicated maths window (Gemini 4 Argon
+  via the Vertex credit, or Opus 5.5). Screen minimum governs; not opened.
+- Local instrument upgrade: Qwen3-Coder-Next-80B-A3B as T3 coder, or keep
+  noorix-coder. NOT taken. No model deleted without a founder decision.
+- Aegis disposition: optional review instrument, or fully retired to the battery.
+- Lean corpus: approve the KEEP / RETIRE list in section 12 before any re-index.
+- Triad mapping (section 4): PROPOSED. Becomes binding only on the Part 3 appendix.
+- Incident residue: the two pre-rotation DB backups — delete or encrypt.
+- P0-01 cross-check after 1e8a49c — confirm PASSED.
+- B-4 FRONTEND half — done or still open. Git shows no frontend commit.
+- Dependency approval (D104 §2 rule): pytest-cov (coverage measurement, small)
+  and lizard (function length and complexity against D122, small). Named, not
+  installed. Task 2 of the first-task protocol waits on this.
+- The eight ghost screens: confirm the BUILD / REMOVE split in §10.1. D115
+  permits two resolutions and no third.
+
+---
+
+## 10 · THE WORK QUEUE, IN ORDER
+
+Founder order 2026-11-13: ALL backend files first, then frontend, same two seats.
+C16 as scoped by D122 §5 PERMITS frontend in parallel; the founder has chosen
+sequence. The permission is recorded, the order is the founder's.
+
+| # | Item | Seat | Gate |
+|---|---|---|---|
+| 0 | Finish this doc pair: Part 3 ledger appendix, Part 4 status replacements | advisor + founder | ledger wins until amended; the old relay is law until the appendix lands |
+| 1 | Incident residue: Stripe env-slot and rotation · DEBUG check · backup decision · JWT signing-secret rotation · git-history scrub · secret scanning in CI | founder + Screen 1 | before any new backend feature |
+| 2 | Claude Code setup: install, wire Haiku 5.5, ask-before-acting, mechanical T3 exclusion, working branch | founder | one builder window; no T3 file present in its tree |
+| 3 | P0-03 security.py named invariants | Screen 3, hand edits | regression test per §31.4; C16 lifts only when P0-03 and P0-05 both close |
+| 4 | P0-05 circuit disposition: D79 / D80 / D81, plus D102 pk.key provenance and move | founder decides, Screen 3 executes | vk digest re-pinned or scope recorded |
+| 5 | F38 KeyFingerprint 16-hex vs 64-hex | Screen 3, hand edits | the two failing self-tests pass |
+| 6 | Bazar shared rate store, redis >= 5.1.0 | Screen 1 | C12 blocker; quota enforced once, not per worker |
+| 7 | ASK completion: §23.1 ingestion, S4 calibration tables, published threshold set, ask-v1 | Screen 1 | C10 versioned thresholds; C11 wording; UNKNOWN rate published |
+| 8 | Operational hygiene: F30 heartbeat · F31 UUID rotation and file-read · F34 TPM group · F26 halo2 version probe · F29 DID real-or-aspirational | Screen 1, founder for TPM | each finding closed with evidence |
+| 9 | Coverage measurement (D104, pytest-cov) and the swallowing-handler census on signing, verification, canonicalisation | Screen 1 | which T3-reachable files have ZERO coverage |
+| 10 | CI: wire verify_all.py, widen ruff one family at a time | Screen 1 | D74 order; frontend job comes with the frontend phase |
+| 11 | E13 second independent verifier, plus canonicalisation golden vectors | Screen 1 spec, independent author | C13 diversity; byte-for-byte verdict agreement |
+| 12 | Stage 5 free window: SHA-384 root (D85) · SLH-DSA form (D83) · E6 clock skew · D95 · genesis (§28.3) · restore drill (§28.2) · FIRST ANCHOR | founder + Screen 3 | THE ONE-WAY DOOR. E6 must run before the first anchor |
+| 13 | Frontend: B-4 frontend half (owes CR-0002, 2-field treasury) · D115 ghost screens · D114 copy consolidation · D117 claim gate · D116 CI · THEME_CONTRACT extraction (D110) · motionRegistry (D111, C15) · phases 11–18 | Screen 1 | theme before screens; one dictionary before the scan |
+| 14 | Presenter: eval run (40 golden, 10 refusal, 10 banned), H button go-live | Screen 1 client module only | VOICE_PRESENTER §14 boundary; no citation, no answer |
+| 15 | Research track: KUN-PQ (R7), remaining E-series | advisor + Screen 3 | twelve tests are the bar; never blocks the receipt loop |
+
+### 10.1 FIRST-TASK PROTOCOL — whoever takes over runs these three, in this order
+
+Ranked by what each unblocks. All three are READ-ONLY. C16 does not bar an audit.
+
+TASK 2 FIRST — BACKEND DEEP AUDIT. Unblocks: trust in the 1,686 number, and the
+list of T3-reachable files with ZERO coverage. D104 §3 says that is the
+measurement that matters, not the percentage.
+
+Dependency request first (D104 §2 rule — package, reason, size):
+pytest-cov · reason coverage measurement · size small.
+lizard · reason function length and complexity against D122's 80-line law · size small.
+Neither is installed. Founder approves before the first command runs.
+
+    cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
+    python -m pytest --cov=src/harmos --cov-branch --cov-report=term-missing -q
+    ruff check --select BLE001,S110,S112 --statistics src/
+    lizard src/harmos -L 80 -C 15
+    git ls-files | grep -E "merkle|security|verify|provers|circuits|artifacts"
+
+Read the coverage report AGAINST the T3 file list. The deliverable is four
+numbers: T3 files with zero coverage · functions over 80 lines · swallowing
+handlers reachable from signing, verification or canonicalisation (D70 §6, the
+narrow rule, not the retired file-wide count) · the deepest function per T3 file.
+Parser counts govern (D71 §4). grep counts do not enter the register.
+
+TASK 1 SECOND — FRONTEND AUDIT. Unblocks: the frontend phase and the H9 census
+(D115, Section 32). Cheap, read-only, no dependency.
+
+    cd "/data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2"
+    grep -rn "AuditsPage\|StatusPage\|HowItWorks\|GlossaryPage\|NotFound\|SignupPage\|ProfilePage\|GenesisMoment" src
+    find src -iname "*Page*" -o -iname "*HowItWorks*" -o -iname "*NotFound*" -o -iname "*GenesisMoment*" | sort
+
+D115 permits TWO resolutions per screen and no third: BUILD IT, or REMOVE it
+from the build package. DEFER is not a resolution. Advisor recommendation,
+founder decides:
+
+| Screen | Resolution | Why |
 |---|---|---|
-| 1 | ~~batch upload~~ | **DONE 2026-11-10 — 31 files, verified** |
-| 2 | `harmos-presenter/` build | design complete (`f962a0d`); builds in resumed sessions |
-| 2b | QDECK-CONCLAVE triad design | authored — canon: harmos-system-prompt.md (45/32/23, AFFIRM/DISSENT/VETO, unconditional veto); five answers open (Q1–Q5) |
-| 3 | P0-03 security.py → P0-05 circuit | C16 lifts when both close (P0-01 closed 2026-11-10) |
-| 3b | Operational hygiene: F30 heartbeat · F31 UUID rotation + file-read · F34 TPM group · F26 halo2 version probe · F29 DID real-or-aspirational | recorded findings, unowned |
-| 4 | Bazar API: shared rate store (redis ≥5.1.0) | C12 blocker |
-| 5 | ASK completion: §23.1 ingestion, S4 tables, `ask-v1` | Lane 2 issues receipts |
-| 6 | Frontend debt: D115 ghost screens, D114 copy, D117 claim gate, D116 CI | claim errors prevented |
-| 6b | 70/20/10 REMEDIATION (founder order 2026-11-08 — the split is RETIRED): BACKEND-AI — the armed-but-disabled engine: migrations/0002 (:29, :728 — replay-dangerous: disarm via a NEW migration, never edit a shipped one), models/bazar.py (:15, :281), schemas/bazar.py:850, api/v1/agent.py SYSTEM_PROMPT strings (:62, :71). FRONTEND-AI — revenue.ts:9, RevenueSplitRing (137 L — retire the split display; remove or repurpose in session), EconomyFlow.svelte:121 echo, the PHASE-12 chip (both copies), the harmos-system-prompt.txt copy, PROJECT-BLUEPRINT rows, the blueprint README-SETUP twin. Docs — PHASE-0-DECISIONS (+ frontend twin), DROP-1-README:25. Record: PHASE-0 defined the split as realm-owner-70/treasury-20/network-10; the Modelfile as validator-70/Cardinal-20/treasury-10 — never self-consistent. backups/ trees never touched | assigned: BACKEND-AI + FRONTEND-AI, resumed sessions |
-| 3c | Disposition consequences (2026-11-09): studio.py:764 image template does COPY requirements.txt - root file deleted; GENESIS template update owed when Stage 8 resumes · fix_backups DELETED 2026-11-09 - founder confirmed no live EZKL pairing or PQC code inside (63 files, 3 secret-shaped gate_check.sh copies; sha/names on record in git history) · pk.key confirmed at harmos-backend/artifacts/pk.key, untouched, live code reads it (ezkl_engine.py:71) - D102 move is P0-05 territory | recorded |
-| 7 | Stage 5 free window: SHA-384 root, E6, D95, genesis, first anchor | the one-way door |
+| NotFound | BUILD | the router needs it; trivial |
+| StatusPage | BUILD | a trust product owes public status and the ladder table |
+| HowItWorks | BUILD | the stranger-verify explainer is the front door |
+| GlossaryPage | BUILD | barzakh, isnad, jarh need definitions for a stranger |
+| AuditsPage | REMOVE now | depends on an audit-trail surface that does not exist; re-add when it does |
+| SignupPage | REMOVE now | ASK is no-account, Bazar is API-key; accounts are an unbuilt scope |
+| ProfilePage | REMOVE now | same unbuilt auth dependency as Signup |
+| GenesisMoment | REMOVE now | a marketing moment, not a launch gate; a section of HowItWorks suffices |
 
-## WHAT THE NEXT SESSION MUST NOT DO
+All eight resolved before any new screen is added (D115 §4).
 
-- **Skip the final cross-check.** Every file: gate → battery → gated commit →
-  **cross-check after the commit**. A file is not done until the cross-check
-  passes. This is the founder's standing order, 2026-11-08 — permanent.
-- `git add -A` — in-flight in the tree: `STATE.yaml`, `BLUEPRINT.v2.md`,
-  `wire_audit.py`, `package.json`, `BootSequence.svelte`, `api.ts`
-- claim "zero-knowledge" or "post-quantum" for the conservation proof (F22, C2)
-- claim any superlative without its measure, comparator and date (C19)
-- put the ledger into RAG — paste it whole into the DOCS 1.05M window
-- route noorix-coder ↔ challenger as corroboration — same blob (C13)
-- clone any voice but the owner's (VOICE_PRESENTER §5A)
-- break the presenter pipeline — BACKEND-AI never touches `harmos-presenter/`; the frontend touches only its client module and the H button (VOICE_PRESENTER §14)
-- re-raise RETIRED findings; consume a name value as a parameter (C20)
+TASK 3 THIRD — STAGE AUDIT, declared versus delivered. Unblocks: scope honesty
+for the seed round, and the H9/H11 census. No command produces this; it is a
+reading task.
+Method: for each stage 0–9, extract every declared artifact from BLUEPRINT.v2.md,
+the stage gate reports and the D-entries; map each to a file on disk or a test;
+emit DECLARED / DELIVERED / ABSENT. The absent-never-cite list in section 13 is
+the seed of that table. The advisor does the reading; the founder pastes the
+stage documents. Specs are shareable, T3 source is not.
 
-## MODEL ROUTING
+### 10.2 E-SERIES PRIORITY against the receipt loop
 
-| Window | Model | Provider | Tools | RAG |
-|---|---|---|---|---|
-| T3-LOCAL | aegis:40b — WebUI preset stays EMPTY | Ollama | OFF | OFF |
-| T3-FAST | noorix-social | Ollama | OFF | OFF |
-| BACKEND-AI | Claude Haiku 5.5 | OpenRouter | on | on |
-| FRONTEND-AI | GPT Luna | OpenRouter | on | on |
-| DOCS/Advisor | Tencent Hy4 | OpenRouter | on | on |
+Quality, not security (D108). None of these adds a security property against an
+adversary. Order, highest first, with the queue item each rides:
+E13 (item 11) · E6 (item 12, MUST run before the first anchor) · E4 finish
+(items 3–5, the signer) · E8 and E9 (item 11) · E1 re-run after P0-03 closes ·
+E3 and E10 (item 7, ASK calibration) · E11 and E12 (item 15, KUN) ·
+E2, E5, E7, E14 (item 15).
+E13 is the highest-value unbuilt item in the project (D101). Without it,
+"anyone can verify" is the verified party vouching for itself.
 
-Presenter routing (VOICE_PRESENTER §5): embed, rerank, chat, intent LOCAL via
-the gateway; ASR local faster-whisper; TTS `fish-audio/s2.1-pro` via
-OpenRouter, owner's cloned voice, consent-gated.
+### 10.3 KUN PLACEMENT — last, and never blocking the loop
 
-## RAG STATE
+KUN rides queue item 15. It is the project's most original work and it buys
+zero launch value. Four hard notes, binding on any implementation:
+1. R7 requires FRI-class plus SHA-384 (D120). A halo2/KZG variant is NOT
+   post-quantum; D80 Option D already names that trap.
+2. The residual bound is a NUMERICAL ACCEPTANCE TEST, not cryptographic
+   soundness. The verifier must recompute the residual deterministically, in
+   exact or fixed-point arithmetic.
+3. Term 9, (hbar/t_P) ln Omega, is about 10^36 times every other term. In f64
+   that is catastrophic cancellation. E11 and E12 exact-arithmetic rules are
+   MANDATORY here, not optional.
+4. The twelve-test gate is referenced (D120 §5) and NEVER ENUMERATED in the
+   ledger. The founder brief lists TEN. Owed: the full twelve, enumerated,
+   before any KUN implementation claim. D100 residual (the 16 parameters)
+   stays FOUNDER-GATED. D122 governs: functions <= 80 lines, no padding.
 
-31 files at `/home/harmos/harmos-rag-knowledge/` (verified 2026-11-11): the collab set (CONTRACT,
-COMMAND_PROTOCOL, SESSION_START, MODELS, both relays, HANDOFF, MODEL_PROMPTS,
-QUALITY_GATE, RESUME_FORMAT, ROADMAP, QDECK-CONCLAVE), THREAT_MODEL, AUDIT,
-BACKEND_README, PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION,
-VOICE_PRESENTER, ZK_AND_PQC_ARCHITECTURE, WIRE_FORMAT, CBOM.json,
-motionRegistry.ts, THEME_CONTRACT, ASK_CONTRACT, PARAMETERS. Settings applied
-and read back: header splitter ON, extensions md/txt/json/ts, base_url clean.
-Upload manifest: /home/harmos/harmos-upload-manifest.sha256 - verify against
-it after upload. Never into RAG: the ledger (whole-paste only into the DOCS
-window), T3 source, `.env`/`pqc.env`/`*.key`, the owner's voice clip
-(biometric), the dossiers and QA banks (presenter corpus, `docs/DOSSIERS/`),
-the in-flight worker files.
-## MEASURED CONSTANTS (for the next AI)
+### 10.4 ANCHOR PRE-FLIGHT — all five must hold before the first anchor
 
-- Suite 1,682 bare-shell; KAT 348,766 B; signatures 4,627 B / pk 2,592 B — absolute
-- `cryptography` 50.0.2: **ML-KEM present · SLH-DSA absent** (import-probed)
-- manifest: `post_quantum: false` + quarantine note (`052e4b6`); `check_mode: UNSAFE` (D79 open)
-- PQ numbers: SHA-256 collision 2^128 / 2^85.3 (BHT) · SHA-384 2^192 / 2^128 · ML-DSA-87 ~2^192 / ~2^128 · BN254, Ed25519 broken by Shor
-- KUN-PQ target: FRI + Fiat-Shamir — unconditional in the QROM; SHA-384 inner; twelve tests are the bar
-- E-series: 2 of 13 run (E1, E4 exit-4); E14 defined, NOT RUN; quality, not security (D108)
-- Highest-value unbuilt: E13 second verifier (D101) — without it, "anyone can verify" is the verified party vouching for itself
-- Absent, never cite as existing: `workspace/bin/ws-check`, `tasks/`, `evidence/`, `ABJAD_CHARTER.md`, `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `emit_vectors.py`
+1. Incident residue closed (section 1).
+2. R1 primitive vectors pass: the KAT and the 24 verify self-tests (F39).
+3. E13's second verifier agrees byte for byte on the FIRST receipt.
+4. E6 clock skew measured against the signed_at-to-anchor gap (D90 §8).
+5. The format is suite-agile and frozen: SHA-384 root (D85), SLH-DSA co-sign
+   (D83), D95 decided.
+Plus the restore drill once before the first anchored root (§28.2) and the
+genesis preconditions (§28.3). After log_id is first used the statement cannot
+change. This is the one-way door.
+
+### 10.5 COMPARATOR RE-MEASUREMENT OWED (C19)
+
+D120 §3 records Sigstore/Rekor as "classical — fails R1". Measured 2026-11-13:
+Sigstore's post-quantum programme is live (Oct 2026), ML-DSA and SLH-DSA
+selected, Rekor v2 on a tile backend. That row is STALE. C19 requires
+re-measurement every release, so the ladder table may not be published until
+the comparator rows are re-measured. SCITT agent-receipt drafts are also active
+and at least one operator already issues agent receipts. Sources and the
+correction ride the Part 3 ledger appendix.
+
+### 10.6 HARDENING GAPS FOUND 2026-11-13 — carried to the Part 3 appendix
+
+Not queue items yet, and no decision taken. Recorded so nothing is lost:
+ML-DSA single-trace side-channel results (2026) · the libcrux verification
+failures (RUSTSEC-2026-0077 and the thirteen escaped vulnerabilities) as the
+strongest argument for E13 · Cat-5 transport mismatch (ML-KEM-768 is Cat-3,
+CNSA 2.0 wants 1024; RFC 10024 carries the 1024 hybrid) · RFC 10082 composite
+ML-DSA · RFC 4998 evidence renewal for multi-decade permanence · EDPB Guidelines
+02/2025 final (July 2026) on hashes of personal data and immutability · eIDAS
+qualified timestamps and legal admissibility · EU AI Act Article 12 logging ·
+NIST threshold call IR 8214C (threshold ML-DSA is research, do not roll your
+own) · FIPS 140-3 CMVP lag for ML-DSA modules · OpenTimestamps multi-calendar
+and reorg finality policy · the time-honesty limit (a receipt proves
+existence-before-block, not act time) · SQLite durability and DR · dependency
+pinning, SBOM and wheel provenance · presenter prompt-injection and citation
+integrity in the eval · free-ASK abuse and calibration drift in production ·
+bus factor one, the founder as sole executor · external crypto audit and the
+SOC 2 path before the seed round.
+
+Carried consequences (2026-11-09): studio.py:764 image template does COPY
+requirements.txt while the root file was deleted — GENESIS template update owed
+when Stage 8 resumes. pk.key confirmed at harmos-backend/artifacts/pk.key,
+untouched, live code reads it at ezkl_engine.py:71 — D102 move is P0-05 territory.
+
+NEW FINDING 2026-11-13: `.fix_backups/` has REGENERATED. Eleven directories dated
+2026-11-11 and 2026-11-12, each holding `_crlf_probe.txt`, exist on disk after the
+founder-confirmed deletion of 2026-11-09. The producer is unexplained. This is the
+D107 class returning. List, confirm git holds everything, identify the writer,
+then delete. Unowned.
+
+---
+
+### 10.7 RUNG MAP, AND THREE QUEUE ADDITIONS (D120)
+
+The ladder is the claim instrument. Every rung names the queue item that climbs it.
+
+| Rung | Requirement | Queue item | Status today |
+|---|---|---|---|
+| R1 | ML-DSA-87 receipts | 3, 5, 11 | primitive exists, rung UNPROVEN |
+| R2 | SLH-DSA root second family | 12 (D83 form) | decided, unbuilt, wheel absent |
+| R3 | SHA-384 checkpoint root | 12 (D85) | decided, unbuilt |
+| R4 | hash-only permanence | 12 | design exists, zero anchors |
+| R5 | ML-KEM transport | 16 below | wheel present, NOT QUEUED until now |
+| R6 | session tokens | 17 below | rotation queued, algorithm UNPROBED |
+| R7 | KUN-PQ, FRI-class | 15 | specification, not a circuit |
+
+THREE ADDITIONS, extending the table in section 10:
+
+| # | Item | Seat | Gate |
+|---|---|---|---|
+| 16 | R5 transport wiring: hybrid ML-KEM TLS. Cat-5 option is SecP384r1MLKEM1024 (RFC 10024); the wheel's X25519MLKEM768 is Cat-3 and does not meet CNSA 2.0. Match transport category to signature category | Screen 1 | hybrid negotiated and read back from a live handshake |
+| 17 | R6 algorithm probe: read the JWT alg in use. Forbid alg=none and HS/RS confusion. If symmetric HMAC-SHA384, document it as Grover-safe; if RS or ES, replace | Screen 1 | negative tests: none, confusion, expired, wrong audience |
+| 18 | Anchor operational policy: own calendar plus multiple public OpenTimestamps calendars, independent upgrade verification, reorg depth defining anchored versus settled, fee and calendar-outage runbook, public verifier page | founder + Screen 1 | a stranger verifies the first receipt against a Bitcoin explorer without asking us |
+
+Naming note: the instrument is called PQ-100 and carries SEVEN rungs. The name and the count disagree; the count governs. Recorded, not silently renamed.
+
+### 10.8 VERIFICATION LIBRARY RULE — verify, do not trust
+
+No library is trusted because it is labelled formally verified. The 2026 evidence is
+concrete: libcrux-ml-dsa shipped a defect that accepted signatures a conforming
+verifier rejects (RUSTSEC-2026-0077), and thirteen vulnerabilities escaped formal
+verification in the published "Verification Theatre" analysis. Sources ride Part 3.
+
+Binding rules:
+1. Mainstream audited implementations only — OpenSSL 3.5, AWS-LC, BoringSSL,
+   RustCrypto. Constant-time, hedged signing.
+2. Every primitive is checked against ACVP vectors AND cross-implementation
+   differential tests, never against its own test suite alone.
+3. A verification path may not rest on one implementation's self-attestation.
+   This is the strongest argument for E13 (item 11), and it is evidence, not theory.
+4. ML-DSA side-channel results from 2026 include non-profiled single-trace key
+   recovery and attacks on masked implementations. Signing hardware and library
+   choice are a threat-model row, not a procurement detail.
+
+### 10.9 THE DAILY LOOP AND THE BUNDLE GUARD
+
+Five steps, one builder window:
+1. Founder pastes ONE task bundle, under 100K tokens: task, relevant contracts,
+   failing tests. The ledger goes to the advisor, never into a builder bundle.
+2. Builder returns plan, edits, and battery commands.
+3. Founder approves and runs, then pastes the battery tail back.
+4. Green → builder emits the C17 completion block: gate evidence, status
+   replacement, CR block if a rendered surface changed, PGR row, line arithmetic.
+5. Founder commits by explicit path, runs the cross-check, flips this file.
+
+Positions AFFIRM / DISSENT / VETO are recorded per task in one review row — the
+conclave's isnad, collapsed from six windows into one artifact.
+
+BUNDLE GUARD — mechanical, run before every paste. The builder generates it once
+under a Format D permission request; the founder runs it. Specification to hand over:
+"Write a Python script that assembles a task context bundle from named files;
+REFUSES any path matching merkle.py, security.py, verify.py, provers/, circuits/,
+artifacts/; runs gitleaks over the assembled bundle; aborts on any T3 hit or secret
+hit; prints the refused paths and exits non-zero."
+Dependency request per D104 §2: gitleaks · reason secret scanning of outbound
+bundles and CI · size small. Not installed.
+Until the guard exists the boundary is honour-system, which section 14 forbids.
+OWED BEFORE THE FIRST CLOUD-BUILDER TASK.
+
+### 10.10 VERTEX CREDIT — defensible uses only
+
+$1,000 GenAI App Builder credit, expires Apr 2027. Terms founder-reported, UNVERIFIED.
+Permitted: ASK calibration and eval data on synthetic or public inputs · presenter
+golden-question and multilingual eval generation · frontend copy drafts · load-test
+harness generation.
+Forbidden: T3 source, incident-tainted context, secrets. The T3 boundary and the
+incident both forbid it, regardless of the credit.
+Assignment: queue item 7, the ASK eval pipeline. Use it or lose it.
+
+### 10.11 D95 — ADVISOR INPUT, NOT A DECISION
+
+The choice is no longer blind. RFC 9942 (COSE Receipts) standardises
+verifiable-data-structure profiles, and BOTH a CCF/Merkle profile and an MMR profile
+exist in draft, so either tree can be exposed through one receipt format.
+Advisor recommendation: an RFC 9162-style tree for Certificate Transparency
+ecosystem compatibility, exposed via RFC 9942. MMR's structural append-only remains
+the cheaper test surface (D95 §3: roughly 220 cases become 40).
+FOUNDER-GATED. No AI takes it. Free until the first anchored root, impossible after.
+
+### 10.12 THE ONE THING
+
+Above all else: convert the design into a fact — anchor the first real receipt.
+Zero anchors means the entire post-quantum claim is still a drawing. Item 0, the doc
+pair, is the immediate step. Item 12, the first anchor, is the organizing goal, and
+10.4 is its gate. Everything else — ASK, Bazar, frontend, presenter, KUN — is
+subordinate to putting one permanently verifiable receipt into the world.
+
+## 11 · WHAT THE NEXT SESSION MUST NOT DO
+
+- Skip the final cross-check. Every file: gate → battery → gated commit →
+  cross-check AFTER the commit. Founder's standing order, 2026-11-08, permanent.
+- `git add -A`. In-flight in the tree: STATE.yaml, BLUEPRINT.v2.md, wire_audit.py,
+  package.json, BootSequence.svelte, api.ts. Commit by explicit path only.
+- Commit this HANDOFF while it is partial. Parts 1 and 2 land together.
+- Let the cloud builder read T3 source. The exclusion is MECHANICAL — a working
+  tree where those files do not exist. A deny list alone is not the boundary;
+  documented bypasses exist.
+- Let any AI run a command unapproved. The founder is the only executor.
+- Claim "zero-knowledge" or "post-quantum" for the conservation proof (F22, C2).
+- Claim "permanent" for an unanchored receipt. Zero anchors today.
+- Claim any superlative without its measure, comparator and date (C14, C19).
+- Say "accurate" for an ASK verdict, or imply a receipt proves a payload true (C11).
+- Say "true", "truth" or PROVEN for a CL-2 or CL-3 claim (C18).
+- Type a module count in prose — read plane_count().
+- Put the ledger into RAG. It is pasted WHOLE into the advisor window.
+- Route noorix-coder ↔ noorix-challenger as corroboration — same blob (C13).
+- Clone any voice but the owner's (VOICE_PRESENTER §5A).
+- Break the presenter pipeline. The builder touches only its client module and
+  the H button (VOICE_PRESENTER §14).
+- Re-raise RETIRED findings. Consume a name value as a parameter (C20).
+- Ship in-circuit SHA-256 in halo2 (C7), or pin a vk on halo2_gadgets < 0.5.0
+  without an explicit check (C8).
+- Call an operator-run server a witness (C9). Replicas are replicas.
+- Issue a verdict without a published, versioned threshold set (C10).
+- Enforce a tenant quota with a per-process counter (C12).
+- Accept a second verifier sharing language, author or code with the first (C13).
+- Build a screen without a motion registry entry (C15), or a new feature file
+  importing an open-P0 module (C16 as scoped by D122).
+- Claim completion without the status surface replaced (C17).
+- Push a tag without written permission (R16). Invent an endpoint, column, number
+  or UUID (R8). Paste a diff block — FIND and REPLACE are verbatim (§30.3).
+  Hand-type a D-number (§30.5).
+- Batch-script a T3 file. Hand edits only (D30 item 4).
+- Re-index RAG before the corpus audit is approved and the embedding endpoint is
+  read back from disk.
+- Delete a local model, touch the other projects' containers, or expose Ollama to
+  the network. It stays on loopback.
+
+---
+
+## 12 · RAG STATE
+
+MEASURED 2026-11-13, by ls and sha256sum. This supersedes the inventory in the
+paragraph below, which named only 26 of the 31 files actually present.
+
+- FIVE files are present and were unlisted: BAZAR-AFFILIATE.md,
+  VALIDATOR-ECONOMICS.md, CODE_STANDARD.md, founder_guide.md, README_COLLAB.md.
+- DEFECT, URGENT: the two ECONOMICS documents are in the retrievable set. The
+  presenter's binding law forbids quoting economics figures and routes them to
+  the founder. A corpus that contains them makes that law unenforceable —
+  retrieval can serve the exact figures the presenter may not say. Remove both.
+  Founder decision, owed now.
+- CODE_STANDARD.md is present although the predecessor of this section listed it
+  as a pending founder decision (y/n, after its audit). The decision is unrecorded.
+- HANDOFF.md is in the set, and the knowledge copy is now STALE. Manifest digest
+  adf08c758e4c47950c41c47fe6e3be6629074b6dc671aa90ce8569b20dc9daab; the live file
+  differs. Retrieval will return the retired five-window routing, the old HEAD
+  and the blanket C16. This section declares the handoff NEVER RAG — a policy
+  change from the previous list, and it needs founder confirmation.
+- ACTIONS OWED, in order: (1) remove HANDOFF.md and the two economics documents
+  from the knowledge set; (2) record the CODE_STANDARD decision; (3) regenerate
+  the manifest; (4) re-verify against it; (5) only then consider any re-index.
+  NO RE-INDEX HAS BEEN PERFORMED. Nothing is deleted without a backup first (R3).
+
+CURRENT ON DISK: 31 files at `/home/harmos/harmos-rag-knowledge/`, verified
+2026-11-11. Manifest `/home/harmos/harmos-upload-manifest.sha256`. Settings
+applied and read back at that date: markdown header splitter ON, extensions
+md/txt/json/ts.
+
+CHANGED THIS SESSION: embedding engine moved off sentence-transformers
+all-MiniLM-L6-v2 toward Ollama. `noorix-embed` measured at 1024 dims through the
+relay. The Documents embedding endpoint was `http://172.17.0.1:11435` — the dead
+bridge. Correction to `http://172.28.0.1:11435` ISSUED. Engine value, model name
+and endpoint value are UNVERIFIED — read them back from the UI before any
+re-index. NO RE-INDEX HAS BEEN PERFORMED.
+
+PROPOSED LEAN CORPUS — pending founder approval, three knowledge types:
+- AUTHORITY: the ledger. Whole-paste to the advisor. NEVER RAG.
+- STATE: this handoff. Living, direct paste. NEVER RAG.
+- REFERENCE, the RAG set: WIRE_FORMAT · THREAT_MODEL · ASK_CONTRACT · CONTRACT ·
+  QUALITY_GATE · VOICE_PRESENTER · PQ-VERIFICATION · PARAMETERS · CBOM.json ·
+  CODE_STANDARD (after its audit) · THEME_CONTRACT · motionRegistry.ts ·
+  ZK_AND_PQC_ARCHITECTURE (after the F22 wording check).
+- RETIRE from RAG, replaced by ONE RUNBOOK: BACKEND_TO_FRONTEND ·
+  FRONTEND_TO_BACKEND · COMMAND_PROTOCOL · SESSION_START · RESUME_FORMAT ·
+  MODEL_PROMPTS · MODELS · collab README. QDECK-CONCLAVE is rewritten for two
+  seats. ROADMAP is superseded by section 10.
+- SEPARATE presenter corpus: dossiers, QA banks, voice laws, user guide, theme.
+- FOUNDER-ONLY, never in any corpus: harmos-pitch, VALIDATOR-ECONOMICS,
+  BAZAR-AFFILIATE.
+
+NEVER INTO RAG (carried, binding): the ledger · T3 source · `.env`, `pqc.env`,
+`*.key` · the owner's voice clip (biometric) · the dossiers and QA banks
+(presenter corpus, docs/DOSSIERS/) · in-flight worker files.
+
+Corpus rules restated: nothing enters without its battery · no escaped pipes in
+table cells · patch anchors read from disk · a changed fact gets a dependency
+sweep · refresh the knowledge copy after every corpus change.
+
+---
+
+## 13 · MEASURED CONSTANTS (for the next AI)
+
+- Suite 1,686 passed, 32 warnings, exit=0, bare shell (D124). Coverage UNMEASURED.
+- Tracked files 449. The Section 3 row of 416 is stale.
+- KAT vectors 348,766 B. ML-DSA-87 sig 4,627 B / pk 2,592 B — absolute.
+- SLH-DSA-SHA2-256s sig 29,792 B (D83) — assert the length exactly.
+- `cryptography` 50.0.2: ML-KEM PRESENT, SLH-DSA ABSENT (import-probed).
+- Host OpenSSL 3.0.13: no ML-DSA, no SLH-DSA on CLI paths.
+- manifest.json: post_quantum false plus quarantine note (052e4b6);
+  check_mode UNSAFE (D79 open).
+- Circuit: logrows 17, num_rows 38, scale 8, range ±128 units, inputs and outputs
+  Public. SRS 16,777,476 B, exactly 2.0x the 8,388,608 B artifact cap. vk 263,431 B
+  digest-pinned. pk.key 553,912,075 B, untracked, live code reads it.
+- PQ numbers, classical then quantum: SHA-256 collision 2^128 then 2^85.3 (BHT) ·
+  SHA-384 collision 2^192 then 2^128 · ML-DSA-87 ~2^192 then ~2^128 ·
+  BN254 and Ed25519 BROKEN by Shor. Ed25519 is on no signing path (3 hits, all
+  comments or a DID URL).
+- 18 planes, 14 surfaces — read plane_count(), never type it. 26 route files,
+  32 /v1/ prefixes, 73 tables. Migrations head 0015_retire_revenue_split.
+- Parser counts govern: BLE001 181, E722 0, T201 6 (D71). 56 swallowing handlers,
+  33 in merkle.py — D70 retired as a finding; the narrower rule survives.
+- KUN-PQ target: FRI plus Fiat-Shamir, unconditional in the QROM, SHA-384 inner.
+  Twelve tests are the bar.
+- E-series: E1–E14 defined, 2 run. E1 exit 3 (the Ω/E_res joint shift is real;
+  ψ/φ rescaling is linearised, not a hole). E4 exit 4 INCOMPLETE (masking-vector
+  reuse untested). E14 NOT RUN. Quality, not security (D108).
+- Highest-value unbuilt: E13, the second verifier (D101). Without it, "anyone can
+  verify" is the verified party vouching for itself.
+- PQ-100 ladder 0 of 7. Zero ASK receipts, zero anchors.
+- ABSENT, never cite as existing: `workspace/bin/ws-check`, `tasks/`, `evidence/`,
+  `ABJAD_CHARTER.md`, `SECURITY.md`, `LICENSE`, `CHANGELOG.md`, `emit_vectors.py`.
+
+---
+
+## 14 · THE BOUNDARY
+
+T3 SOURCE — never leaves this machine, no cloud AI reads it:
+`src/harmos/lib/merkle.py` · `src/harmos/core/security.py` ·
+`src/harmos/api/v1/verify.py` · `provers/` · `circuits/` · `artifacts/`.
+Plus every file reachable from signing, verification or canonicalisation
+(D30 item 4). Hand edits only, no batch script, ever.
+
+MECHANICAL EXCLUSION, not honour-system: the cloud builder works in a tree where
+those paths do not exist. Deny rules alone have been bypassed in documented
+cases. If a task needs T3 source, the task STOPS and moves to Screen 3.
+
+SHAREABLE with the advisor: the ledger (whole), this handoff, and the specs —
+WIRE_FORMAT, THREAT_MODEL, contracts, PARAMETERS. Specs are not source.
+
+SECRETS — never into any chat, any corpus, any commit: `.env`, `pqc.env`, `*.key`,
+tokens, the healthcheck UUID, the Stripe webhook secret, the JWT signing secret.
+Anything that ever entered a cloud transcript is burned.
+
+EXECUTION: the founder is the only executor. Approve before every command.
+Commit by explicit path. Cross-check after every commit.
+
+---
+
+## 15 · INFRASTRUCTURE — standing map
+
+REPO `/data/Omen/AI_Projects/Harmos AI`, branch `stage1-real-pqc`.
+harmos-backend/ (FastAPI, SQLite WAL) · harmos-frontend-v2/ (Svelte 5, Vite 6,
+TS 5.7) · harmos-presenter/ (33 files) · harmos-pitch/ (founder-only).
+
+WEBUI: container `open-webui`, image ghcr.io/open-webui/open-webui:main, host
+:3000 → container :8080, volume `open-webui` → /app/backend/data, network
+`noorix-webui` (172.28.0.0/16, gateway 172.28.0.1), restart unless-stopped.
+LAN address http://192.168.18.114:3000.
+
+OLLAMA: host service on 127.0.0.1:11434, v0.40.15. 17 tags, 12 distinct blobs.
+Loopback only — never exposed.
+
+RELAYS: `ollama-relay` (172.17.0.1:11435, the original, untouched) ·
+`ollama-relay-webui` (172.28.0.1:11435 → 127.0.0.1:11434, added 2026-11-13, host
+network, restart unless-stopped). WebUI uses the second.
+
+GATEWAY: noorix-gateway, `/data/Omen/AI_Projects/noorix-gateway/services/shim.py`,
+172.28.0.1:8200, client-key gated. Kept.
+
+DO NOT TOUCH — other projects on this box: astraea_core, covenant_engine,
+vision_verify, realtime_mesh, vanish_engine, ourchemistry_redis,
+ourchemistry_postgres, searxng.
+
+BACKUPS: `~/open-webui-inspect.json`, `~/open-webui.env` (chmod 600),
+`~/harmos-setup/*.modelfile` (12 files).
+
+HARDWARE: 2x RTX 3090, 24576 MiB each. 60 GiB RAM. Root 1.8T with 1.3T free,
+/data 1.8T with 1.6T free.
+
+CRONS: anchor 20 5 * * *, alarm 17 * * *, replica 25 5 * * * PKT.
+WORKERS: uvicorn on 8001, 8003, 8005, 8007 — the per-process rate-limit defect
+that C12 blocks the Bazar API on.
