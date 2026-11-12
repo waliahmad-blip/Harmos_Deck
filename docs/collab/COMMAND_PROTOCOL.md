@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # COMMAND PROTOCOL
 
 Four formats. A command outside them is a defect in the AI's output.

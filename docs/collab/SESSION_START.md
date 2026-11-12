@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # SESSION START — run all four, paste all output
 
 Every session begins here. No AI may write code before these four outputs are on

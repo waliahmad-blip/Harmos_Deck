@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # MODEL ASSIGNMENT
 
 Verified 2026-11-08. Prices per 1M tokens (in/out).

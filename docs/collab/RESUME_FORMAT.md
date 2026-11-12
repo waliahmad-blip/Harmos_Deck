@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # RESUME FORMAT — the three layers
 
 The resume protocol. Layer 1 (write-ahead state) and Layer 2 (the RESUME block)

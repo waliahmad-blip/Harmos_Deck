@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # ROADMAP — the four gates, the fifth surface, and the order of building
 
 | | |

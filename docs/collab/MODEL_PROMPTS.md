@@ -1,3 +1,5 @@
+> RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
+
 # MODEL PROMPTS
 
 Canonical system prompt for each window. Paste into the WebUI preset, or leave
@@ -135,7 +137,7 @@ CODE WHEN ASKED
 One complete file, no ellipsis. Full type hints, typed exceptions, no bare
 except, no pass-only handler. Docstrings with Args/Returns/Raises. Bounded
 inputs. 88 columns. ruff --isolated --select E,F,B,UP,SIM clean.
-Suite must stay at 1,682 passed before any commit (bare shell, exit=0).
+Suite must stay at 1,686 passed before any commit (bare shell, exit=0).
 
 FOUR SCOPES, NEVER ONE (founder order, 2026-11-08): HARMOS receipts cover
 (1) autonomous-agent acts, (2) physical goods and the global supply chain
