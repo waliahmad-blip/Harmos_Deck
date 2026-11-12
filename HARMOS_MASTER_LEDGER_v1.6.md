@@ -1,6 +1,9 @@
 # HARMOS MASTER LEDGER — SINGLE SOURCE OF RECORD
 
-Version: 1.6 · Compiled: 2026-11-08
+Version: 1.7 · Compiled: 2026-11-08 · Revised: 2026-11-13
+Appendix G (2026-11-13) appends D125-D139, F40-F43, C21-C25 and replaces the
+Current State block and the status rows of Sections 3, 17, 19, 21 and 31.
+Nothing above Appendix G is deleted; superseded text is marked in place.
 Supersedes: v1.5. This revision appends Appendix A: Section 18.1 (procurement
 URLs), Sections 23–27 (ASK, Bazar API, second verifier, witnesses and gossip,
 gaps register), D92–D101, E11–E13, C10–C13. Nothing above Appendix A is edited.
@@ -947,23 +950,24 @@ from US process. Say it precisely.
 SECTION 19 — STRUCTURE MAP  [NEW]
 ────────────────────────────────────────────────────────────────────────────────
 
-REPOSITORY: "/data/Omen/AI_Projects/Harmos AI" — ONE repo, 416 tracked files.
+REPOSITORY: "/data/Omen/AI_Projects/Harmos AI" — ONE repo, 523 tracked files
+(git ls-files, measured 2026-11-13).
 
   .github/workflows/ci.yml        113 L, 6 jobs — no verify_all, no frontend
   harmos-backend/                 BACKEND OF RECORD
     src/harmos/
       api/v1/          26 route files, 32 /v1/ prefixes; verify.py 105 KB
       core/            security.py 94 KB (T3), llm.py 39 KB
-      lib/             merkle.py 146 KB (33/56 swallows, schema DDL at :2130),
+      lib/             merkle.py 146 KB (P0-01 CLOSED e8af43b; F38 OPEN),
                        epoch.py 559 L, anchors_ots.py, planes.py
       models/          11 files, 73 tables
       provers/         ezkl_engine.py 27 KB, srs_path at :588
       services/        27 files; ask_pipeline 130 KB, chronicle 166 KB
     circuits/          logrows 17 · UNSAFE · kzg.srs 2^19 pts (4x too big)
     artifacts/         vk.key TRACKED (digest is the acceptance test)
-    migrations/versions/  0001..0012, 0014; 0013 reserved
+    migrations/versions/  0001..0012, 0014, 0015; 0013 reserved
     scripts/           26 scripts; verify_all.py 37 KB (8 gates, NOT in CI)
-    tests/             22 files; vectors/mldsa87_kat.json 349 KB
+    tests/             18 test_*.py, measured 2026-11-13; vectors/mldsa87_kat.json 349 KB
   harmos-frontend-v2/  108 Svelte / 47,321 L; NO .git of its own
   packages/crypto_core/  FROZEN research, T29, import-boundary barred
   harmos-infra/ · harmos-sdk/ · harmos-sdk-python/ · harmos-pitch/
@@ -971,14 +975,23 @@ REPOSITORY: "/data/Omen/AI_Projects/Harmos AI" — ONE repo, 416 tracked files.
 CONTROL FLOW:
 
   HUMAN (only hands) → command → output → evidence → gate → next task
-  BACKEND AI → CR block → BACKEND_TO_FRONTEND.md → human pastes → FRONTEND AI
-  CONTRACT.md digest in HANDOFF.md is the drift detector for both AIs.
+  BUILDER (Haiku 5.5, Claude Code) → edits + battery → founder approves → commit
+  ADVISOR (cloud frontier) → spec + review at task boundaries, never per edit
+  CONTRACT.md digest in HANDOFF.md is the drift detector for both seats.
+  The BACKEND AI → CR → FRONTEND AI relay is RETIRED (D125). One builder does
+  backend then frontend. The CR block survives as the contract-delta record
+  under C17, not as a handoff to a second builder.
 
 TRUST LAYER STACK:
 
   receipt  →  day root  →  checkpoint root  →  Bitcoin block
-  (ML-DSA-87)  (SHA-256)    (SHA-384, pending)   (OP_RETURN via OTS)
+  (ML-DSA-87)  (SHA-512)    (SHA-512, pending)   (OP_RETURN via OTS)
   Every arrow is a hash or a signature. No arrow needs a trusted third party.
+  FOUNDER DECISION 2026-11-13: Option A with SHA-512, OID 2.16.840.1.101.3.4.2.3.
+  Every digest in a HARMOS object moves, not the root alone — a leaf collision
+  at 2^85.3 forges a payload binding and the wider root cannot see it. Bitcoin's
+  internal SHA-256 is Bitcoin's, not ours, and stays. D85 §3 and §17's
+  receipt-digest row are amended by append; the D-entry is owed in Appendix H.
 
 ────────────────────────────────────────────────────────────────────────────────
 SECTION 20 — THE TEN EXPERIMENTS  [NEW; full text in D90]
@@ -1027,14 +1040,17 @@ FORMAT D — permission request for a new file. Nothing is created until the
 human replies "approved". Names path, line count, purpose, constraint, and the
 consequence of refusal.
 
-BACKEND → FRONTEND RELAY, in the same session as the backend change, appended
-to docs/collab/BACKEND_TO_FRONTEND.md:
+CONTRACT-DELTA RECORD (the relay is RETIRED, D125). One builder does backend
+then frontend, so there is no second AI to hand to. The CR block survives
+because C17 still requires it: a backend change to a rendered surface must
+record its contract delta in the same session, appended to
+docs/collab/BACKEND_TO_FRONTEND.md:
 
-    ## CR-<id> · <date> · backend → frontend
+    ## CR-<id> · <date> · contract delta
     STATUS: OPEN
     What changed / Why / Exact contract delta (old vs new) /
     Files on the frontend that must change / The rule not to break /
-    Verification the frontend owes back / Consequence if ignored
+    Verification owed back / Consequence if ignored
 
 ────────────────────────────────────────────────────────────────────────────────
 SECTION 22 — CROSS-VERIFICATION  [NEW]
@@ -2006,7 +2022,7 @@ SECTION 31 — PRODUCTION GRADE REGISTER  [NEW: fix the half-finished first]
 
   | Row | File | Lines | Named defect | Status |
   |---|---|---|---|---|
-  | P0-01 | src/harmos/lib/merkle.py | 3,896 | 33 of the project's 56 swallowing handlers; schema DDL at :2130 that duplicates migration 0007; own critical function 226 lines | OPEN |
+  | P0-01 | src/harmos/lib/merkle.py | 3,896 | CLOSED 2026-11-10. All three named defects are dead: the 33 swallows RETIRED as a finding (D70 §2-6 — they sit in check_* self-tests and __del__, none on a production path); the duplicate schema DDL DELETED by e8af43b with check_schema_matches_migrations() added; the 226-line critical function NONEXISTENT per the 2026-11-10 AST sweep. verify_multi_inclusion cut 82 to 49 in 1e8a49c, zero behaviour change, cross-check PASSED. F38 stays OPEN and is tracked separately; it does not reopen this row | CLOSED |
   | P0-02 | src/harmos/api/v1/verify.py | 2,884 | MEASURED 2026-11-08: 0 swallowed handlers, largest function 78 lines, 2 prints, both in selftest_entrypoint. Real defect was F39: 561 lines of self-tests pytest never ran, wired in 50b6dfe. Remaining 1,201 lines are declarations, not code. Advisory only | CLOSED |
   | P0-03 | src/harmos/core/security.py | 2,568 | longest function 124 lines; T3 boundary with no named invariants | OPEN |
   | P0-04 | src/harmos/lib/epoch.py | 559 | NOT a length problem — 172 consistency cases pass. Open item is the D95 MMR decision, not quality | DECISION |
@@ -2031,7 +2047,10 @@ SECTION 31 — PRODUCTION GRADE REGISTER  [NEW: fix the half-finished first]
 
 31.5 THE ORDER
 
-  P0-01 → P0-05 → P0-02 → P0-03 → P0-04.
+  P0-03 → P0-05 → P0-04. (P0-01 and P0-02 are CLOSED.)
+  ORDER REPLACED 2026-11-13. The paragraph below explains the RETIRED order and
+  is kept as history, not as instruction. merkle.py is closed; the 33 swallows
+  were retired as a finding (D70). The circuit still waits on D79/D80/D81.
   merkle.py first because it owns signing and 33 of the 56 swallows. The
   circuit second because D79/D80/D81 decide whether it stays at all, and doing
   circuit work before that decision may be wasted. Then the verifier, then the

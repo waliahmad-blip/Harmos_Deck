@@ -21,7 +21,7 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3bcc812` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 3bcc812, 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Appendix A–G · D1–D139 · C1–C25 · E1–E14 · F1–F43. Appendix G landed 2026-11-13 (D125–D139, F40–F43, C21–C25). Frontmatter still reads 1.6; the bump to 1.7 is Part 4E. Line count: read from disk (C25) |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–G · D1–D139 · C1–C25 · E1–E14 · F1–F43. Relay retired in §19/§21, P0-01 CLOSED in §31, trust stack SHA-512. Appendix H owed. Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | 0 of 7 (D120) — published as measured |
 | Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
@@ -48,9 +48,10 @@ just the four items above. Git history may hold the retired credential.
 | 2 | ADVISOR | cloud frontier (this chat) | design, specs, review, complex maths (KUN, PQ, bounds). NO code edits | none on the repo | ledger WHOLE + handoff + specs | never receives T3 source |
 | 3 | LOCAL | one local model, only if needed | T3 crypto edits only | hand edits | none | opens only for a T3 task; idle otherwise |
 
-Harness: Claude Code, chosen over Hermes Agent on a live comparison (2026-11-13).
-SETUP PENDING — not installed, not wired. Permission mode: ask before every
-command. The founder is the only executor and commits by explicit path.
+Harness: Claude Code 2.1.323, INSTALLED at ~/.npm-global/bin/claude (npm global
+prefix moved to $HOME/.npm-global after EACCES). NOT WIRED — no endpoint, no
+permission mode set. C21 still bars the first cloud task until the T3-excluded
+worktree and the bundle guard exist. The founder is the only executor.
 Backup builder: escalate one hard task to Sonnet 5.5 (same platform); GPT-6 Luna
 is the same-price alternative. Keep every builder prompt under 100K tokens
 (Haiku 5.5 price cliff).
@@ -158,6 +159,30 @@ here is claimed as a gated repo task.
   larger tree. The lean-corpus plan is drafted, pending founder approval.
 
 ---
+
+### 7.1 SESSION DELTA — later 2026-11-13, measured
+
+- WebUI presets PURGED: 11 rows to 0. Four carried live retired-workflow prompts
+  (BACKEND 18,725 chars, DOCS 8,553, FRONTEND 4,973, T3-FAST 2,411 = 34,662).
+  DB backed up first. The corpus wipe alone had not touched them.
+- `.fix_presets.py` REMOVED. It read MODEL_PROMPTS.md and republished the four
+  retired blocks as presets plus a Muse Ember persona. Muse Ember was absent
+  from the model table, so it never ran. It is NOT the .fix_backups producer —
+  falsified by grep: no shutil, no backup, no docker call. F40 stays UNKNOWN.
+- MODELS: noorix-code-fallback and noorix-harmos-32b-coder deleted, same blob
+  340562ab9d96: 23 GB disk and 28 GB VRAM freed. 17 tags to 15.
+- gpt-oss:120b PULLED. Adopted as local T3 reviewer on C13 lineage grounds: the
+  T3 coder is Qwen lineage, so a Qwen reviewer shares its assumptions. Fit is
+  documented on dual-3090-class hardware; Nemotron's stated optimal hardware is
+  eight times this box.
+- CLAUDE CODE INSTALLED: 2.1.323. Not wired.
+- FOUNDER DECISION: SHA-512, Option A. Every digest in a HARMOS object moves,
+  not the root alone — a leaf collision at 2^85.3 forges a payload binding and
+  a wider root cannot see it. OID 2.16.840.1.101.3.4.2.3. Bitcoin's internal
+  SHA-256 stays. D85 §3 and §17's receipt-digest row are amended by append;
+  the D-entry is owed in Appendix H.
+- LEDGER now Version 1.7. Stale worktree pruned.
+- STILL GATED: C21. Claude Code being installed does not lift it.
 
 ## 8 · NEXT SINGLE ACTION
 
@@ -499,6 +524,43 @@ Zero anchors means the entire post-quantum claim is still a drawing. Item 0, the
 pair, is the immediate step. Item 12, the first anchor, is the organizing goal, and
 10.4 is its gate. Everything else — ASK, Bazar, frontend, presenter, KUN — is
 subordinate to putting one permanently verifiable receipt into the world.
+
+### 10.13 INDEPENDENT RE-REVIEW QUEUE — closed is not reviewed
+
+CLOSED means a test passes. It does not mean a second intelligence read the file.
+Every row below was written or closed by one author and never independently
+reviewed. Routing is by boundary, not by convenience.
+
+T3 — LOCAL REVIEWER ONLY (gpt-oss-120b, different lineage per C13). Never cloud:
+
+| File | Why it is on this list |
+|---|---|
+| src/harmos/lib/merkle.py | P0-01 CLOSED but F38 OPEN; 33 SHA-256 sites; owns signing |
+| src/harmos/core/security.py | P0-03 OPEN; never measured; no named invariants |
+| src/harmos/api/v1/verify.py | P0-02 CLOSED advisory; 24 self-tests wired by F39, never externally read |
+| src/harmos/lib/epoch.py | 172 consistency + 48 differential cases; 3 SHA-256 sites; D95 open |
+| src/harmos/lib/anchors_ots.py | permanence path; never independently reviewed |
+| src/harmos/provers/ezkl_engine.py | P0-05 OPEN; reads pk.key at :71; no provenance (D102) |
+| circuits/ and artifacts/ | P0-05; check_mode UNSAFE; the vk digest is the acceptance test |
+| src/harmos/services/citadel_service.py | key custody and rotation; reachable from signing |
+| src/harmos/services/chronicle_service.py | 4,142 lines; seals receipts; reachable from signing |
+
+NON-T3 — the cloud advisor may review these now:
+
+| Item | Why |
+|---|---|
+| B-4 backend diff 450bdb6 | migration 0015 plus models, schemas, service, agent; 4 tests only |
+| admin credential 8ba6d18 | argon2id fail-closed; rotation proven by one login |
+| presenter chunking.py and settings.py | own battery only; no second reader |
+| ask_pipeline, ask_evidence, ask_verdict | IN BUILD; classify T3 adjacency before review |
+| frontend B-4 half and the ghost screens | owes CR-0002; D115 unresolved |
+
+WHAT EACH REVIEW MUST PRODUCE, or it is not a review: named invariants · defects
+with file and line · one regression test per defect that FAILS if the defect
+returns (§31.4) · a replaced row, not a verbal pass.
+
+TRIGGER: T3 rows open when gpt-oss-120b passes one real review task. Non-T3 rows
+are open now. P0-01's post-commit cross-check after 1e8a49c is still founder-confirm.
 
 ## 11 · WHAT THE NEXT SESSION MUST NOT DO
 
