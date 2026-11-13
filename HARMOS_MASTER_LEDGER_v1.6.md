@@ -3186,6 +3186,86 @@ not the file: it may be stale and its whitespace may be normalized. Two
 anchors failed this way on 2026-11-13 (F44).
 
 END OF APPENDIX H — COMPLETE. D140-D143, F44, C26.
+
+================================================================================
+APPENDIX I — ADDED 2026-11-13, later session. Appended to v1.7. Nothing above
+edited. This appendix records the harness wiring, the privacy decision, the
+builder-boundary defect, and the cancellation of duplicate documentation surfaces.
+================================================================================
+
+DECISION ENTRY D144 (2026-11-13) — RUNBOOK AND REVIEW CANCELLED AS DUPLICATE SURFACES.
+1. D128 §9's "replaced by one RUNBOOK" is amended: no RUNBOOK.md is created.
+   docs/collab/HANDOFF.md is the runbook.
+2. D126 §7's review-row home is discharged by reuse: review positions ride the
+   CR block in docs/collab/BACKEND_TO_FRONTEND.md and ledger decision entries.
+   No REVIEW.md is created.
+3. The nine retired workflow docs are banner-retired, not deleted. They point to
+   HANDOFF + Appendix G/H/I.
+4. Reason: a fourth summary surface would drift. If a future audit requires a
+   separate artifact, create it then under Format D.
+
+DECISION ENTRY D145 (2026-11-13) — CLAUDE CODE WIRED THROUGH OPENROUTER; PRIVACY STATE MUST BE READ BACK.
+1. Claude Code 2.1.323 installed at ~/.npm-global/bin/claude. npm global prefix
+   moved to $HOME/.npm-global after EACCES.
+2. Verified working route: ANTHROPIC_BASE_URL=https://openrouter.ai/api,
+   ANTHROPIC_AUTH_TOKEN=OpenRouter key, ANTHROPIC_API_KEY explicitly empty.
+   Model classes pinned to ~anthropic/claude-haiku-latest;
+   CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY=1. No key is recorded here.
+3. The [1m] suffix warning is cosmetic; the request returned OK. Haiku's price
+   cliff remains 100K tokens: one task per session, bundles under 100K.
+4. FOUNDER PRIVACY DECISION: OpenRouter ZDR/guardrail initially excluded all
+   endpoints. The founder relaxed the privacy setting enough to route. Exact
+   toggle not captured: UNVERIFIED whether ZDR remains enforced with Safety
+   Retention allowed, or the Anthropic ZDR scope was disabled. Owed: read back
+   OpenRouter privacy settings and record the exact state.
+5. OpenRouter guarantees Claude Code only against the Anthropic first-party
+   provider; pinning Anthropic 1P is owed to make routing deterministic.
+6. T3 source, secrets, and incident-tainted context never go to this route.
+   C21/C22 govern.
+
+DECISION ENTRY D146 (2026-11-13) — BUILDER CONTEXT MUST BE A SANITIZED INDEPENDENT SNAPSHOT.
+1. Sparse-checkout worktree rejected. It shares the main object store;
+   git show/cat-file can recover excluded T3 blobs. Read/Edit/Write deny rules
+   are not a boundary; Bash deny is imperfect.
+2. Required builder: fresh git init --template=, own object database,
+   allowed-blob export only, no shared objects/alternates/remotes, no inherited
+   git environment, hooks/signing disabled, symlink checks, object-DB scan,
+   import closure, Bash/network denied, absolute main-repo deny.
+3. gitleaks is MISSING. Bundle-guard acceptance is blocked until it is
+   installed/approved.
+4. C21 lifts only after the sanitized repo checks pass and the bundle guard
+   rejects a T3 path with a non-zero exit.
+
+DECISION ENTRY D147 (2026-11-13) — THREE MORE ADVISOR ERRORS, RECORDED.
+1. Wrong Claude Code env-var names asserted from memory; the official schema
+   uses ANTHROPIC_DEFAULT_*_MODEL and an explicitly empty ANTHROPIC_API_KEY.
+2. An env-file fix block sourced empty values and wrote them back, causing
+   fallback to Anthropic. Guarded capture was added.
+3. VERIFY greps matched withdrawal quotes twice; checks must anchor to row
+   prefixes or exact markers, not prose phrases quoted inside withdrawals.
+4. Pattern unchanged: claim before measurement. C25/C26 remain the fix.
+
+VERIFIED STATUS, 2026-11-13 — WEBUI RAG READINESS.
+The WebUI config table is key-value, not a single JSON blob. Measured:
+rag.embedding_engine=ollama, rag.embedding_model=noorix-embed:latest,
+rag.ollama.base_url=http://172.28.0.1:11435. Allowed extensions: md, txt, json,
+ts. Thirteen corpus files are staged and the manifest has thirteen entries.
+Presets are zero. RAG remains empty until upload. rag.file.max_count=5 blocks a
+13-file upload until raised or batched.
+
+F45 (2026-11-13) — SPARSE-CHECKOUT IS NOT A SECURITY BOUNDARY. OPEN.
+A linked worktree with sparse-checkout excludes files from disk but not from the
+shared object store. `git show HEAD:<T3 path>` resolves. Severity HIGH if used
+as the C21 boundary. Disposition: D146 requires a sanitized independent
+snapshot. The defect was found before exposure.
+
+C27 A cloud-builder context is a sanitized independent snapshot, not a linked
+worktree or deny list. It must have no shared object store, alternates, remotes,
+or inherited git environment; T3 must be absent on disk and in the object
+database; Bash and network tools are denied; import closure and secret scans
+fail closed.
+
+END OF APPENDIX I — COMPLETE. D144-D147, F45, C27.
 ================================================================================
 END OF LEDGER v1.6
 ================================================================================
