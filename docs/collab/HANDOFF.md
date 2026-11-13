@@ -21,7 +21,7 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3bcc812` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 3bcc812, 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–G · D1–D139 · C1–C25 · E1–E14 · F1–F43. Relay retired in §19/§21, P0-01 CLOSED in §31, trust stack SHA-512. Appendix H owed. Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–H · D1–D143 · C1–C26 · E1–E14 · F1–F44. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140). Appendix I pending. Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
 | Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | 0 of 7 (D120) — published as measured |
 | Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
@@ -197,27 +197,34 @@ F40–F43, C21–C25), then D69 downward, then Sections 17–22, then Appendix A
 register. Appendix G IS the two-seat workflow; skipping it loads the retired
 five-window relay.
 
-APPENDIX G HAS LANDED (2026-11-13). The ledger's Current State block is now
-current and agrees with this file. The ledger BODY still carries stale status
-rows: Section 3 (tracked 416, migrations 0014, suite 1655), Section 17
-(transport and session rows), Section 19 (control flow, 416), Section 21 (the
-BACKEND to FRONTEND relay), Section 27 (gap register), Section 31 (PGR, P0-01
-still OPEN). Parts 4B–4D replace those. Until they do, the Current State block
-and Appendix G govern over any body row they contradict.
+APPENDICES G AND H HAVE LANDED (2026-11-13). The ledger body is now current:
+Section 3 (523 tracked, migrations 0015, suite 1,686, 21 test files), Section 17
+(hash rows and transport), Section 19 (two seats, SHA-512 trust stack), Section 21
+(contract-delta record, relay retired) and Section 31 (P0-01 CLOSED, order
+P0-03 first) were all replaced. The five-window relay no longer appears anywhere.
 
-Complete the LEDGER half of this rewrite: Part 3 (the v1.7 appendix carrying the
-workflow, fleet, corpus, harness and infrastructure decisions) and Part 4 (the
-Current State, PGR and gap-register replacements, plus the §19/§21 amendments,
-each delivered in the four-part format of §30.3).
+SHA-512 IS BINDING (D140, Option A): every digest in a HARMOS object moves, not
+the root alone. D85 §3's root-only wording is withdrawn. Bitcoin's internal
+SHA-256 stays. D95 and D83 form remain founder-gated and must be answered in the
+same format freeze.
 
-Until that appendix lands, the ledger WINS: the old five-window relay in §19 and
-§21 remains the law, and the triad mapping in section 4 above is PROPOSED only.
+The doc rewrite is COMPLETE except Appendix I, which records what was decided
+after H: RUNBOOK/REVIEW cancellation, the OpenRouter wiring, the ZDR relaxation,
+the sparse-checkout boundary defect, and gitleaks still missing.
 
 Immediately after, in order:
 1. Incident residue closure (section 1) — before any new backend feature.
-2. Claude Code setup for Screen 1 (ask-before-acting, mechanical T3 exclusion).
+2. The two remaining C21 gates: a SANITIZED builder repo and the bundle guard.
+   Claude Code 2.1.323 is installed and wired to OpenRouter; installation is no
+   longer the blocker.
 3. The backend queue (Part 2, section 10). Backend first, then frontend, same
    two seats.
+
+C21 BOUNDARY DEFECT, found 2026-11-13 before any exposure: git sparse-checkout is
+NOT a security boundary. Excluded files remain in the shared object store, so
+`git show HEAD:<T3 path>` still resolves from a linked worktree. The builder tree
+must be an independent sanitized snapshot — no shared objects, no remote, no
+alternates, Bash denied — not a worktree with a deny list.
 ---
 
 ## 9 · BLOCKED ON — founder decisions; no AI takes them
@@ -245,13 +252,14 @@ CARRIED (ledger §31, D123 class b):
   (sovereigns govern, validators settle) — confirm.
 
 NEW THIS SESSION (2026-11-13):
-- Harness confirmation: Claude Code recommended over Hermes Agent on a live
-  comparison. Setup NOT started. Founder confirms before install.
+- Harness: RESOLVED. Claude Code 2.1.323 installed at ~/.npm-global/bin/claude and
+  wired to OpenRouter (Haiku, ask-before-acting). Remaining: the two C21 gates.
 - Advisor seat identity: this chat, or a dedicated maths window (Gemini 4 Argon
   via the Vertex credit, or Opus 5.5). Screen minimum governs; not opened.
-- Local instrument upgrade: Qwen3-Coder-Next-80B-A3B as T3 coder, or keep
-  noorix-coder. NOT taken. No model deleted without a founder decision.
-- Aegis disposition: optional review instrument, or fully retired to the battery.
+- Local instrument: RESOLVED by D141. gpt-oss:120b pulled as the T3 REVIEWER on
+  C13 lineage grounds; noorix-coder stays the author. Nemotron declined for this
+  seat. code-fallback and harmos-32b-coder retired. STILL OPEN: aegis:40b keep or
+  retire, and the gpt-oss smoke test that earns it the seat.
 - Lean corpus: approve the KEEP / RETIRE list in section 12 before any re-index.
 - Triad mapping (section 4): PROPOSED. Becomes binding only on the Part 3 appendix.
 - Incident residue: the two pre-rotation DB backups — delete or encrypt.
@@ -275,7 +283,7 @@ sequence. The permission is recorded, the order is the founder's.
 |---|---|---|---|
 | 0 | Finish this doc pair: Part 3 ledger appendix, Part 4 status replacements | advisor + founder | ledger wins until amended; the old relay is law until the appendix lands |
 | 1 | Incident residue: Stripe env-slot and rotation · DEBUG check · backup decision · JWT signing-secret rotation · git-history scrub · secret scanning in CI | founder + Screen 1 | before any new backend feature |
-| 2 | Claude Code setup: install, wire Haiku 5.5, ask-before-acting, mechanical T3 exclusion, working branch | founder | one builder window; no T3 file present in its tree |
+| 2 | C21 gates: sanitized builder repo (no shared objects, Bash denied) + bundle guard + gitleaks. Claude Code installed and wired | founder | install DONE; no T3 file reachable on disk OR through git objects |
 | 3 | P0-03 security.py named invariants | Screen 3, hand edits | regression test per §31.4; C16 lifts only when P0-03 and P0-05 both close |
 | 4 | P0-05 circuit disposition: D79 / D80 / D81, plus D102 pk.key provenance and move | founder decides, Screen 3 executes | vk digest re-pinned or scope recorded |
 | 5 | F38 KeyFingerprint 16-hex vs 64-hex | Screen 3, hand edits | the two failing self-tests pass |
