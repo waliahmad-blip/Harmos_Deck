@@ -159,12 +159,12 @@ hears an untested tongue.
 
 | Tier | Loader | Sources (repo paths) |
 |---|---|---|
-| project facts | `load_ledger.py` | `HARMOS_MASTER_LEDGER_v1.6.md` — section-aware chunks per the header splitter (whole-ledger pasting stays for the DOCS window; the presenter chunks by §-section) |
-| project facts | `load_blueprint.py` | `docs/BLUEPRINT.v2.md` |
+| project facts | `load_ledger.py` | `HARMOS_MASTER_LEDGER_v1.6.md` — section-aware chunks per the header splitter; the presenter chunks by §-section. Whole-ledger pasting is retired. |
+| project facts | `load_handoff.py` | `docs/collab/HANDOFF.md` — current queue and boundary |
 | project facts | `load_deck.py` | `harmos-pitch/` deck sources (slides — slide-aware chunker) |
 | project facts | `load_audit.py` | `harmos-backend/docs/AUDIT.md`, `THREAT_MODEL.md`, `docs/DECISIONS/` (PROOF-SYSTEM, KUN-CONSTRAINT-SYSTEM, PQ-VERIFICATION) |
 | market & competitors | `load_competitors.py` | ledger §10 funded slices + public sources, dated; never a competitor's internals as fact |
-| technical depth | `load_tech_notes.py` | `WIRE_FORMAT.md`, `CBOM.json`, `docs/collab/CONTRACT.md`, `ASK_CONTRACT.md`, `QUALITY_GATE.md`, `MODELS.md`, `MODEL_PROMPTS.md`, `HANDOFF.md`, `RESUME_FORMAT.md` |
+| technical depth | `load_tech_notes.py` | `WIRE_FORMAT.md`, `CBOM.json`, `docs/collab/CONTRACT.md`, `ASK_CONTRACT.md`, `QUALITY_GATE.md`, `THREAT_MODEL.md`, `docs/DECISIONS/PQ-VERIFICATION.md`, `docs/ZK_AND_PQC_ARCHITECTURE.md`, `PARAMETERS.md` |
 | approved answers | `load_approved_answers.py` | `docs/DOSSIERS/wali-ahmad.md`, `docs/DOSSIERS/noorish-sabah.md` (received 2026-11-08) + the top 15–20 investor Q&As — Q&As still pending |
 | banned claims | hard filter on the ANSWER | §8 below — not a corpus tier, a guard |
 

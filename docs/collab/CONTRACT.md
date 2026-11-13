@@ -209,9 +209,9 @@ Known and binding from existing files: Svelte 5, Vite 6, TypeScript 5.7,
 
 ## 12. Drift detection
 
-`docs/collab/SESSION_START.md` computes `sha256sum CONTRACT.md` and compares it
-to the digest recorded in `HANDOFF.md`. A mismatch means one side changed the
-boundary without a CR. Stop and report.
+`docs/collab/HANDOFF.md` records the CONTRACT digest. Recompute
+`sha256sum docs/collab/CONTRACT.md` and compare. A mismatch means one side
+changed the boundary without a CR. Stop and report.
 
 ---
 

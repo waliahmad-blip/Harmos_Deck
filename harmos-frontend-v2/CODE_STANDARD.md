@@ -74,7 +74,7 @@ after each. No scope bleed into later phases.
 | 10 | Focus overlay | Blur-in, bracket draw, inline result cards, deep actions |
 | 11 | Auth page | Login, MFA wizard, sessions, API keys, elevate |
 | 12 | Studio page | Agent CRUD, templates, execute, benchmarks, SDK export |
-| 13 | Chronicle Explorer | DAG canvas, inclusion proofs, zkML, anchors, channels |
+| 13 | Chronicle Explorer | DAG canvas, inclusion proofs, verifiable ML, anchors, channels |
 | 14 | Realtime layer | 5-channel WS manager, backoff, degradation ladder |
 | 15 | A+ craft layer | States, provenance, keyboard, a11y pass, sound design hook |
 | 16 | Bug fixes | Known bug sweep, rename sweep, dead-code wiring |

@@ -1,10 +1,16 @@
 # HARMOS Wire Format
 
+> STATUS 2026-11-13: This is specification version 1, normative for existing
+> `format_version = 1` objects. D140 requires SHA-512 for every digest in a new
+> HARMOS object. D95 resolves tree semantics to RFC 6962 for all three trees
+> (D149). Version 2 is pending D83 and the SHA-512 format freeze. Do not
+> implement new receipts from this v1 document.
+
 | | |
 |---|---|
 | Document | `harmos-backend/docs/WIRE_FORMAT.md` |
 | Specification version | 1 (applies to `format_version` = 1) |
-| Status | DRAFT. Not frozen. Freezes at a signed tag before the first checkpoint root is anchored. |
+| Status | DRAFT v1. Not frozen. v2 pending D83/SHA-512 freeze; freezes at a signed tag before the first checkpoint root is anchored. |
 | Date | 2026-11-04 |
 | Log state at date | Zero receipts. Zero anchored checkpoints. Nothing published. |
 

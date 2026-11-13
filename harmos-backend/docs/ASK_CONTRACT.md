@@ -1,5 +1,10 @@
 # ASK CONTRACT v1
 
+> STATUS 2026-11-13: v1 SHA-256 fields are legacy. D140 requires SHA-512 for
+> every digest in a new truth receipt. D95 resolves tree semantics to RFC 6962
+> (D149). v2 field names and OIDs are pending the same format freeze as
+> WIRE_FORMAT. Do not implement new truth receipts from the v1 SHA-256 fields.
+
 Status: IN BUILD. Threshold set `ask-v1`. Supersedes nothing.
 Ledger: Section 23, 23.1, 23.2; D98, C10, C11.
 Interface: `docs/collab/CONTRACT.md` §7.

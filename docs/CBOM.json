@@ -14,7 +14,7 @@
     "properties": [
       {
         "name": "harmos:pqPosture",
-        "value": "The receipt loop is post-quantum: ML-DSA-87 signatures, hash-only permanence through Bitcoin, no discrete-log assumption on any receipt path."
+        "value": "The receipt loop carries no discrete-log assumption: ML-DSA-87 signatures and hash-only permanence through Bitcoin. Full post-quantum status requires SHA-512 (D140, unbuilt) and the SLH-DSA second family (D83, open); at v1 SHA-256 the collision bound is ~2^85.3."
       },
       {
         "name": "harmos:pqException",
@@ -22,7 +22,7 @@
       },
       {
         "name": "harmos:pqWeakestLink",
-        "value": "SHA-256 collision at 2^85.3 post-quantum is the narrowest point in the receipt loop. SHA-384 for the checkpoint root closes it (T33, D85)."
+        "value": "SHA-256 collision at 2^85.3 post-quantum is the narrowest point in the v1 receipt loop. D140 requires SHA-512 for every digest in a new HARMOS object (~2^170.7 PQ collision); a wider root alone cannot hide a leaf collision (T33, D140)."
       },
       {
         "name": "harmos:measuredOn",
@@ -115,50 +115,50 @@
         },
         {
           "name": "harmos:status",
-          "value": "CURRENT"
+          "value": "CURRENT (v1 legacy)"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "F25, D85, T33"
+          "value": "F25, D85, T33, D140"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/sha-384",
-      "name": "SHA-384",
-      "description": "Required for the checkpoint root so that permanence rests on 128-bit post-quantum collision resistance. 2^(384/3) = 2^128.",
+      "bom-ref": "crypto/sha-512",
+      "name": "SHA-512",
+      "description": "Required for every digest in a new HARMOS object (D140), not the checkpoint root alone. Post-quantum collision bound 2^(512/3) = ~2^170.7 by Brassard-Hoyer-Tapp; preimage 2^256 under Grover. A wider root cannot hide a leaf collision.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "hash",
-          "parameterSetIdentifier": "SHA-384",
+          "parameterSetIdentifier": "SHA-512",
           "executionEnvironment": "software-plain-ram",
           "implementationPlatform": "python",
           "cryptoFunctions": [
             "digest"
           ],
-          "classicalSecurityLevel": 192,
+          "classicalSecurityLevel": 256,
           "nistQuantumSecurityLevel": 5
         },
-        "oid": "2.16.840.1.101.3.4.2.2"
+        "oid": "2.16.840.1.101.3.4.2.3"
       },
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "post-quantum at 128-bit collision"
+          "value": "post-quantum at ~2^170.7 collision"
         },
         {
           "name": "harmos:pqCollision",
-          "value": "2^128"
+          "value": "2^170.7"
         },
         {
           "name": "harmos:status",
-          "value": "IN BUILD"
+          "value": "DECIDED, UNBUILT"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "D85, T33"
+          "value": "D140, D149, T33"
         }
       ]
     },

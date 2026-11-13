@@ -1,4 +1,4 @@
-# PQ-VERIFICATION — the after-completion quantum-proof test programme
+# PQ-VERIFICATION — the after-completion post-quantum test programme
 
 | | |
 |---|---|
@@ -33,9 +33,9 @@ than anyone in the post-quantum world" is earned — measured, per C19.
 
 | Item | Test that closes it |
 |---|---|
-| SHA-384 checkpoint root built (D85 — decided, unbuilt) | root digest 48 bytes, re-derived by two tools |
+| SHA-512 digests built (D140 — decided, unbuilt) | root digest 64 bytes, re-derived by two tools |
 | E6 clock skew (must run before the first anchor) | skew < the signed_at→anchor gap |
-| D95 MMR decision taken and recorded | ledger row exists |
+| D95 tree semantics decided and recorded (D149: RFC 6962, all three trees) | ledger row exists |
 | Genesis epoch 0 written (§28.3) | log_id reproducible from the genesis statement |
 | D83 second family resolved | SLH-DSA wheel present, dependency added, or D84 LMS — founder's, evidenced |
 
@@ -60,7 +60,7 @@ First anchor cut, receipts flowing — then this programme runs end to end,
 |---|---|---|---|
 | R1 ML-DSA-87 receipts | KAT vectors (`tests/vectors/mldsa87_kat.json`, 348,766 B, measured) round-trip; `len(sig) == 4,627` and `len(pk) == 2,592` asserted on every call | all KAT pass; one flipped byte → reject with the correct error | ~2^192 / ~2^128 (Cat 5, Module-LWE/SIS) |
 | R2 SLH-DSA daily root | second-family signature verifies; `len(sig) == 29,792` asserted | independent assumption documented — if the lattice breaks, daily roots remain attributable | ~2^192 / ~2^128 (Cat 5, hash-only) |
-| R3 SHA-384 checkpoint root | root digest re-derived by two independent tools (G0 pattern); consistency proofs under the wider hash | byte-for-byte agreement | collision 2^192 / 2^128 (BHT 2^(n/3), n=384) |
+| R3 SHA-512 digests | root digest re-derived by two independent tools (G0 pattern); consistency proofs under SHA-512 | byte-for-byte agreement | collision 2^256 / ~2^170.7 (BHT 2^(n/3), n=512) |
 | R4 hash-only permanence | the anchor path greps clean of every number-theoretic primitive; OTS proof verifies against a Bitcoin header | zero hits, proof verifies | none needed — hashes only |
 | R5 ML-KEM transport | hybrid handshake completes; the wheel's `mlkem` module was measured present 2026-11-08 | key establishment succeeds; the classical leg, if any, documented | ML-KEM-768: Category 3 (≈ AES-192: 2^192 / 2^96 under Grover) |
 | R6 session tokens | the JWT algorithm probe recorded — the one unresolved row of the 2026-11-08 posture | HS256 passes (HMAC-SHA-256: 2^256 / 2^128 key search); ES256/RS256 fail the rung (Shor) | per algorithm |
@@ -96,8 +96,8 @@ Carried from the founder's brief; these bind KUN-PQ and are not negotiable:
 | 9 | τ too small | reject |
 | 10 | All 16 parameters varied ±10% | no panic, only residual change |
 
-KUN-PQ additions (v2 §3): SHA-384 inside the FRI commitment layers (48-byte
-digests); no SRS anywhere; transparent setup; soundness designed inside the
+KUN-PQ additions (v2 §3): SHA-512 inside the FRI commitment layers (64-byte
+digests, D150); no SRS anywhere; transparent setup; soundness designed inside the
 proven Johnson regime, not the conjectured one.
 
 ## 6 · The E-series against the constraints
