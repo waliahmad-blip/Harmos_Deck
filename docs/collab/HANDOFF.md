@@ -21,8 +21,8 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 |---|---|
 | Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3bcc812` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 3bcc812, 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–I · D1–D147 · C1–C27 · E1–E14 · F1–F45. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140). Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
-| Contract digest | `6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf` — re-verify with `sha256sum` before trusting |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–I · D1–D151 · C1–C27 · E1–E14 · F1–F45. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140), D83 form closed (D151). Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
+| Contract digest | `b1d7750d5b9041c3c9dde4ff58699237b3a92402c974f441dc97b219ca88914d` — re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | 0 of 7 (D120) — published as measured |
 | Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
 | Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder addendum 2026-11-08; ledger §0 corrected) |
