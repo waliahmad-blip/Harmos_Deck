@@ -16,86 +16,78 @@ formally amended by a dated D-entry.
 ===== BEGIN CURRENT STATE — replace between these markers each session =====
 ================================================================================
 
-POSITION: Stage 4 hardening. Branch `stage1-real-pqc`, HEAD 3bcc812 (measured
-2026-11-13 by git log; moves with every commit — trust git log, not this row).
-v0.4.0-anchored NOT CUT. v0.5.0 NOT CUT. Zero ASK receipts; zero anchored
-checkpoints; main log 16 receipts (14 pre-genesis non-canon, 2 canon) — count
-UNVERIFIED, re-measure before presenting. PQ-100 ladder: 0 of 7 (D120).
+POSITION: Stage 4 hardening. Branch `stage1-real-pqc`; HEAD moves with every
+commit — trust git log, not this row. v0.4.0-anchored NOT CUT. v0.5.0 NOT CUT.
+Zero ASK receipts; zero anchored checkpoints. Main log 16 receipts (14
+pre-genesis non-canon, 2 canon) — count UNVERIFIED, re-measure before presenting.
+PQ-100 ladder: 0 of 7 (D120).
 
 MEASURED THIS SESSION (2026-11-13, by pasted command output)
 - Suite: 1,686 passed, 32 warnings, exit=0 from a bare shell (D124). Coverage
-  still unmeasured (D104). The numeral is a record, not a filter.
-- HANDOFF rewritten and committed 3bcc812: 692 lines, 15 sections, 12
-  sub-blocks, one file in the commit. Appendix G appended: D125-D139,
-  F40-F43, C21-C25.
-- Contract digest 6385dc233d6ab75a9c20343f5da2515a256f4aa9f74e1871639d6e52084779cf
-  verified equal to sha256sum docs/collab/CONTRACT.md. No boundary drift.
-- Migrations head 0015_retire_revenue_split (450bdb6). Tracked files 523
-  (git ls-files, measured 2026-11-13); Section 3's 416 and the 449 carried
-  from 2026-11-08 are both superseded. Test files 21 (18 + 3).
-- cryptography 50.0.2: ML-KEM PRESENT, SLH-DSA ABSENT (carried, import-probed).
-  OpenSSL 3.0.13: no ML-DSA, no SLH-DSA to CLI paths.
-- Ollama 0.40.15, 17 tags, 12 distinct blobs. Two RTX 3090, 60 GiB RAM.
-- RAG: knowledge set EMPTIED (0 files), WebUI collection deleted, manifest
-  removed. Backup ~/harmos-corpus-backup/rag-20261113-010717.tar.gz, 33
-  entries. NO RE-INDEX PERFORMED. Nothing is retrievable.
-- Embedding: noorix-embed measured at 1024 dims through the relay. Documents
-  endpoint correction issued; engine, model and endpoint values UNVERIFIED —
-  read back before any re-index.
-- WebUI bridge FIXED: ollama-relay-webui, 172.28.0.1:11435 to 127.0.0.1:11434.
-  Ollama stays on loopback. 17 models visible. Nothing exposed to the network.
+  still unmeasured (D104).
+- HANDOFF final sync committed a0e83f1: 777 lines, 15 sections, 13 sub-blocks
+  plus 7.1. Ledger Appendices G/H/I landed; D148 addendum records late fixes.
+- CONTRACT digest must be re-derived after the corpus logic corrections; the
+  previous digest is stale by construction.
+- Migrations head 0015_retire_revenue_split (450bdb6). Tracked files 523.
+  Test files 21 (18 + 3).
+- cryptography 50.0.2: ML-KEM PRESENT, SLH-DSA ABSENT. OpenSSL 3.0.13: no
+  ML-DSA, no SLH-DSA to CLI paths.
+- Ollama: gpt-oss present; code-fallback and harmos-32b-coder retired. Tag/blob
+  counts must be re-measured before presenting.
+- RAG: 13 files staged, manifest OK, gitleaks clean, all MATCH repo. NOT
+  UPLOADED. Logic corrections pending. WebUI rag.file.max_count=5 blocks a
+  13-file upload until raised or batched.
+- Embedding VERIFIED: engine ollama, model noorix-embed:latest, endpoint
+  http://172.28.0.1:11435. Presets 0.
+- Claude Code 2.1.323 installed and wired through OpenRouter. gitleaks 8.16.0
+  installed. Old worktree script quarantined.
+- Builder snapshot script passed scratch tests; real sanitized repo not yet
+  created. Bundle guard does not exist.
 
 TOP BLOCKERS, IN ORDER
 1. Incident residue (D131 §4): Stripe env-slot and rotation, DEBUG check, the
    two pre-rotation backups, JWT signing-secret rotation. Before any new
    backend feature.
-2. P0-03 security.py OPEN (never measured, no named invariants); P0-05 circuit
-   OPEN (D79/D80/D81). C16 as scoped by D122 §5 bars new feature files
-   importing an open-P0 module; frontend 11-18 and D117 may proceed.
-3. F38 — KeyFingerprint accepts 16 hex while ML-DSA-87 keys hash to 64. Two
-   self-tests fail. Proven pre-existing.
-4. F22 — the conservation proof is not zero-knowledge; inputs are Public.
-   Every "ZK" on a rendered surface is false. Vocabulary sweep open.
-5. F25/D85 — SHA-256 collision is ~2^85.3 PQ. Checkpoint root to SHA-384:
-   decided, unbuilt, free until the first anchor.
-6. The bundle guard does not exist (D129 §4, C21). It blocks the first
+2. P0-03 security.py OPEN; P0-05 circuit OPEN (D79/D80/D81). C16 bars new
+   feature files importing an open-P0 module.
+3. F38 — KeyFingerprint accepts 16 hex while ML-DSA-87 keys hash to 64.
+4. F22 — conservation proof is public-input, not zero-knowledge. Vocabulary
+   sweep open.
+5. D140 — SHA-512 is binding for every digest in a new HARMOS object. The old
+   SHA-384 checkpoint-root wording is superseded. Implementation unbuilt.
+6. C21/D146/C27 — sanitized builder repo and bundle guard. Blocks first
    cloud-builder task.
+7. D95 scope and D83 form — required before WIRE_FORMAT v2 freeze.
 
 CLOSED THIS SESSION
-- HANDOFF rewritten for two seats, committed 3bcc812. Appendix G appended in
-  four parts, each verified; one tail clip caught by the marker count and
-  repaired.
-- B-4 backend complete 450bdb6; admin credential retired 8ba6d18; relay
-  CR-0002 authoritative 372bbc1; suite baseline D124 ce54eb4.
-- P0-01 CLOSED (e8af43b + 1e8a49c, verify_multi_inclusion 82 to 49). The
-  2026-11-11 handoff records the cross-check PASSED; founder confirmation
-  still owed.
-- Corpus wiped with backup first (R3). F43, the economics exposure, CLOSED.
+- Appendices G/H/I and D148 addendum. Handoff final sync. Nine workflow docs
+  banner-retired. RUNBOOK/REVIEW cancelled (D144).
+- Corpus staged and hash/secret audited; logic corrections in progress.
+- gitleaks installed. Old worktree script quarantined. Builder scratch tests
+  passed.
 
 HANDOVER, BINDING
-1. Read this block, then Appendix G (D125-D139), then D69 downward, then
-   Sections 17-22, then Appendix A (18.1, 23-27), then Appendix D (D118),
-   then Appendix E (D120-D121), then the register.
+1. Read this block, then Appendix G/H/I, then D69 downward, then Sections
+   17-22, then Appendix A (18.1, 23-27), then Appendix D (D118), then
+   Appendix E (D120-D121), then the register.
 2. Run `scripts/verify_all.py --self-test` before believing any claim.
 3. Never "zero-knowledge" for a public-input circuit. Never "post-quantum"
    for BN254. Never "permanent" for an unanchored receipt.
 4. Never a module count in prose — read `plane_count()`. Never a superlative
-   without its measure, its comparator and its date (C19).
-5. Commit by explicit path only. No `git add -A`. The in-flight list is a
-   snapshot, never an authority (F41) — re-read git status before every
-   commit.
+   without its measure, comparator and date (C19).
+5. Commit by explicit path only. No `git add -A`. Re-read git status before
+   every commit (F41).
 6. Tag pushes need written permission (R16). When a fact is missing, ask —
-   never invent an endpoint, a column, a number or a UUID (R8).
-7. Corpus rules live in docs/collab/HANDOFF.md section 12: nothing enters
-   without its battery; no escaped pipes in table cells (table lines only);
-   patch anchors read from disk; a changed fact gets a dependency sweep; the
-   knowledge copy is refreshed after every corpus change.
-8. THE QUEUE IS docs/collab/HANDOFF.md section 10, not this block. Backend
-   first, then frontend, same two seats (D125 §3). The old instruction
-   "upload the 26 files, then the presenter build opens" is RETIRED.
-9. Two seats only (D125): builder Claude Haiku 5.5 via Claude Code, NOT
-   INSTALLED; advisor cloud frontier; one local model for T3 only.
-   C21-C25 bind every session.
+   never invent an endpoint, column, number or UUID (R8).
+7. Corpus rules live in HANDOFF §12: nothing enters without its battery; no
+   escaped pipes in table cells; patch anchors read from disk; changed fact
+   gets a dependency sweep; knowledge copy refreshed after every corpus change.
+8. THE QUEUE IS HANDOFF §10. Backend first, then frontend, same two seats
+   (D125 §3). "Upload the 26 files, then presenter opens" is RETIRED.
+9. Two seats only (D125): builder Claude Haiku 5.5 via Claude Code, INSTALLED
+   AND WIREd; advisor cloud frontier; one local model for T3 only.
+   C21-C27 bind every session.
 
 ================================================================================
 ===== END CURRENT STATE =====
@@ -1078,7 +1070,8 @@ UNVERIFIED, and labelled so:
 - whether EZKL 23.0.5 accepts a 2^17 SRS at logrows 17
 - whether check_mode SAFE changes the vk digest (it should; if not, explain)
 - whether `ezkl calibrate-settings` returns a lower logrows for 38 rows
-- whether the `cryptography` wheel provides SLH-DSA
+- RESOLVED: SLH-DSA in the `cryptography` wheel is measured ABSENT (Current
+  State, 2026-11-13). D83 form remains founder-gated.
 - whether EZKL 23.0.5 links halo2_gadgets <0.5.0
 - the JWT algorithm in use
 - whether machina.py:201 describes a real key or an aspiration
@@ -1370,9 +1363,9 @@ D-number or explicitly owed.
 | 3 | Klein inequality: 0 <= S(rho) <= ln N | never entered | D96 |
 | 4 | Fannes–Audenaert: bounds what quantisation does to entropy | never entered | D96 |
 | 5 | Δt dimensional fix for terms 1 and 7 | never entered | D97 |
-| 6 | The KUN operator itself — K-hat never composed | unresolved | D100 |
-| 7 | N = 7 versus N = 4 | undecided | D100 |
-| 8 | "16 parameters" versus eight weights | unresolved | D100 |
+| 6 | The KUN operator itself — K-hat composition | resolved by founder brief; D100 residual is the 16-parameter set | D100 |
+| 7 | N = 7 versus N = 4 | resolved: N=4 retained; parameter derivation/calibration still open | D100 |
+| 8 | "16 parameters" versus eight weights | 16 parameters retained; derivation/calibration UNVERIFIED, founder-gated | D100 |
 | 9 | Abu al-Wafa anchor recursion for the ln f table | never entered | E11 |
 | 10 | al-Kashi per-operation error bounds | never entered | E12 |
 | 11 | Mutation harness / claim render gate | described, no owner | D92, §23 |
@@ -3266,6 +3259,81 @@ database; Bash and network tools are denied; import closure and secret scans
 fail closed.
 
 END OF APPENDIX I — COMPLETE. D144-D147, F45, C27.
+
+DECISION ENTRY D148 (2026-11-13) — LATE CORRECTIONS: GITLEAKS, FILENAME, CORPUS AUDIT, BUILDER SCRATCH.
+1. D146 §3 "gitleaks is MISSING" is superseded: gitleaks 8.16.0-1ubuntu0.24.04.3
+   is installed from the distro repo. `gitleaks version` is unstamped; the guard
+   records the package version. Upstream is newer; the distro rule set is accepted
+   for now.
+2. Filename kept: HARMOS_MASTER_LEDGER_v1.6.md remains the file; Version is 1.7.
+   The END marker is corrected to v1.7.
+3. Corpus: 13 files staged, manifest OK, gitleaks no leaks, all MATCH repo.
+   Logic audit found old project logic in WIRE_FORMAT, ASK_CONTRACT,
+   THREAT_MODEL, PARAMETERS, ZK_AND_PQC_ARCHITECTURE, PQ-VERIFICATION, CBOM,
+   CONTRACT, VOICE_PRESENTER and CODE_STANDARD. Do not upload until corrected.
+4. Builder snapshot scratch: nested .claude exclusion unit tests 10/10; scratch
+   end-to-end exited 0 with one SANITIZED_BUILDER_OK; no NESTEDMARK in object DB
+   or working tree; root .claude/settings.json untracked. Real run not yet.
+   C21 remains shut until full script review, real sanitized repo, and bundle
+   guard non-zero T3 rejection.
+5. D95 MMR leaning is not recorded; scope required. D83 wait recommended;
+   SLH-DSA library availability remains unverified.
+
+END OF APPENDIX I ADDENDUM — D148.
+
+DECISION ENTRY D149 (2026-11-13) — D95 RESOLVED: RFC 6962 FOR ALL THREE TREES.
+1. Founder adopts RFC 6962 semantics for the day tree, checkpoint tree and
+   registry, with SHA-512 agility (D140). This is not CT-network interoperability.
+2. MMR-all rejected: day trees are sorted-set commitments; T5 order invariance
+   is TESTED. MMR insertion-order peaks would break that invariant.
+3. MMR-checkpoint considered: architecturally valid but marginal at one leaf per
+   day; it adds a second proof format and custom peak-bagging canonicalisation
+   inside T3. Not adopted.
+4. WIRE_FORMAT v2 keeps RFC 6962 leaf/node domain separation, inclusion proofs
+   and consistency proofs (RFC 9162 §2.1.4.2), and moves every digest to SHA-512.
+5. D83 remains founder-gated; recommendation is wait, no unverified dependency.
+
+END OF APPENDIX I ADDENDUM — D149.
+
+DECISION ENTRY D150 (2026-11-13) — KUN-PQ INNER HASH = SHA-512.
+1. Founder rules SHA-512 (64-byte) inside the KUN-PQ FRI commitment layers,
+   superseding the SHA-384 (48-byte) draft wording. No SRS; transparent setup.
+2. Rationale: one hash primitive across every HARMOS digest, no exception to
+   D140, simpler audit. Cost: larger FRI proofs, accepted.
+3. PQ collision bound ~2^170.7 (BHT 2^(n/3), n=512). Soundness still designed
+   inside the proven Johnson regime, not the conjectured one.
+4. D83 remains open and is the last gate on the WIRE_FORMAT v2 freeze.
+
+END OF APPENDIX I ADDENDUM — D150.
+
+DECISION ENTRY D151 (2026-11-13) — D83 FORM RESOLVED: REQUIRED SLH-DSA CO-SIGNATURE, NATIVE PROVIDER GATED.
+1. D83 form is resolved: every daily checkpoint root MUST carry two signatures
+   over the same canonical SHA-512 checkpoint digest: ML-DSA-87 (4,627 B) and
+   SLH-DSA-SHA2-256s (29,792 B). Separate keys, separate custody. A checkpoint
+   is invalid unless both verify.
+2. Provider form: a native FIPS 205 provider, pinned by exact version and
+   artifact digest, with KAT vectors passing before use and provenance recorded.
+   The SHA2-256s parameter set's internal SHA-256 is algorithm-internal, not a
+   HARMOS object digest; the checkpoint_digest itself is SHA-512. If the provider
+   cannot be verified, the second signature remains UNBUILT and no checkpoint is
+   anchored. LMS/XMSS rejected: stateful key-state reuse risk. Pure-Python
+   reference implementations rejected for production.
+3. Optional second signature rejected. The first anchor waits for both families.
+   Zero anchors exist, so the delay costs nothing; single-family roots would be
+   permanent.
+4. WIRE_FORMAT v2 checkpoint object REQUIRED fields:
+   - format_version: u32 = 2
+   - hash_alg: token OID 2.16.840.1.101.3.4.2.3
+   - checkpoint_digest: bytes64, SHA-512 of canonical checkpoint body
+   - ml_dsa_sig: bytes4627, ML-DSA-87 over checkpoint_digest
+   - ml_dsa_key_id: bytes64, SHA-512 of raw ML-DSA public key
+   - slh_dsa_sig: bytes29792, SLH-DSA-SHA2-256s over checkpoint_digest
+   - slh_dsa_key_id: bytes64, SHA-512 of raw SLH-DSA public key
+   - registry_ref: registry root + inclusion proof for both keys
+5. D83 form CLOSED; implementation OPEN. D140/D149/D150 bind digest and tree
+   semantics. This entry does not claim the second family is built.
+
+END OF APPENDIX I ADDENDUM — D151.
 ================================================================================
-END OF LEDGER v1.6
+END OF LEDGER v1.7
 ================================================================================
