@@ -776,3 +776,14 @@ HARDWARE: 2x RTX 3090, 24576 MiB each. 60 GiB RAM. Root 1.8T with 1.3T free,
 CRONS: anchor 20 5 * * *, alarm 17 * * *, replica 25 5 * * * PKT.
 WORKERS: uvicorn on 8001, 8003, 8005, 8007 — the per-process rate-limit defect
 that C12 blocks the Bazar API on.
+## 2026-11-14 — Laptop draft import and current gate status
+
+- Laptop draft corpus copied to docs/collab/laptop-drafts/.
+- Sanitized builder measured: 288 tracked files, 58 Python files closure-clean.
+- Unclosed evidence measured: 398 tracked files, 168 tracked Python files.
+- Guard: BUNDLE_GUARD_OK for the frontend bundle.
+- Independent checks: T3_ABSENT, NO_ALTERNATES.
+- Ledger updated: F46, D152, D153, D154, D155.
+- Wire format v2: 25 rulings adopted by reference to LEDGER_ENTRIES_DRAFT.md.
+- RAG: upload manifest created; 13 markdown files plus the final corrected pitch deck PDF.
+- Next real work: begin the first product task after explicit commit of these docs.

@@ -3337,3 +3337,40 @@ END OF APPENDIX I ADDENDUM — D151.
 ================================================================================
 END OF LEDGER v1.7
 ================================================================================
+=====================================================================
+2026-11-14 — LAPTOP DRAFT IMPORT, BUILDER GATE EVIDENCE, WIRE V2 ADOPTION
+=====================================================================
+
+FINDING ENTRY F46 — SANITIZED BUILDER SURFACE MEASURED
+1. Current sanitized builder: /data/Omen/AI_Projects/harmos-builder.
+2. Measured tracked files: 288. Measured tracked Python files: 58.
+3. Unclosed evidence copies: 398 tracked files and 168 tracked Python files.
+4. Closure difference: 110 Python files excluded from the cloud builder.
+5. Independent checks: T3_ABSENT, NO_ALTERNATES, empty git remote.
+6. Guard result: BUNDLE_GUARD_OK for the frontend package.json bundle.
+7. This finding records measured surface only. It does not assert evidence items that were not separately recorded.
+
+DECISION ENTRY D152 — SEAT ROUTING BY BUILDER MEMBERSHIP
+1. A file is cloud-seat eligible iff it is tracked in sanitized builder HEAD.
+2. A file absent from sanitized builder HEAD is local-seat work.
+3. T3 paths are always local seat, regardless of builder membership.
+4. Measured at decision: sanitized builder 288 tracked files, 58 Python files closure-clean.
+5. Seat routing changes only by a measured rebuild plus explicit founder approval.
+
+DECISION ENTRY D153 — WIRE FORMAT V2 RULINGS ADOPTED BY REFERENCE
+1. The 25 wire-format rulings in docs/collab/laptop-drafts/LEDGER_ENTRIES_DRAFT.md are adopted.
+2. The critical path items are D-1, D-2, D-3, D-15, D-19, and D-24 inside that draft.
+3. The 18 READ items remain blocked until read from v1 on disk.
+4. No guess is permitted for READ items.
+
+DECISION ENTRY D154 — ZK BUILD PROGRAM AND BUILD-TIME SCOPE
+1. The ZK build program in docs/collab/laptop-drafts/RAISE_PROJECT_TO_DECK.md is adopted.
+2. OpenRouter and similar development tools are build-time dependencies only.
+3. Vendor independence governs runtime dependencies only.
+4. The conservation proof remains public-input and quarantined until the ZK gates close.
+
+DECISION ENTRY D155 — LAPTOP DRAFT CORPUS AND RAG UPLOAD
+1. The laptop draft corpus is stored in docs/collab/laptop-drafts/.
+2. Thirteen files are required for RAG upload per docs/collab/RAG_UPLOAD_MANIFEST.md.
+3. CLAUDE_RESUME_PROMPT.md is not a RAG document.
+4. The final pitch deck PDF must be the corrected final export before RAG upload.
