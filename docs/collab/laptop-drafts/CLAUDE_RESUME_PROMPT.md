@@ -1,185 +1,141 @@
-# CLAUDE_RESUME_PROMPT.md — paste this into Claude when you reattach
-
-Paste the entire content of this file into Claude as your first message.
-
-=====================================================================
-RESUME STATE — HARMOS project, 2026-11-13
+# CLAUDE_RESUME_PROMPT.md — HARMOS resume state
+# Updated 2026-11-15. Supersedes the 2026-11-13 version (which described
+# the resolver-fix/rebuild task as pending; that task is now COMPLETE).
 
 =====================================================================
-PROJECT OVERVIEW
+RESUME STATE — HARMOS project, 2026-11-15 (VERIFIED BY DEEP AUDIT)
 =====================================================================
 HARMOS.AI: Post-quantum trust infrastructure for autonomous agents and
 global trade. Seed round in progress. Founder: Wali Ahmad. Co-founder:
 Noorish Sabah.
 
-=====================================================================
-CURRENT STATUS
-=====================================================================
+---------------------------------------------------------------------
+CURRENT STATUS — VERIFIED
+---------------------------------------------------------------------
+REBUILD: COMPLETE.
+- Sanitized builder: /data/Omen/AI_Projects/harmos-builder
+  288 tracked files, 58 Python files, closure-clean.
+- Unclosed evidence preserved in TWO repos (measured 2026-11-15):
+    harmos-builder-unclosed-evidence    HEAD 02a8e50, source 9428797
+    harmos-builder-unclosed-evidence-2  HEAD e79bc6e, source 2f9f7c6
+  Each: 398 tracked files, 168 Python files. Closure difference: 110 Python.
+- Sanitized builder HEAD 01bec90, source 2f9f7c6.
+- Independent checks: T3_ABSENT, NO_ALTERNATES, empty git remote.
+- Guard: BUNDLE_GUARD_OK (frontend package.json bundle).
 
-SANITIZED BUILDER:
-- Source HEAD: 2f9f7c6 (10 corpus docs committed, banners at HEAD verified)
-- Ledger commit: 1ce0b28 (D151)
-- Guard scratch battery: 32 of 32 PASS
-- Real builder: exists, NOT closure-clean under current rules
-- Gate 0 read-only: 118 of 168 tracked Python excluded, 280 tracked files
-  remain
-- Known false positives identified (see below)
+RESOLVER FIXES: COMPLETE.
+- Embedded in /home/harmos/harmos-setup/agent/snapshot_builder.sh,
+  function package_closure() (~line 415), source-aware via source=head_py.
+- Absent-__init__ rule + multi-root/SDK resolver are live.
+- There is NO separate closure_core.py in permanent tooling. The copy
+  under .claude/jobs/ was scratch only. Do NOT look for closure_core.py.
+- False positives (harmos.client, non-package dirs) are gone.
 
-CLOSURE CORE (in harmos-setup/agent/closure/):
-- 12 of 12 core tests passing
-- Includes: transitive chain, package __init__ exclusion, ambiguous
-  symbol fail-closed, plain symbol allowed, absent required __init__,
-  local harmos.* missing import, third-party fastapi.security allowed,
-  hyphenated directory exempt
+LEDGER: file HARMOS_MASTER_LEDGER_v1.6.md; content Version 1.7 (header
+line 3; filename kept per D148 §2). F46, D152, D153, D154, D155 recorded
+(commit 82c1084), appended AFTER the "END OF LEDGER v1.7" marker. Header
+"Revised" date still reads 2026-11-13. Highest D-number: D155.
+HANDOFF: 2026-11-14 entry present. DOCS: committed (82c1084).
+RAG: 13 markdown files + corrected final pitch deck uploaded and indexed.
 
-SNAPSHOT INTEGRATION (done, scratch only):
-- Closure runs on allowed set BEFORE anything is written
-- closure-exclusions.txt stays in the audit directory
-- V6: every closure-excluded path checked unresolvable at builder HEAD
-- V7: deny rules cover all closure-excluded paths for Read/Edit/Write
+---------------------------------------------------------------------
+THE ONE OPEN CLOSURE ITEM — C21 FORMAL LIFT
+---------------------------------------------------------------------
+C21 is NOT yet formally lifted. The ledger's last explicit C21 statement
+is "C21 remains shut." F46 records measured surface ONLY (its point 7
+says so). Lift conditions are NOT yet evidenced in the ledger. D146 §4
+and D148 §4 require the guard to REJECT a T3 path with a non-zero exit;
+F46 records only BUNDLE_GUARD_OK on a clean bundle. Also unrecorded: the
+post-resolver-fix battery result (last recorded 32/32 predates the
+Nov 14 01:51 edits to bundle_guard.py and snapshot_builder.sh), rebuild
+V1-V7 / closure 0 forbidden / one SANITIZED_BUILDER_OK, and the D148
+full script review. C21 lift is a FOUNDER decision. Do NOT auto-lift.
 
-GUARD INTEGRATION (in progress):
-- Gate 0: verify builder HEAD is closure-clean
-- Resolve imports/package chains against BUILDER HEAD only
-- No external --closure-exclusions argument
-- Drift cases: all 8 passing
-- Real builder read-only check: 118 of 168 Python excluded
+2026-11-15: founder chose Option 1. C21 NOT lifted. Founder ran under C22:
+battery 34 passed / 0 failed; negative guard on real builder rejected T3
+merkle.py with rc=1, no BUNDLE_GUARD_OK. Recorded as F47.
+STILL OPEN: D148 full script review; rebuild output (V1-V7 PASS, closure
+0 forbidden, exactly one SANITIZED_BUILDER_OK). Do NOT draft D156 until
+both are in hand and the founder approves the lift.
+2026-11-15 FINAL: C21 GATE SATISFIED, recorded as D156 in the ledger.
+Script review signed (R14 added in §8, initialled W.A.). Fix-before-lift
+items met: R2 by the whole-builder gitleaks scan (no leaks, rc=0), R5/R6
+by the canary (both probes denied). The lift covers only the four script
+hashes in D156 §3, and §7 lists the re-shut triggers. All fix-after items
+(R1, R3, R4, R7-R10, R14) are script changes. Each one suspends the lift
+until it is re-reviewed. Rebuild audit report recorded verbatim as F48:
+~/.local/state/harmos/snapshot-audit/20261113T205150Z-1183965/report.txt
+(source 2f9f7c6, baseline 01bec90, PASS V1-V7, closure 58 files 0
+forbidden, one SANITIZED_BUILDER_OK, 0 FAIL).
 
-TWO RESOLVER FIXES IDENTIFIED
+---------------------------------------------------------------------
+TRACKED WORKSTREAM — HARMOS-PRESENTER (voice)
+---------------------------------------------------------------------
+D157 (2026-11-15): TTS route = Fish Audio DIRECT, not OpenRouter.
+voice/tts.py stays held, uncommitted. Flags open: consent text names
+neither route; custody change; drama-3 off-route, pricing expires
+2026-11-30. Do NOT touch config/settings.py, voice/*, env slots or
+~/.bashrc (founder order, 2026-11-15).
+Do NOT modify presenter code. Seat per D152, measured 2026-11-15 against
+builder HEAD 01bec90 (40 of 47 main-tracked presenter files in builder):
+  harmos-presenter/voice/tts.py        LOCAL seat. Tracked in main, has
+                                       uncommitted edits. Excluded by
+                                       FOUNDER_PATTERNS harmos-presenter/voice/
+  harmos-presenter/config/settings.py  CLOUD-eligible (in builder HEAD)
+  harmos-presenter/voice/owner60.mp3   LOCAL only. Untracked, gitignored
+  harmos-presenter/voice/owner.wav.mp3 (.gitignore:107), *.mp3 secret pattern
+  docs/collab/VOICE_PRESENTER.md       CLOUD-eligible (in builder HEAD)
+Also local seat: voice/__init__.py, asr.py, session.py, vad.py (pattern),
+api/app.py (closure: imports voice.tts), eval/run_eval.py (closure:
+imports api.app).
+NOT in the 13 RAG uploads (RAG_UPLOAD_MANIFEST.md has no presenter or
+voice entry).
+Frontend v2 has NO audio wiring. AudioToggle.svelte only flips
+cockpit.audioEnabled; nothing reads it. src/ has no Audio, AudioContext,
+<audio> or media-file references.
 
-absent __init__ rule::
-1. Absent __init__ rule: require an ancestor __init__.py only if it
-   EXISTS in source HEAD. Non-package directories (migrations/versions,
-   script dirs) are exempt from the package rule.
-2. SDK resolver: add harmos-sdk-python as a package root. Search ALL
-   tracked Python package roots in builder HEAD, not only
-   harmos-backend/src. Fix the harmos.client false positive.
+---------------------------------------------------------------------
+YOUR CURRENT TASK
+---------------------------------------------------------------------
+1. Read HARMOS_MASTER_LEDGER_v1.6.md (C21 + F46/D152) and
+   docs/collab/HANDOFF.md to confirm the verified state above.
+2. Independently re-verify the builder boundary (READ-ONLY):
+     B=/data/Omen/AI_Projects/harmos-builder
+     git -C "$B" show HEAD:harmos-backend/src/harmos/lib/merkle.py \
+         >/dev/null 2>&1 && echo T3_LEAK || echo T3_ABSENT
+     git -C "$B" remote
+     test ! -e "$B/.git/objects/info/alternates" && echo NO_ALTERNATES
+     git -C "$B" ls-files | wc -l          # expect 288
+     git -C "$B" ls-files '*.py' | wc -l   # expect 58
+3. Present the C21 lift evidence to the founder. Await explicit approval.
+4. ONLY after approval: record the C21 formal lift entry (next D-number),
+   citing F46 measurements + guard pass.
+5. Then begin the first product task: Svelte 5 additive frontend polish
+   (docs/collab/laptop-drafts/FRONTEND_POLISH_TASK.md). Read package.json
+   and svelte.config.js first. Founder runs the test battery, not you.
 
-BOUNDARY DECISION:
-Do NOT narrow T3 to make more backend cloud-buildable. Accept the smaller
-cloud surface. Backend API/services/models stay local. Frontend/docs/config
-plus the true non-T3 remainder go to cloud.
+Do NOT rebuild (already done). Do NOT re-implement resolver fixes
+(already done). Do NOT touch T3, ZK, or SLH-DSA.
 
-MEASURED CLOUD SURFACE (package-aware, before resolver fixes):
-  frontend         144/144   all to cloud
-  docs              47/47    all to cloud
-  config            24/24    all to cloud
-  backend API        3/26
-  backend services   0/30
-  models/schemas     0/26
-  backend other      5/19
-  tests              6/25
-  other             51/57
-
-FRONTEND FACTS:
-  Svelte 5.19.0, Vite 6.1.0, NOT SvelteKit
-  96 .svelte files, 11 .svelte.ts/.svelte.js runes files
-  0 .jsx/.tsx/.vue files in builder HEAD
-  All 144 frontend files survive closure
-
-WIRE FORMAT:
-- v1 on disk, normative for format_version=1 objects
-- v2 drafted, decisions accepted, awaiting READ closure
-- Genesis will use v2 format
-- D83 gates the first anchor (SLH-DSA provider verification)
-
-OPENROUTER SCOPE CLARIFICATION:
-OpenRouter is used for BUILD ONLY. It is a development tool, not a
-runtime dependency. The vendor independence claim governs runtime only.
-This clarification is recorded.
-
-=====================================================================
-YOUR CURRENT TASK — implement both resolver fixes
-=====================================================================
-
-1. In closure_core.py, update the absent-__init__ rule: require an
-   ancestor __init__.py only if it EXISTS in source HEAD. Non-package
-   directories (those without __init__.py in source) are exempt from the
-   package execution rule. Keep import-edge exclusions fully strict.
-
-2. In closure_core.py, update the resolver to search ALL tracked Python
-   package roots in builder HEAD, not only harmos-backend/src. Add
-   harmos-sdk-python as a package root. Fix the harmos.client false
-   positive.
-
-3. Rerun the full scratch battery. It must still pass all 32 cases.
-
-4. Rerun Gate 0 read-only on the current real builder at
-   /data/Omen/AI_Projects/harmos-builder using only git ls-tree and
-   git cat-file. Report:
-     - corrected excluded count
-     - corrected remaining count
-     - area breakdown with corrected numbers
-     - whether the two false positives are gone
-
-5. Do NOT rebuild yet. Do NOT modify the real repo or the real builder.
-   Scratch only.
-
-6. After you report the corrected counts, wait for founder approval
-   before any rebuild.
-
-=====================================================================
-SEQUENCE AFTER THIS TASK (founder will direct)
-=====================================================================
-
-Step A: Founder reviews corrected counts.
-Step B: Preserve evidence and rebuild:
-         mv /data/Omen/AI_Projects/harmos-builder \
-            /data/Omen/AI_Projects/harmos-builder-unclosed-evidence-2
-         HARMOS_SNAPSHOT_ALLOW_REAL=1 \
-         HARMOS_SNAPSHOT_REPO="/data/Omen/AI_Projects/Harmos AI" \
-         HARMOS_SNAPSHOT_DEST="/data/Omen/AI_Projects/harmos-builder" \
-         bash /home/harmos/harmos-setup/agent/snapshot_builder.sh
-
-Step C: Expect PASS V1 through V7, closure 0 forbidden, exactly one
-         SANITIZED_BUILDER_OK.
-
-Step D: Independent boundary check:
-         B=/data/Omen/AI_Projects/harmos-builder
-         git -C "$B" show HEAD:harmos-backend/src/harmos/lib/merkle.py \
-             >/dev/null 2>&1 && echo T3_LEAK || echo T3_ABSENT
-         git -C "$B" remote
-         test ! -e "$B/.git/objects/info/alternates" && echo NO_ALTERNATES
-         git -C "$B" ls-files | wc -l
-
-Step E: Guard on the real builder:
-         B=/data/Omen/AI_Projects/harmos-builder
-         OUT=/home/harmos/harmos-bundles/C21-acceptance
-         mkdir -p "$OUT/bundle/harmos-frontend-v2"
-         cp "$B/harmos-frontend-v2/package.json" \
-            "$OUT/bundle/harmos-frontend-v2/"
-         python3 /home/harmos/harmos-setup/agent/bundle_guard.py \
-           --bundle "$OUT/bundle" \
-           --builder "$B" \
-           --main-root "/data/Omen/AI_Projects/Harmos AI" \
-           --max-tokens 80000
-         Expect: BUNDLE_GUARD_OK
-
-Step F: C21 lifts. Record F46 and D152 with the corrected measured counts.
-
-Step G: First product task: Svelte 5 additive frontend polish.
-
-=====================================================================
+---------------------------------------------------------------------
 STANDING CONSTRAINTS
-=====================================================================
-
+---------------------------------------------------------------------
 - T3 never goes to cloud. Local seat only.
-- Founder reviews every diff and commits by explicit path.
-- Never git add -A.
+- Founder reviews every diff and commits by explicit path. Never git add -A.
 - Incident residue comes before new backend features.
 - D83 gates the first anchor.
 - No superlative without measure, comparator, date.
-- No invented version numbers for dependencies.
-- No claim of test passing that you have not run.
-- Read package.json and svelte.config.js first before assuming commands.
-- All wire format rulings are in LEDGER_ENTRIES_DRAFT.md on the founder's
-  laptop; they will be committed to the ledger once you confirm the
-  resolver fixes are in.
+- No invented version numbers. No claim of a test you have not run.
+- Read package.json and svelte.config.js before assuming commands.
+- Wire v2: 25 rulings adopted (D153); 18 READ items blocked until read
+  from v1 on disk. No guessing READ items.
+- OpenRouter is build-time only, never a runtime dependency.
+- Pitch deck locked: 16 modules, SHA-512, ~2^170.7, $166.8M, 8 primitives.
+  ZK and SLH-DSA are "in build" only.
 
-=====================================================================
+---------------------------------------------------------------------
 WHAT TO DO NOW
-=====================================================================
-
-Confirm you understand the resume state, implement the two resolver fixes
-in scratch, rerun the battery, rerun Gate 0 read-only on the real builder,
-and report the corrected counts. Wait for approval before any rebuild.
+---------------------------------------------------------------------
+Confirm you understand the verified resume state. Re-verify the builder
+boundary read-only. Present C21 lift evidence and await founder approval.
+Do not rebuild, do not re-implement fixes, do not touch quarantined items.

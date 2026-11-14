@@ -61,7 +61,8 @@ harmos-presenter/
                               #   money-legal | off-corpus
   voice/asr.py                # faster-whisper streaming, English
   voice/vad.py                # endpointing: silence + semantic completeness
-  voice/tts.py                # FishSpeech clone (owner's voice) via OpenRouter;
+  voice/tts.py                # FishSpeech clone (owner's voice) via Fish Audio
+                              #   DIRECT (D157, 2026-11-15; was OpenRouter);
                               #   Piper / Indic Parler-TTS local fallbacks
   voice/session.py            # presenting|listening|thinking|answering|resuming;
                               #   barge-in; queue
@@ -78,8 +79,9 @@ harmos-presenter/
 ## 4 · Gateway link (binding)
 
 - LOCAL generation and embedding (chat, intent, embedding, rerank) go
-  through the noorix gateway at its configured OpenAI-compatible base; TTS
-  (and any future cloud-only role) goes through OpenRouter. Base URLs and
+  through the noorix gateway at its configured OpenAI-compatible base. TTS
+  goes to Fish Audio DIRECT (D157, 2026-11-15). Any future cloud-only role
+  goes through OpenRouter. Base URLs and
   model names are named slots in `config/settings.py` with NO defaults; if
   unset, the service refuses to start and prints which slot is missing.
 - NEVER call Ollama's port directly from application code; never hardcode a
@@ -100,12 +102,12 @@ and intent stay LOCAL; the rest goes through OpenRouter.
 | 3 · chat/reasoning (the brain) | `noorix-judge` (23 GB, measured) — never coder/challenger (same blob, banned as self-review) | LOCAL via gateway | present |
 | 5 · intent classifier | `noorix-router` (2.7 GB, measured) | LOCAL via gateway | present |
 | 4 · ASR | faster-whisper, streaming, multilingual — audience audio never leaves the machine | LOCAL | absent, to install |
-| 6 · TTS | `fish-audio/s2.1-pro` speaking the founder's cloned voice (§5A) | OpenRouter | key slot |
-| TTS fallback | `drama-3` — stronger emotion, $50/M ($10/M launch until 2026-11-30) — **UNVERIFIED — founder decision** | OpenRouter | optional |
+| 6 · TTS | `s2.1-pro` speaking the founder's cloned voice by persistent `reference_id` (§5A) | **Fish Audio DIRECT** (D157, 2026-11-15) — `POST {TTS_BASE_URL}/v1/tts`, text-only requests | key slot |
+| TTS fallback | `drama-3` — stronger emotion, $50/M ($10/M launch until 2026-11-30) — **OFF-ROUTE since D157**: the primary no longer goes through OpenRouter, so this would be the presenter's only OpenRouter TTS call. Launch pricing expires 2026-11-30. **FLAGGED — founder decision, not decided** | OpenRouter | optional |
 
 VRAM note: Drama 3 self-host needs ≥48 GB — the whole dual-3090, leaving none
-for judge/router/embed. The OpenRouter TTS path is therefore the only routing
-that co-runs the local fleet. Self-hosting Fish weights commercially also
+for judge/router/embed. A cloud TTS path is therefore the only routing that
+co-runs the local fleet. Since D157 that path is Fish Audio direct. Self-hosting Fish weights commercially also
 requires their Enterprise licence — the API path is the commercially clean one.
 
 Re-ingest the corpus AFTER roles 1–2 and BEFORE role 3 answers anything.
@@ -123,14 +125,21 @@ The founder presents in his own cloned voice. Design, binding:
    carries `voice/README` describing the slot, never the clip.
 3. **CONSENT GATE** — `VOICE_CLONE_CONSENT` is a named config slot with NO
    default; the TTS path refuses to start without it, and the consent text
-   names exactly where the clip goes (OpenRouter → Fish Audio, or Fish Audio
-   direct). Fail-closed.
-4. **SYNTHESISE** — primary: OpenRouter `POST /api/v1/audio/speech`,
-   `fish-audio/s2.1-pro`, the clip as `input_references` (base64, ≤20 MiB)
-   with its transcript — stateless cloning, the clip travels per request.
-   Alternative: Fish Audio direct — upload ONCE via `voices.create()` to a
-   persistent `reference_id`, then text-only requests. Which path —
-   **UNVERIFIED — founder decision**.
+   names exactly where the clip goes. Since D157 that is Fish Audio direct.
+   Fail-closed.
+   **OPEN (2026-11-15):** checked without printing the value, the current
+   consent text names neither "Fish Audio direct" nor OpenRouter. The founder
+   updates the slot. The AI does not touch env slots.
+4. **SYNTHESISE** — RESOLVED by D157 (founder ruling, 2026-11-15): **Fish
+   Audio DIRECT.** The clip was uploaded ONCE to a persistent `reference_id`.
+   Every request after that is text-only: `POST {TTS_BASE_URL}/v1/tts` with
+   `{"text", "reference_id", "format": "mp3"}`. The `TTS_BASE_URL` slot was
+   checked on 2026-11-15 and matches `https://api.fish.audio`.
+   The OpenRouter `POST /api/v1/audio/speech` stateless path, where the clip
+   travelled with every request as `input_references`, is no longer the route.
+   **Custody change, flagged:** with a persistent `reference_id` the voice
+   model is held by Fish Audio, not only on the presenter server. Rule 2's
+   "on the presenter server ONLY" no longer describes where the voice lives.
 5. **DISCLOSE** — every session opens with the line: the presenter speaks in
    the founder's cloned voice, with his consent. Disclosure is part of the
    design, not an option.
@@ -138,7 +147,8 @@ The founder presents in his own cloned voice. Design, binding:
    Any other voice request is refused by the guard. Changing this requires a
    new dated D-entry.
 7. **COST** — s2.1-pro $15/1M UTF-8 bytes ≈ 180k English words ≈ 12 h of
-   speech; drama-3 $50/M (launch $10/M until 2026-11-30). `s2.1-pro-free` is
+   speech; drama-3 $50/M (launch $10/M until 2026-11-30; drama-3 is OpenRouter
+   and off-route since D157, flagged for founder decision). `s2.1-pro-free` is
    $0 until 2026-11-30 but its requests "may be used to improve model
    quality" — the free tier is BANNED for the owner's voice; its training
    clause is the opposite of strictly gated.

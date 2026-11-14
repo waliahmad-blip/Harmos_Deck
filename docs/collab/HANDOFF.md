@@ -787,3 +787,29 @@ that C12 blocks the Bazar API on.
 - Wire format v2: 25 rulings adopted by reference to LEDGER_ENTRIES_DRAFT.md.
 - RAG: upload manifest created; 13 markdown files plus the final corrected pitch deck PDF.
 - Next real work: begin the first product task after explicit commit of these docs.
+
+## 2026-11-15 — C21 evidence recorded, C21 still shut
+
+- Builder boundary re-verified read-only: T3_ABSENT, empty remote, NO_ALTERNATES, 288 files, 58 Python.
+- Two unclosed evidence repos exist (-unclosed-evidence, -unclosed-evidence-2), each 398/168.
+- Founder battery: 34 passed, 0 failed. Negative guard on real builder: T3 merkle.py rejected, rc=1.
+- Ledger: F47 recorded. C21 still shut: script review and rebuild output open. D156 not drafted.
+
+## 2026-11-15 — C21 gate satisfied (D156)
+
+- F48: real rebuild report quoted verbatim (V1–V7 PASS, closure 0 forbidden, one SANITIZED_BUILDER_OK).
+- Script review docs/collab/C21_SCRIPT_REVIEW.md signed; R14 (inert Write rules, cosmetic) added in §8.
+- Fix-before-lift met: whole-builder gitleaks no leaks rc=0; builder-session canary Read and Grep both denied.
+- D156 appended: cloud-builder work permitted on builder HEAD 01bec90 via guarded bundles, 80,000-token cap.
+- harmos-presenter/voice/tts.py held uncommitted, pending a separate founder decision (Fish-direct path).
+- Next: FRONTEND_POLISH_TASK.md.
+
+## 2026-11-15 — D157 TTS route; presenter launcher
+
+- D157: presenter TTS = Fish Audio DIRECT (founder ruling). VOICE_PRESENTER.md §3/§4/§5/§5A updated.
+  Flagged, not decided: consent text names neither route; custody change (Fish holds the voice);
+  drama-3 fallback off-route, launch pricing expires 2026-11-30.
+- voice/tts.py still held uncommitted.
+- Presenter launcher: harmos-presenter/__init__.py + __main__.py (stdlib). `python3 harmos-presenter serve
+  --store <store>` binds 127.0.0.1:8300 from settings; GET /health 200 proven on a throwaway store.
+  scripts/ingest_all.sh and eval.sh still call `python3 -m harmos_presenter...`, which still fails. Not fixed.

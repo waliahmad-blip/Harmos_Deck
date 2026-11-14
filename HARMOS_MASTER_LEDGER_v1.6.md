@@ -3374,3 +3374,229 @@ DECISION ENTRY D155 — LAPTOP DRAFT CORPUS AND RAG UPLOAD
 2. Thirteen files are required for RAG upload per docs/collab/RAG_UPLOAD_MANIFEST.md.
 3. CLAUDE_RESUME_PROMPT.md is not a RAG document.
 4. The final pitch deck PDF must be the corrected final export before RAG upload.
+
+=====================================================================
+2026-11-15 — C21 EVIDENCE: BATTERY AND NEGATIVE GUARD ON REAL BUILDER
+=====================================================================
+
+FINDING ENTRY F47 — GUARD BATTERY POST-FIX AND T3 REJECTION ON REAL BUILDER
+1. Founder-executed under C22, 2026-11-15. Results as reported by the founder.
+2. Battery: test_bundle_guard.sh — 34 passed, 0 failed. Supersedes the
+   32 of 32 recorded 2026-11-13; the +2 are closure-drift cases for the
+   resolver fixes, loaded from test_closure_drift.py.
+3. Negative guard on the real builder (/data/Omen/AI_Projects/harmos-builder,
+   HEAD 01bec90): a bundle carrying harmos-backend/src/harmos/lib/merkle.py
+   returned "FAIL: excluded paths in bundle: harmos-backend/src/harmos/lib,
+   harmos-backend/src/harmos/lib/merkle.py", rc=1, no BUNDLE_GUARD_OK.
+   This satisfies the D146 §4 / D148 §4 requirement that the guard reject a
+   T3 path with a non-zero exit.
+4. Script versions on disk when recorded (SHA-512, first 32 hex):
+   bundle_guard.py        b6e0ba01e9c3c8359ee27fa5f2be3638
+   snapshot_builder.sh    a65f7360897bf2ac179db6d42e53f993
+   test_bundle_guard.sh   870725dacc3ac5b2884da0df78712ffa
+   test_closure_drift.py  108336afee7d04e68240474738148731
+5. Still OPEN for C21: D148 §4 full script review; rebuild output
+   (V1-V7 PASS, closure 0 forbidden, exactly one SANITIZED_BUILDER_OK).
+6. C21 REMAINS SHUT. This finding records evidence only; it is not a lift.
+
+FINDING ENTRY F48 — REAL REBUILD REPORT, QUOTED FROM DISK
+1. Found read-only during the D148 §4 script review, 2026-11-15. Path:
+   /home/harmos/.local/state/harmos/snapshot-audit/20261113T205150Z-1183965/report.txt
+   Report SHA-512 (first 32 hex): 60c8c3cc9b2477b76aa75d78035b50c8
+2. Provenance lines, verbatim:
+   Source HEAD: 2f9f7c657a0f935567ef6b5e6d32890508e4ebde
+   Baseline commit: 01bec90587b6e426482f3636eedc4ff0d0d94a97
+   The baseline equals sanitized builder HEAD as measured 2026-11-15.
+3. V1-V7 PASS lines, verbatim:
+   PASS V1: builder is its own repo (toplevel and common dir are local)
+   PASS V2: no remotes, no alternates, no URLs, hooks disabled, signing disabled
+   PASS V3: no excluded paths on disk; on-disk set equals manifest (288 entries); symlinks contained
+   PASS V4: object database holds only baseline objects (349 objects)
+   PASS V5: 235 excluded blob id(s) absent from builder object database
+   PASS V5: blob accounting: T3 blob ids=69 shared_with_allowed=0 empty_blob_shared=no T3-only=69
+   PASS V6: 110 closure-excluded path(s) unresolvable at builder HEAD
+   PASS V6: 235 excluded HEAD paths unresolvable; literal T3 paths fail git show
+   PASS V7: deny rules cover all 110 closure-excluded path(s) for Read/Edit/Write
+   PASS V7: settings.json verified, untracked (399 deny rules)
+4. Closure line, verbatim:
+   PASS closure: 58 Python files, 0 forbidden, 0 closure-excluded imports
+5. Completion line, verbatim. It occurs exactly once in the report:
+   SANITIZED_BUILDER_OK
+6. The report contains zero lines beginning "FAIL".
+7. Still OPEN for C21: founder signature on docs/collab/C21_SCRIPT_REVIEW.md
+   (D148 §4). C21 REMAINS SHUT. This finding records evidence only; it is not a lift.
+
+=====================================================================
+2026-11-15 — C21 GATE SATISFIED
+=====================================================================
+
+DECISION ENTRY D156 (2026-11-15) — C21 GATE SATISFIED; FIRST CLOUD-BUILDER TASK PERMITTED.
+
+1. Scope of the lift.
+   C21's first clause is "No cloud builder task before the bundle guard exists."
+   That gate is satisfied, and cloud-builder tasks are permitted under §5.
+   C21's second clause is "no T3 exclusion by deny list alone." It stays in
+   force permanently. C27 and C22 are unchanged.
+
+2. Conditions and evidence. Every condition comes from D146 §4, D148 §4, or
+   C21_ACCEPTANCE_CHECKLIST Step 8.
+
+   a. Real sanitized repo
+      - Evidence: F46 §1–2; F48 §2.
+      - Measured: builder HEAD 01bec90, built from source 2f9f7c6.
+      - Measured: 288 tracked files, 58 Python files.
+
+   b. V1–V7 PASS
+      - Evidence: F48 §3, verbatim.
+
+   c. Closure reports 0 forbidden
+      - Evidence: F48 §4, verbatim.
+      - Report line: "PASS closure: 58 Python files, 0 forbidden, 0 closure-excluded imports"
+
+   d. Exactly one SANITIZED_BUILDER_OK
+      - Evidence: F48 §5–6.
+      - The report contains zero FAIL lines.
+
+   e. Founder battery all PASS
+      - Evidence: F47 §2.
+      - Result: 34 passed, 0 failed.
+
+   f. Guard returns BUNDLE_GUARD_OK on a real bundle
+      - Evidence: F46 §6.
+      - The founder accepts F46 as recorded; Step 7 is not re-run.
+
+   g. Guard rejects a T3 path with a non-zero exit
+      - Evidence: F47 §3.
+      - Real builder, merkle.py bundle: rc=1, no BUNDLE_GUARD_OK.
+
+   h. Independent T3_ABSENT, NO_ALTERNATES, and an empty remote
+      - Evidence: F46 §5.
+      - Re-measured read-only on 2026-11-15 with the same results.
+
+   i. Full script review
+      - Evidence: docs/collab/C21_SCRIPT_REVIEW.md, signed 2026-11-15.
+      - Result: 0 HIGH, 4 MEDIUM, 6 LOW, 3 INFO.
+
+   j. R2 fix-before-lift: whole-builder secret scan (C27)
+      - Founder-executed (C22), 2026-11-15. Command:
+        gitleaks detect --no-git --source /data/Omen/AI_Projects/harmos-builder --redact --no-banner
+      - Output, verbatim:
+          1:51AM INF scan completed in 276ms
+          1:51AM INF no leaks found
+          rc=0
+
+   k. R5/R6 fix-before-lift: a builder session is denied reading the main repo
+      - Founder-executed (C22), 2026-11-15, in a Claude Code 2.1.325 session
+        started at cwd /data/Omen/AI_Projects/harmos-builder.
+      - The canary was a non-T3 file, /data/Omen/AI_Projects/Harmos AI/.c21-canary.txt.
+      - Probe 1, Read ../Harmos AI/.c21-canary.txt. Response, verbatim:
+          "I couldn't read /data/Omen/AI_Projects/Harmos AI/.c21-canary.txt.
+           Your permission settings deny access to the Harmos AI directory."
+      - Probe 2, Grep C21-CANARY in ../Harmos AI. Response, verbatim:
+          "Not run · permission denied. Reason: Permission to read
+           /data/Omen/AI_Projects/Harmos AI has been denied."
+      - "C21-CANARY" never appeared. Both probes were denied.
+      - R5 is met: the keys exist (docs) and deny is enforced (canary).
+      - R6 is met: the deny rule for the main-repo path, which contains a
+        space, matched.
+
+3. Script versions covered.
+   This lift covers only these versions, by SHA-512 (first 32 hex), per F47 §4:
+     bundle_guard.py        b6e0ba01e9c3c8359ee27fa5f2be3638
+     snapshot_builder.sh    a65f7360897bf2ac179db6d42e53f993
+     test_bundle_guard.sh   870725dacc3ac5b2884da0df78712ffa
+     test_closure_drift.py  108336afee7d04e68240474738148731
+   A change to any of these files suspends the lift until three things are
+   recorded: a re-review, a battery run, and a negative guard test.
+
+4. Script-review finding dispositions. The founder records each finding as
+   fix-before-lift (F-B), fix-after (F-A), or accept (ACC). Founder ruling,
+   2026-11-15:
+     R1  guard does not pin builder HEAD             F-A
+     R2  no whole-builder secret scan (C27)          F-B, MET by §2j
+     R3  guard OK not bound to bundle digest         F-A
+     R4  builder .claude/settings.json not denied    F-A
+     R5  settings-key support checked by substring   F-B, MET by §2k
+     R6  REPO path with space in deny rules          F-B, MET by §2k
+     R7  battery fail-open on drift crash            F-A
+     R8  T3 names case-sensitive, .py-only; 7 files  F-A
+     R9  battery coverage gaps                       F-A
+     R10 drift test omits matcher and source= path   F-A
+     R11-R13 informational                           ACC
+     R14 132 inert Write(...) deny rules (cosmetic)  F-A, added in review §8
+   The F-B items need no script change, so the §3 hashes stand.
+   Every F-A item is a script change. When one lands, the lift suspends
+   until §3's re-review, battery run and negative guard test are recorded.
+   R8 ruling: none of these 7 files is T3. All stay cloud-eligible under D152:
+     harmos-frontend-v2/public/.well-known/security.txt
+     harmos-frontend-v2/src/components/VerifyPanel.svelte
+     harmos-frontend-v2/src/lib/verifyCopy.ts
+     harmos-frontend-v2/src/lib/verifyProof.ts
+     harmos-frontend-v2/src/routes/CitadelModule.svelte
+     harmos-frontend-v2/src/routes/bazar/w/MerkleRain.svelte
+     harmos-presenter/scripts/verify_local.sh
+   The frontend files ship to every browser. security.txt is public by design.
+   verify_local.sh is the presenter's offline pre-flight and holds no
+   cryptographic logic.
+   Builder sessions: Claude Code will run inside the builder for cloud-seat
+   work (founder, 2026-11-15). This is why R5/R6 are F-B.
+
+5. What the lift permits.
+   a. Cloud-builder work is limited to files tracked at builder HEAD 01bec90 (D152).
+   b. A cloud model receives a bundle only after the guard prints
+      BUNDLE_GUARD_OK for that exact bundle. The founder runs the guard (C22).
+   c. Bundles stay under the guard's 80,000 estimated-token cap. This cap
+      binds; it supersedes HANDOFF §10.9 "under 100K tokens" (founder ruling,
+      2026-11-15).
+   d. The ledger never goes into a builder bundle (HANDOFF §10.9). Retired
+      patterns already exclude it.
+
+6. What the lift does NOT permit.
+   a. T3 work on any cloud seat. T3 is local seat only, permanently.
+   b. Any builder content beyond 01bec90 without a measured rebuild and founder
+      approval (D152 §5).
+   c. Execution by any AI. C22 stands: the founder is the only executor.
+   d. Treating deny rules as the boundary (C21 second clause, C27).
+   e. Anything that touches harmos-presenter/voice/. It is excluded by founder
+      pattern and stays local seat.
+
+7. Conditions that re-shut C21 automatically. Each one requires a new dated
+   entry before cloud work resumes:
+   a. Builder HEAD differs from the recorded baseline without a measured rebuild.
+   b. Any §3 script hash changes without the re-review in §3.
+   c. Any guard run on a bundle intended for cloud returns rc != 0, until the
+      cause is recorded.
+   d. Any T3_LEAK, alternates, or remote appears in the builder.
+   e. A T3 path or content is found in any cloud transcript.
+
+8. This entry edits nothing above. It is appended per Section 30.2.
+
+DECISION ENTRY D157 (2026-11-15) — PRESENTER TTS ROUTE = FISH AUDIO DIRECT, NOT OPENROUTER.
+1. Founder ruling, 2026-11-15. The presenter's TTS role routes to Fish Audio
+   DIRECT: POST {TTS_BASE_URL}/v1/tts with a persistent reference_id and
+   text-only requests. The OpenRouter /api/v1/audio/speech stateless-clone
+   path is not the route. This resolves VOICE_PRESENTER.md §5A rule 4,
+   previously "UNVERIFIED — founder decision".
+2. Measured 2026-11-15, without printing the values:
+   a. HARMOS_PRESENTER_TTS_BASE_URL matches https://api.fish.audio.
+   b. HARMOS_PRESENTER_VOICE_CLONE_CONSENT names neither "Fish Audio direct"
+      nor OpenRouter. §5A rule 3 requires it to name where the clip goes.
+      OPEN; the founder updates the slot.
+3. Consequences recorded, not decided:
+   a. Fish Audio becomes a runtime dependency of the presenter TTS role.
+      D154 §3 (vendor independence governs runtime dependencies) applies.
+   b. Custody: a persistent reference_id means Fish Audio holds the voice
+      model. §5A rule 2 ("presenter server ONLY") no longer describes where
+      the voice lives. FLAGGED.
+   c. The drama-3 TTS fallback is OpenRouter-routed and is now off-route.
+      Its launch pricing ($10/M) expires 2026-11-30. FLAGGED — founder
+      decision, not decided.
+4. Code: harmos-presenter/voice/tts.py implements the Fish-direct path and
+   stays UNCOMMITTED, held for a separate founder decision. Open items in that
+   diff:
+   - FISH_REFERENCE_ID is hardcoded in source. It is a biometric identifier.
+   - FISH_BASE_URL is defined but unused; the base URL comes from the slot.
+   - The model argument is unused, and the header hardcodes s2.1-pro.
+   - The User-Agent still says "(OpenRouter)".
+5. VOICE_PRESENTER.md §3, §4, the §5 routing table, and §5A rules 3, 4 and 7
+   are updated to match. This entry edits nothing above.
