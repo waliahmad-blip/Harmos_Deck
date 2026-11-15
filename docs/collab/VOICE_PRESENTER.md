@@ -94,6 +94,9 @@ harmos-presenter/
 
 The founder's routing order (2026-11-08): embedding, reranker, chat/reasoning
 and intent stay LOCAL; the rest goes through OpenRouter.
+**Exception since D157 (founder ruling, 2026-11-15):** TTS goes to Fish Audio
+DIRECT, not OpenRouter. The only OpenRouter row left is the drama-3 fallback,
+off-route and flagged for founder decision.
 
 | Role | Model | Route | State |
 |---|---|---|---|
