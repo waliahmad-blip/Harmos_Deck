@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS Phase 4 — ASK HARMOS Agent + 70/20/10 Revenue Ring
 
 Two features, both design-approved:

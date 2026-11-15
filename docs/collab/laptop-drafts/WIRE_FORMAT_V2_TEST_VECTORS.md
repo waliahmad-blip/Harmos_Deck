@@ -123,9 +123,9 @@ Key IDs are SHA-512 of the raw public key bytes, 64 bytes, for both algorithms.
 - 32-byte digest in any v2 field -> reject
 - Object over max size -> reject (D-7)
 - Proof over max bytes -> reject (D-7)
-- Proof depth over max -> reject (D-7)
+- Proof depth over 40 -> reject (D-7; adopted max proof depth 40, LED-DRAFT:72-81)
 - Tree size over max -> reject (D-7)
-- close_timestamp more than 24h in the future -> reject (D-22)
+- close_timestamp more than 2 hours in the future -> reject (D-22; adopted value, LED-DRAFT:201-208)
 - Two validly signed checkpoints for one epoch_day -> INVALID for both, keys
   flagged, event recorded (D-25)
 - No verdict ever renders as "accurate" (C11)

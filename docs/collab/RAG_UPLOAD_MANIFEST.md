@@ -1,5 +1,7 @@
 # RAG_UPLOAD_MANIFEST.md
 
+> STATUS 2026-11-16: 8 files edited after this manifest was built (measured as uncommitted changes against HEAD 3092a7d); the manifest must be rebuilt before upload (HANDOFF §12). Stale files: docs/collab/laptop-drafts/WIRE_FORMAT_V2_DRAFT.md, docs/collab/laptop-drafts/WIRE_FORMAT_V2_DECISIONS.md, docs/collab/laptop-drafts/WIRE_FORMAT_V2_DECISIONS_ADDENDUM.md, docs/collab/laptop-drafts/WIRE_FORMAT_V2_TEST_VECTORS.md, docs/collab/laptop-drafts/LEDGER_ENTRIES_DRAFT.md, docs/collab/laptop-drafts/GENESIS_AND_INVESTOR_DEMO.md, docs/collab/laptop-drafts/RECEIPT_CONTENT_FINAL.md, docs/collab/laptop-drafts/D83_PROVIDER_KAT_PLAN.md.
+
 Status: pending upload to the Harmos Open WebUI collection.
 
 Upload these 13 files from docs/collab/laptop-drafts:

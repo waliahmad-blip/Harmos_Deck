@@ -144,7 +144,7 @@ flowchart TB
 |:---|:---|
 | Frontend | Svelte 5 (runes) · Vite 6 · TypeScript strict · hash router · JetBrains Mono / Orbitron |
 | Gateway | FastAPI · Uvicorn · SQLAlchemy 2 · Pydantic v2 · structlog · slowapi · prometheus |
-| Security | ML-DSA-87 (FIPS 204, Category 5) · ML-KEM (FIPS 203) hybrid in build · AES-256-GCM + TLS 1.3 · hardware attestation modelled, not present — every security number carries classical and quantum values (C5) |
+| Security | ML-DSA-87 (FIPS 204, Category 5) · ML-KEM (FIPS 203) hybrid in build · AES-256-GCM + TLS 1.3 · hardware attestation modelled, not present — every security number carries classical and quantum values (C5) · SHA-512 is the rule for every HARMOS digest (D140, D162); current code uses SHA-256; conforming change pending (D163 item 4) |
 | Process | systemd user services — `harmos-gateway` (:8002) · `harmos-frontend` (:3001) |
 
 ---
@@ -197,7 +197,7 @@ None of these is claimed as working anywhere in this repository.
 | Claim | Reality |
 |:---|:---|
 | CUSTODIAN moves value | `CUSTODY_MODE="SIMULATED"` — hash-chained ledger is final; no real keys. Custody is software today; HSM custody is in build. Zero receipts anchored at present — the ledger begins at genesis |
-| zkML provenance | EZKL prover live; verification key pinned by sha256. BN254, halo2/KZG — not post-quantum |
+| zkML provenance | EZKL prover live; verification key pinned by sha256. BN254, halo2/KZG — not post-quantum; public-input, not zero-knowledge (F22) |
 | HERALD webhook egress | Simulated dispatcher; delivery record shape is final |
 | Every UI number | LIVE badge = gateway-verified · SIM badge = honest fallback, never hidden |
 

@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # D156_DRAFT.md — C21 formal lift, DRAFT FOR FOUNDER REVIEW
 
 Status: APPENDED to HARMOS_MASTER_LEDGER_v1.6.md on 2026-11-15, on the

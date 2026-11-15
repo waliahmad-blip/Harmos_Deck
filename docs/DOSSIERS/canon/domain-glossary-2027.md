@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # DOMAIN GLOSSARY — 2027 dossier
 
 | | |
@@ -22,9 +24,9 @@
   transport; the only settable inputs are the seed slots d, z and
   the matrix seed - parameter sets fixed by the standard. Rung R5:
   wheel present, wiring pending. Home: KUN App B §10; D120 §2.
-- **SHA-256 / SHA-384** — the receipt digest is SHA-256 (32 B;
+- **SHA-256 / SHA-384** — the receipt digest is SHA-256 (32 B; [SUPERSEDED by D140/D162: SHA-512 for every HARMOS digest];
   acceptable while the root is wider); the checkpoint-root target
-  is SHA-384 (48 B; decided D85, unbuilt); inside KUN-PQ's FRI
+  is SHA-384 (48 B; decided D85, unbuilt) [SUPERSEDED by D140/D162: SHA-512]; inside KUN-PQ's FRI
   layers, SHA-384 minimum - classical 2^192 collision, quantum
   2^128. Home: PARAMETERS §3; KUN §3.1; D85.
 - **BHT collision bound** — the quantum collision bound
@@ -146,7 +148,7 @@
 - **The PQ-100 ladder** — seven rungs, one passing test per rung:
   R1 ML-DSA-87 receipts (CURRENT) · R2 SLH-DSA root second
   family (decided D83, wheel pending) · R3 SHA-384 checkpoint
-  root (decided D85, unbuilt) · R4 hash-only permanence
+  root (decided D85, unbuilt) [SUPERSEDED by D140/D162: SHA-512] · R4 hash-only permanence
   (CURRENT) · R5 ML-KEM transport (wheel present, wiring
   pending) · R6 HS256-or-better session tokens (unprobed) · R7
   KUN-PQ (FRI-class, this project's own). Measured against

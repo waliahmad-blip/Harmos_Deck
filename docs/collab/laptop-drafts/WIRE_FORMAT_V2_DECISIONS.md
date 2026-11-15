@@ -32,8 +32,8 @@ unfixable without a new log.
 Note: must be confirmed against v1 code. If v1 used an empty context this is
 a change, which is safe because no v1 objects exist.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:15-23). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-2. DETERMINISTIC VS HEDGED SIGNING  (item 24 — CRITICAL PATH)
@@ -60,8 +60,8 @@ daily signing.
 
 Must state explicitly: production = hedged, vectors = deterministic.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:25-35). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-3. PER-TREE LEAF DOMAIN SEPARATION  (item 13 — CRITICAL PATH)
@@ -89,8 +89,8 @@ interoperability, so this is consistent — but the spec must say so plainly.
 
 Risk if wrong: cross-tree forgery class, permanent once anchored.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:37-49). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-4. DAY BOUNDARY AND CLOSE AUTHORITY  (item 15)
@@ -109,8 +109,8 @@ from a permanent commitment.
 
 Risk if wrong: disputed day membership, or a manipulable close window.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:51-57). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-5. EMPTY-DAY POLICY  (item 16)
@@ -131,8 +131,8 @@ negligible.
 Risk if wrong: gaps make absence unprovable and complicate every consistency
 check.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:59-64). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-6. DUPLICATE RECEIPT DIGEST POLICY  (item 17)
@@ -146,8 +146,8 @@ Rejecting keeps it a true set and keeps the T5 order-invariance invariant
 clean. A duplicate digest also signals an upstream bug worth surfacing, not
 hiding.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:66-70). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-7. SIZE AND DEPTH LIMITS  (item 5)
@@ -157,7 +157,7 @@ Question: what bounds does a verifier enforce?
 RECOMMENDATION (proposed numbers, founder to confirm):
   max object size        1 MiB
   max tree size          2^32 leaves
-  max proof depth        64
+  max proof depth        64   [SUPERSEDED for this item: adopted value is 40, LED-DRAFT:72-81, D153]
   max proof bytes        64 KiB
   max signatures per checkpoint  exactly 2
 
@@ -167,8 +167,8 @@ day.
 
 Risk if wrong: unbounded proofs are a verifier exhaustion vector.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:72-81). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-8. KEY LIFECYCLE  (item 27)
@@ -189,8 +189,8 @@ clean. Flagging preserves the record and tells the truth about trust.
 
 Risk if wrong: either history is destroyed, or compromise is concealed.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:83-92). Status: NEEDS (WIRE_V2_RULINGS_PREPARED.md section 1). D161 item 2 confirms the adopted option (ROTATED leaves past checkpoints VALID; COMPROMISED flags them). Open per D161 item 3: numeric status values, unit of valid_from and revoked_at, FLAGGED reporting.
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-9. UNKNOWN VERSION / ALGORITHM HANDLING  (item 28)
@@ -199,8 +199,8 @@ RECOMMENDATION: fail closed. Reject unknown format_version, unknown hash_alg,
 unknown signature algorithm. No negotiation, no fallback, no partial accept,
 no skip. Log the rejection.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:94-98). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-10. VERDICT TAXONOMY  (item 29)
@@ -214,8 +214,8 @@ RECOMMENDATION: four verdicts, exactly.
 Never render any verdict as "accurate" (C11). Never report UNANCHORED as
 partially valid or valid pending anchoring.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:100-108). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-11. V1 OBJECT HANDLING  (item 30)
@@ -225,8 +225,8 @@ RECOMMENDATION: v2 verifiers REJECT format_version = 1 outright.
 Why: zero v1 objects exist. Accepting v1 adds attack surface for zero benefit.
 If a v1 object ever appears it is anomalous — reject and log.
 
-RULING:
-D-Number:
+RULING (founder, D159, 2026-11-16): RESOLVED. Zero WIRE_FORMAT v1 objects exist; v2 verifiers reject format_version = 1; no v1 verification path is built; the 14 pre_genesis_non_canon stubs are excluded from the log; the 2 canon legacy receipts are preserved as 'legacy_json_signed' and are to be re-issued as v2 (D159 item 9; not performed as of 2026-11-16, rows unchanged per F54). D140 section 7 'Version 1 must keep verifying' is WITHDRAWN (D159 item 10).
+D-Number: D159
 
 =====================================================================
 D-12. GENESIS FORMAT CONFIRMATION  (item 32)
@@ -235,12 +235,13 @@ RECOMMENDATION: confirm genesis is v2.
 
 Why: ask_receipts holds zero rows and nothing is anchored. No migration path
 is needed. This removes an entire dual-format surface from the product.
+[SUPERSEDED IN PART by D159 item 10: "No migration path is needed" does not stand; the migration requirement stands.]
 
 Consequence: a different genesis statement defines a different log. This is
 a one-way door. Confirm explicitly.
 
-RULING:
-D-Number:
+RULING (founder, D160, 2026-11-16): RESOLVED. Genesis uses format_version 2. The existing genesis key is retained, not regenerated. receipts_at_genesis = 14 is correct and unchanged. The genesis statement, log_id and exclusion prose are published at the freeze tag, derived with SHA-512 per D140; LOG_ID_DOMAIN text is still open. The one-way door stays OPEN until the first anchor (D160 items 4-8).
+D-Number: D160
 
 =====================================================================
 D-13. SIGNATURE ALGORITHM IDENTIFIERS  (item 25)
@@ -254,8 +255,8 @@ chosen provider. Record the verified OID once confirmed, with its source.
 
 Provider pins: exact version plus artifact digest, recorded before use.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:125-132). Status: NEEDS (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-14. ANCHOR SETTLEMENT AND REORG POLICY  (item 22)
@@ -274,8 +275,8 @@ Six confirmations is a stated threshold, not a claim about Bitcoin security.
 
 Bitcoin consensus remains out of scope.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:134-142). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-15. CROSS-LANGUAGE ENCODER AGREEMENT  (item 33 — CRITICAL PATH)
@@ -287,8 +288,8 @@ every vector. A divergence fails the build.
 Why: two encoders that disagree produce receipts the other side cannot verify.
 This must be proven, never assumed.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:144-149). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-16. TEST VECTOR PUBLICATION FORMAT  (item 34)
@@ -298,8 +299,8 @@ stored under a fixed repo path, referenced by the freeze tag. Every digest
 re-derived by two independent tools before freeze (E2). Vectors must be
 re-runnable by a third party without HARMOS internals.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:151-156). Status: NEEDS (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 CRITICAL PATH SUMMARY

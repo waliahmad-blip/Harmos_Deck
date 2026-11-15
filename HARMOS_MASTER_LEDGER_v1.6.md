@@ -4124,3 +4124,212 @@ END OF APPEND
 ================================================================
 END OF LEDGER v1.7
 ================================================================
+
+================================================================================
+APPENDIX J (2026-11-16) — SHA-512 ADOPTED, DOCS-FIRST PASS, CANON RECEIPTS MEASURED
+Append-only. Nothing above this line is edited. Where an earlier block is
+superseded it says so here; the earlier text stays.
+================================================================================
+
+DECISION ENTRY D162 (2026-11-16) — SHA-512 EVERYWHERE, KUN-PQ INNER HASH SHA-512
+FOUNDER DECISION, recorded from the founder's answers on 2026-11-16:
+1. Every digest in a HARMOS object is SHA-512 (D140 item 1). Confirmed by the founder
+   as "we have adopted 512 everywhere".
+2. KUN-PQ's inner hash is SHA-512. D140 item 10 (NOT ASSUMED) is closed by this entry.
+   SHA-384 is not used by any HARMOS object.
+3. Bitcoin's internal SHA-256 is not changed (D140 item 5).
+4. The rule binds documents and code. Code that still computes SHA-256 for a HARMOS
+   digest is non-conforming until changed. The list is in D158 C1 and in F54 item 5.
+   The code change is NOT made by this entry; it waits for the branch work (D163).
+5. D140 item 11 (ladder wording: "SHA-512 throughout the object") is unchanged.
+
+DECISION ENTRY D163 (2026-11-16) — PASS SCOPE, OLD RECEIPTS, GIT
+FOUNDER DECISION, recorded from the founder's answers on 2026-11-16:
+1. Scope of this pass: documentation sync only. Code changes are deferred until the
+   design is confirmed in writing (see item 4).
+2. Existing receipts: the 2 canon receipts keep their SHA-256 receipt digest. A read-only
+   legacy verifier handles them. New receipts use SHA-512 once the code change lands.
+   D159 item 9 (re-issue both as v2) is NOT decided by this entry. Re-issue needs the
+   genesis signing seed, which only the founder can run. It remains open (see Open items).
+3. Git: changes go to a NEW LOCAL BRANCH by explicit path. Nothing is pushed (R16 applies
+   to tags; this entry adds no push). Founder reviews before any merge.
+4. Code phase: a design note is required before any branch code is written. Gates are
+   C16 (no new feature file may import an open-P0 module) and the incident residue in
+   item 1 of the blockers below.
+
+FINDING ENTRY F54 (2026-11-16) — CANON RECEIPT SIGNATURES, MEASURED THIS SESSION
+Read-only against harmos.db. Signed bytes reconstructed from the construction in
+harmos-backend/src/harmos/lib/receipt.py (receipt_attestation_digest, line 29), text-identical
+to services/conclave_service.py. Each signature checked with the ML-DSA-87 primitive
+(cryptography 50.0.2, harmos-backend/.venv), context None. Not the repo's PQCSigner.verify.
+1. Measured
+   a. execution_receipts: 16 rows. pre_genesis_non_canon 14: pqc_signature_hex 72 hex (36 bytes),
+      key_fingerprint ''. canon 2: pqc_signature_hex 9,254 hex (4,627 bytes), key_fingerprint
+      '1e4f07b9c5944dcf'.
+   b. genesis_epoch: 1 row. epoch 0, fingerprint '1e4f07b9c5944dcf', ML-DSA-87, public_key_hex
+      5,184 chars (2,592 bytes), recorded_at '2026-11-02T16:05:25Z', receipts_at_genesis 14.
+   c. epoch_anchors 0, anchor_proofs 0, ask_receipts 0.
+   d. Canon full_receipt_json top-level keys: action, agent_id, conclave_verdict,
+      cryptographic_attestation, manifest_hash, merkle_root, nonce, receipt_id, timestamp.
+      Absent: format_version, log_id, sig_ctx, epoch_day, salt, content_hash, registry_ref,
+      prev_receipt_hash, proof_descriptor.
+2. Verification: BOTH canon receipts VERIFY.
+   Signed message = SHA-256(DOMAIN || payload), 32 raw bytes.
+   DOMAIN = ASCII "harmos/conclave/receipt-binding/v1" + one NUL byte.
+   payload = "<receipt_id>:<nonce>:<manifest_hash>:<merkle_root>" (UTF-8), from the receipt's fields.
+   rcpt_31c3023375884207
+     payload: rcpt_31c3023375884207:104acfbb4a0029ab3aea55cc:409ff192a5ee6d7bd67e6211729f717b067949e97b5495be0f3d653a97a6d8a7:ed3eea5b1d6314859e8d91efb3e15881543327f1e47c5d85cd3ca97ccfc2610e
+     message: 57ecede975ab44e7a71a167f11ac7328c0265885d6f6d8566781576396b1f2a3
+   rcpt_f24d2464fee342f1
+     payload: rcpt_f24d2464fee342f1:044e0d1945ef459704361ca4:40e5e15526cfda345119c3a57e043dc84d365de85002e0511cee9eb2e95bd9c6:4c62c55aa694edeb8d871db204dbc40b2109645c1a86346853a85f4f431b71b4
+     message: 823b21f74439055499acbd73ec04090a4b074ac71d0488bc00b7dfb32cf6f293
+   Failed candidates on both receipts: payload bytes unhashed; SHA-256(payload) without domain.
+   Fingerprint: domain-tagged SHA-256 of the embedded public key (harmos/key/fingerprint/v1 +
+   NUL, first 16 hex) = 1e4f07b9c5944dcf = stored value in both rows and genesis_epoch.
+   Embedded public key == genesis_epoch.public_key_hex, both receipts.
+3. MEASURED: both canon signatures are valid ML-DSA-87 signatures over the messages in item 2,
+   under the public key stored in each receipt, which equals genesis_epoch.public_key_hex.
+   UNVERIFIED: (a) that this key is the genesis key outside this database; no anchor binds it.
+   (b) the timestamps 2026-11-02T17:14:27Z, 17:20:27Z and recorded_at 16:05:25Z are
+   self-reported in the same database. (c) which code produced the 2026-11-02 signatures; the
+   preimage matches the construction in the repo today, but git history for that function holds
+   only the baseline snapshot (commit 9559eb6).
+   NOT CHECKED: the 14 stubs beyond measured length and empty fingerprint.
+4. CORRECTION to D160 clause 3. D160 clause 3 reads: "The genesis key was recorded at 16:05:25Z,
+   BEFORE both canon receipts were signed at 17:14:27Z and 17:20:27Z. Both verify against the
+   same fingerprint." The verification had not been run when it was written. It is now measured
+   (item 2): both signatures verify under the stored key, which has the same fingerprint in both
+   rows and in genesis_epoch. The timing part rests on self-reported timestamps (item 3) and is
+   not anchored. D160 is not edited; this entry is the correction.
+5. Re-check of D159 and D160 numeric claims: D159 items 1-5 and D160 items 1-2 match the database.
+   D159 item 3's "signed by the genesis key" holds only as item 3(a) states.
+6. C1 STATUS (see D158): the browser recomputes tree roots with SHA-256 (lib/rfc6962.ts:18).
+   Under D162 this is non-conforming. Status: CONFLICT, code change pending (D163 item 4).
+
+RECORD (no ruling) — PROVIDER CANDIDATE, NOT ADOPTED
+   pqcrypto 1.0.0 (Backbone Technologies Ltd., Apache-2.0, "Development Status :: 4 - Beta").
+   Wheel pqcrypto-1.0.0-cp39-abi3-manylinux_2_34_x86_64.whl, 857,916 bytes, sha512
+   fa0072921e20914d3e448d26bd6eb57e9da0f6e9e5636bc1ca04ea38955e0eccd098e866098886777275adb6800a5369aa0006e1d47cb5b19342ed276f4b6ad6ad6.
+   Size and SHA-512 re-checked on the downloaded copy this session. Not installed.
+   UNVERIFIED: context exposure, deterministic mode, KAT conformance, and the host OpenSSL
+   3.0.13 measurement (founder-reported; not re-run here). Status: CANDIDATE, NOT QUALIFIED.
+
+RECORD — ALGORITHM-INTERNAL HASHES (founder approved in principle, 2026-11-16, "I approve all")
+   "Algorithm-internal hashes. The hash functions an algorithm uses internally, as defined by that
+   algorithm's standard, are part of the algorithm and are not HARMOS digests. For
+   SLH-DSA-SHA2-256s these are the SHA-256 and SHA-512 functions specified in FIPS 205
+   (verify). D140 governs every HARMOS digest: Merkle leaves and nodes, receipt digest, log_id,
+   key_id, checkpoint_digest. The anchoring digest is governed by the G-1 clause. This clause
+   exempts no HARMOS digest."
+   UNVERIFIED (external fact): the FIPS 205 internal-hash list for SHA2 at the 192 and 256 levels,
+   recalled but not checked here. The clause must name every internal hash once checked.
+
+DECISION ENTRY D158 (recorded after implementation, 2026-11-16) — FRONTEND AND PRESENTATION IMPLEMENTATION, SECTIONS 5-10
+Scope: what the code and its comments say was decided. Each statement cites the code it comes from.
+No founder ruling is stated here. Where code and comment disagree, the disagreement is OPEN.
+(This entry fills the gap named in commit 3df2de1's subject, "D158".)
+
+§5 TREE VIEWS AND PROVENANCE (TreesView.svelte:2)
+  Comment, verbatim: "the Merkle tree view (ledger D158 §5). Data: GET /v1/trees and
+  /v1/trees/proof/{receipt_id} through the provenance adapter. The browser recomputes every root
+  itself (lib/rfc6962.ts); the server's `verified` flag is shown only beside the browser's own result."
+  Implemented: three tabs, day, checkpoint, registry (TreesView.svelte:11). The browser recomputes
+  roots (lib/rfc6962.ts). Browser result (line 97) and server flags (line 203) are both rendered.
+  See C1.
+
+§6 KNOWLEDGE SEARCH (OracleModule.svelte:241)
+  Comment, verbatim: "this used to fabricate three 'results' from the query text with invented
+  sources and confidences. It now calls the real semantic search (BGE-M3 cosine + BM25, RRF, then
+  the bge-reranker cross-encoder)."
+  Implemented: runSearch calls gateway.oracle.search with top_k 5 and shows the hits
+  (OracleModule.svelte:252-253). On error, results are cleared and the error shown (254-256).
+  Retrieval stages are the comment's claim; they are server-side and were not read here.
+
+§6 HEALTH (OracleModule.svelte:345)
+  Comment, verbatim: "Measured health, every load (D158 §6): status and rows come from the probes."
+  Implemented: health fetched on every load (347). Probe results set the overall status and
+  subsystem rows (348-351), labelled LIVE (352). On failure: status UNAVAILABLE, source SIM (354-355).
+  Failed telemetry loads are labelled SIM (331). Telemetry timers removed (358-360).
+
+§7 PROOF PANEL (ProofPanel.svelte:2-3)
+  Comment, verbatim: "Every row shows where its value came from: LIVE (with its time), UNAVAILABLE
+  (with the reason) or SAMPLE (the route was unreachable). Nothing here is animated data."
+  Implemented: source is one of live, unavailable, sample (lib/proof.ts:9). Sample note shows when
+  the service fails (ProofPanel.svelte:28-29). See C2.
+
+§8 THEME (ThemeToggle.svelte:2-5; palette.css:1-3)
+  Comment, verbatim: "System -> Light -> Dark (ledger D158 §8). The choice is remembered per browser
+  (palette.svelte.ts, storage failures tolerated); 'System' follows prefers-color-scheme live."
+  Implemented: cycle System -> Light -> Dark -> System (ThemeToggle.svelte:8). Label states current
+  and next choice (10-13), with resolved mode shown when System is selected.
+  Palette comment, verbatim: "GENERATED by the light-theme codemod (ledger D158 §8). Do not edit by
+  hand; regenerate. Dark = the original literal. Light = derived in OKLCH, not yet checked by eye."
+  Implemented: generated by docs/collab/audit-2026-11-15/theme/gen_palette.py (lines 44, 52). Dark =
+  original literals; light derived in OKLCH; not checked by eye. See C3.
+  Per-browser persistence is the comment's claim; palette.svelte.ts was not read.
+
+§9 ROUTE-LEVEL CODE SPLITTING (App.svelte:21-23)
+  Comment, verbatim: "The shell, the boot sequence and Landing stay in the entry chunk; every other
+  screen is fetched the first time it is opened, then cached for the session."
+  Implemented: BootSequence and Landing static imports (App.svelte:14, 19). Other screens dynamic
+  import in the SCREENS map (25-42). Session caching is the comment's claim; not read.
+
+§10 CONTRAST (app.css:1405-1415; bazar-exchange.css:24-26)
+  Comment, verbatim: "AA text variants (ledger D158 §10, measured 2026-11-15). The minimal OKLCH lift
+  toward --ink that clears 4.5:1 on all five dark canvases ... Text only: --noorix fills keep the
+  brand value."
+  Implemented: --noorix-ink = --noorix mixed 96% toward --ink in OKLCH where color-mix is supported
+  (app.css:1412-1415); equal to --noorix otherwise. bazar-exchange.css:26 sets --bz-gold-lo to 79%
+  toward --ink, overriding line 24. Measured ratios (4.65:1, 4.64:1) are the comment's figures;
+  contrast_audit.py was not run.
+
+§1-§4: UNKNOWN. Not reconstructed here.
+  §1 and §3: no citation in the repo.
+  §2 and §4: cited elsewhere, not reconstructed here (§2: config.py:74, ask_pipeline.py:867,
+  tests/test_ask_consensus_panel.py:1; §4: lib/merkle.py:252, tests/test_p0_01_regression.py:34).
+
+OPEN (D158)
+  C1. lib/rfc6962.ts:18 recomputes tree roots with SHA-256. Under D162 this is a CONFLICT.
+  C2. lib/proof.ts:27 helper `none` returns source "sample" for missing values; the ProofPanel comment
+      (ProofPanel.svelte:2-3) names UNAVAILABLE for that case. Call sites not checked.
+  C3. Light palette not checked by eye (palette.css:1-3).
+  C4. Retrieval stages (§6) and session caching (§9) rest on comments only.
+
+================================================================================
+BEGIN CURRENT STATE — 2026-11-16 (supersedes the 2026-11-13 block above)
+================================================================================
+POSITION: Docs-sync pass under D163. Rule in force: SHA-512 for every HARMOS digest (D140, D162).
+Wire format v2: 25 rulings adopted by reference (D153). D-11 RESOLVED (D159). D-12 RESOLVED (D160).
+  NEEDS: D-8 (numeric status values, unit, FLAGGED reporting), D-13, D-16, D-21.
+  PREPARED: the rest, per docs/collab/WIRE_V2_RULINGS_PREPARED.md.
+Freeze: NOT MET. Criteria 1-4 NOT MET; 5 PARTIAL (2 of 25 ledger D-numbers); 6 NOT MET.
+Canon receipts: 2 verify (F54). 14 pre-genesis stubs are unsigned. Anchors: 0.
+Code: SHA-512 not yet implemented. Known SHA-256 sites for HARMOS digests are listed in D140 item 9
+  (merkle.py 33, epoch.py 198, 202, 584) and D158 C1 (frontend rfc6962.ts). Code phase waits on D163.
+
+TOP BLOCKERS, IN ORDER
+1. Incident residue (D131 §4): Stripe env-slot and rotation, DEBUG check, two pre-rotation backups,
+   JWT signing-secret rotation. The founder runs these. Not verified in this pass.
+2. P0-03 security.py OPEN; P0-05 circuit OPEN (D79/D80/D81). C16 bars new feature files that import
+   an open-P0 module.
+3. F38: KeyFingerprint accepts 16 hex; ML-DSA-87 keys hash to 64 under D162. OPEN.
+4. F22: conservation proof is public-input, not zero-knowledge. Vocabulary sweep open.
+5. D140 implementation unbuilt. Branch work after a design note (D163 item 4).
+6. C21/D146/C27: sanitized builder repo and bundle guard. Blocks the first cloud-builder task.
+7. SLH-DSA provider not qualified (CANDIDATE, F54 record). No SLH-DSA KAT exists.
+
+OPEN ITEMS NEEDING THE FOUNDER (not decided by this appendix)
+a. Re-issue of the 2 canon receipts as v2 (D159 item 9): run by the founder with the genesis seed?
+b. GEN:134-137 deck admitted as receipt 15: the founder said to forget the deck; confirm it is out.
+c. D-8 remaining NEEDS (numeric status values, unit of valid_from/revoked_at, FLAGGED reporting).
+d. Verify FIPS 205 internal-hash list before the algorithm-internal clause is final.
+
+HANDOVER, BINDING
+1. Read this block, then Appendix J, then D158-D163, then the sections the ledger names above.
+2. Run scripts/verify_all.py --self-test before believing any claim. (Run on 2026-11-16: PASSED.)
+3. The ledger wins over any other document until a dated D-entry amends it (header rule).
+4. Commit by explicit path only. No git add -A. Re-read git status before every commit (F41).
+5. Tag pushes need written permission (R16). When a fact is missing, ask; never invent (R8).
+================================================================================
+END CURRENT STATE — 2026-11-16
+================================================================================

@@ -201,6 +201,7 @@ before any investor meeting.
 ## 5. SHA-256-INTERNAL EXCEPTION CLAUSE — add to v2 section 1
 =====================================================================
 Two components use SHA-256 internally. Neither violates D140.
+[STATUS 2026-11-16: item 1 approved in principle (Appendix J); the FIPS 205 internal-hash list is UNVERIFIED. Item 2 (OpenTimestamps) is G-1, NEEDS a founder ruling on the anchored value; this clause does not adopt it. Clause not yet added to WIRE_FORMAT v2.]
 
 1. SLH-DSA-SHA2-256s uses SHA-256 as its FIPS 205 parameter set.
    Already recorded in D151 section 2.

@@ -5,6 +5,8 @@ commitments and build-time/runtime scope clarification. Number the D-entries
 sequentially from the next free D-number in HARMOS_MASTER_LEDGER_v1.6.md
 after D151. Confirm the next free number before committing.
 
+STATUS 2026-11-16: this draft is subordinate to HARMOS_MASTER_LEDGER_v1.6.md. The ledger is at D163. D-11 is recorded as D159 and D-12 as D160, both RESOLVED. Every other entry here keeps its PREPARED or NEEDS status as marked in WIRE_V2_RULINGS_PREPARED.md.
+
 Format: one DECISION ENTRY per ruling, plus a single FINDING entry that
 bundles the ZK-program commitments and the scope clarification.
 
@@ -80,7 +82,7 @@ DECISION ENTRY D<next> — SIZE AND DEPTH LIMITS (D-7)
    2^32 leaves. 64 KiB is generous headroom.
 3. Verifiers reject anything above these bounds.
 
-DECISION ENTRY D<next> — KEY LIFECYCLE (D-8)
+DECISION ENTRY D<next> — KEY LIFECYCLE (D-8) — NEEDS (adopted option confirmed by D161 item 2; D161 item 3 open)
 1. Ruling: Two distinct registry states, never one.
      ROTATED     — past checkpoints signed by that key remain VALID.
      COMPROMISED — past checkpoints signed by that key are FLAGGED as
@@ -107,16 +109,16 @@ DECISION ENTRY D<next> — VERDICT TAXONOMY (D-10)
 2. Never render any verdict as "accurate" per C11. Never report UNANCHORED
    as partially valid or valid pending anchoring.
 
-DECISION ENTRY D<next> — V1 OBJECT HANDLING (D-11)
+DECISION ENTRY D159 — V1 OBJECT HANDLING (D-11) — RESOLVED 2026-11-16; superseded by ledger D159
 1. Ruling: v2 verifiers REJECT format_version = 1 outright.
 2. Rationale: Zero v1 objects exist. Accepting v1 adds attack surface for
    zero benefit.
 
-DECISION ENTRY D<next> — GENESIS FORMAT CONFIRMATION (D-12)
+DECISION ENTRY D160 — GENESIS FORMAT CONFIRMATION (D-12) — RESOLVED 2026-11-16; superseded by ledger D160
 1. Ruling: Genesis uses format_version 2.
 2. Receipts 1 through 14 are pre-genesis and permanently excluded.
    Receipt 15 is the first admitted leaf.
-3. No migration path exists or is needed.
+3. No migration path exists or is needed. [SUPERSEDED by D159 item 10: the migration requirement stands.]
 4. Consequence: A different genesis statement defines a different log. This
    is a one-way door.
 5. The genesis STATEMENT wording is not yet frozen; it freezes at the

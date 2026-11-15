@@ -1,6 +1,7 @@
 # WIRE_V2_RULINGS_PREPARED.md — wire-format v2 rulings prepared for the founder
 
 Prepared 2026-11-15. Status: PREPARED EVIDENCE. This file is not a ruling, not a ledger entry and not normative.
+UPDATE 2026-11-16: D-11 RESOLVED (D159) and D-12 RESOLVED (D160) by founder ruling. Where sections 1, 3, 4 or 5 say NEEDS for items 30 or 32, or for D-11 or D-12, the update supersedes them. Counts now: D-rulings PREPARED 19, NEEDS 4 (D-8, D-13, D-16, D-21), RESOLVED 2 (D-11, D-12). Section 9: NEEDS 12. D-8: the adopted option is confirmed by D161 item 2; its remaining NEEDS are unchanged. Canon signatures measured in F54 (Appendix J). SHA-512 governs every HARMOS digest (D140, D162); the report's SHA-256 references describe the current code, which is a CONFLICT pending D163 item 4. Everything else is unchanged.
 The founder rules. This file lays the on-disk evidence next to each question.
 Delegation followed: "Prepare every ruling you can decide from evidence, with the evidence quoted. Mark the rest with exactly what they need."
 

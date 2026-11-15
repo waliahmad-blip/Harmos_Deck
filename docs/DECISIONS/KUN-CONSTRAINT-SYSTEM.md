@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # KUN CONSTRAINT SYSTEM — v2 (KUN-PQ): DESIGN UNDER THE FOUNDER'S STAGE DECREE
 
 | | |
@@ -214,7 +216,7 @@ The founder ordered the universe itself searched for clues. The findings:
 | check_mode UNSAFE (F24) | no such relaxation exists in FRI | the soundness setting controversy dies |
 | proofs ~hundreds of bytes | proofs ~150 KB at 2^128 without grinding; 99–149 KB at 2^112 with grinding | the price of PQ, stated: rung 7 pays it |
 | artifact-cap conflict (D81) | none — no SRS to cap | D67 §5 closes by removal |
-| SHA-256 internal hashing | **SHA-384 minimum** inside the FRI Merkle layers | D85 applied inward: 2^85.3 PQ collision is not enough for a rung-7 claim; SHA-384 gives 2^128 PQ collision, 2^192 classical |
+| SHA-256 internal hashing | **SHA-384 minimum** [SUPERSEDED by D140/D162: SHA-512, KUN-PQ inner hash] inside the FRI Merkle layers | D85 applied inward: 2^85.3 PQ collision is not enough for a rung-7 claim; SHA-384 gives 2^128 PQ collision, 2^192 classical |
 
 ### 3.2 · What survives from v1, verbatim (Appendix B)
 
@@ -236,7 +238,7 @@ FRI, when run non-interactively via Fiat-Shamir, is unconditionally secure in
 the quantum random oracle model)"). This is a STRONGER class of claim than
 the lattice family: ML-DSA is *believed* hard (Module-LWE/SIS); FRI+FS is
 *unconditional in the ROM*. Its soundness rests on the hash — which is why
-§3.1 pins SHA-384 inside the commitment layers: classical 2^192 collision,
+§3.1 pins SHA-384 [SUPERSEDED by D140/D162: SHA-512] inside the commitment layers: classical 2^192 collision,
 quantum 2^128 (BHT 2^(n/3), n=384).
 
 **The honest limits, stated:** (a) soundness beyond the Johnson bound rests on
@@ -291,7 +293,7 @@ text until the register catches up; the four-part delivery is the next step)*:
 2. THE GOAL: measurably ahead of every named system in the post-quantum
    receipt world, earned on the PQ-100 ladder, one passing test per rung:
    R1 ML-DSA-87 receipts (CURRENT) · R2 SLH-DSA root second family (decided
-   D83, wheel pending) · R3 SHA-384 checkpoint root (decided D85, unbuilt) ·
+   D83, wheel pending) · R3 SHA-384 checkpoint root (decided D85, unbuilt) [SUPERSEDED by D140/D162: SHA-512] ·
    R4 hash-only permanence (CURRENT) · R5 ML-KEM transport (wheel present,
    wiring pending) · R6 HS256-or-better session tokens (unprobed) ·
    R7 KUN-PQ — this project's own hash-based (FRI-class) constraint system.

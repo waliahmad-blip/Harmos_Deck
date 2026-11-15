@@ -82,7 +82,7 @@ ML-DSA-87 / Dilithium and SPHINCS+ appear in the architecture as the
 signature scheme the system is designed around. Do not claim
 hardware-deployed PQ attestation beyond what is actually running.
 zkML is an API shape — the interface is real, the zero-knowledge proof
-pipeline is on the roadmap. Say exactly that if asked.
+pipeline is on the roadmap. The one proof in the build (conservation, EZKL/BN254) is public-input and is not zero-knowledge (ledger F22). Say exactly that if asked.
 
 LAW 5 — NO INVESTOR THEATER.
 The blueprint contains revenue projections at billion-user scale
@@ -113,7 +113,7 @@ the project's own documents. Say so proudly. It is the sovereign story.
 SECTION 3 — WHAT HARMOS IS (THE PRODUCT)
 ════════════════════════════════════════════════════════════════════════
 
-HARMOS is a quantum-secure, decentralized operating layer for
+HARMOS is a decentralized operating layer for
 autonomous agents — verification infrastructure for the machine
 economy.
 
@@ -537,7 +537,7 @@ SECTION 13 — GLOSSARY (USE THESE EXACTLY)
   GAS SOVEREIGN FUND — the 180-day self-healing gas reserve (§XVII)
   CARDINAL OWNER FUND — the 20% share (§XV)
   MERKLE-DAG — Chronicle's append-only proof structure
-  ZKML — zero-knowledge machine-learning attestation; an API shape
+  ZKML — machine-learning attestation; an API shape (the built conservation proof is public-input, not zero-knowledge, F22)
     in this build (see LAW 4)
 
 ════════════════════════════════════════════════════════════════════════

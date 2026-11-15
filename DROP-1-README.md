@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS BAZAR — DROP 1 · DATA CORE (Backend Foundation)
 Date: 2026-10-14 · Phase 1 of 6 · Status: production-grade, runtime-verified
 

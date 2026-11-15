@@ -15,8 +15,8 @@ Applies to every string field including context strings and domain tags.
 Why: two encoders normalizing differently produce different digests for the
 same logical text. Rejection beats replacement, which hides corruption.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:158-164). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-18. SIGNATURE ENVELOPE  [L]  (Section 9 item 26)
@@ -34,8 +34,8 @@ slh_dsa_sig second.
 Why: embedding signatures inside the thing being digested is circular.
 Detached with a fixed order removes the ambiguity entirely.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:166-172). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-19. REGISTRY ROOT AUTHENTICATION  [L]  *** CRITICAL PATH ***
@@ -61,8 +61,8 @@ This interacts with D-21.
 
 Risk if wrong: complete authentication bypass. Permanent once anchored.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:174-183). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1). Does not close the registry-root bypass alone (G-4 NEEDS founder ruling).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-20. CHECKPOINT CHAIN LINKAGE  [L]
@@ -79,8 +79,8 @@ Why: tree consistency proves append-only growth, but a hash chain across
 checkpoints gives explicit rollback and fork detection at the object level,
 independent of tree proof verification. Cheap: 64 bytes per checkpoint.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:185-190). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-21. CHECKPOINT BODY FIELD SET  [P]  (Section 9 items 8, 9)
@@ -109,8 +109,8 @@ RECOMMENDATION: the signed checkpoint body contains at minimum:
 Order and byte encoding remain READ items. This ruling fixes WHAT is present,
 not HOW it is serialized.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:192-199). Status: NEEDS (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-22. CLOCK SKEW AND FUTURE TIMESTAMPS  [L]
@@ -122,6 +122,7 @@ own clock?
 
 RECOMMENDATION: reject a close timestamp more than 24 hours in the future
 relative to verifier local time. Within 24 hours, accept but record the skew.
+[SUPERSEDED for this item: adopted value is 2 hours, LED-DRAFT:201-208, D153. Text above retained.]
 Never allow a timestamp beyond the anchored block time to be treated as
 proven creation time.
 
@@ -131,14 +132,15 @@ A stated tolerance keeps honest clock drift from causing false rejection.
 Note: block height remains the only bound on when the root existed. The close
 timestamp is an assertion by the signer, not proof of time.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:201-208). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-23. KEY CUSTODY MINIMUM  [L]
 =====================================================================
 D151 requires separate custody but does not define the minimum.
 
+[SUPERSEDED for this item by adopted option B: ML-DSA-87 key on the server, SLH-DSA-SHA2-256s key on the laptop, LED-DRAFT:210-222, D153. Text below retained.]
 RECOMMENDATION: the ML-DSA-87 and SLH-DSA private keys must reside on
 physically separate machines, with separate access credentials, and must
 never be present on the same host at the same time. Signing is a two-party
@@ -151,8 +153,8 @@ Operational consequence: the daily checkpoint requires coordination between
 two machines. This is a real cost. Accept it or state a weaker minimum
 explicitly — do not leave it undefined.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:210-222). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 UPDATED CRITICAL PATH
@@ -232,8 +234,8 @@ The Bitcoin anchor is the only external trust anchor in the system.
 Risk if wrong: silent acceptance of a forked history. The entire permanence
 claim becomes unverifiable in practice.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:224-232). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 D-25. SIGNER EQUIVOCATION POLICY  [L]
@@ -256,8 +258,8 @@ verifier happened to see.
 Detection: compare the presented checkpoint against the anchored root for that
 epoch_day. Depends on D-24.
 
-RULING:
-D-Number:
+RULING: adopted by reference (D153; LED-DRAFT:234-240). Status: PREPARED (WIRE_V2_RULINGS_PREPARED.md section 1).
+D-Number: not assigned (freeze criterion 5)
 
 =====================================================================
 CORRECTED TALLY — supersedes the tally above

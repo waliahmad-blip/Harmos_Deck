@@ -1,3 +1,5 @@
+> OUT OF SCOPE 2026-11-16: investor/deck material, not updated for the wire-format or PQC work.
+
 # Harmos AI — Investor Data Room Checklist
 # USPTO Patent #63/915,788
 

@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS — DEEP AUDIT (backend + frontend + ops)
 
 **Date:** 2026-10-18 · **Scope:** full tree — backend 117 py files / 74.5k LOC, frontend 107 ts+svelte / 35k LOC, plus live-deploy topology.

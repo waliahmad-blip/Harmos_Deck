@@ -1,3 +1,5 @@
+> OUT OF SCOPE 2026-11-16: investor/deck material, not updated for the wire-format or PQC work.
+
 # Harmos AI — 5-Year Financial Model
 # USPTO Patent #63/915,788
 # Conservative base case. Assumes premium pricing, land-and-expand.

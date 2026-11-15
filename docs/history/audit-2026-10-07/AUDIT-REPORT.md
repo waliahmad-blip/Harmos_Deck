@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS AI — Deep Audit Report
 **Date:** 2026-10-07 · **Scope:** full-stack (harmos-backend + harmos-frontend-v2) · **Method:** live boot + 245-call battery + headless-browser render of all 14 routes + static import/CSS/animation cross-reference
 

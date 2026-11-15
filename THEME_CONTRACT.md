@@ -1,5 +1,7 @@
 # THEME CONTRACT
 
+> STATUS 2026-11-16: colour values here predate D158 §8 (generated light palette in palette.css) and D158 §10 (AA text variants --noorix-ink and --bz-gold-lo). Not re-checked against palette.css or app.css in this pass: UNVERIFIED. The ledger governs.
+
 Extracted from the existing frontend on 2026-11-08. Spacing, radius and shadow
 were extracted that day; z-index was extracted the same day from an untruncated
 census. These are the values the code already uses, by frequency. This file

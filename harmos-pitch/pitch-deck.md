@@ -1,3 +1,5 @@
+> OUT OF SCOPE 2026-11-16: investor/deck material, not updated for the wire-format or PQC work.
+
 # Slide 1
 
 HARMOS.AI

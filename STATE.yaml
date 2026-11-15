@@ -7,8 +7,8 @@
 # ============================================================================
 meta:
   version: 4
-  updated: "2026-11-04T00:00:00Z"
-  authority: "HARMOS_MASTER_LEDGER v1.2 (D30 amended)"
+  updated: "2026-11-16T00:00:00Z"
+  authority: "HARMOS_MASTER_LEDGER_v1.6.md Appendix J and its Current State block (2026-11-16); the ledger wins over this file"
   lock_status: "unlocked"
   last_writer: "stage2_router22"
 
@@ -20,12 +20,25 @@ env_fingerprint:
   cryptography_version: "50.0.2"
 
 position:
+  position_note: "Stage, current_target and next_action below were measured 2026-11-04 and are UNVERIFIED for 2026-11-16. The ledger Current State block (2026-11-16) governs."
   stage: 2
   stage_name: "ZK Conservation — tagged v0.3.0-zk, evidence INCOMPLETE"
   current_target: "Router #22 EXISTS (api/v1/verify.py, 5bb044b, 2884 lines) but is WIP: X1 open. build_conservation_circuit.py EXISTS (fb4057c, 588 lines) and reproduces vk_sha256 6756b823...96fd1dc0. provers/__init__.py EXISTS (5bb044b). ezkl_engine.py hardened (8e70fac). conservation.ezkl still ABSENT; conservation.compiled exists untracked. Stage 3 not started."
-  next_action: "1) Resolve X1 — rate limit not enforced in the test app; consultation owed per D25. 2) Dated D-entry for registration in api/v1/router.py, which is not on EDIT(28). 3) Dated D-entries for two divergences: emits conservation.compiled where the Ledger names compiled .ezkl; reproduces the shipped scale-2^8 two-input circuit rather than the specified scale-2^12 three-flow one. 4) Inference battery still RED: ask_repair.py:353/373 and proxy_service.py:565/707/711/874 remain."
+  next_action: "1) X1 CLOSED 2026-11-04 — test-construction defect, not an enforcement bug (5e271e9; 182 passed). 2) T18 CLOSED — Router #22 mounted in main.py per EDIT(28)/D32 (fbe36a0; 185 passed). 3) T19 RECORDED as D35 divergences; (b) scale 2^8 vs 2^12 still needs a Gate 2 decision. 4) T20 OPEN — per-URL keying makes /verify/* rate limit evadable in production. 5) Inference battery RED: ask_repair.py:353/373, agent.py:44, bazar_integrations.py:664, bazar_synod.py:94."
 
 verified_facts:
+  canon_receipt_signatures:
+    status: "UNVERIFIED as a committed repo check. Measured read-only 2026-11-16 (ledger F54): both canon receipts verify under the key in genesis_epoch."
+    ref: "F54"
+    verify_cmd: "NONE COMMITTED. Measurement ran from /tmp/canon_verify (not durable). A committed check is needed before this row can be VERIFIED."
+  wire_v2_rulings:
+    status: "PREPARED 19, NEEDS 4 (D-8, D-13, D-16, D-21), RESOLVED 2 (D-11 by D159, D-12 by D160)"
+    ref: "docs/collab/WIRE_V2_RULINGS_PREPARED.md; ledger D153, D159, D160, D161"
+    verify_cmd: "NONE. Counts are hand-maintained and UNVERIFIED as computed values."
+  sha512_conformance:
+    status: "CONFLICT. D140 and D162 require SHA-512 for every HARMOS digest. Current code computes SHA-256 for receipt and Merkle digests, and the browser recomputes tree roots with SHA-256."
+    ref: "D140 item 9 (33 SHA-256 sites in merkle.py, 3 in epoch.py; founder measurement 2026-11-13); D158 C1; T33; T36"
+    verify_cmd: "UNVERIFIED for 2026-11-16. Run: grep -c sha256 harmos-backend/src/harmos/lib/merkle.py"
   gate0:
     status: "CLOSED"
     ref: "da967ee"
@@ -48,7 +61,7 @@ verified_facts:
     note: "F41 cleared; chronicle collects and passes. Other suites remain under T03."
     verify_cmd: ". scripts/test_env.sh && .venv/bin/pytest tests/test_chronicle_live.py --collect-only -q"
   receipts_state:
-    status: "16 records: 2 canon, 14 pre_genesis_non_canon; genesis_epoch recorded; alembic 0009"
+    status: "16 rows in execution_receipts: 2 canon (signatures verify, F54), 14 pre_genesis_non_canon stubs; genesis_epoch 1 row. Alembic head: 0015 per ledger Current State 2026-11-13; 0014 per HANDOFF 2026-11-16. UNVERIFIED here."
     verify_cmd: "python3 scripts/db_check.py"
   stage1_scope:
     private_seed_removed: {status: "DONE", verify_cmd: "grep -rn private_seed src/harmos/ --include=*.py"}
@@ -69,14 +82,20 @@ verified_facts:
 open_threads:
   T02: {id: "T02", item: "Sentinel 20 failing tests", next: "probe_batch.py -> fixes.json -> apply_fixes.py"}
   T03: {id: "T03", item: "Remaining test suites", next: "triage_suite.py per suite"}
-  T04: {id: "T04", item: "Genesis Epoch 0", next: "Flag pre-genesis entries, mint receipt #15"}
+  T04: {id: "T04", item: "Genesis Epoch 0", next: "genesis_epoch row recorded (D160). Remaining: publish the genesis statement and exclusion prose at the freeze tag (D160 item 7). The receipt #15 wording is not applied (deck out of scope, founder 2026-11-16)."}
   T05: {id: "T05", item: "Gate 1 verification battery", next: "scripts/gate_check.sh all-PASS"}
   T14: {id: "T14", item: "Batch-tool RT remediation", next: "Atomic rollbacks, CRLF safety, safe env in probe_batch, T1 create guardrails."}
   T15: {id: "T15", item: "Labeled HMAC for raw SECRET_KEY digests", next: "waitlist.py:211,758; billing.py:554 -> hmac.new with label"}
   T16: {id: "T16", item: "Migration 0007 (citadel_keys + fingerprint, sig columns Text)", next: "Author alembic 0007; verify schema"}
-  T17: {id: "T17", item: "X1 rate limit not enforced in test app", next: "D25 consultation owed. Measured: _dynamic_route_limits holds both endpoints under correct keys, limiter.enabled True, limit callable returns configured string, SlowAPIMiddleware added — still 200."}
-  T18: {id: "T18", item: "Router #22 registration in api/v1/router.py", next: "Dated D-entry required: router.py is not on EDIT(28); the Ledger names main.py as the registration point."}
-  T19: {id: "T19", item: "Two Stage 2 divergences", next: "Dated D-entries: emits conservation.compiled where the Ledger names compiled .ezkl; reproduces the shipped scale-2^8 two-input circuit rather than the specified scale-2^12 three-flow one."}
+  T17: {id: "T17", item: "X1 rate limit not enforced in test app", next: "CLOSED 2026-11-04. slowapi key_style='url' scopes the bucket to the request path; the test posted to three distinct batch ids. Fix 5e271e9, test-only, verify.py untouched. 182 passed."}
+  T18: {id: "T18", item: "Router #22 registration", next: "CLOSED 2026-11-04. Mounted in main.py at line 119 per EDIT(28)/D32, not router.py. Second mount point outside api_router is deliberate and commented inline. fbe36a0; collection 1259; 185 passed."}
+  T19: {id: "T19", item: "Two Stage 2 divergences", next: "CLOSED 2026-11-04 (D41). (a) compiled artifact naming accepted [1]. (b) scale 2^8 two-input accepted as scope with a binding claim restriction: no public text may say three-flow or fees until rebuilt."}
+  T21: {id: "T21", item: "Conservation circuit rebuild to scale 2^12 three-flow", next: "OPEN (D41). Deferred from Gate 2. Rebuild ONNX + settings, recompile, re-pin vk in manifest, re-derive proofs, update tests. Blocks any public 'conservation' claim until done."}
+  T20: {id: "T20", item: "Per-URL rate-limit keying made /verify/* evadable in production", next: "CLOSED 2026-11-04 (D40). Fix: shared_limit(scope=) on verify.py:1996 and :2061 — localised, not global; commit 064683f; 183 passed incl. test_rate_limit_is_shared_across_distinct_batch_ids. Remaining Gate 2 blocker is D35 divergence (b) only."}
+  T22: {id: "T22", item: "Wire format v2 freeze", next: "NOT MET. Criteria 1-4 NOT MET, 5 PARTIAL (2 of 25 ledger D-numbers), 6 NOT MET (READ items 12, 14, 19, 20, 21). Open: D-8, D-13, D-16, D-21 NEEDS. Freeze tag not created. See WIRE_V2_RULINGS_PREPARED.md section 5."}
+  T23: {id: "T23", item: "SHA-512 conformance of code (D162)", next: "CONFLICT. Design note, then branch work, per D163 item 4. Covers merkle.py, epoch.py, the browser rfc6962.ts, and the verifier."}
+  T24: {id: "T24", item: "Re-issue the 2 canon legacy receipts as v2", next: "Required by D159 item 9. Not performed. Founder-run: needs the genesis signing seed."}
+  T25: {id: "T25", item: "T11 empty-day behaviour versus adopted D-5", next: "OPEN. The test asserts no row on an empty day; D-5 (adopted by reference, D153) requires a root. Code not changed."}
 closed_threads:
 
   C01:
@@ -97,6 +116,6 @@ unverified_claims:
 
 precedence_ladder:
   level_1: "Wali's direct orders (subject to reversibility rules; gate checks cannot be bypassed)"
-  level_2: "Master Ledger v1.2 + D-entries"
+  level_2: "HARMOS_MASTER_LEDGER_v1.6.md Appendix J (2026-11-16) and D-entries D1-D163"
   level_3: "AI engineering judgment in unconstrained areas"
   irreversible_actions: "Require verified backup + rollback steps recorded on disk prior to execution"

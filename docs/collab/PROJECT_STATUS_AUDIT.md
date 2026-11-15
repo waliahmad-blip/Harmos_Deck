@@ -1,6 +1,13 @@
 # PROJECT STATUS AUDIT — 2026-11-15
 
 Status: **DRAFT FOR FOUNDER REVIEW. Not committed. Nothing in this document is a ruling.**
+
+> UPDATE 2026-11-16 (corrections; the 2026-11-15 findings below are kept as measured on that date). Where this audit disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the 2026-11-16 Current State block), the ledger governs.
+> - Current State block: replaced by an appended block at ledger Appendix J, because the ledger is append-only. The old block remains above it, marked superseded by that appendix.
+> - Wire format v2: D-11 RESOLVED (D159), D-12 RESOLVED (D160), founder rulings 2026-11-16. Counts: 19 PREPARED, 4 NEEDS (D-8, D-13, D-16, D-21), 2 RESOLVED. D-95 RESOLVED (D149); D-83 form RESOLVED (D151).
+> - Canon receipts: both signatures verify under the key in genesis_epoch (ledger F54, read-only, 2026-11-16). Ledger D160 clause 3 is corrected there.
+> - SHA-512 is the rule for every HARMOS digest (D140, D162). Current code uses SHA-256 for receipt and Merkle digests and in the browser tree check. Conforming change pending (D163 item 4). Status: CONFLICT.
+> - Freeze: criteria 1-4 NOT MET; 5 PARTIAL; 6 NOT MET.
 Second pass 2026-11-15 (afternoon): fixes prepared and measured, all uncommitted. §0.4 lists every
 status change since the first pass; rows below that changed are edited in place and say so.
 Branch `stage1-real-pqc`, HEAD `8df0c1c`, plus the uncommitted working tree (23 entries in
@@ -205,7 +212,7 @@ Freeze acceptance (TEST_VECTORS.md:140–147, verbatim):
 
 Status: **NOT STARTED beyond specification**. There are 25 VECTOR-PENDING rows, no
 `emit_vectors.py`, and no freeze tag.
-Second pass, measured: rulings D-1…D-25 exist; **0 of 25** have RULING or D-Number filled. Section 9
+Second pass, measured: rulings D-1…D-25 exist; **0 of 25** have RULING or D-Number filled (measured 2026-11-15; D-11 and D-12 are now RESOLVED by D159 and D160, 2026-11-16, see the update block at the top). Section 9
 holds 34 items: 11 READ, 8 READ+DECIDE or READ/DECIDE, 13 DECIDE, 1 DECIDE+TEST, 1 RECONCILE; 0 closed with evidence.
 The critical path (ledger L3362) is D-1, D-2, D-3, D-15, D-19 and D-24. Each needs a ruling recorded with a
 ledger D-number. D-1, D-2, D-3 and D-19 also need test vectors (G1–G9) and second-tool re-derivation (E2).

@@ -1,6 +1,6 @@
 # HARMOS
 
-**Sovereign, quantum-secure intelligence OS — one gate, two lanes.**
+**Sovereign intelligence OS — one gate, two lanes.** Receipts carry ML-DSA-87 signatures. The system is not yet post-quantum end to end: SHA-256 digests remain in code (D140, D162; conforming change pending, D163 item 4), and the zkML proof is BN254, not post-quantum.
 
 `v3.1.0` · Svelte 5 + Vite · USPTO #63/915,788 · Private source
 

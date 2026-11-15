@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS backend
 
 The verification gateway for HARMOS. Receipts are signed, anchored, and
@@ -46,7 +48,7 @@ assumption at any point.
 |---|---|---|
 | Receipt signature | ML-DSA-87, FIPS 204, NIST Category 5 | yes — ~2^128 quantum |
 | Daily root signature | ML-DSA-87 | yes |
-| Checkpoint hash | SHA-256 today; SHA-384 required by T33 | preimage 2^128; collision 2^85 today |
+| Checkpoint hash | SHA-256 today; SHA-384 required by T33 [SUPERSEDED by D140/D162: SHA-512; code is SHA-256 = CONFLICT] | preimage 2^128; collision 2^85 today |
 | Permanence | OpenTimestamps → Bitcoin OP_RETURN, hash-only | yes — no number theory |
 | Transport | ML-KEM hybrid | IN BUILD |
 | Conservation proof | EZKL halo2 + KZG over BN254 | no — quarantined, see below |
@@ -63,7 +65,7 @@ that would cover fees is IN BUILD. Its `check_mode` is `UNSAFE` and T32 tracks
 that.
 
 Two changes make the PQ claim strictly stronger, both tracked: SHA-384 for the
-checkpoint root (T33), and SLH-DSA alongside ML-DSA-87 on the daily root, so
+checkpoint root (T33) [SUPERSEDED by D140/D162: SHA-512], and SLH-DSA alongside ML-DSA-87 on the daily root, so
 permanence rests on two independent assumption families.
 
 Never claimed on any surface:

@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS — Phase 24 & Bazar UI Design Menu
 **Design-first. Nothing gets built until you pick.** Reply with your choices (e.g. `AskHome: B, AnswerCard: A, Bazar font: Fraunces, Market: B…`) and the build follows exactly that.
 

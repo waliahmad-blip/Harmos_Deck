@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # Stage 2 — Gate 2 Report (ZK Conservation)
 
 Date: 2026-11-03   Branch: stage1-real-pqc

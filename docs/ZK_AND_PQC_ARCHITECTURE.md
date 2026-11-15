@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # Zero-Knowledge Conservation and Post-Quantum Signatures: Two Separate Guarantees
 
 **Scope of this document.** HARMOS makes two cryptographic guarantees and one availability guarantee. They rest on different mathematics, fail independently, and are pinned by different artifacts. This document separates them so that a reader cannot merge them, and states the limit of each claim in the same section as the claim. Where a number appears, it is measured or computed from the pinned artifacts, not estimated. Where a component is not built, it is named as not built.

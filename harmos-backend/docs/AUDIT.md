@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # AUDIT SCOPE AND READING ORDER
 
 For an external reviewer. This file exists so your budget goes on what we
@@ -44,7 +46,7 @@ Do not spend time rediscovering these. Every one is in the ledger with an ID.
 |---|---|---|
 | **F22** | The conservation proof is **not zero-knowledge**. `circuits/settings.json` sets `input_visibility` and `output_visibility` to `Public`. It is verifiable computation | HIGH — a claim defect, not a code defect |
 | **F24** | `check_mode: "UNSAFE"` relaxes EZKL's circuit checks and is recorded as accepted scope nowhere but T32 | HIGH |
-| **F25** | SHA-256 gives ~2^85.3 post-quantum **collision** resistance, not 2^128. Merkle soundness rests on collision. T33 requires SHA-384 for the checkpoint root | HIGH |
+| **F25** | SHA-256 gives ~2^85.3 post-quantum **collision** resistance, not 2^128. Merkle soundness rests on collision. T33 requires SHA-384 for the checkpoint root [SUPERSEDED by D140/D162: SHA-512] | HIGH |
 | **T21** | The circuit checks `sum(amounts) - claimed_total == 0` over **two inputs at scale 2^8**. It does not cover fees. The three-flow model is IN BUILD | HIGH |
 | **D67 §5** | `circuits/kzg.srs` is 16,777,476 B and **exceeds `HARMOS_VERIFY_MAX_ARTIFACT_BYTES` (8,388,608) by exactly 2.0×**, so the artifact route cannot serve the file the verifier requires | HIGH |
 | **F38** | `KeyFingerprint` accepts only 16 lowercase hex, while an ML-DSA-87 public key hashes to 64. Two merkle self-tests fail on it. Proven pre-existing | MEDIUM |

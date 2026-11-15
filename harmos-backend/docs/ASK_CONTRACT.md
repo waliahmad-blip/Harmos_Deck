@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # ASK CONTRACT v1
 
 > STATUS 2026-11-13: v1 SHA-256 fields are legacy. D140 requires SHA-512 for
@@ -131,12 +133,12 @@ Signed with ML-DSA-87. Never stored: question text, answer text, evidence bundle
 signed:
   format_version        1
   ingest_mode           M1 | M2 | M3
-  question_hash         SHA-256(domain || question_text || salt)
+  question_hash         SHA-256(domain || question_text || salt)  # CONFLICT: D140/D162 require SHA-512
   responses[]           { provider_id, provider_version, response_hash, at }
   checks[]              { check_id, check_version, result_hash }
   verdict               USE | CHECK | DO NOT USE | UNKNOWN
   thresholds_version    ask-v1
-  evidence_bundle_hash  SHA-256 of the bundle the user holds
+  evidence_bundle_hash  SHA-256 of the bundle the user holds  # CONFLICT: D140/D162 require SHA-512
   epoch_day             anchoring day
   issued_at             unix seconds
 ```

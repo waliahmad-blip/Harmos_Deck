@@ -1,4 +1,5 @@
 # Harmos AI v4.0 — Project Manifest
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
 # USPTO Provisional #63/915,788 (filed; utility not yet made)
 # Updated: Phase 2B Repo Hygiene · Spectral Sovereign era
 
@@ -45,7 +46,7 @@ C:\Harmos AI\
 ## The Product
 HARMOS Q-DECK — Quantum Command. Every tool call an autonomous agent
 makes is intercepted by the 5-Agent Conclave, verified against live
-ground truth, sealed with ML-DSA-87 post-quantum signatures, anchored
+ground truth, sealed with ML-DSA-87 post-quantum signatures, and designed to be anchored (zero anchors exist yet; ledger Appendix J)
 into an append-only Merkle DAG, and governed by the Tri-Agent Synod
 (Harmos · Noorix · Aegis — 2-of-3 quorum, Aegis holds unconditional
 veto). Three sovereigns. One quorum. One standard.

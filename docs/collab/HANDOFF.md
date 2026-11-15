@@ -19,12 +19,12 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 
 | Field | Value |
 |---|---|
-| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3bcc812` (measured 2026-11-13 by git log; moves with every commit — trust git log, not this row). Commit order, newest first: 3bcc812, 450bdb6, 8ba6d18, 372bbc1, 18496dd, ce54eb4 |
+| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3092a7d` (measured 2026-11-16 by git log; moves with every commit — trust git log, not this row). Commit order: run git log |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
-| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–I · D1–D151 · C1–C27 · E1–E14 · F1–F45. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140), D83 form closed (D151). Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
+| Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–J · D1–D163 · C1–C27 · E1–E14 · F1–F54. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140), D83 form closed (D151), D95 resolved (D149), every HARMOS digest SHA-512 (D140, D162). Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
 | Contract digest | `b1d7750d5b9041c3c9dde4ff58699237b3a92402c974f441dc97b219ca88914d` — re-verify with `sha256sum` before trusting |
 | PQ-100 ladder | 0 of 7 (D120) — published as measured |
-| Receipts / anchors | 16 receipts in the log (14 pre-genesis non-canon, 2 canon) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count UNVERIFIED — re-measure before presenting |
+| Receipts / anchors | 16 rows in execution_receipts (14 pre_genesis_non_canon stubs, unsigned; 2 canon legacy receipts, signatures verify, F54) · zero ASK receipts · zero anchors. Nothing is permanent yet. Count VERIFIED 2026-11-16 (founder measurement, D159; F54 re-check) |
 | Titles, canon | Wali Ahmad — Co-Founder & CEO · Noorish Sabah — Co-Founder & President (founder addendum 2026-11-08; ledger §0 corrected) |
 
 The contract digest MUST equal `sha256sum docs/collab/CONTRACT.md`. A mismatch
@@ -236,10 +236,10 @@ CARRIED (ledger §31, D123 class b):
   pins to the vk digest. D79 and D81 are ONE work item (a recompile changes the
   SRS requirement).
 - D80 — keep the EZKL proof or recompute-and-attest. Option A is the PQ-clean path.
-- D95 — MMR or RFC 6962. Free until the first anchored root, impossible after.
+- D95 — MMR or RFC 6962. Free until the first anchored root, impossible after. RESOLVED: RFC 6962 for all three trees (D149).
 - D100 residual — the 16 KUN parameters. Composition, q_kun and N resolved by the
   brief; the parameter set is not.
-- D83 form — SLH-DSA: wait for the wheel, take a new dependency, or LMS (D84).
+- D83 form — SLH-DSA: wait for the wheel, take a new dependency, or LMS (D84). RESOLVED: required SLH-DSA co-signature, native provider gated (D151).
 - D106 — co-founder's public-service status. Legal, before term sheets.
 - Supply-chain section — blocked on founder scope plus signer answers.
 - Presenter slots — reranker model · clone path (per-request vs persistent
@@ -373,7 +373,7 @@ E13 is the highest-value unbuilt item in the project (D101). Without it,
 
 KUN rides queue item 15. It is the project's most original work and it buys
 zero launch value. Four hard notes, binding on any implementation:
-1. R7 requires FRI-class plus SHA-384 (D120); moving KUN-PQ inner hash to SHA-512 is FOUNDER-GATED (D140 §10). A halo2/KZG variant is NOT
+1. R7 requires FRI-class plus SHA-384 (D120); KUN-PQ inner hash is SHA-512 per D162 (2026-11-16), superseding the SHA-384 inner hash in D120 R7. A halo2/KZG variant is NOT
    post-quantum; D80 Option D already names that trap.
 2. The residual bound is a NUMERICAL ACCEPTANCE TEST, not cryptographic
    soundness. The verifier must recompute the residual deterministically, in
@@ -393,7 +393,7 @@ zero launch value. Four hard notes, binding on any implementation:
 3. E13's second verifier agrees byte for byte on the FIRST receipt.
 4. E6 clock skew measured against the signed_at-to-anchor gap (D90 §8).
 5. The format is suite-agile and frozen: SHA-512 for every HARMOS digest (D140), SLH-DSA co-sign
-   (D83), D95 decided.
+   (D83 RESOLVED per D151), D95 RESOLVED per D149.
 Plus the restore drill once before the first anchored root (§28.2) and the
 genesis preconditions (§28.3). After log_id is first used the statement cannot
 change. This is the one-way door.
@@ -447,8 +447,8 @@ The ladder is the claim instrument. Every rung names the queue item that climbs 
 | Rung | Requirement | Queue item | Status today |
 |---|---|---|---|
 | R1 | ML-DSA-87 receipts | 3, 5, 11 | primitive exists, rung UNPROVEN |
-| R2 | SLH-DSA root second family | 12 (D83 form) | decided, unbuilt, wheel absent |
-| R3 | SHA-512 for every HARMOS digest | 12 (D140; D85 amended) | decided, unbuilt |
+| R2 | SLH-DSA root second family | 12 (D83 form) | decided, unbuilt; no qualified provider (candidate pqcrypto 1.0.0, CANDIDATE, NOT QUALIFIED) |
+| R3 | SHA-512 for every HARMOS digest | 12 (D140, D162; D85 amended) | decided, unbuilt; current code SHA-256, conforming change pending (D163 item 4) |
 | R4 | hash-only permanence | 12 | design exists, zero anchors |
 | R5 | ML-KEM transport | 16 below | wheel present, NOT QUEUED until now |
 | R6 | session tokens | 17 below | rotation queued, algorithm UNPROBED |
@@ -705,7 +705,7 @@ sweep · refresh the knowledge copy after every corpus change.
   32 /v1/ prefixes, 73 tables. Migrations head 0015_retire_revenue_split.
 - Parser counts govern: BLE001 181, E722 0, T201 6 (D71). 56 swallowing handlers,
   33 in merkle.py — D70 retired as a finding; the narrower rule survives.
-- KUN-PQ target: FRI plus Fiat-Shamir, unconditional in the QROM, SHA-384 inner (D120; SHA-512 move FOUNDER-GATED, D140 §10).
+- KUN-PQ target: FRI plus Fiat-Shamir, unconditional in the QROM, SHA-512 inner (D162; supersedes the SHA-384 inner hash in D120).
   Twelve tests are the bar.
 - E-series: E1–E14 defined, 2 run. E1 exit 3 (the Ω/E_res joint shift is real;
   ψ/φ rescaling is linearised, not a hole). E4 exit 4 INCOMPLETE (masking-vector
@@ -813,3 +813,45 @@ that C12 blocks the Bazar API on.
 - Presenter launcher: harmos-presenter/__init__.py + __main__.py (stdlib). `python3 harmos-presenter serve
   --store <store>` binds 127.0.0.1:8300 from settings; GET /health 200 proven on a throwaway store.
   scripts/ingest_all.sh and eval.sh still call `python3 -m harmos_presenter...`, which still fails. Not fixed.
+
+## 2026-11-16 — wire v2 measurements and status
+
+- D95 is RESOLVED per D149 (ledger:3284). D83 FORM is RESOLVED per D151
+  (ledger:3309). The statement at :208-209 that both remain founder-gated
+  is superseded by this bullet. That line is left intact as a dated record.
+- The 2026-11-14 bullet at :787 said 25 rulings adopted by reference. That
+  stands. Current position: 19 PREPARED, 4 NEEDS (D-8, D-13, D-16, D-21), 2 RESOLVED (D-11 by D159, D-12 by D160; founder rulings, 2026-11-16).
+- MEASURED, founder-executed: execution_receipts holds 16 rows — 14
+  pre_genesis_non_canon with empty fingerprints and 36-byte signature
+  fields (unsigned stubs), and 2 canon with full 4,627-byte ML-DSA-87
+  signatures under fingerprint 1e4f07b9c5944dcf. The count at ledger:21-22
+  marked UNVERIFIED is now VERIFIED at 16.
+- The 2 canon receipts are legacy-JSON, not format_version 1 objects: their
+  signed bodies omit format_version, log_id, sig_ctx, epoch_day, salt,
+  content_hash, registry_ref, prev_receipt_hash and proof_descriptor.
+  Zero v1-format objects exist. Re-issue under v2 is required by D159
+  item 9 and is NOT YET PERFORMED (founder-run; needs the genesis signing seed). Originals stay unchanged.
+- genesis_epoch holds one row: epoch 0, ML-DSA-87, 2,592-byte public key,
+  recorded 2026-11-02T16:05:25Z, receipts_at_genesis 14 — CORRECT, since
+  both canon receipts were signed after it. The genesis key is retained.
+- epoch_anchors 0, anchor_proofs 0, ask_receipts 0. Nothing anchored.
+  The one-way door is still open. Phase 5 has not begun.
+- CORRECTION to :777: uvicorn ports 8001, 8003, 8005 and 8007 belong to
+  other projects' containers, not HARMOS (AUD-02).
+- THREAT_MODEL T14: the count is 16, VERIFIED 2026-11-16, not "14 plus
+  receipt #15". T11 is OPEN, not TESTED: its test asserts no row on an
+  empty day, and D-5 (adopted by reference, D153) requires a root. Code not changed.
+- F38 confirmed in the stored data: fingerprints are 16 hex. Still OPEN.
+- New schema divergence: receipt_id is VARCHAR(64) against v1's u64;
+  merkle_leaf_hash and code_manifest_hash are 64 hex (SHA-256) against
+  D140's 128. v2 needs column migrations. alembic is at 0014 vs head 0015.
+- SLH-DSA: host OpenSSL is 3.0.13, so no system provider. pqcrypto 1.0.0
+  examined without installation and contains SlhDsaSha2_256s; sha512
+  fa007292…4b6ad6ad6. CANDIDATE, NOT QUALIFIED. Not installed.
+- G-4: the drafted verification chain passes for an attacker-supplied registry root (reasoning from the draft, not tested). D-19 alone does not close it. Two
+  rulings needed — what the anchor commits to, and the registry trust root.
+- D158 is named in commit 3df2de1's subject and is now recorded: ledger Appendix J (2026-11-16), reconstructed from code. Sections 1-4 are UNKNOWN or not reconstructed.
+- Freeze: criteria 1-4 NOT MET; 5 PARTIAL; 6 NOT MET (READ items 12, 14, 19, 20, 21 unresolved after reading).
+  No emit_vectors.py, no TypeScript canonical encoder, no published suite,
+  no v2 normative spec. THE FREEZE TAG IS NOT CREATED.
+- D163 (2026-11-16): docs-first pass. Code is deferred. SHA-512 conformance is CONFLICT until the design note and branch work land.

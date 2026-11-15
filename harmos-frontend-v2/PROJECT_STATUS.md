@@ -2,6 +2,8 @@
 # Updated: 2026-10-20 (supersedes the 2026-10-05 edition)
 # Resume Reference: if the chat window fills, give this file to the AI
 
+> UPDATE 2026-11-16: the 2026-10-20 status below is a dated snapshot. Where it disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs. Current facts: SHA-512 is the rule for every HARMOS digest (D140, D162); the browser tree check uses SHA-256 (CONFLICT, D158 C1, T36); the wire-format freeze is NOT MET (ledger Appendix J).
+
 ## PROJECT IDENTITY
 - Name: Harmos AI — Q-Deck + Bazar (Lane 1) · Ask trust plane (Lane 2)
 - Stack: Svelte 5 + Vite + TypeScript + CSS animations (no WebGL)

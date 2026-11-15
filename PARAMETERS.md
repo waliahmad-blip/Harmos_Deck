@@ -41,7 +41,7 @@
 | ML-DSA-87 public key | 2,592 B / 5,184 hex | FIPS 204 |
 | SLH-DSA-SHA2-256s signature | 29,792 B | FIPS 205; asserted when R2 lands (D83) |
 | Checkpoint root digest (target) | SHA-512, 64 B | D140 — decided, unbuilt; free until the first anchor |
-| Receipt digest | SHA-512, 64 B for new objects; v1 SHA-256 legacy | D140 withdraws D85 §3 root-only wording |
+| Receipt digest | SHA-512, 64 B for new objects; v1 SHA-256 legacy | D140 withdraws D85 §3 root-only wording; D162 confirms; current code SHA-256, conforming change pending (D163 item 4) |
 
 ## 4 · ASK threshold set `ask-v1` — as committed in ASK_CONTRACT §5
 

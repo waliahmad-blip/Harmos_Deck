@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 > RETIRED 2026-11-13 (D125). Workflow authority: docs/collab/HANDOFF.md + ledger Appendix G/H. Retained for provenance and the stage audit. Do not execute.
 
 # HARMOS — BLUEPRINT v2
@@ -104,7 +106,7 @@ Tags: `[REAL-VERIFIED]` · `[SIMULATED]` · `[REPLACEMENT-SCHEDULED: stage]` ·
 | 2 | ORACLE | The Safety Check | ✓ | `[SIMULATED]` — signer fake; TEE rows need honest labels |
 | 3 | GENESIS | The Safe Workspace | ✓ | `[REPLACEMENT-SCHEDULED: stage8]` — WASM claim false |
 | 4 | CITADEL | The Digital Vault | ✓ | `[SIMULATED]` — duplicate signer class; software keys |
-| 5 | CORE | The Master Fingerprint | — | `[REAL-VERIFIED]` Merkle SHA-256; anchoring `[PLANNED: stage3]` |
+| 5 | CORE | The Master Fingerprint | — | `[REAL-VERIFIED]` Merkle SHA-256 [SUPERSEDED by D140/D162: SHA-512; code is SHA-256 = CONFLICT]; anchoring `[PLANNED: stage3]` |
 | 6 | SENTINEL | The Automatic Safety Guard | ✓ | `[SIMULATED]` — many fake signature sites |
 | 7 | VERDICT | Dispute Resolution | ✓ | `[SIMULATED]` |
 | 8 | CUSTODIAN | Payment Protection | ✓ | `[PLANNED: stage6]` — no custody partner signed |

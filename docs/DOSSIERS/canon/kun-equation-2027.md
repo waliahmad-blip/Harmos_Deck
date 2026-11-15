@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # KUN EQUATION — 2027 dossier
 
 | | |
@@ -145,7 +147,7 @@
 
 - What changes (v2 §3.1): KZG over BN254 -> FRI-based hash
   commitments; trusted setup/SRS 16.7 MB -> none, transparent;
-  SHA-256 inside the layers -> SHA-384 minimum (classical 2^192
+  SHA-256 inside the layers -> SHA-384 minimum [SUPERSEDED by D140/D162: SHA-512] (classical 2^192
   collision, quantum 2^128 BHT); proofs ~150 KB at 2^128 without
   grinding, 99-149 KB at 2^112 with - the price of PQ, paid.
 - What survives verbatim (v2 §3.2): the encoding canon, the

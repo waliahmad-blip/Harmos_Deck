@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # HARMOS AI — LANE 2 ROADMAP (The Verdict App)
 **Design document — 2026-10-18**
 Core spec (Boss, verbatim): "The purpose for a normal user to integrate HARMOS is to verify whether the answer of any model they are using — Gemini, Claude, Kimi, Qwen, etc. — is accurate or false. The user never pastes an answer. Before the user gets the answer from their AI, HARMOS gives the verdict along with it."

@@ -1,5 +1,7 @@
 # GENESIS_AND_INVESTOR_DEMO.md
 
+> OUT OF SCOPE 2026-11-16: deck and investor demo; not updated for the wire-format work.
+
 Status: DRAFT. Genesis statement wording is proposed. Byte-level fields marked
 READ are not yet closed. Nothing here is anchored. Nothing here is frozen.
 

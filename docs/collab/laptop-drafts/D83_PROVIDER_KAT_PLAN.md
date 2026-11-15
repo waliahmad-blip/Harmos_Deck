@@ -21,7 +21,7 @@ This plan covers the SLH-DSA side. It does not claim the second family is built.
 ## 1. Parameter set and expected sizes
 
 Algorithm: SLH-DSA-SHA2-256s. FIPS 205. Category 5.
-Internal hash: SHA-256. This is algorithm-internal, not a HARMOS object digest.
+Internal hash: SHA-256. This is algorithm-internal, not a HARMOS object digest. [Approved in principle 2026-11-16 (Appendix J); FIPS 205 internal-hash list UNVERIFIED.]
 HARMOS object digests remain SHA-512 per D140.
 
 | Item | Expected | Note |
@@ -106,7 +106,7 @@ Before any KAT run, record:
 
 | Field | Value |
 |---|---|
-| Provider name | |
+| Provider name | CANDIDATE, NOT QUALIFIED: pqcrypto 1.0.0 (F54 record). Not installed. Not adopted. |
 | Exact version | |
 | Artifact path | |
 | Artifact SHA-512 | |

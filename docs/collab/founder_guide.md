@@ -256,7 +256,7 @@ another.
 | B-5 | Bazar C12 shared rate store (redis >=5.1.0) | `services/` | queued |
 | B-6 | ASK 23.1 ingestion + S4 tables + ask-v1 | `services/ask_*.py` | queued |
 | B-7 | Hygiene: F30 F31 F34 F26 F29 | `scripts/`, crons | queued |
-| B-8 | Stage 5 free window: SHA-384 root (D85) · E6 · genesis · first anchor | `lib/epoch.py` | gated |
+| B-8 | Stage 5 free window: SHA-512 root (D140, D162; the D85 SHA-384 wording is superseded) · E6 · genesis · first anchor | `lib/epoch.py` | gated |
 
 ### F · FRONTEND TRACK
 
@@ -347,8 +347,7 @@ except the client module + the H button.
 
 ## 12 · FOUNDER DECISIONS — the open list
 
-D79 (SAFE or UNSAFE) · D80 (keep proof or recompute) · D95 (MMR or
-6962) · D100 residual (16 KUN parameters) · D83 form · D106 · the
+D79 (SAFE or UNSAFE) · D80 (keep proof or recompute) · D95 RESOLVED (D149, RFC 6962) · D100 residual (16 KUN parameters) · D83 form RESOLVED (D151) · D106 · the
 supply-chain two · WIRE_FORMAT 570/571 · F38 · F40/F41 · economics
 slots · Q1/Q3/Q4/Q5 · P-8 the FROM word · P-9 the clip · the investor
 Q&As · the Container-2 deck changelist (manual, no AI).

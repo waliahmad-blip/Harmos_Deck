@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # C21_SCRIPT_REVIEW.md — full script review, D148 §4
 
 Status: DRAFT FOR FOUNDER SIGNATURE. Not a lift. C21 remains shut.

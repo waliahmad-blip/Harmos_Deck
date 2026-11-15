@@ -5,6 +5,7 @@
 > HARMOS object. D95 resolves tree semantics to RFC 6962 for all three trees
 > (D149). Version 2 is pending D83 and the SHA-512 format freeze. Do not
 > implement new receipts from this v1 document.
+> STATUS 2026-11-16: v1 text retained as written. D159: zero v1 objects exist. D161 supersedes §6.3 for v2. Ledger governs.
 
 | | |
 |---|---|
@@ -361,6 +362,7 @@ Receipt 15 is the first receipt admitted to the log, the log's leaf 1 by issuanc
 Violation of any rule is `E_REGISTRY_MALFORMED`.
 
 ### 6.3 Revocation semantics
+[SUPERSEDED for v2 by D161 item 2; v1 text retained]
 
 A key is valid for a receipt at checkpoint position `p` if and only if both of these hold under the governing entry:
 

@@ -30,8 +30,9 @@ committed script behind them.
   the serving model or weights - offline or online, any
   framing); the economics class (founder-only figures - the
   verbatim decline).
-- The owner's cloned voice (tts.py): OpenRouter Fish s2.1-pro,
-  stateless per-request cloning, consent-gated with no bypass,
+- The owner's cloned voice (tts.py): Fish Audio direct (ledger D157), not OpenRouter.
+  The route uses a persistent reference_id, so Fish Audio holds the voice model (ledger D157 item 3b, FLAGGED).
+  tts.py is UNCOMMITTED and held for a founder decision (ledger D157 item 4). Consent-gated with no bypass,
   the clip biometric (gitignored, never in RAG). Clip status:
   NOT YET RECORDED - TTS refuses until it exists.
 

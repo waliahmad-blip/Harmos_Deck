@@ -24,7 +24,7 @@ applied to gates.
 | | Evidence | Independent of |
 |---|---|---|
 | E1 | file hashes to its stated digest | — |
-| E2 | the digest is re-derived by a second tool | `sha256sum` vs Python `hashlib` |
+| E2 | the digest is re-derived by a second tool | `sha512sum` vs Python `hashlib.sha512` for every HARMOS digest (D140, D162); `sha256sum` vs Python `hashlib.sha256` only for external SHA-256 values such as Bitcoin's internal hash (D140 item 5) |
 
 BOTH required. A digest from one tool can be a typo; two tools agreeing cannot.
 

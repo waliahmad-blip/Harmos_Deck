@@ -1,12 +1,13 @@
 # HARMOS Wire Format v2 — DRAFT, NOT FROZEN
 
 > STATUS 2026-11-13: Draft. Inputs D140 (SHA-512), D149 (RFC 6962), D150 (KUN-PQ FRI SHA-512), D151 (dual signature) are decided. Section 9 lists what must be closed before freeze. Nothing here is normative until the freeze tag.
+> STATUS 2026-11-16: SHA-512 for every HARMOS digest re-confirmed by D162; KUN-PQ inner hash SHA-512 (D140 item 10 closed). D-11 RESOLVED (D159), D-12 RESOLVED (D160). The current code still computes SHA-256 for some HARMOS digests: CONFLICT, conforming change pending D163 item 4. Nothing here is normative until the freeze tag.
 
 | | |
 |---|---|
 | Specification version | 2 (applies to format_version = 2) |
 | Status | DRAFT. Not frozen. Freezes at a signed tag before the first checkpoint anchor. |
-| Supersedes | v1 for all new objects. v1 remains normative for any format_version = 1 object. |
+| Supersedes | v1 for all new objects. v1 remains normative for any format_version = 1 object. [D159 items 6-7: zero v1 objects exist; v2 verifiers reject format_version = 1. Sentence retained as written.] |
 | Precondition | D83 implementation (SLH-DSA provider verified) gates the first anchor. |
 
 ## 0. What changed from v1
@@ -21,6 +22,7 @@
 | PQ collision bound | ~2^85.3 | ~2^170.7 (BHT 2^(n/3), n=512) |
 
 Measured consequence: ask_receipts holds zero rows and nothing is anchored. There are no v1 objects in existence. Genesis can therefore be v2 with no dual-format migration path. Founder to confirm.
+[SUPERSEDED IN PART by D159 item 10 (migration requirement stands) and D160 item 4 (genesis format_version 2, RESOLVED).]
 
 ## 1. Hash agility
 
@@ -30,7 +32,7 @@ Measured consequence: ask_receipts holds zero rows and nothing is anchored. Ther
   - leaf: HASH(0x00 || entry)
   - node: HASH(0x01 || left || right)
 - Every digest field in a v2 object is 64 B. A narrower digest anywhere in the object is a format violation.
-- Exception, stated explicitly: SLH-DSA-SHA2-256s uses SHA-256 internally as its FIPS 205 parameter set. That is algorithm-internal, not a HARMOS object digest, and does not violate D140 (D151 section 2).
+- Exception, stated explicitly: SLH-DSA-SHA2-256s uses SHA-256 internally as its FIPS 205 parameter set. That is algorithm-internal, not a HARMOS object digest, and does not violate D140 (D151 section 2). [Approved in principle 2026-11-16, Appendix J. UNVERIFIED: the FIPS 205 list of internal hashes for the SHA2 sets at the 192 and 256 levels, which may include SHA-512; to be checked against FIPS 205 before this clause is final.]
 
 ## 2. The three trees
 
@@ -83,13 +85,13 @@ Ordered. Any step failing rejects.
 5. Verify ML-DSA-87 over checkpoint_digest.
 6. Verify SLH-DSA-SHA2-256s over checkpoint_digest.
 7. Verify registry inclusion for both key IDs at the referenced registry size.
-8. Verify the Bitcoin anchor proof to block height.
+8. Verify the Bitcoin anchor proof to block height. [NEEDS founder, G-4(a): this step does not state what the anchor commits to. D-19 alone does not close the registry-root bypass.]
 
 Carried forward from v1 section 9: a signature without an inclusion proof into an anchored checkpoint is not a receipt. Never report it as valid, partially valid, or valid pending anchoring.
 
 ## 6. Genesis
 
-Unchanged and fixed for the log lifetime: log_id, the genesis statement, CHECKPOINT_DOMAIN.
+Unchanged and fixed for the log lifetime: log_id, the genesis statement, CHECKPOINT_DOMAIN. [NEEDS, G-2: whether CHECKPOINT_DOMAIN survives in v2; D-3 prepares per-tree tags HARMOS/CKPT/v2. log_id: LOG_ID_DOMAIN text still open per D160 item 7.]
 
 - Receipts 1-14 are pre-genesis, permanently excluded, and cannot be inserted behind genesis.
 - Receipt 15 is the first admitted leaf.

@@ -1,3 +1,5 @@
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
 # QA BANK — WALI AHMAD · installment 1 (Q1–Q40, academic half)
 
 | | |
@@ -48,7 +50,7 @@
 | 31 | Why ML-DSA-87? | FIPS 204, NIST Category 5 — the strongest finalised post-quantum signature standard (ledger D82 §5) |
 | 32 | What is permanence? | Hash-only anchoring through Bitcoin — no number-theoretic assumption anywhere in the anchor (ledger §17) |
 | 33 | Does HARMOS use zero-knowledge proofs? | The conservation proof is verifiable computation with public inputs — not zero-knowledge, quarantined by design (F22, D75) |
-| 34 | What is the PQ-100 ladder? | Seven rungs — ML-DSA receipts, SLH-DSA second family, SHA-384 root, hash-only permanence, ML-KEM transport, HS256-or-better tokens, and KUN-PQ — published as measured: 0 of 7 today (D120) |
+| 34 | What is the PQ-100 ladder? | Seven rungs — ML-DSA receipts, SLH-DSA second family, SHA-384 root [SUPERSEDED by D140/D162: SHA-512], hash-only permanence, ML-KEM transport, HS256-or-better tokens, and KUN-PQ — published as measured: 0 of 7 today (D120) |
 | 35 | What is KUN-PQ? | This project's own hash-based constraint system, targeting unconditional security in the quantum random oracle model — the seventh rung, invented here (KUN-CONSTRAINT-SYSTEM v2) |
 | 36 | What is the receipts-1-to-14 story? | The pre-launch self-audit found placeholder cryptography in development receipts 1–14 and voided all fourteen publicly — the public ledger begins at receipt #15. That honesty discipline is the company's origin story (dossier §2; ledger §28.3) |
 | 37 | How does anyone verify? | At /verify with a receipt id — no account, no trust in the operator; and "anyone can verify" becomes a measurement the day the E13 second verifier exists (ledger §25, D101) |
@@ -93,7 +95,7 @@ And 18 industries at launch — manufacturing through medico-legal
 | 46 | Who audits HARMOS? | Any stranger at /verify — and the second independent verifier (E13) converts "anyone can verify" into a measurement. Until it exists, that is said as such (D101) |
 | 47 | What is the conservation proof today? | Verifiable computation with public inputs — not zero-knowledge — quarantined by design: no receipt validity or security claim rests on it (F22, D75) |
 | 48 | What is check_mode UNSAFE? | A soundness relaxation in the circuit settings, recorded and open — the decision to recompile safe or record it as scope is the founder's (D79, F24) |
-| 49 | What is the weakest link? | SHA-256 collision at ~2^85.3 quantum — the fix is decided: SHA-384 at the checkpoint root, ~2^128 quantum, free until the first anchor (D85, F25) |
+| 49 | What is the weakest link? | SHA-256 collision at ~2^85.3 quantum — the fix is decided: SHA-384 [SUPERSEDED by D140/D162: SHA-512] at the checkpoint root, ~2^128 quantum, free until the first anchor (D85, F25) |
 | 50 | Why does the ledger start at receipt #15? | Receipts 1–14 were development placeholders — the self-audit caught them, voided all fourteen publicly, flagged them pre-genesis non-canon, and the public ledger begins at #15 (§28.3) |
 | 51 | Can a receipt be edited after sealing? | No — the log is append-only; a dispute issues a NEW receipt with a supersedes link; originals never mutate (§30.2; ASK_CONTRACT §8) |
 | 52 | What database? | SQLite with WAL, foreign keys enforced on every connection — and the anchor, not the database, carries permanence (ledger §3) |
