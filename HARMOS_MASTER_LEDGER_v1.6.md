@@ -3600,3 +3600,155 @@ DECISION ENTRY D157 (2026-11-15) — PRESENTER TTS ROUTE = FISH AUDIO DIRECT, NO
    - The User-Agent still says "(OpenRouter)".
 5. VOICE_PRESENTER.md §3, §4, the §5 routing table, and §5A rules 3, 4 and 7
    are updated to match. This entry edits nothing above.
+
+=====================================================================
+2026-11-15 — AUDIT FINDINGS, LEDGER STRUCTURE CORRECTION
+=====================================================================
+
+FINDING ENTRY F49 (2026-11-15) — CLAIMED-DONE STATES THAT WERE FALSE ON DISK
+Recorded by the founder's order of 2026-11-15, unsoftened. Each item states
+what was claimed, what was measured, and what has been prepared since. Every
+fix named here is UNCOMMITTED until the founder commits it (C22).
+
+1. Presenter batteries cited in commits, never committed.
+   - Measured: 46 commits touch harmos-presenter/. 41 of their messages cite a
+     battery; 15 state it as "N/N PASS". 0 battery scripts were ever committed
+     (git log --all --diff-filter=A shows no prove_*.py).
+   - The README said "the receipts live in git". That was false.
+   - Run 2026-11-15 against the tree as it stood: 10 of 38 scripts exited
+     non-zero.
+   - Prepared: the 38 scripts moved to harmos-presenter/battery/ (symlinks
+     left at /home/harmos/prove_*.py). README corrected. After this session's
+     fixes, 36 of 37 exit 0. The exception is prove_tts 12/16, the held diff
+     (item 7). prove_dossier is per-file: 26 of 26 market/canon/glossary
+     dossiers pass; the 4 approved-answers files fail its header rows D3-D5.
+2. Backend suite claimed green, red in fact.
+   - Claimed: "1,686 passed, exit=0" (L26, L196, D124).
+   - Measured: 1 failed, 1685 passed, red since 2f9f7c6 (2026-11-13). The
+     failing test is test_threat_model_rows_cite_tests_that_exist:
+     "T33: unknown status 'DECIDED, UNBUILT'". THREAT_MODEL.md L7 defines
+     only TESTED, PARTIAL and OPEN.
+   - Prepared: T33's status restored to OPEN, with "decided; implementation
+     unbuilt" kept in the row text. Suite measured 1686 passed, 0 failed.
+3. P0-01 CLOSED without condition 3.
+   - The §31 close rule requires "a test exists that FAILS if the defect
+     returns". The only guard, check_schema_matches_migrations(), sat in
+     merkle.py's self-test registry, which no pytest module collected.
+   - Prepared: harmos-backend/tests/test_p0_01_regression.py, 5 tests. It
+     guards the 80-line ceiling, swallowing handlers outside check_*/__del__,
+     and DDL text in merkle.py, and it runs the schema self-check (a skip
+     fails). Each AST guard is proven able to fail on a synthetic module.
+4. ASK model-consensus signal is dead.
+   - ask_pipeline.py:2148 passes one answer to consensus_from_answers.
+     ask_verdict.py:755 returns "" below two answers.
+   - Effect: Gate 7 ("Different AI models give conflicting answers") and the
+     reason "Independent models agree with this answer." are unreachable.
+   - generate_answer (ask_pipeline.py:866-890) returns the FIRST leg that
+     succeeds; the other legs are fallbacks, not second opinions.
+   - Requirement, not built: a second independent model leg called on every
+     L1 ask, which doubles generation cost and latency. Founder decision:
+     wire it, or delete Gate 7 and its copy.
+5. Compose env names ignored by the backend.
+   - docker-compose.yml:43-45 set HARMOS_ENV/HOST/PORT. config.py:26-33
+     reads unprefixed ENV/HOST/PORT.
+   - Measured with compose's exact environment and no .env file:
+     BEFORE ENV='development' HOST='0.0.0.0' PORT=8002. A "production"
+     compose deployment ran development mode: /docs, /redoc and
+     /openapi.json exposed (main.py:79-81), plus the development branches at
+     ask_evidence.py:415 and bazar_auth.py:293. HOST and PORT were right
+     only because the defaults equal the intended values.
+   - Prepared: compose uses ENV/HOST/PORT. AFTER ENV='production',
+     docs not exposed.
+   - The live systemd unit is unaffected (it sets ENV=production itself).
+   - Still inconsistent: root .env.example:5-7 and run_gateway.py:24 use the
+     HARMOS_ prefix.
+6. Presenter api/app.py docstring named routes that do not exist.
+   - It said /ask.tts and /session were "WIRED but refuse".
+   - The surface serves only GET /health and POST /ask; everything else
+     is a 404.
+   - Prepared: docstring corrected.
+7. tts.py, held and uncommitted (D157 §4). Six defects, measured:
+   a. FISH_REFERENCE_ID is a literal at :65. It is in 0 of 403 commits on
+      11 refs; it would enter git on commit.
+   b. FISH_BASE_URL (:66) is defined and never read. The URL comes from the
+      base_url slot (:137), which D157 §2a measured as https://api.fish.audio.
+      "POSTs to the wrong host" is NOT supported; the constant is dead code.
+   c. The model argument is validated and never sent; the header hardcodes
+      "s2.1-pro" (:143). The free-tier ban therefore checks a value that is
+      never used.
+   d. "OpenRouter" is stale at :5, :13, :26, :41, :68 (_UA), :189 and :203.
+   e. read_clip_b64 (:88) and speak(clip_path=...) (:180) are dead; speak()
+      has no caller.
+   f. No pytest covers these functions. prove_tts exercises speak() through
+      a fake and fails A7, A8, A9 and B4 (12/16), because speak() no longer
+      reads the clip.
+   Fix plan, AWAITING FOUNDER RULING. Not applied:
+     (i) move the reference ID to a new settings slot (settings.py is
+         founder-only);
+    (ii) delete FISH_BASE_URL, or assert the slot host against it;
+   (iii) send the model argument, or drop the argument;
+    (iv) replace every "OpenRouter" string;
+     (v) delete read_clip_b64 and clip_path, or keep them as the
+         consent/clip gate;
+    (vi) rewrite prove_tts A7-A9 and B4 to match, and add a header-model check.
+8. Presenter eval had never run end to end. Measured 2026-11-15, live
+   gateway, founder slots:
+   a. scripts/ingest_all.sh and eval.sh failed "No module named
+      harmos_presenter". Prepared: both route through the launcher's new
+      `run` subcommand.
+      - ingest_all.sh: rc=0, 710 chunks, 710 distinct uids, 10 s.
+   b. The intent model reasons by default. With max_tokens 16 it returned
+      empty content, finish "length", on every call.
+      - Prepared: reasoning_effort "none" in the intent payload. Measured
+        reply: "verify-receipt 0.95", finish "stop".
+   c. bm25_search passed the raw question to FTS5 MATCH. The first
+      golden-set question raised 'fts5: syntax error near "?"'.
+      - Prepared: word tokens are quoted and OR-ed; a query with no word
+        tokens is refused.
+   d. BLOCKER, not fixed: the rerank stage calls {base}/rerank.
+      - Ollama 0.40.15 answers 404 on /rerank, /v1/rerank, /api/rerank and
+        /api/v1/rerank. The noorix gateway (:8100) exposes 18 paths, none
+        of them rerank.
+      - hybrid_search has no rerank-less path, by design. eval.sh cannot
+        complete on this machine.
+      - Requirement: a rerank-serving runtime at the gateway slot
+        (founder decision).
+   e. AUD-08: the chunker read an ISO date as a section number, so three
+      "## 2026-11-15 — ..." HANDOFF headings collided.
+      - Prepared: a dated heading cites as date + title slug; a real
+        duplicate still raises.
+
+FINDING ENTRY F50 (2026-11-15) — LEDGER STRUCTURE CORRECTION
+1. The line "END OF LEDGER v1.7" (L3338) is not the end of the ledger.
+   F46, D152-D155, F47, F48, D156, D157 and this entry follow it.
+   - Every entry after L3338 is part of the ledger, with the same force as
+     an entry above it.
+   - The marker stays in place (append-only, §30). Read it as
+     "END OF THE v1.7 BODY".
+2. The header (L3) reads "Revised: 2026-11-13". The latest entries are dated
+   2026-11-15. The effective revised date is 2026-11-15. L3 is not edited;
+   this entry supersedes it.
+3. Still open, recorded and not fixed here:
+   - the Current State block was not REPLACED after D156 (§30.2), and still
+     says the bundle guard does not exist;
+   - the F46-F48 and D152-D155 headings carry no date.
+4. Already recorded, so not re-recorded: the binding cloud-bundle cap is
+   80,000 estimated tokens, stricter than HANDOFF §10.9's 100K (D156 §5c).
+5. This entry edits nothing above.
+
+FINDING ENTRY F49 ADDENDUM (2026-11-15) — item 9, found by the independent verification pass
+9. Two handlers in lib/merkle.py swallow every exception with `return None`:
+   _record (:249-253) and _record_time (:256-260).
+   - They record Prometheus metrics; _record_time times the ML-DSA-87 sign call.
+   - D70 measured only handlers whose body is pass or continue, so these two
+     were never counted or ruled on.
+   - §31 close condition 2 names "every swallowing handler on a signing or
+     verification path".
+   - A metrics failure does not alter a signature or a verdict; that is an
+     observation, not a ruling.
+   - Founder decision: rule them acceptable as telemetry, or replace them
+     with a typed failure. merkle.py is T3 and was not edited.
+   - tests/test_p0_01_regression.py names both in PENDING_RULING, so any
+     other swallow fails the suite.
+10. Out of the same pass: docs/CBOM.json:157 still carries the status string
+    "DECIDED, UNBUILT" that THREAT_MODEL.md no longer uses. Consumers not checked.

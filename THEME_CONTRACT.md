@@ -270,3 +270,93 @@ grep -rhoE 'z-index:[^;]+' src --include='*.css' | sort | uniq -c | sort -rn
 It does not refactor the existing 250 uses of `#22c55e` into `var(--c-pass)`.
 That is a separate, reviewable change per file. Naming the tokens is what makes
 new screens consistent; migrating old ones is cleanup, not a prerequisite.
+
+---
+
+## 9 · Amendment, 2026-11-15: the binding token layer
+
+Founder ruling, 2026-11-15, made during FRONTEND_POLISH_TASK.md phase 1.
+
+### 9.1 · Finding
+The `--c-*` colour names (§2) and the `--d-1`…`--d-9` duration names (§4) are
+not defined as CSS custom properties anywhere in `src/`. Measured 2026-11-15:
+`grep -rE -- "--(c-pass|d-1)\s*:" src` returns nothing. They are labels for
+extracted literals, not tokens a stylesheet can `var()`. `--ease-in-out` (§5)
+is not defined either. The `--silk-*` easings are defined only in
+`src/styles/bazar-exchange.css`. The existing motionRegistry.ts entries that
+reference `--d-*` and `--ease-in-out` therefore name tokens that do not
+resolve. This amendment
+records that and changes none of them.
+
+### 9.2 · Ruling
+**`src/app.css :root` is the binding token layer for new code.** The token
+families are:
+
+- canvas: `--bg`, `--bg-deep`, `--bg-raise`, `--bg-card`, `--bg-card-hi`
+- hairlines: `--line`, `--line-strong`, `--line-plain`
+- ink: `--ink`, `--ink-dim`, `--ink-faint`
+- signals: `--intel`, `--amber`, `--proof`, `--alert`, with their `-dim` and
+  `-glow` forms
+- triad: `--harmos`, `--noorix`, `--aegis`
+- data viz: `--viz-*`
+- spacing, radius, z-index: `--sp-*`, `--r-*`, `--z-*`
+- durations and easings: `--dur-*`, `--ease-*`
+
+§2–§5 above remain the historical extraction record.
+
+### 9.3 · Tokens added by polish.css
+These are derived only, all prefixed `--pl-`:
+
+- `--pl-{proof,intel,amber,alert,harmos,noorix}-{hover,active}`
+- `--pl-focus-ring`, `--pl-surface-hover`
+- `--pl-{proof,intel,amber}-glow`
+- registered properties `--pl-edge` and `--pl-fill`
+
+Each is a `color-mix` of the §9.2 tokens, or falls back to its base token. No
+new palette value is introduced.
+
+**Flag:** the mixes are `in oklab`, not `in oklch`. Measured: OKLCH mixing toward
+`--ink` rotates hue by up to 25.7° (amber turns olive), while OKLab stays within
+1.1°. Awaiting founder confirmation.
+
+**Usage rule from measured contrast:**
+
+| Variant | Minimum contrast | Use |
+|---|---|---|
+| `-hover` | ≥ 5.41 | text |
+| `-active` | ≥ 3.31 | non-text only |
+| `--pl-focus-ring` | ≥ 12.57 | focus ring |
+
+### 9.4 · Later the same day: names defined, `--ink-faint` raised
+The founder ordered both fixes.
+
+1. **Names defined.** `app.css` now defines every §2, §4 and §5 name in a
+   separate additive `:root` block.
+   - The `--c-*` colour names alias the §9.2 tokens: `--c-pass` → `--intel`,
+     `--c-caution` → `--amber`, `--c-brand` → `--harmos`, `--c-fail` →
+     `--alert`, `--c-accent-2` → `--noorix`, `--c-text` → `--ink`,
+     `--c-bg` → `--bg`.
+   - `--c-accent-2-soft` is a `color-mix` of `--noorix` toward `--ink`.
+   - The aliases render the app.css values, **not** the §2 literals; for
+     example `--c-pass` is `#3df08a`, not `#22c55e`.
+   - `--d-1`…`--d-9` carry the §4 values exactly.
+   - `--ease-in-out` is the `ease-in-out` keyword, which the shell's
+     `breathe` and `pulse-glow` animations already use.
+   - No file in `src/` used any of these names, so the block changed no
+     rendered pixel.
+2. **`--ink-faint` raised** from `#56636f` to `#768490`. That is the minimal
+   OKLCH lightness raise, with hue and chroma kept, that clears 4.5:1 on all
+   four canvases: `--bg` 5.14, `--bg-raise` 4.94, `--bg-card` 4.78,
+   `--bg-card-hi` 4.51. It stays below `--ink-dim` on every canvas. This is a
+   visible change: 145 `var(--ink-faint)` uses get lighter.
+   Measured 2026-11-15, from `harmos-frontend-v2/`:
+   `grep -ro 'var(--ink-faint' src --exclude='*.bak*' | wc -l` → 145, in 35
+   files, identical file-for-file to `git grep -o 'var(--ink-faint' HEAD -- src`.
+   The six gitignored `*.bak*` files under `src/` hold 14 more; they are not
+   built and are not counted. (A figure of 159 reported earlier the same day
+   counted them, and was wrong.)
+   The same day, the five custom properties that were read but never set
+   (`--ring-color`, `--reveal-delay`, `--triad-delay`, `--edge-c`,
+   `--card-accent-rgb`) were defined or removed. Every consumer of all five
+   sits in a class no markup uses, or in `ModuleGrid.svelte`, which nothing
+   mounts. No rendered pixel changed.
