@@ -123,12 +123,12 @@
     /* 260/270 — above the observer covenant bar (250): while the tour is
        active it owns the screen, so the bar can never cover the card. */
     z-index: 260;
-    background: rgba(6, 10, 14, 0.82);
+    background: rgb(var(--pal-060a0e) / 0.82);
   }
   .cut {
     position: fixed;
     border-radius: 6px;
-    box-shadow: 0 0 0 2px var(--intel), 0 0 40px rgba(98, 241, 102, 0.35);
+    box-shadow: 0 0 0 2px var(--intel), 0 0 40px rgb(var(--pal-62f166) / 0.35);
     pointer-events: none;
   }
   .card {

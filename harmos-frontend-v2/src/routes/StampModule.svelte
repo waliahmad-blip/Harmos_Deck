@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../lib/palette.svelte";
   // ═══════════════════════════════════════════════════════════════════════
   // STAMP MODULE — ATTESTATION CONSOLE
   // Certificate lifecycle, document notarization, Merkle anchoring, TSA
@@ -64,10 +65,10 @@
   }
 
   // ── Constants ────────────────────────────────────────────────────────
-  const ACCENT = "#14b8a6";
-  const STATUS_COLOR: Record<CertStatus, string> = {
-    active: "#22c55e", pending: "#f59e0b", revoked: "#ef4444", expired: "#a855f7",
-  };
+  const ACCENT = $derived(pal("14b8a6"));
+  const STATUS_COLOR: Record<CertStatus, string> = $derived({
+    active: pal("22c55e"), pending: pal("f59e0b"), revoked: pal("ef4444"), expired: pal("a855f7"),
+  });
   const ALGOS: Algo[] = ["ML-DSA-87", "ML-DSA-65", "SLH-DSA", "FALCON-1024"];
   const REASONS: RevokeReason[] = ["key_compromise", "superseded", "cessation", "affiliation_changed"];
   const USAGE_POOL = ["sign", "attest", "seal", "auth", "ledger-write"];
@@ -430,7 +431,7 @@
     <div class="s-headstats mono">
       <span class="s-dim">BLOCK</span><span class="s-hs-val">#{fmt(currentBlock)}</span>
       <span class="s-dim">MERKLE ROOT</span><span class="s-hs-val" style="color:{ACCENT}">…{merkleRoot.slice(-14)}</span>
-      <span class="s-dim">ANCHOR QUEUE</span><span class="s-hs-val" style="color:#f59e0b">{anchorQueue}</span>
+      <span class="s-dim">ANCHOR QUEUE</span><span class="s-hs-val" style="color:rgb(var(--pal-f59e0b))">{anchorQueue}</span>
     </div>
   </header>
 
@@ -440,13 +441,13 @@
       <span class="s-stat-val font-display" style="color:{ACCENT}">{certs.length}</span>
       <span class="s-stat-sub mono">in registry</span></div>
     <div class="s-stat"><span class="s-stat-label mono">ACTIVE</span>
-      <span class="s-stat-val font-display" style="color:#22c55e">{activeCerts}</span>
+      <span class="s-stat-val font-display" style="color:rgb(var(--pal-22c55e))">{activeCerts}</span>
       <span class="s-stat-sub mono">anchored + valid</span></div>
     <div class="s-stat"><span class="s-stat-label mono">PENDING ANCHOR</span>
-      <span class="s-stat-val font-display" style="color:#f59e0b">{pendingCerts}</span>
+      <span class="s-stat-val font-display" style="color:rgb(var(--pal-f59e0b))">{pendingCerts}</span>
       <span class="s-stat-sub mono">{anchorQueue} jobs in queue</span></div>
     <div class="s-stat"><span class="s-stat-label mono">REVOKED</span>
-      <span class="s-stat-val font-display" style="color:#ef4444">{revokedCerts}</span>
+      <span class="s-stat-val font-display" style="color:rgb(var(--pal-ef4444))">{revokedCerts}</span>
       <span class="s-stat-sub mono">on CRL</span></div>
   </section>
 
@@ -509,23 +510,23 @@
             </div>
             <!-- chain of trust -->
             <svg viewBox="0 0 300 74" class="s-chain" aria-label="Chain of trust">
-              <line x1="60" y1="26" x2="120" y2="44" stroke="rgba(20,184,166,0.4)" stroke-width="1"/>
-              <line x1="180" y1="26" x2="120" y2="44" stroke="rgba(20,184,166,0.4)" stroke-width="1"/>
-              <line x1="120" y1="56" x2="150" y2="62" stroke="rgba(20,184,166,0.4)" stroke-width="1"/>
-              <g><rect x="18" y="12" width="84" height="16" rx="4" fill="rgba(168,85,247,0.1)" stroke="#a855f7" stroke-width="0.8"/>
-                <text x="60" y="23" text-anchor="middle" fill="#c084fc" font-size="7" font-family="JetBrains Mono">HARMOS ROOT CA</text></g>
-              <g><rect x="198" y="12" width="84" height="16" rx="4" fill="rgba(0,229,255,0.08)" stroke="#00e5ff" stroke-width="0.8"/>
-                <text x="240" y="23" text-anchor="middle" fill="#00e5ff" font-size="7" font-family="JetBrains Mono">TSO TIMESTAMP</text></g>
-              <g><rect x="78" y="40" width="84" height="16" rx="4" fill="rgba(20,184,166,0.12)" stroke="#14b8a6" stroke-width="0.8"/>
-                <text x="120" y="51" text-anchor="middle" fill="#14b8a6" font-size="7" font-family="JetBrains Mono">SOVEREIGN CA</text></g>
-              <g><rect x="108" y="58" width="84" height="14" rx="4" fill="rgba(0,0,0,0.3)" stroke="{STATUS_COLOR[selected.status]}" stroke-width="0.8"/>
+              <line x1="60" y1="26" x2="120" y2="44" stroke={`${pal("14b8a6", 0.4)}`} stroke-width="1"/>
+              <line x1="180" y1="26" x2="120" y2="44" stroke={`${pal("14b8a6", 0.4)}`} stroke-width="1"/>
+              <line x1="120" y1="56" x2="150" y2="62" stroke={`${pal("14b8a6", 0.4)}`} stroke-width="1"/>
+              <g><rect x="18" y="12" width="84" height="16" rx="4" fill={`${pal("a855f7", 0.1)}`} stroke={`${pal("a855f7")}`} stroke-width="0.8"/>
+                <text x="60" y="23" text-anchor="middle" fill={`${pal("c084fc")}`} font-size="7" font-family="JetBrains Mono">HARMOS ROOT CA</text></g>
+              <g><rect x="198" y="12" width="84" height="16" rx="4" fill={`${pal("00e5ff", 0.08)}`} stroke={`${pal("00e5ff")}`} stroke-width="0.8"/>
+                <text x="240" y="23" text-anchor="middle" fill={`${pal("00e5ff")}`} font-size="7" font-family="JetBrains Mono">TSO TIMESTAMP</text></g>
+              <g><rect x="78" y="40" width="84" height="16" rx="4" fill={`${pal("14b8a6", 0.12)}`} stroke={`${pal("14b8a6")}`} stroke-width="0.8"/>
+                <text x="120" y="51" text-anchor="middle" fill={`${pal("14b8a6")}`} font-size="7" font-family="JetBrains Mono">SOVEREIGN CA</text></g>
+              <g><rect x="108" y="58" width="84" height="14" rx="4" fill={`${pal("000000", 0.3)}`} stroke="{STATUS_COLOR[selected.status]}" stroke-width="0.8"/>
                 <text x="150" y="68" text-anchor="middle" fill="{STATUS_COLOR[selected.status]}" font-size="7" font-family="JetBrains Mono">{selected.id} · {selected.subject.toUpperCase().slice(0, 12)}</text></g>
             </svg>
             {#if selected.status === "active"}
               <div class="s-revoke mono">
                 <span class="s-dim">REVOKE:</span>
                 {#each REASONS as r}
-                  <button class="s-btn mono s-btn-sm" style="--bc:#ef4444" onclick={() => revokeSelected(r)} type="button">{r.replace(/_/g, " ").toUpperCase()}</button>
+                  <button class="s-btn mono s-btn-sm" style="--bc:rgb(var(--pal-ef4444))" onclick={() => revokeSelected(r)} type="button">{r.replace(/_/g, " ").toUpperCase()}</button>
                 {/each}
               </div>
             {:else if selected.status === "revoked"}
@@ -557,7 +558,7 @@
         <div class="s-crl">
           {#each revocations as r (r.certId + r.at)}
             <div class="s-crl-row mono">
-              <span style="color:#ef4444">{r.certId}</span>
+              <span style="color:rgb(var(--pal-ef4444))">{r.certId}</span>
               <span class="s-dim">{r.reason.replace(/_/g, " ")}</span>
               <span class="s-dim">{r.at}</span>
             </div>
@@ -573,7 +574,7 @@
         <div class="s-ct">
           {#each sctLog as e (e.certId + e.sct)}
             <div class="s-ct-row mono">
-              <span style="color:#00e5ff">{e.certId}</span>
+              <span style="color:rgb(var(--pal-00e5ff))">{e.certId}</span>
               <span class="fp s-dim">{e.sct.slice(0, 14)}…</span>
               <span class="s-dim">{e.source}</span>
               <span class="s-dim">{e.at}</span>
@@ -585,14 +586,14 @@
       <!-- HSM -->
       <section class="s-panel">
         <div class="s-panel-head"><span class="mono">KEY CEREMONY · HSM FLEET</span>
-          <span class="mono" style="color:{hsmQuorumMet ? '#22c55e' : '#ef4444'}">{hsmQuorumMet ? "QUORUM 3/5 OK" : "QUORUM AT RISK"}</span></div>
+          <span class="mono" style="color:{hsmQuorumMet ? pal("22c55e") : pal("ef4444")}">{hsmQuorumMet ? "QUORUM 3/5 OK" : "QUORUM AT RISK"}</span></div>
         <div class="s-hsm">
           {#each hsm as m (m.id)}
             <div class="s-hsm-row mono" class:fault={m.status === "fault"}>
-              <span class="s-hsm-dot" style="background:{m.status === 'sealed' ? '#22c55e' : m.status === 'open' ? '#f59e0b' : '#ef4444'};box-shadow:0 0 6px {m.status === 'sealed' ? 'rgba(34,197,94,0.5)' : m.status === 'open' ? 'rgba(245,158,11,0.5)' : 'rgba(239,68,68,0.5)'}"></span>
+              <span class="s-hsm-dot" style="background:{m.status === 'sealed' ? pal("22c55e") : m.status === 'open' ? pal("f59e0b") : pal("ef4444")};box-shadow:0 0 6px {m.status === 'sealed' ? pal("22c55e", 0.5) : m.status === 'open' ? pal("f59e0b", 0.5) : pal("ef4444", 0.5)}"></span>
               <span>{m.id}</span>
               <span class="s-dim">{m.site}</span>
-              <span class="s-hsm-status" style="color:{m.status === 'sealed' ? '#22c55e' : m.status === 'open' ? '#f59e0b' : '#ef4444'}">{m.status.toUpperCase()}</span>
+              <span class="s-hsm-status" style="color:{m.status === 'sealed' ? pal("22c55e") : m.status === 'open' ? pal("f59e0b") : pal("ef4444")}">{m.status.toUpperCase()}</span>
               <span class="s-dim">{m.quorum ? "QUORUM KEY" : "BACKUP"}</span>
             </div>
           {/each}
@@ -617,7 +618,7 @@
 
       <!-- SOVEREIGN CA -->
       <section class="s-panel">
-        <div class="s-panel-head"><span class="mono">SOVEREIGN CA</span><span class="mono" style="color:#22c55e">SELF-SIGNED ROOT · TRUST ANCHOR</span></div>
+        <div class="s-panel-head"><span class="mono">SOVEREIGN CA</span><span class="mono" style="color:rgb(var(--pal-22c55e))">SELF-SIGNED ROOT · TRUST ANCHOR</span></div>
         <div class="s-ca mono">
           <div class="s-ca-row"><span class="s-dim">DN</span><span>CN=HARMOS SOVEREIGN ROOT CA, O=HARMOS, C=XX</span></div>
           <div class="s-ca-row"><span class="s-dim">ROOT FP</span><span class="fp">7a3f:9e2b:c481:d5f7:8a91:b3c4:2e8f:a1c3</span></div>
@@ -683,7 +684,7 @@
             {#each proofReadout as p (p.step)}
               <div class="s-proof-row">
                 <span class="s-dim">L{proofReadout.length - 1 - p.step}</span>
-                <span class="fp" style="color:{p.step === 0 ? ACCENT : 'rgba(168,200,240,0.5)'}">{(p.hash || "?").slice(0, 14)}…</span>
+                <span class="fp" style="color:{p.step === 0 ? ACCENT : pal("a8c8f0", 0.5)}">{(p.hash || "?").slice(0, 14)}…</span>
                 <span class="s-dim">{p.step === 0 ? "TARGET" : "SIBLING"}</span>
               </div>
             {/each}
@@ -694,12 +695,12 @@
       <!-- VERIFY -->
       <section class="s-panel">
         <div class="s-panel-head"><span class="mono">VERIFY HASH</span>
-          <span class="mono" style="color:{verifyResult === 'found' ? '#22c55e' : verifyResult === 'notfound' ? '#ef4444' : 'rgba(122,160,210,0.4)'}">
+          <span class="mono" style="color:{verifyResult === 'found' ? pal("22c55e") : verifyResult === 'notfound' ? pal("ef4444") : pal("7aa0d2", 0.4)}">
             {verifyResult === "found" ? "✓ PROVEN" : verifyResult === "notfound" ? "✗ NOT FOUND" : "AWAITING INPUT"}</span></div>
         <div class="s-form-row">
           <input class="s-input mono s-grow" placeholder="paste hash (≥8 chars) — e.g. 9f2a…" bind:value={verifyHash}
                  onkeydown={(e) => e.key === "Enter" && verify()}/>
-          <button class="s-btn mono" style="--bc:#00e5ff" onclick={verify} type="button">VERIFY</button>
+          <button class="s-btn mono" style="--bc:rgb(var(--pal-00e5ff))" onclick={verify} type="button">VERIFY</button>
         </div>
         {#if verifyResult === "found"}
           <div class="s-dim mono s-note">Inclusion proof highlighted in the anchor tree above — root recomputed locally, match verified.</div>
@@ -712,7 +713,7 @@
         <div class="s-anchors">
           {#each anchors as a (a.id)}
             <div class="s-anchor-row mono">
-              <span style="color:{a.status === "anchored" ? "#22c55e" : "#f59e0b"}">{a.id}</span>
+              <span style="color:{a.status === "anchored" ? pal("22c55e") : pal("f59e0b")}">{a.id}</span>
               <span class="fp s-dim">{a.hash.slice(0, 18)}…</span>
               <span class="s-dim">{a.status === "anchored" ? "#" + fmt(a.block || 0) : "QUEUED"}</span>
             </div>
@@ -723,11 +724,11 @@
       <!-- TSA -->
       <section class="s-panel">
         <div class="s-panel-head"><span class="mono">TIMESTAMP AUTHORITY</span>
-          <button class="s-btn mono s-btn-sm" style="--bc:#a855f7" onclick={stampNow} type="button">STAMP NOW</button></div>
+          <button class="s-btn mono s-btn-sm" style="--bc:rgb(var(--pal-a855f7))" onclick={stampNow} type="button">STAMP NOW</button></div>
         <div class="s-tsa">
           {#each tokens as t (t.id)}
             <div class="s-tsa-row mono">
-              <span style="color:#a855f7">{t.id}</span>
+              <span style="color:rgb(var(--pal-a855f7))">{t.id}</span>
               <span class="s-dim">serial {t.serial.slice(0, 10)}…</span>
               <span class="s-dim">±{t.accuracyMs}ms</span>
               <span class="s-dim">{t.issuedAt}</span>
@@ -739,11 +740,11 @@
       <!-- KEY ROTATION -->
       <section class="s-panel">
         <div class="s-panel-head"><span class="mono">ROOT KEY ROTATION</span>
-          <button class="s-btn mono s-btn-sm" style="--bc:#f59e0b" onclick={rotateNow} type="button">ROTATE NOW</button></div>
+          <button class="s-btn mono s-btn-sm" style="--bc:rgb(var(--pal-f59e0b))" onclick={rotateNow} type="button">ROTATE NOW</button></div>
         <div class="s-rot">
           <div class="s-rot-top mono">
             <span class="s-dim">LAST CEREMONY</span><span>{lastRotation}</span>
-            <span class="s-dim">NEXT DUE</span><span style="color:{rotationDaysLeft < 30 ? '#f59e0b' : '#22c55e'}">in {rotationDaysLeft} days</span>
+            <span class="s-dim">NEXT DUE</span><span style="color:{rotationDaysLeft < 30 ? pal("f59e0b") : pal("22c55e")}">in {rotationDaysLeft} days</span>
           </div>
           <div class="s-rot-bar"><div class="s-rot-fill" style="width:{rotationPct}%"></div></div>
           <div class="s-rot-pct mono">{rotationPct}% of 90-day epoch elapsed</div>
@@ -784,7 +785,7 @@
         <div class="s-vh">
           {#each verifyHistory as v (v.hash + v.at)}
             <div class="s-vh-row mono">
-              <span style="color:{v.result === "found" ? "#22c55e" : "#ef4444"}">{v.result === "found" ? "✓" : "✗"}</span>
+              <span style="color:{v.result === "found" ? pal("22c55e") : pal("ef4444")}">{v.result === "found" ? "✓" : "✗"}</span>
               <span class="fp s-dim">{v.hash}…</span>
               <span class="s-dim">{v.at}</span>
             </div>
@@ -814,108 +815,108 @@
     <span class="s-dim">STAMP v3.0</span>
     <span class="s-dim">ANCHOR TIP <span style="color:{ACCENT}">#{fmt(currentBlock)}</span></span>
     <span class="s-dim">ROOT <span class="fp" style="color:{ACCENT}">{merkleRoot}</span></span>
-    <span class="s-dim">QUORUM <span style="color:{hsmQuorumMet ? '#22c55e' : '#ef4444'}">{hsmQuorumMet ? "3/5 OK" : "AT RISK"}</span></span>
+    <span class="s-dim">QUORUM <span style="color:{hsmQuorumMet ? pal("22c55e") : pal("ef4444")}">{hsmQuorumMet ? "3/5 OK" : "AT RISK"}</span></span>
     <span class="s-dim">SESSION {sessionUptimeLabel()}</span>
     <span class="s-dim">PATENT USPTO #63/915,788</span>
   </footer>
 </div>
 
 <style>
-  .stamp-page { min-height: 100vh; background: #020406; color: #e8ecf1; padding: 24px; position: relative; overflow-x: hidden; }
+  .stamp-page { min-height: 100vh; background: rgb(var(--pal-020406)); color: rgb(var(--pal-e8ecf1)); padding: 24px; position: relative; overflow-x: hidden; }
   .s-glow { position: fixed; top: -20%; left: 30%; width: 60%; height: 60%; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse, rgba(20,184,166,0.06), transparent 70%); filter: blur(80px); }
+    background: radial-gradient(ellipse, rgb(var(--pal-14b8a6) / 0.06), transparent 70%); filter: blur(80px); }
   .stamp-page > * { position: relative; z-index: 1; }
 
   .s-header { margin-bottom: 18px; }
   .s-badge-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
   .s-badge { font-size: 9px; letter-spacing: 0.22em; border: 1px solid; border-radius: 4px; padding: 3px 10px; }
-  .s-chip { font-size: 8px; letter-spacing: 0.14em; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(122,160,210,0.2); color: rgba(168,200,240,0.55); }
-  .s-chip[data-tone="intel"] { color: #00e5ff; border-color: rgba(0,229,255,0.35); }
-  .s-chip[data-tone="proof"] { color: #a855f7; border-color: rgba(168,85,247,0.35); }
+  .s-chip { font-size: 8px; letter-spacing: 0.14em; padding: 3px 9px; border-radius: 999px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.2); color: rgb(var(--pal-a8c8f0) / 0.55); }
+  .s-chip[data-tone="intel"] { color: rgb(var(--pal-00e5ff)); border-color: rgb(var(--pal-00e5ff) / 0.35); }
+  .s-chip[data-tone="proof"] { color: rgb(var(--pal-a855f7)); border-color: rgb(var(--pal-a855f7) / 0.35); }
   .s-title { font-size: clamp(28px, 4vw, 44px); letter-spacing: 0.06em; margin: 0 0 6px;
-    background: linear-gradient(120deg, #14b8a6, #00e5ff 55%, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .s-desc { max-width: 640px; font-size: 11.5px; color: rgba(168,200,240,0.5); line-height: 1.7; margin: 0 0 10px; }
+    background: linear-gradient(120deg, rgb(var(--pal-14b8a6)), rgb(var(--pal-00e5ff)) 55%, rgb(var(--pal-a855f7))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .s-desc { max-width: 640px; font-size: 11.5px; color: rgb(var(--pal-a8c8f0) / 0.5); line-height: 1.7; margin: 0 0 10px; }
   .s-endpoints { display: flex; gap: 8px; flex-wrap: wrap; }
-  .s-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: rgba(20,184,166,0.8); border: 1px solid rgba(20,184,166,0.25); border-radius: 4px; padding: 3px 8px; }
+  .s-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: rgb(var(--pal-14b8a6) / 0.8); border: 1px solid rgb(var(--pal-14b8a6) / 0.25); border-radius: 4px; padding: 3px 8px; }
   .s-headstats { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 8.5px; letter-spacing: 0.1em; flex-wrap: wrap; }
-  .s-hs-val { color: rgba(200,230,255,0.85); font-weight: 600; margin-right: 10px; }
-  .s-dim { color: rgba(122,160,210,0.35); }
+  .s-hs-val { color: rgb(var(--pal-c8e6ff) / 0.85); font-weight: 600; margin-right: 10px; }
+  .s-dim { color: rgb(var(--pal-7aa0d2) / 0.35); }
 
   .s-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-  .s-stat { background: rgba(8,12,18,0.6); border: 1px solid rgba(122,160,210,0.1); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
-  .s-stat-label { font-size: 8px; letter-spacing: 0.2em; color: rgba(122,160,210,0.4); }
+  .s-stat { background: rgb(var(--pal-080c12) / 0.6); border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+  .s-stat-label { font-size: 8px; letter-spacing: 0.2em; color: rgb(var(--pal-7aa0d2) / 0.4); }
   .s-stat-val { font-size: 24px; font-weight: 700; }
-  .s-stat-sub { font-size: 8px; color: rgba(122,160,210,0.35); }
+  .s-stat-sub { font-size: 8px; color: rgb(var(--pal-7aa0d2) / 0.35); }
 
   .s-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 12px; align-items: start; }
   .s-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-  .s-panel { background: rgba(8,12,18,0.55); border: 1px solid rgba(122,160,210,0.1); border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); }
-  .s-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 9px; letter-spacing: 0.2em; color: rgba(168,200,240,0.6); gap: 8px; flex-wrap: wrap; }
-  .s-empty { font-size: 9px; color: rgba(122,160,210,0.3); padding: 8px 2px; }
+  .s-panel { background: rgb(var(--pal-080c12) / 0.55); border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 12px; padding: 12px 14px; backdrop-filter: blur(10px); }
+  .s-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 9px; letter-spacing: 0.2em; color: rgb(var(--pal-a8c8f0) / 0.6); gap: 8px; flex-wrap: wrap; }
+  .s-empty { font-size: 9px; color: rgb(var(--pal-7aa0d2) / 0.3); padding: 8px 2px; }
 
   .s-filters { display: flex; gap: 6px; flex-wrap: wrap; }
-  .s-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(122,160,210,0.15); border-radius: 6px; color: #d7e6f5; font-size: 10px; padding: 7px 10px; outline: none; transition: border-color 0.2s; font-family: 'JetBrains Mono', monospace; }
-  .s-input:focus { border-color: rgba(20,184,166,0.5); }
+  .s-input { background: rgb(var(--pal-000000) / 0.3); border: 1px solid rgb(var(--pal-7aa0d2) / 0.15); border-radius: 6px; color: rgb(var(--pal-d7e6f5)); font-size: 10px; padding: 7px 10px; outline: none; transition: border-color 0.2s; font-family: 'JetBrains Mono', monospace; }
+  .s-input:focus { border-color: rgb(var(--pal-14b8a6) / 0.5); }
   .s-search { font-size: 8.5px; padding: 5px 8px; width: 90px; }
   .s-sel { font-size: 8.5px; padding: 5px 8px; }
   .s-grow { flex: 1; min-width: 130px; }
   .s-num { width: 64px; }
-  .s-lbl { font-size: 7.5px; letter-spacing: 0.14em; color: rgba(122,160,210,0.4); }
+  .s-lbl { font-size: 7.5px; letter-spacing: 0.14em; color: rgb(var(--pal-7aa0d2) / 0.4); }
   .s-form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .s-btn { background: rgba(0,0,0,0.25); border: 1px solid var(--bc, #14b8a6); color: var(--bc, #14b8a6); border-radius: 6px; padding: 7px 14px; font-size: 9px; letter-spacing: 0.16em; cursor: pointer; transition: all 0.2s; }
-  .s-btn:hover { background: color-mix(in srgb, var(--bc, #14b8a6) 14%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--bc, #14b8a6) 30%, transparent); }
+  .s-btn { background: rgb(var(--pal-000000) / 0.25); border: 1px solid var(--bc, rgb(var(--pal-14b8a6))); color: var(--bc, rgb(var(--pal-14b8a6))); border-radius: 6px; padding: 7px 14px; font-size: 9px; letter-spacing: 0.16em; cursor: pointer; transition: all 0.2s; }
+  .s-btn:hover { background: color-mix(in srgb, var(--bc, rgb(var(--pal-14b8a6))) 14%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--bc, rgb(var(--pal-14b8a6))) 30%, transparent); }
   .s-btn-sm { padding: 4px 10px; font-size: 8px; }
   .s-note { font-size: 7.5px; margin-top: 8px; letter-spacing: 0.06em; }
   .fp { font-size: 8px; }
 
   /* registry */
   .s-registry { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; padding-right: 2px; }
-  .s-registry::-webkit-scrollbar { width: 3px; } .s-registry::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
-  .s-cert { background: rgba(0,0,0,0.22); border: 1px solid rgba(122,160,210,0.08); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: all 0.2s; }
-  .s-cert:hover { border-color: rgba(20,184,166,0.35); transform: translateY(-1px); }
-  .s-cert.sel { border-color: #14b8a6; box-shadow: 0 0 14px rgba(20,184,166,0.15); }
+  .s-registry::-webkit-scrollbar { width: 3px; } .s-registry::-webkit-scrollbar-thumb { background: rgb(var(--pal-7aa0d2) / 0.12); }
+  .s-cert { background: rgb(var(--pal-000000) / 0.22); border: 1px solid rgb(var(--pal-7aa0d2) / 0.08); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: all 0.2s; }
+  .s-cert:hover { border-color: rgb(var(--pal-14b8a6) / 0.35); transform: translateY(-1px); }
+  .s-cert.sel { border-color: rgb(var(--pal-14b8a6)); box-shadow: 0 0 14px rgb(var(--pal-14b8a6) / 0.15); }
   .s-cert-row1 { display: flex; gap: 10px; font-size: 9px; align-items: center; }
-  .s-cert-id { color: #14b8a6; font-weight: 600; }
-  .s-cert-subject { color: rgba(200,230,255,0.8); }
+  .s-cert-id { color: rgb(var(--pal-14b8a6)); font-weight: 600; }
+  .s-cert-subject { color: rgb(var(--pal-c8e6ff) / 0.8); }
   .s-cert-status { margin-left: auto; font-size: 7.5px; letter-spacing: 0.12em; }
   .s-cert-row2 { display: flex; gap: 12px; font-size: 7.5px; margin-top: 3px; }
 
   /* detail */
-  .s-detail { margin-top: 10px; border: 1px solid rgba(20,184,166,0.3); border-radius: 10px; padding: 10px 12px; background: rgba(20,184,166,0.04); animation: s-in 0.25s ease; }
+  .s-detail { margin-top: 10px; border: 1px solid rgb(var(--pal-14b8a6) / 0.3); border-radius: 10px; padding: 10px 12px; background: rgb(var(--pal-14b8a6) / 0.04); animation: s-in 0.25s ease; }
   @keyframes s-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .s-detail-head { display: flex; gap: 10px; font-size: 10px; align-items: center; margin-bottom: 8px; }
-  .s-detail-close { margin-left: auto; cursor: pointer; color: rgba(122,160,210,0.4); padding: 0 4px; }
-  .s-detail-close:hover { color: #ef4444; }
+  .s-detail-close { margin-left: auto; cursor: pointer; color: rgb(var(--pal-7aa0d2) / 0.4); padding: 0 4px; }
+  .s-detail-close:hover { color: rgb(var(--pal-ef4444)); }
   .s-detail-grid { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 12px; font-size: 8.5px; margin-bottom: 10px; }
   .s-revoke { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: 7.5px; }
 
   /* crl / anchors / tsa */
   .s-crl, .s-anchors, .s-tsa { display: flex; flex-direction: column; gap: 4px; max-height: 150px; overflow-y: auto; }
   .s-crl::-webkit-scrollbar, .s-anchors::-webkit-scrollbar, .s-tsa::-webkit-scrollbar { width: 3px; }
-  .s-crl-row, .s-anchor-row, .s-tsa-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgba(122,160,210,0.05); align-items: baseline; }
+  .s-crl-row, .s-anchor-row, .s-tsa-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); align-items: baseline; }
   .s-anchor-row span:last-child, .s-tsa-row span:last-child { margin-left: auto; }
 
   /* notarize */
   .s-doc { width: 100%; resize: vertical; min-height: 64px; line-height: 1.6; margin-bottom: 8px; }
-  .s-hash-out { font-size: 8.5px; color: #22c55e; }
+  .s-hash-out { font-size: 8.5px; color: rgb(var(--pal-22c55e)); }
 
   /* merkle */
   .s-merkle { display: flex; flex-direction: column-reverse; gap: 6px; align-items: stretch; }
   .s-mk-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
   .s-mk-node { font-family: 'JetBrains Mono', monospace; font-size: 7px; letter-spacing: 0.04em; padding: 3px 6px; border-radius: 4px;
-    background: rgba(0,0,0,0.3); border: 1px solid rgba(122,160,210,0.12); color: rgba(168,200,240,0.5); transition: all 0.3s; }
-  .s-mk-node.leaf { border-color: rgba(20,184,166,0.2); }
-  .s-mk-node.root { border-color: rgba(168,85,247,0.4); color: #c084fc; font-weight: 600; }
-  .s-mk-node.proof { border-color: #22c55e; color: #22c55e; background: rgba(34,197,94,0.08); box-shadow: 0 0 10px rgba(34,197,94,0.2); }
+    background: rgb(var(--pal-000000) / 0.3); border: 1px solid rgb(var(--pal-7aa0d2) / 0.12); color: rgb(var(--pal-a8c8f0) / 0.7); transition: all 0.3s; }
+  .s-mk-node.leaf { border-color: rgb(var(--pal-14b8a6) / 0.2); }
+  .s-mk-node.root { border-color: rgb(var(--pal-a855f7) / 0.4); color: rgb(var(--pal-c084fc)); font-weight: 600; }
+  .s-mk-node.proof { border-color: color-mix(in oklch, rgb(var(--pal-22c55e)) 95%, var(--ink)); color: color-mix(in oklch, rgb(var(--pal-22c55e)) 95%, var(--ink)); background: rgb(var(--pal-22c55e) / 0.08); box-shadow: 0 0 10px rgb(var(--pal-22c55e) / 0.2); }
   .s-mk-root { margin-top: 8px; font-size: 8px; letter-spacing: 0.08em; word-break: break-all; }
-  .s-proof { margin-top: 10px; border-top: 1px solid rgba(122,160,210,0.08); padding-top: 8px; }
-  .s-proof-title { font-size: 7.5px; letter-spacing: 0.16em; color: rgba(34,197,94,0.7); margin-bottom: 5px; }
+  .s-proof { margin-top: 10px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.08); padding-top: 8px; }
+  .s-proof-title { font-size: 7.5px; letter-spacing: 0.16em; color: rgb(var(--pal-22c55e) / 0.7); margin-bottom: 5px; }
   .s-proof-row { display: flex; gap: 10px; font-size: 8px; padding: 2px 0; align-items: baseline; }
   .s-proof-row span:last-child { margin-left: auto; font-size: 6.5px; }
-  .s-journal-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(122,160,210,0.06); font-size: 7px; letter-spacing: 0.06em; }
+  .s-journal-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.06); font-size: 7px; letter-spacing: 0.06em; }
 
   /* footer strip */
-  .s-foot { display: flex; gap: 22px; justify-content: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(122,160,210,0.07); font-size: 7.5px; letter-spacing: 0.1em; flex-wrap: wrap; }
+  .s-foot { display: flex; gap: 22px; justify-content: center; margin-top: 18px; padding-top: 12px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.07); font-size: 7.5px; letter-spacing: 0.1em; flex-wrap: wrap; }
 
   /* chain of trust */
   .s-chain { width: 100%; max-width: 340px; display: block; margin: 2px 0 10px; }
@@ -923,67 +924,67 @@
   /* expiry watch */
   .s-expiry { display: flex; flex-direction: column; gap: 6px; }
   .s-exp-row { display: flex; gap: 10px; align-items: center; font-size: 8px; }
-  .s-exp-id { color: rgba(168,200,240,0.65); width: 52px; flex-shrink: 0; }
-  .s-exp-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(122,160,210,0.08); overflow: hidden; }
-  .s-exp-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #14b8a6, #a855f7); transition: width 0.6s ease; }
+  .s-exp-id { color: rgb(var(--pal-a8c8f0) / 0.65); width: 52px; flex-shrink: 0; }
+  .s-exp-bar { flex: 1; height: 4px; border-radius: 2px; background: rgb(var(--pal-7aa0d2) / 0.08); overflow: hidden; }
+  .s-exp-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, rgb(var(--pal-14b8a6)), rgb(var(--pal-a855f7))); transition: width 0.6s ease; }
 
   /* anchor blocks */
   .s-blocks { display: flex; flex-direction: column; gap: 4px; }
-  .s-block-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgba(122,160,210,0.05); align-items: baseline; }
+  .s-block-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); align-items: baseline; }
   .s-block-row span:last-child { margin-left: auto; }
 
   /* verify history */
   .s-vh { display: flex; flex-direction: column; gap: 4px; }
-  .s-vh-row { display: flex; gap: 10px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgba(122,160,210,0.05); align-items: baseline; }
+  .s-vh-row { display: flex; gap: 10px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); align-items: baseline; }
   .s-vh-row span:last-child { margin-left: auto; }
 
   /* ct log */
   .s-ct { display: flex; flex-direction: column; gap: 4px; max-height: 140px; overflow-y: auto; }
-  .s-ct::-webkit-scrollbar { width: 3px; } .s-ct::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
-  .s-ct-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgba(122,160,210,0.05); align-items: baseline; }
+  .s-ct::-webkit-scrollbar { width: 3px; } .s-ct::-webkit-scrollbar-thumb { background: rgb(var(--pal-7aa0d2) / 0.12); }
+  .s-ct-row { display: flex; gap: 12px; font-size: 8.5px; padding: 3px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); align-items: baseline; }
   .s-ct-row span:last-child { margin-left: auto; }
 
   /* hsm */
   .s-hsm { display: flex; flex-direction: column; gap: 5px; }
-  .s-hsm-row { display: flex; gap: 10px; font-size: 8.5px; align-items: center; padding: 4px 6px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.07); }
-  .s-hsm-row.fault { border-color: rgba(239,68,68,0.3); animation: s-hsm-blink 2.4s ease-in-out infinite; }
-  @keyframes s-hsm-blink { 0%,100% { background: transparent; } 50% { background: rgba(239,68,68,0.06); } }
+  .s-hsm-row { display: flex; gap: 10px; font-size: 8.5px; align-items: center; padding: 4px 6px; border-radius: 6px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.07); }
+  .s-hsm-row.fault { border-color: rgb(var(--pal-ef4444) / 0.3); animation: s-hsm-blink 2.4s ease-in-out infinite; }
+  @keyframes s-hsm-blink { 0%,100% { background: transparent; } 50% { background: rgb(var(--pal-ef4444) / 0.06); } }
   .s-hsm-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
   .s-hsm-status { margin-left: auto; font-size: 7px; letter-spacing: 0.14em; }
 
   /* hash tool */
   .s-hash-in { width: 100%; margin-bottom: 8px; }
-  .s-hash-out { font-size: 9px; letter-spacing: 0.06em; color: rgba(122,160,210,0.35); word-break: break-all; line-height: 1.8; }
-  .s-hash-out.live { color: #14b8a6; text-shadow: 0 0 8px rgba(20,184,166,0.3); }
+  .s-hash-out { font-size: 9px; letter-spacing: 0.06em; color: rgb(var(--pal-7aa0d2) / 0.35); word-break: break-all; line-height: 1.8; }
+  .s-hash-out.live { color: rgb(var(--pal-14b8a6)); text-shadow: 0 0 8px rgb(var(--pal-14b8a6) / 0.3); }
 
   /* algo distribution */
   .s-algo { display: flex; flex-direction: column; gap: 7px; }
   .s-algo-row { display: flex; gap: 10px; align-items: center; }
-  .s-algo-name { font-size: 8px; color: rgba(168,200,240,0.65); width: 84px; flex-shrink: 0; }
-  .s-algo-bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(122,160,210,0.08); overflow: hidden; }
-  .s-algo-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #14b8a6, #00e5ff); transition: width 0.5s ease; }
-  .s-algo-n { font-size: 8px; color: #14b8a6; width: 20px; text-align: right; }
+  .s-algo-name { font-size: 8px; color: rgb(var(--pal-a8c8f0) / 0.65); width: 84px; flex-shrink: 0; }
+  .s-algo-bar { flex: 1; height: 5px; border-radius: 3px; background: rgb(var(--pal-7aa0d2) / 0.08); overflow: hidden; }
+  .s-algo-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, rgb(var(--pal-14b8a6)), rgb(var(--pal-00e5ff))); transition: width 0.5s ease; }
+  .s-algo-n { font-size: 8px; color: rgb(var(--pal-14b8a6)); width: 20px; text-align: right; }
 
   /* key rotation */
   .s-rot-top { display: flex; gap: 10px; font-size: 8.5px; align-items: baseline; margin-bottom: 8px; flex-wrap: wrap; }
-  .s-rot-bar { height: 5px; border-radius: 3px; background: rgba(122,160,210,0.08); overflow: hidden; }
-  .s-rot-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #22c55e, #f59e0b); transition: width 0.6s ease; }
-  .s-rot-pct { font-size: 7.5px; color: rgba(122,160,210,0.35); margin-top: 5px; letter-spacing: 0.08em; }
+  .s-rot-bar { height: 5px; border-radius: 3px; background: rgb(var(--pal-7aa0d2) / 0.08); overflow: hidden; }
+  .s-rot-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, rgb(var(--pal-22c55e)), rgb(var(--pal-f59e0b))); transition: width 0.6s ease; }
+  .s-rot-pct { font-size: 7.5px; color: rgb(var(--pal-7aa0d2) / 0.35); margin-top: 5px; letter-spacing: 0.08em; }
 
   /* sovereign ca */
   .s-ca { display: flex; flex-direction: column; gap: 5px; font-size: 8.5px; }
-  .s-ca-row { display: flex; gap: 12px; padding: 3px 0; border-bottom: 1px solid rgba(122,160,210,0.05); align-items: baseline; }
+  .s-ca-row { display: flex; gap: 12px; padding: 3px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); align-items: baseline; }
   .s-ca-row span:first-child { width: 84px; flex-shrink: 0; }
-  .s-ca-row span:last-child { color: rgba(200,230,255,0.75); word-break: break-all; }
+  .s-ca-row span:last-child { color: rgb(var(--pal-c8e6ff) / 0.75); word-break: break-all; }
 
   /* journal */
   .s-journal { display: flex; flex-direction: column; gap: 3px; max-height: 190px; overflow-y: auto; font-size: 8.5px; }
-  .s-journal::-webkit-scrollbar { width: 3px; } .s-journal::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
-  .s-j-line { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgba(122,160,210,0.04); }
-  .s-j-line span:last-child { color: rgba(200,225,245,0.65); }
-  .s-j-line[data-tone="ok"] span:last-child { color: #22c55e; }
-  .s-j-line[data-tone="warn"] span:last-child { color: #f59e0b; }
-  .s-j-line[data-tone="err"] span:last-child { color: #ef4444; }
+  .s-journal::-webkit-scrollbar { width: 3px; } .s-journal::-webkit-scrollbar-thumb { background: rgb(var(--pal-7aa0d2) / 0.12); }
+  .s-j-line { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.04); }
+  .s-j-line span:last-child { color: rgb(var(--pal-c8e1f5) / 0.65); }
+  .s-j-line[data-tone="ok"] span:last-child { color: rgb(var(--pal-22c55e)); }
+  .s-j-line[data-tone="warn"] span:last-child { color: rgb(var(--pal-f59e0b)); }
+  .s-j-line[data-tone="err"] span:last-child { color: rgb(var(--pal-ef4444)); }
 
   @media (max-width: 1080px) {
     .s-grid { grid-template-columns: 1fr; }

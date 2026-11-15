@@ -196,7 +196,7 @@
 
   .step {
     padding: 0.5rem 0;
-    border-bottom: 1px solid #e3e8ee;
+    border-bottom: 1px solid rgb(var(--pal-e3e8ee));
   }
 
   .step .state {
@@ -209,15 +209,15 @@
   }
 
   .step[data-state='done'] .state {
-    color: #1a7f37;
+    color: rgb(var(--pal-1a7f37));
   }
 
   .step[data-state='failed'] .state {
-    color: #b42318;
+    color: rgb(var(--pal-b42318));
   }
 
   .step[data-state='not-yet'] .state {
-    color: #5a6b7a;
+    color: rgb(var(--pal-5a6b7a));
   }
 
   .step .detail {
@@ -226,7 +226,7 @@
 
   .step .provenance {
     display: block;
-    color: #5a6b7a;
+    color: rgb(var(--pal-5a6b7a));
     font-style: italic;
   }
 </style>

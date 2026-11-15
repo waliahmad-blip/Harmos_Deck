@@ -10,34 +10,53 @@
   // Default posture is LOCKED — an untagged control can never act, the
   // worst it can do is open the lock. Deny by default, permit by tag.
   // ═════════════════════════════════════════════════════════════════════
-  import { onMount } from "svelte";
+  import { onMount, type Component } from "svelte";
   import BootSequence from "./components/BootSequence.svelte";
   import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
   import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
-  import Auth from "./routes/Auth.svelte";
-  import Cockpit from "./routes/Cockpit.svelte";
-  import Studio from "./routes/Studio.svelte";
-  import Explorer from "./routes/Explorer.svelte";
-  import SynodModule from "./routes/SynodModule.svelte";
-  import OracleModule from "./routes/OracleModule.svelte";
-  import GenesisModule from "./routes/GenesisModule.svelte";
-  import CitadelModule from "./routes/CitadelModule.svelte";
-  import ConduitModule from "./routes/ConduitModule.svelte";
-  import MachinaModule from "./routes/MachinaModule.svelte";
-  import StampModule from "./routes/StampModule.svelte";
-  import FleetModule from "./routes/FleetModule.svelte";
-  import SentinelModule from "./routes/SentinelModule.svelte";
-  import VerdictModule from "./routes/VerdictModule.svelte";
-  import CustodianModule from "./routes/CustodianModule.svelte";
-  import HeraldModule from "./routes/HeraldModule.svelte";
-  import AgoraModule from "./routes/AgoraModule.svelte";
-  import BazarApp from "./routes/bazar/BazarApp.svelte";
-  import Codex from "./routes/Codex.svelte";
-  import AskHome from "./routes/ask/AskHome.svelte";
-  import PublicReceipt from "./routes/ask/PublicReceipt.svelte";
+
+  // Route-level code splitting (ledger D158 §9). The shell, the boot
+  // sequence and Landing stay in the entry chunk; every other screen is
+  // fetched the first time it is opened, then cached for the session.
+  type Lazy = () => Promise<{ default: Component<any> }>;
+  const SCREENS: Record<string, Lazy> = {
+    cockpit: () => import("./routes/Cockpit.svelte"),
+    auth: () => import("./routes/Auth.svelte"),
+    studio: () => import("./routes/Studio.svelte"),
+    explorer: () => import("./routes/Explorer.svelte"),
+    synod: () => import("./routes/SynodModule.svelte"),
+    oracle: () => import("./routes/OracleModule.svelte"),
+    genesis: () => import("./routes/GenesisModule.svelte"),
+    citadel: () => import("./routes/CitadelModule.svelte"),
+    conduit: () => import("./routes/ConduitModule.svelte"),
+    machina: () => import("./routes/MachinaModule.svelte"),
+    stamp: () => import("./routes/StampModule.svelte"),
+    fleet: () => import("./routes/FleetModule.svelte"),
+    sentinel: () => import("./routes/SentinelModule.svelte"),
+    verdict: () => import("./routes/VerdictModule.svelte"),
+    custodian: () => import("./routes/CustodianModule.svelte"),
+    herald: () => import("./routes/HeraldModule.svelte"),
+    agora: () => import("./routes/AgoraModule.svelte"),
+    bazar: () => import("./routes/bazar/BazarApp.svelte"),
+    codex: () => import("./routes/Codex.svelte"),
+    trees: () => import("./routes/TreesView.svelte"),
+    ask: () => import("./routes/ask/AskHome.svelte"),
+    verify: () => import("./routes/ask/PublicReceipt.svelte"),
+  };
+  const loaded = new Map<string, Promise<{ default: Component<any> }>>();
+  function screen(name: string): Promise<{ default: Component<any> }> {
+    let p = loaded.get(name);
+    if (!p) {
+      p = SCREENS[name]();
+      // A failed fetch (offline, deploy mid-session) must be retryable.
+      p.catch(() => loaded.delete(name));
+      loaded.set(name, p);
+    }
+    return p;
+  }
   import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
@@ -116,6 +135,7 @@
       case "/agora":    return "agora";
       case "/bazar":    return "bazar";
       case "/codex":    return "codex";
+      case "/trees":    return "trees";
       default:          return "landing";
     }
   });
@@ -141,59 +161,41 @@
   <!-- LANE 2 — the consumer plane: no deck chrome, no observer gate,
        no boot wall. {#key} restarts the screen per shared-card id. -->
   {#key askCardId}
-    <AskHome />
+    {#await screen("ask")}
+      <div class="route-loading mono" aria-busy="true">Loading…</div>
+    {:then mod}
+      <mod.default />
+    {:catch err}
+      <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+    {/await}
   {/key}
 {:else if page === "verify"}
   <!-- the public proof page — clean by design, even on a first visit -->
-  <PublicReceipt receiptId={verifyId} />
+  {#await screen("verify")}
+    <div class="route-loading mono" aria-busy="true">Loading…</div>
+  {:then mod}
+    <mod.default receiptId={verifyId} />
+  {:catch err}
+    <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+  {/await}
 {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
   </div>
 {:else}
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
-  <div class="app-shell" class:observer={isObserver} data-theme="dark" onclickcapture={observerIntercept}>
+  <div class="app-shell" class:observer={isObserver} onclickcapture={observerIntercept}>
     <DeckDock />
     {#if page === "landing"}
       <Landing />
-    {:else if page === "cockpit"}
-      <Cockpit />
-    {:else if page === "auth"}
-      <Auth />
-    {:else if page === "studio"}
-      <Studio />
-    {:else if page === "explorer"}
-      <Explorer />
-    {:else if page === "synod"}
-      <SynodModule />
-    {:else if page === "oracle"}
-      <OracleModule />
-    {:else if page === "genesis"}
-      <GenesisModule />
-    {:else if page === "citadel"}
-      <CitadelModule />
-    {:else if page === "conduit"}
-      <ConduitModule />
-    {:else if page === "machina"}
-      <MachinaModule />
-    {:else if page === "stamp"}
-      <StampModule />
-    {:else if page === "fleet"}
-      <FleetModule />
-    {:else if page === "sentinel"}
-      <SentinelModule />
-    {:else if page === "verdict"}
-      <VerdictModule />
-    {:else if page === "custodian"}
-      <CustodianModule />
-    {:else if page === "herald"}
-      <HeraldModule />
-    {:else if page === "agora"}
-      <AgoraModule />
-    {:else if page === "bazar"}
-      <BazarApp />
-    {:else if page === "codex"}
-      <Codex />
+    {:else}
+      {#await screen(page)}
+        <div class="route-loading mono" aria-busy="true">Loading…</div>
+      {:then mod}
+        <mod.default />
+      {:catch err}
+        <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+      {/await}
     {/if}
   </div>
 
@@ -229,12 +231,14 @@
 </svelte:head>
 
 <style>
+  .route-loading, .route-error { padding: 32px 16px; font-size: 12px; color: var(--ink-dim); letter-spacing: 0.08em; }
+  .route-error { color: var(--alert); }
   :global(*) { margin: 0; padding: 0; box-sizing: border-box; }
-  :global(html, body, #app) { width: 100%; min-height: 100vh; background: #020406; color: #e8ecf1; overflow-x: hidden; }
+  :global(html, body, #app) { width: 100%; min-height: 100vh; background: rgb(var(--pal-020406)); color: rgb(var(--pal-e8ecf1)); overflow-x: hidden; }
   :global(body) { font-family: 'JetBrains Mono', system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
   :global(.font-display) { font-family: 'Orbitron', sans-serif; }
 
-  .app-shell { width: 100%; min-height: 100vh; background: #020406; }
+  .app-shell { width: 100%; min-height: 100vh; background: rgb(var(--pal-020406)); }
   .boot-wrap { position: fixed; inset: 0; z-index: 100; }
 
   /* Observer mode visual signature — the shell carries a faint amber
@@ -254,15 +258,15 @@
     max-width: min(680px, calc(100vw - 24px));
     padding: 8px 12px;
     border-radius: 10px;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    background: linear-gradient(180deg, rgba(10, 12, 18, 0.92), rgba(5, 7, 12, 0.92));
+    border: 1px solid rgb(var(--pal-f59e0b) / 0.35);
+    background: linear-gradient(180deg, rgb(var(--pal-0a0c12) / 0.92), rgb(var(--pal-05070c) / 0.92));
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(245, 158, 11, 0.08);
+    box-shadow: 0 8px 32px rgb(var(--pal-000000) / 0.55), 0 0 24px rgb(var(--pal-f59e0b) / 0.08);
     font-size: 9.5px;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #fbbf24;
+    color: rgb(var(--pal-fbbf24));
     animation: ob-bar-in 0.5s ease-out 0.3s both;
   }
   @keyframes ob-bar-in {
@@ -271,8 +275,8 @@
   }
   .ob-dot {
     width: 7px; height: 7px; border-radius: 50%;
-    background: #f59e0b;
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+    background: rgb(var(--pal-f59e0b));
+    box-shadow: 0 0 8px rgb(var(--pal-f59e0b) / 0.8);
     animation: ob-dot-pulse 1.6s ease-in-out infinite;
     flex: none;
   }
@@ -284,8 +288,8 @@
   .ob-verify {
     font: inherit;
     flex: none;
-    color: #020406;
-    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: rgb(var(--pal-020406));
+    background: linear-gradient(135deg, rgb(var(--pal-f59e0b)), rgb(var(--pal-fbbf24)));
     border: none;
     border-radius: 6px;
     padding: 6px 12px;
@@ -295,7 +299,7 @@
     transition: box-shadow 0.2s ease, transform 0.2s ease;
   }
   .ob-verify:hover {
-    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45);
+    box-shadow: 0 0 18px rgb(var(--pal-f59e0b) / 0.45);
     transform: translateY(-1px);
   }
 

@@ -161,7 +161,7 @@
   .perm-grid { display: flex; flex-wrap: wrap; gap: 5px; }
   .perm {
     font-size: 7.5px; letter-spacing: 0.1em; padding: 3px 8px;
-    color: var(--proof); border: 1px solid rgba(74,239,247,0.3);
-    border-radius: 3px; background: rgba(74,239,247,0.06);
+    color: var(--proof); border: 1px solid rgb(var(--pal-4aeff7) / 0.3);
+    border-radius: 3px; background: rgb(var(--pal-4aeff7) / 0.06);
   }
 </style>

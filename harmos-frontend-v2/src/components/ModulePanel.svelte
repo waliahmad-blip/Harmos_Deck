@@ -304,7 +304,7 @@
   .module.flare::before,
   .module.flare::after {
     animation: bracket-flash 0.5s ease-out;
-    filter: drop-shadow(0 0 8px rgba(74, 239, 247, 0.7));
+    filter: drop-shadow(0 0 8px rgb(var(--pal-4aeff7) / 0.7));
   }
 
   .hud-head { margin-bottom: 8px; gap: 8px; align-items: center; }
@@ -373,7 +373,7 @@
     width: 44px;
     height: 3px;
     border-radius: 2px;
-    background: rgba(122, 160, 210, 0.12);
+    background: rgb(var(--pal-7aa0d2) / 0.12);
     overflow: hidden;
   }
   .cycle-fill {
@@ -408,16 +408,16 @@
      the engaged card in the rail instantly. */
   .foot .btn-ghost.engaged { animation: engaged-pulse 3s ease-in-out infinite; }
   @keyframes engaged-pulse {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(61, 240, 138, 0.3); }
-    50% { box-shadow: 0 0 10px 1px rgba(61, 240, 138, 0.35); }
+    0%, 100% { box-shadow: 0 0 0 0 rgb(var(--pal-3df08a) / 0.3); }
+    50% { box-shadow: 0 0 10px 1px rgb(var(--pal-3df08a) / 0.35); }
   }
 
   /* Stat row hover — the row you are reading brightens its value */
   .stats { max-height: 140px; overflow-y: auto; }
   .stats::-webkit-scrollbar { width: 3px; }
-  .stats::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.1); border-radius: 2px; }
+  .stats::-webkit-scrollbar-thumb { background: rgb(var(--pal-7aa0d2) / 0.1); border-radius: 2px; }
   .stats li { transition: background 0.15s var(--ease-out); border-radius: 2px; padding: 1px 3px; margin: 0 -3px; }
-  .stats li:hover { background: rgba(122, 160, 210, 0.05); }
+  .stats li:hover { background: rgb(var(--pal-7aa0d2) / 0.05); }
   .stats li:hover .k { color: var(--ink-dim); }
 
   /* ── §4 Mini sparkline — tracked stat history ───────────────────────── */

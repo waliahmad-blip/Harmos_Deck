@@ -1,0 +1,58 @@
+// Client for GET /v1/trees and /v1/trees/proof/{id}, plus RFC 6962 verification
+// done in the browser with WebCrypto (ledger D158 §5). The browser recomputes
+// every root from the leaf and its path; it does not take the server's
+// `verified` flag on trust.
+
+import { api } from "./api";
+import { withProvenance, type Prov } from "./provenance";
+import { SAMPLE_PROOF, SAMPLE_TREES } from "./trees.sample";
+
+export interface Wire {
+  version: string;
+  hash: string;
+  leaf_prefix_hex: string;
+  node_prefix_hex: string;
+  day_tree: string;
+  checkpoint_domain: string;
+  frozen: boolean;
+  v2: string;
+}
+export interface Anchor { anchor_id: string; merkle_root: string; status: string; block_height: number | null; submitted_at: number | null }
+export interface DayLeaf { index: number; digest: string; leaf_hash: string }
+export interface CheckpointLeaf { index: number; epoch_day: number; day_root: string; leaf: string }
+export interface TreesPayload {
+  as_of: string;
+  epoch_day: number;
+  days_with_receipts: number[];
+  wire: Wire;
+  day: { available: boolean; epoch_day: number; size: number; root: string | null; truncated: boolean;
+         leaves: DayLeaf[]; anchor: Anchor | null; reason?: string };
+  checkpoint: { available: boolean; size: number; root: string | null; leaves: CheckpointLeaf[]; reason?: string };
+  registry: { available: boolean; size: number | null; root: string | null; keys_registered: number; reason: string };
+}
+export interface PathStep { index: number; size: number; path: string[]; root: string; verified: boolean }
+export interface ReceiptProof {
+  receipt_id: string;
+  epoch_day: number;
+  wire: Wire;
+  leaf: { digest: string; leaf_hash: string };
+  day: PathStep;
+  checkpoint: PathStep & { leaf: string };
+  anchor: Anchor | null;
+}
+
+const SAMPLE_AS_OF = "2026-11-15T00:00:00+00:00";
+
+export function loadTrees(epochDay?: number): Promise<Prov<TreesPayload>> {
+  const q = epochDay ? `?epoch_day=${epochDay}` : "";
+  return withProvenance(() => api.request<TreesPayload>(`/v1/trees${q}`), SAMPLE_TREES, SAMPLE_AS_OF, (v) => v.as_of);
+}
+
+/** A real receipt id goes to the backend; with no backend, only the sample id resolves. */
+export function loadProof(receiptId: string): Promise<Prov<ReceiptProof>> {
+  return withProvenance(
+    () => api.request<ReceiptProof>(`/v1/trees/proof/${encodeURIComponent(receiptId)}`),
+    SAMPLE_PROOF, SAMPLE_AS_OF);
+}
+
+export { leafHash, walkPath, shape, type ShapeNode } from "./rfc6962";

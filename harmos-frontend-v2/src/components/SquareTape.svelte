@@ -144,17 +144,17 @@
   .sttape {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
     margin: 14px 0 0; padding: 8px 12px;
-    border: 1px solid rgba(255, 176, 0, 0.22);
+    border: 1px solid rgb(var(--pal-ffb000) / 0.22);
     border-radius: 6px;
     background:
-      linear-gradient(90deg, rgba(255, 176, 0, 0.05), rgba(74, 239, 247, 0.03) 55%, transparent);
+      linear-gradient(90deg, rgb(var(--pal-ffb000) / 0.05), rgb(var(--pal-4aeff7) / 0.03) 55%, transparent);
     cursor: pointer;
     transition: border-color 0.2s, background 0.25s;
   }
   .sttape:hover, .sttape:focus-visible {
-    border-color: rgba(255, 176, 0, 0.45);
+    border-color: rgb(var(--pal-ffb000) / 0.45);
     background:
-      linear-gradient(90deg, rgba(255, 176, 0, 0.08), rgba(74, 239, 247, 0.05) 55%, transparent);
+      linear-gradient(90deg, rgb(var(--pal-ffb000) / 0.08), rgb(var(--pal-4aeff7) / 0.05) 55%, transparent);
     outline: none;
   }
   .sttape.st-off { opacity: 0.55; cursor: default; }
@@ -171,9 +171,9 @@
     font-size: 7px; letter-spacing: 0.18em; padding: 2px 7px;
     border-radius: 3px; border: 1px solid; white-space: nowrap;
   }
-  .st-proof { color: var(--proof); border-color: rgba(74, 239, 247, 0.4); background: rgba(74, 239, 247, 0.08); }
-  .st-amber { color: var(--amber); border-color: rgba(255, 176, 0, 0.4); background: var(--amber-dim); }
-  .st-dim   { color: var(--ink-faint); border-color: rgba(122, 160, 210, 0.25); background: transparent; }
+  .st-proof { color: var(--proof); border-color: rgb(var(--pal-4aeff7) / 0.4); background: rgb(var(--pal-4aeff7) / 0.08); }
+  .st-amber { color: var(--amber); border-color: rgb(var(--pal-ffb000) / 0.4); background: var(--amber-dim); }
+  .st-dim   { color: var(--ink-faint); border-color: rgb(var(--pal-7aa0d2) / 0.25); background: transparent; }
 
   /* ── counter cells ──────────────────────────────────────────────── */
   .st-cells { display: inline-flex; align-items: center; gap: 12px; }
@@ -187,7 +187,7 @@
     font-style: normal; font-size: 7px; letter-spacing: 0.18em;
     color: var(--ink-faint);
   }
-  .st-sep { width: 1px; height: 12px; background: rgba(122, 160, 210, 0.18); }
+  .st-sep { width: 1px; height: 12px; background: rgb(var(--pal-7aa0d2) / 0.18); }
 
   /* ── freshness line — the honesty stamp ─────────────────────────── */
   .st-fresh {
@@ -199,11 +199,11 @@
   .st-go {
     font-family: inherit; font-size: 8px; letter-spacing: 0.16em;
     color: var(--amber); background: transparent;
-    border: 1px solid rgba(255, 176, 0, 0.35); border-radius: 4px;
+    border: 1px solid rgb(var(--pal-ffb000) / 0.35); border-radius: 4px;
     padding: 4px 10px; cursor: pointer; white-space: nowrap;
     transition: background 0.2s, border-color 0.2s, color 0.2s;
   }
-  .st-go:hover { background: rgba(255, 176, 0, 0.12); border-color: rgba(255, 176, 0, 0.6); }
+  .st-go:hover { background: rgb(var(--pal-ffb000) / 0.12); border-color: rgb(var(--pal-ffb000) / 0.6); }
 
   @keyframes st-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 

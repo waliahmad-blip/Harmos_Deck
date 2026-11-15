@@ -241,7 +241,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 6px;
     padding: 10px 16px;
-    background: rgba(6, 10, 16, 0.97);
+    background: rgb(var(--pal-060a10) / 0.97);
     border-bottom: 1px solid var(--line);
   }
   .mobile-menu button {
@@ -331,9 +331,9 @@
     margin: 10px 16px 0;
     padding: 8px 14px;
     font-size: 10px; letter-spacing: 0.12em;
-    color: var(--alert);
+    color: color-mix(in oklch, var(--alert) 85%, var(--ink));
     background: var(--alert-dim);
-    border: 1px solid rgba(255, 77, 94, 0.4);
+    border: 1px solid rgb(var(--pal-ff4d5e) / 0.4);
     border-radius: var(--r-sm);
     text-align: center;
     animation: hud-in 0.3s var(--ease-out) both;
@@ -346,7 +346,7 @@
   /* ── ? cheat-sheet overlay ───────────────────────────────────────── */
   .help-backdrop {
     position: fixed; inset: 0; z-index: 115;
-    background: rgba(5, 7, 12, 0.6);
+    background: rgb(var(--pal-05070c) / 0.6);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
   }

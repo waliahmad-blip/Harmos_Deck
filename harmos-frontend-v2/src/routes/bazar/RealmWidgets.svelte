@@ -129,13 +129,13 @@
     display: grid; place-items: center;
     border: 1px solid var(--line); border-radius: 10px;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.005));
+      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.02), rgb(var(--pal-ffffff) / 0.005));
     overflow: hidden;
   }
   .mm-ram {
     position: absolute; top: 0; left: 50%; transform: translateX(-50%);
     width: 54px; height: 34px;
-    background: linear-gradient(180deg, var(--bz-gold-lo), rgba(2, 4, 6, 0.9));
+    background: linear-gradient(180deg, var(--bz-gold-lo), rgb(var(--pal-020406) / 0.9));
     border: 1px solid var(--bz-gold-faint); border-top: none;
     border-radius: 0 0 6px 6px;
   }
@@ -148,13 +148,13 @@
   .mm-anvil {
     position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 90px; height: 12px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgb(var(--pal-ffffff) / 0.05);
     border: 1px solid var(--line); border-bottom: none;
     border-radius: 6px 6px 0 0;
   }
   .mm-blank {
     width: 56px; height: 56px; border-radius: 50%;
-    background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03));
+    background: radial-gradient(circle at 34% 30%, rgb(var(--pal-ffffff) / 0.14), rgb(var(--pal-ffffff) / 0.03));
     border: 1px solid var(--line);
   }
   .mm-medal {
@@ -162,7 +162,7 @@
     display: grid; place-items: center;
     background:
       radial-gradient(circle at 32% 28%, var(--bz-gold-hi), var(--bz-gold) 45%, var(--bz-gold-lo) 90%);
-    border: 3px dashed rgba(2, 4, 6, 0.45);   /* the milled edge */
+    border: 3px dashed rgb(var(--pal-020406) / 0.45);   /* the milled edge */
     outline: 2px solid var(--bz-gold-line); outline-offset: 2px;
     box-shadow: var(--bz-shadow-gold-hi);
     animation: mm-struck var(--silk-3) var(--silk-spring) both;
@@ -173,8 +173,8 @@
     100% { transform: scale(1);    opacity: 1; }
   }
   .mm-medal-face {
-    font-size: 22px; font-weight: 700; color: rgba(2, 4, 6, 0.75);
-    text-shadow: 0 1px 0 rgba(255, 217, 119, 0.6);
+    font-size: 22px; font-weight: 700; color: rgb(var(--pal-020406) / 0.75);
+    text-shadow: 0 1px 0 rgb(var(--pal-ffd977) / 0.6);
   }
 
   /* ── the ribbon ──────────────────────────────────────────────────── */
@@ -183,7 +183,7 @@
     border-radius: 0 8px 8px 0; overflow: hidden;
   }
   .mm-snippet {
-    margin: 0; background: rgba(0, 0, 0, 0.35);
+    margin: 0; background: rgb(var(--pal-000000) / 0.35);
     border: 1px solid var(--line); border-left: none;
     border-radius: 0 8px 8px 0; padding: 12px;
     font-size: 10.5px; color: var(--harmos);

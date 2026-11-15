@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // VerdictFeed — LATEST SYNOD RULINGS (left rail, bottom slot)
   // ─────────────────────────────────────────────────────────────────────
@@ -30,13 +31,13 @@
   }
 
   /** Blueprint-consistent offline rulings — the council's own history. */
-  const FALLBACK: Verdict[] = [
-    { ref: "#1184", subject: "escrow release · twin attestation", ruling: "AFFIRM" },
-    { ref: "#1183", subject: "oracle drift threshold", ruling: "AFFIRM" },
-    { ref: "#1182", subject: "sandbox spawn request", ruling: "HELD" },
-    { ref: "#1181", subject: "citadel key rotation", ruling: "AFFIRM" },
-    { ref: "#1180", subject: "peer admission · mesh", ruling: "VETOED" },
-  ];
+  const FALLBACK: Verdict[] = $derived([
+    { ref: pal("111188", 0.2667), subject: "escrow release · twin attestation", ruling: "AFFIRM" },
+    { ref: pal("111188", 0.2), subject: "oracle drift threshold", ruling: "AFFIRM" },
+    { ref: pal("111188", 0.1333), subject: "sandbox spawn request", ruling: "HELD" },
+    { ref: pal("111188", 0.0667), subject: "citadel key rotation", ruling: "AFFIRM" },
+    { ref: pal("111188", 0), subject: "peer admission · mesh", ruling: "VETOED" },
+  ]);
 
   let rows = $state<Verdict[]>([]);
   let level = $state<"live" | "sim" | "mock">("mock");
@@ -78,7 +79,7 @@
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
     <div class="titles">
-      <h3 class="hud-title" style="color:var(--noorix)">VERDICT FEED</h3>
+      <h3 class="hud-title" style="color:var(--noorix-ink)">VERDICT FEED</h3>
       <span class="hud-sub">LATEST SYNOD RULINGS</span>
     </div>
     <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
@@ -115,15 +116,15 @@
   .vf-row {
     display: flex; align-items: baseline; gap: 8px;
     padding: 5px 0; font-size: 9px;
-    border-bottom: 1px dashed rgba(122,160,210,0.08);
+    border-bottom: 1px dashed rgb(var(--pal-7aa0d2) / 0.08);
   }
   .vf-row:last-child { border-bottom: none; }
   .vf-ref { color: var(--ink-faint); flex-shrink: 0; min-width: 38px; }
   .vf-sub { color: var(--ink-dim); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vf-chip { font-size: 7px; letter-spacing: 0.12em; padding: 1.5px 7px; border-radius: 3px; border: 1px solid; flex-shrink: 0; }
-  .vf-chip.affirm { color: var(--intel); border-color: rgba(61,240,138,0.4); background: var(--intel-dim); }
-  .vf-chip.held   { color: var(--amber); border-color: rgba(255,176,0,0.4); background: var(--amber-dim); }
-  .vf-chip.vetoed { color: var(--alert); border-color: rgba(255,77,94,0.45); background: var(--alert-dim); }
+  .vf-chip.affirm { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.4); background: var(--intel-dim); }
+  .vf-chip.held   { color: var(--amber); border-color: rgb(var(--pal-ffb000) / 0.4); background: var(--amber-dim); }
+  .vf-chip.vetoed { color: color-mix(in oklch, var(--alert) 85%, var(--ink)); border-color: rgb(var(--pal-ff4d5e) / 0.45); background: var(--alert-dim); }
 
   .vf-foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
   .micro { font-size: 7px; letter-spacing: 0.14em; color: var(--ink-faint); }

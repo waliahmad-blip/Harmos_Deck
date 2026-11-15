@@ -20,13 +20,5 @@ export default defineConfig({
     target: "es2022",
     sourcemap: false,
     chunkSizeWarningLimit: 600,
-    rollupOptions: {
-      output: {
-        manualChunks(id: string) {
-          if (id.includes("node_modules/three")) return "three-engine";
-          if (id.includes("node_modules/gsap")) return "gsap";
-        },
-      },
-    },
   },
 });

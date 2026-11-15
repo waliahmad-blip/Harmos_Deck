@@ -1,8 +1,8 @@
 /* ==========================================================================
    HARMOS Q-DECK · SPECTRAL SOVEREIGN DESIGN SYSTEM · v4.1
    --------------------------------------------------------------------------
-   Three AI sovereigns — HARMOS (#00E5FF) · NOORIX (#A855F7) ·
-   AEGIS (#F59E0B) — woven through every surface as the triad spectrum.
+   Three AI sovereigns — HARMOS (rgb(var(--pal-00e5ff))) · NOORIX (rgb(var(--pal-a855f7))) ·
+   AEGIS (rgb(var(--pal-f59e0b))) — woven through every surface as the triad spectrum.
 
    THE THREE SOVEREIGNS ARE THE INTERFACE.
    Every panel, rail, badge and transition carries a thread of the
@@ -45,54 +45,59 @@
   --font-mono: "JetBrains Mono", monospace;       /* data, code, telemetry*/
 
   /* ── Obsidian-sapphire canvas ──────────────────────────────────────── */
-  --bg: #070b12;          /* page canvas                                  */
-  --bg-deep: #05070c;     /* deepest wells: boot, boot splash, wells      */
-  --bg-raise: #0b1119;    /* raised wells: inputs, wells                 */
-  --bg-card: #0d1520;     /* resting card fill                           */
-  --bg-card-hi: #121b28;  /* hovered card fill                           */
+  --bg: rgb(var(--pal-070b12));          /* page canvas                                  */
+  --bg-deep: rgb(var(--pal-05070c));     /* deepest wells: boot, boot splash, wells      */
+  --bg-raise: rgb(var(--pal-0b1119));    /* raised wells: inputs, wells                 */
+  --bg-card: rgb(var(--pal-0d1520));     /* resting card fill                           */
+  --bg-card-hi: rgb(var(--pal-121b28));  /* hovered card fill                           */
 
   /* ── Hairlines ─────────────────────────────────────────────────────── */
-  --line: rgba(122, 160, 210, 0.14);        /* default 1px edge         */
-  --line-strong: rgba(122, 160, 210, 0.30);/* hover / emphasis edge    */
-  --line-plain: rgba(148, 163, 184, 0.12); /* neutral dividers         */
+  --line: rgb(var(--pal-7aa0d2) / 0.14);        /* default 1px edge         */
+  --line-strong: rgb(var(--pal-7aa0d2) / 0.30);/* hover / emphasis edge    */
+  --line-plain: rgb(var(--pal-94a3b8) / 0.12); /* neutral dividers         */
 
   /* ── Ink (sapphire-tuned neutrals) ──────────────────────────────────── */
-  --ink: #e6edf4;         /* primary text                                 */
-  --ink-dim: #93a3b4;     /* secondary text                               */
-  --ink-faint: #56636f;   /* tertiary / labels                            */
+  --ink: rgb(var(--pal-e6edf4));         /* primary text                                 */
+  --ink-dim: rgb(var(--pal-93a3b4));     /* secondary text                               */
+  --ink-faint: rgb(var(--pal-768490));   /* tertiary / labels — was rgb(var(--pal-56636f)) (3.20:1 on --bg,
+                             below AA). Raised 2026-11-15 to the minimal OKLCH
+                             lightness, hue and chroma kept, that clears 4.5:1
+                             on all four canvases: --bg 5.14, --bg-raise 4.94,
+                             --bg-card 4.78, --bg-card-hi 4.51. Still below
+                             --ink-dim on every canvas.                       */
 
   /* ── Semantic signals — disciplined usage, never decorative ─────────── */
-  --intel: #3df08a;                    /* EMERALD — live / OK / verified  */
-  --intel-dim: rgba(61, 240, 138, 0.12);
-  --intel-glow: rgba(61, 240, 138, 0.42);
-  --amber: #ffb000;                    /* AMBER — caution / sim / hold   */
-  --amber-dim: rgba(255, 176, 0, 0.13);
-  --amber-glow: rgba(255, 176, 0, 0.42);
-  --proof: #4aeff7;                    /* CYAN — proof / telemetry       */
-  --proof-dim: rgba(74, 239, 247, 0.10);
-  --proof-glow: rgba(74, 239, 247, 0.38);
-  --alert: #ff4d5e;                    /* SCARLET — threat / breach       */
-  --alert-dim: rgba(255, 77, 94, 0.12);
+  --intel: rgb(var(--pal-3df08a));                    /* EMERALD — live / OK / verified  */
+  --intel-dim: rgb(var(--pal-3df08a) / 0.12);
+  --intel-glow: rgb(var(--pal-3df08a) / 0.42);
+  --amber: rgb(var(--pal-ffb000));                    /* AMBER — caution / sim / hold   */
+  --amber-dim: rgb(var(--pal-ffb000) / 0.13);
+  --amber-glow: rgb(var(--pal-ffb000) / 0.42);
+  --proof: rgb(var(--pal-4aeff7));                    /* CYAN — proof / telemetry       */
+  --proof-dim: rgb(var(--pal-4aeff7) / 0.10);
+  --proof-glow: rgb(var(--pal-4aeff7) / 0.38);
+  --alert: rgb(var(--pal-ff4d5e));                    /* SCARLET — threat / breach       */
+  --alert-dim: rgb(var(--pal-ff4d5e) / 0.12);
 
   /* ── The Synod triad — exact brand values, never approximated ───────── */
-  --harmos: #00e5ff;      /* The Engineer   — builds & executes          */
-  --noorix: #a855f7;      /* The Intelligence — reasons over evidence   */
-  --aegis: #f59e0b;      /* The Watcher    — holds unconditional veto   */
+  --harmos: rgb(var(--pal-00e5ff));      /* The Engineer   — builds & executes          */
+  --noorix: rgb(var(--pal-a855f7));      /* The Intelligence — reasons over evidence   */
+  --aegis: rgb(var(--pal-f59e0b));      /* The Watcher    — holds unconditional veto   */
 
   /* ── The spectrum — the signature device ────────────────────────────── */
   --spectrum: linear-gradient(135deg,
     var(--harmos) 0%, var(--noorix) 48%, var(--aegis) 100%);
   --spectrum-soft: linear-gradient(135deg,
-    rgba(0, 229, 255, 0.32), rgba(168, 85, 247, 0.24) 48%, rgba(245, 158, 11, 0.30));
+    rgb(var(--pal-00e5ff) / 0.32), rgb(var(--pal-a855f7) / 0.24) 48%, rgb(var(--pal-f59e0b) / 0.30));
 
   /* ── Glass material ─────────────────────────────────────────────────── */
-  --glass-bg: linear-gradient(160deg, rgba(18, 27, 40, 0.88), rgba(7, 11, 18, 0.94));
+  --glass-bg: linear-gradient(160deg, rgb(var(--pal-121b28) / 0.88), rgb(var(--pal-070b12) / 0.94));
   --glass-blur: 14px;
-  --glass-inner-light: inset 0 1px 0 rgba(214, 234, 255, 0.06);
+  --glass-inner-light: inset 0 1px 0 rgb(var(--pal-d6eaff) / 0.06);
 
   /* ── Depth ──────────────────────────────────────────────────────────── */
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, 0.03), 0 8px 24px rgba(0, 0, 0, 0.38);
-  --shadow-2: 0 1px 0 rgba(255, 255, 255, 0.04), 0 16px 40px rgba(0, 0, 0, 0.5);
+  --shadow-1: 0 1px 0 rgb(var(--pal-ffffff) / 0.03), 0 8px 24px rgb(var(--pal-000000) / 0.38);
+  --shadow-2: 0 1px 0 rgb(var(--pal-ffffff) / 0.04), 0 16px 40px rgb(var(--pal-000000) / 0.5);
 
   /* ── Back-compat aliases — DO NOT REMOVE (legacy consumers) ─────────── */
   --accent: var(--intel);
@@ -159,26 +164,68 @@
 
   /* ── Elevation ladder ──────────────────────────────────────────────── */
   --elev-0: none;
-  --elev-1: 0 1px 0 rgba(255, 255, 255, 0.03), 0 2px 8px rgba(0, 0, 0, 0.28);
-  --elev-2: 0 1px 0 rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.38);
-  --elev-3: 0 1px 0 rgba(255, 255, 255, 0.05), 0 16px 40px rgba(0, 0, 0, 0.50);
-  --elev-4: 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 64px rgba(0, 0, 0, 0.62);
+  --elev-1: 0 1px 0 rgb(var(--pal-ffffff) / 0.03), 0 2px 8px rgb(var(--pal-000000) / 0.28);
+  --elev-2: 0 1px 0 rgb(var(--pal-ffffff) / 0.04), 0 8px 24px rgb(var(--pal-000000) / 0.38);
+  --elev-3: 0 1px 0 rgb(var(--pal-ffffff) / 0.05), 0 16px 40px rgb(var(--pal-000000) / 0.50);
+  --elev-4: 0 1px 0 rgb(var(--pal-ffffff) / 0.06), 0 24px 64px rgb(var(--pal-000000) / 0.62);
 
   /* ── Data-viz palette (chart series, DAG, depth, heat) ─────────────── */
-  --viz-1: #00e5ff;   /* series 1 — harmos cyan                        */
-  --viz-2: #a855f7;   /* series 2 — noorix violet                       */
-  --viz-3: #f59e0b;   /* series 3 — aegis amber                        */
-  --viz-4: #3df08a;   /* series 4 — intel emerald                       */
-  --viz-5: #ff4d5e;   /* series 5 — scarlet                             */
-  --viz-6: #7aa0d2;   /* series 6 — sapphire neutral                    */
-  --viz-grid: rgba(122, 160, 210, 0.08);   /* chart gridlines             */
-  --viz-axis: rgba(122, 160, 210, 0.22);   /* chart axes                  */
+  --viz-1: rgb(var(--pal-00e5ff));   /* series 1 — harmos cyan                        */
+  --viz-2: rgb(var(--pal-a855f7));   /* series 2 — noorix violet                       */
+  --viz-3: rgb(var(--pal-f59e0b));   /* series 3 — aegis amber                        */
+  --viz-4: rgb(var(--pal-3df08a));   /* series 4 — intel emerald                       */
+  --viz-5: rgb(var(--pal-ff4d5e));   /* series 5 — scarlet                             */
+  --viz-6: rgb(var(--pal-7aa0d2));   /* series 6 — sapphire neutral                    */
+  --viz-grid: rgb(var(--pal-7aa0d2) / 0.08);   /* chart gridlines             */
+  --viz-axis: rgb(var(--pal-7aa0d2) / 0.22);   /* chart axes                  */
 
   /* ── Safe areas (notched devices) ──────────────────────────────────── */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
+}
+
+/* ── THEME_CONTRACT.md name aliases (added 2026-11-15) ─────────────────────
+   THEME_CONTRACT.md §2, §4 and §5 name --c-*, --d-1…--d-9 and --ease-in-out,
+   and motionRegistry.ts entries cite them, but no stylesheet defined them
+   (THEME_CONTRACT §9.1). These definitions make every one of those names
+   resolve.
+   · Colour names ALIAS the binding app.css tokens (§9.2). They therefore
+     render the app.css values, NOT the §2 extracted literals; for example
+     --c-pass renders --intel rgb(var(--pal-3df08a)), not rgb(var(--pal-22c55e)).
+   · Durations carry the §4 values exactly.
+   · --ease-in-out is the CSS keyword the shell's breathe and pulse-glow
+     animations already use.
+   Nothing in src/ calls var() on any of these yet, so this block changes no
+   rendered pixel today. */
+:root {
+  --c-pass: var(--intel);
+  --c-caution: var(--amber);
+  --c-brand: var(--harmos);
+  --c-fail: var(--alert);
+  --c-accent-2: var(--noorix);
+  --c-accent-2-soft: var(--noorix);
+  --c-text: var(--ink);
+  --c-bg: var(--bg);
+
+  --d-1: 0.15s;
+  --d-2: 0.2s;
+  --d-3: 0.22s;
+  --d-4: 0.25s;
+  --d-5: 0.3s;
+  --d-6: 0.35s;
+  --d-7: 0.4s;
+  --d-8: 0.5s;
+  --d-9: 0.6s;
+
+  --ease-in-out: ease-in-out;
+}
+/* §2 lists --c-accent-2-soft as a muted secondary accent, and app.css has no
+   such token. It is derived from --noorix where color-mix exists; the
+   fallback above is --noorix itself. */
+@supports (color: color-mix(in oklab, red, blue)) {
+  :root { --c-accent-2-soft: color-mix(in oklab, var(--noorix) 70%, var(--ink)); }
 }
 /* ==========================================================================
    §2 · BASE
@@ -206,13 +253,13 @@ a {
 a:hover { color: var(--harmos); }
 
 /* Spectral selection — branded even at the caret level */
-::selection { background: rgba(0, 229, 255, 0.18); color: #bfe9ff; }
+::selection { background: rgb(var(--pal-00e5ff) / 0.18); color: rgb(var(--pal-bfe9ff)); }
 
 /* Scrollbar — a thin spectral thread on every scrollable surface */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.4); }
+::-webkit-scrollbar-track { background: rgb(var(--pal-000000) / 0.4); }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, rgba(0, 229, 255, 0.35), rgba(168, 85, 247, 0.35));
+  background: linear-gradient(180deg, rgb(var(--pal-00e5ff) / 0.35), rgb(var(--pal-a855f7) / 0.35));
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover { background: var(--harmos); }
@@ -294,7 +341,7 @@ a:hover { color: var(--harmos); }
   z-index: var(--z-backdrop);
   pointer-events: none;
   background:
-    repeating-linear-gradient(0deg, rgba(140, 180, 230, 0.018) 0px, rgba(140, 180, 230, 0.011) 1px, transparent 2px, transparent 4px),
+    repeating-linear-gradient(0deg, rgb(var(--pal-8cb4e6) / 0.018) 0px, rgb(var(--pal-8cb4e6) / 0.011) 1px, transparent 2px, transparent 4px),
     var(--bg-deep);
 }
 /* Aurora layer A — Harmos cyan + Noorix violet, slow volumetric drift */
@@ -303,8 +350,8 @@ a:hover { color: var(--harmos); }
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(ellipse 55% 40% at 22% 18%, rgba(0, 229, 255, 0.055), transparent 65%),
-    radial-gradient(ellipse 50% 42% at 78% 30%, rgba(168, 85, 247, 0.045), transparent 65%);
+    radial-gradient(ellipse 55% 40% at 22% 18%, rgb(var(--pal-00e5ff) / 0.055), transparent 65%),
+    radial-gradient(ellipse 50% 42% at 78% 30%, rgb(var(--pal-a855f7) / 0.045), transparent 65%);
   animation: aurora-a 90s ease-in-out infinite alternate;
 }
 /* Aurora layer B — Aegis amber ember rising from below the fold */
@@ -313,8 +360,8 @@ a:hover { color: var(--harmos); }
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(ellipse 60% 38% at 50% 108%, rgba(245, 158, 11, 0.035), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 85% 85%, rgba(61, 240, 138, 0.03), transparent 70%);
+    radial-gradient(ellipse 60% 38% at 50% 108%, rgb(var(--pal-f59e0b) / 0.035), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 85% 85%, rgb(var(--pal-3df08a) / 0.03), transparent 70%);
   animation: aurora-b 110s ease-in-out infinite alternate;
 }
 @keyframes aurora-a {
@@ -333,8 +380,8 @@ a:hover { color: var(--harmos); }
   z-index: var(--z-backdrop);
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(122, 160, 210, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(122, 160, 210, 0.04) 1px, transparent 1px);
+    linear-gradient(rgb(var(--pal-7aa0d2) / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--pal-7aa0d2) / 0.04) 1px, transparent 1px);
   background-size: 72px 72px;
   mask-image: radial-gradient(ellipse 85% 65% at 50% 30%, black 0%, transparent 75%);
   -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 30%, black 0%, transparent 75%);
@@ -376,13 +423,13 @@ a:hover { color: var(--harmos); }
   top: -1px; left: -1px;
   border-top: 2px solid var(--harmos);
   border-left: 2px solid var(--harmos);
-  filter: drop-shadow(0 0 3px rgba(0, 229, 255, 0.35));
+  filter: drop-shadow(0 0 3px rgb(var(--pal-00e5ff) / 0.35));
 }
 .hud-panel::after {
   bottom: -1px; right: -1px;
   border-bottom: 2px solid var(--aegis);
   border-right: 2px solid var(--aegis);
-  filter: drop-shadow(0 0 3px rgba(245, 158, 11, 0.3));
+  filter: drop-shadow(0 0 3px rgb(var(--pal-f59e0b) / 0.3));
 }
 /* Hover: the panel rises 1px and both sovereign nodes flare proof-cyan */
 .hud-panel:hover {
@@ -392,7 +439,7 @@ a:hover { color: var(--harmos); }
 }
 .hud-panel:hover::before,
 .hud-panel:hover::after {
-  filter: drop-shadow(0 0 6px rgba(74, 239, 247, 0.6));
+  filter: drop-shadow(0 0 6px rgb(var(--pal-4aeff7) / 0.6));
   border-color: var(--proof);
 }
 /* Tone variants — recolor nodes for posture-warned panels */
@@ -406,7 +453,7 @@ a:hover { color: var(--harmos); }
 .spectral-border {
   border: 1px solid transparent;
   background:
-    linear-gradient(160deg, rgba(18, 27, 40, 0.92), rgba(7, 11, 18, 0.96)) padding-box,
+    linear-gradient(160deg, rgb(var(--pal-121b28) / 0.92), rgb(var(--pal-070b12) / 0.96)) padding-box,
     var(--spectrum-soft) border-box;
 }
 
@@ -466,23 +513,23 @@ a:hover { color: var(--harmos); }
   border-radius: var(--r-sm);
   white-space: nowrap;
 }
-.badge-intel { color: var(--intel);   background: var(--intel-dim);  border: 1px solid rgba(61, 240, 138, 0.35); }
-.badge-amber { color: var(--amber);   background: var(--amber-dim);  border: 1px solid rgba(255, 176, 0, 0.35); }
-.badge-proof { color: var(--proof);   background: var(--proof-dim);  border: 1px solid rgba(74, 239, 247, 0.35); }
-.badge-alert { color: var(--alert);   background: var(--alert-dim);  border: 1px solid rgba(255, 77, 94, 0.4); }
-.badge-mute  { color: var(--ink-faint); background: rgba(86, 99, 111, 0.1); border: 1px solid rgba(86, 99, 111, 0.3); }
+.badge-intel { color: var(--intel);   background: var(--intel-dim);  border: 1px solid rgb(var(--pal-3df08a) / 0.35); }
+.badge-amber { color: var(--amber);   background: var(--amber-dim);  border: 1px solid rgb(var(--pal-ffb000) / 0.35); }
+.badge-proof { color: var(--proof);   background: var(--proof-dim);  border: 1px solid rgb(var(--pal-4aeff7) / 0.35); }
+.badge-alert { color: color-mix(in oklch, var(--alert) 85%, var(--ink));   background: var(--alert-dim);  border: 1px solid rgb(var(--pal-ff4d5e) / 0.4); }
+.badge-mute  { color: color-mix(in oklch, var(--ink-faint) 90%, var(--ink)); background: rgb(var(--pal-56636f) / 0.1); border: 1px solid rgb(var(--pal-56636f) / 0.3); }
 
 .pulse-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--intel);
-  box-shadow: 0 0 8px rgba(61, 240, 138, 0.7);
+  box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.7);
   animation: pulse-glow 2s ease-in-out infinite;
   display: inline-block;
   flex-shrink: 0;
 }
-.pulse-dot.amber { background: var(--amber); box-shadow: 0 0 8px rgba(255, 176, 0, 0.7); }
-.pulse-dot.alert { background: var(--alert); box-shadow: 0 0 8px rgba(255, 77, 94, 0.7); }
-.pulse-dot.proof { background: var(--proof); box-shadow: 0 0 8px rgba(74, 239, 247, 0.7); }
+.pulse-dot.amber { background: var(--amber); box-shadow: 0 0 8px rgb(var(--pal-ffb000) / 0.7); }
+.pulse-dot.alert { background: var(--alert); box-shadow: 0 0 8px rgb(var(--pal-ff4d5e) / 0.7); }
+.pulse-dot.proof { background: var(--proof); box-shadow: 0 0 8px rgb(var(--pal-4aeff7) / 0.7); }
 @keyframes pulse-glow {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }
@@ -517,23 +564,23 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   width: 4px; height: 4px; border-radius: 50%;
   background: currentColor;
 }
-.chip-live { color: var(--intel);      background: var(--intel-dim);      border: 1px solid rgba(61, 240, 138, 0.3); }
-.chip-sim  { color: var(--amber);      background: var(--amber-dim);      border: 1px solid rgba(255, 176, 0, 0.3); }
-.chip-mock { color: var(--ink-faint);  background: rgba(86, 99, 111, 0.12); border: 1px solid rgba(86, 99, 111, 0.28); }
+.chip-live { color: var(--intel);      background: var(--intel-dim);      border: 1px solid rgb(var(--pal-3df08a) / 0.3); }
+.chip-sim  { color: var(--amber);      background: var(--amber-dim);      border: 1px solid rgb(var(--pal-ffb000) / 0.3); }
+.chip-mock { color: color-mix(in oklch, var(--ink-faint) 90%, var(--ink));  background: rgb(var(--pal-56636f) / 0.12); border: 1px solid rgb(var(--pal-56636f) / 0.28); }
 
 /* Skeleton loading shimmer — designed loading state for first paint */
 .skeleton {
   position: relative;
   overflow: hidden;
   color: transparent;
-  background: rgba(122, 160, 210, 0.07);
+  background: rgb(var(--pal-7aa0d2) / 0.07);
   border-radius: var(--r-xs);
 }
 .skeleton::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(214, 234, 255, 0.08), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--pal-d6eaff) / 0.08), transparent);
   animation: shimmer-x 1.4s linear infinite;
 }
 /* ==========================================================================
@@ -548,8 +595,8 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   padding: 12px 28px;
   border: none;
   border-radius: var(--r-md);
-  background: linear-gradient(120deg, var(--intel), #35e0c9);
-  color: #04120a;
+  background: linear-gradient(120deg, var(--intel), rgb(var(--pal-35e0c9)));
+  color: rgb(var(--pal-04120a));
   font-weight: 700;
   font-size: 15px;
   font-family: var(--font-display);
@@ -564,7 +611,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .btn-primary:hover {
   transform: translateY(-2px);
   filter: brightness(1.08);
-  box-shadow: 0 6px 28px rgba(61, 240, 138, 0.3), 0 0 0 1px rgba(0, 229, 255, 0.25);
+  box-shadow: 0 6px 28px rgb(var(--pal-3df08a) / 0.3), 0 0 0 1px rgb(var(--pal-00e5ff) / 0.25);
 }
 .btn-primary:disabled {
   opacity: 0.45;
@@ -580,8 +627,8 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   gap: 8px;
   padding: 12px 28px;
   border-radius: var(--r-md);
-  border: 1px solid rgba(74, 239, 247, 0.28);
-  background: rgba(74, 239, 247, 0.03);
+  border: 1px solid rgb(var(--pal-4aeff7) / 0.28);
+  background: rgb(var(--pal-4aeff7) / 0.03);
   color: var(--proof);
   font-weight: 600;
   font-size: 15px;
@@ -597,7 +644,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   border-color: var(--proof);
   transform: translateY(-1px);
 }
-.btn-ghost.proof { border-color: rgba(74, 239, 247, 0.35); color: var(--proof); }
+.btn-ghost.proof { border-color: rgb(var(--pal-4aeff7) / 0.35); color: var(--proof); }
 .btn-ghost.proof:hover { background: var(--proof-dim); border-color: var(--proof); }
 .btn-sm { padding: 5px 12px; font-size: 11px; font-family: var(--font-mono); letter-spacing: 0.08em; }
 
@@ -607,7 +654,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.22) 50%, transparent 60%);
+  background: linear-gradient(105deg, transparent 40%, rgb(var(--pal-ffffff) / 0.22) 50%, transparent 60%);
   transform: translateX(-120%);
   pointer-events: none;
 }
@@ -624,7 +671,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   padding: 10px 12px;
   border-radius: var(--r-md);
   background: var(--bg-deep);
-  border: 1px solid rgba(122, 160, 210, 0.18);
+  border: 1px solid rgb(var(--pal-7aa0d2) / 0.18);
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 13px;
@@ -635,7 +682,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 }
 .field:focus {
   border-color: var(--harmos);
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.12), inset 0 1px 0 rgba(214, 234, 255, 0.04);
+  box-shadow: 0 0 14px rgb(var(--pal-00e5ff) / 0.12), inset 0 1px 0 rgb(var(--pal-d6eaff) / 0.04);
 }
 .field::placeholder { color: var(--ink-faint); }
 
@@ -724,7 +771,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   letter-spacing: 0.06em;
   color: var(--ink-dim);
   background: var(--bg-raise);
-  border: 1px solid rgba(122, 160, 210, 0.25);
+  border: 1px solid rgb(var(--pal-7aa0d2) / 0.25);
   border-bottom-width: 2px;
   border-radius: var(--r-xs);
 }
@@ -786,7 +833,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   border-bottom: 1px dashed var(--line-plain);
 }
 .hud-table tbody tr { transition: background var(--dur-fast) var(--ease-out); }
-.hud-table tbody tr:hover { background: rgba(122, 160, 210, 0.04); }
+.hud-table tbody tr:hover { background: rgb(var(--pal-7aa0d2) / 0.04); }
 .hud-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .hud-table .pos { color: var(--intel); }
 .hud-table .neg { color: var(--alert); }
@@ -845,7 +892,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
-  background: rgba(5, 7, 12, 0.75);
+  background: rgb(var(--pal-05070c) / 0.75);
 }
 .modal-card {
   position: fixed;
@@ -861,13 +908,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 /* ── Progress ring gauge — credits, attestation freshness ─────────────── */
 .ring-gauge {
   --p: 0;
+  --ring-color: var(--intel);  /* per-gauge override hook; default = the old fallback */
   position: relative;
   display: inline-grid;
   place-items: center;
   border-radius: 50%;
   background: conic-gradient(
     var(--ring-color, var(--intel)) calc(var(--p) * 1%),
-    rgba(122, 160, 210, 0.10) 0
+    rgb(var(--pal-7aa0d2) / 0.10) 0
   );
 }
 .ring-gauge::before {
@@ -883,7 +931,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 .meter {
   position: relative;
   height: 4px;
-  background: rgba(122, 160, 210, 0.10);
+  background: rgb(var(--pal-7aa0d2) / 0.10);
   border-radius: var(--r-full);
   overflow: hidden;
 }
@@ -905,7 +953,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   bottom: calc(100% + 8px);
   transform: translateX(-50%) translateY(4px);
   padding: 6px 10px;
-  background: rgba(7, 11, 18, 0.97);
+  background: rgb(var(--pal-070b12) / 0.97);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   box-shadow: var(--elev-3);
@@ -934,7 +982,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   padding: 2px 8px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
-  background: rgba(5, 7, 12, 0.7);
+  background: rgb(var(--pal-05070c) / 0.7);
 }
 
 /* ==========================================================================
@@ -954,33 +1002,33 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   width: 10px; height: 10px;
   border-radius: 50%;
   background: var(--viz-4);
-  box-shadow: 0 0 8px rgba(61, 240, 138, 0.5);
-  border: 1px solid rgba(5, 7, 12, 0.8);
+  box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.5);
+  border: 1px solid rgb(var(--pal-05070c) / 0.8);
   transition: transform var(--dur-fast) var(--ease-spring);
 }
 .dag-node.root {
   background: var(--harmos);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
+  box-shadow: 0 0 12px rgb(var(--pal-00e5ff) / 0.6);
 }
 .dag-node.leaf {
-  background: rgba(122, 160, 210, 0.6);
+  background: rgb(var(--pal-7aa0d2) / 0.6);
   box-shadow: none;
 }
 .dag-node.active {
   transform: scale(1.5);
   background: var(--proof);
-  box-shadow: 0 0 14px rgba(74, 239, 247, 0.8);
+  box-shadow: 0 0 14px rgb(var(--pal-4aeff7) / 0.8);
 }
 .dag-edge {
   position: absolute;
   height: 1px;
-  background: linear-gradient(90deg, rgba(0, 229, 255, 0.35), rgba(168, 85, 247, 0.35));
+  background: linear-gradient(90deg, rgb(var(--pal-00e5ff) / 0.35), rgb(var(--pal-a855f7) / 0.35));
   transform-origin: 0 50%;
   transition: background var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
 }
 .dag-edge.lit {
   background: var(--proof);
-  box-shadow: 0 0 6px rgba(74, 239, 247, 0.8);
+  box-shadow: 0 0 6px rgb(var(--pal-4aeff7) / 0.8);
 }
 
 /* Orderbook depth bars — bids emerald from left, asks scarlet from right */
@@ -999,13 +1047,13 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--r-xs);
-  background: rgba(122, 160, 210, 0.06);
+  background: rgb(var(--pal-7aa0d2) / 0.06);
   transition: background var(--dur-base) var(--ease-out);
 }
-.heat-cell.s1 { background: rgba(61, 240, 138, 0.22); }
-.heat-cell.s2 { background: rgba(255, 176, 0, 0.28); }
-.heat-cell.s3 { background: rgba(255, 100, 60, 0.38); }
-.heat-cell.s4 { background: rgba(255, 77, 94, 0.55); box-shadow: 0 0 8px rgba(255, 77, 94, 0.5); }
+.heat-cell.s1 { background: rgb(var(--pal-3df08a) / 0.22); }
+.heat-cell.s2 { background: rgb(var(--pal-ffb000) / 0.28); }
+.heat-cell.s3 { background: rgb(var(--pal-ff643c) / 0.38); }
+.heat-cell.s4 { background: rgb(var(--pal-ff4d5e) / 0.55); box-shadow: 0 0 8px rgb(var(--pal-ff4d5e) / 0.5); }
 
 /* Trades tape rows — Machina exchange feed (Phase 9 ECONOMY) */
 .tape-row {
@@ -1034,6 +1082,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 
 /* Scroll reveal (matrix #35) — lib/reveal.ts toggles .in */
 .reveal {
+  --reveal-delay: 0ms;  /* per-element stagger hook; default = the old fallback */
   opacity: 0;
   transform: translateY(26px);
   transition: opacity 0.7s ease var(--reveal-delay, 0ms), transform 0.7s ease var(--reveal-delay, 0ms);
@@ -1048,7 +1097,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   left: 0; right: 0;
   top: -10%;
   height: 12%;
-  background: linear-gradient(180deg, transparent, rgba(74, 239, 247, 0.08), transparent);
+  background: linear-gradient(180deg, transparent, rgb(var(--pal-4aeff7) / 0.08), transparent);
   animation: sweep-down 6s linear infinite;
   animation-delay: var(--sweep-delay, 0s);
   pointer-events: none;
@@ -1085,14 +1134,14 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 /* Headline type-on + 2-frame RGB-split flicker, settles solid (matrix #2) */
 .headline-type {
   animation: headline-rgb 0.9s steps(1) both;
-  text-shadow: 0 0 30px rgba(0, 229, 255, 0.25);
+  text-shadow: 0 0 30px rgb(var(--pal-00e5ff) / 0.25);
 }
 @keyframes headline-rgb {
   0%        { opacity: 0; }
-  38%       { opacity: 1; text-shadow: -2px 0 0 rgba(255, 77, 94, 0.8), 2px 0 0 rgba(0, 229, 255, 0.8), 0 0 30px rgba(0, 229, 255, 0.25); }
-  42%       { text-shadow: 2px 0 0 rgba(255, 77, 94, 0.8), -2px 0 0 rgba(0, 229, 255, 0.8), 0 0 30px rgba(0, 229, 255, 0.25); }
-  46%       { text-shadow: -1px 0 0 rgba(168, 85, 247, 0.6), 1px 0 0 rgba(245, 158, 11, 0.6), 0 0 30px rgba(0, 229, 255, 0.25); }
-  50%, 100% { text-shadow: 0 0 30px rgba(0, 229, 255, 0.25); }
+  38%       { opacity: 1; text-shadow: -2px 0 0 rgb(var(--pal-ff4d5e) / 0.8), 2px 0 0 rgb(var(--pal-00e5ff) / 0.8), 0 0 30px rgb(var(--pal-00e5ff) / 0.25); }
+  42%       { text-shadow: 2px 0 0 rgb(var(--pal-ff4d5e) / 0.8), -2px 0 0 rgb(var(--pal-00e5ff) / 0.8), 0 0 30px rgb(var(--pal-00e5ff) / 0.25); }
+  46%       { text-shadow: -1px 0 0 rgb(var(--pal-a855f7) / 0.6), 1px 0 0 rgb(var(--pal-f59e0b) / 0.6), 0 0 30px rgb(var(--pal-00e5ff) / 0.25); }
+  50%, 100% { text-shadow: 0 0 30px rgb(var(--pal-00e5ff) / 0.25); }
 }
 
 /* Corner bracket flash — proof-cyan flare (matrix #19 FOCUS, #25 deck) */
@@ -1100,7 +1149,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   animation: bracket-flash 0.5s ease-out;
 }
 @keyframes bracket-flash {
-  0% { border-color: var(--proof); box-shadow: 0 0 14px rgba(74, 239, 247, 0.4); filter: drop-shadow(0 0 8px rgba(74, 239, 247, 0.7)); }
+  0% { border-color: var(--proof); box-shadow: 0 0 14px rgb(var(--pal-4aeff7) / 0.4); filter: drop-shadow(0 0 8px rgb(var(--pal-4aeff7) / 0.7)); }
   100% { border-color: currentColor; box-shadow: none; }
 }
 
@@ -1116,8 +1165,8 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 /* Backdrop blur-in (matrix #31) */
 .blur-in { animation: blur-in 0.5s var(--ease-beat) both; }
 @keyframes blur-in {
-  from { backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); background: rgba(5, 7, 12, 0.4); }
-  to { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(5, 7, 12, 0.75); }
+  from { backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); background: rgb(var(--pal-05070c) / 0.4); }
+  to { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgb(var(--pal-05070c) / 0.75); }
 }
 
 /* Verdict hold — amber pulse ×3 (matrix #22 ESCROW/PAUSED) */
@@ -1131,7 +1180,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 /* Value settle — amber flash → final color on data refresh (matrix #27) */
 .settle { animation: settle 0.6s ease-out both; }
 @keyframes settle {
-  0% { color: var(--amber); text-shadow: 0 0 8px rgba(255, 176, 0, 0.6); }
+  0% { color: var(--amber); text-shadow: 0 0 8px rgb(var(--pal-ffb000) / 0.6); }
   100% { color: inherit; text-shadow: none; }
 }
 
@@ -1142,7 +1191,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   position: absolute;
   top: 0; bottom: 0;
   width: 30%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgb(var(--pal-ffffff) / 0.5), transparent);
   animation: shimmer-x 1.4s linear infinite;
 }
 @keyframes shimmer-x {
@@ -1164,7 +1213,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(0, 229, 255, 0.9), transparent 70deg, transparent 360deg);
+  background: conic-gradient(from 0deg, rgb(var(--pal-00e5ff) / 0.9), transparent 70deg, transparent 360deg);
   animation: spin 2.4s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1188,7 +1237,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 @keyframes q-shimmer { to { background-position: -200% 0; } }
 
 /* Triad breathing in quorum order (matrix #36) — staggered via --triad-delay */
-.triad-breathe { animation: triad 3s ease-in-out infinite; animation-delay: var(--triad-delay, 0s); }
+.triad-breathe { --triad-delay: 0s; animation: triad 3s ease-in-out infinite; animation-delay: var(--triad-delay, 0s); }
 @keyframes triad {
   0%, 100% { box-shadow: 0 0 8px currentColor; }
   50% { box-shadow: 0 0 22px currentColor; }
@@ -1272,7 +1321,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 
 /* FOCUS hover flare (matrix #19) */
 .module .btn-ghost:hover {
-  box-shadow: 0 0 0 1px rgba(74, 239, 247, 0.5), 0 0 12px rgba(74, 239, 247, 0.2);
+  box-shadow: 0 0 0 1px rgb(var(--pal-4aeff7) / 0.5), 0 0 12px rgb(var(--pal-4aeff7) / 0.2);
 }
 
 /* Brief [ ] brackets slide outward on parent hover (matrix #20) */
@@ -1290,7 +1339,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 /* No backdrop-filter support (older GL stacks) → opaque glass substitute */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .hud-panel, .glass, .toast, .modal-card {
-    background: linear-gradient(160deg, rgba(18, 27, 40, 0.97), rgba(7, 11, 18, 0.99));
+    background: linear-gradient(160deg, rgb(var(--pal-121b28) / 0.97), rgb(var(--pal-070b12) / 0.99));
   }
 }
 
@@ -1299,7 +1348,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   .hud-panel, .glass, .toast, .modal-card {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    background: #0b1119;
+    background: rgb(var(--pal-0b1119));
   }
   .quantum-bg::before, .quantum-bg::after { opacity: 0.4; }
 }
@@ -1308,16 +1357,16 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
 @media print {
   .quantum-bg, .quantum-grid,
   .sweep::after, .shimmer::after { display: none; }
-  body { background: #ffffff; color: #111111; }
+  body { background: rgb(var(--pal-ffffff)); color: rgb(var(--pal-111111)); }
   .hud-panel {
-    background: #ffffff;
-    border: 1px solid #cccccc;
+    background: rgb(var(--pal-ffffff));
+    border: 1px solid rgb(var(--pal-cccccc));
     box-shadow: none;
     backdrop-filter: none;
   }
-  .hud-panel::before, .hud-panel::after { border-color: #333333; filter: none; }
-  a { color: #111111; }
-  .text-dim, .text-faint, .mono { color: #333333; }
+  .hud-panel::before, .hud-panel::after { border-color: rgb(var(--pal-333333)); filter: none; }
+  a { color: rgb(var(--pal-111111)); }
+  .text-dim, .text-faint, .mono { color: rgb(var(--pal-333333)); }
 }
 
 /* Forced-colors (Windows high-contrast) — semantic outlines survive */
@@ -1352,4 +1401,15 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   .hold-pulse, .bracket-draw::before, .bracket-draw::after,
   .blur-in, .toast, .q-sync, .q-shimmer:hover, .deck-pulse { animation: none; }
   .deck-pulse, html[data-deckbeat="1"] .deck-pulse { opacity: 1; transition: none; }
+}
+/* AA text variants (ledger D158 §10, measured 2026-11-15). The minimal OKLCH
+   lift toward --ink that clears 4.5:1 on all five dark canvases (--bg,
+   --bg-deep, --bg-raise, --bg-card, --bg-card-hi):
+     --noorix-ink   --noorix 96% -> #ab5df7, worst 4.65:1 (was 4.37 on --bg-card-hi)
+     --bz-gold-lo   gray     79% -> #858483, worst 4.64:1 (was 3.25)
+   Text only: --noorix fills keep the brand value. Mixed toward --ink, so in
+   the light theme the same rule darkens toward the light theme's ink. */
+:root { --noorix-ink: var(--noorix); }
+@supports (color: color-mix(in oklch, red, blue)) {
+  :root { --noorix-ink: color-mix(in oklch, var(--noorix) 96%, var(--ink)); }
 }

@@ -158,9 +158,9 @@
   .ph-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 760px) { .ph-wall { grid-template-columns: 1fr; } }
   .ph-col-label {
-    font-size: 9px; letter-spacing: 2.2px; color: var(--bz-gold-ink, #e8e8e8);
+    font-size: 9px; letter-spacing: 2.2px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
     margin-bottom: 10px; padding-bottom: 6px;
-    border-bottom: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
+    border-bottom: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
   }
   .ph-hole-empty {
     border: 1px dashed var(--line); border-radius: 6px;
@@ -174,25 +174,25 @@
     position: relative;
     display: flex; flex-direction: column; gap: 6px; text-align: left;
     font-family: inherit; color: var(--ink); cursor: pointer;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.03), rgb(var(--pal-ffffff) / 0.01));
     border: 1px solid var(--line); border-radius: 3px;
     padding: 11px 13px;
     /* the slot's shadow above the letter — it reads as resting IN a hole */
-    box-shadow: inset 0 6px 10px -8px rgba(0, 0, 0, 0.9);
+    box-shadow: inset 0 6px 10px -8px rgb(var(--pal-000000) / 0.9);
     transition: transform var(--silk-2) var(--silk-out),
                 border-color var(--silk-1) var(--silk-out),
                 box-shadow var(--silk-2) var(--silk-out);
   }
   .ph-letter:hover {
     transform: translateX(9px);           /* pulled halfway out */
-    border-color: var(--bz-gold-line-hi, rgba(255, 255, 255, 0.55));
-    box-shadow: inset 0 6px 10px -8px rgba(0, 0, 0, 0.9),
-                var(--bz-shadow-gold, 0 4px 26px rgba(255, 255, 255, 0.14));
+    border-color: var(--bz-gold-line-hi, rgb(var(--pal-ffffff) / 0.55));
+    box-shadow: inset 0 6px 10px -8px rgb(var(--pal-000000) / 0.9),
+                var(--bz-shadow-gold, 0 4px 26px rgb(var(--pal-ffffff) / 0.14));
   }
   /* fresh activity: the letter already rides a finger's width proud */
   .ph-letter.ph-fresh {
     transform: translateX(5px);
-    border-color: var(--bz-gold-line, rgba(255, 255, 255, 0.32));
+    border-color: var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
   }
   .ph-letter.ph-fresh:hover { transform: translateX(11px); }
 
@@ -200,7 +200,7 @@
   .ph-ribbon {
     position: absolute; top: -1px; right: 12px;
     width: 8px; height: 16px;
-    background: linear-gradient(180deg, var(--bz-gold, #f5f5f5), var(--bz-gold-lo, #6b6b6b));
+    background: linear-gradient(180deg, var(--bz-gold, rgb(var(--pal-f5f5f5))), var(--bz-gold-lo, rgb(var(--pal-6b6b6b))));
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
   }
 
@@ -210,7 +210,7 @@
     font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .ph-role { font-size: 9px; letter-spacing: 1.6px; color: var(--dim); }
-  .ph-price { font-size: 12.5px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
+  .ph-price { font-size: 12.5px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); font-weight: 600; }
   .ph-when { font-size: 10px; color: var(--dim); }
 
   @media (prefers-reduced-motion: reduce) {

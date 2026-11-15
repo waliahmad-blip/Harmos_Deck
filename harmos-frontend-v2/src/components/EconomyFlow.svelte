@@ -145,9 +145,9 @@
 <style>
   .eflow { padding: 12px 14px; display: flex; flex-direction: column; }
 
-  .flowbar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 4px; background: rgba(122,160,210,0.06); }
-  .fb-in  { background: linear-gradient(90deg, var(--intel), rgba(61,240,138,0.55)); transition: width 0.6s var(--ease-out); }
-  .fb-out { background: linear-gradient(90deg, rgba(255,176,0,0.55), var(--amber)); transition: width 0.6s var(--ease-out); }
+  .flowbar { display: flex; height: 4px; border-radius: 2px; overflow: hidden; margin-bottom: 4px; background: rgb(var(--pal-7aa0d2) / 0.06); }
+  .fb-in  { background: linear-gradient(90deg, var(--intel), rgb(var(--pal-3df08a) / 0.55)); transition: width 0.6s var(--ease-out); }
+  .fb-out { background: linear-gradient(90deg, rgb(var(--pal-ffb000) / 0.55), var(--amber)); transition: width 0.6s var(--ease-out); }
   .flowbar-key { display: flex; justify-content: space-between; font-size: 6.5px; letter-spacing: 0.14em; margin-bottom: 8px; }
   .fk-in { color: var(--intel); } .fk-out { color: var(--amber); }
 

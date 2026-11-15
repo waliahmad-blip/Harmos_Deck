@@ -48,10 +48,10 @@
     height: 56px;
     padding: 0 4px;
     border-radius: 0 10px 10px 0;
-    border: 1px solid rgba(168, 85, 247, 0.4);
+    border: 1px solid rgb(var(--pal-a855f7) / 0.4);
     border-left: none;
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(168, 85, 247, 0.06));
-    color: #e9d5ff;
+    background: linear-gradient(90deg, rgb(var(--pal-a855f7) / 0.18), rgb(var(--pal-a855f7) / 0.06));
+    color: rgb(var(--pal-e9d5ff));
     font-family: 'JetBrains Mono', monospace;
     font-size: 9.5px;
     letter-spacing: 0.24em;
@@ -60,14 +60,14 @@
     white-space: nowrap;
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    box-shadow: 4px 0 18px rgba(168, 85, 247, 0.18);
+    box-shadow: 4px 0 18px rgb(var(--pal-a855f7) / 0.18);
     transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
   }
   .deck-dock:hover,
   .deck-dock:focus-visible {
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.32), rgba(168, 85, 247, 0.08));
-    box-shadow: 4px 0 26px rgba(168, 85, 247, 0.35), inset 0 0 14px rgba(168, 85, 247, 0.1);
-    border-color: rgba(168, 85, 247, 0.75);
+    background: linear-gradient(90deg, rgb(var(--pal-a855f7) / 0.32), rgb(var(--pal-a855f7) / 0.08));
+    box-shadow: 4px 0 26px rgb(var(--pal-a855f7) / 0.35), inset 0 0 14px rgb(var(--pal-a855f7) / 0.1);
+    border-color: rgb(var(--pal-a855f7) / 0.75);
     outline: none;
   }
 
@@ -75,8 +75,8 @@
     width: 11px;
     height: 11px;
     flex-shrink: 0;
-    color: #c084fc;
-    filter: drop-shadow(0 0 5px rgba(168, 85, 247, 0.7));
+    color: rgb(var(--pal-c084fc));
+    filter: drop-shadow(0 0 5px rgb(var(--pal-a855f7) / 0.7));
     transition: transform 0.25s ease;
   }
   .deck-dock:hover .dock-chev,
@@ -89,7 +89,7 @@
     opacity: 0;
     margin-left: 0;
     overflow: hidden;
-    text-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+    text-shadow: 0 0 8px rgb(var(--pal-a855f7) / 0.4);
     transition: max-width 0.3s ease, opacity 0.25s ease, margin-left 0.3s ease;
   }
   .deck-dock:hover .dock-label,
@@ -102,7 +102,7 @@
     bottom: 0;
     width: 40%;
     left: -50%;
-    background: linear-gradient(90deg, transparent, rgba(233, 213, 255, 0.12), transparent);
+    background: linear-gradient(90deg, transparent, rgb(var(--pal-e9d5ff) / 0.12), transparent);
     animation: dock-scan 4.5s ease-in-out infinite;
     pointer-events: none;
   }
@@ -110,8 +110,8 @@
 
   /* departure flash when clicked */
   .deck-dock.active {
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.5), rgba(0, 229, 255, 0.15));
-    box-shadow: 4px 0 34px rgba(168, 85, 247, 0.6);
+    background: linear-gradient(90deg, rgb(var(--pal-a855f7) / 0.5), rgb(var(--pal-00e5ff) / 0.15));
+    box-shadow: 4px 0 34px rgb(var(--pal-a855f7) / 0.6);
   }
 
   @media (prefers-reduced-motion: reduce) {

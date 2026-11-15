@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // BazarApp — THE TICKER EXCHANGE · BAZAR SHELL v3 (family 1A)
   // ─────────────────────────────────────────────────────────────────────
@@ -202,11 +203,11 @@
       <!-- THE QUOTE MARK — three ascending quote bars over a baseline.
            The exchange's glyph: price discovery, sealed. -->
       <svg class="qmark" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
-        <line x1="6" y1="54" x2="58" y2="54" stroke="#f5f5f5" stroke-width="3" stroke-linecap="round"/>
-        <rect x="12" y="34" width="7" height="14" fill="#8f8f8f"/>
-        <rect x="27" y="24" width="7" height="24" fill="#c9c9c9"/>
-        <rect x="42" y="12" width="7" height="36" fill="#ffffff"/>
-        <circle class="qmark-tick" cx="45.5" cy="12" r="3" fill="#00bb7f"/>
+        <line x1="6" y1="54" x2="58" y2="54" stroke={`${pal("f5f5f5")}`} stroke-width="3" stroke-linecap="round"/>
+        <rect x="12" y="34" width="7" height="14" fill={`${pal("8f8f8f")}`}/>
+        <rect x="27" y="24" width="7" height="24" fill={`${pal("c9c9c9")}`}/>
+        <rect x="42" y="12" width="7" height="36" fill={`${pal("ffffff")}`}/>
+        <circle class="qmark-tick" cx="45.5" cy="12" r="3" fill={`${pal("00bb7f")}`}/>
       </svg>
       <span class="bz-brand-name">HARMOS <b>BAZAR</b></span>
     </button>
@@ -295,11 +296,11 @@
   .bz-tape {
     overflow: hidden;
     border-bottom: 1px solid var(--line);
-    background: #000;
+    background: rgb(var(--pal-000000));
     mask-image: linear-gradient(90deg,
-      transparent, #000 6%, #000 94%, transparent);
+      transparent, rgb(var(--pal-000000)) 6%, rgb(var(--pal-000000)) 94%, transparent);
     -webkit-mask-image: linear-gradient(90deg,
-      transparent, #000 6%, #000 94%, transparent);
+      transparent, rgb(var(--pal-000000)) 6%, rgb(var(--pal-000000)) 94%, transparent);
   }
   .tape-track {
     display: flex;
@@ -327,7 +328,7 @@
     display: flex; align-items: center; gap: 18px;
     padding: 12px 22px;
     border-bottom: 1px solid var(--line);
-    background: rgba(0, 0, 0, 0.82);
+    background: rgb(var(--pal-000000) / 0.82);
     backdrop-filter: blur(12px);
     position: sticky; top: 0; z-index: 40;
     flex-wrap: wrap;
@@ -438,17 +439,17 @@
     font-size: 9.5px; letter-spacing: 1.8px; font-weight: 500;
     padding: 5px 11px; border-radius: 999px;
     border: 1px solid var(--line); color: var(--dim);
-    background: rgba(255, 255, 255, 0.02);
+    background: rgb(var(--pal-ffffff) / 0.02);
     font-family: inherit; cursor: default;
     transition: color var(--silk-1) var(--silk-out),
                 border-color var(--silk-1) var(--silk-out),
                 background var(--silk-1) var(--silk-out);
   }
   :global(button.bz-chip) { cursor: pointer; }
-  :global(.bz-chip.live) { color: var(--seal); border-color: rgba(0, 187, 127, 0.35); }
-  :global(.bz-chip.off) { color: var(--alert); border-color: rgba(251, 44, 54, 0.35); }
+  :global(.bz-chip.live) { color: var(--seal); border-color: rgb(var(--pal-00bb7f) / 0.35); }
+  :global(.bz-chip.off) { color: var(--alert); border-color: rgb(var(--pal-fb2c36) / 0.35); }
   :global(.bz-chip.enter) {
-    color: #000; border-color: var(--bz-gold);
+    color: rgb(var(--pal-000000)); border-color: var(--bz-gold);
     background: var(--bz-gold);
     font-weight: 700;
   }
@@ -456,14 +457,14 @@
     background: var(--bz-gold-hi);
     box-shadow: var(--bz-shadow-gold);
   }
-  :global(.bz-chip.me) { color: var(--seal); border-color: rgba(0, 187, 127, 0.35); }
+  :global(.bz-chip.me) { color: var(--seal); border-color: rgb(var(--pal-00bb7f) / 0.35); }
   :global(.bz-chip.ghost:hover) { color: var(--ink); border-color: var(--dim); }
-  :global(.bz-chip.denied) { color: var(--alert); border-color: rgba(251, 44, 54, 0.4); }
+  :global(.bz-chip.denied) { color: var(--alert); border-color: rgb(var(--pal-fb2c36) / 0.4); }
 
   :global(.bz-panel) {
     border: 1px solid var(--line); border-radius: 6px;
     background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
+      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.025), rgb(var(--pal-ffffff) / 0.008));
     padding: 20px;
     box-shadow: var(--bz-shadow-1);
   }
@@ -480,7 +481,7 @@
   }
   :global(.bz-input), :global(.bz-select), :global(.bz-textarea) {
     width: 100%; box-sizing: border-box;
-    background: rgba(255, 255, 255, 0.03);
+    background: rgb(var(--pal-ffffff) / 0.03);
     border: 1px solid var(--line); border-radius: 4px;
     color: var(--ink); font-family: inherit; font-size: 13px;
     padding: 10px 12px; outline: none;
@@ -496,16 +497,16 @@
      unreadable (phase 17 fix). color-scheme also darkens the arrow glyph. */
   :global(.bz-select) { color-scheme: dark; }
   :global(.bz-select option) {
-    background: #000000;
-    color: #f5f5f5;
+    background: rgb(var(--pal-000000));
+    color: rgb(var(--pal-f5f5f5));
     padding: 8px 10px;
   }
   :global(.bz-select option:checked) {
-    background: rgba(255, 255, 255, 0.14);
+    background: rgb(var(--pal-ffffff) / 0.14);
     color: var(--bz-gold-ink);
   }
   :global(.bz-select optgroup) {
-    background: #000000;
+    background: rgb(var(--pal-000000));
     color: var(--bz-gold-ink);
     font-style: normal;
     font-weight: 600;
@@ -518,7 +519,7 @@
     padding: 11px 20px; border-radius: 4px; cursor: pointer;
     border: 1px solid var(--bz-gold);
     background: var(--bz-gold);
-    color: #000;
+    color: rgb(var(--pal-000000));
     transition: transform var(--silk-1) var(--silk-out),
                 box-shadow var(--silk-1) var(--silk-out),
                 background var(--silk-1) var(--silk-out),
@@ -532,15 +533,15 @@
   :global(.bz-btn:active:not(:disabled)) { transform: translateY(0); }
   :global(.bz-btn:disabled) { opacity: 0.4; cursor: not-allowed; }
   :global(.bz-btn.cyan) {
-    border-color: rgba(0, 187, 127, 0.45); color: var(--seal);
-    background: linear-gradient(180deg, rgba(0, 187, 127, 0.12), rgba(0, 187, 127, 0.04));
+    border-color: rgb(var(--pal-00bb7f) / 0.45); color: var(--seal);
+    background: linear-gradient(180deg, rgb(var(--pal-00bb7f) / 0.12), rgb(var(--pal-00bb7f) / 0.04));
   }
-  :global(.bz-btn.cyan:hover:not(:disabled)) { box-shadow: 0 4px 22px rgba(0, 187, 127, 0.16); }
+  :global(.bz-btn.cyan:hover:not(:disabled)) { box-shadow: 0 4px 22px rgb(var(--pal-00bb7f) / 0.16); }
   :global(.bz-btn.danger) {
-    border-color: rgba(251, 44, 54, 0.45); color: var(--alert);
-    background: linear-gradient(180deg, rgba(251, 44, 54, 0.1), rgba(251, 44, 54, 0.03));
+    border-color: rgb(var(--pal-fb2c36) / 0.45); color: var(--alert);
+    background: linear-gradient(180deg, rgb(var(--pal-fb2c36) / 0.1), rgb(var(--pal-fb2c36) / 0.03));
   }
-  :global(.bz-btn.danger:hover:not(:disabled)) { box-shadow: 0 4px 22px rgba(251, 44, 54, 0.14); }
+  :global(.bz-btn.danger:hover:not(:disabled)) { box-shadow: 0 4px 22px rgb(var(--pal-fb2c36) / 0.14); }
   :global(.bz-btn.ghost) {
     border-color: var(--line); color: var(--dim); background: none;
   }
@@ -558,7 +559,7 @@
     .bz-top { gap: 10px; padding: 10px 14px; }
     .bz-brand-name { font-size: 11px; letter-spacing: 2px; }
   }
-  :global(.bz-kv) { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(255, 255, 255, 0.07); font-size: 12px; }
+  :global(.bz-kv) { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgb(var(--pal-ffffff) / 0.07); font-size: 12px; }
   :global(.bz-kv dt) { color: var(--dim); letter-spacing: 1px; font-size: 10.5px; }
   :global(.bz-kv dd) { margin: 0; color: var(--ink); text-align: right; word-break: break-all; }
   :global(.bz-empty) {
@@ -566,13 +567,13 @@
     font-size: 12px; letter-spacing: 1px; line-height: 1.8;
   }
   :global(.bz-err) {
-    border: 1px solid rgba(251, 44, 54, 0.35); border-radius: 6px;
-    background: rgba(251, 44, 54, 0.06); color: var(--alert);
+    border: 1px solid rgb(var(--pal-fb2c36) / 0.35); border-radius: 6px;
+    background: rgb(var(--pal-fb2c36) / 0.06); color: color-mix(in oklch, var(--alert) 95%, var(--ink));
     font-size: 12px; padding: 12px 14px; margin: 12px 0; line-height: 1.6;
   }
   :global(.bz-ok) {
-    border: 1px solid rgba(0, 187, 127, 0.3); border-radius: 6px;
-    background: rgba(0, 187, 127, 0.05); color: var(--seal);
+    border: 1px solid rgb(var(--pal-00bb7f) / 0.3); border-radius: 6px;
+    background: rgb(var(--pal-00bb7f) / 0.05); color: var(--seal);
     font-size: 12px; padding: 12px 14px; margin: 12px 0; line-height: 1.6;
   }
   :global(.bz-state-chip) {

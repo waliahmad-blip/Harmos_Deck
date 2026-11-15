@@ -342,7 +342,7 @@ function qs(params: Record<string, string | number | undefined | null>): string 
 //   conclave.receiptBatchVerify POST /v1/receipts/verify (array body)
 //   conclave.forensics         GET  /v1/conclave/forensics/{id}
 //   conclave.escrowHistory     GET  /v1/conclave/escrow/history
-//   conclave.policySimulate    POST /v1/conclave/policies/simulate
+//   conclave.policySimulate    POST /v1/policies/simulate
 //   conclave.receiptExport     GET  /v1/conclave/receipts/{id}/export
 //   synod.deliberate           POST /v1/synod/deliberate
 //   synod.transcripts          GET  /v1/synod/transcripts
@@ -470,9 +470,9 @@ export const gateway = {
     /** Resolved escrow decisions (SPEC — pending list stays the LIVE surface). */
     escrowHistory: () => api.request<Any>("/v1/conclave/escrow/history"),
     /** Simulate a policy against the conclave without executing (SPEC). */
-    policySimulate: (b: Any) => api.request<never>("/v1/conclave/policies/simulate", { method: "POST", body: JSON.stringify(b) }),
+    policySimulate: (b: Any) => api.request<never>("/v1/policies/simulate", { method: "POST", body: JSON.stringify(b) }),
     /** Export a receipt as a .harmos evidence file (SPEC). */
-    receiptExport: (id: string) => api.request<Any>(`/v1/conclave/receipts/${id}/export`),
+    receiptExport: (id: string) => api.request<Any>(`/v1/receipts/${id}/export`),
   },
   synod: {
     chamberDebate: (b: Any) => api.request<never>("/v1/synod/chamber-debate", { method: "POST", body: JSON.stringify(b) }),
@@ -514,8 +514,10 @@ export const gateway = {
     cusum: (b: Any) => api.request<Any>("/v1/oracle/cusum", { method: "POST", body: JSON.stringify(b) }),
     perplexity: (b: Any) => api.request<Any>("/v1/oracle/perplexity", { method: "POST", body: JSON.stringify(b) }),
     driftHeuristics: () => api.request<Any>("/v1/oracle/drift-heuristics"),
-    vectorEmbed: (b: Any) => api.request<Any>("/v1/oracle/vector/embed", { method: "POST", body: JSON.stringify(b) }),
-    vectorSimilarity: (b: Any) => api.request<Any>("/v1/oracle/vector/similarity", { method: "POST", body: JSON.stringify(b) }),
+    // The backend reads `text` / `text_a` / `text_b` as query parameters; a JSON
+    // body was always a 422 (fixed 2026-11-15, D158 §6).
+    vectorEmbedText: (text: string) => api.request<Any>(`/v1/oracle/vector/embed?text=${encodeURIComponent(text)}`, { method: "POST" }),
+    vectorSimilarity: (a: string, b: string) => api.request<Any>(`/v1/oracle/vector/similarity?text_a=${encodeURIComponent(a)}&text_b=${encodeURIComponent(b)}`, { method: "POST" }),
     cache: () => api.request<Any>("/v1/oracle/cache"),
     subsystems: () => api.request<Any>("/v1/oracle/subsystems"),
     telemetry: () => api.request<Any>("/v1/oracle/telemetry"),

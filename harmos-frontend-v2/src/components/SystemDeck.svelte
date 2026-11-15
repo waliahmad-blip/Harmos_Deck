@@ -306,7 +306,7 @@
     display: block;
     height: 2px;
     margin-top: 8px;
-    background: rgba(122, 160, 210, 0.1);
+    background: rgb(var(--pal-7aa0d2) / 0.1);
     border-radius: 2px;
     overflow: hidden;
   }

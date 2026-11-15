@@ -368,12 +368,12 @@
      issue line). One block, three inks, each doing its own job. */
   .repair {
     position: relative;
-    border: 1px solid rgba(168, 85, 247, 0.28);
+    border: 1px solid rgb(var(--pal-a855f7) / 0.28);
     border-radius: 14px;
     background: linear-gradient(
       165deg,
-      rgba(24, 18, 38, 0.55),
-      rgba(10, 9, 18, 0.75)
+      rgb(var(--pal-181226) / 0.55),
+      rgb(var(--pal-0a0912) / 0.75)
     );
     padding: 4px 16px 14px;
     display: flex;
@@ -383,10 +383,10 @@
   }
 
   .repair.expanded {
-    border-color: rgba(168, 85, 247, 0.45);
+    border-color: rgb(var(--pal-a855f7) / 0.45);
     box-shadow:
       var(--glass-inner-light),
-      0 0 22px rgba(168, 85, 247, 0.10);
+      0 0 22px rgb(var(--pal-a855f7) / 0.10);
   }
 
   /* ── the correction loom ─────────────────────────────────────────── */
@@ -412,13 +412,13 @@
      shuttle works; each thread sways once, the moment the shuttle
      passes it (delay = thread index × 44ms ≈ the pass duration) */
   .warp-thread {
-    stroke: rgba(168, 85, 247, 0.2);
+    stroke: rgb(var(--pal-a855f7) / 0.2);
     stroke-width: 0.8;
     transition: stroke 0.5s ease;
   }
 
   .repair.expanded .warp-thread {
-    stroke: rgba(168, 85, 247, 0.42);
+    stroke: rgb(var(--pal-a855f7) / 0.42);
     animation: warp-sway 0.5s ease calc(var(--w) * 44ms);
   }
 
@@ -441,7 +441,7 @@
   .weft-thread.woven {
     stroke-dashoffset: 0;
     opacity: 1;
-    filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.5));
+    filter: drop-shadow(0 0 4px rgb(var(--pal-a855f7) / 0.5));
   }
 
   /* the shuttle — one pass per opening, 1.15s, exactly the weft's
@@ -483,10 +483,10 @@
     display: grid;
     place-items: center;
     border-radius: 7px;
-    border: 1px solid rgba(168, 85, 247, 0.5);
-    color: var(--noorix);
+    border: 1px solid rgb(var(--pal-a855f7) / 0.5);
+    color: var(--noorix-ink);
     font-size: 12px;
-    text-shadow: 0 0 8px rgba(168, 85, 247, 0.6);
+    text-shadow: 0 0 8px rgb(var(--pal-a855f7) / 0.6);
   }
 
   .repair-title {
@@ -520,7 +520,7 @@
 
   .repair-chevron.turned {
     transform: rotate(180deg);
-    color: var(--noorix);
+    color: var(--noorix-ink);
   }
 
   /* ── the issue line ──────────────────────────────────────────────── */
@@ -614,7 +614,7 @@
     flex-direction: column;
     gap: 6px;
     padding: 10px 14px;
-    border: 1px solid rgba(74, 239, 247, 0.25);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.25);
     border-radius: 10px;
     background: var(--proof-dim);
   }
@@ -640,7 +640,7 @@
     gap: 10px;
     align-items: flex-start;
     padding: 11px 14px;
-    border: 1px solid rgba(255, 176, 0, 0.4);
+    border: 1px solid rgb(var(--pal-ffb000) / 0.4);
     border-radius: 10px;
     background: var(--amber-dim);
   }
@@ -701,7 +701,7 @@
 
   .repair-act.accept {
     color: var(--intel);
-    border: 1px solid rgba(61, 240, 138, 0.4);
+    border: 1px solid rgb(var(--pal-3df08a) / 0.4);
   }
 
   .repair-act.accept:hover:not(:disabled) {
@@ -719,7 +719,7 @@
 
   .repair-act.reject.picked {
     color: var(--amber);
-    border-color: rgba(255, 176, 0, 0.4);
+    border-color: rgb(var(--pal-ffb000) / 0.4);
     background: var(--amber-dim);
   }
 
@@ -733,7 +733,7 @@
     font-size: 9.5px;
     color: var(--proof);
     background: var(--proof-dim);
-    border: 1px solid rgba(74, 239, 247, 0.3);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.3);
     border-radius: 7px;
     padding: 6px 10px;
     cursor: pointer;
@@ -749,8 +749,8 @@
     border-color: var(--line);
     background: linear-gradient(
       165deg,
-      rgba(18, 22, 32, 0.5),
-      rgba(8, 10, 16, 0.7)
+      rgb(var(--pal-121620) / 0.5),
+      rgb(var(--pal-080a10) / 0.7)
     );
   }
 
@@ -848,7 +848,7 @@
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    background: rgba(13, 21, 32, 0.5);
+    background: rgb(var(--pal-0d1520) / 0.5);
     animation: body-open 0.3s ease both;
   }
 
@@ -1065,7 +1065,7 @@
   /* ── print: expanded, plain, complete ────────────────────────────── */
   @media print {
     .repair {
-      border: 1px solid #888;
+      border: 1px solid rgb(var(--pal-888888));
       background: none;
     }
 

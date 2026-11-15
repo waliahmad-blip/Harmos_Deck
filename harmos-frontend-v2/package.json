@@ -2,25 +2,22 @@
   "name": "harmos-frontend-v2",
   "version": "3.0.0",
   "private": true,
-  "description": "HARMOS Q-DECK \u2014 QUANTUM COMMAND (Svelte 5 + Vite + Three.js + GSAP) USPTO #63/915,788",
+  "description": "HARMOS Q-DECK — QUANTUM COMMAND (Svelte 5 + Vite) USPTO #63/915,788",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run check && vite build",
     "preview": "vite preview --port 3001 --strictPort",
-    "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit"
+    "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit && node --disable-warning=ExperimentalWarning scripts/motion-registry-check.mjs",
+    "scan:copy": "node scripts/plain-language-scan.mjs src",
+    "scan:copy:test": "node --test scripts/plain-language-scan.test.mjs"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "@types/three": "^0.186.0",
     "svelte": "^5.19.0",
     "svelte-check": "^4.7.6",
     "typescript": "^5.7.3",
     "vite": "^6.1.0"
-  },
-  "dependencies": {
-    "gsap": "^3.15.0",
-    "three": "^0.186.0"
   },
   "allowScripts": {
     "esbuild@0.25.12": true

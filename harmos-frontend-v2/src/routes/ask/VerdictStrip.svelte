@@ -470,10 +470,10 @@
   }
 
   .vstrip.scanning {
-    border-color: rgba(74, 239, 247, 0.35);
+    border-color: rgb(var(--pal-4aeff7) / 0.35);
     box-shadow:
       var(--glass-inner-light),
-      0 0 24px rgba(74, 239, 247, 0.10),
+      0 0 24px rgb(var(--pal-4aeff7) / 0.10),
       var(--shadow-1);
   }
 
@@ -777,12 +777,12 @@
   }
 
   .abstain-flag {
-    border-color: rgba(74, 239, 247, 0.4);
+    border-color: rgb(var(--pal-4aeff7) / 0.4);
     color: var(--proof);
   }
 
   .escalate-flag {
-    border-color: rgba(255, 176, 0, 0.45);
+    border-color: rgb(var(--pal-ffb000) / 0.45);
     color: var(--amber);
     animation: escalate-blink 2.4s ease-in-out infinite;
   }
@@ -793,7 +793,7 @@
   }
 
   .cache-flag {
-    border-color: rgba(74, 239, 247, 0.25);
+    border-color: rgb(var(--pal-4aeff7) / 0.25);
     color: var(--ink-dim);
   }
 
@@ -928,7 +928,7 @@
     border: none;
     padding: 4px 0;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(74, 239, 247, 0.4);
+    border-bottom: 1px dashed rgb(var(--pal-4aeff7) / 0.4);
     transition: color 0.2s ease;
   }
 
@@ -1029,10 +1029,10 @@
   .overturned-banner {
     margin-top: 12px;
     padding: 10px 14px;
-    border: 1px solid rgba(255, 77, 94, 0.45);
+    border: 1px solid rgb(var(--pal-ff4d5e) / 0.45);
     border-radius: 10px;
     background: var(--alert-dim);
-    color: var(--alert);
+    color: color-mix(in oklch, var(--alert) 85%, var(--ink));
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 700;
@@ -1049,7 +1049,7 @@
   /* ── print: the dial becomes a plain instrument reading ──────────── */
   @media print {
     .vstrip {
-      border: 1px solid #888;
+      border: 1px solid rgb(var(--pal-888888));
       background: none;
       box-shadow: none;
     }

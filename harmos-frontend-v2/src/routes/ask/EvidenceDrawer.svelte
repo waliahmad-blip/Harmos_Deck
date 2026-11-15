@@ -503,7 +503,7 @@
   .drawer-veil {
     position: fixed;
     inset: 0;
-    background: rgba(5, 7, 12, 0.6);
+    background: rgb(var(--pal-05070c) / 0.6);
     backdrop-filter: blur(3px);
     -webkit-backdrop-filter: blur(3px);
     z-index: 50;
@@ -582,7 +582,7 @@
   .drawer-close:hover {
     color: var(--alert);
     border-color: var(--alert);
-    box-shadow: 0 0 12px rgba(255, 77, 94, 0.2);
+    box-shadow: 0 0 12px rgb(var(--pal-ff4d5e) / 0.2);
   }
 
   /* ── the stance tally strip ──────────────────────────────────────── */
@@ -625,7 +625,7 @@
     background:
       radial-gradient(
         120% 160% at 12% 50%,
-        rgba(232, 236, 241, 0.04),
+        rgb(var(--pal-e8ecf1) / 0.04),
         transparent 55%
       );
   }
@@ -643,19 +643,19 @@
     stroke-linecap: round;
     stroke-dasharray: 100;
     animation: rb-draw 0.5s ease-out both;
-    filter: drop-shadow(0 0 4px rgba(232, 236, 241, 0.5));
+    filter: drop-shadow(0 0 4px rgb(var(--pal-e8ecf1) / 0.5));
   }
 
   /* the prism — glass face, faint engraved edges */
   .rb-prism {
-    fill: rgba(232, 236, 241, 0.05);
+    fill: rgb(var(--pal-e8ecf1) / 0.05);
     stroke: var(--ink-faint);
     stroke-width: 1;
     animation: rb-prism-in 0.4s ease 0.35s both;
   }
 
   .rb-prism-edge {
-    stroke: rgba(232, 236, 241, 0.25);
+    stroke: rgb(var(--pal-e8ecf1) / 0.25);
     stroke-width: 0.6;
     animation: rb-prism-in 0.4s ease 0.35s both;
   }
@@ -806,7 +806,7 @@
     border: 1px solid var(--line);
     border-left: 3px solid var(--src-c, var(--line));
     border-radius: 12px;
-    background: rgba(13, 21, 32, 0.55);
+    background: rgb(var(--pal-0d1520) / 0.55);
     cursor: pointer;
     transition: border-color 0.22s ease, box-shadow 0.22s ease,
                 transform 0.22s ease;
@@ -890,7 +890,7 @@
     border: none;
     padding: 2px 0;
     cursor: pointer;
-    border-bottom: 1px dashed rgba(74, 239, 247, 0.4);
+    border-bottom: 1px dashed rgb(var(--pal-4aeff7) / 0.4);
     display: inline-block;
   }
 
@@ -929,7 +929,7 @@
     }
 
     .source-card {
-      border: 1px solid #888;
+      border: 1px solid rgb(var(--pal-888888));
       animation: none;
       break-inside: avoid;
     }
@@ -1013,7 +1013,7 @@
 
   .f-chip.clear {
     color: var(--alert);
-    border-color: rgba(255, 77, 94, 0.35);
+    border-color: rgb(var(--pal-ff4d5e) / 0.35);
   }
 
   .filter-empty {
@@ -1029,7 +1029,7 @@
     font: inherit;
     color: var(--proof);
     cursor: pointer;
-    border-bottom: 1px dashed rgba(74, 239, 247, 0.5);
+    border-bottom: 1px dashed rgb(var(--pal-4aeff7) / 0.5);
   }
 
   .foot-copy {
@@ -1040,7 +1040,7 @@
     letter-spacing: 0.14em;
     color: var(--proof);
     background: transparent;
-    border: 1px solid rgba(74, 239, 247, 0.35);
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
     border-radius: 6px;
     padding: 4px 9px;
     cursor: pointer;

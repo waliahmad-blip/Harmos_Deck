@@ -46,9 +46,9 @@
 <style>
   .ps {
     padding: 12px 14px;
-    border: 1px solid rgba(122,160,210,0.09);
+    border: 1px solid rgb(var(--pal-7aa0d2) / 0.09);
     border-radius: var(--r-sm);
-    background: rgba(8, 12, 18, 0.45);
+    background: rgb(var(--pal-080c12) / 0.45);
     display: flex; flex-direction: column; gap: 8px;
     min-width: 0;
   }
@@ -57,7 +57,7 @@
   .ps-title {
     margin: 0; font-size: 8px; font-weight: 600;
     letter-spacing: 0.22em; color: var(--ink-faint);
-    border-bottom: 1px dashed rgba(122,160,210,0.12);
+    border-bottom: 1px dashed rgb(var(--pal-7aa0d2) / 0.12);
     padding-bottom: 6px;
   }
 

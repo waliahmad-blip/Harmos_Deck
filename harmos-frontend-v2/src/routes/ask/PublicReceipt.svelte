@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // PublicReceipt — the verify page (Ask screen 5/6 · #/verify/:id)
   // ─────────────────────────────────────────────────────────────────────
@@ -220,9 +221,9 @@
           <defs>
             <linearGradient id="obsidian-face"
                             x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#161d26" />
-              <stop offset="0.55" stop-color="#0a0e14" />
-              <stop offset="1" stop-color="#04060a" />
+              <stop offset="0" stop-color={`${pal("161d26")}`} />
+              <stop offset="0.55" stop-color={`${pal("0a0e14")}`} />
+              <stop offset="1" stop-color={`${pal("04060a")}`} />
             </linearGradient>
           </defs>
 
@@ -408,7 +409,7 @@
     gap: 22px;
     background:
       radial-gradient(ellipse 60% 40% at 50% 0%,
-        rgba(74, 239, 247, 0.05), transparent 70%);
+        rgb(var(--pal-4aeff7) / 0.05), transparent 70%);
   }
 
   /* ── the masthead ────────────────────────────────────────────────── */
@@ -463,7 +464,7 @@
     width: 26px;
     height: 44px;
     border-radius: 3px;
-    background: linear-gradient(160deg, #161d26, #04060a);
+    background: linear-gradient(160deg, rgb(var(--pal-161d26)), rgb(var(--pal-04060a)));
     border: 1px solid var(--line-strong);
     animation: slab-breathe 1.6s ease-in-out infinite;
   }
@@ -472,7 +473,7 @@
     0%, 100% { opacity: 0.4; box-shadow: none; }
     50% {
       opacity: 1;
-      box-shadow: 0 0 16px rgba(74, 239, 247, 0.25);
+      box-shadow: 0 0 16px rgb(var(--pal-4aeff7) / 0.25);
     }
   }
 
@@ -519,11 +520,11 @@
     display: flex;
     gap: 16px;
     align-items: flex-start;
-    border: 1px solid rgba(255, 77, 94, 0.5);
+    border: 1px solid rgb(var(--pal-ff4d5e) / 0.5);
     border-radius: 16px;
     padding: 18px 20px;
     background: linear-gradient(
-      160deg, rgba(40, 12, 18, 0.6), rgba(12, 6, 10, 0.8));
+      160deg, rgb(var(--pal-280c12) / 0.6), rgb(var(--pal-0c060a) / 0.8));
     animation: overturn-rise 0.5s ease both;
   }
 
@@ -536,7 +537,7 @@
     flex: none;
     font-size: 24px;
     color: var(--alert);
-    text-shadow: 0 0 14px rgba(255, 77, 94, 0.5);
+    text-shadow: 0 0 14px rgb(var(--pal-ff4d5e) / 0.5);
   }
 
   .overturn h2 {
@@ -581,7 +582,7 @@
   }
 
   .mono-shadow {
-    fill: #000;
+    fill: rgb(var(--pal-000000));
     opacity: 0.55;
   }
 
@@ -596,17 +597,17 @@
   }
 
   .slab.all-pass .slab-face {
-    stroke: rgba(74, 239, 247, 0.55);
-    filter: drop-shadow(0 0 10px rgba(74, 239, 247, 0.18));
+    stroke: rgb(var(--pal-4aeff7) / 0.55);
+    filter: drop-shadow(0 0 10px rgb(var(--pal-4aeff7) / 0.18));
   }
 
   .slab-bevel {
-    stroke: rgba(232, 236, 241, 0.14);
+    stroke: rgb(var(--pal-e8ecf1) / 0.14);
     stroke-width: 1;
   }
 
   .slab-bevel.left {
-    stroke: rgba(232, 236, 241, 0.06);
+    stroke: rgb(var(--pal-e8ecf1) / 0.06);
   }
 
   /* the tremor — one short shudder as the crack lands */
@@ -633,7 +634,7 @@
   }
 
   .rune-carve {
-    fill: rgba(232, 236, 241, 0.03);
+    fill: rgb(var(--pal-e8ecf1) / 0.03);
     stroke: var(--line-strong);
     stroke-width: 1;
     opacity: 0.3;
@@ -668,12 +669,12 @@
 
   .rune-bad .rune-carve {
     stroke: var(--alert);
-    filter: drop-shadow(0 0 6px rgba(255, 77, 94, 0.5));
+    filter: drop-shadow(0 0 6px rgb(var(--pal-ff4d5e) / 0.5));
   }
 
   .rune-bad .rune-glyph {
     fill: var(--alert);
-    filter: drop-shadow(0 0 5px rgba(255, 77, 94, 0.5));
+    filter: drop-shadow(0 0 5px rgb(var(--pal-ff4d5e) / 0.5));
   }
 
   /* the crack — the fissure draws itself down the slab, then the red
@@ -681,7 +682,7 @@
      delete; the stone records the correction. */
   .crack {
     fill: none;
-    stroke: #020304;
+    stroke: rgb(var(--pal-020304));
     stroke-width: 3.4;
     stroke-linejoin: round;
     stroke-dasharray: 100;
@@ -699,7 +700,7 @@
     animation:
       crack-draw 0.8s cubic-bezier(0.5, 0, 0.6, 1) 0.55s forwards,
       bleed-pulse 2.6s ease-in-out 1.6s infinite;
-    filter: drop-shadow(0 0 5px rgba(255, 77, 94, 0.6));
+    filter: drop-shadow(0 0 5px rgb(var(--pal-ff4d5e) / 0.6));
   }
 
   @keyframes crack-draw {
@@ -765,7 +766,7 @@
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: rgba(13, 21, 32, 0.45);
+    background: rgb(var(--pal-0d1520) / 0.45);
     animation: check-in 0.5s ease both;
     animation-delay: calc(var(--row-i, 0) * 140ms + 200ms);
   }
@@ -781,7 +782,7 @@
 
   .check-row.row-bad {
     border-left: 3px solid var(--alert);
-    background: rgba(40, 12, 18, 0.35);
+    background: rgb(var(--pal-280c12) / 0.35);
   }
 
   .check-pip {
@@ -797,13 +798,13 @@
 
   .row-ok .check-pip {
     color: var(--intel);
-    border: 1px solid rgba(61, 240, 138, 0.5);
+    border: 1px solid rgb(var(--pal-3df08a) / 0.5);
     background: var(--intel-dim);
   }
 
   .row-bad .check-pip {
-    color: var(--alert);
-    border: 1px solid rgba(255, 77, 94, 0.5);
+    color: color-mix(in oklch, var(--alert) 85%, var(--ink));
+    border: 1px solid rgb(var(--pal-ff4d5e) / 0.5);
     background: var(--alert-dim);
   }
 
@@ -942,8 +943,8 @@
   }
 
   .hash-value.sig {
-    color: var(--noorix);
-    background: rgba(168, 85, 247, 0.1);
+    color: color-mix(in oklch, var(--noorix-ink) 95%, var(--ink));
+    background: rgb(var(--pal-a855f7) / 0.1);
   }
 
   .sig-by {
@@ -1029,7 +1030,7 @@
     letter-spacing: 0.1em;
     color: var(--proof);
     text-decoration: none;
-    border-bottom: 1px dashed rgba(74, 239, 247, 0.4);
+    border-bottom: 1px dashed rgb(var(--pal-4aeff7) / 0.4);
     padding-bottom: 2px;
     transition: color 0.2s ease;
   }
@@ -1097,7 +1098,7 @@
 
     .seal-stage,
     .hash-ledger {
-      border: 1px solid #888;
+      border: 1px solid rgb(var(--pal-888888));
       break-inside: avoid;
     }
 
@@ -1114,7 +1115,7 @@
     }
 
     .crack-bleed {
-      stroke: #888;
+      stroke: rgb(var(--pal-888888));
     }
   }
 </style>

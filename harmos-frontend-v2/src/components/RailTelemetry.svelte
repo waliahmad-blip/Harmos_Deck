@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // RailTelemetry — rail-bottom aggregate card (DEFENSE / PROTOCOL)
   // ─────────────────────────────────────────────────────────────────────
@@ -30,10 +31,10 @@
 
   let { side }: { side: "left" | "right" } = $props();
 
-  const META = {
-    left:  { title: "DEFENSE TELEMETRY", sub: "DEFENSE STACK · AGGREGATE", color: "#00e5ff", pid: "rail-defense" },
-    right: { title: "PROTOCOL TELEMETRY", sub: "PROTOCOL STACK · AGGREGATE", color: "#a855f7", pid: "rail-protocol" },
-  } as const;
+  const META = $derived({
+    left:  { title: "DEFENSE TELEMETRY", sub: "DEFENSE STACK · AGGREGATE", color: pal("00e5ff"), pid: "rail-defense" },
+    right: { title: "PROTOCOL TELEMETRY", sub: "PROTOCOL STACK · AGGREGATE", color: pal("a855f7"), pid: "rail-protocol" },
+  } as const);
   const meta = $derived(META[side]);
 
   /** Blueprint-consistent fallbacks — shown only when the gateway is

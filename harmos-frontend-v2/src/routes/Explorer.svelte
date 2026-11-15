@@ -235,7 +235,7 @@
   .explorer-head h1 { font-size: 28px; margin: 0; letter-spacing: 0.08em; color: var(--ink); }
   .explorer-head p { margin: 4px 0 0; font-size: 10px; letter-spacing: 0.2em; }
   .explorer-head .chip { margin-left: auto; }
-  .explorer-error { padding: 10px; color: var(--alert); border: 1px solid rgba(255,77,94,0.3); border-radius: 4px; background: rgba(255,77,94,0.05); }
+  .explorer-error { padding: 10px; color: color-mix(in oklch, var(--alert) 95%, var(--ink)); border: 1px solid rgb(var(--pal-ff4d5e) / 0.3); border-radius: 4px; background: rgb(var(--pal-ff4d5e) / 0.05); }
 
   .explorer-grid { display: grid; grid-template-columns: 1fr 380px; gap: 20px; }
   .receipts-col { min-width: 0; }
@@ -244,8 +244,8 @@
   .hud-table th { text-align: left; padding: 6px 10px; font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); border-bottom: 1px solid var(--line); }
   .hud-table td { padding: 6px 10px; border-bottom: 1px dashed var(--line-plain); color: var(--ink-dim); }
   .hud-table tbody tr { cursor: pointer; transition: background 0.15s var(--ease-out); }
-  .hud-table tbody tr:hover { background: rgba(122,160,210,0.04); }
-  .hud-table tbody tr.active { background: rgba(74,239,247,0.06); }
+  .hud-table tbody tr:hover { background: rgb(var(--pal-7aa0d2) / 0.04); }
+  .hud-table tbody tr.active { background: rgb(var(--pal-4aeff7) / 0.06); }
   .hud-table .num { text-align: right; font-variant-numeric: tabular-nums; }
   .hud-table .pos { color: var(--intel); }
   .hud-table .neg { color: var(--amber); }
@@ -262,16 +262,16 @@
   .detail-grid .v.proof { color: var(--proof); }
   .proof-actions { display: flex; gap: 8px; margin-bottom: 12px; }
   .proof-result { padding: 8px 10px; font-size: 10px; letter-spacing: 0.06em; border: 1px solid var(--line-plain); border-radius: 3px; margin-bottom: 6px; }
-  .proof-result.ok { color: var(--intel); border-color: rgba(61,240,138,0.3); background: rgba(61,240,138,0.04); }
-  .proof-result.fail { color: var(--alert); border-color: rgba(255,77,94,0.3); background: rgba(255,77,94,0.04); }
+  .proof-result.ok { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.3); background: rgb(var(--pal-3df08a) / 0.04); }
+  .proof-result.fail { color: color-mix(in oklch, var(--alert) 95%, var(--ink)); border-color: rgb(var(--pal-ff4d5e) / 0.3); background: rgb(var(--pal-ff4d5e) / 0.04); }
   .detail-empty { padding: 24px; text-align: center; }
 
   .dag-section { padding: 16px; }
   .dag-section .micro { margin-bottom: 10px; }
   .dag-canvas { position: relative; height: 160px; border: 1px solid var(--line-plain); border-radius: 4px; margin-top: 10px; overflow: hidden; }
-  .dag-canvas .dag-node { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--viz-4); box-shadow: 0 0 8px rgba(61,240,138,0.5); }
-  .dag-canvas .dag-node.root { background: var(--harmos); box-shadow: 0 0 14px rgba(0,229,255,0.7); width: 16px; height: 16px; }
-  .dag-canvas .dag-node.leaf { background: rgba(122,160,210,0.6); box-shadow: none; }
+  .dag-canvas .dag-node { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: var(--viz-4); box-shadow: 0 0 8px rgb(var(--pal-3df08a) / 0.5); }
+  .dag-canvas .dag-node.root { background: var(--harmos); box-shadow: 0 0 14px rgb(var(--pal-00e5ff) / 0.7); width: 16px; height: 16px; }
+  .dag-canvas .dag-node.leaf { background: rgb(var(--pal-7aa0d2) / 0.6); box-shadow: none; }
   .dag-note { position: absolute; bottom: 8px; left: 10px; font-size: 8px; }
 
   /* ── §2b LEDGER RIVER — timeline of real sealed receipts ─────────── */
@@ -287,7 +287,7 @@
   .lr-traveler {
     position: absolute; left: 50%; top: 0; width: 8px; height: 8px; border-radius: 50%;
     transform: translateX(-50%); background: var(--harmos);
-    box-shadow: 0 0 12px var(--harmos), 0 0 26px rgba(0,229,255,0.5);
+    box-shadow: 0 0 12px var(--harmos), 0 0 26px rgb(var(--pal-00e5ff) / 0.5);
     animation: lr-travel 5s linear infinite;
   }
   @keyframes lr-travel {
@@ -311,7 +311,7 @@
   .lr-ev.right::before { left: -14px; }
   .lr-ev::after {
     content: ""; position: absolute; top: 11px; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--proof); box-shadow: 0 0 8px rgba(74,239,247,0.7);
+    background: var(--proof); box-shadow: 0 0 8px rgb(var(--pal-4aeff7) / 0.7);
   }
   .lr-ev.left::after { right: -18px; }
   .lr-ev.right::after { left: -18px; }
@@ -322,14 +322,14 @@
     transition: border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
   }
   .lr-ev:hover .lr-card { border-color: var(--proof); transform: translateY(-1px); }
-  .lr-ev.lr-active .lr-card { border-color: var(--harmos); box-shadow: 0 0 0 1px rgba(0,229,255,0.25), 0 0 18px rgba(0,229,255,0.12); }
+  .lr-ev.lr-active .lr-card { border-color: var(--harmos); box-shadow: 0 0 0 1px rgb(var(--pal-00e5ff) / 0.25), 0 0 18px rgb(var(--pal-00e5ff) / 0.12); }
 
   .lr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .lr-chip { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; padding: 2px 7px; border-radius: 2px; }
-  .lr-verdict { color: var(--intel); border: 1px solid rgba(61,240,138,0.4); background: rgba(61,240,138,0.08); }
-  .lr-escrow, .lr-hold { color: var(--amber); border: 1px solid rgba(255,176,0,0.4); background: rgba(255,176,0,0.08); }
-  .lr-halted { color: var(--alert); border: 1px solid rgba(255,77,94,0.4); background: rgba(255,77,94,0.08); }
-  .lr-receipt { color: var(--proof); border: 1px solid rgba(74,239,247,0.4); background: rgba(74,239,247,0.08); }
+  .lr-verdict { color: var(--intel); border: 1px solid rgb(var(--pal-3df08a) / 0.4); background: rgb(var(--pal-3df08a) / 0.08); }
+  .lr-escrow, .lr-hold { color: var(--amber); border: 1px solid rgb(var(--pal-ffb000) / 0.4); background: rgb(var(--pal-ffb000) / 0.08); }
+  .lr-halted { color: color-mix(in oklch, var(--alert) 90%, var(--ink)); border: 1px solid rgb(var(--pal-ff4d5e) / 0.4); background: rgb(var(--pal-ff4d5e) / 0.08); }
+  .lr-receipt { color: var(--proof); border: 1px solid rgb(var(--pal-4aeff7) / 0.4); background: rgb(var(--pal-4aeff7) / 0.08); }
   .lr-time { font-size: 8px; color: var(--ink-faint); letter-spacing: 0.06em; }
   .lr-txt { font-size: 10px; color: var(--ink); overflow-wrap: anywhere; word-break: break-word; }
   .lr-sub { font-size: 8px; color: var(--ink-faint); letter-spacing: 0.06em; }

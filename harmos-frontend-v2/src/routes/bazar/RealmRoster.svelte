@@ -234,8 +234,8 @@
   }
   .mr-line {
     display: grid; grid-template-columns: 34px 1fr;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
-    background: rgba(255, 255, 255, 0.012);
+    border-bottom: 1px solid rgb(var(--pal-ffffff) / 0.045);
+    background: rgb(var(--pal-ffffff) / 0.012);
     animation: mr-called var(--silk-2) var(--silk-out) both;
     animation-delay: calc(var(--i) * 26ms);
   }
@@ -247,7 +247,7 @@
   .mr-margin {
     display: grid; place-items: center;
     border-right: 1px solid var(--bz-gold-faint);
-    background: rgba(255, 255, 255, 0.025);
+    background: rgb(var(--pal-ffffff) / 0.025);
   }
   .mr-tally { width: 16px; height: 20px; }
   .mr-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }

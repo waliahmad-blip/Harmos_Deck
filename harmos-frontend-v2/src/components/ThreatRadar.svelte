@@ -41,12 +41,12 @@
 
 <style>
   .threat-radar { width: 100%; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-  .sweep-stage { position: relative; width: 180px; height: 180px; margin: 0 auto; border-radius: 50%; border: 1px solid rgba(122,160,210,0.14); background: radial-gradient(circle, rgba(0,229,255,0.03) 0%, transparent 70%); }
-  .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; border: 1px dashed rgba(122,160,210,0.12); }
+  .sweep-stage { position: relative; width: 180px; height: 180px; margin: 0 auto; border-radius: 50%; border: 1px solid rgb(var(--pal-7aa0d2) / 0.14); background: radial-gradient(circle, rgb(var(--pal-00e5ff) / 0.03) 0%, transparent 70%); }
+  .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); border-radius: 50%; border: 1px dashed rgb(var(--pal-7aa0d2) / 0.12); }
   .r-1 { width: 33%; height: 33%; }
   .r-2 { width: 66%; height: 66%; }
-  .r-3 { width: 100%; height: 100%; border-style: solid; border-color: rgba(122,160,210,0.18); }
-  .axis { position: absolute; background: rgba(122,160,210,0.08); }
+  .r-3 { width: 100%; height: 100%; border-style: solid; border-color: rgb(var(--pal-7aa0d2) / 0.18); }
+  .axis { position: absolute; background: rgb(var(--pal-7aa0d2) / 0.08); }
   .a-x { left: 0; right: 0; top: 50%; height: 1px; }
   .a-y { top: 0; bottom: 0; left: 50%; width: 1px; }
 
@@ -55,7 +55,7 @@
   .blip.b-amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
   .blip.b-alert { background: var(--alert); box-shadow: 0 0 8px var(--alert); }
 
-  .sweep-wedge { position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 320deg, rgba(0,229,255,0.18) 360deg); animation: radar-sweep 3s linear infinite; }
+  .sweep-wedge { position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 320deg, rgb(var(--pal-00e5ff) / 0.18) 360deg); animation: radar-sweep 3s linear infinite; }
   @keyframes radar-sweep { to { transform: rotate(360deg); } }
   @keyframes blip-ping { 0%,100% { opacity: 0.6; transform: rotate(var(--a)) translateX(calc(var(--d) * 85px)) rotate(calc(var(--a) * -1)) scale(1); } 50% { opacity: 1; transform: rotate(var(--a)) translateX(calc(var(--d) * 85px)) rotate(calc(var(--a) * -1)) scale(1.25); } }
 

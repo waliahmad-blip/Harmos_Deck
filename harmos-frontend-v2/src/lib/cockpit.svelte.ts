@@ -53,7 +53,7 @@ export const MODULES: readonly ModuleDef[] = [
     hint: "The phase strip shows the mission lifecycle: Initiation → Validation → Execution → Settlement.",
   },
   { id: "synod",    name: "SYNOD",    subtitle: "TRI-AGENT COUNCIL", rail: "right", color: "aegis",
-    brief: "Harmos (#00E5FF) + Noorix (#A855F7) + Aegis (#F59E0B). 2-of-3 quorum; Aegis holds unconditional veto.",
+    brief: "Harmos (rgb(var(--pal-00e5ff))) + Noorix (rgb(var(--pal-a855f7))) + Aegis (rgb(var(--pal-f59e0b))). 2-of-3 quorum; Aegis holds unconditional veto.",
     hint: "Live votes stream from /ws/synod. FOCUS opens deliberation transcripts and quorum simulation.",
   },
   { id: "chronicle", name: "CHRONICLE", subtitle: "MERKLE AUDIT TRAIL", rail: "right", color: "proof",
@@ -103,7 +103,6 @@ export const MODULE_MAP: Record<string, ModuleDef> = Object.fromEntries([
 export const cockpit = $state({
   focusedModule: null as string | null,
   activeDeck: null as string | null,
-  audioEnabled: false,
   isFullscreen: false,
   tourActive: false,
 });
@@ -114,10 +113,6 @@ export function focusModule(id: string | null) {
 
 export function setDeck(id: string | null) {
   cockpit.activeDeck = id;
-}
-
-export function toggleAudio() {
-  cockpit.audioEnabled = !cockpit.audioEnabled;
 }
 
 export function toggleFullscreen() {

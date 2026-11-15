@@ -1,0 +1,260 @@
+<script lang="ts">
+  // FRONTEND_POLISH_TASK.md phase 2 — the Merkle tree view (ledger D158 §5).
+  // Data: GET /v1/trees and /v1/trees/proof/{receipt_id} through the provenance
+  // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
+  // server's `verified` flag is shown only beside the browser's own result.
+  import { onMount } from "svelte";
+  import { badge, type Prov } from "../lib/provenance";
+  import { loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
+           type TreesPayload } from "../lib/trees";
+
+  type Tab = "day" | "checkpoint" | "registry";
+  type Walk = Awaited<ReturnType<typeof walkPath>>;
+
+  let tab = $state<Tab>("day");
+  let trees = $state<Prov<TreesPayload> | null>(null);
+  let proof = $state<Prov<ReceiptProof> | null>(null);
+  let walks = $state<{ day: Walk; checkpoint: Walk } | null>(null);
+  let receiptId = $state("");
+  let busy = $state(false);
+  let showAllLeaves = $state(false);
+  let announce = $state("");
+  let copied = $state<string | null>(null);
+  const LEAF_PREVIEW = 8;
+  const DRAW_LIMIT = 16;
+
+  async function refresh(epochDay?: number) {
+    busy = true;
+    trees = await loadTrees(epochDay);
+    proof = null; walks = null; busy = false;
+    announce = `Trees loaded, ${badge(trees)}.`;
+  }
+
+  async function verify() {
+    const id = receiptId.trim();
+    if (!id) return;
+    busy = true; walks = null;
+    proof = await loadProof(id);
+    const p = proof.value;
+    if (p) {
+      walks = {
+        day: await walkPath(p.leaf.digest, p.day.index, p.day.size, p.day.path, p.day.root),
+        checkpoint: await walkPath(p.checkpoint.leaf, p.checkpoint.index, p.checkpoint.size,
+                                   p.checkpoint.path, p.checkpoint.root),
+      };
+      tab = "day";
+      announce = walks.day.ok && walks.checkpoint.ok
+        ? `Verified in this browser: leaf to day root of ${p.day.size} leaves, then to the checkpoint root of ${p.checkpoint.size} days. ${p.anchor ? `Anchor ${p.anchor.status}.` : "Not anchored."}`
+        : `Verification failed: ${walks.day.reason ?? walks.checkpoint.reason}.`;
+    } else {
+      announce = `No proof: ${proof.reason}`;
+    }
+    busy = false;
+  }
+
+  async function copy(hash: string) {
+    try {
+      await navigator.clipboard.writeText(hash);
+      copied = hash; announce = "Hash copied.";
+      setTimeout(() => { if (copied === hash) copied = null; }, 1500);
+    } catch {
+      announce = "Copy was blocked by the browser; select the hash text instead.";
+    }
+  }
+
+  const t = $derived(trees?.value ?? null);
+  const active = $derived.by(() => {
+    if (!t) return null;
+    if (tab === "day") return { size: t.day.size, root: t.day.root, leaves: t.day.leaves.map((l) => l.digest) };
+    if (tab === "checkpoint") return { size: t.checkpoint.size, root: t.checkpoint.root, leaves: t.checkpoint.leaves.map((l) => l.leaf) };
+    return null;
+  });
+  // Ancestors of the proved leaf, for the highlight; only on the tree it belongs to.
+  const pathIndex = $derived(proof?.value && walks ? (tab === "day" ? proof.value.day.index : tab === "checkpoint" ? proof.value.checkpoint.index : -1) : -1);
+
+  interface Placed { node: ShapeNode; x: number; y: number; onPath: boolean }
+  const layout = $derived.by((): Placed[] => {
+    if (!active || active.size < 1 || active.size > DRAW_LIMIT) return [];
+    const root = shape(0, active.size);
+    const out: Placed[] = [];
+    const maxDepth = Math.ceil(Math.log2(Math.max(active.size, 1)));
+    const walk = (n: ShapeNode) => {
+      const x = ((n.lo + n.hi) / 2) / active.size * 100;
+      const y = 8 + (n.left ? n.depth : maxDepth) * (84 / Math.max(maxDepth, 1));
+      out.push({ node: n, x, y, onPath: pathIndex >= n.lo && pathIndex < n.hi });
+      if (n.left) walk(n.left);
+      if (n.right) walk(n.right);
+    };
+    walk(root);
+    return out;
+  });
+  const edges = $derived(layout.flatMap((p) => [p.node.left, p.node.right].filter(Boolean).map((c) => {
+    const child = layout.find((q) => q.node === c)!;
+    return { x1: p.x, y1: p.y, x2: child.x, y2: child.y, onPath: p.onPath && child.onPath };
+  })));
+  const svgLabel = $derived(active
+    ? `${tab === "day" ? "Day tree" : "Checkpoint log"} with ${active.size} leaves${active.root ? `, root ${active.root.slice(0, 16)}…` : ", empty"}.` +
+      (walks ? ` Audit path ${walks.day.ok && walks.checkpoint.ok ? "verified" : "failed"} in this browser.` : "")
+    : "");
+
+  onMount(() => { void refresh(); });
+</script>
+
+<section class="trees" aria-labelledby="trees-h">
+  <header class="tr-head">
+    <h1 id="trees-h" class="mono">THE TREES</h1>
+    {#if trees}
+      <span class="tr-badge mono" data-source={trees.source} title={trees.reason ?? ""}>{badge(trees)}</span>
+      <span class="tr-asof mono">as of {trees.asOf}</span>
+    {/if}
+  </header>
+  {#if trees?.source === "sample"}
+    <p class="tr-sample" role="note"><strong>SAMPLE.</strong> {trees.reason} Nothing below is a real receipt or a real root.</p>
+  {/if}
+
+  {#if t}
+    <p class="tr-wire mono">
+      Wire {t.wire.version} · {t.wire.hash} · leaf prefix 0x{t.wire.leaf_prefix_hex} · node prefix 0x{t.wire.node_prefix_hex}
+      · checkpoint domain “{t.wire.checkpoint_domain}” · {t.wire.frozen ? "frozen" : "not frozen"}
+    </p>
+    <p class="tr-v2">{t.wire.v2}</p>
+
+    <div class="tr-controls">
+      <label class="mono">epoch_day
+        <select onchange={(e) => refresh(Number((e.currentTarget as HTMLSelectElement).value))} disabled={busy}>
+          {#each [t.epoch_day, ...t.days_with_receipts.filter((d) => d !== t.epoch_day)] as d}
+            <option value={d} selected={d === t.epoch_day}>{d}</option>
+          {/each}
+        </select>
+      </label>
+      <form class="tr-verify" onsubmit={(e) => { e.preventDefault(); void verify(); }}>
+        <label class="mono" for="tr-rid">receipt id</label>
+        <input id="tr-rid" class="mono" bind:value={receiptId} placeholder={trees?.source === "sample" ? "SAMPLE-0003" : "a receipt id you hold"} autocomplete="off" />
+        <button type="submit" class="ctl mono" disabled={busy || !receiptId.trim()}>VERIFY</button>
+      </form>
+    </div>
+
+    <div class="tr-tabs" role="tablist" aria-label="Trees">
+      {#each [["day", "DAY TREE"], ["checkpoint", "CHECKPOINT LOG"], ["registry", "REGISTRY"]] as [k, label]}
+        <button role="tab" type="button" class="mono" aria-selected={tab === k} onclick={() => (tab = k as Tab)}>{label}</button>
+      {/each}
+    </div>
+
+    <div class="tr-panel" role="tabpanel">
+      {#if tab === "registry"}
+        <p class="tr-empty"><strong>Not available.</strong> {t.registry.reason}. Keys registered: {t.registry.keys_registered}.</p>
+      {:else if active}
+        <dl class="tr-facts mono">
+          <dt>size</dt><dd>{active.size} {tab === "day" ? "receipts" : "days"}</dd>
+          <dt>root</dt>
+          <dd>{#if active.root}<code>{active.root}</code> <button type="button" class="tr-copy" onclick={() => copy(active.root!)} aria-label="Copy root hash">{copied === active.root ? "COPIED" : "COPY"}</button>{:else}none — an empty tree has no root{/if}</dd>
+          {#if tab === "day"}<dt>proofs</dt><dd>inclusion only: a sorted-set commitment has no consistency proof (D149)</dd>{/if}
+          {#if tab === "day"}<dt>anchor</dt><dd>{t.day.anchor ? `${t.day.anchor.status}${t.day.anchor.block_height ? ` at block ${t.day.anchor.block_height}` : ", no block height yet"}` : "not anchored"}</dd>{/if}
+        </dl>
+
+        {#if active.size === 0}
+          <p class="tr-empty">{tab === "day" ? (t.day.reason ?? "No receipts on this day.") : (t.checkpoint.reason ?? "No day has receipts yet.")} Nothing is committed, so nothing is drawn.</p>
+        {:else if layout.length}
+          <svg class="tr-svg" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="tr-svg-desc">
+            <desc id="tr-svg-desc">{svgLabel}</desc>
+            <g aria-hidden="true">
+              {#each edges as e}
+                <line x1={e.x1} y1={e.y1} x2={e.x2} y2={e.y2} class:on={e.onPath && !!walks} />
+              {/each}
+              {#each layout as p, i}
+                <circle cx={p.x} cy={p.y} r={p.node.left ? 1.6 : 1.3} class:leaf={!p.node.left} class:on={p.onPath && !!walks}
+                        style="animation-delay: calc({i} * 30ms)" />
+              {/each}
+            </g>
+          </svg>
+        {:else}
+          <p class="tr-empty">{active.size} leaves: too many to draw legibly, so only the list and the proof walk are shown.</p>
+        {/if}
+
+        {#if active.leaves.length}
+          <ol class="tr-leaves mono" start="0">
+            {#each (showAllLeaves ? active.leaves : active.leaves.slice(0, LEAF_PREVIEW)) as h, i}
+              <li class:on={pathIndex === i}><code>{h}</code> <button type="button" class="tr-copy" onclick={() => copy(h)} aria-label={`Copy leaf ${i}`}>{copied === h ? "COPIED" : "COPY"}</button></li>
+            {/each}
+          </ol>
+          {#if active.leaves.length > LEAF_PREVIEW}
+            <button type="button" class="ctl mono" aria-expanded={showAllLeaves} onclick={() => (showAllLeaves = !showAllLeaves)}>
+              {showAllLeaves ? "COLLAPSE" : `SHOW ALL ${active.leaves.length}`}
+            </button>
+          {/if}
+          {#if tab === "day" && t.day.truncated}<p class="tr-empty">The list is truncated to the first {t.day.leaves.length}; the root covers all {t.day.size}.</p>{/if}
+        {/if}
+      {/if}
+    </div>
+
+    {#if proof}
+      <section class="tr-proof" aria-labelledby="tr-proof-h">
+        <h2 id="tr-proof-h" class="mono">PROOF WALK <span class="tr-badge mono" data-source={proof.source}>{badge(proof)}</span></h2>
+        {#if proof.value && walks}
+          {@const p = proof.value}
+          <ol class="tr-steps mono">
+            <li>leaf digest <code>{p.leaf.digest}</code> → leaf hash <code>{walks.day.steps[0]}</code></li>
+            <li class:ok={walks.day.ok} class:bad={!walks.day.ok}>day root of <strong>{p.day.size}</strong> receipts (epoch_day {p.epoch_day}), {p.day.path.length} siblings:
+              recomputed <code>{walks.day.computedRoot}</code> — {walks.day.ok ? "matches" : `FAILED: ${walks.day.reason}`}</li>
+            <li class:ok={walks.checkpoint.ok} class:bad={!walks.checkpoint.ok}>checkpoint root of <strong>{p.checkpoint.size}</strong> days, {p.checkpoint.path.length} siblings:
+              recomputed <code>{walks.checkpoint.computedRoot}</code> — {walks.checkpoint.ok ? "matches" : `FAILED: ${walks.checkpoint.reason}`}</li>
+            <li>anchor: {p.anchor ? `${p.anchor.status}${p.anchor.block_height ? `, Bitcoin block ${p.anchor.block_height}` : ", no block height yet"}` : "not anchored — no Bitcoin block height exists for this day"}</li>
+          </ol>
+          <p class="tr-note">Each size above is the committed tree's size; a path alone does not fix it. Server flags: day {p.day.verified ? "true" : "false"}, checkpoint {p.checkpoint.verified ? "true" : "false"}.</p>
+        {:else}
+          <p class="tr-empty">{proof.reason}</p>
+        {/if}
+      </section>
+    {/if}
+  {:else}
+    <p class="tr-empty" aria-busy="true">Loading the trees…</p>
+  {/if}
+  <p class="sr-only" role="status" aria-live="polite">{announce}</p>
+</section>
+
+<style>
+  .trees { max-width: 1100px; margin: 0 auto; padding: 24px 16px 64px; color: var(--ink); }
+  .tr-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  .tr-head h1 { font-size: 18px; letter-spacing: 0.18em; margin: 0; }
+  .tr-badge { font-size: 10px; letter-spacing: 0.12em; padding: 2px 8px; border-radius: 4px; border: 1px solid var(--line); }
+  .tr-badge[data-source="live"] { color: var(--intel); border-color: color-mix(in oklch, var(--intel) 50%, transparent); }
+  .tr-badge[data-source="sample"] { color: var(--amber); border-color: var(--amber); background: color-mix(in oklch, var(--amber) 12%, transparent); }
+  .tr-badge[data-source="unavailable"] { color: var(--ink-dim); }
+  .tr-asof { font-size: 11px; color: var(--ink-dim); }
+  .tr-sample { border: 1px solid var(--amber); padding: 8px 12px; border-radius: 6px; color: var(--ink); background: color-mix(in oklch, var(--amber) 10%, transparent); }
+  .tr-wire { font-size: 11px; color: var(--ink-dim); margin: 12px 0 2px; overflow-wrap: anywhere; }
+  .tr-v2 { font-size: 12px; color: var(--ink-dim); margin: 0 0 16px; }
+  .tr-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; margin-bottom: 12px; }
+  .tr-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--ink-dim); }
+  .tr-verify { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  .tr-verify input, .tr-controls select { background: var(--bg-raise); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; min-width: 14ch; }
+  .tr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); }
+  .tr-tabs button { background: none; border: 0; color: var(--ink-dim); padding: 8px 12px; cursor: pointer; font-size: 11px; letter-spacing: 0.12em; border-bottom: 2px solid transparent; }
+  .tr-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--proof); }
+  .tr-panel { padding: 16px 0; }
+  .tr-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 12px; margin: 0 0 12px; }
+  .tr-facts dt { color: var(--ink-dim); }
+  .tr-facts dd { margin: 0; overflow-wrap: anywhere; }
+  code { font-size: 11px; overflow-wrap: anywhere; }
+  .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+  .tr-svg { width: 100%; height: 220px; display: block; margin: 8px 0 16px; }
+  .tr-svg line { stroke: var(--line); stroke-width: 0.3; vector-effect: non-scaling-stroke; }
+  .tr-svg line.on { stroke: var(--proof); stroke-width: 2; animation: tr-path-glow var(--d-6) var(--ease-out) both; }
+  .tr-svg circle { fill: var(--ink-dim); animation: tr-leaf-in var(--d-3) var(--ease-out) both; }
+  .tr-svg circle.leaf { fill: var(--ink); }
+  .tr-svg circle.on { fill: var(--proof); }
+  @keyframes tr-leaf-in { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+  @keyframes tr-path-glow { from { opacity: 0.2; } to { opacity: 1; } }
+  .tr-leaves { list-style: decimal; padding-left: 4ch; font-size: 11px; display: grid; gap: 4px; }
+  .tr-leaves li.on code { color: var(--proof); }
+  .tr-proof { border-top: 1px solid var(--line); padding-top: 16px; }
+  .tr-proof h2 { font-size: 13px; letter-spacing: 0.16em; display: flex; gap: 8px; align-items: center; }
+  .tr-steps { display: grid; gap: 8px; font-size: 12px; padding-left: 3ch; }
+  .tr-steps .ok { color: var(--intel); }
+  .tr-steps .bad { color: var(--alert); }
+  .tr-note, .tr-empty { font-size: 12px; color: var(--ink-dim); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    .tr-svg circle, .tr-svg line.on { animation: none; }
+  }
+</style>

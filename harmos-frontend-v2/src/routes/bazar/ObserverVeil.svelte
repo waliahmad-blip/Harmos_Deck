@@ -82,7 +82,7 @@
     border: 1px solid var(--bz-gold-line);
     border-radius: 6px;
     background:
-      linear-gradient(180deg, var(--bz-gold-faint), rgba(255, 255, 255, 0.02));
+      linear-gradient(180deg, var(--bz-gold-faint), rgb(var(--pal-ffffff) / 0.02));
     overflow: hidden; margin: 14px 0;
     box-shadow: var(--bz-shadow-1);
   }
@@ -131,7 +131,7 @@
   .ov-foot {
     display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
     margin-top: 16px; padding-top: 14px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.18);
+    border-top: 1px dashed rgb(var(--pal-ffffff) / 0.18);
   }
   .ov-honest { font-size: 10px; color: var(--dim); line-height: 1.55; flex: 1; min-width: 220px; }
 
@@ -141,9 +141,9 @@
     pointer-events: none;
     background:
       repeating-linear-gradient(90deg,
-        rgba(255, 255, 255, 0.06) 0 6px,
-        rgba(255, 255, 255, 0.025) 6px 12px),
-      rgba(0, 0, 0, 0.72);
+        rgb(var(--pal-ffffff) / 0.06) 0 6px,
+        rgb(var(--pal-ffffff) / 0.025) 6px 12px),
+      rgb(var(--pal-000000) / 0.72);
     backdrop-filter: blur(1.5px);
   }
   .ov-veil.left {

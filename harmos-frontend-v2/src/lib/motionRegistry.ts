@@ -38,6 +38,11 @@ export type MotionPurpose =
 export interface MotionEntry {
   /** Unique. Never reused. */
   readonly id: string;
+  /** What kind of motion this is. findOverAnimatedScreens() reads this to
+   *  enforce the one-emphasis-per-view ceiling. Added 2026-11-15: before
+   *  that the function compared `purpose`, a sentence, against "emphasis",
+   *  so it could never fire. */
+  readonly kind: MotionPurpose;
   /** The @keyframes name emitted in CSS. Never duplicated. */
   readonly keyframes: string;
   /** One sentence. "Looks good" is rejected at review. */
@@ -60,6 +65,7 @@ export interface MotionEntry {
 export const SHELL_MOTION: readonly MotionEntry[] = [
   {
     id: "shell.entry.hud",
+    kind: "entry",
     keyframes: "hud-in",
     purpose: "A panel becomes available on first paint.",
     rationale:
@@ -70,6 +76,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.entry.row",
+    kind: "entry",
     keyframes: "row-in",
     purpose: "A list row arrives as data streams in.",
     rationale:
@@ -80,6 +87,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.entry.token",
+    kind: "entry",
     keyframes: "tok-in",
     purpose: "A single value token, such as a hash fragment, resolves.",
     rationale:
@@ -90,6 +98,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.entry.wipe",
+    kind: "entry",
     keyframes: "wipe-in",
     purpose: "A region is revealed left to right.",
     rationale:
@@ -100,6 +109,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.entry.flip",
+    kind: "entry",
     keyframes: "flip-in",
     purpose: "A card is replaced by its detail view.",
     rationale:
@@ -110,6 +120,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.ambient.breathe",
+    kind: "ambient",
     keyframes: "breathe",
     purpose: "A live element signals that it is still updating.",
     rationale:
@@ -120,6 +131,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.ambient.pulse",
+    kind: "ambient",
     keyframes: "pulse-glow",
     purpose: "An element is awaiting input.",
     rationale:
@@ -130,6 +142,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.state.settle",
+    kind: "state-change",
     keyframes: "settle",
     purpose: "A value stops changing and becomes final.",
     rationale:
@@ -140,6 +153,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.progress.sweep",
+    kind: "progress",
     keyframes: "sweep-down",
     purpose: "A scan is in progress over a bounded region.",
     rationale:
@@ -150,6 +164,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.progress.charge",
+    kind: "progress",
     keyframes: "charge",
     purpose: "A determinate operation advances.",
     rationale: "Mirrors real progress; ends when the operation ends.",
@@ -159,6 +174,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.emphasis.shimmer",
+    kind: "emphasis",
     keyframes: "shimmer-x",
     purpose: "A newly arrived value draws the eye once.",
     rationale:
@@ -169,6 +185,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "shell.error.bracket",
+    kind: "error",
     keyframes: "bracket-flash",
     purpose: "A field failed validation.",
     rationale:
@@ -186,6 +203,7 @@ export const SHELL_MOTION: readonly MotionEntry[] = [
 export const PRIMITIVE_MOTION: readonly MotionEntry[] = [
   {
     id: "primitive.spin",
+    kind: "progress",
     keyframes: "spin",
     purpose: "An indeterminate operation is running.",
     rationale: "The only honest motion for 'we do not know how long'.",
@@ -195,6 +213,7 @@ export const PRIMITIVE_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "primitive.blink",
+    kind: "ambient",
     keyframes: "blink-in",
     purpose: "A terminal cursor is active.",
     rationale: "Universal affordance; no screen should invent its own.",
@@ -204,6 +223,7 @@ export const PRIMITIVE_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "primitive.drift",
+    kind: "ambient",
     keyframes: "drift-y",
     purpose: "A background element is alive but idle.",
     rationale:
@@ -299,6 +319,7 @@ export const KNOWN_COLLISIONS: readonly {
 export const SCREEN_MOTION: readonly MotionEntry[] = [
   {
     id: "ask.verdict.stamp",
+    kind: "emphasis",
     keyframes: "verdict-stamp-press",
     purpose: "The verdict is applied to the receipt.",
     rationale:
@@ -309,6 +330,7 @@ export const SCREEN_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "ask.evidence.drawer",
+    kind: "entry",
     keyframes: "evidence-drawer-slide",
     purpose: "The evidence panel opens beside the verdict.",
     rationale:
@@ -319,6 +341,7 @@ export const SCREEN_MOTION: readonly MotionEntry[] = [
   },
   {
     id: "verify.state.anchor",
+    kind: "state-change",
     keyframes: "anchor-confirm-seal",
     purpose: "A receipt transitions from signed-not-anchored to anchored.",
     rationale:
@@ -330,25 +353,145 @@ export const SCREEN_MOTION: readonly MotionEntry[] = [
 ];
 
 /**
+ * Phase-1 platform polish (src/lib/polish.css, src/lib/viewTransitions.ts).
+ * FRONTEND_POLISH_TASK.md §4. Added 2026-11-15.
+ *
+ * Duration and easing values are app.css :root tokens (--dur-*, --ease-*).
+ * Founder ruling 2026-11-15: app.css :root is the binding token layer, and
+ * THEME_CONTRACT.md §9 records that ruling. The --d-* and --ease-in-out
+ * names in the entries above were undefined until 2026-11-15. app.css now
+ * defines them (THEME_CONTRACT §9.4).
+ *
+ * Every entry below is disabled, not slowed, under prefers-reduced-motion.
+ * Every entry animates transform and/or opacity only.
+ */
+export const POLISH_MOTION: readonly MotionEntry[] = [
+  {
+    id: "polish.ambient.mesh",
+    kind: "ambient",
+    keyframes: "pl-mesh-drift",
+    purpose: "The shell backdrop drifts below conscious attention.",
+    rationale:
+      "A flat fill reads as an empty page; a transform-only drift at 90s and 110s adds depth with no repaint and no competition with text.",
+    usedOn: ["polish.css (.pl-mesh, opt-in, not mounted)"],
+    duration: "90s (::before), 110s (::after)",
+    easing: "--ease-beat",
+  },
+  {
+    id: "polish.entry.reveal",
+    kind: "entry",
+    keyframes: "pl-reveal-rise",
+    purpose: "A block fades up as it scrolls into view.",
+    rationale:
+      "Scroll-linked, so the reader's own scroll drives it and it stops when they stop; nothing animates on its own clock.",
+    usedOn: ["polish.css (.pl-reveal, opt-in)"],
+    duration: "scroll-linked (animation-timeline: view())",
+    easing: "linear",
+  },
+  {
+    id: "polish.exit.route",
+    kind: "exit",
+    keyframes: "pl-route-out",
+    purpose: "The outgoing route fades as navigation begins.",
+    rationale:
+      "Without a cue, a route swap replaces the whole screen in one frame and the reader cannot tell navigation from a reload.",
+    usedOn: ["viewTransitions.ts (every route change)"],
+    duration: "--dur-fast",
+    easing: "--ease-out",
+  },
+  {
+    id: "polish.entry.route",
+    kind: "entry",
+    keyframes: "pl-route-in",
+    purpose: "The incoming route fades in after navigation.",
+    rationale:
+      "Pairs with polish.exit.route; the slightly longer entry lets the new screen settle before the reader's eye lands on it.",
+    usedOn: ["viewTransitions.ts (every route change)"],
+    duration: "--dur-base",
+    easing: "--ease-out",
+  },
+];
+
+/**
+ * Proof screens (ledger D158 §5, §7). Added 2026-11-15; no existing entry changed.
+ * Every one is disabled under prefers-reduced-motion by the component CSS.
+ */
+export const PROOF_MOTION: readonly MotionEntry[] = [
+  {
+    id: "trees.entry.leaf",
+    kind: "entry",
+    keyframes: "tr-leaf-in",
+    purpose: "A leaf node settles into place when a tree is drawn.",
+    rationale:
+      "Leaves arriving in index order show the reader that position is the leaf's identity in the tree, which the proof walk depends on.",
+    usedOn: ["trees/TreesView"],
+    duration: "--d-3",
+    easing: "--ease-out",
+  },
+  {
+    id: "trees.emphasis.path",
+    kind: "emphasis",
+    keyframes: "tr-path-glow",
+    purpose: "The audit path lights from the leaf up to the root on verify.",
+    rationale:
+      "The path is the explanation: lighting each step in order shows which siblings were hashed to reach the root the reader is checking.",
+    usedOn: ["trees/TreesView"],
+    duration: "--d-6",
+    easing: "--ease-out",
+  },
+  {
+    id: "boot.entry.movement",
+    kind: "entry",
+    keyframes: "bt-move-in",
+    purpose: "Each movement's text rises in when the reader advances.",
+    rationale:
+      "A short rise marks the boundary between movements, so a reader who advances can tell a new idea has started.",
+    usedOn: ["boot/BootSequence"],
+    duration: "--d-5",
+    easing: "--ease-out",
+  },
+  {
+    id: "proof.state.value",
+    kind: "state-change",
+    keyframes: "pf-value-settle",
+    purpose: "A proof value fades in when the backend answers.",
+    rationale:
+      "Marks the moment a value turns from pending to measured, so the reader can see which values arrived live on this load.",
+    usedOn: ["boot/ProofPanel"],
+    duration: "--d-4",
+    easing: "--ease-out",
+  },
+];
+
+/**
  * The complete registry.
  */
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SHELL_MOTION,
   ...PRIMITIVE_MOTION,
   ...SCREEN_MOTION,
+  ...POLISH_MOTION,
+  ...PROOF_MOTION,
 ];
 
 /**
- * Returns every violation of the uniqueness rule. Empty means clean.
+ * Returns every violation of the registry rules. Empty means clean.
  *
- * This is the function a scan would call. It is written so the scan cannot
- * disagree with the registry about what the rule is.
+ * This is the function the scan calls (scripts/motion-registry-check.mjs,
+ * the last step of `npm run check`). It is written so the scan cannot
+ * disagree with the registry about what the rule is. It includes the
+ * emphasis ceiling from findOverAnimatedScreens(); before 2026-11-15 it did
+ * not, and nothing called either function.
+ *
+ * `entries` defaults to the real registry; a test passes a fixture.
  */
-export function findRegistryViolations(): string[] {
+export function findRegistryViolations(
+  entries: readonly MotionEntry[] = MOTION_REGISTRY,
+): string[] {
   const problems: string[] = [];
 
   const byId = new Map<string, number>();
-  for (const entry of MOTION_REGISTRY) {
+  for (const entry of entries) {
     byId.set(entry.id, (byId.get(entry.id) ?? 0) + 1);
   }
   for (const [id, count] of byId) {
@@ -358,7 +501,7 @@ export function findRegistryViolations(): string[] {
   }
 
   const byKeyframes = new Map<string, string[]>();
-  for (const entry of MOTION_REGISTRY) {
+  for (const entry of entries) {
     const list = byKeyframes.get(entry.keyframes) ?? [];
     list.push(entry.id);
     byKeyframes.set(entry.keyframes, list);
@@ -370,7 +513,7 @@ export function findRegistryViolations(): string[] {
   }
 
   const collisionNames = new Set(KNOWN_COLLISIONS.map((c) => c.keyframes));
-  for (const entry of MOTION_REGISTRY) {
+  for (const entry of entries) {
     const base = entry.keyframes.split(" ")[0];
     if (collisionNames.has(base)) {
       problems.push(
@@ -380,7 +523,7 @@ export function findRegistryViolations(): string[] {
     }
   }
 
-  for (const entry of MOTION_REGISTRY) {
+  for (const entry of entries) {
     if (entry.usedOn.length === 0) {
       problems.push(`entry ${entry.id} lists no screen in usedOn`);
     }
@@ -393,6 +536,8 @@ export function findRegistryViolations(): string[] {
       );
     }
   }
+
+  problems.push(...findOverAnimatedScreens(entries));
 
   return problems;
 }
@@ -407,10 +552,12 @@ export function findRegistryViolations(): string[] {
  * The real constraint: at most ONE emphasis or celebration animation per view,
  * because two things competing for attention means neither wins.
  */
-export function findOverAnimatedScreens(): string[] {
+export function findOverAnimatedScreens(
+  entries: readonly MotionEntry[] = MOTION_REGISTRY,
+): string[] {
   const count = new Map<string, number>();
-  for (const entry of MOTION_REGISTRY) {
-    if (entry.purpose !== "emphasis" && entry.purpose !== "celebration") {
+  for (const entry of entries) {
+    if (entry.kind !== "emphasis" && entry.kind !== "celebration") {
       continue;
     }
     for (const screen of entry.usedOn) {

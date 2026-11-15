@@ -280,7 +280,7 @@
 <style>
   .cp-backdrop {
     position: fixed; inset: 0; z-index: 105;
-    background: rgba(5, 7, 12, 0.5);
+    background: rgb(var(--pal-05070c) / 0.5);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
   }
@@ -326,15 +326,15 @@
     font-family: var(--font-body); font-size: 13px;
     transition: background 0.12s var(--ease-out);
   }
-  .cp-item.selected { background: rgba(74, 239, 247, 0.08); }
+  .cp-item.selected { background: rgb(var(--pal-4aeff7) / 0.08); }
   .cp-item.selected .cp-label { color: var(--proof); }
   .cp-kind {
     font-size: 8px; letter-spacing: 0.14em; color: var(--ink-faint);
-    border: 1px solid rgba(122, 160, 210, 0.22); border-radius: var(--r-xs);
+    border: 1px solid rgb(var(--pal-7aa0d2) / 0.22); border-radius: var(--r-xs);
     padding: 1px 6px; flex-shrink: 0;
   }
-  .cp-item[data-kind="module"] .cp-kind { color: var(--intel); border-color: rgba(61, 240, 138, 0.35); }
-  .cp-item[data-kind="receipt"] .cp-kind { color: var(--proof); border-color: rgba(74, 239, 247, 0.35); }
+  .cp-item[data-kind="module"] .cp-kind { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.35); }
+  .cp-item[data-kind="receipt"] .cp-kind { color: var(--proof); border-color: rgb(var(--pal-4aeff7) / 0.35); }
   .cp-label { flex: 0 1 auto; letter-spacing: 0.04em; }
   .cp-hint {
     margin-left: auto; font-size: 9px; color: var(--ink-faint);
@@ -355,7 +355,7 @@
   .cp-clear {
     font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em;
     color: var(--ink-faint); background: transparent;
-    border: 1px solid rgba(122, 160, 210, 0.22); border-radius: var(--r-xs);
+    border: 1px solid rgb(var(--pal-7aa0d2) / 0.22); border-radius: var(--r-xs);
     padding: 2px 8px; cursor: pointer;
     transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
   }

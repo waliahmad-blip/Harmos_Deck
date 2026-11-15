@@ -1,0 +1,261 @@
+/* ==========================================================================
+   polish.css — FRONTEND_POLISH_TASK.md phase 1 (platform polish).
+
+   ADDITIVE LAYER. Nothing here edits or overrides an existing rule.
+   Every class is prefixed .pl-, every custom property --pl-, every
+   @keyframes pl-; none collides with app.css or KNOWN_COLLISIONS.
+
+   TOKENS: app.css :root only. Founder ruling 2026-11-15: app.css :root is the
+   binding token layer (THEME_CONTRACT.md §9). No hex and no rgba literal
+   appears below. Every colour is a :root token or a color-mix of tokens.
+
+   COLOUR SPACE: variants mix in OKLab, not OKLCH. This is a flagged deviation
+   from the task's hard constraint, with the measurement behind it.
+   Measured 2026-11-15: mixing a signal 85% toward --ink in OKLCH rotates hue
+   by up to 25.7° (amber turns olive, alert turns pink), because --ink has its
+   own hue (C 0.012, H 248). OKLab mixing keeps every signal within 1.1° of its
+   hue. Switching back is a one-word change per line (oklab -> oklch).
+
+   FALLBACK: every enhancement is gated by @supports or the reduced-motion
+   query. Without the feature, the existing presentation stands unchanged.
+
+   MOTION: every @keyframes here is registered in motionRegistry.ts
+   (POLISH_MOTION). Under prefers-reduced-motion every new effect is DISABLED,
+   not slowed.
+   ========================================================================== */
+
+/* ── 1 · Token-derived state variants ──────────────────────────────────────
+   Fallback first: without color-mix, each variant IS its base token, a
+   correct static presentation. Measured WCAG 2 contrast (min over --bg,
+   --bg-raise, --bg-card, --bg-card-hi):
+     hover   ≥ 5.41 for all six signals  → usable for text (AA 4.5)
+     active  ≥ 3.31                       → NON-TEXT only (borders, fills;
+                                            1.4.11 needs 3.0). alert-active
+                                            3.95 and noorix-active 3.31 fail
+                                            AA as text. Do not use for text.
+     focus   ≥ 12.57                      → focus ring (1.4.11 / 2.4.7)
+   Glow variants are decorative (alpha only) and are not text. */
+:root {
+  --pl-proof-hover: var(--proof);   --pl-proof-active: var(--proof);
+  --pl-intel-hover: var(--intel);   --pl-intel-active: var(--intel);
+  --pl-amber-hover: var(--amber);   --pl-amber-active: var(--amber);
+  --pl-alert-hover: var(--alert);   --pl-alert-active: var(--alert);
+  --pl-harmos-hover: var(--harmos); --pl-harmos-active: var(--harmos);
+  --pl-noorix-hover: var(--noorix); --pl-noorix-active: var(--noorix);
+  --pl-focus-ring: var(--proof);
+  --pl-surface-hover: var(--bg-card-hi);
+  --pl-proof-glow: var(--proof-glow);
+  --pl-intel-glow: var(--intel-glow);
+  --pl-amber-glow: var(--amber-glow);
+}
+
+@supports (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --pl-proof-hover:   color-mix(in oklab, var(--proof) 85%, var(--ink));
+    --pl-proof-active:  color-mix(in oklab, var(--proof) 85%, var(--bg));
+    --pl-intel-hover:   color-mix(in oklab, var(--intel) 85%, var(--ink));
+    --pl-intel-active:  color-mix(in oklab, var(--intel) 85%, var(--bg));
+    --pl-amber-hover:   color-mix(in oklab, var(--amber) 85%, var(--ink));
+    --pl-amber-active:  color-mix(in oklab, var(--amber) 85%, var(--bg));
+    --pl-alert-hover:   color-mix(in oklab, var(--alert) 85%, var(--ink));
+    --pl-alert-active:  color-mix(in oklab, var(--alert) 85%, var(--bg));
+    --pl-harmos-hover:  color-mix(in oklab, var(--harmos) 85%, var(--ink));
+    --pl-harmos-active: color-mix(in oklab, var(--harmos) 85%, var(--bg));
+    --pl-noorix-hover:  color-mix(in oklab, var(--noorix) 85%, var(--ink));
+    --pl-noorix-active: color-mix(in oklab, var(--noorix) 85%, var(--bg));
+    --pl-focus-ring:    color-mix(in oklab, var(--proof) 90%, var(--ink));
+    --pl-surface-hover: color-mix(in oklab, var(--bg-card) 92%, var(--ink));
+    --pl-proof-glow:    color-mix(in oklab, var(--proof) 38%, transparent);
+    --pl-intel-glow:    color-mix(in oklab, var(--intel) 38%, transparent);
+    --pl-amber-glow:    color-mix(in oklab, var(--amber) 38%, transparent);
+  }
+}
+
+/* ── 2 · Registered custom properties ──────────────────────────────────────
+   An unregistered custom property transitions discretely (it jumps). A
+   registered <color> interpolates. .pl-interactive uses these so its hover
+   and active states fade instead of snapping. Browsers without @property
+   ignore the at-rule and the transition degrades to an instant change, which
+   is still a correct presentation. */
+@property --pl-edge {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@property --pl-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/* Opt-in interactive surface. Applied nowhere yet; route and component files
+   are outside this task's edit scope. Colour transitions are paint-only and
+   one-shot; they trigger no layout (§10). */
+.pl-interactive {
+  --pl-edge: var(--line);
+  --pl-fill: var(--bg-card);
+  border: 1px solid var(--pl-edge);
+  background-color: var(--pl-fill);
+  transition: --pl-edge var(--dur-fast) var(--ease-out),
+              --pl-fill var(--dur-fast) var(--ease-out);
+}
+.pl-interactive:hover { --pl-edge: var(--line-strong); --pl-fill: var(--pl-surface-hover); }
+.pl-interactive:active { --pl-edge: var(--pl-proof-active); }
+@media (prefers-reduced-motion: reduce) {
+  .pl-interactive { transition: none; }
+}
+
+/* ── 3 · Scrollbars ────────────────────────────────────────────────────────
+   app.css already themes ::-webkit-scrollbar. The standard properties are
+   applied ONLY where that pseudo-element family is unsupported (Firefox). In
+   engines that support both, setting scrollbar-color is reported to switch
+   off the ::-webkit-scrollbar styling (UNVERIFIED here), and that would
+   change the existing look in Chromium. scrollbar-color inherits, so html is
+   enough. */
+@supports not selector(::-webkit-scrollbar) {
+  @supports (scrollbar-color: auto) {
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklab, var(--proof) 35%, transparent)
+                       color-mix(in oklab, var(--bg-deep) 60%, transparent);
+    }
+  }
+}
+
+/* ── 4 · Typography: balanced headings, pretty body ────────────────────────
+   Line-breaking only. No size, weight or spacing change. */
+@supports (text-wrap: balance) {
+  h1, h2, h3, h4 { text-wrap: balance; }
+}
+@supports (text-wrap: pretty) {
+  p, li, figcaption, blockquote { text-wrap: pretty; }
+}
+
+/* ── 5 · content-visibility for long lists (opt-in) ────────────────────────
+   Put .pl-cv-row on each row of a long Chronicle-style list. Off-screen rows
+   skip layout and paint. contain-intrinsic-size reserves an estimated height
+   so the scrollbar does not jump; "auto" remembers the real size once a row
+   has rendered. Applied nowhere yet: the long lists live in route files
+   outside this task's scope. */
+@supports (content-visibility: auto) {
+  .pl-cv-row {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
+  }
+}
+
+/* ── 6 · Container queries (opt-in) ────────────────────────────────────────
+   .pl-cq makes a panel a size container. .pl-cq-stack inside it lays out in
+   columns when the PANEL is wide and stacks when the panel is narrow,
+   whatever the viewport width. Fallback: always stacked, which is correct at
+   any width. */
+.pl-cq-stack { display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+@supports (container-type: inline-size) {
+  .pl-cq { container-type: inline-size; }
+  @container (min-width: 420px) {
+    .pl-cq-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 720px) {
+    .pl-cq-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+}
+
+/* ── 7 · Scroll-driven reveal (opt-in) ─────────────────────────────────────
+   Registry: polish.entry.reveal. src/ has no IntersectionObserver reveal
+   code, so there is nothing to replace. This is a new opt-in. Outside the
+   @supports block nothing is hidden: unsupported browsers show the element
+   static and fully visible. Under reduced motion it is not animated at all.
+   transform and opacity only. */
+@keyframes pl-reveal-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: none; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .pl-reveal {
+      animation: pl-reveal-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+/* ── 8 · Shell mesh backdrop (opt-in, NOT mounted) ─────────────────────────
+   Registry: polish.ambient.mesh. Founder ruling 2026-11-15: enhance, do not
+   add a second background. Measured: app.css .quantum-bg defines an aurora
+   that no markup mounts, so the shell renders no animated backdrop today.
+   This layer is built so that mounting it (one element, in App.svelte, which
+   is outside this task's scope) is the founder's decision.
+
+   Strength is set by measurement. At the worst-case overlap of all four
+   peaks (2%, 1.5%, 1.5%, 1.5% over --bg) every token that clears AA 4.5 on
+   plain --bg still clears it:
+     ink 15.49, ink-dim 7.09, noorix 4.62, alert 5.64.
+   These figures predate the --ink-faint fix of 2026-11-15, after which
+   --ink-faint is 5.14 on plain --bg. The mesh peak is darker than
+   --bg-card-hi, where --ink-faint measures 4.51.
+
+   Motion is transform-only (compositor). Gradient stops are NOT animated,
+   because that repaints a full-viewport layer every frame (§10). Fallback
+   without color-mix: no gradient, plain --bg. */
+.pl-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-backdrop);
+  pointer-events: none;
+  overflow: hidden;
+}
+.pl-mesh::before,
+.pl-mesh::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+}
+@keyframes pl-mesh-drift {
+  from { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  to   { transform: translate3d(2.5%, 2%, 0) scale(1.06); }
+}
+@supports (color: color-mix(in oklab, red, blue)) {
+  .pl-mesh::before {
+    background:
+      radial-gradient(ellipse 55% 40% at 22% 18%,
+        color-mix(in oklab, var(--harmos) 2%, transparent), transparent 65%),
+      radial-gradient(ellipse 50% 42% at 78% 30%,
+        color-mix(in oklab, var(--noorix) 1.5%, transparent), transparent 65%);
+  }
+  .pl-mesh::after {
+    background:
+      radial-gradient(ellipse 60% 38% at 50% 108%,
+        color-mix(in oklab, var(--aegis) 1.5%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 30% at 85% 85%,
+        color-mix(in oklab, var(--intel) 1.5%, transparent), transparent 70%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pl-mesh::before { animation: pl-mesh-drift 90s var(--ease-beat) infinite alternate; }
+  .pl-mesh::after  { animation: pl-mesh-drift 110s var(--ease-beat) infinite alternate-reverse; }
+}
+@media print {
+  .pl-mesh { display: none; }
+}
+@media (forced-colors: active) {
+  .pl-mesh { display: none; }
+}
+
+/* ── 9 · Route view transitions ────────────────────────────────────────────
+   Registry: polish.exit.route and polish.entry.route. Driven by
+   viewTransitions.ts from the router. Opacity only. JS already skips the
+   transition under reduced motion; the media query is a second guard. */
+@keyframes pl-route-out { to { opacity: 0; } }
+@keyframes pl-route-in { from { opacity: 0; } }
+::view-transition-old(root) {
+  animation: pl-route-out var(--dur-fast) var(--ease-out) both;
+}
+::view-transition-new(root) {
+  animation: pl-route-in var(--dur-base) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none; }
+}

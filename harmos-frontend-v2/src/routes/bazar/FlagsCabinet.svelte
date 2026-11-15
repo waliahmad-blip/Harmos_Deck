@@ -143,16 +143,16 @@
     display: flex; flex-direction: column; gap: 6px;
     border: 1px solid var(--line); border-radius: 10px;
     background:
-      linear-gradient(180deg, rgba(0, 0, 0, 0.25), transparent 18%),
-      rgba(255, 255, 255, 0.01);
+      linear-gradient(180deg, rgb(var(--pal-000000) / 0.25), transparent 18%),
+      rgb(var(--pal-ffffff) / 0.01);
     padding: 10px;
-    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.4);
+    box-shadow: inset 0 6px 14px rgb(var(--pal-000000) / 0.4);
   }
   .fl-folder {
     position: relative;
     display: grid; grid-template-columns: 92px 170px 1fr 100px 100px 70px;
     gap: 10px; align-items: center; text-align: left;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.045), rgb(var(--pal-ffffff) / 0.015));
     border: 1px solid var(--line);
     border-radius: 4px 8px 8px 4px; padding: 11px 14px 11px 16px;
     cursor: pointer; font-family: inherit; color: var(--ink);
@@ -170,7 +170,7 @@
   .fl-folder:hover {
     transform: translateX(7px);
     border-color: color-mix(in srgb, var(--tab) 55%, transparent);
-    box-shadow: -6px 4px 14px rgba(0, 0, 0, 0.45);
+    box-shadow: -6px 4px 14px rgb(var(--pal-000000) / 0.45);
   }
   /* the spine tab, colored by severity */
   .fl-spinetab {

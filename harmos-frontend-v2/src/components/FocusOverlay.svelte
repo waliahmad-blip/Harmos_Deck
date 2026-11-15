@@ -384,7 +384,7 @@
     position: fixed;
     inset: 0;
     z-index: 60;
-    background: rgba(5, 7, 12, 0.4); /* start point — blur-in animates to 0.75 */
+    background: rgb(var(--pal-05070c) / 0.4); /* start point — blur-in animates to 0.75 */
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     cursor: pointer;
@@ -398,7 +398,7 @@
     max-height: 84vh;
     overflow-y: auto;
     background:
-      linear-gradient(160deg, rgba(18, 27, 40, 0.96), rgba(7, 11, 18, 0.99)) padding-box,
+      linear-gradient(160deg, rgb(var(--pal-121b28) / 0.96), rgb(var(--pal-070b12) / 0.99)) padding-box,
       var(--spectrum-soft) border-box;
   }
   .focus:focus-visible { outline: none; }
@@ -411,7 +411,7 @@
 
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 11px; }
-  .rows li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed rgba(122, 160, 210, 0.14); }
+  .rows li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed rgb(var(--pal-7aa0d2) / 0.14); }
   .k { color: var(--ink-faint); }
   .v { text-align: right; color: var(--ink-dim); }
   .v.intel { color: var(--intel); }
@@ -424,11 +424,11 @@
   .acts .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
 
   /* ── §3 Hold-to-arm (Phase 10) — dangerous writes need intent ─────── */
-  .acts .btn-ghost.danger { position: relative; overflow: hidden; border-color: rgba(255, 77, 94, 0.4); color: var(--alert); }
+  .acts .btn-ghost.danger { position: relative; overflow: hidden; border-color: rgb(var(--pal-ff4d5e) / 0.4); color: var(--alert); }
   .acts .btn-ghost.danger:hover { border-color: var(--alert); background: var(--alert-dim); }
   .hold-fill {
     position: absolute; left: 0; top: 0; bottom: 0;
-    background: rgba(255, 77, 94, 0.25);
+    background: rgb(var(--pal-ff4d5e) / 0.25);
     pointer-events: none;
     transition: width 0.03s linear;
   }
@@ -447,8 +447,8 @@
     border: 1px solid;
     animation: hud-in 0.3s var(--ease-out) both;
   }
-  .result.ok { color: var(--intel); border-color: rgba(61, 240, 138, 0.35); background: rgba(61, 240, 138, 0.05); }
-  .result.fail { color: var(--amber); border-color: rgba(255, 176, 0, 0.35); background: rgba(255, 176, 0, 0.05); }
+  .result.ok { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.35); background: rgb(var(--pal-3df08a) / 0.05); }
+  .result.fail { color: var(--amber); border-color: rgb(var(--pal-ffb000) / 0.35); background: rgb(var(--pal-ffb000) / 0.05); }
   .result .r-label { color: var(--ink-dim); letter-spacing: 0.1em; }
   .result .r-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .result .r-actions { display: flex; gap: 6px; }
@@ -459,7 +459,7 @@
     padding: 2px 8px;
     color: var(--ink-dim);
     background: transparent;
-    border: 1px solid rgba(122, 160, 210, 0.25);
+    border: 1px solid rgb(var(--pal-7aa0d2) / 0.25);
     border-radius: 2px;
     cursor: pointer;
     transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
@@ -475,7 +475,7 @@
     font-size: 9px;
     line-height: 1.5;
     color: var(--ink-dim);
-    background: rgba(5, 7, 12, 0.85);
+    background: rgb(var(--pal-05070c) / 0.85);
     border: 1px solid var(--line-plain);
     border-radius: 3px;
     white-space: pre-wrap;
@@ -502,13 +502,13 @@
     padding: 2px 8px;
     color: var(--ink);
     background: transparent;
-    border: 1px solid rgba(61, 240, 138, 0.3);
+    border: 1px solid rgb(var(--pal-3df08a) / 0.3);
     border-radius: 2px;
     cursor: pointer;
     transition: border-color 0.15s var(--ease-out), color 0.15s var(--ease-out);
   }
   .rlog-item:hover { border-color: var(--proof); color: var(--proof); }
-  .rlog-item.fail { color: var(--amber); border-color: rgba(255, 176, 0, 0.35); }
+  .rlog-item.fail { color: var(--amber); border-color: rgb(var(--pal-ffb000) / 0.35); }
   .rlog-item.fail:hover { border-color: var(--amber); color: var(--amber); }
 
   @media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }
@@ -520,8 +520,8 @@
   }
   @media print {
     .backdrop, .acts, .r-actions { display: none; }
-    .focus { position: static; transform: none; width: 100%; max-height: none; background: #fff; }
-    .result { border-color: #999; }
+    .focus { position: static; transform: none; width: 100%; max-height: none; background: rgb(var(--pal-ffffff)); }
+    .result { border-color: rgb(var(--pal-999999)); }
   }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════

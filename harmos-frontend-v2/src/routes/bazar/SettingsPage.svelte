@@ -180,7 +180,7 @@
   /* ── master line keys ────────────────────────────────────────────── */
   .sw-linekey {
     display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
+    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
     border-radius: 8px; padding: 9px 14px; cursor: pointer;
     color: var(--dim); font-family: inherit;
     font-size: 10px; letter-spacing: 1.6px; font-weight: 600;
@@ -189,7 +189,7 @@
   }
   .sw-linekey-on {
     border-color: var(--bz-gold-line); color: var(--bz-gold-ink);
-    background: rgba(255, 255, 255, 0.06);
+    background: rgb(var(--pal-ffffff) / 0.06);
   }
   .sw-linekey-slot {
     width: 14px; height: 5px; border-radius: 3px;
@@ -210,7 +210,7 @@
   }
   .sw-line {
     display: grid; grid-template-columns: 26px 1fr; align-items: stretch;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgb(var(--pal-ffffff) / 0.04);
     animation: sw-row var(--silk-3) var(--silk-out) both;
     animation-delay: calc(var(--i) * var(--silk-stagger));
   }
@@ -223,13 +223,13 @@
     align-self: center; justify-self: center;
     width: 12px; height: 12px; border-radius: 50%;
     border: 1.5px solid var(--bz-gold-ghost);
-    background: rgba(2, 4, 6, 0.7);
+    background: rgb(var(--pal-020406) / 0.7);
     transition: border-color var(--silk-2) var(--silk-out),
                 box-shadow var(--silk-2) var(--silk-out);
   }
   .sw-jack-live {
     border-color: var(--bz-gold);
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.35), inset 0 0 3px rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 8px rgb(var(--pal-ffffff) / 0.35), inset 0 0 3px rgb(var(--pal-ffffff) / 0.5);
   }
   .sw-linerow {
     display: flex; align-items: center; gap: 10px;
@@ -237,7 +237,7 @@
     font-family: inherit; padding: 11px 14px 11px 4px; text-align: left;
     color: var(--ink); font-size: 11.5px;
   }
-  .sw-linerow:hover { background: rgba(255, 255, 255, 0.03); }
+  .sw-linerow:hover { background: rgb(var(--pal-ffffff) / 0.03); }
   .sw-linelabel { flex: 1; }
   .sw-plugwrap {
     position: relative; width: 60px; height: 26px; flex: none;
@@ -247,7 +247,7 @@
     position: absolute; right: 0; top: 1px;
     width: 8px; height: 8px; border-radius: 2px;
     background: var(--bz-gold);
-    box-shadow: 0 0 6px rgba(255, 255, 255, 0.4);
+    box-shadow: 0 0 6px rgb(var(--pal-ffffff) / 0.4);
     transition: transform var(--silk-2) var(--silk-spring),
                 background var(--silk-2) var(--silk-out),
                 box-shadow var(--silk-2) var(--silk-out);
