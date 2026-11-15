@@ -3334,9 +3334,6 @@ DECISION ENTRY D151 (2026-11-13) — D83 FORM RESOLVED: REQUIRED SLH-DSA CO-SIGN
    semantics. This entry does not claim the second family is built.
 
 END OF APPENDIX I ADDENDUM — D151.
-================================================================================
-END OF LEDGER v1.7
-================================================================================
 =====================================================================
 2026-11-14 — LAPTOP DRAFT IMPORT, BUILDER GATE EVIDENCE, WIRE V2 ADOPTION
 =====================================================================
@@ -3752,3 +3749,378 @@ FINDING ENTRY F49 ADDENDUM (2026-11-15) — item 9, found by the independent ver
      other swallow fails the suite.
 10. Out of the same pass: docs/CBOM.json:157 still carries the status string
     "DECIDED, UNBUILT" that THREAT_MODEL.md no longer uses. Consumers not checked.
+
+================================================================
+APPEND — 2026-11-16. FOUNDER MEASUREMENTS AND WIRE V2 STATUS.
+D-numbers allocate from the ledger tail; do not assume. F-number
+likewise. Nothing in this block anchors anything or creates a tag.
+Source: docs/collab/WIRE_V2_RULINGS_PREPARED.md (2026-11-15 16:21)
+plus founder-executed measurements on harmos.db, 2026-11-16.
+================================================================
+
+DECISION ENTRY D159 (2026-11-16) — D-11 RESOLVED: V1 OBJECT HANDLING
+Measurement, harmos.db, founder-executed 2026-11-16:
+1. execution_receipts holds 16 rows: 14 with
+   canon_status='pre_genesis_non_canon' and 2 with canon_status='canon'.
+   The count at LED:21-22, marked UNVERIFIED, is now VERIFIED at 16.
+2. The 14 pre-genesis rows (2026-10-07 through 2026-10-29) carry an empty
+   key_fingerprint and pqc_signature_hex of 72 hex characters (36 bytes).
+   ML-DSA-87 signatures are 4,627 bytes. These rows are unsigned stubs,
+   not receipts.
+3. The 2 canon rows are rcpt_31c3023375884207 (2026-11-02T17:14:27Z) and
+   rcpt_f24d2464fee342f1 (2026-11-02T17:20:27Z). Both carry
+   key_fingerprint='1e4f07b9c5944dcf', pqc_signature_hex of 9,254 hex
+   characters (4,627 bytes), and an embedded public_key of 5,184 hex
+   characters (2,592 bytes). Both are genuine ML-DSA-87-signed objects,
+   signed by the genesis key.
+4. Both canon bodies record agent_id='genesis_agent',
+   tool_name='process_refund', verdict='HALTED', confidence_score=50,
+   reality_check_status='FAILED', with reasoning that confidence 50
+   breached the safety floor of 70 and the order does not exist in ERP
+   ground truth. They record refusals, not executions.
+5. The signed body of both canon rows omits format_version, log_id,
+   sig_ctx, epoch_day, salt, content_hash, registry_ref,
+   prev_receipt_hash and proof_descriptor. They do not conform to the
+   signed-body table at WIRE_FORMAT.md:191-212. They are legacy-JSON
+   receipts, not format_version = 1 objects.
+RULING (founder, 2026-11-16):
+6. Zero WIRE_FORMAT v1 objects exist. D-11's adopted rationale stands,
+   restated precisely: no object conforming to format_version 1 exists.
+7. v2 verifiers reject format_version = 1. No v1 verification path is
+   built, because no v1-format object exists to verify.
+8. The 14 stubs are excluded from the canonical log.
+9. The 2 legacy receipts are preserved unchanged as historical evidence
+   under the label 'legacy_json_signed' and are RE-ISSUED as v2 receipts
+   with the complete D-21 field set, SHA-512 widths, and the genesis key.
+   The original rows, signatures and JSON are not altered.
+10. D140 §7 is superseded in part. The sixteen rows exist as measured.
+    The clause "Version 1 must keep verifying" is WITHDRAWN, because no
+    v1-format object exists. The migration requirement stands.
+
+DECISION ENTRY D160 (2026-11-16) — D-12 RESOLVED: GENESIS CONFIRMATION
+Measurement, same session:
+1. genesis_epoch holds one row: epoch 0, fingerprint '1e4f07b9c5944dcf',
+   algorithm ML-DSA-87, public_key_hex 5,184 characters (2,592 bytes),
+   recorded_at 2026-11-02T16:05:25Z, receipts_at_genesis 14, note
+   "epoch 0: first real ML-DSA-87 signer; 14 pre-genesis receipts are
+   non-canonical".
+2. epoch_anchors holds 0 rows. anchor_proofs holds 0 rows. ask_receipts
+   holds 0 rows. Nothing has been anchored or published.
+3. The genesis key was recorded at 16:05:25Z, BEFORE both canon receipts
+   were signed at 17:14:27Z and 17:20:27Z. Both verify against the same
+   fingerprint.
+RULING (founder, 2026-11-16):
+4. Genesis uses format_version 2.
+5. The existing genesis key is RETAINED. It is the log's first signer,
+   already bound to two signed receipts. It is not regenerated.
+6. receipts_at_genesis = 14 is CORRECT and is NOT changed. The 14 stubs
+   precede genesis; the 2 canon receipts follow it. No correction to
+   this field is required or permitted.
+7. The genesis statement, log_id and the exclusion prose are published
+   at the freeze tag, derived with SHA-512 per D140.
+   log_id = SHA-512(LOG_ID_DOMAIN || canonical(genesis_statement)).
+   The LOG_ID_DOMAIN text is a drafting item, still open.
+8. The one-way door remains OPEN until the first anchor. This entry
+   anchors nothing.
+
+DECISION ENTRY D161 (2026-11-16) — RECENCY GOVERNS
+RULING (founder, 2026-11-16):
+1. Where any earlier ledger text or WIRE_FORMAT v1 clause conflicts with
+   D140, D149, D150, D151 or D153, the LATER entry governs. The current
+   adopted position is followed; superseded text is not mixed in.
+2. This expressly supersedes runbook 28.1 and WIRE_FORMAT §6.3
+   (retroactive revocation on compromise) in favour of D-8 as adopted:
+   ROTATED leaves past checkpoints VALID; COMPROMISED flags them and
+   never silently invalidates.
+3. D-8's remaining NEEDS are unaffected by this clause and stay open:
+   numeric status values, the unit of valid_from and revoked_at
+   (checkpoint position or registry size), and how FLAGGED is reported
+   alongside D-10's four verdicts.
+4. D95 is RESOLVED per D149 (LED:3284). D83 FORM is RESOLVED per D151
+   (LED:3309). Any document stating they remain founder-gated is stale.
+
+EXCLUSION STATEMENT — to be published with the genesis statement
+Fourteen receipt rows precede the genesis epoch
+(canon_status='pre_genesis_non_canon', 2026-10-07 through 2026-10-29).
+They carry no key fingerprint and a 36-byte signature field; they are
+unsigned stubs and were never cryptographic objects. Two further rows
+(canon_status='canon', 2026-11-02T17:14:27Z and 17:20:27Z) were signed
+AFTER the genesis epoch by the genesis key, in a legacy JSON form that
+predates this wire format; they lack format_version and the required
+signed-body fields. None of the sixteen is a leaf of the canonical log.
+The two legacy receipts are re-issued under format_version 2 with the
+full field set; their original rows and signatures are preserved
+unchanged as historical evidence. No claim is made that the sixteen were
+verified under this specification.
+
+FINDING ENTRY F51 (2026-11-16) — SCHEMA DIVERGENCE FORCING A v2 MIGRATION
+Measured from pragma table_info(execution_receipts), 2026-11-16:
+1. receipt_id is VARCHAR(64) and holds string identifiers of the form
+   'rcpt_<16 hex>'. WIRE_FORMAT.md:196 defines receipt_id as u64 with
+   value >= 15. The implementation and the specification disagree in
+   type, not merely in width.
+2. merkle_leaf_hash is VARCHAR(64) and holds 64 hex characters (32 bytes,
+   SHA-256 width) on all 16 rows, including both canon receipts. D140
+   mandates SHA-512, which is 128 hex characters.
+3. code_manifest_hash is VARCHAR(64), likewise 32 bytes.
+4. key_fingerprint is VARCHAR(64) but holds 16 hex characters. See F38.
+5. nonce is VARCHAR(64) and holds 24 hex characters (12 bytes).
+   WIRE_FORMAT v1 defines salt as bytes32. Different field, different
+   width.
+CONSEQUENCE: v2 requires column migrations, not only a specification
+edit. The migration is a separate authorised task. Nothing here alters
+the schema. Status: OPEN.
+
+FINDING ENTRY F52 (2026-11-16) — TWO DEFECTS IN THE LEGACY RECEIPT BODIES
+1. In full_receipt_json the field is named 'merkle_root' and its value
+   equals the merkle_leaf_hash column. The two canon receipts carry
+   DIFFERENT values despite sharing UTC day 2026-11-02. Each was treated
+   as its own single-leaf tree. No day tree spanning the day was built.
+   Consistent with epoch_anchors holding 0 rows.
+2. manifest_hash differs between the two canon receipts
+   (409ff192a5ee6d7b... and 40e5e15526cfda34...) although both were
+   produced by the same agent six minutes apart. Something variable is
+   inside the manifest preimage. Unexplained.
+3. Neither body declares a canonical encoding or a signature context
+   string. The signature covers an unspecified serialization, so
+   third-party verification is not reproducible from the object alone.
+Status: OPEN. These are observations, not rulings.
+
+FINDING ENTRY F53 (2026-11-16) — F38 CONFIRMED IN DATA, STILL OPEN
+F38 was recorded at LED:238 as a code defect: KeyFingerprint accepts only
+16 lowercase hex characters while an ML-DSA-87 public key hashes to 64.
+Measurement confirms it in the stored data: genesis_epoch.fingerprint and
+both canon rows' key_fingerprint are '1e4f07b9c5944dcf', 16 hex
+characters. Migration 0008 declares fingerprint String(16).
+D151 §4 fixes the v2 key ID as bytes64, SHA-512 of the raw public key,
+independent of the code fix. F38 REMAINS OPEN. Nothing in this append
+closes it. merkle.py is T3; any fix requires founder authorisation.
+
+MEASUREMENT RECORD — SLH-DSA PROVIDER
+1. Host OpenSSL is 3.0.13 (30 Jan 2024). SLH-DSA was introduced in
+   OpenSSL 3.5. `openssl list -signature-algorithms | grep -i slh`
+   returns empty. The absence reported as M2 in the prepared report is
+   confirmed at the system level, not only in the Python binding.
+2. cryptography 50.0.2 raises ImportError on
+   `from cryptography.hazmat.primitives.asymmetric import slh_dsa`.
+   M2 stands.
+3. Candidate examined WITHOUT installation: pqcrypto 1.0.0, wheel
+   pqcrypto-1.0.0-cp39-abi3-manylinux_2_34_x86_64.whl, 857,916 bytes.
+   sha512:
+   fa0072921e20914d3e448d26bd6eb57e9da0f6e9e5636bc1ca04ea38955e0eccd
+   098e866098886777275adb6800a5369aa0006e1d47cb5b19342ed276f4b6ad6ad6
+   Publisher: Backbone Technologies Ltd. Licence Apache-2.0. Classifier
+   "Development Status :: 4 - Beta". Rust bindings; a different lineage
+   from the earlier PQClean-based package of the same name.
+4. Inspection of the compiled extension shows SlhDsaSha2_256s present,
+   together with all twelve FIPS 205 parameter sets (SHA2 and SHAKE at
+   128/192/256, s and f) and Mldsa87. The strings 'context',
+   'hash_algorithm' and 'verify pk sig' appear, suggesting context is
+   exposed. NOT proven by execution.
+5. Status: CANDIDATE, NOT QUALIFIED. Not installed. Deterministic mode
+   unknown. KAT conformance untested. It is NOT the adopted provider.
+   D-13's provider pin remains open.
+
+MEASUREMENT RECORD — M1 TO M5 CARRIED FORWARD
+M1 ML-DSA-87 sign(b"x") twice under one throwaway key: both signatures
+   4,627 bytes, identical_twice False. sign(m, b"HARMOS-CHECKPOINT-v2")
+   accepted, 4,627 bytes. cryptography 50.0.2.
+M2 slh_dsa ImportError. Confirmed again 2026-11-16.
+M3 mldsa sign(self, data, context=None) and sign_mu(mu); no deterministic
+   or rnd parameter.
+M4 opentimestamps 0.5.0 file-hash ops: sha1 (20 B), ripemd160 (20 B),
+   sha256 (32 B). No SHA-512.
+M5 constant hex lengths as listed in the prepared report.
+NOTE: the prepared report's merkle.py and epoch.py line numbers are at
+git HEAD 8df0c1c. Commits f0c3c08, 39f605e, 3df2de1, b2ca8d8 and 3c678e4
+landed afterwards. merkle.py gained 40 lines including a 19-line
+insertion near line 246; epoch.py gained 14 lines near 567 adding
+log_inclusion_path. Every cited line must be re-verified before use.
+The merkle.py change replaces the two swallowing handlers _record and
+_record_time with a raised TelemetryError. That defect is FIXED.
+
+OPEN GAP — ALGORITHM-INTERNAL HASHES VERSUS D140
+D140 mandates SHA-512 for every HARMOS digest. SLH-DSA-SHA2-256s uses
+SHA-256 internally. These are different objects: D140 governs HARMOS
+digests (Merkle leaves and nodes, receipt digest, log_id, key_id); the
+hash inside a signature algorithm is part of that algorithm's
+definition. FIPS 205 defines no SHA-512 parameter set; the sets are SHA2
+and SHAKE at 128/192/256, each s and f. SHA2-256s is therefore the highest
+SHA2 level available and the choice is forced.
+The specification requires an explicit clause exempting
+algorithm-internal hashes from D140, on the same footing as the
+OpenTimestamps SHA-256 exemption in G-1. Without that clause a reader
+sees SHA-256 and concludes D140 is violated. Status: OPEN, drafting.
+
+WIRE V2 RULING STATUS — RECORDED, NOT DECIDED
+D153 (LED:3360-3364) adopted all 25 rulings by reference to
+LEDGER_ENTRIES_DRAFT.md. Per-ruling D-numbers are allocated by this
+append. Adoption exists; the six NEEDS below are NOT decided.
+PREPARED, 19: D-1, D-2, D-3, D-4, D-5, D-6, D-7, D-9, D-10, D-14, D-15,
+D-17, D-18, D-19, D-20, D-22, D-23, D-24, D-25.
+NEEDS, 6: D-8, D-11, D-12, D-13, D-16, D-21. D-11 and D-12 are resolved
+by this append; D-8, D-13, D-16 and D-21 remain open.
+Every PREPARED ruling carries residual work. None is clean. The six
+critical-path rulings named by D153 §2 are D-1, D-2, D-3, D-15, D-19 and
+D-24; all six have a prepared option and all six carry residuals:
+D-1 needs SLH-DSA context KAT; D-2 needs a deterministic-mode provider;
+D-3 needs G-2; D-15 needs G9 scope and a vector suite; D-19 and D-24 need
+G-4.
+Three adopted values differ from the DEC/ADD recommendations and the
+adopted values govern: D-7 proof depth 40, not 64. D-22 clock skew 2
+hours, not 24. D-23 custody server holds ML-DSA-87 and laptop holds
+SLH-DSA, not physically separate machines.
+
+SECTION 9 STATUS — 34 ITEMS
+READ-CLOSED, 6: items 1, 2, 3, 7, 11, 18. Evidence with file:line is in
+the prepared report and is recorded here by reference to it.
+PREPARED, 14: items 4, 5, 9, 13, 15, 16, 17, 22, 23, 24, 26, 28, 29, 31.
+NEEDS, 14: items 6, 8, 10, 12, 14, 19, 20, 21, 25, 27, 30, 32, 33, 34.
+Items 12, 14, 19, 20 and 21 are NEEDS because the read produced a
+CONFLICT or an ABSENCE, not because the reading is unfinished. All 19
+items with a READ component were read and quoted.
+Item 14 records three representations of epoch_day in v1:
+WIRE_FORMAT.md:226 u64; epoch.py:585 4-byte; anchor_epoch.py:88-92 a
+YYYYMMDD integer. D-4 fixes the origin only. The width is unruled.
+Item 19: v1 defines no wire encoding for consistency proofs.
+Items 20 and 21 depend on G-1.
+
+OPEN GAPS G-1 TO G-7 — ALL OPEN
+G-1 A 64-byte root cannot be an OpenTimestamps file digest. M4 measured
+    the installed library's file-hash ops as sha1, ripemd160 and sha256
+    only. Ruling required on the anchored value: SHA-256 of the 64-byte
+    root with an explicit exemption clause, or another construction.
+G-2 D-3's per-tree tags versus CHECKPOINT_DOMAIN. Also open: the tag
+    terminator (v1 uses NUL, D-3 says none), the entry byte encoding for
+    checkpoint and registry leaves, and whether the checkpoint leaf
+    gains the 0x00 prefix that v1 omitted.
+G-3 D-5 requires a contiguous checkpoint tree; D-23 records missed days
+    as visible gaps. GEN:58-59 and GEN:134-137 also conflict on whether
+    the genesis day tree is empty or admits the demo receipt.
+G-4 LIVE AUTHENTICATION BYPASS. D-19 as adopted does not close it. An
+    attacker who generates their own registry and keys can build a body
+    carrying their own registry_root, sign it with their own keys, and
+    bind it to the genuine public day_root, checkpoint_root and inclusion
+    paths. Steps 1-7 of DRAFT:79-85 pass against the attacker's roots.
+    Step 8 passes if the anchor commits to checkpoint_root, because
+    checkpoint_root does not cover the body. Two rulings are required:
+    (a) what value the Bitcoin anchor commits to, checkpoint_root or
+    checkpoint_digest; (b) how a verifier establishes the genuine
+    registry. WIRE_FORMAT §6.5 carried that mechanism; the v2 draft
+    dropped it. A negative vector is required in TV G5: "attacker
+    registry plus genuine anchored checkpoint_root".
+G-5 Receipt-level signature policy in v2 is unstated. Checkpoints are
+    dual-signed; v1 receipts carry one ML-DSA-87 signature. Adding
+    SLH-DSA costs 29,792 bytes per receipt.
+G-6 Seven v1 elements are not carried into the v2 draft: the error-code
+    table and exact verdict lines, canon_spec_digest binding, the
+    cosignature slot, the proof descriptor, prev_receipt_hash,
+    registry-head receipts, and the log audit. Each needs a keep, change
+    or drop ruling. The v2 error table is required for TV G8.
+G-7 Document drift. TEST_VECTORS:128 still says 24h against the adopted
+    2 hours. DECISIONS:157-166 still says depth 64 against the adopted
+    40. RULING and D-Number fields are blank. DRAFT:9 says v1 remains
+    normative for format_version 1 objects, which D-11 as resolved above
+    renders moot. The Current State block is stale. LEDGER_ENTRIES_DRAFT
+    still uses D<next> placeholders.
+
+CONFIRMATIONS STILL OWED BY THE FOUNDER — OPEN
+D-1 whether sig_ctx is carried and checked inside the signed body as in
+    v1 (WIRE_FORMAT.md:205, :500) or implied by format_version.
+D-3 tag terminator: NUL as in v1, or none as D-3 states.
+D-4 type and precision of close_timestamp_utc.
+D-7 whether the depth cap stays 40 or becomes 32, the figure a tree of
+    2^32 leaves can actually produce.
+D-10 confirm RCF:221-258 as the display mapping; define the UNKNOWN
+    trigger; give wire-format UNKNOWN a surface label distinct from
+    ASK's UNKNOWN (LED:1467-1470).
+D-14 the REORGED detection rule and its header source.
+D-17 whether v2 keeps the ASCII charsets at WIRE_FORMAT.md:108-109.
+D-18 whether the WIRE_FORMAT §8 unsigned envelope fields survive.
+D-20 which root prev_checkpoint_root holds, given the tree root includes
+    the current day's leaf.
+D-22 the verdict for a rejected timestamp, INVALID or UNKNOWN.
+D-25 confirm the intended effect that a forged second root also renders
+    the genuinely anchored checkpoint INVALID; and design the event
+    table, since models/anchors.py:74 places UniqueConstraint("epoch_day")
+    on epoch_anchors and cannot store a second root today.
+D-5 the display rule for an empty-day checkpoint. RCF:221-258 does not
+    cover it, and v1's stated concern was that an empty epoch would look
+    as though it anchored something.
+Also unresolved: three distinct objects share the word PENDING — D-14
+anchor PENDING, OpenTimestamps pending attestation, and D-23
+PENDING-COSIGN. Each needs a distinct label.
+Also unresolved: the empty-tree root carries no tag, so an empty day root
+and an empty registry root are equal bytes. No substitution path is
+identified, but TV G1 must include the case.
+Also unverified: LED-DRAFT:207-208 calls two hours "generous for NTP-level
+skew" without measurement; GEN:118-119 states YubiKey cannot hold either
+key, which is an external fact requiring vendor documentation.
+D-24's clarification: "offline verification caps at UNANCHORED" holds only
+when the anchor check is not performed. A verifier holding an upgraded
+.ots proof plus block headers can perform it without a network.
+
+DOCUMENT SYNC RECORDED
+1. HANDOFF.md:208-209 states D95 and D83 remain founder-gated. Both are
+   resolved per D149 and D151. The correction is a NEW dated bullet
+   citing those entries; the existing statement is not rewritten.
+2. HANDOFF.md:787 is a dated 2026-11-14 entry. It is not rewritten. Any
+   change of position is a new dated bullet.
+3. HANDOFF.md:777 attributes uvicorn ports 8001, 8003, 8005 and 8007 to
+   this project. Those belong to other projects' containers (AUD-02).
+4. THREAT_MODEL.md T14 states "14 legacy receipts plus receipt #15". The
+   measured count is 16: 14 stubs and 2 canon. T14 is corrected to 16 and
+   marked VERIFIED 2026-11-16 by founder measurement, not UNVERIFIED.
+5. THREAT_MODEL.md T11 states the daily anchoring job writes no row on an
+   empty day, marked TESTED. That is true of current code and the test
+   passes. The status stays TESTED with a dated note that D-5 supersedes
+   it at the v2 freeze, pending G-3. It is not marked NEEDS.
+6. Commit 3df2de1's subject names D158. No D158 entry exists in any .md
+   file. The number is RESERVED and the gap recorded. Its content is not
+   asserted from memory; it requires verification of the citations at
+   app.css:1409 and bazar-exchange.css:26 before any entry is written.
+7. PROJECT_STATUS_AUDIT.md rows corrected by measurement: consensus is
+   built, not dead; the presenter eval ran, rc=0, 1913s, 719 chunks; the
+   backend suite is 1691 passed, 0 failed, exit 0; all 38 battery scripts
+   are committed and 36 of 37 exit 0; api/app.py exposes only /health and
+   /ask; P0-01 has tests/test_p0_01_regression.py with 5 tests; 15 of 41
+   commits cite a battery, not 41; the merkle.py telemetry swallows are
+   fixed.
+8. alembic current is 0014 against head 0015. The schema is one revision
+   behind the code. No migration is run by this append.
+
+FREEZE STATUS — AGAINST TV:140-147
+1 Every group G1-G9 passes: NOT MET. No emit_vectors.py exists.
+  WIRE_FORMAT.md:602 forbids creating the freeze tag while any of
+  TV-05 to TV-25 is VECTOR-PENDING.
+2 Both languages agree on every vector: NOT MET. No TypeScript canonical
+  encoder exists. verifyProof.ts verifies SHA-256 Merkle paths only,
+  with DIGEST_BYTES = 32, while D140 mandates SHA-512.
+3 Every digest re-derived by a second independent tool: NOT MET. No v2
+  digest has been derived. The empty-tree root and canon_spec_digest are
+  derived at freeze, never hardcoded.
+4 A third party can re-run the suite without HARMOS internals: NOT MET.
+  No suite is published. D-16's fixed repo path is unruled.
+5 All 25 rulings recorded with ledger D-numbers: PARTIAL. Adoption by
+  reference exists; this append allocates the numbers; four rulings
+  remain NEEDS.
+6 All Section 9 READ items closed with file and line evidence: the READ
+  parts are closed and recorded; items 12, 14, 19, 20 and 21 remain
+  unresolved after reading.
+Other unmet gates: no qualified SLH-DSA provider; KATPLAN:251-267
+unticked; GEN:163-176 unticked; DRAFT §8 steps 2-4 not started, so no v2
+normative specification exists yet.
+THE FREEZE TAG IS NOT CREATED. Nothing in this append anchors a root.
+
+DEPENDENCY ORDER TO THE FREEZE
+remaining measurements -> G-4 -> G-1, G-2, G-3, G-5, G-6 -> the 14
+Section 9 NEEDS -> the residuals on the 19 PREPARED rulings -> the v2
+normative specification -> canon_spec_digest -> emit_vectors.py and the
+TypeScript canonical encoder -> the published suite -> second-tool
+re-derivation -> per-ruling ledger records -> document sync -> freeze tag.
+Phase 5, the first anchor, follows the freeze tag and not before.
+================================================================
+END OF APPEND
+================================================================
+END OF LEDGER v1.7
+================================================================
