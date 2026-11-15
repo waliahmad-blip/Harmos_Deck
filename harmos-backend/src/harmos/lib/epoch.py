@@ -44,6 +44,7 @@ __all__ = [
     "epoch_root",
     "epoch_root_bytes",
     "inclusion_path",
+    "log_inclusion_path",
     "leaf_hash",
     "node_hash",
     "normalise_digest",
@@ -565,6 +566,19 @@ def verify_consistency(
         )
     except Exception:  # noqa: BLE001 - returning False is the documented contract
         return False
+
+def log_inclusion_path(leaves: Iterable[str | bytes], index: int) -> list[str]:
+    """Inclusion path for the leaf at `index` of a log, in supplied order.
+
+    inclusion_path() is for the sorted-set day tree: it sorts the digests and
+    finds the one being proved. A checkpoint log is append-ordered by day, so
+    its path is taken at a position, not looked up by value. The path shape is
+    the same RFC 6962 split, so root_from_path and verify_inclusion check it.
+    """
+    ordered = _normalise_log(leaves)
+    _check_position(index, len(ordered))
+    return [node.hex() for node in _subtree_path(ordered, 0, len(ordered), index)]
+
 
 def checkpoint_leaf(epoch_day: int, day_root: str | bytes) -> str:
     """The leaf a checkpoint tree stores for one day, as lowercase hexadecimal.

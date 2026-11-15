@@ -2,7 +2,6 @@
 Harmos AI Sovereign Gateway Runner
 USPTO Patent #63/915,788
 """
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +20,10 @@ if __name__ == "__main__":
         cwd=BACKEND_DIR,
         check=True,
     )
-    port = int(os.environ.get("HARMOS_PORT", 8002))
-    host = os.environ.get("HARMOS_HOST", "127.0.0.1")
+    # One source of truth: the same Settings the app reads (ENV, HOST, PORT).
+    # 2026-11-15: this read HARMOS_PORT / HARMOS_HOST, which config.py ignores.
+    from harmos.config import settings
+    port = settings.PORT
+    host = settings.HOST
     print(f"Starting Harmos AI Sovereign Gateway on http://{host}:{port} ...")
     uvicorn.run("harmos.main:app", host=host, port=port, log_level="info", reload=False)

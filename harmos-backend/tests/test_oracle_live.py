@@ -14,8 +14,15 @@ backend_src = Path(__file__).resolve().parent.parent / "src"
 if str(backend_src) not in sys.path:
     sys.path.insert(0, str(backend_src))
 
+import array
+import hashlib
+import math
+import re
+import tempfile
+
 from fastapi.testclient import TestClient
 from harmos.main import app
+from harmos.services import oracle_semantic
 from harmos.services.oracle_service import (
     AdversarialDriftScanner,
     BayesianMath,
@@ -24,7 +31,6 @@ from harmos.services.oracle_service import (
     DriftSeverity,
     DynamicRiskRouter,
     EpistemicCalibrationEngine,
-    HybridRAGCorpusIndex,
     KnowledgeRelationType,
     PerplexityEstimator,
     RiskTier,
@@ -36,10 +42,44 @@ from harmos.services.oracle_service import (
 )
 
 
+class _TestEmbedder(oracle_semantic.Embedder):
+    """TEST-ONLY deterministic embedder: unit tests must not need a model server.
+
+    Bag-of-words hashing into 64 dims, so shared words score high. It exists
+    only in this file; production ORACLE uses BGE-M3 (live proof:
+    tests/test_oracle_semantic_live.py, run with HARMOS_LIVE_MODELS=1).
+    """
+
+    def __init__(self) -> None:
+        super().__init__("http://test.invalid/v1", "test-bow-64", 64)
+
+    def embed(self, texts):
+        out = []
+        for text in texts:
+            vec = [0.0] * 64
+            for tok in re.findall(r"\w+", text.lower()):
+                vec[int(hashlib.sha256(tok.encode()).hexdigest()[:4], 16) % 64] += 1.0
+            norm = math.sqrt(sum(x * x for x in vec)) or 1.0
+            out.append(array.array("f", (x / norm for x in vec)))
+        return out
+
+
+def _install_test_index(path):
+    oracle_semantic._index = oracle_semantic.SemanticIndex(path, _TestEmbedder())
+    return oracle_semantic._index
+
+
 class TestHarmosOracleLive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = TestClient(app)
+        cls._tmp = tempfile.TemporaryDirectory()
+        _install_test_index(Path(cls._tmp.name) / "oracle_rag.sqlite")
+
+    @classmethod
+    def tearDownClass(cls):
+        oracle_semantic._index = None
+        cls._tmp.cleanup()
 
     def test_01_vector_math_norm_and_cosine(self):
         v1 = [1.0, 0.0, 0.0]
@@ -55,11 +95,8 @@ class TestHarmosOracleLive(unittest.TestCase):
         sm = VectorMath.softmax([1.0, 2.0, 3.0])
         self.assertAlmostEqual(sum(sm), 1.0)
 
-        # Text to embedding determinism
-        emb1 = VectorMath.text_to_embedding("Sovereign confidential enclave")
-        emb2 = VectorMath.text_to_embedding("Sovereign confidential enclave")
-        self.assertEqual(emb1, emb2)
-        self.assertAlmostEqual(VectorMath.l2_norm(emb1), 1.0)
+        # The 128-dim feature hashing is gone (D158 §6); text vectors are BGE-M3.
+        self.assertFalse(hasattr(VectorMath, "text_to_embedding"))
 
     def test_02_knowledge_graph_shortest_path_and_a_star(self):
         kg = SemanticKnowledgeGraph()
@@ -95,16 +132,23 @@ class TestHarmosOracleLive(unittest.TestCase):
         self.assertIn("hub", ranks)
         self.assertGreater(ranks["hub"], ranks["leaf1"])
 
-    def test_04_hybrid_rag_corpus_indexing_and_rrf(self):
-        rag = HybridRAGCorpusIndex()
-        rag.add_document("doc_tpm", "TPM 2.0 PCR registers provide hardware root of trust for sealed storage.")
-        rag.add_document("doc_synod", "Synod constitutional governance chamber requires unanimous multi-agent consensus.")
-        rag.add_document("doc_crypto", "Post-quantum ML-KEM-1024 and ML-DSA-87 signatures defend against Shor algorithm.")
-
-        results = rag.search("hardware root of trust TPM", top_k=2)
-        self.assertGreaterEqual(len(results), 1)
-        self.assertEqual(results[0]["doc_id"], "doc_tpm")
-        self.assertIn("rrf_score", results[0])
+    def test_04_semantic_index_persists_and_fuses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "idx.sqlite"
+            rag = oracle_semantic.SemanticIndex(path, _TestEmbedder())
+            rag.add("doc_tpm", "TPM 2.0 PCR registers provide hardware root of trust for sealed storage.")
+            rag.add("doc_synod", "Synod constitutional governance chamber requires unanimous multi-agent consensus.")
+            rag.add("doc_crypto", "Post-quantum ML-KEM-1024 and ML-DSA-87 signatures defend against Shor algorithm.")
+            results = rag.search("hardware root of trust TPM", top_k=2, use_reranker=False)
+            self.assertEqual(results[0]["doc_id"], "doc_tpm")
+            self.assertTrue(results[0]["bm25_hit"])
+            self.assertIn("rrf_score", results[0])
+            reopened = oracle_semantic.SemanticIndex(path, _TestEmbedder())
+            self.assertEqual(reopened.count(), 3, "the index must survive a restart")
+            self.assertTrue(reopened.delete("doc_synod"))
+            self.assertEqual(oracle_semantic.SemanticIndex(path, _TestEmbedder()).count(), 2)
+            with self.assertRaises(oracle_semantic.SemanticUnavailable):
+                oracle_semantic.Embedder("http://127.0.0.1:9/v1", "x", 4, timeout=1).embed(["down"])
 
     def test_05_bayesian_math_entropy_and_divergence(self):
         # Uniform distribution has max entropy
@@ -261,6 +305,20 @@ class TestHarmosOracleLive(unittest.TestCase):
         self.assertEqual(len(resp_topo.json()["tiers"]), 4)
 
 
+    def test_16_rag_index_route_works_and_health_is_measured(self):
+        resp = self.client.post("/v1/oracle/rag/index", json={
+            "doc_id": "doc_route", "content": "Receipts are signed with ML-DSA-87.", "metadata": {}})
+        self.assertEqual(resp.status_code, 200, resp.text)
+        self.assertEqual(resp.json()["document"]["dim"], 64)
+        health = self.client.get("/v1/oracle/health")
+        self.assertEqual(health.status_code, 200)
+        body = health.json()
+        self.assertIn(body["status"], ("HEALTHY", "DEGRADED"))
+        self.assertIn("embedder", body["probes"])
+        # the reranker upstream is not running under unit tests: health must say so
+        if body["probes"]["reranker"]["status"] != "ok":
+            self.assertEqual(body["status"], "DEGRADED")
+
+
 if __name__ == "__main__":
     unittest.main()
-

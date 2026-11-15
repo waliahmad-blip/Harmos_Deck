@@ -246,18 +246,37 @@ _SIGN_SECONDS = _histogram(
 )
 
 
+class TelemetryError(RuntimeError):
+    """A metric emission failed. Raised, never swallowed.
+
+    Founder authorization 2026-11-15 (ledger D158 §4): the two recorders used
+    to swallow every exception with `return None`, around the ML-DSA-87 sign
+    call among others. A broken metrics client now fails the operation loudly
+    instead of silently losing the record. _NullMetric (no client installed)
+    is a deliberate no-op and does not raise.
+    """
+
+
+def _metric_name(metric: Any) -> str:
+    return str(getattr(metric, "_name", type(metric).__name__))
+
+
 def _record(counter: Any, **labels: str) -> None:
     try:
         counter.labels(**labels).inc()
-    except Exception:
-        return None
+    except Exception as exc:
+        raise TelemetryError(
+            f"metric {_metric_name(counter)} {labels} failed to record: "
+            f"{type(exc).__name__}: {exc}") from exc
 
 
 def _record_time(histogram: Any, seconds: float) -> None:
     try:
         histogram.observe(seconds)
-    except Exception:
-        return None
+    except Exception as exc:
+        raise TelemetryError(
+            f"metric {_metric_name(histogram)} failed to observe {seconds!r}: "
+            f"{type(exc).__name__}: {exc}") from exc
 
 
 # ==============================================================================
@@ -3303,7 +3322,7 @@ def check_verify_never_raises() -> str:
 
 
 @_self_test
-def check_null_metrics_never_raise() -> str:
+def check_null_metrics_never_raise_broken_metrics_fail_loud() -> str:
     metric = _NullMetric()
     _expect(metric.labels("x") is metric, "null metric labels did not return itself")
     metric.inc()
@@ -3323,9 +3342,14 @@ def check_null_metrics_never_raise() -> str:
         def observe(self, value: float) -> None:
             raise RuntimeError("observe exploded")
 
-    _record(_ExplodingMetric(), outcome="probe")
-    _record_time(_ExplodingMetric(), 0.001)
-    return "null and broken metrics never propagate"
+    for call in (lambda: _record(_ExplodingMetric(), outcome="probe"),
+                 lambda: _record_time(_ExplodingMetric(), 0.001)):
+        try:
+            call()
+        except TelemetryError:
+            continue
+        raise AssertionError("a broken metric was swallowed silently")
+    return "null metrics are no-ops; broken metrics raise TelemetryError"
 
 
 @_self_test

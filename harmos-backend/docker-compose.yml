@@ -40,9 +40,12 @@ services:
     ports:
       - "8002:8002"
     environment:
-      - HARMOS_ENV=production
-      - HARMOS_HOST=0.0.0.0
-      - HARMOS_PORT=8002
+      # Unprefixed: src/harmos/config.py reads ENV, HOST and PORT with no
+      # env_prefix. The HARMOS_-prefixed names were silently ignored, so a
+      # compose deployment ran ENV=development (2026-11-15 measurement).
+      - ENV=production
+      - HOST=0.0.0.0
+      - PORT=8002
       - DATABASE_URL=postgresql+asyncpg://harmos:harmos@postgres:5432/harmos
       - DATABASE_URL_SYNC=postgresql://harmos:harmos@postgres:5432/harmos
       - REDIS_URL=redis://redis:6379/0

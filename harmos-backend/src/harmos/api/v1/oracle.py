@@ -21,9 +21,14 @@ import os
 import secrets
 import time
 from typing import Any, Dict, List, Literal, Optional, Union
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
+
+from harmos.config import settings
+from harmos.services import oracle_semantic
 
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.schemas.oracle import (
@@ -278,6 +283,7 @@ class OracleHealthResponse(BaseModel):
     knowledge_graph_nodes: int
     rag_corpus_docs: int
     zero_egress_enforced: bool
+    probes: Dict[str, Any] = Field(default_factory=dict)  # measured per call (D158 §6)
 
 
 def _record_oracle_audit(action: str, entity_id: str, details: str) -> None:
@@ -815,18 +821,13 @@ async def get_drift_heuristics():
 
 @router.post("/oracle/search")
 async def oracle_search(body: OracleKnowledgeSearchRequest):
-    """
-    Search sovereign hybrid RAG corpus with fused BM25 and dense cosine retrieval.
-    """
+    """Semantic search: BGE-M3 exact cosine + FTS5 BM25, RRF, then the cross-encoder."""
     try:
-        results = oracle_pipeline.search_knowledge(body.query, top_k=body.top_k)
-        return {
-            "success": True,
-            "count": len(results),
-            "results": results,
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Oracle search failed: {str(e)}")
+        results = await run_in_threadpool(oracle_semantic.get_index().search,
+                                          body.query, body.top_k)
+    except oracle_semantic.SemanticUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"success": True, "count": len(results), "results": results}
 
 
 @router.post(
@@ -834,14 +835,20 @@ async def oracle_search(body: OracleKnowledgeSearchRequest):
     summary="Index Sovereign Document into Hybrid RAG Corpus",
 )
 async def index_rag_document(body: RAGIndexDocumentRequest):
-    """Indexes a document with dense neural embedding and sparse BM25 inverted tokens."""
-    doc = oracle_pipeline.rag.add_document(
-        doc_id=body.doc_id,
-        content=body.content,
-        metadata=body.metadata,
-    )
+    """Index a document: a BGE-M3 vector and FTS5 terms, persisted (D158 §6).
+
+    Before 2026-11-15 this called .to_dict() on add_document's None return,
+    so every index request failed with a 500.
+    """
+    try:
+        doc = await run_in_threadpool(oracle_semantic.get_index().add,
+                                      body.doc_id, body.content, body.metadata)
+    except oracle_semantic.SemanticUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
     _record_oracle_audit("RAG_DOC_INDEXED", body.doc_id, f"Length: {len(body.content)} chars")
-    return {"success": True, "document": doc.to_dict()}
+    return {"success": True, "document": doc}
 
 
 @router.get(
@@ -850,21 +857,21 @@ async def index_rag_document(body: RAGIndexDocumentRequest):
     summary="List All Indexed Sovereign Knowledge Corpus Documents",
 )
 async def list_rag_documents(limit: int = Query(50, ge=1, le=200)):
-    """Retrieves all documents currently active in the local hybrid RAG index."""
-    rag = oracle_pipeline.rag
-    docs = list(rag.documents.items())[:limit]
+    """Documents in the persistent semantic index, newest first."""
+    index = oracle_semantic.get_index()
+    docs = index.list(limit)
     dtos = [
         RAGDocumentSummaryDTO(
-            doc_id=doc_id,
+            doc_id=d["doc_id"],
             token_length=len(d["content"].split()),
-            has_dense_vector=(doc_id in rag.doc_vectors),
+            has_dense_vector=d["dim"] == settings.ORACLE_EMBED_DIM,
             preview=d["content"][:120] + "..." if len(d["content"]) > 120 else d["content"],
         )
-        for doc_id, d in docs
+        for d in docs
     ]
-    avg_len = sum(len(d["content"].split()) for d in rag.documents.values()) / max(1, len(rag.documents))
+    avg_len = sum(len(d["content"].split()) for d in docs) / max(1, len(docs))
     return RAGDocumentsListResponse(
-        total_documents=len(rag.documents),
+        total_documents=index.count(),
         average_length=round(avg_len, 1),
         documents=dtos,
     )
@@ -873,12 +880,8 @@ async def list_rag_documents(limit: int = Query(50, ge=1, le=200)):
 @router.delete("/oracle/rag/documents/{doc_id}")
 async def delete_rag_document(doc_id: str):
     """Evicts a document and removes its dense vector from the local RAG corpus."""
-    rag = oracle_pipeline.rag
-    if doc_id not in rag.documents:
+    if not oracle_semantic.get_index().delete(doc_id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Document '{doc_id}' not found.")
-    del rag.documents[doc_id]
-    if doc_id in rag.doc_vectors:
-        del rag.doc_vectors[doc_id]
     _record_oracle_audit("RAG_DOC_DELETED", doc_id, "Evicted from hybrid RAG corpus")
     return {"success": True, "doc_id": doc_id, "status": "EVICTED"}
 
@@ -890,31 +893,18 @@ async def delete_rag_document(doc_id: str):
 )
 async def rerank_candidate_chunks(body: RAGRerankRequest):
     """Fuses semantic dense embeddings with BM25 keyword matching for optimal recall."""
-    q_vec = VectorMath.text_to_embedding(body.query)
-    ranked = []
+    """Score each chunk against the query with the bge-reranker-v2-m3 cross-encoder.
 
-    for i, chunk in enumerate(body.candidate_chunks):
-        c_vec = VectorMath.text_to_embedding(chunk)
-        cos_sim = VectorMath.cosine_similarity(q_vec, c_vec)
-        # Simple lexical overlap score
-        q_words = set(body.query.lower().split())
-        c_words = set(chunk.lower().split())
-        lex_sim = len(q_words.intersection(c_words)) / max(1, len(q_words))
-        fused = (cos_sim * 0.7) + (lex_sim * 0.3)
-        ranked.append({
-            "chunk_index": i,
-            "text": chunk,
-            "fused_score": round(fused, 4),
-            "cosine_similarity": round(cos_sim, 4),
-            "lexical_overlap": round(lex_sim, 4),
-        })
-
-    ranked.sort(key=lambda x: x["fused_score"], reverse=True)
-    return RAGRerankResponse(
-        query=body.query,
-        top_k=body.top_k,
-        reranked_results=ranked[:body.top_k],
-    )
+    Before 2026-11-15 this fused feature-hashed "cosine" with word overlap.
+    """
+    try:
+        order = await run_in_threadpool(oracle_semantic.rerank, body.query,
+                                        list(body.candidate_chunks), body.top_k)
+    except oracle_semantic.SemanticUnavailable as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
+    ranked = [{"chunk_index": i, "text": body.candidate_chunks[i], "rerank_score": round(score, 4),
+               "model": settings.ORACLE_RERANK_MODEL} for i, score in order]
+    return RAGRerankResponse(query=body.query, top_k=body.top_k, reranked_results=ranked)
 
 
 
@@ -1003,24 +993,33 @@ async def get_oracle_health():
     the truth, and "unconfigured" or "error" arrive with the reason.
     """
     signer_probe = _probe_signer_status()
+    semantic = await run_in_threadpool(oracle_semantic.probe)
+    checks = semantic["checks"]
+    # Every value below is measured on this call. 2026-11-15: this used to
+    # return status "HEALTHY" and the labels NOMINAL / ACTIVE / ONLINE /
+    # INDEXED / ARMED as constants, whatever the subsystems were doing.
     subsystems = {
-        "dynamic_risk_router": "NOMINAL",
-        "epistemic_calibration_engine": "ACTIVE",
-        "semantic_knowledge_graph": "ONLINE",
-        "hybrid_rag_corpus": "INDEXED",
-        "adversarial_drift_scanner": "ARMED",
+        "embedder": checks["embedder"]["status"],
+        "reranker": checks["reranker"]["status"],
+        "semantic_index": checks["index"]["status"],
         "pqc_signer": signer_probe["status"],
+        "dynamic_risk_router": f"evaluations={oracle_pipeline.router.total_evaluations}",
+        "adversarial_drift_scanner": f"scans={oracle_pipeline.scanner.total_scans}",
     }
-
+    upstreams = (settings.ORACLE_EMBED_BASE, settings.ORACLE_RERANK_BASE)
+    loopback = all(urlsplit(u).hostname in ("127.0.0.1", "::1", "localhost") for u in upstreams)
+    healthy = semantic["status"] == "ok" and signer_probe["status"] == "operational"
     return OracleHealthResponse(
-        status="HEALTHY",
+        status="HEALTHY" if healthy else "DEGRADED",
         timestamp=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         subsystems=subsystems,
         signer=SignerStatusDTO(**signer_probe),
         risk_router_online=True,
         knowledge_graph_nodes=len(oracle_pipeline.kg.nodes),
-        rag_corpus_docs=len(oracle_pipeline.rag.documents),
-        zero_egress_enforced=True,
+        rag_corpus_docs=checks["index"].get("documents", 0),
+        # Measured: every model upstream ORACLE calls is a loopback address.
+        zero_egress_enforced=loopback,
+        probes=checks,
     )
 
 
@@ -1040,16 +1039,21 @@ async def get_oracle_audit_trail(limit: int = Query(50, ge=1, le=500)):
 
 @router.post(
     "/oracle/vector/embed",
-    summary="Generate Deterministic Normalized Dense Semantic Embedding",
+    summary="BGE-M3 semantic embedding (1024-dim, unit norm)",
 )
 async def generate_vector_embedding(
     text: str = Query(..., description="Input text to embed into semantic vector space"),
 ):
-    """Computes a deterministic 128-dimensional unit-norm semantic vector for text."""
-    emb = VectorMath.text_to_embedding(text)
+    """A BGE-M3 vector for text (D158 §6; was 128-dim feature hashing)."""
+    try:
+        (vec,) = await run_in_threadpool(oracle_semantic.get_index().embedder.embed, [text])
+    except oracle_semantic.SemanticUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    emb = list(vec)
     norm_val = VectorMath.l2_norm(emb)
     return {
         "text": text,
+        "model": settings.ORACLE_EMBED_MODEL,
         "dimension": len(emb),
         "l2_norm": round(norm_val, 4),
         "vector_preview": [round(x, 4) for x in emb[:8]],
@@ -1064,9 +1068,12 @@ async def compute_vector_similarity(
     text_a: str = Query(..., description="First text string"),
     text_b: str = Query(..., description="Second text string"),
 ):
-    """Calculates directional cosine similarity and L2 distance between two texts."""
-    v1 = VectorMath.text_to_embedding(text_a)
-    v2 = VectorMath.text_to_embedding(text_b)
+    """Cosine similarity and L2 distance between two texts' BGE-M3 vectors."""
+    try:
+        v1, v2 = (list(v) for v in await run_in_threadpool(
+            oracle_semantic.get_index().embedder.embed, [text_a, text_b]))
+    except oracle_semantic.SemanticUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     sim = VectorMath.cosine_similarity(v1, v2)
     l2_dist = sum((a - b) ** 2 for a, b in zip(v1, v2)) ** 0.5
 

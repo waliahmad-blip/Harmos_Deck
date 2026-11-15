@@ -1,113 +1,163 @@
 #!/usr/bin/env python3
-"""
-HARMOS wire_audit.py (D28). Answers three questions no order ever asked:
-  1. WIRED         — backend endpoints that have a frontend caller
-  2. DEAD-BACKEND  — backend routes no UI ever calls (candidates: RBAC-kill
-                     or Stage 6/7 features — a HUMAN classifies each row)
-  3. DEAD-FRONTEND— UI calls with NO backend route (the /v1/agent/chat
-                     silent-200 disease class; must be ZERO or explicitly
-                     labeled PRE-PRODUCTION)
-Static analysis only — no server needed. Output: report + console.
-Usage: .venv/bin/python scripts/wire_audit.py
-       (--backend/--frontend override roots if needed)
+"""HARMOS wire_audit.py (D28) — WIRED / DEAD-BACKEND / DEAD-FRONTEND.
+
+Backend HTTP surface comes from the OpenAPI schema, so router prefixes,
+multi-line decorators and import aliases cannot be missed. Websocket routes
+never reach that schema, so they are read from the decorators in
+api/v1/websocket.py and mounted under the same /v1 prefix.
+
+Frontend side reads the api client modules only, with comments stripped
+first: the route table in api.ts is documentation, and counting it as
+wiring is how this report used to lie.
+
+Requires HARMOS_PQC_PRIVATE_KEY because importing the app builds the signer.
 """
 from __future__ import annotations
-import argparse, re, time
+
+import re
+import sys
+import time
 from pathlib import Path
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
-PROJECT = BACKEND_ROOT.parents[0]
-DEC = re.compile(r'@(?:\w+\.)(get|post|put|delete|patch)\(\s*["\']([^"\']*)["\']')
-INCL = re.compile(r'include_router\(\s*(\w+)\s*(?:,[^)]*prefix\s*=\s*["\']([^"\']*)["\'])?[^)]*\)')
-LOCAL_PREFIX = re.compile(r'APIRouter\(\s*(?:[^)]*prefix\s*=\s*["\']([^"\']*)["\'])?')
-CALL = re.compile(r'''["'`]([^"'`\s]*?/(?:v1|api)[^"'`\s]*|/[^"'`\s]{2,})["'`]''')
-WS = re.compile(r'/v1/ws|websocket|socket')
-WILD = '/*'
+PROJECT = BACKEND_ROOT.parent
+FRONTEND_LIB = PROJECT / "harmos-frontend-v2" / "src" / "lib"
+REPORTS = BACKEND_ROOT / "reports"
+WS_SOURCE = BACKEND_ROOT / "src" / "harmos" / "api" / "v1" / "websocket.py"
+API_PREFIX = "/v1"
+
+# A URL literal runs to whitespace or a quote. The old class stopped at '(',
+# which cut ${encodeURIComponent(id)} in half and dropped the rest of the
+# path — every mid-path parameter route read as dead.
+URL = re.compile(r"/v1/[^\s\"'`]*")
+WS_DECORATOR = re.compile(r"@router\.websocket\(\s*[\"']([^\"']+)[\"']")
 
 
-def backend_routes(api_dir: Path) -> dict[str, list[str]]:
-    routes: dict[str, list[str]] = {}
-    files = {f: f.read_text(encoding="utf-8", errors="replace") for f in api_dir.glob("*.py")}
-    router_py = next((f for f in files if f.name == "router.py"), None)
-    prefix_map: dict[str, str] = {}
-    if router_py:
-        for m in INCL.finditer(files[router_py]):
-            prefix_map[m.group(1)] = m.group(2) or ""
-    for f, text in files.items():
-        if f.name == "router.py":
-            continue
-        local = LOCAL_PREFIX.search(text)
-        local_prefix = (local.group(1) or "") if local else ""
-        for name, incl_prefix in prefix_map.items():
-            if re.search(rf'\b{name}\b', text) and re.search(rf'{name}\s*=\s*APIRouter', text):
-                for m in DEC.finditer(text):
-                    path = (incl_prefix or "/v1") + "/" + local_prefix.strip("/") + "/" + m.group(2).strip("/")
-                    path = re.sub(r'/{2,}', '/', path)
-                    routes.setdefault(path, []).append(f"{f.name}:{m.group(1).upper()}")
-    return routes
+def strip_comments(src: str) -> str:
+    """Drop block and line comments.
+
+    Assumes no string literal in the client contains '/*' or starts a line
+    with '//'. True for api.ts as of this writing — every '/*' hit there is
+    a real comment. If that ever stops being true the audit under-reports,
+    which is the safe direction for a report.
+    """
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("//"))
 
 
-def frontend_calls(fe_src: Path) -> set[str]:
+def _interp(s: str, i: int) -> tuple[str, int]:
+    depth, j = 1, i + 2
+    while j < len(s) and depth:
+        if s[j] == "{":
+            depth += 1
+        elif s[j] == "}":
+            depth -= 1
+        j += 1
+    return s[i + 2:j - 1], j
+
+
+def normalise(url: str) -> str:
+    """Reduce a client URL to the shape the OpenAPI schema uses.
+
+    ${encodeURIComponent(x)} -> {p}. A query builder is dropped outright:
+    qs() returns '?k=v' and no route path contains it.
+    """
+    out: list[str] = []
+    i = 0
+    while i < len(url):
+        if url.startswith("${", i):
+            body, i = _interp(url, i)
+            if not (body.lstrip().startswith("qs(") or "?" in body or "&" in body):
+                out.append("{p}")
+        else:
+            out.append(url[i])
+            i += 1
+    url = "".join(out).split("?")[0].rstrip("/")
+    # A query string interpolated by name (${q}, ${query}) is not a path
+    # parameter. A real one is always its own segment, so a glued trailing
+    # {p} is a query suffix and comes off.
+    segs = [s[:-3] if s.endswith("{p}") and s != "{p}" else s for s in url.split("/")]
+    return "/".join(segs).rstrip("/")
+
+
+def to_regex(path: str) -> re.Pattern[str]:
+    parts = []
+    for seg in path.strip("/").split("/"):
+        if seg.startswith("{") or seg == "*" or seg.startswith("$"):
+            parts.append("[^/]+")
+        else:
+            parts.append(re.escape(seg))
+    return re.compile("^/" + "/".join(parts) + "$")
+
+
+def backend_paths() -> list[str]:
+    sys.path.insert(0, str(BACKEND_ROOT / "src"))
+    from harmos.main import app
+
+    return sorted(app.openapi()["paths"])
+
+
+def backend_streams() -> list[str]:
+    if not WS_SOURCE.exists():
+        return []
+    text = WS_SOURCE.read_text(encoding="utf-8", errors="replace")
+    return sorted(API_PREFIX + p for p in WS_DECORATOR.findall(text))
+
+
+def frontend_calls() -> set[str]:
     calls: set[str] = set()
-    for f in list(fe_src.rglob("*.ts")) + list(fe_src.rglob("*.svelte")) + list(fe_src.rglob("*.js")):
-        text = f.read_text(encoding="utf-8", errors="replace")
-        for m in CALL.finditer(text):
-            u = m.group(1)
-            if WS.search(u) or u.endswith(('.css', '.png', '.jpg', '.svg', '.woff2', '.webmanifest')):
-                continue
-            u = re.sub(r'\$\{[^}]*\}', WILD, u)          # template literal -> wildcard
-            u = u.split('?')[0].rstrip('/') or '/'
-            calls.add(u)
+    files = sorted(FRONTEND_LIB.glob("api.ts")) + sorted(FRONTEND_LIB.glob("*.api.ts"))
+    for path in files:
+        text = strip_comments(path.read_text(encoding="utf-8", errors="replace"))
+        for match in URL.finditer(text):
+            url = normalise(match.group(0))
+            if url:
+                calls.add(url)
     return calls
 
 
-def matches(call: str, route: str) -> bool:
-    if call == route:
-        return True
-    c_parts, r_parts = call.split('/'), route.split('/')
-    if len(c_parts) != len(r_parts):
-        return False
-    return all(c == r or c == WILD for c, r in zip(c_parts, r_parts))
+def main() -> int:
+    backend = backend_paths()
+    streams = backend_streams()
+    frontend = frontend_calls()
+    b_re = [to_regex(p) for p in backend]
+    f_re = [to_regex(c) for c in frontend]
 
+    wired = [p for p in backend if any(r.match(p) for r in f_re)]
+    dead_backend = [p for p in backend if p not in wired]
+    s_re = [to_regex(s) for s in streams]
+    dead_frontend = [c for c in sorted(frontend)
+                     if not any(r.match(c) for r in b_re + s_re)]
+    wired_streams = [s for s in streams if any(r.match(s) for r in f_re)]
+    dead_streams = [s for s in streams if s not in wired_streams]
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--backend", type=Path, default=BACKEND_ROOT / "src/harmos/api/v1")
-    ap.add_argument("--frontend", type=Path, default=PROJECT / "harmos-frontend-v2/src")
-    a = ap.parse_args()
-    routes = backend_routes(a.backend)
-    calls = frontend_calls(a.frontend) if a.frontend.exists() else set()
-    wired, dead_b, dead_f = [], [], list(routes)
-    for c in sorted(calls):
-        hit = next((r for r in routes if matches(c, r)), None)
-        if hit:
-            wired.append((c, hit))
-            if hit in dead_f:
-                dead_f.remove(hit)
-        else:
-            dead_f_check = None
-            dead_f.append(c) if not hit else None
-    report = [
-        "=" * 76, f"HARMOS WIRE AUDIT — {time.strftime('%Y-%m-%d %H:%M')}", "=" * 76,
-        f"backend routes: {len(routes)} | frontend calls: {len(calls)}",
-        f"\n--- WIRED ({len(wired)}) ---"]
-    report += [f"  {c}  ->  {r}" for c, r in wired]
-    report.append(f"\n--- DEAD-BACKEND: routes with no UI caller ({len([r for r in dead_b if r in routes])}) ---")
-    for r in routes:
-        if r not in [w[1] for w in wired]:
-            report.append(f"  {r}  [{','.join(routes[r])}]")
-    report.append(f"\n--- DEAD-FRONTEND: UI calls with no backend route ({len([c for c in calls if c not in [w[0] for w in wired]])}) ---")
-    for c in sorted(calls):
-        if c not in [w[0] for w in wired]:
-            report.append(f"  {c}")
-    report.append("\nVERDICT RULES: DEAD-FRONTEND must be ZERO or labeled PRE-PRODUCTION.")
-    report.append("DEAD-BACKEND rows get classified by a HUMAN: RBAC-kill | Stage 6/7 feature | bug.")
-    body = "\n".join(report)
-    (BACKEND_ROOT / "reports").mkdir(exist_ok=True)
-    out = BACKEND_ROOT / "reports" / f"wire_audit_{time.strftime('%Y%m%d-%H%M%S')}.txt"
-    out.write_text(body, encoding="utf-8")
-    print(body, f"\nreport saved: {out}")
+    lines = ["=" * 76, "HARMOS WIRE AUDIT — " + time.strftime("%Y-%m-%d %H:%M"), "=" * 76,
+             "backend routes: %d | backend streams: %d | frontend calls: %d"
+             % (len(backend), len(streams), len(frontend)),
+             "--- WIRED (" + str(len(wired)) + ") ---"]
+    lines += ["  " + p for p in wired]
+    lines += ["--- WIRED STREAMS (" + str(len(wired_streams)) + ") ---"]
+    lines += ["  " + s for s in wired_streams]
+    lines += ["--- DEAD STREAMS (" + str(len(dead_streams)) + ") ---"]
+    lines += ["  " + s for s in dead_streams]
+    lines += ["--- DEAD-BACKEND: routes with no UI caller (" + str(len(dead_backend)) + ") ---"]
+    lines += ["  " + p for p in dead_backend]
+    lines += ["--- DEAD-FRONTEND: UI calls with no backend route (" + str(len(dead_frontend)) + ") ---"]
+    lines += ["  " + c for c in dead_frontend]
+    lines += ["VERDICT RULES: DEAD-FRONTEND must be ZERO or labeled PRE-PRODUCTION.",
+              "DEAD-BACKEND rows get classified by a HUMAN: RBAC-kill | Stage 6/7 feature | bug.",
+              "CAVEAT: the client side matches literal /v1/ strings only. A wrapper that",
+              "builds its URL from a variable is invisible here, so a DEAD-BACKEND row",
+              "means 'no literal caller', NOT 'no caller'. Classify with that in mind."]
+
+    report = "\n".join(lines)
+    REPORTS.mkdir(exist_ok=True)
+    out = REPORTS / ("wire_audit_" + time.strftime("%Y%m%d-%H%M%S") + ".txt")
+    out.write_text(report, encoding="utf-8")
+    print(report)
+    print("report saved: " + str(out))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

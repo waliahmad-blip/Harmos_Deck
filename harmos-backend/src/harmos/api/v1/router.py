@@ -5,6 +5,8 @@ USPTO Patent #63/915,788
 from fastapi import APIRouter
 
 from harmos.api.v1.conclave import router as conclave_router
+from harmos.api.v1.trees import router as trees_router
+from harmos.api.v1.proof import router as proof_router
 from harmos.api.v1.synod import router as synod_router
 from harmos.api.v1.oracle import router as oracle_router
 from harmos.api.v1.citadel import router as citadel_router
@@ -58,3 +60,5 @@ api_router.include_router(bazar_router, tags=["Bazar"])
 api_router.include_router(proxy_router, tags=["Proxy"])
 api_router.include_router(receipts_router, tags=["Receipts"])
 api_router.include_router(ask_router, tags=["Ask"])
+api_router.include_router(trees_router, tags=["Trees"])
+api_router.include_router(proof_router, tags=["Proof"])

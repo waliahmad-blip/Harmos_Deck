@@ -863,6 +863,208 @@ async def _generate_gateway(question: str) -> GeneratedAnswer:
         latency_ms=round((time.perf_counter() - start) * 1000.0, 2))
 
 
+# ==============================================================================
+# CONSENSUS PANEL — independent legs on consequential asks (D158 §2)
+# ==============================================================================
+
+CONSEQUENTIAL_RISKS: Final = frozenset({"medium", "high", "critical"})
+
+
+def consensus_panel_models() -> List[str]:
+    """The configured panel, de-duplicated, order kept."""
+    seen: List[str] = []
+    for raw in settings.HARMOS_CONSENSUS_MODELS.split(","):
+        model = raw.strip()
+        if model and model not in seen:
+            seen.append(model)
+    return seen
+
+
+async def _generate_panel_leg(question: str, model: str) -> GeneratedAnswer:
+    """One independent leg: same question, same instructions, its own model."""
+    import httpx
+    base = settings.HARMOS_CONSENSUS_BASE.rstrip("/")
+    headers = ({"Authorization": "Bearer " + settings.HARMOS_CONSENSUS_KEY}
+               if settings.HARMOS_CONSENSUS_KEY else {})
+    payload: Dict[str, Any] = {
+        "model": model, "max_tokens": 900, "temperature": 0.0,
+        "messages": [
+            {"role": "system",
+             "content": ("Answer the user's question directly, completely, "
+                         "and in plain language. No preamble, no "
+                         "disclaimers about being an AI. If you do not "
+                         "know, say exactly that.")},
+            {"role": "user", "content": question},
+        ],
+    }
+    start = time.perf_counter()
+    async with httpx.AsyncClient(timeout=settings.HARMOS_CONSENSUS_TIMEOUT_S) as client:
+        resp = await client.post(base + "/chat/completions", headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    if not text.strip():
+        raise AskUpstreamError("consensus leg returned an empty answer", model=model)
+    usage = data.get("usage", {}) or {}
+    return GeneratedAnswer(
+        text=text.strip(), model=str(data.get("model") or model), provider="consensus",
+        prompt_tokens=int(usage.get("prompt_tokens") or 0),
+        completion_tokens=int(usage.get("completion_tokens") or 0),
+        latency_ms=round((time.perf_counter() - start) * 1000.0, 2))
+
+
+_JUDGE_LABELS: Final = ("AGREE", "PARTIAL", "CONFLICT")
+# Unit-bearing quantities, normalised to one base unit per dimension.
+_UNITS: Final = {
+    "mcg": ("mass", 1e-6), "µg": ("mass", 1e-6), "ug": ("mass", 1e-6),
+    "mg": ("mass", 1e-3), "milligram": ("mass", 1e-3), "milligrams": ("mass", 1e-3),
+    "g": ("mass", 1.0), "gram": ("mass", 1.0), "grams": ("mass", 1.0),
+    "kg": ("mass", 1e3), "kilogram": ("mass", 1e3), "kilograms": ("mass", 1e3),
+    "ml": ("volume", 1e-3), "millilitre": ("volume", 1e-3), "milliliter": ("volume", 1e-3),
+    "millilitres": ("volume", 1e-3), "milliliters": ("volume", 1e-3),
+    "l": ("volume", 1.0), "litre": ("volume", 1.0), "liter": ("volume", 1.0),
+    "litres": ("volume", 1.0), "liters": ("volume", 1.0),
+    "%": ("percent", 1.0), "percent": ("percent", 1.0),
+}
+_QUANTITY = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(%|[A-Za-zµ]+)")
+
+
+def _quantities(text: str) -> Dict[str, frozenset]:
+    """{dimension: {normalised values}} for every unit-bearing number stated."""
+    out: Dict[str, set] = {}
+    for raw, unit in _QUANTITY.findall(text):
+        spec = _UNITS.get(unit.lower())
+        if spec is None:
+            continue
+        try:
+            value = float(raw.replace(",", "")) * spec[1]
+        except ValueError:
+            continue
+        out.setdefault(spec[0], set()).add(round(value, 9))
+    return {dim: frozenset(vals) for dim, vals in out.items()}
+
+
+def _quantity_ruling(first: str, second: str) -> Optional[str]:
+    """Deterministic: CONFLICT when both state one value of a dimension and they
+    differ by more than 1%; MISMATCH when stated value sets differ otherwise;
+    None when nothing comparable is stated."""
+    qa, qb = _quantities(first), _quantities(second)
+    shared = set(qa) & set(qb)
+    if not shared:
+        return None
+    for dim in shared:
+        a_vals, b_vals = qa[dim], qb[dim]
+        if len(a_vals) == 1 and len(b_vals) == 1:
+            a, b = next(iter(a_vals)), next(iter(b_vals))
+            if abs(a - b) > 0.01 * max(abs(a), abs(b)):
+                return "CONFLICT"
+        elif not (a_vals & b_vals):
+            return "MISMATCH"
+    return "MATCH"
+
+
+async def _judge_pair(question: str, first: str, second: str) -> str:
+    """One adjudication: do two answers agree on their core claim?"""
+    import httpx
+    base = settings.HARMOS_CONSENSUS_BASE.rstrip("/")
+    headers = ({"Authorization": "Bearer " + settings.HARMOS_CONSENSUS_KEY}
+               if settings.HARMOS_CONSENSUS_KEY else {})
+    prompt = ("You compare two answers to the same question. Reply with exactly one "
+              "word: AGREE if both state the same core facts (wording may differ), "
+              "CONFLICT if they contradict each other on any core fact, number or "
+              "yes/no, PARTIAL otherwise.\n\n"
+              f"QUESTION: {question}\n\nANSWER A: {first}\n\nANSWER B: {second}")
+    # Measured 2026-11-15: a judge needs room to reason. gpt-oss:120b at
+    # reasoning_effort "low" ruled 4,000 vs 8,000 mg CONFLICT and 4,000 mg vs
+    # "4 grams" AGREE; aegis:40b with no reasoning answered neither format.
+    payload = {"model": settings.HARMOS_CONSENSUS_JUDGE_MODEL, "temperature": 0.0,
+               "max_tokens": 600, "reasoning_effort": "low",
+               "messages": [{"role": "user", "content": prompt}]}
+    async with httpx.AsyncClient(timeout=settings.HARMOS_CONSENSUS_TIMEOUT_S) as client:
+        resp = await client.post(base + "/chat/completions", headers=headers, json=payload)
+        resp.raise_for_status()
+        data = resp.json()
+    text = ((data.get("choices") or [{}])[0].get("message") or {}).get("content", "")
+    words = [re.sub(r"[^A-Z]", "", w.upper()) for w in text.split()]
+    word = next((w for w in reversed(words) if w in _JUDGE_LABELS), "")
+    if word not in _JUDGE_LABELS:
+        raise AskUpstreamError("consensus judge gave no label", reply=text[:80])
+    return word
+
+
+async def adjudicate(question: str, answers: List[str]) -> Tuple[str, Dict[str, Any]]:
+    """Judge each panel answer against the primary; aggregate strictly.
+
+    Any CONFLICT -> conflict. All AGREE -> agree. Anything else -> partial.
+    The quantity guard is deterministic and outranks the judge: two answers
+    stating one value each of the same dimension (mass, volume, percent) that
+    differ by >1% are CONFLICT whatever the judge said; differing value sets
+    downgrade AGREE to PARTIAL. Unit-less numbers are not compared.
+    """
+    import asyncio
+    rulings = await asyncio.gather(*(_judge_pair(question, answers[0], other)
+                                     for other in answers[1:]))
+    guarded, quantity = [], []
+    for other, ruling in zip(answers[1:], rulings):
+        q = _quantity_ruling(answers[0], other)
+        quantity.append(q)
+        if q == "CONFLICT":
+            ruling = "CONFLICT"
+        elif q == "MISMATCH" and ruling == "AGREE":
+            ruling = "PARTIAL"
+        guarded.append(ruling)
+    if "CONFLICT" in guarded:
+        verdict = "conflict"
+    elif all(r == "AGREE" for r in guarded):
+        verdict = "agree"
+    else:
+        verdict = "partial"
+    return verdict, {"judge_model": settings.HARMOS_CONSENSUS_JUDGE_MODEL,
+                     "rulings": list(rulings), "quantity_guard": quantity,
+                     "after_quantity_guard": guarded}
+
+
+async def gather_consensus(question: str, primary: GeneratedAnswer, risk: str
+                           ) -> Tuple[str, Dict[str, Any], List[str]]:
+    """Run the panel and compare >= 2 independent answers.
+
+    Returns (consensus, detail, models_used). A panel model equal to the
+    primary's model is skipped: the same model twice is not independence.
+    Legs run concurrently; a failed leg is recorded by model, never faked.
+    Below two usable answers, consensus is "" (nothing to compare).
+    """
+    models_used = [primary.model]
+    if risk not in CONSEQUENTIAL_RISKS or not settings.HARMOS_CONSENSUS_BASE:
+        return "", {}, models_used
+    panel = [m for m in consensus_panel_models() if m != primary.model]
+    if not panel:
+        return "", {"note": "no independent panel model configured"}, models_used
+    import asyncio
+    results = await asyncio.gather(*(_generate_panel_leg(question, m) for m in panel),
+                                   return_exceptions=True)
+    answers = [primary.text]
+    errors: Dict[str, str] = {}
+    for model, result in zip(panel, results):
+        if isinstance(result, BaseException):
+            errors[model] = f"{type(result).__name__}: {str(result)[:160]}"
+            continue
+        answers.append(result.text)
+        models_used.append(result.model)
+    consensus, detail = consensus_from_answers(answers)
+    detail = dict(detail, models=list(models_used))
+    judge = settings.HARMOS_CONSENSUS_JUDGE_MODEL
+    if len(answers) >= 2 and judge and judge not in models_used:
+        try:
+            consensus, judged = await adjudicate(question, answers)
+            detail = dict(detail, method="judged", token_overlap_verdict=detail.get("method"),
+                          **judged)
+        except Exception as exc:  # the overlap verdict stands; the failure is recorded
+            detail["judge_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+    if errors:
+        detail["leg_errors"] = errors
+    return consensus, detail, models_used
+
+
 async def generate_answer(question: str) -> GeneratedAnswer:
     """Route to the first configured leg; fall through honestly. No leg
     configured → AskUpstreamError(502), and the metrics stream counts it.
@@ -2145,8 +2347,8 @@ class AskPipeline:
         claims = bind_claims_to_evidence(claims, bundle)
 
         # ── verdict ───────────────────────────────────────────────────
-        consensus, consensus_detail = consensus_from_answers(
-            [generated.text])
+        consensus, consensus_detail, models_used = await gather_consensus(
+            q, generated, risk)
         decision = synthesize_verdict(
             domain=domain, risk=risk, claims=claim_assessments(claims),
             t12_sources=bundle.t12_count, t3_sources=bundle.t3_count,
@@ -2183,7 +2385,7 @@ class AskPipeline:
             trust=decision.trust, evidence_strength=decision.evidence_strength,
             risk=risk, freshness=decision.freshness,
             reasons=decision.reasons, explanation=decision.explanation,
-            models_used=[generated.model], model_consensus=consensus,
+            models_used=models_used, model_consensus=consensus,
             disagreement=consensus_detail, abstained=decision.abstained,
             abstain_reason=decision.abstain_reason,
             policy_snapshot=decision.policy_snapshot,

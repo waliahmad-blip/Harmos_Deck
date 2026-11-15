@@ -325,6 +325,13 @@ SURFACES: frozenset[str] = frozenset({
     # Public receipt verification across planes; models/proxy.py documents
     # GET /v1/receipts/{id}/verify as the proxy's public verifier.
     "receipts",
+    # The PROOF panel: every value with provenance (services/proof_service.py,
+    # ledger D158 §7). Reads counts and probes; owns no table.
+    "proof",
+    # Read access to the day tree, checkpoint log and registry status
+    # (services/trees_service.py, ledger D158 §5). Reads ask_receipts and
+    # epoch_anchors; owns no table. Shared infrastructure, not a plane.
+    "trees",
     # Verification endpoint. Consumes receipts and proofs, owns no table.
     "verify",
     # waitlist_entries (core.py): a sign-up list, not a product plane.

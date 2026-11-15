@@ -70,6 +70,27 @@ class Settings(BaseSettings):
     HARMOS_INFERENCE_BASE: str = ""
     HARMOS_INFERENCE_KEY: str = ""
     HARMOS_INFERENCE_MODEL: str = ""
+
+    # ── ASK consensus panel (ledger D158 §2, 2026-11-15) ──
+    # Independent model legs called on every consequential ask (risk >= MEDIUM).
+    # Models must be distinct from each other and from the primary answer's
+    # model; list different families. Empty = no panel, consensus stays "".
+    HARMOS_CONSENSUS_BASE: str = ""          # OpenAI-compatible /v1 root
+    HARMOS_CONSENSUS_KEY: str = ""           # bearer, if the base needs one
+    HARMOS_CONSENSUS_MODELS: str = ""        # comma-separated model ids
+    HARMOS_CONSENSUS_TIMEOUT_S: float = 180.0
+    # Adjudicator: a model from a family different from every leg. It rules
+    # each panel answer against the primary as AGREE / PARTIAL / CONFLICT.
+    HARMOS_CONSENSUS_JUDGE_MODEL: str = ""
+
+    # ── ORACLE semantic retrieval (ledger D158 §6) ──
+    # BGE-M3 embeddings and the bge-reranker-v2-m3 runtime, both loopback.
+    ORACLE_EMBED_BASE: str = "http://127.0.0.1:11434/v1"
+    ORACLE_EMBED_MODEL: str = "noorix-embed:latest"     # BGE-M3, 1024-dim
+    ORACLE_EMBED_DIM: int = 1024
+    ORACLE_RERANK_BASE: str = "http://127.0.0.1:8091/v1"
+    ORACLE_RERANK_MODEL: str = "bge-reranker-v2-m3"
+    ORACLE_RAG_STORE: str = str(ROOT_DIR / "oracle_rag.sqlite")
     OPENAI_DEFAULT_MODEL: str = "gpt-4o"
 
     # ── Phase 23: Public Proxy Plane (OpenAI-compatible) ──

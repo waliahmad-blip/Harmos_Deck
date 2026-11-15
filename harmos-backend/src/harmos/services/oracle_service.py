@@ -173,7 +173,7 @@ class KnowledgeNode:
     node_id: str
     label: str
     entity_type: str
-    embedding: List[float]
+    embedding: Optional[List[float]]  # BGE-M3, computed on first semantic use
     attributes: Dict[str, Any] = field(default_factory=dict)
     provenance_hash: str = ""
     is_ground_truth: bool = False
@@ -269,9 +269,12 @@ class DeepReasoningTranscript:
 # SECTION 2: mod_02_semantic_graph_rag.py
 # ==============================================================================
 class VectorMath:
-    """Mathematical utilities for high-dimensional semantic vector operations."""
+    """Vector arithmetic (dot, norm, cosine, softmax). Pure math, no embedding.
 
-    DIMENSION = 128
+    2026-11-15 (ledger D158 §6): text_to_embedding, the 128-dim SHA-256
+    feature hashing, is deleted. Text vectors come from BGE-M3 through
+    services/oracle_semantic.py.
+    """
 
     @staticmethod
     def dot_product(v1: List[float], v2: List[float]) -> float:
@@ -323,45 +326,26 @@ class VectorMath:
             return [uniform] * len(scores)
         return [e / sum_exps for e in exps]
 
-    @classmethod
-    def text_to_embedding(cls, text: str, dimension: int = 128) -> List[float]:
-        """
-        Deterministic multi-head feature hashing projecting natural text into
-        a calibrated high-dimensional continuous semantic space.
-        Incorporates subword character n-grams and unigram semantic heads.
-        """
-        vec = [0.0] * dimension
-        clean_text = text.lower().strip()
-        tokens = re.findall(r"\b\w+\b", clean_text)
-        if not tokens:
-            return vec
+def _semantic_vector(text: str) -> List[float]:
+    """BGE-M3 unit vector for text (oracle_semantic; raises if the embedder is down)."""
+    from harmos.services import oracle_semantic
+    return list(oracle_semantic.get_index().embedder.embed([text])[0])
 
-        # Head 1: Unigram token hashing
-        for token in tokens:
-            thash = int(hashlib.sha256(token.encode("utf-8")).hexdigest()[:8], 16)
-            pos = thash % dimension
-            sign = 1.0 if ((thash >> 4) & 1) else -1.0
-            weight = math.log1p(len(token))
-            vec[pos] += sign * weight
 
-        # Head 2: Character tri-grams for morphological and subword semantics
-        padded = f"^{clean_text}$"
-        for i in range(len(padded) - 2):
-            trigram = padded[i : i + 3]
-            ghash = int(hashlib.md5(trigram.encode("utf-8")).hexdigest()[:8], 16)
-            pos = (ghash ^ 0x5A5A) % dimension
-            sign = 1.0 if (ghash & 1) else -1.0
-            vec[pos] += sign * 0.45
+def _node_vector(node: "KnowledgeNode") -> List[float]:
+    """A node's semantic vector, computed once from its label and type."""
+    if node.embedding is None:
+        node.embedding = _semantic_vector(f"{node.label} {node.entity_type}")
+    return node.embedding
 
-        # Head 3: Contextual bigram sequence features
-        for i in range(len(tokens) - 1):
-            bigram = f"{tokens[i]}_{tokens[i+1]}"
-            bhash = int(hashlib.sha256(bigram.encode("utf-8")).hexdigest()[:8], 16)
-            pos = (bhash * 31) % dimension
-            sign = 1.0 if ((bhash >> 2) & 1) else -1.0
-            vec[pos] += sign * 0.75
 
-        return cls.normalize(vec)
+class _LazySemanticIndex:
+    """Opens the persistent semantic index on first use, not at import."""
+
+    def __getattr__(self, name: str) -> Any:
+        from harmos.services import oracle_semantic
+        return getattr(oracle_semantic.get_index(), name)
+
 
 class SemanticKnowledgeGraph:
     """
@@ -385,7 +369,7 @@ class SemanticKnowledgeGraph:
         embedding: Optional[List[float]] = None,
     ) -> KnowledgeNode:
         """Register or update a semantic concept node."""
-        emb = embedding or VectorMath.text_to_embedding(f"{label} {entity_type}")
+        emb = embedding  # None until first semantic use: see _node_vector
         node = KnowledgeNode(
             node_id=node_id,
             label=label,
@@ -491,7 +475,7 @@ class SemanticKnowledgeGraph:
             nd = self.nodes.get(node_id)
             if not nd:
                 return 0.0
-            sim = VectorMath.cosine_similarity(nd.embedding, target_node.embedding)
+            sim = VectorMath.cosine_similarity(_node_vector(nd), _node_vector(target_node))
             return max(0.0, 1.0 - sim)
 
         g_score: Dict[str, float] = {start_id: 0.0}
@@ -589,115 +573,6 @@ class SemanticKnowledgeGraph:
             "edges": collected_edges,
         }
 
-
-class HybridRAGCorpusIndex:
-    """
-    Hybrid Lexical-Dense RAG Index.
-    Combines BM25 probabilistic relevance scoring with continuous vector inner-product retrieval
-    via Reciprocal Rank Fusion (RRF), guaranteeing deterministic local retrieval with zero network calls.
-    """
-
-    def __init__(self, k1: float = 1.5, b: float = 0.75, rrf_k: int = 60) -> None:
-        self.k1 = k1
-        self.b = b
-        self.rrf_k = rrf_k
-        self.documents: Dict[str, Dict[str, Any]] = {}
-        self.doc_lengths: Dict[str, int] = {}
-        self.inverted_index: Dict[str, Dict[str, int]] = collections.defaultdict(dict)
-        self.doc_vectors: Dict[str, List[float]] = {}
-        self.avg_doc_length: float = 0.0
-
-    def add_document(self, doc_id: str, content: str, metadata: Optional[Dict[str, Any]] = None) -> None:
-        """Index a document with lexical BM25 token frequencies and dense vector representation."""
-        tokens = re.findall(r"\b\w+\b", content.lower())
-        doc_len = len(tokens)
-        self.documents[doc_id] = {
-            "content": content,
-            "metadata": metadata or {},
-            "tokens": tokens,
-        }
-        self.doc_lengths[doc_id] = doc_len
-
-        # Count term frequencies
-        tf_map = collections.Counter(tokens)
-        for term, count in tf_map.items():
-            self.inverted_index[term][doc_id] = count
-
-        # Dense embedding representation
-        self.doc_vectors[doc_id] = VectorMath.text_to_embedding(content)
-
-        # Update average document length
-        total_len = sum(self.doc_lengths.values())
-        self.avg_doc_length = total_len / max(1, len(self.documents))
-
-    def _score_bm25(self, query_tokens: List[str]) -> Dict[str, float]:
-        """Compute Okapi BM25 scores for all matching documents."""
-        scores: Dict[str, float] = collections.defaultdict(float)
-        num_docs = len(self.documents)
-        if num_docs == 0:
-            return scores
-
-        avg_dl = max(1.0, self.avg_doc_length)
-
-        for token in query_tokens:
-            if token not in self.inverted_index:
-                continue
-            postings = self.inverted_index[token]
-            df = len(postings)
-            # Robertson-Spärck Jones IDF
-            idf = math.log((num_docs - df + 0.5) / (df + 0.5) + 1.0)
-            for doc_id, tf in postings.items():
-                doc_len = self.doc_lengths.get(doc_id, avg_dl)
-                tf_norm = (tf * (self.k1 + 1.0)) / (tf + self.k1 * (1.0 - self.b + self.b * (doc_len / avg_dl)))
-                scores[doc_id] += idf * tf_norm
-
-        return scores
-
-    def search(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        """
-        Hybrid multi-perspective retrieval executing BM25 and Dense Cosine Search,
-        fused deterministically via Reciprocal Rank Fusion (RRF).
-        """
-        if not self.documents:
-            return []
-
-        query_tokens = re.findall(r"\b\w+\b", query.lower())
-        query_vec = VectorMath.text_to_embedding(query)
-
-        # 1. Lexical BM25 Ranking
-        bm25_scores = self._score_bm25(query_tokens)
-        sorted_bm25 = sorted(self.documents.keys(), key=lambda d: bm25_scores.get(d, 0.0), reverse=True)
-
-        # 2. Dense Cosine Ranking
-        dense_scores = {
-            doc_id: VectorMath.cosine_similarity(query_vec, self.doc_vectors[doc_id])
-            for doc_id in self.documents
-        }
-        sorted_dense = sorted(self.documents.keys(), key=lambda d: dense_scores.get(d, -1.0), reverse=True)
-
-        # 3. Reciprocal Rank Fusion (RRF)
-        rrf_scores: Dict[str, float] = collections.defaultdict(float)
-        for rank, doc_id in enumerate(sorted_bm25):
-            rrf_scores[doc_id] += 1.0 / (self.rrf_k + rank + 1)
-        for rank, doc_id in enumerate(sorted_dense):
-            rrf_scores[doc_id] += 1.0 / (self.rrf_k + rank + 1)
-
-        final_ranked = sorted(rrf_scores.keys(), key=lambda d: rrf_scores[d], reverse=True)[:top_k]
-
-        results = []
-        for rank, doc_id in enumerate(final_ranked):
-            doc_info = self.documents[doc_id]
-            results.append({
-                "doc_id": doc_id,
-                "rank": rank + 1,
-                "rrf_score": round(rrf_scores[doc_id], 4),
-                "bm25_score": round(bm25_scores.get(doc_id, 0.0), 4),
-                "cosine_similarity": round(dense_scores.get(doc_id, 0.0), 4),
-                "content": doc_info["content"],
-                "metadata": doc_info["metadata"],
-            })
-
-        return results
 
 # ==============================================================================
 # SECTION 3: mod_03_epistemic_calibration.py
@@ -1517,7 +1392,7 @@ class DeepReasoningEngine:
     def __init__(
         self,
         knowledge_graph: SemanticKnowledgeGraph,
-        rag_index: HybridRAGCorpusIndex,
+        rag_index: Any,
         epistemic_engine: EpistemicCalibrationEngine,
     ) -> None:
         self.kg = knowledge_graph
@@ -1538,9 +1413,9 @@ class DeepReasoningEngine:
         rag_hits = self.rag.search(query, top_k=4)
 
         # Identify candidate start nodes in knowledge graph via semantic similarity
-        query_vec = VectorMath.text_to_embedding(query)
+        query_vec = _semantic_vector(query)
         scored_nodes = [
-            (VectorMath.cosine_similarity(query_vec, node.embedding), node)
+            (VectorMath.cosine_similarity(query_vec, _node_vector(node)), node)
             for node in self.kg.nodes.values()
         ]
         scored_nodes.sort(key=lambda x: x[0], reverse=True)
@@ -1603,7 +1478,7 @@ class OraclePipeline:
         self.epistemic = EpistemicCalibrationEngine()
         self.scanner = AdversarialDriftScanner()
         self.kg = SemanticKnowledgeGraph()
-        self.rag = HybridRAGCorpusIndex()
+        self.rag = _LazySemanticIndex()
         self.reasoning = DeepReasoningEngine(self.kg, self.rag, self.epistemic)
         self.cache = OracleCache(maxsize=4096, default_ttl_sec=300.0)
         self.signer = PQCSigner()
@@ -1639,20 +1514,10 @@ class OraclePipeline:
         self.kg.add_edge(n_oracle.node_id, n_zero_egress.node_id, KnowledgeRelationType.DEPENDS_ON, weight=0.05, confidence=1.0)
         self.kg.add_edge(n_synod.node_id, n_zero_egress.node_id, KnowledgeRelationType.VERIFIES, weight=0.05, confidence=1.0)
 
-        # Seed RAG Corpus
-        self.rag.add_document(
-            "doc_oracle_architecture",
-            "Harmos Oracle provides 4-tier sovereign dynamic risk model routing and epistemic calibration. "
-            "Tier 1 processes sub-15ms local kernel inferences. Tier 4 enforces air-gapped unanimous Synod consensus. "
-            "Zero cloud egress is strictly guaranteed across all operational tiers under USPTO Patent #63/915,788.",
-            {"author": "Harmos Architecture Council", "classification": "CONFIDENTIAL_SOVEREIGN"}
-        )
-        self.rag.add_document(
-            "doc_citadel_pqc",
-            "Harmos Citadel roots trust in TPM 2.0 PCR registers and generates post-quantum signatures via NIST FIPS 204 ML-DSA-87. "
-            "All cryptographic keys remain sealed inside hardware enclave boundaries.",
-            {"author": "Security Engineering", "classification": "RESTRICTED"}
-        )
+        # 2026-11-15: the two seeded RAG documents are removed. They indexed
+        # unbacked claims ("Zero cloud egress is strictly guaranteed", keys
+        # "sealed inside hardware enclave boundaries") as CONFIDENTIAL source
+        # documents. The persistent index holds only what is indexed via API.
 
     def evaluate_risk(
         self,
@@ -1777,7 +1642,7 @@ class OraclePipeline:
             "total_calibrations": self.epistemic.total_calibrations_performed,
             "total_adversarial_scans": self.scanner.total_scans,
             "knowledge_graph_node_count": len(self.kg.nodes),
-            "rag_document_count": len(self.rag.documents),
+            "rag_document_count": self.rag.count(),
             "pqc_signer_algorithm": "NIST FIPS 204 ML-DSA-87",
             "pqc_public_key_fingerprint": self.signer.public_key_hex[:24] + "...",
         }
@@ -1805,7 +1670,6 @@ __all__ = [
     "DeepReasoningTranscript",
     "VectorMath",
     "SemanticKnowledgeGraph",
-    "HybridRAGCorpusIndex",
     "BayesianMath",
     "EpistemicCalibrationEngine",
     "PerplexityEstimator",
