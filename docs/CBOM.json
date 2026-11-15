@@ -182,7 +182,7 @@
           "classicalSecurityLevel": 256,
           "nistQuantumSecurityLevel": 5
         },
-        "oid": "2.16.840.1.101.3.4.3.20"
+        "oid": "2.16.840.1.101.3.4.3.24"
       },
       "properties": [
         {
