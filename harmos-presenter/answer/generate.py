@@ -40,10 +40,59 @@ import urllib.request
 
 from ..retrieve.search import SearchResult
 from .cite import resolve_citation
-from .prompt import NO_CITATION_REPLY, build_grounded_prompt
+from .prompt import NO_CITATION_REPLY, build_grounded_prompt, fit_passages
 
 __all__ = ["GenerateError", "build_chat_payload", "extract_cited_uids",
-           "generate_answer"]
+           "generate_answer", "discover_context_tokens", "prompt_char_budget"]
+
+# Context budget (2026-11-15). The prompt must fit the chat model's context
+# minus the reply. Characters per token is a FLOOR, not an average: this
+# corpus measured 3.32 chars/token (37,105 chars -> 11,182 tokens), and
+# denser scripts (Arabic, Urdu) tokenize tighter, so 2.5 leaves headroom.
+CHARS_PER_TOKEN_FLOOR = 2.5
+PROMPT_MARGIN_TOKENS = 256
+
+
+def prompt_char_budget(context_tokens: int, max_tokens: int) -> int:
+    """Max prompt characters for a model context and reply allowance."""
+    room = context_tokens - max_tokens - PROMPT_MARGIN_TOKENS
+    if room <= 0:
+        raise GenerateError(f"prompt_char_budget: context {context_tokens} "
+                            f"leaves no room for max_tokens {max_tokens}")
+    return int(room * CHARS_PER_TOKEN_FLOOR)
+
+
+def discover_context_tokens(base_url: str, model: str, *,
+                            timeout: float = 30.0) -> int:
+    """The model's effective context, read from the gateway once.
+
+    Ollama exposes it on its native /api/show (the num_ctx parameter the
+    Modelfile sets, else the architecture's context_length). base_url is
+    the OpenAI-compatible root ending in /v1; /api/show sits beside it.
+    Any other gateway shape refuses, naming itself: a guessed context is
+    how the 8,192-token overflow happened.
+    """
+    label = "discover_context_tokens"
+    root = base_url.rstrip("/")
+    root = root[:-3] if root.endswith("/v1") else root
+    body = json.dumps({"model": model}).encode("utf-8")
+    request = urllib.request.Request(
+        root + "/api/show", data=body, method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": _UA})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            info = json.loads(response.read().decode("utf-8"))
+    except Exception as exc:
+        raise GenerateError(f"{label}: cannot read {model!r} context from "
+                            f"{root}/api/show: {type(exc).__name__}: {exc}") from exc
+    for line in str(info.get("parameters", "")).splitlines():
+        parts = line.split()
+        if len(parts) == 2 and parts[0] == "num_ctx" and parts[1].isdigit():
+            return int(parts[1])
+    for key, value in (info.get("model_info") or {}).items():
+        if key.endswith(".context_length") and isinstance(value, int):
+            return value
+    raise GenerateError(f"{label}: {root}/api/show names no context for {model!r}")
 
 _UA = "harmos-presenter-generate/1.0 (noorix gateway)"
 
@@ -127,6 +176,7 @@ def generate_answer(question: str, results: list[SearchResult], *,
                     modality: str | None = None,
                     asker_name: str | None = None,
                     max_tokens: int = 2048, timeout: float = 120.0,
+                    context_tokens: int | None = None,
                     generate_fn=None) -> tuple[str, list[str]]:
     """Grounded generate: question + passages -> (answer, cited uids).
 
@@ -148,7 +198,14 @@ def generate_answer(question: str, results: list[SearchResult], *,
                              f"got {max_tokens!r}")
     if not results:
         return NO_CITATION_REPLY, []
-    prompt = build_grounded_prompt(question, list(results),
+    results = list(results)
+    if context_tokens is not None:
+        # Keep only the passages that fit; cite only against those.
+        results = fit_passages(
+            question, results,
+            max_prompt_chars=prompt_char_budget(context_tokens, max_tokens),
+            modality=modality, asker_name=asker_name)
+    prompt = build_grounded_prompt(question, results,
                                    modality=modality,
                                    asker_name=asker_name)
     fetch = generate_fn if generate_fn is not None else _http_generate

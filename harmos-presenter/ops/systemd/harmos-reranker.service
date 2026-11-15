@@ -1,0 +1,20 @@
+# Presenter reranker: llama.cpp llama-server serving bge-reranker-v2-m3 (GGUF F16)
+# on loopback, OpenAI/Jina-shape POST /v1/rerank. Decision: ledger D158.
+# Install: cp to ~/.config/systemd/user/, then
+#   systemctl --user daemon-reload && systemctl --user enable --now harmos-reranker
+[Unit]
+Description=HARMOS presenter reranker (llama-server, bge-reranker-v2-m3) on 127.0.0.1:8091
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/harmos/models
+# Refuse to start on a model file that is not the pinned bytes
+# (sha256 = the Ollama digest of dengcao/bge-reranker-v2-m3:latest).
+ExecStartPre=/usr/bin/sha256sum --check --quiet bge-reranker-v2-m3-f16.gguf.sha256
+ExecStart=%h/llama.cpp/build/bin/llama-server -m %h/.local/share/harmos/models/bge-reranker-v2-m3-f16.gguf --reranking --host 127.0.0.1 --port 8091 -ngl 99 -c 16384 -b 8192 -ub 8192 --parallel 2
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

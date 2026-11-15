@@ -172,6 +172,7 @@ def _slug(text: str, max_len: int = 40) -> str:
 
 _ID_TOKEN = re.compile(r"^[0-9]+(?:[.\-][0-9]+)*[A-Za-z]?$")
 _LETTER_TOKEN = re.compile(r"^[A-Z][0-9]?$")
+_DATE_TOKEN = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 
 
 def _heading_id(heading: str, parent_id: str) -> str:
@@ -179,10 +180,18 @@ def _heading_id(heading: str, parent_id: str) -> str:
 
     A leading section mark is preserved: `§16.4` cites as `§16.4`,
     `§0` as `§0` (founder_guide's own heading style).
+
+    An ISO date is not a section mark. A dated log heading such as
+    `## 2026-11-15 - C21 gate satisfied` cites as the date plus the
+    slug of its title, so two entries on one day get two ids. A bare
+    date heading keeps the date alone, and a real repeat still raises.
     """
     body = re.sub(r"^#{2,3}\s+", "", heading).strip()
     token = body.split()[0].rstrip(".,;:\u00b7)\u2014-") if body else ""
     bare = token[1:] if token.startswith("§") else token
+    if _DATE_TOKEN.match(bare):
+        title = _slug(body[len(body.split()[0]):])
+        return token if title == "untitled" else f"{token}-{title}"
     if _ID_TOKEN.match(bare) or _LETTER_TOKEN.match(bare):
         return token
     return f"{parent_id}-{_slug(body)}"
@@ -207,6 +216,41 @@ def _paragraph_groups(lines: list[str]) -> list[list[str]]:
     return groups or [[]]
 
 
+def _bounded_pieces(groups: list[list[str]], max_chars: int) -> list[str]:
+    """Paragraph groups as text, none longer than max_chars.
+
+    A group with no blank line inside (a table, a JSON file, a long list)
+    used to stay whole however large: measured 2026-11-15, CBOM.json made one
+    18,196-char chunk and THREAT_MODEL.md one 17,616-char preamble. Such a
+    group is split at line boundaries; a single line longer than max_chars
+    is split at max_chars. Every character is kept, in order.
+    """
+    pieces: list[str] = []
+    for group in groups:
+        piece = "\n".join(group).strip()
+        if not piece:
+            continue
+        if len(piece) <= max_chars:
+            pieces.append(piece)
+            continue
+        current = ""
+        for line in piece.split("\n"):
+            while len(line) > max_chars:
+                if current:
+                    pieces.append(current)
+                    current = ""
+                pieces.append(line[:max_chars])
+                line = line[max_chars:]
+            if current and len(current) + 1 + len(line) > max_chars:
+                pieces.append(current)
+                current = line
+            else:
+                current = f"{current}\n{line}" if current else line
+        if current.strip():
+            pieces.append(current)
+    return pieces
+
+
 def _emit(text: str, source_id: str, heading: str, kind: str,
           source_file: str, ingest_date: str, tier: str,
           max_chars: int | None, out: list[Chunk]) -> None:
@@ -219,10 +263,7 @@ def _emit(text: str, source_id: str, heading: str, kind: str,
     groups = _paragraph_groups(text.split("\n"))
     parts: list[str] = []
     size = 0
-    for group in groups:
-        piece = "\n".join(group).strip()
-        if not piece:
-            continue
+    for piece in _bounded_pieces(groups, max_chars):
         if parts and size + len(piece) + 1 <= max_chars:
             parts[-1] = f"{parts[-1]}\n{piece}"
             size += len(piece) + 1

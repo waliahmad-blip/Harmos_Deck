@@ -13,7 +13,8 @@ The uid grammar (the session's receipts, each loader proven):
                 (file 6)
   competitors   <stem>:<n>|preamble        (file 7)
   tech notes    wire-format:/cbom:/...:<id> (file 8)
-  approved      wali:/noorish:/qa-wali:/qa-noorish:<id> (file 9)
+  approved      wali-ahmad:/noorish-sabah:/qa-bank-wali:/qa-bank-noorish:/
+                protocol-contacts:<id> (file 9; the loader's file stems)
   dossiers      <stem>:<n>|preamble         (9b/9c/9d)
   ANY uid ending ':pN' is a paragraph part of a parent id.
 
@@ -69,10 +70,15 @@ SOURCE_MAP: dict[str, str] = {
     "model-prompts": "Model Prompts",
     "handoff": "Handoff",
     "resume-format": "Resume Format",
-    "wali": "Wali Ahmad dossier",
-    "noorish": "Noorish Sabah dossier",
-    "qa-wali": "QA Bank (Wali)",
-    "qa-noorish": "QA Bank (Noorish)",
+    # The approved-answers loader prefixes every uid with the file stem.
+    # 2026-11-15: these five keys were "wali", "noorish", "qa-wali" and
+    # "qa-noorish" (and protocol-contacts was missing), so 48 of 710 stored
+    # chunks could not be cited and eval.sh aborted on the first one.
+    "wali-ahmad": "Wali Ahmad dossier",
+    "noorish-sabah": "Noorish Sabah dossier",
+    "qa-bank-wali": "QA Bank (Wali)",
+    "qa-bank-noorish": "QA Bank (Noorish)",
+    "protocol-contacts": "Protocol contacts dossier",
     "supply-chain-2027": "Supply Chain 2027 dossier",
     "machine-economy-2027": "Machine Economy 2027 dossier",
     "pqc-market-2027": "PQC Market 2027 dossier",

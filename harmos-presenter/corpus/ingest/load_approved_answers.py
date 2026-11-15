@@ -18,7 +18,7 @@ Design, binding:
    only by a deliberate list edit plus battery re-run.
 3. NAMESPACED IDS. Chunk.uid carries no file component, so four
    files would collide. Every source_id is prefixed:
-   'wali:2' cites wali-ahmad.md section 2; 'qa-noorish:X' cites
+   'wali-ahmad:2' cites wali-ahmad.md section 2; 'qa-bank-noorish:X' cites
    that bank's hostile/press section; '<stem>:preamble' the
    front matter of each.
 4. ALL FOUR ARE ##-SHAPED (read from disk 2026-11-10): the
@@ -154,7 +154,7 @@ def load_approved_answers(dossiers_dir: Path, *, ingest_date: str,
         through.
 
     Returns chunk_sections' chunks per file, every source_id
-    prefixed with the file stem: 'wali:1' cites wali-ahmad.md
+    prefixed with the file stem: 'wali-ahmad:1' cites wali-ahmad.md
     section 1; 'qa-wali:A' the academic section; '<stem>:preamble'
     the front matter.
     """

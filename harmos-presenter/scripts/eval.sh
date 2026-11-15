@@ -28,4 +28,4 @@ if [ "$#" -eq 9 ]; then
   ARGS+=(--p95-target-ms "$9")
 fi
 
-python3 -m harmos_presenter.eval.run_eval "${ARGS[@]}"
+python3 "$PKG_DIR" run eval.run_eval "${ARGS[@]}"

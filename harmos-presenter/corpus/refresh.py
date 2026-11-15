@@ -112,6 +112,13 @@ def _loader_specs(repo_root: Path) -> tuple[tuple[str, Path, Callable], ...]:
     )
 
 
+# One corpus-wide chunk ceiling (2026-11-15). Without it a 18,196-char
+# chunk could not fit the chat model's prompt budget even alone, and the
+# eval refused mid-suite. 6,000 chars sits above the measured p99 (5,041),
+# so about 1% of chunks sub-split into ':pN' parts; citation resolves parts.
+CORPUS_MAX_CHARS = 6000
+
+
 def check_global_uniqueness(chunks: list[Chunk]) -> None:
     """Refuse cross-loader uid collisions BEFORE any write (note 2)."""
     seen: set[str] = set()
@@ -146,7 +153,8 @@ def refresh_corpus(repo_root: Path, store_path: Path, *,
     loaded: list[tuple[str, list[Chunk]]] = []
     for name, arg, fn in _loader_specs(repo_root):
         try:
-            loaded.append((name, fn(arg, ingest_date=ingest_date)))
+            loaded.append((name, fn(arg, ingest_date=ingest_date,
+                                    max_chars=CORPUS_MAX_CHARS)))
         except RefreshError:
             raise
         except RuntimeError as exc:

@@ -39,7 +39,7 @@ from __future__ import annotations
 from ..retrieve.search import SearchResult
 
 __all__ = ["NO_CITATION_REPLY", "MODALITY_LABELS", "PromptError",
-           "build_grounded_prompt"]
+           "build_grounded_prompt", "fit_passages"]
 
 MODALITY_LABELS = ("asked aloud", "asked in writing")
 
@@ -168,3 +168,39 @@ def build_grounded_prompt(question: str, results: list[SearchResult],
         ]
     lines.append("Answer now, citing [id] for every claim.")
     return "\n".join(lines)
+
+
+def fit_passages(question: str, results: list[SearchResult], *,
+                 max_prompt_chars: int, modality: str | None = None,
+                 asker_name: str | None = None) -> list[SearchResult]:
+    """The best-first prefix of results whose prompt fits the budget.
+
+    Measured 2026-11-15: eight reranked passages built a 37,105-char
+    prompt (11,182 tokens) against the chat model's 8,192-token context,
+    and the gateway refused with HTTP 400. Passages are kept in rank
+    order while the whole prompt stays within max_prompt_chars; the first
+    passage that does not fit ends the list (a lower-ranked passage never
+    displaces a higher one). If even the best passage cannot fit, this
+    raises: answering from no evidence is not an answer.
+    """
+    label = "fit_passages"
+    if not isinstance(max_prompt_chars, int) or isinstance(max_prompt_chars, bool) \
+            or max_prompt_chars <= 0:
+        raise PromptError(f"{label}: max_prompt_chars must be a positive int, "
+                          f"got {max_prompt_chars!r}")
+    results = _validate(question, results, modality, asker_name)
+    kept: list[SearchResult] = []
+    for result in results:
+        trial = build_grounded_prompt(question, kept + [result],
+                                      modality=modality, asker_name=asker_name)
+        if len(trial) > max_prompt_chars:
+            break
+        kept.append(result)
+    if not kept:
+        best = build_grounded_prompt(question, results[:1], modality=modality,
+                                     asker_name=asker_name)
+        raise PromptError(
+            f"{label}: the best passage alone builds a {len(best)}-char prompt, "
+            f"over the {max_prompt_chars}-char budget - refusing to answer "
+            "without evidence")
+    return kept

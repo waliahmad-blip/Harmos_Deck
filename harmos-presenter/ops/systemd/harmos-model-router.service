@@ -1,0 +1,17 @@
+# Presenter model router: one loopback base URL for chat, intent, embed and
+# rerank. /v1/rerank -> harmos-reranker; everything else -> Ollama.
+# Decision: ledger D158. Point HARMOS_PRESENTER_GATEWAY_BASE_URL at
+# http://127.0.0.1:11437/v1 (founder-owned env slot).
+[Unit]
+Description=HARMOS presenter model router on 127.0.0.1:11437
+After=network.target harmos-reranker.service
+Wants=harmos-reranker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I "/data/Omen/AI_Projects/Harmos AI/harmos-presenter/ops/model_router.py" --host 127.0.0.1 --port 11437 --ollama http://127.0.0.1:11434 --reranker http://127.0.0.1:8091
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -6,7 +6,11 @@ founder's voice, with every answer cited, guarded, and warm.
 
 Authority: VOICE_PRESENTER.md (§3's service tree, binding) and
 the founder's orders of 2026-11-08/09/10. Built proof-gated:
-every file landed with a battery; the receipts live in git.
+every file landed with a battery. The 38 battery scripts live in
+battery/ (run each with `python3 -I battery/prove_<name>.py`).
+Until 2026-11-15 they sat outside the repo, uncommitted, so
+the "N/N PASS" lines in earlier commit messages have no
+committed script behind them.
 
 ## What it is
 

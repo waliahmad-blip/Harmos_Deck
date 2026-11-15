@@ -65,6 +65,7 @@ Design, binding:
 from __future__ import annotations
 
 import math
+import re
 import sqlite3
 import struct
 from pathlib import Path
@@ -72,7 +73,7 @@ from pathlib import Path
 from .chunking import Chunk
 
 __all__ = ["StoreError", "open_store", "upsert_chunks", "dense_search",
-           "bm25_search", "chunk_count"]
+           "bm25_search", "fts5_match_expression", "chunk_count"]
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -258,6 +259,23 @@ def dense_search(conn: sqlite3.Connection,
     return [(uid, score) for score, uid in scored[:top_k]]
 
 
+_WORD = re.compile(r"\w+", re.UNICODE)
+
+
+def fts5_match_expression(query_text: str) -> str:
+    """A natural-language question -> a safe FTS5 MATCH expression.
+
+    The raw question was passed to MATCH, so any '?', '-', ':', '"' or
+    operator word in an audience question was FTS5 syntax: measured
+    2026-11-15, 'What tagline does the pitch deck open with?' raised
+    'fts5: syntax error near "?"' and aborted eval.sh. Each word token
+    is now quoted (a quoted string is never an operator) and the tokens
+    are OR-ed, so BM25 ranks by how many terms a chunk shares. Returns
+    "" when the text holds no word characters.
+    """
+    return " OR ".join(f'"{tok}"' for tok in _WORD.findall(query_text))
+
+
 def bm25_search(conn: sqlite3.Connection, query_text: str, *, top_k: int,
                 tier: str | None = None) -> list[tuple[str, float]]:
     """BM25 search over FTS5. Filter BEFORE rank (2.1.2).
@@ -272,13 +290,17 @@ def bm25_search(conn: sqlite3.Connection, query_text: str, *, top_k: int,
                          f"{top_k!r}")
     if not isinstance(query_text, str) or not query_text.strip():
         raise StoreError(f"{label}: empty query text - refused")
+    match_expr = fts5_match_expression(query_text)
+    if not match_expr:
+        raise StoreError(f"{label}: query {query_text!r} has no word "
+                         "tokens - refused")
     try:
         rows = conn.execute(
             "SELECT c.uid, bm25(chunks_fts) AS raw FROM chunks_fts "
             "JOIN chunks c ON c.rowid = chunks_fts.rowid "
             "WHERE chunks_fts MATCH ? AND (? IS NULL OR c.tier = ?) "
             "ORDER BY raw ASC, c.rowid ASC LIMIT ?",
-            (query_text, tier, tier, top_k)).fetchall()
+            (match_expr, tier, tier, top_k)).fetchall()
     except sqlite3.OperationalError as exc:
         raise StoreError(f"{label}: FTS5 rejected the query "
                          f"{query_text!r}: {exc}") from exc

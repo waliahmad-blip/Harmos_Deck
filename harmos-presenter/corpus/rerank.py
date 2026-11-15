@@ -143,6 +143,16 @@ def _parse_results(response: object, *, expected: int, doc_count: int,
     return picked
 
 
+# Scoring cap (2026-11-15). A cross-encoder scores one (query, passage) pair
+# inside the model's context: bge-reranker-v2-m3 holds 8,192 tokens. Measured:
+# a 18,196-char passage is 5,412 tokens (3.36 chars/token). At a 2.5
+# chars/token floor (denser scripts tokenize tighter) and 1,024 tokens for the
+# query and template, 17,920 characters always fit. A longer passage is scored
+# on its head only - the standard cross-encoder truncation - and the full
+# passage still reaches the prompt by position; nothing is cut from evidence.
+SCORING_CHAR_CAP = int((8192 - 1024) * 2.5)
+
+
 def rerank_passages(query: str, passages: list[str], *, base_url: str,
                     model: str, top_n: int, timeout: float = 60.0,
                     rerank_fn=None) -> list[tuple[int, float]]:
@@ -158,7 +168,8 @@ def rerank_passages(query: str, passages: list[str], *, base_url: str,
     fetch = rerank_fn if rerank_fn is not None else _http_rerank
     expected = min(top_n, len(passages))
     try:
-        response = fetch(query, list(passages), base_url=base_url,
+        response = fetch(query, [p[:SCORING_CHAR_CAP] for p in passages],
+                         base_url=base_url,
                          model=model, top_n=top_n, timeout=timeout)
     except RerankError:
         raise

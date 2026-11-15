@@ -16,6 +16,6 @@ fi
 REPO="$1"; STORE="$2"; BASE_URL="$3"; EMBED_MODEL="$4"
 PKG_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 
-python3 -m harmos_presenter.corpus.refresh \
+python3 "$PKG_DIR" run corpus.refresh \
   --repo "$REPO" --store "$STORE" \
   --gateway-base-url "$BASE_URL" --embed-model "$EMBED_MODEL"

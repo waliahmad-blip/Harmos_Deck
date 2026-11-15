@@ -20,11 +20,13 @@ Design, binding:
 3. LOOPBACK ONLY (§4): bind_host validated against 127.0.0.1
    unless the settings law's I-UNDERSTAND-THE-RISK token
    travels explicitly - refused otherwise, named.
-4. VOICE ROUTES, FLAG-GATED (founder order: API-only, server
-   full): /ask.tts and /session disclose are WIRED but refuse
-   until the clip exists and consent is set - the named
-   refusal carries the record instruction (order 4), so the
-   surface is complete today and the clips only unlock it.
+4. VOICE ROUTES: NOT BUILT. The surface serves exactly two
+   routes, GET /health and POST /ask (do_GET / do_POST below);
+   every other path is a named 404. There is no /ask.tts and
+   no /session route. (Corrected 2026-11-15: this item used to
+   say both were "WIRED but refuse"; no such handler ever
+   existed in this file.) Voice is a future route, gated on
+   the founder's TTS consent and custody rulings (D157 §3).
 5. SESSION MINTED HERE: each POST /ask receives or gets a
    session id; the PresenterSession machine (23) holds state
    per id in memory (the live process is the session store -

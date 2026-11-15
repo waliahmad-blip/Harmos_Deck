@@ -65,11 +65,22 @@ class IntentError(RuntimeError):
 
 
 def build_intent_payload(question: str, model: str) -> dict:
-    """The classification body. Pure: one user message, temp 0."""
+    """The classification body. Pure: one user message, temp 0.
+
+    reasoning_effort "none": a reasoning-capable classifier (measured
+    2026-11-15: the intent slot's qwen3.5 model on Ollama 0.40.15)
+    otherwise spends all 16 tokens on hidden reasoning and returns empty
+    content with finish "length", which _parse_response correctly
+    refuses. Measured on Ollama 0.40.15 only: two models that do not
+    reason (noorix-judge, aegis:40b) answered normally with the field
+    set. A stricter OpenAI-compatible backend may reject it; that is
+    UNVERIFIED.
+    """
     return {"model": model,
             "messages": [{"role": "user",
                           "content": _INSTRUCTION + question}],
-            "temperature": 0.0, "max_tokens": 16}
+            "temperature": 0.0, "max_tokens": 16,
+            "reasoning_effort": "none"}
 
 
 def parse_intent(content: object) -> tuple[str, float | None]:

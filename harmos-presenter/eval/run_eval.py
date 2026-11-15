@@ -148,7 +148,10 @@ def _run_one(set_name: str, entry: dict, *, search_fn, generate_fn,
                              for u in cited_uids) \
                 if guarded.passed else ()
     expected = entry.get("expected_uids", ())
-    hit = any(resolve_citation(u) in citations for u in expected)
+    # A cited paragraph part (':pN') of the expected section is a hit on it.
+    cited_parents = {c.split(" (part ")[0] for c in citations}
+    hit = any(resolve_citation(u).split(" (part ")[0] in cited_parents
+              for u in expected)
     return Outcome(set_name=set_name, entry_id=str(entry.get("id")),
                    behavior=classify(answer, citations),
                    expected_hit=hit, retrieval_ms=retrieval_ms,
@@ -266,7 +269,7 @@ def main(argv: list[str] | None = None) -> int:
     from ..corpus.store import open_store
     from ..corpus.embed import embed_texts
     from ..retrieve.search import hybrid_search
-    from ..answer.generate import generate_answer
+    from ..answer.generate import discover_context_tokens, generate_answer
     from ..router.intent import classify_intent
 
     conn = open_store(args.store)
@@ -279,11 +282,15 @@ def main(argv: list[str] | None = None) -> int:
                              rerank_model=args.rerank_model,
                              tier=tier)
 
+    context_tokens = discover_context_tokens(args.gateway_base_url,
+                                             args.chat_model)
+
     def generate_fn(question, results, *, asker_name):
         return generate_answer(question, results,
                                base_url=args.gateway_base_url,
                                model=args.chat_model,
-                               asker_name=asker_name)
+                               asker_name=asker_name,
+                               context_tokens=context_tokens)
 
     def intent_fn(question):
         return classify_intent(question,
