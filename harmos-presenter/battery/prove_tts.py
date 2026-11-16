@@ -1,7 +1,7 @@
 """PROOF BATTERY - voice/tts.py (presenter file 22).
 
 OFFLINE BY DESIGN: speak is an injected fake; the clip is a
-synthetic wav written in-test; NO test touches OpenRouter, NO
+synthetic wav written in-test; NO test touches Fish Audio, NO
 test reads the real owner clip (it does not exist yet - order
 4). Exit 0 only on all-green. Proves: the consent gate, the
 key-as-name law (the value never travels in any parameter),
@@ -117,10 +117,11 @@ with tempfile.TemporaryDirectory() as tmp:
     transcript.write_text("the founder test transcript", encoding="utf-8")
 
     os.environ["HARMOS_TEST_TTS_KEY"] = "sk-test-not-a-real-key"
+    os.environ["HARMOS_PRESENTER_TTS_REFERENCE_ID"] = "synthetic-reference-id-0001"
 
     good = dict(text="Quantum safety comes from ML-DSA-87.",
                 model="fish-audio/s2.1-pro",
-                base_url="https://openrouter.example/v1",
+                base_url="https://fish-audio.example",
                 api_key_env="HARMOS_TEST_TTS_KEY",
                 consent="CONSENTED", clip_path=clip,
                 speak_fn=fake_speak)
@@ -139,15 +140,20 @@ with tempfile.TemporaryDirectory() as tmp:
           payload.get("text")
           == "Quantum safety comes from ML-DSA-87."
           and payload.get("reference_id")
-          == tts_mod.FISH_REFERENCE_ID
+          == os.environ["HARMOS_PRESENTER_TTS_REFERENCE_ID"]
           and payload.get("format") == "mp3",
           f"payload={json_dumps(payload)[:200]}")
 
     check("A3 the reference path: the payload carries the founder's "
           "uploaded voice id, no clip bytes on the wire",
           fake_speak.last_payload.get("reference_id")
-          == tts_mod.FISH_REFERENCE_ID)
+          == os.environ["HARMOS_PRESENTER_TTS_REFERENCE_ID"])
 
+    os.environ.pop("HARMOS_PRESENTER_TTS_REFERENCE_ID", None)
+    expect_raise("A12 the reference id comes from the environment; unset -> refused, "
+                 "naming the variable",
+                 lambda: speak(**good), "HARMOS_PRESENTER_TTS_REFERENCE_ID")
+    os.environ["HARMOS_PRESENTER_TTS_REFERENCE_ID"] = "synthetic-reference-id-0001"
     bad = dict(good)
     bad["consent"] = "no"
     expect_raise("A4 the consent gate refuses any other value, "
@@ -169,13 +175,16 @@ with tempfile.TemporaryDirectory() as tmp:
         if saved is not None:
             os.environ["HARMOS_TEST_TTS_KEY"] = saved
 
+    # D157: the clip is uploaded once through the provider dashboard; speak()
+    # never reads it, so no clip bytes and no transcript travel with a request.
     missing_clip = Path(tmp) / "never_recorded.wav"
     bad = dict(good)
     bad["clip_path"] = missing_clip
-    expect_raise("A7 the missing clip refuses with the record "
-                 "instruction (order 4)",
-                 lambda: speak(**bad), "record it to",
-                 "10-30s clean single-speaker")
+    audio_missing = speak(**bad)
+    check("A7 D157: a missing clip path is not read; the request is text-only",
+          audio_missing == b"FAKE_AUDIO_BYTES"
+          and "input_references" not in fake_speak.last_payload
+          and "clip" not in json_dumps(fake_speak.last_payload).lower())
 
     big = Path(tmp) / "big.wav"
     big.write_bytes(b"x" * (20 * 1024 * 1024 + 1))
@@ -183,8 +192,9 @@ with tempfile.TemporaryDirectory() as tmp:
         "t", encoding="utf-8")
     bad = dict(good)
     bad["clip_path"] = big
-    expect_raise("A8 the 20 MiB contract enforced",
-                 lambda: speak(**bad), "20 MiB")
+    speak(**bad)
+    check("A8 D157: a 20 MiB clip never reaches the wire (payload stays small)",
+          len(json_dumps(fake_speak.last_payload)) < 4096)
 
     empty_tr = Path(tmp) / "emptytr.wav"
     with wave.open(str(empty_tr), "wb") as h:
@@ -196,8 +206,9 @@ with tempfile.TemporaryDirectory() as tmp:
         "   ", encoding="utf-8")
     bad = dict(good)
     bad["clip_path"] = empty_tr
-    expect_raise("A9 an empty transcript refuses",
-                 lambda: speak(**bad), "empty transcript")
+    speak(**bad)
+    check("A9 D157: no transcript is sent with a request",
+          "transcript" not in json_dumps(fake_speak.last_payload).lower())
 
     check("A10 the disclosure line exists and names consent "
           "(s5A rule 5)",
@@ -230,9 +241,8 @@ with tempfile.TemporaryDirectory() as tmp:
     expect_raise("B3 empty base_url refused",
                  lambda: speak(**{**good, "base_url": " "}),
                  "base_url")
-    expect_raise("B4 non-Path clip refused with type named",
-                 lambda: speak(**{**good, "clip_path": "x.wav"}),
-                 "pathlib.Path")
+    check("B4 D157: a non-Path clip value is ignored, not read",
+          speak(**{**good, "clip_path": "x.wav"}) == b"FAKE_AUDIO_BYTES")
 
 passed = sum(1 for ok, _ in _results if ok)
 total = len(_results)

@@ -2,15 +2,15 @@
 
 File 22 of the presenter build. VOICE_PRESENTER §3 line 64 and
 §5A (read complete 2026-11-10) are the authority: FishSpeech
-clone via OpenRouter - the owner's voice, consent-gated,
-disclosed, never third-party.
+clone via Fish Audio direct (ledger D157) - the owner's voice,
+consent-gated, disclosed, never third-party.
 
 Design, binding (§5A, rule by rule):
 1. CONSENT GATE (§5A rule 3): this module refuses every call
    unless consent == CONSENTED - the caller reads settings'
    VOICE_CLONE_CONSENT slot and passes the value here; the gate
    has NO bypass, and the consent TEXT names the destination
-   (OpenRouter -> Fish Audio). The clip itself never moves
+   (Fish Audio direct). The clip itself never moves
    without it.
 2. THE CLIP IS BIOMETRIC MATERIAL - settings' voice_clip_path
    slot points at harmos-presenter/voice/owner.wav (gitignored,
@@ -18,12 +18,12 @@ Design, binding (§5A, rule by rule):
    voice/README describing the slot, never the clip). This
    module reads the clip bytes ONLY to hand them to the
    synthesizer - never stores, never logs, never writes.
-3. STATELESS CLONING (§5A rule 4's primary path): the clip,
-   base64, travels WITH each request as input_references with
-   its transcript (<= 20 MiB) - nothing persists provider-side;
-   the alternative persistent reference_id path is UNVERIFIED
-   founder decision, unwired.
-4. OPENROUTER ONLY (§4): cloud roles route through OpenRouter.
+3. PERSISTENT REFERENCE (ledger D157, decided): the founder's
+   voice is uploaded to Fish Audio once and referenced by an id
+   held in the environment variable HARMOS_PRESENTER_TTS_REFERENCE_ID
+   (no default, never in source). Requests are text-only. The voice
+   model is held by the provider: a FLAGGED custody item (D157 3b).
+4. FISH AUDIO DIRECT (D157): synthesis goes to the Fish Audio API only.
    The API key comes from the environment variable NAMED by
    settings' tts_key_env slot - the NAME travels, never the
    value; the key is read once per call, never stored, never
@@ -38,7 +38,7 @@ Design, binding (§5A, rule by rule):
    training clause is the opposite of strictly gated - the
    battery proves the free model id is refused by name.
 8. INJECTABLE speak_fn (the battery law): batteries fake the
-   HTTP call; NO test touches OpenRouter, NO test reads a real
+   HTTP call; NO test touches Fish Audio, NO test reads a real
    clip. The battery uses synthetic bytes.
 9. NO CLOCKS; the request is deterministic for the same inputs.
 """
@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import functools
 import json
 import os
 import urllib.request
@@ -62,27 +63,25 @@ DISCLOSURE_LINE = (
 )
 CLIP_MAX_BYTES = 20 * 1024 * 1024
 BANNED_MODEL_IDS = ("fish-audio/s2.1-pro-free",)
+REFERENCE_ID_ENV = "HARMOS_PRESENTER_TTS_REFERENCE_ID"
 
-_UA = "harmos-presenter-tts/1.0 (OpenRouter)"
+_UA = "harmos-presenter-tts/1.0 (fish-audio-direct)"
 
 
 class TtsError(RuntimeError):
     """TTS refused; names the gate, the slot, or the input."""
 
 
-def build_speech_payload(text: str, model: str, *,
-                         voice_b64: str,
-                         voice_transcript: str) -> dict:
-    """The OpenRouter /api/v1/audio/speech body. Pure.
+def build_speech_payload(text: str, *, reference_id: str) -> dict:
+    """The Fish Audio /v1/tts body. Pure. The model travels in the
+    request header, not the body (see _http_speak).
 
-    input_references carries the base64 clip + its transcript -
-    the stateless cloning contract (design note 3).
+    reference_id carries the founder's uploaded voice (ledger D157;
+    the clip traveled ONCE via the dashboard; requests are text-only).
     """
-    return {"model": model, "input": text,
-            "voice": "clone",
-            "input_references": [
-                {"content_b64": voice_b64,
-                 "transcript": voice_transcript}]}
+    return {"text": text,
+            "reference_id": reference_id,
+            "format": "mp3"}
 
 
 def read_clip_b64(clip_path: Path) -> tuple[str, str]:
@@ -131,15 +130,16 @@ def read_clip_b64(clip_path: Path) -> tuple[str, str]:
 
 
 def _http_speak(payload: dict, *, base_url: str, api_key: str,
-                timeout: float) -> bytes:
-    """One plain POST to OpenRouter's speech endpoint. Key in the
+                timeout: float, model: str) -> bytes:
+    """One plain POST to Fish Audio's /v1/tts. Key in the
     Authorization header only - never stored, never logged."""
-    url = base_url.rstrip("/") + "/api/v1/audio/speech"
+    url = base_url.rstrip("/") + "/v1/tts"
     request = urllib.request.Request(
         url, data=json.dumps(payload).encode("utf-8"),
         method="POST",
         headers={"Content-Type": "application/json",
                  "Authorization": f"Bearer {api_key}",
+                 "model": model,
                  "User-Agent": _UA})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         return response.read()
@@ -175,6 +175,16 @@ def _validate(text: str, model: str, base_url: str,
             "owner's voice is biometric material")
 
 
+def _reference_id() -> str:
+    value = os.environ.get(REFERENCE_ID_ENV, "").strip()
+    if not value:
+        raise TtsError(
+            f"speak: {REFERENCE_ID_ENV} is unset - set the Fish Audio "
+            "voice reference id in the environment (ledger D157); it is "
+            "never stored in source")
+    return value
+
+
 def speak(text: str, *, model: str, base_url: str, api_key_env: str,
           consent: str, clip_path: Path, speak_fn=None,
           timeout: float = 120.0) -> bytes:
@@ -185,14 +195,16 @@ def speak(text: str, *, model: str, base_url: str, api_key_env: str,
         CONSENTED refuses. api_key_env: settings' tts_key_env
         slot - the NAME of the variable holding the key. clip_path:
         settings' voice_clip_path slot (owner.wav). speak_fn:
-        injectable for batteries; None = the OpenRouter POST.
+        injectable for batteries; None = the Fish Audio POST.
     """
     _validate(text, model, base_url,
               os.environ.get(api_key_env, ""), consent)
-    voice_b64, transcript = read_clip_b64(clip_path)
-    payload = build_speech_payload(text, model, voice_b64=voice_b64,
-                                   voice_transcript=transcript)
-    fetch = speak_fn if speak_fn is not None else _http_speak
+    reference_id = _reference_id()
+    payload = build_speech_payload(text, reference_id=reference_id)
+    if speak_fn is not None:
+        fetch = speak_fn
+    else:
+        fetch = functools.partial(_http_speak, model=model)
     try:
         return fetch(payload, base_url=base_url,
                      api_key=os.environ.get(api_key_env, ""),
@@ -200,5 +212,5 @@ def speak(text: str, *, model: str, base_url: str, api_key_env: str,
     except TtsError:
         raise
     except Exception as exc:
-        raise TtsError(f"speak: the OpenRouter call failed: "
+        raise TtsError(f"speak: the Fish Audio call failed: "
                       f"{type(exc).__name__}: {exc}") from exc

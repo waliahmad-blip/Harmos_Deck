@@ -11,7 +11,8 @@ presenter brief of 2026-11-08. Rules carried:
    load() raises SettingsError naming EVERY problem in one message. The
    service never starts half-configured.
 3. LOCAL roles (chat, intent, embed, rerank) go through the noorix gateway
-   at GATEWAY_BASE_URL. TTS goes through OpenRouter at TTS_BASE_URL.
+   at GATEWAY_BASE_URL. TTS goes directly to Fish Audio at TTS_BASE_URL
+   (ledger D157).
    Application code NEVER calls an Ollama port directly and never
    hardcodes a host.
 4. The TTS key slot holds the NAME of the environment variable holding
@@ -88,7 +89,7 @@ _TEXT_SLOTS: tuple[tuple[str, str], ...] = (
     ("embed_model", "the embedding model for the corpus"),
     ("rerank_model", "the cross-encoder reranker (set when pulled)"),
     ("asr_model", "the faster-whisper model id for streaming ASR"),
-    ("tts_base_url", "the OpenRouter base URL for TTS"),
+    ("tts_base_url", "the Fish Audio API base URL for TTS (ledger D157)"),
     ("tts_model", "the TTS model id — the owner-voice clone"),
     ("tts_key_env", "the NAME of the environment variable holding the TTS key"),
     ("host", f"bind address — use {_LOOPBACK} (loopback only)"),

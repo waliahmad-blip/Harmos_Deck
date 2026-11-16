@@ -123,7 +123,7 @@ os.environ.update({
     "HARMOS_PRESENTER_EMBED_MODEL": "embed",
     "HARMOS_PRESENTER_RERANK_MODEL": "rerank",
     "HARMOS_PRESENTER_ASR_MODEL": "whisper",
-    "HARMOS_PRESENTER_TTS_BASE_URL": "https://openrouter.example/v1",
+    "HARMOS_PRESENTER_TTS_BASE_URL": "https://fish-audio.example",
     "HARMOS_PRESENTER_TTS_MODEL": "fish",
     "HARMOS_PRESENTER_TTS_KEY_ENV": "HARMOS_TEST_SET_KEY",
     "HARMOS_PRESENTER_VOICE_CLONE_CONSENT": "CONSENTED",
