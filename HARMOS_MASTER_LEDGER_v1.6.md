@@ -4826,3 +4826,18 @@ S3. NOT ADDED. Q-DECK markup and script that is not design: the Oracle embedded 
     timers and text in the boot sequence. Adding them needs placement in the templates. Listed in
     the worklist.
 S4. CHECK. Live frontend: 214 files, 0 errors, 8 warnings (S2).
+
+================================================================================
+APPENDIX T — FULL Q-DECK SOURCE TRANSFERRED (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+T1. TRANSFERRED. The complete Q-DECK `src/` tree (118 files: screens, components, libraries, styles,
+    bazar sub-screens) copied to `harmos-frontend-v2/src/qdeck/`. Nothing was overwritten. The live app
+    keeps its own files.
+T2. ROUTES. 22 Q-DECK screens reachable at `#/qdeck/<name>` (names: landing, auth, cockpit, studio,
+    explorer, synod, oracle, genesis, citadel, conduit, machina, stamp, fleet, sentinel, verdict,
+    custodian, herald, agora, codex, bazar, ask, verify). The live routes are unchanged.
+T3. CHECK. Type check: 329 files, 0 errors, 8 warnings (Oracle chart styles, see S2). Production build: passes.
+T4. NOT YET. Side-by-side comparison of each live screen with its `/qdeck/` version, to choose where
+    their markup or behaviour should replace or join yours. Decision recorded for the founder.
