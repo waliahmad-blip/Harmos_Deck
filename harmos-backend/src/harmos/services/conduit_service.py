@@ -1183,7 +1183,7 @@ class PBFTFederationEngine:
 
     def _verify_signature(self, voter_id: str, digest: str, signature: str) -> bool:
         """Validates replica signature."""
-        return len(signature) == 64
+        raise NotImplementedError("voter signature verification is not implemented (P0)")
 
     def create_proposal(self, payload: Dict[str, Any]) -> BFTProposal:
         """

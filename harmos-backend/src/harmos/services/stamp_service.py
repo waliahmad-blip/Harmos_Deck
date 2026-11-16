@@ -1490,6 +1490,7 @@ class HarmosStampPipeline:
         signer_pubkey: str,
         signature: str,
     ) -> Tuple[bool, str, MultisigEscrowContract]:
+        raise RuntimeError("closed: verifier unqualified (ledger P0)")
         success, msg, contract = self.escrow_manager.add_signature(
             escrow_id=escrow_id,
             role=role,
@@ -1523,6 +1524,7 @@ class HarmosStampPipeline:
         buyer_share_pct: float,
         seller_share_pct: float,
     ) -> Tuple[bool, str, MultisigEscrowContract]:
+        raise RuntimeError("closed: verifier unqualified (ledger P0)")
         return self.escrow_manager.resolve_arbitration_award(
             escrow_id=escrow_id,
             arbitrator_pubkey=arbitrator_pubkey,

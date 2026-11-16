@@ -540,6 +540,7 @@ async def get_escrow(escrow_id: str):
 
 @router.post("/stamp/escrow/{escrow_id}/sign")
 async def sign_escrow(escrow_id: str, body: SignEscrowRequest):
+    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     try:
         success, msg, contract = stamp_pipeline.sign_escrow(
             escrow_id=escrow_id,
@@ -564,6 +565,7 @@ async def file_escrow_dispute(escrow_id: str, body: FileDisputeRequest):
     return {"success": True, "message": msg}
 @router.post("/stamp/escrow/{escrow_id}/arbitrate")
 async def resolve_escrow_arbitration(escrow_id: str, body: ResolveArbitrationRequest):
+    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     try:
         success, msg, contract = stamp_pipeline.resolve_escrow_arbitration(
             escrow_id=escrow_id,

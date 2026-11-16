@@ -817,6 +817,7 @@ async def cosign_escrow(
     body: EscrowCosignRequest,
     db: AsyncSession = Depends(get_db),
 ):
+    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     """
     Adds an authenticated multi-sig co-signature to an escrow action.
     """

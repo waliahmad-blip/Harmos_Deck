@@ -506,8 +506,9 @@ class TestStampServiceLive(unittest.TestCase):
                 "signature": sig_buyer,
             },
         )
-        self.assertEqual(resp_sign.status_code, 200)
-        self.assertEqual(len(resp_sign.json()["contract"]["signatures"]), 1)
+        # P0 (ledger): signing is closed until ML-DSA-87 verification lands. Restore 200 then.
+        self.assertEqual(resp_sign.status_code, 503)
+        self.assertEqual(len(stamp_pipeline.escrow_manager.get_contract(escrow_id).signatures), 0)
 
         # 4. File dispute
         resp_disp = self.client.post(
@@ -534,8 +535,9 @@ class TestStampServiceLive(unittest.TestCase):
                 "seller_share_pct": 50.0,
             },
         )
-        self.assertEqual(resp_arb.status_code, 200)
-        self.assertEqual(resp_arb.json()["contract"]["status"], "ARBITRATED_SPLIT")
+        # P0 (ledger): arbitration is closed until ML-DSA-87 verification lands. Restore 200 then.
+        self.assertEqual(resp_arb.status_code, 503)
+        self.assertNotEqual(stamp_pipeline.escrow_manager.get_contract(escrow_id).status, "ARBITRATED_SPLIT")
 
     def test_15_rest_api_cross_border_mirror_fx_and_status(self):
         """Verifies cross-border customs, mirror-statement, FX rate locking and system status."""

@@ -4333,3 +4333,156 @@ HANDOVER, BINDING
 ================================================================================
 END CURRENT STATE — 2026-11-16
 ================================================================================
+
+================================================================================
+UNWRITTEN RECORD U-1 (2026-11-16) — SHA-512 CODE CHANGE (implements D162)
+================================================================================
+STATUS: UNWRITTEN. Not implemented on any branch. Three attempts were made in a
+sandbox copy (/tmp/sha512-sandbox; the repo was not changed). None reached a
+green suite. Per the founder's rule (three failures, then mark unwritten).
+
+BASELINE: 1717 tests collected; 1717 passed on the unchanged tree (2026-11-16).
+
+ATTEMPT 1 — naive substitution: hashlib.sha256 -> sha512 in five digest modules
+(47 calls); DIGEST_BYTES 32 -> 64. RESULT: 348 failed.
+
+ATTEMPT 2 — all HARMOS digest calls in merkle.py, epoch.py, receipt.py and
+conclave_service.py to SHA-512; DIGEST_BYTES 64; epoch DIGEST_HEX_LEN 128;
+FINGERPRINT_HEX_LEN 128. RESULT: 381 failed. Most failures are test fixtures
+that compute their own SHA-256 digests and pass them to the signer.
+
+ATTEMPT 3 — attempt 2, plus test fixtures switched to SHA-512 where they
+compute digests. RESULT: 124 failed, 1593 passed.
+
+RESIDUAL CAUSES, MEASURED IN ATTEMPT 3:
+a. 100 x "digest must be 32 bytes, got 32". security.py:290 PQC_DIGEST_BYTES = 32
+   and security.py:992 use a second 32-byte length constant that the design did
+   not list. Consistent with the failures; not yet proven row by row.
+b. 5 x epoch hex-length failures. Fixtures still supply 64-hex values.
+c. 3 x MalformedRoot: anchors_ots.py:64 ROOT_HEX_LEN = 64. Anchoring a 128-hex
+   root requires the G-1 decision (anchor SHA-256 of the 64-byte root). NOT
+   DECIDED. This is a founder ruling, not a test fix.
+d. 2 x fingerprint expectations still expect 16 hex (F38 width change).
+e. 1 x 500 != 200 in test_chronicle_live.py:366
+   (test_14_rest_api_zkml_verify_and_accelerated_proof). zkML path; out of scope;
+   unclassified.
+f. 1 x "assert 5 == 0". Unclassified.
+
+WHAT FINISHING NEEDS:
+1. One length constant for every HARMOS digest, including security.py
+   PQC_DIGEST_BYTES. Checked in one place.
+2. Founder ruling on G-1 (anchor digest for a 64-byte root).
+3. The zkML REST path classified and either scoped in or marked unwritten.
+4. Fixture and expectation updates recorded as test changes, not weakened asserts.
+
+HANDOFF NOTE: the change is mechanical once item 1 and item 2 are settled. The
+blocker is the design, not the hash function. Any advanced model may pick this up
+from the sandbox recipe above.
+================================================================================
+
+================================================================================
+U-1 CORRECTION 1 (2026-11-16) — SCOPE COUNTS, SENTINEL AND CITADEL, zkML TRACE
+================================================================================
+Appended. The U-1 record above is not edited. This entry corrects it.
+STATUS: UNWRITTEN continues for production code. Nothing below is applied to the
+repo's production src. Sandbox results only, at /tmp/sha512-sandbox.
+
+1. SCOPE COUNTS, MEASURED ON THE UNCHANGED TREE (fixed-string grep, src/harmos, .bak excluded):
+   hashlib.sha256(  209 call sites (includes some docstring and comment text)
+   hashlib.sha3_256(  35 call sites: stamp_service 27, conduit_service 6,
+                       sentinel_service 1, chronicle_service 1
+   hashlib.sha1(       2 call sites: conduit_service.py:980 and :1935
+   hashlib.sha384, md5, blake2b, blake2s, sha3_512: 0 explicit call sites
+   CORRECTION: the earlier figures (165 SHA-256 sites, 40 SHA3-256, about 5 each for
+   MD5, BLAKE2, SHA-384 and SHA3-512) were inconsistent grep results. They are withdrawn.
+
+2. SENTINEL (D1). sentinel_service.py:471-473 _domain_digest uses hashlib.sha3_256.
+   It signs HARMOS artefacts (20 callers). Decision recorded: SHA-512 under D140 and
+   D162. Applied in the sandbox only. Production: not applied.
+
+3. CITADEL (D2). citadel_service.py:359 signed_digest uses hashlib.sha256 over the
+   quote fields. Decision recorded: SHA-512. Applied in the sandbox only.
+   Persistence check on harmos.db (read-only): no quote or artefact rows exist.
+   agora_quotes 0 rows, citadel_keys 0 rows, no sentinel artefact table.
+   UNMEASURED: quotes that clients hold. They cannot be counted from this database.
+   Before production migration, the client-side question must be answered.
+
+4. SANDBOX RESULT (full suite, 1717 collected):
+   before D1 and D2: 108 failed, 1609 passed
+   after D1 and D2:   18 failed, 1699 passed
+   The 18 remaining failures are classified below. None is a production logic
+   failure; each is a fixture or an expected value that still encodes the old width.
+   a. test_epoch_anchor.py: 8 (normalise_digest 64-length and non-hex parameters,
+      root_from_path malformed digest, every_exception_is_reachable, two
+      anchor_epoch tests that submit 64-hex roots)
+   b. test_citadel_live.py: 4 (fingerprint 16-hex expectation, TPM extend formula,
+      TPM accumulation, signed digest stability: pinned values)
+   c. test_sentinel_live.py: 4 (fingerprint 16-hex expectation, pcr_10 SHA-256
+      hex expectation, two REST TPM quote tests)
+   d. test_conclave_merkle_proof.py: 1 (route expects 64-hex steps; gets 128)
+   e. test_chronicle_live.py::test_01: 1 (genesis_hash length expected 64; 128 now)
+   The pinned values in (b) and (c) must be regenerated independently (advisor
+   Q4 rule) before they are accepted, not from the code under test.
+
+5. zkML TEST PATH (correction to U-1 item e). test_chronicle_live.py::test_14
+   PASSES when run alone (1 passed, sandbox). The "500 != 200" was seen only in the
+   full-suite run, and its traceback was not captured. The failure is
+   order-dependent and is not yet reproduced. test_15 fails at
+   test_chronicle_live.py:366 with an AssertionError (not a 500). The ezkl circuit
+   question is therefore still open and is not decided here.
+   The chronicle module alone passes 15 of 15 on the unchanged tree.
+
+6. PRODUCERS OF 32-BYTE DIGESTS (runtime probe, sandbox): sentinel_service.py:535
+   _sign_artefact (65 failures in attempt 4c, before D1), citadel_service.py:1517
+   generate_quote (26), api/v1/sentinel.py:402 and :367, oracle.py
+   _probe_signer_status. D1 and D2 removed the sentinel and citadel sources.
+
+7. STILL OPEN, NOT DECIDED HERE: G-1 anchor option (A or B), key_id tag (D151 says
+   none), the stamp_service sha3_256 sites (27), conduit sha1 sites, D3 classification,
+   and the founder decision on genesis key custody (D-23).
+================================================================================
+
+================================================================================
+P0 CLOSURE AND FOUNDER AGREEMENT (recorded from the founder's message; append-only)
+================================================================================
+DATE: the system clock reads 2026-11-15 UTC; the session note says 2026-11-16. Recorded as
+read from the clock. To be confirmed by the founder (decision 24 requires UTC, ISO 8601, Z).
+
+1. FOUNDER AGREEMENT. The founder agreed to decisions 9–24 as set out in the decision
+   set of this session. Decision 9 is closed in the repo. Decisions 10–24 are recorded as
+   agreed; implementation is pending the order in the decision set.
+
+2. CLOSED IN THE REPO (working tree, uncommitted), default closed:
+   a. POST /v1/stamp/escrow/{id}/sign            -> HTTP 503 (api/v1/stamp.py) and RuntimeError (stamp_service.sign_escrow)
+   b. POST /v1/stamp/escrow/{id}/arbitrate        -> HTTP 503 (api/v1/stamp.py) and RuntimeError (stamp_service.resolve_escrow_arbitration)
+   c. POST /v1/conclave/escrow/{id}/cosign        -> HTTP 503 (api/v1/conclave.py)
+   d. Custodian approve-withdrawal route          -> HTTP 503 (api/v1/custodian.py) and RuntimeError (custodian_service.approve_withdrawal)
+   e. conduit_service._verify_signature           -> NotImplementedError (was: return len(signature) == 64; no callers)
+
+3. TESTS. tests/test_stamp_live.py::test_14 expected 200 from the sign and arbitrate routes
+   using the keyed-hash helper. It now expects 503 and asserts no state change. Restore the
+   200 expectations when ML-DSA-87 verification lands. Full suite: 1717 passed.
+
+4. STATUS. Not fixed: the verifiers. stamp_service.verify_party_signature (substring check)
+   and the conclave co-sign token (stored, not verified) remain as written, behind the
+   closed routes. Re-opening requires a real verifier, negative tests and a founder approval.
+
+5. EXPOSURE. harmos.db holds no stamp escrow table rows and no conclave escrow rows. The
+   escrow stores are in-process dicts. Exposure cannot be decided from the database; it
+   depends on access logs, which the founder must check. Until checked: "exposure unknown".
+
+6. REMAINING FROM THE DECISION SET (not yet implemented): 10 stamp rebuild with ML-DSA-87
+   and no keyed hash; 11 SHA-512 migration for Conduit node IDs; 12 citadel quotes with no
+   old-quote path; 13 pcr_10 exception and the 17 expectations; 14 anchor format (SHA-256 of
+   a checkpoint file containing the SHA-512 root); 15 HARMOS-KEYID-V2; 16 genesis key
+   generated offline before the first anchor; 17 mandatory signing context; 18 SLH-DSA
+   provider qualification (OpenSSL 3.5 or later); 19 re-issue of canon receipts; 20 ezkl
+   labelled not post-quantum, zkML UNWRITTEN; 21 Fish Audio allowlist; 22 first-release
+   scope with default-off routes; 23 evidence-class label inside the signed record; 24 UTC.
+   Order: 14, 15, 17, 19 and 23 as one wire-format change, then freeze, then 16, then anchor.
+   Decision 9 is the only item executed.
+
+7. CANNOT BE VERIFIED FROM THE REPO: whether production is reachable from outside; whether any
+   Citadel quote left the system; whether any party relies on the genesis key; server clock
+   source. These remain the founder's facts.
+================================================================================

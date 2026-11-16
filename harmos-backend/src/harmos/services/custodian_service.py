@@ -941,6 +941,7 @@ async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: With
 async def approve_withdrawal(
     db: AsyncSession, req: WithdrawalRequest, *, cosigned_by: str
 ) -> WithdrawalRequest:
+    raise RuntimeError("closed: verifier unqualified (ledger P0)")
     """Cosign and execute a pending withdrawal."""
     if req.status != "PENDING_COSIGN":
         raise ValueError(f"Withdrawal {req.withdrawal_id} is {req.status}")

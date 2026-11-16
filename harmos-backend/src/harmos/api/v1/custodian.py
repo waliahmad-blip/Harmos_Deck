@@ -952,6 +952,7 @@ async def approve_withdrawal(
     tenant: dict = Depends(get_current_tenant),
     db: AsyncSession = Depends(get_db),
 ):
+    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     """Cosign and execute a pending withdrawal. The cosigner must differ
     from the requester — no self-approval. Balance is re-checked at cosign
     time; insufficient funds reject the request rather than overdraft."""
