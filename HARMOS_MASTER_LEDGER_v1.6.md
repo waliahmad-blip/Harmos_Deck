@@ -4486,3 +4486,51 @@ read from the clock. To be confirmed by the founder (decision 24 requires UTC, I
    Citadel quote left the system; whether any party relies on the genesis key; server clock
    source. These remain the founder's facts.
 ================================================================================
+
+================================================================================
+DEFAULT DENY, COMPOSE CREDENTIALS, TEST CREDENTIALS (approved by the founder; append-only)
+================================================================================
+1. FOUNDER APPROVAL. The founder approved, in full: default-deny with a reviewed allowlist;
+   test credentials; the compose change; and the public-by-design status of the allowlisted
+   routes. Recorded as the founder's words, not as a template reply.
+
+2. MEASURED BEFORE THE CHANGE (tests/route_auth_baseline.txt, now retired):
+   407 state-changing routes. 69 required require_auth. 114 accepted anonymous callers
+   through get_current_tenant (which falls back to a free tier). 224 had no dependency.
+   338 accepted anonymous callers. The earlier count of 224 treated get_current_tenant as
+   authentication. That was wrong.
+
+3. DEFAULT DENY (src/harmos/default_deny.py, installed on the FastAPI app in main.py).
+   Every state-changing request needs require_auth unless its route template is in
+   PUBLIC_ROUTES. The allowlist has 20 entries: 8 auth routes (login, founder and operator
+   login, register, MFA recovery, password-reset request and confirm), the Stripe webhook
+   (which verifies its own signature), ask check-answer, three telemetry routes, and eight
+   waitlist POST routes. PATCH /waitlist/ticket/{ticket_id} is NOT on the allowlist and is
+   protected. The founder should confirm that exclusion.
+
+4. MEASURED AFTER THE CHANGE. Full suite: 1721 passed. An anonymous request to each of the
+   387 non-public state-changing routes returned 401; none was accepted.
+
+5. TESTS. Oracle and Conduit classes now issue their own API key (tests/auth_helper.py).
+   Stamp and Synod calls that lacked credentials now send them. No assertion was weakened.
+   tests/test_route_auth_ratchet.py is replaced by direct contract tests, including the
+   reviewed allowlist.
+
+6. COMPOSE AND CONFIG. POSTGRES_PASSWORD now comes from the environment with no default
+   (${POSTGRES_PASSWORD:?must be set}). The literal password is gone from docker-compose.yml
+   and from the default in src/harmos/config.py. The published Postgres (5432) and Redis
+   (6379) ports are removed. The app keeps 8002:8002 unchanged.
+
+7. STILL REQUIRED OUTSIDE THE REPO (founder):
+   a. Check the production server with docker ps and read the port column.
+   b. If the old compose file ran in production: an existing database keeps the password
+      "harmos" until ALTER ROLE runs inside it. Setting the variable alone does not change it.
+      Rotate, then restart the app with the new secret.
+   c. Recreate the containers without the published ports.
+   d. Check the stored history for the old literal: it stays in git history.
+
+8. NOT CHANGED: Conduit vote verification (still unauthenticated and still counted); the
+   stamp signature check (closed); the conclave co-sign (closed); the custodian withdrawal
+   (closed). Default deny closes the routes but does not replace the verifiers. Those
+   remain under the P0 entries above.
+================================================================================

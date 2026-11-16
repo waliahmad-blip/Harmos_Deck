@@ -61,6 +61,8 @@ class TestHarmosConduitLive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = TestClient(app)
+        from tests.auth_helper import issue_api_headers
+        cls.api_headers = issue_api_headers(cls.client, "core+conduit@harmos.ai", "C0nduit!Suite#2026", "Conduit Suite")
 
     def test_01_wire_framing_encode_decode_crc(self):
         payload = b"Sovereign Conduit Delta Payload [USPTO #63/915,788]"
@@ -418,7 +420,7 @@ class TestHarmosConduitLive(unittest.TestCase):
 
         # 2. Register Peer
         peer_id = hashlib.sha1(b"remote_peer_1").hexdigest()
-        resp_reg = self.client.post("/v1/conduit/register-peer", json={
+        resp_reg = self.client.post("/v1/conduit/register-peer", headers=self.api_headers, json={
             "node_id": peer_id,
             "device_type": "CONFIDENTIAL_TEE_NODE",
             "p2p_endpoint": "p2p://remote-node.harmos.mesh:8443",
@@ -434,7 +436,7 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertGreaterEqual(resp_peers.json()["total_peers"], 1)
 
         # 4. CRDT Sync
-        resp_crdt = self.client.post("/v1/conduit/crdt-sync", json={
+        resp_crdt = self.client.post("/v1/conduit/crdt-sync", headers=self.api_headers, json={
             "op_type": "ADD",
             "element_id": "config_param_01",
             "payload": {"enclave_isolation": True},
@@ -443,7 +445,7 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertTrue(resp_crdt.json()["success"])
 
         # 5. Kademlia Store
-        resp_store = self.client.post("/v1/conduit/kademlia/store", json={
+        resp_store = self.client.post("/v1/conduit/kademlia/store", headers=self.api_headers, json={
             "key": "distributed_key_99",
             "value": {"cluster_status": "ONLINE"},
             "ttl_seconds": 3600.0,
@@ -452,7 +454,7 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertTrue(resp_store.json()["success"])
 
         # 6. Kademlia Find Node
-        resp_find = self.client.post("/v1/conduit/kademlia/find-node", json={
+        resp_find = self.client.post("/v1/conduit/kademlia/find-node", headers=self.api_headers, json={
             "target_id": peer_id,
             "count": 5,
         })
@@ -460,13 +462,13 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertTrue(resp_find.json()["success"])
 
         # 7. BFT Propose & Vote
-        resp_prop = self.client.post("/v1/conduit/bft/propose", json={
+        resp_prop = self.client.post("/v1/conduit/bft/propose", headers=self.api_headers, json={
             "payload": {"block_height": 1042, "tx_merkle": "0xfe9988"},
         })
         self.assertEqual(resp_prop.status_code, 200)
         prop_id = resp_prop.json()["proposal"]["proposal_id"]
 
-        resp_vote = self.client.post("/v1/conduit/bft/vote", json={
+        resp_vote = self.client.post("/v1/conduit/bft/vote", headers=self.api_headers, json={
             "proposal_id": prop_id,
             "vote_type": "PREPARE",
         })
@@ -474,7 +476,7 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertTrue(resp_vote.json()["success"])
 
         # 8. Ingress Sanitization
-        resp_san = self.client.post("/v1/conduit/sanitize", json={
+        resp_san = self.client.post("/v1/conduit/sanitize", headers=self.api_headers, json={
             "payload": {"clean_field": "Normal value", "null_byte\x00": "test\x00data"},
         })
         self.assertEqual(resp_san.status_code, 200)

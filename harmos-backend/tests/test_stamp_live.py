@@ -499,7 +499,7 @@ class TestStampServiceLive(unittest.TestCase):
         sig_buyer = stamp_pipeline.escrow_manager.generate_party_signature(d, buyer)
 
         resp_sign = self.client.post(
-            f"/v1/stamp/escrow/{escrow_id}/sign",
+            f"/v1/stamp/escrow/{escrow_id}/sign", headers=self.api_headers,
             json={
                 "role": "BUYER",
                 "signer_pubkey": buyer,
@@ -512,7 +512,7 @@ class TestStampServiceLive(unittest.TestCase):
 
         # 4. File dispute
         resp_disp = self.client.post(
-            f"/v1/stamp/escrow/{escrow_id}/dispute",
+            f"/v1/stamp/escrow/{escrow_id}/dispute", headers=self.api_headers,
             json={
                 "plaintiff_role": "BUYER",
                 "reason": "Printer extruder damaged during shipping transit",
@@ -527,7 +527,7 @@ class TestStampServiceLive(unittest.TestCase):
         sig_arb = stamp_pipeline.escrow_manager.generate_party_signature(award_digest, arbitrator)
 
         resp_arb = self.client.post(
-            f"/v1/stamp/escrow/{escrow_id}/arbitrate",
+            f"/v1/stamp/escrow/{escrow_id}/arbitrate", headers=self.api_headers,
             json={
                 "arbitrator_pubkey": arbitrator,
                 "arbitrator_signature": sig_arb,
@@ -558,7 +558,7 @@ class TestStampServiceLive(unittest.TestCase):
         # 2. Mirror statement & evaluation
         declarant = "04" + "77" * 32
         resp_stmt = self.client.post(
-            "/v1/stamp/mirror-statement",
+            "/v1/stamp/mirror-statement", headers=self.api_headers,
             json={
                 "twin_id": "twin_fx_test_01",
                 "declarant_pubkey": declarant,
@@ -578,7 +578,7 @@ class TestStampServiceLive(unittest.TestCase):
 
         # 3. Evaluate mirror honesty
         resp_eval = self.client.post(
-            "/v1/stamp/mirror-statement/evaluate",
+            "/v1/stamp/mirror-statement/evaluate", headers=self.api_headers,
             json={
                 "statement_id": stmt_id,
                 "observed_audits": [
@@ -595,7 +595,7 @@ class TestStampServiceLive(unittest.TestCase):
         self.assertIn("USD/EUR", resp_fx.json()["rates"])
 
         resp_lock = self.client.post(
-            "/v1/stamp/fx/lock-rate",
+            "/v1/stamp/fx/lock-rate", headers=self.api_headers,
             json={
                 "escrow_id": "esc_test_lock_01",
                 "base_currency": "USD",

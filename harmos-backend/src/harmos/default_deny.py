@@ -1,0 +1,43 @@
+"""Default deny: every state-changing request needs a valid credential unless its
+route template is named in PUBLIC_ROUTES. Applied once at the application level,
+so no router can opt out by omission. Reviewed allowlist: see the ledger entry
+that records this change."""
+
+from fastapi import Depends, Request
+
+from harmos.deps import require_auth, security_scheme
+
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+PUBLIC_ROUTES = frozenset({
+    ("POST", "/auth/login"),
+    ("POST", "/auth/founder-login"),
+    ("POST", "/auth/operator-login"),
+    ("POST", "/auth/register"),
+    ("POST", "/auth/mfa/recovery"),
+    ("POST", "/auth/password-reset/request"),
+    ("POST", "/auth/password-reset/confirm"),
+    ("POST", "/billing/webhook/stripe"),
+    ("POST", "/ask/check-answer"),
+    ("POST", "/ask/telemetry"),
+    ("POST", "/bazar/telemetry"),
+    ("POST", "/machina/telemetry/heartbeat"),
+    ("POST", "/waitlist/join"),
+    ("POST", "/waitlist/pow/verify"),
+    ("POST", "/waitlist/enterprise-survey"),
+    ("POST", "/waitlist/redeem-invite"),
+    ("POST", "/waitlist/ticket/lookup"),
+    ("POST", "/waitlist/ticket/{ticket_id}/resend-confirmation"),
+    ("POST", "/waitlist/ticket/{ticket_id}/verify-signature"),
+    ("POST", "/waitlist/ticket/{ticket_id}/vip-boost"),
+})
+
+
+async def default_deny(request: Request, credentials=Depends(security_scheme)) -> None:
+    if request.method in SAFE_METHODS:
+        return
+    route = request.scope.get("route")
+    template = getattr(route, "path", None)
+    if template is not None and (request.method, template) in PUBLIC_ROUTES:
+        return
+    await require_auth(request, credentials)

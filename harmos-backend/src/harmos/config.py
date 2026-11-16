@@ -34,8 +34,8 @@ class Settings(BaseSettings):
     WORKERS: int = 4
 
     # ── Database ─────────────────────────────────────────
-    DATABASE_URL: str = "postgresql+asyncpg://harmos:harmos@localhost:5432/harmos"
-    DATABASE_URL_SYNC: str = "postgresql://harmos:harmos@localhost:5432/harmos"
+    DATABASE_URL: str = "postgresql+asyncpg://harmos@localhost:5432/harmos"
+    DATABASE_URL_SYNC: str = "postgresql://harmos@localhost:5432/harmos"
     DB_POOL_SIZE: int = 20
     DB_MAX_OVERFLOW: int = 10
     DB_ECHO: bool = False

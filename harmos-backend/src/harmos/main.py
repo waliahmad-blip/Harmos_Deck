@@ -23,6 +23,8 @@ from slowapi.middleware import SlowAPIMiddleware
 from harmos.config import settings
 from harmos.database import Base, get_async_engine, get_sync_engine
 from harmos.api.v1.router import api_router
+from harmos.default_deny import default_deny
+from fastapi import Depends as _DefaultDenyDepends
 from harmos.api.v1.verify import router as verify_router
 from harmos.middleware import limiter
 from harmos.services.identity_service import identity_store
@@ -68,6 +70,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    dependencies=[_DefaultDenyDepends(default_deny)],
     title="Harmos AI — Sovereign Verification Gateway",
     description="Zero-Trust Execution Verification & Post-Quantum Receipt Gateway for Autonomous AI Agents (USPTO #63/915,788)",
     version="2.0.0",

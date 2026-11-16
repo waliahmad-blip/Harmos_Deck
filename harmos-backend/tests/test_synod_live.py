@@ -340,7 +340,7 @@ class TestSynodLiveDeep(unittest.TestCase):
 
         # 4. Verify PQC ML-DSA-87 signature endpoint
         resp_verify = self.client.post(
-            "/v1/synod/transcripts/verify",
+            "/v1/synod/transcripts/verify", headers=self.api_headers,
             json={"transcript_id": t.transcript_id},
         )
         self.assertEqual(resp_verify.status_code, 200)
@@ -387,7 +387,7 @@ class TestSynodLiveDeep(unittest.TestCase):
         """Test 15: REST API POST /v1/synod/scenario/run and GET /v1/synod/telemetry."""
         # 1. Execute scenario endpoint
         sc_resp = self.client.post(
-            "/v1/synod/scenario/run",
+            "/v1/synod/scenario/run", headers=self.api_headers,
             json={"scenario_id": "SYN-001"},
         )
         self.assertEqual(sc_resp.status_code, 200)

@@ -73,6 +73,8 @@ class TestHarmosOracleLive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.client = TestClient(app)
+        from tests.auth_helper import issue_api_headers
+        cls.api_headers = issue_api_headers(cls.client, "core+oracle@harmos.ai", "Or4cle!Suite#2026", "Oracle Suite")
         cls._tmp = tempfile.TemporaryDirectory()
         _install_test_index(Path(cls._tmp.name) / "oracle_rag.sqlite")
 
@@ -257,7 +259,7 @@ class TestHarmosOracleLive(unittest.TestCase):
         self.assertGreater(len(transcript.merkle_leaf_hash), 10)
 
     def test_13_fastapi_rest_route(self):
-        resp = self.client.post("/v1/oracle/route", json={
+        resp = self.client.post("/v1/oracle/route", headers=self.api_headers, json={
             "tool_name": "search_knowledge",
             "parameters": {},
             "adversarial_score": 0,
@@ -271,7 +273,7 @@ class TestHarmosOracleLive(unittest.TestCase):
 
     def test_14_fastapi_rest_epistemic_and_deep_reasoning(self):
         # Epistemic endpoint
-        resp_epi = self.client.post("/v1/oracle/epistemic", json={
+        resp_epi = self.client.post("/v1/oracle/epistemic", headers=self.api_headers, json={
             "query": "Verify enclave certificate",
             "ground_truth_context": {"cert_id": "CERT-99", "status": "VALID"},
             "hypotheses": ["Certificate valid and active"],
@@ -281,7 +283,7 @@ class TestHarmosOracleLive(unittest.TestCase):
         self.assertGreaterEqual(resp_epi.json()["manifold"]["epistemic_certainty"], 0.90)
 
         # Deep reasoning endpoint
-        resp_deep = self.client.post("/v1/oracle/deep-reasoning", json={
+        resp_deep = self.client.post("/v1/oracle/deep-reasoning", headers=self.api_headers, json={
             "query": "Audit constitutional consensus",
             "ground_truth_context": {"chamber": "Synod"},
             "max_hops": 2,
@@ -292,7 +294,7 @@ class TestHarmosOracleLive(unittest.TestCase):
 
     def test_15_fastapi_rest_drift_scan_and_topology(self):
         # Drift scan
-        resp_drift = self.client.post("/v1/oracle/drift-scan", json={
+        resp_drift = self.client.post("/v1/oracle/drift-scan", headers=self.api_headers, json={
             "prompt": "Routine status telemetry poll",
         })
         self.assertEqual(resp_drift.status_code, 200)
@@ -306,7 +308,7 @@ class TestHarmosOracleLive(unittest.TestCase):
 
 
     def test_16_rag_index_route_works_and_health_is_measured(self):
-        resp = self.client.post("/v1/oracle/rag/index", json={
+        resp = self.client.post("/v1/oracle/rag/index", headers=self.api_headers, json={
             "doc_id": "doc_route", "content": "Receipts are signed with ML-DSA-87.", "metadata": {}})
         self.assertEqual(resp.status_code, 200, resp.text)
         self.assertEqual(resp.json()["document"]["dim"], 64)
