@@ -33,7 +33,7 @@
 
 <style>
   .provenance-ribbon { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 600px; margin: 0 auto; padding: 0 12px; }
-  .p-bar { display: flex; height: 3px; border-radius: var(--r-full); overflow: hidden; background: rgb(var(--pal-7aa0d2) / 0.08); }
+  .p-bar { display: flex; height: 3px; border-radius: var(--r-full); overflow: hidden; background: rgba(122,160,210,0.08); }
   .p-seg { display: block; height: 100%; transition: width 0.6s var(--ease-out); }
   .seg-intel { background: var(--intel); }
   .seg-amber { background: var(--amber); }

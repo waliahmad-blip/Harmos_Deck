@@ -369,7 +369,7 @@
     display: flex; gap: 8px; align-items: center; font-size: 11px;
     color: var(--ink); letter-spacing: 1px; padding: 10px 0;
   }
-  .sl-check input { accent-color: var(--bz-gold, rgb(var(--pal-f5f5f5))); }
+  .sl-check input { accent-color: var(--bz-gold, #f5f5f5); }
 
   .sl-count { float: right; letter-spacing: 1px; color: var(--dim); }
 
@@ -385,19 +385,19 @@
 
   /* detail 14 — polish panel chrome */
   .sl-polish {
-    border: 1px dashed var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); border-radius: 10px;
+    border: 1px dashed var(--bz-gold-line, rgba(255, 255, 255, 0.32)); border-radius: 10px;
     padding: 10px 12px; margin-bottom: 6px;
   }
   .sl-polish-head {
     display: flex; justify-content: space-between; align-items: baseline;
     width: 100%; background: none; border: none; cursor: pointer;
     font-family: inherit; font-size: 10.5px; letter-spacing: 2px;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); padding: 2px 0 8px;
+    color: var(--bz-gold-ink, #e8e8e8); padding: 2px 0 8px;
   }
   .sl-polish-sub { font-size: 8.5px; color: var(--dim); letter-spacing: 1.4px; }
   .sl-aichip {
     margin-top: 8px; font-size: 8.5px; letter-spacing: 1.6px;
-    color: var(--amber); border: 1px solid rgb(var(--pal-e5e5e5) / 0.35);
+    color: var(--amber); border: 1px solid rgba(229, 229, 229, 0.35);
     border-radius: 4px; padding: 3px 8px; display: inline-block;
   }
 
@@ -424,7 +424,7 @@
   }
   .sl-stall {
     position: relative; border: 1px solid var(--line); border-radius: 8px 8px 4px 4px;
-    background: rgb(var(--pal-ffffff) / 0.02);
+    background: rgba(255, 255, 255, 0.02);
     padding: 0 16px 16px; overflow: hidden;
     display: flex; flex-direction: column; gap: 9px;
   }
@@ -438,12 +438,12 @@
   .sl-canopy.up { transform: translateY(0); }
   .sl-canopy-cloth {
     height: 16px;
-    background: linear-gradient(180deg, var(--bz-gold-lo, rgb(var(--pal-6b6b6b))), var(--bz-gold, rgb(var(--pal-f5f5f5))));
+    background: linear-gradient(180deg, var(--bz-gold-lo, #6b6b6b), var(--bz-gold, #f5f5f5));
   }
   .sl-canopy-valance {
     height: 8px;
     background: repeating-linear-gradient(90deg,
-      var(--bz-gold, rgb(var(--pal-f5f5f5))) 0 12px, var(--bz-gold-lo, rgb(var(--pal-6b6b6b))) 12px 24px);
+      var(--bz-gold, #f5f5f5) 0 12px, var(--bz-gold-lo, #6b6b6b) 12px 24px);
     clip-path: polygon(0 0, 100% 0, 100% 40%, 95.8% 100%, 91.6% 40%, 87.4% 100%, 83.2% 40%, 79% 100%, 74.8% 40%, 70.6% 100%, 66.4% 40%, 62.2% 100%, 58% 40%, 53.8% 100%, 49.6% 40%, 45.4% 100%, 41.2% 40%, 37% 100%, 32.8% 40%, 28.6% 100%, 24.4% 40%, 20.2% 100%, 16% 40%, 11.8% 100%, 7.6% 40%, 3.4% 100%, 0 40%);
   }
 
@@ -451,8 +451,8 @@
   .sl-signboard {
     align-self: center;
     font-size: 9px; letter-spacing: 2px; font-weight: 600;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
-    border: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
+    color: var(--bz-gold-ink, #e8e8e8);
+    border: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
     border-radius: 3px; padding: 5px 14px; margin-top: 10px;
     opacity: 0.35;
     transform: rotateX(60deg); transform-origin: top center;
@@ -462,7 +462,7 @@
 
   .sl-body { position: relative; display: flex; flex-direction: column; gap: 9px; }
   .sl-pv-title { font-size: 14px; font-weight: 500; line-height: 1.4; min-height: 2.6em; }
-  .sl-pv-price { font-size: 17px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); font-weight: 600; }
+  .sl-pv-price { font-size: 17px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
   .sl-pv-meta {
     display: flex; flex-wrap: wrap; gap: 6px;
     font-size: 9px; letter-spacing: 1.2px; color: var(--dim); text-transform: uppercase;
@@ -470,19 +470,19 @@
   .sl-pv-rails { display: flex; flex-wrap: wrap; gap: 5px; }
   .sl-pv-rail {
     font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
-    color: var(--dim); background: rgb(var(--pal-ffffff) / 0.04);
+    color: var(--dim); background: rgba(255, 255, 255, 0.04);
     border-radius: 4px; padding: 2px 6px;
   }
-  .sl-pv-rail.more { color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
+  .sl-pv-rail.more { color: var(--bz-gold-ink, #e8e8e8); }
   .sl-pv-seal {
-    font-size: 8.5px; letter-spacing: 1.4px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
+    font-size: 8.5px; letter-spacing: 1.4px; color: var(--bz-gold-ink, #e8e8e8);
   }
 
   /* the shutter — pleated slats that roll up when the stall opens */
   .sl-shutter {
     position: absolute; inset: -4px -6px;
     background: repeating-linear-gradient(180deg,
-      rgb(var(--pal-0c0a06) / 0.94) 0 10px, rgb(var(--pal-18130a) / 0.94) 10px 12px);
+      rgba(12, 10, 6, 0.94) 0 10px, rgba(24, 19, 10, 0.94) 10px 12px);
     border: 1px solid var(--line);
     transform: translateY(0);
     transform-origin: top center;
@@ -494,13 +494,13 @@
   /* the counter — rises from the bottom edge when priced */
   .sl-counter {
     height: 10px; margin: 2px -16px -16px;
-    background: linear-gradient(180deg, var(--bz-gold-lo, rgb(var(--pal-6b6b6b))), rgb(var(--pal-4a3405)));
+    background: linear-gradient(180deg, var(--bz-gold-lo, #6b6b6b), #4a3405);
     transform: translateY(110%);
     transition: transform var(--silk-3) var(--silk-out);
   }
   .sl-counter.up { transform: translateY(0); }
 
-  .sl-pv-state { font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
+  .sl-pv-state { font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #e8e8e8); }
   .sl-stall:not(.open) .sl-pv-state { color: var(--dim); }
   .sl-stall .sl-pv-state { margin-top: 4px; }
 
@@ -509,8 +509,8 @@
   .sl-mini {
     display: none; position: fixed; left: 12px; right: 12px; bottom: 10px;
     z-index: 40; padding: 10px 14px; border-radius: 10px;
-    border: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
-    background: rgb(var(--pal-05070b) / 0.92);
+    border: 1px solid var(--bz-gold-line, rgba(255, 255, 255, 0.32));
+    background: rgba(5, 7, 11, 0.92);
     justify-content: space-between; align-items: baseline; gap: 10px;
     backdrop-filter: blur(6px);
   }
@@ -518,7 +518,7 @@
     font-size: 11px; color: var(--ink); overflow: hidden;
     text-overflow: ellipsis; white-space: nowrap; max-width: 60%;
   }
-  .sl-mini-price { font-size: 12px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); font-weight: 600; }
+  .sl-mini-price { font-size: 12px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
 
   @media (max-width: 900px) {
     .sl-wrap { grid-template-columns: minmax(0, 1fr); }

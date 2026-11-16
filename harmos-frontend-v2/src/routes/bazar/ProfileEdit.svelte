@@ -175,9 +175,9 @@
   /* ── corner tape: the face is taped to the desk ──────────────────── */
   .rt-tape {
     position: absolute; width: 54px; height: 16px;
-    background: rgb(var(--pal-ffffff) / 0.14);
-    border-left: 1px dashed rgb(var(--pal-ffffff) / 0.35);
-    border-right: 1px dashed rgb(var(--pal-ffffff) / 0.35);
+    background: rgba(255, 255, 255, 0.14);
+    border-left: 1px dashed rgba(255, 255, 255, 0.35);
+    border-right: 1px dashed rgba(255, 255, 255, 0.35);
     pointer-events: none;
   }
   .rt-tape-tl { top: -7px; left: 18px; transform: rotate(-38deg); }
@@ -194,7 +194,7 @@
   .rt-preview {
     position: relative; max-width: 320px; margin: 0 auto;
     border: 1px solid var(--line); border-radius: 6px;
-    background: rgb(var(--pal-ffffff) / 0.02);
+    background: rgba(255, 255, 255, 0.02);
     padding: 16px 16px 12px; text-align: center;
     transform: rotate(-0.6deg);
     transition: border-color var(--silk-2) var(--silk-out),
@@ -212,7 +212,7 @@
   .rt-preview-clip {
     position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
     width: 10px; height: 14px; border: 1.5px solid var(--bz-gold-line);
-    border-radius: 3px; background: rgb(var(--pal-020406) / 0.8);
+    border-radius: 3px; background: rgba(2, 4, 6, 0.8);
   }
   .rt-preview-name { font-family: var(--font-display); font-size: 15px; color: var(--bz-gold-ink); letter-spacing: 0.4px; }
   .rt-preview-focus { font-size: 10px; color: var(--ink); margin-top: 4px; letter-spacing: 0.6px; }

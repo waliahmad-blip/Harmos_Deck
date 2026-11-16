@@ -148,7 +148,7 @@
         <header class="hud-head">
           <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
           <div class="titles">
-            <h3 class="hud-title" style="color:var(--noorix-ink)">CONSENSUS ORBITAL</h3>
+            <h3 class="hud-title" style="color:var(--noorix)">CONSENSUS ORBITAL</h3>
             <span class="hud-sub">SYNOD QUORUM</span>
           </div>
           <span class="chip chip-{orbitalLevel}" title="Data source: {orbitalLevel}">{orbitalLevel}</span>
@@ -184,8 +184,8 @@
   .widgets { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 
   .w-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
-  .wh-label { font-size: 8px; letter-spacing: 0.28em; color: rgb(var(--pal-7aa0d2) / 0.35); }
-  .wh-count { font-size: 8px; letter-spacing: 0.14em; color: rgb(var(--pal-7aa0d2) / 0.25); }
+  .wh-label { font-size: 8px; letter-spacing: 0.28em; color: rgba(122,160,210,0.35); }
+  .wh-count { font-size: 8px; letter-spacing: 0.14em; color: rgba(122,160,210,0.25); }
 
   .w-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .w-cell { min-width: 0; }
@@ -197,7 +197,7 @@
 
   .w-orb { display: flex; justify-content: center; padding: 8px 0 4px; }
 
-  .w-stats { list-style: none; margin: auto 0 0; padding: 8px 0 0; border-top: 1px dashed rgb(var(--pal-7aa0d2) / 0.1); display: flex; flex-direction: column; gap: 3px; }
+  .w-stats { list-style: none; margin: auto 0 0; padding: 8px 0 0; border-top: 1px dashed rgba(122,160,210,0.1); display: flex; flex-direction: column; gap: 3px; }
   .w-stats li { display: flex; justify-content: space-between; font-size: 8.5px; }
   .k { color: var(--ink-faint); letter-spacing: 0.08em; }
   .v { font-weight: 600; color: var(--ink); }

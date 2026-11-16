@@ -216,7 +216,7 @@
   /* ── the glass case ──────────────────────────────────────────────── */
   .gb-case {
     position: relative; overflow: hidden;
-    border-color: rgb(var(--pal-ff5c5c) / 0.3);
+    border-color: rgba(255, 92, 92, 0.3);
     position: sticky; top: 84px;
   }
   .gb-case-top {
@@ -224,8 +224,8 @@
   }
   .gb-glass {
     position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: linear-gradient(180deg, rgb(var(--pal-b4c8dc) / 0.045), rgb(var(--pal-b4c8dc) / 0.015));
-    border: 1px solid rgb(var(--pal-b4c8dc) / 0.14);
+    background: linear-gradient(180deg, rgba(180, 200, 220, 0.045), rgba(180, 200, 220, 0.015));
+    border: 1px solid rgba(180, 200, 220, 0.14);
     border-radius: inherit;
     transform: translateY(0);
     transition: transform var(--silk-4) var(--silk-out);
@@ -234,13 +234,13 @@
   .gb-glass-up .gb-glass { transform: translateY(calc(-100% - 2px)); }
   .gb-glare {
     position: absolute; top: -20%; bottom: -20%; width: 42px;
-    background: linear-gradient(90deg, transparent, rgb(var(--pal-dcebff) / 0.06), transparent);
+    background: linear-gradient(90deg, transparent, rgba(220, 235, 255, 0.06), transparent);
     transform: rotate(14deg);
   }
   .gb-glare-a { left: 18%; }
   .gb-glare-b { left: 58%; width: 18px; }
   .gb-glass-note {
-    font-size: 7.5px; letter-spacing: 2.6px; color: rgb(var(--pal-b4c8dc) / 0.5);
+    font-size: 7.5px; letter-spacing: 2.6px; color: rgba(180, 200, 220, 0.5);
     font-weight: 600;
   }
 
@@ -260,13 +260,13 @@
   .gb-hammer-head {
     position: absolute; top: 2px; right: 0;
     width: 22px; height: 13px; border-radius: 3px;
-    background: linear-gradient(180deg, var(--bz-gold-lo), rgb(var(--pal-020406) / 0.9));
-    border: 1px solid rgb(var(--pal-ff5c5c) / 0.35);
+    background: linear-gradient(180deg, var(--bz-gold-lo), rgba(2, 4, 6, 0.9));
+    border: 1px solid rgba(255, 92, 92, 0.35);
   }
   .gb-hammer-haft {
     position: absolute; top: 12px; right: 16px;
     width: 4px; height: 26px; border-radius: 2px;
-    background: linear-gradient(90deg, rgb(var(--pal-ffffff) / 0.5), rgb(var(--pal-ffffff) / 0.2));
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.2));
     transform: rotate(28deg); transform-origin: top center;
   }
 

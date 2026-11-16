@@ -1,4 +1,3 @@
-import { pal } from "./palette.svelte";
 // ═════════════════════════════════════════════════════════════════════
 // revenue.ts — THE 70 / 20 / 10 PROTOCOL REVENUE SPLIT · ONE AUTHORITY
 // ─────────────────────────────────────────────────────────────────────
@@ -26,21 +25,21 @@ export const REVENUE_SPLIT: SplitShare[] = [
     key: "α",
     label: "VALIDATOR POOL",
     desc: "Every validator that reached consensus — distributed by accuracy tier, stake tier, geography bonus, and block-proposer bonus. Encoded in genesis: even the founder cannot override it.",
-    get color() { return pal("00e5ff"); },  // getter: follows the theme on every read
+    color: "#00e5ff",
   },
   {
     pct: 20,
     key: "β",
     label: "CARDINAL OWNER FUND",
     desc: "Creator and curator of the AI architecture, system prompts, training methodology, and industry calibration. Adjustable 15–25% only via governance vote — 67% validator quorum + founder approval.",
-    get color() { return pal("a855f7"); },
+    color: "#a855f7",
   },
   {
     pct: 10,
     key: "γ",
     label: "HARMOS TREASURY",
     desc: "Platform operations, sovereign infrastructure, legal compliance, and R&D. Adjustable 5–15% via governance vote — 67% validator quorum. Six-month operating runway held in USDC.",
-    get color() { return pal("f59e0b"); },
+    color: "#f59e0b",
   },
 ];
 

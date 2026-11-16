@@ -37,8 +37,8 @@ export const MOCK_STATS: Record<string, Stat[]> = {
     { label: "TWINS", value: "12 BOUND", tone: "intel" },
   ],
   synod: [
-    { label: "HARMOS", value: "AFFIRM rgb(var(--pal-00e5ff))", tone: "proof" },
-    { label: "NOORIX", value: "AFFIRM rgb(var(--pal-a855f7))", tone: "proof" },
+    { label: "HARMOS", value: "AFFIRM #00E5FF", tone: "proof" },
+    { label: "NOORIX", value: "AFFIRM #A855F7", tone: "proof" },
     { label: "AEGIS", value: "OBSERVING · VETO READY", tone: "amber" },
   ],
   chronicle: [

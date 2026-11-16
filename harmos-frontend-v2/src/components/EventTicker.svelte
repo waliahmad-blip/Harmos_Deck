@@ -269,28 +269,28 @@
     letter-spacing: 0.16em;
     color: var(--intel);
     padding: 4px 9px;
-    border: 1px solid rgb(var(--pal-3df08a) / 0.4);
+    border: 1px solid rgba(61, 240, 138, 0.4);
     border-radius: 3px;
-    background: rgb(var(--pal-3df08a) / 0.08);
+    background: rgba(61, 240, 138, 0.08);
     cursor: pointer;
     transition: background 0.18s var(--ease-beat), border-color 0.18s var(--ease-beat);
   }
-  .tag:hover { background: rgb(var(--pal-3df08a) / 0.16); border-color: var(--intel); }
+  .tag:hover { background: rgba(61, 240, 138, 0.16); border-color: var(--intel); }
   .tag.sim {
     color: var(--amber);
-    border-color: rgb(var(--pal-ffb000) / 0.4);
-    background: rgb(var(--pal-ffb000) / 0.08);
+    border-color: rgba(255, 176, 0, 0.4);
+    background: rgba(255, 176, 0, 0.08);
   }
-  .tag.sim:hover { background: rgb(var(--pal-ffb000) / 0.14); border-color: var(--amber); }
+  .tag.sim:hover { background: rgba(255, 176, 0, 0.14); border-color: var(--amber); }
   .tag.probe {
     color: var(--proof);
-    border-color: rgb(var(--pal-4aeff7) / 0.4);
-    background: rgb(var(--pal-4aeff7) / 0.07);
+    border-color: rgba(74, 239, 247, 0.4);
+    background: rgba(74, 239, 247, 0.07);
   }
   .tag .pulse-dot { width: 5px; height: 5px; }
-  .tag .pulse-dot.intel  { background: var(--intel);  box-shadow: 0 0 6px rgb(var(--pal-3df08a) / 0.7); }
-  .tag .pulse-dot.amber  { background: var(--amber);  box-shadow: 0 0 6px rgb(var(--pal-ffb000) / 0.7); }
-  .tag .pulse-dot.proof  { background: var(--proof);  box-shadow: 0 0 6px rgb(var(--pal-4aeff7) / 0.7); }
+  .tag .pulse-dot.intel  { background: var(--intel);  box-shadow: 0 0 6px rgba(61, 240, 138, 0.7); }
+  .tag .pulse-dot.amber  { background: var(--amber);  box-shadow: 0 0 6px rgba(255, 176, 0, 0.7); }
+  .tag .pulse-dot.proof  { background: var(--proof);  box-shadow: 0 0 6px rgba(74, 239, 247, 0.7); }
   .tag .pulse-dot.mute   { background: var(--ink-faint); box-shadow: none; }
 
   /* ── Body: filters + stream ─────────────────────────────────────────── */
@@ -313,13 +313,13 @@
     padding: 1px 7px;
     color: var(--ink-faint);
     background: transparent;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.16);
+    border: 1px solid rgba(122, 160, 210, 0.16);
     border-radius: 2px;
     cursor: pointer;
     transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out);
   }
-  .pin:hover { color: var(--ink-dim); border-color: rgb(var(--pal-7aa0d2) / 0.34); }
-  .pin.active { color: var(--amber); border-color: rgb(var(--pal-ffb000) / 0.45); background: rgb(var(--pal-ffb000) / 0.06); }
+  .pin:hover { color: var(--ink-dim); border-color: rgba(122, 160, 210, 0.34); }
+  .pin.active { color: var(--amber); border-color: rgba(255, 176, 0, 0.45); background: rgba(255, 176, 0, 0.06); }
 
   .filters {
     display: flex;
@@ -333,7 +333,7 @@
     padding: 1px 6px;
     color: var(--ink-faint);
     background: transparent;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.16);
+    border: 1px solid rgba(122, 160, 210, 0.16);
     border-radius: 2px;
     cursor: pointer;
     display: inline-flex;
@@ -341,7 +341,7 @@
     gap: 4px;
     transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out), background 0.15s var(--ease-out);
   }
-  .fchip:hover { color: var(--ink-dim); border-color: rgb(var(--pal-7aa0d2) / 0.34); }
+  .fchip:hover { color: var(--ink-dim); border-color: rgba(122, 160, 210, 0.34); }
   .fchip.active {
     color: var(--tok);
     border-color: var(--tok);
@@ -396,8 +396,8 @@
     flex-wrap: wrap;
     padding: 5px 8px;
     margin-top: 4px;
-    background: rgb(var(--pal-05070c) / 0.85);
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.3);
+    background: rgba(5, 7, 12, 0.85);
+    border: 1px solid rgba(74, 239, 247, 0.3);
     border-radius: 3px;
     font-size: 9px;
     letter-spacing: 0.06em;
@@ -414,7 +414,7 @@
     letter-spacing: 0.12em;
     padding: 2px 7px;
     background: transparent;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.25);
+    border: 1px solid rgba(122, 160, 210, 0.25);
     border-radius: 2px;
     color: var(--ink-dim);
     cursor: pointer;
@@ -442,9 +442,9 @@
   }
   /* Print — the telemetry strip is evidence; it prints as a clean table */
   @media print {
-    .ticker { border: 1px solid rgb(var(--pal-cccccc)); background: rgb(var(--pal-ffffff)); }
+    .ticker { border: 1px solid #ccc; background: #fff; }
     .ticker::before { display: none; }
-    .ev, .inspector, .tag { color: rgb(var(--pal-111111)); }
+    .ev, .inspector, .tag { color: #111; }
     .fchip, .pin, .i-copy, .i-close { display: none; }
     .stream { max-height: none; overflow: visible; }
   }

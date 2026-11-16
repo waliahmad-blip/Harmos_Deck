@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // CUSTODIAN — TREASURY & CUSTODY PLANE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.custodian.* · LIVE when the gateway
@@ -13,8 +12,8 @@
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
-  const A = $derived(pal("10b981")); // vault emerald
-  const AMBER = $derived(pal("f59e0b"));
+  const A = "#10b981"; // vault emerald
+  const AMBER = "#f59e0b";
 
   let ready = $state(false);
   const timers: ReturnType<typeof setInterval>[] = [];
@@ -457,7 +456,7 @@
     </div>
     <div class="m-metric">
       <span class="mm-label mono">SETTLEMENTS</span>
-      <span class="mm-value" style="color: rgb(var(--pal-e8ecf1))">{stats.settlements_executed}</span>
+      <span class="mm-value" style="color: #e8ecf1">{stats.settlements_executed}</span>
       <span class="mm-sub mono">{stats.settlements_queued} queued</span>
     </div>
     <div class="m-metric">
@@ -476,9 +475,9 @@
     <svg class="vd-svg" viewBox="0 0 400 300" role="img" aria-label="Vault dial hero">
       <defs>
         <radialGradient id="vd-face" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color={`${pal("0d141b")}`} />
-          <stop offset="78%" stop-color={`${pal("070b10")}`} />
-          <stop offset="100%" stop-color={`${pal("04070b")}`} />
+          <stop offset="0%" stop-color="#0d141b" />
+          <stop offset="78%" stop-color="#070b10" />
+          <stop offset="100%" stop-color="#04070b" />
         </radialGradient>
         <radialGradient id="vd-pulse" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stop-color={A} stop-opacity="0.5" />
@@ -492,18 +491,18 @@
       {/if}
 
       <!-- vault face -->
-      <circle cx="200" cy="150" r="148" fill="url(#vd-face)" stroke={`${pal("7aa0d2", 0.2)}`} stroke-width="1.5" />
-      <circle cx="200" cy="150" r="128" fill="none" stroke={`${pal("7aa0d2", 0.1)}`} stroke-width="1" stroke-dasharray="3 5" />
+      <circle cx="200" cy="150" r="148" fill="url(#vd-face)" stroke="rgba(122,160,210,0.2)" stroke-width="1.5" />
+      <circle cx="200" cy="150" r="128" fill="none" stroke="rgba(122,160,210,0.1)" stroke-width="1" stroke-dasharray="3 5" />
 
       <!-- rotating wheel: grip notches + spokes -->
       <g style="transform: rotate({wheelAngle}deg); transform-origin: 200px 150px;">
         {#each Array(12) as _, i (i)}
           {@const a = (i * 30 * Math.PI) / 180}
-          <line x1={200 + 138 * Math.cos(a)} y1={150 + 138 * Math.sin(a)} x2={200 + 148 * Math.cos(a)} y2={150 + 148 * Math.sin(a)} stroke={`${pal("7aa0d2", 0.3)}`} stroke-width="2" />
+          <line x1={200 + 138 * Math.cos(a)} y1={150 + 138 * Math.sin(a)} x2={200 + 148 * Math.cos(a)} y2={150 + 148 * Math.sin(a)} stroke="rgba(122,160,210,0.3)" stroke-width="2" />
         {/each}
         {#each Array(4) as _, i (i)}
           {@const a = (i * 90 * Math.PI) / 180}
-          <line x1={200 + 30 * Math.cos(a)} y1={150 + 30 * Math.sin(a)} x2={200 + 108 * Math.cos(a)} y2={150 + 108 * Math.sin(a)} stroke={`${pal("10b981", 0.16)}`} stroke-width="5" stroke-linecap="round" />
+          <line x1={200 + 30 * Math.cos(a)} y1={150 + 30 * Math.sin(a)} x2={200 + 108 * Math.cos(a)} y2={150 + 108 * Math.sin(a)} stroke="rgba(16,185,129,0.16)" stroke-width="5" stroke-linecap="round" />
         {/each}
       </g>
 
@@ -513,22 +512,22 @@
         {@const p = tumblerPos(i, locked)}
         <g style="transition: all 0.7s cubic-bezier(0.3, 1.3, 0.4, 1) {i * 0.18}s;">
           <rect x={p.x - 7} y={p.y - 7} width="14" height="14" rx="3"
-            fill={locked ? A : pal("7aa0d2", 0.08)}
-            stroke={locked ? A : pal("7aa0d2", 0.3)} stroke-width="1.2"
+            fill={locked ? A : "rgba(122,160,210,0.08)"}
+            stroke={locked ? A : "rgba(122,160,210,0.3)"} stroke-width="1.2"
             style="transition: all 0.7s cubic-bezier(0.3, 1.3, 0.4, 1) {i * 0.18}s;"
             class={locked ? "vd-tumbler-on" : ""} />
         </g>
       {/each}
 
       <!-- hub + balance readout -->
-      <circle cx="200" cy="150" r="52" fill={`${pal("0a1016")}`} stroke={`${pal("10b981", 0.35)}`} stroke-width="1.5" />
+      <circle cx="200" cy="150" r="52" fill="#0a1016" stroke="rgba(16,185,129,0.35)" stroke-width="1.5" />
       <text x="200" y="142" text-anchor="middle" class="vd-bal" fill={A}>{stats.total_balance.toFixed(1)}</text>
       <text x="200" y="158" text-anchor="middle" class="vd-ballabel">HCR IN CUSTODY</text>
-      <text x="200" y="176" text-anchor="middle" class="vd-seal" fill={lockedTumblers ? A : pal("7aa0d2", 0.4)}>{lockedTumblers ? "SEALED" : "UNSEALED"}</text>
+      <text x="200" y="176" text-anchor="middle" class="vd-seal" fill={lockedTumblers ? A : "rgba(122,160,210,0.4)"}>{lockedTumblers ? "SEALED" : "UNSEALED"}</text>
     </svg>
     <div class="vd-foot mono">
       <span>WHEEL CONTINUOUS · TUMBLERS = ACTIVE ESCROW HOLDS</span>
-      <span style="color: rgb(var(--pal-f59e0b) / 0.6)">SIMULATED CUSTODY — PHASE 4 GATE</span>
+      <span style="color: rgba(245,158,11,0.6)">SIMULATED CUSTODY — PHASE 4 GATE</span>
     </div>
   </section>
 
@@ -565,11 +564,11 @@
           </div>
           <div class="cu-opsrow">
             <input class="cu-input mono cu-mini" type="text" bind:value={freezeReason} placeholder="freeze reason" />
-            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-ef4444))" onclick={freezeSelected} disabled={!freezeReason.trim() || selWallet?.status !== "ACTIVE"}>FREEZE</button>
+            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={freezeSelected} disabled={!freezeReason.trim() || selWallet?.status !== "ACTIVE"}>FREEZE</button>
             <button type="button" class="cu-btn mono cu-btn-mini" onclick={unfreezeSelected} disabled={selWallet?.status !== "FROZEN"}>UNFREEZE</button>
-            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-94a3b8))" onclick={closeSelected} disabled={!selWallet || selWallet.balance > 0 || selWallet.status === "CLOSED"}>CLOSE</button>
-            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-38bdf8))" onclick={loadStatement}>STATEMENT</button>
-            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-a855f7))" onclick={auditSelected}>AUDIT</button>
+            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #94a3b8" onclick={closeSelected} disabled={!selWallet || selWallet.balance > 0 || selWallet.status === "CLOSED"}>CLOSE</button>
+            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #38bdf8" onclick={loadStatement}>STATEMENT</button>
+            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #a855f7" onclick={auditSelected}>AUDIT</button>
           </div>
           {#if statement}
             <div class="cu-statement mono">
@@ -579,7 +578,7 @@
           {/if}
           {#if auditResult}
             <div class="cu-audit mono">
-              <span style="color: {auditResult.balance_match && auditResult.chain_valid ? pal("22c55e") : pal("ef4444")}">
+              <span style="color: {auditResult.balance_match && auditResult.chain_valid ? '#22c55e' : '#ef4444'}">
                 AUDIT {auditResult.balance_match && auditResult.chain_valid ? "CLEAN ✓" : "MISMATCH ✗"}
               </span>
               <span>reconstructed {auditResult.reconstructed_balance.toFixed(2)} vs wallet {auditResult.wallet_balance.toFixed(2)} · {auditResult.entries_checked} entries · hash-chain {auditResult.chain_valid ? "valid" : "BROKEN"}</span>
@@ -604,7 +603,7 @@
                 <span class="cu-hops">
                   <button type="button" class="cu-btn mono cu-btn-mini" onclick={() => extendHold(h)}>+12H</button>
                   <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: {AMBER}" onclick={() => partialRelease(h)}>PARTIAL</button>
-                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-ef4444))" onclick={() => releaseHoldFull(h.hold_id)}>RELEASE</button>
+                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => releaseHoldFull(h.hold_id)}>RELEASE</button>
                 </span>
               {/if}
             </div>
@@ -653,7 +652,7 @@
               {#if s.status === "QUEUED"}
                 <span class="cu-hops">
                   <button type="button" class="cu-btn mono cu-exec" onclick={() => executeBatch(s.batch_id)}>EXECUTE</button>
-                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-ef4444))" onclick={() => cancelBatch(s.batch_id)}>CANCEL</button>
+                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelBatch(s.batch_id)}>CANCEL</button>
                 </span>
               {:else}
                 <span class="cu-held">{s.reference ?? "—"}</span>
@@ -685,7 +684,7 @@
               {#if w.status === "PENDING_COSIGN"}
                 <span class="cu-hops">
                   <button type="button" class="cu-btn mono cu-btn-mini" onclick={() => approveWithdrawalNow(w.withdrawal_id)}>CO-SIGN</button>
-                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-ef4444))" onclick={() => cancelWithdrawalNow(w.withdrawal_id)}>CANCEL</button>
+                  <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelWithdrawalNow(w.withdrawal_id)}>CANCEL</button>
                 </span>
               {/if}
             </div>
@@ -702,7 +701,7 @@
         <div class="cu-head mono">
           <span class="m-section-title">APPEND-ONLY LEDGER</span>
           <span class="cu-ledops">
-            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-38bdf8))" onclick={exportLedgerCsv}>EXPORT CSV</button>
+            <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #38bdf8" onclick={exportLedgerCsv}>EXPORT CSV</button>
             <span class="src-chip" class:live={ledSrc === "LIVE"}>{ledSrc}</span>
           </span>
         </div>
@@ -740,7 +739,7 @@
               <span class="cu-owner">{p.amount.toFixed(2)} {p.interval.toLowerCase()} → {p.destination.slice(0, 16)}</span>
               <span class="cu-status cu-{p.status.toLowerCase()}">{p.status}</span>
               {#if p.status === "SCHEDULED"}
-                <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: rgb(var(--pal-ef4444))" onclick={() => cancelPayoutNow(p.payout_id)}>CANCEL</button>
+                <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelPayoutNow(p.payout_id)}>CANCEL</button>
               {/if}
             </div>
           {/each}
@@ -759,7 +758,7 @@
         <div class="cu-policy mono">
           <div class="cu-prow"><span>DAILY CAP</span><input class="cu-input mono cu-polin" type="number" min="1" bind:value={policy.daily_cap} onchange={savePolicy} aria-label="daily cap" /></div>
           <div class="cu-prow"><span>PER-TX CAP</span><input class="cu-input mono cu-polin" type="number" min="1" bind:value={policy.per_tx_cap} onchange={savePolicy} aria-label="per-tx cap" /></div>
-          <div class="cu-prow"><span>CO-SIGN</span><button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: {policy.require_cosign ? AMBER : pal("94a3b8")}" onclick={() => { policy.require_cosign = !policy.require_cosign; void savePolicy(); }}>{policy.require_cosign ? "REQUIRED" : "OFF"}</button></div>
+          <div class="cu-prow"><span>CO-SIGN</span><button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: {policy.require_cosign ? AMBER : '#94a3b8'}" onclick={() => { policy.require_cosign = !policy.require_cosign; void savePolicy(); }}>{policy.require_cosign ? "REQUIRED" : "OFF"}</button></div>
           {#if policyHist.length}
             <p class="cu-pnote">{policyHist.length} policy revisions on record — every override is audit-logged.</p>
           {:else}
@@ -795,35 +794,35 @@
 </div>
 
 <style>
-  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: rgb(var(--pal-020406)); overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
+  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: #020406; overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
   .module-page.ready .m-title { animation: title-in 0.6s ease both; }
-  .m-glow { position: fixed; bottom: -20%; right: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgb(var(--pal-10b981) / 0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
+  .m-glow { position: fixed; bottom: -20%; right: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(16,185,129,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, rgb(var(--pal-10b981)), rgb(var(--pal-34d399)) 50%, rgb(var(--pal-38bdf8))); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .m-desc { font-size: 12.5px; line-height: 1.7; color: rgb(var(--pal-a8c8f0) / 0.6); max-width: 720px; margin: 0; }
-  .m-desc strong { color: rgb(var(--pal-f59e0b)); font-weight: 600; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #10b981, #34d399 50%, #38bdf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
+  .m-desc strong { color: #f59e0b; font-weight: 600; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-  .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: color-mix(in oklch, rgb(var(--pal-34d399)) 95%, var(--ink)); border: 1px solid rgb(var(--pal-10b981) / 0.16); background: rgb(var(--pal-10b981) / 0.05); border-radius: 4px; padding: 3px 8px; }
-  .m-section-title { font-size: 8px; letter-spacing: 0.28em; color: rgb(var(--pal-7aa0d2) / 0.35); }
-  .m-footer { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 16px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.06); font-size: 7px; letter-spacing: 0.14em; color: rgb(var(--pal-7aa0d2) / 0.18); }
-  .m-sep { color: rgb(var(--pal-7aa0d2) / 0.1); }
+  .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(52,211,153,0.5); border: 1px solid rgba(16,185,129,0.16); background: rgba(16,185,129,0.05); border-radius: 4px; padding: 3px 8px; }
+  .m-section-title { font-size: 8px; letter-spacing: 0.28em; color: rgba(122,160,210,0.35); }
+  .m-footer { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(122,160,210,0.06); font-size: 7px; letter-spacing: 0.14em; color: rgba(122,160,210,0.18); }
+  .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
-  .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgb(var(--pal-10b981) / 0.12); color: color-mix(in oklch, rgb(var(--pal-10b981)) 90%, var(--ink)); border: 1px solid rgb(var(--pal-10b981) / 0.25); }
-  .src-badge.live { background: rgb(var(--pal-22c55e) / 0.12); color: color-mix(in oklch, rgb(var(--pal-22c55e)) 90%, var(--ink)); border-color: rgb(var(--pal-22c55e) / 0.25); }
-  .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgb(var(--pal-10b981) / 0.08); color: color-mix(in oklch, rgb(var(--pal-10b981)) 95%, var(--ink)); border: 1px solid rgb(var(--pal-10b981) / 0.2); white-space: nowrap; }
-  .src-chip.live { background: rgb(var(--pal-22c55e) / 0.08); color: color-mix(in oklch, rgb(var(--pal-22c55e)) 95%, var(--ink)); border-color: rgb(var(--pal-22c55e) / 0.25); }
+  .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.25); }
+  .src-badge.live { background: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(16,185,129,0.08); color: rgba(16,185,129,0.8); border: 1px solid rgba(16,185,129,0.2); white-space: nowrap; }
+  .src-chip.live { background: rgba(34,197,94,0.08); color: #22c55e; border-color: rgba(34,197,94,0.25); }
 
   .mach-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-  .m-metric { padding: 14px 16px; border-radius: 10px; background: rgb(var(--pal-080c12) / 0.7); backdrop-filter: blur(12px); border: 1px solid rgb(var(--pal-7aa0d2) / 0.08); box-shadow: inset 0 0 30px rgb(var(--pal-000000) / 0.3), 0 2px 8px rgb(var(--pal-000000) / 0.2); display: flex; flex-direction: column; gap: 6px; }
+  .m-metric { padding: 14px 16px; border-radius: 10px; background: rgba(8,12,18,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 6px; }
   .module-page.ready .m-metric { animation: metric-in 0.5s ease both; }
-  .mm-label { font-size: 8px; letter-spacing: 0.14em; color: rgb(var(--pal-7aa0d2) / 0.4); display: flex; align-items: center; gap: 6px; }
+  .mm-label { font-size: 8px; letter-spacing: 0.14em; color: rgba(122,160,210,0.4); display: flex; align-items: center; gap: 6px; }
   .mm-value { font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
-  .mm-sub { font-size: 8px; letter-spacing: 0.06em; color: rgb(var(--pal-7aa0d2) / 0.3); }
+  .mm-sub { font-size: 8px; letter-spacing: 0.06em; color: rgba(122,160,210,0.3); }
 
   .mach-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 16px; align-items: start; }
   .mach-main, .mach-rail { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-  .mach-panel { border-radius: 12px; background: rgb(var(--pal-080c12) / 0.55); backdrop-filter: blur(14px); border: 1px solid rgb(var(--pal-7aa0d2) / 0.09); box-shadow: inset 0 0 40px rgb(var(--pal-000000) / 0.25), 0 4px 16px rgb(var(--pal-000000) / 0.25); padding: 16px; min-width: 0; }
+  .mach-panel { border-radius: 12px; background: rgba(8,12,18,0.55); backdrop-filter: blur(14px); border: 1px solid rgba(122,160,210,0.09); box-shadow: inset 0 0 40px rgba(0,0,0,0.25), 0 4px 16px rgba(0,0,0,0.25); padding: 16px; min-width: 0; }
   .module-page.ready .mach-panel { animation: panel-in 0.55s ease both; }
 
   .cu-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
@@ -831,88 +830,88 @@
   /* ── VAULT DIAL hero ── */
   .vd-hero { position: relative; z-index: 1; }
   .vd-svg { width: 100%; max-width: 520px; margin: 0 auto; height: auto; display: block; }
-  .vd-tumbler-on { filter: drop-shadow(0 0 6px rgb(var(--pal-10b981) / 0.7)); }
+  .vd-tumbler-on { filter: drop-shadow(0 0 6px rgba(16,185,129,0.7)); }
   .vd-bal { font-family: 'Orbitron', sans-serif; font-size: 19px; font-weight: 700; }
-  .vd-ballabel { font-family: 'JetBrains Mono', monospace; font-size: 5.5px; letter-spacing: 0.22em; fill: rgb(var(--pal-7aa0d2) / 0.4); }
+  .vd-ballabel { font-family: 'JetBrains Mono', monospace; font-size: 5.5px; letter-spacing: 0.22em; fill: rgba(122,160,210,0.4); }
   .vd-seal { font-family: 'JetBrains Mono', monospace; font-size: 6.5px; letter-spacing: 0.28em; }
   .vd-sealpulse { animation: vd-seal 1.4s ease-out both; }
   @keyframes vd-seal { 0% { opacity: 0.9; transform: scale(0.55); transform-origin: 200px 150px; } 100% { opacity: 0; transform: scale(1.8); transform-origin: 200px 150px; } }
-  .vd-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.07); font-size: 7.5px; letter-spacing: 0.16em; color: rgb(var(--pal-7aa0d2) / 0.4); flex-wrap: wrap; gap: 6px; }
+  .vd-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; border-top: 1px solid rgba(122,160,210,0.07); font-size: 7.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.4); flex-wrap: wrap; gap: 6px; }
 
   /* ── panels ── */
   .cu-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-  .cu-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 8px; background: rgb(var(--pal-04080c) / 0.5); border: 1px solid rgb(var(--pal-7aa0d2) / 0.07); cursor: pointer; text-align: left; color: inherit; font-size: 9px; transition: border-color 0.2s ease; }
-  .cu-row:hover { border-color: rgb(var(--pal-10b981) / 0.25); }
-  .cu-row.sel { border-color: rgb(var(--pal-10b981) / 0.45); background: rgb(var(--pal-10b981) / 0.05); }
+  .cu-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 9px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.07); cursor: pointer; text-align: left; color: inherit; font-size: 9px; transition: border-color 0.2s ease; }
+  .cu-row:hover { border-color: rgba(16,185,129,0.25); }
+  .cu-row.sel { border-color: rgba(16,185,129,0.45); background: rgba(16,185,129,0.05); }
   .cu-settle { cursor: default; }
   .cu-row > * { min-width: 0; }
-  .cu-id { color: rgb(var(--pal-dce6f5) / 0.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .cu-owner { color: rgb(var(--pal-7aa0d2) / 0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cu-id { color: rgba(220,230,245,0.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cu-owner { color: rgba(122,160,210,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cu-bal { text-align: right; font-weight: 600; }
-  .cu-held { text-align: right; color: rgb(var(--pal-f59e0b) / 0.7); font-size: 8px; }
+  .cu-held { text-align: right; color: rgba(245,158,11,0.7); font-size: 8px; }
   .cu-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
-  .cu-queued { color: rgb(var(--pal-f59e0b)); }
-  .cu-executed { color: rgb(var(--pal-22c55e)); }
-  .cu-active { color: rgb(var(--pal-22c55e)); }
-  .cu-frozen { color: rgb(var(--pal-ef4444)); }
-  .cu-closed, .cu-cancelled { color: rgb(var(--pal-7aa0d2) / 0.4); }
-  .cu-released, .cu-settled { color: rgb(var(--pal-38bdf8)); }
-  .cu-scheduled { color: rgb(var(--pal-f59e0b)); }
-  .cu-pendingcosign { color: rgb(var(--pal-f59e0b)); }
-  .cu-failed { color: rgb(var(--pal-ef4444)); }
+  .cu-queued { color: #f59e0b; }
+  .cu-executed { color: #22c55e; }
+  .cu-active { color: #22c55e; }
+  .cu-frozen { color: #ef4444; }
+  .cu-closed, .cu-cancelled { color: rgba(122,160,210,0.4); }
+  .cu-released, .cu-settled { color: #38bdf8; }
+  .cu-scheduled { color: #f59e0b; }
+  .cu-pendingcosign { color: #f59e0b; }
+  .cu-failed { color: #ef4444; }
 
   .cu-form { display: flex; flex-direction: column; gap: 8px; }
   .cu-form-row { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; }
   .cu-form-row:last-child { grid-template-columns: 80px 130px 80px 1fr 70px; }
-  .cu-input { padding: 8px 10px; border-radius: 6px; background: rgb(var(--pal-04080c) / 0.6); border: 1px solid rgb(var(--pal-7aa0d2) / 0.12); color: rgb(var(--pal-dce6f5) / 0.85); font-size: 9px; outline: none; min-width: 0; }
-  .cu-input:focus { border-color: rgb(var(--pal-10b981) / 0.4); }
-  .cu-btn { padding: 9px 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--cu-a, rgb(var(--pal-10b981))) 40%, transparent); background: color-mix(in srgb, var(--cu-a, rgb(var(--pal-10b981))) 10%, transparent); color: var(--cu-a, rgb(var(--pal-10b981))); font-size: 8px; letter-spacing: 0.18em; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
-  .cu-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--cu-a, rgb(var(--pal-10b981))) 18%, transparent); }
+  .cu-input { padding: 8px 10px; border-radius: 6px; background: rgba(4,8,12,0.6); border: 1px solid rgba(122,160,210,0.12); color: rgba(220,230,245,0.85); font-size: 9px; outline: none; min-width: 0; }
+  .cu-input:focus { border-color: rgba(16,185,129,0.4); }
+  .cu-btn { padding: 9px 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--cu-a, #10b981) 40%, transparent); background: color-mix(in srgb, var(--cu-a, #10b981) 10%, transparent); color: var(--cu-a, #10b981); font-size: 8px; letter-spacing: 0.18em; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+  .cu-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--cu-a, #10b981) 18%, transparent); }
   .cu-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .cu-btn-mini { padding: 6px 10px; font-size: 7px; }
   .cu-mini { font-size: 8px; padding: 6px 8px; max-width: 130px; }
   .cu-opsrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
-  .cu-statement, .cu-audit { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgb(var(--pal-04080c) / 0.5); border: 1px solid rgb(var(--pal-7aa0d2) / 0.08); font-size: 8px; color: rgb(var(--pal-7aa0d2)); }
-  .cu-stmt-title { font-size: 7px; letter-spacing: 0.16em; color: rgb(var(--pal-dce6f5) / 0.7); }
+  .cu-statement, .cu-audit { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.08); font-size: 8px; color: rgba(122,160,210,0.6); }
+  .cu-stmt-title { font-size: 7px; letter-spacing: 0.16em; color: rgba(220,230,245,0.7); }
   .cu-holdrow { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) auto auto; }
   .cu-hops { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-  .cu-expiring { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgb(var(--pal-f59e0b) / 0.12); }
-  .cu-exp-label { font-size: 6.5px; letter-spacing: 0.18em; color: rgb(var(--pal-f59e0b) / 0.6); }
-  .cu-exp-chip { font-size: 7px; padding: 3px 7px; border-radius: 4px; border: 1px solid rgb(var(--pal-f59e0b) / 0.3); color: color-mix(in oklch, rgb(var(--pal-f59e0b)) 95%, var(--ink)); background: rgb(var(--pal-f59e0b) / 0.06); }
+  .cu-expiring { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(245,158,11,0.12); }
+  .cu-exp-label { font-size: 6.5px; letter-spacing: 0.18em; color: rgba(245,158,11,0.6); }
+  .cu-exp-chip { font-size: 7px; padding: 3px 7px; border-radius: 4px; border: 1px solid rgba(245,158,11,0.3); color: rgba(245,158,11,0.85); background: rgba(245,158,11,0.06); }
   .cu-settleform { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .cu-settleform .cu-input { flex: 1 1 110px; min-width: 0; }
   .cu-settleform .cu-btn { flex: 0 0 auto; }
-  .cu-feequote { font-size: 7.5px; color: rgb(var(--pal-f59e0b) / 0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
-  .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgb(var(--pal-f59e0b) / 0.75); letter-spacing: 0.08em; }
-  .cu-empty { font-size: 8.5px; color: rgb(var(--pal-7aa0d2) / 0.3); line-height: 1.6; margin: 4px 0; }
+  .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
+  .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.08em; }
+  .cu-empty { font-size: 8.5px; color: rgba(122,160,210,0.3); line-height: 1.6; margin: 4px 0; }
   .cu-ledops { display: flex; gap: 8px; align-items: center; }
   .cu-lrow-btn { cursor: pointer; text-align: left; border: none; background: none; width: 100%; padding: 6px 10px; }
-  .cu-lrow-btn:hover { background: rgb(var(--pal-10b981) / 0.05); }
-  .cu-leddetail { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgb(var(--pal-04080c) / 0.5); border: 1px solid rgb(var(--pal-38bdf8) / 0.15); font-size: 8px; color: rgb(var(--pal-7aa0d2)); }
+  .cu-lrow-btn:hover { background: rgba(16,185,129,0.05); }
+  .cu-leddetail { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(56,189,248,0.15); font-size: 8px; color: rgba(122,160,210,0.6); }
   .cu-polin { max-width: 110px; font-size: 8px; padding: 5px 8px; text-align: right; }
   .cu-flows { display: flex; flex-direction: column; gap: 5px; }
-  .cu-flowrow { display: grid; grid-template-columns: 90px 1fr 70px; gap: 8px; align-items: center; font-size: 7px; color: rgb(var(--pal-7aa0d2) / 0.55); }
-  .cu-flowbar { display: block; height: 5px; border-radius: 3px; background: rgb(var(--pal-10b981)); opacity: 0.55; }
-  .cu-flowamt { text-align: right; color: rgb(var(--pal-dce6f5) / 0.6); }
+  .cu-flowrow { display: grid; grid-template-columns: 90px 1fr 70px; gap: 8px; align-items: center; font-size: 7px; color: rgba(122,160,210,0.55); }
+  .cu-flowbar { display: block; height: 5px; border-radius: 3px; background: #10b981; opacity: 0.55; }
+  .cu-flowamt { text-align: right; color: rgba(220,230,245,0.6); }
   .cu-exec { padding: 5px 10px; }
 
   .cu-ledger { display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; }
-  .cu-lrow { display: grid; grid-template-columns: minmax(0, 84px) minmax(0, 64px) minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgb(var(--pal-04080c) / 0.4); font-size: 8.5px; align-items: center; }
+  .cu-lrow { display: grid; grid-template-columns: minmax(0, 84px) minmax(0, 64px) minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; align-items: center; }
   .cu-lrow > * { min-width: 0; }
   .cu-lkind { letter-spacing: 0.08em; font-size: 7.5px; }
-  .cu-k-fund { color: rgb(var(--pal-22c55e)); }
-  .cu-k-hold { color: rgb(var(--pal-f59e0b)); }
-  .cu-k-release { color: rgb(var(--pal-38bdf8)); }
-  .cu-k-settlein { color: rgb(var(--pal-10b981)); }
-  .cu-k-settleout { color: rgb(var(--pal-fb7185)); }
-  .cu-k-fee { color: rgb(var(--pal-7aa0d2) / 0.5); }
-  .cu-k-payout { color: rgb(var(--pal-a855f7)); }
-  .cu-lamt { text-align: right; color: rgb(var(--pal-dce6f5) / 0.75); }
-  .cu-lnote { color: rgb(var(--pal-7aa0d2) / 0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cu-k-fund { color: #22c55e; }
+  .cu-k-hold { color: #f59e0b; }
+  .cu-k-release { color: #38bdf8; }
+  .cu-k-settlein { color: #10b981; }
+  .cu-k-settleout { color: #fb7185; }
+  .cu-k-fee { color: rgba(122,160,210,0.5); }
+  .cu-k-payout { color: #a855f7; }
+  .cu-lamt { text-align: right; color: rgba(220,230,245,0.75); }
+  .cu-lnote { color: rgba(122,160,210,0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .cu-policy { display: flex; flex-direction: column; gap: 8px; }
-  .cu-prow { display: flex; justify-content: space-between; font-size: 8.5px; letter-spacing: 0.1em; color: rgb(var(--pal-7aa0d2) / 0.6); }
-  .cu-pnote { font-size: 8px; line-height: 1.6; color: rgb(var(--pal-7aa0d2) / 0.35); margin: 4px 0 0; }
+  .cu-prow { display: flex; justify-content: space-between; font-size: 8.5px; letter-spacing: 0.1em; color: rgba(122,160,210,0.6); }
+  .cu-pnote { font-size: 8px; line-height: 1.6; color: rgba(122,160,210,0.35); margin: 4px 0 0; }
 
   @keyframes title-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @keyframes metric-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

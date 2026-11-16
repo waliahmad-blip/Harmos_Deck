@@ -83,8 +83,8 @@
     position: absolute; left: 6px; right: 6px; bottom: 6px; height: 3px;
     border-radius: 2px;
     background: linear-gradient(90deg,
-      transparent, var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)) 12%,
-      var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)) 88%, transparent);
+      transparent, var(--bz-gold-line, rgba(255, 255, 255, 0.32)) 12%,
+      var(--bz-gold-line, rgba(255, 255, 255, 0.32)) 88%, transparent);
   }
 
   .em-seat {

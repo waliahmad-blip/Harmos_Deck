@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // RealmStudio — 6.5A "The Engraver's Bench" (21/26 · #/bazar/realm/:slug/studio)
   // The owner's editor as a workbench: the law is engraved letter by
@@ -19,7 +18,7 @@
   let { slug }: { slug: string } = $props();
 
   let rules = $state("");
-  let brandColor = $state(pal("f59e0b"));
+  let brandColor = $state("#f59e0b");
   let tagline = $state("");
   let feePct = $state("");
   let armed = $state(false);
@@ -40,7 +39,7 @@
       const d = r.realm ?? r;
       rules = d.rules ?? "";
       tagline = d.tagline ?? "";
-      brandColor = d.brand_color ?? pal("f59e0b");
+      brandColor = d.brand_color ?? "#f59e0b";
       feePct = d.fee_pct != null ? String(d.fee_pct) : "";
       armed = !!d.fee_covenant_armed;
     } catch (e) {
@@ -179,10 +178,10 @@
   .eb-block { position: relative; }
   .eb-cut {
     min-height: 180px;
-    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.025), rgb(var(--pal-ffffff) / 0.008));
-    box-shadow: inset 0 2px 8px rgb(var(--pal-000000) / 0.55), inset 0 -1px 0 rgb(var(--pal-ffffff) / 0.04);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
     border-color: var(--bz-gold-faint);
-    text-shadow: 0 1px 0 rgb(var(--pal-000000) / 0.8);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
   }
   .eb-cut:focus { border-color: var(--bz-gold-line); }
   .eb-burin {
@@ -206,7 +205,7 @@
     border: 1px solid var(--line); border-radius: 6px 6px 10px 10px;
     background:
       radial-gradient(ellipse 70% 45% at 50% 30%, var(--rc), transparent 75%),
-      rgb(var(--pal-ffffff) / 0.02);
+      rgba(255, 255, 255, 0.02);
     overflow: hidden;
   }
   .eb-pot-input {
@@ -229,7 +228,7 @@
   .eb-fee { width: 120px; flex: none; }
   .eb-warn { font-size: 10.5px; color: var(--amber); margin: 8px 0 0; }
   .eb-anvil {
-    margin-top: 8px; border: 1px dashed rgb(var(--pal-fb2c36) / 0.4);
+    margin-top: 8px; border: 1px dashed rgba(251, 44, 54, 0.4);
     border-radius: 10px; padding: 14px;
   }
   .eb-striking { animation: eb-strike 0.5s var(--silk-in-out) infinite; }
@@ -242,8 +241,8 @@
     display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
     border: 2px solid var(--bz-gold-line); border-radius: 8px;
     background:
-      radial-gradient(circle at 30% 25%, rgb(var(--pal-ffffff) / 0.14), transparent 60%),
-      rgb(var(--pal-ffffff) / 0.02);
+      radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.14), transparent 60%),
+      rgba(255, 255, 255, 0.02);
     box-shadow: var(--bz-shadow-gold);
     padding: 18px 30px;
     animation: eb-face-in var(--silk-3) var(--silk-spring) both;

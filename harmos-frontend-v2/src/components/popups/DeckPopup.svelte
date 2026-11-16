@@ -91,7 +91,7 @@
 <style>
   .dp-backdrop {
     position: fixed; inset: 0; z-index: 118;
-    background: rgb(var(--pal-030509) / 0.72);
+    background: rgba(3, 5, 9, 0.72);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
     animation: dp-fade 0.22s var(--ease-out) both;
@@ -121,14 +121,14 @@
   .dp-head {
     display: flex; align-items: center; gap: 12px;
     padding: 16px 20px 12px;
-    border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
+    border-bottom: 1px solid rgba(122,160,210,0.1);
   }
   .dp-title { font-size: 16px; letter-spacing: 0.16em; margin: 0; }
   .dp-head .chip { margin-left: auto; }
   .dp-close {
     padding: 5px 12px; font-size: 8px; letter-spacing: 0.14em;
     color: var(--ink-dim); background: transparent;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.25); border-radius: var(--r-sm);
+    border: 1px solid rgba(122,160,210,0.25); border-radius: var(--r-sm);
     cursor: pointer; transition: color 0.2s, border-color 0.2s;
   }
   .dp-close:hover { color: var(--ink); border-color: var(--dp-accent); }
@@ -143,7 +143,7 @@
   .dp-foot {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
     padding: 10px 20px;
-    border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
+    border-top: 1px solid rgba(122,160,210,0.1);
   }
   .dp-src { font-size: 7px; letter-spacing: 0.12em; color: var(--ink-faint); }
   .dp-hint { font-size: 7px; letter-spacing: 0.12em; color: var(--ink-faint); }

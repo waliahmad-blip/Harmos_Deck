@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../lib/palette.svelte";
   // ═══════════════════════════════════════════════════════════════════════
   // SENTINEL MODULE — IMMUNE SYSTEM CONSOLE
   // The watcher that never sleeps: circuit breakers across every subsystem,
@@ -95,14 +94,14 @@
   interface LogEntry { t: string; tone: Tone; msg: string; }
 
   // ── Constants ────────────────────────────────────────────────────────
-  const ACCENT = $derived(pal("ef4444"));
+  const ACCENT = "#ef4444";
   const SUBSYSTEMS = ["conclave", "synod", "oracle", "fleet", "citadel", "conduit"];
   const ANOMALY_TYPES = ["replay", "entropy", "egress", "timing", "consensus", "identity"];
-  const BREAKER_COLOR: Record<BreakerState, string> = $derived({
-    closed: pal("22c55e"), "half-open": pal("f59e0b"), open: pal("ef4444"),
-  });
-  const RISK_COLOR = $derived({ low: pal("22c55e"), medium: pal("f59e0b"), high: pal("f59e0b"), critical: pal("ef4444") } as const);
-  const SLASH_COLOR = $derived({ pending: pal("f59e0b"), slashed: pal("ef4444"), jailed: pal("a855f7"), acquitted: pal("22c55e") } as const);
+  const BREAKER_COLOR: Record<BreakerState, string> = {
+    closed: "#22c55e", "half-open": "#f59e0b", open: "#ef4444",
+  };
+  const RISK_COLOR = { low: "#22c55e", medium: "#f59e0b", high: "#f59e0b", critical: "#ef4444" } as const;
+  const SLASH_COLOR = { pending: "#f59e0b", slashed: "#ef4444", jailed: "#a855f7", acquitted: "#22c55e" } as const;
   const DMS_WINDOW_MIN = 24 * 60;   // the switch arms after 24h silence
 
   const LADDER = [
@@ -254,21 +253,21 @@
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} OF SILENCE LEFT`;
   });
   const posture = $derived.by(() => {
-    if (dmsArmed || openBreakers > 2) return { label: "THREATCON RED", color: pal("ef4444") };
-    if (openBreakers > 0 || critQ > 0 || anomalyHot > 2) return { label: "THREATCON AMBER", color: pal("f59e0b") };
-    return { label: "THREATCON GREEN", color: pal("22c55e") };
+    if (dmsArmed || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
+    if (openBreakers > 0 || critQ > 0 || anomalyHot > 2) return { label: "THREATCON AMBER", color: "#f59e0b" };
+    return { label: "THREATCON GREEN", color: "#22c55e" };
   });
   const metricLabel = $derived(metrics[metrics.length - 1].toFixed(0));
   const ladderStage = $derived.by(() => {
     if (dmsArmed) {
       return armedTrustee >= trustees.length - 1
-        ? { idx: 5, label: "LOCKDOWN", color: pal("ef4444") }
-        : { idx: 3, label: "ESCALATE", color: pal("ef4444") };
+        ? { idx: 5, label: "LOCKDOWN", color: "#ef4444" }
+        : { idx: 3, label: "ESCALATE", color: "#ef4444" };
     }
-    if (pendingSlash.length > 0) return { idx: 4, label: "ADJUDICATE", color: pal("f59e0b") };
-    if (openBreakers > 0 || quarantine.length > 0) return { idx: 2, label: "CONTAIN", color: pal("f59e0b") };
-    if (anomalyHot > 0) return { idx: 1, label: "FLAG", color: pal("00e5ff") };
-    return { idx: 0, label: "WATCH", color: pal("22c55e") };
+    if (pendingSlash.length > 0) return { idx: 4, label: "ADJUDICATE", color: "#f59e0b" };
+    if (openBreakers > 0 || quarantine.length > 0) return { idx: 2, label: "CONTAIN", color: "#f59e0b" };
+    if (anomalyHot > 0) return { idx: 1, label: "FLAG", color: "#00e5ff" };
+    return { idx: 0, label: "WATCH", color: "#22c55e" };
   });
 
   // ── Breaker actions ──────────────────────────────────────────────────
@@ -464,26 +463,26 @@
       <span>GET /v1/sentinel/anomalies/matrix</span>
     </div>
     <div class="sn-cmdbar">
-      <button class="sn-btn mono" style="--bc:rgb(var(--pal-22c55e))" onclick={checkIn} type="button">✓ I'M ALIVE</button>
+      <button class="sn-btn mono" style="--bc:#22c55e" onclick={checkIn} type="button">✓ I'M ALIVE</button>
       <button class="sn-btn mono" style="--bc:{ACCENT}" onclick={armSwitch} type="button">⚠ ARM SWITCH</button>
-      <button class="sn-btn mono" style="--bc:rgb(var(--pal-f59e0b))" class:sn-running={drillRunning} onclick={runDrill} type="button">⚡ FIRE DRILL</button>
-      <button class="sn-btn mono" style="--bc:rgb(var(--pal-00e5ff))" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
+      <button class="sn-btn mono" style="--bc:#f59e0b" class:sn-running={drillRunning} onclick={runDrill} type="button">⚡ FIRE DRILL</button>
+      <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
   </header>
 
   <!-- ══ STAT STRIP ══ -->
   <section class="sn-stats">
     <div class="sn-stat"><span class="sn-stat-label mono">BREAKERS</span>
-      <span class="sn-stat-val font-display" style="color:{openBreakers ? ACCENT : pal("22c55e")}">{openBreakers}<small> OPEN</small></span>
+      <span class="sn-stat-val font-display" style="color:{openBreakers ? ACCENT : '#22c55e'}">{openBreakers}<small> OPEN</small></span>
       <span class="sn-stat-sub mono">{halfBreakers} half-open · {breakers.length} watched</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">QUARANTINED</span>
-      <span class="sn-stat-val font-display" style="color:{critQ ? pal("f59e0b") : ACCENT}">{quarantine.length}</span>
+      <span class="sn-stat-val font-display" style="color:{critQ ? '#f59e0b' : ACCENT}">{quarantine.length}</span>
       <span class="sn-stat-sub mono">{critQ} high/critical risk</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">DEAD MAN'S SWITCH</span>
-      <span class="sn-stat-val font-display" style="color:{dmsArmed ? ACCENT : pal("22c55e")}">{dmsArmed ? "ARMED" : "SAFE"}</span>
+      <span class="sn-stat-val font-display" style="color:{dmsArmed ? ACCENT : '#22c55e'}">{dmsArmed ? "ARMED" : "SAFE"}</span>
       <span class="sn-stat-sub mono">{dmsLabel}</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">STAKE AT RISK</span>
-      <span class="sn-stat-val font-display" style="color:rgb(var(--pal-a855f7))">{fmt(stakedTotal)} <small>HOS</small></span>
+      <span class="sn-stat-val font-display" style="color:#a855f7">{fmt(stakedTotal)} <small>HOS</small></span>
       <span class="sn-stat-sub mono">{fmt(slashedTotal)} slashed or jailed</span></div>
   </section>
 
@@ -504,7 +503,7 @@
               <svg viewBox="0 0 100 34" class="sn-brk-spark" aria-hidden="true">
                 <line x1="0" y1={30 - (b.threshold / Math.max(10, ...b.spark, b.threshold)) * 26} x2="100"
                       y2={30 - (b.threshold / Math.max(10, ...b.spark, b.threshold)) * 26}
-                      stroke={`${pal("ef4444", 0.35)}`} stroke-width="0.6" stroke-dasharray="3 2"/>
+                      stroke="rgba(239,68,68,0.35)" stroke-width="0.6" stroke-dasharray="3 2"/>
                 <polyline points={sparkPts(b.spark)} fill="none" stroke={BREAKER_COLOR[b.state]} stroke-width="1.1"/>
               </svg>
               <div class="sn-brk-meta mono">
@@ -517,10 +516,10 @@
                 {#if b.state === "closed"}
                   <button class="sn-btn mono sn-btn-sm" style="--bc:{ACCENT}" onclick={() => tripBreaker(b, "manual trip from console")} type="button">TRIP</button>
                 {:else if b.state === "open"}
-                  <button class="sn-btn mono sn-btn-sm" style="--bc:rgb(var(--pal-f59e0b))" onclick={() => halfOpenBreaker(b)} type="button">HALF-OPEN</button>
-                  <button class="sn-btn mono sn-btn-sm" style="--bc:rgb(var(--pal-22c55e))" onclick={() => resetBreaker(b)} type="button">RESET</button>
+                  <button class="sn-btn mono sn-btn-sm" style="--bc:#f59e0b" onclick={() => halfOpenBreaker(b)} type="button">HALF-OPEN</button>
+                  <button class="sn-btn mono sn-btn-sm" style="--bc:#22c55e" onclick={() => resetBreaker(b)} type="button">RESET</button>
                 {:else}
-                  <button class="sn-btn mono sn-btn-sm" style="--bc:rgb(var(--pal-22c55e))" onclick={() => resetBreaker(b)} type="button">RESET</button>
+                  <button class="sn-btn mono sn-btn-sm" style="--bc:#22c55e" onclick={() => resetBreaker(b)} type="button">RESET</button>
                 {/if}
               </div>
             </div>
@@ -535,23 +534,23 @@
         <div class="sn-dms">
           <div class="sn-dms-ring-wrap">
             <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="silence budget">
-              <circle cx="60" cy="60" r="52" fill="none" stroke={`${pal("ef4444", 0.12)}`} stroke-width="7"/>
-              <circle cx="60" cy="60" r="52" fill="none" stroke={dmsArmed ? ACCENT : dmsRemainingPct < 25 ? pal("f59e0b") : pal("22c55e")}
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(239,68,68,0.12)" stroke-width="7"/>
+              <circle cx="60" cy="60" r="52" fill="none" stroke={dmsArmed ? ACCENT : dmsRemainingPct < 25 ? "#f59e0b" : "#22c55e"}
                       stroke-width="7" stroke-linecap="round"
                       stroke-dasharray="{`${(dmsRemainingPct / 100) * 326.7} 326.7`}" transform="rotate(-90 60 60)"
                       class:sn-armed={dmsArmed}/>
-              <text x="60" y="56" text-anchor="middle" fill={dmsArmed ? ACCENT : pal("e8ecf1")} font-size="15" font-family="Orbitron">{dmsArmed ? "ARMED" : dmsRemainingPct.toFixed(0) + "%"}</text>
-              <text x="60" y="72" text-anchor="middle" fill={`${pal("e8ecf1", 0.45)}`} font-size="6.5" font-family="JetBrains Mono">
+              <text x="60" y="56" text-anchor="middle" fill={dmsArmed ? ACCENT : "#e8ecf1"} font-size="15" font-family="Orbitron">{dmsArmed ? "ARMED" : dmsRemainingPct.toFixed(0) + "%"}</text>
+              <text x="60" y="72" text-anchor="middle" fill="rgba(232,236,241,0.45)" font-size="6.5" font-family="JetBrains Mono">
                 {dmsArmed ? "ESCALATING" : "SILENCE BUDGET"}</text>
             </svg>
-            <button class="sn-btn mono sn-dms-checkin" style="--bc:rgb(var(--pal-22c55e))" onclick={checkIn} type="button">✓ I'M ALIVE</button>
+            <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" onclick={checkIn} type="button">✓ I'M ALIVE</button>
           </div>
           <div class="sn-dms-side">
             <div class="sn-dms-readout mono">
               <span class="sn-dim">LAST CHECK-IN</span>
               <span>{sincePat({ id: "", name: "", intervalMin: 0, lastPat: dmsLastCheckIn, patience: 0, escalateTo: "", fed: true })}</span>
               <span class="sn-dim">SWITCH STATE</span>
-              <span style="color:{dmsArmed ? ACCENT : pal("22c55e")}">{dmsArmed ? "ARMED — TRUSTEE CHAIN ACTIVE" : "DISARMED"}</span>
+              <span style="color:{dmsArmed ? ACCENT : '#22c55e'}">{dmsArmed ? "ARMED — TRUSTEE CHAIN ACTIVE" : "DISARMED"}</span>
             </div>
             <div class="sn-trustees">
               {#each trustees as t, i (t.id)}
@@ -561,7 +560,7 @@
                     <span class="mono">{t.name}</span>
                     <span class="sn-dim mono">{t.channel} · +{t.delayMin}m</span>
                   </div>
-                  <span class="sn-trustee-state mono" style="color:{t.notified ? ACCENT : pal("e8ecf1", 0.35)}">
+                  <span class="sn-trustee-state mono" style="color:{t.notified ? ACCENT : 'rgba(232,236,241,0.35)'}">
                     {t.notified ? "NOTIFIED" : "STANDBY"}</span>
                 </div>
               {/each}
@@ -579,7 +578,7 @@
             <div class="sn-hb" class:sn-missed={a.misses > 0} title="{a.id} · {a.region}">
               <span class="sn-hb-id mono">{a.id}</span>
               <span class="sn-hb-lat mono">{a.misses > 0 ? `MISS ×${a.misses}` : `${a.latencyMs}ms`}</span>
-              <span class="sn-hb-dot" style="background:{a.misses > 0 ? ACCENT : pal("22c55e")}"></span>
+              <span class="sn-hb-dot" style="background:{a.misses > 0 ? ACCENT : '#22c55e'}"></span>
             </div>
           {/each}
         </div>
@@ -592,7 +591,7 @@
       <!-- ANOMALY MATRIX -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">ANOMALY MATRIX</span>
-          <span class="mono sn-dim" style="color:{anomalyHot ? pal("f59e0b") : 'inherit'}">{anomalyHot} HOT CELLS · {acked} ACKED THIS SESSION</span></div>
+          <span class="mono sn-dim" style="color:{anomalyHot ? '#f59e0b' : 'inherit'}">{anomalyHot} HOT CELLS · {acked} ACKED THIS SESSION</span></div>
         <div class="sn-matrix">
           <div class="sn-mx-corner"></div>
           {#each SUBSYSTEMS as s}<div class="sn-mx-head mono">{s.slice(0, 4).toUpperCase()}</div>{/each}
@@ -639,7 +638,7 @@
               </div>
               <div class="sn-q-actions">
                 <span class="mono sn-q-kind">{q.kind.toUpperCase()}</span>
-                <button class="sn-btn mono sn-btn-sm" style="--bc:rgb(var(--pal-22c55e))" onclick={(e) => { e.stopPropagation(); releaseEntry(q); }} type="button">RELEASE</button>
+                <button class="sn-btn mono sn-btn-sm" style="--bc:#22c55e" onclick={(e) => { e.stopPropagation(); releaseEntry(q); }} type="button">RELEASE</button>
               </div>
             </div>
           {:else}
@@ -651,7 +650,7 @@
       <!-- WATCHDOGS -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">WATCHDOG CONSOLE</span>
-          <span class="mono sn-dim" style="color:{watchdogOverdue ? pal("f59e0b") : 'inherit'}">{watchdogOverdue} OVERDUE</span></div>
+          <span class="mono sn-dim" style="color:{watchdogOverdue ? '#f59e0b' : 'inherit'}">{watchdogOverdue} OVERDUE</span></div>
         <div class="sn-wd-list">
           {#each watchdogs as w (w.id)}
             {@const overdue = (Date.now() - w.lastPat) / 60000 > w.intervalMin}
@@ -662,7 +661,7 @@
               </div>
               <div class="sn-wd-bar"><div class="sn-wd-fill" style="width:{Math.min(100, ((Date.now() - w.lastPat) / 60000 / w.intervalMin) * 100)}%"></div></div>
               <span class="sn-wd-last mono">{sincePat(w)}</span>
-              <button class="sn-btn mono sn-btn-sm" style="--bc:{overdue ? pal("f59e0b") : pal("22c55e")}" onclick={() => petWatchdog(w)} type="button">PET</button>
+              <button class="sn-btn mono sn-btn-sm" style="--bc:{overdue ? '#f59e0b' : '#22c55e'}" onclick={() => petWatchdog(w)} type="button">PET</button>
             </div>
           {/each}
         </div>
@@ -686,13 +685,13 @@
                 <span class="mono sn-sc-stake">{fmt(c.stake)} HOS</span>
                 <div class="sn-sc-votes mono">
                   <span style="color:{ACCENT}">✕ {c.votes.slash}</span>
-                  <span style="color:rgb(var(--pal-22c55e))">✓ {c.votes.spare}</span>
+                  <span style="color:#22c55e">✓ {c.votes.spare}</span>
                 </div>
                 <span class="mono sn-sc-status" style="color:{SLASH_COLOR[c.status]}">{c.status.toUpperCase()}</span>
                 {#if c.status === "pending"}
                   <div class="sn-sc-actions">
                     <button class="sn-btn mono sn-btn-sm" style="--bc:{ACCENT}" onclick={() => voteSlash(c, false)} type="button">SLASH</button>
-                    <button class="sn-btn mono sn-btn-sm" style="--bc:rgb(var(--pal-22c55e))" onclick={() => voteSlash(c, true)} type="button">SPARE</button>
+                    <button class="sn-btn mono sn-btn-sm" style="--bc:#22c55e" onclick={() => voteSlash(c, true)} type="button">SPARE</button>
                   </div>
                 {/if}
               </div>
@@ -711,11 +710,11 @@
             </div>
             <div class="sn-pool-stat">
               <span class="sn-dim mono">IMMUNE METRIC</span>
-              <span class="sn-pool-val font-display" style="color:rgb(var(--pal-00e5ff))">{metricLabel}</span>
+              <span class="sn-pool-val font-display" style="color:#00e5ff">{metricLabel}</span>
               <span class="sn-dim mono">composite threat index</span>
             </div>
             <svg viewBox="0 0 240 40" class="sn-pool-spark" aria-label="threat index history">
-              <polyline points={sparkPts(metrics)} fill="none" stroke={`${pal("00e5ff")}`} stroke-width="1.2"/>
+              <polyline points={sparkPts(metrics)} fill="none" stroke="#00e5ff" stroke-width="1.2"/>
             </svg>
           </div>
         </div>
@@ -734,7 +733,7 @@
                 <span class="sn-dim mono">{step.desc}</span>
               </div>
               {#if i < ladderStage.idx}
-                <span class="sn-rung-state mono" style="color:rgb(var(--pal-e8ecf1) / 0.3)">PASSED</span>
+                <span class="sn-rung-state mono" style="color:rgba(232,236,241,0.3)">PASSED</span>
               {:else if i === ladderStage.idx}
                 <span class="sn-rung-state mono" style="color:{ladderStage.color}">● ACTIVE</span>
               {:else}
@@ -783,62 +782,62 @@
 <style>
   .sn-page { position: relative; width: 100%; max-width: 1560px; margin: 0 auto; padding: 28px 24px 60px; }
   .sn-glow { position: fixed; top: -220px; right: -180px; width: 640px; height: 640px; border-radius: 50%;
-    background: radial-gradient(circle, rgb(var(--pal-ef4444) / 0.07), transparent 65%); pointer-events: none; }
+    background: radial-gradient(circle, rgba(239,68,68,0.07), transparent 65%); pointer-events: none; }
 
   /* ── header ── */
   .sn-header { margin-bottom: 22px; }
   .sn-badge-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
   .sn-badge { font-size: 9px; letter-spacing: 0.24em; padding: 4px 10px; border: 1px solid; border-radius: 3px; }
-  .sn-chip { font-size: 8.5px; letter-spacing: 0.12em; padding: 3px 9px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.25); border-radius: 20px; color: rgb(var(--pal-e8ecf1) / 0.7); }
-  .sn-chip[data-tone="live"] { color: rgb(var(--pal-22c55e)); border-color: rgb(var(--pal-22c55e) / 0.5); }
-  .sn-chip[data-tone="sim"] { color: rgb(var(--pal-f59e0b)); border-color: rgb(var(--pal-f59e0b) / 0.5); }
-  .sn-chip[data-tone="intel"] { color: rgb(var(--pal-00e5ff)); border-color: rgb(var(--pal-00e5ff) / 0.4); }
-  .sn-chip[data-tone="proof"] { color: rgb(var(--pal-a855f7)); border-color: rgb(var(--pal-a855f7) / 0.4); }
+  .sn-chip { font-size: 8.5px; letter-spacing: 0.12em; padding: 3px 9px; border: 1px solid rgba(122,160,210,0.25); border-radius: 20px; color: rgba(232,236,241,0.7); }
+  .sn-chip[data-tone="live"] { color: #22c55e; border-color: rgba(34,197,94,0.5); }
+  .sn-chip[data-tone="sim"] { color: #f59e0b; border-color: rgba(245,158,11,0.5); }
+  .sn-chip[data-tone="intel"] { color: #00e5ff; border-color: rgba(0,229,255,0.4); }
+  .sn-chip[data-tone="proof"] { color: #a855f7; border-color: rgba(168,85,247,0.4); }
   .sn-chip[data-tone="threat"] { border-width: 1px; }
-  .sn-title { font-size: clamp(38px, 6vw, 62px); font-weight: 800; letter-spacing: 0.08em; color: rgb(var(--pal-ef4444));
-    text-shadow: 0 0 34px rgb(var(--pal-ef4444) / 0.35); margin-bottom: 8px; }
-  .sn-desc { max-width: 720px; color: rgb(var(--pal-e8ecf1) / 0.6); font-size: 12px; margin-bottom: 12px; }
+  .sn-title { font-size: clamp(38px, 6vw, 62px); font-weight: 800; letter-spacing: 0.08em; color: #ef4444;
+    text-shadow: 0 0 34px rgba(239,68,68,0.35); margin-bottom: 8px; }
+  .sn-desc { max-width: 720px; color: rgba(232,236,241,0.6); font-size: 12px; margin-bottom: 12px; }
   .sn-endpoints { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .sn-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: color-mix(in oklch, rgb(var(--pal-ef4444)) 95%, var(--ink)); border: 1px solid rgb(var(--pal-ef4444) / 0.22);
-    padding: 3px 8px; border-radius: 3px; background: rgb(var(--pal-ef4444) / 0.04); }
+  .sn-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: rgba(239,68,68,0.75); border: 1px solid rgba(239,68,68,0.22);
+    padding: 3px 8px; border-radius: 3px; background: rgba(239,68,68,0.04); }
   .sn-cmdbar { display: flex; gap: 8px; flex-wrap: wrap; }
   .sn-btn { font-size: 9px; letter-spacing: 0.14em; padding: 7px 14px; background: transparent; cursor: pointer;
-    border: 1px solid var(--bc, rgb(var(--pal-ef4444))); color: var(--bc, rgb(var(--pal-ef4444))); border-radius: 4px; transition: all 0.18s ease; }
-  .sn-btn:hover { background: var(--bc, rgb(var(--pal-ef4444))); color: rgb(var(--pal-020406)); box-shadow: 0 0 16px rgb(var(--pal-ef4444) / 0.35); }
+    border: 1px solid var(--bc, #ef4444); color: var(--bc, #ef4444); border-radius: 4px; transition: all 0.18s ease; }
+  .sn-btn:hover { background: var(--bc, #ef4444); color: #020406; box-shadow: 0 0 16px rgba(239,68,68,0.35); }
   .sn-btn-sm { font-size: 8px; padding: 4px 9px; }
   .sn-running { animation: sn-blink 0.7s step-end infinite; }
   @keyframes sn-blink { 50% { opacity: 0.45; } }
-  .sn-dim { color: rgb(var(--pal-e8ecf1) / 0.38); }
+  .sn-dim { color: rgba(232,236,241,0.38); }
 
   /* ── stat strip ── */
   .sn-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-  .sn-stat { background: rgb(var(--pal-ffffff) / 0.018); border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 8px; padding: 13px 16px; }
-  .sn-stat-label { display: block; font-size: 8px; letter-spacing: 0.22em; color: rgb(var(--pal-e8ecf1) / 0.4); margin-bottom: 5px; }
+  .sn-stat { background: rgba(255,255,255,0.018); border: 1px solid rgba(122,160,210,0.1); border-radius: 8px; padding: 13px 16px; }
+  .sn-stat-label { display: block; font-size: 8px; letter-spacing: 0.22em; color: rgba(232,236,241,0.4); margin-bottom: 5px; }
   .sn-stat-val { font-size: 27px; font-weight: 700; line-height: 1; }
-  .sn-stat-val small { font-size: 12px; color: rgb(var(--pal-e8ecf1) / 0.4); }
-  .sn-stat-sub { display: block; font-size: 8.5px; color: rgb(var(--pal-e8ecf1) / 0.38); margin-top: 5px; }
+  .sn-stat-val small { font-size: 12px; color: rgba(232,236,241,0.4); }
+  .sn-stat-sub { display: block; font-size: 8.5px; color: rgba(232,236,241,0.38); margin-top: 5px; }
 
   /* ── grid ── */
   .sn-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px; }
   .sn-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
   .sn-col-wide { grid-column: 1 / -1; }
-  .sn-panel { background: rgb(var(--pal-ffffff) / 0.015); border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 8px; padding: 14px 16px; }
+  .sn-panel { background: rgba(255,255,255,0.015); border: 1px solid rgba(122,160,210,0.1); border-radius: 8px; padding: 14px 16px; }
   .sn-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
-    font-size: 10px; letter-spacing: 0.18em; color: rgb(var(--pal-e8ecf1) / 0.85); margin-bottom: 12px;
-    padding-bottom: 9px; border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.1); }
+    font-size: 10px; letter-spacing: 0.18em; color: rgba(232,236,241,0.85); margin-bottom: 12px;
+    padding-bottom: 9px; border-bottom: 1px solid rgba(122,160,210,0.1); }
   .sn-panel-head .sn-dim { font-size: 8px; letter-spacing: 0.1em; }
-  .sn-empty { font-size: 9.5px; color: rgb(var(--pal-e8ecf1) / 0.3); padding: 14px 0; text-align: center; }
+  .sn-empty { font-size: 9.5px; color: rgba(232,236,241,0.3); padding: 14px 0; text-align: center; }
 
   /* ── breakers ── */
   .sn-breakers { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  .sn-breaker { border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 6px; padding: 10px 12px; background: rgb(var(--pal-000000) / 0.18); }
-  .sn-breaker.sn-open { border-color: rgb(var(--pal-ef4444) / 0.45); box-shadow: 0 0 14px rgb(var(--pal-ef4444) / 0.12); }
+  .sn-breaker { border: 1px solid rgba(122,160,210,0.1); border-radius: 6px; padding: 10px 12px; background: rgba(0,0,0,0.18); }
+  .sn-breaker.sn-open { border-color: rgba(239,68,68,0.45); box-shadow: 0 0 14px rgba(239,68,68,0.12); }
   .sn-brk-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .sn-brk-name { font-size: 9.5px; letter-spacing: 0.16em; color: rgb(var(--pal-e8ecf1) / 0.85); }
+  .sn-brk-name { font-size: 9.5px; letter-spacing: 0.16em; color: rgba(232,236,241,0.85); }
   .sn-brk-state { font-size: 8px; letter-spacing: 0.14em; }
   .sn-brk-spark { width: 100%; height: 34px; display: block; }
   .sn-brk-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: 7.5px; margin-top: 5px; }
-  .sn-brk-trip { font-size: 7.5px; color: rgb(var(--pal-ef4444) / 0.7); margin-top: 3px; }
+  .sn-brk-trip { font-size: 7.5px; color: rgba(239,68,68,0.7); margin-top: 3px; }
   .sn-brk-actions { display: flex; gap: 6px; margin-top: 7px; }
 
   /* ── dead man's switch ── */
@@ -852,11 +851,11 @@
   .sn-dms-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .sn-dms-readout { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 9px; }
   .sn-trustees { display: flex; flex-direction: column; gap: 6px; }
-  .sn-trustee { display: flex; align-items: center; gap: 10px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
-    border-radius: 5px; padding: 7px 10px; background: rgb(var(--pal-000000) / 0.15); }
-  .sn-trustee.sn-notified { border-color: rgb(var(--pal-ef4444) / 0.45); background: rgb(var(--pal-ef4444) / 0.05); }
+  .sn-trustee { display: flex; align-items: center; gap: 10px; border: 1px solid rgba(122,160,210,0.1);
+    border-radius: 5px; padding: 7px 10px; background: rgba(0,0,0,0.15); }
+  .sn-trustee.sn-notified { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.05); }
   .sn-trustee-idx { width: 18px; height: 18px; display: grid; place-items: center; font-size: 9px;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.25); border-radius: 50%; color: rgb(var(--pal-e8ecf1) / 0.6); }
+    border: 1px solid rgba(122,160,210,0.25); border-radius: 50%; color: rgba(232,236,241,0.6); }
   .sn-trustee-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
   .sn-trustee-info .mono:first-child { font-size: 9px; letter-spacing: 0.08em; }
   .sn-trustee-info .sn-dim { font-size: 7.5px; }
@@ -864,102 +863,102 @@
 
   /* ── heartbeat grid ── */
   .sn-hb-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; }
-  .sn-hb { position: relative; display: flex; flex-direction: column; gap: 2px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
-    border-radius: 5px; padding: 7px 8px; background: rgb(var(--pal-000000) / 0.15); }
-  .sn-hb.sn-missed { border-color: rgb(var(--pal-ef4444) / 0.5); background: rgb(var(--pal-ef4444) / 0.05); }
-  .sn-hb-id { font-size: 8.5px; color: rgb(var(--pal-e8ecf1) / 0.8); }
-  .sn-hb-lat { font-size: 7.5px; color: rgb(var(--pal-e8ecf1) / 0.4); }
+  .sn-hb { position: relative; display: flex; flex-direction: column; gap: 2px; border: 1px solid rgba(122,160,210,0.1);
+    border-radius: 5px; padding: 7px 8px; background: rgba(0,0,0,0.15); }
+  .sn-hb.sn-missed { border-color: rgba(239,68,68,0.5); background: rgba(239,68,68,0.05); }
+  .sn-hb-id { font-size: 8.5px; color: rgba(232,236,241,0.8); }
+  .sn-hb-lat { font-size: 7.5px; color: rgba(232,236,241,0.4); }
   .sn-hb-dot { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; }
   .sn-hb-meta { font-size: 7.5px; margin-top: 8px; }
 
   /* ── anomaly matrix ── */
   .sn-matrix { display: grid; grid-template-columns: 62px repeat(6, 1fr); gap: 3px; }
-  .sn-mx-head { font-size: 7.5px; letter-spacing: 0.08em; color: rgb(var(--pal-e8ecf1) / 0.45);
+  .sn-mx-head { font-size: 7.5px; letter-spacing: 0.08em; color: rgba(232,236,241,0.45);
     display: grid; place-items: center; padding: 4px 0; }
-  .sn-mx-cell { aspect-ratio: 1.6; border-radius: 3px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.08); cursor: pointer; transition: transform 0.12s ease; }
+  .sn-mx-cell { aspect-ratio: 1.6; border-radius: 3px; border: 1px solid rgba(122,160,210,0.08); cursor: pointer; transition: transform 0.12s ease; }
   .sn-mx-cell:hover { transform: scale(1.12); }
-  .sn-mx-cell[data-int="0"] { background: rgb(var(--pal-22c55e) / 0.05); }
-  .sn-mx-cell[data-int="1"] { background: rgb(var(--pal-f59e0b) / 0.14); border-color: rgb(var(--pal-f59e0b) / 0.25); }
-  .sn-mx-cell[data-int="2"] { background: rgb(var(--pal-f59e0b) / 0.3); border-color: rgb(var(--pal-f59e0b) / 0.45); }
-  .sn-mx-cell[data-int="3"] { background: rgb(var(--pal-ef4444) / 0.45); border-color: rgb(var(--pal-ef4444) / 0.7); box-shadow: 0 0 8px rgb(var(--pal-ef4444) / 0.3); }
+  .sn-mx-cell[data-int="0"] { background: rgba(34,197,94,0.05); }
+  .sn-mx-cell[data-int="1"] { background: rgba(245,158,11,0.14); border-color: rgba(245,158,11,0.25); }
+  .sn-mx-cell[data-int="2"] { background: rgba(245,158,11,0.3); border-color: rgba(245,158,11,0.45); }
+  .sn-mx-cell[data-int="3"] { background: rgba(239,68,68,0.45); border-color: rgba(239,68,68,0.7); box-shadow: 0 0 8px rgba(239,68,68,0.3); }
   .sn-mx-legend { display: flex; gap: 6px; align-items: center; font-size: 7.5px; margin-top: 9px; }
   .sn-mx-chip { width: 10px; height: 8px; border-radius: 2px; display: inline-block; margin-left: 8px; }
-  .sn-mx-chip[data-int="0"] { background: rgb(var(--pal-22c55e) / 0.15); }
-  .sn-mx-chip[data-int="1"] { background: rgb(var(--pal-f59e0b) / 0.25); }
-  .sn-mx-chip[data-int="2"] { background: rgb(var(--pal-f59e0b) / 0.45); }
-  .sn-mx-chip[data-int="3"] { background: rgb(var(--pal-ef4444) / 0.6); }
+  .sn-mx-chip[data-int="0"] { background: rgba(34,197,94,0.15); }
+  .sn-mx-chip[data-int="1"] { background: rgba(245,158,11,0.25); }
+  .sn-mx-chip[data-int="2"] { background: rgba(245,158,11,0.45); }
+  .sn-mx-chip[data-int="3"] { background: rgba(239,68,68,0.6); }
 
   /* ── quarantine ── */
   .sn-q-filters { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
   .sn-q-filter { font-size: 8px; letter-spacing: 0.12em; padding: 4px 10px; background: transparent; cursor: pointer;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.18); color: rgb(var(--pal-e8ecf1) / 0.45); border-radius: 20px; }
-  .sn-q-filter.sn-on { border-color: color-mix(in oklch, rgb(var(--pal-ef4444)) 90%, var(--ink)); color: color-mix(in oklch, rgb(var(--pal-ef4444)) 90%, var(--ink)); background: rgb(var(--pal-ef4444) / 0.07); }
+    border: 1px solid rgba(122,160,210,0.18); color: rgba(232,236,241,0.45); border-radius: 20px; }
+  .sn-q-filter.sn-on { border-color: #ef4444; color: #ef4444; background: rgba(239,68,68,0.07); }
   .sn-q-add { margin-left: auto; }
   .sn-q-list { display: flex; flex-direction: column; gap: 7px; }
-  .sn-q-row { display: flex; gap: 10px; align-items: flex-start; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
-    border-radius: 6px; padding: 9px 11px; background: rgb(var(--pal-000000) / 0.15); cursor: pointer; transition: border-color 0.15s ease; }
-  .sn-q-row:hover, .sn-q-row.sn-sel { border-color: rgb(var(--pal-ef4444) / 0.4); }
+  .sn-q-row { display: flex; gap: 10px; align-items: flex-start; border: 1px solid rgba(122,160,210,0.1);
+    border-radius: 6px; padding: 9px 11px; background: rgba(0,0,0,0.15); cursor: pointer; transition: border-color 0.15s ease; }
+  .sn-q-row:hover, .sn-q-row.sn-sel { border-color: rgba(239,68,68,0.4); }
   .sn-q-risk { width: 4px; align-self: stretch; border-radius: 2px; }
   .sn-q-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
   .sn-q-info .mono:first-child { font-size: 9px; letter-spacing: 0.04em; }
   .sn-q-info .sn-dim { font-size: 7.5px; }
   .sn-q-detail { font-size: 7.5px; }
   .sn-q-actions { display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
-  .sn-q-kind { font-size: 7px; letter-spacing: 0.12em; color: rgb(var(--pal-e8ecf1) / 0.35); }
+  .sn-q-kind { font-size: 7px; letter-spacing: 0.12em; color: rgba(232,236,241,0.35); }
 
   /* ── watchdogs ── */
   .sn-wd-list { display: flex; flex-direction: column; gap: 8px; }
   .sn-wd { display: grid; grid-template-columns: 1fr 90px auto auto; gap: 10px; align-items: center;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 6px; padding: 8px 11px; background: rgb(var(--pal-000000) / 0.15); }
-  .sn-wd.sn-wd-overdue { border-color: rgb(var(--pal-f59e0b) / 0.4); }
+    border: 1px solid rgba(122,160,210,0.1); border-radius: 6px; padding: 8px 11px; background: rgba(0,0,0,0.15); }
+  .sn-wd.sn-wd-overdue { border-color: rgba(245,158,11,0.4); }
   .sn-wd-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .sn-wd-info .mono:first-child { font-size: 9px; letter-spacing: 0.06em; }
   .sn-wd-info .sn-dim { font-size: 7.5px; }
-  .sn-wd-bar { height: 4px; border-radius: 2px; background: rgb(var(--pal-7aa0d2) / 0.1); overflow: hidden; }
-  .sn-wd-fill { height: 100%; background: linear-gradient(90deg, rgb(var(--pal-22c55e)), rgb(var(--pal-f59e0b))); transition: width 0.6s linear; }
-  .sn-wd-last { font-size: 7.5px; color: rgb(var(--pal-e8ecf1) / 0.4); }
+  .sn-wd-bar { height: 4px; border-radius: 2px; background: rgba(122,160,210,0.1); overflow: hidden; }
+  .sn-wd-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #f59e0b); transition: width 0.6s linear; }
+  .sn-wd-last { font-size: 7.5px; color: rgba(232,236,241,0.4); }
 
   /* ── slashing + pool ── */
   .sn-slash-wrap { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; }
   .sn-slash-list { display: flex; flex-direction: column; gap: 8px; }
-  .sn-sc-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
-    border-radius: 6px; padding: 9px 12px; background: rgb(var(--pal-000000) / 0.15); }
-  .sn-sc-row.sn-sc-pending { border-color: rgb(var(--pal-f59e0b) / 0.35); }
+  .sn-sc-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border: 1px solid rgba(122,160,210,0.1);
+    border-radius: 6px; padding: 9px 12px; background: rgba(0,0,0,0.15); }
+  .sn-sc-row.sn-sc-pending { border-color: rgba(245,158,11,0.35); }
   .sn-sc-info { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 200px; }
   .sn-sc-info .mono:first-child { font-size: 9px; }
   .sn-sc-info .sn-dim { font-size: 7.5px; }
-  .sn-sc-stake { font-size: 9.5px; color: rgb(var(--pal-a855f7)); }
+  .sn-sc-stake { font-size: 9.5px; color: #a855f7; }
   .sn-sc-votes { display: flex; gap: 8px; font-size: 9px; }
   .sn-sc-status { font-size: 7.5px; letter-spacing: 0.14em; }
   .sn-sc-actions { display: flex; gap: 6px; }
-  .sn-pool { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1);
-    border-radius: 6px; padding: 12px; background: rgb(var(--pal-000000) / 0.15); }
+  .sn-pool { display: flex; flex-direction: column; gap: 10px; border: 1px solid rgba(122,160,210,0.1);
+    border-radius: 6px; padding: 12px; background: rgba(0,0,0,0.15); }
   .sn-pool-stat { display: flex; flex-direction: column; gap: 1px; }
   .sn-pool-stat .sn-dim { font-size: 7.5px; letter-spacing: 0.16em; }
-  .sn-pool-val { font-size: 21px; font-weight: 700; color: rgb(var(--pal-e8ecf1)); }
+  .sn-pool-val { font-size: 21px; font-weight: 700; color: #e8ecf1; }
   .sn-pool-spark { width: 100%; height: 40px; margin-top: auto; }
 
   /* ── escalation ladder ── */
   .sn-ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-  .sn-rung { position: relative; display: flex; flex-direction: column; gap: 6px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.12);
-    border-radius: 6px; padding: 10px 11px; background: rgb(var(--pal-000000) / 0.15); }
-  .sn-rung-active { border-color: rgb(var(--pal-ef4444) / 0.55); box-shadow: 0 0 14px rgb(var(--pal-ef4444) / 0.14); background: rgb(var(--pal-ef4444) / 0.05); }
+  .sn-rung { position: relative; display: flex; flex-direction: column; gap: 6px; border: 1px solid rgba(122,160,210,0.12);
+    border-radius: 6px; padding: 10px 11px; background: rgba(0,0,0,0.15); }
+  .sn-rung-active { border-color: rgba(239,68,68,0.55); box-shadow: 0 0 14px rgba(239,68,68,0.14); background: rgba(239,68,68,0.05); }
   .sn-rung-passed { opacity: 0.55; }
   .sn-rung-idx { width: 18px; height: 18px; display: grid; place-items: center; font-size: 9px;
-    border: 1px solid rgb(var(--pal-7aa0d2) / 0.25); border-radius: 50%; color: rgb(var(--pal-e8ecf1) / 0.6); }
+    border: 1px solid rgba(122,160,210,0.25); border-radius: 50%; color: rgba(232,236,241,0.6); }
   .sn-rung-info { display: flex; flex-direction: column; gap: 2px; }
-  .sn-rung-info .mono:first-child { font-size: 9px; letter-spacing: 0.14em; color: rgb(var(--pal-e8ecf1) / 0.85); }
+  .sn-rung-info .mono:first-child { font-size: 9px; letter-spacing: 0.14em; color: rgba(232,236,241,0.85); }
   .sn-rung-info .sn-dim { font-size: 7px; line-height: 1.5; }
   .sn-rung-state { font-size: 7px; letter-spacing: 0.12em; }
-  .sn-rung-link { position: absolute; right: -8px; top: 50%; width: 8px; height: 1px; background: rgb(var(--pal-7aa0d2) / 0.25); }
+  .sn-rung-link { position: absolute; right: -8px; top: 50%; width: 8px; height: 1px; background: rgba(122,160,210,0.25); }
 
   /* ── isolation station ── */
   .sn-iso-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .sn-iso { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; cursor: pointer;
-    border: 1px solid rgb(var(--pal-ef4444) / 0.25); border-radius: 6px; padding: 11px 12px; background: rgb(var(--pal-000000) / 0.15);
-    color: rgb(var(--pal-e8ecf1) / 0.8); text-align: left; transition: all 0.15s ease; }
-  .sn-iso:hover { border-color: rgb(var(--pal-ef4444)); background: rgb(var(--pal-ef4444) / 0.08); box-shadow: 0 0 14px rgb(var(--pal-ef4444) / 0.15); }
-  .sn-iso-icon { font-size: 14px; color: rgb(var(--pal-ef4444)); line-height: 1; }
+    border: 1px solid rgba(239,68,68,0.25); border-radius: 6px; padding: 11px 12px; background: rgba(0,0,0,0.15);
+    color: rgba(232,236,241,0.8); text-align: left; transition: all 0.15s ease; }
+  .sn-iso:hover { border-color: #ef4444; background: rgba(239,68,68,0.08); box-shadow: 0 0 14px rgba(239,68,68,0.15); }
+  .sn-iso-icon { font-size: 14px; color: #ef4444; line-height: 1; }
   .sn-iso-label { font-size: 9px; letter-spacing: 0.14em; }
   .sn-iso-desc { font-size: 7.5px; line-height: 1.5; }
   .sn-iso-note { font-size: 7.5px; margin-top: 10px; line-height: 1.6; }
@@ -967,19 +966,19 @@
   /* ── journal ── */
   .sn-journal { display: flex; flex-direction: column; max-height: 220px; overflow-y: auto; }
   .sn-j-row { display: flex; gap: 9px; align-items: baseline; font-size: 8.5px; padding: 3.5px 0;
-    border-bottom: 1px solid rgb(var(--pal-7aa0d2) / 0.05); }
-  .sn-j-t { color: rgb(var(--pal-e8ecf1) / 0.3); flex-shrink: 0; width: 52px; }
+    border-bottom: 1px solid rgba(122,160,210,0.05); }
+  .sn-j-t { color: rgba(232,236,241,0.3); flex-shrink: 0; width: 52px; }
   .sn-j-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; position: relative; top: -1px; }
-  .sn-j-row[data-tone="info"] .sn-j-dot { background: rgb(var(--pal-00e5ff) / 0.6); }
-  .sn-j-row[data-tone="ok"] .sn-j-dot { background: rgb(var(--pal-22c55e)); }
-  .sn-j-row[data-tone="warn"] .sn-j-dot { background: rgb(var(--pal-f59e0b)); }
-  .sn-j-row[data-tone="err"] .sn-j-dot { background: rgb(var(--pal-ef4444)); box-shadow: 0 0 6px rgb(var(--pal-ef4444) / 0.5); }
-  .sn-j-msg { color: rgb(var(--pal-e8ecf1) / 0.65); }
-  .sn-j-row[data-tone="err"] .sn-j-msg { color: rgb(var(--pal-fca5a5) / 0.9); }
+  .sn-j-row[data-tone="info"] .sn-j-dot { background: rgba(0,229,255,0.6); }
+  .sn-j-row[data-tone="ok"] .sn-j-dot { background: #22c55e; }
+  .sn-j-row[data-tone="warn"] .sn-j-dot { background: #f59e0b; }
+  .sn-j-row[data-tone="err"] .sn-j-dot { background: #ef4444; box-shadow: 0 0 6px rgba(239,68,68,0.5); }
+  .sn-j-msg { color: rgba(232,236,241,0.65); }
+  .sn-j-row[data-tone="err"] .sn-j-msg { color: rgba(252,165,165,0.9); }
 
   /* ── scrollbars / motion ── */
   .sn-journal::-webkit-scrollbar { width: 4px; }
-  .sn-journal::-webkit-scrollbar-thumb { background: rgb(var(--pal-ef4444) / 0.25); border-radius: 2px; }
+  .sn-journal::-webkit-scrollbar-thumb { background: rgba(239,68,68,0.25); border-radius: 2px; }
   @media (max-width: 1100px) {
     .sn-grid { grid-template-columns: 1fr; }
     .sn-stats { grid-template-columns: repeat(2, 1fr); }

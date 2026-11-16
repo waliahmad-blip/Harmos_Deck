@@ -114,27 +114,27 @@
     width: 15px; height: 15px; flex: none;
     border: 1px solid currentColor; border-radius: 1px;
     font-size: 9px; font-weight: 700;
-    text-shadow: 0 1px 0 rgb(var(--pal-000000) / 0.55);
-    box-shadow: inset 0 1px 2px rgb(var(--pal-000000) / 0.45);
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
   }
   .hm-compact .hm-punch { width: 12px; height: 12px; font-size: 8px; }
 
   /* the tint lives in the metal */
   .hm-ok {
-    color: var(--seal); border-color: rgb(var(--pal-00bb7f) / 0.45);
-    background: linear-gradient(180deg, rgb(var(--pal-00bb7f) / 0.12), rgb(var(--pal-00bb7f) / 0.04));
+    color: var(--seal); border-color: rgba(0, 187, 127, 0.45);
+    background: linear-gradient(180deg, rgba(0, 187, 127, 0.12), rgba(0, 187, 127, 0.04));
   }
   .hm-warn {
-    color: var(--amber); border-color: rgb(var(--pal-e5e5e5) / 0.42);
-    background: linear-gradient(180deg, rgb(var(--pal-e5e5e5) / 0.11), rgb(var(--pal-e5e5e5) / 0.035));
+    color: var(--amber); border-color: rgba(229, 229, 229, 0.42);
+    background: linear-gradient(180deg, rgba(229, 229, 229, 0.11), rgba(229, 229, 229, 0.035));
   }
   .hm-alert {
-    color: rgb(var(--pal-fb2c36)); border-color: rgb(var(--pal-fb2c36) / 0.5);
-    background: linear-gradient(180deg, rgb(var(--pal-fb2c36) / 0.13), rgb(var(--pal-fb2c36) / 0.045));
+    color: #fb2c36; border-color: rgba(251, 44, 54, 0.5);
+    background: linear-gradient(180deg, rgba(251, 44, 54, 0.13), rgba(251, 44, 54, 0.045));
   }
   .hm-dim {
     color: var(--dim); border-color: var(--line);
-    background: rgb(var(--pal-ffffff) / 0.02); font-weight: 400;
+    background: rgba(255, 255, 255, 0.02); font-weight: 400;
   }
 
   /* the strike: the punch comes down once and settles — no blinking */

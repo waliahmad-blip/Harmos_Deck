@@ -109,7 +109,7 @@
   .orb-trigger:hover {
     transform: scale(1.08);
     border-color: var(--line-strong);
-    box-shadow: 0 0 18px rgb(var(--pal-4aeff7) / 0.25);
+    box-shadow: 0 0 18px rgba(74, 239, 247, 0.25);
   }
 
   /* ── Command stack — opens upward, always fully in viewport ────────── */
@@ -182,17 +182,17 @@
   .cmd-arrow { color: var(--ink-faint); font-size: 12px; }
 
   /* Triad identity per command */
-  .c-eval { color: var(--proof); }  .c-eval:hover { box-shadow: 0 0 16px rgb(var(--pal-4aeff7) / 0.28); }
-  .c-ref  { color: var(--intel); }  .c-ref:hover  { box-shadow: 0 0 16px rgb(var(--pal-3df08a) / 0.28); }
-  .c-full { color: var(--harmos); } .c-full:hover { box-shadow: 0 0 16px rgb(var(--pal-00e5ff) / 0.28); }
-  .c-veto { color: var(--alert); }  .c-veto:hover { box-shadow: 0 0 16px rgb(var(--pal-ff4d5e) / 0.32); }
+  .c-eval { color: var(--proof); }  .c-eval:hover { box-shadow: 0 0 16px rgba(74, 239, 247, 0.28); }
+  .c-ref  { color: var(--intel); }  .c-ref:hover  { box-shadow: 0 0 16px rgba(61, 240, 138, 0.28); }
+  .c-full { color: var(--harmos); } .c-full:hover { box-shadow: 0 0 16px rgba(0, 229, 255, 0.28); }
+  .c-veto { color: var(--alert); }  .c-veto:hover { box-shadow: 0 0 16px rgba(255, 77, 94, 0.32); }
   .c-eval .cmd-label, .c-ref .cmd-label, .c-full .cmd-label, .c-veto .cmd-label { color: var(--ink); }
 
   .orb-backdrop {
     position: fixed;
     inset: 0;
     z-index: 99;
-    background: rgb(var(--pal-05070c) / 0.35);
+    background: rgba(5, 7, 12, 0.35);
   }
 
   @media (prefers-reduced-motion: reduce) {

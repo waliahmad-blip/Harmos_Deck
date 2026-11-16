@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // AppealRoom → THE PETITION (screen 4.2A · #/bazar/appeal/:id)
   // ─────────────────────────────────────────────────────────────────────
@@ -104,7 +103,7 @@
 </script>
 
 <section class="bz-panel pn-panel" class:pn-folding={busy}>
-  <span class="bz-state-chip" style="color:rgb(var(--pal-3080ff))">TIER-2 · THE SYNOD</span>
+  <span class="bz-state-chip" style="color:#3080ff">TIER-2 · THE SYNOD</span>
   <h2 class="bz-title bz-mt">THE PETITION</h2>
   <p class="bz-sub">The tier-1 ruling stands unless five of eight wards overturn it
     on blind ballots. You get one appeal — spend it on the record, not on heat.</p>
@@ -136,12 +135,12 @@
       <svg class="pn-mark" viewBox="0 0 360 60" aria-hidden="true">
         <!-- the herald mark: one quill stroke, drawn by the hold -->
         <path d="M14 44 C 60 10, 96 8, 122 34 S 176 58, 214 30 S 300 12, 346 38"
-              fill="none" stroke={`var(--bz-gold, ${pal("f5f5f5")})`} stroke-width="2.4"
+              fill="none" stroke="var(--bz-gold, #f5f5f5)" stroke-width="2.4"
               stroke-linecap="round"
               stroke-dasharray={STROKE}
               stroke-dashoffset={STROKE * (1 - signProgress)} />
         <line x1="8" y1="52" x2="352" y2="52"
-              stroke={`var(--bz-gold-line, ${pal("ffffff", 0.32)})`} stroke-width="1"/>
+              stroke="var(--bz-gold-line, rgba(255, 255, 255, 0.32))" stroke-width="1"/>
       </svg>
       <button class="pn-signet" class:pn-signed={signed}
               disabled={busy || windowOpen === false || signed}
@@ -182,7 +181,7 @@
 </section>
 
 <style>
-  .pn-panel { max-width: 620px; margin-left: auto; margin-right: auto; border-color: rgb(var(--pal-3080ff) / 0.22); }
+  .pn-panel { max-width: 620px; margin-left: auto; margin-right: auto; border-color: rgba(48, 128, 255, 0.22); }
 
   /* the fold: the whole petition folds into thirds as it files */
   .pn-panel.pn-folding {
@@ -207,16 +206,16 @@
     flex: none; cursor: pointer; font-family: var(--font-display);
     font-size: 9.5px; letter-spacing: 2px; font-weight: 600;
     padding: 10px 14px; border-radius: 3px;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
-    border: 2px solid var(--bz-gold-line-hi, rgb(var(--pal-ffffff) / 0.55));
-    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.14), rgb(var(--pal-ffffff) / 0.05));
-    box-shadow: 0 3px 0 var(--bz-gold-lo, rgb(var(--pal-6b6b6b)));
+    color: var(--bz-gold-ink, #e8e8e8);
+    border: 2px solid var(--bz-gold-line-hi, rgba(255, 255, 255, 0.55));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+    box-shadow: 0 3px 0 var(--bz-gold-lo, #6b6b6b);
     user-select: none; touch-action: none;
     transition: opacity var(--silk-1) var(--silk-out);
   }
-  .pn-signet:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bz-gold-lo, rgb(var(--pal-6b6b6b))); }
+  .pn-signet:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bz-gold-lo, #6b6b6b); }
   .pn-signet:disabled { cursor: default; }
-  .pn-signet.pn-signed { opacity: 0.85; border-color: var(--bz-gold, rgb(var(--pal-f5f5f5))); }
+  .pn-signet.pn-signed { opacity: 0.85; border-color: var(--bz-gold, #f5f5f5); }
   .pn-hint { margin: 8px 0 0; font-size: 9.5px; letter-spacing: 1.4px; color: var(--dim); }
 
   .pn-law { font-size: 11.5px; color: var(--dim); line-height: 1.6; }

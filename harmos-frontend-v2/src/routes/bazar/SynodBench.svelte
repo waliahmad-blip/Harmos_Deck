@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // SynodBench → THE OCTAGON TABLE (screen 4.4A · #/bazar/synod)
   // ─────────────────────────────────────────────────────────────────────
@@ -43,7 +42,7 @@
   const SEATS = Array.from({ length: 8 }, (_, i) => seat(i));
 
   function outcomeColor(sealed: boolean, outcome: string | null | undefined): string {
-    if (!sealed) return pal("3080ff");
+    if (!sealed) return "#3080ff";
     return outcome === "overturn" ? "var(--alert)"
       : outcome === "uphold" ? "var(--seal)" : "var(--amber)";
   }
@@ -124,13 +123,13 @@
                aria-label={`${it.ballots ?? 0} of 8 blind ballots landed, quorum ${it.quorum ?? 5}`}>
             <!-- the octagon top -->
             <polygon points="100,14 160.8,39.2 186,100 160.8,160.8 100,186 39.2,160.8 14,100 39.2,39.2"
-                     fill={`${pal("3080ff", 0.03)}`} stroke={`${pal("3080ff", 0.3)}`} stroke-width="1.5"/>
+                     fill="rgba(48, 128, 255, 0.03)" stroke="rgba(48, 128, 255, 0.3)" stroke-width="1.5"/>
             <polygon points="100,30 149.5,50.5 170,100 149.5,149.5 100,170 50.5,149.5 30,100 50.5,50.5"
-                     fill="none" stroke={`${pal("3080ff", 0.12)}`} stroke-width="1"/>
+                     fill="none" stroke="rgba(48, 128, 255, 0.12)" stroke-width="1"/>
             <!-- the seats: a landed ballot sweeps the rim violet -->
             {#each SEATS as s, i (i)}
               <g class="ot-seat" class:lit={i < (it.ballots ?? 0)}
-                 style="--oc:{sealed ? oc : pal("3080ff")}">
+                 style="--oc:{sealed ? oc : '#3080ff'}">
                 <rect x={s.x - 9} y={s.y - 9} width="18" height="18" rx="3"
                       class="ot-seat-rim"/>
                 <circle cx={s.x} cy={s.y} r="2.6" class="ot-seat-core"/>
@@ -180,23 +179,23 @@
 </section>
 
 <style>
-  .ot-panel { border-color: rgb(var(--pal-3080ff) / 0.18); }
+  .ot-panel { border-color: rgba(48, 128, 255, 0.18); }
   .ot-observer { display: flex; flex-direction: column; gap: 16px; }
 
   .ot-card {
     display: flex; flex-direction: column; gap: 8px; align-items: center;
-    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-radius: 12px; padding: 16px; cursor: pointer;
     font-family: inherit; color: var(--ink);
     transition: border-color var(--silk-1) var(--silk-out),
                 transform var(--silk-1) var(--silk-out);
   }
-  .ot-card:hover { border-color: rgb(var(--pal-3080ff) / 0.45); transform: translateY(-2px); }
+  .ot-card:hover { border-color: rgba(48, 128, 255, 0.45); transform: translateY(-2px); }
   .ot-table { width: min(300px, 80vw); height: auto; }
 
   /* the seat: rim + core; lit = the violet sweep around the rim */
   .ot-seat-rim {
-    fill: rgb(var(--pal-ffffff) / 0.02);
+    fill: rgba(255, 255, 255, 0.02);
     stroke: var(--dim); stroke-width: 1; opacity: 0.5;
     transition: stroke var(--silk-2) var(--silk-out), opacity var(--silk-2) var(--silk-out),
                 fill var(--silk-2) var(--silk-out);
@@ -211,7 +210,7 @@
 
   /* the center seal: dark until the bench speaks */
   .ot-seal-face {
-    fill: rgb(var(--pal-0a0a10)); stroke: var(--dim); stroke-width: 1; opacity: 0.8;
+    fill: #0a0a10; stroke: var(--dim); stroke-width: 1; opacity: 0.8;
     transition: stroke var(--silk-2) var(--silk-out);
   }
   .ot-seal.broken .ot-seal-face { stroke: var(--oc); }

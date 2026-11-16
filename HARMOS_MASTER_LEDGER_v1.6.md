@@ -4841,3 +4841,18 @@ T2. ROUTES. 22 Q-DECK screens reachable at `#/qdeck/<name>` (names: landing, aut
 T3. CHECK. Type check: 329 files, 0 errors, 8 warnings (Oracle chart styles, see S2). Production build: passes.
 T4. NOT YET. Side-by-side comparison of each live screen with its `/qdeck/` version, to choose where
     their markup or behaviour should replace or join yours. Decision recorded for the founder.
+
+================================================================================
+APPENDIX U — FINAL FRONTEND POLICY (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+U1. KEPT AS YOUR FINAL: boot screen (components/BootSequence.svelte, restored to its pre-session
+    version), audio (components/AudioToggle.svelte, lib/cockpit.svelte.ts audio state, deps gsap,
+    three, @types/three), the app shell (App.svelte), entry (main.ts), and your local-only files
+    (routes/TreesView.svelte, styles/palette.css, lib/voice_wav.ts, presenter voice).
+U2. TRANSFERRED FROM Q-DECK: all other source files (113), so each screen, component, library and
+    style is the Q-DECK version. Q-DECK docs copied to harmos-frontend-v2/docs/qdeck/ (9 files).
+U3. REMOVED: the parallel /qdeck/ copy and its routes (src/qdeck/).
+U4. RECOVERY: your previous versions of the replaced files are in git history (commit 3a397eb and earlier).
+U5. CHECK: type check 214 files, 0 errors, 0 warnings. Production build passes.

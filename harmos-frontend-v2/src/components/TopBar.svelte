@@ -1,10 +1,9 @@
 <script lang="ts">
-  import { pal } from "../lib/palette.svelte";
   import { onDestroy } from "svelte";
   import { cockpit, toggleFullscreen } from "../lib/cockpit.svelte";
   import { link, connectionSummary, latency, sessionUptimeLabel } from "../lib/live.svelte";
   import { startTour } from "../lib/tutorial.svelte";
-  import ThemeToggle from "./ThemeToggle.svelte";
+  import AudioToggle from "./AudioToggle.svelte";
   import { onFrame, reducedMotion } from "../lib/motion.svelte";
 
   let { onMenu }: { onMenu?: () => void } = $props();
@@ -38,7 +37,7 @@
     spark.width = w * dpr; spark.height = h * dpr;
     ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
     const grad = ctx.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, pal("00e5ff")); grad.addColorStop(1, pal("a855f7"));
+    grad.addColorStop(0, "#00e5ff"); grad.addColorStop(1, "#a855f7");
     ctx.strokeStyle = grad; ctx.lineWidth = 1.1; ctx.beginPath();
     let lastX = 0, lastY = h / 2;
     samples.forEach((v, i) => {
@@ -49,7 +48,7 @@
     });
     ctx.stroke();
     if (!reducedMotion()) {
-      ctx.fillStyle = pal("4aeff7", 0.35);
+      ctx.fillStyle = "rgba(74,239,247,0.35)";
       ctx.beginPath(); ctx.arc(lastX, lastY, 4, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -111,7 +110,7 @@
   </div>
 
   <div class="controls">
-    <ThemeToggle />
+    <AudioToggle />
     <button class="ctl mono palette-hint" onclick={openPalette} aria-label="Open command palette">
       <span class="kbd">Ctrl</span><span class="kbd">K</span>
     </button>
@@ -144,7 +143,7 @@
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
     height: 56px; display: flex; align-items: center; justify-content: space-between;
     padding: 0 18px;
-    background: linear-gradient(to bottom, rgb(var(--pal-05070c) / 0.92) 0%, rgb(var(--pal-05070c) / 0.6) 70%, transparent 100%);
+    background: linear-gradient(to bottom, rgba(5,7,12,0.92) 0%, rgba(5,7,12,0.6) 70%, transparent 100%);
     pointer-events: auto;
   }
   .topbar::after {
@@ -158,19 +157,19 @@
   .edition { font-size: 8px; letter-spacing: 0.3em; color: var(--ink-faint); }
   .stat { font-size: 9px; color: var(--ink-dim); letter-spacing: 0.1em; white-space: nowrap; }
   .patent { font-size: 9px; color: var(--ink-faint); letter-spacing: 0.1em; }
-  .spark-box { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; background: rgb(var(--pal-05070c) / 0.45); border: 1px solid var(--line); position: relative; }
+  .spark-box { display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 3px; background: rgba(5,7,12,0.45); border: 1px solid var(--line); position: relative; }
   .spark { width: 72px; height: 20px; display: block; }
   .spark-val { font-size: 9px; color: var(--proof); font-variant-numeric: tabular-nums; }
   .spark-dot { position: absolute; right: 2px; top: 50%; margin-top: -1.5px; width: 3px; height: 3px; border-radius: 50%; background: var(--intel); box-shadow: 0 0 6px var(--intel); animation: spark-dot 0.6s ease-in-out infinite alternate; }
   .controls { display: flex; align-items: center; gap: 10px; }
   .ctl { padding: 6px 10px; background: transparent; border: 1px solid transparent; border-radius: 3px; color: var(--ink-dim); cursor: pointer; font-size: 10px; letter-spacing: 0.14em; text-decoration: none; display: flex; align-items: center; transition: color 0.15s var(--ease-out), border-color 0.15s var(--ease-out); }
-  .ctl:hover { color: var(--intel); border-color: rgb(var(--pal-3df08a) / 0.3); }
+  .ctl:hover { color: var(--intel); border-color: rgba(61,240,138,0.3); }
   .mobile-only { display: none; }
   .palette-hint { gap: 3px; }
-  .operator { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); padding: 3px 8px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.18); border-radius: 3px; white-space: nowrap; }
+  .operator { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); padding: 3px 8px; border: 1px solid rgba(122,160,210,0.18); border-radius: 3px; white-space: nowrap; }
   .op-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-faint); }
-  .badge-alert { color: color-mix(in oklch, var(--alert) 85%, var(--ink)); background: var(--alert-dim); border: 1px solid rgb(var(--pal-ff4d5e) / 0.4); }
-  .badge-alert .pulse-dot { background: var(--alert); box-shadow: 0 0 8px rgb(var(--pal-ff4d5e) / 0.7); }
+  .badge-alert { color: var(--alert); background: var(--alert-dim); border: 1px solid rgba(255,77,94,0.4); }
+  .badge-alert .pulse-dot { background: var(--alert); box-shadow: 0 0 8px rgba(255,77,94,0.7); }
   @keyframes spark-dot { from { opacity: 0.4; } to { opacity: 1; } }
   @media (max-width: 1199px) { .stat { display: none; } }
   @media (max-width: 991px) { .spark-box, .patent { display: none; } }
@@ -182,12 +181,12 @@
     /* small screens: the bar cannot carry every control — keep brand,
        status badge, tour and the menu; the rest lives in the menu */
     .controls { gap: 6px; }
-    .controls a.ctl, .controls [aria-label="Toggle fullscreen"], .controls :global(.theme-toggle span) { display: none; }
+    .controls a.ctl, .controls [aria-label="Toggle fullscreen"], .controls :global(.audio-toggle) { display: none; }
     .brand { gap: 8px; }
     .brand-logo { width: 28px; height: 28px; }
     .wordmark { font-size: 13px; }
     .badge { flex: none; }
   }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
-  @media print { .topbar { background: rgb(var(--pal-ffffff)); position: static; } .controls, .spark-box { display: none; } }
+  @media print { .topbar { background: #fff; position: static; } .controls, .spark-box { display: none; } }
 </style>

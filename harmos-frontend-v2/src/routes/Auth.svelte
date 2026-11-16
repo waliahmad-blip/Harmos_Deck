@@ -231,9 +231,9 @@
   .auth-error {
     padding: 8px 12px;
     font-size: 10px; letter-spacing: 0.06em;
-    color: color-mix(in oklch, var(--alert) 85%, var(--ink));
+    color: var(--alert);
     background: var(--alert-dim);
-    border: 1px solid rgb(var(--pal-ff4d5e) / 0.4);
+    border: 1px solid rgba(255, 77, 94, 0.4);
     border-radius: var(--r-sm);
     text-align: center;
   }
@@ -249,14 +249,14 @@
   .auth-success { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .success-icon {
     font-size: 42px; color: var(--intel);
-    text-shadow: 0 0 24px rgb(var(--pal-3df08a) / 0.6);
+    text-shadow: 0 0 24px rgba(61, 240, 138, 0.6);
     animation: hud-in 0.4s var(--ease-spring) both;
   }
   .auth-success h2 { margin: 0; font-size: 22px; letter-spacing: 0.14em; }
   .auth-success p { margin: 0; font-size: 11px; }
   .success-bar {
     width: 100%; height: 3px; border-radius: 2px;
-    background: rgb(var(--pal-7aa0d2) / 0.1); overflow: hidden; margin-top: 8px;
+    background: rgba(122, 160, 210, 0.1); overflow: hidden; margin-top: 8px;
   }
   .success-fill {
     display: block; height: 100%;

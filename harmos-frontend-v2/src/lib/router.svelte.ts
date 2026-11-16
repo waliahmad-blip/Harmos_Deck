@@ -1,8 +1,6 @@
 // Hash-based router — two routes, zero dependencies
 // USPTO Patent #63/915,788
 
-import { routeTransition } from "./viewTransitions";
-
 function currentPath(): string {
   if (typeof window === "undefined") return "/";
   const hash = window.location.hash.replace(/^#/, "").split("?")[0];
@@ -20,10 +18,8 @@ export const route = $state({ path: currentPath(), raw: currentRaw() });
 
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
-    routeTransition(() => {
-      route.path = currentPath();
-      route.raw = currentRaw();
-    });
+    route.path = currentPath();
+    route.raw = currentRaw();
   });
 }
 

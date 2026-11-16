@@ -171,7 +171,7 @@
   }
   .sv-flag {
     display: grid; place-items: center; min-width: 64px; padding: 8px 10px;
-    background: linear-gradient(135deg, rgb(var(--pal-ffffff) / 0.16), rgb(var(--pal-ffffff) / 0.05));
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05));
     border: 1px solid var(--bz-gold-line);
     clip-path: polygon(0 0, 100% 0, 100% 70%, 88% 100%, 0 100%);
     border-radius: 4px;
@@ -189,7 +189,7 @@
   @media (max-width: 720px) { .sv-legend { grid-template-columns: 1fr; } }
   .sv-bearing {
     display: flex; align-items: center; gap: 12px; text-align: left;
-    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-radius: 10px; padding: 13px 16px; cursor: pointer;
     font-family: inherit;
     transition: border-color var(--silk-2) var(--silk-out),

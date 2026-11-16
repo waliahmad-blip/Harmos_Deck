@@ -10,40 +10,38 @@
    edit to their own markup. Only the VALUES changed.
 
    Palette contract (the approved Ticker Exchange):
-     floor      rgb(var(--pal-000000))   ink        rgb(var(--pal-f5f5f5))
-     dim        rgb(var(--pal-8f8f8f))   rule       rgb(var(--pal-2e2e2e))
-     up/seal    rgb(var(--pal-00bb7f))   down/alert rgb(var(--pal-fb2c36))   intel rgb(var(--pal-3080ff))
+     floor      #000000   ink        #f5f5f5
+     dim        #8f8f8f   rule       #2e2e2e
+     up/seal    #00bb7f   down/alert #fb2c36   intel #3080ff
    Type contract (already loaded by the deck shell — zero new fonts):
      display/body  Space Grotesk    data/quotes  JetBrains Mono
    ═════════════════════════════════════════════════════════════════════ */
 
 :root {
   /* ── accent family (was: brass/gold · now: quote white) ─────────── */
-  --bz-gold: rgb(var(--pal-f5f5f5));
-  --bz-gold-hi: rgb(var(--pal-ffffff));
-  --bz-gold-lo: rgb(var(--pal-6b6b6b));
-  /* AA: the 7.5-10px labels set in --bz-gold-lo measured 3.25:1; lifted (D158 §10) */
-  --bz-gold-lo: color-mix(in oklch, rgb(var(--pal-6b6b6b)) 79%, var(--ink));
-  --bz-gold-ink: rgb(var(--pal-e8e8e8));
+  --bz-gold: #f5f5f5;
+  --bz-gold-hi: #ffffff;
+  --bz-gold-lo: #6b6b6b;
+  --bz-gold-ink: #e8e8e8;
 
   /* ── rules and edges (was: gold filigree · now: hairline steel) ──── */
-  --bz-gold-line: rgb(var(--pal-2e2e2e));
-  --bz-gold-line-hi: rgb(var(--pal-525252));
-  --bz-gold-faint: rgb(var(--pal-ffffff) / 0.05);
-  --bz-gold-ghost: rgb(var(--pal-ffffff) / 0.07);
-  --bz-gold-glow: rgb(var(--pal-ffffff) / 0.08);
+  --bz-gold-line: #2e2e2e;
+  --bz-gold-line-hi: #525252;
+  --bz-gold-faint: rgba(255, 255, 255, 0.05);
+  --bz-gold-ghost: rgba(255, 255, 255, 0.07);
+  --bz-gold-glow: rgba(255, 255, 255, 0.08);
 
   /* the sovereign hem → a single white hairline, fading at the ends */
   --bz-gold-edge: linear-gradient(90deg,
-    transparent, rgb(var(--pal-ffffff) / 0.4) 50%, transparent);
+    transparent, rgba(255, 255, 255, 0.4) 50%, transparent);
   /* the sheen → white-on-white metal for wordmark accents */
-  --bz-gold-sheen: linear-gradient(180deg, rgb(var(--pal-ffffff)), rgb(var(--pal-c9c9c9)));
+  --bz-gold-sheen: linear-gradient(180deg, #ffffff, #c9c9c9);
 
   /* ── elevation (no warm glow; depth only) ────────────────────────── */
-  --bz-shadow-1: 0 2px 14px rgb(var(--pal-000000) / 0.5);
-  --bz-shadow-2: 0 10px 40px rgb(var(--pal-000000) / 0.6);
-  --bz-shadow-gold: 0 6px 24px rgb(var(--pal-000000) / 0.55);
-  --bz-shadow-gold-hi: 0 8px 30px rgb(var(--pal-000000) / 0.65);
+  --bz-shadow-1: 0 2px 14px rgba(0, 0, 0, 0.5);
+  --bz-shadow-2: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --bz-shadow-gold: 0 6px 24px rgba(0, 0, 0, 0.55);
+  --bz-shadow-gold-hi: 0 8px 30px rgba(0, 0, 0, 0.65);
 
   /* ── silk motion family (names preserved, cadence tightened) ────── */
   --silk-1: 0.15s;
@@ -64,13 +62,13 @@
    screen renders inside .bz-floor (position:fixed children still
    inherit custom properties from their DOM ancestors). */
 .bz-floor {
-  --bg: rgb(var(--pal-000000));
-  --ink: rgb(var(--pal-f5f5f5));
-  --dim: rgb(var(--pal-8f8f8f));
-  --line: rgb(var(--pal-2e2e2e));
+  --bg: #000000;
+  --ink: #f5f5f5;
+  --dim: #8f8f8f;
+  --line: #2e2e2e;
   /* market-signal semantics */
-  --seal: rgb(var(--pal-00bb7f));    /* sealed / kept / up                        */
-  --alert: rgb(var(--pal-fb2c36));   /* disputed / denied / down                  */
-  --amber: rgb(var(--pal-e5e5e5));   /* attention without a hue — quote white     */
-  --intel: rgb(var(--pal-3080ff));   /* information                               */
+  --seal: #00bb7f;    /* sealed / kept / up                        */
+  --alert: #fb2c36;   /* disputed / denied / down                  */
+  --amber: #e5e5e5;   /* attention without a hue — quote white     */
+  --intel: #3080ff;   /* information                               */
 }

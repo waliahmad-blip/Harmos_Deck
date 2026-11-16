@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // HeraldPassport — 5.2A "Consul Stamps" (4/26)
   // #/bazar/herald/:id — someone else's passport, examined the way a
@@ -69,17 +68,17 @@
     const p = passport;
     return [
       { label: "SEALED DEALS", value: String(p.deal_count ?? "—"),
-        ink: pal("ffffff", 0.9), tilt: -6 },
+        ink: "rgba(255, 255, 255, 0.9)", tilt: -6 },
       { label: "KEPT WORD", value: p.kept_word_pct != null ? `${p.kept_word_pct}%` : "—",
-        ink: pal("7ec8a0", 0.85), tilt: 4 },
+        ink: "rgba(126, 200, 160, 0.85)", tilt: 4 },
       { label: "VOUCHES GIVEN", value: String(p.vouches_given ?? "—"),
-        ink: pal("94a3b8", 0.8), tilt: -3 },
+        ink: "rgba(148, 163, 184, 0.8)", tilt: -3 },
       { label: "VOUCHES HELD", value: String(p.vouches_received ?? "—"),
-        ink: pal("a882dc", 0.85), tilt: 7 },
+        ink: "rgba(168, 130, 220, 0.85)", tilt: 7 },
       { label: "DISPUTES LOST", value: String(p.disputes_lost ?? "—"),
-        ink: pal("dc6464", 0.8), tilt: -8 },
+        ink: "rgba(220, 100, 100, 0.8)", tilt: -8 },
       { label: "ON THE LEDGER SINCE", value: fmtTs(p.created_at),
-        ink: pal("94a3b8", 0.7), tilt: 5 },
+        ink: "rgba(148, 163, 184, 0.7)", tilt: 5 },
     ];
   });
 </script>
@@ -197,15 +196,15 @@
   .cs-vouchstamp {
     margin-top: 14px; display: grid; place-items: center;
     width: 120px; height: 120px; border-radius: 50%;
-    border: 3px double rgb(var(--pal-ffffff) / 0.85);
+    border: 3px double rgba(255, 255, 255, 0.85);
     color: var(--bz-gold-ink);
     transform: rotate(-9deg);
     animation: cs-press var(--silk-3) var(--silk-spring) both;
   }
   .cs-vouchstamp-in {
     font-size: 10px; letter-spacing: 3px; font-weight: 700;
-    border-top: 1px solid rgb(var(--pal-ffffff) / 0.6);
-    border-bottom: 1px solid rgb(var(--pal-ffffff) / 0.6);
+    border-top: 1px solid rgba(255, 255, 255, 0.6);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
     padding: 4px 2px;
   }
 

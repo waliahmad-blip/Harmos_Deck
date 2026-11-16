@@ -23,28 +23,6 @@
   // fetched the first time it is opened, then cached for the session.
   type Lazy = () => Promise<{ default: Component<any> }>;
   const SCREENS: Record<string, Lazy> = {
-    "qdeck-landing": () => import("./qdeck/routes/Landing.svelte"),
-    "qdeck-auth": () => import("./qdeck/routes/Auth.svelte"),
-    "qdeck-cockpit": () => import("./qdeck/routes/Cockpit.svelte"),
-    "qdeck-studio": () => import("./qdeck/routes/Studio.svelte"),
-    "qdeck-explorer": () => import("./qdeck/routes/Explorer.svelte"),
-    "qdeck-synod": () => import("./qdeck/routes/SynodModule.svelte"),
-    "qdeck-oracle": () => import("./qdeck/routes/OracleModule.svelte"),
-    "qdeck-genesis": () => import("./qdeck/routes/GenesisModule.svelte"),
-    "qdeck-citadel": () => import("./qdeck/routes/CitadelModule.svelte"),
-    "qdeck-conduit": () => import("./qdeck/routes/ConduitModule.svelte"),
-    "qdeck-machina": () => import("./qdeck/routes/MachinaModule.svelte"),
-    "qdeck-stamp": () => import("./qdeck/routes/StampModule.svelte"),
-    "qdeck-fleet": () => import("./qdeck/routes/FleetModule.svelte"),
-    "qdeck-sentinel": () => import("./qdeck/routes/SentinelModule.svelte"),
-    "qdeck-verdict": () => import("./qdeck/routes/VerdictModule.svelte"),
-    "qdeck-custodian": () => import("./qdeck/routes/CustodianModule.svelte"),
-    "qdeck-herald": () => import("./qdeck/routes/HeraldModule.svelte"),
-    "qdeck-agora": () => import("./qdeck/routes/AgoraModule.svelte"),
-    "qdeck-codex": () => import("./qdeck/routes/Codex.svelte"),
-    "qdeck-bazar": () => import("./qdeck/routes/bazar/BazarApp.svelte"),
-    "qdeck-ask": () => import("./qdeck/routes/ask/AskHome.svelte"),
-    "qdeck-verify": () => import("./qdeck/routes/ask/PublicReceipt.svelte"),
     cockpit: () => import("./routes/Cockpit.svelte"),
     auth: () => import("./routes/Auth.svelte"),
     studio: () => import("./routes/Studio.svelte"),
@@ -136,10 +114,6 @@
     }
     if (route.path.startsWith("/verify/")) {
       return "verify";
-    }
-    if (route.path.startsWith("/qdeck/")) {
-      const name = "qdeck-" + route.path.slice("/qdeck/".length);
-      return name in SCREENS ? name : "landing";
     }
     switch (route.path) {
       case "/cockpit":  return "cockpit";

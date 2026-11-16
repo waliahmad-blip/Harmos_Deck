@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // MerkleRain → THE LEDGER SNOW (W4 · batch 8 full replacement)
   // ─────────────────────────────────────────────────────────────────────
@@ -86,7 +85,7 @@
       ctx!.save();
       ctx!.translate(x, y);
       ctx!.rotate(rot);
-      ctx!.strokeStyle = pal("ffffff", Number(a.toFixed(3)));
+      ctx!.strokeStyle = `rgba(255, 255, 255, ${a.toFixed(3)})`;
       ctx!.lineWidth = 1;
       ctx!.beginPath();
       ctx!.moveTo(-s / 2, -s / 2);

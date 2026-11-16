@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // AskHome — the Lane 2 front door (Ask screen 6/6 · #/ask)
   // ─────────────────────────────────────────────────────────────────────
@@ -145,7 +144,7 @@
         ctx.beginPath();
         ctx.arc(m.x * w, m.y * h, m.r * devicePixelRatio, 0,
           Math.PI * 2);
-        ctx.fillStyle = pal("4aeff7", twinkle * 0.5);
+        ctx.fillStyle = `rgba(74, 239, 247, ${twinkle * 0.5})`;
         ctx.fill();
       }
       dustRaf = requestAnimationFrame(tick);
@@ -708,7 +707,7 @@
     letter-spacing: 0.14em;
     color: var(--proof);
     background: transparent;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
+    border: 1px solid rgba(74, 239, 247, 0.35);
     border-radius: 8px;
     padding: 7px 11px;
     cursor: pointer;
@@ -759,7 +758,7 @@
     padding: 12px 14px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: rgb(var(--pal-0d1520) / 0.45);
+    background: rgba(13, 21, 32, 0.45);
   }
 
   .hv-glyph {
@@ -827,7 +826,7 @@
     letter-spacing: 0.2em;
     color: var(--intel);
     background: transparent;
-    border: 1px solid rgb(var(--pal-3df08a) / 0.4);
+    border: 1px solid rgba(61, 240, 138, 0.4);
     border-radius: 9px;
     padding: 9px 18px;
     cursor: pointer;
@@ -875,12 +874,12 @@
   }
 
   .prism.shards .beam-in {
-    stroke: rgb(var(--pal-e8ecf1));
+    stroke: #e8ecf1;
     opacity: 0.9;
   }
 
   .prism-face {
-    fill: rgb(var(--pal-4aeff7) / 0.05);
+    fill: rgba(74, 239, 247, 0.05);
     stroke: var(--proof);
     stroke-width: 1.4;
     stroke-linejoin: round;
@@ -889,18 +888,18 @@
 
   .prism-facets {
     fill: none;
-    stroke: rgb(var(--pal-4aeff7) / 0.25);
+    stroke: rgba(74, 239, 247, 0.25);
     stroke-width: 0.7;
   }
 
   .prism.shards .prism-face {
-    fill: rgb(var(--pal-4aeff7) / 0.1);
-    filter: drop-shadow(0 0 10px rgb(var(--pal-4aeff7) / 0.35));
+    fill: rgba(74, 239, 247, 0.1);
+    filter: drop-shadow(0 0 10px rgba(74, 239, 247, 0.35));
   }
 
   .prism.fire .prism-face {
-    fill: rgb(var(--pal-e8ecf1) / 0.16);
-    filter: drop-shadow(0 0 18px rgb(var(--pal-e8ecf1) / 0.6));
+    fill: rgba(232, 236, 241, 0.16);
+    filter: drop-shadow(0 0 18px rgba(232, 236, 241, 0.6));
   }
 
   /* the four shards — born at the prism's base corners, splayed outward
@@ -940,10 +939,10 @@
   }
 
   .beam-out {
-    stroke: rgb(var(--pal-e8ecf1));
+    stroke: #e8ecf1;
     stroke-width: 2.5;
     opacity: 0;
-    filter: drop-shadow(0 0 6px rgb(var(--pal-e8ecf1) / 0.9));
+    filter: drop-shadow(0 0 6px rgba(232, 236, 241, 0.9));
   }
 
   .prism.fire .beam-out {
@@ -979,7 +978,7 @@
     text-align: left;
     background: none;
     border: none;
-    border-bottom: 1px dashed rgb(var(--pal-4aeff7) / 0.3);
+    border-bottom: 1px dashed rgba(74, 239, 247, 0.3);
     color: var(--proof);
     font-size: 13px;
     padding: 6px 2px;
@@ -989,7 +988,7 @@
   }
 
   .spot-prompt:hover {
-    color: rgb(var(--pal-e8ecf1));
+    color: #e8ecf1;
     border-bottom-color: var(--proof);
   }
 
@@ -1047,10 +1046,10 @@
   }
 
   .composer:focus-within {
-    border-color: rgb(var(--pal-4aeff7) / 0.4);
+    border-color: rgba(74, 239, 247, 0.4);
     box-shadow:
       var(--glass-inner-light),
-      0 0 28px rgb(var(--pal-4aeff7) / 0.08),
+      0 0 28px rgba(74, 239, 247, 0.08),
       var(--shadow-1);
   }
 
@@ -1101,7 +1100,7 @@
 
   .toggle.on {
     color: var(--amber);
-    border-color: rgb(var(--pal-ffb000) / 0.45);
+    border-color: rgba(255, 176, 0, 0.45);
     background: var(--amber-dim);
   }
 
@@ -1142,7 +1141,7 @@
 
   .clear-btn:hover {
     color: var(--alert);
-    border-color: rgb(var(--pal-ff4d5e) / 0.4);
+    border-color: rgba(255, 77, 94, 0.4);
   }
 
   .ask-btn {
@@ -1150,20 +1149,20 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.24em;
-    color: rgb(var(--pal-05070c));
+    color: #05070c;
     background: var(--spectrum);
     border: none;
     border-radius: 10px;
     padding: 10px 26px;
     cursor: pointer;
     transition: all 0.25s ease;
-    box-shadow: 0 0 18px rgb(var(--pal-00e5ff) / 0.15);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.15);
   }
 
   .ask-btn:hover:not(:disabled) {
     box-shadow:
-      0 0 26px rgb(var(--pal-00e5ff) / 0.3),
-      0 0 14px rgb(var(--pal-a855f7) / 0.2);
+      0 0 26px rgba(0, 229, 255, 0.3),
+      0 0 14px rgba(168, 85, 247, 0.2);
     transform: translateY(-1px);
   }
 
@@ -1232,7 +1231,7 @@
   /* the offline chip — same dashed frame, amber honesty instead of
      cyan proof; a slow breath on the dot, still under reduced motion */
   .trust-strip--offline {
-    border-color: rgb(var(--pal-ffb000) / 0.3);
+    border-color: rgba(255, 176, 0, 0.3);
   }
 
   .t-off {
@@ -1242,14 +1241,14 @@
     font-family: var(--font-mono);
     font-size: 9.5px;
     letter-spacing: 0.12em;
-    color: var(--warn, rgb(var(--pal-ffb000)));
+    color: var(--warn, #ffb000);
   }
 
   .t-off-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--warn, rgb(var(--pal-ffb000)));
+    background: var(--warn, #ffb000);
     animation: t-off-breath 2.4s ease-in-out infinite;
   }
 
@@ -1270,7 +1269,7 @@
   }
 
   .refusal-note {
-    border: 1px solid rgb(var(--pal-ffb000) / 0.35);
+    border: 1px solid rgba(255, 176, 0, 0.35);
     border-radius: 16px;
     padding: 22px;
     text-align: center;
@@ -1297,7 +1296,7 @@
     letter-spacing: 0.18em;
     color: var(--proof);
     background: transparent;
-    border: 1px solid rgb(var(--pal-4aeff7) / 0.4);
+    border: 1px solid rgba(74, 239, 247, 0.4);
     border-radius: 9px;
     padding: 9px 18px;
     cursor: pointer;
@@ -1382,7 +1381,7 @@
     letter-spacing: 0.14em;
     color: var(--aegis);
     text-decoration: none;
-    border-bottom: 1px dashed rgb(var(--pal-f59e0b) / 0.5);
+    border-bottom: 1px dashed rgba(245, 158, 11, 0.5);
     padding-bottom: 2px;
   }
 
@@ -1438,7 +1437,7 @@
     padding: 10px 14px;
     border: 1px solid var(--line);
     border-radius: 11px;
-    background: rgb(var(--pal-0d1520) / 0.4);
+    background: rgba(13, 21, 32, 0.4);
     cursor: pointer;
     transition: all 0.2s ease;
     text-align: left;
@@ -1480,7 +1479,7 @@
     letter-spacing: 0.16em;
     color: var(--proof);
     background: transparent;
-    border: 1px dashed rgb(var(--pal-4aeff7) / 0.35);
+    border: 1px dashed rgba(74, 239, 247, 0.35);
     border-radius: 8px;
     padding: 7px 14px;
     cursor: pointer;
@@ -1495,7 +1494,7 @@
   .legend-veil {
     position: fixed;
     inset: 0;
-    background: rgb(var(--pal-05070c) / 0.66);
+    background: rgba(5, 7, 12, 0.66);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     z-index: 60;
@@ -1573,7 +1572,7 @@
     padding: 14px;
     border: 1px solid var(--line);
     border-radius: 13px;
-    background: rgb(var(--pal-0d1520) / 0.4);
+    background: rgba(13, 21, 32, 0.4);
   }
 
   .legend-glyph {

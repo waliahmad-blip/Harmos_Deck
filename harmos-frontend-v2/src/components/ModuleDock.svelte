@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // ModuleDock — ALL-FEATURE QUICK LAUNCH STRIP (replaces ModuleGrid)
   // ─────────────────────────────────────────────────────────────────────
@@ -51,10 +50,10 @@
   /** Route-owning modules get their icon/role from the retired grid
    *  (identical accents, so muscle memory survives the swap). CORE and
    *  REALM are rail-only surfaces — they open the FocusOverlay instead. */
-  const ITEMS: DockItem[] = $derived([
+  const ITEMS: DockItem[] = [
     // BAZAR leads the strip — the marketplace plane, hex-coin identity,
     // deliberately larger than the 12px glyph standard so it stands apart.
-    { id: "bazar",     name: "BAZAR",     icon: "",  accent: pal("f59e0b"),        hasRoute: true, svg: true, big: true },
+    { id: "bazar",     name: "BAZAR",     icon: "",  accent: "#f59e0b",        hasRoute: true, svg: true, big: true },
     { id: "synod",     name: "SYNOD",     icon: "◈", accent: "var(--harmos)",  hasRoute: true },
     { id: "oracle",    name: "ORACLE",    icon: "◉", accent: "var(--noorix)",  hasRoute: true },
     { id: "genesis",   name: "GENESIS",   icon: "◆", accent: "var(--aegis)",   hasRoute: true },
@@ -71,7 +70,7 @@
     { id: "custodian", name: "CUSTODIAN", icon: "⬡", accent: "var(--aegis)",   hasRoute: true },
     { id: "herald",    name: "HERALD",    icon: "⌁", accent: "var(--harmos)",  hasRoute: true },
     { id: "agora",     name: "AGORA",     icon: "⬢", accent: "var(--noorix)",  hasRoute: true },
-  ]);
+  ];
 
   // CHRONICLE has no dedicated route page either — the FocusOverlay owns
   // its deep surface (DAG explorer), same as CORE and REALM.
@@ -111,9 +110,9 @@
             <svg viewBox="0 0 96 96" width="18" height="18" aria-hidden="true">
               <circle cx="48" cy="48" r="32" fill="none" stroke="currentColor" stroke-width="5"/>
               <circle cx="48" cy="48" r="25" fill="none" stroke="currentColor" stroke-width="1.8" opacity="0.45"/>
-              <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke={`${pal("00e5ff")}`} stroke-width="4.5"/>
-              <circle cx="48" cy="48" r="4.5" fill={`${pal("00e5ff")}`}/>
-              <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke={`${pal("ffffff")}`} stroke-width="4" opacity="0.6" stroke-linecap="round"/>
+              <polygon points="48,32 62,40 62,56 48,64 34,56 34,40" fill="none" stroke="#00e5ff" stroke-width="4.5"/>
+              <circle cx="48" cy="48" r="4.5" fill="#00e5ff"/>
+              <path class="coin-shine" d="M30 26 a30 30 0 0 1 20 -8" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.6" stroke-linecap="round"/>
             </svg>
           {:else}
             {item.icon}
@@ -136,8 +135,8 @@
   .dock { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 
   .dock-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
-  .dh-label { font-size: 8px; letter-spacing: 0.28em; color: rgb(var(--pal-7aa0d2) / 0.35); }
-  .dh-count { font-size: 8px; letter-spacing: 0.14em; color: rgb(var(--pal-7aa0d2) / 0.25); }
+  .dh-label { font-size: 8px; letter-spacing: 0.28em; color: rgba(122,160,210,0.35); }
+  .dh-count { font-size: 8px; letter-spacing: 0.14em; color: rgba(122,160,210,0.25); }
 
   .dock-strip {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
@@ -152,8 +151,8 @@
     transition: background 0.2s var(--ease-out), border-color 0.2s var(--ease-out), transform 0.2s var(--ease-out);
   }
   .dock-item:hover {
-    background: rgb(var(--pal-7aa0d2) / 0.07);
-    border-color: rgb(var(--pal-7aa0d2) / 0.16);
+    background: rgba(122,160,210,0.07);
+    border-color: rgba(122,160,210,0.16);
     transform: translateY(-1px);
   }
   .dock-item:active { transform: scale(0.97); }

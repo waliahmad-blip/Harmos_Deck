@@ -187,34 +187,34 @@
   .ht-face {
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    border: 1px solid var(--bz-gold-line, rgb(var(--pal-2e2e2e)));
+    border: 1px solid var(--bz-gold-line, #2e2e2e);
     border-radius: 4px;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%, 0 88%);
     background:
-      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.03), rgb(var(--pal-ffffff) / 0.008));
+      linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
     padding: 26px 22px 20px;
     min-height: 380px;
-    box-shadow: var(--bz-shadow-2, 0 10px 40px rgb(var(--pal-000000) / 0.6));
+    box-shadow: var(--bz-shadow-2, 0 10px 40px rgba(0, 0, 0, 0.6));
     position: relative;
   }
   .ht-back {
     position: absolute; inset: 0;
     transform: rotateY(180deg);
     background:
-      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.04), transparent 40%),
-      rgb(var(--pal-050505));
+      linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 40%),
+      #050505;
   }
   /* the perforation — a dashed tear line across the top of the sheet */
   .ht-perf {
     position: absolute; top: 12px; left: 18px; right: 18px; height: 0;
-    border-top: 1px dashed var(--bz-gold-line-hi, rgb(var(--pal-525252)));
+    border-top: 1px dashed var(--bz-gold-line-hi, #525252);
     opacity: 0.7;
   }
 
   .ht-price {
     font-family: var(--font-mono);
     font-size: 30px; font-weight: 600; letter-spacing: 0.5px;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); margin: 10px 0 4px;
+    color: var(--bz-gold-ink, #e8e8e8); margin: 10px 0 4px;
     font-variant-numeric: tabular-nums;
   }
   .ht-desc { font-size: 13px; line-height: 1.7; color: var(--ink); white-space: pre-wrap; }
@@ -222,14 +222,14 @@
 
   .ht-back-head {
     font-size: 10px; letter-spacing: 2.6px; font-weight: 600;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); margin-top: 8px;
+    color: var(--bz-gold-ink, #e8e8e8); margin-top: 8px;
     font-family: var(--font-mono);
   }
 
   .ht-fliphint {
     margin-top: 16px; text-align: center;
     font-size: 8.5px; letter-spacing: 2.2px; color: var(--dim);
-    border-top: 1px dashed rgb(var(--pal-ffffff) / 0.07); padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.07); padding-top: 10px;
     font-family: var(--font-mono);
   }
 

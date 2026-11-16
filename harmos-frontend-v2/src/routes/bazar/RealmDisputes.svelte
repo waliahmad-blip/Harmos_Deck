@@ -133,7 +133,7 @@
   .bf-beacon {
     display: flex; flex-direction: column; gap: 4px; align-items: center;
     border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px;
-    background: rgb(var(--pal-ffffff) / 0.02);
+    background: rgba(255, 255, 255, 0.02);
   }
   .bf-num { font-size: 19px; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
   .bf-num-hot { color: var(--alert); }
@@ -144,7 +144,7 @@
   .bf-fire {
     display: grid; grid-template-columns: 28px 96px 1fr 110px 120px;
     gap: 12px; align-items: center; text-align: left;
-    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-left: 2px solid var(--line);
     border-radius: 9px; padding: 11px 14px; cursor: pointer;
     font-family: inherit; color: var(--ink);
@@ -156,7 +156,7 @@
     from { opacity: 0; transform: translateY(6px); }
     to   { opacity: 1; transform: translateY(0); }
   }
-  .bf-fire:hover { border-color: rgb(var(--pal-ff5c5c) / 0.4); border-left-color: var(--alert); }
+  .bf-fire:hover { border-color: rgba(255, 92, 92, 0.4); border-left-color: var(--alert); }
 
   .bf-flame { width: 20px; height: 24px; }
   .bf-flame-body {
@@ -174,8 +174,8 @@
     to   { transform: scaleY(1.12) skewX(-3deg); opacity: 1; }
   }
   .bf-ash { width: 20px; height: 24px; }
-  .bf-ash path { fill: rgb(var(--pal-94a3b8) / 0.35); }
-  .bf-ash line { stroke: rgb(var(--pal-94a3b8) / 0.3); stroke-width: 1.4; }
+  .bf-ash path { fill: rgba(148, 163, 184, 0.35); }
+  .bf-ash line { stroke: rgba(148, 163, 184, 0.3); stroke-width: 1.4; }
 
   .bf-title { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bf-price { font-size: 12px; color: var(--bz-gold-ink); text-align: right; }

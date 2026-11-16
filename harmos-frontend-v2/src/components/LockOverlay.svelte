@@ -47,7 +47,7 @@
   /* GateLock renders its own fixed full-screen root (z 200) inside this
      overlay — make it translucent so the live deck breathes behind it. */
   .observer-overlay :global(.gate-root) {
-    background: rgb(var(--pal-020406) / 0.72);
+    background: rgba(2, 4, 6, 0.72);
     backdrop-filter: blur(14px) saturate(0.85);
     -webkit-backdrop-filter: blur(14px) saturate(0.85);
   }
@@ -61,8 +61,8 @@
     justify-content: space-between;
     gap: 12px;
     padding: 10px 16px;
-    background: linear-gradient(180deg, rgb(var(--pal-020406) / 0.94), rgb(var(--pal-020406) / 0.62));
-    border-bottom: 1px solid rgb(var(--pal-00e5ff) / 0.18);
+    background: linear-gradient(180deg, rgba(2, 4, 6, 0.94), rgba(2, 4, 6, 0.62));
+    border-bottom: 1px solid rgba(0, 229, 255, 0.18);
   }
   .ov-line {
     display: inline-flex;
@@ -70,13 +70,13 @@
     gap: 9px;
     font-size: 10px;
     letter-spacing: 0.18em;
-    color: rgb(var(--pal-67e8f9));
+    color: #67e8f9;
     text-transform: uppercase;
   }
   .ov-dot {
     width: 7px; height: 7px; border-radius: 50%;
-    background: rgb(var(--pal-f59e0b));
-    box-shadow: 0 0 8px rgb(var(--pal-f59e0b) / 0.8);
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
     animation: ov-pulse 1.6s ease-in-out infinite;
   }
   @keyframes ov-pulse {
@@ -88,17 +88,17 @@
     font-size: 10px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgb(var(--pal-e6edf4));
-    background: rgb(var(--pal-00e5ff) / 0.08);
-    border: 1px solid rgb(var(--pal-00e5ff) / 0.35);
+    color: #e6edf4;
+    background: rgba(0, 229, 255, 0.08);
+    border: 1px solid rgba(0, 229, 255, 0.35);
     border-radius: 6px;
     padding: 7px 14px;
     cursor: pointer;
     transition: background 0.2s ease, box-shadow 0.2s ease;
   }
   .ov-dismiss:hover {
-    background: rgb(var(--pal-00e5ff) / 0.18);
-    box-shadow: 0 0 16px rgb(var(--pal-00e5ff) / 0.25);
+    background: rgba(0, 229, 255, 0.18);
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.25);
   }
 
   @media (max-width: 560px) {

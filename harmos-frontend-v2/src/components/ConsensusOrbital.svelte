@@ -34,14 +34,14 @@
     height: 16px;
     border-radius: 50%;
     background: var(--proof);
-    box-shadow: 0 0 18px rgb(var(--pal-4aeff7) / 0.45);
+    box-shadow: 0 0 18px rgba(74, 239, 247, 0.45);
     z-index: 2;
   }
   .orbit-ring {
     position: absolute;
     inset: 10px;
     border-radius: 50%;
-    border: 1px dashed rgb(var(--pal-7aa0d2) / 0.18);
+    border: 1px dashed rgba(122, 160, 210, 0.18);
   }
 
   .seat {
@@ -59,25 +59,25 @@
   .seat-label {
     font-size: 8px;
     font-weight: 800;
-    color: rgb(var(--pal-ffffff));
+    color: #fff;
     line-height: 1;
     pointer-events: none;
   }
 
   .s-h {
     background: var(--harmos);
-    box-shadow: 0 0 12px rgb(var(--pal-00e5ff) / 0.5);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
     animation: orbit 7s linear infinite;
   }
   .s-n {
     background: var(--noorix);
-    box-shadow: 0 0 12px rgb(var(--pal-a855f7) / 0.5);
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.5);
     animation: orbit 7s linear infinite;
     animation-delay: -2.33s;
   }
   .s-a {
     background: var(--aegis);
-    box-shadow: 0 0 12px rgb(var(--pal-f59e0b) / 0.45);
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
     animation: orbit 7s linear infinite;
     animation-delay: -4.66s;
   }

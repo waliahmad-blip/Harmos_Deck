@@ -149,8 +149,8 @@
     margin-top: 8px; display: flex; align-items: baseline; gap: 0;
     flex-wrap: wrap;
     border: 1px solid var(--line); border-radius: 6px;
-    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.03), rgb(var(--pal-ffffff) / 0.008));
-    box-shadow: inset 0 1px 0 rgb(var(--pal-ffffff) / 0.05), inset 0 -2px 4px rgb(var(--pal-000000) / 0.5);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 4px rgba(0, 0, 0, 0.5);
     padding: 9px 12px; font-family: var(--font-mono);
     font-size: 11px; color: var(--dim);
     transition: border-color var(--silk-2) var(--silk-out),
@@ -159,8 +159,8 @@
   .ct-plate b { color: var(--bz-gold-ink); letter-spacing: 0.5px; }
   .ct-plate-ok {
     border-color: var(--bz-gold-line);
-    box-shadow: inset 0 1px 0 rgb(var(--pal-ffffff) / 0.05), inset 0 -2px 4px rgb(var(--pal-000000) / 0.5),
-                0 0 14px rgb(var(--pal-ffffff) / 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), inset 0 -2px 4px rgba(0, 0, 0, 0.5),
+                0 0 14px rgba(255, 255, 255, 0.12);
   }
   .ct-plate-bad {
     margin-left: auto; font-size: 8px; letter-spacing: 1.6px;

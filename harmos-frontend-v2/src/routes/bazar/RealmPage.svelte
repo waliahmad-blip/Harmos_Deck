@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // RealmPage — 6.3A "The Territory Gate" (18/26 · #/bazar/realm/:slug)
   // The public storefront as a border crossing: two posts and a straight
@@ -44,7 +43,7 @@
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>
 {:else}
   <!-- the gate: two posts, one straight lintel, the realm's banner -->
-  <section class="tg-gate" style="--rc:{r.brand_color ?? pal("f5f5f5")}">
+  <section class="tg-gate" style="--rc:{r.brand_color ?? '#f5f5f5'}">
     <div class="tg-beams" aria-hidden="true">
       <span class="tg-post tg-post-l"></span>
       <span class="tg-post tg-post-r"></span>
@@ -83,7 +82,7 @@
     {:else}
       <div class="bz-grid three bz-mt">
         {#each shelves as c, i (c.listing_id)}
-          <button class="tg-window" data-nav style="--i:{i}; --rc:{r.brand_color ?? pal("f5f5f5")}"
+          <button class="tg-window" data-nav style="--i:{i}; --rc:{r.brand_color ?? '#f5f5f5'}"
                   onclick={() => go(`/bazar/listing/${c.listing_id}`)}>
             <span class="tg-window-title">{c.title}</span>
             <span class="tg-window-sill" aria-hidden="true"></span>
@@ -99,13 +98,13 @@
   /* ── the gate ────────────────────────────────────────────────────── */
   .tg-gate {
     position: relative; border: 1px solid var(--line); border-radius: 12px;
-    background: rgb(var(--pal-ffffff) / 0.015);
+    background: rgba(255, 255, 255, 0.015);
     padding: 118px 20px 18px; overflow: hidden;
   }
   .tg-beams { position: absolute; inset: 0; pointer-events: none; }
   .tg-post {
     position: absolute; top: 14px; bottom: auto; width: 8px; height: 86px;
-    background: linear-gradient(180deg, var(--rc), rgb(var(--pal-020406) / 0.9));
+    background: linear-gradient(180deg, var(--rc), rgba(2, 4, 6, 0.9));
     border-radius: 3px; opacity: 0.85;
     animation: tg-rise var(--silk-4) var(--silk-out) both;
   }
@@ -113,7 +112,7 @@
   .tg-post-r { right: 9%; }
   .tg-lintel {
     position: absolute; top: 14px; left: 6%; right: 6%; height: 10px;
-    background: linear-gradient(180deg, var(--rc), rgb(var(--pal-020406) / 0.85));
+    background: linear-gradient(180deg, var(--rc), rgba(2, 4, 6, 0.85));
     border-radius: 3px; opacity: 0.9;
     transform-origin: left center;
     animation: tg-lintel-on var(--silk-4) var(--silk-out) both;
@@ -131,7 +130,7 @@
     position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
     width: 108px; padding: 12px 0 18px;
     display: grid; place-items: center;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 34%, transparent), rgb(var(--pal-020406) / 0.4));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 34%, transparent), rgba(2, 4, 6, 0.4));
     border: 1px solid color-mix(in srgb, var(--rc) 55%, transparent);
     border-top: none;
     clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
@@ -154,7 +153,7 @@
   .tg-slab {
     border-top: 3px solid var(--bz-gold-line);
     background:
-      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.025), rgb(var(--pal-ffffff) / 0.008));
+      linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.008));
   }
   .tg-rules {
     font-size: 12px; color: var(--ink); line-height: 1.75;
@@ -164,7 +163,7 @@
   /* ── street windows ──────────────────────────────────────────────── */
   .tg-window {
     display: flex; flex-direction: column; gap: 8px; text-align: left;
-    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
     border-radius: 10px 10px 4px 4px; padding: 14px 14px 12px; cursor: pointer;
     font-family: inherit; color: var(--ink);
     animation: tg-window-in var(--silk-3) var(--silk-out) both;

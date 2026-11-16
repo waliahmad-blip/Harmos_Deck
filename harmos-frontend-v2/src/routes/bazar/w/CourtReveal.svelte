@@ -64,13 +64,13 @@
   .sc-rod {
     flex: 1; height: 7px; border-radius: 4px;
     background: linear-gradient(180deg,
-      var(--bz-gold-hi, rgb(var(--pal-ffffff))) 0%, var(--bz-gold, rgb(var(--pal-f5f5f5))) 45%, var(--bz-gold-lo, rgb(var(--pal-6b6b6b))) 100%);
-    box-shadow: 0 1px 6px rgb(var(--pal-000000) / 0.5);
+      var(--bz-gold-hi, #ffffff) 0%, var(--bz-gold, #f5f5f5) 45%, var(--bz-gold-lo, #6b6b6b) 100%);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
   .sc-knob {
     width: 9px; height: 12px; border-radius: 3px; flex: none;
     background: linear-gradient(180deg,
-      var(--bz-gold-hi, rgb(var(--pal-ffffff))), var(--bz-gold-lo, rgb(var(--pal-6b6b6b))));
+      var(--bz-gold-hi, #ffffff), var(--bz-gold-lo, #6b6b6b));
   }
   .sc-roller-low {
     animation: sc-travel var(--silk-3, 560ms) var(--silk-in-out, ease) both;
@@ -82,7 +82,7 @@
     border-right: 1px solid var(--oc);
     background:
       linear-gradient(180deg, color-mix(in srgb, var(--oc) 7%, transparent), transparent 55%),
-      rgb(var(--pal-ffffff) / 0.015);
+      rgba(255, 255, 255, 0.015);
     padding: 16px 20px 14px;
     margin: -2px 3px;
     clip-path: inset(0 0 100% 0);
@@ -101,7 +101,7 @@
   .sc-foot {
     display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     margin-top: 14px; padding-top: 10px;
-    border-top: 1px dashed rgb(var(--pal-ffffff) / 0.08);
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
   }
   .sc-at { font-size: 10px; color: var(--dim); }
 

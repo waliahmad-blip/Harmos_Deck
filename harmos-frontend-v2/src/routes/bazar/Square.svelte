@@ -372,20 +372,20 @@
   .nw-tackrail {
     display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
     margin-top: 12px; padding-top: 10px;
-    border-top: 1px solid var(--bz-gold-line, rgb(var(--pal-2e2e2e)));
+    border-top: 1px solid var(--bz-gold-line, #2e2e2e);
   }
   .nw-tackrail-label { font-size: 8.5px; letter-spacing: 2px; color: var(--dim); }
   .nw-tack {
     display: inline-flex; align-items: center; gap: 7px;
     font-family: var(--font-mono); font-size: 9px; letter-spacing: 1.6px;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); cursor: pointer;
-    background: var(--bz-gold-faint, rgb(var(--pal-ffffff) / 0.05));
-    border: 1px solid var(--bz-gold-line, rgb(var(--pal-2e2e2e)));
+    color: var(--bz-gold-ink, #e8e8e8); cursor: pointer;
+    background: var(--bz-gold-faint, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--bz-gold-line, #2e2e2e);
     border-radius: 3px; padding: 4px 9px;
     transition: background var(--silk-1) var(--silk-out),
                 transform var(--silk-1) var(--silk-out);
   }
-  .nw-tack:hover { background: var(--bz-gold-glow, rgb(var(--pal-ffffff) / 0.08)); transform: translateY(-1px); }
+  .nw-tack:hover { background: var(--bz-gold-glow, rgba(255, 255, 255, 0.08)); transform: translateY(-1px); }
 
   .nw-count {
     margin-top: 10px; font-size: 9.5px; letter-spacing: 2px; color: var(--dim);
@@ -396,7 +396,7 @@
   .nw-board {
     border: 1px solid var(--line); border-radius: 4px;
     overflow: hidden;
-    background: rgb(var(--pal-ffffff) / 0.012);
+    background: rgba(255, 255, 255, 0.012);
   }
   .nw-board-head {
     display: grid;
@@ -404,7 +404,7 @@
     gap: 14px; align-items: center;
     padding: 9px 16px;
     border-bottom: 1px solid var(--line);
-    background: rgb(var(--pal-ffffff) / 0.03);
+    background: rgba(255, 255, 255, 0.03);
     font-size: 8.5px; letter-spacing: 2.2px; color: var(--dim);
     font-family: var(--font-mono);
   }
@@ -427,7 +427,7 @@
   }
   .nw-row:last-child { border-bottom: none; }
   .nw-row:hover {
-    background: rgb(var(--pal-ffffff) / 0.035);
+    background: rgba(255, 255, 255, 0.035);
     border-left-color: var(--bz-gold);
   }
   @keyframes nw-quote-in {
@@ -440,7 +440,7 @@
     font-size: 8.5px; letter-spacing: 1.6px; color: var(--dim);
     text-transform: uppercase; font-family: var(--font-mono);
   }
-  .nw-type { color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
+  .nw-type { color: var(--bz-gold-ink, #e8e8e8); }
   .nw-main { gap: 5px; }
   .nw-title {
     font-size: 13.5px; font-weight: 500; line-height: 1.35;
@@ -455,15 +455,15 @@
   }
   .nw-rail {
     font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
-    color: var(--dim); background: rgb(var(--pal-ffffff) / 0.03);
+    color: var(--dim); background: rgba(255, 255, 255, 0.03);
     border-radius: 3px; padding: 2px 6px; font-family: var(--font-mono);
   }
-  .nw-rail.more { color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
+  .nw-rail.more { color: var(--bz-gold-ink, #e8e8e8); }
 
   .nw-sealcol { gap: 5px; }
   .nw-seal {
     font-size: 8.5px; letter-spacing: 1px; color: var(--seal);
-    border: 1px solid rgb(var(--pal-00bb7f) / 0.25); border-radius: 3px;
+    border: 1px solid rgba(0, 187, 127, 0.25); border-radius: 3px;
     padding: 2px 6px; font-family: var(--font-mono);
     align-self: flex-start;
   }
@@ -471,7 +471,7 @@
 
   .nw-price {
     font-family: var(--font-mono); font-size: 15px; font-weight: 600;
-    color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); text-align: right;
+    color: var(--bz-gold-ink, #e8e8e8); text-align: right;
     font-variant-numeric: tabular-nums;
   }
   .nw-verdict {
@@ -487,7 +487,7 @@
   }
   .nw-flash {
     border-left-color: var(--seal);
-    background: rgb(var(--pal-00bb7f) / 0.05);
+    background: rgba(0, 187, 127, 0.05);
   }
   @keyframes nw-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
 
@@ -508,8 +508,8 @@
   .nw-skel-cell {
     height: 12px; border-radius: 3px;
     background: linear-gradient(90deg,
-      rgb(var(--pal-ffffff) / 0.03) 25%, rgb(var(--pal-ffffff) / 0.07) 50%,
-      rgb(var(--pal-ffffff) / 0.03) 75%);
+      rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.07) 50%,
+      rgba(255,255,255,0.03) 75%);
     background-size: 200% 100%;
     animation: nw-shimmer 1.4s linear infinite;
   }
@@ -544,7 +544,7 @@
     flex-wrap: wrap; justify-content: center;
   }
   .nw-vocab-group {
-    font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
+    font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, #e8e8e8);
     min-width: 132px; text-align: right; flex-shrink: 0;
     font-family: var(--font-mono);
   }

@@ -103,7 +103,7 @@ export const DEAL_STATE_META: Record<string, { label: string; color: string; ste
 export const FLAG_SEVERITIES = ["low", "medium", "high", "critical"] as const;
 export const FLAG_SEVERITY_COLORS: Record<string, string> = {
   low: "var(--dim)", medium: "var(--amber)",
-  high: "var(--alert)", critical: "rgb(var(--pal-ff2d55))",
+  high: "var(--alert)", critical: "#ff2d55",
 };
 export const FLAG_CATEGORIES = [
   "repeat_loss", "contested_rulings", "appeal_overturn",
