@@ -3,7 +3,8 @@ route template is named in PUBLIC_ROUTES. Applied once at the application level,
 so no router can opt out by omission. Reviewed allowlist: see the ledger entry
 that records this change."""
 
-from fastapi import Depends, Request
+from fastapi import Depends
+from starlette.requests import HTTPConnection
 
 from harmos.deps import require_auth, security_scheme
 
@@ -36,8 +37,8 @@ PUBLIC_ROUTES = frozenset({
 })
 
 
-async def default_deny(request: Request, credentials=Depends(security_scheme)) -> None:
-    if request.method in SAFE_METHODS:
+async def default_deny(request: HTTPConnection, credentials=Depends(security_scheme)) -> None:
+    if request.scope["type"] == "websocket" or request.method in SAFE_METHODS:
         return
     route = request.scope.get("route")
     template = getattr(route, "path", None)
