@@ -116,3 +116,11 @@ Total differing files: 101.
 - `src/components/AudioToggle.svelte` (Q-DECK). Not copied into the live app. It needs the audio state
   (`toggleAudio`, `audioEnabled`) that exists only in the Q-DECK `src/lib/cockpit.svelte.ts`. Nothing imports it.
   Bring it across together with that state, in the reconciliation of `lib/cockpit.svelte.ts` (row above).
+
+## Outside src/ (recorded at removal of the Q-DECK folder)
+
+Sixteen files outside `src/` also differed between the two frontends. The Q-DECK folder is removed. Its
+full tree is in git history (`c360155`) and in the snapshot archive. Items: `CODE_STANDARD.md`,
+`PROJECT-BLUEPRINT.md`, `PROJECT_STATUS.md`, `README.md`, `package.json`, `package-lock.json`, `tsconfig.json`,
+`vite.config.ts`, and the `docs/` files (user guide, audits, blueprint, design). These are not in the live app's
+build, except the root configs, which the live app keeps.

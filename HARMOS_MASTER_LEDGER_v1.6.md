@@ -4782,3 +4782,18 @@ P4. CHECK. Local frontend: 213 files, 0 errors, 0 warnings.
 
 P5. NOT MERGED. Route shells and entry points differ (`App.svelte`, `main.ts`), and 101 same-path
     files need a choice. A bulk overwrite would discard one side's work, so none was made.
+
+================================================================================
+APPENDIX Q — FRONTEND CONSOLIDATION (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+Q1. CROSS-CHECK. 155 Q-DECK files checked by content against harmos-frontend-v2. Missing from v2: none.
+    Identical: 38. Different: 117 (101 under src/, 16 outside it). Listed in the worklist.
+Q2. ADDED TO v2 (commit e2c283b). AudioToggle.svelte; audioEnabled and toggleAudio in the cockpit store;
+    gsap 3.15.0, three 0.186.0, @types/three 0.186.0 (versions pinned by the Q-DECK lockfile).
+Q3. REMOVED. harmos-frontend-qdeck/ removed from the working tree (commit 5204b89). The tree remains in git
+    history (c360155 and earlier) and in a snapshot archive outside the repository, with a checksum.
+Q4. CHECK. harmos-frontend-v2: 214 files, 0 errors, 0 warnings.
+Q5. OPEN. The 117 differing files exist only in history and the snapshot. Reconciling them is still a per-file
+    decision. The worklist lists them.
