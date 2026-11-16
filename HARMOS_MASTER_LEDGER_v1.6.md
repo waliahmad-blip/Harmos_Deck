@@ -4534,3 +4534,40 @@ DEFAULT DENY, COMPOSE CREDENTIALS, TEST CREDENTIALS (approved by the founder; ap
    (closed). Default deny closes the routes but does not replace the verifiers. Those
    remain under the P0 entries above.
 ================================================================================
+
+================================================================================
+ASSURANCE LABEL NAMES, FOUNDER'S CHOICE (append-only)
+================================================================================
+1. FOUNDER CHOICE, recorded in the founder's words: "i will go with ur names". The
+   founder chose the label names listed below, as suggested in this session.
+
+2. NAMES CHOSEN:
+   signature_scheme:   MLDSA87 | SHARED_SECRET_MAC | NONE
+   attestation_backing: SOFTWARE_MODELLED | PARTY_ATTESTED | HARDWARE_ATTESTED (reserved, unused)
+   anchor_status:      UNANCHORED | OTS_PENDING | OTS_BITCOIN_CONFIRMED
+
+3. STATUS: names DECIDED by the founder. Implementation NOT started. Building the labels into
+   the signed record is a wire-format change. It must use a new format version. It must not
+   change the digest of any receipt that already exists. Build it in the sandbox first, and
+   promote only with the founder's explicit approval.
+
+4. NOT CLAIMED: no label above proves a physical fact, and no label is a post-quantum claim
+   for a path that has no ML-DSA-87 verifier behind it (see the P0 entries).
+================================================================================
+
+================================================================================
+RECEIPT FORMAT V2 WIRED INTO ISSUANCE AND VERIFICATION (founder approved; append-only)
+================================================================================
+1. Every receipt issued by ExecutionReceipt.create_and_sign is now format_version 2. Its
+   ML-DSA-87 signature covers the labelled message (signature_scheme, attestation_backing),
+   under the fixed context harmos/receipt/v2. The default labels are MLDSA87 and
+   SOFTWARE_MODELLED, the honest default for software-issued receipts.
+2. Verifiers dispatch on format_version: ExecutionReceipt.verify_integrity and
+   conclave_service.verify_receipt_static. A receipt without format_version 2 still
+   goes through the v1 check, unchanged.
+3. Existing v1 receipts, including the canon pair (F54), are not re-signed and not altered.
+4. Tests: tests/test_receipt_v2.py (9) and tests/test_receipt_v2_wiring.py (4). Full
+   suite: 1734 passed.
+5. NOT YET: the anchor status is not in the log (the log is not yet v2-aware); digests are
+   not width-enforced in v2 (the manifest and root fields are checked only for presence).
+================================================================================

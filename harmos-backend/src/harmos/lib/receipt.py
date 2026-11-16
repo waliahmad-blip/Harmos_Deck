@@ -22,6 +22,10 @@ import time
 from typing import Any, Final
 
 from harmos.lib.merkle import PQCSigner
+from harmos.lib.receipt_v2 import (
+    RECEIPT_CONTEXT_V2, AssuranceProfile, AttestationBacking, SignatureScheme,
+    signed_message_v2, verify_receipt_v2,
+)
 
 DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v1\x00"
 
@@ -67,6 +71,12 @@ class ConclaveVerdict:
 
 
 class ExecutionReceipt:
+    assurance_profile: AssuranceProfile | None = None
+
+    @property
+    def format_version(self) -> int:
+        return 2 if self.assurance_profile is not None else 1
+
     """One sealed receipt: verdict, action, manifest binding, real signature.
 
     A receipt may carry the code manifest content (``code_manifest``, the
@@ -108,11 +118,14 @@ class ExecutionReceipt:
         """
         nonce = secrets.token_hex(12)
         timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        sig_data = signer.sign_payload(
-            receipt_attestation_digest(receipt_id, nonce, manifest_hash, merkle_root))
-        return cls(receipt_id, agent_id, action, verdict, manifest_hash, merkle_root,
-                  nonce, sig_data["signature"], signer.public_key_hex, timestamp,
-                  code_manifest=code_manifest)
+        profile = AssuranceProfile(SignatureScheme.MLDSA87, AttestationBacking.SOFTWARE_MODELLED)
+        message = signed_message_v2(receipt_id, nonce, manifest_hash, merkle_root, profile)
+        signature = signer.sign(message, RECEIPT_CONTEXT_V2)
+        receipt = cls(receipt_id, agent_id, action, verdict, manifest_hash, merkle_root,
+                      nonce, signature, signer.public_key_hex, timestamp,
+                      code_manifest=code_manifest)
+        receipt.assurance_profile = profile
+        return receipt
 
     def to_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -129,6 +142,9 @@ class ExecutionReceipt:
                 "public_key": self.public_key,
             },
         }
+        if self.assurance_profile is not None:
+            payload["format_version"] = 2
+            payload["cryptographic_attestation"]["assurance_profile"] = self.assurance_profile.to_dict()
         if self.code_manifest is not None:
             # The payload rides with the receipt so the manifest binding
             # survives serialization and can be recomputed on the far side.
@@ -170,9 +186,17 @@ class ExecutionReceipt:
         because an overall verdict must not overclaim past a check that
         did not pass.
         """
-        digest = receipt_attestation_digest(
-            self.receipt_id, self.nonce, self.manifest_hash, self.merkle_root)
-        signature_valid = PQCSigner.verify_signature_static(digest, self.signature, self.public_key)
+        if self.assurance_profile is not None:
+            signature_valid = verify_receipt_v2({
+                "format_version": 2, "receipt_id": self.receipt_id, "nonce": self.nonce,
+                "manifest_hash": self.manifest_hash, "merkle_root": self.merkle_root,
+                "assurance_profile": self.assurance_profile.to_dict(),
+                "signature": self.signature, "public_key": self.public_key,
+            })
+        else:
+            digest = receipt_attestation_digest(
+                self.receipt_id, self.nonce, self.manifest_hash, self.merkle_root)
+            signature_valid = PQCSigner.verify_signature_static(digest, self.signature, self.public_key)
 
         recomputed, reason = self._manifest_recomputation()
         if recomputed is None:

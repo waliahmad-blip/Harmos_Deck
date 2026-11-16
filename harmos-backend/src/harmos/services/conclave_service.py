@@ -3333,6 +3333,16 @@ def verify_receipt_static(receipt_dict: Mapping[str, Any]) -> bool:
     try:
         if not isinstance(receipt_dict, Mapping):
             return False
+        if receipt_dict.get("format_version") == 2:
+            from harmos.lib.receipt_v2 import verify_receipt_v2
+            att = receipt_dict.get("cryptographic_attestation") or {}
+            return verify_receipt_v2({
+                "format_version": 2, "receipt_id": receipt_dict["receipt_id"],
+                "nonce": receipt_dict["nonce"], "manifest_hash": receipt_dict["manifest_hash"],
+                "merkle_root": receipt_dict["merkle_root"],
+                "assurance_profile": att.get("assurance_profile"),
+                "signature": att.get("signature"), "public_key": att.get("public_key"),
+            })
         receipt_id = str(receipt_dict["receipt_id"])
         nonce = str(receipt_dict["nonce"])
         manifest_hash = str(receipt_dict["manifest_hash"])
