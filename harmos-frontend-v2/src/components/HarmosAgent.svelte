@@ -45,9 +45,18 @@
     "Is my data sent to the cloud?",
     "What do the LIVE and SIM labels mean?",
     "What is the cryptographic moat?",
+    "What is HARMOS in one minute?",
+    "How do I check a receipt myself?",
+    "What does HARMOS do for physical goods?",
+    "Who are Aegis and Noorix?",
+    "What can I explore on this site?",
+    "What is the Bazar for?",
+    "What does the proof panel show?",
+    "How do I start my first verified action?",
   ];
 
   let open = $state(false);
+  let voiceOn = $state(true);
   let input = $state("");
   let busy = $state(false);
   let recording = $state(false);
@@ -156,10 +165,10 @@
       if (asName) askerName = asName;
       if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
       else awaitingName = null;
-      const speech = aloud ? await prepareSpeech(answer) : null;
+      const speech = voiceOn ? await prepareSpeech(answer) : null;
       msgs[idx] = { role: "a", text: answer };
       if (speech) void speech.play().catch(() => undefined);
-      else if (aloud) say("Spoken answers are not available right now. The answer above is the text.");
+      else if (voiceOn) say("Spoken answers are not available right now. The answer above is the text.");
     } catch (err) {
       if (err instanceof PresenterRefusal && err.status === 503) status = "offline";
       msgs[idx] = { role: "a", text: refusalText(err) };
@@ -183,7 +192,7 @@
     if (!q || busy || recording) return;
     input = "";
     if (awaitingName) { void giveName(q); return; }
-    void ask(q, "asked in writing", false);
+    void ask(q, "asked in writing", true);
   }
 
   // Listening reads the microphone level. Speech starts the clock; three seconds of quiet after it sends the question.
@@ -310,6 +319,12 @@
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   }
 
+  // Keep the newest words in view as each reply arrives.
+  $effect(() => {
+    msgs.map((m) => m.text).join("\u0001");
+    if (open) scrollDown();
+  });
+
   // ESC leaves the chamber; opening probes the core and focuses the input
   function onGlobalKey(e: KeyboardEvent): void {
     if (e.key === "Escape" && open) open = false;
@@ -352,6 +367,11 @@
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
           <i></i><span class="ha-live-txt">{status === "live" ? "LOCAL MODEL · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>
         </span>
+        <button class="ha-voice-toggle mono" class:off={!voiceOn} type="button" aria-pressed={voiceOn}
+          onclick={() => (voiceOn = !voiceOn)} aria-label={voiceOn ? "Turn Harmos voice off" : "Turn Harmos voice on"}>
+          <span class="ha-voice-orb" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>{voiceOn ? "VOICE ON" : "VOICE OFF"}</span>
+        </button>
         <button class="ha-close" type="button" onclick={() => (open = false)} aria-label="Close HARMOS">✕</button>
       </header>
 
@@ -385,7 +405,7 @@
           onclick={() => (recording ? stopVoice() : void startVoice())}
           aria-label={recording ? "Send what I said" : "Ask aloud"}>
           <span class="ha-ring r1"></span><span class="ha-ring r2"></span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">{#if recording}<rect x="8" y="8" width="8" height="8" rx="1.5" />{:else}<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" />{/if}</svg>
+          <span class="ha-orb-core" aria-hidden="true">{#if recording}<b class="ha-stop"></b>{:else}<i></i><i></i><i></i><i></i>{/if}</span>
         </button>
         <button class="ha-send" type="button" disabled={busy || recording || !input.trim()} onclick={() => send()} aria-label="Send">➤</button>
       </div>
@@ -442,11 +462,23 @@
 
   .ha-col {
     position: relative; z-index: 1;
-    width: min(780px, 100%); height: 100%; margin: 0 auto;
+    width: 100%; height: 100%; margin: 0 auto;
     display: flex; flex-direction: column;
   }
 
-  .ha-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid rgb(var(--pal-78aaff) / 0.14); }
+  .ha-head { display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid rgb(var(--pal-78aaff) / 0.14); }
+  .ha-voice-toggle { display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 8px; border-radius: 999px; cursor: pointer;
+    font-size: 10px; letter-spacing: 0.14em; color: rgb(var(--pal-e6edf4)); background: rgb(var(--pal-0b1119) / 0.7);
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.4); box-shadow: 0 0 18px rgb(var(--pal-00e5ff) / 0.18); transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+  .ha-voice-toggle.off { border-color: rgb(var(--pal-7aa0d2) / 0.25); box-shadow: none; color: rgb(var(--pal-7aa0d2)); }
+  .ha-voice-orb { position: relative; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2px;
+    background: conic-gradient(from 0deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-a855f7)), rgb(var(--pal-f59e0b)), rgb(var(--pal-00e5ff))); animation: ha-spin 6s linear infinite; }
+  .ha-voice-orb i { width: 2px; height: 10px; border-radius: 2px; background: rgb(var(--pal-020406)); animation: ha-bar 1s ease-in-out infinite; }
+  .ha-voice-orb i:nth-child(2) { animation-delay: 0.2s; } .ha-voice-orb i:nth-child(3) { animation-delay: 0.4s; }
+  .ha-voice-toggle.off .ha-voice-orb { animation-play-state: paused; filter: grayscale(1); opacity: 0.6; }
+  .ha-voice-toggle.off .ha-voice-orb i { animation: none; height: 3px; }
+  @keyframes ha-spin { to { transform: rotate(360deg); } }
+  @keyframes ha-bar { 0%, 100% { height: 4px; } 50% { height: 13px; } }
   .ha-orb {
     flex: none; width: 46px; height: 46px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
@@ -473,7 +505,8 @@
   }
   .ha-close:hover { border-color: rgb(var(--pal-00e5ff)); color: rgb(var(--pal-d8f6ff)); }
 
-  .ha-body { flex: 1; padding: 22px 20px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .ha-body { flex: 1; min-height: 0; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; scroll-behavior: smooth; }
+  .ha-body > * { width: 100%; max-width: 1040px; margin-left: auto; margin-right: auto; }
   .ha-hello { margin: auto; max-width: 520px; text-align: center; }
   .ha-hello p { font-size: 13.5px; line-height: 1.7; color: rgb(var(--pal-b8d2ee)); margin-bottom: 12px; }
   .ha-hello b { color: rgb(var(--pal-00e5ff)); }
@@ -485,8 +518,8 @@
   .ha-a { align-self: flex-start; background: rgb(var(--pal-a855f7) / 0.08); border: 1px solid rgb(var(--pal-a855f7) / 0.28); color: rgb(var(--pal-e4dcff)); }
   .ha-cursor { display: inline-block; width: 7px; height: 13px; background: rgb(var(--pal-a855f7)); vertical-align: -2px; animation: ha-blink 1s infinite; }
 
-  .ha-chips { display: flex; gap: 8px; padding: 0 20px 12px; flex-wrap: wrap; justify-content: center; }
-  .ha-chip { font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
+  .ha-chips { display: flex; gap: 8px; padding: 0 28px 12px; overflow-x: auto; scrollbar-width: thin; }
+  .ha-chip { flex: none; white-space: nowrap; font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
     border: 1px solid rgb(var(--pal-78aaff) / 0.28); color: rgb(var(--pal-9fc6ef)); background: rgb(var(--pal-0a121e) / 0.6);
     transition: border-color 0.15s ease, color 0.15s ease; }
   .ha-chip:hover:not(:disabled) { border-color: rgb(var(--pal-00e5ff)); color: rgb(var(--pal-d8f6ff)); }
@@ -520,9 +553,15 @@
   .ha-mic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
     border: 1px solid rgb(var(--pal-78aaff) / 0.3); background: transparent; color: rgb(var(--pal-eaf4ff));
     display: flex; align-items: center; justify-content: center; }
-  .ha-mic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 1; }
+  .ha-orb-core { position: relative; z-index: 1; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; gap: 2px;
+    background: conic-gradient(from 90deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-a855f7)), rgb(var(--pal-f59e0b)), rgb(var(--pal-22c55e)), rgb(var(--pal-00e5ff)));
+    animation: ha-spin 5s linear infinite; }
+  .ha-orb-core i { width: 2.5px; height: 12px; border-radius: 2px; background: rgb(var(--pal-020406)); animation: ha-bar 0.9s ease-in-out infinite; }
+  .ha-orb-core i:nth-child(2) { animation-delay: 0.15s; } .ha-orb-core i:nth-child(3) { animation-delay: 0.3s; } .ha-orb-core i:nth-child(4) { animation-delay: 0.45s; }
+  .ha-orb-core .ha-stop { width: 9px; height: 9px; border-radius: 2px; background: rgb(var(--pal-020406)); }
   .ha-mic .ha-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(var(--pal-00e5ff) / 0.45); opacity: 0; pointer-events: none; }
-  .ha-mic.rec { color: #ff5e7e; border-color: #ff5e7e; transform: scale(calc(1 + var(--lvl) * 0.14)); transition: transform 0.08s linear; }
+  .ha-mic.rec { border-color: #ff5e7e; transform: scale(calc(1 + var(--lvl) * 0.14)); transition: transform 0.08s linear; }
+  .ha-mic.rec .ha-orb-core { animation-duration: 1.6s; }
   .ha-mic.rec .ha-ring { border-color: #ff5e7e; animation: ha-ripple 1.8s ease-out infinite; }
   .ha-mic.rec .ha-ring.r2 { animation-delay: 0.9s; }
   @keyframes ha-ripple { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(2.2); opacity: 0; } }
