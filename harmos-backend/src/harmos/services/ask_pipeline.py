@@ -87,6 +87,14 @@ from harmos.config import settings
 from harmos.database import AsyncSessionLocal
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt
+from harmos.lib.receipt_v2 import (
+    FORMAT_VERSION as RECEIPT_FORMAT_VERSION,
+    AssuranceProfile,
+    AttestationBacking,
+    SignatureScheme,
+    signed_message_v2,
+    verify_receipt_v2,
+)
 from harmos.models.ask import (
     AppealStatus, AskAppealModel, AskChannel, AskClaimModel, AskDomain,
     AskEvidenceModel, AskFeedbackModel, AskMetricsEventModel,
@@ -1389,17 +1397,29 @@ class SignatureVerifier:
     unverified artefact refused
     """
 
-    @staticmethod
-    def binding_digest(receipt_id: str, nonce: str, question_hash: str,
-                       merkle_root: str) -> str:
-        """The binding every sealed receipt commits to: id, nonce, question, root."""
-        return f"{receipt_id}:{nonce}:{question_hash}:{merkle_root}"
+    # Every Ask receipt is issued through ExecutionReceipt.create_and_sign, which
+    # signs the v2 message with this profile: ML-DSA-87, software-modelled
+    # attestation. Ask rows do not store the profile yet, so the verifier pins it.
+    ASK_ASSURANCE_PROFILE = AssuranceProfile(
+        SignatureScheme.MLDSA87, AttestationBacking.SOFTWARE_MODELLED)
+
+    @classmethod
+    def signed_message(cls, receipt_id: str, nonce: str, question_hash: str,
+                       merkle_root: str) -> bytes:
+        """The exact bytes an Ask receipt signature commits to (receipt v2 framing)."""
+        return signed_message_v2(receipt_id, nonce, question_hash, merkle_root,
+                                 cls.ASK_ASSURANCE_PROFILE)
 
     def check(self, *, receipt_id: str, nonce: str, question_hash: str,
               merkle_root: str, signature: str,
               public_key: str) -> SignatureCheck:
-        digest = self.binding_digest(receipt_id, nonce, question_hash,
-                                     merkle_root)
+        refusal: str | None = None
+        message: bytes | None = None
+        try:
+            message = self.signed_message(receipt_id, nonce, question_hash, merkle_root)
+        except ValueError as exc:
+            refusal = f"binding refused: {exc}"
+        digest = hashlib.sha256(message).hexdigest() if message is not None else ""
         sig_format_ok = (isinstance(signature, str)
                          and len(signature) == SIGNATURE_HEX_LENGTH)
         pk_format_ok = (isinstance(public_key, str)
@@ -1412,7 +1432,18 @@ class SignatureVerifier:
             return SignatureCheck(
                 False, sig_format_ok, pk_format_ok, digest,
                 f"public key must be {PUBLIC_KEY_HEX_LENGTH} hex characters")
-        ok = PQCSigner.verify_signature_static(digest, signature, public_key)
+        if message is None:
+            return SignatureCheck(False, sig_format_ok, pk_format_ok, digest, refusal or "")
+        ok = verify_receipt_v2({
+            "format_version": RECEIPT_FORMAT_VERSION,
+            "receipt_id": receipt_id,
+            "nonce": nonce,
+            "manifest_hash": question_hash,
+            "merkle_root": merkle_root,
+            "assurance_profile": self.ASK_ASSURANCE_PROFILE.to_dict(),
+            "signature": signature,
+            "public_key": public_key,
+        })
         return SignatureCheck(
             bool(ok), sig_format_ok, pk_format_ok, digest,
             "verified" if ok else
