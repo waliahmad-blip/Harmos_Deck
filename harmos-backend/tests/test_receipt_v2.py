@@ -71,3 +71,12 @@ def test_only_mldsa_may_be_signed_as_a_receipt(signer):
 def test_newline_in_a_field_is_refused(signer):
     with pytest.raises(ValueError):
         sign_receipt_v2(signer, "rcpt_x\nnonce=forged", "n", "a" * 128, "b" * 128, MLDSA)
+
+
+def test_external_recorded_label_round_trips_and_is_bound(signer):
+    profile = AssuranceProfile(SignatureScheme.MLDSA87, AttestationBacking.EXTERNAL_RECORDED)
+    receipt = sign_receipt_v2(signer, "rcpt_external_0001", "n" * 24, "a" * 128, "b" * 128, profile)
+    assert verify_receipt_v2(receipt) is True
+    forged = copy.deepcopy(receipt)
+    forged["assurance_profile"]["attestation_backing"] = AttestationBacking.SOFTWARE_MODELLED.value
+    assert verify_receipt_v2(forged) is False

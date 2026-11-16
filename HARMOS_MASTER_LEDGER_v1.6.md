@@ -4571,3 +4571,20 @@ RECEIPT FORMAT V2 WIRED INTO ISSUANCE AND VERIFICATION (founder approved; append
 5. NOT YET: the anchor status is not in the log (the log is not yet v2-aware); digests are
    not width-enforced in v2 (the manifest and root fields are checked only for presence).
 ================================================================================
+
+================================================================================
+ASK AND PROXY RECEIPTS, DECISIONS 8 AND 9 (founder accepted the recommendation; append-only)
+================================================================================
+1. FOUNDER WORDS: "choose whatever the name and i will go with ur recommendation".
+2. DECISION 8 (Ask and Proxy receipt format): option (b). Migrate the Ask and Proxy storage
+   and both verifiers to format v2 together, in one reviewed change, after the failing
+   positive tests exist. Ask test: tests/test_ask_receipt_verify.py (strict expected failure).
+   Proxy test: not yet written.
+3. DECISION 9 (label for Proxy receipts): new attestation_backing value EXTERNAL_RECORDED.
+   Meaning: the receipt records that a call was made to an external provider; the provider's
+   output was not checked. SOFTWARE_MODELLED is not used for Proxy receipts.
+   Name chosen by the agent at the founder's delegation.
+4. STATUS: the value is defined in src/harmos/lib/receipt_v2.py with a test. Proxy receipts
+   are not yet issued with it, and the Ask and Proxy verifiers are not yet migrated.
+5. FINDING 1 (Ask binding is not a hex digest) remains open until the Ask verifier is fixed.
+================================================================================

@@ -278,14 +278,14 @@ The founder chose "OpenSSL or any other beta programme closer to completion". Wo
    16 generates a new one offline before the first anchor.
 6. **Exports.** Has any Citadel quote, or any key, been exported or shared outside the system?
 7. **Vote traffic.** Is any Conduit peer outside this repository speaking to the DHT?
-8. **Ask and Proxy receipts (section 11, finding 2).** Choose one:
-   (a) keep Ask and Proxy issuance on v1 until their verifiers are v2-aware, or
-   (b) migrate their storage and verifiers now, after the failing positive tests exist.
-   Recommended: (b), in one reviewed step, after the tests in section 11 exist.
-9. **Proxy label (section 11, finding 2).** Proxy receipts record a call to an external model
-   provider. Choose the label: keep `SOFTWARE_MODELLED`, or add a new value for "external output,
-   recorded, not verified". The current name set has no such value. Do not assign a label until
-   you choose it.
+8. **Ask and Proxy receipts (section 11, finding 2). DECIDED by the founder: option (b).**
+   Migrate their storage and verifiers together, in one reviewed step, after the positive
+   tests exist. Ask test: written (strict expected failure). Proxy test: TODO.
+   Ledger: "ASK AND PROXY RECEIPTS, DECISIONS 8 AND 9".
+9. **Proxy label (section 11, finding 2). DECIDED by the founder: `EXTERNAL_RECORDED`.**
+   Defined in `src/harmos/lib/receipt_v2.py` with a test. Meaning: the receipt records a call to
+   an external provider; the output was not checked. Proxy receipts are not yet issued with it.
+   The name was chosen by the agent at the founder's delegation.
 
 ---
 
@@ -491,7 +491,10 @@ Each finding names what was checked and how. "UNVERIFIED" means the check was no
 
 1. Add the Ask positive test and the Proxy positive test as failing tests on `pq-receipt-v2`.
    Command: `cd harmos-backend && .venv/bin/python -I -m pytest -q -p no:cacheprovider`
-   Expect 2 new failures, which is the point.
+   - DONE (uncommitted at the time of writing): `tests/test_ask_receipt_verify.py`, a strict
+     expected failure for finding 1. Result: `1734 passed, 1 xfailed`.
+   - TODO: the Proxy positive test. It needs the proxy's database fixtures, so write it after
+     reading the fixtures in the proxy test files. Keep it strict-xfail until finding 2 is fixed.
 2. Founder decision: Proxy label, and whether Ask and Proxy stay on v1 until migrated.
 3. Only then change the Ask verifier, the storage, and the Proxy verifier, on a branch.
 4. Trace finding 5 before merging.
