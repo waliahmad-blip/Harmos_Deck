@@ -4901,3 +4901,11 @@ W9. VERIFIED AT THIS CHECK (commit 7ff98bd and after): branch main only; backend
     entry chunk index-WuCVPZXI.js, served on 3001; schema 0015; migration 0016 present in code; /qdeck routes absent
     from App.svelte; Q-DECK folder absent from disk and archived; secure store holds 3 manifest entries; two stray
     sidecar files remain (roadmap L5, open).
+
+================================================================================
+APPENDIX X — FINAL FRONTEND URL (2026-11-17, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+X1. The final frontend URL is https://192.168.18.114:3001/ (port 3001). This is the owner's final choice and
+    is not to be changed. Recorded in README.md, docs/collab/HANDOFF.md, and the roadmap frontend row.

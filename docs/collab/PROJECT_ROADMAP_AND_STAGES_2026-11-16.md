@@ -31,7 +31,7 @@ No AI attribution in the repo. Commits carry human authorship only.
 | Live DB schema | `0015_retire_revenue_split` | read-only query |
 | Live DB incident | 3 split columns dropped, 1 row (ledger M1) | snapshot in secure store |
 | Working tree | Clean. `harmos-backend/status/` committed (`3a397eb`) | `git status` |
-| Frontend (final) | Boot screen and audio: owner's. Other screens, components, styles: Q-DECK version. Served on port 3001 (owner's process) | `harmos-frontend-v2/`, ledger U |
+| Frontend (final) | Boot screen and audio: owner's. Other screens, components, styles: Q-DECK version. Final URL https://192.168.18.114:3001/ (port 3001, owner's process) | `harmos-frontend-v2/`, ledger U |
 | Remote | Nothing pushed; origin branches unchanged | `git branch -r` |
 
 ## 3. The four phases, with every task
