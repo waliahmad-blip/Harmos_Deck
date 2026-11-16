@@ -18,6 +18,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { AGENT_BASE } from "../lib/api";
+  import { untrack } from "svelte";
   import { toAsrWav, toBase64 } from "../lib/voice_wav";
 
   interface Msg { role: "u" | "a"; text: string }
@@ -319,6 +320,46 @@
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   }
 
+  // Six slots in a formation. Each shows a question for 4–5 seconds, fades it out, then fades in another.
+  const GHOST_SLOTS = 6;
+  let ghostText = $state<(string | null)[]>(Array(GHOST_SLOTS).fill(null));
+  let ghostPhase = $state<("in" | "out")[]>(Array(GHOST_SLOTS).fill("in"));
+  let ghostTimers: ReturnType<typeof setTimeout>[] = [];
+  const ghostJitter = (i: number) => ({ x: ((i * 37) % 7 - 3) * 2, y: ((i * 53) % 5 - 2) * 2 });
+
+  function ghostLater(fn: () => void, ms: number): void {
+    ghostTimers.push(setTimeout(fn, ms));
+  }
+
+  function showGhost(slot: number): void {
+    if (!open) return;
+    const shown = new Set(ghostText.filter((x): x is string => x !== null));
+    const free = CHIPS.filter((c) => !shown.has(c));
+    const pool = free.length ? free : CHIPS;
+    ghostText[slot] = pool[Math.floor(Math.random() * pool.length)];
+    ghostPhase[slot] = "in";
+    ghostLater(() => {
+      ghostPhase[slot] = "out";
+      ghostLater(() => {
+        ghostText[slot] = null;
+        ghostLater(() => showGhost(slot), 700 + Math.random() * 900);
+      }, 900);
+    }, 4000 + Math.random() * 1000);
+  }
+
+  $effect(() => {
+    if (!open) return;
+    untrack(() => {
+      for (let i = 0; i < GHOST_SLOTS; i++) ghostLater(() => showGhost(i), 300 + i * 420);
+    });
+    return () => {
+      ghostTimers.forEach(clearTimeout);
+      ghostTimers = [];
+      ghostText = Array(GHOST_SLOTS).fill(null);
+      ghostPhase = Array(GHOST_SLOTS).fill("in");
+    };
+  });
+
   // Keep the newest words in view as each reply arrives.
   $effect(() => {
     msgs.map((m) => m.text).join("\u0001");
@@ -388,9 +429,14 @@
         {/each}
       </div>
 
-      <div class="ha-chips">
-        {#each CHIPS as c}
-          <button class="ha-chip mono" type="button" disabled={busy} onclick={() => void send(c)}>{c}</button>
+      <div class="ha-ghosts" aria-label="Suggested questions">
+        {#each ghostText as q, i (i)}
+          {#if q}
+            <button class="ha-ghost mono {ghostPhase[i]}" type="button" disabled={busy}
+              style="--jx:{ghostJitter(i).x}px; --jy:{ghostJitter(i).y}px" onclick={() => send(q)}>{q}</button>
+          {:else}
+            <span class="ha-ghost-slot" aria-hidden="true"></span>
+          {/if}
         {/each}
       </div>
 
@@ -518,12 +564,25 @@
   .ha-a { align-self: flex-start; background: rgb(var(--pal-a855f7) / 0.08); border: 1px solid rgb(var(--pal-a855f7) / 0.28); color: rgb(var(--pal-e4dcff)); }
   .ha-cursor { display: inline-block; width: 7px; height: 13px; background: rgb(var(--pal-a855f7)); vertical-align: -2px; animation: ha-blink 1s infinite; }
 
-  .ha-chips { display: flex; gap: 8px; padding: 0 28px 12px; overflow-x: auto; scrollbar-width: thin; }
-  .ha-chip { flex: none; white-space: nowrap; font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
-    border: 1px solid rgb(var(--pal-78aaff) / 0.28); color: rgb(var(--pal-9fc6ef)); background: rgb(var(--pal-0a121e) / 0.6);
-    transition: border-color 0.15s ease, color 0.15s ease; }
-  .ha-chip:hover:not(:disabled) { border-color: rgb(var(--pal-00e5ff)); color: rgb(var(--pal-d8f6ff)); }
-  .ha-chip:disabled { opacity: 0.45; cursor: default; }
+  .ha-ghosts { flex: none; height: 176px; width: 100%; max-width: 1100px; margin: 0 auto; box-sizing: border-box;
+    padding: 6px 28px 10px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: 1fr 1fr; gap: 14px 24px; }
+  .ha-ghost, .ha-ghost-slot { justify-self: center; align-self: center; }
+  .ha-ghost { max-width: 100%; padding: 10px 18px; border-radius: 999px; cursor: pointer; font-size: 12px; line-height: 1.35; letter-spacing: 0.04em; text-align: center;
+    color: rgb(var(--pal-e6edf4) / 0.92);
+    background: linear-gradient(135deg, rgb(var(--pal-00e5ff) / 0.08), rgb(var(--pal-a855f7) / 0.07)), rgb(var(--pal-0a121e) / 0.55);
+    border: 1px solid rgb(var(--pal-00e5ff) / 0.22); box-shadow: 0 0 22px rgb(var(--pal-00e5ff) / 0.08); backdrop-filter: blur(6px);
+    transform: translate(var(--jx), var(--jy)); transition: border-color 0.25s ease, box-shadow 0.25s ease; }
+  .ha-ghost:hover:not(:disabled) { border-color: rgb(var(--pal-00e5ff) / 0.7); color: rgb(var(--pal-d8f6ff)); box-shadow: 0 0 26px rgb(var(--pal-00e5ff) / 0.25); }
+  .ha-ghost:disabled { opacity: 0.45; cursor: default; }
+  .ha-ghost.in { animation: ghost-in 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .ha-ghost.out { animation: ghost-out 0.9s ease both; pointer-events: none; }
+  .ha-ghost-slot { width: 1px; height: 1px; }
+  @keyframes ghost-in {
+    0% { opacity: 0; filter: blur(12px); transform: translate(var(--jx), calc(var(--jy) + 14px)) scale(0.96); letter-spacing: 0.2em; }
+    60% { opacity: 0.85; filter: blur(2px); }
+    100% { opacity: 1; filter: blur(0); transform: translate(var(--jx), var(--jy)); letter-spacing: 0.04em; }
+  }
+  @keyframes ghost-out { to { opacity: 0; filter: blur(10px); transform: translate(var(--jx), calc(var(--jy) - 12px)) scale(1.03); } }
 
   .ha-inbar { display: flex; align-items: center; gap: 10px; padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgb(var(--pal-78aaff) / 0.14); }
   .ha-in { flex: 1; font-size: 13.5px; color: rgb(var(--pal-eaf4ff)); background: transparent; border: none; outline: none; min-width: 0; }
@@ -590,11 +649,14 @@
     .ha-live-txt { display: none; }
     .ha-orb { width: 38px; height: 38px; font-size: 16px; }
     .ha-body { padding: 18px 14px; }
-    .ha-chips { padding: 0 14px 10px; }
+    .ha-ghosts { height: 200px; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px 14px 10px; }
+    .ha-ghost { font-size: 11px; }
     .ha-inbar { padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (prefers-reduced-motion: reduce) {
     .ha-pulse, .ha-cursor, .ha-live.live i, .ha-rings i { animation: none; }
+    .ha-ghost.in, .ha-ghost.out { animation: none; }
+    .ha-ghost.out { opacity: 0; }
     .ha-panel { animation: none; }
   }
 </style>

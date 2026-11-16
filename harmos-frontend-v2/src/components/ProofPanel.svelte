@@ -8,8 +8,6 @@
   import { badge, type Prov } from "../lib/provenance";
   import { loadProofSummary, type Field, type ProofSummary } from "../lib/proof";
 
-  // Developer rows (roots, battery, builder, fleet, wire) show only with ?dev=1.
-  const dev = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("dev") === "1";
   let p = $state<Prov<ProofSummary> | null>(null);
   let now = $state(Date.now());
   let polledAt = $state(Date.now());
@@ -120,33 +118,29 @@
       {#snippet epochBody()}
         <p class="pp-big mono"><span use:decodeText={String(s.epoch_day.value)}>{s.epoch_day.value}</span></p>
       {/snippet}
-      {#if dev}
       {@render card(1, "violet", "EPOCH DAY", s.epoch_day, epochBody)}
-      {/if}
+
 
 
       {#snippet dayBody()}
         <p class="pp-hash mono" title={s.roots.day.value?.root ?? ""}><span use:decodeText={short(s.roots.day.value?.root, 18)}>{short(s.roots.day.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.day.value?.size ?? 0} leaves</p>
       {/snippet}
-      {#if dev}
       {@render card(2, "violet", "DAY ROOT", s.roots.day, dayBody)}
-      {/if}
+
 
 
       {#snippet cpBody()}
         <p class="pp-hash mono" title={s.roots.checkpoint.value?.root ?? ""}><span use:decodeText={short(s.roots.checkpoint.value?.root, 18)}>{short(s.roots.checkpoint.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.checkpoint.value?.size ?? 0} days</p>
       {/snippet}
-      {#if dev}
       {@render card(3, "violet", "CHECKPOINT ROOT", s.roots.checkpoint, cpBody)}
-      {/if}
+
 
 
       {#snippet regBody()}<p class="pp-un">{s.roots.registry.reason ?? "unavailable"}</p>{/snippet}
-      {#if dev}
       {@render card(4, "amber", "REGISTRY ROOT", s.roots.registry, regBody)}
-      {/if}
+
 
 
       {#snippet sigBody()}
@@ -177,9 +171,8 @@
         <div class="pp-meter"><span>dossiers pass</span><b>{b?.dossiers_pass}/{b?.dossiers_total}</b>
           <i style="--pct:{pct(b?.dossiers_pass ?? 0, b?.dossiers_total ?? 0)}"></i></div>
       {/snippet}
-      {#if dev}
       {@render card(7, "cyan", "BATTERY", s.battery, batteryBody)}
-      {/if}
+
 
 
       {#snippet suiteBody()}
@@ -190,18 +183,16 @@
             <i style="--pct:{pct(u.passed, u.passed + u.failed)}"></i></div>
         {/if}
       {/snippet}
-      {#if dev}
       {@render card(8, "cyan", "BACKEND SUITE", s.suite, suiteBody)}
-      {/if}
+
 
 
       {#snippet fleetBody()}
         <p class="pp-big mono"><span use:countUp={s.model_fleet.value?.count ?? 0}>{s.model_fleet.value?.count ?? 0}</span><small> local models</small></p>
         <p class="pp-sum">serving the answer path on this node</p>
       {/snippet}
-      {#if dev}
       {@render card(9, "violet", "MODEL FLEET", s.model_fleet, fleetBody)}
-      {/if}
+
 
 
       {#snippet builderBody()}
@@ -209,9 +200,8 @@
         <p class="pp-hash mono">HEAD {short(bd?.head, 9)} · {bd?.tracked_files} files</p>
         <p class="pp-sum">{bd?.t3_status} · C21 lift {bd?.c21_lift}</p>
       {/snippet}
-      {#if dev}
       {@render card(10, "amber", "BUILDER", s.builder, builderBody)}
-      {/if}
+
 
 
       {#snippet wireBody()}
@@ -222,9 +212,8 @@
         {/if}
         <p class="pp-sum">{w?.rulings_recorded_with_ledger_d_number ?? ""}</p>
       {/snippet}
-      {#if dev}
       {@render card(11, "amber", "WIRE V2", s.wire_v2, wireBody)}
-      {/if}
+
 
     </section>
   {:else}
