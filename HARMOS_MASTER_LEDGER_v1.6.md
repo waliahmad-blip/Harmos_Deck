@@ -4810,3 +4810,19 @@ R2. NOT MOVED. 221 Q-DECK animation lines where the live file already has a rule
     Moving them means replacing the live rule with the Q-DECK rule. Your version is kept until a
     replacement is approved for each file (list: FRONTEND_RECONCILIATION_WORKLIST, deep check section).
 R3. CHECK. Live frontend: 214 files, 0 errors, 0 warnings.
+
+================================================================================
+APPENDIX S — DESIGN RULES ADDED TO THE LIVE FRONTEND (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited. Policy: the live frontend is kept. Only rules whose names
+do not exist in the live file are added. Existing rules are not replaced.
+================================================================================
+
+S1. ADDED. 146 CSS rules from Q-DECK, by selector name: BootSequence 134, OracleModule 8,
+    HarmosAgent 4. Appended at the end of each file's style block.
+S2. WARNINGS. 8 "unused selector" warnings in OracleModule. These are the embedded chart styles.
+    The chart markup is not yet in the live file, so the rules do not apply. Add the markup
+    together with its styles.
+S3. NOT ADDED. Q-DECK markup and script that is not design: the Oracle embedded chart markup, and
+    timers and text in the boot sequence. Adding them needs placement in the templates. Listed in
+    the worklist.
+S4. CHECK. Live frontend: 214 files, 0 errors, 8 warnings (S2).

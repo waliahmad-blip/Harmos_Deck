@@ -659,4 +659,12 @@
     .ha-ghost.out { opacity: 0; }
     .ha-panel { animation: none; }
   }
+
+  /* added from the Q-DECK design, rules not present in this file before */
+  .ha-chips { display: flex; gap: 8px; padding: 0 20px 12px; flex-wrap: wrap; justify-content: center; }
+  .ha-chip { font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
+    border: 1px solid rgba(120,170,255,0.28); color: #9fc6ef; background: rgba(10,18,30,0.6);
+    transition: border-color 0.15s ease, color 0.15s ease; }
+  .ha-chip:hover:not(:disabled) { border-color: #00e5ff; color: #d8f6ff; }
+  .ha-chip:disabled { opacity: 0.45; cursor: default; }
 </style>

@@ -1226,4 +1226,14 @@
     .live-dot, .tier-edge, .rm-packet, .pcb-trace.onpath, .bus-spine { animation: none; }
     .pcb-pulse, .bus-pulse { display: none; }
   }
+
+  /* added from the Q-DECK design, rules not present in this file before */
+  .sr-conf { margin-left: auto; font-weight: 700; }
+  .embed-svg { width: 100%; max-width: 460px; display: block; margin: 0 auto; }
+  .embed-axis { stroke: rgba(122,160,210,0.12); stroke-width: 0.4; }
+  .embed-dot { transition: cx 1.2s ease, cy 1.2s ease; filter: drop-shadow(0 0 2px rgba(168,85,247,0.4)); }
+  .embed-label { fill: rgba(200,215,235,0.6); font-size: 3.2px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
+  .embed-legend { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; margin-top: 6px; font-size: 7px; letter-spacing: 0.08em; color: rgba(122,160,210,0.45); }
+  .embed-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .embed-legend i { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
 </style>
