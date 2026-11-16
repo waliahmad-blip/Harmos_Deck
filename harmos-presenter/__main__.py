@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import sys
+import threading
 from pathlib import Path
 
 PACKAGE = "harmos_presenter"
@@ -113,12 +114,15 @@ def cmd_serve(store: Path) -> int:
     context_tokens = discover_context_tokens(settings.gateway_base_url,
                                              settings.chat_model)
 
+    db_lock = threading.Lock()
+
     def search_fn(question, tier):
-        return hybrid_search(conn, question,
-                             base_url=settings.gateway_base_url,
-                             embed_model=settings.embed_model,
-                             rerank_model=settings.rerank_model,
-                             tier=tier)
+        with db_lock:
+            return hybrid_search(conn, question,
+                                 base_url=settings.gateway_base_url,
+                                 embed_model=settings.embed_model,
+                                 rerank_model=settings.rerank_model,
+                                 tier=tier)
 
     def generate_fn(question, results, *, modality=None,
                     asker_name=None):

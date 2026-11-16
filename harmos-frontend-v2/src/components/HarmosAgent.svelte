@@ -111,9 +111,14 @@
     }
   }
 
-  async function ask(q: string, modality: "asked aloud" | "asked in writing", aloud: boolean): Promise<void> {
-    msgs = [...msgs, { role: "u", text: q }];
-    scrollDown();
+  type Pending = { q: string; modality: "asked aloud" | "asked in writing"; aloud: boolean };
+  let askerName = $state("");
+  let awaitingName = $state<Pending | null>(null);
+  const NAME_PROMPT = /may I ask your name/i;
+
+  async function ask(q: string, modality: "asked aloud" | "asked in writing", aloud: boolean,
+                     asName = "", record = true): Promise<void> {
+    if (record) msgs = [...msgs, { role: "u", text: q }];
     if (status !== "live") await probe();
     if (status !== "live") {
       say("SOVEREIGN CORE OFFLINE — the presenter is not deployed on this gateway yet. I refuse to fake an answer. Check back once the operator brings it online.");
@@ -124,9 +129,12 @@
       const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/ask`, {
         method: "POST",
         headers: JSON_HEADERS,
-        body: JSON.stringify({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: "" }),
+        body: JSON.stringify({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: asName || askerName }),
       }));
       const answer = String(data.answer ?? "").trim() || "…the core returned silence. Re-ask, or check presenter logs.";
+      if (asName) askerName = asName;
+      if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
+      else awaitingName = null;
       say(answer);
       if (aloud) await speakAnswer(answer);
     } catch (err) {
@@ -138,10 +146,20 @@
     }
   }
 
+  async function giveName(name: string): Promise<void> {
+    const pending = awaitingName;
+    if (!pending) return;
+    awaitingName = null;
+    msgs = [...msgs, { role: "u", text: name }];
+    scrollDown();
+    await ask(pending.q, pending.modality, pending.aloud, name, false);
+  }
+
   function send(text?: string): void {
     const q = (text ?? input).trim();
     if (!q || busy || recording) return;
     input = "";
+    if (awaitingName) { void giveName(q); return; }
     void ask(q, "asked in writing", false);
   }
 
@@ -192,6 +210,7 @@
         say("I did not catch that. Try again, or type your question.");
         return;
       }
+      if (awaitingName) { await giveName(heard); return; }
       await ask(heard, "asked aloud", true);
     } catch (err) {
       busy = false;

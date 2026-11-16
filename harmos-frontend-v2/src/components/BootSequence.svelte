@@ -40,13 +40,10 @@
     {id:"❖",name:"Explorer",key:null,role:"LEDGER VIEW",color:pal("22c55e")},
   ]);
 
-  // ?logo=alt shows the alternative logo motion; without it the original plays.
-  const logoAlt = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("logo") === "alt";
   let ready = $state(false);
   let now = $state(Date.now());
   let sweep = $state(0);
   let beat = $state(0);
-  let eyeOpen = $state(true);
   let teePhase = $state(0);
   let modulesLit = $state(0);
   // ── SCRAMBLE DECODE — module grid decrypts cell by cell ──────────
@@ -89,11 +86,10 @@
     // "Module_SYNOD: loaded", "Cryptographic boundary: sealed") printed here on
     // a timer. None of it reported anything. It is removed; the PROOF panel on
     // the right shows what the system actually measures.
-    const eyeT = setInterval(()=>{eyeOpen=false;setTimeout(()=>eyeOpen=true,150)},4000);
     const teeT = setInterval(()=>teePhase=(teePhase+1)%4,1200);
     const modT = setInterval(()=>{if(modulesLit<MODULES.length)modulesLit++},300);
     const decT = setInterval(()=>decodeTick++,70);
-    return ()=>{[eyeT,teeT,modT,decT,nowT,sweepT].forEach(clearInterval); stopStats(); stopLive()};
+    return ()=>{[teeT,modT,decT,nowT,sweepT].forEach(clearInterval); stopStats(); stopLive()};
   });
 
   function next(){if(beat<BEATS.length-1)beat++}
@@ -144,32 +140,28 @@
     <!-- CENTER -->
     <section class="center-stage" onclick={()=>ready?(beat===BEATS.length-1?finish():next()):null} onkeydown={(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ready?(beat===BEATS.length-1?finish():next()):null;}}} role="button" tabindex="0">
       <div class="center-panel">
-        <div class="orbit-border"></div>
         <div class="corner c-tl"><i></i></div><div class="corner c-tr"><i></i></div><div class="corner c-bl"><i></i></div><div class="corner c-br"><i></i></div>
         <div class="boot-vlabel mono">SEAL ASSEMBLY</div>
         <div class="boot-inner" onclick={(e)=>e.stopPropagation()} role="presentation">
           <div class="b-stage">
-            <div class="logo-zone b{beat}" class:lit={ready} class:alt={logoAlt}>
-              <span class="lz-floor"></span>
-              <img class="lg-refl" src="/harmos-logo.png" alt=""/>
-              <span class="lz-ring"></span>
-              <span class="lz-dust"><i></i><i></i><i></i><i></i><i></i><i></i></span>
-              <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
-              <span class="lg-ghost g-c"></span><span class="lg-ghost g-v"></span><span class="lg-ghost g-a"></span>
-              <div class="quantum-eye">
-                <svg viewBox="0 0 60 60" class="eye-svg">
-                  <circle cx="30" cy="30" r="22" fill="none" stroke={`${pal("00e5ff")}`} stroke-width="0.6" opacity="0.3"><animate attributeName="r" values="18;26;18" dur="2.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;0.1;0.3" dur="2.5s" repeatCount="indefinite"/></circle>
-                  <circle cx="30" cy="30" r="15" fill="none" stroke={`${pal("a855f7")}`} stroke-width="0.6" opacity="0.4"><animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/></circle>
-                  <circle cx="30" cy="30" r="10" fill={`${pal("020406")}`} stroke={`${pal("f59e0b")}`} stroke-width="1.2" opacity="0.9"><animate attributeName="stroke-width" values="1.2;2;1.2" dur="3s" repeatCount="indefinite"/></circle>
-                  <circle cx="30" cy="30" r="5" fill={`${pal("00e5ff")}`} opacity={eyeOpen?1:0.2}><animate attributeName="fill" values={`${pal("00e5ff")};${pal("a855f7")};${pal("f59e0b")};${pal("00e5ff")}`} dur="4s" repeatCount="indefinite"/></circle>
-                  {#each [0,45,90,135,180,225,270,315] as angle}
-                    <line x1="30" y1="30" x2="{30+Math.cos(angle*Math.PI/180)*28}" y2="{30+Math.sin(angle*Math.PI/180)*28}" stroke={`${pal("00e5ff")}`} stroke-width="0.4" opacity="0.15"><animate attributeName="opacity" values="0.15;0.5;0.15" dur="2s" repeatCount="indefinite" begin="{angle/360}s"/></line>
+            <div class="logo-zone b{beat}">
+                <svg class="alt-rays" viewBox="0 0 340 340" aria-hidden="true">
+                  {#each Array.from({ length: 48 }, (_, k) => k) as k}
+                    {@const a = (k / 48) * Math.PI * 2}
+                    {@const r2 = 128 + ((k * 37) % 5) * 8}
+                    <line class="ray-base" x1={170 + Math.cos(a) * 60} y1={170 + Math.sin(a) * 60} x2={170 + Math.cos(a) * r2} y2={170 + Math.sin(a) * r2} />
+                    <line class="ray c{k % 3}" style="--k:{k}" x1={170 + Math.cos(a) * 60} y1={170 + Math.sin(a) * 60} x2={170 + Math.cos(a) * r2} y2={170 + Math.sin(a) * r2} />
                   {/each}
+                  <circle class="halo-ring" cx="170" cy="170" r="112" />
+                  <g class="orbit">
+                    {#each Array.from({ length: 12 }, (_, k) => k) as k}
+                      {@const a = (k / 12) * Math.PI * 2}
+                      <circle class="orbit-dot" cx={170 + Math.cos(a) * 142} cy={170 + Math.sin(a) * 142} r="1.6" />
+                    {/each}
+                  </g>
+                  <circle class="core" cx="170" cy="170" r="5" />
                 </svg>
-              </div>
-              <span class="lg-sheen"></span><span class="lz-sweep"></span><span class="lz-pulse"></span>
-              <span class="lz-shield"><svg viewBox="0 0 48 48" width="100%" height="100%"><polygon points="24,4 42,13 42,35 24,44 6,35 6,13" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></span>
-              <span class="lz-spark sa"></span><span class="lz-spark sb"></span>
+              <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
             </div>
           </div>
           {#if beat===2}
@@ -290,8 +282,6 @@
   /* CENTER */
   .center-stage { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; min-height: 0; outline: none; }
   .center-panel { width: 100%; height: 100%; background: rgb(var(--pal-080c12) / 0.5); backdrop-filter: blur(16px); border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); border-radius: 16px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-  .orbit-border { position: absolute; inset: 0; border-radius: 16px; padding: 1.5px; background: conic-gradient(from 0deg, transparent 0%, rgb(var(--pal-00e5ff)) 25%, rgb(var(--pal-a855f7)) 50%, rgb(var(--pal-f59e0b)) 75%, transparent 100%); animation: orbit-spin 8s linear infinite; mask: linear-gradient(rgb(var(--pal-ffffff)) 0 0) content-box, linear-gradient(rgb(var(--pal-ffffff)) 0 0); -webkit-mask: linear-gradient(rgb(var(--pal-ffffff)) 0 0) content-box, linear-gradient(rgb(var(--pal-ffffff)) 0 0); mask-composite: exclude; -webkit-mask-composite: xor; pointer-events: none; }
-  @keyframes orbit-spin { to{transform:rotate(360deg)} }
   .corner { position: absolute; width: 18px; height: 18px; pointer-events: none; z-index: 3; }
   .corner i { position: absolute; width: 10px; height: 1px; background: rgb(var(--pal-00e5ff) / 0.35); }
   .c-tl { top: 12px; left: 12px; } .c-tl i:first-child { top: 0; left: 0; } .c-tl i:last-child { top: 0; left: 0; width: 1px; height: 10px; }
@@ -300,52 +290,40 @@
 
   .boot-inner { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px; min-height: 0; overflow-y: auto; }
   .b-stage { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; }
-  .logo-zone { position: relative; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; }
-  .logo-zone.lit { animation: logo-bloom 2.5s ease both; }
-  @keyframes logo-bloom { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
-  /* ALT logo motion (?logo=alt). Opt-in; removing the class restores the original. */
-  .logo-zone.alt { animation: none; }
-  .logo-zone.alt .lz-ring, .logo-zone.alt .lz-dust, .logo-zone.alt .lg-ghost,
-  .logo-zone.alt .lz-sweep, .logo-zone.alt .lz-pulse, .logo-zone.alt .lg-sheen { display: none; }
-  .logo-zone.alt .lg-base { animation: alt-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both, alt-breathe 6s ease-in-out 1.6s infinite; }
-  .logo-zone.alt::before { content: ""; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgb(var(--pal-00e5ff) / 0.2), transparent 62%); animation: alt-halo 6s ease-in-out infinite; }
-  .logo-zone.alt::after { content: ""; position: absolute; left: 50%; top: 50%; width: 200px; height: 1px; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgb(var(--pal-00e5ff)), transparent);
-    transform: translate(-50%, -50%) scaleX(0); opacity: 0; animation: alt-line 1.2s 0.25s cubic-bezier(0.2, 0.7, 0.1, 1) forwards; }
-  @keyframes alt-rise { from { opacity: 0; transform: translateY(14px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
-  @keyframes alt-breathe { 0%, 100% { filter: drop-shadow(0 0 14px rgb(var(--pal-00e5ff) / 0.12)); } 50% { filter: drop-shadow(0 0 28px rgb(var(--pal-00e5ff) / 0.34)); } }
-  @keyframes alt-halo { 0%, 100% { opacity: 0.5; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
-  @keyframes alt-line { to { transform: translate(-50%, -50%) scaleX(1); opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) {
-    .logo-zone.alt .lg-base, .logo-zone.alt::before, .logo-zone.alt::after { animation: none; }
-    .logo-zone.alt::after { transform: translate(-50%, -50%) scaleX(1); opacity: 0.35; }
+  .logo-zone { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }
+  .lg-base { width: 250px; height: 250px; object-fit: contain; position: relative; z-index: 2; filter: none; box-shadow: none;
+    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
+    animation: logo-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  .alt-rays { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
+  .alt-rays .ray-base { stroke: rgb(var(--pal-00e5ff) / 0.08); stroke-width: 1; }
+  .alt-rays .ray { fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 34 600; stroke-dashoffset: 34; opacity: 0;
+    animation: ray-travel 3.2s cubic-bezier(0.3, 0.1, 0.3, 1) infinite; animation-delay: calc(1.4s + var(--k) * 55ms); }
+  .alt-rays .ray.c0 { stroke: rgb(var(--pal-00e5ff)); }
+  .alt-rays .ray.c1 { stroke: rgb(var(--pal-a855f7)); }
+  .alt-rays .ray.c2 { stroke: var(--amber); }
+  .alt-rays .halo-ring { fill: none; stroke: rgb(var(--pal-7aa0d2) / 0.22); stroke-width: 1; stroke-dasharray: 2 6;
+    transform-box: fill-box; transform-origin: center; animation: alt-spin 26s linear infinite; }
+  .alt-rays .orbit { transform-box: fill-box; transform-origin: center; animation: alt-spin 18s linear infinite reverse; }
+  .alt-rays .orbit-dot { fill: rgb(var(--pal-00e5ff)); opacity: 0.55; }
+  .alt-rays .core { fill: rgb(var(--pal-e6edf4)); transform-box: fill-box; transform-origin: center; animation: alt-core 2.4s ease-in-out infinite; }
+  @keyframes logo-rise { from { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
+  @keyframes ray-travel { 0% { stroke-dashoffset: 34; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 0.8; } 100% { stroke-dashoffset: -170; opacity: 0; } }
+  @keyframes alt-spin { to { transform: rotate(360deg); } }
+  @keyframes alt-core { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.6); opacity: 1; } }
+  @media (max-width: 720px) {
+    .logo-zone { width: 250px; height: 250px; }
+    .lg-base { width: 180px; height: 180px; }
   }
-  .lz-floor { position: absolute; bottom: -12px; width: 120px; height: 10px; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 70%); border-radius: 50%; animation: floor-pulse 3s ease-in-out infinite; }
-  @keyframes floor-pulse { 0%,100%{transform:scale(1);opacity:0.5} 50%{transform:scale(1.1);opacity:1} }
-  .lg-refl { position: absolute; top: 10px; width: 120px; height: 120px; object-fit: contain; opacity: 0.06; transform: scaleY(-1); mask-image: linear-gradient(to bottom, rgb(var(--pal-000000) / 0.3), transparent); -webkit-mask-image: linear-gradient(to bottom, rgb(var(--pal-000000) / 0.3), transparent); pointer-events: none; }
-  .lz-ring { position: absolute; width: 145px; height: 145px; border: 1px solid rgb(var(--pal-00e5ff) / 0.08); border-radius: 50%; animation: ring-spin 20s linear infinite; }
-  @keyframes ring-spin { to{transform:rotate(360deg)} }
-  .lz-dust { position: absolute; inset: -20%; pointer-events: none; }
-  .lz-dust i { position: absolute; width: 1.5px; height: 1.5px; border-radius: 50%; background: rgb(var(--pal-00e5ff)); opacity: 0.3; }
-  .lz-dust i:nth-child(1){top:20%;left:30%;animation:dust-drift 5s infinite} .lz-dust i:nth-child(2){top:40%;left:70%;animation:dust-drift 7s infinite} .lz-dust i:nth-child(3){top:60%;left:20%;animation:dust-drift 6s infinite} .lz-dust i:nth-child(4){top:80%;left:50%;animation:dust-drift 8s infinite} .lz-dust i:nth-child(5){top:30%;left:80%;animation:dust-drift 5.5s infinite} .lz-dust i:nth-child(6){top:70%;left:40%;animation:dust-drift 7.5s infinite}
-  @keyframes dust-drift { 0%,100%{opacity:0;transform:translateY(0)} 50%{opacity:0.6;transform:translateY(-15px)} }
-  .lg-base { width: 120px; height: 120px; object-fit: contain; position: relative; z-index: 2; filter: drop-shadow(0 0 20px rgb(var(--pal-00e5ff) / 0.15)); }
-  .lg-ghost { position: absolute; width: 28px; height: 28px; border-radius: 50%; opacity: 0; filter: blur(8px); z-index: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .lg-base, .alt-rays .ray, .alt-rays .halo-ring, .alt-rays .orbit, .alt-rays .core { animation: none; }
+    .alt-rays .ray { opacity: 0.5; stroke-dashoffset: 0; }
+  }
   .g-c { background: rgb(var(--pal-00e5ff)); animation: ghost-orb 5s ease-in-out infinite; top: 8px; left: 8px; }
   .g-v { background: rgb(var(--pal-a855f7)); animation: ghost-orb 5s ease-in-out 1.6s infinite; top: 8px; right: 8px; }
   .g-a { background: rgb(var(--pal-f59e0b)); animation: ghost-orb 5s ease-in-out 3.3s infinite; bottom: 8px; left: 50%; transform: translateX(-50%); }
   @keyframes ghost-orb { 0%,100%{opacity:0;transform:scale(0.5)} 50%{opacity:0.5;transform:scale(1.2)} }
-  .quantum-eye { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 60px; height: 60px; z-index: 3; pointer-events: none; }
   .eye-svg { width: 100%; height: 100%; }
-  .lg-sheen { position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgb(var(--pal-ffffff) / 0.06), transparent); animation: sheen-sweep 5s ease-in-out infinite; z-index: 4; pointer-events: none; }
-  @keyframes sheen-sweep { 0%,100%{left:-100%} 50%{left:150%} }
-  .lz-sweep { position: absolute; inset: -10%; border-radius: 50%; border: 1px solid transparent; border-top-color: rgb(var(--pal-00e5ff) / 0.15); animation: sweep-rotate 4s linear infinite; pointer-events: none; }
-  @keyframes sweep-rotate { to{transform:rotate(360deg)} }
-  .lz-pulse { position: absolute; inset: -5%; border-radius: 50%; border: 1px solid rgb(var(--pal-00e5ff) / 0.06); animation: pulse-ring 3s ease-out infinite; pointer-events: none; }
-  @keyframes pulse-ring { 0%{transform:scale(0.8);opacity:1} 100%{transform:scale(1.5);opacity:0} }
-  .lz-shield { position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 24px; height: 24px; color: rgb(var(--pal-7aa0d2) / 0.15); pointer-events: none; }
-  .lz-spark { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: rgb(var(--pal-00e5ff)); pointer-events: none; }
   .sa { top: 20%; left: 20%; animation: spark-fly 3s ease-in-out infinite; } .sb { bottom: 20%; right: 20%; animation: spark-fly 4s ease-in-out 1s infinite; }
   @keyframes spark-fly { 0%,100%{opacity:0;transform:scale(0)} 50%{opacity:0.8;transform:scale(1.5)} }
 
@@ -376,7 +354,6 @@
 
   /* short viewports: keep the tray, chips and body from colliding */
   @media (max-height: 820px) {
-    .logo-zone { width: 110px; height: 110px; }
     .b-title { font-size: clamp(18px, 2.4vw, 26px); margin-bottom: 8px; }
     .b-body { font-size: 11px; line-height: 1.45; }
     .module-preview { margin-top: 8px; }

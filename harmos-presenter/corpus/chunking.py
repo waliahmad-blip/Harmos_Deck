@@ -396,12 +396,13 @@ _SECTION = re.compile(r"^SECTION\s+(\S+)")
 #   EXPERIMENT E14 - TITLE                   (prefixed style)
 #   C1 No "zero-knowledge" ... / C19: ...    (rule style)
 # The lookahead kills prose false-positives ("D50 written twice",
-# "D56, D57, D58 never written"): a real entry is followed by a date
-# paren, a colon, a dash, or a capitalized word - never a lowercase
-# verb or a comma. HARD CONSTRAINT banner lines are NOT boundaries;
-# the indented rule line beneath them is the entry.
+# "D56, D57, D58 never written", "D153 (LED:3360-3364) adopted ..."): a
+# real entry is followed by a paren holding a date, a colon, a dash, or
+# a capitalized word - never a lowercase verb, a comma, or a paren that
+# holds no date. HARD CONSTRAINT banner lines are NOT boundaries; the
+# indented rule line beneath them is the entry.
 _ENTRY_PREFIX = r"(?:DECISION ENTRY\s+|EXPERIMENT\s+)?"
-_AFTER_ID = r"(?=[(:\u2014]|\s[-\u2014:(A-Z0-9])"
+_AFTER_ID = r"(?=\s?\([^)]*\d{4}-\d{2}-\d{2}[^)]*\)|[:\u2014]|\s[-\u2014A-Z0-9])"
 _ENTITY = re.compile(
     r"^\s{0,8}" + _ENTRY_PREFIX
     + r"(D\d{1,3}|C\d{1,2}|F\d{1,2}|E\d{1,2})" + _AFTER_ID
@@ -451,6 +452,7 @@ def chunk_register(text: str, *, source_file: str, ingest_date: str,
             _emit(section_body, section_id, heading, "register",
                   source_file, ingest_date, tier, max_chars, out)
 
+    seen_sections: set[str] = set()
     for boundary_line, block in _iter_blocks(
             lines, lambda l: bool(_SECTION.match(l))):
         if boundary_line is None:
@@ -464,6 +466,9 @@ def chunk_register(text: str, *, source_file: str, ingest_date: str,
         token = (token_match.group(1).rstrip("-\u2014:,.[]")
                  if token_match else "")
         section_id = token if token else _slug(heading)
+        if section_id in seen_sections:
+            section_id = f"{section_id}-{_slug(heading)}"
+        seen_sections.add(section_id)
         emit_entries(section_id, heading, block)
 
     if not out:

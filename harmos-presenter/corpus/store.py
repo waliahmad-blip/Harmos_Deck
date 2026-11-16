@@ -114,7 +114,7 @@ def open_store(store_path: Path) -> sqlite3.Connection:
             "into a wrong location"
         )
     try:
-        conn = sqlite3.connect(store_path)
+        conn = sqlite3.connect(store_path, check_same_thread=False)
         conn.executescript(_SCHEMA)
     except sqlite3.Error as exc:
         raise StoreError(

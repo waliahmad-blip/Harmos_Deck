@@ -34,6 +34,27 @@
   const pct = (a: number, b: number) => (b > 0 ? Math.min(1, Math.max(0, a / b)) : 0);
   const ledgerTotal = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0);
 
+  // Each value resolves character by character from noise when it loads or changes.
+  const decodeText: Action<HTMLElement, string> = (node, target) => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const run = (to: string) => {
+      cancelAnimationFrame(raf);
+      if (reduce) { node.textContent = to; return; }
+      const t0 = performance.now();
+      const step = (t: number) => {
+        const k = Math.min(1, (t - t0) / 800);
+        const locked = Math.floor(k * to.length);
+        node.textContent = [...to].map((c, i) =>
+          i < locked || !/[A-Za-z0-9]/.test(c) ? c : "0123456789abcdef"[Math.floor(Math.random() * 16)]).join("");
+        if (k < 1) raf = requestAnimationFrame(step); else node.textContent = to;
+      };
+      raf = requestAnimationFrame(step);
+    };
+    run(target);
+    return { update: run, destroy: () => cancelAnimationFrame(raf) };
+  };
+
   // Counts up to the live value; the displayed number is always the measured one at the end.
   const countUp: Action<HTMLElement, number> = (node, target) => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,18 +116,18 @@
       {@render card(0, "cyan", "RECEIPT LEDGER", s.ledger_counts, ledgerBody)}
 
       {#snippet epochBody()}
-        <p class="pp-big mono">{s.epoch_day.value}</p>
+        <p class="pp-big mono"><span use:decodeText={String(s.epoch_day.value)}>{s.epoch_day.value}</span></p>
       {/snippet}
       {@render card(1, "violet", "EPOCH DAY", s.epoch_day, epochBody)}
 
       {#snippet dayBody()}
-        <p class="pp-hash mono" title={s.roots.day.value?.root ?? ""}>{short(s.roots.day.value?.root, 18)}</p>
+        <p class="pp-hash mono" title={s.roots.day.value?.root ?? ""}><span use:decodeText={short(s.roots.day.value?.root, 18)}>{short(s.roots.day.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.day.value?.size ?? 0} leaves</p>
       {/snippet}
       {@render card(2, "violet", "DAY ROOT", s.roots.day, dayBody)}
 
       {#snippet cpBody()}
-        <p class="pp-hash mono" title={s.roots.checkpoint.value?.root ?? ""}>{short(s.roots.checkpoint.value?.root, 18)}</p>
+        <p class="pp-hash mono" title={s.roots.checkpoint.value?.root ?? ""}><span use:decodeText={short(s.roots.checkpoint.value?.root, 18)}>{short(s.roots.checkpoint.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.checkpoint.value?.size ?? 0} days</p>
       {/snippet}
       {@render card(3, "violet", "CHECKPOINT ROOT", s.roots.checkpoint, cpBody)}
@@ -221,6 +242,8 @@
   .pp-card-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   .pp-card-h h3 { margin: 0; font-size: 9px; font-weight: 600; letter-spacing: 0.18em; color: var(--ink-dim); flex: 1; }
   .pp-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--tone); box-shadow: 0 0 6px var(--tone); }
+  .pp-card[data-source="live"] .pp-dot { animation: pp-beat 2.4s ease-in-out infinite; }
+  @keyframes pp-beat { 0%, 100% { opacity: 0.45; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.25); } }
   .pp-src { font-size: 8px; letter-spacing: 0.08em; color: var(--ink-faint); white-space: nowrap; }
   .pp-card[data-source="live"] .pp-src { color: var(--intel); }
 
@@ -284,7 +307,7 @@
   @keyframes pp-ping { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.4); opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .pp-card, .pp-meter i::after, .pp-skel span, .pp-beacon::after, .pp-beacon i::after, .pp-list::after { animation: none; }
+    .pp-card, .pp-meter i::after, .pp-skel span, .pp-beacon::after, .pp-beacon i::after, .pp-list::after, .pp-card[data-source="live"] .pp-dot { animation: none; }
     .pp-list::after { display: none; }
     .pp-meter i::after { transform: scaleX(var(--pct, 0)); }
   }
