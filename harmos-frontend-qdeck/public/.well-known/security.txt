@@ -1,0 +1,8 @@
+# HARMOS — security disclosure policy
+# Zero-trust is a dialogue. If you find a seam, tell us.
+Contact: mailto:admin@harmos.ai
+Expires: 2027-10-09T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://harmos.ai/.well-known/security.txt
+Policy: https://harmos.ai/#/custodian
+Acknowledgments: https://harmos.ai/
