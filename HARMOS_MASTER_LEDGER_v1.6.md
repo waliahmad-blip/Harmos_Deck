@@ -4892,3 +4892,12 @@ W6. SERVING. Port 3001 is the owner's process; not changed. Ports 3100 and 5173 
 W7. HOW THE DOCUMENTS RELATE. Roadmap section 2 holds the current facts. README, HANDOFF, PQ resume and
     the ledger point to it. Snapshot files (RESUME_2026-11-16_ARCHITECTURE, ARCHITECTURE_AND_DECISIONS,
     OPEN_ITEMS, FRONTEND_RECONCILIATION_WORKLIST) carry a superseded or snapshot banner.
+
+W8. CORRECTION TO W6 (2026-11-16). Port 3001 serves this frontend (owner's process, not changed). Port 3100 is
+    served by a different project (ourchemistry-enterprise web app). Port 5173 is served by a different project
+    (Noorix frontend). Neither was changed. Verified by reading the working directory of each listening process.
+W9. VERIFIED AT THIS CHECK (commit 7ff98bd and after): branch main only; backend 1792 passed, 3 skipped; crypto core
+    5 passed; presenter TTS 17/17 and speak route 5/5; frontend 214 files, 0 errors, 0 warnings; build passes with
+    entry chunk index-WuCVPZXI.js, served on 3001; schema 0015; migration 0016 present in code; /qdeck routes absent
+    from App.svelte; Q-DECK folder absent from disk and archived; secure store holds 3 manifest entries; two stray
+    sidecar files remain (roadmap L5, open).
