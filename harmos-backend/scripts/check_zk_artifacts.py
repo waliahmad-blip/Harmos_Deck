@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARTIFACTS = ROOT / "artifacts"
 MANIFEST = ARTIFACTS / "manifest.json"
-VK = ARTIFACTS / "vk.key"
+VK = ARTIFACTS / "vk.pub"
 PROOF = ARTIFACTS / "proof.json"
 
 
@@ -20,7 +20,7 @@ def main() -> int:
         print("manifest must declare post_quantum false")
         return 1
     if not VK.exists():
-        print("vk.key missing")
+        print("vk.pub missing")
         return 1
     digest = hashlib.sha256(VK.read_bytes()).hexdigest()
     if digest != manifest.get("vk_sha256"):

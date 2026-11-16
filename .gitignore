@@ -89,7 +89,6 @@ reports/
 *.env
 .fix_backups/
 harmos.db-*
-!harmos-backend/artifacts/vk.key
 # Record mutators — never committed
 harmos-backend/scripts/ledger_fix_*.py
 harmos-backend/scripts/ledger_amend_*.py

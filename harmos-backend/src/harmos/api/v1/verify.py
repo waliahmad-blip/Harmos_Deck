@@ -147,7 +147,7 @@ Worked example
       "block_number": null
     }
 
-    $ curl -sS https://host/v1/verify/artifacts/<64 hex chars> -o vk.key
+    $ curl -sS https://host/v1/verify/artifacts/<64 hex chars> -o vk.pub
 
 Ledger references
 -----------------
@@ -876,7 +876,7 @@ class ArtifactSpec:
 ARTIFACT_SPECS: Final[tuple[ArtifactSpec, ...]] = (
     ArtifactSpec(
         name="verification-key",
-        relative_path="artifacts/vk.key",
+        relative_path="artifacts/vk.pub",
         media_type=MEDIA_BINARY,
         description=(
             "Committed BN254 verification key. Public by design; the pins live "

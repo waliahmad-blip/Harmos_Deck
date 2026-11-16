@@ -3,7 +3,7 @@
 WHAT THIS FILE ESTABLISHES
 ==========================
 Two things, and only two. First, the proof committed at artifacts/proof.json verifies
-against the verification key committed at artifacts/vk.key, and the public inputs declared
+against the verification key committed at artifacts/vk.pub, and the public inputs declared
 by that proof satisfy sum(amounts) - claimed_total == 0 in decimal. Second, the tampered
 proof committed at artifacts/proof_bad.json does not verify against the same key through
 the same call. Every other line printed by this script exists to make those two statements
@@ -22,10 +22,10 @@ disagreement without verifying anything further.
 
 THREE SOURCES, NOT TWO
 ======================
-For artifacts/vk.key, three digests are compared: the pin hard-coded in this script, the
+For artifacts/vk.pub, three digests are compared: the pin hard-coded in this script, the
 value the manifest records under vk_sha256, and the digest computed from the bytes on
 disk. If the manifest records the digest, all three must agree. A single tampered
-artifact cannot satisfy the check alone: tampering with vk.key on disk breaks agreement
+artifact cannot satisfy the check alone: tampering with vk.pub on disk breaks agreement
 between measured and pin, tampering with the manifest breaks agreement between manifest
 and pin, and tampering with this script's pin breaks agreement between pin and both of
 the others. When the manifest does not record vk_sha256, the script falls back to a
@@ -112,7 +112,7 @@ from typing import Callable, Mapping, Sequence
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[1]
 
-VK_RELATIVE: str = "artifacts/vk.key"
+VK_RELATIVE: str = "artifacts/vk.pub"
 VK_BYTES: int = 263_431
 VK_SHA256: str = (
     "6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0"
@@ -1257,7 +1257,7 @@ def run(argv: Sequence[str]) -> int:
     srs_manifest: tuple[str, str] | None = manifest_digest(manifest, MANIFEST_SRS_KEYS)
 
     vk_ok, vk_lines = compare_pinned_artifact(
-        artifact="vk.key",
+        artifact="vk.pub",
         path=vk_path,
         expected_bytes=VK_BYTES,
         pin_digest=VK_SHA256,
@@ -1268,7 +1268,7 @@ def run(argv: Sequence[str]) -> int:
     emit([""])
     if not vk_ok:
         raise fail(
-            "pin check FAIL on artifacts/vk.key; nothing was verified, because a verdict "
+            "pin check FAIL on artifacts/vk.pub; nothing was verified, because a verdict "
             "against an unrecorded or unharmonised key proves nothing",
             EXIT_PIN,
         )

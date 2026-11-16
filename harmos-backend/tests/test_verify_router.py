@@ -175,7 +175,7 @@ SUCCESS_OUTCOMES: frozenset[str] = frozenset(
 #: a test file would drift from the artifact it is supposed to represent.
 PROOF_JSON_PATH: Path = REPO_ROOT / "artifacts" / "proof.json"
 PROOF_BAD_PATH: Path = REPO_ROOT / "artifacts" / "proof_bad.json"
-VK_PATH: Path = REPO_ROOT / "artifacts" / "vk.key"
+VK_PATH: Path = REPO_ROOT / "artifacts" / "vk.pub"
 MANIFEST_PATH: Path = REPO_ROOT / "artifacts" / "manifest.json"
 
 
@@ -393,7 +393,7 @@ def artifact_root(tmp_path: Path) -> Path:
     root = tmp_path / "artifact-root"
     (root / "artifacts").mkdir(parents=True, exist_ok=True)
     (root / "circuits").mkdir(parents=True, exist_ok=True)
-    (root / "artifacts" / "vk.key").write_bytes(FAKE_VK_BYTES)
+    (root / "artifacts" / "vk.pub").write_bytes(FAKE_VK_BYTES)
     (root / "artifacts" / "manifest.json").write_bytes(FAKE_MANIFEST_BYTES)
     (root / "circuits" / "settings.json").write_bytes(FAKE_SETTINGS_BYTES)
     return root
@@ -416,7 +416,7 @@ def oversize_registry(artifact_root: Path) -> Iterator[verify.ArtifactRegistry]:
     Used to prove the size cap is structural: an artifact that does not fit is
     never published, so the route cannot serve it even if asked by its digest.
     """
-    (artifact_root / "artifacts" / "vk.key").write_bytes(b"x" * 4096)
+    (artifact_root / "artifacts" / "vk.pub").write_bytes(b"x" * 4096)
     yield verify.ArtifactRegistry(
         root=artifact_root,
         max_bytes=1024,
@@ -1195,7 +1195,7 @@ def test_p17_real_manifest_pin_matches_the_committed_verification_key() -> None:
     actual = verify.sha256_hex(VK_PATH.read_bytes())
 
     assert actual == manifest["vk_sha256"], (
-        "committed vk.key does not hash to the digest pinned in manifest.json"
+        "committed vk.pub does not hash to the digest pinned in manifest.json"
     )
     assert VK_PATH.stat().st_size == manifest["vk_bytes"]
 
@@ -1661,8 +1661,8 @@ def test_g9_traversal_attempt_is_422_and_reads_nothing(
         "../../etc/passwd",
         "..%2F..%2Fetc%2Fpasswd",
         "/etc/passwd",
-        "artifacts/vk.key",
-        "./artifacts/vk.key",
+        "artifacts/vk.pub",
+        "./artifacts/vk.pub",
         "..",
         ".",
         "~/.ssh/id_rsa",
@@ -1706,7 +1706,7 @@ def test_g10_oversize_artifact_is_never_published(tmp_path: Path) -> None:
     root = tmp_path / "capped"
     (root / "artifacts").mkdir(parents=True)
     big = b"x" * 4096
-    (root / "artifacts" / "vk.key").write_bytes(big)
+    (root / "artifacts" / "vk.pub").write_bytes(big)
 
     registry = verify.ArtifactRegistry(
         root=root, max_bytes=1024, specs=verify.ARTIFACT_SPECS

@@ -10,7 +10,7 @@ EZKL here provides liveness/conservation proofs on BN254.  It is not
 post-quantum.  Permanence comes from hash anchoring plus post-quantum
 signatures, not from the proof system alone.
 
-The acceptance test is the sha256 of vk.key.  It is never a compiled-circuit
+The acceptance test is the sha256 of vk.pub.  It is never a compiled-circuit
 digest because onnx -> compiled is not byte-stable on this machine while
 compiled -> vk is.
 
@@ -46,7 +46,7 @@ SETTINGS_PATH = STAGING / "settings.json"
 COMPILED_PATH = STAGING / "conservation_3flow.compiled"
 WITNESS_BALANCED = STAGING / "witness_balanced.json"
 WITNESS_BAD = STAGING / "witness_bad.json"
-VK_PATH = STAGING / "vk.key"
+VK_PATH = STAGING / "vk.pub"
 PK_PATH = STAGING / "pk.key"
 
 INPUT_SCALE = 12

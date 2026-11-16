@@ -20,7 +20,7 @@ Determinism contract (measured twice on the reference machine, 2026-11-04)
   compare that digest against a stored constant.
 * ``compiled -> vk`` IS byte-stable: the committed compiled circuit and a
   freshly recompiled one both derive the same verification key. The acceptance
-  test for a rebuild is ``sha256(artifacts/vk.key) == manifest["vk_sha256"]``
+  test for a rebuild is ``sha256(artifacts/vk.pub) == manifest["vk_sha256"]``
   and nothing else.
 * ``circuits/settings.json`` is a COMMITTED INPUT. It carries a fixed
   ``timestamp``, so regenerating it with gen_settings or recalibrating it
@@ -464,7 +464,7 @@ def build(
     workspace.mkdir(parents=True, exist_ok=True)
     onnx_path = workspace / "conservation.onnx"
     compiled_path = workspace / "conservation.compiled"
-    vk_path = workspace / "vk.key"
+    vk_path = workspace / "vk.pub"
     pk_path = workspace / "pk.key"
 
     export_onnx(onnx_path)

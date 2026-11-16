@@ -76,7 +76,7 @@ FORBIDDEN_REGEX: re.Pattern[str] = re.compile(r"private_seed\s*=")
 
 PINNED_ARTIFACTS: tuple[tuple[str, str, int], ...] = (
     (
-        "artifacts/vk.key",
+        "artifacts/vk.pub",
         "6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0",
         263_431,
     ),
