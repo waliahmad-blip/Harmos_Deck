@@ -1,14 +1,29 @@
 """Conservation circuit: a false total must not pass as balanced."""
 import json
+import os
 
 import pytest
 
 from harmos.provers.ezkl_engine import COMPILED, PK, SRS, VK, prove, verify
 
+_PARAMS_READY = all(p.exists() for p in (COMPILED, VK, PK, SRS))
+_IN_CI = os.environ.get("CI", "").strip().lower() == "true"
+_MISSING = [p.name for p in (COMPILED, VK, PK, SRS) if not p.exists()]
+
+# Locally a missing parameter set skips the module. In CI it must fail, so the
+# ZK checks cannot pass silently. HARMOS_ZK_PARAMS_DIR must point at pk.key.
 pytestmark = pytest.mark.skipif(
-    not all(p.exists() for p in (COMPILED, VK, PK, SRS)),
-    reason="ZK artefacts absent: pk.key, kzg.srs and the compiled circuit are gitignored",
+    not _PARAMS_READY and not _IN_CI,
+    reason="ZK artefacts absent (set HARMOS_ZK_PARAMS_DIR to the directory holding pk.key)",
 )
+
+
+if _IN_CI and not _PARAMS_READY:
+    def test_zk_parameters_are_present_in_ci():
+        pytest.fail(
+            "CI requires the ZK parameter set; HARMOS_ZK_PARAMS_DIR must hold pk.key. "
+            f"Missing: {', '.join(_MISSING)}"
+        )
 
 AMOUNTS = [10.5, 20.25, 5.0, 4.25]
 

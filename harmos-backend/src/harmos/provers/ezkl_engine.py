@@ -67,8 +67,11 @@ ARTIFACTS = ROOT / "artifacts"
 COMPILED = CIRCUITS / "conservation.compiled"
 SETTINGS = CIRCUITS / "settings.json"
 SRS = CIRCUITS / "kzg.srs"
-VK = ARTIFACTS / "vk.key"
-PK = ARTIFACTS / "pk.key"
+VK = ARTIFACTS / "vk.pub"
+# The proving key is kept outside the repository (ledger K2). HARMOS_ZK_PARAMS_DIR
+# points at the directory that holds it; without the variable the in-tree path is used.
+PARAMS_DIR = Path(os.environ["HARMOS_ZK_PARAMS_DIR"]) if os.environ.get("HARMOS_ZK_PARAMS_DIR") else ARTIFACTS
+PK = PARAMS_DIR / "pk.key"
 MANIFEST = ARTIFACTS / "manifest.json"
 
 CIRCUIT_NAME = "conservation"
@@ -484,7 +487,7 @@ def describe_artifact(
     if content_sha256 == manifest.vk_sha256:
         return ArtifactDescriptor(
             sha256=manifest.vk_sha256,
-            name="vk.key",
+            name="vk.pub",
             role="verification_key",
             path=VK,
             size_bytes=manifest.vk_bytes,
