@@ -4946,3 +4946,25 @@ AA1. The primary second factor for admin, CODEOWNERS, cloud and root accounts is
      second-factor authentication. The YubiKey entries about seals and procurement elsewhere in this ledger concern
      a different question and are unchanged.
 AA2. Fallback: RFC 6238 TOTP in Aegis or Ente Auth. SHA-1 TOTP stays outside the PQ claim.
+
+================================================================================
+APPENDIX AB — FOUNDER APPROVALS (2026-11-17, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+AB1. HARMOS_KEY_CLASS. Approved, fail-closed. DEV only when HARMOS_ENV is dev, local or test, or PYTEST_CURRENT_TEST
+     is set. If both HARMOS_KEY_CLASS and HARMOS_ENV are unset, or the environment is unknown, startup fails before
+     any socket is bound. Key class in HARMOS-KEYID-V2 must match the declared class, both directions.
+AB2. WAVE ORDER. Approved as-is. Wave 1 PRs in order: (1) B5+B21 Alembic guard, done. (2) B1 Conduit view-change and
+     vote signing with ML-DSA-87, distinct FIPS 204 contexts, replay tracking. Then B7+B8, then B3+B4.
+AB3. PUSH. Approved with a pre-push scan. Push the monorepo to origin/monorepo-2026-11-17. origin/main is not touched.
+     Scan all reachable history for .env files, private-key headers, and key lengths (ML-DSA-87 sk 4,896 B,
+     SLH-DSA-SHA2-256s sk 128 B, ML-KEM-1024 dk 3,168 B) before the push.
+AB4. STALE BRANCH DELETION. Approved as-is. Bundle first. Check containment with git merge-base --is-ancestor, and
+     git cherry for squash merges. Start with stage0-foundation and stage1-real-pqc.
+AB5. WRITE FREEZE AND READ SUNSET. Approved with label rule. After the caller audit: writes of unversioned receipts
+     are rejected (400, UnversionedReceiptRejected), with the caller logged. For 30 days, the 14 legacy rows return
+     verified: false, evidence_label LEGACY_V1_UNVERIFIED or NONE, with Deprecation and Sunset headers. Never MLDSA87.
+     The 2 canonical v2 receipts stay verified. After day 30, legacy rows are verified only through their inclusion
+     proof in the signed archival checkpoint.
+AB6. STILL OPEN: the governance handle name (item 11 of roadmap section 13).

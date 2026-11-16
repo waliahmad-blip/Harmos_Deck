@@ -91,7 +91,7 @@ No AI attribution in the repo. Commits carry human authorship only.
 | 3.5 | Validator key chain (A1): Genesis, Synod, validators | [A] | DONE | `bc9fd06`; 8 tests |
 | 3.6 | Wire validator chain into a route at startup (B2) | [A] | OPEN | Signed manifest; fail closed when missing |
 | 3.7 | DEV-key gate (A10) | [A] | DONE | `bc9fd06`; 6 tests |
-| 3.8 | Key class checked where the receipt signer is built (B3) | [A] | OPEN | Recommendation, awaiting founder: fail in production only; DEV default elsewhere |
+| 3.8 | Key class checked where the receipt signer is built (B3) | [A] | OPEN | Approved 2026-11-17: fail-closed rule in decision 9 |
 | 3.9 | Trace source of the 14 legacy signatures (B6) | [S] | OPEN | Git history of writers; record result |
 | 3.10 | Ask profile stored per receipt; plane ID in binding (B7) | [A] | OPEN | Then the three remaining tamper tests apply |
 | 3.11 | Conduit validity bound to chronicle epoch (B10) | [A] | OPEN | Needs 3.6 |
@@ -166,9 +166,9 @@ No AI attribution in the repo. Commits carry human authorship only.
 6. `pk.key` outside the repo; checksum recorded; path via `HARMOS_ZK_PARAMS_DIR`.
 7. 2FA: 1Password (subscription) primary for admin, CODEOWNERS, cloud and root accounts; RFC 6238 TOTP fallback in Aegis or Ente Auth. No hardware keys.
 8. Commits carry human authorship only.
-9. Unset `HARMOS_KEY_CLASS` (recommendation, not yet confirmed by the founder): fail in production only; DEV default elsewhere.
+9. Unset `HARMOS_KEY_CLASS` (approved by the founder, 2026-11-17): fail closed. DEV is the default only when `HARMOS_ENV` is `dev`, `local` or `test`, or when `PYTEST_CURRENT_TEST` is set. If both `HARMOS_KEY_CLASS` and `HARMOS_ENV` are unset, or the environment is unknown, startup fails before any socket is bound. The key's `HARMOS-KEYID-V2` class must match the declared class in both directions.
 
-Founder inputs outstanding: governance handle (3.25); November backup key (3.2), supplied out of band. The review's wave order (section 5) is a proposal the founder has not confirmed.
+Founder inputs outstanding: governance handle (3.25); November backup key (3.2), supplied out of band. The review's wave order (section 5) is approved as of 2026-11-17 (see section 13).
 
 ## 7. Known risks at close
 1. Live DB at 0015 with one row's split values lost (M1). Recovery depends on 3.2.
@@ -273,10 +273,10 @@ Every answer below was given by the founder in the conversation. Where the recor
 | 9 | A4 (recover dropped split values) | Approved after the B5/B21 guard. The key is supplied out of band, never pasted or committed | §3.2 | Waiting for the key |
 | 10 | Keep the live DB at `0015` until told otherwise | Implied by "do not touch live until guard"; no go-ahead to apply 0016 | §3.1 | Not applied |
 | 11 | Governance handle for CODEOWNERS | Direction: a dedicated governance handle, separate from personal accounts. **No handle name is in the record** | §3.25 | Open: name needed |
-| 12 | Unset `HARMOS_KEY_CLASS` rule | **No answer in the record.** Recommendation only: fail in production, DEV default elsewhere | §6 item 9 (marked) | Open |
-| 13 | Wave order from the external review | **No answer in the record.** Proposal only | §5 (marked) | Open |
-| 14 | Push to origin, and to which branch | **No answer in the record** | §2 | Open |
-| 15 | Delete stale remote branches | **No answer in the record** (A7 requires approval) | §3.26 | Open |
-| 16 | 30-day notice before rejecting unversioned receipts | **No answer in the record** | §3.4 | Open |
+| 12 | Unset `HARMOS_KEY_CLASS` rule | Approved 2026-11-17: fail-closed. DEV only when `HARMOS_ENV` is dev, local or test, or `PYTEST_CURRENT_TEST` is set. Both unset: fail startup | §6 item 9 | Decided |
+| 13 | Wave order from the external review | Approved as-is 2026-11-17. First two Wave 1 PRs: B5+B21, then B1 | §5 | Decided |
+| 14 | Push to origin, and to which branch | Approved 2026-11-17: push to `origin/monorepo-2026-11-17` after a full-history secret and key-size scan. `origin/main` untouched | §2 | Decided. Scan and push pending |
+| 15 | Delete stale remote branches | Approved as-is 2026-11-17: bundle first; `git merge-base --is-ancestor`, and `git cherry` for squash merges, before each deletion. Start with `stage0-foundation` and `stage1-real-pqc` | §3.26 | Decided. Checks pending |
+| 16 | Write freeze and 30-day read sunset | Approved 2026-11-17 with label rule: writes of unversioned receipts rejected once the caller audit is done. During the 30 days, the 14 legacy rows return `verified: false` with `LEGACY_V1_UNVERIFIED` or `NONE`, never MLDSA87. The 2 canonical v2 receipts stay verified. | §3.4 | Decided. Caller audit pending |
 
-Items 11–16 are the only questions with no answer in the record. Everything else above is answered and recorded.
+Item 11 (governance handle name) is the only item without an answer. Items 12–16 were answered 2026-11-17 and are recorded above.

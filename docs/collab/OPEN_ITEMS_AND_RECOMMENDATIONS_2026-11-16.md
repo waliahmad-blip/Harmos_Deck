@@ -101,3 +101,8 @@ production behaviour, and needs the founder's go-ahead before it runs.
 - **A3 (reject unversioned receipts):** do B6 first, to identify which code writes unversioned rows. Otherwise we cannot tell which writers to stop.
 - **Sequencing (from the external review):** B1 (view-change votes) is the P0 and should come next, together with the B10 epoch binding and a distinct FIPS 204 context. The context must be one registry shared with the vote context. B1 is not yet built.
 - **C5 before C4:** the conservation circuit goes first, to test the FRI pipeline on a small circuit.
+
+
+## G. Founder approvals of 2026-11-17
+
+See ledger appendix AB and roadmap section 13. Approved: HARMOS_KEY_CLASS fail-closed rule; Wave order; push to `origin/monorepo-2026-11-17` after a scan; bundle-first stale branch deletion; write freeze and 30-day read sunset with the label rule. Still open: the governance handle name.
