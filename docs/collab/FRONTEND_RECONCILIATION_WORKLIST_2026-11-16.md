@@ -124,3 +124,36 @@ full tree is in git history (`c360155`) and in the snapshot archive. Items: `COD
 `PROJECT-BLUEPRINT.md`, `PROJECT_STATUS.md`, `README.md`, `package.json`, `package-lock.json`, `tsconfig.json`,
 `vite.config.ts`, and the `docs/` files (user guide, audits, blueprint, design). These are not in the live app's
 build, except the root configs, which the live app keeps.
+
+## Deep check: animation and graphics not yet in the live app (2026-11-16)
+
+Line-level comparison of animation, transition, keyframe, canvas and timer code. A count means Q-DECK has that line and yours does not, verbatim. Reworded code can still appear here, so each file needs review.
+
+Total: 231 lines across 24 files.
+
+| File (under src/) | Q-DECK lines not in live app |
+|---|---|
+| `components/BootSequence.svelte` | 68 |
+| `routes/OracleModule.svelte` | 24 |
+| `routes/SynodModule.svelte` | 18 |
+| `components/GateLock.svelte` | 14 |
+| `routes/FleetModule.svelte` | 13 |
+| `routes/Landing.svelte` | 12 |
+| `routes/StampModule.svelte` | 11 |
+| `routes/MachinaModule.svelte` | 9 |
+| `routes/CitadelModule.svelte` | 9 |
+| `routes/AgoraModule.svelte` | 8 |
+| `components/SovereignChamber.svelte` | 7 |
+| `routes/GenesisModule.svelte` | 6 |
+| `routes/VerdictModule.svelte` | 5 |
+| `routes/SentinelModule.svelte` | 5 |
+| `components/HarmosAgent.svelte` | 5 |
+| `routes/HeraldModule.svelte` | 4 |
+| `routes/CustodianModule.svelte` | 4 |
+| `routes/ConduitModule.svelte` | 2 |
+| `components/EconomyFlow.svelte` | 2 |
+| `routes/bazar/BazarApp.svelte` | 1 |
+| `routes/Codex.svelte` | 1 |
+| `components/ThreatRadar.svelte` | 1 |
+| `components/FocusOverlay.svelte` | 1 |
+| `app.css` | 1 |
