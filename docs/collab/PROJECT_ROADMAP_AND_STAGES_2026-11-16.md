@@ -85,13 +85,13 @@ No AI attribution in the repo. Commits carry human authorship only.
 | # | Task | Tier | Status | Note |
 |---|---|---|---|---|
 | 3.1 | Apply migration 0015 and 0016 to live, after backup and guard (A1) | [S] | OPEN | Founder go-ahead. Live is at 0015 today |
-| 3.2 | Recover dropped split values from November backups (A4) | [S] | OPEN | Founder supplies key out of band; isolated copy |
+| 3.2 | Recover dropped split values from November backups (A4) | [S] | OPEN | Approved by the founder after the B5/B21 guard (done). Waiting for the founder's key, supplied out of band; isolated copy |
 | 3.3 | Legacy checkpoint row (A2, S8) | [A] | OPEN | After 3.1 and 3.9 (B6). Tag DEV-signed until 3.13 |
 | 3.4 | Reject unversioned receipt formats (A3) | [A] | OPEN | Caller check first; 30-day notice; canon rows stay verifiable |
 | 3.5 | Validator key chain (A1): Genesis, Synod, validators | [A] | DONE | `bc9fd06`; 8 tests |
 | 3.6 | Wire validator chain into a route at startup (B2) | [A] | OPEN | Signed manifest; fail closed when missing |
 | 3.7 | DEV-key gate (A10) | [A] | DONE | `bc9fd06`; 6 tests |
-| 3.8 | Key class checked where the receipt signer is built (B3) | [A] | OPEN | Founder rule: fail in production only; DEV default elsewhere |
+| 3.8 | Key class checked where the receipt signer is built (B3) | [A] | OPEN | Recommendation, awaiting founder: fail in production only; DEV default elsewhere |
 | 3.9 | Trace source of the 14 legacy signatures (B6) | [S] | OPEN | Git history of writers; record result |
 | 3.10 | Ask profile stored per receipt; plane ID in binding (B7) | [A] | OPEN | Then the three remaining tamper tests apply |
 | 3.11 | Conduit validity bound to chronicle epoch (B10) | [A] | OPEN | Needs 3.6 |
@@ -166,9 +166,9 @@ No AI attribution in the repo. Commits carry human authorship only.
 6. `pk.key` outside the repo; checksum recorded; path via `HARMOS_ZK_PARAMS_DIR`.
 7. 2FA: FIDO2 hardware keys primary; RFC 6238 TOTP fallback; password manager 1Password.
 8. Commits carry human authorship only.
-9. Unset `HARMOS_KEY_CLASS`: fail in production only; DEV default elsewhere.
+9. Unset `HARMOS_KEY_CLASS` (recommendation, not yet confirmed by the founder): fail in production only; DEV default elsewhere.
 
-Founder inputs outstanding: governance handle (3.25); November backup key (3.2), supplied out of band.
+Founder inputs outstanding: governance handle (3.25); November backup key (3.2), supplied out of band. The review's wave order (section 5) is a proposal the founder has not confirmed.
 
 ## 7. Known risks at close
 1. Live DB at 0015 with one row's split values lost (M1). Recovery depends on 3.2.

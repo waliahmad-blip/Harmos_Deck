@@ -4909,3 +4909,14 @@ Appended. No earlier text was edited.
 
 X1. The final frontend URL is https://192.168.18.114:3001/ (port 3001). This is the owner's final choice and
     is not to be changed. Recorded in README.md, docs/collab/HANDOFF.md, and the roadmap frontend row.
+
+================================================================================
+APPENDIX Y — CORRECTION OF FOUNDER ATTRIBUTION (2026-11-17, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+Y1. The unset-HARMOS_KEY_CLASS rule (fail in production only; DEV default elsewhere) is a recommendation of this
+    record. It was listed as a founder decision by mistake. It is awaiting the founder's answer.
+Y2. A4 (recovery of the dropped split values): the founder approved it after the B5/B21 guard (done). It waits for the
+    founder's key, supplied out of band.
+Y3. The wave order from the external review is a proposal. The founder has not confirmed it.
