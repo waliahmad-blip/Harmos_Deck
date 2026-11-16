@@ -3,22 +3,32 @@
   // HarmosAgent — ASK HARMOS · the sovereign agent dock
   // ─────────────────────────────────────────────────────────────────────
   // A floating dock on every surface: visitors talk to HARMOS itself.
-  // Answers stream (SSE) from the gateway's /v1/agent/* endpoints, which
-  // proxy the LOCAL model on Harmos-owned hardware — no cloud, ever.
+  // Answers come from the presenter (loopback-only) through the gateway's
+  // /v1/presenter/* proxy. Speech in is transcribed on Harmos hardware;
+  // speech out is synthesised by Fish Audio (D157) and says so in the footer.
   //
   // HONESTY CONTRACT (same law as PQC/zkML copy):
   //   · Header badge shows the real uplink state: LIVE / OFFLINE.
-  //   · When the model is not deployed, the widget says so and refuses
+  //   · When the presenter is not reachable, the widget says so and refuses
   //     to improvise — a canned reply dressed as AI would break trust.
-  //   · Footer states the knowledge source: project docs via RAG.
+  //   · Footer states the knowledge source and where the voice goes.
   //
   // GATE NOTE: mounted OUTSIDE .app-shell, so the observer gatekeeper
   // never swallows its clicks — talking to HARMOS IS the demo.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { AGENT_BASE } from "../lib/api";
+  import { toAsrWav, toBase64 } from "../lib/voice_wav";
 
   interface Msg { role: "u" | "a"; text: string }
+
+  class PresenterRefusal extends Error {
+    status: number;
+    constructor(status: number, message: string) {
+      super(message);
+      this.status = status;
+    }
+  }
 
   // Ready-made questions — ten starting points covering how to USE the
   // system and where to SEE results, in plain words. The revenue split is
@@ -40,13 +50,25 @@
   let open = $state(false);
   let input = $state("");
   let busy = $state(false);
+  let recording = $state(false);
   let msgs = $state<Msg[]>([]);
   let status = $state<"unknown" | "live" | "offline">("unknown");
   let bodyEl = $state<HTMLElement | null>(null);
+  let recorder: MediaRecorder | null = null;
+  const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(12)),
+    (b) => b.toString(16).padStart(2, "0")).join("");
+
+  const JSON_HEADERS = { "Content-Type": "application/json" };
+
+  async function readReply(res: Response): Promise<Record<string, unknown>> {
+    const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!res.ok) throw new PresenterRefusal(res.status, String(data.detail ?? data.error ?? ""));
+    return data;
+  }
 
   async function probe(): Promise<void> {
     try {
-      const r = await fetch(`${AGENT_BASE}/v1/agent/health`, { signal: AbortSignal.timeout(4000) });
+      const r = await fetch(`${AGENT_BASE}/v1/presenter/health`, { signal: AbortSignal.timeout(4000) });
       status = r.ok ? "live" : "offline";
     } catch {
       status = "offline";
@@ -62,73 +84,125 @@
     requestAnimationFrame(() => { if (bodyEl) bodyEl.scrollTop = bodyEl.scrollHeight; });
   }
 
-  async function send(text?: string): Promise<void> {
-    const q = (text ?? input).trim();
-    if (!q || busy) return;
-    input = "";
-    if (status !== "live") await probe();
+  function say(text: string): void {
+    msgs = [...msgs, { role: "a", text }];
+    scrollDown();
+  }
+
+  function refusalText(err: unknown): string {
+    if (err instanceof PresenterRefusal) {
+      if (err.status === 429) return "RATE LIMITED — too many questions from this connection. Ask again in a minute.";
+      if (err.status === 503) return "SOVEREIGN CORE OFFLINE — the presenter is not reachable from the gateway. I refuse to fake an answer.";
+      if (err.status === 400 || err.status === 413) return `⚠ ${err.message || "the presenter refused that request"}`;
+      return `⚠ CORE FAULT — ${err.message || `the gateway answered ${err.status}`} · the gateway named it; check the gateway journal.`;
+    }
+    return "UPLINK LOST — the gateway did not answer. Nothing here is simulated; when the presenter is reachable, this panel answers from it.";
+  }
+
+  async function speakAnswer(text: string): Promise<void> {
+    try {
+      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/speak`, {
+        method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text }),
+      }));
+      await new Audio(`data:audio/mpeg;base64,${String(data.audio_base64)}`).play();
+    } catch (err) {
+      const why = err instanceof PresenterRefusal ? err.message : "the speech route did not answer";
+      say(`⚠ VOICE OUT — ${why}. The answer above is the text.`);
+    }
+  }
+
+  async function ask(q: string, modality: "asked aloud" | "asked in writing", aloud: boolean): Promise<void> {
     msgs = [...msgs, { role: "u", text: q }];
     scrollDown();
+    if (status !== "live") await probe();
     if (status !== "live") {
-      msgs = [...msgs, { role: "a", text: "SOVEREIGN CORE OFFLINE — the local model is not deployed on this gateway yet. I refuse to fake an answer. Check back once the operator brings the weights online." }];
-      scrollDown();
+      say("SOVEREIGN CORE OFFLINE — the presenter is not deployed on this gateway yet. I refuse to fake an answer. Check back once the operator brings it online.");
       return;
     }
     busy = true;
-    msgs = [...msgs, { role: "a", text: "" }];
-    const idx = msgs.length - 1;
-    scrollDown();
     try {
-      const history = msgs.slice(0, idx).slice(-8).map((m) => ({
-        role: m.role === "u" ? "user" : "assistant",
-        content: m.text,
-      }));
-      const res = await fetch(`${AGENT_BASE}/v1/agent/chat`, {
+      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/ask`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: q, history }),
-      });
-      if (!res.ok || !res.body) throw new Error(`agent ${res.status}`);
-      const reader = res.body.getReader();
-      const dec = new TextDecoder();
-      let buf = "";
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        const lines = buf.split("\n");
-        buf = lines.pop() ?? "";
-        for (const ln of lines) {
-          const t = ln.trim();
-          if (!t.startsWith("data:")) continue;
-          try {
-            const payload = JSON.parse(t.slice(5));
-            if (payload.delta) {
-              msgs[idx] = { role: "a", text: msgs[idx].text + payload.delta };
-              scrollDown();
-            } else if (payload.error) {
-              // HONESTY SEAM (phase 19): the gateway now names model faults
-              // in-band ("model rejected 404: …", "uplink lost"). Show the
-              // name — never swap in the generic silence line over a real
-              // diagnosis. Setting text here also suppresses that fallback.
-              msgs[idx] = { role: "a", text: `⚠ CORE FAULT — ${payload.error} · the gateway named it; check the gateway journal.` };
-              scrollDown();
-            }
-          } catch { /* partial JSON line — next chunk completes it */ }
-        }
-      }
-      if (!msgs[idx].text) msgs[idx] = { role: "a", text: "…the core returned silence. Re-ask, or check gateway logs." };
-    } catch {
-      status = "offline";
-      msgs[idx] = { role: "a", text: "UPLINK LOST — the gateway did not answer. Nothing here is simulated; when the local model is reachable, this panel streams from it live." };
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: "" }),
+      }));
+      const answer = String(data.answer ?? "").trim() || "…the core returned silence. Re-ask, or check presenter logs.";
+      say(answer);
+      if (aloud) await speakAnswer(answer);
+    } catch (err) {
+      if (err instanceof PresenterRefusal && err.status === 503) status = "offline";
+      say(refusalText(err));
     } finally {
       busy = false;
       scrollDown();
     }
   }
 
+  function send(text?: string): void {
+    const q = (text ?? input).trim();
+    if (!q || busy || recording) return;
+    input = "";
+    void ask(q, "asked in writing", false);
+  }
+
+  async function startVoice(): Promise<void> {
+    if (busy || recording) return;
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      say("VOICE UNAVAILABLE — this browser cannot record audio here. Type your question instead.");
+      return;
+    }
+    let stream: MediaStream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      say("MICROPHONE REFUSED — allow microphone access to ask aloud, or type your question.");
+      return;
+    }
+    const parts: Blob[] = [];
+    const rec = new MediaRecorder(stream);
+    rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      void finishVoice(new Blob(parts, { type: rec.mimeType }));
+    };
+    recorder = rec;
+    rec.start();
+    recording = true;
+  }
+
+  function stopVoice(): void {
+    if (!recorder) return;
+    recording = false;
+    recorder.stop();
+    recorder = null;
+  }
+
+  async function finishVoice(blob: Blob): Promise<void> {
+    busy = true;
+    try {
+      const wav = await toAsrWav(blob);
+      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/transcribe`, {
+        method: "POST",
+        headers: JSON_HEADERS,
+        body: JSON.stringify({ audio_base64: toBase64(wav) }),
+      }));
+      busy = false;
+      const heard = String(data.text ?? "").trim();
+      if (!heard) {
+        say("I did not catch that. Try again, or type your question.");
+        return;
+      }
+      await ask(heard, "asked aloud", true);
+    } catch (err) {
+      busy = false;
+      say(err instanceof PresenterRefusal
+        ? refusalText(err)
+        : "I could not read that recording. Try again, or type your question.");
+    }
+  }
+
   function onKey(e: KeyboardEvent): void {
-    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); }
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   }
 
   // ESC leaves the chamber; opening probes the core and focuses the input
@@ -141,6 +215,10 @@
   });
   $effect(() => {
     if (open && status === "unknown") void probe();
+  });
+  // closing the chamber releases the microphone
+  $effect(() => {
+    if (!open && recording) stopVoice();
   });
   // the chamber owns the screen while open — freeze the deck behind it
   $effect(() => {
@@ -193,9 +271,12 @@
       <div class="ha-inbar">
         <input class="ha-in mono" bind:value={input} onkeydown={onKey}
           placeholder="ask HARMOS anything…" aria-label="Message HARMOS" />
-        <button class="ha-send" type="button" disabled={busy || !input.trim()} onclick={() => void send()} aria-label="Send">➤</button>
+        <button class="ha-mic" class:rec={recording} type="button" disabled={busy}
+          onclick={() => (recording ? stopVoice() : void startVoice())}
+          aria-label={recording ? "Stop and ask" : "Ask aloud"}>{recording ? "■" : "🎙"}</button>
+        <button class="ha-send" type="button" disabled={busy || recording || !input.trim()} onclick={() => send()} aria-label="Send">➤</button>
       </div>
-      <div class="ha-src mono">ANSWERS FROM PROJECT DOCS ONLY · NO CLOUD · LOCAL WEIGHTS</div>
+      <div class="ha-src mono">ANSWERS FROM PROJECT DOCS ONLY · LOCAL WEIGHTS · SPOKEN VOICE VIA AN EXTERNAL SERVICE</div>
     </div>
   </section>
 {/if}
@@ -305,6 +386,11 @@
     background: linear-gradient(135deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-0aa8c0))); color: rgb(var(--pal-031018)); font-weight: 900;
     display: flex; align-items: center; justify-content: center; }
   .ha-send:disabled { opacity: 0.4; cursor: default; }
+  .ha-mic { width: 38px; height: 38px; flex: none; border-radius: 6px; cursor: pointer; font-size: 15px;
+    border: 1px solid rgb(var(--pal-78aaff) / 0.3); background: transparent; color: rgb(var(--pal-eaf4ff));
+    display: flex; align-items: center; justify-content: center; }
+  .ha-mic.rec { border-color: #ff5e7e; color: #ff5e7e; }
+  .ha-mic:disabled { opacity: 0.4; cursor: default; }
   .ha-src { padding: 0 20px calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 8px; letter-spacing: 0.12em; color: rgb(var(--pal-4d6a8f)); text-align: center; }
 
   /* observer bar occupies the foot on hand-helds — keep the orb clear of

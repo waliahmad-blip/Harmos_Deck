@@ -56,6 +56,40 @@ def bind_package() -> None:
     spec.loader.exec_module(module)
 
 
+def _voice_callables(settings):
+    """The speech callables behind /speak and /transcribe; both refuse by name."""
+    import tempfile
+    from harmos_presenter.api.app import AppError
+    from harmos_presenter.voice.asr import AsrError, faster_whisper_engine, transcribe_file
+    from harmos_presenter.voice.tts import TtsError, speak as tts_speak
+
+    def transcribe_fn(wav: bytes) -> dict:
+        with tempfile.TemporaryDirectory() as tmp:
+            clip = Path(tmp) / "utterance.wav"
+            clip.write_bytes(wav)
+            try:
+                segs = transcribe_file(clip, model_id=settings.asr_model,
+                                       engine_fn=faster_whisper_engine)
+            except AsrError as exc:
+                raise AppError(str(exc)) from exc
+        return {"segments": [{"start_ms": s.start_ms, "end_ms": s.end_ms, "text": s.text}
+                             for s in segs],
+                "text": " ".join(s.text for s in segs)}
+
+    def speak_fn(text: str) -> bytes:
+        # Consent is the gate: anything but CONSENTED is refused inside tts.speak.
+        try:
+            return tts_speak(
+                text, model=settings.tts_model, base_url=settings.tts_base_url,
+                api_key_env=settings.tts_key_env,
+                consent="CONSENTED" if settings.voice_clone_consent else "",
+                clip_path=settings.voice_clip_path)
+        except TtsError as exc:
+            raise AppError(str(exc)) from exc
+
+    return speak_fn, transcribe_fn
+
+
 def cmd_serve(store: Path) -> int:
     """Assemble the real pipeline and serve until interrupted."""
     from harmos_presenter.answer.cite import resolve_citation
@@ -106,10 +140,13 @@ def cmd_serve(store: Path) -> int:
                               guard_fn=check_answer,
                               cite_fn=resolve_citation,
                               names={})
+    speak_fn, transcribe_fn = _voice_callables(settings)
+
     print(f"serve: http://{settings.host}:{settings.port} "
           f"(store {store})", flush=True)
     try:
-        serve(pipeline=pipeline, host=settings.host, port=settings.port)
+        serve(pipeline=pipeline, host=settings.host, port=settings.port,
+              speak=speak_fn, transcribe=transcribe_fn)
     except KeyboardInterrupt:
         pass
     return 0

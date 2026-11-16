@@ -27,6 +27,7 @@ from harmos.api.v1.custodian import router as custodian_router
 from harmos.api.v1.herald import router as herald_router
 from harmos.api.v1.agora import router as agora_router
 from harmos.api.v1.agent import router as agent_router
+from harmos.api.v1.presenter import router as presenter_router
 from harmos.api.v1.mcp import router as mcp_router
 from harmos.api.v1.bazar import router as bazar_router
 from harmos.api.v1.proxy import receipts_router, router as proxy_router
@@ -55,6 +56,7 @@ api_router.include_router(custodian_router, tags=["Custodian"])
 api_router.include_router(herald_router, tags=["Herald"])
 api_router.include_router(agora_router, tags=["Agora"])
 api_router.include_router(agent_router, tags=["Agent"])
+api_router.include_router(presenter_router, tags=["Presenter"])
 api_router.include_router(mcp_router, tags=["MCP"])
 api_router.include_router(bazar_router, tags=["Bazar"])
 api_router.include_router(proxy_router, tags=["Proxy"])

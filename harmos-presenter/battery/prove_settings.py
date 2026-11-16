@@ -179,6 +179,8 @@ check("B5 _build_settings <= 40", lengths.get("_build_settings", 999) <= 40)
 
 over80 = []
 for path in sorted(PKG.rglob("*.py")):
+    if ".venv" in path.parts:
+        continue
     t = ast.parse(path.read_text(encoding="utf-8"))
     for n in ast.walk(t):
         if isinstance(n, ast.FunctionDef) \

@@ -63,11 +63,9 @@ def _model_fleet() -> dict[str, Any]:
     root = root[:-3] if root.endswith("/v1") else root
     try:
         tags = httpx.get(f"{root}/api/tags", timeout=5.0).json().get("models", [])
-    except Exception as exc:
-        return unavailable(f"model host {root} unreachable: {type(exc).__name__}")
-    return live([{"name": m.get("name"), "bytes": m.get("size"),
-                  "family": (m.get("details") or {}).get("family"),
-                  "parameters": (m.get("details") or {}).get("parameter_size")} for m in tags])
+    except Exception:
+        return unavailable("local model host unreachable")
+    return live({"count": len(tags)})
 
 
 def _manifest_field(manifest: dict[str, Any] | None, key: str) -> dict[str, Any]:

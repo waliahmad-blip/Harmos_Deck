@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     PORT: int = 8002
     WORKERS: int = 4
 
+    # ── Presenter (loopback only; empty = voice and answers off) ──
+    PRESENTER_URL: str = ""
+
     # ── Database ─────────────────────────────────────────
     DATABASE_URL: str = "postgresql+asyncpg://harmos@localhost:5432/harmos"
     DATABASE_URL_SYNC: str = "postgresql://harmos@localhost:5432/harmos"

@@ -1,0 +1,5 @@
+# Voice stack pinned (measured 2026-11-15 on the server).
+# av 19.x removed the metadata_errors argument that faster-whisper 1.2.1 uses; pin below 19.
+faster-whisper==1.2.1
+av==18.1.0
+ctranslate2==4.9.0

@@ -30,6 +30,9 @@ PUBLIC_ROUTES = frozenset({
     ("POST", "/waitlist/ticket/{ticket_id}/resend-confirmation"),
     ("POST", "/waitlist/ticket/{ticket_id}/verify-signature"),
     ("POST", "/waitlist/ticket/{ticket_id}/vip-boost"),
+    ("POST", "/presenter/ask"),
+    ("POST", "/presenter/speak"),
+    ("POST", "/presenter/transcribe"),
 })
 
 

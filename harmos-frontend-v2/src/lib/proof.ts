@@ -15,7 +15,7 @@ export interface ProofSummary {
   wire: Field<{ version: string; hash: string; frozen: boolean }>;
   signature: Field<{ status: string; algorithm: string | null; fingerprint: string | null; selftest_verified: boolean }>;
   latest_receipt: Field<{ receipt_id: string; epoch_day: number; day: { size: number; root: string; verified: boolean }; checkpoint: { size: number; root: string; verified: boolean }; anchor: unknown }>;
-  model_fleet: Field<{ name: string; family: string | null; parameters: string | null; bytes: number | null }[]>;
+  model_fleet: Field<{ count: number }>;
   battery: Field<{ scripts_total: number; scripts_exit_0: number; dossiers_total: number; dossiers_pass: number; failing: { script: string; rc: number }[] }>;
   suite: Field<{ exit: number; summary: string; passed?: number; failed?: number }>;
   builder: Field<{ head: string | null; tracked_files: number; t3_status: string; c21_lift: string }>;

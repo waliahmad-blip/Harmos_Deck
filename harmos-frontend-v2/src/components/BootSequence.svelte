@@ -2,34 +2,49 @@
   import { pal } from "../lib/palette.svelte";
   import { onMount } from "svelte";
   import { gate } from "../lib/gateState.svelte";
+  import { link, startLive } from "../lib/live.svelte";
+  import { liveStats, moduleHealth, primaryTrendLabel, startModuleStats, statHistory } from "../lib/moduleStats.svelte";
   import ProofPanel from "./ProofPanel.svelte";
 
-  // Eight movements (founder order, 2026-11-15): present tense, the complete
+  // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
   // system. Operational status lives on each module's own screen, not here.
   const BEATS = [
-    { kicker:"THE UNVERIFIED MACHINE", title:"Machines Act. Nobody Can Prove What They Did.", body:"Software spends money, books freight and accepts deliveries with no person in the loop. When it gets one wrong, nothing it leaves behind would satisfy a court, a regulator or a stranger. A log is a claim. HARMOS turns every machine action into evidence.", accent:"red" },
-    { kicker:"THREE INDEPENDENT MINDS", title:"One Builds. One Challenges. One Guards.", body:"Harmos builds the action, Noorix challenges it and Aegis holds the veto. No mind approves its own work, so a consequential act reaches the world only after independent review.", accent:"cyan" },
-    { kicker:"ML-DSA-87", title:"Every Decision Is Signed.", body:"Each act is signed with ML-DSA-87, the NIST FIPS 204 post-quantum signature standard, and chained to the act before it. Anyone holding the public key checks a signature without asking us.", accent:"violet" },
-    { kicker:"SIXTEEN MODULES", title:"Sixteen Modules. One Evidence Layer.", body:"Synod deliberates. Oracle checks. Genesis isolates. Citadel keeps the keys. Conduit carries. Machina settles. Stamp binds a handoff. Fleet contains. Sentinel watches. Verdict judges, Custodian escrows, Herald carries reputation and Agora opens the API. Cockpit commands, Studio builds and Explorer audits.", accent:"amber" },
-    { kicker:"SEALED RECEIPTS", title:"Every Act Leaves a Receipt.", body:"Each receipt is signed and folded into three domain-separated Merkle trees: a day tree of receipts, a checkpoint log of days and a registry of keys. Anyone walks a receipt from its leaf to the root and checks every step.", accent:"cyan" },
-    { kicker:"ONE EVIDENCE LAYER", title:"Machines Pay. Goods Move.", body:"A payment between two machines and a crate crossing a port leave the same kind of evidence. Machina gives each machine an identity and a record it carries between counterparties. Stamp binds a physical handoff to the delivery it claims.", accent:"amber" },
-    { kicker:"TRUST, AS A PRODUCT", title:"Even a Dispute Has a Court.", body:"Verdict checks a counterparty before you deal and rules on sealed evidence when a deal breaks. Custodian holds escrow behind threshold signatures. Herald carries a verified history across platforms. Agora opens all of it through one API. Patent pending: USPTO #63/915,788.", accent:"violet" },
-    { kicker:"THE THRESHOLD", title:"Observation Is Free. Action Requires Verification.", body:"Every module is open to your eyes. The moment you act, HARMOS verifies you. That verification is not the wall around the product. It is the product.", accent:"white" },
+    { kicker:"THE PROBLEM", title:"Agents Now Spend Money. Who Checks Them?", body:"Agents place orders, pay invoices and book freight with no person in the loop. When one goes wrong, its own log is only a claim. A court, an insurer or a customs officer cannot check what really happened.", accent:"red" },
+    { kicker:"WHAT HARMOS IS", title:"A Trust Layer for Machine Deals", body:"HARMOS is a trust layer for the agent economy. Each act that matters leaves a signed receipt, and receipts join a tamper-evident record that anyone can check without asking us. Parts are still being built, and each module shows its real status.", accent:"cyan" },
+    { kicker:"HOW TRUST WORKS", title:"Three Minds Check Each Other", body:"Harmos builds an action. Noorix challenges it. Aegis holds the veto. Two votes of three decide, and Aegis can stop anything before it reaches the world.", accent:"violet" },
+    { kicker:"SIGNED, NOT ASSERTED", title:"Signed With Post-Quantum Keys", body:"Receipts are signed with ML-DSA-87, a NIST post-quantum signature standard built to resist future quantum computers. Anyone with the public key can check a signature.", accent:"amber" },
+    { kicker:"PHYSICAL GOODS", title:"Goods Need Evidence Too", body:"A crate crossing a port should leave the same kind of record as a payment. STAMP is designed to bind each delivery to a physical tag and record the handoff. It is still in build, and no physical delivery is verified yet.", accent:"cyan" },
+    { kicker:"GLOBAL SUPPLY CHAIN", title:"A Pilot Market, Not Yet a Product", body:"The target is cross-border trade, with each handoff across ports, customs and freight partners recorded as a receipt. Today this is a market plan and a pilot scope. No supply-chain deployment is live.", accent:"amber" },
+    { kicker:"PAYMENTS BETWEEN MACHINES", title:"Machines Can Hold Money in Escrow", body:"Agora orders hold funds in escrow through Custodian, and Machina gives each agent an identity. Custodian runs on demo payment rails, so no live money moves yet. Fees are founder-set and not final.", accent:"violet" },
+    { kicker:"WHERE WE ARE", title:"What Works Today, and What Does Not", body:"Working now: signed receipts, a passing signature self-test, and a receipt chain you can check. Not yet live: Bitcoin anchoring and physical delivery proof. The panels on this screen show which values are measured live and which are not.", accent:"cyan" },
+    { kicker:"OBSERVE FREE, ACT VERIFIED", title:"Look Freely. Acting Requires Verification.", body:"Every module can be viewed without signing in. Actions that move money or sign for a party need a verified identity. Escrow signing and withdrawal approval stay closed until their checks are rebuilt.", accent:"white" },
   ];
 
+  // key = the status engine's pull id (moduleStats PULLS); null = no pull exists
   const MODULES = $derived([
-    {id:"S",name:"Synod",color:pal("00e5ff")},{id:"O",name:"Oracle",color:pal("a855f7")},
-    {id:"G",name:"Genesis",color:pal("f59e0b")},{id:"C",name:"Citadel",color:pal("00e5ff")},
-    {id:"D",name:"Conduit",color:pal("a855f7")},{id:"M",name:"Machina",color:pal("f59e0b")},
-    {id:"T",name:"Stamp",color:pal("00e5ff")},{id:"F",name:"Fleet",color:pal("a855f7")},
-    {id:"N",name:"Sentinel",color:pal("ef4444")},{id:"V",name:"Verdict",color:pal("00e5ff")},
-    {id:"U",name:"Custodian",color:pal("f59e0b")},{id:"H",name:"Herald",color:pal("a855f7")},
-    {id:"A",name:"Agora",color:pal("22c55e")},
-    {id:"◈",name:"Cockpit",color:pal("00e5ff")},{id:"⌘",name:"Studio",color:pal("f59e0b")},
-    {id:"❖",name:"Explorer",color:pal("22c55e")},
+    {id:"S",name:"Synod",key:"synod",role:"GOVERNANCE",color:pal("00e5ff")},
+    {id:"O",name:"Oracle",key:"oracle",role:"INTELLIGENCE",color:pal("a855f7")},
+    {id:"G",name:"Genesis",key:"genesis",role:"CREATION",color:pal("f59e0b")},
+    {id:"C",name:"Citadel",key:"citadel",role:"KEYS",color:pal("00e5ff")},
+    {id:"D",name:"Conduit",key:"conduit",role:"TRANSPORT",color:pal("a855f7")},
+    {id:"M",name:"Machina",key:null,role:"SETTLEMENT",color:pal("f59e0b")},
+    {id:"T",name:"Stamp",key:"stamp",role:"ATTESTATION",color:pal("00e5ff")},
+    {id:"F",name:"Fleet",key:null,role:"CONTAINMENT",color:pal("a855f7")},
+    {id:"N",name:"Sentinel",key:"sentinel",role:"WATCH",color:pal("ef4444")},
+    {id:"V",name:"Verdict",key:"verdict",role:"COURT",color:pal("00e5ff")},
+    {id:"U",name:"Custodian",key:"custodian",role:"ESCROW",color:pal("f59e0b")},
+    {id:"H",name:"Herald",key:"herald",role:"BROADCAST",color:pal("a855f7")},
+    {id:"A",name:"Agora",key:"agora",role:"MARKETPLACE",color:pal("22c55e")},
+    {id:"◈",name:"Cockpit",key:null,role:"OPERATIONS",color:pal("00e5ff")},
+    {id:"⌘",name:"Studio",key:null,role:"AUTHORING",color:pal("f59e0b")},
+    {id:"❖",name:"Explorer",key:null,role:"LEDGER VIEW",color:pal("22c55e")},
   ]);
 
+  // ?logo=alt shows the alternative logo motion; without it the original plays.
+  const logoAlt = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("logo") === "alt";
   let ready = $state(false);
+  let now = $state(Date.now());
+  let sweep = $state(0);
   let beat = $state(0);
   let eyeOpen = $state(true);
   let teePhase = $state(0);
@@ -41,8 +56,35 @@
   let decodeTick = $state(0);
 
 
+  type ModState = { kind: string; label: string; detail: string; pts: string; ago: string };
+  function sparkPts(vals: number[]): string {
+    if (vals.length < 2) return "";
+    const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+    return vals.map((v, i) => `${((i / (vals.length - 1)) * 60).toFixed(1)},${(13 - ((v - lo) / span) * 11).toFixed(1)}`).join(" ");
+  }
+  function modState(key: string | null): ModState {
+    const none = { pts: "", ago: "" };
+    if (!key) return { kind: "none", label: "NO SOURCE", detail: "no status pull defined", ...none };
+    const first = liveStats[key]?.[0];
+    const lastOk = moduleHealth[key]?.lastOk ?? 0;
+    const ago = lastOk ? `${Math.max(0, Math.round((now - lastOk) / 1000))}s ago` : "";
+    if (first) {
+      const label = primaryTrendLabel(key);
+      const series = label ? (statHistory[key]?.[label] ?? []) : [];
+      return { kind: "live", label: "LIVE", detail: `${first.label} ${first.value}`, pts: sparkPts(series), ago };
+    }
+    if (moduleHealth[key]?.tripped) return { kind: "down", label: "DOWN", detail: "breaker tripped, retrying", ...none };
+    if (!link.gatewayUp) return { kind: "down", label: "OFFLINE", detail: "gateway not reachable", ...none };
+    return { kind: "wait", label: "READING", detail: "first pull in flight", ...none };
+  }
+  const liveCount = $derived(MODULES.filter((m) => modState(m.key).kind === "live").length);
+
   onMount(() => {
     ready = true;
+    const stopLive = startLive();
+    const stopStats = startModuleStats();
+    const nowT = setInterval(() => (now = Date.now()), 1000);
+    const sweepT = setInterval(() => sweep++, 940);
     // 2026-11-15: a scripted boot log ("ML-DSA-87: keypair generated",
     // "Module_SYNOD: loaded", "Cryptographic boundary: sealed") printed here on
     // a timer. None of it reported anything. It is removed; the PROOF panel on
@@ -51,7 +93,7 @@
     const teeT = setInterval(()=>teePhase=(teePhase+1)%4,1200);
     const modT = setInterval(()=>{if(modulesLit<MODULES.length)modulesLit++},300);
     const decT = setInterval(()=>decodeTick++,70);
-    return ()=>{[eyeT,teeT,modT,decT].forEach(clearInterval)};
+    return ()=>{[eyeT,teeT,modT,decT,nowT,sweepT].forEach(clearInterval); stopStats(); stopLive()};
   });
 
   function next(){if(beat<BEATS.length-1)beat++}
@@ -72,9 +114,31 @@
     <!-- LEFT -->
     <aside class="boot-panel boot-left">
       <div class="panel-header"><span class="mono panel-title">MODULE INDEX</span><span class="mono panel-version">16</span></div>
-      <div class="modseq-wrap">
-        <span class="mono modseq-label">THE SIXTEEN</span>
-        <div class="modseq-grid">{#each MODULES as mod,i}<div class="modseq-item" class:lit={modulesLit>i} class:decoding={modulesLit===i} style="--m-color:{mod.color}"><span class="mono modseq-id">{modulesLit > i ? mod.id : GLYPHS[(decodeTick * 7 + i * 13) % GLYPHS.length]}</span></div>{/each}</div>
+      <ul class="mseq-list" aria-label="Module status">
+        {#each MODULES as mod, i}
+          {@const st = modState(mod.key)}
+          <li class="mseq-row {st.kind}" style="--m-color:{mod.color};--i:{i}">
+            <span class="mono mseq-glyph">{mod.id}</span>
+            <span class="mseq-name"><b class="mono">{mod.name}</b><small class="mono">{mod.role}</small></span>
+            <span class="mono mseq-chip">{st.label}</span>
+            {#key st.detail}<span class="mono mseq-val">{st.detail}</span>{/key}
+            {#if st.ago}<span class="mono mseq-ago">{st.ago}</span>{/if}
+            {#if st.pts}<svg class="mseq-spark" viewBox="0 0 60 14" preserveAspectRatio="none" aria-hidden="true"><polyline points={st.pts}/></svg>{/if}
+          </li>
+        {/each}
+      </ul>
+      <div class="pulse-wrap">
+        <div class="pulse-head mono"><span>THE SIXTEEN</span><b>{liveCount}/16 LIVE</b></div>
+        <div class="pulse-grid">
+          {#each MODULES as mod, i}
+            {@const st = modState(mod.key)}
+            <div class="pulse-cell {st.kind}" class:sweep={sweep % MODULES.length === i} style="--m-color:{mod.color}" title="{mod.name} · {st.label}">
+              <span class="mono pc-id">{mod.id}</span>
+              <i class="pc-ring" aria-hidden="true"></i>
+            </div>
+          {/each}
+        </div>
+        <div class="pulse-foot mono">PULL CYCLE · 15 S · {sweep % MODULES.length + 1}/16</div>
       </div>
     </aside>
     <!-- CENTER -->
@@ -85,7 +149,7 @@
         <div class="boot-vlabel mono">SEAL ASSEMBLY</div>
         <div class="boot-inner" onclick={(e)=>e.stopPropagation()} role="presentation">
           <div class="b-stage">
-            <div class="logo-zone b{beat}" class:lit={ready}>
+            <div class="logo-zone b{beat}" class:lit={ready} class:alt={logoAlt}>
               <span class="lz-floor"></span>
               <img class="lg-refl" src="/harmos-logo.png" alt=""/>
               <span class="lz-ring"></span>
@@ -179,17 +243,49 @@
   @keyframes blink { 50%{opacity:0} }
 
 
-  .modseq-wrap { flex-shrink: 0; margin-top: 6px; }
-  .modseq-label { font-size: 7px; letter-spacing: 0.15em; color: rgb(var(--pal-7aa0d2) / 0.3); margin-bottom: 3px; }
-  .modseq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-  .modseq-item { background: rgb(var(--pal-000000) / 0.25); border: 1px dashed rgb(var(--pal-7aa0d2) / 0.14); border-radius: 4px; padding: 3px; text-align: center; transition: all 0.4s; position: relative; overflow: hidden; }
-  .modseq-id { font-size: 10px; color: rgb(var(--pal-3a4a62)); display: block; }
-  .modseq-item.decoding { border-style: solid; border-color: color-mix(in srgb, var(--m-color) 45%, transparent); }
-  .modseq-item.decoding .modseq-id { color: color-mix(in srgb, var(--m-color) 70%, rgb(var(--pal-7aa0d2))); }
-  .modseq-item.decoding::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--m-color) 22%, transparent) 50%, transparent 65%); animation: modscan 0.5s linear infinite; }
+  .mseq-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; flex: 1; min-height: 0; overflow-y: auto; }
+  .mseq-row { display: grid; grid-template-columns: 22px 1fr auto; grid-template-areas: "g n c" "g v v"; column-gap: 8px; row-gap: 1px; align-items: center; padding: 5px 7px; border-radius: 5px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); background: rgb(var(--pal-000000) / 0.2); animation: mseq-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
+  .mseq-glyph { grid-area: g; font-size: 12px; text-align: center; color: var(--m-color); text-shadow: 0 0 8px var(--m-color); }
+  .mseq-name { grid-area: n; display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .mseq-name b { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: rgb(var(--pal-eaf4ff)); }
+  .mseq-name small { font-size: 7.5px; letter-spacing: 0.12em; color: rgb(var(--pal-6f8fb8)); }
+  .mseq-chip { grid-area: c; font-size: 8px; letter-spacing: 0.1em; padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; }
+  .mseq-val { grid-area: v; font-size: 9px; color: rgb(var(--pal-6f8fb8)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mseq-row.live { border-color: rgb(var(--pal-33ff66) / 0.35); }
+  .mseq-row.live .mseq-chip { color: rgb(var(--pal-33ff66)); box-shadow: 0 0 8px rgb(var(--pal-33ff66) / 0.35); }
+  .mseq-row.live .mseq-val { color: rgb(var(--pal-eaf4ff)); }
+  .mseq-row.wait .mseq-chip { color: rgb(var(--pal-78aaff)); animation: mseq-blink 1.1s ease-in-out infinite; }
+  .mseq-row.down .mseq-chip { color: #f59e0b; }
+  .mseq-row.none { opacity: 0.55; }
+  .mseq-row { grid-template-columns: 22px 1fr 64px; grid-template-areas: "g n c" "g v s"; }
+  .mseq-ago { grid-area: s; font-size: 8px; color: rgb(var(--pal-6f8fb8)); text-align: right; }
+  .mseq-val { grid-area: v; animation: mseq-flash 0.9s var(--ease-out); }
+  .mseq-spark { grid-area: s; width: 100%; height: 14px; overflow: visible; }
+  .mseq-spark polyline { fill: none; stroke: var(--m-color); stroke-width: 1.2; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px var(--m-color)); stroke-dasharray: 200; stroke-dashoffset: 200; animation: mseq-draw 1.2s var(--ease-out) forwards; }
+  @keyframes mseq-flash { 0% { color: rgb(var(--pal-33ff66)); text-shadow: 0 0 6px rgb(var(--pal-33ff66) / 0.6); } 100% { color: rgb(var(--pal-6f8fb8)); text-shadow: none; } }
+  @keyframes mseq-draw { to { stroke-dashoffset: 0; } }
+  .mseq-row.live .mseq-val { animation: none; }
+  .pulse-wrap { flex-shrink: 0; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.1); }
+  .pulse-head { display: flex; justify-content: space-between; font-size: 8px; letter-spacing: 0.15em; color: rgb(var(--pal-7aa0d2) / 0.55); margin-bottom: 6px; }
+  .pulse-head b { color: rgb(var(--pal-33ff66)); font-weight: 600; text-shadow: 0 0 8px rgb(var(--pal-33ff66) / 0.5); }
+  .pulse-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .pulse-cell { position: relative; aspect-ratio: 1.6; display: grid; place-items: center; border-radius: 5px; border: 1px dashed rgb(var(--pal-7aa0d2) / 0.16); background: rgb(var(--pal-000000) / 0.25); transition: transform 0.35s var(--ease-out), border-color 0.35s, background 0.35s, box-shadow 0.35s; }
+  .pc-id { font-size: 11px; color: rgb(var(--pal-3a4a62)); }
+  .pc-ring { position: absolute; inset: 3px; border-radius: 4px; border: 1px solid transparent; pointer-events: none; }
+  .pulse-cell.live { border-style: solid; border-color: color-mix(in srgb, var(--m-color) 55%, transparent); }
+  .pulse-cell.live .pc-id { color: var(--m-color); text-shadow: 0 0 8px var(--m-color); }
+  .pulse-cell.wait { border-color: rgb(var(--pal-78aaff) / 0.4); animation: mseq-blink 1.2s ease-in-out infinite; }
+  .pulse-cell.down { border-style: solid; border-color: rgb(245 158 11 / 0.55); }
+  .pulse-cell.down .pc-id { color: #f59e0b; }
+  .pulse-cell.sweep { transform: scale(1.07); background: color-mix(in srgb, var(--m-color) 14%, rgb(var(--pal-000000) / 0.25)); }
+  .pulse-cell.sweep .pc-ring { border-color: var(--m-color); animation: pc-ping 0.94s var(--ease-out) 1 forwards; }
+  .pulse-foot { margin-top: 6px; font-size: 7.5px; letter-spacing: 0.12em; color: rgb(var(--pal-6f8fb8)); text-align: center; }
+  @keyframes pc-ping { 0% { transform: scale(0.9); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .mseq-row.none .mseq-chip { color: rgb(var(--pal-6f8fb8)); }
+  @keyframes mseq-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes mseq-blink { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .mseq-row, .mseq-row.wait .mseq-chip { animation: none; } }
   @keyframes modscan { 0% { transform: translateY(-70%); } 100% { transform: translateY(70%); } }
-  .modseq-item.lit { border-style: solid; border-color: var(--m-color); box-shadow: 0 0 8px var(--m-color); }
-  .modseq-item.lit .modseq-id { color: var(--m-color); text-shadow: 0 0 8px var(--m-color); }
 
   /* CENTER */
   .center-stage { display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; min-height: 0; outline: none; }
@@ -207,6 +303,24 @@
   .logo-zone { position: relative; width: 160px; height: 160px; display: flex; align-items: center; justify-content: center; }
   .logo-zone.lit { animation: logo-bloom 2.5s ease both; }
   @keyframes logo-bloom { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+  /* ALT logo motion (?logo=alt). Opt-in; removing the class restores the original. */
+  .logo-zone.alt { animation: none; }
+  .logo-zone.alt .lz-ring, .logo-zone.alt .lz-dust, .logo-zone.alt .lg-ghost,
+  .logo-zone.alt .lz-sweep, .logo-zone.alt .lz-pulse, .logo-zone.alt .lg-sheen { display: none; }
+  .logo-zone.alt .lg-base { animation: alt-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both, alt-breathe 6s ease-in-out 1.6s infinite; }
+  .logo-zone.alt::before { content: ""; position: absolute; inset: -22%; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgb(var(--pal-00e5ff) / 0.2), transparent 62%); animation: alt-halo 6s ease-in-out infinite; }
+  .logo-zone.alt::after { content: ""; position: absolute; left: 50%; top: 50%; width: 200px; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(var(--pal-00e5ff)), transparent);
+    transform: translate(-50%, -50%) scaleX(0); opacity: 0; animation: alt-line 1.2s 0.25s cubic-bezier(0.2, 0.7, 0.1, 1) forwards; }
+  @keyframes alt-rise { from { opacity: 0; transform: translateY(14px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
+  @keyframes alt-breathe { 0%, 100% { filter: drop-shadow(0 0 14px rgb(var(--pal-00e5ff) / 0.12)); } 50% { filter: drop-shadow(0 0 28px rgb(var(--pal-00e5ff) / 0.34)); } }
+  @keyframes alt-halo { 0%, 100% { opacity: 0.5; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.04); } }
+  @keyframes alt-line { to { transform: translate(-50%, -50%) scaleX(1); opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-zone.alt .lg-base, .logo-zone.alt::before, .logo-zone.alt::after { animation: none; }
+    .logo-zone.alt::after { transform: translate(-50%, -50%) scaleX(1); opacity: 0.35; }
+  }
   .lz-floor { position: absolute; bottom: -12px; width: 120px; height: 10px; background: radial-gradient(ellipse, rgb(var(--pal-00e5ff) / 0.08), transparent 70%); border-radius: 50%; animation: floor-pulse 3s ease-in-out infinite; }
   @keyframes floor-pulse { 0%,100%{transform:scale(1);opacity:0.5} 50%{transform:scale(1.1);opacity:1} }
   .lg-refl { position: absolute; top: 10px; width: 120px; height: 120px; object-fit: contain; opacity: 0.06; transform: scaleY(-1); mask-image: linear-gradient(to bottom, rgb(var(--pal-000000) / 0.3), transparent); -webkit-mask-image: linear-gradient(to bottom, rgb(var(--pal-000000) / 0.3), transparent); pointer-events: none; }

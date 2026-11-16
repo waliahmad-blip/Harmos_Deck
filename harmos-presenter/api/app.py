@@ -39,6 +39,8 @@ Design, binding:
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import json
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -66,6 +68,8 @@ _MONEY_LEGAL_REPLY = (
 class AppError(RuntimeError):
     """The surface refused; names the route and the reason."""
 
+
+TRANSCRIBE_MAX_B64 = 14 * 1024 * 1024  # 10 MiB of audio as base64
 
 def _tier_for(intent: str) -> str | None:
     """Intent -> the store's tier filter (governor 2.1.2; the
@@ -134,85 +138,135 @@ def build_pipeline(*, search_fn: Callable, generate_fn: Callable,
     return run
 
 
-def make_handler(pipeline: Callable, *,
-                 sessions: dict) -> type[BaseHTTPRequestHandler]:
-    """The HTTP handler bound to one pipeline + session store."""
+def _speak_reply(data: dict, speak) -> tuple[int, dict]:
+    text = data.get("text", "")
+    if not isinstance(text, str) or not text.strip():
+        raise AppError("POST /speak: text must be a non-empty string")
+    if speak is None:
+        return 503, {"error": "speech is not configured"}
+    audio = speak(text)
+    return 200, {"format": "mp3",
+                 "audio_base64": base64.b64encode(audio).decode("ascii")}
 
-    class Handler(BaseHTTPRequestHandler):
-        def log_message(self, fmt, *args):  # quiet, deterministic
-            pass
 
-        def _send(self, status: int, payload: dict) -> None:
-            body = json.dumps(payload).encode("utf-8")
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length",
-                             str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
+def _transcribe_reply(data: dict, transcribe) -> tuple[int, dict]:
+    encoded = data.get("audio_base64", "")
+    if not isinstance(encoded, str) or not encoded:
+        raise AppError("POST /transcribe: audio_base64 must be a non-empty string")
+    if len(encoded) > TRANSCRIBE_MAX_B64:
+        raise AppError("POST /transcribe: audio exceeds the 10 MiB limit")
+    try:
+        wav = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise AppError("POST /transcribe: audio_base64 is not valid base64") from exc
+    if transcribe is None:
+        return 503, {"error": "transcription is not configured"}
+    return 200, transcribe(wav)
 
-        def _read_json(self) -> dict:
-            length = int(self.headers.get("Content-Length", "0"))
-            raw = self.rfile.read(length) if length else b""
-            if not raw:
-                raise AppError("POST /ask: empty body - a Question "
-                               "object is required")
-            try:
-                data = json.loads(raw.decode("utf-8"))
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-                raise AppError(f"POST /ask: not valid JSON ({exc})"
-                               ) from exc
-            if not isinstance(data, dict):
-                raise AppError("POST /ask: a JSON object is required")
-            return data
 
-        def do_GET(self):
-            route = urlparse(self.path).path
-            if route == "/health":
-                self._send(200, {"schema_version":
-                                 HealthResponse().schema_version,
-                                 "status": HealthResponse().status})
-                return
+class _Handler(BaseHTTPRequestHandler):
+    pipeline: Callable
+    sessions: dict
+    speak: Callable[[str], bytes] | None
+    transcribe: Callable[[bytes], dict] | None
+
+    def log_message(self, fmt, *args):  # quiet, deterministic
+        pass
+
+    def _send(self, status: int, payload: dict) -> None:
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _read_json(self) -> dict:
+        length = int(self.headers.get("Content-Length", "0"))
+        raw = self.rfile.read(length) if length else b""
+        if not raw:
+            raise AppError("POST /ask: empty body - a Question "
+                           "object is required")
+        try:
+            data = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise AppError(f"POST /ask: not valid JSON ({exc})") from exc
+        if not isinstance(data, dict):
+            raise AppError("POST /ask: a JSON object is required")
+        return data
+
+    def do_GET(self):
+        route = urlparse(self.path).path
+        if route == "/health":
+            self._send(200, {"schema_version": HealthResponse().schema_version,
+                             "status": HealthResponse().status})
+            return
+        self._send(404, {"error": f"no such route: {route}"})
+
+    def _voice(self, reply: Callable[[], tuple[int, dict]]) -> None:
+        try:
+            status, payload = reply()
+        except AppError as exc:
+            status, payload = 400, {"error": str(exc)}
+        except Exception as exc:  # named, never a stack trace
+            status, payload = 500, {"error": f"internal: {type(exc).__name__}: {exc}"}
+        self._send(status, payload)
+
+    def do_POST(self):
+        route = urlparse(self.path).path
+        if route == "/transcribe":
+            self._voice(lambda: _transcribe_reply(self._read_json(), self.transcribe))
+            return
+        if route == "/speak":
+            self._voice(lambda: _speak_reply(self._read_json(), self.speak))
+            return
+        if route != "/ask":
             self._send(404, {"error": f"no such route: {route}"})
+            return
+        try:
+            data = self._read_json()
+            question = Question(
+                question=data.get("question", ""),
+                modality=data.get("modality", ""),
+                persona=data.get("persona", "harmos"),
+                session_id=data.get("session_id", ""),
+                asker_name=data.get("asker_name", ""))
+            question.validate()
+            self.sessions.setdefault(question.session_id, None)
+            answer = self.pipeline(question)
+            self._send(200, {"schema_version": answer.schema_version,
+                             "session_id": answer.session_id,
+                             "persona": answer.persona,
+                             "modality": answer.modality,
+                             "answer": answer.answer,
+                             "citations": list(answer.citations),
+                             "intent": answer.intent})
+        except AppError as exc:
+            self._send(400, {"error": str(exc)})
+        except SchemaError as exc:
+            self._send(400, {"error": str(exc)})
+        except Exception as exc:  # named, never a stack trace
+            self._send(500, {"error": f"internal: {type(exc).__name__}: {exc}"})
 
-        def do_POST(self):
-            route = urlparse(self.path).path
-            if route != "/ask":
-                self._send(404, {"error": f"no such route: {route}"})
-                return
-            try:
-                data = self._read_json()
-                question = Question(
-                    question=data.get("question", ""),
-                    modality=data.get("modality", ""),
-                    persona=data.get("persona", "harmos"),
-                    session_id=data.get("session_id", ""),
-                    asker_name=data.get("asker_name", ""))
-                question.validate()
-                sessions.setdefault(question.session_id, None)
-                answer = pipeline(question)
-                self._send(200, {"schema_version":
-                                 answer.schema_version,
-                                 "session_id": answer.session_id,
-                                 "persona": answer.persona,
-                                 "modality": answer.modality,
-                                 "answer": answer.answer,
-                                 "citations": list(answer.citations),
-                                 "intent": answer.intent})
-            except AppError as exc:
-                self._send(400, {"error": str(exc)})
-            except SchemaError as exc:
-                self._send(400, {"error": str(exc)})
-            except Exception as exc:  # named, never a stack trace
-                self._send(500, {"error":
-                                 f"internal: "
-                                 f"{type(exc).__name__}: {exc}"})
 
-    return Handler
+def make_handler(pipeline: Callable, *,
+                 sessions: dict,
+                 speak: Callable[[str], bytes] | None = None,
+                 transcribe: Callable[[bytes], dict] | None = None,
+                 ) -> type[BaseHTTPRequestHandler]:
+    """The HTTP handler bound to one pipeline + session store."""
+    return type("Handler", (_Handler,), {
+        "pipeline": staticmethod(pipeline),
+        "sessions": sessions,
+        "speak": staticmethod(speak) if speak is not None else None,
+        "transcribe": staticmethod(transcribe) if transcribe is not None else None,
+    })
 
 
 def serve(*, pipeline: Callable, host: str = "127.0.0.1",
-          port: int, sessions: dict | None = None) -> None:
+          port: int, sessions: dict | None = None,
+          speak: Callable[[str], bytes] | None = None,
+          transcribe: Callable[[bytes], dict] | None = None) -> None:
     """Bind loopback-only and serve until interrupted (§4).
 
     host must be 127.0.0.1 - the settings law's remote token is
@@ -227,5 +281,7 @@ def serve(*, pipeline: Callable, host: str = "127.0.0.1",
     sessions = sessions if sessions is not None else {}
     server = ThreadingHTTPServer((host, port),
                                  make_handler(pipeline,
-                                              sessions=sessions))
+                                              sessions=sessions,
+                                              speak=speak,
+                                              transcribe=transcribe))
     server.serve_forever()

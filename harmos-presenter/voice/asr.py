@@ -200,3 +200,49 @@ def transcribe_file(path: Path, *, model_id: str,
     return _segments_from_engine(
         engine(path, sample_rate=None, model_id=model_id,
                language=language), label)
+
+_ENGINE_CACHE: dict = {}
+
+
+def faster_whisper_engine(path: Path, *, sample_rate, model_id: str,
+                          language: str = "en", device: str = "cuda",
+                          compute_type: str = "float16"):
+    """The real engine: faster-whisper, loaded from the LOCAL cache only.
+
+    local_files_only=True: no network fetch of a model ever happens here.
+    The model is loaded once per (model_id, device, compute_type).
+    Returns (info, [segments]) in the shape _segments_from_engine accepts.
+    """
+    label = "faster_whisper_engine"
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError as exc:
+        raise AsrError(f"{label}: faster-whisper is not installed in the "
+                       "presenter venv (requirements-voice.txt)") from exc
+    key = (model_id, device, compute_type)
+    if key not in _ENGINE_CACHE:
+        try:
+            _ENGINE_CACHE[key] = WhisperModel(
+                model_id, device=device, compute_type=compute_type,
+                local_files_only=True)
+        except Exception as gpu_exc:
+            key = (model_id, "cpu", "int8")
+            if key not in _ENGINE_CACHE:
+                try:
+                    _ENGINE_CACHE[key] = WhisperModel(
+                        model_id, device="cpu", compute_type="int8",
+                        local_files_only=True)
+                except Exception as exc:
+                    raise AsrError(
+                        f"{label}: could not load '{model_id}' from the local "
+                        f"cache on {device} ({type(gpu_exc).__name__}) or cpu "
+                        f"({type(exc).__name__}: {exc})") from exc
+    try:
+        segments, info = _ENGINE_CACHE[key].transcribe(
+            str(path), language=language)
+        kept = [{"start": s.start, "end": s.end, "text": s.text}
+                for s in segments if s.text.strip()]
+    except Exception as exc:
+        raise AsrError(f"{label}: transcription failed: "
+                       f"{type(exc).__name__}: {exc}") from exc
+    return info, kept

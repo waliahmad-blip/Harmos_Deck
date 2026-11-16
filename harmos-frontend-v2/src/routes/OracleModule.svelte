@@ -642,7 +642,7 @@
       <!-- 18 · KNOWLEDGE SEARCH -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">18 · KNOWLEDGE SEARCH</div><p class="sp-sub">POST /v1/oracle/search — BGE-M3 cosine + BM25, fused, then cross-encoder reranked</p></div>
+          <div><div class="m-section-title mono">18 · KNOWLEDGE SEARCH</div><p class="sp-sub">POST /v1/oracle/search — semantic cosine + BM25, fused, then reranked</p></div>
         </div>
         <div class="search-bar">
           <input class="search-field mono" bind:value={searchQ} placeholder="SEARCH THE SOVEREIGN CORPUS…" onkeydown={(e) => e.key === "Enter" && runSearch()} />
@@ -685,7 +685,7 @@
       <!-- 20 · VECTOR SIMILARITY -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">20 · VECTOR SIMILARITY</div><p class="sp-sub">POST /v1/oracle/vector/similarity — BGE-M3 cosine · neighbours from the semantic index</p></div>
+          <div><div class="m-section-title mono">20 · VECTOR SIMILARITY</div><p class="sp-sub">POST /v1/oracle/vector/similarity — semantic cosine · neighbours from the semantic index</p></div>
         </div>
         <div class="sim-wrap">
           <div class="sim-inputs">
@@ -702,7 +702,7 @@
               <path d="M 8 40 A 34 34 0 0 1 72 40" class="arc-fg" style="stroke-dasharray:{Math.PI * 34};stroke-dashoffset:{Math.PI * 34 * (1 - simScore)}" />
             </svg>
             <span class="sim-num">{(simScore * 100).toFixed(0)}%</span>
-            <span class="sim-label">BGE-M3 COSINE</span>
+            <span class="sim-label">SEMANTIC COSINE</span>
           </div>{/if}
           <div class="sim-neighbors">
             <div class="mono sn-title">NEAREST NEIGHBORS</div>
