@@ -313,6 +313,10 @@ SURFACES: frozenset[str] = frozenset({
     "fleet",
     # Publishes service and verification metadata. Owns no table.
     "manifest",
+    # Voice and text assistant. Serves public-text answers and text-to-speech
+    # through an allowlist (Constraint C4). It is an interface over the planes,
+    # not a product plane.
+    "presenter",
     # Model Context Protocol transport. Exposes planes to agents, owns no
     # data.
     "mcp",
