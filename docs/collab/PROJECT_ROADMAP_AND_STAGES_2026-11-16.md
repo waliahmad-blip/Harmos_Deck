@@ -215,7 +215,7 @@ Checked against the repository and `origin` on the same day. Nothing below has b
 
 | # | Finding | Evidence | Tier | Status | Recommendation |
 |---|---|---|---|---|---|
-| L1 | **`main` and `origin/main` have unrelated histories** | `git merge-base` returns nothing. Local has 383 commits origin lacks. Origin has 47 commits we lack, touching 146 files (+36,651 / −1,247). | [S] + FOUNDER | OPEN, governance P0 | Do not push or force-push. Keep both lineages intact (the existing bundle covers local refs). Decide the canonical lineage. If merging, use `--allow-unrelated-histories` on a reconciliation branch, resolve conflicts, and run the full suites before merging to `main`. |
+| L1 | **RESOLVED (ledger O1–O2).** Monorepo is canonical; Q-DECK frontend merged into `harmos-frontend-qdeck/` with history. Earlier finding: `main` and `origin/main` have unrelated histories | `git merge-base` returns nothing. Local has 383 commits origin lacks. Origin has 47 commits we lack, touching 146 files (+36,651 / −1,247). | [S] + FOUNDER | OPEN, governance P0 | Do not push or force-push. Keep both lineages intact (the existing bundle covers local refs). Decide the canonical lineage. If merging, use `--allow-unrelated-histories` on a reconciliation branch, resolve conflicts, and run the full suites before merging to `main`. |
 | L2 | Origin carries frontend and Bazar work not in our tree (Ticker Exchange restyle, curtain/arch, Ask screens, API hostname fix) | Origin commits `64b6fce`, `8bb0090`, `20571a8`, `5a51655`, `406aebc` | [S] | OPEN | Compare `harmos-frontend-v2` against origin's frontend before any Phase 2 work. Phase 2 must start from the canonical lineage (L1). |
 | L3 | Origin tree contains no private-key headers and no key-like file names | `git grep` for PEM headers and `git ls-tree` for `.key`, `.pem`, `.env` on `origin/main` | [S] | DONE (check recorded) | Repeat this scan before any merge (L1). |
 | L4 | SDK compatibility after the Ask, Conduit, key rename and ZK changes | SDKs call `/v1/studio`, `/v1/receipts`, `/v1/fleet`, `/v1/billing`, `/v1/synod`, `/v1/machina`, `/v1/conclave`, `/v1/auth`, `/v1/waitlist`, `/v1/stamp`. None reference `vk.key`. | [S] | OPEN | Run SDK tests against the current backend. Confirm the `receipts` verify responses still have the same shape. |
@@ -230,3 +230,9 @@ Checked against the repository and `origin` on the same day. Nothing below has b
 1. L1 (founder decision on the canonical lineage). Blocks any push and any merge.
 2. L3 repeated, then L2 (compare frontends). Blocks Phase 2.
 3. L4, L5, L6, L7, L8, L9 in one reviewed batch after L1.
+
+
+### Update: L1 resolved (2026-11-16, ledger appendix O)
+- Monorepo `main` is canonical. Q-DECK frontend merged into `harmos-frontend-qdeck/` (155 files, history kept).
+- Open: component reconciliation of same-name files (BootSequence, SovereignChamber, App, api.ts), reviewed one by one.
+- Open: publishing. Nothing is pushed. Choice of origin branch needs founder decision.

@@ -4732,3 +4732,32 @@ N7. ARTIFACT STATE. Secure store holds pk.key (553,912,075 B), the two encrypted
     altered-live snapshot (sha256 ef443a27…e37a). Stray sqlite sidecars in the store are queued for
     deletion (L5). The git bundle and its signed manifest are in the snapshot folder outside the repo.
     `harmos-backend/status/proof_manifest.json` is committed with this close-out, as an explicit request.
+
+================================================================================
+APPENDIX O — LINEAGE DECISION L1 AND FRONTEND MERGE (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+O1. CANONICAL LINEAGE. The monorepo on `main` is canonical. Its commit history contains
+    `origin/p0-close-escrow-routes` as an ancestor (checked). `origin/main` is a separate
+    Q-DECK frontend lineage with no shared history.
+
+O2. FRONTEND MERGE. origin/main's tree is in `harmos-frontend-qdeck/` (155 files). Its full
+    history is a merge parent (`39e464b`), made with `-s ours` so the existing tree is kept.
+    No existing file was deleted or overwritten (0 deleted lines against the prior head).
+
+O3. SAME-NAME COMPONENTS. Both frontends contain `BootSequence.svelte` and
+    `SovereignChamber.svelte`. `App.svelte` and `api.ts` differ. Both copies are kept. Their
+    reconciliation is a reviewed, component-by-component step, not a bulk overwrite.
+
+O4. VOICE WORK. `harmos-frontend-v2/src/lib/voice_wav.ts` and the presenter voice modules exist
+    only on the monorepo side. They are not in the Q-DECK tree.
+
+O5. ATTRIBUTE RULE. `.gitattributes` marks `harmos-frontend-qdeck/**` as `-text`. Without it,
+    two committed CRLF files showed as modified with identical bytes.
+
+O6. VERIFIED. Local frontend check: 213 files, 0 errors. Backend and presenter suites unchanged.
+    `main` is local only. Nothing pushed. Origin is unchanged.
+
+O7. OPEN. Component reconciliation (O3). Publishing (choice of origin branch; pushing needs the
+    founder's decision).
