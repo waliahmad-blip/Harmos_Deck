@@ -103,6 +103,7 @@ export const MODULE_MAP: Record<string, ModuleDef> = Object.fromEntries([
 export const cockpit = $state({
   focusedModule: null as string | null,
   activeDeck: null as string | null,
+  audioEnabled: false,
   isFullscreen: false,
   tourActive: false,
 });
@@ -113,6 +114,10 @@ export function focusModule(id: string | null) {
 
 export function setDeck(id: string | null) {
   cockpit.activeDeck = id;
+}
+
+export function toggleAudio() {
+  cockpit.audioEnabled = !cockpit.audioEnabled;
 }
 
 export function toggleFullscreen() {
