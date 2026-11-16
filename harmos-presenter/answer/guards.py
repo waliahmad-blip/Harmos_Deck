@@ -109,10 +109,20 @@ class GuardResult:
     text: str
 
 
+# Fee and price figures are founder-only until the founder sets them.
+_FEE_FIGURE_RE = re.compile(
+    r"\b\d[\d.,]*\s*(?:[-\u2013]\s*\d[\d.,]*\s*)?(?:bps|basis points?|%)\b"
+    r"|\bfees?\b|\bcommissions?\b|\bletters? of credit\b|\bmark-?ups?\b")
+
+
 def _economics_catch(low: str) -> list[str]:
     if _SPLIT_RE.search(low):
         return ["economics: the retired revenue split "
                 "(order A - founder-only figures)"]
+    hit = _FEE_FIGURE_RE.search(low)
+    if hit:
+        return [f"economics: {hit.group(0)!r} (fee and price figures "
+                "are founder-only until set)"]
     return []
 
 
