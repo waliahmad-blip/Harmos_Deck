@@ -13,6 +13,7 @@ from packages.crypto_core import (
     ExecutionReceipt,
     ConclaveVerdict
 )
+from packages.crypto_core.signer import PostQuantumBindingError
 
 
 class TestHarmosCryptoCore(unittest.TestCase):
@@ -36,8 +37,17 @@ class TestHarmosCryptoCore(unittest.TestCase):
         self.assertGreater(len(manifest["root_manifest_hash"]), 0)
         self.assertGreaterEqual(manifest["files_analyzed_count"], 3)
 
-    def test_pqc_signer_and_receipt(self):
-        signer = PQCSigner()
+    def test_classical_signer_refuses_to_sign(self):
+        # The classical signer was removed. Constructing or signing must fail closed.
+        with self.assertRaises(PostQuantumBindingError):
+            PQCSigner()
+
+    def test_verification_without_binding_fails_closed(self):
+        # No signature verifies through the frozen tree, whatever its length.
+        self.assertFalse(PQCSigner.verify_signature_static("ab" * 32, "04mldsa_" + "00" * 64, "cd" * 32))
+        self.assertFalse(PQCSigner.verify_signature_static("ab" * 32, "", "cd" * 32))
+
+    def test_receipt_signing_refuses_without_binding(self):
         verdict = ConclaveVerdict(
             status="APPROVED",
             confidence_score=95,
@@ -46,37 +56,16 @@ class TestHarmosCryptoCore(unittest.TestCase):
             reality_check_status="VERIFIED",
             reasoning="All checks passed."
         )
-
-        receipt = ExecutionReceipt.create_and_sign(
-            receipt_id="rcpt_test_001",
-            agent_id="agent_alpha",
-            action={"tool": "issue_refund", "amount": 25.0},
-            verdict=verdict,
-            manifest_hash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-            merkle_root="7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
-            signer=signer
-        )
-
-        self.assertEqual(receipt.conclave_verdict["status"], "APPROVED")
-        self.assertTrue(receipt.cryptographic_attestation["signature"].startswith("04mldsa_"))
-        
-        # Test signature verification via instance
-        digest = receipt.compute_canonical_digest()
-        sig = receipt.cryptographic_attestation["signature"]
-        pub = receipt.cryptographic_attestation["public_key"]
-        self.assertTrue(signer.verify_signature(digest, sig, pub))
-
-        # Test zero-trust static verification (requires NO private key or signer instance)
-        self.assertTrue(PQCSigner.verify_signature_static(digest, sig, pub))
-
-        # Test verification fails if payload or signature is tampered
-        self.assertFalse(PQCSigner.verify_signature_static(digest + "tamper", sig, pub))
-        self.assertFalse(PQCSigner.verify_signature_static(digest, sig[:-4] + "ffff", pub))
-
-        # Test ExecutionReceipt.verify_integrity without passing a signer
-        integrity = receipt.verify_integrity()
-        self.assertTrue(integrity["valid"])
-        self.assertTrue(integrity["signature_valid"])
+        with self.assertRaises(PostQuantumBindingError):
+            ExecutionReceipt.create_and_sign(
+                receipt_id="rcpt_test_001",
+                agent_id="agent_alpha",
+                action={"tool": "issue_refund", "amount": 25.0},
+                verdict=verdict,
+                manifest_hash="e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                merkle_root="7f83b1657ff1fc53b92dc18148a1d65dfc2d4b1fa3d677284addd200126d9069",
+                signer=None,
+            )
 
 
 if __name__ == "__main__":

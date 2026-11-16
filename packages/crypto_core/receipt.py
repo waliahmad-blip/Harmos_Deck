@@ -9,7 +9,7 @@ import hashlib
 import time
 from typing import Dict, Any, Optional
 from dataclasses import dataclass, asdict
-from .signer import PQCSigner
+from .signer import PQCSigner, PostQuantumBindingError
 
 
 @dataclass
@@ -118,6 +118,11 @@ class ExecutionReceipt:
         merkle_root: str,
         signer: PQCSigner
     ) -> "ExecutionReceipt":
+        if signer is None:
+            # No signer means no post-quantum binding. Refuse rather than issue an unsigned receipt.
+            raise PostQuantumBindingError(
+                "a receipt needs a post-quantum signer; use harmos.lib.merkle.PQCSigner"
+            )
         nonce = hashlib.sha256(f"{receipt_id}:{time.time_ns()}".encode("utf-8")).hexdigest()[:16]
         timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
