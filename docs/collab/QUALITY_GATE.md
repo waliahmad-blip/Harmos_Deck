@@ -110,7 +110,7 @@ below exists as code yet; every claim about its behaviour is design, not fact.
 
 ### Location
 
-`scripts/ws_check.py`. The `scripts/` tree exists (26 scripts); a `workspace/`
+`scripts/ws_check.py` (specified, NOT BUILT: ROADMAP.md records it as not built; status 2026-11-16). The `scripts/` tree exists (26 scripts); a `workspace/`
 tree does not (measured 2026-11-08). `scripts/*.py` are D23-exempt per the
 v1.4 register — v1.4 is absent from disk, so the exemption is carried, not
 re-verified — and either way this is tooling, not a feature file, so C16 does
