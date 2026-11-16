@@ -236,3 +236,18 @@ Checked against the repository and `origin` on the same day. Nothing below has b
 - Monorepo `main` is canonical. Q-DECK frontend merged into `harmos-frontend-qdeck/` (155 files, history kept).
 - Open: component reconciliation of same-name files (BootSequence, SovereignChamber, App, api.ts), reviewed one by one.
 - Open: publishing. Nothing is pushed. Choice of origin branch needs founder decision.
+
+
+## 12. Frontend status (2026-11-16, final)
+
+| Item | Status | Where |
+|---|---|---|
+| Boot screen | Owner's final version, kept | `components/BootSequence.svelte` (restored to pre-session version) |
+| Audio (toggle, state, libraries) | Owner's final version, kept | `components/AudioToggle.svelte`, `lib/cockpit.svelte.ts`, `package.json` |
+| All other screens, components, styles | Q-DECK version, transferred | `src/` (113 files) |
+| App shell, entry, local-only files | Owner's, kept | `App.svelte`, `main.ts`, `routes/TreesView.svelte`, `styles/palette.css`, `lib/voice_wav.ts` |
+| Q-DECK docs | Copied | `harmos-frontend-v2/docs/qdeck/` |
+| Parallel `/qdeck/` copy | Removed | — |
+| Q-DECK folder | Removed from disk; in history and snapshot | commit `5204b89^` |
+| Check and build | 214 files, 0 errors, 0 warnings; build passes | — |
+| Open | Screen logic is Q-DECK's; any merge with the owner's boot and audio work is a later decision | ledger appendix U |

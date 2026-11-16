@@ -4856,3 +4856,15 @@ U2. TRANSFERRED FROM Q-DECK: all other source files (113), so each screen, compo
 U3. REMOVED: the parallel /qdeck/ copy and its routes (src/qdeck/).
 U4. RECOVERY: your previous versions of the replaced files are in git history (commit 3a397eb and earlier).
 U5. CHECK: type check 214 files, 0 errors, 0 warnings. Production build passes.
+
+
+================================================================================
+APPENDIX V — DOCUMENTATION SYNC (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+V1. README.md: status section added (frontend final, check and build results, backend and database state, serving note).
+V2. docs/collab/HANDOFF.md: section added for the frontend final policy and the stale-page note.
+V3. docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md: section 12 added (frontend status table).
+V4. docs/collab/PQ_PROJECT_RESUME.md: pointer to appendix U and roadmap section 12.
+V5. Serving: the owner's preview on port 3001 serves the final build (entry chunk index-WuCVPZXI.js). Port not changed.

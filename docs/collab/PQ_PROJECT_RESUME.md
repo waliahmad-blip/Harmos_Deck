@@ -506,3 +506,6 @@ Each finding names what was checked and how. "UNVERIFIED" means the check was no
 2. Founder decision: Proxy label, and whether Ask and Proxy stay on v1 until migrated.
 3. Only then change the Ask verifier, the storage, and the Proxy verifier, on a branch.
 4. Trace finding 5 before merging.
+
+
+> FRONTEND (2026-11-16, final): see ledger appendix U and roadmap section 12. Boot and audio are the owner's; other screens are the Q-DECK version.

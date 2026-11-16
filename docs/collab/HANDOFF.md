@@ -898,3 +898,14 @@ alembic live-DB guard; `main` fast-forwarded to the verified presenter work.
 
 ### Resume commands
 See roadmap section 8. Expected: 1792 passed, 3 skipped; live schema `0015_retire_revenue_split`.
+
+
+---
+
+## HANDOFF 2026-11-16 — frontend final (later the same day)
+
+- **Live frontend** is `harmos-frontend-v2/`. Final policy: boot screen and audio are the owner's; every other screen, component and style is the Q-DECK version. Your previous versions are in git history at `3a397eb` and earlier.
+- **Removed:** the separate `harmos-frontend-qdeck/` folder (archived in `/home/harmos/harmos-snapshot-20261116/`), and the temporary `src/qdeck/` copy and its `/qdeck/` routes.
+- **Checks:** 214 files, 0 errors, 0 warnings. Production build passes. Final build hash for the entry chunk: `index-WuCVPZXI.js`.
+- **Serving:** port 3001 (owner's process, not changed). Stale-page error: a page opened before a rebuild requests old chunk names. Reload with the cache cleared.
+- **Not done:** merging Q-DECK's screen logic into the owner's boot and audio work, if that is ever wanted. Decision recorded in ledger appendix U.

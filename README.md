@@ -220,3 +220,15 @@ None of these is claimed as working anywhere in this repository.
 `#00E5FF` `#A855F7` `#F59E0B` · USPTO Patent #63/915,788
 
 </div>
+
+
+---
+
+## Status (2026-11-16)
+
+- **Frontend (final):** `harmos-frontend-v2/`. Boot screen and audio are the owner's final versions. Every other screen, component and style is the Q-DECK version (ledger appendix U). Q-DECK docs are in `harmos-frontend-v2/docs/qdeck/`.
+- **Frontend check:** 214 files, 0 errors, 0 warnings. Production build passes.
+- **Backend:** 1792 tests passing, 3 skipped (ZK tests need `HARMOS_ZK_PARAMS_DIR`).
+- **Database:** schema at `0015_retire_revenue_split`. Migration 0016 is written but not applied to the live file. Live-file runs need `HARMOS_ALLOW_LIVE_DB=1` and `HARMOS_LIVE_DB_CONFIRM=harmos.db`.
+- **Serving:** the frontend is served on port 3001 (the owner's setup). If a page shows a failed dynamic import after a rebuild, reload with the cache cleared.
+- **Where to resume:** `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md`, then `docs/collab/HANDOFF.md`.
