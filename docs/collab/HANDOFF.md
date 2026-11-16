@@ -907,5 +907,6 @@ See roadmap section 8. Expected: 1792 passed, 3 skipped; live schema `0015_retir
 - **Live frontend** is `harmos-frontend-v2/`. Final policy: boot screen and audio are the owner's; every other screen, component and style is the Q-DECK version. Your previous versions are in git history at `3a397eb` and earlier.
 - **Removed:** the separate `harmos-frontend-qdeck/` folder (archived in `/home/harmos/harmos-snapshot-20261116/`), and the temporary `src/qdeck/` copy and its `/qdeck/` routes.
 - **Checks:** 214 files, 0 errors, 0 warnings. Production build passes. Final build hash for the entry chunk: `index-WuCVPZXI.js`.
-- **Final frontend URL:** https://192.168.18.114:3001/ (port 3001, owner's process, not changed). Stale-page error: a page opened before a rebuild requests old chunk names. Reload with the cache cleared.
+- **Final frontend URL:**
+- **Founder answers:** complete record in roadmap section 13. Six items have no answer in the record and are listed there as open. https://192.168.18.114:3001/ (port 3001, owner's process, not changed). Stale-page error: a page opened before a rebuild requests old chunk names. Reload with the cache cleared.
 - **Not done:** merging Q-DECK's screen logic into the owner's boot and audio work, if that is ever wanted. Decision recorded in ledger appendix U.

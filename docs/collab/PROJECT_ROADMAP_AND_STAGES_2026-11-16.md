@@ -252,3 +252,31 @@ Checked against the repository and `origin` on the same day. Nothing below has b
 | Q-DECK folder | Removed from disk; in history and snapshot | commit `5204b89^` |
 | Check and build | 214 files, 0 errors, 0 warnings; build passes | — |
 | Open | Screen logic is Q-DECK's; any merge with the owner's boot and audio work is a later decision | ledger appendix U |
+
+
+---
+
+## 13. Founder answers: complete record (checked against the history)
+
+Every answer below was given by the founder in the conversation. Where the record has no answer, the row says so.
+
+| # | Question | Founder's answer | Where it is recorded | Status now |
+|---|---|---|---|---|
+| 1 | Decisions 1–16 (Phase B authorisation) | Approved as written (shared-secret ban, PQ checkpoints, FRI zkML, merges, two-tier root, pk.key outside repo, `.fix_backups` disabled, DB backups out of repo, `vk.pub`, images, human-only commits, one resume, one branch, auxiliary folders, P1–P3 order) | Architecture §2; §6 of this file | Done or in progress, as §6 and §4 show |
+| 2 | Adopted recommendations A1–A11 | Proceed. The review's adjustments are part of the adopted position | Architecture §3 | Items in §4 |
+| 3 | Lineage: which codebase is canonical | Monorepo `main`. Merge the Q-DECK frontend into it, nothing discarded | Ledger O | Done |
+| 4 | Frontend | Your boot screen and audio are final. Every other screen, component and style is Q-DECK's | Ledger U; §12 | Done |
+| 5 | Q-DECK folder | Delete it, so it does not confuse | Ledger U3; §12 | Done. In history and snapshot |
+| 6 | Final frontend URL | Port 3001, `https://192.168.18.114:3001/`. Do not change the port | README; HANDOFF; ledger X | Recorded |
+| 7 | 2FA | FIDO2/WebAuthn hardware keys (YubiKey 5 series, two keys) for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. Password manager: 1Password subscription | §6 decision 7 | Decided. Not built |
+| 8 | B5 and B21 (live-DB guard) | Approved. Done in `2140064` | §4; ledger L | Done |
+| 9 | A4 (recover dropped split values) | Approved after the B5/B21 guard. The key is supplied out of band, never pasted or committed | §3.2 | Waiting for the key |
+| 10 | Keep the live DB at `0015` until told otherwise | Implied by "do not touch live until guard"; no go-ahead to apply 0016 | §3.1 | Not applied |
+| 11 | Governance handle for CODEOWNERS | Direction: a dedicated governance handle, separate from personal accounts. **No handle name is in the record** | §3.25 | Open: name needed |
+| 12 | Unset `HARMOS_KEY_CLASS` rule | **No answer in the record.** Recommendation only: fail in production, DEV default elsewhere | §6 item 9 (marked) | Open |
+| 13 | Wave order from the external review | **No answer in the record.** Proposal only | §5 (marked) | Open |
+| 14 | Push to origin, and to which branch | **No answer in the record** | §2 | Open |
+| 15 | Delete stale remote branches | **No answer in the record** (A7 requires approval) | §3.26 | Open |
+| 16 | 30-day notice before rejecting unversioned receipts | **No answer in the record** | §3.4 | Open |
+
+Items 11–16 are the only questions with no answer in the record. Everything else above is answered and recorded.

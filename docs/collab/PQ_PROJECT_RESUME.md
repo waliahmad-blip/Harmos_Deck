@@ -510,4 +510,4 @@ Each finding names what was checked and how. "UNVERIFIED" means the check was no
 4. Trace finding 5 before merging.
 
 
-> FRONTEND (2026-11-16, final): see ledger appendix U and roadmap section 12. Boot and audio are the owner's; other screens are the Q-DECK version.
+> FRONTEND (2026-11-16, final): Founder answers: roadmap section 13. see ledger appendix U and roadmap section 12. Boot and audio are the owner's; other screens are the Q-DECK version.

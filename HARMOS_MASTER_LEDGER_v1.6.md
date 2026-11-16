@@ -4920,3 +4920,17 @@ Y1. The unset-HARMOS_KEY_CLASS rule (fail in production only; DEV default elsewh
 Y2. A4 (recovery of the dropped split values): the founder approved it after the B5/B21 guard (done). It waits for the
     founder's key, supplied out of band.
 Y3. The wave order from the external review is a proposal. The founder has not confirmed it.
+
+================================================================================
+APPENDIX Z — FOUNDER ANSWERS: COMPLETE RECORD (2026-11-17, ISO 8601 UTC)
+Appended. No earlier text was edited. The full table, with sources, is roadmap section 13.
+================================================================================
+
+Z1. ANSWERED AND RECORDED. Phase B decisions 1–16. Adopted items A1–A11 (review adjustments included).
+    Lineage: monorepo canonical. Frontend: your boot screen and audio final; all other Q-DECK source transferred.
+    Q-DECK folder removed. Final URL https://192.168.18.114:3001/ (port 3001, unchanged).
+    2FA: FIDO2 hardware keys (YubiKey 5 series) primary; TOTP fallback in Aegis or Ente Auth; 1Password subscription.
+    B5 and B21 approved and done. A4 approved after the guard; key out of band.
+Z2. NO ANSWER IN THE RECORD (open): governance handle name; unset HARMOS_KEY_CLASS rule; external review wave
+    order; push to origin and its branch; deletion of stale remote branches; 30-day notice for unversioned receipts.
+    Each is marked open in roadmap section 13. None is treated as decided.
