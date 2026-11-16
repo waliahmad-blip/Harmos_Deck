@@ -231,3 +231,55 @@ Checked on the `main` tip `34b59c0` (fast-forwarded from the verified branch). E
 8. Decide the 30-day notice start date for the legacy rows (A4).
 9. Remote branch deletion, once the founder confirms.
 
+
+
+---
+
+## 10. Phase and stage record (directive phases, with status)
+
+The founder's directive sets four phases. Each row says what is done and what is not.
+
+| Phase | Scope (from the directive) | Status | What is done | What is not done |
+|---|---|---|---|---|
+| **Phase 1** Foundation, defects, hygiene | Structural cleanup, code-to-ledger fixes, remove stubs, tests, `.gitignore` and secret hygiene | **Mostly done** | Conduit stub and fake signer replaced (`25053da`). Ask verifier fixed (`fed9af1`). Frozen core fails closed (`8d8f6f5`). Presenter registry fixed (`1505ed5`). Key rename and key scan (`e76ad76`). ZK key location (`04f2d70`). Attribution hook. Fix-backup generator and folder removed. Keys and backups moved out of repo. Images deleted. | Frontend mock-data triage (289 lines), not reviewed. Ledger header version (v1.6 vs v1.7) not reconciled. FFI boundary not prepared. |
+| **Phase 2** Screens and full-stack sync | Missing screens, mock-data UI replaced with live calls, endpoint parity | **Not started** | Nothing in this pass. | All of it. The route and screen map has not been produced. |
+| **Phase 3** Post-quantum migration and zkML | Crypto facade, ML-KEM sessions, SLH-DSA checkpoints, FRI zkML, root ceremony | **Partly done** | Validator key chain (`lib/validator_chain.py`, 8 tests). DEV-key block (`lib/key_class.py`, wired at startup and into the chain check, 6 tests). Legacy migration manifest (signed). Migration 0016 and model for the legacy checkpoint table (2 tests), on a temporary database. Ceremony SOP draft. | ML-KEM session layer (no code exists). SLH-DSA checkpoints (not built). FRI zkML stack (not started; EZKL still in use, labelled non-PQ). Root ceremony (not run). Checkpoint rows in the live database (blocked, see below). |
+| **Phase 4** Experimental R&D | Gated behind Phase 3 and founder approval | **Gated, not started** | Nothing. | Kun Equation work is not begun and must not begin without founder approval. |
+
+### Stage record S1–S11 (from section 7) and adopted items A1–A11 (from section 3)
+
+| Stage / item | Status | Note |
+|---|---|---|
+| S1 Inspect 16 receipt rows | Done | Manifest: 2 verify as ML-DSA-87, 14 are legacy. |
+| S2 Presenter in registry | Done | |
+| S3 `vk.pub` and key scan | Done | |
+| S4 Conduit ML-DSA-87 | Done for signing and verification. Chain now built (A1). | |
+| S5 Ask canonical digest | Done for the verifier and tamper tests. | Ask binding still has no plane, label or epoch field. |
+| S6 Remove classical fallback | Done in the frozen core. | |
+| S7 Session KDF SHAKE256 or KMAC256 | Not applicable yet. | No session KDF exists in code. |
+| S8 Wrap 16 legacy rows | Partly done. | Manifest written. Checkpoint table migration (0016) written and tested. **Not applied to the live database.** |
+| S9 Merge presenter into main | Done. | Fast-forward. |
+| S10 Ceremony SOP | Draft done. | Ceremony not run. |
+| S11 Verdict + bazar merge, `/v2/` | **Not done.** | Large change to the route surface. Needs the route inventory and a 90-day deprecation plan built first. |
+| A1 Validator key chain | Done (code and tests). | Genesis key is supplied by the operator. Its class is declared, and production refuses DEV. |
+| A2 Ask digest with ctx | Done for the verifier. | See S5. |
+| A3 Named reviewers | **Not done.** | CODEOWNERS owners need GitHub handles. I cannot name people. |
+| A4 Receipt cutoff | Partly done. | Manifest written. Unversioned rejection not built, pending the 30-day notice. |
+| A5 ZK key access | Done. | |
+| A6 Primary branch | Done. | |
+| A7 Remote branches | Bundle and signed manifest done. **Remote deletion not done.** | Needs your go-ahead. |
+| A8 `vk.pub` | Done. | |
+| A9 KDF and zkML policy | Done as policy. | |
+| A10 DEV block | Done (code and tests). | |
+| A11 Gateway | **Not done.** | See S11. |
+
+### Incident (2026-11-16)
+
+A test run migrated the live database from revision `0014` to `0016`. This applied `0015`, which dropped three `bazar_realms` split columns (one row in that table). The cause was that the migration test did not point alembic at its own database. The migration test now sets `HARMOS_DB_URL` and refuses the live path. Recovery steps taken:
+
+- A snapshot of the altered live database is in the secure store, with a checksum.
+- The empty checkpoint table was dropped, and the version was set back to `0015`. `0015` remains applied, because it is the retirement you ordered on 2026-11-08.
+- The split values were not recorded anywhere in the repo or the ledger. They are recoverable only if the encrypted November backups can be opened, which has not been tried.
+- No application code reads the dropped columns.
+
+The incident is recorded in ledger appendix M.

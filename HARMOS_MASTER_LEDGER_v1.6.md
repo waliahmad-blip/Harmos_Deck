@@ -4661,3 +4661,36 @@ L8. Branch. main fast-forwarded to 34b59c0 (presenter-tts-d157 merged). Remote b
 L9. Not done: DEV-key block (A10), verdict + bazar merge and /v2/ gateway (A11), Genesis-to-Synod
     key chain (A1), CODEOWNERS owners (A3), checkpoint rows in the live database (S8),
     unversioned-format rejection (A4, pending notice).
+
+================================================================================
+APPENDIX M — INCIDENT AND VALIDATOR CHAIN (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited. Phase and stage record: docs/collab/ARCHITECTURE_AND_DECISIONS_2026-11-16.md section 10.
+================================================================================
+
+M1. INCIDENT. A migration test ran alembic against the live database (env.py reads
+    HARMOS_DB_URL, which the test did not set). The live database moved from 0014 to 0016.
+    Effects: 0015 dropped bazar_realms.split_owner_pct, split_treasury_pct, split_network_pct
+    (one row in the table). 0016 created legacy_receipt_checkpoints (empty).
+    Recovery: snapshot of the altered database in the secure store (sha256 ef443a27...e37a,
+    file name in the store folder). Checkpoint table dropped. Version set to 0015.
+    0015 remains applied (founder order of 2026-11-08). Dropped values not recoverable from
+    the repo; the encrypted November backups have not been opened.
+    Control: tests/test_legacy_checkpoint_migration.py sets HARMOS_DB_URL to a temporary
+    database and refuses the live path. tests/test_b4_split_retired.py and
+    tests/test_epoch_anchor.py now expect head 0016.
+
+M2. VALIDATOR KEY CHAIN (decision A1). Genesis signs the Synod set. A Synod quorum (threshold
+    members) signs the validator set. Conduit loads keys only after the whole chain verifies.
+    Eight tests, including wrong root, short quorum, non-member signer, tampered key, and
+    cross-context signature.
+
+M3. KEY CLASS GATE (decision A10). Keys have a class (DEV or PROD). With settings.ENV set to
+    production, a DEV-class root is refused, and startup fails. Six tests.
+
+M4. MIGRATION 0016 (decision A4). legacy_receipt_checkpoints table, unique on checkpoint_id and
+    manifest_sha256. Not applied to the live database. Applying it needs the founder's go-ahead,
+    because it changes the live schema.
+
+M5. NOT DONE, with reasons. Gateway and verdict + bazar merge (large change to the route
+    surface). CODEOWNERS owners (need handles). Root ceremony (human task). Remote branch
+    deletion (needs go-ahead). Checkpoint rows in the live database (depends on M4).
