@@ -42,6 +42,7 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+import traceback
 import sqlite3
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -209,7 +210,8 @@ class _Handler(BaseHTTPRequestHandler):
         except AppError as exc:
             status, payload = 400, {"error": str(exc)}
         except Exception as exc:  # named, never a stack trace
-            status, payload = 500, {"error": f"internal: {type(exc).__name__}: {exc}"}
+            traceback.print_exc()
+            status, payload = 500, {"error": "the presenter could not complete that request; try again"}
         self._send(status, payload)
 
     def do_POST(self):
@@ -246,7 +248,8 @@ class _Handler(BaseHTTPRequestHandler):
         except SchemaError as exc:
             self._send(400, {"error": str(exc)})
         except Exception as exc:  # named, never a stack trace
-            self._send(500, {"error": f"internal: {type(exc).__name__}: {exc}"})
+            traceback.print_exc()
+            self._send(500, {"error": "the presenter could not answer that; try again"})
 
 
 def make_handler(pipeline: Callable, *,

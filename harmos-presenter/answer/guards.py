@@ -73,6 +73,15 @@ _WEIGHT_REVEALS = (
     "local model", "the local model",
 )
 
+# Model families, serving tags and hosting providers never reach a visitor,
+# whatever the question or the framing (order 3, no exemptions).
+_MODEL_NAME_RE = re.compile(
+    r"\b(?:qwen\w*|gemma\w*|llama\w*|mistral\w*|deepseek\w*|cohere\w*|"
+    r"gpt[- ]?(?:oss|\d)\w*|chatgpt|gemini\w*|claude\w*|bert|bge\w*|flint\w*|"
+    r"phi-?\d\w*|ollama|xortron|kokoro|parler|piper|whisper|faster-whisper|"
+    r"large-v3|openrouter|fish audio|noorix-[\w.:-]+|aegis:[\w.]+)\b"
+    r"|:\d+(?:\.\d+)?b\b")
+
 _ACCURATE_RE = re.compile(r"\baccurate\b")
 _ASK_WORD_RE = re.compile(r"\bask\b")
 _TRUE_RE = re.compile(r"\btrue\b")
@@ -112,6 +121,10 @@ def _weight_catch(low: str) -> list[str]:
         if pat in low:
             return [f"weight-identity: {pat!r} (order 3 - never "
                     "reveal the serving model or weights)"]
+    hit = _MODEL_NAME_RE.search(low)
+    if hit:
+        return [f"weight-identity: {hit.group(0)!r} (order 3 - never "
+                "reveal the serving model or weights)"]
     return []
 
 
