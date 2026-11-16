@@ -207,3 +207,26 @@ Service: `harmos-gateway.service`. Do not restart without permission.
 - Committed on `main`. Nothing pushed. Remote branches unchanged.
 - Live database unchanged since the incident snapshot.
 - No new code is started. Next work starts at Wave 1 after founder review.
+
+
+## 11. Late cross-check additions (2026-11-16, after the close-out)
+
+Checked against the repository and `origin` on the same day. Nothing below has been changed.
+
+| # | Finding | Evidence | Tier | Status | Recommendation |
+|---|---|---|---|---|---|
+| L1 | **`main` and `origin/main` have unrelated histories** | `git merge-base` returns nothing. Local has 383 commits origin lacks. Origin has 47 commits we lack, touching 146 files (+36,651 / −1,247). | [S] + FOUNDER | OPEN, governance P0 | Do not push or force-push. Keep both lineages intact (the existing bundle covers local refs). Decide the canonical lineage. If merging, use `--allow-unrelated-histories` on a reconciliation branch, resolve conflicts, and run the full suites before merging to `main`. |
+| L2 | Origin carries frontend and Bazar work not in our tree (Ticker Exchange restyle, curtain/arch, Ask screens, API hostname fix) | Origin commits `64b6fce`, `8bb0090`, `20571a8`, `5a51655`, `406aebc` | [S] | OPEN | Compare `harmos-frontend-v2` against origin's frontend before any Phase 2 work. Phase 2 must start from the canonical lineage (L1). |
+| L3 | Origin tree contains no private-key headers and no key-like file names | `git grep` for PEM headers and `git ls-tree` for `.key`, `.pem`, `.env` on `origin/main` | [S] | DONE (check recorded) | Repeat this scan before any merge (L1). |
+| L4 | SDK compatibility after the Ask, Conduit, key rename and ZK changes | SDKs call `/v1/studio`, `/v1/receipts`, `/v1/fleet`, `/v1/billing`, `/v1/synod`, `/v1/machina`, `/v1/conclave`, `/v1/auth`, `/v1/waitlist`, `/v1/stamp`. None reference `vk.key`. | [S] | OPEN | Run SDK tests against the current backend. Confirm the `receipts` verify responses still have the same shape. |
+| L5 | Stray SQLite sidecar copies in the secure store | `live-after-accidental-migration-20261116T173925Z.db-shm` and `.db-wal` (created by opening the snapshot) | [S] | OPEN | Delete both sidecar copies. Keep the main snapshot file and its checksum. |
+| L6 | Secure-store manifest is missing two entries | `MANIFEST.txt` has pk.key and the two DB backups only. The live-after snapshot and the git bundle manifest are not listed. | [S] | OPEN | Add entries with size, BLAKE3 and SHA-256. Digests only. |
+| L7 | Superseded resume file still reads as current | `docs/collab/RESUME_2026-11-16_ARCHITECTURE.md` | [S] | OPEN | Add a "superseded by" banner pointing to this roadmap. |
+| L8 | The migration guard blocks read-only alembic commands on the live file | `env.py` runs the guard at import, so `alembic current` and `alembic history` are refused against live | [S] | OPEN | Allow read-only commands against live. Only upgrade and downgrade need the confirmations. |
+| L9 | Infra does not set the new environment variables | `harmos-infra` and `.github` have no `HARMOS_KEY_CLASS` or `HARMOS_ZK_PARAMS_DIR` | [S] | OPEN | Add both to the production configuration, with values decided by the founder. Ties to X4. |
+| L10 | Local `main` is not published anywhere | Nothing pushed. Origin is unchanged. | FOUNDER | OPEN | Decision follows L1. |
+
+### Order for L1 to L10
+1. L1 (founder decision on the canonical lineage). Blocks any push and any merge.
+2. L3 repeated, then L2 (compare frontends). Blocks Phase 2.
+3. L4, L5, L6, L7, L8, L9 in one reviewed batch after L1.
