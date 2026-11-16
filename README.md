@@ -238,3 +238,5 @@ None of these is claimed as working anywhere in this repository.
 - **Second factor:** 1Password (subscription) is the primary second factor for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. No hardware keys. Full record: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 13.
 
 - **Approvals of 2026-11-17:** key-class fail-closed rule; wave order; push to `origin/monorepo-2026-11-17` after a scan; bundle-first stale branch deletion; write freeze and 30-day read sunset. Full record: roadmap section 13 and ledger appendix AB.
+
+- **Push held:** the history of `main` contains a `.env` with real keys, also on `origin/master`. Rotation and a history rewrite come before any push. Details: ledger appendix AC.

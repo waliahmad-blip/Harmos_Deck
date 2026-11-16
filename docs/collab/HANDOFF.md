@@ -916,3 +916,5 @@ See roadmap section 8. Expected: 1792 passed, 3 skipped; live schema `0015_retir
 - **Second factor:** 1Password (subscription) is the primary second factor for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. No hardware keys. Earlier YubiKey wording is superseded (ledger appendix AA).
 
 - **Approvals of 2026-11-17:** key-class fail-closed rule; wave order; push to `origin/monorepo-2026-11-17` after a scan; bundle-first stale branch deletion; write freeze and 30-day read sunset. Full record: roadmap section 13 and ledger appendix AB.
+
+- **Push held:** the history of `main` contains a `.env` with real keys, also on `origin/master`. Rotation and a history rewrite come before any push. Details: ledger appendix AC.

@@ -4968,3 +4968,29 @@ AB5. WRITE FREEZE AND READ SUNSET. Approved with label rule. After the caller au
      The 2 canonical v2 receipts stay verified. After day 30, legacy rows are verified only through their inclusion
      proof in the signed archival checkpoint.
 AB6. STILL OPEN: the governance handle name (item 11 of roadmap section 13).
+
+================================================================================
+APPENDIX AC — EXECUTION OF THE 2026-11-17 APPROVALS (ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+AC1. BUNDLE. harmos-origin-2026-11-17.bundle written to the snapshot folder outside the repository. git bundle verify
+     passed. SHA-512 digest stored beside it. Signing with the ML-DSA-87 key is not yet done.
+AC2. STALE REMOTE BRANCHES. origin/stage0-foundation and origin/stage1-real-pqc were confirmed ancestors of main
+     (git merge-base --is-ancestor) and deleted from origin. Remaining remote branches: baseline-v2, main, master,
+     p0-close-escrow-routes.
+AC3. PUSH BLOCKED. The pre-push scan of all 1,888 reachable blobs found:
+     (a) a .env file with real key names in the history of main (commit b7227b9; untracked in 6566adb). Its keys
+         include the signing seed, a secret key, and provider API keys. Values are not recorded here.
+     (b) that same .env already in the history of origin/master (2 commits). This is an existing exposure.
+     (c) one blob of 128 bytes, which is a .gitignore file. Coincidence with the SLH-DSA key length. No key.
+     (d) one PEM-header string in the key-scan test (old revision). Header text only, no key body.
+     The push to origin/monorepo-2026-11-17 is held.
+AC4. RECOMMENDATION (for the founder's decision):
+     1. Rotate the signing seed, the secret key, and the provider API keys in the .env. The signing seed is the
+        PQ signer seed, so rotation also means a new public key and an entry in the key registry.
+     2. Rewrite the history of main to remove .env (git filter-repo), then re-run the scan.
+     3. Remove .env from origin/master, or retire that branch, after rotation.
+     4. Only then push to origin/monorepo-2026-11-17.
+AC5. NOT DONE IN THIS PASS: B1 (Conduit view-change signing, Wave 1 PR 2); write-freeze code (needs the caller audit
+     first); B7, B8, B3, B4.
