@@ -195,4 +195,39 @@ Rule: a tier imports only from lower tiers. Tier 0 never imports Tier 1.
 
 Filled in at the end of the pass. Each claim below is checked against the repo or a command.
 
-_(pending: updated after S1–S11)_
+Checked on the `main` tip `34b59c0` (fast-forwarded from the verified branch). Each check was run against the repository, not taken from notes.
+
+| Item | Status | Evidence |
+|---|---|---|
+| S1 Inspect 16 receipt rows | DONE | Read-only: 2 rows verify as ML-DSA-87; 14 rows carry 36-byte signatures and do not verify (`docs/collab/legacy_receipts_manifest.json`). |
+| S2 Presenter in registry | DONE | `planes.py` lists `presenter` under surfaces. Registry tests pass. |
+| S3 `vk.pub` rename and key scan | DONE | `artifacts/vk.pub` SHA-256 matches `manifest.json` `vk_sha256`. No `vk.key` in code. `tests/test_no_private_key_material.py` passes. |
+| S4 Conduit real ML-DSA-87 | DONE for signing and per-vote verification. PARTIAL for the registry: the Genesis-to-Synod-to-Conduit chain (A1) is not built; keys are registered in code and tests. | `_sign_hash` and the NotImplementedError stub are gone. `_verify_signature` runs on proposals and on both vote phases. 16 Conduit tests pass, including the negative test. |
+| S5 Ask canonical digest with `ctx` | DONE for the verifier and its tamper tests. PARTIAL against A2: tests cover the root, question hash, receipt ID, nonce, wrong key, corrupted signature, and empty fields. The swapped `plane_id`, swapped label and wrong epoch cases do not apply to Ask yet, because Ask has no plane, label or epoch field in its binding. | `ask_pipeline.py` verifies via `verify_receipt_v2`. 11 Ask tests and the module doctests pass. |
+| S6 Remove classical fallback | DONE in the frozen core. The packages signer now refuses. The production signer was already ML-DSA-87. | `packages/crypto_core/signer.py` has no Ed25519 or HMAC code. 5 package tests pass. |
+| S7 Session KDF SHAKE256 or KMAC256 | NOT APPLICABLE TODAY. There is no BLAKE3 session KDF in the code, because the ML-KEM session layer is not built. The design stands: when built, use SHAKE256 or KMAC256. | `git grep blake3` finds only a comment about a different hasher. |
+| S8 Wrap 16 legacy rows | PARTIAL. The signed migration manifest exists and labels the rows. The checkpoint rows are not written to the live database. | Manifest: 16 entries, 2 `MLDSA87`, 14 `NONE` with `legacy: true`. Live rows unchanged: all 16 SHA-256 values match the manifest. |
+| S9 Merge presenter into main | DONE. The merge was a fast-forward. The branch was deleted locally, since it is merged. Presenter batteries pass: TTS 17/17, speak route 5/5. | `main` = `34b59c0`, contains `86246bc`. |
+| S10 Ceremony SOP draft | DRAFT WRITTEN. The ceremony itself has not been run, and the DEV hard block is not built. | `docs/collab/ROOT_CEREMONY_SOP_DRAFT.md`. No `HARMOS_ENV` in `src/`. |
+| S11 verdict + bazar merge, `/v2/` gateway | NOT DONE. Large refactor; needs the route inventory first. | No `/v2` routes in `src/`. |
+| A3 Named specialist review | PARTIAL. `.github/CODEOWNERS` is written, with owners commented out, so it has no effect until the founder names them. | `CODEOWNERS` has no active rules. |
+| A4 Receipt cutoff | PARTIAL. The wrap is recorded in the manifest. The unversioned-format rejection is not built, pending the 30-day notice and the caller check. | Manifest only. |
+| A5 ZK key access | DONE. `HARMOS_ZK_PARAMS_DIR`; local skip; CI fails when missing. Three conservation tests pass with the variable set. | `ezkl_engine.py`, `test_conservation_zk.py`. |
+| A6 Primary branch | DONE. `main` is the only local branch. | `git branch`. |
+| A7 Remote branches | Bundle and signed manifest DONE. Remote deletion NOT DONE, as decided. | `bundle-manifest.json` in the snapshot folder, outside the repo. Remote branches listed unchanged. |
+| A8 `vk.pub` | DONE, with the key-scan guard. | See S3. |
+| A9 KDF and zkML | DONE in policy. Poseidon2 is not in any PQ claim. | No Poseidon2 in production code. |
+| A10 Ceremony and DEV block | PARTIAL. SOP drafted. The DEV-rooted chain block is not built. | See S10. |
+| A11 `/v2/` gateway | NOT DONE. See S11. | See S11. |
+
+### Open items after this pass
+1. Build the Genesis-to-Synod-to-Conduit key chain (A1), with epoch and revocation data in chronicle.
+2. Add the plane, label and epoch fields to the Ask binding, so the remaining tamper cases apply.
+3. Write the checkpoint rows for the 14 legacy receipts into the live database, through the migration path.
+4. Name the CODEOWNERS reviewers, then enable the rules.
+5. Build the DEV-key block.
+6. Run the root ceremony, with the SOP reviewed first.
+7. Route inventory and the verdict + bazar merge (S11, A11).
+8. Decide the 30-day notice start date for the legacy rows (A4).
+9. Remote branch deletion, once the founder confirms.
+

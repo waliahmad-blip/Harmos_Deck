@@ -4636,3 +4636,28 @@ K8. Not done in this pass (blocked or pending decisions): conduit signer fix (ne
     packages/crypto_core/signer.py (security boundary, specialist review), vk.key rename to a
     .pub name (about 20 references), receipt cutoff (decision 19 still open), genesis ceremony
     (human-only), domain consolidation and /v2/ gateway (large refactor).
+
+================================================================================
+APPENDIX L — PHASE B EXECUTION RECORD (2026-11-16, timestamps ISO 8601 UTC)
+Appended. No earlier text was edited. Full cross-check: docs/collab/ARCHITECTURE_AND_DECISIONS_2026-11-16.md section 9.
+================================================================================
+
+L1. Conduit (commit 25053da). Votes and proposals are signed with ML-DSA-87 and verified
+    before recording. Verification fails closed. The SHA-256 stand-in and the
+    NotImplementedError stub are removed. Remaining: the Genesis-to-Synod-to-Conduit key chain.
+L2. Ask (commit fed9af1). The verifier rebuilds the v2 signed message with the pinned Ask
+    profile and checks it through verify_receipt_v2. Ask rows do not yet store the profile.
+L3. Frozen core (commit 8d8f6f5). Classical signing and its fallback verifier removed. The
+    module refuses to sign and returns False for every verification.
+L4. Registry (commit 1505ed5). presenter is registered as a surface. Both registry tests pass.
+L5. Verifying key (commit e76ad76). Renamed to artifacts/vk.pub. Digest unchanged:
+    6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0 (matches manifest.json).
+    A CI scan rejects private-key headers and key lengths in any tracked file.
+L6. ZK parameters (commit 04f2d70). Proving key read from HARMOS_ZK_PARAMS_DIR. The key is
+    in the secure store, with BLAKE3 0f0a7a56c37bb88b078cc0d55a882327f46cfc048225ba0f201bdecf0ee9c48e.
+L7. Legacy receipts. Signed migration manifest written: 2 rows MLDSA87, 14 rows NONE with
+    legacy=true. Live database not changed. Manifest SHA-256 56b2211b08ed6eb8... (full value in the file).
+L8. Branch. main fast-forwarded to 34b59c0 (presenter-tts-d157 merged). Remote branches not deleted.
+L9. Not done: DEV-key block (A10), verdict + bazar merge and /v2/ gateway (A11), Genesis-to-Synod
+    key chain (A1), CODEOWNERS owners (A3), checkpoint rows in the live database (S8),
+    unversioned-format rejection (A4, pending notice).
