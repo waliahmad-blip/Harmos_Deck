@@ -49,6 +49,9 @@ WEB_DIR = Path(__file__).resolve().parent.parent.parent.parent.parent / "harmos-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Refuse to start with a DEV-class key in the production environment (decision A10).
+    from harmos.lib.key_class import enforce_at_startup
+    enforce_at_startup()
     # Initialize database tables (dev mode; use Alembic in production)
     if settings.ENV == "development":
         async with get_async_engine().begin() as conn:
