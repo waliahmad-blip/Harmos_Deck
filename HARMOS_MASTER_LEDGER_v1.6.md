@@ -4588,3 +4588,51 @@ ASK AND PROXY RECEIPTS, DECISIONS 8 AND 9 (founder accepted the recommendation; 
    are not yet issued with it, and the Ask and Proxy verifiers are not yet migrated.
 5. FINDING 1 (Ask binding is not a hex digest) remains open until the Ask verifier is fixed.
 ================================================================================
+
+================================================================================
+APPENDIX K — FOUNDER DECISIONS AND PHASE B HOUSEKEEPING (2026-11-16)
+Appended. No earlier text was edited. Timestamps: ISO 8601, clock = system clock, UTC.
+================================================================================
+
+K1. .fix_backups/ generator. apply_fixes.py --apply wrote backups under the project root on
+    every run (D107, F40). Backup root is now HARMOS_FIX_BACKUP_DIR, defaulting to a folder
+    outside the repository. The repo copy was archived (sha256 of the archive is recorded in
+    the snapshot folder) and removed. No cron job calls the script.
+
+K2. Proving key moved out of the working tree (D102, T17, founder item 7).
+    Location: /home/harmos/harmos-secure-store/pk.key (mode 600, folder mode 700).
+    Size 553,912,075 B. BLAKE3 0f0a7a56c37bb88b078cc0d55a882327f46cfc048225ba0f201bdecf0ee9c48e.
+    SHA-256 7b64d5c3f880603e5612b60eaed25abd91e98f6c23eaaf89795ee4c02f902f86.
+    Consequence, measured: the three conservation ZK tests skip while pk.key is absent
+    (tests/test_conservation_zk.py). Open decision: symlink back, or an environment variable
+    for the proving key path.
+    Generation recipe: build_conservation_circuit.py. Whether a rebuild reproduces the same
+    bytes is UNVERIFIED.
+
+K3. Encrypted DB backups. Both were removed from the repository by the earlier cleanup pass
+    (their names matched a broad pattern) and restored from the verified archive. Sizes match
+    the originals. Current location: /home/harmos/harmos-secure-store/.
+    harmos.db.bak-20261111-221914.enc: BLAKE3 cb126b175c2a99901d7f15b7f405ff41e4af3d608b301c1a4cef97613a2d3ba3,
+    SHA-256 50d2e203672f695e525d2999777c470c05781498b8d53cc3ac448b2833d40a30.
+    harmos.db.bak-pre-purge-20261112-002205.enc: BLAKE3 00f7dfc0ad5e14ad98e1fab0bcbf64b007a694cc66bdd30d3b8183683749f405,
+    SHA-256 7e9466e9efe5b2c29e69914eb8f5a7a7ba98bf9867c545c1a8870a68080bef1b.
+
+K4. Branches. Nine local branches were fully merged into presenter-tts-d157 and deleted with
+    git branch -d. Current working branch: presenter-tts-d157. Primary PQ line: main for
+    releases; presenter-tts-d157 carries the post-quantum work until it is merged. Remote
+    branches on origin were not deleted (outward-facing; decision pending).
+
+K5. Resume. PQ_PROJECT_RESUME.md is canonical (founder decision 13). docs/SESSION-RESUME.md
+    moved to docs/archive/SESSION-RESUME-2026-11-03.md. HANDOFF.md kept as history.
+
+K6. Commit attribution. A local commit-msg hook strips automated tool attribution lines.
+    Commits carry human authorship only.
+
+K7. Deleted images. Two tracked .jpg files were deleted in the working tree. No file
+    references them. The deletion is committed.
+
+K8. Not done in this pass (blocked or pending decisions): conduit signer fix (needs a
+    validator public-key source), Ask verifier digest scheme, classical fallback removal in
+    packages/crypto_core/signer.py (security boundary, specialist review), vk.key rename to a
+    .pub name (about 20 references), receipt cutoff (decision 19 still open), genesis ceremony
+    (human-only), domain consolidation and /v2/ gateway (large refactor).

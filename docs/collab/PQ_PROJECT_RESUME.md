@@ -1,5 +1,10 @@
 # HARMOS end-to-end post-quantum project: resume file
 
+> CANONICAL RESUME (founder decision 13, 2026-11-16). This is the single resume file.
+> `docs/collab/HANDOFF.md` remains as a historical record. `docs/SESSION-RESUME.md`
+> moved to `docs/archive/SESSION-RESUME-2026-11-03.md`. Start from
+> `docs/collab/RESUME_2026-11-16_ARCHITECTURE.md` for the repository state and the Phase B log.
+>
 > Authority: `HARMOS_MASTER_LEDGER_v1.6.md` wins over this file. Where this file and the
 > ledger disagree, the ledger governs. Every statement here is either measured (with the
 > command or the commit that measured it), decided (with the ledger entry or the founder's
