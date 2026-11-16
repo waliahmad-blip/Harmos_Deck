@@ -4761,3 +4761,24 @@ O6. VERIFIED. Local frontend check: 213 files, 0 errors. Backend and presenter s
 
 O7. OPEN. Component reconciliation (O3). Publishing (choice of origin branch; pushing needs the
     founder's decision).
+
+================================================================================
+APPENDIX P — FRONTEND MERGE, STATE AND WORKLIST (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited. Worklist: docs/collab/FRONTEND_RECONCILIATION_WORKLIST_2026-11-16.md
+================================================================================
+
+P1. BASE. `harmos-frontend-v2/` is the live app. Founder instruction: keep the local frontend work
+    (voice, boot screen and other files).
+
+P2. SAME-PATH FILES. 117 paths exist on both sides. 101 differ in content. Live copy: local. The
+    Q-DECK version stays in `harmos-frontend-qdeck/src/`. Each difference is listed in the worklist for a
+    per-file decision (keep local, take Q-DECK, or combine).
+
+P3. Q-DECK-ONLY ITEMS. All Q-DECK public assets already exist locally. One source file is Q-DECK-only:
+    `AudioToggle.svelte`. It was not copied, because it depends on audio state that exists only in the
+    Q-DECK `cockpit.svelte.ts`. It is recorded as blocked on that dependency.
+
+P4. CHECK. Local frontend: 213 files, 0 errors, 0 warnings.
+
+P5. NOT MERGED. Route shells and entry points differ (`App.svelte`, `main.ts`), and 101 same-path
+    files need a choice. A bulk overwrite would discard one side's work, so none was made.
