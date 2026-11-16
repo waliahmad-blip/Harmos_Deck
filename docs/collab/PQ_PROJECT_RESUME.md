@@ -1,5 +1,8 @@
 # HARMOS end-to-end post-quantum project: resume file
 
+> LATEST CLOSE-OUT (2026-11-16): `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md`
+> holds the roadmap, stage map, verified state, and resume commands.
+>
 > CANONICAL RESUME (founder decision 13, 2026-11-16). This is the single resume file.
 > `docs/collab/HANDOFF.md` remains as a historical record. `docs/SESSION-RESUME.md`
 > moved to `docs/archive/SESSION-RESUME-2026-11-03.md`. Start from
