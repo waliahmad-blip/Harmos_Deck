@@ -5,5 +5,3 @@
 *.yml  text eol=lf
 *.json text eol=lf
 
-# Q-DECK frontend keeps its committed bytes (CRLF in some files); no eol conversion.
-harmos-frontend-qdeck/** -text
