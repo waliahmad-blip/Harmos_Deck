@@ -8,7 +8,7 @@ from harmos.models import *  # noqa: F401,F403
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Prefer the application's own settings so migrations always target the same
 # database the gateway serves (HARMOS_DB_URL env var overrides everything).
@@ -19,6 +19,10 @@ _url = os.environ.get("HARMOS_DB_URL") or (
     ("sqlite:///" + settings.SQLITE_PATH) if settings.USE_SQLITE else settings.DATABASE_URL_SYNC
 )
 config.set_main_option("sqlalchemy.url", _url)
+
+from pathlib import Path as _Path
+from harmos.lib.migration_guard import assert_not_live
+assert_not_live(_url, _Path(settings.SQLITE_PATH), os.environ)
 
 target_metadata = Base.metadata
 
@@ -39,6 +43,19 @@ def run_migrations_online() -> None:
             # tables, which FK enforcement breaks mid-rebuild. Stated here rather than left
             # to chance. Must precede context.configure: the pragma no-ops inside a transaction.
             connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+        from alembic.runtime.migration import MigrationContext
+        from alembic.script import ScriptDirectory
+        from harmos.lib.migration_guard import assert_no_destructive
+        script = ScriptDirectory.from_config(config)
+        target = context.get_revision_argument() or "head"
+        if target == "head" or target not in {r.revision for r in script.walk_revisions()}:
+            target = script.get_current_head()
+        current = MigrationContext.configure(connection).get_current_heads()
+        pending = list(script.iterate_revisions(target, current[0] if current else "base"))
+        assert_no_destructive(
+            [(rev.revision, _Path(rev.path).read_text(encoding="utf-8")) for rev in pending],
+            os.environ,
+        )
         context.configure(connection=connection, target_metadata=target_metadata)
         with context.begin_transaction():
             context.run_migrations()

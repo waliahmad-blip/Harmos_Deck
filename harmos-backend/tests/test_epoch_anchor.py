@@ -1692,7 +1692,7 @@ def migrated_database(tmp_path_factory) -> Path:
     config = Config()
     config.set_main_option("script_location", str(_BACKEND_ROOT / "migrations"))
     config.set_main_option("sqlalchemy.url", f"sqlite:///{db_path}")
-    with _temporary_env("HARMOS_DB_URL", f"sqlite:///{db_path}"):
+    with _temporary_env("HARMOS_DB_URL", f"sqlite:///{db_path}"), _temporary_env("HARMOS_ALLOW_DESTRUCTIVE", "1"):
         command.upgrade(config, "head")
     return db_path
 

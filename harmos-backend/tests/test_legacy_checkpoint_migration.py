@@ -47,6 +47,7 @@ def test_migration_creates_table_and_enforces_uniqueness(tmp_path, monkeypatch, 
     db = tmp_path / "migrate.db"
     assert db.resolve() != LIVE_DB.resolve(), "refusing to migrate the live database"
     monkeypatch.setenv("HARMOS_DB_URL", f"sqlite:///{db}")
+    monkeypatch.setenv("HARMOS_ALLOW_DESTRUCTIVE", "1")  # scratch database only
 
     cfg = Config(str(BACKEND / "alembic.ini"))
     cfg.set_main_option("script_location", str(BACKEND / "migrations"))

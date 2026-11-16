@@ -73,3 +73,30 @@ production behaviour, and needs the founder's go-ahead before it runs.
 - Deployment: the production compose file, the reverse proxy, and the firewall were never checked (resume file, section 6, items 1 and 2).
 - Monitoring and key rotation schedules were not reviewed.
 - Performance and load tests were not run.
+
+---
+
+## F. Update (later the same day): decisions and status changes
+
+### Done
+- **B5 and B21 (alembic live-database guard):** `harmos/lib/migration_guard.py`, wired into `migrations/env.py`.
+  - A run against the live file needs `HARMOS_ALLOW_LIVE_DB=1` and `HARMOS_LIVE_DB_CONFIRM=harmos.db`.
+  - Any pending `upgrade()` that drops a column or table needs `HARMOS_ALLOW_DESTRUCTIVE=1`. Today only `0015` is flagged.
+  - `env.py` loads the logging config without disabling existing loggers. Before, every migration run silenced the verify-route logs.
+  - Tested on scratch databases only: 8 guard tests, and the full suite passes (1792 passed, 3 skipped).
+  - The live database was not touched. It is still at `0015`.
+
+### Decisions recorded
+- **Founder handle for CODEOWNERS (A6):** create a dedicated governance handle, separate from any personal account. **Still needed from you:** the handle name. Owners are not set until then.
+- **2FA (B9):**
+  - Primary for admin, CODEOWNERS, cloud/KMS and root accounts: two FIDO2/WebAuthn hardware keys (YubiKey 5 series, one primary and one cold backup).
+  - Fallback where hardware keys are not supported: RFC 6238 TOTP in an open-source app (Aegis or Ente Auth).
+  - The password manager is 1Password (subscription). **Still to confirm:** whether 1Password is the vault that holds the TOTP fallback secrets, or the app itself.
+  - The SHA-1 TOTP path stays isolated and outside the PQ claim. WebAuthn implementation is not built yet.
+- **A4 (November backups):** approved only after B5 and B21 (done). The key is supplied out of band and never pasted or committed. **Still needed:** the key, for the isolated copy.
+
+### Still open, with the review's points
+- **B3 and B4 (`HARMOS_KEY_CLASS`):** the review asks that startup fail when the variable is unset. I recommend failing only in the production environment and keeping the DEV default elsewhere. Otherwise local development and tests break. Decision needed.
+- **A3 (reject unversioned receipts):** do B6 first, to identify which code writes unversioned rows. Otherwise we cannot tell which writers to stop.
+- **Sequencing (from the external review):** B1 (view-change votes) is the P0 and should come next, together with the B10 epoch binding and a distinct FIPS 204 context. The context must be one registry shared with the vote context. B1 is not yet built.
+- **C5 before C4:** the conservation circuit goes first, to test the FRI pipeline on a small circuit.
