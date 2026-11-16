@@ -1,5 +1,7 @@
 # HARMOS end-to-end post-quantum project: resume file
 
+> Facts below the START HERE block and in the branch table are a 2026-11-15 snapshot. Current facts: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 2. This file is a snapshot.
+
 > LATEST CLOSE-OUT (2026-11-16): `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md`
 > holds the roadmap, stage map, verified state, and resume commands.
 >

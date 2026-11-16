@@ -1,4 +1,5 @@
 # Open items and recommendations (2026-11-16)
+> Sections A–E are as recorded. Section F and the roadmap section 4 hold the current status. Current facts: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 2. This file is a snapshot.
 
 Status: working list. Each item was checked against the repository on 2026-11-16 (commands
 noted where they matter). Owner key: **FOUNDER** (a decision), **AGENT** (code or docs work),

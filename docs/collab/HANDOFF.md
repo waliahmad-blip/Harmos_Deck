@@ -19,7 +19,7 @@ gets a dependency sweep · refresh the knowledge copy after every corpus change.
 
 | Field | Value |
 |---|---|
-| Position | Stage 4 hardening · branch `stage1-real-pqc` · HEAD `3092a7d` (measured 2026-11-16 by git log; moves with every commit — trust git log, not this row). Commit order: run git log |
+| Position | Stage 4 hardening · branch `main` (current facts: roadmap section 2) (measured 2026-11-16 by git log; moves with every commit — trust git log, not this row). Commit order: run git log |
 | Suite | 1,686 passed, 32 warnings, exit=0 — bare shell, re-gated 2026-11-12 (1,682 baseline + 4 B-4 regression tests, zero deletions; D124) |
 | Ledger | `HARMOS_MASTER_LEDGER_v1.6.md` · Version 1.7 · Appendix A–J · D1–D163 · C1–C27 · E1–E14 · F1–F54. Relay retired in §19/§21, P0-01 CLOSED in §31, SHA-512 binding (D140), D83 form closed (D151), D95 resolved (D149), every HARMOS digest SHA-512 (D140, D162). Filename still v1.6 — rename is a founder call. Line count: read from disk (C25) |
 | Contract digest | `b1d7750d5b9041c3c9dde4ff58699237b3a92402c974f441dc97b219ca88914d` — re-verify with `sha256sum` before trusting |

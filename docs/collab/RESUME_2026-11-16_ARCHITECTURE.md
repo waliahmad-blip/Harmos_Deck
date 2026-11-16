@@ -1,4 +1,5 @@
 # HARMOS: architecture, bloat inventory and resume point (2026-11-16)
+> SUPERSEDED for current state. Branch `presenter-tts-d157` is merged into `main` and removed. Tests: 1792 passed, 3 skipped. Frontend: 214 files, 0 errors. Current facts: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 2. This file is a snapshot.
 
 Status: working snapshot, not a ledger entry. Where this file disagrees with
 `HARMOS_MASTER_LEDGER_v1.6.md` (header says v1.7), the ledger governs.

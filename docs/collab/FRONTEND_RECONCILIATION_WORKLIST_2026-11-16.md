@@ -1,4 +1,5 @@
 # Frontend reconciliation worklist (2026-11-16)
+> SUPERSEDED. The live frontend now carries the Q-DECK screens, the owner's boot screen and audio (ledger appendix U). The Q-DECK folder is removed from disk and kept in git history. Current facts: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 2. This file is a snapshot.
 
 Live app: `harmos-frontend-v2/` (kept as the base, per the founder's instruction).
 Q-DECK versions: `harmos-frontend-qdeck/src/` (kept, unchanged).

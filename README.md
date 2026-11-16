@@ -123,7 +123,7 @@ GMV / fees / quotes analytics.
 ```mermaid
 %%{init: {'theme': 'dark', 'themeVariables': { 'background': '#020406' }}}%%
 flowchart TB
-    subgraph FE["Q-DECK · Svelte 5 + Vite 6 · :3001"]
+    subgraph FE["Frontend (final) · Svelte 5 + Vite 6 · :3001"]
         UI["module surfaces<br/>cockpit rails · command palette · focus overlay"]
         API["api.ts — typed wrappers<br/>LIVE/SIM provenance badges"]
     end
@@ -231,4 +231,4 @@ None of these is claimed as working anywhere in this repository.
 - **Backend:** 1792 tests passing, 3 skipped (ZK tests need `HARMOS_ZK_PARAMS_DIR`).
 - **Database:** schema at `0015_retire_revenue_split`. Migration 0016 is written but not applied to the live file. Live-file runs need `HARMOS_ALLOW_LIVE_DB=1` and `HARMOS_LIVE_DB_CONFIRM=harmos.db`.
 - **Serving:** the frontend is served on port 3001 (the owner's setup). If a page shows a failed dynamic import after a rebuild, reload with the cache cleared.
-- **Where to resume:** `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md`, then `docs/collab/HANDOFF.md`.
+- **Single source of current facts:** `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` (section 2). Where to resume: that file, then `docs/collab/HANDOFF.md`.

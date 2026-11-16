@@ -4868,3 +4868,27 @@ V2. docs/collab/HANDOFF.md: section added for the frontend final policy and the 
 V3. docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md: section 12 added (frontend status table).
 V4. docs/collab/PQ_PROJECT_RESUME.md: pointer to appendix U and roadmap section 12.
 V5. Serving: the owner's preview on port 3001 serves the final build (entry chunk index-WuCVPZXI.js). Port not changed.
+
+================================================================================
+APPENDIX W — CONSISTENCY RECORD: ONE SET OF CURRENT FACTS (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited. Supersedes the CURRENT STATE blocks above it, including the
+2026-11-16 block (line 4299) for every fact stated here.
+Single source of current facts: docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md, section 2.
+================================================================================
+
+W1. BRANCH. `main` is the only local branch. The presenter branch `presenter-tts-d157` was merged into
+    `main` (fast-forward) and removed. Pre-merge statements naming `stage1-real-pqc`, `pq-receipt-v2`,
+    `presenter-tts-d157` as current are historical.
+W2. BACKEND TESTS. 1792 passed, 3 skipped (ZK tests need HARMOS_ZK_PARAMS_DIR). Earlier counts
+    (1686, 1743, 1746, 1766) are historical.
+W3. CRYPTO CORE. 5 passed. PRESENTER. TTS 17/17, speak route 5/5.
+W4. FRONTEND. harmos-frontend-v2: 214 files, 0 errors, 0 warnings. Production build passes.
+    Boot screen and audio: owner's final. Other screens, components and styles: Q-DECK version (U2).
+    Q-DECK folder: removed from disk, kept in git history (5204b89^) and the snapshot archive.
+    Earlier counts (213, 329) are historical.
+W5. DATABASE. Live schema 0015_retire_revenue_split. Migration 0016 in code, not applied to live.
+W6. SERVING. Port 3001 is the owner's process; not changed. Ports 3100 and 5173 are not this project's
+    frontend (not changed).
+W7. HOW THE DOCUMENTS RELATE. Roadmap section 2 holds the current facts. README, HANDOFF, PQ resume and
+    the ledger point to it. Snapshot files (RESUME_2026-11-16_ARCHITECTURE, ARCHITECTURE_AND_DECISIONS,
+    OPEN_ITEMS, FRONTEND_RECONCILIATION_WORKLIST) carry a superseded or snapshot banner.

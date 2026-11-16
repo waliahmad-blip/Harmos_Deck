@@ -22,15 +22,16 @@ No AI attribution in the repo. Commits carry human authorship only.
 
 | Check | Result | Method |
 |---|---|---|
-| Branch | `main` only, head `f410df2` | `git branch` |
+| Branch | `main` only (presenter branch merged and removed) | `git branch` |
 | Backend tests | 1792 passed, 3 skipped (ZK, params dir unset) | full suite on a temp SQLite DB |
 | Crypto core tests | 5 passed | `packages/crypto_core/tests` |
 | Presenter TTS battery | 17/17 | `harmos-presenter/battery/prove_tts.py` |
 | Presenter speak route | 5/5 | `battery/prove_speak_route.py` |
-| Frontend check | 213 files, 0 errors | `npm run check` |
+| Frontend check | 214 files, 0 errors, 0 warnings; production build passes | `npm run check`, `npx vite build` |
 | Live DB schema | `0015_retire_revenue_split` | read-only query |
 | Live DB incident | 3 split columns dropped, 1 row (ledger M1) | snapshot in secure store |
-| Working tree | `harmos-backend/status/` untracked (kept) | `git status` |
+| Working tree | Clean. `harmos-backend/status/` committed (`3a397eb`) | `git status` |
+| Frontend (final) | Boot screen and audio: owner's. Other screens, components, styles: Q-DECK version. Served on port 3001 (owner's process) | `harmos-frontend-v2/`, ledger U |
 | Remote | Nothing pushed; origin branches unchanged | `git branch -r` |
 
 ## 3. The four phases, with every task
@@ -181,7 +182,7 @@ Founder inputs outstanding: governance handle (3.25); November backup key (3.2),
 ## 8. How to resume (any machine)
 ```bash
 cd "<repo root>"
-git status --short && git log --oneline -5 && git branch          # expect main at f410df2 or later
+git status --short && git log --oneline -5 && git branch          # expect main only
 cd harmos-backend
 set -a; . ~/.config/harmos/pqc.env; set +a                         # sourced, never printed
 USE_SQLITE=true SQLITE_PATH=/tmp/resume_probe.db ALLOW_PLAN_SELF_SELECT=1 \

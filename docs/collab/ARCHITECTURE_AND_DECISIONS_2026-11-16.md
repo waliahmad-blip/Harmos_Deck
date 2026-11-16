@@ -1,4 +1,5 @@
 # HARMOS: architecture of the work and recorded decisions (2026-11-16)
+> Decisions and stage tables are as recorded. Branch and test facts in sections 7 and 9 are superseded. Current facts: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 2. This file is a snapshot.
 
 Status: working record. `PQ_PROJECT_RESUME.md` is the canonical resume file. Where this
 document and `HARMOS_MASTER_LEDGER_v1.6.md` disagree, the ledger governs.
