@@ -60,6 +60,18 @@
 
   const JSON_HEADERS = { "Content-Type": "application/json" };
 
+  // Citation markers like [1] are developer references; visitors never see them.
+  // Answers reach the visitor as plain paragraphs: no markdown signs, no developer references.
+  const visible = (s: string): string => s
+    .replace(/\s*\[[^\]\n]{1,40}\]/g, "")
+    .replace(/\s*\(\s*\)/g, "")
+    .replace(/\*\*|__|`/g, "")
+    .replace(/^\s*#{1,6}\s*/gm, "")
+    .replace(/^\s*[-*•]\s+/gm, "")
+    .replace(/\*/g, "");
+  const paragraphs = (s: string): string[] => visible(s).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, " ").trim()).filter((p) => p.length > 0);
+  const words = (s: string): string[] => s.split(/(\s+)/).filter((w) => w.length > 0);
+
   async function readReply(res: Response): Promise<Record<string, unknown>> {
     const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
     if (!res.ok) throw new PresenterRefusal(res.status, String(data.detail ?? data.error ?? ""));
@@ -93,21 +105,27 @@
     if (err instanceof PresenterRefusal) {
       if (err.status === 429) return "RATE LIMITED — too many questions from this connection. Ask again in a minute.";
       if (err.status === 503) return "SOVEREIGN CORE OFFLINE — the presenter is not reachable from the gateway. I refuse to fake an answer.";
-      if (err.status === 400 || err.status === 413) return `⚠ ${err.message || "the presenter refused that request"}`;
-      return `⚠ CORE FAULT — ${err.message || `the gateway answered ${err.status}`} · the gateway named it; check the gateway journal.`;
+      if (err.status === 400 || err.status === 413) return "That request could not be completed. Please try again in a moment.";
+      return "Something went wrong while I was preparing that answer. Please ask again.";
     }
     return "UPLINK LOST — the gateway did not answer. Nothing here is simulated; when the presenter is reachable, this panel answers from it.";
   }
 
-  async function speakAnswer(text: string): Promise<void> {
+  // The speech is prepared before the text is shown, so words and voice start together.
+  async function prepareSpeech(text: string): Promise<HTMLAudioElement | null> {
     try {
       const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/speak`, {
         method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text }),
       }));
-      await new Audio(`data:audio/mpeg;base64,${String(data.audio_base64)}`).play();
-    } catch (err) {
-      const why = err instanceof PresenterRefusal ? err.message : "the speech route did not answer";
-      say(`⚠ VOICE OUT — ${why}. The answer above is the text.`);
+      const audio = new Audio(`data:audio/mpeg;base64,${String(data.audio_base64)}`);
+      await new Promise<void>((resolve, reject) => {
+        audio.oncanplaythrough = () => resolve();
+        audio.onerror = () => reject(new Error("audio"));
+        setTimeout(() => resolve(), 8000);
+      });
+      return audio;
+    } catch {
+      return null;
     }
   }
 
@@ -125,6 +143,9 @@
       return;
     }
     busy = true;
+    msgs = [...msgs, { role: "a", text: "" }];
+    const idx = msgs.length - 1;
+    scrollDown();
     try {
       const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/ask`, {
         method: "POST",
@@ -135,11 +156,13 @@
       if (asName) askerName = asName;
       if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
       else awaitingName = null;
-      say(answer);
-      if (aloud) await speakAnswer(answer);
+      const speech = aloud ? await prepareSpeech(answer) : null;
+      msgs[idx] = { role: "a", text: answer };
+      if (speech) void speech.play().catch(() => undefined);
+      else if (aloud) say("Spoken answers are not available right now. The answer above is the text.");
     } catch (err) {
       if (err instanceof PresenterRefusal && err.status === 503) status = "offline";
-      say(refusalText(err));
+      msgs[idx] = { role: "a", text: refusalText(err) };
     } finally {
       busy = false;
       scrollDown();
@@ -163,10 +186,62 @@
     void ask(q, "asked in writing", false);
   }
 
+  // Listening reads the microphone level. Speech starts the clock; three seconds of quiet after it sends the question.
+  const SPEECH_LEVEL = 0.012;
+  const PAUSE_MS = 3000;
+  const NOTHING_MS = 8000;
+  const LISTEN_MAX_MS = 45000;
+  let level = $state(0);
+  let bars = $state<number[]>(Array(20).fill(0));
+  let meterRaf = 0;
+  let audioCtx: AudioContext | null = null;
+  let analyser: AnalyserNode | null = null;
+  let discardRecording = false;
+  let heardSpeech = false;
+  let lastSpeechAt = 0;
+  let listenStartedAt = 0;
+
+  function stopMeter(): void {
+    cancelAnimationFrame(meterRaf);
+    void audioCtx?.close();
+    audioCtx = null;
+    analyser = null;
+    level = 0;
+    bars = Array(20).fill(0);
+  }
+
+  function runMeter(): void {
+    if (!analyser) return;
+    const td = new Float32Array(analyser.fftSize);
+    const fd = new Uint8Array(analyser.frequencyBinCount);
+    const tick = () => {
+      if (!analyser) return;
+      analyser.getFloatTimeDomainData(td);
+      let sum = 0;
+      for (const v of td) sum += v * v;
+      const rms = Math.sqrt(sum / td.length);
+      const now = performance.now();
+      if (rms > SPEECH_LEVEL) { heardSpeech = true; lastSpeechAt = now; }
+      level = Math.min(1, rms * 5);
+      analyser.getByteFrequencyData(fd);
+      bars = Array.from({ length: 20 }, (_, i) => fd[Math.floor((i / 20) * fd.length * 0.4)] / 255);
+      if (heardSpeech && now - lastSpeechAt > PAUSE_MS) { stopVoice(); return; }
+      if (!heardSpeech && now - listenStartedAt > NOTHING_MS) {
+        discardRecording = true;
+        stopVoice();
+        say("I did not hear anything. Tap the mic and try again, or type your question.");
+        return;
+      }
+      if (now - listenStartedAt > LISTEN_MAX_MS) { stopVoice(); return; }
+      meterRaf = requestAnimationFrame(tick);
+    };
+    meterRaf = requestAnimationFrame(tick);
+  }
+
   async function startVoice(): Promise<void> {
     if (busy || recording) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      say("VOICE UNAVAILABLE — this browser cannot record audio here. Type your question instead.");
+      say("Voice needs a secure connection. Open HARMOS from this computer, or use the secure address, then try the mic again. You can type your question meanwhile.");
       return;
     }
     let stream: MediaStream;
@@ -181,16 +256,27 @@
     rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
     rec.onstop = () => {
       stream.getTracks().forEach((track) => track.stop());
+      if (discardRecording) { discardRecording = false; return; }
       void finishVoice(new Blob(parts, { type: rec.mimeType }));
     };
+    audioCtx = new AudioContext();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    analyser.smoothingTimeConstant = 0.55;
+    audioCtx.createMediaStreamSource(stream).connect(analyser);
+    heardSpeech = false;
+    listenStartedAt = performance.now();
+    lastSpeechAt = listenStartedAt;
     recorder = rec;
     rec.start();
     recording = true;
+    runMeter();
   }
 
   function stopVoice(): void {
     if (!recorder) return;
     recording = false;
+    stopMeter();
     recorder.stop();
     recorder = null;
   }
@@ -227,6 +313,7 @@
   // ESC leaves the chamber; opening probes the core and focuses the input
   function onGlobalKey(e: KeyboardEvent): void {
     if (e.key === "Escape" && open) open = false;
+    if (e.key === "Enter" && recording) { e.preventDefault(); stopVoice(); }
   }
   $effect(() => {
     window.addEventListener("keydown", onGlobalKey);
@@ -257,7 +344,7 @@
     <div class="ha-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ha-col">
       <header class="ha-head">
-        <span class="ha-orb" aria-hidden="true">H</span>
+        <span class="ha-orb" class:listening={recording} style="--lvl:{level.toFixed(3)}" aria-hidden="true">H</span>
         <div class="ha-titles">
           <h3>HARMOS <b>· SOVEREIGN AI</b></h3>
           <span class="ha-sub mono">SIXTEEN MODULES · ONE WITNESS</span>
@@ -277,7 +364,7 @@
           </div>
         {/if}
         {#each msgs as m}
-          <div class="ha-m {m.role === 'u' ? 'ha-u' : 'ha-a'}">{m.text}{#if busy && m.role === 'a' && m === msgs[msgs.length-1]}<span class="ha-cursor"></span>{/if}</div>
+          <div class="ha-m {m.role === 'u' ? 'ha-u' : 'ha-a'}">{#if m.role === 'a' && m.text === '' && busy}<span class="ha-think" aria-live="polite"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><span class="ha-think-txt">HARMOS is thinking</span></span>{:else if m.role === 'a'}{#each paragraphs(m.text) as para, pi}<p class="ha-p">{#each words(para) as w, i}{#if /\s/.test(w)}{w}{:else}<span class="ha-w" style="--i:{Math.min(pi * 14 + i, 70)}">{w}</span>{/if}{/each}</p>{/each}{:else}{m.text}{/if}{#if busy && m.role === 'a' && m === msgs[msgs.length-1] && m.text !== ''}<span class="ha-cursor"></span>{/if}</div>
         {/each}
       </div>
 
@@ -288,11 +375,18 @@
       </div>
 
       <div class="ha-inbar">
-        <input class="ha-in mono" bind:value={input} onkeydown={onKey}
-          placeholder="ask HARMOS anything…" aria-label="Message HARMOS" />
-        <button class="ha-mic" class:rec={recording} type="button" disabled={busy}
+        {#if recording}
+          <div class="ha-wave" role="status" aria-label="Listening">{#each bars as b}<i style="--h:{Math.max(0.08, b)}"></i>{/each}</div>
+        {:else}
+          <input class="ha-in mono" bind:value={input} onkeydown={onKey}
+            placeholder="ask HARMOS anything…" aria-label="Message HARMOS" />
+        {/if}
+        <button class="ha-mic" class:rec={recording} type="button" disabled={busy} style="--lvl:{level.toFixed(3)}"
           onclick={() => (recording ? stopVoice() : void startVoice())}
-          aria-label={recording ? "Stop and ask" : "Ask aloud"}>{recording ? "■" : "🎙"}</button>
+          aria-label={recording ? "Send what I said" : "Ask aloud"}>
+          <span class="ha-ring r1"></span><span class="ha-ring r2"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">{#if recording}<rect x="8" y="8" width="8" height="8" rx="1.5" />{:else}<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4" />{/if}</svg>
+        </button>
         <button class="ha-send" type="button" disabled={busy || recording || !input.trim()} onclick={() => send()} aria-label="Send">➤</button>
       </div>
       <div class="ha-src mono">ANSWERS FROM PROJECT DOCS ONLY · LOCAL WEIGHTS · SPOKEN VOICE VIA AN EXTERNAL SERVICE</div>
@@ -405,10 +499,42 @@
     background: linear-gradient(135deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-0aa8c0))); color: rgb(var(--pal-031018)); font-weight: 900;
     display: flex; align-items: center; justify-content: center; }
   .ha-send:disabled { opacity: 0.4; cursor: default; }
-  .ha-mic { width: 38px; height: 38px; flex: none; border-radius: 6px; cursor: pointer; font-size: 15px;
+  .ha-a .ha-w { display: inline-block; animation: ha-word-in 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i) * 55ms); }
+  @keyframes ha-word-in {
+    0% { opacity: 0; filter: blur(9px); transform: translateY(7px); text-shadow: 0 0 14px rgb(var(--pal-00e5ff) / 0.55); }
+    55% { opacity: 0.85; text-shadow: 0 0 8px rgb(var(--pal-00e5ff) / 0.25); }
+    100% { opacity: 1; filter: blur(0); transform: none; text-shadow: none; }
+  }
+  .ha-p { margin: 0 0 0.75em; }
+  .ha-p:last-child { margin-bottom: 0; }
+  .ha-think { display: inline-flex; align-items: center; gap: 9px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .ha-think i { width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--pal-00e5ff)); box-shadow: 0 0 8px rgb(var(--pal-00e5ff) / 0.6);
+    animation: ha-think 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 160ms); }
+  .ha-think-txt { background: linear-gradient(90deg, rgb(var(--pal-7aa0d2)) 0%, rgb(var(--pal-e6edf4)) 50%, rgb(var(--pal-7aa0d2)) 100%);
+    background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: ha-shimmer 2.2s linear infinite; }
+  @keyframes ha-think { 0%, 100% { opacity: 0.25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-4px); } }
+  @keyframes ha-shimmer { from { background-position: 220% 0; } to { background-position: -220% 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-a .ha-w, .ha-think i, .ha-think-txt { animation: none; }
+  }
+  .ha-mic { position: relative; width: 44px; height: 44px; flex: none; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
     border: 1px solid rgb(var(--pal-78aaff) / 0.3); background: transparent; color: rgb(var(--pal-eaf4ff));
     display: flex; align-items: center; justify-content: center; }
-  .ha-mic.rec { border-color: #ff5e7e; color: #ff5e7e; }
+  .ha-mic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 1; }
+  .ha-mic .ha-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(var(--pal-00e5ff) / 0.45); opacity: 0; pointer-events: none; }
+  .ha-mic.rec { color: #ff5e7e; border-color: #ff5e7e; transform: scale(calc(1 + var(--lvl) * 0.14)); transition: transform 0.08s linear; }
+  .ha-mic.rec .ha-ring { border-color: #ff5e7e; animation: ha-ripple 1.8s ease-out infinite; }
+  .ha-mic.rec .ha-ring.r2 { animation-delay: 0.9s; }
+  @keyframes ha-ripple { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(2.2); opacity: 0; } }
+  .ha-wave { flex: 1; height: 36px; min-width: 0; display: flex; align-items: center; gap: 3px; }
+  .ha-wave i { flex: 1; min-width: 2px; height: calc(var(--h) * 36px); border-radius: 2px;
+    background: linear-gradient(180deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-a855f7)));
+    box-shadow: 0 0 8px rgb(var(--pal-00e5ff) / 0.45); transition: height 0.06s linear; }
+  .ha-orb.listening { box-shadow: 0 0 calc(8px + var(--lvl) * 36px) rgb(var(--pal-00e5ff) / 0.7); }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-mic .ha-ring { animation: none; }
+    .ha-mic.rec { transition: none; transform: none; }
+  }
   .ha-mic:disabled { opacity: 0.4; cursor: default; }
   .ha-src { padding: 0 20px calc(12px + env(safe-area-inset-bottom, 0px)); font-size: 8px; letter-spacing: 0.12em; color: rgb(var(--pal-4d6a8f)); text-align: center; }
 

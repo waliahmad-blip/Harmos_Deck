@@ -120,11 +120,13 @@
       {/snippet}
       {@render card(1, "violet", "EPOCH DAY", s.epoch_day, epochBody)}
 
+
       {#snippet dayBody()}
         <p class="pp-hash mono" title={s.roots.day.value?.root ?? ""}><span use:decodeText={short(s.roots.day.value?.root, 18)}>{short(s.roots.day.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.day.value?.size ?? 0} leaves</p>
       {/snippet}
       {@render card(2, "violet", "DAY ROOT", s.roots.day, dayBody)}
+
 
       {#snippet cpBody()}
         <p class="pp-hash mono" title={s.roots.checkpoint.value?.root ?? ""}><span use:decodeText={short(s.roots.checkpoint.value?.root, 18)}>{short(s.roots.checkpoint.value?.root, 18)}</span></p>
@@ -132,8 +134,10 @@
       {/snippet}
       {@render card(3, "violet", "CHECKPOINT ROOT", s.roots.checkpoint, cpBody)}
 
+
       {#snippet regBody()}<p class="pp-un">{s.roots.registry.reason ?? "unavailable"}</p>{/snippet}
       {@render card(4, "amber", "REGISTRY ROOT", s.roots.registry, regBody)}
+
 
       {#snippet sigBody()}
         {@const sg = s.signature.value}
@@ -165,6 +169,7 @@
       {/snippet}
       {@render card(7, "cyan", "BATTERY", s.battery, batteryBody)}
 
+
       {#snippet suiteBody()}
         {@const u = s.suite.value}
         <p class="pp-sum">{u?.summary}</p>
@@ -175,11 +180,13 @@
       {/snippet}
       {@render card(8, "cyan", "BACKEND SUITE", s.suite, suiteBody)}
 
+
       {#snippet fleetBody()}
         <p class="pp-big mono"><span use:countUp={s.model_fleet.value?.count ?? 0}>{s.model_fleet.value?.count ?? 0}</span><small> local models</small></p>
         <p class="pp-sum">serving the answer path on this node</p>
       {/snippet}
       {@render card(9, "violet", "MODEL FLEET", s.model_fleet, fleetBody)}
+
 
       {#snippet builderBody()}
         {@const bd = s.builder.value}
@@ -187,6 +194,7 @@
         <p class="pp-sum">{bd?.t3_status} · C21 lift {bd?.c21_lift}</p>
       {/snippet}
       {@render card(10, "amber", "BUILDER", s.builder, builderBody)}
+
 
       {#snippet wireBody()}
         {@const w = s.wire_v2.value}
@@ -197,6 +205,7 @@
         <p class="pp-sum">{w?.rulings_recorded_with_ledger_d_number ?? ""}</p>
       {/snippet}
       {@render card(11, "amber", "WIRE V2", s.wire_v2, wireBody)}
+
     </section>
   {:else}
     <div class="pp-skel" aria-busy="true" aria-label="Reading the proof service">
