@@ -1,0 +1,65 @@
+{
+ "generated_at": "2026-11-15T11:57:41+00:00",
+ "battery": {
+  "scripts_total": 37,
+  "scripts_exit_0": 36,
+  "failing": [
+   {
+    "script": "prove_tts.py",
+    "rc": 1,
+    "line": "BATTERY: 12/16 FAIL - paste this output back; nothing commits"
+   }
+  ],
+  "dossiers_total": 30,
+  "dossiers_pass": 26
+ },
+ "suite": {
+  "exit": 0,
+  "summary": "1717 passed, 32 warnings in 11.84s",
+  "passed": 1717
+ },
+ "builder": {
+  "head": "01bec90587b6e426482f3636eedc4ff0d0d94a97",
+  "tracked_files": 288,
+  "t3_named_files": 0,
+  "t3_status": "T3_ABSENT",
+  "guard_hashes": {
+   "bundle_guard.py": {
+    "recorded": "b6e0ba01e9c3c8359ee27fa5f2be3638",
+    "now": "d08a6c603ed28d57f07917a5d134b631",
+    "match": false
+   },
+   "snapshot_builder.sh": {
+    "recorded": "a65f7360897bf2ac179db6d42e53f993",
+    "now": "6321a717b3e554349b778daa4a09c343",
+    "match": false
+   },
+   "test_bundle_guard.sh": {
+    "recorded": "870725dacc3ac5b2884da0df78712ffa",
+    "now": "76c8c3a26fc7b0ba99f0379006bd157e",
+    "match": false
+   },
+   "test_closure_drift.py": {
+    "recorded": "108336afee7d04e68240474738148731",
+    "now": "c7e004e6b65b8e1778408e4d1ef62ce8",
+    "match": false
+   }
+  },
+  "c21_lift": "SUSPENDED (D156 \u00a77b): a hashed script changed; re-review, battery and negative guard must be recorded"
+ },
+ "wire_v2": {
+  "section9": {
+   "items": 34,
+   "read_closed": 6,
+   "prepared": 14,
+   "needs": 14
+  },
+  "rulings": {
+   "total": 25,
+   "prepared": 19,
+   "needs": 6
+  },
+  "rulings_recorded_with_ledger_d_number": 0,
+  "frozen": false
+ }
+}

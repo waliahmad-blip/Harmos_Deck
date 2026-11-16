@@ -855,3 +855,46 @@ that C12 blocks the Bazar API on.
   No emit_vectors.py, no TypeScript canonical encoder, no published suite,
   no v2 normative spec. THE FREEZE TAG IS NOT CREATED.
 - D163 (2026-11-16): docs-first pass. Code is deferred. SHA-512 conformance is CONFLICT until the design note and branch work land.
+
+---
+
+## HANDOFF 2026-11-16 — Phase B close-out
+
+Read first: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` (roadmap, stage map, resume,
+section 11 for late findings). Ledger appendices K to N record the decisions and the incident.
+
+### State at handoff
+- Branch: `main` only. Local `main` shares no history with `origin/main`; nothing pushed.
+  Origin has 47 commits and 146 changed files that local lacks (L1). Decide the canonical lineage
+  before any push, merge, or Phase 2 work.
+- Tests: backend 1792 passed, 3 skipped (ZK, needs `HARMOS_ZK_PARAMS_DIR`); crypto core 5 passed;
+  presenter TTS 17/17; speak route 5/5; frontend 0 type errors.
+- Live database: schema `0015_retire_revenue_split`. Migration 0016 exists in code only.
+  Live-DB guard is in `migrations/env.py`: a run against the live file needs
+  `HARMOS_ALLOW_LIVE_DB=1` and `HARMOS_LIVE_DB_CONFIRM=harmos.db`; destructive upgrades need
+  `HARMOS_ALLOW_DESTRUCTIVE=1`.
+- Incident M1: three `bazar_realms` split columns dropped (one row). Recovery is task 3.2.
+
+### Done this session (commit trail in the roadmap, section 9)
+Conduit vote signing and verification; Ask verifier over the signed v2 message; frozen core fails
+closed; presenter registered as a surface; `vk.pub` rename with a private-key scan; ZK parameters
+from `HARMOS_ZK_PARAMS_DIR`; validator key chain and DEV-key gate; migration 0016 (not applied);
+alembic live-DB guard; `main` fast-forwarded to the verified presenter work.
+
+### Next, in order (do not start Phase 2 or any live migration first)
+1. Founder decides L1 (canonical lineage) and the other open decisions in ledger N5.
+2. Wave 1: conduit view-change votes signed and verified (X1, P0), with a distinct FIPS 204 context
+   and the chronicle epoch; Ask profile stored and plane ID in the binding (X7); Proxy `EXTERNAL_RECORDED`
+   (X8); key-class check on the receipt signer and the deployment variable (X3, X4).
+3. Wave 2: trace the 14 legacy signatures (X6); cleanup items L5 to L9.
+4. Wave 3, after founder sign-off and a verified backup: apply 0016 on live, write the legacy
+   checkpoint row, begin the unversioned-receipt notice.
+
+### Do not
+- Push or force-push `main` before L1 is decided.
+- Run any alembic command against the live file without both confirmation variables.
+- Restart `harmos-gateway.service` without permission.
+- Print or commit values from `.env*`, key files, or the signing seed.
+
+### Resume commands
+See roadmap section 8. Expected: 1792 passed, 3 skipped; live schema `0015_retire_revenue_split`.

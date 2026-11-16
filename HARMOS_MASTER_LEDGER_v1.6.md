@@ -4694,3 +4694,41 @@ M4. MIGRATION 0016 (decision A4). legacy_receipt_checkpoints table, unique on ch
 M5. NOT DONE, with reasons. Gateway and verdict + bazar merge (large change to the route
     surface). CODEOWNERS owners (need handles). Root ceremony (human task). Remote branch
     deletion (needs go-ahead). Checkpoint rows in the live database (depends on M4).
+
+================================================================================
+APPENDIX N — CLOSE-OUT AND HANDOFF (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited. Roadmap, stage map and resume:
+docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md (sections 1–11).
+================================================================================
+
+N1. BRANCH. `main` is the only local branch. Head at close: the commit that adds this appendix.
+    Local `main` has no common history with `origin/main` (checked with git merge-base).
+    Origin holds 47 commits and 146 changed files that local lacks. Nothing was pushed or merged.
+    Decision L1 (which lineage is canonical) is open and blocks any push or merge.
+
+N2. VERIFIED AT CLOSE. Backend 1792 passed, 3 skipped (ZK, params dir unset). Crypto core 5 passed.
+    Presenter TTS 17/17, speak route 5/5. Frontend check 213 files, 0 errors.
+    Live database schema: 0015_retire_revenue_split (migration 0016 written, not applied).
+
+N3. COMMITS THIS SESSION (newest first, `main`).
+    Docs: late cross-check additions (8bf425b); complete roadmap (e316575); canonical resume pointer (f410df2);
+    roadmap (2118c6e); live-DB guard (2140064); open items (7087a07); phase record (6ae5bed);
+    migration 0016 (41a74b7); validator chain and DEV gate (bc9fd06); cross-verification (a79078b);
+    architecture and legacy manifest (34b59c0); ZK parameters (04f2d70); vk.pub and key scan (e76ad76);
+    registry (1505ed5); frozen core fail-closed (8d8f6f5); Ask verifier (fed9af1); Conduit signing (25053da);
+    canonical resume (6ead833); image deletion (ef2d12c); backup generator (5ae5e97).
+
+N4. INCIDENT M1 remains open. Three split columns on bazar_realms were dropped; one row. Recovery is
+    roadmap task 3.2 (isolated copy of the November backups, key supplied out of band).
+
+N5. OPEN DECISIONS (founder). L1 canonical lineage. CODEOWNERS governance handle (3.25).
+    Go-ahead for migrations 0015 and 0016 on live (3.1). Remote branch deletion (3.26).
+    Unset HARMOS_KEY_CLASS rule (recommended: fail in production only).
+
+N6. WAVES. Wave 1 (P0 and safety) starts after the founder reviews the roadmap: conduit view-change
+    votes (X1), Ask profile and Proxy label (X7, X8), key-class check and deployment variable (X3, X4).
+
+N7. ARTIFACT STATE. Secure store holds pk.key (553,912,075 B), the two encrypted DB backups, and the
+    altered-live snapshot (sha256 ef443a27…e37a). Stray sqlite sidecars in the store are queued for
+    deletion (L5). The git bundle and its signed manifest are in the snapshot folder outside the repo.
+    `harmos-backend/status/proof_manifest.json` is committed with this close-out, as an explicit request.
