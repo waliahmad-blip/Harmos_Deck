@@ -18,6 +18,7 @@ import argparse
 import difflib
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -179,7 +180,12 @@ def run(mode: str, fixes_path: Path) -> None:
 
     # APPLY PHASE: Backup directory outside repository tracking
     run_id = time.strftime("%Y%m%d-%H%M%S")
-    bdir = PROJECT_ROOT / ".fix_backups" / run_id
+    # Backups go outside the repository. Writing them under the project root
+    # made the folder regenerate itself on every apply (ledger D107, F40).
+    backup_root = Path(
+        os.environ.get("HARMOS_FIX_BACKUP_DIR", str(Path.home() / "harmos-fix-backups"))
+    )
+    bdir = backup_root / run_id
     bdir.mkdir(parents=True, exist_ok=True)
 
     applied_files: list[Path] = []
