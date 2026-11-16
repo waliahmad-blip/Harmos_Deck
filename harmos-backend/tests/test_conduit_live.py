@@ -40,6 +40,7 @@ from harmos.services.conduit_service import (
     DHTStorageItem,
     BFTProposal,
     BFTVote,
+    BFTViewChangeVote,
     BFTConsensusRecord,
     CRDTOperation,
     ReplayWindow,
@@ -416,27 +417,131 @@ class TestHarmosConduitLive(unittest.TestCase):
         self.assertNotIn("node_3", record.prepares)
         self.assertEqual(record.state, BFTPhase.PRE_PREPARE.value)
 
-    def test_10_pbft_consensus_view_change_and_leader_rotation(self):
+    def _vc_engines(self):
+        """Four cross-registered PBFT engines for signed view-change tests."""
         replicas = ["node_1", "node_2", "node_3", "node_4"]
-        engine = PBFTFederationEngine(
-            local_node_id="node_1",
-            local_jurisdiction="CH-ZURICH",
-            validator_ids=replicas,
+        engines = {
+            nid: PBFTFederationEngine(
+                local_node_id=nid,
+                local_jurisdiction="CH-ZURICH",
+                validator_ids=replicas,
+            )
+            for nid in replicas
+        }
+        for verifier in engines.values():
+            for nid, signer in engines.items():
+                if nid != verifier.local_node_id:
+                    verifier.register_validator_key(ValidatorKeyRecord(
+                        voter_id=nid,
+                        public_key_hex=signer.public_key_hex,
+                        valid_from_epoch=0,
+                        valid_until_epoch=MAX_EPOCH,
+                    ))
+        return engines
+
+    def _vc_vote(self, engine, target_view, epoch=None, context=None):
+        """A genuinely signed view-change vote from `engine` (white-box helper)."""
+        vote = BFTViewChangeVote(
+            target_view=target_view,
+            voter_id=engine.local_node_id,
+            epoch=engine.current_epoch if epoch is None else epoch,
+            signature="",
         )
+        vote.signature = engine._sign_message(
+            vote.signing_message(),
+            engine._CTX_VIEW_CHANGE if context is None else context,
+        )
+        return vote
 
-        self.assertEqual(engine.current_view, 0)
-        self.assertEqual(engine.primary_leader_id, "node_1")
+    def test_10_pbft_consensus_view_change_and_leader_rotation(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
 
-        engine.trigger_view_change(reason="primary_timeout")
-        self.assertEqual(engine.current_view, 0)
+        self.assertEqual(engine_1.current_view, 0)
+        self.assertEqual(engine_1.primary_leader_id, "node_1")
 
-        engine.receive_view_change_vote(target_view=1, voter_id="node_2")
-        self.assertEqual(engine.current_view, 0)
+        # Local trigger casts one signed vote; 1/3 is below the 2f+1 quorum.
+        engine_1.trigger_view_change(reason="primary_timeout")
+        self.assertEqual(engine_1.current_view, 0)
 
-        res = engine.receive_view_change_vote(target_view=1, voter_id="node_3")
-        self.assertTrue(res)
-        self.assertEqual(engine.current_view, 1)
-        self.assertEqual(engine.primary_leader_id, "node_2")
+        v2 = self._vc_vote(engines["node_2"], target_view=1)
+        self.assertFalse(engine_1.receive_view_change_vote(v2))
+        self.assertEqual(engine_1.current_view, 0)
+
+        v3 = self._vc_vote(engines["node_3"], target_view=1)
+        self.assertTrue(engine_1.receive_view_change_vote(v3))
+        self.assertEqual(engine_1.current_view, 1)
+        self.assertEqual(engine_1.primary_leader_id, "node_2")
+
+    def test_10a_view_change_rejects_unknown_voter(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        vote = self._vc_vote(engines["node_2"], target_view=1)
+        vote.voter_id = "node_9"  # Not in the validator set.
+        self.assertFalse(engine_1.receive_view_change_vote(vote))
+        self.assertEqual(engine_1.current_view, 0)
+        self.assertNotIn(1, engine_1.view_change_votes)
+
+    def test_10b_view_change_rejects_corrupted_signature(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        vote = self._vc_vote(engines["node_2"], target_view=1)
+        vote.signature = "00" * (len(vote.signature) // 2)
+        self.assertFalse(engine_1.receive_view_change_vote(vote))
+        self.assertEqual(engine_1.current_view, 0)
+        self.assertNotIn(1, engine_1.view_change_votes)
+
+    def test_10c_view_change_rejects_wrong_context_signature(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        # Valid ML-DSA-87 signature, but under the vote context — domain
+        # separation must reject it on the view-change path.
+        vote = self._vc_vote(
+            engines["node_2"], target_view=1,
+            context=PBFTFederationEngine._CTX_VOTE,
+        )
+        self.assertFalse(engine_1.receive_view_change_vote(vote))
+        self.assertEqual(engine_1.current_view, 0)
+
+    def test_10d_view_change_rejects_epoch_mismatch(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        # Correctly signed over epoch 99, but local chronicle epoch is 0.
+        vote = self._vc_vote(engines["node_2"], target_view=1, epoch=99)
+        self.assertFalse(engine_1.receive_view_change_vote(vote))
+        self.assertEqual(engine_1.current_view, 0)
+
+    def test_10e_view_change_rejects_replay_and_stale_view(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        v2 = self._vc_vote(engines["node_2"], target_view=1)
+        self.assertFalse(engine_1.receive_view_change_vote(v2))  # 1/3
+        # Exact replay: rejected by the high-water mark, never double-counted.
+        self.assertFalse(engine_1.receive_view_change_vote(v2))
+        self.assertEqual(engine_1.view_change_votes[1], {"node_2"})
+        # Fresh signature, same target view: still a replay.
+        v2_fresh = self._vc_vote(engines["node_2"], target_view=1)
+        self.assertFalse(engine_1.receive_view_change_vote(v2_fresh))
+        self.assertEqual(engine_1.view_change_votes[1], {"node_2"})
+        # Reach quorum: node_3 (2/3), then node_4 (3/3) advances the view.
+        self.assertFalse(engine_1.receive_view_change_vote(
+            self._vc_vote(engines["node_3"], target_view=1)))
+        self.assertTrue(engine_1.receive_view_change_vote(
+            self._vc_vote(engines["node_4"], target_view=1)))
+        self.assertEqual(engine_1.current_view, 1)
+        # target_view=1 is now stale even from a voter who never voted.
+        stale = self._vc_vote(engines["node_1"], target_view=1)
+        self.assertFalse(engine_1.receive_view_change_vote(stale))
+        self.assertEqual(engine_1.current_view, 1)
+
+    def test_10f_view_change_rejects_revoked_key(self):
+        engines = self._vc_engines()
+        engine_1 = engines["node_1"]
+        engine_1.revoke_validator_key("node_2")
+        vote = self._vc_vote(engines["node_2"], target_view=1)
+        self.assertFalse(engine_1.receive_view_change_vote(vote))
+        self.assertEqual(engine_1.current_view, 0)
+        self.assertNotIn(1, engine_1.view_change_votes)
 
     def test_11_crdt_or_set_concurrent_add_and_remove(self):
         set_a = ORSet()

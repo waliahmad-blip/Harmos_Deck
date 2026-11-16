@@ -68,8 +68,21 @@ def test_full_chain_verifies_and_loads_into_conduit(world):
     )
     assert load_into_engine(engine, loaded) == 4
 
-    signature = world["nodes"]["node_2"].sign(b"PREPARE:msg", context=b"HARMOS-CONDUIT-V2:PREPARE")
-    assert engine._verify_signature("node_2", "PREPARE:msg", "PREPARE", 0, signature) is True
+    # Canonical registry: signature under HARMOS-SIG-V2:conduit:vote verifies.
+    signature = world["nodes"]["node_2"].sign(
+        b"PREPARE:msg", context=PBFTFederationEngine._CTX_VOTE
+    )
+    assert engine._verify_signature(
+        "node_2", "PREPARE:msg", PBFTFederationEngine._CTX_VOTE, 0, signature
+    ) is True
+
+    # Retired legacy context must never verify — no fallback, fail closed.
+    legacy_sig = world["nodes"]["node_2"].sign(
+        b"PREPARE:msg", context=b"HARMOS-CONDUIT-V2:PREPARE"
+    )
+    assert engine._verify_signature(
+        "node_2", "PREPARE:msg", PBFTFederationEngine._CTX_VOTE, 0, legacy_sig
+    ) is False
 
 
 def test_wrong_genesis_root_is_refused(world):

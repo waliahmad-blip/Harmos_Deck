@@ -297,7 +297,8 @@ MAX_EPOCH: int = 2**63 - 1
 class ValidatorKeyRecord:
     """A validator's ML-DSA-87 public key and the epochs in which it may vote.
 
-    The epoch used for a check is the view number of the message being verified.
+    For view-change votes the epoch is the chronicle epoch; for proposal,
+    prepare and commit votes it is currently the view number (B10 unifies these).
     A key is valid only for ``valid_from_epoch <= epoch <= valid_until_epoch``
     and only while ``revoked`` is False.
     """
@@ -342,6 +343,34 @@ class BFTVote:
             "voted_at": self.voted_at,
         }
 
+@dataclass
+class BFTViewChangeVote:
+    """A signed view-change vote. Structurally distinct from BFTVote so a regular
+    vote can never be replayed into the view-change path.
+
+    The signature covers target_view, voter_id and the chronicle epoch under the
+    FIPS 204 context HARMOS-SIG-V2:conduit:view_change.
+    """
+    target_view: int
+    voter_id: str
+    epoch: int
+    signature: str
+    reason: str = "timeout"
+    voted_at: float = field(default_factory=time.time)
+
+    def signing_message(self) -> str:
+        """The exact string a validator signs for this view-change vote."""
+        return f"VIEW_CHANGE:{self.target_view}:{self.voter_id}:{self.epoch}"
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "target_view": self.target_view,
+            "voter_id": self.voter_id,
+            "epoch": self.epoch,
+            "signature": self.signature,
+            "reason": self.reason,
+            "voted_at": self.voted_at,
+        }
 
 @dataclass
 class BFTConsensusRecord:
@@ -554,7 +583,7 @@ class ReplayWindow:
             # Duplicate / Replayed packet detected
             return False
 
-        if seq < (self.max_seen_seq - self.window_size):
+        if seq <= (self.max_seen_seq - self.window_size):
             # Packet too old (outside acceptable sliding window)
             return False
 
@@ -1160,6 +1189,7 @@ class PBFTFederationEngine:
         validator_ids: List[str],
         min_jurisdictions: int = 2,
         private_key_hex: Optional[str] = None,
+        epoch_provider: Optional[Any] = None,
     ) -> None:
         self.local_node_id = local_node_id
         self.local_jurisdiction = local_jurisdiction
@@ -1184,6 +1214,10 @@ class PBFTFederationEngine:
         self.records: Dict[str, BFTConsensusRecord] = {}
         self.proposals: Dict[str, BFTProposal] = {}
         self.view_change_votes: Dict[int, Set[str]] = {}
+        # Highest target_view accepted per voter. A vote at or below this is a replay.
+        self._view_change_high_water: Dict[str, int] = {}
+        # Chronicle epoch source. Injectable; B10 wires the real ChronicleService.
+        self._epoch_provider: Optional[Any] = epoch_provider
 
     @property
     def total_replicas(self) -> int:
@@ -1209,7 +1243,18 @@ class PBFTFederationEngine:
     def is_local_primary(self) -> bool:
         return self.primary_leader_id == self.local_node_id
 
-    _CONDUIT_CONTEXT_PREFIX: bytes = b"HARMOS-CONDUIT-V2:"
+    @property
+    def current_epoch(self) -> int:
+        """Chronicle epoch bound into view-change votes. Zero until B10 wires the chronicle."""
+        if self._epoch_provider is None:
+            return 0
+        return int(self._epoch_provider())
+
+    # Canonical FIPS 204 context registry (HARMOS-SIG-V2:<plane>:<object>).
+    # The legacy HARMOS-CONDUIT-V2:<phase> form is retired; signatures made
+    # under it no longer verify. One registry, no fallback.
+    _CTX_VOTE = b"HARMOS-SIG-V2:conduit:vote"
+    _CTX_VIEW_CHANGE = b"HARMOS-SIG-V2:conduit:view_change"
 
     @property
     def public_key_hex(self) -> str:
@@ -1236,18 +1281,15 @@ class PBFTFederationEngine:
             revoked=True,
         )
 
-    def _sign_message(self, message: str, phase: str) -> str:
-        """ML-DSA-87 signature over ``message``, bound to ``phase`` by the FIPS 204 context."""
-        return self._signer.sign(
-            message.encode("utf-8"),
-            context=self._CONDUIT_CONTEXT_PREFIX + phase.encode("ascii"),
-        )
+    def _sign_message(self, message: str, context: bytes) -> str:
+        """ML-DSA-87 signature over ``message`` under an explicit FIPS 204 context."""
+        return self._signer.sign(message.encode("utf-8"), context=context)
 
     def _verify_signature(
         self,
         voter_id: str,
         message: str,
-        phase: str,
+        context: bytes,
         epoch: int,
         signature: str,
     ) -> bool:
@@ -1265,7 +1307,7 @@ class PBFTFederationEngine:
             message.encode("utf-8"),
             signature,
             record.public_key_hex,
-            context=self._CONDUIT_CONTEXT_PREFIX + phase.encode("ascii"),
+            context=context,
         )
 
     def create_proposal(self, payload: Dict[str, Any]) -> BFTProposal:
@@ -1279,7 +1321,7 @@ class PBFTFederationEngine:
         proposal_id = f"prop_v{self.current_view}_s{seq}_{secrets.token_hex(4)}"
 
         raw_digest = f"{proposal_id}:{self.current_view}:{seq}:{self.local_node_id}:{payload_digest}"
-        signature = self._sign_message(raw_digest, "PROPOSAL")
+        signature = self._sign_message(raw_digest, self._CTX_VOTE)
 
         proposal = BFTProposal(
             proposal_id=proposal_id,
@@ -1324,7 +1366,7 @@ class PBFTFederationEngine:
         if not self._verify_signature(
             proposal.proposer_id,
             proposal_message,
-            "PROPOSAL",
+            self._CTX_VOTE,
             proposal.view_number,
             proposal.proposer_signature,
         ):
@@ -1352,7 +1394,7 @@ class PBFTFederationEngine:
             return None
 
         raw_digest = f"PREPARE:{proposal_id}:{proposal.view_number}:{proposal.sequence_number}:{self.local_node_id}:{proposal.payload_digest}"
-        signature = self._sign_message(raw_digest, "PREPARE")
+        signature = self._sign_message(raw_digest, self._CTX_VOTE)
 
         vote = BFTVote(
             vote_type="PREPARE",
@@ -1386,7 +1428,7 @@ class PBFTFederationEngine:
         if not self._verify_signature(
             vote.voter_id,
             vote.signing_message(),
-            "PREPARE",
+            self._CTX_VOTE,
             vote.view_number,
             vote.signature,
         ):
@@ -1410,7 +1452,7 @@ class PBFTFederationEngine:
             return None
 
         raw_digest = f"COMMIT:{proposal_id}:{proposal.view_number}:{proposal.sequence_number}:{self.local_node_id}:{proposal.payload_digest}"
-        signature = self._sign_message(raw_digest, "COMMIT")
+        signature = self._sign_message(raw_digest, self._CTX_VOTE)
 
         vote = BFTVote(
             vote_type="COMMIT",
@@ -1444,7 +1486,7 @@ class PBFTFederationEngine:
         if not self._verify_signature(
             vote.voter_id,
             vote.signing_message(),
-            "COMMIT",
+            self._CTX_VOTE,
             vote.view_number,
             vote.signature,
         ):
@@ -1467,38 +1509,53 @@ class PBFTFederationEngine:
         return True, f"Commit vote recorded. Total: {commit_count}/{self.quorum_threshold}, Jurisdictions: {jur_count}/{self.min_jurisdictions}"
 
     def trigger_view_change(self, reason: str = "timeout") -> int:
-        """
-        Initiates a view change procedure when the primary leader stalls or fails.
-        """
+        """Sign and cast this node's own view-change vote, then ingest it."""
         target_view = self.current_view + 1
-        if target_view not in self.view_change_votes:
-            self.view_change_votes[target_view] = set()
-
-        self.view_change_votes[target_view].add(self.local_node_id)
-        if len(self.view_change_votes[target_view]) >= self.quorum_threshold:
-            self.current_view = target_view
-
+        epoch = self.current_epoch
+        message = f"VIEW_CHANGE:{target_view}:{self.local_node_id}:{epoch}"
+        signature = self._sign_message(message, self._CTX_VIEW_CHANGE)
+        vote = BFTViewChangeVote(
+            target_view=target_view,
+            voter_id=self.local_node_id,
+            epoch=epoch,
+            signature=signature,
+            reason=reason,
+        )
+        self.receive_view_change_vote(vote)
         return self.current_view
 
-    def receive_view_change_vote(self, target_view: int, voter_id: str) -> bool:
+    def receive_view_change_vote(self, vote: BFTViewChangeVote) -> bool:
+        """Ingest a signed view-change vote. Fails closed.
+
+        Rejects: unknown voter, revoked or out-of-window key, bad signature,
+        stale target view, epoch mismatch, and any replay at or below the
+        voter's high-water mark.
         """
-        Ingests a view change vote from a peer validator.
-        """
-        if voter_id not in self.validators:
+        if vote.voter_id not in self.validators:
+            return False
+        if vote.target_view <= self.current_view:
+            return False
+        if vote.epoch != self.current_epoch:
+            return False
+        if vote.target_view <= self._view_change_high_water.get(vote.voter_id, -1):
+            return False
+        if not self._verify_signature(
+            vote.voter_id,
+            vote.signing_message(),
+            self._CTX_VIEW_CHANGE,
+            vote.epoch,
+            vote.signature,
+        ):
             return False
 
-        if target_view <= self.current_view:
-            return False
+        self._view_change_high_water[vote.voter_id] = vote.target_view
+        if vote.target_view not in self.view_change_votes:
+            self.view_change_votes[vote.target_view] = set()
+        self.view_change_votes[vote.target_view].add(vote.voter_id)
 
-        if target_view not in self.view_change_votes:
-            self.view_change_votes[target_view] = set()
-
-        self.view_change_votes[target_view].add(voter_id)
-
-        if len(self.view_change_votes[target_view]) >= self.quorum_threshold:
-            self.current_view = target_view
+        if len(self.view_change_votes[vote.target_view]) >= self.quorum_threshold:
+            self.current_view = vote.target_view
             return True
-
         return False
 
     def get_consensus_record(self, proposal_id: str) -> Optional[BFTConsensusRecord]:
@@ -2290,6 +2347,9 @@ __all__ = [
     "DHTStorageItem",
     "BFTProposal",
     "BFTVote",
+    "BFTViewChangeVote",
+    "ValidatorKeyRecord",
+    "MAX_EPOCH",
     "BFTConsensusRecord",
     "CRDTOperation",
     "CRDTElement",
