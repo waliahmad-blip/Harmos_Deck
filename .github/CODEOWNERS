@@ -1,0 +1,9 @@
+# Review ownership for cryptographic code (decision A3).
+# Owners are set by the founder. Until then these rules are inert.
+# Format: <path pattern> <owner>
+#
+# packages/crypto_core/                      # OWNER: specialist reviewer (to be named)
+# harmos-backend/src/harmos/services/conduit_service.py   # OWNER: specialist reviewer (to be named)
+# harmos-backend/src/harmos/services/ask_pipeline.py      # OWNER: specialist reviewer (to be named)
+# harmos-backend/src/harmos/lib/merkle.py                 # OWNER: specialist reviewer (to be named)
+# harmos-backend/src/harmos/lib/receipt_v2.py             # OWNER: specialist reviewer (to be named)

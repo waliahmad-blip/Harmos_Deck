@@ -1,0 +1,198 @@
+# HARMOS: architecture of the work and recorded decisions (2026-11-16)
+
+Status: working record. `PQ_PROJECT_RESUME.md` is the canonical resume file. Where this
+document and `HARMOS_MASTER_LEDGER_v1.6.md` disagree, the ledger governs.
+Each section states its source: **FOUNDER** (the founder's words), **ADOPTED** (a
+recommendation the founder asked us to proceed with), or **MEASURED** (checked in the repo).
+Section 9 is the cross-verification record, filled in at the end of the pass.
+
+---
+
+## 1. Hard constraints (apply to every change)
+
+| # | Constraint | Source |
+|---|---|---|
+| C1 | No sub-post-quantum boundary. Classical-only primitives are never a primary boundary. KZG over BN254 and IPA are sub-PQ for any PQ-labelled claim. | FOUNDER |
+| C2 | Standards first. Finalized FIPS 203, 204, 205 (and 206 once final). Drafts and non-standard primitives only with a documented exception. | FOUNDER |
+| C3 | No downgrade. Every signed or sealed object carries algorithm ID and version. No fallback to a weaker algorithm. | FOUNDER |
+| C4 | Sovereignty. No third party needed to check an object. Sole exception: text-to-speech, limited to public text by allowlist. | FOUNDER |
+| C5 | Evidence labels. Only the founder's label set: `MLDSA87`, `SHARED_SECRET_MAC`, `NONE`, `EXTERNAL_RECORDED`. New labels need a founder decision. | FOUNDER; ledger label entry |
+| C6 | No AI attribution anywhere in the repo, history, or docs. Automated attribution lines are stripped by a local commit-msg hook. | FOUNDER |
+| C7 | Secrets are never printed, committed, or recorded. Key names and digests only. | FOUNDER |
+| C8 | Verify before commit. Tests run before every commit. No commit that adds a failure. | FOUNDER |
+| C9 | Billing and chat stay outside the post-quantum claim. | FOUNDER |
+
+---
+
+## 2. Founder decisions (verbatim authority)
+
+These come from the founder's authorization of Phase B. Each is recorded as given.
+
+| # | Topic | Decision |
+|---|---|---|
+| 1 | Shared-secret signatures | Ban completely, externally and internally. Internal service auth uses ML-KEM mutual session setup with BLAKE3 `derive_key` session keys. *(See D9: the KDF is changed to SHAKE256.)* |
+| 2 | Timestamps and anchoring | Signed BLAKE3 Merkle checkpoints (ML-DSA-87 + SLH-DSA) are the canonical record. Bitcoin is optional: one 32-byte daily root, external only. No secp256k1 logic in core services. |
+| 3 | zkML proof system | Hash-based FRI stack: Poseidon2 in-circuit, BLAKE3 FRI commitments (Plonky3, RISC Zero or SP1). Replaces EZKL. *(See D3: conflicts with C2; see section 5.)* |
+| 4 | Domain consolidation | Merge verdict + bazar, and stamp + chronicle. Four core domains behind a `/v2/` gateway: (1) Identity & PQC Vault, (2) Ledger, Chronicle & Checkpoints, (3) Bazar, Disputes & Verdicts, (4) zkML Prover & Verifier. |
+| 5 | Legacy receipts | Wrap the 16 existing receipts into a PQC-signed migration checkpoint now. Reject unversioned formats at the API boundary from today. *(See D4: the immediacy is adjusted; see section 4.)* |
+| 6 | Root key | Two-tier: SLH-DSA master root, 3-of-5, offline ceremony. The root signs rotated ML-DSA-87 operational keys held in KMS/HSM. The root never touches an online server. |
+| 7 | Proving key | Move `pk.key` out of the repo to dedicated secure storage with an offline backup. Ledger records path, generation recipe and checksum. Automated hash-verified fetch. |
+| 8 | `.fix_backups` | Trace and disable the generator first, then archive and clean. |
+| 9 | Encrypted DB backups | Move out of the repo to secure offline storage. Log location metadata in the ledger. |
+| 10 | Verifying key | Confirm it has no private material, then rename to an explicit `.pub` name so the `.gitignore` rules stop clashing. |
+| 11 | Deleted images | Confirm no active reference, then commit the deletion. |
+| 12 | Commit attribution | Disable automated trailers in Git config and hooks. Human authorship only. |
+| 13 | Official resume | `PQ_PROJECT_RESUME.md` is the single canonical resume. Archive the other two. |
+| 14 | Canonical branch | One primary post-quantum working branch. Verify finished work is merged, delete stale duplicates. |
+| 15 | Auxiliary folders | Keep `harmos-infra`. Archive `laptop-drafts`. Keep `harmos-pitch` only if a build or deploy workflow references it. |
+| 16 | Critical remediation order | P1: replace the fake Conduit signature with real ML-DSA-87 sign and verify. P2: repair the Ask verifier, with cryptographic test vectors. P3: remove the classical fallback from the signer, so no downgrade path remains. |
+
+---
+
+## 3. Adopted recommendations (items the founder asked us to proceed with)
+
+These are the 11 open questions, with the external review's adjustments included. The
+founder asked for these to be recorded and carried out without further questions.
+
+| # | Topic | Adopted position | Review adjustment included |
+|---|---|---|---|
+| A1 | Conduit validator keys | Permissioned registry of validator ML-DSA-87 public keys. Signed by a k-of-n Synod quorum. Recorded in chronicle. Genesis signs only the root. | Genesis signs the first Synod manifest (bootstrap chain). Each record binds `HARMOS-KEYID-V2`, `valid_from_epoch`, `valid_until_epoch`, and a revocation status. Verification checks the epoch and revocation. |
+| A2 | Ask digest | Canonical length-prefixed fields, SHA-512, domain tag. | Domain tag also passed as ML-DSA context (`ctx`, FIPS 204 §5.2). Six tamper tests in the same commit: payload byte, swapped `plane_id`, swapped evidence label, mismatched key ID, wrong epoch, corrupted signature. |
+| A3 | Item 16 work | Agent prepares patches and tests. A named specialist reviews and merges crypto changes. | CODEOWNERS on `packages/crypto_core/` and `conduit_service.py`. |
+| A4 | Receipt cutoff | Stop unversioned issuance now. Wrap the 16 rows into a checkpoint. Leave the 2 canonical rows untouched. | Inspect the 16 rows first. Rows made by the fake Conduit signer or the HMAC fallback must not carry an `MLDSA87` label. Their label stays `NONE`, with a separate `legacy` flag. No new label is created (C5). Rejection of unversioned formats follows a 30-day notice, after the caller check. |
+| A5 | ZK proving key access | Environment variable `HARMOS_ZK_PARAMS_DIR` points at the secure store. Tests skip locally when unset. | In CI (`CI=true`) a missing variable fails the suite. FRI parameters are public and pinned by digest, not treated as secrets. |
+| A6 | Primary PQ branch | `main` is the only long-lived branch. `presenter-tts-d157` merges into `main` after the two registry tests pass. | Before the merge, the TTS public-text allowlist and the voice-clip non-retention tests must pass. |
+| A7 | Remote branches | Check `main` contains all commits. Save an offline bundle with a manifest. Delete stale remote branches only on founder go-ahead. | Sign the bundle manifest with ML-DSA-87. |
+| A8 | Verifying key name | Rename to `vk.pub`. Pinned digest unchanged. | CI scan for private-key lengths and headers in every tracked file (ML-DSA-87 sk 4,896 B, SLH-DSA-SHA2-256s sk 128 B, ML-KEM-1024 dk 3,168 B). |
+| A9 | BLAKE3 and Poseidon2 | Session KDF uses SHAKE256 (FIPS 202) or KMAC256 (SP 800-185). Keccak/SHA3 FRI is the default. Poseidon2 is out of PQ claims unless a specialist grants a documented exception. | Resolves the conflict in D3 and D9. |
+| A10 | Root ceremony | Witnessed offline ceremony, 5 named custodians, written SOP. Root is SLH-DSA-SHA2-256s. Current key is labelled DEV. | `HARMOS_ENV=prod` hard-blocks any chain rooted in the DEV key. |
+| A11 | `/v2/` gateway | Merge verdict + bazar first, with a signed route inventory and a 90-day deprecation window (HTTP `Deprecation` per RFC 9745, `Sunset` per RFC 8594). | Chronicle (Tier 0) never imports stamp (Tier 1). |
+
+---
+
+## 4. Conflicts and how this record resolves them
+
+| ID | Conflict | Resolution in this record |
+|---|---|---|
+| D1 | Founder item 2 says sign with ML-DSA-87 and SLH-DSA. The Conduit "signature" is currently a SHA-256 simulation. | Replace it (P1). |
+| D3 | Founder item 3 uses Poseidon2 in-circuit and BLAKE3 FRI. This conflicts with C2 (Poseidon2 and BLAKE3 are not NIST standards). | Founder's words are recorded as given. Adopted A9 keeps Keccak/SHA3 FRI as the default. Poseidon2 is allowed only with a documented specialist exception. Implementation waits for that review. |
+| D4 | Founder item 5 asks for immediate rejection of unversioned receipts. Decision 19 (who relies on the canon receipts) is unanswered. | Wrap now (no rejection). Rejection follows the 30-day notice and caller check (A4). |
+| D9 | Founder item 1 uses BLAKE3 `derive_key` for session keys. | Replaced by SHAKE256 or KMAC256 (A9). This matches C2 and the external review. |
+| D10 | Founder item 7 moves the key out of the repo, but the ZK tests need it. | Environment variable with CI fail-loud (A5). |
+
+---
+
+## 5. Current code architecture (measured)
+
+### 5.1 Layout
+
+```
+Harmos AI/
+├── harmos-backend/         Python API. src/harmos: api/v1 (27 routers), services (~33),
+│                           lib (planes, merkle/PQCSigner, receipt, receipt_v2, epoch, anchors_ots),
+│                           provers (ezkl_engine, KZG/BN254, non-PQ), models, schemas, core, middleware
+├── packages/crypto_core/   Frozen research tree. Not imported by src/ (guarded by test)
+├── harmos-frontend-v2/     Svelte + TypeScript
+├── harmos-presenter/       Voice and text assistant (TTS via Fish Audio, public-text allowlist)
+├── harmos-sdk/             TypeScript SDK        harmos-sdk-python/  Python SDK
+├── harmos-infra/           Deployment definitions
+├── harmos-pitch/           Pitch material (archive if unreferenced)
+├── docs/                   Collab docs, DECISIONS, DOSSIERS, red-team, archive
+└── HARMOS_MASTER_LEDGER_v1.6.md   Ledger (governs)
+```
+
+### 5.2 Planes (18, `harmos-backend/src/harmos/lib/planes.py`)
+
+agora, ask, bazar, chronicle, citadel, conclave, conduit, custodian, genesis, herald,
+machina, oracle, proxy, sentinel, stamp, studio, synod, verdict.
+Mounted but not planes: agent, auth, billing, fleet, mcp, presenter, proof, router, trees,
+verify, waitlist, websocket.
+
+### 5.3 Measured defects (file and line)
+
+| ID | Defect | Location |
+|---|---|---|
+| P1 | Conduit "signature" = SHA-256(private key + digest), labelled ML-DSA-87 | `services/conduit_service.py:1180`; called at 1199, 1259, 1308 |
+| P1b | Conduit voter verify raises NotImplementedError | `conduit_service.py:1184` |
+| P2 | Ask verifier expects 32-byte hex; receives a formatted string | `services/ask_pipeline.py` ~1363–1420; `api/v1/ask.py:539` |
+| P3 | HMAC-SHA3-512 fallback and Ed25519 path in the frozen core | `packages/crypto_core/signer.py` lines 14, 42, 66–71, 105 (not reachable from `src/`) |
+| T-a | Guard test passes despite the Conduit fake | `tests/test_no_simulated_pq.py` (token list only) |
+| R-a | Presenter mounted but not in the plane registry (2 failing tests) | `lib/planes.py`; `api/v1/router.py:59` |
+| K-a | Verifying key name collides with the `*.key` ignore rule | `harmos-backend/artifacts/vk.key` |
+| H-a | TOTP uses HMAC-SHA1 | `api/v1/auth.py:229–234` (non-PQ 2FA, outside the claim) |
+
+---
+
+## 6. Target architecture
+
+### 6.1 Crypto layering
+
+| Layer | Primitive | Use |
+|---|---|---|
+| Records and receipts | ML-DSA-87 (FIPS 204), `ctx` = domain tag | Operational signatures |
+| Checkpoints and root | SLH-DSA-SHA2-256s (FIPS 205) | Long-lived roots and checkpoints |
+| Transport and KEM | ML-KEM-1024 (FIPS 203); X25519MLKEM768 at the edge only | Service and peer sessions |
+| Digests | SHA-512 for structure; SHAKE256 for KDF, key IDs, transcripts | No SHA-256 except the Bitcoin interface |
+| Session keys | SHAKE256 or KMAC256 (SP 800-185) | Replaces BLAKE3 `derive_key` (A9) |
+| zkML | Keccak/SHA3 FRI (default); Poseidon2 only by documented exception | Plonky3, SP1 or RISC Zero, in STARK mode without BN254 wrapping |
+| Excluded from PQ claim | Billing, chat, TOTP | C9; no PQ wording |
+
+### 6.2 Envelope
+
+Deterministic CBOR (RFC 8949) with fixed integer keys: magic, env_version, alg_id
+(0x0101 ML-DSA-87; 0x0102 SLH-DSA-SHA2-256s), plane_id, obj_type, evidence_label, key_id
+(`HARMOS-KEYID-V2`, 32 bytes), epoch, seq_nonce, payload SHA-512, payload or content URI,
+signature. `legacy` flag for pre-envelope rows, label `NONE` (A4).
+
+### 6.3 Validator registry (A1)
+
+Record fields: `key_id`, `alg_id`, `plane_id`, `role`, `public_key`, `valid_from_epoch`,
+`valid_until_epoch`, `revoked`. Chain: Genesis signs Synod manifest 0; Synod quorum signs
+the validator set; the set is written to chronicle. Verification: key active at the vote's
+epoch, not revoked, correct algorithm and role.
+
+### 6.4 Domains (A11)
+
+```
+Tier 0  Ledger, Chronicle & Checkpoints   chronicle, genesis, citadel
+Tier 1  Identity & PQC Vault              custodian, conclave, conduit, stamp
+Tier 2  zkML Prover & Verifier            machina, proxy, oracle, ask, sentinel
+Tier 3  Bazar, Disputes & Verdicts        bazar (incl. verdict), synod, agora, studio, herald
+Edge    auth, proof, router, trees, verify, mcp, fleet, agent, presenter (TTS allowlist)
+```
+Rule: a tier imports only from lower tiers. Tier 0 never imports Tier 1.
+
+---
+
+## 7. Execution plan
+
+| Step | Work | Owner | Verification |
+|---|---|---|---|
+| S1 | Inspect the 16 receipt rows (read-only), record shapes | agent | Recorded in this file |
+| S2 | Register `presenter` (plane registry or surfaces) | agent | Two registry tests pass |
+| S3 | Rename `vk.pub`; add CI key-size scan | agent | Pinned digest unchanged; scan test passes |
+| S4 | Conduit P1: ML-DSA-87 sign and epoch-aware verify, with fail-closed registry | agent prepares; CODEOWNERS | Six tamper tests |
+| S5 | Ask P2: canonical SHA-512 digest with `ctx`, six tamper tests | agent prepares; CODEOWNERS | Six tamper tests |
+| S6 | Signer P3: delete Ed25519 and HMAC fallback; fail closed | agent prepares; CODEOWNERS | Import guard and startup test |
+| S7 | Session KDF: SHAKE256 or KMAC256 in place of BLAKE3 | agent prepares; CODEOWNERS | Known-answer test |
+| S8 | Wrap 16 legacy rows into a checkpoint with `legacy` flag, label `NONE` | agent | Checkpoint verifies |
+| S9 | Merge `presenter-tts-d157` into `main` after S2 and TTS tests | agent | Full suite |
+| S10 | Ceremony SOP draft (SLH-DSA root); DEV hard-block when `HARMOS_ENV=prod` | agent drafts; humans run ceremony | Document reviewed |
+| S11 | Merge verdict and bazar; route inventory; deprecation headers | agent | Route tests |
+
+---
+
+## 8. Open items (only these remain)
+
+1. Specialist review of S4–S7 (A3). Human reviewer required.
+2. Root ceremony run (S10). Human task.
+3. Decision 19 answer for the canon receipts (affects only the rejection date, not the wrap).
+4. Remote branch deletion (A7): held until the founder's go-ahead, as recorded.
+
+---
+
+## 9. Cross-verification record
+
+Filled in at the end of the pass. Each claim below is checked against the repo or a command.
+
+_(pending: updated after S1–S11)_
