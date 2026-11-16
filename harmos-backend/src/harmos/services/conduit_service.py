@@ -28,6 +28,7 @@ import secrets
 import hashlib
 import hmac
 from dataclasses import dataclass, field, asdict
+from harmos.lib.merkle import PQCSigner
 from typing import Dict, Any, List, Optional, Set, Tuple, Union
 
 
@@ -288,6 +289,26 @@ class BFTProposal:
         }
 
 
+# Upper bound for an open-ended validator key validity window.
+MAX_EPOCH: int = 2**63 - 1
+
+
+@dataclass(frozen=True)
+class ValidatorKeyRecord:
+    """A validator's ML-DSA-87 public key and the epochs in which it may vote.
+
+    The epoch used for a check is the view number of the message being verified.
+    A key is valid only for ``valid_from_epoch <= epoch <= valid_until_epoch``
+    and only while ``revoked`` is False.
+    """
+
+    voter_id: str
+    public_key_hex: str
+    valid_from_epoch: int
+    valid_until_epoch: int
+    revoked: bool = False
+
+
 @dataclass
 class BFTVote:
     """PBFT vote (PREPARE or COMMIT) from a participating sovereign attestor replica."""
@@ -301,9 +322,12 @@ class BFTVote:
     signature: str
     voted_at: float = field(default_factory=time.time)
 
+    def signing_message(self) -> str:
+        """The exact string a validator signs for this vote."""
+        return f"{self.vote_type}:{self.proposal_id}:{self.view_number}:{self.sequence_number}:{self.voter_id}:{self.payload_digest}"
+
     def canonical_digest(self) -> str:
-        s = f"{self.vote_type}:{self.proposal_id}:{self.view_number}:{self.sequence_number}:{self.voter_id}:{self.payload_digest}"
-        return hashlib.sha256(s.encode("utf-8")).hexdigest()
+        return hashlib.sha256(self.signing_message().encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -1146,6 +1170,14 @@ class PBFTFederationEngine:
 
         self.min_jurisdictions = min_jurisdictions
         self.private_key_hex = private_key_hex or secrets.token_hex(32)
+        self._signer = PQCSigner(self.private_key_hex)
+        self._validator_keys: Dict[str, ValidatorKeyRecord] = {}
+        self.register_validator_key(ValidatorKeyRecord(
+            voter_id=self.local_node_id,
+            public_key_hex=self._signer.public_key_hex,
+            valid_from_epoch=0,
+            valid_until_epoch=MAX_EPOCH,
+        ))
 
         self.current_view: int = 0
         self.sequence_counter: int = 0
@@ -1177,13 +1209,64 @@ class PBFTFederationEngine:
     def is_local_primary(self) -> bool:
         return self.primary_leader_id == self.local_node_id
 
-    def _sign_hash(self, digest: str) -> str:
-        """Deterministic post-quantum ML-DSA-87 simulation signature."""
-        return hashlib.sha256(f"{self.private_key_hex}::{digest}".encode("utf-8")).hexdigest()
+    _CONDUIT_CONTEXT_PREFIX: bytes = b"HARMOS-CONDUIT-V2:"
 
-    def _verify_signature(self, voter_id: str, digest: str, signature: str) -> bool:
-        """Validates replica signature."""
-        raise NotImplementedError("voter signature verification is not implemented (P0)")
+    @property
+    def public_key_hex(self) -> str:
+        return self._signer.public_key_hex
+
+    def register_validator_key(self, record: ValidatorKeyRecord) -> None:
+        """Record a validator's public key. The voter must already be in the validator set."""
+        if record.voter_id not in self.validators:
+            raise ValueError(f"{record.voter_id} is not in the validator set")
+        if record.valid_until_epoch < record.valid_from_epoch:
+            raise ValueError("validator key epoch window is empty")
+        self._validator_keys[record.voter_id] = record
+
+    def revoke_validator_key(self, voter_id: str) -> None:
+        """Mark a validator's key revoked. Later votes from that key are refused."""
+        current = self._validator_keys.get(voter_id)
+        if current is None:
+            return
+        self._validator_keys[voter_id] = ValidatorKeyRecord(
+            voter_id=current.voter_id,
+            public_key_hex=current.public_key_hex,
+            valid_from_epoch=current.valid_from_epoch,
+            valid_until_epoch=current.valid_until_epoch,
+            revoked=True,
+        )
+
+    def _sign_message(self, message: str, phase: str) -> str:
+        """ML-DSA-87 signature over ``message``, bound to ``phase`` by the FIPS 204 context."""
+        return self._signer.sign(
+            message.encode("utf-8"),
+            context=self._CONDUIT_CONTEXT_PREFIX + phase.encode("ascii"),
+        )
+
+    def _verify_signature(
+        self,
+        voter_id: str,
+        message: str,
+        phase: str,
+        epoch: int,
+        signature: str,
+    ) -> bool:
+        """Verify a validator's ML-DSA-87 signature. Fails closed.
+
+        Returns False for an unknown voter, a revoked key, an epoch outside the
+        key's validity window, a phase mismatch, or any signature that does not verify.
+        """
+        record = self._validator_keys.get(voter_id)
+        if record is None or record.revoked:
+            return False
+        if not (record.valid_from_epoch <= epoch <= record.valid_until_epoch):
+            return False
+        return PQCSigner.verify_message(
+            message.encode("utf-8"),
+            signature,
+            record.public_key_hex,
+            context=self._CONDUIT_CONTEXT_PREFIX + phase.encode("ascii"),
+        )
 
     def create_proposal(self, payload: Dict[str, Any]) -> BFTProposal:
         """
@@ -1196,7 +1279,7 @@ class PBFTFederationEngine:
         proposal_id = f"prop_v{self.current_view}_s{seq}_{secrets.token_hex(4)}"
 
         raw_digest = f"{proposal_id}:{self.current_view}:{seq}:{self.local_node_id}:{payload_digest}"
-        signature = self._sign_hash(hashlib.sha256(raw_digest.encode("utf-8")).hexdigest())
+        signature = self._sign_message(raw_digest, "PROPOSAL")
 
         proposal = BFTProposal(
             proposal_id=proposal_id,
@@ -1234,6 +1317,19 @@ class PBFTFederationEngine:
         if proposal.payload_digest != expected_digest:
             return False, "Payload digest tampering detected"
 
+        proposal_message = (
+            f"{proposal.proposal_id}:{proposal.view_number}:{proposal.sequence_number}"
+            f":{proposal.proposer_id}:{proposal.payload_digest}"
+        )
+        if not self._verify_signature(
+            proposal.proposer_id,
+            proposal_message,
+            "PROPOSAL",
+            proposal.view_number,
+            proposal.proposer_signature,
+        ):
+            return False, "Proposal signature rejected"
+
         self.proposals[proposal.proposal_id] = proposal
         if proposal.proposal_id not in self.records:
             record = BFTConsensusRecord(
@@ -1256,7 +1352,7 @@ class PBFTFederationEngine:
             return None
 
         raw_digest = f"PREPARE:{proposal_id}:{proposal.view_number}:{proposal.sequence_number}:{self.local_node_id}:{proposal.payload_digest}"
-        signature = self._sign_hash(hashlib.sha256(raw_digest.encode("utf-8")).hexdigest())
+        signature = self._sign_message(raw_digest, "PREPARE")
 
         vote = BFTVote(
             vote_type="PREPARE",
@@ -1287,6 +1383,15 @@ class PBFTFederationEngine:
         if vote.voter_id not in self.validators:
             return False, f"Voter {vote.voter_id} is not an authorized validator"
 
+        if not self._verify_signature(
+            vote.voter_id,
+            vote.signing_message(),
+            "PREPARE",
+            vote.view_number,
+            vote.signature,
+        ):
+            return False, "Prepare vote signature rejected"
+
         record.prepares[vote.voter_id] = vote
         record.jurisdictions_represented.add(vote.voter_jurisdiction)
 
@@ -1305,7 +1410,7 @@ class PBFTFederationEngine:
             return None
 
         raw_digest = f"COMMIT:{proposal_id}:{proposal.view_number}:{proposal.sequence_number}:{self.local_node_id}:{proposal.payload_digest}"
-        signature = self._sign_hash(hashlib.sha256(raw_digest.encode("utf-8")).hexdigest())
+        signature = self._sign_message(raw_digest, "COMMIT")
 
         vote = BFTVote(
             vote_type="COMMIT",
@@ -1335,6 +1440,15 @@ class PBFTFederationEngine:
 
         if vote.voter_id not in self.validators:
             return False, f"Voter {vote.voter_id} is not an authorized validator"
+
+        if not self._verify_signature(
+            vote.voter_id,
+            vote.signing_message(),
+            "COMMIT",
+            vote.view_number,
+            vote.signature,
+        ):
+            return False, "Commit vote signature rejected"
 
         record.commits[vote.voter_id] = vote
         record.jurisdictions_represented.add(vote.voter_jurisdiction)

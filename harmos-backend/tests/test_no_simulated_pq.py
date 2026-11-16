@@ -109,3 +109,43 @@ class TestImportBoundary:
                     if mod == "packages" or mod.startswith("packages."):
                         hits.append(f"{_rel(path)}:{node.lineno}: from {mod}")
         assert not hits, "import-boundary violation:\n" + "\n".join(hits)
+
+class TestConduitSignsWithRealSigner:
+    """Behavioural guard for the Conduit voting path.
+
+    The earlier gate searched for banned strings only, so a SHA-256 stand-in for a
+    signature passed it. These checks read the AST of ``conduit_service.py``.
+    """
+
+    CONDUIT = SRC / "services" / "conduit_service.py"
+
+    @staticmethod
+    def _tree(path):
+        return ast.parse(path.read_text(encoding="utf-8"))
+
+    def test_no_sign_hash_stand_in(self):
+        names = {
+            node.name
+            for node in ast.walk(self._tree(self.CONDUIT))
+            if isinstance(node, ast.FunctionDef)
+        }
+        assert "_sign_hash" not in names, "the SHA-256 stand-in signer has returned"
+
+    def test_no_hash_keyed_by_private_key(self):
+        hits = []
+        for node in ast.walk(self._tree(self.CONDUIT)):
+            if not isinstance(node, ast.Call):
+                continue
+            source = ast.unparse(node)
+            if "hashlib" in source and "private_key" in source:
+                hits.append(f"line {node.lineno}: {source[:120]}")
+        assert not hits, f"hash computed over a private key: {hits}"
+
+    def test_sign_message_uses_pqc_signer(self):
+        source = self.CONDUIT.read_text(encoding="utf-8")
+        assert "self._signer.sign(" in source
+        assert "PQCSigner.verify_message(" in source
+
+    def test_verify_fails_closed_not_raises(self):
+        source = self.CONDUIT.read_text(encoding="utf-8")
+        assert 'raise NotImplementedError("voter signature' not in source

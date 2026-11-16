@@ -26,6 +26,8 @@ if str(backend_src) not in sys.path:
 from fastapi.testclient import TestClient
 from harmos.main import app
 from harmos.services.conduit_service import (
+    MAX_EPOCH,
+    ValidatorKeyRecord,
     P2PMessageType,
     DeviceType,
     SyncStatus,
@@ -242,12 +244,26 @@ class TestHarmosConduitLive(unittest.TestCase):
             "node_4": "IS-REYKJAVIK",
         }
 
-        engine_1 = PBFTFederationEngine(
-            local_node_id="node_1",
-            local_jurisdiction=jur_map["node_1"],
-            validator_ids=replicas,
-            min_jurisdictions=2,
-        )
+        seeds = {node: secrets.token_hex(32) for node in replicas}
+        engines = {
+            node: PBFTFederationEngine(
+                local_node_id=node,
+                local_jurisdiction=jur_map[node],
+                validator_ids=replicas,
+                min_jurisdictions=2,
+                private_key_hex=seeds[node],
+            )
+            for node in replicas
+        }
+        engine_1 = engines["node_1"]
+        for engine in engines.values():
+            for voter, other in engines.items():
+                engine.register_validator_key(ValidatorKeyRecord(
+                    voter_id=voter,
+                    public_key_hex=other.public_key_hex,
+                    valid_from_epoch=0,
+                    valid_until_epoch=MAX_EPOCH,
+                ))
 
         self.assertEqual(engine_1.max_byzantine_faults, 1)
         self.assertEqual(engine_1.quorum_threshold, 3)
@@ -260,56 +276,145 @@ class TestHarmosConduitLive(unittest.TestCase):
         vote_prep_1 = engine_1.cast_prepare_vote(proposal.proposal_id)
         self.assertIsNotNone(vote_prep_1)
 
-        engine_1.receive_prepare_vote(BFTVote(
-            vote_type="PREPARE",
-            proposal_id=proposal.proposal_id,
-            view_number=0,
-            sequence_number=1,
-            voter_id="node_2",
-            voter_jurisdiction=jur_map["node_2"],
-            payload_digest=proposal.payload_digest,
-            signature=secrets.token_hex(32),
-        ))
-        engine_1.receive_prepare_vote(BFTVote(
-            vote_type="PREPARE",
-            proposal_id=proposal.proposal_id,
-            view_number=0,
-            sequence_number=1,
-            voter_id="node_3",
-            voter_jurisdiction=jur_map["node_3"],
-            payload_digest=proposal.payload_digest,
-            signature=secrets.token_hex(32),
-        ))
+        # node_2 and node_3 verify the proposal, then vote with their own keys.
+        for node in ("node_2", "node_3"):
+            ok, reason = engines[node].receive_proposal(proposal)
+            self.assertTrue(ok, reason)
+            vote = engines[node].cast_prepare_vote(proposal.proposal_id)
+            self.assertIsNotNone(vote)
+            ok, reason = engine_1.receive_prepare_vote(vote)
+            self.assertTrue(ok, reason)
 
         self.assertEqual(record.state, BFTPhase.PREPARED.value)
 
         vote_commit_1 = engine_1.cast_commit_vote(proposal.proposal_id)
         self.assertIsNotNone(vote_commit_1)
 
-        engine_1.receive_commit_vote(BFTVote(
-            vote_type="COMMIT",
-            proposal_id=proposal.proposal_id,
-            view_number=0,
-            sequence_number=1,
-            voter_id="node_2",
-            voter_jurisdiction=jur_map["node_2"],
-            payload_digest=proposal.payload_digest,
-            signature=secrets.token_hex(32),
-        ))
-        engine_1.receive_commit_vote(BFTVote(
-            vote_type="COMMIT",
-            proposal_id=proposal.proposal_id,
-            view_number=0,
-            sequence_number=1,
-            voter_id="node_3",
-            voter_jurisdiction=jur_map["node_3"],
-            payload_digest=proposal.payload_digest,
-            signature=secrets.token_hex(32),
-        ))
+        for node in ("node_2", "node_3"):
+            for prepare in list(record.prepares.values()):
+                engines[node].receive_prepare_vote(prepare)
+            vote = engines[node].cast_commit_vote(proposal.proposal_id)
+            self.assertIsNotNone(vote)
+            ok, reason = engine_1.receive_commit_vote(vote)
+            self.assertTrue(ok, reason)
 
         self.assertEqual(record.state, BFTPhase.COMMITTED_GLOBAL.value)
         self.assertIsNotNone(record.final_commit_digest)
         self.assertIsNotNone(record.finalized_at)
+
+    def test_09b_pbft_rejects_forged_tampered_and_out_of_window_votes(self):
+        replicas = ["node_1", "node_2", "node_3", "node_4"]
+        jur_map = {"node_1": "CH-ZURICH", "node_2": "DE-FRANKFURT",
+                   "node_3": "SG-CENTRAL", "node_4": "IS-REYKJAVIK"}
+        seeds = {node: secrets.token_hex(32) for node in replicas}
+        engines = {
+            node: PBFTFederationEngine(
+                local_node_id=node,
+                local_jurisdiction=jur_map[node],
+                validator_ids=replicas,
+                min_jurisdictions=2,
+                private_key_hex=seeds[node],
+            )
+            for node in replicas
+        }
+        engine_1 = engines["node_1"]
+        for engine in engines.values():
+            for voter, other in engines.items():
+                engine.register_validator_key(ValidatorKeyRecord(
+                    voter_id=voter,
+                    public_key_hex=other.public_key_hex,
+                    valid_from_epoch=0,
+                    valid_until_epoch=MAX_EPOCH,
+                ))
+
+        proposal = engine_1.create_proposal({"state_root": "0xdef456"})
+        record = engine_1.get_consensus_record(proposal.proposal_id)
+        engines["node_2"].receive_proposal(proposal)
+        genuine = engines["node_2"].cast_prepare_vote(proposal.proposal_id)
+        self.assertIsNotNone(genuine)
+
+        # A genuine vote from node_2 is accepted.
+        ok, _ = engine_1.receive_prepare_vote(genuine)
+        self.assertTrue(ok)
+
+        # Tampered payload digest: the signature no longer covers the vote.
+        tampered = BFTVote(
+            vote_type="PREPARE",
+            proposal_id=proposal.proposal_id,
+            view_number=genuine.view_number,
+            sequence_number=genuine.sequence_number,
+            voter_id="node_3",
+            voter_jurisdiction=jur_map["node_3"],
+            payload_digest="f" * 64,
+            signature=genuine.signature,
+        )
+        ok, _ = engine_1.receive_prepare_vote(tampered)
+        self.assertFalse(ok)
+
+        # Forged vote: node_3's ID with node_2's signature.
+        forged = BFTVote(
+            vote_type="PREPARE",
+            proposal_id=proposal.proposal_id,
+            view_number=genuine.view_number,
+            sequence_number=genuine.sequence_number,
+            voter_id="node_3",
+            voter_jurisdiction=jur_map["node_3"],
+            payload_digest=proposal.payload_digest,
+            signature=genuine.signature,
+        )
+        ok, _ = engine_1.receive_prepare_vote(forged)
+        self.assertFalse(ok)
+
+        # Corrupted signature bytes.
+        corrupt_sig = "00" * (len(genuine.signature) // 2)
+        corrupted = BFTVote(
+            vote_type="PREPARE",
+            proposal_id=proposal.proposal_id,
+            view_number=genuine.view_number,
+            sequence_number=genuine.sequence_number,
+            voter_id="node_2",
+            voter_jurisdiction=jur_map["node_2"],
+            payload_digest=proposal.payload_digest,
+            signature=corrupt_sig,
+        )
+        ok, _ = engine_1.receive_prepare_vote(corrupted)
+        self.assertFalse(ok)
+
+        # Phase swap: a PREPARE signature presented as a COMMIT vote.
+        swapped = BFTVote(
+            vote_type="COMMIT",
+            proposal_id=proposal.proposal_id,
+            view_number=genuine.view_number,
+            sequence_number=genuine.sequence_number,
+            voter_id="node_2",
+            voter_jurisdiction=jur_map["node_2"],
+            payload_digest=proposal.payload_digest,
+            signature=genuine.signature,
+        )
+        ok, _ = engine_1.receive_commit_vote(swapped)
+        self.assertFalse(ok)
+
+        # Revoked key: node_2's later votes are refused.
+        engine_1.revoke_validator_key("node_2")
+        ok, _ = engine_1.receive_prepare_vote(genuine)
+        self.assertFalse(ok)
+
+        # Epoch outside the validity window.
+        engine_1.register_validator_key(ValidatorKeyRecord(
+            voter_id="node_4",
+            public_key_hex=engines["node_4"].public_key_hex,
+            valid_from_epoch=5,
+            valid_until_epoch=10,
+        ))
+        engines["node_4"].receive_proposal(proposal)
+        early = engines["node_4"].cast_prepare_vote(proposal.proposal_id)
+        self.assertIsNotNone(early)
+        ok, _ = engine_1.receive_prepare_vote(early)
+        self.assertFalse(ok)
+
+        # Nothing forged or tampered reached the record.
+        self.assertNotIn("node_3", record.prepares)
+        self.assertEqual(record.state, BFTPhase.PRE_PREPARE.value)
 
     def test_10_pbft_consensus_view_change_and_leader_rotation(self):
         replicas = ["node_1", "node_2", "node_3", "node_4"]
