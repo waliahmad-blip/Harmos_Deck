@@ -232,3 +232,7 @@ None of these is claimed as working anywhere in this repository.
 - **Database:** schema at `0015_retire_revenue_split`. Migration 0016 is written but not applied to the live file. Live-file runs need `HARMOS_ALLOW_LIVE_DB=1` and `HARMOS_LIVE_DB_CONFIRM=harmos.db`.
 - **Final frontend URL:** https://192.168.18.114:3001/ (port 3001, the owner's setup). If a page shows a failed dynamic import after a rebuild, reload with the cache cleared.
 - **Single source of current facts:** Founder answers (complete): roadmap section 13. `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` (section 2). Where to resume: that file, then `docs/collab/HANDOFF.md`.
+
+## Security decisions in force (2026-11-17)
+
+- **Second factor:** 1Password (subscription) is the primary second factor for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. No hardware keys. Full record: `docs/collab/PROJECT_ROADMAP_AND_STAGES_2026-11-16.md` section 13.

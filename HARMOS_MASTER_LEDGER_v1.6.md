@@ -4934,3 +4934,15 @@ Z1. ANSWERED AND RECORDED. Phase B decisions 1–16. Adopted items A1–A11 (rev
 Z2. NO ANSWER IN THE RECORD (open): governance handle name; unset HARMOS_KEY_CLASS rule; external review wave
     order; push to origin and its branch; deletion of stale remote branches; 30-day notice for unversioned receipts.
     Each is marked open in roadmap section 13. None is treated as decided.
+
+================================================================================
+APPENDIX AA — CORRECTION OF THE SECOND-FACTOR DECISION (2026-11-17, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+AA1. The primary second factor for admin, CODEOWNERS, cloud and root accounts is 1Password (subscription).
+     The earlier record (appendix Z1, roadmap section 13 row 7) said FIDO2 hardware keys (YubiKey 5 series) primary.
+     That was wrong. The founder's instruction is 1Password instead of YubiKey. Hardware keys are not used for
+     second-factor authentication. The YubiKey entries about seals and procurement elsewhere in this ledger concern
+     a different question and are unchanged.
+AA2. Fallback: RFC 6238 TOTP in Aegis or Ente Auth. SHA-1 TOTP stays outside the PQ claim.

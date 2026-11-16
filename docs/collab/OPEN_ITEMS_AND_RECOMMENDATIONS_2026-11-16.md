@@ -90,7 +90,7 @@ production behaviour, and needs the founder's go-ahead before it runs.
 ### Decisions recorded
 - **Founder handle for CODEOWNERS (A6):** create a dedicated governance handle, separate from any personal account. **Still needed from you:** the handle name. Owners are not set until then.
 - **2FA (B9):**
-  - Primary for admin, CODEOWNERS, cloud/KMS and root accounts: two FIDO2/WebAuthn hardware keys (YubiKey 5 series, one primary and one cold backup).
+  - Primary for admin, CODEOWNERS, cloud/KMS and root accounts: 1Password (subscription). This replaces the earlier YubiKey proposal, per the founder's instruction.
   - Fallback where hardware keys are not supported: RFC 6238 TOTP in an open-source app (Aegis or Ente Auth).
   - The password manager is 1Password (subscription). **Still to confirm:** whether 1Password is the vault that holds the TOTP fallback secrets, or the app itself.
   - The SHA-1 TOTP path stays isolated and outside the PQ claim. WebAuthn implementation is not built yet.

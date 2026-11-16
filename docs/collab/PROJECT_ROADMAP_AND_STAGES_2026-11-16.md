@@ -95,7 +95,7 @@ No AI attribution in the repo. Commits carry human authorship only.
 | 3.9 | Trace source of the 14 legacy signatures (B6) | [S] | OPEN | Git history of writers; record result |
 | 3.10 | Ask profile stored per receipt; plane ID in binding (B7) | [A] | OPEN | Then the three remaining tamper tests apply |
 | 3.11 | Conduit validity bound to chronicle epoch (B10) | [A] | OPEN | Needs 3.6 |
-| 3.12 | TOTP and 2FA (B9) | [A] | DECIDED | FIDO2 hardware keys primary (two YubiKey 5 series). RFC 6238 TOTP fallback in Aegis or Ente Auth. Password manager: 1Password. SHA-1 TOTP isolated outside PQ claim. Not built |
+| 3.12 | TOTP and 2FA (B9) | [A] | DECIDED | 1Password (subscription) is the primary second factor for admin, CODEOWNERS, cloud and root accounts. Fallback: RFC 6238 TOTP in Aegis or Ente Auth. SHA-1 TOTP isolated outside PQ claim. Not built |
 | 3.13 | Root key ceremony (A7, C6) | [A] + HUMAN | OPEN | SOP draft `ROOT_CEREMONY_SOP_DRAFT.md`. Specialist review, five custodians, witness. Then re-sign 3.3 |
 | 3.14 | Session KDF: SHAKE256 or KMAC256 (S7) | [A] | DECIDED | No session KDF exists yet. Use this when built |
 | 3.15 | ML-KEM-1024 session layer for service traffic (C1) | [A] | OPEN | Design first; then build |
@@ -164,7 +164,7 @@ No AI attribution in the repo. Commits carry human authorship only.
 4. Merge verdict with bazar, and stamp with chronicle; four core domains behind `/v2/`.
 5. Two-tier root: SLH-DSA root, 3-of-5, offline; ML-DSA-87 operational keys in KMS or HSM.
 6. `pk.key` outside the repo; checksum recorded; path via `HARMOS_ZK_PARAMS_DIR`.
-7. 2FA: FIDO2 hardware keys primary; RFC 6238 TOTP fallback; password manager 1Password.
+7. 2FA: 1Password (subscription) primary for admin, CODEOWNERS, cloud and root accounts; RFC 6238 TOTP fallback in Aegis or Ente Auth. No hardware keys.
 8. Commits carry human authorship only.
 9. Unset `HARMOS_KEY_CLASS` (recommendation, not yet confirmed by the founder): fail in production only; DEV default elsewhere.
 
@@ -268,7 +268,7 @@ Every answer below was given by the founder in the conversation. Where the recor
 | 4 | Frontend | Your boot screen and audio are final. Every other screen, component and style is Q-DECK's | Ledger U; §12 | Done |
 | 5 | Q-DECK folder | Delete it, so it does not confuse | Ledger U3; §12 | Done. In history and snapshot |
 | 6 | Final frontend URL | Port 3001, `https://192.168.18.114:3001/`. Do not change the port | README; HANDOFF; ledger X | Recorded |
-| 7 | 2FA | FIDO2/WebAuthn hardware keys (YubiKey 5 series, two keys) for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. Password manager: 1Password subscription | §6 decision 7 | Decided. Not built |
+| 7 | 2FA | 1Password (subscription) as the primary second factor for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. No hardware keys | §6 decision 7 | Decided. Not built |
 | 8 | B5 and B21 (live-DB guard) | Approved. Done in `2140064` | §4; ledger L | Done |
 | 9 | A4 (recover dropped split values) | Approved after the B5/B21 guard. The key is supplied out of band, never pasted or committed | §3.2 | Waiting for the key |
 | 10 | Keep the live DB at `0015` until told otherwise | Implied by "do not touch live until guard"; no go-ahead to apply 0016 | §3.1 | Not applied |

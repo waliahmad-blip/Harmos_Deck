@@ -910,3 +910,7 @@ See roadmap section 8. Expected: 1792 passed, 3 skipped; live schema `0015_retir
 - **Final frontend URL:**
 - **Founder answers:** complete record in roadmap section 13. Six items have no answer in the record and are listed there as open. https://192.168.18.114:3001/ (port 3001, owner's process, not changed). Stale-page error: a page opened before a rebuild requests old chunk names. Reload with the cache cleared.
 - **Not done:** merging Q-DECK's screen logic into the owner's boot and audio work, if that is ever wanted. Decision recorded in ledger appendix U.
+
+## Security decisions in force (2026-11-17)
+
+- **Second factor:** 1Password (subscription) is the primary second factor for admin, CODEOWNERS, cloud and root accounts. TOTP fallback in Aegis or Ente Auth. No hardware keys. Earlier YubiKey wording is superseded (ledger appendix AA).
