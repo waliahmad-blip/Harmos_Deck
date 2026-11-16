@@ -28,12 +28,17 @@ PRIVATE_KEY_LENGTHS: dict[int, str] = {
     3168: "ML-KEM-1024 decapsulation key",
 }
 
-PEM_MARKERS: tuple[bytes, ...] = (
-    b"-----BEGIN PRIVATE KEY-----",
-    b"-----BEGIN RSA PRIVATE KEY-----",
-    b"-----BEGIN EC PRIVATE KEY-----",
-    b"-----BEGIN ENCRYPTED PRIVATE KEY-----",
-    b"-----BEGIN OPENSSH PRIVATE KEY-----",
+# Built from parts so this file does not contain the headers it searches for.
+_PEM_OPEN = b"-----" + b"BEGIN "
+PEM_MARKERS: tuple[bytes, ...] = tuple(
+    _PEM_OPEN + label + b"-----"
+    for label in (
+        b"PRIVATE KEY",
+        b"RSA PRIVATE KEY",
+        b"EC PRIVATE KEY",
+        b"ENCRYPTED PRIVATE KEY",
+        b"OPENSSH PRIVATE KEY",
+    )
 )
 
 

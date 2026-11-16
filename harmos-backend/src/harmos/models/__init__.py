@@ -109,3 +109,4 @@ from harmos.models.anchors import (  # Migration 0014 — epoch anchors + OTS pr
     AnchorProofModel,
     EpochAnchorModel,
 )
+from harmos.models.legacy import LegacyReceiptCheckpointModel  # Migration 0016 — A4

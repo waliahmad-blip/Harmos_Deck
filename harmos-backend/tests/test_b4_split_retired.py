@@ -17,7 +17,7 @@ from harmos.schemas import bazar as bazar_schemas
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
-_HEAD = "0015_retire_revenue_split"
+_HEAD = "0016_legacy_receipt_checkpoints"
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (
     "fee_split",
@@ -79,8 +79,8 @@ def test_response_schemas_carry_no_split_fields() -> None:
                 assert name not in fields, f"{obj.__name__}.{name}"
 
 
-def test_alembic_head_is_0015() -> None:
-    """Assert the migration chain has exactly one head, at 0015.
+def test_alembic_head_is_0016() -> None:
+    """Assert the migration chain has exactly one head, at 0016.
 
     Args:
         None.
@@ -89,7 +89,7 @@ def test_alembic_head_is_0015() -> None:
         None.
 
     Raises:
-        AssertionError: If the single head is not 0015_retire_revenue_split.
+        AssertionError: If the single head is not 0016_legacy_receipt_checkpoints.
     """
     revisions: set[str] = set()
     downs: set[str] = set()
