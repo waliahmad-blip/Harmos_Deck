@@ -1,120 +1,209 @@
-# HARMOS: project roadmap, stage map and close-out (2026-11-16)
+# HARMOS: complete roadmap, stage map and resume (2026-11-16)
 
 Status: CLOSE-OUT RECORD. Canonical resume: `docs/collab/PQ_PROJECT_RESUME.md`.
 Where this file disagrees with `HARMOS_MASTER_LEDGER_v1.6.md`, the ledger governs.
-Detail: `ARCHITECTURE_AND_DECISIONS_2026-11-16.md` (sections 7–10),
-`OPEN_ITEMS_AND_RECOMMENDATIONS_2026-11-16.md`, ledger appendices K–M.
+Detail files: `ARCHITECTURE_AND_DECISIONS_2026-11-16.md`, `OPEN_ITEMS_AND_RECOMMENDATIONS_2026-11-16.md`,
+`ROOT_CEREMONY_SOP_DRAFT.md`, `legacy_receipts_manifest.json`, ledger appendices K, L, M.
 
-## 1. Purpose
-Harmos is a sovereign platform for signed, auditable records and proofs. Every security
-boundary must be post-quantum (NIST FIPS 203, 204, 205, with FIPS 206 once final). Billing
-and chat sit outside the post-quantum claim. Each claim carries an evidence label: MLDSA87,
-SHARED_SECRET_MAC, NONE, or EXTERNAL_RECORDED.
+Tiers (founder directive): **[S] Part 1 Standard agent** (engineering, docs, hygiene, CRUD, wiring).
+**[A] Part 2 Advanced agent or specialist** (all cryptography, zkML, security boundaries, ceremony).
+
+Status keys: DONE, PARTIAL, OPEN, DECIDED (decision recorded, not built), GATED, HUMAN (needs a person).
+
+---
+
+## 1. Purpose and constraints
+Harmos is a sovereign platform for signed, auditable records and proofs. Every security boundary must be
+post-quantum (FIPS 203, 204, 205; FIPS 206 once final). Billing and chat sit outside the PQ claim.
+Evidence labels: MLDSA87, SHARED_SECRET_MAC, NONE, EXTERNAL_RECORDED. No secrets in the repo, logs or chat.
+No AI attribution in the repo. Commits carry human authorship only.
 
 ## 2. Verified state at close (2026-11-16)
-| Item | Value | How verified |
+
+| Check | Result | Method |
 |---|---|---|
-| Branch | `main` only, at `2140064` | `git branch` |
-| Backend tests | 1792 passed, 3 skipped (ZK, no params dir set) | full suite on a temp SQLite DB |
+| Branch | `main` only, head `f410df2` | `git branch` |
+| Backend tests | 1792 passed, 3 skipped (ZK, params dir unset) | full suite on a temp SQLite DB |
 | Crypto core tests | 5 passed | `packages/crypto_core/tests` |
-| Presenter TTS battery | 17/17 PASS | `harmos-presenter/battery/prove_tts.py` |
+| Presenter TTS battery | 17/17 | `harmos-presenter/battery/prove_tts.py` |
+| Presenter speak route | 5/5 | `battery/prove_speak_route.py` |
 | Frontend check | 213 files, 0 errors | `npm run check` |
 | Live DB schema | `0015_retire_revenue_split` | read-only query |
-| Working tree | `harmos-backend/status/` untracked, deliberately left | `git status` |
+| Live DB incident | 3 split columns dropped, 1 row (ledger M1) | snapshot in secure store |
+| Working tree | `harmos-backend/status/` untracked (kept) | `git status` |
+| Remote | Nothing pushed; origin branches unchanged | `git branch -r` |
 
-## 3. Roadmap (the founder's four phases)
+## 3. The four phases, with every task
 
-| Phase | Goal | Status | Next step |
-|---|---|---|---|
-| 1 Foundation and defects | Fix defects, hygiene, remove stubs | **Mostly done** | Frontend mock triage (B18); ledger header reconciliation (B13, B14) |
-| 2 Screens and full-stack sync | Live screens, endpoint parity | **Not started** | Route and screen map, then replace mocks |
-| 3 Post-quantum and zkML | Key chain, PQ signing, FRI proofs, ceremony | **Partly done** | See stage map section 4 |
-| 4 Experimental R&D | Gated research | **Gated, not started** | Founder approval and the Phase 3 gate only |
+### Phase 1: Foundation, defects and hygiene
 
-## 4. Stage map (where each item stands)
+| # | Task | Tier | Status | Commit or note |
+|---|---|---|---|---|
+| 1.1 | Ask v2 receipt verifier and tests | [A] | DONE | `fed9af1` (11 tests, doctests pass) |
+| 1.2 | Conduit vote and proposal signing and verification | [A] | DONE | `25053da` (16 Conduit tests) |
+| 1.3 | Conduit view-change votes signed and verified (B1, P0) | [A] | OPEN | Live route `api/v1/conduit.py:830` unsigned |
+| 1.4 | Classical primitives audited in auth, chronicle, signer | [A] | PARTIAL | Signer done `8d8f6f5`; chronicle clear; TOTP see 3.12 |
+| 1.5 | Proxy receipts carry EXTERNAL_RECORDED (B8) | [A] | OPEN | Label defined in `receipt_v2.py`, not applied |
+| 1.6 | Ban SHARED_SECRET_MAC on portable records | [A] | DECIDED | Decision 1; not yet enforced in code |
+| 1.7 | Presenter in plane registry (2 tests) | [S] | DONE | `1505ed5` |
+| 1.8 | Plane registry coverage | [S] | DONE | 18 planes plus surfaces, tested |
+| 1.9 | Key-file naming collision (`vk.key` → `vk.pub`) | [S] | DONE | `e76ad76`, digest unchanged |
+| 1.10 | Private-key content scan in CI | [S] | DONE | `tests/test_no_private_key_material.py` |
+| 1.11 | Consolidate ledger and resume files (canonical resume) | [S] | DONE | `6ead833`, pointer `f410df2` |
+| 1.12 | Remove AI-provider strings from code (186 lines, untriaged) | [S] | OPEN | Triage each line: real integration or removable |
+| 1.13 | Ledger header and file name reconciled (v1.6 vs v1.7) (B13) | [S] | OPEN | Record a dated decision; do not rename |
+| 1.14 | Ledger Current State block refreshed (B14) | [S] | OPEN | Cite appendices K to M |
+| 1.15 | `.fix_backups` generator disabled, folder archived | [S] | DONE | `5ae5e97`; archive in secure snapshot |
+| 1.16 | Encrypted DB backups moved to secure store | [S] | DONE | Digests in ledger K3 |
+| 1.17 | Two deleted images committed as deletion | [S] | DONE | `ef2d12c` |
+| 1.18 | Attribution hook (local commit-msg) | [S] | DONE | Local only, not versioned |
+| 1.19 | One long-lived branch (`main`) | [S] | DONE | Fast-forward `34b59c0`; remote not touched |
+| 1.20 | Auxiliary folders: `laptop-drafts/` archive (B16) | [S] | OPEN | 14 files; one resume prompt names an AI tool |
+| 1.21 | Auxiliary folders: `harmos-pitch/` (B17) | [S] | OPEN | Not referenced by any workflow or infra; archive if founder confirms |
+| 1.22 | `.claude/settings.local.json` ignored (B19) | [S] | OPEN | Add to `.gitignore` |
+| 1.23 | `harmos-backend/status/proof_manifest.json` (B12, B20) | [S] | OPEN | Read by `proof_service`; commit or document generator |
+| 1.24 | Frontend mock triage, 70 files (B18) | [S] | OPEN | Classify each; money and identity first |
+| 1.25 | FFI boundary prepared | [A] | OPEN | Not started |
+| 1.26 | Migration hazard: live-DB guard in env.py (B5, B21) | [S] | DONE | `2140064`; 8 guard tests |
+| 1.27 | Migration hazard: per-script review (`gen_0009`, `gen_0010`, `db_check`, `replicate_log`) (B21) | [S] | OPEN | Scripts that run alembic directly need the same guard |
+| 1.28 | Incident M1: 3 split columns dropped | [S] | OPEN | Recovery is task 3.1 |
 
-### Completed
-| Stage | Commit | Result |
+### Phase 2: Screens and full-stack sync
+
+| # | Task | Tier | Status | Note |
+|---|---|---|---|---|
+| 2.1 | Route and screen map | [S] | OPEN | Prerequisite for 2.2 to 2.4 |
+| 2.2 | Missing screens and broken flows | [S] | OPEN | After 2.1 |
+| 2.3 | Replace mock-data UI with live calls (B18) | [S] | OPEN | 70 files |
+| 2.4 | Endpoint parity, orphan endpoints | [S] | OPEN | After 2.1 |
+| 2.5 | Stamp and conclave closed endpoints (503) (B15) | [A] | OPEN | Keep closed until a verifier is qualified |
+| 2.6 | Custodian withdrawal status (CHECK D2) | [A] | OPEN | Resume file says closed; code not confirmed |
+
+### Phase 3: Post-quantum, unified hashing, zkML
+
+| # | Task | Tier | Status | Note |
+|---|---|---|---|---|
+| 3.1 | Apply migration 0015 and 0016 to live, after backup and guard (A1) | [S] | OPEN | Founder go-ahead. Live is at 0015 today |
+| 3.2 | Recover dropped split values from November backups (A4) | [S] | OPEN | Founder supplies key out of band; isolated copy |
+| 3.3 | Legacy checkpoint row (A2, S8) | [A] | OPEN | After 3.1 and 3.9 (B6). Tag DEV-signed until 3.13 |
+| 3.4 | Reject unversioned receipt formats (A3) | [A] | OPEN | Caller check first; 30-day notice; canon rows stay verifiable |
+| 3.5 | Validator key chain (A1): Genesis, Synod, validators | [A] | DONE | `bc9fd06`; 8 tests |
+| 3.6 | Wire validator chain into a route at startup (B2) | [A] | OPEN | Signed manifest; fail closed when missing |
+| 3.7 | DEV-key gate (A10) | [A] | DONE | `bc9fd06`; 6 tests |
+| 3.8 | Key class checked where the receipt signer is built (B3) | [A] | OPEN | Founder rule: fail in production only; DEV default elsewhere |
+| 3.9 | Trace source of the 14 legacy signatures (B6) | [S] | OPEN | Git history of writers; record result |
+| 3.10 | Ask profile stored per receipt; plane ID in binding (B7) | [A] | OPEN | Then the three remaining tamper tests apply |
+| 3.11 | Conduit validity bound to chronicle epoch (B10) | [A] | OPEN | Needs 3.6 |
+| 3.12 | TOTP and 2FA (B9) | [A] | DECIDED | FIDO2 hardware keys primary (two YubiKey 5 series). RFC 6238 TOTP fallback in Aegis or Ente Auth. Password manager: 1Password. SHA-1 TOTP isolated outside PQ claim. Not built |
+| 3.13 | Root key ceremony (A7, C6) | [A] + HUMAN | OPEN | SOP draft `ROOT_CEREMONY_SOP_DRAFT.md`. Specialist review, five custodians, witness. Then re-sign 3.3 |
+| 3.14 | Session KDF: SHAKE256 or KMAC256 (S7) | [A] | DECIDED | No session KDF exists yet. Use this when built |
+| 3.15 | ML-KEM-1024 session layer for service traffic (C1) | [A] | OPEN | Design first; then build |
+| 3.16 | PQ transport for Conduit: ML-KEM-1024 + ML-DSA-87 mutual auth (B11) | [A] | OPEN | Merge with 3.15 |
+| 3.17 | SLH-DSA-SHA2-256s checkpoints over chronicle (C2) | [A] | OPEN | After 3.13 |
+| 3.18 | Optional Bitcoin daily 32-byte root (C3) | [S] | OPEN | Last in phase; outside core services |
+| 3.19 | Conservation circuit rebuild on Plonky3, Keccak or SHA3 FRI (C5) | [A] | OPEN | Runs before 3.20. Small circuit tests the FRI pipeline |
+| 3.20 | FRI zkML stack, quantized models (C4) | [A] | OPEN | After 3.19. Replaces EZKL (KZG over BN254, non-PQ) |
+| 3.21 | Poseidon2 only by documented specialist exception (A9) | [A] | DECIDED | Default Keccak or SHA3 |
+| 3.22 | Verdict + bazar merge, `/v2/` gateway, 90-day deprecation (A5) | [S] + [A] | OPEN | Route inventory, founder sign-off, then `Deprecation` and `Sunset` headers. Keep chronicle (Tier 0) and stamp (Tier 1) separate |
+| 3.23 | Four core domains behind `/v2/` | [S] | DECIDED | Identity and PQC Vault; Ledger, Chronicle and Checkpoints; Bazar, Disputes and Verdicts; zkML Prover and Verifier |
+| 3.24 | Unified crypto facade (SealEngine, VerifyEngine) | [A] | OPEN | Not started. Required before 3.20 |
+| 3.25 | CODEOWNERS reviewers (A6) | [S] + founder | OPEN | Founder supplies the governance handle |
+| 3.26 | Remote branch deletion (A8) | [S] + founder | OPEN | Check containment in `main`; then delete the stale ones |
+| 3.27 | Production Genesis key | HUMAN | OPEN | Only through 3.13 |
+
+### Phase 4: Experimental R&D (gated)
+
+| # | Task | Tier | Status | Note |
+|---|---|---|---|---|
+| 4.1 | Kun Equation and framework R&D (C8) | [A] | GATED | Needs Phase 3 completion and founder approval. Not started |
+
+## 4. Cross-check gaps (from the external review and my audit)
+
+| # | Gap | Tier | Status | Maps to |
+|---|---|---|---|---|
+| X1 | View-change votes unsigned on live route | [A] | OPEN, P0 | 1.3 |
+| X2 | Validator chain not wired | [A] | OPEN | 3.6 |
+| X3 | Key-class check missing on receipt signer | [A] | OPEN | 3.8 |
+| X4 | `HARMOS_KEY_CLASS` deployment setting | [S] | OPEN | Set `PROD` in production config; check `harmos-infra` |
+| X5 | Migration hazard in other scripts | [S] | OPEN | 1.27 |
+| X6 | 14 legacy signatures, unknown origin | [S] | OPEN | 3.9 |
+| X7 | Ask binding lacks plane, label, epoch | [A] | OPEN | 3.10 |
+| X8 | Proxy label not applied | [A] | OPEN | 1.5 |
+| X9 | TOTP on SHA-1 | [A] | DECIDED | 3.12 |
+| X10 | Conduit epoch is the view number | [A] | OPEN | 3.11 |
+| X11 | Conduit transport unauthenticated | [A] | OPEN | 3.16 |
+| X12 | Untracked production input | [S] | OPEN | 1.23 |
+| X13 | Ledger version disagreement | [S] | OPEN | 1.13 |
+| X14 | Ledger current state stale | [S] | OPEN | 1.14 |
+| X15 | Stamp and conclave closed | [A] | OPEN | 2.5 |
+| X16 | `laptop-drafts/` archive | [S] | OPEN | 1.20 |
+| X17 | `harmos-pitch/` unused | [S] | OPEN | 1.21 |
+| X18 | Frontend mock patterns | [S] | OPEN | 1.24 |
+| X19 | `.claude/settings.local.json` | [S] | OPEN | 1.22 |
+| X20 | `status/` untracked | [S] | OPEN | 1.23 |
+| X21 | Live DB guard for other scripts | [S] | OPEN | 1.27 |
+| CHECK D1 | Does the live conduit route build the consensus engine? | [A] | OPEN | If yes, X1 is live now |
+| CHECK D2 | Is custodian withdrawal closed? | [A] | OPEN | 2.6 |
+| CHECK D3 | Do test fixtures contain the 14 legacy sources? | [S] | OPEN | 3.9 |
+| CHECK D4 | Do external SDKs depend on `vk.key` by name? | [S] | OPEN | Rename changes a served path |
+
+## 5. Execution waves (dependency order)
+
+| Wave | Tasks | Gate before starting |
 |---|---|---|
-| Conduit vote signing and verification | `25053da` | Real ML-DSA-87 signing, fail-closed verification, negative tests |
-| Ask verifier | `fed9af1` | Verifies over the signed v2 message; tamper tests |
-| Frozen crypto core fails closed | `8d8f6f5` | No classical signing or verification |
-| Presenter in plane registry | `1505ed5` | Both registry tests pass |
-| `vk.pub` rename and key scan | `e76ad76` | Digest unchanged; CI scan for private key material |
-| ZK key location | `04f2d70` | `HARMOS_ZK_PARAMS_DIR`; CI fails when missing |
-| Validator key chain | `bc9fd06` | Genesis, then Synod quorum, then validators; 8 tests |
-| DEV-key gate | `bc9fd06` | DEV root refused in production; 6 tests |
-| Migration 0016 (not applied to live) | `41a74b7` | Legacy checkpoint table, tested on scratch DB |
-| Live-database guard | `2140064` | Live path needs two confirmations; destructive upgrades need an override |
-| Presenter merged to main | `34b59c0` | Fast-forward; branch removed |
-| Attribution hook, fix-backup generator, key and backup relocation | `5ae5e97`, `6ead833` | Local hygiene |
+| **1. Safety and P0** | 1.3 (X1), 1.5 and 3.10 (X7, X8), 3.8 and X4 (X3, X4) | Founder reviews this roadmap |
+| **2. Forensics and hygiene** | 3.9 (X6), 3.2 (recovery, isolated), 1.20 to 1.23, 1.13, 1.14, 1.27 | Wave 1 merged and tested |
+| **3. Live database and deprecation** | 3.1 (after guard, on a verified backup), 3.3, 3.4, 3.6, 3.11 | Founder sign-off; backup verified; 3.9 complete |
+| **4. Consolidation, ceremony and PQ** | 3.22, 2.1 to 2.4, 3.13, 3.17, 3.15, 3.16, 3.19, 3.20, 3.18, 4.1 | Wave 3 complete; ceremony scheduled |
 
-### Not done (owners and recommendations in `OPEN_ITEMS…` file)
-| Stage | Owner | Recommendation |
-|---|---|---|
-| Apply migrations 0016 (and confirm 0015) on live | FOUNDER | Verified backup first; apply 0016 only |
-| Legacy checkpoint row | AGENT, after the above | One row: manifest hash, counts (2 and 14), signer fingerprint |
-| Reject unversioned receipts | FOUNDER, then AGENT | Run the caller check first; 30-day notice; keep the 2 canon rows verifiable |
-| Recover dropped split values (incident M1) | FOUNDER (key), AGENT | Isolated copy of the November backups; record the result either way |
-| Conduit view-change votes (B1, P0) | AGENT, specialist review | Same ML-DSA-87 check, with its own FIPS 204 context and chronicle epoch |
-| Wire validator chain into a route (B2) | AGENT | Load from a signed manifest at startup; fail closed if missing |
-| Key-class check on the receipt signer (B3) and `HARMOS_KEY_CLASS` (B4) | FOUNDER, AGENT | Decide the unset-variable rule (see section 5) |
-| Ask profile and plane binding (B7) | AGENT, specialist review | Store the profile; add plane ID to the binding |
-| Proxy `EXTERNAL_RECORDED` (B8) | AGENT | Apply at issuance; store profile; test |
-| TOTP off SHA-1 (B9) | Decided, not built | FIDO2 primary; RFC 6238 TOTP fallback; SHA-1 isolated |
-| Trace the 14 legacy signatures (B6) | AGENT | Trace writers in git history; record result |
-| Verdict + bazar merge and `/v2/` gateway (A5) | AGENT, then FOUNDER | Route inventory, sign-off, 90-day deprecation headers |
-| CODEOWNERS reviewers (A6) | FOUNDER | Create the governance handle; then uncomment rules |
-| Root key ceremony (A7) | HUMAN | Specialist reviews SOP; five custodians and a witness |
-| Remote branch deletion (A8) | FOUNDER | Check containment in `main`; delete only the stale ones |
-| Frontend mock triage (B18) and Phase 2 | AGENT | Classify 70 files; start with money and identity screens |
-| SLH-DSA checkpoints (C2), ML-KEM transport (C1, B11) | AGENT, specialist | After the ceremony |
-| Conservation circuit on Plonky3 (C5), then FRI zkML (C4) | specialist | Small circuit first, then quantized models |
-| Optional Bitcoin daily root (C3) | AGENT | Last; outside core services |
-| Phase 4 (C8) | FOUNDER | Gated |
-
-## 5. Decisions that stand (founder)
+## 6. Decisions that stand (founder)
 1. Shared-secret signatures banned, internal and external.
 2. Signed PQ checkpoints are the canonical timestamp; Bitcoin optional.
-3. zkML: FRI with Keccak or SHA3 by default; Poseidon2 only with a documented exception.
+3. zkML: FRI with Keccak or SHA3 by default; Poseidon2 only by documented specialist exception.
 4. Merge verdict with bazar, and stamp with chronicle; four core domains behind `/v2/`.
-5. Two-tier root key: SLH-DSA root, 3-of-5, offline; ML-DSA-87 operational keys in KMS or HSM.
-6. `pk.key` stays out of the repo; checksum recorded; path through `HARMOS_ZK_PARAMS_DIR`.
-7. 2FA: FIDO2 hardware keys primary (two YubiKey 5 series); RFC 6238 TOTP fallback (Aegis or Ente Auth); password manager is 1Password.
+5. Two-tier root: SLH-DSA root, 3-of-5, offline; ML-DSA-87 operational keys in KMS or HSM.
+6. `pk.key` outside the repo; checksum recorded; path via `HARMOS_ZK_PARAMS_DIR`.
+7. 2FA: FIDO2 hardware keys primary; RFC 6238 TOTP fallback; password manager 1Password.
 8. Commits carry human authorship only.
+9. Unset `HARMOS_KEY_CLASS`: fail in production only; DEV default elsewhere.
 
-Open founder input (blocking, not questions to re-ask):
-- The CODEOWNERS governance handle (A6).
-- The November backup key, supplied out of band (A4).
-- Unset-variable rule for `HARMOS_KEY_CLASS` (B3/B4). Recommendation: fail in production only; DEV default elsewhere.
+Founder inputs outstanding: governance handle (3.25); November backup key (3.2), supplied out of band.
 
-## 6. Known risks at close
-1. **Live database at 0015 with split columns dropped (incident M1).** One row's split values are not in the repo. Recovery depends on A4.
-2. **Conduit view-change votes unsigned on the live route (B1).** Highest-priority open defect. Consensus can be disrupted by forged view changes until B1 ships.
-3. **Validator chain not yet wired.** Conduit has no runtime key registry.
-4. **14 legacy receipts have unknown origin (B6).** They are labelled NONE and do not verify as ML-DSA-87.
-5. **Ask rows do not store their profile.** The verifier pins it in code.
-6. **Stamp and conclave endpoints return 503.** Intentional until a verifier is qualified.
+## 7. Known risks at close
+1. Live DB at 0015 with one row's split values lost (M1). Recovery depends on 3.2.
+2. Conduit view-change votes unsigned on the live route (X1, P0).
+3. Validator chain not wired; Conduit has no runtime key registry (X2).
+4. 14 legacy receipts have unknown origin; labelled NONE; do not verify as ML-DSA-87 (X6).
+5. Ask rows do not store their profile; verifier pins it in code (X7).
+6. Stamp and conclave return 503 by design (X15).
+7. Migration 0016 is written and tested but not applied.
 
-## 7. How to resume (any machine)
+## 8. How to resume (any machine)
 ```bash
 cd "<repo root>"
-git status --short && git log --oneline -5 && git branch
+git status --short && git log --oneline -5 && git branch          # expect main at f410df2 or later
 cd harmos-backend
-set -a; . ~/.config/harmos/pqc.env; set +a      # sourced, never printed
+set -a; . ~/.config/harmos/pqc.env; set +a                         # sourced, never printed
 USE_SQLITE=true SQLITE_PATH=/tmp/resume_probe.db ALLOW_PLAN_SELF_SELECT=1 \
-  .venv/bin/python -I -m pytest tests/ -q -p no:warnings -p no:cacheprovider | tail -1
-# expect: 1792 passed, 3 skipped
-cd ../packages/.. && harmos-backend/.venv/bin/python -I -m pytest packages/crypto_core/tests -q -p no:warnings -p no:cacheprovider | tail -1   # expect 5 passed
-cd harmos-presenter && .venv/bin/python -I battery/prove_tts.py | tail -1    # expect 17/17
-python3 -c "import sqlite3;c=sqlite3.connect('file:../harmos.db?mode=ro',uri=True);print(c.execute('select version_num from alembic_version').fetchone())"
-# expect 0015_retire_revenue_split (do not change without the founder's go-ahead)
+  .venv/bin/python -I -m pytest tests/ -q -p no:warnings -p no:cacheprovider | tail -1   # expect 1792 passed, 3 skipped
+cd .. && harmos-backend/.venv/bin/python -I -m pytest packages/crypto_core/tests -q -p no:warnings -p no:cacheprovider | tail -1   # expect 5 passed
+cd harmos-presenter && .venv/bin/python -I battery/prove_tts.py | tail -1                # expect 17/17
+cd ../harmos-frontend-v2 && npm run check | grep COMPLETED                              # expect 0 errors
+cd .. && python3 -c "import sqlite3;c=sqlite3.connect('file:harmos.db?mode=ro',uri=True);print(c.execute('select version_num from alembic_version').fetchone())"
+# expect ('0015_retire_revenue_split',) until the founder approves 3.1
 ```
-Environment variable names only: `HARMOS_PQC_PRIVATE_KEY` (signing seed, never printed), `HARMOS_ZK_PARAMS_DIR`, `HARMOS_KEY_CLASS`, `HARMOS_ALLOW_LIVE_DB`, `HARMOS_LIVE_DB_CONFIRM`, `HARMOS_ALLOW_DESTRUCTIVE`, `HARMOS_FIX_BACKUP_DIR`.
-Service: `harmos-gateway.service` (do not restart without permission).
+Environment variable names only: `HARMOS_PQC_PRIVATE_KEY` (signing seed, never printed), `HARMOS_ZK_PARAMS_DIR`,
+`HARMOS_KEY_CLASS`, `HARMOS_ALLOW_LIVE_DB`, `HARMOS_LIVE_DB_CONFIRM`, `HARMOS_ALLOW_DESTRUCTIVE`, `HARMOS_FIX_BACKUP_DIR`.
+Service: `harmos-gateway.service`. Do not restart without permission.
 
-## 8. Close-out
-- Work is committed on `main` (`2140064` and earlier, see section 4).
-- Nothing is pushed. Remote branches are unchanged.
-- The live database is unchanged since the incident snapshot.
-- Remaining work is listed in section 4 with owners.
+## 9. Commit trail (newest first)
+`f410df2` canonical resume pointer · `2118c6e` roadmap · `2140064` live-DB guard · `7087a07` open items ·
+`6ae5bed` phase record · `41a74b7` migration 0016 · `bc9fd06` validator chain and DEV gate · `a79078b` cross-verification ·
+`34b59c0` architecture and legacy manifest · `04f2d70` ZK parameters · `e76ad76` vk.pub and key scan · `1505ed5` registry ·
+`8d8f6f5` frozen core fail-closed · `fed9af1` Ask verifier · `25053da` Conduit signing · `6ead833` canonical resume ·
+`ef2d12c` image deletion · `5ae5e97` backup generator
+
+## 10. Close-out
+- Committed on `main`. Nothing pushed. Remote branches unchanged.
+- Live database unchanged since the incident snapshot.
+- No new code is started. Next work starts at Wave 1 after founder review.
