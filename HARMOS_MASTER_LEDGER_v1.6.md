@@ -4797,3 +4797,16 @@ Q3. REMOVED. harmos-frontend-qdeck/ removed from the working tree (commit 5204b8
 Q4. CHECK. harmos-frontend-v2: 214 files, 0 errors, 0 warnings.
 Q5. OPEN. The 117 differing files exist only in history and the snapshot. Reconciling them is still a per-file
     decision. The worklist lists them.
+
+================================================================================
+APPENDIX R — ANIMATION LINES MOVED INTO THE LIVE FRONTEND (2026-11-16, ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+R1. MOVED. 9 CSS animation and graphics rules from Q-DECK added to components/BootSequence.svelte
+    (log cursor and line animations, progress fill, sheen and ring rules for the lock screen).
+    Inserted at the matching position. No local line removed.
+R2. NOT MOVED. 221 Q-DECK animation lines where the live file already has a rule in the same place.
+    Moving them means replacing the live rule with the Q-DECK rule. Your version is kept until a
+    replacement is approved for each file (list: FRONTEND_RECONCILIATION_WORKLIST, deep check section).
+R3. CHECK. Live frontend: 214 files, 0 errors, 0 warnings.

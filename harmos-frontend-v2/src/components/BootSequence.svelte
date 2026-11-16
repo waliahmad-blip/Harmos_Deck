@@ -231,9 +231,12 @@
 
   /* LEFT */
   .boot-left { justify-content: space-between; }
+  .log-line { animation: log-in 0.3s ease both; }
   @keyframes log-in { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:none} }
+  .log-cursor { animation: blink 0.8s step-end infinite; color: #00e5ff; }
   @keyframes blink { 50%{opacity:0} }
 
+  .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #00e5ff, #a855f7); transition: width 0.3s; }
 
   .mseq-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 3px; flex: 1; min-height: 0; overflow-y: auto; }
   .mseq-row { display: grid; grid-template-columns: 22px 1fr auto; grid-template-areas: "g n c" "g v v"; column-gap: 8px; row-gap: 1px; align-items: center; padding: 5px 7px; border-radius: 5px; border: 1px solid rgb(var(--pal-7aa0d2) / 0.1); background: rgb(var(--pal-000000) / 0.2); animation: mseq-in 0.5s var(--ease-out) both; animation-delay: calc(var(--i) * 45ms); }
@@ -324,6 +327,12 @@
   .g-a { background: rgb(var(--pal-f59e0b)); animation: ghost-orb 5s ease-in-out 3.3s infinite; bottom: 8px; left: 50%; transform: translateX(-50%); }
   @keyframes ghost-orb { 0%,100%{opacity:0;transform:scale(0.5)} 50%{opacity:0.5;transform:scale(1.2)} }
   .eye-svg { width: 100%; height: 100%; }
+  .lg-sheen { position: absolute; top: 0; left: -100%; width: 50%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent); animation: sheen-sweep 5s ease-in-out infinite; z-index: 4; pointer-events: none; }
+  @keyframes sheen-sweep { 0%,100%{left:-100%} 50%{left:150%} }
+  .lz-sweep { position: absolute; inset: -10%; border-radius: 50%; border: 1px solid transparent; border-top-color: rgba(0,229,255,0.15); animation: sweep-rotate 4s linear infinite; pointer-events: none; }
+  @keyframes sweep-rotate { to{transform:rotate(360deg)} }
+  .lz-pulse { position: absolute; inset: -5%; border-radius: 50%; border: 1px solid rgba(0,229,255,0.06); animation: pulse-ring 3s ease-out infinite; pointer-events: none; }
+  @keyframes pulse-ring { 0%{transform:scale(0.8);opacity:1} 100%{transform:scale(1.5);opacity:0} }
   .sa { top: 20%; left: 20%; animation: spark-fly 3s ease-in-out infinite; } .sb { bottom: 20%; right: 20%; animation: spark-fly 4s ease-in-out 1s infinite; }
   @keyframes spark-fly { 0%,100%{opacity:0;transform:scale(0)} 50%{opacity:0.8;transform:scale(1.5)} }
 
