@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // EnterGate — THE ADMISSION DESK (family 1A · screen #/bazar/enter)
   // ─────────────────────────────────────────────────────────────────────
@@ -134,11 +135,11 @@
   <div class="eg-hero">
     <!-- the quote mark, desk-sized — the same glyph the chrome carries -->
     <svg class="eg-mark" viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
-      <line x1="6" y1="54" x2="58" y2="54" stroke="#f5f5f5" stroke-width="3" stroke-linecap="round"/>
-      <rect x="12" y="34" width="7" height="14" fill="#8f8f8f"/>
-      <rect x="27" y="24" width="7" height="24" fill="#c9c9c9"/>
-      <rect x="42" y="12" width="7" height="36" fill="#ffffff"/>
-      <circle class="eg-tick-core" cx="45.5" cy="12" r="3" fill="#00bb7f"/>
+      <line x1="6" y1="54" x2="58" y2="54" stroke={`${pal("f5f5f5")}`} stroke-width="3" stroke-linecap="round"/>
+      <rect x="12" y="34" width="7" height="14" fill={`${pal("8f8f8f")}`}/>
+      <rect x="27" y="24" width="7" height="24" fill={`${pal("c9c9c9")}`}/>
+      <rect x="42" y="12" width="7" height="36" fill={`${pal("ffffff")}`}/>
+      <circle class="eg-tick-core" cx="45.5" cy="12" r="3" fill={`${pal("00bb7f")}`}/>
     </svg>
     <div>
       <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span></h2>
@@ -322,7 +323,7 @@
   }
   .ring {
     width: 44px; height: 44px; border-radius: 6px;
-    background: rgba(255, 255, 255, 0.02);
+    background: rgb(var(--pal-ffffff) / 0.02);
     border: 1px solid var(--line);
     color: var(--ink); caret-color: var(--bz-gold);
     font-family: var(--font-mono); font-size: 17px; text-align: center;
@@ -348,7 +349,7 @@
   .rail.entered .ring {
     border-color: var(--seal);
     color: var(--seal);
-    background: rgba(0, 187, 127, 0.07);
+    background: rgb(var(--pal-00bb7f) / 0.07);
   }
   .ring:disabled { opacity: 0.85; }
 

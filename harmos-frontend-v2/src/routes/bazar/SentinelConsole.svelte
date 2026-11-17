@@ -195,8 +195,8 @@
   /* ── the masks on the desktop ────────────────────────────────────── */
   .wd-masks {
     margin: 4px 0 2px; padding: 10px 12px 12px;
-    border: 1px dashed rgba(255, 255, 255, 0.09); border-radius: 10px;
-    background: rgba(255, 255, 255, 0.015);
+    border: 1px dashed rgb(var(--pal-ffffff) / 0.09); border-radius: 10px;
+    background: rgb(var(--pal-ffffff) / 0.015);
   }
   .wd-masks-caption {
     margin: 8px auto 0; max-width: 520px; text-align: center;
@@ -220,15 +220,15 @@
   .wd-pull span {
     width: 52px; height: 7px; border-radius: 4px;
     border: 1px solid var(--bz-gold-faint);
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    background: rgb(var(--pal-ffffff) / 0.05);
+    box-shadow: 0 2px 4px rgb(var(--pal-000000) / 0.5);
   }
 
   /* ── realm watch rows ────────────────────────────────────────────── */
   .wd-realms { display: flex; flex-direction: column; gap: 8px; }
   .wd-realm {
     display: flex; flex-direction: column; gap: 6px; text-align: left;
-    background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line);
+    background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
     border-radius: 9px; padding: 12px 14px; cursor: pointer;
     font-family: inherit; color: var(--ink);
     transition: border-color var(--silk-2) var(--silk-out);
@@ -238,7 +238,7 @@
   .wd-realm-flags { display: flex; gap: 6px; flex-wrap: wrap; }
   .wd-health {
     display: block; height: 3px; border-radius: 2px;
-    background: rgba(255, 255, 255, 0.06); overflow: hidden;
+    background: rgb(var(--pal-ffffff) / 0.06); overflow: hidden;
   }
   .wd-health-fill {
     display: block; height: 100%; border-radius: 2px;

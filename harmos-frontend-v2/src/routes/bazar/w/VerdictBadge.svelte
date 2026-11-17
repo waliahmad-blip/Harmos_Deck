@@ -62,19 +62,19 @@
     position: absolute; inset: 0;
     clip-path: polygon(0 10%, 10% 0, 90% 0, 100% 10%, 100% 90%, 90% 100%, 10% 100%, 0 90%);
     background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%),
-      color-mix(in srgb, var(--vc) 10%, rgba(10, 12, 16, 0.9));
+      linear-gradient(160deg, rgb(var(--pal-ffffff) / 0.06), transparent 40%),
+      color-mix(in srgb, var(--vc) 10%, rgb(var(--pal-0a0c10) / 0.9));
     display: flex; align-items: center; justify-content: center;
     /* flat at rest: inset shadow only — the press has not yet come down */
-    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    box-shadow: inset 0 2px 8px rgb(var(--pal-000000) / 0.6);
     transition: box-shadow var(--silk-3, 560ms) var(--silk-out, ease-out);
   }
   /* after the press: the face stands RAISED — outset shadow arrives */
   .emb.stamp .emb-blank {
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 3px 0 color-mix(in srgb, var(--vc) 40%, rgba(0, 0, 0, 0.7)),
-      0 8px 22px rgba(0, 0, 0, 0.55);
+      inset 0 1px 0 rgb(var(--pal-ffffff) / 0.08),
+      0 3px 0 color-mix(in srgb, var(--vc) 40%, rgb(var(--pal-000000) / 0.7)),
+      0 8px 22px rgb(var(--pal-000000) / 0.55);
     animation: emb-settle var(--silk-2, 320ms) var(--silk-spring, ease) both;
   }
   /* the press settle: one small overshoot, never twice */
@@ -102,7 +102,7 @@
     font-size: calc(var(--vs) * 0.36); font-weight: 600;
     color: var(--vc); line-height: 1;
     /* incised at rest; the color deepens, never a glow halo */
-    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
+    text-shadow: 0 1px 0 rgb(var(--pal-000000) / 0.65);
   }
   .emb-num.dim { color: var(--dim); }
   .emb-label {

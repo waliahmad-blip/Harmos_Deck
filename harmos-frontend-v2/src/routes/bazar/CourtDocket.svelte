@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // CourtDocket → THE DOCKET BOARD (screen 4.3A · #/bazar/court)
   // ─────────────────────────────────────────────────────────────────────
@@ -171,7 +172,7 @@
               <button class="db-placard" data-nav onclick={() => go(`/bazar/dispute/${r.dispute_id}`)}>
                 <span class="db-peg" aria-hidden="true"></span>
                 <span class="db-placard-state bz-state-chip"
-                      style="color:{row.id === 'hearing' ? '#3080ff' : row.id === 'appealed' ? 'var(--amber)' : 'var(--seal)'}">
+                      style="color:{row.id === 'hearing' ? pal("3080ff") : row.id === 'appealed' ? 'var(--amber)' : 'var(--seal)'}">
                   {String(r.status ?? "open").toUpperCase()}
                 </span>
                 <span class="db-title">{r.title ?? `Dispute ${r.dispute_id.slice(0, 8)}`}</span>
@@ -217,14 +218,14 @@
 </section>
 
 <style>
-  .db-panel { border-color: rgba(48, 128, 255, 0.18); }
+  .db-panel { border-color: rgb(var(--pal-3080ff) / 0.18); }
 
   /* ── the dispute flow line — stations as mini placards on pegs ─────── */
   .db-flow {
     display: flex; align-items: flex-start; gap: 6px;
     margin: 6px 0 18px; padding: 16px 12px 14px;
-    border: 1px dashed rgba(48, 128, 255, 0.22); border-radius: 10px;
-    background: rgba(255, 255, 255, 0.015);
+    border: 1px dashed rgb(var(--pal-3080ff) / 0.22); border-radius: 10px;
+    background: rgb(var(--pal-ffffff) / 0.015);
     overflow-x: auto;
   }
   .db-station { flex: 1 0 108px; min-width: 108px; text-align: center; }
@@ -233,7 +234,7 @@
     width: 36px; height: 30px; margin: 0 auto 8px;
     border: 1.5px solid var(--dim); border-radius: 3px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 255, 255, 0.02); opacity: 0.9;
+    background: rgb(var(--pal-ffffff) / 0.02); opacity: 0.9;
   }
   .db-mini-alert { border-color: var(--alert); }
   .db-mini-seal { border-color: var(--seal); }
@@ -247,23 +248,23 @@
   .db-peg {
     position: absolute; top: -5px; left: 50%; margin-left: -3px;
     width: 6px; height: 6px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #7ab2ff, #3080ff 60%, #1a4fa8);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    background: radial-gradient(circle at 35% 30%, rgb(var(--pal-7ab2ff)), rgb(var(--pal-3080ff)) 60%, rgb(var(--pal-1a4fa8)));
+    box-shadow: 0 1px 3px rgb(var(--pal-000000) / 0.7);
   }
 
   /* ── the peg rows ──────────────────────────────────────────────────── */
   .db-pegrow { margin-top: 18px; }
   .db-pegrow-label {
-    font-size: 9px; letter-spacing: 2.4px; color: #3080ff;
+    font-size: 9px; letter-spacing: 2.4px; color: rgb(var(--pal-3080ff));
     padding-bottom: 6px; margin-bottom: 10px;
-    border-bottom: 1px solid rgba(48, 128, 255, 0.25);
+    border-bottom: 1px solid rgb(var(--pal-3080ff) / 0.25);
   }
   .db-barepegs {
     display: flex; align-items: center; gap: 26px; padding: 8px 4px 2px;
   }
   .db-peg-lg {
     width: 8px; height: 8px; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #7ab2ff, #3080ff 60%, #1a4fa8);
+    background: radial-gradient(circle at 35% 30%, rgb(var(--pal-7ab2ff)), rgb(var(--pal-3080ff)) 60%, rgb(var(--pal-1a4fa8)));
     opacity: 0.4;
   }
   .db-bare-note { font-size: 10px; letter-spacing: 1px; color: var(--dim); }
@@ -275,23 +276,23 @@
     position: relative;
     display: flex; flex-direction: column; gap: 7px; text-align: left;
     font-family: inherit; color: var(--ink); cursor: pointer;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    background: linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.03), rgb(var(--pal-ffffff) / 0.01));
     border: 1px solid var(--line); border-radius: 4px;
     padding: 14px 14px 12px;
-    box-shadow: var(--bz-shadow-1, 0 2px 14px rgba(0, 0, 0, 0.35));
+    box-shadow: var(--bz-shadow-1, 0 2px 14px rgb(var(--pal-000000) / 0.35));
     transition: transform var(--silk-2) var(--silk-out),
                 border-color var(--silk-1) var(--silk-out),
                 box-shadow var(--silk-2) var(--silk-out);
   }
   .db-placard:hover {
     transform: translateY(-5px);          /* lifted off its peg */
-    border-color: rgba(48, 128, 255, 0.5);
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    border-color: rgb(var(--pal-3080ff) / 0.5);
+    box-shadow: 0 10px 26px rgb(var(--pal-000000) / 0.5);
   }
   .db-title { font-size: 12.5px; font-weight: 500; }
   .db-kind { font-size: 9px; letter-spacing: 1.4px; color: var(--dim); }
   .db-placard-foot { display: flex; justify-content: space-between; align-items: baseline; }
-  .db-price { font-size: 12px; color: var(--bz-gold-ink, #e8e8e8); font-weight: 600; }
+  .db-price { font-size: 12px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); font-weight: 600; }
   .db-when { font-size: 10px; color: var(--dim); }
 
   /* ── the ruling anatomy ────────────────────────────────────────────── */
@@ -300,7 +301,7 @@
     gap: 18px; align-items: start; margin-top: 10px;
   }
   .db-anatomy-notes { display: flex; flex-direction: column; gap: 12px; }
-  .db-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: #3080ff; margin-bottom: 4px; }
+  .db-note b { display: block; font-size: 9.5px; letter-spacing: 2px; color: rgb(var(--pal-3080ff)); margin-bottom: 4px; }
   .db-note p { margin: 0; font-size: 11px; color: var(--dim); line-height: 1.6; }
   @media (max-width: 860px) { .db-anatomy { grid-template-columns: 1fr; } }
 
