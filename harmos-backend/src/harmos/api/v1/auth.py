@@ -446,9 +446,12 @@ async def login(body: Union[OperatorLoginRequest, LoginRequest], request: Reques
 # ==============================================================================
 
 @router.post("/auth/refresh")
-async def refresh_token(request: Request, body: Optional[RefreshTokenRequest] = None, tenant: dict = Depends(get_current_tenant)) -> Dict[str, Any]:
+async def refresh_token(request: Request, body: Optional[RefreshTokenRequest] = None) -> Dict[str, Any]:
     """
-    Issues a new access token using a valid refresh token with Token Rotation and Replay Protection.
+    Issues a new token pair from a valid refresh token — Token Rotation with
+    Replay Protection. The refresh token IS the credential here: requiring a
+    live access token would make expiry unrecoverable, and minting tokens
+    from ambient session auth would bypass rotation. Both paths are gone.
     """
     token_str = body.refresh_token if body else None
     if not token_str:
@@ -457,11 +460,6 @@ async def refresh_token(request: Request, body: Optional[RefreshTokenRequest] = 
             token_str = auth[7:].strip()
 
     if not token_str:
-        if tenant and tenant.get("tenant_id") and tenant.get("tenant_id") != "anonymous":
-            return {
-                "access_token": create_access_token(tenant["tenant_id"], tenant.get("role", "Operator Tier"), tenant.get("plan", "free")),
-                "token_type": "bearer",
-            }
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Missing refresh token.")
 
     try:

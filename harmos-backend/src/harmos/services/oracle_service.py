@@ -24,6 +24,7 @@ import heapq
 import json
 import logging
 import math
+import os
 import re
 import secrets
 import time
@@ -33,6 +34,20 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 from harmos.lib.merkle import MerkleTree, PQCSigner
 
 logger = logging.getLogger("harmos.oracle")
+
+
+class _LazySigner:
+    """Resolves the one real signer on first use; import never needs a key."""
+
+    __slots__ = ("_signer",)
+
+    def __init__(self) -> None:
+        self._signer = None
+
+    def resolve(self) -> PQCSigner:
+        if self._signer is None:
+            self._signer = PQCSigner()
+        return self._signer
 
 
 # ==============================================================================
@@ -1481,7 +1496,7 @@ class OraclePipeline:
         self.rag = _LazySemanticIndex()
         self.reasoning = DeepReasoningEngine(self.kg, self.rag, self.epistemic)
         self.cache = OracleCache(maxsize=4096, default_ttl_sec=300.0)
-        self.signer = PQCSigner()
+        self._signing = _LazySigner()
         self._seed_foundational_knowledge()
 
     def _seed_foundational_knowledge(self) -> None:
@@ -1602,7 +1617,7 @@ class OraclePipeline:
         }, sort_keys=True).encode("utf-8")
 
         leaf_hash = hashlib.sha512(payload_to_sign).hexdigest()
-        pqc_sig = self.signer.sign(payload_to_sign)
+        pqc_sig = self._signing.resolve().sign(payload_to_sign)
 
         synod_recommended = (routing.tier >= 3) or (manifold.contradiction_index > 0.40)
 
@@ -1618,7 +1633,7 @@ class OraclePipeline:
             synod_proposal_recommended=synod_recommended,
             merkle_leaf_hash=leaf_hash,
             pqc_signature=pqc_sig,
-            pqc_public_key=self.signer.public_key_hex,
+            pqc_public_key=self._signing.resolve().public_key_hex,
             latency_ms=latency_ms,
         )
 
@@ -1644,7 +1659,7 @@ class OraclePipeline:
             "knowledge_graph_node_count": len(self.kg.nodes),
             "rag_document_count": self.rag.count(),
             "pqc_signer_algorithm": "NIST FIPS 204 ML-DSA-87",
-            "pqc_public_key_fingerprint": self.signer.public_key_hex[:24] + "...",
+            "pqc_public_key_fingerprint": (self._signing.resolve().public_key_hex[:24] + "...") if os.environ.get("HARMOS_PQC_PRIVATE_KEY", "").strip() else "KEY_NOT_CONFIGURED",
         }
 
 

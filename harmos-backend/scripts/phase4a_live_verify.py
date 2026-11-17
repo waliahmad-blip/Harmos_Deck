@@ -16,10 +16,11 @@ import asyncio
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 os.environ.setdefault("USE_SQLITE", "1")
 os.environ.setdefault("SQLITE_PATH", "/tmp/harmos_phase4a_test.db")
+os.environ.setdefault("ALLOW_PLAN_SELF_SELECT", "1")  # dev drill: legacy plan self-select
 
 from httpx import ASGITransport, AsyncClient
 
@@ -114,7 +115,7 @@ async def main() -> int:
         check("/me reports plan", me.get("plan") == "team")
         check("/me reports mfa disabled", me.get("mfa_enabled") is False)
 
-        r = await c.post("/v1/auth/login", json={"email": ADMIN_EMAIL, "password": "HarmosSecure2026!"})
+        r = await c.post("/v1/auth/login", json={"email": ADMIN_EMAIL, "password": os.environ["HARMOS_TEST_ADMIN_PASSWORD"]})
         check("admin login → 200", r.status_code == 200, r.text[:200])
         admin_tok = r.json()
         check("admin plan is sovereign", admin_tok.get("plan") == "sovereign")
@@ -276,7 +277,7 @@ async def main() -> int:
         r = await c.post("/v1/auth/login",
                          json={"email": USER1["email"], "password": "N3w!Str0nger#Passw0rd99"})
         check("login works after restart (password from DB)", r.status_code == 200, r.text[:200])
-        r = await c.post("/v1/auth/login", json={"email": ADMIN_EMAIL, "password": "HarmosSecure2026!"})
+        r = await c.post("/v1/auth/login", json={"email": ADMIN_EMAIL, "password": os.environ["HARMOS_TEST_ADMIN_PASSWORD"]})
         check("admin login works after restart", r.status_code == 200, r.text[:200])
         check("revoked session stays revoked after restart",
               all(s.is_revoked for s in identity_store.sessions.values()

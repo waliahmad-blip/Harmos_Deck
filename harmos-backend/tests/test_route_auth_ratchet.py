@@ -7,7 +7,7 @@ from harmos.default_deny import PUBLIC_ROUTES
 from harmos.main import app
 
 REVIEWED_PUBLIC = {
-    ("POST", "/auth/login"), ("POST", "/auth/founder-login"), ("POST", "/auth/operator-login"),
+    ("POST", "/auth/login"), ("POST", "/auth/refresh"), ("POST", "/auth/founder-login"), ("POST", "/auth/operator-login"),
     ("POST", "/auth/register"), ("POST", "/auth/mfa/recovery"),
     ("POST", "/auth/password-reset/request"), ("POST", "/auth/password-reset/confirm"),
     ("POST", "/billing/webhook/stripe"), ("POST", "/ask/check-answer"), ("POST", "/ask/telemetry"),

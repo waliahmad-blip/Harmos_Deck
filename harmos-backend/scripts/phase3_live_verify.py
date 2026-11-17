@@ -15,7 +15,7 @@ import asyncio
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "src"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 os.environ.setdefault("USE_SQLITE", "1")
 os.environ.setdefault("SQLITE_PATH", "/tmp/harmos_phase3_test.db")
