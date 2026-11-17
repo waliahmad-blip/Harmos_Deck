@@ -36,6 +36,7 @@ from harmos.schemas.conduit import (
     SyncMeshDeltasRequest,
 )
 from harmos.services.conduit_service import (
+    BFTViewChangeVote,
     BFTVote,
     CRDTOpType,
     CRDTOperation,
@@ -176,6 +177,10 @@ class BFTRecordDetailResponse(BaseModel):
 
 class BFTViewChangeRequest(BaseModel):
     target_view: int = Field(..., ge=1)
+    voter_id: str = Field(..., min_length=1, description="Voting validator identity")
+    epoch: int = Field(..., ge=0, description="Chronicle epoch bound into the signature")
+    signature: str = Field(..., min_length=9254, max_length=9254,
+                           description="ML-DSA-87 hex signature, 4627 bytes")
     reason: str = Field("LEADER_TIMEOUT", description="View change justification")
 
 
@@ -825,12 +830,29 @@ async def get_bft_record_detail(proposal_id: str):
     summary="Trigger View Change Protocol and Leader Rotation",
 )
 async def trigger_view_change(body: BFTViewChangeRequest):
-    """Triggers or records a view-change vote to rotate the primary consensus leader."""
+    """Records a signed view-change vote. Rejects unauthenticated or replayed votes."""
     engine = conduit_pipeline.bft_engine
-    quorum_met = engine.receive_view_change_vote(target_view=body.target_view, voter_id=engine.local_node_id)
+    vote = BFTViewChangeVote(
+        target_view=body.target_view,
+        voter_id=body.voter_id,
+        epoch=body.epoch,
+        signature=body.signature,
+        reason=body.reason,
+    )
+    accepted = engine.receive_view_change_vote(vote)
     votes_count = len(engine.view_change_votes.get(body.target_view, set()))
 
-    _record_conduit_audit("VIEW_CHANGE_TRIGGERED", str(body.target_view), f"Reason: {body.reason}")
+    if not accepted:
+        _record_conduit_audit("VIEW_CHANGE_REJECTED", str(body.target_view),
+                              f"Voter: {body.voter_id}")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="View-change vote rejected: signature, epoch, view or replay check failed",
+        )
+
+    quorum_met = engine.current_view == body.target_view
+    _record_conduit_audit("VIEW_CHANGE_ACCEPTED", str(body.target_view),
+                          f"Voter: {body.voter_id}; Reason: {body.reason}")
 
     return BFTViewChangeResponse(
         success=True,

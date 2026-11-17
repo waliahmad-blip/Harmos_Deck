@@ -209,7 +209,7 @@ class DebateTranscript:
             "rounds_count": len(self.rounds),
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        self.transcript_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        self.transcript_digest = hashlib.sha512(canonical.encode("utf-8")).hexdigest()
         return self.transcript_digest
 
     def to_dict(self) -> Dict[str, Any]:
@@ -356,7 +356,7 @@ class SynodTranscript:
             "role": self.operator_role,
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha512(canonical.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -1875,7 +1875,7 @@ class SynodPipeline:
             "timestamp": ts_now,
         }
         canonical_leaf = canonical_json_dumps(raw_leaf_data)
-        merkle_leaf_hash = hashlib.sha256(canonical_leaf.encode("utf-8")).hexdigest()
+        merkle_leaf_hash = hashlib.sha512(canonical_leaf.encode("utf-8")).hexdigest()
         self.merkle_tree.append(merkle_leaf_hash)
 
         # 5. NIST FIPS 204 ML-DSA-87 Attestation Signature
@@ -2042,7 +2042,7 @@ class SynodPipeline:
             "timestamp": transcript.timestamp,
         }
         canonical_leaf = canonical_json_dumps(raw_leaf_data)
-        recalculated_leaf = hashlib.sha256(canonical_leaf.encode("utf-8")).hexdigest()
+        recalculated_leaf = hashlib.sha512(canonical_leaf.encode("utf-8")).hexdigest()
 
         leaf_match = recalculated_leaf == transcript.merkle_leaf_hash
 

@@ -172,7 +172,7 @@ def _content_hash(prev_hash: str, herald_id: str, event_type: str,
     herald was TOLD; the deal chain proves what HAPPENED. Two chains, two
     truths, cross-checkable in the Explorer."""
     raw = f"{prev_hash}|{herald_id}|{event_type}|{body}|{ts:.6f}"
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    return hashlib.sha512(raw.encode("utf-8")).hexdigest()
 
 
 # ==============================================================================

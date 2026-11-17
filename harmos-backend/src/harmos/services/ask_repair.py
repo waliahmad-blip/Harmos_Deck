@@ -41,7 +41,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 from harmos.config import settings
 from harmos.models.ask import (
     AskDomain, AskRisk, ClaimSupport, FreshnessState, VerdictState,
-    sha256_hex, utc_now,
+    sha512_hex, utc_now,
 )
 from harmos.services.ask_verdict import (
     AskError, escalation_note_for, policy_for,
@@ -271,7 +271,7 @@ def template_repair(request: RepairRequest) -> RepairResult:
         next_step=next_step,
         escalation_note=escalation,
         evidence_root_bound="",
-        repair_hash=sha256_hex(corrected.encode("utf-8")),
+        repair_hash=sha512_hex(corrected.encode("utf-8")),
         created_at=utc_now(),
     )
 
@@ -450,7 +450,7 @@ def parse_model_repair(raw: str, request: RepairRequest) -> RepairResult:
         corrected_answer=body,
         next_step=next_step[:300],
         escalation_note=escalation,
-        repair_hash=sha256_hex(body.encode("utf-8")),
+        repair_hash=sha512_hex(body.encode("utf-8")),
         created_at=utc_now(),
     )
 
@@ -713,7 +713,7 @@ def repair_from_cache(payload: Dict[str, Any],
         created_at=utc_now(),
     )
     if result.repair_hash and corrected:
-        recomputed = sha256_hex(corrected.encode("utf-8"))
+        recomputed = sha512_hex(corrected.encode("utf-8"))
         if recomputed != result.repair_hash:
             return RepairResult(offered=False,
                                 refusal_reason="cache repair hash mismatch",

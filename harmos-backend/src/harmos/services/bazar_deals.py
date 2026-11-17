@@ -54,7 +54,7 @@ from harmos.models.bazar import (
     ListingStatus,
     ListingType,
     merkle_leaf,
-    sha256_hex,
+    sha512_hex,
     utc_now,
 )
 # Phase 22 — the trust vocabulary. Leaf module (models + auth session
@@ -1253,7 +1253,7 @@ class DealService:
                 realm_id=deal.realm_id,
                 sender_herald_id=sender.herald_id,
                 body=body,
-                body_sha256=sha256_hex(body.encode("utf-8")),
+                body_sha256=sha512_hex(body.encode("utf-8")),
             )
             s.add(msg)
             await s.flush()

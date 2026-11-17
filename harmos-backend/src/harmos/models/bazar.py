@@ -90,9 +90,9 @@ def new_herald_id(country_hint: str = "XX") -> str:
     return f"HLD-{parts[0]}-{parts[1]}-{country_hint.upper()[:2]}"
 
 
-def sha256_hex(data: bytes) -> str:
+def sha512_hex(data: bytes) -> str:
     """Content-address helper shared by sealing call-sites."""
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha512(data).hexdigest()
 
 
 def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str, ts: float) -> str:
@@ -103,7 +103,7 @@ def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str, ts: flo
     downstream, which is exactly the property the Synod court relies on.
     """
     material = f"{prev_hash}|{event_type}|{payload_canonical}|{ts:.6f}".encode("utf-8")
-    return sha256_hex(material)
+    return sha512_hex(material)
 
 
 # ==============================================================================
@@ -465,7 +465,7 @@ class BazarOtpCodeModel(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     phone_e164: Mapped[str] = mapped_column(String(24), index=True)
-    code_sha256: Mapped[str] = mapped_column(String(64))  # SHA-256(code|salt)
+    code_sha256: Mapped[str] = mapped_column(String(64))  # SHA-512(code|salt)
     salt: Mapped[str] = mapped_column(String(32))
 
     # ── Delivery channel bookkeeping ────────────────────────────────────
@@ -500,7 +500,7 @@ class BazarOtpCodeModel(Base):
 
     def check(self, candidate: str) -> bool:
         """Constant-shape verification: digest compare, never raw storage."""
-        digest = sha256_hex(f"{candidate}|{self.salt}".encode("utf-8"))
+        digest = sha512_hex(f"{candidate}|{self.salt}".encode("utf-8"))
         return secrets.compare_digest(digest, self.code_sha256)
 
     def to_dict(self) -> Dict[str, Any]:
@@ -639,7 +639,7 @@ class BazarListingModel(Base):
             f"{self.price:.8f}", self.currency, self.listing_type,
             ",".join(sorted(photo_hashes)),
         ])
-        return sha256_hex(canonical.encode("utf-8"))
+        return sha512_hex(canonical.encode("utf-8"))
 
     def to_dict(self, include_photos: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
         return {
@@ -917,7 +917,7 @@ class BazarDealMessageModel(Base):
     )
 
     def verify_body(self) -> bool:
-        return self.body_sha256 == sha256_hex(self.body.encode("utf-8"))
+        return self.body_sha256 == sha512_hex(self.body.encode("utf-8"))
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -1228,7 +1228,7 @@ class BazarDisputeRulingModel(Base):
             "confidence": self.confidence, "ward_votes": self.ward_votes,
             "verdict_deltas": self.verdict_deltas, "ts": self.created_at,
         }, sort_keys=True, separators=(",", ":"))
-        return sha256_hex(canonical.encode("utf-8"))
+        return sha512_hex(canonical.encode("utf-8"))
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -1467,7 +1467,7 @@ class BazarNotificationModel(Base):
         """Recompute this row's seal from its parts; True iff untampered."""
         raw = (f"{self.prev_hash}|{self.herald_id}|{self.event_type}|"
                f"{self.body}|{self.created_at:.6f}")
-        return hashlib.sha256(raw.encode("utf-8")).hexdigest() == \
+        return hashlib.sha512(raw.encode("utf-8")).hexdigest() == \
             self.content_hash
 
     def to_dict(self) -> Dict[str, Any]:
@@ -1614,5 +1614,5 @@ __all__ = [
     "ListingType", "ListingStatus", "DealState", "DisputeTier", "DisputeState",
     "PaymentMethod", "VouchStatus",
     # Helpers
-    "utc_now", "new_public_id", "new_herald_id", "sha256_hex", "merkle_leaf",
+    "utc_now", "new_public_id", "new_herald_id", "sha512_hex", "merkle_leaf",
 ]

@@ -62,7 +62,7 @@ from harmos.models.bazar import (
     MemberRole,
     RealmStatus,
     new_herald_id,
-    sha256_hex,
+    sha512_hex,
     utc_now,
 )
 
@@ -253,7 +253,7 @@ class PhoneNormalizer:
     @classmethod
     def fingerprint(cls, phone_e164: str) -> str:
         """SHA-256 of the number — privacy-preserving join key."""
-        return sha256_hex(phone_e164.encode("utf-8"))
+        return sha512_hex(phone_e164.encode("utf-8"))
 
     @classmethod
     def mask(cls, phone_e164: str) -> str:
@@ -429,7 +429,7 @@ class OtpService:
             salt = secrets.token_hex(8)
             row = BazarOtpCodeModel(
                 phone_e164=phone,
-                code_sha256=sha256_hex(f"{code}|{salt}".encode("utf-8")),
+                code_sha256=sha512_hex(f"{code}|{salt}".encode("utf-8")),
                 salt=salt,
                 channel=channel,
                 expires_at=utc_now() + OTP_TTL_SECONDS,

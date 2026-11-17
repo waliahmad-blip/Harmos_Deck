@@ -55,7 +55,7 @@ from harmos.models.bazar import (
     DisputeState,
     DisputeTier,
     ListingStatus,
-    sha256_hex,
+    sha512_hex,
     utc_now,
 )
 from harmos.services.bazar_deals import (
@@ -490,7 +490,7 @@ class TierThreeFallback:
     get the same answer — that reproducibility is the entire point.
 
     Algorithm (public, frozen):
-        1. evidence_weight = sha256_int(dispute_id | sorted leaf hashes)
+        1. evidence_weight = sha512_int(dispute_id | sorted leaf hashes)
         2. reliability     = (buyer kept_word_pct + seller kept_word_pct),
            tie-broken by sealed_deals, then by herald_id lexical order
         3. outcome         = side with higher reliability IF evidence
@@ -504,7 +504,7 @@ class TierThreeFallback:
              buyer: BazarHeraldModel, seller: BazarHeraldModel,
              evidence: List[Dict[str, Any]]) -> RuleHit:
         leaf_hashes = sorted(str(e.get("leaf_hash", "")) for e in evidence)
-        digest = hashlib.sha256(
+        digest = hashlib.sha512(
             (dispute.dispute_id + "|" + "|".join(leaf_hashes)).encode()
         ).hexdigest()
         weight_even = int(digest, 16) % 2 == 0
@@ -648,7 +648,7 @@ class CourtService:
         pilot state until Drop 4), degrade to Tier-3 ON THE RECORD."""
         dispute.tier = DisputeTier.SYNOD
         dispute.state = DisputeState.SYNOD_DELIBERATION
-        seed = sha256_hex(
+        seed = sha512_hex(
             f"{dispute.dispute_id}|{deal.chain_head}".encode())
 
         try:
@@ -927,7 +927,7 @@ class CourtService:
                          "statement": (statement or "")[:500]},
                 actor_herald_id=appellant.herald_id)
 
-            seed = sha256_hex(
+            seed = sha512_hex(
                 f"appeal|{dispute.dispute_id}|{last.ruling_hash}".encode())
             try:
                 verdict = await self.synod.deliberate(

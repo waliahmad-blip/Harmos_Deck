@@ -32,7 +32,7 @@ from urllib.parse import urlparse
 
 from harmos.config import settings
 from harmos.models.ask import (
-    FreshnessState, GradeLevel, SourceTier, new_public_id, sha256_hex,
+    FreshnessState, GradeLevel, SourceTier, new_public_id, sha512_hex,
     utc_now, evidence_merkle_root,
 )
 from harmos.services.ask_verdict import AskEvidenceError
@@ -547,7 +547,7 @@ class EvidenceRetriever:
                 tier=tier,
                 authority_score=authority,
                 snippet=snippet,
-                snippet_hash=sha256_hex(snippet.encode("utf-8")),
+                snippet_hash=sha512_hex(snippet.encode("utf-8")),
                 published_at=published,
                 retrieved_at=utc_now(),
                 freshness=freshness_for(published, domain),
@@ -707,7 +707,7 @@ async def retrieve_for_claims(retriever: "EvidenceRetriever",
             reasons.append(sub.unavailability_reason)
             continue
         for item in sub.items:
-            key = sha256_hex(item.url.encode("utf-8"))
+            key = sha512_hex(item.url.encode("utf-8"))
             if key not in merged:
                 merged[key] = item
 
@@ -769,9 +769,9 @@ def diff_bundles(old_items: List[Dict[str, Any]],
     if new_root == old_root:
         return EvidenceDiff(changed=False, note="evidence root unchanged")
 
-    old_by_hash = {sha256_hex((o.get("url") or "").encode("utf-8")): o
+    old_by_hash = {sha512_hex((o.get("url") or "").encode("utf-8")): o
                    for o in old_items if o.get("url")}
-    new_by_hash = {sha256_hex(i.url.encode("utf-8")): i
+    new_by_hash = {sha512_hex(i.url.encode("utf-8")): i
                    for i in new_bundle.items}
 
     strong_new = [i.url for h, i in new_by_hash.items()
@@ -918,7 +918,7 @@ def items_to_rows(bundle: EvidenceBundle) -> List[Dict[str, Any]]:
             "evidence_id": item.evidence_id,
             "query_id": bundle.query_id,
             "url": item.url,
-            "url_hash": sha256_hex(item.url.encode("utf-8")),
+            "url_hash": sha512_hex(item.url.encode("utf-8")),
             "title": item.title,
             "publisher": item.publisher,
             "tier": item.tier,

@@ -122,7 +122,7 @@ class RiskRoutingDecision:
     adversarial_penalty_score: float = 0.0
     epistemic_uncertainty_score: float = 0.0
     timestamp: float = field(default_factory=time.time)
-    decision_id: str = field(default_factory=lambda: f"dec_{hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:12]}")
+    decision_id: str = field(default_factory=lambda: f"dec_{hashlib.sha512(str(time.time_ns()).encode()).hexdigest()[:12]}")
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -181,7 +181,7 @@ class KnowledgeNode:
 
     def compute_hash(self) -> str:
         data = f"{self.node_id}:{self.label}:{self.entity_type}:{self.is_ground_truth}"
-        return hashlib.sha256(data.encode("utf-8")).hexdigest()
+        return hashlib.sha512(data.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -801,7 +801,7 @@ class EpistemicCalibrationEngine:
         Separates proven ground-truth facts from probabilistic hypotheses,
         computes Shannon information entropy, contradiction index, and mirror honesty.
         """
-        query_hash = hashlib.sha256(query.encode("utf-8")).hexdigest()[:12]
+        query_hash = hashlib.sha512(query.encode("utf-8")).hexdigest()[:12]
         query_id = f"epi_{query_hash}"
 
         # 1. Segregate proven facts directly from verified ground truth
@@ -1033,7 +1033,7 @@ class AdversarialDriftScanner:
         Execute deep adversarial scan on candidate prompt text.
         Evaluates regex rules, Base64 decoders, token entropy, and CUSUM temporal drift.
         """
-        scan_id = f"scan_{hashlib.sha256(str(time.time_ns()).encode()).hexdigest()[:12]}"
+        scan_id = f"scan_{hashlib.sha512(str(time.time_ns()).encode()).hexdigest()[:12]}"
         prompt_len = len(prompt)
         all_flags: List[str] = []
 
@@ -1330,7 +1330,7 @@ class DynamicRiskRouter:
         self.total_evaluations += 1
         self.tier_distribution[tier] += 1
 
-        decision_id = f"dec_{hashlib.sha256(f'{time.time_ns()}:{tool_name}:{composite}'.encode()).hexdigest()[:12]}"
+        decision_id = f"dec_{hashlib.sha512(f'{time.time_ns()}:{tool_name}:{composite}'.encode()).hexdigest()[:12]}"
 
         return RiskRoutingDecision(
             tier=tier,
@@ -1590,7 +1590,7 @@ class OraclePipeline:
         latency_ms = (time.perf_counter() - start_t) * 1000.0
 
         # 4. Generate Merkle Leaf Hash and PQC Signature
-        reasoning_id = f"rsn_{hashlib.sha256(f'{time.time_ns()}:{query}'.encode()).hexdigest()[:12]}"
+        reasoning_id = f"rsn_{hashlib.sha512(f'{time.time_ns()}:{query}'.encode()).hexdigest()[:12]}"
         iso_timestamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
         payload_to_sign = json.dumps({
@@ -1601,7 +1601,7 @@ class OraclePipeline:
             "conclusion": conclusion,
         }, sort_keys=True).encode("utf-8")
 
-        leaf_hash = hashlib.sha256(payload_to_sign).hexdigest()
+        leaf_hash = hashlib.sha512(payload_to_sign).hexdigest()
         pqc_sig = self.signer.sign(payload_to_sign)
 
         synod_recommended = (routing.tier >= 3) or (manifold.contradiction_index > 0.40)

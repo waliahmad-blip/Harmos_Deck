@@ -355,8 +355,8 @@ def canonical_json(obj: Any) -> str:
                       ensure_ascii=True, default=str)
 
 
-def sha256_hex(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
+def sha512_hex(data: bytes) -> str:
+    return hashlib.sha512(data).hexdigest()
 
 
 def seeded_temperature(seed: str, ward_name: str) -> float:
@@ -364,7 +364,7 @@ def seeded_temperature(seed: str, ward_name: str) -> float:
     dispute + the same ward = the same temperature every time — the
     draw is auditable — while different wards run a few hundredths
     apart so eight copies of one model don't think one thought."""
-    digest = sha256_hex(f"temp|{seed}|{ward_name}".encode("utf-8"))
+    digest = sha512_hex(f"temp|{seed}|{ward_name}".encode("utf-8"))
     jitter = (int(digest[:8], 16) % 1000) / 1000.0  # 0.000 … 0.999
     offset = (jitter * 2.0 - 1.0) * TEMPERATURE_JITTER
     return round(max(0.0, min(1.0, BASE_TEMPERATURE + offset)), 3)
@@ -774,7 +774,7 @@ class BazarSynod:
       4. quorum: five decisive voices or the fog
       5. majority: most-voted outcome rules; a buyer/seller exact tie
          is a deadlock, and deadlock is fog — never a coin flip
-      6. seal the transcript: canonical JSON → sha256, stored on the
+      6. seal the transcript: canonical JSON → sha512, stored on the
          ruling row next to the votes
     """
 
@@ -814,7 +814,7 @@ class BazarSynod:
         verdict = self._tally(ballots, dispute, seed, started)
         transcript = self._transcript(
             dispute, case_file, ballots, verdict, seed)
-        verdict["transcript_hash"] = sha256_hex(
+        verdict["transcript_hash"] = sha512_hex(
             canonical_json(transcript).encode("utf-8"))
         synod_stats.last_transcript_hash = verdict["transcript_hash"]
         logger.info(
@@ -1057,6 +1057,6 @@ __all__ = [
     "synod_stats", "synod_health", "probe_uplink", "synod_enabled",
     "build_case_file", "render_case_prompt", "build_system_prompt",
     "parse_vote", "normalize_vote", "seeded_temperature",
-    "canonical_json", "sha256_hex", "quorum_size", "ward_timeout_s",
+    "canonical_json", "sha512_hex", "quorum_size", "ward_timeout_s",
     "OUTCOME_BUYER", "OUTCOME_SELLER", "OUTCOME_CANCEL", "VOTE_ABSTAIN",
 ]

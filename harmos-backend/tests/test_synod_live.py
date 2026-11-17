@@ -281,7 +281,7 @@ class TestSynodLiveDeep(unittest.TestCase):
         )
         self.assertTrue(len(t.pqc_signature) > 0)
         self.assertTrue(len(t.pqc_public_key) > 0)
-        self.assertTrue(len(t.merkle_leaf_hash) == 64)
+        self.assertTrue(len(t.merkle_leaf_hash) == 128)
 
         # Verify cryptographic integrity
         verify_res = self.pipeline.verify_transcript_integrity(t.transcript_id)

@@ -1957,7 +1957,7 @@ class AuditChannelEngine:
         """The runtime stream for a requested channel.
 
         >>> engine = AuditChannelEngine()
-        >>> engine.get_channel_state("TOOLS").genesis_hash == ChronicleCryptoEngine.double_sha256_hex(
+        >>> engine.get_channel_state("TOOLS").genesis_hash == ChronicleCryptoEngine.double_sha512_hex(
         ...     b"CHRONICLE_MLTA_LAYER4_GENESIS_SEED_TOOLS")
         True
         """

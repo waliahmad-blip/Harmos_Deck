@@ -59,7 +59,7 @@ from harmos.models.bazar import (
     ListingStatus,
     RealmStatus,
     VouchStatus,
-    sha256_hex,
+    sha512_hex,
     utc_now,
 )
 from harmos.services.bazar_deals import (
@@ -234,7 +234,7 @@ class VouchService:
                 voucher_herald_id=voucher.herald_id,
                 vouchee_herald_id=vouchee_herald_id,
                 note=(note or "").strip()[:500] or None,
-                note_sha256=(sha256_hex(note.strip().encode("utf-8"))
+                note_sha256=(sha512_hex(note.strip().encode("utf-8"))
                              if note and note.strip() else None),
                 status=VouchStatus.STAKED,
                 window_deals=VOUCH_WINDOW_DEALS,

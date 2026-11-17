@@ -103,7 +103,7 @@ from harmos.models.ask import (
     FeedbackKind, FreshnessState, GradeLevel, MetricEvent, PrivacyMode,
     QueryStatus, SourceTier, VerdictState, VerifyLevel, WatchStatus,
     answer_fingerprint, is_valid_feedback, new_public_id,
-    question_fingerprint, sha256_hex, utc_now,
+    question_fingerprint, sha512_hex, utc_now,
 )
 from harmos.services.ask_evidence import (
     EvidenceBundle, EvidenceRetriever, budget_for, get_retriever,
@@ -327,9 +327,9 @@ FINGERPRINT_HEX_LENGTH: Final[int] = 16
 # versioned tag ending in NUL; the two formulas pinned by the persisted
 # receipt format (receipt_root and the signature binding) are documented
 # at their definitions instead — changing those would orphan the ledger.
-DOMAIN_ANSWER_SEAL: Final[bytes] = b"harmos/ask/answer-seal/v1\x00"
-DOMAIN_DAILY_ROOT: Final[bytes] = b"harmos/ask/daily-root/v1\x00"
-DOMAIN_RECEIPT_HASH: Final[bytes] = b"harmos/ask/receipt-hash/v1\x00"
+DOMAIN_ANSWER_SEAL: Final[bytes] = b"harmos/ask/answer-seal/v2-sha512\x00"
+DOMAIN_DAILY_ROOT: Final[bytes] = b"harmos/ask/daily-root/v2-sha512\x00"
+DOMAIN_RECEIPT_HASH: Final[bytes] = b"harmos/ask/receipt-hash/v2-sha512\x00"
 
 SIG_CONTEXT_ANSWER_SEAL: Final[bytes] = b"harmos/ask/answer-seal/v1"
 
@@ -612,7 +612,7 @@ def decompose_claims(answer: str, domain: str, risk: str
         claims.append({
             "idx": idx,
             "text": text,
-            "text_hash": sha256_hex(text.encode("utf-8")),
+            "text_hash": sha512_hex(text.encode("utf-8")),
             "type": ctype,
             "risk": crisk,
         })
@@ -1220,7 +1220,7 @@ query_cache = QueryCacheService()
 
 def receipt_root(question_hash: str, answer_hash: str, evidence_root: str,
                  prev_hash: str) -> str:
-    """The receipt binding formula: sha256(question | answer | evidence | prev).
+    """The receipt binding formula: sha512(question | answer | evidence | prev).
 
     Pinned by the persisted format — AskReceiptModel.recompute_root mirrors
     it byte-for-byte and every sealed receipt already on disk carries a
@@ -1236,7 +1236,7 @@ def receipt_root(question_hash: str, answer_hash: str, evidence_root: str,
     ...     "aa" * 32, "bb" * 32, "dd" * 32, "")
     True
     """
-    return sha256_hex(
+    return sha512_hex(
         f"{question_hash}|{answer_hash}|{evidence_root}|{prev_hash}".encode())
 
 
@@ -1419,7 +1419,7 @@ class SignatureVerifier:
             message = self.signed_message(receipt_id, nonce, question_hash, merkle_root)
         except ValueError as exc:
             refusal = f"binding refused: {exc}"
-        digest = hashlib.sha256(message).hexdigest() if message is not None else ""
+        digest = hashlib.sha512(message).hexdigest() if message is not None else ""
         sig_format_ok = (isinstance(signature, str)
                          and len(signature) == SIGNATURE_HEX_LENGTH)
         pk_format_ok = (isinstance(public_key, str)
@@ -1630,7 +1630,7 @@ class DailyAnchorLedger:
         are a different day, and the doctest above proves it.
         """
         payload = day + "|" + "|".join(receipt_hashes)
-        return hashlib.sha256(
+        return hashlib.sha512(
             DOMAIN_DAILY_ROOT + payload.encode("utf-8")).hexdigest()
 
     async def anchor_for(self, resolved: ResolvedReceipt,
@@ -1882,7 +1882,7 @@ class AnswerSealer:
     def seal(self, card: Dict[str, Any]) -> SealedAnswer:
         """Sign the card's canonical payload with the one real signer."""
         payload = self.canonical_payload(card)
-        digest = hashlib.sha256(
+        digest = hashlib.sha512(
             DOMAIN_ANSWER_SEAL + payload.encode("utf-8")).digest()
         signer = self._signing.resolve()
         signature = signer.sign(digest, SIG_CONTEXT_ANSWER_SEAL)
@@ -1906,7 +1906,7 @@ class AnswerSealer:
         sealed = response.get("sealed_answer")
         if not isinstance(sealed, Mapping):
             return False, "the response carries no sealed answer"
-        digest = hashlib.sha256(
+        digest = hashlib.sha512(
             DOMAIN_ANSWER_SEAL + self.payload_of(response).encode("utf-8")
         ).hexdigest()
         if not secrets.compare_digest(digest, str(sealed.get("digest", ""))):
@@ -1930,11 +1930,11 @@ class AskReceiptService:
     """One sealed row per answered query — the proxy plane's receipt
     doctrine extended to verdicts. The chain:
 
-        question_hash = sha256(raw question)
-        answer_hash   = sha256(served or repaired answer)
+        question_hash = sha512(raw question)
+        answer_hash   = sha512(served or repaired answer)
         evidence_root = merkle over the query's evidence snippet hashes
-        merkle_root   = sha256(question | answer | evidence | prev_hash)
-        receipt_hash  = domain-tagged sha256(id | nonce | root | ts)
+        merkle_root   = sha512(question | answer | evidence | prev_hash)
+        receipt_hash  = domain-tagged sha512(id | nonce | root | ts)
 
     The signature binds receipt_id + nonce + manifest(question_hash) +
     root via the same PQCSigner / ExecutionReceipt pair the proxy uses —
@@ -2058,7 +2058,7 @@ class AskReceiptService:
             # receipt_hash is opaque, stored once and never recomputed, so
             # new rows carry the domain tag while existing rows keep their
             # stored values untouched — the chain links by value, not formula.
-            row.receipt_hash = sha256_hex(
+            row.receipt_hash = sha512_hex(
                 DOMAIN_RECEIPT_HASH
                 + f"{receipt_id}|{receipt.nonce}|{merkle_root}"
                   f"|{row.signed_at:.6f}".encode())

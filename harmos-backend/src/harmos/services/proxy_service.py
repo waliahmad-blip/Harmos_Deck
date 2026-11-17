@@ -74,7 +74,7 @@ from harmos.config import settings
 from harmos.core.llm import PromptFirewall, TokenCostCalculator, llm_telemetry
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt
-from harmos.models.bazar import BazarHeraldModel, sha256_hex, utc_now
+from harmos.models.bazar import BazarHeraldModel, sha512_hex, utc_now
 from harmos.models.proxy import HeraldApiKeyModel, ProxyReceiptModel
 from harmos.schemas.proxy import ChatCompletionIn
 from harmos.services.bazar_auth import _OwnedSession
@@ -199,7 +199,7 @@ class KeyService:
     MAX_KEYS_PER_HERALD = 10
 
     def hash_key(self, raw_key: str) -> str:
-        return sha256_hex(raw_key.encode("utf-8"))
+        return sha512_hex(raw_key.encode("utf-8"))
 
     async def mint(self, herald: BazarHeraldModel, label: str,
                    db: Optional[AsyncSession] = None
@@ -378,9 +378,9 @@ class ReceiptService:
         signer = self._resolve_signer()
         async with _OwnedSession(db) as (s, _):
             prev_hash = await self._chain_head(s)
-            manifest_hash = sha256_hex(_canonical_request(body).encode())
-            response_hash = sha256_hex((response_text or "").encode())
-            merkle_root = sha256_hex(
+            manifest_hash = sha512_hex(_canonical_request(body).encode())
+            response_hash = sha512_hex((response_text or "").encode())
+            merkle_root = sha512_hex(
                 f"{manifest_hash}|{response_hash}|{prev_hash}".encode())
 
             receipt_id = f"rcpt_{secrets.token_hex(12)}"
@@ -424,7 +424,7 @@ class ReceiptService:
                 response_hash=response_hash,
                 merkle_root=merkle_root,
                 prev_hash=prev_hash,
-                receipt_hash=sha256_hex(
+                receipt_hash=sha512_hex(
                     f"{receipt_id}|{receipt.nonce}|{manifest_hash}"
                     f"|{merkle_root}|{receipt.timestamp}".encode()),
                 nonce=receipt.nonce,
@@ -479,14 +479,14 @@ class ReceiptService:
                 raise ProxyNotFoundError("receipt not found")
 
             # 1. Merkle root recomputation from stored fields
-            recomputed_root = sha256_hex(
+            recomputed_root = sha512_hex(
                 f"{row.manifest_hash}|{row.response_hash}"
                 f"|{row.prev_hash}".encode())
             root_ok = secrets.compare_digest(recomputed_root,
                                              row.merkle_root)
 
             # 2. Receipt hash recomputation (row integrity)
-            recomputed_hash = sha256_hex(
+            recomputed_hash = sha512_hex(
                 f"{row.receipt_id}|{row.nonce}|{row.manifest_hash}"
                 f"|{row.merkle_root}|{row.signed_at}".encode())
             hash_ok = secrets.compare_digest(recomputed_hash,

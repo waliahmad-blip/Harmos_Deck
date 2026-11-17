@@ -87,20 +87,20 @@ def new_public_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_urlsafe(12)}"
 
 
-def sha256_hex(data: bytes) -> str:
+def sha512_hex(data: bytes) -> str:
     """Content-address helper shared by sealing call-sites."""
-    return hashlib.sha256(data).hexdigest()
+    return hashlib.sha512(data).hexdigest()
 
 
 def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str,
                 ts: float) -> str:
-    """Deterministic chain leaf: SHA-256(prev | type | payload | ts).
+    """Deterministic chain leaf: SHA-512(prev | type | payload | ts).
 
     Identical construction to the bazar deal chain — one hashing doctrine
     across planes means one verifier can audit both.
     """
     material = f"{prev_hash}|{event_type}|{payload_canonical}|{ts:.6f}".encode("utf-8")
-    return sha256_hex(material)
+    return sha512_hex(material)
 
 
 # ==============================================================================
@@ -645,7 +645,7 @@ class AskReceiptModel(Base):
     def recompute_root(self) -> str:
         """The merkle root this row SHOULD have — verify compares, never
         trusts. Any field edit breaks the recomputation."""
-        return sha256_hex(
+        return sha512_hex(
             f"{self.question_hash}|{self.answer_hash}|{self.evidence_root}"
             f"|{self.prev_hash}".encode())
 
@@ -1021,14 +1021,14 @@ def question_fingerprint(question: str) -> str:
     The receipt chain binds the exact words the user asked; normalization
     is a cache concern, never a sealing concern.
     """
-    return sha256_hex(question.strip().encode("utf-8"))
+    return sha512_hex(question.strip().encode("utf-8"))
 
 
 def answer_fingerprint(answer: str) -> str:
-    """SHA-256 of the served (or repaired) answer — the receipt's
+    """SHA-512 of the served (or repaired) answer — the receipt's
     answer_hash. Empty answers hash honestly: the empty-string digest is
     itself evidence that nothing was served."""
-    return sha256_hex((answer or "").encode("utf-8"))
+    return sha512_hex((answer or "").encode("utf-8"))
 
 
 def evidence_merkle_root(evidence_hashes: List[str]) -> str:
@@ -1041,14 +1041,14 @@ def evidence_merkle_root(evidence_hashes: List[str]) -> str:
     root.
     """
     if not evidence_hashes:
-        return sha256_hex(b"")
+        return sha512_hex(b"")
     layer = sorted(h for h in evidence_hashes if h)
     while len(layer) > 1:
         nxt: List[str] = []
         for i in range(0, len(layer), 2):
             left = layer[i]
             right = layer[i + 1] if i + 1 < len(layer) else left
-            nxt.append(sha256_hex(f"{left}|{right}".encode("utf-8")))
+            nxt.append(sha512_hex(f"{left}|{right}".encode("utf-8")))
         layer = nxt
     return layer[0]
 

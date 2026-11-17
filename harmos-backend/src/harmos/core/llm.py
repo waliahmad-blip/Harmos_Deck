@@ -218,7 +218,7 @@ class SemanticResponseCache:
     def compute_cache_key(prompt: str, role: str, model: Optional[str] = None) -> str:
         clean = " ".join(prompt.strip().lower().split())
         raw = f"{clean}:{role}:{model or 'default'}"
-        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        return hashlib.sha512(raw.encode("utf-8")).hexdigest()
 
     def get(self, cache_key: str) -> Optional[Dict[str, Any]]:
         now = time.time()
@@ -256,7 +256,7 @@ class SemanticResponseCache:
 
         entry = CachedLLMResponse(
             cache_key=cache_key,
-            prompt_hash=hashlib.sha256(prompt.encode()).hexdigest(),
+            prompt_hash=hashlib.sha512(prompt.encode()).hexdigest(),
             response_json=response_json,
             provider=provider,
             model=model,

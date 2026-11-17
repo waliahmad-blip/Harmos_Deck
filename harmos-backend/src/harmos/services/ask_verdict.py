@@ -874,8 +874,8 @@ def normalize_question(question: str) -> str:
 
 def normalized_hash(question: str) -> str:
     """The cache key: SHA-256 over the canonical form."""
-    from harmos.models.ask import sha256_hex  # local: no import cycle
-    return sha256_hex(normalize_question(question).encode("utf-8"))
+    from harmos.models.ask import sha512_hex  # local: no import cycle
+    return sha512_hex(normalize_question(question).encode("utf-8"))
 
 
 # ==============================================================================

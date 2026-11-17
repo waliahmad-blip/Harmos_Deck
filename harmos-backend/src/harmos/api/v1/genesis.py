@@ -87,7 +87,7 @@ class WASIExportDefinition:
 class WASMModuleManifest:
     module_id: str
     agent_id: str
-    bytecode_sha256: str
+    bytecode_sha512: str
     bytecode_size_bytes: int
     magic_header_valid: bool
     version: int
@@ -312,8 +312,8 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
     if not header_valid and not settings.DEBUG:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=msg)
 
-    bytecode_sha256 = hashlib.sha256(bytecode).hexdigest()
-    module_id = f"wasm_{bytecode_sha256[:16]}"
+    bytecode_sha512 = hashlib.sha512(bytecode).hexdigest()
+    module_id = f"wasm_{bytecode_sha512[:16]}"
 
     eval_spec = WASMBytecodeValidator.evaluate_sandbox_request(
         agent_id=body.agent_id,
@@ -331,15 +331,15 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
     # Domain-separated digest of the module identity; the seal over it is
     # the real ML-DSA-87 signature, stored with the public key and
     # fingerprint so anyone can verify it without trusting us.
-    module_digest = hashlib.sha256(
-        f"harmos/genesis/module/v1:{module_id}:{bytecode_sha256}:{body.agent_id}".encode("utf-8")
+    module_digest = hashlib.sha512(
+        f"harmos/genesis/module/v2-sha512:{module_id}:{bytecode_sha512}:{body.agent_id}".encode("utf-8")
     ).hexdigest()
     envelope = _genesis_signer().sign_payload(module_digest)
 
     manifest = WASMModuleManifest(
         module_id=module_id,
         agent_id=body.agent_id,
-        bytecode_sha256=bytecode_sha256,
+        bytecode_sha512=bytecode_sha512,
         bytecode_size_bytes=len(bytecode),
         magic_header_valid=header_valid,
         version=version if header_valid else 1,
@@ -359,15 +359,15 @@ async def deploy_wasm_module(body: DeployWASMModuleRequest, tenant: dict = Depen
     BYTECODE_STORE_DB[module_id] = bytecode
 
     logger.info(
-        "[GENESIS_DEPLOY] Agent '%s' deployed WASM module '%s' (%d bytes, SHA256: %s)",
-        body.agent_id, module_id, len(bytecode), bytecode_sha256[:12]
+        "[GENESIS_DEPLOY] Agent '%s' deployed WASM module '%s' (%d bytes, SHA512: %s)",
+        body.agent_id, module_id, len(bytecode), bytecode_sha512[:12]
     )
 
     return {
         "status": "DEPLOYED",
         "module_id": module_id,
         "agent_id": body.agent_id,
-        "bytecode_sha256": bytecode_sha256,
+        "bytecode_sha512": bytecode_sha512,
         "bytecode_size_bytes": len(bytecode),
         "allocated_memory_pages": eval_spec["allocated_memory_pages"],
         "pqc_attestation_signature": envelope["signature"],
@@ -654,7 +654,7 @@ class GenesisAttestationProof:
     attestation_id: str
     module_id: str
     agent_id: str
-    bytecode_sha256: str
+    bytecode_sha512: str
     enclave_id: str
     runtime_nonce: str
     chronicle_leaf_hash: str
@@ -680,11 +680,11 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest) -> Dict[
     attestation_id = f"gen_att_{secrets.token_hex(8)}"
     now = time.time()
 
-    # The Merkle leaf gets a domain-separated SHA-256 digest, and the seal
+    # The Merkle leaf gets a domain-separated SHA-512 digest, and the seal
     # over it is the real ML-DSA-87 signature. A SHA-3 digest of the
     # SECRET_KEY would be a private MAC, not a public proof.
-    raw_leaf = f"harmos/genesis/leaf/v1:{attestation_id}:{manifest.bytecode_sha256}:{body.enclave_id}:{nonce}:{now}"
-    leaf_hash = hashlib.sha256(raw_leaf.encode("utf-8")).hexdigest()
+    raw_leaf = f"harmos/genesis/leaf/v2-sha512:{attestation_id}:{manifest.bytecode_sha512}:{body.enclave_id}:{nonce}:{now}"
+    leaf_hash = hashlib.sha512(raw_leaf.encode("utf-8")).hexdigest()
 
     envelope = _genesis_signer().sign_payload(leaf_hash)
 
@@ -692,7 +692,7 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest) -> Dict[
         attestation_id=attestation_id,
         module_id=body.module_id,
         agent_id=manifest.agent_id,
-        bytecode_sha256=manifest.bytecode_sha256,
+        bytecode_sha512=manifest.bytecode_sha512,
         enclave_id=body.enclave_id,
         runtime_nonce=nonce,
         chronicle_leaf_hash=leaf_hash,
@@ -814,7 +814,7 @@ async def compile_policy_to_wasm(body: PolicyRuleCompileRequest, tenant: dict = 
     """
     # Deterministic synthetic WASM bytecode containing policy logic
     raw_policy_json = body.model_dump_json()
-    policy_hash = hashlib.sha256(raw_policy_json.encode()).hexdigest()
+    policy_hash = hashlib.sha512(raw_policy_json.encode()).hexdigest()
 
     # Prepend valid WASM magic bytes + version header
     wasm_header = b"\x00asm\x01\x00\x00\x00"
@@ -833,7 +833,7 @@ async def compile_policy_to_wasm(body: PolicyRuleCompileRequest, tenant: dict = 
         "policy_id": body.rule_id,
         "target_domain": body.target_domain,
         "bytecode_size_bytes": len(synthetic_wasm),
-        "bytecode_sha256": hashlib.sha256(synthetic_wasm).hexdigest(),
+        "bytecode_sha512": hashlib.sha512(synthetic_wasm).hexdigest(),
         "wasm_bytecode_b64": b64_wasm,
         "estimated_execution_latency_us": 42.5,
     }
@@ -935,7 +935,7 @@ async def verify_hardware_enclave_quote(body: EnclaveQuoteVerifyRequest) -> Dict
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Base64 quote format.")
 
     quote_valid = len(raw_quote) >= 16
-    computed_digest = hashlib.sha256(raw_quote).hexdigest()
+    computed_digest = hashlib.sha512(raw_quote).hexdigest()
 
     result = EnclaveVerificationResult(
         is_valid=quote_valid,

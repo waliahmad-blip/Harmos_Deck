@@ -95,7 +95,7 @@ class ReceiptExportResponse(BaseModel):
     receipt_id: str
     export_format: str
     certificate_armored: str
-    sha256_digest: str
+    sha512_digest: str
     created_at: str
     signer_public_key: str
 
@@ -566,7 +566,7 @@ async def export_receipt_certificate(
         )
 
     serialized = json.dumps(rcpt_dict, sort_keys=True, separators=(",", ":"))
-    sha256_digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    sha512_digest = hashlib.sha512(serialized.encode("utf-8")).hexdigest()
 
     if format == "pem":
         armored = _format_pem_certificate(rcpt_dict)
@@ -574,7 +574,7 @@ async def export_receipt_certificate(
         armored = json.dumps({
             "@context": "https://schema.harmos.ai/v1/attestation.jsonld",
             "type": "CryptographicExecutionReceipt",
-            "digest": sha256_digest,
+            "digest": sha512_digest,
             "receipt": rcpt_dict,
         }, indent=2)
     else:
@@ -584,7 +584,7 @@ async def export_receipt_certificate(
         receipt_id=receipt_id,
         export_format=format,
         certificate_armored=armored,
-        sha256_digest=sha256_digest,
+        sha512_digest=sha512_digest,
         created_at=rcpt_dict.get("timestamp", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
         signer_public_key=conclave_pipeline.signer.public_key_hex,
     )
@@ -920,7 +920,7 @@ async def create_custom_policy(
     db: AsyncSession = Depends(get_db),
 ):
     """Registers an enterprise sovereign policy invariant into the runtime compliance engine."""
-    policy_id = f"POL-{hashlib.sha256((body.domain + body.rule_name).encode()).hexdigest()[:8].upper()}"
+    policy_id = f"POL-{hashlib.sha512((body.domain + body.rule_name).encode()).hexdigest()[:8].upper()}"
 
     policy_record = {
         "policy_id": policy_id,
@@ -993,7 +993,7 @@ async def simulate_policy_impact(
     rec = "SAFE_TO_ENACT" if halts <= (evaluated * 0.2) else "HIGH_DISRUPTION_RISK"
 
     return PolicySimulationResponse(
-        candidate_rule_id=f"SIM-{hashlib.sha256(candidate.rule_name.encode()).hexdigest()[:6].upper()}",
+        candidate_rule_id=f"SIM-{hashlib.sha512(candidate.rule_name.encode()).hexdigest()[:6].upper()}",
         sample_size=evaluated,
         simulated_approvals=approvals,
         simulated_halts=halts,
@@ -1190,7 +1190,7 @@ async def get_receipt_forensics(receipt_id: str):
     trace = entry["trace"]
 
     raw_str = json.dumps(trace, sort_keys=True)
-    digest = hashlib.sha256(raw_str.encode("utf-8")).hexdigest()
+    digest = hashlib.sha512(raw_str.encode("utf-8")).hexdigest()
 
     return ForensicTraceResponse(
         receipt_id=receipt_id,

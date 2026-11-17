@@ -149,7 +149,7 @@ class DRBGStatusResponse(BaseModel):
 
 
 class PQCSignRequest(BaseModel):
-    payload_hash_hex: str = Field(..., description="SHA-256 or SHA-512 payload hash to sign")
+    payload_hash_hex: str = Field(..., description="SHA-512 payload hash to sign (128 hex chars)")
 
 
 class PQCSignResponse(BaseModel):
@@ -404,7 +404,7 @@ async def get_pcr_event_log(limit: int = Query(50, ge=1, le=500)) -> PCREventLog
     summary="Simulate PCR Hash Replay from Genesis to Prove Zero Measurement Tampering",
 )
 async def verify_pcr_replay(body: PCRReplayVerifyRequest) -> PCRReplayVerifyResponse:
-    """Recomputes SHA-256 extensions sequentially from genesis reset digest to prove linear integrity."""
+    """Recomputes SHA-512 extensions sequentially from genesis reset digest to prove linear integrity."""
     tpm = citadel_pipeline.vault.tpm
     matched = tpm.verify_event_log_replay(body.pcr_index)
     cur_val = tpm.read_pcr(body.pcr_index)
@@ -469,7 +469,7 @@ async def citadel_rotate_keys() -> Dict[str, Any]:
     summary="Sign Arbitrary Payload with NIST FIPS 204 ML-DSA-87",
 )
 async def pqc_sign_payload(body: PQCSignRequest) -> PQCSignResponse:
-    """Signs a 256-bit hash using the enclave's post-quantum lattice-based private key."""
+    """Signs a 512-bit hash using the enclave's post-quantum lattice-based private key."""
     signer = citadel_pipeline.vault.signer
     sig_data = signer.sign_payload(body.payload_hash_hex)
     _record_citadel_audit("PQC_SIGN", f"Signed hash: {body.payload_hash_hex[:16]}...")
@@ -567,7 +567,7 @@ async def validate_sealed_envelope(body: SealedValidationRequest) -> SealedValid
     tpm = citadel_pipeline.vault.tpm
 
     current_concat = "".join(tpm.read_pcr(idx) for idx in bound_pcrs)
-    expected_digest = hashlib.sha256(current_concat.encode("ascii")).hexdigest()
+    expected_digest = hashlib.sha512(current_concat.encode("ascii")).hexdigest()
 
     matches = (policy_hash == expected_digest)
     return SealedValidationResponse(
@@ -714,7 +714,7 @@ async def get_drbg_status() -> DRBGStatusResponse:
     """Inspects NIST SP 800-90A Hash_DRBG operational strength and reseed intervals."""
     drbg = citadel_pipeline.vault.entropy._drbg
     return DRBGStatusResponse(
-        algorithm="NIST SP 800-90A Hash_DRBG (SHA-256)",
+        algorithm="NIST SP 800-90A Hash_DRBG (SHA-512)",
         security_strength_bits=drbg.security_strength,
         reseed_counter=drbg.reseed_counter,
         reseed_interval=drbg.reseed_interval,
@@ -926,7 +926,7 @@ async def generate_pcr_snapshot(
     signer = citadel_pipeline.vault.signer
 
     snapshot_payload = f"{composite}:{n}:{time.time()}"
-    sig = signer.sign_payload(hashlib.sha256(snapshot_payload.encode()).hexdigest())
+    sig = signer.sign_payload(hashlib.sha512(snapshot_payload.encode()).hexdigest())
 
     return {
         "success": True,
@@ -947,11 +947,11 @@ async def generate_pcr_snapshot(
 async def get_pcr_composite(
     pcr_indices: Optional[str] = Query("0,1,2,7,10,14", description="Comma-separated PCR indices"),
 ) -> Dict[str, Any]:
-    """Computes a SHA-256 composite digest across the requested subset of PCR registers."""
+    """Computes a SHA-512 composite digest across the requested subset of PCR registers."""
     indices = [int(x.strip()) for x in pcr_indices.split(",") if x.strip().isdigit()]
     tpm = citadel_pipeline.vault.tpm
     concat = "".join(tpm.read_pcr(idx) for idx in indices if 0 <= idx <= 23)
-    composite = hashlib.sha256(concat.encode("ascii")).hexdigest()
+    composite = hashlib.sha512(concat.encode("ascii")).hexdigest()
 
     return {
         "selected_indices": indices,
@@ -987,7 +987,7 @@ async def export_citadel_audit_trail(
         "exported_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     raw_json = json.dumps(doc, sort_keys=True, separators=(",", ":"))
-    sha256_digest = hashlib.sha256(raw_json.encode("utf-8")).hexdigest()
+    sha512_digest = hashlib.sha512(raw_json.encode("utf-8")).hexdigest()
 
     if format == "pem":
         b64 = base64.b64encode(raw_json.encode("utf-8")).decode("ascii")
@@ -997,7 +997,7 @@ async def export_citadel_audit_trail(
         armored = json.dumps({
             "@context": "https://schema.harmos.ai/v1/citadel-audit.jsonld",
             "type": "CitadelHardwareAuditCertificate",
-            "digest": sha256_digest,
+            "digest": sha512_digest,
             "certificate": doc,
         }, indent=2)
     else:
@@ -1006,7 +1006,7 @@ async def export_citadel_audit_trail(
     return {
         "format": format,
         "certificate": armored,
-        "sha256_digest": sha256_digest,
+        "sha512_digest": sha512_digest,
         "signer_public_key": citadel_pipeline.vault.signer.public_key_hex,
     }
 
@@ -1171,7 +1171,7 @@ async def citadel_seal_policies() -> Dict[str, Any]:
         "success": True,
         "storage": "CitadelSealedStorage",
         "cipher": "AES-256-GCM",
-        "key_derivation": "HKDF-SHA256(salt, composite PCR digest)",
+    """Signs a payload (or its SHA-512 hash) with the vault's ML-DSA-87 key."""
         "pcr_binding": "composite_digest",
         "tamper_response": "SealedDataTamperedError — unseal refused",
         "unseal_requirement": "current composite PCR digest must match sealing digest",
@@ -1200,8 +1200,8 @@ async def citadel_sign(body: dict) -> Dict[str, Any]:
     payload = body.get("payload")
     payload_hash = body.get("payload_hash")
     if not payload_hash:
-        raw = payload.encode("utf-8") if isinstance(payload, str) else hashlib.sha256(str(payload).encode()).digest()
-        payload_hash = hashlib.sha256(raw).hexdigest()
+        raw = payload.encode("utf-8") if isinstance(payload, str) else hashlib.sha512(str(payload).encode()).digest()
+        payload_hash = hashlib.sha512(raw).hexdigest()
 
     # The vault key is the only signing key. A signature produced with a
     # caller-supplied seed proves nothing about the vault — only that the

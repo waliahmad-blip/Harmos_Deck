@@ -105,7 +105,7 @@ class TranscriptExportResponse(BaseModel):
     transcript_id: str
     format: str
     certificate_armored: str
-    sha256_digest: str
+    sha512_digest: str
     created_at: str
     signer_public_key: str
 
@@ -330,7 +330,7 @@ def _probe_signer_status() -> Dict[str, Any]:
         probe["error"] = f"fingerprint unavailable: {type(exc).__name__}: {exc}"
         return probe
     try:
-        digest_hex = hashlib.sha256(_SIGNER_SELF_TEST_LABEL).hexdigest()
+        digest_hex = hashlib.sha512(_SIGNER_SELF_TEST_LABEL).hexdigest()
         payload = signer.sign_payload(digest_hex)
         verified = signer.verify_signature_static(
             digest_hex,
@@ -616,7 +616,7 @@ async def export_transcript_attestation(
 
     t_dict = transcript.to_dict()
     serialized = json.dumps(t_dict, sort_keys=True, separators=(",", ":"))
-    sha256_digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    sha512_digest = hashlib.sha512(serialized.encode("utf-8")).hexdigest()
 
     if format == "pem":
         armored = _format_synod_pem_certificate(t_dict)
@@ -624,7 +624,7 @@ async def export_transcript_attestation(
         armored = json.dumps({
             "@context": "https://schema.harmos.ai/v1/synod-attestation.jsonld",
             "type": "SynodDeliberationCertificate",
-            "digest": sha256_digest,
+            "digest": sha512_digest,
             "transcript": t_dict,
         }, indent=2)
     else:
@@ -634,7 +634,7 @@ async def export_transcript_attestation(
         transcript_id=transcript_id,
         format=format,
         certificate_armored=armored,
-        sha256_digest=sha256_digest,
+        sha512_digest=sha512_digest,
         created_at=t_dict.get("timestamp", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())),
         signer_public_key=transcript.pqc_public_key,
     )

@@ -30,7 +30,7 @@ from harmos.models.ask import (
     FreshnessState, GradeLevel, PrivacyMode, SourceTier, VerdictState,
     answer_fingerprint, evidence_merkle_root, is_valid_domain,
     is_valid_verdict_state, question_fingerprint, schema_report,
-    sha256_hex,
+    sha512_hex,
 )
 from harmos.services.ask_verdict import (
     AskPolicyError, ClaimAssessment, assess_risk, cache_scope_for,
@@ -474,7 +474,7 @@ class TestBundle:
         return EvidenceItem(
             evidence_id=f"evd_{tier}_{stance}", url="https://x.example/",
             title="t", publisher="p", tier=tier, authority_score=0.5,
-            snippet="s", snippet_hash=sha256_hex(b"s"),
+            snippet="s", snippet_hash=sha512_hex(b"s"),
             published_at=None, retrieved_at=0.0, freshness=freshness,
             stance=stance)
 
@@ -493,7 +493,7 @@ class TestBundle:
     def test_empty_bundle_root_is_wellformed(self):
         b = EvidenceBundle(query_id="q", available=False,
                            unavailability_reason="ask_evidence_unavailable")
-        assert len(b.root()) == 64
+        assert len(b.root()) == 128
         assert b.t12_count == 0
 
     def test_worst_freshness_weak_link(self):
@@ -520,7 +520,7 @@ class TestWatchtowerDiff:
         item = EvidenceItem(
             evidence_id="e1", url="https://who.int/new", title="t",
             publisher="WHO", tier=SourceTier.T1, authority_score=1.0,
-            snippet="fresh guidance", snippet_hash=sha256_hex(b"new"),
+            snippet="fresh guidance", snippet_hash=sha512_hex(b"new"),
             published_at=None, retrieved_at=0.0,
             freshness=FreshnessState.CURRENT, stance="supports")
         b = EvidenceBundle(query_id="q", available=True, items=[item])
@@ -532,7 +532,7 @@ class TestWatchtowerDiff:
         item = EvidenceItem(
             evidence_id="e2", url="https://forum.example/t", title="t",
             publisher="forum", tier=SourceTier.T4, authority_score=0.3,
-            snippet="chatter", snippet_hash=sha256_hex(b"chatter"),
+            snippet="chatter", snippet_hash=sha512_hex(b"chatter"),
             published_at=None, retrieved_at=0.0,
             freshness=FreshnessState.UNKNOWN, stance="neutral")
         b = EvidenceBundle(query_id="q", available=True, items=[item])
@@ -556,7 +556,7 @@ class TestSnippetAndPublisher:
     def test_trim_binds_hash_of_trimmed(self):
         text = "a long snippet " * 100
         trimmed = trim_snippet(text)
-        assert len(sha256_hex(trimmed.encode())) == 64
+        assert len(sha512_hex(trimmed.encode())) == 128
 
     def test_publisher_alias(self):
         assert normalize_publisher("https://bbc.com/x") == "BBC"
@@ -629,7 +629,7 @@ class TestTemplateRepair:
 
     def test_repair_hash_binds_text(self):
         r = template_repair(_repair_request())
-        assert r.repair_hash == sha256_hex(
+        assert r.repair_hash == sha512_hex(
             r.corrected_answer.encode("utf-8"))
 
     def test_code_risk_scan(self):
@@ -683,11 +683,11 @@ class TestPrimitives:
         assert answer_fingerprint("") == answer_fingerprint("")
 
     def test_evidence_root_order_invariant(self):
-        a, b = sha256_hex(b"a"), sha256_hex(b"b")
+        a, b = sha512_hex(b"a"), sha512_hex(b"b")
         assert evidence_merkle_root([a, b]) == evidence_merkle_root([b, a])
 
     def test_evidence_root_content_bound(self):
-        a, b = sha256_hex(b"a"), sha256_hex(b"b")
+        a, b = sha512_hex(b"a"), sha512_hex(b"b")
         assert evidence_merkle_root([a]) != evidence_merkle_root([b])
 
     def test_schema_report_shape(self):
@@ -749,7 +749,7 @@ class TestClaimDecomposition:
         assert claims
         for c in claims:
             assert {"idx", "text", "text_hash", "type", "risk"} <= set(c)
-            assert len(c["text_hash"]) == 64
+            assert len(c["text_hash"]) == 128
         again = decompose_claims(
             "Paris is the capital of France and has been for centuries.",
             AskDomain.GENERAL, AskRisk.LOW)
@@ -782,14 +782,14 @@ class TestClaimBinding:
             evidence_id="e1", url="https://who.int/x", title="t",
             publisher="WHO", tier=SourceTier.T1, authority_score=1.0,
             snippet="paris is the capital of france",
-            snippet_hash=sha256_hex(b"paris"), published_at=None,
+            snippet_hash=sha512_hex(b"paris"), published_at=None,
             retrieved_at=0.0, freshness=FreshnessState.CURRENT,
             stance="supports")
         return EvidenceBundle(query_id="q", available=True, items=[item])
 
     def test_supported_claim_gets_sources(self):
         claims = [{"idx": 0, "text": "paris is the capital of france",
-                   "text_hash": sha256_hex(b"paris is the capital of france"),
+                   "text_hash": sha512_hex(b"paris is the capital of france"),
                    "type": ClaimType.FACT, "risk": AskRisk.LOW}]
         bound = bind_claims_to_evidence(claims, self._bundle())
         assert bound[0]["sources"]
@@ -801,7 +801,7 @@ class TestClaimBinding:
                               unavailability_reason="ask_evidence_unavailable")
         claims = [{"idx": 0,
                    "text": "some event happened somewhere today",
-                   "text_hash": sha256_hex(
+                   "text_hash": sha512_hex(
                        b"some event happened somewhere today"),
                    "type": ClaimType.FACT, "risk": AskRisk.LOW}]
         bound = bind_claims_to_evidence(claims, dark)
@@ -868,7 +868,7 @@ class TestEvidencePersistence:
                 evidence_id=f"e{i}", url=f"https://t{i}.example/x",
                 title="t", publisher="p", tier=SourceTier.T2,
                 authority_score=0.8, snippet="snippet text",
-                snippet_hash=sha256_hex(f"s{i}".encode()),
+                snippet_hash=sha512_hex(f"s{i}".encode()),
                 published_at=None, retrieved_at=0.0,
                 freshness=FreshnessState.CURRENT, stance="supports")
             for i in range(3)]
@@ -964,7 +964,7 @@ class TestModelRepairParsing:
             "studies, so this claim should not be relied on at all.",
             _repair_request())
         assert r.path == "model"
-        assert r.repair_hash == sha256_hex(
+        assert r.repair_hash == sha512_hex(
             r.corrected_answer.encode("utf-8"))
 
     def test_engine_report_declares_fallback(self):

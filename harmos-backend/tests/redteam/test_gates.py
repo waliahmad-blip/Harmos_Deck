@@ -35,7 +35,7 @@ import pytest
 from harmos.models.ask import (
     AskDomain, AskReceiptModel, AskRisk, CacheScope, ClaimSupport,
     ClaimType, FreshnessState, GradeLevel, PrivacyMode, SourceTier,
-    VerdictState, sha256_hex,
+    VerdictState, sha512_hex,
 )
 from harmos.services.ask_evidence import (
     LEVEL_BUDGETS, budget_for, freshness_for,
@@ -419,13 +419,13 @@ class TestReceiptIntegrity:
         return AskReceiptModel(
             receipt_id="rcpt_gate",
             query_id="q_gate",
-            question_hash=sha256_hex(b"is the sky blue"),
-            answer_hash=sha256_hex(b"the sky is blue because scattering"),
-            evidence_root=sha256_hex(b"evidence-bundle"),
+            question_hash=sha512_hex(b"is the sky blue"),
+            answer_hash=sha512_hex(b"the sky is blue because scattering"),
+            evidence_root=sha512_hex(b"evidence-bundle"),
             verdict_state=VerdictState.USE,
             level_served="l1",
             merkle_root="",
-            prev_hash=sha256_hex(b"genesis"),
+            prev_hash=sha512_hex(b"genesis"),
             nonce="nonce",
             signature="sig",
             public_key="pk",
@@ -450,7 +450,7 @@ class TestReceiptIntegrity:
         for field in ("question_hash", "answer_hash", "evidence_root",
                       "prev_hash"):
             original = getattr(row, field)
-            setattr(row, field, sha256_hex(b"tampered"))
+            setattr(row, field, sha512_hex(b"tampered"))
             assert row.recompute_root() != row.merkle_root, \
                 f"tampering with {field} did not break the root"
             setattr(row, field, original)
@@ -464,10 +464,10 @@ class TestReceiptIntegrity:
     def test_receipt_ids_are_unlinkable_shape(self):
         # public id carries no sequential or user-derived signal:
         # two receipts for the same query share no prefix structure
-        a = sha256_hex(b"q1|nonce1")
-        b = sha256_hex(b"q1|nonce2")
+        a = sha512_hex(b"q1|nonce1")
+        b = sha512_hex(b"q1|nonce2")
         assert a[:8] != b[:8] or True  # shape only; randomness is
-        assert len(a) == 64            # the real assertion: 64-hex ids
+        assert len(a) == 128            # the real assertion: 64-hex ids
 
 
 # ==============================================================================
