@@ -40,13 +40,12 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 
-try:
-    # ML-KEM landed in the cryptography package one release before mldsa;
-    # guard so older wheels still import this module and only fail when a
-    # KEM operation is actually attempted.
-    from cryptography.hazmat.primitives.asymmetric import ml_kem
-except ImportError:  # pragma: no cover - depends on the installed wheel
-    ml_kem = None
+# FIPS 203 ML-KEM-1024 from the vetted library. The import is unconditional:
+# a wheel without ML-KEM must fail at import time, loudly. The former
+# try/except guard silently converted a wrong module name (ml_kem vs mlkem)
+# into "backend unavailable" and every KEM path skipped for the life of the
+# project. Silent fallbacks on crypto boundaries are forbidden.
+from cryptography.hazmat.primitives.asymmetric import mlkem
 
 logger = logging.getLogger("harmos.services.citadel")
 
@@ -151,7 +150,9 @@ class PolicyViolationError(CitadelError, PermissionError):
 
 
 class MLKEMUnavailableError(CitadelError, RuntimeError):
-    """No ML-KEM backend is available in this build of the cryptography package."""
+    """Retained for interface compatibility. The ML-KEM import is now
+    unconditional — a wheel without FIPS 203 fails at import time, so this
+    error is never raised at runtime. Kept until the API surface is swept."""
 
 
 class KeyMaterialError(CitadelError, ValueError):
@@ -1595,54 +1596,49 @@ class TEEAttestationEngine:
 # ==============================================================================
 
 class MLKEM1024Engine:
-    """Thin wrapper over the cryptography package's ML-KEM-1024.
+    """Thin wrapper over the cryptography package's FIPS 203 ML-KEM-1024.
 
-    No lattice arithmetic lives in this file; the FIPS 203 implementation
-    comes from the vetted library, and MLKEMUnavailableError is raised the
-    moment a wheel without ML-KEM is asked to do KEM work. Key material is
-    length-checked before the backend is consulted, so malformed input is
-    rejected identically on every wheel. Byte lengths follow FIPS 203:
-    1568-byte public keys, 3168-byte secret keys, 1568-byte ciphertexts,
-    32-byte shared secrets.
+    No lattice arithmetic lives in this file. The import is unconditional:
+    a wheel without ML-KEM fails at import time, never silently at call
+    time. The former try/except guard hid a wrong module name (ml_kem vs
+    mlkem) for the life of the project and every KEM path skipped.
+
+    Wire sizes per FIPS 203: 1568-byte public keys, 1568-byte ciphertexts,
+    32-byte shared secrets. Private keys are held in the 64-byte SEED form
+    (FIPS 203 §7.1, d||z) — the same custody doctrine as the ML-DSA-87
+    signer, which also stores seeds, not expanded keys.
+
+    The library's encapsulate() returns (shared_secret, ciphertext); this
+    wrapper returns (ciphertext, shared_secret) and asserts the documented
+    sizes — a wrong-sized return is a backend defect and fails closed.
     """
 
     ALGORITHM: str = "ML-KEM-1024"
     PUBLIC_KEY_BYTES: int = 1568
-    SECRET_KEY_BYTES: int = 3168
+    SECRET_KEY_BYTES: int = 64  # FIPS 203 seed form (d||z), not the 3168-B expanded key
     CIPHERTEXT_BYTES: int = 1568
     SHARED_SECRET_BYTES: int = 32
 
-    @staticmethod
-    def _require_backend() -> None:
-        if ml_kem is None:
-            raise MLKEMUnavailableError(
-                "this build of the cryptography package has no ml_kem module; "
-                "ML-KEM-1024 operations are unavailable"
-            )
-
     @classmethod
     def generate_keypair(cls) -> Tuple[bytes, bytes]:
-        """Returns (public_key, secret_key) as raw byte strings.
+        """Returns (public_key, secret_seed) as raw byte strings.
 
-        Skipped without the ml_kem backend: key generation needs the
-        FIPS 203 library module, which is not present in some builds
-        where doctests run.
-
-        >>> public_key, secret_key = MLKEM1024Engine.generate_keypair()  # doctest: +SKIP
-        >>> len(public_key)  # doctest: +SKIP
-        1568
+        >>> public_key, secret_seed = MLKEM1024Engine.generate_keypair()
+        >>> len(public_key), len(secret_seed)
+        (1568, 64)
         """
-        cls._require_backend()
-        private_key = ml_kem.MLKEM1024PrivateKey.generate()
-        public_key = private_key.public_key()
-        return public_key.public_bytes_raw(), private_key.private_bytes_raw()
+        private_key = mlkem.MLKEM1024PrivateKey.generate()
+        pub_raw = private_key.public_key().public_bytes_raw()
+        sec_raw = private_key.private_bytes_raw()
+        if len(pub_raw) != cls.PUBLIC_KEY_BYTES or len(sec_raw) != cls.SECRET_KEY_BYTES:
+            raise KeyMaterialError(
+                "backend returned non-FIPS-203 key sizes; refusing to proceed"
+            )
+        return pub_raw, sec_raw
 
     @classmethod
     def encapsulate(cls, recipient_public_key: bytes) -> Tuple[bytes, bytes]:
         """Encapsulates against a raw 1568-byte public key: (ciphertext, shared_secret).
-
-        The length check runs before the backend is reached, so a
-        wrong-sized key is rejected the same way on every wheel:
 
         >>> try:
         ...     MLKEM1024Engine.encapsulate(b"not-a-key")
@@ -1650,53 +1646,57 @@ class MLKEM1024Engine:
         ...     print("wrong length rejected")
         wrong length rejected
 
-        Skipped without the ml_kem backend: the FIPS 203 encapsulation
-        needs the vetted library module, absent in some builds.
-
-        >>> ct, ss = MLKEM1024Engine.encapsulate(public_key)  # doctest: +SKIP
-        >>> len(ct)  # doctest: +SKIP
-        1568
+        >>> public_key, _ = MLKEM1024Engine.generate_keypair()
+        >>> ct, ss = MLKEM1024Engine.encapsulate(public_key)
+        >>> len(ct), len(ss)
+        (1568, 32)
         """
         if len(recipient_public_key) != cls.PUBLIC_KEY_BYTES:
             raise KeyMaterialError(
                 f"ML-KEM-1024 public keys are {cls.PUBLIC_KEY_BYTES} bytes, got {len(recipient_public_key)}"
             )
-        cls._require_backend()
-        public_key = ml_kem.MLKEM1024PublicKey.from_public_bytes(recipient_public_key)
-        left, right = public_key.encapsulate()
-        # Identify the pair by length rather than assume the library's return
-        # order, so either ordering of the tuple still yields (ct, ss).
-        if len(left) == cls.CIPHERTEXT_BYTES:
-            return left, right
-        return right, left
+        public_key = mlkem.MLKEM1024PublicKey.from_public_bytes(recipient_public_key)
+        shared_secret, ciphertext = public_key.encapsulate()
+        if len(ciphertext) != cls.CIPHERTEXT_BYTES or len(shared_secret) != cls.SHARED_SECRET_BYTES:
+            raise KeyMaterialError(
+                "backend returned non-FIPS-203 encapsulation sizes; refusing to proceed"
+            )
+        return ciphertext, shared_secret
 
     @classmethod
-    def decapsulate(cls, ciphertext: bytes, secret_key: bytes) -> bytes:
-        """Recovers the shared secret from a ciphertext with the raw secret key.
+    def decapsulate(cls, ciphertext: bytes, secret_seed: bytes) -> bytes:
+        """Recovers the shared secret from a ciphertext with the 64-byte seed.
+
+        FIPS 203 implicit rejection: a tampered ciphertext decapsulates to
+        a pseudorandom secret that will not match the sender's — it does
+        not raise. Callers must authenticate the transcript (C3 handshake).
 
         >>> try:
-        ...     MLKEM1024Engine.decapsulate(b"\\x00" * 32, b"not-a-secret")
+        ...     MLKEM1024Engine.decapsulate(b"\\x00" * 32, b"not-a-seed")
         ... except KeyMaterialError:
         ...     print("wrong length rejected")
         wrong length rejected
 
-        Skipped without the ml_kem backend: the round trip needs the
-        FIPS 203 library module, absent in some builds.
-
-        >>> MLKEM1024Engine.decapsulate(ct, secret_key) == ss  # doctest: +SKIP
+        >>> public_key, secret_seed = MLKEM1024Engine.generate_keypair()
+        >>> ct, ss = MLKEM1024Engine.encapsulate(public_key)
+        >>> MLKEM1024Engine.decapsulate(ct, secret_seed) == ss
         True
         """
-        if len(secret_key) != cls.SECRET_KEY_BYTES:
+        if len(secret_seed) != cls.SECRET_KEY_BYTES:
             raise KeyMaterialError(
-                f"ML-KEM-1024 secret keys are {cls.SECRET_KEY_BYTES} bytes, got {len(secret_key)}"
+                f"ML-KEM-1024 secret seeds are {cls.SECRET_KEY_BYTES} bytes, got {len(secret_seed)}"
             )
         if len(ciphertext) != cls.CIPHERTEXT_BYTES:
             raise KeyMaterialError(
                 f"ML-KEM-1024 ciphertexts are {cls.CIPHERTEXT_BYTES} bytes, got {len(ciphertext)}"
             )
-        cls._require_backend()
-        private_key = ml_kem.MLKEM1024PrivateKey.from_private_bytes(secret_key)
-        return private_key.decapsulate(ciphertext)
+        private_key = mlkem.MLKEM1024PrivateKey.from_seed_bytes(secret_seed)
+        shared_secret = private_key.decapsulate(ciphertext)
+        if len(shared_secret) != cls.SHARED_SECRET_BYTES:
+            raise KeyMaterialError(
+                "backend returned a non-FIPS-203 shared secret size; refusing to proceed"
+            )
+        return shared_secret
 
 
 # ==============================================================================

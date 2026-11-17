@@ -1685,33 +1685,67 @@ def test_engine_signed_digest_moves_with_the_nonce(signer: PQCSigner) -> None:
 
 def test_kem_documented_sizes() -> None:
     assert MLKEM1024Engine.PUBLIC_KEY_BYTES == 1568
-    assert MLKEM1024Engine.SECRET_KEY_BYTES == 3168
+    assert MLKEM1024Engine.SECRET_KEY_BYTES == 64  # FIPS 203 seed form (d||z)
     assert MLKEM1024Engine.CIPHERTEXT_BYTES == 1568
     assert MLKEM1024Engine.SHARED_SECRET_BYTES == 32
     assert MLKEM1024Engine.ALGORITHM == "ML-KEM-1024"
 
 
 def test_kem_generate_keypair_sizes() -> None:
-    with pytest.raises(MLKEMUnavailableError):
-        MLKEM1024Engine.generate_keypair()
+    """Real FIPS 203 key generation — the backend is present and exercised."""
+    pub, sec = MLKEM1024Engine.generate_keypair()
+    assert len(pub) == 1568
+    assert len(sec) == 64
 
 
-def test_kem_generate_keypair_refuses_without_the_backend() -> None:
-    with pytest.raises(MLKEMUnavailableError):
-        MLKEM1024Engine.generate_keypair()
+def test_kem_full_round_trip() -> None:
+    """Encapsulate/decapsulate agree on the shared secret — first real run."""
+    pub, sec = MLKEM1024Engine.generate_keypair()
+    ct, ss_enc = MLKEM1024Engine.encapsulate(pub)
+    assert len(ct) == 1568 and len(ss_enc) == 32
+    ss_dec = MLKEM1024Engine.decapsulate(ct, sec)
+    assert ss_enc == ss_dec
 
 
-def test_kem_encapsulate_refuses_without_the_backend() -> None:
-    with pytest.raises(MLKEMUnavailableError):
-        MLKEM1024Engine.encapsulate(b"\x00" * MLKEM1024Engine.PUBLIC_KEY_BYTES)
+def test_kem_encapsulations_are_distinct() -> None:
+    """Two encapsulations to one key yield different ciphertexts/secrets."""
+    pub, _ = MLKEM1024Engine.generate_keypair()
+    ct1, ss1 = MLKEM1024Engine.encapsulate(pub)
+    ct2, ss2 = MLKEM1024Engine.encapsulate(pub)
+    assert ct1 != ct2 and ss1 != ss2
 
 
-def test_kem_decapsulate_refuses_without_the_backend() -> None:
-    with pytest.raises(MLKEMUnavailableError):
-        MLKEM1024Engine.decapsulate(
-            b"\x00" * MLKEM1024Engine.CIPHERTEXT_BYTES,
-            b"\x00" * MLKEM1024Engine.SECRET_KEY_BYTES,
-        )
+def test_kem_wrong_key_implicit_rejection() -> None:
+    """FIPS 203 implicit rejection: the wrong secret key yields a different
+    (pseudorandom) secret, never the sender's and never an exception."""
+    pub, _ = MLKEM1024Engine.generate_keypair()
+    _, other_sec = MLKEM1024Engine.generate_keypair()
+    ct, ss_enc = MLKEM1024Engine.encapsulate(pub)
+    ss_wrong = MLKEM1024Engine.decapsulate(ct, other_sec)
+    assert len(ss_wrong) == 32
+    assert ss_wrong != ss_enc
+
+
+def test_kem_tampered_ciphertext_implicit_rejection() -> None:
+    """A flipped ciphertext bit decapsulates to a different secret."""
+    pub, sec = MLKEM1024Engine.generate_keypair()
+    ct, ss_enc = MLKEM1024Engine.encapsulate(pub)
+    tampered = bytes([ct[0] ^ 0x01]) + ct[1:]
+    ss_tam = MLKEM1024Engine.decapsulate(tampered, sec)
+    assert ss_tam != ss_enc
+
+
+def test_kem_rejects_wrong_length_secret_keys() -> None:
+    for bad in (0, 31, 63, 65, 3168):
+        with pytest.raises(KeyMaterialError):
+            MLKEM1024Engine.decapsulate(b"\x00" * 1568, b"\x33" * bad)
+
+
+def test_kem_rejects_wrong_length_ciphertexts() -> None:
+    _, sec = MLKEM1024Engine.generate_keypair()
+    for bad in (0, 32, 1567, 1569):
+        with pytest.raises(KeyMaterialError):
+            MLKEM1024Engine.decapsulate(b"\x00" * bad, sec)
 
 
 @pytest.mark.parametrize("bad_length", [0, 1, 1567, 1569, 3168])
@@ -1722,17 +1756,11 @@ def test_kem_rejects_wrong_length_public_keys(bad_length: int) -> None:
         MLKEM1024Engine.encapsulate(b"\x33" * bad_length)
 
 
-@pytest.mark.parametrize("bad_length", [0, 1, 3167, 3169, 4096])
-def test_kem_rejects_wrong_length_secret_keys(bad_length: int) -> None:
-    with pytest.raises(KeyMaterialError, match="secret keys are 3168"):
-        MLKEM1024Engine.decapsulate(b"\x00" * 1568, b"\x44" * bad_length)
-
 
 @pytest.mark.parametrize("bad_length", [0, 1, 1567, 1569])
 def test_kem_rejects_wrong_length_ciphertexts(bad_length: int) -> None:
     with pytest.raises(KeyMaterialError, match="ciphertexts are 1568"):
-        MLKEM1024Engine.decapsulate(b"\x55" * bad_length, b"\x00" * 3168)
-
+        MLKEM1024Engine.decapsulate(b"\x55" * bad_length, b"\x00" * 64)
 
 # ---------------------------------------------------------------------------
 # PCR-bound sealed storage
@@ -2039,33 +2067,35 @@ def test_vault_attestation_rejects_pcr_drift(monkeypatch: pytest.MonkeyPatch) ->
     assert verdict["signature_valid"] is True
 
 
-def test_vault_rotate_keys_refuses_without_the_backend(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_vault_rotate_keys_real_rotation(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Real FIPS 203 rotation: new epoch, genuinely new 1568-byte public key."""
     vault = make_vault(monkeypatch)
-    with pytest.raises(MLKEMUnavailableError):
-        vault.rotate_keys()
+    old_pub = vault.kem_public_key
+    result = vault.rotate_keys()
+    assert result["new_epoch"] == 2
+    assert bytes.fromhex(result["new_public_key"]) != old_pub
+    assert len(bytes.fromhex(result["new_public_key"])) == 1568
 
 
-def test_vault_rotate_keys_leaves_the_epoch_untouched_without_the_backend(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    vault = make_vault(monkeypatch)
-    with pytest.raises(MLKEMUnavailableError):
-        vault.kem_public_key
-    with pytest.raises(MLKEMUnavailableError):
-        vault.rotate_keys()
-    assert vault.key_epoch == 1
-
-
-def test_vault_rotate_keys_does_not_journal_a_failed_rotation(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_vault_rotate_keys_journals_pcr11(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A successful rotation extends PCR 11; the event log records it."""
     vault = make_vault(monkeypatch)
     before = vault.tpm.read_pcr(11)
-    with pytest.raises(MLKEMUnavailableError):
-        vault.rotate_keys()
-    assert vault.tpm.read_pcr(11) == before
+    vault.rotate_keys()
+    assert vault.tpm.read_pcr(11) != before
+    assert any(e.event_type == "KEY_ROTATION" for e in vault.tpm.event_log)
+
+
+def test_vault_rotate_keys_failed_seed_leaves_state_untouched(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A malformed seed refuses BEFORE any state moves: epoch and PCR intact."""
+    vault = make_vault(monkeypatch)
+    before_pcr = vault.tpm.read_pcr(11)
+    with pytest.raises(KeyMaterialError):
+        vault.rotate_keys(rotation_seed_hex="xyz")
+    assert vault.key_epoch == 1
+    assert vault.tpm.read_pcr(11) == before_pcr
 
 
 def test_vault_rotate_keys_rejects_malformed_seed(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2084,8 +2114,9 @@ def test_vault_rotate_keys_accepts_a_full_sized_seed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     vault = make_vault(monkeypatch)
-    with pytest.raises(MLKEMUnavailableError):
-        vault.rotate_keys(rotation_seed_hex="cd" * 64)
+    result = vault.rotate_keys(rotation_seed_hex="cd" * 64)
+    assert result["new_epoch"] == 2
+    assert len(bytes.fromhex(result["new_public_key"])) == 1568
 
 
 def test_vault_seal_and_unseal_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2214,12 +2245,16 @@ def test_vault_puf_verify_rejects_a_wrong_response(monkeypatch: pytest.MonkeyPat
     assert vault.verify_puf_response(nonce, wrong.hex()) is False
 
 
-def test_vault_kem_encapsulation_refuses_without_the_backend(
+def test_vault_kem_encapsulation_real_round_trip(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """Real FIPS 203 encapsulation to the vault's session key."""
     vault = make_vault(monkeypatch)
-    with pytest.raises(MLKEMUnavailableError):
-        vault.kem_encapsulate_for_vault()
+    result = vault.kem_encapsulate_for_vault()
+    assert len(result.ciphertext) == 1568
+    assert len(result.shared_secret) == 32
+    ss = MLKEM1024Engine.decapsulate(result.ciphertext, vault.kem_secret_key)
+    assert ss == result.shared_secret
 
 
 def test_vault_health_snapshot_shape(vault: CitadelKeyVault) -> None:
