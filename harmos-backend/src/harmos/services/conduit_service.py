@@ -29,6 +29,24 @@ import hashlib
 import hmac
 from dataclasses import dataclass, field, asdict
 from harmos.lib.merkle import PQCSigner
+from harmos.config import settings
+
+
+class SimulatedHandshakeRefusedError(RuntimeError):
+    """The simulated KEM handshake is refused in PROD (kill switch, C3 pending).
+
+    The legacy handshake put the shared secret on the wire in plaintext.
+    All prior sessions are treated as disclosed; no PROD path may create
+    or use one until the real ML-KEM-1024 + signed-transcript rebuild lands.
+    """
+
+
+def _refuse_simulated_handshake_in_prod(operation: str) -> None:
+    if not settings.DEBUG:
+        raise SimulatedHandshakeRefusedError(
+            f"conduit {operation}: simulated KEM handshake is disabled in PROD "
+            "(C3 rebuild pending); no override exists"
+        )
 from typing import Dict, Any, List, Optional, Set, Tuple, Union
 
 
@@ -706,6 +724,7 @@ class NoiseKEMSessionManager:
         Generates ephemeral ciphertext and derives symmetric session keys.
         Returns (NoiseSessionState, kem_ciphertext_bytes).
         """
+        _refuse_simulated_handshake_in_prod("initiate_session")
         shared_secret = secrets.token_bytes(32)
         # ML-KEM-1024 encapsulation simulation: shared secret + binding tag
         binding = hashlib.sha3_256(
@@ -743,6 +762,7 @@ class NoiseKEMSessionManager:
         Accepts an inbound session handshake containing KEM ciphertext.
         Recovers shared secret and derives matching symmetric session keys.
         """
+        _refuse_simulated_handshake_in_prod("accept_session")
         # Decapsulate shared secret from inbound KEM ciphertext
         shared_secret = kem_ciphertext[:32]
 
@@ -771,6 +791,7 @@ class NoiseKEMSessionManager:
         Encrypts plaintext payload under session key with HMAC-SHA256 authentication tag.
         Envelope layout: [16-byte nonce] + [ciphertext] + [32-byte HMAC tag].
         """
+        _refuse_simulated_handshake_in_prod("encrypt_payload")
         session = self.sessions.get(session_id)
         if not session or session.is_expired():
             raise PermissionError(f"Session {session_id} is missing or expired")
@@ -797,6 +818,7 @@ class NoiseKEMSessionManager:
         Validates HMAC tag and decrypts payload envelope.
         Returns (plaintext, None) on success or (None, error_str) on failure.
         """
+        _refuse_simulated_handshake_in_prod("decrypt_payload")
         session = self.sessions.get(session_id)
         if not session or session.is_expired():
             return None, f"Session {session_id} is missing or expired"

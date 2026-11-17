@@ -13,6 +13,7 @@ Tests:
 """
 import sys
 import unittest
+import unittest.mock
 import time
 import secrets
 import hashlib
@@ -63,9 +64,20 @@ from harmos.services.conduit_service import (
 class TestHarmosConduitLive(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        # Legacy-simulation drills: the simulated KEM handshake is killed
+        # in PROD (C3 pending). This suite explicitly exercises the DEBUG
+        # posture; the PROD refusal is proven in test_conduit_kill_switch.py.
+        from harmos.services import conduit_service
+        cls._debug_patcher = unittest.mock.patch.object(
+            conduit_service.settings, "DEBUG", True)
+        cls._debug_patcher.start()
         cls.client = TestClient(app)
         from tests.auth_helper import issue_api_headers
         cls.api_headers = issue_api_headers(cls.client, "core+conduit@harmos.ai", "C0nduit!Suite#2026", "Conduit Suite")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._debug_patcher.stop()
 
     def test_01_wire_framing_encode_decode_crc(self):
         payload = b"Sovereign Conduit Delta Payload [USPTO #63/915,788]"

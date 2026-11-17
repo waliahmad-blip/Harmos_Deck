@@ -1,0 +1,140 @@
+{
+  "_doc": "PQ boundary exception ledger. Exact-count ratchet; see tests/test_pq_boundary_ratchet.py. Only tightens. Founder-reviewed 2026-11-17.",
+  "files": {
+    "src/harmos/api/v1/auth.py": {
+      "counts": {
+        "hashlib.sha1": 1,
+        "hashlib.sha256": 4,
+        "hmac_sha1": 1
+      },
+      "reason": "TOTP RFC 4226 HMAC-SHA1 (interop constraint, decision pending: SHA-512 TOTP vs labelled non-boundary 2FA factor); backup-code, recovery-code and reset-token SHA-256 lookup hashes. Converting invalidates issued codes/tokens.",
+      "wave": "C2c"
+    },
+    "src/harmos/api/v1/billing.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Billing is explicitly outside the post-quantum claim per founder policy; digest is an idempotency/lookup key, no security claim. Must never be described as PQ.",
+      "wave": "NON_BOUNDARY_BILLING"
+    },
+    "src/harmos/api/v1/chronicle.py": {
+      "counts": {
+        "hashlib.sha256": 3
+      },
+      "reason": "Router-level digests not yet converted in the C2a sweep; internal, convertible.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/api/v1/conduit.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Router-level digest, internal, convertible.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/api/v1/fleet.py": {
+      "counts": {
+        "hashlib.sha256": 2
+      },
+      "reason": "Router-level digests, internal, convertible.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/api/v1/machina.py": {
+      "counts": {
+        "ed25519": 1
+      },
+      "reason": "DID ed25519 verification context — classical identity boundary, forbidden as sole PQ boundary. Replace with ML-DSA-87 DID method or label the DID non-PQ.",
+      "wave": "C5"
+    },
+    "src/harmos/api/v1/oracle.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Router-level digest, internal, convertible.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/api/v1/verify.py": {
+      "counts": {
+        "hashlib.sha256": 2
+      },
+      "reason": "SHA-256 over OpenTimestamps proof bytes (proof_sha256) — external Bitcoin/OTS rail format, matches anchor_proofs DB column. Permanent exception; outputs labelled EXTERNAL_RECORDED.",
+      "wave": "EXTERNAL_RECORDED"
+    },
+    "src/harmos/api/v1/waitlist.py": {
+      "counts": {
+        "hashlib.sha256": 1,
+        "hashlib.sha3_256": 2
+      },
+      "reason": "Waitlist digests, internal, convertible; no persisted security commitment.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/core/security.py": {
+      "counts": {
+        "hashlib.sha256": 5,
+        "pbkdf2_sha256": 1
+      },
+      "reason": "integrity_mac default SHA-256 (internal IPC label SHARED_SECRET_MAC), pqc_message_digest 32-byte (must become 64), KEK root + PBKDF2-HMAC-SHA256 passphrase stretch, API-key lookup hash (converting invalidates 365 issued keys), audit-chain entry hash. Founder gate lifted 2026-11-17.",
+      "wave": "C2c"
+    },
+    "src/harmos/provers/ezkl_engine.py": {
+      "counts": {
+        "hashlib.sha256": 2
+      },
+      "reason": "EZKL/KZG over BN254 — pairing-based, sub-PQ, explicitly labelled not post-quantum. Digests are circuit-artifact hashes pinned by the prover format. Replacement requires a PQ-sound prover (FRI/STARK family).",
+      "wave": "ZKML_SPECIALIST_REVIEW"
+    },
+    "src/harmos/services/bazar_integrations.py": {
+      "counts": {
+        "hashlib.sha256": 3
+      },
+      "reason": "AWS SigV4 presigning for Cloudflare R2 — HMAC-SHA256 mandated by the external protocol. Permanent exception; labelled EXTERNAL_RECORDED.",
+      "wave": "EXTERNAL_RECORDED"
+    },
+    "src/harmos/services/chronicle_service.py": {
+      "counts": {
+        "ed25519": 2,
+        "hashlib.sha256": 12,
+        "hashlib.sha3_256": 1
+      },
+      "reason": "External rail serializers: Bitcoin double-SHA256 + BIP-340 tagged hash, EVM keccak fallback, Cosmos ICS-23 SHA256, Solana discriminator/PDA (ed25519 mentions are docstring notes on real PDA derivation, not code). sha3_256 is the labelled keccak fallback. All rail outputs EXTERNAL_RECORDED; internal chain already SHA-512.",
+      "wave": "EXTERNAL_RECORDED"
+    },
+    "src/harmos/services/conduit_service.py": {
+      "counts": {
+        "hashlib.sha1": 2,
+        "hashlib.sha256": 4,
+        "hashlib.sha3_256": 6,
+        "hmac_sha256": 2
+      },
+      "reason": "SIMULATED Noise KEM (plaintext shared secret on wire, sha3_256 KDF/keystream, HMAC-SHA256 tags) — replace wholesale with real ML-KEM-1024 (citadel MLKEM1024Engine) + SHAKE256 KDF + AES-GCM in C3. DHT fabricated signature + sha256(seed) identity in C4. SHA-1 Kademlia address space in C5. Wire path is UNAUTHENTICATED until C3; label NONE.",
+      "wave": "C3+C4+C5"
+    },
+    "src/harmos/services/custodian_service.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Internal digest, convertible; withdrawal endpoints closed pending PQ party keys.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/services/fee_engine.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Fee metering digest — billing-adjacent, no PQ claim; convert opportunistically.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/services/herald_service.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Internal digest, convertible.",
+      "wave": "C2a-tail"
+    },
+    "src/harmos/services/verdict_service.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "Internal digest, convertible.",
+      "wave": "C2a-tail"
+    }
+  }
+}

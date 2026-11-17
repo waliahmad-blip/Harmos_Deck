@@ -618,8 +618,13 @@ async def stripe_webhook_handler(
     raw_payload = await request.body()
 
     # In local/sandbox development or when mock header provided, permit safe simulation
+    # Stripe webhook authentication is mandatory in PROD: a missing or
+    # malformed header is a refusal, never a bypass. HMAC-SHA256 is the
+    # Stripe-mandated protocol format (PROTOCOL_MANDATED, outside PQ claim).
+    if not stripe_signature and not settings.DEBUG:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Missing Stripe-Signature header.")
     if stripe_signature:
-        # Extract t and v1 from Stripe signature header format: "t=1492774577,v1=5257a869e7ecebeda32..."
         sig_dict = {}
         for item in stripe_signature.split(","):
             parts = item.split("=", 1)
@@ -629,19 +634,30 @@ async def stripe_webhook_handler(
         timestamp = sig_dict.get("t")
         v1_sig = sig_dict.get("v1")
 
-        if timestamp and v1_sig:
-            signed_payload = f"{timestamp}.{raw_payload.decode('utf-8', errors='ignore')}".encode("utf-8")
-            valid_sig = False
-            for sec in STRIPE_WEBHOOK_SECRETS:
-                computed = hmac.new(sec.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
-                if hmac.compare_digest(computed, v1_sig):
-                    valid_sig = True
-                    break
-            if not valid_sig:
-                logger.warning("[STRIPE_WEBHOOK] Signature mismatch for payload")
-                # In test mode we allow proceeding with warning if it's mock
-                if not settings.DEBUG:
-                    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid Stripe webhook signature.")
+        if not timestamp or not v1_sig:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Malformed Stripe-Signature header.")
+        try:
+            ts = int(timestamp)
+        except ValueError:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Non-numeric Stripe timestamp.")
+        if abs(time.time() - ts) > 300:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                detail="Stripe webhook timestamp outside 300s tolerance (replay refused).")
+
+        signed_payload = f"{timestamp}.".encode("utf-8") + raw_payload
+        valid_sig = False
+        for sec in STRIPE_WEBHOOK_SECRETS:
+            computed = hmac.new(sec.encode("utf-8"), signed_payload, hashlib.sha256).hexdigest()
+            if hmac.compare_digest(computed, v1_sig):
+                valid_sig = True
+                break
+        if not valid_sig:
+            logger.warning("[STRIPE_WEBHOOK] Signature mismatch for payload")
+            if not settings.DEBUG:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                                    detail="Invalid Stripe webhook signature.")
 
     try:
         event = json.loads(raw_payload.decode("utf-8"))
