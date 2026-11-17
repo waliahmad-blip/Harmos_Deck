@@ -15,6 +15,7 @@
   import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
+  import AudioToggle from "./components/AudioToggle.svelte";
   import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
 
@@ -220,6 +221,9 @@
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
   {#if page !== "ask" && page !== "verify"}
+    <div class="fixed bottom-28 right-6 z-[9998]">
+      <AudioToggle />
+    </div>
     <HarmosAgent />
   {/if}
 
