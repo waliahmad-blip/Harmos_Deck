@@ -54,3 +54,6 @@ veto). Three sovereigns. One quorum. One standard.
 ## Architect
 Wali Ahmad — Founder & Principal Sovereign Architect
 USPTO Provisional #63/915,788 (filed; utility not yet made)
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

@@ -70,3 +70,6 @@ Deployment facts that bound what follows. `settings.USE_SQLITE` is true and the 
 - Bitcoin's own assumptions: consensus, hash rate distribution, and reorg depth beyond the confirmation policy the anchoring job applies.
 - Compromise of the host, the operator, the environment holding the signing seed, or the Python runtime; these bound every row above and are not separately mitigated here.
 - The unresolved contradiction in the patent record, and any statement of legal status beyond USPTO #63/915,788 provisional filed with a utility filing not yet made.
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

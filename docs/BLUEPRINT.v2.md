@@ -417,3 +417,7 @@ external inference host or direct :11434 reference, allowlisted only for
 proxy_service.py (customer legs) and synod_service.py (the egress detector).
 Status: written but NOT yet wired into scripts/gate_check.sh — until that row
 exists this policy is reviewed by hand, not enforced by CI.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

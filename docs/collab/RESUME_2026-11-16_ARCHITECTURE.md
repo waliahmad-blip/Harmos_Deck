@@ -415,3 +415,7 @@ Backend suite after changes: 1743 passed, 3 skipped, 1 xfailed, 2 failed. The 2 
 2. Validator public-key source for Conduit (Genesis or Synod certificates, or a fixed registry).
 3. Which specialist reviews the Item 16 fixes, given the tier rule.
 4. Delete the remote stale branches on origin, or keep them.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

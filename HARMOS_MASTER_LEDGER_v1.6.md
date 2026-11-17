@@ -4994,3 +4994,7 @@ AC4. RECOMMENDATION (for the founder's decision):
      4. Only then push to origin/monorepo-2026-11-17.
 AC5. NOT DONE IN THIS PASS: B1 (Conduit view-change signing, Wave 1 PR 2); write-freeze code (needs the caller audit
      first); B7, B8, B3, B4.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

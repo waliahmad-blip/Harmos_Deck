@@ -284,3 +284,7 @@ A test run migrated the live database from revision `0014` to `0016`. This appli
 - No application code reads the dropped columns.
 
 The incident is recorded in ledger appendix M.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

@@ -336,3 +336,7 @@ Read every line 1-1153 (I read through the first four lines of Section 23). Audi
 
 
 Verdict tally (primary verdict = first word of last cell; compound rows counted once): match 115, stale 28, gap 20, no-evidence 6, untestable 33; total 202 rows.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

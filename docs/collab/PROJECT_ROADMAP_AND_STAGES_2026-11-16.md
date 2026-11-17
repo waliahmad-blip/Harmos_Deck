@@ -280,3 +280,7 @@ Every answer below was given by the founder in the conversation. Where the recor
 | 16 | Write freeze and 30-day read sunset | Approved 2026-11-17 with label rule: writes of unversioned receipts rejected once the caller audit is done. During the 30 days, the 14 legacy rows return `verified: false` with `LEGACY_V1_UNVERIFIED` or `NONE`, never MLDSA87. The 2 canonical v2 receipts stay verified. | §3.4 | Decided. Caller audit pending |
 
 Item 11 (governance handle name) is the only item without an answer. Items 12–16 were answered 2026-11-17 and are recorded above.
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.

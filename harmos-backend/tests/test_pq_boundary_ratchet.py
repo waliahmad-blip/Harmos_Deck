@@ -31,6 +31,7 @@ from pathlib import Path
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = BACKEND_ROOT / "src" / "harmos"
+SCRIPTS_ROOT = BACKEND_ROOT / "scripts"
 LEDGER_PATH = Path(__file__).resolve().parent / "pq_boundary_ledger.json"
 
 # Patterns that constitute a sub-PQ primitive use. Deliberately textual
@@ -58,7 +59,7 @@ FORBIDDEN_PATTERNS: dict[str, re.Pattern[str]] = {
 def scan_tree() -> dict[str, dict[str, int]]:
     """Per-file, per-pattern hit counts across the whole source tree."""
     findings: dict[str, dict[str, int]] = {}
-    for path in sorted(SRC_ROOT.rglob("*.py")):
+    for path in sorted(list(SRC_ROOT.rglob("*.py")) + list(SCRIPTS_ROOT.rglob("*.py"))):
         rel = path.relative_to(BACKEND_ROOT).as_posix()
         text = path.read_text(encoding="utf-8")
         counts: dict[str, int] = {}

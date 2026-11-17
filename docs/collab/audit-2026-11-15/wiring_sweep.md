@@ -525,3 +525,7 @@ wire_audit counts a route as wired when a literal URL appears in api.ts, which i
 - SDKs: every `/v1/` URL in harmos-sdk/src/client.ts and harmos-sdk-python/harmos/client.py resolves to an existing backend path (method not checked).
 
 Complete list of uncalled wrappers (group.name, api.ts line, first URL): /tmp/harmos-audit/wrappers.json (`strict == 0`).
+
+
+---
+> **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.
