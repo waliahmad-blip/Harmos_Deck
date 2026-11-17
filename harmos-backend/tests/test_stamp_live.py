@@ -8,6 +8,17 @@ import sys
 import unittest
 import hashlib
 from fastapi.testclient import TestClient
+from harmos.lib.merkle import PQCSigner
+from harmos.services.stamp_service import _CTX_ESCROW
+
+
+def _party(seed_byte: int) -> PQCSigner:
+    """Deterministic real ML-DSA-87 party key for tests."""
+    return PQCSigner(bytes([seed_byte]) * 32 .hex() if False else (bytes([seed_byte]) * 32).hex())
+
+
+def _party_sig(signer: PQCSigner, digest: str) -> str:
+    return signer.sign(digest.encode("utf-8"), context=_CTX_ESCROW)
 
 # Ensure harmos backend is in sys.path
 sys.path.insert(0, r"C:\Harmos AI\harmos-backend\src")
@@ -133,7 +144,7 @@ class TestStampServiceLive(unittest.TestCase):
             asset_name="Patek Philippe Grandmaster Chime #5175",
             asset_type=AssetType.LUXURY_COLLECTIBLE.value,
             puf_fingerprint="puf_patek_gold_die_0x8891a",
-            owner_public_key="04" + "aa" * 32,
+            owner_public_key=_party(0xAA).public_key_hex,
             jurisdiction="CH-GENEVA",
             metadata={"caliber": "300 GS AL 36-750 QIS FUS IRM"},
         )
@@ -192,10 +203,10 @@ class TestStampServiceLive(unittest.TestCase):
     def test_05_multisig_escrow_initialization_and_locks(self):
         """Verifies 3-of-4 multisig escrow non-custodial lock hash creation."""
         mgr = MultisigEscrowManager()
-        buyer = "04" + "aa" * 32
-        seller = "04" + "bb" * 32
-        attestor = "04" + "cc" * 32
-        arbitrator = "04" + "dd" * 32
+        buyer = _party(0xAA).public_key_hex
+        seller = _party(0xBB).public_key_hex
+        attestor = _party(0xCC).public_key_hex
+        arbitrator = _party(0xDD).public_key_hex
 
         contract = mgr.create_contract(
             twin_id="twin_supercomputer_cluster",
@@ -208,16 +219,14 @@ class TestStampServiceLive(unittest.TestCase):
 
         self.assertEqual(contract.status, EscrowStatus.COLLATERAL_LOCKED.value)
         self.assertEqual(contract.amount_usd, 120_000.0)
-        self.assertEqual(len(contract.lock_hash), 64)
+        self.assertEqual(len(contract.lock_hash), 128)
         self.assertEqual(len(contract.signatures), 0)
 
     def test_06_multisig_escrow_3_of_4_quorum_settlement(self):
         """Verifies 3-of-4 quorum settlement triggers automated release to seller."""
         mgr = MultisigEscrowManager()
-        buyer = "04" + "11" * 32
-        seller = "04" + "22" * 32
-        attestor = "04" + "33" * 32
-        arbitrator = "04" + "44" * 32
+        p_buyer, p_seller, p_attestor, p_arbitrator = _party(0x11), _party(0x22), _party(0x33), _party(0x44)
+        buyer, seller, attestor, arbitrator = (p.public_key_hex for p in (p_buyer, p_seller, p_attestor, p_arbitrator))
 
         contract = mgr.create_contract(
             twin_id="twin_quantum_sensor_node",
@@ -229,9 +238,9 @@ class TestStampServiceLive(unittest.TestCase):
         )
 
         d = contract.contract_digest()
-        sig_buyer = mgr.generate_party_signature(d, buyer)
-        sig_seller = mgr.generate_party_signature(d, seller)
-        sig_attestor = mgr.generate_party_signature(d, attestor)
+        sig_buyer = _party_sig(p_buyer, d)
+        sig_seller = _party_sig(p_seller, d)
+        sig_attestor = _party_sig(p_attestor, d)
 
         # 1st signature (Buyer)
         s1, m1, c1 = mgr.add_signature(contract.escrow_id, EscrowRole.BUYER.value, buyer, sig_buyer)
@@ -252,9 +261,10 @@ class TestStampServiceLive(unittest.TestCase):
     def test_07_multisig_escrow_dispute_and_arbitration_award(self):
         """Verifies escrow dispute freeze and binding legal arbitration award execution."""
         mgr = MultisigEscrowManager()
-        buyer = "04" + "55" * 32
-        seller = "04" + "66" * 32
-        arbitrator = "04" + "77" * 32
+        buyer = _party(0x55).public_key_hex
+        seller = _party(0x66).public_key_hex
+        p_arbitrator = _party(0x77)
+        arbitrator = p_arbitrator.public_key_hex
 
         contract = mgr.create_contract(
             twin_id="twin_fine_art_monet",
@@ -270,10 +280,10 @@ class TestStampServiceLive(unittest.TestCase):
         self.assertEqual(contract.status, EscrowStatus.DISPUTED.value)
 
         # Arbitrator rules 60% buyer refund / 40% seller payout
-        award_digest = hashlib.sha3_256(
+        award_digest = hashlib.sha3_512(
             f"ARBITRATION_AWARD::{contract.escrow_id}::60.00::40.00".encode("utf-8")
         ).hexdigest()
-        arb_sig = mgr.generate_party_signature(award_digest, arbitrator)
+        arb_sig = _party_sig(p_arbitrator, award_digest)
 
         succ_award, msg_award, resolved_c = mgr.resolve_arbitration_award(
             escrow_id=contract.escrow_id,
@@ -316,7 +326,7 @@ class TestStampServiceLive(unittest.TestCase):
 
         self.assertEqual(stmt.reputation_stake_amount_usd, 15_000.0)
         self.assertEqual(stmt.forfeiture_status, "IN_GOOD_STANDING")
-        self.assertEqual(len(stmt.statement_digest), 64)
+        self.assertEqual(len(stmt.statement_digest), 128)
 
         # Invalid epistemic confidence > 1.0 rejected
         bad_disclosures = [
@@ -390,7 +400,7 @@ class TestStampServiceLive(unittest.TestCase):
         self.assertEqual(lock.base_currency, "USD")
         self.assertEqual(lock.target_currency, "EUR")
         self.assertAlmostEqual(lock.target_amount, 100_000.0 * lock.locked_rate, places=2)
-        self.assertEqual(len(lock.lock_signature), 64)
+        self.assertEqual(len(lock.lock_signature), 9254)
 
     def test_12_cross_border_customs_and_dual_sovereign_sanctions(self):
         """Verifies bilateral customs manifest hashing and sanctions clearance screening."""
@@ -399,8 +409,8 @@ class TestStampServiceLive(unittest.TestCase):
         # 1. Clean bilateral trade (US -> GB)
         manifest_clean = engine.evaluate_transaction("US", "GB", "8471.50.00", 150_000.0)
         self.assertTrue(manifest_clean.sanctions_clearance)
-        self.assertEqual(len(manifest_clean.tariff_schedule_hash), 64)
-        self.assertEqual(len(manifest_clean.compliance_certificate_hash), 64)
+        self.assertEqual(len(manifest_clean.tariff_schedule_hash), 128)
+        self.assertEqual(len(manifest_clean.compliance_certificate_hash), 128)
 
         # 2. Prohibited sanctions vector (US -> KP)
         manifest_blocked = engine.evaluate_transaction("US", "KP", "8471.50.00", 150_000.0)
@@ -408,7 +418,7 @@ class TestStampServiceLive(unittest.TestCase):
 
     def test_13_rest_api_twins_and_puf_endpoints(self):
         """Verifies digital twin and PUF tag REST API endpoints."""
-        owner = "04" + "aa" * 32
+        owner = _party(0xAA).public_key_hex
 
         # 1. Register twin
         resp_twin = self.client.post(
@@ -459,10 +469,10 @@ class TestStampServiceLive(unittest.TestCase):
 
     def test_14_rest_api_escrow_and_arbitration_lifecycle(self):
         """Verifies complete escrow creation, signing, and dispute REST lifecycle."""
-        owner = "04" + "11" * 32
-        buyer = "04" + "22" * 32
-        attestor = "04" + "33" * 32
-        arbitrator = "04" + "44" * 32
+        owner = _party(0x11).public_key_hex
+        p_buyer, p_arbitrator = _party(0x22), _party(0x44)
+        buyer, arbitrator = p_buyer.public_key_hex, p_arbitrator.public_key_hex
+        attestor = _party(0x33).public_key_hex
 
         # Setup twin first
         twin = stamp_pipeline.register_digital_twin(
@@ -496,7 +506,7 @@ class TestStampServiceLive(unittest.TestCase):
         # 3. Add Buyer signature
         contract = stamp_pipeline.escrow_manager.get_contract(escrow_id)
         d = contract.contract_digest()
-        sig_buyer = stamp_pipeline.escrow_manager.generate_party_signature(d, buyer)
+        sig_buyer = _party_sig(p_buyer, d)
 
         resp_sign = self.client.post(
             f"/v1/stamp/escrow/{escrow_id}/sign", headers=self.api_headers,
@@ -506,9 +516,9 @@ class TestStampServiceLive(unittest.TestCase):
                 "signature": sig_buyer,
             },
         )
-        # P0 (ledger): signing is closed until ML-DSA-87 verification lands. Restore 200 then.
-        self.assertEqual(resp_sign.status_code, 503)
-        self.assertEqual(len(stamp_pipeline.escrow_manager.get_contract(escrow_id).signatures), 0)
+        # P0 resolved: real ML-DSA-87 party verification is live.
+        self.assertEqual(resp_sign.status_code, 200, resp_sign.text)
+        self.assertEqual(len(stamp_pipeline.escrow_manager.get_contract(escrow_id).signatures), 1)
 
         # 4. File dispute
         resp_disp = self.client.post(
@@ -521,10 +531,10 @@ class TestStampServiceLive(unittest.TestCase):
         self.assertEqual(resp_disp.status_code, 200)
 
         # 5. Arbitrate dispute
-        award_digest = hashlib.sha3_256(
+        award_digest = hashlib.sha3_512(
             f"ARBITRATION_AWARD::{escrow_id}::50.00::50.00".encode("utf-8")
         ).hexdigest()
-        sig_arb = stamp_pipeline.escrow_manager.generate_party_signature(award_digest, arbitrator)
+        sig_arb = _party_sig(p_arbitrator, award_digest)
 
         resp_arb = self.client.post(
             f"/v1/stamp/escrow/{escrow_id}/arbitrate", headers=self.api_headers,
@@ -535,9 +545,9 @@ class TestStampServiceLive(unittest.TestCase):
                 "seller_share_pct": 50.0,
             },
         )
-        # P0 (ledger): arbitration is closed until ML-DSA-87 verification lands. Restore 200 then.
-        self.assertEqual(resp_arb.status_code, 503)
-        self.assertNotEqual(stamp_pipeline.escrow_manager.get_contract(escrow_id).status, "ARBITRATED_SPLIT")
+        # P0 resolved: arbitration verifies real ML-DSA-87 arbitrator signatures.
+        self.assertEqual(resp_arb.status_code, 200, resp_arb.text)
+        self.assertEqual(stamp_pipeline.escrow_manager.get_contract(escrow_id).status, "ARBITRATED_SPLIT")
 
     def test_15_rest_api_cross_border_mirror_fx_and_status(self):
         """Verifies cross-border customs, mirror-statement, FX rate locking and system status."""

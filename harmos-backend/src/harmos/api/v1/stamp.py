@@ -151,7 +151,7 @@ class TwinExportResponse(BaseModel):
     twin_id: str
     format: str
     certificate_armored: str
-    sha256_digest: str
+    sha512_digest: str
     exported_at: str
 
 
@@ -480,7 +480,7 @@ async def export_twin_certificate(
 
     t_dict = twin.to_dict()
     serialized = json.dumps(t_dict, sort_keys=True, separators=(",", ":"))
-    digest = hashlib.sha256(serialized.encode("utf-8")).hexdigest()
+    digest = hashlib.sha512(serialized.encode("utf-8")).hexdigest()
 
     if format == "pem":
         armored = _format_twin_pem_certificate(t_dict)
@@ -498,7 +498,7 @@ async def export_twin_certificate(
         twin_id=twin_id,
         format=format,
         certificate_armored=armored,
-        sha256_digest=digest,
+        sha512_digest=digest,
         exported_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     )
 
@@ -540,7 +540,6 @@ async def get_escrow(escrow_id: str):
 
 @router.post("/stamp/escrow/{escrow_id}/sign")
 async def sign_escrow(escrow_id: str, body: SignEscrowRequest):
-    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     try:
         success, msg, contract = stamp_pipeline.sign_escrow(
             escrow_id=escrow_id,
@@ -565,7 +564,6 @@ async def file_escrow_dispute(escrow_id: str, body: FileDisputeRequest):
     return {"success": True, "message": msg}
 @router.post("/stamp/escrow/{escrow_id}/arbitrate")
 async def resolve_escrow_arbitration(escrow_id: str, body: ResolveArbitrationRequest):
-    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
     try:
         success, msg, contract = stamp_pipeline.resolve_escrow_arbitration(
             escrow_id=escrow_id,

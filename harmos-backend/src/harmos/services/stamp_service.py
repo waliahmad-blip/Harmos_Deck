@@ -14,6 +14,30 @@ import hashlib
 from typing import Dict, Any, List, Optional, Set, Tuple, Union
 from dataclasses import dataclass, field, asdict
 
+from harmos.lib.merkle import PQCSigner
+
+# FIPS 204 context registry — one context per stamp object class.
+_CTX_PUF = b"HARMOS-SIG-V2:stamp:puf"
+_CTX_TWIN = b"HARMOS-SIG-V2:stamp:twin"
+_CTX_ESCROW = b"HARMOS-SIG-V2:stamp:escrow"
+_CTX_MIRROR = b"HARMOS-SIG-V2:stamp:mirror"
+_CTX_FX = b"HARMOS-SIG-V2:stamp:fx"
+_CTX_CUSTOMS = b"HARMOS-SIG-V2:stamp:customs"
+
+
+class _LazySigner:
+    """Resolves the one real ML-DSA-87 signer on first use; never invents a key."""
+
+    __slots__ = ("_signer",)
+
+    def __init__(self, signer: Optional[PQCSigner] = None) -> None:
+        self._signer = signer
+
+    def resolve(self) -> PQCSigner:
+        if self._signer is None:
+            self._signer = PQCSigner()
+        return self._signer
+
 # ==============================================================================
 # Section: mod_01_specs_and_dtos.py
 # ----------------------------------------------------------------------------
@@ -143,7 +167,7 @@ class PUFBindingCertificate:
             "attestor_public_key": self.attestor_public_key,
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha3_256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(canonical.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -178,7 +202,7 @@ class DigitalTwinRecord:
             "puf_certificate_id": self.puf_certificate_id or "",
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha3_256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(canonical.encode("utf-8")).hexdigest()
 @dataclass
 class MultisigEscrowContract:
     escrow_id: str
@@ -214,7 +238,7 @@ class MultisigEscrowContract:
             "created_at": self.created_at,
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha3_256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(canonical.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -257,7 +281,7 @@ class MirrorStatementRecord:
             "forfeiture_status": self.forfeiture_status,
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha3_256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(canonical.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -290,7 +314,7 @@ class FXRateQuote:
 
     def canonical_digest(self) -> str:
         s = f"{self.pair}:{self.rate:.6f}:{self.bid:.6f}:{self.ask:.6f}:{self.oracle_id}:{self.quoted_at:.0f}"
-        return hashlib.sha3_256(s.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(s.encode("utf-8")).hexdigest()
 
     def is_expired(self) -> bool:
         return time.time() > (self.quoted_at + self.ttl_seconds)
@@ -316,7 +340,7 @@ class RateLockAgreement:
 
     def canonical_digest(self) -> str:
         s = f"{self.lock_id}:{self.escrow_id}:{self.base_currency}:{self.target_currency}:{self.locked_rate:.6f}:{self.base_amount:.2f}:{self.target_amount:.2f}:{self.expires_at:.0f}"
-        return hashlib.sha3_256(s.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(s.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -356,7 +380,7 @@ class AtomicSettlementAgreement:
             "customs_manifest_id": self.customs_manifest_id or "",
         }
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
-        return hashlib.sha3_256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha3_512(canonical.encode("utf-8")).hexdigest()
 
 
 # Section: mod_02_puf_silicon_engine.py
@@ -379,18 +403,19 @@ class HardwarePUFTagEngine:
 
     def __init__(self, attestor_node_id: Optional[str] = None, attestor_secret: Optional[str] = None):
         self.attestor_node_id = attestor_node_id or "puf_authority_zurich_tee_01"
-        self.attestor_secret = attestor_secret or secrets.token_hex(32)
+        self._signing = _LazySigner()
         self.certificates: Dict[str, PUFBindingCertificate] = {}
         self.revoked_tags: set[str] = set()
 
     def _sign_digest(self, digest: str) -> str:
-        """Computes deterministic attestation signature for certificates."""
-        return hashlib.sha3_256(f"{self.attestor_secret}::{digest}".encode("utf-8")).hexdigest()
+        """Real ML-DSA-87 attestation signature under the PUF context."""
+        return self._signing.resolve().sign(digest.encode("utf-8"), context=_CTX_PUF)
 
     def verify_attestor_signature(self, digest: str, signature: str) -> bool:
-        """Verifies that signature was produced by this attestor authority."""
-        expected = hashlib.sha3_256(f"{self.attestor_secret}::{digest}".encode("utf-8")).hexdigest()
-        return secrets.compare_digest(signature, expected)
+        """Verifies the attestor's ML-DSA-87 signature; fails closed."""
+        return PQCSigner.verify_message(
+            digest.encode("utf-8"), signature,
+            self._signing.resolve().public_key_hex, context=_CTX_PUF)
 
     def enroll_tag(
         self,
@@ -409,7 +434,7 @@ class HardwarePUFTagEngine:
         if tolerance_pct <= 0 or tolerance_pct > 50:
             raise ValueError("Tolerance percentage must be between 0.1% and 50%")
 
-        tag_id = f"puf_{hashlib.sha256(f'{twin_id}::{asset_serial}'.encode()).hexdigest()[:16]}"
+        tag_id = f"puf_{hashlib.sha512(f'{twin_id}::{asset_serial}'.encode()).hexdigest()[:16]}"
         cert_id = f"cert_puf_{secrets.token_hex(8)}"
         enrolled_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
@@ -425,7 +450,7 @@ class HardwarePUFTagEngine:
             status=PUFTamperStatus.VERIFIED.value,
             certificate_digest="",
             attestor_signature="",
-            attestor_public_key=hashlib.sha256(self.attestor_secret.encode()).hexdigest(),
+            attestor_public_key=self._signing.resolve().public_key_hex,
         )
 
         cert.certificate_digest = cert.canonical_digest()
@@ -438,7 +463,7 @@ class HardwarePUFTagEngine:
         """Generates a cryptographic 256-bit challenge for the silicon PUF chip."""
         nonce = secrets.token_hex(16)
         ts = int(time.time() * 1000)
-        return hashlib.sha3_256(f"{tag_id}::{nonce}::{ts}".encode()).hexdigest()
+        return hashlib.sha3_512(f"{tag_id}::{nonce}::{ts}".encode()).hexdigest()
 
     def compute_silicon_response(
         self,
@@ -462,9 +487,9 @@ class HardwarePUFTagEngine:
 
         quantized_r = round(adjusted_vector.magnitude(), 2)
         raw_seed = f"SILICON_PUF_CORE::{tag_id}::{challenge_hex}::{quantized_r:.2f}"
-        resp_hex = hashlib.sha3_256(raw_seed.encode("utf-8")).hexdigest()
+        resp_hex = hashlib.sha3_512(raw_seed.encode("utf-8")).hexdigest()
 
-        helper_hex = hashlib.sha256(f"FUZZY_HELPER::{tag_id}::{quantized_r}".encode()).hexdigest()[:32]
+        helper_hex = hashlib.sha512(f"FUZZY_HELPER::{tag_id}::{quantized_r}".encode()).hexdigest()[:32]
 
         return PUFChallengeResponse(
             challenge_hex=challenge_hex,
@@ -529,7 +554,7 @@ class HardwarePUFTagEngine:
 
         # 4. Silicon cryptographic response check
         quantized_r = round(measured_r, 2)
-        expected_resp = hashlib.sha3_256(
+        expected_resp = hashlib.sha3_512(
             f"SILICON_PUF_CORE::{cert.tag_id}::{challenge_resp.challenge_hex}::{quantized_r:.2f}".encode("utf-8")
         ).hexdigest()
 
@@ -574,17 +599,18 @@ class DigitalTwinRegistry:
 
     def __init__(self, authority_id: Optional[str] = None, authority_secret: Optional[str] = None):
         self.authority_id = authority_id or "harmos_stamp_registry_root"
-        self.authority_secret = authority_secret or secrets.token_hex(32)
+        self._signing = _LazySigner()
         self.registry: Dict[str, DigitalTwinRecord] = {}
         self.puf_to_twin_map: Dict[str, str] = {}
         self.owner_to_twins: Dict[str, Set[str]] = {}
 
     def _sign_digest(self, digest: str) -> str:
-        return hashlib.sha3_256(f"{self.authority_secret}::{digest}".encode("utf-8")).hexdigest()
+        return self._signing.resolve().sign(digest.encode("utf-8"), context=_CTX_TWIN)
 
     def verify_authority_signature(self, digest: str, signature: str) -> bool:
-        expected = hashlib.sha3_256(f"{self.authority_secret}::{digest}".encode("utf-8")).hexdigest()
-        return secrets.compare_digest(signature, expected)
+        return PQCSigner.verify_message(
+            digest.encode("utf-8"), signature,
+            self._signing.resolve().public_key_hex, context=_CTX_TWIN)
 
     def register_twin(
         self,
@@ -610,11 +636,11 @@ class DigitalTwinRegistry:
         if puf_fingerprint in self.puf_to_twin_map:
             raise ValueError(f"PUF fingerprint '{puf_fingerprint}' is already bound to twin '{self.puf_to_twin_map[puf_fingerprint]}'")
 
-        twin_id = f"twin_{hashlib.sha256(f'{asset_name}::{puf_fingerprint}::{time.time()}'.encode()).hexdigest()[:16]}"
+        twin_id = f"twin_{hashlib.sha512(f'{asset_name}::{puf_fingerprint}::{time.time()}'.encode()).hexdigest()[:16]}"
         registered_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
         meta_clean = metadata or {}
-        meta_hash = hashlib.sha3_256(json.dumps(meta_clean, sort_keys=True).encode("utf-8")).hexdigest()
+        meta_hash = hashlib.sha3_512(json.dumps(meta_clean, sort_keys=True).encode("utf-8")).hexdigest()
 
         # Genesis provenance block
         genesis_block = {
@@ -626,7 +652,7 @@ class DigitalTwinRegistry:
             "meta_hash": meta_hash,
             "prev_block_hash": "0" * 64,
         }
-        genesis_block_hash = hashlib.sha3_256(json.dumps(genesis_block, sort_keys=True).encode("utf-8")).hexdigest()
+        genesis_block_hash = hashlib.sha3_512(json.dumps(genesis_block, sort_keys=True).encode("utf-8")).hexdigest()
         genesis_block["block_hash"] = genesis_block_hash
 
         twin = DigitalTwinRecord(
@@ -699,7 +725,7 @@ class DigitalTwinRegistry:
             "timestamp": now_str,
             "prev_block_hash": prev_block.get("block_hash", ""),
         }
-        block["block_hash"] = hashlib.sha3_256(json.dumps(block, sort_keys=True).encode("utf-8")).hexdigest()
+        block["block_hash"] = hashlib.sha3_512(json.dumps(block, sort_keys=True).encode("utf-8")).hexdigest()
 
         twin.provenance_chain.append(block)
         twin.owner_public_key = to_owner_pubkey
@@ -729,7 +755,7 @@ class DigitalTwinRegistry:
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "prev_block_hash": prev_block.get("block_hash", ""),
         }
-        block["block_hash"] = hashlib.sha3_256(json.dumps(block, sort_keys=True).encode("utf-8")).hexdigest()
+        block["block_hash"] = hashlib.sha3_512(json.dumps(block, sort_keys=True).encode("utf-8")).hexdigest()
         twin.provenance_chain.append(block)
         twin.attestation_signature = self._sign_digest(twin.canonical_digest())
         return True
@@ -804,7 +830,8 @@ class MultisigEscrowManager:
     """
 
     def __init__(self, platform_attestor_pubkey: Optional[str] = None):
-        self.platform_attestor_pubkey = platform_attestor_pubkey or hashlib.sha256(b"harmos_attestor_root").hexdigest()
+        self._signing = _LazySigner()
+        self.platform_attestor_pubkey = platform_attestor_pubkey  # None => resolved lazily at contract creation
         self.contracts: Dict[str, MultisigEscrowContract] = {}
         self.twin_to_escrow: Dict[str, str] = {}
 
@@ -829,15 +856,18 @@ class MultisigEscrowManager:
         if buyer_pubkey == seller_pubkey:
             raise ValueError("Buyer and Seller cannot possess the same public key")
 
-        effective_attestor = attestor_pubkey or self.platform_attestor_pubkey
-        effective_arbitrator = arbitrator_pubkey or hashlib.sha256(b"harmos_neutral_arbitrator_geneva").hexdigest()
+        effective_attestor = attestor_pubkey or self.platform_attestor_pubkey or self._signing.resolve().public_key_hex
+        if not arbitrator_pubkey:
+            raise ValueError(
+                "an explicit arbitrator public key is required; no fabricated default exists")
+        effective_arbitrator = arbitrator_pubkey
 
         escrow_id = f"esc_{secrets.token_hex(8)}"
         created_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
         # Non-custodial lock hash committed to MLTA Layer 1
         raw_lock = f"{escrow_id}::{twin_id}::{amount_usd:.4f}::{currency}::{buyer_pubkey}::{seller_pubkey}::{created_at}"
-        lock_hash = hashlib.sha3_256(raw_lock.encode("utf-8")).hexdigest()
+        lock_hash = hashlib.sha3_512(raw_lock.encode("utf-8")).hexdigest()
 
         contract = MultisigEscrowContract(
             escrow_id=escrow_id,
@@ -861,21 +891,14 @@ class MultisigEscrowManager:
 
     @classmethod
     def verify_party_signature(cls, digest: str, signature: str, expected_pubkey: str) -> bool:
-        """
-        Verifies individual party's cryptographic signature.
-        Supports both PQC hex signatures and HMAC-SHA256 simulation.
-        """
-        if not signature or len(signature) < 32:
-            return False
-        # Expected simulation pattern: sha3_256(pubkey + digest) or raw valid signature
-        sim_sig = hashlib.sha3_256(f"{expected_pubkey}::{digest}".encode("utf-8")).hexdigest()
-        # Accept either exact matching signature format or direct cryptographic match
-        return secrets.compare_digest(signature, sim_sig) or (len(signature) >= 64 and expected_pubkey in signature)
+        """Real ML-DSA-87 party verification under the escrow context. Fails closed.
 
-    @classmethod
-    def generate_party_signature(cls, digest: str, party_pubkey: str) -> str:
-        """Helper to generate simulation signature for testing / automated agents."""
-        return hashlib.sha3_256(f"{party_pubkey}::{digest}".encode("utf-8")).hexdigest()
+        The legacy simulation paths (public-hash 'signature' and the
+        pubkey-substring acceptance) are deleted: both were forgeable by
+        anyone who knew the party's public key.
+        """
+        return PQCSigner.verify_message(
+            digest.encode("utf-8"), signature, expected_pubkey, context=_CTX_ESCROW)
     def add_signature(
         self,
         escrow_id: str,
@@ -966,7 +989,7 @@ class MultisigEscrowManager:
         if abs((buyer_share_pct + seller_share_pct) - 100.0) > 0.001:
             return False, f"Share percentages must sum to 100.0% (got {buyer_share_pct + seller_share_pct}%)", contract
 
-        award_digest = hashlib.sha3_256(
+        award_digest = hashlib.sha3_512(
             f"ARBITRATION_AWARD::{escrow_id}::{buyer_share_pct:.2f}::{seller_share_pct:.2f}".encode("utf-8")
         ).hexdigest()
 
@@ -1031,13 +1054,13 @@ class MirrorStatementHonestyEngine:
     }
 
     def __init__(self, authority_secret: Optional[str] = None):
-        self.authority_secret = authority_secret or secrets.token_hex(32)
+        self._signing = _LazySigner()
         self.statements: Dict[str, MirrorStatementRecord] = {}
         self.twin_to_statement: Dict[str, str] = {}
         self.declarant_stakes: Dict[str, float] = {}
 
     def _sign_digest(self, digest: str) -> str:
-        return hashlib.sha3_256(f"{self.authority_secret}::{digest}".encode("utf-8")).hexdigest()
+        return self._signing.resolve().sign(digest.encode("utf-8"), context=_CTX_MIRROR)
 
     def create_mirror_statement(
         self,
@@ -1082,9 +1105,10 @@ class MirrorStatementHonestyEngine:
         )
 
         record.statement_digest = record.canonical_digest()
-        record.declarant_signature = hashlib.sha3_256(
-            f"{declarant_pubkey}::{record.statement_digest}".encode("utf-8")
-        ).hexdigest()
+        # The authority attests the statement's existence and stake lock.
+        # A declarant's own signature requires the declarant's key, which
+        # this engine never holds — the authority seal is what is claimed.
+        record.declarant_signature = self._sign_digest(record.statement_digest)
 
         self.statements[statement_id] = record
         self.twin_to_statement[twin_id] = statement_id
@@ -1218,10 +1242,10 @@ class SovereignFXOracle:
 
     def __init__(self, oracle_id: Optional[str] = None, oracle_secret: Optional[str] = None):
         self.oracle_id = oracle_id or "oracle_harmos_finma_v4"
-        self.oracle_secret = oracle_secret or secrets.token_hex(32)
+        self._signing = _LazySigner()
 
     def _sign_digest(self, digest: str) -> str:
-        return hashlib.sha3_256(f"{self.oracle_secret}::{digest}".encode("utf-8")).hexdigest()
+        return self._signing.resolve().sign(digest.encode("utf-8"), context=_CTX_FX)
 
     def get_rate(self, pair: str, ttl_seconds: int = 300) -> FXRateQuote:
         """Fetches and cryptographically signs an FX rate quote."""
@@ -1263,8 +1287,9 @@ class SovereignFXOracle:
         """Verifies cryptographic signature and expiration of an FX quote."""
         if quote.is_expired():
             return False
-        expected_sig = self._sign_digest(quote.canonical_digest())
-        return secrets.compare_digest(quote.oracle_signature, expected_sig)
+        return PQCSigner.verify_message(
+            quote.canonical_digest().encode("utf-8"), quote.oracle_signature,
+            self._signing.resolve().public_key_hex, context=_CTX_FX)
 
     def get_all_rates(self) -> Dict[str, float]:
         return dict(self.BASE_RATES)
@@ -1328,11 +1353,11 @@ class CrossBorderComplianceEngine:
     RESTRICTED_JURISDICTIONS = {"KP", "IR", "SY", "CU", "BY", "RU"}
 
     def __init__(self, authority_secret: Optional[str] = None):
-        self.authority_secret = authority_secret or secrets.token_hex(32)
+        self._signing = _LazySigner()
         self.manifests: Dict[str, CustomsComplianceManifest] = {}
 
     def _sign_manifest(self, digest: str) -> str:
-        return hashlib.sha3_256(f"{self.authority_secret}::{digest}".encode("utf-8")).hexdigest()
+        return self._signing.resolve().sign(digest.encode("utf-8"), context=_CTX_CUSTOMS)
 
     def evaluate_transaction(
         self,
@@ -1353,10 +1378,10 @@ class CrossBorderComplianceEngine:
         sanction_clear = not (exp in self.RESTRICTED_JURISDICTIONS or imp in self.RESTRICTED_JURISDICTIONS)
 
         raw_tariff = f"{exp}->{imp}::{commodity_hs_code}::{asset_valuation_usd:.2f}"
-        tariff_hash = hashlib.sha256(raw_tariff.encode("utf-8")).hexdigest()
+        tariff_hash = hashlib.sha512(raw_tariff.encode("utf-8")).hexdigest()
 
         cert_payload = f"CUSTOMS_CERT::{exp}::{imp}::{sanction_clear}::{tariff_hash}::{timestamp}"
-        cert_hash = hashlib.sha3_256(cert_payload.encode("utf-8")).hexdigest()
+        cert_hash = hashlib.sha3_512(cert_payload.encode("utf-8")).hexdigest()
         manifest_id = f"manifest_{cert_hash[:16]}"
 
         manifest = CustomsComplianceManifest(
@@ -1490,7 +1515,6 @@ class HarmosStampPipeline:
         signer_pubkey: str,
         signature: str,
     ) -> Tuple[bool, str, MultisigEscrowContract]:
-        raise RuntimeError("closed: verifier unqualified (ledger P0)")
         success, msg, contract = self.escrow_manager.add_signature(
             escrow_id=escrow_id,
             role=role,
@@ -1524,7 +1548,6 @@ class HarmosStampPipeline:
         buyer_share_pct: float,
         seller_share_pct: float,
     ) -> Tuple[bool, str, MultisigEscrowContract]:
-        raise RuntimeError("closed: verifier unqualified (ledger P0)")
         return self.escrow_manager.resolve_arbitration_award(
             escrow_id=escrow_id,
             arbitrator_pubkey=arbitrator_pubkey,
