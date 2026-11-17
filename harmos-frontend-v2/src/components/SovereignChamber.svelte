@@ -8,7 +8,7 @@
   import { onDestroy } from "svelte";
   import { api } from "../lib/api";
   import { emitSeal } from "../lib/gardenBus.svelte";
-  import { connPhase } from "../lib/live.svelte";
+  import { connPhase, latency } from "../lib/live.svelte";
 
   // ── Scenarios (self-contained, no external dependency) ───────────────
   const SCENARIOS = [
@@ -55,6 +55,13 @@
     connPhase.phase === "polling"   ? "LIVE·POLL" :
     connPhase.phase === "probing"   ? "PROBING" : "SIM"
   );
+
+  const chipText = $derived.by(() => {
+    const live = connPhase.phase === "websocket" || connPhase.phase === "polling";
+    if (!live) return `${liveLabel} · NO LINK`;
+    const transport = connPhase.phase === "websocket" ? "WS PUSH" : "REST POLL";
+    return latency.avg > 0 ? `${liveLabel} · ${transport} · ${latency.avg}ms` : `${liveLabel} · ${transport}`;
+  });
 
   const fleetNodes = [
     { sovereign: "HARMOS", x: 22, y: 32 }, { sovereign: "HARMOS", x: 42, y: 22 },
@@ -188,7 +195,7 @@
             <circle cx="9" cy="9" r="1.8" fill="var(--intel)" class="seal-dot"/>
           </svg>
         </div>
-        <span class="ch-pill mono" class:sim={liveLabel === "SIM"}>{liveLabel} · TEE VALID · 12ms</span>
+        <span class="ch-pill mono" class:sim={liveLabel === "SIM"}>{chipText}</span>
       </div>
     </header>
 
