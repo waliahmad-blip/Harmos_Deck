@@ -12,6 +12,7 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, type Component } from "svelte";
   import BootSequence from "./components/BootSequence.svelte";
+  import Splash from "./components/Splash.svelte";
   import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
@@ -66,7 +67,7 @@
   // Observer mode = the deck is open to the eyes, closed to the hands.
   // Fails safe: ANY non-story phase while locked resolves to observer,
   // never to open access.
-  const isObserver = $derived(!gate.unlocked && gate.phase !== "story");
+  const isObserver = $derived(!gate.unlocked && gate.phase !== "story" && gate.phase !== "splash");
 
   // LANE 2 DOCTRINE (phase 24 audit — public-door ruling): /ask is the
   // consumer funnel — anonymous first-class, no lock, no boot wall.
@@ -179,6 +180,8 @@
   {:catch err}
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
+{:else if !gate.unlocked && gate.phase === "splash"}
+  <Splash />
 {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
@@ -220,7 +223,7 @@
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify"}
+  {#if page !== "ask" && page !== "verify" && gate.phase !== "splash"}
     <div class="fixed bottom-28 right-6 z-[9998]">
       <AudioToggle />
     </div>
