@@ -253,7 +253,7 @@
 </section>
 
 <style>
-  .eg-panel { max-width: 600px; margin: 0 auto; }
+  .eg-panel { width: 100%; }
 
   /* ── HERO — the quote mark, desk-sized, with the pulsing tick ─────── */
   .eg-hero { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 8px; }

@@ -170,7 +170,7 @@
 </section>
 
 <style>
-  .rt-panel { max-width: 620px; margin: 0 auto; position: relative; }
+  .rt-panel { position: relative; }
 
   /* ── corner tape: the face is taped to the desk ──────────────────── */
   .rt-tape {

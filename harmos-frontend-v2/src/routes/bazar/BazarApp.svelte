@@ -242,7 +242,7 @@
 
   <main class="bz-stage">
     {#key screen.id + ":" + (screen.a ?? "")}
-      <div class="stage-rise">
+      <div class="bz-screen">
         {#if screen.id === "square"}<Square />
         {:else if screen.id === "enter"}<EnterGate />
         {:else if screen.id === "me"}<MyPassport />
@@ -406,15 +406,8 @@
     50% { opacity: 1; transform: scale(1); }
   }
 
-  /* ── THE STAGE — keyed rise per screen ────────────────────────────── */
-  .bz-stage { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 26px 22px 40px; }
-  .stage-rise {
-    animation: stage-rise var(--silk-2) var(--silk-out) both;
-  }
-  @keyframes stage-rise {
-    0% { opacity: 0; transform: translateY(14px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
+  /* ── THE STAGE — full-bleed, no reveal ────────────────────────────── */
+  .bz-stage { flex: 1; width: 100%; padding: 26px 28px 40px; }
 
   /* ── FOOTER ───────────────────────────────────────────────────────── */
   .bz-foot {
@@ -613,7 +606,6 @@
   @media (prefers-reduced-motion: reduce) {
     .tape-track { animation: none; }
     .qmark-tick, .chip-dot { animation: none; }
-    .stage-rise { animation-duration: var(--silk-1); animation-timing-function: ease-out; }
     .nav-thread { transition: opacity var(--silk-1) ease-out; }
   }
 

@@ -91,7 +91,7 @@
 {/if}
 
 <style>
-  .ds-scene { max-width: 560px; margin: 0 auto; text-align: center; }
+  .ds-scene { text-align: center; }
 
   /* ── the door, ajar ───────────────────────────────────────────────── */
   .ds-frame {

@@ -1,18 +1,16 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // ObserverVeil — THE PARTING VEIL (family 1A · observer-mode panel)
+  // ObserverVeil — THE OBSERVER NOTICE (family 1A · observer-mode panel)
   // ─────────────────────────────────────────────────────────────────────
   // DECK DOCTRINE, APPLIED TO THE FLOOR: navigation is free, actions ask
   // who you are. The veil replaces the bounce: the screen renders, the
   // veil names the plane, says honestly what an entered herald sees
   // here, and offers the door.
   //
-  // Ticker Exchange redesign: the panel opens as two shutter panes
-  // parting from the center seam (silk-in-out, silk-3), revealing the
-  // plane's vocabulary; the "entered heralds see" bullets rise with a
-  // silk stagger behind it. The mark is the exchange's quote-bars
-  // glyph. Under reduced motion the shutter is not drawn: the panel
-  // fades in whole, once.
+  // Ticker Exchange doctrine: a plain static notice. No shutter, no
+  // parting, no staggered rise — the panel names the plane, states what
+  // an entered herald sees, and offers the door. The mark is the
+  // exchange's quote-bars glyph. Identical under reduced motion.
   //
   // HONESTY LAW: the veil never fakes the plane's data. It shows the
   // frame and the vocabulary; the ledger behind the glass stays the
@@ -55,8 +53,8 @@
       <div class="ov-sees">
         <div class="ov-sees-title">ENTERED HERALDS SEE</div>
         <ul>
-          {#each sees as s, i (s)}
-            <li style="--rise-i: {i}">{s}</li>
+          {#each sees as s (s)}
+            <li>{s}</li>
           {/each}
         </ul>
       </div>
@@ -70,9 +68,6 @@
         one phone number, thirty days, no password.</span>
     </div>
   </div>
-  <!-- the two shutter panes — they part once, then leave the flow -->
-  <div class="ov-veil left" aria-hidden="true"></div>
-  <div class="ov-veil right" aria-hidden="true"></div>
 </div>
 
 <style>
@@ -116,16 +111,10 @@
   .ov-sees li {
     font-size: 11.5px; color: var(--ink); line-height: 1.6;
     padding: 3px 0 3px 16px; position: relative;
-    animation: ov-rise var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--rise-i) * var(--silk-stagger) + 260ms);
   }
   .ov-sees li::before {
     content: "◆"; position: absolute; left: 0; top: 4px;
     font-size: 7px; color: var(--bz-gold);
-  }
-  @keyframes ov-rise {
-    0% { opacity: 0; transform: translateY(8px); }
-    100% { opacity: 1; transform: translateY(0); }
   }
 
   .ov-foot {
@@ -135,43 +124,7 @@
   }
   .ov-honest { font-size: 10px; color: var(--dim); line-height: 1.55; flex: 1; min-width: 220px; }
 
-  /* ── THE SHUTTER PANES — steel slats parting from the seam ──────── */
-  .ov-veil {
-    position: absolute; top: 0; bottom: 0; width: 50.5%;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(90deg,
-        rgb(var(--pal-ffffff) / 0.06) 0 6px,
-        rgb(var(--pal-ffffff) / 0.025) 6px 12px),
-      rgb(var(--pal-000000) / 0.72);
-    backdrop-filter: blur(1.5px);
-  }
-  .ov-veil.left {
-    left: 0; border-right: 1px solid var(--bz-gold-line);
-    animation: veil-part-l var(--silk-3) var(--silk-in-out) 140ms forwards;
-  }
-  .ov-veil.right {
-    right: 0; border-left: 1px solid var(--bz-gold-line);
-    animation: veil-part-r var(--silk-3) var(--silk-in-out) 140ms forwards;
-  }
-  @keyframes veil-part-l {
-    0% { transform: translateX(0); opacity: 1; }
-    70% { opacity: 1; }
-    100% { transform: translateX(-104%); opacity: 0; }
-  }
-  @keyframes veil-part-r {
-    0% { transform: translateX(0); opacity: 1; }
-    70% { opacity: 1; }
-    100% { transform: translateX(104%); opacity: 0; }
-  }
 
-  @media (prefers-reduced-motion: reduce) {
-    .ov-veil { display: none; }
-    .ov-sees li { animation-duration: var(--silk-1); animation-delay: 0ms; }
-  }
-  @media (forced-colors: active) {
-    .ov-veil { display: none; }
-  }
   @media (max-width: 640px) {
     .ov-body { padding: 14px 14px 12px; }
     .ov-plane { font-size: 12.5px; }

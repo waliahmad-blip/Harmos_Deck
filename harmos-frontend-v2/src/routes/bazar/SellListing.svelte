@@ -363,7 +363,7 @@
     display: grid; grid-template-columns: minmax(0, 1fr) 320px;
     gap: 18px; align-items: start;
   }
-  .sl-panel { max-width: 700px; }
+  .sl-panel { width: 100%; }
   .sl-ship { display: flex; flex-direction: column; }
   .sl-check {
     display: flex; gap: 8px; align-items: center; font-size: 11px;

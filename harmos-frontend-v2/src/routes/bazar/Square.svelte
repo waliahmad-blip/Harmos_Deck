@@ -30,7 +30,6 @@
     from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
   import TrustTags from "./w/TrustTags.svelte";
-  import MerkleRain from "./w/MerkleRain.svelte";
 
   interface Card {
     listing_id: string; title: string; price?: number; currency?: string;
@@ -156,7 +155,6 @@
 </script>
 
 <section class="bz-panel nw-hero">
-  <MerkleRain />
   <div class="nw-hero-body">
     <div class="bz-spread">
       <div>
@@ -533,11 +531,11 @@
   }
   .nw-emptyhero-sub {
     font-size: 11.5px; color: var(--dim); line-height: 1.7;
-    max-width: 520px; margin: 0 auto 20px;
+    margin: 0 0 20px;
   }
   .nw-vocab {
     display: flex; flex-direction: column; gap: 8px;
-    max-width: 660px; margin: 0 auto 22px;
+    margin: 0 0 22px;
   }
   .nw-vocab-row {
     display: flex; gap: 12px; align-items: baseline;

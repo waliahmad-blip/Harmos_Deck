@@ -199,7 +199,7 @@
     background: rgb(var(--pal-ffffff) / 0.015);
   }
   .wd-masks-caption {
-    margin: 8px auto 0; max-width: 520px; text-align: center;
+    margin: 8px 0 0; text-align: center;
     font-size: 10.5px; letter-spacing: 0.4px; color: var(--dim); line-height: 1.6;
   }
 
