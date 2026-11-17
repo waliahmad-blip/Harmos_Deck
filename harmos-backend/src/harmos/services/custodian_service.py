@@ -87,7 +87,7 @@ def _id(prefix: str) -> str:
 
 
 def _sha(payload: str) -> str:
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return hashlib.sha512(payload.encode("utf-8")).hexdigest()
 
 
 def _settlement_fee(amount: float) -> float:

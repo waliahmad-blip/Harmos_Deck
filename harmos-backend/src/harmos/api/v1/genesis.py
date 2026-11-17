@@ -658,7 +658,7 @@ class GenesisAttestationProof:
     enclave_id: str
     runtime_nonce: str
     chronicle_leaf_hash: str
-    pqc_dilithium_sig: str
+    pqc_mldsa_sig: str
     pqc_public_key: str
     pqc_fingerprint: str
     attested_at: float = field(default_factory=time.time)
@@ -696,7 +696,7 @@ async def generate_genesis_attestation(body: GenesisAttestationRequest) -> Dict[
         enclave_id=body.enclave_id,
         runtime_nonce=nonce,
         chronicle_leaf_hash=leaf_hash,
-        pqc_dilithium_sig=envelope["signature"],
+        pqc_mldsa_sig=envelope["signature"],
         pqc_public_key=envelope["public_key"],
         pqc_fingerprint=envelope["fingerprint"],
         attested_at=now,

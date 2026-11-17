@@ -275,7 +275,7 @@ async def join_waitlist(
     pqc_seal = integrity_mac(
         "harmos:waitlist:attestation:v1",
         f"{ticket_id}:{clean_email}:{now}",
-        digestmod=hashlib.sha3_256,
+        digestmod=hashlib.sha3_512,
     )
 
     # Calculate initial priority score
@@ -702,7 +702,7 @@ class ProofOfWorkEngine:
     @classmethod
     def verify_solution(cls, challenge: str, nonce: int, difficulty_bits: int = 16) -> bool:
         payload = f"{challenge}:{nonce}".encode("ascii")
-        digest = hashlib.sha256(payload).hexdigest()
+        digest = hashlib.sha512(payload).hexdigest()
         required_zeroes = difficulty_bits // 4
         return digest.startswith("0" * required_zeroes)
 
@@ -825,7 +825,7 @@ async def verify_ticket_cryptographic_seal(ticket_id: str):
     expected_seal = integrity_mac(
         "harmos:waitlist:attestation:v1",
         f"{clean_id}:{cand.email}:{cand.created_at}",
-        digestmod=hashlib.sha3_256,
+        digestmod=hashlib.sha3_512,
     )
     seal_valid = hmac.compare_digest(expected_seal, cand.pqc_attestation_seal)
 

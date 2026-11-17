@@ -340,7 +340,7 @@ class SynodTranscript:
     reality_check: Optional[Dict[str, Any]] = None
 
     def compute_digest(self) -> str:
-        """Compute canonical SHA256 digest of deliberation transcript."""
+        """Compute canonical SHA512 digest of deliberation transcript."""
         payload = {
             "tid": self.transcript_id,
             "pid": self.proposal_id,

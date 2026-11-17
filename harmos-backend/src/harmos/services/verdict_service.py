@@ -9,11 +9,11 @@ operators, from CONCLAVE escrow disagreements, from SENTINEL slashing appeals,
 and from AGORA order escalations. The ruling engine is deliberately
 deterministic and transparent:
 
-1. EVIDENCE — every packet is hashed (SHA-256 over canonical fields) and
+1. EVIDENCE — every packet is hashed (SHA-512 over canonical fields) and
    weighted by the submitting side. Retracted packets are excluded from
    weights but remain in the record for audit.
 2. MERKLE — all active evidence hashes for a dispute fold into one evidence
-   merkle root (pairwise SHA-256, odd leaf duplicated).
+   merkle root (core promotion MerkleTree, SHA-512).
 3. RULING — claimant vs respondent aggregate weights produce a ruling:
        margin >= 25%  → favored side wins
        margin <  25%  → SPLIT
@@ -91,19 +91,20 @@ def _id(prefix: str) -> str:
 
 
 def _sha(payload: str) -> str:
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    return hashlib.sha512(payload.encode("utf-8")).hexdigest()
 
 
 def _merkle(leaves: List[str]) -> str:
-    """Pairwise SHA-256 merkle root; odd leaf duplicated. Empty → zero hash."""
+    """Evidence root via the core promotion tree (SHA-512, domain-separated).
+
+    The local pairwise hasher duplicated the odd leaf — the CVE-2012-2459
+    shape, where [a,b,c] and [a,b,c,c] share a root. Deleted: the one core
+    MerkleTree promotes odd nodes and is the single tree doctrine.
+    """
+    from harmos.lib.merkle import MerkleTree
     if not leaves:
         return _sha("harmos:verdict:empty")
-    level = sorted(leaves)
-    while len(level) > 1:
-        if len(level) % 2:
-            level.append(level[-1])
-        level = [_sha(level[i] + level[i + 1]) for i in range(0, len(level), 2)]
-    return level[0]
+    return MerkleTree(sorted(leaves)).root_hex
 
 
 def _tokenize(text: str) -> List[str]:

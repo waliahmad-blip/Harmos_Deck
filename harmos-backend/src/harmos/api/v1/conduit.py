@@ -606,7 +606,7 @@ async def get_crdt_state_digest():
     return CRDTStateDigestResponse(
         state_root_digest=digest,
         lamport_clock=res.lamport_clock,
-        elements_checksum=hashlib.sha256(str(len(res.operations_log)).encode()).hexdigest()[:16],
+        elements_checksum=hashlib.sha512(str(len(res.operations_log)).encode()).hexdigest()[:16],
     )
 
 @router.post("/conduit/kademlia/find-node")

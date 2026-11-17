@@ -5,7 +5,7 @@ Merkle tree and ML-DSA-87 signer for HARMOS receipts.
 This module is the cryptographic core of the receipt system. Every agent
 action becomes a receipt. Receipts are reduced to canonical digests, hashed
 into a Merkle tree, grouped into per-epoch batches, and signed with ML-DSA-87
-(FIPS 204). The anchoring worker only ever sees the 32-byte batch root that
+(FIPS 204). The anchoring worker only ever sees the 64-byte batch root that
 this module produces, so anything that changes how that root is computed is a
 change to every receipt already anchored. See Ledger section 4.2 for receipt
 canonicalisation, 4.3 for epoch batching, 6.1 for key custody and rotation,
@@ -23,7 +23,7 @@ Design invariants held by this file
 1. Domain separation. Every hash input is prefixed with a versioned domain
    tag: leaves, interior nodes, the empty tree, receipts, batch roots, key
    fingerprints, canonical JSON and anchor payloads all use distinct tags.
-   Two different meanings can never share one SHA-256 preimage.
+   Two different meanings can never share one SHA-512 preimage.
 
 2. Unambiguous encodings. Receipt fields and batch names are length-prefixed
    before hashing. Concatenations that could be read two ways are impossible
@@ -373,7 +373,7 @@ class IndexOutOfRangeError(MerkleError, IndexError):
 
 
 class InvalidDigestLengthError(MerkleError, ValueError):
-    """A digest is not 32 bytes after decoding."""
+    """A digest is not 64 bytes after decoding."""
 
 
 class InvalidProofPositionError(MerkleError, ValueError):
@@ -564,7 +564,7 @@ def _digest_bytes(value: Any) -> bytes:
             f"digest must be bytes or hex text, not {type(value).__name__}"
         )
     if len(raw) != DIGEST_BYTES:
-        raise InvalidDigestLengthError(f"digest must be 32 bytes, got {len(raw)}")
+        raise InvalidDigestLengthError(f"digest must be 64 bytes, got {len(raw)}")
     return raw
 
 
@@ -632,7 +632,7 @@ class SessionLike(typing.Protocol):
 
 @dataclass(frozen=True)
 class KeyFingerprint:
-    """First 16 hex characters of SHA-256 over the domain-tagged public key.
+    """First 16 hex characters of SHA-512 over the domain-tagged public key.
 
     Fingerprints are short labels for humans and logs. They are not identities
     in the cryptographic sense; always compare full public keys when it counts.
@@ -791,7 +791,7 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 
 def canonical_json_digest(value: Any) -> bytes:
-    """Domain-tagged SHA-256 over the canonical JSON encoding."""
+    """Domain-tagged SHA-512 over the canonical JSON encoding."""
     return hashlib.sha512(DOMAIN_CANONICAL_JSON + canonical_json_bytes(value)).digest()
 
 
@@ -1179,7 +1179,7 @@ class MerkleMultiProof:
                 if side not in _POSITIONS:
                     raise ProofDecodeError(f"unknown proof position {side!r}")
                 if len(sibling) != DIGEST_BYTES:
-                    raise ProofDecodeError("proof sibling must be 32 bytes")
+                    raise ProofDecodeError("proof sibling must be 64 bytes")
         if len(self.nodes) != _level_count(self.tree_size) - 1:
             raise ProofDecodeError("node level count does not match the tree size")
 
@@ -1347,7 +1347,7 @@ def verify_merkle_proof(
     """Check an inclusion proof. Never raises; any malformed input is False.
 
     Each proof step is (side, sibling), where side is "L" or "R" and sibling
-    is 32 bytes or 64 hex characters. Hex parse errors, wrong digest lengths,
+    is 64 bytes or 128 hex characters. Hex parse errors, wrong digest lengths,
     unknown sides and library exceptions all produce False.
     """
     try:
@@ -1701,7 +1701,7 @@ def sign_batch_manifest(batch: MerkleBatch, signer: PQCSigner) -> SignedBatchMan
 # ==============================================================================
 # ANCHOR RECORDS AND THE VERIFICATION POLICY
 #
-# The anchoring worker only ever sees the 32-byte batch root. AnchorRecord is
+# The anchoring worker only ever sees the 64-byte batch root. AnchorRecord is
 # the full statement it stores: the root, the batch identity, the receipt
 # count and the signature over the root under the anchor context. Ledger 6.4
 # is enforced by VerificationPolicy before any cryptographic work happens.
@@ -2018,7 +2018,7 @@ class PQCSigner:
         digest: bytes | str,
         context: bytes | None = None,
     ) -> dict[str, str]:
-        """Sign a 32-byte receipt digest and return the wire payload."""
+        """Sign a 64-byte receipt digest and return the wire payload."""
         message = _digest_bytes(digest)
         return {
             "algorithm": ALGORITHM_NAME,
@@ -2051,7 +2051,7 @@ class PQCSigner:
         pub_key: bytes | str,
         context: bytes | None = None,
     ) -> bool:
-        """Verify a signature over a 32-byte digest. Returns False on any failure."""
+        """Verify a signature over a 64-byte digest. Returns False on any failure."""
         try:
             message = _digest_bytes(digest)
         except Exception:
@@ -2284,7 +2284,7 @@ def leaf_and_node_never_collide(samples: Iterable[bytes]) -> bool:
     """Confirm domain separation for 64-byte samples split into two child digests.
 
     The same 64 bytes must hash differently as a leaf and as an interior node.
-    They must also differ from a plain SHA-256 of the same bytes, so that no
+    They must also differ from a plain SHA-512 of the same bytes, so that no
     context-free hash can be used to forge either kind.
     """
     for raw in samples:
@@ -2779,7 +2779,7 @@ def check_canonical_json() -> str:
 @_self_test
 def check_receipt_digest_validation() -> str:
     good = ReceiptDigest("rid-1", "nonce-1", "cm-1", "ml-1")
-    _expect(len(good.digest()) == DIGEST_BYTES, "receipt digest is not 32 bytes")
+    _expect(len(good.digest()) == DIGEST_BYTES, "receipt digest is not 64 bytes")
     _expect(good.hexdigest() == good.digest().hex(), "hexdigest disagrees with digest")
     try:
         ReceiptDigest.from_mapping(

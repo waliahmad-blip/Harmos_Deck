@@ -125,7 +125,7 @@ class SovereignInvoice:
 
     def calculate_statement_hash(self) -> str:
         raw = f"{self.invoice_id}:{self.tenant_id}:{self.subtotal_usd}:{self.total_usd}:{self.issued_at}:{len(self.line_items)}"
-        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        return hashlib.sha512(raw.encode("utf-8")).hexdigest()
 
 # ==============================================================================
 # SECTION 2: MULTI-CURRENCY PRICING ORACLE & COMPUTE METERING

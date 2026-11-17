@@ -203,7 +203,7 @@ class SemanticResponseCache:
     """
     High-performance LRU cache for deterministic and identical LLM tool evaluations:
     - Bypasses redundant upstream API queries for identical tool parameters
-    - Normalizes prompt strings and computes SHA-256 fingerprint
+    - Normalizes prompt strings and computes SHA-512 fingerprint
     - Automatically evicts stale responses based on configured TTL (default 24h)
     """
 

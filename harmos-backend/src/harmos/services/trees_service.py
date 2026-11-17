@@ -38,7 +38,7 @@ MAX_LISTED_LEAVES = 1024
 
 WIRE = {
     "version": "v1",
-    "hash": "sha256",
+    "hash": "sha512",
     "leaf_prefix_hex": "00",
     "node_prefix_hex": "01",
     "day_tree": "sorted set (D149); no consistency proof",

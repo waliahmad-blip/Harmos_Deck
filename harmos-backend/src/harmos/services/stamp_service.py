@@ -460,7 +460,7 @@ class HardwarePUFTagEngine:
         return cert
 
     def generate_challenge(self, tag_id: str) -> str:
-        """Generates a cryptographic 256-bit challenge for the silicon PUF chip."""
+        """Generates a cryptographic 512-bit challenge for the silicon PUF chip."""
         nonce = secrets.token_hex(16)
         ts = int(time.time() * 1000)
         return hashlib.sha3_512(f"{tag_id}::{nonce}::{ts}".encode()).hexdigest()

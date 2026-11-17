@@ -51,7 +51,7 @@ Design notes
   lossless.
 * JSON columns keep structured payloads (reasons, disagreements, source
   lists) portable across SQLite (live) and PostgreSQL (cloud graduation).
-* Secrets are never stored: the cache keys on a SHA-256 of the normalized
+* Secrets are never stored: the cache keys on a SHA-512 of the normalized
   question, evidence stores snippet HASHES with snippets trimmed, and
   zero-retention queries persist digests only.
 * The receipt chain mirrors ``ProxyReceiptModel``: ``prev_hash`` links
@@ -1016,7 +1016,7 @@ def is_valid_feedback(value: str) -> bool:
 
 
 def question_fingerprint(question: str) -> str:
-    """SHA-256 of the RAW question — the receipt's question_hash.
+    """SHA-512 of the RAW question — the receipt's question_hash.
 
     The receipt chain binds the exact words the user asked; normalization
     is a cache concern, never a sealing concern.

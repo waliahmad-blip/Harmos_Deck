@@ -12,7 +12,7 @@ arbiters.
 
 Money doctrine (Phase-0 lock): Harmos never touches money. Parties pay each
 other directly (Wise / crypto / PayPal / bank); proofs are uploaded, hashed
-(SHA-256), and sealed into the deal's event chain. The fee engine
+(SHA-512), and sealed into the deal's event chain. The fee engine
 is modelled here but ships DISABLED (``fees_enabled=False``) until the
 post-pilot flip, which requires a sealed 30-day advance notice.
 
@@ -28,7 +28,7 @@ bazar_heralds               global trader identity (Verdict, tier, passport)
 bazar_otp_codes             WhatsApp OTP challenges (hashed, single-use)
 bazar_sessions              herald auth sessions (JWT jti binding, revocable)
 bazar_listings              items for sale (physical + digital, versioned)
-bazar_listing_photos        listing media (R2 key + SHA-256 content hash)
+bazar_listing_photos        listing media (R2 key + SHA-512 content hash)
 bazar_deals                 sealed deal state machine (the heart)
 bazar_deal_events           per-deal merkle chain (every state change a leaf)
 bazar_deal_messages         in-deal chat (each message sealed as a leaf)
@@ -48,7 +48,7 @@ Design notes
 * JSON columns keep structured payloads (checkpoints, ward votes, FX refs)
   portable across SQLite (dev) and PostgreSQL (cloud graduation).
 * Secrets are never stored in plaintext: OTP codes and session tokens are
-  SHA-256 digests; payment proof PII is masked before persistence; raw
+  SHA-512 digests; payment proof PII is masked before persistence; raw
   evidence lives in R2 with only its content hash on-chain here.
 * Verdict is a derived integer (50 base, only moved by sealed outcomes and
   vouch stakes). It is stored for query speed but is always recomputable
@@ -96,7 +96,7 @@ def sha512_hex(data: bytes) -> str:
 
 
 def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str, ts: float) -> str:
-    """Deterministic deal-chain leaf: SHA-256(prev | type | payload | ts).
+    """Deterministic deal-chain leaf: SHA-512(prev | type | payload | ts).
 
     The first event in a deal chain passes ``prev_hash=""``. Verification is
     pure recomputation — any tampering with any event breaks every leaf
@@ -366,7 +366,7 @@ class BazarHeraldModel(Base):
     herald_id: Mapped[str] = mapped_column(String(32), primary_key=True,
                                            default=lambda: new_herald_id())
     phone_e164: Mapped[str] = mapped_column(String(24), unique=True, index=True)
-    # SHA-256 of phone for privacy-preserving lookups/joins without PII.
+    # SHA-512 of phone for privacy-preserving lookups/joins without PII.
     phone_sha256: Mapped[str] = mapped_column(String(64), unique=True, index=True)
 
     # ── Public persona ──────────────────────────────────────────────────
@@ -456,7 +456,7 @@ class BazarHeraldModel(Base):
 class BazarOtpCodeModel(Base):
     """A WhatsApp OTP challenge — hashed, single-use, short-lived.
 
-    The raw 6-digit code is NEVER persisted: only its SHA-256 digest. The
+    The raw 6-digit code is NEVER persisted: only its SHA-512 digest. The
     code travels over WhatsApp (E2E encrypted) — no SMS fees, no SIM-swap
     fraud surface, delivery in 190+ countries for ~$0.015 domestically.
     """
@@ -612,7 +612,7 @@ class BazarListingModel(Base):
     # ── Sealing ─────────────────────────────────────────────────────────
     version: Mapped[int] = mapped_column(Integer, default=1)
     manifest_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    # SHA-256 over canonical(title, desc, price, currency, photo hashes, v)
+    # SHA-512 over canonical(title, desc, price, currency, photo hashes, v)
 
     # ── State ───────────────────────────────────────────────────────────
     status: Mapped[str] = mapped_column(String(16), default=ListingStatus.DRAFT, index=True)
@@ -832,7 +832,7 @@ class BazarDealModel(Base):
 class BazarDealEventModel(Base):
     """One sealed leaf in a deal's merkle chain.
 
-    ``leaf_hash = SHA-256(prev_leaf | event_type | canonical(payload) | ts)``.
+    ``leaf_hash = SHA-512(prev_leaf | event_type | canonical(payload) | ts)``.
     Verification walks the chain and recomputes — any edit, deletion, or
     reordering breaks every downstream hash. The Synod court reads ONLY
     these leaves as evidence; unsealed claims don't exist.
@@ -1204,7 +1204,7 @@ class BazarDisputeRulingModel(Base):
     ward_votes: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     # [{"ward": "W3", "vote": "buyer_favored", "cites": ["a71c…", "…"]}]
     transcript_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
-    # SHA-256 of the sealed deliberation transcript (stored in R2).
+    # SHA-512 of the sealed deliberation transcript (stored in R2).
 
     # ── Effects applied (auditable) ─────────────────────────────────────
     verdict_deltas: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
@@ -1416,7 +1416,7 @@ class BazarNotificationModel(Base):
     * Every decision is a row — SENT, QUEUED (pending/deferred), FAILED,
       or DROPPED. Silence is recorded with its reason, never invisible.
     * Each herald's rows form their own hash chain
-      (``content_hash = SHA-256(prev | herald | event | body | ts)``).
+      (``content_hash = SHA-512(prev | herald | event | body | ts)``).
       The deal chain proves what happened; this chain proves what the
       herald was TOLD. Two chains, two truths, cross-checkable.
     * ``receipt`` carries the provider's answer — or ``{"echo": true}``

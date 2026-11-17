@@ -201,7 +201,7 @@ class CustodyPayout(Base):
 class CustodyLedgerEntry(Base):
     """Append-only, hash-chained ledger — every balance mutation leaves an entry.
 
-    entry_hash = sha256(prev_entry_hash | wallet_id | kind | amount | balance_after | ts)
+    entry_hash = sha512(prev_entry_hash | wallet_id | kind | amount | balance_after | ts)
     making the ledger tamper-evident per wallet. Verified by the audit endpoint.
     """
 

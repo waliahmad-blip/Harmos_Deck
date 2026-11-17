@@ -11,7 +11,7 @@ Phase 23 — Drops 8/9: the public OpenAI-compatible proxy. Two tables:
 
 Key doctrine (mirrors the OTP code doctrine — never persist the secret):
     The raw key (``hmk_<urlsafe>``) is shown to the herald EXACTLY ONCE
-    at mint time. The row stores only its SHA-256 digest plus an 8-char
+    at mint time. The row stores only its SHA-512 digest plus an 8-char
     display prefix. Losing the key means minting a new one; there is no
     recovery path because there is nothing stored to recover.
 
@@ -63,7 +63,7 @@ class HeraldApiKeyModel(Base):
     herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     # ── The secret, digested ──────────────────────────────────────────
-    # SHA-256 of the raw `hmk_…` key. Unique because collisions would be
+    # SHA-512 of the raw `hmk_…` key. Unique because collisions would be
     # a broken hash, not a design choice.
     key_sha256: Mapped[str] = mapped_column(String(64), unique=True,
                                             index=True)
@@ -137,11 +137,11 @@ class ProxyReceiptModel(Base):
     outcome: Mapped[str] = mapped_column(String(24), index=True)
 
     # ── The seal ──────────────────────────────────────────────────────
-    # manifest_hash — SHA-256 of the canonical request (model + messages
-    # + params). response_hash — SHA-256 of the served completion text
+    # manifest_hash — SHA-512 of the canonical request (model + messages
+    # + params). response_hash — SHA-512 of the served completion text
     # (empty string hashed for refusals/errors: the refusal IS the
-    # response). merkle_root — sha256(manifest_hash | response_hash |
-    # prev_hash): the chain link. receipt_hash — sha256 over the full
+    # response). merkle_root — sha512(manifest_hash | response_hash |
+    # prev_hash): the chain link. receipt_hash — sha512 over the full
     # sealed row content; the NEXT row's prev_hash points here.
     manifest_hash: Mapped[str] = mapped_column(String(64))
     response_hash: Mapped[str] = mapped_column(String(64))

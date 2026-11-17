@@ -362,7 +362,7 @@ def _probe_signer_status() -> Dict[str, Any]:
     probe["signer_constructed"] = True
     probe.update(_signer_identity_fields(signer))
     try:
-        digest = hashlib.sha256(_SIGNER_SELF_TEST_LABEL).digest()
+        digest = hashlib.sha512(_SIGNER_SELF_TEST_LABEL).digest()
         signature_hex = signer.sign(digest)
         verified = PQCSigner.verify_signature_static(
             digest.hex(), signature_hex, signer.public_key_hex,

@@ -210,7 +210,7 @@ class TermsViolationError(BazarDealError):
 class ChainWriter:
     """Seals a deal event as a merkle leaf and advances the deal head.
 
-    leaf_hash = SHA-256(prev_leaf | event_type | canonical(payload) | ts)
+    leaf_hash = SHA-512(prev_leaf | event_type | canonical(payload) | ts)
 
     The writer is the ONLY code that inserts into bazar_deal_events and the
     only code that mutates chain_head / chain_length. Every service method

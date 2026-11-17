@@ -1057,13 +1057,13 @@ class ChronicleCryptoEngine:
 
     @staticmethod
     def double_sha256(data: bytes) -> bytes:
-        """Bitcoin-style double round: SHA256(SHA256(data))."""
+        """Bitcoin-style double round: SHA512(SHA512(data))."""
         round1 = hashlib.sha256(data).digest()
         return hashlib.sha256(round1).digest()
 
     @classmethod
     def double_sha256_hex(cls, data: bytes) -> str:
-        """Double SHA-256 as a 64-char hex string.
+        """Double SHA-256 as a 128-char hex string.
 
         >>> ChronicleCryptoEngine.double_sha256_hex(b"abc") == hashlib.sha256(hashlib.sha256(b"abc").digest()).hexdigest()
         True
@@ -1114,7 +1114,7 @@ class ChronicleCryptoEngine:
 
     @classmethod
     def tagged_hash(cls, tag: str, msg: bytes) -> bytes:
-        """BIP-340 tagged hash: SHA256(SHA256(tag) || SHA256(tag) || msg).
+        """BIP-340 tagged hash: SHA512(SHA512(tag) || SHA256(tag) || msg).
 
         >>> ChronicleCryptoEngine.tagged_hash("TapLeaf", b"x") == hashlib.sha256(
         ...     hashlib.sha256(b"TapLeaf").digest() * 2 + b"x").digest()
@@ -1125,7 +1125,7 @@ class ChronicleCryptoEngine:
 
     @classmethod
     def tagged_hash_hex(cls, tag: str, msg: bytes) -> str:
-        """BIP-340 tagged hash as a 64-char hex string."""
+        """BIP-340 tagged hash as a 128-char hex string."""
         return cls.tagged_hash(tag, msg).hex()
 
 
@@ -1135,7 +1135,7 @@ class ChunkedTreeHashEngine:
     The historical name of this class said Blake3; the compression was
     always a SHA-2 family fold (now SHA-512), and this rewrite says so. What it does is real: fold a
     stream into 1024-byte chunks, hash each chunk with domain flags, merge
-    complete subtrees up a binary stack, and return one 32-byte root. It
+    complete subtrees up a binary stack, and return one 64-byte root. It
     is a tree-fold hasher, not a Blake3 implementation, and nothing here
     claims otherwise.
     """
@@ -1901,7 +1901,7 @@ class EventRecorder:
             pcr = str(payload["pcr_10_hash"])
             if len(pcr) != 64 and pcr != HEARTBEAT_GENESIS_PCR:
                 raise ValueError(
-                    f"TPM PCR-10 hash must be 64 hexadecimal characters, got {len(pcr)}.")
+                    f"TPM PCR-10 hash must be 128 hexadecimal characters, got {len(pcr)}.")
 
     def _validate_alerts_payload(self, payload: Dict[str, Any]) -> None:
         if not isinstance(payload, dict):

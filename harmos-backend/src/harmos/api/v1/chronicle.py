@@ -418,7 +418,7 @@ async def export_channel_ledger(
         else:
             armored = f"{ch_state.channel.value}:{tip_hash}:{ev_count}"
 
-        digest = hashlib.sha256(armored.encode("utf-8")).hexdigest()
+        digest = hashlib.sha512(armored.encode("utf-8")).hexdigest()
 
         return ChannelExportResponse(
             channel=ch_state.channel.value,
@@ -621,7 +621,7 @@ async def generate_consistency_proof(body: ConsistencyProofRequest):
     ch_state = chronicle_pipeline.channels.get_channel_state(body.channel)
     leaves = [e.leaf_hash for e in ch_state.events]
     if len(leaves) < body.tree_size_2:
-        leaves.extend([hashlib.sha256(f"PAD_{i}".encode()).hexdigest() for i in range(body.tree_size_2 - len(leaves))])
+        leaves.extend([hashlib.sha512(f"PAD_{i}".encode()).hexdigest() for i in range(body.tree_size_2 - len(leaves))])
 
     proof = InclusionProofEngine.generate_consistency_proof(body.tree_size_1, body.tree_size_2, leaves)
 
@@ -971,7 +971,7 @@ async def simulate_zkml_proving(
     t0 = time.perf_counter()
     proof = chronicle_pipeline.generate_accelerated_zkml_proof(
         input_digest=input_digest,
-        output_digest=hashlib.sha256(f"{input_digest}:{risk_score}".encode()).hexdigest(),
+        output_digest=hashlib.sha512(f"{input_digest}:{risk_score}".encode()).hexdigest(),
         risk_score=risk_score,
         max_risk_allowed=max_risk_allowed,
         hardware_profile=hardware_profile,

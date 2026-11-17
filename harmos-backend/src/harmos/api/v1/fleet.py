@@ -640,7 +640,7 @@ async def create_fleet_snapshot(
     snapshot_id = f"snap_{int(time.time())}_{secrets.token_hex(4)}"
 
     raw_state = f"{_active_defcon.value}:{_fleet_contained}:{len(TEE_NODES_DB)}:{len(QUARANTINED_AGENTS_DB)}:{time.time()}"
-    state_root = hashlib.sha256(raw_state.encode("utf-8")).hexdigest()
+    state_root = hashlib.sha512(raw_state.encode("utf-8")).hexdigest()
 
     snapshot = FleetSnapshotRecord(
         snapshot_id=snapshot_id,
@@ -985,7 +985,7 @@ async def execute_canary_probe(target_node_id: str = Query(...)):
     start_time = time.perf_counter()
 
     # Synthetic enclave memory probe
-    mem_proof = hashlib.sha256(f"{target_node_id}:{node.pcr_10_runtime_hash}:{time.time()}".encode()).hexdigest()
+    mem_proof = hashlib.sha512(f"{target_node_id}:{node.pcr_10_runtime_hash}:{time.time()}".encode()).hexdigest()
     elapsed_ms = round((time.perf_counter() - start_time) * 1000.0 + 0.45, 2)
 
     result = CanaryProbeResult(

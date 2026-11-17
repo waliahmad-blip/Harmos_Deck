@@ -166,7 +166,7 @@ def _new_id() -> str:
 
 def _content_hash(prev_hash: str, herald_id: str, event_type: str,
                   body: str, ts: float) -> str:
-    """SHA-256(prev | herald | event | body | ts) — the outbox's own seal.
+    """SHA-512(prev | herald | event | body | ts) — the outbox's own seal.
 
     Deliberately NOT the deal leaf hash: the outbox chain proves what the
     herald was TOLD; the deal chain proves what HAPPENED. Two chains, two

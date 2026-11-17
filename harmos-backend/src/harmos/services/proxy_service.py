@@ -316,10 +316,10 @@ def _canonical_request(body: ChatCompletionIn) -> str:
 
 class ReceiptService:
     """One sealed row per proxied call. The chain:
-        manifest_hash  = sha256(canonical request)
-        response_hash  = sha256(served completion text — "" when refused)
-        merkle_root    = sha256(manifest | response | prev_hash)
-        receipt_hash   = sha256(receipt_id | nonce | manifest | root | ts)
+        manifest_hash  = sha512(canonical request)
+        response_hash  = sha512(served completion text — "" when refused)
+        merkle_root    = sha512(manifest | response | prev_hash)
+        receipt_hash   = sha512(receipt_id | nonce | manifest | root | ts)
     prev_hash is the previous row's receipt_hash — delete or edit any
     row and every later root stops recomputing. The signature binds
     receipt_id + nonce + manifest + root via ExecutionReceipt.
