@@ -148,7 +148,7 @@
     padding: 10px;
     box-shadow: inset 0 6px 14px rgb(var(--pal-000000) / 0.4);
   }
-  .fl-folder {
+  .fl-folder { opacity: 1; transform: translateX(0); 
     position: relative;
     display: grid; grid-template-columns: 92px 170px 1fr 100px 100px 70px;
     gap: 10px; align-items: center; text-align: left;
@@ -156,15 +156,11 @@
     border: 1px solid var(--line);
     border-radius: 4px 8px 8px 4px; padding: 11px 14px 11px 16px;
     cursor: pointer; font-family: inherit; color: var(--ink);
-    animation: fl-file-in var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--i) * 24ms);
+    
+    
     transition: transform var(--silk-2) var(--silk-out),
                 border-color var(--silk-2) var(--silk-out),
                 box-shadow var(--silk-2) var(--silk-out);
-  }
-  @keyframes fl-file-in {
-    from { opacity: 0; transform: translateX(-10px); }
-    to   { opacity: 1; transform: translateX(0); }
   }
   /* the pull: the folder slides a finger's width out of the drawer */
   .fl-folder:hover {
@@ -194,6 +190,5 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fl-folder { animation: none; transition: none; }
   }
 </style>

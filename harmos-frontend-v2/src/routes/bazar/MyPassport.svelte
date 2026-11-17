@@ -370,19 +370,11 @@
   .pp-page { padding: 18px 20px; background: rgb(var(--pal-ffffff) / 0.012); }
   .pp-page-l {
     transform-origin: left center;
-    animation: pp-open-l var(--silk-4) var(--silk-out) both;
+    
   }
   .pp-page-r {
     transform-origin: right center;
-    animation: pp-open-r var(--silk-4) var(--silk-out) both;
-  }
-  @keyframes pp-open-l {
-    from { transform: rotateY(-14deg); opacity: 0.4; }
-    to   { transform: rotateY(0deg);  opacity: 1; }
-  }
-  @keyframes pp-open-r {
-    from { transform: rotateY(10deg); opacity: 0.4; }
-    to   { transform: rotateY(0deg);  opacity: 1; }
+    
   }
   .pp-seam {
     position: absolute; left: 50%; top: 10px; bottom: 10px; width: 22px;
@@ -406,14 +398,10 @@
     color: var(--bz-gold-ink); font-size: 10px;
     background: rgb(var(--pal-ffffff) / 0.08);
     transform: rotate(-3deg);
-    animation: pp-punch var(--silk-2) var(--silk-spring) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger));
+    
+    
   }
   .pp-vbox:nth-child(even) { transform: rotate(2.5deg); }
-  @keyframes pp-punch {
-    from { transform: scale(1.6) rotate(0deg); opacity: 0; }
-    to   { transform: scale(1); opacity: 1; }
-  }
   .pp-vbox-empty { font-size: 9.5px; letter-spacing: 1.4px; color: var(--dim); }
   .pp-quota-cap { font-size: 10px; color: var(--dim); letter-spacing: 0.6px; margin: 8px 0 0; }
 
@@ -431,12 +419,8 @@
     padding: 9px 8px 9px 10px; cursor: pointer; font-family: inherit;
     text-align: left;
     transition: width var(--silk-2) var(--silk-out), background var(--silk-2) var(--silk-out);
-    animation: pp-tab-in var(--silk-3) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger) + 200ms);
-  }
-  @keyframes pp-tab-in {
-    from { transform: translateX(14px); opacity: 0; }
-    to   { transform: translateX(0);    opacity: 1; }
+    
+    
   }
   .pp-tab:hover, .pp-tab:focus-visible {
     width: 74px;
@@ -499,20 +483,8 @@
     .pp-book { padding-right: 10px; }
     .pp-spread { grid-template-columns: 1fr; }
     .pp-seam { display: none; }
-    .pp-tabs {
-      position: static; flex-direction: row; flex-wrap: wrap; gap: 8px;
-      margin-top: 10px;
-    }
-    .pp-tab {
-      width: auto; border-left: 1px solid var(--bz-gold-line);
-      border-radius: 8px; flex: 1 1 30%;
-    }
-    .pp-tab:hover, .pp-tab:focus-visible { width: auto; }
-    .pp-tab-hint { max-width: 100%; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .pp-page-l, .pp-page-r, .pp-vbox, .pp-tab { animation: none; }
-    .pp-tab, .pp-tab-hint { transition: none; }
   }
 </style>

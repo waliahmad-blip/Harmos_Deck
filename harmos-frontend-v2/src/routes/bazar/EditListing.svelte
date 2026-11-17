@@ -210,12 +210,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     box-shadow: inset 0 2px 6px rgb(var(--pal-000000) / 0.5);
   }
-  .am-dial.am-tick { animation: am-click var(--silk-2) var(--silk-spring) both; }
-  @keyframes am-click {
-    0% { transform: rotate(0deg); }
-    45% { transform: rotate(14deg); }
-    100% { transform: rotate(0deg); }
-  }
+  .am-dial.am-tick { transform: rotate(0deg);   }
   .am-dial-v { font-family: var(--font-mono); font-size: 16px; font-weight: 600; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
   .am-dial-label { font-size: 7px; letter-spacing: 1.8px; color: var(--dim); }
 
@@ -262,6 +257,5 @@
   .am-fields:disabled { opacity: 0.55; }
 
   @media (prefers-reduced-motion: reduce) {
-    .am-dial.am-tick { animation: none; }
   }
 </style>

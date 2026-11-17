@@ -203,11 +203,7 @@
   .rt-preview-dirty {
     border-color: var(--bz-gold-line);
     transform: rotate(-0.6deg) translateY(2px);
-    animation: rt-dangle 3.6s var(--silk-in-out) infinite;
-  }
-  @keyframes rt-dangle {
-    0%, 100% { transform: rotate(-1.1deg) translateY(2px); }
-    50%      { transform: rotate(0.4deg) translateY(2px); }
+    
   }
   .rt-preview-clip {
     position: absolute; top: -8px; left: 50%; transform: translateX(-50%);
@@ -237,7 +233,6 @@
   .rt-dirty .rt-brush { opacity: 0.85; transform: scaleX(1); }
 
   @media (prefers-reduced-motion: reduce) {
-    .rt-preview-dirty { animation: none; }
     .rt-preview, .rt-brush { transition: none; }
   }
 </style>

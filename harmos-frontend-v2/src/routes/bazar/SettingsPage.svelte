@@ -208,17 +208,13 @@
     margin-top: 8px; border: 1px solid var(--line); border-radius: 10px;
     overflow: hidden;
   }
-  .sw-line {
+  .sw-line { opacity: 1; transform: translateX(0); 
     display: grid; grid-template-columns: 26px 1fr; align-items: stretch;
     border-bottom: 1px solid rgb(var(--pal-ffffff) / 0.04);
-    animation: sw-row var(--silk-3) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger));
+    
+    
   }
   .sw-line:last-child { border-bottom: none; }
-  @keyframes sw-row {
-    from { opacity: 0; transform: translateX(-8px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
   .sw-jack {
     align-self: center; justify-self: center;
     width: 12px; height: 12px; border-radius: 50%;
@@ -258,7 +254,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .sw-line { animation: none; }
     .sw-jack, .sw-plug, .sw-linekey, .sw-linekey-slot { transition: none; }
   }
 </style>

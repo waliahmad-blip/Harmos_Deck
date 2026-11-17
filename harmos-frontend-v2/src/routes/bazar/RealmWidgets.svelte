@@ -139,12 +139,6 @@
     border: 1px solid var(--bz-gold-faint); border-top: none;
     border-radius: 0 0 6px 6px;
   }
-  .mm-pressing .mm-ram { animation: mm-ram-stroke 0.55s var(--silk-in-out) infinite; }
-  @keyframes mm-ram-stroke {
-    0%, 100% { transform: translateX(-50%) translateY(0); }
-    45%      { transform: translateX(-50%) translateY(52px); }
-    60%      { transform: translateX(-50%) translateY(48px); }
-  }
   .mm-anvil {
     position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
     width: 90px; height: 12px;
@@ -157,7 +151,7 @@
     background: radial-gradient(circle at 34% 30%, rgb(var(--pal-ffffff) / 0.14), rgb(var(--pal-ffffff) / 0.03));
     border: 1px solid var(--line);
   }
-  .mm-medal {
+  .mm-medal { transform: scale(1);    opacity: 1; 
     width: 72px; height: 72px; border-radius: 50%;
     display: grid; place-items: center;
     background:
@@ -165,12 +159,7 @@
     border: 3px dashed rgb(var(--pal-020406) / 0.45);   /* the milled edge */
     outline: 2px solid var(--bz-gold-line); outline-offset: 2px;
     box-shadow: var(--bz-shadow-gold-hi);
-    animation: mm-struck var(--silk-3) var(--silk-spring) both;
-  }
-  @keyframes mm-struck {
-    0%   { transform: scale(1.35); opacity: 0; }
-    55%  { transform: scale(0.95); opacity: 1; }
-    100% { transform: scale(1);    opacity: 1; }
+    
   }
   .mm-medal-face {
     font-size: 22px; font-weight: 700; color: rgb(var(--pal-020406) / 0.75);
@@ -192,6 +181,5 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mm-pressing .mm-ram, .mm-medal { animation: none; }
   }
 </style>

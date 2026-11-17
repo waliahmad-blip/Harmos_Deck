@@ -160,14 +160,10 @@
     gap: 12px; margin-top: 20px;
   }
   @media (max-width: 720px) { .sv-field { grid-template-columns: repeat(2, 1fr); } }
-  .sv-stake {
+  .sv-stake { transform: translateY(0);    opacity: 1; 
     display: flex; flex-direction: column; align-items: center; gap: 0;
-    animation: sv-plant var(--silk-3) var(--silk-spring) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger) + 100ms);
-  }
-  @keyframes sv-plant {
-    from { transform: translateY(-16px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+    
+    
   }
   .sv-flag {
     display: grid; place-items: center; min-width: 64px; padding: 8px 10px;
@@ -207,7 +203,6 @@
   .sv-bbody span { color: var(--dim); font-size: 10px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .sv-stake { animation: none; }
     .sv-bearing { transition: none; }
   }
 </style>

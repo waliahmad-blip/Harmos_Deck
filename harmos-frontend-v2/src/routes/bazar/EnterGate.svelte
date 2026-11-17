@@ -265,16 +265,7 @@
   }
 
   /* ── THE HANDOFF — each step slides in from its own side of the tape ─ */
-  .eg-step { animation: eg-step-in-l var(--silk-3) var(--silk-out) both; }
-  .eg-step.parted { animation-name: eg-step-in-r; }
-  @keyframes eg-step-in-l {
-    0% { opacity: 0; transform: translateX(-30px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
-  @keyframes eg-step-in-r {
-    0% { opacity: 0; transform: translateX(30px); }
-    100% { opacity: 1; transform: translateX(0); }
-  }
+  .eg-step { opacity: 1; transform: translateX(0);   }
 
   .eg-hint { font-size: 10.5px; color: var(--dim); margin: 8px 0 0; }
   .eg-phone { font-family: var(--font-mono); letter-spacing: 1.5px; }

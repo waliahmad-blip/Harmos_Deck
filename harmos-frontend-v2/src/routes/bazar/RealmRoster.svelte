@@ -232,18 +232,14 @@
     display: flex; flex-direction: column;
     border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   }
-  .mr-line {
+  .mr-line { opacity: 1; transform: translateX(0); 
     display: grid; grid-template-columns: 34px 1fr;
     border-bottom: 1px solid rgb(var(--pal-ffffff) / 0.045);
     background: rgb(var(--pal-ffffff) / 0.012);
-    animation: mr-called var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--i) * 26ms);
+    
+    
   }
   .mr-line:last-child { border-bottom: none; }
-  @keyframes mr-called {
-    from { opacity: 0; transform: translateX(-6px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
   .mr-margin {
     display: grid; place-items: center;
     border-right: 1px solid var(--bz-gold-faint);
@@ -268,6 +264,5 @@
   .mr-inkbox { border-top: 1px dashed var(--bz-gold-faint); padding-top: 10px; }
 
   @media (prefers-reduced-motion: reduce) {
-    .mr-line { animation: none; }
   }
 </style>

@@ -129,14 +129,10 @@
     color: var(--bz-gold-lo); border: 1px solid var(--bz-gold-faint);
     border-radius: 4px; padding: 4px 8px; margin-bottom: 10px;
   }
-  .ct-article {
+  .ct-article { opacity: 1; transform: translateY(0); 
     position: relative; margin-top: 18px;
-    animation: ct-clause var(--silk-3) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger));
-  }
-  @keyframes ct-clause {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
+    
+    
   }
   .ct-artnum {
     display: block; font-size: 7.5px; letter-spacing: 3px;
@@ -175,12 +171,6 @@
     stroke: var(--bz-gold-ink); stroke-width: 1.8; stroke-linecap: round;
     stroke-dasharray: 300; stroke-dashoffset: 300;
   }
-  .ct-stroke-go { animation: ct-sign-go 1.4s var(--silk-in-out) infinite; }
-  @keyframes ct-sign-go {
-    0%   { stroke-dashoffset: 300; }
-    70%  { stroke-dashoffset: 0; }
-    100% { stroke-dashoffset: 0; opacity: 0.4; }
-  }
 
   /* ── the covenant columns ────────────────────────────────────────── */
   .ct-law { font-size: 11.5px; color: var(--dim); line-height: 1.7; }
@@ -189,7 +179,5 @@
   .ct-law p { margin: 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .ct-article { animation: none; }
-    .ct-stroke-go { animation: none; stroke-dashoffset: 0; }
   }
 </style>

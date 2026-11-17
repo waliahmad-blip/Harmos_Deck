@@ -252,11 +252,7 @@
     transition: transform var(--silk-3) var(--silk-out);
   }
   .gb-glass-up .gb-hammer { transform: rotate(-44deg); }
-  .gb-hammer-fallen { animation: gb-swing 0.4s var(--silk-in) infinite alternate; }
-  @keyframes gb-swing {
-    from { transform: rotate(-44deg); }
-    to   { transform: rotate(38deg); }
-  }
+  .gb-hammer-fallen { transform: rotate(38deg);  }
   .gb-hammer-head {
     position: absolute; top: 2px; right: 0;
     width: 22px; height: 13px; border-radius: 3px;
@@ -274,6 +270,5 @@
 
   @media (prefers-reduced-motion: reduce) {
     .gb-glass, .gb-hammer { transition: none; }
-    .gb-hammer-fallen { animation: none; transform: rotate(38deg); }
   }
 </style>

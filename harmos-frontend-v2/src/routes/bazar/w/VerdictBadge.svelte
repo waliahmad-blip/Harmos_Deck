@@ -70,17 +70,12 @@
     transition: box-shadow var(--silk-3, 560ms) var(--silk-out, ease-out);
   }
   /* after the press: the face stands RAISED — outset shadow arrives */
-  .emb.stamp .emb-blank {
+  .emb.stamp .emb-blank { transform: scale(1); 
     box-shadow:
       inset 0 1px 0 rgb(var(--pal-ffffff) / 0.08),
       0 3px 0 color-mix(in srgb, var(--vc) 40%, rgb(var(--pal-000000) / 0.7)),
       0 8px 22px rgb(var(--pal-000000) / 0.55);
-    animation: emb-settle var(--silk-2, 320ms) var(--silk-spring, ease) both;
-  }
-  /* the press settle: one small overshoot, never twice */
-  @keyframes emb-settle {
-    0% { transform: scale(1.04); }
-    100% { transform: scale(1); }
+    
   }
 
   /* the rim the press leaves: a hairline border in the verdict's color */
@@ -111,7 +106,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .emb.stamp .emb-blank { animation: none; }
     .emb-blank, .emb-rim { transition: none; }
   }
 </style>

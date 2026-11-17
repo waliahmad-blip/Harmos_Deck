@@ -97,14 +97,14 @@
   .hm { display: inline-flex; flex-wrap: wrap; gap: 7px; align-items: center; }
 
   /* the hallmark: a square assay punch — chamfered corners, metal tint */
-  .hm-mark {
+  .hm-mark { opacity: 1; transform: translateY(0) scale(1); 
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 8.5px; letter-spacing: 1.6px; font-weight: 600;
     padding: 3px 10px 3px 4px; border: 1px solid; border-radius: 2px;
     /* the chamfer — one corner nicked like a struck hallmark */
     clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px));
     white-space: nowrap; cursor: help; user-select: none;
-    animation: hm-strike var(--silk-2, 320ms) var(--silk-spring, ease) both;
+    
   }
   .hm-compact .hm-mark { font-size: 7.5px; letter-spacing: 1.2px; padding: 2px 8px 2px 3px; }
 
@@ -137,14 +137,6 @@
     background: rgb(var(--pal-ffffff) / 0.02); font-weight: 400;
   }
 
-  /* the strike: the punch comes down once and settles — no blinking */
-  @keyframes hm-strike {
-    0% { opacity: 0; transform: translateY(-4px) scale(1.06); }
-    60% { opacity: 1; transform: translateY(0.5px) scale(0.99); }
-    100% { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .hm-mark { animation: none; }
   }
 </style>

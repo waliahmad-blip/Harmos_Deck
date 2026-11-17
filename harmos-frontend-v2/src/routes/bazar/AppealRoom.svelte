@@ -185,14 +185,9 @@
   .pn-panel { max-width: 620px; margin-left: auto; margin-right: auto; border-color: rgb(var(--pal-3080ff) / 0.22); }
 
   /* the fold: the whole petition folds into thirds as it files */
-  .pn-panel.pn-folding {
-    animation: pn-fold var(--silk-3) var(--silk-in) both;
+  .pn-panel.pn-folding { transform: perspective(700px) rotateX(-64deg) scaleY(0.34); opacity: 0.55; 
+    
     transform-origin: top center;
-  }
-  @keyframes pn-fold {
-    0% { transform: perspective(700px) rotateX(0deg) scaleY(1); opacity: 1; }
-    55% { transform: perspective(700px) rotateX(-38deg) scaleY(0.66); opacity: 0.9; }
-    100% { transform: perspective(700px) rotateX(-64deg) scaleY(0.34); opacity: 0.55; }
   }
 
   .pn-body { margin-top: 6px; }
@@ -224,6 +219,5 @@
   .pn-law p { margin: 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .pn-panel.pn-folding { animation: none; opacity: 0.7; }
   }
 </style>

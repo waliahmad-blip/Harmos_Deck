@@ -107,7 +107,7 @@
     position: absolute; top: 14px; bottom: auto; width: 8px; height: 86px;
     background: linear-gradient(180deg, var(--rc), rgb(var(--pal-020406) / 0.9));
     border-radius: 3px; opacity: 0.85;
-    animation: tg-rise var(--silk-4) var(--silk-out) both;
+    
   }
   .tg-post-l { left: 9%; }
   .tg-post-r { right: 9%; }
@@ -116,16 +116,8 @@
     background: linear-gradient(180deg, var(--rc), rgb(var(--pal-020406) / 0.85));
     border-radius: 3px; opacity: 0.9;
     transform-origin: left center;
-    animation: tg-lintel-on var(--silk-4) var(--silk-out) both;
-    animation-delay: 120ms;
-  }
-  @keyframes tg-rise {
-    from { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
-    to   { transform: scaleY(1); opacity: 0.85; }
-  }
-  @keyframes tg-lintel-on {
-    from { transform: scaleX(0); opacity: 0; }
-    to   { transform: scaleX(1); opacity: 0.9; }
+    
+    
   }
   .tg-banner {
     position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
@@ -136,17 +128,13 @@
     border-top: none;
     clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
     transform-origin: top center;
-    animation: tg-banner-drop var(--silk-4) var(--silk-out) both;
-    animation-delay: 260ms;
+    
+    
   }
   .tg-banner i {
     font-style: normal; font-family: var(--font-mono);
     font-size: 9px; letter-spacing: 2px; font-weight: 700;
     color: var(--rc); writing-mode: initial;
-  }
-  @keyframes tg-banner-drop {
-    from { transform: translateX(-50%) scaleY(0); }
-    to   { transform: translateX(-50%) scaleY(1); }
   }
   .tg-under { position: relative; }
 
@@ -167,14 +155,10 @@
     background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
     border-radius: 10px 10px 4px 4px; padding: 14px 14px 12px; cursor: pointer;
     font-family: inherit; color: var(--ink);
-    animation: tg-window-in var(--silk-3) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger));
+    
+    
     transition: border-color var(--silk-2) var(--silk-out),
                 transform var(--silk-2) var(--silk-out);
-  }
-  @keyframes tg-window-in {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
   }
   .tg-window:hover { border-color: color-mix(in srgb, var(--rc) 55%, transparent); transform: translateY(-2px); }
   .tg-window-title { font-size: 12.5px; line-height: 1.4; }
@@ -186,7 +170,5 @@
   .tg-window-price { font-size: 14px; color: var(--bz-gold-ink); font-weight: 600; }
 
   @media (prefers-reduced-motion: reduce) {
-    .tg-post, .tg-lintel, .tg-banner, .tg-window { animation: none; }
-    .tg-window { transition: none; }
   }
 </style>

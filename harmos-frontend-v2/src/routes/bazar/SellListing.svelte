@@ -374,13 +374,9 @@
   .sl-count { float: right; letter-spacing: 1px; color: var(--dim); }
 
   /* ── THE CRATES — form sections slide in on the stagger beat ─────── */
-  .sl-crate {
-    animation: sl-crate-in var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger, 48ms));
-  }
-  @keyframes sl-crate-in {
-    0% { opacity: 0; transform: translateX(-18px); }
-    100% { opacity: 1; transform: translateX(0); }
+  .sl-crate { opacity: 1; transform: translateX(0); 
+    
+    
   }
 
   /* detail 14 — polish panel chrome */
@@ -529,7 +525,6 @@
 
   /* detail 13 — motion is garnish, never information */
   @media (prefers-reduced-motion: reduce) {
-    .sl-crate { animation: none; }
     .sl-canopy, .sl-signboard, .sl-shutter, .sl-counter { transition: none; }
   }
 </style>

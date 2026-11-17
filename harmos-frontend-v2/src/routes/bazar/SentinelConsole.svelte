@@ -206,13 +206,9 @@
   /* ── the three drawers ───────────────────────────────────────────── */
   .wd-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
   @media (max-width: 1000px) { .wd-grid { grid-template-columns: 1fr; } }
-  .wd-drawer {
-    animation: wd-drawer-open var(--silk-4) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger) + 80ms);
-  }
-  @keyframes wd-drawer-open {
-    from { transform: translateY(14px); opacity: 0; }
-    to   { transform: translateY(0);    opacity: 1; }
+  .wd-drawer { transform: translateY(0);    opacity: 1; 
+    
+    
   }
   .wd-pull {
     display: flex; justify-content: center; margin: -4px 0 10px;
@@ -249,7 +245,6 @@
   .wd-honest { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 12px 0 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .wd-drawer { animation: none; }
     .wd-realm, .wd-health-fill { transition: none; }
   }
 </style>

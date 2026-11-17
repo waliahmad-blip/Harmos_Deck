@@ -166,7 +166,7 @@
     display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px;
     padding: 6px 2px;
   }
-  .cs-stamp {
+  .cs-stamp { transform: rotate(var(--tilt)) scale(1); opacity: 0.9; 
     width: 108px; height: 108px; border-radius: 50%;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     gap: 4px; text-align: center; padding: 12px;
@@ -176,13 +176,8 @@
     transform: rotate(var(--tilt));
     opacity: 0.9;
     mix-blend-mode: screen;
-    animation: cs-press var(--silk-3) var(--silk-spring) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger) + 120ms);
-  }
-  @keyframes cs-press {
-    0%   { transform: rotate(0deg) scale(1.7); opacity: 0; }
-    55%  { transform: rotate(var(--tilt)) scale(0.94); opacity: 1; }
-    100% { transform: rotate(var(--tilt)) scale(1); opacity: 0.9; }
+    
+    
   }
   .cs-stamp-val {
     font-family: var(--font-mono); font-size: 14px; font-weight: 700;
@@ -194,13 +189,13 @@
   }
 
   /* ── your vouch stamp ────────────────────────────────────────────── */
-  .cs-vouchstamp {
+  .cs-vouchstamp { transform: rotate(var(--tilt)) scale(1); opacity: 0.9; 
     margin-top: 14px; display: grid; place-items: center;
     width: 120px; height: 120px; border-radius: 50%;
     border: 3px double rgb(var(--pal-ffffff) / 0.85);
     color: var(--bz-gold-ink);
     transform: rotate(-9deg);
-    animation: cs-press var(--silk-3) var(--silk-spring) both;
+    
   }
   .cs-vouchstamp-in {
     font-size: 10px; letter-spacing: 3px; font-weight: 700;
@@ -210,6 +205,5 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cs-stamp, .cs-vouchstamp { animation: none; }
   }
 </style>

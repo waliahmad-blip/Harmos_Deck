@@ -193,11 +193,7 @@
   }
   .eb-burin-live {
     opacity: 1; background: var(--bz-gold);
-    animation: eb-cut-move 0.9s var(--silk-in-out) infinite;
-  }
-  @keyframes eb-cut-move {
-    0%, 100% { transform: rotate(-32deg) translateX(0); }
-    50%      { transform: rotate(-32deg) translateX(-14px); }
+    
   }
 
   /* ── the enamel pot + dip preview ────────────────────────────────── */
@@ -232,13 +228,7 @@
     margin-top: 8px; border: 1px dashed rgb(var(--pal-fb2c36) / 0.4);
     border-radius: 10px; padding: 14px;
   }
-  .eb-striking { animation: eb-strike 0.5s var(--silk-in-out) infinite; }
-  @keyframes eb-strike {
-    0%, 100% { transform: translateY(0); }
-    40%      { transform: translateY(3px); }
-    60%      { transform: translateY(1px); }
-  }
-  .eb-dieface {
+  .eb-dieface { transform: scale(1);    opacity: 1; 
     display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
     border: 2px solid var(--bz-gold-line); border-radius: 8px;
     background:
@@ -246,11 +236,7 @@
       rgb(var(--pal-ffffff) / 0.02);
     box-shadow: var(--bz-shadow-gold);
     padding: 18px 30px;
-    animation: eb-face-in var(--silk-3) var(--silk-spring) both;
-  }
-  @keyframes eb-face-in {
-    from { transform: scale(1.25); opacity: 0; }
-    to   { transform: scale(1);    opacity: 1; }
+    
   }
   .eb-dieface-num {
     font-family: var(--font-mono); font-size: 26px; font-weight: 700;
@@ -259,6 +245,5 @@
   .eb-dieface-cap { font-size: 7.5px; letter-spacing: 2.2px; color: var(--bz-gold-lo); }
 
   @media (prefers-reduced-motion: reduce) {
-    .eb-burin-live, .eb-striking, .eb-dieface { animation: none; }
   }
 </style>

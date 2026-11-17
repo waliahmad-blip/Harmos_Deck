@@ -145,11 +145,7 @@
     box-shadow: var(--bz-shadow-2, 0 6px 28px rgb(var(--pal-000000) / 0.45));
     text-align: left;
     transform-origin: 50% -34px;
-    animation: ds-sway 6.4s var(--silk-drift, ease-in-out) infinite;
-  }
-  @keyframes ds-sway {
-    0%, 100% { transform: rotate(-0.9deg); }
-    50% { transform: rotate(0.9deg); }
+    
   }
   .ds-chain {
     position: absolute; top: -34px; width: 1.5px; height: 34px;
@@ -165,7 +161,6 @@
   .ds-note { font-size: 10.5px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; }
 
   @media (prefers-reduced-motion: reduce) {
-    .ds-shingle { animation: none; }
     .ds-door, .ds-light { transition: none; }
   }
 </style>

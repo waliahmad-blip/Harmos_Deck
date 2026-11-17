@@ -141,20 +141,16 @@
 
   /* ── the border line ─────────────────────────────────────────────── */
   .bf-border { display: flex; flex-direction: column; gap: 8px; }
-  .bf-fire {
+  .bf-fire { opacity: 1; transform: translateY(0); 
     display: grid; grid-template-columns: 28px 96px 1fr 110px 120px;
     gap: 12px; align-items: center; text-align: left;
     background: rgb(var(--pal-ffffff) / 0.02); border: 1px solid var(--line);
     border-left: 2px solid var(--line);
     border-radius: 9px; padding: 11px 14px; cursor: pointer;
     font-family: inherit; color: var(--ink);
-    animation: bf-spot var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--i) * 26ms);
+    
+    
     transition: border-color var(--silk-2) var(--silk-out);
-  }
-  @keyframes bf-spot {
-    from { opacity: 0; transform: translateY(6px); }
-    to   { opacity: 1; transform: translateY(0); }
   }
   .bf-fire:hover { border-color: rgb(var(--pal-ff5c5c) / 0.4); border-left-color: var(--alert); }
 
@@ -162,16 +158,12 @@
   .bf-flame-body {
     fill: var(--alert); opacity: 0.85;
     transform-origin: 50% 90%;
-    animation: bf-flick 0.9s ease-in-out infinite alternate;
+    
   }
   .bf-flame-core {
     fill: var(--bz-gold-hi);
     transform-origin: 50% 92%;
-    animation: bf-flick 0.7s ease-in-out infinite alternate-reverse;
-  }
-  @keyframes bf-flick {
-    from { transform: scaleY(1) skewX(0deg); opacity: 0.85; }
-    to   { transform: scaleY(1.12) skewX(-3deg); opacity: 1; }
+    
   }
   .bf-ash { width: 20px; height: 24px; }
   .bf-ash path { fill: rgb(var(--pal-94a3b8) / 0.35); }
@@ -186,7 +178,5 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .bf-fire { animation: none; transition: none; }
-    .bf-flame-body, .bf-flame-core { animation: none; }
   }
 </style>

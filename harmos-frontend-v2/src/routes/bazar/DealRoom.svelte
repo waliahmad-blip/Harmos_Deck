@@ -548,18 +548,14 @@
     padding-bottom: 6px; margin-bottom: 8px;
     border-bottom: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
   }
-  .lt-entry {
+  .lt-entry { opacity: 1; transform: translateX(0); 
     display: flex; flex-direction: column; gap: 3px;
     padding: 7px 9px; margin-bottom: 7px;
     border-left: 2px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
     background: rgb(var(--pal-ffffff) / 0.02);
     /* the inscription — each entry writes itself in as it lands */
-    animation: lt-inscribe var(--silk-2) var(--silk-out) both;
-    animation-delay: calc(var(--i) * var(--silk-stagger, 48ms));
-  }
-  @keyframes lt-inscribe {
-    0% { opacity: 0; transform: translateX(-6px); }
-    100% { opacity: 1; transform: translateX(0); }
+    
+    
   }
   .lt-page-r .lt-entry { border-left: none; border-right: 2px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); text-align: right; }
   .lt-entry-body { font-size: 12px; color: var(--ink); line-height: 1.5; white-space: pre-wrap; }
@@ -569,7 +565,6 @@
   .lt-court { border-color: rgb(var(--pal-ff5c5c) / 0.25); }
 
   @media (prefers-reduced-motion: reduce) {
-    .lt-entry { animation: none; }
     .lt-stamp { transition: opacity var(--silk-1) ease-out; }
   }
 </style>

@@ -98,10 +98,10 @@
   .bt-page { flex: none; }
   .bt-edge { stroke: var(--dim); opacity: 0.45; transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out); }
   .bt-ruled { stroke: var(--dim); stroke-width: 1.1; opacity: 0.3; }
-  .bt-stitch {
+  .bt-stitch { stroke-dashoffset: 0; 
     stroke: var(--dim); stroke-width: 2.2; stroke-linecap: round; opacity: 0.45;
     stroke-dasharray: 5; stroke-dashoffset: 5;
-    animation: bt-sew var(--silk-2) var(--silk-out) forwards;
+    
     transition: stroke var(--silk-1) var(--silk-out), opacity var(--silk-1) var(--silk-out);
   }
   .bt-page.lit .bt-edge { stroke: var(--harmos); opacity: 1; }
@@ -112,13 +112,7 @@
   .bt-page.bad .bt-stitch { stroke: rgb(var(--pal-fb2c36)); opacity: 1; }
 
   /* the riffle: the page lifts off the cord and settles back, once */
-  .bt-riffle { animation: bt-lift 0.42s var(--silk-spring, ease); }
-  @keyframes bt-lift {
-    0% { transform: translateY(0) rotate(0deg); }
-    40% { transform: translateY(-5px) rotate(-2.5deg); }
-    100% { transform: translateY(0) rotate(0deg); }
-  }
-  @keyframes bt-sew { to { stroke-dashoffset: 0; } }
+  .bt-riffle { transform: translateY(0) rotate(0deg);   }
 
   /* ── the cord between pages ───────────────────────────────────────── */
   .bt-cord { flex: none; margin: 0 5px; align-self: center; }
@@ -141,7 +135,5 @@
   .bt-at { font-size: 9px; color: var(--dim); }
 
   @media (prefers-reduced-motion: reduce) {
-    .bt-stitch { animation: none; stroke-dashoffset: 0; }
-    .bt-riffle { animation: none; }
   }
 </style>
