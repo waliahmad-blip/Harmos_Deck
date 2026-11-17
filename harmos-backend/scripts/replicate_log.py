@@ -64,13 +64,13 @@ SPEC_FILES = (
 )
 
 MANIFEST_NAME = "manifest.json"
-MANIFEST_DIGEST_NAME = "manifest.sha256"
+MANIFEST_DIGEST_NAME = "manifest.sha512"
 
 CHUNK = 1024 * 1024
 
 
-def sha256_of_file(path: Path) -> str:
-    h = hashlib.sha256()
+def sha512_of_file(path: Path) -> str:
+    h = hashlib.sha512()
     with open(path, "rb") as f:
         while True:
             block = f.read(CHUNK)
@@ -186,7 +186,7 @@ def stream_table(conn: sqlite3.Connection, table: str,
 def write_object(dest: Path, name: str,
                  chunks: Iterator[bytes]) -> dict[str, object]:
     """Write to a temp file, then keep or replace the real one untouched."""
-    digest = hashlib.sha256()
+    digest = hashlib.sha512()
     total = 0
     tmp = dest / f".{name}.partial"
     with open(tmp, "wb") as f:
@@ -196,12 +196,12 @@ def write_object(dest: Path, name: str,
             total += len(chunk)
     final = dest / name
     sha = digest.hexdigest()
-    if final.exists() and sha256_of_file(final) == sha:
+    if final.exists() and sha512_of_file(final) == sha:
         tmp.unlink()
-        return {"name": name, "sha256": sha, "bytes": total,
+        return {"name": name, "sha512": sha, "bytes": total,
                 "status": "unchanged"}
     os.replace(tmp, final)
-    return {"name": name, "sha256": sha, "bytes": total,
+    return {"name": name, "sha512": sha, "bytes": total,
             "status": "written"}
 
 
@@ -217,7 +217,7 @@ def spec_object() -> dict[str, object]:
                 f"spec file for '{label}' not found under {REPO_ROOT} "
                 f"(looked for {list(candidates)})"
             )
-        spec[label] = {"path": str(chosen), "sha256": sha256_of_file(chosen)}
+        spec[label] = {"path": str(chosen), "sha512": sha512_of_file(chosen)}
     return spec
 
 
@@ -241,7 +241,7 @@ def build_record(dest: Path, db_path: Path) -> dict[str, object]:
     conn = open_read_only(db_path)
     try:
         check_schema(conn)
-        db_sha = sha256_of_file(db_path)
+        db_sha = sha512_of_file(db_path)
 
         counts = {
             t: conn.execute(f"SELECT COUNT(*) FROM [{t}]").fetchone()[0]
@@ -286,7 +286,7 @@ def build_record(dest: Path, db_path: Path) -> dict[str, object]:
         "generated_at": datetime.datetime.now(
             datetime.timezone.utc
         ).isoformat(),
-        "db_sha256": db_sha,
+        "db_sha512": db_sha,
         "transport": "local-directory (rclone push is cron's job)",
         "immutability": "unverified",
         "objects": objects,
@@ -301,7 +301,7 @@ def finish_manifest(dest: Path, manifest: dict[str, object]) -> None:
     with open(tmp, "wb") as f:
         f.write(blob)
     os.replace(tmp, dest / MANIFEST_NAME)
-    digest = hashlib.sha256(blob).hexdigest()
+    digest = hashlib.sha512(blob).hexdigest()
     with open(dest / MANIFEST_DIGEST_NAME, "w", encoding="utf-8") as f:
         f.write(digest + "\n")
 
@@ -330,7 +330,7 @@ def run_verify(dest: Path) -> int:
     recorded = (dest / MANIFEST_DIGEST_NAME).read_text(
         encoding="utf-8"
     ).strip()
-    actual = sha256_of_file(manifest_path)
+    actual = sha512_of_file(manifest_path)
     mismatches: list[str] = []
     if recorded != actual:
         mismatches.append(
@@ -342,8 +342,8 @@ def run_verify(dest: Path) -> int:
         if not path.is_file():
             mismatches.append(f"{obj['name']}: missing")
             continue
-        sha = sha256_of_file(path)
-        if sha != obj["sha256"]:
+        sha = sha512_of_file(path)
+        if sha != obj["sha512"]:
             mismatches.append(
                 f"{obj['name']}: manifest says {obj['sha256']}, "
                 f"bytes hash {sha}"

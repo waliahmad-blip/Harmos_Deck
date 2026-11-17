@@ -65,8 +65,8 @@ def write_file_raw(p: Path, content: str, newline: str) -> None:
         f.write(content)
 
 
-def file_sha256(p: Path) -> str:
-    h = hashlib.sha256()
+def file_sha512(p: Path) -> str:
+    h = hashlib.sha512()
     with open(p, "rb") as f:
         while chunk := f.read(65536):
             h.update(chunk)
@@ -246,7 +246,7 @@ def run(mode: str, fixes_path: Path) -> None:
         fid = fix["id"]
         rel = fix["file"]
         p = safe_target(rel)
-        digest = file_sha256(p)
+        digest = file_sha512(p)
 
         if fix["type"] == "replace":
             backup_p = bdir / p.name

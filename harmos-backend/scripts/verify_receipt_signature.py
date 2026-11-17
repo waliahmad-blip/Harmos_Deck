@@ -746,7 +746,7 @@ def render_evidence(
     """Return the four evidence values as labelled lines, identical wherever they appear."""
     return [
         f"  receipt_id: {quoted(receipt_id)}",
-        f"  message sha256: {message_digest}",
+        f"  message sha512: {message_digest}",
         f"  signature length: {signature_bytes * 2} hex characters "
         f"({signature_bytes} bytes)",
         f"  public key length: {public_key_bytes * 2} hex characters "
@@ -831,7 +831,7 @@ def run(argv: list[str]) -> int:
     )
 
     message_bytes: bytes = encode_message(message)
-    message_digest: str = hashlib.sha256(message_bytes).hexdigest()
+    message_digest: str = hashlib.sha512(message_bytes).hexdigest()
 
     public_key: MLDSA87PublicKey = load_public_key(public_key_raw)
 

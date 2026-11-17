@@ -95,7 +95,7 @@ CALIBRATION_SIGS = 20
 LONG_RUN_SECONDS = 10.0
 
 KEY_ENV = "HARMOS_PQC_PRIVATE_KEY"
-FIXTURE_SEED_HEX = hashlib.sha256(b"harmos/test-fixture/pqc-seed/v1").hexdigest()
+FIXTURE_SEED_HEX = hashlib.sha512(b"harmos/test-fixture/pqc-seed/v1").hexdigest()
 FIXED_MESSAGE = b"harmos/e4/v3/fixed-message"
 PROBE_MESSAGE = b"harmos/e4/v3/i1-probe"
 SEED_KWARGS = ("rnd", "seed", "randomness", "entropy")
