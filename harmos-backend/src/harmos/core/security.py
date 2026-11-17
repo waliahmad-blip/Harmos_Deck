@@ -49,7 +49,7 @@ Enforced, cryptographically, fail-closed:
   return False; the boolean path never raises;
 * password hashing — Argon2id primary with bcrypt fallback, parameters
   pinned below and unchanged from previous releases;
-* API key custody — the registry stores the SHA-256 lookup hash plus
+* API key custody — the registry stores the SHA-512 lookup hash plus
   metadata, never the raw key. The raw key exists exactly once, in the
   issue response, and every record repeats that through its custody label.
 
@@ -276,11 +276,11 @@ ENVELOPE_SALT_BYTES: Final[int] = 16
 HKDF_SHA256_MAX_BYTES: Final[int] = 255 * 32  # one SHA-256 expand stream
 
 # KDF parameters. The Argon2id figures are the ones this module has always
-# shipped; the PBKDF2 count is the OWASP floor for PBKDF2-HMAC-SHA256.
+# shipped; the PBKDF2 count is the OWASP floor for PBKDF2-HMAC-SHA512.
 ARGON2_MEMORY_KIB: Final[int] = 65536
 ARGON2_TIME_COST: Final[int] = 3
 ARGON2_PARALLELISM: Final[int] = 4
-PBKDF2_HMAC_SHA256_ITERATIONS: Final[int] = 600_000
+PBKDF2_HMAC_SHA512_ITERATIONS: Final[int] = 210_000
 
 # FIPS 204 ML-DSA-87 wire sizes.
 PQC_SIGNATURE_BYTES: Final[int] = 4627
@@ -299,8 +299,8 @@ API_KEY_CUSTODY: Final[str] = "SHA256_LOOKUP_HASH_ONLY"
 # Envelope wire labels. These are claims about the construction, and the
 # open path refuses any envelope whose labels it does not recognise.
 ENVELOPE_ALGORITHM: Final[str] = "AES-256-GCM"
-ENVELOPE_KDF_HKDF: Final[str] = "HKDF-SHA256"
-ENVELOPE_KDF_PBKDF2: Final[str] = "PBKDF2-HMAC-SHA256"
+ENVELOPE_KDF_HKDF: Final[str] = "HKDF-SHA512"
+ENVELOPE_KDF_PBKDF2: Final[str] = "PBKDF2-HMAC-SHA512"
 
 # Master key custody. Honest label: this is process memory, not hardware.
 KEY_CUSTODY_MODE: Final[str] = "IN_MEMORY_SOFTWARE_CUSTODY"
@@ -308,11 +308,11 @@ KEY_CUSTODY_MODE: Final[str] = "IN_MEMORY_SOFTWARE_CUSTODY"
 # Domain separation. Every digest this module produces is prefixed with a
 # versioned tag ending in NUL, so no two artefacts can share a preimage and
 # no tag can be a prefix of another.
-DOMAIN_KEK_ROOT: Final[bytes] = b"harmos/security/kek-root/v1\x00"
+DOMAIN_KEK_ROOT: Final[bytes] = b"harmos/security/kek-root/v2-sha512\x00"
 DOMAIN_ENVELOPE_KEK: Final[bytes] = b"harmos/security/envelope-kek/v1\x00"
 DOMAIN_ENVELOPE_AAD: Final[bytes] = b"harmos/security/envelope-aad/v1\x00"
-DOMAIN_PQC_MESSAGE: Final[bytes] = b"harmos/security/pqc-message/v1\x00"
-DOMAIN_AUDIT_ENTRY: Final[bytes] = b"harmos/security/audit-entry/v1\x00"
+DOMAIN_PQC_MESSAGE: Final[bytes] = b"harmos/security/pqc-message/v2-sha512\x00"
+DOMAIN_AUDIT_ENTRY: Final[bytes] = b"harmos/security/audit-entry/v2-sha512\x00"
 
 _HEX_BYTES_RE: Final[re.Pattern] = re.compile(r"(?:[0-9a-fA-F]{2})+")
 
@@ -807,7 +807,7 @@ class ABACPolicyEngine:
 abac_engine = ABACPolicyEngine()
 
 
-def integrity_mac(label: str, message: str, *, digestmod=hashlib.sha256) -> str:
+def integrity_mac(label: str, message: str, *, digestmod=hashlib.sha512) -> str:
     """Labeled HMAC over the app secret. Integrity, not authenticity."""
     key = settings.SECRET_KEY.encode("utf-8")
     return hmac.new(key, f"{label}:{message}".encode("utf-8"), digestmod).hexdigest()
@@ -817,7 +817,7 @@ class CryptographicEngine:
     """The cryptographic surface the rest of the backend calls.
 
     Four jobs, all delegated to the installed library or the one real
-    signer: constant-time comparison, HKDF-SHA256 subkey derivation,
+    signer: constant-time comparison, HKDF-SHA512 subkey derivation,
     AES-256-GCM envelope encryption, and ML-DSA-87 signature verification
     through harmos.lib.merkle.PQCSigner. The hand-rolled keystream and the
     prefix-check verifier that once lived here are gone — the first was
@@ -850,11 +850,11 @@ class CryptographicEngine:
 
     @staticmethod
     def pqc_message_digest(message_bytes: bytes) -> bytes:
-        """The 32 bytes every signature verified here commits to.
+        """The 64 bytes every signature verified here commits to.
 
         >>> digest = CryptographicEngine.pqc_message_digest(b"receipt body")
         >>> len(digest)
-        32
+        64
         >>> digest == CryptographicEngine.pqc_message_digest(b"receipt body")
         True
         >>> CryptographicEngine.pqc_message_digest(b"a") == CryptographicEngine.pqc_message_digest(b"b")
@@ -864,7 +864,7 @@ class CryptographicEngine:
             raise TypeError(
                 f"message must be bytes-like, not {type(message_bytes).__name__}"
             )
-        return hashlib.sha256(DOMAIN_PQC_MESSAGE + bytes(message_bytes)).digest()
+        return hashlib.sha512(DOMAIN_PQC_MESSAGE + bytes(message_bytes)).digest()
 
     @staticmethod
     def sign_pqc_message(
@@ -1007,7 +1007,7 @@ class CryptographicEngine:
 
     @staticmethod
     def derive_key(master_secret: bytes, salt: bytes, info: bytes, length: int = 32) -> bytes:
-        """HKDF-SHA256 through the installed cryptography library.
+        """HKDF-SHA512 through the installed cryptography library.
 
         The hand-rolled SHA-512 extract-and-expand that used to live here is
         gone; derived keys differ from that implementation, which is fine —
@@ -1030,7 +1030,7 @@ class CryptographicEngine:
         started = time.perf_counter()
         try:
             kdf = HKDF(
-                algorithm=hashes.SHA256(),
+                algorithm=hashes.SHA512(),
                 length=length,
                 salt=bytes(salt),
                 info=bytes(info),
@@ -1041,7 +1041,7 @@ class CryptographicEngine:
 
     @staticmethod
     def derive_passphrase_kek(passphrase: str, salt: bytes) -> bytes:
-        """Stretch a passphrase into a key-encryption key with PBKDF2-HMAC-SHA256.
+        """Stretch a passphrase into a key-encryption key with PBKDF2-HMAC-SHA512.
 
         HKDF is for high-entropy master secrets; a passphrase is not one,
         so the KEK here pays the OWASP-floor iteration count. The digest is
@@ -1055,10 +1055,10 @@ class CryptographicEngine:
         started = time.perf_counter()
         try:
             return hashlib.pbkdf2_hmac(
-                "sha256",
+                "sha512",
                 passphrase.encode("utf-8"),
                 bytes(salt),
-                PBKDF2_HMAC_SHA256_ITERATIONS,
+                PBKDF2_HMAC_SHA512_ITERATIONS,
             )
         finally:
             _observe(_KDF_LATENCY, time.perf_counter() - started)
@@ -1068,7 +1068,7 @@ class CryptographicEngine:
         """Domain-tagged root for deriving the key-encryption key."""
         if not isinstance(kek_secret, str) or not kek_secret:
             raise ValueError("the key-encryption secret must be a non-empty string")
-        return hashlib.sha256(DOMAIN_KEK_ROOT + kek_secret.encode("utf-8")).digest()
+        return hashlib.sha512(DOMAIN_KEK_ROOT + kek_secret.encode("utf-8")).digest()
 
     @classmethod
     def encrypt_envelope(
@@ -1086,7 +1086,7 @@ class CryptographicEngine:
 
         >>> envelope = CryptographicEngine.encrypt_envelope(b"payload", "unit-test-kek")
         >>> (envelope["algorithm"], envelope["kdf"])
-        ('AES-256-GCM', 'HKDF-SHA256')
+        ('AES-256-GCM', 'HKDF-SHA512')
         >>> len(base64.b64decode(envelope["tag"]))
         16
         >>> len(base64.b64decode(envelope["iv"]))
@@ -1115,7 +1115,7 @@ class CryptographicEngine:
 
         >>> sealed = CryptographicEngine.seal_with_passphrase(b"recovery words", "correct horse battery staple")
         >>> sealed["kdf"]
-        'PBKDF2-HMAC-SHA256'
+        'PBKDF2-HMAC-SHA512'
         >>> CryptographicEngine.decrypt_envelope(sealed, "correct horse battery staple")
         b'recovery words'
         >>> try:
@@ -1470,7 +1470,7 @@ class APIKeyManager:
         is_test: bool = False,
         scopes: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """Mint a key and its SHA-256 lookup hash. The raw key exists exactly once, here."""
+        """Mint a key and its SHA-512 lookup hash. The raw key exists exactly once, here."""
         prefix = cls.PREFIX_TEST if is_test else cls.PREFIX_LIVE
         clean_tenant = re.sub(r"[^a-zA-Z0-9]", "", tenant_id)[:8].lower() or "tenant"
         entropy = secrets.token_urlsafe(32)
@@ -1491,14 +1491,13 @@ class APIKeyManager:
 
     @staticmethod
     def hash_key(raw_key: str) -> str:
-        """SHA-256 lookup hash for indexed storage.
+        """SHA-512 lookup hash for indexed storage (format v2).
 
-        Deliberately plain, not domain-separated: production rows already
-        store this exact digest, and changing the derivation would orphan
-        every issued key. The key itself is 256 bits of entropy, so a plain
-        hash reveals nothing an attacker could use.
+        Founder-approved cutover 2026-11-17: all v1 (SHA-256) key digests
+        are retired; issued keys re-register. The key carries 256 bits of
+        entropy, so the plain hash reveals nothing usable.
         """
-        return hashlib.sha256(raw_key.strip().encode("ascii")).hexdigest()
+        return hashlib.sha512(raw_key.strip().encode("ascii")).hexdigest()
 
     @classmethod
     def validate_format(cls, raw_key: str) -> bool:
@@ -1558,7 +1557,7 @@ class ApiKeyRegistry:
 
     The raw key exists exactly once — in the dict returned by issue() — and
     the caller is expected to display it once and drop it. Everything the
-    registry retains afterwards is the SHA-256 lookup hash plus metadata,
+    registry retains afterwards is the SHA-512 lookup hash plus metadata,
     and every record says so through its custody label.
 
     Honest bound: this registry is process-local. Production persists
@@ -2108,14 +2107,14 @@ class SecurityAuditEntry:
     entry_hash: str = ""
 
     def compute_hash(self) -> str:
-        """Domain-separated SHA-256 over the entry's canonical fields."""
+        """Domain-separated SHA-512 over the entry's canonical fields."""
         raw = (
             f"{self.event_id}:{self.event_type.value}:{self.timestamp}:"
             f"{self.tenant_id}:{self.principal_id}:{self.client_ip}:"
             f"{self.status}:{self.prev_entry_hash}:"
             f"{json.dumps(self.details, sort_keys=True, default=str)}"
         )
-        return hashlib.sha256(DOMAIN_AUDIT_ENTRY + raw.encode("utf-8")).hexdigest()
+        return hashlib.sha512(DOMAIN_AUDIT_ENTRY + raw.encode("utf-8")).hexdigest()
 
 
 class SecurityAuditLogger:

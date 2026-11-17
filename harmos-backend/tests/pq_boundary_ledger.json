@@ -1,57 +1,48 @@
 {
-  "_doc": "PQ boundary exception ledger. Exact-count ratchet; see tests/test_pq_boundary_ratchet.py. Only tightens. Founder-reviewed 2026-11-17.",
+  "_doc": "PQ boundary exception ledger. Exact-count ratchet; see tests/test_pq_boundary_ratchet.py. Only tightens. Founder-reviewed 2026-11-17. Categories: PROTOCOL_MANDATED = external protocol format, no evidence claim; EXTERNAL_RECORDED = external rail commitment, output unverified; named waves = conversion debt.",
   "files": {
     "src/harmos/api/v1/auth.py": {
       "counts": {
         "hashlib.sha1": 1,
-        "hashlib.sha256": 4,
         "hmac_sha1": 1
       },
-      "reason": "TOTP RFC 4226 HMAC-SHA1 (interop constraint, decision pending: SHA-512 TOTP vs labelled non-boundary 2FA factor); backup-code, recovery-code and reset-token SHA-256 lookup hashes. Converting invalidates issued codes/tokens.",
-      "wave": "C2c"
+      "reason": "RFC 4226 TOTP HMAC-SHA1. Founder ruling 2026-11-17: mainstream authenticator apps ignore the algorithm parameter and SHA-512 enrollment fails silently on them. HMAC-SHA1 does not rely on SHA-1 collision resistance; Grover is irrelevant to an online 6-digit possession factor. Not a record boundary. SHA-512 opt-in with server-stored algorithm is a B-wave item. All backup/recovery/reset-token hashes converted to SHA-512 in C2c.",
+      "wave": "PROTOCOL_MANDATED"
     },
     "src/harmos/api/v1/billing.py": {
       "counts": {
         "hashlib.sha256": 1
       },
-      "reason": "Billing is explicitly outside the post-quantum claim per founder policy; digest is an idempotency/lookup key, no security claim. Must never be described as PQ.",
-      "wave": "NON_BOUNDARY_BILLING"
+      "reason": "Stripe webhook HMAC-SHA256 verification — Stripe-mandated protocol format. Billing is permanently outside the post-quantum claim per founder scope statement; no PQ language may appear in billing artifacts. Handler hardened in step 0: mandatory header, 300s timestamp tolerance, raw-byte signed payload.",
+      "wave": "PROTOCOL_MANDATED"
     },
     "src/harmos/api/v1/machina.py": {
       "counts": {
         "ed25519": 1
       },
-      "reason": "DID ed25519 verification context \u2014 classical identity boundary, forbidden as sole PQ boundary. Replace with ML-DSA-87 DID method or label the DID non-PQ.",
+      "reason": "DID ed25519 verification context — classical identity boundary. Replace with ML-DSA-87 namespaced verification method (multicodec identifier to be confirmed); existing ed25519 DIDs fail closed and are re-issued, deactivated stubs informational only.",
       "wave": "C5"
     },
     "src/harmos/api/v1/verify.py": {
       "counts": {
         "hashlib.sha256": 2
       },
-      "reason": "SHA-256 over OpenTimestamps proof bytes (proof_sha256) \u2014 external Bitcoin/OTS rail format, matches anchor_proofs DB column. Permanent exception; outputs labelled EXTERNAL_RECORDED.",
+      "reason": "SHA-256 over OpenTimestamps proof bytes (proof_sha256) — external Bitcoin/OTS rail format, matches anchor_proofs.proof_sha256 column. The PQ claim rests on the ML-DSA-87 signature over the SHA-512 epoch root above the rail; the rail commitment is existence evidence only.",
       "wave": "EXTERNAL_RECORDED"
-    },
-    "src/harmos/core/security.py": {
-      "counts": {
-        "hashlib.sha256": 5,
-        "pbkdf2_sha256": 1
-      },
-      "reason": "integrity_mac default SHA-256 (internal IPC label SHARED_SECRET_MAC), pqc_message_digest 32-byte (must become 64), KEK root + PBKDF2-HMAC-SHA256 passphrase stretch, API-key lookup hash (converting invalidates 365 issued keys), audit-chain entry hash. Founder gate lifted 2026-11-17.",
-      "wave": "C2c"
     },
     "src/harmos/provers/ezkl_engine.py": {
       "counts": {
         "hashlib.sha256": 2
       },
-      "reason": "EZKL/KZG over BN254 \u2014 pairing-based, sub-PQ, explicitly labelled not post-quantum. Digests are circuit-artifact hashes pinned by the prover format. Replacement requires a PQ-sound prover (FRI/STARK family).",
-      "wave": "ZKML_SPECIALIST_REVIEW"
+      "reason": "EZKL/Halo2 KZG over BN254 — pairing-based, sub-PQ. Founder decision D15(a): DELETE the engine, dependencies and SRS artifacts; retained routes return explicit fail-closed errors; stop signing synthetic packets (G18). PQ-sound replacement (FRI/STARK family, raw proofs not Groth16-wrapped) starts with the conservation circuit if ZK is required at all.",
+      "wave": "D15_DELETE"
     },
     "src/harmos/services/bazar_integrations.py": {
       "counts": {
         "hashlib.sha256": 3
       },
-      "reason": "AWS SigV4 presigning for Cloudflare R2 \u2014 HMAC-SHA256 mandated by the external protocol. Permanent exception; labelled EXTERNAL_RECORDED.",
-      "wave": "EXTERNAL_RECORDED"
+      "reason": "AWS SigV4 presigning for Cloudflare R2 — HMAC-SHA256 mandated by the external protocol, not an evidence object. R2 object integrity comes from our own SHA-512/ML-DSA-87 manifest, not from SigV4.",
+      "wave": "PROTOCOL_MANDATED"
     },
     "src/harmos/services/chronicle_service.py": {
       "counts": {
@@ -59,7 +50,7 @@
         "hashlib.sha256": 12,
         "hashlib.sha3_256": 1
       },
-      "reason": "External rail serializers: Bitcoin double-SHA256 + BIP-340 tagged hash, EVM keccak fallback, Cosmos ICS-23 SHA256, Solana discriminator/PDA (ed25519 mentions are docstring notes on real PDA derivation, not code). sha3_256 is the labelled keccak fallback. All rail outputs EXTERNAL_RECORDED; internal chain already SHA-512.",
+      "reason": "External rail serializers only: Bitcoin double-SHA256 + BIP-340 tagged hash, EVM keccak256 with labelled SHA3-256 fallback, Cosmos ICS-23 SHA256, Solana discriminator/PDA layout (ed25519 mentions are docstring notes on real PDA derivation, not code). Internal chain, genesis, DAG, epoch and signing digests are SHA-512 (v2-sha512 domains). Rail outputs are EXTERNAL_RECORDED; full-width 64-byte roots committed where the rail payload allows (D16 amendment).",
       "wave": "EXTERNAL_RECORDED"
     },
     "src/harmos/services/conduit_service.py": {
@@ -69,15 +60,15 @@
         "hashlib.sha3_256": 6,
         "hmac_sha256": 2
       },
-      "reason": "SIMULATED Noise KEM (plaintext shared secret on wire, sha3_256 KDF/keystream, HMAC-SHA256 tags) \u2014 replace wholesale with real ML-KEM-1024 (citadel MLKEM1024Engine) + SHAKE256 KDF + AES-GCM in C3. DHT fabricated signature + sha256(seed) identity in C4. SHA-1 Kademlia address space in C5. Wire path is UNAUTHENTICATED until C3; label NONE.",
+      "reason": "Simulated Noise KEM (plaintext shared secret on wire, SHA3-256 KDF/keystream, HMAC-SHA256 tags) — PROD kill switch LIVE at the manager choke point (SimulatedHandshakeRefusedError, no override, 23-test proof suite); all prior traffic treated as disclosed, stored receipts labelled NONE. C3 rebuild: ephemeral ML-KEM-1024 + ML-DSA-87 signed transcript (version, algo IDs, node/key IDs, ek, ct, role labels), identities/signatures encrypted under handshake keys, Finished MAC, HKDF-SHA512, AES-256-GCM per-direction counter nonces, rekey bound, membership registry (no TOFU). C4: real DHT publisher signatures with sequence numbers, ML-DSA identities. C5: 256-bit SHAKE256[:32] address space. PQNoise-IK algorithm ID reserved, not built.",
       "wave": "C3+C4+C5"
     },
     "src/harmos/services/herald_service.py": {
       "counts": {
         "hashlib.sha256": 1
       },
-      "reason": "Internal digest, convertible.",
-      "wave": "C2a-tail"
+      "reason": "Outbound webhook HMAC-SHA256 to customer endpoints — receiver-interop format (Stripe/GitHub convention), not an evidence object. Our internal delivery record is ML-DSA-87-signed. B-wave: sign timestamp.body with replay window, per-endpoint secrets with rotation overlap, opt-in HMAC-SHA512/ML-DSA-87 second header.",
+      "wave": "PROTOCOL_MANDATED"
     }
   }
 }

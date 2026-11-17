@@ -226,7 +226,15 @@ class TOTPHelper:
 
     @staticmethod
     def _get_hotp_code(secret_b32: str, counter: int) -> str:
-        """Computes RFC 4226 HMAC-SHA1 truncated code."""
+        """RFC 4226 HMAC-SHA1 truncated code — PROTOCOL_MANDATED exception.
+
+        Founder ruling 2026-11-17: SHA-1 stays as the TOTP default because
+        mainstream authenticator apps ignore the algorithm parameter and
+        SHA-512 enrollment fails silently on them. HMAC-SHA1 does not rely
+        on SHA-1 collision resistance; Grover is irrelevant to an online
+        6-digit factor. SHA-512 opt-in (server-stored algorithm) is a
+        B-wave item. This is a possession factor, not a record boundary.
+        """
         padding = (8 - len(secret_b32) % 8) % 8
         padded_secret = secret_b32.upper() + ("=" * padding)
         key = base64.b32decode(padded_secret)
@@ -527,7 +535,7 @@ async def setup_mfa(tenant: dict = Depends(require_auth)) -> MFASetupResponse:
     backup_codes = [secrets.token_hex(4).upper() for _ in range(10)]
 
     account.mfa_secret = secret
-    account.backup_codes = [hashlib.sha256(c.encode("ascii")).hexdigest() for c in backup_codes]
+    account.backup_codes = [hashlib.sha512(c.encode("ascii")).hexdigest() for c in backup_codes]
     await identity_store.save_tenant(account)
 
     otpauth_url = TOTPHelper.get_otpauth_url(secret, tenant_id)
@@ -608,7 +616,7 @@ async def recover_mfa(body: MFARecoveryRequest) -> Dict[str, Any]:
     if not account or not account.mfa_enabled:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found or MFA not engaged.")
 
-    incoming_hash = hashlib.sha256(body.recovery_code.strip().upper().encode("ascii")).hexdigest()
+    incoming_hash = hashlib.sha512(body.recovery_code.strip().upper().encode("ascii")).hexdigest()
     if incoming_hash not in account.backup_codes:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or previously consumed recovery code.")
 
@@ -915,7 +923,7 @@ async def request_password_reset(body: PasswordResetRequest, request: Request) -
     account = TENANTS_DB.get(email)
     if account:
         reset_token = secrets.token_urlsafe(32)
-        account.password_reset_token = hashlib.sha256(reset_token.encode("ascii")).hexdigest()
+        account.password_reset_token = hashlib.sha512(reset_token.encode("ascii")).hexdigest()
         account.password_reset_expires = time.time() + 3600
         await identity_store.save_tenant(account)
         logger.info("[AUTH_RESET] Password reset requested for '%s'", email)
@@ -926,7 +934,7 @@ async def request_password_reset(body: PasswordResetRequest, request: Request) -
 @router.post("/auth/password-reset/confirm")
 async def confirm_password_reset(body: PasswordResetConfirmRequest) -> Dict[str, Any]:
     """Consumes reset token and commits new password."""
-    token_hash = hashlib.sha256(body.token.strip().encode("ascii")).hexdigest()
+    token_hash = hashlib.sha512(body.token.strip().encode("ascii")).hexdigest()
 
     target_account: Optional[TenantAccount] = None
     for acc in TENANTS_DB.values():
