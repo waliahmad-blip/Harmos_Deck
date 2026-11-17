@@ -72,7 +72,7 @@ REAL_SIGNATURE_HEX = 9254
 REAL_PUBLIC_KEY_HEX = 5184
 HEX_ALPHABET = set("0123456789abcdef")
 
-SHA256_OF_EMPTY = hashlib.sha256(b"").hexdigest()
+SHA256_OF_EMPTY = hashlib.sha512(b"").hexdigest()
 
 
 def is_hex(value: str) -> bool:
@@ -239,7 +239,7 @@ def test_sign_is_randomized(signer: PQCSigner) -> None:
 
 
 def test_sign_payload_carries_the_whole_envelope(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"payload digest for the envelope").hexdigest()
+    digest = hashlib.sha512(b"payload digest for the envelope").hexdigest()
     envelope = signer.sign_payload(digest)
     assert set(envelope) >= {"signature", "public_key", "fingerprint"}
     assert len(envelope["signature"]) == REAL_SIGNATURE_HEX
@@ -248,7 +248,7 @@ def test_sign_payload_carries_the_whole_envelope(signer: PQCSigner) -> None:
 
 
 def test_verify_accepts_genuine_payload_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"genuine digest").hexdigest()
+    digest = hashlib.sha512(b"genuine digest").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], envelope["public_key"]
@@ -256,7 +256,7 @@ def test_verify_accepts_genuine_payload_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_tampered_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"tamper target").hexdigest()
+    digest = hashlib.sha512(b"tamper target").hexdigest()
     envelope = signer.sign_payload(digest)
     flipped = ("0" if envelope["signature"][0] != "0" else "1") + envelope["signature"][1:]
     assert flipped != envelope["signature"]
@@ -264,7 +264,7 @@ def test_verify_rejects_tampered_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_truncated_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"truncation target").hexdigest()
+    digest = hashlib.sha512(b"truncation target").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"][:-16], envelope["public_key"]
@@ -272,17 +272,17 @@ def test_verify_rejects_truncated_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_empty_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"empty signature target").hexdigest()
+    digest = hashlib.sha512(b"empty signature target").hexdigest()
     assert PQCSigner.verify_signature_static(digest, "", signer.public_key_hex) is False
 
 
 def test_verify_rejects_garbage_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"garbage signature target").hexdigest()
+    digest = hashlib.sha512(b"garbage signature target").hexdigest()
     assert PQCSigner.verify_signature_static(digest, "zz" * 4627, signer.public_key_hex) is False
 
 
 def test_verify_rejects_wrong_public_key(signer: PQCSigner, second_signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"wrong key target").hexdigest()
+    digest = hashlib.sha512(b"wrong key target").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], second_signer.public_key_hex
@@ -290,8 +290,8 @@ def test_verify_rejects_wrong_public_key(signer: PQCSigner, second_signer: PQCSi
 
 
 def test_verify_rejects_mismatched_digest(signer: PQCSigner) -> None:
-    signed_digest = hashlib.sha256(b"digest that was signed").hexdigest()
-    other_digest = hashlib.sha256(b"digest that was NOT signed").hexdigest()
+    signed_digest = hashlib.sha512(b"digest that was signed").hexdigest()
+    other_digest = hashlib.sha512(b"digest that was NOT signed").hexdigest()
     envelope = signer.sign_payload(signed_digest)
     assert PQCSigner.verify_signature_static(
         other_digest, envelope["signature"], envelope["public_key"]
@@ -322,7 +322,7 @@ def test_rotate_returns_self_and_swaps_identity() -> None:
 def test_rotated_signer_signs_and_verifies_under_new_key() -> None:
     local = PQCSigner(seed_hex=TEST_SEED_HEX)
     local.rotate(THIRD_SEED_HEX)
-    digest = hashlib.sha256(b"post-rotation payload").hexdigest()
+    digest = hashlib.sha512(b"post-rotation payload").hexdigest()
     envelope = local.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], local.public_key_hex
@@ -331,7 +331,7 @@ def test_rotated_signer_signs_and_verifies_under_new_key() -> None:
 
 def test_pre_rotation_signature_fails_under_rotated_key() -> None:
     local = PQCSigner(seed_hex=TEST_SEED_HEX)
-    digest = hashlib.sha256(b"signed before the rotation").hexdigest()
+    digest = hashlib.sha512(b"signed before the rotation").hexdigest()
     envelope = local.sign_payload(digest)
     old_signature = envelope["signature"]
     local.rotate(SECOND_SEED_HEX)
@@ -745,8 +745,8 @@ def test_emit_pulse_returns_the_exported_dto(monitor: PulseMonitor) -> None:
     assert isinstance(monitor.emit_pulse(), HeartbeatPulseDTO)
 
 
-def test_pcr_10_current_is_sha256_hex(monitor: PulseMonitor) -> None:
-    assert len(monitor.pcr_10_current) == 64
+def test_pcr_10_current_is_sha512_hex(monitor: PulseMonitor) -> None:
+    assert len(monitor.pcr_10_current) == 128
     assert is_hex(monitor.pcr_10_current)
 
 

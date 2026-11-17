@@ -417,20 +417,20 @@ TIER_PERCENTAGES: Final[dict[SlashingTier, float]] = {
 # Domain separation. Every digest this module produces is prefixed with a
 # versioned tag ending in NUL, so no two artefacts can share a preimage and
 # no tag can be a prefix of another.
-DOMAIN_VIOLATION: Final[bytes] = b"harmos/sentinel/violation/v1\x00"
-DOMAIN_WATCHDOG_REPORT: Final[bytes] = b"harmos/sentinel/watchdog-report/v1\x00"
-DOMAIN_PULSE: Final[bytes] = b"harmos/sentinel/pulse/v1\x00"
-DOMAIN_TRIP: Final[bytes] = b"harmos/sentinel/trip/v1\x00"
-DOMAIN_RESET: Final[bytes] = b"harmos/sentinel/reset/v1\x00"
-DOMAIN_HALF_OPEN: Final[bytes] = b"harmos/sentinel/half-open/v1\x00"
-DOMAIN_CONTAINMENT: Final[bytes] = b"harmos/sentinel/containment/v1\x00"
-DOMAIN_SLASH_CERT: Final[bytes] = b"harmos/sentinel/slash-cert/v1\x00"
-DOMAIN_CHALLENGE: Final[bytes] = b"harmos/sentinel/challenge/v1\x00"
-DOMAIN_REHAB: Final[bytes] = b"harmos/sentinel/rehab/v1\x00"
-DOMAIN_REGION: Final[bytes] = b"harmos/sentinel/mem-region/v1\x00"
-DOMAIN_CODE_IMAGE: Final[bytes] = b"harmos/sentinel/code-image/v1\x00"
-DOMAIN_PCR_SEED: Final[bytes] = b"harmos/sentinel/pcr-seed/v1\x00"
-DOMAIN_CANARY: Final[bytes] = b"harmos/sentinel/canary/v1\x00"
+DOMAIN_VIOLATION: Final[bytes] = b"harmos/sentinel/violation/v2-sha512\x00"
+DOMAIN_WATCHDOG_REPORT: Final[bytes] = b"harmos/sentinel/watchdog-report/v2-sha512\x00"
+DOMAIN_PULSE: Final[bytes] = b"harmos/sentinel/pulse/v2-sha512\x00"
+DOMAIN_TRIP: Final[bytes] = b"harmos/sentinel/trip/v2-sha512\x00"
+DOMAIN_RESET: Final[bytes] = b"harmos/sentinel/reset/v2-sha512\x00"
+DOMAIN_HALF_OPEN: Final[bytes] = b"harmos/sentinel/half-open/v2-sha512\x00"
+DOMAIN_CONTAINMENT: Final[bytes] = b"harmos/sentinel/containment/v2-sha512\x00"
+DOMAIN_SLASH_CERT: Final[bytes] = b"harmos/sentinel/slash-cert/v2-sha512\x00"
+DOMAIN_CHALLENGE: Final[bytes] = b"harmos/sentinel/challenge/v2-sha512\x00"
+DOMAIN_REHAB: Final[bytes] = b"harmos/sentinel/rehab/v2-sha512\x00"
+DOMAIN_REGION: Final[bytes] = b"harmos/sentinel/mem-region/v2-sha512\x00"
+DOMAIN_CODE_IMAGE: Final[bytes] = b"harmos/sentinel/code-image/v2-sha512\x00"
+DOMAIN_PCR_SEED: Final[bytes] = b"harmos/sentinel/pcr-seed/v2-sha512\x00"
+DOMAIN_CANARY: Final[bytes] = b"harmos/sentinel/canary/v2-sha512\x00"
 
 # ML-DSA signing contexts. A proof of one kind can never be replayed as a
 # proof of another: the context is bound into the signature itself.
@@ -469,8 +469,8 @@ def _utc_now_iso() -> str:
 
 
 def _domain_digest(domain: bytes, payload: str) -> str:
-    """SHA3-256 over a domain tag and a canonical payload string."""
-    return hashlib.sha3_256(domain + payload.encode("utf-8")).hexdigest()
+    """SHA3-512 over a domain tag and a canonical payload string (128 hex chars)."""
+    return hashlib.sha3_512(domain + payload.encode("utf-8")).hexdigest()
 
 
 def _ct_eq(left: Any, right: Any) -> bool:
@@ -1531,15 +1531,6 @@ class CircuitBreaker:
             return DefconLevel.DEFCON_4_GUARDED
         return DefconLevel.DEFCON_5_NORMAL
 
-    @property
-    def is_contained(self) -> bool:
-        """True while the breaker is OPEN — containment is active."""
-        return self.state is BreakerState.OPEN
-
-    @property
-    def is_contained(self) -> bool:
-        """True while the breaker is OPEN — containment is active."""
-        return self.state is BreakerState.OPEN
 
     @property
     def is_contained(self) -> bool:
@@ -2222,11 +2213,11 @@ class PulseMonitor:
         self._signing = _SigningContext(signer)
 
     def extend_pcr_10(self, measurement: str) -> str:
-        """TCG extend semantics, kept faithful even in simulation:
-        PCR[10] = SHA256(PCR[10] || measurement).
+        """TCG extend shape, software simulation with a PQ digest:
+        PCR[10] = SHA512(PCR[10] || measurement). Not a hardware TPM bank.
         """
         combined = (self.pcr_10_current + measurement).encode("utf-8")
-        self.pcr_10_current = hashlib.sha256(combined).hexdigest()
+        self.pcr_10_current = hashlib.sha512(combined).hexdigest()
         return self.pcr_10_current
 
     def _get_system_telemetry(self) -> dict[str, int]:
@@ -2276,11 +2267,6 @@ class PulseMonitor:
             self.pulses_history.pop(0)
         return pulse
 
-    def list_pulses(self, limit: int = 50) -> list[HeartbeatPulseDTO]:
-        """Most recent first, capped at PULSE_HISTORY_LIMIT in memory."""
-        if limit <= 0:
-            return []
-        return list(reversed(self.pulses_history[-limit:]))
 
     def verify_pulse(
         self,
@@ -2733,7 +2719,7 @@ class SlashKernel:
     >>> kernel.get_stake("agent-unknown")
     0.0
     >>> len(kernel.get_merkle_root())
-    64
+    128
     >>> TIER_PERCENTAGES[SlashingTier.CATASTROPHIC_TREASON_100_PCT]
     100.0
     >>> try:

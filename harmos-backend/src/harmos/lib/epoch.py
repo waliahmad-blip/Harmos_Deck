@@ -1,6 +1,6 @@
 """RFC 6962-shaped Merkle roots over receipt digests, plus inclusion paths.
 
-Each day's receipts are hashed to 32-byte digests and folded into a single epoch
+Each day's receipts are hashed to 64-byte digests and folded into a single epoch
 root; that root is the only value committed outside this system, and an inclusion
 path is how one receipt proves it belongs to it. Leaves and interior nodes are
 domain-separated with 0x00 and 0x01 prefixes so that a leaf hash can never be
@@ -55,8 +55,8 @@ __all__ = [
     "verify_inclusion",
 ]
 
-DIGEST_BYTES = 32
-DIGEST_HEX_LEN = 64
+DIGEST_BYTES = 64
+DIGEST_HEX_LEN = 128
 
 _LEAF_PREFIX = b"\x00"
 _NODE_PREFIX = b"\x01"
@@ -65,7 +65,7 @@ _HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 # Both levels of the log use the same 0x00/0x01 structure, so a checkpoint leaf and
 # a receipt leaf would otherwise be the same kind of object. This domain string plus
 # the day number inside the preimage keeps them distinct families.
-CHECKPOINT_DOMAIN: bytes = b"harmos/epoch/checkpoint/v1\x00"
+CHECKPOINT_DOMAIN: bytes = b"harmos/epoch/checkpoint/v2-sha512\x00"
 
 
 # --------------------------------------------------------------------------
@@ -123,10 +123,10 @@ class ConsistencyRangeError(EpochError, ValueError):
 
 
 def normalise_digest(value: str | bytes | bytearray | memoryview) -> bytes:
-    """Return one digest as exactly 32 raw bytes.
+    """Return one digest as exactly 64 raw bytes.
 
-    A string must be 64 hexadecimal characters in either case; a buffer must
-    already be 32 bytes. A wrong-length string fails on length before its
+    A string must be 128 hexadecimal characters in either case; a buffer must
+    already be 64 bytes. A wrong-length string fails on length before its
     characters are inspected, so a truncated digest is never misreported as a
     hex problem, and a right-length string with a stray character fails loudly
     rather than being half-parsed.
@@ -196,26 +196,26 @@ def normalize_digests(
 
 
 def _leaf_hash(digest: bytes) -> bytes:
-    return hashlib.sha256(_LEAF_PREFIX + digest).digest()
+    return hashlib.sha512(_LEAF_PREFIX + digest).digest()
 
 
 def _node_hash(left: bytes, right: bytes) -> bytes:
-    return hashlib.sha256(_NODE_PREFIX + left + right).digest()
+    return hashlib.sha512(_NODE_PREFIX + left + right).digest()
 
 
 def leaf_hash(digest: bytes) -> bytes:
-    """RFC 6962 leaf hash: SHA256(0x00 || digest).
+    """RFC 6962-shaped leaf hash: SHA512(0x00 || digest).
 
     The 0x00 prefix is what stops a leaf from ever being replayed as an interior
-    node. Rejects a digest that is not 32 bytes with DigestLengthError.
+    node. Rejects a digest that is not 64 bytes with DigestLengthError.
     """
     return _leaf_hash(normalise_digest(digest))
 
 
 def node_hash(left: bytes, right: bytes) -> bytes:
-    """RFC 6962 interior node hash: SHA256(0x01 || left || right).
+    """RFC 6962-shaped interior node hash: SHA512(0x01 || left || right).
 
-    Both arguments must be 32-byte hashes; anything else raises DigestLengthError.
+    Both arguments must be 64-byte hashes; anything else raises DigestLengthError.
     """
     return _node_hash(normalise_digest(left), normalise_digest(right))
 
@@ -304,7 +304,7 @@ def _normalise_path(path: Iterable[str]) -> list[bytes]:
 def epoch_root_bytes(
     digests: Iterable[str | bytes], allow_duplicates: bool = False
 ) -> bytes:
-    """Fold one epoch's receipts into a single 32-byte root.
+    """Fold one epoch's receipts into a single 64-byte root.
 
     Raises EmptyEpochError when no receipts are supplied, DuplicateDigestError
     when a digest repeats and allow_duplicates is False, and the DigestFormatError
@@ -317,7 +317,7 @@ def epoch_root_bytes(
 
 
 def epoch_root(digests: Iterable[str | bytes], allow_duplicates: bool = False) -> str:
-    """The epoch root as 64 lowercase hexadecimal characters."""
+    """The epoch root as 128 lowercase hexadecimal characters."""
     return epoch_root_bytes(digests, allow_duplicates=allow_duplicates).hex()
 
 
@@ -595,6 +595,6 @@ def checkpoint_leaf(epoch_day: int, day_root: str | bytes) -> str:
     if epoch_day < 0:
         raise LeafCountError(f"epoch_day must be non-negative, got {epoch_day}")
     root = normalise_digest(day_root)
-    return hashlib.sha256(
+    return hashlib.sha512(
         CHECKPOINT_DOMAIN + epoch_day.to_bytes(4, "big") + root
     ).hexdigest()

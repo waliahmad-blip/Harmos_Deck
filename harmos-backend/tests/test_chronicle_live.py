@@ -106,7 +106,7 @@ class TestChronicleLiveDeep(unittest.TestCase):
             state = channel_engine.get_channel_state(ch)
             self.assertEqual(state.channel, ch)
             self.assertEqual(state.event_count, 0)
-            self.assertTrue(len(state.genesis_hash) == 64)
+            self.assertTrue(len(state.genesis_hash) == 128)
             self.assertEqual(state.tip_leaf_hash, state.genesis_hash)
 
         with self.assertRaises(ChannelNotFoundError):

@@ -23,7 +23,7 @@ DAY_B = 20261114
 
 
 def _digest(tag: str) -> str:
-    return hashlib.sha256(tag.encode()).hexdigest()
+    return hashlib.sha512(tag.encode()).hexdigest()
 
 
 def _ts(day: int, seconds: int) -> float:
@@ -94,7 +94,7 @@ def test_receipt_proof_walks_leaf_day_checkpoint_and_each_step_verifies(db_file:
     assert proof["checkpoint"]["leaf"] == epoch.checkpoint_leaf(DAY_A, proof["day"]["root"])
     assert proof["anchor"] is None, "nothing is anchored; the proof must not pretend otherwise"
     tampered = list(proof["day"]["path"])
-    tampered[0] = "00" * 32
+    tampered[0] = "00" * 64
     assert not epoch.verify_inclusion(proof["leaf"]["digest"], proof["day"]["index"],
                                       proof["day"]["size"], tampered, proof["day"]["root"])
 

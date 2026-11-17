@@ -340,7 +340,7 @@ class AttestationQuote:
     generated_at: float
 
     def signed_digest(self) -> str:
-        """SHA-256 over every signed field; the signature and the key it verifies
+        """SHA-512 over every signed field; the signature and the key it verifies
         against travel alongside the quote and are excluded from the digest."""
         canonical = ":".join(
             [
@@ -356,7 +356,7 @@ class AttestationQuote:
                 f"{self.generated_at:.6f}",
             ]
         )
-        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        return hashlib.sha512(canonical.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -807,14 +807,14 @@ class TPM2Registers:
 
     On real hardware these registers live in the TPM; here they live in
     memory and say so. Extension semantics follow TCG: the new value is
-    SHA-256(old digest || measurement), and every extension is journalled
+    SHA-512(old digest || measurement), and every extension is journalled
     so the log can be replayed from the reset digest and compared against
     the live register. Registers 0-15 are static (only the boot path
     extends them); 16-23 are dynamic and resettable.
     """
 
     REGISTER_COUNT: int = 24
-    RESET_DIGEST: str = "00" * 32
+    RESET_DIGEST: str = "00" * 64
     DYNAMIC_REGISTER_FIRST: int = 16
     DYNAMIC_REGISTER_LAST: int = 23
 
@@ -837,16 +837,16 @@ class TPM2Registers:
     def _initialize_core_pcrs(self) -> None:
         """Seeds the static and policy registers with golden boot measurements."""
         core_measurements: Dict[int, str] = {
-            0: hashlib.sha256(b"harmos/citadel/pcr0/bios-firmware-golden/v1").hexdigest(),
-            1: hashlib.sha256(b"harmos/citadel/pcr1/platform-config-golden/v1").hexdigest(),
-            2: hashlib.sha256(b"harmos/citadel/pcr2/option-rom-golden/v1").hexdigest(),
-            3: hashlib.sha256(b"harmos/citadel/pcr3/option-rom-config-golden/v1").hexdigest(),
-            4: hashlib.sha256(b"harmos/citadel/pcr4/boot-transition-golden/v1").hexdigest(),
-            5: hashlib.sha256(b"harmos/citadel/pcr5/gpt-table-golden/v1").hexdigest(),
-            6: hashlib.sha256(b"harmos/citadel/pcr6/secure-boot-policy-golden/v1").hexdigest(),
-            7: hashlib.sha256(b"harmos/citadel/pcr7/secure-boot-certificates-golden/v1").hexdigest(),
-            10: hashlib.sha256(b"harmos/citadel/pcr10/wasm-genesis-runtime-golden/v1").hexdigest(),
-            14: hashlib.sha256(b"harmos/citadel/pcr14/enclave-kernel-golden/v1").hexdigest(),
+            0: hashlib.sha512(b"harmos/citadel/pcr0/bios-firmware-golden/v1").hexdigest(),
+            1: hashlib.sha512(b"harmos/citadel/pcr1/platform-config-golden/v1").hexdigest(),
+            2: hashlib.sha512(b"harmos/citadel/pcr2/option-rom-golden/v1").hexdigest(),
+            3: hashlib.sha512(b"harmos/citadel/pcr3/option-rom-config-golden/v1").hexdigest(),
+            4: hashlib.sha512(b"harmos/citadel/pcr4/boot-transition-golden/v1").hexdigest(),
+            5: hashlib.sha512(b"harmos/citadel/pcr5/gpt-table-golden/v1").hexdigest(),
+            6: hashlib.sha512(b"harmos/citadel/pcr6/secure-boot-policy-golden/v1").hexdigest(),
+            7: hashlib.sha512(b"harmos/citadel/pcr7/secure-boot-certificates-golden/v1").hexdigest(),
+            10: hashlib.sha512(b"harmos/citadel/pcr10/wasm-genesis-runtime-golden/v1").hexdigest(),
+            14: hashlib.sha512(b"harmos/citadel/pcr14/enclave-kernel-golden/v1").hexdigest(),
         }
         for index, measurement in core_measurements.items():
             self.extend_pcr(index, bytes.fromhex(measurement), event_type="CORE_BOOT_MEASUREMENT")
@@ -864,7 +864,7 @@ class TPM2Registers:
             )
 
     def read_pcr(self, pcr_index: int) -> str:
-        """Returns the register's current digest as 64 hex characters.
+        """Returns the register's current digest as 128 hex characters.
 
         >>> tpm = TPM2Registers()
         >>> tpm.read_pcr(16) == TPM2Registers.RESET_DIGEST
@@ -882,7 +882,7 @@ class TPM2Registers:
         return self.registers[pcr_index]
 
     def extend_pcr(self, pcr_index: int, measurement: bytes, event_type: str = "REMOTE_EXTENSION") -> str:
-        """Extends the register — new = SHA-256(old || measurement) — and journals it.
+        """Extends the register — new = SHA-512(old || measurement) — and journals it.
 
         >>> tpm = TPM2Registers()
         >>> digest = tpm.extend_pcr(16, bytes([0xAB]) * 32, event_type="DOCTEST_EXTENSION")
@@ -893,7 +893,7 @@ class TPM2Registers:
         """
         self._validate_index(pcr_index)
         digest_before = self.registers[pcr_index]
-        digest_after = hashlib.sha256(bytes.fromhex(digest_before) + measurement).hexdigest()
+        digest_after = hashlib.sha512(bytes.fromhex(digest_before) + measurement).hexdigest()
         self.registers[pcr_index] = digest_after
         self.event_log.append(
             TCGEventLogEntry(
@@ -925,16 +925,16 @@ class TPM2Registers:
         for entry in self.event_log:
             if entry.pcr_index != pcr_index:
                 continue
-            replayed = hashlib.sha256(replayed + entry.measurement).digest()
+            replayed = hashlib.sha512(replayed + entry.measurement).digest()
         return replayed.hex() == self.registers[pcr_index]
 
     def compute_composite_digest(self, pcr_indices: Optional[Sequence[int]] = None) -> str:
-        """SHA-256 over the concatenated digests of the requested registers.
+        """SHA-512 over the concatenated digests of the requested registers.
 
         >>> tpm = TPM2Registers()
         >>> composite = tpm.compute_composite_digest([16, 17])
         >>> len(composite)
-        64
+        128
         >>> composite == tpm.compute_composite_digest([16, 17])
         True
         """
@@ -944,7 +944,7 @@ class TPM2Registers:
             else list(range(self.REGISTER_COUNT))
         )
         concat = "".join(self.read_pcr(index) for index in indices)
-        return hashlib.sha256(concat.encode("ascii")).hexdigest()
+        return hashlib.sha512(concat.encode("ascii")).hexdigest()
 
     def export_state(self) -> Dict[str, Any]:
         """Serializable snapshot of every register plus log metadata."""
@@ -995,7 +995,7 @@ class PhysicalUnclonableFunction:
     def enroll(self, key_material: Optional[bytes] = None) -> None:
         """Generates (or accepts) the reference key and stores its RS parity.
 
-        Only the parity and a SHA-256 digest survive enrollment; the raw
+         Only the parity and a SHA-512 digest survive enrollment; the raw
         key the model retains exists solely to synthesize noisy responses
         for drills, and zeroize() wipes it.
         """
@@ -1007,7 +1007,7 @@ class PhysicalUnclonableFunction:
         codeword = self.extractor.encode(key)
         self.helper_data = codeword[self.extractor.k:]
         self._reference_key = bytearray(key)
-        self._reference_digest = hashlib.sha256(key).hexdigest()
+        self._reference_digest = hashlib.sha512(key).hexdigest()
         self.enrollment_timestamp = time.time()
         self._crps_evaluated = 0
         self._issued_challenges.clear()
@@ -1079,7 +1079,7 @@ class PhysicalUnclonableFunction:
         recovered, _errors = self.extractor.decode(noisy_codeword)
         if recovered is None:
             return False
-        return hmac.compare_digest(hashlib.sha256(recovered).hexdigest(), self._reference_digest)
+        return hmac.compare_digest(hashlib.sha512(recovered).hexdigest(), self._reference_digest)
 
     def zeroize(self) -> None:
         """Wipes the reference key; helper data becomes meaningless without it."""
@@ -1096,15 +1096,15 @@ class PhysicalUnclonableFunction:
 # ==============================================================================
 
 class HashDRBG:
-    """Hash_DRBG as published in NIST SP 800-90A Rev. 1 section 10.1.1, SHA-256 form.
+    """Hash_DRBG as published in NIST SP 800-90A Rev. 1 section 10.1.1, SHA-512 form.
 
-    seedlen is 440 bits for SHA-256, so V and C are 55 bytes. Every step
-    below follows the published construction over hashlib.sha256 — the
+    seedlen is 888 bits for SHA-512, so V and C are 111 bytes. Every step
+    below follows the published construction over hashlib.sha512 — the
     point is that the reseed counters and strength figures the router
     reports mean exactly what the standard says they mean.
     """
 
-    SEEDLEN_BYTES: int = 55  # 440 bits, per Table 2 of SP 800-90A
+    SEEDLEN_BYTES: int = 111  # 888 bits, SHA-512 variant per Table 2 of SP 800-90A
     SECURITY_STRENGTH_BITS: int = 256
     RESEED_INTERVAL: int = 2 ** 48
 
@@ -1120,12 +1120,12 @@ class HashDRBG:
 
     @staticmethod
     def _hash_df(input_bytes: bytes, requested_bits: int) -> bytes:
-        """SP 800-90A B.2 Hash_df: counter || bit-length || input, iterated SHA-256."""
+        """SP 800-90A B.2 Hash_df: counter || bit-length || input, iterated SHA-512."""
         requested_bytes = (requested_bits + 7) // 8
         counter = 1
         output = b""
         while len(output) < requested_bytes:
-            block = hashlib.sha256(
+            block = hashlib.sha512(
                 bytes([counter]) + requested_bits.to_bytes(4, "big") + input_bytes
             ).digest()
             output += block
@@ -1152,7 +1152,7 @@ class HashDRBG:
         if not 0 < requested_bytes <= 4096:
             raise ValueError("DRBG requests must be between 1 and 4096 bytes")
         returned = self._hashgen(requested_bytes)
-        digest = hashlib.sha256(b"\x03" + self._V).digest()
+        digest = hashlib.sha512(b"\x03" + self._V).digest()
         self._V = self._seedlen_add(
             self._V,
             digest,
@@ -1163,27 +1163,27 @@ class HashDRBG:
         return returned
 
     def _hashgen(self, requested_bytes: int) -> bytes:
-        """Hashgen: SHA-256 chained over V, incrementing the data block mod 2^seedlen."""
+        """Hashgen: SHA-512 chained over V, incrementing the data block mod 2^seedlen."""
         data = self._V
         output = b""
         while len(output) < requested_bytes:
-            output += hashlib.sha256(data).digest()
+            output += hashlib.sha512(data).digest()
             data = self._seedlen_int_inc(data)
         return output[:requested_bytes]
 
     def _seedlen_int_inc(self, data: bytes) -> bytes:
-        """Adds 1 to the 55-byte big-endian integer, mod 2^seedlen."""
+        """Adds 1 to the 111-byte big-endian integer, mod 2^seedlen."""
         value = int.from_bytes(data, "big") + 1
         return (value % (1 << (self.SEEDLEN_BYTES * 8))).to_bytes(self.SEEDLEN_BYTES, "big")
 
     def _seedlen_add(self, *operands: bytes) -> bytes:
-        """Integer addition mod 2^440 over seedlen-sized byte strings."""
+        """Integer addition mod 2^888 over seedlen-sized byte strings."""
         modulus = 1 << (self.SEEDLEN_BYTES * 8)
         total = 0
         for operand in operands:
             total += int.from_bytes(operand, "big")
         return (total % modulus).to_bytes(self.SEEDLEN_BYTES, "big")
-        
+
 
 
 # ==============================================================================
@@ -1410,8 +1410,8 @@ class AttestationPolicy:
     def default_policy(cls) -> "AttestationPolicy":
         """The golden baseline this build of the enclave measures itself against."""
         return cls(
-            mrenclave_golden=hashlib.sha256(b"harmos/citadel/mrenclave-golden/v1").hexdigest(),
-            mrsigner_golden=hashlib.sha256(b"harmos/citadel/mrsigner-golden/v1").hexdigest(),
+            mrenclave_golden=hashlib.sha512(b"harmos/citadel/mrenclave-golden/v1").hexdigest(),
+            mrsigner_golden=hashlib.sha512(b"harmos/citadel/mrsigner-golden/v1").hexdigest(),
             minimum_cpu_svn=3,
         )
 
@@ -1498,7 +1498,7 @@ class TEEAttestationEngine:
             )
         signer = self._signer_provider()
         fresh_nonce = nonce if nonce else secrets.token_hex(16)
-        composite = self._pcr_provider() if self._pcr_provider else "00" * 32
+        composite = self._pcr_provider() if self._pcr_provider else "00" * 64
         quote = AttestationQuote(
             quote_id=f"quote_{secrets.token_hex(8)}",
             enclave_id=enclave_id,
@@ -1706,13 +1706,13 @@ class MLKEM1024Engine:
 class CitadelSealedStorage:
     """AES-256-GCM sealed storage bound to the TPM's PCR policy digest.
 
-    The per-seal key is HKDF-SHA256 over a volatile master secret, salted
+    The per-seal key is HKDF-SHA512 over a volatile master secret, salted
     by the PCR policy digest the data is bound to, so unsealing is only
     possible while the measured boot state still matches. AES-GCM and
     HKDF come from the cryptography package; nothing here is hand-rolled.
     """
 
-    INFO_STRING: bytes = b"harmos/citadel/sealed-storage/v1"
+    INFO_STRING: bytes = b"harmos/citadel/sealed-storage/v2-sha512"
     NONCE_BYTES: int = 12
 
     def __init__(self, master_secret: bytes) -> None:
@@ -1721,9 +1721,9 @@ class CitadelSealedStorage:
         self._master_secret: bytearray = bytearray(master_secret)
 
     def _derive_key(self, pcr_policy_digest: str) -> bytes:
-        """HKDF-SHA256(master secret, salt = PCR policy digest)."""
+        """HKDF-SHA512(master secret, salt = PCR policy digest)."""
         return HKDF(
-            algorithm=hashes.SHA256(),
+            algorithm=hashes.SHA512(),
             length=32,
             salt=bytes.fromhex(pcr_policy_digest),
             info=self.INFO_STRING,
@@ -1756,7 +1756,7 @@ class CitadelSealedStorage:
         nonce = secrets.token_bytes(self.NONCE_BYTES)
         associated_data = pcr_policy_digest.encode("ascii")
         ciphertext = AESGCM(key).encrypt(nonce, bytes(plaintext), associated_data)
-        integrity_digest = hashlib.sha256(ciphertext + nonce).hexdigest()
+        integrity_digest = hashlib.sha512(ciphertext + nonce).hexdigest()
         return SealedDataEnvelope(
             version=1,
             pcr_indices=list(pcr_indices),
@@ -1793,7 +1793,7 @@ class CitadelSealedStorage:
                     "envelope_digest": envelope.pcr_policy_digest,
                 },
             )
-        if hashlib.sha256(envelope.ciphertext + envelope.nonce).hexdigest() != envelope.integrity_digest:
+        if hashlib.sha512(envelope.ciphertext + envelope.nonce).hexdigest() != envelope.integrity_digest:
             raise SealedDataTamperedError(
                 "sealed envelope integrity digest does not match its ciphertext"
             )
@@ -1836,8 +1836,8 @@ class CitadelKeyVault:
 
     def __init__(self, enclave_id: Optional[str] = None) -> None:
         self.enclave_id = enclave_id or "enclave_citadel_alpha"
-        self.mrenclave = hashlib.sha256(b"harmos/citadel/mrenclave-golden/v1").hexdigest()
-        self.mrsigner = hashlib.sha256(b"harmos/citadel/mrsigner-golden/v1").hexdigest()
+        self.mrenclave = hashlib.sha512(b"harmos/citadel/mrenclave-golden/v1").hexdigest()
+        self.mrsigner = hashlib.sha512(b"harmos/citadel/mrsigner-golden/v1").hexdigest()
         self.cpu_svn = 3
         self.key_epoch = 1
         self.is_tampered = False
@@ -1929,7 +1929,7 @@ class CitadelKeyVault:
         )
 
     def _composite_policy_digest(self, pcr_indices: Optional[Sequence[int]] = None) -> str:
-        """SHA-256 over the concatenated current digests of the bound registers.
+        """SHA-512 over the concatenated current digests of the bound registers.
 
         This matches the digest computation the router performs on sealed
         envelopes, so validation on either side agrees by construction.
@@ -1940,7 +1940,7 @@ class CitadelKeyVault:
             else list(self.attestation_policy.required_pcr_indices)
         )
         concat = "".join(self.tpm.read_pcr(index) for index in indices)
-        return hashlib.sha256(concat.encode("ascii")).hexdigest()
+        return hashlib.sha512(concat.encode("ascii")).hexdigest()
 
     # -- attestation -----------------------------------------------------------
 
@@ -2062,7 +2062,7 @@ class CitadelKeyVault:
         self.key_epoch += 1
         epoch_material = journal_seed + str(self.key_epoch).encode("ascii")
         pcr_11_hash = self.tpm.extend_pcr(
-            11, hashlib.sha256(epoch_material).digest(), event_type="KEY_ROTATION"
+            11, hashlib.sha512(epoch_material).digest(), event_type="KEY_ROTATION"
         )
         self._record_event("KEYS_ROTATED", f"epoch {self.key_epoch}")
         return {

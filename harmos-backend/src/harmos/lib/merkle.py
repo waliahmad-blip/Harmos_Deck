@@ -92,9 +92,9 @@ Signing and verification with a throwaway key generated for the call:
 >>> sig = signer.sign(b"receipt body")
 >>> len(sig) == SIGNATURE_HEX_LEN
 True
->>> signer.verify_signature(hashlib.sha256(b"receipt body").digest(), sig)
+>>> signer.verify_signature(hashlib.sha512(b"receipt body").digest(), sig)
 False
->>> digest = hashlib.sha256(b"receipt body").digest()
+>>> digest = hashlib.sha512(b"receipt body").digest()
 >>> signer.verify_signature(digest, signer.sign(digest))
 True
 
@@ -290,7 +290,7 @@ def _record_time(histogram: Any, seconds: float) -> None:
 SIGNATURE_BYTES: typing.Final = 4627
 PUBLIC_KEY_BYTES: typing.Final = 2592
 SEED_BYTES: typing.Final = 32
-DIGEST_BYTES: typing.Final = 32
+DIGEST_BYTES: typing.Final = 64
 SIGNATURE_HEX_LEN: typing.Final = SIGNATURE_BYTES * 2
 PUBLIC_KEY_HEX_LEN: typing.Final = PUBLIC_KEY_BYTES * 2
 SEED_HEX_LEN: typing.Final = SEED_BYTES * 2
@@ -300,24 +300,25 @@ SECONDS_PER_DAY: typing.Final = 86400
 
 ALGORITHM_NAME: typing.Final = "ML-DSA-87"
 KEY_ENV_VAR: typing.Final = "HARMOS_PQC_PRIVATE_KEY"
+DIGEST_ALGORITHM_NAME: typing.Final = "SHA-512"
 
 # Domain separation tags. Each ends in a NUL byte so that a tag can never be
 # a prefix of another tag under a longer message.
-DOMAIN_LEAF: typing.Final = b"harmos/merkle/leaf/v1\x00"
-DOMAIN_NODE: typing.Final = b"harmos/merkle/node/v1\x00"
-DOMAIN_EMPTY: typing.Final = b"harmos/merkle/empty/v1\x00"
-DOMAIN_RECEIPT: typing.Final = b"harmos/receipt/canonical/v1\x00"
-DOMAIN_BATCH: typing.Final = b"harmos/batch/root/v1\x00"
-DOMAIN_FINGERPRINT: typing.Final = b"harmos/key/fingerprint/v1\x00"
-DOMAIN_CANONICAL_JSON: typing.Final = b"harmos/canonical/json/v1\x00"
-DOMAIN_SIGNED_MANIFEST: typing.Final = b"harmos/batch/manifest/v1\x00"
-DOMAIN_ANCHOR: typing.Final = b"harmos/anchor/record/v1\x00"
+DOMAIN_LEAF: typing.Final = b"harmos/merkle/leaf/v2-sha512\x00"
+DOMAIN_NODE: typing.Final = b"harmos/merkle/node/v2-sha512\x00"
+DOMAIN_EMPTY: typing.Final = b"harmos/merkle/empty/v2-sha512\x00"
+DOMAIN_RECEIPT: typing.Final = b"harmos/receipt/canonical/v2-sha512\x00"
+DOMAIN_BATCH: typing.Final = b"harmos/batch/root/v2-sha512\x00"
+DOMAIN_FINGERPRINT: typing.Final = b"harmos/key/fingerprint/v2-sha512\x00"
+DOMAIN_CANONICAL_JSON: typing.Final = b"harmos/canonical/json/v2-sha512\x00"
+DOMAIN_SIGNED_MANIFEST: typing.Final = b"harmos/batch/manifest/v2-sha512\x00"
+DOMAIN_ANCHOR: typing.Final = b"harmos/anchor/record/v2-sha512\x00"
 
 # ML-DSA context strings bind signatures to a purpose. A receipt-body
 # signature can never be replayed as an anchor and vice versa.
 ANCHOR_CONTEXT: typing.Final = b"harmos/anchor/v1"
 
-EMPTY_ROOT: typing.Final = hashlib.sha256(DOMAIN_EMPTY).digest()
+EMPTY_ROOT: typing.Final = hashlib.sha512(DOMAIN_EMPTY).digest()
 EMPTY_ROOT_HEX: typing.Final = EMPTY_ROOT.hex()
 
 POSITION_LEFT: typing.Final = "L"
@@ -343,6 +344,7 @@ _MAX_EPOCH_DAY: typing.Final = (1 << 63) - 1
 
 REQUIRED_MANIFEST_KEYS: typing.Final = (
     "version",
+    "digest_algorithm",
     "batch_id",
     "epoch_day",
     "count",
@@ -351,7 +353,7 @@ REQUIRED_MANIFEST_KEYS: typing.Final = (
     "batch_root",
 )
 
-__version__: typing.Final = "1.5.0"
+__version__: typing.Final = "2.0.0"
 
 
 # ==============================================================================
@@ -645,7 +647,7 @@ class KeyFingerprint:
     @classmethod
     def from_public_key(cls, public_key: bytes) -> KeyFingerprint:
         raw = require_public_key(bytes(public_key))
-        full = hashlib.sha256(DOMAIN_FINGERPRINT + raw).hexdigest()
+        full = hashlib.sha512(DOMAIN_FINGERPRINT + raw).hexdigest()
         return cls(full[:FINGERPRINT_HEX_LEN])
 
     def matches(self, public_key: bytes) -> bool:
@@ -670,12 +672,17 @@ class SignatureEnvelope:
     fingerprint: KeyFingerprint
     algorithm: str = ALGORITHM_NAME
     created_at: int = 0
+    digest_algorithm: str = DIGEST_ALGORITHM_NAME
 
     def __post_init__(self) -> None:
         require_signature(self.signature)
         require_public_key(self.public_key)
         if self.algorithm != ALGORITHM_NAME:
             raise EnvelopeMismatchError(f"unexpected algorithm {self.algorithm!r}")
+        if self.digest_algorithm != DIGEST_ALGORITHM_NAME:
+            raise EnvelopeMismatchError(
+                f"legacy-digest or unexpected digest_algorithm {self.digest_algorithm!r}"
+            )
         if not self.fingerprint.matches(self.public_key):
             raise EnvelopeMismatchError("envelope fingerprint does not match its public key")
         if (
@@ -691,13 +698,18 @@ class SignatureEnvelope:
             "signature": self.signature.hex(),
             "public_key": self.public_key.hex(),
             "fingerprint": self.fingerprint.value,
-            "created_at": self.created_at,
+            "digest_algorithm": self.digest_algorithm,
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> SignatureEnvelope:
         if data.get("algorithm") != ALGORITHM_NAME:
             raise EnvelopeMismatchError(f"unexpected algorithm {data.get('algorithm')!r}")
+        digest_algorithm = data.get("digest_algorithm")
+        if digest_algorithm != DIGEST_ALGORITHM_NAME:
+            raise EnvelopeMismatchError(
+                f"legacy-digest or missing digest_algorithm {digest_algorithm!r}"
+            )
         signature = _decode_hex(data.get("signature"), "signature", SignatureEncodingError)
         public = _decode_hex(data.get("public_key"), "public key", PublicKeyEncodingError)
         created_at = data.get("created_at", 0)
@@ -713,6 +725,7 @@ class SignatureEnvelope:
             KeyFingerprint(str(data.get("fingerprint"))),
             ALGORITHM_NAME,
             int(created_at),
+            str(digest_algorithm),
         )
 
 
@@ -779,7 +792,7 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 def canonical_json_digest(value: Any) -> bytes:
     """Domain-tagged SHA-256 over the canonical JSON encoding."""
-    return hashlib.sha256(DOMAIN_CANONICAL_JSON + canonical_json_bytes(value)).digest()
+    return hashlib.sha512(DOMAIN_CANONICAL_JSON + canonical_json_bytes(value)).digest()
 
 
 # ==============================================================================
@@ -822,7 +835,7 @@ class ReceiptDigest:
         return b"".join(parts)
 
     def digest(self) -> bytes:
-        return hashlib.sha256(self.canonical_bytes()).digest()
+        return hashlib.sha512(self.canonical_bytes()).digest()
 
     def hexdigest(self) -> str:
         return self.digest().hex()
@@ -868,11 +881,11 @@ def normalise_leaf(value: str | bytes | bytearray | memoryview) -> bytes:
 
 
 def leaf_hash(leaf: bytes) -> bytes:
-    return hashlib.sha256(DOMAIN_LEAF + leaf).digest()
+    return hashlib.sha512(DOMAIN_LEAF + leaf).digest()
 
 
 def node_hash(left: bytes, right: bytes) -> bytes:
-    return hashlib.sha256(DOMAIN_NODE + left + right).digest()
+    return hashlib.sha512(DOMAIN_NODE + left + right).digest()
 
 
 def leaf_hash_hex(leaf: str | bytes) -> str:
@@ -1440,7 +1453,7 @@ def _batch_root(batch_id: str, epoch_day: int, tree_root: bytes) -> bytes:
     together with the batch identity.
     """
     name = batch_id.encode("utf-8")
-    return hashlib.sha256(
+    return hashlib.sha512(
         DOMAIN_BATCH
         + len(name).to_bytes(2, "big")
         + name
@@ -1541,7 +1554,8 @@ class MerkleBatch:
     def manifest(self) -> dict[str, Any]:
         """Everything needed to recompute the root from the receipt list alone."""
         return {
-            "version": 1,
+            "version": 2,
+            "digest_algorithm": DIGEST_ALGORITHM_NAME,
             "batch_id": self.batch_id,
             "epoch_day": self.epoch_day,
             "count": len(self._digests),
@@ -1594,8 +1608,12 @@ def manifest_payload_bytes(manifest: Mapping[str, Any]) -> bytes:
     missing = [key for key in REQUIRED_MANIFEST_KEYS if key not in manifest]
     if missing:
         raise ManifestShapeError(f"manifest is missing keys: {', '.join(missing)}")
-    if manifest.get("version") != 1:
+    if manifest.get("version") != 2:
         raise ManifestShapeError(f"unsupported manifest version {manifest.get('version')!r}")
+    if manifest.get("digest_algorithm") != DIGEST_ALGORITHM_NAME:
+        raise ManifestShapeError(
+            f"legacy-digest or missing digest_algorithm {manifest.get('digest_algorithm')!r}"
+        )
     return DOMAIN_SIGNED_MANIFEST + canonical_json_bytes(dict(manifest))
 
 
@@ -1650,12 +1668,15 @@ class SignedBatchManifest:
             raise ManifestShapeError("signed manifest payload must be a mapping")
         signature = _decode_hex(data.get("signature"), "signature", SignatureEncodingError)
         public = _decode_hex(data.get("public_key"), "public key", PublicKeyEncodingError)
+        algorithm = data.get("algorithm")
+        if algorithm != ALGORITHM_NAME:
+            raise EnvelopeMismatchError(f"missing or unexpected algorithm {algorithm!r}")
         return cls(
             manifest,
             signature,
             public,
             str(data.get("fingerprint")),
-            str(data.get("algorithm", ALGORITHM_NAME)),
+            str(algorithm),
         )
 
 
@@ -1667,7 +1688,7 @@ def sign_batch_manifest(batch: MerkleBatch, signer: PQCSigner) -> SignedBatchMan
         manifest,
         bytes.fromhex(signature_hex),
         signer.public_key_bytes,
-        KeyFingerprint(signer.fingerprint),
+        signer.fingerprint,
     )
     _log.info(
         "batch.manifest_signed",
@@ -1699,6 +1720,7 @@ class AnchorRecord:
     fingerprint: str
     algorithm: str = ALGORITHM_NAME
     created_at: int = 0
+    digest_algorithm: str = DIGEST_ALGORITHM_NAME
 
     def __post_init__(self) -> None:
         _validate_batch_id(self.batch_id)
@@ -1727,6 +1749,10 @@ class AnchorRecord:
             raise AnchorRecordError("fingerprint must be 16 lowercase hex characters")
         if self.algorithm != ALGORITHM_NAME:
             raise AnchorRecordError(f"unexpected algorithm {self.algorithm!r}")
+        if self.digest_algorithm != DIGEST_ALGORITHM_NAME:
+            raise AnchorRecordError(
+                f"legacy-digest or unexpected digest_algorithm {self.digest_algorithm!r}"
+            )
         if not KeyFingerprint(self.fingerprint).matches(public):
             raise EnvelopeMismatchError("anchor fingerprint does not match its public key")
         if (
@@ -1757,6 +1783,7 @@ class AnchorRecord:
             "public_key": self.public_key_hex,
             "fingerprint": self.fingerprint,
             "created_at": self.created_at,
+            "digest_algorithm": self.digest_algorithm,
         }
 
     @classmethod
@@ -1770,8 +1797,9 @@ class AnchorRecord:
                 signature_hex=str(data["signature"]),
                 public_key_hex=str(data["public_key"]),
                 fingerprint=str(data["fingerprint"]),
-                algorithm=str(data.get("algorithm", ALGORITHM_NAME)),
+                algorithm=str(data["algorithm"]),
                 created_at=int(data.get("created_at", 0)),
+                digest_algorithm=str(data["digest_algorithm"]),
             )
         except KeyError as exc:
             raise AnchorRecordError(f"anchor record is missing key {exc.args[0]!r}") from exc
@@ -1994,6 +2022,7 @@ class PQCSigner:
         message = _digest_bytes(digest)
         return {
             "algorithm": ALGORITHM_NAME,
+            "digest_algorithm": DIGEST_ALGORITHM_NAME,
             "signature": self.sign(message, context),
             "public_key": self.public_key_hex,
             "fingerprint": self._fingerprint,
@@ -2183,7 +2212,7 @@ def _probe_signer() -> PQCSigner:
 def sweep_signature_lengths(signer: PQCSigner | None = None) -> list[tuple[str, bool]]:
     """Check the signature length guard, and that verify rejects each length."""
     probe_signer = signer or _probe_signer()
-    digest = hashlib.sha256(b"boundary sweep").digest()
+    digest = hashlib.sha512(b"boundary sweep").digest()
     results: list[tuple[str, bool]] = []
     for size in SIGNATURE_LENGTH_CASES:
         accepted = _guard_accepts(require_signature, bytes(size))
@@ -2198,7 +2227,7 @@ def sweep_signature_lengths(signer: PQCSigner | None = None) -> list[tuple[str, 
 def sweep_public_key_lengths(signer: PQCSigner | None = None) -> list[tuple[str, bool]]:
     """Check the public key length guard across the boundary sizes."""
     probe_signer = signer or _probe_signer()
-    digest = hashlib.sha256(b"boundary sweep").digest()
+    digest = hashlib.sha512(b"boundary sweep").digest()
     results: list[tuple[str, bool]] = []
     for size in PUBLIC_KEY_LENGTH_CASES:
         accepted = _guard_accepts(require_public_key, bytes(size))
@@ -2264,7 +2293,7 @@ def leaf_and_node_never_collide(samples: Iterable[bytes]) -> bool:
         left, right = raw[:DIGEST_BYTES], raw[DIGEST_BYTES:]
         as_leaf = leaf_hash(raw)
         as_node = node_hash(left, right)
-        if as_leaf == as_node or as_leaf == hashlib.sha256(raw).digest():
+        if as_leaf == as_node or as_leaf == hashlib.sha512(raw).digest():
             return False
         if node_hash(left, right) == leaf_hash(left + right):
             return False
@@ -2377,7 +2406,7 @@ def check_constants() -> str:
     _expect(PUBLIC_KEY_BYTES == 2592, "public key size drifted")
     _expect(PUBLIC_KEY_HEX_LEN == 5184, "public key hex size drifted")
     _expect(SEED_BYTES == 32 and SEED_HEX_LEN == 64, "seed size drifted")
-    _expect(EMPTY_ROOT == hashlib.sha256(DOMAIN_EMPTY).digest(), "EMPTY_ROOT not from empty domain")
+    _expect(EMPTY_ROOT == hashlib.sha512(DOMAIN_EMPTY).digest(), "EMPTY_ROOT not from empty domain")
     _expect(KEY_ENV_VAR == "HARMOS_PQC_PRIVATE_KEY", "environment variable renamed")
     _expect(SECONDS_PER_DAY == 86400, "day length drifted")
     return "sizes and empty domain as specified"
@@ -2425,7 +2454,7 @@ def check_missing_key_refused() -> str:
 @_self_test
 def check_sign_roundtrip() -> str:
     signer = _probe_signer()
-    message = hashlib.sha256(b"roundtrip").digest()
+    message = hashlib.sha512(b"roundtrip").digest()
     signature = signer.sign(message)
     _expect(len(signature) == SIGNATURE_HEX_LEN, "hex signature has wrong length")
     _expect(signer.verify_signature(message, signature), "valid signature rejected")
@@ -2435,7 +2464,7 @@ def check_sign_roundtrip() -> str:
 @_self_test
 def check_sign_is_randomised() -> str:
     signer = _probe_signer()
-    message = hashlib.sha256(b"same message").digest()
+    message = hashlib.sha512(b"same message").digest()
     first, second = signer.sign(message), signer.sign(message)
     _expect(first != second, "two signatures of one message were identical")
     _expect(signer.verify_signature(message, first), "first signature rejected")
@@ -2446,8 +2475,8 @@ def check_sign_is_randomised() -> str:
 @_self_test
 def check_wrong_message() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"original").digest()
-    other = hashlib.sha256(b"substitute").digest()
+    digest = hashlib.sha512(b"original").digest()
+    other = hashlib.sha512(b"substitute").digest()
     signature = signer.sign(digest)
     _expect(not signer.verify_signature(other, signature), "signature verified for another message")
     return "substituted message rejected"
@@ -2456,7 +2485,7 @@ def check_wrong_message() -> str:
 @_self_test
 def check_wrong_context() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"context").digest()
+    digest = hashlib.sha512(b"context").digest()
     signature = signer.sign(digest, b"receipts")
     _expect(
         PQCSigner.verify_signature_static(digest, signature, signer.public_key_bytes, b"receipts"),
@@ -2480,7 +2509,7 @@ def check_seed_roundtrip() -> str:
     second = PQCSigner.from_seed(seed)
     _expect(first.fingerprint == second.fingerprint, "same seed gave different fingerprints")
     _expect(first.public_key_hex == second.public_key_hex, "same seed gave different keys")
-    digest = hashlib.sha256(b"seed").digest()
+    digest = hashlib.sha512(b"seed").digest()
     _expect(first.verify_signature(digest, second.sign(digest)), "cross-instance signature rejected")
     return f"fingerprint {first.fingerprint} stable across instances"
 
@@ -2488,7 +2517,7 @@ def check_seed_roundtrip() -> str:
 @_self_test
 def check_fail_closed_inputs() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"closed").digest()
+    digest = hashlib.sha512(b"closed").digest()
     good = signer.sign(digest)
     pub = signer.public_key_hex
     bad_inputs = [
@@ -2518,7 +2547,7 @@ def check_fail_closed_inputs() -> str:
 @_self_test
 def check_tamper_signature_bytes() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"tamper").digest()
+    digest = hashlib.sha512(b"tamper").digest()
     signature = bytes.fromhex(signer.sign(digest))
     rejected, total = tamper_every_signature_byte(digest, signature, signer.public_key_bytes)
     _expect(rejected == total, f"{total - rejected} of {total} altered signatures accepted")
@@ -2627,7 +2656,7 @@ def check_batch_roundtrip() -> str:
 
 @_self_test
 def check_batch_root_binds_metadata() -> str:
-    digests = [hashlib.sha256(bytes([i])).digest() for i in range(3)]
+    digests = [hashlib.sha512(bytes([i])).digest() for i in range(3)]
     first = MerkleBatch("day-1", 100)
     first.extend(digests)
     same_day_other_epoch = MerkleBatch("day-1", 101)
@@ -2655,9 +2684,9 @@ def check_batch_root_binds_metadata() -> str:
 @_self_test
 def check_manifest_tamper_refused() -> str:
     batch = MerkleBatch("day-30", 30)
-    batch.extend(hashlib.sha256(bytes([i])).digest() for i in range(4))
+    batch.extend(hashlib.sha512(bytes([i])).digest() for i in range(4))
     manifest = batch.manifest()
-    manifest["digests"][0] = hashlib.sha256(b"forged").hexdigest()
+    manifest["digests"][0] = hashlib.sha512(b"forged").hexdigest()
     try:
         MerkleBatch.from_manifest(manifest)
     except BatchRootMismatchError:
@@ -2717,7 +2746,7 @@ def check_proof_wire_roundtrip() -> str:
     restored = MerkleProof.from_wire(proof.to_wire())
     _expect(restored.verify(tree.root), "wire-decoded proof rejected")
     _expect(
-        not verify_merkle_proof("p", [("Z", "00" * 32)], tree.root),
+        not verify_merkle_proof("p", [("Z", "00" * 64)], tree.root),
         "unknown side accepted",
     )
     try:
@@ -2735,7 +2764,7 @@ def check_canonical_json() -> str:
     _expect(first == b'{"a":[null,"x"],"b":1}', "canonical encoding drifted")
     _expect(
         canonical_json_digest({"z": 0})
-        == hashlib.sha256(DOMAIN_CANONICAL_JSON + b'{"z":0}').digest(),
+        == hashlib.sha512(DOMAIN_CANONICAL_JSON + b'{"z":0}').digest(),
         "canonical digest forgot the domain tag",
     )
     for broken in ({"v": 1.5}, {"v": True}, {"v": object()}, {1: "x"}, {"v": bytearray()}):
@@ -2978,7 +3007,7 @@ def check_multi_proof_wire_roundtrip() -> str:
     for bad in (
         {},
         {"indices": [1], "leaves": ["00"], "tree_size": 5, "nodes": []},
-        {"indices": [1, 3], "leaves": ["00", "11" * 32, "22" * 32], "tree_size": 5, "nodes": []},
+        {"indices": [1, 3], "leaves": ["00", "11" * 64, "22" * 64], "tree_size": 5, "nodes": []},
         {"indices": "nope", "leaves": [], "tree_size": 5, "nodes": []},
     ):
         try:
@@ -3013,7 +3042,7 @@ def check_multi_proof_input_errors() -> str:
 
 @_self_test
 def check_batch_order_matters() -> str:
-    digests = [hashlib.sha256(bytes([i])).digest() for i in range(4)]
+    digests = [hashlib.sha512(bytes([i])).digest() for i in range(4)]
     forward = MerkleBatch("order-a", 12)
     forward.extend(digests)
     backward = MerkleBatch("order-a", 12)
@@ -3032,13 +3061,13 @@ def check_batch_order_matters() -> str:
 @_self_test
 def check_manifest_shape() -> str:
     batch = MerkleBatch("day-90", 90)
-    batch.extend(hashlib.sha256(bytes([i])).digest() for i in range(3))
+    batch.extend(hashlib.sha512(bytes([i])).digest() for i in range(3))
     manifest = batch.manifest()
-    _expect(manifest["version"] == 1, "manifest version drifted")
+    _expect(manifest["version"] == 2, "manifest version drifted")
     _expect(manifest["count"] == len(manifest["digests"]) == 3, "count and digest list disagree")
     for key in REQUIRED_MANIFEST_KEYS:
         _expect(key in manifest, f"manifest lacks {key}")
-    for broken in ({}, {"version": 1}, {key: None for key in REQUIRED_MANIFEST_KEYS[:3]}):
+    for broken in ({}, {"version": 2}, {key: None for key in REQUIRED_MANIFEST_KEYS[:3]}):
         try:
             manifest_payload_bytes(broken)
         except (ManifestShapeError, CanonicalJsonError):
@@ -3054,7 +3083,7 @@ def check_manifest_shape() -> str:
 def check_signed_manifest_roundtrip() -> str:
     signer = _probe_signer()
     batch = MerkleBatch("day-21001", 21001)
-    batch.extend(hashlib.sha256(bytes([i])).digest() for i in range(4))
+    batch.extend(hashlib.sha512(bytes([i])).digest() for i in range(4))
     signed = sign_batch_manifest(batch, signer)
     _expect(signed.verify(), "clean manifest rejected")
     _expect(signed.verify(signer.public_key_hex), "explicit key rejected")
@@ -3072,6 +3101,33 @@ def check_signed_manifest_roundtrip() -> str:
         pass
     else:
         raise AssertionError("foreign algorithm accepted")
+    no_algo = dict(wire)
+    no_algo.pop("algorithm")
+    try:
+        SignedBatchManifest.from_dict(no_algo)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("missing algorithm silently defaulted")
+    legacy = dict(wire)
+    legacy["manifest"] = dict(wire["manifest"])
+    legacy["manifest"]["version"] = 1
+    try:
+        SignedBatchManifest.from_dict(legacy)
+    except ManifestShapeError:
+        pass
+    else:
+        raise AssertionError("legacy manifest version accepted")
+    no_digest_algo = dict(wire)
+    no_digest_algo["manifest"] = {
+        k: v for k, v in wire["manifest"].items() if k != "digest_algorithm"
+    }
+    try:
+        SignedBatchManifest.from_dict(no_digest_algo)
+    except ManifestShapeError:
+        pass
+    else:
+        raise AssertionError("manifest without digest_algorithm accepted")
     return "manifests sign, verify and survive the wire"
 
 
@@ -3079,20 +3135,20 @@ def check_signed_manifest_roundtrip() -> str:
 def check_signed_manifest_tamper() -> str:
     signer = _probe_signer()
     batch = MerkleBatch("day-91", 91)
-    batch.extend(hashlib.sha256(bytes([i])).digest() for i in range(3))
+    batch.extend(hashlib.sha512(bytes([i])).digest() for i in range(3))
     signed = sign_batch_manifest(batch, signer)
     _expect(signed.verify(), "clean manifest rejected")
     digest_swap = dict(signed.manifest)
     digest_swap["digests"] = list(digest_swap["digests"])
-    digest_swap["digests"][1] = hashlib.sha256(b"replaced").hexdigest()
+    digest_swap["digests"][1] = hashlib.sha512(b"replaced").hexdigest()
     forged = SignedBatchManifest(
-        digest_swap, signed.signature, signed.public_key, KeyFingerprint(signed.fingerprint)
+        digest_swap, signed.signature, signed.public_key, signed.fingerprint
     )
     _expect(not forged.verify(), "digest swap verified")
     count_bump = dict(signed.manifest)
     count_bump["count"] = 99
     forged_count = SignedBatchManifest(
-        count_bump, signed.signature, signed.public_key, KeyFingerprint(signed.fingerprint)
+        count_bump, signed.signature, signed.public_key, signed.fingerprint
     )
     _expect(not forged_count.verify(), "count bump verified")
     return "digest and count tampering both refused"
@@ -3102,7 +3158,7 @@ def check_signed_manifest_tamper() -> str:
 def check_anchor_record() -> str:
     signer = _probe_signer()
     batch = MerkleBatch("day-22000", 22000)
-    batch.extend(hashlib.sha256(bytes([i])).digest() for i in range(3))
+    batch.extend(hashlib.sha512(bytes([i])).digest() for i in range(3))
     record = anchor_batch(batch, signer, created_at=1000)
     _expect(record.batch_root_hex == batch.root_hex(), "anchor root drifted from the batch")
     _expect(record.count == len(batch), "anchor count drifted")
@@ -3140,13 +3196,21 @@ def check_anchor_record() -> str:
         pass
     else:
         raise AssertionError("anchor without a signature parsed")
+    for required in ("algorithm", "digest_algorithm"):
+        stripped = dict(record.to_dict())
+        stripped.pop(required)
+        try:
+            AnchorRecord.from_dict(stripped)
+        except AnchorRecordError:
+            continue
+        raise AssertionError(f"anchor without {required} parsed")
     return "anchor signing, policy checks and wire roundtrip hold"
 
 
 @_self_test
 def check_verification_policy() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"policy").digest()
+    digest = hashlib.sha512(b"policy").digest()
     envelope = signer.signature_envelope(digest, created_at=1000)
     open_policy = VerificationPolicy(min_count=0)
     ok, reasons = open_policy.check_envelope(envelope, now=1000)
@@ -3221,7 +3285,7 @@ def check_schema_matches_migrations() -> str:
 @_self_test
 def check_signature_envelope_roundtrip() -> str:
     signer = _probe_signer()
-    digest = hashlib.sha256(b"envelope-roundtrip").digest()
+    digest = hashlib.sha512(b"envelope-roundtrip").digest()
     envelope = signer.signature_envelope(digest)
     _expect(envelope.fingerprint.value == signer.fingerprint, "envelope fingerprint drifted")
     wire = envelope.to_dict()
@@ -3248,11 +3312,15 @@ def check_signature_envelope_roundtrip() -> str:
         pass
     else:
         raise AssertionError("mismatched fingerprint accepted")
+    no_digest = dict(wire)
+    no_digest.pop("digest_algorithm")
+    try:
+        SignatureEnvelope.from_dict(no_digest)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("envelope without digest_algorithm accepted")
     return "wire envelope roundtrip verified; mislabelling refused"
-
-
-
-
 
 
 @_self_test
@@ -3283,15 +3351,15 @@ def check_verify_never_raises() -> str:
         [],
         [("L", None)],
         [("L", 5)],
-        [(None, "00" * 32)],
-        [("L", "zz" + "00" * 31)],
-        [("L", "0" * 63)],
-        [("X", "00" * 32)],
-        [("L", "00" * 32), ("R", "11" * 32), ("R", "22" * 32)],
+        [(None, "00" * 64)],
+        [("L", "zz" + "00" * 63)],
+        [("L", "0" * 127)],
+        [("X", "00" * 64)],
+        [("L", "00" * 64), ("R", "11" * 64), ("R", "22" * 64)],
         "not-a-list",
         42,
         None,
-        [("L", "00" * 32, "extra")],
+        [("L", "00" * 64, "extra")],
     ]
     for proof in junk_proofs:
         _expect(verify_merkle_proof("fz-0", proof, root) is False, f"junk proof accepted: {proof!r}")
@@ -3311,7 +3379,7 @@ def check_verify_never_raises() -> str:
         ([1], ["fz-0"], [], root, 1),
         (["0"], ["fz-0"], [], root, 1),
         ([0], [3], [], root, 1),
-        ([0], ["fz-0"], [[("L", "00" * 32)]], root, 1),
+        ([0], ["fz-0"], [[("L", "00" * 64)]], root, 1),
     ]
     for indices, leaves, nodes, candidate_root, size in junk_multi:
         _expect(
@@ -3441,6 +3509,9 @@ KeyNotConfiguredError = MissingKeyError
 __all__: typing.Final = (
     # version
     "__version__",
+    "ALGORITHM_NAME",
+    "DIGEST_ALGORITHM_NAME",
+    "DIGEST_BYTES",
     # hashing and trees
     "MerkleTree",
     "MerkleProof",

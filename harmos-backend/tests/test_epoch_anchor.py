@@ -99,21 +99,21 @@ def _largest_pow2_below(count: int) -> int:
 def _reference_root(leaves: list[bytes]) -> bytes:
     """RFC 6962 root computed from scratch with the documented 0x00/0x01 rule."""
     if len(leaves) == 1:
-        return hashlib.sha256(b"\x00" + leaves[0]).digest()
+        return hashlib.sha512(b"\x00" + leaves[0]).digest()
     split = _largest_pow2_below(len(leaves))
     left = _reference_root(leaves[:split])
     right = _reference_root(leaves[split:])
-    return hashlib.sha256(b"\x01" + left + right).digest()
+    return hashlib.sha512(b"\x01" + left + right).digest()
 
 
 def _merkle_reference_root(leaves: list[bytes]) -> bytes:
     """Same shape as _reference_root, but with the merkle module's prefixes."""
     if len(leaves) == 1:
-        return hashlib.sha256(merkle.DOMAIN_LEAF + leaves[0]).digest()
+        return hashlib.sha512(merkle.DOMAIN_LEAF + leaves[0]).digest()
     split = _largest_pow2_below(len(leaves))
     left = _merkle_reference_root(leaves[:split])
     right = _merkle_reference_root(leaves[split:])
-    return hashlib.sha256(merkle.DOMAIN_NODE + left + right).digest()
+    return hashlib.sha512(merkle.DOMAIN_NODE + left + right).digest()
 
 
 def _height(index: int, leaf_count: int) -> int:
@@ -142,7 +142,7 @@ def _flip_hex_char(element: str, position: int) -> str:
 
 @pytest.mark.parametrize("digest", _leaves(4))
 def test_leaf_hash_matches_reference(digest: bytes) -> None:
-    assert epoch.leaf_hash(digest) == hashlib.sha256(b"\x00" + digest).digest()
+    assert epoch.leaf_hash(digest) == hashlib.sha512(b"\x00" + digest).digest()
 
 
 def test_leaf_hash_accepts_hex_text() -> None:
@@ -152,7 +152,7 @@ def test_leaf_hash_accepts_hex_text() -> None:
 
 @pytest.mark.parametrize(("left", "right"), list(itertools.combinations(_leaves(4), 2)))
 def test_node_hash_matches_reference(left: bytes, right: bytes) -> None:
-    expected = hashlib.sha256(b"\x01" + left + right).digest()
+    expected = hashlib.sha512(b"\x01" + left + right).digest()
     assert epoch.node_hash(left, right) == expected
 
 
@@ -188,19 +188,19 @@ def test_normalise_digest_accepts_all_equivalent_forms() -> None:
     assert epoch.normalise_digest(memoryview(raw)) == raw
 
 
-@pytest.mark.parametrize("length", [31, 33, 0, 64])
+@pytest.mark.parametrize("length", [63, 65, 0, 128])
 def test_normalise_digest_rejects_wrong_byte_length(length: int) -> None:
     with pytest.raises(epoch.DigestLengthError, match=rf"got {length}\b"):
         epoch.normalise_digest(b"\x00" * length)
 
 
-@pytest.mark.parametrize("length", [63, 65, 0, 62])
+@pytest.mark.parametrize("length", [127, 129, 0, 126])
 def test_normalise_digest_rejects_wrong_hex_length(length: int) -> None:
     with pytest.raises(epoch.DigestLengthError, match=rf"got {length}\b"):
         epoch.normalise_digest("a" * length)
 
 
-@pytest.mark.parametrize("text", ["zz" * 32, "a" * 63 + "g", "-" * 64])
+@pytest.mark.parametrize("text", ["zz" * 64, "a" * 127 + "g", "-" * 128])
 def test_normalise_digest_rejects_non_hex_characters(text: str) -> None:
     with pytest.raises(epoch.DigestHexError, match="non-hexadecimal"):
         epoch.normalise_digest(text)
@@ -266,8 +266,8 @@ def test_normalize_digests_consumes_generator_once() -> None:
 
 
 def test_normalize_digests_validates_every_element() -> None:
-    values = [_POOL[0], _POOL[1], b"\x00" * 31, _POOL[2]]
-    with pytest.raises(epoch.DigestLengthError, match="got 31"):
+    values = [_POOL[0], _POOL[1], b"\x00" * 63, _POOL[2]]
+    with pytest.raises(epoch.DigestLengthError, match="got 63"):
         epoch.normalize_digests(values)
 
 
@@ -354,7 +354,7 @@ def test_epoch_root_known_answer_five_leaves() -> None:
     assert _largest_pow2_below(5) == 4
     left_four = _reference_root(leaves[:4])
     right_one = _reference_root(leaves[4:])
-    expected = hashlib.sha256(b"\x01" + left_four + right_one).hexdigest()
+    expected = hashlib.sha512(b"\x01" + left_four + right_one).hexdigest()
     assert expected == _reference_root(leaves).hex()
     assert epoch.epoch_root(leaves) == expected
 
@@ -492,7 +492,7 @@ def test_out_of_range_positions_are_rejected(index: int, leaf_count: int) -> Non
 
 @pytest.mark.parametrize(
     "path_element",
-    ["zz" * 32, "a" * 63, "a" * 65, "g" * 64, ""],
+    ["zz" * 64, "a" * 127, "a" * 129, "g" * 128, ""],
 )
 def test_malformed_path_entries_are_rejected(path_element: str) -> None:
     size = 2
@@ -505,19 +505,19 @@ def test_short_digest_is_rejected() -> None:
     leaves = _leaves(2)
     root = epoch.epoch_root(leaves)
     path = epoch.inclusion_path(leaves, leaves[0])
-    assert epoch.verify_inclusion(leaves[0][:31], 0, 2, path, root) is False
+    assert epoch.verify_inclusion(leaves[0][:63], 0, 2, path, root) is False
 
 
 @pytest.mark.parametrize(
     ("digest", "index", "leaf_count", "path", "root"),
     [
-        (None, 0, 1, [], "00" * 32),
-        (0, 0, 1, [], "00" * 32),
-        (3.14, 0, 1, [], "00" * 32),
-        ("", 0, 1, [], "00" * 32),
-        ("zz", 0, 1, [], "00" * 32),
-        (b"", 0, 1, [], "00" * 32),
-        ({}, 0, 1, [], "00" * 32),
+        (None, 0, 1, [], "00" * 64),
+        (0, 0, 1, [], "00" * 64),
+        (3.14, 0, 1, [], "00" * 64),
+        ("", 0, 1, [], "00" * 64),
+        ("zz", 0, 1, [], "00" * 64),
+        (b"", 0, 1, [], "00" * 64),
+        ({}, 0, 1, [], "00" * 64),
         (_POOL[0], 0, 1, [], None),
         (_POOL[0], 0, 1, [], []),
         (_POOL[0], 0, 1, [], 12),
@@ -609,7 +609,7 @@ def test_root_from_path_rejects_path_length_mismatch() -> None:
 
 @pytest.mark.parametrize(
     ("digest", "expected"),
-    [("zz" * 32, epoch.DigestHexError), (b"\x00" * 31, epoch.DigestLengthError)],
+    [("zz" * 64, epoch.DigestHexError), (b"\x00" * 63, epoch.DigestLengthError)],
 )
 def test_root_from_path_rejects_malformed_digest(
     digest: object, expected: type[Exception]
@@ -624,8 +624,8 @@ def test_root_from_path_errors_are_epoch_errors() -> None:
         lambda: epoch.root_from_path(leaves[0], 4, 4, []),
         lambda: epoch.root_from_path(leaves[0], 0, 0, []),
         lambda: epoch.root_from_path(leaves[0], 0, 4, []),
-        lambda: epoch.root_from_path("zz" * 32, 0, 1, []),
-        lambda: epoch.root_from_path(leaves[0], 0, 1, ["zz" * 32]),
+        lambda: epoch.root_from_path("zz" * 64, 0, 1, []),
+        lambda: epoch.root_from_path(leaves[0], 0, 1, ["zz" * 64]),
     ]
     raised = 0
     for probe in probes:
@@ -700,8 +700,8 @@ _ABSTRACT_BASES = frozenset({epoch.EpochError, epoch.DigestFormatError})
 
 _PROBES = (
     (lambda: epoch.epoch_root([]), epoch.EmptyEpochError),
-    (lambda: epoch.normalise_digest(b"\x00" * 31), epoch.DigestLengthError),
-    (lambda: epoch.normalise_digest("zz" * 32), epoch.DigestHexError),
+    (lambda: epoch.normalise_digest(b"\x00" * 63), epoch.DigestLengthError),
+    (lambda: epoch.normalise_digest("zz" * 64), epoch.DigestHexError),
     (lambda: epoch.normalise_digest(3.5), epoch.DigestTypeError),
     (lambda: epoch.epoch_root([_POOL[0], _POOL[0]]), epoch.DuplicateDigestError),
     (lambda: epoch.root_from_path(_leaves(4)[0], 0, 4, []), epoch.InclusionPathError),
@@ -1072,7 +1072,7 @@ def _fetch_anchor_rows(db_path: Path):
 
 def _anchor_receipt_hashes(count: int, label: str):
     return [
-        hashlib.sha256(f"{label}:{index}".encode()).hexdigest()
+        hashlib.sha512(f"{label}:{index}".encode()).hexdigest()
         for index in range(count)
     ]
 
@@ -1310,7 +1310,7 @@ def test_anchor_epoch_root_independent_of_insertion_order(
 def test_anchor_epoch_malformed_receipt_hash_exits_two(
     monkeypatch, anchor_script_settings
 ):
-    _insert_anchor_receipts(anchor_script_settings, _ANCHOR_DAY, ["a" * 63])
+    _insert_anchor_receipts(anchor_script_settings, _ANCHOR_DAY, ["a" * 127])
     _script_ots_env(monkeypatch, "http://127.0.0.1:1", "http://127.0.0.1:1")
     code = anchor_script.main(["--epoch-day", _ANCHOR_DAY])
     assert code == 2
@@ -1464,10 +1464,10 @@ def _insert_epoch_anchor(
                 {
                     "anchor_id": anchor_id,
                     "epoch_day": epoch_day,
-                    "merkle_root": "ab" * 32,
+                    "merkle_root": "ab" * 64,
                     "root_domain": "rfc6962/v1",
                     "receipt_count": 1,
-                    "leaf_set_digest": "cd" * 32,
+                    "leaf_set_digest": "cd" * 64,
                     "calendar_urls": '["http://127.0.0.1:1"]',
                     "status": status,
                     "block_height": 100 if status == "complete" else None,
@@ -1487,7 +1487,7 @@ def _anchor_row(
     return {
         "anchor_id": "a" * 40,
         "epoch_day": epoch_day,
-        "merkle_root": "ab" * 32,
+        "merkle_root": "ab" * 64,
         "status": status,
         "submitted_at": submitted_at,
     }
@@ -1554,7 +1554,7 @@ def test_stale_classifier_rejects_non_numeric_timestamp() -> None:
                 {
                     "anchor_id": "a" * 40,
                     "epoch_day": 20260704,
-                    "merkle_root": "ab" * 32,
+                    "merkle_root": "ab" * 64,
                     "status": "pending",
                     "submitted_at": "not-a-number",
                 }
@@ -1975,7 +1975,7 @@ _CONSISTENCY_SIZES = list(range(1, 18))
 
 def _log_leaves(count: int, seed: str = "consistency") -> list[str]:
     return [
-        hashlib.sha256(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
+        hashlib.sha512(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
     ]
 
 
@@ -2061,7 +2061,7 @@ def test_any_flipped_path_character_is_rejected(size):
         (0, 5, []),
         (6, 5, []),
         (2, 5, []),
-        (1, 1, ["zz" * 32]),
+        (1, 1, ["zz" * 64]),
         (2, 4, "not-a-path"),
     ],
 )
@@ -2108,7 +2108,7 @@ def test_consistency_range_error_is_raised():
 
 def _sorted_leaves(count: int, seed: str = "differential") -> list[str]:
     digests = [
-        hashlib.sha256(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
+        hashlib.sha512(f"{seed}-{index}".encode()).hexdigest() for index in range(count)
     ]
     return sorted(digests)
 
@@ -2116,9 +2116,9 @@ def _sorted_leaves(count: int, seed: str = "differential") -> list[str]:
 def _local_root(leaves: list[bytes]) -> bytes:
     """RFC 6962 split, written out, over merkle.py's domain prefixes."""
     if len(leaves) == 1:
-        return hashlib.sha256(merkle.DOMAIN_LEAF + leaves[0]).digest()
+        return hashlib.sha512(merkle.DOMAIN_LEAF + leaves[0]).digest()
     split = 1 << ((len(leaves) - 1).bit_length() - 1)
-    return hashlib.sha256(
+    return hashlib.sha512(
         merkle.DOMAIN_NODE
         + _local_root(leaves[:split])
         + _local_root(leaves[split:])
@@ -2129,7 +2129,7 @@ def _local_root(leaves: list[bytes]) -> bytes:
 def test_both_implementations_build_the_same_tree_shape(count):
     leaves = _sorted_leaves(count)
     raw = [bytes.fromhex(leaf) for leaf in leaves]
-    # Same 32 bytes on both sides: normalise_leaf encodes text as UTF-8, so hex
+    # Same 64 bytes on both sides: normalise_leaf encodes text as UTF-8, so hex
     # strings would hash ASCII and compare two different inputs.
     assert merkle.MerkleTree(raw).root.hex() == _local_root(raw).hex()
 
@@ -2204,7 +2204,7 @@ def test_verify_inclusion_never_raises():
 
 
 def test_checkpoint_leaf_is_deterministic_lowercase_hex():
-    root = hashlib.sha256(b"day-root").hexdigest()
+    root = hashlib.sha512(b"day-root").hexdigest()
     leaf = epoch.checkpoint_leaf(20260704, root)
     assert leaf == epoch.checkpoint_leaf(20260704, root)
     assert len(leaf) == epoch.DIGEST_HEX_LEN
@@ -2212,20 +2212,20 @@ def test_checkpoint_leaf_is_deterministic_lowercase_hex():
 
 
 def test_checkpoint_leaf_changes_with_the_day_and_with_the_root():
-    first = hashlib.sha256(b"root-one").hexdigest()
-    second = hashlib.sha256(b"root-two").hexdigest()
+    first = hashlib.sha512(b"root-one").hexdigest()
+    second = hashlib.sha512(b"root-two").hexdigest()
     assert epoch.checkpoint_leaf(20260704, first) != epoch.checkpoint_leaf(20260705, first)
     assert epoch.checkpoint_leaf(20260704, first) != epoch.checkpoint_leaf(20260704, second)
 
 
 def test_checkpoint_leaf_is_not_a_receipt_leaf():
-    root = hashlib.sha256(b"day-root").hexdigest()
+    root = hashlib.sha512(b"day-root").hexdigest()
     assert epoch.checkpoint_leaf(20260704, root) != root
     assert epoch.checkpoint_leaf(20260704, root) != epoch.leaf_hash(root).hex()
 
 
 def test_checkpoint_leaf_rejects_a_bad_day_or_root():
-    root = hashlib.sha256(b"day-root").hexdigest()
+    root = hashlib.sha512(b"day-root").hexdigest()
     for bad_day in (-1, True, "20260704", 3.5, None):
         with pytest.raises(epoch.LeafCountError):
             epoch.checkpoint_leaf(bad_day, root)

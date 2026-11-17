@@ -308,7 +308,13 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                 {"error": "malformed stored hash", "detail": str(exc)},
                 "malformed_hash",
             )
-        leaf_set_digest = hashlib.sha256(b"".join(leaves)).hexdigest()
+        leaf_set_digest = hashlib.sha512(b"".join(leaves)).hexdigest()
+        # External-rail adapter (founder-approved): OTS/Bitcoin commits 32-byte
+        # SHA-256 digests. The PQ epoch root stays the internal commitment; the
+        # rail commitment below is EXTERNAL_RECORDED evidence of existence only.
+        ots_commitment_hex = hashlib.sha256(
+            b"harmos/epoch/ots-rail/v1\x00" + bytes.fromhex(root_hex)
+        ).hexdigest()
         _log_state(
             "root_computed",
             epoch_day,
@@ -327,6 +333,7 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                     "receipt_count": receipt_count,
                     "root": root_hex,
                     "leaf_set_digest": leaf_set_digest,
+                    "ots_commitment": ots_commitment_hex,
                 },
                 "dry_run",
             )
@@ -379,7 +386,7 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
         _log_state("submitting", epoch_day, receipt_count, root_hex, 0)
         try:
             submission: Submission = submit_root(
-                root_hex,
+                ots_commitment_hex,
                 calendars,
                 timeout=args.timeout,
                 attempts=args.attempts,
@@ -489,7 +496,7 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                         "anchor_id": anchor_id,
                         "epoch_day": epoch_day,
                         "merkle_root": root_hex,
-                        "root_domain": "rfc6962/v1",
+                        "root_domain": "rfc6962-sha512/v2+ots-sha256-rail/v1",
                         "receipt_count": receipt_count,
                         "leaf_set_digest": leaf_set_digest,
                         "calendar_urls": json.dumps(list(calendars)),
@@ -547,6 +554,7 @@ def _run(args: argparse.Namespace) -> tuple[int, dict[str, object]]:
                 "receipt_count": receipt_count,
                 "root": root_hex,
                 "leaf_set_digest": leaf_set_digest,
+                "ots_commitment": ots_commitment_hex,
                 "anchor_id": anchor_id,
                 "proofs": len(accepted),
             },

@@ -283,7 +283,7 @@ def _probe_signer_status() -> Dict[str, Any]:
         probe["error"] = f"fingerprint unavailable: {type(exc).__name__}: {exc}"
         return probe
     try:
-        digest_hex = hashlib.sha256(_SIGNER_SELF_TEST_LABEL).hexdigest()
+        digest_hex = hashlib.sha512(_SIGNER_SELF_TEST_LABEL).hexdigest()
         payload = signer.sign_payload(digest_hex)
         verified = signer.verify_signature_static(
             digest_hex,
@@ -361,7 +361,7 @@ async def get_tpm_pcr_log(
     if not entries:
         # Fallback to current PCR state
         curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
-        digest_hex = hashlib.sha256(
+        digest_hex = hashlib.sha512(
             f"BOOT_ENCLAVE_GOLDEN_BASELINE:{sentinel_pipeline.enclave_id}:10:{curr_pcr}".encode("utf-8")
         ).hexdigest()
         payload = _attestation_signer().sign_payload(digest_hex)
@@ -391,14 +391,14 @@ async def generate_tpm_quote(
     tenant: dict = Depends(get_current_tenant),
 ) -> TPMQuoteResponse:
     """
-    Generates an authoritative, hardware-anchored TPM 2.0 quote signed with the Enclave Attestation Key (AK).
+    Generates a software-simulated PCR quote signed with ML-DSA-87; hardware_tpm_present reports the honest anchoring state.
     """
     nonce = body.nonce if (body and body.nonce) else secrets.token_hex(16)
     pcr_index = body.pcr_bank if body else 10
     curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
 
     quote_payload = f"{sentinel_pipeline.enclave_id}:{pcr_index}:{curr_pcr}:{nonce}"
-    digest_hex = hashlib.sha256(quote_payload.encode("utf-8")).hexdigest()
+    digest_hex = hashlib.sha512(quote_payload.encode("utf-8")).hexdigest()
     payload = _attestation_signer().sign_payload(digest_hex)
 
     return TPMQuoteResponse(
@@ -427,7 +427,7 @@ async def verify_tpm_quote(
     pcr_match = (q.pcr_digest == curr_pcr)
 
     quote_payload = f"{q.enclave_id}:{q.pcr_bank}:{q.pcr_digest}:{q.nonce}"
-    digest_hex = hashlib.sha256(quote_payload.encode("utf-8")).hexdigest()
+    digest_hex = hashlib.sha512(quote_payload.encode("utf-8")).hexdigest()
     # A prefix check accepts any string with the right first characters,
     # so anyone could forge a quote by typing the prefix; this is the
     # real lattice verification against the quote's own public key, and
@@ -945,7 +945,7 @@ async def deposit_staking_collateral(
     new_stake = cur_stake + body.amount_usd
     engine.register_stake(body.agent_id, stake_amount_usd=new_stake)
 
-    tx_digest = hashlib.sha256(f"STAKE:{body.agent_id}:{body.amount_usd}:{time.time()}".encode()).hexdigest()
+    tx_digest = hashlib.sha512(f"STAKE:{body.agent_id}:{body.amount_usd}:{time.time()}".encode()).hexdigest()
 
     return StakingDepositResponse(
         success=True,
@@ -1173,7 +1173,7 @@ async def sentinel_health_diagnostic() -> SentinelHealthResponse:
         pqc_signer_online=signer_ok,
         merkle_tree_leaves=len(sentinel_pipeline.slash_kernel.merkle_leaves),
         merkle_root=sentinel_pipeline.slash_kernel.get_merkle_root(),
-        code_manifest_hash=hashlib.sha256(sentinel_pipeline.watchdog.golden_image_hash.encode()).hexdigest(),
+        code_manifest_hash=hashlib.sha512(sentinel_pipeline.watchdog.golden_image_hash.encode()).hexdigest(),
         active_in_memory_receipts=len(_containment_audit_log),
         pending_escrows=len([a for a in sentinel_pipeline.slash_kernel.appeals_registry.values() if a.get("status") == "PENDING_ARBITRATION"]),
     )

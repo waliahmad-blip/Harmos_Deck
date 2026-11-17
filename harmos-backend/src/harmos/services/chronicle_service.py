@@ -219,18 +219,18 @@ PQC_SIGNING_KEY_ENV: Final[str] = "HARMOS_PQC_PRIVATE_KEY"
 # FIPS 204 ML-DSA-87 wire sizes.
 PQC_PUBLIC_KEY_HEX_LENGTH: Final[int] = 5184   # 2,592 bytes as hex
 PQC_SIGNATURE_HEX_LENGTH: Final[int] = 9254    # 4,627 bytes as hex
-PQC_DIGEST_HEX_LENGTH: Final[int] = 64         # 32-byte digests as hex
+PQC_DIGEST_HEX_LENGTH: Final[int] = 128        # 64-byte digests as hex
 
 # Domain separation for the hashes this module is free to change. The leaf
 # hash, channel genesis, DAG roots and epoch roots are pinned byte-identical
 # to the persisted format — a domain tag there would orphan every stored
 # leaf hash — so the tags live on the signing digests and the new surfaces
 # instead. Each tag ends in NUL so no tag can be a prefix of another.
-DOMAIN_EVENT_SIGNATURE: Final[bytes] = b"harmos/chronicle/event-signature/v1\x00"
-DOMAIN_EPOCH_SIGNATURE: Final[bytes] = b"harmos/chronicle/epoch-signature/v1\x00"
-DOMAIN_ANCHOR_SIGNATURE: Final[bytes] = b"harmos/chronicle/anchor-signature/v1\x00"
-DOMAIN_ZKML_SIGNATURE: Final[bytes] = b"harmos/chronicle/zkml-attestation/v1\x00"
-DOMAIN_EMPTY_TREE: Final[bytes] = b"harmos/chronicle/empty-tree/v1\x00"
+DOMAIN_EVENT_SIGNATURE: Final[bytes] = b"harmos/chronicle/event-signature/v2-sha512\x00"
+DOMAIN_EPOCH_SIGNATURE: Final[bytes] = b"harmos/chronicle/epoch-signature/v2-sha512\x00"
+DOMAIN_ANCHOR_SIGNATURE: Final[bytes] = b"harmos/chronicle/anchor-signature/v2-sha512\x00"
+DOMAIN_ZKML_SIGNATURE: Final[bytes] = b"harmos/chronicle/zkml-attestation/v2-sha512\x00"
+DOMAIN_EMPTY_TREE: Final[bytes] = b"harmos/chronicle/empty-tree/v2-sha512\x00"
 
 # ML-DSA signing contexts. An event signature can never be replayed as an
 # epoch signature or an anchor signature: the context is bound inside the
@@ -240,7 +240,7 @@ SIG_CONTEXT_EPOCH: Final[bytes] = b"harmos/chronicle/epoch/v1"
 SIG_CONTEXT_ANCHOR: Final[bytes] = b"harmos/chronicle/anchor/v1"
 SIG_CONTEXT_ZKML: Final[bytes] = b"harmos/chronicle/zkml/v1"
 
-EMPTY_TREE_ROOT: Final[str] = hashlib.sha256(DOMAIN_EMPTY_TREE).hexdigest()
+EMPTY_TREE_ROOT: Final[str] = hashlib.sha512(DOMAIN_EMPTY_TREE).hexdigest()
 
 # Structural limits on the in-memory graph. Limits are refusal points, not
 # tuning knobs: exceeding one raises, it never silently drops parents.
@@ -638,10 +638,10 @@ class AuditEventRecord:
         return json.dumps(raw, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
     def compute_leaf_hash(self) -> str:
-        """Double-SHA256 leaf commitment over the canonical payload (pinned format)."""
+        """Double-SHA512 leaf commitment over the canonical payload (format v2)."""
         canonical = self.compute_canonical_payload().encode("utf-8")
-        first_round = hashlib.sha256(canonical).digest()
-        return hashlib.sha256(first_round).hexdigest()
+        first_round = hashlib.sha512(canonical).digest()
+        return hashlib.sha512(first_round).hexdigest()
 
 
 @dataclass
@@ -667,7 +667,7 @@ class DAGNode:
             f"{sorted_parents}::{self.payload_hash}::{self.timestamp}"
             f"::{self.channel}::{self.event_id}"
         )
-        return hashlib.sha256(composite.encode("utf-8")).hexdigest()
+        return hashlib.sha512(composite.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -704,7 +704,7 @@ class InclusionProof:
     total_leaves: int
     audit_path: List[InclusionProofStep]
     root_hash: str
-    algorithm: str = "DOUBLE_SHA256"
+    algorithm: str = "DOUBLE_SHA512"
     verified: bool = False
 
     def to_dict(self) -> Dict[str, Any]:
@@ -1045,15 +1045,15 @@ class ChronicleCryptoEngine:
 
     @staticmethod
     def compute_payload_digest(payload: Any) -> str:
-        """SHA-256 over the canonicalized JSON payload.
+        """SHA-512 over the canonicalized JSON payload.
 
         >>> ChronicleCryptoEngine.compute_payload_digest({"a": 1}) == ChronicleCryptoEngine.compute_payload_digest({"a": 1})
         True
         >>> len(ChronicleCryptoEngine.compute_payload_digest({"a": 1}))
-        64
+        128
         """
         canonical_str = ChronicleCryptoEngine.canonicalize_json(payload)
-        return hashlib.sha256(canonical_str.encode("utf-8")).hexdigest()
+        return hashlib.sha512(canonical_str.encode("utf-8")).hexdigest()
 
     @staticmethod
     def double_sha256(data: bytes) -> bytes:
@@ -1069,6 +1069,17 @@ class ChronicleCryptoEngine:
         True
         """
         return cls.double_sha256(data).hex()
+
+    @staticmethod
+    def double_sha512(data: bytes) -> bytes:
+        """Internal-chain double round: SHA512(SHA512(data))."""
+        round1 = hashlib.sha512(data).digest()
+        return hashlib.sha512(round1).digest()
+
+    @classmethod
+    def double_sha512_hex(cls, data: bytes) -> str:
+        """Double SHA-512 as a 128-char hex string (internal chain format v2)."""
+        return cls.double_sha512(data).hex()
 
     @staticmethod
     def keccak256(data: bytes) -> bytes:
@@ -1119,10 +1130,10 @@ class ChronicleCryptoEngine:
 
 
 class ChunkedTreeHashEngine:
-    """SHA-256 chunk-tree fold for frontier tips.
+    """SHA-512 chunk-tree fold for frontier tips.
 
     The historical name of this class said Blake3; the compression was
-    always SHA-256, and this rewrite says so. What it does is real: fold a
+    always a SHA-2 family fold (now SHA-512), and this rewrite says so. What it does is real: fold a
     stream into 1024-byte chunks, hash each chunk with domain flags, merge
     complete subtrees up a binary stack, and return one 32-byte root. It
     is a tree-fold hasher, not a Blake3 implementation, and nothing here
@@ -1177,7 +1188,7 @@ class ChunkedTreeHashEngine:
             flags |= self.ROOT
         header = struct.pack("<I", flags) + struct.pack("<I", len(chunk))
         key_pad = (self.key + b"\x00" * 32)[:32]
-        return hashlib.sha256(key_pad + header + chunk).digest()
+        return hashlib.sha512(key_pad + header + chunk).digest()
 
     def _hash_parent(self, left: bytes, right: bytes, is_root: bool) -> bytes:
         flags = self.PARENT
@@ -1185,10 +1196,10 @@ class ChunkedTreeHashEngine:
             flags |= self.ROOT
         header = struct.pack("<I", flags) + b"\x00" * 4
         key_pad = (self.key + b"\x00" * 32)[:32]
-        return hashlib.sha256(key_pad + header + left + right).digest()
+        return hashlib.sha512(key_pad + header + left + right).digest()
 
     def digest(self) -> bytes:
-        """Finalize the fold and return the 32-byte root digest."""
+        """Finalize the fold and return the 64-byte root digest."""
         remaining = bytes(self.buffer)
         if not self.stack:
             return self._hash_chunk(remaining, is_root=True)
@@ -1206,7 +1217,7 @@ class ChunkedTreeHashEngine:
         return root_hash
 
     def hexdigest(self) -> str:
-        """The fold root as a 64-char hex string."""
+        """The fold root as a 128-char hex string."""
         return self.digest().hex()
 
     @classmethod
@@ -1218,7 +1229,7 @@ class ChunkedTreeHashEngine:
         >>> ChunkedTreeHashEngine.hash(b"a") != ChunkedTreeHashEngine.hash(b"b")
         True
         >>> len(ChunkedTreeHashEngine.hash(b"a"))
-        32
+        64
         """
         engine = cls(key=key)
         engine.update(data)
@@ -1229,7 +1240,7 @@ class ChunkedTreeHashEngine:
         """One-shot fold returning hex.
 
         >>> len(ChunkedTreeHashEngine.hash_hex(b"chronicle"))
-        64
+        128
         """
         return cls.hash(data, key=key).hex()
 
@@ -1332,7 +1343,7 @@ class PoseidonSpongeEmulation:
             return cls._ROUND_CONSTANTS_CACHE
         constants = []
         for i in range(cls.TOTAL_ROUNDS * cls.WIDTH):
-            h = hashlib.sha256(f"POSEIDON_RC_{i}".encode("ascii")).digest()
+            h = hashlib.sha512(f"POSEIDON_RC_{i}".encode("ascii")).digest()
             val = int.from_bytes(h, "big") % BN254ScalarField.R
             constants.append(val)
         cls._ROUND_CONSTANTS_CACHE = constants
@@ -1397,8 +1408,8 @@ def _fingerprint_text(value: Any) -> str:
 
 
 def _signing_digest(domain: bytes, payload: bytes) -> str:
-    """Domain-tagged SHA-256 over the payload — the 32 bytes a signature commits to."""
-    return hashlib.sha256(domain + payload).hexdigest()
+    """Domain-tagged SHA-512 over the payload — the 64 bytes a signature commits to."""
+    return hashlib.sha512(domain + payload).hexdigest()
 
 
 class _SigningContext:
@@ -1796,7 +1807,7 @@ class EventRecorder:
         >>> leaf = recorder.record_leaf(stream=stream, event_type="pulse.emitted",
         ...                              actor="sentinel-01", payload={"uptime_s": 12})
         >>> len(leaf)
-        64
+        128
         >>> stream.event_count
         1
         >>> stream.tip_leaf_hash == leaf
@@ -1939,7 +1950,7 @@ class AuditChannelEngine:
         """Instantiate all eight streams with their pinned genesis leaves."""
         for ch in AuditChannel:
             genesis_seed = f"CHRONICLE_MLTA_LAYER4_GENESIS_SEED_{ch.value}".encode("utf-8")
-            genesis_hash = hashlib.sha256(hashlib.sha256(genesis_seed).digest()).hexdigest()
+            genesis_hash = hashlib.sha512(hashlib.sha512(genesis_seed).digest()).hexdigest()
             self._channels[ch] = ChannelStream(channel=ch, genesis_hash=genesis_hash)
 
     def get_channel_state(self, channel: Union[str, AuditChannel]) -> ChannelStream:
@@ -2109,7 +2120,7 @@ class MerkleDAGEngine:
     """
 
     def __init__(self, genesis_label: str = "CHRONICLE_DAG_GENESIS") -> None:
-        self.genesis_id = f"dag_genesis_{hashlib.sha256(genesis_label.encode('utf-8')).hexdigest()[:16]}"
+        self.genesis_id = f"dag_genesis_{hashlib.sha512(genesis_label.encode('utf-8')).hexdigest()[:16]}"
         self._nodes: Dict[str, DAGNode] = {}
         self._children: Dict[str, List[str]] = collections.defaultdict(list)
         self._tips: Set[str] = set()
@@ -2122,8 +2133,8 @@ class MerkleDAGEngine:
         genesis_node = DAGNode(
             node_id=self.genesis_id,
             parent_hashes=[],
-            payload_hash=hashlib.sha256(b"GENESIS_PAYLOAD").hexdigest(),
-            dag_root_hash=hashlib.sha256(b"GENESIS_DAG_ROOT").hexdigest(),
+            payload_hash=hashlib.sha512(b"GENESIS_PAYLOAD").hexdigest(),
+            dag_root_hash=hashlib.sha512(b"GENESIS_DAG_ROOT").hexdigest(),
             channel="SYSTEM",
             event_id="evt_genesis",
             height=0,
@@ -2356,11 +2367,11 @@ class InclusionProofEngine:
 
     @classmethod
     def hash_pair(cls, left: str, right: str) -> str:
-        """Double-SHA256 parent: SHA256(SHA256(L || R))."""
+        """Double-SHA512 parent: SHA512(SHA512(L || R))."""
         left_bytes = bytes.fromhex(left)
         right_bytes = bytes.fromhex(right)
         combined = left_bytes + right_bytes
-        return ChronicleCryptoEngine.double_sha256_hex(combined)
+        return ChronicleCryptoEngine.double_sha512_hex(combined)
 
     @classmethod
     def build_tree(cls, leaves: List[str]) -> List[List[str]]:
@@ -2454,7 +2465,7 @@ class InclusionProofEngine:
             total_leaves=len(leaves),
             audit_path=steps,
             root_hash=root,
-            algorithm="DOUBLE_SHA256",
+            algorithm="DOUBLE_SHA512",
             verified=False,
         )
         proof.verified = cls.verify_inclusion_proof(proof)
@@ -3019,7 +3030,7 @@ class CrossChainAnchorEngine:
         meta = metadata or {}
         now_ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         now_unix = int(time.time())
-        ch_tips_root = channel_tips_root or hashlib.sha256(b"CHRONICLE_DEFAULT_TIPS_ROOT").hexdigest()
+        ch_tips_root = channel_tips_root or hashlib.sha512(b"CHRONICLE_DEFAULT_TIPS_ROOT").hexdigest()
 
         # Fail fast on the key before doing serialization work: a missing
         # signer refuses the anchor outright.
@@ -3076,7 +3087,7 @@ class CrossChainAnchorEngine:
                 jurisdiction_mask=jurisdiction_mask,
                 program_id=meta.get("program_id"),
             )
-            commitment_hash = hashlib.sha256(bytes.fromhex(sol_comm.borsh_payload_hex)).hexdigest()
+            commitment_hash = hashlib.sha512(bytes.fromhex(sol_comm.borsh_payload_hex)).hexdigest()
             encoded_payload = sol_comm.borsh_payload_hex
             rail_details = sol_comm.to_dict()
 
@@ -3137,8 +3148,8 @@ class ModelRegistry:
         self.register_model(
             model_name="harmos-conclave-eval-v2",
             model_version="2.1.0",
-            architecture_hash=hashlib.sha256(b"ARCH:CONCLAVE_EVAL_TRANSFORMER_V2").hexdigest(),
-            weights_merkle_root=hashlib.sha256(b"WEIGHTS:CONCLAVE_EVAL_QUANT_INT8").hexdigest(),
+            architecture_hash=hashlib.sha512(b"ARCH:CONCLAVE_EVAL_TRANSFORMER_V2").hexdigest(),
+            weights_merkle_root=hashlib.sha512(b"WEIGHTS:CONCLAVE_EVAL_QUANT_INT8").hexdigest(),
             input_shape=[1, 512],
             output_shape=[1, 16],
             quantization_scale=0.00392156862,
@@ -3150,8 +3161,8 @@ class ModelRegistry:
         self.register_model(
             model_name="noorix-intent-v1",
             model_version="1.4.2",
-            architecture_hash=hashlib.sha256(b"ARCH:NOORIX_INTENT_ENCODER_V1").hexdigest(),
-            weights_merkle_root=hashlib.sha256(b"WEIGHTS:NOORIX_INTENT_QUANT_INT8").hexdigest(),
+            architecture_hash=hashlib.sha512(b"ARCH:NOORIX_INTENT_ENCODER_V1").hexdigest(),
+            weights_merkle_root=hashlib.sha512(b"WEIGHTS:NOORIX_INTENT_QUANT_INT8").hexdigest(),
             input_shape=[1, 256],
             output_shape=[1, 32],
             quantization_scale=0.00784313725,
@@ -3163,8 +3174,8 @@ class ModelRegistry:
         self.register_model(
             model_name="aegis-sentinel-v1",
             model_version="1.0.8",
-            architecture_hash=hashlib.sha256(b"ARCH:AEGIS_CONSTITUTIONAL_RESNET_V1").hexdigest(),
-            weights_merkle_root=hashlib.sha256(b"WEIGHTS:AEGIS_CONSTITUTIONAL_INT8").hexdigest(),
+            architecture_hash=hashlib.sha512(b"ARCH:AEGIS_CONSTITUTIONAL_RESNET_V1").hexdigest(),
+            weights_merkle_root=hashlib.sha512(b"WEIGHTS:AEGIS_CONSTITUTIONAL_INT8").hexdigest(),
             input_shape=[1, 1024],
             output_shape=[1, 8],
             quantization_scale=0.00196078431,
@@ -3176,8 +3187,8 @@ class ModelRegistry:
         self.register_model(
             model_name="reality-checker-v3",
             model_version="3.0.1",
-            architecture_hash=hashlib.sha256(b"ARCH:REALITY_CHECKER_GRAPH_V3").hexdigest(),
-            weights_merkle_root=hashlib.sha256(b"WEIGHTS:REALITY_CHECKER_QUANT").hexdigest(),
+            architecture_hash=hashlib.sha512(b"ARCH:REALITY_CHECKER_GRAPH_V3").hexdigest(),
+            weights_merkle_root=hashlib.sha512(b"WEIGHTS:REALITY_CHECKER_QUANT").hexdigest(),
             input_shape=[1, 128],
             output_shape=[1, 4],
             quantization_scale=0.00392156862,
@@ -3407,9 +3418,9 @@ class ZKMLVerificationEngine:
             )
 
         input_digest = str(
-            proof_payload.get("input_digest") or hashlib.sha256(b"DEFAULT_INPUT").hexdigest())
+            proof_payload.get("input_digest") or hashlib.sha512(b"DEFAULT_INPUT").hexdigest())
         output_digest = str(
-            proof_payload.get("output_digest") or hashlib.sha256(b"DEFAULT_OUTPUT").hexdigest())
+            proof_payload.get("output_digest") or hashlib.sha512(b"DEFAULT_OUTPUT").hexdigest())
         try:
             risk_score = int(proof_payload.get("risk_score", 15))
         except (TypeError, ValueError):
@@ -3502,9 +3513,9 @@ class ZKMLVerificationEngine:
         """Synthesize a well-formed Groth16 packet for runtime screening tests."""
         proof_id = f"proof_accel_{secrets.token_hex(10)}"
 
-        coord_a = hashlib.sha256(f"PI_A_{input_digest}".encode("ascii")).hexdigest()
-        coord_b = hashlib.sha256(f"PI_B_{output_digest}".encode("ascii")).hexdigest()
-        coord_c = hashlib.sha256(f"PI_C_{risk_score}".encode("ascii")).hexdigest()
+        coord_a = hashlib.sha512(f"PI_A_{input_digest}".encode("ascii")).hexdigest()
+        coord_b = hashlib.sha512(f"PI_B_{output_digest}".encode("ascii")).hexdigest()
+        coord_c = hashlib.sha512(f"PI_C_{risk_score}".encode("ascii")).hexdigest()
 
         return {
             "proof_id": proof_id,
@@ -3544,7 +3555,7 @@ class EpochCheckpointer:
         self._signing = _SigningContext(signer)
         self.epoch_size = epoch_size
         self._current_epoch_index = 0
-        self._genesis_epoch_hash = hashlib.sha256(b"CHRONICLE_EPOCH_GENESIS_ROOT_V4").hexdigest()
+        self._genesis_epoch_hash = hashlib.sha512(b"CHRONICLE_EPOCH_GENESIS_ROOT_V4").hexdigest()
         self._checkpoints: Dict[int, EpochCheckpoint] = {}
         self._latest_epoch_hash = self._genesis_epoch_hash
 
@@ -3592,12 +3603,12 @@ class EpochCheckpointer:
 
         sorted_channel_tips = sorted([f"{k}:{v}" for k, v in channel_tips.items()])
         channel_tips_preimage = "::".join(sorted_channel_tips).encode("utf-8")
-        channel_tips_root = hashlib.sha256(channel_tips_preimage).hexdigest()
+        channel_tips_root = hashlib.sha512(channel_tips_preimage).hexdigest()
 
         epoch_preimage = (
             f"{self._latest_epoch_hash}:{ep_idx}:{dag_tip_hash}:{channel_tips_root}"
         ).encode("utf-8")
-        epoch_root = hashlib.sha256(epoch_preimage).hexdigest()
+        epoch_root = hashlib.sha512(epoch_preimage).hexdigest()
 
         digest = _signing_digest(DOMAIN_EPOCH_SIGNATURE, epoch_root.encode("ascii"))
         signed = signer.sign_payload(digest, SIG_CONTEXT_EPOCH)

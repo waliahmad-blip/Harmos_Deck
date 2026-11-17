@@ -273,7 +273,7 @@ class BFTProposal:
 
     def canonical_digest(self) -> str:
         s = f"{self.proposal_id}:{self.view_number}:{self.sequence_number}:{self.proposer_id}:{self.payload_digest}"
-        return hashlib.sha256(s.encode("utf-8")).hexdigest()
+        return hashlib.sha512(s.encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -328,7 +328,7 @@ class BFTVote:
         return f"{self.vote_type}:{self.proposal_id}:{self.view_number}:{self.sequence_number}:{self.voter_id}:{self.payload_digest}"
 
     def canonical_digest(self) -> str:
-        return hashlib.sha256(self.signing_message().encode("utf-8")).hexdigest()
+        return hashlib.sha512(self.signing_message().encode("utf-8")).hexdigest()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -716,7 +716,7 @@ class NoiseKEMSessionManager:
         salt = f"{self.local_node_id}::{remote_node_id}".encode("utf-8")
         k_enc, k_mac = self._derive_keys(shared_secret, salt)
 
-        session_id = f"sess_{hashlib.sha256(kem_ciphertext).hexdigest()[:16]}"
+        session_id = f"sess_{hashlib.sha512(kem_ciphertext).hexdigest()[:16]}"
         session = NoiseSessionState(
             session_id=session_id,
             local_node_id=self.local_node_id,
@@ -749,7 +749,7 @@ class NoiseKEMSessionManager:
         salt = f"{remote_node_id}::{self.local_node_id}".encode("utf-8")
         k_enc, k_mac = self._derive_keys(shared_secret, salt)
 
-        session_id = f"sess_{hashlib.sha256(kem_ciphertext).hexdigest()[:16]}"
+        session_id = f"sess_{hashlib.sha512(kem_ciphertext).hexdigest()[:16]}"
         session = NoiseSessionState(
             session_id=session_id,
             local_node_id=self.local_node_id,
@@ -1317,7 +1317,7 @@ class PBFTFederationEngine:
         self.sequence_counter += 1
         seq = self.sequence_counter
 
-        payload_digest = hashlib.sha256(str(sorted(payload.items())).encode("utf-8")).hexdigest()
+        payload_digest = hashlib.sha512(str(sorted(payload.items())).encode("utf-8")).hexdigest()
         proposal_id = f"prop_v{self.current_view}_s{seq}_{secrets.token_hex(4)}"
 
         raw_digest = f"{proposal_id}:{self.current_view}:{seq}:{self.local_node_id}:{payload_digest}"
@@ -1355,7 +1355,7 @@ class PBFTFederationEngine:
         if proposal.proposer_id != self.primary_leader_id:
             return False, f"Proposer {proposal.proposer_id} is not the current leader {self.primary_leader_id}"
 
-        expected_digest = hashlib.sha256(str(sorted(proposal.payload.items())).encode("utf-8")).hexdigest()
+        expected_digest = hashlib.sha512(str(sorted(proposal.payload.items())).encode("utf-8")).hexdigest()
         if proposal.payload_digest != expected_digest:
             return False, "Payload digest tampering detected"
 
@@ -1501,7 +1501,7 @@ class PBFTFederationEngine:
         if commit_count >= self.quorum_threshold and jur_count >= self.min_jurisdictions:
             if record.state != BFTPhase.COMMITTED_GLOBAL.value:
                 record.state = BFTPhase.COMMITTED_GLOBAL.value
-                record.final_commit_digest = hashlib.sha256(
+                record.final_commit_digest = hashlib.sha512(
                     f"{vote.proposal_id}::{commit_count}::{jur_count}".encode("utf-8")
                 ).hexdigest()
                 record.finalized_at = time.time()
@@ -1855,7 +1855,7 @@ class CRDTDeltaResolver:
             "counters": counters,
             "registers": registers,
         }, sort_keys=True)
-        return hashlib.sha256(state_blob.encode("utf-8")).hexdigest()
+        return hashlib.sha512(state_blob.encode("utf-8")).hexdigest()
 
     def get_summary(self) -> Dict[str, Any]:
         return {

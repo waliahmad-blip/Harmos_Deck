@@ -339,11 +339,11 @@ ROLE_ARBITER: Final[str] = "The Arbiter (Consensus Adjudicator)"
 # Domain separation. Every digest this module produces is prefixed with a
 # versioned tag ending in NUL, so no two artefacts can share a preimage and
 # no tag can be a prefix of another.
-DOMAIN_TRANSCRIPT: Final[bytes] = b"harmos/conclave/transcript/v1\x00"
-DOMAIN_QUORUM: Final[bytes] = b"harmos/conclave/quorum/v1\x00"
-DOMAIN_VETO: Final[bytes] = b"harmos/conclave/veto/v1\x00"
-DOMAIN_AGENT_TRACE: Final[bytes] = b"harmos/conclave/agent-trace/v1\x00"
-DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v1\x00"
+DOMAIN_TRANSCRIPT: Final[bytes] = b"harmos/conclave/transcript/v2-sha512\x00"
+DOMAIN_QUORUM: Final[bytes] = b"harmos/conclave/quorum/v2-sha512\x00"
+DOMAIN_VETO: Final[bytes] = b"harmos/conclave/veto/v2-sha512\x00"
+DOMAIN_AGENT_TRACE: Final[bytes] = b"harmos/conclave/agent-trace/v2-sha512\x00"
+DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v2-sha512\x00"
 
 # ML-DSA signing contexts. A proof of one kind can never be replayed as a
 # proof of another: the context is bound into the signature itself. Receipts
@@ -393,7 +393,7 @@ def _is_critical(severity: Any) -> bool:
 def _trace_digest(trace: Mapping[str, Any]) -> str:
     """Domain-separated digest over one agent's telemetry trace."""
     canonical = json.dumps(trace, sort_keys=True, default=str, separators=(",", ":"))
-    return hashlib.sha256(DOMAIN_AGENT_TRACE + canonical.encode("utf-8")).hexdigest()
+    return hashlib.sha512(DOMAIN_AGENT_TRACE + canonical.encode("utf-8")).hexdigest()
 
 
 def receipt_attestation_digest(
@@ -402,7 +402,7 @@ def receipt_attestation_digest(
     manifest_hash: str,
     merkle_root: str,
 ) -> str:
-    """The 32-byte binding digest a receipt's signature commits to.
+    """The 64-byte binding digest a receipt's signature commits to.
 
     This derivation must stay in lockstep with
     ExecutionReceipt.create_and_sign on the other side of the boundary. If
@@ -411,12 +411,12 @@ def receipt_attestation_digest(
 
     >>> d = receipt_attestation_digest("rcpt_demo", "nonce_demo", "ab" * 32, "cd" * 32)
     >>> len(d)
-    64
+    128
     >>> d == receipt_attestation_digest("rcpt_demo", "nonce_demo", "ab" * 32, "cd" * 32)
     True
     """
     payload = f"{receipt_id}:{nonce}:{manifest_hash}:{merkle_root}"
-    return hashlib.sha256(DOMAIN_RECEIPT_BINDING + payload.encode("utf-8")).hexdigest()
+    return hashlib.sha512(DOMAIN_RECEIPT_BINDING + payload.encode("utf-8")).hexdigest()
 
 
 class _SigningContext:
@@ -705,7 +705,7 @@ class QuorumEngine:
             panel_complete=len(voters) >= self.panel_size,
             quorum_reached=support >= self.required_votes,
             voters=voters,
-            tally_digest=hashlib.sha256(
+            tally_digest=hashlib.sha512(
                 DOMAIN_QUORUM + tally_payload.encode("utf-8")
             ).hexdigest(),
             enforcement_mode=self.ENFORCEMENT_MODE,
@@ -745,7 +745,7 @@ class VetoProof:
             f"{self.proof_id}|{self.session_id}|{self.vetoed_by}|"
             f"{self.reason}|{self.category}|{self.timestamp}"
         )
-        return hashlib.sha256(DOMAIN_VETO + payload.encode("utf-8")).hexdigest()
+        return hashlib.sha512(DOMAIN_VETO + payload.encode("utf-8")).hexdigest()
 
     def verify(self) -> Tuple[bool, str]:
         expected = self.calculate_digest()
@@ -892,8 +892,8 @@ class DeliberationTranscript:
         )
 
     def digest(self) -> str:
-        """Domain-separated SHA-256 over the canonical payload."""
-        return hashlib.sha256(
+        """Domain-separated SHA-512 over the canonical payload."""
+        return hashlib.sha512(
             DOMAIN_TRANSCRIPT + self.canonical_payload().encode("utf-8")
         ).hexdigest()
 
@@ -1030,7 +1030,7 @@ class TranscriptSealer:
 
     >>> transcript = DeliberationTranscript.minimal("sess-demo")
     >>> len(transcript.digest())
-    64
+    128
     >>> transcript.digest() == transcript.digest()
     True
     >>> import os
@@ -2714,14 +2714,16 @@ class ConclavePipeline:
         self.veto_proofs: Dict[str, VetoProof] = {}
 
         self.tree = MerkleTree()
-        try:
-            root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-            manifest_info = generate_code_manifest(root_dir)
-            self.manifest_hash = manifest_info.get(
-                "root_manifest_hash", hashlib.sha256(b"harmos_manifest").hexdigest()
+        # Fail closed: a fabricated manifest hash would seal receipts against
+        # a binding that was never computed (F13). No fallback exists.
+        root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        manifest_info = generate_code_manifest(root_dir)
+        root_hash = manifest_info.get("root_manifest_hash")
+        if not root_hash:
+            raise ConclaveError(
+                "code manifest generation produced no root hash; refusing to start"
             )
-        except Exception:
-            self.manifest_hash = hashlib.sha256(b"harmos_default_manifest").hexdigest()
+        self.manifest_hash = root_hash
 
         self.total_evaluations: int = 0
         self.evaluations_approved: int = 0
@@ -3352,13 +3354,10 @@ def verify_receipt_static(receipt_dict: Mapping[str, Any]) -> bool:
             attestation = {}
         signature = str(attestation.get("signature") or receipt_dict.get("signature") or "")
         public_key = str(attestation.get("public_key") or receipt_dict.get("public_key") or "")
-        # The receipt library owns the signing context, so verification uses
-        # the default one; only the digest and the recorded key matter here.
-        digest = str(
-            attestation.get("digest")
-            or receipt_dict.get("digest")
-            or receipt_attestation_digest(receipt_id, nonce, manifest_hash, merkle_root)
-        )
+        # The binding digest is ALWAYS recomputed from the receipt's own
+        # fields. A carried "digest" is an attacker-controlled claim and is
+        # never trusted (sovereignty: verify what the fields commit to).
+        digest = receipt_attestation_digest(receipt_id, nonce, manifest_hash, merkle_root)
         ok, _reason = _verify_artefact(digest, signature, public_key)
         return ok
     except Exception as exc:

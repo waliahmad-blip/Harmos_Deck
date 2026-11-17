@@ -67,5 +67,5 @@ class TestConclaveMerkleProof(unittest.TestCase):
         self.assertTrue(body["proof_path"])
         for step in body["proof_path"]:
             self.assertIn(step["position"], ("left", "right"))
-            self.assertEqual(len(bytes.fromhex(step["hash"])), 32)
-        self.assertEqual(len(bytes.fromhex(body["merkle_root"])), 32)
+            self.assertEqual(len(bytes.fromhex(step["hash"])), 64)
+        self.assertEqual(len(bytes.fromhex(body["merkle_root"])), 64)

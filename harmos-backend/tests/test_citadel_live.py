@@ -67,9 +67,9 @@ TEST_SEED_HEX = "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff
 SECOND_SEED_HEX = "ffeeddccbbaa99887766554433221100f0e1d2c3b4a5968778695a4b3c2d1e0f"
 THIRD_SEED_HEX = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678abcdef0fedcba9876543210f"
 
-FIXED_PCR_DIGEST = "ab" * 32
-OTHER_PCR_DIGEST = "cd" * 32
-MISMATCHED_PCR_DIGEST = "ef" * 32
+FIXED_PCR_DIGEST = "ab" * 64
+OTHER_PCR_DIGEST = "cd" * 64
+MISMATCHED_PCR_DIGEST = "ef" * 64
 
 GOOD_NONCE = "0123456789abcdef" * 2
 SHORT_NONCE = "short"
@@ -77,7 +77,7 @@ SHORT_NONCE = "short"
 RS_KEY = b"citadel-kat-key"  # exactly 15 bytes, one RS(31, 15) block
 RS_SHORT_KEY = b"tiny"      # shorter than k, exercises the zero pad
 
-SHA256_OF_EMPTY = hashlib.sha256(b"").hexdigest()
+SHA512_OF_EMPTY = hashlib.sha512(b"").hexdigest()
 HEX_ALPHABET = set("0123456789abcdef")
 
 
@@ -219,7 +219,7 @@ def test_sign_is_randomized(signer: PQCSigner) -> None:
 
 
 def test_sign_payload_carries_the_whole_envelope(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"payload digest for the envelope").hexdigest()
+    digest = hashlib.sha512(b"payload digest for the envelope").hexdigest()
     envelope = signer.sign_payload(digest)
     assert set(envelope) >= {"signature", "public_key", "fingerprint"}
     assert len(envelope["signature"]) == 9254
@@ -228,12 +228,12 @@ def test_sign_payload_carries_the_whole_envelope(signer: PQCSigner) -> None:
 
 
 def test_sign_payload_signature_is_hex(signer: PQCSigner) -> None:
-    envelope = signer.sign_payload(SHA256_OF_EMPTY)
+    envelope = signer.sign_payload(SHA512_OF_EMPTY)
     assert is_hex(envelope["signature"])
 
 
 def test_verify_accepts_genuine_payload_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"genuine digest").hexdigest()
+    digest = hashlib.sha512(b"genuine digest").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], envelope["public_key"]
@@ -241,7 +241,7 @@ def test_verify_accepts_genuine_payload_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_tampered_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"tamper target").hexdigest()
+    digest = hashlib.sha512(b"tamper target").hexdigest()
     envelope = signer.sign_payload(digest)
     flipped = ("0" if envelope["signature"][0] != "0" else "1") + envelope["signature"][1:]
     assert flipped != envelope["signature"]
@@ -249,7 +249,7 @@ def test_verify_rejects_tampered_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_signature_flipped_at_the_far_end(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"far end tamper target").hexdigest()
+    digest = hashlib.sha512(b"far end tamper target").hexdigest()
     envelope = signer.sign_payload(digest)
     signature = envelope["signature"]
     flipped = signature[:-1] + ("0" if signature[-1] != "0" else "1")
@@ -257,7 +257,7 @@ def test_verify_rejects_signature_flipped_at_the_far_end(signer: PQCSigner) -> N
 
 
 def test_verify_rejects_truncated_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"truncation target").hexdigest()
+    digest = hashlib.sha512(b"truncation target").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"][:-16], envelope["public_key"]
@@ -265,18 +265,18 @@ def test_verify_rejects_truncated_signature(signer: PQCSigner) -> None:
 
 
 def test_verify_rejects_empty_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"empty signature target").hexdigest()
+    digest = hashlib.sha512(b"empty signature target").hexdigest()
     assert PQCSigner.verify_signature_static(digest, "", signer.public_key_hex) is False
 
 
 def test_verify_rejects_garbage_signature(signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"garbage signature target").hexdigest()
+    digest = hashlib.sha512(b"garbage signature target").hexdigest()
     garbage = "zz" * 4627
     assert PQCSigner.verify_signature_static(digest, garbage, signer.public_key_hex) is False
 
 
 def test_verify_rejects_wrong_public_key(signer: PQCSigner, second_signer: PQCSigner) -> None:
-    digest = hashlib.sha256(b"wrong key target").hexdigest()
+    digest = hashlib.sha512(b"wrong key target").hexdigest()
     envelope = signer.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], second_signer.public_key_hex
@@ -284,8 +284,8 @@ def test_verify_rejects_wrong_public_key(signer: PQCSigner, second_signer: PQCSi
 
 
 def test_verify_rejects_mismatched_digest(signer: PQCSigner) -> None:
-    signed_digest = hashlib.sha256(b"digest that was signed").hexdigest()
-    other_digest = hashlib.sha256(b"digest that was NOT signed").hexdigest()
+    signed_digest = hashlib.sha512(b"digest that was signed").hexdigest()
+    other_digest = hashlib.sha512(b"digest that was NOT signed").hexdigest()
     envelope = signer.sign_payload(signed_digest)
     assert PQCSigner.verify_signature_static(
         other_digest, envelope["signature"], envelope["public_key"]
@@ -293,12 +293,12 @@ def test_verify_rejects_mismatched_digest(signer: PQCSigner) -> None:
 
 
 def test_verify_never_raises_on_bad_input(signer: PQCSigner) -> None:
-    envelope = signer.sign_payload(SHA256_OF_EMPTY)
+    envelope = signer.sign_payload(SHA512_OF_EMPTY)
     hostile_inputs = [
         ("", "", ""),
         ("not-hex", "also-not-hex", "nope"),
-        (SHA256_OF_EMPTY, "", ""),
-        (SHA256_OF_EMPTY, envelope["signature"], "deadbeef"),
+        (SHA512_OF_EMPTY, "", ""),
+        (SHA512_OF_EMPTY, envelope["signature"], "deadbeef"),
     ]
     for digest, signature, public_key in hostile_inputs:
         assert PQCSigner.verify_signature_static(digest, signature, public_key) is False
@@ -316,7 +316,7 @@ def test_rotate_returns_self_and_swaps_identity() -> None:
 def test_rotated_signer_signs_and_verifies_under_new_key() -> None:
     local = PQCSigner(seed_hex=TEST_SEED_HEX)
     local.rotate(THIRD_SEED_HEX)
-    digest = hashlib.sha256(b"post-rotation payload").hexdigest()
+    digest = hashlib.sha512(b"post-rotation payload").hexdigest()
     envelope = local.sign_payload(digest)
     assert PQCSigner.verify_signature_static(
         digest, envelope["signature"], local.public_key_hex
@@ -325,7 +325,7 @@ def test_rotated_signer_signs_and_verifies_under_new_key() -> None:
 
 def test_pre_rotation_signature_fails_under_rotated_key() -> None:
     local = PQCSigner(seed_hex=TEST_SEED_HEX)
-    digest = hashlib.sha256(b"signed before the rotation").hexdigest()
+    digest = hashlib.sha512(b"signed before the rotation").hexdigest()
     envelope = local.sign_payload(digest)
     old_signature = envelope["signature"]
     local.rotate(SECOND_SEED_HEX)
@@ -795,10 +795,10 @@ def test_tpm_has_24_registers(tpm: TPM2Registers) -> None:
     assert set(tpm.registers) == set(range(24))
 
 
-def test_tpm_every_register_is_64_hex(tpm: TPM2Registers) -> None:
+def test_tpm_every_register_is_128_hex(tpm: TPM2Registers) -> None:
     for index in range(24):
         value = tpm.read_pcr(index)
-        assert len(value) == 64
+        assert len(value) == 128
         assert is_hex(value)
 
 
@@ -827,7 +827,7 @@ def test_tpm_extend_changes_the_digest(tpm: TPM2Registers) -> None:
 def test_tpm_extend_follows_the_tcg_formula(tpm: TPM2Registers) -> None:
     before = tpm.read_pcr(19)
     measurement = bytes(range(32))
-    expected = hashlib.sha256(bytes.fromhex(before) + measurement).hexdigest()
+    expected = hashlib.sha512(bytes.fromhex(before) + measurement).hexdigest()
     assert tpm.extend_pcr(19, measurement) == expected
 
 
@@ -835,13 +835,13 @@ def test_tpm_extend_accepts_a_short_measurement(tpm: TPM2Registers) -> None:
     before = tpm.read_pcr(20)
     after = tpm.extend_pcr(20, b"a")
     assert after != before
-    assert len(after) == 64
+    assert len(after) == 128
 
 
 def test_tpm_extend_accumulates_across_calls(tpm: TPM2Registers) -> None:
     first = tpm.extend_pcr(21, b"first measurement")
     second = tpm.extend_pcr(21, b"second measurement")
-    chained = hashlib.sha256(bytes.fromhex(first) + b"second measurement").hexdigest()
+    chained = hashlib.sha512(bytes.fromhex(first) + b"second measurement").hexdigest()
     assert second == chained
     assert tpm.read_pcr(21) == second
 
@@ -892,7 +892,7 @@ def test_tpm_replay_verifies_after_extensions(tpm: TPM2Registers) -> None:
 def test_tpm_replay_detects_a_tampered_live_register(tpm: TPM2Registers) -> None:
     tpm.extend_pcr(16, b"honest measurement")
     assert tpm.verify_event_log_replay(16) is True
-    tpm.registers[16] = "ff" * 32
+    tpm.registers[16] = "ff" * 64
     assert tpm.verify_event_log_replay(16) is False
 
 
@@ -915,7 +915,7 @@ def test_tpm_composite_digest_is_stable(tpm: TPM2Registers) -> None:
     first = tpm.compute_composite_digest()
     second = tpm.compute_composite_digest()
     assert first == second
-    assert len(first) == 64
+    assert len(first) == 128
 
 
 def test_tpm_composite_over_a_subset_is_stable(tpm: TPM2Registers) -> None:
@@ -1338,7 +1338,7 @@ def test_entropy_zeroize_restores_the_pool(entropy: TrueQuantumEntropy) -> None:
 
 
 def test_drbg_constants_match_the_standard() -> None:
-    assert HashDRBG.SEEDLEN_BYTES == 55
+    assert HashDRBG.SEEDLEN_BYTES == 111
     assert HashDRBG.SECURITY_STRENGTH_BITS == 256
     assert HashDRBG.RESEED_INTERVAL == 2 ** 48
 
@@ -1421,10 +1421,10 @@ def test_drbg_output_is_bytes(entropy: TrueQuantumEntropy) -> None:
 # Attestation policy and the TEE quote engine
 # ---------------------------------------------------------------------------
 
-def test_policy_default_golden_values_are_sha256_sized() -> None:
+def test_policy_default_golden_values_are_sha512_sized() -> None:
     policy = AttestationPolicy.default_policy()
-    assert len(policy.mrenclave_golden) == 64
-    assert len(policy.mrsigner_golden) == 64
+    assert len(policy.mrenclave_golden) == 128
+    assert len(policy.mrsigner_golden) == 128
     assert policy.minimum_cpu_svn >= 1
     assert policy.required_pcr_indices == [0, 1, 7, 10]
 
@@ -1438,14 +1438,14 @@ def test_policy_accepts_matching_measurements() -> None:
 
 def test_policy_rejects_wrong_mrenclave() -> None:
     policy = AttestationPolicy.default_policy()
-    ok, reason = policy.evaluate("00" * 32, policy.mrsigner_golden, policy.minimum_cpu_svn)
+    ok, reason = policy.evaluate("00" * 64, policy.mrsigner_golden, policy.minimum_cpu_svn)
     assert ok is False
     assert "MRENCLAVE" in reason
 
 
 def test_policy_rejects_wrong_mrsigner() -> None:
     policy = AttestationPolicy.default_policy()
-    ok, reason = policy.evaluate(policy.mrenclave_golden, "00" * 32, policy.minimum_cpu_svn)
+    ok, reason = policy.evaluate(policy.mrenclave_golden, "00" * 64, policy.minimum_cpu_svn)
     assert ok is False
     assert "MRSIGNER" in reason
 
@@ -1461,11 +1461,11 @@ def test_policy_rejects_stale_cpu_svn() -> None:
 
 def test_policy_accepts_cpu_svn_at_the_minimum() -> None:
     policy = AttestationPolicy(
-        mrenclave_golden="aa" * 32, mrsigner_golden="bb" * 32, minimum_cpu_svn=5
+        mrenclave_golden="aa" * 64, mrsigner_golden="bb" * 64, minimum_cpu_svn=5
     )
-    ok, _reason = policy.evaluate("aa" * 32, "bb" * 32, 5)
+    ok, _reason = policy.evaluate("aa" * 64, "bb" * 64, 5)
     assert ok is True
-    ok, _reason = policy.evaluate("aa" * 32, "bb" * 32, 9)
+    ok, _reason = policy.evaluate("aa" * 64, "bb" * 64, 9)
     assert ok is True
 
 
@@ -1580,7 +1580,7 @@ def test_engine_verify_rejects_a_tampered_signature(signer: PQCSigner) -> None:
 def test_engine_verify_rejects_a_tampered_measurement(signer: PQCSigner) -> None:
     engine = make_engine(signer)
     payload = engine.generate_quote(nonce=GOOD_NONCE).to_dict()
-    payload["mrenclave"] = "00" * 32
+    payload["mrenclave"] = "00" * 64
     verdict = engine.verify_quote(payload)
     assert verdict["verified"] is False
 
@@ -1618,8 +1618,8 @@ def test_engine_verify_rejects_a_mismatched_measurement_policy(signer: PQCSigner
     signing_engine = make_engine(signer)
     payload = signing_engine.generate_quote(nonce=GOOD_NONCE).to_dict()
     hostile_policy = AttestationPolicy(
-        mrenclave_golden="00" * 32,
-        mrsigner_golden="11" * 32,
+        mrenclave_golden="00" * 64,
+        mrsigner_golden="11" * 64,
         minimum_cpu_svn=99,
     )
     verifying_engine = make_engine(signer, policy=hostile_policy)
@@ -1669,7 +1669,7 @@ def test_engine_signed_digest_excludes_the_signature_itself(signer: PQCSigner) -
 def test_engine_signed_digest_is_stable(signer: PQCSigner) -> None:
     quote = make_engine(signer).generate_quote(nonce=GOOD_NONCE)
     assert quote.signed_digest() == quote.signed_digest()
-    assert len(quote.signed_digest()) == 64
+    assert len(quote.signed_digest()) == 128
 
 
 def test_engine_signed_digest_moves_with_the_nonce(signer: PQCSigner) -> None:
@@ -1750,7 +1750,7 @@ def test_seal_produces_a_well_formed_envelope(storage: CitadelSealedStorage) -> 
     assert envelope.pcr_policy_digest == FIXED_PCR_DIGEST
     assert len(envelope.nonce) == 12
     assert len(envelope.ciphertext) > 0
-    assert len(envelope.integrity_digest) == 64
+    assert len(envelope.integrity_digest) == 128
 
 
 def test_seal_rejects_non_bytes_plaintext(storage: CitadelSealedStorage) -> None:
@@ -1824,7 +1824,7 @@ def test_unseal_with_a_forged_integrity_digest_raises(storage: CitadelSealedStor
         pcr_policy_digest=envelope.pcr_policy_digest,
         ciphertext=envelope.ciphertext,
         nonce=envelope.nonce,
-        integrity_digest="00" * 32,
+        integrity_digest="00" * 64,
         sealed_at=envelope.sealed_at,
     )
     with pytest.raises(SealedDataTamperedError):
@@ -1912,9 +1912,9 @@ def test_vault_exposes_its_subsystems(vault: CitadelKeyVault) -> None:
     assert isinstance(vault.attestation_policy, AttestationPolicy)
 
 
-def test_vault_golden_measurements_are_sha256_sized(vault: CitadelKeyVault) -> None:
-    assert len(vault.mrenclave) == 64
-    assert len(vault.mrsigner) == 64
+def test_vault_golden_measurements_are_sha512_sized(vault: CitadelKeyVault) -> None:
+    assert len(vault.mrenclave) == 128
+    assert len(vault.mrsigner) == 128
     assert is_hex(vault.mrenclave)
     assert is_hex(vault.mrsigner)
 
@@ -1987,7 +1987,7 @@ def test_vault_generates_a_signed_quote(monkeypatch: pytest.MonkeyPatch) -> None
     assert len(quote["public_key_hex"]) == 5184
     assert quote["nonce"] == GOOD_NONCE
     assert quote["enclave_id"] == vault.enclave_id
-    assert len(quote["pcr_policy_digest"]) == 64
+    assert len(quote["pcr_policy_digest"]) == 128
 
 
 def test_vault_verifies_its_own_quote(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2085,7 +2085,7 @@ def test_vault_rotate_keys_accepts_a_full_sized_seed(
 ) -> None:
     vault = make_vault(monkeypatch)
     with pytest.raises(MLKEMUnavailableError):
-        vault.rotate_keys(rotation_seed_hex="cd" * 32)
+        vault.rotate_keys(rotation_seed_hex="cd" * 64)
 
 
 def test_vault_seal_and_unseal_round_trip(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2133,11 +2133,11 @@ def test_vault_unseal_rejects_a_tampered_envelope_dict(monkeypatch: pytest.Monke
 
 def test_vault_extend_pcr_returns_the_new_state(monkeypatch: pytest.MonkeyPatch) -> None:
     vault = make_vault(monkeypatch)
-    result = vault.extend_pcr(16, "ab" * 32)
+    result = vault.extend_pcr(16, "ab" * 64)
     assert result["pcr_index"] == 16
-    assert len(result["new_digest"]) == 64
+    assert len(result["new_digest"]) == 128
     assert result["new_digest"] == vault.tpm.read_pcr(16)
-    assert len(result["composite_digest"]) == 64
+    assert len(result["composite_digest"]) == 128
 
 
 def test_vault_extend_pcr_rejects_bad_hex(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2149,13 +2149,13 @@ def test_vault_extend_pcr_rejects_bad_hex(monkeypatch: pytest.MonkeyPatch) -> No
 def test_vault_extend_pcr_rejects_bad_index(monkeypatch: pytest.MonkeyPatch) -> None:
     vault = make_vault(monkeypatch)
     with pytest.raises(InvalidPCRIndexError):
-        vault.extend_pcr(99, "ab" * 32)
+        vault.extend_pcr(99, "ab" * 64)
 
 
 def test_vault_get_pcr_registers_reflects_extensions(monkeypatch: pytest.MonkeyPatch) -> None:
     vault = make_vault(monkeypatch)
     before = vault.get_pcr_registers()["registers"]["16"]
-    vault.extend_pcr(16, "cd" * 32)
+    vault.extend_pcr(16, "cd" * 64)
     after = vault.get_pcr_registers()["registers"]["16"]
     assert before != after
 
@@ -2164,7 +2164,7 @@ def test_vault_get_pcr_registers_shape(vault: CitadelKeyVault) -> None:
     state = vault.get_pcr_registers()
     assert len(state["registers"]) == 24
     assert set(state["registers"]) == {str(i) for i in range(24)}
-    assert len(state["composite_digest"]) == 64
+    assert len(state["composite_digest"]) == 128
     assert isinstance(state["hardware_tpm_active"], bool)
     assert state["event_log_length"] >= 10
 
@@ -2232,7 +2232,7 @@ def test_vault_health_snapshot_shape(vault: CitadelKeyVault) -> None:
     assert health["zeroization_engaged"] is False
     assert health["puf_enrolled"] is True
     assert health["entropy_health"] == "NOMINAL_HEALTHY"
-    assert len(health["pcr_composite_digest"]) == 64
+    assert len(health["pcr_composite_digest"]) == 128
     assert isinstance(health["key_epoch"], int)
 
 
@@ -2287,7 +2287,7 @@ def test_vault_operations_refused_after_zeroize(monkeypatch: pytest.MonkeyPatch,
         elif operation == "puf_challenge":
             vault.get_puf_challenge()
         elif operation == "extend_pcr":
-            vault.extend_pcr(16, "ab" * 32)
+            vault.extend_pcr(16, "ab" * 64)
 
 
 def test_vault_zeroized_telemetry_reports_the_lock(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -2301,7 +2301,7 @@ def test_vault_zeroized_telemetry_reports_the_lock(monkeypatch: pytest.MonkeyPat
 def test_vault_audit_log_grows_with_journalled_actions(monkeypatch: pytest.MonkeyPatch) -> None:
     vault = make_vault(monkeypatch)
     before = len(vault.export_audit_log(limit=1000))
-    vault.extend_pcr(16, "ab" * 32)
+    vault.extend_pcr(16, "ab" * 64)
     after = len(vault.export_audit_log(limit=1000))
     assert after == before + 1
 
@@ -2441,7 +2441,7 @@ def test_attestation_quote_repr_truncates_measurement_and_signature() -> None:
         mrenclave="c" * 64,
         mrsigner="d" * 64,
         cpu_svn=3,
-        pcr_policy_digest="ab" * 32,
+        pcr_policy_digest="ab" * 64,
         nonce="0123456789abcdef",
         signature_hex="e" * 9254,
         public_key_hex="1" * 5184,

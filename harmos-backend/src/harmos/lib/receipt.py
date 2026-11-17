@@ -27,7 +27,7 @@ from harmos.lib.receipt_v2 import (
     signed_message_v2, verify_receipt_v2,
 )
 
-DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v1\x00"
+DOMAIN_RECEIPT_BINDING: Final[bytes] = b"harmos/conclave/receipt-binding/v2-sha512\x00"
 
 
 def receipt_attestation_digest(
@@ -36,13 +36,13 @@ def receipt_attestation_digest(
     manifest_hash: str,
     merkle_root: str,
 ) -> str:
-    """The 32-byte binding digest a receipt signature commits to.
+    """The 64-byte binding digest a receipt signature commits to.
 
     Must stay in lockstep with conclave_service.receipt_attestation_digest;
     a drift between the two fails closed rather than accepting a fake.
     """
     payload = f"{receipt_id}:{nonce}:{manifest_hash}:{merkle_root}"
-    return hashlib.sha256(DOMAIN_RECEIPT_BINDING + payload.encode("utf-8")).hexdigest()
+    return hashlib.sha512(DOMAIN_RECEIPT_BINDING + payload.encode("utf-8")).hexdigest()
 
 logger = logging.getLogger("harmos.lib.receipt")
 
@@ -154,7 +154,7 @@ class ExecutionReceipt:
     def _manifest_recomputation(self) -> tuple[str | None, str]:
         """Recompute the manifest digest from carried content, with a reason.
 
-        The formula mirrors generate_code_manifest exactly — SHA-256 over
+        The formula mirrors generate_code_manifest exactly — SHA-512 over
         the sorted per-file digests, joined with no separator — so a
         recomputed match means the same thing the generation meant.
         """
@@ -170,7 +170,7 @@ class ExecutionReceipt:
         if not isinstance(digests, (list, tuple)):
             return None, "the carried manifest lacks per-file digests to recompute from"
         joined = "".join(sorted(str(item) for item in digests))
-        recomputed = hashlib.sha256(joined.encode("utf-8")).hexdigest()
+        recomputed = hashlib.sha512(joined.encode("utf-8")).hexdigest()
         return recomputed, "recomputed from the carried file digests"
 
     def verify_integrity(self) -> dict[str, Any]:
@@ -226,7 +226,7 @@ class ExecutionReceipt:
 def generate_code_manifest(root_dir: str) -> dict[str, Any]:
     """Digest every Python file under root_dir into a root manifest hash.
 
-    The root is SHA-256 over the sorted per-file digests joined with no
+    The root is SHA-512 over the sorted per-file digests joined with no
     separator — a formula pinned by every manifest hash already recorded
     on sealed receipts, so it does not move. The per-file digests ride
     along in the result so a receipt carrying this payload can re-verify
@@ -238,10 +238,10 @@ def generate_code_manifest(root_dir: str) -> dict[str, Any]:
             if fn.endswith(".py"):
                 path = os.path.join(dirpath, fn)
                 with open(path, "rb") as handle:
-                    digests.append(hashlib.sha256(handle.read()).hexdigest())
+                    digests.append(hashlib.sha512(handle.read()).hexdigest())
     combined = "".join(sorted(digests))
     return {
-        "root_manifest_hash": hashlib.sha256(combined.encode()).hexdigest(),
+        "root_manifest_hash": hashlib.sha512(combined.encode()).hexdigest(),
         "files_analyzed_count": len(digests),
         "file_digests": sorted(digests),
     }
