@@ -8,6 +8,50 @@
 
   // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
   // system. Operational status lives on each module's own screen, not here.
+  const SLOGANS = [
+    "From code to cargo — every trade, sealed sovereign.",
+    "One seal for machines, merchants, and global supply chains.",
+    "Bits, goods, capital — one provable receipt layer.",
+    "The sovereign receipt for everything that moves.",
+    "From the machine economy to the seven seas — proof that travels.",
+    "Every deal provable, from silicon to shipment.",
+    "The court, the notary, the escrow — for global trade.",
+    "Trust that crosses borders, chains, and centuries.",
+    "Seal the handshake. Prove the shipment. Settle the ledger.",
+    "Where machines and merchants share one sovereign seal.",
+    "Provable trade for a post-quantum world.",
+    "Every action receipts. Every receipt verifies.",
+    "From factory floor to freight lane — one quorum of proof.",
+    "The receipt layer beneath global commerce.",
+    "Sovereign proof for goods, code, and capital.",
+    "Trade freely. Prove everything. Trust no one's word alone.",
+    "Notarized by math. Settled by quorum.",
+    "One ledger of truth for the machine and merchant economy.",
+    "From the agent economy to the open ocean — sealed.",
+    "Verification that outlives the quantum.",
+    "Every shipment a receipt. Every receipt a proof.",
+    "The notary for everything that changes hands.",
+    "Cross-border trade, cross-quantum proof.",
+    "Where supply chains meet sovereign cryptography.",
+    "Seal once. Verify anywhere. Forever.",
+    "The escrow for the machine economy and the high seas alike.",
+    "Goods move. Proof stays. Sovereign.",
+    "From microchips to megaships — one provable record.",
+    "Trust, sealed in post-quantum stone.",
+    "The sovereign standard for provable trade.",
+    "Every trade tells the truth. Every truth holds a seal.",
+    "Commerce you can verify, from code to container.",
+  ];
+  function pickSlogan(): string {
+    let last = -1;
+    try { last = Number(localStorage.getItem("harmos_boot_slogan") ?? "-1"); } catch { last = -1; }
+    let i = Math.floor(Math.random() * SLOGANS.length);
+    if (SLOGANS.length > 1 && i === last) i = (i + 1) % SLOGANS.length;
+    try { localStorage.setItem("harmos_boot_slogan", String(i)); } catch { /* private mode */ }
+    return SLOGANS[i];
+  }
+  const bootSlogan = pickSlogan();
+
   const BEATS = [
     { kicker:"THE PROBLEM", title:"Agents Now Spend Money. Who Checks Them?", body:"Agents place orders, pay invoices and book freight with no person in the loop. When one goes wrong, its own log is only a claim. A court, an insurer or a customs officer cannot check what really happened.", accent:"red" },
     { kicker:"WHAT HARMOS IS", title:"A Trust Layer for Machine Deals", body:"HARMOS is a trust layer for the agent economy. Each act that matters leaves a signed receipt, and receipts join a tamper-evident record that anyone can check without asking us. Parts are still being built, and each module shows its real status.", accent:"cyan" },
@@ -163,6 +207,7 @@
                 </svg>
               <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
             </div>
+            <p class="b-slogan mono">{bootSlogan}</p>
           </div>
           {#if beat===2}
             <div class="tee-viz">
@@ -209,7 +254,7 @@
       <ProofPanel />
     </aside>
   </div>
-  <footer class="boot-footer mono">HARMOS Q-DECK v3.0.0 &middot; ML-DSA-87 SIGNATURES &middot; USPTO #63/915,788</footer>
+  <footer class="boot-footer mono">HARMOS Q-DECK v3.0.0</footer>
 </div>
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }
@@ -384,6 +429,7 @@
   .kbd-desc { font-size: 7px; color: rgb(var(--pal-7aa0d2) / 0.2); }
 
 
+  .b-slogan { text-align: center; font-size: 11px; letter-spacing: 0.18em; color: rgb(var(--pal-7aa0d2) / 0.72); max-width: 340px; margin: 10px auto 0; line-height: 1.5; text-transform: uppercase; }
   .boot-footer { font-size: 7px; color: rgb(var(--pal-7aa0d2) / 0.2); text-align: center; padding: 6px; letter-spacing: 0.15em; flex-shrink: 0; border-top: 1px solid rgb(var(--pal-7aa0d2) / 0.05); }
 
   /* RESPONSIVE */
