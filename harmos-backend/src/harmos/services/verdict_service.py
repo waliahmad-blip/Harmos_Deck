@@ -467,7 +467,7 @@ async def verify_evidence(db: AsyncSession, packet: EvidencePacket) -> Dict[str,
         "evidence_id": packet.evidence_id,
         "stored_hash": packet.evidence_hash,
         "content_digest": content_digest,
-        "hash_format_valid": len(packet.evidence_hash) == 64,
+        "hash_format_valid": len(packet.evidence_hash) == 128,
         "retracted": packet.retracted,
         "anchored": True,
     }

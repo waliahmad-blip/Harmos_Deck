@@ -56,6 +56,15 @@ async def main() -> int:
 
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as c:
+        # Default-deny: every state-changing route needs a credential.
+        # Register a drill operator and attach its token to ALL requests.
+        drill = {"email": "phase3-drill@harmos.dev", "password": "Ph3!Drill#Suite2026x"}
+        r = await c.post("/v1/auth/register", json=drill)
+        assert r.status_code in (201, 409), f"drill register failed: {r.text[:200]}"
+        r = await c.post("/v1/auth/login", json=drill)
+        assert r.status_code == 200, f"drill login failed: {r.text[:200]}"
+        c.headers["Authorization"] = f"Bearer {r.json()['access_token']}"
+
         print("=" * 72)
         print("HARMOS PHASE 3 — VERDICT · CUSTODIAN · HERALD · AGORA LIVE TEST")
         print("=" * 72)
@@ -146,7 +155,7 @@ async def main() -> int:
         v = r.json()
         check("ruling CLAIMANT_FAVORED", v["ruling"] == "CLAIMANT_FAVORED", v.get("ruling", ""))
         check("confidence > 0.8", v["confidence"] > 0.8)
-        check("chain hash present", len(v["chain_hash"]) == 64)
+        check("chain hash present", len(v["chain_hash"]) == 128)
 
         r = await c.get(f"/v1/verdict/verdicts/{v['verdict_id']}/provenance")
         p = r.json()
@@ -389,11 +398,13 @@ async def main() -> int:
         check("pending queue lists withdrawal", r.status_code == 200 and any(w["withdrawal_id"] == wid for w in r.json()["withdrawals"]), r.text[:150])
         bal_before = (await c.get(f"/v1/custodian/wallets/{buyer}")).json()["balance"]
         r = await c.post(f"/v1/custodian/withdrawals/{wid}/approve", json={"cosigned_by": "harmos-ops"})
-        check("cosign executes withdrawal", r.status_code == 200 and r.json()["status"] == "EXECUTED", r.text[:200])
+        # P0 (ledger): withdrawal execution is CLOSED until the C4 rebuild
+        # lands real ML-DSA-87 party-key co-signing. Restore EXECUTED then.
+        check("cosign refused while verifier unqualified", r.status_code == 503, r.text[:200])
         bal_after = (await c.get(f"/v1/custodian/wallets/{buyer}")).json()["balance"]
-        check("balance dropped by 20", abs((bal_before - bal_after) - 20.0) < 1e-6, f"{bal_before} -> {bal_after}")
+        check("balance untouched by refused cosign", abs(bal_before - bal_after) < 1e-6, f"{bal_before} -> {bal_after}")
         r = await c.get("/v1/custodian/ledger", params={"wallet_id": buyer, "kind": "WITHDRAW"})
-        check("WITHDRAW ledger entry", r.status_code == 200 and r.json()["total"] >= 1, r.text[:150])
+        check("no WITHDRAW entry for refused cosign", r.status_code == 200 and r.json()["total"] == 0, r.text[:150])
         r = await c.post("/v1/custodian/withdrawals", json={"wallet_id": buyer, "amount": 3.0, "destination": "x", "requested_by": "atlas-router"})
         wid2 = r.json()["withdrawal_id"]
         r = await c.post(f"/v1/custodian/withdrawals/{wid2}/cancel")
