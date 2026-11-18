@@ -47,6 +47,7 @@
     trees: () => import("./routes/TreesView.svelte"),
     ask: () => import("./routes/ask/AskHome.svelte"),
     verify: () => import("./routes/ask/PublicReceipt.svelte"),
+    forge: () => import("./routes/ProofForge.svelte"),
   };
   const loaded = new Map<string, Promise<{ default: Component<any> }>>();
   function screen(name: string): Promise<{ default: Component<any> }> {
@@ -117,6 +118,9 @@
     if (route.path.startsWith("/verify/")) {
       return "verify";
     }
+    if (route.path === "/forge") {
+      return "forge";
+    }
     switch (route.path) {
       case "/cockpit":  return "cockpit";
       case "/auth":     return "auth";
@@ -182,7 +186,17 @@
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
   <DeckDock />
-{:else if !gate.unlocked && gate.phase === "splash"}
+{:else if page === "forge"}
+    <!-- THE PROOF FORGE — public cryptographic primitive hero -->
+    {#await screen("forge")}
+      <div class="route-loading mono" aria-busy="true">Loading…</div>
+    {:then mod}
+      <mod.default />
+    {:catch err}
+      <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+    {/await}
+    <DeckDock />
+  {:else if !gate.unlocked && gate.phase === "splash"}
   <Splash />
 {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
@@ -211,7 +225,8 @@
     <div class="observer-bar mono" role="status">
       <span class="ob-dot" aria-hidden="true"></span>
       <span class="ob-text">OBSERVER MODE — tour freely · every action requires sovereign clearance</span>
-      <button class="ob-verify mono" onclick={() => (gate.lockOpen = true)} type="button">VERIFY &#9656;</button>
+      <a class="ob-forge mono" href="#/forge">FORGE &#9656;</a>
+        <button class="ob-verify mono" onclick={() => (gate.lockOpen = true)} type="button">VERIFY &#9656;</button>
     </div>
     {#if gate.lockOpen}
       <LockOverlay />
@@ -225,7 +240,7 @@
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify" && gate.phase !== "splash"}
+  {#if page !== "ask" && page !== "verify" && page !== "forge" && gate.phase !== "splash"}
     <div class="fixed bottom-28 right-6 z-[9998]">
       <AudioToggle />
     </div>
@@ -233,7 +248,7 @@
   {/if}
 
 <svelte:head>
-  <title>{page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : "HARMOS Q-Deck"}</title>
+  <title>{page === "forge" ? "HARMOS — The Proof Forge" : page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : "HARMOS Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -294,6 +309,22 @@
     50% { opacity: 0.35; }
   }
   .ob-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob-forge {
+    font: inherit;
+    flex: none;
+    color: rgb(var(--pal-4aeff7));
+    text-decoration: none;
+    border: 1px solid rgb(var(--pal-4aeff7) / 0.35);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .ob-forge:hover {
+    box-shadow: 0 0 18px rgb(var(--pal-4aeff7) / 0.35);
+    transform: translateY(-1px);
+  }
   .ob-verify {
     font: inherit;
     flex: none;
