@@ -611,17 +611,27 @@ class HeraldService:
             realm_settings = dict(realm.settings or {})
             if not realm_settings.get("auto_owner_on_first_signup"):
                 return False
-            if realm.owner_herald_id != OWNER_PLACEHOLDER:
-                realm_settings["auto_owner_on_first_signup"] = False
-                realm.settings = realm_settings
-                if owned:
-                    await s.flush()
-                return False
 
-            realm.owner_herald_id = herald.herald_id
+            # Stage-7 audit fix (H-1): atomic compare-and-swap, not
+            # read-check-write. The UPDATE only lands while the owner is
+            # still the placeholder; the database serializes concurrent
+            # adopters and exactly one rowcount==1 winner exists. Losers
+            # refresh and return False — no second OWNER, ever.
             realm_settings["auto_owner_on_first_signup"] = False
             realm_settings["owner_adopted_at"] = utc_now()
-            realm.settings = realm_settings
+            result = await s.execute(
+                update(BazarRealmModel)
+                .where(
+                    BazarRealmModel.realm_id == GENESIS_REALM_ID,
+                    BazarRealmModel.owner_herald_id == OWNER_PLACEHOLDER,
+                )
+                .values(owner_herald_id=herald.herald_id,
+                        settings=realm_settings)
+            )
+            if result.rowcount != 1:
+                await s.refresh(realm)
+                return False
+            await s.refresh(realm)
 
             member_q = select(BazarRealmMemberModel).where(
                 BazarRealmMemberModel.realm_id == GENESIS_REALM_ID,

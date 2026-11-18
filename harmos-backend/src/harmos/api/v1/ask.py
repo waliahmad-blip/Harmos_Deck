@@ -541,7 +541,7 @@ async def verify_receipt(receipt_id: str, request: Request) -> Dict[str, Any]:
     math — that is the point of a receipt. A per-IP soft wall keeps the
     door from being hammered; each check is reported separately; an
     overturned appeal shows on the receipt's face."""
-    check_soft_limit("verify", f"ip:{_client_ip(request)}")
+    await check_soft_limit("verify", f"ip:{_client_ip(request)}")
     return await receipt_service.verify(receipt_id)
 
 
@@ -625,7 +625,7 @@ async def post_telemetry(
         return {"ok": False, "error": "extra_too_large",
                 "message": "the extra bag must serialize under 2000 "
                            "bytes"}
-    check_soft_limit("telemetry", auth.principal)
+    await check_soft_limit("telemetry", auth.principal)
     from harmos.services.ask_pipeline import write_metric
     await write_metric(
         f"ui_{body.event[:32]}", query_id=body.query_id or None,

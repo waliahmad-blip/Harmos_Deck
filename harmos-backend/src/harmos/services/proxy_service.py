@@ -161,31 +161,20 @@ class ProxyNotFoundError(ProxyError):
 # SECTION 1: RATE LIMITER — per-key sliding window, in-memory
 # ==============================================================================
 
-class SlidingWindowLimiter:
-    """One deque per key_id holding call timestamps inside the window.
-    In-memory on purpose: a restart resets the throttle, never the
-    ledger. Honest and cheap at pilot scale; Redis graduates with the
-    rest of the stack."""
-
-    def __init__(self, window_s: float = 60.0):
-        self._window = window_s
-        self._hits: Dict[str, Deque[float]] = {}
-
-    def check(self, key_id: str, limit: int) -> Tuple[bool, float]:
-        """(allowed, retry_after_s). A denied call does NOT consume a
-        slot — the window is a count of served calls."""
-        now = time.monotonic()
-        hits = self._hits.setdefault(key_id, deque())
-        while hits and hits[0] <= now - self._window:
-            hits.popleft()
-        if len(hits) >= limit:
-            retry_after = max(0.1, self._window - (now - hits[0]))
-            return False, round(retry_after, 1)
-        hits.append(now)
-        return True, 0.0
+# Stage-7 (H-2/D99/C12): the in-process SlidingWindowLimiter is DELETED.
+# One DB-backed store serves all planes; see harmos.lib.rate_window.
+from harmos.lib.rate_window import STORE as _rate_store
 
 
-rate_limiter = SlidingWindowLimiter()
+class _ProxyRateAdapter:
+    """Keeps the old call shape; state lives in the shared DB store."""
+
+    async def check(self, key_id: str, limit: int) -> Tuple[bool, float]:
+        return await _rate_store.check_own_session(
+            f"proxy:{key_id}", limit, 60.0)
+
+
+rate_limiter = _ProxyRateAdapter()
 
 
 # ==============================================================================
@@ -820,7 +809,7 @@ class ProxyService:
         receipt_service.require_signer()
 
         # ── 1. Rate limit ───────────────────────────────────────────
-        allowed, retry_after = rate_limiter.check(
+        allowed, retry_after = await rate_limiter.check(
             key.key_id, settings.PROXY_RATE_PER_MIN)
         if not allowed:
             raise ProxyRateError(

@@ -510,6 +510,12 @@ def build_otp_sender():
             token=creds["token"], phone_id=creds["phone_id"],
             template=creds["template"], lang=creds["lang"])
     if mode == "dev" or mode == "auto":
+        from harmos.config import settings
+        if str(settings.ENV).strip().lower() == "production":
+            raise IntegrationConfigError(
+                ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"),
+                "build_otp_sender: dev echo refused in production — "
+                "configure live credentials")
         return DevEchoSender()
     raise IntegrationConfigError((f"unknown BAZAR_OTP_MODE={mode}",),
                                  "build_otp_sender")
@@ -532,6 +538,13 @@ def build_upload_signer():
                  "R2_SECRET_ACCESS_KEY", "R2_BUCKET"), "build_upload_signer")
         return R2Presigner(**creds)
     if mode in ("dev", "auto"):
+        from harmos.config import settings
+        if str(settings.ENV).strip().lower() == "production":
+            raise IntegrationConfigError(
+                ("R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID",
+                 "R2_SECRET_ACCESS_KEY", "R2_BUCKET"),
+                "build_upload_signer: dev stub refused in production — "
+                "configure R2 credentials")
         if _UPLOAD_SIGNER_SINGLETON is None:
             _UPLOAD_SIGNER_SINGLETON = DevUploadSigner(
                 gateway_base=_env("BAZAR_DEV_UPLOAD_BASE") or "")
@@ -666,28 +679,20 @@ def polish_config() -> Dict[str, str]:
     }
 
 
-_POLISH_CALLS: Dict[str, List[float]] = {}
+# Stage-7 (H-2/D99/C12): the in-process _POLISH_CALLS dict is DELETED.
+from harmos.lib.rate_window import STORE as _rate_store
 
 
-def polish_rate_check(herald_id: str) -> None:
-    """Per-herald sliding window: 12 drafts/hour. Drafting burns real model
-    time; the cap keeps one herald from hogging the local GPU, and pruning
-    keeps the map from growing stale keys forever."""
-    now = time.time()
-    horizon = now - _POLISH_RATE_WINDOW
-    stale = [k for k, v in _POLISH_CALLS.items()
-             if not v or v[-1] < horizon]
-    for k in stale:
-        _POLISH_CALLS.pop(k, None)
-    calls = [t for t in _POLISH_CALLS.get(herald_id, []) if t > horizon]
-    if len(calls) >= _POLISH_RATE_LIMIT:
-        retry = int(_POLISH_RATE_WINDOW - (now - calls[0])) + 1
+async def polish_rate_check(herald_id: str) -> None:
+    """Per-herald sliding window: 12 drafts/hour, shared across workers
+    via the one DB-backed store. Drafting burns real model time."""
+    ok, retry = await _rate_store.check_own_session(
+        f"polish:{herald_id}", _POLISH_RATE_LIMIT, float(_POLISH_RATE_WINDOW))
+    if not ok:
         raise PolishError(
             "polish_rate_limited",
-            f"draft limit reached — try again in {retry}s",
-            http_status=429, context={"retry_after_s": retry})
-    calls.append(now)
-    _POLISH_CALLS[herald_id] = calls
+            f"draft limit reached — try again in {int(retry) + 1}s",
+            http_status=429, context={"retry_after_s": int(retry) + 1})
 
 
 def _extract_json(text: str) -> Optional[Dict[str, Any]]:
@@ -736,7 +741,7 @@ async def polish_listing_draft(herald_id: str,
     """One paste → one reviewed draft. Rate-limited per herald, strict-JSON
     validated, model named in the response. Raises PolishError for every
     honest failure mode; never fabricates a draft."""
-    polish_rate_check(herald_id)
+    await polish_rate_check(herald_id)
     cfg = polish_config()
     raw = (raw_text or "").strip()[:_POLISH_MAX_RAW_CHARS]
     if len(raw) < 4:

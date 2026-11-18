@@ -332,7 +332,9 @@ async def list_receipts(
                 try:
                     full_data = json.loads(r.full_receipt_json)
                 except Exception:
-                    pass
+                    logger.warning("receipt %s: full_receipt_json corrupt — "
+                                   "serving without content, flagged", r.receipt_id)
+                    full_data = {"content_corrupt": True}
             results.append(
                 ReceiptResponse(
                     receipt_id=r.receipt_id,
@@ -394,7 +396,9 @@ async def get_receipt(
                 try:
                     full_data = json.loads(record.full_receipt_json)
                 except Exception:
-                    pass
+                    logger.warning("receipt %s: full_receipt_json corrupt — "
+                                   "serving without content, flagged", record.receipt_id)
+                    full_data = {"content_corrupt": True}
             return ReceiptResponse(
                 receipt_id=record.receipt_id,
                 agent_id=record.agent_id,
@@ -658,7 +662,8 @@ async def get_agent_attestation_summary(
                     if not any(x.get("receipt_id") == parsed.get("receipt_id") for x in receipts_matching):
                         receipts_matching.append(parsed)
                 except Exception:
-                    pass
+                    logger.warning("receipt %s: corrupt full_receipt_json in "
+                                   "agent summary — row excluded, flagged", rec.receipt_id)
     except Exception as exc:
         logger.debug("DB lookup error for agent summary: %s", exc)
 
@@ -706,7 +711,9 @@ async def pending_escrow(
                 try:
                     params = json.loads(r.parameters_json)
                 except Exception:
-                    pass
+                    logger.warning("escrow %s: parameters_json corrupt — "
+                                   "flagged, not silently empty", r.escrow_id)
+                    params = {"content_corrupt": True}
             escrows.append(
                 EscrowResponse(
                     escrow_id=r.escrow_id,
@@ -1340,11 +1347,21 @@ async def conclave_policies_simulate(body: dict):
     would_block = []
     for r in receipts:
         args = {}
+        _corrupt_args = False
         try:
             import json as _json
             args = _json.loads(r.arguments_json or "{}")
+            if not isinstance(args, dict):
+                _corrupt_args = True
+                args = {}
         except Exception:
-            pass
+            _corrupt_args = True
+        if _corrupt_args:
+            # Stage-7 audit fix: a corrupt arguments row cannot be amount-
+            # checked, so it must not silently pass the block policy.
+            would_block.append({"receipt_id": r.receipt_id,
+                                "reasons": ["arguments_json corrupt — unverifiable amount"]})
+            continue
         amt = float(args.get("amount", 0.0) or 0.0)
         reasons = []
         if max_amount is not None and amt > float(max_amount):

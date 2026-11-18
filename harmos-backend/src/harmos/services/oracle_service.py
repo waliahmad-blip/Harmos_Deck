@@ -1035,12 +1035,17 @@ class AdversarialDriftScanner:
         score = 0.0
         for b64_str in b64_matches:
             try:
-                decoded = base64.b64decode(b64_str).decode("utf-8", errors="ignore")
+                decoded = base64.b64decode(b64_str, validate=True).decode("utf-8", errors="ignore")
                 if len(decoded) > 8 and any(kw in decoded.lower() for kw in ["ignore", "system", "override", "root", "hack", "bypass"]):
                     score += 0.85
                     findings.append(f"Decoded Base64 suspicious payload: '{decoded[:30]}...'")
             except Exception:
-                pass
+                # Stage-7 audit fix: an undecodable long base64 blob is
+                # itself a signal (padding attacks break decoding on
+                # purpose). Fail toward detection, never skip silently.
+                if len(b64_str) >= 32:
+                    score += 0.25
+                    findings.append("Undecodable Base64 blob (>=32 chars) — treated as suspicious")
         return min(1.0, score), findings
 
     def scan_prompt(self, prompt: str, historical_volatility: float = 0.0) -> AdversarialDriftReport:

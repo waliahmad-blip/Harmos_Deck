@@ -706,9 +706,10 @@ class TestPrimitives:
 # ==============================================================================
 
 from harmos.services.ask_pipeline import (
-    _SlidingWindow, _classify_claim_type, _human_age,
+    _classify_claim_type, _human_age,
     bind_claims_to_evidence, decompose_claims,
 )
+from harmos.lib.rate_window import RateWindowHit, RateWindowStore
 
 
 class TestClaimDecomposition:
@@ -812,26 +813,79 @@ class TestClaimBinding:
 
 
 class TestRateWindow:
-    def test_window_allows_until_limit(self):
-        w = _SlidingWindow()
-        for _ in range(3):
-            ok, _ = w.check("k1", 3, 60.0)
-            assert ok
-        ok, retry = w.check("k1", 3, 60.0)
-        assert not ok and retry >= 1.0
+    """Stage-7: the shared DB-backed store, real sessions, firing controls.
 
-    def test_buckets_are_independent(self):
-        w = _SlidingWindow()
-        for _ in range(2):
-            w.check("a", 2, 60.0)
-        ok, _ = w.check("b", 2, 60.0)
-        assert ok
+    Two store INSTANCES share one budget — the cross-worker property the
+    deleted in-process class could never have.
+    """
 
-    def test_retry_after_is_positive(self):
-        w = _SlidingWindow()
-        w.check("a", 1, 60.0)
-        ok, retry = w.check("a", 1, 60.0)
-        assert not ok and 0 < retry <= 60.0
+    @staticmethod
+    async def _session(tmp_path):
+        from sqlalchemy.ext.asyncio import (
+            AsyncSession, async_sessionmaker, create_async_engine)
+        from harmos.database import Base
+        import harmos.models  # noqa: F401
+        engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/rw.db")
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        return async_sessionmaker(engine, class_=AsyncSession,
+                                  expire_on_commit=False), engine
+
+    def test_window_allows_until_limit(self, tmp_path):
+        import asyncio
+        async def run():
+            maker, engine = await self._session(tmp_path)
+            w = RateWindowStore()
+            async with maker() as s:
+                async with s.begin():
+                    for _ in range(3):
+                        ok, _ = await w.check(s, "k1", 3, 60.0)
+                        assert ok
+                    ok, retry = await w.check(s, "k1", 3, 60.0)
+                    assert not ok and retry >= 0.1
+            await engine.dispose()
+        asyncio.run(run())
+
+    def test_buckets_are_independent(self, tmp_path):
+        import asyncio
+        async def run():
+            maker, engine = await self._session(tmp_path)
+            w = RateWindowStore()
+            async with maker() as s:
+                async with s.begin():
+                    for _ in range(2):
+                        await w.check(s, "a", 2, 60.0)
+                    ok, _ = await w.check(s, "b", 2, 60.0)
+                    assert ok
+            await engine.dispose()
+        asyncio.run(run())
+
+    def test_retry_after_is_positive(self, tmp_path):
+        import asyncio
+        async def run():
+            maker, engine = await self._session(tmp_path)
+            w = RateWindowStore()
+            async with maker() as s:
+                async with s.begin():
+                    await w.check(s, "a", 1, 60.0)
+                    ok, retry = await w.check(s, "a", 1, 60.0)
+                    assert not ok and 0 < retry <= 60.0
+            await engine.dispose()
+        asyncio.run(run())
+
+    def test_two_instances_share_one_budget(self, tmp_path):
+        import asyncio
+        async def run():
+            maker, engine = await self._session(tmp_path)
+            w1, w2 = RateWindowStore(), RateWindowStore()
+            async with maker() as s:
+                async with s.begin():
+                    ok, _ = await w1.check(s, "shared", 1, 60.0)
+                    assert ok
+                    ok, _ = await w2.check(s, "shared", 1, 60.0)
+                    assert not ok  # second worker sees the first's spend
+            await engine.dispose()
+        asyncio.run(run())
 
 
 class TestHumanAge:

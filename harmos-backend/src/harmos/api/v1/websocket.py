@@ -574,7 +574,7 @@ async def force_disconnect_client(client_id: str, tenant: dict = Depends(require
     try:
         await session.websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason="Administrative eviction")
     except Exception:
-        pass
+        logger.debug("eviction close() failed — socket already dead; disconnect proceeds")
 
     ws_manager.disconnect(client_id)
     logger.warning("[WS_EVICTION] Client '%s' evicted by '%s'", client_id, tenant["tenant_id"])

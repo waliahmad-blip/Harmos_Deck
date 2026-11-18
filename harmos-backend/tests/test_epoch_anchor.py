@@ -1841,7 +1841,7 @@ def test_no_module_builds_an_engine_outside_database() -> None:
 # three gates keep that true: the migration chain really builds, the verifier really
 # imports nothing from us, and every cited node id really resolves.
 
-_MIGRATION_HEAD = "0017_sha512_column_widening"
+_MIGRATION_HEAD = "0019_rate_windows"
 
 
 def test_fresh_migration_chain_builds_and_stamps_head(migrated_database: Path) -> None:

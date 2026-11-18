@@ -90,8 +90,25 @@ def _sha(payload: str) -> str:
     return hashlib.sha512(payload.encode("utf-8")).hexdigest()
 
 
+from harmos.services.custody_core import (
+    CustodyArithmeticError,
+    CustodyLockError,
+    append_ledger_v2,
+    from_minor,
+    genesis_tip,
+    ledger_v1_hash,
+    ledger_v2_hash,
+    lock_wallets,
+    minor_mul_bps,
+    to_minor,
+)
+
+
 def _settlement_fee(amount: float) -> float:
-    return round(max(SETTLEMENT_FEE_MIN, amount * SETTLEMENT_FEE_BPS / 10_000), 6)
+    """Fee in exact integer minor units, rendered back to the wire shape."""
+    minor = to_minor(amount)
+    fee_minor = max(to_minor(SETTLEMENT_FEE_MIN), minor_mul_bps(minor, SETTLEMENT_FEE_BPS))
+    return float(from_minor(fee_minor))
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -225,24 +242,12 @@ async def _ledger(
     db: AsyncSession, wallet: CustodyWallet, kind: str, amount: float,
     reference: Optional[str], note: str,
 ) -> CustodyLedgerEntry:
-    ts = _now()
-    prev = await _ledger_tip(db, wallet.wallet_id)
-    entry_hash = _sha(f"{prev}|{wallet.wallet_id}|{kind}|{round(amount, 6)}|{round(wallet.balance, 6)}|{ts}")
-    entry = CustodyLedgerEntry(
-        entry_id=_id("LED"),
-        wallet_id=wallet.wallet_id,
-        tenant_id=wallet.tenant_id,
-        ts=ts,
-        kind=kind,
-        amount=round(amount, 6),
-        balance_after=round(wallet.balance, 6),
-        reference=reference,
-        note=note[:256],
-        prev_entry_hash=prev,
-        entry_hash=entry_hash,
-    )
-    db.add(entry)
-    return entry
+    """v2 append via the custody core. Caller MUST hold the wallet lock."""
+    return await append_ledger_v2(
+        db, wallet, kind=kind,
+        amount_minor=to_minor(amount),
+        balance_minor=to_minor(wallet.balance),
+        reference=reference, note=note, ts=_now(), entry_id=_id("LED"))
 
 
 async def get_wallet(db: AsyncSession, tenant_id: str, wallet_id: str) -> Optional[CustodyWallet]:
@@ -346,13 +351,18 @@ async def close_wallet(db: AsyncSession, wallet: CustodyWallet) -> CustodyWallet
 
 
 async def fund_wallet(db: AsyncSession, wallet: CustodyWallet, amount: float, note: str) -> CustodyWallet:
-    _require_active(wallet)
-    if amount <= 0:
+    locked = (await lock_wallets(db, [wallet.wallet_id]))[wallet.wallet_id]
+    _require_active(locked)
+    amt = to_minor(amount)
+    if amt <= 0:
         raise ValueError("Funding amount must be positive")
-    wallet.balance += amount
-    await _ledger(db, wallet, "FUND", amount, None, note or "Treasury funding")
+    new_balance = to_minor(locked.balance) + amt
+    if new_balance > (1 << 63) - 1:
+        raise CustodyArithmeticError("balance overflows int64 minor units")
+    locked.balance = float(from_minor(new_balance))
+    await _ledger(db, locked, "FUND", amount, None, note or "Treasury funding")
     await db.flush()
-    return wallet
+    return locked
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -363,15 +373,17 @@ async def place_hold(
     db: AsyncSession, wallet: CustodyWallet, *, amount: float, reason: str,
     reference: Optional[str], expires_in_hours: Optional[float] = None,
 ) -> CustodyHold:
+    wallet = (await lock_wallets(db, [wallet.wallet_id]))[wallet.wallet_id]
     _require_active(wallet)
-    if amount <= 0:
+    amt = to_minor(amount)
+    if amt <= 0:
         raise ValueError("Hold amount must be positive")
-    if wallet.balance - wallet.held < amount:
+    if to_minor(wallet.balance) - to_minor(wallet.held) < amt:
         raise ValueError("Insufficient available balance for hold")
     expires_at = None
     if expires_in_hours and expires_in_hours > 0:
         expires_at = (datetime.now(timezone.utc) + timedelta(hours=expires_in_hours)).isoformat()
-    wallet.held += amount
+    wallet.held = float(from_minor(to_minor(wallet.held) + amt))
     hold = CustodyHold(
         hold_id=_id("HLD"), wallet_id=wallet.wallet_id, tenant_id=wallet.tenant_id,
         amount=amount, reason=reason, reference=reference, status="ACTIVE",
@@ -392,12 +404,16 @@ async def release_hold(db: AsyncSession, hold: CustodyHold) -> CustodyHold:
     """Release the full outstanding amount of a hold back to available."""
     if hold.status != "ACTIVE":
         raise ValueError(f"Hold {hold.hold_id} is {hold.status}")
-    q = select(CustodyWallet).where(CustodyWallet.wallet_id == hold.wallet_id)
-    wallet = (await db.execute(q)).scalars().first()
-    outstanding = hold.amount - hold.released_amount
-    if wallet and outstanding > 0:
-        wallet.held = max(0.0, wallet.held - outstanding)
-        await _ledger(db, wallet, "RELEASE", outstanding, hold.reference, f"Hold {hold.hold_id} released")
+    wallet = (await lock_wallets(db, [hold.wallet_id]))[hold.wallet_id]
+    outstanding = to_minor(hold.amount) - to_minor(hold.released_amount)
+    if outstanding > 0:
+        held_minor = to_minor(wallet.held)
+        if held_minor < outstanding:
+            raise CustodyArithmeticError(
+                "held balance underflows on release — accounting drift, refusing")
+        wallet.held = float(from_minor(held_minor - outstanding))
+        await _ledger(db, wallet, "RELEASE", float(from_minor(outstanding)),
+                      hold.reference, f"Hold {hold.hold_id} released")
     hold.released_amount = hold.amount
     hold.status = "RELEASED"
     hold.resolved_at = _now()
@@ -409,16 +425,19 @@ async def partial_release_hold(db: AsyncSession, hold: CustodyHold, amount: floa
     """Release part of a hold; the remainder stays reserved."""
     if hold.status != "ACTIVE":
         raise ValueError(f"Hold {hold.hold_id} is {hold.status}")
-    outstanding = hold.amount - hold.released_amount
-    if amount <= 0 or amount > outstanding:
-        raise ValueError(f"Partial release must be in (0, {outstanding:.6f}]")
-    q = select(CustodyWallet).where(CustodyWallet.wallet_id == hold.wallet_id)
-    wallet = (await db.execute(q)).scalars().first()
-    if wallet:
-        wallet.held = max(0.0, wallet.held - amount)
-        await _ledger(db, wallet, "RELEASE", amount, hold.reference, f"Partial release on hold {hold.hold_id}")
-    hold.released_amount += amount
-    if hold.released_amount >= hold.amount:
+    outstanding = to_minor(hold.amount) - to_minor(hold.released_amount)
+    amt = to_minor(amount)
+    if amt <= 0 or amt > outstanding:
+        raise ValueError(f"Partial release must be in (0, {from_minor(outstanding)}]")
+    wallet = (await lock_wallets(db, [hold.wallet_id]))[hold.wallet_id]
+    held_minor = to_minor(wallet.held)
+    if held_minor < amt:
+        raise CustodyArithmeticError(
+            "held balance underflows on partial release — accounting drift, refusing")
+    wallet.held = float(from_minor(held_minor - amt))
+    await _ledger(db, wallet, "RELEASE", amount, hold.reference, f"Partial release on hold {hold.hold_id}")
+    hold.released_amount = float(from_minor(to_minor(hold.released_amount) + amt))
+    if to_minor(hold.released_amount) >= to_minor(hold.amount):
         hold.status = "RELEASED"
         hold.resolved_at = _now()
     await db.flush()
@@ -435,8 +454,10 @@ async def extend_hold(db: AsyncSession, hold: CustodyHold, hours: float) -> Cust
     if hold.expires_at:
         try:
             base = max(base, datetime.fromisoformat(hold.expires_at))
-        except ValueError:
-            pass
+        except ValueError as exc:
+            raise ValueError(
+                f"hold {hold.hold_id} carries a corrupt expires_at — refusing extension"
+            ) from exc
     hold.expires_at = (base + timedelta(hours=hours)).isoformat()
     hold.extended_count += 1
     await db.flush()
@@ -522,39 +543,55 @@ async def get_settlement(
 async def execute_settlement(db: AsyncSession, batch: CustodySettlement) -> CustodySettlement:
     if batch.status != "QUEUED":
         raise ValueError(f"Settlement {batch.batch_id} is {batch.status}")
-    src = (await db.execute(select(CustodyWallet).where(CustodyWallet.wallet_id == batch.from_wallet))).scalars().first()
-    dst = (await db.execute(select(CustodyWallet).where(CustodyWallet.wallet_id == batch.to_wallet))).scalars().first()
-    if not src or not dst:
+    if batch.from_wallet == batch.to_wallet:
+        batch.status = "FAILED"
+        await db.flush()
+        raise ValueError("Settlement source and destination must differ")
+    try:
+        locked = await lock_wallets(db, [batch.from_wallet, batch.to_wallet])
+    except CustodyLockError:
         batch.status = "FAILED"
         await db.flush()
         raise ValueError("Settlement wallet missing")
+    src = locked[batch.from_wallet]
+    dst = locked[batch.to_wallet]
     if src.status != "ACTIVE" or dst.status != "ACTIVE":
         batch.status = "FAILED"
         await db.flush()
         raise ValueError("Wallet not ACTIVE")
 
-    total_out = batch.amount + batch.fee
+    amt = to_minor(batch.amount)
+    fee = to_minor(batch.fee)
+    total_out = amt + fee
     if batch.hold_id:
-        # Settle against an active hold: funds already reserved.
+        # Settle against an active hold: funds already reserved. The hold
+        # must COVER the full outflow — a small hold cannot settle a large
+        # batch (stage-7 audit fix).
         hold = (await db.execute(select(CustodyHold).where(CustodyHold.hold_id == batch.hold_id))).scalars().first()
         if not hold or hold.status != "ACTIVE" or hold.wallet_id != src.wallet_id:
             batch.status = "FAILED"
             await db.flush()
             raise ValueError("Hold not settleable")
-        src.held = max(0.0, src.held - hold.amount)
-        hold.status = "SETTLED"
-        hold.resolved_at = _now()
-        if src.balance < total_out:
+        hold_outstanding = to_minor(hold.amount) - to_minor(hold.released_amount)
+        if hold_outstanding < total_out:
+            batch.status = "FAILED"
+            await db.flush()
+            raise ValueError("Hold does not cover the settlement outflow")
+        if to_minor(src.balance) < total_out or to_minor(src.held) < total_out:
             batch.status = "FAILED"
             await db.flush()
             raise ValueError("Insufficient balance under hold")
-    elif src.balance - src.held < total_out:
+        src.held = float(from_minor(to_minor(src.held) - total_out))
+        hold.released_amount = float(from_minor(to_minor(hold.released_amount) + total_out))
+        hold.status = "SETTLED"
+        hold.resolved_at = _now()
+    elif to_minor(src.balance) - to_minor(src.held) < total_out:
         batch.status = "FAILED"
         await db.flush()
         raise ValueError("Insufficient available balance")
 
-    src.balance -= total_out
-    dst.balance += batch.amount
+    src.balance = float(from_minor(to_minor(src.balance) - total_out))
+    dst.balance = float(from_minor(to_minor(dst.balance) + amt))
     await _ledger(db, src, "SETTLE_OUT", batch.amount, batch.batch_id, f"→ {dst.label}")
     await _ledger(db, src, "FEE", batch.fee, batch.batch_id, f"Settlement fee ({SETTLEMENT_FEE_BPS} bps min {SETTLEMENT_FEE_MIN})")
     await _ledger(db, dst, "SETTLE_IN", batch.amount, batch.batch_id, f"← {src.label}")
@@ -601,7 +638,10 @@ async def batch_execute_settlements(
             failed.append({"batch_id": bid, "error": "not found"})
             continue
         try:
-            await execute_settlement(db, batch)
+            # Savepoint per batch: a failed batch rolls back its own partial
+            # writes and cannot leak state into the next batch.
+            async with db.begin_nested():
+                await execute_settlement(db, batch)
             executed.append(bid)
         except Exception as exc:
             failed.append({"batch_id": bid, "error": str(exc)})
@@ -681,34 +721,55 @@ async def audit_wallet(db: AsyncSession, wallet: CustodyWallet) -> Dict[str, Any
     )
     entries = list((await db.execute(q)).scalars().all())
     issues: List[Dict[str, str]] = []
-    expected_prev = _sha(f"harmos:custody:genesis:{wallet.wallet_id}")
-    signed_total = 0.0
-    debits = {"SETTLE_OUT", "FEE", "WITHDRAW"}
+    chain_issues = 0
+    expected_prev = genesis_tip(wallet.wallet_id)
+    signed_total_minor = 0
+    legacy_count = 0
+    debits = {"SETTLE_OUT", "FEE", "WITHDRAW", "PAYOUT"}
     credits = {"FUND", "SETTLE_IN"}
     for e in entries:
-        recomputed = _sha(
-            f"{e.prev_entry_hash}|{e.wallet_id}|{e.kind}|{round(e.amount, 6)}|{round(e.balance_after, 6)}|{e.ts}"
-        )
+        version = getattr(e, "transcript_version", 1) or 1
+        if version >= 2:
+            if e.amount_minor is None or e.balance_minor is None:
+                issues.append({"entry_id": e.entry_id, "issue": "v2 row missing minor units"})
+                chain_issues += 1
+                continue
+            recomputed = ledger_v2_hash(
+                prev=e.prev_entry_hash, wallet_id=e.wallet_id, kind=e.kind,
+                amount_minor=e.amount_minor, balance_minor=e.balance_minor, ts=e.ts)
+            entry_minor = e.amount_minor
+        else:
+            legacy_count += 1
+            recomputed = ledger_v1_hash(
+                prev=e.prev_entry_hash, wallet_id=e.wallet_id, kind=e.kind,
+                amount=e.amount, balance_after=e.balance_after, ts=e.ts)
+            entry_minor = to_minor(e.amount)
         if e.prev_entry_hash != expected_prev:
             issues.append({"entry_id": e.entry_id, "issue": "hash link broken"})
+            chain_issues += 1
         if recomputed != e.entry_hash:
-            issues.append({"entry_id": e.entry_id, "issue": "entry hash mismatch"})
+            issues.append({"entry_id": e.entry_id,
+                           "issue": "entry hash mismatch"
+                                    + (" (LEGACY_FLOAT_TRANSCRIPT)" if version < 2 else "")})
+            chain_issues += 1
         if e.kind in credits:
-            signed_total += e.amount
+            signed_total_minor += entry_minor
         elif e.kind in debits:
-            signed_total -= e.amount
+            signed_total_minor -= entry_minor
         expected_prev = e.entry_hash
-    reconstructed = round(signed_total, 6)
-    balance_match = abs(reconstructed - round(wallet.balance, 6)) < 0.0001
+    reconstructed = float(from_minor(signed_total_minor))
+    balance_match = signed_total_minor == to_minor(wallet.balance)
     if entries and not balance_match:
-        issues.append({"entry_id": "wallet", "issue": f"balance mismatch: ledger {reconstructed} vs wallet {wallet.balance}"})
+        issues.append({"entry_id": "wallet",
+                       "issue": f"balance mismatch: ledger {reconstructed} vs wallet {wallet.balance}"})
     return {
         "wallet_id": wallet.wallet_id,
         "entries_checked": len(entries),
+        "legacy_float_transcript_entries": legacy_count,
         "reconstructed_balance": reconstructed,
-        "wallet_balance": round(wallet.balance, 6),
+        "wallet_balance": float(from_minor(to_minor(wallet.balance))),
         "balance_match": balance_match,
-        "chain_valid": not any(i["issue"] != "balance mismatch: ledger" for i in issues),
+        "chain_valid": chain_issues == 0,
         "issues": issues,
         "audit_valid": not issues,
         "custody_mode": CUSTODY_MODE,
@@ -798,22 +859,26 @@ async def process_due_payouts(db: AsyncSession, tenant_id: str) -> Dict[str, Any
     ran: List[str] = []
     paused: List[str] = []
     for payout in due:
-        wallet = (await db.execute(
-            select(CustodyWallet).where(CustodyWallet.wallet_id == payout.wallet_id)
-        )).scalars().first()
-        if not wallet or wallet.status != "ACTIVE" or wallet.balance - wallet.held < payout.amount:
+        try:
+            async with db.begin_nested():
+                wallet = (await lock_wallets(db, [payout.wallet_id]))[payout.wallet_id]
+                amt = to_minor(payout.amount)
+                if wallet.status != "ACTIVE" or to_minor(wallet.balance) - to_minor(wallet.held) < amt:
+                    payout.status = "PAUSED"
+                    paused.append(payout.payout_id)
+                    continue
+                wallet.balance = float(from_minor(to_minor(wallet.balance) - amt))
+                await _ledger(db, wallet, "PAYOUT", payout.amount, payout.payout_id,
+                              f"Payout run → {payout.destination}")
+                payout.runs_completed += 1
+                payout.last_run = now
+                payout.next_run = (
+                    datetime.now(timezone.utc) + timedelta(days=_INTERVAL_DAYS.get(payout.interval, 7))
+                ).isoformat()
+                ran.append(payout.payout_id)
+        except CustodyLockError:
             payout.status = "PAUSED"
             paused.append(payout.payout_id)
-            continue
-        wallet.balance -= payout.amount
-        await _ledger(db, wallet, "PAYOUT", payout.amount, payout.payout_id,
-                      f"Payout run → {payout.destination}")
-        payout.runs_completed += 1
-        payout.last_run = now
-        payout.next_run = (
-            datetime.now(timezone.utc) + timedelta(days=_INTERVAL_DAYS.get(payout.interval, 7))
-        ).isoformat()
-        ran.append(payout.payout_id)
     await db.flush()
     return {"ran": ran, "paused": paused, "ran_count": len(ran), "paused_count": len(paused), "rails": "SIMULATED"}
 
@@ -903,8 +968,10 @@ async def request_withdrawal(
     If the wallet policy does not require cosign, the request executes
     inline (status EXECUTED). Otherwise it waits in PENDING_COSIGN.
     """
+    wallet = (await lock_wallets(db, [wallet.wallet_id]))[wallet.wallet_id]
     _require_active(wallet)
-    if amount <= 0:
+    amt = to_minor(amount)
+    if amt <= 0:
         raise ValueError("Withdrawal amount must be positive")
     policy = await get_policy(db, wallet.wallet_id)
     if policy:
@@ -915,7 +982,7 @@ async def request_withdrawal(
             raise ValueError(
                 f"Daily cap {policy.daily_cap} would be exceeded (today: {todays:.6f}, requested: {amount})"
             )
-    if wallet.balance - wallet.held < amount:
+    if to_minor(wallet.balance) - to_minor(wallet.held) < amt:
         raise ValueError("Insufficient available balance")
     req = WithdrawalRequest(
         withdrawal_id=_id("WDR"), wallet_id=wallet.wallet_id, tenant_id=wallet.tenant_id,
@@ -930,7 +997,12 @@ async def request_withdrawal(
 
 
 async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: WithdrawalRequest) -> None:
-    wallet.balance -= req.amount
+    # Caller holds the wallet lock (request_withdrawal / approve_withdrawal).
+    amt = to_minor(req.amount)
+    bal = to_minor(wallet.balance)
+    if bal < amt:
+        raise CustodyArithmeticError("withdrawal underflows balance — refusing")
+    wallet.balance = float(from_minor(bal - amt))
     req.status = "EXECUTED"
     req.executed_at = _now()
     await _ledger(db, wallet, "WITHDRAW", req.amount, req.withdrawal_id,

@@ -20,7 +20,7 @@ Table inventory (24):
 """
 from __future__ import annotations
 
-from sqlalchemy import Boolean, Float, Integer, String, Text
+from sqlalchemy import BigInteger, Boolean, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from harmos.database import Base
@@ -218,6 +218,13 @@ class CustodyLedgerEntry(Base):
     note: Mapped[str] = mapped_column(String(256), default="")
     prev_entry_hash: Mapped[str] = mapped_column(String(128), default="")
     entry_hash: Mapped[str] = mapped_column(String(128), default="", index=True)
+    # Stage 7: exact-arithmetic columns. v2 rows carry int64 minor units
+    # (10^6 per HCR) and verify under the domain-tagged v2 transcript.
+    # Legacy rows (transcript_version=1) keep float-era verification,
+    # labelled LEGACY_FLOAT_TRANSCRIPT — never re-labelled as v2.
+    amount_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    balance_minor: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    transcript_version: Mapped[int] = mapped_column(Integer, default=1)
 
 
 class WithdrawalPolicy(Base):

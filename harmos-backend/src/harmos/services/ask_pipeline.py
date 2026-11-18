@@ -448,42 +448,13 @@ _RATE_LIMITS: Final[Dict[str, Tuple[int, int]]] = {
 }
 
 
-class _SlidingWindow:
-    """In-memory sliding window — same construction as the proxy plane's
-    limiter. Per-process; the systemd unit runs one process, and the
-    limits are abuse walls, not billing meters (billing rides on
-    receipts, which are exact).
-
-    >>> window = _SlidingWindow()
-    >>> window.check("bucket-demo", 2, 60.0)[0]
-    True
-    >>> window.check("bucket-demo", 2, 60.0)[0]
-    True
-    >>> window.check("bucket-demo", 2, 60.0)[0]
-    False
-    """
-
-    def __init__(self) -> None:
-        self._hits: Dict[str, List[float]] = {}
-
-    def check(self, bucket: str, limit: int, window_s: float
-              ) -> Tuple[bool, float]:
-        now = time.monotonic()
-        hits = [t for t in self._hits.get(bucket, [])
-                if now - t < window_s]
-        if len(hits) >= limit:
-            retry = window_s - (now - hits[0]) if hits else window_s
-            self._hits[bucket] = hits
-            return False, max(1.0, retry)
-        hits.append(now)
-        self._hits[bucket] = hits
-        return True, 0.0
+# Stage-7 (H-2/D99/C12): the in-process _SlidingWindow is DELETED.
+# One DB-backed store (harmos.lib.rate_window) serves ask, proxy and
+# polish — a cross-worker budget cannot live in process memory.
+from harmos.lib.rate_window import STORE as _rate_store
 
 
-_rate_window = _SlidingWindow()
-
-
-def check_rate_limit(auth: AskAuthContext) -> None:
+async def check_rate_limit(auth: AskAuthContext) -> None:
     """Raises RateLimitedError with a human retry line. Anonymous callers
     get the funnel limit; heralds and keys get theirs. The error names the
     class, never the exact budget — budgets are not an attacker's map.
@@ -494,7 +465,8 @@ def check_rate_limit(auth: AskAuthContext) -> None:
     cls = ("herald" if auth.herald_id else
            "key" if auth.key_id else "anon")
     limit, window = _RATE_LIMITS[cls]
-    ok, retry = _rate_window.check(auth.principal, limit, window)
+    ok, retry = await _rate_store.check_own_session(
+        f"ask:{auth.principal}", limit, window)
     if not ok:
         _refuse("rate-limited")
         raise RateLimitedError(
@@ -515,12 +487,13 @@ _SOFT_LIMITS: Final[Dict[str, Tuple[int, int]]] = {
 }
 
 
-def check_soft_limit(kind: str, principal: str) -> None:
-    """The lighter wall for feedback / telemetry / verify. Same sliding
-    window as the query budget, separate bucket namespace so a feedback
+async def check_soft_limit(kind: str, principal: str) -> None:
+    """The lighter wall for feedback / telemetry / verify. Same shared
+    store as the query budget, separate bucket namespace so a feedback
     burst never eats the caller's question allowance."""
     limit, window = _SOFT_LIMITS[kind]
-    ok, retry = _rate_window.check(f"{kind}:{principal}", limit, window)
+    ok, retry = await _rate_store.check_own_session(
+        f"ask:{kind}:{principal}", limit, window)
     if not ok:
         _refuse(f"rate-limited-{kind}")
         raise RateLimitedError(
@@ -2368,7 +2341,7 @@ class AskPipeline:
         """The full L0→L1 flow. See the module docstring for the exact
         stage order; each stage's failure mode is named at its gate."""
         started = time.perf_counter()
-        check_rate_limit(auth)
+        await check_rate_limit(auth)
 
         q = validate_question(question)
         guard = run_l0_guardrail(q)
@@ -2849,7 +2822,7 @@ async def record_feedback(query_id: str, kind: str, note: str,
     if not is_valid_feedback(kind):
         _refuse("feedback-kind")
         raise PolicyViolationError("unknown feedback kind", kind=kind)
-    check_soft_limit("feedback", auth.principal)
+    await check_soft_limit("feedback", auth.principal)
     async with _OwnedSession(db) as (s, _):
         verdict = (await s.execute(
             select(AskVerdictModel).where(
@@ -3009,7 +2982,7 @@ class CheckExistingMixin:
         privacy_mode: str = PrivacyMode.RETAIN,
     ) -> AskResult:
         started = time.perf_counter()
-        check_rate_limit(auth)
+        await check_rate_limit(auth)
 
         q = validate_question(question)
         a = (answer or "").strip()
