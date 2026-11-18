@@ -171,6 +171,7 @@
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
   {/key}
+  <DeckDock />
 {:else if page === "verify"}
   <!-- the public proof page — clean by design, even on a first visit -->
   {#await screen("verify")}
@@ -180,6 +181,7 @@
   {:catch err}
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
+  <DeckDock />
 {:else if !gate.unlocked && gate.phase === "splash"}
   <Splash />
 {:else if !gate.unlocked && gate.phase === "story"}

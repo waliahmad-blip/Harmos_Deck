@@ -622,7 +622,7 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 28px clamp(18px, 4vw, 72px) 72px;
+    padding: 28px clamp(24px, 4vw, 72px) 72px;
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -1627,7 +1627,7 @@
   /* ── mobile ──────────────────────────────────────────────────────── */
   @media (max-width: 640px) {
     .ask-home {
-      padding: 18px 12px 56px;
+      padding: 18px 12px 56px 24px;
       gap: 16px;
     }
 
