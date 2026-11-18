@@ -20,7 +20,7 @@ append-only hash-chained ledger where every balance mutation leaves an entry.
 
 LEDGER INTEGRITY:
   Every ledger entry carries prev_entry_hash → entry_hash, chained per
-  wallet: entry_hash = sha256(prev | wallet | kind | amount | balance_after
+  wallet: entry_hash = SHA-512(prev | wallet | kind | amount | balance_after
   | ts). The audit endpoint reconstructs a wallet's balance from genesis
   and re-verifies every link — the money story is tamper-evident.
 
@@ -660,7 +660,7 @@ async def export_ledger(
         "wallet_id": wallet_id,
         "entries": payload,
         "count": len(payload),
-        "integrity": {"manifest_sha256": manifest, "algorithm": "SHA-256 over canonical entry JSON"},
+        "integrity": {"manifest_sha512": manifest, "algorithm": "SHA-512 over canonical entry JSON"},
         "custody_mode": CUSTODY_MODE,
     }
 

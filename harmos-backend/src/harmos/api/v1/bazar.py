@@ -1044,7 +1044,7 @@ async def evidence_pack(
         "rulings": rulings,
         "deal_state": deal_row.get("state"),
         "verify_recipe": (
-            "leaf = sha256(prev_leaf_hash | seq | event_type | "
+            "leaf = SHA-512(prev_leaf_hash | seq | event_type | "
             "actor_herald_id | canonical_json(payload) | created_at). "
             "Start from prev=GENESIS, fold leaves in seq order, compare "
             "the final value with chain_head. Any mismatch names the "

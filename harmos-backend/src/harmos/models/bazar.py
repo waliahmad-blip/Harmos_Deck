@@ -367,7 +367,7 @@ class BazarHeraldModel(Base):
                                            default=lambda: new_herald_id())
     phone_e164: Mapped[str] = mapped_column(String(24), unique=True, index=True)
     # SHA-512 of phone for privacy-preserving lookups/joins without PII.
-    phone_sha256: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    phone_sha256: Mapped[str] = mapped_column(String(128), unique=True, index=True)
 
     # ── Public persona ──────────────────────────────────────────────────
     display_name: Mapped[str] = mapped_column(String(128))
@@ -465,7 +465,7 @@ class BazarOtpCodeModel(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     phone_e164: Mapped[str] = mapped_column(String(24), index=True)
-    code_sha256: Mapped[str] = mapped_column(String(64))  # SHA-512(code|salt)
+    code_sha256: Mapped[str] = mapped_column(String(128))  # SHA-512(code|salt)
     salt: Mapped[str] = mapped_column(String(32))
 
     # ── Delivery channel bookkeeping ────────────────────────────────────
@@ -611,7 +611,7 @@ class BazarListingModel(Base):
 
     # ── Sealing ─────────────────────────────────────────────────────────
     version: Mapped[int] = mapped_column(Integer, default=1)
-    manifest_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    manifest_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # SHA-512 over canonical(title, desc, price, currency, photo hashes, v)
 
     # ── State ───────────────────────────────────────────────────────────
@@ -681,7 +681,7 @@ class BazarListingPhotoModel(Base):
     realm_id: Mapped[str] = mapped_column(String(64), index=True)
 
     r2_key: Mapped[str] = mapped_column(String(256))
-    content_sha256: Mapped[str] = mapped_column(String(64), index=True)
+    content_sha256: Mapped[str] = mapped_column(String(128), index=True)
     byte_size: Mapped[int] = mapped_column(Integer, default=0)
     mime: Mapped[str] = mapped_column(String(64), default="image/jpeg")
     width: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
@@ -754,7 +754,7 @@ class BazarDealModel(Base):
     state: Mapped[str] = mapped_column(String(16), default=DealState.DRAFT, index=True)
 
     # ── Chain head (fast integrity check without full walk) ─────────────
-    chain_head: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    chain_head: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     chain_length: Mapped[int] = mapped_column(Integer, default=0)
 
     # ── Timeline (each field set by exactly one sealed event) ───────────
@@ -856,8 +856,8 @@ class BazarDealEventModel(Base):
     payload: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     # ── The seal ────────────────────────────────────────────────────────
-    prev_leaf_hash: Mapped[str] = mapped_column(String(64), default="")
-    leaf_hash: Mapped[str] = mapped_column(String(64), index=True)
+    prev_leaf_hash: Mapped[str] = mapped_column(String(128), default="")
+    leaf_hash: Mapped[str] = mapped_column(String(128), index=True)
 
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
 
@@ -906,8 +906,8 @@ class BazarDealMessageModel(Base):
     sender_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     body: Mapped[str] = mapped_column(Text)
-    body_sha256: Mapped[str] = mapped_column(String(64))
-    leaf_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    body_sha256: Mapped[str] = mapped_column(String(128))
+    leaf_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # The deal-chain leaf that sealed this message (event_type=message).
 
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
@@ -955,11 +955,11 @@ class BazarPaymentProofModel(Base):
     currency: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
 
     r2_key: Mapped[str] = mapped_column(String(256))
-    content_sha256: Mapped[str] = mapped_column(String(64), index=True)
+    content_sha256: Mapped[str] = mapped_column(String(128), index=True)
     masked_meta: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     # {"sender_hint": "A*** M***", "ref_last4": "8249", "tx_network": "TRC20"}
 
-    leaf_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    leaf_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     verified_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     # Verified = counterparty acknowledged the proof, not a payment rail
     # callback (Option A has none — honesty doctrine).
@@ -1068,14 +1068,14 @@ class BazarDigitalDeliveryModel(Base):
     # ── Payload identity (never the payload itself in the DB) ───────────
     payload_kind: Mapped[str] = mapped_column(String(16), default="file")  # file|link
     payload_r2_key: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
-    payload_sha256: Mapped[str] = mapped_column(String(64), index=True)
+    payload_sha256: Mapped[str] = mapped_column(String(128), index=True)
     payload_label: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     # e.g. "ui-kit-pro-v2.zip" — display name only, not the bytes.
     payload_bytes: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
 
     # ── Sealed lifecycle ────────────────────────────────────────────────
     delivered_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    delivered_leaf_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    delivered_leaf_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     first_accessed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     confirmed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     auto_completed: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -1203,7 +1203,7 @@ class BazarDisputeRulingModel(Base):
     # ── Ward votes (Tier-2) — each vote cites evidence leaf hashes ──────
     ward_votes: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     # [{"ward": "W3", "vote": "buyer_favored", "cites": ["a71c…", "…"]}]
-    transcript_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    transcript_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # SHA-512 of the sealed deliberation transcript (stored in R2).
 
     # ── Effects applied (auditable) ─────────────────────────────────────
@@ -1217,7 +1217,7 @@ class BazarDisputeRulingModel(Base):
     is_final: Mapped[bool] = mapped_column(Boolean, default=True)
 
     # ── The ruling's own seal ───────────────────────────────────────────
-    ruling_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ruling_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
 
@@ -1272,7 +1272,7 @@ class BazarVouchModel(Base):
     vouchee_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # sealed context
-    note_sha256: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    note_sha256: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     status: Mapped[str] = mapped_column(String(16), default=VouchStatus.STAKED, index=True)
     window_deals: Mapped[int] = mapped_column(Integer, default=3)
@@ -1452,8 +1452,8 @@ class BazarNotificationModel(Base):
     receipt: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
 
     # ── The herald-chain seal ───────────────────────────────────────────
-    prev_hash: Mapped[str] = mapped_column(String(64), default="")
-    content_hash: Mapped[str] = mapped_column(String(64), index=True)
+    prev_hash: Mapped[str] = mapped_column(String(128), default="")
+    content_hash: Mapped[str] = mapped_column(String(128), index=True)
 
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
     sent_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)

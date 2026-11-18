@@ -65,7 +65,7 @@ class HeraldApiKeyModel(Base):
     # ── The secret, digested ──────────────────────────────────────────
     # SHA-512 of the raw `hmk_…` key. Unique because collisions would be
     # a broken hash, not a design choice.
-    key_sha256: Mapped[str] = mapped_column(String(64), unique=True,
+    key_sha256: Mapped[str] = mapped_column(String(128), unique=True,
                                             index=True)
     # Display prefix — "hmk_ab12cd34" — so the herald can tell keys apart
     # without the secret ever being recoverable.
@@ -143,11 +143,11 @@ class ProxyReceiptModel(Base):
     # response). merkle_root — sha512(manifest_hash | response_hash |
     # prev_hash): the chain link. receipt_hash — sha512 over the full
     # sealed row content; the NEXT row's prev_hash points here.
-    manifest_hash: Mapped[str] = mapped_column(String(64))
-    response_hash: Mapped[str] = mapped_column(String(64))
-    merkle_root: Mapped[str] = mapped_column(String(64))
-    prev_hash: Mapped[str] = mapped_column(String(64), default="")
-    receipt_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    manifest_hash: Mapped[str] = mapped_column(String(128))
+    response_hash: Mapped[str] = mapped_column(String(128))
+    merkle_root: Mapped[str] = mapped_column(String(128))
+    prev_hash: Mapped[str] = mapped_column(String(128), default="")
+    receipt_hash: Mapped[str] = mapped_column(String(128), unique=True)
 
     # ── The signature (ExecutionReceipt via the gateway PQC signer) ───
     nonce: Mapped[str] = mapped_column(String(32))

@@ -34,7 +34,7 @@ class SynodTranscriptModel(Base):
     aegis_veto_engaged: Mapped[int] = mapped_column(default=0)
     transcript_json: Mapped[str] = mapped_column(Text)
     pqc_signature: Mapped[str] = mapped_column(Text)
-    merkle_leaf_hash: Mapped[str] = mapped_column(String(64))
+    merkle_leaf_hash: Mapped[str] = mapped_column(String(128))
 
 
 class ChronicleAuditEvent(Base):
@@ -48,8 +48,8 @@ class ChronicleAuditEvent(Base):
     actor: Mapped[str] = mapped_column(String(64))
     timestamp: Mapped[str] = mapped_column(String(40), index=True)
     payload_json: Mapped[str] = mapped_column(Text)
-    previous_leaf_hash: Mapped[str] = mapped_column(String(64))
-    leaf_hash: Mapped[str] = mapped_column(String(64), index=True)
+    previous_leaf_hash: Mapped[str] = mapped_column(String(128))
+    leaf_hash: Mapped[str] = mapped_column(String(128), index=True)
 
 
 class SystemFleetState(Base):

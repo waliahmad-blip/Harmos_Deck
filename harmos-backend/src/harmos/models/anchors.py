@@ -84,11 +84,11 @@ class EpochAnchorModel(Base):
     epoch_day: Mapped[int] = mapped_column(Integer, nullable=False)
 
     # ── What was anchored ─────────────────────────────────────────────
-    merkle_root: Mapped[str] = mapped_column(String(64), nullable=False)
+    merkle_root: Mapped[str] = mapped_column(String(128), nullable=False)
     # Domain-separation convention the root was computed under.
     root_domain: Mapped[str] = mapped_column(String(48), nullable=False)
     receipt_count: Mapped[int] = mapped_column(Integer, nullable=False)
-    leaf_set_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    leaf_set_digest: Mapped[str] = mapped_column(String(128), nullable=False)
 
     # ── Where it was submitted ────────────────────────────────────────
     # Stored exactly as the writer serialises it; not interpreted here.

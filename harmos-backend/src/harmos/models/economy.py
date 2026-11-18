@@ -65,7 +65,7 @@ class EvidencePacket(Base):
     kind: Mapped[str] = mapped_column(String(48))  # RECEIPT | LOG | ATTESTATION | TESTIMONY | METRIC
     content: Mapped[str] = mapped_column(Text)
     weight: Mapped[float] = mapped_column(Float, default=1.0)
-    evidence_hash: Mapped[str] = mapped_column(String(64))
+    evidence_hash: Mapped[str] = mapped_column(String(128))
     submitted_at: Mapped[str] = mapped_column(String(40))
     retracted: Mapped[bool] = mapped_column(Boolean, default=False)
 
@@ -83,9 +83,9 @@ class VerdictRecord(Base):
     reasoning: Mapped[str] = mapped_column(Text)
     claimant_weight: Mapped[float] = mapped_column(Float, default=0.0)
     respondent_weight: Mapped[float] = mapped_column(Float, default=0.0)
-    evidence_merkle: Mapped[str] = mapped_column(String(64))
-    prev_chain_hash: Mapped[str] = mapped_column(String(64))
-    chain_hash: Mapped[str] = mapped_column(String(64), index=True)
+    evidence_merkle: Mapped[str] = mapped_column(String(128))
+    prev_chain_hash: Mapped[str] = mapped_column(String(128))
+    chain_hash: Mapped[str] = mapped_column(String(128), index=True)
     zkml_status: Mapped[str] = mapped_column(String(32), default="API_PLACEHOLDER")
     appeal_of: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
@@ -216,8 +216,8 @@ class CustodyLedgerEntry(Base):
     balance_after: Mapped[float] = mapped_column(Float)
     reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
     note: Mapped[str] = mapped_column(String(256), default="")
-    prev_entry_hash: Mapped[str] = mapped_column(String(64), default="")
-    entry_hash: Mapped[str] = mapped_column(String(64), default="", index=True)
+    prev_entry_hash: Mapped[str] = mapped_column(String(128), default="")
+    entry_hash: Mapped[str] = mapped_column(String(128), default="", index=True)
 
 
 class WithdrawalPolicy(Base):

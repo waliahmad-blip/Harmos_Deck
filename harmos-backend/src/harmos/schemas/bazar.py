@@ -540,7 +540,7 @@ class PaymentProofIn(BaseModel):
     amount: Optional[float] = Field(default=None, gt=0)
     currency: Optional[str] = None
     r2_key: str = Field(..., max_length=256)
-    content_sha256: str = Field(..., min_length=64, max_length=64)
+    content_sha256: str = Field(..., min_length=128, max_length=128)
     masked_meta: Optional[Dict[str, str]] = None
     # {"sender_hint": "A*** M***", "ref_last4": "8249"} — client-masked,
     # server re-validates the masking shape before persisting.
@@ -605,7 +605,7 @@ class ShipmentOut(BaseModel):
 class DigitalDeliveryIn(BaseModel):
     """POST /v1/bazar/deals/{id}/deliver-digital — seller seals payload."""
     payload_kind: Literal["file", "link"]
-    payload_sha256: str = Field(..., min_length=64, max_length=64)
+    payload_sha256: str = Field(..., min_length=128, max_length=128)
     payload_r2_key: Optional[str] = Field(default=None, max_length=256)
     payload_label: Optional[str] = Field(default=None, max_length=200)
     payload_bytes: Optional[int] = Field(default=None, ge=0)

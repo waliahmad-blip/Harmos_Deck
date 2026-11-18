@@ -316,8 +316,8 @@ class AskQueryModel(Base):
 
     # ── The question ──────────────────────────────────────────────────
     question_text: Mapped[str] = mapped_column(Text, default="")
-    question_hash: Mapped[str] = mapped_column(String(64), index=True)
-    normalized_hash: Mapped[str] = mapped_column(String(64), index=True)
+    question_hash: Mapped[str] = mapped_column(String(128), index=True)
+    normalized_hash: Mapped[str] = mapped_column(String(128), index=True)
     lang: Mapped[str] = mapped_column(String(8), default="en")
 
     # ── Classification (written by the policy engine, never by callers) ──
@@ -327,7 +327,7 @@ class AskQueryModel(Base):
 
     # ── The served answer ─────────────────────────────────────────────
     answer_text: Mapped[str] = mapped_column(Text, default="")
-    answer_hash: Mapped[str] = mapped_column(String(64), default="")
+    answer_hash: Mapped[str] = mapped_column(String(128), default="")
     model_served: Mapped[str] = mapped_column(String(80), default="")
     provider: Mapped[str] = mapped_column(String(24), default="")
     models_compared: Mapped[Optional[list]] = mapped_column(JSON)
@@ -408,7 +408,7 @@ class AskClaimModel(Base):
     idx: Mapped[int] = mapped_column(Integer, default=0)  # order in answer
 
     text: Mapped[str] = mapped_column(Text, default="")
-    text_hash: Mapped[str] = mapped_column(String(64), default="")
+    text_hash: Mapped[str] = mapped_column(String(128), default="")
     claim_type: Mapped[str] = mapped_column(String(14), default=ClaimType.FACT)
     risk: Mapped[str] = mapped_column(String(12), default=AskRisk.LOW)
 
@@ -463,7 +463,7 @@ class AskEvidenceModel(Base):
     claim_id: Mapped[Optional[str]] = mapped_column(String(40), index=True)
 
     url: Mapped[str] = mapped_column(Text, default="")
-    url_hash: Mapped[str] = mapped_column(String(64), index=True, default="")
+    url_hash: Mapped[str] = mapped_column(String(128), index=True, default="")
     title: Mapped[str] = mapped_column(String(300), default="")
     publisher: Mapped[str] = mapped_column(String(120), default="")
 
@@ -472,7 +472,7 @@ class AskEvidenceModel(Base):
     authority_score: Mapped[float] = mapped_column(Float, default=0.0)
 
     snippet: Mapped[str] = mapped_column(Text, default="")       # ≤ 600 chars
-    snippet_hash: Mapped[str] = mapped_column(String(64), default="")
+    snippet_hash: Mapped[str] = mapped_column(String(128), default="")
 
     published_at: Mapped[Optional[float]] = mapped_column(Float)
     retrieved_at: Mapped[float] = mapped_column(Float, default=utc_now)
@@ -552,7 +552,7 @@ class AskVerdictModel(Base):
     # repair linkage (the corrected answer lives on the query row's card)
     repair_offered: Mapped[bool] = mapped_column(Boolean, default=False)
     repair_text: Mapped[str] = mapped_column(Text, default="")
-    repair_hash: Mapped[str] = mapped_column(String(64), default="")
+    repair_hash: Mapped[str] = mapped_column(String(128), default="")
 
     # escalation: high-risk domains always carry the professional line
     escalation_note: Mapped[str] = mapped_column(String(300), default="")
@@ -620,16 +620,16 @@ class AskReceiptModel(Base):
     query_id: Mapped[str] = mapped_column(String(40), index=True)
     herald_id: Mapped[Optional[str]] = mapped_column(String(24), index=True)
 
-    question_hash: Mapped[str] = mapped_column(String(64), default="")
-    answer_hash: Mapped[str] = mapped_column(String(64), default="")
-    evidence_root: Mapped[str] = mapped_column(String(64), default="")
+    question_hash: Mapped[str] = mapped_column(String(128), default="")
+    answer_hash: Mapped[str] = mapped_column(String(128), default="")
+    evidence_root: Mapped[str] = mapped_column(String(128), default="")
     verdict_state: Mapped[str] = mapped_column(String(12),
                                                default=VerdictState.UNKNOWN)
     level_served: Mapped[str] = mapped_column(String(4), default=VerifyLevel.L1)
 
-    merkle_root: Mapped[str] = mapped_column(String(64), default="")
-    prev_hash: Mapped[str] = mapped_column(String(64), default="")
-    receipt_hash: Mapped[str] = mapped_column(String(64), default="")
+    merkle_root: Mapped[str] = mapped_column(String(128), default="")
+    prev_hash: Mapped[str] = mapped_column(String(128), default="")
+    receipt_hash: Mapped[str] = mapped_column(String(128), default="")
 
     nonce: Mapped[str] = mapped_column(String(64), default="")
     signature: Mapped[str] = mapped_column(Text, default="")
@@ -703,7 +703,7 @@ class AskWatchModel(Base):
                                         index=True)
     check_interval_s: Mapped[int] = mapped_column(Integer, default=86400)
     last_checked_at: Mapped[Optional[float]] = mapped_column(Float)
-    last_evidence_root: Mapped[str] = mapped_column(String(64), default="")
+    last_evidence_root: Mapped[str] = mapped_column(String(128), default="")
     triggered_at: Mapped[Optional[float]] = mapped_column(Float)
     trigger_note: Mapped[str] = mapped_column(String(300), default="")
 
@@ -824,7 +824,7 @@ class AskQueryCacheModel(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     cache_id: Mapped[str] = mapped_column(String(40), unique=True,
                                           default=lambda: new_public_id("cch"))
-    normalized_hash: Mapped[str] = mapped_column(String(64), unique=True,
+    normalized_hash: Mapped[str] = mapped_column(String(128), unique=True,
                                                  index=True)
     domain: Mapped[str] = mapped_column(String(16), default=AskDomain.GENERAL,
                                         index=True)
@@ -833,7 +833,7 @@ class AskQueryCacheModel(Base):
 
     question_exemplar: Mapped[str] = mapped_column(Text, default="")
     answer_text: Mapped[str] = mapped_column(Text, default="")
-    answer_hash: Mapped[str] = mapped_column(String(64), default="")
+    answer_hash: Mapped[str] = mapped_column(String(128), default="")
 
     verdict_state: Mapped[str] = mapped_column(String(12),
                                                default=VerdictState.UNKNOWN)
@@ -844,7 +844,7 @@ class AskQueryCacheModel(Base):
     repair_text: Mapped[str] = mapped_column(Text, default="")
     escalation_note: Mapped[str] = mapped_column(String(300), default="")
 
-    evidence_root: Mapped[str] = mapped_column(String(64), default="")
+    evidence_root: Mapped[str] = mapped_column(String(128), default="")
     receipt_id: Mapped[str] = mapped_column(String(40), default="")
 
     ttl_s: Mapped[int] = mapped_column(Integer, default=604800)  # 7d default
