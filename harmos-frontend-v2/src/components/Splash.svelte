@@ -48,29 +48,14 @@
 
   const slogan = pickSlogan();
   const DURATION = 3000;
-  let progress = $state(0);
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let raf = 0;
 
   function advance(): void {
     if (gate.phase === "splash") gate.phase = "story";
   }
 
-  onMount(() => {
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / DURATION);
-      progress = p;
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    timer = setTimeout(advance, DURATION);
-  });
-
-  onDestroy(() => {
-    if (timer) clearTimeout(timer);
-    if (raf) cancelAnimationFrame(raf);
-  });
+  onMount(() => { timer = setTimeout(advance, DURATION); });
+  onDestroy(() => { if (timer) clearTimeout(timer); });
 
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Enter" || e.key === " " || e.key === "Escape") { e.preventDefault(); advance(); }
@@ -78,26 +63,21 @@
 </script>
 
 <div class="splash" role="button" tabindex="0" aria-label="Harmos — continue to boot" onclick={advance} onkeydown={onKey}>
-  <div class="splash-inner">
+  <div class="h-stage">
+    <div class="h-glow" aria-hidden="true"></div>
     <img class="splash-logo" src="/harmos-logo.png" alt="Harmos" />
-    <div class="splash-wordmark font-display">HARMOS <span>QUANTUM DECK</span></div>
-    <p class="splash-slogan mono">{slogan}</p>
-    <div class="splash-progress" aria-hidden="true"><i style="transform: scaleX({progress})"></i></div>
-    <span class="splash-hint mono">CLICK TO CONTINUE</span>
   </div>
+  <p class="splash-slogan mono">{slogan}</p>
 </div>
 
 <style>
-  .splash { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; background: rgb(var(--pal-000000)); cursor: pointer; }
-  .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px; text-align: center; animation: splash-rise 0.6s ease-out both; }
-  .splash-logo { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 0 24px rgb(var(--pal-7aa0d2) / 0.25)); }
-  .splash-wordmark { font-size: 22px; letter-spacing: 0.32em; font-weight: 600; color: rgb(var(--pal-e6edf4)); }
-  .splash-wordmark span { color: rgb(var(--pal-7aa0d2)); }
-  .splash-slogan { font-size: 12px; letter-spacing: 0.18em; line-height: 1.6; text-transform: uppercase; color: rgb(var(--pal-7aa0d2) / 0.85); max-width: 520px; min-height: 2.4em; }
-  .splash-progress { width: 220px; height: 2px; background: rgb(var(--pal-7aa0d2) / 0.15); border-radius: 1px; overflow: hidden; }
-  .splash-progress i { display: block; height: 100%; width: 100%; background: rgb(var(--pal-7aa0d2)); transform-origin: left center; }
-  .splash-hint { font-size: 8px; letter-spacing: 0.3em; color: rgb(var(--pal-7aa0d2) / 0.4); }
-  @keyframes splash-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { .splash-inner { animation: none; } }
-  @media (max-width: 560px) { .splash-logo { width: 96px; height: 96px; } .splash-wordmark { font-size: 16px; letter-spacing: 0.24em; } .splash-slogan { font-size: 10px; } }
+  .splash { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: rgb(var(--pal-000000)); cursor: pointer; overflow: hidden; }
+  .h-stage { position: relative; display: flex; align-items: center; justify-content: center; }
+  .h-glow { position: absolute; top: 50%; left: 50%; width: 520px; height: 520px; transform: translate(-50%, -50%); background: radial-gradient(circle, color-mix(in srgb, var(--intel) 50%, transparent) 0%, color-mix(in srgb, var(--intel) 18%, transparent) 38%, transparent 70%); pointer-events: none; z-index: 0; animation: h-glow-pulse 3s ease-in-out infinite; }
+  .splash-logo { position: relative; z-index: 1; width: clamp(180px, 32vw, 260px); height: auto; object-fit: contain; animation: h-breathe 3s ease-in-out infinite; }
+  .splash-slogan { position: relative; z-index: 1; font-size: 12px; letter-spacing: 0.2em; line-height: 1.6; text-transform: uppercase; color: color-mix(in srgb, var(--intel) 80%, white); max-width: 520px; min-height: 2.4em; text-align: center; opacity: 0.85; padding: 0 18px; }
+  @keyframes h-glow-pulse { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.08); } }
+  @keyframes h-breathe { 0%, 100% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--intel) 45%, transparent)); } 50% { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--intel) 75%, transparent)); } }
+  @media (prefers-reduced-motion: reduce) { .h-glow, .splash-logo { animation: none; } .h-glow { opacity: 0.7; } }
+  @media (max-width: 560px) { .h-glow { width: 340px; height: 340px; } .splash-slogan { font-size: 10px; } }
 </style>
