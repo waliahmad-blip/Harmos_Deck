@@ -73,11 +73,10 @@
 <style>
   .splash { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 30px; background: rgb(var(--pal-000000)); cursor: pointer; overflow: hidden; }
   .h-stage { position: relative; display: flex; align-items: center; justify-content: center; }
-  .h-glow { position: absolute; top: 50%; left: 50%; width: 520px; height: 520px; transform: translate(-50%, -50%); background: radial-gradient(circle, color-mix(in srgb, var(--intel) 50%, transparent) 0%, color-mix(in srgb, var(--intel) 18%, transparent) 38%, transparent 70%); pointer-events: none; z-index: 0; animation: h-glow-pulse 3s ease-in-out infinite; }
-  .splash-logo { position: relative; z-index: 1; width: clamp(180px, 32vw, 260px); height: auto; object-fit: contain; animation: h-breathe 3s ease-in-out infinite; }
-  .splash-slogan { position: relative; z-index: 1; font-size: 12px; letter-spacing: 0.2em; line-height: 1.6; text-transform: uppercase; color: color-mix(in srgb, var(--intel) 80%, white); max-width: 520px; min-height: 2.4em; text-align: center; opacity: 0.85; padding: 0 18px; }
-  @keyframes h-glow-pulse { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.08); } }
-  @keyframes h-breathe { 0%, 100% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--intel) 45%, transparent)); } 50% { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--intel) 75%, transparent)); } }
-  @media (prefers-reduced-motion: reduce) { .h-glow, .splash-logo { animation: none; } .h-glow { opacity: 0.7; } }
-  @media (max-width: 560px) { .h-glow { width: 340px; height: 340px; } .splash-slogan { font-size: 10px; } }
+  .h-glow { position: absolute; top: 50%; left: 50%; width: 180px; height: 180px; transform: translate(-50%, -50%); background: radial-gradient(circle, rgb(var(--pal-3080ff) / 0.22) 0%, rgb(var(--pal-3080ff) / 0.08) 42%, transparent 70%); pointer-events: none; z-index: 0; animation: h-glow-pulse 3.2s ease-in-out infinite; }
+  .splash-logo { position: relative; z-index: 1; width: clamp(180px, 32vw, 260px); height: auto; object-fit: contain; }
+  .splash-slogan { position: relative; z-index: 1; font-size: 12px; letter-spacing: 0.2em; line-height: 1.6; text-transform: uppercase; color: rgb(var(--pal-8cb4e6) / 0.85); max-width: 520px; min-height: 2.4em; text-align: center; padding: 0 18px; }
+  @keyframes h-glow-pulse { 0%, 100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 0.75; transform: translate(-50%, -50%) scale(1.04); } }
+  @media (prefers-reduced-motion: reduce) { .h-glow { animation: none; opacity: 0.6; } }
+  @media (max-width: 560px) { .h-glow { width: 150px; height: 150px; } .splash-slogan { font-size: 10px; } }
 </style>
