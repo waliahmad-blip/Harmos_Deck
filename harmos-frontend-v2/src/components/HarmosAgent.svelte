@@ -127,7 +127,9 @@
       const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/speak`, {
         method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text }),
       }));
-      const audio = new Audio(`data:audio/mpeg;base64,${String(data.audio_base64)}`);
+      const fmt = String(data.format ?? "mp3").toLowerCase();
+      const mime = fmt === "wav" ? "audio/wav" : fmt === "ogg" ? "audio/ogg" : fmt === "flac" ? "audio/flac" : fmt === "aac" ? "audio/aac" : fmt === "webm" ? "audio/webm" : "audio/mpeg";
+      const audio = new Audio(`data:${mime};base64,${String(data.audio_base64)}`);
       await new Promise<void>((resolve, reject) => {
         audio.oncanplaythrough = () => resolve();
         audio.onerror = () => reject(new Error("audio"));
