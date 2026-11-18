@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "scope": "src",
+  "rules": [
+    {
+      "id": "falcon",
+      "reason": "Forbidden non-final FALCON/FN-DSA label on a PQ-labelled surface",
+      "wave": "A-fake-purge"
+    },
+    {
+      "id": "simulated",
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "id": "anchored_positive",
+      "reason": "Positive anchor claim while anchored=false doctrine holds",
+      "wave": "A-fake-purge"
+    },
+    {
+      "id": "random_hex",
+      "reason": "Fabricated hex identifier/hash; must be computed from real input or removed",
+      "wave": "A-fake-purge"
+    },
+    {
+      "id": "hex_generator",
+      "reason": "Legacy fake hex generator in the fabricated Stamp flow",
+      "wave": "A-fake-purge"
+    },
+    {
+      "id": "evidence_badge_usage",
+      "reason": "EvidenceBadge usage must be reviewed and contract-bound",
+      "wave": "D-evidence-ui"
+    }
+  ],
+  "entries": [
+    {
+      "rule": "simulated",
+      "path": "src/app.css",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/components/SystemDeck.svelte",
+      "count": 3,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/api.ts",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/cockpit.svelte.ts",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/codex-ref.ts",
+      "count": 2,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "random_hex",
+      "path": "src/lib/feed.ts",
+      "count": 1,
+      "reason": "Fabricated hex identifier/hash; must be computed from real input or removed",
+      "wave": "A-fake-purge"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/live.svelte.ts",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/moduleStats.svelte.ts",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/lib/tutorial.svelte.ts",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/routes/Cockpit.svelte",
+      "count": 2,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/routes/CustodianModule.svelte",
+      "count": 6,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "simulated",
+      "path": "src/routes/HeraldModule.svelte",
+      "count": 1,
+      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
+      "wave": "B-launch-voice"
+    },
+    {
+      "rule": "falcon",
+      "path": "src/routes/StampModule.svelte",
+      "count": 4,
+      "reason": "Forbidden non-final FALCON/FN-DSA label on a PQ-labelled surface",
+      "wave": "A-fake-purge"
+    },
+    {
+      "rule": "anchored_positive",
+      "path": "src/routes/StampModule.svelte",
+      "count": 5,
+      "reason": "Positive anchor claim while anchored=false doctrine holds",
+      "wave": "A-fake-purge"
+    },
+    {
+      "rule": "hex_generator",
+      "path": "src/routes/StampModule.svelte",
+      "count": 1,
+      "reason": "Legacy fake hex generator in the fabricated Stamp flow",
+      "wave": "A-fake-purge"
+    },
+    {
+      "rule": "anchored_positive",
+      "path": "src/routes/VerdictModule.svelte",
+      "count": 2,
+      "reason": "Positive anchor claim while anchored=false doctrine holds",
+      "wave": "A-fake-purge"
+    },
+    {
+      "rule": "random_hex",
+      "path": "src/routes/VerdictModule.svelte",
+      "count": 3,
+      "reason": "Fabricated hex identifier/hash; must be computed from real input or removed",
+      "wave": "A-fake-purge"
+    }
+  ],
+  "totals": {
+    "falcon": 4,
+    "simulated": 20,
+    "anchored_positive": 7,
+    "random_hex": 4,
+    "hex_generator": 1,
+    "evidence_badge_usage": 0
+  }
+}
