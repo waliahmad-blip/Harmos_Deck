@@ -619,9 +619,10 @@
   .ask-home {
     position: relative;
     min-height: 100dvh;
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 28px 18px 72px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 28px clamp(18px, 4vw, 72px) 72px;
     display: flex;
     flex-direction: column;
     gap: 22px;
@@ -850,12 +851,10 @@
      The deck has shutters and radars; a prism is the instrument that
      shows a thing being SPLIT before it is judged. */
   .prism {
-    position: absolute;
-    top: -128px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: relative;
     width: 200px;
     height: 128px;
+    margin: 0 auto 6px;
     pointer-events: none;
     z-index: 0;
   }
