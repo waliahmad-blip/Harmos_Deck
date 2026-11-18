@@ -196,3 +196,17 @@ def load_from_env() -> None:
             + " — the gateway does not start without a signed revocation bundle")
     lists = load_bundle_file(path, genesis_public_key_hex=root)
     STORE.install(lists, genesis_public_key_hex=root, bundle_path=path)
+    import logging
+    import time as _time
+    log = logging.getLogger("harmos.lib.revocation_store")
+    now = int(_time.time())
+    for plane, lst in sorted(lists.items()):
+        days_left = (lst.expires_at - now) // 86400
+        log.info("revocation bundle loaded: plane=%s sequence=%d expires_in_days=%d",
+                 plane, lst.sequence, days_left)
+        if days_left <= 7:
+            log.warning(
+                "revocation bundle for plane %s expires in %d day(s) — re-issue with "
+                "scripts/issue_revocation_bundle.py --sequence %d --previous %s "
+                "BEFORE expiry or the gateway will refuse to start/verify",
+                plane, days_left, lst.sequence + 1, path)

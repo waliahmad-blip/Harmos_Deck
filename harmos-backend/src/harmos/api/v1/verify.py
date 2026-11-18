@@ -1729,7 +1729,16 @@ def describe_router() -> list[dict[str, Any]]:
             "evidence_labels": sorted(EVIDENCE_LABELS),
             "zero_knowledge": False,
             "anchored": False,
-        }
+        },
+        {
+            "method": "GET",
+            "path": "/v1/verify/revocation-list",
+            "summary": "Serve the signed revocation bundle (public evidence)",
+            "rate_limited": False,
+            "evidence_labels": ["MLDSA87"],
+            "zero_knowledge": False,
+            "anchored": False,
+        },
     ]
 
 
@@ -2251,21 +2260,31 @@ def _selftest_error_envelope_shape() -> SelfTestResult:
 
 
 def _selftest_router_declares_one_rate_limited_route() -> SelfTestResult:
-    """The router declares exactly one route, and it is rate limited."""
+    """The router declares exactly two routes; exactly one is rate limited.
+
+    POST /verify/conservation is the rate-limited submission surface.
+    GET /verify/revocation-list serves public signed evidence (safe method,
+    no state change) and must be declared with the MLDSA87 label. Any
+    third route, a missing route, or an unrate-limited POST fails here.
+    """
     described = describe_router()
+    by_key = {(e["method"], e["path"]): e for e in described}
+    post = by_key.get(("POST", "/v1/verify/conservation"))
+    get = by_key.get(("GET", "/v1/verify/revocation-list"))
     failure = (
-        _expect(len(described) == 1, f"expected 1 route, found {len(described)}")
-        or _expect(
-            described[0]["rate_limited"] is True, "the route is not rate limited"
-        )
-        or _expect(
-            described[0]["path"] == "/v1/verify/conservation", "unexpected route path"
-        )
+        _expect(len(described) == 2, f"expected 2 routes, found {len(described)}")
+        or _expect(post is not None, "conservation POST is not declared")
+        or _expect(get is not None, "revocation-list GET is not declared")
+        or _expect(post["rate_limited"] is True, "the POST route is not rate limited")
+        or _expect(get["rate_limited"] is False, "the GET evidence route must not claim rate limiting")
+        or _expect(get["evidence_labels"] == ["MLDSA87"], "GET evidence label must be MLDSA87")
+        or _expect(sum(1 for e in described if e["rate_limited"]) == 1,
+                   "exactly one route may be rate limited")
     )
     return SelfTestResult(
         "router_declares_one_rate_limited_route",
         not failure,
-        failure or "one rate-limited route is declared",
+        failure or "two routes declared; exactly the conservation POST is rate limited",
     )
 
 

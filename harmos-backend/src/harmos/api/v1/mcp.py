@@ -509,8 +509,9 @@ async def _tool_verify_receipt(arguments: Dict[str, Any]
     or both (ledger copy canonical, inline cross-checked).
 
     The verdict comes from conclave_service.verify_receipt_static — the
-    same ML-DSA-87 verification the /v1/receipts/verify endpoint runs,
-    executed fresh on this call. Ledger membership is reported
+    same ML-DSA-87 signature AND revocation-clearance verification the
+    /v1/receipts/verify endpoint runs, executed fresh on this call against
+    the startup-loaded signed revocation bundle. Ledger membership is reported
     SEPARATELY from signature validity: a beautifully signed forgery is
     still a forgery, and the answer must say so.
     """

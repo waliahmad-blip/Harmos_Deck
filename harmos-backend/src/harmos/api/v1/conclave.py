@@ -436,7 +436,13 @@ async def get_receipt(
 
 @router.post("/receipts/verify", response_model=VerifyReceiptResponse)
 async def verify_receipt(body: VerifyReceiptRequest):
-    """Verifies the post-quantum signature and integrity of an ExecutionReceipt."""
+    """Verifies the ML-DSA-87 signature AND revocation clearance of an ExecutionReceipt.
+
+    verified is the strict conjunction: a signature under a revoked key, or
+    with no fresh signed revocation list available, is refused with the
+    reason in revocation_reason. pqc_valid mirrors the conjunction; the
+    per-gate facts ride in details and the revocation_* fields.
+    """
     receipt_data = body.receipt
     # G3: signature and revocation are separate facts. pqc_valid reports the
     # cryptographic verification alone; verified is the strict conjunction.

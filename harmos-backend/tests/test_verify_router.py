@@ -875,16 +875,21 @@ def test_hostile_correlation_id_is_replaced(client: TestClient) -> None:
 
 
 def test_describe_router_declares_one_route() -> None:
-    """The router declares exactly one route, and it is rate limited."""
+    """The router declares exactly two routes; exactly the POST is rate limited."""
     described = verify.describe_router()
-    assert len(described) == 1, f"expected 1 route, found {len(described)}"
-    entry = described[0]
-    assert entry["method"] == "POST"
-    assert entry["path"] == ROUTE
+    assert len(described) == 2, f"expected 2 routes, found {len(described)}"
+    by_key = {(e["method"], e["path"]): e for e in described}
+    entry = by_key[("POST", ROUTE)]
     assert entry["rate_limited"] is True
     assert entry["zero_knowledge"] is False
     assert entry["anchored"] is False
     assert entry["evidence_labels"] == ["MLDSA87", "NONE"]
+    get = by_key[("GET", "/v1/verify/revocation-list")]
+    assert get["rate_limited"] is False
+    assert get["zero_knowledge"] is False
+    assert get["anchored"] is False
+    assert get["evidence_labels"] == ["MLDSA87"]
+    assert sum(1 for e in described if e["rate_limited"]) == 1
 
 
 def test_router_prefix_and_path() -> None:

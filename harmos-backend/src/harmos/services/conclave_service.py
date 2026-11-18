@@ -3392,6 +3392,11 @@ def batch_verify_receipts(receipts: List[Dict[str, Any]], *,
                           now: Any = None) -> Dict[str, Any]:
     """Verify a collection of serialized receipts and report the tally.
 
+    Each receipt faces the same strict gate as verify_receipt_static:
+    signature AND revocation. Without a revocation_list every receipt
+    fails the revocation check, so all_valid is False — an unchecked
+    batch never reports a pass.
+
     >>> batch_verify_receipts([])["all_valid"]
     True
     >>> report = batch_verify_receipts([{"receipt_id": "r1", "signature": "deadbeef", "public_key": "short"}])
