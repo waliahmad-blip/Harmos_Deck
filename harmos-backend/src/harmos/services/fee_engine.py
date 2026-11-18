@@ -219,7 +219,6 @@ ACTION_CREDITS: Dict[str, int] = {
     "slashing_execute": 10,
     "containment_actuate": 10,
     "pqc_benchmark": 5,
-    "zkml_proof_verify": 8,
     "state_channel_checkpoint": 4,
 }
 
@@ -241,7 +240,6 @@ ACTION_CATEGORIES: Dict[str, ActionCategory] = {
     "slashing_execute": ActionCategory.TRUST_INFRA,
     "containment_actuate": ActionCategory.TRUST_INFRA,
     "pqc_benchmark": ActionCategory.COMPUTE_INTENSIVE,
-    "zkml_proof_verify": ActionCategory.COMPUTE_INTENSIVE,
     "state_channel_checkpoint": ActionCategory.MACHINA_MARKET,
 }
 

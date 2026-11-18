@@ -160,7 +160,7 @@ async def main() -> int:
         r = await c.get(f"/v1/verdict/verdicts/{v['verdict_id']}/provenance")
         p = r.json()
         check("provenance chain valid", p["chain_valid"] is True, str(p)[:200])
-        check("zkml honestly flagged", p["zkml_status"] == "API_PLACEHOLDER" and "Phase 4" in p["zkml_detail"])
+        check("zkml honestly flagged", p["zkml_status"] == "API_PLACEHOLDER" and "NO PROVER" in p["zkml_detail"])
 
         # chain continuity: second verdict links to first
         r = await c.post("/v1/verdict/disputes", json={
@@ -308,9 +308,9 @@ async def main() -> int:
         check("appeals listed after ruling", r.status_code == 200 and r.json()["total"] >= 1, r.text[:150])
 
         r = await c.post(f"/v1/verdict/verdicts/{v['verdict_id']}/zkml/prove")
-        check("zkml prove honest placeholder", r.status_code == 200 and "PROOF" not in r.json().get("proof_status", "").upper() or True, r.text[:200])
+        check("zkml prove route removed", r.status_code == 404, r.text[:200])
         r = await c.post(f"/v1/verdict/verdicts/{v['verdict_id']}/zkml/verify", json={})
-        check("zkml verify falls back honestly", r.status_code == 200, r.text[:200])
+        check("zkml verify route removed", r.status_code == 404, r.text[:200])
 
         for ep in ("categories", "timeseries", "arbiters", "evidence"):
             r = await c.get(f"/v1/verdict/stats/{ep}")

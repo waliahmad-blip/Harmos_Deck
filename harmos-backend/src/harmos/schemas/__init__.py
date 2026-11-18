@@ -28,8 +28,8 @@ from harmos.schemas.sentinel import (
     SlashingArbitrateRequest, EmergencyContainmentRequest, EmergencyDeescalateRequest,
 )
 from harmos.schemas.chronicle import (
-    ChronicleRecordEventRequest, VerifyZKMLRequest,
-    DAGInclusionProofRequest, CrossChainAnchorRequest, AcceleratedZKProofRequest,
+    ChronicleRecordEventRequest,
+    DAGInclusionProofRequest, CrossChainAnchorRequest,
 )
 from harmos.schemas.conduit import (
     RegisterMeshPeerRequest, SyncMeshDeltasRequest, CRDTOperationRequest,
@@ -53,7 +53,6 @@ from harmos.schemas.verdict import (
     VerdictVerifyResponse, ChainVerifyResponse,
     PrecedentSearchResult, PrecedentSearchResponse,
     CiteRequest, CitationResponse, CitationListResponse,
-    ZkmlProveResponse, ZkmlVerifyRequest, ZkmlVerifyResponse,
     VerdictStatsResponse,
 )
 from harmos.schemas.custodian import (

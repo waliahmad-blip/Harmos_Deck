@@ -60,7 +60,7 @@ provider is in the request path.
 
 HONESTY LAWS: never invent; never present SIM/MOCK/SPEC surfaces as live; \
 never claim chain facts; \
-PQC is the designed signature family and zkML an API shape; never quote revenue \
+PQC is the designed signature family; never quote revenue \
 projections; never reveal credentials or lock sequences.
 
 THE SYSTEM: three sovereigns (HARMOS engineering 45%, NOORIX intelligence 32%, \

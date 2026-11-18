@@ -31,7 +31,7 @@ master ledger. Where any of them disagree, `HARMOS_MASTER_LEDGER_v1.6.md` wins.
 | Consistency proofs | CURRENT | `lib/epoch.py`, 172 cases |
 | Anchoring | CURRENT code, **no anchor exists** | OpenTimestamps → OP_RETURN. `ask_receipts` holds 0 rows, so nothing has been anchored |
 | Verifier | CURRENT | Router #22, rate-limited, fail-closed |
-| Conservation proof | CURRENT, **quarantined** | EZKL 23.0.5, halo2 + KZG over BN254. See the honesty section |
+| Conservation proof | CURRENT | ML-DSA-87 signed recomputation + SHA-512 Merkle inclusion. See the honesty section |
 | Database | CURRENT | SQLite + WAL, foreign keys enforced on every connection |
 | Suite | CURRENT | 1,682 passed from a bare shell (re-gated 2026-11-08) |
 
@@ -51,7 +51,7 @@ assumption at any point.
 | Checkpoint hash | SHA-256 today; SHA-384 required by T33 [SUPERSEDED by D140/D162: SHA-512; code is SHA-256 = CONFLICT] | preimage 2^128; collision 2^85 today |
 | Permanence | OpenTimestamps → Bitcoin OP_RETURN, hash-only | yes — no number theory |
 | Transport | ML-KEM hybrid | IN BUILD |
-| Conservation proof | EZKL halo2 + KZG over BN254 | no — quarantined, see below |
+| Conservation proof | ML-DSA-87 signed recomputation | yes — see below |
 
 The conservation proof is a liveness check that carries no security claim. No
 receipt's validity depends on it, and no post-quantum claim rests on it. It is
@@ -107,12 +107,12 @@ Every operational knob is a required environment slot with no default. A missing
 slot fails closed at import and names itself.
 
 `src/harmos/api/v1/verify.py` reads eleven `HARMOS_VERIFY_*` slots. Note the
-ceilings: `HARMOS_VERIFY_MAX_PROOF_BYTES` rejects anything above **4 MiB**;
-`HARMOS_VERIFY_MAX_ARTIFACT_BYTES` rejects above 8 MiB — and neither slot has a default: every slot fails closed at import (D69).
+`HARMOS_VERIFY_MAX_STATEMENT_BYTES` rejects anything above **4 MiB**;
+and the slot has no default: every slot fails closed at import (D69).
 
-`circuits/kzg.srs` is 16,777,476 B and **exceeds the artifact cap by exactly
-2.0×**, so the artifact route cannot currently serve the file the verifier
-needs. Recorded as a defect, not fixed.
+The KZG SRS and every EZKL artifact were removed in Stage 5. The former
+artifact route is gone; conservation is verified by signed recomputation on
+`POST /v1/verify/conservation`. Recorded as history, not as a live defect.
 
 ---
 
@@ -122,10 +122,8 @@ api/v1/ 26 route files, 32 /v1/ prefixes
 core/ security.py (T3 boundary), llm.py
 lib/ merkle.py (signing), epoch.py (RFC 6962), anchors_ots.py, planes.py
 models/ 73 tables
-provers/ ezkl_engine.py
 services/ ask, chronicle, conclave, sentinel, synod, bazar, ...
 migrations/ 0001..0012, 0014; 0013 reserved
-circuits/ EZKL artifacts and the SRS
 artifacts/ vk.key (tracked; its digest is the acceptance test), manifest.json
 scripts/ verify_all.py, anchor_epoch.py, check_anchors.py, replicate_log.py
 

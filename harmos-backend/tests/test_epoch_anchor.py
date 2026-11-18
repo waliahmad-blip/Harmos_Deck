@@ -1866,7 +1866,6 @@ def test_fresh_migration_chain_builds_and_stamps_head(migrated_database: Path) -
 def test_verifier_scripts_import_nothing_from_harmos() -> None:
     verifiers = [
         _BACKEND_ROOT / "scripts" / "verify_receipt_signature.py",
-        _BACKEND_ROOT / "scripts" / "verify_conservation_proof.py",
     ]
     leaked: list[str] = []
     for path in verifiers:
@@ -1890,7 +1889,7 @@ def test_verifier_scripts_import_nothing_from_harmos() -> None:
 
 
 _THREAT_DOCUMENT = _BACKEND_ROOT / "THREAT_MODEL.md"
-_THREAT_STATUSES = frozenset({"TESTED", "PARTIAL", "OPEN"})
+_THREAT_STATUSES = frozenset({"TESTED", "PARTIAL", "OPEN", "RETIRED"})
 
 
 def _threat_rows() -> list[list[str]]:
@@ -1937,6 +1936,10 @@ def test_threat_model_rows_cite_tests_that_exist() -> None:
         cited_tests = [cell for cell in cited_tests if cell and cell != "none"]
         if status == "TESTED" and not cited_tests:
             problems.append(f"{tid}: TESTED but cites no test")
+        # A RETIRED row names the control that used to exist. Its cited test
+        # was deleted with the subject, so resolving it would fail by design.
+        if status == "RETIRED":
+            continue
         for node in cited_tests:
             reason = _unresolved(node)
             if reason is not None:

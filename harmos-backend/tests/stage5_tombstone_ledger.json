@@ -1,0 +1,116 @@
+{
+  "_doc": "Stage 5 tombstone ledger. Exact-path, exact-count ratchet; see tests/test_stage5_tombstone_ratchet.py. Only tightens.",
+  "files": {
+    "README.md": {
+      "counts": {
+        "ezkl": 1,
+        "kzg": 1
+      },
+      "reason": "Line 113 records that the KZG SRS and every EZKL artifact were removed in Stage 5. Append-only record of the removal; no live claim.",
+      "wave": "HISTORY"
+    },
+    "THREAT_MODEL.md": {
+      "counts": {
+        "bn254": 1,
+        "poseidon": 1
+      },
+      "reason": "T29 records the retired hand-rolled BN254/Poseidon/R1CS tree from packages/crypto_core, deleted under ADR-2026-11-17. The row is the control that keeps it retired.",
+      "wave": "RETIRED_ROW"
+    },
+    "docs/WIRE_FORMAT.md": {
+      "counts": {
+        "bn254": 1,
+        "ezkl": 1,
+        "halo2": 1,
+        "kzg": 1
+      },
+      "reason": "Line 412 is the retired proof-system row: it states that ezkl-halo2-kzg-bn254 is refused. The row is the control, not a capability claim.",
+      "wave": "RETIRED_ROW"
+    },
+    "scripts/check_import_boundary.py": {
+      "counts": {
+        "bn254": 1,
+        "kzg": 1,
+        "poseidon": 1,
+        "zkml": 1
+      },
+      "reason": "Docstring line 11 describes what the deleted packages/crypto_core contained. It is the gate's own justification and must name the identifiers to forbid them.",
+      "wave": "HISTORY"
+    },
+    "scripts/ledger_amend_2026_11_04.py": {
+      "counts": {
+        "ezkl": 8,
+        "kzg": 1
+      },
+      "reason": "Append-only ledger amendment recording the artifact inventory measured on 2026-11-04. Editing it would rewrite history; allowlisted, never modified.",
+      "wave": "HISTORY"
+    },
+    "scripts/phase3_live_verify.py": {
+      "counts": {
+        "zkml": 5
+      },
+      "reason": "The live harness asserts the zkml routes return 404 and that zkml_status reports NO PROVER. It is the runtime control that the removal held.",
+      "wave": "CONTROL"
+    },
+    "scripts/verify_all.py": {
+      "counts": {
+        "bn254": 1,
+        "ezkl": 1,
+        "kzg": 1
+      },
+      "reason": "FORBIDDEN_ARTIFACTS names the removed paths so the tombstone gate can refuse their return, and the gate docstring records what it replaced.",
+      "wave": "CONTROL"
+    },
+    "src/harmos/api/v1/verdict.py": {
+      "counts": {
+        "zkml": 1
+      },
+      "reason": "The route docstring names zkml_status, a database column that stays until the Stage 8 widening migration. The field is live; the prover is not.",
+      "wave": "LIVE_FIELD"
+    },
+    "src/harmos/api/v1/verify.py": {
+      "counts": {
+        "bn254": 2,
+        "ezkl": 1
+      },
+      "reason": "The module docstring records that the former surface verified an EZKL proof over BN254 and states why that was not post-quantum. It is the honesty record for the replacement.",
+      "wave": "HISTORY"
+    },
+    "src/harmos/schemas/verdict.py": {
+      "counts": {
+        "zkml": 2
+      },
+      "reason": "zkml_status and zkml_detail are response fields backed by a live database column that stays until Stage 8.",
+      "wave": "LIVE_FIELD"
+    },
+    "src/harmos/services/verdict_service.py": {
+      "counts": {
+        "zkml": 2
+      },
+      "reason": "zkml_status is a live column and the honesty text states that no prover exists. Both remain until Stage 8 drops the column.",
+      "wave": "LIVE_FIELD"
+    },
+    "tests/test_stage5_tombstone_ratchet.py": {
+      "counts": {
+        "bn254": 5,
+        "ezkl": 5,
+        "groth16": 1,
+        "halo2": 1,
+        "kzg": 4,
+        "plonk": 1,
+        "poseidon": 1,
+        "zkml": 3
+      },
+      "reason": "The ratchet itself must name every retired identifier to forbid it. This is the control file.",
+      "wave": "CONTROL"
+    },
+    "tests/test_verify_router.py": {
+      "counts": {
+        "bn254": 1,
+        "ezkl": 1
+      },
+      "reason": "The module docstring records that the former file tested an EZKL/BN254 surface and why it was rewritten. It is the record of the replacement.",
+      "wave": "HISTORY"
+    }
+  }
+}

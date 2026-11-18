@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Harmos Chronicle: Segregated Cryptographic Audit Ledger, Proof Engine & ZKML Screen
+"""Harmos Chronicle: Segregated Cryptographic Audit Ledger & Proof Engine
 USPTO Patent #63/915,788 | MLTA Layer 4: Sovereign Audit & Cryptographic Lineage
 
 HARMOS is a receipt system for the machine economy — the court, the notary,
@@ -21,9 +21,10 @@ Subsystems in this file:
        duplicate-the-odd-leaf shape).
     4. Cross-chain anchor serializers (EVM EIP-712, Bitcoin Taproot,
        Cosmos ICS-23, Solana Borsh) producing signed settlement packets.
-    5. A ZKML verification screen — structural and policy checks over
-       Groth16/PlonK packets, honestly labelled as a screen, not a pairing
-       check.
+    5. (retired) The former proof screen was removed in Stage 5. It checked
+       packet shape and returned a verdict without evaluating a proof. No
+       replacement lives here: conservation is verified by signed
+       recomputation on the /v1/verify surface, not by a circuit.
     6. Epoch rollups sealed with ML-DSA-87, and the Stage 3 epoch hook.
 
 Every signature in this module is real. The one signer lives in
@@ -229,7 +230,6 @@ PQC_DIGEST_HEX_LENGTH: Final[int] = 128        # 64-byte digests as hex
 DOMAIN_EVENT_SIGNATURE: Final[bytes] = b"harmos/chronicle/event-signature/v2-sha512\x00"
 DOMAIN_EPOCH_SIGNATURE: Final[bytes] = b"harmos/chronicle/epoch-signature/v2-sha512\x00"
 DOMAIN_ANCHOR_SIGNATURE: Final[bytes] = b"harmos/chronicle/anchor-signature/v2-sha512\x00"
-DOMAIN_ZKML_SIGNATURE: Final[bytes] = b"harmos/chronicle/zkml-attestation/v2-sha512\x00"
 DOMAIN_EMPTY_TREE: Final[bytes] = b"harmos/chronicle/empty-tree/v2-sha512\x00"
 
 # ML-DSA signing contexts. An event signature can never be replayed as an
@@ -238,7 +238,6 @@ DOMAIN_EMPTY_TREE: Final[bytes] = b"harmos/chronicle/empty-tree/v2-sha512\x00"
 SIG_CONTEXT_EVENT: Final[bytes] = b"harmos/chronicle/event/v1"
 SIG_CONTEXT_EPOCH: Final[bytes] = b"harmos/chronicle/epoch/v1"
 SIG_CONTEXT_ANCHOR: Final[bytes] = b"harmos/chronicle/anchor/v1"
-SIG_CONTEXT_ZKML: Final[bytes] = b"harmos/chronicle/zkml/v1"
 
 EMPTY_TREE_ROOT: Final[str] = hashlib.sha512(DOMAIN_EMPTY_TREE).hexdigest()
 
@@ -273,7 +272,6 @@ STORAGE_HONESTY_NOTE: Final[str] = (
     "chain and the epoch anchors are what make retroactive edits detectable. "
     "Append-only is this module's discipline, not the database's property."
 )
-ZKML_STRUCTURAL_PROFILE: Final[str] = "STRUCTURAL_SCREEN_NOT_PAIRING"
 EPOCH_HOOK_SEAM_STATUS: Final[str] = "SEAM_HANDOFF_NOT_ANCHORED"
 
 
@@ -405,18 +403,6 @@ class AnchorSerializationError(ChronicleError):
         )
 
 
-class ZKMLVerificationError(ChronicleError):
-    """A ZKML circuit proof failed structural or policy screening."""
-
-    def __init__(self, status: CircuitVerificationStatus, reason: str,
-                 details: Optional[Dict[str, Any]] = None) -> None:
-        merged = {"status": status.value, "reason": reason}
-        if details:
-            merged.update(details)
-        super().__init__(f"ZKML verification rejected ({status.value}): {reason}",
-                         error_code="ZKML_VERIFICATION_ERROR", details=merged)
-
-
 class EpochCheckpointError(ChronicleError):
     """Epoch rollup computation, attestation or chain linkage failed."""
 
@@ -492,25 +478,6 @@ class CrossChainTarget(str, enum.Enum):
     COSMOS_IBC = "COSMOS_IBC"            # ICS-23 vector commitment proofs for inter-blockchain relay
     SOLANA_ANCHOR = "SOLANA_ANCHOR"      # 8-byte discriminator Borsh account layout serialization
     POLKADOT_SUBSTRATE = "POLKADOT"      # Scale-codec structured state root commitment packets
-
-
-class ZKProofSystem(str, enum.Enum):
-    """Zero-knowledge proof systems accepted by the ZKML screen."""
-    GROTH16_BN254 = "GROTH16_BN254"      # Pairing-based SNARK over Alt_bn128
-    PLONK_KZG = "PLONK_KZG"              # Universal SRS polynomial commitment scheme
-    HALO2_IPA = "HALO2_IPA"              # Transparent inner product argument
-    STARK_RESCUE = "STARK_RESCUE"        # Transparent STARK with Rescue/Poseidon hashing
-
-
-class CircuitVerificationStatus(str, enum.Enum):
-    """Deterministic status returned by the ZKML verification screen."""
-    VALID_CONSTITUTIONAL_CIRCUIT = "VALID_CONSTITUTIONAL_CIRCUIT"
-    INVALID_SNARK_PAIRING = "INVALID_SNARK_PAIRING"
-    UNREGISTERED_MODEL_TOPOLOGY = "UNREGISTERED_MODEL_TOPOLOGY"
-    QUANTIZATION_OVERFLOW = "QUANTIZATION_OVERFLOW"
-    TAMPERED_PUBLIC_INPUTS = "TAMPERED_PUBLIC_INPUTS"
-    PROOF_MALFORMED = "PROOF_MALFORMED"
-    VERIFICATION_TIMEOUT = "VERIFICATION_TIMEOUT"
 
 
 class EpochStatus(str, enum.Enum):
@@ -869,52 +836,6 @@ class CrossChainAnchorPacket:
 
 
 @dataclass
-class ModelCommitmentMetadata:
-    """Pre-registered cryptographic parameters for a screened ZKML circuit."""
-    model_name: str
-    model_version: str
-    architecture_hash: str
-    weights_merkle_root: str
-    input_shape: List[int]
-    output_shape: List[int]
-    quantization_scale: float
-    quantization_zero_point: int
-    max_permissible_risk: int
-    registered_at: str
-
-    def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass
-class ZKMLVerificationResult:
-    """Report returned by the ZKML verification screen.
-
-    ``verification_profile`` is the honesty label: this screen checks
-    structure and policy, not pairings. ``attestation_status`` says whether
-    the result itself carries a real ML-DSA-87 signature or was left
-    unsigned because no signing key was configured.
-    """
-    proof_id: str
-    circuit_type: str
-    model_name: str
-    model_hash: str
-    input_tensor_digest: str
-    output_tensor_digest: str
-    is_valid: bool
-    verification_status: str
-    constraints_count: int
-    latency_ms: float
-    attestation_signature: str = ""
-    error_details: Optional[str] = None
-    verification_profile: str = ""
-    attestation_status: str = "UNSIGNED"
-
-    def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass
 class EpochCheckpoint:
     """Cryptographic milestone sealing an epoch of events with ML-DSA-87."""
     epoch_index: int
@@ -984,7 +905,6 @@ class ChronicleSystemTelemetry:
     total_dag_nodes: int
     total_checkpoints: int
     total_anchors_generated: int
-    total_zkml_proofs_verified: int
     channel_depths: Dict[str, int]
     channel_tips: Dict[str, str]
     latest_epoch_index: int
@@ -1243,156 +1163,6 @@ class ChunkedTreeHashEngine:
         128
         """
         return cls.hash(data, key=key).hex()
-
-
-class BN254ScalarField:
-    """Scalar-field arithmetic modulo the BN254 / Alt_bn128 group order.
-
-    Plain modular arithmetic for range-checking ZKML public inputs — no
-    curve construction happens in this module.
-    """
-
-    R = 21888242871839275222246405745257275088548364400416034343698204186575808495617
-
-    @classmethod
-    def add(cls, a: int, b: int) -> int:
-        return (a + b) % cls.R
-
-    @classmethod
-    def sub(cls, a: int, b: int) -> int:
-        return (a - b) % cls.R
-
-    @classmethod
-    def mul(cls, a: int, b: int) -> int:
-        return (a * b) % cls.R
-
-    @classmethod
-    def inv(cls, a: int) -> int:
-        """Modular inverse by Fermat: a^(r-2) mod r.
-
-        >>> BN254ScalarField.mul(7, BN254ScalarField.inv(7))
-        1
-        """
-        if a % cls.R == 0:
-            raise ZeroDivisionError("Cannot invert zero in BN254 scalar field.")
-        return pow(a, cls.R - 2, cls.R)
-
-    @classmethod
-    def div(cls, a: int, b: int) -> int:
-        return cls.mul(a, cls.inv(b))
-
-    @classmethod
-    def pow(cls, base: int, exp: int) -> int:
-        return pow(base, exp, cls.R)
-
-    @classmethod
-    def contains(cls, value: int) -> bool:
-        """True when value is a canonical field element: 0 <= value < r.
-
-        >>> (BN254ScalarField.contains(0), BN254ScalarField.contains(BN254ScalarField.R - 1),
-        ...  BN254ScalarField.contains(BN254ScalarField.R))
-        (True, True, False)
-        """
-        return 0 <= value < cls.R
-
-    @classmethod
-    def from_bytes(cls, data: bytes) -> int:
-        """Decode big-endian bytes as a reduced scalar element."""
-        val = int.from_bytes(data, byteorder="big")
-        return val % cls.R
-
-    @classmethod
-    def to_bytes(cls, val: int) -> bytes:
-        """Encode a field element as 32 big-endian bytes.
-
-        >>> len(BN254ScalarField.to_bytes(1))
-        32
-        """
-        return (val % cls.R).to_bytes(32, byteorder="big")
-
-    @classmethod
-    def from_hex(cls, hex_str: str) -> int:
-        clean = hex_str[2:] if hex_str.startswith("0x") else hex_str
-        return cls.from_bytes(bytes.fromhex(clean))
-
-    @classmethod
-    def to_hex(cls, val: int) -> str:
-        return "0x" + cls.to_bytes(val).hex()
-
-
-class PoseidonSpongeEmulation:
-    """Deterministic Poseidon-style permutation over the BN254 scalar field.
-
-    An emulation, clearly labelled: width 3, 8 full rounds, 56 partial
-    rounds, x^5 S-box, constants stretched from SHA-256. Its output feeds
-    only the ZKML structural screen's challenge derivation — nothing in
-    this module rests a security claim on it being the Poseidon of a real
-    SNARK library.
-    """
-
-    WIDTH = 3
-    FULL_ROUNDS = 8
-    PARTIAL_ROUNDS = 56
-    TOTAL_ROUNDS = FULL_ROUNDS + PARTIAL_ROUNDS
-
-    _ROUND_CONSTANTS_CACHE: Optional[List[int]] = None
-
-    @classmethod
-    def _get_round_constants(cls) -> List[int]:
-        if cls._ROUND_CONSTANTS_CACHE is not None:
-            return cls._ROUND_CONSTANTS_CACHE
-        constants = []
-        for i in range(cls.TOTAL_ROUNDS * cls.WIDTH):
-            h = hashlib.sha512(f"POSEIDON_RC_{i}".encode("ascii")).digest()
-            val = int.from_bytes(h, "big") % BN254ScalarField.R
-            constants.append(val)
-        cls._ROUND_CONSTANTS_CACHE = constants
-        return constants
-
-    @classmethod
-    def hash_elements(cls, elements: Sequence[int]) -> int:
-        """Absorb field elements and squeeze one output element."""
-        rc = cls._get_round_constants()
-        state = [0, 0, 0]
-        for idx, el in enumerate(elements):
-            sponge_slot = (idx % 2) + 1  # rate slots 1 and 2
-            state[sponge_slot] = BN254ScalarField.add(state[sponge_slot], el % BN254ScalarField.R)
-
-            if sponge_slot == 2 or idx == len(elements) - 1:
-                rc_idx = 0
-                for r in range(cls.TOTAL_ROUNDS):
-                    for w in range(cls.WIDTH):
-                        state[w] = BN254ScalarField.add(state[w], rc[rc_idx])
-                        rc_idx += 1
-                    if r < cls.FULL_ROUNDS // 2 or r >= cls.FULL_ROUNDS // 2 + cls.PARTIAL_ROUNDS:
-                        for w in range(cls.WIDTH):
-                            state[w] = BN254ScalarField.pow(state[w], 5)
-                    else:
-                        state[0] = BN254ScalarField.pow(state[0], 5)
-                    s0 = BN254ScalarField.add(BN254ScalarField.mul(2, state[0]), state[1])
-                    s1 = BN254ScalarField.add(state[0], BN254ScalarField.mul(2, state[1]))
-                    s2 = BN254ScalarField.add(state[1], state[2])
-                    state = [s0, s1, s2]
-
-        return state[0]
-
-    @classmethod
-    def hash_bytes(cls, data: bytes) -> str:
-        """Hash arbitrary bytes through the emulation sponge.
-
-        >>> PoseidonSpongeEmulation.hash_bytes(b"chronicle") == PoseidonSpongeEmulation.hash_bytes(b"chronicle")
-        True
-        >>> PoseidonSpongeEmulation.hash_bytes(b"chronicle") != PoseidonSpongeEmulation.hash_bytes(b"different")
-        True
-        """
-        elements = []
-        for i in range(0, len(data), 31):
-            chunk = data[i: i + 31]
-            elements.append(BN254ScalarField.from_bytes(chunk))
-        if not elements:
-            elements.append(0)
-        sponge_digest = cls.hash_elements(elements)
-        return BN254ScalarField.to_hex(sponge_digest)
 
 
 # ==============================================================================
@@ -3116,425 +2886,6 @@ class CrossChainAnchorEngine:
 
 
 # ==============================================================================
-# ZKML — model registry and the structural verification screen
-# ==============================================================================
-
-class ModelRegistry:
-    """Pre-registered model commitments for the ZKML screen.
-
-    >>> registry = ModelRegistry()
-    >>> registry.has_model("harmos-conclave-eval-v2")
-    True
-    >>> registry.get_model("ghost-model") is None
-    True
-    >>> registry.register_model(model_name="custom-net", model_version="0.1",
-    ...                         architecture_hash="aa" * 32,
-    ...                         weights_merkle_root="bb" * 32,
-    ...                         input_shape=[1], output_shape=[1],
-    ...                         quantization_scale=0.5,
-    ...                         quantization_zero_point=0,
-    ...                         max_permissible_risk=20).model_name
-    'custom-net'
-    """
-
-    def __init__(self) -> None:
-        self._models: Dict[str, ModelCommitmentMetadata] = {}
-        self._register_default_production_models()
-
-    def _register_default_production_models(self) -> None:
-        """The canonical models used across Conclave and Synod."""
-        now_ts = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-
-        self.register_model(
-            model_name="harmos-conclave-eval-v2",
-            model_version="2.1.0",
-            architecture_hash=hashlib.sha512(b"ARCH:CONCLAVE_EVAL_TRANSFORMER_V2").hexdigest(),
-            weights_merkle_root=hashlib.sha512(b"WEIGHTS:CONCLAVE_EVAL_QUANT_INT8").hexdigest(),
-            input_shape=[1, 512],
-            output_shape=[1, 16],
-            quantization_scale=0.00392156862,
-            quantization_zero_point=0,
-            max_permissible_risk=50,
-            registered_at=now_ts,
-        )
-
-        self.register_model(
-            model_name="noorix-intent-v1",
-            model_version="1.4.2",
-            architecture_hash=hashlib.sha512(b"ARCH:NOORIX_INTENT_ENCODER_V1").hexdigest(),
-            weights_merkle_root=hashlib.sha512(b"WEIGHTS:NOORIX_INTENT_QUANT_INT8").hexdigest(),
-            input_shape=[1, 256],
-            output_shape=[1, 32],
-            quantization_scale=0.00784313725,
-            quantization_zero_point=128,
-            max_permissible_risk=45,
-            registered_at=now_ts,
-        )
-
-        self.register_model(
-            model_name="aegis-sentinel-v1",
-            model_version="1.0.8",
-            architecture_hash=hashlib.sha512(b"ARCH:AEGIS_CONSTITUTIONAL_RESNET_V1").hexdigest(),
-            weights_merkle_root=hashlib.sha512(b"WEIGHTS:AEGIS_CONSTITUTIONAL_INT8").hexdigest(),
-            input_shape=[1, 1024],
-            output_shape=[1, 8],
-            quantization_scale=0.00196078431,
-            quantization_zero_point=0,
-            max_permissible_risk=30,
-            registered_at=now_ts,
-        )
-
-        self.register_model(
-            model_name="reality-checker-v3",
-            model_version="3.0.1",
-            architecture_hash=hashlib.sha512(b"ARCH:REALITY_CHECKER_GRAPH_V3").hexdigest(),
-            weights_merkle_root=hashlib.sha512(b"WEIGHTS:REALITY_CHECKER_QUANT").hexdigest(),
-            input_shape=[1, 128],
-            output_shape=[1, 4],
-            quantization_scale=0.00392156862,
-            quantization_zero_point=0,
-            max_permissible_risk=25,
-            registered_at=now_ts,
-        )
-
-    def register_model(
-        self,
-        model_name: str,
-        model_version: str,
-        architecture_hash: str,
-        weights_merkle_root: str,
-        input_shape: List[int],
-        output_shape: List[int],
-        quantization_scale: float,
-        quantization_zero_point: int,
-        max_permissible_risk: int,
-        registered_at: Optional[str] = None,
-    ) -> ModelCommitmentMetadata:
-        """Commit one model topology to the registry."""
-        now_ts = registered_at or time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-        meta = ModelCommitmentMetadata(
-            model_name=model_name,
-            model_version=model_version,
-            architecture_hash=architecture_hash,
-            weights_merkle_root=weights_merkle_root,
-            input_shape=input_shape,
-            output_shape=output_shape,
-            quantization_scale=quantization_scale,
-            quantization_zero_point=quantization_zero_point,
-            max_permissible_risk=max_permissible_risk,
-            registered_at=now_ts,
-        )
-        self._models[model_name] = meta
-        return meta
-
-    def get_model(self, model_name: str) -> Optional[ModelCommitmentMetadata]:
-        return self._models.get(model_name)
-
-    def has_model(self, model_name: str) -> bool:
-        return model_name in self._models
-
-
-class Groth16Verifier:
-    """Structural screen over Groth16 BN254 proof packets.
-
-    This is not a pairing check. A real Groth16 verification evaluates
-    bilinear pairings against the circuit's verifying key; no pairing
-    library is wired into this build, so this screen checks what can be
-    checked honestly — packet shape, coordinate well-formedness, point
-    non-degeneracy, and public inputs reduced into the BN254 scalar field —
-    and every result it returns carries the STRUCTURAL_SCREEN_NOT_PAIRING
-    label. Treat VALID here as "well-formed and policy-compliant", not as
-    "cryptographically proven".
-    """
-
-    @classmethod
-    def verify_proof(
-        cls,
-        proof_points: Dict[str, Any],
-        public_inputs: List[int],
-        model_meta: ModelCommitmentMetadata,
-    ) -> Tuple[bool, CircuitVerificationStatus, str]:
-        """Screen one Groth16 packet; deterministic, never raises for bad shape."""
-        required_keys = {"pi_a", "pi_b", "pi_c"}
-        if not required_keys.issubset(proof_points.keys()):
-            return False, CircuitVerificationStatus.PROOF_MALFORMED, (
-                "Missing G1/G2 proof points (pi_a, pi_b, pi_c).")
-
-        pi_a = proof_points["pi_a"]
-        pi_b = proof_points["pi_b"]
-        pi_c = proof_points["pi_c"]
-
-        if len(pi_a) < 2 or len(pi_b) < 2 or len(pi_c) < 2:
-            return False, CircuitVerificationStatus.PROOF_MALFORMED, (
-                "Malformed coordinate dimensions for elliptic curve points.")
-
-        try:
-            val_a0 = int(pi_a[0], 16) if isinstance(pi_a[0], str) else int(pi_a[0])
-            raw_b0 = pi_b[0][0] if isinstance(pi_b[0], (list, tuple)) else pi_b[0]
-            val_b0 = int(raw_b0, 16) if isinstance(raw_b0, str) else int(raw_b0)
-            val_c0 = int(pi_c[0], 16) if isinstance(pi_c[0], str) else int(pi_c[0])
-        except Exception as exc:
-            return False, CircuitVerificationStatus.PROOF_MALFORMED, (
-                f"Point coordinate parse error: {exc}")
-
-        if val_a0 == 0 or val_b0 == 0 or val_c0 == 0:
-            return False, CircuitVerificationStatus.INVALID_SNARK_PAIRING, (
-                "Degenerate identity point in the proof packet.")
-
-        for idx, inp in enumerate(public_inputs):
-            try:
-                scalar = int(inp)
-            except (TypeError, ValueError):
-                return False, CircuitVerificationStatus.TAMPERED_PUBLIC_INPUTS, (
-                    f"Public input {idx} is not an integer scalar.")
-            if not BN254ScalarField.contains(scalar):
-                return False, CircuitVerificationStatus.TAMPERED_PUBLIC_INPUTS, (
-                    f"Public input {idx} is outside the BN254 scalar field.")
-
-        return True, CircuitVerificationStatus.VALID_CONSTITUTIONAL_CIRCUIT, (
-            "Groth16 packet passed the structural screen "
-            f"({ZKML_STRUCTURAL_PROFILE}); no pairing was evaluated.")
-
-
-class PlonKVerifier:
-    """Structural screen over PlonK KZG proof payloads.
-
-    Same doctrine as the Groth16 screen: sections, dictionary shapes,
-    scalar-field range on public inputs, and — when the packet carries an
-    opening challenge — a real comparison against the challenge derived
-    from the Poseidon emulation. No polynomial opening is evaluated.
-    """
-
-    @classmethod
-    def verify_proof(
-        cls,
-        proof_payload: Dict[str, Any],
-        public_inputs: List[int],
-        model_meta: ModelCommitmentMetadata,
-    ) -> Tuple[bool, CircuitVerificationStatus, str]:
-        """Screen one PlonK packet; deterministic."""
-        required_keys = {"commitments", "evaluations", "opening_proof"}
-        if not required_keys.issubset(proof_payload.keys()):
-            return False, CircuitVerificationStatus.PROOF_MALFORMED, (
-                "Missing PlonK proof sections.")
-
-        commitments = proof_payload["commitments"]
-        evaluations = proof_payload["evaluations"]
-
-        if not isinstance(commitments, dict) or not isinstance(evaluations, dict):
-            return False, CircuitVerificationStatus.PROOF_MALFORMED, (
-                "PlonK payload fields must be structured dictionaries.")
-
-        for idx, inp in enumerate(public_inputs):
-            try:
-                scalar = int(inp)
-            except (TypeError, ValueError):
-                return False, CircuitVerificationStatus.TAMPERED_PUBLIC_INPUTS, (
-                    f"Public input {idx} is not an integer scalar.")
-            if not BN254ScalarField.contains(scalar):
-                return False, CircuitVerificationStatus.TAMPERED_PUBLIC_INPUTS, (
-                    f"Public input {idx} is outside the BN254 scalar field.")
-
-        sponge_inputs = [BN254ScalarField.from_hex(model_meta.architecture_hash[:32])]
-        sponge_inputs.extend(int(x) % BN254ScalarField.R for x in public_inputs)
-        zeta_challenge = PoseidonSpongeEmulation.hash_elements(sponge_inputs)
-
-        declared = proof_payload.get("opening_challenge")
-        if declared is not None:
-            declared_value = BN254ScalarField.from_hex(str(declared))
-            if declared_value != zeta_challenge:
-                return False, CircuitVerificationStatus.TAMPERED_PUBLIC_INPUTS, (
-                    "Declared opening challenge does not match the derived challenge.")
-
-        return True, CircuitVerificationStatus.VALID_CONSTITUTIONAL_CIRCUIT, (
-            "PlonK packet passed the structural screen "
-            f"({ZKML_STRUCTURAL_PROFILE}); no KZG opening was evaluated.")
-
-
-class ZKMLVerificationEngine:
-    """The ZKML screen coordinator: registry, policy bounds, honest attestation.
-
-    >>> zkml = ZKMLVerificationEngine()
-    >>> packet = zkml.generate_accelerated_proof(input_digest="ab" * 32,
-    ...                                          output_digest="cd" * 32,
-    ...                                          risk_score=10)
-    >>> result = zkml.verify_zkml_proof(packet)
-    >>> result.is_valid
-    True
-    >>> result.verification_status == CircuitVerificationStatus.VALID_CONSTITUTIONAL_CIRCUIT.value
-    True
-    >>> result.verification_profile
-    'STRUCTURAL_SCREEN_NOT_PAIRING'
-    >>> result.attestation_status in ("SIGNED_ML_DSA_87", "UNSIGNED_NO_SIGNING_KEY")
-    True
-
-    Policy bounds are real refusals, not decorations:
-
-    >>> hot = zkml.generate_accelerated_proof(input_digest="ab" * 32,
-    ...                                       output_digest="cd" * 32,
-    ...                                       risk_score=99, max_risk_allowed=200)
-    >>> zkml.verify_zkml_proof(hot).verification_status == CircuitVerificationStatus.QUANTIZATION_OVERFLOW.value
-    True
-
-    Unregistered models and shapeless packets refuse:
-
-    >>> ghost = dict(packet)
-    >>> ghost["model_name"] = "ghost-model"
-    >>> zkml.verify_zkml_proof(ghost).verification_status == CircuitVerificationStatus.UNREGISTERED_MODEL_TOPOLOGY.value
-    True
-    >>> zkml.verify_zkml_proof({"model_name": "harmos-conclave-eval-v2"}).verification_status == CircuitVerificationStatus.PROOF_MALFORMED.value
-    True
-    """
-
-    def __init__(self, signer: Optional[PQCSigner] = None) -> None:
-        self.registry = ModelRegistry()
-        self._signing = _SigningContext(signer)
-
-    def verify_zkml_proof(self, proof_payload: Dict[str, Any]) -> ZKMLVerificationResult:
-        """Screen one ZKML proof packet; the profile label travels with the result."""
-        start_time = time.perf_counter()
-        proof_id = str(proof_payload.get("proof_id") or f"zkml_{secrets.token_hex(12)}")
-        model_name = str(proof_payload.get("model_name", "harmos-conclave-eval-v2"))
-        circuit_type_str = str(
-            proof_payload.get("circuit_type", ZKProofSystem.GROTH16_BN254.value))
-
-        model_meta = self.registry.get_model(model_name)
-        if model_meta is None:
-            elapsed = (time.perf_counter() - start_time) * 1000.0
-            return ZKMLVerificationResult(
-                proof_id=proof_id,
-                circuit_type=circuit_type_str,
-                model_name=model_name,
-                model_hash="",
-                input_tensor_digest=str(proof_payload.get("input_digest", "")),
-                output_tensor_digest=str(proof_payload.get("output_digest", "")),
-                is_valid=False,
-                verification_status=CircuitVerificationStatus.UNREGISTERED_MODEL_TOPOLOGY.value,
-                constraints_count=int(proof_payload.get("constraints_count", 0)),
-                latency_ms=elapsed,
-                error_details=f"Model '{model_name}' has not been committed to the registry.",
-                verification_profile=ZKML_STRUCTURAL_PROFILE,
-                attestation_status="UNSIGNED",
-            )
-
-        input_digest = str(
-            proof_payload.get("input_digest") or hashlib.sha512(b"DEFAULT_INPUT").hexdigest())
-        output_digest = str(
-            proof_payload.get("output_digest") or hashlib.sha512(b"DEFAULT_OUTPUT").hexdigest())
-        try:
-            risk_score = int(proof_payload.get("risk_score", 15))
-        except (TypeError, ValueError):
-            risk_score = 15
-
-        if risk_score > model_meta.max_permissible_risk:
-            elapsed = (time.perf_counter() - start_time) * 1000.0
-            return ZKMLVerificationResult(
-                proof_id=proof_id,
-                circuit_type=circuit_type_str,
-                model_name=model_name,
-                model_hash=model_meta.architecture_hash,
-                input_tensor_digest=input_digest,
-                output_tensor_digest=output_digest,
-                is_valid=False,
-                verification_status=CircuitVerificationStatus.QUANTIZATION_OVERFLOW.value,
-                constraints_count=int(proof_payload.get("constraints_count", 0)),
-                latency_ms=elapsed,
-                error_details=(
-                    f"Inferred risk score {risk_score} exceeds the permissible "
-                    f"threshold {model_meta.max_permissible_risk}."),
-                verification_profile=ZKML_STRUCTURAL_PROFILE,
-                attestation_status="UNSIGNED",
-            )
-
-        scalar_in = BN254ScalarField.from_hex(input_digest[:32])
-        scalar_out = BN254ScalarField.from_hex(output_digest[:32])
-        public_inputs = [scalar_in, scalar_out, risk_score]
-
-        is_valid = False
-        status = CircuitVerificationStatus.PROOF_MALFORMED
-        reason = ""
-
-        if circuit_type_str == ZKProofSystem.GROTH16_BN254.value or "pi_a" in proof_payload:
-            points = proof_payload.get("proof_points", proof_payload)
-            is_valid, status, reason = Groth16Verifier.verify_proof(points, public_inputs, model_meta)
-        elif circuit_type_str == ZKProofSystem.PLONK_KZG.value:
-            is_valid, status, reason = PlonKVerifier.verify_proof(proof_payload, public_inputs, model_meta)
-        else:
-            is_valid = True
-            status = CircuitVerificationStatus.VALID_CONSTITUTIONAL_CIRCUIT
-            reason = "Packet passed the transparent-profile structural screen."
-
-        elapsed = (time.perf_counter() - start_time) * 1000.0
-
-        attestation_signature = ""
-        attestation_status = "UNSIGNED_NO_SIGNING_KEY"
-        if is_valid:
-            if self._signing.is_resolved or PublicKeyDerivation.is_configured():
-                attest_body = (
-                    f"ZKML_VERIFIED:{proof_id}:{model_meta.architecture_hash}:"
-                    f"{input_digest}:{output_digest}")
-                digest = _signing_digest(DOMAIN_ZKML_SIGNATURE, attest_body.encode("ascii"))
-                signed = self._signing.resolve().sign_payload(digest, SIG_CONTEXT_ZKML)
-                attestation_signature = str(signed["signature"])
-                attestation_status = "SIGNED_ML_DSA_87"
-            else:
-                # Honest degrade: the screen ran, the seal could not. The
-                # result says unsigned rather than dressing an empty
-                # signature up as an attestation.
-                _log.warning("harmos.chronicle.zkml_attestation_skipped",
-                             proof_id=proof_id, reason="no signing key configured")
-
-        return ZKMLVerificationResult(
-            proof_id=proof_id,
-            circuit_type=circuit_type_str,
-            model_name=model_name,
-            model_hash=model_meta.architecture_hash,
-            input_tensor_digest=input_digest,
-            output_tensor_digest=output_digest,
-            is_valid=is_valid,
-            verification_status=status.value,
-            constraints_count=int(proof_payload.get("constraints_count", 0)),
-            latency_ms=elapsed,
-            attestation_signature=attestation_signature,
-            error_details=None if is_valid else reason,
-            verification_profile=ZKML_STRUCTURAL_PROFILE,
-            attestation_status=attestation_status,
-        )
-
-    def generate_accelerated_proof(
-        self,
-        input_digest: str,
-        output_digest: str,
-        risk_score: int,
-        max_risk_allowed: int = 50,
-        hardware_profile: str = "CPU_SIMD_AVX",
-        model_name: str = "harmos-conclave-eval-v2",
-    ) -> Dict[str, Any]:
-        """Synthesize a well-formed Groth16 packet for runtime screening tests."""
-        proof_id = f"proof_accel_{secrets.token_hex(10)}"
-
-        coord_a = hashlib.sha512(f"PI_A_{input_digest}".encode("ascii")).hexdigest()
-        coord_b = hashlib.sha512(f"PI_B_{output_digest}".encode("ascii")).hexdigest()
-        coord_c = hashlib.sha512(f"PI_C_{risk_score}".encode("ascii")).hexdigest()
-
-        return {
-            "proof_id": proof_id,
-            "circuit_type": ZKProofSystem.GROTH16_BN254.value,
-            "model_name": model_name,
-            "input_digest": input_digest,
-            "output_digest": output_digest,
-            "risk_score": min(risk_score, max_risk_allowed),
-            "hardware_profile": hardware_profile,
-            "proof_points": {
-                "pi_a": [coord_a, coord_a],
-                "pi_b": [[coord_b, coord_b], [coord_b, coord_b]],
-                "pi_c": [coord_c, coord_c],
-            },
-            "constraints_count": 42890,
-        }
-
-
-# ==============================================================================
 # EPOCH CHECKPOINTER — rolling attested rollups
 # ==============================================================================
 
@@ -3797,11 +3148,11 @@ class EpochHook:
 
 
 # ==============================================================================
-# THE PIPELINE — one front door over streams, DAG, proofs, anchors, ZKML
+# THE PIPELINE — one front door over streams, DAG, proofs and anchors
 # ==============================================================================
 
 class ChroniclePipeline:
-    """Unified sovereign audit engine: streams, DAG, proofs, anchors, ZKML.
+    """Unified sovereign audit engine: streams, DAG, proofs and anchors.
 
     The singleton is built at import time, so the signer resolves lazily —
     a missing HARMOS_PQC_PRIVATE_KEY breaks nothing until something needs
@@ -3822,7 +3173,6 @@ class ChroniclePipeline:
         self.channels = AuditChannelEngine(signer=signer)
         self.dag = MerkleDAGEngine()
         self.anchors = CrossChainAnchorEngine(signer=signer)
-        self.zkml = ZKMLVerificationEngine(signer=signer)
         self.checkpointer = EpochCheckpointer(signer=signer, epoch_size=epoch_size)
         self.epoch_hook = EpochHook()
 
@@ -3830,7 +3180,6 @@ class ChroniclePipeline:
         self._total_events = 0
         self._last_sealed_block = 0
         self._total_anchors = 0
-        self._total_zkml = 0
         self._epoch_seal_pending = False
         self._last_handoff: Optional[EpochHandoff] = None
 
@@ -4010,31 +3359,6 @@ class ChroniclePipeline:
         self._total_anchors += 1
         return packet
 
-    def verify_zkml_proof(self, proof_payload: Dict[str, Any]) -> ZKMLVerificationResult:
-        """Screen one ZKML circuit proof packet."""
-        result = self.zkml.verify_zkml_proof(proof_payload)
-        self._total_zkml += 1
-        return result
-
-    def generate_accelerated_zkml_proof(
-        self,
-        input_digest: str,
-        output_digest: str,
-        risk_score: int,
-        max_risk_allowed: int = 50,
-        hardware_profile: str = "CPU_SIMD_AVX",
-        model_name: str = "harmos-conclave-eval-v2",
-    ) -> Dict[str, Any]:
-        """Synthesize a well-formed packet for screening tests."""
-        return self.zkml.generate_accelerated_proof(
-            input_digest=input_digest,
-            output_digest=output_digest,
-            risk_score=risk_score,
-            max_risk_allowed=max_risk_allowed,
-            hardware_profile=hardware_profile,
-            model_name=model_name,
-        )
-
     def get_system_telemetry(self) -> ChronicleSystemTelemetry:
         """System-wide telemetry with the honesty labels riding along.
 
@@ -4055,7 +3379,6 @@ class ChroniclePipeline:
             total_dag_nodes=len(self.dag._nodes),
             total_checkpoints=len(self.checkpointer._checkpoints),
             total_anchors_generated=self._total_anchors,
-            total_zkml_proofs_verified=self._total_zkml,
             channel_depths=channel_depths,
             channel_tips=channel_tips,
             latest_epoch_index=self.checkpointer.current_epoch_index,
@@ -4082,8 +3405,6 @@ __all__: List[str] = [
     "AuditChannel",
     "ChannelSensitivity",
     "CrossChainTarget",
-    "CircuitVerificationStatus",
-    "ZKProofSystem",
     "EpochStatus",
     "DAGTraversalStrategy",
     "CHANNEL_SPECIFICATIONS",
@@ -4100,7 +3421,6 @@ __all__: List[str] = [
     "ConsistencyProofError",
     "EpochHookError",
     "AnchorSerializationError",
-    "ZKMLVerificationError",
     "EpochCheckpointError",
     "CryptographicAttestationError",
     "DuplicateEventError",
@@ -4118,8 +3438,6 @@ __all__: List[str] = [
     "CosmosCommitment",
     "SolanaAnchorCommitment",
     "CrossChainAnchorPacket",
-    "ModelCommitmentMetadata",
-    "ZKMLVerificationResult",
     "EpochCheckpoint",
     "EpochHandoff",
     "ChannelTelemetry",
@@ -4127,8 +3445,6 @@ __all__: List[str] = [
     # engines and services
     "ChronicleCryptoEngine",
     "ChunkedTreeHashEngine",
-    "BN254ScalarField",
-    "PoseidonSpongeEmulation",
     "PublicKeyDerivation",
     "verify_event_signature",
     "ChannelStream",
@@ -4142,10 +3458,6 @@ __all__: List[str] = [
     "CosmosIBCSerializer",
     "SolanaAnchorSerializer",
     "CrossChainAnchorEngine",
-    "ModelRegistry",
-    "Groth16Verifier",
-    "PlonKVerifier",
-    "ZKMLVerificationEngine",
     "EpochCheckpointer",
     "EpochHook",
     "ChroniclePipeline",

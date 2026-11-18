@@ -25,6 +25,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from datetime import date
@@ -54,7 +55,7 @@ GATE_ORDER: tuple[str, ...] = (
     "tokens",
     "boundary",
     "artifacts",
-    "manifest",
+    "conservation",
     "epoch",
     "suite",
 )
@@ -74,18 +75,39 @@ FORBIDDEN_LITERALS: tuple[str, ...] = (
 )
 FORBIDDEN_REGEX: re.Pattern[str] = re.compile(r"private_seed\s*=")
 
-PINNED_ARTIFACTS: tuple[tuple[str, str, int], ...] = (
-    (
-        "artifacts/vk.pub",
-        "6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0",
-        263_431,
-    ),
-    (
-        "circuits/kzg.srs",
-        "41509f380362a8d14401c5ae92073154922fe23e45459ce6f696f58607655db7",
-        16_777_476,
-    ),
+#: Artifacts removed in Stage 5. Each path MUST be absent. This replaced a
+#: pinned-digest tuple whose entries were deleted: gate_artifacts returned
+#: STATUS_SKIP for a missing file, so deleting the artifacts would have turned
+#: a passing gate into a skipped one and the suite would still have gone green.
+#: A tombstone cannot be skipped — absence is the pass condition, presence is
+#: the failure.
+FORBIDDEN_ARTIFACTS: tuple[str, ...] = (
+    "artifacts/vk.pub",
+    "artifacts/manifest.json",
+    "artifacts/proof.json",
+    "artifacts/proof_bad.json",
+    "circuits/kzg.srs",
+    "circuits/conservation.onnx",
+    "circuits/conservation.compiled",
+    "circuits/settings.json",
+    "circuits/witness.json",
+    "circuits/witness_bad.json",
+    "circuits/witness_balanced.json",
+    "circuits/witness_unbalanced.json",
 )
+
+#: Environment the conservation self-tests need. The verifier reads four
+#: HARMOS_VERIFY_* slots at import with no defaults and refuses to start
+#: without them — that refusal is the production control and it stays. The
+#: self-tests verify cryptography, not deployment configuration, so the gate
+#: supplies test-sized values rather than requiring production slots to be
+#: exported into the gate's own environment.
+SELFTEST_ENV: dict[str, str] = {
+    "HARMOS_VERIFY_RATE_LIMIT_CONSERVATION": "1000/minute",
+    "HARMOS_VERIFY_MAX_STATEMENT_BYTES": "1048576",
+    "HARMOS_VERIFY_CACHE_TTL_SECONDS": "60",
+    "HARMOS_VERIFY_CACHE_MAX_ENTRIES": "64",
+}
 
 # Known failures. Each entry is (reason, review_by ISO date). The policy below is:
 # - a test listed here MUST fail; if it passes, the excuse is stale and the suite fails
@@ -308,42 +330,8 @@ def scan_source_for_boundary(
     return hits
 
 
-def _parse_scale(value: Any) -> int | None:
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
-    if isinstance(value, str):
-        text = value.strip()
-        if text.lstrip("-").isdigit():
-            return int(text, 10)
-    return None
 
 
-def manifest_problems(data: dict[str, Any]) -> list[str]:
-    problems: list[str] = []
-    engine = data.get("engine")
-    if not isinstance(engine, str) or "ezkl 23.0.5" not in engine:
-        problems.append(f"engine {engine!r} does not contain 'ezkl 23.0.5'")
-    curve = data.get("curve")
-    if not isinstance(curve, str):
-        problems.append(f"curve {curve!r} is not a string")
-    else:
-        normalized = "".join(c for c in curve.lower() if c.isalnum())
-        if normalized != "bn254":
-            problems.append(f"curve {curve!r} is not BN254")
-    post_quantum = data.get("post_quantum")
-    if post_quantum is not False:
-        problems.append(
-            f"post_quantum must be false, found {post_quantum!r}; "
-            "a true here makes a false claim in a public artifact"
-        )
-    input_scale = _parse_scale(data.get("input_scale"))
-    if input_scale != 8:
-        problems.append(f"input_scale must be 8, found {data.get('input_scale')!r}")
-    return problems
 
 
 # -------------------------------------------------------------------------------------
@@ -460,69 +448,108 @@ def gate_boundary() -> GateResult:
                       f"parsed {len(files)} files, 0 packages imports")
 
 
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+
+
+def _forbidden_artifacts_present(root: Path) -> list[str]:
+    """Return the removed artifact paths that exist under ``root``.
+
+    Extracted so the self-test can plant a file in a scratch directory and prove
+    the detector fires, without touching the real tree.
+    """
+    return [relative for relative in FORBIDDEN_ARTIFACTS if (root / relative).exists()]
 
 
 def gate_artifacts() -> GateResult:
-    start = time.monotonic()
-    matched: list[str] = []
-    skipped: list[str] = []
-    failed: list[str] = []
-    for relative, expected_digest, expected_size in PINNED_ARTIFACTS:
-        path = BACKEND_ROOT / relative
-        if not path.is_file():
-            skipped.append(relative)
-            continue
-        try:
-            actual = sha256_file(path)
-        except OSError as error:
-            failed.append(f"{relative}: unreadable: {error}")
-            continue
-        if actual != expected_digest:
-            failed.append(
-                f"{relative}: digest mismatch, expected {expected_digest}, got {actual}"
-            )
-        else:
-            matched.append(relative)
-    elapsed = time.monotonic() - start
-    if failed:
-        return GateResult("artifacts", STATUS_FAIL, elapsed, "; ".join(failed))
-    if skipped:
-        detail = f"absent: {', '.join(skipped)}"
-        if matched:
-            detail += f"; matched: {', '.join(matched)}"
-        return GateResult("artifacts", STATUS_SKIP, elapsed, detail)
-    return GateResult("artifacts", STATUS_PASS, elapsed,
-                      f"{len(matched)} artifact(s) match pinned digests")
+    """Tombstone: every artifact removed in Stage 5 must stay removed.
 
-
-def gate_manifest() -> GateResult:
+    The former gate pinned SHA-256 digests of a verification key and an SRS and
+    returned STATUS_SKIP when either file was absent. Deleting the artifacts
+    would therefore have turned a passing gate into a skipped one, and the suite
+    treats SKIP as acceptable — a vacuous pass. Absence is now the pass
+    condition and presence is the failure, so this gate cannot be satisfied by
+    deleting its own subject.
+    """
     start = time.monotonic()
-    path = BACKEND_ROOT / "artifacts/manifest.json"
-    if not path.is_file():
-        return GateResult("manifest", STATUS_SKIP, time.monotonic() - start,
-                          "artifacts/manifest.json absent")
-    try:
-        data: Any = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        return GateResult("manifest", STATUS_FAIL, time.monotonic() - start,
-                          f"unreadable: {error}")
-    if not isinstance(data, dict):
-        return GateResult("manifest", STATUS_FAIL, time.monotonic() - start,
-                          "top level is not a JSON object")
-    problems = manifest_problems(data)
+    present = _forbidden_artifacts_present(BACKEND_ROOT)
     elapsed = time.monotonic() - start
-    if problems:
-        return GateResult("manifest", STATUS_FAIL, elapsed, "; ".join(problems))
+    if present:
+        return GateResult(
+            "artifacts", STATUS_FAIL, elapsed,
+            "removed artifact(s) reappeared: " + ", ".join(present),
+        )
     return GateResult(
-        "manifest", STATUS_PASS, elapsed,
-        f"engine={data.get('engine')!r}, curve={data.get('curve')!r}, "
-        f"post_quantum={data.get('post_quantum')!r}, input_scale={data.get('input_scale')!r}",
+        "artifacts", STATUS_PASS, elapsed,
+        f"{len(FORBIDDEN_ARTIFACTS)} removed artifact(s) confirmed absent",
+    )
+
+
+def _conservation_result(
+    returncode: int, stdout: str, stderr: str, elapsed: float
+) -> GateResult:
+    """Turn a self-test subprocess outcome into a gate result.
+
+    Extracted so the self-test can feed it a failing exit code and an empty
+    harness and prove both are refused, without spawning a process.
+    """
+    if returncode != 0:
+        tail = (stdout or stderr or "").strip().splitlines()
+        snippet = " | ".join(tail[-6:]) if tail else f"exit {returncode}"
+        return GateResult("conservation", STATUS_FAIL, elapsed, snippet)
+    passed = sum(
+        1 for line in (stdout or "").splitlines() if line.startswith("PASS ")
+    )
+    if passed == 0:
+        return GateResult(
+            "conservation", STATUS_FAIL, elapsed,
+            "self-tests produced no PASS lines; the harness proved nothing",
+        )
+    return GateResult(
+        "conservation", STATUS_PASS, elapsed,
+        f"{passed} known-answer self-test(s) passed",
+    )
+
+
+def gate_conservation(env: dict[str, str], timeout: float) -> GateResult:
+    """Run the conservation verifier's known-answer self-tests.
+
+    This replaced a gate that read artifacts/manifest.json and asserted an EZKL
+    engine, a BN254 curve and post_quantum=false. The manifest is gone, so that
+    gate could only SKIP — and SKIP is treated as acceptable, which made it a
+    vacuous pass. This gate runs the replacement surface's own self-tests, which
+    exercise real ML-DSA-87 signatures and real SHA-512 Merkle paths, and it
+    fails when any of them fails.
+    """
+    start = time.monotonic()
+    # The self-tests need their four slots; the gate supplies them so the
+    # gate does not depend on the caller's shell exporting production values.
+    child_env = dict(env)
+    child_env.update(SELFTEST_ENV)
+    command = [sys.executable, "-m", "harmos.api.v1.verify"]
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=str(BACKEND_ROOT),
+            env=child_env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        return GateResult(
+            "conservation", STATUS_TIMEOUT, time.monotonic() - start,
+            f"self-tests exceeded {timeout}s",
+        )
+    except OSError as error:
+        return GateResult(
+            "conservation", STATUS_FAIL, time.monotonic() - start,
+            f"could not run the self-tests: {error}",
+        )
+    return _conservation_result(
+        completed.returncode,
+        completed.stdout or "",
+        completed.stderr or "",
+        time.monotonic() - start,
     )
 
 
@@ -738,8 +765,8 @@ def run_gates(
             result = gate_boundary()
         elif name == "artifacts":
             result = gate_artifacts()
-        elif name == "manifest":
-            result = gate_manifest()
+        elif name == "conservation":
+            result = gate_conservation(env, args.timeout)
         elif name == "epoch":
             result = gate_epoch(env, args.timeout)
         elif name == "suite":
@@ -886,24 +913,28 @@ def run_self_test() -> int:
         print("FAIL  boundary detector did not fire on 'from packages...'")
         failures += 1
 
-    expected_digest = (
-        "6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0"
-    )
-    wrong_digest = "0" * 64
-    if wrong_digest != expected_digest:
-        print(
-            f"PASS  digest detector distinguishes "
-            f"{wrong_digest[:12]}... from {expected_digest[:12]}..."
-        )
+    with tempfile.TemporaryDirectory() as scratch:
+        planted = Path(scratch) / FORBIDDEN_ARTIFACTS[0]
+        planted.parent.mkdir(parents=True, exist_ok=True)
+        planted.write_bytes(b"planted")
+        found = _forbidden_artifacts_present(Path(scratch))
+    if found:
+        print(f"PASS  artifacts tombstone fired: {found[0]}")
     else:
-        print("FAIL  digest detector considered two different digests equal")
+        print("FAIL  artifacts tombstone did not fire on a planted artifact")
         failures += 1
 
-    manifest_issues = manifest_problems({"post_quantum": True})
-    if manifest_issues:
-        print(f"PASS  manifest detector fired: {manifest_issues[0]}")
+    failed_run = _conservation_result(1, "", "boom", 0.0)
+    empty_run = _conservation_result(0, "", "", 0.0)
+    good_run = _conservation_result(0, "PASS a: ok\nPASS b: ok\n", "", 0.0)
+    if (
+        failed_run.status == STATUS_FAIL
+        and empty_run.status == STATUS_FAIL
+        and good_run.status == STATUS_PASS
+    ):
+        print("PASS  conservation detector fires on failure and on an empty harness")
     else:
-        print("FAIL  manifest detector did not fire on post_quantum=true")
+        print("FAIL  conservation detector did not distinguish outcomes")
         failures += 1
 
     print("-----------------------")

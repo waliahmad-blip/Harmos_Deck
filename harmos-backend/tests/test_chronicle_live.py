@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Harmos Chronicle Live Deep Verification Test Suite
-USPTO Patent Application #63/915,788 | MLTA Layer 4 (Sovereign Audit Ledger & ZKML Engine)
+USPTO Patent Application #63/915,788 | MLTA Layer 4 (Sovereign Audit Ledger)
 Title: Immutable Cryptographic Flight Recorder, Multi-Parent Merkle-DAG,
-       Poseidon-BN254 ZKML Proof System, and Cross-Chain State Anchoring.
+       Cross-Chain State Anchoring. The former proof screen was removed in
 """
 import hashlib
 import json
@@ -24,13 +24,11 @@ from harmos.services.chronicle_service import (
     AuditChannel,
     AuditChannelEngine,
     AuditEventRecord,
-    BN254ScalarField,
     ChannelNotFoundError,
     ChannelSensitivity,
     ChannelTamperDetectedError,
     ChronicleCryptoEngine,
     ChroniclePipeline,
-    CircuitVerificationStatus,
     CrossChainAnchorEngine,
     CrossChainTarget,
     DAGCycleDetectedError,
@@ -38,16 +36,12 @@ from harmos.services.chronicle_service import (
     EpochCheckpointer,
     InclusionProofEngine,
     MerkleDAGEngine,
-    ModelRegistry,
-    PoseidonSpongeEmulation,
-    ZKMLVerificationEngine,
-    ZKProofSystem,
     chronicle_pipeline,
 )
 
 
 class TestChronicleLiveDeep(unittest.TestCase):
-    """Deep verification test suite for Harmos Chronicle Ledger and ZKML Engine."""
+    """Deep verification test suite for Harmos Chronicle Ledger."""
 
     @classmethod
     def setUpClass(cls):
@@ -261,26 +255,6 @@ class TestChronicleLiveDeep(unittest.TestCase):
         )
         self.assertEqual(len(sol_packet.rail_details["account_discriminator_hex"]), 16)
 
-    def test_10_zkml_groth16_and_plonk_verification(self):
-        """Verifies neural model registry, Groth16 bilinear pairing checks, and anti-drift quantization."""
-        zkml_engine = ZKMLVerificationEngine()
-
-        proof = zkml_engine.generate_accelerated_proof(
-            input_digest=hashlib.sha256(b"TENSOR_IN").hexdigest(),
-            output_digest=hashlib.sha256(b"TENSOR_OUT").hexdigest(),
-            risk_score=20,
-            max_risk_allowed=50,
-            hardware_profile="CPU_SIMD_AVX",
-        )
-        res = zkml_engine.verify_zkml_proof(proof)
-        self.assertTrue(res.is_valid)
-        self.assertEqual(res.verification_status, CircuitVerificationStatus.VALID_CONSTITUTIONAL_CIRCUIT.value)
-        self.assertTrue(res.attestation_signature)
-
-        proof["risk_score"] = 85
-        res_overflow = zkml_engine.verify_zkml_proof(proof)
-        self.assertFalse(res_overflow.is_valid)
-        self.assertEqual(res_overflow.verification_status, CircuitVerificationStatus.QUANTIZATION_OVERFLOW.value)
 
 
     def test_11_epoch_rolling_checkpoint_and_pqc(self):
@@ -353,23 +327,6 @@ class TestChronicleLiveDeep(unittest.TestCase):
         self.assertEqual(events_resp.status_code, 200)
         self.assertGreaterEqual(events_resp.json()["events_count"], 1)
 
-    def test_14_rest_api_zkml_verify_and_accelerated_proof(self):
-        """Verify REST API ZKML proof generation and circuit verification endpoints."""
-        proof_payload = {
-            "input_digest": "0x" + "1" * 64,
-            "output_digest": "0x" + "2" * 64,
-            "risk_score": 15,
-            "max_risk_allowed": 40,
-            "hardware_profile": "TPU_V5E",
-        }
-        acc_resp = self.client.post("/v1/zkml/accelerated-proof", json=proof_payload, headers=self.api_headers)
-        self.assertEqual(acc_resp.status_code, 200)
-        self.assertTrue(acc_resp.json()["success"])
-
-        proof_data = acc_resp.json()["accelerated_proof"]
-        verify_resp = self.client.post("/v1/chronicle/zkml/verify", json={"proof": proof_data}, headers=self.api_headers)
-        self.assertEqual(verify_resp.status_code, 200)
-        self.assertTrue(verify_resp.json()["is_valid"])
 
     def test_15_rest_api_dag_inclusion_proof_and_cross_chain_anchors(self):
         """Verify REST API Merkle-DAG topology, inclusion proofs, and cross-chain anchor commitments."""

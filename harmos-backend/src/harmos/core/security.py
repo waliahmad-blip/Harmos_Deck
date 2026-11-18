@@ -545,7 +545,6 @@ ROLE_PERMISSIONS: Dict[str, List[str]] = {
         "containment_override",
         "synod_deliberate",
         "audit_read",
-        "zkml_verify",
         "tool_execute",
         "billing_manage",
         "users_manage",
@@ -567,7 +566,6 @@ ROLE_PERMISSIONS: Dict[str, List[str]] = {
     ],
     "Compliance Auditor": [
         "audit_read",
-        "zkml_verify",
         "customs_manifest_read",
         "receipts_read",
         "transcripts_read",

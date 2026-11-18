@@ -45,11 +45,11 @@ Do not spend time rediscovering these. Every one is in the ledger with an ID.
 | ID | Defect | Severity |
 |---|---|---|
 | **F22** | The conservation proof is **not zero-knowledge**. `circuits/settings.json` sets `input_visibility` and `output_visibility` to `Public`. It is verifiable computation | HIGH — a claim defect, not a code defect |
-| **F24** | `check_mode: "UNSAFE"` relaxes EZKL's circuit checks and is recorded as accepted scope nowhere but T32 | HIGH |
-| **F25** | SHA-256 gives ~2^85.3 post-quantum **collision** resistance, not 2^128. Merkle soundness rests on collision. T33 requires SHA-384 for the checkpoint root [SUPERSEDED by D140/D162: SHA-512] | HIGH |
-| **T21** | The circuit checks `sum(amounts) - claimed_total == 0` over **two inputs at scale 2^8**. It does not cover fees. The three-flow model is IN BUILD | HIGH |
-| **D67 §5** | `circuits/kzg.srs` is 16,777,476 B and **exceeds `HARMOS_VERIFY_MAX_ARTIFACT_BYTES` (8,388,608) by exactly 2.0×**, so the artifact route cannot serve the file the verifier requires | HIGH |
-| **F38** | `KeyFingerprint` accepts only 16 lowercase hex, while an ML-DSA-87 public key hashes to 64. Two merkle self-tests fail on it. Proven pre-existing | MEDIUM |
+| **F24** | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. | CLOSED |
+| **F25** | SUPERSEDED by D140/D162 (SHA-512). RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. | CLOSED |
+| **T21** | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. No circuit exists. | CLOSED |
+| **D67 §5** | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. The SRS and the artifact route are gone. | CLOSED |
+| **F38** | WITHDRAWN 2026-11-18: 16 hex is by design — the first 16 characters of the SHA-512 fingerprint over the domain-tagged public key. The suite passes. The original finding misread the design as a defect. | CLOSED |
 | **T15** | Rate limiting and Merkle counters are per-process across four workers, so every configured limit is 4× and metrics split four ways | MEDIUM |
 | **T24** | OpenTimestamps is the only anchor family built. The RFC 3161 second anchor is authorised but sequenced after `v0.4.0-anchored` | MEDIUM |
 | **F37** | CLOSED. A second schema authority for `citadel_keys` named columns that did not exist. Deleted in `e8af43b` | closed |

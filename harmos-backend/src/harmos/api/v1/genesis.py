@@ -883,13 +883,6 @@ async def list_policy_templates() -> Dict[str, Any]:
                 "default_memory_mb": 16.0,
                 "tier": "MLTA_L2_COMPUTE",
             },
-            {
-                "template_id": "tpl_zkml_verifier",
-                "name": "ZKML Neural Network Inference Proof Guard",
-                "description": "Validates Halo2 / Groth16 cryptographic proof commitments",
-                "default_memory_mb": 64.0,
-                "tier": "MLTA_L3_FULL_SYNOD",
-            },
         ]
     }
 

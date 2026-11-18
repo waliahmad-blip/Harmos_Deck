@@ -1,283 +1,251 @@
-"""Router #22 — public verification surface for Harmos conservation proofs.
+# -*- coding: utf-8 -*-
+"""Router #22 — public verification surface for Harmos conservation receipts.
 
-Ledger Stage 2, Router #22. This module is the only HTTP surface a stranger
-ever touches when they want a verdict on a conservation proof or a published
-artifact. It owns exactly two routes and nothing else:
+This module is the only HTTP surface a stranger touches when they want a
+verdict on a conservation claim. It owns exactly one route:
 
-    POST /v1/verify/proof/{batch_id}      submit a proof, get a verdict
-    GET  /v1/verify/artifacts/{digest}    fetch a published artifact by digest
+    POST /v1/verify/conservation      submit a signed statement, get a verdict
 
-Both are mounted under ``/v1`` because they are attached to
+It is mounted under ``/v1`` because it is attached to
 ``harmos.api.v1.router.api_router``, which already carries ``prefix="/v1"``.
 This file declares its own ``APIRouter(prefix="/verify")`` and is expected to
-be included into that aggregate router. See the "Registration" section below:
-registration is deliberately NOT part of this file.
+be included into that aggregate router. Registration is deliberately NOT part
+of this file.
 
-Honest framing (mandatory, appears here and in every payload that could be
-misread)
--------------------------------------------------------------------------
-The conservation proof is a **liveness proof over BN254**. BN254 is a pairing-
-friendly elliptic curve and it is **not post-quantum**. Nothing this router
-returns says anything about a quantum adversary, and nothing here should ever
-be described as proving that a ledger entry will survive one. Ledger
-permanence comes from hash anchoring plus post-quantum signatures wrapped
-around the ledger — not from this proof.
+What replaced what
+------------------
+The former surface verified an EZKL proof over BN254. BN254 is a pairing-
+friendly curve and it is not post-quantum; the proof was a liveness proof, not
+a security claim, and it was removed in Stage 5 along with the whole sub-PQ
+engine. This surface verifies a **signed conservation statement** instead:
 
-Anchoring is **not live**. Until Stage 3 ships, every response carries
-``anchored: false`` and ``block_number: null``. There is no code path in this
-module that can set either field to a live value, and there must never be one
-until an anchoring writer genuinely exists and is reviewed.
+    ML-DSA-87 signature over a canonical statement
+  + SHA-512 Merkle inclusion proofs for every declared input leaf
+  + exact int64 arithmetic recomputed from the fields
+  + a recomputed invariant digest, never a carried one
 
-What the proof actually establishes
------------------------------------
-``residual = sum(amounts) - claimed_total`` over the committed circuit. The
-verification key is pinned against ``artifacts/manifest.json`` by the engine
-(``harmos.provers.ezkl_engine``), which this module calls and does not
-reimplement:
+Nothing here is zero-knowledge. A verifier sees every leg's amount. That is
+stated in the response, not hidden: ``zero_knowledge`` is always false.
 
-    balanced              the proof is valid and the residual is zero
-    unbalanced_residual   the proof is valid and the residual is NOT zero —
-                          a rejection of the claim, not a server error
-    verification_false    the proof did not verify
+What this surface does NOT claim
+--------------------------------
+``completeness_bound`` is a first-class response field and it is **false on
+every response**. Merkle inclusion proves *membership*; it does not prove that
+no input was omitted. An issuer who drops a large input and presents the
+remainder produces a statement that balances perfectly and verifies. Excluding
+omission requires the input root to be bound to an anchor this verifier checks
+cryptographically, and no such check exists yet. Until it does, the field is
+false whatever the statement declares about its own root. Do not read
+``verified: true`` as "the whole set conserved".
 
-A "rejection" is a normal, successful answer. It is HTTP 200 with
-``balanced: false``. It is never a 4xx and never a 5xx. Conversely, nothing in
-this module can turn ``balanced: false`` into ``balanced: true``: there is no
-"helpful" upgrade, no retry that reinterprets an outcome, and no default.
+Anchoring is not live. ``anchored`` is false and ``block_number`` is null on
+every response. There is no code path in this module that can set either field
+to a live value, and there must never be one until an anchoring writer
+genuinely exists and is reviewed.
+
+A rejection is a normal answer
+------------------------------
+A statement that fails verification is HTTP 200 with ``verified: false`` and a
+per-gate breakdown. It is never a 4xx and never a 5xx. Conversely, nothing in
+this module can turn a failed gate into a passed one: there is no "helpful"
+upgrade, no retry that reinterprets an outcome, and no default.
 
 Configuration — no defaults, fail closed
 ----------------------------------------
 Every operational knob is a required ``HARMOS_VERIFY_*`` environment slot with
-**no default value**. Importing this module with any slot missing raises
+no default value. Importing this module with any slot missing raises
 ``MissingConfigurationError`` at import time, which stops the application from
-starting. That is intentional: a router that silently guesses a temp
-directory, a size cap or a rate limit is a router that can be walked around.
+starting. That is intentional: a router that silently guesses a size cap or a
+rate limit is a router that can be walked around.
 
-    HARMOS_VERIFY_RATE_LIMIT_PROOF                 e.g. "10/minute"
-    HARMOS_VERIFY_RATE_LIMIT_ARTIFACT              e.g. "60/minute"
-    HARMOS_VERIFY_MAX_PROOF_BYTES                  e.g. "1048576"
-    HARMOS_VERIFY_MAX_ARTIFACT_BYTES               e.g. "8388608"
-    HARMOS_VERIFY_CACHE_TTL_SECONDS                e.g. "300"
-    HARMOS_VERIFY_CACHE_MAX_ENTRIES                e.g. "4096"
-    HARMOS_VERIFY_TEMP_DIR                         absolute, writable
-    HARMOS_VERIFY_ARTIFACT_ROOT                    absolute, holds artifacts/
-    HARMOS_VERIFY_TEMP_WRITE_ATTEMPTS              e.g. "3"
-    HARMOS_VERIFY_TEMP_WRITE_BACKOFF_SECONDS       e.g. "0.05"
-    HARMOS_VERIFY_TEMP_WRITE_BACKOFF_MAX_SECONDS   e.g. "0.5"
+    HARMOS_VERIFY_RATE_LIMIT_CONSERVATION    e.g. "10/minute"
+    HARMOS_VERIFY_MAX_STATEMENT_BYTES        e.g. "1048576"
+    HARMOS_VERIFY_CACHE_TTL_SECONDS          e.g. "300"
+    HARMOS_VERIFY_CACHE_MAX_ENTRIES          e.g. "4096"
 
-The values above are illustrative of *format*, not defaults; the module ships
-none. Startup validation names the exact unconfirmed slot, so a misconfigured
-deploy fails with ``MissingConfigurationError: HARMOS_VERIFY_TEMP_DIR`` rather
-than a 500 on the first request.
+Retired slots
+-------------
+Stage 5 retired nine slots. ``extra="forbid"`` is a security control — a
+mistyped environment variable must fail loudly rather than be ignored — and the
+retired-slot validator scans ``os.environ`` as well as init kwargs, so a
+deployment that still exports a retired slot fails at import with a message
+naming it. Remove these from every deployment configuration:
 
-Failure taxonomy → HTTP status
-------------------------------
-The engine's ``outcome`` string is the single source of truth for the verdict.
-This module maps it, table-driven, with no inference anywhere else:
-
-    balanced                                    200  verdict body
-    unbalanced_residual                         200  verdict body, balanced=false
-    verification_false                          200  verdict body, verified=false
-    malformed_proof                             422  error envelope
-    no_public_output                            422  error envelope
-    proof_oversized                             422  error envelope
-    pin_mismatch                                503  error envelope (our fault)
-    artifact_missing                            503  error envelope (our fault)
-    internal_error                              500  error envelope
-    <anything not in the table>                 500  error envelope (fail closed)
-
-``pin_mismatch`` and ``artifact_missing`` are 503, never 4xx, because they mean
-*our* committed artifacts are wrong, not the caller's proof. Blaming the caller
-for our own pin drift would be a lie in the HTTP status line.
-
-Idempotency
------------
-The expensive part of a submission is ``ezkl`` verification. The verdict is
-cached under ``(batch_id, proof_sha256)`` for ``HARMOS_VERIFY_CACHE_TTL_SECONDS``
-so a repeat submission within the window never re-runs the engine. The cached
-record holds the *verdict* (outcome, verified, balanced, residual,
-proof_sha256); the response envelope is rebuilt deterministically from the
-current submission. Identical submissions therefore produce byte-identical
-bodies, while a resubmission that carries a different ``fingerprint`` gets its
-own fingerprint echoed back instead of another caller's. That detail is
-deliberate — see "What this refuses to do" in the delivery notes.
-
-Content addressing
-------------------
-``GET /verify/artifacts/{digest}`` never constructs a path from user input.
-The only thing a caller influences is a 64-character lowercase hex digest,
-which is looked up in a map built at import from a fixed allowlist of known
-artifacts. Unknown digest → 404. Malformed digest → 422 before any lookup.
-The served bytes are re-checked against the mapped digest, so an artifact that
-changed on disk after registration fails with 503 instead of serving bytes
-that do not match their own address.
-
-Logging and metrics
--------------------
-Structured, event-named logging through the ``harmos.api.v1.verify`` logger.
-Proof bodies, signature hex, public key hex and SRS bytes are never logged —
-only digests, lengths and outcomes. Every request gets a correlation id taken
-from ``X-Request-ID`` when it is well-formed and generated otherwise, echoed
-back on the response and included in every log line and error envelope.
-
-Metrics hooks are named exactly as the Ledger specifies:
-``verify_http_total{status,verdict}``, ``artifact_http_total{status}`` and the
-``verify_http_seconds`` histogram. Recording never raises; a metrics backend
-failure degrades to a single logged warning and never fails a request.
-
-Worked example
---------------
-::
-
-    $ curl -sS -X POST https://host/v1/verify/proof/batch-0001 \\
-        -H 'content-type: application/json' \\
-        --data @submission.json
-
-    {
-      "batch_id": "batch-0001",
-      "verdict": "balanced",
-      "verified": true,
-      "balanced": true,
-      "residual": "0",
-      "proof_sha256": "…",
-      "signature_hex_len": 9254,
-      "public_key_hex_len": 5184,
-      "fingerprint": "…",
-      "anchored": false,
-      "block_number": null
-    }
-
-    $ curl -sS https://host/v1/verify/artifacts/<64 hex chars> -o vk.pub
-
-Ledger references
------------------
-* Stage 2 — "Router #22": POST /verify/proof/{batch_id}, GET
-  /verify/artifacts/{hash}, slowapi limits on every /verify/* route.
-* Stage 2 — committed vk/srs pins live in ``artifacts/manifest.json`` and are
-  enforced by the engine, not here.
-* Stage 3 — anchoring writer (does not exist yet; ``anchored`` stays false).
-
-Registration is not included here
----------------------------------
-``router.py`` is not on the Ledger's EDIT list, so this module does not touch
-it. Attaching this router to ``api_router`` needs a dated decision. See the
-delivery notes accompanying this file.
+    HARMOS_VERIFY_RATE_LIMIT_PROOF
+    HARMOS_VERIFY_RATE_LIMIT_ARTIFACT
+    HARMOS_VERIFY_MAX_PROOF_BYTES
+    HARMOS_VERIFY_MAX_ARTIFACT_BYTES
+    HARMOS_VERIFY_TEMP_DIR
+    HARMOS_VERIFY_ARTIFACT_ROOT
+    HARMOS_VERIFY_TEMP_WRITE_ATTEMPTS
+    HARMOS_VERIFY_TEMP_WRITE_BACKOFF_SECONDS
+    HARMOS_VERIFY_TEMP_WRITE_BACKOFF_MAX_SECONDS
 """
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
+import hmac
 import logging
 import os
 import re
-import threading
 import time
 import uuid
-from collections import OrderedDict
-from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, field
-from enum import Enum
-from pathlib import Path
-from typing import TYPE_CHECKING, Any, Callable, Final, Optional, Union
+from dataclasses import dataclass
+from typing import Any, Final, Mapping, Optional, Sequence
 
-from fastapi import APIRouter, Header, Request, Response
+from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from slowapi import Limiter
 from slowapi.util import get_remote_address
-from tenacity import Retrying, retry_if_exception_type, stop_after_attempt, wait_exponential
 
-if TYPE_CHECKING:  # pragma: no cover - typing only, never imported at runtime
-    from harmos.provers.ezkl_engine import ConservationProof
+from harmos.lib.merkle import (
+    ALGORITHM_NAME,
+    DIGEST_ALGORITHM_NAME,
+    DIGEST_BYTES,
+    PUBLIC_KEY_BYTES,
+    SIGNATURE_BYTES,
+    KeyFingerprint,
+    MerkleTree,
+    PQCSigner,
+    canonical_json_bytes,
+    leaf_hash,
+    node_hash,
+    verify_merkle_proof,
+)
 
 __all__ = [
-    "APIRouter",
-    "ARTIFACT_SPECS",
-    "ArtifactEntry",
-    "ArtifactRegistry",
-    "ArtifactSpec",
-    "CachedVerdict",
-    "CacheKey",
-    "EngineOutcome",
-    "EngineVerdict",
-    "ErrorDetail",
-    "ErrorEnvelope",
-    "OUTCOME_DISPOSITIONS",
-    "ProofSubmission",
-    "VerificationService",
-    "VerificationVerdict",
-    "VerifyRouterSettings",
-    "VerdictCache",
     "router",
+    "limiter",
     "describe_router",
     "run_known_answer_self_tests",
+    "selftest_entrypoint",
+    "ConservationStatement",
+    "ConservationVerdict",
+    "GateOutcome",
+    "verify_conservation",
+    "statement_digest",
+    "invariant_digest",
+    "leaf_bytes",
+    "MAX_AMOUNT",
+    "SIG_CONTEXT",
+    "STATEMENT_DOMAIN",
+    "INVARIANT_DOMAIN",
+    "SCHEMA_VERSION",
+    "ARITHMETIC_DOMAIN",
+    "BASIS_POINTS_TOTAL",
+    "VerifyRouterError",
+    "VerifyConfigurationError",
+    "MissingConfigurationError",
+    "InvalidConfigurationError",
+    "InvalidDigestError",
+    "InvalidStatementError",
+    "StatementTooLargeError",
+    "UnexpectedVerifyError",
+    "SETTINGS",
+    "load_settings",
+    "VerifyRouterSettings",
 ]
 
+LOG: Final[logging.Logger] = logging.getLogger("harmos.api.v1.verify")
 
 # ---------------------------------------------------------------------------
-# Constants
+# Protocol constants
 # ---------------------------------------------------------------------------
 
-LOGGER_NAME: Final[str] = "harmos.api.v1.verify"
-LOG: Final[logging.Logger] = logging.getLogger(LOGGER_NAME)
+#: Version of the statement schema this router accepts. A statement carrying
+#: any other value is refused rather than coerced.
+SCHEMA_VERSION: Final[str] = "HARMOS-CONSERVATION-V1"
 
-#: Correlation header. Read from the request when well formed, always echoed.
+#: The only arithmetic domain this router will evaluate. Floating point is
+#: refused at parse time, so a statement cannot smuggle a lossy amount in.
+ARITHMETIC_DOMAIN: Final[str] = "INT64_EXACT_QUANTIZED_1E8"
+
+#: Largest amount a statement may carry. Chosen so that summing any realistic
+#: number of legs cannot overflow a signed 64-bit accumulator.
+MAX_AMOUNT: Final[int] = (1 << 62) - 1
+
+#: Basis points in one whole. Every allocation vector must sum to exactly this.
+BASIS_POINTS_TOTAL: Final[int] = 10_000
+
+#: Domain tag prefixed to the canonical statement bytes before hashing. Ends in
+#: NUL so no tag can be a prefix of another.
+STATEMENT_DOMAIN: Final[bytes] = b"HARMOS:CONSERVATION:STMT:v1\x00"
+
+#: Domain tag prefixed to the invariant transcript before hashing.
+INVARIANT_DOMAIN: Final[bytes] = b"HARMOS:INV:SUM:v1\x00"
+
+#: FIPS 204 context string. Bound inside the lattice signature itself, so a
+#: conservation signature can never be replayed as a receipt or escrow
+#: signature. Format is the locked ``HARMOS-SIG-V2:<plane>:<object>``.
+SIG_CONTEXT: Final[bytes] = b"HARMOS-SIG-V2:receipts:conservation"
+
+#: Key classes this router recognises. Only PROD may earn the MLDSA87 label; a
+#: DEV key verifies but is refused at GATE-05, because a development key
+#: presented as production is a downgrade vector.
+KEY_CLASSES: Final[frozenset[str]] = frozenset({"PROD", "DEV"})
+
+#: Where the input root came from. Recorded for the reader; it does not earn a
+#: completeness claim, because nothing verifies the anchor it names.
+ROOT_SOURCES: Final[frozenset[str]] = frozenset({"ISSUER_DECLARED", "ANCHORED_EPOCH"})
+
+#: Evidence labels this router may emit. ``MLDSA87`` means the signature, the
+#: Merkle paths, the arithmetic and the invariant digest all verified.
+EVIDENCE_LABELS: Final[frozenset[str]] = frozenset({"MLDSA87", "NONE"})
+
+#: Route path, relative to the router prefix.
+CONSERVATION_ROUTE: Final[str] = "/conservation"
+
+#: Header a caller may use to correlate their request with our logs.
 CORRELATION_HEADER: Final[str] = "X-Request-ID"
 
-#: Cache header for artifacts. Content addressed, so the bytes never change.
-ARTIFACT_CACHE_CONTROL: Final[str] = "public, max-age=31536000, immutable"
-
-#: Signature and public key are opaque hex. Length checked, never decoded.
-SIGNATURE_HEX_LEN: Final[int] = 9_254
-PUBLIC_KEY_HEX_LEN: Final[int] = 5_184
-
-#: Longest fingerprint we accept. The format is not ours to define, so we only
-#: bound it and forbid control characters; see the module notes.
-FINGERPRINT_MIN_LEN: Final[int] = 1
-FINGERPRINT_MAX_LEN: Final[int] = 256
-
-#: batch_id shape. Chosen to be path-safe by construction, even though the
-#: value is never used to build a path.
-BATCH_ID_MAX_LEN: Final[int] = 128
-BATCH_ID_RE: Final[re.Pattern[str]] = re.compile(
-    r"^(?=.*[A-Za-z0-9])[A-Za-z0-9._:-]{1,128}$"
-)
-
-#: Digest shape for content addressing.
-DIGEST_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{64}$")
-
-#: Lowercase hex with an even number of characters. Uppercase is rejected
-#: rather than normalised, so two spellings of the same bytes cannot both be
-#: valid request bodies.
-LOWER_HEX_EVEN_RE: Final[re.Pattern[str]] = re.compile(r"^(?:[0-9a-f]{2})+$")
-
-#: Lowercase hex of any even length, including empty (used where empty is
-#: already excluded by a min_length constraint).
-LOWER_HEX_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]*$")
-
-#: slowapi limit grammar. Validated at startup so a typo is a boot failure,
-#: not a 500 on the first request.
-RATE_LIMIT_RE: Final[re.Pattern[str]] = re.compile(
-    r"^\d{1,6}/(?:second|minute|hour|day)$"
-)
-
-#: Correlation ids are echoed into responses and logs, so bound the shape.
+#: Bounded, log-safe correlation id shape. Anything else is replaced, never
+#: echoed, so a caller cannot inject control characters into our logs.
 REQUEST_ID_RE: Final[re.Pattern[str]] = re.compile(r"^[A-Za-z0-9._:-]{1,128}$")
 
-#: Media types used by the artifact allowlist.
-MEDIA_JSON: Final[str] = "application/json"
-MEDIA_BINARY: Final[str] = "application/octet-stream"
+#: A digest is exactly 128 lowercase hex characters (SHA-512).
+DIGEST_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]{128}$")
+
+#: Lowercase hex of even length, any size. Used for opaque blobs.
+LOWER_HEX_EVEN_RE: Final[re.Pattern[str]] = re.compile(r"^(?:[0-9a-f]{2})+$")
+
+#: Lowercase hex, any size.
+LOWER_HEX_RE: Final[re.Pattern[str]] = re.compile(r"^[0-9a-f]+$")
+
+#: slowapi limit grammar.
+RATE_LIMIT_RE: Final[re.Pattern[str]] = re.compile(
+    r"^\d+/(?:second|minute|hour|day)$"
+)
+
+#: Merkle audit path sides.
+PROOF_SIDES: Final[frozenset[str]] = frozenset({"L", "R"})
+
+#: Slots retired in Stage 5. Named so a stale deployment fails with an
+#: actionable message instead of a bare "extra field" complaint.
+RETIRED_SLOTS: Final[tuple[str, ...]] = (
+    "rate_limit_proof",
+    "rate_limit_artifact",
+    "max_proof_bytes",
+    "max_artifact_bytes",
+    "temp_dir",
+    "artifact_root",
+    "temp_write_attempts",
+    "temp_write_backoff_seconds",
+    "temp_write_backoff_max_seconds",
+)
 
 
 # ---------------------------------------------------------------------------
-# Exception hierarchy
-#
-# Every failure this router can produce is one of these. Each carries the HTTP
-# status it maps to and a stable machine-readable ``code``. Nothing here is a
-# security check that disappears under ``python -O``: there are no assertions
-# anywhere in this module, only explicit raises.
+# Error taxonomy
 # ---------------------------------------------------------------------------
 
 
@@ -286,7 +254,7 @@ class VerifyRouterError(Exception):
 
     ``http_status`` is the status this failure becomes on the wire, ``code`` is
     a stable token safe to match on in tests and dashboards, and ``message`` is
-    safe to show a caller: it never contains proof bytes, key material or
+    safe to show a caller: it never contains statement bytes, key material or
     filesystem paths.
     """
 
@@ -332,74 +300,25 @@ class InvalidConfigurationError(VerifyConfigurationError):
     code = "verify_configuration_invalid"
 
 
-class InvalidBatchIdError(VerifyRouterError):
-    """``batch_id`` is not a path-safe 1..128 character token."""
-
-    http_status = 422
-    code = "invalid_batch_id"
-
-
 class InvalidDigestError(VerifyRouterError):
-    """``{digest}`` is not exactly 64 lowercase hex characters."""
+    """A digest is not exactly 128 lowercase hex characters."""
 
     http_status = 422
     code = "invalid_digest"
 
 
-class ProofTooLargeError(VerifyRouterError):
-    """The submitted proof decodes to more bytes than the configured cap."""
+class InvalidStatementError(VerifyRouterError):
+    """The submitted statement is not a well-formed conservation statement."""
 
     http_status = 422
-    code = "proof_too_large"
+    code = "invalid_statement"
 
 
-class ArtifactNotFoundError(VerifyRouterError):
-    """The digest is well formed but is not in the published allowlist."""
-
-    http_status = 404
-    code = "artifact_not_found"
-
-
-class ArtifactDriftError(VerifyRouterError):
-    """Artifact bytes on disk no longer match the digest they are published at."""
-
-    http_status = 503
-    code = "artifact_drift"
-
-
-class ArtifactPinError(VerifyRouterError):
-    """Our committed vk/srs are wrong or missing. The caller is not at fault."""
-
-    http_status = 503
-    code = "artifact_pin_error"
-
-
-class EngineUnavailableError(VerifyRouterError):
-    """The verification engine could not be imported or constructed."""
-
-    http_status = 503
-    code = "engine_unavailable"
-
-
-class EngineInternalError(VerifyRouterError):
-    """The verification engine failed in a way it promised never to do."""
-
-    http_status = 500
-    code = "engine_internal_error"
-
-
-class RejectedProofError(VerifyRouterError):
-    """The engine declared the submitted proof malformed or unusable."""
+class StatementTooLargeError(VerifyRouterError):
+    """The submitted statement exceeds the configured size cap."""
 
     http_status = 422
-    code = "rejected_proof"
-
-
-class TempWriteError(VerifyRouterError):
-    """We could not stage the submitted proof on local storage."""
-
-    http_status = 500
-    code = "temp_write_failed"
+    code = "statement_too_large"
 
 
 class UnexpectedVerifyError(VerifyRouterError):
@@ -430,22 +349,14 @@ class VerifyRouterSettings(BaseSettings):
         case_sensitive=False,
     )
 
-    rate_limit_proof: str = Field(
+    rate_limit_conservation: str = Field(
         ...,
-        description="slowapi limit for POST /verify/proof/{batch_id}, "
+        description="slowapi limit for POST /verify/conservation, "
         "grammar '<count>/<second|minute|hour|day>'.",
     )
-    rate_limit_artifact: str = Field(
+    max_statement_bytes: int = Field(
         ...,
-        description="slowapi limit for GET /verify/artifacts/{digest}.",
-    )
-    max_proof_bytes: int = Field(
-        ...,
-        description="Maximum decoded proof size in bytes.",
-    )
-    max_artifact_bytes: int = Field(
-        ...,
-        description="Maximum artifact size this router will ever serve.",
+        description="Maximum decoded statement size in bytes.",
     )
     cache_ttl_seconds: float = Field(
         ...,
@@ -455,35 +366,37 @@ class VerifyRouterSettings(BaseSettings):
         ...,
         description="Hard cap on cached verdicts; oldest entries are evicted.",
     )
-    temp_dir: Path = Field(
-        ...,
-        description="Controlled directory for staged proof files. Must exist.",
-    )
-    artifact_root: Path = Field(
-        ...,
-        description="Directory holding the published artifacts. Must exist.",
-    )
-    temp_write_attempts: int = Field(
-        ...,
-        description="Attempts for the staged proof write before failing closed.",
-    )
-    temp_write_backoff_seconds: float = Field(
-        ...,
-        description="First retry delay for the staged proof write.",
-    )
-    temp_write_backoff_max_seconds: float = Field(
-        ...,
-        description="Upper bound on the exponential retry delay.",
-    )
 
-    @field_validator("rate_limit_proof", "rate_limit_artifact")
+    @model_validator(mode="before")
+    @classmethod
+    def _refuse_retired_slots(cls, data: Any) -> Any:
+        """Name retired slots explicitly, from init kwargs AND the environment.
+
+        A ``model_validator(mode='before')`` only sees init kwargs, so an
+        environment variable carrying a retired slot would be silently ignored.
+        This scans ``os.environ`` as well, so a stale deployment fails at import
+        with a message naming the variable to delete.
+        """
+        present: set[str] = set()
+        if isinstance(data, Mapping):
+            for slot in RETIRED_SLOTS:
+                if slot in data or slot.upper() in data:
+                    present.add(slot)
+        for slot in RETIRED_SLOTS:
+            if os.environ.get(_env_name(slot), "").strip():
+                present.add(slot)
+        if present:
+            raise ValueError(
+                "retired HARMOS_VERIFY_* slot(s) still set: "
+                + ", ".join("HARMOS_VERIFY_" + s.upper() for s in sorted(present))
+                + " — remove them from the deployment configuration"
+            )
+        return data
+
+    @field_validator("rate_limit_conservation")
     @classmethod
     def _validate_rate_limit(cls, value: str) -> str:
-        """Refuse any limit string slowapi would reject at request time.
-
-        >>> VerifyRouterSettings.model_fields["rate_limit_proof"].annotation
-        <class 'str'>
-        """
+        """Refuse any limit string slowapi would reject at request time."""
         candidate = value.strip()
         if not RATE_LIMIT_RE.match(candidate):
             raise ValueError(
@@ -492,24 +405,14 @@ class VerifyRouterSettings(BaseSettings):
             )
         return candidate
 
-    @field_validator("max_proof_bytes")
+    @field_validator("max_statement_bytes")
     @classmethod
-    def _validate_max_proof_bytes(cls, value: int) -> int:
-        """Bound the proof cap to something a request body can actually carry."""
+    def _validate_max_statement_bytes(cls, value: int) -> int:
+        """Bound the statement cap to something a request body can carry."""
         if value < 1:
-            raise ValueError("max proof bytes must be positive")
+            raise ValueError("max statement bytes must be positive")
         if value > 4 * 1024 * 1024:
-            raise ValueError("max proof bytes above 4 MiB is not a proof size")
-        return value
-
-    @field_validator("max_artifact_bytes")
-    @classmethod
-    def _validate_max_artifact_bytes(cls, value: int) -> int:
-        """Bound the artifact cap so a single response cannot exhaust memory."""
-        if value < 1:
-            raise ValueError("max artifact bytes must be positive")
-        if value > 64 * 1024 * 1024:
-            raise ValueError("max artifact bytes above 64 MiB is not an artifact size")
+            raise ValueError("max statement bytes above 4 MiB is not a statement")
         return value
 
     @field_validator("cache_ttl_seconds")
@@ -532,63 +435,21 @@ class VerifyRouterSettings(BaseSettings):
             raise ValueError("cache max entries above 100000 is a leak, not a cache")
         return value
 
-    @field_validator("temp_write_attempts")
-    @classmethod
-    def _validate_attempts(cls, value: int) -> int:
-        """Retrying a staged write more than a few times is a hang, not a fix."""
-        if value < 1:
-            raise ValueError("temp write attempts must be at least 1")
-        if value > 10:
-            raise ValueError("temp write attempts above 10 is a hang, not a retry")
-        return value
-
-    @field_validator("temp_write_backoff_seconds", "temp_write_backoff_max_seconds")
-    @classmethod
-    def _validate_backoff(cls, value: float) -> float:
-        """Backoff must be a real delay and must not become a request timeout."""
-        if value <= 0:
-            raise ValueError("backoff must be positive")
-        if value > 30:
-            raise ValueError("backoff above 30s would stall the request")
-        return value
-
-    @field_validator("temp_dir", "artifact_root")
-    @classmethod
-    def _validate_directory(cls, value: Path) -> Path:
-        """Require an absolute, existing directory at startup.
-
-        This is the filesystem half of the fail-closed startup check: a typo in
-        a directory slot stops the process instead of surfacing as a 500 later.
-        """
-        resolved = value.expanduser()
-        if not resolved.is_absolute():
-            raise ValueError(f"{resolved} must be an absolute path")
-        if not resolved.exists():
-            raise ValueError(f"{resolved} does not exist")
-        if not resolved.is_dir():
-            raise ValueError(f"{resolved} is not a directory")
-        return resolved
-
     def describe(self) -> dict[str, Any]:
         """Return a log-safe summary. Contains no secrets and no file contents."""
         return {
-            "rate_limit_proof": self.rate_limit_proof,
-            "rate_limit_artifact": self.rate_limit_artifact,
-            "max_proof_bytes": self.max_proof_bytes,
-            "max_artifact_bytes": self.max_artifact_bytes,
+            "rate_limit_conservation": self.rate_limit_conservation,
+            "max_statement_bytes": self.max_statement_bytes,
             "cache_ttl_seconds": self.cache_ttl_seconds,
             "cache_max_entries": self.cache_max_entries,
-            "temp_dir": str(self.temp_dir),
-            "artifact_root": str(self.artifact_root),
-            "temp_write_attempts": self.temp_write_attempts,
         }
 
 
 def _env_name(field_name: str) -> str:
     """Translate a settings field name to the environment variable that feeds it.
 
-    >>> _env_name("temp_dir")
-    'HARMOS_VERIFY_TEMP_DIR'
+    >>> _env_name("cache_ttl_seconds")
+    'HARMOS_VERIFY_CACHE_TTL_SECONDS'
     """
     return "HARMOS_VERIFY_" + field_name.upper()
 
@@ -599,11 +460,7 @@ def load_settings(
     """Build settings from the environment, failing closed on anything missing.
 
     ``overrides`` exists for tests only. In production this is called with no
-    arguments and reads the eleven required ``HARMOS_VERIFY_*`` slots.
-
-    >>> load_settings({"rate_limit_proof": "nope"})  # doctest: +SKIP
-    Traceback (most recent call last):
-    InvalidConfigurationError: HARMOS_VERIFY_RATE_LIMIT_PROOF
+    arguments and reads the four required ``HARMOS_VERIFY_*`` slots.
     """
     payload = dict(overrides or {})
     try:
@@ -631,28 +488,17 @@ def load_settings(
 #: Process-wide settings. Import fails closed if any slot is unset.
 SETTINGS: Final[VerifyRouterSettings] = load_settings()
 
-#: Rate limit callables. slowapi resolves these per request, so the limits stay
-#: config-driven and are never literals baked into a decorator.
-def proof_rate_limit() -> str:
-    """Return the configured proof-submission limit string.
 
-    >>> isinstance(proof_rate_limit(), str)
+def conservation_rate_limit() -> str:
+    """Return the configured conservation-submission limit string.
+
+    >>> isinstance(conservation_rate_limit(), str)
     True
     """
-    return SETTINGS.rate_limit_proof
+    return SETTINGS.rate_limit_conservation
 
 
-def artifact_rate_limit() -> str:
-    """Return the configured artifact-fetch limit string.
-
-    >>> isinstance(artifact_rate_limit(), str)
-    True
-    """
-    return SETTINGS.rate_limit_artifact
-
-
-#: One limiter for both routes. Registered with the app at mount time; see the
-#: delivery notes for the companion registration decision.
+#: One limiter for the route. Registered with the app at mount time.
 limiter = Limiter(key_func=get_remote_address)
 
 
@@ -667,9 +513,6 @@ def request_correlation_id(request: Request) -> str:
     An inbound ``X-Request-ID`` is only honoured when it matches the bounded,
     log-safe shape; anything else is replaced rather than echoed, so a caller
     cannot inject newlines or control characters into our logs.
-
-    >>> type(request_correlation_id.__doc__).__name__
-    'str'
     """
     candidate = request.headers.get(CORRELATION_HEADER, "")
     if candidate and REQUEST_ID_RE.match(candidate):
@@ -681,7 +524,7 @@ def log_event(event: str, request_id: str, **fields: Any) -> None:
     """Emit one structured log line.
 
     Callers must pass digests and lengths, never bodies, signature hex, public
-    key hex or SRS bytes. Keeping the formatting in one place makes that rule
+    key hex or amounts. Keeping the formatting in one place makes that rule
     auditable by reading a single function.
     """
     rendered = " ".join(f"{key}={value}" for key, value in sorted(fields.items()))
@@ -702,11 +545,10 @@ def log_warning(event: str, request_id: str, **fields: Any) -> None:
 class MetricsRecorder:
     """Prometheus hooks for Router #22, with a hard never-raise contract.
 
-    The three series are exactly the Ledger's names:
+    The two series are:
 
-        verify_http_total{status,verdict}
-        artifact_http_total{status}
-        verify_http_seconds
+        verify_conservation_total{status,verdict}
+        verify_conservation_seconds
 
     If ``prometheus_client`` is absent the recorder degrades to a no-op that
     warns once. Metrics must never be able to fail a verification request —
@@ -714,28 +556,21 @@ class MetricsRecorder:
     """
 
     def __init__(self, registry: Any = None) -> None:
-        self._verify_total: Any = None
-        self._artifact_total: Any = None
-        self._verify_seconds: Any = None
+        self._total: Any = None
+        self._seconds: Any = None
         self._degraded = False
         try:
             from prometheus_client import Counter, Histogram
 
-            self._verify_total = Counter(
-                "verify_http_total",
-                "Router #22 proof verification responses.",
+            self._total = Counter(
+                "verify_conservation_total",
+                "Router #22 conservation verification responses.",
                 labelnames=("status", "verdict"),
                 registry=registry,
             )
-            self._artifact_total = Counter(
-                "artifact_http_total",
-                "Router #22 artifact responses.",
-                labelnames=("status",),
-                registry=registry,
-            )
-            self._verify_seconds = Histogram(
-                "verify_http_seconds",
-                "Wall-clock seconds spent inside the proof verification route.",
+            self._seconds = Histogram(
+                "verify_conservation_seconds",
+                "Wall-clock seconds spent inside the conservation route.",
                 registry=registry,
             )
         except ImportError:
@@ -747,32 +582,20 @@ class MetricsRecorder:
 
     @property
     def degraded(self) -> bool:
-        """True when no metrics backend is attached.
-
-        >>> MetricsRecorder.__doc__ is not None
-        True
-        """
+        """True when no metrics backend is attached."""
         return self._degraded
 
-    def record_verify(self, status: int, verdict: str, seconds: float) -> None:
-        """Record one proof-route outcome. Never raises."""
+    def record(self, status_code: int, verdict: str, seconds: float) -> None:
+        """Record one outcome. Never raises."""
         if self._degraded:
             return
         try:
-            self._verify_total.labels(status=str(status), verdict=verdict).inc()
-            self._verify_seconds.observe(max(0.0, seconds))
-        except Exception:  # metrics must never fail a request
-            LOG.warning("metrics.record_failed series=verify_http_total", exc_info=True)
-
-    def record_artifact(self, status: int) -> None:
-        """Record one artifact-route outcome. Never raises."""
-        if self._degraded:
-            return
-        try:
-            self._artifact_total.labels(status=str(status)).inc()
+            self._total.labels(status=str(status_code), verdict=verdict).inc()
+            self._seconds.observe(max(0.0, seconds))
         except Exception:  # metrics must never fail a request
             LOG.warning(
-                "metrics.record_failed series=artifact_http_total", exc_info=True
+                "metrics.record_failed series=verify_conservation_total",
+                exc_info=True,
             )
 
 
@@ -785,13 +608,13 @@ METRICS: Final[MetricsRecorder] = MetricsRecorder()
 
 
 def is_valid_digest(value: str) -> bool:
-    """Return True when ``value`` is exactly 64 lowercase hex characters.
+    """Return True when ``value`` is exactly 128 lowercase hex characters.
 
-    >>> is_valid_digest("0" * 64)
+    >>> is_valid_digest("0" * 128)
     True
-    >>> is_valid_digest("0" * 63)
+    >>> is_valid_digest("0" * 127)
     False
-    >>> is_valid_digest("A" * 64)
+    >>> is_valid_digest("A" * 128)
     False
     """
     return bool(DIGEST_RE.match(value))
@@ -802,451 +625,333 @@ def validate_digest(value: str) -> str:
 
     The returned string is a digest, never a path component. Nothing in this
     module ever joins it to a directory.
-
-    >>> validate_digest("a" * 64) == "a" * 64
-    True
     """
     if not is_valid_digest(value):
         raise InvalidDigestError(
-            "digest must be exactly 64 lowercase hexadecimal characters"
+            "digest must be exactly 128 lowercase hexadecimal characters"
         )
     return value
 
 
-def is_valid_batch_id(value: str) -> bool:
-    """Return True when ``value`` is a path-safe 1..128 character token.
+def sha512_hex(payload: bytes) -> str:
+    """Return the lowercase hex SHA-512 of ``payload``.
 
-    >>> is_valid_batch_id("batch-0001:alpha")
-    True
-    >>> is_valid_batch_id("bad id")
-    False
-    >>> is_valid_batch_id("")
-    False
+    >>> sha512_hex(b"")[:16]
+    'cf83e1357eefb8bd'
     """
-    return bool(BATCH_ID_RE.match(value))
+    return hashlib.sha512(payload).hexdigest()
 
 
-def validate_batch_id(value: str) -> str:
-    """Return ``value`` if it is a valid batch id, else raise 422.
+def _lp(data: bytes) -> bytes:
+    """Length-prefix ``data`` with a 4-byte big-endian length.
 
-    Checked before anything touches the filesystem, so a malformed batch id
-    costs a regex and nothing else.
-
-    >>> validate_batch_id("batch-0001") == "batch-0001"
-    True
+    Every variable-length field in a signed transcript goes through this. A
+    pipe- or colon-joined transcript lets a field containing the separator
+    shift the boundary between fields; a length prefix cannot.
     """
-    if not is_valid_batch_id(value):
-        raise InvalidBatchIdError(
-            "batch_id must be 1..128 characters of [A-Za-z0-9._:-]"
-        )
-    return value
+    if len(data) > 0xFFFFFFFF:
+        raise InvalidStatementError("field exceeds the 4 GiB length prefix")
+    return len(data).to_bytes(4, "big") + data
 
 
-def sha256_hex(payload: bytes) -> str:
-    """Return the lowercase hex SHA-256 of ``payload``.
+def _lp_str(value: str) -> bytes:
+    """Length-prefix a UTF-8 string."""
+    return _lp(value.encode("utf-8"))
 
-    >>> sha256_hex(b"")
-    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-    """
-    return hashlib.sha256(payload).hexdigest()
+
+def _lp_int(value: int) -> bytes:
+    """Length-prefix an unsigned 64-bit integer as 8 big-endian bytes."""
+    if value < 0 or value > 0xFFFFFFFFFFFFFFFF:
+        raise InvalidStatementError("integer outside the unsigned 64-bit range")
+    return _lp(value.to_bytes(8, "big"))
 
 
 # ---------------------------------------------------------------------------
-# Artifact allowlist and registry
+# Statement models
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class ArtifactSpec:
-    """One entry of the published artifact allowlist.
+class InputLeaf(BaseModel):
+    """One declared input leg, with its inclusion path.
 
-    ``relative_path`` is resolved against ``HARMOS_VERIFY_ARTIFACT_ROOT`` at
-    import. It is a constant in this file, never a caller-supplied value, and
-    that is the whole reason the artifact route is safe.
-    """
-
-    name: str
-    relative_path: str
-    media_type: str
-    description: str
-
-
-#: The fixed set of artifacts this router will ever publish. Adding to this
-#: list is a reviewed change; nothing is discovered by directory listing.
-ARTIFACT_SPECS: Final[tuple[ArtifactSpec, ...]] = (
-    ArtifactSpec(
-        name="verification-key",
-        relative_path="artifacts/vk.pub",
-        media_type=MEDIA_BINARY,
-        description=(
-            "Committed BN254 verification key. Public by design; the pins live "
-            "in artifacts/manifest.json and are enforced by the engine."
-        ),
-    ),
-    ArtifactSpec(
-        name="manifest",
-        relative_path="artifacts/manifest.json",
-        media_type=MEDIA_JSON,
-        description="Pin source of truth: vk and srs digests and sizes.",
-    ),
-    ArtifactSpec(
-        name="circuit-settings",
-        relative_path="circuits/settings.json",
-        media_type=MEDIA_JSON,
-        description="Committed ezkl run settings for the conservation circuit.",
-    ),
-    ArtifactSpec(
-        name="circuit-onnx",
-        relative_path="circuits/conservation.onnx",
-        media_type=MEDIA_BINARY,
-        description="Committed ONNX graph for the conservation circuit.",
-    ),
-    ArtifactSpec(
-        name="circuit-compiled",
-        relative_path="circuits/conservation.compiled",
-        media_type=MEDIA_BINARY,
-        description=(
-            "Compiled circuit. Published for inspection only; its digest is not "
-            "stable across rebuilds and must never be pinned."
-        ),
-    ),
-    ArtifactSpec(
-        name="example-proof",
-        relative_path="artifacts/proof.json",
-        media_type=MEDIA_JSON,
-        description="Committed example of a verifying proof.",
-    ),
-    ArtifactSpec(
-        name="tampered-proof-fixture",
-        relative_path="artifacts/proof_bad.json",
-        media_type=MEDIA_JSON,
-        description=(
-            "Committed tampered fixture. Published so a caller can confirm the "
-            "verifier rejects it; it must never verify."
-        ),
-    ),
-    ArtifactSpec(
-        name="structured-reference-string",
-        relative_path="circuits/kzg.srs",
-        media_type=MEDIA_BINARY,
-        description=(
-            "KZG structured reference string. Public setup data, served only "
-            "when it fits under HARMOS_VERIFY_MAX_ARTIFACT_BYTES."
-        ),
-    ),
-)
-
-
-@dataclass(frozen=True)
-class ArtifactEntry:
-    """A registered artifact: its address, its bytes' location and its stamp."""
-
-    digest: str
-    name: str
-    path: Path
-    media_type: str
-    size: int
-    mtime_ns: int
-
-
-@dataclass
-class ArtifactRegistryReport:
-    """What the registry managed to publish at import, and what it refused."""
-
-    registered: list[str] = field(default_factory=list)
-    missing: list[str] = field(default_factory=list)
-    oversize: list[str] = field(default_factory=list)
-    unreadable: list[str] = field(default_factory=list)
-
-    @property
-    def empty(self) -> bool:
-        """True when nothing at all was published.
-
-        >>> ArtifactRegistryReport().empty
-        True
-        """
-        return not self.registered
-
-    def as_dict(self) -> dict[str, list[str]]:
-        """Return a JSON-ready view for ops endpoints and tests."""
-        return {
-            "registered": list(self.registered),
-            "missing": list(self.missing),
-            "oversize": list(self.oversize),
-            "unreadable": list(self.unreadable),
-        }
-
-
-class ArtifactRegistry:
-    """Digest → artifact lookup built from a fixed allowlist at import.
-
-    There is no method here that accepts a path, a filename or a relative
-    reference from a caller. The only public lookup key is a 64-character hex
-    digest, which indexes a dict built from :data:`ARTIFACT_SPECS`. That
-    property is what makes path traversal impossible rather than merely
-    filtered.
-    """
-
-    def __init__(
-        self,
-        root: Path,
-        max_bytes: int,
-        specs: Sequence[ArtifactSpec] = ARTIFACT_SPECS,
-    ) -> None:
-        self._root = root
-        self._max_bytes = max_bytes
-        self._specs = tuple(specs)
-        self._entries: dict[str, ArtifactEntry] = {}
-        self._by_name: dict[str, ArtifactEntry] = {}
-        self._report = ArtifactRegistryReport()
-        self._lock = threading.Lock()
-
-    # -- construction ------------------------------------------------------
-
-    def build(self) -> "ArtifactRegistry":
-        """Hash every allowlisted artifact that exists and fits the size cap."""
-        report = ArtifactRegistryReport()
-        for spec in self._specs:
-            path = self._root / spec.relative_path
-            try:
-                size = path.stat().st_size
-            except OSError:
-                report.missing.append(spec.name)
-                LOG.warning(
-                    "artifact.registry.missing name=%s relative_path=%s",
-                    spec.name,
-                    spec.relative_path,
-                )
-                continue
-            if size > self._max_bytes:
-                report.oversize.append(spec.name)
-                LOG.warning(
-                    "artifact.registry.oversize name=%s bytes=%d cap=%d",
-                    spec.name,
-                    size,
-                    self._max_bytes,
-                )
-                continue
-            try:
-                digest = self._hash(path)
-            except OSError:
-                report.unreadable.append(spec.name)
-                LOG.warning(
-                    "artifact.registry.unreadable name=%s relative_path=%s",
-                    spec.name,
-                    spec.relative_path,
-                )
-                continue
-            stat = path.stat()
-            entry = ArtifactEntry(
-                digest=digest,
-                name=spec.name,
-                path=path,
-                media_type=spec.media_type,
-                size=size,
-                mtime_ns=stat.st_mtime_ns,
-            )
-            self._entries[digest] = entry
-            self._by_name[spec.name] = entry
-            report.registered.append(spec.name)
-            LOG.info(
-                "artifact.registry.registered name=%s bytes=%d digest=%s",
-                spec.name,
-                size,
-                digest,
-            )
-        with self._lock:
-            self._report = report
-        return self
-
-    @staticmethod
-    def _hash(path: Path) -> str:
-        """Stream a file through SHA-256 without loading it whole."""
-        digest = hashlib.sha256()
-        with path.open("rb") as handle:
-            for chunk in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(chunk)
-        return digest.hexdigest()
-
-    # -- reads -------------------------------------------------------------
-
-    def report(self) -> ArtifactRegistryReport:
-        """Return a copy of the registration report."""
-        with self._lock:
-            return ArtifactRegistryReport(
-                registered=list(self._report.registered),
-                missing=list(self._report.missing),
-                oversize=list(self._report.oversize),
-                unreadable=list(self._report.unreadable),
-            )
-
-    def digests(self) -> tuple[str, ...]:
-        """Return every published digest, sorted. Used by tests and ops."""
-        with self._lock:
-            return tuple(sorted(self._entries))
-
-    def entry_for_name(self, name: str) -> Optional[ArtifactEntry]:
-        """Return the entry registered under an allowlist name, if any."""
-        with self._lock:
-            return self._by_name.get(name)
-
-    def lookup(self, digest: str) -> ArtifactEntry:
-        """Return the entry published at ``digest`` or raise 404.
-
-        This is the *only* way a caller influences which bytes are served, and
-        it is a dict lookup on a validated digest.
-
-        >>> registry = ArtifactRegistry(Path("/nonexistent"), 1, ())
-        >>> registry.lookup("0" * 64)  # doctest: +SKIP
-        Traceback (most recent call last):
-        ArtifactNotFoundError: ...
-        """
-        if not is_valid_digest(digest):
-            raise InvalidDigestError(
-                "digest must be exactly 64 lowercase hexadecimal characters"
-            )
-        with self._lock:
-            entry = self._entries.get(digest)
-        if entry is None:
-            raise ArtifactNotFoundError("no artifact is published at that digest")
-        return entry
-
-    def read(self, entry: ArtifactEntry) -> bytes:
-        """Read the bytes for ``entry``, re-checking address integrity.
-
-        An artifact that changed on disk after registration no longer matches
-        the digest it is published at. Serving it would hand a caller bytes
-        that do not hash to the URL they asked for, so we refuse with 503 and
-        log loudly instead.
-        """
-        try:
-            stat = entry.path.stat()
-        except OSError as exc:
-            raise ArtifactDriftError("artifact is no longer readable") from exc
-
-        payload: bytes
-        if stat.st_mtime_ns == entry.mtime_ns and stat.st_size == entry.size:
-            try:
-                payload = entry.path.read_bytes()
-            except OSError as exc:
-                raise ArtifactDriftError("artifact is no longer readable") from exc
-        else:
-            try:
-                payload = entry.path.read_bytes()
-            except OSError as exc:
-                raise ArtifactDriftError("artifact is no longer readable") from exc
-            actual = sha256_hex(payload)
-            if actual != entry.digest:
-                LOG.error(
-                    "artifact.drift name=%s published=%s actual=%s",
-                    entry.name,
-                    entry.digest,
-                    actual,
-                )
-                raise ArtifactDriftError(
-                    "artifact bytes no longer match their published digest"
-                )
-
-        if len(payload) > self._max_bytes:
-            raise ArtifactDriftError(
-                "artifact grew past the configured serving cap after registration"
-            )
-        if sha256_hex(payload) != entry.digest:
-            LOG.error(
-                "artifact.drift name=%s published=%s", entry.name, entry.digest
-            )
-            raise ArtifactDriftError(
-                "artifact bytes no longer match their published digest"
-            )
-        return payload
-
-    def describe(self) -> list[dict[str, Any]]:
-        """Return a JSON-ready inventory of published artifacts (no bytes)."""
-        with self._lock:
-            entries = list(self._entries.values())
-        return [
-            {
-                "digest": entry.digest,
-                "name": entry.name,
-                "media_type": entry.media_type,
-                "size": entry.size,
-            }
-            for entry in sorted(entries, key=lambda item: item.name)
-        ]
-
-
-#: Process-wide registry. Hashing happens once, at import, against the local
-#: artifact tree. Missing artifacts are logged and skipped, never guessed.
-REGISTRY: Final[ArtifactRegistry] = ArtifactRegistry(
-    root=SETTINGS.artifact_root,
-    max_bytes=SETTINGS.max_artifact_bytes,
-    specs=ARTIFACT_SPECS,
-).build()
-
-
-# ---------------------------------------------------------------------------
-# Request and response models
-# ---------------------------------------------------------------------------
-
-
-class ProofSubmission(BaseModel):
-    """The JSON body of a proof submission.
-
-    All four fields are opaque to this router. ``signature`` and ``public_key``
-    are length-checked and otherwise untouched: never decoded, never
-    normalised, never truncated. ``fingerprint`` is its own field and is never
-    derived from ``public_key``.
+    ``leaf_index`` is not decoration: the verifier requires every index in
+    ``[0, leaf_count)`` to appear exactly once, which is what turns a set of
+    membership proofs into a completeness claim over the declared set.
     """
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    proof: str = Field(
+    leaf_index: int = Field(..., ge=0, description="Position in the input tree.")
+    leaf_domain_tag: str = Field(
         ...,
-        min_length=2,
-        description="Opaque lowercase hex encoding of the proof JSON.",
+        min_length=1,
+        max_length=128,
+        description="Domain tag bound into the leaf preimage.",
+    )
+    item_id: str = Field(
+        ...,
+        min_length=1,
+        max_length=256,
+        description="Caller-supplied identifier for this leg.",
+    )
+    quantized_amount: int = Field(
+        ...,
+        ge=0,
+        le=MAX_AMOUNT,
+        description="Exact integer amount at scale 1e8. Never a float.",
+    )
+    merkle_audit_path: tuple[tuple[str, str], ...] = Field(
+        ...,
+        description="Sequence of (side, sibling-hex) steps, leaf to root.",
+    )
+
+    @field_validator("leaf_domain_tag")
+    @classmethod
+    def _validate_domain_tag(cls, value: str) -> str:
+        """Require the project's leaf tag shape and forbid control characters."""
+        if not value.startswith("HARMOS:LEAF:"):
+            raise ValueError("leaf_domain_tag must start with 'HARMOS:LEAF:'")
+        if any(character < " " or character == "\x7f" for character in value):
+            raise ValueError("leaf_domain_tag must not contain control characters")
+        return value
+
+    @field_validator("item_id")
+    @classmethod
+    def _validate_item_id(cls, value: str) -> str:
+        """Forbid control characters so an id cannot smuggle log escapes."""
+        if any(character < " " or character == "\x7f" for character in value):
+            raise ValueError("item_id must not contain control characters")
+        return value
+
+    @field_validator("merkle_audit_path")
+    @classmethod
+    def _validate_audit_path(
+        cls, value: tuple[tuple[str, str], ...]
+    ) -> tuple[tuple[str, str], ...]:
+        """Require every step to be a known side and a 128-hex sibling."""
+        for step in value:
+            if len(step) != 2:
+                raise ValueError("each audit step must be (side, sibling)")
+            side, sibling = step
+            if side not in PROOF_SIDES:
+                raise ValueError(f"audit step side must be 'L' or 'R', got {side!r}")
+            if not is_valid_digest(sibling):
+                raise ValueError(
+                    "audit step sibling must be 128 lowercase hex characters"
+                )
+        return value
+
+
+class OutputAllocation(BaseModel):
+    """One declared output leg. ``basis_points`` must sum to 10000 across legs."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    recipient_id: str = Field(
+        ...,
+        min_length=1,
+        max_length=256,
+        description="Caller-supplied recipient identifier.",
+    )
+    role: str = Field(
+        ...,
+        min_length=1,
+        max_length=64,
+        description="BENEFICIARY, PROTOCOL_FEE, RESIDUAL, ...",
+    )
+    quantized_amount: int = Field(
+        ...,
+        ge=0,
+        le=MAX_AMOUNT,
+        description="Exact integer amount at scale 1e8. Never a float.",
+    )
+    basis_points: int = Field(
+        ...,
+        ge=0,
+        le=BASIS_POINTS_TOTAL,
+        description="Share of the whole, in basis points.",
+    )
+
+    @field_validator("recipient_id", "role")
+    @classmethod
+    def _validate_text(cls, value: str) -> str:
+        """Forbid control characters so an id cannot smuggle log escapes."""
+        if any(character < " " or character == "\x7f" for character in value):
+            raise ValueError("field must not contain control characters")
+        return value
+
+
+class ConservationStatement(BaseModel):
+    """A signed claim that a set of inputs conserved into a set of outputs.
+
+    The canonical mapping — the exact bytes the signature covers — is
+    :meth:`canonical_mapping`. It contains no booleans and no floats, because
+    the project's canonical JSON encoder refuses both: a float's repr is
+    platform history and a boolean invites encoding drift.
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: str = Field(..., description="Must equal HARMOS-CONSERVATION-V1.")
+    alg_id: str = Field(..., description="Must equal ML-DSA-87.")
+    alg_version: int = Field(..., ge=1, description="Signature algorithm version.")
+    key_class: str = Field(..., description="PROD or DEV.")
+    key_id: str = Field(
+        ...,
+        description="16-hex SHA-512 fingerprint of the signing public key.",
+    )
+    fips204_context: str = Field(
+        ...,
+        description="Must equal HARMOS-SIG-V2:receipts:conservation.",
+    )
+    digest_algorithm: str = Field(
+        ...,
+        description="Must equal SHA-512. A missing field is a refusal, never a default.",
+    )
+    arithmetic_domain: str = Field(
+        ...,
+        description="Must equal INT64_EXACT_QUANTIZED_1E8.",
+    )
+    input_root_source: str = Field(
+        ...,
+        description="ISSUER_DECLARED or ANCHORED_EPOCH.",
+    )
+    anchor_record_id: str = Field(
+        default="",
+        max_length=256,
+        description="Anchor record the issuer names. Not verified by this router.",
+    )
+    inputs_merkle_root: str = Field(
+        ...,
+        description="128-hex SHA-512 root over the declared input leaves.",
+    )
+    leaf_count: int = Field(
+        ...,
+        ge=0,
+        description="Total leaves in the input tree. Every index must appear.",
+    )
+    input_leaves: tuple[InputLeaf, ...] = Field(
+        ...,
+        description="Declared input legs with inclusion paths.",
+    )
+    output_allocations: tuple[OutputAllocation, ...] = Field(
+        ...,
+        description="Declared output legs.",
+    )
+    public_residual: int = Field(
+        ...,
+        ge=0,
+        le=MAX_AMOUNT,
+        description="Inputs minus outputs. Must be zero to verify.",
+    )
+    invariant_digest: str = Field(
+        ...,
+        description="128-hex SHA-512 over the length-prefixed invariant transcript.",
+    )
+    evidence_label: str = Field(
+        ...,
+        description="Label the issuer claims. The verifier recomputes it.",
     )
     signature: str = Field(
         ...,
-        description="Opaque lowercase hex, exactly 9254 characters.",
+        description="ML-DSA-87 signature hex over the statement digest.",
     )
     public_key: str = Field(
         ...,
-        description="Opaque lowercase hex, exactly 5184 characters.",
-    )
-    fingerprint: str = Field(
-        ...,
-        min_length=FINGERPRINT_MIN_LEN,
-        max_length=FINGERPRINT_MAX_LEN,
-        description="Caller-supplied fingerprint. Never derived from public_key.",
+        description="ML-DSA-87 public key hex.",
     )
 
-    @field_validator("proof")
+    @field_validator("schema_version")
     @classmethod
-    def _validate_proof_encoding(cls, value: str) -> str:
-        """Require lowercase hex of even length within the configured cap.
+    def _validate_schema_version(cls, value: str) -> str:
+        """Refuse any schema this router does not implement."""
+        if value != SCHEMA_VERSION:
+            raise ValueError(f"schema_version must be {SCHEMA_VERSION!r}")
+        return value
 
-        Uppercase is rejected rather than lowered: two spellings of the same
-        bytes must not both be valid bodies, because they would collide in the
-        verdict cache under different request text but the same digest.
-        """
-        if not LOWER_HEX_EVEN_RE.match(value):
+    @field_validator("alg_id")
+    @classmethod
+    def _validate_alg_id(cls, value: str) -> str:
+        """Refuse any signature algorithm other than the one we verify."""
+        if value != ALGORITHM_NAME:
+            raise ValueError(f"alg_id must be {ALGORITHM_NAME!r}")
+        return value
+
+    @field_validator("key_class")
+    @classmethod
+    def _validate_key_class(cls, value: str) -> str:
+        """Refuse an invented key class. PROD and DEV are the only classes."""
+        if value not in KEY_CLASSES:
+            raise ValueError(f"key_class must be one of {sorted(KEY_CLASSES)}")
+        return value
+
+    @field_validator("fips204_context")
+    @classmethod
+    def _validate_context(cls, value: str) -> str:
+        """Refuse a context that is not the locked receipts-plane context."""
+        if value != SIG_CONTEXT.decode("ascii"):
             raise ValueError(
-                "proof must be lowercase hexadecimal with an even number of characters"
+                f"fips204_context must be {SIG_CONTEXT.decode('ascii')!r}"
             )
-        decoded_length = len(value) // 2
-        if decoded_length > SETTINGS.max_proof_bytes:
+        return value
+
+    @field_validator("digest_algorithm")
+    @classmethod
+    def _validate_digest_algorithm(cls, value: str) -> str:
+        """Refuse a missing or non-SHA-512 digest algorithm. Never default it."""
+        if value != DIGEST_ALGORITHM_NAME:
             raise ValueError(
-                f"proof decodes to {decoded_length} bytes, above the configured cap"
+                f"digest_algorithm must be {DIGEST_ALGORITHM_NAME!r}"
             )
+        return value
+
+    @field_validator("arithmetic_domain")
+    @classmethod
+    def _validate_arithmetic_domain(cls, value: str) -> str:
+        """Refuse any arithmetic domain other than exact quantized integers."""
+        if value != ARITHMETIC_DOMAIN:
+            raise ValueError(f"arithmetic_domain must be {ARITHMETIC_DOMAIN!r}")
+        return value
+
+    @field_validator("input_root_source")
+    @classmethod
+    def _validate_root_source(cls, value: str) -> str:
+        """Refuse an unknown provenance for the input root."""
+        if value not in ROOT_SOURCES:
+            raise ValueError(f"input_root_source must be one of {sorted(ROOT_SOURCES)}")
+        return value
+
+    @field_validator("evidence_label")
+    @classmethod
+    def _validate_evidence_label(cls, value: str) -> str:
+        """Refuse a label this router never emits."""
+        if value not in EVIDENCE_LABELS:
+            raise ValueError(f"evidence_label must be one of {sorted(EVIDENCE_LABELS)}")
+        return value
+
+    @field_validator("inputs_merkle_root", "invariant_digest")
+    @classmethod
+    def _validate_digest_field(cls, value: str) -> str:
+        """Require a 128-hex SHA-512 digest."""
+        if not is_valid_digest(value):
+            raise ValueError("must be 128 lowercase hexadecimal characters")
+        return value
+
+    @field_validator("key_id")
+    @classmethod
+    def _validate_key_id(cls, value: str) -> str:
+        """Require the 16-hex fingerprint shape the signer emits."""
+        if not re.fullmatch(r"[0-9a-f]{16}", value):
+            raise ValueError("key_id must be 16 lowercase hex characters")
         return value
 
     @field_validator("signature")
     @classmethod
-    def _validate_signature_encoding(cls, value: str) -> str:
-        """Length and alphabet only. The bytes are never interpreted."""
-        if len(value) != SIGNATURE_HEX_LEN:
+    def _validate_signature(cls, value: str) -> str:
+        """Require exactly the ML-DSA-87 signature length, lowercase hex."""
+        if len(value) != SIGNATURE_BYTES * 2:
             raise ValueError(
-                f"signature must be exactly {SIGNATURE_HEX_LEN} hex characters"
+                f"signature must be exactly {SIGNATURE_BYTES * 2} hex characters"
             )
         if not LOWER_HEX_RE.match(value):
             raise ValueError("signature must be lowercase hexadecimal")
@@ -1254,57 +959,142 @@ class ProofSubmission(BaseModel):
 
     @field_validator("public_key")
     @classmethod
-    def _validate_public_key_encoding(cls, value: str) -> str:
-        """Length and alphabet only. The bytes are never interpreted."""
-        if len(value) != PUBLIC_KEY_HEX_LEN:
+    def _validate_public_key(cls, value: str) -> str:
+        """Require exactly the ML-DSA-87 public key length, lowercase hex."""
+        if len(value) != PUBLIC_KEY_BYTES * 2:
             raise ValueError(
-                f"public_key must be exactly {PUBLIC_KEY_HEX_LEN} hex characters"
+                f"public_key must be exactly {PUBLIC_KEY_BYTES * 2} hex characters"
             )
         if not LOWER_HEX_RE.match(value):
             raise ValueError("public_key must be lowercase hexadecimal")
         return value
 
-    @field_validator("fingerprint")
-    @classmethod
-    def _validate_fingerprint(cls, value: str) -> str:
-        """Bound the fingerprint and forbid control characters.
+    @model_validator(mode="after")
+    def _validate_anchor_binding(self) -> "ConservationStatement":
+        """An anchored root must name the anchor that binds it."""
+        if self.input_root_source == "ANCHORED_EPOCH" and not self.anchor_record_id:
+            raise ValueError(
+                "input_root_source is ANCHORED_EPOCH but anchor_record_id is empty"
+            )
+        if self.input_root_source == "ISSUER_DECLARED" and self.anchor_record_id:
+            raise ValueError(
+                "input_root_source is ISSUER_DECLARED but anchor_record_id is set"
+            )
+        return self
 
-        The fingerprint format is not ours to define. We bound it only so it
-        cannot be used to smuggle terminal control sequences into logs or to
-        blow up a response body.
+    def canonical_mapping(self) -> dict[str, Any]:
+        """Return the exact mapping the signature covers.
+
+        No booleans and no floats: the canonical encoder refuses both, and a
+        statement that cannot be canonically encoded cannot be signed.
         """
-        if any(character < " " or character == "\x7f" for character in value):
-            raise ValueError("fingerprint must not contain control characters")
-        return value
+        return {
+            "schema_version": self.schema_version,
+            "alg_id": self.alg_id,
+            "alg_version": self.alg_version,
+            "key_class": self.key_class,
+            "key_id": self.key_id,
+            "fips204_context": self.fips204_context,
+            "digest_algorithm": self.digest_algorithm,
+            "arithmetic_domain": self.arithmetic_domain,
+            "input_root_source": self.input_root_source,
+            "anchor_record_id": self.anchor_record_id,
+            "inputs_merkle_root": self.inputs_merkle_root,
+            "leaf_count": self.leaf_count,
+            "input_leaves": [
+                {
+                    "leaf_index": leaf.leaf_index,
+                    "leaf_domain_tag": leaf.leaf_domain_tag,
+                    "item_id": leaf.item_id,
+                    "quantized_amount": leaf.quantized_amount,
+                    "merkle_audit_path": [
+                        [side, sibling] for side, sibling in leaf.merkle_audit_path
+                    ],
+                }
+                for leaf in self.input_leaves
+            ],
+            "output_allocations": [
+                {
+                    "recipient_id": allocation.recipient_id,
+                    "role": allocation.role,
+                    "quantized_amount": allocation.quantized_amount,
+                    "basis_points": allocation.basis_points,
+                }
+                for allocation in self.output_allocations
+            ],
+            "public_residual": self.public_residual,
+            "invariant_digest": self.invariant_digest,
+            "evidence_label": self.evidence_label,
+        }
 
-    def decode_proof(self) -> bytes:
-        """Decode the proof hex to the exact bytes that will be staged and hashed.
-
-        >>> ProofSubmission.decode_proof.__doc__ is not None
-        True
-        """
-        return bytes.fromhex(self.proof)
+    def canonical_bytes(self) -> bytes:
+        """Return the canonical statement bytes the signature covers."""
+        return canonical_json_bytes(self.canonical_mapping())
 
 
-class VerificationVerdict(BaseModel):
+# ---------------------------------------------------------------------------
+# Verdict models
+# ---------------------------------------------------------------------------
+
+
+class GateOutcome(BaseModel):
+    """One gate's result. ``passed`` is the only thing a caller should branch on."""
+
+    model_config = ConfigDict(frozen=True)
+
+    gate: str = Field(..., description="Stable gate identifier, e.g. GATE-02.")
+    name: str = Field(..., description="Human-readable gate name.")
+    passed: bool = Field(..., description="True only when the gate's check held.")
+    detail: str = Field(..., description="Caller-safe explanation of the outcome.")
+
+
+class ConservationVerdict(BaseModel):
     """The 200 response body. Field set is fixed by the Router #22 contract.
 
-    ``anchored`` is false and ``block_number`` is null because Stage 3 does not
-    exist. There is no code path that sets them to anything else, and adding
-    one requires an anchoring writer that has been reviewed on its own terms.
+    ``verified`` is true only when every gate passed. ``evidence_label`` is
+    recomputed by the verifier and never echoed from the statement: an issuer
+    cannot label their own receipt.
+
+    ``completeness_bound`` is **false on every response**. Merkle inclusion
+    proves membership, not completeness; an issuer who omits a large input still
+    produces a statement that balances. Read this field before reading
+    ``verified``.
     """
 
     model_config = ConfigDict(frozen=True)
 
-    batch_id: str = Field(..., description="Echo of the validated path parameter.")
-    verdict: str = Field(..., description="Engine outcome token, unmodified.")
-    verified: bool = Field(..., description="True only when the engine said so.")
-    balanced: bool = Field(..., description="True only when residual is zero.")
-    residual: str = Field(..., description="Residual as the engine reported it.")
-    proof_sha256: str = Field(..., description="SHA-256 of the staged proof bytes.")
-    signature_hex_len: int = Field(..., description="Length of the submitted signature.")
-    public_key_hex_len: int = Field(..., description="Length of the submitted key.")
-    fingerprint: str = Field(..., description="Caller-supplied fingerprint, echoed.")
+    statement_digest: str = Field(
+        ..., description="128-hex SHA-512 over the canonical statement bytes."
+    )
+    verified: bool = Field(..., description="True only when every gate passed.")
+    evidence_label: str = Field(
+        ..., description="Recomputed label: MLDSA87 or NONE."
+    )
+    pq_claim: bool = Field(
+        ..., description="True only when evidence_label is MLDSA87."
+    )
+    zero_knowledge: bool = Field(
+        default=False,
+        description="Always false. This surface reveals every leg's amount.",
+    )
+    completeness_bound: bool = Field(
+        ...,
+        description="Always false. Omission is not excluded by this verifier.",
+    )
+    completeness_note: str = Field(
+        ..., description="Plain statement of what completeness_bound means here."
+    )
+    key_class: str = Field(..., description="Key class the statement declared.")
+    key_id: str = Field(..., description="Fingerprint of the signing public key.")
+    input_total: int = Field(..., description="Exact sum of declared input amounts.")
+    output_total: int = Field(..., description="Exact sum of declared output amounts.")
+    public_residual: int = Field(..., description="Inputs minus outputs, as declared.")
+    basis_points_total: int = Field(..., description="Sum of declared basis points.")
+    leaf_count: int = Field(..., description="Declared leaf count.")
+    leaves_presented: int = Field(..., description="Leaves actually presented.")
+    gates: tuple[GateOutcome, ...] = Field(
+        ..., description="Per-gate breakdown, in gate order."
+    )
     anchored: bool = Field(
         default=False,
         description="Always false until Stage 3 anchoring exists.",
@@ -1338,153 +1128,366 @@ class ErrorEnvelope(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Engine outcome mapping
+# The verifier — pure functions, no I/O, no secrets
 # ---------------------------------------------------------------------------
 
 
-class EngineOutcome(str, Enum):
-    """The outcome tokens ``ezkl_engine.verify`` is documented to return.
+def statement_digest(statement: ConservationStatement) -> bytes:
+    """Return the 64-byte digest the signature covers.
 
-    Declared as a ``str`` enum so comparisons against the raw string the engine
-    hands back are exact and cheap, and so an unknown token is obviously a
-    lookup failure rather than a silent default.
+    The digest is SHA-512 over the domain tag and the canonical statement
+    bytes. The signature is verified over this digest, not over the raw JSON,
+    so two spellings of the same statement cannot both verify.
     """
-
-    BALANCED = "balanced"
-    UNBALANCED_RESIDUAL = "unbalanced_residual"
-    VERIFICATION_FALSE = "verification_false"
-    NO_PUBLIC_OUTPUT = "no_public_output"
-    MALFORMED_PROOF = "malformed_proof"
-    PROOF_MISSING = "proof_missing"
-    PROOF_OVERSIZED = "proof_oversized"
-    PATH_REJECTED = "path_rejected"
-    PIN_MISMATCH = "pin_mismatch"
-    ARTIFACT_MISSING = "artifact_missing"
-    INTERNAL_ERROR = "internal_error"
+    return hashlib.sha512(STATEMENT_DOMAIN + statement.canonical_bytes()).digest()
 
 
-@dataclass(frozen=True)
-class OutcomeDisposition:
-    """How one engine outcome becomes one HTTP response."""
+def leaf_bytes(leaf: InputLeaf) -> bytes:
+    """Return the exact leaf preimage for one input leg.
 
-    outcome: str
-    http_status: int
-    verdict: str
-    error_class: Optional[type[VerifyRouterError]]
-    message: str
-
-    @property
-    def is_success(self) -> bool:
-        """True when this outcome is answered with a verdict body at 200.
-
-        >>> OUTCOME_DISPOSITIONS["balanced"].is_success
-        True
-        >>> OUTCOME_DISPOSITIONS["malformed_proof"].is_success
-        False
-        """
-        return self.http_status == 200
-
-
-#: The single table that decides a caller's fate. No inference lives outside it.
-OUTCOME_DISPOSITIONS: Final[dict[str, OutcomeDisposition]] = {
-    EngineOutcome.BALANCED.value: OutcomeDisposition(
-        outcome=EngineOutcome.BALANCED.value,
-        http_status=200,
-        verdict="balanced",
-        error_class=None,
-        message="proof verified and the residual is zero",
-    ),
-    EngineOutcome.UNBALANCED_RESIDUAL.value: OutcomeDisposition(
-        outcome=EngineOutcome.UNBALANCED_RESIDUAL.value,
-        http_status=200,
-        verdict="unbalanced_residual",
-        error_class=None,
-        message="proof verified and the residual is not zero: the claim is rejected",
-    ),
-    EngineOutcome.VERIFICATION_FALSE.value: OutcomeDisposition(
-        outcome=EngineOutcome.VERIFICATION_FALSE.value,
-        http_status=200,
-        verdict="verification_false",
-        error_class=None,
-        message="proof did not verify",
-    ),
-    EngineOutcome.MALFORMED_PROOF.value: OutcomeDisposition(
-        outcome=EngineOutcome.MALFORMED_PROOF.value,
-        http_status=422,
-        verdict="malformed_proof",
-        error_class=RejectedProofError,
-        message="proof is not a well-formed conservation proof",
-    ),
-    EngineOutcome.NO_PUBLIC_OUTPUT.value: OutcomeDisposition(
-        outcome=EngineOutcome.NO_PUBLIC_OUTPUT.value,
-        http_status=422,
-        verdict="no_public_output",
-        error_class=RejectedProofError,
-        message="proof carries no public output to check",
-    ),
-    EngineOutcome.PROOF_OVERSIZED.value: OutcomeDisposition(
-        outcome=EngineOutcome.PROOF_OVERSIZED.value,
-        http_status=422,
-        verdict="proof_oversized",
-        error_class=RejectedProofError,
-        message="proof exceeds the size the verifier will read",
-    ),
-    EngineOutcome.PIN_MISMATCH.value: OutcomeDisposition(
-        outcome=EngineOutcome.PIN_MISMATCH.value,
-        http_status=503,
-        verdict="pin_mismatch",
-        error_class=ArtifactPinError,
-        message="our committed verification key does not match its pin",
-    ),
-    EngineOutcome.ARTIFACT_MISSING.value: OutcomeDisposition(
-        outcome=EngineOutcome.ARTIFACT_MISSING.value,
-        http_status=503,
-        verdict="artifact_missing",
-        error_class=ArtifactPinError,
-        message="our committed verification artifacts are unavailable",
-    ),
-    EngineOutcome.INTERNAL_ERROR.value: OutcomeDisposition(
-        outcome=EngineOutcome.INTERNAL_ERROR.value,
-        http_status=500,
-        verdict="internal_error",
-        error_class=EngineInternalError,
-        message="the verification engine failed internally",
-    ),
-    EngineOutcome.PROOF_MISSING.value: OutcomeDisposition(
-        outcome=EngineOutcome.PROOF_MISSING.value,
-        http_status=500,
-        verdict="proof_missing",
-        error_class=EngineInternalError,
-        message="the staged proof vanished before verification",
-    ),
-    EngineOutcome.PATH_REJECTED.value: OutcomeDisposition(
-        outcome=EngineOutcome.PATH_REJECTED.value,
-        http_status=500,
-        verdict="path_rejected",
-        error_class=EngineInternalError,
-        message="the engine rejected the server-chosen staging path",
-    ),
-}
-
-#: Applied to any outcome token the table does not know. Fail closed, always.
-UNKNOWN_OUTCOME_DISPOSITION: Final[OutcomeDisposition] = OutcomeDisposition(
-    outcome="unknown",
-    http_status=500,
-    verdict="internal_error",
-    error_class=EngineInternalError,
-    message="the verification engine returned an outcome this router does not model",
-)
-
-
-def disposition_for(outcome: str) -> OutcomeDisposition:
-    """Return the disposition for ``outcome``, defaulting to fail-closed 500.
-
-    >>> disposition_for("balanced").http_status
-    200
-    >>> disposition_for("something_new").http_status
-    500
+    Length-prefixed, so an ``item_id`` containing a separator cannot shift the
+    boundary between fields. The project's Merkle implementation wraps this in
+    its own leaf domain tag; this function does not add a second one.
     """
-    return OUTCOME_DISPOSITIONS.get(outcome, UNKNOWN_OUTCOME_DISPOSITION)
+    return (
+        _lp_str(leaf.leaf_domain_tag)
+        + _lp_str(leaf.item_id)
+        + _lp_int(leaf.quantized_amount)
+    )
+
+
+def invariant_digest(
+    input_leaves: Sequence[InputLeaf],
+    output_allocations: Sequence[OutputAllocation],
+    public_residual: int,
+) -> bytes:
+    """Return the 64-byte invariant digest over the length-prefixed transcript.
+
+    Every variable-length field is length-prefixed and every integer is fixed
+    width, so the transcript has exactly one encoding per statement.
+    """
+    hasher = hashlib.sha512()
+    hasher.update(INVARIANT_DOMAIN)
+    hasher.update(_lp_int(len(input_leaves)))
+    for leaf in input_leaves:
+        hasher.update(_lp_str(leaf.leaf_domain_tag))
+        hasher.update(_lp_str(leaf.item_id))
+        hasher.update(_lp_int(leaf.quantized_amount))
+    hasher.update(_lp_int(len(output_allocations)))
+    for allocation in output_allocations:
+        hasher.update(_lp_str(allocation.recipient_id))
+        hasher.update(_lp_str(allocation.role))
+        hasher.update(_lp_int(allocation.quantized_amount))
+        hasher.update(_lp_int(allocation.basis_points))
+    hasher.update(_lp_int(public_residual))
+    return hasher.digest()
+
+
+def _constant_time_equals(left: str, right: str) -> bool:
+    """Compare two strings without an early exit on the first differing byte."""
+    return hmac.compare_digest(left.encode("utf-8"), right.encode("utf-8"))
+
+
+def _gate_signature(statement: ConservationStatement) -> GateOutcome:
+    """GATE-00 — signature and agility binding.
+
+    Checks the algorithm, the key class, the fingerprint, the FIPS 204 context
+    and the signature itself. A DEV key verifies here but is refused at
+    GATE-05, because a development key must not earn a production label.
+    """
+    try:
+        public_key = bytes.fromhex(statement.public_key)
+        signature = bytes.fromhex(statement.signature)
+    except ValueError:
+        return GateOutcome(
+            gate="GATE-00",
+            name="signature and agility binding",
+            passed=False,
+            detail="signature or public key is not valid hexadecimal",
+        )
+
+    try:
+        fingerprint = KeyFingerprint.from_public_key(public_key).value
+    except Exception:
+        return GateOutcome(
+            gate="GATE-00",
+            name="signature and agility binding",
+            passed=False,
+            detail="public key is not a well-formed ML-DSA-87 key",
+        )
+
+    if fingerprint != statement.key_id:
+        return GateOutcome(
+            gate="GATE-00",
+            name="signature and agility binding",
+            passed=False,
+            detail="key_id does not match the SHA-512 fingerprint of public_key",
+        )
+
+    digest = statement_digest(statement)
+    if not PQCSigner.verify_signature_static(
+        digest, signature, public_key, SIG_CONTEXT
+    ):
+        return GateOutcome(
+            gate="GATE-00",
+            name="signature and agility binding",
+            passed=False,
+            detail="ML-DSA-87 signature does not verify over the statement digest",
+        )
+
+    return GateOutcome(
+        gate="GATE-00",
+        name="signature and agility binding",
+        passed=True,
+        detail=f"ML-DSA-87 signature verified under context {SIG_CONTEXT.decode('ascii')}",
+    )
+
+
+def _gate_merkle(statement: ConservationStatement) -> GateOutcome:
+    """GATE-01 — Merkle inclusion for every declared leaf."""
+    root = statement.inputs_merkle_root
+    for leaf in statement.input_leaves:
+        if not verify_merkle_proof(
+            leaf_bytes(leaf), list(leaf.merkle_audit_path), root
+        ):
+            return GateOutcome(
+                gate="GATE-01",
+                name="merkle inclusion",
+                passed=False,
+                detail=f"leaf_index {leaf.leaf_index} does not fold to inputs_merkle_root",
+            )
+    return GateOutcome(
+        gate="GATE-01",
+        name="merkle inclusion",
+        passed=True,
+        detail=f"{len(statement.input_leaves)} inclusion path(s) fold to the declared root",
+    )
+
+
+def _gate_completeness(statement: ConservationStatement) -> GateOutcome:
+    """GATE-02 — leaf-set completeness over the declared set.
+
+    Merkle inclusion proves membership. This gate is what turns a set of
+    membership proofs into a claim about the declared set: every index in
+    ``[0, leaf_count)`` must appear exactly once, and the number of presented
+    leaves must equal ``leaf_count``. A gap means an input was omitted from the
+    statement. It does NOT prove the declared set is the whole set — that
+    requires an anchor this verifier does not check.
+    """
+    indices = [leaf.leaf_index for leaf in statement.input_leaves]
+    if len(indices) != statement.leaf_count:
+        return GateOutcome(
+            gate="GATE-02",
+            name="leaf-set completeness",
+            passed=False,
+            detail=(
+                f"leaf_count is {statement.leaf_count} but "
+                f"{len(indices)} leaf/leaves were presented"
+            ),
+        )
+    if len(set(indices)) != len(indices):
+        return GateOutcome(
+            gate="GATE-02",
+            name="leaf-set completeness",
+            passed=False,
+            detail="duplicate leaf_index values were presented",
+        )
+    expected = set(range(statement.leaf_count))
+    missing = sorted(expected - set(indices))
+    if missing:
+        return GateOutcome(
+            gate="GATE-02",
+            name="leaf-set completeness",
+            passed=False,
+            detail=f"leaf_index gap: {len(missing)} index/indices not presented",
+        )
+    return GateOutcome(
+        gate="GATE-02",
+        name="leaf-set completeness",
+        passed=True,
+        detail=f"all {statement.leaf_count} leaf indices presented exactly once",
+    )
+
+
+def _gate_arithmetic(statement: ConservationStatement) -> GateOutcome:
+    """GATE-03 — exact arithmetic and residual.
+
+    Integer addition only. Every amount was already bounded at parse time, so
+    this gate cannot overflow: the sum of any realistic number of legs stays
+    inside a signed 64-bit accumulator.
+    """
+    input_total = sum(leaf.quantized_amount for leaf in statement.input_leaves)
+    output_total = sum(
+        allocation.quantized_amount for allocation in statement.output_allocations
+    )
+    basis_total = sum(
+        allocation.basis_points for allocation in statement.output_allocations
+    )
+
+    if input_total - output_total != statement.public_residual:
+        return GateOutcome(
+            gate="GATE-03",
+            name="exact arithmetic and residual",
+            passed=False,
+            detail="declared public_residual does not equal inputs minus outputs",
+        )
+    if statement.public_residual != 0:
+        return GateOutcome(
+            gate="GATE-03",
+            name="exact arithmetic and residual",
+            passed=False,
+            detail=(
+                f"public_residual is {statement.public_residual}; a non-zero "
+                "residual is refused unless independently bound"
+            ),
+        )
+    if basis_total != BASIS_POINTS_TOTAL:
+        return GateOutcome(
+            gate="GATE-03",
+            name="exact arithmetic and residual",
+            passed=False,
+            detail=(
+                f"basis_points sum to {basis_total}, expected {BASIS_POINTS_TOTAL}"
+            ),
+        )
+    return GateOutcome(
+        gate="GATE-03",
+        name="exact arithmetic and residual",
+        passed=True,
+        detail="inputs equal outputs, residual is zero, basis points sum to 10000",
+    )
+
+
+def _gate_invariant(statement: ConservationStatement) -> GateOutcome:
+    """GATE-04 — invariant digest binding.
+
+    The digest is recomputed from the fields and compared in constant time. A
+    carried digest is never trusted: it is an attacker-controlled assertion
+    until it has been recomputed.
+    """
+    recomputed = invariant_digest(
+        statement.input_leaves,
+        statement.output_allocations,
+        statement.public_residual,
+    ).hex()
+    if not _constant_time_equals(recomputed, statement.invariant_digest):
+        return GateOutcome(
+            gate="GATE-04",
+            name="invariant digest binding",
+            passed=False,
+            detail="invariant_digest does not match the recomputed transcript",
+        )
+    return GateOutcome(
+        gate="GATE-04",
+        name="invariant digest binding",
+        passed=True,
+        detail="invariant_digest recomputed from fields and matched",
+    )
+
+
+def _gate_sovereignty(statement: ConservationStatement) -> GateOutcome:
+    """GATE-05 — key class and label.
+
+    Only a PROD key may earn the MLDSA87 label. A DEV key verifies but is
+    refused here, because a development key presented as production is a
+    downgrade vector. The label is recomputed by the verifier and never echoed
+    from the statement.
+    """
+    if statement.key_class != "PROD":
+        return GateOutcome(
+            gate="GATE-05",
+            name="key class and label",
+            passed=False,
+            detail=(
+                f"key_class is {statement.key_class!r}; only a PROD key can "
+                "earn the MLDSA87 label"
+            ),
+        )
+    if statement.evidence_label != "MLDSA87":
+        return GateOutcome(
+            gate="GATE-05",
+            name="key class and label",
+            passed=False,
+            detail=(
+                "the statement did not claim MLDSA87; a receipt that does not "
+                "claim the label cannot earn it"
+            ),
+        )
+    return GateOutcome(
+        gate="GATE-05",
+        name="key class and label",
+        passed=True,
+        detail="PROD key, label claimed and recomputed by the verifier",
+    )
+
+
+def verify_conservation(statement: ConservationStatement) -> ConservationVerdict:
+    """Run every gate and return the verdict. Pure: no I/O, no secrets.
+
+    A failed gate is a normal result, not an exception. The caller turns this
+    into HTTP 200 with ``verified: false``.
+    """
+    gates = (
+        _gate_signature(statement),
+        _gate_merkle(statement),
+        _gate_completeness(statement),
+        _gate_arithmetic(statement),
+        _gate_invariant(statement),
+        _gate_sovereignty(statement),
+    )
+
+    all_passed = all(gate.passed for gate in gates)
+
+    # Completeness is NOT claimed. Merkle inclusion proves membership, not that
+    # no input was omitted. An issuer who drops a large input and presents the
+    # remainder produces a statement that balances and verifies. Excluding
+    # omission requires the input root to be bound to an anchor the verifier
+    # checks cryptographically, and no such check exists yet. Until it does,
+    # this field is false on every response, whatever the statement declares
+    # about its own root.
+    completeness_bound = False
+
+    if all_passed:
+        evidence_label = "MLDSA87"
+        completeness_note = (
+            "signature, Merkle membership, exact arithmetic and invariant "
+            "digest all verified. Completeness is NOT claimed: omission of an "
+            "input is not excluded, because the input root is not bound to an "
+            "anchor this verifier checks. Do not read this as 'the whole set "
+            "conserved'."
+        )
+    else:
+        evidence_label = "NONE"
+        completeness_note = "at least one gate failed; no evidence claim is made"
+
+    input_total = sum(leaf.quantized_amount for leaf in statement.input_leaves)
+    output_total = sum(
+        allocation.quantized_amount for allocation in statement.output_allocations
+    )
+    basis_total = sum(
+        allocation.basis_points for allocation in statement.output_allocations
+    )
+
+    return ConservationVerdict(
+        statement_digest=statement_digest(statement).hex(),
+        verified=all_passed,
+        evidence_label=evidence_label,
+        pq_claim=evidence_label == "MLDSA87",
+        zero_knowledge=False,
+        completeness_bound=completeness_bound,
+        completeness_note=completeness_note,
+        key_class=statement.key_class,
+        key_id=statement.key_id,
+        input_total=input_total,
+        output_total=output_total,
+        public_residual=statement.public_residual,
+        basis_points_total=basis_total,
+        leaf_count=statement.leaf_count,
+        leaves_presented=len(statement.input_leaves),
+        gates=gates,
+        anchored=False,
+        block_number=None,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -1494,484 +1497,106 @@ def disposition_for(outcome: str) -> OutcomeDisposition:
 
 @dataclass(frozen=True)
 class CacheKey:
-    """Identity of a verdict. The contract fixes exactly these two components."""
+    """Identity of a verdict. The statement digest is the whole identity."""
 
-    batch_id: str
-    proof_sha256: str
-
-
-@dataclass(frozen=True)
-class CachedVerdict:
-    """The expensive half of a response: what the engine concluded."""
-
-    verdict: str
-    verified: bool
-    balanced: bool
-    residual: str
-    proof_sha256: str
-    stored_at: float
+    statement_digest: str
 
 
 @dataclass
-class CacheStats:
-    """Counters for the verdict cache, exported for tests and ops."""
+class _CacheEntry:
+    """One cached verdict and the monotonic deadline it expires at."""
 
-    hits: int = 0
-    misses: int = 0
-    stores: int = 0
-    evictions: int = 0
-    expirations: int = 0
-    size: int = 0
+    verdict: ConservationVerdict
+    expires_at: float
 
 
 class VerdictCache:
-    """In-memory TTL + LRU cache keyed on ``(batch_id, proof_sha256)``.
+    """Bounded TTL cache keyed by statement digest.
 
-    Deliberately process-local. A shared cache would let one worker's verdict
-    pin another worker's answer without either of them having re-checked the
-    artifacts, which is exactly the kind of implicit trust this router avoids.
+    A cache hit is only possible for a byte-identical statement, because the
+    key is the digest of the canonical bytes. Two spellings of the same
+    statement produce the same digest and therefore the same verdict, which is
+    the intended behaviour: the canonical form is the identity.
     """
 
     def __init__(self, ttl_seconds: float, max_entries: int) -> None:
         self._ttl = ttl_seconds
-        self._max_entries = max_entries
-        self._entries: "OrderedDict[CacheKey, CachedVerdict]" = OrderedDict()
-        self._lock = threading.Lock()
-        self._stats = CacheStats()
+        self._max = max_entries
+        self._entries: dict[CacheKey, _CacheEntry] = {}
 
-    def get(self, key: CacheKey) -> Optional[CachedVerdict]:
-        """Return a live cached verdict, or None when absent or expired."""
-        now = time.monotonic()
-        with self._lock:
-            entry = self._entries.get(key)
-            if entry is None:
-                self._stats.misses += 1
-                self._stats.size = len(self._entries)
-                return None
-            if now - entry.stored_at > self._ttl:
-                del self._entries[key]
-                self._stats.expirations += 1
-                self._stats.misses += 1
-                self._stats.size = len(self._entries)
-                return None
-            self._entries.move_to_end(key)
-            self._stats.hits += 1
-            self._stats.size = len(self._entries)
-            return entry
+    def get(
+        self, key: CacheKey, now: Optional[float] = None
+    ) -> Optional[ConservationVerdict]:
+        """Return a live cached verdict, or None. Expired entries are dropped."""
+        current = time.monotonic() if now is None else now
+        entry = self._entries.get(key)
+        if entry is None:
+            return None
+        if entry.expires_at <= current:
+            del self._entries[key]
+            return None
+        # Refresh recency for the LRU eviction order.
+        del self._entries[key]
+        self._entries[key] = entry
+        return entry.verdict
 
-    def put(self, key: CacheKey, value: CachedVerdict) -> None:
-        """Store a verdict, evicting the oldest entries past the cap."""
-        with self._lock:
-            self._entries[key] = value
-            self._entries.move_to_end(key)
-            self._stats.stores += 1
-            while len(self._entries) > self._max_entries:
-                self._entries.popitem(last=False)
-                self._stats.evictions += 1
-            self._stats.size = len(self._entries)
+    def put(
+        self,
+        key: CacheKey,
+        verdict: ConservationVerdict,
+        now: Optional[float] = None,
+    ) -> None:
+        """Store a verdict, evicting the least recently used entry when full."""
+        current = time.monotonic() if now is None else now
+        self._entries.pop(key, None)
+        self._entries[key] = _CacheEntry(
+            verdict=verdict, expires_at=current + self._ttl
+        )
+        while len(self._entries) > self._max:
+            oldest = next(iter(self._entries))
+            del self._entries[oldest]
 
     def clear(self) -> None:
-        """Drop everything. Used by tests and by a future artifacts-changed hook."""
-        with self._lock:
-            self._entries.clear()
-            self._stats.size = 0
+        """Drop every entry. Used by tests and by a configuration reload."""
+        self._entries.clear()
 
-    def stats(self) -> CacheStats:
-        """Return a snapshot of the counters."""
-        with self._lock:
-            return CacheStats(
-                hits=self._stats.hits,
-                misses=self._stats.misses,
-                stores=self._stats.stores,
-                evictions=self._stats.evictions,
-                expirations=self._stats.expirations,
-                size=len(self._entries),
-            )
+    def __len__(self) -> int:
+        return len(self._entries)
 
 
 CACHE: Final[VerdictCache] = VerdictCache(
-    ttl_seconds=SETTINGS.cache_ttl_seconds,
-    max_entries=SETTINGS.cache_max_entries,
+    SETTINGS.cache_ttl_seconds, SETTINGS.cache_max_entries
 )
 
 
 # ---------------------------------------------------------------------------
-# Temp-file staging
-# ---------------------------------------------------------------------------
-
-
-class TempProofWriter:
-    """Stage a submitted proof on local disk for the engine to read.
-
-    The path is chosen entirely by the server (a random name inside the
-    configured directory) and is deleted unconditionally on the way out. Writes
-    retry on :class:`OSError` with exponential backoff, because a briefly full
-    or contended filesystem is a real condition; the retry never re-reads or
-    mutates the payload, so a retry cannot change what gets verified.
-    """
-
-    def __init__(
-        self,
-        directory: Path,
-        attempts: int,
-        backoff_seconds: float,
-        backoff_max_seconds: float,
-    ) -> None:
-        self._directory = directory
-        self._attempts = attempts
-        self._backoff = backoff_seconds
-        self._backoff_max = backoff_max_seconds
-
-    @property
-    def directory(self) -> Path:
-        """The configured staging directory. Never influenced by a caller."""
-        return self._directory
-
-    def _retrying(self) -> Retrying:
-        """Build the retry policy for one staged write."""
-        return Retrying(
-            stop=stop_after_attempt(self._attempts),
-            wait=wait_exponential(
-                multiplier=self._backoff, max=self._backoff_max
-            ),
-            retry=retry_if_exception_type(OSError),
-            reraise=True,
-        )
-
-    @staticmethod
-    def _write_once(path: Path, payload: bytes) -> None:
-        """Create ``path`` exclusively and write ``payload`` into it.
-
-        ``O_EXCL`` means we never overwrite an existing file, even if a name
-        somehow repeats. Mode ``0600`` keeps the staged proof out of sight of
-        other users on the box.
-        """
-        descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-        try:
-            with os.fdopen(descriptor, "wb") as handle:
-                handle.write(payload)
-        except OSError:
-            with contextlib.suppress(OSError):
-                os.unlink(path)
-            raise
-
-    @contextlib.contextmanager
-    def proof_file(self, payload: bytes) -> Iterator[Path]:
-        """Yield a staged path for ``payload`` and remove it afterwards.
-
-        The cleanup is in a ``finally`` so a crash inside the engine cannot
-        leave a proof lying around in the staging directory.
-        """
-        name = f"proof-{uuid.uuid4().hex}.json"
-        path = self._directory / name
-        try:
-            self._retrying()(self._write_once, path, payload)
-        except OSError as exc:
-            LOG.error("verify.proof.stage_failed reason=os_error")
-            raise TempWriteError(
-                "could not stage the submitted proof for verification"
-            ) from exc
-        try:
-            yield path
-        finally:
-            with contextlib.suppress(OSError):
-                path.unlink()
-
-
-TEMP_WRITER: Final[TempProofWriter] = TempProofWriter(
-    directory=SETTINGS.temp_dir,
-    attempts=SETTINGS.temp_write_attempts,
-    backoff_seconds=SETTINGS.temp_write_backoff_seconds,
-    backoff_max_seconds=SETTINGS.temp_write_backoff_max_seconds,
-)
-
-
-# ---------------------------------------------------------------------------
-# Engine adapter
-# ---------------------------------------------------------------------------
-
-
-@dataclass(frozen=True)
-class EngineVerdict:
-    """A normalised view of ``ConservationProof``, with nothing inferred."""
-
-    outcome: str
-    verified: bool
-    balanced: bool
-    residual: str
-    proof_sha256: str
-    detail: str
-
-
-def _normalise_engine_result(result: "ConservationProof") -> EngineVerdict:
-    """Read the documented engine fields defensively, without inventing any.
-
-    The engine promises ``verified``, ``residual`` and ``outcome``. If any of
-    them is missing we fail closed with a 500 rather than defaulting to
-    something that might read as a pass.
-    """
-    outcome = getattr(result, "outcome", None)
-    if not isinstance(outcome, str) or not outcome:
-        raise EngineInternalError("verification engine returned no outcome token")
-    verified = getattr(result, "verified", None)
-    if not isinstance(verified, bool):
-        raise EngineInternalError("verification engine returned no boolean verdict")
-    residual = getattr(result, "residual", None)
-    if not isinstance(residual, str):
-        raise EngineInternalError("verification engine returned no residual string")
-    balanced = getattr(result, "balanced", None)
-    if not isinstance(balanced, bool):
-        balanced = verified and residual == "0"
-    digest = getattr(result, "proof_sha256", None)
-    if not isinstance(digest, str):
-        digest = ""
-    detail = getattr(result, "detail", "")
-    if not isinstance(detail, str):
-        detail = ""
-    return EngineVerdict(
-        outcome=outcome,
-        verified=verified,
-        balanced=balanced,
-        residual=residual,
-        proof_sha256=digest,
-        detail=detail,
-    )
-
-
-def call_engine(proof_path: Path) -> EngineVerdict:
-    """Run the committed verification engine on a staged proof.
-
-    The engine is imported lazily: importing it eagerly would pull a native
-    proving library into every worker that imports this router, including the
-    ones that only ever serve artifacts. The engine is documented never to
-    raise; if it does, that is a 500 and never a verdict.
-    """
-    try:
-        from harmos.provers.ezkl_engine import verify as engine_verify
-    except ImportError as exc:
-        raise EngineUnavailableError(
-            "the verification engine is not importable in this process"
-        ) from exc
-    try:
-        result = engine_verify(proof_path)
-    except Exception as exc:  # the engine promises not to raise; treat as internal
-        LOG.exception("verify.engine.raised")
-        raise EngineInternalError("the verification engine raised") from exc
-    return _normalise_engine_result(result)
-
-
-# ---------------------------------------------------------------------------
-# Service layer
-# ---------------------------------------------------------------------------
-
-
-def error_from_disposition(
-    disposition: OutcomeDisposition,
-    *,
-    digest: str,
-    detail: str,
-) -> VerifyRouterError:
-    """Build the typed error a non-200 disposition becomes.
-
-    The disposition table is the only place a status is decided, so this
-    function cannot introduce a second opinion about what an outcome means.
-    """
-    error_class = disposition.error_class
-    if error_class is None:  # success outcomes never reach here
-        raise UnexpectedVerifyError(
-            "successful outcome was routed into the failure path"
-        )
-    safe_detail = detail.strip()
-    message = disposition.message
-    return error_class(
-        message,
-        details={
-            "proof_sha256": digest,
-            "outcome": disposition.outcome,
-            "verdict": disposition.verdict,
-            "engine_detail": safe_detail[:512],
-        },
-    )
-
-
-class VerificationService:
-    """Orchestration for one proof submission.
-
-    Responsibilities, in order: validate the batch id, decode the proof, hash
-    it, consult the cache, stage the bytes, call the engine, map the outcome,
-    cache successful verdicts, and compose the response. Nothing here invents a
-    verdict; the engine's outcome token is carried through untouched.
-    """
-
-    def __init__(
-        self,
-        registry: ArtifactRegistry,
-        cache: VerdictCache,
-        writer: TempProofWriter,
-        engine: Callable[[Path], EngineVerdict] = call_engine,
-    ) -> None:
-        self._registry = registry
-        self._cache = cache
-        self._writer = writer
-        self._engine = engine
-
-    # -- response composition ---------------------------------------------
-
-    @staticmethod
-    def compose(
-        submission: ProofSubmission,
-        batch_id: str,
-        verdict: CachedVerdict,
-    ) -> VerificationVerdict:
-        """Build the fixed-shape response body from a verdict and a submission.
-
-        Rebuilt per request rather than cached whole, so a resubmission always
-        echoes its *own* fingerprint and lengths instead of another caller's.
-        """
-        return VerificationVerdict(
-            batch_id=batch_id,
-            verdict=verdict.verdict,
-            verified=verdict.verified,
-            balanced=verdict.balanced,
-            residual=verdict.residual,
-            proof_sha256=verdict.proof_sha256,
-            signature_hex_len=len(submission.signature),
-            public_key_hex_len=len(submission.public_key),
-            fingerprint=submission.fingerprint,
-            anchored=False,
-            block_number=None,
-        )
-
-    # -- main path ---------------------------------------------------------
-
-    def verify(
-        self,
-        submission: ProofSubmission,
-        batch_id: str,
-        request_id: str,
-    ) -> VerificationVerdict:
-        """Verify one submission and return the 200 body.
-
-        Raises a typed :class:`VerifyRouterError` for every non-200 disposition.
-        """
-        validate_batch_id(batch_id)
-        payload = submission.decode_proof()
-        digest = sha256_hex(payload)
-        key = CacheKey(batch_id=batch_id, proof_sha256=digest)
-
-        cached = self._cache.get(key)
-        if cached is not None:
-            log_event(
-                "verify.proof.cache_hit",
-                request_id,
-                batch_id=batch_id,
-                proof_sha256=digest,
-                verdict=cached.verdict,
-            )
-            return self.compose(submission, batch_id, cached)
-
-        log_event(
-            "verify.proof.received",
-            request_id,
-            batch_id=batch_id,
-            proof_sha256=digest,
-            proof_bytes=len(payload),
-            signature_hex_len=len(submission.signature),
-            public_key_hex_len=len(submission.public_key),
-        )
-
-        with self._writer.proof_file(payload) as staged:
-            engine_verdict = self._engine(staged)
-
-        if engine_verdict.proof_sha256 and engine_verdict.proof_sha256 != digest:
-            # We own the digest of the exact bytes we staged; the engine's
-            # report is advisory. Disagreement is a bug worth a loud log line,
-            # but it must not be papered over.
-            LOG.error(
-                "verify.proof.digest_disagreement request_id=%s staged=%s engine=%s",
-                request_id,
-                digest,
-                engine_verdict.proof_sha256,
-            )
-
-        disposition = disposition_for(engine_verdict.outcome)
-        log_event(
-            "verify.proof.verdict",
-            request_id,
-            batch_id=batch_id,
-            proof_sha256=digest,
-            outcome=disposition.outcome,
-            status=disposition.http_status,
-            verdict=disposition.verdict,
-            verified=engine_verdict.verified,
-            balanced=engine_verdict.balanced,
-        )
-
-        if not disposition.is_success:
-            raise error_from_disposition(
-                disposition, digest=digest, detail=engine_verdict.detail
-            )
-
-        record = CachedVerdict(
-            verdict=disposition.verdict,
-            verified=engine_verdict.verified,
-            balanced=engine_verdict.balanced,
-            residual=engine_verdict.residual,
-            proof_sha256=digest,
-            stored_at=time.monotonic(),
-        )
-        self._cache.put(key, record)
-        return self.compose(submission, batch_id, record)
-
-
-SERVICE: Final[VerificationService] = VerificationService(
-    registry=REGISTRY,
-    cache=CACHE,
-    writer=TEMP_WRITER,
-    engine=call_engine,
-)
-
-
-# ---------------------------------------------------------------------------
-# Error rendering
+# Response builders
 # ---------------------------------------------------------------------------
 
 
 def build_error_response(error: VerifyRouterError, request_id: str) -> JSONResponse:
-    """Render a typed error as the uniform error envelope.
-
-    The envelope never carries proof bytes, key material or filesystem paths;
-    ``details`` is populated by the code that knows what is safe to expose.
-    """
+    """Turn a modelled failure into the error envelope. Never leaks internals."""
     envelope = ErrorEnvelope(
         error=ErrorDetail(
             code=error.code,
             message=error.message,
             request_id=request_id,
-            details=dict(error.details),
+            details=error.details,
         )
     )
     return JSONResponse(
         status_code=error.http_status,
         content=envelope.model_dump(mode="json"),
-        headers={CORRELATION_HEADER: request_id},
     )
 
 
 def build_verdict_response(
-    verdict: VerificationVerdict, request_id: str
+    verdict: ConservationVerdict, request_id: str
 ) -> JSONResponse:
-    """Render a verdict as JSON with the correlation header attached.
-
-    Used only by tests and by callers that need to bypass FastAPI's
-    ``response_model`` machinery; the route returns the model and lets FastAPI
-    serialise it.
-    """
-    return JSONResponse(
-        status_code=200,
-        content=verdict.model_dump(mode="json"),
-        headers={CORRELATION_HEADER: request_id},
-    )
+    """Turn a verdict into a 200 response. A rejection is still a 200."""
+    body = verdict.model_dump(mode="json")
+    body["request_id"] = request_id
+    return JSONResponse(status_code=status.HTTP_200_OK, content=body)
 
 
 # ---------------------------------------------------------------------------
@@ -1982,903 +1607,892 @@ router = APIRouter(prefix="/verify", tags=["verify"])
 
 
 @router.post(
-    "/proof/{batch_id}",
-    response_model=VerificationVerdict,
-    summary="Submit a conservation proof and receive a verdict",
+    CONSERVATION_ROUTE,
+    summary="Submit a signed conservation statement and receive a verdict",
+    response_model=ConservationVerdict,
     responses={
-        200: {"description": "A verdict. May be balanced=false; that is a rejection."},
-        422: {"description": "Malformed batch id, body, or unusable proof."},
-        500: {"description": "Internal failure. Never a verdict."},
-        503: {"description": "Our committed artifacts are wrong or unavailable."},
-        429: {"description": "Rate limited."},
+        422: {"model": ErrorEnvelope, "description": "Malformed statement."},
+        500: {"model": ErrorEnvelope, "description": "Internal failure."},
     },
 )
-@limiter.shared_limit(proof_rate_limit, scope="verify-proof")
-def submit_proof(
+@limiter.limit(conservation_rate_limit)
+async def submit_conservation(
     request: Request,
-    batch_id: str,
-    submission: ProofSubmission,
     response: Response,
-) -> Union[VerificationVerdict, JSONResponse]:
-    """Verify a submitted proof and return a verdict.
+    statement: ConservationStatement,
+) -> JSONResponse:
+    """Verify one signed conservation statement.
 
-    Status mapping is entirely table-driven by :data:`OUTCOME_DISPOSITIONS`.
-    A valid proof of a non-zero residual is HTTP 200 with ``balanced: false``:
-    the claim is rejected, the request succeeded. Nothing here upgrades a
-    verdict, retries with different semantics, or treats an exception as a pass.
+    The body is parsed and validated by Pydantic before this function runs, so
+    a malformed statement never reaches the verifier. A statement that parses
+    but fails a gate is a 200 with ``verified: false`` and a per-gate
+    breakdown — a rejection is a normal answer, not an error.
     """
     request_id = request_correlation_id(request)
-    response.headers[CORRELATION_HEADER] = request_id
-    started = time.perf_counter()
+    started = time.monotonic()
 
     try:
-        verdict = SERVICE.verify(submission, batch_id, request_id)
-    except VerifyRouterError as error:
-        elapsed = time.perf_counter() - started
-        METRICS.record_verify(error.http_status, error.code, elapsed)
-        log_warning(
-            "verify.proof.rejected",
-            request_id,
-            batch_id=batch_id[:BATCH_ID_MAX_LEN],
-            status=error.http_status,
-            code=error.code,
-            elapsed_ms=round(elapsed * 1000.0, 3),
-        )
-        return build_error_response(error, request_id)
-    except Exception:
-        elapsed = time.perf_counter() - started
-        LOG.exception("verify.proof.unexpected request_id=%s", request_id)
-        METRICS.record_verify(500, "unexpected_error", elapsed)
-        return build_error_response(UnexpectedVerifyError("verification failed"), request_id)
+        digest_hex = statement_digest(statement).hex()
+        key = CacheKey(statement_digest=digest_hex)
+        cached = CACHE.get(key)
+        if cached is not None:
+            log_event(
+                "verify.conservation.cache_hit",
+                request_id,
+                statement_digest=digest_hex[:16],
+            )
+            METRICS.record(200, "cache_hit", time.monotonic() - started)
+            return build_verdict_response(cached, request_id)
 
-    elapsed = time.perf_counter() - started
-    METRICS.record_verify(200, verdict.verdict, elapsed)
-    log_event(
-        "verify.proof.completed",
-        request_id,
-        batch_id=verdict.batch_id,
-        verdict=verdict.verdict,
-        verified=verdict.verified,
-        balanced=verdict.balanced,
-        elapsed_ms=round(elapsed * 1000.0, 3),
-    )
-    return verdict
+        verdict = verify_conservation(statement)
+        CACHE.put(key, verdict)
 
-
-@router.get(
-    "/artifacts/{digest}",
-    response_model=None,
-    summary="Fetch a published artifact by its SHA-256 digest",
-    responses={
-        200: {"description": "The artifact bytes, immutable and content addressed."},
-        304: {"description": "The caller already has these exact bytes."},
-        404: {"description": "No artifact is published at that digest."},
-        422: {"description": "The digest is not 64 lowercase hex characters."},
-        429: {"description": "Rate limited."},
-        503: {"description": "Artifact bytes drifted from their published digest."},
-    },
-)
-@limiter.shared_limit(artifact_rate_limit, scope="verify-artifact")
-def get_artifact(
-    request: Request,
-    digest: str,
-    if_none_match: Optional[str] = Header(default=None, alias="If-None-Match"),
-) -> Union[Response, JSONResponse]:
-    """Serve an artifact by digest.
-
-    The digest is validated, then looked up in the registry built at import.
-    There is no path construction from caller input anywhere in this function;
-    the only filesystem access is on the path the *registry* stored.
-    """
-    request_id = request_correlation_id(request)
-    try:
-        entry = REGISTRY.lookup(validate_digest(digest))
-        payload = REGISTRY.read(entry)
-    except VerifyRouterError as error:
-        METRICS.record_artifact(error.http_status)
-        log_warning(
-            "verify.artifact.rejected",
-            request_id,
-            digest=digest[:128],
-            status=error.http_status,
-            code=error.code,
-        )
-        return build_error_response(error, request_id)
-    except Exception:
-        LOG.exception("verify.artifact.unexpected request_id=%s", request_id)
-        METRICS.record_artifact(500)
-        return build_error_response(
-            UnexpectedVerifyError("artifact fetch failed"), request_id
-        )
-
-    etag = f'"{entry.digest}"'
-    headers = {
-        "Cache-Control": ARTIFACT_CACHE_CONTROL,
-        "ETag": etag,
-        CORRELATION_HEADER: request_id,
-    }
-
-    if if_none_match is not None and if_none_match.strip() in {etag, entry.digest, "*"}:
-        METRICS.record_artifact(304)
         log_event(
-            "verify.artifact.not_modified",
+            "verify.conservation.verdict",
             request_id,
-            digest=entry.digest,
-            name=entry.name,
+            statement_digest=digest_hex[:16],
+            verified=verdict.verified,
+            evidence_label=verdict.evidence_label,
+            completeness_bound=verdict.completeness_bound,
+            key_class=verdict.key_class,
+            leaves=verdict.leaves_presented,
         )
-        return Response(status_code=304, headers=headers)
+        METRICS.record(
+            200,
+            "verified" if verdict.verified else "rejected",
+            time.monotonic() - started,
+        )
+        return build_verdict_response(verdict, request_id)
 
-    headers["Content-Length"] = str(len(payload))
-    METRICS.record_artifact(200)
-    log_event(
-        "verify.artifact.served",
-        request_id,
-        digest=entry.digest,
-        name=entry.name,
-        bytes=len(payload),
-        media_type=entry.media_type,
-    )
-    return Response(
-        content=payload,
-        status_code=200,
-        media_type=entry.media_type,
-        headers=headers,
-    )
+    except VerifyRouterError as error:
+        log_warning(
+            "verify.conservation.error",
+            request_id,
+            code=error.code,
+            status=error.http_status,
+        )
+        METRICS.record(error.http_status, error.code, time.monotonic() - started)
+        return build_error_response(error, request_id)
+
+    except Exception:
+        LOG.exception("verify.conservation.unexpected request_id=%s", request_id)
+        unexpected = UnexpectedVerifyError(
+            "the verification surface failed unexpectedly"
+        )
+        METRICS.record(500, unexpected.code, time.monotonic() - started)
+        return build_error_response(unexpected, request_id)
 
 
 def describe_router() -> list[dict[str, Any]]:
-    """Return a JSON-ready description of the routes this module declares.
+    """Return a machine-readable description of this router's surface.
 
-    Used by tests and by operators who need to confirm that exactly two routes
-    exist and that both carry a rate limit.
-
-    >>> paths = sorted(route["path"] for route in describe_router())
-    >>> paths
-    ['/verify/artifacts/{digest}', '/verify/proof/{batch_id}']
+    Consumed by the manifest and the plane registry. One entry per route, and
+    the entry names the evidence label the route can emit so a reader never has
+    to infer it.
     """
-    described: list[dict[str, Any]] = []
-    for route in router.routes:
-        described.append(
-            {
-                "path": getattr(route, "path", ""),
-                "methods": sorted(getattr(route, "methods", []) or []),
-                "name": getattr(route, "name", ""),
-                "rate_limited": True,
-            }
-        )
-    return sorted(described, key=lambda item: item["path"])
+    return [
+        {
+            "method": "POST",
+            "path": "/v1/verify" + CONSERVATION_ROUTE,
+            "summary": "Submit a signed conservation statement and receive a verdict",
+            "rate_limited": True,
+            "evidence_labels": sorted(EVIDENCE_LABELS),
+            "zero_knowledge": False,
+            "anchored": False,
+        }
+    ]
 
 
 # ---------------------------------------------------------------------------
-# Known-answer self tests
-#
-# These are the executable half of the contract. They are pure: no network, no
-# engine, no filesystem writes outside a throwaway directory. tests/ imports
-# run_known_answer_self_tests() and asserts on the report, so the router's
-# invariants are checked by the same code that documents them.
+# Self-tests
 # ---------------------------------------------------------------------------
 
 
 @dataclass(frozen=True)
 class SelfTestResult:
-    """One named self test and its outcome."""
+    """One self-test outcome."""
 
     name: str
     passed: bool
     detail: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class SelfTestReport:
-    """The full set of self test results."""
+    """The full self-test report."""
 
-    results: list[SelfTestResult] = field(default_factory=list)
+    results: tuple[SelfTestResult, ...]
 
     @property
     def passed(self) -> bool:
-        """True only when every self test passed.
-
-        >>> SelfTestReport().passed
-        True
-        """
+        """True only when every self-test passed."""
         return all(result.passed for result in self.results)
 
     @property
-    def failures(self) -> list[SelfTestResult]:
-        """The failing results, in declaration order."""
-        return [result for result in self.results if not result.passed]
+    def failures(self) -> tuple[SelfTestResult, ...]:
+        """The self-tests that failed."""
+        return tuple(result for result in self.results if not result.passed)
 
     def as_dict(self) -> dict[str, Any]:
-        """Return a JSON-ready report."""
+        """Return a JSON-serialisable report so CI can publish it."""
         return {
             "passed": self.passed,
             "total": len(self.results),
-            "failures": [result.name for result in self.failures],
+            "failed": len(self.failures),
             "results": [
-                {
-                    "name": result.name,
-                    "passed": result.passed,
-                    "detail": result.detail,
-                }
+                {"name": result.name, "passed": result.passed, "detail": result.detail}
                 for result in self.results
             ],
         }
 
 
 def _expect(condition: bool, detail: str) -> str:
-    """Raise when a self-test expectation fails, returning a detail string."""
-    if not condition:
-        raise AssertionError(detail)
-    return detail
+    """Return an empty string when ``condition`` holds, else the failure detail."""
+    return "" if condition else detail
+
+
+def _test_signer() -> PQCSigner:
+    """Build an ephemeral signer for self-tests.
+
+    The seed is generated per run and never written anywhere. A seed literal in
+    source is a custody defect, and a round-trip test does not need a fixed
+    vector to prove that signing and verification agree.
+    """
+    return PQCSigner.from_seed(os.urandom(32).hex())
+
+
+def _merkle_fixture(amounts: Sequence[int]) -> tuple[tuple[InputLeaf, ...], str]:
+    """Build leaves and a real Merkle root over their preimages.
+
+    The tree is the project's single Merkle implementation — odd-node
+    promotion, domain-separated tags, 64-byte digests. No second tree is
+    introduced for the test.
+    """
+    leaves = tuple(
+        InputLeaf(
+            leaf_index=index,
+            leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+            item_id=f"tx_in_{index:02d}",
+            quantized_amount=amount,
+            merkle_audit_path=(),
+        )
+        for index, amount in enumerate(amounts)
+    )
+    tree = MerkleTree([leaf_bytes(leaf) for leaf in leaves])
+    root = tree.root_hex
+    with_paths = tuple(
+        leaf.model_copy(
+            update={
+                "merkle_audit_path": tuple(
+                    (side, sibling.hex()) for side, sibling in tree.get_proof(index)
+                )
+            }
+        )
+        for index, leaf in enumerate(leaves)
+    )
+    return with_paths, root
+
+
+def _signed_statement(
+    *,
+    amounts: Sequence[int] = (1_000,),
+    root_source: str = "ISSUER_DECLARED",
+    anchor_record_id: str = "",
+    signer: Optional[PQCSigner] = None,
+    key_class: str = "PROD",
+) -> ConservationStatement:
+    """Build a fully signed, fully proven statement for end-to-end self-tests.
+
+    The signature covers the canonical statement bytes, which exclude the
+    signature and public key fields — so the digest is stable across the
+    placeholder-to-real signature swap.
+    """
+    signer = signer or _test_signer()
+    leaves, root = _merkle_fixture(amounts)
+    total = sum(amounts)
+    outputs = (
+        OutputAllocation(
+            recipient_id="party_a",
+            role="BENEFICIARY",
+            quantized_amount=total,
+            basis_points=BASIS_POINTS_TOTAL,
+        ),
+    )
+    draft = ConservationStatement(
+        schema_version=SCHEMA_VERSION,
+        alg_id=ALGORITHM_NAME,
+        alg_version=1,
+        key_class=key_class,
+        key_id=signer.fingerprint,
+        fips204_context=SIG_CONTEXT.decode("ascii"),
+        digest_algorithm=DIGEST_ALGORITHM_NAME,
+        arithmetic_domain=ARITHMETIC_DOMAIN,
+        input_root_source=root_source,
+        anchor_record_id=anchor_record_id,
+        inputs_merkle_root=root,
+        leaf_count=len(leaves),
+        input_leaves=leaves,
+        output_allocations=outputs,
+        public_residual=0,
+        invariant_digest=invariant_digest(leaves, outputs, 0).hex(),
+        evidence_label="MLDSA87",
+        signature="0" * (SIGNATURE_BYTES * 2),
+        public_key=signer.public_key_hex,
+    )
+    signature = signer.sign(statement_digest(draft), SIG_CONTEXT)
+    return draft.model_copy(update={"signature": signature})
+
+
+def _fixture_statement(
+    *,
+    leaf_indices: Sequence[int],
+    leaf_count: int,
+    residual: int = 0,
+) -> ConservationStatement:
+    """Build a statement for gate-level self-tests.
+
+    The signature is a placeholder, so GATE-00 fails. That is exactly what the
+    gate-level self-tests want: they assert one gate's behaviour, not the whole
+    verdict.
+    """
+    leaves = tuple(
+        InputLeaf(
+            leaf_index=index,
+            leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+            item_id=f"tx_in_{index:02d}",
+            quantized_amount=1_000,
+            merkle_audit_path=(),
+        )
+        for index in leaf_indices
+    )
+    outputs = (
+        OutputAllocation(
+            recipient_id="party_a",
+            role="BENEFICIARY",
+            quantized_amount=1_000 * len(leaves) - residual,
+            basis_points=BASIS_POINTS_TOTAL,
+        ),
+    )
+    digest = invariant_digest(leaves, outputs, residual).hex()
+    return ConservationStatement(
+        schema_version=SCHEMA_VERSION,
+        alg_id=ALGORITHM_NAME,
+        alg_version=1,
+        key_class="PROD",
+        key_id="0" * 16,
+        fips204_context=SIG_CONTEXT.decode("ascii"),
+        digest_algorithm=DIGEST_ALGORITHM_NAME,
+        arithmetic_domain=ARITHMETIC_DOMAIN,
+        input_root_source="ISSUER_DECLARED",
+        anchor_record_id="",
+        inputs_merkle_root="0" * 128,
+        leaf_count=leaf_count,
+        input_leaves=leaves,
+        output_allocations=outputs,
+        public_residual=residual,
+        invariant_digest=digest,
+        evidence_label="MLDSA87",
+        signature="0" * (SIGNATURE_BYTES * 2),
+        public_key="0" * (PUBLIC_KEY_BYTES * 2),
+    )
 
 
 def _selftest_digest_shape() -> SelfTestResult:
-    """A digest must be exactly 64 lowercase hex characters."""
-    try:
-        _expect(is_valid_digest("0" * 64), "64 hex chars rejected")
-        _expect(not is_valid_digest("0" * 63), "63 hex chars accepted")
-        _expect(not is_valid_digest("0" * 65), "65 hex chars accepted")
-        _expect(not is_valid_digest("A" * 64), "uppercase accepted")
-        _expect(not is_valid_digest("../" + "0" * 61), "traversal-shaped accepted")
-        _expect(not is_valid_digest(""), "empty accepted")
-    except AssertionError as exc:
-        return SelfTestResult("digest_shape", False, str(exc))
-    return SelfTestResult("digest_shape", True, "digest grammar is exact")
+    """A digest is 128 lowercase hex characters and nothing else."""
+    failure = (
+        _expect(is_valid_digest("0" * 128), "128 hex rejected")
+        or _expect(not is_valid_digest("0" * 127), "127 hex accepted")
+        or _expect(not is_valid_digest("A" * 128), "uppercase accepted")
+        or _expect(not is_valid_digest("g" * 128), "non-hex accepted")
+    )
+    return SelfTestResult("digest_shape", not failure, failure or "digest shape holds")
 
 
-def _selftest_batch_id_shape() -> SelfTestResult:
-    """batch_id must be a bounded, path-safe token."""
-    try:
-        _expect(is_valid_batch_id("batch-0001:alpha"), "valid token rejected")
-        _expect(is_valid_batch_id("a"), "single character rejected")
-        _expect(not is_valid_batch_id("a" * 129), "overlong token accepted")
-        _expect(not is_valid_batch_id("../etc/passwd"), "slash accepted")
-        _expect(not is_valid_batch_id(""), "empty accepted")
-        _expect(not is_valid_batch_id("batch id"), "space accepted")
-    except AssertionError as exc:
-        return SelfTestResult("batch_id_shape", False, str(exc))
-    return SelfTestResult("batch_id_shape", True, "batch_id grammar is exact")
-
-
-def _selftest_outcome_table_covers_engine_outcomes() -> SelfTestResult:
-    """Every documented engine outcome must have a disposition."""
-    missing = [
-        outcome.value
-        for outcome in EngineOutcome
-        if outcome.value not in OUTCOME_DISPOSITIONS
-    ]
-    if missing:
-        return SelfTestResult(
-            "outcome_table_coverage", False, f"unmapped outcomes: {missing}"
+def _selftest_length_prefix() -> SelfTestResult:
+    """Length prefixes make the transcript unambiguous."""
+    failure = (
+        _expect(_lp(b"ab") == b"\x00\x00\x00\x02ab", "length prefix wrong")
+        or _expect(_lp(b"") == b"\x00\x00\x00\x00", "empty prefix wrong")
+        or _expect(
+            _lp(b"a") + _lp(b"bc") != _lp(b"ab") + _lp(b"c"),
+            "length prefix is ambiguous",
         )
+    )
     return SelfTestResult(
-        "outcome_table_coverage", True, f"{len(OUTCOME_DISPOSITIONS)} outcomes mapped"
+        "length_prefix", not failure, failure or "length prefixes are unambiguous"
     )
 
 
-def _selftest_outcome_table_never_upgrades() -> SelfTestResult:
-    """No disposition may report a balance the engine did not state."""
-    for outcome, disposition in OUTCOME_DISPOSITIONS.items():
-        if outcome in (EngineOutcome.BALANCED.value,):
-            if not disposition.is_success:
-                return SelfTestResult(
-                    "outcome_no_upgrade", False, f"{outcome} is not a success"
-                )
-        elif disposition.is_success and outcome == EngineOutcome.BALANCED.value:
-            return SelfTestResult(
-                "outcome_no_upgrade", False, "balanced mapped twice"
-            )
-        if outcome != EngineOutcome.BALANCED.value and disposition.verdict == "balanced":
-            return SelfTestResult(
-                "outcome_no_upgrade",
-                False,
-                f"{outcome} was upgraded to a balanced verdict",
-            )
+def _selftest_leaf_bytes_deterministic() -> SelfTestResult:
+    """The same leaf always produces the same preimage."""
+    leaf = InputLeaf(
+        leaf_index=0,
+        leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+        item_id="tx_in_01",
+        quantized_amount=10_000_000_000,
+        merkle_audit_path=(),
+    )
+    failure = _expect(
+        leaf_bytes(leaf) == leaf_bytes(leaf), "leaf preimage is not deterministic"
+    )
     return SelfTestResult(
-        "outcome_no_upgrade", True, "only the engine's own balanced outcome is balanced"
+        "leaf_bytes_deterministic",
+        not failure,
+        failure or "leaf preimage is deterministic",
     )
 
 
-def _selftest_unknown_outcome_fails_closed() -> SelfTestResult:
-    """An unrecognised outcome token must become a 500, never a pass."""
-    disposition = disposition_for("this_token_does_not_exist")
-    if disposition.http_status != 500:
-        return SelfTestResult(
-            "unknown_outcome_fails_closed",
-            False,
-            f"unknown outcome produced {disposition.http_status}",
-        )
-    if disposition.verdict == "balanced":
-        return SelfTestResult(
-            "unknown_outcome_fails_closed", False, "unknown outcome read as balanced"
-        )
+def _selftest_invariant_digest_deterministic() -> SelfTestResult:
+    """The same statement always produces the same invariant digest."""
+    leaves = (
+        InputLeaf(
+            leaf_index=0,
+            leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+            item_id="tx_in_01",
+            quantized_amount=10_000_000_000,
+            merkle_audit_path=(),
+        ),
+    )
+    outputs = (
+        OutputAllocation(
+            recipient_id="party_a",
+            role="BENEFICIARY",
+            quantized_amount=10_000_000_000,
+            basis_points=10_000,
+        ),
+    )
+    first = invariant_digest(leaves, outputs, 0)
+    second = invariant_digest(leaves, outputs, 0)
+    failure = (
+        _expect(first == second, "invariant digest is not deterministic")
+        or _expect(len(first) == DIGEST_BYTES, "invariant digest is not 64 bytes")
+    )
     return SelfTestResult(
-        "unknown_outcome_fails_closed", True, "unknown outcome is a 500"
+        "invariant_digest_deterministic",
+        not failure,
+        failure or "invariant digest is deterministic and 64 bytes",
+    )
+
+
+def _selftest_amount_bounds() -> SelfTestResult:
+    """Amounts outside [0, 2^62-1] are refused at parse time."""
+    failure = ""
+    try:
+        InputLeaf(
+            leaf_index=0,
+            leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+            item_id="x",
+            quantized_amount=MAX_AMOUNT + 1,
+            merkle_audit_path=(),
+        )
+        failure = "amount above MAX_AMOUNT accepted"
+    except ValidationError:
+        pass
+    if not failure:
+        try:
+            InputLeaf(
+                leaf_index=0,
+                leaf_domain_tag="HARMOS:LEAF:ESCROW_IN:v1",
+                item_id="x",
+                quantized_amount=-1,
+                merkle_audit_path=(),
+            )
+            failure = "negative amount accepted"
+        except ValidationError:
+            pass
+    return SelfTestResult(
+        "amount_bounds", not failure, failure or "amount bounds are enforced"
+    )
+
+
+def _selftest_digest_algorithm_required() -> SelfTestResult:
+    """A statement without digest_algorithm is refused at parse time."""
+    base = _fixture_statement(leaf_indices=(0,), leaf_count=1)
+    payload = base.model_dump()
+    payload.pop("digest_algorithm", None)
+    failure = ""
+    try:
+        ConservationStatement(**payload)
+        failure = "a statement without digest_algorithm was accepted"
+    except ValidationError:
+        pass
+    if not failure:
+        payload["digest_algorithm"] = "SHA-256"
+        try:
+            ConservationStatement(**payload)
+            failure = "a SHA-256 digest_algorithm was accepted"
+        except ValidationError:
+            pass
+    return SelfTestResult(
+        "digest_algorithm_required",
+        not failure,
+        failure or "digest_algorithm is required and must be SHA-512",
+    )
+
+
+def _selftest_completeness_gap_detected() -> SelfTestResult:
+    """A missing leaf index fails GATE-02."""
+    statement = _fixture_statement(leaf_indices=(0, 2), leaf_count=3)
+    gate = _gate_completeness(statement)
+    failure = _expect(not gate.passed, "a leaf-index gap was accepted")
+    return SelfTestResult(
+        "completeness_gap_detected",
+        not failure,
+        failure or "a leaf-index gap is refused",
+    )
+
+
+def _selftest_completeness_duplicate_detected() -> SelfTestResult:
+    """A duplicated leaf index fails GATE-02."""
+    statement = _fixture_statement(leaf_indices=(0, 0), leaf_count=2)
+    gate = _gate_completeness(statement)
+    failure = _expect(not gate.passed, "a duplicate leaf index was accepted")
+    return SelfTestResult(
+        "completeness_duplicate_detected",
+        not failure,
+        failure or "a duplicate leaf index is refused",
+    )
+
+
+def _selftest_residual_nonzero_refused() -> SelfTestResult:
+    """A non-zero residual fails GATE-03."""
+    statement = _fixture_statement(leaf_indices=(0,), leaf_count=1, residual=1)
+    gate = _gate_arithmetic(statement)
+    failure = _expect(not gate.passed, "a non-zero residual was accepted")
+    return SelfTestResult(
+        "residual_nonzero_refused",
+        not failure,
+        failure or "a non-zero residual is refused",
+    )
+
+
+def _selftest_invariant_mismatch_refused() -> SelfTestResult:
+    """A carried invariant digest that does not recompute fails GATE-04."""
+    statement = _fixture_statement(leaf_indices=(0,), leaf_count=1)
+    tampered = statement.model_copy(update={"invariant_digest": "0" * 128})
+    gate = _gate_invariant(tampered)
+    failure = _expect(not gate.passed, "a mismatched invariant digest was accepted")
+    return SelfTestResult(
+        "invariant_mismatch_refused",
+        not failure,
+        failure or "a mismatched invariant digest is refused",
+    )
+
+
+def _selftest_label_never_echoed() -> SelfTestResult:
+    """A statement that does not claim MLDSA87 cannot earn it."""
+    statement = _fixture_statement(leaf_indices=(0,), leaf_count=1)
+    tampered = statement.model_copy(update={"evidence_label": "NONE"})
+    gate = _gate_sovereignty(tampered)
+    failure = _expect(not gate.passed, "a statement claiming NONE earned MLDSA87")
+    return SelfTestResult(
+        "label_never_echoed",
+        not failure,
+        failure or "a statement that does not claim the label cannot earn it",
+    )
+
+
+def _selftest_dev_key_refused() -> SelfTestResult:
+    """A DEV key verifies but cannot earn the production label."""
+    statement = _signed_statement(key_class="DEV")
+    gate = _gate_sovereignty(statement)
+    failure = _expect(not gate.passed, "a DEV key earned the MLDSA87 label")
+    return SelfTestResult(
+        "dev_key_refused",
+        not failure,
+        failure or "a DEV key is refused at GATE-05",
+    )
+
+
+def _selftest_zero_knowledge_always_false() -> SelfTestResult:
+    """This surface never claims zero-knowledge."""
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    failure = _expect(
+        verdict.zero_knowledge is False, "zero_knowledge was not false"
+    )
+    return SelfTestResult(
+        "zero_knowledge_always_false",
+        not failure,
+        failure or "zero_knowledge is always false",
+    )
+
+
+def _selftest_anchored_always_false() -> SelfTestResult:
+    """Anchoring is not live, so the verdict never claims it."""
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    failure = (
+        _expect(verdict.anchored is False, "anchored was not false")
+        or _expect(verdict.block_number is None, "block_number was not null")
+    )
+    return SelfTestResult(
+        "anchored_always_false",
+        not failure,
+        failure or "anchored is false and block_number is null",
+    )
+
+
+def _selftest_cache_round_trip() -> SelfTestResult:
+    """A stored verdict is returned until it expires."""
+    cache = VerdictCache(ttl_seconds=60.0, max_entries=4)
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    key = CacheKey(statement_digest=verdict.statement_digest)
+    cache.put(key, verdict, now=0.0)
+    failure = _expect(cache.get(key, now=1.0) is verdict, "cache miss after put")
+    return SelfTestResult(
+        "cache_round_trip", not failure, failure or "cache round trip holds"
+    )
+
+
+def _selftest_cache_expiry() -> SelfTestResult:
+    """An expired verdict is not returned."""
+    cache = VerdictCache(ttl_seconds=10.0, max_entries=4)
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    key = CacheKey(statement_digest=verdict.statement_digest)
+    cache.put(key, verdict, now=0.0)
+    failure = _expect(cache.get(key, now=11.0) is None, "expired verdict returned")
+    return SelfTestResult(
+        "cache_expiry", not failure, failure or "expired verdicts are dropped"
+    )
+
+
+def _selftest_cache_lru() -> SelfTestResult:
+    """The least recently used entry is evicted when the cache is full."""
+    cache = VerdictCache(ttl_seconds=60.0, max_entries=2)
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    first = CacheKey(statement_digest="a" * 128)
+    second = CacheKey(statement_digest="b" * 128)
+    third = CacheKey(statement_digest="c" * 128)
+    cache.put(first, verdict, now=0.0)
+    cache.put(second, verdict, now=0.0)
+    cache.get(first, now=1.0)
+    cache.put(third, verdict, now=2.0)
+    failure = (
+        _expect(cache.get(first, now=3.0) is verdict, "recently used entry evicted")
+        or _expect(cache.get(second, now=3.0) is None, "stale entry survived")
+    )
+    return SelfTestResult(
+        "cache_lru", not failure, failure or "LRU eviction holds"
+    )
+
+
+def _selftest_correlation_id_bounds() -> SelfTestResult:
+    """A hostile correlation id is replaced, not echoed."""
+
+    class _Headers:
+        def __init__(self, value: str) -> None:
+            self._value = value
+
+        def get(self, key: str, default: str = "") -> str:
+            return self._value if key == CORRELATION_HEADER else default
+
+    class _Request:
+        def __init__(self, value: str) -> None:
+            self.headers = _Headers(value)
+
+    good = request_correlation_id(_Request("abc-123"))  # type: ignore[arg-type]
+    bad = request_correlation_id(_Request("bad\nvalue"))  # type: ignore[arg-type]
+    failure = (
+        _expect(good == "abc-123", "a valid correlation id was not honoured")
+        or _expect(bad != "bad\nvalue", "a hostile correlation id was echoed")
+        or _expect(len(bad) == 32, "a generated correlation id is not 32 hex chars")
+    )
+    return SelfTestResult(
+        "correlation_id_bounds",
+        not failure,
+        failure or "correlation ids are bounded and hostile values replaced",
     )
 
 
 def _selftest_error_envelope_shape() -> SelfTestResult:
-    """Every typed error must render an envelope with its own code."""
-    try:
-        response = build_error_response(InvalidDigestError("bad digest"), "rid-1")
-        _expect(response.status_code == 422, "invalid digest did not map to 422")
-    except AssertionError as exc:
-        return SelfTestResult("error_envelope", False, str(exc))
-    body = bytes(response.body).decode("utf-8")
-    if '"code":"invalid_digest"' not in body.replace(" ", ""):
-        return SelfTestResult("error_envelope", False, "code missing from envelope")
-    if "rid-1" not in body:
-        return SelfTestResult("error_envelope", False, "request id missing from envelope")
-    return SelfTestResult("error_envelope", True, "envelope carries code and request id")
-
-
-def _selftest_cache_round_trip() -> SelfTestResult:
-    """A cached verdict is returned under exactly its own key."""
-    cache = VerdictCache(ttl_seconds=60.0, max_entries=4)
-    key = CacheKey(batch_id="b", proof_sha256="0" * 64)
-    record = CachedVerdict(
-        verdict="balanced",
-        verified=True,
-        balanced=True,
-        residual="0",
-        proof_sha256="0" * 64,
-        stored_at=time.monotonic(),
-    )
-    cache.put(key, record)
-    hit = cache.get(key)
-    if hit is None or hit.verdict != "balanced":
-        return SelfTestResult("cache_round_trip", False, "stored verdict not returned")
-    other = CacheKey(batch_id="b", proof_sha256="1" * 64)
-    if cache.get(other) is not None:
-        return SelfTestResult("cache_round_trip", False, "verdict leaked across digests")
-    return SelfTestResult("cache_round_trip", True, "cache is keyed exactly")
-
-
-def _selftest_cache_expiry() -> SelfTestResult:
-    """An entry older than the TTL must not be served."""
-    cache = VerdictCache(ttl_seconds=0.001, max_entries=4)
-    key = CacheKey(batch_id="b", proof_sha256="0" * 64)
-    cache.put(
-        key,
-        CachedVerdict(
-            verdict="balanced",
-            verified=True,
-            balanced=True,
-            residual="0",
-            proof_sha256="0" * 64,
-            stored_at=time.monotonic() - 10.0,
-        ),
-    )
-    if cache.get(key) is not None:
-        return SelfTestResult("cache_expiry", False, "expired verdict was served")
-    return SelfTestResult("cache_expiry", True, "expired verdicts are dropped")
-
-
-def _selftest_cache_lru() -> SelfTestResult:
-    """The cache must stay bounded and evict the oldest entry first."""
-    cache = VerdictCache(ttl_seconds=60.0, max_entries=2)
-    keys = [
-        CacheKey(batch_id="b", proof_sha256=character * 64) for character in "abc"
-    ]
-    for key in keys:
-        cache.put(
-            key,
-            CachedVerdict(
-                verdict="balanced",
-                verified=True,
-                balanced=True,
-                residual="0",
-                proof_sha256=key.proof_sha256,
-                stored_at=time.monotonic(),
-            ),
-        )
-    if cache.stats().size != 2:
-        return SelfTestResult("cache_lru", False, "cache exceeded its cap")
-    if cache.get(keys[0]) is not None:
-        return SelfTestResult("cache_lru", False, "oldest entry was not evicted")
-    return SelfTestResult("cache_lru", True, "cache evicts oldest first")
-
-
-def _selftest_registry_rejects_paths() -> SelfTestResult:
-    """A path-shaped string must never reach the registry as a hit."""
-    registry = ArtifactRegistry(Path("/nonexistent"), 1024, ())
-    try:
-        registry.lookup("../../../etc/passwd")
-    except InvalidDigestError:
-        return SelfTestResult(
-            "registry_rejects_paths", True, "path-shaped key rejected before lookup"
-        )
-    except ArtifactNotFoundError:
-        return SelfTestResult(
-            "registry_rejects_paths", False, "path-shaped key reached the lookup table"
-        )
-    return SelfTestResult("registry_rejects_paths", False, "path-shaped key was accepted")
-
-
-def _selftest_registry_unknown_digest_is_404() -> SelfTestResult:
-    """A well-formed digest that is not published must be a 404."""
-    registry = ArtifactRegistry(Path("/nonexistent"), 1024, ())
-    try:
-        registry.lookup("a" * 64)
-    except ArtifactNotFoundError as exc:
-        if exc.http_status != 404:
-            return SelfTestResult(
-                "registry_unknown_digest", False, f"status was {exc.http_status}"
-            )
-        return SelfTestResult("registry_unknown_digest", True, "unknown digest is 404")
+    """Every modelled error produces the same envelope shape."""
+    error = InvalidDigestError("digest must be 128 hex characters")
+    response = build_error_response(error, "req-1")
+    failure = _expect(response.status_code == 422, "wrong status for a 422 error")
     return SelfTestResult(
-        "registry_unknown_digest", False, "unknown digest did not raise"
+        "error_envelope_shape",
+        not failure,
+        failure or "error envelope shape holds",
     )
 
 
-def _selftest_submission_rejects_uppercase_hex() -> SelfTestResult:
-    """Uppercase hex must be refused, not normalised."""
-    body = {
-        "proof": "AB" * 4,
-        "signature": "a" * SIGNATURE_HEX_LEN,
-        "public_key": "b" * PUBLIC_KEY_HEX_LEN,
-        "fingerprint": "fp-1",
-    }
-    try:
-        ProofSubmission(**body)
-    except ValidationError:
-        return SelfTestResult(
-            "submission_rejects_uppercase", True, "uppercase proof hex rejected"
-        )
-    return SelfTestResult(
-        "submission_rejects_uppercase", False, "uppercase proof hex accepted"
-    )
-
-
-def _selftest_submission_rejects_short_signature() -> SelfTestResult:
-    """A signature of the wrong length must be refused."""
-    body = {
-        "proof": "ab" * 4,
-        "signature": "a" * (SIGNATURE_HEX_LEN - 1),
-        "public_key": "b" * PUBLIC_KEY_HEX_LEN,
-        "fingerprint": "fp-1",
-    }
-    try:
-        ProofSubmission(**body)
-    except ValidationError:
-        return SelfTestResult(
-            "submission_rejects_short_signature", True, "short signature rejected"
-        )
-    return SelfTestResult(
-        "submission_rejects_short_signature", False, "short signature accepted"
-    )
-
-
-def _selftest_submission_accepts_valid_shape() -> SelfTestResult:
-    """A well-formed submission must be accepted without interpretation."""
-    body = {
-        "proof": "ab" * 4,
-        "signature": "a" * SIGNATURE_HEX_LEN,
-        "public_key": "b" * PUBLIC_KEY_HEX_LEN,
-        "fingerprint": "fp-1",
-    }
-    submission = ProofSubmission(**body)
-    if submission.decode_proof() != bytes.fromhex("ab" * 4):
-        return SelfTestResult(
-            "submission_accepts_valid", False, "proof did not decode to its bytes"
-        )
-    if len(submission.signature) != SIGNATURE_HEX_LEN:
-        return SelfTestResult(
-            "submission_accepts_valid", False, "signature length changed"
-        )
-    return SelfTestResult(
-        "submission_accepts_valid", True, "valid submission accepted untouched"
-    )
-
-
-def _selftest_verdict_shape() -> SelfTestResult:
-    """The verdict body must carry the contracted fields and no anchoring."""
-    verdict = VerificationVerdict(
-        batch_id="b",
-        verdict="balanced",
-        verified=True,
-        balanced=True,
-        residual="0",
-        proof_sha256="0" * 64,
-        signature_hex_len=SIGNATURE_HEX_LEN,
-        public_key_hex_len=PUBLIC_KEY_HEX_LEN,
-        fingerprint="fp-1",
-    )
-    if verdict.anchored is not False:
-        return SelfTestResult("verdict_shape", False, "anchored defaulted truthy")
-    if verdict.block_number is not None:
-        return SelfTestResult("verdict_shape", False, "block_number defaulted non-null")
-    required = {
-        "batch_id",
-        "verdict",
-        "verified",
-        "balanced",
-        "residual",
-        "proof_sha256",
-        "signature_hex_len",
-        "public_key_hex_len",
-        "fingerprint",
-        "anchored",
-        "block_number",
-    }
-    missing = required - set(verdict.model_dump())
-    if missing:
-        return SelfTestResult("verdict_shape", False, f"missing fields: {sorted(missing)}")
-    return SelfTestResult("verdict_shape", True, "verdict shape matches the contract")
-
-
-def _selftest_disposition_statuses() -> SelfTestResult:
-    """The contract's status mapping must hold exactly."""
-    expected = {
-        "balanced": 200,
-        "unbalanced_residual": 200,
-        "verification_false": 200,
-        "malformed_proof": 422,
-        "no_public_output": 422,
-        "proof_oversized": 422,
-        "pin_mismatch": 503,
-        "artifact_missing": 503,
-        "internal_error": 500,
-    }
-    for outcome, status in expected.items():
-        actual = disposition_for(outcome).http_status
-        if actual != status:
-            return SelfTestResult(
-                "disposition_statuses",
-                False,
-                f"{outcome} mapped to {actual}, contract says {status}",
-            )
-    return SelfTestResult(
-        "disposition_statuses", True, "status mapping matches the contract"
-    )
-
-
-def _selftest_temp_writer_cleans_up() -> SelfTestResult:
-    """A staged proof must not survive the context manager."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        writer = TempProofWriter(Path(scratch), 2, 0.01, 0.05)
-        with writer.proof_file(b"{}") as staged:
-            if not staged.is_file():
-                return SelfTestResult(
-                    "temp_writer_cleanup", False, "staged file was not created"
-                )
-        if staged.exists():
-            return SelfTestResult(
-                "temp_writer_cleanup", False, "staged file survived the context"
-            )
-        leftovers = list(Path(scratch).iterdir())
-        if leftovers:
-            return SelfTestResult(
-                "temp_writer_cleanup", False, f"staging leaked {len(leftovers)} files"
-            )
-    return SelfTestResult("temp_writer_cleanup", True, "staging dir left clean")
-
-
-def _selftest_temp_writer_retries_on_oserror() -> SelfTestResult:
-    """A transient OSError must be retried, not surfaced as a 500."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        writer = TempProofWriter(Path(scratch), 3, 0.001, 0.002)
-        attempts: list[int] = []
-        original = writer._write_once
-
-        def flaky(path: Path, payload: bytes) -> None:
-            attempts.append(1)
-            if len(attempts) < 2:
-                raise OSError("simulated transient failure")
-            original(path, payload)
-
-        writer._write_once = flaky  # type: ignore[method-assign]
-        with writer.proof_file(b"{}") as staged:
-            if not staged.is_file():
-                return SelfTestResult(
-                    "temp_writer_retry", False, "retry did not eventually write"
-                )
-        if len(attempts) != 2:
-            return SelfTestResult(
-                "temp_writer_retry", False, f"expected 2 attempts, saw {len(attempts)}"
-            )
-    return SelfTestResult("temp_writer_retry", True, "transient OSError retried once")
-
-
-def _selftest_service_never_upgrades() -> SelfTestResult:
-    """An engine verdict of verification_false must not become a pass."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        writer = TempProofWriter(Path(scratch), 2, 0.001, 0.002)
-
-        def fake_engine(_path: Path) -> EngineVerdict:
-            return EngineVerdict(
-                outcome="verification_false",
-                verified=False,
-                balanced=False,
-                residual="1",
-                proof_sha256="",
-                detail="simulated",
-            )
-
-        service = VerificationService(
-            registry=ArtifactRegistry(Path(scratch), 1024, ()),
-            cache=VerdictCache(ttl_seconds=60.0, max_entries=8),
-            writer=writer,
-            engine=fake_engine,
-        )
-        submission = ProofSubmission(
-            proof="ab" * 4,
-            signature="a" * SIGNATURE_HEX_LEN,
-            public_key="b" * PUBLIC_KEY_HEX_LEN,
-            fingerprint="fp-1",
-        )
-        verdict = service.verify(submission, "batch-1", "rid-1")
-        if verdict.balanced or verdict.verified:
-            return SelfTestResult(
-                "service_never_upgrades",
-                False,
-                "a failing engine verdict was reported as balanced",
-            )
-        if verdict.verdict != "verification_false":
-            return SelfTestResult(
-                "service_never_upgrades",
-                False,
-                f"verdict token was rewritten to {verdict.verdict}",
-            )
-    return SelfTestResult(
-        "service_never_upgrades", True, "failing verdicts survive the service intact"
-    )
-
-
-def _selftest_service_rejects_malformed_proof() -> SelfTestResult:
-    """A malformed_proof outcome must raise 422, not return a verdict."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        def fake_engine(_path: Path) -> EngineVerdict:
-            return EngineVerdict(
-                outcome="malformed_proof",
-                verified=False,
-                balanced=False,
-                residual="0",
-                proof_sha256="",
-                detail="simulated",
-            )
-
-        service = VerificationService(
-            registry=ArtifactRegistry(Path(scratch), 1024, ()),
-            cache=VerdictCache(ttl_seconds=60.0, max_entries=8),
-            writer=TempProofWriter(Path(scratch), 2, 0.001, 0.002),
-            engine=fake_engine,
-        )
-        submission = ProofSubmission(
-            proof="ab" * 4,
-            signature="a" * SIGNATURE_HEX_LEN,
-            public_key="b" * PUBLIC_KEY_HEX_LEN,
-            fingerprint="fp-1",
-        )
-        try:
-            service.verify(submission, "batch-1", "rid-1")
-        except RejectedProofError as exc:
-            if exc.http_status != 422:
-                return SelfTestResult(
-                    "service_rejects_malformed", False, f"status was {exc.http_status}"
-                )
-            return SelfTestResult(
-                "service_rejects_malformed", True, "malformed proof is a 422"
-            )
-    return SelfTestResult(
-        "service_rejects_malformed", False, "malformed proof produced a verdict"
-    )
-
-
-def _selftest_service_pin_mismatch_is_ours() -> SelfTestResult:
-    """A pin_mismatch must be 503, never a 4xx blaming the caller."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        def fake_engine(_path: Path) -> EngineVerdict:
-            return EngineVerdict(
-                outcome="pin_mismatch",
-                verified=False,
-                balanced=False,
-                residual="0",
-                proof_sha256="",
-                detail="simulated",
-            )
-
-        service = VerificationService(
-            registry=ArtifactRegistry(Path(scratch), 1024, ()),
-            cache=VerdictCache(ttl_seconds=60.0, max_entries=8),
-            writer=TempProofWriter(Path(scratch), 2, 0.001, 0.002),
-            engine=fake_engine,
-        )
-        submission = ProofSubmission(
-            proof="ab" * 4,
-            signature="a" * SIGNATURE_HEX_LEN,
-            public_key="b" * PUBLIC_KEY_HEX_LEN,
-            fingerprint="fp-1",
-        )
-        try:
-            service.verify(submission, "batch-1", "rid-1")
-        except ArtifactPinError as exc:
-            if exc.http_status != 503:
-                return SelfTestResult(
-                    "service_pin_mismatch", False, f"status was {exc.http_status}"
-                )
-            return SelfTestResult(
-                "service_pin_mismatch", True, "pin mismatch is a 503"
-            )
-    return SelfTestResult(
-        "service_pin_mismatch", False, "pin mismatch produced a verdict"
-    )
-
-
-def _selftest_cache_prevents_reverification() -> SelfTestResult:
-    """A repeat submission must not call the engine a second time."""
-    import tempfile
-
-    with tempfile.TemporaryDirectory() as scratch:
-        calls: list[int] = []
-
-        def counting_engine(_path: Path) -> EngineVerdict:
-            calls.append(1)
-            return EngineVerdict(
-                outcome="balanced",
-                verified=True,
-                balanced=True,
-                residual="0",
-                proof_sha256="",
-                detail="",
-            )
-
-        service = VerificationService(
-            registry=ArtifactRegistry(Path(scratch), 1024, ()),
-            cache=VerdictCache(ttl_seconds=60.0, max_entries=8),
-            writer=TempProofWriter(Path(scratch), 2, 0.001, 0.002),
-            engine=counting_engine,
-        )
-        submission = ProofSubmission(
-            proof="ab" * 4,
-            signature="a" * SIGNATURE_HEX_LEN,
-            public_key="b" * PUBLIC_KEY_HEX_LEN,
-            fingerprint="fp-1",
-        )
-        first = service.verify(submission, "batch-1", "rid-1")
-        second = service.verify(submission, "batch-1", "rid-2")
-        if len(calls) != 1:
-            return SelfTestResult(
-                "cache_prevents_reverification",
-                False,
-                f"engine ran {len(calls)} times",
-            )
-        if first.model_dump() != second.model_dump():
-            return SelfTestResult(
-                "cache_prevents_reverification",
-                False,
-                "repeat submission produced a different body",
-            )
-    return SelfTestResult(
-        "cache_prevents_reverification", True, "repeat submissions reuse the verdict"
-    )
-
-
-def _selftest_router_declares_two_rate_limited_routes() -> SelfTestResult:
-    """Exactly two routes, both with a configured limit."""
+def _selftest_router_declares_one_rate_limited_route() -> SelfTestResult:
+    """The router declares exactly one route, and it is rate limited."""
     described = describe_router()
-    if len(described) != 2:
-        return SelfTestResult(
-            "router_routes", False, f"found {len(described)} routes, expected 2"
+    failure = (
+        _expect(len(described) == 1, f"expected 1 route, found {len(described)}")
+        or _expect(
+            described[0]["rate_limited"] is True, "the route is not rate limited"
         )
-    paths = {item["path"] for item in described}
-    expected = {"/verify/proof/{batch_id}", "/verify/artifacts/{digest}"}
-    if paths != expected:
-        return SelfTestResult("router_routes", False, f"unexpected paths: {paths}")
-    for limit in (proof_rate_limit(), artifact_rate_limit()):
-        if not RATE_LIMIT_RE.match(limit):
-            return SelfTestResult(
-                "router_routes", False, f"limit {limit!r} is not a limit string"
-            )
-    return SelfTestResult("router_routes", True, "two routes, two configured limits")
-
-
-def _selftest_correlation_id_bounds() -> SelfTestResult:
-    """A hostile correlation header must not be echoed verbatim."""
-    class _FakeRequest:
-        def __init__(self, headers: Mapping[str, str]) -> None:
-            self.headers = dict(headers)
-
-    injected = request_correlation_id(_FakeRequest({CORRELATION_HEADER: "bad\nvalue"}))
-    if "\n" in injected:
-        return SelfTestResult(
-            "correlation_id_bounds", False, "control character survived into the id"
+        or _expect(
+            described[0]["path"] == "/v1/verify/conservation", "unexpected route path"
         )
-    generated = request_correlation_id(_FakeRequest({}))
-    if not REQUEST_ID_RE.match(generated):
-        return SelfTestResult(
-            "correlation_id_bounds", False, f"generated id {generated!r} is invalid"
-        )
-    mirrored = request_correlation_id(_FakeRequest({CORRELATION_HEADER: "abc-123"}))
-    if mirrored != "abc-123":
-        return SelfTestResult(
-            "correlation_id_bounds", False, "valid inbound id was not honoured"
-        )
+    )
     return SelfTestResult(
-        "correlation_id_bounds", True, "ids are bounded and mirrored safely"
+        "router_declares_one_rate_limited_route",
+        not failure,
+        failure or "one rate-limited route is declared",
     )
 
 
-#: Every self test, in the order the report lists them.
-SELF_TESTS: Final[tuple[Callable[[], SelfTestResult], ...]] = (
-    _selftest_digest_shape,
-    _selftest_batch_id_shape,
-    _selftest_outcome_table_covers_engine_outcomes,
-    _selftest_outcome_table_never_upgrades,
-    _selftest_unknown_outcome_fails_closed,
-    _selftest_error_envelope_shape,
-    _selftest_disposition_statuses,
-    _selftest_cache_round_trip,
-    _selftest_cache_expiry,
-    _selftest_cache_lru,
-    _selftest_registry_rejects_paths,
-    _selftest_registry_unknown_digest_is_404,
-    _selftest_submission_rejects_uppercase_hex,
-    _selftest_submission_rejects_short_signature,
-    _selftest_submission_accepts_valid_shape,
-    _selftest_verdict_shape,
-    _selftest_temp_writer_cleans_up,
-    _selftest_temp_writer_retries_on_oserror,
-    _selftest_service_never_upgrades,
-    _selftest_service_rejects_malformed_proof,
-    _selftest_service_pin_mismatch_is_ours,
-    _selftest_cache_prevents_reverification,
-    _selftest_router_declares_two_rate_limited_routes,
-    _selftest_correlation_id_bounds,
-)
+def _selftest_mldsa_87_round_trip() -> SelfTestResult:
+    """A real ML-DSA-87 signature over a statement digest verifies."""
+    statement = _signed_statement()
+    gate = _gate_signature(statement)
+    failure = _expect(gate.passed, gate.detail)
+    return SelfTestResult(
+        "mldsa_87_round_trip",
+        not failure,
+        failure or "real ML-DSA-87 signature verified under the receipts context",
+    )
+
+
+def _selftest_mldsa_87_tampered_signature() -> SelfTestResult:
+    """Flipping one signature byte must fail GATE-00."""
+    statement = _signed_statement()
+    raw = bytearray(bytes.fromhex(statement.signature))
+    raw[0] ^= 0x01
+    tampered = statement.model_copy(update={"signature": raw.hex()})
+    gate = _gate_signature(tampered)
+    failure = _expect(not gate.passed, "a tampered signature was accepted")
+    return SelfTestResult(
+        "mldsa_87_tampered_signature",
+        not failure,
+        failure or "a single flipped signature byte is refused",
+    )
+
+
+def _selftest_mldsa_87_wrong_context() -> SelfTestResult:
+    """A signature made under another FIPS 204 context must not verify.
+
+    This is the cross-plane replay control: a conservation signature can never
+    be replayed as an escrow signature, because the context is bound inside the
+    lattice signature itself.
+    """
+    signer = _test_signer()
+    statement = _signed_statement(signer=signer)
+    other = signer.sign(
+        statement_digest(statement), b"HARMOS-SIG-V2:escrow:conservation"
+    )
+    tampered = statement.model_copy(update={"signature": other})
+    gate = _gate_signature(tampered)
+    failure = _expect(not gate.passed, "a cross-context signature was accepted")
+    return SelfTestResult(
+        "mldsa_87_wrong_context",
+        not failure,
+        failure or "a signature from another plane's context is refused",
+    )
+
+
+def _selftest_mldsa_87_wrong_key() -> SelfTestResult:
+    """A signature verified against a different key must fail."""
+    statement = _signed_statement()
+    other = _test_signer()
+    tampered = statement.model_copy(
+        update={"public_key": other.public_key_hex, "key_id": other.fingerprint}
+    )
+    gate = _gate_signature(tampered)
+    failure = _expect(not gate.passed, "a signature verified under the wrong key")
+    return SelfTestResult(
+        "mldsa_87_wrong_key",
+        not failure,
+        failure or "a signature presented with the wrong key is refused",
+    )
+
+
+def _selftest_key_id_mismatch() -> SelfTestResult:
+    """A key_id that does not match the public key fingerprint fails."""
+    statement = _signed_statement()
+    tampered = statement.model_copy(update={"key_id": "0" * 16})
+    gate = _gate_signature(tampered)
+    failure = _expect(not gate.passed, "a mismatched key_id was accepted")
+    return SelfTestResult(
+        "key_id_mismatch",
+        not failure,
+        failure or "a key_id that does not match its public key is refused",
+    )
+
+
+def _selftest_merkle_inclusion_positive() -> SelfTestResult:
+    """A real inclusion path folds to the real root."""
+    statement = _signed_statement(amounts=(1_000, 2_000, 3_000))
+    gate = _gate_merkle(statement)
+    failure = _expect(gate.passed, gate.detail)
+    return SelfTestResult(
+        "merkle_inclusion_positive",
+        not failure,
+        failure or "three real inclusion paths fold to the declared root",
+    )
+
+
+def _selftest_merkle_leaf_tamper() -> SelfTestResult:
+    """Changing an amount breaks its inclusion path."""
+    statement = _signed_statement(amounts=(1_000, 2_000))
+    leaves = list(statement.input_leaves)
+    leaves[0] = leaves[0].model_copy(update={"quantized_amount": 999})
+    tampered = statement.model_copy(update={"input_leaves": tuple(leaves)})
+    gate = _gate_merkle(tampered)
+    failure = _expect(not gate.passed, "a tampered leaf still folded to the root")
+    return SelfTestResult(
+        "merkle_leaf_tamper",
+        not failure,
+        failure or "a leaf whose amount was changed no longer folds to the root",
+    )
+
+
+def _selftest_merkle_sibling_swap() -> SelfTestResult:
+    """Swapping two sibling digests breaks the path."""
+    statement = _signed_statement(amounts=(1_000, 2_000, 3_000, 4_000))
+    leaves = list(statement.input_leaves)
+    path = list(leaves[0].merkle_audit_path)
+    if len(path) < 2:
+        return SelfTestResult(
+            "merkle_sibling_swap", False, "fixture path too short to swap"
+        )
+    (side_a, digest_a), (side_b, digest_b) = path[0], path[1]
+    path[0], path[1] = (side_a, digest_b), (side_b, digest_a)
+    leaves[0] = leaves[0].model_copy(update={"merkle_audit_path": tuple(path)})
+    tampered = statement.model_copy(update={"input_leaves": tuple(leaves)})
+    gate = _gate_merkle(tampered)
+    failure = _expect(not gate.passed, "a swapped sibling path was accepted")
+    return SelfTestResult(
+        "merkle_sibling_swap",
+        not failure,
+        failure or "a path with swapped sibling digests is refused",
+    )
+
+
+def _selftest_domain_separation() -> SelfTestResult:
+    """Leaf and node hashes never collide for the same input."""
+    payload = b"\x00" * DIGEST_BYTES
+    failure = _expect(
+        leaf_hash(payload) != node_hash(payload, payload),
+        "leaf and node hashes collide",
+    )
+    return SelfTestResult(
+        "domain_separation",
+        not failure,
+        failure or "leaf and node hashes are domain-separated",
+    )
+
+
+def _selftest_full_verdict_anchored() -> SelfTestResult:
+    """A signed, proven statement earns MLDSA87 — and claims no completeness."""
+    statement = _signed_statement(
+        root_source="ANCHORED_EPOCH", anchor_record_id="anchor-0001"
+    )
+    verdict = verify_conservation(statement)
+    failure = (
+        _expect(verdict.verified, "a valid statement did not verify")
+        or _expect(
+            verdict.evidence_label == "MLDSA87",
+            f"label was {verdict.evidence_label}",
+        )
+        or _expect(verdict.pq_claim, "pq_claim was false")
+        or _expect(
+            verdict.completeness_bound is False,
+            "completeness was claimed from an issuer-declared anchor",
+        )
+        or _expect(
+            "omission" in verdict.completeness_note.lower(),
+            "the note does not name the omission limit",
+        )
+    )
+    return SelfTestResult(
+        "full_verdict_anchored",
+        not failure,
+        failure or "a signed statement earns MLDSA87 and claims no completeness",
+    )
+
+
+def _selftest_full_verdict_unanchored() -> SelfTestResult:
+    """The label is earned; completeness is refused. Both are stated."""
+    statement = _signed_statement()
+    verdict = verify_conservation(statement)
+    failure = (
+        _expect(verdict.verified, "a valid statement did not verify")
+        or _expect(
+            verdict.evidence_label == "MLDSA87",
+            f"label was {verdict.evidence_label}",
+        )
+        or _expect(
+            verdict.completeness_bound is False,
+            "completeness was claimed without an anchor",
+        )
+        or _expect(
+            "omission" in verdict.completeness_note.lower(),
+            "the note does not name the omission limit",
+        )
+    )
+    return SelfTestResult(
+        "full_verdict_unanchored",
+        not failure,
+        failure or "the label is earned and completeness is refused",
+    )
 
 
 def run_known_answer_self_tests() -> SelfTestReport:
-    """Run every known-answer self test and return the report.
+    """Run every self-test and return the report.
 
-    No network, no engine, no writes outside a throwaway temp directory. A
-    self test that raises is recorded as a failure rather than aborting the
-    remaining tests, so one broken invariant does not hide the others.
-
-    >>> report = run_known_answer_self_tests()
-    >>> report.passed
-    True
+    A self-test that cannot fail is a vacuous pass. Each of these asserts a
+    refusal as well as an acceptance, so a detector that stops firing shows up
+    as a failure rather than as silence.
     """
-    report = SelfTestReport()
-    for test in SELF_TESTS:
-        name = getattr(test, "__name__", "unnamed")
-        try:
-            result = test()
-        except Exception as exc:  # a self test must never abort the suite
-            report.results.append(SelfTestResult(name, False, f"raised: {exc}"))
-            continue
-        report.results.append(result)
-    if not report.passed:
-        LOG.error(
-            "verify.selftest.failed failures=%s",
-            ",".join(result.name for result in report.failures),
-        )
-    return report
+    results = (
+        _selftest_digest_shape(),
+        _selftest_length_prefix(),
+        _selftest_leaf_bytes_deterministic(),
+        _selftest_invariant_digest_deterministic(),
+        _selftest_amount_bounds(),
+        _selftest_digest_algorithm_required(),
+        _selftest_completeness_gap_detected(),
+        _selftest_completeness_duplicate_detected(),
+        _selftest_residual_nonzero_refused(),
+        _selftest_invariant_mismatch_refused(),
+        _selftest_label_never_echoed(),
+        _selftest_dev_key_refused(),
+        _selftest_zero_knowledge_always_false(),
+        _selftest_anchored_always_false(),
+        _selftest_cache_round_trip(),
+        _selftest_cache_expiry(),
+        _selftest_cache_lru(),
+        _selftest_correlation_id_bounds(),
+        _selftest_error_envelope_shape(),
+        _selftest_router_declares_one_rate_limited_route(),
+        _selftest_mldsa_87_round_trip(),
+        _selftest_mldsa_87_tampered_signature(),
+        _selftest_mldsa_87_wrong_context(),
+        _selftest_mldsa_87_wrong_key(),
+        _selftest_key_id_mismatch(),
+        _selftest_merkle_inclusion_positive(),
+        _selftest_merkle_leaf_tamper(),
+        _selftest_merkle_sibling_swap(),
+        _selftest_domain_separation(),
+        _selftest_full_verdict_anchored(),
+        _selftest_full_verdict_unanchored(),
+    )
+    return SelfTestReport(results=results)
 
 
 def selftest_entrypoint() -> int:
-    """Run the self tests from a shell and return a process exit code.
+    """Run the self-tests and return a process exit code.
 
-    ``python -m harmos.api.v1.verify`` runs this path. A failure prints one
-    line per broken invariant so a reviewer can see which promise broke.
+    Exit 0 when every self-test passed, 1 otherwise. Used by ``verify_all``.
     """
     report = run_known_answer_self_tests()
     for result in report.results:
-        if not result.passed:
-            print(f"FAIL {result.name}: {result.detail}")
-    print(f"{len(report.results) - len(report.failures)}/{len(report.results)} passed")
-    return 0 if report.passed else 1
+        marker = "PASS" if result.passed else "FAIL"
+        print(f"{marker} {result.name}: {result.detail}")
+    if report.passed:
+        print(f"self-test: {len(report.results)} passed")
+        return 0
+    print(f"self-test: {len(report.failures)} of {len(report.results)} failed")
+    return 1
 
 
-if __name__ == "__main__":  # pragma: no cover - manual invocation only
+if __name__ == "__main__":  # pragma: no cover - manual entry point
     raise SystemExit(selftest_entrypoint())

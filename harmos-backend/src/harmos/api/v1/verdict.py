@@ -43,9 +43,6 @@ Endpoints (33):
   GET    /verdict/precedents/search             relevance-scored search
   POST   /verdict/disputes/{id}/cite            pin a precedent citation
   GET    /verdict/disputes/{id}/citations       list citations on a dispute
-  ── zkML (honest stubs) ─────────────────────────────────────────────────
-  POST   /verdict/verdicts/{id}/zkml/prove      API placeholder — no prover yet
-  POST   /verdict/verdicts/{id}/zkml/verify     API placeholder — no prover yet
   ── Stats ───────────────────────────────────────────────────────────────
   GET    /verdict/stats/summary                 adjudication stats
   GET    /verdict/stats/categories              per-category aggregates
@@ -87,9 +84,6 @@ from harmos.schemas.verdict import (
     VerdictResponse,
     VerdictStatsResponse,
     VerdictVerifyResponse,
-    ZkmlProveResponse,
-    ZkmlVerifyRequest,
-    ZkmlVerifyResponse,
 )
 from harmos.services import verdict_service
 
@@ -885,57 +879,6 @@ async def list_citations(
     )
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# zkML — honest API placeholders (Phase 4 wires the real EZKL prover)
-# ─────────────────────────────────────────────────────────────────────────────
-
-@router.post(
-    "/verdicts/{verdict_id}/zkml/prove",
-    response_model=ZkmlProveResponse,
-    summary="Request a zkML proof (placeholder)",
-    response_description="Honest stub: proof is null, status API_PLACEHOLDER, until Phase 4 wires EZKL.",
-)
-async def zkml_prove(
-    verdict_id: str,
-    tenant: dict = Depends(get_current_tenant),
-    db: AsyncSession = Depends(get_db),
-):
-    """API PLACEHOLDER — no real zkML prover attached.
-
-    The request/response shape is final (this is what the EZKL-backed
-    endpoint will return in Phase 4), but `proof` is always null today and
-    proof_status is always API_PLACEHOLDER. Hash-chain verification — real
-    and working today — is at /verdicts/{id}/verify.
-    """
-    verdict = await _verdict_or_404(db, verdict_id)
-    return ZkmlProveResponse(**await verdict_service.zkml_prove(db, verdict))
-
-
-@router.post(
-    "/verdicts/{verdict_id}/zkml/verify",
-    response_model=ZkmlVerifyResponse,
-    summary="Verify a zkML proof (placeholder)",
-    response_description="Honest stub: verified is false until Phase 4 wires EZKL.",
-)
-async def zkml_verify(
-    verdict_id: str,
-    body: ZkmlVerifyRequest,
-    tenant: dict = Depends(get_current_tenant),
-    db: AsyncSession = Depends(get_db),
-):
-    """API PLACEHOLDER — no real zkML verifier attached.
-
-    Always returns verified=false with proof_status API_PLACEHOLDER. The
-    response names the working fallback (hash-chain verification) so callers
-    are never misled into trusting an unbacked proof.
-    """
-    verdict = await _verdict_or_404(db, verdict_id)
-    return ZkmlVerifyResponse(**await verdict_service.zkml_verify(db, verdict, body.proof))
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Statistics
-# ─────────────────────────────────────────────────────────────────────────────
 
 @router.get(
     "/stats/summary",

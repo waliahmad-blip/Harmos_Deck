@@ -58,9 +58,6 @@ RECEIPT_COLUMNS = (
 
 SPEC_FILES = (
     ("wire_format", ("docs/WIRE_FORMAT.md",)),
-    ("vk_key", ("artifacts/vk.pub",)),
-    ("kzg_srs", ("circuits/kzg.srs",)),
-    ("artifacts_manifest", ("artifacts/manifest.json",)),
 )
 
 MANIFEST_NAME = "manifest.json"

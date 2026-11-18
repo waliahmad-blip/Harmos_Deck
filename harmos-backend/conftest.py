@@ -1,14 +1,14 @@
 """Pytest bootstrap for the HARMOS backend suite.
 
 WHY THIS FILE EXISTS (D69, D32 section 5)
-    From a bare shell, pytest collects 1,405 tests and raises 10 collection
-    errors. There are TWO causes and this file fixes both:
+    From a bare shell, pytest raises collection errors before it runs a single
+    test. There are TWO causes and this file fixes both:
 
       1. MissingKeyError: HARMOS_PQC_PRIVATE_KEY  -- the signer seed.
-      2. MissingConfigurationError from harmos.api.v1.verify -- eleven
+      2. MissingConfigurationError from harmos.api.v1.verify -- four
          HARMOS_VERIFY_* slots read at import with no defaults (D32 section 5).
 
-    Eight test modules import harmos.main at module scope, so a missing slot
+    Several test modules import harmos.main at module scope, so a missing slot
     fails COLLECTION, not one test. A partial fix moves the error; it does not
     remove it.
 
@@ -24,50 +24,31 @@ WHY A FIXTURE SEED AND NOT THE REAL SEED (D69 section 5)
     them.
 
 SCOPE
-    Backend root, not tests/. test_phase3_live.py, test_phase4a_live.py and
-    test_conclave_live.py live at the root, outside tests/, so a conftest inside
-    tests/ would not cover them. Run pytest from the backend directory.
+    Backend root, not tests/. Run pytest from the backend directory.
 
 CONSTRAINTS
-    Never reads .env or pqc.env. Creates one temp directory. Never logs the seed.
+    Never reads .env or pqc.env. Never logs the seed.
 """
 
 from __future__ import annotations
 
 import hashlib
 import os
-import tempfile
-from pathlib import Path
 
 KEY_ENV_VAR = "HARMOS_PQC_PRIVATE_KEY"
 
 # 32 bytes as 64 lowercase hex characters, which is what
-# PQCSigner(seed_hex=...) expects (src/harmos/lib/merkle.py:1873 and :2361).
+# PQCSigner(seed_hex=...) expects (src/harmos/lib/merkle.py).
 _FIXTURE_SEED_HEX = hashlib.sha256(b"harmos/test-fixture/pqc-seed/v1").hexdigest()
 
-
-def _verify_tmpdir() -> str:
-    """A real directory, created once, under the system temp root."""
-    d = Path(tempfile.gettempdir()) / "harmos-test-verify"
-    d.mkdir(parents=True, exist_ok=True)
-    return str(d)
-
-
-# The eleven slots verify.py reads at import with no defaults (D32 section 5).
-# Test-sized values: generous limits so a rate test is not accidentally tripped,
-# short TTLs, local paths only.
+# The four slots verify.py reads at import with no defaults (D32 section 5).
+# Test-sized values: a generous limit so a rate test is not accidentally
+# tripped, a short TTL, and a small cache.
 _FIXTURE_VERIFY_ENV: dict[str, str] = {
-    "HARMOS_VERIFY_RATE_LIMIT_PROOF": "1000/minute",
-    "HARMOS_VERIFY_RATE_LIMIT_ARTIFACT": "1000/minute",
-    "HARMOS_VERIFY_MAX_PROOF_BYTES": "1048576",
-    "HARMOS_VERIFY_MAX_ARTIFACT_BYTES": "8388608",
+    "HARMOS_VERIFY_RATE_LIMIT_CONSERVATION": "1000/minute",
+    "HARMOS_VERIFY_MAX_STATEMENT_BYTES": "1048576",
     "HARMOS_VERIFY_CACHE_TTL_SECONDS": "60",
     "HARMOS_VERIFY_CACHE_MAX_ENTRIES": "64",
-    "HARMOS_VERIFY_TEMP_DIR": _verify_tmpdir(),
-    "HARMOS_VERIFY_ARTIFACT_ROOT": str(Path(__file__).resolve().parent),
-    "HARMOS_VERIFY_TEMP_WRITE_ATTEMPTS": "3",
-    "HARMOS_VERIFY_TEMP_WRITE_BACKOFF_SECONDS": "0.01",
-    "HARMOS_VERIFY_TEMP_WRITE_BACKOFF_MAX_SECONDS": "0.1",
 }
 
 

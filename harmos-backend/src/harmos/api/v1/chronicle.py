@@ -1,20 +1,17 @@
 # -*- coding: utf-8 -*-
-"""Harmos API v1 — Chronicle Router (7-Channel Audit & ZKML)
+"""Harmos API v1 — Chronicle Router (7-Channel Audit)
 GET  /v1/chronicle/channels — All 7 audit channels
 GET  /v1/chronicle/channels/{name} — Channel events
 POST /v1/chronicle/events — Append event
-POST /v1/chronicle/zkml/verify — Verify ZKML proof
 GET  /v1/chronicle/merkle-dag — Merkle-DAG status
 POST /v1/chronicle/inclusion-proof — Generate inclusion proof
 POST /v1/chronicle/anchors/generate — Cross-chain anchor
-POST /v1/zkml/accelerated-proof — Hardware-accelerated ZKML
 USPTO Patent #63/915,788
 """
 import base64
 import hashlib
 import json
 import logging
-import secrets
 import time
 from typing import Any, Dict, List, Optional, Union
 
@@ -24,11 +21,9 @@ from pydantic import BaseModel, Field
 from harmos.deps import get_current_tenant
 from harmos.services.fee_engine import fee_engine
 from harmos.schemas.chronicle import (
-    AcceleratedZKProofRequest,
     ChronicleRecordEventRequest,
     CrossChainAnchorRequest,
     DAGInclusionProofRequest,
-    VerifyZKMLRequest,
 )
 from harmos.services.chronicle_service import (
     AuditChannel,
@@ -36,7 +31,6 @@ from harmos.services.chronicle_service import (
     ChannelSensitivity,
     ChannelTamperDetectedError,
     ChronicleBaseException,
-    CircuitVerificationStatus,
     CrossChainTarget,
     InclusionProofEngine,
     chronicle_pipeline,
@@ -205,36 +199,6 @@ class AnchorVerifyResponse(BaseModel):
     verified: bool
     target_chain: str
     message: str
-
-
-class NeuralModelDTO(BaseModel):
-    model_id: str
-    architecture: str
-    parameter_count: int
-    quantization_bits: int
-    poseidon_commitment_hash: str
-    circuit_type: str
-
-
-class ModelListResponse(BaseModel):
-    total: int
-    models: List[NeuralModelDTO] = Field(default_factory=list)
-
-
-class ModelRegisterRequest(BaseModel):
-    model_id: str
-    architecture: str
-    parameter_count: int
-    quantization_bits: int = 8
-    model_weights_sha256: str
-    circuit_type: str = "GROTH16_POSEIDON_BN254"
-
-
-class ModelRegisterResponse(BaseModel):
-    success: bool
-    model_id: str
-    poseidon_commitment: str
-    status: str
 
 
 class ChronicleHealthResponse(BaseModel):
@@ -461,16 +425,6 @@ async def search_channel_events(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=ce.to_dict())
     except Exception as exc:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc))
-
-
-@router.post("/chronicle/zkml/verify")
-async def verify_zkml(body: VerifyZKMLRequest):
-    """Verifies a Zero-Knowledge Machine Learning (ZKML) proof against constitutional circuit invariants."""
-    try:
-        result = chronicle_pipeline.verify_zkml_proof(body.proof)
-        return result.to_dict()
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/chronicle/merkle-dag")
@@ -785,85 +739,12 @@ async def verify_cross_chain_anchor(body: AnchorVerifyRequest):
     )
 
 
-@router.post("/zkml/accelerated-proof")
-async def accelerated_zkml(body: AcceleratedZKProofRequest):
-    """Generates and verifies a hardware-accelerated ZKML execution proof."""
-    try:
-        proof_payload = chronicle_pipeline.generate_accelerated_zkml_proof(
-            input_digest=body.input_digest,
-            output_digest=body.output_digest,
-            risk_score=body.risk_score,
-            max_risk_allowed=body.max_risk_allowed,
-            hardware_profile=body.hardware_profile,
-        )
-        result = chronicle_pipeline.verify_zkml_proof(proof_payload)
-        return {
-            "success": result.is_valid,
-            "accelerated_proof": proof_payload,
-            "verification_report": result.to_dict(),
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@router.get(
-    "/chronicle/zkml/models",
-    response_model=ModelListResponse,
-    summary="List Registered Neural Architectures and Poseidon Commitments",
-)
-async def list_zkml_models():
-    """Lists all verified neural model architectures and their circuit parameter hashes."""
-    reg = chronicle_pipeline.zkml.registry
-    models_list = [
-        NeuralModelDTO(
-            model_id=m.model_id,
-            architecture=m.architecture,
-            parameter_count=m.parameter_count,
-            quantization_bits=m.quantization_bits,
-            poseidon_commitment_hash=m.poseidon_commitment_hash,
-            circuit_type=m.circuit_type,
-        )
-        for m in reg._models.values()
-    ]
-    return ModelListResponse(total=len(models_list), models=models_list)
-
-
-@router.post(
-    "/chronicle/zkml/models/register",
-    response_model=ModelRegisterResponse,
-    summary="Register New Neural Architecture with Poseidon BN254 Commitment",
-)
-async def register_zkml_model(body: ModelRegisterRequest):
-    """Enrolls a production model weight commitment into the tamper-proof circuit registry."""
-    reg = chronicle_pipeline.zkml.registry
-    try:
-        from harmos.services.chronicle_service import ModelMetadata
-        meta = ModelMetadata(
-            model_id=body.model_id,
-            architecture=body.architecture,
-            parameter_count=body.parameter_count,
-            quantization_bits=body.quantization_bits,
-            model_weights_sha256=body.model_weights_sha256,
-            circuit_type=body.circuit_type,
-        )
-        reg.register_model(meta)
-        _record_chronicle_audit("ZKML_MODEL_REGISTERED", body.model_id, "system", f"Commitment: {meta.poseidon_commitment_hash[:16]}...")
-        return ModelRegisterResponse(
-            success=True,
-            model_id=body.model_id,
-            poseidon_commitment=meta.poseidon_commitment_hash,
-            status="REGISTERED_IN_CIRCUIT",
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
-
-
 @router.get(
     "/chronicle/telemetry",
-    summary="Retrieve Chronicle Ledger and ZKML Engine Telemetry",
+    summary="Retrieve Chronicle Ledger Telemetry",
 )
 async def get_chronicle_telemetry():
-    """Returns operational telemetry across all 8 segregated channels, DAG topology, and ZKML pipeline."""
+    """Returns operational telemetry across all 8 segregated channels and DAG topology."""
     telem = chronicle_pipeline.get_system_telemetry()
     return telem.to_dict()
 
@@ -873,12 +754,11 @@ async def get_chronicle_telemetry():
     summary="Export Chronicle Ledger Prometheus Telemetry Metrics",
 )
 async def get_chronicle_prometheus_metrics():
-    """Exports sovereign flight recorder and ZKML performance metrics in Prometheus text format."""
+    """Exports sovereign flight recorder metrics in Prometheus text format."""
     telem = chronicle_pipeline.get_system_telemetry()
     events_tot = telem.total_events_recorded
     dag_nodes = telem.total_dag_nodes
     epoch = telem.current_epoch_index
-    zkml_tot = telem.total_zkml_verified
     anchors_tot = telem.total_anchors_committed
 
     lines = [
@@ -891,9 +771,6 @@ async def get_chronicle_prometheus_metrics():
         "# HELP harmos_chronicle_current_epoch Current discrete rollup epoch checkpoint index",
         "# TYPE harmos_chronicle_current_epoch gauge",
         f"harmos_chronicle_current_epoch {epoch}",
-        "# HELP harmos_chronicle_zkml_proofs_total Cumulative ZKML execution proofs verified",
-        "# TYPE harmos_chronicle_zkml_proofs_total counter",
-        f"harmos_chronicle_zkml_proofs_total {zkml_tot}",
         "# HELP harmos_chronicle_anchors_total Cross-chain state root commitments generated",
         "# TYPE harmos_chronicle_anchors_total counter",
         f"harmos_chronicle_anchors_total {anchors_tot}",
@@ -908,7 +785,7 @@ async def get_chronicle_prometheus_metrics():
     summary="Chronicle Ledger Subsystems Health Diagnostic",
 )
 async def get_chronicle_health():
-    """Performs deep operational diagnosis across all Chronicle ledger and ZKML pillars."""
+    """Performs deep operational diagnosis across all Chronicle ledger pillars."""
     telem = chronicle_pipeline.get_system_telemetry()
 
     subsystems = {
@@ -916,8 +793,6 @@ async def get_chronicle_health():
         "merkle_dag_engine": "ONLINE",
         "epoch_checkpointer": "ACTIVE",
         "cross_chain_anchor_engine": "CONNECTED",
-        "zkml_verification_engine": "OPERATIONAL",
-        "poseidon_sponge_hasher": "OPTIMAL",
     }
 
     return ChronicleHealthResponse(
@@ -930,63 +805,6 @@ async def get_chronicle_health():
         cross_chain_anchors_count=telem.total_anchors_committed,
         pqc_signer_algorithm=telem.pqc_algorithm,
     )
-
-
-@router.get(
-    "/chronicle/zkml/models/{model_id}",
-    response_model=NeuralModelDTO,
-    summary="Retrieve Verified Neural Architecture by Model ID",
-)
-async def get_zkml_model(model_id: str):
-    """Inspects Poseidon BN254 circuit parameters, parameter scale, and quantization format."""
-    reg = chronicle_pipeline.zkml.registry
-    model = reg.get_model(model_id)
-    if not model:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Neural model '{model_id}' not found in circuit registry.",
-        )
-
-    return NeuralModelDTO(
-        model_id=model.model_id,
-        architecture=model.architecture,
-        parameter_count=model.parameter_count,
-        quantization_bits=model.quantization_bits,
-        poseidon_commitment_hash=model.poseidon_commitment_hash,
-        circuit_type=model.circuit_type,
-    )
-
-
-@router.post(
-    "/chronicle/zkml/simulate",
-    summary="Simulate ZKML Proof Generation Across Hardware Profiles",
-)
-async def simulate_zkml_proving(
-    input_digest: str = Query("0x" + "1" * 64),
-    risk_score: int = Query(25, ge=0, le=100),
-    max_risk_allowed: int = Query(50, ge=0, le=100),
-    hardware_profile: str = Query("TPU_V5E", pattern="^(CPU_SIMD_AVX|TPU_V5E|GPU_CUDA_FP16)$"),
-):
-    """Simulates proving latency, R1CS constraint count, and circuit satisfaction."""
-    t0 = time.perf_counter()
-    proof = chronicle_pipeline.generate_accelerated_zkml_proof(
-        input_digest=input_digest,
-        output_digest=hashlib.sha512(f"{input_digest}:{risk_score}".encode()).hexdigest(),
-        risk_score=risk_score,
-        max_risk_allowed=max_risk_allowed,
-        hardware_profile=hardware_profile,
-    )
-    result = chronicle_pipeline.verify_zkml_proof(proof)
-    elapsed_ms = (time.perf_counter() - t0) * 1000
-
-    return {
-        "success": result.is_valid,
-        "hardware_profile": hardware_profile,
-        "simulation_latency_ms": round(elapsed_ms, 3),
-        "constraint_count": 145020,
-        "circuit_status": result.verification_status,
-        "attestation_signature": result.attestation_signature[:32] + "...",
-    }
 
 
 @router.get(

@@ -50,7 +50,7 @@ The following are out of scope. This document makes no claim about them.
 | Layer | Mechanism | Post-quantum | Justification |
 |---|---|---|---|
 | Receipt signature | ML-DSA-87, FIPS 204 | Yes | ML-DSA is standardised by NIST as a post-quantum signature scheme. ML-DSA-87 is the parameter set for NIST security category 5. Its security rests on the presumed hardness of Module-LWE and Module-SIS against quantum adversaries. That hardness is presumed, not proven. |
-| Conservation proof | halo2 with KZG commitments over BN254, via EZKL | **No** | KZG over BN254 rests on discrete-logarithm and pairing assumptions. Shor's algorithm breaks these. An adversary with a cryptographically relevant quantum computer can produce a conservation proof that verifies for a false statement. Soundness also depends on at least one honest contributor to the trusted-setup ceremony that produced the reference string. HARMOS did not run that ceremony. The manifest records `post_quantum: false`, and that value is correct. |
+| Conservation proof | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. No proof system is accepted. | **Not applicable** | The sub-PQ proof system was removed. Conservation is verified by ML-DSA-87 signed recomputation with SHA-512 Merkle inclusion, and the response carries `zero_knowledge: false` on every call. |
 | Merkle trees, digests, domain separation | SHA-256 | Not claimed | This document makes no post-quantum claim for this layer. |
 | Anchor | OpenTimestamps into Bitcoin | Not claimed | This document makes no post-quantum claim for this layer. Bitcoin consensus is out of scope (§1.2). |
 
@@ -409,7 +409,7 @@ The content of a registry-head receipt is exactly `u64(N) || R` as raw bytes. Th
 | `proof_system_id` | Meaning | Post-quantum |
 |---|---|---|
 | `none` | No conservation proof accompanies this receipt. | Not applicable |
-| `ezkl-halo2-kzg-bn254` | An EZKL-compiled halo2 circuit with KZG commitments over BN254. The proven statement is `sum − claimed == 0` with values in fixed point at scale 2^8. The verification key is pinned by `vk_sha256`. | **No.** The manifest records `post_quantum: false`. See §1.3. |
+| `ezkl-halo2-kzg-bn254` | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. No proof system of this kind is accepted. | **No.** The proof system was removed; a receipt carrying this id is refused. |
 
 `srs_provenance_id` permitted values in format version 1:
 
@@ -583,7 +583,7 @@ These checks apply to a party holding all sealed receipts and trees. They are no
 | TV-06 | Day tree of one receipt: day root equals the leaf hash | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-06` | VECTOR-PENDING | VALID inclusion with an empty path |
 | TV-07 | Day tree of five receipts, sorted; inclusion of index 4 | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-07` | VECTOR-PENDING | VALID inclusion |
 | TV-08 | Complete receipt bundle with `proof_system_id` = `none`, regtest anchor at 6 confirmations | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-08` | VECTOR-PENDING | VALID |
-| TV-09 | TV-08 with `proof_system_id` = `ezkl-halo2-kzg-bn254` and `srs_provenance_id` = `unattested` | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-09` | VECTOR-PENDING | VALID; the verdict line reports `unattested` |
+| TV-09 | RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. The vector is withdrawn with the proof system it described. | Not applicable | WITHDRAWN |
 | TV-10 | TV-08 with the signature truncated to 4,626 bytes | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-10` | Not applicable | INVALID `E_SIG_LENGTH` |
 | TV-11 | TV-08 with one byte of the signed body flipped | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-11` | Not applicable | INVALID `E_SIG_INVALID` |
 | TV-12 | TV-08 with one byte appended after the cosignature list | VECTOR-PENDING: `scripts/emit_vectors.py --id TV-12` | Not applicable | INVALID `E_TRAILING_BYTES` |
@@ -710,7 +710,7 @@ A verifier MUST NOT emit any other success form, any qualifier such as "pending"
 
 This document does not yet fix the following. Each item is either a blocker for the freeze tag or a stated limitation of format version 1.
 
-1. **SRS provenance.** `srs_provenance_id` has no defined source. HARMOS did not run a ceremony. The ceremony and transcript entry from which the downloaded reference string derives have not been established and published. The distribution location of the EZKL reference strings has changed at least once. Until provenance is established, the only permitted value with a KZG proof is `unattested`. Receipts issued with `unattested` remain so permanently once anchored.
+1. **SRS provenance.** RETIRED Stage 5 (2026-11-18): subject removed with the sub-PQ engine. No structured reference string is used or accepted, so `srs_provenance_id` has no meaning in this format version.
 2. **Reference string a verifier must obtain.** Verifying a conservation proof currently requires a 16.7 MB reference string, pinned by `srs_sha256`. This document does not define where a verifier obtains it, how it is mirrored, or whether a verifier could operate from the verification key alone. Receipt verification (§9) does not require it.
 3. **Binding of proof to receipt.** The proof descriptor does not commit to proof bytes or public inputs (§7.4). Whether these are mandated as part of content, or added as a field in a later format version, is not decided.
 4. **Witness cosignatures on the checkpoint.** The slot is reserved (§4.5). The witness protocol, the witness registry, the signed checkpoint statement and the acceptance policy are undefined. Format version 1 has no operator signature over the checkpoint. A checkpoint's authenticity rests on its anchor alone.

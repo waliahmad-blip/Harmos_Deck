@@ -38,8 +38,10 @@ APPEALS:
 
 CRYPTO HONESTY (standing contract):
   zkml_status is "API_PLACEHOLDER". The provenance API shape is final, but
-  NO real zkML prover (EZKL) runs behind it yet — that lands in Phase 4
-  hardening. Do not present these proofs as cryptographic evidence until then.
+  no prover runs behind it: the placeholder was removed in Stage 5 and no
+  circuit prover exists. Conservation is verified by ML-DSA-87 signed
+  recomputation on /v1/verify/conservation. Do not present these records as
+  cryptographic evidence that a computation ran.
 """
 from __future__ import annotations
 
@@ -72,9 +74,9 @@ RULINGS = ("CLAIMANT_FAVORED", "RESPONDENT_FAVORED", "SPLIT", "DISMISSED")
 PRIORITIES = ("LOW", "NORMAL", "HIGH", "CRITICAL")
 
 ZKML_HONESTY_TEXT = (
-    "API PLACEHOLDER — verdict provenance shape is final, but no real zkML "
-    "prover (EZKL) is attached yet. Phase 4 hardening wires the real prover; "
-    "until then this record carries hash-chain integrity only."
+    "NO PROVER — verdict provenance carries hash-chain integrity only. "
+    "The former zkML placeholder was removed in Stage 5; no circuit prover "
+    "exists. Conservation is verified by signed recomputation on /v1/verify."
 )
 
 
@@ -892,33 +894,6 @@ async def list_citations(db: AsyncSession, dispute_id: str) -> List[PrecedentCit
         .order_by(PrecedentCitation.cited_at)
     )
     return list((await db.execute(q)).scalars().all())
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# zkML stubs — honest placeholders until Phase 4 wires EZKL
-# ─────────────────────────────────────────────────────────────────────────────
-
-async def zkml_prove(db: AsyncSession, verdict: VerdictRecord) -> Dict[str, Any]:
-    """Stub: would produce a zkML proof that the ruling engine ran correctly."""
-    return {
-        "verdict_id": verdict.verdict_id,
-        "proof_status": "API_PLACEHOLDER",
-        "proof": None,
-        "circuit": "verdict-engine-v1 (planned: EZKL halo2)",
-        "detail": ZKML_HONESTY_TEXT,
-        "requested_at": _now(),
-    }
-
-
-async def zkml_verify(db: AsyncSession, verdict: VerdictRecord, proof: Optional[str]) -> Dict[str, Any]:
-    """Stub: would verify a zkML proof against the verdict commitment."""
-    return {
-        "verdict_id": verdict.verdict_id,
-        "verified": False,
-        "proof_status": "API_PLACEHOLDER",
-        "detail": ZKML_HONESTY_TEXT,
-        "fallback": "hash-chain verification available at /verdict/verdicts/{id}/verify",
-    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────

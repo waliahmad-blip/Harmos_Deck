@@ -243,28 +243,10 @@ class CitationListResponse(BaseModel):
 
 # ── zkML stubs ───────────────────────────────────────────────────────────────
 
-class ZkmlProveResponse(BaseModel):
-    verdict_id: str
-    proof_status: str
-    proof: Optional[str] = None
-    circuit: str
-    detail: str
-    requested_at: str
 
 
-class ZkmlVerifyRequest(BaseModel):
-    proof: Optional[str] = None
 
 
-class ZkmlVerifyResponse(BaseModel):
-    verdict_id: str
-    verified: bool
-    proof_status: str
-    detail: str
-    fallback: str
-
-
-# ── Stats ────────────────────────────────────────────────────────────────────
 
 class VerdictStatsResponse(BaseModel):
     disputes_open: int
