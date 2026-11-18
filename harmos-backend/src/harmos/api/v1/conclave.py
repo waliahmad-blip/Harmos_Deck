@@ -438,7 +438,34 @@ async def get_receipt(
 async def verify_receipt(body: VerifyReceiptRequest):
     """Verifies the post-quantum signature and integrity of an ExecutionReceipt."""
     receipt_data = body.receipt
-    is_valid = verify_receipt_static(receipt_data)
+    # G3: signature and revocation are separate facts. pqc_valid reports the
+    # cryptographic verification alone; verified is the strict conjunction.
+    # The store is loaded at startup; an expired or absent list fails the
+    # revocation gate with the reason stated — never an unchecked pass.
+    from harmos.lib.key_class import declared_key_class
+    from harmos.lib.revocation import RevocationError, check_receipt_key
+    from harmos.lib.revocation_store import STORE, RevocationStoreError
+    key_class = declared_key_class()
+    att = receipt_data.get("cryptographic_attestation") or {}
+    pub = att.get("public_key") or receipt_data.get("public_key") or ""
+    try:
+        lst = STORE.get("receipts")
+    except (RevocationStoreError, RevocationError) as exc:
+        lst = None
+        store_reason = str(exc)
+    else:
+        store_reason = ""
+    sig_valid = verify_receipt_static(
+        receipt_data, revocation_list=lst, expected_key_class=key_class)
+    try:
+        rev = check_receipt_key(
+            pub, revocation_list=lst, expected_key_class=key_class,
+            expected_plane="receipts")
+    except (RevocationError, ValueError) as exc:
+        from harmos.lib.revocation import RevocationDecision
+        rev = RevocationDecision(checked=lst is not None, clear=False,
+                                 reason=store_reason or str(exc))
+    is_valid = sig_valid
 
     rcpt_id = receipt_data.get("receipt_id")
     merkle_root = receipt_data.get("merkle_root")
@@ -448,6 +475,9 @@ async def verify_receipt(body: VerifyReceiptRequest):
         receipt_id=rcpt_id,
         merkle_root=merkle_root,
         pqc_valid=is_valid,
+        revocation_checked=rev.checked,
+        revocation_clear=rev.clear,
+        revocation_reason=rev.reason,
         details={
             "signature_valid": is_valid,
             "tamper_detected": not is_valid,
@@ -460,7 +490,16 @@ async def verify_receipt(body: VerifyReceiptRequest):
 @router.post("/receipts/batch-verify", response_model=BatchVerifyReceiptsResponse)
 async def batch_verify(body: BatchVerifyReceiptsRequest):
     """Verifies a batch of cryptographic execution receipts concurrently."""
-    batch_result = batch_verify_receipts(body.receipts)
+    from harmos.lib.key_class import declared_key_class
+    from harmos.lib.revocation import RevocationError
+    from harmos.lib.revocation_store import STORE, RevocationStoreError
+    try:
+        _lst = STORE.get("receipts")
+    except (RevocationStoreError, RevocationError):
+        _lst = None
+    batch_result = batch_verify_receipts(
+        body.receipts, revocation_list=_lst,
+        expected_key_class=declared_key_class())
     total = batch_result.get("total", batch_result.get("total_evaluated", len(body.receipts)))
     verified = batch_result.get("verified_count", batch_result.get("valid_signatures", 0))
     all_valid = batch_result.get("all_valid", False)

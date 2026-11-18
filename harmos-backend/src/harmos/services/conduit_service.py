@@ -1283,11 +1283,28 @@ class PBFTFederationEngine:
         return self._signer.public_key_hex
 
     def register_validator_key(self, record: ValidatorKeyRecord) -> None:
-        """Record a validator's public key. The voter must already be in the validator set."""
+        """Record a validator's public key. The voter must already be in the validator set.
+
+        G3 hardening: revocation is sticky and epochs are monotonic. A
+        record may never move a voter's validity window backwards, and a
+        revoked record may never be overwritten by an unrevoked one — an
+        older, still-validly-signed validator set must not resurrect a
+        revoked key. Un-revocation happens only through a NEWER signed
+        validator set loaded via replace_validator_set, never through a
+        bare register call.
+        """
         if record.voter_id not in self.validators:
             raise ValueError(f"{record.voter_id} is not in the validator set")
         if record.valid_until_epoch < record.valid_from_epoch:
             raise ValueError("validator key epoch window is empty")
+        current = self._validator_keys.get(record.voter_id)
+        if current is not None:
+            if record.valid_from_epoch < current.valid_from_epoch:
+                raise ValueError(
+                    f"{record.voter_id}: key epoch window regressed — stale set replay refused")
+            if current.revoked and not record.revoked:
+                raise ValueError(
+                    f"{record.voter_id}: revoked key cannot be re-registered as live")
         self._validator_keys[record.voter_id] = record
 
     def revoke_validator_key(self, voter_id: str) -> None:

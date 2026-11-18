@@ -1,8 +1,10 @@
 import copy
 import secrets
 
+from harmos.lib.key_class import declared_key_class
 from harmos.lib.merkle import PQCSigner
 from harmos.lib.receipt import ConclaveVerdict, ExecutionReceipt
+from harmos.lib.revocation_store import STORE
 from harmos.services.conclave_service import verify_receipt_static
 
 
@@ -25,16 +27,22 @@ def test_serialized_receipt_carries_labels_and_verifies_statically():
     assert payload["format_version"] == 2
     assert payload["cryptographic_attestation"]["assurance_profile"] == {
         "signature_scheme": "MLDSA87", "attestation_backing": "SOFTWARE_MODELLED"}
-    assert verify_receipt_static(payload) is True
+    assert verify_receipt_static(
+        payload, revocation_list=STORE.get("receipts"),
+        expected_key_class=declared_key_class()) is True
 
 
 def test_changed_nonce_is_refused():
     payload = copy.deepcopy(_issue().to_dict())
     payload["nonce"] = "z" * 24
-    assert verify_receipt_static(payload) is False
+    assert verify_receipt_static(
+        payload, revocation_list=STORE.get("receipts"),
+        expected_key_class=declared_key_class()) is False
 
 
 def test_changed_label_is_refused():
     payload = copy.deepcopy(_issue().to_dict())
     payload["cryptographic_attestation"]["assurance_profile"]["attestation_backing"] = "PARTY_ATTESTED"
-    assert verify_receipt_static(payload) is False
+    assert verify_receipt_static(
+        payload, revocation_list=STORE.get("receipts"),
+        expected_key_class=declared_key_class()) is False

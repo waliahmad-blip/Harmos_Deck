@@ -1356,6 +1356,9 @@ class SignatureCheck:
     public_key_format_ok: bool
     digest: str
     reason: str
+    revocation_checked: bool = False
+    revocation_clear: bool = False
+    revocation_reason: str = "revocation not checked: no revocation list was supplied"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -1364,6 +1367,9 @@ class SignatureCheck:
             "public_key_format_ok": self.public_key_format_ok,
             "digest": self.digest,
             "reason": self.reason,
+            "revocation_checked": self.revocation_checked,
+            "revocation_clear": self.revocation_clear,
+            "revocation_reason": self.revocation_reason,
         }
 
 
@@ -1412,7 +1418,10 @@ class SignatureVerifier:
 
     def check(self, *, receipt_id: str, nonce: str, question_hash: str,
               merkle_root: str, signature: str,
-              public_key: str) -> SignatureCheck:
+              public_key: str,
+              revocation_list: Any = None,
+              expected_key_class: str = "DEV",
+              now: Any = None) -> SignatureCheck:
         refusal: str | None = None
         message: bytes | None = None
         try:
@@ -1444,12 +1453,23 @@ class SignatureVerifier:
             "signature": signature,
             "public_key": public_key,
         })
+        from harmos.lib.revocation import check_receipt_key
+        rev = check_receipt_key(
+            public_key, revocation_list=revocation_list,
+            expected_key_class=expected_key_class,
+            expected_plane="ask", now=now)
         return SignatureCheck(
             bool(ok), sig_format_ok, pk_format_ok, digest,
             "verified" if ok else
-            "signature does not verify under the receipt's public key")
+            "signature does not verify under the receipt's public key",
+            revocation_checked=rev.checked,
+            revocation_clear=rev.clear,
+            revocation_reason=rev.reason)
 
-    def check_receipt(self, resolved: ResolvedReceipt) -> SignatureCheck:
+    def check_receipt(self, resolved: ResolvedReceipt, *,
+                      revocation_list: Any = None,
+                      expected_key_class: str = "DEV",
+                      now: Any = None) -> SignatureCheck:
         """Verify a resolved receipt against the key embedded in it."""
         return self.check(
             receipt_id=resolved.receipt_id,
@@ -1457,7 +1477,10 @@ class SignatureVerifier:
             question_hash=resolved.question_hash,
             merkle_root=resolved.merkle_root,
             signature=resolved.signature,
-            public_key=resolved.public_key)
+            public_key=resolved.public_key,
+            revocation_list=revocation_list,
+            expected_key_class=expected_key_class,
+            now=now)
 
     @staticmethod
     def require(check: SignatureCheck) -> None:
@@ -1710,27 +1733,34 @@ class VerdictAssembler:
 
     @staticmethod
     def combine_verdict(*, signature_valid: bool, path_recomputes: bool,
-                        chain_intact: bool) -> str:
-        """VERIFIED only when every seal check re-proves. The anchor never
-        enters this — a missing anchor is not a failed signature."""
-        if signature_valid and path_recomputes and chain_intact:
+                        chain_intact: bool, revocation_clear: bool = False) -> str:
+        """VERIFIED only when every seal check re-proves, revocation included.
+        The anchor never enters this — a missing anchor is not a failed
+        signature. An unchecked revocation is not a clear one (G3)."""
+        if signature_valid and path_recomputes and chain_intact and revocation_clear:
             return VerifySealVerdict.VERIFIED.value
         return VerifySealVerdict.COMPROMISED.value
 
     def assemble(self, resolved: ResolvedReceipt, *, chain_intact: bool,
                  anchor: Optional[AnchorRecord],
                  appeal_note: str = "",
-                 answering_fingerprint: Optional[str] = None
+                 answering_fingerprint: Optional[str] = None,
+                 revocation_list: Any = None,
+                 expected_key_class: str = "DEV",
+                 now: Any = None
                  ) -> Dict[str, Any]:
         """One place defines the verification card's shape — the same
         doctrine as _result_from_parts on the answer side. Legacy keys
         keep their exact names; the new keys extend, never replace."""
-        sig_check = self.verifier.check_receipt(resolved)
+        sig_check = self.verifier.check_receipt(
+            resolved, revocation_list=revocation_list,
+            expected_key_class=expected_key_class, now=now)
         walk = self.walker.walk_receipt(resolved)
         verdict = self.combine_verdict(
             signature_valid=sig_check.signature_valid,
             path_recomputes=walk.recomputes,
-            chain_intact=chain_intact)
+            chain_intact=chain_intact,
+            revocation_clear=sig_check.revocation_clear)
         if verdict == VerifySealVerdict.COMPROMISED.value:
             _log.warning("harmos.ask.seal_compromised",
                          receipt_id=resolved.receipt_id,
@@ -1752,6 +1782,8 @@ class VerdictAssembler:
                 "merkle_root_recomputes": walk.recomputes,
                 "chain_linkage_intact": bool(chain_intact),
                 "signature_valid": sig_check.signature_valid,
+                "revocation_checked": sig_check.revocation_checked,
+                "revocation_clear": sig_check.revocation_clear,
             },
             "all_checks_pass": verdict == VerifySealVerdict.VERIFIED.value,
             "question_hash": resolved.question_hash,
@@ -2145,12 +2177,24 @@ class AskReceiptService:
         anchor = await self.anchor_ledger.anchor_for(resolved, db=db)
         appeal_note = await self._appeal_note_for(resolved.query_id, db=db)
 
+        # G3: revocation clearance comes from the startup-loaded signed
+        # bundle. An absent or expired list fails the revocation gate with
+        # the reason on the card — never an unchecked pass, never a crash.
+        from harmos.lib.key_class import declared_key_class
+        from harmos.lib.revocation import RevocationError
+        from harmos.lib.revocation_store import STORE, RevocationStoreError
+        try:
+            _rev_list = STORE.get("ask")
+        except (RevocationStoreError, RevocationError):
+            _rev_list = None
         card = self.verdict_assembler.assemble(
             resolved,
             chain_intact=chain_intact,
             anchor=anchor,
             appeal_note=appeal_note,
-            answering_fingerprint=self.answer_sealer.fingerprint_if_available())
+            answering_fingerprint=self.answer_sealer.fingerprint_if_available(),
+            revocation_list=_rev_list,
+            expected_key_class=declared_key_class())
 
         if self.answer_sealer.configured:
             sealed = self.answer_sealer.seal(card)

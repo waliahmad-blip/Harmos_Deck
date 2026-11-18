@@ -561,7 +561,16 @@ async def _tool_verify_receipt(arguments: Dict[str, Any]
         }, True)
 
     try:
-        pqc_valid = bool(verify_receipt_static(doc))
+        from harmos.lib.key_class import declared_key_class
+        from harmos.lib.revocation import RevocationError
+        from harmos.lib.revocation_store import STORE, RevocationStoreError
+        try:
+            _rev_list = STORE.get("receipts")
+        except (RevocationStoreError, RevocationError):
+            _rev_list = None
+        pqc_valid = bool(verify_receipt_static(
+            doc, revocation_list=_rev_list,
+            expected_key_class=declared_key_class()))
     except Exception as exc:  # noqa: BLE001 — a malformed doc is a NO
         logger.info("mcp receipt verify raised on doc: %s",
                     type(exc).__name__)

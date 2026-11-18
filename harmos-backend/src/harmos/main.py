@@ -52,6 +52,11 @@ async def lifespan(app: FastAPI):
     # Refuse to start with a DEV-class key in the production environment (decision A10).
     from harmos.lib.key_class import enforce_at_startup
     enforce_at_startup()
+    # G3: the gateway does not start without a verified, fresh, signed
+    # revocation bundle. Missing env/file/signature/expiry refuses here,
+    # loudly — there is no silent no-list mode in a running server.
+    from harmos.lib.revocation_store import load_from_env as load_revocation
+    load_revocation()
     # Initialize database tables (dev mode; use Alembic in production)
     if settings.ENV == "development":
         async with get_async_engine().begin() as conn:

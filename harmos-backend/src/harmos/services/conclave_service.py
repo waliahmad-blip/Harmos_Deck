@@ -3317,8 +3317,18 @@ async def run_concurrent_stress_test(
 
 # Receipt cryptographic verification and health diagnostics.
 
-def verify_receipt_static(receipt_dict: Mapping[str, Any]) -> bool:
-    """Verify a serialized receipt's ML-DSA-87 signature. Fails closed.
+def verify_receipt_static(receipt_dict: Mapping[str, Any], *,
+                          revocation_list: Any = None,
+                          expected_key_class: str = "DEV",
+                          expected_plane: str = "receipts",
+                          now: Any = None) -> bool:
+    """Verify a serialized receipt's ML-DSA-87 signature AND revocation. Fails closed.
+
+    G3: a signature that verifies under a revoked key is refused. No
+    revocation list supplied means the revocation check cannot run, and a
+    check that cannot run never reports a pass — the overall answer is
+    False. Callers that only want the cryptographic fact must read the
+    per-gate breakdown, not this conjunction.
 
     The old version of this function trusted a signature prefix and then
     "verified" by re-signing the digest and comparing the result — which can
@@ -3335,16 +3345,22 @@ def verify_receipt_static(receipt_dict: Mapping[str, Any]) -> bool:
     try:
         if not isinstance(receipt_dict, Mapping):
             return False
+        from harmos.lib.revocation import check_receipt_key
         if receipt_dict.get("format_version") == 2:
             from harmos.lib.receipt_v2 import verify_receipt_v2
             att = receipt_dict.get("cryptographic_attestation") or {}
-            return verify_receipt_v2({
+            sig_ok = verify_receipt_v2({
                 "format_version": 2, "receipt_id": receipt_dict["receipt_id"],
                 "nonce": receipt_dict["nonce"], "manifest_hash": receipt_dict["manifest_hash"],
                 "merkle_root": receipt_dict["merkle_root"],
                 "assurance_profile": att.get("assurance_profile"),
                 "signature": att.get("signature"), "public_key": att.get("public_key"),
             })
+            rev = check_receipt_key(
+                att.get("public_key"), revocation_list=revocation_list,
+                expected_key_class=expected_key_class,
+                expected_plane=expected_plane, now=now)
+            return bool(sig_ok and rev.clear)
         receipt_id = str(receipt_dict["receipt_id"])
         nonce = str(receipt_dict["nonce"])
         manifest_hash = str(receipt_dict["manifest_hash"])
@@ -3359,13 +3375,21 @@ def verify_receipt_static(receipt_dict: Mapping[str, Any]) -> bool:
         # never trusted (sovereignty: verify what the fields commit to).
         digest = receipt_attestation_digest(receipt_id, nonce, manifest_hash, merkle_root)
         ok, _reason = _verify_artefact(digest, signature, public_key)
-        return ok
+        rev = check_receipt_key(
+            public_key, revocation_list=revocation_list,
+            expected_key_class=expected_key_class,
+            expected_plane=expected_plane, now=now)
+        return bool(ok and rev.clear)
     except Exception as exc:
         _log.warning("conclave.receipt_verification_error", error=type(exc).__name__)
         return False
 
 
-def batch_verify_receipts(receipts: List[Dict[str, Any]]) -> Dict[str, Any]:
+def batch_verify_receipts(receipts: List[Dict[str, Any]], *,
+                          revocation_list: Any = None,
+                          expected_key_class: str = "DEV",
+                          expected_plane: str = "receipts",
+                          now: Any = None) -> Dict[str, Any]:
     """Verify a collection of serialized receipts and report the tally.
 
     >>> batch_verify_receipts([])["all_valid"]
@@ -3377,7 +3401,9 @@ def batch_verify_receipts(receipts: List[Dict[str, Any]]) -> Dict[str, Any]:
     valid_count = 0
     invalid_count = 0
     for receipt in receipts:
-        if verify_receipt_static(receipt):
+        if verify_receipt_static(receipt, revocation_list=revocation_list,
+                                 expected_key_class=expected_key_class,
+                                 expected_plane=expected_plane, now=now):
             valid_count += 1
         else:
             invalid_count += 1

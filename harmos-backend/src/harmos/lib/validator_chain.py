@@ -107,6 +107,21 @@ def build_validator_set(epoch: int, validators: Sequence[ValidatorKeyRecord]) ->
     }
 
 
+def _require_revoked_flag(entry: Mapping[str, Any]) -> bool:
+    """The revoked flag is mandatory and boolean. Missing never means live.
+
+    A validator entry that omits ``revoked`` is malformed, not unrevoked:
+    defaulting it to False would let an attacker strip the field from a
+    signed set body and load a revoked key as live (G3).
+    """
+    if "revoked" not in entry:
+        raise ChainError("validator entry is missing the mandatory 'revoked' field")
+    value = entry["revoked"]
+    if not isinstance(value, bool):
+        raise ChainError("validator entry 'revoked' must be a boolean")
+    return value
+
+
 def verify_chain(
     synod: SignedSet,
     validators: SignedSet,
@@ -152,7 +167,7 @@ def verify_chain(
                 public_key_hex=str(entry["public_key_hex"]),
                 valid_from_epoch=int(entry["valid_from_epoch"]),
                 valid_until_epoch=int(entry["valid_until_epoch"]),
-                revoked=bool(entry.get("revoked", False)),
+                revoked=_require_revoked_flag(entry),
             ))
         except (KeyError, TypeError, ValueError) as exc:
             raise ChainError(f"malformed validator entry: {exc}") from exc

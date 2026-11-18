@@ -145,8 +145,25 @@ def test_revoked_record_loads_as_revoked(world):
         private_key_hex=secrets.token_hex(32),
     )
     load_into_engine(engine, loaded)
-    signature = world["nodes"]["node_3"].sign(b"PREPARE:msg", context=b"HARMOS-CONDUIT-V2:PREPARE")
-    assert engine._verify_signature("node_3", "PREPARE:msg", "PREPARE", 0, signature) is False
+    # Canonical context: the refusal must come from REVOCATION, not from a
+    # retired context string. The old version of this test signed under the
+    # legacy context, so it passed even if revocation enforcement died.
+    signature = world["nodes"]["node_3"].sign(
+        b"PREPARE:msg", context=PBFTFederationEngine._CTX_VOTE)
+    assert engine._verify_signature(
+        "node_3", "PREPARE:msg", PBFTFederationEngine._CTX_VOTE, 0, signature) is False
+    # Control: the same key, same context, before revocation, verifies —
+    # proving the refusal above is the revocation gate firing.
+    live_engine = PBFTFederationEngine(
+        local_node_id="node_1",
+        local_jurisdiction="CH-ZURICH",
+        validator_ids=sorted(world["nodes"]),
+        min_jurisdictions=2,
+        private_key_hex=secrets.token_hex(32),
+    )
+    load_into_engine(live_engine, world["records"])
+    assert live_engine._verify_signature(
+        "node_3", "PREPARE:msg", PBFTFederationEngine._CTX_VOTE, 0, signature) is True
 
 
 def test_threshold_out_of_range_is_refused():

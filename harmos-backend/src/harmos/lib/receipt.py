@@ -22,6 +22,7 @@ import time
 from typing import Any, Final
 
 from harmos.lib.merkle import PQCSigner
+from harmos.lib.revocation import RevocationList, check_receipt_key
 from harmos.lib.receipt_v2 import (
     RECEIPT_CONTEXT_V2, AssuranceProfile, AttestationBacking, SignatureScheme,
     signed_message_v2, verify_receipt_v2,
@@ -173,8 +174,12 @@ class ExecutionReceipt:
         recomputed = hashlib.sha512(joined.encode("utf-8")).hexdigest()
         return recomputed, "recomputed from the carried file digests"
 
-    def verify_integrity(self) -> dict[str, Any]:
-        """Verify the seal and the manifest binding — computed, never claimed.
+    def verify_integrity(self, *,
+                         revocation_list: RevocationList | None = None,
+                         expected_key_class: str = "DEV",
+                         expected_plane: str = "receipts",
+                         now: int | None = None) -> dict[str, Any]:
+        """Verify the seal, the manifest binding and revocation — computed, never claimed.
 
         signature_valid is the real ML-DSA-87 verification through
         PQCSigner.verify_signature_static, which fails closed on every
@@ -182,9 +187,11 @@ class ExecutionReceipt:
         receipt carries: when there is nothing to recompute from, the
         comparison cannot run, so the field reports failure alongside the
         reason — a field that cannot be checked must not report a pass it
-        did not compute. ``valid`` is the conjunction of both checks,
-        because an overall verdict must not overclaim past a check that
-        did not pass.
+        did not compute. Revocation (G3) is checked against an explicitly
+        supplied signed list; no list means the check did not run and
+        ``revocation_clear`` is false. ``valid`` is the conjunction of all
+        three checks, because an overall verdict must not overclaim past a
+        check that did not pass.
         """
         if self.assurance_profile is not None:
             signature_valid = verify_receipt_v2({
@@ -215,11 +222,19 @@ class ExecutionReceipt:
                 logger.warning("receipt %s: manifest mismatch — %s",
                                self.receipt_id, manifest_reason)
 
+        revocation = check_receipt_key(
+            self.public_key, revocation_list=revocation_list,
+            expected_key_class=expected_key_class,
+            expected_plane=expected_plane, now=now)
+
         return {
-            "valid": signature_valid and manifest_ok,
+            "valid": signature_valid and manifest_ok and revocation.clear,
             "signature_valid": signature_valid,
             "manifest_matches": manifest_ok,
             "manifest_reason": manifest_reason,
+            "revocation_checked": revocation.checked,
+            "revocation_clear": revocation.clear,
+            "revocation_reason": revocation.reason,
         }
 
 

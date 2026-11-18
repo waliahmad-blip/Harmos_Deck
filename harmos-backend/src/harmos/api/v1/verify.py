@@ -1606,6 +1606,36 @@ def build_verdict_response(
 router = APIRouter(prefix="/verify", tags=["verify"])
 
 
+@router.get(
+    "/revocation-list",
+    summary="Serve the signed revocation bundle (public evidence)",
+)
+async def get_revocation_list() -> JSONResponse:
+    """Serve every held revocation list in wire form.
+
+    Each list carries its own Genesis ML-DSA-87 signature; a stranger
+    verifies it from these fields alone against the Genesis public key
+    obtained out-of-band. The wrapper adds no trust. Per-plane expiry is
+    reported honestly — an expired list is served as public evidence but
+    flagged, never presented as current clearance. GET is a safe method;
+    no allowlist entry is needed and none is added.
+    """
+    from harmos.lib.revocation_store import STORE, RevocationStoreError
+    try:
+        document = STORE.bundle_document()
+    except RevocationStoreError as exc:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"error": "revocation store unavailable", "detail": str(exc)},
+        )
+    if not document["planes"]:
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"error": "revocation store not initialized"},
+        )
+    return JSONResponse(status_code=200, content=document)
+
+
 @router.post(
     CONSERVATION_ROUTE,
     summary="Submit a signed conservation statement and receive a verdict",

@@ -43,6 +43,9 @@ class VerifyReceiptResponse(BaseModel):
     receipt_id: Optional[str] = None
     merkle_root: Optional[str] = None
     pqc_valid: bool = True
+    revocation_checked: bool = False
+    revocation_clear: bool = False
+    revocation_reason: str = "revocation not checked: no revocation list was supplied"
     details: Dict[str, Any] = Field(default_factory=dict)
 
 

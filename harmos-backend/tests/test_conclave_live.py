@@ -320,23 +320,34 @@ class TestConclaveLiveDeep(unittest.TestCase):
         )
         receipt_dict = receipt.to_dict()
 
+        # G3: a real signed revocation list is supplied so every refusal
+        # below is provably signature-driven, not a missing-list artifact.
+        from harmos.lib.key_class import declared_key_class
+        from harmos.lib.revocation_store import STORE
+        _lst = STORE.get("receipts")
+        _kc = declared_key_class()
+
         # 1. Valid receipt verification
-        self.assertTrue(verify_receipt_static(receipt_dict))
+        self.assertTrue(verify_receipt_static(
+            receipt_dict, revocation_list=_lst, expected_key_class=_kc))
 
         # 2. Tamper Test A: Alter receipt_id
         tampered_a = json.loads(json.dumps(receipt_dict))
         tampered_a["receipt_id"] = "rcpt_tampered_id_000"
-        self.assertFalse(verify_receipt_static(tampered_a))
+        self.assertFalse(verify_receipt_static(
+            tampered_a, revocation_list=_lst, expected_key_class=_kc))
 
         # 3. Tamper Test B: Alter merkle_root
         tampered_b = json.loads(json.dumps(receipt_dict))
         tampered_b["merkle_root"] = hashlib.sha256(b"counterfeit_root").hexdigest()
-        self.assertFalse(verify_receipt_static(tampered_b))
+        self.assertFalse(verify_receipt_static(
+            tampered_b, revocation_list=_lst, expected_key_class=_kc))
 
         # 4. Tamper Test C: Corrupt signature
         tampered_c = json.loads(json.dumps(receipt_dict))
         tampered_c["cryptographic_attestation"]["signature"] = "04mldsa_corrupted_signature_payload"
-        self.assertFalse(verify_receipt_static(tampered_c))
+        self.assertFalse(verify_receipt_static(
+            tampered_c, revocation_list=_lst, expected_key_class=_kc))
 
 
     def test_09_sovereign_merkle_tree_integrity_and_leaves(self):
