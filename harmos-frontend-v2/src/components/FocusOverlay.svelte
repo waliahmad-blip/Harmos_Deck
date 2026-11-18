@@ -27,6 +27,9 @@
   // USPTO Patent #63/915,788.
   // ═════════════════════════════════════════════════════════════════════
   import { cockpit, focusModule, MODULE_MAP } from "../lib/cockpit.svelte";
+  import { go } from "../lib/router.svelte";
+
+  const FULL_SCREEN = new Set(["genesis","oracle","citadel","sentinel","verdict","custodian","stamp","synod","conduit","herald","agora","bazar"]);
   import { gateway } from "../lib/api";
   import { MOCK_STATS } from "../lib/mock";
   import { liveStats } from "../lib/moduleStats.svelte";
@@ -291,6 +294,11 @@
         <span class="micro">{mod.subtitle}</span>
       </div>
       <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
+      {#if FULL_SCREEN.has(mod.id)}
+        <button class="btn-ghost btn-sm" onclick={() => { const id = mod.id; close(); go("/" + id); }}>
+          OPEN FULL SCREEN →
+        </button>
+      {/if}
       <button class="btn-ghost btn-sm" onclick={close}>
         CLOSE ✕ <span class="esc mono">ESC</span>
       </button>
