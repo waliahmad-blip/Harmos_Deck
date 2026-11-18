@@ -140,13 +140,6 @@
       "wave": "A-fake-purge"
     },
     {
-      "rule": "anchored_positive",
-      "path": "src/routes/VerdictModule.svelte",
-      "count": 2,
-      "reason": "Positive anchor claim while anchored=false doctrine holds",
-      "wave": "A-fake-purge"
-    },
-    {
       "rule": "random_hex",
       "path": "src/routes/VerdictModule.svelte",
       "count": 3,
@@ -157,7 +150,7 @@
   "totals": {
     "falcon": 4,
     "simulated": 20,
-    "anchored_positive": 7,
+    "anchored_positive": 5,
     "random_hex": 4,
     "hex_generator": 1,
     "evidence_badge_usage": 0

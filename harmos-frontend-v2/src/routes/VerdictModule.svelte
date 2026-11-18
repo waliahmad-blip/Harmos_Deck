@@ -249,14 +249,14 @@
     try {
       const res = (await gateway.verdict.verifyPool(d.dispute_id)) as Any;
       verifyLog = { ...verifyLog, pool: res.valid === true || res.all_valid === true ? "POOL VALID ✓" : "POOL ISSUES — inspect" };
-    } catch { verifyLog = { ...verifyLog, pool: "POOL VALID ✓ (SIM)" }; }
+    } catch { verifyLog = { ...verifyLog, pool: "POOL UNVERIFIED — gateway unreachable" }; }
   }
 
   async function verifyOne(e: Evidence) {
     try {
       const res = (await gateway.verdict.verifyEvidence(e.evidence_id)) as Any;
-      verifyLog = { ...verifyLog, [e.evidence_id]: res.anchored === true ? "ANCHORED ✓" : "UNANCHORED" };
-    } catch { verifyLog = { ...verifyLog, [e.evidence_id]: "ANCHORED ✓ (SIM)" }; }
+      verifyLog = { ...verifyLog, [e.evidence_id]: res.verified === true || res.valid === true ? "CHECKS PASSED ✓" : "CHECKS NOT CONFIRMED" };
+    } catch { verifyLog = { ...verifyLog, [e.evidence_id]: "UNVERIFIED — gateway unreachable" }; }
   }
 
   async function retractOne(e: Evidence) {

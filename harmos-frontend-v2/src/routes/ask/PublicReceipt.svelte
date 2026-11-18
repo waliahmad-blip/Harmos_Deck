@@ -34,6 +34,7 @@
   // ═════════════════════════════════════════════════════════════════════
 
   import { onMount } from "svelte";
+  import RevocationGate from "../../components/RevocationGate.svelte";
   import { copyText } from "../../lib/ask.api";
   import {
     humanAge, loadReceipt, shortHash, stampUtc, verify,
@@ -54,6 +55,20 @@
   const receipt = $derived(verify.receipt);
   const loading = $derived(verify.loading);
   const error = $derived(verify.error);
+
+  interface ReceiptChecks {
+    signature_valid?: boolean;
+    chain_link_valid?: boolean;
+    evidence_root_valid?: boolean;
+    revocation_checked?: boolean;
+    revocation_clear?: boolean;
+    revocation_reason?: string;
+  }
+
+  const receiptChecks = $derived((receipt?.checks ?? {}) as unknown as ReceiptChecks);
+  const revocationChecked = $derived(receiptChecks.revocation_checked === true);
+  const revocationClear = $derived(receiptChecks.revocation_clear === true);
+  const revocationReason = $derived(typeof receiptChecks.revocation_reason === "string" ? receiptChecks.revocation_reason : "");
 
   const face = $derived(
     receipt ? VERDICT_FACES[receipt.verdict_state] ?? null : null,
@@ -94,7 +109,7 @@
   });
 
   const passCount = $derived(checks.filter((c) => c.ok).length);
-  const allPass = $derived(checks.length === 3 && passCount === 3);
+  const allPass = $derived(checks.length === 3 && passCount === 3 && revocationChecked && revocationClear);
 
   // ── the monolith geometry ─────────────────────────────────────────
   // Three runes carved down the slab's face, one per check, igniting
@@ -174,6 +189,10 @@
     <h1>HARMOS RECEIPT</h1>
     <span class="v-sub">public verification — no account needed</span>
   </header>
+
+  {#if receipt}
+    <RevocationGate checked={revocationChecked} clear={revocationClear} reason={revocationReason} />
+  {/if}
 
   {#if loading}
     <!-- ── the loading seal ────────────────────────────────────────── -->

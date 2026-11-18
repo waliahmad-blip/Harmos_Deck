@@ -1,22 +1,10 @@
 <script lang="ts">
-  // ═════════════════════════════════════════════════════════════════════
-  // DropZone → THE NOTARY PRESS (W3 · batch 8 full replacement)
-  // ─────────────────────────────────────────────────────────────────────
-  // Proof sealing as a letterpress: the file lands on the press bed,
-  // the plate LOWERS (--silk-in), and the SHA-256 embosses itself
-  // character by character into the face — the same content hash that
-  // seals onto the deal chain. Sealed = the proof lifts out wearing
-  // the embossed face.
-  //
-  //   idle     — the open bed, dashed press outline, hint engraved
-  //   hashing  — the plate is down; hash characters emboss in sequence
-  //   done     — plate rises; the sealed card sits on the bed, hash on
-  //
-  // The hash is still computed here, on the device — the press is the
-  // metaphor, the crypto is real. Emits onsealed({ file, sha256 })
-  // upward; the parent owns upload + the proof call. No ring sweep,
-  // no spinning hex — the old DropZone motion vocabulary is retired.
-  // ═════════════════════════════════════════════════════════════════════
+  import { onDestroy } from "svelte";
+  // DropZone → THE NOTARY PRESS (SHA-512 wire conversion)
+  // The file lands on the press bed, the plate lowers, and the real
+  // 128-hex SHA-512 content hash embosses character by character.
+  // The emitted property is still named sha256 because the wire field
+  // names content_sha256/payload_sha256 are legacy; the VALUE is SHA-512.
   let { accept = "image/*,application/pdf", hint = "Lay the payment proof on the press — or tap to choose",
         onsealed = (_: { file: File; sha256: string }) => {} }:
     { accept?: string; hint?: string;
@@ -24,33 +12,51 @@
 
   let over = $state(false);
   let hashing = $state(false);
-  let done = $state<{ name: string; sha256: string; size: number } | null>(null);
+  let done = $state<{ name: string; sha512: string; size: number } | null>(null);
   let err = $state("");
   let fileInput: HTMLInputElement | undefined = $state();
+  let reveal = $state(0);
+  let copied = $state(false);
+  let revealTimer: ReturnType<typeof setInterval> | undefined;
+  let copyTimer: ReturnType<typeof setTimeout> | undefined;
 
-  // emboss reveal: characters of the hash appear one by one while the
-  // plate is down (hashing) — capped so long hashes still finish fast.
-  const shown = $state({ n: 0 });
-  $effect(() => {
-    if (!hashing) return;
-    shown.n = 0;
-    const t = setInterval(() => { shown.n += 1; }, 18);
-    return () => clearInterval(t);
-  });
+  function stopTimers(): void {
+    if (revealTimer) clearInterval(revealTimer);
+    if (copyTimer) clearTimeout(copyTimer);
+  }
 
   async function seal(file: File): Promise<void> {
-    err = ""; done = null; hashing = true; shown.n = 0;
+    err = ""; done = null; hashing = true; reveal = 0; copied = false;
+    stopTimers();
     try {
       const buf = await file.arrayBuffer();
-      const digest = await crypto.subtle.digest("SHA-256", buf);
-      const sha256 = Array.from(new Uint8Array(digest))
+      const digest = await crypto.subtle.digest("SHA-512", buf);
+      const sha512 = Array.from(new Uint8Array(digest))
         .map((b) => b.toString(16).padStart(2, "0")).join("");
-      done = { name: file.name, sha256, size: file.size };
-      onsealed({ file, sha256 });
+      done = { name: file.name, sha512, size: file.size };
+      onsealed({ file, sha256: sha512 });
+      revealTimer = setInterval(() => {
+        reveal += 1;
+        if (reveal >= 128) {
+          if (revealTimer) clearInterval(revealTimer);
+          hashing = false;
+        }
+      }, 8);
     } catch (e) {
       err = e instanceof Error ? e.message : "hashing failed";
-    } finally {
       hashing = false;
+    }
+  }
+
+  async function copyHash(): Promise<void> {
+    if (!done) return;
+    try {
+      await navigator.clipboard.writeText(done.sha512);
+      copied = true;
+      if (copyTimer) clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => (copied = false), 1800);
+    } catch {
+      err = "clipboard refused";
     }
   }
 
@@ -58,8 +64,10 @@
     e.preventDefault();
     over = false;
     const f = e.dataTransfer?.files?.[0];
-    if (f) seal(f);
+    if (f) void seal(f);
   }
+
+  onDestroy(stopTimers);
 </script>
 
 <div class="np" class:over class:hashing class:done={!!done}
@@ -72,18 +80,17 @@
   <input bind:this={fileInput} type="file" {accept} class="np-file"
          onchange={(e) => {
            const f = (e.target as HTMLInputElement).files?.[0];
-           if (f) seal(f);
+           if (f) void seal(f);
          }} />
 
-  <!-- the press: bed + lowering plate -->
   <div class="np-press" aria-hidden="true">
     <div class="np-plate"></div>
     <div class="np-bed">
       <div class="np-sheet" class:np-sheet-done={!!done}>
         {#if done}
-          <span class="np-emboss bz-hash">{done.sha256.slice(0, 16)}</span>
+          <span class="np-emboss bz-hash">{done.sha512.slice(0, Math.min(16, reveal))}</span>
         {:else if hashing}
-          <span class="np-emboss bz-hash">{"✳".repeat(Math.min(16, shown.n))}</span>
+          <span class="np-emboss bz-hash">✳✳✳</span>
         {/if}
       </div>
     </div>
@@ -92,12 +99,22 @@
   {#if done}
     <div class="np-done">
       <span class="np-name">{done.name} · {(done.size / 1024).toFixed(0)} KB</span>
-      <span class="np-hash bz-hash">sha256 {done.sha256.slice(0, 16)}…{done.sha256.slice(-8)}</span>
-      <span class="np-sealed">EMBOSSED — READY TO SEAL</span>
+      <span class="np-algo mono">SHA-512 · 128-HEX · FIPS 180-4</span>
+      <div class="np-full-hash bz-hash" aria-label="Full SHA-512 content hash">
+        {#each done.sha512.split("") as ch, i (i)}
+          <span class:lit={i < reveal}>{ch}</span>
+        {/each}
+      </div>
+      <div class="np-actions">
+        <button class="np-copy mono" type="button" onclick={(e) => { e.stopPropagation(); void copyHash(); }}>
+          {copied ? "COPIED ✓" : "COPY FULL HASH"}
+        </button>
+        <span class="np-sealed">{hashing ? "EMBOSSING…" : "EMBOSSED — READY TO SEAL"}</span>
+      </div>
     </div>
   {:else}
     <p class="np-hint">{hashing ? "THE PLATE IS DOWN — EMBOSSING…" : hint}</p>
-    <p class="np-sub">The hash is computed here, on your device — the file itself uploads next.</p>
+    <p class="np-sub">The SHA-512 hash is computed here, on your device — the file itself uploads next.</p>
   {/if}
   {#if err}<p class="np-err">{err}</p>{/if}
 </div>
@@ -116,8 +133,6 @@
   }
   .np.done { border-color: var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); border-style: solid; }
   .np-file { display: none; }
-
-  /* ── the press mechanism ──────────────────────────────────────────── */
   .np-press { position: relative; width: 150px; height: 74px; }
   .np-plate {
     position: absolute; left: 8px; right: 8px; top: 0; height: 16px;
@@ -128,7 +143,7 @@
     transform: translateY(0);
     transition: transform var(--silk-2, 320ms) var(--silk-in, ease-in);
   }
-  .np.hashing .np-plate { transform: translateY(34px); }      /* the plate lowers onto the sheet */
+  .np.hashing .np-plate { transform: translateY(34px); }
   .np.done .np-plate { transform: translateY(0); transition-timing-function: var(--silk-out, ease-out); }
   .np-bed {
     position: absolute; left: 0; right: 0; bottom: 0; height: 44px;
@@ -145,24 +160,27 @@
                 border-color var(--silk-2, 320ms) var(--silk-out, ease-out);
   }
   .np-sheet-done {
-    transform: translateY(-3px);                 /* the sealed proof lifts out */
+    transform: translateY(-3px);
     border-color: var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32));
     box-shadow: 0 3px 10px rgb(var(--pal-000000) / 0.4), inset 0 0 0 1px var(--bz-gold-faint, rgb(var(--pal-ffffff) / 0.07));
   }
   .np-emboss {
     font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8)));
-    text-shadow: 0 1px 0 rgb(var(--pal-000000) / 0.6);   /* incised, not glowing */
+    text-shadow: 0 1px 0 rgb(var(--pal-000000) / 0.6);
   }
-
   .np-hint { margin: 0; font-size: 12px; letter-spacing: 1px; color: var(--ink); }
   .np-sub { margin: 0; font-size: 10.5px; color: var(--dim); }
-  .np-done { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+  .np-done { display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; }
   .np-name { font-size: 12px; color: var(--ink); }
-  .np-hash { font-size: 10px; }
+  .np-algo { font-size: 8px; letter-spacing: 0.18em; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); border: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); padding: 3px 7px; border-radius: 999px; }
+  .np-full-hash { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 1px 2px; width: 100%; max-width: 420px; font-size: 9px; line-height: 1.4; }
+  .np-full-hash span { color: rgb(var(--pal-ffffff) / 0.18); transition: color 0.15s ease, text-shadow 0.15s ease; }
+  .np-full-hash span.lit { color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); text-shadow: 0 0 6px rgb(var(--pal-ffffff) / 0.25); }
+  .np-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .np-copy { font: inherit; font-size: 8px; letter-spacing: 0.16em; color: var(--ink); background: rgb(var(--pal-ffffff) / 0.04); border: 1px solid var(--bz-gold-line, rgb(var(--pal-ffffff) / 0.32)); border-radius: 6px; padding: 6px 9px; cursor: pointer; transition: border-color 0.2s ease, box-shadow 0.2s ease; }
+  .np-copy:hover { border-color: var(--bz-gold-line-hi, rgb(var(--pal-ffffff) / 0.55)); box-shadow: 0 0 12px rgb(var(--pal-ffffff) / 0.15); }
   .np-sealed { font-size: 9px; letter-spacing: 2px; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
   .np-err { margin: 0; font-size: 11px; color: var(--alert); }
-
-  @media (prefers-reduced-motion: reduce) {
-    .np-plate, .np-sheet { transition: none; }
-  }
+  @media (max-width: 560px) { .np-full-hash { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .np-plate, .np-sheet, .np-full-hash span { transition: none; } }
 </style>

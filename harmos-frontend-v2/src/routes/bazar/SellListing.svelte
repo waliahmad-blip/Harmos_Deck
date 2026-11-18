@@ -86,7 +86,7 @@
     try {
       const sign = await gateway.bazar.uploadSign(t, {
         filename: r.file.name, content_type: r.file.type || "application/octet-stream",
-        byte_size: r.file.size, content_sha256: r.sha256,
+        byte_size: r.file.size, content_sha256: r.sha256, // legacy wire name; value is 128-hex SHA-512
       });
       await gateway.bazar.uploadPut(sign.upload_url, sign.headers ?? {}, r.file);
       photoKey = sign.key ?? sign.r2_key ?? "";
@@ -284,7 +284,7 @@
       {#if uploading}<p class="bz-dim" style="font-size:11px">UPLOADING THE BYTES…</p>{/if}
       {#if photoKey}
         <div class="bz-ok">PHOTO SEALED TO KEY <span class="bz-hash">{photoKey}</span></div>
-        <div class="sl-photohash">SHA-256 <span class="bz-hash">{photoHash.slice(0, 12)}…</span>
+        <div class="sl-photohash">SHA-512 <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span>
           — this exact hash is what the manifest seals</div>
       {/if}
     </div>

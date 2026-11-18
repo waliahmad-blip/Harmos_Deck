@@ -137,7 +137,7 @@
     try {
       const sign = await gateway.bazar.uploadSign(t, {
         filename: r.file.name, content_type: r.file.type || "application/octet-stream",
-        byte_size: r.file.size, content_sha256: r.sha256,
+        byte_size: r.file.size, content_sha256: r.sha256, // legacy wire name; value is 128-hex SHA-512
       });
       await gateway.bazar.uploadPut(sign.upload_url, sign.headers ?? {}, r.file);
       proofKey = sign.key ?? sign.r2_key ?? "";
@@ -152,7 +152,7 @@
     await gateway.bazar.dealProof(needToken()!, id, {
       method: proofMethod,
       r2_key: proofKey || undefined,
-      content_sha256: proofSealed.sha256,
+      content_sha256: proofSealed.sha256, // legacy wire name; value is 128-hex SHA-512
       amount: proofAmount ? Number(proofAmount) : undefined,
       currency: deal.currency,
     });
