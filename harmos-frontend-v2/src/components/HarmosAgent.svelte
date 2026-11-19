@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { toSpeechText } from "../lib/speechText.js";
   // ═════════════════════════════════════════════════════════════════════
   // HarmosAgent — ASK HARMOS · the sovereign agent dock
   // ─────────────────────────────────────────────────────────────────────
@@ -125,7 +126,7 @@
   async function prepareSpeech(text: string): Promise<HTMLAudioElement | null> {
     try {
       const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/speak`, {
-        method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text }),
+        method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text: toSpeechText(text) }),
       }));
       const fmt = String(data.format ?? "mp3").toLowerCase();
       const mime = fmt === "wav" ? "audio/wav" : fmt === "ogg" ? "audio/ogg" : fmt === "flac" ? "audio/flac" : fmt === "aac" ? "audio/aac" : fmt === "webm" ? "audio/webm" : "audio/mpeg";
