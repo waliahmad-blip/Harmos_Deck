@@ -25,33 +25,22 @@
   interface Verdict { verdict_id: string; dispute_id: string; ruled_at: string; ruling: string; confidence: number; evidence_merkle: string; chain_hash: string; prev_chain_hash: string }
 
   // ── stats strip ──────────────────────────────────────────────────
-  let stats = $state({ disputes_open: 2, disputes_ruled: 5, disputes_appealed: 1, verdicts_total: 6, avg_confidence: 0.87, chain_tip: "d80593a2e43e823e" });
+  let stats = $state({ disputes_open: 0, disputes_ruled: 0, disputes_appealed: 0, verdicts_total: 0, avg_confidence: 0, chain_tip: "—" });
   let statsSrc = $state<Src>("SIM");
 
   // ── dispute registry ─────────────────────────────────────────────
-  let disputes = $state<Dispute[]>([
-    { dispute_id: "DSP-7F3A11B2C9E4", claimant: "atlas-router", respondent: "forge-builder", category: "SERVICE", claim: "Delivered artifact checksum mismatch against receipt 9f2c…", amount: 50, status: "RULED", ruling: "CLAIMANT_FAVORED", confidence: 0.93, evidence_count: 4 },
-    { dispute_id: "DSP-B21C04D8A177", claimant: "sentry-watch", respondent: "relay-hop", category: "SLA", claim: "30-day uptime 91.4% vs contracted 99.5% floor", amount: 120, status: "EVIDENCE", ruling: null, confidence: null, evidence_count: 2 },
-    { dispute_id: "DSP-9D04E5F2C301", claimant: "oracle-feed", respondent: "atlas-router", category: "SLASHING_APPEAL", claim: "Appeal of SENTINEL slash SL-88 — false positive on heartbeat drift", amount: 480, status: "APPEALED", ruling: "RESPONDENT_FAVORED", confidence: 0.71, evidence_count: 6 },
-  ]);
+  let disputes = $state<Dispute[]>([]);
   let dispSrc = $state<Src>("SIM");
   let selDisp = $state(0);
 
   // ── evidence pool (selected dispute) ─────────────────────────────
-  let evidence = $state<Evidence[]>([
-    { evidence_id: "EVD-1A2B3C4D5E01", submitted_by: "atlas-router", side: "CLAIMANT", kind: "RECEIPT", weight: 3.0, evidence_hash: "aa91f0c2" },
-    { evidence_id: "EVD-1A2B3C4D5E02", submitted_by: "atlas-router", side: "CLAIMANT", kind: "METRIC", weight: 1.5, evidence_hash: "bb72d301" },
-    { evidence_id: "EVD-1A2B3C4D5E03", submitted_by: "forge-builder", side: "RESPONDENT", kind: "LOG", weight: 1.0, evidence_hash: "cc54e882" },
-  ]);
-  let claimantW = $state(4.5);
-  let respondentW = $state(1.0);
+  let evidence = $state<Evidence[]>([]);
+  let claimantW = $state(0);
+  let respondentW = $state(0);
   let evSrc = $state<Src>("SIM");
 
   // ── verdict chain ────────────────────────────────────────────────
-  let verdicts = $state<Verdict[]>([
-    { verdict_id: "VDT-C4D5E6F70819", dispute_id: "DSP-7F3A11B2C9E4", ruled_at: "2026-10-07T14:02:11Z", ruling: "CLAIMANT_FAVORED", confidence: 0.93, evidence_merkle: "e4f1a9c0b2d8", chain_hash: "d80593a2e43e823eb08a864acff218539816cda918889e0e69fcb5d5d5343285", prev_chain_hash: "9c1b…genesis" },
-    { verdict_id: "VDT-A0B1C2D3E4F5", dispute_id: "DSP-9D04E5F2C301", ruled_at: "2026-10-06T09:41:03Z", ruling: "RESPONDENT_FAVORED", confidence: 0.71, evidence_merkle: "77aa10bc9f02", chain_hash: "9c1be7002aa4f1c9d35b08e7c6f2a194b05d38c7e219f4a6b0d2c8e5f1a39476", prev_chain_hash: "31ff…c2" },
-  ]);
+  let verdicts = $state<Verdict[]>([]);
   let vdtSrc = $state<Src>("SIM");
 
   // ── provenance ───────────────────────────────────────────────────
@@ -124,12 +113,8 @@
     try {
       await gateway.verdict.submitEvidence(d.dispute_id, body);
       await loadEvidence();
-    } catch {
-      // SIM path: add locally
-      evidence = [...evidence, { evidence_id: "EVD-SIM" + evidence.length, submitted_by: body.submitted_by, side: evSide, kind: evKind, weight: evWeight, evidence_hash: Math.random().toString(16).slice(2, 10) }];
-      if (evSide === "CLAIMANT") claimantW += evWeight; else respondentW += evWeight;
-      const i = disputes.findIndex((x) => x.dispute_id === d.dispute_id);
-      disputes[i] = { ...d, status: d.status === "OPEN" ? "EVIDENCE" : d.status, evidence_count: d.evidence_count + 1 };
+    } catch (e) {
+      actionError = e instanceof Error ? `EVIDENCE REFUSED — ${e.message}` : "EVIDENCE REFUSED";
     }
     evContent = "";
   }
@@ -175,6 +160,7 @@
   let appealLog = $state("");
   let chainAudit = $state<{ chain_length: number; checked: number; chain_valid: boolean } | null>(null);
   let verifyLog = $state<Record<string, string>>({});
+  let actionError = $state("");
   let precQ = $state("");
   let precHits = $state<{ verdict_id: string; ruling: string; relevance: number }[]>([]);
   let citations = $state<{ citation_id: string; verdict_id: string; relevance: number }[]>([]);
@@ -213,8 +199,8 @@
       const d = (await gateway.verdict.openDispute(body)) as Any;
       disputes = [{ dispute_id: d.dispute_id as string, claimant: body.claimant, respondent: body.respondent, category: openCategory, claim: body.claim, amount: openAmount, status: "OPEN", ruling: null, confidence: null, evidence_count: 0 }, ...disputes];
       dispSrc = "LIVE";
-    } catch {
-      disputes = [{ dispute_id: "DSP-SIM" + Math.random().toString(16).slice(2, 8).toUpperCase(), claimant: body.claimant, respondent: body.respondent, category: openCategory, claim: body.claim, amount: openAmount, status: "OPEN", ruling: null, confidence: null, evidence_count: 0 }, ...disputes];
+    } catch (e) {
+      actionError = e instanceof Error ? `DISPUTE REFUSED — ${e.message}` : "DISPUTE REFUSED";
     }
     openClaimant = openRespondent = openClaim = "";
     selDisp = 0;
@@ -340,7 +326,7 @@
     try {
       const res = (await gateway.verdict.verifyVerdict(v.verdict_id)) as Any;
       verifyLog = { ...verifyLog, [v.verdict_id]: res.valid === true ? "MERKLE+CHAIN ✓" : "TAMPER ✗" };
-    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "MERKLE+CHAIN ✓ (SIM)" }; }
+    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "MERKLE+CHAIN UNVERIFIED — gateway unreachable" }; }
   }
 
   async function exportVerdictOne(v: Verdict) {
@@ -352,7 +338,7 @@
       a.download = `${v.verdict_id}.verdict.json`;
       a.click();
       URL.revokeObjectURL(a.href);
-    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "EXPORT UNAVAILABLE (SIM)" }; }
+    } catch { verifyLog = { ...verifyLog, [v.verdict_id]: "EXPORT UNAVAILABLE — gateway unreachable" }; }
   }
 
   async function searchPrecedents() {
@@ -370,8 +356,10 @@
     if (!d) return;
     try {
       await gateway.verdict.cite(d.dispute_id, { verdict_id: vid, note: "cited from precedent search" });
-    } catch { /* SIM */ }
-    citations = [...citations, { citation_id: "CIT-" + Math.random().toString(16).slice(2, 8).toUpperCase(), verdict_id: vid, relevance: 0.8 }];
+      await loadCitations();
+    } catch (e) {
+      actionError = e instanceof Error ? `CITATION REFUSED — ${e.message}` : "CITATION REFUSED";
+    }
   }
 
   async function loadCitations() {
@@ -450,6 +438,12 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if actionError}
+    <div class="vd-actionerror mono" role="alert">{actionError}<button type="button" class="vd-dismiss mono" onclick={() => (actionError = "")}>DISMISS</button></div>
+  {/if}
+  {#if disputes.length === 0}
+    <div class="vd-empty mono"><span class="vd-empty-orb" aria-hidden="true"></span>{dispSrc === "LIVE" ? "No disputes yet — open the first case." : "Adjudication offline — no live dispute data. Reconnect the gateway."}</div>
+  {/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -1041,4 +1035,9 @@
     .vd-form-row { grid-template-columns: 1fr 1fr; }
     .vd-w-in { grid-column: 1 / -1; }
   }
+  .vd-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(251,113,133,0.5); border-radius: 8px; background: rgba(251,113,133,0.08); color: #fda4af; font-size: 9px; letter-spacing: 0.08em; }
+  .vd-dismiss { font: inherit; font-size: 7px; letter-spacing: 0.12em; color: #fda4af; background: transparent; border: 1px solid rgba(251,113,133,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+  .vd-empty { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 20px 16px; border: 1px dashed rgba(251,113,133,0.25); border-radius: 10px; color: rgba(251,113,133,0.7); font-size: 10px; letter-spacing: 0.06em; }
+  .vd-empty-orb { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); box-shadow: 0 0 16px rgba(251,113,133,0.4); transition: box-shadow 0.4s ease, transform 0.4s ease; }
+  .vd-empty:hover .vd-empty-orb { box-shadow: 0 0 24px rgba(251,113,133,0.7); transform: scale(1.1); }
 </style>

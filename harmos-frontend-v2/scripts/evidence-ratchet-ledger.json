@@ -124,20 +124,13 @@
       "count": 2,
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
       "wave": "D-evidence-ui"
-    },
-    {
-      "rule": "random_hex",
-      "path": "src/routes/VerdictModule.svelte",
-      "count": 3,
-      "reason": "Fabricated hex identifier/hash; must be computed from real input or removed",
-      "wave": "A-fake-purge"
     }
   ],
   "totals": {
     "falcon": 0,
     "simulated": 19,
     "anchored_positive": 0,
-    "random_hex": 4,
+    "random_hex": 1,
     "hex_generator": 0,
     "evidence_badge_usage": 2
   }
