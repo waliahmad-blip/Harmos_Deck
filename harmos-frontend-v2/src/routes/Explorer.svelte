@@ -3,7 +3,7 @@
   // Explorer — HARMOS Q-DECK CHRONICLE EXPLORER · Phase 13
   // ─────────────────────────────────────────────────────────────────────
   // The evidence surface: browse the receipt ledger, open the Merkle-DAG
-  // graph, verify inclusion proofs, and run zkML verification. Every
+  // graph, verify inclusion proofs. Every
   // sealed receipt is here — this is the audit trail made visual.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
@@ -23,7 +23,6 @@
   let dagOpen = $state(false);
   let proving = $state(false);
   let proofResult = $state<string>("");
-  let verifyResult = $state<string>("");
   let error = $state("");
 
   const level = $derived(link.gatewayUp ? "live" : "mock");
@@ -82,18 +81,6 @@
       proofResult = "PROOF → UNREACHABLE (SPEC route)";
     } finally {
       proving = false;
-    }
-  }
-
-  // ── §3 · zkML VERIFY ─────────────────────────────────────────────────
-
-  async function zkmlVerify(): Promise<void> {
-    verifyResult = "VERIFYING…";
-    try {
-      const r = await gateway.chronicle.channels() as Record<string, unknown>;
-      verifyResult = `zkML VERIFY → ${r.status ?? "OK"}`;
-    } catch {
-      verifyResult = "zkML VERIFY → UNREACHABLE (SPEC route)";
     }
   }
 
@@ -164,13 +151,9 @@
               <button class="btn-primary btn-sm" disabled={proving} onclick={() => void proveInclusion()}>
                 {proving ? "PROVING…" : "PROVE INCLUSION"}
               </button>
-              <button class="btn-ghost btn-sm" onclick={() => void zkmlVerify()}>zkML VERIFY</button>
             </div>
             {#if proofResult}
               <div class="proof-result mono {proofResult.startsWith("✓") ? "ok" : "fail"}">{proofResult}</div>
-            {/if}
-            {#if verifyResult}
-              <div class="proof-result mono">{verifyResult}</div>
             {/if}
           </div>
         {:else}
@@ -358,7 +341,7 @@
 <!-- ═════════════════════════════════════════════════════════════════════
      Explorer — PHASE 13 SECTION MAP
      ─────────────────────────────────────────────────────────────────
-     SCRIPT: §0 header · §1 load receipts · §2 inclusion proof · §3 zkML
+     SCRIPT: §0 header · §1 load receipts · §2 inclusion proof
      MARKUP: receipt table + detail card + proof actions + DAG visual
      DATA: conclave.receipts (GET LIVE) · receiptVerify (POST LIVE)
      STATE: loading→skeleton · live→real receipts · offline→honest empty
@@ -368,7 +351,7 @@
        1. BROWSE: the table shows up to 50 sealed receipts from the gateway
        2. INSPECT: click a receipt → detail card shows id, verdict, confidence
        3. PROVE: the PROVE INCLUSION button POSTs to /v1/receipts/verify
-       4. VERIFY: the zkML VERIFY button runs a verification check
+       4. VERIFY: the inclusion proof button verifies the merkle path
        5. EXPLORE: the DAG visual shows the merkle tree structure
 
      THE INCLUSION PROOF (the core of the product)
@@ -407,8 +390,8 @@
      GATEWAY COVERAGE (what is LIVE vs SPEC today)
        LIVE  : /v1/receipts (GET) · /v1/receipts/verify (POST)
                /v1/chronicle/channels · /v1/chronicle/merkle-dag
-               /v1/chronicle/inclusion-proof · /v1/chronicle/zkml/verify
-               /v1/chronicle/anchors/generate · /v1/zkml/accelerated-proof
+               /v1/chronicle/inclusion-proof
+               /v1/chronicle/anchors/generate
        SPEC  : /v1/conclave/receipts/&#123;id&#125;/export (evidence file download)
                /v1/conclave/receipts/&#123;id&#125;/merkle-proof (full path data)
                The page is ready for both — they enrich the detail card.
@@ -484,7 +467,7 @@
 
      WHAT THE OPERATOR SEES
        The evidence surface: browse sealed receipts, verify their inclusion
-       in the Merkle-DAG, run zkML proofs, generate cross-chain anchors.
+       in the Merkle-DAG, generate cross-chain anchors.
        This is where a regulator or auditor lands to verify the product's
        core promise: every action left a permanent, tamper-evident receipt.
 
@@ -501,12 +484,12 @@
      GATEWAY COVERAGE
        LIVE: /v1/receipts (GET) · /v1/receipts/verify (POST) ·
              /v1/chronicle/channels · /v1/chronicle/merkle-dag ·
-             /v1/chronicle/inclusion-proof · /v1/chronicle/zkml/verify ·
+             /v1/chronicle/inclusion-proof ·
              /v1/chronicle/anchors/generate
        SPEC: /v1/conclave/receipts/{id}/export · merkle-proof (full path)
 
      FINAL: Explorer · Phase 13 · receipts (LIVE) · prove (LIVE) ·
-     zkML (LIVE) · channels (LIVE) · export (SPEC) · anchor (LIVE)
+     channels (LIVE) · export (SPEC) · anchor (LIVE)
      Route: #/explorer · Palette: EXPLORER entry · USPTO #63/915,788.
      Three sovereigns. One quorum. The evidence is permanent. End of file.
      ═════════════════════════════════════════════════════════════════ -->
@@ -575,7 +558,7 @@
        · Real canvas DAG with zoom/pan (replacing the CSS visual)
        · Channel-filtered receipt lists per tab
        · Receipt forensics deep-link from Conclave Console drawer
-       · zkML proof visualization (circuit → witness → proof → verify)
+       · inclusion-proof visualization (leaf → path → root)
 
      End of Explorer. USPTO #63/915,788. Three sovereigns. One quorum.
 --> 
