@@ -93,13 +93,15 @@
     t2.push(setTimeout(() => { flying = []; litNodes = []; }, 1900));
   }
 
+  let heraldErr = $state("");
+
   async function publish() {
     if (!bcTitle.trim() || !bcBody.trim()) return;
     try {
       const b = (await gateway.herald.publish({ channel: bcChannel, severity: bcSeverity, title: bcTitle.trim(), body: bcBody.trim() })) as Any;
       broadcasts = [{ ...(b as unknown as Broadcast), published_at: "now" }, ...broadcasts];
-    } catch {
-      broadcasts = [{ broadcast_id: "BRD-SIM" + broadcasts.length, published_at: "now", channel: bcChannel, severity: bcSeverity, title: bcTitle.trim(), body: bcBody.trim(), publisher: "operator", deliveries: activeSubs.length }, ...broadcasts];
+    } catch (e) {
+      heraldErr = e instanceof Error ? `PUBLISH — ${e.message}` : "PUBLISH unavailable";
     }
     bcTitle = ""; bcBody = "";
     fireBurst();
@@ -110,15 +112,15 @@
     try {
       const s = (await gateway.herald.subscribe({ subscriber: newSubName.trim(), kind: "WEBHOOK", target: newSubTarget.trim(), channels: ["*"] })) as unknown as Sub;
       subs = [...subs, s];
-    } catch {
-      subs = [...subs, { sub_id: "SUB-SIM" + subs.length, subscriber: newSubName.trim(), kind: "WEBHOOK", target: newSubTarget.trim(), channels: ["*"], active: true }];
+    } catch (e) {
+      heraldErr = e instanceof Error ? `SUBSCRIBE — ${e.message}` : "SUBSCRIBE unavailable";
     }
     newSubName = ""; newSubTarget = "";
   }
 
   async function retryDelivery(id: string) {
-    try { await gateway.herald.retryDelivery(id); } catch { /* SIM */ }
-    deliveries = deliveries.map((d) => (d.delivery_id === id ? { ...d, status: "DELIVERED", attempts: d.attempts + 1 } : d));
+    try { await gateway.herald.retryDelivery(id); await refreshDeliveries(); }
+    catch (e) { heraldErr = e instanceof Error ? `RETRY — ${e.message}` : "RETRY unavailable"; }
   }
 
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
@@ -176,23 +178,19 @@
   }
 
   async function runScheduled() {
-    try { await gateway.herald.runScheduled(); await refreshBroadcasts(); } catch { /* SIM */ }
+    try { await gateway.herald.runScheduled(); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `SCHEDULE — ${e.message}` : "SCHEDULE unavailable"; }
   }
 
   async function cancelBroadcast(id: string) {
-    try { await gateway.herald.cancelBroadcast(id); await refreshBroadcasts(); } catch {
-      broadcasts = broadcasts.map((b) => (b.broadcast_id === id ? { ...b } : b));
-    }
+    try { await gateway.herald.cancelBroadcast(id); await refreshBroadcasts(); } catch (e) { heraldErr = e instanceof Error ? `CANCEL — ${e.message}` : "CANCEL unavailable"; }
   }
 
   async function republish(id: string) {
-    try { await gateway.herald.republishBroadcast(id); await refreshBroadcasts(); fireBurst(); } catch { fireBurst(); }
+    try { await gateway.herald.republishBroadcast(id); await refreshBroadcasts(); fireBurst(); } catch (e) { heraldErr = e instanceof Error ? `REPUBLISH — ${e.message}` : "REPUBLISH unavailable"; }
   }
 
   async function showReport(id: string) {
-    try { report = (await gateway.herald.broadcastReport(id)) as Any; } catch {
-      report = { broadcast_id: id, deliveries: deliveries.filter((d) => d.broadcast_id.startsWith(id.slice(0, 8))).length, note: "SIM report" };
-    }
+    try { report = (await gateway.herald.broadcastReport(id)) as Any; } catch (e) { heraldErr = e instanceof Error ? `REPORT — ${e.message}` : "REPORT unavailable"; }
   }
 
   async function doSearch() {
@@ -200,8 +198,8 @@
     try {
       const res = (await gateway.herald.searchBroadcasts(searchQ.trim())) as Any;
       searchHits = ((res.results ?? res.broadcasts ?? []) as Any[]).map((x) => ((x.broadcast ?? x) as unknown as Broadcast));
-    } catch {
-      searchHits = broadcasts.filter((b) => (b.title + b.body).toLowerCase().includes(searchQ.toLowerCase()));
+    } catch (e) {
+      heraldErr = e instanceof Error ? `SEARCH — ${e.message}` : "SEARCH unavailable";
     }
   }
 
@@ -210,8 +208,8 @@
       if ((s as unknown as Any).paused) { await gateway.herald.resumeSubscription(s.sub_id); } else { await gateway.herald.pauseSubscription(s.sub_id); }
       const rows = ((await gateway.herald.subscriptions()) as Any).subscriptions as Sub[];
       if (rows?.length) subs = rows;
-    } catch {
-      subs = subs.map((x) => (x.sub_id === s.sub_id ? ({ ...x, paused: !(x as unknown as Any).paused } as Sub) : x));
+    } catch (e) {
+      heraldErr = e instanceof Error ? `PAUSE — ${e.message}` : "PAUSE unavailable";
     }
   }
 
@@ -219,7 +217,7 @@
     try {
       const h = (await gateway.herald.subscriptionHealth(s.sub_id)) as Any;
       subHealth = { ...subHealth, [s.sub_id]: (h.health ?? h.status ?? "OK") as string };
-    } catch { subHealth = { ...subHealth, [s.sub_id]: "OK (SIM)" }; }
+    } catch { subHealth = { ...subHealth, [s.sub_id]: "UNREACHABLE" }; }
   }
 
   async function registerWebhook() {
@@ -229,24 +227,22 @@
       webhooks = [...webhooks, w];
       whLog = "REGISTERED — secret issued once, store it";
       whSrc = "LIVE";
-    } catch {
-      webhooks = [...webhooks, { webhook_id: "WH-SIM" + webhooks.length, url: whUrl.trim(), label: whLabel.trim(), active: true, rotated_at: null }];
-      whLog = "REGISTERED (SIM)";
+    } catch (e) {
+      whLog = e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER unavailable";
     }
     whUrl = ""; whLabel = "";
   }
 
   async function rotateSecret(id: string) {
-    try { await gateway.herald.rotateWebhookSecret(id); whLog = `secret rotated for ${id}`; } catch { whLog = `secret rotated for ${id} (SIM)`; }
+    try { await gateway.herald.rotateWebhookSecret(id); whLog = `secret rotated for ${id}`; } catch (e) { whLog = e instanceof Error ? `ROTATE — ${e.message}` : "ROTATE unavailable"; }
   }
 
   async function testWebhookById(id: string) {
-    try { await gateway.herald.testWebhookById(id); whLog = `synthetic test delivered to ${id}`; await refreshDeliveries(); } catch { whLog = `test dispatched (SIM)`; }
+    try { await gateway.herald.testWebhookById(id); whLog = `test delivered to ${id}`; await refreshDeliveries(); } catch (e) { whLog = e instanceof Error ? `TEST — ${e.message}` : "TEST unavailable"; }
   }
 
   async function removeWebhook(id: string) {
-    try { await gateway.herald.deleteWebhook(id); } catch { /* SIM */ }
-    webhooks = webhooks.filter((w) => w.webhook_id !== id);
+    try { await gateway.herald.deleteWebhook(id); webhooks = webhooks.filter((w) => w.webhook_id !== id); } catch (e) { whLog = e instanceof Error ? `REMOVE — ${e.message}` : "REMOVE unavailable"; }
   }
 
   async function batchRetryAll() {
@@ -347,6 +343,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -853,4 +850,6 @@
     .module-page { padding: 20px 14px; }
     .hd-form-row { grid-template-columns: 1fr 1fr; }
   }
+  .her-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
+  .her-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
 </style>
