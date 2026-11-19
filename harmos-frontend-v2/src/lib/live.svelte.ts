@@ -33,7 +33,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 
 import { api } from "./api";
-import { randomEvent, type FeedEvent } from "./feed";
+import { offlineEvent, type FeedEvent } from "./feed";
 
 // ── §1 · STATE CONTRACTS ────────────────────────────────────────────────
 
@@ -421,12 +421,12 @@ let mockTimer: ReturnType<typeof setInterval> | undefined;
 
 function startMock() {
   link.conn = "mock";
+  if (connPhase.phase === "simulated") return;
   connPhase.phase = "simulated";
   setProvenance("feed", "mock");
-  if (mockTimer) return;
-  mockTimer = setInterval(() => pushEvent(randomEvent()), 2200);
-  // Seed the ticker immediately so first paint never shows an empty deck.
-  for (let i = 0; i < 6; i++) pushEvent(randomEvent(), { dedupe: false });
+  stopMock();
+  // Honest offline notice — no fabricated telemetry, no fake PQ evidence.
+  pushEvent(offlineEvent(), { dedupe: false });
 }
 
 function stopMock() {
