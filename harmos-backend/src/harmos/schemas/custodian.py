@@ -234,6 +234,25 @@ class WithdrawalResponse(BaseModel):
     cosigned_by: Optional[str] = None
     cosigned_at: Optional[str] = None
     executed_at: Optional[str] = None
+    cosign_signature_hex: Optional[str] = None
+
+
+class CosignerOut(BaseModel):
+    signer_id: str
+    status: str
+    key_fingerprint: str
+    algorithm: str = "ML-DSA-87"
+
+
+class CosignerListResponse(BaseModel):
+    cosigners: List[CosignerOut]
+
+
+class CosignTranscriptResponse(BaseModel):
+    withdrawal_id: str
+    context: str
+    transcript_hex: str
+    signature_scheme: str = "ML-DSA-87"
 
 
 class WithdrawalListResponse(BaseModel):

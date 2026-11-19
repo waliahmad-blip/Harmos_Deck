@@ -89,6 +89,8 @@ from harmos.schemas.custodian import (
     WalletListResponse,
     WalletResponse,
     WalletUpdateRequest,
+    CosignerListResponse,
+    CosignTranscriptResponse,
     WithdrawalApproveRequest,
     WithdrawalCreateRequest,
     WithdrawalListResponse,
@@ -938,6 +940,61 @@ async def pending_withdrawals(
         withdrawals=[WithdrawalResponse(**custodian_service.withdrawal_to_dict(w)) for w in rows],
         total=len(rows),
     )
+
+
+@router.get("/cosigners", response_model=CosignerListResponse)
+async def list_cosigners(
+    tenant: dict = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """List active registered cosigners for the current tenant.
+
+    Returns a short SHA-512 fingerprint, never the full public key — the UI
+    needs to identify a key, not display 5184 hex characters.
+    """
+    from sqlalchemy import select as _select
+    from harmos.lib.merkle import KeyFingerprint
+    from harmos.models.economy import CustodyCosigner
+    rows = (await db.execute(
+        _select(CustodyCosigner).where(
+            CustodyCosigner.tenant_id == tenant["tenant_id"],
+            CustodyCosigner.status == "ACTIVE",
+            CustodyCosigner.revoked_at.is_(None),
+        )
+    )).scalars().all()
+    return CosignerListResponse(cosigners=[
+        CosignerOut(
+            signer_id=r.signer_id, status=r.status,
+            key_fingerprint=str(KeyFingerprint.from_public_key(
+                bytes.fromhex(r.public_key_hex))))
+        for r in rows
+    ])
+
+
+@router.get("/withdrawals/{withdrawal_id}/cosign-transcript",
+            response_model=CosignTranscriptResponse)
+async def withdrawal_cosign_transcript(
+    withdrawal_id: str,
+    cosigned_by: str,
+    tenant: dict = Depends(get_current_tenant),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return the exact bytes the named cosigner must sign.
+
+    cosigned_by is REQUIRED: the transcript binds the signer id, so a
+    placeholder would produce a signature the verifier must refuse.
+    """
+    if not cosigned_by or len(cosigned_by) > 128:
+        raise HTTPException(status_code=422, detail="cosigned_by is required (1..128 chars)")
+    req = await custodian_service.get_withdrawal(
+        db, tenant["tenant_id"], withdrawal_id)
+    if req is None:
+        raise _404("Withdrawal not found")
+    message = custodian_service.withdrawal_cosign_message(req, cosigned_by)
+    return CosignTranscriptResponse(
+        withdrawal_id=withdrawal_id,
+        context=custodian_service.WITHDRAWAL_COSIGN_CONTEXT.hex(),
+        transcript_hex=message.hex())
 
 
 @router.post(

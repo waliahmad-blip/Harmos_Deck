@@ -222,6 +222,7 @@ def withdrawal_to_dict(w: WithdrawalRequest) -> Dict[str, Any]:
         "cosigned_by": w.cosigned_by,
         "cosigned_at": w.cosigned_at,
         "executed_at": w.executed_at,
+        "cosign_signature_hex": getattr(w, "cosign_signature_hex", None),
     }
 
 
