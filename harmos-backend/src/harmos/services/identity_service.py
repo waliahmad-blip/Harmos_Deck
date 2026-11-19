@@ -324,15 +324,21 @@ class IdentityStore:
         if self._db_available and revoked:
             try:
                 async with AsyncSessionLocal() as db:
-                    rows = (await db.execute(
-                        select(IdentitySessionModel).where(
+                    # G43: atomic bulk UPDATE. A read-modify-write sweep
+                    # can miss sessions created concurrently on another
+                    # worker; the database applies this to every matching
+                    # row in one statement.
+                    from sqlalchemy import update as _update
+                    result = await db.execute(
+                        _update(IdentitySessionModel)
+                        .where(
                             IdentitySessionModel.tenant_id == tenant_id,
                             IdentitySessionModel.is_revoked.is_(False),
                         )
-                    )).scalars().all()
-                    for row in rows:
-                        row.is_revoked = True
+                        .values(is_revoked=True)
+                    )
                     await db.commit()
+                    revoked = max(revoked, int(result.rowcount or 0))
             except Exception as exc:
                 logger.critical("[IDENTITY] revoke_sessions_for(%s) failed: %s", tenant_id, exc)
         return revoked

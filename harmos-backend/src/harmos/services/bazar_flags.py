@@ -680,7 +680,13 @@ class FlagService:
         reason = _require_reason(reason)
 
         async with _OwnedSession(db) as (s, owned):
-            flag = await self._get_open_or_any(s, flag_id)
+            flag = (await s.execute(
+                select(BazarModerationFlagModel).where(
+                    BazarModerationFlagModel.flag_id == flag_id)
+                .with_for_update()
+            )).scalars().first()
+            if flag is None:
+                raise FlagNotFoundError(f"flag '{flag_id}' not found")
             if flag.status != FlagStatus.OPEN:
                 raise FlagAlreadyResolvedError(
                     f"flag '{flag_id}' was already resolved "
@@ -765,7 +771,11 @@ class FlagService:
         authenticate() refuses a suspended passport with 403
         herald_suspended, so this single column flip is a REAL lock —
         not a label the UI is trusted to respect."""
-        target = await s.get(BazarHeraldModel, flag.herald_id)
+        target = (await s.execute(
+            select(BazarHeraldModel).where(
+                BazarHeraldModel.herald_id == flag.herald_id)
+            .with_for_update()
+        )).scalars().first()
         if target is None:
             raise HeraldNotFoundError(
                 f"herald '{flag.herald_id}' not found")
@@ -794,7 +804,11 @@ class FlagService:
         already-active passport is a no-op receipt (idempotent is kind
         to an operator clicking twice), and a BURNED passport is never
         resurrected."""
-        target = await s.get(BazarHeraldModel, flag.herald_id)
+        target = (await s.execute(
+            select(BazarHeraldModel).where(
+                BazarHeraldModel.herald_id == flag.herald_id)
+            .with_for_update()
+        )).scalars().first()
         if target is None:
             raise HeraldNotFoundError(
                 f"herald '{flag.herald_id}' not found")

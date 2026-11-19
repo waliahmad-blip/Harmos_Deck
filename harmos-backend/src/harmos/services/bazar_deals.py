@@ -782,6 +782,7 @@ class DealService:
             listing = (await s.execute(
                 select(BazarListingModel).where(
                     BazarListingModel.listing_id == listing_id)
+                .with_for_update()
             )).scalar_one_or_none()
             if listing is None or listing.status == ListingStatus.REMOVED:
                 raise ListingNotFoundError("listing not found")
@@ -1159,6 +1160,14 @@ class DealService:
         """The completion ritual — shared by buyer-confirm and the
         inspection-silence sweep. Seals, moves, counts, emits."""
         now = utc_now()
+        # G43: lock the deal and its listing before the completion ritual.
+        # Two concurrent confirm/sweep paths must not double-complete.
+        deal = (await s.execute(
+            select(BazarDealModel).where(BazarDealModel.deal_id == deal.deal_id)
+            .with_for_update()
+        )).scalars().first() or deal
+        if deal.state == DealState.COMPLETED:
+            return
         await ChainWriter.seal(
             s, deal, "completed" if actor_kind == "herald" else "auto_completed",
             payload={"trigger": trigger,
@@ -1180,6 +1189,7 @@ class DealService:
         listing = (await s.execute(
             select(BazarListingModel).where(
                 BazarListingModel.listing_id == deal.listing_id)
+            .with_for_update()
         )).scalar_one_or_none()
         if listing is not None:
             listing.status = ListingStatus.SOLD
@@ -1209,7 +1219,14 @@ class DealService:
         the only exit is the court — money may be in flight and walking
         away silently is exactly the fraud pattern the court exists for."""
         async with _OwnedSession(db) as (s, owned):
-            deal = await self._load_party(s, deal_id, actor.herald_id)
+            deal = (await s.execute(
+                select(BazarDealModel).where(BazarDealModel.deal_id == deal_id)
+                .with_for_update()
+            )).scalars().first()
+            if deal is None:
+                raise DealNotFoundError(f"deal '{deal_id}' not found")
+            if actor.herald_id not in (deal.buyer_herald_id, deal.seller_herald_id):
+                raise NotPartyError("you are not a party to this deal")
             self._assert_transition("cancel", deal)
             await ChainWriter.seal(
                 s, deal, "cancelled",
