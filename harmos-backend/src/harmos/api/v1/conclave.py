@@ -14,13 +14,14 @@ import time
 from typing import Any, Dict, List, Optional, Union
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.lib.merkle import POSITION_LEFT, node_hash_hex
 from harmos.deps import get_current_tenant, get_db
-from harmos.models.core import EscrowAction, ExecutionReceiptModel, PolicyInvariant
+from harmos.models.core import (
+    EscrowAction, EscrowCosignature, ExecutionReceiptModel, PolicyInvariant)
 from harmos.schemas.conclave import (
     BatchVerifyReceiptsRequest,
     BatchVerifyReceiptsResponse,
@@ -110,10 +111,22 @@ class AgentAttestationSummary(BaseModel):
 
 
 class EscrowCosignRequest(BaseModel):
-    cosigner_identity: str = Field(..., description="Second compliance officer identity or public key")
-    cosigner_role: str = Field(default="COMPLIANCE_OFFICER", description="Operational role of cosigner")
-    signature_token: str = Field(..., description="Cryptographic attestation token / signature hex")
-    reason: Optional[str] = Field(default=None, description="Co-signature justification notes")
+    cosigner_identity: str = Field(..., min_length=1, max_length=128,
+                                  description="Registered cosigner id")
+    cosigner_role: str = Field(default="COMPLIANCE_OFFICER", max_length=64,
+                               description="Operational role of cosigner")
+    signature_token: str = Field(..., min_length=9254, max_length=9254,
+                                 description="ML-DSA-87 signature, 9254 lowercase hex (FIPS 204)")
+    reason: Optional[str] = Field(default=None, max_length=1024,
+                                  description="Co-signature justification notes")
+
+    @field_validator("signature_token")
+    @classmethod
+    def _validate_signature_hex(cls, v: str) -> str:
+        import re
+        if re.fullmatch(r"[0-9a-f]{9254}", v) is None:
+            raise ValueError("signature_token must be exactly 9254 lowercase hex characters")
+        return v
 
 
 class EscrowDelegateRequest(BaseModel):
@@ -869,44 +882,73 @@ async def cosign_escrow(
     body: EscrowCosignRequest,
     db: AsyncSession = Depends(get_db),
 ):
-    raise HTTPException(status_code=503, detail="closed: verifier unqualified (ledger P0)")
+    """Add a verified ML-DSA-87 multi-sig co-signature to an escrow action.
+
+    The signer key is looked up in the custody cosigner registry — the client
+    cannot supply a key. The signature covers a length-prefixed canonical
+    transcript under a dedicated FIPS 204 context. Cosignatures are persisted
+    in escrow_cosignatures; the in-memory dict is never used for this path.
     """
-    Adds an authenticated multi-sig co-signature to an escrow action.
-    """
-    found = False
-    cosign_entry = {
-        "signer": body.cosigner_identity,
-        "role": body.cosigner_role,
-        "signature": body.signature_token,
-        "reason": body.reason,
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-    }
+    from sqlalchemy import select as _select
+    from harmos.lib.merkle import PQCSigner
+    from harmos.models.economy import CustodyCosigner
 
-    if escrow_id in _in_memory_escrows:
-        item = _in_memory_escrows[escrow_id]
-        if "cosignatures" not in item:
-            item["cosignatures"] = []
-        item["cosignatures"].append(cosign_entry)
-        _record_escrow_audit(
-            escrow_id=escrow_id,
-            action="COSIGN",
-            actor=body.cosigner_identity,
-            new_status=item.get("status", "PENDING"),
-            notes=body.reason or "Multi-sig co-signature appended",
+    row = (await db.execute(
+        _select(EscrowAction).where(EscrowAction.escrow_id == escrow_id)
+    )).scalars().first()
+    if row is None:
+        raise HTTPException(status_code=404,
+                            detail=f"Escrow action '{escrow_id}' not found for co-signing.")
+
+    signer = (await db.execute(
+        _select(CustodyCosigner).where(
+            CustodyCosigner.signer_id == body.cosigner_identity,
+            CustodyCosigner.status == "ACTIVE",
+            CustodyCosigner.revoked_at.is_(None),
         )
-        found = True
+    )).scalars().first()
+    if signer is None:
+        raise HTTPException(status_code=409,
+                            detail="cosigner is not registered and active")
 
-    if not found:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Escrow action '{escrow_id}' not found for co-signing.",
-        )
+    fields = (
+        row.escrow_id, row.receipt_id, row.agent_id, row.tool_name,
+        row.parameters_json, row.status, body.cosigner_identity,
+        body.cosigner_role, body.reason or "",
+    )
+    message = b"".join(len(f.encode("utf-8")).to_bytes(8, "big") + f.encode("utf-8")
+                       for f in fields)
+    context = b"HARMOS-SIG-V2:conclave:escrow_cosign"
+    if not PQCSigner.verify_message(message, body.signature_token,
+                                    signer.public_key_hex, context=context):
+        raise HTTPException(status_code=409,
+                            detail="cosign signature does not verify under the registered key")
 
+    existing = (await db.execute(
+        _select(EscrowCosignature).where(
+            EscrowCosignature.escrow_id == escrow_id,
+            EscrowCosignature.signer_id == body.cosigner_identity)
+    )).scalars().first()
+    if existing is not None:
+        raise HTTPException(status_code=409,
+                            detail="this signer has already cosigned this escrow action")
+
+    db.add(EscrowCosignature(
+        escrow_id=escrow_id, signer_id=body.cosigner_identity,
+        role=body.cosigner_role, signature_hex=body.signature_token,
+        reason=body.reason, created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
+    await db.flush()
+    _record_escrow_audit(
+        escrow_id=escrow_id, action="COSIGN", actor=body.cosigner_identity,
+        new_status=row.status, notes=body.reason or "ML-DSA-87 co-signature verified")
+    total = len((await db.execute(
+        _select(EscrowCosignature).where(
+            EscrowCosignature.escrow_id == escrow_id))).scalars().all())
     return {
         "success": True,
         "escrow_id": escrow_id,
         "cosigner": body.cosigner_identity,
-        "total_cosignatures": len(_in_memory_escrows[escrow_id].get("cosignatures", [])),
+        "total_cosignatures": total,
     }
 
 

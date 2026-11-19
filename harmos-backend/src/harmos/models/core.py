@@ -56,6 +56,20 @@ class EscrowAction(Base):
     status: Mapped[str] = mapped_column(String(32), index=True)
 
 
+class EscrowCosignature(Base):
+    """Persistent ML-DSA-87 cosignature on a human-in-the-loop escrow action."""
+
+    __tablename__ = "escrow_cosignatures"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    escrow_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    signer_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
+    role: Mapped[str] = mapped_column(String(64), nullable=False)
+    signature_hex: Mapped[str] = mapped_column(String(9254), nullable=False)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+
 class PolicyInvariant(Base):
     """Enterprise sovereign policy rules evaluated by the ComplianceAgent."""
 
