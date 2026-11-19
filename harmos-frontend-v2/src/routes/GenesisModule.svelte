@@ -14,17 +14,7 @@
   const A = "#f59e0b";
 
   let ready = $state(false);
-  function fakeHash(s: string): string {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    let out = h.toString(16).padStart(8, "0");
-    for (let r = 0; r < 3; r++) {
-      let h2 = 0x811c9dc5;
-      for (let i = 0; i < out.length; i++) { h2 ^= out.charCodeAt(i) + r * 31; h2 = Math.imul(h2, 0x01000193) >>> 0; }
-      out += h2.toString(16).padStart(8, "0");
-    }
-    return out;
-  }
+  let genesisErr = $state("");
 
   // ── engine stats strip ──────────────────────────────────────────
   let engine = $state({ active: 7, spawned: 1204, crashed: 3, fuelBurned: "2.4M" });
@@ -46,13 +36,14 @@
   // ── 02 · deploy wasm ───────────────────────────────────────────
   let deployState = $state<"IDLE" | "DEPLOYING" | "DONE">("IDLE");
   let deployOut = $state<{ id: string; gas: number } | null>(null);
-  function deployWasmRun() {
+  async function deployWasmRun() {
     if (deployState !== "IDLE") return;
-    deployState = "DEPLOYING";
-    t2.push(setTimeout(() => {
-      deployOut = { id: "wasm-" + fakeHash(wasmName).slice(0, 6), gas: 1284 + Math.floor(Math.random() * 900) };
+    deployState = "DEPLOYING"; genesisErr = "";
+    try {
+      const res = await gateway.genesis.deployWasm({ name: wasmName }) as Any;
+      deployOut = { id: String(res.id ?? res.manifest_id ?? ""), gas: Number(res.gas ?? 0) };
       deployState = "DONE";
-    }, 1400));
+    } catch (e) { deployState = "IDLE"; genesisErr = e instanceof Error ? `DEPLOY — ${e.message}` : "DEPLOY unavailable"; }
   }
 
   // ── 03/04/05 · manifests + detail + bytecode ───────────────────
@@ -112,40 +103,40 @@
   // ── 12 · attestation ───────────────────────────────────────────
   let attestState = $state<"IDLE" | "ATTESTING" | "DONE">("IDLE");
   let attestOut = $state<{ quote: string; policy: string } | null>(null);
-  function attestRun() {
+  async function attestRun() {
     if (attestState !== "IDLE") return;
-    attestState = "ATTESTING";
-    t2.push(setTimeout(() => {
-      attestOut = { quote: fakeHash("genq").slice(0, 40), policy: "COMPLIANT · T1 ruleset" };
+    attestState = "ATTESTING"; genesisErr = "";
+    try {
+      const res = await gateway.genesis.attest({}) as Any;
+      attestOut = { quote: String(res.quote ?? ""), policy: String(res.policy ?? "") };
       attestState = "DONE";
-    }, 1200));
+    } catch (e) { attestState = "IDLE"; genesisErr = e instanceof Error ? `ATTEST — ${e.message}` : "ATTEST unavailable"; }
   }
 
   // ── 13/14/15 · spawn + active sandboxes + detail ───────────────
   interface Sbx { id: string; agent: string; status: "RUNNING" | "PAUSED" | "CRASHED"; fuel: number; mem: number[] }
-  let sbxes = $state<Sbx[]>([
-    { id: "SBX-4A2", agent: "genesis-sbx4", status: "RUNNING", fuel: 84, mem: [20, 24, 30, 28, 34, 38, 36, 42] },
-    { id: "SBX-7F1", agent: "mach-7f2", status: "RUNNING", fuel: 61, mem: [10, 12, 11, 14, 13, 15, 16, 15] },
-    { id: "SBX-B11", agent: "stamp-sg", status: "PAUSED", fuel: 97, mem: [30, 30, 31, 30, 32, 31, 33, 33] },
-    { id: "SBX-09E", agent: "oracle-rte", status: "RUNNING", fuel: 22, mem: [8, 10, 14, 18, 22, 26, 30, 34] },
-    { id: "SBX-331", agent: "chronicler", status: "CRASHED", fuel: 0, mem: [12, 15, 44, 2, 0, 0, 0, 0] },
-  ]);
+  let sbxes = $state<Sbx[]>([]);
   let sbxSrc = $state<Src>("SIM");
   let selSbx = $state(0);
   let spawnState = $state<"IDLE" | "SPAWNING" | "DONE">("IDLE");
   let spawnBudget = $state(250000);
-  function spawnRun() {
+  async function spawnRun() {
     if (spawnState !== "IDLE") return;
-    spawnState = "SPAWNING";
-    t2.push(setTimeout(() => {
-      sbxes = [...sbxes, { id: "SBX-" + fakeHash("s" + Date.now()).slice(0, 3).toUpperCase(), agent: "operator-7", status: "RUNNING", fuel: 100, mem: [4, 8, 12, 10, 14] }];
+    spawnState = "SPAWNING"; genesisErr = "";
+    try {
+      await gateway.genesis.spawnSandbox({ budget: spawnBudget });
+      const d = await gateway.genesis.sandboxes() as Any;
+      const rows = keyedRows<Sbx>((d as { sandboxes?: Sbx[] }).sandboxes, "id");
+      if (rows) sbxes = rows;
       spawnState = "DONE";
       t2.push(setTimeout(() => (spawnState = "IDLE"), 1500));
-    }, 1300));
+    } catch (e) { spawnState = "IDLE"; genesisErr = e instanceof Error ? `SPAWN — ${e.message}` : "SPAWN unavailable"; }
   }
-  function terminateSbx() {
-    sbxes = sbxes.filter((_, i) => i !== selSbx);
-    selSbx = 0;
+  async function terminateSbx() {
+    const sbx = sbxes[selSbx];
+    if (!sbx) return;
+    try { await gateway.genesis.terminateSandbox(sbx.id, {}); sbxes = sbxes.filter((_, i) => i !== selSbx); selSbx = 0; }
+    catch (e) { genesisErr = e instanceof Error ? `TERMINATE — ${e.message}` : "TERMINATE unavailable"; }
   }
   let sbxMemPts = $derived((sbxes[selSbx]?.mem ?? []).map((v, i, arr) => `${(i / Math.max(1, arr.length - 1)) * 220},${50 - v}`).join(" "));
 
@@ -154,34 +145,23 @@
   let compileState = $state<"IDLE" | "COMPILING" | "DONE">("IDLE");
   let compileOut = $state<{ wasm: string; proof: string; gas: number } | null>(null);
   let invariantCheck = $state<{ name: string; ok: boolean }[]>([]);
-  let templates = $state<{ name: string; desc: string; rules: number; tags: string }[]>([
-    { name: "TPL-PAYMENT", desc: "payment lane sandbox", rules: 8, tags: "escrow · fx" },
-    { name: "TPL-SENSOR", desc: "iot sensor ingest", rules: 5, tags: "telemetry" },
-    { name: "TPL-ANALYTICS", desc: "offline analytics batch", rules: 11, tags: "rag · drift" },
-  ]);
+  let templates = $state<{ name: string; desc: string; rules: number; tags: string }[]>([]);
   function compilePolicy() {
-    if (compileState === "COMPILING") return;
-    compileState = "COMPILING"; compileOut = null; invariantCheck = [];
-    t2.push(setTimeout(() => {
-      compileOut = { wasm: fakeHash("pol").slice(0, 24), proof: fakeHash("proof").slice(0, 16), gas: 512 };
-      invariantCheck = [
-        { name: "no unrestricted egress", ok: true }, { name: "fuel bounded", ok: true },
-        { name: "memory bounded", ok: true }, { name: "no raw key access", ok: policyRules.includes("no_socket_open") },
-      ];
-      compileState = "DONE";
-    }, 1300));
+    genesisErr = "POLICY COMPILE — unavailable on this gateway";
+    compileOut = null; invariantCheck = [];
   }
 
   // ── 19 · enclave verify ────────────────────────────────────────
   let enclaveState = $state<"IDLE" | "VERIFYING" | "DONE">("IDLE");
   let enclaveOut = $state<{ platform: string; measurement: string; tcb: string } | null>(null);
-  function enclaveVerifyRun() {
+  async function enclaveVerifyRun() {
     if (enclaveState !== "IDLE") return;
-    enclaveState = "VERIFYING";
-    t2.push(setTimeout(() => {
-      enclaveOut = { platform: "SEV-SNP", measurement: fakeHash("meas").slice(0, 24), tcb: "TCB 1.55 · up-to-date" };
+    enclaveState = "VERIFYING"; genesisErr = "";
+    try {
+      const res = await gateway.genesis.enclaveMeasurements() as Any;
+      enclaveOut = { platform: String(res.platform ?? ""), measurement: String(res.measurement ?? ""), tcb: String(res.tcb ?? "") };
       enclaveState = "DONE";
-    }, 1100));
+    } catch (e) { enclaveState = "IDLE"; genesisErr = e instanceof Error ? `ENCLAVE — ${e.message}` : "ENCLAVE unavailable"; }
   }
 
   // ── 20/21/22 · audit events + benchmark + engine stats ─────────
@@ -226,6 +206,7 @@
 </script>
 
 <div class="module-page gen-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
+  {#if genesisErr}<div class="gen-err mono" role="alert">{genesisErr}<button type="button" class="gen-dismiss mono" onclick={() => (genesisErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -642,4 +623,6 @@
     .sr-fuel { grid-column: 1 / -1; }
   }
   @media (max-width: 480px) { .gen-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } .gb-grid { grid-template-columns: 1fr; } }
+  .gen-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
+  .gen-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
 </style>

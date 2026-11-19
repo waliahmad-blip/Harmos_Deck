@@ -18,16 +18,19 @@
   const R = "#ef4444";
 
   let ready = $state(false);
-  function fakeHash(s: string): string {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    let out = h.toString(16).padStart(8, "0");
-    for (let r = 0; r < 3; r++) {
-      let h2 = 0x811c9dc5;
-      for (let i = 0; i < out.length; i++) { h2 ^= out.charCodeAt(i) + r * 31; h2 = Math.imul(h2, 0x01000193) >>> 0; }
-      out += h2.toString(16).padStart(8, "0");
-    }
-    return out;
+  let actionError = $state("");
+  let regKey = $state("");
+  let regEntity = $state("");
+  async function registerPassportRun(): Promise<void> {
+    if (!regName.trim() || !regKey.trim()) return;
+    actionError = "";
+    try {
+      await gateway.machina.registerPassport({ agent_id: regName.trim(), operator_entity: regEntity.trim() || "harmos-ops", public_key_hex: regKey.trim(), capabilities: regCaps.split(",").map((s) => s.trim()).filter(Boolean) });
+      const d = await gateway.machina.passports() as Any;
+      const rows = keyedRows<Passport>((d as { passports?: Passport[] }).passports, "did");
+      if (rows) passports = rows;
+      regName = ""; regKey = ""; regCaps = "";
+    } catch (e) { actionError = e instanceof Error ? e.message : "registration refused"; }
   }
   function fmtCountdown(s: number): string {
     const m = Math.floor(s / 60);
@@ -79,18 +82,16 @@
   let slaState = $state<"IDLE" | "NEGOTIATING" | "SEALED">("IDLE");
   let breachOut = $state<{ rows: { term: string; actual: number; required: number; pass: boolean }[]; penalty: number } | null>(null);
 
-  function slaNegotiateRun() {
+  async function slaNegotiateRun() {
     if (slaState !== "IDLE") return;
-    slaState = "NEGOTIATING";
-    slaScript = [];
-    const script = [
-      "forge-builder → uptime ≥ 99.9% monthly",
-      "sentry-watch ↔ counter: 99.5% + penalty cap 200",
-      "forge-builder → accept 99.7%, penalty 240, evidence on-chain",
-      "sentry-watch → agree · attestation hash " + fakeHash("sla").slice(0, 12),
-      "SYNOD notary → agreement sealed · SLA-16",
-    ];
-    script.forEach((line, i) => t2.push(setTimeout(() => { slaScript = [...slaScript, line]; if (i === script.length - 1) { slaState = "SEALED"; slas = [...slas, { id: "SLA-16", parties: "sentry-watch ⇄ forge-builder", status: "PENDING", uptime: 0, penalty: 240 }]; } }, 600 * (i + 1))));
+    slaState = "NEGOTIATING"; slaScript = []; actionError = "";
+    try {
+      await gateway.machina.negotiateSla({});
+      const d = await gateway.machina.slas() as Any;
+      const rows = keyedRows<Sla>((d as { agreements?: Sla[] }).agreements ?? (d as { slas?: Sla[] }).slas, "id");
+      if (rows) slas = rows;
+      slaState = "SEALED";
+    } catch (e) { slaState = "IDLE"; actionError = e instanceof Error ? `SLA — ${e.message}` : "SLA unavailable"; }
   }
   function breachRun(id: string) {
     breachOut = null;
@@ -397,8 +398,11 @@
             {/each}
             <div class="reg-row">
               <input class="mach-field mono" bind:value={regName} placeholder="agent name" />
-              <input class="mach-field mono" bind:value={regCaps} placeholder="capabilities" />
-              <button class="mach-btn mono" onclick={() => { if (!regName.trim()) return; passports = [...passports, { did: "did:harmos:agent:" + fakeHash(regName).slice(0, 4), name: regName.trim(), status: "ACTIVE", certs: 0, rep: 50, caps: regCaps.split(",").map((s) => s.trim()).filter(Boolean), created: "2026-10-06" }]; }}>REGISTER</button>
+              <input class="mach-field mono" bind:value={regEntity} placeholder="operator entity" />
+              <input class="mach-field mono" bind:value={regCaps} placeholder="capabilities (comma-separated)" />
+              <textarea class="mach-field mono" bind:value={regKey} placeholder="ML-DSA-87 public key — 5184 lowercase hex" rows="2"></textarea>
+              <button class="mach-btn mono" onclick={registerPassportRun} disabled={!regName.trim() || regKey.trim().length !== 5184}>REGISTER</button>
+              {#if actionError}<div class="mach-err mono" role="alert">{actionError}</div>{/if}
             </div>
           </div>
           {#if passports[selPass]}
@@ -538,7 +542,7 @@
       <section class="mach-panel">
         <div class="sp-head">
           <div><div class="m-section-title mono">21 · AGENT TELEMETRY · HEARTBEAT</div><p class="sp-sub">GET /v1/machina/telemetry/agents · POST /heartbeat</p></div>
-          <button class="mach-btn mono" onclick={() => { agents = agents.map((a) => ({ ...a, lastSeen: a.name === "atlas-router" ? 0 : a.lastSeen })); hbOut = "✓ heartbeat acked · seq " + fakeHash(String(Date.now())).slice(0, 8); t2.push(setTimeout(() => (hbOut = ""), 2400)); }}>RECORD HEARTBEAT</button>
+          <button class="mach-btn mono" onclick={() => { actionError = "HEARTBEAT — unavailable on this gateway"; }}>RECORD HEARTBEAT</button>
         </div>
         {#if hbOut}<div class="hb-out mono">{hbOut}</div>{/if}
         <div class="tele-table">
@@ -861,4 +865,5 @@
     .trade-row { grid-template-columns: 48px minmax(0, 1fr) 58px; } .tr-dir { display: none; }
   }
   @media (max-width: 480px) { .mach-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
+  .mach-err { margin: 8px 0; padding: 8px 10px; border: 1px solid rgba(239,68,68,0.5); border-radius: 7px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 8px; letter-spacing: 0.06em; }
 </style>

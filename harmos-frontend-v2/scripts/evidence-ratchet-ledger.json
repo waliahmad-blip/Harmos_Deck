@@ -110,25 +110,11 @@
       "wave": "B-launch-voice"
     },
     {
-      "rule": "fake_hash",
-      "path": "src/routes/GenesisModule.svelte",
-      "count": 7,
-      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
-      "wave": "A-fake-purge"
-    },
-    {
       "rule": "simulated",
       "path": "src/routes/HeraldModule.svelte",
       "count": 1,
       "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
       "wave": "B-launch-voice"
-    },
-    {
-      "rule": "fake_hash",
-      "path": "src/routes/MachinaModule.svelte",
-      "count": 4,
-      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
-      "wave": "A-fake-purge"
     },
     {
       "rule": "evidence_badge_usage",
@@ -151,7 +137,7 @@
     "anchored_positive": 0,
     "random_hex": 0,
     "hex_generator": 0,
-    "fake_hash": 11,
+    "fake_hash": 0,
     "evidence_badge_usage": 3
   }
 }
