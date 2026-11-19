@@ -333,15 +333,12 @@
     }
 
     timers.push(setInterval(() => {
-      tel = { rpm: Math.round(1100 + Math.random() * 200), latency: Math.round(38 + Math.random() * 9), errRate: Math.round((0.2 + Math.random() * 0.25) * 100) / 100, conns: 90 + Math.floor(Math.random() * 14) };
-    }, 2200));
+      void gateway.oracle.telemetry().then((d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") { tel = { ...tel, ...t }; telSrc = "LIVE"; } }).catch(() => {});
+    }, 15000));
     timers.push(setInterval(() => {
       embedTick++;
       embedPoints = embedPoints.map((p) => ({ ...p, x: p.x + Math.sin(embedTick + p.y) * 1.5, y: p.y + Math.cos(embedTick + p.x) * 1.5 }));
     }, 2600));
-    timers.push(setInterval(() => {
-      beliefs = beliefs.map((b) => ({ ...b, conf: Math.max(0.02, Math.min(0.9, b.conf + (Math.random() - 0.5) * 0.04)) }));
-    }, 3000));
   });
 
 
