@@ -14,17 +14,7 @@
   const V = "#a855f7";
 
   let ready = $state(false);
-  function fakeHash(s: string): string {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    let out = h.toString(16).padStart(8, "0");
-    for (let r = 0; r < 3; r++) {
-      let h2 = 0x811c9dc5;
-      for (let i = 0; i < out.length; i++) { h2 ^= out.charCodeAt(i) + r * 31; h2 = Math.imul(h2, 0x01000193) >>> 0; }
-      out += h2.toString(16).padStart(8, "0");
-    }
-    return out;
-  }
+
 
   // ── mesh stats strip ────────────────────────────────────────────
   let mesh = $state({ peers: 25, sessions: 14, throughput: "812 KB/s", latency: 18 });
@@ -87,14 +77,15 @@
   // ── 06 · encrypt/decrypt ───────────────────────────────────────
   let encText = $state("settle instruction for lane DUB→SG");
   let encOut = $state<{ ct: string; key: string } | null>(null);
+  let conduitErr = $state("");
   let decOut = $state("");
   function encryptRun() {
-    encOut = { ct: fakeHash("ct" + encText).slice(0, 44), key: fakeHash("k").slice(0, 16) };
-    decOut = "";
+    encOut = null; decOut = "";
+    conduitErr = "C3 ML-KEM handshake not connected — encryption unavailable on this gateway.";
   }
   function decryptRun() {
-    if (!encOut) return;
-    decOut = encText;
+    decOut = "";
+    conduitErr = "C3 ML-KEM handshake not connected — decryption unavailable on this gateway.";
   }
 
   // ── 07/08 · mesh sync + CRDT ───────────────────────────────────
@@ -325,6 +316,7 @@
             <textarea class="con-field mono" bind:value={encText} rows="2"></textarea>
             <button class="con-btn mono" onclick={encryptRun}>ENCRYPT</button>
             {#if encOut}<div class="enc-out mono"><div>ct {encOut.ct.slice(0, 20)}…</div><div>key {encOut.key}…</div></div>{/if}
+            {#if conduitErr}<div class="enc-out err mono">{conduitErr}</div>{/if}
           </div>
           <div class="enc-col">
             <button class="con-btn mono" onclick={decryptRun} disabled={!encOut}>DECRYPT</button>
@@ -590,4 +582,5 @@
     .br-view, .br-status { display: none; }
   }
   @media (max-width: 480px) { .con-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
+  .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
 </style>

@@ -74,29 +74,14 @@
 
   // ── Signature verify ──────────────────────────────────────────────
   let sigInput = $state("");
-  let sigResult = $state<"IDLE" | "CHECKING" | "VALID" | "INVALID">("IDLE");
+  let sigResult = $state<"IDLE" | "CHECKING" | "VALID" | "INVALID" | "UNVERIFIED">("IDLE");
   let sigHash = $state("");
   function verifySig() {
-    if (!sigInput.trim() || sigResult === "CHECKING") return;
-    sigResult = "CHECKING";
-    sigHash = fakeHash(sigInput).slice(0, 40);
-    setTimeout(() => {
-      // deterministic verdict from the input itself — same sig, same verdict
-      const h = fakeHash(sigInput);
-      sigResult = parseInt(h.slice(0, 2), 16) % 5 === 0 ? "INVALID" : "VALID";
-    }, 700);
+    if (!sigInput.trim()) return;
+    sigResult = "UNVERIFIED";
+    sigHash = "";
   }
-  function fakeHash(s: string): string {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    let out = h.toString(16).padStart(8, "0");
-    for (let r = 0; r < 3; r++) {
-      let h2 = 0x811c9dc5;
-      for (let i = 0; i < out.length; i++) { h2 ^= out.charCodeAt(i) + r * 31; h2 = Math.imul(h2, 0x01000193) >>> 0; }
-      out += h2.toString(16).padStart(8, "0");
-    }
-    return out;
-  }
+
 
   // ── Constitutional audit ──────────────────────────────────────────
   interface AuditItem { name: string; check: string; pass: boolean }
@@ -221,9 +206,9 @@
   let telSrc = $state<Src>("SIM");
 
   // ── Merkle root ───────────────────────────────────────────────────
-  let merkleRoot = $state("a3f9c1e7b204d9586f1ac42bd7e09315c6648ab2f0d3e591c8b77412e6fa05d9");
+  let merkleRoot = $state("");
   let merkleSrc = $state<Src>("SIM");
-  let merkleAt = $state("T+00:00:04");
+  let merkleAt = $state("—");
   let copied = $state(false);
   async function copyRoot() {
     try { await navigator.clipboard.writeText(merkleRoot); } catch { /* clipboard blocked — still show feedback */ }
@@ -346,21 +331,15 @@
       matrix = matrix.map((row, i) => i === ai ? { ...row, [PROPOSALS[pi]]: options[Math.floor(Math.random() * 3)] } : row);
     }, 6000));
     timers.push(setInterval(() => {
-      if (Math.random() < 0.3) {
-        const sev: Sev = Math.random() < 0.2 ? "CRITICAL" : Math.random() < 0.5 ? "MEDIUM" : "LOW";
-        const agents = AGENTS[Math.floor(Math.random() * AGENTS.length)];
-        const rules = ["INV-03", "INV-05", "INV-04", "INV-06"];
-        violations = [{
-          id: 1043 + Math.floor(Math.random() * 900), rule: rules[Math.floor(Math.random() * rules.length)],
-          agent: agents, ts: "T+now", severity: sev,
-          detail: sev === "CRITICAL" ? "Threshold breach detected on live lane" : "Envelope drift within grace band",
-        }, ...violations].slice(0, 8);
-      }
-    }, 7000));
-    timers.push(setInterval(() => {
-      merkleRoot = fakeHash(merkleRoot + Date.now()).slice(0, 64);
-      merkleAt = "T+now";
-    }, 11000));
+      void gateway.synod.violations().then((d: Any) => {
+        const v = (d as { violations?: typeof violations }).violations;
+        if (Array.isArray(v)) violations = v;
+      }).catch(() => {});
+      void gateway.synod.merkleRoot().then((d: Any) => {
+        const r = (d as { root?: string; merkle_root?: string }).root ?? (d as { merkle_root?: string }).merkle_root;
+        if (typeof r === "string" && r) { merkleRoot = r; merkleAt = new Date().toISOString(); }
+      }).catch(() => {});
+    }, 15000));
   });
 
 
@@ -641,10 +620,10 @@
         <button class="verify-btn mono" class:checking={sigResult === "CHECKING"} onclick={verifySig} disabled={sigResult === "CHECKING" || !sigInput.trim()}>
           {sigResult === "CHECKING" ? "VERIFYING…" : "VERIFY SIGNATURE"}
         </button>
-        {#if sigResult === "VALID" || sigResult === "INVALID"}
-          <div class="sig-verdict mono" class:ok={sigResult === "VALID"} class:bad={sigResult === "INVALID"}>
-            <span class="sv-badge">{sigResult === "VALID" ? "✓ VALID" : "✗ INVALID"}</span>
-            <span class="sv-hash">stored hash {sigHash}…</span>
+        {#if sigResult === "UNVERIFIED"}
+          <div class="sig-verdict mono unverified">
+            <span class="sv-badge">⚠ UNVERIFIED</span>
+            <span class="sv-hash">no live signature verifier on this gateway — never a fabricated verdict</span>
           </div>
         {/if}
       </section>
@@ -1076,4 +1055,5 @@
   @media (prefers-reduced-motion: reduce) {
     .vote-cell, .live-dot, .viol-pulse, .inv-dot, .debate-btn.running, .verify-btn.checking, .bench-row.running .b-state { animation: none; }
   }
+  .sig-verdict.unverified { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
 </style>
