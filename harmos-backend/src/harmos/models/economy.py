@@ -279,6 +279,20 @@ class WithdrawalRequest(Base):
     cosigned_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     cosigned_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
     executed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    cosign_signature_hex: Mapped[str | None] = mapped_column(String(9254), nullable=True)
+
+
+class CustodyCosigner(Base):
+    """Registered ML-DSA-87 cosigner for custody withdrawals."""
+
+    __tablename__ = "custody_cosigners"
+
+    signer_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(128), index=True)
+    public_key_hex: Mapped[str] = mapped_column(String(5184), nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="ACTIVE")
+    created_at: Mapped[str] = mapped_column(String(40))
+    revoked_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
 # ─────────────────────────────────────────────────────────────────────────────

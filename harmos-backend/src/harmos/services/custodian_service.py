@@ -90,6 +90,8 @@ def _sha(payload: str) -> str:
     return hashlib.sha512(payload.encode("utf-8")).hexdigest()
 
 
+from harmos.lib.merkle import PQCSigner
+from harmos.models.economy import CustodyCosigner
 from harmos.services.custody_core import (
     CustodyArithmeticError,
     CustodyLockError,
@@ -1010,30 +1012,54 @@ async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: With
     await db.flush()
 
 
+WITHDRAWAL_COSIGN_CONTEXT: Final[bytes] = b"HARMOS-SIG-V2:custody:withdrawal_cosign"
+
+
+def withdrawal_cosign_message(req: WithdrawalRequest, cosigned_by: str) -> bytes:
+    """Length-prefixed canonical transcript. Exact integer amount only."""
+    fields = (
+        req.withdrawal_id, req.wallet_id, req.tenant_id,
+        str(to_minor(req.amount)), req.destination, req.requested_by,
+        req.requested_at, cosigned_by,
+    )
+    return b"".join(len(f.encode("utf-8")).to_bytes(8, "big") + f.encode("utf-8")
+                    for f in fields)
+
+
 async def approve_withdrawal(
-    db: AsyncSession, req: WithdrawalRequest, *, cosigned_by: str
+    db: AsyncSession, req: WithdrawalRequest, *, cosigned_by: str,
+    signature_hex: str,
 ) -> WithdrawalRequest:
-    raise RuntimeError("closed: verifier unqualified (ledger P0)")
-    """Cosign and execute a pending withdrawal."""
+    """Qualified cosign: registered ML-DSA-87 key, signed transcript, locked wallet."""
     if req.status != "PENDING_COSIGN":
         raise ValueError(f"Withdrawal {req.withdrawal_id} is {req.status}")
     if cosigned_by == req.requested_by:
         raise ValueError("Cosigner must differ from requester (four-eyes rule)")
-    wallet = (await db.execute(
-        select(CustodyWallet).where(CustodyWallet.wallet_id == req.wallet_id)
+    signer = (await db.execute(
+        select(CustodyCosigner).where(
+            CustodyCosigner.signer_id == cosigned_by,
+            CustodyCosigner.tenant_id == req.tenant_id,
+        )
     )).scalars().first()
-    if not wallet:
-        raise ValueError("Wallet missing")
+    if signer is None or signer.status != "ACTIVE" or signer.revoked_at is not None:
+        raise ValueError("Cosigner is not registered and active for this tenant")
+    message = withdrawal_cosign_message(req, cosigned_by)
+    if not PQCSigner.verify_message(message, signature_hex, signer.public_key_hex,
+                                    context=WITHDRAWAL_COSIGN_CONTEXT):
+        raise ValueError("cosign signature does not verify under the registered key")
+    wallet = (await lock_wallets(db, [req.wallet_id]))[req.wallet_id]
     _require_active(wallet)
-    if wallet.balance - wallet.held < req.amount:
+    if to_minor(wallet.balance) - to_minor(wallet.held) < to_minor(req.amount):
         req.status = "REJECTED"
         await db.flush()
         raise ValueError("Insufficient available balance at cosign time")
     req.cosigned_by = cosigned_by
     req.cosigned_at = _now()
+    req.cosign_signature_hex = signature_hex
     req.status = "APPROVED"
     await _execute_withdrawal(db, wallet, req)
-    logger.info("CUSTODIAN withdrawal executed: %s (%.6f, cosigned %s)", req.withdrawal_id, req.amount, cosigned_by)
+    logger.info("CUSTODIAN withdrawal executed: %s (cosigned %s, ML-DSA-87 verified)",
+                req.withdrawal_id, cosigned_by)
     return req
 
 

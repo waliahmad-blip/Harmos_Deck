@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 PayoutInterval = Literal["DAILY", "WEEKLY", "MONTHLY"]
 
@@ -210,6 +210,16 @@ class WithdrawalCreateRequest(BaseModel):
 
 class WithdrawalApproveRequest(BaseModel):
     cosigned_by: str = Field(..., min_length=1, max_length=128)
+    signature_hex: str = Field(..., min_length=9254, max_length=9254,
+                               description="ML-DSA-87 signature, 9254 lowercase hex (FIPS 204)")
+
+    @field_validator("signature_hex")
+    @classmethod
+    def _validate_signature_hex(cls, v: str) -> str:
+        import re
+        if re.fullmatch(r"[0-9a-f]{9254}", v) is None:
+            raise ValueError("signature_hex must be exactly 9254 lowercase hex characters")
+        return v
 
 
 class WithdrawalResponse(BaseModel):
