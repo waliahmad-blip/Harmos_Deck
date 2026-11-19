@@ -74,7 +74,6 @@
       }
 
       mode = "success";
-      setTimeout(() => go("/cockpit"), 1200);
     } catch (e) {
       error = e instanceof Error ? e.message : "AUTH FAILED — CHECK CREDENTIALS";
     } finally {
@@ -92,7 +91,7 @@
     busy = true;
     error = "";
     try {
-      // MFA verify route is SPEC — the form is ready for the day it lands
+      // MFA verify route is LIVE — RFC 6238 TOTP against the operator authenticator.
       const r = await api.request<Record<string, unknown>>("/v1/auth/mfa/verify", {
         method: "POST",
         body: JSON.stringify({ email, code: mfaCode }),
@@ -100,9 +99,8 @@
       api.setToken(String(r.access_token ?? ""));
       role = String(r.role ?? "OPERATOR");
       mode = "success";
-      setTimeout(() => go("/cockpit"), 1200);
-    } catch {
-      error = "MFA VERIFICATION UNAVAILABLE ON THIS GATEWAY — SPEC ROUTE";
+    } catch (e) {
+      error = e instanceof Error ? e.message : "MFA VERIFICATION FAILED — CHECK CODE";
     } finally {
       busy = false;
     }
@@ -188,8 +186,10 @@
         <span class="success-icon">✓</span>
         <h2 class="font-display text-intel">ACCESS GRANTED</h2>
         <p class="mono text-dim">ROLE: <b class="text-proof">{role}</b> · PLAN: <b class="text-intel">{plan}</b></p>
-        <p class="mono text-faint">ENTERING Q-DECK…</p>
-        <div class="success-bar"><span class="success-fill"></span></div>
+        <div class="auth-actions">
+          <button class="btn-ghost proof btn-sm" type="button" onclick={() => go("/cockpit")}>ENTER Q-DECK</button>
+          <button class="btn-ghost btn-sm" type="button" onclick={() => go("/profile")}>MANAGE ACCESS</button>
+        </div>
       </div>
     {/if}
 

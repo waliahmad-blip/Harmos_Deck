@@ -28,6 +28,7 @@
   const SCREENS: Record<string, Lazy> = {
     cockpit: () => import("./routes/Cockpit.svelte"),
     auth: () => import("./routes/Auth.svelte"),
+    profile: () => import("./routes/OperatorProfile.svelte"),
     studio: () => import("./routes/Studio.svelte"),
     explorer: () => import("./routes/Explorer.svelte"),
     synod: () => import("./routes/SynodModule.svelte"),

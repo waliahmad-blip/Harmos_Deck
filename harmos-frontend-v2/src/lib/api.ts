@@ -188,6 +188,10 @@ class HarmosApiClient {
     this.token = token;
   }
 
+  clearToken() {
+    this.token = null;
+  }
+
   /** Read-only token probe — additive; lets pollers skip auth-required
    *  endpoints when the operator hasn't logged in (silences 401 noise). */
   hasToken(): boolean {
@@ -203,6 +207,7 @@ class HarmosApiClient {
 
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
+      if (res.status === 401 && this.token) this.token = null;
       const err = await res.json().catch(() => null);
       throwApiError(res, err, path);
     }
@@ -269,6 +274,7 @@ class HarmosApiClient {
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
+      if (res.status === 401 && this.token) this.token = null;
       const err = await res.json().catch(() => null);
       throwApiError(res, err, path);
     }
@@ -892,6 +898,13 @@ export const gateway = {
     elevate: (b: Any = {}) => api.request<Any>("/v1/auth/elevate", { method: "POST", body: JSON.stringify(b) }),
     founderLogin: (b: Any) => api.request<Any>("/v1/auth/founder-login", { method: "POST", body: JSON.stringify(b) }),
     operatorLogin: (b: Any) => api.request<Any>("/v1/auth/operator-login", { method: "POST", body: JSON.stringify(b) }),
+    me: () => api.request<Any>("/v1/auth/me"),
+    apiKeys: () => api.request<Any>("/v1/auth/api-keys"),
+    createApiKey: (b: Any = {}) => api.request<Any>("/v1/auth/api-keys", { method: "POST", body: JSON.stringify(b) }),
+    sessions: () => api.request<Any>("/v1/auth/sessions"),
+    deleteSession: (id: string) => api.request<Any>(`/v1/auth/sessions/${id}`, { method: "DELETE" }),
+    permissions: () => api.request<Any>("/v1/auth/permissions"),
+    auditLog: () => api.request<Any>("/v1/auth/audit-log"),
   },
   // ── Phase 2 · full billing surface (ledger aliases below stay valid) ──
   billing: {
