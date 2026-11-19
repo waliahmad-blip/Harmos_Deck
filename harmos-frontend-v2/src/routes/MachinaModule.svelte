@@ -196,9 +196,10 @@
   function spreadNum(): number {
     return asks.length && bids.length ? Math.abs(num(asks[0].price) - num(bids[0].price)) : 0;
   }
+  let lastTradeId = "";
   function pushPulse(spike: boolean): void {
-    const base = Math.min(0.35, spreadNum() / 4); // resting level breathes with spread
-    const v = spike ? 1 : Math.max(0.03, base + (Math.random() - 0.5) * 0.12);
+    const base = Math.min(0.35, spreadNum() / 4); // resting level breathes with the real spread
+    const v = spike ? 1 : Math.max(0.03, base);
     pulseTrace = [...pulseTrace.slice(1), v];
   }
   let pulsePts = $derived(pulseTrace.map((v, i) => `${((i / (pulseTrace.length - 1)) * 220).toFixed(1)},${(38 - v * 30).toFixed(1)}`).join(" "));
@@ -290,23 +291,27 @@
     void tryLoad(gateway.machina.agentTelemetry, (d) => { const a = (d as { agents?: AgentT[] }).agents; { const rows = keyedRows<AgentT>(a, "name"); if (rows) agents = rows; } }, (s) => { teleSrc = s; });
     }
     ready = true;
-    // price tape — a fresh synthetic print every 1.5s keeps the stream
-    // alive in SIM mode; LIVE prints arrive via matching + order flow.
+    // price tape — real executions poll from the gateway; LIVE prints
+    // arrive via matching + order flow. No synthetic prints.
     // spread-pulse resting trace — 8fps scroll, spikes injected by prints
     timers.push(setInterval(() => pushPulse(false), 120));
     timers.push(setInterval(pushHeat, 1500)); // heat field heartbeat — time scrolls even when the book is quiet
     timers.push(setInterval(() => {
-      const m = midNum || 41.5;
-      const px = Math.max(1, m + (Math.random() - 0.5) * 1.8);
-      trades = [{ id: "T-" + tradeSeq++, price: px, qty: 1 + Math.floor(Math.random() * 24), buyer: "tape", seller: "mesh", ts: new Date().toTimeString().slice(0, 8) }, ...trades].slice(0, 60);
-      pulseTape(px);
-    }, 1500));
+      void gateway.machina.trades().then((d) => {
+        const t = (d as { trades?: typeof trades }).trades;
+        const rows = keyedRows<typeof trades[number]>(t, "id");
+        if (rows && rows.length) {
+          trades = rows;
+          const newest = rows[0];
+          if (newest && newest.id !== lastTradeId) { lastTradeId = newest.id; pulseTape(num(newest.price)); }
+        }
+      }).catch(() => {});
+    }, 4000));
     timers.push(setInterval(() => {
-      agents = agents.map((a) => ({ ...a, lastSeen: a.lastSeen + 2, cpu: Math.max(5, Math.min(97, a.cpu + Math.floor(Math.random() * 11) - 5)) }));
+      void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } }).catch(() => {});
+      void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; }).catch(() => {});
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
-      const j = 0.97 + Math.random() * 0.06;
-      net = { ...net, volume: (parseFloat(net.volume) * j).toFixed(2) + "M" };
-    }, 2200));
+    }, 15000));
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>
