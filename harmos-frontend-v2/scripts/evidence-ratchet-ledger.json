@@ -150,6 +150,13 @@
       "count": 4,
       "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
       "wave": "A-fake-purge"
+    },
+    {
+      "rule": "evidence_badge_usage",
+      "path": "src/routes/bazar/DealRoom.svelte",
+      "count": 1,
+      "reason": "EvidenceBadge usage must be reviewed and contract-bound",
+      "wave": "D-evidence-ui"
     }
   ],
   "totals": {
@@ -159,6 +166,6 @@
     "random_hex": 0,
     "hex_generator": 0,
     "fake_hash": 18,
-    "evidence_badge_usage": 2
+    "evidence_badge_usage": 3
   }
 }

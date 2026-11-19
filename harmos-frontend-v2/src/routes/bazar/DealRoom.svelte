@@ -32,6 +32,7 @@
   import ObserverVeil from "./ObserverVeil.svelte";
   import DropZone from "./w/DropZone.svelte";
   import ChainRiver from "./w/ChainRiver.svelte";
+  import EvidenceBadge from "../../components/EvidenceBadge.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -65,6 +66,7 @@
   let chainRunning = $state(false);
   let chainResults = $state<boolean[] | null>(null);
   let chainOk = $state<boolean | null>(null);
+  let chainBrokenSeq = $state<number | null>(null);
 
   const deal = $derived(room?.deal ?? {});
   const listing = $derived(room?.listing ?? {});
@@ -183,18 +185,20 @@
 
   async function verifyChain(): Promise<void> {
     const t = needToken(); if (!t) return;
-    chainRunning = true; chainResults = null; chainOk = null;
+    chainRunning = true; chainResults = null; chainOk = null; chainBrokenSeq = null;
     try {
-      const res = await gateway.bazar.dealVerifyChain(t, id);
-      const checks = res.leaves ?? res.checks ?? [];
-      const mapped: boolean[] = checks.map((c: any) => c.valid !== false);
-      chainResults = mapped;
-      chainOk = res.valid ?? res.chain_valid ?? mapped.every(Boolean);
+      const res = await gateway.bazar.dealVerifyChain(t, id) as Record<string, any>;
+      const verified = res.verified === true;
+      const headMatch = res.head_matches_projection !== false;
+      const brokenSeq = typeof res.first_broken_seq === "number" ? res.first_broken_seq : null;
+      chainBrokenSeq = brokenSeq;
+      chainResults = leaves.map((_, i) => brokenSeq == null ? verified : (i + 1) < brokenSeq);
+      chainOk = verified && headMatch;
     } catch (e) {
       chainOk = false;
+      chainResults = leaves.map(() => false);
       actionErr = errLine(e);
     } finally {
-      // let the binding thread finish its riffle visually
       setTimeout(() => { chainRunning = false; }, Math.min(3600, 240 + leaves.length * 220));
     }
   }
@@ -276,6 +280,8 @@
       {/each}
     </div>
   </div>
+
+  <div class="lt-atomic mono">Atomic · DB-enforced — the G43 lock is a concurrency control, not a cryptographic claim.</div>
 
   <div class="lt-grid">
     <div class="lt-main">
@@ -419,8 +425,12 @@
           </div>
         </div>
         <ChainRiver {leaves} running={chainRunning} results={chainResults} />
-        {#if chainOk === true}<div class="bz-ok">BINDING HOLDS — every page is sewn to the one before it. Math, not promises.</div>{/if}
-        {#if chainOk === false}<div class="bz-err">A STITCH SNAPPED — a page does not bind. Export the evidence pack; this is exactly what it is for.</div>{/if}
+        <div class="lt-evidence">
+          <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
+          <span class="lt-evnote mono">Signed state-transition: Unverified — the signed record is not yet exposed for client verification.</span>
+        </div>
+        {#if chainOk === true}<div class="bz-ok">BINDING HOLDS — event-chain tamper-evidence verified. Not freshness, not rollback-proof; anchor checkpoints bind the latest head.</div>{/if}
+        {#if chainOk === false}<div class="bz-err">A STITCH SNAPPED{chainBrokenSeq != null ? ` at sequence ${chainBrokenSeq}` : ""} — fail-closed, never green. Export the evidence pack; this is exactly what it is for.</div>{/if}
       </section>
     </div>
 
@@ -567,4 +577,7 @@
   @media (prefers-reduced-motion: reduce) {
     .lt-stamp { transition: opacity var(--silk-1) ease-out; }
   }
+  .lt-atomic { margin: 10px 0 0; font-size: 9px; letter-spacing: 0.1em; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; }
+  .lt-evidence { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .lt-evnote { font-size: 8px; letter-spacing: 0.06em; color: var(--ink-faint); }
 </style>
