@@ -119,25 +119,11 @@
       "wave": "B-launch-voice"
     },
     {
-      "rule": "falcon",
+      "rule": "evidence_badge_usage",
       "path": "src/routes/StampModule.svelte",
-      "count": 4,
-      "reason": "Forbidden non-final FALCON/FN-DSA label on a PQ-labelled surface",
-      "wave": "A-fake-purge"
-    },
-    {
-      "rule": "anchored_positive",
-      "path": "src/routes/StampModule.svelte",
-      "count": 5,
-      "reason": "Positive anchor claim while anchored=false doctrine holds",
-      "wave": "A-fake-purge"
-    },
-    {
-      "rule": "hex_generator",
-      "path": "src/routes/StampModule.svelte",
-      "count": 1,
-      "reason": "Legacy fake hex generator in the fabricated Stamp flow",
-      "wave": "A-fake-purge"
+      "count": 2,
+      "reason": "EvidenceBadge usage must be reviewed and contract-bound",
+      "wave": "D-evidence-ui"
     },
     {
       "rule": "random_hex",
@@ -148,11 +134,11 @@
     }
   ],
   "totals": {
-    "falcon": 4,
+    "falcon": 0,
     "simulated": 20,
-    "anchored_positive": 5,
+    "anchored_positive": 0,
     "random_hex": 4,
-    "hex_generator": 1,
-    "evidence_badge_usage": 0
+    "hex_generator": 0,
+    "evidence_badge_usage": 2
   }
 }

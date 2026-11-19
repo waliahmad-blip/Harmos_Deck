@@ -612,6 +612,7 @@ export const gateway = {
     escrowCreate: (b: Any) => api.request<never>("/v1/stamp/escrow", { method: "POST", body: JSON.stringify(b) }),
     escrowSign: (id: string, b: Any) => api.request<never>(`/v1/stamp/escrow/${id}/sign`, { method: "POST", body: JSON.stringify(b) }),
     escrowStatus: (id: string) => api.request<Any>(`/v1/stamp/escrow/${id}`),
+    escrowList: (status?: string) => api.request<Any>(`/v1/stamp/escrow${status ? `?status=${status}` : ""}`),
     fxRates: () => api.request<Any>("/v1/stamp/fx/rates"),
   },
   sentinel: {
