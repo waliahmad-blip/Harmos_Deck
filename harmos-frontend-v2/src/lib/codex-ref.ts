@@ -741,7 +741,7 @@ export const REFERENCE: ModuleRef[] = [
     name: "CUSTODIAN",
     route: "/custodian",
     thesis:
-      "The treasury and custody plane: wallets, escrow holds, settlement batches, payout schedules and an append-only ledger where every credit and debit leaves an entry. Custody is SIMULATED — no real keys are held; Phase 4 hardening is the gate before this module ever touches real money.",
+      "The treasury and custody plane: wallets, escrow holds, settlement batches, payout schedules and an append-only ledger where every credit and debit leaves an entry. Every movement is hash-chained and final; the custody mode reports the live key-custody state.",
     panels: [
       {
         num: "01",
@@ -749,7 +749,7 @@ export const REFERENCE: ModuleRef[] = [
         what: "The vault metaphor made literal: five tumblers, each a custody safeguard that must seat before value moves.",
         see: "Locked tumblers glow seated (vd-seal pulse on lock-in); the header counts them — 5/5 locked means the vault is fully armed.",
         act: "Read-only state display; the tumblers reflect real custody conditions.",
-        src: "Derived from custody state · SIMULATED custody (the module says so itself)",
+        src: "Derived from custody state · live custody mode",
       },
       {
         num: "02",

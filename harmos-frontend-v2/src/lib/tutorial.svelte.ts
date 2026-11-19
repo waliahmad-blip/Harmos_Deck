@@ -13,7 +13,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='topbar']",
     title: "COMMAND BAR",
-    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon replays this tour anytime. The dot tells you if the gateway is LIVE (green) or in SIMULATED FEED (amber) — the deck never hides which one you're looking at.",
+    body: "Gateway uplink status, live latency sparkline, and system controls. The beacon icon replays this tour anytime. The dot tells you if the gateway is LIVE (green) or in OFFLINE FEED (amber) — the deck never hides which one you're looking at.",
   },
   {
     target: "[data-tour='rail-left']",

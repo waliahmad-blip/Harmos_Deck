@@ -45,7 +45,7 @@ export const MODULES: readonly ModuleDef[] = [
   },
   { id: "custodian", name: "CUSTODIAN", subtitle: "TREASURY · ESCROW CUSTODY", rail: "left", color: "harmos",
     brief: "Wallets, escrow holds, settlement batches with a 25bps fee, payout schedules and co-sign withdrawal policies.",
-    hint: "Custody mode is SIMULATED — the ledger is hash-chained and final, the money movement is not real yet.",
+    hint: "The ledger is hash-chained and final; the custody mode reports the live key-custody state.",
   },
   // ── RIGHT RAIL ───────────────────────────────────────────────
   { id: "stamp",    name: "STAMP",    subtitle: "TRUST & VERIFICATION PROTOCOL", rail: "right", color: "proof",

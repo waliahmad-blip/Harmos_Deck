@@ -1088,7 +1088,7 @@ export const gateway = {
     unsubscribe: (id: string) => api.request<Any>(`/v1/herald/subscriptions/${id}`, { method: "DELETE" }),
     subscriptionDeliveries: (id: string) => api.request<Any>(`/v1/herald/subscriptions/${id}/deliveries`),
     subscriptionHealth: (id: string) => api.request<Any>(`/v1/herald/subscriptions/${id}/health`),
-    // webhook registry (egress SIMULATED until Phase 4)
+    // webhook registry (egress OFFLINE until Phase 4)
     registerWebhook: (b: Any = {}) => api.request<Any>("/v1/herald/webhooks", { method: "POST", body: JSON.stringify(b) }),
     webhooks: () => api.request<Any>("/v1/herald/webhooks"),
     testWebhook: (sub_id: string) => api.request<Any>(`/v1/herald/webhooks/test?sub_id=${encodeURIComponent(sub_id)}`, { method: "POST" }),

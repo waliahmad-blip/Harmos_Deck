@@ -134,7 +134,7 @@
       setProvenance("deck-channels", "live");
     } catch {
       data.channels = [
-        { label: "WS HEALTH", value: link.conn === "live" ? "STREAMING" : "SIMULATED", tone: link.conn === "live" ? "intel" : "amber" },
+        { label: "WS HEALTH", value: link.conn === "live" ? "STREAMING" : "OFFLINE", tone: link.conn === "live" ? "intel" : "amber" },
         { label: "REDACTION", value: "RULES ACTIVE", tone: "proof" },
         { label: "REPLAY BUFFER", value: "SEEKABLE", tone: "proof" },
       ];
@@ -378,7 +378,7 @@
      FAILURE MODES (per-surface isolation)
        One router down never blanks the others: every surface has its
        own try/catch + its own provenance write. WS health offline is
-       labeled SIMULATED (amber) — the deck says what it is.
+       labeled OFFLINE (amber) — the deck says what it is.
 
      SURFACE DATA CONTRACT (per cell)
        OPERATOR (auth)
@@ -395,7 +395,7 @@
          Phase 9 adds: orderbook depth chart, trades tape, SLA registry
        CHANNELS (websocket)
          live   : /v1/ws/health/overview → health, alerts, clients
-         sim/mock : STREAMING/SIMULATED · REDACTION ACTIVE · REPLAY
+         sim/mock : STREAMING/OFFLINE · REDACTION ACTIVE · REPLAY
          Phase 9 adds: client list, alerts + ACK, topology view
 
      CYCLE MATH (§4)

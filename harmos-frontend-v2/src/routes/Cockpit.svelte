@@ -140,7 +140,7 @@
   {/if}
 
   {#if offline}
-    <div class="offline-banner mono" role="alert">BROWSER OFFLINE — THE DECK CONTINUES ON SIMULATED FEED · RECONNECTS AUTOMATICALLY</div>
+    <div class="offline-banner mono" role="alert">BROWSER OFFLINE — THE DECK CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
   {/if}
 
   <main class="room" id="deck-main">
@@ -507,7 +507,7 @@
      OFFLINE BANNER CONTRACT (§2)
        role=alert so screen readers hear the flip the instant the
        navigator drops. The banner is scarlet (alert tone), states the
-       honest consequence (SIMULATED FEED), and promises the honest
+       honest consequence (OFFLINE FEED), and promises the honest
        behavior (automatic reconnect via the probe ladder). It never
        blocks interaction — a degraded deck still commands.
 

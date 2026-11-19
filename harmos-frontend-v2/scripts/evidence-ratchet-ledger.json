@@ -40,83 +40,6 @@
   ],
   "entries": [
     {
-      "rule": "simulated",
-      "path": "src/app.css",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/components/SystemDeck.svelte",
-      "count": 3,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/api.ts",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/cockpit.svelte.ts",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/codex-ref.ts",
-      "count": 2,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/live.svelte.ts",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/moduleStats.svelte.ts",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/lib/tutorial.svelte.ts",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/routes/Cockpit.svelte",
-      "count": 2,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/routes/CustodianModule.svelte",
-      "count": 5,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
-      "rule": "simulated",
-      "path": "src/routes/HeraldModule.svelte",
-      "count": 1,
-      "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
-      "wave": "B-launch-voice"
-    },
-    {
       "rule": "evidence_badge_usage",
       "path": "src/routes/StampModule.svelte",
       "count": 2,
@@ -133,7 +56,7 @@
   ],
   "totals": {
     "falcon": 0,
-    "simulated": 19,
+    "simulated": 0,
     "anchored_positive": 0,
     "random_hex": 0,
     "hex_generator": 0,

@@ -1202,7 +1202,7 @@ html[data-deckbeat="1"] .deck-pulse { opacity: 0.35; }
   9% { box-shadow: none; }
 }
 
-/* Badge flip-settle (matrix #6 — PROBING → LIVE / SIMULATED) */
+/* Badge flip-settle (matrix #6 — PROBING → LIVE / OFFLINE) */
 .flip-in { animation: flip-in 0.45s var(--ease-spring) both; }
 @keyframes flip-in {
   0% { transform: rotateX(90deg); opacity: 0; }

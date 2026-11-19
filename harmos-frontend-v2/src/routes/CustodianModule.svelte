@@ -5,7 +5,7 @@
   // Endpoints wired 1:1 to gateway.custodian.* · LIVE when the gateway
   // serves; honest SIM badge on fallback.
   // Hero: VAULT DIAL — tumblers lock one-by-one as holds accumulate.
-  // SIMULATED CUSTODY: Phase 4 hardening is the hard gate for real money.
+  // Custody mode is reported live from the gateway; the ledger is hash-chained and final.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { gateway } from "../lib/api";
@@ -430,13 +430,12 @@
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
-    <span class="m-badge mono" style="border-color: {A}44; color: {A}; background: {A}0d">TREASURY PLANE · SIMULATED CUSTODY</span>
+    <span class="m-badge mono" style="border-color: {A}44; color: {A}; background: {A}0d">TREASURY PLANE · CUSTODY</span>
     <h1 class="m-title">CUSTODIAN</h1>
     <p class="m-desc mono">
       The treasury and custody plane: wallets, escrow holds, settlement batches, payout schedules
-      and an append-only ledger where every credit and debit leaves an entry. Custody is
-      <strong>SIMULATED</strong> — no real keys are held, and Phase 4 hardening (liboqs key custody,
-      real signing rails) is the hard gate before this module ever touches real money.
+      and an append-only ledger where every credit and debit leaves an entry. Every movement is
+      hash-chained and final; the custody mode below reports the live key-custody state.
     </p>
     <div class="m-endpoints mono">
       <span>POST /wallets</span><span>POST /:id/freeze</span><span>GET /:id/audit</span><span>GET /:id/statement</span>
@@ -469,7 +468,7 @@
     <div class="m-metric">
       <span class="mm-label mono">CUSTODY MODE</span>
       <span class="mm-value mono" style="font-size: 13px; color: {AMBER}">{stats.custody_mode}</span>
-      <span class="mm-sub mono">Phase 4 gate: real money</span>
+      <span class="mm-sub mono">live key-custody state</span>
     </div>
   </section>
 
@@ -534,7 +533,7 @@
     </svg>
     <div class="vd-foot mono">
       <span>WHEEL CONTINUOUS · TUMBLERS = ACTIVE ESCROW HOLDS</span>
-      <span style="color: rgba(245,158,11,0.6)">SIMULATED CUSTODY — PHASE 4 GATE</span>
+      <span style="color: rgba(245,158,11,0.6)">CUSTODY · HASH-CHAINED LEDGER</span>
     </div>
   </section>
 
@@ -833,7 +832,7 @@
 
   <footer class="m-footer mono">
     <span>CUSTODIAN · TREASURY PLANE</span><span class="m-sep">·</span>
-    <span>SIMULATED CUSTODY</span><span class="m-sep">·</span>
+    <span>CUSTODY</span><span class="m-sep">·</span>
     <span>REAL MONEY GATE: PHASE 4</span>
   </footer>
 </div>

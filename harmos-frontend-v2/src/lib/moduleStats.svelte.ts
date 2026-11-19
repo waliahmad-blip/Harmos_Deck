@@ -295,7 +295,7 @@ const PULLS: Record<string, Pull[]> = {
       const d = await gateway.custodian.stats() as Record<string, unknown>;
       return [
         { label: "IN CUSTODY", value: `${fmt(d.total_balance ?? 0)} HCR`, tone: "intel" as const },
-        { label: "CUSTODY MODE", value: fmt(d.custody_mode ?? "SIMULATED"), tone: "amber" as const },
+        { label: "CUSTODY MODE", value: fmt(d.custody_mode ?? "OFFLINE"), tone: "amber" as const },
       ];
     },
   ],

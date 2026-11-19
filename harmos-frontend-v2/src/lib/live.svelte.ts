@@ -357,7 +357,7 @@ export function connectionSummary(): ConnSummary {
     case "probing":
       return { short: "PROBE", label: "PROBING GATEWAY…", tone: "proof", isLive: false };
     case "simulated":
-      return { short: "SIM", label: "SIMULATED FEED · OFFLINE", tone: "amber", isLive: false };
+      return { short: "SIM", label: "OFFLINE FEED · OFFLINE", tone: "amber", isLive: false };
     default:
       return { short: "BOOT", label: "DECK SPINNING UP", tone: "mute", isLive: false };
   }

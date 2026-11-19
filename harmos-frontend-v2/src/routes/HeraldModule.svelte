@@ -729,7 +729,7 @@
   <footer class="m-footer mono">
     <span>HERALD · NOTIFICATION PLANE</span><span class="m-sep">·</span>
     <span>TRACKED DELIVERIES</span><span class="m-sep">·</span>
-    <span>WEBHOOK EGRESS: SIMULATED</span>
+    <span>WEBHOOK EGRESS: OFFLINE</span>
   </footer>
 </div>
 
