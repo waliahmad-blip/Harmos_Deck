@@ -22,6 +22,7 @@
   //   GET  /v1/sentinel/staking/pool              → pool health
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import { gateway } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
@@ -370,27 +371,28 @@
   // ── Sim engine ───────────────────────────────────────────────────────
   onMount(() => {
     const timers: ReturnType<typeof setInterval>[] = [];
-    // fail-rate drift + auto trips + half-open probes
-    timers.push(setInterval(() => {
-      breakers = breakers.map((b) => {
-        const drift = Math.round(Math.random() * 8 - 3);
-        const failRate = Math.max(0, b.failRate + drift);
-        const spark = [...b.spark.slice(1), failRate];
-        if (b.state === "closed" && failRate > b.threshold) {
-          log("err", `${b.subsystem} breaker auto-tripped — fail rate ${failRate}/1k > ${b.threshold}`);
-          return { ...b, failRate, spark, state: "open" as const, lastTrip: sessionUptimeLabel() };
-        }
-        if (b.state === "open" && b.autoRetry && Math.random() < 0.25) {
-          return { ...b, failRate, spark, state: "half-open" as const };
-        }
-        if (b.state === "half-open" && failRate < b.threshold / 2) {
-          return { ...b, failRate, spark, state: "closed" as const };
-        }
-        return { ...b, failRate, spark };
-      });
-      metrics = [...metrics.slice(1), Math.max(4, Math.min(99, metrics[metrics.length - 1] + Math.round(Math.random() * 14 - 7)))];
-    }, 2600));
-    // dead man's countdown
+    async function pollReal(): Promise<void> {
+      try {
+        const q = (await gateway.sentinel.quarantine()) as Record<string, unknown>;
+        const qa = (q.quarantined_agents ?? []) as Record<string, unknown>[];
+        quarantine = qa.map((a, i) => ({
+          id: String(a.agent_id ?? a.id ?? `Q-${i}`), kind: "agent",
+          name: String(a.agent_id ?? a.name ?? "agent"), reason: String(a.reason ?? "quarantined"),
+          since: String(a.since ?? a.quarantined_at ?? "—"),
+          risk: String(a.risk ?? a.severity ?? "medium").toLowerCase() as QuarantineEntry["risk"],
+          autoRelease: (a.auto_release as string | null) ?? null,
+        }));
+      } catch { /* honest SIM seed when the gateway is down */ }
+      try {
+        const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
+        const dms = (d.dead_mans_switch ?? {}) as Record<string, unknown>;
+        if (typeof dms.last_checkin === "number") dmsLastCheckIn = dms.last_checkin * 1000;
+        if (typeof dms.armed === "boolean") dmsArmed = dms.armed;
+      } catch { /* honest SIM seed */ }
+    }
+    void pollReal();
+    timers.push(setInterval(() => { void pollReal(); }, 15000));
+    // dead man's countdown — real silence timer from the gateway
     timers.push(setInterval(() => {
       if (dmsArmed) return;
       const elapsedMin = (Date.now() - dmsLastCheckIn) / 60000;
@@ -398,7 +400,7 @@
         dmsArmed = true;
         armedTrustee = 0;
         trustees = trustees.map((t, i) => ({ ...t, notified: i === 0 }));
-        log("err", "DEAD MAN'S SWITCH ARMED — 24h of operator silence");
+        log("err", "DEAD MAN'S SWITCH ARMED — operator silence window elapsed");
       }
     }, 5000));
     // armed trustee escalation ladder
@@ -408,23 +410,6 @@
       trustees = trustees.map((t, i) => ({ ...t, notified: i <= armedTrustee }));
       log("err", `escalation — ${trustees[armedTrustee].name} notified via ${trustees[armedTrustee].channel}`);
     }, 7000));
-    // heartbeat misses + recovery
-    timers.push(setInterval(() => {
-      agents = agents.map((a) => {
-        const r = Math.random();
-        if (a.misses > 0 && r < 0.3) return { ...a, misses: 0, latencyMs: 8 + Math.round(Math.random() * 30) };
-        if (r < 0.08) return { ...a, misses: a.misses + 1, latencyMs: a.latencyMs + 20 };
-        return { ...a, latencyMs: Math.max(6, a.latencyMs + Math.round(Math.random() * 8 - 4)) };
-      });
-    }, 3000));
-    // anomaly blips
-    timers.push(setInterval(() => {
-      const ri = Math.floor(Math.random() * anomalyRows.length);
-      const ci = Math.floor(Math.random() * SUBSYSTEMS.length);
-      anomalyRows = anomalyRows.map((r, i) => i !== ri ? r : {
-        ...r, cells: r.cells.map((c, j) => j !== ci ? c : Math.random() < 0.5 ? 0 : Math.min(3, c + 1)),
-      });
-    }, 2200));
     return () => timers.forEach(clearInterval);
   });
 
