@@ -45,7 +45,7 @@
     "What is a herald?",
     "What does SEALED mean?",
     "Is my data sent to the cloud?",
-    "What do the LIVE and SIM labels mean?",
+    "What do the LIVE and OFFLINE labels mean?",
     "What is the cryptographic moat?",
     "What is HARMOS in one minute?",
     "How do I check a receipt myself?",
@@ -119,7 +119,7 @@
       if (err.status === 400 || err.status === 413) return "That request could not be completed. Please try again in a moment.";
       return "Something went wrong while I was preparing that answer. Please ask again.";
     }
-    return "UPLINK LOST — the gateway did not answer. Nothing here is simulated; when the presenter is reachable, this panel answers from it.";
+    return "UPLINK LOST — the gateway did not answer. Nothing here is fabricated; when the presenter is reachable, this panel answers from it.";
   }
 
   // The speech is prepared before the text is shown, so words and voice start together.
@@ -152,7 +152,7 @@
     if (record) msgs = [...msgs, { role: "u", text: q }];
     if (status !== "live") await probe();
     if (status !== "live") {
-      say("SOVEREIGN CORE OFFLINE — the presenter is not deployed on this gateway yet. I refuse to fake an answer. Check back once the operator brings it online.");
+      say("SOVEREIGN CORE OFFLINE — the presenter is not reachable from this gateway. I refuse to fake an answer.");
       return;
     }
     busy = true;
@@ -406,10 +406,10 @@
         <span class="ha-orb" class:listening={recording} style="--lvl:{level.toFixed(3)}" aria-hidden="true">H</span>
         <div class="ha-titles">
           <h3>HARMOS <b>· SOVEREIGN AI</b></h3>
-          <span class="ha-sub mono">SIXTEEN MODULES · ONE WITNESS</span>
+          <span class="ha-sub mono">EIGHTEEN PLANES · ONE WITNESS</span>
         </div>
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
-          <i></i><span class="ha-live-txt">{status === "live" ? "LOCAL MODEL · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>
+          <i></i><span class="ha-live-txt">{status === "live" ? "PRESENTER · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>
         </span>
         <button class="ha-voice-toggle mono" class:off={!voiceOn} type="button" aria-pressed={voiceOn}
           onclick={() => (voiceOn = !voiceOn)} aria-label={voiceOn ? "Turn Harmos voice off" : "Turn Harmos voice on"}>
@@ -485,7 +485,7 @@
 
   /* ── Fullscreen chamber — opening HARMOS is an experience, not a widget ── */
   .ha-panel {
-    position: fixed; inset: 0; z-index: 400;
+    position: fixed; inset: 0; z-index: 9998;
     width: 100%; height: 100%; height: 100dvh;
     display: flex; flex-direction: column; overflow: hidden;
     background:
