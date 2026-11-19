@@ -195,10 +195,11 @@ class DIDDocumentBuilder:
 
     @staticmethod
     def build(record: AgentPassportRecord) -> Dict[str, Any]:
+        from harmos.lib.mldsa_jwk import akp_jwk_for_mldsa87
         return {
             "@context": [
                 "https://www.w3.org/ns/did/v1",
-                "https://w3id.org/security/suites/ed25519-2020/v1",
+                "https://w3id.org/security/suite/jws-2020/v1",
                 "https://harmos.ai/did/v1",
             ],
             "id": record.did,
@@ -208,7 +209,9 @@ class DIDDocumentBuilder:
                     "id": f"{record.did}#key-1",
                     "type": "JsonWebKey2020",
                     "controller": record.did,
-                    "publicKeyHex": record.public_key_hex,
+                    # RFC 9964 AKP JWK. Raises on any non-ML-DSA-87 key:
+                    # a legacy classical passport cannot be published.
+                    "publicKeyJwk": akp_jwk_for_mldsa87(record.public_key_hex),
                 }
             ] + record.verification_methods,
             "authentication": [f"{record.did}#key-1"],

@@ -20,21 +20,14 @@
       "counts": {
         "hashlib.sha256": 1
       },
-      "reason": "Stripe webhook HMAC-SHA256 verification \u2014 Stripe-mandated protocol format. Billing is permanently outside the post-quantum claim per founder scope statement; no PQ language may appear in billing artifacts. Handler hardened in step 0: mandatory header, 300s timestamp tolerance, raw-byte signed payload.",
+      "reason": "Stripe webhook HMAC-SHA256 verification — Stripe-mandated protocol format. Billing is permanently outside the post-quantum claim per founder scope statement; no PQ language may appear in billing artifacts. Handler hardened in step 0: mandatory header, 300s timestamp tolerance, raw-byte signed payload.",
       "wave": "PROTOCOL_MANDATED"
-    },
-    "src/harmos/api/v1/machina.py": {
-      "counts": {
-        "ed25519": 1
-      },
-      "reason": "DID ed25519 verification context \u2014 classical identity boundary. Replace with ML-DSA-87 namespaced verification method (multicodec identifier to be confirmed); existing ed25519 DIDs fail closed and are re-issued, deactivated stubs informational only.",
-      "wave": "C5"
     },
     "src/harmos/services/bazar_integrations.py": {
       "counts": {
         "hashlib.sha256": 3
       },
-      "reason": "AWS SigV4 presigning for Cloudflare R2 \u2014 HMAC-SHA256 mandated by the external protocol, not an evidence object. R2 object integrity comes from our own SHA-512/ML-DSA-87 manifest, not from SigV4.",
+      "reason": "AWS SigV4 presigning for Cloudflare R2 — HMAC-SHA256 mandated by the external protocol, not an evidence object. R2 object integrity comes from our own SHA-512/ML-DSA-87 manifest, not from SigV4.",
       "wave": "PROTOCOL_MANDATED"
     },
     "src/harmos/services/chronicle_service.py": {
@@ -53,14 +46,14 @@
         "hashlib.sha3_256": 6,
         "hmac_sha256": 2
       },
-      "reason": "Simulated Noise KEM (plaintext shared secret on wire, SHA3-256 KDF/keystream, HMAC-SHA256 tags) \u2014 PROD kill switch LIVE at the manager choke point (SimulatedHandshakeRefusedError, no override, 23-test proof suite); all prior traffic treated as disclosed, stored receipts labelled NONE. C3 rebuild: ephemeral ML-KEM-1024 + ML-DSA-87 signed transcript (version, algo IDs, node/key IDs, ek, ct, role labels), identities/signatures encrypted under handshake keys, Finished MAC, HKDF-SHA512, AES-256-GCM per-direction counter nonces, rekey bound, membership registry (no TOFU). C4: real DHT publisher signatures with sequence numbers, ML-DSA identities. C5: 256-bit SHAKE256[:32] address space. PQNoise-IK algorithm ID reserved, not built.",
+      "reason": "Simulated Noise KEM (plaintext shared secret on wire, SHA3-256 KDF/keystream, HMAC-SHA256 tags) — PROD kill switch LIVE at the manager choke point (SimulatedHandshakeRefusedError, no override, 23-test proof suite); all prior traffic treated as disclosed, stored receipts labelled NONE. C3 rebuild: ephemeral ML-KEM-1024 + ML-DSA-87 signed transcript (version, algo IDs, node/key IDs, ek, ct, role labels), identities/signatures encrypted under handshake keys, Finished MAC, HKDF-SHA512, AES-256-GCM per-direction counter nonces, rekey bound, membership registry (no TOFU). C4: real DHT publisher signatures with sequence numbers, ML-DSA identities. C5: 256-bit SHAKE256[:32] address space. PQNoise-IK algorithm ID reserved, not built.",
       "wave": "C3+C4+C5"
     },
     "src/harmos/services/herald_service.py": {
       "counts": {
         "hashlib.sha256": 1
       },
-      "reason": "Outbound webhook HMAC-SHA256 to customer endpoints \u2014 receiver-interop format (Stripe/GitHub convention), not an evidence object. Our internal delivery record is ML-DSA-87-signed. B-wave: sign timestamp.body with replay window, per-endpoint secrets with rotation overlap, opt-in HMAC-SHA512/ML-DSA-87 second header.",
+      "reason": "Outbound webhook HMAC-SHA256 to customer endpoints — receiver-interop format (Stripe/GitHub convention), not an evidence object. Our internal delivery record is ML-DSA-87-signed. B-wave: sign timestamp.body with replay window, per-endpoint secrets with rotation overlap, opt-in HMAC-SHA512/ML-DSA-87 second header.",
       "wave": "PROTOCOL_MANDATED"
     }
   }

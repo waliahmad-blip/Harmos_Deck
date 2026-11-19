@@ -1,14 +1,25 @@
 # -*- coding: utf-8 -*-
 """Pydantic Schemas — Machina"""
 from typing import Any, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class PassportRegisterRequest(BaseModel):
     agent_id: str
     operator_entity: str
-    public_key_hex: str
+    public_key_hex: str = Field(..., min_length=5184, max_length=5184,
+                                description="ML-DSA-87 public key, 5184 lowercase hex (FIPS 204)")
     capabilities: list[str] = Field(default_factory=lambda: ["*"])
+
+    @field_validator("public_key_hex")
+    @classmethod
+    def _validate_public_key_hex(cls, v: str) -> str:
+        import re
+        if re.fullmatch(r"[0-9a-f]{5184}", v) is None:
+            raise ValueError(
+                "public_key_hex must be exactly 5184 lowercase hex characters "
+                "(ML-DSA-87, FIPS 204) — classical or malformed keys refused")
+        return v
     validity_days: int = 365
     initial_reputation: int = 500
     hardware_attestation: Optional[dict[str, Any]] = None
