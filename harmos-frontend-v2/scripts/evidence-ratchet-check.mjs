@@ -10,6 +10,7 @@ const RULES = [
   { id: "anchored_positive", re: /(?:anchored:\s*true|status:\s*["']anchored["']|status === ["']anchored["']|ANCHORED ✓)/g, reason: "Positive anchor claim while anchored=false doctrine holds", wave: "A-fake-purge" },
   { id: "random_hex", re: /Math\.random\(\)\.toString\(16\)/g, reason: "Fabricated hex identifier/hash; must be computed from real input or removed", wave: "A-fake-purge" },
   { id: "hex_generator", re: /function hex\(/g, reason: "Legacy fake hex generator in the fabricated Stamp flow", wave: "A-fake-purge" },
+  { id: "fake_hash", re: /fakeHash/g, reason: "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state", wave: "A-fake-purge" },
   { id: "evidence_badge_usage", re: /<EvidenceBadge\b/g, reason: "EvidenceBadge usage must be reviewed and contract-bound", wave: "D-evidence-ui" },
 ];
 

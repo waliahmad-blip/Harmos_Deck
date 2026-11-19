@@ -28,6 +28,11 @@
       "wave": "A-fake-purge"
     },
     {
+      "id": "fake_hash",
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
+    },
+    {
       "id": "evidence_badge_usage",
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
       "wave": "D-evidence-ui"
@@ -91,11 +96,25 @@
       "wave": "B-launch-voice"
     },
     {
+      "rule": "fake_hash",
+      "path": "src/routes/CitadelModule.svelte",
+      "count": 32,
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
+    },
+    {
       "rule": "simulated",
       "path": "src/routes/Cockpit.svelte",
       "count": 2,
       "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
       "wave": "B-launch-voice"
+    },
+    {
+      "rule": "fake_hash",
+      "path": "src/routes/ConduitModule.svelte",
+      "count": 3,
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
     },
     {
       "rule": "simulated",
@@ -105,6 +124,13 @@
       "wave": "B-launch-voice"
     },
     {
+      "rule": "fake_hash",
+      "path": "src/routes/GenesisModule.svelte",
+      "count": 7,
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
+    },
+    {
       "rule": "simulated",
       "path": "src/routes/HeraldModule.svelte",
       "count": 1,
@@ -112,11 +138,25 @@
       "wave": "B-launch-voice"
     },
     {
+      "rule": "fake_hash",
+      "path": "src/routes/MachinaModule.svelte",
+      "count": 4,
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
+    },
+    {
       "rule": "evidence_badge_usage",
       "path": "src/routes/StampModule.svelte",
       "count": 2,
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
       "wave": "D-evidence-ui"
+    },
+    {
+      "rule": "fake_hash",
+      "path": "src/routes/SynodModule.svelte",
+      "count": 4,
+      "reason": "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state",
+      "wave": "A-fake-purge"
     }
   ],
   "totals": {
@@ -125,6 +165,7 @@
     "anchored_positive": 0,
     "random_hex": 0,
     "hex_generator": 0,
+    "fake_hash": 50,
     "evidence_badge_usage": 2
   }
 }
