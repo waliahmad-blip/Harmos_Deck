@@ -17,6 +17,7 @@
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
   import AudioToggle from "./components/AudioToggle.svelte";
+  import BackendSyncBanner from "./components/BackendSyncBanner.svelte";
   import DeckDock from "./components/DeckDock.svelte";
   import Landing from "./routes/Landing.svelte";
 
@@ -246,6 +247,8 @@
     </div>
     <HarmosAgent />
   {/if}
+
+<BackendSyncBanner />
 
 <svelte:head>
   <title>{page === "forge" ? "HARMOS — The Proof Forge" : page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : "HARMOS Q-Deck"}</title>

@@ -137,7 +137,20 @@
   let withdrawals = $state<Withdrawal[]>([]);
   let wdSrc = $state<Src>("SIM");
   let expiring = $state<Hold[]>([]);
-  let auditResult = $state<{ reconstructed_balance: number; wallet_balance: number; balance_match: boolean; chain_valid: boolean; entries_checked: number } | null>(null);
+  let auditResult = $state<{
+    wallet_id?: string;
+    entries_checked: number;
+    legacy_float_transcript_entries?: number;
+    reconstructed_balance: number;
+    wallet_balance: number;
+    balance_match: boolean;
+    chain_valid: boolean;
+    issues?: Array<{ entry_id: string; issue: string }>;
+    audit_valid?: boolean;
+    custody_mode?: string;
+    audited_at?: string;
+  } | null>(null);
+  let auditError = $state("");
   let statement = $state<Any | null>(null);
   let feeQuote = $state<number | null>(null);
   let quoteAmt = $state(100);
@@ -233,8 +246,12 @@
   async function auditSelected() {
     const w = selWallet;
     if (!w) return;
-    try { auditResult = (await gateway.custodian.auditWallet(w.wallet_id)) as typeof auditResult; } catch {
-      auditResult = { reconstructed_balance: w.balance, wallet_balance: w.balance, balance_match: true, chain_valid: true, entries_checked: ledger.length };
+    auditError = "";
+    try {
+      auditResult = (await gateway.custodian.auditWallet(w.wallet_id)) as NonNullable<typeof auditResult>;
+    } catch (e) {
+      auditResult = null;
+      auditError = e instanceof Error ? e.message : "audit unavailable";
     }
   }
 
@@ -576,12 +593,25 @@
               <span>balance {((statement.balance as number) ?? 0).toFixed(2)} HCR · held {((statement.held as number) ?? 0).toFixed(2)} · entries {statement.entries ?? ledger.length}</span>
             </div>
           {/if}
+          {#if auditError}
+            <div class="cu-audit cu-audit-error mono" role="alert">AUDIT UNAVAILABLE — {auditError}</div>
+          {/if}
           {#if auditResult}
             <div class="cu-audit mono">
-              <span style="color: {auditResult.balance_match && auditResult.chain_valid ? '#22c55e' : '#ef4444'}">
-                AUDIT {auditResult.balance_match && auditResult.chain_valid ? "CLEAN ✓" : "MISMATCH ✗"}
+              <span style="color: {auditResult.audit_valid === true ? '#22c55e' : '#ef4444'}">
+                AUDIT {auditResult.audit_valid === true ? "CLEAN ✓" : "ISSUES ✗"}
               </span>
-              <span>reconstructed {auditResult.reconstructed_balance.toFixed(2)} vs wallet {auditResult.wallet_balance.toFixed(2)} · {auditResult.entries_checked} entries · hash-chain {auditResult.chain_valid ? "valid" : "BROKEN"}</span>
+              <span>reconstructed {auditResult.reconstructed_balance.toFixed(6)} vs wallet {auditResult.wallet_balance.toFixed(6)} · {auditResult.entries_checked} entries · hash-chain {auditResult.chain_valid ? "valid" : "BROKEN"} · balance {auditResult.balance_match ? "match" : "MISMATCH"}</span>
+              {#if (auditResult.legacy_float_transcript_entries ?? 0) > 0}
+                <span class="cu-legacy-badge">LEGACY TRANSCRIPT · {auditResult.legacy_float_transcript_entries} pre-rebuild rows verify under the v1 formula — labelled, never v2</span>
+              {/if}
+              {#if (auditResult.issues?.length ?? 0) > 0}
+                <ul class="cu-audit-issues">
+                  {#each (auditResult.issues ?? []) as issue (issue.entry_id + issue.issue)}
+                    <li>{issue.entry_id}: {issue.issue}</li>
+                  {/each}
+                </ul>
+              {/if}
             </div>
           {/if}
         </div>
@@ -872,6 +902,9 @@
   .cu-mini { font-size: 8px; padding: 6px 8px; max-width: 130px; }
   .cu-opsrow { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
   .cu-statement, .cu-audit { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.08); font-size: 8px; color: rgba(122,160,210,0.6); }
+  .cu-audit-error { border-color: rgba(255,77,94,0.4); color: var(--alert); }
+  .cu-legacy-badge { align-self: flex-start; padding: 3px 7px; border-radius: 4px; border: 1px dashed var(--amber); color: var(--amber); letter-spacing: 0.14em; }
+  .cu-audit-issues { margin: 4px 0 0; padding-left: 14px; display: grid; gap: 2px; color: var(--alert); }
   .cu-stmt-title { font-size: 7px; letter-spacing: 0.16em; color: rgba(220,230,245,0.7); }
   .cu-holdrow { grid-template-columns: minmax(0, 130px) minmax(0, 1fr) auto auto; }
   .cu-hops { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }

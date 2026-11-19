@@ -86,7 +86,47 @@
 // FastAPI gateway (127.0.0.1:8002) by the Vite dev/preview server.
 // Set VITE_API_URL to call the gateway directly instead.
 
+import { HarmosApiError, findRetryAfterS, hasContentCorrupt } from "./apiError.js";
+
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
+
+export const apiEvents = new EventTarget();
+
+function emitApiEvent(name: string, detail: unknown): void {
+  apiEvents.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
+function throwApiError(res: Response, err: unknown, path: string): never {
+  const detail = err && typeof err === "object" && "detail" in err
+    ? (err as { detail?: unknown }).detail
+    : err;
+  let message = `HTTP ${res.status}`;
+  let code: string | undefined;
+  let context: unknown;
+  if (typeof detail === "string" && detail) {
+    message = detail;
+  } else if (detail && typeof detail === "object") {
+    const d = detail as Record<string, unknown>;
+    if (typeof d.message === "string" && d.message) message = d.message;
+    else if (typeof d.detail === "string" && d.detail) message = d.detail;
+    if (typeof d.error === "string") code = d.error;
+    context = d.context;
+  }
+  if (err && typeof err === "object" && err !== detail) {
+    const top = err as Record<string, unknown>;
+    if (typeof top.message === "string" && top.message) message = top.message;
+    if (typeof top.error === "string") code = top.error;
+    if (context === undefined) context = top.context;
+  }
+  const retryAfterS = findRetryAfterS(err, res.headers);
+  if (res.status === 429) emitApiEvent("harmos-rate-limit", { path, message, retryAfterS });
+  if (res.status >= 500) emitApiEvent("harmos-config-error", { path, message });
+  throw new HarmosApiError(message, { status: res.status, code, context, retryAfterS, path });
+}
+
+function inspectPayload(data: unknown, path: string): void {
+  if (hasContentCorrupt(data)) emitApiEvent("harmos-content-corrupt", { path });
+}
 
 export interface ApiResponse<T = unknown> {
   success: boolean;
@@ -162,8 +202,8 @@ class HarmosApiClient {
 
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: res.statusText }));
-      throw new Error((err as { detail?: string }).detail || `HTTP ${res.status}`);
+      const err = await res.json().catch(() => null);
+      throwApiError(res, err, path);
     }
     // A 200 text/html page is the dev server's SPA fallback, not a gateway
     // payload — refuse it before it can poison keyed each blocks downstream.
@@ -171,7 +211,9 @@ class HarmosApiClient {
     if (!ct.includes("application/json")) {
       throw new Error(`non-JSON response from ${path} — gateway not present`);
     }
-    return res.json() as Promise<T>;
+    const data = await res.json();
+    inspectPayload(data, path);
+    return data as T;
   }
 
   async evaluate(body: EvaluateBody) {
@@ -227,22 +269,15 @@ class HarmosApiClient {
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
       const err = await res.json().catch(() => null);
-      const d = err?.detail;
-      if (d && typeof d === "object") {
-        const e = new Error(d.message || `HTTP ${res.status}`) as Error & {
-          code?: string; status?: number; context?: unknown;
-        };
-        e.code = d.error; e.status = res.status; e.context = d.context;
-        throw e;
-      }
-      throw new Error(
-        (typeof d === "string" && d) || `HTTP ${res.status}`);
+      throwApiError(res, err, path);
     }
     const ct = res.headers.get("content-type") ?? "";
     if (!ct.includes("application/json")) {
       throw new Error(`non-JSON response from ${path} — gateway not present`);
     }
-    return res.json() as Promise<T>;
+    const data = await res.json();
+    inspectPayload(data, path);
+    return data as T;
   }
 
   // Raw byte PUT against a presigned upload URL (R2 SigV4 on Key Day,

@@ -255,7 +255,17 @@
   async function verifyOne(e: Evidence) {
     try {
       const res = (await gateway.verdict.verifyEvidence(e.evidence_id)) as Any;
-      verifyLog = { ...verifyLog, [e.evidence_id]: res.verified === true || res.valid === true ? "CHECKS PASSED ✓" : "CHECKS NOT CONFIRMED" };
+      const formatValid = res.hash_format_valid === true;
+      const retracted = res.retracted === true;
+      const digest = typeof res.content_digest === "string" ? res.content_digest : "";
+      verifyLog = {
+        ...verifyLog,
+        [e.evidence_id]: retracted
+          ? "RETRACTED — NOT VERIFIED"
+          : formatValid && digest.length === 128
+            ? "DIGEST RECOMPUTED · FORMAT VALID ✓"
+            : "FORMAT INVALID — NOT VERIFIED",
+      };
     } catch { verifyLog = { ...verifyLog, [e.evidence_id]: "UNVERIFIED — gateway unreachable" }; }
   }
 
