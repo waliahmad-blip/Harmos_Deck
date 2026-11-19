@@ -1,4 +1,5 @@
 <script lang="ts">
+  import WithdrawalCosign from "../components/WithdrawalCosign.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // CUSTODIAN — TREASURY & CUSTODY PLANE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.custodian.* · LIVE when the gateway
@@ -131,7 +132,7 @@
 
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
   interface Payout { payout_id: string; wallet_id: string; amount: number; destination: string; interval: string; status: string; next_run: string }
-  interface Withdrawal { withdrawal_id: string; wallet_id: string; amount: number; destination: string; reason: string; status: string; requested_by: string }
+  interface Withdrawal { withdrawal_id: string; wallet_id: string; amount: number; destination: string; reason: string; status: string; requested_by: string; requested_at?: string; cosigned_by?: string | null; cosigned_at?: string | null; executed_at?: string | null; cosign_signature_hex?: string | null }
   let payouts = $state<Payout[]>([{ payout_id: "PAY-77AA10BC9F02", wallet_id: "WAL-7F3A11B2C9E4", amount: 25.0, destination: "ops-cold-wallet", interval: "WEEKLY", status: "SCHEDULED", next_run: "2026-10-12" }]);
   let paySrc = $state<Src>("SIM");
   let withdrawals = $state<Withdrawal[]>([]);
@@ -167,6 +168,8 @@
   let payDest = $state("");
   let payInterval = $state("WEEKLY");
   let cosignLog = $state("");
+  let cosignTarget = $state<Withdrawal | null>(null);
+  let cosignEvidence = $state<Record<string, string>>({});
   let newSettleFrom = $state("");
   let newSettleTo = $state("");
   let newSettleAmt = $state(10);
@@ -374,32 +377,34 @@
     const w = selWallet;
     if (!w || wdAmt <= 0 || !wdDest.trim()) return;
     try {
-      const res = (await gateway.custodian.requestWithdrawal({ wallet_id: w.wallet_id, amount: wdDest ? wdAmt : 0, destination: wdDest.trim(), reason: wdReason, requested_by: "operator" })) as Any;
+      const res = (await gateway.custodian.requestWithdrawal({ wallet_id: w.wallet_id, amount: wdAmt, destination: wdDest.trim(), reason: wdReason, requested_by: "operator" })) as Any;
       cosignLog = res.status === "PENDING_COSIGN" ? "PENDING — awaiting co-signer" : "EXECUTED immediately";
       await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
-    } catch {
-      withdrawals = [{ withdrawal_id: "WDR-SIM" + withdrawals.length, wallet_id: w.wallet_id, amount: wdAmt, destination: wdDest.trim(), reason: wdReason, status: "PENDING_COSIGN", requested_by: "operator" }, ...withdrawals];
-      cosignLog = "PENDING — awaiting co-signer (SIM)";
+    } catch (e) {
+      cosignLog = e instanceof Error ? `WITHDRAWAL REFUSED — ${e.message}` : "WITHDRAWAL REFUSED";
     }
     wdDest = ""; wdReason = "";
   }
 
-  async function approveWithdrawalNow(id: string) {
-    try {
-      await gateway.custodian.approveWithdrawal(id, { cosigned_by: "harmos-ops" });
-      cosignLog = "CO-SIGNED → EXECUTED";
-      await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
-    } catch {
-      withdrawals = withdrawals.map((x) => (x.withdrawal_id === id ? { ...x, status: "EXECUTED" } : x));
-      cosignLog = "CO-SIGNED → EXECUTED (SIM)";
-    }
+  function pulseSeal(): void {
     sealPulse = true;
     setTimeout(() => (sealPulse = false), 1500);
   }
 
   async function cancelWithdrawalNow(id: string) {
-    try { await gateway.custodian.cancelWithdrawal(id); } catch { /* SIM */ }
-    withdrawals = withdrawals.map((x) => (x.withdrawal_id === id ? { ...x, status: "CANCELLED" } : x));
+    try {
+      await gateway.custodian.cancelWithdrawal(id);
+      cosignLog = "CANCELLED";
+      await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
+    } catch (e) {
+      cosignLog = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
+    }
+  }
+
+  async function copyCosignEvidence(sig: string): Promise<void> {
+    if (!sig) return;
+    try { await navigator.clipboard.writeText(sig); cosignLog = "COSIGN SIGNATURE COPIED"; }
+    catch { cosignLog = "COPY REFUSED"; }
   }
 
   async function loadExtendedStats() {
@@ -705,15 +710,34 @@
           <button type="button" class="cu-btn mono" onclick={requestWithdrawal} disabled={!wdDest.trim() || wdAmt <= 0}>REQUEST</button>
         </div>
         {#if cosignLog}<p class="cu-cosignlog mono">{cosignLog}</p>{/if}
+        {#if cosignTarget}
+          <WithdrawalCosign
+            withdrawal={cosignTarget}
+            onclose={() => (cosignTarget = null)}
+            onApproved={async (res) => {
+              const sig = (res as Any).cosign_signature_hex;
+              const id = String((res as Any).withdrawal_id ?? cosignTarget?.withdrawal_id ?? "");
+              if (typeof sig === "string" && sig && id) cosignEvidence = { ...cosignEvidence, [id]: sig };
+              pulseSeal();
+              await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
+            }}
+          />
+        {/if}
         <div class="cu-list">
           {#each withdrawals as w (w.withdrawal_id)}
             <div class="cu-row mono cu-holdrow">
               <span class="cu-id">{w.withdrawal_id}</span>
               <span class="cu-owner">{w.amount.toFixed(2)} → {w.destination.slice(0, 20)}</span>
               <span class="cu-status cu-{w.status.toLowerCase().replace(/_/g, '')}">{w.status}</span>
+              {#if (cosignEvidence[w.withdrawal_id] ?? w.cosign_signature_hex)}
+                <span class="cu-cosign-evidence mono">
+                  COSIGN {(cosignEvidence[w.withdrawal_id] ?? w.cosign_signature_hex ?? "").slice(0, 16)}…
+                  <button type="button" class="cu-btn mono cu-btn-mini" onclick={() => copyCosignEvidence(cosignEvidence[w.withdrawal_id] ?? w.cosign_signature_hex ?? "")}>COPY</button>
+                </span>
+              {/if}
               {#if w.status === "PENDING_COSIGN"}
                 <span class="cu-hops">
-                  <button type="button" class="cu-btn mono cu-btn-mini" onclick={() => approveWithdrawalNow(w.withdrawal_id)}>CO-SIGN</button>
+                  <button type="button" class="cu-btn mono cu-btn-mini" onclick={() => (cosignTarget = w)}>CO-SIGN</button>
                   <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelWithdrawalNow(w.withdrawal_id)}>CANCEL</button>
                 </span>
               {/if}
@@ -916,6 +940,7 @@
   .cu-settleform .cu-btn { flex: 0 0 auto; }
   .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
   .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.08em; }
+  .cu-cosign-evidence { display: inline-flex; align-items: center; gap: 6px; color: var(--proof); font-size: 7px; letter-spacing: 0.1em; }
   .cu-empty { font-size: 8.5px; color: rgba(122,160,210,0.3); line-height: 1.6; margin: 4px 0; }
   .cu-ledops { display: flex; gap: 8px; align-items: center; }
   .cu-lrow-btn { cursor: pointer; text-align: left; border: none; background: none; width: 100%; padding: 6px 10px; }

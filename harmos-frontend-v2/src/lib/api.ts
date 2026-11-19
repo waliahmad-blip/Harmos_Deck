@@ -477,7 +477,7 @@ export const gateway = {
     receiptsExport: (receipt_id: string) => api.request<Any>(`/v1/receipts/${receipt_id}/export`),
     receiptsAgentSummary: (agent_id: string) => api.request<Any>(`/v1/receipts/agent/${agent_id}/summary`),
     escrowDelegate: (escrow_id: string, b: Any = {}) => api.request<Any>(`/v1/escrow/${escrow_id}/delegate`, { method: "POST", body: JSON.stringify(b) }),
-    escrowCosign: (escrow_id: string, b: Any = {}) => api.request<Any>(`/v1/escrow/${escrow_id}/cosign`, { method: "POST", body: JSON.stringify(b) }),
+    escrowCosign: (escrow_id: string, b: Any = {}) => api.request<Any>(`/v1/conclave/escrow/${escrow_id}/cosign`, { method: "POST", body: JSON.stringify(b) }),
     escrowHistoryGlobal: () => api.request<Any>("/v1/escrow/history"),
     policiesSimulate: (b: Any = {}) => api.request<Any>("/v1/policies/simulate", { method: "POST", body: JSON.stringify(b) }),
     scenarioRun: (b: Any = {}) => api.request<Any>("/v1/conclave/scenario/run", { method: "POST", body: JSON.stringify(b) }),
@@ -1058,6 +1058,8 @@ export const gateway = {
     requestWithdrawal: (b: Any = {}) => api.request<Any>("/v1/custodian/withdrawals", { method: "POST", body: JSON.stringify(b) }),
     withdrawals: () => api.request<Any>("/v1/custodian/withdrawals"),
     withdrawalsPending: () => api.request<Any>("/v1/custodian/withdrawals/pending"),
+    cosigners: () => api.request<Any>("/v1/custodian/cosigners"),
+    withdrawalCosignTranscript: (id: string, cosigned_by: string) => api.request<Any>(`/v1/custodian/withdrawals/${id}/cosign-transcript?cosigned_by=${encodeURIComponent(cosigned_by)}`),
     approveWithdrawal: (id: string, b: Any = {}) => api.request<Any>(`/v1/custodian/withdrawals/${id}/approve`, { method: "POST", body: JSON.stringify(b) }),
     cancelWithdrawal: (id: string, b: Any = {}) => api.request<Any>(`/v1/custodian/withdrawals/${id}/cancel`, { method: "POST", body: JSON.stringify(b) }),
     // stats
