@@ -17,6 +17,7 @@
   //   POST /v1/fleet/agents/{id}/restart → recycle node
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import { api } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
@@ -360,81 +361,18 @@
     }
   }
 
-  // ── Sim engine ───────────────────────────────────────────────────────
+  // ── Live fleet telemetry — real gateway posture, no fabricated drift ──
   onMount(() => {
-    // load drift + sparklines
-    const t1 = setInterval(() => {
-      tick++;
-      agents = agents.map((a) => {
-        if (a.status === "offline") return { ...a, load: 0, spark: [...a.spark.slice(1), 0] };
-        const drift = Math.round((Math.random() - 0.48) * 10);
-        const load = Math.max(4, Math.min(98, a.load + drift));
-        return { ...a, load, spark: [...a.spark.slice(1), load] };
-      });
-      assignQueued();
-      maybeAutoscale();
-    }, 1600);
-
-    // task progress + completion
-    const t2 = setInterval(() => {
-      tasks = tasks.map((t) => {
-        if (t.status !== "running") return t;
-        const step = 8 + Math.round(Math.random() * 14);
-        const progress = Math.min(100, t.progress + step);
-        if (progress >= 100) {
-          throughput = [...throughput.slice(0, 23), throughput[23] + 1];
-          throughputTotal++;
-          if (t.assignee) {
-            agents = agents.map((a) => a.id === t.assignee
-              ? { ...a, tasksActive: Math.max(0, a.tasksActive - 1), tasksDone: a.tasksDone + 1, load: Math.max(4, a.load - 5) }
-              : a);
-          }
-          log("ok", `${t.id} completed${t.assignee ? ` on ${t.assignee}` : ""}`);
-          return { ...t, progress: 100, status: "done" };
-        }
-        return { ...t, progress };
-      });
-    }, 900);
-
-    // heartbeat + breaker jitter
-    const t3 = setInterval(() => {
-      agents = agents.map((a) => ({
-        ...a,
-        heartbeatMs: a.status === "offline" ? 0 : 6 + Math.round(Math.random() * 26),
-        errRate: a.status === "offline" ? a.errRate : Math.max(0, a.errRate + (Math.random() > 0.6 ? Math.round((Math.random() - 0.5) * 6) : 0)),
-      }));
-    }, 1400);
-
-    // circuit breaker evaluation
-    const t4 = setInterval(() => {
-      agents = agents.map((a) => {
-        if (a.status === "offline") return a;
-        const cb = a.errRate > 50 ? "open" : a.errRate > 15 ? "half-open" : "closed";
-        if (cb !== a.cb) log(cb === "closed" ? "ok" : "warn", `${a.id} breaker → ${CB_LABEL[cb]} (err ${a.errRate}/1k)`);
-        return { ...a, cb };
-      });
-    }, 3000);
-
-    // rollout slow auto-advance
-    const t5 = setInterval(() => {
-      for (const r of rollouts) {
-        if (r.state === "running" && Math.random() > 0.55) advanceRollout(r.id);
-      }
-    }, 7000);
-
-    // rotate throughput buckets every 2s
-    const t6 = setInterval(() => {
-      throughput = [...throughput.slice(1), 0];
-    }, 2000);
-
-    // header telemetry drift
-    const t7 = setInterval(() => {
-      headBlock++;
-      headPeers = 118 + Math.round(Math.random() * 44);
-      headTps = 1350 + Math.round(Math.random() * 600);
-    }, 2600);
-
-    return () => { [t1, t2, t3, t4, t5, t6, t7].forEach(clearInterval); };
+    const timers: ReturnType<typeof setInterval>[] = [];
+    async function pollReal(): Promise<void> {
+      try {
+        const s = await api.getFleetStatus();
+        headPeers = s.active_agents;
+      } catch { /* honest SIM seed when the gateway is down */ }
+    }
+    void pollReal();
+    timers.push(setInterval(() => { void pollReal(); }, 15000));
+    return () => timers.forEach(clearInterval);
   });
 
   // ── Formatters ───────────────────────────────────────────────────────
