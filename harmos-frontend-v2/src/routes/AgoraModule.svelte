@@ -65,16 +65,14 @@
   let matchFlash = $state(false);
 
   function spawnChip() {
-    const side = Math.random() > 0.5 ? "BUY" : "SELL";
-    const lane = Math.floor(Math.random() * 3);
-    const label = `${(Math.random() * 40 + 2).toFixed(1)}`;
+    const pool = [...bookBuys.map((o) => ({ side: "BUY" as const, v: o.total })), ...bookSells.map((l) => ({ side: "SELL" as const, v: l.price }))];
+    const pick = pool.length ? pool[chipSeq % pool.length] : { side: (chipSeq % 2 ? "BUY" : "SELL") as "BUY" | "SELL", v: 0 };
+    const lane = chipSeq % 3;
+    const label = pick.v > 0 ? pick.v.toFixed(1) : "·";
     const id = chipSeq++;
-    chips = [...chips.slice(-11), { id, side, lane, label }];
+    chips = [...chips.slice(-11), { id, side: pick.side, lane, label }];
     setTimeout(() => { chips = chips.filter((c) => c.id !== id); }, 2600);
-    if (Math.random() > 0.55) {
-      matchFlash = true;
-      setTimeout(() => (matchFlash = false), 700);
-    }
+    if (pool.length && chipSeq % 2 === 0) { matchFlash = true; setTimeout(() => (matchFlash = false), 700); }
   }
 
   // book bars derive from REAL orders when live, SIM seeds otherwise
@@ -82,14 +80,16 @@
   let bookSells = $derived(listings.filter((l) => l.status === "ACTIVE").slice(0, 4));
   let bookMax = $derived(Math.max(1, ...bookBuys.map((o) => o.total), ...bookSells.map((l) => l.price * 2)));
 
+  let agoraErr = $state("");
+
   async function createListing() {
     if (!newTitle.trim() || newPrice <= 0) return;
     const body = { seller: "operator", title: newTitle.trim(), category: newCat, description: "", price: newPrice, unit: "per-call" };
     try {
       const l = (await gateway.agora.createListing(body)) as unknown as Listing;
       listings = [l, ...listings];
-    } catch {
-      listings = [{ listing_id: "LST-SIM" + listings.length, seller: "operator", title: newTitle.trim(), category: newCat, price: newPrice, unit: "per-call", status: "ACTIVE", rating: 0, orders_completed: 0 }, ...listings];
+    } catch (e) {
+      agoraErr = e instanceof Error ? `CREATE LISTING — ${e.message}` : "CREATE LISTING unavailable";
     }
     newTitle = "";
   }
@@ -101,23 +101,24 @@
     try {
       const o = (await gateway.agora.placeOrder({ listing_id: l.listing_id, buyer: "operator", qty: ordQty })) as unknown as Order;
       orders = [o, ...orders];
-    } catch {
-      orders = [{ order_id: "ORD-SIM" + orders.length, listing_id: l.listing_id, buyer: "operator", seller: l.seller, qty: ordQty, total: l.price * ordQty, status: "PLACED", hold_id: null, dispute_id: null }, ...orders];
+    } catch (e) {
+      agoraErr = e instanceof Error ? `PLACE ORDER — ${e.message}` : "PLACE ORDER unavailable";
     }
     spawnChip();
     busy = false;
   }
 
   async function transition(id: string, action: "accept" | "complete" | "cancel") {
-    const map = { accept: "ACCEPTED", complete: "COMPLETED", cancel: "CANCELLED" } as const;
-    try { await gateway.agora[action](id); } catch { /* SIM */ }
-    orders = orders.map((o) => (o.order_id === id ? { ...o, status: map[action] } : o));
-    if (action === "complete") { matchFlash = true; setTimeout(() => (matchFlash = false), 900); }
+    try {
+      await gateway.agora[action](id);
+      await refreshOrders();
+      if (action === "complete") { matchFlash = true; setTimeout(() => (matchFlash = false), 900); }
+    } catch (e) { agoraErr = e instanceof Error ? `${action.toUpperCase()} — ${e.message}` : `${action.toUpperCase()} unavailable`; }
   }
 
   async function escalate(id: string) {
-    try { await gateway.agora.dispute(id, { claim: "operator escalation from Q-Deck", opened_by: "BUYER" }); } catch { /* SIM */ }
-    orders = orders.map((o) => (o.order_id === id ? { ...o, status: "DISPUTED" } : o));
+    try { await gateway.agora.dispute(id, { claim: "operator escalation from Q-Deck", opened_by: "BUYER" }); await refreshOrders(); }
+    catch (e) { agoraErr = e instanceof Error ? `DISPUTE — ${e.message}` : "DISPUTE unavailable"; }
   }
 
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
@@ -173,8 +174,8 @@
     try {
       const res = (await gateway.agora.searchListings(searchQ.trim())) as Any;
       searchHits = ((res.listings ?? res.results ?? []) as Any[]).map((x) => ((x.listing ?? x) as unknown as Listing));
-    } catch {
-      searchHits = listings.filter((l) => (l.title + l.seller).toLowerCase().includes(searchQ.toLowerCase()));
+    } catch (e) {
+      agoraErr = e instanceof Error ? `SEARCH — ${e.message}` : "SEARCH unavailable";
     }
   }
 
@@ -184,13 +185,13 @@
     try {
       const res = (await gateway.agora.viewListing(l.listing_id)) as Any;
       viewLog = `view recorded — ${(res.views as number) ?? "—"} total views`;
-    } catch { viewLog = "view recorded (SIM)"; }
+    } catch (e) { viewLog = e instanceof Error ? `VIEW — ${e.message}` : "VIEW unavailable"; }
   }
 
   async function featureSelected() {
     const l = listings[selLst];
     if (!l) return;
-    try { await gateway.agora.updateListing(l.listing_id, { featured: true }); await refreshListings(); viewLog = `${l.title} → FEATURED`; } catch { viewLog = `${l.title} → FEATURED (SIM)`; }
+    try { await gateway.agora.updateListing(l.listing_id, { featured: true }); await refreshListings(); viewLog = `${l.title} → FEATURED`; } catch (e) { viewLog = e instanceof Error ? `FEATURE — ${e.message}` : "FEATURE unavailable"; }
   }
 
   async function duplicateSelected() {
@@ -200,9 +201,8 @@
       await gateway.agora.duplicateListing(l.listing_id);
       await refreshListings();
       viewLog = `duplicated ${l.listing_id}`;
-    } catch {
-      listings = [...listings, { ...l, listing_id: l.listing_id + "-COPY", title: l.title + " (copy)", orders_completed: 0 }];
-      viewLog = `duplicated (SIM)`;
+    } catch (e) {
+      viewLog = e instanceof Error ? `DUPLICATE — ${e.message}` : "DUPLICATE unavailable";
     }
   }
 
@@ -212,8 +212,8 @@
     try {
       const res = (await gateway.agora.listingHistory(l.listing_id)) as Any;
       history = (res.history ?? res.events ?? []) as Any[];
-    } catch {
-      history = [{ event: "CREATED", at: "genesis" }, { event: "PRICE_SET", at: `${l.price} ${l.unit}` }];
+    } catch (e) {
+      agoraErr = e instanceof Error ? `HISTORY — ${e.message}` : "HISTORY unavailable";
     }
   }
 
@@ -223,9 +223,8 @@
     try {
       const q = (await gateway.agora.quote(l.listing_id, { qty: ordQty })) as unknown as Quote;
       lastQuote = q;
-    } catch {
-      const total = l.price * ordQty;
-      lastQuote = { quote_id: "QTE-SIM", listing_id: l.listing_id, qty: ordQty, fee: Math.max(0.01, total * 0.0025), total, expires_at: "+15m", used: false };
+    } catch (e) {
+      agoraErr = e instanceof Error ? `QUOTE — ${e.message}` : "QUOTE unavailable";
     }
   }
 
@@ -253,8 +252,8 @@
     try {
       const res = (await gateway.agora.searchOrders(ordSearchQ.trim())) as Any;
       ordHits = ((res.orders ?? res.results ?? []) as Any[]).map((x) => ((x.order ?? x) as unknown as Order));
-    } catch {
-      ordHits = orders.filter((o) => (o.order_id + o.buyer + o.seller).toLowerCase().includes(ordSearchQ.toLowerCase()));
+    } catch (e) {
+      agoraErr = e instanceof Error ? `ORDER SEARCH — ${e.message}` : "ORDER SEARCH unavailable";
     }
   }
 
@@ -276,7 +275,7 @@
       await gateway.agora.rate(o.order_id, { rater: "operator", score: rateScore, comment: rateComment.trim() });
       rateLog = `rated ${o.order_id} ★${rateScore}`;
       await loadRatings();
-    } catch { rateLog = `rated ${o.order_id} ★${rateScore} (SIM)`; }
+    } catch (e) { rateLog = e instanceof Error ? `RATE — ${e.message}` : "RATE unavailable"; }
     rateComment = "";
   }
 
@@ -373,6 +372,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if agoraErr}<div class="ag-err mono" role="alert">{agoraErr}<button type="button" class="ag-dismiss mono" onclick={() => (agoraErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -970,4 +970,6 @@
     .module-page { padding: 20px 14px; }
     .ag-form-row { grid-template-columns: 1fr 1fr; }
   }
+  .ag-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(251,146,60,0.5); border-radius: 8px; background: rgba(251,146,60,0.08); color: #fb923c; font-size: 9px; letter-spacing: 0.08em; }
+  .ag-dismiss { font: inherit; font-size: 7px; color: #fb923c; background: transparent; border: 1px solid rgba(251,146,60,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
 </style>
