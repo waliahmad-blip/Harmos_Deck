@@ -1175,6 +1175,39 @@ class DealService:
             actor_herald_id=actor_herald_id, actor_kind=actor_kind)
         deal.state = DealState.COMPLETED
         deal.completed_at = now
+        # Stage 7b: signed transition evidence. The G43 lock is already held;
+        # sign failure rolls back the whole transition (fail closed).
+        from harmos.lib.state_transition import (
+            StateTransitionError, sign_transition, state_hash)
+        from harmos.models.bazar import BazarStateTransitionModel
+        from harmos.lib.key_class import declared_key_class
+        import time as _time
+        from harmos.lib.merkle import PQCSigner
+        try:
+            signer = PQCSigner()
+            old_hash = getattr(deal, "latest_state_hash", None) or state_hash(
+                {"deal_id": deal.deal_id, "state": "PRE_COMPLETION"})
+            new_hash = state_hash({
+                "deal_id": deal.deal_id, "state": str(deal.state),
+                "completed_at": deal.completed_at, "trigger": trigger})
+            seq = int(getattr(deal, "state_sequence", 0) or 0) + 1
+            signed = sign_transition(
+                signer, key_class=declared_key_class(), key_id=signer.fingerprint,
+                plane="bazar", object_type="deal", row_id=deal.deal_id,
+                sequence=seq, old_state_hash=old_hash,
+                new_state_hash=new_hash, issued_at=int(_time.time()))
+        except Exception as exc:
+            raise StateTransitionError(
+                f"deal completion refused: transition signing failed: {type(exc).__name__}"
+            ) from exc
+        s.add(BazarStateTransitionModel(
+            row_id=deal.deal_id, sequence=seq,
+            body_json=json.dumps(signed.body, sort_keys=True, separators=(",", ":")),
+            signature_hex=signed.signature_hex,
+            public_key_hex=signed.public_key_hex,
+            created_at=now))
+        deal.state_sequence = seq
+        deal.latest_state_hash = new_hash
 
         if deal.listing_type in (ListingType.DIGITAL, ListingType.SERVICE):
             delivery = (await s.execute(

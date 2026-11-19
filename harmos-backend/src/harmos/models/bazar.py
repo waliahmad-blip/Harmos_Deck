@@ -751,7 +751,11 @@ class BazarDealModel(Base):
     # {"courier_preference": "DHL", "notes": "…", "digital_license": "personal"}
 
     # ── State machine ───────────────────────────────────────────────────
-    state: Mapped[str] = mapped_column(String(16), default=DealState.DRAFT, index=True)
+    state: Mapped[str] = mapped_column(String(32), index=True, default="DRAFT")
+    # Stage 7b: signed transition pointer. G43 lock remains the concurrency
+    # control; this is the portable evidence chain above it.
+    state_sequence: Mapped[int] = mapped_column(Integer, default=0)
+    latest_state_hash: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     # ── Chain head (fast integrity check without full walk) ─────────────
     chain_head: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
@@ -827,6 +831,20 @@ class BazarDealModel(Base):
             "completed_at": self.completed_at,
             "created_at": self.created_at,
         }
+
+
+class BazarStateTransitionModel(Base):
+    """Append-only ML-DSA-87 signed state transition for a bazar deal."""
+
+    __tablename__ = "bazar_state_transitions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    row_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    body_json: Mapped[str] = mapped_column(Text, nullable=False)
+    signature_hex: Mapped[str] = mapped_column(String(9254), nullable=False)
+    public_key_hex: Mapped[str] = mapped_column(String(5184), nullable=False)
+    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
 
 
 class BazarDealEventModel(Base):

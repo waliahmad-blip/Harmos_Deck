@@ -147,6 +147,17 @@ Bundle expiry: re-issue before day 30 with scripts/issue_revocation_bundle.py
 --sequence N+1 --previous <old bundle>, or the gateway refuses to start/verify.
 Startup logs days-until-expiry and warns at <=7 days.
 
+## 7b. G43 — Atomic state transitions
+
+Every value/security state change (custody, bazar deals/listings, moderation,
+identity session revocation) is serialized with PostgreSQL SELECT ... FOR UPDATE
+row locks and atomic UPDATE ... WHERE compare-and-swap guards; conflicting
+transitions fail closed. This is a concurrency-integrity guarantee under a
+trusted-database assumption. It is NOT a cryptographic evidence claim and
+carries no post-quantum label. Post-quantum evidence (ML-DSA-87, FIPS 204)
+attaches to signed transition records where implemented (bazar deal state;
+custody via its v2 signed chain), verifiable from public fields alone.
+
 ## 8. Governance
 
 Founder approval before every stage transition, deletion, dependency change, destructive
