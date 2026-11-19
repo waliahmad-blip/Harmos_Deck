@@ -14,57 +14,38 @@
   const C = "#00e5ff";
 
   let ready = $state(false);
-  function fakeHash(s: string): string {
-    let h = 0x811c9dc5;
-    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
-    let out = h.toString(16).padStart(8, "0");
-    for (let r = 0; r < 3; r++) {
-      let h2 = 0x811c9dc5;
-      for (let i = 0; i < out.length; i++) { h2 ^= out.charCodeAt(i) + r * 31; h2 = Math.imul(h2, 0x01000193) >>> 0; }
-      out += h2.toString(16).padStart(8, "0");
-    }
-    return out;
+  let actionError = $state("");
+  function refuse(e: unknown, label: string): void {
+    actionError = e instanceof Error ? `${label} — ${e.message}` : `${label} — unavailable on this gateway`;
   }
 
   // ── 01/02 · attestation quote + verify ─────────────────────────
-  let att = $state({ quote: fakeHash("quote").slice(0, 64), pcrSummary: "PCR[0..23] bound", ts: "T+00:00:11", epoch: 41 });
+  let att = $state({ quote: "", pcrSummary: "PCR[0..23] bound", ts: "—", epoch: 0 });
   let attSrc = $state<Src>("SIM");
   let attVerifyState = $state<"IDLE" | "RUNNING" | "TRUSTED" | "FAILED">("IDLE");
   const CERT_CHAIN = ["HARMOS Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Enclave Signing Key · SEV-SNP"];
-  function verifyAttestation() {
+  async function verifyAttestation() {
     if (attVerifyState === "RUNNING") return;
-    attVerifyState = "RUNNING";
-    timers2.push(setTimeout(() => (attVerifyState = "TRUSTED"), 1400));
+    attVerifyState = "RUNNING"; actionError = "";
+    try {
+      const res = await gateway.citadel.attestationVerify({ quote: att.quote }) as Any;
+      attVerifyState = res.verified === true ? "TRUSTED" : "FAILED";
+    } catch (e) { attVerifyState = "FAILED"; refuse(e, "ATTESTATION VERIFY"); }
   }
 
   // ── 03/04 · PCR registers + detail ─────────────────────────────
   interface Pcr { idx: number; value: string; events: number; algo: string }
-  function seedPcrs(): Pcr[] {
-    return Array.from({ length: 24 }, (_, i) => ({
-      idx: i, value: fakeHash("pcr" + i).slice(0, 16), events: (i * 7) % 23,
-      algo: i < 8 ? "SHA2-384" : i < 16 ? "SHA2-256" : "SM3-256",
-    }));
-  }
-  let pcrs = $state<Pcr[]>(seedPcrs());
+  let pcrs = $state<Pcr[]>([]);
   let pcrSrc = $state<Src>("SIM");
   let selPcr = $state(0);
   let pcrDetail = $derived({
-    value: fakeHash("pcr" + selPcr + "full").slice(0, 48), algo: pcrs[selPcr]?.algo ?? "SHA2-384",
-    events: Array.from({ length: Math.min(5, pcrs[selPcr]?.events ?? 3) }, (_, i) => ({
-      type: ["BOOT MEASURE", "POLICY LOAD", "KEY EPOCH", "FIRMWARE", "CONFIG"][i % 5],
-      meas: fakeHash("ev" + selPcr + i).slice(0, 12), ts: `T-${(i + 1) * 14}m`,
-    })),
+    value: pcrs[selPcr]?.value ?? "", algo: pcrs[selPcr]?.algo ?? "SHA2-384",
+    events: [] as { type: string; meas: string; ts: string }[],
     replay: true,
   });
 
   // ── 05 · PCR event log timeline ────────────────────────────────
-  let pcrTimeline = $state<{ type: string; meas: string; ts: string; pcr: number }[]>([
-    { type: "BOOT MEASURE", meas: fakeHash("t1").slice(0, 12), ts: "T+00:00:02", pcr: 0 },
-    { type: "POLICY LOAD", meas: fakeHash("t2").slice(0, 12), ts: "T+00:00:04", pcr: 4 },
-    { type: "KEY EPOCH", meas: fakeHash("t3").slice(0, 12), ts: "T+00:00:09", pcr: 7 },
-    { type: "FIRMWARE", meas: fakeHash("t4").slice(0, 12), ts: "T+00:31:12", pcr: 2 },
-    { type: "CONFIG", meas: fakeHash("t5").slice(0, 12), ts: "T+01:02:44", pcr: 12 },
-  ]);
+  let pcrTimeline = $state<{ type: string; meas: string; ts: string; pcr: number }[]>([]);
 
   // ── 06/07/08 · PCR ops: replay verify · extend · reset ─────────
   let replayState = $state<"IDLE" | "RUNNING" | "MATCH" | "TAMPER">("IDLE");
@@ -72,34 +53,46 @@
   let extendState = $state<"IDLE" | "DONE">("IDLE");
   let resetAuth = $state("");
   let resetState = $state<"IDLE" | "DENIED" | "QUEUED">("IDLE");
-  function runReplay() {
+  async function runReplay() {
     if (replayState === "RUNNING") return;
-    replayState = "RUNNING";
-    timers2.push(setTimeout(() => (replayState = "MATCH"), 1100));
+    replayState = "RUNNING"; actionError = "";
+    try {
+      const res = await gateway.citadel.pcrReplayVerify({ pcr: selPcr }) as Any;
+      replayState = res.valid === true || res.match === true ? "MATCH" : "TAMPER";
+    } catch (e) { replayState = "TAMPER"; refuse(e, "PCR REPLAY"); }
   }
-  function runExtend() {
+  async function runExtend() {
     if (!extendVal.trim()) return;
-    pcrs = pcrs.map((p, i) => i === selPcr ? { ...p, value: fakeHash(p.value + extendVal).slice(0, 16), events: p.events + 1 } : p);
-    extendState = "DONE";
-    timers2.push(setTimeout(() => (extendState = "IDLE"), 1800));
+    actionError = "";
+    try {
+      await gateway.citadel.extendPcr({ pcr: selPcr, data: extendVal });
+      const d = await gateway.citadel.pcr() as Any;
+      const rows = keyedRows<Pcr>((d as { registers?: Pcr[] }).registers, "idx");
+      if (rows) pcrs = rows;
+      extendState = "DONE";
+      timers2.push(setTimeout(() => (extendState = "IDLE"), 1800));
+    } catch (e) { refuse(e, "PCR EXTEND"); }
   }
-  function runReset() {
+  async function runReset() {
     if (resetAuth.trim().length < 6) { resetState = "DENIED"; return; }
-    resetState = "QUEUED";
+    actionError = "";
+    try { await gateway.citadel.resetPcr({ pcr: selPcr, auth: resetAuth }); resetState = "QUEUED"; }
+    catch (e) { resetState = "DENIED"; refuse(e, "PCR RESET"); }
   }
 
   // ── 09 · key rotation ──────────────────────────────────────────
   let epoch = $state(41);
   let rotateState = $state<"IDLE" | "ROTATING" | "DONE">("IDLE");
   let rotateLog = $state<string[]>([]);
-  function rotateKeys() {
+  async function rotateKeys() {
     if (rotateState === "ROTATING") return;
-    rotateState = "ROTATING"; rotateLog = [];
-    const steps = [`epoch ${epoch} marked for retirement`, "new ML-DSA-87 keypair generated in-enclave", "old epoch added to denylist", "fleet notified · 25/25 acks", "rotation sealed to Chronicle"];
-    steps.forEach((s2, i) => timers2.push(setTimeout(() => {
-      rotateLog = [...rotateLog, s2];
-      if (i === steps.length - 1) { epoch += 1; rotateState = "DONE"; }
-    }, 500 * (i + 1))));
+    rotateState = "ROTATING"; rotateLog = []; actionError = "";
+    try {
+      const res = await gateway.citadel.rotateKeys() as Any;
+      rotateLog = Array.isArray(res.log) ? (res.log as string[]) : ["rotation sealed"];
+      if (typeof res.epoch === "number") epoch = res.epoch;
+      rotateState = "DONE";
+    } catch (e) { rotateState = "IDLE"; refuse(e, "KEY ROTATION"); }
   }
 
   // ── 10/11 · PQC sign + verify ──────────────────────────────────
@@ -108,33 +101,43 @@
   let signState = $state<"IDLE" | "SIGNING">("IDLE");
   let verifySigIn = $state("");
   let verifySigResult = $state<"IDLE" | "VALID" | "INVALID">("IDLE");
-  function pqcSign() {
+  async function pqcSign() {
     if (!signPayload.trim() || signState === "SIGNING") return;
-    signState = "SIGNING";
-    timers2.push(setTimeout(() => {
-      sigOut = { sig: fakeHash("sig" + signPayload).slice(0, 56), pk: fakeHash("pk" + epoch).slice(0, 40), vh: fakeHash(signPayload).slice(0, 24) };
+    signState = "SIGNING"; actionError = "";
+    try {
+      const res = await gateway.citadel.pqcSign({ payload: signPayload }) as Any;
+      sigOut = { sig: String(res.signature ?? res.sig ?? ""), pk: String(res.public_key ?? res.pk ?? ""), vh: String(res.verdict_hash ?? res.vh ?? "") };
       signState = "IDLE";
-    }, 900));
+    } catch (e) { signState = "IDLE"; sigOut = null; refuse(e, "PQC SIGN"); }
   }
-  function pqcVerify() {
+  async function pqcVerify() {
     if (!verifySigIn.trim()) return;
-    verifySigResult = "IDLE";
-    timers2.push(setTimeout(() => {
-      verifySigResult = sigOut && verifySigIn.trim() === sigOut.sig ? "VALID" : (verifySigIn.trim().length > 30 ? "INVALID" : "INVALID");
-    }, 700));
+    verifySigResult = "IDLE"; actionError = "";
+    try {
+      const res = await gateway.citadel.pqcVerify({ signature: verifySigIn, payload: signPayload, public_key: sigOut?.pk ?? "" }) as Any;
+      verifySigResult = res.valid === true ? "VALID" : "INVALID";
+    } catch (e) { verifySigResult = "INVALID"; refuse(e, "PQC VERIFY"); }
   }
 
   // ── 12/13 · KEM ────────────────────────────────────────────────
   let kemPeer = $state("did:harmos:mach-7f2");
   let kemOut = $state<{ ct: string; ss: string } | null>(null);
   let kemDecap = $state<{ ok: boolean; ss: string } | null>(null);
-  function kemEncap() {
-    kemOut = { ct: fakeHash("ct" + kemPeer + Date.now()).slice(0, 48), ss: fakeHash("ss" + kemPeer).slice(0, 32) };
-    kemDecap = null;
+  async function kemEncap() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.kemEncapsulate({ peer: kemPeer }) as Any;
+      kemOut = { ct: String(res.ciphertext ?? res.ct ?? ""), ss: String(res.shared_secret ?? res.ss ?? "") };
+      kemDecap = null;
+    } catch (e) { kemOut = null; refuse(e, "KEM ENCAPSULATE"); }
   }
-  function kemDecapRun() {
+  async function kemDecapRun() {
     if (!kemOut) return;
-    timers2.push(setTimeout(() => (kemDecap = { ok: true, ss: kemOut!.ss }), 800));
+    actionError = "";
+    try {
+      const res = await gateway.citadel.kemDecapsulate({ ciphertext: kemOut.ct }) as Any;
+      kemDecap = { ok: res.ok === true || typeof res.shared_secret === "string", ss: String(res.shared_secret ?? "") };
+    } catch (e) { kemDecap = { ok: false, ss: "" }; refuse(e, "KEM DECAPSULATE"); }
   }
 
   // ── 14/15/16/17 · seal ops ─────────────────────────────────────
@@ -144,113 +147,109 @@
   let sealOut = $state<{ blob: string; binding: string } | null>(null);
   let unsealOut = $state<{ text: string; compliant: boolean } | null>(null);
   let validateOut = $state<{ valid: boolean; detail: string } | null>(null);
-  let policies = $state<{ name: string; rules: number; bindings: number; expiry: string }[]>([
-    { name: "POL-ESCB-01", rules: 7, bindings: 142, expiry: "T+30d" },
-    { name: "POL-KEYS-00", rules: 12, bindings: 8, expiry: "permanent" },
-    { name: "POL-PUF-03", rules: 5, bindings: 61, expiry: "T+90d" },
-    { name: "POL-ZERO-9", rules: 3, bindings: 1, expiry: "armed" },
-  ]);
-  function runSealOp() {
-    if (sealMode === "seal") sealOut = { blob: fakeHash("blob" + sealText).slice(0, 44), binding: sealPolicy };
-    else if (sealMode === "unseal") unsealOut = { text: sealText ? "[decrypted] " + sealText.slice(0, 48) : "—", compliant: true };
-    else validateOut = { valid: true, detail: "envelope intact · binding POL-ESCB-01 · epoch " + epoch };
+  let policies = $state<{ name: string; rules: number; bindings: number; expiry: string }[]>([]);
+  async function runSealOp() {
+    actionError = "";
+    try {
+      if (sealMode === "seal") {
+        const res = await gateway.citadel.seal({ data: sealText, policy: sealPolicy }) as Any;
+        sealOut = { blob: String(res.blob ?? res.sealed ?? ""), binding: sealPolicy };
+      } else if (sealMode === "unseal") {
+        const res = await gateway.citadel.unseal({ blob: sealText, policy: sealPolicy }) as Any;
+        unsealOut = { text: String(res.text ?? res.data ?? ""), compliant: res.compliant === true };
+      } else {
+        const res = await gateway.citadel.sealValidate({ blob: sealText, policy: sealPolicy }) as Any;
+        validateOut = { valid: res.valid === true, detail: String(res.detail ?? "") };
+      }
+    } catch (e) { refuse(e, "SEAL OP"); }
   }
 
   // ── 18/19 · PUF challenge + verify ─────────────────────────────
-  let pufNonce = $state(fakeHash("nonce").slice(0, 24));
+  let pufNonce = $state("");
+  let pufFingerprint = $state("");
+  let pufCal = $state<{ temp_drift?: number; noise_floor?: number; stability?: number } | null>(null);
   let pufResp = $state(0.5);
   let pufResult = $state<{ score: number; decode: string; conf: number } | null>(null);
   let pufT = $state(0.4);
-  function pufChallengeRun() {
-    pufNonce = fakeHash("nonce" + Date.now()).slice(0, 24);
-    pufResult = null;
-    let t = 0;
-    const iv = setInterval(() => { t += 0.34; pufT = t; if (t >= 0.9) clearInterval(iv); }, 60);
-    timers2.push(iv as unknown as ReturnType<typeof setTimeout>);
+  async function pufChallengeRun() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.pufChallenge() as Any;
+      pufNonce = String(res.nonce ?? "");
+      pufResult = null;
+    } catch (e) { refuse(e, "PUF CHALLENGE"); }
   }
-  function pufVerifyRun() {
-    const score = Math.round((1 - Math.abs(pufResp - 0.62) * 2) * 100) / 100;
-    pufResult = { score: Math.max(0.12, score), decode: score > 0.85 ? "HARD MATCH" : score > 0.5 ? "FUZZY ACCEPT" : "REJECT", conf: Math.max(0.2, score) };
+  async function pufVerifyRun() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.pufVerify({ nonce: pufNonce, response: pufResp }) as Any;
+      const score = Number(res.score ?? 0);
+      pufResult = { score, decode: String(res.decode ?? (res.valid === true ? "HARD MATCH" : "REJECT")), conf: Number(res.conf ?? score) };
+    } catch (e) { pufResult = null; refuse(e, "PUF VERIFY"); }
   }
 
   // ── 22/25 · entropy health + raw entropy ───────────────────────
-  let nistTests = $state<{ name: string; pass: boolean; val: string }[]>([
-    { name: "min-entropy (H_original)", pass: true, val: "7.98 bits/byte" },
-    { name: "compression estimate", pass: true, val: "7.94 bits/byte" },
-    { name: "Markov model", pass: true, val: "7.91 bits/byte" },
-    { name: "FFT test", pass: true, val: "p=0.73" },
-    { name: "runs test", pass: true, val: "p=0.61" },
-    { name: "restart consistency", pass: false, val: "1 of 512 restarts skewed" },
-  ]);
-  let rawEntropy = $state<string>(fakeHash("ent").repeat(3).slice(0, 128));
-  let entRate = $state(512);
+  let nistTests = $state<{ name: string; pass: boolean; val: string }[]>([]);
+  let rawEntropy = $state<string>("");
+  let entRate = $state(0);
 
   // ── 23/24 · DRBG ───────────────────────────────────────────────
-  let drbg = $state({ instantiated: true, reseedCount: 1204, predictionResistance: true, nextReseed: 42 });
+  let drbg = $state({ instantiated: false, reseedCount: 0, predictionResistance: false, nextReseed: 0 });
   let drbgMsg = $state("");
-  function drbgReseedRun() {
-    drbg = { ...drbg, reseedCount: drbg.reseedCount + 1, nextReseed: 300 };
-    drbgMsg = "reseeded from raw entropy pool · 256 bytes injected";
-    timers2.push(setTimeout(() => (drbgMsg = ""), 2500));
+  async function drbgReseedRun() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.drbgReseed({}) as Any;
+      const s2 = await gateway.citadel.drbgStatus() as Any;
+      drbg = { ...drbg, ...(s2 as Partial<typeof drbg>) };
+      drbgMsg = String(res.message ?? "reseeded");
+      timers2.push(setTimeout(() => (drbgMsg = ""), 2500));
+    } catch (e) { refuse(e, "DRBG RESEED"); }
   }
 
   // ── 26/27 · zeroize ────────────────────────────────────────────
   let zeroizeArmed = $state(false);
   let zeroizeCount = $state(5);
   let zeroizeState = $state<"IDLE" | "COUNTDOWN" | "WIPED">("IDLE");
-  let zeroizeStatus = $state({ last: "T-6d 04:00 (drill)", reason: "scheduled drill", verifyHash: fakeHash("wz").slice(0, 24), next: "T+1d 04:00" });
-  function tripZeroize() {
+  let zeroizeStatus = $state({ last: "—", reason: "—", verifyHash: "", next: "—" });
+  async function tripZeroize() {
     if (!zeroizeArmed || zeroizeState === "COUNTDOWN") return;
-    zeroizeState = "COUNTDOWN"; zeroizeCount = 5;
-    const iv = setInterval(() => {
-      zeroizeCount -= 1;
-      if (zeroizeCount <= 0) { clearInterval(iv); zeroizeState = "WIPED"; }
-    }, 800);
-    timers2.push(iv as unknown as ReturnType<typeof setTimeout>);
+    actionError = "";
+    try {
+      const res = await gateway.citadel.zeroize({ confirm: true }) as Any;
+      zeroizeState = res.wiped === true ? "WIPED" : "COUNTDOWN";
+    } catch (e) { refuse(e, "ZEROIZE"); }
   }
 
   // ── 28/29 · diagnostics + GF256 ────────────────────────────────
-  let diag = $state<{ component: string; status: "OK" | "WARN" | "FAIL"; detail: string; rec: string }[]>([
-    { component: "TPM bridge", status: "OK", detail: "7.2ms avg · 0 stalls", rec: "—" },
-    { component: "PCR bank", status: "OK", detail: "24/24 slots healthy", rec: "—" },
-    { component: "entropy pool", status: "WARN", detail: "1/512 restart skew", rec: "extend warmup to 64 restarts" },
-    { component: "DRBG", status: "OK", detail: "reseed counter 1204 < 2^24", rec: "—" },
-    { component: "key ceremony", status: "OK", detail: "epoch 41 active", rec: "rotate in 14d" },
-    { component: "GF256 codec", status: "OK", detail: " Reed-Solomon round-trip clean", rec: "—" },
-  ]);
-  let gf256 = $state({ mult: "1.8 GB/s", inv: "940 MB/s", rsRoundTrip: "PASS", correction: "12 symbols / 255" });
+  let diag = $state<{ component: string; status: "OK" | "WARN" | "FAIL"; detail: string; rec: string }[]>([]);
+  let gf256 = $state({ mult: "—", inv: "—", rsRoundTrip: "—", correction: "—" });
 
   // ── 30 · reed-solomon ──────────────────────────────────────────
   let rsData = $state("harmos sovereign payload 0x42");
   let rsOut = $state<{ encoded: string; parity: number; corrected: string } | null>(null);
-  function rsEncode() {
-    rsOut = { encoded: fakeHash("rs" + rsData).slice(0, 40), parity: 12, corrected: rsData + " ✓" };
+  async function rsEncode() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.reedSolomon({ data: rsData }) as Any;
+      rsOut = { encoded: String(res.encoded ?? ""), parity: Number(res.parity ?? 0), corrected: String(res.corrected ?? "") };
+    } catch (e) { rsOut = null; refuse(e, "REED-SOLOMON"); }
   }
 
   // ── 31/32 · PCR snapshot + composite ───────────────────────────
   let snapshot = $state<{ hash: string; ts: string } | null>(null);
-  function takeSnapshot() {
-    snapshot = { hash: fakeHash("snap" + pcrs.map((p) => p.value).join("")).slice(0, 48), ts: "T+now" };
+  async function takeSnapshot() {
+    actionError = "";
+    try {
+      const res = await gateway.citadel.pcrSnapshot({}) as Any;
+      snapshot = { hash: String(res.hash ?? res.snapshot_hash ?? ""), ts: String(res.ts ?? new Date().toISOString()) };
+    } catch (e) { snapshot = null; refuse(e, "PCR SNAPSHOT"); }
   }
-  let composite = $derived(fakeHash("comp" + pcrs.slice(0, 8).map((p) => p.value).join("")).slice(0, 40));
+  let composite = $derived(pcrs.slice(0, 8).map((p) => p.value).join("").slice(0, 40));
 
   // ── 33/34 · audit + subsystems ─────────────────────────────────
-  let audit = $state<{ action: string; actor: string; ts: string; result: string; hash: string }[]>([
-    { action: "attestation verify", actor: "operator-7", ts: "T+00:00:14", result: "TRUSTED", hash: fakeHash("a1").slice(0, 12) },
-    { action: "PCR extend", actor: "genesis-sbx4", ts: "T+00:04:41", result: "OK", hash: fakeHash("a2").slice(0, 12) },
-    { action: "key rotation", actor: "system", ts: "T-13d 02:00", result: "epoch 41", hash: fakeHash("a3").slice(0, 12) },
-    { action: "seal", actor: "synod", ts: "T+01:12:44", result: "POL-ESCB-01", hash: fakeHash("a4").slice(0, 12) },
-    { action: "puf verify", actor: "stamp-dub", ts: "T+02:31:07", result: "0.97 match", hash: fakeHash("a5").slice(0, 12) },
-    { action: "egress block", actor: "oracle", ts: "T+03:08:52", result: "denied T3 field", hash: fakeHash("a6").slice(0, 12) },
-  ]);
-  let citSubsys = $state<{ name: string; version: string; status: "OK" | "WARN"; errs: number; checked: string }[]>([
-    { name: "tpm-bridge", version: "1.4.2", status: "OK", errs: 0, checked: "2s ago" },
-    { name: "pcr-bank", version: "2.0.0", status: "OK", errs: 0, checked: "2s ago" },
-    { name: "key-ceremony", version: "3.1.0", status: "OK", errs: 0, checked: "1m ago" },
-    { name: "puf-engine", version: "0.9.8", status: "OK", errs: 0, checked: "5s ago" },
-    { name: "entropy-daemon", version: "1.1.3", status: "WARN", errs: 1, checked: "9s ago" },
-    { name: "seal-unseal", version: "2.2.1", status: "OK", errs: 0, checked: "3s ago" },
-  ]);
+  let audit = $state<{ action: string; actor: string; ts: string; result: string; hash: string }[]>([]);
+  let citSubsys = $state<{ name: string; version: string; status: "OK" | "WARN"; errs: number; checked: string }[]>([]);
 
   // ── gateway wiring + live layer ────────────────────────────────
   let timers: ReturnType<typeof setInterval>[] = [];
@@ -264,6 +263,8 @@
     void tryLoad(gateway.citadel.attestation, (d) => { const a = d as Partial<typeof att>; if (typeof a.quote === "string") att = { ...att, ...a }; }, (s) => (attSrc = s));
     void tryLoad(gateway.citadel.pcr, (d) => { const p = (d as { registers?: Pcr[] }).registers; { const rows = keyedRows<Pcr>(p, "idx"); if (rows) pcrs = rows; } }, (s) => (pcrSrc = s));
     void tryLoad(gateway.citadel.pufChallenge, (d) => { const n = (d as { nonce?: string }).nonce; if (typeof n === "string") pufNonce = n; }, () => {});
+    void tryLoad(gateway.citadel.pufFingerprint, (d) => { const f = (d as { fingerprint?: string }).fingerprint; if (typeof f === "string") pufFingerprint = f; }, () => {});
+    void tryLoad(gateway.citadel.pufCalibration, (d) => { pufCal = d as { temp_drift?: number; noise_floor?: number; stability?: number }; }, () => {});
     void tryLoad(gateway.citadel.entropy, (d) => { const e = (d as { bytes?: string }).bytes; if (typeof e === "string") rawEntropy = e; }, () => {});
     void tryLoad(gateway.citadel.entropyHealth, (d) => { const t = (d as { tests?: typeof nistTests }).tests; { const rows = keyedRows<typeof nistTests[number]>(t, "name"); if (rows) nistTests = rows; } }, () => {});
     void tryLoad(gateway.citadel.drbgStatus, (d) => { const s2 = d as Partial<typeof drbg>; if (typeof s2.reseedCount === "number") drbg = { ...drbg, ...s2 }; }, () => {});
@@ -275,10 +276,11 @@
     }
 
     timers.push(setInterval(() => {
-      rawEntropy = fakeHash("ent" + Date.now()).repeat(3).slice(0, 128);
-      entRate = 480 + Math.floor(Math.random() * 80);
-      drbg = { ...drbg, nextReseed: Math.max(0, drbg.nextReseed - 2) };
-    }, 2000));
+      void gateway.citadel.entropy().then((d) => {
+        const e = (d as { bytes?: string }).bytes;
+        if (typeof e === "string") rawEntropy = e;
+      }).catch(() => {});
+    }, 5000));
   });
 
   onDestroy(() => {
@@ -539,12 +541,12 @@
       <!-- 20/21 · PUF FINGERPRINT + CALIBRATION -->
       <section class="cit-panel rail-panel">
         <div class="sp-head"><div><div class="m-section-title mono">20 · PUF FINGERPRINT · 21 · CALIBRATION</div></div></div>
-        <div class="fp-hash mono">fp {fakeHash("fp").slice(0, 40)}</div>
-        <div class="fp-meta mono">enrolled T-214d · {1842 + Math.floor(pufResp * 100)} challenges served</div>
+        <div class="fp-hash mono">fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "—"}</div>
+        <div class="fp-meta mono">PUF identity · challenge-response binding</div>
         <div class="cal-bars mono">
-          <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:22%"></div></div><b>0.22%</b></div>
-          <div class="cal-row"><span>NOISE FLOOR</span><div class="cal-track"><div class="cal-fill" style="width:14%"></div></div><b>1.4%</b></div>
-          <div class="cal-row"><span>STABILITY</span><div class="cal-track"><div class="cal-fill good" style="width:96%"></div></div><b>0.96</b></div>
+          <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.temp_drift ?? 0)) * 100)}%"></div></div><b>{pufCal?.temp_drift ?? "—"}</b></div>
+          <div class="cal-row"><span>NOISE FLOOR</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.noise_floor ?? 0)) * 100)}%"></div></div><b>{pufCal?.noise_floor ?? "—"}</b></div>
+          <div class="cal-row"><span>STABILITY</span><div class="cal-track"><div class="cal-fill good" style="width:{Math.min(100, Math.abs(Number(pufCal?.stability ?? 0)) * 100)}%"></div></div><b>{pufCal?.stability ?? "—"}</b></div>
         </div>
       </section>
 

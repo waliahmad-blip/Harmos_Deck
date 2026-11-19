@@ -145,7 +145,7 @@
 
 <div class="wc-overlay">
   <button class="wc-backdrop" type="button" aria-label="Close co-sign dialog" onclick={onclose}></button>
-  <section class="wc-card" role="dialog" aria-modal="true" aria-label="Co-sign withdrawal">
+  <div class="wc-card" role="dialog" aria-modal="true" aria-label="Co-sign withdrawal">
     <header class="wc-head">
       <div>
         <span class="wc-kicker mono">FOUR-EYES · ML-DSA-87 · FIPS 204</span>
@@ -225,7 +225,7 @@
         </button>
       {/if}
     {/if}
-  </section>
+  </div>
 </div>
 
 <style>
