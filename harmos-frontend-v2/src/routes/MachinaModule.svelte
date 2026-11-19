@@ -1,4 +1,5 @@
 <script lang="ts">
+  import DidKey from "../components/DidKey.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // MACHINA — AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
   // 22 spec'd sections, endpoints wired 1:1 to gateway.machina.*
@@ -38,7 +39,7 @@
   let netSrc = $state<Src>("SIM");
 
   // ── 01 · passport registry ─────────────────────────────────────
-  interface Passport { did: string; name: string; status: "ACTIVE" | "SUSPENDED" | "REVOKED"; certs: number; rep: number; caps: string[]; created: string }
+  interface Passport { did: string; name: string; status: "ACTIVE" | "SUSPENDED" | "REVOKED"; certs: number; rep: number; caps: string[]; created: string; public_key_jwk?: { kty: string; alg: string; pub: string } | null }
   let passports = $state<Passport[]>([
     { did: "did:harmos:agent:7f3a", name: "atlas-router", status: "ACTIVE", certs: 4, rep: 97, caps: ["route", "settle", "attest"], created: "2026-03-11" },
     { did: "did:harmos:agent:b21c", name: "sentry-watch", status: "ACTIVE", certs: 3, rep: 91, caps: ["monitor", "alert"], created: "2026-04-02" },
@@ -404,7 +405,7 @@
             {@const p = passports[selPass]}
             <div class="pass-detail">
               <div class="pd-head"><span class="pd-name mono">{p.name}</span><span class="mono pd-did">{p.did}</span></div>
-              <div class="pd-row mono"><span>PUBKEY</span><b>{fakeHash(p.did).slice(0, 32)}…</b></div>
+              <DidKey jwk={p.public_key_jwk ?? null} />
               <div class="pd-row mono"><span>CREATED</span><b>{p.created}</b></div>
               <div class="pd-row mono"><span>CERTS</span><b>{p.certs}</b></div>
               <div class="pd-caps">{#each p.caps as c (c)}<span class="cap-chip mono">{c}</span>{/each}</div>

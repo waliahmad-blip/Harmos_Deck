@@ -87,6 +87,7 @@
 // Set VITE_API_URL to call the gateway directly instead.
 
 import { HarmosApiError, findRetryAfterS, hasContentCorrupt } from "./apiError.js";
+import { isMldsaPublicKeyHex } from "./mldsaKey.js";
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
 
@@ -733,7 +734,12 @@ export const gateway = {
   machina: {
     slaVerifyBreach: (b: Any = {}) => api.request<Any>("/v1/machina/sla/verify-breach", { method: "POST", body: JSON.stringify(b) }),
     sla: (sla_id: string) => api.request<Any>(`/v1/machina/sla/${sla_id}`),
-    registerPassport: (b: Any) => api.request<never>("/v1/machina/passports/register", { method: "POST", body: JSON.stringify(b) }),
+    registerPassport: (b: Any) => {
+      if (!isMldsaPublicKeyHex((b as Any).public_key_hex)) {
+        throw new Error("public_key_hex must be exactly 5184 lowercase hex (ML-DSA-87, FIPS 204)");
+      }
+      return api.request<never>("/v1/machina/passports/register", { method: "POST", body: JSON.stringify(b) });
+    },
     passport: (did: string) => api.request<Any>(`/v1/machina/passports/${did}`),
     closeChannel: (id: string, b: Any) => api.request<never>(`/v1/machina/channels/${id}/close`, { method: "POST", body: JSON.stringify(b) }),
     transferChannel: (id: string, b: Any) => api.request<never>(`/v1/machina/channels/${id}/transfer`, { method: "POST", body: JSON.stringify(b) }),
