@@ -107,7 +107,7 @@
     {
       "rule": "simulated",
       "path": "src/routes/CustodianModule.svelte",
-      "count": 6,
+      "count": 5,
       "reason": "Banned launch-voice scaffolding word; replace with honest live/offline wording",
       "wave": "B-launch-voice"
     },
@@ -135,7 +135,7 @@
   ],
   "totals": {
     "falcon": 0,
-    "simulated": 20,
+    "simulated": 19,
     "anchored_positive": 0,
     "random_hex": 4,
     "hex_generator": 0,

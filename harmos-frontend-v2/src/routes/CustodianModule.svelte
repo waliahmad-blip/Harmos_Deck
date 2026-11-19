@@ -25,36 +25,23 @@
   interface LedgerEntry { entry_id: string; wallet_id: string; ts: string; kind: string; amount: number; balance_after: number; note: string }
 
   // ── stats strip ──────────────────────────────────────────────────
-  let stats = $state({ wallets: 3, total_balance: 1284.5, total_held: 212.0, active_holds: 2, settlements_queued: 1, settlements_executed: 14, payouts_scheduled: 1, custody_mode: "SIMULATED" });
+  let stats = $state({ wallets: 0, total_balance: 0, total_held: 0, active_holds: 0, settlements_queued: 0, settlements_executed: 0, payouts_scheduled: 0, custody_mode: "—" });
+  let actionError = $state("");
   let statsSrc = $state<Src>("SIM");
 
   // ── wallets ──────────────────────────────────────────────────────
-  let wallets = $state<Wallet[]>([
-    { wallet_id: "WAL-7F3A11B2C9E4", owner: "atlas-router", label: "Ops Treasury", currency: "HCR", balance: 842.5, held: 120.0, available: 722.5, status: "ACTIVE" },
-    { wallet_id: "WAL-B21C04D8A177", owner: "forge-builder", label: "Build Payouts", currency: "HCR", balance: 305.0, held: 92.0, available: 213.0, status: "ACTIVE" },
-    { wallet_id: "WAL-9D04E5F2C301", owner: "oracle-feed", label: "Feed Reserve", currency: "HCR", balance: 137.0, held: 0.0, available: 137.0, status: "ACTIVE" },
-  ]);
+  let wallets = $state<Wallet[]>([]);
   let walSrc = $state<Src>("SIM");
   let selWal = $state(0);
 
   // ── holds / settlements / ledger ─────────────────────────────────
-  let holds = $state<Hold[]>([
-    { hold_id: "HLD-1A2B3C4D5E01", wallet_id: "WAL-7F3A11B2C9E4", amount: 120.0, reason: "AGORA order ORD-881 escrow", status: "ACTIVE" },
-    { hold_id: "HLD-1A2B3C4D5E02", wallet_id: "WAL-B21C04D8A177", amount: 92.0, reason: "SLA penalty reserve", status: "ACTIVE" },
-  ]);
+  let holds = $state<Hold[]>([]);
   let holdsSrc = $state<Src>("SIM");
 
-  let settlements = $state<Settlement[]>([
-    { batch_id: "SET-C4D5E6F70819", from_wallet: "WAL-7F3A11B2C9E4", to_wallet: "WAL-B21C04D8A177", amount: 50.0, fee: 0.125, status: "QUEUED", reference: "ORD-880" },
-    { batch_id: "SET-A0B1C2D3E4F5", from_wallet: "WAL-9D04E5F2C301", to_wallet: "WAL-7F3A11B2C9E4", amount: 75.0, fee: 0.1875, status: "EXECUTED", reference: "ORD-872" },
-  ]);
+  let settlements = $state<Settlement[]>([]);
   let setSrc = $state<Src>("SIM");
 
-  let ledger = $state<LedgerEntry[]>([
-    { entry_id: "LED-0001", wallet_id: "WAL-B21C…", ts: "14:02:11", kind: "SETTLE_IN", amount: 75.0, balance_after: 305.0, note: "← Feed Reserve" },
-    { entry_id: "LED-0002", wallet_id: "WAL-7F3A…", ts: "13:58:03", kind: "HOLD", amount: 120.0, balance_after: 842.5, note: "AGORA order ORD-881 escrow" },
-    { entry_id: "LED-0003", wallet_id: "WAL-7F3A…", ts: "13:41:47", kind: "FUND", amount: 500.0, balance_after: 842.5, note: "Treasury funding" },
-  ]);
+  let ledger = $state<LedgerEntry[]>([]);
   let ledSrc = $state<Src>("SIM");
 
   // ── forms ────────────────────────────────────────────────────────
@@ -87,8 +74,8 @@
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
       if (rows.length) settlements = rows;
-    } catch {
-      settlements = settlements.map((x) => (x.batch_id === id ? { ...x, status: "EXECUTED" } : x));
+    } catch (e) {
+      actionError = e instanceof Error ? `SETTLEMENT REFUSED — ${e.message}` : "SETTLEMENT REFUSED";
     }
     sealPulse = true;
     setTimeout(() => (sealPulse = false), 1500);
@@ -99,8 +86,8 @@
     try {
       const w = (await gateway.custodian.createWallet({ owner: newOwner.trim(), label: newLabel.trim() })) as Any;
       wallets = [{ ...(w as unknown as Wallet), available: 0 }, ...wallets];
-    } catch {
-      wallets = [{ wallet_id: "WAL-SIM" + wallets.length, owner: newOwner.trim(), label: newLabel.trim(), currency: "HCR", balance: 0, held: 0, available: 0, status: "ACTIVE" }, ...wallets];
+    } catch (e) {
+      actionError = e instanceof Error ? `WALLET REFUSED — ${e.message}` : "WALLET REFUSED";
     }
     newOwner = ""; newLabel = "";
   }
@@ -111,8 +98,8 @@
     try {
       const r = (await gateway.custodian.fund(w.wallet_id, { amount: fundAmt })) as unknown as Wallet;
       wallets[selWal] = r;
-    } catch {
-      wallets[selWal] = { ...w, balance: w.balance + fundAmt, available: w.available + fundAmt };
+    } catch (e) {
+      actionError = e instanceof Error ? `FUND REFUSED — ${e.message}` : "FUND REFUSED";
     }
   }
 
@@ -124,8 +111,8 @@
       const h = (await gateway.custodian.holds("ACTIVE")) as Any;
       const rows = (h.holds ?? []) as Hold[];
       if (rows.length) holds = rows;
-    } catch {
-      holds = [...holds, { hold_id: "HLD-SIM" + holds.length, wallet_id: w.wallet_id, amount: holdAmt, reason: holdReason.trim(), status: "ACTIVE" }];
+    } catch (e) {
+      actionError = e instanceof Error ? `HOLD REFUSED — ${e.message}` : "HOLD REFUSED";
     }
     holdReason = "";
   }
@@ -219,30 +206,28 @@
   async function freezeSelected() {
     const w = selWallet;
     if (!w || !freezeReason.trim()) return;
-    try { await gateway.custodian.freezeWallet(w.wallet_id, { reason: freezeReason.trim() }); walSrc = "LIVE"; } catch { /* SIM */ }
-    wallets[selWal] = { ...w, status: "FROZEN" };
+    try { await gateway.custodian.freezeWallet(w.wallet_id, { reason: freezeReason.trim() }); walSrc = "LIVE"; await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `FREEZE REFUSED — ${e.message}` : "FREEZE REFUSED"; }
     freezeReason = "";
   }
 
   async function unfreezeSelected() {
     const w = selWallet;
     if (!w) return;
-    try { await gateway.custodian.unfreezeWallet(w.wallet_id); } catch { /* SIM */ }
-    wallets[selWal] = { ...w, status: "ACTIVE" };
+    try { await gateway.custodian.unfreezeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `UNFREEZE REFUSED — ${e.message}` : "UNFREEZE REFUSED"; }
   }
 
   async function closeSelected() {
     const w = selWallet;
     if (!w || w.balance > 0) return;
-    try { await gateway.custodian.closeWallet(w.wallet_id); } catch { /* SIM */ }
-    wallets[selWal] = { ...w, status: "CLOSED" };
+    try { await gateway.custodian.closeWallet(w.wallet_id); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `CLOSE REFUSED — ${e.message}` : "CLOSE REFUSED"; }
   }
 
   async function loadStatement() {
     const w = selWallet;
     if (!w) return;
-    try { statement = (await gateway.custodian.statement(w.wallet_id)) as Any; } catch {
-      statement = { wallet_id: w.wallet_id, balance: w.balance, entries: ledger.filter((e) => e.wallet_id.startsWith(w.wallet_id.slice(0, 8))).length, note: "SIM statement" };
+    try { statement = (await gateway.custodian.statement(w.wallet_id)) as Any; } catch (e) {
+      statement = null;
+      actionError = e instanceof Error ? `STATEMENT REFUSED — ${e.message}` : "STATEMENT REFUSED";
     }
   }
 
@@ -259,12 +244,12 @@
   }
 
   async function extendHold(h: Hold) {
-    try { await gateway.custodian.extendHold(h.hold_id, { hours: 12 }); await refreshHolds(); } catch { /* SIM */ }
+    try { await gateway.custodian.extendHold(h.hold_id, { hours: 12 }); await refreshHolds(); } catch (e) { actionError = e instanceof Error ? `EXTEND REFUSED — ${e.message}` : "EXTEND REFUSED"; }
   }
 
   async function partialRelease(h: Hold) {
     const amt = Math.max(1, Math.floor(h.amount / 4));
-    try { await gateway.custodian.partialRelease(h.hold_id, { amount: amt }); await refreshHolds(); await refreshWallets(); } catch { /* SIM */ }
+    try { await gateway.custodian.partialRelease(h.hold_id, { amount: amt }); await refreshHolds(); await refreshWallets(); } catch (e) { actionError = e instanceof Error ? `PARTIAL RELEASE REFUSED — ${e.message}` : "PARTIAL RELEASE REFUSED"; }
   }
 
   async function releaseHoldFull(id: string) {
@@ -553,6 +538,10 @@
     </div>
   </section>
 
+  {#if actionError}
+    <div class="cu-actionerror mono" role="alert">{actionError}<button type="button" class="cu-btn mono cu-btn-mini" onclick={() => (actionError = "")}>DISMISS</button></div>
+  {/if}
+
   <div class="mach-grid">
     <div class="mach-main">
       <!-- wallets -->
@@ -569,6 +558,8 @@
               <span class="cu-bal" style="color: {A}">{w.balance.toFixed(2)}</span>
               <span class="cu-held">{w.held > 0 ? `${w.held.toFixed(2)} HELD` : "—"}</span>
             </button>
+          {:else}
+            <div class="cu-empty-state mono"><span class="cu-empty-orb" aria-hidden="true"></span>{walSrc === "LIVE" ? "No wallets yet — create the first treasury wallet." : "Treasury offline — no live wallet data. Reconnect the gateway."}</div>
           {/each}
         </div>
         <div class="cu-form">
@@ -940,6 +931,9 @@
   .cu-settleform .cu-btn { flex: 0 0 auto; }
   .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
   .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.08em; }
+  .cu-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
+  .cu-empty-state { display: flex; align-items: center; gap: 10px; padding: 18px 12px; border: 1px dashed rgba(122,160,210,0.2); border-radius: 8px; color: rgba(122,160,210,0.6); font-size: 9px; letter-spacing: 0.06em; }
+  .cu-empty-orb { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(16,185,129,0.5); box-shadow: 0 0 12px rgba(16,185,129,0.3); transition: box-shadow 0.3s ease; }
   .cu-cosign-evidence { display: inline-flex; align-items: center; gap: 6px; color: var(--proof); font-size: 7px; letter-spacing: 0.1em; }
   .cu-empty { font-size: 8.5px; color: rgba(122,160,210,0.3); line-height: 1.6; margin: 4px 0; }
   .cu-ledops { display: flex; gap: 8px; align-items: center; }
