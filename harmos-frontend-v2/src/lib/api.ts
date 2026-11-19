@@ -671,6 +671,10 @@ export const gateway = {
     merkleDag: () => api.request<Any>("/v1/chronicle/merkle-dag"),
     appendEvent: (b: Any) => api.request<never>("/v1/chronicle/events", { method: "POST", body: JSON.stringify(b) }),
     anchor: (b: Any) => api.request<never>("/v1/chronicle/anchors/generate", { method: "POST", body: JSON.stringify(b) }),
+    anchorsList: (limit = 50) => api.request<Any>(`/v1/chronicle/anchors?limit=${limit}`),
+    anchorsByRail: () => api.request<Any>("/v1/chronicle/anchors/by-rail"),
+    anchorVerify: (b: Any) => api.request<Any>("/v1/chronicle/anchors/verify", { method: "POST", body: JSON.stringify(b) }),
+    epochs: (limit = 50) => api.request<Any>(`/v1/chronicle/epochs?limit=${limit}`),
   },
   conduit: {
     deleteSession: (session_id: string) => api.request<Any>(`/v1/conduit/sessions/${session_id}`, { method: "DELETE" }),

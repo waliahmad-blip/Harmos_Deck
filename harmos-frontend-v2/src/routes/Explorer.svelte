@@ -17,6 +17,17 @@
     timestamp: string; agent_id?: string; tool_name?: string;
   }
 
+  import EvidenceBadge from "../components/EvidenceBadge.svelte";
+
+  interface Anchor { anchor_id: string; epoch_index: number; target_chain: string; state_root_hash: string; dag_tip_hash: string; commitment_hash: string; encoded_payload: string; pqc_signature: string; created_at: string }
+  let anchors = $state<Anchor[]>([]);
+  let railSummary = $state<{ total_anchors: number; rails: Record<string, number>; current_epoch: number; latest_epoch_hash: string } | null>(null);
+  let anchorBusy = $state(false);
+  let anchorMsg = $state("");
+  let anchorRail = $state("EVM");
+  let anchorEpoch = $state(0);
+  let anchorVerifyMsg = $state<Record<string, string>>({});
+
   let receipts = $state<ReceiptRow[]>([]);
   let loading = $state(true);
   let selected = $state<ReceiptRow | null>(null);
@@ -84,11 +95,34 @@
     }
   }
 
+  async function loadAnchors(): Promise<void> {
+    try {
+      const a = (await gateway.chronicle.anchorsList()) as Record<string, unknown>;
+      anchors = (a.anchors ?? []) as Anchor[];
+      railSummary = (await gateway.chronicle.anchorsByRail()) as unknown as typeof railSummary;
+    } catch { anchors = []; railSummary = null; }
+  }
+  async function generateAnchor(): Promise<void> {
+    anchorBusy = true; anchorMsg = "";
+    try {
+      await gateway.chronicle.anchor({ target_chain: anchorRail, epoch_index: anchorEpoch });
+      anchorMsg = `ANCHOR SEALED TO ${anchorRail}`;
+      await loadAnchors();
+    } catch (e) { anchorMsg = e instanceof Error ? e.message : "ANCHOR FAILED"; }
+    finally { anchorBusy = false; }
+  }
+  async function verifyAnchor(a: Anchor): Promise<void> {
+    try {
+      const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash })) as Record<string, unknown>;
+      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: r.verified === true ? "✓ COMMITMENT VERIFIED" : "✗ MISMATCH — FAIL CLOSED" };
+    } catch (e) { anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: e instanceof Error ? e.message : "VERIFY FAILED" }; }
+  }
+
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape") { e.preventDefault(); go("/cockpit"); }
   }
 
-  onMount(() => { void loadReceipts(); });
+  onMount(() => { void loadReceipts(); void loadAnchors(); });
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -201,12 +235,51 @@
               {#each Array(5) as _, i (i)}
                 <div class="dag-node {i === 0 ? "root" : i > 2 ? "leaf" : ""}" style="left:{20 + (i % 3) * 30}%; top:{i === 0 ? 10 : i > 2 ? 70 : 40}%"></div>
               {/each}
-              <div class="dag-note mono text-faint">5 nodes · root at head · leaves = sealed receipts</div>
+              <div class="dag-note mono text-faint">schematic · root at head · leaves = sealed receipts</div>
             </div>
           {/if}
         </div>
       </section>
     </div>
+
+    <section class="rail-section hud-panel" aria-label="External rail explorer">
+      <h2 class="micro">EXTERNAL RAIL EXPLORER · RFC 4998 RENEWAL</h2>
+      <p class="mono text-faint rail-note">Internal SHA-512 roots committed to external rails as EXTERNAL_RECORDED existence evidence. The PQ claim rests on the ML-DSA-87 signature above each rail commit. Rail durability is outside Harmos control — the renewal path re-anchors before expiry.</p>
+      {#if railSummary}
+        <div class="rail-chips mono">
+          {#each Object.entries(railSummary.rails) as [rail, n] (rail)}
+            <span class="rail-chip">{rail} · {n}</span>
+          {/each}
+          <span class="rail-chip epoch">EPOCH {railSummary.current_epoch}</span>
+        </div>
+      {/if}
+      <div class="rail-gen mono">
+        <select class="field" bind:value={anchorRail} aria-label="target rail">
+          <option>EVM</option><option>Bitcoin</option><option>Cosmos</option><option>Solana</option>
+        </select>
+        <input class="field" type="number" bind:value={anchorEpoch} placeholder="epoch" aria-label="epoch index" />
+        <button class="btn-primary btn-sm" disabled={anchorBusy} onclick={generateAnchor}>{anchorBusy ? "SEALING…" : "SEAL ANCHOR"}</button>
+      </div>
+      {#if anchorMsg}<div class="rail-msg mono">{anchorMsg}</div>{/if}
+      <div class="rail-list">
+        {#each anchors as a (a.anchor_id)}
+          <div class="rail-item mono">
+            <div class="rail-item-head">
+              <span class="rail-chain">{a.target_chain}</span>
+              <EvidenceBadge label="EXTERNAL_RECORDED" recordClass="REAL" keyClass="PROD" verification="unverified" />
+              <span class="rail-time">{a.created_at?.slice(0, 19).replace("T", " ")}</span>
+              <button class="btn-ghost btn-sm" onclick={() => verifyAnchor(a)}>VERIFY</button>
+            </div>
+            <div class="rail-kv"><span>SHA-512 ROOT</span><code>{a.state_root_hash}</code></div>
+            <div class="rail-kv"><span>RAIL COMMIT</span><code>{a.commitment_hash}</code></div>
+            <div class="rail-kv"><span>ML-DSA-87 SIG</span><code>{a.pqc_signature?.slice(0, 64)}…</code></div>
+            {#if anchorVerifyMsg[a.anchor_id]}<div class="rail-verify" class:ok={anchorVerifyMsg[a.anchor_id].startsWith("✓")}>{anchorVerifyMsg[a.anchor_id]}</div>{/if}
+          </div>
+        {:else}
+          <p class="mono text-faint">No rail anchors yet — seal the current epoch root to an external rail.</p>
+        {/each}
+      </div>
+    </section>
   </div>
 </main>
 
@@ -336,6 +409,24 @@
     .hud-panel, .landing, .auth-page, .studio-page, .explorer-page { padding: 16px 12px; }
   }
 
+  .rail-section { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .rail-note { font-size: 9px; line-height: 1.6; max-width: 820px; }
+  .rail-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .rail-chip { font-size: 9px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid rgba(0,229,255,0.4); border-radius: 6px; color: #00e5ff; }
+  .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: #a855f7; }
+  .rail-gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: #e8ecf1; padding: 7px 10px; font-size: 11px; }
+  .rail-msg { font-size: 10px; color: #78aaff; letter-spacing: 0.06em; }
+  .rail-list { display: flex; flex-direction: column; gap: 10px; }
+  .rail-item { border: 1px solid rgba(122,160,210,0.14); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .rail-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rail-chain { font-size: 11px; letter-spacing: 0.12em; color: #00e5ff; }
+  .rail-time { font-size: 9px; color: #5f7ea3; margin-left: auto; }
+  .rail-kv { display: flex; gap: 10px; font-size: 9px; align-items: baseline; }
+  .rail-kv span { color: #5f7ea3; min-width: 92px; letter-spacing: 0.08em; }
+  .rail-kv code { color: #e8ecf1; word-break: break-all; }
+  .rail-verify { font-size: 10px; color: #fca5a5; letter-spacing: 0.06em; }
+  .rail-verify.ok { color: #22c55e; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

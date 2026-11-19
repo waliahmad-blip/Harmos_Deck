@@ -41,6 +41,13 @@
   "entries": [
     {
       "rule": "evidence_badge_usage",
+      "path": "src/routes/Explorer.svelte",
+      "count": 1,
+      "reason": "EvidenceBadge usage must be reviewed and contract-bound",
+      "wave": "D-evidence-ui"
+    },
+    {
+      "rule": "evidence_badge_usage",
       "path": "src/routes/StampModule.svelte",
       "count": 2,
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
@@ -61,6 +68,6 @@
     "random_hex": 0,
     "hex_generator": 0,
     "fake_hash": 0,
-    "evidence_badge_usage": 3
+    "evidence_badge_usage": 4
   }
 }
