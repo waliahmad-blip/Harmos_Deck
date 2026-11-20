@@ -17,6 +17,7 @@
   const CRIT = "#ef4444";
 
   let ready = $state(false);
+  let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
   const t2: ReturnType<typeof setTimeout>[] = [];
 
@@ -326,7 +327,7 @@
   }
 
   onMount(async () => {
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
       try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; if (rows.length) { broadcasts = rows; brdSrc = "LIVE"; } } catch { brdSrc = "SIM"; }
       try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; if (rows.length) { subs = rows; subSrc = "LIVE"; } } catch { subSrc = "SIM"; }
@@ -343,6 +344,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -852,4 +854,6 @@
   }
   .her-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
   .her-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

@@ -14,6 +14,7 @@
   const V = "#a855f7", VC = "#c084fc", VA = "168,85,247";
 
   let ready = $state(false);
+  let loading = $state(true);
 
   // ── 24 · telemetry strip ────────────────────────────────────────
   let tel = $state({ rpm: 1184, latency: 42, errRate: 0.31, conns: 96 });
@@ -317,7 +318,7 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.oracle.telemetry, (d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") tel = { ...tel, ...t }; }, (s) => (telSrc = s));
     void tryLoad(gateway.oracle.riskTiers, (d) => { const t = (d as { tiers?: Tier[] }).tiers; { const rows = keyedRows<Tier>(t, "id"); if (rows) tiers = rows; } }, (s) => (tiersSrc = s));
     void tryLoad(gateway.oracle.topology, () => {}, (s) => (topoSrc = s));
@@ -349,6 +350,7 @@
 </script>
 
 <div class="module-page ora-page" class:ready style="--m-accent:{V};--m-accent-rgb:{VA}">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -1209,4 +1211,6 @@
     .live-dot, .tier-edge, .rm-packet, .pcb-trace.onpath, .bus-spine { animation: none; }
     .pcb-pulse, .bus-pulse { display: none; }
   }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

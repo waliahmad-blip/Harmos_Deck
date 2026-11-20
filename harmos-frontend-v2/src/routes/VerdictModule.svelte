@@ -18,6 +18,7 @@
   const V = "#a855f7";
 
   let ready = $state(false);
+  let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
 
   interface Dispute { dispute_id: string; claimant: string; respondent: string; category: string; claim: string; amount: number; status: string; ruling: string | null; confidence: number | null; evidence_count: number }
@@ -414,7 +415,7 @@
   }
 
   onMount(async () => {
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try {
         const s = (await gateway.verdict.stats()) as typeof stats;
         stats = { ...stats, ...s }; statsSrc = "LIVE";
@@ -438,6 +439,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   {#if actionError}
     <div class="vd-actionerror mono" role="alert">{actionError}<button type="button" class="vd-dismiss mono" onclick={() => (actionError = "")}>DISMISS</button></div>
   {/if}
@@ -1040,4 +1042,6 @@
   .vd-empty { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 20px 16px; border: 1px dashed rgba(251,113,133,0.25); border-radius: 10px; color: rgba(251,113,133,0.7); font-size: 10px; letter-spacing: 0.06em; }
   .vd-empty-orb { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); box-shadow: 0 0 16px rgba(251,113,133,0.4); transition: box-shadow 0.4s ease, transform 0.4s ease; }
   .vd-empty:hover .vd-empty-orb { box-shadow: 0 0 24px rgba(251,113,133,0.7); transform: scale(1.1); }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

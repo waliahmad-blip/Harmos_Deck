@@ -14,6 +14,7 @@
   const V = "#a855f7";
 
   let ready = $state(false);
+  let loading = $state(true);
 
 
   // ── mesh stats strip ────────────────────────────────────────────
@@ -163,7 +164,7 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.conduit.peers, (d) => { const p = (d as { peers?: Peer[] }).peers; { const rows = keyedRows<Peer>(p, "id"); if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; } } }, (s) => { peerSrc = s; meshSrc = s; });
     void tryLoad(gateway.conduit.topology, () => {}, (s) => (meshSrc = s));
     void tryLoad(gateway.conduit.kademliaBuckets, (d) => { const b = (d as { buckets?: typeof buckets }).buckets; { const rows = keyedRows<typeof buckets[number]>(b, "depth"); if (rows) buckets = rows; } }, () => {});
@@ -199,6 +200,7 @@
 </script>
 
 <div class="module-page con-page" class:ready style="--m-accent:{V};--m-accent-rgb:168,85,247">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -604,4 +606,6 @@
   .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
   .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

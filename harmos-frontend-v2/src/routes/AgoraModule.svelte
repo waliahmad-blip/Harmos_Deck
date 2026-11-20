@@ -18,6 +18,7 @@
   const SELL = "#fb7185";
 
   let ready = $state(false);
+  let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
 
   interface Listing { listing_id: string; seller: string; title: string; category: string; price: number; unit: string; status: string; rating: number; orders_completed: number }
@@ -358,7 +359,7 @@
   }
 
   onMount(async () => {
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
       try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; if (rows.length) { listings = rows; lstSrc = "LIVE"; } } catch { lstSrc = "SIM"; }
       try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; if (rows.length) { orders = rows; ordSrc = "LIVE"; } } catch { ordSrc = "SIM"; }
@@ -372,6 +373,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   {#if agoraErr}<div class="ag-err mono" role="alert">{agoraErr}<button type="button" class="ag-dismiss mono" onclick={() => (agoraErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -972,4 +974,6 @@
   }
   .ag-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(251,146,60,0.5); border-radius: 8px; background: rgba(251,146,60,0.08); color: #fb923c; font-size: 9px; letter-spacing: 0.08em; }
   .ag-dismiss { font: inherit; font-size: 7px; color: #fb923c; background: transparent; border: 1px solid rgba(251,146,60,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

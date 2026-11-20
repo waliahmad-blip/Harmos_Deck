@@ -17,6 +17,7 @@
   const AMBER = "#f59e0b";
 
   let ready = $state(false);
+  let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
 
   interface Wallet { wallet_id: string; owner: string; label: string; currency: string; balance: number; held: number; available: number; status: string }
@@ -412,7 +413,7 @@
   }
 
   onMount(async () => {
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
       try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; if (rows.length) { wallets = rows; walSrc = "LIVE"; } } catch { walSrc = "SIM"; }
       try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; if (rows.length) { holds = rows; holdsSrc = "LIVE"; } } catch { holdsSrc = "SIM"; }
@@ -427,6 +428,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -976,4 +978,6 @@
   @media (max-width: 480px) {
     .module-page { padding: 20px 14px; }
   }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

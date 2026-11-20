@@ -14,6 +14,7 @@
   const C = "#00e5ff";
 
   let ready = $state(false);
+  let loading = $state(true);
   let actionError = $state("");
   function refuse(e: unknown, label: string): void {
     actionError = e instanceof Error ? `${label} — ${e.message}` : `${label} — unavailable on this gateway`;
@@ -259,7 +260,7 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.citadel.attestation, (d) => { const a = d as Partial<typeof att>; if (typeof a.quote === "string") att = { ...att, ...a }; }, (s) => (attSrc = s));
     void tryLoad(gateway.citadel.pcr, (d) => { const p = (d as { registers?: Pcr[] }).registers; { const rows = keyedRows<Pcr>(p, "idx"); if (rows) pcrs = rows; } }, (s) => (pcrSrc = s));
     void tryLoad(gateway.citadel.pufChallenge, (d) => { const n = (d as { nonce?: string }).nonce; if (typeof n === "string") pufNonce = n; }, () => {});
@@ -290,6 +291,7 @@
 </script>
 
 <div class="module-page cit-page" class:ready style="--m-accent:{C};--m-accent-rgb:0,229,255">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -900,4 +902,6 @@
   }
   @media (max-width: 480px) { .m-title { font-size: 18px; } .pcr-grid { grid-template-columns: repeat(3, 1fr); } }
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

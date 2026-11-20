@@ -14,6 +14,7 @@
   type Sev = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
   let ready = $state(false);
+  let loading = $state(true);
 
   // ── Wards / agents ────────────────────────────────────────────────
   const AGENTS = ["Worker", "Red Team", "Compliance", "Reality", "Arbiter", "Sentinel", "Chronicler", "Steward"];
@@ -280,7 +281,7 @@
         apply(d as T); mark("LIVE");
       } catch { mark("SIM"); } // gateway offline — mock data already seeded
     };
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.synod.consensusMatrix, (d: Any) => {
       const m = (d as { matrix?: unknown }).matrix;
       if (Array.isArray(m) && m.length && m.every((r) => r && typeof r === "object" && !Array.isArray(r))) matrix = m as Record<string, Vote>[];
@@ -352,6 +353,7 @@
 </script>
 
 <div class="module-page syn-page" class:ready style="--m-accent:#00e5ff;--m-accent-rgb:0,229,255">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">
@@ -1056,4 +1058,6 @@
     .vote-cell, .live-dot, .viol-pulse, .inv-dot, .debate-btn.running, .verify-btn.checking, .bench-row.running .b-state { animation: none; }
   }
   .sig-verdict.unverified { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

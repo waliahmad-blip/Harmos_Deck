@@ -14,6 +14,7 @@
   const A = "#f59e0b";
 
   let ready = $state(false);
+  let loading = $state(true);
   let genesisErr = $state("");
 
   // ── engine stats strip ──────────────────────────────────────────
@@ -186,7 +187,7 @@
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
       try { apply(await call()); mark("LIVE"); } catch { mark("SIM"); }
     };
-    if (await probeGateway()) {
+    const gwUp = await probeGateway(); loading = false; if (gwUp) {
     void tryLoad(gateway.genesis.engineStats, (d) => { const e = d as Partial<typeof engine>; if (typeof e.active === "number") engine = { ...engine, ...e }; }, (s) => (engineSrc = s));
     void tryLoad(gateway.genesis.sandboxes, (d) => { const s2 = (d as { sandboxes?: Sbx[] }).sandboxes; { const rows = keyedRows<Sbx>(s2, "id"); if (rows) sbxes = rows; } }, (s) => (sbxSrc = s));
     void tryLoad(gateway.genesis.manifests, (d) => { const m = (d as { manifests?: Manifest[] }).manifests; { const rows = keyedRows<Manifest>(m, "id"); if (rows) manifests = rows; } }, (s) => (manSrc = s));
@@ -206,6 +207,7 @@
 </script>
 
 <div class="module-page gen-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   {#if genesisErr}<div class="gen-err mono" role="alert">{genesisErr}<button type="button" class="gen-dismiss mono" onclick={() => (genesisErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -628,4 +630,6 @@
   .gen-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
   .gen-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>
