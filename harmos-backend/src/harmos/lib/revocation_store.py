@@ -58,7 +58,7 @@ REVOCATION_GENESIS_ENV: Final[str] = "HARMOS_REVOCATION_GENESIS_PUBKEY"
 #: Planes a running gateway must hold a signed list for. A bundle missing
 #: one of these refuses startup — an absent plane would silently degrade
 #: every verification on that plane to 'unchecked'.
-REQUIRED_PLANES: Final[frozenset[str]] = frozenset({"receipts", "ask"})
+REQUIRED_PLANES: Final[frozenset[str]] = frozenset({"receipts", "ask", "bazar"})
 
 
 class RevocationStoreError(RuntimeError):
@@ -153,8 +153,14 @@ class RevocationStore:
 STORE: Final[RevocationStore] = RevocationStore()
 
 
-def load_bundle_file(path: str, *, genesis_public_key_hex: str) -> dict[str, RevocationList]:
-    """Read and cryptographically verify every list in a bundle file."""
+def load_bundle_file(path: str, *, genesis_public_key_hex: str,
+                     required_planes: frozenset[str] | None = None) -> dict[str, RevocationList]:
+    """Read and cryptographically verify every list in a bundle file.
+
+    required_planes defaults to REQUIRED_PLANES (startup). The issuance
+    script passes the previous bundle's own planes when checking supersede
+    — an older bundle predating a new plane is still valid history.
+    """
     try:
         raw = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
@@ -169,7 +175,7 @@ def load_bundle_file(path: str, *, genesis_public_key_hex: str) -> dict[str, Rev
     planes = doc["planes"]
     if not isinstance(planes, dict) or not planes:
         raise RevocationStoreError("bundle 'planes' must be a non-empty object")
-    missing = REQUIRED_PLANES - set(planes)
+    missing = (required_planes if required_planes is not None else REQUIRED_PLANES) - set(planes)
     if missing:
         raise RevocationStoreError(
             "bundle is missing required plane(s): " + ", ".join(sorted(missing)))

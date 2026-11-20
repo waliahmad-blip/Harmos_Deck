@@ -599,6 +599,7 @@ class CourtService:
             manifest = await EvidenceCollector.build(s, dispute)
             dispute.evidence_leaves = manifest
 
+            _disp_ts = utc_now()
             await ChainWriter.seal(
                 s, deal, "dispute_opened",
                 payload={"dispute_id": dispute.dispute_id,
@@ -607,10 +608,12 @@ class CourtService:
                          "evidence_count": len(manifest),
                          "bond": bond, "bond_mode": ("pilot_waived"
                                                      if not fees_on
-                                                     else "staked")},
-                actor_herald_id=opener.herald_id)
+                                                     else "staged")},
+                actor_herald_id=opener.herald_id,
+                post_state={"state": DealState.DISPUTED, "disputed_at": _disp_ts,
+                            "open_dispute_id": dispute.dispute_id})
             deal.state = DealState.DISPUTED
-            deal.disputed_at = utc_now()
+            deal.disputed_at = _disp_ts
             deal.open_dispute_id = dispute.dispute_id
 
             result = await self._run_tier1(s, dispute, deal)
@@ -740,7 +743,8 @@ class CourtService:
                      "rationale": rationale[:500],
                      "cites": (cites or [])[:8]},
             actor_herald_id=None,
-            actor_kind=("synod" if tier == DisputeTier.SYNOD else "engine"))
+            actor_kind=("synod" if tier == DisputeTier.SYNOD else "engine"),
+            post_state={})
         return ruling
 
     @staticmethod
@@ -925,7 +929,9 @@ class CourtService:
                          "appeal_of": last.ruling_id,
                          "by": appellant.herald_id,
                          "statement": (statement or "")[:500]},
-                actor_herald_id=appellant.herald_id)
+                actor_herald_id=appellant.herald_id,
+                post_state={"state": DealState.DISPUTED,
+                            "open_dispute_id": dispute.dispute_id})
 
             seed = sha512_hex(
                 f"appeal|{dispute.dispute_id}|{last.ruling_hash}".encode())

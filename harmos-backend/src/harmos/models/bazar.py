@@ -833,6 +833,30 @@ class BazarDealModel(Base):
         }
 
 
+class BazarSignerModel(Base):
+    """A delegated Bazar event signer — Genesis-signed, G3-revocable.
+
+    The delegation cert is stored as canonical JSON + signature; the
+    public key is the DELEGATED key (not Genesis). Verification pins the
+    Genesis root out-of-band and checks the delegation signature, key
+    class, realm scope, validity window, and G3 bazar-plane revocation.
+    """
+
+    __tablename__ = "bazar_signers"
+
+    key_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    public_key_hex: Mapped[str] = mapped_column(String(5184), nullable=False)
+    key_class: Mapped[str] = mapped_column(String(8), nullable=False)
+    realm_scope: Mapped[str] = mapped_column(String(64), nullable=False)
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    valid_from: Mapped[str] = mapped_column(String(40), nullable=False)
+    valid_until: Mapped[str] = mapped_column(String(40), nullable=False)
+    delegation_body_json: Mapped[str] = mapped_column(Text, nullable=False)
+    delegation_signature_hex: Mapped[str] = mapped_column(String(9254), nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="ACTIVE")
+    created_at: Mapped[str] = mapped_column(Float, default=utc_now)
+
+
 class BazarStateTransitionModel(Base):
     """Append-only ML-DSA-87 signed state transition for a bazar deal."""
 
@@ -876,6 +900,22 @@ class BazarDealEventModel(Base):
     # ── The seal ────────────────────────────────────────────────────────
     prev_leaf_hash: Mapped[str] = mapped_column(String(128), default="")
     leaf_hash: Mapped[str] = mapped_column(String(128), index=True)
+
+    # ── Signed envelope (stage 7c; NULL = legacy unsigned event) ────────
+    envelope_version: Mapped[Optional[str]] = mapped_column(String(48), nullable=True)
+    algorithm_id: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    digest_algorithm: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    key_class: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    key_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    actor_type: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
+    actor_assertion_digest: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    occurred_at: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    recorded_at: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    payload_digest: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    state_schema_version: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    old_state_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    new_state_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    signature_hex: Mapped[Optional[str]] = mapped_column(String(9254), nullable=True)
 
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
 

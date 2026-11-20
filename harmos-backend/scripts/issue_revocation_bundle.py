@@ -82,8 +82,12 @@ def main() -> int:
 
     previous_lists: dict[str, RevocationList] = {}
     if args.previous:
+        import json as _json
+        _prev_doc = _json.loads(Path(args.previous).read_text(encoding="utf-8"))
+        _prev_planes = frozenset(_prev_doc.get("planes", {}).keys())
         previous_lists = load_bundle_file(
-            args.previous, genesis_public_key_hex=genesis.public_key_hex)
+            args.previous, genesis_public_key_hex=genesis.public_key_hex,
+            required_planes=_prev_planes)
 
     entries: list[RevocationEntry] = []
     for pk in args.revoke:

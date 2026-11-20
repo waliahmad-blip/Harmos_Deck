@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import json
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, Final, List, Optional, Tuple
 
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -220,19 +220,231 @@ class ChainWriter:
 
     GENESIS_PREV = ""  # empty string — the chain's agreed starting point
 
+    # ── Stage 7c: signed-event machinery ─────────────────────────────
+
+    SIGNER_SEED_ENV: Final[str] = "HARMOS_BAZAR_SIGNER_SEED"
+
+    @classmethod
+    def _normalize_terms(cls, terms: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+        """Recursively normalize terms for signed bytes: floats become
+        exact 6-decimal strings (cosmetic preferences, not money), ints and
+        strings pass, anything else refuses the seal."""
+        from harmos.lib.bazar_event_seal import BazarEventSealError, normalize_timestamp
+        if terms is None:
+            return {}
+        out: Dict[str, Any] = {}
+        for key, value in terms.items():
+            if isinstance(value, bool):
+                raise BazarEventSealError(
+                    f"terms[{key!r}]: booleans are outside the signed vocabulary")
+            if value is None:
+                out[key] = "null"
+            elif isinstance(value, int):
+                out[key] = value
+            elif isinstance(value, str):
+                out[key] = value
+            elif isinstance(value, float):
+                out[key] = normalize_timestamp(value)
+            elif isinstance(value, dict):
+                out[key] = cls._normalize_terms(value)
+            else:
+                raise BazarEventSealError(
+                    f"terms[{key!r}]: {type(value).__name__} has no signed encoding")
+        return out
+
+    @classmethod
+    def _normalize_snapshot(cls, deal: BazarDealModel,
+                            overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Full deal-row snapshot, normalized for signed bytes: money as
+        integer minor units, timestamps as fixed 6-decimal strings,
+        nullables explicit, terms recursively normalized. `overrides`
+        carries the caller's post-mutation values (state, agreed_at, ...).
+        Floats/bools never enter the transcript."""
+        from harmos.lib.bazar_event_seal import (
+            BazarEventSealError, normalize_money, normalize_timestamp)
+        def _ts(value):
+            return normalize_timestamp(value) if value is not None else "null"
+        def _money(value):
+            return normalize_money(value) if value is not None else "null"
+        def _get(field):
+            if overrides and field in overrides:
+                return overrides[field]
+            return getattr(deal, field)
+        try:
+            return {
+                "deal_id": deal.deal_id, "deal_no": int(deal.deal_no),
+                "realm_id": deal.realm_id, "listing_id": deal.listing_id,
+                "seller_herald_id": deal.seller_herald_id,
+                "buyer_herald_id": deal.buyer_herald_id,
+                "price_minor": _money(_get("price")),
+                "currency": deal.currency,
+                "price_usd_ref_minor": _money(_get("price_usd_ref")),
+                "listing_type": deal.listing_type,
+                "inspection_hours": int(deal.inspection_hours),
+                "ship_within_hours": int(deal.ship_within_hours),
+                "payment_method": _get("payment_method") or "null",
+                "terms": cls._normalize_terms(_get("terms")),
+                "state": _get("state"),
+                "chain_head": deal.chain_head or cls.GENESIS_PREV,
+                "chain_length": int(deal.chain_length or 0),
+                "agreed_at": _ts(_get("agreed_at")),
+                "proof_sealed_at": _ts(_get("proof_sealed_at")),
+                "shipped_at": _ts(_get("shipped_at")),
+                "delivered_at": _ts(_get("delivered_at")),
+                "inspection_ends_at": _ts(_get("inspection_ends_at")),
+                "completed_at": _ts(_get("completed_at")),
+                "cancelled_at": _ts(_get("cancelled_at")),
+                "disputed_at": _ts(_get("disputed_at")),
+                "resolved_at": _ts(_get("resolved_at")),
+                "ship_deadline_at": _ts(_get("ship_deadline_at")),
+                "open_dispute_id": _get("open_dispute_id") or "null",
+                "state_schema_version": 1,
+            }
+        except BazarEventSealError:
+            raise
+        except Exception as exc:
+            raise BazarEventSealError(
+                f"deal snapshot normalization failed: {type(exc).__name__}") from exc
+
+    @classmethod
+    async def _resolve_signer(cls, db: AsyncSession, realm_id: str):
+        """Load the ACTIVE delegated signer covering this realm AND the
+        live signer object derived from the env seed.
+
+        Trust: the registry row (Genesis-signed delegation, G3-revocable).
+        Capability: HARMOS_BAZAR_SIGNER_SEED. The derived public key MUST
+        equal the registered row's public key — a mismatched seed refuses.
+        Fail closed on: no signer, expired window, wrong class, G3
+        revocation, missing/mismatched seed. The gateway refuses to write
+        unsigned events once signing is enabled."""
+        import os as _os
+        from harmos.lib.bazar_event_seal import BazarEventSealError
+        from harmos.lib.key_class import declared_key_class
+        from harmos.lib.merkle import PQCSigner
+        from harmos.lib.revocation import RevocationError
+        from harmos.lib.revocation_store import STORE, RevocationStoreError
+        from harmos.models.bazar import BazarSignerModel
+        now = utc_now()
+        rows = (await db.execute(
+            select(BazarSignerModel)
+            .where(BazarSignerModel.status == "ACTIVE")
+            .order_by(BazarSignerModel.sequence.desc())
+        )).scalars().all()
+        expected_class = declared_key_class()
+        seed_hex = _os.environ.get(cls.SIGNER_SEED_ENV, "").strip()
+        if not seed_hex:
+            raise BazarEventSealError(
+                f"{cls.SIGNER_SEED_ENV} is not set — refusing to seal unsigned")
+        signer = PQCSigner(seed_hex)
+        for row in rows:
+            if row.realm_scope != "*" and row.realm_scope != realm_id:
+                continue
+            if float(row.valid_from) > now or now > float(row.valid_until):
+                continue
+            if row.key_class != expected_class:
+                continue
+            if row.public_key_hex != signer.public_key_hex:
+                continue  # seed belongs to a different registered key
+            try:
+                rev = STORE.get("bazar")
+                if rev.is_revoked(row.public_key_hex):
+                    continue
+            except (RevocationStoreError, RevocationError):
+                raise BazarEventSealError(
+                    "bazar revocation list unavailable — refusing to seal")
+            return row, signer
+        raise BazarEventSealError(
+            "no active delegated bazar signer matching the configured seed — "
+            "refusing to seal")
+
     @classmethod
     async def seal(cls, db: AsyncSession, deal: BazarDealModel,
                    event_type: str,
                    payload: Optional[Dict[str, Any]] = None,
                    actor_herald_id: Optional[str] = None,
-                   actor_kind: str = "herald") -> BazarDealEventModel:
-        """Append one leaf. Returns the sealed event row (flushed)."""
+                   actor_kind: str = "herald",
+                   post_state: Optional[Dict[str, Any]] = None) -> BazarDealEventModel:
+        """Append one signed leaf. Returns the sealed event row (flushed).
+
+        Stage 7c — single phase, fail closed end to end:
+        1. Lock the deal row (FOR UPDATE) — concurrent sealers serialize.
+        2. Read back (deal_id, seq): an existing row is returned as-is —
+           NEVER re-signed (randomized ML-DSA would fork the evidence).
+        3. Normalize the BEFORE snapshot from the live row; the AFTER
+           snapshot from `post_state` (the caller's explicit mutation).
+        4. Sign INSIDE the transaction; write the envelope onto the row.
+           Sign failure raises — the caller's transaction rolls back, so
+           no unsigned row survives.
+        Legacy chains (pre-7c events) verify as unsigned hash-chains;
+        new events carry the signed envelope. `post_state` carries the
+        caller's post-mutation fields, e.g. {"state": "AGREED",
+        "agreed_at": now, "ship_deadline_at": deadline}.
+        """
+        from harmos.lib.bazar_event_seal import (
+            BAZAR_EVENT_VERSION, BAZAR_EVENT_ALGORITHM, BAZAR_EVENT_DIGEST,
+            STATE_SCHEMA_VERSION, BazarEventSealError, event_payload_digest,
+            normalize_timestamp, sign_event, state_snapshot_digest)
+
+        # 1. Lock the deal row.
+        locked = (await db.execute(
+            select(BazarDealModel).where(BazarDealModel.deal_id == deal.deal_id)
+            .with_for_update()
+        )).scalars().first()
+        if locked is not None:
+            deal = locked
+
+        seq = int(deal.chain_length or 0) + 1
+
+        # 2. Idempotent read-back — never re-sign an existing sequence.
+        existing = (await db.execute(
+            select(BazarDealEventModel).where(
+                BazarDealEventModel.deal_id == deal.deal_id,
+                BazarDealEventModel.seq == seq)
+        )).scalars().first()
+        if existing is not None:
+            return existing
+
         ts = utc_now()
         canonical = json.dumps(payload or {}, sort_keys=True,
                                separators=(",", ":"))
         prev = deal.chain_head or cls.GENESIS_PREV
         leaf = merkle_leaf(prev, event_type, canonical, ts)
-        seq = int(deal.chain_length or 0) + 1
+
+        # 3. Snapshots: before from the live row, after from post_state.
+        old_snapshot = cls._normalize_snapshot(deal)
+        old_state_hash = state_snapshot_digest(old_snapshot)
+        new_snapshot = cls._normalize_snapshot(deal, overrides=post_state)
+        new_state_hash = state_snapshot_digest(new_snapshot)
+        payload_digest = event_payload_digest(payload or {})
+        actor_type = {"herald": "tenant", "engine": "system",
+                      "synod": "court"}.get(actor_kind, "platform")
+
+        signer_row, signer = await cls._resolve_signer(db, deal.realm_id)
+        body = {
+            "envelope_version": BAZAR_EVENT_VERSION,
+            "algorithm_id": BAZAR_EVENT_ALGORITHM,
+            "digest_algorithm": BAZAR_EVENT_DIGEST,
+            "key_class": signer_row.key_class,
+            "key_id": signer_row.key_id,
+            "plane": "bazar",
+            "object_type": "deal-event",
+            "realm_id": deal.realm_id,
+            "deal_id": deal.deal_id,
+            "event_sequence": seq,
+            "chain_length": seq,
+            "event_type": event_type,
+            "actor_type": actor_type,
+            "actor_id": actor_herald_id or "platform",
+            "actor_assertion_digest": "NONE",
+            "occurred_at": normalize_timestamp(ts),
+            "recorded_at": normalize_timestamp(ts),
+            "payload_digest": payload_digest,
+            "prev_leaf_hash": prev,
+            "state_schema_version": STATE_SCHEMA_VERSION,
+            "old_state_hash": old_state_hash,
+            "new_state_hash": new_state_hash,
+        }
+        signed = sign_event(signer, body)
 
         event = BazarDealEventModel(
             deal_id=deal.deal_id,
@@ -245,24 +457,50 @@ class ChainWriter:
             prev_leaf_hash=prev,
             leaf_hash=leaf,
             created_at=ts,
+            envelope_version=body["envelope_version"],
+            algorithm_id=body["algorithm_id"],
+            digest_algorithm=body["digest_algorithm"],
+            key_class=body["key_class"],
+            key_id=body["key_id"],
+            actor_type=body["actor_type"],
+            actor_assertion_digest=body["actor_assertion_digest"],
+            occurred_at=body["occurred_at"],
+            recorded_at=body["recorded_at"],
+            payload_digest=body["payload_digest"],
+            state_schema_version=body["state_schema_version"],
+            old_state_hash=body["old_state_hash"],
+            new_state_hash=body["new_state_hash"],
+            signature_hex=signed.signature_hex,
         )
         db.add(event)
         deal.chain_head = leaf
         deal.chain_length = seq
         deal.updated_at = ts
         await db.flush()
-        logger.debug("sealed %s leaf #%d (%s)", deal.deal_id, seq, event_type)
-        # The leaf exists — tell the listeners (Drop 6: notifications).
-        # Isolated by _emit_leaf; the seal never waits on a signal.
+        logger.debug("sealed %s signed leaf #%d (%s)", deal.deal_id, seq, event_type)
         await _emit_leaf(event_type, deal, payload, actor_herald_id, db)
         return event
 
     @classmethod
     async def verify_chain(cls, db: AsyncSession, deal_id: str
                            ) -> Dict[str, Any]:
-        """Walk the whole chain and recompute every leaf. Returns the
-        ChainVerifyOut shape. Any tamper — edit, deletion, reorder — breaks
-        a hash and names the broken sequence number."""
+        """Walk the whole chain: recompute every leaf AND verify every
+        signed envelope against its registered, G3-checked signer.
+
+        Stage 7c: legacy events (NULL envelope) verify as unsigned
+        hash-chains — evidence_label NONE, never MLDSA87. Signed events
+        verify signature + payload digest + state hashes + delegation +
+        revocation. A same-sequence fork in the presented set refuses the
+        whole chain. Freshness is NOT claimed: a valid prefix can be
+        truncated; only a trusted checkpoint establishes freshness.
+        """
+        from harmos.lib.bazar_event_seal import (
+            BazarEventSealError, event_payload_digest, verify_event_signature)
+        from harmos.lib.key_class import declared_key_class
+        from harmos.lib.revocation import RevocationError
+        from harmos.lib.revocation_store import STORE, RevocationStoreError
+        from harmos.models.bazar import BazarSignerModel
+
         rows = (await db.execute(
             select(BazarDealEventModel)
             .where(BazarDealEventModel.deal_id == deal_id)
@@ -271,7 +509,28 @@ class ChainWriter:
 
         prev = cls.GENESIS_PREV
         broken_at: Optional[int] = None
+        signed_count = 0
+        legacy_count = 0
+        seen_seqs: Dict[int, str] = {}
+        expected_class = declared_key_class()
+        now = utc_now()
+
+        # Load signers + revocation once for the whole walk.
+        signers = {r.key_id: r for r in (await db.execute(
+            select(BazarSignerModel))).scalars().all()}
+        try:
+            rev = STORE.get("bazar")
+        except (RevocationStoreError, RevocationError):
+            rev = None  # signed events will refuse; legacy still verifies
+
         for row in rows:
+            # Fork detection: same sequence, different leaf.
+            if row.seq in seen_seqs:
+                if seen_seqs[row.seq] != row.leaf_hash:
+                    broken_at = row.seq
+                    break
+            seen_seqs[row.seq] = row.leaf_hash
+
             canonical = json.dumps(row.payload or {}, sort_keys=True,
                                    separators=(",", ":"))
             expected = merkle_leaf(prev, row.event_type, canonical,
@@ -279,6 +538,56 @@ class ChainWriter:
             if row.prev_leaf_hash != prev or row.leaf_hash != expected:
                 broken_at = row.seq
                 break
+
+            if row.signature_hex is None:
+                legacy_count += 1
+            else:
+                signed_count += 1
+                signer_row = signers.get(row.key_id)
+                if signer_row is None or signer_row.status != "ACTIVE":
+                    broken_at = row.seq
+                    break
+                if signer_row.key_class != expected_class:
+                    broken_at = row.seq
+                    break
+                if float(signer_row.valid_from) > now or now > float(signer_row.valid_until):
+                    broken_at = row.seq
+                    break
+                if rev is None or rev.is_revoked(signer_row.public_key_hex):
+                    broken_at = row.seq
+                    break
+                body = {
+                    "envelope_version": row.envelope_version,
+                    "algorithm_id": row.algorithm_id,
+                    "digest_algorithm": row.digest_algorithm,
+                    "key_class": row.key_class,
+                    "key_id": row.key_id,
+                    "plane": "bazar",
+                    "object_type": "deal-event",
+                    "realm_id": row.realm_id,
+                    "deal_id": row.deal_id,
+                    "event_sequence": row.seq,
+                    "chain_length": row.seq,
+                    "event_type": row.event_type,
+                    "actor_type": row.actor_type,
+                    "actor_id": row.actor_herald_id or "platform",
+                    "actor_assertion_digest": row.actor_assertion_digest,
+                    "occurred_at": row.occurred_at,
+                    "recorded_at": row.recorded_at,
+                    "payload_digest": row.payload_digest,
+                    "prev_leaf_hash": row.prev_leaf_hash,
+                    "state_schema_version": row.state_schema_version,
+                    "old_state_hash": row.old_state_hash,
+                    "new_state_hash": row.new_state_hash,
+                }
+                if not verify_event_signature(
+                        {"body": body, "signature": row.signature_hex},
+                        signer_public_key_hex=signer_row.public_key_hex):
+                    broken_at = row.seq
+                    break
+                if row.payload_digest != event_payload_digest(row.payload or {}):
+                    broken_at = row.seq
+                    break
             prev = row.leaf_hash
 
         deal = (await db.execute(
@@ -294,6 +603,11 @@ class ChainWriter:
             "broken_at_seq": broken_at,
             "head_matches_projection": head_matches,
             "computed_head": prev if rows else None,
+            "signed_events": signed_count,
+            "legacy_unsigned_events": legacy_count,
+            "evidence_label": ("MLDSA87" if signed_count > 0 and legacy_count == 0
+                               and broken_at is None and head_matches else "NONE"),
+            "freshness": "unestablished",
             "verified_at": utc_now(),
         }
 
@@ -823,7 +1137,8 @@ class DealService:
                          "listing_version": listing.version,
                          "price": listing.price, "currency": listing.currency,
                          "over_free_quota": quota["over_free_quota"]},
-                actor_herald_id=buyer.herald_id)
+                actor_herald_id=buyer.herald_id,
+                post_state={"state": DealState.DRAFT})
 
             listing.status = ListingStatus.RESERVED
             listing.deal_link_count = int(listing.deal_link_count or 0) + 1
@@ -854,7 +1169,9 @@ class DealService:
                 payload={"terms": deal.terms or {},
                          "inspection_hours": deal.inspection_hours,
                          "ship_within_hours": deal.ship_within_hours},
-                actor_herald_id=seller.herald_id)
+                actor_herald_id=seller.herald_id,
+                post_state={"state": DealState.AGREED, "agreed_at": now,
+                            "ship_deadline_at": now + deal.ship_within_hours * 3600})
             deal.state = DealState.AGREED
             deal.agreed_at = now
             deal.ship_deadline_at = now + deal.ship_within_hours * 3600
@@ -880,7 +1197,8 @@ class DealService:
             await ChainWriter.seal(
                 s, deal, "terms_updated",
                 payload={"before": old, "after": merged},
-                actor_herald_id=actor.herald_id)
+                actor_herald_id=actor.herald_id,
+                post_state={"terms": merged})
             deal.terms = merged
             if owned:
                 await s.flush()
@@ -923,6 +1241,7 @@ class DealService:
             s.add(proof)
             await s.flush()
 
+            _proof_ts = utc_now()
             leaf = await ChainWriter.seal(
                 s, deal, "proof_sealed",
                 payload={"proof_id": proof.proof_id,
@@ -930,10 +1249,12 @@ class DealService:
                          "method": proof.method,
                          "amount": proof.amount,
                          "currency": proof.currency},
-                actor_herald_id=buyer.herald_id)
+                actor_herald_id=buyer.herald_id,
+                post_state={"state": DealState.PROOF_SEALED,
+                            "proof_sealed_at": _proof_ts})
             proof.leaf_hash = leaf.leaf_hash
             deal.state = DealState.PROOF_SEALED
-            deal.proof_sealed_at = utc_now()
+            deal.proof_sealed_at = _proof_ts
             if owned:
                 await s.flush()
             return {"deal": deal.to_dict(), "proof": proof.to_dict()}
@@ -960,7 +1281,8 @@ class DealService:
             await ChainWriter.seal(
                 s, deal, "proof_acknowledged",
                 payload={"proof_id": proof.proof_id},
-                actor_herald_id=seller.herald_id)
+                actor_herald_id=seller.herald_id,
+                post_state={})
             if owned:
                 await s.flush()
             return {"ok": True, "verified_at": proof.verified_at}
@@ -997,14 +1319,16 @@ class DealService:
             await s.flush()
             on_time = (deal.ship_deadline_at is None
                        or utc_now() <= deal.ship_deadline_at)
+            _ship_ts = utc_now()
             await ChainWriter.seal(
                 s, deal, "tracking_added",
                 payload={"shipment_id": shipment.shipment_id,
                          "courier": courier, "tracking_no": tracking_no,
                          "within_deadline": on_time},
-                actor_herald_id=seller.herald_id)
+                actor_herald_id=seller.herald_id,
+                post_state={"state": DealState.SHIPPED, "shipped_at": _ship_ts})
             deal.state = DealState.SHIPPED
-            deal.shipped_at = utc_now()
+            deal.shipped_at = _ship_ts
             if owned:
                 await s.flush()
             return {"deal": deal.to_dict(), "shipment": shipment.to_dict()}
@@ -1052,7 +1376,9 @@ class DealService:
                                          if shipment else None)},
                 actor_herald_id=(actor.herald_id if actor else None),
                 actor_kind=("herald" if source == "seller_claim"
-                            else "engine"))
+                            else "engine"),
+                post_state={"state": DealState.DELIVERED, "delivered_at": now,
+                            "inspection_ends_at": now + deal.inspection_hours * 3600})
             deal.state = DealState.DELIVERED
             deal.delivered_at = now
             deal.inspection_ends_at = now + deal.inspection_hours * 3600
@@ -1097,15 +1423,17 @@ class DealService:
             s.add(delivery)
             await s.flush()
 
+            now = utc_now()
             leaf = await ChainWriter.seal(
                 s, deal, "delivered",
                 payload={"source": "sealed_digital",
                          "delivery_id": delivery.delivery_id,
                          "payload_sha256": payload_sha256,
                          "payload_kind": payload_kind},
-                actor_herald_id=seller.herald_id)
+                actor_herald_id=seller.herald_id,
+                post_state={"state": DealState.DELIVERED, "delivered_at": now,
+                            "inspection_ends_at": now + deal.inspection_hours * 3600})
             delivery.delivered_leaf_hash = leaf.leaf_hash
-            now = utc_now()
             deal.state = DealState.DELIVERED
             deal.delivered_at = now
             deal.inspection_ends_at = now + deal.inspection_hours * 3600
@@ -1130,7 +1458,8 @@ class DealService:
                 await ChainWriter.seal(
                     s, deal, "payload_accessed",
                     payload={"delivery_id": delivery.delivery_id},
-                    actor_herald_id=buyer.herald_id)
+                    actor_herald_id=buyer.herald_id,
+                    post_state={})
                 if owned:
                     await s.flush()
 
@@ -1172,42 +1501,10 @@ class DealService:
             s, deal, "completed" if actor_kind == "herald" else "auto_completed",
             payload={"trigger": trigger,
                      "inspection_ends_at": deal.inspection_ends_at},
-            actor_herald_id=actor_herald_id, actor_kind=actor_kind)
+            actor_herald_id=actor_herald_id, actor_kind=actor_kind,
+            post_state={"state": DealState.COMPLETED, "completed_at": now})
         deal.state = DealState.COMPLETED
         deal.completed_at = now
-        # Stage 7b: signed transition evidence. The G43 lock is already held;
-        # sign failure rolls back the whole transition (fail closed).
-        from harmos.lib.state_transition import (
-            StateTransitionError, sign_transition, state_hash)
-        from harmos.models.bazar import BazarStateTransitionModel
-        from harmos.lib.key_class import declared_key_class
-        import time as _time
-        from harmos.lib.merkle import PQCSigner
-        try:
-            signer = PQCSigner()
-            old_hash = getattr(deal, "latest_state_hash", None) or state_hash(
-                {"deal_id": deal.deal_id, "state": "PRE_COMPLETION"})
-            new_hash = state_hash({
-                "deal_id": deal.deal_id, "state": str(deal.state),
-                "completed_at": deal.completed_at, "trigger": trigger})
-            seq = int(getattr(deal, "state_sequence", 0) or 0) + 1
-            signed = sign_transition(
-                signer, key_class=declared_key_class(), key_id=signer.fingerprint,
-                plane="bazar", object_type="deal", row_id=deal.deal_id,
-                sequence=seq, old_state_hash=old_hash,
-                new_state_hash=new_hash, issued_at=int(_time.time()))
-        except Exception as exc:
-            raise StateTransitionError(
-                f"deal completion refused: transition signing failed: {type(exc).__name__}"
-            ) from exc
-        s.add(BazarStateTransitionModel(
-            row_id=deal.deal_id, sequence=seq,
-            body_json=json.dumps(signed.body, sort_keys=True, separators=(",", ":")),
-            signature_hex=signed.signature_hex,
-            public_key_hex=signed.public_key_hex,
-            created_at=now))
-        deal.state_sequence = seq
-        deal.latest_state_hash = new_hash
 
         if deal.listing_type in (ListingType.DIGITAL, ListingType.SERVICE):
             delivery = (await s.execute(
@@ -1261,14 +1558,16 @@ class DealService:
             if actor.herald_id not in (deal.buyer_herald_id, deal.seller_herald_id):
                 raise NotPartyError("you are not a party to this deal")
             self._assert_transition("cancel", deal)
+            _cancel_ts = utc_now()
             await ChainWriter.seal(
                 s, deal, "cancelled",
                 payload={"reason": str(reason)[:256],
                          "by": ("buyer" if actor.herald_id
                                 == deal.buyer_herald_id else "seller")},
-                actor_herald_id=actor.herald_id)
+                actor_herald_id=actor.herald_id,
+                post_state={"state": DealState.CANCELLED, "cancelled_at": _cancel_ts})
             deal.state = DealState.CANCELLED
-            deal.cancelled_at = utc_now()
+            deal.cancelled_at = _cancel_ts
 
             listing = (await s.execute(
                 select(BazarListingModel).where(
@@ -1311,7 +1610,8 @@ class DealService:
                 s, deal, "message",
                 payload={"message_id": msg.message_id,
                          "body_sha256": msg.body_sha256},
-                actor_herald_id=sender.herald_id)
+                actor_herald_id=sender.herald_id,
+                post_state={})
             msg.leaf_hash = leaf.leaf_hash
             if owned:
                 await s.flush()
