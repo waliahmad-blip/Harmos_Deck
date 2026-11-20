@@ -124,7 +124,7 @@ and deliberately not reproduced here.
 | 5 | D15 ZK deletion + signed recomputation | done (32e573b) |
 | G3 | revocation wave | done (eaaa0dd + follow-up) |
 | 6 | C3 handshake | recon done; 5 founder decisions parked |
-| 7 | C4/C5 + closed-gate rebuilds (custodian x2, conclave x1) | pending |
+| 7 | C4/C5 + closed-gate rebuilds (custodian x2, conclave x1) | 7c signed bazar events done (6ca9622, 4575380, f713614); items 3-6 open |
 | 8 | DB widening (additive first) + zkml_status drop | launch blocker |
 | 9 | C6 + SLH-DSA + dynamic proofs + CI (mypy/Postgres/ACVP) + G-fixes | pending |
 | 10 | project-wide regen, frontend verifiers, SDKs, docs sync, prose, 1Password, counsel, G40 | pending |
@@ -136,7 +136,16 @@ E13 second verifier byte-for-byte; E6 clock skew; format frozen suite-agile.
 **Blocking launch:** DB widening · slh_dsa provider · genesis PROD ceremony · push HELD.
 
 **Open debt:** G1–G2, G4–G6, G9–G11, G13–G14, G16, G20–G21, G23–G24, G26–G27, G29,
-G31–G33, G38–G40. B-waves: webhook signing/replay/rotation, TOTP at rest, PoP keys,
+G31–G33, G38–G40, G44–G49.
+
+**New debt from the 2026-11-19 PQ downgrade X-ray** (full text: master ledger
+Appendix X, X6):
+G44 conduit kill switch is env-overridable via DEBUG · G45 conduit session
+carries a false cipher-suite label · G46 conduit rekey bound and replay window
+unenforced · G47 chronicle keccak silent fallback emits wrong EVM hashes ·
+G48 envelope KEK uses PBKDF2-HMAC-SHA512, not an approved KDF (founder ruling
+owed) · G49 passlib silent bcrypt downgrade. G44–G46 fold into the C3 rebuild;
+G47–G49 are independent. B-waves: webhook signing/replay/rotation, TOTP at rest, PoP keys,
 presenter registry, ledger drift, revocation hot-reload, patent counsel, prose
 overclaims, infra B4.
 

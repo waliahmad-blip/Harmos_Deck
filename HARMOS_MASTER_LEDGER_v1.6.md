@@ -4998,3 +4998,73 @@ AC5. NOT DONE IN THIS PASS: B1 (Conduit view-change signing, Wave 1 PR 2); write
 
 ---
 > **2026-11-17 update:** `packages/crypto_core` was deleted by founder ruling. References above are historical. See `docs/adr/ADR-2026-11-17-crypto-core-deletion.md` (archive tag `archive/crypto_core-final`). Production crypto doctrine: `harmos.lib` single tree.
+
+================================================================================
+APPENDIX X — SESSION RECORD 2026-11-19 (ISO 8601 UTC)
+Appended. No earlier text was edited. Supersedes the CURRENT STATE blocks above
+it for every fact stated here.
+================================================================================
+
+X1. CORRECTION TO THE HANDOFF RECORD. The handoff prompt names a "master ledger
+    STATUS APPENDIX (48b76dd)" as the tracked home of the debt registry. No such
+    section exists in this file. The G-numbered debt registry lives in
+    docs/HARMOS_OVERVIEW.md. This appendix does not invent the missing section.
+
+X2. STAGE 7c COMMITTED (three waves, branch main):
+    6ca9622  signed Bazar deal events — envelope lib, bazar_signers registry,
+             14 nullable envelope columns, seal/verify rewrite, G3 bazar plane,
+             Alembic 0023, 9 PQ proofs. 11 files, +1019/-79.
+    4575380  ruff + swallow-site fixes (G11 ask_pipeline), PQ_STATUS_AUDIT doc.
+             8 files, +183/-7.
+    f713614  scripts/provision_bazar_signer.py — generate-seed / provision /
+             verify. 579 lines.
+    Honest scope: verify_chain does NOT yet re-verify the delegation signature
+    and no public/offline delegation bundle exists. Not claimed.
+
+X3. BAZAR SIGNER PROVISIONED. key_id 3466a3e8852cf6a2, key_class DEV,
+    realm_scope '*', sequence 1, 365 days. Delegation signed by the Genesis root
+    d1e2272c3a427324... and re-verified against that pinned root. Seed exported
+    to pqc.env single-quoted (18 keys now). Deal mutations are no longer
+    fail-closed at the signer layer.
+
+X4. GATES AT THIS RECORD. Gate battery 140 passed, 1 skipped. Import boundary
+    OK: 198 files scanned, 3 allowlisted, self-check passed. Gateway healthz 200.
+
+X5. LIVE DEV DB IS STALE. The bazar background pass fails with
+    "no such column: bazar_deals.state_sequence". Alembic 0018-0023 have never
+    been applied to the live SQLite database (fresh DBs come from create_all;
+    the fresh-chain test proves the chain, not the live file). Applying them is
+    additive but mutates the live DB and needs explicit founder approval.
+
+X6. NEW DEBT FROM THE PQ DOWNGRADE X-RAY (2026-11-19). Recorded here so it stops
+    living only in a chat transcript:
+    G44  conduit_service.py:44-49 — the simulated-handshake kill switch is
+         `if not settings.DEBUG`, and DEBUG is env-controlled (config.py:28).
+         That is an override, contradicting "no override exists". The 23-test
+         kill-switch suite pins behaviour but not the env vector.
+    G45  conduit_service.py:745 — session labelled
+         "Noise_IK_ML-KEM-1024-ChaChaPoly1305" while the construction is a
+         SHA3-256 keystream XOR plus HMAC-SHA256. False crypto-suite label.
+    G46  conduit_service.py:700,706,752,786,856 — MAX_FRAMES_BEFORE_REKEY is
+         never enforced and ReplayWindow is created and deleted but never
+         consulted in decrypt_payload. No rekey bound, no replay detection.
+    G47  chronicle_service.py:1014,1017 — silent fallback to sha3_256/sha256
+         when pycryptodome keccak is absent. Keccak-256 is not SHA3-256; a
+         silent fallback emits wrong EVM hashes instead of failing loudly.
+    G48  security.py:1042-1131 — envelope KEK derived with PBKDF2-HMAC-SHA512
+         at 210k iterations. Not in the approved KDF list (Argon2id is the sole
+         approved password-KDF exception). FOUNDER RULING OWED.
+    G49  security.py:1320 — CryptContext schemes ["argon2","bcrypt"] with
+         deprecated="auto": a silent bcrypt downgrade if argon2 is unavailable.
+    G44-G46 fold into the C3 rebuild (one wave, as already ruled). G47-G49 are
+    independent and can land before C3.
+
+X7. DEPENDENCY DECISION OWED. ecdsa==0.19.2 is installed, pulled in by
+    python-jose. JWT is HS256-only, so the ECDSA code path is unused. Removing
+    or replacing python-jose is a dependency change and needs founder approval.
+
+X8. CLEARED, NO ACTION. chronicle BTC double-SHA256 / EVM keccak / Solana PDA
+    and Cosmos ICS-23 value_hash are rail serializers (EXTERNAL_RECORDED /
+    PROTOCOL_MANDATED). SigV4, Stripe HMAC, webhook HMAC, TOTP SHA-1, JWT HS256
+    are protocol-mandated or internal-auth. AESGCM/HKDF/mlkem/mldsa imports are
+    correct. ask.py receipt chain is already SHA-512; only its docstring lied.
