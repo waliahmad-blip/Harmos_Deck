@@ -147,6 +147,17 @@
   // ── live ───────────────────────────────────────────────────────
   let timers: ReturnType<typeof setInterval>[] = [];
   let t2: ReturnType<typeof setTimeout>[] = [];
+  async function registerPeer(): Promise<void> {
+    if (!registerName.trim()) return;
+    try {
+      await gateway.conduit.registerPeer({ node_id: registerName.trim(), device_type: "sovereign-node", p2p_endpoint: "", public_key_hex: "", jurisdiction: "GLOBAL" });
+      const p = (await gateway.conduit.peers()) as { peers?: Peer[] };
+      const rows = keyedRows<Peer>(p.peers, "id");
+      if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; }
+      registerName = ""; conduitErr = "";
+    } catch (e) { conduitErr = e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER refused"; }
+  }
+
   onMount(async () => {
     ready = true;
     const tryLoad = async (call: () => Promise<Any>, apply: (d: Any) => void, mark: (s: Src) => void) => {
@@ -173,10 +184,16 @@
     // BFT round machine — phase advances every 850ms, round on COMMIT wrap
     timers.push(setInterval(() => { bftPhase = (bftPhase + 1) % 4; if (bftPhase === 0) bftRound++; }, 850));
     timers.push(setInterval(() => {
-      mesh = { ...mesh, throughput: (780 + Math.floor(Math.random() * 80)) + " KB/s", latency: 15 + Math.floor(Math.random() * 8) };
+      void gateway.conduit.topology().then((d) => {
+        const t = ((d as Record<string, unknown>).topology ?? {}) as Record<string, unknown>;
+        const pc = Array.isArray(t.peers) ? (t.peers as unknown[]).length : (typeof t.peer_count === "number" ? t.peer_count : null);
+        if (pc !== null) mesh = { ...mesh, peers: pc };
+        if (typeof t.latency_ms === "number") mesh = { ...mesh, latency: t.latency_ms };
+        if (typeof t.throughput_kbps === "number") mesh = { ...mesh, throughput: t.throughput_kbps + " KB/s" };
+        meshSrc = "LIVE";
+      }).catch(() => {});
       sessions = sessions.map((s2) => ({ ...s2, age: s2.age + 2 }));
-      vectorClock = vectorClock.map((v) => ({ ...v, t: v.t + (Math.random() < 0.4 ? 1 : 0) }));
-    }, 2200));
+    }, 15000));
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>
@@ -282,8 +299,9 @@
             </div>
             <div class="register-row">
               <input class="con-field mono" bind:value={registerName} placeholder="node name" />
-              <button class="con-btn mono" onclick={() => { if (!registerName.trim()) return; peers = [...peers, { id: "P-" + (peers.length + 1), name: registerName.trim(), x: 20 + Math.random() * 60, y: 20 + Math.random() * 55, region: "NEW", latency: 40 + Math.floor(Math.random() * 80) }]; registerName = ""; }}>REGISTER</button>
+              <button class="con-btn mono" onclick={() => { void registerPeer(); }}>REGISTER</button>
             </div>
+            {#if conduitErr}<div class="con-err mono" role="alert">{conduitErr}</div>{/if}
           </div>
         </div>
       </section>
@@ -583,4 +601,5 @@
   }
   @media (max-width: 480px) { .con-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
   .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+  .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
 </style>

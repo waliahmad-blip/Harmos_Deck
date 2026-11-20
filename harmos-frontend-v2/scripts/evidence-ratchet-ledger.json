@@ -56,7 +56,7 @@
     {
       "rule": "evidence_badge_usage",
       "path": "src/routes/bazar/DealRoom.svelte",
-      "count": 1,
+      "count": 2,
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
       "wave": "D-evidence-ui"
     }
@@ -68,6 +68,6 @@
     "random_hex": 0,
     "hex_generator": 0,
     "fake_hash": 0,
-    "evidence_badge_usage": 4
+    "evidence_badge_usage": 5
   }
 }

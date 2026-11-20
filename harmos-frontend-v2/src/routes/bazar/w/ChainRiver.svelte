@@ -20,10 +20,10 @@
   // ═════════════════════════════════════════════════════════════════════
   import { shortHash, fmtTs } from "../../../lib/bazar.svelte";
 
-  let { leaves = [] as { label: string; hash?: string; at?: number }[],
+  let { leaves = [] as { label: string; hash?: string; at?: number; signed?: boolean }[],
         running = false,
         results = null as boolean[] | null }:
-    { leaves?: { label: string; hash?: string; at?: number }[];
+    { leaves?: { label: string; hash?: string; at?: number; signed?: boolean }[];
       running?: boolean; results?: boolean[] | null } = $props();
 
   // Lit count sweeps forward while the tug runs; results paint the verdict.
@@ -72,6 +72,7 @@
           <div class="bt-meta">
             <span class="bt-label">{leaf.label}</span>
             {#if leaf.hash}<span class="bt-hash bz-hash">{shortHash(leaf.hash)}</span>{/if}
+            {#if leaf.signed === false}<span class="bt-legacy">unsigned (legacy)</span>{/if}
             {#if leaf.at}<span class="bt-at">{fmtTs(leaf.at)}</span>{/if}
           </div>
           {#if i < leaves.length - 1}
@@ -136,4 +137,5 @@
 
   @media (prefers-reduced-motion: reduce) {
   }
+  .bt-legacy { display: inline-block; margin-top: 3px; padding: 2px 6px; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 8px; letter-spacing: 0.06em; }
 </style>

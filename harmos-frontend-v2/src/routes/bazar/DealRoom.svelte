@@ -67,6 +67,7 @@
   let chainResults = $state<boolean[] | null>(null);
   let chainOk = $state<boolean | null>(null);
   let chainBrokenSeq = $state<number | null>(null);
+  let chainEvidence = $state<{ signed: number; legacy: number; label: "MLDSA87" | "NONE"; freshness: string } | null>(null);
 
   const deal = $derived(room?.deal ?? {});
   const listing = $derived(room?.listing ?? {});
@@ -79,12 +80,14 @@
   const isBuyer = $derived(myRole === "buyer");
   const terminal = $derived(["completed", "cancelled", "resolved"].includes(stateName));
   const timeline = $derived((room?.timeline ?? room?.events ?? []) as
-    { label?: string; event?: string; hash?: string; leaf_hash?: string; at?: number; created_at?: number }[]);
+    { label?: string; event?: string; hash?: string; leaf_hash?: string; at?: number; created_at?: number;
+      signature_hex?: string; signer_key_id?: string; envelope_version?: number; digest_algorithm?: string; key_class?: string }[]);
 
   const leaves = $derived(timeline.map((e) => ({
     label: (e.label ?? e.event ?? "event").toUpperCase().replace(/_/g, " "),
     hash: e.hash ?? e.leaf_hash,
     at: e.at ?? e.created_at,
+    signed: !!(e.signature_hex && e.signature_hex.length > 0),
   })));
 
   // THE TWO PAGES — room talk split by hand, each side in room order
@@ -114,6 +117,7 @@
       await refresh();
     } catch (e) {
       actionErr = errLine(e);
+      if (/provision|signer/i.test(actionErr)) actionErr = `SIGNING KEY NOT PROVISIONED — ${actionErr}`;
     } finally {
       busy = false;
     }
@@ -185,7 +189,7 @@
 
   async function verifyChain(): Promise<void> {
     const t = needToken(); if (!t) return;
-    chainRunning = true; chainResults = null; chainOk = null; chainBrokenSeq = null;
+    chainRunning = true; chainResults = null; chainOk = null; chainBrokenSeq = null; chainEvidence = null;
     try {
       const res = await gateway.bazar.dealVerifyChain(t, id) as Record<string, any>;
       const verified = res.verified === true;
@@ -194,6 +198,11 @@
       chainBrokenSeq = brokenSeq;
       chainResults = leaves.map((_, i) => brokenSeq == null ? verified : (i + 1) < brokenSeq);
       chainOk = verified && headMatch;
+      const signed = typeof res.signed_events === "number" ? res.signed_events : 0;
+      const legacy = typeof res.legacy_unsigned_events === "number" ? res.legacy_unsigned_events : 0;
+      const label = res.evidence_label === "MLDSA87" && verified && legacy === 0 ? "MLDSA87" : "NONE";
+      const freshness = typeof res.freshness === "string" ? res.freshness : "unestablished";
+      chainEvidence = { signed, legacy, label, freshness };
     } catch (e) {
       chainOk = false;
       chainResults = leaves.map(() => false);
@@ -426,8 +435,14 @@
         </div>
         <ChainRiver {leaves} running={chainRunning} results={chainResults} />
         <div class="lt-evidence">
-          <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
-          <span class="lt-evnote mono">Signed state-transition: Unverified — the signed record is not yet exposed for client verification.</span>
+          {#if chainEvidence}
+            <EvidenceBadge label={chainEvidence.label} recordClass="REAL" keyClass="PROD" verification={chainEvidence.label === "MLDSA87" ? "verified" : "unverified"} />
+            <span class="lt-evnote mono">{chainEvidence.signed} signed · {chainEvidence.legacy} unsigned (legacy) · freshness {chainEvidence.freshness === "unestablished" ? "not established" : chainEvidence.freshness}.</span>
+            {#if chainEvidence.legacy > 0}<span class="bz-legacy mono">unsigned (legacy) — {chainEvidence.legacy} pre-7c event(s) carry evidence NONE.</span>{/if}
+          {:else}
+            <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
+            <span class="lt-evnote mono">Tug the thread to verify the signed event chain; evidence renders only on real verification.</span>
+          {/if}
         </div>
         {#if chainOk === true}<div class="bz-ok">BINDING HOLDS — event-chain tamper-evidence verified. Not freshness, not rollback-proof; anchor checkpoints bind the latest head.</div>{/if}
         {#if chainOk === false}<div class="bz-err">A STITCH SNAPPED{chainBrokenSeq != null ? ` at sequence ${chainBrokenSeq}` : ""} — fail-closed, never green. Export the evidence pack; this is exactly what it is for.</div>{/if}
@@ -580,4 +595,5 @@
   .lt-atomic { margin: 10px 0 0; font-size: 9px; letter-spacing: 0.1em; color: var(--ink-dim); border: 1px solid var(--line); border-radius: 7px; padding: 7px 10px; }
   .lt-evidence { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
   .lt-evnote { font-size: 8px; letter-spacing: 0.06em; color: var(--ink-faint); }
+  .bz-legacy { display: inline-block; margin-top: 6px; padding: 4px 8px; border: 1px solid rgba(245,158,11,0.5); border-radius: 6px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
 </style>
