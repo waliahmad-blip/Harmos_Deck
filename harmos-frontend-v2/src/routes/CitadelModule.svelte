@@ -335,6 +335,7 @@
         </div>
         <div class="pcr-layout">
           <div class="pcr-grid">
+            {#if pcrs.length === 0}<div class="m-empty mono">NO PCR REGISTERS — the enclave has not extended a measurement yet.</div>{/if}
             {#each pcrs as p (p.idx)}
               <button class="pcr-slot" class:sel={selPcr === p.idx} onclick={() => (selPcr = p.idx)}>
                 <span class="ps-idx mono">{p.idx}</span>
@@ -898,4 +899,5 @@
     .key-timeline { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 480px) { .m-title { font-size: 18px; } .pcr-grid { grid-template-columns: repeat(3, 1fr); } }
+  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
 </style>

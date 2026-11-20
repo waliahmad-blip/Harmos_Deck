@@ -259,6 +259,7 @@
         </div>
         <div class="sbx-layout">
           <div class="sbx-list">
+            {#if sbxes.length === 0}<div class="m-empty mono">NO SANDBOXES — spawn one to begin.</div>{/if}
             {#each sbxes as s, i (s.id)}
               <button class="sbx-row" class:sel={selSbx === i} onclick={() => (selSbx = i)}>
                 <span class="sr-id mono">{s.id}</span>
@@ -291,6 +292,7 @@
         </div>
         <div class="man-layout">
           <div class="man-list">
+            {#if manifests.length === 0}<div class="m-empty mono">NO MANIFESTS — the registry is empty.</div>{/if}
             {#each manifests as m, i (m.id)}
               <button class="man-row" class:sel={selMan === i} onclick={() => (selMan = i)}>
                 <span class="mr-name mono">{m.name} <i>v{m.version}</i></span>
@@ -625,4 +627,5 @@
   @media (max-width: 480px) { .gen-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } .gb-grid { grid-template-columns: 1fr; } }
   .gen-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
   .gen-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
 </style>

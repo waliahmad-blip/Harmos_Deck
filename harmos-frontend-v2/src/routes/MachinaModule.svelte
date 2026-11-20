@@ -350,6 +350,7 @@
         <span class="tc-spread">SPREAD {spread}</span>
       </div>
       <div class="tape-flow" aria-live="polite">
+        {#if trades.length === 0}<div class="m-empty mono">NO EXECUTIONS — the tape is empty.</div>{/if}
         {#each trades.slice(0, 14) as t (t.id)}
           <span class="print mono {tapeSide(t.price)}">
             <b>{num(t.price).toFixed(1)}</b>
@@ -393,6 +394,7 @@
         </div>
         <div class="pass-grid">
           <div class="pass-list">
+            {#if passports.length === 0}<div class="m-empty mono">NO DID PASSPORTS issued yet.</div>{/if}
             {#each passports as p, i (p.did)}
               <div class="pass-row" class:sel={selPass === i} role="button" tabindex="0" onclick={() => (selPass = i)} onkeydown={(e) => e.key === "Enter" && (selPass = i)}>
                 <span class="pr-name mono">{p.name}</span>
@@ -436,6 +438,7 @@
         </div>
         <div class="chan-grid">
           <div class="chan-list">
+            {#if channels.length === 0}<div class="m-empty mono">NO PAYMENT CHANNELS open.</div>{/if}
             {#each channels as c, i (c.id)}
               <div class="chan-row" class:sel={selChan === i} role="button" tabindex="0" onclick={() => (selChan = i)} onkeydown={(e) => e.key === "Enter" && (selChan = i)}>
                 <span class="cr-id mono">{c.id}</span>
@@ -871,4 +874,5 @@
   }
   @media (max-width: 480px) { .mach-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
   .mach-err { margin: 8px 0; padding: 8px 10px; border: 1px solid rgba(239,68,68,0.5); border-radius: 7px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 8px; letter-spacing: 0.06em; }
+  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
 </style>

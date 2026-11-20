@@ -310,6 +310,7 @@
       <section class="con-panel">
         <div class="sp-head"><div><div class="m-section-title mono">04 · NOISE SESSIONS</div><p class="sp-sub">POST /v1/conduit/noise/initiate · /accept · DELETE /sessions/{'{id}'}</p></div></div>
         <div class="noise-list">
+          {#if sessions.length === 0}<div class="m-empty mono">NO ACTIVE SESSIONS — the mesh is quiet.</div>{/if}
           {#each sessions as s (s.id)}
             <div class="noise-row">
               <span class="ns-id mono">{s.id}</span>
@@ -602,4 +603,5 @@
   @media (max-width: 480px) { .con-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
   .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
   .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
+  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
 </style>
