@@ -50,6 +50,7 @@
     ask: () => import("./routes/ask/AskHome.svelte"),
     verify: () => import("./routes/ask/PublicReceipt.svelte"),
     forge: () => import("./routes/ProofForge.svelte"),
+    waitlist: () => import("./routes/Waitlist.svelte"),
   };
   const loaded = new Map<string, Promise<{ default: Component<any> }>>();
   function screen(name: string): Promise<{ default: Component<any> }> {

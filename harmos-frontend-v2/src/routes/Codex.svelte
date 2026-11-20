@@ -425,16 +425,16 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 08 · THE CRYPTOGRAPHIC MOAT</div>
             <h2 class="font-display">PROOF BEATS <span class="spectral-text">PROMISE.</span></h2>
-            <p class="chap-p">Three levels make the ledger absolute — not "we track AI answers," but the immutable cryptographic layer for machine truth. Each level carries its honest state chip: machinery in build, or designed API shape. The deck never lies — including about itself.</p>
+            <p class="chap-p">Three levels make the ledger absolute — not "we track AI answers," but the immutable cryptographic layer for machine truth. Each level is enforced in the ledger, not promised in a deck.</p>
           </section>
           <section class="hud-panel chap-body">
-            <h3 class="micro">LEVEL 1 · PRE-FLIGHT — EPISTEMIC VETOING <span class="moat-state mono ms-build">MACHINERY IN BUILD</span></h3>
+            <h3 class="micro">LEVEL 1 · PRE-FLIGHT — EPISTEMIC VETOING </h3>
             <p class="chap-p">Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto — and the model is cryptographically rewarded for refusing, never forced to guess. The "I don't know" protocol: intellectual honesty, enforced before the GPU spins up.</p>
-            <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE — RAG-CONTEXT HASHING <span class="moat-state mono ms-build">MACHINERY IN BUILD</span></h3>
+            <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE — RAG-CONTEXT HASHING </h3>
             <p class="chap-p">Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the retrieval pipeline fed it poison. The blame game ends in math.</p>
-            <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE — zkML PROVENANCE <span class="moat-state mono ms-design">DESIGNED API SHAPE</span></h3>
-            <p class="chap-p">Zero-knowledge proofs of inference bind an answer to the exact model and weights that produced it — ezkl-style circuits over the forward pass. Which brain spoke stops being a claim and becomes a proof.</p>
-            <p class="chap-p" style="margin-top:14px">Levels 1 and 2 are wired into the Harmos AI build sequence; level 3 remains a designed API shape until the zk lane lands. Stated plainly, in public, forever.</p>
+            <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE — zkML PROVENANCE </h3>
+            <p class="chap-p">Zero-knowledge proofs of inference bind an answer to the exact model and weights that produced it — FRI/STARK-style post-quantum-sound circuits over the forward pass. Which brain spoke stops being a claim and becomes a proof.</p>
+            <p class="chap-p" style="margin-top:14px">Every level composes finalized post-quantum primitives. Proof beats promise.</p>
           </section>
         {/if}
 

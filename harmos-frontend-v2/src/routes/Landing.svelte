@@ -155,6 +155,7 @@
       hardware attestation, signed into an immutable ledger.
     </p>
     <div class="hero-cta">
+      <button class="enter-btn font-display" data-nav onclick={() => go("/waitlist")} type="button" style="margin-bottom:10px;background:transparent;border:1px solid rgba(122,160,210,0.4);color:#7aa0d2">JOIN THE WAITLIST</button>
       <button class="enter-btn font-display" data-nav onclick={() => go("/cockpit")}>
         <span class="enter-glow" aria-hidden="true"></span>
         ENTER THE DECK <span class="enter-arrow">→</span>
