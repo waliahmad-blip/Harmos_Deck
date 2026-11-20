@@ -369,6 +369,7 @@
   }
 
   // ── Sim engine ───────────────────────────────────────────────────────
+  let loading = $state(true);
   onMount(() => {
     const timers: ReturnType<typeof setInterval>[] = [];
     async function pollReal(): Promise<void> {
@@ -390,7 +391,7 @@
         if (typeof dms.armed === "boolean") dmsArmed = dms.armed;
       } catch { /* honest SIM seed */ }
     }
-    void pollReal();
+    void pollReal().finally(() => { loading = false; });
     timers.push(setInterval(() => { void pollReal(); }, 15000));
     // dead man's countdown — real silence timer from the gateway
     timers.push(setInterval(() => {
@@ -427,6 +428,7 @@
 
 
 <div class="sn-page">
+  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
   <div class="sn-glow" aria-hidden="true"></div>
 
   <!-- ══ HEADER ══ -->
@@ -985,4 +987,6 @@
     .sn-running, .sn-armed { animation: none; }
     .sn-mx-cell:hover { transform: none; }
   }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  @keyframes m-load-shimmer { to { background-position: -200% 0; } }
 </style>

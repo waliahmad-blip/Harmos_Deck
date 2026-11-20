@@ -58,7 +58,10 @@
   ];
 
   let open = $state(false);
-  let voiceOn = $state(true);
+  let voiceOn = $state(false);
+  let voiceConsent = $state(readVoiceConsent());
+  function readVoiceConsent(): boolean { try { return localStorage.getItem("harmos.voice.consent") === "1"; } catch { return false; } }
+  function acceptVoice(): void { voiceConsent = true; voiceOn = true; try { localStorage.setItem("harmos.voice.consent", "1"); } catch { /* private */ } }
   let input = $state("");
   let busy = $state(false);
   let recording = $state(false);
@@ -169,10 +172,10 @@
       if (asName) askerName = asName;
       if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
       else awaitingName = null;
-      const speech = voiceOn ? await prepareSpeech(answer) : null;
+      const speech = voiceOn && voiceConsent ? await prepareSpeech(answer) : null;
       msgs[idx] = { role: "a", text: answer };
       if (speech) void speech.play().catch(() => undefined);
-      else if (voiceOn) say("Spoken answers are not available right now. The answer above is the text.");
+      else if (voiceOn && voiceConsent) say("Spoken answers are not available right now. The answer above is the text.");
     } catch (err) {
       if (err instanceof PresenterRefusal && err.status === 503) status = "offline";
       msgs[idx] = { role: "a", text: refusalText(err) };
@@ -253,6 +256,7 @@
 
   async function startVoice(): Promise<void> {
     if (busy || recording) return;
+    if (!voiceConsent) { say("Voice requires your consent. Press ENABLE VOICE — microphone audio is transcribed on Harmos hardware and never retained; spoken answers are synthesised by Fish Audio."); return; }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       say("Voice needs a secure connection. Open HARMOS from this computer, or use the secure address, then try the mic again. You can type your question meanwhile.");
       return;
@@ -411,10 +415,11 @@
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
           <i></i><span class="ha-live-txt">{status === "live" ? "PRESENTER · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>
         </span>
+        {#if !voiceConsent}<p class="ha-consent mono">Enabling voice consents to: microphone audio transcribed on Harmos hardware (never retained) and spoken answers synthesised by Fish Audio.</p>{/if}
         <button class="ha-voice-toggle mono" class:off={!voiceOn} type="button" aria-pressed={voiceOn}
-          onclick={() => (voiceOn = !voiceOn)} aria-label={voiceOn ? "Turn Harmos voice off" : "Turn Harmos voice on"}>
+          onclick={() => (voiceConsent ? (voiceOn = !voiceOn) : acceptVoice())} aria-label={voiceConsent ? (voiceOn ? "Turn Harmos voice off" : "Turn Harmos voice on") : "Enable Harmos voice"}>
           <span class="ha-voice-orb" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>{voiceOn ? "VOICE ON" : "VOICE OFF"}</span>
+          <span>{voiceConsent ? (voiceOn ? "VOICE ON" : "VOICE OFF") : "ENABLE VOICE"}</span>
         </button>
         <button class="ha-close" type="button" onclick={() => (open = false)} aria-label="Close HARMOS">✕</button>
       </header>
@@ -670,4 +675,5 @@
     transition: border-color 0.15s ease, color 0.15s ease; }
   .ha-chip:hover:not(:disabled) { border-color: #00e5ff; color: #d8f6ff; }
   .ha-chip:disabled { opacity: 0.45; cursor: default; }
+  .ha-consent { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122,160,210,0.3); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.06em; }
 </style>
