@@ -90,6 +90,7 @@ from harmos.schemas.custodian import (
     WalletResponse,
     WalletUpdateRequest,
     CosignerListResponse,
+    CosignerOut,
     CosignTranscriptResponse,
     WithdrawalApproveRequest,
     WithdrawalCreateRequest,

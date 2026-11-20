@@ -1994,7 +1994,7 @@ class RedTeamAgent:
                 if len(decoded) >= 6 and any(char.isalpha() for char in decoded):
                     decoded_chunks.append(decoded)
             except Exception:
-                logger.debug("chunk decode failed — candidate skipped (non-gate path)")
+                _log.debug("chunk decode failed — candidate skipped (non-gate path)")
                 continue
         return decoded_chunks
 

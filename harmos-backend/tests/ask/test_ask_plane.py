@@ -23,6 +23,8 @@ USPTO Patent #63/915,788
 """
 from __future__ import annotations
 
+from typing import Any, Dict
+
 import pytest
 
 from harmos.models.ask import (

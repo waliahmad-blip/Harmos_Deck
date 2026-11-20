@@ -498,8 +498,11 @@ class WhatsAppNoticeSender:
         msg_id = None
         try:
             msg_id = data["messages"][0]["id"]
-        except Exception:  # receipt without an id is still a receipt
-            pass
+        except Exception as exc:  # receipt without an id is still a receipt
+            logger.warning(
+                "receipt without an id — channel=whatsapp mode=%s error=%s",
+                self.mode, type(exc).__name__,
+            )
         return NoticeReceipt(channel="whatsapp", mode=self.mode,
                              provider_id=msg_id, at=utc_now())
 

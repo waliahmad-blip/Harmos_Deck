@@ -946,7 +946,7 @@ __all__ = [
     "ProxyModelError", "ProxyUpstreamError", "ProxyNotFoundError",
     "ProxySignerError",
     # Machinery
-    "SlidingWindowLimiter", "rate_limiter",
+    "rate_limiter",
     "KeyService", "key_service",
     "ReceiptService", "receipt_service",
     "CascadeLeg", "resolve_cascade",

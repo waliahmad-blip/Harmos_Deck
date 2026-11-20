@@ -2231,8 +2231,10 @@ async def write_metric(event: str, *, query_id: Optional[str] = None,
                 abstained=abstained, latency_ms=latency_ms,
                 cost_usd=cost_usd, extra=extra or {}))
             await s.flush()
-    except Exception:
-        pass
+    except Exception as exc:
+        _log.warning("harmos.ask.metrics_insert_failed",
+                     event=event, query_id=query_id,
+                     error=type(exc).__name__)
 
 
 # ==============================================================================
