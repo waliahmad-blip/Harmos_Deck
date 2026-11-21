@@ -218,6 +218,7 @@
       <span class="oq-line"></span>
     </div>
     <div class="thru" aria-label="Operations throughput, last 24 hours">
+      <div class="thru-head mono"><span>THROUGHPUT · 24H</span><span class="thru-sim">SIM</span></div>
       <div class="thru-bars">
         {#each THROUGHPUT_MOCK as v, i (i)}
           <span class="thru-bar" style="height:{Math.round((v / 21) * 100)}%; animation-delay:{i * 0.9}s" title="{v} ops"></span>
@@ -290,4 +291,6 @@
     .hud-head { flex-wrap: wrap; row-gap: 6px; }
     .titles { flex: 1 1 100%; }
   }
+  .thru-head { display: flex; justify-content: space-between; align-items: center; font-size: 8px; letter-spacing: 0.14em; color: #5f7ea3; margin-bottom: 4px; }
+  .thru-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); border-radius: 4px; padding: 1px 6px; }
 </style>
