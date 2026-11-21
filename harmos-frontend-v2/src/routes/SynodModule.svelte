@@ -914,10 +914,7 @@
   .verify-btn:disabled { opacity: 0.4; cursor: default; }
   .verify-btn.checking { animation: live-blink 0.9s infinite; }
   .sig-verdict { margin-top: 8px; display: flex; flex-direction: column; gap: 3px; border-radius: 7px; padding: 8px 10px; font-size: 8px; letter-spacing: 0.08em; }
-  .sig-verdict.ok { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.3); }
-  .sig-verdict.bad { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); }
   .sv-badge { font-weight: 700; font-size: 10px; }
-  .sig-verdict.ok .sv-badge { color: #22c55e; } .sig-verdict.bad .sv-badge { color: #ef4444; }
   .sv-hash { color: rgba(122,160,210,0.4); font-size: 7px; overflow: hidden; text-overflow: ellipsis; }
 
   /* 06 constitutional audit */

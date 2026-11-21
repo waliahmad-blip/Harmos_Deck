@@ -280,51 +280,10 @@
   .boot-log { background: rgba(0,0,0,0.2); border: 1px solid rgba(122,160,210,0.05); border-radius: 4px; padding: 6px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; line-height: 1.7; color: rgba(168,200,240,0.5); }
   .log-line { display: flex; gap: 6px; }
   .log-time { color: rgba(122,160,210,0.25); flex-shrink: 0; }
-  .progress-track { height: 3px; border-radius: 2px; background: rgba(122,160,210,0.06); overflow: hidden; }
-  .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #00e5ff, #a855f7); }
-  .progress-val { font-size: 7px; color: rgba(122,160,210,0.25); margin-top: 1px; }
   .spark-svg { width: 100%; height: 20px; }
-  .mem-bars { display: flex; gap: 3px; height: 20px; align-items: flex-end; }
-  .mem-bar { flex: 1; background: rgba(122,160,210,0.06); border-radius: 2px; height: 100%; position: relative; overflow: hidden; }
-  .mem-fill { position: absolute; bottom: 0; left: 0; right: 0; border-radius: 2px; transition: height 0.5s; }
-  .net-row { display: flex; justify-content: space-between; padding: 1px 0; }
-  .net-label { font-size: 6px; color: rgba(122,160,210,0.25); }
-  .net-val { font-size: 8px; }
-  .threat-segs { display: flex; gap: 3px; height: 4px; }
-  .threat-seg { flex: 1; border-radius: 2px; background: rgba(122,160,210,0.08); transition: all 0.5s; }
-  .threat-seg.active { background: var(--seg-color); box-shadow: 0 0 6px var(--seg-color); }
-  .threat-text { font-size: 8px; margin-top: 2px; }
-  .op-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; justify-items: center; }
-  .op-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(122,160,210,0.1); }
-  .op-dot.online { background: #22c55e; box-shadow: 0 0 3px rgba(34,197,94,0.3); }
-  .map-svg { width: 100%; height: 38px; border-radius: 3px; background: rgba(0,0,0,0.1); }
-  .mod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-  .mod-item { background: rgba(0,0,0,0.15); border: 1px solid rgba(122,160,210,0.05); border-radius: 3px; padding: 2px; text-align: center; font-size: 9px; color: var(--m-color); }
-  .hash-scroll { font-size: 7px; color: rgba(122,160,210,0.15); white-space: nowrap; display: block; }
-  .cons-bar { display: flex; height: 3px; border-radius: 2px; overflow: hidden; background: rgba(122,160,210,0.06); }
-  .cons-for { background: linear-gradient(90deg, #22c55e, #00e5ff); transition: width 0.5s; }
-  .cons-against { background: rgba(239,68,68,0.2); transition: width 0.5s; }
-  .prop-name { font-size: 9px; display: block; }
-  .prop-sub { font-size: 7px; color: rgba(122,160,210,0.25); display: block; }
-  .stake-bars { display: flex; gap: 5px; height: 24px; align-items: flex-end; }
-  .stake-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-  .stake-bar { width: 100%; border-radius: 2px; transition: height 0.5s; }
-  .stake-item span { font-size: 6px; color: rgba(122,160,210,0.25); }
-  .val-row { display: flex; gap: 5px; }
-  .val-dot { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; animation: val-pulse 2s ease-in-out infinite; }
   @keyframes val-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
-  .val-dot span { font-size: 6px; color: #fff; text-shadow: 0 0 3px rgba(0,0,0,0.5); }
-  .reward-val { font-size: 10px; display: block; }
-  .reward-sub { font-size: 7px; color: rgba(122,160,210,0.25); display: block; margin-top: 1px; }
 
   /* RIGHT SPECIFIC */
-  .ring-svg { width: 100%; max-width: 100px; margin: 0 auto; }
-  .entropy-val { font-size: 10px; color: #a855f7; letter-spacing: 0.15em; font-family: 'JetBrains Mono', monospace; }
-  .entropy-sub { font-size: 6px; color: rgba(122,160,210,0.2); }
-  .audit-list { display: flex; flex-direction: column; gap: 1px; }
-  .audit-line { display: flex; align-items: center; gap: 4px; padding: 1px 3px; }
-  .audit-dot { font-size: 5px; color: #00e5ff; }
-  .audit-text { font-size: 7px; color: rgba(168,200,240,0.4); }
 
   /* CENTER */
   .gate-center { display: flex; align-items: center; justify-content: center; min-height: 0; }
