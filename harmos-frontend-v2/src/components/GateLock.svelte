@@ -61,44 +61,40 @@
     tick();
   }
 
-  // LIVE telemetry
-  let liveLatency = $state(12), liveCpu = $state(42), liveMem = $state(68);
-  let liveNetIn = $state(12.4), liveNetOut = $state(8.7), liveBlock = $state(1249032);
-  let liveUptime = $state(0), liveThreat = $state(1), hashShift = $state(0);
-  let firewallPkts = $state(84732), anomalyScore = $state(0.3);
-  let consensusFor = $state(97);
-  let liveReward = $state(2847.32), stakingApr = $state(11.4);
-  let sessionEntropy = $state("a7f3e9d2");
-  let auditEvents = $state(["TEE attestation valid","Operator V7 joined","ML-DSA key rotated"]);
-  let biometric = $state("SCANNING"), voiceprint = $state("MATCHED");
-  let ocular = $state("VERIFIED"), behavior = $state("NOMINAL");
-  let signatureValid = $state(true), gatewayActive = $state(true);
-  let intrusionCount = $state(0), lastEvent = $state("NONE");
-  let encryptionLayer = $state("AES-256-GCM + TLS 1.3");
-  let quantumKey = $state("KYBER-1024");
+  // Honest lock telemetry: one real gateway probe + real session uptime +
+  // the server-verified device-pass state. No fabricated CPU/mem/firewall.
+  let liveLatency = $state<number | null>(null);
+  let gatewayUp = $state<boolean | null>(null);
+  let latencyHist = $state<number[]>([]);
+  let liveUptime = $state(0);
+  let devicePassValid = $state<boolean | null>(null);
+
+  const latencyPoints = $derived.by(() => {
+    const h = latencyHist.length ? latencyHist : [0];
+    const max = Math.max(40, ...h);
+    return h.map((v, i) => `${(i / Math.max(1, h.length - 1)) * 200},${28 - (v / max) * 26}`).join(" ");
+  });
+
+  async function probe(): Promise<void> {
+    const t0 = performance.now();
+    try {
+      const r = await fetch(`${AGENT_BASE}/healthz`, { cache: "no-store" });
+      const ms = Math.round(performance.now() - t0);
+      gatewayUp = r.ok;
+      liveLatency = r.ok ? ms : null;
+      if (r.ok) latencyHist = [...latencyHist.slice(-19), ms];
+    } catch {
+      gatewayUp = false;
+      liveLatency = null;
+    }
+  }
 
   onMount(() => {
-    // Trusted device: a server-verified device pass opens the deck directly.
-    void checkTrust().then((ok) => { if (ok) { gate.unlocked = true; gate.phase = "deck"; } });
-    const t1 = setInterval(()=>liveLatency=8+Math.round(Math.random()*16),600);
-    const t2 = setInterval(()=>liveCpu=30+Math.round(Math.random()*55),800);
-    const t3 = setInterval(()=>liveMem=40+Math.round(Math.random()*50),1000);
-    const t4 = setInterval(()=>{liveNetIn=+(8+Math.random()*8).toFixed(1);liveNetOut=+(5+Math.random()*6).toFixed(1)},900);
-    const t5 = setInterval(()=>liveBlock++,3000);
-    const t6 = setInterval(()=>liveUptime++,1000);
-    const t7 = setInterval(()=>liveThreat=Math.max(1,Math.min(5,Math.round(1+Math.random()*4))),3000);
-    const t8 = setInterval(()=>hashShift=(hashShift+1)%100,50);
-    const t9 = setInterval(()=>firewallPkts+=Math.round(Math.random()*50),700);
-    const t10 = setInterval(()=>anomalyScore=+(Math.random()*2).toFixed(2),2000);
-    const t11 = setInterval(()=>consensusFor=94+Math.round(Math.random()*5),4000);
-    const t12 = setInterval(()=>liveReward+=0.01,1500);
-    const t13 = setInterval(()=>stakingApr=+(10+Math.random()*3).toFixed(1),5000);
-    const t14 = setInterval(()=>sessionEntropy=Array.from({length:8},()=>"0123456789abcdef"[Math.floor(Math.random()*16)]).join(""),800);
-    const t15 = setInterval(()=>{
-      const evs=[`Block #${liveBlock} sealed`,`Firewall +${Math.round(Math.random()*100)} pkts`,`Entropy refreshed`,`Operator V${Math.round(Math.random()*25)} heartbeat`,`Anomaly score ${anomalyScore}`,`Quantum key rotated`];
-      auditEvents=[evs[Math.floor(Math.random()*evs.length)],...auditEvents.slice(0,4)];
-    },3000);
-    return ()=>{[t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15].forEach(clearInterval);bloomTimers.forEach(clearTimeout);};
+    void checkTrust().then((ok) => { devicePassValid = ok; if (ok) { gate.unlocked = true; gate.phase = "deck"; } });
+    void probe();
+    const tp = setInterval(() => void probe(), 2000);
+    const tu = setInterval(() => liveUptime++, 1000);
+    return () => { clearInterval(tp); clearInterval(tu); bloomTimers.forEach(clearTimeout); };
   });
 
   function press(g: typeof GLYPHS[0]) {
@@ -165,103 +161,26 @@
   <div class="quantum-field"></div>
 
   <div class="gate-grid">
-    <!-- LEFT PANEL — ALL 15 ITEMS -->
+    <!-- LEFT PANEL — HONEST TELEMETRY -->
     <aside class="gate-panel gate-left">
       <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN TELEMETRY</span></div>
       <div class="panel-scroll">
-        <!-- 1. BOOT LOG -->
-        <div class="section"><span class="mono sec-label">BOOT LOG</span>
+        <div class="section"><span class="mono sec-label">GATEWAY</span><span class="mono sec-val" style="color:{gatewayUp===true?'#22c55e':gatewayUp===false?'#ef4444':'#7aa0d2'}">{gatewayUp===true?"ONLINE":gatewayUp===false?"OFFLINE":"PROBING…"}</span></div>
+        <div class="section"><span class="mono sec-label">ROUND-TRIP {liveLatency!==null?liveLatency+"ms":"—"}</span>
+          <svg viewBox="0 0 200 30" class="spark-svg" preserveAspectRatio="none"><polyline points={latencyPoints} fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/></svg>
+        </div>
+        <div class="section"><span class="mono sec-label">SESSION UPTIME</span><span class="mono sec-val" style="color:#00e5ff">{Math.floor(liveUptime/60)}m {liveUptime%60}s</span></div>
+        <div class="section"><span class="mono sec-label">DEVICE PASS</span><span class="mono sec-val" style="color:{devicePassValid===true?'#22c55e':'#7aa0d2'}">{devicePassValid===true?"VALID · SERVER-SIGNED":devicePassValid===false?"NONE PRESENT":"CHECKING…"}</span></div>
+        <div class="section"><span class="mono sec-label">CLEARANCE FACTOR</span><span class="mono sec-val" style="color:#7aa0d2">ARGON2id · SERVER-HELD</span></div>
+        <div class="section"><span class="mono sec-label">GLYPH SEQUENCE</span><span class="mono sec-val" style="color:#7aa0d2">4 GLYPHS · NEVER SHIPPED</span></div>
+        <div class="section"><span class="mono sec-label">UNLOCK PATH</span>
           <div class="boot-log">
-            <div class="log-line"><span class="mono log-time">T+00:01</span>HARMOS_KERNEL v3.0.0</div>
-            <div class="log-line"><span class="mono log-time">T+00:02</span>Loading sovereign modules...</div>
-            <div class="log-line"><span class="mono log-time">T+00:03</span>TEE_SEV_SNP: attestation valid</div>
-            <div class="log-line"><span class="mono log-time">T+00:04</span>ML-DSA-87: keypair generated</div>
-            <div class="log-line"><span class="mono log-time">T+00:05</span>Ledger sync: connecting...</div>
-            <div class="log-line"><span class="mono log-time">T+00:06</span>Genesis block: hash verified</div>
+            <div class="log-line"><span class="mono log-time">01</span>client inscribes four glyphs</div>
+            <div class="log-line"><span class="mono log-time">02</span>sequence sent to sovereign core</div>
+            <div class="log-line"><span class="mono log-time">03</span>core compares Argon2id hash</div>
+            <div class="log-line"><span class="mono log-time">04</span>on match: signed device pass</div>
+            <div class="log-line"><span class="mono log-time">05</span>pass verified each launch</div>
           </div>
-        </div>
-        <!-- 2. PROGRESS -->
-        <div class="section"><span class="mono sec-label">BOOT PROGRESS</span>
-          <div class="progress-track"><div class="progress-fill" style="width:100%"></div></div>
-          <span class="mono progress-val">100%</span>
-        </div>
-        <!-- 3. CPU SPARKLINE -->
-        <div class="section"><span class="mono sec-label">CPU {liveCpu}%</span>
-          <svg viewBox="0 0 200 30" class="spark-svg" preserveAspectRatio="none">
-            <polyline points="0,25 25,18 50,22 75,12 100,15 125,8 150,18 175,5 200,10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/>
-          </svg>
-        </div>
-        <!-- 4. MEMORY -->
-        <div class="section"><span class="mono sec-label">MEMORY {liveMem}%</span>
-          <div class="mem-bars">{#each [liveMem,72,45,88,60,95,38,77] as pct}<div class="mem-bar"><div class="mem-fill" style="height:{pct}%;background:hsl({200+pct},70%,45%)"></div></div>{/each}</div>
-        </div>
-        <!-- 5. NETWORK -->
-        <div class="section"><span class="mono sec-label">NETWORK</span>
-          <div class="net-row"><span class="mono net-label">IN</span><span class="mono net-val" style="color:#22c55e">{liveNetIn.toFixed(1)} MB/s</span></div>
-          <div class="net-row"><span class="mono net-label">OUT</span><span class="mono net-val" style="color:#00e5ff">{liveNetOut.toFixed(1)} MB/s</span></div>
-        </div>
-        <!-- 6. THREAT -->
-        <div class="section"><span class="mono sec-label">THREAT LEVEL</span>
-          <div class="threat-segs">{#each [1,2,3,4,5] as lvl}<div class="threat-seg" class:active={liveThreat>=lvl} style="--seg-color:{threatColors[lvl]}"></div>{/each}</div>
-          <span class="mono threat-text" style="color:{threatColors[liveThreat]}">{threatLabels[liveThreat]}</span>
-        </div>
-        <!-- 7. OPERATORS -->
-        <div class="section"><span class="mono sec-label">OPERATORS ({operators.filter(o=>o.online).length}/25)</span>
-          <div class="op-grid">{#each operators as op}<div class="op-dot" class:online={op.online}></div>{/each}</div>
-        </div>
-        <!-- 8. GLOBAL NODES -->
-        <div class="section"><span class="mono sec-label">GLOBAL NODES</span>
-          <svg viewBox="0 0 200 50" class="map-svg">
-            <rect x="0" y="0" width="200" height="50" fill="none" stroke="rgba(122,160,210,0.06)" rx="4"/>
-            <circle cx="30" cy="15" r="1.5" fill="#22c55e"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/></circle>
-            <circle cx="55" cy="12" r="1.5" fill="#22c55e"><animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/></circle>
-            <circle cx="85" cy="18" r="1.5" fill="#22c55e"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.8s" repeatCount="indefinite"/></circle>
-            <circle cx="110" cy="14" r="1.5" fill="#a855f7"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="2.2s" repeatCount="indefinite"/></circle>
-            <circle cx="140" cy="20" r="1.5" fill="#a855f7"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="2.5s" repeatCount="indefinite"/></circle>
-            <circle cx="165" cy="16" r="1.5" fill="#f59e0b"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="2.7s" repeatCount="indefinite"/></circle>
-            <circle cx="70" cy="32" r="1.5" fill="#f59e0b"><animate attributeName="opacity" values="0.2;0.7;0.2" dur="2.3s" repeatCount="indefinite"/></circle>
-            <circle cx="130" cy="30" r="1.5" fill="#22c55e"><animate attributeName="opacity" values="0.3;1;0.3" dur="1.9s" repeatCount="indefinite"/></circle>
-          </svg>
-        </div>
-        <!-- 9. MODULE LOAD -->
-        <div class="section"><span class="mono sec-label">MODULE LOAD</span>
-          <div class="mod-grid">{#each [{id:"S",c:"#00e5ff"},{id:"O",c:"#a855f7"},{id:"G",c:"#f59e0b"},{id:"C",c:"#00e5ff"},{id:"D",c:"#a855f7"},{id:"M",c:"#f59e0b"},{id:"T",c:"#00e5ff"},{id:"F",c:"#a855f7"}] as m}<div class="mod-item" style="--m-color:{m.c}"><span class="mono">{m.id}</span></div>{/each}</div>
-        </div>
-        <!-- 10. HASH -->
-        <div class="section"><span class="mono sec-label">HASH #{liveBlock}</span>
-          <span class="mono hash-scroll" style="transform:translateX(-{hashShift*2}px)">7a3f...9e2b...c481...d5f7...8a91...b3c4...2e8f...a1c3...</span>
-        </div>
-        <!-- 11. CONSENSUS -->
-        <div class="section"><span class="mono sec-label">CONSENSUS {consensusFor}%</span>
-          <div class="cons-bar"><div class="cons-for" style="width:{consensusFor}%"></div><div class="cons-against" style="width:{100-consensusFor}%"></div></div>
-        </div>
-        <!-- 12. BLOCK PROPOSER -->
-        <div class="section"><span class="mono sec-label">BLOCK PROPOSER</span>
-          <span class="mono prop-name" style="color:#00e5ff">Harmos &middot; Engineer</span>
-          <span class="mono prop-sub">#{liveBlock} &middot; {liveLatency}ms</span>
-        </div>
-        <!-- 13. STAKE -->
-        <div class="section"><span class="mono sec-label">STAKE DISTRIBUTION</span>
-          <div class="stake-bars">
-            <div class="stake-item"><div class="stake-bar" style="height:{votingPower[0]}%;background:#00e5ff"></div><span class="mono">H {votingPower[0]}%</span></div>
-            <div class="stake-item"><div class="stake-bar" style="height:{votingPower[1]}%;background:#a855f7"></div><span class="mono">N {votingPower[1]}%</span></div>
-            <div class="stake-item"><div class="stake-bar" style="height:{votingPower[2]}%;background:#f59e0b"></div><span class="mono">A {votingPower[2]}%</span></div>
-          </div>
-        </div>
-        <!-- 14. VALIDATORS -->
-        <div class="section"><span class="mono sec-label">VALIDATORS</span>
-          <div class="val-row">
-            <div class="val-dot" style="background:#00e5ff;box-shadow:0 0 8px #00e5ff"><span class="mono">H</span></div>
-            <div class="val-dot" style="background:#a855f7;box-shadow:0 0 8px #a855f7"><span class="mono">N</span></div>
-            <div class="val-dot" style="background:#f59e0b;box-shadow:0 0 8px #f59e0b"><span class="mono">A</span></div>
-            <div class="val-dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e"><span class="mono">V4</span></div>
-            <div class="val-dot" style="background:#22c55e;box-shadow:0 0 8px #22c55e"><span class="mono">V5</span></div>
-          </div>
-        </div>
-        <!-- 15. REWARD -->
-        <div class="section"><span class="mono sec-label">REWARD ACCRUAL</span>
-          <span class="mono reward-val" style="color:#f59e0b">&#10022; {liveReward.toFixed(2)} HRM</span>
-          <span class="mono reward-sub">APR {stakingApr}%</span>
         </div>
       </div>
     </aside>
@@ -275,7 +194,7 @@
               <div class="vring vr1"></div>
               <div class="vring vr2"></div>
               <div class="vring vr3"></div>
-              <img class="portal-logo" src="/harmos-logo.png" alt=""/>
+              <svg class="portal-logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M16 8v48M48 8v48M16 32h32" stroke="#00e5ff" stroke-width="6" stroke-linecap="round" fill="none"/></svg>
             </div>
             <span class="portal-text mono">{portalText}</span>
             <div class="recap-row mono">
@@ -317,52 +236,18 @@
       </div>
     </section>
 
-    <!-- RIGHT PANEL — ALL 15 ITEMS -->
+    <!-- RIGHT PANEL — FACTUAL ARCHITECTURE -->
     <aside class="gate-panel gate-right">
-      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SECURITY MATRIX</span></div>
+      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN ARCHITECTURE</span></div>
       <div class="panel-scroll">
-        <!-- 1. GATEWAY -->
-        <div class="section"><span class="mono sec-label">GATEWAY</span><span class="mono sec-val" style="color:{gatewayActive?'#22c55e':'#ef4444'}">{gatewayActive?"ACTIVE":"OFFLINE"}</span></div>
-        <!-- 2. FIREWALL -->
-        <div class="section"><span class="mono sec-label">FIREWALL</span><span class="mono sec-val" style="color:#22c55e">{firewallPkts.toLocaleString()} pkts</span></div>
-        <!-- 3. INTRUSION -->
-        <div class="section"><span class="mono sec-label">CLEARANCE</span><span class="mono sec-val" style="color:#7aa0d2">SERVER-VERIFIED GLYPH</span></div>
-        <!-- 4. QUANTUM KEY -->
-        <div class="section"><span class="mono sec-label">QUANTUM KEY</span><span class="mono sec-val" style="color:#00e5ff">{quantumKey}</span></div>
-        <!-- 5. LEDGER -->
-        <div class="section"><span class="mono sec-label">LEDGER</span><span class="mono sec-val" style="color:#f59e0b">#{liveBlock}</span></div>
-        <!-- 6. SIGNATURE -->
-        <!-- 7. BIOMETRIC -->
-        <!-- 8. VOICEPRINT -->
-        <!-- 9. OCULAR -->
-        <!-- 10. BEHAVIOR -->
-        <!-- 11. ANOMALY -->
-        <div class="section"><span class="mono sec-label">ANOMALY SCORE</span><span class="mono sec-val" style="color:{anomalyScore>1.2?'#ef4444':'#22c55e'}">{anomalyScore}</span></div>
-        <!-- 12. THREAT RING -->
-        <div class="section">
-          <span class="mono sec-label">THREAT ASSESSMENT</span>
-          <svg viewBox="0 0 100 80" class="ring-svg">
-            <circle cx="50" cy="45" r="32" fill="none" stroke="rgba(122,160,210,0.08)" stroke-width="4"/>
-            <circle cx="50" cy="45" r="32" fill="none" stroke={liveThreat>3?"#ef4444":"#22c55e"} stroke-width="4" stroke-dasharray="201" stroke-dashoffset={201-(201*liveThreat/5)} stroke-linecap="round" transform="rotate(-90 50 45)" style="transition:all 0.5s"/>
-            <text x="50" y="42" text-anchor="middle" fill="rgba(168,200,240,0.4)" font-size="7" font-family="JetBrains Mono">THREAT</text>
-            <text x="50" y="54" text-anchor="middle" fill={liveThreat>3?"#ef4444":"#22c55e"} font-size="10" font-family="JetBrains Mono">{threatLabels[liveThreat]}</text>
-          </svg>
-        </div>
-        <!-- 13. SESSION ENTROPY -->
-        <div class="section"><span class="mono sec-label">SESSION ENTROPY</span>
-          <span class="mono entropy-val">{sessionEntropy}</span>
-          <span class="mono entropy-sub">Refreshing every 800ms</span>
-        </div>
-        <!-- 14. ENCRYPTION -->
-        <div class="section"><span class="mono sec-label">ENCRYPTION LAYER</span><span class="mono sec-val" style="color:#00e5ff">{encryptionLayer}</span></div>
-        <!-- 15. AUDIT TRAIL -->
-        <div class="section"><span class="mono sec-label">AUDIT TRAIL</span>
-          <div class="audit-list">
-            {#each auditEvents as ev,i}
-              <div class="audit-line" style="opacity:{1-i*0.18}"><span class="mono audit-dot">&#9654;</span><span class="mono audit-text">{ev}</span></div>
-            {/each}
-          </div>
-        </div>
+        <div class="section"><span class="mono sec-label">SIGNATURES</span><span class="mono sec-val" style="color:#00e5ff">ML-DSA-87 · FIPS 204</span></div>
+        <div class="section"><span class="mono sec-label">KEY EXCHANGE</span><span class="mono sec-val" style="color:#00e5ff">ML-KEM-1024 · FIPS 203</span></div>
+        <div class="section"><span class="mono sec-label">DIGESTS</span><span class="mono sec-val" style="color:#00e5ff">SHA-512 · FIPS 180-4</span></div>
+        <div class="section"><span class="mono sec-label">CHECKPOINTS</span><span class="mono sec-val" style="color:#a855f7">ML-DSA + SLH-DSA · AND</span></div>
+        <div class="section"><span class="mono sec-label">PASSWORD KDF</span><span class="mono sec-val" style="color:#a855f7">ARGON2id · RFC 9106</span></div>
+        <div class="section"><span class="mono sec-label">EVIDENCE LABELS</span><span class="mono sec-val" style="color:#7aa0d2">MLDSA87 / EXTERNAL_RECORDED / NONE</span></div>
+        <div class="section"><span class="mono sec-label">EDGE TLS</span><span class="mono sec-val" style="color:#f59e0b">CLASSICAL · CONFIDENTIALITY ONLY</span></div>
+        <div class="section"><span class="mono sec-label">VERIFICATION</span><span class="mono sec-val" style="color:#22c55e">SECRETLESS · PUBLIC FIELDS ALONE</span></div>
       </div>
     </aside>
   </div>
