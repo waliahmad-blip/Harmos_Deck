@@ -76,10 +76,6 @@ export const MODULES: readonly ModuleDef[] = [
     brief: "Sellers publish service listings, buyers place orders, escrow rides CUSTODIAN, disputes escalate to VERDICT.",
     hint: "Place an order on the module page — watch the escrow hold appear in CUSTODIAN.",
   },
-  { id: "bazar",    name: "BAZAR",    subtitle: "SEALED P2P MARKETPLACE", rail: "right", color: "harmos",
-    brief: "The community market square with a notary: listings sealed by manifest hash, deals hash-chained, Verdict reputation recomputed from the chain.",
-    hint: "Opens the live Bazar square — browse, post, and seal deals end-to-end.",
-  },
 ];
 
 export const CONCLAVE_ID = "conclave";
