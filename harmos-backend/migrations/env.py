@@ -47,7 +47,14 @@ def run_migrations_online() -> None:
         from alembic.script import ScriptDirectory
         from harmos.lib.migration_guard import assert_no_destructive
         script = ScriptDirectory.from_config(config)
-        target = context.get_revision_argument() or "head"
+        try:
+            target = context.get_revision_argument() or "head"
+        except KeyError:
+            # `alembic current` and `alembic history` never set a destination
+            # revision, so get_revision_argument() raises. The pending scan is
+            # only meaningful for upgrade/downgrade; defaulting to head keeps
+            # the read-only commands working instead of crashing them.
+            target = "head"
         if target == "head" or target not in {r.revision for r in script.walk_revisions()}:
             target = script.get_current_head()
         current = MigrationContext.configure(connection).get_current_heads()

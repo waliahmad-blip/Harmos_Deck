@@ -52,8 +52,31 @@ _FIXTURE_VERIFY_ENV: dict[str, str] = {
 }
 
 
+def _refuse_live_database_in_tests() -> None:
+    """A test run must never be able to reach the live database.
+
+    The suite builds its own SQLite engines from tmp_path, but the application
+    engine is global: any test that forgets to override get_db would otherwise
+    connect to whatever DATABASE_URL points at. After the move to a hosted
+    Postgres that is a live database, so the guard is unconditional rather than
+    a warning. Tests that need Postgres opt in explicitly through
+    HARMOS_TEST_PG_URL, which is a separate, deliberate variable.
+    """
+    if os.environ.get("HARMOS_TEST_ALLOW_LIVE_DB") == "1":
+        return
+    url = os.environ.get("DATABASE_URL", "")
+    if url.startswith(("postgresql://", "postgresql+asyncpg://", "postgresql+psycopg://")):
+        raise RuntimeError(
+            "refusing to run tests against a PostgreSQL DATABASE_URL. The suite "
+            "must not touch a live database. Unset DATABASE_URL (tests build "
+            "their own SQLite engines) or set HARMOS_TEST_ALLOW_LIVE_DB=1 if you "
+            "genuinely intend to run against it."
+        )
+
+
 def _install_fixture_env() -> dict[str, str]:
     """Set only what is missing. Returns the source of each value."""
+    _refuse_live_database_in_tests()
     sources: dict[str, str] = {}
 
     if os.environ.get(KEY_ENV_VAR, "").strip():

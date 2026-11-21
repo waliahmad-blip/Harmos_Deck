@@ -53,7 +53,7 @@ def upgrade() -> None:
         sa.Column("created_at", sa.Float(), nullable=False),
         sa.Column("retired_at", sa.Float(), nullable=True),
         sa.Column("is_active", sa.Boolean(), nullable=False,
-                  server_default=sa.text("1")),
+                  server_default=sa.true()),
     )
     op.create_index("ix_citadel_keys_fingerprint", "citadel_keys",
                     ["fingerprint"], unique=True)

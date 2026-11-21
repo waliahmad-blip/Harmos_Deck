@@ -73,7 +73,7 @@ def upgrade() -> None:
         sa.Column("label", sa.String(length=80), nullable=False,
                   server_default="default"),
         sa.Column("is_active", sa.Boolean(), nullable=False,
-                  server_default=sa.text("1")),
+                  server_default=sa.true()),
         sa.Column("created_at", sa.Float(), nullable=False),
         sa.Column("revoked_at", sa.Float(), nullable=True),
         sa.Column("last_used_at", sa.Float(), nullable=True),

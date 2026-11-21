@@ -189,6 +189,15 @@ def _build_async_engine(config: _SettingsLike) -> AsyncEngine:
             connect_args={"check_same_thread": False},
         )
     else:
+        # A PgBouncer-style pooler (Neon's "-pooler" host) runs in transaction
+        # mode and cannot keep server-side prepared statements across
+        # connections. asyncpg caches them by default, which surfaces as
+        # "prepared statement already exists" once more than one connection is
+        # in play. The cache is disabled only for pooled hosts; a direct
+        # connection keeps it, because the cache is a real performance win.
+        connect_args: dict[str, Any] = {}
+        if "-pooler" in str(url):
+            connect_args["statement_cache_size"] = 0
         engine = create_async_engine(
             url,
             echo=config.DB_ECHO,
@@ -196,6 +205,7 @@ def _build_async_engine(config: _SettingsLike) -> AsyncEngine:
             max_overflow=config.DB_MAX_OVERFLOW,
             pool_pre_ping=True,
             pool_recycle=POOL_RECYCLE_SECONDS,
+            connect_args=connect_args,
         )
     _attach_sqlite_policy(engine)
     return engine

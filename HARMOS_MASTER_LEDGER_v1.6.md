@@ -5099,3 +5099,39 @@ X11. SECRETS EXPOSED IN A CHAT TRANSCRIPT (2026-11-19). The Alchemy key, the
     owed rotation. The Alchemy key is additionally truncated (26 chars, real
     keys are 32) and does not authenticate. R2 has no access key pair and
     Stripe has no webhook signing secret, so neither can be wired yet.
+
+X12. NEON MIGRATED TO HEAD (2026-11-19). alembic_version = 0023_bazar_signed_events.
+    78 model tables + rate_windows (migration-only) present. Bidirectional drift
+    check against Base.metadata: 0 missing tables, 0 missing columns, 0 extra
+    columns. One seed row (identity_users core@harmos.ai).
+
+X13. TWO APPLIED MIGRATIONS REWRITTEN — FOUNDER-AUTHORISED EXCEPTION.
+    0006_proxy_plane.py:76 and 0007_citadel_keys.py:56 declared
+    server_default=sa.text("1") on a Boolean column. SQLite accepts that;
+    PostgreSQL rejects it with DatatypeMismatch ("column is_active is of type
+    boolean but default expression is of type integer"), so CREATE TABLE failed
+    and the chain could not complete. Both now use server_default=sa.true(),
+    which renders true on PostgreSQL and 1 on SQLite. The rewrite is safe here
+    because neither migration had ever completed successfully on any target and
+    the SQLite database is being retired; no applied history was lost. This is
+    an exception to the never-rewrite rule, recorded as such.
+
+X14. ALEMBIC ENV BUG FIXED. migrations/env.py called
+    context.get_revision_argument() unconditionally; alembic current and
+    alembic history never set that key, so both crashed with
+    KeyError: 'destination_rev'. The call is now guarded and defaults to head.
+
+X15. TEST SUITE CANNOT REACH THE LIVE DATABASE. conftest.py now refuses to
+    start when DATABASE_URL is a PostgreSQL URL, unless
+    HARMOS_TEST_ALLOW_LIVE_DB=1 is set deliberately. Proven both ways: the guard
+    fires with the Neon URL and stays silent without it. The suite builds its own
+    SQLite engines from tmp_path; only test_synod_live.py touches the app engine
+    and it overrides get_db. Suite: 1994 passed, 2 skipped. ruff clean.
+
+X16. POOLER SAFETY. database.py disables asyncpg's prepared-statement cache
+    (statement_cache_size=0) only when the host contains "-pooler". A direct
+    connection keeps the cache, because it is a real performance win there.
+
+X17. ALEMBIC.INI. The stale localhost URL was replaced with a placeholder that
+    is never used; migrations/env.py resolves the real URL from harmos.config,
+    with HARMOS_DB_URL overriding everything.
