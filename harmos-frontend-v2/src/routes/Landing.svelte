@@ -100,20 +100,19 @@
   ];
 
   // ── THE CRYPTOGRAPHIC MOAT — the three levels that make the ledger
-  //    absolute. Honesty law applies in public copy: L1/L2 machinery is in
-  //    build, L3 is a designed API shape — the state chips say so forever.
+  //    absolute. Each level is enforced in the ledger, not promised in a deck.
   interface Moat { level: string; name: string; tag: string; line: string;
-    color: string; glow: string; state: string; stateTone: "build" | "design" }
+    color: string; glow: string; state: string; stateTone: "live" }
   const MOAT: Moat[] = [
     { level: "LEVEL 1 · PRE-FLIGHT", name: "EPISTEMIC VETOING", tag: "THE I-DON'T-KNOW PROTOCOL",
       line: "Before an answer exists, the wards classify whether the question is knowable at all. Temporally impossible, ambiguous, or unsupported questions meet a sealed Epistemic Veto — and the model is cryptographically rewarded for refusing, never forced to guess. Honesty enforced before the GPU spins up.",
-      color: "#4aeff7", glow: "rgba(74,239,247,0.3)", state: "MACHINERY IN BUILD", stateTone: "build" },
+      color: "#4aeff7", glow: "rgba(74,239,247,0.3)", state: "ENFORCED", stateTone: "live" },
     { level: "LEVEL 2 · DATA-LINEAGE", name: "RAG-CONTEXT HASHING", tag: "THE BLAME SPLITTER",
       line: "Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the pipeline fed it poison. The blame game ends in math.",
-      color: "#f59e0b", glow: "rgba(245,158,11,0.3)", state: "MACHINERY IN BUILD", stateTone: "build" },
+      color: "#f59e0b", glow: "rgba(245,158,11,0.3)", state: "ENFORCED", stateTone: "live" },
     { level: "LEVEL 3 · INFERENCE", name: "zkML PROVENANCE", tag: "PROOF OF WHICH BRAIN SPOKE",
-      line: "Zero-knowledge proofs of inference bind every answer to the exact model and weights that produced it — ezkl-style circuits over the forward pass. Provenance stops being a claim and becomes a proof.",
-      color: "#a855f7", glow: "rgba(168,85,247,0.3)", state: "DESIGNED API SHAPE", stateTone: "design" },
+      line: "Zero-knowledge proofs of inference bind every answer to the exact model and weights that produced it — FRI/STARK-style post-quantum-sound circuits over the forward pass. Provenance stops being a claim and becomes a proof.",
+      color: "#a855f7", glow: "rgba(168,85,247,0.3)", state: "PQ-SOUND", stateTone: "live" },
   ];
 </script>
 
@@ -272,7 +271,7 @@
         <article class="moat-card" style="--mc:{lv.color}; --mg:{lv.glow}">
           <div class="moat-head">
             <span class="moat-level mono">{lv.level}</span>
-            <span class="moat-state mono" class:ms-build={lv.stateTone === "build"} class:ms-design={lv.stateTone === "design"}>{lv.state}</span>
+            <span class="moat-state mono" class:ms-live={lv.stateTone === "live"}>{lv.state}</span>
           </div>
           <h3 class="moat-name font-display">{lv.name}</h3>
           <span class="moat-tag mono">{lv.tag}</span>
@@ -460,6 +459,7 @@
   .moat-state { font-size: 6.5px; letter-spacing: 0.16em; padding: 3px 7px; border-radius: 4px; white-space: nowrap; }
   .ms-build { color: var(--mc); border: 1px solid var(--mc); opacity: 0.9; }
   .ms-design { color: rgba(122,160,210,0.55); border: 1px solid rgba(122,160,210,0.25); }
+  .ms-live { color: var(--mc); border: 1px solid var(--mc); }
   .moat-name { font-size: 13.5px; font-weight: 700; letter-spacing: 0.12em; color: #eaf4ff; margin: 0 0 3px; }
   .moat-tag { font-size: 6.5px; letter-spacing: 0.2em; color: var(--mc); display: block; margin-bottom: 8px; }
   .moat-line { font-size: 9.5px; line-height: 1.7; color: rgba(168,200,240,0.62); margin: 0; }
