@@ -53,7 +53,6 @@
   const ITEMS: DockItem[] = [
     // BAZAR leads the strip — the marketplace plane, hex-coin identity,
     // deliberately larger than the 12px glyph standard so it stands apart.
-    { id: "bazar",     name: "BAZAR",     icon: "",  accent: "#f59e0b",        hasRoute: true, svg: true, big: true },
     { id: "synod",     name: "SYNOD",     icon: "◈", accent: "var(--harmos)",  hasRoute: true },
     { id: "oracle",    name: "ORACLE",    icon: "◉", accent: "var(--noorix)",  hasRoute: true },
     { id: "genesis",   name: "GENESIS",   icon: "◆", accent: "var(--aegis)",   hasRoute: true },
@@ -74,7 +73,7 @@
 
   // CHRONICLE has no dedicated route page either — the FocusOverlay owns
   // its deep surface (DAG explorer), same as CORE and REALM.
-  const ROUTE_SET = new Set(["bazar", "synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
+  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
 
   /** Honest per-item status: live pull landed / gateway up / offline. */
   function status(id: string): "live" | "sim" | "mock" {
