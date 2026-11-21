@@ -28,7 +28,7 @@ export const MOCK_STATS: Record<string, Stat[]> = {
   ],
   sentinel: [
     { label: "CIRCUIT BREAKERS", value: "ALL CLOSED", tone: "intel" },
-    { label: "DEAD-MAN SWITCH", value: "ARMED", tone: "amber" },
+    { label: "DEAD-MAN SWITCH", value: "WATCHDOG NOT DEPLOYED", tone: "amber" },
     { label: "QUARANTINE", value: "0 AGENTS", tone: "intel" },
   ],
   stamp: [

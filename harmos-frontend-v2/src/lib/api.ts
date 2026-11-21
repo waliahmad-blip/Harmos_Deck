@@ -634,6 +634,7 @@ export const gateway = {
     anomaliesSimulate: (b: Any = {}) => api.request<Any>("/v1/sentinel/anomalies/simulate", { method: "POST", body: JSON.stringify(b) }),
     deadMansSwitchPing: (b: Any = {}) => api.request<Any>("/v1/sentinel/dead-mans-switch/ping", { method: "POST", body: JSON.stringify(b) }),
     deadMansSwitchConfigure: (b: Any = {}) => api.request<Any>("/v1/sentinel/dead-mans-switch/configure", { method: "POST", body: JSON.stringify(b) }),
+    deadMansSwitchRearm: (b: Any = {}) => api.request<Any>("/v1/sentinel/dead-mans-switch/rearm", { method: "POST", body: JSON.stringify(b) }),
     quarantine2: (agent_id: string) => api.request<Any>(`/v1/sentinel/quarantine/${agent_id}`),
     quarantineChallenge: (b: Any = {}) => api.request<Any>("/v1/sentinel/quarantine/challenge", { method: "POST", body: JSON.stringify(b) }),
     quarantineRehabilitate: (b: Any = {}) => api.request<Any>("/v1/sentinel/quarantine/rehabilitate", { method: "POST", body: JSON.stringify(b) }),

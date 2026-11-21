@@ -202,7 +202,10 @@ const PULLS: Record<string, Pull[]> = {
     },
     async () => {
       const d = await gateway.sentinel.deadMansSwitch() as Record<string, unknown>;
-      return [{ label: "DEAD-MAN SWITCH", value: fmt(d.armed ?? d.status ?? "ARMED"), tone: "amber" as const }];
+      // Report the API status verbatim; never default to ARMED. No watchdog
+      // process is deployed, so the switch protects nothing on its own.
+      const raw = d.status ?? d.state ?? (typeof d.armed === "boolean" ? (d.armed ? "armed" : "disarmed") : null);
+      return [{ label: "DEAD-MAN SWITCH", value: `${raw ? fmt(raw) : "UNKNOWN"} · WATCHDOG NOT DEPLOYED`, tone: "amber" as const }];
     },
     async () => {
       const d = await gateway.sentinel.quarantine() as Record<string, unknown>;
