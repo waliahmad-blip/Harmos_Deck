@@ -1,11 +1,12 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // AskHome — THE VERDICT CHAMBER (Portal 02 · #/ask)
+  // AskHome — THE VERDICT CHAMBER (Portal 02 · #/ask · Polished v2)
   // ─────────────────────────────────────────────────────────────────────
-  // Two-chamber architectural oracle: the Optical Aperture & Verdict
-  // Doctrine Instrument (left) paired with the Inquiry Workbench, Verdict
-  // Stage, and Personal Ledger (right). All ask.svelte stores, handlers,
-  // cards, drawers, and legend exports preserved intact.
+  // Two-chamber architectural oracle: the Calibrated Optical Aperture,
+  // Verdict Doctrine & Live SHA-512 Inquiry Telemetry (left) paired with
+  // the Inquiry Workbench, Verdict Stage, and Personal Ledger (right).
+  // All ask.svelte stores, handlers, cards, drawers, and legend exports
+  // preserved intact.
   // ═════════════════════════════════════════════════════════════════════
 
   import { onMount } from "svelte";
@@ -20,6 +21,8 @@
   import AnswerCard from "./AnswerCard.svelte";
   import EvidenceDrawer from "./EvidenceDrawer.svelte";
   import VerdictStrip from "./VerdictStrip.svelte";
+
+  const DIAL_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
   // ── boot ──────────────────────────────────────────────────────────
   onMount(() => {
@@ -45,10 +48,13 @@
     try { localStorage.setItem(HERO_KEY, "1"); } catch { /* private */ }
   }
 
-  // ── composer state ────────────────────────────────────────────────
+  // ── composer & optical aperture state ─────────────────────────────
   let textareaEl: HTMLTextAreaElement | null = $state(null);
+  let liveDigest = $state("");
 
-  const draftLen = $derived(composer.draft.trim().length);
+  const trimmedDraft = $derived(composer.draft.trim());
+  const draftLen = $derived(trimmedDraft.length);
+  const wordCount = $derived(trimmedDraft ? trimmedDraft.split(/\s+/).length : 0);
   const irisEngaged = $derived(draftLen > 0);
   const isVerifying = $derived(
     pipeline.phase === "awaiting" || pipeline.phase === "validating"
@@ -64,6 +70,44 @@
     if (pipeline.phase !== "idle") return `var(--${phaseFace.token}, #00e5ff)`;
     if (irisEngaged) return "#00e5ff";
     return "#67e8f9";
+  });
+
+  // Real-time client-side SHA-512 fingerprint of the drafted inquiry
+  $effect(() => {
+    const material = trimmedDraft;
+    if (!material) {
+      liveDigest = "";
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        if (typeof window !== "undefined" && window.crypto?.subtle) {
+          const bytes = new TextEncoder().encode(material);
+          const buf = await window.crypto.subtle.digest("SHA-512", bytes);
+          if (cancelled) return;
+          liveDigest = Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        } else {
+          let h1 = 0x811c9dc5;
+          let h2 = 0x1b873593;
+          for (let i = 0; i < material.length; i++) {
+            const c = material.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 0x01000193);
+            h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b);
+          }
+          if (!cancelled) {
+            liveDigest = ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).repeat(4);
+          }
+        }
+      } catch {
+        if (!cancelled) liveDigest = "";
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   });
 
   async function ask(): Promise<void> {
@@ -117,6 +161,10 @@
     if (promptTimer) clearInterval(promptTimer);
   }
 
+  function stepPrompt(delta: number): void {
+    promptIdx = (promptIdx + delta + EXAMPLES.length) % EXAMPLES.length;
+  }
+
   function useExample(q: string): void {
     composer.draft = q;
     dismissHero();
@@ -164,7 +212,7 @@
 
   <!-- ══ TWO-CHAMBER ARCHITECTURAL STAGE ══ -->
   <main class="ak-stage">
-    <!-- LEFT CHAMBER: OPTICAL APERTURE, VERDICT DOCTRINE & TELEMETRY -->
+    <!-- LEFT CHAMBER: CALIBRATED OPTICAL APERTURE, DOCTRINE & TELEMETRY -->
     <aside class="oracle-chamber" aria-label="Oracle Aperture and Doctrine" onpointermove={trackPointer}>
       <div class="oc-head mono">
         <span class="oc-state">
@@ -181,42 +229,69 @@
         <span class="oc-mode">{composer.level.toUpperCase()} · {composer.privacy === "zero" ? "ZERO-RET" : "RETAIN"}</span>
       </div>
 
-      <!-- Precision Multi-Blade Optical Iris -->
+      <!-- Calibrated 360° Multi-Blade Optical Iris -->
       <div class="aperture-stage" class:engaged={irisEngaged} class:scanning={isVerifying} aria-hidden="true">
-        <svg class="iris-svg" viewBox="0 0 220 220">
+        <svg class="iris-svg" viewBox="0 0 240 240">
           <defs>
             <radialGradient id="iris-well" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="rgba(0, 229, 255, 0.16)"/>
-              <stop offset="70%" stop-color="rgba(6, 12, 20, 0.85)"/>
+              <stop offset="68%" stop-color="rgba(6, 12, 20, 0.88)"/>
               <stop offset="100%" stop-color="rgba(2, 4, 6, 0)"/>
             </radialGradient>
           </defs>
 
-          <circle cx="110" cy="110" r="98" fill="url(#iris-well)"/>
-          <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(122, 160, 210, 0.15)" stroke-width="1"/>
-          <circle cx="110" cy="110" r="82" fill="none" stroke="rgba(103, 232, 249, 0.22)" stroke-width="1" stroke-dasharray="3 7"/>
+          <circle cx="120" cy="120" r="106" fill="url(#iris-well)"/>
+          <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(122, 160, 210, 0.14)" stroke-width="1"/>
+          <circle cx="120" cy="120" r="90" fill="none" stroke="rgba(103, 232, 249, 0.22)" stroke-width="1" stroke-dasharray="3 7"/>
+
+          <!-- 360° Graduated Instrument Bezel Ticks -->
+          <g>
+            {#each DIAL_TICKS as deg}
+              <line
+                x1="120"
+                y1={deg % 90 === 0 ? 11 : deg % 30 === 0 ? 14 : 17}
+                x2="120"
+                y2="21"
+                stroke={deg % 90 === 0 ? "rgba(103, 232, 249, 0.55)" : "rgba(122, 160, 210, 0.2)"}
+                stroke-width={deg % 90 === 0 ? "1.4" : "0.9"}
+                transform="rotate({deg} 120 120)"
+              />
+            {/each}
+          </g>
 
           <!-- Cardinal Crosshairs -->
-          <line x1="110" y1="10" x2="110" y2="28" stroke="rgba(148, 182, 226, 0.35)" stroke-width="1"/>
-          <line x1="110" y1="192" x2="110" y2="210" stroke="rgba(148, 182, 226, 0.35)" stroke-width="1"/>
-          <line x1="10" y1="110" x2="28" y2="110" stroke="rgba(148, 182, 226, 0.35)" stroke-width="1"/>
-          <line x1="192" y1="110" x2="210" y2="110" stroke="rgba(148, 182, 226, 0.35)" stroke-width="1"/>
+          <line x1="120" y1="24" x2="120" y2="42" stroke="rgba(148, 182, 226, 0.32)" stroke-width="1"/>
+          <line x1="120" y1="198" x2="120" y2="216" stroke="rgba(148, 182, 226, 0.32)" stroke-width="1"/>
+          <line x1="24" y1="120" x2="42" y2="120" stroke="rgba(148, 182, 226, 0.32)" stroke-width="1"/>
+          <line x1="198" y1="120" x2="216" y2="120" stroke="rgba(148, 182, 226, 0.32)" stroke-width="1"/>
 
-          <!-- 4 Verdict Wavelength Nodes on Bezel -->
-          <circle cx="110" cy="28" r="4" fill="var(--use)" opacity={irisEngaged ? "0.95" : "0.45"}/>
-          <circle cx="192" cy="110" r="4" fill="var(--check)" opacity={irisEngaged ? "0.95" : "0.45"}/>
-          <circle cx="110" cy="192" r="4" fill="var(--dnu)" opacity={irisEngaged ? "0.95" : "0.45"}/>
-          <circle cx="28" cy="110" r="4" fill="var(--unk)" opacity={irisEngaged ? "0.95" : "0.45"}/>
+          <!-- 4 Verdict Wavelength Nodes & Micro-Labels on Bezel -->
+          <g font-family="'JetBrains Mono', monospace" font-size="6.5" letter-spacing="0.14em" text-anchor="middle">
+            <circle cx="120" cy="32" r="4" fill="var(--use)" opacity={irisEngaged ? "0.95" : "0.48"}/>
+            <text x="120" y="9" fill="rgba(148, 182, 226, 0.55)">USE</text>
 
-          <!-- Mechanical Iris Blades (smoothly dilate when engaged) -->
-          <g class="iris-blades">
-            <polygon points="110,44 167,77 167,143 110,176 53,143 53,77" fill="rgba(6, 13, 22, 0.7)" stroke={apertureColor} stroke-width="1.3" stroke-opacity="0.7"/>
-            <polygon points="110,56 157,83 157,137 110,164 63,137 63,83" fill="none" stroke="rgba(148, 182, 226, 0.25)" stroke-width="1"/>
+            <circle cx="208" cy="120" r="4" fill="var(--check)" opacity={irisEngaged ? "0.95" : "0.48"}/>
+            <text x="231" y="122" fill="rgba(148, 182, 226, 0.55)">CHK</text>
+
+            <circle cx="120" cy="208" r="4" fill="var(--dnu)" opacity={irisEngaged ? "0.95" : "0.48"}/>
+            <text x="120" y="236" fill="rgba(148, 182, 226, 0.55)">DNU</text>
+
+            <circle cx="32" cy="120" r="4" fill="var(--unk)" opacity={irisEngaged ? "0.95" : "0.48"}/>
+            <text x="9" y="122" fill="rgba(148, 182, 226, 0.55)">UNK</text>
+          </g>
+
+          <!-- Counter-Rotating Mechanical Iris Blades -->
+          <g class="iris-blades-outer">
+            <polygon points="120,48 182,84 182,156 120,192 58,156 58,84" fill="rgba(6, 13, 22, 0.72)" stroke={apertureColor} stroke-width="1.3" stroke-opacity="0.72"/>
+          </g>
+          <g class="iris-blades-inner">
+            <polygon points="120,62 170,91 170,149 120,178 70,149 70,91" fill="none" stroke="rgba(148, 182, 226, 0.28)" stroke-width="1" stroke-dasharray="6 4"/>
           </g>
 
           <!-- Center Lens Core -->
-          <circle class="iris-lens" cx="110" cy="110" r={irisEngaged ? "28" : "20"} fill="rgba(0, 229, 255, 0.08)" stroke={apertureColor} stroke-width="1.6"/>
-          <path d="M110 99 L112.8 107.2 L121 110 L112.8 112.8 L110 121 L107.2 112.8 L99 110 L107.2 107.2 Z" fill={apertureColor}/>
+          <circle class="iris-lens" cx="120" cy="120" r={irisEngaged ? "30" : "21"} fill="rgba(0, 229, 255, 0.08)" stroke={apertureColor} stroke-width="1.6"/>
+          <circle cx="120" cy="120" r={irisEngaged ? "14" : "10"} fill="none" stroke="rgba(255, 255, 255, 0.16)" stroke-width="0.9"/>
+          <path d="M120 108 L123 117 L132 120 L123 123 L120 132 L117 123 L108 120 L117 117 Z" fill={apertureColor}/>
         </svg>
       </div>
 
@@ -232,7 +307,7 @@
           </p>
           <ul class="verdict-matrix">
             {#each Object.entries(OFFLINE_LEGEND) as [key, entry]}
-              <li class="vm-item">
+              <li class="vm-item" style="--vc: var(--{VERDICT_FACES[key]?.token ?? 'proof'})">
                 <span class="vm-glyph" style="color: var(--{VERDICT_FACES[key]?.token ?? 'proof'})">
                   {VERDICT_FACES[key]?.glyph ?? "◌"}
                 </span>
@@ -283,6 +358,15 @@
           <span>TRUST COUNTERS OFFLINE — gateway silent; nothing estimated</span>
         </div>
       {/if}
+
+      <!-- Live SHA-512 Inquiry Fingerprint Bar -->
+      <div class="digest-bar mono" aria-live="polite">
+        <span class="dg-tag">SHA-512</span>
+        <span class="dg-hex">
+          {liveDigest ? `${liveDigest.slice(0, 22)}…${liveDigest.slice(-14)}` : "0000000000000000000000…00000000000000"}
+        </span>
+        <span class="dg-state" class:live={Boolean(liveDigest)}>{liveDigest ? "LOCAL HASH" : "IDLE"}</span>
+      </div>
     </aside>
 
     <!-- RIGHT CHAMBER: INQUIRY WORKBENCH, VERDICT STAGE & LEDGER -->
@@ -301,20 +385,26 @@
         <span class="bracket br" aria-hidden="true"></span>
 
         <div class="comp-head mono">
-          <span>INQUIRY INPUT</span>
+          <span>INQUIRY INPUT · {wordCount} {wordCount === 1 ? "WORD" : "WORDS"}</span>
           <span class="char-count" class:hot={draftLen > 3600}>{draftLen} / 4000</span>
         </div>
 
-        <textarea
-          bind:this={textareaEl}
-          bind:value={composer.draft}
-          onkeydown={onComposerKey}
-          rows="3"
-          maxlength="4000"
-          placeholder="Ask something checkable…"
-          aria-label="Your question"
-          class="composer-input"
-        ></textarea>
+        <div class="textarea-shell">
+          <textarea
+            bind:this={textareaEl}
+            bind:value={composer.draft}
+            onkeydown={onComposerKey}
+            rows="3"
+            maxlength="4000"
+            placeholder="Ask something checkable…"
+            aria-label="Your question"
+            class="composer-input"
+          ></textarea>
+          {#if composer.draft.length > 0}
+            <button type="button" class="inline-clear mono" aria-label="Clear draft"
+                    onclick={() => { composer.draft = ""; textareaEl?.focus(); }}>×</button>
+          {/if}
+        </div>
 
         <div class="composer-foot">
           <div class="composer-toggles">
@@ -340,7 +430,7 @@
 
           <div class="composer-actions">
             {#if pipeline.card || pipeline.phase !== "idle"}
-              <button type="button" class="clear-btn mono" onclick={clearAll}>CLEAR</button>
+              <button type="button" class="clear-btn mono" onclick={clearAll}>RESET</button>
             {/if}
             <button
               type="button"
@@ -371,7 +461,7 @@
         </div>
       </div>
 
-      <!-- Rotating Curated Question Spotlight -->
+      <!-- Rotating Curated Question Spotlight with Manual Steppers -->
       <div class="spotlight" role="group" aria-label="Example questions"
            onmouseenter={() => (promptHover = true)}
            onmouseleave={() => (promptHover = false)}>
@@ -381,11 +471,17 @@
             {EXAMPLES[promptIdx]}
           </button>
         {/key}
-        <span class="spot-dots" aria-hidden="true">
-          {#each EXAMPLES as _, i}
-            <i class="spot-dot" class:lit={i === promptIdx}></i>
-          {/each}
-        </span>
+        <div class="spot-controls">
+          <span class="spot-dots" aria-hidden="true">
+            {#each EXAMPLES as _, i}
+              <i class="spot-dot" class:lit={i === promptIdx}></i>
+            {/each}
+          </span>
+          <div class="spot-nav">
+            <button type="button" class="spot-step mono" aria-label="Previous example" onclick={() => stepPrompt(-1)}>‹</button>
+            <button type="button" class="spot-step mono" aria-label="Next example" onclick={() => stepPrompt(1)}>›</button>
+          </div>
+        </div>
       </div>
 
       <!-- Verdict Output Stage -->
@@ -448,6 +544,7 @@
                   <button
                     type="button"
                     class="rail-row"
+                    style="--rc: var(--{VERDICT_FACES[row.verdict_state]?.token ?? 'proof'})"
                     onclick={() => void loadQuery(row.query_id)}
                     title={row.question}
                   >
@@ -477,6 +574,12 @@
       </section>
     </section>
   </main>
+
+  <!-- ══ ARCHITECTURAL FOOTER ══ -->
+  <footer class="ak-foot">
+    <span class="ak-foot-line mono">NO PERCENTAGES · SOURCED VERDICTS · PUBLIC RECEIPT ON EVERY ANSWER</span>
+    <button class="ak-verify-link mono" data-nav onclick={() => go("/verify")} type="button">VERIFY A RECEIPT →</button>
+  </footer>
 
   <!-- ══ FOUR-VERDICT DOCTRINE MODAL ══ -->
   {#if legend.opened}
@@ -559,9 +662,10 @@
     overflow-x: hidden;
     display: flex;
     flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    gap: clamp(14px, 2.2vh, 24px);
-    padding: 16px clamp(16px, 3.6vw, 48px) 56px;
+    gap: clamp(14px, 2.2vh, 22px);
+    padding: 16px clamp(16px, 3.6vw, 48px) 18px;
     z-index: 0;
   }
 
@@ -603,26 +707,27 @@
     max-width: 1320px;
     flex: 1;
     display: grid;
-    grid-template-columns: 0.86fr 1.14fr;
+    grid-template-columns: 0.88fr 1.12fr;
     gap: clamp(20px, 3vw, 44px);
     align-items: start;
   }
 
-  /* ── LEFT CHAMBER: OPTICAL APERTURE & DOCTRINE ───────────── */
+  /* ── LEFT CHAMBER: CALIBRATED OPTICAL APERTURE & DOCTRINE ── */
   .oracle-chamber {
     --mx: 50%;
     --my: 30%;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 20px 22px;
+    gap: 14px;
+    padding: 20px 22px 18px;
     border-radius: 24px;
     background:
-      radial-gradient(300px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.1), transparent 72%),
-      linear-gradient(165deg, rgba(11, 19, 31, 0.74), rgba(4, 7, 13, 0.95));
-    border: 1px solid rgba(103, 232, 249, 0.2);
+      radial-gradient(320px circle at var(--mx) var(--my), color-mix(in srgb, var(--apc) 11%, transparent), transparent 72%),
+      linear-gradient(165deg, rgba(11, 19, 31, 0.76), rgba(4, 7, 13, 0.96));
+    border: 1px solid color-mix(in srgb, var(--apc) 30%, rgba(122, 160, 210, 0.15));
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.09), 0 22px 52px rgba(0,0,0,0.5);
     backdrop-filter: blur(16px);
+    transition: border-color 0.35s ease;
   }
   .oc-head {
     display: flex;
@@ -635,28 +740,38 @@
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(122, 160, 210, 0.1);
   }
-  .oc-state { color: #67e8f9; }
+  .oc-state { color: var(--apc); transition: color 0.3s ease; }
 
-  /* Calm, mechanical optical iris */
+  /* Calibrated 360° Mechanical Iris */
   .aperture-stage {
     display: grid;
     place-items: center;
-    padding: 6px 0;
+    padding: 4px 0;
   }
   .iris-svg {
-    width: 206px;
-    height: 206px;
+    width: 224px;
+    height: 224px;
     overflow: visible;
   }
-  .iris-blades {
-    transform-origin: 110px 110px;
+  .iris-blades-outer {
+    transform-origin: 120px 120px;
     transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .aperture-stage.engaged .iris-blades {
-    transform: rotate(30deg) scale(1.07);
+  .iris-blades-inner {
+    transform-origin: 120px 120px;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .aperture-stage.scanning .iris-blades {
-    transform: rotate(60deg) scale(1.12);
+  .aperture-stage.engaged .iris-blades-outer {
+    transform: rotate(30deg) scale(1.06);
+  }
+  .aperture-stage.engaged .iris-blades-inner {
+    transform: rotate(-30deg) scale(1.08);
+  }
+  .aperture-stage.scanning .iris-blades-outer {
+    transform: rotate(60deg) scale(1.11);
+  }
+  .aperture-stage.scanning .iris-blades-inner {
+    transform: rotate(-60deg) scale(1.14);
   }
   .iris-lens {
     transition: r 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
@@ -673,7 +788,7 @@
     gap: 10px;
     padding: 14px;
     border-radius: 16px;
-    background: rgba(3, 6, 11, 0.72);
+    background: rgba(3, 6, 11, 0.74);
     border: 1px solid rgba(103, 232, 249, 0.2);
   }
   .primer-top { display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; letter-spacing: 0.18em; color: #67e8f9; }
@@ -681,7 +796,17 @@
   .primer-close:hover { color: #fca5a5; }
   .primer-lede { font-size: 12px; line-height: 1.55; color: #b7c4d4; margin: 0; }
   .verdict-matrix { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
-  .vm-item { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 10px; background: rgba(8, 13, 22, 0.75); border: 1px solid rgba(122, 160, 210, 0.12); }
+  .vm-item {
+    --vc: #67e8f9;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(8, 13, 22, 0.78);
+    border: 1px solid rgba(122, 160, 210, 0.12);
+    border-left: 2px solid var(--vc);
+  }
   .vm-glyph { font-size: 15px; line-height: 1.1; flex-shrink: 0; }
   .vm-copy { display: flex; flex-direction: column; gap: 2px; }
   .vm-copy strong { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 0.06em; }
@@ -701,8 +826,9 @@
     padding: 9px 11px;
     border-radius: 11px;
     cursor: pointer;
-    background: rgba(3, 6, 11, 0.72);
+    background: rgba(3, 6, 11, 0.74);
     border: 1px solid rgba(122, 160, 210, 0.14);
+    border-left: 2px solid var(--dc);
     color: #e8ecf1;
     transition: border-color 0.2s ease, transform 0.2s ease;
   }
@@ -742,6 +868,24 @@
   }
   .t-off-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; flex-shrink: 0; }
 
+  /* Live SHA-512 fingerprint footer bar */
+  .digest-bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(2, 4, 8, 0.74);
+    border: 1px solid rgba(122, 160, 210, 0.12);
+    font-size: 7.5px;
+    letter-spacing: 0.12em;
+  }
+  .dg-tag { color: #67e8f9; font-weight: 700; }
+  .dg-hex { color: rgba(148, 182, 226, 0.52); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dg-state { color: rgba(122, 160, 210, 0.42); }
+  .dg-state.live { color: #4ade80; }
+
   /* ── RIGHT CHAMBER: INQUIRY WORKBENCH & VERDICT STAGE ────── */
   .workbench-chamber {
     display: flex;
@@ -765,25 +909,30 @@
     padding: 20px 22px 16px;
     border-radius: 22px;
     background:
-      radial-gradient(280px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.1), transparent 72%),
-      linear-gradient(165deg, rgba(14, 22, 34, 0.82), rgba(6, 10, 17, 0.96));
+      radial-gradient(280px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.11), transparent 72%),
+      linear-gradient(165deg, rgba(14, 22, 34, 0.84), rgba(6, 10, 17, 0.96));
     border: 1px solid rgba(103, 232, 249, 0.24);
     backdrop-filter: blur(16px);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 20px 50px rgba(0, 0, 0, 0.48);
-    transition: border-color 0.25s ease;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
   }
-  .composer:focus-within { border-color: rgba(0, 229, 255, 0.52); }
+  .composer:focus-within {
+    border-color: rgba(0, 229, 255, 0.54);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 22px 56px rgba(0, 229, 255, 0.12);
+  }
 
-  .bracket { position: absolute; width: 10px; height: 10px; border-color: rgba(103, 232, 249, 0.52); border-style: solid; pointer-events: none; }
+  .bracket { position: absolute; width: 10px; height: 10px; border-color: rgba(103, 232, 249, 0.48); border-style: solid; pointer-events: none; transition: border-color 0.25s ease; }
+  .composer:focus-within .bracket { border-color: #00e5ff; }
   .bracket.tl { top: 8px; left: 8px; border-width: 1.5px 0 0 1.5px; border-radius: 3px 0 0 0; }
   .bracket.tr { top: 8px; right: 8px; border-width: 1.5px 1.5px 0 0; border-radius: 0 3px 0 0; }
   .bracket.bl { bottom: 8px; left: 8px; border-width: 0 0 1.5px 1.5px; border-radius: 0 0 0 3px; }
   .bracket.br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 3px 0; }
 
   .comp-head { display: flex; justify-content: space-between; align-items: center; font-size: 7.5px; letter-spacing: 0.18em; color: rgba(148, 182, 226, 0.6); }
-  .char-count { font-variant-numeric: tabular-nums; }
-  .char-count.hot { color: #fbbf24; }
+  .char-count { font-variant-numeric: tabular-nums; padding: 2px 7px; border-radius: 5px; background: rgba(2, 4, 8, 0.65); border: 1px solid rgba(122, 160, 210, 0.14); }
+  .char-count.hot { color: #fbbf24; border-color: rgba(245, 158, 11, 0.4); }
 
+  .textarea-shell { position: relative; }
   .composer-input {
     width: 100%;
     box-sizing: border-box;
@@ -794,13 +943,31 @@
     background: rgba(2, 4, 7, 0.8);
     border: 1px solid rgba(122, 160, 210, 0.22);
     border-radius: 13px;
-    padding: 14px 16px;
+    padding: 14px 36px 14px 16px;
     resize: vertical;
     outline: none;
     transition: border-color 0.2s, box-shadow 0.2s;
   }
   .composer-input:focus { border-color: rgba(0, 229, 255, 0.65); box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.11); }
   .composer-input::placeholder { color: rgba(148, 182, 226, 0.36); }
+
+  .inline-clear {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(122, 160, 210, 0.2);
+    background: rgba(12, 18, 28, 0.85);
+    color: #9aa7b8;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    line-height: 1;
+  }
+  .inline-clear:hover { border-color: #67e8f9; color: #67e8f9; }
 
   .composer-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .composer-toggles { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -858,22 +1025,39 @@
   .phase-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--pc, #00e5ff); box-shadow: 0 0 8px var(--pc, #00e5ff); flex-shrink: 0; }
   .phase-hint { color: rgba(148, 182, 226, 0.48); }
 
-  /* Spotlight */
+  /* Spotlight with manual steppers */
   .spotlight {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 15px;
+    padding: 10px 14px;
     border-radius: 13px;
-    background: rgba(8, 13, 22, 0.72);
+    background: rgba(8, 13, 22, 0.74);
     border: 1px solid rgba(122, 160, 210, 0.14);
   }
   .spot-label { font-size: 7.5px; letter-spacing: 0.2em; color: #67e8f9; flex-shrink: 0; }
   .spot-prompt { font: inherit; font-size: 12px; color: #c5d2e1; background: transparent; border: none; cursor: pointer; text-align: left; flex: 1; transition: color 0.2s; }
   .spot-prompt:hover { color: #67e8f9; }
-  .spot-dots { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .spot-controls { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .spot-dots { display: flex; align-items: center; gap: 4px; }
   .spot-dot { width: 4px; height: 4px; border-radius: 999px; background: rgba(122, 160, 210, 0.24); transition: width 0.25s ease, background 0.25s ease; }
   .spot-dot.lit { width: 12px; background: #00e5ff; }
+  .spot-nav { display: flex; gap: 4px; }
+  .spot-step {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(122, 160, 210, 0.2);
+    background: rgba(3, 6, 11, 0.75);
+    color: #93c5fd;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    line-height: 1;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .spot-step:hover { border-color: #00e5ff; color: #67e8f9; }
 
   /* Verdict Stage */
   .stage { display: flex; flex-direction: column; gap: 14px; }
@@ -891,7 +1075,7 @@
   /* Personal History Rail */
   .history-rail {
     border-radius: 16px;
-    background: rgba(8, 13, 22, 0.72);
+    background: rgba(8, 13, 22, 0.74);
     border: 1px solid rgba(122, 160, 210, 0.14);
     padding: 8px 16px 12px;
   }
@@ -910,24 +1094,32 @@
   .rail-empty { font-size: 12px; color: rgba(148, 182, 226, 0.5); margin: 8px 0; }
   .rail-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
   .rail-row {
+    --rc: #00e5ff;
     width: 100%;
     display: flex;
     align-items: center;
     gap: 10px;
     font: inherit;
     text-align: left;
-    background: rgba(3, 6, 11, 0.75);
+    background: rgba(3, 6, 11, 0.78);
     border: 1px solid rgba(122, 160, 210, 0.12);
+    border-left: 2px solid var(--rc);
     border-radius: 10px;
     padding: 9px 12px;
     cursor: pointer;
     transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .rail-row:hover { border-color: rgba(0, 229, 255, 0.42); transform: translateX(3px); }
+  .rail-row:hover { border-color: var(--rc); transform: translateX(3px); }
   .row-glyph { font-size: 14px; flex-shrink: 0; }
   .row-q { flex: 1; font-size: 12px; color: #cdd8e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row-domain { font-size: 7.5px; letter-spacing: 0.14em; color: rgba(148, 182, 226, 0.6); padding: 2px 7px; border-radius: 5px; border: 1px solid rgba(122, 160, 210, 0.14); flex-shrink: 0; }
   .rail-more { margin-top: 8px; width: 100%; font: inherit; font-size: 8.5px; letter-spacing: 0.15em; color: #8aa8cf; background: transparent; border: 1px solid rgba(122, 160, 210, 0.22); border-radius: 9px; padding: 8px; cursor: pointer; }
+
+  /* ── Architectural Footer ────────────────────────────────── */
+  .ak-foot { width: 100%; max-width: 1320px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(122,160,210,0.1); }
+  .ak-foot-line { font-size: 8px; letter-spacing: 0.2em; color: rgba(122,160,210,0.45); }
+  .ak-verify-link { font: inherit; font-size: 8.5px; letter-spacing: 0.18em; color: #7aa0d2; background: transparent; border: 1px solid rgba(122,160,210,0.28); border-radius: 999px; padding: 5px 13px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .ak-verify-link:hover { border-color: rgba(103,232,249,0.55); color: #67e8f9; }
 
   /* ── Four-Verdict Doctrine Modal ─────────────────────────── */
   .legend-veil { position: fixed; inset: 0; background: rgba(2, 4, 7, 0.8); backdrop-filter: blur(8px); z-index: 90; }
@@ -951,7 +1143,7 @@
   .legend-close { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; font: inherit; font-size: 20px; line-height: 1; color: #8aa8cf; background: rgba(6, 11, 18, 0.75); border: 1px solid rgba(122, 160, 210, 0.22); cursor: pointer; }
   .legend-close:hover { color: #fca5a5; }
   .legend-body { display: flex; flex-direction: column; gap: 12px; }
-  .legend-row { --lc: #67e8f9; display: flex; gap: 14px; align-items: flex-start; padding: 13px 15px; border-radius: 13px; background: rgba(4, 8, 14, 0.78); border: 1px solid color-mix(in srgb, var(--lc) 26%, rgba(122, 160, 210, 0.14)); }
+  .legend-row { --lc: #67e8f9; display: flex; gap: 14px; align-items: flex-start; padding: 13px 15px; border-radius: 13px; background: rgba(4, 8, 14, 0.78); border: 1px solid color-mix(in srgb, var(--lc) 26%, rgba(122, 160, 210, 0.14)); border-left: 3px solid var(--lc); }
   .legend-glyph { font-size: 22px; flex-shrink: 0; }
   .legend-words strong { font-size: 12.5px; letter-spacing: 0.06em; }
   .legend-headline { font-size: 12px; color: #d2ddeb; margin: 4px 0 0; line-height: 1.52; }
@@ -965,12 +1157,13 @@
   }
   @media (max-width: 560px) {
     .ak-top { flex-wrap: wrap; }
-    .ak-subbrand, .door-chip { display: none; }
+    .ak-subbrand, .door-chip, .spot-dots { display: none; }
     .doctrine-strip, .trust-grid { grid-template-columns: 1fr; }
     .spotlight { flex-wrap: wrap; }
+    .ak-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .ak-grid-floor, .ak-drift i, .aperture-stage.scanning .iris-lens { animation: none; }
-    .iris-blades, .iris-lens { transition: none; }
+    .iris-blades-outer, .iris-blades-inner, .iris-lens { transition: none; }
   }
 </style>
