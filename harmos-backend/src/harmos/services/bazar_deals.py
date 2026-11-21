@@ -495,7 +495,8 @@ class ChainWriter:
         truncated; only a trusted checkpoint establishes freshness.
         """
         from harmos.lib.bazar_event_seal import (
-            BazarEventSealError, event_payload_digest, verify_event_signature)
+            BazarEventSealError, event_payload_digest, verify_delegation,
+            verify_event_signature)
         from harmos.lib.key_class import declared_key_class
         from harmos.lib.revocation import RevocationError
         from harmos.lib.revocation_store import STORE, RevocationStoreError
@@ -522,6 +523,16 @@ class ChainWriter:
             rev = STORE.get("bazar")
         except (RevocationStoreError, RevocationError):
             rev = None  # signed events will refuse; legacy still verifies
+
+        # The Genesis root is pinned OUT OF BAND: it comes from the revocation
+        # store's own verified bundle, never from the signer row. A row that
+        # carries its own root is self-attestation and proves nothing.
+        genesis_root = ""
+        try:
+            genesis_root = str(
+                STORE.bundle_document().get("genesis_public_key_hex") or "")
+        except (RevocationStoreError, RevocationError, AttributeError):
+            genesis_root = ""
 
         for row in rows:
             # Fork detection: same sequence, different leaf.
@@ -554,6 +565,29 @@ class ChainWriter:
                     broken_at = row.seq
                     break
                 if rev is None or rev.is_revoked(signer_row.public_key_hex):
+                    broken_at = row.seq
+                    break
+                # The delegation cert must verify against the pinned Genesis
+                # root. Without this the row is trusted merely because it is
+                # in our database, which is not evidence.
+                if not genesis_root:
+                    broken_at = row.seq
+                    break
+                try:
+                    delegation_body = json.loads(signer_row.delegation_body_json)
+                except (TypeError, ValueError):
+                    broken_at = row.seq
+                    break
+                if delegation_body.get("key_id") != signer_row.key_id:
+                    broken_at = row.seq
+                    break
+                if delegation_body.get("public_key_hex") != signer_row.public_key_hex:
+                    broken_at = row.seq
+                    break
+                if not verify_delegation(
+                        {"body": delegation_body,
+                         "signature": signer_row.delegation_signature_hex},
+                        genesis_public_key_hex=genesis_root):
                     broken_at = row.seq
                     break
                 body = {

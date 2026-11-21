@@ -110,3 +110,16 @@ from harmos.models.anchors import (  # Migration 0014 — epoch anchors + OTS pr
     EpochAnchorModel,
 )
 from harmos.models.legacy import LegacyReceiptCheckpointModel  # Migration 0016 — A4
+# Migration 0019 — the shared rate-window table. It is defined beside the
+# limiter that uses it (harmos.lib.rate_window) rather than in models/, so it
+# must be imported here or Base.metadata never learns about it: create_all
+# would build every table except this one, and the limiter would fail on a
+# fresh database. Production survived only because migration 0019 creates it.
+import harmos.lib.rate_window  # noqa: F401 - registers rate_windows
+
+# Migration 0019 — the shared rate-window table. It is defined beside the
+# limiter that uses it (harmos.lib.rate_window) rather than in models/, so it
+# must be imported here or Base.metadata never learns about it: create_all
+# would build every table except this one, and the limiter would fail on a
+# fresh database. Production survived only because migration 0019 creates it.
+import harmos.lib.rate_window  # noqa: F401 - registers rate_windows

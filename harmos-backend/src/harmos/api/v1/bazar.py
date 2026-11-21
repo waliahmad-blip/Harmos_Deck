@@ -121,12 +121,19 @@ from __future__ import annotations
 
 import functools
 import logging
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, Final, Optional, Tuple
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request
 from fastapi.responses import Response
 
-from harmos.models.bazar import BazarHeraldModel, BazarSessionModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from harmos.deps import get_db
+from harmos.lib.bazar_event_seal import delegation_bundle_entry
+from harmos.lib.rate_window import STORE as _rate_store
+from harmos.models.bazar import (
+    BazarHeraldModel, BazarSessionModel, BazarSignerModel, utc_now)
 from harmos.schemas.bazar import (
     SCHEMA_REGISTRY,
     AppealIn,
@@ -991,6 +998,15 @@ async def verify_chain(
         "recomputed_head": result.get("computed_head"),
         "head_matches_projection": result.get("head_matches_projection"),
         "checked_at": result.get("verified_at"),
+        # Evidence accounting. These four were computed by verify_chain and
+        # then dropped here, so a client could not tell a fully signed chain
+        # from a legacy unsigned one. evidence_label is MLDSA87 only when
+        # every event is signed AND verified; freshness is "unestablished"
+        # until a trusted checkpoint exists.
+        "signed_events": result.get("signed_events", 0),
+        "legacy_unsigned_events": result.get("legacy_unsigned_events", 0),
+        "evidence_label": result.get("evidence_label", "NONE"),
+        "freshness": result.get("freshness", "unestablished"),
         "ok": True,
     }
 
@@ -1622,6 +1638,86 @@ async def engine_health() -> Dict[str, Any]:
     with the gateway lifespan (main.py wires it); this route is how the
     status page — and the operator — know the sweeps are alive."""
     return {"ok": True, "engine": bazar_engine.engine_status()}
+
+
+# ==============================================================================
+# SECTION 15b: PUBLIC DELEGATION BUNDLE — offline verifier input
+# ==============================================================================
+
+#: Public read endpoint. One IP may ask 60 times a minute; the limiter is the
+#: shared DB-backed store, so the cap holds across every worker and node.
+SIGNERS_RATE_LIMIT: Final[int] = 60
+SIGNERS_RATE_WINDOW_S: Final[float] = 60.0
+#: Hard ceiling on the response. A delegation row is ~14 KB of hex; 500 rows
+#: is ~7 MB, which is already more than any verifier needs and more than a
+#: public endpoint should ever emit in one response.
+SIGNERS_MAX_ROWS: Final[int] = 500
+
+
+@router.get("/signers", summary="Public delegation bundle",
+            response_description="Every delegated signer, portable, no secrets.")
+@bazar_route
+async def public_signers(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """The delegation records an OFFLINE verifier needs, and nothing else.
+
+    Sovereignty doctrine: verification must run from public fields alone, in a
+    fresh process, with no secrets, no database and no network back to us. A
+    party-only endpoint cannot serve that, so this one is public.
+
+    What is here: key_id, public key, key class, realm scope, sequence,
+    validity window, status, the signed delegation body and its signature.
+    What is NOT here: the Genesis root. The verifier pins that out of band —
+    a bundle that carries its own root proves nothing, because anyone can mint
+    a keypair and sign a delegation with it.
+
+    No PII, no deal data, no herald identities. Public keys are not secrets.
+    Rate-limited through the shared store so the cap survives multiple workers.
+    """
+    client_ip = (request.client.host if request.client else "") or "unknown"
+    allowed, retry_after = await _rate_store.check(
+        db, f"bazar:signers:{client_ip}",
+        SIGNERS_RATE_LIMIT, SIGNERS_RATE_WINDOW_S)
+    if not allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="too many requests for the delegation bundle",
+            headers={"Retry-After": str(int(retry_after) + 1)},
+        )
+
+    rows = (await db.execute(
+        select(BazarSignerModel)
+        .order_by(BazarSignerModel.sequence.desc(), BazarSignerModel.key_id)
+        .limit(SIGNERS_MAX_ROWS)
+    )).scalars().all()
+
+    return {
+        "signers": [
+            delegation_bundle_entry(
+                key_id=row.key_id,
+                public_key_hex=row.public_key_hex,
+                key_class=row.key_class,
+                realm_scope=row.realm_scope,
+                sequence=int(row.sequence),
+                valid_from=row.valid_from,
+                valid_until=row.valid_until,
+                delegation_body_json=row.delegation_body_json,
+                delegation_signature_hex=row.delegation_signature_hex,
+                status=row.status,
+            )
+            for row in rows
+        ],
+        "count": len(rows),
+        "truncated": len(rows) >= SIGNERS_MAX_ROWS,
+        "served_at": utc_now(),
+        "note": (
+            "Pin the Genesis root out of band and verify each delegation "
+            "signature against it. A bundle that carries its own root is "
+            "self-attestation and proves nothing."
+        ),
+    }
 
 
 # ==============================================================================

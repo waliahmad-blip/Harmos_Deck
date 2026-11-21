@@ -39,6 +39,7 @@ __all__ = [
     "event_payload_digest", "state_snapshot_digest",
     "event_transcript_bytes", "delegation_transcript_bytes",
     "sign_event", "sign_delegation", "verify_event_signature",
+    "verify_delegation", "delegation_bundle_entry",
 ]
 
 BAZAR_EVENT_VERSION: Final[str] = "HARMOS-BAZAR-EVENT-V1"
@@ -259,3 +260,53 @@ def verify_event_signature(record: Mapping[str, Any], *,
             context=BAZAR_EVENT_CONTEXT)
     except (KeyError, TypeError, ValueError, BazarEventSealError):
         return False
+
+
+def verify_delegation(record: Mapping[str, Any], *,
+                      genesis_public_key_hex: str) -> bool:
+    """Verify a Genesis delegation against an OUT-OF-BAND pinned root.
+
+    The Genesis key NEVER comes from the record or from the database row.
+    A delegation that carries its own root is self-attestation: anyone can
+    mint a keypair, sign a delegation with it, and store both. Only a root
+    pinned outside the data being verified makes the delegation evidence.
+
+    Returns False on any malformed input, wrong field set, unknown envelope
+    version, unknown algorithm, missing digest_algorithm, wrong plane, or a
+    signature that does not verify. Never raises.
+    """
+    try:
+        if set(record) != {"body", "signature"}:
+            return False
+        message = delegation_transcript_bytes(record["body"])
+        return PQCSigner.verify_message(
+            message, record["signature"], genesis_public_key_hex,
+            context=BAZAR_DELEGATION_CONTEXT)
+    except (KeyError, TypeError, ValueError, BazarEventSealError):
+        return False
+
+
+def delegation_bundle_entry(*, key_id: str, public_key_hex: str,
+                            key_class: str, realm_scope: str, sequence: int,
+                            valid_from: str, valid_until: str,
+                            delegation_body_json: str,
+                            delegation_signature_hex: str,
+                            status: str) -> dict[str, Any]:
+    """One portable delegation record for an offline verifier.
+
+    Everything a verifier needs to check the delegation WITHOUT our database:
+    the signed body, the signature, and the columns the body must agree with.
+    The Genesis root is deliberately absent — the verifier pins it out of band.
+    """
+    return {
+        "key_id": key_id,
+        "public_key_hex": public_key_hex,
+        "key_class": key_class,
+        "realm_scope": realm_scope,
+        "sequence": sequence,
+        "valid_from": valid_from,
+        "valid_until": valid_until,
+        "status": status,
+        "delegation_body_json": delegation_body_json,
+        "delegation_signature_hex": delegation_signature_hex,
+    }

@@ -233,3 +233,157 @@ class TestSignedSeal:
         deal = await _deal(db)
         with pytest.raises(BazarEventSealError, match="no active delegated"):
             await ChainWriter.seal(db, deal, "opened", post_state={})
+
+
+class TestDelegationVerification:
+    """The delegation cert must verify against the PINNED Genesis root.
+
+    Before this wave verify_chain trusted the signer row because it was in our
+    database. A row is not evidence: anyone who can write a row can mint a
+    keypair and sign their own delegation. These four controls prove the gate
+    fires — a gate that cannot fire is a vacuous pass.
+    """
+
+    @pytest.mark.asyncio
+    async def test_tampered_delegation_signature_refuses(self, db, signer_env):
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+        deal = await _deal(db)
+        await ChainWriter.seal(db, deal, "opened", payload={"price": 10.0},
+                               post_state={})
+        row = (await db.execute(
+            __import__("sqlalchemy").select(BazarSignerModel))).scalars().first()
+        # Flip one hex digit of the delegation signature.
+        sig = row.delegation_signature_hex
+        flipped = ("1" if sig[0] != "1" else "2") + sig[1:]
+        row.delegation_signature_hex = flipped
+        await db.flush()
+        result = await ChainWriter.verify_chain(db, deal.deal_id)
+        assert result["verified"] is False
+        assert result["broken_at_seq"] == 1
+        assert result["evidence_label"] == "NONE"
+
+    @pytest.mark.asyncio
+    async def test_delegation_signed_by_impostor_root_refuses(self, db, signer_env):
+        signer, genesis, kc, now = signer_env
+        impostor = PQCSigner(secrets.token_hex(32))
+        # The row's delegation is signed by the impostor, not the pinned root.
+        await _register_signer(db, signer, impostor, kc, now)
+        deal = await _deal(db)
+        await ChainWriter.seal(db, deal, "opened", payload={"price": 10.0},
+                               post_state={})
+        result = await ChainWriter.verify_chain(db, deal.deal_id)
+        assert result["verified"] is False
+        assert result["broken_at_seq"] == 1
+
+    @pytest.mark.asyncio
+    async def test_wrong_pinned_root_refuses(self, db, signer_env):
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+        deal = await _deal(db)
+        await ChainWriter.seal(db, deal, "opened", payload={"price": 10.0},
+                               post_state={})
+        # Re-pin the store to a DIFFERENT root, keeping a valid bazar list so
+        # the refusal comes from the delegation check and not from a missing
+        # revocation list.
+        impostor = PQCSigner(secrets.token_hex(32))
+        lst = RevocationList.issue(
+            impostor, key_class=kc, plane="bazar", sequence=1,
+            issued_at=int(now), expires_at=int(now) + 3600, entries=[])
+        # Install ONLY the bazar plane under the impostor root. Mixing planes
+        # signed by different roots is refused by the store itself — correctly —
+        # and that refusal would mask the delegation check under test.
+        STORE.reset_for_tests()
+        STORE.install({"bazar": lst},
+                      genesis_public_key_hex=impostor.public_key_hex)
+        result = await ChainWriter.verify_chain(db, deal.deal_id)
+        assert result["verified"] is False
+        assert result["broken_at_seq"] == 1
+
+    @pytest.mark.asyncio
+    async def test_delegation_body_key_mismatch_refuses(self, db, signer_env):
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+        deal = await _deal(db)
+        await ChainWriter.seal(db, deal, "opened", payload={"price": 10.0},
+                               post_state={})
+        row = (await db.execute(
+            __import__("sqlalchemy").select(BazarSignerModel))).scalars().first()
+        # The signed body must name the same key the column names. Swap the
+        # body's key_id for another valid-looking one: the signature still
+        # verifies over the tampered body only if the transcript ignores it,
+        # which it must not.
+        body = json.loads(row.delegation_body_json)
+        body["key_id"] = "0" * len(body["key_id"])
+        row.delegation_body_json = json.dumps(body, sort_keys=True)
+        await db.flush()
+        result = await ChainWriter.verify_chain(db, deal.deal_id)
+        assert result["verified"] is False
+        assert result["broken_at_seq"] == 1
+
+
+class TestPublicDelegationBundle:
+    """GET /v1/bazar/signers must be public, bounded, and leak nothing.
+
+    A verifier that cannot reach the bundle cannot verify offline, so the
+    route is public by design. Public means it must also be safe: rate
+    limited through the shared store, capped in size, and free of secrets.
+    """
+
+    @pytest.mark.asyncio
+    async def test_bundle_is_public_and_carries_no_genesis_root(self, db, signer_env):
+        from harmos.api.v1.bazar import public_signers
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+
+        class _Req:
+            client = type("C", (), {"host": "203.0.113.9"})()
+
+        payload = await public_signers(_Req(), db)
+        assert payload["count"] == 1
+        entry = payload["signers"][0]
+        assert entry["key_id"] == signer.fingerprint
+        assert entry["public_key_hex"] == signer.public_key_hex
+        assert entry["delegation_signature_hex"]
+        # The Genesis root must NEVER appear: a bundle carrying its own root
+        # is self-attestation and proves nothing.
+        blob = json.dumps(payload)
+        assert genesis.public_key_hex not in blob
+        assert "genesis_public_key_hex" not in blob
+
+    @pytest.mark.asyncio
+    async def test_bundle_entry_verifies_against_pinned_root(self, db, signer_env):
+        from harmos.api.v1.bazar import public_signers
+        from harmos.lib.bazar_event_seal import verify_delegation
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+
+        class _Req:
+            client = type("C", (), {"host": "203.0.113.10"})()
+
+        payload = await public_signers(_Req(), db)
+        entry = payload["signers"][0]
+        record = {"body": json.loads(entry["delegation_body_json"]),
+                  "signature": entry["delegation_signature_hex"]}
+        # Correct pinned root: verifies.
+        assert verify_delegation(record, genesis_public_key_hex=genesis.public_key_hex)
+        # Wrong pinned root: refuses. The gate fires.
+        impostor = PQCSigner(secrets.token_hex(32))
+        assert not verify_delegation(record, genesis_public_key_hex=impostor.public_key_hex)
+
+    @pytest.mark.asyncio
+    async def test_bundle_is_rate_limited(self, db, signer_env):
+        from harmos.api.v1.bazar import public_signers, SIGNERS_RATE_LIMIT
+        from fastapi import HTTPException
+        signer, genesis, kc, now = signer_env
+        await _register_signer(db, signer, genesis, kc, now)
+
+        class _Req:
+            client = type("C", (), {"host": "198.51.100.77"})()
+
+        for _ in range(SIGNERS_RATE_LIMIT):
+            await public_signers(_Req(), db)
+        with pytest.raises(HTTPException) as exc:
+            await public_signers(_Req(), db)
+        assert exc.value.status_code == 429
+        assert "Retry-After" in (exc.value.headers or {})
