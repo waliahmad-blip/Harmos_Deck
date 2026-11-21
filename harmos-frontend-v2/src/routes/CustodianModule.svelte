@@ -86,7 +86,8 @@
     if (!newOwner.trim() || !newLabel.trim()) return;
     try {
       const w = (await gateway.custodian.createWallet({ owner: newOwner.trim(), label: newLabel.trim() })) as Any;
-      wallets = [{ ...(w as unknown as Wallet), available: 0 }, ...wallets];
+      const created = w as unknown as Wallet;
+      wallets = [{ ...created, available: Math.max(0, Number(created.balance ?? 0) - Number(created.held ?? 0)) }, ...wallets];
     } catch (e) {
       actionError = e instanceof Error ? `WALLET REFUSED — ${e.message}` : "WALLET REFUSED";
     }
@@ -149,6 +150,12 @@
   let policy = $state({ daily_cap: 1000, per_tx_cap: 250, require_cosign: true });
   let policyHist = $state<Any[]>([]);
   let freezeReason = $state("");
+  // available = balance − held. A new withdrawal request reserves funds
+  // immediately, so the spendable figure is never the raw balance.
+  function walletAvailable(w: Wallet): number {
+    return Math.max(0, Number(w.balance ?? 0) - Number(w.held ?? 0));
+  }
+
   let wdAmt = $state(25);
   let wdDest = $state("");
   let wdReason = $state("");
@@ -360,14 +367,18 @@
   }
 
   async function requestWithdrawal() {
-    const w = selWallet;
+    const w = wallets[selWal];
     if (!w || wdAmt <= 0 || !wdDest.trim()) return;
+    const avail = walletAvailable(w);
+    if (wdAmt > avail) { cosignLog = "Insufficient available balance"; return; }
     try {
       const res = (await gateway.custodian.requestWithdrawal({ wallet_id: w.wallet_id, amount: wdAmt, destination: wdDest.trim(), reason: wdReason, requested_by: "operator" })) as Any;
-      cosignLog = res.status === "PENDING_COSIGN" ? "PENDING — awaiting co-signer" : "EXECUTED immediately";
+      cosignTarget = res as unknown as Withdrawal;
+      cosignLog = `reserved ${wdAmt.toFixed(2)} — available now ${Math.max(0, avail - wdAmt).toFixed(2)}`;
       await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
     } catch (e) {
-      cosignLog = e instanceof Error ? `WITHDRAWAL REFUSED — ${e.message}` : "WITHDRAWAL REFUSED";
+      const msg = e instanceof Error ? e.message : String(e);
+      cosignLog = /insufficient/i.test(msg) ? "Insufficient available balance" : `WITHDRAWAL REFUSED — ${msg}`;
     }
     wdDest = ""; wdReason = "";
   }
@@ -378,9 +389,13 @@
   }
 
   async function cancelWithdrawalNow(id: string) {
+    const row = withdrawals.find((x) => x.withdrawal_id === id);
     try {
-      await gateway.custodian.cancelWithdrawal(id);
-      cosignLog = "CANCELLED";
+      const res = (await gateway.custodian.cancelWithdrawal(id)) as Any;
+      const released = Number(res?.released_amount ?? res?.released ?? row?.amount ?? 0);
+      cosignLog = released > 0
+        ? `reservation released — ${released.toFixed(2)} returned to available`
+        : "withdrawal cancelled";
       await refreshWithdrawals(); await refreshWallets(); await refreshLedger();
     } catch (e) {
       cosignLog = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
@@ -557,7 +572,7 @@
               <span class="cu-id">{w.wallet_id}</span>
               <span class="cu-owner">{w.owner} · {w.label}</span>
               <span class="cu-bal" style="color: {A}">{w.balance.toFixed(2)}</span>
-              <span class="cu-held">{w.held > 0 ? `${w.held.toFixed(2)} HELD` : "—"}</span>
+              <span class="cu-held">{w.held > 0 ? `${w.held.toFixed(2)} HELD` : "0.00 HELD"} · <b class="cu-avail">{walletAvailable(w).toFixed(2)} AVAIL</b></span>
             </button>
           {:else}
             <div class="cu-empty-state mono"><span class="cu-empty-orb" aria-hidden="true"></span>{walSrc === "LIVE" ? "No wallets yet — create the first treasury wallet." : "Treasury offline — no live wallet data. Reconnect the gateway."}</div>
@@ -695,11 +710,18 @@
           <span class="m-section-title">CO-SIGN WITHDRAWAL CONSOLE</span>
           <span class="src-chip" class:live={wdSrc === "LIVE"}>{wdSrc}</span>
         </div>
+        {#if wallets[selWal]}
+          <div class="cu-availbar mono">
+            <span>BALANCE {wallets[selWal].balance.toFixed(2)}</span>
+            <span class="cu-avail-held">HELD {wallets[selWal].held.toFixed(2)}</span>
+            <span class="cu-avail-free">AVAILABLE {walletAvailable(wallets[selWal]).toFixed(2)}</span>
+          </div>
+        {/if}
         <div class="cu-form-row cu-settleform">
           <input class="cu-input mono" type="number" min="1" bind:value={wdAmt} aria-label="withdrawal amount" />
           <input class="cu-input mono" type="text" bind:value={wdDest} placeholder="destination" />
           <input class="cu-input mono" type="text" bind:value={wdReason} placeholder="reason (optional)" />
-          <button type="button" class="cu-btn mono" onclick={requestWithdrawal} disabled={!wdDest.trim() || wdAmt <= 0}>REQUEST</button>
+          <button type="button" class="cu-btn mono" onclick={requestWithdrawal} disabled={!wdDest.trim() || wdAmt <= 0 || !wallets[selWal] || wdAmt > walletAvailable(wallets[selWal])}>REQUEST</button>
         </div>
         {#if cosignLog}<p class="cu-cosignlog mono">{cosignLog}</p>{/if}
         {#if cosignTarget}
@@ -980,4 +1002,86 @@
   }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── reserved funds: available is never the raw balance ── */
+  .cu-avail {
+    display: inline-block;
+    color: #4ade80;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 1.5px 6px;
+    margin-left: 2px;
+    border-radius: 5px;
+    border: 1px solid rgba(34, 197, 94, 0.36);
+    background: rgba(34, 197, 94, 0.1);
+  }
+
+  .cu-availbar {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    padding: 9px 12px;
+    margin-bottom: 9px;
+    border: 1px solid rgba(103, 232, 249, 0.22);
+    border-left: 2.5px solid #22c55e;
+    border-radius: 10px;
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) 6px / 6px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) 6px / 1px 6px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) calc(100% - 6px) / 6px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) calc(100% - 6px) / 1px 6px no-repeat,
+      rgba(2, 4, 8, 0.84);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color: rgba(232, 236, 241, 0.68);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cu-availbar > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(5, 9, 16, 0.88);
+    border: 1px solid rgba(122, 160, 210, 0.14);
+  }
+
+  .cu-avail-held {
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.34);
+  }
+
+  .cu-avail-held::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f59e0b;
+    box-shadow: 0 0 6px #f59e0b;
+  }
+
+  .cu-avail-free {
+    color: #4ade80;
+    font-weight: 700;
+    border-color: rgba(34, 197, 94, 0.42);
+    background: rgba(34, 197, 94, 0.09);
+  }
+
+  .cu-avail-free::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 7px #22c55e;
+  }
+
+  .cu-settleform button:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
 </style>
