@@ -24,6 +24,8 @@ import threading
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
+from prometheus_client import Counter
+
 from harmos.lib.merkle import PQCSigner
 from harmos.services.sentinel_service import SIG_CONTEXT_PULSE
 
@@ -34,6 +36,9 @@ MIN_TIMEOUT_S: float = 10.0
 MAX_TIMEOUT_S: float = 3600.0
 PUBLIC_KEY_HEX_LEN: int = 5184
 TRIP_CONTEXT: bytes = b"HARMOS-SIG-V2:sentinel:dms-watchdog-trip"
+# Raises loudly if registration fails (D158). It is not a silent null metric.
+TRIPS_TOTAL = Counter("harmos_dms_watchdog_trips",
+                      "Dead man's switch watchdog trips latched (alarm only).")
 
 
 class DmsWatchdogError(RuntimeError):
@@ -149,6 +154,7 @@ class DmsWatchdog:
                   f"(timeout {self._timeout:.3f}s)")
         _log.error("dms.watchdog_tripped silence_s=%.3f timeout_s=%.3f",
                    silence, self._timeout)
+        TRIPS_TOTAL.inc()
         self._alarm(reason)
         if self._trip_signer is not None:
             self._append_signed_trip(silence)
