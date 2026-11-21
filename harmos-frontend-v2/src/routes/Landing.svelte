@@ -1,13 +1,117 @@
 <script lang="ts">
-  // LANDING — THE THRESHOLD. Five sovereign portals, each a distinct
-  // artifact with its own motion, silhouette, and ghost-revealed voice,
-  // anchored to a shared post-quantum ledger bus beneath. Bazar, Ask,
-  // Verify and Forge open to everyone; Q-Deck answers only to a sovereign
-  // key. House ambient (void, aurora, grid-floor, drifting motes) preserved
+  // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
+  // Monolith: four public portals orbit the outer post-quantum ledger ring
+  // while Q-Deck occupies the gimbaled sovereign core at the center.
+  // House ambient (void, aurora, grid-floor, drifting motes) preserved
   // untouched. Pure CSS + SVG, zero libraries.
   import { go } from "../lib/router.svelte";
   import { gate } from "../lib/gateState.svelte";
   import { connectionSummary, deckClock } from "../lib/live.svelte";
+
+  type PortalId = "bazar" | "ask" | "verify" | "forge" | "cockpit";
+
+  interface PortalSpec {
+    id: PortalId;
+    code: string;
+    keyNum: string;
+    name: string;
+    tag: string;
+    line: string;
+    primitive: string;
+    bearing: string;
+    angle: number;
+    color: string;
+    glow: string;
+    cta: string;
+    operator: boolean;
+    aria: string;
+  }
+
+  const PORTALS: PortalSpec[] = [
+    {
+      id: "bazar",
+      code: "01",
+      keyNum: "1",
+      name: "BAZAR",
+      tag: "MARKET",
+      line: "Browse, post and seal deals in the community square — a notary built into every handshake.",
+      primitive: "DUAL-KEY ESCROW · NOTARIZED HANDSHAKE",
+      bearing: "315° NW",
+      angle: -45,
+      color: "#f59e0b",
+      glow: "rgba(245, 158, 11, 0.32)",
+      cta: "ENTER THE SQUARE",
+      operator: false,
+      aria: "Bazar — browse, post and seal deals in the community square"
+    },
+    {
+      id: "ask",
+      code: "02",
+      keyNum: "2",
+      name: "ASK",
+      tag: "VERDICT",
+      line: "Ask anything. Receive a sealed, sourced verdict — free, no signup, no guesswork.",
+      primitive: "SEALED CITATION · ZERO SIGNUP",
+      bearing: "045° NE",
+      angle: 45,
+      color: "#00e5ff",
+      glow: "rgba(0, 229, 255, 0.32)",
+      cta: "OPEN THE ORACLE",
+      operator: false,
+      aria: "Ask — ask anything, get a sealed sourced verdict"
+    },
+    {
+      id: "verify",
+      code: "03",
+      keyNum: "3",
+      name: "VERIFY",
+      tag: "PROOF",
+      line: "Check any receipt's signature, chain link and evidence root — three runes, reported separately.",
+      primitive: "3-RUNE AUDIT · SIG / CHAIN / ROOT",
+      bearing: "135° SE",
+      angle: 135,
+      color: "#67e8f9",
+      glow: "rgba(103, 232, 249, 0.32)",
+      cta: "RAISE THE MONUMENT",
+      operator: false,
+      aria: "Verify — check a receipt's signature, chain and evidence"
+    },
+    {
+      id: "forge",
+      code: "04",
+      keyNum: "4",
+      name: "FORGE",
+      tag: "PRIMITIVES",
+      line: "Forge SHA-512 digests and Merkle proofs live, in your own browser — see the math yourself.",
+      primitive: "LOCAL SHA-512 · BROWSER MERKLE",
+      bearing: "225° SW",
+      angle: -135,
+      color: "#a855f7",
+      glow: "rgba(168, 85, 247, 0.32)",
+      cta: "LIGHT THE CRUCIBLE",
+      operator: false,
+      aria: "Forge — forge SHA-512 and Merkle proofs live in your browser"
+    },
+    {
+      id: "cockpit",
+      code: "05",
+      keyNum: "5",
+      name: "Q-DECK",
+      tag: "OPERATOR",
+      line: "The sovereign command console — every plane, one quorum, sealed behind your key.",
+      primitive: "MULTI-PLANE QUORUM · KEY-GATED",
+      bearing: "000° CORE",
+      angle: 0,
+      color: "#22c55e",
+      glow: "rgba(34, 197, 94, 0.34)",
+      cta: "ENTER THE DECK",
+      operator: true,
+      aria: "Q-Deck — the sovereign command console"
+    }
+  ];
+
+  let activeId = $state<PortalId>("bazar");
+  const activePortal = $derived(PORTALS.find((p) => p.id === activeId) ?? PORTALS[0]);
 
   const summary = $derived(connectionSummary());
   const clock = $derived.by(() => {
@@ -29,24 +133,27 @@
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const t = e.target;
     if (t instanceof HTMLElement && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
-    if (e.key === "1") { e.preventDefault(); enter("bazar"); }
-    else if (e.key === "2") { e.preventDefault(); enter("ask"); }
-    else if (e.key === "3") { e.preventDefault(); enter("verify"); }
-    else if (e.key === "4") { e.preventDefault(); enter("forge"); }
-    else if (e.key === "5") { e.preventDefault(); enter("cockpit", true); }
-  }
 
-  function trackPointer(e: PointerEvent): void {
-    const el = e.currentTarget as HTMLElement;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
-    el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    if (e.key === "1") { e.preventDefault(); activeId = "bazar"; enter("bazar"); }
+    else if (e.key === "2") { e.preventDefault(); activeId = "ask"; enter("ask"); }
+    else if (e.key === "3") { e.preventDefault(); activeId = "verify"; enter("verify"); }
+    else if (e.key === "4") { e.preventDefault(); activeId = "forge"; enter("forge"); }
+    else if (e.key === "5") { e.preventDefault(); activeId = "cockpit"; enter("cockpit", true); }
+    else if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      const idx = PORTALS.findIndex((p) => p.id === activeId);
+      activeId = PORTALS[(idx + 1) % PORTALS.length].id;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const idx = PORTALS.findIndex((p) => p.id === activeId);
+      activeId = PORTALS[(idx - 1 + PORTALS.length) % PORTALS.length].id;
+    }
   }
 </script>
 
 <svelte:window onkeydown={onWindowKey} />
 
-<div class="landing" data-theme="dark">
+<div class="landing" data-theme="dark" style="--ac: {activePortal.color}; --ag: {activePortal.glow};">
   <div class="aurora" aria-hidden="true"></div>
   <div class="grid-floor" aria-hidden="true"></div>
   <div class="drift" aria-hidden="true">
@@ -55,14 +162,13 @@
     {/each}
   </div>
 
+  <!-- ══ TOP TELEMETRY BAR ══ -->
   <header class="l-top">
     <div class="brand">
-      <div class="brand-badge" aria-hidden="true">
-        <svg class="brand-mark" viewBox="0 0 64 64">
-          <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="1.5"/>
-          <path d="M20 14v36M44 14v36M20 32h24" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-        </svg>
-      </div>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <polygon points="32,4 58,18 58,46 32,60 6,46 6,18" fill="none" stroke="rgba(0,229,255,0.28)" stroke-width="1.5"/>
+        <path d="M20 14v36M44 14v36M20 32h24" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
+      </svg>
       <div class="brand-text">
         <span class="wordmark font-display">HARMOS <span class="spectral">Q-DECK</span></span>
         <span class="edition mono">SOVEREIGN THRESHOLD · v3.0.0</span>
@@ -77,283 +183,306 @@
     </div>
   </header>
 
-  <section class="hero">
-    <div class="kicker-row ghost" style="--gd:.04s">
-      <span class="kicker-rule" aria-hidden="true"></span>
-      <span class="kicker mono">◈ CHOOSE YOUR THRESHOLD ◈</span>
-      <span class="kicker-rule" aria-hidden="true"></span>
-    </div>
-    <h1 class="title font-display ghost" style="--gd:.16s">FIVE SOVEREIGN <span class="title-accent">PORTALS</span></h1>
-    <p class="sub ghost" style="--gd:.3s">One post-quantum ledger beneath them all. Four open to anyone; the command deck answers only to a sovereign key.</p>
-    <div class="proto-strip mono ghost" style="--gd:.42s" aria-hidden="true">
-      <span>ML-DSA-87 SIGNATURES</span>
-      <i>◇</i>
-      <span>SHA-512 MERKLE PROOFS</span>
-      <i>◇</i>
-      <span>SEALED VERDICTS</span>
-      <i>◇</i>
-      <span>ZERO-CLOUD VERIFICATION</span>
-    </div>
-  </section>
-
-  <main class="threshold-stage">
-    <div class="portals">
-      <!-- ══ 01 BAZAR — the gilded arch ══ -->
-      <article class="portal p-bazar" role="button" tabindex="0"
-               aria-label="Bazar — browse, post and seal deals in the community square"
-               onpointermove={trackPointer}
-               onclick={() => enter("bazar")} onkeydown={(e) => key(e, "bazar")}>
-        <div class="p-meta mono">
-          <span class="p-idx">01 // ESCROW</span>
-          <kbd class="p-key">1</kbd>
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 120 150" aria-hidden="true">
-            <defs>
-              <linearGradient id="bz-g" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#fef3c7"/>
-                <stop offset="0.5" stop-color="#fbbf24"/>
-                <stop offset="1" stop-color="#d97706"/>
-              </linearGradient>
-              <radialGradient id="bz-halo" cx="50%" cy="30%" r="50%">
-                <stop offset="0" stop-color="rgba(251,191,36,0.35)"/>
-                <stop offset="1" stop-color="rgba(245,158,11,0)"/>
-              </radialGradient>
-            </defs>
-            <circle cx="60" cy="52" r="46" fill="url(#bz-halo)"/>
-            <path class="bz-arch" d="M20 142 V64 A40 40 0 0 1 100 64 V142" fill="none" stroke="url(#bz-g)" stroke-width="2"/>
-            <path d="M27 142 V66 A33 33 0 0 1 93 66 V142" fill="none" stroke="rgba(253,230,138,0.28)" stroke-width="1" stroke-dasharray="3 3"/>
-            <polygon points="60,16 65,23 60,30 55,23" fill="#fde68a"/>
-            <line x1="60" y1="30" x2="60" y2="38" stroke="#fde68a" stroke-width="1.2"/>
-            <circle class="bz-lantern" cx="60" cy="43" r="6.5" fill="#fbbf24"/>
-            <g class="bz-orbit">
-              <circle cx="60" cy="18" r="2.2" fill="#fef3c7"/>
-              <circle cx="94" cy="82" r="2" fill="#f59e0b"/>
-              <circle cx="26" cy="82" r="2" fill="#fcd34d"/>
-            </g>
-            <g class="bz-coin">
-              <circle cx="60" cy="90" r="24" fill="rgba(245,158,11,0.06)" stroke="url(#bz-g)" stroke-width="1.8"/>
-              <circle cx="60" cy="90" r="19" fill="none" stroke="rgba(253,230,138,0.35)" stroke-width="0.9"/>
-              <path d="M60 73 L74 81.5 V98.5 L60 107 L46 98.5 V81.5 Z" fill="none" stroke="#fde68a" stroke-width="1.4"/>
-              <path d="M52 86 H68 M52 94 H68" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
-            </g>
-            <line x1="14" y1="142" x2="106" y2="142" stroke="rgba(245,158,11,0.4)" stroke-width="1.2"/>
-          </svg>
-        </div>
-        <span class="p-tag mono ghost" style="--gd:.5s">MARKET</span>
-        <h2 class="p-name font-display ghost" style="--gd:.6s">BAZAR</h2>
-        <p class="p-line ghost" style="--gd:.72s">Browse, post and seal deals in the community square — a notary built into every handshake.</p>
-        <span class="p-spec mono">PUBLIC SQUARE · NOTARIZED</span>
-        <span class="p-enter mono">ENTER THE SQUARE <i>→</i></span>
-        <span class="p-socket" aria-hidden="true"></span>
-      </article>
-
-      <!-- ══ 02 ASK — the oracle iris ══ -->
-      <article class="portal p-ask" role="button" tabindex="0"
-               aria-label="Ask — ask anything, get a sealed sourced verdict"
-               onpointermove={trackPointer}
-               onclick={() => enter("ask")} onkeydown={(e) => key(e, "ask")}>
-        <div class="p-meta mono">
-          <span class="p-idx">02 // ORACLE</span>
-          <kbd class="p-key">2</kbd>
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <radialGradient id="ak-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="rgba(0,229,255,0.28)"/>
-                <stop offset="1" stop-color="rgba(0,229,255,0)"/>
-              </radialGradient>
-            </defs>
-            <circle cx="60" cy="60" r="48" fill="url(#ak-glow)"/>
-            <g class="ak-rays" stroke="#00e5ff" stroke-width="1.1" stroke-linecap="round">
-              <line x1="60" y1="5" x2="60" y2="18"/><line x1="60" y1="102" x2="60" y2="115"/>
-              <line x1="5" y1="60" x2="18" y2="60"/><line x1="102" y1="60" x2="115" y2="60"/>
-              <line x1="21" y1="21" x2="30" y2="30"/><line x1="90" y1="90" x2="99" y2="99"/>
-              <line x1="99" y1="21" x2="90" y2="30"/><line x1="30" y1="90" x2="21" y2="99"/>
-            </g>
-            <circle cx="60" cy="60" r="42" fill="none" stroke="rgba(0,229,255,0.22)" stroke-width="1" stroke-dasharray="2 6"/>
-            <circle class="ak-iris i3" cx="60" cy="60" r="34" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.35"/>
-            <circle class="ak-iris i2" cx="60" cy="60" r="24" fill="none" stroke="#67e8f9" stroke-width="1.3" opacity="0.55"/>
-            <circle class="ak-iris i1" cx="60" cy="60" r="14" fill="none" stroke="#00e5ff" stroke-width="1.6"/>
-            <path class="ak-sweep" d="M60 60 L60 26 A34 34 0 0 1 90 50 Z" fill="rgba(0,229,255,0.18)"/>
-            <path class="ak-star" d="M60 47 L63.2 56.8 L73 60 L63.2 63.2 L60 73 L56.8 63.2 L47 60 L56.8 56.8 Z" fill="#a5f3fc"/>
-          </svg>
-        </div>
-        <span class="p-tag mono ghost" style="--gd:.56s">VERDICT</span>
-        <h2 class="p-name font-display ghost" style="--gd:.66s">ASK</h2>
-        <p class="p-line ghost" style="--gd:.78s">Ask anything. Receive a sealed, sourced verdict — free, no signup, no guesswork.</p>
-        <span class="p-spec mono">OPEN ACCESS · SOURCED</span>
-        <span class="p-enter mono">OPEN THE ORACLE <i>→</i></span>
-        <span class="p-socket" aria-hidden="true"></span>
-      </article>
-
-      <!-- ══ 03 VERIFY — the obsidian monolith (center keystone) ══ -->
-      <article class="portal p-verify" role="button" tabindex="0"
-               aria-label="Verify — check a receipt's signature, chain and evidence"
-               onpointermove={trackPointer}
-               onclick={() => enter("verify")} onkeydown={(e) => key(e, "verify")}>
-        <div class="p-meta mono">
-          <span class="p-idx">03 // KEYSTONE</span>
-          <kbd class="p-key">3</kbd>
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 100 156" aria-hidden="true">
-            <defs>
-              <linearGradient id="vf-g" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#102336"/>
-                <stop offset="0.55" stop-color="#07101a"/>
-                <stop offset="1" stop-color="#03070c"/>
-              </linearGradient>
-              <linearGradient id="vf-beam" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="rgba(103,232,249,0)"/>
-                <stop offset="0.5" stop-color="rgba(103,232,249,0.85)"/>
-                <stop offset="1" stop-color="rgba(103,232,249,0)"/>
-              </linearGradient>
-            </defs>
-            <!-- Obelisk silhouette -->
-            <path d="M50 6 L66 18 L73 142 L27 142 L34 18 Z" fill="url(#vf-g)" stroke="#67e8f9" stroke-width="1.4"/>
-            <path d="M50 13 L61 22 L66 138 L34 138 L39 22 Z" fill="none" stroke="rgba(103,232,249,0.22)" stroke-width="0.9"/>
-            <!-- Laser scan bar -->
-            <rect class="vf-scan" x="26" y="16" width="48" height="3.5" rx="1.5" fill="url(#vf-beam)"/>
-            <!-- Three cryptographic runes -->
-            <g class="vf-rune r1">
-              <circle cx="50" cy="42" r="10" fill="none" stroke="rgba(103,232,249,0.3)" stroke-width="1"/>
-              <path d="M43 42 H57 M50 35 V49" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
-            </g>
-            <g class="vf-rune r2">
-              <circle cx="50" cy="78" r="10" fill="none" stroke="rgba(103,232,249,0.3)" stroke-width="1"/>
-              <path d="M42 75 H58 M42 81 H58" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
-            </g>
-            <g class="vf-rune r3">
-              <circle cx="50" cy="114" r="10" fill="none" stroke="rgba(103,232,249,0.3)" stroke-width="1"/>
-              <path d="M44 114 L48.5 119 L57 109" fill="none" stroke="#67e8f9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-            </g>
-            <!-- Holographic base plinth -->
-            <ellipse cx="50" cy="149" rx="34" ry="4.5" fill="rgba(103,232,249,0.16)" stroke="rgba(103,232,249,0.35)" stroke-width="0.8"/>
-          </svg>
-        </div>
-        <span class="p-tag mono ghost" style="--gd:.62s">PROOF</span>
-        <h2 class="p-name font-display ghost" style="--gd:.72s">VERIFY</h2>
-        <p class="p-line ghost" style="--gd:.84s">Check any receipt's signature, chain link and evidence root — three runes, reported separately.</p>
-        <span class="p-spec mono">3-RUNE AUDIT · DETERMINISTIC</span>
-        <span class="p-enter mono">RAISE THE MONUMENT <i>→</i></span>
-        <span class="p-socket" aria-hidden="true"></span>
-      </article>
-
-      <!-- ══ 04 FORGE — the crucible lattice ══ -->
-      <article class="portal p-forge" role="button" tabindex="0"
-               aria-label="Forge — forge SHA-512 and Merkle proofs live in your browser"
-               onpointermove={trackPointer}
-               onclick={() => enter("forge")} onkeydown={(e) => key(e, "forge")}>
-        <div class="p-meta mono">
-          <span class="p-idx">04 // CRUCIBLE</span>
-          <kbd class="p-key">4</kbd>
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 120 144" aria-hidden="true">
-            <defs>
-              <radialGradient id="fg-hearth" cx="50%" cy="80%" r="45%">
-                <stop offset="0" stop-color="rgba(168,85,247,0.45)"/>
-                <stop offset="1" stop-color="rgba(168,85,247,0)"/>
-              </radialGradient>
-            </defs>
-            <circle cx="60" cy="112" r="42" fill="url(#fg-hearth)"/>
-            <!-- Merkle tree edges -->
-            <g stroke="#a855f7" stroke-width="1.3" opacity="0.65">
-              <line x1="60" y1="20" x2="36" y2="54"/><line x1="60" y1="20" x2="84" y2="54"/>
-              <line x1="36" y1="54" x2="22" y2="88"/><line x1="36" y1="54" x2="48" y2="88"/>
-              <line x1="84" y1="54" x2="72" y2="88"/><line x1="84" y1="54" x2="98" y2="88"/>
-            </g>
-            <!-- Root crown ring -->
-            <circle cx="60" cy="20" r="8" fill="none" stroke="rgba(192,132,252,0.4)" stroke-width="1"/>
-            <!-- Merkle nodes -->
-            <g fill="#d8b4fe">
-              <circle class="fg-node n0" cx="60" cy="20" r="4.2"/>
-              <circle class="fg-node n1" cx="36" cy="54" r="3.5"/><circle class="fg-node n2" cx="84" cy="54" r="3.5"/>
-              <circle class="fg-node n3" cx="22" cy="88" r="3"/><circle class="fg-node n4" cx="48" cy="88" r="3"/>
-              <circle class="fg-node n5" cx="72" cy="88" r="3"/><circle class="fg-node n6" cx="98" cy="88" r="3"/>
-            </g>
-            <!-- Crucible vessel -->
-            <path d="M30 108 H90 L80 132 H40 Z" fill="rgba(168,85,247,0.1)" stroke="#a855f7" stroke-width="1.6" stroke-linejoin="round"/>
-            <line x1="25" y1="108" x2="95" y2="108" stroke="#c084fc" stroke-width="1.6" stroke-linecap="round"/>
-            <ellipse class="fg-glow" cx="60" cy="113" rx="24" ry="5" fill="rgba(192,132,252,0.5)"/>
-            <circle class="fg-ember e1" cx="50" cy="110" r="2" fill="#f3e8ff"/>
-            <circle class="fg-ember e2" cx="60" cy="112" r="1.8" fill="#c084fc"/>
-            <circle class="fg-ember e3" cx="70" cy="110" r="2" fill="#f3e8ff"/>
-          </svg>
-        </div>
-        <span class="p-tag mono ghost" style="--gd:.68s">PRIMITIVES</span>
-        <h2 class="p-name font-display ghost" style="--gd:.78s">FORGE</h2>
-        <p class="p-line ghost" style="--gd:.9s">Forge SHA-512 digests and Merkle proofs live, in your own browser — see the math yourself.</p>
-        <span class="p-spec mono">CLIENT-SIDE · ZERO TRUST</span>
-        <span class="p-enter mono">LIGHT THE CRUCIBLE <i>→</i></span>
-        <span class="p-socket" aria-hidden="true"></span>
-      </article>
-
-      <!-- ══ 05 Q-DECK — the command hex ══ -->
-      <article class="portal p-qdeck" class:locked={!gate.unlocked} role="button" tabindex="0"
-               aria-label="Q-Deck — the sovereign command console"
-               onpointermove={trackPointer}
-               onclick={() => enter("cockpit", true)} onkeydown={(e) => key(e, "cockpit", true)}>
-        <div class="p-meta mono">
-          <span class="p-idx">05 // QUORUM</span>
-          <kbd class="p-key">5</kbd>
-        </div>
-        <div class="art">
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <radialGradient id="qd-aura" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="rgba(34,197,94,0.28)"/>
-                <stop offset="1" stop-color="rgba(34,197,94,0)"/>
-              </radialGradient>
-            </defs>
-            <circle cx="60" cy="60" r="48" fill="url(#qd-aura)"/>
-            <polygon class="qd-hex" points="60,10 104,35 104,85 60,110 16,85 16,35" fill="none" stroke="#22c55e" stroke-width="1.6" stroke-dasharray="7 8"/>
-            <polygon class="qd-hex-inner" points="60,24 91,42 91,78 60,96 29,78 29,42" fill="rgba(34,197,94,0.07)" stroke="#4ade80" stroke-width="1.1" opacity="0.65"/>
-            <path class="qd-h" d="M46 42 V78 M74 42 V78 M46 60 H74" stroke="#86efac" stroke-width="4.2" stroke-linecap="round" fill="none"/>
-            <g fill="#4ade80">
-              <circle class="qd-dot d1" cx="60" cy="18" r="2.3"/><circle class="qd-dot d2" cx="98" cy="60" r="2.3"/>
-              <circle class="qd-dot d3" cx="60" cy="102" r="2.3"/><circle class="qd-dot d4" cx="22" cy="60" r="2.3"/>
-            </g>
-          </svg>
-        </div>
-        <span class="p-tag mono ghost" style="--gd:.74s">OPERATOR</span>
-        <h2 class="p-name font-display ghost" style="--gd:.84s">Q-DECK</h2>
-        <p class="p-line ghost" style="--gd:.96s">The sovereign command console — every plane, one quorum, sealed behind your key.</p>
-        <span class="p-lock mono" class:open={gate.unlocked}>{gate.unlocked ? "◈ KEY ACTIVE · UNLOCKED" : "◈ SOVEREIGN LOCK"}</span>
-        <span class="p-enter mono">{gate.unlocked ? "ENTER THE DECK" : "UNLOCK TO ENTER"} <i>→</i></span>
-        <span class="p-socket" aria-hidden="true"></span>
-      </article>
-    </div>
-
-    <!-- Shared Post-Quantum Ledger Conduit beneath all five portals -->
-    <div class="ledger-bus" aria-hidden="true">
-      <div class="bus-track">
-        <span class="bus-pulse p1"></span>
-        <span class="bus-pulse p2"></span>
+  <!-- ══ TWO-ZONE ARCHITECTURAL STAGE ══ -->
+  <main class="stage">
+    <!-- LEFT CHAMBER: THE QUANTUM ASTROLABE & SOVEREIGN CORE -->
+    <section class="astrolabe-pane" aria-label="Sovereign Portal Astrolabe">
+      <div class="astro-header mono">
+        <span class="astro-coord">SECTOR // {activePortal.bearing}</span>
+        <span class="astro-status">LEDGER SUBSTRATE · ML-DSA-87</span>
       </div>
-      <div class="bus-nodes">
-        <span class="b-node n-bazar"></span>
-        <span class="b-node n-ask"></span>
-        <span class="b-node n-verify"></span>
-        <span class="b-node n-forge"></span>
-        <span class="b-node n-qdeck"></span>
+
+      <div class="astrolabe">
+        <!-- Precision SVG Instrument Rings, Optical Tethers & Slewing Reticle -->
+        <svg class="astro-svg" viewBox="0 0 460 460" aria-hidden="true">
+          <defs>
+            <radialGradient id="core-well" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(34, 197, 94, 0.16)"/>
+              <stop offset="65%" stop-color="rgba(6, 12, 20, 0.85)"/>
+              <stop offset="100%" stop-color="rgba(2, 4, 6, 0)"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Ambient well -->
+          <circle cx="230" cy="230" r="196" fill="url(#core-well)"/>
+
+          <!-- Outer architectural calibration rings -->
+          <circle class="astro-ring-outer" cx="230" cy="230" r="204" fill="none" stroke="rgba(122, 160, 210, 0.14)" stroke-width="1"/>
+          <circle class="astro-ring-dash" cx="230" cy="230" r="184" fill="none" stroke="rgba(0, 229, 255, 0.2)" stroke-width="1" stroke-dasharray="3 9"/>
+          <circle cx="230" cy="230" r="144" fill="none" stroke="rgba(122, 160, 210, 0.12)" stroke-width="1"/>
+          <circle cx="230" cy="230" r="98" fill="none" stroke="rgba(34, 197, 94, 0.22)" stroke-width="1" stroke-dasharray="6 6"/>
+
+          <!-- Crosshair axes -->
+          <line x1="230" y1="16" x2="230" y2="444" stroke="rgba(122, 160, 210, 0.08)" stroke-width="1"/>
+          <line x1="16" y1="230" x2="444" y2="230" stroke="rgba(122, 160, 210, 0.08)" stroke-width="1"/>
+
+          <!-- Optical ledger tethers linking all 4 public portals into the core -->
+          <line class="astro-tether" class:active={activeId === "bazar"} x1="98" y1="98" x2="230" y2="230" stroke="#f59e0b"/>
+          <line class="astro-tether" class:active={activeId === "ask"} x1="362" y1="98" x2="230" y2="230" stroke="#00e5ff"/>
+          <line class="astro-tether" class:active={activeId === "verify"} x1="362" y1="362" x2="230" y2="230" stroke="#67e8f9"/>
+          <line class="astro-tether" class:active={activeId === "forge"} x1="98" y1="362" x2="230" y2="230" stroke="#a855f7"/>
+
+          <!-- Slewing Azimuth Reticle (rotates smoothly to the active portal's bearing) -->
+          <g class="astro-reticle" style="transform: rotate({activePortal.angle}deg);">
+            <line x1="230" y1="230" x2="230" y2="28" stroke={activePortal.color} stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>
+            <polygon points="230,18 224,30 236,30" fill={activePortal.color}/>
+            <circle cx="230" cy="230" r="112" fill="none" stroke={activePortal.color} stroke-width="1.5" stroke-dasharray="28 324" opacity="0.85"/>
+          </g>
+        </svg>
+
+        <!-- 01 BAZAR (NW Orbital Station) -->
+        <button type="button" class="orbit-node n-bazar" class:is-active={activeId === "bazar"}
+                aria-label={PORTALS[0].aria}
+                onpointerenter={() => (activeId = "bazar")}
+                onfocus={() => (activeId = "bazar")}
+                onclick={() => enter("bazar")}
+                onkeydown={(e) => key(e, "bazar")}>
+          <span class="node-disc">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <path d="M8 31 V16 A10 10 0 0 1 28 16 V31" fill="none" stroke="#fbbf24" stroke-width="1.8"/>
+              <circle cx="18" cy="19" r="5" fill="none" stroke="#fde68a" stroke-width="1.4"/>
+            </svg>
+          </span>
+          <span class="node-code mono">01 · [1]</span>
+          <span class="node-label font-display">BAZAR</span>
+          <span class="node-sub mono">MARKET</span>
+        </button>
+
+        <!-- 02 ASK (NE Orbital Station) -->
+        <button type="button" class="orbit-node n-ask" class:is-active={activeId === "ask"}
+                aria-label={PORTALS[1].aria}
+                onpointerenter={() => (activeId = "ask")}
+                onfocus={() => (activeId = "ask")}
+                onclick={() => enter("ask")}
+                onkeydown={(e) => key(e, "ask")}>
+          <span class="node-disc">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="18" r="10" fill="none" stroke="#00e5ff" stroke-width="1.4"/>
+              <circle cx="18" cy="18" r="5" fill="none" stroke="#67e8f9" stroke-width="1.4"/>
+              <circle cx="18" cy="18" r="2" fill="#a5f3fc"/>
+            </svg>
+          </span>
+          <span class="node-code mono">02 · [2]</span>
+          <span class="node-label font-display">ASK</span>
+          <span class="node-sub mono">VERDICT</span>
+        </button>
+
+        <!-- 03 VERIFY (SE Orbital Station) -->
+        <button type="button" class="orbit-node n-verify" class:is-active={activeId === "verify"}
+                aria-label={PORTALS[2].aria}
+                onpointerenter={() => (activeId = "verify")}
+                onfocus={() => (activeId = "verify")}
+                onclick={() => enter("verify")}
+                onkeydown={(e) => key(e, "verify")}>
+          <span class="node-disc">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <polygon points="18,5 25,11 27,31 9,31 11,11" fill="none" stroke="#67e8f9" stroke-width="1.6"/>
+              <path d="M14 20 L17 23 L23 16" fill="none" stroke="#a5f3fc" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="node-code mono">03 · [3]</span>
+          <span class="node-label font-display">VERIFY</span>
+          <span class="node-sub mono">PROOF</span>
+        </button>
+
+        <!-- 04 FORGE (SW Orbital Station) -->
+        <button type="button" class="orbit-node n-forge" class:is-active={activeId === "forge"}
+                aria-label={PORTALS[3].aria}
+                onpointerenter={() => (activeId = "forge")}
+                onfocus={() => (activeId = "forge")}
+                onclick={() => enter("forge")}
+                onkeydown={(e) => key(e, "forge")}>
+          <span class="node-disc">
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <circle cx="18" cy="9" r="2.5" fill="#d8b4fe"/>
+              <circle cx="11" cy="21" r="2.2" fill="#c084fc"/>
+              <circle cx="25" cy="21" r="2.2" fill="#c084fc"/>
+              <line x1="18" y1="9" x2="11" y2="21" stroke="#a855f7" stroke-width="1.4"/>
+              <line x1="18" y1="9" x2="25" y2="21" stroke="#a855f7" stroke-width="1.4"/>
+              <path d="M10 27 H26 L23 32 H13 Z" fill="none" stroke="#c084fc" stroke-width="1.4"/>
+            </svg>
+          </span>
+          <span class="node-code mono">04 · [4]</span>
+          <span class="node-label font-display">FORGE</span>
+          <span class="node-sub mono">PRIMITIVES</span>
+        </button>
+
+        <!-- 05 Q-DECK (GIMBALED SOVEREIGN CORE AT CENTER) -->
+        <button type="button" class="core-sanctum"
+                class:is-active={activeId === "cockpit"}
+                class:is-unlocked={gate.unlocked}
+                aria-label={PORTALS[4].aria}
+                onpointerenter={() => (activeId = "cockpit")}
+                onfocus={() => (activeId = "cockpit")}
+                onclick={() => enter("cockpit", true)}
+                onkeydown={(e) => key(e, "cockpit", true)}>
+          <svg class="core-ring-1" viewBox="0 0 160 160" aria-hidden="true">
+            <polygon points="80,8 142,44 142,116 80,152 18,116 18,44" fill="none" stroke="#22c55e" stroke-width="1.4" stroke-dasharray="8 6"/>
+          </svg>
+          <svg class="core-ring-2" viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="58" fill="none" stroke="rgba(74, 222, 128, 0.35)" stroke-width="1" stroke-dasharray="2 5"/>
+          </svg>
+          <div class="core-badge">
+            <span class="core-code mono">05 // CORE</span>
+            <span class="core-title font-display">Q-DECK</span>
+            <span class="core-state mono">{gate.unlocked ? "◈ UNLOCKED" : "◈ KEY LOCKED"}</span>
+          </div>
+        </button>
       </div>
-    </div>
+
+      <!-- Unified Post-Quantum Ledger Conduit beneath the Astrolabe -->
+      <div class="ledger-rail" aria-hidden="true">
+        <span class="rail-label mono">POST-QUANTUM LEDGER</span>
+        <div class="rail-track">
+          <span class="rail-pulse"></span>
+        </div>
+        <div class="rail-nodes">
+          {#each PORTALS as p}
+            <span class="rail-dot" class:active={activeId === p.id} style="--dc: {p.color};"></span>
+          {/each}
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT CHAMBER: HERO THESIS & ARTIFACT PROJECTION MONOLITH -->
+    <section class="monolith-pane" aria-label="Selected Portal Dossier">
+      <div class="hero-block">
+        <span class="kicker mono ghost" style="--gd:.05s">◈ CHOOSE YOUR THRESHOLD</span>
+        <h1 class="title font-display ghost" style="--gd:.16s">FIVE SOVEREIGN <span class="title-accent">PORTALS</span></h1>
+        <p class="sub ghost" style="--gd:.28s">One post-quantum ledger beneath them all. Four open to anyone; the command deck answers only to a sovereign key.</p>
+      </div>
+
+      <!-- Live Projection Monolith for the Active Portal -->
+      <article class="dossier">
+        <div class="dossier-top mono">
+          <span class="d-code">PORTAL {activePortal.code} / 05</span>
+          <span class="d-bearing">{activePortal.bearing} · [{activePortal.keyNum}]</span>
+        </div>
+
+        <div class="d-stage">
+          <div class="d-art">
+            {#if activePortal.id === "bazar"}
+              <svg viewBox="0 0 120 150" aria-hidden="true">
+                <defs><linearGradient id="bz-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
+                <path class="bz-arch" d="M22 140 V64 A38 38 0 0 1 98 64 V140" fill="none" stroke="url(#bz-g)" stroke-width="2.2"/>
+                <circle class="bz-lantern" cx="60" cy="40" r="9" fill="#fbbf24"/>
+                <g class="bz-orbit"><circle cx="60" cy="20" r="2.4" fill="#fde68a"/><circle cx="92" cy="78" r="2" fill="#f59e0b"/><circle cx="28" cy="78" r="2" fill="#fcd34d"/></g>
+                <g class="bz-coin">
+                  <circle cx="60" cy="86" r="24" fill="none" stroke="url(#bz-g)" stroke-width="2"/>
+                  <path d="M60 68 L74 77 V95 L60 104 L46 95 V77 Z" fill="none" stroke="#fde68a" stroke-width="1.4"/>
+                  <path d="M52 82 H68 M52 90 H68" stroke="#f59e0b" stroke-width="1.4"/>
+                </g>
+              </svg>
+            {:else if activePortal.id === "ask"}
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <g class="ak-rays" stroke="#00e5ff" stroke-width="1.2">
+                  <line x1="60" y1="6" x2="60" y2="20"/><line x1="60" y1="100" x2="60" y2="114"/><line x1="6" y1="60" x2="20" y2="60"/><line x1="100" y1="60" x2="114" y2="60"/>
+                  <line x1="22" y1="22" x2="32" y2="32"/><line x1="88" y1="88" x2="98" y2="98"/><line x1="98" y1="22" x2="88" y2="32"/><line x1="32" y1="88" x2="22" y2="98"/>
+                </g>
+                <circle class="ak-iris i3" cx="60" cy="60" r="34" fill="none" stroke="#00e5ff" stroke-width="1" opacity="0.35"/>
+                <circle class="ak-iris i2" cx="60" cy="60" r="24" fill="none" stroke="#67e8f9" stroke-width="1.3" opacity="0.55"/>
+                <circle class="ak-iris i1" cx="60" cy="60" r="14" fill="none" stroke="#00e5ff" stroke-width="1.7"/>
+                <path class="ak-sweep" d="M60 60 L60 26 A34 34 0 0 1 90 50 Z" fill="rgba(0,229,255,0.18)"/>
+                <path class="ak-star" d="M60 48 L63 57 L72 60 L63 63 L60 72 L57 63 L48 60 L57 57 Z" fill="#67e8f9"/>
+              </svg>
+            {:else if activePortal.id === "verify"}
+              <svg viewBox="0 0 90 150" aria-hidden="true">
+                <defs><linearGradient id="vf-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1d2d"/><stop offset="1" stop-color="#04080e"/></linearGradient></defs>
+                <path d="M30 12 L60 12 L66 140 L24 140 Z" fill="url(#vf-g)" stroke="#67e8f9" stroke-width="1.5"/>
+                <rect class="vf-scan" x="24" y="12" width="42" height="3.5" fill="rgba(103,232,249,0.65)"/>
+                <path class="vf-rune r1" d="M38 34 L52 34 M45 28 V40" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                <path class="vf-rune r2" d="M37 72 H53 M37 78 H53" stroke="#67e8f9" stroke-width="2" stroke-linecap="round"/>
+                <path class="vf-rune r3" d="M38 112 L43 118 L53 106" fill="none" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <ellipse cx="45" cy="146" rx="30" ry="4" fill="rgba(103,232,249,0.16)"/>
+              </svg>
+            {:else if activePortal.id === "forge"}
+              <svg viewBox="0 0 120 140" aria-hidden="true">
+                <g stroke="#a855f7" stroke-width="1.3" opacity="0.65">
+                  <line x1="60" y1="22" x2="36" y2="56"/><line x1="60" y1="22" x2="84" y2="56"/>
+                  <line x1="36" y1="56" x2="24" y2="90"/><line x1="36" y1="56" x2="48" y2="90"/><line x1="84" y1="56" x2="72" y2="90"/><line x1="84" y1="56" x2="96" y2="90"/>
+                </g>
+                <g fill="#c084fc">
+                  <circle class="fg-node n0" cx="60" cy="22" r="4.2"/><circle class="fg-node n1" cx="36" cy="56" r="3.5"/><circle class="fg-node n2" cx="84" cy="56" r="3.5"/>
+                  <circle class="fg-node n3" cx="24" cy="90" r="3"/><circle class="fg-node n4" cx="48" cy="90" r="3"/><circle class="fg-node n5" cx="72" cy="90" r="3"/><circle class="fg-node n6" cx="96" cy="90" r="3"/>
+                </g>
+                <path d="M34 108 H86 L78 128 H42 Z" fill="none" stroke="#a855f7" stroke-width="1.7"/>
+                <ellipse class="fg-glow" cx="60" cy="112" rx="22" ry="5" fill="rgba(168,85,247,0.45)"/>
+                <circle class="fg-ember e1" cx="52" cy="110" r="2" fill="#e9d5ff"/><circle class="fg-ember e2" cx="60" cy="112" r="1.7" fill="#c084fc"/><circle class="fg-ember e3" cx="68" cy="110" r="2" fill="#e9d5ff"/>
+              </svg>
+            {:else}
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <polygon class="qd-hex" points="60,12 102,36 102,84 60,108 18,84 18,36" fill="none" stroke="#22c55e" stroke-width="1.7" stroke-dasharray="7 9"/>
+                <polygon class="qd-hex-inner" points="60,26 90,43 90,77 60,94 30,77 30,43" fill="rgba(34,197,94,0.08)" stroke="#22c55e" stroke-width="1.1" opacity="0.65"/>
+                <path class="qd-h" d="M46 42 V78 M74 42 V78 M46 60 H74" stroke="#4ade80" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+                <g fill="#22c55e"><circle class="qd-dot d1" cx="60" cy="20" r="2.2"/><circle class="qd-dot d2" cx="96" cy="60" r="2.2"/><circle class="qd-dot d3" cx="60" cy="100" r="2.2"/><circle class="qd-dot d4" cx="24" cy="60" r="2.2"/></g>
+              </svg>
+            {/if}
+          </div>
+
+          <div class="d-body">
+            <div class="d-tag-row">
+              <span class="d-tag mono">{activePortal.tag}</span>
+              {#if activePortal.operator}
+                <span class="d-lock mono" class:open={gate.unlocked}>{gate.unlocked ? "◈ UNLOCKED" : "◈ SOVEREIGN LOCK"}</span>
+              {/if}
+            </div>
+            <h2 class="d-name font-display">{activePortal.name}</h2>
+            <p class="d-line">{activePortal.line}</p>
+            <span class="d-spec mono">{activePortal.primitive}</span>
+          </div>
+        </div>
+
+        <button type="button" class="d-cta mono"
+                onclick={() => enter(activePortal.id, activePortal.operator)}>
+          <span>{activePortal.operator && !gate.unlocked ? "UNLOCK TO ENTER" : activePortal.cta}</span>
+          <i>→</i>
+        </button>
+      </article>
+
+      <!-- Direct 5-Portal Switcher Strip (supports touch + rapid selection) -->
+      <nav class="station-strip" aria-label="Portal Index">
+        {#each PORTALS as p}
+          <button type="button" class="st-pill mono"
+                  class:active={activeId === p.id}
+                  style="--sc: {p.color};"
+                  onpointerenter={() => (activeId = p.id)}
+                  onfocus={() => (activeId = p.id)}
+                  onclick={() => enter(p.id, p.operator)}>
+            <span class="st-num">{p.code}</span>
+            <span class="st-name">{p.name}</span>
+          </button>
+        {/each}
+      </nav>
+    </section>
   </main>
 
+  <!-- ══ FOOTER ══ -->
   <footer class="l-foot">
     <div class="foot-left mono">
       <span class="foot-line">POST-QUANTUM · SECRETLESS VERIFICATION · ZERO CLOUD</span>
-      <span class="foot-hint">SHORTCUTS [1–5]</span>
+      <span class="foot-keys">KEYS [1–5] · ARROWS SLEW</span>
     </div>
     <button class="foot-waitlist mono" data-nav onclick={() => go("/waitlist")} type="button">JOIN THE WAITLIST →</button>
   </footer>
 </div>
 
 <style>
-  .landing { position: relative; min-height: 100vh; background: #020406; color: #e8ecf1; overflow-x: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: clamp(10px, 1.8vh, 20px); padding: 16px clamp(16px, 4vw, 52px) 16px; z-index: 0; }
+  .landing {
+    --ac: #f59e0b;
+    --ag: rgba(245, 158, 11, 0.32);
+    position: relative;
+    min-height: 100vh;
+    background: #020406;
+    color: #e8ecf1;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    gap: clamp(10px, 1.8vh, 18px);
+    padding: 16px clamp(16px, 3.6vw, 48px) 16px;
+    z-index: 0;
+  }
 
   /* ── house ambient — preserved verbatim ───────────────────── */
   .aurora { position: fixed; inset: -20%; pointer-events: none; z-index: 0; filter: blur(90px); background:
@@ -374,228 +503,355 @@
   .font-display { font-family: 'Orbitron', sans-serif; }
 
   /* ── ghost reveal ─────────────────────────────────────────── */
-  .ghost { animation: ghost-in 1.15s cubic-bezier(0.2,0.7,0.1,1) both; animation-delay: var(--gd, 0s); }
+  .ghost { animation: ghost-in 1.1s cubic-bezier(0.2,0.7,0.1,1) both; animation-delay: var(--gd, 0s); }
   @keyframes ghost-in { 0% { opacity: 0; filter: blur(14px); transform: translateY(10px); } 60% { opacity: 0.72; filter: blur(4px); } 100% { opacity: 1; filter: blur(0); transform: none; } }
 
   /* ── top HUD bar ─────────────────────────────────────────── */
-  .l-top { width: 100%; max-width: 1280px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(122,160,210,0.1); }
+  .l-top { width: 100%; max-width: 1320px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(122,160,210,0.1); }
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-  .brand-badge { display: grid; place-items: center; }
-  .brand-mark { width: 36px; height: 36px; filter: drop-shadow(0 0 12px rgba(0,229,255,0.45)); }
-  .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; display: block; color: #f4f8fc; }
+  .brand-mark { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(0,229,255,0.45)); }
+  .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; display: block; color: #f2f6fb; }
   .spectral { background: linear-gradient(90deg, #00e5ff, #a855f7, #f59e0b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .edition { font-size: 7.5px; letter-spacing: 0.24em; color: rgba(122,160,210,0.5); display: block; margin-top: 2px; }
+  .edition { font-size: 7.5px; letter-spacing: 0.24em; color: rgba(122,160,210,0.48); display: block; margin-top: 2px; }
   .l-top-right { display: flex; align-items: center; gap: 10px; }
-  .conn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 7.5px; letter-spacing: 0.1em; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(8,12,18,0.68); color: rgba(168,200,240,0.75); backdrop-filter: blur(8px); }
+  .conn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 7.5px; letter-spacing: 0.1em; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(8,12,18,0.68); color: rgba(168,200,240,0.75); }
   .conn-chip[data-tone="intel"] { border-color: rgba(0,229,255,0.34); color: #67e8f9; }
   .conn-chip[data-tone="amber"] { border-color: rgba(245,158,11,0.34); color: #fbbf24; }
   .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
   .conn-dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: blink 1.6s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: 0.4; } }
-  .utc { font-size: 8.5px; letter-spacing: 0.14em; color: rgba(148,182,226,0.62); padding: 5px 8px; border-radius: 6px; background: rgba(8,12,18,0.5); border: 1px solid rgba(122,160,210,0.1); }
+  .utc { font-size: 8.5px; letter-spacing: 0.14em; color: rgba(148,182,226,0.6); }
 
-  /* ── hero ────────────────────────────────────────────────── */
-  .hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 9px; max-width: 760px; }
-  .kicker-row { display: flex; align-items: center; gap: 12px; }
-  .kicker-rule { width: 34px; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,229,255,0.5), transparent); }
-  .kicker { font-size: 9.5px; letter-spacing: 0.34em; color: #67e8f9; }
-  .title { font-size: clamp(28px, 4.8vw, 54px); margin: 0; letter-spacing: 0.04em; line-height: 1.06; text-shadow: 0 4px 30px rgba(0,0,0,0.65); }
-  .title-accent { background: linear-gradient(92deg, #00e5ff, #a855f7, #f59e0b, #00e5ff); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
-  @keyframes sheen { to { background-position: 220% 0; } }
-  .sub { font-size: 13px; line-height: 1.6; color: #a1b0c2; margin: 0; max-width: 60ch; }
-  .proto-strip { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 2px; padding: 5px 14px; border-radius: 999px; border: 1px solid rgba(122,160,210,0.12); background: rgba(7,12,19,0.58); font-size: 7.5px; letter-spacing: 0.16em; color: rgba(148,182,226,0.62); }
-  .proto-strip i { font-style: normal; color: rgba(0,229,255,0.45); }
+  /* ── two-zone architectural stage ────────────────────────── */
+  .stage {
+    width: 100%;
+    max-width: 1320px;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: clamp(20px, 3vw, 44px);
+    align-items: center;
+  }
 
-  /* ── threshold stage & portal gallery ────────────────────── */
-  .threshold-stage { width: 100%; max-width: 1280px; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-  .portals { width: 100%; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(12px, 1.4vw, 20px); align-items: end; padding-top: 8px; }
-
-  .portal {
-    --mx: 50%;
-    --my: 24%;
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
+  /* ── LEFT: QUANTUM ASTROLABE & SOVEREIGN CORE ────────────── */
+  .astrolabe-pane {
     display: flex;
     flex-direction: column;
     align-items: center;
-    text-align: center;
-    gap: 7px;
-    padding: 14px 16px 18px;
-    min-height: 344px;
-    background:
-      radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--pc) 13%, transparent), transparent 72%),
-      linear-gradient(168deg, rgba(14,22,36,0.74), rgba(5,9,15,0.94));
-    border: 1px solid rgba(122,160,210,0.15);
+    gap: 12px;
+    padding: 16px 18px 14px;
+    border-radius: 24px;
+    background: linear-gradient(165deg, rgba(10, 17, 28, 0.62), rgba(4, 7, 12, 0.88));
+    border: 1px solid rgba(122, 160, 210, 0.13);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 50px rgba(0,0,0,0.48);
     backdrop-filter: blur(16px);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.11),
-      inset 0 0 36px rgba(0,0,0,0.42),
-      0 14px 34px rgba(0,0,0,0.45);
-    transition: transform 0.36s cubic-bezier(0.2,0.7,0.1,1), border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .astro-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    font-size: 7.5px;
+    letter-spacing: 0.18em;
+    color: rgba(148, 182, 226, 0.55);
+  }
+  .astro-coord { color: var(--ac); transition: color 0.3s ease; }
+
+  .astrolabe {
+    position: relative;
+    width: min(100%, 440px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+  }
+  .astro-svg { width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .astro-ring-dash { transform-origin: 230px 230px; animation: slow-spin 48s linear infinite; }
+  @keyframes slow-spin { to { transform: rotate(360deg); } }
+
+  .astro-tether { stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.24; transition: opacity 0.35s ease, stroke-width 0.35s ease; }
+  .astro-tether.active { opacity: 0.9; stroke-width: 2; stroke-dasharray: none; }
+
+  .astro-reticle {
+    transform-origin: 230px 230px;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Inner engraved hairline bezel */
-  .portal::before {
-    content: "";
+  /* Orbital Waypoint Nodes (01–04) */
+  .orbit-node {
     position: absolute;
-    inset: 5px;
-    border-radius: inherit;
-    border: 1px solid rgba(255,255,255,0.035);
-    pointer-events: none;
-    transition: border-color 0.35s ease;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 9px 11px;
+    min-width: 96px;
+    border-radius: 16px;
+    cursor: pointer;
+    color: #e8ecf1;
+    background: linear-gradient(165deg, rgba(14, 22, 36, 0.88), rgba(5, 9, 15, 0.96));
+    border: 1px solid rgba(122, 160, 210, 0.2);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.3s ease, box-shadow 0.3s ease;
   }
+  .n-bazar  { left: 21.3%; top: 21.3%; --nc: #f59e0b; --ng: rgba(245,158,11,0.38); }
+  .n-ask    { left: 78.7%; top: 21.3%; --nc: #00e5ff; --ng: rgba(0,229,255,0.38); }
+  .n-verify { left: 78.7%; top: 78.7%; --nc: #67e8f9; --ng: rgba(103,232,249,0.38); }
+  .n-forge  { left: 21.3%; top: 78.7%; --nc: #a855f7; --ng: rgba(168,85,247,0.38); }
 
-  /* Ambient crown aura on hover */
-  .portal::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.4s ease;
-    background: radial-gradient(70% 42% at 50% 0%, var(--pg), transparent 72%);
-  }
-
-  .portal:hover, .portal:focus-visible {
-    transform: translateY(-10px);
+  .orbit-node:hover, .orbit-node:focus-visible, .orbit-node.is-active {
     outline: none;
-    border-color: var(--pc);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.22),
-      0 24px 62px var(--pg),
-      inset 0 0 32px color-mix(in srgb, var(--pc) 12%, transparent);
+    transform: translate(-50%, -50%) scale(1.07);
+    border-color: var(--nc);
+    box-shadow: 0 14px 34px var(--ng), inset 0 0 18px color-mix(in srgb, var(--nc) 16%, transparent);
   }
-  .portal:hover::before, .portal:focus-visible::before { border-color: color-mix(in srgb, var(--pc) 25%, transparent); }
-  .portal:hover::after, .portal:focus-visible::after { opacity: 1; }
+  .node-disc { width: 32px; height: 32px; display: grid; place-items: center; }
+  .node-disc svg { width: 30px; height: 30px; }
+  .node-code { font-size: 7px; letter-spacing: 0.16em; color: var(--nc); }
+  .node-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #f4f8fc; }
+  .node-sub { font-size: 6.8px; letter-spacing: 0.18em; color: rgba(148, 182, 226, 0.55); }
 
-  .p-meta { width: 100%; display: flex; align-items: center; justify-content: space-between; font-size: 7.5px; letter-spacing: 0.16em; color: rgba(148,182,226,0.48); z-index: 1; }
-  .p-key { font-family: inherit; font-size: 7.5px; padding: 1px 6px; border-radius: 4px; border: 1px solid rgba(122,160,210,0.2); background: rgba(4,8,14,0.65); color: rgba(186,214,248,0.65); transition: border-color 0.25s, color 0.25s; }
-  .portal:hover .p-key, .portal:focus-visible .p-key { border-color: var(--pc); color: var(--pc); }
+  /* Gimbaled Sovereign Core at Center (05 Q-DECK) */
+  .core-sanctum {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle, rgba(12, 32, 24, 0.94), rgba(4, 9, 13, 0.98));
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    box-shadow: 0 0 40px rgba(34, 197, 94, 0.16), inset 0 0 24px rgba(34, 197, 94, 0.12);
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .core-sanctum:hover, .core-sanctum:focus-visible, .core-sanctum.is-active {
+    outline: none;
+    transform: scale(1.06);
+    border-color: #4ade80;
+    box-shadow: 0 0 54px rgba(34, 197, 94, 0.36), inset 0 0 30px rgba(34, 197, 94, 0.22);
+  }
+  .core-ring-1, .core-ring-2 { position: absolute; inset: 4px; width: calc(100% - 8px); height: calc(100% - 8px); pointer-events: none; }
+  .core-ring-1 { animation: qd-spin 18s linear infinite; }
+  .core-ring-2 { animation: qd-spin 26s linear infinite reverse; }
+  .core-badge { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+  .core-code { font-size: 7px; letter-spacing: 0.18em; color: #4ade80; }
+  .core-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #f2f6fb; text-shadow: 0 0 16px rgba(34, 197, 94, 0.45); }
+  .core-state { font-size: 6.8px; letter-spacing: 0.14em; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; background: rgba(245, 158, 11, 0.08); margin-top: 2px; }
+  .core-sanctum.is-unlocked .core-state { border-color: rgba(34, 197, 94, 0.5); color: #4ade80; background: rgba(34, 197, 94, 0.1); }
 
-  .art { width: 100%; height: 148px; display: grid; place-items: center; z-index: 1; }
-  .art svg { width: auto; height: 148px; overflow: visible; }
-  .p-tag { font-size: 8px; letter-spacing: 0.28em; color: var(--pc); z-index: 1; }
-  .p-name { font-size: 21px; margin: 0; letter-spacing: 0.06em; color: #f4f8fc; text-shadow: 0 0 24px var(--pg); z-index: 1; }
-  .p-line { font-size: 10.5px; line-height: 1.55; color: #96a5b8; margin: 0; flex: 1; z-index: 1; }
-  .p-spec { font-size: 7px; letter-spacing: 0.16em; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(122,160,210,0.14); color: rgba(168,200,240,0.58); background: rgba(4,8,14,0.45); z-index: 1; }
-  .p-enter { font-size: 8.5px; letter-spacing: 0.18em; color: var(--pc); display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; z-index: 1; }
-  .p-enter i { font-style: normal; transition: transform 0.25s ease; }
-  .portal:hover .p-enter i { transform: translateX(5px); }
+  /* Unified Post-Quantum Ledger Rail */
+  .ledger-rail {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(122, 160, 210, 0.1);
+  }
+  .rail-label { font-size: 7px; letter-spacing: 0.18em; color: rgba(148, 182, 226, 0.5); }
+  .rail-track { position: relative; height: 2px; background: rgba(122, 160, 210, 0.16); border-radius: 999px; overflow: hidden; }
+  .rail-pulse { position: absolute; inset: 0; width: 28%; background: linear-gradient(90deg, transparent, var(--ac), transparent); animation: rail-flow 3.2s linear infinite; }
+  @keyframes rail-flow { 0% { transform: translateX(-120%); } 100% { transform: translateX(420%); } }
+  .rail-nodes { display: flex; align-items: center; gap: 6px; }
+  .rail-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(122, 160, 210, 0.25); transition: transform 0.25s ease, background 0.25s ease, box-shadow 0.25s ease; }
+  .rail-dot.active { background: var(--dc); transform: scale(1.35); box-shadow: 0 0 8px var(--dc); }
 
-  .p-lock { font-size: 7.5px; letter-spacing: 0.16em; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.42); color: #fbbf24; background: rgba(245,158,11,0.08); z-index: 1; }
-  .p-lock.open { border-color: rgba(34,197,94,0.45); color: #4ade80; background: rgba(34,197,94,0.09); }
+  /* ── RIGHT: HERO THESIS & ARTIFACT PROJECTION MONOLITH ─────── */
+  .monolith-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero-block { display: flex; flex-direction: column; gap: 8px; }
+  .kicker { font-size: 9.5px; letter-spacing: 0.32em; color: #67e8f9; }
+  .title { font-size: clamp(26px, 3.6vw, 46px); margin: 0; letter-spacing: 0.03em; line-height: 1.06; }
+  .title-accent { background: linear-gradient(92deg, #00e5ff, #a855f7, #f59e0b, #00e5ff); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
+  @keyframes sheen { to { background-position: 220% 0; } }
+  .sub { font-size: 12.5px; line-height: 1.6; color: #9aa7b8; margin: 0; max-width: 54ch; }
 
-  /* Hardware ledger socket at bottom edge of each portal */
-  .p-socket { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--pc) 55%, transparent); box-shadow: 0 0 10px var(--pc); transition: width 0.3s ease, background 0.3s ease; }
-  .portal:hover .p-socket { width: 54px; background: var(--pc); }
+  /* Projection Dossier Card */
+  .dossier {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background:
+      radial-gradient(85% 65% at 15% 15%, color-mix(in srgb, var(--ac) 12%, transparent), transparent 70%),
+      linear-gradient(165deg, rgba(13, 21, 34, 0.8), rgba(5, 9, 15, 0.95));
+    border: 1px solid color-mix(in srgb, var(--ac) 42%, rgba(122, 160, 210, 0.16));
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55), 0 0 36px var(--ag), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(16px);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+  .dossier-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 8px;
+    letter-spacing: 0.2em;
+    color: rgba(168, 200, 240, 0.62);
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(122, 160, 210, 0.12);
+  }
+  .d-code { color: var(--ac); }
 
-  /* 01 BAZAR — gilded cathedral arch */
-  .p-bazar { --pc: #f59e0b; --pg: rgba(245,158,11,0.3); border-radius: 84px 84px 16px 16px; }
-  .p-bazar .p-meta { padding: 4px 14px 0; }
-  .bz-coin { transform-origin: 60px 90px; animation: bz-spin 14s linear infinite; }
-  .bz-orbit { transform-origin: 60px 82px; animation: bz-spin 9s linear infinite reverse; }
-  .bz-lantern { animation: bz-flicker 2.4s ease-in-out infinite; filter: drop-shadow(0 0 9px #f59e0b); }
-  .bz-arch { stroke-dasharray: 340; stroke-dashoffset: 340; animation: bz-draw 2s ease forwards .25s; }
+  .d-stage {
+    display: grid;
+    grid-template-columns: 124px 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+  .d-art {
+    width: 124px;
+    height: 146px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: rgba(3, 6, 11, 0.65);
+    border: 1px solid rgba(122, 160, 210, 0.12);
+  }
+  .d-art svg { width: auto; height: 132px; overflow: visible; }
+
+  .d-body { display: flex; flex-direction: column; gap: 7px; }
+  .d-tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .d-tag { font-size: 8.5px; letter-spacing: 0.28em; color: var(--ac); }
+  .d-lock { font-size: 7.5px; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.45); color: #fbbf24; background: rgba(245,158,11,0.08); }
+  .d-lock.open { border-color: rgba(34,197,94,0.45); color: #4ade80; background: rgba(34,197,94,0.08); }
+  .d-name { font-size: clamp(22px, 2.4vw, 30px); margin: 0; letter-spacing: 0.06em; color: #f4f8fc; text-shadow: 0 0 24px var(--ag); }
+  .d-line { font-size: 12px; line-height: 1.6; color: #b4c1d1; margin: 0; }
+  .d-spec { align-self: flex-start; font-size: 7.5px; letter-spacing: 0.16em; padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(4,8,14,0.6); color: rgba(168,200,240,0.72); margin-top: 2px; }
+
+  .d-cta {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: #03060a;
+    background: var(--ac);
+    border: none;
+    box-shadow: 0 8px 26px var(--ag);
+    transition: transform 0.25s ease, filter 0.25s ease;
+  }
+  .d-cta:hover, .d-cta:focus-visible { outline: none; transform: translateY(-2px); filter: brightness(1.08); }
+  .d-cta i { font-style: normal; font-size: 13px; transition: transform 0.25s ease; }
+  .d-cta:hover i { transform: translateX(5px); }
+
+  /* 5-Station Quick Switcher Strip */
+  .station-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .st-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    background: rgba(8, 13, 22, 0.72);
+    border: 1px solid rgba(122, 160, 210, 0.14);
+    color: rgba(168, 200, 240, 0.7);
+    transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+  }
+  .st-pill:hover, .st-pill:focus-visible, .st-pill.active {
+    outline: none;
+    border-color: var(--sc);
+    color: #f4f8fc;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--sc) 24%, transparent);
+  }
+  .st-num { font-size: 7px; letter-spacing: 0.16em; color: var(--sc); }
+  .st-name { font-size: 8px; font-weight: 600; letter-spacing: 0.12em; }
+
+  /* ── SVG Artifact Keyframes ──────────────────────────────── */
+  .bz-coin { transform-origin: 60px 86px; animation: bz-spin 12s linear infinite; }
+  .bz-orbit { transform-origin: 60px 78px; animation: bz-spin 8s linear infinite reverse; }
+  .bz-lantern { animation: bz-flicker 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px #f59e0b); }
+  .bz-arch { stroke-dasharray: 320; stroke-dashoffset: 320; animation: bz-draw 1.6s ease forwards .1s; }
   @keyframes bz-spin { to { transform: rotate(360deg); } }
-  @keyframes bz-flicker { 0%,100% { opacity: 0.92; } 45% { opacity: 0.55; } 70% { opacity: 1; } }
+  @keyframes bz-flicker { 0%,100% { opacity: 0.9; } 45% { opacity: 0.5; } 70% { opacity: 1; } }
   @keyframes bz-draw { to { stroke-dashoffset: 0; } }
-  .portal:hover .bz-coin { animation-duration: 4.5s; }
 
-  /* 02 ASK — oracle iris */
-  .p-ask { --pc: #00e5ff; --pg: rgba(0,229,255,0.3); border-radius: 20px; min-height: 360px; }
   .ak-iris { transform-origin: 60px 60px; }
   .ak-iris.i1 { animation: ak-pulse 2.6s ease-in-out infinite; }
   .ak-iris.i2 { animation: ak-pulse 2.6s ease-in-out infinite .3s; }
   .ak-iris.i3 { animation: ak-pulse 2.6s ease-in-out infinite .6s; }
   .ak-sweep { transform-origin: 60px 60px; animation: ak-spin 4s linear infinite; }
   .ak-rays { animation: ak-rays 3s ease-in-out infinite; }
-  .ak-star { transform-origin: 60px 60px; animation: ak-star 2.6s ease-in-out infinite; filter: drop-shadow(0 0 7px #00e5ff); }
-  @keyframes ak-pulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.11); opacity: 1; } }
+  .ak-star { transform-origin: 60px 60px; animation: ak-star 2.6s ease-in-out infinite; filter: drop-shadow(0 0 6px #00e5ff); }
+  @keyframes ak-pulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.12); opacity: 1; } }
   @keyframes ak-spin { to { transform: rotate(360deg); } }
-  @keyframes ak-rays { 0%,100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+  @keyframes ak-rays { 0%,100% { opacity: 0.3; } 50% { opacity: 0.9; } }
   @keyframes ak-star { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.2) rotate(45deg); } }
-  .portal:hover .ak-sweep { animation-duration: 1.6s; }
 
-  /* 03 VERIFY — obsidian monolith (tallest central keystone) */
-  .p-verify { --pc: #67e8f9; --pg: rgba(103,232,249,0.34); border-radius: 14px; min-height: 396px; border-color: rgba(103,232,249,0.24); }
   .vf-scan { animation: vf-scan 3.4s ease-in-out infinite; }
-  .vf-rune { opacity: 0.22; filter: drop-shadow(0 0 6px #67e8f9); }
+  .vf-rune { opacity: 0.2; filter: drop-shadow(0 0 5px #67e8f9); }
   .vf-rune.r1 { animation: vf-ignite 3.4s ease-in-out infinite; }
-  .vf-rune.r2 { animation: vf-ignite 3.4s ease-in-out infinite .55s; }
-  .vf-rune.r3 { animation: vf-ignite 3.4s ease-in-out infinite 1.1s; }
-  @keyframes vf-scan { 0% { transform: translateY(0); opacity: 0; } 14% { opacity: 0.9; } 86% { opacity: 0.9; } 100% { transform: translateY(120px); opacity: 0; } }
-  @keyframes vf-ignite { 0%,18% { opacity: 0.22; } 34%,80% { opacity: 1; } 100% { opacity: 0.22; } }
+  .vf-rune.r2 { animation: vf-ignite 3.4s ease-in-out infinite .5s; }
+  .vf-rune.r3 { animation: vf-ignite 3.4s ease-in-out infinite 1s; }
+  @keyframes vf-scan { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 85% { opacity: 0.85; } 100% { transform: translateY(124px); opacity: 0; } }
+  @keyframes vf-ignite { 0%,20% { opacity: 0.2; } 35%,80% { opacity: 1; } 100% { opacity: 0.2; } }
 
-  /* 04 FORGE — crucible lattice */
-  .p-forge { --pc: #a855f7; --pg: rgba(168,85,247,0.3); border-radius: 20px; min-height: 360px; }
-  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 6px #a855f7); }
+  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 5px #a855f7); }
   .fg-node.n1 { animation-delay: .2s; } .fg-node.n2 { animation-delay: .4s; } .fg-node.n3 { animation-delay: .6s; }
   .fg-node.n4 { animation-delay: .8s; } .fg-node.n5 { animation-delay: 1s; } .fg-node.n6 { animation-delay: 1.2s; }
   .fg-glow { animation: fg-glow 2s ease-in-out infinite; }
   .fg-ember { animation: fg-rise 2.4s ease-in infinite; }
   .fg-ember.e2 { animation-delay: .8s; } .fg-ember.e3 { animation-delay: 1.5s; }
   @keyframes fg-pulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
-  @keyframes fg-glow { 0%,100% { opacity: 0.45; } 50% { opacity: 0.95; } }
-  @keyframes fg-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-48px); opacity: 0; } }
+  @keyframes fg-glow { 0%,100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+  @keyframes fg-rise { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46px); opacity: 0; } }
 
-  /* 05 Q-DECK — sovereign command vault */
-  .p-qdeck { --pc: #22c55e; --pg: rgba(34,197,94,0.32); border-radius: 18px 18px 28px 28px; background:
-    radial-gradient(240px circle at var(--mx) var(--my), rgba(34,197,94,0.14), transparent 72%),
-    linear-gradient(168deg, rgba(10,28,21,0.74), rgba(5,10,14,0.94)); }
-  .qd-hex { transform-origin: 60px 60px; animation: qd-spin 18s linear infinite; }
-  .qd-hex-inner { transform-origin: 60px 60px; animation: qd-spin 24s linear infinite reverse; }
-  .qd-h { filter: drop-shadow(0 0 9px rgba(74,222,128,0.65)); animation: qd-breathe 3s ease-in-out infinite; }
+  .qd-hex { transform-origin: 60px 60px; animation: qd-spin 16s linear infinite; }
+  .qd-hex-inner { transform-origin: 60px 60px; animation: qd-spin 22s linear infinite reverse; }
+  .qd-h { filter: drop-shadow(0 0 8px rgba(34,197,94,0.6)); animation: qd-breathe 3s ease-in-out infinite; }
   .qd-dot { animation: qd-dot 2s ease-in-out infinite; }
   .qd-dot.d2 { animation-delay: .5s; } .qd-dot.d3 { animation-delay: 1s; } .qd-dot.d4 { animation-delay: 1.5s; }
   @keyframes qd-spin { to { transform: rotate(360deg); } }
-  @keyframes qd-breathe { 0%,100% { opacity: 0.82; } 50% { opacity: 1; } }
+  @keyframes qd-breathe { 0%,100% { opacity: 0.8; } 50% { opacity: 1; } }
   @keyframes qd-dot { 0%,100% { opacity: 0.3; } 50% { opacity: 1; } }
-  .portal:hover .qd-hex { animation-duration: 6s; }
-
-  /* ── post-quantum ledger substrate bus ───────────────────── */
-  .ledger-bus { position: relative; width: 100%; height: 14px; display: flex; align-items: center; padding: 0 9%; }
-  .bus-track { position: relative; width: 100%; height: 1px; background: linear-gradient(90deg, rgba(245,158,11,0.45), rgba(0,229,255,0.5), rgba(103,232,249,0.65), rgba(168,85,247,0.5), rgba(34,197,94,0.45)); overflow: hidden; }
-  .bus-pulse { position: absolute; top: -1px; left: -12%; width: 12%; height: 3px; border-radius: 999px; background: linear-gradient(90deg, transparent, #67e8f9, #ffffff, transparent); box-shadow: 0 0 10px #00e5ff; animation: bus-travel 4.6s cubic-bezier(0.4,0,0.2,1) infinite; }
-  .bus-pulse.p2 { animation-delay: 2.3s; background: linear-gradient(90deg, transparent, #c084fc, #fde68a, transparent); box-shadow: 0 0 10px #a855f7; }
-  @keyframes bus-travel { 0% { left: -12%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
-  .bus-nodes { position: absolute; inset: 0 9%; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-  .b-node { width: 7px; height: 7px; border-radius: 50%; background: #05090f; border: 1.5px solid #67e8f9; }
-  .b-node.n-bazar { border-color: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.6); }
-  .b-node.n-ask { border-color: #00e5ff; box-shadow: 0 0 8px rgba(0,229,255,0.6); }
-  .b-node.n-verify { border-color: #67e8f9; box-shadow: 0 0 10px rgba(103,232,249,0.8); }
-  .b-node.n-forge { border-color: #a855f7; box-shadow: 0 0 8px rgba(168,85,247,0.6); }
-  .b-node.n-qdeck { border-color: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.6); }
 
   /* ── footer ──────────────────────────────────────────────── */
-  .l-foot { width: 100%; max-width: 1280px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(122,160,210,0.1); }
+  .l-foot { width: 100%; max-width: 1320px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid rgba(122,160,210,0.1); }
   .foot-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .foot-line { font-size: 8px; letter-spacing: 0.2em; color: rgba(122,160,210,0.46); }
-  .foot-hint { font-size: 7.5px; letter-spacing: 0.16em; padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(122,160,210,0.14); color: rgba(148,182,226,0.52); }
-  .foot-waitlist { font: inherit; font-size: 9px; letter-spacing: 0.18em; color: #7aa0d2; background: rgba(8,14,22,0.55); border: 1px solid rgba(122,160,210,0.3); border-radius: 999px; padding: 6px 15px; cursor: pointer; transition: border-color 0.25s, color 0.25s, box-shadow 0.25s; }
-  .foot-waitlist:hover { border-color: rgba(0,229,255,0.6); color: #67e8f9; box-shadow: 0 0 18px rgba(0,229,255,0.18); }
+  .foot-line { font-size: 8px; letter-spacing: 0.2em; color: rgba(122,160,210,0.45); }
+  .foot-keys { font-size: 7.5px; letter-spacing: 0.16em; padding: 2px 7px; border-radius: 4px; border: 1px solid rgba(122,160,210,0.14); color: rgba(148,182,226,0.55); }
+  .foot-waitlist { font: inherit; font-size: 9px; letter-spacing: 0.18em; color: #7aa0d2; background: transparent; border: 1px solid rgba(122,160,210,0.3); border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
+  .foot-waitlist:hover { border-color: rgba(0,229,255,0.5); color: #67e8f9; }
 
-  @media (max-width: 1080px) {
-    .portals { grid-template-columns: repeat(3, 1fr); }
-    .p-qdeck { grid-column: span 3; min-height: 300px; }
-    .ledger-bus { display: none; }
+  @media (max-width: 1024px) {
+    .stage { grid-template-columns: 1fr; gap: 22px; }
+    .astrolabe { width: min(100%, 380px); }
+    .hero-block { text-align: center; align-items: center; }
   }
-  @media (max-width: 720px) {
-    .portals { grid-template-columns: 1fr 1fr; }
-    .p-qdeck { grid-column: span 2; }
-    .p-verify, .p-ask, .p-forge { min-height: 344px; }
-    .foot-hint { display: none; }
-  }
-  @media (max-width: 460px) {
-    .portals { grid-template-columns: 1fr; }
-    .p-qdeck { grid-column: span 1; }
-    .edition, .proto-strip { display: none; }
+  @media (max-width: 540px) {
+    .astrolabe { width: min(100%, 310px); }
+    .orbit-node { min-width: 78px; padding: 6px 7px; }
+    .node-label { font-size: 10px; }
+    .core-sanctum { width: 118px; height: 118px; }
+    .core-title { font-size: 12px; }
+    .d-stage { grid-template-columns: 1fr; text-align: center; }
+    .d-art { margin: 0 auto; }
+    .d-tag-row, .d-spec { align-self: center; justify-content: center; }
+    .station-strip { grid-template-columns: repeat(3, 1fr); }
+    .edition, .foot-keys { display: none; }
     .l-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ghost, .bz-coin, .bz-orbit, .bz-lantern, .bz-arch, .ak-iris, .ak-sweep, .ak-rays, .ak-star,
-    .vf-scan, .vf-rune, .fg-node, .fg-glow, .fg-ember, .qd-hex, .qd-hex-inner, .qd-h, .qd-dot,
-    .title-accent, .grid-floor, .drift i, .conn-dot.live, .bus-pulse { animation: none; }
+    .ghost, .astro-ring-dash, .rail-pulse, .bz-coin, .bz-orbit, .bz-lantern, .bz-arch,
+    .ak-iris, .ak-sweep, .ak-rays, .ak-star, .vf-scan, .vf-rune, .fg-node, .fg-glow, .fg-ember,
+    .qd-hex, .qd-hex-inner, .qd-h, .qd-dot, .title-accent, .grid-floor, .drift i, .conn-dot.live { animation: none; }
     .ghost { opacity: 1; filter: none; transform: none; }
     .bz-arch { stroke-dashoffset: 0; }
     .vf-rune { opacity: 1; }
