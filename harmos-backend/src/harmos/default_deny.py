@@ -19,6 +19,8 @@ PUBLIC_ROUTES = frozenset({
     ("POST", "/auth/mfa/recovery"),
     ("POST", "/auth/password-reset/request"),
     ("POST", "/auth/password-reset/confirm"),
+    ("POST", "/auth/glyph/verify"),
+    ("POST", "/auth/glyph/check"),
     ("POST", "/billing/webhook/stripe"),
     ("POST", "/ask/check-answer"),
     ("POST", "/ask/telemetry"),

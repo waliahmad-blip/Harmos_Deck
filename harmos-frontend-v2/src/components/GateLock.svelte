@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gate } from "../lib/gateState.svelte";
-  import { readTrust, sealTrust } from "../lib/trustGate";
+  import { checkTrust, sealTrust, deviceId } from "../lib/trustGate";
+  import { AGENT_BASE } from "../lib/api";
 
   const GLYPHS = [
     { id: 0,  name: "AETHER",   shape: "cross",     color: "#00e5ff", glow: "rgba(0,229,255,0.4)" },
@@ -18,7 +19,6 @@
     { id: 11, name: "OMEGA",    shape: "eye",       color: "#f43f5e", glow: "rgba(244,63,94,0.4)" },
   ];
 
-  const CORRECT_SEQUENCE = [11, 2, 7, 4];
   // NOTE: the sovereign sequence is deliberately NOT rendered anywhere in
   // the UI. It is issued offline to the operator. The lock must stand on
   // its own — no hint, no spoiler, no bypass.
@@ -78,13 +78,8 @@
   let quantumKey = $state("KYBER-1024");
 
   onMount(() => {
-    // Trusted device: this address was already sealed by a correct entry —
-    // open the deck without demanding the sequence again.
-    if (readTrust()) {
-      gate.unlocked = true;
-      gate.phase = "deck";
-      return;
-    }
+    // Trusted device: a server-verified device pass opens the deck directly.
+    void checkTrust().then((ok) => { if (ok) { gate.unlocked = true; gate.phase = "deck"; } });
     const t1 = setInterval(()=>liveLatency=8+Math.round(Math.random()*16),600);
     const t2 = setInterval(()=>liveCpu=30+Math.round(Math.random()*55),800);
     const t3 = setInterval(()=>liveMem=40+Math.round(Math.random()*50),1000);
@@ -103,9 +98,7 @@
       const evs=[`Block #${liveBlock} sealed`,`Firewall +${Math.round(Math.random()*100)} pkts`,`Entropy refreshed`,`Operator V${Math.round(Math.random()*25)} heartbeat`,`Anomaly score ${anomalyScore}`,`Quantum key rotated`];
       auditEvents=[evs[Math.floor(Math.random()*evs.length)],...auditEvents.slice(0,4)];
     },3000);
-    const t16 = setInterval(()=>{biometric=Math.random()>0.7?"SCANNING":"VERIFIED";voiceprint=Math.random()>0.9?"PENDING":"MATCHED";ocular=Math.random()>0.85?"PENDING":"VERIFIED";behavior=anomalyScore>1.2?"ANOMALOUS":"NOMINAL";},2500);
-    const t17 = setInterval(()=>{signatureValid=Math.random()>0.95;gatewayActive=Math.random()>0.98;intrusionCount=Math.max(0,intrusionCount+(Math.random()>0.99?1:0));if(intrusionCount>0)lastEvent=`INTRUSION_${Math.round(Math.random()*999)}`;},2000);
-    return ()=>{[t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15,t16,t17].forEach(clearInterval);bloomTimers.forEach(clearTimeout);};
+    return ()=>{[t1,t2,t3,t4,t5,t6,t7,t8,t9,t10,t11,t12,t13,t14,t15].forEach(clearInterval);bloomTimers.forEach(clearTimeout);};
   });
 
   function press(g: typeof GLYPHS[0]) {
@@ -116,21 +109,27 @@
     if (entered.length === 4) check();
   }
 
-  function check() {
+  async function check() {
     attempts++;
-    const ok = entered.every((v,i)=>v===CORRECT_SEQUENCE[i]);
-    if (ok) {
+    statusMsg = "Verifying with the sovereign core…";
+    try {
+      const r = await fetch(`${AGENT_BASE}/v1/auth/glyph/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequence: entered, device_id: deviceId() }) });
+      const d = (await r.json().catch(() => ({}))) as { detail?: string; device_pass?: string };
+      if (!r.ok || !d.device_pass) {
+        shake = true; statusMsg = String(d.detail ?? "SOVEREIGN CONVERGENCE FAILED.") + " — ATTEMPT #" + attempts;
+        setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
+        return;
+      }
+      sealTrust(d.device_pass);
       bloom = true; statusMsg = "SOVEREIGN CONVERGENCE ACHIEVED";
       scrambleTo("ACCESS GRANTED");
-      CORRECT_SEQUENCE.forEach((_, i) => bloomTimers.push(setTimeout(() => {
-        recap = recap.map((v, j) => j <= i);
-      }, 550 + i * 170)));
+      [0,1,2,3].forEach((i) => bloomTimers.push(setTimeout(() => { recap = recap.map((v, j) => j <= i); }, 550 + i * 170)));
       bloomTimers.push(setTimeout(() => sealed = true, 1350));
       bloomTimers.push(setTimeout(() => depart = true, 1950));
-      bloomTimers.push(setTimeout(() => { sealTrust(); gate.unlocked = true; gate.phase = "deck"; }, 2750));
-    } else {
-      shake = true; statusMsg = "SEQUENCE REJECTED — ATTEMPT #"+attempts;
-      setTimeout(()=>{entered=[];shake=false;statusMsg="Awaiting sovereign convergence...";},1200);
+      bloomTimers.push(setTimeout(() => { gate.unlocked = true; gate.phase = "deck"; }, 2750));
+    } catch {
+      shake = true; statusMsg = "UPLINK LOST — the sovereign core did not answer.";
+      setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
     }
   }
 
@@ -280,7 +279,7 @@
             </div>
             <span class="portal-text mono">{portalText}</span>
             <div class="recap-row mono">
-              {#each CORRECT_SEQUENCE as g, i}
+              {#each entered as g, i}
                 <span class="recap-slot" class:filled={recap[i]} style="--rc:{GLYPHS[g].color}">{String(g).padStart(2,"0")}</span>
               {/each}
               <span class="seal" class:on={sealed}>✓ SEALED</span>
@@ -327,21 +326,16 @@
         <!-- 2. FIREWALL -->
         <div class="section"><span class="mono sec-label">FIREWALL</span><span class="mono sec-val" style="color:#22c55e">{firewallPkts.toLocaleString()} pkts</span></div>
         <!-- 3. INTRUSION -->
-        <div class="section"><span class="mono sec-label">INTRUSION</span><span class="mono sec-val" style="color:{intrusionCount>0?'#ef4444':'#22c55e'}">{intrusionCount} DETECTED</span></div>
+        <div class="section"><span class="mono sec-label">CLEARANCE</span><span class="mono sec-val" style="color:#7aa0d2">SERVER-VERIFIED GLYPH</span></div>
         <!-- 4. QUANTUM KEY -->
         <div class="section"><span class="mono sec-label">QUANTUM KEY</span><span class="mono sec-val" style="color:#00e5ff">{quantumKey}</span></div>
         <!-- 5. LEDGER -->
         <div class="section"><span class="mono sec-label">LEDGER</span><span class="mono sec-val" style="color:#f59e0b">#{liveBlock}</span></div>
         <!-- 6. SIGNATURE -->
-        <div class="section"><span class="mono sec-label">SIGNATURE</span><span class="mono sec-val" style="color:{signatureValid?'#22c55e':'#ef4444'}">{signatureValid?"VALID":"INVALID"}</span></div>
         <!-- 7. BIOMETRIC -->
-        <div class="section"><span class="mono sec-label">BIOMETRIC</span><span class="mono sec-val" style="color:{biometric==='VERIFIED'?'#22c55e':'#a855f7'}">{biometric}</span></div>
         <!-- 8. VOICEPRINT -->
-        <div class="section"><span class="mono sec-label">VOICEPRINT</span><span class="mono sec-val" style="color:{voiceprint==='MATCHED'?'#22c55e':'#f59e0b'}">{voiceprint}</span></div>
         <!-- 9. OCULAR -->
-        <div class="section"><span class="mono sec-label">OCULAR</span><span class="mono sec-val" style="color:{ocular==='VERIFIED'?'#22c55e':'#f59e0b'}">{ocular}</span></div>
         <!-- 10. BEHAVIOR -->
-        <div class="section"><span class="mono sec-label">BEHAVIOR</span><span class="mono sec-val" style="color:{behavior==='NOMINAL'?'#22c55e':'#ef4444'}">{behavior}</span></div>
         <!-- 11. ANOMALY -->
         <div class="section"><span class="mono sec-label">ANOMALY SCORE</span><span class="mono sec-val" style="color:{anomalyScore>1.2?'#ef4444':'#22c55e'}">{anomalyScore}</span></div>
         <!-- 12. THREAT RING -->

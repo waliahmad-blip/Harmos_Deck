@@ -10,6 +10,7 @@ REVIEWED_PUBLIC = {
     ("POST", "/auth/login"), ("POST", "/auth/refresh"), ("POST", "/auth/founder-login"), ("POST", "/auth/operator-login"),
     ("POST", "/auth/register"), ("POST", "/auth/mfa/recovery"),
     ("POST", "/auth/password-reset/request"), ("POST", "/auth/password-reset/confirm"),
+    ("POST", "/auth/glyph/verify"), ("POST", "/auth/glyph/check"),
     ("POST", "/billing/webhook/stripe"), ("POST", "/ask/check-answer"), ("POST", "/ask/telemetry"),
     ("POST", "/bazar/telemetry"), ("POST", "/machina/telemetry/heartbeat"),
     ("POST", "/waitlist/join"), ("POST", "/waitlist/pow/verify"),

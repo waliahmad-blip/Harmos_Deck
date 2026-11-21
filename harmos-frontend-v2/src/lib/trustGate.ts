@@ -1,42 +1,33 @@
-// ═════════════════════════════════════════════════════════════════════
-// trustGate — the trusted-device seal, single source of truth.
-// Shared by GateLock (the unlock path) and App.svelte (returning
-// operators on a sealed machine skip story + observer mode entirely).
-// The sovereign sequence fingerprint lives ONLY here and in GateLock's
-// runtime check — it is never rendered in the UI, never documented.
-// ═════════════════════════════════════════════════════════════════════
+// trustGate — server-verified trusted-device pass. The sovereign sequence
+// lives ONLY on the server (Argon2id). The client holds a server-issued,
+// signed, expiring, revocable device pass — never the answer.
+import { AGENT_BASE } from "./api";
 
 const TRUST_KEY = "harmos.trusted-device";
-const TRUST_VERSION = 1;
-const SEQUENCE_FINGERPRINT = [11, 2, 7, 4];
+const DEVICE_KEY = "harmos.device-id";
 
-function trustSig(host: string): string {
-  const s = `${SEQUENCE_FINGERPRINT.join("-")}::${host}::HARMOS`;
-  let h = 5381;
-  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-  return h.toString(16).padStart(8, "0");
+export function deviceId(): string {
+  try {
+    let d = localStorage.getItem(DEVICE_KEY);
+    if (!d) {
+      d = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+      localStorage.setItem(DEVICE_KEY, d);
+    }
+    return d;
+  } catch { return "device-anonymous"; }
 }
 
-export function readTrust(): boolean {
-  try {
-    const raw = localStorage.getItem(TRUST_KEY);
-    if (!raw) return false;
-    const rec = JSON.parse(raw);
-    return rec.v === TRUST_VERSION && rec.host === location.hostname && rec.sig === trustSig(location.hostname);
-  } catch {
-    return false;
-  }
-}
+export function sealTrust(pass: string): void { try { localStorage.setItem(TRUST_KEY, pass); } catch { /* private */ } }
+export function clearTrust(): void { try { localStorage.removeItem(TRUST_KEY); } catch { /* private */ } }
 
-export function sealTrust(): void {
+export async function checkTrust(): Promise<boolean> {
   try {
-    localStorage.setItem(TRUST_KEY, JSON.stringify({
-      v: TRUST_VERSION,
-      host: location.hostname,
-      sig: trustSig(location.hostname),
-      sealedAt: Date.now(),
-    }));
-  } catch {
-    /* private mode / blocked storage — lock simply won't persist */
-  }
+    const pass = localStorage.getItem(TRUST_KEY);
+    if (!pass) return false;
+    const r = await fetch(`${AGENT_BASE}/v1/auth/glyph/check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_pass: pass }) });
+    if (!r.ok) { clearTrust(); return false; }
+    const d = (await r.json()) as { trusted?: boolean };
+    if (d.trusted !== true) { clearTrust(); return false; }
+    return true;
+  } catch { return false; }
 }

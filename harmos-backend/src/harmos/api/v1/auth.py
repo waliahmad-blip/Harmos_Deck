@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+from datetime import timedelta
 import hmac
 import logging
 import secrets
@@ -1116,3 +1117,44 @@ async def operator_login(body: OperatorLoginRequest, request: Request) -> TokenR
 async def founder_login(body: OperatorLoginRequest, request: Request) -> TokenResponse:
     """Founder-tier sovereign console login — delegates to canonical /auth/login."""
     return await login(body, request)
+
+
+class GlyphVerifyRequest(BaseModel):
+    sequence: list[int] = Field(..., min_length=4, max_length=4)
+    device_id: str = Field(..., min_length=8, max_length=64)
+
+
+class GlyphCheckRequest(BaseModel):
+    device_pass: str = Field(..., min_length=16)
+
+
+@router.post("/auth/glyph/verify")
+async def glyph_verify(body: GlyphVerifyRequest, request: Request) -> Dict[str, Any]:
+    """Server-side sovereign glyph check. The answer never ships to the client."""
+    if not settings.GLYPH_HASH:
+        raise HTTPException(status_code=503, detail="Sovereign glyph not provisioned on this server.")
+    ip = request.client.host if request.client else "unknown"
+    locked, wait = brute_force_protector.is_locked(ip)
+    if locked:
+        raise HTTPException(status_code=429, detail=f"Too many attempts. Retry in {int(wait)}s.")
+    if any(not (0 <= g <= 11) for g in body.sequence):
+        raise HTTPException(status_code=400, detail="Glyph indices out of range.")
+    canonical = "-".join(str(g) for g in body.sequence)
+    if not verify_password(canonical, settings.GLYPH_HASH):
+        brute_force_protector.record_failure(ip)
+        raise HTTPException(status_code=401, detail="SOVEREIGN CONVERGENCE FAILED.")
+    device_pass = create_access_token(
+        subject=f"device:{body.device_id}", role="Operator Tier", plan="sovereign",
+        expires_delta=timedelta(days=30),
+        custom_claims={"scope": "glyph-unlock", "device": body.device_id},
+    )
+    return {"success": True, "device_pass": device_pass, "expires_in": 30 * 86400}
+
+
+@router.post("/auth/glyph/check")
+async def glyph_check(body: GlyphCheckRequest) -> Dict[str, Any]:
+    """Validate a server-issued device pass (signature + expiry + scope). Revocable."""
+    claims = decode_token(body.device_pass)
+    trusted = bool(claims) and claims.get("scope") == "glyph-unlock" \
+        and str(claims.get("sub", "")).startswith("device:")
+    return {"trusted": trusted}

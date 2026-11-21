@@ -66,7 +66,7 @@
   import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
-  import { readTrust } from "./lib/trustGate";
+  import { checkTrust } from "./lib/trustGate";
 
   // Observer mode = the deck is open to the eyes, closed to the hands.
   // Fails safe: ANY non-story phase while locked resolves to observer,
@@ -78,10 +78,10 @@
   // /verify/:id stays public: a receipt must verify for anyone, anywhere.
   // Both render outside the deck shell, below.
 
-  onMount(() => {
+  onMount(async () => {
     // Returning sovereign on a trusted device — skip story and observer
     // mode entirely; the deck opens directly, exactly as GateLock left it.
-    if (readTrust()) {
+    if (await checkTrust()) {
       gate.unlocked = true;
       gate.phase = "deck";
     }
