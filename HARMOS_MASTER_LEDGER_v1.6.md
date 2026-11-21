@@ -5135,3 +5135,36 @@ X16. POOLER SAFETY. database.py disables asyncpg's prepared-statement cache
 X17. ALEMBIC.INI. The stale localhost URL was replaced with a placeholder that
     is never used; migrations/env.py resolves the real URL from harmos.config,
     with HARMOS_DB_URL overriding everything.
+
+X18. NEON SCHEMA RECONCILED (2026-11-21). The 500 on GET /v1/proof/summary was a
+    schema gap, not a code bug. The alembic chain was interrupted by a deadlock
+    between two concurrent migration processes and the schema was then stamped at
+    head while incomplete. That stamp was wrong and is recorded as such.
+    0007 and 0008 were half-applied: proxy_receipts.key_fingerprint, .signature and
+    .public_key had been altered, but citadel_keys was never created;
+    execution_receipts.canon_status was never added and genesis_epoch was never
+    created. The two missing tables are exactly the two with no ORM model, so
+    nothing else could have created them.
+    Repair applied additively, in one transaction, idempotent: CREATE TABLE IF NOT
+    EXISTS citadel_keys (with ix_citadel_keys_fingerprint UNIQUE and
+    ix_citadel_keys_is_active), CREATE TABLE IF NOT EXISTS genesis_epoch, ALTER
+    TABLE execution_receipts ADD COLUMN IF NOT EXISTS canon_status, and the 0008
+    backfill UPDATE (0 rows matched). No drops, no column alterations, no data
+    touched, alembic_version unchanged at 0023_bazar_signed_events.
+    Verified: GET /v1/proof/summary 200 with live counts; GET /v1/trees 200.
+    Gates: 155 passed; import boundary OK, 199 files, 3 allowlisted.
+    HONEST LIMITATION: the repair was raw DDL against this database, not a
+    migration. A fresh database is unaffected because 0007 and 0008 create these
+    objects when the chain runs from base. This database's repair is an
+    operational action, not reproducible code.
+
+X19. OPEN AFTER THIS RECORD. 7c items 3-6 (delegation re-verification, checkpoints,
+    MCP prose, state_transition retirement). G44-G49. harmos_test database not yet
+    created, so the two Postgres-gated tests still skip. Full suite not re-run
+    after the schema repair. Bazar engine background pass not re-verified since
+    the original state_sequence failure. Alchemy key truncated and invalid. R2
+    access key pair and Stripe webhook secret absent. Four secrets exposed in a
+    transcript and owed rotation. ecdsa dependency decision owed. G48 KDF ruling
+    owed. The 202 String(64) column question is unresolved: the handoff record
+    says stage 8 widened 54 columns, the frontend audit reports 202 still at
+    String(64). That contradiction must be settled before launch.
