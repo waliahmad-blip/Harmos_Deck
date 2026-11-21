@@ -48,6 +48,7 @@
     trees: () => import("./routes/TreesView.svelte"),
     ask: () => import("./routes/ask/AskHome.svelte"),
     verify: () => import("./routes/ask/PublicReceipt.svelte"),
+    verifyhome: () => import("./routes/VerifyHome.svelte"),
     forge: () => import("./routes/ProofForge.svelte"),
     waitlist: () => import("./routes/Waitlist.svelte"),
   };
@@ -145,7 +146,7 @@
     if (route.path === "/ask" || route.path.startsWith("/ask/")) {
       return "ask";
     }
-    if (route.path.startsWith("/verify/")) {
+    if (route.path === "/verify" || route.path.startsWith("/verify/")) {
       return "verify";
     }
     if (route.path === "/forge") {
@@ -207,14 +208,25 @@
   {/key}
   <DeckDock />
 {:else if page === "verify"}
-  <!-- the public proof page — clean by design, even on a first visit -->
-  {#await screen("verify")}
-    <div class="route-loading mono" aria-busy="true">Loading…</div>
-  {:then mod}
-    <mod.default receiptId={verifyId} />
-  {:catch err}
-    <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
-  {/await}
+  <!-- the public proof surface: an entry screen at /verify, the monument
+       at /verify/:id — both clean by design, even on a first visit -->
+  {#if verifyId}
+    {#await screen("verify")}
+      <div class="route-loading mono" aria-busy="true">Loading…</div>
+      {:then mod}
+        <mod.default receiptId={verifyId} />
+      {:catch err}
+        <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+    {/await}
+  {:else}
+    {#await screen("verifyhome")}
+      <div class="route-loading mono" aria-busy="true">Loading…</div>
+      {:then mod}
+        <mod.default />
+      {:catch err}
+        <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+    {/await}
+  {/if}
   <DeckDock />
 {:else if page === "forge"}
     <!-- THE PROOF FORGE — public cryptographic primitive hero -->
