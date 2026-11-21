@@ -1210,6 +1210,9 @@ export const gateway = {
       api.requestAs<Baz>("/v1/bazar/auth/otp/verify", null,
         { method: "POST", body: JSON.stringify({ phone_e164, code }) }),
     // ── herald ───────────────────────────────────────────────────────
+    // Public delegated-signer bundle. No auth. 60 req/min/IP. The response
+    // does NOT carry the Genesis root — that is pinned out of band.
+    signers: () => api.requestAs<Baz>("/v1/bazar/signers", null),
     heraldMe: (t: string) => api.requestAs<Baz>("/v1/bazar/herald/me", t),
     heraldUpdate: (t: string, b: Any) =>
       api.requestAs<Baz>("/v1/bazar/herald/profile", t,

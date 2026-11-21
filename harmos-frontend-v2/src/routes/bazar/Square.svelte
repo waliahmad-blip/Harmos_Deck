@@ -30,6 +30,7 @@
     from "../../lib/bazar.svelte";
   import VerdictBadge from "./w/VerdictBadge.svelte";
   import TrustTags from "./w/TrustTags.svelte";
+  import DelegationBundle from "./DelegationBundle.svelte";
 
   interface Card {
     listing_id: string; title: string; price?: number; currency?: string;
@@ -348,7 +349,9 @@
     <div class="nw-law"><b>SEALED MANIFEST</b><p>The listing you engage against is hash-sealed. If the seller edits it later, the version you saw is provable.</p></div>
     <div class="nw-law"><b>MASKED SELLERS</b><p>Verdict score and sealed history are public; identity is not. Trust the ledger, not the stranger.</p></div>
     <div class="nw-law"><b>ONE ROOM PER LISTING</b><p>Opening a deal reserves the listing — no bidding wars inside the notary, first come first served.</p></div>
-  </div>
+  
+  <DelegationBundle />
+</div>
 </section>
 
 <style>
