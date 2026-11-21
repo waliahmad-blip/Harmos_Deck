@@ -209,6 +209,8 @@
   let dmsLastCheckIn = $state(Date.now() - 3 * 3600_000);   // 3h ago
   let dmsArmed = $state(false);
   let dmsVerified = $state(false);
+  let dmsStatus = $state("");   // raw API status, rendered verbatim
+  let dmsBusy = $state(false);
   let armedTrustee = $state(-1);
   let selectedQ = $state<string | null>(null);
   let qFilter = $state<"all" | QuarantineEntry["kind"]>("all");
@@ -247,22 +249,23 @@
     const due = (Date.now() - w.lastPat) / 60000 > w.intervalMin;
     return due;
   }).length);
+  const dmsTripped = $derived(dmsStatus.toLowerCase() === "tripped");
+  const dmsStateText = $derived(dmsStatus ? dmsStatus.toUpperCase() : (dmsArmed ? "ARMED" : "DISARMED"));
+  // No watchdog process is deployed: nothing ticks this switch, so it guards
+  // nothing while the server is silent. Report the API state, never a guarantee.
   const dmsLabel = $derived.by(() => {
-    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation";
-    if (dmsArmed) return "ARMED — ESCALATING";
-    const left = DMS_WINDOW_MIN - dmsElapsedMin;
-    const h = Math.floor(left / 60);
-    const m = Math.floor(left % 60);
-    return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} OF SILENCE LEFT`;
+    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation · watchdog not deployed";
+    if (dmsTripped) return "tripped — requires re-arm by a containment officer";
+    return `${dmsStatus || (dmsArmed ? "armed" : "disarmed")} · watchdog not deployed`;
   });
   const posture = $derived.by(() => {
-    if ((dmsVerified && dmsArmed) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
+    if ((dmsVerified && dmsTripped) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
     if (openBreakers > 0 || critQ > 0 || anomalyHot > 2) return { label: "THREATCON AMBER", color: "#f59e0b" };
     return { label: "THREATCON GREEN", color: "#22c55e" };
   });
   const metricLabel = $derived(metrics[metrics.length - 1].toFixed(0));
   const ladderStage = $derived.by(() => {
-    if (dmsVerified && dmsArmed) {
+    if (dmsVerified && dmsTripped) {
       return armedTrustee >= trustees.length - 1
         ? { idx: 5, label: "LOCKDOWN", color: "#ef4444" }
         : { idx: 3, label: "ESCALATE", color: "#ef4444" };
@@ -292,19 +295,43 @@
   }
 
   // ── Dead man's switch ────────────────────────────────────────────────
-  function checkIn() {
-    dmsLastCheckIn = Date.now();
-    dmsArmed = false;
-    armedTrustee = -1;
-    trustees = trustees.map((t) => ({ ...t, notified: false }));
-    log("ok", "check-in recorded locally — awaiting backend confirmation");
+  async function readDms(): Promise<void> {
+    const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
+    const s = (d.dead_mans_switch ?? d) as Record<string, unknown>;
+    if (typeof s.last_checkin === "number") dmsLastCheckIn = s.last_checkin * 1000;
+    if (typeof s.armed === "boolean") dmsArmed = s.armed;
+    dmsStatus = String(s.status ?? s.state ?? "");
+    dmsVerified = true;
   }
 
-  function armSwitch() {
-    dmsArmed = true;
-    armedTrustee = 0;
-    trustees = trustees.map((t, i) => ({ ...t, notified: i === 0 }));
-    log("warn", "arm requested — awaiting backend confirmation");
+  function dmsRefusal(e: unknown, what: string): void {
+    const msg = e instanceof Error ? e.message : String(e);
+    if (/403/.test(msg)) log("err", "Requires containment officer permission");
+    else log("err", `${what} refused — ${msg}`);
+  }
+
+  // A ping is a check-in, never a trip clear: only re-arm clears a trip.
+  async function checkIn(): Promise<void> {
+    if (dmsBusy) return;
+    dmsBusy = true;
+    try {
+      await gateway.sentinel.deadMansSwitchPing({});
+      await readDms();
+      log("ok", "check-in accepted by the gateway");
+    } catch (e) { dmsRefusal(e, "check-in"); }
+    finally { dmsBusy = false; }
+  }
+
+  // Re-arm is the only way out of a trip; containment_override required.
+  async function armSwitch(): Promise<void> {
+    if (dmsBusy) return;
+    dmsBusy = true;
+    try {
+      await gateway.sentinel.deadMansSwitchRearm({});
+      await readDms();
+      log("ok", "re-arm accepted — trip cleared by a containment officer");
+    } catch (e) { dmsRefusal(e, "re-arm"); }
+    finally { dmsBusy = false; }
   }
 
   // ── Quarantine actions ───────────────────────────────────────────────
@@ -391,13 +418,14 @@
         const dms = (d.dead_mans_switch ?? {}) as Record<string, unknown>;
         if (typeof dms.last_checkin === "number") dmsLastCheckIn = dms.last_checkin * 1000;
         if (typeof dms.armed === "boolean") dmsArmed = dms.armed;
+        dmsStatus = String(dms.status ?? dms.state ?? "");
         dmsVerified = true;
       } catch { dmsVerified = false; }
     }
     void pollReal().finally(() => { loading = false; });
     timers.push(setInterval(() => { void pollReal(); }, 15000));
-    // DMS state is backend-confirmed only (dmsVerified). No client-side
-    // arming or escalation is fabricated; the switch reflects the gateway.
+    // DMS state is backend-confirmed only (dmsVerified). The watchdog process
+    // is not deployed, so no countdown or escalation is implied by this panel.
     return () => timers.forEach(clearInterval);
   });
 
@@ -453,7 +481,7 @@
       <span class="sn-stat-val font-display" style="color:{critQ ? '#f59e0b' : ACCENT}">{quarantine.length}</span>
       <span class="sn-stat-sub mono">{critQ} high/critical risk</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">DEAD MAN'S SWITCH</span>
-      <span class="sn-stat-val font-display" style="color:{!dmsVerified ? '#7aa0d2' : dmsArmed ? ACCENT : '#22c55e'}">{!dmsVerified ? "UNVERIFIED" : dmsArmed ? "ARMED" : "SAFE"}</span>
+      <span class="sn-stat-val font-display" style="color:{!dmsVerified ? '#7aa0d2' : dmsTripped ? '#ef4444' : '#f59e0b'}">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</span>
       <span class="sn-stat-sub mono">{dmsLabel}</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">STAKE AT RISK</span>
       <span class="sn-stat-val font-display" style="color:#a855f7">{fmt(stakedTotal)} <small>HOS</small></span>
@@ -509,13 +537,15 @@
           <div class="sn-dms-ring-wrap">
             <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="silence budget">
               <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(239,68,68,0.12)" stroke-width="7"/>
-              <circle cx="60" cy="60" r="52" fill="none" stroke={dmsArmed ? ACCENT : dmsRemainingPct < 25 ? "#f59e0b" : "#22c55e"}
-                      stroke-width="7" stroke-linecap="round"
-                      stroke-dasharray="{`${(dmsRemainingPct / 100) * 326.7} 326.7`}" transform="rotate(-90 60 60)"
-                      class:sn-armed={dmsArmed}/>
-              <text x="60" y="56" text-anchor="middle" fill={dmsArmed ? ACCENT : "#e8ecf1"} font-size="15" font-family="Orbitron">{dmsArmed ? "ARMED" : dmsRemainingPct.toFixed(0) + "%"}</text>
-              <text x="60" y="72" text-anchor="middle" fill="rgba(232,236,241,0.45)" font-size="6.5" font-family="JetBrains Mono">
-                {dmsArmed ? "ESCALATING" : "SILENCE BUDGET"}</text>
+              <circle cx="60" cy="60" r="43" fill="rgba(4,8,14,0.65)" stroke="rgba(148,182,226,0.16)" stroke-width="1" stroke-dasharray="2 4"/>
+              <circle cx="60" cy="60" r="52" fill="none" stroke={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}
+                      stroke-width="6.5" stroke-linecap="round"
+                      stroke-dasharray={!dmsVerified ? "4 6" : dmsTripped ? "326.7 326.7" : "18 6"} transform="rotate(-90 60 60)"
+                      class:sn-armed={dmsTripped}/>
+              <circle cx="60" cy="36" r="2.5" fill={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}/>
+              <text x="60" y="57" text-anchor="middle" fill={!dmsVerified ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.5" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
+              <text x="60" y="71" text-anchor="middle" fill="rgba(168,200,240,0.58)" font-size="4.8" letter-spacing="0.04em" font-family="JetBrains Mono">
+                WATCHDOG NOT DEPLOYED</text>
             </svg>
             <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" onclick={checkIn} type="button">✓ I'M ALIVE</button>
           </div>
@@ -524,7 +554,7 @@
               <span class="sn-dim">LAST CHECK-IN</span>
               <span>{sincePat({ id: "", name: "", intervalMin: 0, lastPat: dmsLastCheckIn, patience: 0, escalateTo: "", fed: true })}</span>
               <span class="sn-dim">SWITCH STATE</span>
-              <span style="color:{dmsArmed ? ACCENT : '#22c55e'}">{dmsArmed ? "ARMED — TRUSTEE CHAIN ACTIVE" : "DISARMED"}</span>
+              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — REQUIRES RE-ARM BY A CONTAINMENT OFFICER" : `${dmsStateText} · watchdog not deployed`}</span>
             </div>
             <div class="sn-trustees">
               {#each trustees as t, i (t.id)}
@@ -711,7 +741,7 @@
               {:else if i === ladderStage.idx}
                 <span class="sn-rung-state mono" style="color:{ladderStage.color}">● ACTIVE</span>
               {:else}
-                <span class="sn-rung-state mono sn-dim">ARMED</span>
+                <span class="sn-rung-state mono sn-dim">PENDING</span>
               {/if}
               {#if i < LADDER.length - 1}<span class="sn-rung-link" aria-hidden="true"></span>{/if}
             </div>
