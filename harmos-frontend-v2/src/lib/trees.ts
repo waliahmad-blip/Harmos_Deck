@@ -4,7 +4,8 @@
 // `verified` flag on trust.
 
 import { api } from "./api";
-import { withProvenance, type Prov } from "./provenance";
+import { withProvenance, live, unavailable, type Prov } from "./provenance";
+import { HarmosApiError } from "./apiError.js";
 import { SAMPLE_PROOF, SAMPLE_TREES } from "./trees.sample";
 
 export interface Wire {
@@ -49,10 +50,17 @@ export function loadTrees(epochDay?: number): Promise<Prov<TreesPayload>> {
 }
 
 /** A real receipt id goes to the backend; with no backend, only the sample id resolves. */
-export function loadProof(receiptId: string): Promise<Prov<ReceiptProof>> {
-  return withProvenance(
-    () => api.request<ReceiptProof>(`/v1/trees/proof/${encodeURIComponent(receiptId)}`),
-    SAMPLE_PROOF, SAMPLE_AS_OF);
+export async function loadProof(receiptId: string): Promise<Prov<ReceiptProof>> {
+  try {
+    const value = await api.request<ReceiptProof>(`/v1/trees/proof/${encodeURIComponent(receiptId)}`);
+    return live(value);
+  } catch (err) {
+    if (err instanceof HarmosApiError && err.status === 404) {
+      return unavailable<ReceiptProof>("No proof for this receipt.");
+    }
+    const why = err instanceof Error ? err.message : String(err);
+    return { value: SAMPLE_PROOF, source: "sample", asOf: SAMPLE_AS_OF, reason: `backend unavailable (${why}); showing a labelled sample` };
+  }
 }
 
 export { leafHash, walkPath, shape, type ShapeNode } from "./rfc6962";

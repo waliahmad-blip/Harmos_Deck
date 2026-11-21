@@ -118,6 +118,22 @@
     }
   }
 
+  // Auto-heal stale tabs: a cached index.html can point at chunk hashes a
+  // newer build removed. On returning to the tab, reload if the build changed.
+  onMount(() => {
+    const current = document.querySelector('script[type="module"][src*="/assets/index-"]')?.getAttribute("src") ?? "";
+    async function checkBuild(): Promise<void> {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const html = await fetch("/", { cache: "no-store" }).then((r) => r.text());
+        const m = html.match(/\/assets\/index-[A-Za-z0-9_-]+\.js/);
+        if (m && current && m[0] !== current) location.reload();
+      } catch { /* offline — keep current */ }
+    }
+    document.addEventListener("visibilitychange", checkBuild);
+    return () => document.removeEventListener("visibilitychange", checkBuild);
+  });
+
   const page = $derived.by(() => {
     // DROP 5: the Bazar is a floor, not a page — every /bazar/* sub-path
     // routes into BazarApp, which owns the twenty-six-screen sub-router.
