@@ -458,102 +458,166 @@
 </section>
 
 <style>
-  /* ── the strip shell ─────────────────────────────────────────────── */
+  /* ═══ THE VERDICT DIAL — Milled-Obsidian Instrument Stylesheet ═══ */
   .vstrip {
     position: relative;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 18px 18px 14px;
-    background: var(--glass-bg);
+    border: 1px solid rgba(103, 232, 249, 0.24);
+    border-radius: 22px;
+    background:
+      /* Viewfinder corner brackets */
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px 10px / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px 10px / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) 10px / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) 10px / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px calc(100% - 10px) / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px calc(100% - 10px) / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) calc(100% - 10px) / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) calc(100% - 10px) / 1.5px 10px no-repeat,
+      radial-gradient(85% 45% at 50% 0%, rgba(0, 229, 255, 0.08), transparent 72%),
+      linear-gradient(168deg, rgba(13, 21, 34, 0.88), rgba(5, 9, 15, 0.97));
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
     overflow: hidden;
-    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    backdrop-filter: blur(16px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.11),
+      inset 0 0 40px rgba(0, 0, 0, 0.38),
+      0 20px 50px rgba(0, 0, 0, 0.5);
   }
 
-  .vstrip.scanning {
-    border-color: rgba(74, 239, 247, 0.35);
-    box-shadow:
-      var(--glass-inner-light),
-      0 0 24px rgba(74, 239, 247, 0.10),
-      var(--shadow-1);
+  .vstrip::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
+    opacity: 0.78;
   }
 
   .vstrip.idle {
-    opacity: 0.72;
+    opacity: 0.94;
   }
 
-  /* ── the radar dial ──────────────────────────────────────────────── */
+  .vstrip.compact {
+    padding: 14px 16px;
+    gap: 12px;
+    border-radius: 18px;
+  }
+
+  /* ── recessed radar dial chamber ── */
   .dial {
     position: relative;
-    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 14px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(103, 232, 249, 0.16);
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.07), rgba(103, 232, 249, 0.07)) 50% 0 / 1px 100% no-repeat,
+      repeating-linear-gradient(90deg, rgba(103, 232, 249, 0.03) 0 1px, transparent 1px 42px),
+      repeating-linear-gradient(0deg, rgba(103, 232, 249, 0.03) 0 1px, transparent 1px 28px),
+      radial-gradient(90% 100% at 50% 100%, rgba(0, 229, 255, 0.07), transparent 68%),
+      rgba(3, 6, 11, 0.8);
+    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.45);
+  }
+
+  .dial::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    pointer-events: none;
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 0 0 / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 0 0 / 1px 7px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 100% 0 / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 100% 0 / 1px 7px no-repeat;
+  }
+
+  .dial::after {
+    content: "VERDICT TELEMETRY // 4-ZONE DIAL";
+    position: absolute;
+    top: 8px;
+    left: 18px;
+    font-family: var(--font-mono);
+    font-size: 6.5px;
+    letter-spacing: 0.18em;
+    color: rgba(148, 182, 226, 0.42);
+    pointer-events: none;
+  }
+
+  .compact .dial::after {
+    display: none;
   }
 
   .dial-svg {
     display: block;
-    width: min(330px, 92%);
-    margin: 0 auto;
+    width: 100%;
+    max-width: 340px;
+    height: auto;
     overflow: visible;
   }
 
   .compact .dial-svg {
-    width: 150px;
-    margin: 0;
+    max-width: 240px;
   }
 
   .dial-rim {
     fill: none;
-    stroke: var(--line-strong);
-    stroke-width: 1.2;
+    stroke: rgba(122, 160, 210, 0.28);
+    stroke-width: 2;
   }
 
   .dial-hairline {
     fill: none;
-    stroke: var(--line);
-    stroke-width: 0.6;
-    opacity: 0.7;
+    stroke: rgba(103, 232, 249, 0.14);
+    stroke-width: 1;
   }
 
   .rim-tick {
-    stroke: var(--line);
-    stroke-width: 0.8;
+    stroke: rgba(122, 160, 210, 0.24);
+    stroke-width: 1;
   }
 
   .rim-tick.major {
-    stroke: var(--ink-faint);
-    stroke-width: 1.1;
+    stroke: rgba(148, 182, 226, 0.58);
+    stroke-width: 1.6;
   }
 
-  /* ── the verdict zones ─────────────────────────────────────────── */
   .zone-arc {
     fill: none;
     stroke: var(--zone-c);
-    stroke-width: 5;
+    stroke-width: 6;
     stroke-linecap: round;
-    opacity: 0.26;
-    transition: opacity 0.5s ease;
+    opacity: 0.22;
+    transition: opacity 0.35s ease, stroke-width 0.35s ease;
   }
 
   .zone-arc.lit {
     opacity: 1;
-    filter: drop-shadow(0 0 6px var(--zone-c));
+    stroke-width: 7;
+    filter: drop-shadow(0 0 8px var(--zone-c));
   }
 
   .zone-arc.dimmed {
     opacity: 0.1;
   }
 
-  /* while the pipeline works the zones chase-glow around the rim —
-     the dial is live and searching. A chase, not a spinner. */
   .scanning .zone-arc {
-    animation: zone-chase 1.6s ease-in-out infinite;
-    animation-delay: calc(var(--zone-i) * 0.2s);
+    animation: zone-chase 1.4s ease-in-out infinite;
+    animation-delay: calc(var(--zone-i) * 0.18s);
   }
 
   @keyframes zone-chase {
-    0%, 100% { opacity: 0.18; }
-    50% { opacity: 0.8; }
+    0%, 100% { opacity: 0.16; }
+    40% { opacity: 0.85; }
   }
 
-  /* ── echo ring + lock pip ──────────────────────────────────────── */
   .zone-echo {
     fill: none;
     stroke: var(--zone-c);
@@ -563,59 +627,69 @@
     transform-origin: center;
   }
 
-  /* one echo, fired once as the needle locks — the dial's signature */
   .zone-echo.lit {
-    animation: radar-echo 1.15s ease-out 0.55s both;
+    animation: radar-echo 2.2s ease-out infinite;
   }
 
   @keyframes radar-echo {
-    0% { opacity: 0.9; transform: scale(0.4); }
-    100% { opacity: 0; transform: scale(3.4); }
+    0% { opacity: 0.55; transform: scale(0.65); }
+    100% { opacity: 0; transform: scale(2.2); }
   }
 
   .zone-pip {
     fill: var(--zone-c);
-    opacity: 0;
-    transition: opacity 0.4s ease;
+    opacity: 0.32;
+    transition: opacity 0.3s ease;
   }
 
   .zone-pip.lit {
     opacity: 1;
-    animation: pip-pulse 2.8s ease-in-out 1.2s infinite;
+    filter: drop-shadow(0 0 6px var(--zone-c));
   }
 
-  @keyframes pip-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
-  }
-
-  /* ── the needle ────────────────────────────────────────────────── */
+  /* needle mechanics — preserved verbatim (geometry: center 100,104) */
   .needle {
     transform-box: view-box;
     transform-origin: 100px 104px;
   }
 
   .needle-line {
-    stroke: var(--needle-c, var(--proof));
+    stroke: var(--needle-c, var(--ink-dim));
     stroke-width: 2;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 4px var(--needle-c, var(--proof)));
+    filter: drop-shadow(0 0 5px var(--needle-c, transparent));
   }
 
   .needle-tip {
-    fill: var(--needle-c, var(--proof));
+    fill: var(--needle-c, var(--ink-dim));
+    filter: drop-shadow(0 0 5px var(--needle-c, transparent));
   }
 
   .needle.parked {
     transform: rotate(-90deg);
-    opacity: 0.35;
-    transition: transform 0.6s ease, opacity 0.4s ease;
   }
 
-  /* the sweep — side to side while the pipeline thinks */
+  .needle.parked .needle-line {
+    stroke: rgba(148, 182, 226, 0.42);
+    filter: none;
+  }
+
+  .needle.parked .needle-tip {
+    fill: rgba(148, 182, 226, 0.42);
+    filter: none;
+  }
+
   .needle.sweeping {
-    animation: radar-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1)
-      infinite alternate;
+    animation: radar-sweep 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  }
+
+  .needle.sweeping .needle-line {
+    stroke: var(--proof);
+    filter: drop-shadow(0 0 6px var(--proof-glow));
+  }
+
+  .needle.sweeping .needle-tip {
+    fill: var(--proof);
   }
 
   @keyframes radar-sweep {
@@ -623,12 +697,8 @@
     to { transform: rotate(76deg); }
   }
 
-  /* the settle — swing in from the sweep side, HESITATE over the
-     runner-up zone (hold length = trust grade, set inline), tiny
-     4° overshoot, then lock. The hesitation is the honest part. */
   .needle.settling {
-    animation: radar-settle var(--settle-ms, 1200ms)
-      cubic-bezier(0.33, 0.9, 0.35, 1) both;
+    animation: radar-settle var(--settle-ms, 1200ms) cubic-bezier(0.34, 1.4, 0.5, 1) forwards;
   }
 
   @keyframes radar-settle {
@@ -640,225 +710,317 @@
   }
 
   .needle-hub {
-    fill: var(--ink-dim);
-    stroke: var(--line-strong);
-    stroke-width: 1;
+    fill: #f1f5f9;
+    stroke: rgba(103, 232, 249, 0.6);
+    stroke-width: 1.2;
   }
 
-  /* ── the stations — chips under the dial ───────────────────────── */
+  /* ── anodized station selector keys ── */
   .dial-stations {
     display: flex;
-    justify-content: space-between;
-    margin-top: 4px;
-    padding: 0 2px;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid rgba(122, 160, 210, 0.1);
   }
 
   .station {
-    display: flex;
-    flex-direction: column;
+    display: inline-flex;
     align-items: center;
-    gap: 3px;
-    background: none;
-    border: none;
-    padding: 4px 6px;
+    gap: 7px;
+    font: inherit;
+    padding: 7px 12px;
+    border-radius: 999px;
     cursor: pointer;
-    transition: opacity 0.4s ease;
+    border: 1px solid color-mix(in srgb, var(--station-c) 36%, rgba(122, 160, 210, 0.16));
+    background: color-mix(in srgb, var(--station-c) 7%, rgba(4, 8, 14, 0.85));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color: var(--station-c);
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
+  }
+
+  .station.lit {
+    border-color: var(--station-c);
+    background: color-mix(in srgb, var(--station-c) 17%, rgba(4, 8, 14, 0.9));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 0 18px color-mix(in srgb, var(--station-c) 34%, transparent);
+  }
+
+  .station.dimmed {
+    opacity: 0.42;
+  }
+
+  .station.hovered,
+  .station:hover,
+  .station:focus-visible {
+    outline: none;
+    transform: translateY(-1.5px);
+    border-color: var(--station-c);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--station-c) 24%, transparent);
+  }
+
+  .station:active {
+    transform: translateY(1px) scale(0.985);
   }
 
   .station-glyph {
-    font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 13.5px;
     line-height: 1;
-    color: var(--station-c);
-    text-shadow: 0 0 10px var(--station-c);
-    opacity: 0.85;
+    filter: drop-shadow(0 0 5px currentColor);
   }
 
   .station-label {
     font-family: var(--font-mono);
     font-size: 8.5px;
-    letter-spacing: 0.14em;
-    color: var(--ink-faint);
-    white-space: nowrap;
-    transition: color 0.4s ease, text-shadow 0.4s ease;
+    font-weight: 700;
+    letter-spacing: 0.15em;
   }
 
-  .station.lit .station-label {
-    color: var(--station-c);
-    text-shadow: 0 0 8px var(--station-c);
-  }
-
-  .station.lit .station-glyph {
-    animation: station-breathe 2.6s ease-in-out infinite;
-  }
-
-  .station.dimmed {
-    opacity: 0.4;
-  }
-
-  .station.hovered {
-    opacity: 1;
-  }
-
-  .station.hovered .station-label {
-    color: var(--station-c);
-  }
-
-  /* the preview line — a hovered station's meaning, in its own ink */
-  .readout-simple.preview {
-    animation: preview-in 0.18s ease both;
-  }
-
-  @keyframes preview-in {
-    from { opacity: 0.2; }
-    to { opacity: 1; }
-  }
-
-  @keyframes station-breathe {
-    0%, 100% { opacity: 0.85; }
-    50% { opacity: 1; }
-  }
-
-  /* ── the readout row ─────────────────────────────────────────────── */
+  /* ── structured readout console ── */
   .readout {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
     gap: 10px;
-    min-height: 30px;
+    flex-wrap: wrap;
+    padding: 10px 13px;
+    border-radius: 13px;
+    background: rgba(3, 6, 11, 0.68);
+    border: 1px solid rgba(122, 160, 210, 0.13);
   }
 
   .readout-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.2em;
-    color: var(--chip-c, var(--ink-faint));
-    padding: 5px 12px;
-    border: 1px solid var(--chip-c, var(--line-strong));
+    letter-spacing: 0.16em;
+    padding: 6px 13px;
     border-radius: 999px;
-    text-shadow: 0 0 10px var(--chip-c, transparent);
-    background: color-mix(in srgb, var(--chip-c, transparent) 8%, transparent);
-    animation: chip-in 0.45s ease both;
+    color: var(--chip-c, #cbd5e1);
+    border: 1px solid color-mix(in srgb, var(--chip-c, rgba(122, 160, 210, 0.3)) 55%, transparent);
+    background: color-mix(in srgb, var(--chip-c, transparent) 11%, rgba(4, 8, 14, 0.85));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--chip-c, transparent) 22%, transparent);
+    animation: chip-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .idle-chip {
-    text-shadow: none;
+  .readout-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--chip-c, rgba(148, 182, 226, 0.5));
+    box-shadow: 0 0 8px var(--chip-c, transparent);
+  }
+
+  .readout-chip.idle-chip {
+    color: rgba(148, 182, 226, 0.62);
+    border-color: rgba(122, 160, 210, 0.2);
+    background: rgba(4, 8, 14, 0.7);
+    box-shadow: none;
+  }
+
+  .readout-chip.idle-chip::before {
+    box-shadow: none;
   }
 
   @keyframes chip-in {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .readout-simple {
-    font-family: var(--font-body);
-    font-size: 14px;
-    color: var(--ink);
-    letter-spacing: 0.01em;
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
   }
 
   .readout-sub {
-    font-family: var(--font-body);
-    font-size: 12.5px;
-    color: var(--ink-dim);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    color: #9aa9bc;
   }
 
-  /* ── the flags ───────────────────────────────────────────────────── */
+  .readout-simple {
+    font-size: 13px;
+    color: #cbd5e1;
+    line-height: 1.52;
+  }
+
+  .readout-simple.preview {
+    animation: preview-in 0.25s ease both;
+    font-weight: 600;
+  }
+
+  @keyframes preview-in {
+    from { opacity: 0; transform: translateX(-4px); }
+    to { opacity: 1; transform: none; }
+  }
+
   .flag {
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: 8px;
+    font-weight: 700;
     letter-spacing: 0.14em;
-    padding: 3px 8px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    color: var(--ink-dim);
+    padding: 4px 9px;
+    border-radius: 999px;
     cursor: help;
+    white-space: nowrap;
   }
 
   .abstain-flag {
-    border-color: rgba(74, 239, 247, 0.4);
-    color: var(--proof);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    background: rgba(245, 158, 11, 0.1);
   }
 
   .escalate-flag {
-    border-color: rgba(255, 176, 0, 0.45);
-    color: var(--amber);
-    animation: escalate-blink 2.4s ease-in-out infinite;
-  }
-
-  @keyframes escalate-blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.55; }
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.48);
+    background: rgba(239, 68, 68, 0.12);
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
   }
 
   .cache-flag {
-    border-color: rgba(74, 239, 247, 0.25);
-    color: var(--ink-dim);
+    color: #4ade80;
+    border: 1px solid rgba(34, 197, 94, 0.42);
+    background: rgba(34, 197, 94, 0.1);
   }
 
-  /* ── the legend button ───────────────────────────────────────────── */
-  .legend-btn {
-    margin-left: auto;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid var(--line-strong);
-    background: transparent;
-    color: var(--ink-dim);
+  .domain-line {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    color: rgba(148, 182, 226, 0.62);
+    margin-left: auto;
+  }
+
+  .legend-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(103, 232, 249, 0.28);
+    background: rgba(6, 11, 18, 0.85);
+    color: #93c5fd;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.25s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    flex: none;
   }
 
-  .legend-btn:hover {
-    color: var(--proof);
-    border-color: var(--proof);
-    box-shadow: 0 0 12px var(--proof-glow);
+  .legend-btn:hover,
+  .legend-btn:focus-visible {
+    outline: none;
+    color: #67e8f9;
+    border-color: #00e5ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.26);
   }
 
-  /* ── the rail reasons ────────────────────────────────────────────── */
+  /* ── reasons & explanation ── */
   .rail-reasons {
-    margin: 12px 0 0;
-    padding: 10px 0 0 18px;
-    border-top: 1px solid var(--line-plain);
+    margin: 0;
+    padding: 0 0 0 18px;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
   .rail-reasons li {
-    font-family: var(--font-body);
     font-size: 12.5px;
-    line-height: 1.5;
-    color: var(--ink-dim);
-    list-style: none;
-    position: relative;
+    line-height: 1.56;
+    color: #b4c2d4;
   }
 
-  .rail-reasons li::before {
-    content: "—";
-    position: absolute;
-    left: -18px;
-    color: var(--ink-faint);
-  }
-
-  /* ── the domain context line ─────────────────────────────────────── */
-  .domain-line {
-    margin-left: auto;
+  .reasons-toggle {
+    align-self: flex-start;
+    font: inherit;
     font-family: var(--font-mono);
     font-size: 8.5px;
-    letter-spacing: 0.2em;
-    color: var(--ink-faint);
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: #67e8f9;
+    background: rgba(6, 11, 18, 0.72);
+    border: 1px solid rgba(103, 232, 249, 0.24);
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 5px 10px;
+    transition: border-color 0.2s ease, color 0.2s ease;
   }
 
-  /* When the legend button is present it owns the right edge. */
-  .domain-line:last-child {
-    margin-left: auto;
+  .reasons-toggle:hover,
+  .reasons-toggle:focus-visible {
+    outline: none;
+    color: #a5f3fc;
+    border-color: #00e5ff;
   }
 
-  /* ── screen-reader only ──────────────────────────────────────────── */
+  .verdict-explanation {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #e2e8f0;
+    padding: 12px 15px;
+    border: 1px solid rgba(103, 232, 249, 0.18);
+    border-left: 2.5px solid #00e5ff;
+    background: rgba(0, 229, 255, 0.06);
+    border-radius: 0 12px 12px 0;
+  }
+
+  /* ── calibrated grade ladder capsules ── */
+  .ladder-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 14px;
+    border-top: 1px solid rgba(122, 160, 210, 0.12);
+  }
+
+  .ladder {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: rgba(3, 6, 11, 0.72);
+    border: 1px solid rgba(122, 160, 210, 0.14);
+  }
+
+  .ladder-key {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(148, 182, 226, 0.62);
+  }
+
+  .ladder-track {
+    display: flex;
+    gap: 3px;
+  }
+
+  .notch {
+    width: 14px;
+    height: 5px;
+    border-radius: 2px;
+    background: rgba(122, 160, 210, 0.16);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .notch.filled {
+    background: var(--nc);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--nc) 55%, transparent);
+  }
+
+  .ladder-val {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.12em;
+  }
+
   .sr-only {
     position: absolute;
     width: 1px;
@@ -866,324 +1028,46 @@
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
   }
 
-  /* ── the verdict explanation paragraph ───────────────────────────── */
-  .verdict-explanation {
-    margin: 12px 0 0;
-    padding: 11px 14px;
-    border-left: 2px solid var(--line-strong);
-    font-family: var(--font-body);
-    font-size: 13px;
-    line-height: 1.65;
-    color: var(--ink-dim);
-  }
-
-  /* ── focus visibility — keyboard users get the proof ring ────────── */
-  .legend-btn:focus-visible,
-  .reasons-toggle:focus-visible {
-    outline: 2px solid var(--proof);
-    outline-offset: 2px;
-    border-radius: 6px;
-  }
-
-  /* ── forced colors (Windows high contrast): tokens step aside ────── */
-  @media (forced-colors: active) {
-    .readout-chip,
-    .station-glyph,
-    .ladder-val {
-      text-shadow: none;
-      box-shadow: none;
-    }
-
-    .needle-line {
-      stroke: CanvasText;
-      filter: none;
-    }
-
-    .needle-tip {
-      fill: CanvasText;
-    }
-
-    .rim-tick,
-    .rim-tick.major,
-    .dial-rim {
-      stroke: CanvasText;
-    }
-  }
-
-  /* ── reasons toggle ──────────────────────────────────────────────── */
-  .reasons-toggle {
-    margin-top: 8px;
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    color: var(--proof);
-    background: transparent;
-    border: none;
-    padding: 4px 0;
-    cursor: pointer;
-    border-bottom: 1px dashed rgba(74, 239, 247, 0.4);
-    transition: color 0.2s ease;
-  }
-
-  .reasons-toggle:hover {
-    color: var(--ink);
-  }
-
-  /* ── compact mode: history rows + share previews ─────────────────── */
-  .vstrip.compact {
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-
-  .vstrip.compact .dial {
-    margin-bottom: 8px;
-  }
-
-  .vstrip.compact .dial-stations {
-    display: none;
-  }
-
-  .vstrip.compact .readout {
-    min-height: 24px;
-    gap: 8px;
-  }
-
-  .vstrip.compact .readout-chip {
-    font-size: 10px;
-    padding: 3px 9px;
-  }
-
-  .vstrip.compact .readout-simple,
-  .vstrip.compact .readout-sub {
-    font-size: 11.5px;
-  }
-
-  .vstrip.compact .flag {
-    display: none;
-  }
-
-  /* ── the grade ladder — three mini-gauges ────────────────────────── */
-  .ladder-row {
-    display: flex;
-    gap: 18px;
-    flex-wrap: wrap;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line-plain);
-  }
-
-  .ladder {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .ladder-key {
-    font-family: var(--font-mono);
-    font-size: 8px;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    color: var(--ink-faint);
-  }
-
-  .ladder-track {
-    display: flex;
-    gap: 3px;
-    align-items: flex-end;
-    height: 14px;
-  }
-
-  /* The notches rise left to right like a signal meter, but the fill
-     is discrete — three honest steps, never a smooth lie. */
-  .notch {
-    width: 5px;
-    border-radius: 1.5px;
-    background: var(--line);
-    transition: background 0.4s ease, box-shadow 0.4s ease;
-  }
-
-  .notch:nth-child(1) { height: 5px; }
-  .notch:nth-child(2) { height: 9px; }
-  .notch:nth-child(3) { height: 13px; }
-
-  .notch.filled {
-    background: var(--nc);
-    box-shadow: 0 0 6px var(--nc);
-  }
-
-  .ladder-val {
-    font-family: var(--font-mono);
-    font-size: 8.5px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-  }
-
-  /* ── the overturned banner ───────────────────────────────────────── */
+  /* ── overturned banner ── */
   .overturned-banner {
-    margin-top: 12px;
-    padding: 10px 14px;
-    border: 1px solid rgba(255, 77, 94, 0.45);
-    border-radius: 10px;
-    background: var(--alert-dim);
-    color: var(--alert);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
-    line-height: 1.5;
-    animation: overturn-in 0.5s ease both;
+    line-height: 1.55;
+    color: #fca5a5;
+    padding: 12px 15px;
+    border: 1px solid rgba(239, 68, 68, 0.44);
+    border-left: 3px solid #ef4444;
+    border-radius: 12px;
+    background: rgba(239, 68, 68, 0.1);
+    animation: overturn-in 0.35s ease both;
   }
 
   @keyframes overturn-in {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
   }
 
-  /* ── print: the dial becomes a plain instrument reading ──────────── */
-  @media print {
-    .vstrip {
-      border: 1px solid #888;
-      background: none;
-      box-shadow: none;
-    }
-
-    .needle {
-      animation: none;
-    }
-
-    .needle-line {
-      filter: none;
-    }
-
-    .zone-echo {
-      display: none;
-    }
-
-    .legend-btn {
-      display: none;
-    }
-  }
-
-  /* ── wide desktop: the ladder tucks right, reasons widen ─────────── */
-  @media (min-width: 1100px) {
-    .vstrip {
-      padding: 22px 24px 16px;
-    }
-
-    .ladder-row {
-      justify-content: flex-start;
-      gap: 32px;
-    }
-  }
-  /* ── mobile: tighter dial, condensed station labels ──────────────── */
+  /* ── mobile ── */
   @media (max-width: 640px) {
-    .vstrip {
-      padding: 14px 12px 12px;
-      border-radius: 14px;
-    }
-
-    .vstrip.compact {
-      padding: 8px 10px;
-    }
-
-    .dial-svg {
-      width: min(260px, 100%);
-    }
-
-    .station-label {
-      font-size: 7.5px;
-      letter-spacing: 0.08em;
-    }
-
-    .readout {
-      gap: 8px;
-    }
-
-    .readout-chip {
-      font-size: 11px;
-      padding: 4px 10px;
-    }
-
-    .readout-simple {
-      font-size: 13px;
-      flex-basis: 100%;
-    }
-
-    .domain-line {
-      flex-basis: 100%;
-      margin-left: 0;
-      margin-top: 2px;
-    }
-
-    .legend-btn {
-      width: 26px;
-      height: 26px;
-    }
-
-    .ladder-row {
-      gap: 12px;
-    }
-
-    .ladder-key {
-      font-size: 7px;
-    }
-
-    .verdict-explanation {
-      font-size: 12.5px;
-      padding: 9px 12px;
-    }
-
-    .rail-reasons li {
-      font-size: 12px;
-    }
+    .vstrip { padding: 15px; border-radius: 18px; }
+    .dial-svg { max-width: 280px; }
+    .station-label { display: none; }
+    .station { padding: 8px 10px; }
+    .domain-line { margin-left: 0; }
+    .ladder-row { gap: 8px; }
   }
 
-  /* ── narrowest phones: thin the tick field, keep the instrument ──── */
-  @media (max-width: 380px) {
-    .rim-tick:not(.major) {
-      display: none;
-    }
-
-    .readout-chip {
-      letter-spacing: 0.14em;
-    }
-  }
-
-  /* ── reduced motion: the instrument goes still, stays readable ──────
-     The needle JUMPS to its zone (no sweep, no hesitation theater),
-     the echo never fires, the zones stop chasing. The verdict itself
-     never hides — only the physics does. */
+  /* ── reduced motion: the needle jumps to its zone, no sweep theater ── */
   @media (prefers-reduced-motion: reduce) {
-    .needle {
-      animation: none;
-    }
-
-    .needle.settling {
-      transform: rotate(var(--to));
-    }
-
-    .needle.sweeping {
-      animation: none;
-      opacity: 0.5;
-    }
-
-    .zone-arc,
-    .zone-echo,
-    .zone-pip,
-    .station.lit .station-glyph,
-    .escalate-flag {
-      animation: none;
-    }
-
-    .zone-pip.lit {
-      opacity: 1;
-    }
+    .needle, .needle.sweeping, .needle.settling { animation: none; transform: rotate(var(--to, -90deg)); }
+    .zone-arc, .zone-echo, .zone-pip, .readout-chip, .readout-simple.preview, .overturned-banner { animation: none; }
+    .zone-echo { opacity: 0; }
   }
 </style>
