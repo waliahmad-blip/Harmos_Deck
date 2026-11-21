@@ -44,7 +44,18 @@ Only an operator holding containment_override can re-arm, through the existing r
 6. Re-arm without containment_override is refused.
 7. A wall-clock jump does not change the outcome.
 
-## Open, to resolve before the build
+## Resolved (2026-11-21)
 
-- Source of the enclave pulse-signing key. Pinning it correctly depends on how the sentinel signs pulses today.
-- The alarm channel. Alarm only means the alarm must reach someone. Choose the destination.
+- **Enclave pulse key.** Pulses are signed with the fleet key from
+  HARMOS_PQC_PRIVATE_KEY (src/harmos/services/sentinel_service.py, _sign_artefact).
+  The watchdog holds NO seed. It is configured with the fleet PUBLIC key only,
+  pinned out of band in its own config, and verifies pulses with it.
+  Limit, stated: the fleet key is also the Genesis-class signer. Compromising it
+  forges pulses as well as everything else. The root key ceremony is the fix.
+
+- **Alarm definition (alarm only).** A trip does three things and nothing more:
+  (1) writes a containment record signed by the watchdog key, (2) emits one
+  structured log line at ERROR with event name dms.watchdog_tripped,
+  (3) increments the Prometheus counter harmos_dms_watchdog_trips_total.
+  Paging, email or any outbound notification is a later wave, not part of this one.
+
