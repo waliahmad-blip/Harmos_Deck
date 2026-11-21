@@ -1,0 +1,36 @@
+[Unit]
+Description=Harmos dead man's switch pulse sender (feeds the watchdog; design: docs/design/DMS_WATCHDOG_DESIGN.md)
+After=local-fs.target harmos-dms-watchdog.service
+Wants=harmos-dms-watchdog.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=harmos-dms-sender
+Group=harmos-dms-sender
+WorkingDirectory=/data/Omen/AI_Projects/Harmos AI/harmos-backend
+EnvironmentFile=/etc/harmos/dms-sender.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart="/data/Omen/AI_Projects/Harmos AI/harmos-backend/.venv/bin/python" -m harmos.services.dms_pulse_sender
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+KillSignal=SIGTERM
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
