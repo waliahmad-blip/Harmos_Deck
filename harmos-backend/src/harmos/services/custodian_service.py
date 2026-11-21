@@ -987,8 +987,15 @@ async def request_withdrawal(
             )
     if to_minor(wallet.balance) - to_minor(wallet.held) < amt:
         raise ValueError("Insufficient available balance")
+    withdrawal_id = _id("WDR")
+    # Reserve at request time. Without this, every pending request was checked
+    # against the same unreserved balance, so one balance could back many
+    # claims. The reservation is a ledger entry with no balance effect.
+    wallet.held = float(from_minor(to_minor(wallet.held) + amt))
+    await _ledger(db, wallet, "WD_RESERVE", amount, withdrawal_id,
+                  f"Withdrawal reserved → {destination}")
     req = WithdrawalRequest(
-        withdrawal_id=_id("WDR"), wallet_id=wallet.wallet_id, tenant_id=wallet.tenant_id,
+        withdrawal_id=withdrawal_id, wallet_id=wallet.wallet_id, tenant_id=wallet.tenant_id,
         amount=amount, destination=destination, reason=reason[:256],
         status="PENDING_COSIGN", requested_by=requested_by, requested_at=_now(),
     )
@@ -1003,14 +1010,34 @@ async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: With
     # Caller holds the wallet lock (request_withdrawal / approve_withdrawal).
     amt = to_minor(req.amount)
     bal = to_minor(wallet.balance)
+    held = to_minor(wallet.held)
+    if held < amt:
+        raise CustodyArithmeticError(
+            "withdrawal has no reservation to consume — accounting drift, refusing")
     if bal < amt:
-        raise CustodyArithmeticError("withdrawal underflows balance — refusing")
+        raise CustodyArithmeticError(
+            "balance below reserved withdrawal — accounting drift, refusing")
+    wallet.held = float(from_minor(held - amt))
+    await _ledger(db, wallet, "WD_RELEASE", req.amount, req.withdrawal_id,
+                  "Reservation consumed by execution")
     wallet.balance = float(from_minor(bal - amt))
     req.status = "EXECUTED"
     req.executed_at = _now()
     await _ledger(db, wallet, "WITHDRAW", req.amount, req.withdrawal_id,
                   f"Withdrawal → {req.destination}")
     await db.flush()
+
+
+async def _release_reservation(db: AsyncSession, wallet: CustodyWallet,
+                               req: WithdrawalRequest, note: str) -> None:
+    """Return a withdrawal's reserved amount to available. Caller holds the lock."""
+    amt = to_minor(req.amount)
+    held = to_minor(wallet.held)
+    if held < amt:
+        raise CustodyArithmeticError(
+            "reservation underflows held — accounting drift, refusing")
+    wallet.held = float(from_minor(held - amt))
+    await _ledger(db, wallet, "WD_RELEASE", req.amount, req.withdrawal_id, note)
 
 
 WITHDRAWAL_COSIGN_CONTEXT: Final[bytes] = b"HARMOS-SIG-V2:custody:withdrawal_cosign"
@@ -1050,10 +1077,17 @@ async def approve_withdrawal(
         raise ValueError("cosign signature does not verify under the registered key")
     wallet = (await lock_wallets(db, [req.wallet_id]))[req.wallet_id]
     _require_active(wallet)
-    if to_minor(wallet.balance) - to_minor(wallet.held) < to_minor(req.amount):
-        req.status = "REJECTED"
-        await db.flush()
-        raise ValueError("Insufficient available balance at cosign time")
+    # The reservation is already inside held, so balance - held cannot be used
+    # here: it would count this withdrawal's own reservation against itself.
+    # Instead, the invariant that the reservation guarantees is checked. A
+    # violation means accounting drift, so execution is refused loudly and the
+    # request status is left unchanged for investigation.
+    if to_minor(wallet.held) < to_minor(req.amount):
+        raise CustodyArithmeticError(
+            "withdrawal reservation missing at cosign — accounting drift, refusing")
+    if to_minor(wallet.balance) < to_minor(req.amount):
+        raise CustodyArithmeticError(
+            "balance below reserved withdrawal at cosign — accounting drift, refusing")
     req.cosigned_by = cosigned_by
     req.cosigned_at = _now()
     req.cosign_signature_hex = signature_hex
@@ -1067,6 +1101,8 @@ async def approve_withdrawal(
 async def cancel_withdrawal(db: AsyncSession, req: WithdrawalRequest, *, actor: str) -> WithdrawalRequest:
     if req.status not in ("PENDING_COSIGN",):
         raise ValueError(f"Withdrawal {req.withdrawal_id} is {req.status} — cannot cancel")
+    wallet = (await lock_wallets(db, [req.wallet_id]))[req.wallet_id]
+    await _release_reservation(db, wallet, req, f"Withdrawal cancelled by {actor}")
     req.status = "CANCELLED"
     await db.flush()
     return req
