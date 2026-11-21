@@ -1023,7 +1023,7 @@ export const REFERENCE: ModuleRef[] = [
     name: "HERALD",
     route: "/herald",
     thesis:
-      "The voice of the platform. Verdicts, settlements, order events and breaker trips publish here and fan out to every matching subscription with a tracked, retryable delivery ledger. Webhook egress is simulated in Phase 3 — the delivery record shape is final.",
+      "The voice of the platform. Verdicts, settlements, order events and breaker trips publish here and fan out to every matching subscription with a tracked, retryable delivery ledger.",
     panels: [
       { num: "01", title: "DISPATCH WEB", what: "The broadcast mesh drawn as a web: every active subscription a spoke.", see: "Spokes radiate from the hub; when a broadcast flies, the dispatch animation (hd-fly) traces it along the spokes to each subscriber.", act: "Watch a broadcast fan out; spoke count reads in the title.", src: "Live subscription state · SIM" },
       { num: "02", title: "BROADCAST SCHEDULER", what: "Compose and schedule broadcasts.", see: "Scheduled broadcasts list with their run times; run-scheduled executes what's due.", act: "Create a broadcast, schedule one, cancel or republish.", src: "POST /broadcasts · /broadcasts/schedule · /run-scheduled · /:id/cancel · /:id/republish" },
