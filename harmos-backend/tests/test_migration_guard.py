@@ -13,6 +13,7 @@ from harmos.lib.migration_guard import (
     assert_no_destructive,
     assert_not_live,
     destructive_revisions,
+    postgres_database,
     sqlite_file,
 )
 
@@ -33,9 +34,30 @@ def test_live_database_allowed_with_both_confirmations():
     assert_not_live(url, LIVE, {LIVE_OVERRIDE_ENV: "1", LIVE_CONFIRM_ENV: LIVE.name}) is None
 
 
-def test_other_databases_are_never_refused(tmp_path):
+def test_scratch_sqlite_is_never_refused(tmp_path):
     assert_not_live(f"sqlite:///{tmp_path / 'scratch.db'}", LIVE, {}) is None
-    assert_not_live("postgresql://u:p@h/db", LIVE, {}) is None
+
+
+def test_postgres_is_always_live_and_needs_both_confirmations():
+    url = "postgresql://u:p@h/neondb"
+    with pytest.raises(MigrationGuardError):
+        assert_not_live(url, LIVE, {})
+    with pytest.raises(MigrationGuardError):
+        assert_not_live(url, LIVE, {LIVE_OVERRIDE_ENV: "1", LIVE_CONFIRM_ENV: "wrong"})
+    assert assert_not_live(
+        url, LIVE, {LIVE_OVERRIDE_ENV: "1", LIVE_CONFIRM_ENV: "neondb"}) is None
+
+
+def test_postgres_database_name_is_parsed_from_every_driver_form():
+    for url in (
+        "postgresql://u:p@h/neondb",
+        "postgresql://u:p@h/neondb?sslmode=require",
+        "postgresql+asyncpg://u:p@h/neondb?ssl=require",
+        "postgresql+psycopg://u:p@h/neondb",
+    ):
+        assert postgres_database(url) == "neondb"
+    assert postgres_database("sqlite:///x.db") is None
+    assert postgres_database("postgresql://u:p@h") is None
 
 
 def test_sqlite_file_resolves_absolute_paths(tmp_path):

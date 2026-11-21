@@ -24,6 +24,7 @@ LIVE_CONFIRM_ENV = "HARMOS_LIVE_DB_CONFIRM"
 DESTRUCTIVE_OVERRIDE_ENV = "HARMOS_ALLOW_DESTRUCTIVE"
 
 _SQLITE_PREFIX = "sqlite:///"
+_POSTGRES_PREFIXES = ("postgresql://", "postgresql+asyncpg://", "postgresql+psycopg://")
 _DESTRUCTIVE_CALL = re.compile(r"\.(drop_column|drop_table)\(")
 
 
@@ -38,19 +39,56 @@ def sqlite_file(url: str) -> Path | None:
     return Path(url[len(_SQLITE_PREFIX):]).resolve()
 
 
+def postgres_database(url: str) -> str | None:
+    """The database name behind a PostgreSQL URL, or None for any other URL.
+
+    Every PostgreSQL target is treated as live: a hosted database has no local
+    file to compare against, so there is no safe way to tell a scratch instance
+    from the one the gateway serves. The operator names the database explicitly.
+    """
+    if not url.startswith(_POSTGRES_PREFIXES):
+        return None
+    without_query = url.split("?", 1)[0]
+    scheme_sep = without_query.find("://")
+    if scheme_sep == -1:
+        return None
+    # Everything after "://" is netloc, then optionally "/<database>". Splitting
+    # on the LAST slash would treat the netloc itself as the database name when
+    # no path is present, so the first slash after the scheme is the boundary.
+    remainder = without_query[scheme_sep + 3:]
+    if "/" not in remainder:
+        return None
+    name = remainder.split("/", 1)[1]
+    if not name:
+        return None
+    return name
+
+
 def assert_not_live(url: str, live_path: Path, environ: Mapping[str, str]) -> None:
-    """Refuse a run against the live database unless both confirmations are present."""
+    """Refuse a run against the live database unless both confirmations are present.
+
+    SQLite: the target must be the live file, confirmed by file name.
+    PostgreSQL: every target is live, confirmed by database name.
+    """
     target = sqlite_file(url)
-    if target is None or target != live_path.resolve():
-        return
+    if target is not None:
+        if target != live_path.resolve():
+            return
+        expected = live_path.name
+        label = "live file name"
+    else:
+        expected = postgres_database(url)
+        if expected is None:
+            return
+        label = "live database name"
     if environ.get(LIVE_OVERRIDE_ENV) != "1":
         raise MigrationGuardError(
             f"refusing to migrate the live database; set {LIVE_OVERRIDE_ENV}=1 and "
-            f"{LIVE_CONFIRM_ENV}={live_path.name}"
+            f"{LIVE_CONFIRM_ENV}={expected}"
         )
-    if environ.get(LIVE_CONFIRM_ENV) != live_path.name:
+    if environ.get(LIVE_CONFIRM_ENV) != expected:
         raise MigrationGuardError(
-            f"{LIVE_CONFIRM_ENV} must equal the live file name, {live_path.name}"
+            f"{LIVE_CONFIRM_ENV} must equal the {label}, {expected}"
         )
 
 

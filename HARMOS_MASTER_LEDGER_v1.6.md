@@ -5024,8 +5024,9 @@ X2. STAGE 7c COMMITTED (three waves, branch main):
 X3. BAZAR SIGNER PROVISIONED. key_id 3466a3e8852cf6a2, key_class DEV,
     realm_scope '*', sequence 1, 365 days. Delegation signed by the Genesis root
     d1e2272c3a427324... and re-verified against that pinned root. Seed exported
-    to pqc.env single-quoted (18 keys now). Deal mutations are no longer
-    fail-closed at the signer layer.
+    to pqc.env single-quoted. Deal mutations are no longer fail-closed at the
+    signer layer. pqc.env held 16 keys at that point; it holds 20 after the
+    Neon and Alchemy slots were added later in the same session (X9).
 
 X4. GATES AT THIS RECORD. Gate battery 140 passed, 1 skipped. Import boundary
     OK: 198 files scanned, 3 allowlisted, self-check passed. Gateway healthz 200.
@@ -5068,3 +5069,33 @@ X8. CLEARED, NO ACTION. chronicle BTC double-SHA256 / EVM keccak / Solana PDA
     PROTOCOL_MANDATED). SigV4, Stripe HMAC, webhook HMAC, TOTP SHA-1, JWT HS256
     are protocol-mandated or internal-auth. AESGCM/HKDF/mlkem/mldsa imports are
     correct. ask.py receipt chain is already SHA-512; only its docstring lied.
+
+X9. DATABASE TARGET — NEON POSTGRES (2026-11-19, founder-directed).
+    Neon project ep-dry-cherry-az5lwc68, region ap-southeast-1 (Singapore),
+    PostgreSQL 18.7, database neondb, 0 public tables at first contact.
+    Connected through the pooler with asyncpg (statement_cache_size=0).
+    Credentials live in pqc.env only (mode 0600, outside git); .env is in git
+    history and must never carry them. pqc.env now holds 20 keys.
+    SOVEREIGNTY: Neon is storage, not an evidence boundary. No post-quantum
+    claim extends to it. Anchors remain the evidence layer. The Singapore
+    region is a founder decision and is recorded here as such.
+    OPEN: psycopg is not installed, so Alembic's sync path cannot run; the
+    dependency change needs founder approval. USE_SQLITE is still true in .env,
+    so DATABASE_URL is ignored until overridden in pqc.env. alembic.ini still
+    carries the stale localhost URL.
+
+X10. MIGRATION GUARD NOW COVERS POSTGRES. assert_not_live() previously returned
+    early for every non-sqlite URL, so a hosted database was completely
+    unguarded. Every PostgreSQL target is now treated as live and requires
+    HARMOS_ALLOW_LIVE_DB=1 plus HARMOS_LIVE_DB_CONFIRM=<database name>.
+    postgres_database() parses the name from every driver form. The old test
+    that asserted Postgres is never refused was replaced by two tests that
+    prove the refusal fires and that the name parses. Suite: 1994 passed,
+    2 skipped. ruff clean. assert_no_destructive remains wired in env.py.
+
+X11. SECRETS EXPOSED IN A CHAT TRANSCRIPT (2026-11-19). The Alchemy key, the
+    Neon role password, the Stripe test secret key and the R2 account id were
+    pasted into a session transcript. All four are treated as burned and are
+    owed rotation. The Alchemy key is additionally truncated (26 chars, real
+    keys are 32) and does not authenticate. R2 has no access key pair and
+    Stripe has no webhook signing secret, so neither can be wired yet.
