@@ -102,7 +102,7 @@
   // ── CARD OPEN — the whole card is the launch surface ───────────────
   // Modules with a dedicated page navigate there; rail-only surfaces
   // (CORE / REALM / CHRONICLE) open the FocusOverlay deep view instead.
-  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora", "bazar"]);
+  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
   const hasPage = $derived(ROUTE_SET.has(mod.id));
 
   function openModule(): void {

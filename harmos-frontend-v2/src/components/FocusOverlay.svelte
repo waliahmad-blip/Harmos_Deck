@@ -29,7 +29,7 @@
   import { cockpit, focusModule, MODULE_MAP } from "../lib/cockpit.svelte";
   import { go } from "../lib/router.svelte";
 
-  const FULL_SCREEN = new Set(["genesis","oracle","citadel","sentinel","verdict","custodian","stamp","synod","conduit","herald","agora","bazar"]);
+  const FULL_SCREEN = new Set(["genesis","oracle","citadel","sentinel","verdict","custodian","stamp","synod","conduit","herald","agora"]);
   import { gateway } from "../lib/api";
   import { MOCK_STATS } from "../lib/mock";
   import { liveStats } from "../lib/moduleStats.svelte";
