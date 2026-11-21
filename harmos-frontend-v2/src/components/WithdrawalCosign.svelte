@@ -271,4 +271,20 @@
   .wc-warn { color: var(--amber); font-size: 9px; }
   @media (max-width: 560px) { .wc-trow { grid-template-columns: 1fr; } .wc-card { padding: 16px; } }
   @media (prefers-reduced-motion: reduce) { .wc-card, .wc-btn, .wc-select, .wc-sig { transition: none; } }
+  /* Milled-Obsidian Cosign Micro-Detailing */
+.wc-card {
+    border-radius: 20px;
+    border: 1px solid rgba(103, 232, 249, 0.3);
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) 10px 10px / 9px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) 10px 10px / 1.5px 9px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) calc(100% - 10px) 10px / 9px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) calc(100% - 10px) 10px / 1.5px 9px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) 10px calc(100% - 10px) / 9px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) 10px calc(100% - 10px) / 1.5px 9px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) calc(100% - 10px) calc(100% - 10px) / 9px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.6), rgba(103, 232, 249, 0.6)) calc(100% - 10px) calc(100% - 10px) / 1.5px 9px no-repeat,
+      linear-gradient(168deg, rgba(13, 21, 34, 0.96), rgba(4, 8, 14, 0.99));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 28px 80px rgba(0, 0, 0, 0.72);
+  }
 </style>
