@@ -173,6 +173,8 @@
       case "/bazar":    return "bazar";
       case "/codex":    return "codex";
       case "/trees":    return "trees";
+      case "/waitlist": return "waitlist";
+      case "/profile":  return "profile";
       default:          return "landing";
     }
   });
@@ -238,6 +240,16 @@
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
     <DeckDock />
+{:else if page === "waitlist"}
+  <!-- PUBLIC — early-access clearance: no gate, no boot wall -->
+  {#await screen("waitlist")}
+    <div class="route-loading mono" aria-busy="true">Loading…</div>
+  {:then mod}
+    <mod.default />
+  {:catch err}
+    <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+  {/await}
+  <DeckDock />
   {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
@@ -280,7 +292,7 @@
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify" && page !== "forge" && gate.phase !== "splash"}
+  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" && gate.phase !== "splash"}
     <div class="fixed bottom-28 right-6 z-[9998]">
       <AudioToggle />
     </div>
@@ -290,7 +302,7 @@
 <BackendSyncBanner />
 
 <svelte:head>
-  <title>{page === "forge" ? "HARMOS — The Proof Forge" : page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : "HARMOS Q-Deck"}</title>
+  <title>{page === "forge" ? "HARMOS — The Proof Forge" : page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : page === "waitlist" ? "HARMOS — Early Access" : page === "profile" ? "HARMOS — Operator Access" : "HARMOS Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
