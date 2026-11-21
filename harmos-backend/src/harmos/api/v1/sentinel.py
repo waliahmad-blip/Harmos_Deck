@@ -11,6 +11,7 @@ Chapter 8: Autonomous Sentinel Anomaly Defense, Memory Watchdog & DEFCON Contain
 from __future__ import annotations
 
 import hashlib
+import hmac
 import logging
 import os
 import secrets
@@ -20,6 +21,8 @@ from typing import Any, Dict, List, Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel, Field
 
+from harmos.config import settings
+from harmos.core.security import check_permission
 from harmos.deps import get_current_tenant
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.schemas.sentinel import (
@@ -170,7 +173,7 @@ class StakingPoolSummaryResponse(BaseModel):
 
 
 class DMSConfigureRequest(BaseModel):
-    timeout_seconds: float = Field(..., ge=0.05, le=3600.0, description="New silence timeout window")
+    timeout_seconds: float = Field(..., ge=10.0, le=3600.0, description="New silence timeout window (10s floor: shorter windows trip on normal jitter)")
     authorized_by: str = Field(..., description="Operator identity or multi-sig co-signer")
     authorization_token: str = Field(..., description="Cryptographic authorization token")
 
@@ -309,6 +312,7 @@ async def sentinel_heartbeat(
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """Emits signed post-quantum liveliness pulse binding TPM PCR-10 and working set memory."""
+    _require_containment_override(tenant)
     fee = fee_engine.check_and_consume(tenant.get("tenant_id", "anonymous"), "sentinel_pulse", tenant.get("plan", "free"))
     if not fee.allowed:
         raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=fee.message)
@@ -693,6 +697,39 @@ async def simulate_anomaly_injection(
     )
 
 
+def _require_containment_override(tenant: dict) -> None:
+    """Dead man's switch controls are containment controls. Only roles that hold
+    containment_override may touch them. Any other logged-in tenant is refused."""
+    role = str(tenant.get("role", ""))
+    if not role or not check_permission(role, "containment_override"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="containment_override permission required for dead man's switch controls.",
+        )
+
+
+def _require_dms_config_token(token: str) -> None:
+    """Verify the reconfiguration token against the configured secret.
+
+    Both sides are hashed to fixed-length digests before a constant-time
+    comparison, so neither the length nor the content of the secret leaks
+    through timing. An unset secret refuses everything: a missing secret must
+    never mean an open door."""
+    secret = settings.HARMOS_DMS_CONFIG_SECRET
+    if not secret:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="DMS reconfiguration is disabled: HARMOS_DMS_CONFIG_SECRET is not set.",
+        )
+    presented = hashlib.sha512(token.encode("utf-8")).digest()
+    expected = hashlib.sha512(secret.encode("utf-8")).digest()
+    if not hmac.compare_digest(presented, expected):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid DMS reconfiguration authorization token.",
+        )
+
+
 @router.get("/sentinel/dead-mans-switch")
 async def query_dead_mans_switch(
     tenant: dict = Depends(get_current_tenant),
@@ -709,6 +746,7 @@ async def ping_dead_mans_switch(
     """
     Pets the hardware Dead Man's Switch by emitting a pulse to prevent automated panic trip.
     """
+    _require_containment_override(tenant)
     pulse = sentinel_pipeline.emit_heartbeat()
     dms = sentinel_pipeline.dead_mans_switch
     tripped, status_data = dms.evaluate_switch()
@@ -723,19 +761,36 @@ async def ping_dead_mans_switch(
     }
 
 
+@router.post("/sentinel/dead-mans-switch/rearm")
+async def rearm_dead_mans_switch(
+    tenant: dict = Depends(get_current_tenant),
+) -> Dict[str, Any]:
+    """Clear a tripped latch. The only way out of a trip, because a pulse no
+    longer clears it. Requires containment_override and is recorded."""
+    _require_containment_override(tenant)
+    dms = sentinel_pipeline.dead_mans_switch
+    was_tripped = dms.tripped
+    dms.arm()
+    _record_containment_action(
+        action_type="DMS_REARMED",
+        triggered_by=str(tenant.get("tenant_id", "unknown")),
+        reason=f"latch cleared (was_tripped={was_tripped})",
+        defcon="DEFCON_5_NORMAL",
+    )
+    return {"success": True, "armed": dms.armed, "tripped": dms.tripped}
+
+
 @router.post("/sentinel/dead-mans-switch/configure")
 async def configure_dead_mans_switch(
     body: DMSConfigureRequest,
     tenant: dict = Depends(get_current_tenant),
 ) -> Dict[str, Any]:
     """
-    Reconfigures Dead Man's Switch silence timeout with multi-sig cryptographic authorization.
+    Reconfigures the Dead Man's Switch silence timeout. Requires containment_override
+    AND a token that matches HARMOS_DMS_CONFIG_SECRET in constant time.
     """
-    if not body.authorization_token.startswith("tok_dms_") and len(body.authorization_token) < 8:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Invalid DMS reconfiguration authorization token.",
-        )
+    _require_containment_override(tenant)
+    _require_dms_config_token(body.authorization_token)
 
     old_timeout = sentinel_pipeline.dead_mans_switch.timeout_seconds
     sentinel_pipeline.dead_mans_switch.timeout_seconds = body.timeout_seconds

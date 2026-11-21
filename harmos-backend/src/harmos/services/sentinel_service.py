@@ -3046,11 +3046,10 @@ class HarmosSentinelPipeline:
 
     def emit_heartbeat(self, custom_pcr: str | None = None) -> dict[str, Any]:
         """Mint the next signed pulse; the DMS timer reads its timestamp."""
-        pulse = self.pulse_monitor.emit_pulse(custom_pcr_measurement=custom_pcr).to_dict()
-        # A fresh pulse is proof of life: clear the latch so the switch can heal.
-        if self.dead_mans_switch.tripped:
-            self.dead_mans_switch.arm()
-        return pulse
+        # A pulse minted by this server proves only that the server ran. It is
+        # NOT proof that the enclave is alive, so it must never clear a tripped
+        # latch. A trip is cleared only by an explicit, authorised re-arm.
+        return self.pulse_monitor.emit_pulse(custom_pcr_measurement=custom_pcr).to_dict()
 
     def verify_heartbeat_pulse(self, pulse_dict: Mapping[str, Any]) -> tuple[bool, str]:
         """Validate an incoming pulse dict end to end."""

@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     # ── Environment ──────────────────────────────────────
     ENV: Literal["development", "staging", "production"] = "development"
     ADMIN_PASSWORD_HASH: str = ""  # bcrypt hash, loaded from .env; never in source
+    # Dead man's switch reconfiguration secret. Env only, never in source.
+    # Empty means reconfiguration is refused outright (fail closed).
+    HARMOS_DMS_CONFIG_SECRET: str = ""
     GLYPH_HASH: str = ""  # argon2 hash of the sovereign glyph sequence; env-only, never in source
     DEBUG: bool = False
     LOG_LEVEL: Literal["debug", "info", "warning", "error"] = "info"

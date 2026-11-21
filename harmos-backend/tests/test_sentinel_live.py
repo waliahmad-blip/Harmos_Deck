@@ -24,6 +24,11 @@ from fastapi.testclient import TestClient
 
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner, RotationError
 from harmos.main import app
+from harmos.api.v1.sentinel import sentinel_pipeline as _app_pipeline
+from harmos.config import settings
+from harmos.deps import get_current_tenant
+
+SUITE_DMS_SECRET = "suite-dms-secret-0123456789"
 from harmos.services.sentinel_service import (
     AgentQuarantineRecord,
     AgentQuarantineStatus,
@@ -878,6 +883,9 @@ def test_a_fresh_pulse_heals_a_tripped_dms(pipeline: HarmosSentinelPipeline) -> 
     assert tripped is True
 
     pipeline.emit_heartbeat()
+    still_tripped, _status = dms.evaluate_switch()
+    assert still_tripped is True  # a pulse must NOT heal a trip
+    dms.arm()  # the only way out: an explicit, authorised re-arm
     healed, _status = dms.evaluate_switch()
     assert healed is False
 
@@ -1373,7 +1381,7 @@ def test_rest_auth_plane_issues_a_working_api_key(client: TestClient, api_header
 
 
 def test_rest_heartbeat_emission_and_fresh_verification(
-    client: TestClient, api_headers: Dict[str, str]
+    client: TestClient, api_headers: Dict[str, str], containment_operator: None
 ) -> None:
     emitted = client.post(
         "/v1/sentinel/heartbeat",
@@ -1394,7 +1402,7 @@ def test_rest_heartbeat_emission_and_fresh_verification(
 
 
 def test_rest_heartbeat_replay_is_rejected(
-    client: TestClient, api_headers: Dict[str, str]
+    client: TestClient, api_headers: Dict[str, str], containment_operator: None
 ) -> None:
     first = client.post(
         "/v1/sentinel/heartbeat",
@@ -1494,8 +1502,10 @@ def test_rest_watchdog_lifecycle(
 
 
 def test_rest_dead_mans_switch_query_ping_and_configure(
-    client: TestClient, api_headers: Dict[str, str], pipeline: HarmosSentinelPipeline
+    client: TestClient, api_headers: Dict[str, str], pipeline: HarmosSentinelPipeline,
+    containment_operator: None, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    monkeypatch.setattr(settings, "HARMOS_DMS_CONFIG_SECRET", SUITE_DMS_SECRET)
     queried = client.get("/v1/sentinel/dead-mans-switch", headers=api_headers)
     assert queried.status_code == 200
     assert "dead_mans_switch" in queried.json()
@@ -1512,7 +1522,7 @@ def test_rest_dead_mans_switch_query_ping_and_configure(
         json={
             "timeout_seconds": 30.0,
             "authorized_by": "Sentinel Live Suite",
-            "authorization_token": "tok_dms_live_suite",
+            "authorization_token": SUITE_DMS_SECRET,
         },
         headers=api_headers,
     )
@@ -1776,3 +1786,93 @@ def test_breaker_trips_on_the_score_threshold() -> None:
     assert tuned.state == BreakerState.CLOSED
     tuned.record_violation("third high", severity=AnomalySeverity.HIGH)
     assert tuned.state == BreakerState.OPEN
+
+
+@pytest.fixture()
+def containment_operator():
+    """Run the request as a role that holds containment_override.
+
+    Overrides the tenant dependency for the duration of one test only, and
+    always clears the override, so no later test inherits it.
+    """
+    async def _as_containment_officer() -> dict:
+        return {"tenant_id": "sentinel-suite-officer",
+                "role": "Executive Administrator", "plan": "enterprise"}
+
+    app.dependency_overrides[get_current_tenant] = _as_containment_officer
+    try:
+        yield
+    finally:
+        app.dependency_overrides.pop(get_current_tenant, None)
+
+
+CONFIGURE_PATH = "/v1/sentinel/dead-mans-switch/configure"
+REARM_PATH = "/v1/sentinel/dead-mans-switch/rearm"
+
+
+def _configure_body(token: str, timeout: float = 30.0) -> dict:
+    return {"timeout_seconds": timeout, "authorized_by": "Sentinel Suite",
+            "authorization_token": token}
+
+
+class TestDeadMansSwitchTightening:
+    """Negative controls: each gate must fire. A gate that cannot fire is vacuous."""
+
+    def test_plain_tenant_cannot_ping(self, client: TestClient, api_headers: Dict[str, str]) -> None:
+        r = client.post("/v1/sentinel/dead-mans-switch/ping", headers=api_headers)
+        assert r.status_code == 403
+
+    def test_plain_tenant_cannot_emit_a_heartbeat(self, client: TestClient, api_headers: Dict[str, str]) -> None:
+        r = client.post("/v1/sentinel/heartbeat", json={}, headers=api_headers)
+        assert r.status_code == 403
+
+    def test_plain_tenant_cannot_reconfigure_even_with_the_secret(
+        self, client: TestClient, api_headers: Dict[str, str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(settings, "HARMOS_DMS_CONFIG_SECRET", SUITE_DMS_SECRET)
+        r = client.post(CONFIGURE_PATH, json=_configure_body(SUITE_DMS_SECRET), headers=api_headers)
+        assert r.status_code == 403
+
+    def test_plain_tenant_cannot_rearm(self, client: TestClient, api_headers: Dict[str, str]) -> None:
+        r = client.post(REARM_PATH, headers=api_headers)
+        assert r.status_code == 403
+
+    def test_wrong_token_is_refused_for_a_containment_officer(
+        self, client: TestClient, api_headers: Dict[str, str],
+        containment_operator: None, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(settings, "HARMOS_DMS_CONFIG_SECRET", SUITE_DMS_SECRET)
+        r = client.post(CONFIGURE_PATH, json=_configure_body("tok_dms_guessed_1234"), headers=api_headers)
+        assert r.status_code == 403
+
+    def test_unset_secret_refuses_everything(
+        self, client: TestClient, api_headers: Dict[str, str],
+        containment_operator: None, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(settings, "HARMOS_DMS_CONFIG_SECRET", "")
+        r = client.post(CONFIGURE_PATH, json=_configure_body(SUITE_DMS_SECRET), headers=api_headers)
+        assert r.status_code == 503
+
+    def test_timeout_below_the_floor_is_rejected(
+        self, client: TestClient, api_headers: Dict[str, str],
+        containment_operator: None, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(settings, "HARMOS_DMS_CONFIG_SECRET", SUITE_DMS_SECRET)
+        r = client.post(CONFIGURE_PATH, json=_configure_body(SUITE_DMS_SECRET, timeout=0.05),
+                        headers=api_headers)
+        assert r.status_code == 422
+
+    def test_containment_officer_rearms_a_tripped_switch(
+        self, client: TestClient, api_headers: Dict[str, str], containment_operator: None
+    ) -> None:
+        dms = _app_pipeline.dead_mans_switch
+        dms.tripped = True
+        r = client.post(REARM_PATH, headers=api_headers)
+        assert r.status_code == 200
+        body = r.json()
+        assert body["tripped"] is False
+        assert body["armed"] is True
+
+    def test_status_read_stays_open_to_any_tenant(self, client: TestClient, api_headers: Dict[str, str]) -> None:
+        r = client.get("/v1/sentinel/dead-mans-switch", headers=api_headers)
+        assert r.status_code == 200
