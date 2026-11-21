@@ -1146,12 +1146,14 @@
     color: #9aa9bc;
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 
   .snippet.expanded {
     -webkit-line-clamp: unset;
+    line-clamp: unset;
   }
 
   .snippet-toggle {

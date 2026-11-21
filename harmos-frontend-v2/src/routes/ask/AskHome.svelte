@@ -378,7 +378,7 @@
       </div>
 
       <!-- Inquiry Composer -->
-      <div class="composer" onpointermove={trackPointer}>
+      <div class="composer" role="group" aria-label="Question composer" onpointermove={trackPointer}>
         <span class="bracket tl" aria-hidden="true"></span>
         <span class="bracket tr" aria-hidden="true"></span>
         <span class="bracket bl" aria-hidden="true"></span>

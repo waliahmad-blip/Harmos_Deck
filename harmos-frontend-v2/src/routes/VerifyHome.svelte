@@ -392,7 +392,7 @@
         <p class="vh-sub">Three checks, reported separately — never one green blob. A receipt that fails one shows exactly which.</p>
       </div>
 
-      <div class="vh-card" onpointermove={trackPointer}>
+      <div class="vh-card" role="group" aria-label="Receipt verification" onpointermove={trackPointer}>
         <span class="bracket tl" aria-hidden="true"></span>
         <span class="bracket tr" aria-hidden="true"></span>
         <span class="bracket bl" aria-hidden="true"></span>
