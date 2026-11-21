@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { gateway } from "../lib/api";
+  import { HarmosApiError } from "../lib/apiError.js";
   import EvidenceBadge from "../components/EvidenceBadge.svelte";
   import { isMldsaPublicKeyHex } from "../lib/mldsaKey.js";
 
@@ -58,7 +59,7 @@
     try {
       await gateway.stamp.createTwin({ asset_name: assetName.trim(), asset_type: assetType, owner_pubkey: ownerKey, jurisdiction });
       regMsg = "TWIN REGISTERED ✓"; assetName = ""; ownerKey = ""; await load();
-    } catch (e) { regMsg = e instanceof Error ? e.message : "registration refused"; }
+    } catch (e) { regMsg = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable — verifier not qualified." : e instanceof Error ? e.message : "registration refused"; }
     regBusy = false;
   }
 
@@ -82,7 +83,7 @@
     try {
       await gateway.stamp.escrowCreate({ twin_id: escTwin.trim(), amount_usd: escAmount, buyer_pubkey: escBuyer, seller_pubkey: escSeller });
       escMsg = "ESCROW CREATED ✓"; escTwin = ""; escAmount = 0; escBuyer = ""; escSeller = ""; await load();
-    } catch (e) { escMsg = e instanceof Error ? e.message : "escrow refused"; }
+    } catch (e) { escMsg = e instanceof HarmosApiError && e.status === 503 ? "Escrow verification unavailable — verifier not qualified." : e instanceof Error ? e.message : "escrow refused"; }
     escBusy = false;
   }
 

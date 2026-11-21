@@ -7,6 +7,7 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
   import { gateway, keyedRows } from "../lib/api";
+  import { HarmosApiError } from "../lib/apiError.js";
   import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
@@ -156,7 +157,7 @@
       const rows = keyedRows<Peer>(p.peers, "id");
       if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; }
       registerName = ""; conduitErr = "";
-    } catch (e) { conduitErr = e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER refused"; }
+    } catch (e) { conduitErr = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable — verifier not qualified." : e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER refused"; }
   }
 
   onMount(async () => {

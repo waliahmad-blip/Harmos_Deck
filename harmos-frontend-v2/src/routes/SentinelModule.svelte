@@ -208,6 +208,7 @@
   let metrics = $state<number[]>(Array.from({ length: 24 }, () => 20 + Math.round(Math.random() * 60)));
   let dmsLastCheckIn = $state(Date.now() - 3 * 3600_000);   // 3h ago
   let dmsArmed = $state(false);
+  let dmsVerified = $state(false);
   let armedTrustee = $state(-1);
   let selectedQ = $state<string | null>(null);
   let qFilter = $state<"all" | QuarantineEntry["kind"]>("all");
@@ -247,6 +248,7 @@
     return due;
   }).length);
   const dmsLabel = $derived.by(() => {
+    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation";
     if (dmsArmed) return "ARMED — ESCALATING";
     const left = DMS_WINDOW_MIN - dmsElapsedMin;
     const h = Math.floor(left / 60);
@@ -254,13 +256,13 @@
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} OF SILENCE LEFT`;
   });
   const posture = $derived.by(() => {
-    if (dmsArmed || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
+    if ((dmsVerified && dmsArmed) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
     if (openBreakers > 0 || critQ > 0 || anomalyHot > 2) return { label: "THREATCON AMBER", color: "#f59e0b" };
     return { label: "THREATCON GREEN", color: "#22c55e" };
   });
   const metricLabel = $derived(metrics[metrics.length - 1].toFixed(0));
   const ladderStage = $derived.by(() => {
-    if (dmsArmed) {
+    if (dmsVerified && dmsArmed) {
       return armedTrustee >= trustees.length - 1
         ? { idx: 5, label: "LOCKDOWN", color: "#ef4444" }
         : { idx: 3, label: "ESCALATE", color: "#ef4444" };
@@ -295,14 +297,14 @@
     dmsArmed = false;
     armedTrustee = -1;
     trustees = trustees.map((t) => ({ ...t, notified: false }));
-    log("ok", "operator check-in — dead man's switch disarmed");
+    log("ok", "check-in recorded locally — awaiting backend confirmation");
   }
 
   function armSwitch() {
     dmsArmed = true;
     armedTrustee = 0;
     trustees = trustees.map((t, i) => ({ ...t, notified: i === 0 }));
-    log("err", "DEAD MAN'S SWITCH ARMED — trustee chain engaged");
+    log("warn", "arm requested — awaiting backend confirmation");
   }
 
   // ── Quarantine actions ───────────────────────────────────────────────
@@ -389,28 +391,13 @@
         const dms = (d.dead_mans_switch ?? {}) as Record<string, unknown>;
         if (typeof dms.last_checkin === "number") dmsLastCheckIn = dms.last_checkin * 1000;
         if (typeof dms.armed === "boolean") dmsArmed = dms.armed;
-      } catch { /* honest SIM seed */ }
+        dmsVerified = true;
+      } catch { dmsVerified = false; }
     }
     void pollReal().finally(() => { loading = false; });
     timers.push(setInterval(() => { void pollReal(); }, 15000));
-    // dead man's countdown — real silence timer from the gateway
-    timers.push(setInterval(() => {
-      if (dmsArmed) return;
-      const elapsedMin = (Date.now() - dmsLastCheckIn) / 60000;
-      if (elapsedMin >= DMS_WINDOW_MIN) {
-        dmsArmed = true;
-        armedTrustee = 0;
-        trustees = trustees.map((t, i) => ({ ...t, notified: i === 0 }));
-        log("err", "DEAD MAN'S SWITCH ARMED — operator silence window elapsed");
-      }
-    }, 5000));
-    // armed trustee escalation ladder
-    timers.push(setInterval(() => {
-      if (!dmsArmed || armedTrustee >= trustees.length - 1) return;
-      armedTrustee++;
-      trustees = trustees.map((t, i) => ({ ...t, notified: i <= armedTrustee }));
-      log("err", `escalation — ${trustees[armedTrustee].name} notified via ${trustees[armedTrustee].channel}`);
-    }, 7000));
+    // DMS state is backend-confirmed only (dmsVerified). No client-side
+    // arming or escalation is fabricated; the switch reflects the gateway.
     return () => timers.forEach(clearInterval);
   });
 
@@ -466,7 +453,7 @@
       <span class="sn-stat-val font-display" style="color:{critQ ? '#f59e0b' : ACCENT}">{quarantine.length}</span>
       <span class="sn-stat-sub mono">{critQ} high/critical risk</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">DEAD MAN'S SWITCH</span>
-      <span class="sn-stat-val font-display" style="color:{dmsArmed ? ACCENT : '#22c55e'}">{dmsArmed ? "ARMED" : "SAFE"}</span>
+      <span class="sn-stat-val font-display" style="color:{!dmsVerified ? '#7aa0d2' : dmsArmed ? ACCENT : '#22c55e'}">{!dmsVerified ? "UNVERIFIED" : dmsArmed ? "ARMED" : "SAFE"}</span>
       <span class="sn-stat-sub mono">{dmsLabel}</span></div>
     <div class="sn-stat"><span class="sn-stat-label mono">STAKE AT RISK</span>
       <span class="sn-stat-val font-display" style="color:#a855f7">{fmt(stakedTotal)} <small>HOS</small></span>
