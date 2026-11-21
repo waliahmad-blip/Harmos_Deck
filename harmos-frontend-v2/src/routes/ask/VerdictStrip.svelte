@@ -458,33 +458,35 @@
 </section>
 
 <style>
-  /* ═══ THE VERDICT DIAL — Milled-Obsidian Instrument Stylesheet ═══ */
+  /* ═══ THE VERDICT DIAL — High-Craft Optical Spectrometer Stylesheet ═══ */
   .vstrip {
     position: relative;
-    border: 1px solid rgba(103, 232, 249, 0.24);
+    border: 1px solid rgba(103, 232, 249, 0.26);
     border-radius: 22px;
     background:
       /* Viewfinder corner brackets */
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px 10px / 10px 1.5px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px 10px / 1.5px 10px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) 10px / 10px 1.5px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) 10px / 1.5px 10px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px calc(100% - 10px) / 10px 1.5px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) 10px calc(100% - 10px) / 1.5px 10px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) calc(100% - 10px) / 10px 1.5px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.58), rgba(103, 232, 249, 0.58)) calc(100% - 10px) calc(100% - 10px) / 1.5px 10px no-repeat,
-      radial-gradient(85% 45% at 50% 0%, rgba(0, 229, 255, 0.08), transparent 72%),
-      linear-gradient(168deg, rgba(13, 21, 34, 0.88), rgba(5, 9, 15, 0.97));
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) 10px 10px / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) 10px 10px / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) calc(100% - 10px) 10px / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) calc(100% - 10px) 10px / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) 10px calc(100% - 10px) / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) 10px calc(100% - 10px) / 1.5px 10px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) calc(100% - 10px) calc(100% - 10px) / 10px 1.5px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.62), rgba(103, 232, 249, 0.62)) calc(100% - 10px) calc(100% - 10px) / 1.5px 10px no-repeat,
+      radial-gradient(85% 45% at 50% 0%, rgba(0, 229, 255, 0.09), transparent 72%),
+      linear-gradient(168deg, rgba(13, 21, 34, 0.9), rgba(5, 9, 15, 0.98));
     padding: 20px 22px;
     display: flex;
     flex-direction: column;
     gap: 15px;
     overflow: hidden;
-    backdrop-filter: blur(16px);
+    backdrop-filter: blur(18px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.11),
-      inset 0 0 40px rgba(0, 0, 0, 0.38),
-      0 20px 50px rgba(0, 0, 0, 0.5);
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.025),
+      inset 0 0 42px rgba(0, 0, 0, 0.42),
+      0 22px 54px rgba(0, 0, 0, 0.54);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease;
   }
 
   .vstrip::before {
@@ -495,11 +497,19 @@
     right: 24px;
     height: 1.5px;
     background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
-    opacity: 0.78;
+    opacity: 0.85;
+  }
+
+  .vstrip.scanning {
+    border-color: rgba(0, 229, 255, 0.46);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 0 42px rgba(0, 229, 255, 0.08),
+      0 22px 58px rgba(0, 229, 255, 0.14);
   }
 
   .vstrip.idle {
-    opacity: 0.94;
+    opacity: 0.95;
   }
 
   .vstrip.compact {
@@ -508,23 +518,28 @@
     border-radius: 18px;
   }
 
-  /* ── recessed radar dial chamber ── */
+  /* ── recessed polar-calibrated radar dial chamber ── */
   .dial {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
-    padding: 16px 14px 14px;
+    padding: 18px 14px 14px;
     border-radius: 16px;
-    border: 1px solid rgba(103, 232, 249, 0.16);
+    border: 1px solid rgba(103, 232, 249, 0.18);
     background:
-      linear-gradient(rgba(103, 232, 249, 0.07), rgba(103, 232, 249, 0.07)) 50% 0 / 1px 100% no-repeat,
+      /* Polar range rings anchored around the dial pivot */
+      radial-gradient(circle at 50% 66%, transparent 46px, rgba(103, 232, 249, 0.07) 47px, transparent 48px),
+      radial-gradient(circle at 50% 66%, transparent 92px, rgba(103, 232, 249, 0.06) 93px, transparent 94px),
+      radial-gradient(circle at 50% 66%, transparent 138px, rgba(103, 232, 249, 0.05) 139px, transparent 140px),
+      /* Central meridian axis */
+      linear-gradient(rgba(103, 232, 249, 0.08), rgba(103, 232, 249, 0.08)) 50% 0 / 1px 100% no-repeat,
       repeating-linear-gradient(90deg, rgba(103, 232, 249, 0.03) 0 1px, transparent 1px 42px),
       repeating-linear-gradient(0deg, rgba(103, 232, 249, 0.03) 0 1px, transparent 1px 28px),
-      radial-gradient(90% 100% at 50% 100%, rgba(0, 229, 255, 0.07), transparent 68%),
-      rgba(3, 6, 11, 0.8);
-    box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.45);
+      radial-gradient(90% 100% at 50% 100%, rgba(0, 229, 255, 0.08), transparent 68%),
+      rgba(3, 6, 11, 0.84);
+    box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.48);
   }
 
   .dial::before {
@@ -533,21 +548,21 @@
     inset: 7px;
     pointer-events: none;
     background:
-      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 0 0 / 7px 1px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 0 0 / 1px 7px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 100% 0 / 7px 1px no-repeat,
-      linear-gradient(rgba(103, 232, 249, 0.42), rgba(103, 232, 249, 0.42)) 100% 0 / 1px 7px no-repeat;
+      linear-gradient(rgba(103, 232, 249, 0.45), rgba(103, 232, 249, 0.45)) 0 0 / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.45), rgba(103, 232, 249, 0.45)) 0 0 / 1px 7px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.45), rgba(103, 232, 249, 0.45)) 100% 0 / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.45), rgba(103, 232, 249, 0.45)) 100% 0 / 1px 7px no-repeat;
   }
 
   .dial::after {
-    content: "VERDICT TELEMETRY // 4-ZONE DIAL";
+    content: "VERDICT TELEMETRY // 4-ZONE DIAL · ±76°";
     position: absolute;
     top: 8px;
     left: 18px;
     font-family: var(--font-mono);
     font-size: 6.5px;
     letter-spacing: 0.18em;
-    color: rgba(148, 182, 226, 0.42);
+    color: rgba(148, 182, 226, 0.44);
     pointer-events: none;
   }
 
@@ -558,7 +573,7 @@
   .dial-svg {
     display: block;
     width: 100%;
-    max-width: 340px;
+    max-width: 344px;
     height: auto;
     overflow: visible;
   }
@@ -569,23 +584,23 @@
 
   .dial-rim {
     fill: none;
-    stroke: rgba(122, 160, 210, 0.28);
+    stroke: rgba(122, 160, 210, 0.3);
     stroke-width: 2;
   }
 
   .dial-hairline {
     fill: none;
-    stroke: rgba(103, 232, 249, 0.14);
+    stroke: rgba(103, 232, 249, 0.16);
     stroke-width: 1;
   }
 
   .rim-tick {
-    stroke: rgba(122, 160, 210, 0.24);
+    stroke: rgba(122, 160, 210, 0.25);
     stroke-width: 1;
   }
 
   .rim-tick.major {
-    stroke: rgba(148, 182, 226, 0.58);
+    stroke: rgba(148, 182, 226, 0.62);
     stroke-width: 1.6;
   }
 
@@ -600,8 +615,8 @@
 
   .zone-arc.lit {
     opacity: 1;
-    stroke-width: 7;
-    filter: drop-shadow(0 0 8px var(--zone-c));
+    stroke-width: 7.2;
+    filter: drop-shadow(0 0 9px var(--zone-c));
   }
 
   .zone-arc.dimmed {
@@ -615,7 +630,7 @@
 
   @keyframes zone-chase {
     0%, 100% { opacity: 0.16; }
-    40% { opacity: 0.85; }
+    40% { opacity: 0.88; }
   }
 
   .zone-echo {
@@ -655,14 +670,14 @@
 
   .needle-line {
     stroke: var(--needle-c, var(--ink-dim));
-    stroke-width: 2;
+    stroke-width: 2.1;
     stroke-linecap: round;
-    filter: drop-shadow(0 0 5px var(--needle-c, transparent));
+    filter: drop-shadow(0 0 6px var(--needle-c, transparent));
   }
 
   .needle-tip {
     fill: var(--needle-c, var(--ink-dim));
-    filter: drop-shadow(0 0 5px var(--needle-c, transparent));
+    filter: drop-shadow(0 0 6px var(--needle-c, transparent));
   }
 
   .needle.parked {
@@ -710,20 +725,21 @@
   }
 
   .needle-hub {
-    fill: #f1f5f9;
-    stroke: rgba(103, 232, 249, 0.6);
-    stroke-width: 1.2;
+    fill: #f8fafc;
+    stroke: rgba(0, 229, 255, 0.75);
+    stroke-width: 1.5;
+    filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.5));
   }
 
-  /* ── anodized station selector keys ── */
+  /* ── keycap-beveled station selector keys ── */
   .dial-stations {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
     justify-content: center;
     width: 100%;
-    padding-top: 8px;
-    border-top: 1px solid rgba(122, 160, 210, 0.1);
+    padding-top: 10px;
+    border-top: 1px solid rgba(122, 160, 210, 0.11);
   }
 
   .station {
@@ -731,22 +747,24 @@
     align-items: center;
     gap: 7px;
     font: inherit;
-    padding: 7px 12px;
+    padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
-    border: 1px solid color-mix(in srgb, var(--station-c) 36%, rgba(122, 160, 210, 0.16));
-    background: color-mix(in srgb, var(--station-c) 7%, rgba(4, 8, 14, 0.85));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    border: 1px solid color-mix(in srgb, var(--station-c) 36%, rgba(122, 160, 210, 0.18));
+    background: color-mix(in srgb, var(--station-c) 7%, rgba(4, 8, 14, 0.88));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.5);
     color: var(--station-c);
     transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, opacity 0.2s ease;
   }
 
   .station.lit {
     border-color: var(--station-c);
-    background: color-mix(in srgb, var(--station-c) 17%, rgba(4, 8, 14, 0.9));
+    background: color-mix(in srgb, var(--station-c) 18%, rgba(4, 8, 14, 0.92));
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 0 18px color-mix(in srgb, var(--station-c) 34%, transparent);
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 0 20px color-mix(in srgb, var(--station-c) 36%, transparent);
   }
 
   .station.dimmed {
@@ -759,7 +777,9 @@
     outline: none;
     transform: translateY(-1.5px);
     border-color: var(--station-c);
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--station-c) 24%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 6px 18px color-mix(in srgb, var(--station-c) 26%, transparent);
   }
 
   .station:active {
@@ -785,10 +805,11 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 10px 13px;
+    padding: 11px 14px;
     border-radius: 13px;
-    background: rgba(3, 6, 11, 0.68);
-    border: 1px solid rgba(122, 160, 210, 0.13);
+    background: rgba(3, 6, 11, 0.74);
+    border: 1px solid rgba(122, 160, 210, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
 
   .readout-chip {
@@ -802,9 +823,11 @@
     padding: 6px 13px;
     border-radius: 999px;
     color: var(--chip-c, #cbd5e1);
-    border: 1px solid color-mix(in srgb, var(--chip-c, rgba(122, 160, 210, 0.3)) 55%, transparent);
-    background: color-mix(in srgb, var(--chip-c, transparent) 11%, rgba(4, 8, 14, 0.85));
-    box-shadow: 0 0 16px color-mix(in srgb, var(--chip-c, transparent) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--chip-c, rgba(122, 160, 210, 0.3)) 56%, transparent);
+    background: color-mix(in srgb, var(--chip-c, transparent) 12%, rgba(4, 8, 14, 0.88));
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 16px color-mix(in srgb, var(--chip-c, transparent) 22%, transparent);
     animation: chip-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
@@ -818,9 +841,9 @@
   }
 
   .readout-chip.idle-chip {
-    color: rgba(148, 182, 226, 0.62);
-    border-color: rgba(122, 160, 210, 0.2);
-    background: rgba(4, 8, 14, 0.7);
+    color: rgba(148, 182, 226, 0.64);
+    border-color: rgba(122, 160, 210, 0.22);
+    background: rgba(4, 8, 14, 0.74);
     box-shadow: none;
   }
 
@@ -869,7 +892,7 @@
 
   .abstain-flag {
     color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.42);
+    border: 1px solid rgba(245, 158, 11, 0.44);
     background: rgba(245, 158, 11, 0.1);
   }
 
@@ -882,15 +905,19 @@
 
   .cache-flag {
     color: #4ade80;
-    border: 1px solid rgba(34, 197, 94, 0.42);
+    border: 1px solid rgba(34, 197, 94, 0.44);
     background: rgba(34, 197, 94, 0.1);
   }
 
   .domain-line {
     font-family: var(--font-mono);
-    font-size: 8.5px;
-    letter-spacing: 0.14em;
-    color: rgba(148, 182, 226, 0.62);
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    color: rgba(148, 182, 226, 0.72);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    background: rgba(2, 4, 8, 0.68);
     margin-left: auto;
   }
 
@@ -898,14 +925,15 @@
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    border: 1px solid rgba(103, 232, 249, 0.28);
-    background: rgba(6, 11, 18, 0.85);
+    border: 1px solid rgba(103, 232, 249, 0.32);
+    background: rgba(6, 11, 18, 0.88);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
     color: #93c5fd;
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
-    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
     flex: none;
   }
 
@@ -914,22 +942,36 @@
     outline: none;
     color: #67e8f9;
     border-color: #00e5ff;
-    box-shadow: 0 0 12px rgba(0, 229, 255, 0.26);
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.28);
+    transform: translateY(-1px);
   }
 
-  /* ── reasons & explanation ── */
+  /* ── bespoke reasons & engraved rationale callout ── */
   .rail-reasons {
     margin: 0;
-    padding: 0 0 0 18px;
+    padding: 2px 0 0;
+    list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
 
   .rail-reasons li {
+    position: relative;
+    padding-left: 16px;
     font-size: 12.5px;
-    line-height: 1.56;
-    color: #b4c2d4;
+    line-height: 1.58;
+    color: #b8c6d8;
+  }
+
+  .rail-reasons li::before {
+    content: "◈";
+    position: absolute;
+    left: 0;
+    top: 0.1em;
+    font-size: 9.5px;
+    color: #67e8f9;
+    opacity: 0.85;
   }
 
   .reasons-toggle {
@@ -940,12 +982,12 @@
     font-weight: 700;
     letter-spacing: 0.15em;
     color: #67e8f9;
-    background: rgba(6, 11, 18, 0.72);
-    border: 1px solid rgba(103, 232, 249, 0.24);
+    background: rgba(6, 11, 18, 0.78);
+    border: 1px solid rgba(103, 232, 249, 0.26);
     border-radius: 8px;
     cursor: pointer;
-    padding: 5px 10px;
-    transition: border-color 0.2s ease, color 0.2s ease;
+    padding: 5px 11px;
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
   }
 
   .reasons-toggle:hover,
@@ -953,38 +995,59 @@
     outline: none;
     color: #a5f3fc;
     border-color: #00e5ff;
+    box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
   }
 
   .verdict-explanation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
     margin: 0;
     font-family: var(--font-body);
     font-size: 13.5px;
     line-height: 1.65;
     color: #e2e8f0;
-    padding: 12px 15px;
-    border: 1px solid rgba(103, 232, 249, 0.18);
+    padding: 13px 16px;
+    border: 1px solid rgba(103, 232, 249, 0.2);
     border-left: 2.5px solid #00e5ff;
-    background: rgba(0, 229, 255, 0.06);
+    background:
+      linear-gradient(95deg, rgba(0, 229, 255, 0.08), rgba(0, 229, 255, 0.03) 65%, transparent),
+      rgba(3, 6, 11, 0.72);
     border-radius: 0 12px 12px 0;
   }
 
-  /* ── calibrated grade ladder capsules ── */
+  .verdict-explanation::before {
+    content: "RATIONALE // VERDICT BASIS";
+    font-family: var(--font-mono);
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #67e8f9;
+  }
+
+  /* ── illuminated LED-segment grade ladder capsules ── */
   .ladder-row {
     display: flex;
     gap: 12px;
     flex-wrap: wrap;
     padding-top: 14px;
-    border-top: 1px solid rgba(122, 160, 210, 0.12);
+    border-top: 1px solid rgba(122, 160, 210, 0.13);
   }
 
   .ladder {
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    padding: 7px 11px;
+    padding: 7px 12px;
     border-radius: 10px;
-    background: rgba(3, 6, 11, 0.72);
-    border: 1px solid rgba(122, 160, 210, 0.14);
+    background: rgba(3, 6, 11, 0.78);
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 0.2s ease;
+  }
+
+  .ladder:hover {
+    border-color: rgba(103, 232, 249, 0.3);
   }
 
   .ladder-key {
@@ -992,7 +1055,7 @@
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: rgba(148, 182, 226, 0.62);
+    color: rgba(148, 182, 226, 0.66);
   }
 
   .ladder-track {
@@ -1002,7 +1065,7 @@
 
   .notch {
     width: 14px;
-    height: 5px;
+    height: 5.5px;
     border-radius: 2px;
     background: rgba(122, 160, 210, 0.16);
     transition: background 0.3s ease, box-shadow 0.3s ease;
@@ -1010,7 +1073,9 @@
 
   .notch.filled {
     background: var(--nc);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--nc) 55%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 0 9px color-mix(in srgb, var(--nc) 60%, transparent);
   }
 
   .ladder-val {
@@ -1033,20 +1098,36 @@
     border: 0;
   }
 
-  /* ── overturned banner ── */
+  /* ── security-hatched overturned banner ── */
   .overturned-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     font-family: var(--font-mono);
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
     line-height: 1.55;
     color: #fca5a5;
-    padding: 12px 15px;
-    border: 1px solid rgba(239, 68, 68, 0.44);
+    padding: 13px 16px;
+    border: 1px solid rgba(239, 68, 68, 0.46);
     border-left: 3px solid #ef4444;
     border-radius: 12px;
-    background: rgba(239, 68, 68, 0.1);
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        rgba(239, 68, 68, 0.06) 0 4px,
+        transparent 4px 10px
+      ),
+      rgba(239, 68, 68, 0.11);
     animation: overturn-in 0.35s ease both;
+  }
+
+  .overturned-banner::before {
+    content: "⚠ APPEAL OVERRIDE";
+    font-size: 7.5px;
+    letter-spacing: 0.2em;
+    color: #f87171;
   }
 
   @keyframes overturn-in {
