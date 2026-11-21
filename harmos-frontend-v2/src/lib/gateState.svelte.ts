@@ -5,7 +5,8 @@
 // lock overlay (lockOpen). The lock is the demo: visitors experience
 // Harmos verification first-hand. Session-persisted by GateLock.
 export const gate = $state({
-  phase: "splash" as "splash" | "story" | "lock" | "deck",
+  phase: "story" as "splash" | "story" | "lock" | "deck",
   unlocked: false,
   lockOpen: false,
+  pendingClick: null as HTMLElement | null,
 });

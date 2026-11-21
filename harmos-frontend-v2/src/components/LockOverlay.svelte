@@ -12,6 +12,7 @@
 
   function dismiss(): void {
     gate.lockOpen = false;
+    gate.pendingClick = null;
   }
 
   function onKey(e: KeyboardEvent): void {

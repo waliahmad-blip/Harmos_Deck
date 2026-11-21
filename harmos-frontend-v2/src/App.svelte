@@ -12,7 +12,6 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, type Component } from "svelte";
   import BootSequence from "./components/BootSequence.svelte";
-  import Splash from "./components/Splash.svelte";
   import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
@@ -73,6 +72,16 @@
   // never to open access.
   const isObserver = $derived(!gate.unlocked && gate.phase !== "story" && gate.phase !== "splash");
 
+  // On a successful sovereign unlock, resume the exact control the visitor
+  // clicked so they land on the page they intended — not the page they were on.
+  $effect(() => {
+    if (gate.unlocked && gate.pendingClick) {
+      const el = gate.pendingClick;
+      gate.pendingClick = null;
+      queueMicrotask(() => el.click());
+    }
+  });
+
   // LANE 2 DOCTRINE (phase 24 audit — public-door ruling): /ask is the
   // consumer funnel — anonymous first-class, no lock, no boot wall.
   // /verify/:id stays public: a receipt must verify for anyone, anywhere.
@@ -100,9 +109,11 @@
     // dim) pass so the tutorial can complete; every other interactive
     // element still summons the lock, during AND after the tour.
     if (t.closest('[data-nav], a[href^="#"], a[target="_blank"], [data-tour-ui]')) return;
-    if (t.closest('button, a, input, select, textarea, summary, [role="button"]')) {
+    const target = t.closest('button, a, input, select, textarea, summary, [role="button"]');
+    if (target) {
       e.preventDefault();
       e.stopPropagation();
+      gate.pendingClick = target as HTMLElement;
       gate.lockOpen = true;
     }
   }
@@ -199,9 +210,7 @@
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
     <DeckDock />
-  {:else if !gate.unlocked && gate.phase === "splash"}
-  <Splash />
-{:else if !gate.unlocked && gate.phase === "story"}
+  {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
   </div>
