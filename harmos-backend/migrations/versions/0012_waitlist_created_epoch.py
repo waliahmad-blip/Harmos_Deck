@@ -1,6 +1,12 @@
-"""Waitlist seal binding: keep created_at as an exact float."""
+"""Waitlist seal binding: keep created_at as an exact float.
+
+Portable across SQLite and PostgreSQL. created_at_epoch must hold a full
+double-precision epoch, so PostgreSQL gets DOUBLE PRECISION, never REAL
+(see 0011 for the precision argument).
+"""
 from __future__ import annotations
 
+import sqlalchemy as sa
 from alembic import op
 
 revision = "0012_waitlist_created_epoch"
@@ -10,10 +16,13 @@ depends_on = None
 
 
 def upgrade() -> None:
-    conn = op.get_bind()
-    existing = {r[1] for r in conn.exec_driver_sql("PRAGMA table_info(waitlist_entries)")}
+    bind = op.get_bind()
+    existing = {col["name"] for col in sa.inspect(bind).get_columns("waitlist_entries")}
     if "created_at_epoch" not in existing:
-        op.execute("ALTER TABLE waitlist_entries ADD COLUMN created_at_epoch REAL")
+        column_type = "DOUBLE PRECISION" if bind.dialect.name == "postgresql" else "REAL"
+        op.execute(
+            "ALTER TABLE waitlist_entries ADD COLUMN created_at_epoch " + column_type
+        )
 
 
 def downgrade() -> None:
