@@ -27,6 +27,7 @@
   let anchorRail = $state("EVM");
   let anchorEpoch = $state(0);
   let anchorVerifyMsg = $state<Record<string, string>>({});
+  let anchorVerifyOk = $state<Record<string, boolean>>({});
 
   let receipts = $state<ReceiptRow[]>([]);
   let loading = $state(true);
@@ -114,8 +115,13 @@
   async function verifyAnchor(a: Anchor): Promise<void> {
     try {
       const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash })) as Record<string, unknown>;
-      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: r.verified === true ? "✓ COMMITMENT VERIFIED" : "✗ MISMATCH — FAIL CLOSED" };
-    } catch (e) { anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: e instanceof Error ? e.message : "VERIFY FAILED" }; }
+      const ok = r.verified === true;
+      anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: ok };
+      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : "✗ MISMATCH — FAIL CLOSED" };
+    } catch (e) {
+      anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: false };
+      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: e instanceof Error ? e.message : "VERIFY FAILED" };
+    }
   }
 
   function onKey(e: KeyboardEvent): void {
@@ -263,10 +269,11 @@
       {#if anchorMsg}<div class="rail-msg mono">{anchorMsg}</div>{/if}
       <div class="rail-list">
         {#each anchors as a (a.anchor_id)}
-          <div class="rail-item mono">
+          <div class="rail-item mono" data-verified={anchorVerifyOk[a.anchor_id] ? "1" : "0"}>
             <div class="rail-item-head">
               <span class="rail-chain">{a.target_chain}</span>
-              <EvidenceBadge label="EXTERNAL_RECORDED" recordClass="REAL" keyClass="PROD" verification="unverified" />
+              <EvidenceBadge label="EXTERNAL_RECORDED" recordClass="REAL" keyClass="PROD" verification={anchorVerifyOk[a.anchor_id] ? "verified" : "unverified"} />
+              {#if anchorVerifyOk[a.anchor_id]}<span class="rail-vpip" title="Commitment recomputed from the anchor public fields" aria-hidden="true"></span>{/if}
               <span class="rail-time">{a.created_at?.slice(0, 19).replace("T", " ")}</span>
               <button class="btn-ghost btn-sm" onclick={() => verifyAnchor(a)}>VERIFY</button>
             </div>
@@ -427,6 +434,18 @@
   .rail-kv code { color: #e8ecf1; word-break: break-all; }
   .rail-verify { font-size: 10px; color: #fca5a5; letter-spacing: 0.06em; }
   .rail-verify.ok { color: #22c55e; }
+  /* ── anchor rail micro-detail: verification is visible, not implied ── */
+  .rail-item { position: relative; transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease; }
+  .rail-item[data-verified="1"] { border-color: rgba(34,197,94,0.42);
+    background: linear-gradient(100deg, rgba(34,197,94,0.07), transparent 42%);
+    box-shadow: inset 2px 0 0 rgba(34,197,94,0.75), 0 0 18px rgba(34,197,94,0.10); }
+  .rail-item[data-verified="1"]::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(34,197,94,0.8)); }
+  .rail-vpip { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; flex: none; align-self: center;
+    box-shadow: 0 0 8px rgba(34,197,94,0.85), 0 0 2px rgba(34,197,94,1);
+    animation: rail-vpip-in 0.45s cubic-bezier(0.3,1.3,0.5,1) both; }
+  @keyframes rail-vpip-in { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.45); } 100% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .rail-vpip { animation: none; } .rail-item { transition: none; } }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
