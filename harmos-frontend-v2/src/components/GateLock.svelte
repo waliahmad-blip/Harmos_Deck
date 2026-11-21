@@ -243,7 +243,7 @@
         <div class="section"><span class="mono sec-label">SIGNATURES</span><span class="mono sec-val" style="color:#00e5ff">ML-DSA-87 · FIPS 204</span></div>
         <div class="section"><span class="mono sec-label">KEY EXCHANGE</span><span class="mono sec-val" style="color:#00e5ff">ML-KEM-1024 · FIPS 203</span></div>
         <div class="section"><span class="mono sec-label">DIGESTS</span><span class="mono sec-val" style="color:#00e5ff">SHA-512 · FIPS 180-4</span></div>
-        <div class="section"><span class="mono sec-label">CHECKPOINTS</span><span class="mono sec-val" style="color:#a855f7">ML-DSA + SLH-DSA · AND</span></div>
+        <div class="section"><span class="mono sec-label">CHECKPOINTS</span><span class="mono sec-val" style="color:#a855f7">ML-DSA + SLH-DSA · AND-POLICY</span></div>
         <div class="section"><span class="mono sec-label">PASSWORD KDF</span><span class="mono sec-val" style="color:#a855f7">ARGON2id · RFC 9106</span></div>
         <div class="section"><span class="mono sec-label">EVIDENCE LABELS</span><span class="mono sec-val" style="color:#7aa0d2">MLDSA87 / EXTERNAL_RECORDED / NONE</span></div>
         <div class="section"><span class="mono sec-label">EDGE TLS</span><span class="mono sec-val" style="color:#f59e0b">CLASSICAL · CONFIDENTIALITY ONLY</span></div>

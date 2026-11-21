@@ -126,8 +126,8 @@
                 <span class="st-meta mono">{t.asset_type} · {t.jurisdiction} · {t.status}</span>
               </div>
               <div class="st-row-side">
-                {#if t.attestation_signature}
-                  <EvidenceBadge label="MLDSA87" recordClass="REAL" keyClass="PROD" verification={verifyOk[t.twin_id] ? "verified" : "unverified"} />
+                {#if t.attestation_signature && verifyOk[t.twin_id]}
+                  <EvidenceBadge label="MLDSA87" recordClass="REAL" keyClass="PROD" verification="verified" />
                 {:else}
                   <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
                 {/if}
