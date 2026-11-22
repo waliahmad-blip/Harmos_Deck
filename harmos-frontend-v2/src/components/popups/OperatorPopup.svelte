@@ -34,17 +34,17 @@
 
   const SIM_IDENTITY: PopupRow[] = [
     { label: "OPERATOR", value: "LOCAL SESSION", tone: "proof" },
-    { label: "ROLE", value: "OBSERVER", tone: "intel" },
-    { label: "PLAN", value: "FREE", tone: "intel" },
+    { label: "ROLE", value: "NOT REPORTED", tone: undefined },
+    { label: "PLAN", value: "NOT REPORTED", tone: undefined },
     { label: "MFA", value: "NOT REPORTED", tone: "amber" },
-    { label: "LOCK SEQUENCE", value: "SET", tone: "proof" },
+    { label: "LOCK SEQUENCE", value: "NOT REPORTED", tone: undefined },
   ];
   const SIM_SESSIONS: PopupRow[] = [
     { label: "THIS DEVICE", value: "ACTIVE NOW", tone: "intel" },
-    { label: "SESSIONS", value: "1 OPEN", tone: "proof" },
+    { label: "SESSIONS", value: "NOT REPORTED", tone: undefined },
   ];
   const SIM_AUDIT: PopupRow[] = [
-    { label: "LOGIN", value: "LOCAL · JUST NOW", tone: "intel" },
+    { label: "LOGIN", value: "NOT REPORTED", tone: undefined },
     { label: "VAULT", value: "NOT REPORTED", tone: "proof" },
   ];
 

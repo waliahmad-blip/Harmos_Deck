@@ -33,14 +33,14 @@
   const level = $derived<"live" | "sim" | "mock">(live >= 2 ? "live" : link.gatewayUp ? "sim" : "mock");
 
   const SIM_NETWORK: PopupRow[] = [
-    { label: "PASSPORTS", value: "DID REGISTRY (SIM)", tone: "proof" },
-    { label: "CHANNELS", value: "OPEN", tone: "intel" },
+    { label: "PASSPORTS", value: "NOT REPORTED", tone: undefined },
+    { label: "CHANNELS", value: "NOT REPORTED", tone: undefined },
     { label: "ORDERBOOK", value: "NOT REPORTED", tone: "proof" },
   ];
   const SIM_SLAS: PopupRow[] = [
-    { label: "ACTIVE SLA", value: "13", tone: "intel" },
-    { label: "AT RISK", value: "1", tone: "amber" },
-    { label: "BREACHED 24H", value: "0", tone: "proof" },
+    { label: "ACTIVE SLA", value: "NOT REPORTED", tone: undefined },
+    { label: "AT RISK", value: "NOT REPORTED", tone: undefined },
+    { label: "BREACHED 24H", value: "NOT REPORTED", tone: undefined },
   ];
 
   const showNetwork = $derived(network.length ? network : SIM_NETWORK);
