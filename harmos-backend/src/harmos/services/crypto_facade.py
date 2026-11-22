@@ -29,7 +29,8 @@ class SealEngine:
 
 class VerifyEngine:
     @staticmethod
-    def verify(sealed: dict[str, Any], public_key_hex: str) -> bool:
+    def verify(sealed: dict[str, Any], public_key_hex: str,
+               expected_plane: str | None = None) -> bool:
         try:
             message = sealed["message"]
             signature = sealed["signature"]
@@ -40,4 +41,9 @@ class VerifyEngine:
             return False
         if not isinstance(message, bytes):
             return False
+        # Cross-plane replay: if the verifier expects a plane, the sealed record
+        # must carry the same plane. A record from another plane is a replay.
+        if expected_plane is not None:
+            if sealed.get("plane") != expected_plane:
+                return False
         return PQCSigner.verify_message(message, signature, public_key_hex)
