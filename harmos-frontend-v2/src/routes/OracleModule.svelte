@@ -44,15 +44,19 @@
     { node: "ZERO-EGRESS GATE", risk: 4, note: "outbound socket count = 0 ✓" },
     { node: "SEALED OUTPUT", risk: 12, note: "response wrapped · ML-DSA signed" },
   ];
-  function runRouteSim() {
+  async function runRouteSim(): Promise<void> {
     if (routeRunning) return;
     routeRunning = true; routeHops = [];
-    ROUTE_STAGES.forEach((h, i) => {
-      packetTimers.push(setTimeout(() => {
-        routeHops = [...routeHops, h];
-        if (i === ROUTE_STAGES.length - 1) routeRunning = false;
-      }, 550 * (i + 1)));
-    });
+    try {
+      const d = (await gateway.oracle.simulateRoute({})) as Record<string, unknown>;
+      const hops = d.hops ?? d.stages ?? d.route;
+      if (Array.isArray(hops)) {
+        routeHops = hops.map((h) => {
+          const o = h as Record<string, unknown>;
+          return { node: String(o.node ?? o.stage ?? "—"), risk: Number(o.risk ?? 0), note: String(o.note ?? o.detail ?? "—") };
+        });
+      }
+    } catch { /* no scripted route trace */ } finally { routeRunning = false; }
   }
 
   // ── 04 · zero-egress validator ──────────────────────────────────
@@ -67,15 +71,29 @@
     { check: "egress proxy denylist enforced", ok: true },
     { check: "sealed response channel only", ok: true },
   ];
-  function runEgress() {
+  async function runEgress(): Promise<void> {
     if (egressState === "RUNNING") return;
     egressState = "RUNNING"; egressLog = [];
-    EGRESS_CHECKS.forEach((c, i) => {
-      packetTimers.push(setTimeout(() => {
-        egressLog = [...egressLog, c];
-        if (i === EGRESS_CHECKS.length - 1) egressState = c.ok && egressLog.every((x) => x.ok) ? "PASS" : "FAIL";
-      }, 320 * (i + 1)));
-    });
+    try {
+      let payload: unknown;
+      try { payload = JSON.parse(egressPayload); } catch { payload = { raw: egressPayload }; }
+      const d = (await gateway.oracle.validateEgress({ payload })) as Record<string, unknown>;
+      const checks = d.checks ?? d.results ?? d.log;
+      if (Array.isArray(checks)) {
+        egressLog = checks.map((c) => {
+          const o = c as Record<string, unknown>;
+          return { check: String(o.check ?? o.name ?? "—"), ok: o.ok === true || o.passed === true };
+        });
+      }
+      const verdict = String(d.verdict ?? d.state ?? "").toUpperCase();
+      if (verdict === "PASS" || verdict === "FAIL") egressState = verdict as "PASS" | "FAIL";
+      else if (egressLog.length) egressState = egressLog.every((x) => x.ok) ? "PASS" : "FAIL";
+      else { egressLog = [{ check: "the gateway returned no egress checks", ok: false }]; egressState = "FAIL"; }
+    } catch (e) {
+      // Fail closed: an unconfirmed egress validation is never a PASS.
+      egressLog = [{ check: `validation unavailable — ${e instanceof Error ? e.message : String(e)}`, ok: false }];
+      egressState = "FAIL";
+    }
   }
 
   // ── 05 · epistemic manifold ─────────────────────────────────────
@@ -124,15 +142,19 @@
     { text: "Counter: Sentinel flags medium anomaly INV-03 touch T+01:12 ago", conf: 0.71 },
     { text: "Resolve: anomaly within grace band; settle with escrow at 1.6×", conf: 0.84 },
   ];
-  function runReasoning() {
+  async function runReasoning(): Promise<void> {
     if (reasonRunning) return;
     reasonRunning = true; reasonSteps = [];
-    REASON_SCRIPT.forEach((s, i) => {
-      packetTimers.push(setTimeout(() => {
-        reasonSteps = [...reasonSteps, { hop: i + 1, ...s }];
-        if (i === REASON_SCRIPT.length - 1) reasonRunning = false;
-      }, 800 * (i + 1)));
-    });
+    try {
+      const d = (await gateway.oracle.deepReasoning({ query: reasonQuery })) as Record<string, unknown>;
+      const steps = d.steps ?? d.reasoning ?? d.trace;
+      if (Array.isArray(steps)) {
+        reasonSteps = steps.map((s, i) => {
+          const o = s as Record<string, unknown>;
+          return { hop: i + 1, text: String(o.text ?? o.step ?? "—"), conf: Number(o.conf ?? o.confidence ?? 0) };
+        });
+      }
+    } catch { /* no scripted reasoning trace */ } finally { reasonRunning = false; }
   }
 
   // ── 09/11 · knowledge graph + subgraph ──────────────────────────
