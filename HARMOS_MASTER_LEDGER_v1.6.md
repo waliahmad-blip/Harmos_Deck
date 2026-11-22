@@ -5168,3 +5168,21 @@ X19. OPEN AFTER THIS RECORD. 7c items 3-6 (delegation re-verification, checkpoin
     owed. The 202 String(64) column question is unresolved: the handoff record
     says stage 8 widened 54 columns, the frontend audit reports 202 still at
     String(64). That contradiction must be settled before launch.
+
+================================================================================
+APPENDIX Y — SESSION RECORD 2026-11-22 (ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+Y1. M1 MIGRATION INCIDENT CLOSED. The three dropped bazar_realms columns
+    (split_owner_pct, split_treasury_pct, split_network_pct) were dropped by
+    migration 0015. The incident record said one row held values. The current
+    Neon database has zero bazar_realms rows, so there is no live data to
+    recover. The historical loss stays recorded; the recovery from the November
+    backups is no longer required for the live database. If the realm is ever
+    restored from backup, the values can be recovered then.
+
+Y2. C3 HANDSHAKE WAVES A AND B COMPLETE (commit 0f120ca). The module passes
+    13/13 conformance controls against the real PQCSigner backend. Waves C and D
+    (genesis-signed certificates, membership table, signed rekey, flip gate)
+    remain open.
