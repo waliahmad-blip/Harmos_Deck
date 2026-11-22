@@ -405,9 +405,9 @@
     packetTimers.forEach(clearTimeout);
   });
 </script>
-<SignInGate />
 
 <div class="module-page ora-page" class:ready style="--m-accent:{V};--m-accent-rgb:{VA}">
+  <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

@@ -70,6 +70,7 @@
   let sealFlash = $state(false);
 
   let sel = $derived(disputes[Math.min(selDisp, disputes.length - 1)]);
+  let selVerdict = $derived(verdicts.find((v) => v.dispute_id === sel?.dispute_id) ?? null);
 
   // ── THE WEIGHING hero ────────────────────────────────────────────
   // Column fill derives from the REAL weight ratio of the selected
@@ -657,6 +658,7 @@
             <span class="vd-claim-label">CLAIM · {sel.amount} HCR</span>
             {sel.claim}
           </div>
+          {#if selVerdict}<div class="vd-detailbar"><span class="vd-vhash" title={selVerdict.chain_hash}>⛓ {selVerdict.chain_hash}</span><span class="vd-vhash" title={selVerdict.prev_chain_hash}>⛓ {selVerdict.prev_chain_hash}</span></div>{/if}
           <div class="vd-detailbar">
             <select class="vd-input mono vd-mini" onchange={(e) => bumpPriority((e.target as HTMLSelectElement).value)} aria-label="set priority">
               <option value="">PRIORITY…</option><option>LOW</option><option>NORMAL</option><option>HIGH</option><option>CRITICAL</option>
