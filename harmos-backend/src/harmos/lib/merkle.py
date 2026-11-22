@@ -1947,6 +1947,17 @@ class PQCSigner:
 
     __slots__ = ("_key", "_public_raw", "_fingerprint", "_retired")
 
+    @classmethod
+    def generate(cls) -> "PQCSigner":
+        """Generate a fresh signer from a random 32-byte seed.
+
+        The C3 handshake harness calls this to mint ephemeral identities. The
+        seed is generated here, never supplied by the caller, and is not retained
+        as an attribute (the signer keeps only the key object and public bytes).
+        """
+        import secrets
+        return cls(secrets.token_hex(32))
+
     def __init__(self, seed_hex: str | None = None) -> None:
         if seed_hex is None:
             seed_hex = os.environ.get(KEY_ENV_VAR, "").strip()
