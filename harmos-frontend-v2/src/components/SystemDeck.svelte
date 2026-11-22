@@ -68,8 +68,8 @@
     if (!api.hasToken()) {
       data.operator = [
         { label: "OPERATOR", value: "LOCAL SESSION" },
-        { label: "MFA", value: "ARMED (SIM)", tone: "amber" },
-        { label: "API KEYS", value: "VAULT SEALED", tone: "proof" },
+        { label: "MFA", value: "NOT REPORTED", tone: "amber" },
+        { label: "API KEYS", value: "NOT REPORTED", tone: "proof" },
       ];
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     } else
@@ -84,8 +84,8 @@
     } catch {
       data.operator = [
         { label: "OPERATOR", value: "LOCAL SESSION" },
-        { label: "MFA", value: "ARMED (SIM)", tone: "amber" },
-        { label: "API KEYS", value: "VAULT SEALED", tone: "proof" },
+        { label: "MFA", value: "NOT REPORTED", tone: "amber" },
+        { label: "API KEYS", value: "NOT REPORTED", tone: "proof" },
       ];
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     }
@@ -383,7 +383,7 @@
      SURFACE DATA CONTRACT (per cell)
        OPERATOR (auth)
          live   : /v1/auth/me → operator identity, ROLE chip, PLAN chip
-         sim/mock : LOCAL SESSION · MFA ARMED (SIM) · VAULT SEALED
+         sim/mock : LOCAL SESSION · MFA NOT REPORTED · API KEYS NOT REPORTED
          Phase 9 adds: sessions + REVOKE, api-keys + rotate, MFA wizard
        LEDGER (billing)
          live   : /v1/billing/usage → plan, credits used, remaining
