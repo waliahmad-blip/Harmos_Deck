@@ -857,20 +857,6 @@ class BazarSignerModel(Base):
     created_at: Mapped[str] = mapped_column(Float, default=utc_now)
 
 
-class BazarStateTransitionModel(Base):
-    """Append-only ML-DSA-87 signed state transition for a bazar deal."""
-
-    __tablename__ = "bazar_state_transitions"
-
-    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    row_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
-    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
-    body_json: Mapped[str] = mapped_column(Text, nullable=False)
-    signature_hex: Mapped[str] = mapped_column(String(9254), nullable=False)
-    public_key_hex: Mapped[str] = mapped_column(String(5184), nullable=False)
-    created_at: Mapped[str] = mapped_column(String(40), nullable=False)
-
-
 class BazarDealEventModel(Base):
     """One sealed leaf in a deal's merkle chain.
 

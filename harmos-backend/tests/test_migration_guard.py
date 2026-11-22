@@ -79,10 +79,13 @@ def test_destructive_pending_run_is_refused_unless_overridden():
     assert assert_no_destructive(pairs, {DESTRUCTIVE_OVERRIDE_ENV: "1"}) is None
 
 
-def test_the_real_chain_has_exactly_one_destructive_upgrade():
+def test_the_real_chain_has_exactly_two_destructive_upgrades():
     versions = BACKEND / "migrations" / "versions"
     pairs = [(p.stem, p.read_text(encoding="utf-8")) for p in sorted(versions.glob("*.py"))]
-    assert destructive_revisions(pairs) == ["0015_retire_revenue_split"]
+    assert destructive_revisions(pairs) == [
+        "0015_retire_revenue_split",
+        "0025_drop_state_transitions",
+    ]
 
 
 def test_env_refuses_a_destructive_step_on_a_scratch_database(tmp_path, monkeypatch):
