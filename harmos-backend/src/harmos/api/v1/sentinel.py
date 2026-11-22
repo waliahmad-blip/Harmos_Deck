@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from harmos.config import settings
 from harmos.core.security import check_permission
-from harmos.deps import get_current_tenant
+from harmos.deps import get_current_tenant, require_auth
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 from harmos.schemas.sentinel import (
     CircuitBreakerTripRequest,
@@ -40,6 +40,7 @@ from harmos.schemas.sentinel import (
     EmergencyContainmentRequest,
     EmergencyDeescalateRequest,
 )
+from harmos.services.dms_watchdog_client import fetch_status
 from harmos.services.fee_engine import fee_engine
 from harmos.services.sentinel_service import (
     sentinel_pipeline,
@@ -737,6 +738,18 @@ async def query_dead_mans_switch(
     """Evaluates the hardware Dead Man's Switch silence timer and countdown."""
     status_data = sentinel_pipeline.check_dead_mans_switch()
     return {"success": True, "dead_mans_switch": status_data}
+
+
+DEFAULT_WATCHDOG_STATUS_URL: str = "http://127.0.0.1:8765/v1/dms/status"
+
+
+@router.get("/sentinel/dead-mans-switch/watchdog")
+async def query_watchdog_status(
+    tenant: dict = Depends(require_auth),
+) -> Dict[str, Any]:
+    """The separate watchdog process's live state. Read-only. 'unreachable' means no state can be shown."""
+    url = os.environ.get("HARMOS_DMS_STATUS_URL", "").strip() or DEFAULT_WATCHDOG_STATUS_URL
+    return {"success": True, "watchdog": fetch_status(url)}
 
 
 @router.post("/sentinel/dead-mans-switch/ping")
