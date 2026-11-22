@@ -95,7 +95,7 @@ import time
 from dataclasses import asdict, dataclass, field
 from typing import Any, Callable, Final, Mapping
 
-from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
+from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner, TelemetryError
 from harmos.lib.merkle import MerkleTree, verify_merkle_proof
 
 # Logging: structlog when present, the same call shape over stdlib otherwise.
@@ -163,9 +163,11 @@ def _counter(name: str, doc: str, labels: tuple[str, ...]) -> Any:
         return _NullMetric()
     try:
         return _PromCounter(name, doc, labelnames=list(labels))
-    except ValueError:
-        # Already registered in this process by an earlier import.
-        return _NullMetric()
+    except ValueError as exc:
+        # A collision is a real fault (two modules claiming one name). It must
+        # surface, not hide behind a null metric (D158). The null path above is
+        # for an absent prometheus_client, which is deliberate.
+        raise TelemetryError(f"metric {name!r} already registered: {exc}") from exc
 
 
 def _histogram(name: str, doc: str, buckets: tuple[float, ...]) -> Any:
@@ -173,8 +175,8 @@ def _histogram(name: str, doc: str, buckets: tuple[float, ...]) -> Any:
         return _NullMetric()
     try:
         return _PromHistogram(name, doc, buckets=list(buckets))
-    except ValueError:
-        return _NullMetric()
+    except ValueError as exc:
+        raise TelemetryError(f"metric {name!r} already registered: {exc}") from exc
 
 
 def _record(counter: Any, **labels: str) -> None:
