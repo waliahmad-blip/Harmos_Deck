@@ -50,7 +50,7 @@
 
   // ── 06/07/08 · PCR ops: replay verify · extend · reset ─────────
   let replayState = $state<"IDLE" | "RUNNING" | "MATCH" | "TAMPER">("IDLE");
-  let extendVal = $state("d9c4…new-measure");
+  let extendVal = $state("");   // never prefill: this value is committed to a PCR
   let extendState = $state<"IDLE" | "DONE">("IDLE");
   let resetAuth = $state("");
   let resetState = $state<"IDLE" | "DENIED" | "QUEUED">("IDLE");

@@ -1,19 +1,18 @@
 <script lang="ts">
   interface Blip { angle: number; dist: number; tone: "intel" | "amber" | "alert"; label: string; }
 
-  let { blips = [] as Blip[] } = $props();
+  let { blips = [] as Blip[], level }: { blips?: Blip[]; level?: "live" | "sim" | "mock" } = $props();
 
-  const defaults: Blip[] = [
-    { angle: 45, dist: 0.6, tone: "amber", label: "PORT SCAN" },
-    { angle: 210, dist: 0.85, tone: "alert", label: "CERT EXPIRY" },
-    { angle: 330, dist: 0.4, tone: "intel", label: "HONEYPOT" },
-  ];
-  const all = $derived(blips.length ? blips : defaults);
+  // No invented threats. An empty anomaly feed means nothing was served —
+  // it must never render as PORT SCAN / CERT EXPIRY / HONEYPOT detections.
+  const all = $derived(blips);
+  const shown = $derived(level ?? (all.length ? "live" : "mock"));
 </script>
 
 <div class="threat-radar hud-panel" role="img" aria-label="Threat radar sweep">
   <header class="hud-head">
     <span class="hud-title">THREAT RADAR</span>
+    <span class="chip chip-{shown}" title="Data source: {shown}">{shown}</span>
     <div class="hud-rule"></div>
   </header>
 
@@ -35,6 +34,8 @@
   <ul class="blip-list mono">
     {#each all as b, i (i)}
       <li><span class="b-mark b-{b.tone}"></span><span class="b-label">{b.label}</span></li>
+    {:else}
+      <li class="b-none"><span class="b-none-orb" aria-hidden="true"></span>NO ANOMALY ROWS SERVED</li>
     {/each}
   </ul>
 </div>
@@ -70,4 +71,19 @@
   .b-label { color: var(--ink-dim); }
 
   @media (prefers-reduced-motion: reduce) { .sweep-wedge { animation: none; } .blip { animation: none; opacity: 0.85; } }
+  /* ── provenance + empty state micro-detail ── */
+  .chip { font-family: 'JetBrains Mono', monospace; font-size: 7px; font-weight: 700; letter-spacing: 0.16em;
+    padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
+  .chip-live { color: #4ade80; border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
+  .chip-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
+  .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
+  .blip-list li { transition: transform 0.16s ease, opacity 0.16s ease; }
+  .blip-list li:hover { transform: translateX(-2px); }
+  .b-none { display: flex; align-items: center; gap: 8px; font-size: 8px; letter-spacing: 0.16em;
+    color: rgba(122,160,210,0.55); padding: 6px 0; }
+  .b-none-orb { width: 12px; height: 12px; border-radius: 50%; border: 1px dashed rgba(122,160,210,0.45);
+    background: radial-gradient(circle, rgba(122,160,210,0.16), transparent 70%);
+    animation: b-none-pulse 2.6s ease-in-out infinite; }
+  @keyframes b-none-pulse { 0%,100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
+  @media (prefers-reduced-motion: reduce) { .b-none-orb { animation: none; } .blip-list li:hover { transform: none; } }
 </style>
