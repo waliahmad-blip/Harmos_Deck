@@ -24,7 +24,7 @@ export const MOCK_STATS: Record<string, Stat[]> = {
   core: [
     { label: "MLTA KERNEL", value: "UPTIME 99.97%", tone: "intel" },
     { label: "MANIFEST HASH", value: "VERIFIED", tone: "proof" },
-    { label: "MERKLE ROOT", value: "0x9F…C2", tone: "intel" },
+    { label: "MERKLE ROOT", value: "NOT REPORTED", tone: "intel" },
   ],
   sentinel: [
     { label: "CIRCUIT BREAKERS", value: "ALL CLOSED", tone: "intel" },

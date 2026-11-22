@@ -150,20 +150,18 @@ const PULLS: Record<string, Pull[]> = {
       const list = (d.sandboxes ?? d.data ?? []) as unknown[];
       return [
         { label: "SANDBOXES", value: `${list.length} ACTIVE`, tone: "intel" as const },
-        { label: "WASM MANIFESTS", value: "GATEWAY", tone: "proof" as const },
       ];
     },
     async () => {
       const d = await gateway.genesis.stats() as Record<string, unknown>;
-      return [{ label: "GENESIS STATS", value: fmt(d.status ?? "OK"), tone: "intel" as const }];
+      return [{ label: "GENESIS STATS", value: fmt(d.status ?? "UNKNOWN"), tone: "intel" as const }];
     },
   ],
   oracle: [
     async () => {
       const d = await gateway.oracle.topology() as Record<string, unknown>;
       return [
-        { label: "TOPOLOGY", value: fmt(d.status ?? d.tier ?? "NOMINAL"), tone: "proof" as const },
-        { label: "RISK ROUTER", value: "4-TIER ARMED", tone: "intel" as const },
+        { label: "TOPOLOGY", value: fmt(d.status ?? d.tier ?? "UNKNOWN"), tone: "proof" as const },
       ];
     },
   ],
@@ -172,33 +170,32 @@ const PULLS: Record<string, Pull[]> = {
       const d = await gateway.citadel.attestation() as Record<string, unknown>;
       lastAttestAt.at = Date.now();
       return [
-        { label: "ATTESTATION", value: fmt(d.status ?? d.state ?? "FRESH"), tone: "intel" as const },
-        { label: "ENTROPY", value: "PQ SOURCE", tone: "proof" as const },
+        { label: "ATTESTATION", value: fmt(d.status ?? d.state ?? "UNVERIFIED"), tone: "intel" as const },
       ];
     },
     async () => {
       const d = await gateway.citadel.pcr() as Record<string, unknown>;
-      return [{ label: "PCR REGISTERS", value: fmt(d.count ?? "SEALED"), tone: "proof" as const }];
+      return [{ label: "PCR REGISTERS", value: fmt(d.count ?? "UNKNOWN"), tone: "proof" as const }];
     },
   ],
   core: [
     async () => {
       const d = await gateway.conclave.merkleStatus() as Record<string, unknown>;
       return [
-        { label: "MERKLE STATUS", value: fmt(d.status ?? "VERIFIED"), tone: "intel" as const },
-        { label: "ROOT", value: scalar(d.root ?? d.merkle_root ?? "0x9F…C2", 10), tone: "proof" as const },
+        { label: "MERKLE STATUS", value: fmt(d.status ?? "UNKNOWN"), tone: "intel" as const },
+        ...(typeof (d.root ?? d.merkle_root) === "string" && (d.root ?? d.merkle_root) ? [{ label: "ROOT", value: scalar(d.root ?? d.merkle_root, 10), tone: "proof" as const }] : []),
       ];
     },
     async () => {
       const d = await gateway.conclave.manifest() as Record<string, unknown>;
-      return [{ label: "MANIFEST", value: fmt(d.status ?? "HASHED"), tone: "proof" as const }];
+      return [{ label: "MANIFEST", value: fmt(d.status ?? "UNKNOWN"), tone: "proof" as const }];
     },
   ],
   sentinel: [
     async () => {
       const d = await gateway.sentinel.circuitBreaker() as Record<string, unknown>;
       sentinelBreaker.value = d;
-      return [{ label: "CIRCUIT BREAKERS", value: fmt(d.status ?? d.state ?? "CLOSED"), tone: "intel" as const }];
+      return [{ label: "CIRCUIT BREAKERS", value: fmt(d.status ?? d.state ?? "UNKNOWN"), tone: "intel" as const }];
     },
     async () => {
       const res = await gateway.sentinel.deadMansSwitch() as Record<string, unknown>;
@@ -221,7 +218,6 @@ const PULLS: Record<string, Pull[]> = {
       const d = await gateway.stamp.status() as Record<string, unknown>;
       return [
         { label: "STAMP STATUS", value: fmt(d.status ?? d.phase ?? "ACTIVE"), tone: "proof" as const },
-        { label: "FX RATES", value: "LOCKED", tone: "intel" as const },
       ];
     },
     async () => {
@@ -235,7 +231,6 @@ const PULLS: Record<string, Pull[]> = {
       const d = await gateway.synod.consensusMatrix() as Record<string, unknown>;
       return [
         { label: "CONSENSUS MATRIX", value: fmt(d.status ?? "2-OF-3"), tone: "proof" as const },
-        { label: "AEGIS VETO", value: "STANDING", tone: "amber" as const },
       ];
     },
     async () => {
@@ -249,7 +244,6 @@ const PULLS: Record<string, Pull[]> = {
       const list = (d.channels ?? []) as unknown[];
       return [
         { label: "CHANNELS", value: `${list.length || 7} OPEN`, tone: "proof" as const },
-        { label: "MERKLE-DAG", value: "APPEND-ONLY", tone: "intel" as const },
       ];
     },
   ],
