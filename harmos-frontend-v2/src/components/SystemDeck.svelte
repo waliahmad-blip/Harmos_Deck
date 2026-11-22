@@ -95,14 +95,14 @@
       data.ledger = [
         { label: "PLAN", value: String(u.plan ?? "FREE").toUpperCase() },
         { label: "CREDITS USED", value: String(u.credits_used ?? 0), tone: "proof" },
-        { label: "REMAINING", value: String(u.credits_remaining ?? "∞"), tone: "intel" },
+        { label: "REMAINING", value: String(u.credits_remaining ?? "—"), tone: "intel" },
       ];
       setProvenance("deck-ledger", "live");
     } catch {
       data.ledger = [
         { label: "PLAN", value: "FREE (SIM)" },
-        { label: "STAKING POOL", value: "EPOCH OPEN", tone: "proof" },
-        { label: "SETTLEMENT", value: "CRYPTO-READY", tone: "intel" },
+        { label: "STAKING POOL", value: "NOT REPORTED", tone: "proof" },
+        { label: "SETTLEMENT", value: "NOT REPORTED", tone: "intel" },
       ];
       setProvenance("deck-ledger", link.gatewayUp ? "sim" : "mock");
     }
@@ -111,15 +111,15 @@
       const n = await gateway.machina.networkStats() as Record<string, unknown>;
       data.economy = [
         { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "—") },
-        { label: "CHANNELS", value: String(n.channels ?? "OPEN"), tone: "proof" },
-        { label: "ORDERBOOK", value: String(n.orders ?? "LIVE"), tone: "intel" },
+        { label: "CHANNELS", value: String(n.channels ?? "—"), tone: "proof" },
+        { label: "ORDERBOOK", value: String(n.orders ?? "—"), tone: "intel" },
       ];
       setProvenance("deck-economy", "live");
     } catch {
       data.economy = [
         { label: "PASSPORTS", value: "DID REGISTRY (SIM)" },
-        { label: "SLA GUARDS", value: "ENFORCED", tone: "intel" },
-        { label: "EXCHANGE", value: "CDA LIVE", tone: "proof" },
+        { label: "SLA GUARDS", value: "NOT REPORTED", tone: "intel" },
+        { label: "EXCHANGE", value: "OFFLINE", tone: "amber" },
       ];
       setProvenance("deck-economy", link.gatewayUp ? "sim" : "mock");
     }
@@ -135,8 +135,8 @@
     } catch {
       data.channels = [
         { label: "WS HEALTH", value: link.conn === "live" ? "STREAMING" : "OFFLINE", tone: link.conn === "live" ? "intel" : "amber" },
-        { label: "REDACTION", value: "RULES ACTIVE", tone: "proof" },
-        { label: "REPLAY BUFFER", value: "SEEKABLE", tone: "proof" },
+        { label: "REDACTION", value: "NOT REPORTED", tone: "proof" },
+        { label: "REPLAY BUFFER", value: "NOT REPORTED", tone: "proof" },
       ];
       setProvenance("deck-channels", link.gatewayUp ? "sim" : "mock");
     }

@@ -271,25 +271,29 @@
     return due;
   }).length);
   const dmsTripped = $derived(dmsTrippedRaw === true || dmsStatus.toLowerCase() === "tripped");
+  // A pulse is evidence the sender ran — never that the switch will act.
+  const pulseAge = $derived(dmsSilence !== null ? Math.max(0, Math.round(dmsSilence)) : null);
   const pulseLabel = $derived.by(() => {
     if (!dmsVerified) return "PULSE UNVERIFIED";
     if (!dmsPulseSeen) return "NO PULSE RECEIVED";
-    if (dmsSilence !== null && dmsThreshold !== null && dmsSilence <= dmsThreshold) return "PULSE LIVE";
-    return "PULSE SILENT";
+    return pulseAge !== null ? `PULSE SEEN · ${pulseAge}s` : "PULSE SEEN";
   });
-  const pulseColor = $derived(!dmsVerified ? "#7aa0d2" : pulseLabel === "PULSE LIVE" ? "#22c55e" : pulseLabel === "PULSE SILENT" ? "#ef4444" : "#f59e0b");
+  const pulseStale = $derived(dmsSilence !== null && dmsThreshold !== null && dmsSilence > dmsThreshold);
+  const pulseColor = $derived(!dmsVerified ? "#7aa0d2" : !dmsPulseSeen ? "#f59e0b" : pulseStale ? "#f59e0b" : "#67e8f9");
   const dmsSilencePct = $derived(
     dmsSilence !== null && dmsThreshold !== null && dmsThreshold > 0
       ? Math.min(100, Math.max(0, (dmsSilence / dmsThreshold) * 100))
       : null
   );
-  const dmsStateText = $derived(dmsStatus ? dmsStatus.toUpperCase() : (dmsArmed ? "ARMED" : "DISARMED"));
+  // The gateway reports the in-process switch, not the watchdog. Its "armed"
+  // flag cannot prove anything is protecting the node, so it is never shown.
+  const dmsStateText = $derived(dmsTripped ? "TRIPPED" : (dmsPulseSeen ? "PULSE SEEN" : "NO PULSE"));
   // The API reports pulse silence, not whether the watchdog unit is installed.
   // Report the switch state and the observed pulse, never a safety guarantee.
   const dmsLabel = $derived.by(() => {
     if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation";
-    if (dmsTripped) return "tripped — requires re-arm by a containment officer";
-    return `${dmsStatus || (dmsArmed ? "armed" : "disarmed")} · ${pulseLabel.toLowerCase()} · deployment not reported`;
+    if (dmsTripped) return "TRIPPED — requires officer re-arm";
+    return `${dmsStateText} · ${pulseLabel.toLowerCase()} · watchdog status not reported to the gateway`;
   });
   const posture = $derived.by(() => {
     if ((dmsVerified && dmsTripped) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
@@ -403,17 +407,7 @@
   }
 
   // Re-arm is the only way out of a trip; containment_override required.
-  async function armSwitch(): Promise<void> {
-    if (dmsBusy) return;
-    dmsBusy = true;
-    try {
-      await gateway.sentinel.deadMansSwitchRearm({});
-      await readDms();
-      log("ok", "re-arm accepted — trip cleared by a containment officer");
-    } catch (e) { dmsRefusal(e, "re-arm"); }
-    finally { dmsBusy = false; }
-  }
-
+  
   // ── Quarantine actions ───────────────────────────────────────────────
   function releaseEntry(q: QuarantineEntry) {
     quarantine = quarantine.filter((x) => x.id !== q.id);
@@ -542,9 +536,6 @@
     </div>
     <div class="sn-cmdbar">
       <button class="sn-btn mono" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
-      {#if permsChecked && canContain}
-        <button class="sn-btn mono" style="--bc:{ACCENT}" disabled={dmsBusy} onclick={armSwitch} type="button">{dmsBusy ? "RE-ARMING…" : "⚠ RE-ARM SWITCH"}</button>
-      {/if}
       <button class="sn-btn mono" style="--bc:#f59e0b" class:sn-running={drillRunning} onclick={runDrill} type="button">⚡ FIRE DRILL</button>
       <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
@@ -610,7 +601,7 @@
       <!-- DEAD MAN'S SWITCH -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">DEAD MAN'S SWITCH</span>
-          <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · DEPLOYMENT NOT REPORTED</span></div>
+          <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · WATCHDOG STATUS NOT REPORTED</span></div>
         <div class="sn-dms">
           <div class="sn-dms-ring-wrap">
             <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="dead man switch telemetry dial">
@@ -656,7 +647,7 @@
                 <span class="sn-num">{dmsSilencePct !== null ? `${dmsSilencePct.toFixed(0)}%` : "—"}</span>
               </span>
               <span class="sn-dim">SWITCH STATE</span>
-              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — REQUIRES RE-ARM BY A CONTAINMENT OFFICER" : `${dmsStateText} · ${pulseLabel.toLowerCase()}`}</span>
+              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — requires officer re-arm" : `${dmsStateText} · ${pulseLabel.toLowerCase()}`}</span>
             </div>
             <div class="sn-trustees">
               {#each trustees as t, i (t.id)}

@@ -35,7 +35,7 @@
   ];
 
   let stats = $state<Stat[]>([]);
-  let inPct = $state(59); // in-share of the flow bar, 0-100
+  let inPct = $state(0); // in-share of the flow bar; never seeded with a made-up ratio
   let level = $state<"live" | "sim" | "mock">("mock");
 
   const shown = $derived(stats.length ? stats : FALLBACK);
@@ -51,6 +51,7 @@
     // honest SIM state without firing doomed requests (silences 401 noise).
     if (!api.hasToken()) {
       stats = [];
+      inPct = 0;
       level = link.gatewayUp ? "sim" : "mock";
       setProvenance("economy-flow", level);
       return;
