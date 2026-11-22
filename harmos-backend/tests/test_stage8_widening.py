@@ -155,9 +155,23 @@ class TestPostgresInserts:
         import sqlalchemy as sa
         engine = sa.create_engine(PG_URL)
         with engine.begin() as conn:
-            row = conn.execute(sa.text(
-                "SELECT entry_id FROM custody_ledger LIMIT 1")).fetchone()
-            assert row is not None, "seed a ledger row before running PG proofs"
+            # Seed a wallet and one ledger entry in this transaction. The proof
+            # needs a real row to write to; it must not depend on prior data.
+            seeded_wallet = "WLT-SEED-" + secrets.token_hex(4).upper()
+            seeded_entry = "LED-SEED-" + secrets.token_hex(6).upper()
+            conn.execute(sa.text(
+                "INSERT INTO custody_wallets (wallet_id, tenant_id, owner, label, currency, "
+                "balance, held, status, metadata_json, created_at) VALUES (:w, 'T-SEED', 'seed', "
+                "'pg-proof', 'USD', 0, 0, 'ACTIVE', '{}', '2026-11-18T00:00:00+00:00')"),
+                {"w": seeded_wallet})
+            conn.execute(sa.text(
+                "INSERT INTO custody_ledger (entry_id, wallet_id, tenant_id, ts, kind, amount, "
+                "balance_after, note, prev_entry_hash, entry_hash, transcript_version) VALUES "
+                "(:e, :w, 'T-SEED', '2026-11-18T00:00:00+00:00', 'FUND', 0, 0, 'pg-proof seed', "
+                "'', '', 2)"),
+                {"e": seeded_entry, "w": seeded_wallet})
+            row = (seeded_entry,)
+            assert row is not None
             digest = secrets.token_hex(64)
             conn.execute(sa.text(
                 "UPDATE custody_ledger SET entry_hash = :h WHERE entry_id = :id"),
