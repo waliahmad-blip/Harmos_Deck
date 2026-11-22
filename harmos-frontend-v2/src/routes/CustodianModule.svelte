@@ -77,11 +77,12 @@
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
       if (rows.length) settlements = rows;
+      actionError = "";
+      sealPulse = true;
+      setTimeout(() => (sealPulse = false), 1500);
     } catch (e) {
       actionError = e instanceof Error ? `SETTLEMENT REFUSED — ${e.message}` : "SETTLEMENT REFUSED";
     }
-    sealPulse = true;
-    setTimeout(() => (sealPulse = false), 1500);
   }
 
   async function createWallet() {
@@ -124,7 +125,7 @@
   // ── extended state (Phase 3.1 deep surface) ──────────────────────
   interface Payout { payout_id: string; wallet_id: string; amount: number; destination: string; interval: string; status: string; next_run: string }
   interface Withdrawal { withdrawal_id: string; wallet_id: string; amount: number; destination: string; reason: string; status: string; requested_by: string; requested_at?: string; cosigned_by?: string | null; cosigned_at?: string | null; executed_at?: string | null; cosign_signature_hex?: string | null }
-  let payouts = $state<Payout[]>([{ payout_id: "PAY-77AA10BC9F02", wallet_id: "WAL-7F3A11B2C9E4", amount: 25.0, destination: "ops-cold-wallet", interval: "WEEKLY", status: "SCHEDULED", next_run: "2026-10-12" }]);
+  let payouts = $state<Payout[]>([]);
   let paySrc = $state<Src>("SIM");
   let withdrawals = $state<Withdrawal[]>([]);
   let wdSrc = $state<Src>("SIM");
@@ -298,17 +299,31 @@
   }
 
   async function cancelBatch(id: string) {
-    try { await gateway.custodian.cancelSettlement(id); } catch { /* SIM */ }
-    settlements = settlements.map((x) => (x.batch_id === id ? { ...x, status: "CANCELLED" } : x));
+    try {
+      await gateway.custodian.cancelSettlement(id);
+      const s = (await gateway.custodian.settlements()) as Any;
+      const rows = (s.settlements ?? []) as Settlement[];
+      if (rows.length) settlements = rows;
+      actionError = "";
+    } catch (e) {
+      actionError = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
+    }
   }
 
   async function batchExecuteAll() {
     const queued = settlements.filter((s) => s.status === "QUEUED").map((s) => s.batch_id);
     if (!queued.length) return;
-    try { await gateway.custodian.batchExecute({ batch_ids: queued }); } catch { /* SIM */ }
-    settlements = settlements.map((x) => (queued.includes(x.batch_id) ? { ...x, status: "EXECUTED" } : x));
-    sealPulse = true;
-    setTimeout(() => (sealPulse = false), 1500);
+    try {
+      await gateway.custodian.batchExecute({ batch_ids: queued });
+      const s = (await gateway.custodian.settlements()) as Any;
+      const rows = (s.settlements ?? []) as Settlement[];
+      if (rows.length) settlements = rows;
+      actionError = "";
+      sealPulse = true;
+      setTimeout(() => (sealPulse = false), 1500);
+    } catch (e) {
+      actionError = e instanceof Error ? `BATCH EXECUTE REFUSED — ${e.message}` : "BATCH EXECUTE REFUSED";
+    }
     void refreshWallets(); void refreshLedger();
   }
 

@@ -25,6 +25,7 @@
   // Harmos never touches the money — the room seals PROOFS.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import { declaredKeyClass, type KeyClass } from "../../lib/evidence";
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
   import { bz, bzToken, fmtMoney, fmtTs, shortHash, shortId, errLine,
@@ -67,7 +68,7 @@
   let chainResults = $state<boolean[] | null>(null);
   let chainOk = $state<boolean | null>(null);
   let chainBrokenSeq = $state<number | null>(null);
-  let chainEvidence = $state<{ signed: number; legacy: number; label: "MLDSA87" | "NONE"; freshness: string } | null>(null);
+  let chainEvidence = $state<{ signed: number; legacy: number; label: "MLDSA87" | "NONE"; freshness: string; keyClass: KeyClass } | null>(null);
 
   const deal = $derived(room?.deal ?? {});
   const listing = $derived(room?.listing ?? {});
@@ -202,7 +203,7 @@
       const legacy = typeof res.legacy_unsigned_events === "number" ? res.legacy_unsigned_events : 0;
       const label = res.evidence_label === "MLDSA87" && verified && legacy === 0 ? "MLDSA87" : "NONE";
       const freshness = typeof res.freshness === "string" ? res.freshness : "unestablished";
-      chainEvidence = { signed, legacy, label, freshness };
+      chainEvidence = { signed, legacy, label, freshness, keyClass: declaredKeyClass(res) };
     } catch (e) {
       chainOk = false;
       chainResults = leaves.map(() => false);
@@ -436,11 +437,11 @@
         <ChainRiver {leaves} running={chainRunning} results={chainResults} />
         <div class="lt-evidence">
           {#if chainEvidence}
-            <EvidenceBadge label={chainEvidence.label} recordClass="REAL" keyClass="PROD" verification={chainEvidence.label === "MLDSA87" ? "verified" : "unverified"} />
+            <EvidenceBadge label={chainEvidence.label} recordClass="REAL" keyClass={chainEvidence.keyClass} verification={chainEvidence.label === "MLDSA87" ? "verified" : "unverified"} />
             <span class="lt-evnote mono">{chainEvidence.signed} signed · {chainEvidence.legacy} unsigned (legacy) · freshness {chainEvidence.freshness === "unestablished" ? "not established" : chainEvidence.freshness}.</span>
             {#if chainEvidence.legacy > 0}<span class="bz-legacy mono">unsigned (legacy) — {chainEvidence.legacy} pre-7c event(s) carry evidence NONE.</span>{/if}
           {:else}
-            <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
+            <EvidenceBadge label="NONE" recordClass="REAL" keyClass="UNDECLARED" verification="unverified" />
             <span class="lt-evnote mono">Tug the thread to verify the signed event chain; evidence renders only on real verification.</span>
           {/if}
         </div>

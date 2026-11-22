@@ -40,7 +40,7 @@
     <span class="seal-glyph" aria-hidden="true">{glyph}</span>
     <span class="seal-label">{label}</span>
     <span class="seal-record">{recordClass}</span>
-    <span class="seal-key" class:dev={keyClass === "DEV"}>{keyClass}</span>
+    <span class="seal-key" class:dev={keyClass === "DEV"} class:undeclared={keyClass === "UNDECLARED"}>{keyClass}</span>
     <span class="seal-verify">{verification}</span>
   {/if}
 </span>
@@ -65,6 +65,12 @@
   .seal-label { font-weight: 600; color: var(--ink); }
   .seal-record, .seal-key, .seal-verify { padding: 2px 5px; border-radius: 4px; border: 1px solid var(--line); }
   .seal-key.dev { color: var(--amber); border-color: var(--amber); box-shadow: 0 0 10px var(--amber-glow); font-weight: 700; }
+  .seal-key.undeclared {
+    color: var(--ink-faint); border-style: dashed; border-color: var(--line-strong);
+    letter-spacing: 0.14em; font-style: italic;
+    background: repeating-linear-gradient(135deg, rgba(148,182,226,0.05) 0 4px, transparent 4px 8px);
+  }
+  .evidence-seal[data-key="UNDECLARED"][data-verification="verified"] { border-color: var(--amber); box-shadow: 0 0 12px var(--amber-glow); }
   .evidence-seal[data-record="DEMONSTRATION"] { border-style: dashed; border-color: var(--amber); }
   .evidence-seal[data-label="MLDSA87"] .seal-glyph { color: var(--proof); }
   .evidence-seal[data-label="EXTERNAL_RECORDED"] .seal-glyph { color: var(--ink-dim); }

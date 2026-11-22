@@ -8,6 +8,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import { declaredKeyClass } from "../lib/evidence";
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway } from "../lib/api";
   import { go } from "../lib/router.svelte";
@@ -274,7 +275,7 @@
           <div class="rail-item mono" data-verified={anchorVerifyOk[a.anchor_id] ? "1" : "0"}>
             <div class="rail-item-head">
               <span class="rail-chain">{a.target_chain}</span>
-              <EvidenceBadge label="EXTERNAL_RECORDED" recordClass="REAL" keyClass="PROD" verification={anchorVerifyOk[a.anchor_id] ? "verified" : "unverified"} />
+              <EvidenceBadge label="EXTERNAL_RECORDED" recordClass="REAL" keyClass={declaredKeyClass(a)} verification={anchorVerifyOk[a.anchor_id] ? "verified" : "unverified"} />
               {#if anchorVerifyOk[a.anchor_id]}<span class="rail-vpip" title="Commitment recomputed from the anchor public fields" aria-hidden="true"></span>{/if}
               <span class="rail-time">{a.created_at?.slice(0, 19).replace("T", " ")}</span>
               <button class="btn-ghost btn-sm" onclick={() => verifyAnchor(a)}>VERIFY</button>

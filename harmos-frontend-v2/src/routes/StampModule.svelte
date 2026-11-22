@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { declaredKeyClass } from "../lib/evidence";
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway } from "../lib/api";
   import { HarmosApiError } from "../lib/apiError.js";
@@ -129,9 +130,9 @@
               </div>
               <div class="st-row-side">
                 {#if t.attestation_signature && verifyOk[t.twin_id]}
-                  <EvidenceBadge label="MLDSA87" recordClass="REAL" keyClass="PROD" verification="verified" />
+                  <EvidenceBadge label="MLDSA87" recordClass="REAL" keyClass={declaredKeyClass(t)} verification="verified" />
                 {:else}
-                  <EvidenceBadge label="NONE" recordClass="REAL" keyClass="PROD" verification="unverified" />
+                  <EvidenceBadge label="NONE" recordClass="REAL" keyClass={declaredKeyClass(t)} verification="unverified" />
                 {/if}
                 <button class="st-btn mono" type="button" onclick={() => verifyTwin(t.twin_id)}>VERIFY</button>
               </div>

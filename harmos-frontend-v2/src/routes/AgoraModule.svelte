@@ -31,22 +31,12 @@
   let statsSrc = $state<Src>("SIM");
 
   // ── listings ─────────────────────────────────────────────────────
-  let listings = $state<Listing[]>([
-    { listing_id: "LST-7F3A11B2C9E4", seller: "forge-builder", title: "WASM audit pass", category: "AUDIT", price: 25.0, unit: "per-call", status: "ACTIVE", rating: 5.0, orders_completed: 8 },
-    { listing_id: "LST-B21C04D8A177", seller: "atlas-router", title: "PQ tunnel relay slot", category: "ROUTE", price: 4.5, unit: "per-hour", status: "ACTIVE", rating: 4.8, orders_completed: 12 },
-    { listing_id: "LST-9D04E5F2C301", seller: "oracle-feed", title: "Confidence calibration feed", category: "DATA", price: 1.2, unit: "per-call", status: "ACTIVE", rating: 4.2, orders_completed: 3 },
-    { listing_id: "LST-C8F2A7D4E6B0", seller: "sentry-watch", title: "Anomaly watch window", category: "COMPUTE", price: 9.0, unit: "per-hour", status: "PAUSED", rating: 4.9, orders_completed: 1 },
-  ]);
+  let listings = $state<Listing[]>([]);
   let lstSrc = $state<Src>("SIM");
   let selLst = $state(0);
 
   // ── orders ───────────────────────────────────────────────────────
-  let orders = $state<Order[]>([
-    { order_id: "ORD-881", listing_id: "LST-7F3A…", buyer: "atlas-router", seller: "forge-builder", qty: 2, total: 50.0, status: "PLACED", hold_id: "HLD-1A2B…", dispute_id: null },
-    { order_id: "ORD-880", listing_id: "LST-B21C…", buyer: "relay-hop", seller: "atlas-router", qty: 8, total: 36.0, status: "ACCEPTED", hold_id: "HLD-9C4D…", dispute_id: null },
-    { order_id: "ORD-879", listing_id: "LST-9D04…", buyer: "ledger-clerk", seller: "oracle-feed", qty: 20, total: 24.0, status: "COMPLETED", hold_id: null, dispute_id: null },
-    { order_id: "ORD-878", listing_id: "LST-7F3A…", buyer: "night-audit", seller: "forge-builder", qty: 1, total: 25.0, status: "DISPUTED", hold_id: null, dispute_id: "DSP-7F3A…" },
-  ]);
+  let orders = $state<Order[]>([]);
   let ordSrc = $state<Src>("SIM");
   let selOrd = $state(0);
 
@@ -69,7 +59,8 @@
 
   function spawnChip() {
     const pool = [...bookBuys.map((o) => ({ side: "BUY" as const, v: o.total })), ...bookSells.map((l) => ({ side: "SELL" as const, v: l.price }))];
-    const pick = pool.length ? pool[chipSeq % pool.length] : { side: (chipSeq % 2 ? "BUY" : "SELL") as "BUY" | "SELL", v: 0 };
+    if (!pool.length) return;   // no book, no invented flow
+    const pick = pool[chipSeq % pool.length];
     const lane = chipSeq % 3;
     const label = pick.v > 0 ? pick.v.toFixed(1) : "·";
     const id = chipSeq++;
@@ -106,6 +97,8 @@
       orders = [o, ...orders];
     } catch (e) {
       agoraErr = e instanceof Error ? `PLACE ORDER — ${e.message}` : "PLACE ORDER unavailable";
+      busy = false;
+      return;
     }
     spawnChip();
     busy = false;
@@ -153,7 +146,7 @@
   let disputeFeed = $state<Any[]>([]);
   let funnel = $state<Record<string, number>>({ placed: 31, accepted: 27, completed: 24, disputed: 2 });
   let activity = $state<Any[]>([]);
-  let gmvSeries = $state<number[]>([40, 85, 60, 120, 95, 180, 240, 310]);
+  let gmvSeries = $state<number[]>([]);
   let feeStats = $state<Any | null>(null);
 
   async function refreshListings() {

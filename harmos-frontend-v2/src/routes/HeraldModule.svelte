@@ -33,36 +33,17 @@
   let statsSrc = $state<Src>("SIM");
 
   // ── broadcasts ───────────────────────────────────────────────────
-  let broadcasts = $state<Broadcast[]>([
-    { broadcast_id: "BRD-7F3A11B2C9E4", published_at: "14:02:11", channel: "VERDICT", severity: "WARN", title: "Verdict VDT-C4D5: CLAIMANT_FAVORED", body: "Dispute DSP-7F3A ruled at confidence 0.93.", publisher: "verdict-engine", deliveries: 3 },
-    { broadcast_id: "BRD-B21C04D8A177", published_at: "13:58:03", channel: "CUSTODY", severity: "INFO", title: "Settlement SET-A0B1 executed", body: "75 HCR settled Feed Reserve → Ops Treasury.", publisher: "custodian-engine", deliveries: 2 },
-    { broadcast_id: "BRD-9D04E5F2C301", published_at: "13:41:47", channel: "SENTINEL", severity: "CRITICAL", title: "Breaker CB-02 tripped", body: "Anomaly score 0.91 exceeded threshold; agent quarantined.", publisher: "sentinel-core", deliveries: 5 },
-  ]);
+  let broadcasts = $state<Broadcast[]>([]);
   let brdSrc = $state<Src>("SIM");
 
   // ── subscriptions ────────────────────────────────────────────────
-  let subs = $state<Sub[]>([
-    { sub_id: "SUB-001", subscriber: "ops-console", kind: "WEBHOOK", target: "https://ops.example.test/hook", channels: ["*"], active: true },
-    { sub_id: "SUB-002", subscriber: "atlas-router", kind: "CHANNEL", target: "agent:atlas-router", channels: ["AGORA", "VERDICT"], active: true },
-    { sub_id: "SUB-003", subscriber: "sentry-watch", kind: "CHANNEL", target: "agent:sentry-watch", channels: ["SENTINEL"], active: true },
-    { sub_id: "SUB-004", subscriber: "ledger-clerk", kind: "WEBHOOK", target: "https://books.example.test/custody", channels: ["CUSTODY"], active: true },
-    { sub_id: "SUB-005", subscriber: "night-audit", kind: "CHANNEL", target: "agent:night-audit", channels: ["SYSTEM"], active: false },
-  ]);
+  let subs = $state<Sub[]>([]);
   let subSrc = $state<Src>("SIM");
 
   // ── deliveries + digest ──────────────────────────────────────────
-  let deliveries = $state<Delivery[]>([
-    { delivery_id: "DLV-01", broadcast_id: "BRD-7F3A…", sub_id: "SUB-001", status: "DELIVERED", attempts: 1, latency_ms: 42.5 },
-    { delivery_id: "DLV-02", broadcast_id: "BRD-7F3A…", sub_id: "SUB-002", status: "DELIVERED", attempts: 1, latency_ms: 3.1 },
-    { delivery_id: "DLV-03", broadcast_id: "BRD-9D04…", sub_id: "SUB-004", status: "FAILED", attempts: 1, latency_ms: 0 },
-  ]);
+  let deliveries = $state<Delivery[]>([]);
   let dlvSrc = $state<Src>("SIM");
-  let digest = $state<DigestEntry[]>([
-    { channel: "AGORA", severity: "INFO", broadcasts: 14, latest_title: "Order ORD-881 completed" },
-    { channel: "VERDICT", severity: "WARN", broadcasts: 3, latest_title: "Verdict VDT-C4D5" },
-    { channel: "CUSTODY", severity: "INFO", broadcasts: 9, latest_title: "Settlement executed" },
-    { channel: "SENTINEL", severity: "CRITICAL", broadcasts: 1, latest_title: "Breaker CB-02 tripped" },
-  ]);
+  let digest = $state<DigestEntry[]>([]);
   let digSrc = $state<Src>("SIM");
 
   // ── composer ─────────────────────────────────────────────────────
@@ -149,7 +130,7 @@
   let whLabel = $state("");
   let whLog = $state("");
   let latencyStats = $state<Any | null>(null);
-  let hourly = $state<number[]>([1, 2, 4, 3, 6, 5, 8, 4]);
+  let hourly = $state<number[]>([]);
   let sevMix = $state<Record<string, number>>({ INFO: 32, WARN: 8, CRITICAL: 2 });
   let chanStats = $state<Record<string, number>>({});
 

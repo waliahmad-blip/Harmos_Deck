@@ -56,6 +56,7 @@
   let evContent = $state("");
   let ruleNote = $state("");
   let ruling = $state(false);
+  let ruleErr = $state("");
   let sealFlash = $state(false);
 
   let sel = $derived(disputes[Math.min(selDisp, disputes.length - 1)]);
@@ -130,14 +131,13 @@
       const v = (await gateway.verdict.rule(d.dispute_id, { note: ruleNote })) as Any;
       verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: (v.evidence_merkle as string).slice(0, 12), chain_hash: v.chain_hash as string, prev_chain_hash: (v.prev_chain_hash as string).slice(0, 12) }, ...verdicts];
       disputes[selDisp] = { ...d, status: "RULED", ruling: v.ruling as string, confidence: v.confidence as number };
-    } catch {
-      const total = claimantW + respondentW;
-      const margin = total > 0 ? Math.abs(claimantW - respondentW) / total : 0;
-      const r = total <= 0 ? "DISMISSED" : margin < 0.25 ? "SPLIT" : claimantW > respondentW ? "CLAIMANT_FAVORED" : "RESPONDENT_FAVORED";
-      disputes[selDisp] = { ...d, status: "RULED", ruling: r, confidence: 0.5 + margin / 2 };
+      sealFlash = true;
+      setTimeout(() => (sealFlash = false), 1400);
+      ruleErr = "";
+    } catch (e) {
+      // A ruling is a signed record. No client-side verdict is ever invented.
+      ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED — no verdict was issued";
     }
-    sealFlash = true;
-    setTimeout(() => (sealFlash = false), 1400);
     ruling = false;
     ruleNote = "";
   }
@@ -171,7 +171,7 @@
   let catStats = $state<Record<string, number>>({});
   let arbiterBoard = $state<{ arbiter: string; ruled: number }[]>([]);
   let evKindMix = $state<Record<string, number>>({});
-  let tsPoints = $state<number[]>([2, 3, 3, 5, 4, 6, 5, 7]);
+  let tsPoints = $state<number[]>([]);
 
   async function loadTimeline() {
     const d = sel;
@@ -1047,4 +1047,14 @@
   .vd-empty:hover .vd-empty-orb { box-shadow: 0 0 24px rgba(251,113,133,0.7); transform: scale(1.1); }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── fail-closed refusal ── */
+  .hx-refusal { display:flex; align-items:flex-start; gap:8px; margin:8px 0 12px;
+    padding:9px 12px; font-size:8.6px; letter-spacing:0.08em; line-height:1.5;
+    color:#fca5a5; border:1px solid rgba(239,68,68,0.32); border-left:2px solid #ef4444;
+    border-radius:8px; background:linear-gradient(180deg, rgba(34,10,12,0.7), rgba(20,8,10,0.5));
+    box-shadow:inset 0 0 16px rgba(239,68,68,0.07);
+    animation:hx-ref-in 260ms cubic-bezier(0.22,1,0.36,1) both; }
+  .hx-refusal::before { content:"⛔"; font-size:10px; line-height:1.2; flex-shrink:0; }
+  @keyframes hx-ref-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion: reduce) { .hx-refusal { animation:none; } }
 </style>
