@@ -93,58 +93,72 @@
   // ── 07/08 · mesh sync + CRDT ───────────────────────────────────
   let syncState = $state<"IDLE" | "SYNCING" | "DONE">("IDLE");
   let syncLog = $state<string[]>([]);
-  let crdtCounter = $state({ value: 4218, nodeA: 118, nodeB: 87 });
-  let crdtRegister = $state({ key: "lane.status", value: "open", ts: "T+00:04:11" });
-  let vectorClock = $state([{ node: "dub", t: 118 }, { node: "sg", t: 87 }, { node: "fra", t: 104 }, { node: "iad", t: 96 }]);
-  function meshSyncRun() {
+  let crdtCounter = $state({ value: 0, nodeA: 0, nodeB: 0 });
+  let crdtRegister = $state({ key: "—", value: "NOT REPORTED", ts: "—" });
+  let vectorClock = $state<{ node: string; t: number }[]>([]);
+  async function meshSyncRun(): Promise<void> {
     if (syncState !== "IDLE") return;
     syncState = "SYNCING"; syncLog = [];
-    ["delta computed · 3 ops", "push to node-sg · ack 21ms", "push to node-fra · ack 34ms", "vector clocks merged · no conflict", "digest anchored"].forEach((l, i) =>
-      t2.push(setTimeout(() => {
-        syncLog = [...syncLog, l];
-        if (i === 4) syncState = "DONE";
-      }, 450 * (i + 1))));
+    try {
+      const d = (await gateway.conduit.meshSyncFull({})) as Record<string, unknown>;
+      const log = d.log ?? d.steps ?? d.ops;
+      syncLog = Array.isArray(log) ? log.map((l) => String(l)) : [];
+      if (!syncLog.length) syncLog = ["the gateway returned no sync log"];
+    } catch (e) {
+      syncLog = [`mesh sync unavailable — ${e instanceof Error ? e.message : String(e)}`];
+    } finally { syncState = "DONE"; }
   }
 
   // ── 09 · kademlia ──────────────────────────────────────────────
   let kadKey = $state("lane:dub:sg:rate");
   let kadOut = $state<{ found: number; hops: number } | null>(null);
-  let buckets = $state(Array.from({ length: 8 }, (_, i) => ({ depth: i, peers: (i * 5) % 7 })));
-  function kadLookupRun() {
+  let buckets = $state(Array.from({ length: 8 }, (_, i) => ({ depth: i, peers: 0 })));
+  async function kadLookupRun(): Promise<void> {
     kadOut = null;
-    t2.push(setTimeout(() => (kadOut = { found: 3, hops: 2 }), 900));
+    try {
+      const d = (await gateway.conduit.kademliaLookup({ key: kadKey })) as Record<string, unknown>;
+      const found = Number(d.found ?? (Array.isArray(d.peers) ? d.peers.length : NaN));
+      const hops = Number(d.hops);
+      kadOut = { found: Number.isFinite(found) ? found : 0, hops: Number.isFinite(hops) ? hops : 0 };
+    } catch { kadOut = null; }
   }
 
   // ── 10 · BFT ───────────────────────────────────────────────────
   interface BftRecord { id: string; view: number; proposer: string; votes: number; status: "COMMITTED" | "PENDING" }
-  let bftRecords = $state<BftRecord[]>([
-    { id: "BFT-118", view: 41, proposer: "node-fra", votes: 6, status: "COMMITTED" },
-    { id: "BFT-119", view: 41, proposer: "node-dub", votes: 6, status: "COMMITTED" },
-    { id: "BFT-120", view: 41, proposer: "node-sg", votes: 4, status: "PENDING" },
-  ]);
+  let bftRecords = $state<BftRecord[]>([]);   // no invented consensus commits
+  function mapBft(r: unknown): BftRecord {
+    const o = r as Record<string, unknown>;
+    const st = String(o.status ?? "").toUpperCase();
+    return { id: String(o.id ?? "—"), view: Number(o.view ?? 0), proposer: String(o.proposer ?? "—"),
+      votes: Number(o.votes ?? 0), status: st === "COMMITTED" ? "COMMITTED" : "PENDING" };
+  }
   let bftVal = $state(["node-dub", "node-fra", "node-sg", "node-iad", "node-lhr", "node-hnd", "node-gru"]);
   let proposeState = $state<"IDLE" | "PROPOSING" | "DONE">("IDLE");
-  function bftProposeRun() {
+  async function bftProposeRun(): Promise<void> {
     if (proposeState !== "IDLE") return;
     proposeState = "PROPOSING";
-    t2.push(setTimeout(() => {
-      bftRecords = [...bftRecords, { id: "BFT-" + (121 + bftRecords.length - 3), view: 41, proposer: "node-dub", votes: 6, status: "COMMITTED" }];
+    try {
+      await gateway.conduit.bftPropose({});
+      const d = (await gateway.conduit.bftRecords()) as Record<string, unknown>;
+      const rows = d.records ?? d.data;
+      if (Array.isArray(rows)) bftRecords = rows.map(mapBft);
       proposeState = "DONE";
-      t2.push(setTimeout(() => (proposeState = "IDLE"), 1500));
-    }, 1300));
+    } catch { proposeState = "IDLE"; }
   }
 
   // ── 11 · sanitizer ─────────────────────────────────────────────
   let dirtyPayload = $state('{"cmd": "eval", "src": "<script>alert(1)</scr" + "ipt>"}');
   let sanitizerOut = $state<{ clean: boolean; findings: string[] } | null>(null);
-  function sanitizeRun() {
+  async function sanitizeRun(): Promise<void> {
     sanitizerOut = null;
-    t2.push(setTimeout(() => (sanitizerOut = {
-      clean: false,
-      findings: ["script tag neutralized", "eval keyword dropped", "2 fields re-typed to string"],
-    }), 800));
+    try {
+      const d = (await gateway.conduit.sanitize({ payload: dirtyPayload })) as Record<string, unknown>;
+      const f = d.findings ?? d.issues;
+      // Fail closed: an absent clean flag is never treated as clean.
+      sanitizerOut = { clean: d.clean === true, findings: Array.isArray(f) ? f.map((x) => String(x)) : [] };
+    } catch { sanitizerOut = null; }
   }
-  let sanitizerStats = $state({ scanned: 18204, blocked: 312, cleanRate: 98.3 });
+  let sanitizerStats = $state({ scanned: 0, blocked: 0, cleanRate: 0 });
 
   // ── live ───────────────────────────────────────────────────────
   let timers: ReturnType<typeof setInterval>[] = [];

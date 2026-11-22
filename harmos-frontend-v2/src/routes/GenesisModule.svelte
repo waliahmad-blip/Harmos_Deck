@@ -25,13 +25,25 @@
   let wasmName = $state("settlement-checker.wasm");
   let valResult = $state<{ tier: string; risk: string; caps: string[] } | null>(null);
   let valState = $state<"IDLE" | "VALIDATING">("IDLE");
-  function validateSandbox() {
+  async function validateSandbox(): Promise<void> {
     if (valState === "VALIDATING" || !wasmName.trim()) return;
-    valState = "VALIDATING";
-    t2.push(setTimeout(() => {
-      valResult = { tier: "T1 · INTERNAL", risk: "LOW", caps: ["clock_read", "entropy_draw", "fuel_meter", "log_write"] };
-      valState = "IDLE";
-    }, 1100));
+    valState = "VALIDATING"; valResult = null;
+    try {
+      const d = (await gateway.genesis.validateSandbox({ name: wasmName.trim() })) as Record<string, unknown>;
+      const caps = d.caps ?? d.capabilities;
+      valResult = { tier: String(d.tier ?? "NOT REPORTED"), risk: String(d.risk ?? "NOT REPORTED"),
+        caps: Array.isArray(caps) ? caps.map((c) => String(c)) : [] };
+    } catch { valResult = null; } finally { valState = "IDLE"; }
+  }
+
+  async function fuelTopupRun(): Promise<void> {
+    try {
+      const d = (await gateway.genesis.fuelTopup({ amount: topupAmt })) as Record<string, unknown>;
+      const bal = Number(d.balance ?? d.fuel);
+      if (Number.isFinite(bal)) { sbxFuel = bal; topupMsg = "balance " + bal.toLocaleString(); }
+      else { topupMsg = "top-up sent · balance not reported"; }
+    } catch (e) { topupMsg = e instanceof Error ? `top-up refused — ${e.message}` : "top-up refused"; }
+    t2.push(setTimeout(() => (topupMsg = ""), 2600));
   }
 
   // ── 02 · deploy wasm ───────────────────────────────────────────
@@ -385,7 +397,7 @@
         <div class="topup-row">
           <input type="range" min="10000" max="200000" step="10000" bind:value={topupAmt} class="spawn-slider" />
           <span class="mono">+{(topupAmt / 1000).toFixed(0)}k</span>
-          <button class="gen-btn mono" onclick={() => { sbxFuel += topupAmt; topupMsg = "balance " + sbxFuel.toLocaleString(); t2.push(setTimeout(() => (topupMsg = ""), 2200)); }}>TOPUP</button>
+          <button class="gen-btn mono" onclick={() => void fuelTopupRun()}>TOPUP</button>
         </div>
         {#if topupMsg}<div class="topup-msg mono">✓ {topupMsg}</div>{/if}
       </section>
