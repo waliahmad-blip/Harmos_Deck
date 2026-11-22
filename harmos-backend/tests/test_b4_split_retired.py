@@ -17,7 +17,7 @@ from harmos.schemas import bazar as bazar_schemas
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
-_HEAD = "0023_bazar_signed_events"
+_HEAD = "0024_conduit_membership"
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (
     "fee_split",
@@ -89,7 +89,7 @@ def test_alembic_head_is_0023() -> None:
         None.
 
     Raises:
-        AssertionError: If the single head is not 0023_bazar_signed_events.
+        AssertionError: If the single head is not 0024_conduit_membership.
     """
     revisions: set[str] = set()
     downs: set[str] = set()
