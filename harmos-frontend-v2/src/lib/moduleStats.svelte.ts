@@ -32,7 +32,7 @@
 // ═════════════════════════════════════════════════════════════════════
 
 import { gateway } from "./api";
-import { link, scalar, setProvenance } from "./live.svelte";
+import { link, latency, scalar, setProvenance } from "./live.svelte";
 import type { Stat } from "./mock";
 
 // ── §1 · STATE CONTRACTS ────────────────────────────────────────────────
@@ -414,7 +414,7 @@ async function runCycle(): Promise<void> {
         setProvenance(`module-${mod}`, link.gatewayUp ? "sim" : "mock");
       }
     }
-    link.latencyMs = 4 + Math.round(Math.random() * 3);
+    link.latencyMs = latency.current > 0 ? Math.round(latency.current) : 0;
   } finally {
     inFlight = false;
   }

@@ -18,15 +18,15 @@
   let ro: ResizeObserver | undefined;
 
   function seed(): number[] {
-    if (latency.history.length >= 4) return [...latency.history];
-    return Array.from({ length: SPARK_N }, () => 3 + Math.random() * 5);
+    // Only measured samples. Padding is zero, never a synthetic waveform.
+    const h = latency.history;
+    if (h.length >= SPARK_N) return h.slice(-SPARK_N);
+    return [...Array.from({ length: SPARK_N - h.length }, () => 0), ...h];
   }
   function advance(): number {
-    const last = samples[samples.length - 1] ?? 5;
-    if (link.gatewayUp && latency.current > 0) return latency.current;
-    let next = last + (Math.random() - 0.5) * 1.6;
-    if (Math.random() < 0.06) next += 5;
-    return Math.max(1.5, Math.min(24, next));
+    // No random walk: an unmeasured link reports zero, and the sparkline
+    // renders a dashed baseline rather than a fabricated latency trace.
+    return link.gatewayUp && latency.current > 0 ? latency.current : 0;
   }
   function drawSpark(): void {
     if (!spark) return;
@@ -36,6 +36,14 @@
     const w = spark.clientWidth, h = spark.clientHeight;
     spark.width = w * dpr; spark.height = h * dpr;
     ctx.scale(dpr, dpr); ctx.clearRect(0, 0, w, h);
+    if (latency.history.length < 2) {
+      ctx.strokeStyle = "rgba(122,160,210,0.28)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(0, h - 2); ctx.lineTo(w, h - 2); ctx.stroke();
+      ctx.setLineDash([]);
+      return;
+    }
     const grad = ctx.createLinearGradient(0, 0, w, 0);
     grad.addColorStop(0, "#00e5ff"); grad.addColorStop(1, "#a855f7");
     ctx.strokeStyle = grad; ctx.lineWidth = 1.1; ctx.beginPath();
