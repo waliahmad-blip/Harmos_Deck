@@ -52,6 +52,7 @@
   let edictVisible = $state(false);
   let edictVerdict = $state("");
   let edictHash = $state("");
+  let edictScheme = $state("UNDECLARED");
   let edictTime = $state("");
   let mousePos = $state({ x: 0, y: 0 });
   let idc = 0;
@@ -137,10 +138,10 @@
 
     later(() => {
       const paused = verdict === "PAUSED";
-      edictVerdict = verdict; edictHash = rid ? rid : "——";
+      edictVerdict = verdict; edictHash = rid ? rid : "——"; edictScheme = receipt.evidence_label === "MLDSA87" ? "ML-DSA-87" : "UNDECLARED";
       edictTime = new Date().toISOString().slice(11, 19);
       edictVisible = true;
-      push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : " · ML-DSA-87 SEALED"}`, paused ? "amber" : "intel");
+      push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : receipt.evidence_label === "MLDSA87" ? " · ML-DSA-87 SEALED" : " · EVIDENCE NONE"}`, paused ? "amber" : "intel");
       if (paused) {
         light = "veto"; awaitingOverride = true;
         push("sys", "⛔ VETO EDICT · AEGIS — the room holds amber · type “override --countersign”");
@@ -248,7 +249,7 @@
         <div class="edict-content">
           <div class="edict-row mono"><span class="edict-label">VERDICT</span><span class="edict-val">{edictVerdict}</span></div>
           <div class="edict-row mono"><span class="edict-label">HASH</span><span class="edict-val" title={edictHash}>{edictHash.slice(0, 18)}</span> <button type="button" class="tr-copy" onclick={() => copy(edictHash)} aria-label="Copy edict hash">{copied === (edictHash) ? "COPIED" : "COPY"}</button></div>
-          <div class="edict-row mono"><span class="edict-label">SCHEME</span><span class="edict-val">ML-DSA-87</span></div>
+          <div class="edict-row mono"><span class="edict-label">SCHEME</span><span class="edict-val">{edictScheme}</span></div>
           <div class="edict-row mono"><span class="edict-label">TIME</span><span class="edict-val">{edictTime}</span></div>
         </div>
       </div>
