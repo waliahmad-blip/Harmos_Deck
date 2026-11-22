@@ -90,6 +90,12 @@
           class:vetoed={v.ruling === "VETOED"}
         >{v.ruling}</span>
       </li>
+    {:else}
+      <div class="vf-empty">
+        <span class="vf-empty-orb" aria-hidden="true"></span>
+        <span class="vf-empty-t mono">NO RULINGS SERVED</span>
+        <span class="vf-empty-s mono">the gateway returned no verdict records</span>
+      </div>
     {/each}
   </ul>
 
@@ -121,4 +127,13 @@
 
   .vf-foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
   .micro { font-size: 7px; letter-spacing: 0.14em; color: var(--ink-faint); }
+  /* ── honest empty state ── */
+  .vf-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 24px 10px; text-align: center; }
+  .vf-empty-orb { width: 24px; height: 24px; border-radius: 50%; border: 1px dashed rgba(122,160,210,0.4);
+    background: radial-gradient(circle, rgba(122,160,210,0.14), transparent 70%);
+    animation: vf-empty-pulse 2.6s ease-in-out infinite; }
+  @keyframes vf-empty-pulse { 0%,100% { opacity: 0.5; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+  .vf-empty-t { font-size: 9px; letter-spacing: 0.2em; color: rgba(232,236,241,0.6); }
+  .vf-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
+  @media (prefers-reduced-motion: reduce) { .vf-empty-orb { animation: none; } }
 </style>
