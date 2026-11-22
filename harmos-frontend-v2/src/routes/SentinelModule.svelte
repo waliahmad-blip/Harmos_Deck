@@ -210,6 +210,13 @@
   let dmsArmed = $state(false);
   let dmsVerified = $state(false);
   let dmsStatus = $state("");   // raw API status, rendered verbatim
+  // Real payload fields: armed, tripped, last_pulse_timestamp,
+  // silence_duration_seconds, timeout_threshold_seconds. The API reports no
+  // watchdog-deployment flag, so liveness is derived from observed pulses only.
+  let dmsTrippedRaw = $state<boolean | null>(null);
+  let dmsSilence = $state<number | null>(null);
+  let dmsThreshold = $state<number | null>(null);
+  let dmsPulseSeen = $state(false);
   let dmsBusy = $state(false);
   let armedTrustee = $state(-1);
   let selectedQ = $state<string | null>(null);
@@ -249,14 +256,21 @@
     const due = (Date.now() - w.lastPat) / 60000 > w.intervalMin;
     return due;
   }).length);
-  const dmsTripped = $derived(dmsStatus.toLowerCase() === "tripped");
+  const dmsTripped = $derived(dmsTrippedRaw === true || dmsStatus.toLowerCase() === "tripped");
+  const pulseLabel = $derived.by(() => {
+    if (!dmsVerified) return "PULSE UNVERIFIED";
+    if (!dmsPulseSeen) return "NO PULSE RECEIVED";
+    if (dmsSilence !== null && dmsThreshold !== null && dmsSilence <= dmsThreshold) return "PULSE LIVE";
+    return "PULSE SILENT";
+  });
+  const pulseColor = $derived(!dmsVerified ? "#7aa0d2" : pulseLabel === "PULSE LIVE" ? "#22c55e" : pulseLabel === "PULSE SILENT" ? "#ef4444" : "#f59e0b");
   const dmsStateText = $derived(dmsStatus ? dmsStatus.toUpperCase() : (dmsArmed ? "ARMED" : "DISARMED"));
-  // No watchdog process is deployed: nothing ticks this switch, so it guards
-  // nothing while the server is silent. Report the API state, never a guarantee.
+  // The API reports pulse silence, not whether the watchdog unit is installed.
+  // Report the switch state and the observed pulse, never a safety guarantee.
   const dmsLabel = $derived.by(() => {
-    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation · watchdog not deployed";
+    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation";
     if (dmsTripped) return "tripped — requires re-arm by a containment officer";
-    return `${dmsStatus || (dmsArmed ? "armed" : "disarmed")} · watchdog not deployed`;
+    return `${dmsStatus || (dmsArmed ? "armed" : "disarmed")} · ${pulseLabel.toLowerCase()} · deployment not reported`;
   });
   const posture = $derived.by(() => {
     if ((dmsVerified && dmsTripped) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
@@ -295,13 +309,23 @@
   }
 
   // ── Dead man's switch ────────────────────────────────────────────────
-  async function readDms(): Promise<void> {
-    const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
-    const s = (d.dead_mans_switch ?? d) as Record<string, unknown>;
-    if (typeof s.last_checkin === "number") dmsLastCheckIn = s.last_checkin * 1000;
+  function applyDms(s: Record<string, unknown>): void {
+    const pulse = Number(s.last_pulse_timestamp ?? s.last_checkin ?? 0);
+    dmsPulseSeen = Number.isFinite(pulse) && pulse > 0;
+    if (dmsPulseSeen) dmsLastCheckIn = pulse * 1000;
     if (typeof s.armed === "boolean") dmsArmed = s.armed;
+    dmsTrippedRaw = typeof s.tripped === "boolean" ? s.tripped : null;
+    const sil = Number(s.silence_duration_seconds);
+    const thr = Number(s.timeout_threshold_seconds);
+    dmsSilence = Number.isFinite(sil) ? sil : null;
+    dmsThreshold = Number.isFinite(thr) ? thr : null;
     dmsStatus = String(s.status ?? s.state ?? "");
     dmsVerified = true;
+  }
+
+  async function readDms(): Promise<void> {
+    const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
+    applyDms((d.dead_mans_switch ?? d) as Record<string, unknown>);
   }
 
   function dmsRefusal(e: unknown, what: string): void {
@@ -415,11 +439,7 @@
       } catch { /* honest SIM seed when the gateway is down */ }
       try {
         const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
-        const dms = (d.dead_mans_switch ?? {}) as Record<string, unknown>;
-        if (typeof dms.last_checkin === "number") dmsLastCheckIn = dms.last_checkin * 1000;
-        if (typeof dms.armed === "boolean") dmsArmed = dms.armed;
-        dmsStatus = String(dms.status ?? dms.state ?? "");
-        dmsVerified = true;
+        applyDms((d.dead_mans_switch ?? {}) as Record<string, unknown>);
       } catch { dmsVerified = false; }
     }
     void pollReal().finally(() => { loading = false; });
@@ -532,7 +552,7 @@
       <!-- DEAD MAN'S SWITCH -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">DEAD MAN'S SWITCH</span>
-          <span class="mono sn-dim">WATCHDOG NOT DEPLOYED · MANUAL API</span></div>
+          <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · DEPLOYMENT NOT REPORTED</span></div>
         <div class="sn-dms">
           <div class="sn-dms-ring-wrap">
             <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="silence budget">
@@ -544,17 +564,21 @@
                       class:sn-armed={dmsTripped}/>
               <circle cx="60" cy="36" r="2.5" fill={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}/>
               <text x="60" y="57" text-anchor="middle" fill={!dmsVerified ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.5" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
-              <text x="60" y="71" text-anchor="middle" fill="rgba(168,200,240,0.58)" font-size="4.8" letter-spacing="0.04em" font-family="JetBrains Mono">
-                WATCHDOG NOT DEPLOYED</text>
+              <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.8" letter-spacing="0.04em" font-family="JetBrains Mono">
+                {pulseLabel}</text>
             </svg>
             <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
           </div>
           <div class="sn-dms-side">
             <div class="sn-dms-readout mono">
-              <span class="sn-dim">LAST CHECK-IN</span>
-              <span>{sincePat({ id: "", name: "", intervalMin: 0, lastPat: dmsLastCheckIn, patience: 0, escalateTo: "", fed: true })}</span>
+              <span class="sn-dim">LAST PULSE</span>
+              <span>{dmsPulseSeen ? sincePat({ id: "", name: "", intervalMin: 0, lastPat: dmsLastCheckIn, patience: 0, escalateTo: "", fed: true }) : "none received"}</span>
+              <span class="sn-dim">SILENCE</span>
+              <span class="sn-num">{dmsSilence !== null ? `${dmsSilence.toFixed(1)}s` : "—"}</span>
+              <span class="sn-dim">THRESHOLD</span>
+              <span class="sn-num">{dmsThreshold !== null ? `${dmsThreshold.toFixed(0)}s` : "—"}</span>
               <span class="sn-dim">SWITCH STATE</span>
-              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — REQUIRES RE-ARM BY A CONTAINMENT OFFICER" : `${dmsStateText} · watchdog not deployed`}</span>
+              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — REQUIRES RE-ARM BY A CONTAINMENT OFFICER" : `${dmsStateText} · ${pulseLabel.toLowerCase()}`}</span>
             </div>
             <div class="sn-trustees">
               {#each trustees as t, i (t.id)}
@@ -2052,5 +2076,6 @@
     .sn-running, .sn-armed, .m-loading { animation: none; }
     .sn-mx-cell:hover { transform: none; }
   }
+  .sn-dms-readout .sn-num { font-variant-numeric: tabular-nums; color: #c4d0de; }
 </style>
 
