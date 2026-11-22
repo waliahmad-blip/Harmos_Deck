@@ -100,9 +100,9 @@
 
   onMount(() => { void refresh(); });
 </script>
-<SignInGate />
 
 <section class="trees" aria-labelledby="trees-h">
+  <SignInGate />
   <header class="tr-head">
     <h1 id="trees-h" class="mono">THE TREES</h1>
     {#if trees}

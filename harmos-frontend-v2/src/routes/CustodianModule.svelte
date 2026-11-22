@@ -458,9 +458,9 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); });
 </script>
-<SignInGate />
 
 <div class="module-page" class:ready>
+  <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

@@ -132,11 +132,11 @@
 
   onMount(() => { void loadReceipts(); void loadAnchors(); });
 </script>
-<SignInGate />
 
 <svelte:window onkeydown={onKey} />
 
 <main class="explorer" role="application" aria-label="Chronicle explorer">
+  <SignInGate />
   <div class="explorer-wrap">
     <header class="explorer-head">
       <div>

@@ -137,13 +137,13 @@
     if (toastTimer) clearTimeout(toastTimer);
   });
 </script>
-<SignInGate />
 
 <svelte:head>
   <title>HARMOS — The Proof Forge</title>
 </svelte:head>
 
 <main class="forge-page">
+  <SignInGate />
   <header class="forge-head">
     <div>
       <p class="forge-kicker mono">PUBLIC CRYPTOGRAPHIC PRIMITIVE · NO ACCOUNT · NO SECRETS</p>

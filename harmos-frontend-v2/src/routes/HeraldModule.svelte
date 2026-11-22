@@ -323,9 +323,9 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>
-<SignInGate />
 
 <div class="module-page" class:ready>
+  <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
