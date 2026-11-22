@@ -207,29 +207,38 @@
 
   // ── 14/15/16 · drift: CUSUM + perplexity ────────────────────────
   let driftState = $state<"IDLE" | "RUNNING" | "DONE">("IDLE");
-  let cusum = $state<number[]>(Array.from({ length: 28 }, (_, i) => Math.max(0, (i - 12) * 0.4 + Math.sin(i * 1.7) * 1.4)));
+  let cusum = $state<number[]>(Array.from({ length: 28 }, () => 0));   // no synthetic CUSUM trace
   let driftFlags = $state<string[]>([]);
-  let pplSeries = $state<number[]>(Array.from({ length: 30 }, (_, i) => 14 + Math.sin(i * 0.6) * 1.8 + (i > 21 ? (i - 21) * 0.7 : 0)));
+  let pplSeries = $state<number[]>(Array.from({ length: 30 }, () => 0));   // no synthetic perplexity trace
   let pplBaseline = 14.2;
   const CUSUM_W = 300, CUSUM_H = 90;
   let cusumPts = $derived(cusum.map((v, i) => `${(i / (cusum.length - 1)) * CUSUM_W},${CUSUM_H / 2 - v * 3}`).join(" "));
   let pplPts = $derived(pplSeries.map((v, i) => `${(i / (pplSeries.length - 1)) * CUSUM_W},${CUSUM_H - ((v - 10) / 10) * CUSUM_H}`).join(" "));
-  function runDrift() {
+  async function runDrift(): Promise<void> {
     if (driftState === "RUNNING") return;
     driftState = "RUNNING"; driftFlags = [];
-    packetTimers.push(setTimeout(() => {
-      cusum = cusum.map((v, i) => v + (i > 18 ? 0.8 : 0) + Math.sin(i * 2.3) * 0.4);
-      driftFlags = ["CUSUM crossed h=8 at sample 23", "perplexity +6.4% vs baseline", "heuristic H-3 (entropy rise) tripped yellow", "no weight change in window — inference drift"];
-      driftState = "DONE";
-    }, 1600));
+    try {
+      const d = (await gateway.oracle.driftScan({})) as Record<string, unknown>;
+      const cs = d.cusum ?? d.cusum_series;
+      const pp = d.perplexity ?? d.ppl_series ?? d.perplexity_series;
+      cusum = Array.isArray(cs) ? cs.map((v) => Number(v) || 0) : cusum.map(() => 0);
+      pplSeries = Array.isArray(pp) ? pp.map((v) => Number(v) || 0) : pplSeries.map(() => 0);
+      const fl = d.flags ?? d.drift_flags;
+      driftFlags = Array.isArray(fl) ? fl.map((f) => String(f)) : [];
+      if (!Array.isArray(cs) && !Array.isArray(pp) && !driftFlags.length) {
+        driftFlags = ["the gateway returned no drift series or flags"];
+      }
+    } catch (e) {
+      driftFlags = [`drift scan unavailable — ${e instanceof Error ? e.message : String(e)}`];
+    } finally { driftState = "DONE"; }
   }
 
   // ── 17 · drift heuristics ───────────────────────────────────────
-  let heuristics = $state<{ rule: string; trigger: string; value: string; state: "green" | "yellow" | "red" }[]>([
-    { rule: "H-1 perplexity rise", trigger: "> 5% over 30 samples", value: "+6.4%", state: "yellow" },
-    { rule: "H-2 entropy floor", trigger: "belief entropy < 0.8 bits", value: "1.61 bits", state: "green" },
-    { rule: "H-3 CUSUM crossing", trigger: "h = 8.0 control limit", value: "8.7", state: "yellow" },
-    { rule: "H-4 contradiction rate", trigger: "> 2% mirror contradictions", value: "0.16%", state: "green" },
+  let heuristics = $state<{ rule: string; trigger: string; value: string; state: "green" | "yellow" | "red" | "unknown" }[]>([
+    { rule: "H-1 perplexity rise", trigger: "> 5% over 30 samples", value: "NOT REPORTED", state: "unknown" },
+    { rule: "H-2 entropy floor", trigger: "belief entropy < 0.8 bits", value: "NOT REPORTED", state: "unknown" },
+    { rule: "H-3 CUSUM crossing", trigger: "h = 8.0 control limit", value: "NOT REPORTED", state: "unknown" },
+    { rule: "H-4 contradiction rate", trigger: "> 2% mirror contradictions", value: "NOT REPORTED", state: "unknown" },
     { rule: "H-5 latency drift", trigger: "p99 +50% vs week baseline", value: "+9%", state: "green" },
     { rule: "H-6 egress attempts", trigger: "any blocked egress", value: "0 blocked", state: "green" },
   ]);
@@ -238,14 +247,45 @@
   let searchQ = $state("");
   let searchResults = $state<{ snippet: string; source: string; conf: number; related: string }[]>([]);
   let searched = $state(false);
-  function runSearch() {
+  async function loadHeuristics(): Promise<void> {
+    try {
+      const d = (await gateway.oracle.driftHeuristics()) as Record<string, unknown>;
+      const rows = d.heuristics ?? d.rules ?? d.data;
+      if (!Array.isArray(rows)) return;
+      heuristics = rows.map((r) => {
+        const o = r as Record<string, unknown>;
+        const st = String(o.state ?? "").toLowerCase();
+        const known = st === "green" || st === "yellow" || st === "red";
+        return {
+          rule: String(o.rule ?? o.id ?? "—"),
+          trigger: String(o.trigger ?? o.threshold ?? "—"),
+          value: o.value === undefined ? "NOT REPORTED" : String(o.value),
+          state: known ? (st as "green" | "yellow" | "red") : "unknown",
+        };
+      });
+    } catch { /* stays NOT REPORTED — never invent a detector reading */ }
+  }
+
+  onMount(() => { void loadHeuristics(); });
+
+  async function runSearch(): Promise<void> {
     if (!searchQ.trim()) return;
-    searched = true;
-    searchResults = [
-      { snippet: `“${searchQ.trim()}” — lanes may settle inside declared windows when collateral ≥ 1.5×…`, source: "constitution.md §4.2", conf: 0.94, related: "settlement · escrow" },
-      { snippet: `“${searchQ.trim()}” — evaluated by the Synod; time-locks never override PUF conditions…`, source: "escrow-policy.md", conf: 0.87, related: "escrow · synod" },
-      { snippet: `“${searchQ.trim()}” — drifting beyond 2σ triggers an automatic re-quote cycle…`, source: "fx-lanes.md", conf: 0.79, related: "fx-lock · lanes" },
-    ];
+    searched = true; searchResults = [];
+    try {
+      const d = (await gateway.oracle.search({ query: searchQ.trim() })) as Record<string, unknown>;
+      const rows = d.results ?? d.hits ?? d.documents;
+      if (!Array.isArray(rows)) return;
+      searchResults = rows.map((r) => {
+        const o = r as Record<string, unknown>;
+        const c = Number(o.conf ?? o.confidence ?? o.score);
+        return {
+          snippet: String(o.snippet ?? o.text ?? o.content ?? ""),
+          source: String(o.source ?? o.doc ?? o.document ?? "—"),
+          conf: Number.isFinite(c) ? c : 0,
+          related: String(o.related ?? o.tags ?? "—"),
+        };
+      });
+    } catch { /* no fabricated snippets, sources or confidence scores */ }
   }
 
   // ── 19 · vector embedding (PCA scatter) ─────────────────────────
