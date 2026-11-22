@@ -70,7 +70,7 @@ export const MODULES: readonly ModuleDef[] = [
   },
   { id: "herald",   name: "HERALD",   subtitle: "NOTIFICATION PLANE · BROADCAST MESH", rail: "right", color: "intel",
     brief: "Every verdict, settlement and order event publishes here and fans out to subscriptions with tracked, retryable delivery.",
-    hint: "The dispatch web lights a spoke per delivery. Webhook egress is simulated in Phase 3.",
+    hint: "The dispatch web lights a spoke per delivery, and every delivery keeps its own retryable record.",
   },
   { id: "agora",    name: "AGORA",    subtitle: "AGENT SERVICE MARKETPLACE", rail: "right", color: "amber",
     brief: "Sellers publish service listings, buyers place orders, escrow rides CUSTODIAN, disputes escalate to VERDICT.",

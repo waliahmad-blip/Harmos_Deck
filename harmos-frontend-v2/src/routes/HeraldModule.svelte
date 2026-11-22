@@ -353,9 +353,9 @@
     <h1 class="m-title">HERALD</h1>
     <p class="m-desc mono">
       The voice of the platform. Verdicts, settlements, order events and breaker trips publish here
-      and fan out to every matching subscription with a tracked, retryable delivery ledger. Webhook
-      egress is simulated in Phase 3 — the delivery record shape is final, the real dispatcher swaps
-      in behind it.
+      and fan out to every matching subscription with a tracked, retryable delivery ledger. Every
+      delivery keeps its attempt history, and dead letters stay held for review and batch retry
+      rather than being dropped.
     </p>
     <div class="m-endpoints mono">
       <span>POST /broadcasts</span><span>POST /broadcasts/schedule</span><span>POST /broadcasts/run-scheduled</span><span>GET /broadcasts/search</span><span>POST /broadcasts/:id/cancel</span><span>POST /broadcasts/:id/republish</span><span>GET /broadcasts/:id/report</span>
