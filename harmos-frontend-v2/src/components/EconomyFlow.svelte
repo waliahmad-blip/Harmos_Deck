@@ -26,13 +26,7 @@
 
   type Any = Record<string, unknown>;
 
-  const FALLBACK: Stat[] = [
-    { label: "CREDITS IN", value: "+1,240", tone: "intel" },
-    { label: "CREDITS OUT", value: "−860", tone: "amber" },
-    { label: "POOL EPOCH", value: "7", tone: "proof" },
-    { label: "ORDERS SETTLED", value: "13", tone: "intel" },
-    { label: "CHANNEL VOLUME", value: "960 cr", tone: "proof" },
-  ];
+  const FALLBACK: Stat[] = [];   // no invented financials: an unread ledger stays unread
 
   let stats = $state<Stat[]>([]);
   let inPct = $state(0); // in-share of the flow bar; never seeded with a made-up ratio
@@ -109,15 +103,23 @@
     <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
   </header>
 
-  <!-- in/out share bar — the rail's only proportional graphic -->
-  <div class="flowbar" role="img" aria-label="Credit in/out share: {inPct}% in, {100 - inPct}% out">
-    <span class="fb-in" style="width:{inPct}%"></span>
-    <span class="fb-out" style="width:{100 - inPct}%"></span>
-  </div>
-  <div class="flowbar-key mono">
-    <span class="fk-in">IN {inPct}%</span>
-    <span class="fk-out">OUT {100 - inPct}%</span>
-  </div>
+  <!-- in/out share bar — rendered only from a real ledger read. A 0/100
+       split with no data is itself a fabricated ratio. -->
+  {#if stats.length}
+    <div class="flowbar" role="img" aria-label="Credit in/out share: {inPct}% in, {100 - inPct}% out">
+      <span class="fb-in" style="width:{inPct}%"></span>
+      <span class="fb-out" style="width:{100 - inPct}%"></span>
+    </div>
+    <div class="flowbar-key mono">
+      <span class="fk-in">IN {inPct}%</span>
+      <span class="fk-out">OUT {100 - inPct}%</span>
+    </div>
+  {:else}
+    <div class="ef-none mono">
+      <span class="ef-none-orb" aria-hidden="true"></span>
+      CREDIT FLOW NOT REPORTED
+    </div>
+  {/if}
 
   <!-- the 70/20/10 echo — compact twin of the Machina §23 hero ring;
        shares come from lib/revenue.ts so both surfaces stay in lockstep -->
@@ -134,6 +136,8 @@
           class:proof={s.tone === "proof"}
         >{s.value}</span>
       </li>
+    {:else}
+      <li class="ef-empty mono">NO LEDGER ROWS SERVED</li>
     {/each}
   </ul>
 
@@ -162,4 +166,14 @@
 
   .ef-foot { margin-top: auto; padding-top: 8px; display: flex; justify-content: space-between; align-items: center; }
   .micro { font-size: 7px; letter-spacing: 0.14em; color: var(--ink-faint); }
+  /* ── honest no-data states ── */
+  .ef-none { display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 8.5px; letter-spacing: 0.18em; color: rgba(122,160,210,0.6);
+    border: 1px dashed rgba(122,160,210,0.28); border-radius: 6px; padding: 10px 8px; margin: 2px 0 6px; }
+  .ef-none-orb { width: 12px; height: 12px; border-radius: 50%; border: 1px dashed rgba(122,160,210,0.45);
+    background: radial-gradient(circle, rgba(122,160,210,0.16), transparent 70%);
+    animation: ef-none-pulse 2.6s ease-in-out infinite; }
+  @keyframes ef-none-pulse { 0%,100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
+  .ef-empty { justify-content: center; font-size: 8.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.5); padding: 10px 0; }
+  @media (prefers-reduced-motion: reduce) { .ef-none-orb { animation: none; } }
 </style>
