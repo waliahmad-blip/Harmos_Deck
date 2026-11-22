@@ -32,9 +32,9 @@
   const level = $derived<"live" | "sim" | "mock">(live >= 2 ? "live" : link.gatewayUp ? "sim" : "mock");
 
   const SIM_HEALTH: PopupRow[] = [
-    { label: "WS HEALTH", value: "OK (SIM)", tone: "intel" },
-    { label: "ALERTS", value: "1 ACTIVE", tone: "amber" },
-    { label: "CLIENTS", value: "6 CHANNELS", tone: "proof" },
+    { label: "WS HEALTH", value: "NOT REPORTED", tone: undefined },
+    { label: "ALERTS", value: "NOT REPORTED", tone: undefined },
+    { label: "CLIENTS", value: "NOT REPORTED", tone: undefined },
   ];
   const SIM_LADDER: PopupRow[] = [
     { label: "TIER 1", value: "WEBSOCKET", tone: link.wsChannels > 0 ? "intel" : undefined },

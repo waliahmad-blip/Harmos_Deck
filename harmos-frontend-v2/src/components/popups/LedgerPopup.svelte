@@ -33,23 +33,22 @@
   const level = $derived<"live" | "sim" | "mock">(live >= 2 ? "live" : link.gatewayUp ? "sim" : "mock");
 
   const SIM_PLAN: PopupRow[] = [
-    { label: "PLAN", value: "FREE (SIM)", tone: "intel" },
-    { label: "SEATS", value: "1 OPERATOR", tone: "proof" },
+    { label: "PLAN", value: "NOT REPORTED", tone: undefined },
+    { label: "SEATS", value: "NOT REPORTED", tone: undefined },
     { label: "RENEWAL", value: "—", tone: undefined },
   ];
   const SIM_CREDITS: PopupRow[] = [
-    { label: "BALANCE", value: "12,480 cr", tone: "proof" },
-    { label: "USED 24H", value: "860 cr", tone: "amber" },
-    { label: "BURN RATE", value: "35 cr/h", tone: "intel" },
+    { label: "BALANCE", value: "NOT REPORTED", tone: undefined },
+    { label: "USED 24H", value: "NOT REPORTED", tone: undefined },
+    { label: "BURN RATE", value: "NOT REPORTED", tone: undefined },
   ];
-  const SIM_INVOICES: PopupRow[] = [
-    { label: "INV-0091", value: "SETTLED · 40 cr", tone: "intel" },
-    { label: "INV-0090", value: "SETTLED · 120 cr", tone: "intel" },
-  ];
+  // No invented invoices: an invoice number and a settlement are records,
+  // and a fabricated one is a false financial claim.
+  const SIM_INVOICES: PopupRow[] = [];
   const SIM_SUMMARY: PopupRow[] = [
-    { label: "CREDITS IN 24H", value: "+1,240", tone: "intel" },
-    { label: "CREDITS OUT 24H", value: "−860", tone: "amber" },
-    { label: "NET FLOW", value: "+380 cr", tone: "proof" },
+    { label: "CREDITS IN 24H", value: "NOT REPORTED", tone: undefined },
+    { label: "CREDITS OUT 24H", value: "NOT REPORTED", tone: undefined },
+    { label: "NET FLOW", value: "NOT REPORTED", tone: undefined },
   ];
 
   const showPlan = $derived(plan.length ? plan : SIM_PLAN);
