@@ -39,8 +39,8 @@
   $effect(() => { setProvenance("auth-page", level); });
 
   // ── §1 · LOGIN — the two sovereign gates ─────────────────────────────
-  // Operator login grants the working role; founder login grants the
-  // elevated role. Both POST to the LIVE gateway auth routes. On success
+  // Both gates post the same credential. The gateway's founder-login route
+  // delegates to the canonical login, so no separate elevation occurs here.
   // the JWT goes to the api client (bearer) and the operator lands in
   // the cockpit. MFA challenges (if the gateway returns one) flow to §2.
 
@@ -135,7 +135,7 @@
       <!-- ── §1 LOGIN FORM ────────────────────────────────────────────── -->
       <form class="auth-form" onsubmit={(e) => { e.preventDefault(); rememberEmail(); void login("operator"); }}>
         <label class="micro">EMAIL
-          <input class="field mono" type="email" bind:value={email} placeholder="operator@harmos.ai" required aria-label="Email address" />
+          <input class="field mono" type="email" bind:value={email} placeholder="core@harmos.ai" required aria-label="Email address" />
         </label>
         <label class="micro">PASSPHRASE
           <input class="field mono" type="password" bind:value={password} placeholder="••••••••" required aria-label="Password" />
@@ -149,7 +149,7 @@
           <button class="btn-primary" type="submit" disabled={busy}>
             {busy ? "AUTHENTICATING…" : "OPERATOR LOGIN"}
           </button>
-          <button class="btn-ghost proof btn-sm" type="button" disabled={busy} onclick={() => { rememberEmail(); void login("founder"); }}>
+          <button class="btn-ghost proof btn-sm" type="button" disabled={busy} title="Same sovereign credential as operator login — the gateway issues one canonical session." onclick={() => { rememberEmail(); void login("founder"); }}>
             FOUNDER LOGIN
           </button>
         </div>
