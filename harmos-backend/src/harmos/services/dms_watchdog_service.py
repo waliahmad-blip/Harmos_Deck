@@ -19,6 +19,7 @@ from harmos.services.dms_watchdog import DmsWatchdog, DmsWatchdogError
 _log = logging.getLogger("harmos.dms_watchdog.listener")
 
 PULSE_PATH: str = "/v1/dms/pulse"
+REARM_PATH: str = "/v1/dms/rearm"
 MAX_BODY_BYTES: int = 16_384
 LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "::1"})
 
@@ -43,7 +44,7 @@ class _PulseHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:  # noqa: N802
-        if self.path != PULSE_PATH:
+        if self.path not in (PULSE_PATH, REARM_PATH):
             self._send(404, {"accepted": False, "reason": "not found"})
             return
         try:
@@ -64,7 +65,11 @@ class _PulseHandler(BaseHTTPRequestHandler):
         if not isinstance(pulse, dict):
             self._send(400, {"accepted": False, "reason": "body must be a JSON object"})
             return
-        accepted, reason = self.server.watchdog.accept_pulse(pulse)  # type: ignore[attr-defined]
+        watchdog = self.server.watchdog  # type: ignore[attr-defined]
+        if self.path == REARM_PATH:
+            accepted, reason = watchdog.accept_rearm(pulse)
+        else:
+            accepted, reason = watchdog.accept_pulse(pulse)
         self._send(202 if accepted else 403, {"accepted": accepted, "reason": reason})
 
     def do_GET(self) -> None:  # noqa: N802

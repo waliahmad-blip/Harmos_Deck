@@ -32,6 +32,7 @@ ENV_SEED: str = "HARMOS_DMS_WATCHDOG_SEED"
 ENV_STATE: str = "HARMOS_DMS_STATE_PATH"
 ENV_TIMEOUT: str = "HARMOS_DMS_TIMEOUT_S"
 ENV_PORT: str = "HARMOS_DMS_LISTEN_PORT"
+ENV_OFFICER: str = "HARMOS_DMS_OFFICER_PUBKEY"
 DEFAULT_TIMEOUT_S: str = "60"
 DEFAULT_PORT: str = "8765"
 TICK_INTERVAL_S: float = 1.0
@@ -54,6 +55,7 @@ def build_from_env(env: Mapping[str, str], *,
     pinned = _required(env, ENV_PINNED)
     seed = _required(env, ENV_SEED)
     state = _required(env, ENV_STATE)
+    officer = _required(env, ENV_OFFICER)
     try:
         timeout = float(env.get(ENV_TIMEOUT, DEFAULT_TIMEOUT_S).strip())
         port = int(env.get(ENV_PORT, DEFAULT_PORT).strip())
@@ -65,7 +67,7 @@ def build_from_env(env: Mapping[str, str], *,
         raise DmsWatchdogError(f"{ENV_SEED} is not a valid signing seed") from exc
     watchdog = DmsWatchdog(pinned_public_key_hex=pinned, timeout_seconds=timeout,
                            state_path=state, monotonic=monotonic, alarm=_alarm,
-                           trip_signer=signer)
+                           trip_signer=signer, officer_public_key_hex=officer)
     service = WatchdogService(watchdog, port=port)
     return watchdog, service
 

@@ -9,3 +9,5 @@ from __future__ import annotations
 from typing import Final
 
 SIG_CONTEXT_PULSE: Final[bytes] = b"harmos/sentinel/pulse/v1"
+
+SIG_CONTEXT_REARM: Final[bytes] = b"harmos/sentinel/dms-rearm/v1"

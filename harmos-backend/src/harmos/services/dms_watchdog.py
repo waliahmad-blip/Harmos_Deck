@@ -27,7 +27,8 @@ from typing import Any, Callable, Mapping
 from prometheus_client import Counter
 
 from harmos.lib.merkle import PQCSigner
-from harmos.lib.sig_contexts import SIG_CONTEXT_PULSE
+from harmos.lib.sig_contexts import SIG_CONTEXT_PULSE, SIG_CONTEXT_REARM
+from harmos.services.dms_rearm import REARM_ACTION, MAX_ACTOR_CHARS, rearm_digest
 
 _log = logging.getLogger("harmos.dms_watchdog")
 
@@ -61,6 +62,7 @@ class DmsWatchdog:
         monotonic: Callable[[], float],
         alarm: Callable[[str], None],
         trip_signer: PQCSigner | None = None,
+        officer_public_key_hex: str | None = None,
     ) -> None:
         if len(pinned_public_key_hex) != PUBLIC_KEY_HEX_LEN:
             raise DmsWatchdogError(
@@ -68,6 +70,9 @@ class DmsWatchdog:
         if not (MIN_TIMEOUT_S <= float(timeout_seconds) <= MAX_TIMEOUT_S):
             raise DmsWatchdogError(
                 f"timeout must be between {MIN_TIMEOUT_S} and {MAX_TIMEOUT_S} seconds")
+        if officer_public_key_hex is not None and len(officer_public_key_hex) != PUBLIC_KEY_HEX_LEN:
+            raise DmsWatchdogError(f"officer public key must be {PUBLIC_KEY_HEX_LEN} hex characters")
+        self._officer = officer_public_key_hex
         self._lock = threading.Lock()
         self._pinned = pinned_public_key_hex
         self._timeout = float(timeout_seconds)
@@ -77,6 +82,7 @@ class DmsWatchdog:
         self._trip_signer = trip_signer
         self._tripped = False
         self._last_seq = 0
+        self._last_rearm_seq = 0
         self._load()
         # Starting the timer now gives one full timeout of grace after a restart,
         # so a restart cannot itself be read as an immediate silence.
@@ -90,17 +96,22 @@ class DmsWatchdog:
         try:
             raw = json.loads(self._path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
-            raise DmsWatchdogError(f"watchdog state unreadable, refusing to start: {type(exc).__name__}") from exc
+            raise DmsWatchdogError(
+                f"watchdog state unreadable, refusing to start: {type(exc).__name__}") from exc
+        rearm_seq = raw.get("last_rearm_seq", 0) if isinstance(raw, dict) else None
         if (not isinstance(raw, dict) or raw.get("schema") != SCHEMA_VERSION
                 or not isinstance(raw.get("tripped"), bool)
-                or not isinstance(raw.get("last_seq"), int) or raw["last_seq"] < 0):
+                or not isinstance(raw.get("last_seq"), int) or raw["last_seq"] < 0
+                or not isinstance(rearm_seq, int) or rearm_seq < 0):
             raise DmsWatchdogError("watchdog state failed schema validation, refusing to start")
         self._tripped = raw["tripped"]
         self._last_seq = raw["last_seq"]
+        self._last_rearm_seq = rearm_seq
 
     def _persist(self) -> None:
         body = json.dumps({"schema": SCHEMA_VERSION, "tripped": self._tripped,
-                           "last_seq": self._last_seq}, sort_keys=True)
+                           "last_seq": self._last_seq,
+                           "last_rearm_seq": self._last_rearm_seq}, sort_keys=True)
         tmp = self._path.with_name(self._path.name + ".tmp")
         fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
         try:
@@ -176,6 +187,40 @@ class DmsWatchdog:
             os.close(fd)
 
     # ------------------------------------------------------------ re-arm
+
+    def accept_rearm(self, record: Mapping[str, Any]) -> tuple[bool, str]:
+        """Clear a trip with an officer-signed re-arm record. Never raises on bad input."""
+        if self._officer is None:
+            return False, "no officer key pinned: re-arm refused"
+        with self._lock:
+            try:
+                fields = record["fields"]
+                digest = record["digest"]
+                signature = record["signature"]
+            except (KeyError, TypeError):
+                return False, "malformed re-arm record"
+            if not isinstance(fields, dict) or fields.get("action") != REARM_ACTION:
+                return False, "not a re-arm record"
+            actor = fields.get("actor")
+            if not isinstance(actor, str) or not actor or len(actor) > MAX_ACTOR_CHARS:
+                return False, f"re-arm actor must be 1..{MAX_ACTOR_CHARS} characters"
+            seq = fields.get("sequence")
+            if not isinstance(seq, int) or isinstance(seq, bool) or seq < 1:
+                return False, "re-arm sequence must be a positive integer"
+            if rearm_digest(fields) != digest:
+                return False, "digest mismatch: re-arm fields do not match the digest"
+            if not PQCSigner.verify_message(digest, signature, self._officer,
+                                            context=SIG_CONTEXT_REARM):
+                return False, "signature does not verify under the pinned officer key"
+            if seq <= self._last_rearm_seq:
+                return False, (f"replayed or stale re-arm sequence {seq} "
+                               f"(last accepted {self._last_rearm_seq})")
+            self._tripped = False
+            self._last_rearm_seq = seq
+            self._last_seen = self._monotonic()
+            self._persist()
+            _log.warning("dms.watchdog_rearmed actor=%s sequence=%d", actor, seq)
+            return True, "re-armed"
 
     def rearm(self, *, containment_override: bool, actor: str) -> None:
         """Clear a trip. Only containment_override may do it. A pulse or a restart never does."""
