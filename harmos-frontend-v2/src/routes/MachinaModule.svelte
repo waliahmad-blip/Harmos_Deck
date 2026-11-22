@@ -1,6 +1,6 @@
 <script lang="ts">
   import DidKey from "../components/DidKey.svelte";
-  import { link } from "../lib/live.svelte";
+  import { link, auth } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // MACHINA — AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
@@ -10,7 +10,7 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy, untrack } from "svelte";
   import RevenueSplitRing from "../components/RevenueSplitRing.svelte";
-  import { gateway, keyedRows } from "../lib/api";
+  import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
@@ -300,6 +300,7 @@
     </div>
   </header>
   <SignInGate />
+  {#if !(auth.required || !api.hasToken())}
 
   <section class="mach-strip" aria-label="network stats">
     <div class="m-metric"><span class="mm-label mono">TOTAL AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" style="color:{A}">{net.agents.toLocaleString()}</span><span class="mm-sub mono">with passports</span></div>
@@ -621,6 +622,7 @@
   </div>
 
   <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · ON-CHAIN NOTARIZED</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
+  {/if}
 </div>
 
 <style>

@@ -6,9 +6,9 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { link } from "../lib/live.svelte";
+  import { link, auth } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
-  import { gateway, keyedRows } from "../lib/api";
+  import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
@@ -305,6 +305,7 @@
     </div>
   </header>
   <SignInGate />
+  {#if !(auth.required || !api.hasToken())}
 
   <div class="cit-grid">
     <div class="cit-main">
@@ -661,6 +662,7 @@
   </div>
 
   <div class="m-footer mono"><span>CITADEL v3.1.0</span><span class="m-sep">|</span><span>33 PANELS · TEE BOUND</span><span class="m-sep">|</span><span>EPOCH {epoch} ACTIVE</span></div>
+  {/if}
 </div>
 
 <style>
