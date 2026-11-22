@@ -168,7 +168,7 @@
         {#if approvedSig}
           <div class="wc-evidence">
             <span class="mono">COSIGN SIGNATURE · AUDIT EVIDENCE</span>
-            <code class="mono">{approvedSig.slice(0, 24)}…{approvedSig.slice(-12)}</code>
+            <code class="mono" title={approvedSig}>{approvedSig.slice(0, 24)}…{approvedSig.slice(-12)}</code>
             <button class="wc-btn" type="button" onclick={() => copy(approvedSig, "sig")}>{copied === "sig" ? "COPIED ✓" : "COPY FULL 9254-HEX"}</button>
           </div>
         {:else}
@@ -190,7 +190,7 @@
         <select id="wc-signer" class="wc-select mono" bind:value={selected} onchange={() => chooseSigner(selected)}>
           <option value="">select signer</option>
           {#each eligible as c (c.signer_id)}
-            <option value={c.signer_id}>{c.signer_id} · {c.key_fingerprint.slice(0, 16)}… · {c.algorithm}</option>
+            <option value={c.signer_id} title={c.key_fingerprint}>{c.signer_id} · {c.key_fingerprint.slice(0, 16)}… · {c.algorithm}</option>
           {/each}
         </select>
 
@@ -208,7 +208,7 @@
               </div>
               <div class="wc-trow">
                 <span class="mono">TRANSCRIPT</span>
-                <code class="mono">{transcript.transcript_hex.slice(0, 32)}…</code>
+                <code class="mono" title={transcript.transcript_hex}>{transcript.transcript_hex.slice(0, 32)}…</code>
                 <button class="wc-btn mini" type="button" onclick={() => copy(transcript?.transcript_hex ?? "", "tx")}>{copied === "tx" ? "COPIED" : "COPY"}</button>
               </div>
               <details class="wc-details">

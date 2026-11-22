@@ -490,7 +490,7 @@
     </div>
     <div class="m-metric">
       <span class="mm-label mono">CHAIN TIP</span>
-      <span class="mm-value mono" style="font-size: 13px; color: {V}">{(stats.chain_tip ?? "genesis").slice(0, 12)}…</span>
+      <span class="mm-value mono" style="font-size: 13px; color: {V}" title={stats.chain_tip ?? "genesis"}>{(stats.chain_tip ?? "genesis").slice(0, 12)}…</span>
       <span class="mm-sub mono">{stats.verdicts_total} verdicts hash-chained</span>
     </div>
   </section>
@@ -695,7 +695,7 @@
               <span class="vd-ev-side" style="color: {e.side === 'CLAIMANT' ? A : V}">{e.side.slice(0, 5)}</span>
               <span class="vd-ev-kind">{e.kind}</span>
               <span class="vd-ev-w">w {e.weight.toFixed(1)}</span>
-              <span class="vd-ev-hash">{e.evidence_hash.slice(0, 10)}</span>
+              <span class="vd-ev-hash" title={e.evidence_hash}>{e.evidence_hash.slice(0, 10)}</span>
               <span class="vd-ev-ops">
                 <button type="button" class="vd-op" onclick={() => verifyOne(e)} title="re-hash verify">{verifyLog[e.evidence_id] ?? "VERIFY"}</button>
                 <button type="button" class="vd-op vd-op-danger" onclick={() => retractOne(e)} title="retract packet">RETRACT</button>
@@ -765,7 +765,7 @@
               <button type="button" class="vd-vrow mono" onclick={() => showProvenance(v)}>
                 <span class="vd-vid">{v.verdict_id}</span>
                 <span class="vd-vruling">{v.ruling}</span>
-                <span class="vd-vhash">⛓ {v.chain_hash.slice(0, 10)}…</span>
+                <span class="vd-vhash" title={v.chain_hash}>⛓ {v.chain_hash.slice(0, 10)}…</span>
               </button>
               <span class="vd-vops mono">
                 <button type="button" class="vd-op" onclick={() => verifyVerdictOne(v)}>{verifyLog[v.verdict_id] ?? "VERIFY"}</button>

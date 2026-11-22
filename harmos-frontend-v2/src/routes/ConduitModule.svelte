@@ -382,6 +382,8 @@
             <div class="cc-title mono">VECTOR CLOCK</div>
             {#each vectorClock as v (v.node)}
               <div class="vc-row"><span class="vc-node mono">{v.node}</span><div class="vc-track">{#each Array(Math.min(20, Math.floor(v.t / 8))) as _}<i></i>{/each}</div><span class="vc-t mono">t={v.t}</span></div>
+            {:else}
+              <div class="hx-empty mono">NO VECTOR CLOCK SERVED</div>
             {/each}
           </div>
         </div>
@@ -397,6 +399,8 @@
           <div class="kad-buckets">
             {#each buckets as b (b.depth)}
               <div class="kb-row"><span class="kb-d mono">k{b.depth}</span><div class="kb-track">{#each Array(b.peers) as _}<i></i>{/each}</div><span class="kb-n mono">{b.peers}/8</span></div>
+            {:else}
+              <div class="hx-empty mono">NO BUCKETS SERVED</div>
             {/each}
           </div>
           <div class="kad-lookup">

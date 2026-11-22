@@ -338,7 +338,7 @@
           </div>
         {/if}
         {#if stall.stocked}
-          <div class="sl-pv-seal">GOODS ON THE COUNTER · PHOTO {photoHash.slice(0, 12)}…</div>
+          <div class="sl-pv-seal" title={photoHash}>GOODS ON THE COUNTER · PHOTO {photoHash.slice(0, 12)}…</div>
         {/if}
         <!-- the shutter — down until the card is valid; rolls up on publish -->
         <div class="sl-shutter" class:up={valid || busy} aria-hidden="true"></div>

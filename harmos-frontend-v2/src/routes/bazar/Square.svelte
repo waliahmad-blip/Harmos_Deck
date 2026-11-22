@@ -313,7 +313,7 @@
             </span>
             <span class="nw-cell nw-sealcol">
               {#if c.manifest_hash}
-                <span class="nw-seal" title="manifest hash">SEAL {c.manifest_hash.slice(0, 8)}…</span>
+                <span class="nw-seal" title={c.manifest_hash}>SEAL {c.manifest_hash.slice(0, 8)}…</span>
               {/if}
               {#if c.published_at ?? c.created_at}
                 <span class="nw-age">{timeAgo(c.published_at ?? c.created_at)}</span>

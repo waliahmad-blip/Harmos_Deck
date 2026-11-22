@@ -127,7 +127,7 @@
 
     later(() => {
       const paused = verdict === "PAUSED";
-      edictVerdict = verdict; edictHash = rid ? rid.slice(0, 18) : "——";
+      edictVerdict = verdict; edictHash = rid ? rid : "——";
       edictTime = new Date().toISOString().slice(11, 19);
       edictVisible = true;
       push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : " · ML-DSA-87 SEALED"}`, paused ? "amber" : "intel");
@@ -237,7 +237,7 @@
         <div class="edict-stamp" aria-hidden="true"></div>
         <div class="edict-content">
           <div class="edict-row mono"><span class="edict-label">VERDICT</span><span class="edict-val">{edictVerdict}</span></div>
-          <div class="edict-row mono"><span class="edict-label">HASH</span><span class="edict-val">{edictHash}</span></div>
+          <div class="edict-row mono"><span class="edict-label">HASH</span><span class="edict-val" title={edictHash}>{edictHash.slice(0, 18)}</span></div>
           <div class="edict-row mono"><span class="edict-label">SCHEME</span><span class="edict-val">ML-DSA-87</span></div>
           <div class="edict-row mono"><span class="edict-label">TIME</span><span class="edict-val">{edictTime}</span></div>
         </div>

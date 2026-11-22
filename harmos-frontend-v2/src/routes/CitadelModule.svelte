@@ -42,7 +42,7 @@
   let pcrSrc = $state<Src>("SIM");
   let selPcr = $state(0);
   let pcrDetail = $derived({
-    value: pcrs[selPcr]?.value ?? "", algo: pcrs[selPcr]?.algo ?? "SHA2-384",
+    value: pcrs[selPcr]?.value ?? "", algo: pcrs[selPcr]?.algo ?? "UNDECLARED",
     events: [] as { type: string; meas: string; ts: string }[],
     replay: true,
   });
