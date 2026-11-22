@@ -27,13 +27,8 @@
   const VOTE_COLORS: Record<Vote, string> = { FOR: "#22c55e", AGAINST: "#ef4444", ABSTAIN: "#f59e0b" };
 
   function seedVotes(): Record<string, Vote>[] {
-    // matrix[agentIdx][proposalIdx]
-    const pick: Vote[] = ["FOR", "FOR", "FOR", "AGAINST", "ABSTAIN"];
-    return AGENTS.map((_, i) => {
-      const row: Record<string, Vote> = {};
-      PROPOSALS.forEach((p, j) => { row[p] = pick[(i * 3 + j * 2 + ((i + j) % 3)) % pick.length]; });
-      return row;
-    });
+    // No invented ballots. An uncast vote stays absent, never FOR/AGAINST.
+    return AGENTS.map(() => ({} as Record<string, Vote>));
   }
 
   let matrix = $state<Record<string, Vote>[]>(seedVotes());
@@ -43,11 +38,7 @@
   interface Delib {
     id: string; title: string; rounds: number; forPct: number; constit: number; status: string; tag: string;
   }
-  let delibs = $state<Delib[]>([
-    { id: "PROP-0142", title: "Raise escrow collateral ratio to 1.6× for cross-border lanes", rounds: 7, forPct: 72, constit: 94, status: "QUORUM MET", tag: "escrow" },
-    { id: "PROP-0143", title: "Adopt ML-DSA-87 as sole signing scheme fleet-wide", rounds: 4, forPct: 88, constit: 99, status: "DELIBERATING", tag: "crypto" },
-    { id: "PROP-0144", title: "Delegate fuel-topup authority to Steward under 250 units", rounds: 11, forPct: 41, constit: 77, status: "CONTESTED", tag: "delegation" },
-  ]);
+  let delibs = $state<Delib[]>([]);   // no invented deliberations, tallies or quorum states
   let delibSrc = $state<Src>("SIM");
 
   // ── Transcript vault ──────────────────────────────────────────────
