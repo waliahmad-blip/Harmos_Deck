@@ -160,6 +160,18 @@
   }
   let sanitizerStats = $state({ scanned: 0, blocked: 0, cleanRate: 0 });
 
+  async function terminateSession(id: string): Promise<void> {
+    // No "keys shredded" claim: the backend has not attested to destruction.
+    try {
+      await gateway.conduit.noiseTerminate(id);
+      sessions = sessions.filter((x) => x.id !== id);
+      sessionMsg = id + " terminated";
+    } catch (e) {
+      sessionMsg = e instanceof Error ? `terminate refused — ${e.message}` : "terminate refused";
+    }
+    t2.push(setTimeout(() => (sessionMsg = ""), 2600));
+  }
+
   // ── live ───────────────────────────────────────────────────────
   let timers: ReturnType<typeof setInterval>[] = [];
   let t2: ReturnType<typeof setTimeout>[] = [];
@@ -334,7 +346,7 @@
               <span class="ns-pair mono">{s.a} ⇄ {s.b}</span>
               <span class="ns-cipher mono">{s.cipher}</span>
               <span class="ns-age mono">{Math.floor(s.age / 60)}m{Math.floor(s.age % 60)}s</span>
-              <button class="ns-x mono" onclick={() => { sessions = sessions.filter((x) => x.id !== s.id); sessionMsg = s.id + " terminated · keys shredded"; t2.push(setTimeout(() => (sessionMsg = ""), 2200)); }}>TERM</button>
+              <button class="ns-x mono" onclick={() => void terminateSession(s.id)}>TERM</button>
             </div>
           {/each}
         </div>
