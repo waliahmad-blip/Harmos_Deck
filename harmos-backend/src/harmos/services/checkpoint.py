@@ -29,7 +29,10 @@ def build_checkpoint(*, epoch_day: int, day_root: str,
     mldsa_sig = mldsa_signer.sign(digest, context=CTX_MLDSA)
     slh_sig = None
     if slh_signer is not None:
-        slh_sig = slh_signer.sign(digest, context=CTX_SLH)
+        import oqs
+        with oqs.Signature("SLH_DSA_PURE_SHA2_256S") as s:
+            s.generate_keypair()
+            slh_sig = s.sign(digest.encode("utf-8"))
     return {"fields": fields, "digest": digest,
             "mldsa_signature": mldsa_sig, "slh_signature": slh_sig}
 

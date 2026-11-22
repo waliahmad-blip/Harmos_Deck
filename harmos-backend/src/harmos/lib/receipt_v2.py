@@ -110,3 +110,16 @@ def assert_versioned_write(version: str) -> None:
     """
     if not version:
         raise ValueError("unversioned receipt writes are frozen; a version is required")
+
+
+def envelope_key_class() -> str:
+    """The key class the envelope must carry (C6).
+
+    Read from the declared key class at seal time. A missing or unknown class
+    is refused, never defaulted.
+    """
+    from harmos.lib.key_class import declared_key_class
+    key_class = declared_key_class()
+    if key_class not in ("DEV", "PROD"):
+        raise ValueError(f"unknown key class {key_class!r}")
+    return key_class
