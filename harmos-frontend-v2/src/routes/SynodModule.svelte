@@ -303,25 +303,13 @@
     }, (s) => (merkleSrc = s));
     }
 
-    // live layer — honest local simulation ticks
+    // live layer — clock only. Measurements and ballots come from the gateway.
     timers.push(setInterval(() => {
       now = Date.now();
-      tel = {
-        active: tel.active, total: tel.total + (Math.random() < 0.25 ? 1 : 0),
-        avgMs: Math.round(830 + Math.random() * 90), health: Math.round((97.4 + Math.random() * 1.9) * 10) / 10,
-      };
     }, 2000));
     timers.push(setInterval(() => {
-      spark = [...spark.slice(1), 14 + Math.random() * 16];
       uptimeS += 2;
     }, 2000));
-    timers.push(setInterval(() => {
-      // occasional consensus flip — keeps the matrix alive
-      const ai = Math.floor(Math.random() * AGENTS.length);
-      const pi = Math.floor(Math.random() * PROPOSALS.length);
-      const options: Vote[] = ["FOR", "AGAINST", "ABSTAIN"];
-      matrix = matrix.map((row, i) => i === ai ? { ...row, [PROPOSALS[pi]]: options[Math.floor(Math.random() * 3)] } : row);
-    }, 6000));
     timers.push(setInterval(() => {
       void gateway.synod.violations().then((d: Any) => {
         const v = (d as { violations?: typeof violations }).violations;
