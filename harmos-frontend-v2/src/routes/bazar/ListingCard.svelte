@@ -111,7 +111,7 @@
             <dl class="bz-mt">
               <div class="bz-kv"><dt>MANIFEST VERSION</dt><dd>v{listing.version ?? 1}</dd></div>
               {#if listing.manifest_hash}
-                <div class="bz-kv"><dt>MANIFEST SEAL</dt><dd class="bz-hash">{shortHash(listing.manifest_hash, 14)}</dd></div>
+                <div class="bz-kv"><dt>MANIFEST SEAL</dt><dd class="bz-hash" title={listing.manifest_hash}>{shortHash(listing.manifest_hash, 14)}</dd></div>
               {/if}
               <div class="bz-kv"><dt>LISTED</dt><dd>{fmtTs(listing.created_at)}</dd></div>
               {#if listing.status}

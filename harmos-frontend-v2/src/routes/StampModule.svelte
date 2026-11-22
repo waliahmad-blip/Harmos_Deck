@@ -91,9 +91,9 @@
 
   onMount(() => void load());
 </script>
-<SignInGate />
 
 <div class="stamp-page">
+  <SignInGate />
   <header class="st-header">
     <div class="st-badge mono">ATTESTATION</div>
     <h1 class="st-title font-display">STAMP</h1>

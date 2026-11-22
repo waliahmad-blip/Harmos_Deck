@@ -125,11 +125,11 @@
     }
   }
 </script>
-<SignInGate />
 
 <svelte:window onkeydown={onKey} />
 
 <div class="cockpit">
+  <SignInGate />
   <a class="skip-link mono" href="#deck-main">SKIP TO MAIN CONTENT</a>
   <TopBar onMenu={() => (menuOpen = !menuOpen)} />
 

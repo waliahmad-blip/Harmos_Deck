@@ -181,9 +181,9 @@
     void tick().then(measureThread);
   });
 </script>
-<SignInGate />
 
 <div class="bz-floor">
+  <SignInGate />
   <!-- THE TAPE — truths only; the gateway line is the one live number -->
   <div class="bz-tape" aria-hidden="true">
     <div class="tape-track">

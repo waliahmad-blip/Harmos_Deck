@@ -350,11 +350,11 @@
     return s.map((v, i) => `${(i / (s.length - 1)) * 100},${34 - (v / max) * 30}`).join(" ");
   }
 </script>
-<SignInGate />
 
 
-{#if !(auth.required || !api.hasToken())}
 <div class="fleet-page">
+  <SignInGate />
+  {#if !(auth.required || !api.hasToken())}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="f-glow" aria-hidden="true"></div>
 
@@ -718,8 +718,8 @@
       </section>
     </div>
   </div>
+  {/if}
 </div>
-{/if}
 
 <style>
   .fleet-page { min-height: 100vh; background: #020406; color: #e8ecf1; padding: 24px; position: relative; overflow-x: hidden; }
