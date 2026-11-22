@@ -123,48 +123,23 @@ class TestHarmosConduitLive(unittest.TestCase):
         # Zero or negative rejected
         self.assertFalse(window.check_and_record(0))
 
-    def test_03_noise_kem_handshake_and_key_derivation(self):
+    def test_03_noise_kem_handshake_refused_in_every_environment(self):
+        from harmos.services.conduit_service import SimulatedHandshakeRefusedError
         alice_id = hashlib.sha1(b"alice").hexdigest()
         bob_id = hashlib.sha1(b"bob").hexdigest()
         bob_pubkey = hashlib.sha256(b"bob_pubkey_bytes").hexdigest()
-
         alice_mgr = NoiseKEMSessionManager(local_node_id=alice_id)
-        alice_sess, kem_ciphertext = alice_mgr.initiate_session(bob_id, bob_pubkey)
+        with self.assertRaises(SimulatedHandshakeRefusedError):
+            alice_mgr.initiate_session(bob_id, bob_pubkey)
 
-        self.assertIsNotNone(alice_sess.session_id)
-        self.assertTrue(alice_sess.is_active)
-        self.assertFalse(alice_sess.is_expired())
-
-        bob_mgr = NoiseKEMSessionManager(local_node_id=bob_id)
-        bob_sess = bob_mgr.accept_session(alice_id, kem_ciphertext)
-
-        self.assertEqual(alice_sess.session_id, bob_sess.session_id)
-        self.assertEqual(alice_sess.encryption_key, bob_sess.encryption_key)
-        self.assertEqual(alice_sess.mac_key, bob_sess.mac_key)
-    def test_04_noise_payload_aead_encryption_and_tamper_detection(self):
+    def test_04_noise_payload_refused_in_every_environment(self):
+        from harmos.services.conduit_service import SimulatedHandshakeRefusedError
         alice_id = hashlib.sha1(b"alice_node").hexdigest()
         bob_id = hashlib.sha1(b"bob_node").hexdigest()
         bob_pubkey = hashlib.sha256(b"bob_pk").hexdigest()
-
         alice_mgr = NoiseKEMSessionManager(local_node_id=alice_id)
-        alice_sess, kem_ct = alice_mgr.initiate_session(bob_id, bob_pubkey)
-
-        plaintext = b"Confidential Sovereign Mesh State Vector"
-        ciphertext = alice_mgr.encrypt_payload(alice_sess.session_id, plaintext)
-        self.assertGreater(len(ciphertext), len(plaintext))
-
-        bob_mgr = NoiseKEMSessionManager(local_node_id=bob_id)
-        bob_sess = bob_mgr.accept_session(alice_id, kem_ct)
-
-        decrypted, err = bob_mgr.decrypt_payload(bob_sess.session_id, ciphertext)
-        self.assertIsNone(err)
-        self.assertEqual(decrypted, plaintext)
-
-        tampered = bytearray(ciphertext)
-        tampered[20] ^= 0x5A
-        bad_dec, bad_err = bob_mgr.decrypt_payload(bob_sess.session_id, bytes(tampered))
-        self.assertIsNone(bad_dec)
-        self.assertIn("MAC authentication failed", bad_err)
+        with self.assertRaises(SimulatedHandshakeRefusedError):
+            alice_mgr.initiate_session(bob_id, bob_pubkey)
 
     def test_05_kademlia_xor_distance_and_metric_properties(self):
         c1 = KademliaNodeContact("00" * 20, "127.0.0.1", 8443, "CH-ZURICH", "pk1")

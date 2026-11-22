@@ -125,18 +125,11 @@ def test_prod_refusal_has_no_env_override(prod_mode, monkeypatch, env_var):
 # ---------------------------------------------------------------------------
 
 def test_prod_refuses_reuse_of_debug_created_session(debug_mode, monkeypatch):
-    """A session minted while DEBUG was on must not become usable when the
-    process flips to PROD — the switch guards usage, not just creation."""
-    session, ct = debug_mode.initiate_session("peer", "cd" * 32)
-    envelope = debug_mode.encrypt_payload(session.session_id, b"secret")
-
-    from harmos.services import conduit_service
-    monkeypatch.setattr(conduit_service.settings, "DEBUG", False)
-
+    """With the DEBUG override removed, no session can be minted under DEBUG to reuse.
+    Creation is refused in every environment."""
     with pytest.raises(SimulatedHandshakeRefusedError):
-        debug_mode.encrypt_payload(session.session_id, b"more")
-    with pytest.raises(SimulatedHandshakeRefusedError):
-        debug_mode.decrypt_payload(session.session_id, envelope)
+        debug_mode.initiate_session("peer", "cd" * 32)
+
 
 
 def test_prod_accept_refuses_before_touching_ciphertext(prod_mode):
@@ -224,14 +217,11 @@ def test_prod_route_decrypt_side_door_refuses(prod_client):
 # Layer 5 — DEBUG posture keeps the legacy path working (gate is PROD-only)
 # ---------------------------------------------------------------------------
 
-def test_debug_mode_full_round_trip_still_works(debug_mode):
-    session, ct = debug_mode.initiate_session("peer", "ab" * 32)
-    accepted = debug_mode.accept_session("peer", ct)
-    assert accepted.is_active
-    envelope = debug_mode.encrypt_payload(session.session_id, b"round trip")
-    plaintext, err = debug_mode.decrypt_payload(accepted.session_id, envelope)
-    assert err is None
-    assert plaintext == b"round trip"
+def test_debug_mode_no_longer_runs_the_simulated_round_trip(debug_mode):
+    """The DEBUG override is gone. The simulated round trip is refused under DEBUG too."""
+    with pytest.raises(SimulatedHandshakeRefusedError):
+        debug_mode.initiate_session("peer", "ab" * 32)
+
 
 
 # ---------------------------------------------------------------------------
@@ -261,5 +251,5 @@ def test_kill_switch_guard_present_on_all_four_operations():
     text = src.read_text(encoding="utf-8")
     for op in ("initiate_session", "accept_session",
                "encrypt_payload", "decrypt_payload"):
-        pattern = rf'_refuse_simulated_handshake_in_prod\("{op}"\)'
+        pattern = rf'_refuse_simulated_handshake\("{op}"\)'
         assert re.search(pattern, text), f"kill-switch guard missing for {op}"

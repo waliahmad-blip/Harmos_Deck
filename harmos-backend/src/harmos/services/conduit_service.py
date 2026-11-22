@@ -41,12 +41,17 @@ class SimulatedHandshakeRefusedError(RuntimeError):
     """
 
 
-def _refuse_simulated_handshake_in_prod(operation: str) -> None:
-    if not settings.DEBUG:
-        raise SimulatedHandshakeRefusedError(
-            f"conduit {operation}: simulated KEM handshake is disabled in PROD "
-            "(C3 rebuild pending); no override exists"
-        )
+def _refuse_simulated_handshake(operation: str) -> None:
+    """Unconditional refusal. No environment variable, DEBUG included, re-enables it.
+
+    The simulated handshake put the shared secret on the wire in plaintext. The
+    DEBUG override let an environment setting re-enable it, which is exactly the
+    override the kill switch forbids. It is now refused everywhere until C3.
+    """
+    raise SimulatedHandshakeRefusedError(
+        f"conduit {operation}: simulated KEM handshake is refused in every environment "
+        "(C3 rebuild pending); no override exists"
+    )
 from typing import Dict, Any, List, Optional, Set, Tuple, Union
 
 
@@ -724,7 +729,7 @@ class NoiseKEMSessionManager:
         Generates ephemeral ciphertext and derives symmetric session keys.
         Returns (NoiseSessionState, kem_ciphertext_bytes).
         """
-        _refuse_simulated_handshake_in_prod("initiate_session")
+        _refuse_simulated_handshake("initiate_session")
         shared_secret = secrets.token_bytes(32)
         # ML-KEM-1024 encapsulation simulation: shared secret + binding tag
         binding = hashlib.sha3_256(
@@ -762,7 +767,7 @@ class NoiseKEMSessionManager:
         Accepts an inbound session handshake containing KEM ciphertext.
         Recovers shared secret and derives matching symmetric session keys.
         """
-        _refuse_simulated_handshake_in_prod("accept_session")
+        _refuse_simulated_handshake("accept_session")
         # Decapsulate shared secret from inbound KEM ciphertext
         shared_secret = kem_ciphertext[:32]
 
@@ -791,7 +796,7 @@ class NoiseKEMSessionManager:
         Encrypts plaintext payload under session key with HMAC-SHA256 authentication tag.
         Envelope layout: [16-byte nonce] + [ciphertext] + [32-byte HMAC tag].
         """
-        _refuse_simulated_handshake_in_prod("encrypt_payload")
+        _refuse_simulated_handshake("encrypt_payload")
         session = self.sessions.get(session_id)
         if not session or session.is_expired():
             raise PermissionError(f"Session {session_id} is missing or expired")
@@ -818,7 +823,7 @@ class NoiseKEMSessionManager:
         Validates HMAC tag and decrypts payload envelope.
         Returns (plaintext, None) on success or (None, error_str) on failure.
         """
-        _refuse_simulated_handshake_in_prod("decrypt_payload")
+        _refuse_simulated_handshake("decrypt_payload")
         session = self.sessions.get(session_id)
         if not session or session.is_expired():
             return None, f"Session {session_id} is missing or expired"
