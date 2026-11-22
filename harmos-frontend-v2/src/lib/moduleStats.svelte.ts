@@ -198,14 +198,19 @@ const PULLS: Record<string, Pull[]> = {
       return [{ label: "CIRCUIT BREAKERS", value: fmt(d.status ?? d.state ?? "UNKNOWN"), tone: "intel" as const }];
     },
     async () => {
-      const res = await gateway.sentinel.deadMansSwitch() as Record<string, unknown>;
-      const d = (res.dead_mans_switch ?? res) as Record<string, unknown>;
-      const state = d.tripped === true ? "tripped" : (typeof d.armed === "boolean" ? (d.armed ? "armed" : "disarmed") : "unknown");
-      const sil = Number(d.silence_duration_seconds);
-      const thr = Number(d.timeout_threshold_seconds);
-      const seen = Number(d.last_pulse_timestamp) > 0;
-      const pulse = !seen ? "NO PULSE" : (Number.isFinite(sil) && Number.isFinite(thr) && sil <= thr ? "PULSE LIVE" : "PULSE SILENT");
-      return [{ label: "DEAD-MAN SWITCH", value: `${fmt(state)} · ${pulse}`, tone: "amber" as const }];
+      // The watchdog process is the only authority. The in-process switch
+      // reports its own flag, which proves nothing is protecting the node.
+      const res = await gateway.sentinel.deadMansSwitchWatchdog() as Record<string, unknown>;
+      const w = res.watchdog as Record<string, unknown> | undefined;
+      const unknown = [{ label: "DEAD-MAN SWITCH", value: "WATCHDOG UNREACHABLE: state unknown", tone: "amber" as const }];
+      if (!w || String(w.state ?? "") === "unreachable") return unknown;
+      const sp = Number(w.seconds_since_pulse), to = Number(w.timeout_s);
+      const ls = Number(w.last_seq), lr = Number(w.last_rearm_seq);
+      if (typeof w.tripped !== "boolean" || !Number.isFinite(sp) || !Number.isFinite(to) || !Number.isFinite(ls) || !Number.isFinite(lr)) return unknown;
+      const label = w.tripped ? "TRIPPED: requires officer re-arm"
+        : sp > to ? "PULSE OVERDUE"
+        : `PULSE SEEN · ${sp.toFixed(1)} s ago`;
+      return [{ label: "DEAD-MAN SWITCH", value: label, tone: w.tripped || sp > to ? ("alert" as const) : ("intel" as const) }];
     },
     async () => {
       const d = await gateway.sentinel.quarantine() as Record<string, unknown>;
