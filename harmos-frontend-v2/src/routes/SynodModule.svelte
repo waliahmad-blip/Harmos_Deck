@@ -232,7 +232,7 @@
 
   // ── Health ────────────────────────────────────────────────────────
   let uptimeS = $state(372914);
-  let spark = $state<number[]>(Array.from({ length: 30 }, (_, i) => 18 + 10 * Math.abs(Math.sin(i * 1.3)) + (i % 5)));
+  let spark = $state<number[]>(Array.from({ length: 30 }, () => 0));   // no synthetic response-time trace
   let healthSrc = $state<Src>("SIM");
   const SPARK_W = 220, SPARK_H = 40;
   let sparkPts = $derived(spark.map((v, i) => `${(i / (spark.length - 1)) * SPARK_W},${SPARK_H - v}`).join(" "));
@@ -248,7 +248,7 @@
     delegated: (i * 53) % 41,
     votes: 148 + ((i * 97) % 120),
     accuracy: 0.78 + ((i * 13) % 20) / 100,
-    stance: [0.4, -0.2, 0.9, 0.1, -0.6, 0.7].map((v, j) => Math.max(-1, Math.min(1, v + Math.sin(i * 2 + j) * 0.3))),
+    stance: [0, 0, 0, 0, 0, 0],   // no invented agent stances
     history: [
       { label: "wk-4", forPct: 55 + ((i * 11) % 30) }, { label: "wk-3", forPct: 48 + ((i * 17) % 40) },
       { label: "wk-2", forPct: 62 + ((i * 7) % 28) }, { label: "wk-1", forPct: 58 + ((i * 13) % 35) },
@@ -709,13 +709,18 @@
         <div class="sp-head"><div><div class="m-section-title mono">16 · HEALTH</div></div><span class="src-chip mono" class:live={healthSrc === "LIVE"}>{healthSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="health-grid">
           <div class="h-cell"><span class="mono h-label">UPTIME</span><span class="mono h-value">{Math.floor(uptimeS / 86400)}d {Math.floor((uptimeS % 86400) / 3600)}h {Math.floor((uptimeS % 3600) / 60)}m</span></div>
-          <div class="h-cell"><span class="mono h-label">VERSION</span><span class="mono h-value">synod 2.0.1</span></div>
+          <div class="h-cell"><span class="mono h-label">VERSION</span><span class="mono h-value">NOT REPORTED</span></div>
           <div class="h-cell wide"><span class="mono h-label">RESPONSE TIME · 60s</span>
             <svg viewBox="0 0 {SPARK_W} {SPARK_H}" class="spark-svg" preserveAspectRatio="none">
-              <polyline points={sparkPts} class="spark-line"></polyline>
+              {#if spark.some((v) => v > 0)}
+                <polyline points={sparkPts} class="spark-line"></polyline>
+              {:else}
+                <line x1="0" y1={SPARK_H - 2} x2={SPARK_W} y2={SPARK_H - 2} class="spark-none"></line>
+                <text x={SPARK_W / 2} y={SPARK_H / 2} text-anchor="middle" class="spark-none-t">NOT REPORTED</text>
+              {/if}
             </svg>
           </div>
-          <div class="h-cell"><span class="mono h-label">LAST ERROR</span><span class="mono h-value err">T+01:12:44 · INV-03 touch</span></div>
+          <div class="h-cell"><span class="mono h-label">LAST ERROR</span><span class="mono h-value err">NOT REPORTED</span></div>
         </div>
       </section>
     </div>
@@ -1003,6 +1008,8 @@
   .h-value.err { color: rgba(245,158,11,0.75); }
   .spark-svg { width: 100%; height: 40px; display: block; }
   .spark-line { fill: none; stroke: #00e5ff; stroke-width: 1.5; filter: drop-shadow(0 0 4px rgba(0,229,255,0.5)); }
+  .spark-none { stroke: rgba(122,160,210,0.3); stroke-width: 1; stroke-dasharray: 3 4; }
+  .spark-none-t { fill: rgba(122,160,210,0.55); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.18em; }
 
   /* ── responsive ───────────────────────────────────────────────── */
   @media (max-width: 1080px) {
