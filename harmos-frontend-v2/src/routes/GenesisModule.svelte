@@ -246,7 +246,9 @@
                 <span class="sr-status mono" class:run={s.status === "RUNNING"} class:paused={s.status === "PAUSED"} class:crashed={s.status === "CRASHED"}>{s.status}</span>
                 <span class="sr-fuel"><span class="sf-track"><span class="sf-fill" style="width:{s.fuel}%"></span></span><span class="mono">{s.fuel}%</span></span>
               </button>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO SBXES SERVED</div>
+    {/each}
           </div>
           {#if sbxes[selSbx]}
             <div class="sbx-detail">

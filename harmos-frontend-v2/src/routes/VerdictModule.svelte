@@ -638,7 +638,9 @@
               <span class="vd-cat">{d.category}</span>
               <span class="vd-status vd-{d.status.toLowerCase()}">{d.status}</span>
             </button>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO DISPUTES SERVED</div>
+    {/each}
         </div>
         {#if sel}
           <div class="vd-claim mono">
@@ -772,7 +774,9 @@
                 <button type="button" class="vd-op" onclick={() => zkmlVerify(v)}>ZK-VERIFY</button>
               </span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO VERDICTS SERVED</div>
+    {/each}
         </div>
         <div class="vd-chainaudit">
           <button type="button" class="vd-btn mono vd-btn-mini" style="--btn-a: {V}" onclick={auditChain}>AUDIT FULL CHAIN</button>
@@ -1057,4 +1061,9 @@
   .hx-refusal::before { content:"⛔"; font-size:10px; line-height:1.2; flex-shrink:0; }
   @keyframes hx-ref-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
   @media (prefers-reduced-motion: reduce) { .hx-refusal { animation:none; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

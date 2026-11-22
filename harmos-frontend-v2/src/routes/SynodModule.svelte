@@ -486,7 +486,9 @@
                   <span class="trx-merkle" class:ok={t.merkle} title="merkle anchored">{t.merkle ? "◆ MERKLE" : "◇ PENDING"}</span>
                 </span>
               </button>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO TRANSCRIPTS SERVED</div>
+    {/each}
           </div>
           {#if selectedTrx}
             <div class="trx-detail">

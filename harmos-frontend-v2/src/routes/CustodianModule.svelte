@@ -688,11 +688,15 @@
         <div class="cu-form-row cu-settleform">
           <select class="cu-input mono" bind:value={newSettleFrom} aria-label="from wallet">
             <option value="">from…</option>
-            {#each wallets as w (w.wallet_id)}<option value={w.wallet_id}>{w.label}</option>{/each}
+            {#each wallets as w (w.wallet_id)}<option value={w.wallet_id}>{w.label}</option>{:else}
+      <div class="hx-empty mono">NO WALLETS SERVED</div>
+    {/each}
           </select>
           <select class="cu-input mono" bind:value={newSettleTo} aria-label="to wallet">
             <option value="">to…</option>
-            {#each wallets as w (w.wallet_id)}<option value={w.wallet_id}>{w.label}</option>{/each}
+            {#each wallets as w (w.wallet_id)}<option value={w.wallet_id}>{w.label}</option>{:else}
+      <div class="hx-empty mono">NO WALLETS SERVED</div>
+    {/each}
           </select>
           <input class="cu-input mono" type="number" min="0.01" step="0.01" bind:value={newSettleAmt} aria-label="amount" />
           <button type="button" class="cu-btn mono" onclick={queueSettlement}>QUEUE</button>
@@ -828,7 +832,9 @@
                 <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: #ef4444" onclick={() => cancelPayoutNow(p.payout_id)}>CANCEL</button>
               {/if}
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO PAYOUTS SERVED</div>
+    {/each}
         </div>
         <div class="cu-form-row cu-settleform">
           <input class="cu-input mono" type="number" min="1" bind:value={payAmt} aria-label="payout amount" />
@@ -1188,4 +1194,9 @@
   }
   .cu-btn:active:not(:disabled) { transform: translateY(1px) scale(0.985); }
   .cu-btn:disabled { opacity: 0.36; cursor: not-allowed; filter: grayscale(0.4); }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

@@ -671,7 +671,9 @@
                 <span class="f-att-dot" style="background:{a.attest && a.status !== 'offline' ? '#22c55e' : '#ef4444'};box-shadow:0 0 5px {a.attest && a.status !== 'offline' ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)'}"></span>
                 <span class="f-att-lbl">{a.attest && a.status !== "offline" ? "TEE" : "STALE"}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO AGENTS SERVED</div>
+    {/each}
           </div>
         </div>
       </section>
@@ -695,7 +697,9 @@
               </svg>
               <span class="mono f-cb-lbl" style="color:{CB_COLOR[a.cb]}">{CB_LABEL[a.cb]}</span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO AGENTS SERVED</div>
+    {/each}
         </div>
       </section>
 

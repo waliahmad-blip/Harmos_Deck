@@ -538,7 +538,9 @@
                 <div class="dr-track"><div class="dr-a" style="width:{BELIEF_SETS[divA].dist[i] * 100}%"></div><div class="dr-b" style="width:{BELIEF_SETS[divB].dist[i] * 100}%"></div></div>
                 <span class="dr-vals mono">{BELIEF_SETS[divA].dist[i].toFixed(2)} / {BELIEF_SETS[divB].dist[i].toFixed(2)}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO BELIEFS SERVED</div>
+    {/each}
           </div>
           {#if conflictIdx.length}<div class="div-conflict mono">conflict points: {conflictIdx.map((i) => beliefs[i].label).join(" · ")}</div>{/if}
         </div>

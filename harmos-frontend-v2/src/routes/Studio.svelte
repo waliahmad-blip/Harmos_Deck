@@ -222,7 +222,9 @@
                 </div>
               {/if}
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO AGENTS SERVED</div>
+    {/each}
         </div>
       {:else}
         <p class="empty mono">no agents registered — create one below or connect the gateway</p>
@@ -466,6 +468,11 @@
     .hud-panel, .landing, .auth-page, .studio-page, .explorer-page { padding: 16px 12px; }
   }
 
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

@@ -182,7 +182,9 @@
                 <span class="st-quorum mono" class:ok={c.quorum_reached}>{c.signatures_count} sigs · {c.quorum_reached ? "QUORUM ✓" : "PENDING"}</span>
               </div>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO ESCROWS SERVED</div>
+    {/each}
         </div>
       {/if}
 
@@ -248,4 +250,9 @@
   .st-msg.ok { color: var(--intel); }
   @media (max-width: 900px) { .st-grid { grid-template-columns: 1fr; } }
   @media (prefers-reduced-motion: reduce) { .stamp-page *, .stamp-page *::before, .stamp-page *::after { transition: none !important; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

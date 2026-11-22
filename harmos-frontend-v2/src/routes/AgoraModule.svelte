@@ -508,7 +508,9 @@
               <span class="ag-lrating">★ {l.rating.toFixed(1)}</span>
               <span class="ag-lprice" style="color: {A}">{l.price} <span class="ag-lunit">{l.unit}</span></span>
             </button>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO LISTINGS SERVED</div>
+    {/each}
         </div>
         <div class="ag-form">
           <div class="ag-form-row">
@@ -671,7 +673,9 @@
                 </div>
               {/if}
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO ORDERS SERVED</div>
+    {/each}
         </div>
         {#if orders[selOrd]}
           <div class="ag-ratebox mono">
@@ -972,4 +976,9 @@
   .ag-dismiss { font: inherit; font-size: 7px; color: #fb923c; background: transparent; border: 1px solid rgba(251,146,60,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

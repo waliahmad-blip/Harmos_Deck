@@ -130,7 +130,9 @@
               </span>
               <span class="wd-realm-meta bz-dim">{r.member_count ?? "—"} members · {r.deal_count ?? "—"} deals</span>
             </button>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO REALMS SERVED</div>
+    {/each}
         </div>
       {/if}
     </section>
@@ -247,4 +249,9 @@
   @media (prefers-reduced-motion: reduce) {
     .wd-realm, .wd-health-fill { transition: none; }
   }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

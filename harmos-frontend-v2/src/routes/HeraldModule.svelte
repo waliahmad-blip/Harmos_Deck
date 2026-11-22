@@ -494,7 +494,9 @@
                 <button type="button" class="hd-btn mono hd-mini" onclick={() => republish(b.broadcast_id)}>REPUB</button>
               </span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO BROADCASTS SERVED</div>
+    {/each}
         </div>
         {#if report}
           <div class="hd-report mono">
@@ -563,7 +565,9 @@
               </span>
             </div>
             {#if subHealth[s.sub_id]}<span class="hd-health mono">health: {subHealth[s.sub_id]}</span>{/if}
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO SUBS SERVED</div>
+    {/each}
         </div>
         <div class="hd-form">
           <div class="hd-form-row hd-sub-row">
@@ -612,7 +616,9 @@
               <span class="hd-gcount">{e.broadcasts}</span>
               <span class="hd-glatest">{e.latest_title}</span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO DIGEST SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -838,4 +844,9 @@
   .her-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
