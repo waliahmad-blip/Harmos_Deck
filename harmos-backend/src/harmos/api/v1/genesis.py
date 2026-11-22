@@ -97,6 +97,8 @@ class WASMModuleManifest:
     max_memory_pages: int
     allowed_syscalls: List[str]
     rejected_syscalls: List[str]
+    # Honest label: the module is validated and sealed, but no WASM runtime
+    # executes it. "Sandboxed" would claim isolation of running code.
     is_sandboxed: bool
     created_at: float = field(default_factory=time.time)
     fuel_budget: int = 1_000_000

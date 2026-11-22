@@ -50,3 +50,6 @@ autoscaling:
 env:
   HARMOS_ENV: production
   HARMOS_LOG_LEVEL: info
+
+HARMOS_KEY_CLASS=DEV
+HARMOS_ZK_PARAMS_DIR=/home/harmos/harmos-secure-store

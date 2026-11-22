@@ -1,9 +1,25 @@
+
 #!/usr/bin/env python3
 """HARMOS db_check.py — one command, the whole database posture (Stage 4 support).
 Prints: alembic head · journal mode · FK enforcement default · table count ·
 direct-apply bypass scripts present · every *.db file in the project.
 Usage: .venv/bin/python scripts/db_check.py"""
 from __future__ import annotations
+
+import os
+from harmos.lib.migration_guard import LIVE_CONFIRM_ENV, LIVE_OVERRIDE_ENV, MigrationGuardError, postgres_database
+from harmos.config import settings
+
+def _refuse_live_without_confirmation() -> None:
+    url = str(settings.DATABASE_URL or "")
+    name = postgres_database(url)
+    if name is None:
+        return
+    if os.environ.get(LIVE_OVERRIDE_ENV) != "1" or os.environ.get(LIVE_CONFIRM_ENV) != name:
+        raise MigrationGuardError(
+            f"refusing to read the live database; set {LIVE_OVERRIDE_ENV}=1 and {LIVE_CONFIRM_ENV}={name}")
+
+_refuse_live_without_confirmation()
 import sqlite3, sys
 from pathlib import Path
 

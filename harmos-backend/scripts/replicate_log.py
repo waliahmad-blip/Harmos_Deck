@@ -8,6 +8,21 @@ into an object-locked bucket is the cron entry's job, not ours.
 """
 from __future__ import annotations
 
+import os
+from harmos.lib.migration_guard import LIVE_CONFIRM_ENV, LIVE_OVERRIDE_ENV, MigrationGuardError, postgres_database
+from harmos.config import settings
+
+def _refuse_live_without_confirmation() -> None:
+    url = str(settings.DATABASE_URL or "")
+    name = postgres_database(url)
+    if name is None:
+        return
+    if os.environ.get(LIVE_OVERRIDE_ENV) != "1" or os.environ.get(LIVE_CONFIRM_ENV) != name:
+        raise MigrationGuardError(
+            f"refusing to read the live database; set {LIVE_OVERRIDE_ENV}=1 and {LIVE_CONFIRM_ENV}={name}")
+
+_refuse_live_without_confirmation()
+
 import argparse
 import base64
 import datetime
@@ -91,6 +106,7 @@ def resolve_database() -> Path:
         return chosen
 
     from harmos.config import settings
+
 
     if not settings.USE_SQLITE:
         raise ConfigError(

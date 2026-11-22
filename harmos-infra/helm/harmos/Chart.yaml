@@ -4,3 +4,5 @@ description: Harmos AI Sovereign Verification Gateway — Helm Chart (USPTO #63/
 type: application
 version: 2.0.0
 appVersion: "2.0.0"
+HARMOS_KEY_CLASS=DEV
+HARMOS_ZK_PARAMS_DIR=/home/harmos/harmos-secure-store

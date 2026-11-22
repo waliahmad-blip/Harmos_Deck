@@ -64,3 +64,5 @@ jobs:
           filename: harmos-infra/k6/load-test.js
       - run: docker compose down
         working-directory: harmos-backend
+HARMOS_KEY_CLASS=DEV
+HARMOS_ZK_PARAMS_DIR=/home/harmos/harmos-secure-store

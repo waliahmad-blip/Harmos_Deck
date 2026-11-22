@@ -747,7 +747,7 @@ class NoiseKEMSessionManager:
             remote_node_id=remote_node_id,
             encryption_key=k_enc,
             mac_key=k_mac,
-            cipher_suite="Noise_IK_ML-KEM-1024-ChaChaPoly1305",
+            cipher_suite="SIMULATED-SHA3-HMAC-SHA256",
             created_at=time.time(),
             expires_at=time.time() + self.DEFAULT_TTL_SECONDS,
             frames_exchanged=0,
@@ -781,7 +781,7 @@ class NoiseKEMSessionManager:
             remote_node_id=remote_node_id,
             encryption_key=k_enc,
             mac_key=k_mac,
-            cipher_suite="Noise_IK_ML-KEM-1024-ChaChaPoly1305",
+            cipher_suite="SIMULATED-SHA3-HMAC-SHA256",
             created_at=time.time(),
             expires_at=time.time() + self.DEFAULT_TTL_SECONDS,
             frames_exchanged=0,
@@ -816,6 +816,9 @@ class NoiseKEMSessionManager:
         tag = hmac.new(mac_key_bytes, nonce + ciphertext, hashlib.sha256).digest()
 
         session.frames_exchanged += 1
+        if session.frames_exchanged >= self.MAX_FRAMES_BEFORE_REKEY:
+            raise SimulatedHandshakeRefusedError(
+                "conduit encrypt_payload: rekey bound reached; simulated path refused")
         return nonce + ciphertext + tag
 
     def decrypt_payload(self, session_id: str, encrypted_envelope: bytes) -> Tuple[Optional[bytes], Optional[str]]:
