@@ -3,7 +3,7 @@
     id: string;
     hash: string;
     time: string;
-    status: "sealed" | "pending" | "breach";
+    status: "sealed" | "pending" | "breach" | "unreported";
   }
 
   let { receipts, level }: { receipts?: Receipt[]; level?: "live" | "sim" | "mock" } = $props();
@@ -115,4 +115,5 @@
   .r-empty-t { font-size: 9px; letter-spacing: 0.2em; color: rgba(232,236,241,0.6); }
   .r-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
   @media (prefers-reduced-motion: reduce) { .r-empty-orb { animation: none; } .r-row:hover { transform: none; } }
+  .s-unreported { color: #9fb3c8; opacity: 0.85; }
 </style>

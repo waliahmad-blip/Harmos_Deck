@@ -31,18 +31,20 @@
   interface Blip { angle: number; dist: number; tone: "intel" | "amber" | "alert"; label: string; }
 
   let blips = $state<Blip[]>([]);
-  let probes = $state("2 ACTIVE");
-  let containment = $state("0");
-  let perimeter = $state("GREEN");
+  // No invented posture. Until the gateway answers, these read unknown and
+  // a failed pull resets them — a stale GREEN is a fabricated safety claim.
+  let probes = $state("—");
+  let containment = $state("—");
+  let perimeter = $state("UNKNOWN");
   let radarLevel = $state<"live" | "sim" | "mock">("mock");
 
-  let vetoReady = $state(true);
-  let quorum = $state("3/3");
-  let lastVerdict = $state("41s AGO");
+  let vetoReady = $state(false);
+  let quorum = $state("—");
+  let lastVerdict = $state("—");
   let orbitalLevel = $state<"live" | "sim" | "mock">("mock");
 
-  let receipts = $state<{ id: string; hash: string; time: string; status: "sealed" | "pending" | "breach" }[]>([]);
-  let sealed24h = $state("1,204");
+  let receipts = $state<{ id: string; hash: string; time: string; status: "sealed" | "pending" | "breach" | "unreported" }[]>([]);
+  let sealed24h = $state("—");
   let receiptLevel = $state<"live" | "sim" | "mock">("mock");
 
   async function pullRadar(): Promise<void> {
@@ -60,11 +62,14 @@
       }));
       const q = Number(st.quarantine ?? st.quarantined ?? 0);
       containment = String(q);
-      perimeter = q > 0 || String(st.posture ?? "").toLowerCase().includes("contain") ? "RAISED" : "GREEN";
-      probes = String(st.probes ?? st.watchdogs ?? "2").toUpperCase() + (String(st.probes ?? "").match(/ACTIVE/i) ? "" : " ACTIVE");
+      const postureKnown = st.posture !== undefined || st.quarantine !== undefined || st.quarantined !== undefined;
+      perimeter = !postureKnown ? "UNKNOWN" : (q > 0 || String(st.posture ?? "").toLowerCase().includes("contain") ? "RAISED" : "GREEN");
+      const probeRaw = st.probes ?? st.watchdogs;
+      probes = probeRaw === undefined ? "—" : String(probeRaw).toUpperCase() + (String(probeRaw).match(/ACTIVE/i) ? "" : " ACTIVE");
       radarLevel = "live";
     } catch {
       blips = [];
+      probes = "—"; containment = "—"; perimeter = "UNKNOWN";
       radarLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-radar", radarLevel);
@@ -73,8 +78,8 @@
   async function pullOrbital(): Promise<void> {
     try {
       const tel = await gateway.synod.telemetry() as Any;
-      vetoReady = Boolean(tel.veto_armed ?? tel.veto ?? true);
-      quorum = String(tel.quorum ?? "3/3").toUpperCase();
+      vetoReady = tel.veto_armed === true || tel.veto === true;
+      quorum = tel.quorum === undefined ? "—" : String(tel.quorum).toUpperCase();
       const ts = Number(tel.last_verdict_at ?? tel.last_verdict ?? 0);
       if (ts > 0) {
         const s = Math.max(0, Math.floor(Date.now() / 1000 - (ts > 1e12 ? ts / 1000 : ts)));
@@ -82,6 +87,7 @@
       }
       orbitalLevel = "live";
     } catch {
+      vetoReady = false; quorum = "—"; lastVerdict = "—";
       orbitalLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-orbital", orbitalLevel);
@@ -102,13 +108,20 @@
             return sig.length > 10 ? sig.slice(0, 6) + "…" + sig.slice(-4) : sig;
           })(),
           time: d ? d.toISOString().slice(11, 19) + "Z" : "—",
-          status: String(r.verdict ?? "sealed").toLowerCase().includes("pend") ? "pending" : "sealed",
+          status: (() => {
+            const v = String(r.verdict ?? "").toLowerCase();
+            if (!v) return "unreported" as const;
+            if (v.includes("pend")) return "pending" as const;
+            if (v.includes("breach")) return "breach" as const;
+            if (v.includes("seal")) return "sealed" as const;
+            return "unreported" as const;
+          })(),
         };
       });
       sealed24h = receipts.length.toLocaleString("en-US");
       receiptLevel = "live";
     } catch {
-      receipts = [];
+      receipts = []; sealed24h = "—";
       receiptLevel = link.gatewayUp ? "sim" : "mock";
     }
     setProvenance("widget-receipts", receiptLevel);

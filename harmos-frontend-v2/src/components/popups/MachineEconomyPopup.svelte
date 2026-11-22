@@ -73,7 +73,7 @@
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.passports ?? []) as Any[];
       passports = (list as Any[]).slice(0, 4).map((p) => ({
         label: String(p.did ?? p.id ?? "did:harmos").slice(0, 18),
-        value: String(p.status ?? "BOUND").toUpperCase(),
+        value: String(p.status ?? "UNKNOWN").toUpperCase(),
         tone: "proof",
       }));
       if (!passports.length) passports = [{ label: "REGISTRY", value: "0 PASSPORTS", tone: "intel" }];
