@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import { link } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
@@ -292,7 +293,7 @@
 </script>
 
 <div class="module-page cit-page" class:ready style="--m-accent:{C};--m-accent-rgb:0,229,255">
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">

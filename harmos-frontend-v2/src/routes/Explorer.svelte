@@ -8,6 +8,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway } from "../lib/api";
   import { go } from "../lib/router.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
@@ -130,6 +131,7 @@
 
   onMount(() => { void loadReceipts(); void loadAnchors(); });
 </script>
+<SignInGate />
 
 <svelte:window onkeydown={onKey} />
 

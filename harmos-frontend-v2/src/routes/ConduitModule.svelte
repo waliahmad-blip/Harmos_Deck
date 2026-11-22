@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import { link } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { HarmosApiError } from "../lib/apiError.js";
@@ -214,7 +215,7 @@
 </script>
 
 <div class="module-page con-page" class:ready style="--m-accent:{V};--m-accent-rgb:168,85,247">
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">

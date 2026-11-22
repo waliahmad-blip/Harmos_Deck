@@ -4,6 +4,7 @@
   // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
   // server's `verified` flag is shown only beside the browser's own result.
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { badge, type Prov } from "../lib/provenance";
   import { loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
            type TreesPayload } from "../lib/trees";
@@ -99,6 +100,7 @@
 
   onMount(() => { void refresh(); });
 </script>
+<SignInGate />
 
 <section class="trees" aria-labelledby="trees-h">
   <header class="tr-head">

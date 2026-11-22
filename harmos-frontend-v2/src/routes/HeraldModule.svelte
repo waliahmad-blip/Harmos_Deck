@@ -7,6 +7,8 @@
   // spokes. Unique motion: linear spoke dispatch, no sweep/radar/wave.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
+  import { link } from "../lib/live.svelte";
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -340,9 +342,10 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>
+<SignInGate />
 
 <div class="module-page" class:ready>
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

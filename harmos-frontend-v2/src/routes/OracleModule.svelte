@@ -6,6 +6,8 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
+  import { link } from "../lib/live.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -403,9 +405,10 @@
     packetTimers.forEach(clearTimeout);
   });
 </script>
+<SignInGate />
 
 <div class="module-page ora-page" class:ready style="--m-accent:{V};--m-accent-rgb:{VA}">
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">

@@ -8,6 +8,8 @@
   // Unique motion vocabulary: no radar, no sweep, no wave, no chase.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
+  import { link } from "../lib/live.svelte";
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -437,9 +439,10 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); });
 </script>
+<SignInGate />
 
 <div class="module-page" class:ready>
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if actionError}
     <div class="vd-actionerror mono" role="alert">{actionError}<button type="button" class="vd-dismiss mono" onclick={() => (actionError = "")}>DISMISS</button></div>
   {/if}

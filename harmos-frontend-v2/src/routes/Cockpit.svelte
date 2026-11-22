@@ -22,6 +22,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import TopBar from "../components/TopBar.svelte";
     import ModulePanel from "../components/ModulePanel.svelte";
   import FocusOverlay from "../components/FocusOverlay.svelte";
@@ -124,6 +125,7 @@
     }
   }
 </script>
+<SignInGate />
 
 <svelte:window onkeydown={onKey} />
 

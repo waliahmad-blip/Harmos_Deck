@@ -1,5 +1,7 @@
 <script lang="ts">
   import WithdrawalCosign from "../components/WithdrawalCosign.svelte";
+  import SignInGate from "../components/SignInGate.svelte";
+  import { link } from "../lib/live.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // CUSTODIAN — TREASURY & CUSTODY PLANE · DEEP CONSOLE
   // Endpoints wired 1:1 to gateway.custodian.* · LIVE when the gateway
@@ -441,9 +443,10 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); });
 </script>
+<SignInGate />
 
 <div class="module-page" class:ready>
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">

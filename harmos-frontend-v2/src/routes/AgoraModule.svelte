@@ -8,6 +8,8 @@
   // lateral edge-in flow; no sweep, no wave, no radar, no spokes.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
+  import { link } from "../lib/live.svelte";
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -371,9 +373,10 @@
   });
   onDestroy(() => { timers.forEach(clearInterval); });
 </script>
+<SignInGate />
 
 <div class="module-page" class:ready>
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if agoraErr}<div class="ag-err mono" role="alert">{agoraErr}<button type="button" class="ag-dismiss mono" onclick={() => (agoraErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

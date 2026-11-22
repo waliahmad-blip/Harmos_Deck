@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway } from "../lib/api";
   import { HarmosApiError } from "../lib/apiError.js";
   import EvidenceBadge from "../components/EvidenceBadge.svelte";
@@ -89,6 +90,7 @@
 
   onMount(() => void load());
 </script>
+<SignInGate />
 
 <div class="stamp-page">
   <header class="st-header">

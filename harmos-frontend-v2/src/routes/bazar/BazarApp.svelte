@@ -1,5 +1,6 @@
 <script lang="ts">
   import { pal } from "../../lib/palette.svelte";
+  import SignInGate from "../../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // BazarApp — THE TICKER EXCHANGE · BAZAR SHELL v3 (family 1A)
   // ─────────────────────────────────────────────────────────────────────
@@ -180,6 +181,7 @@
     void tick().then(measureThread);
   });
 </script>
+<SignInGate />
 
 <div class="bz-floor">
   <!-- THE TAPE — truths only; the gateway line is the one live number -->

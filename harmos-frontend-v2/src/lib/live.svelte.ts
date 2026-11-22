@@ -370,6 +370,14 @@ export interface ConnSummary {
 }
 
 export function connectionSummary(): ConnSummary {
+  // A 401 is a sign-in requirement; a failed probe is a network outage.
+  // They are never rendered as the same condition.
+  if (link.authState === "signed-out") {
+    return { short: "AUTH", label: "SIGNED OUT · SIGN IN FOR LIVE STATE", tone: "amber", isLive: false };
+  }
+  if (link.authState === "unreachable") {
+    return { short: "DOWN", label: "GATEWAY UNREACHABLE · NETWORK", tone: "amber", isLive: false };
+  }
   switch (connPhase.phase) {
     case "websocket":
       return { short: "LIVE", label: "WS PUSH · GATEWAY :8002", tone: "intel", isLive: true };

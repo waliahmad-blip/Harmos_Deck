@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import {
     sha512, toHex, leafDigest, buildTree, proofFor, verifyProof,
     type MerkleTree, type ProofStep,
@@ -136,6 +137,7 @@
     if (toastTimer) clearTimeout(toastTimer);
   });
 </script>
+<SignInGate />
 
 <svelte:head>
   <title>HARMOS — The Proof Forge</title>

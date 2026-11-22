@@ -1,5 +1,6 @@
 <script lang="ts">
   import DidKey from "../components/DidKey.svelte";
+  import { link } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // MACHINA — AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
@@ -287,7 +288,7 @@
 </script>
 
 <div class="module-page mach-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 
   <header class="m-header">

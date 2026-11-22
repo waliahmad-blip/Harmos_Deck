@@ -17,6 +17,7 @@
   //   POST /v1/fleet/agents/{id}/restart → recycle node
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { api, gateway } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
@@ -349,10 +350,11 @@
     return s.map((v, i) => `${(i / (s.length - 1)) * 100},${34 - (v / max) * 30}`).join(" ");
   }
 </script>
+<SignInGate />
 
 
 <div class="fleet-page">
-  {#if loading}<div class="m-loading mono" role="status">LINKING TO GATEWAY…</div>{/if}
+  {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="f-glow" aria-hidden="true"></div>
 
   <!-- ══ HEADER ══ -->
