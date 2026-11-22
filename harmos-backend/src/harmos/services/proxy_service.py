@@ -515,6 +515,8 @@ class ReceiptService:
                     "chain_link_valid": chain_ok,
                 },
                 "signature_scheme": "ML-DSA-87 (gateway PQC signer)",
+                "attestation_backing": attestation_backing(sig_ok),
+                "external_anchor": None,
                 "receipt": row.to_dict(),
                 "verified_at": utc_now(),
             }
@@ -952,3 +954,14 @@ __all__ = [
     "CascadeLeg", "resolve_cascade",
     "ProxyService", "proxy_service",
 ]
+
+
+def attestation_backing(signature_verified: bool) -> str:
+    """The evidence label for a proxy receipt, derived from its signature check.
+
+    A proxy receipt is ML-DSA-87 signed and has no rail anchor. A verified
+    signature is labelled MLDSA87. An unverified one is labelled NONE. The
+    rail-anchored label is not assigned here: no proxy receipt is anchored, and
+    a label must describe the evidence that actually exists.
+    """
+    return "MLDSA87" if signature_verified else "NONE"
