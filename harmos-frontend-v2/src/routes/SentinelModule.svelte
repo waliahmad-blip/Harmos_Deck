@@ -264,6 +264,11 @@
     return "PULSE SILENT";
   });
   const pulseColor = $derived(!dmsVerified ? "#7aa0d2" : pulseLabel === "PULSE LIVE" ? "#22c55e" : pulseLabel === "PULSE SILENT" ? "#ef4444" : "#f59e0b");
+  const dmsSilencePct = $derived(
+    dmsSilence !== null && dmsThreshold !== null && dmsThreshold > 0
+      ? Math.min(100, Math.max(0, (dmsSilence / dmsThreshold) * 100))
+      : null
+  );
   const dmsStateText = $derived(dmsStatus ? dmsStatus.toUpperCase() : (dmsArmed ? "ARMED" : "DISARMED"));
   // The API reports pulse silence, not whether the watchdog unit is installed.
   // Report the switch state and the observed pulse, never a safety guarantee.
@@ -555,16 +560,29 @@
           <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · DEPLOYMENT NOT REPORTED</span></div>
         <div class="sn-dms">
           <div class="sn-dms-ring-wrap">
-            <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="silence budget">
-              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(239,68,68,0.12)" stroke-width="7"/>
-              <circle cx="60" cy="60" r="43" fill="rgba(4,8,14,0.65)" stroke="rgba(148,182,226,0.16)" stroke-width="1" stroke-dasharray="2 4"/>
+            <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="dead man switch telemetry dial">
+              <line x1="60" y1="2" x2="60" y2="6" stroke="rgba(148,182,226,0.45)" stroke-width="1.2"/>
+              <line x1="118" y1="60" x2="114" y2="60" stroke="rgba(148,182,226,0.45)" stroke-width="1.2"/>
+              <line x1="60" y1="118" x2="60" y2="114" stroke="rgba(148,182,226,0.45)" stroke-width="1.2"/>
+              <line x1="2" y1="60" x2="6" y2="60" stroke="rgba(148,182,226,0.45)" stroke-width="1.2"/>
+              <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(148,182,226,0.12)" stroke-width="6.5"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(148,182,226,0.08)" stroke-width="2.2"/>
+              {#if dmsSilencePct !== null}
+                <circle cx="60" cy="60" r="46" fill="none" stroke={pulseColor} stroke-width="2.2"
+                        stroke-linecap="round"
+                        stroke-dasharray="{`${(dmsSilencePct / 100) * 289.03} 289.03`}"
+                        transform="rotate(-90 60 60)" opacity="0.85"/>
+              {/if}
+              <circle cx="60" cy="60" r="41" fill="rgba(3,6,11,0.82)" stroke="rgba(148,182,226,0.18)" stroke-width="1" stroke-dasharray="2 3.5"/>
               <circle cx="60" cy="60" r="52" fill="none" stroke={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}
                       stroke-width="6.5" stroke-linecap="round"
                       stroke-dasharray={!dmsVerified ? "4 6" : dmsTripped ? "326.7 326.7" : "18 6"} transform="rotate(-90 60 60)"
                       class:sn-armed={dmsTripped}/>
-              <circle cx="60" cy="36" r="2.5" fill={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}/>
-              <text x="60" y="57" text-anchor="middle" fill={!dmsVerified ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.5" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
-              <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.8" letter-spacing="0.04em" font-family="JetBrains Mono">
+              <circle cx="60" cy="34" r="5.5" fill={pulseColor} opacity="0.2"/>
+              <circle cx="60" cy="34" r="2.4" fill={pulseColor}/>
+              <text x="60" y="56" text-anchor="middle" fill={!dmsVerified ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.2" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
+              <line x1="33" y1="61.5" x2="87" y2="61.5" stroke="rgba(148,182,226,0.18)" stroke-width="0.8"/>
+              <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.7" font-weight="700" letter-spacing="0.05em" font-family="JetBrains Mono">
                 {pulseLabel}</text>
             </svg>
             <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
@@ -577,6 +595,11 @@
               <span class="sn-num">{dmsSilence !== null ? `${dmsSilence.toFixed(1)}s` : "—"}</span>
               <span class="sn-dim">THRESHOLD</span>
               <span class="sn-num">{dmsThreshold !== null ? `${dmsThreshold.toFixed(0)}s` : "—"}</span>
+              <span class="sn-dim">SILENCE RATIO</span>
+              <span class="sn-dms-ratio">
+                <span class="sn-dms-meter" aria-hidden="true"><span class="sn-dms-meter-fill" style="width:{dmsSilencePct ?? 0}%;background:{pulseColor}"></span></span>
+                <span class="sn-num">{dmsSilencePct !== null ? `${dmsSilencePct.toFixed(0)}%` : "—"}</span>
+              </span>
               <span class="sn-dim">SWITCH STATE</span>
               <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — REQUIRES RE-ARM BY A CONTAINMENT OFFICER" : `${dmsStateText} · ${pulseLabel.toLowerCase()}`}</span>
             </div>
@@ -2077,5 +2100,109 @@
     .sn-mx-cell:hover { transform: none; }
   }
   .sn-dms-readout .sn-num { font-variant-numeric: tabular-nums; color: #c4d0de; }
+
+  /* ── micro-detailing v2: optical reticles, live beacons & silence-ratio meter ── */
+  .sn-chip[data-tone="live"],
+  .sn-chip[data-tone="sim"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sn-chip[data-tone="live"]::before,
+  .sn-chip[data-tone="sim"]::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 7px currentColor;
+  }
+
+  .sn-stat::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.42), transparent);
+    pointer-events: none;
+  }
+
+  .sn-brk-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sn-brk-state::before {
+    content: "";
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+
+  .sn-dms-ring-wrap {
+    position: relative;
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) 7px 7px / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) 7px 7px / 1px 7px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) 7px / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) 7px / 1px 7px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.06), rgba(103, 232, 249, 0.06)) 50% 13px / 1px 148px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.06), rgba(103, 232, 249, 0.06)) 13px 87px / 150px 1px no-repeat,
+      rgba(2, 4, 8, 0.84);
+  }
+
+  .sn-dms-ratio {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: end;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .sn-dms-meter {
+    width: 68px;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(122, 160, 210, 0.16);
+    border: 1px solid rgba(122, 160, 210, 0.18);
+    overflow: hidden;
+    display: inline-block;
+  }
+
+  .sn-dms-meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.4s ease, background 0.3s ease;
+  }
+
+  .sn-pool {
+    position: relative;
+    background:
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) 7px / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) 7px / 1px 7px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) calc(100% - 7px) / 7px 1px no-repeat,
+      linear-gradient(rgba(103, 232, 249, 0.48), rgba(103, 232, 249, 0.48)) calc(100% - 7px) calc(100% - 7px) / 1px 7px no-repeat,
+      rgba(2, 4, 8, 0.86);
+  }
+
+  .sn-wd,
+  .sn-sc-row {
+    transition: border-color 0.18s ease, transform 0.16s ease, background 0.18s ease;
+  }
+
+  .sn-wd:hover,
+  .sn-sc-row:hover {
+    border-color: rgba(103, 232, 249, 0.34);
+    transform: translateX(2px);
+  }
 </style>
 
