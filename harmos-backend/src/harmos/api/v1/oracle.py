@@ -903,7 +903,7 @@ async def rerank_candidate_chunks(body: RAGRerankRequest):
     except oracle_semantic.SemanticUnavailable as exc:
         raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     ranked = [{"chunk_index": i, "text": body.candidate_chunks[i], "rerank_score": round(score, 4),
-               "model": settings.ORACLE_RERANK_MODEL} for i, score in order]
+               "engine": "HARMOS-RERANK"} for i, score in order]
     return RAGRerankResponse(query=body.query, top_k=body.top_k, reranked_results=ranked)
 
 
@@ -1053,7 +1053,7 @@ async def generate_vector_embedding(
     norm_val = VectorMath.l2_norm(emb)
     return {
         "text": text,
-        "model": settings.ORACLE_EMBED_MODEL,
+        "engine": "HARMOS-SEMANTIC",
         "dimension": len(emb),
         "l2_norm": round(norm_val, 4),
         "vector_preview": [round(x, 4) for x in emb[:8]],
