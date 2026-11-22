@@ -111,3 +111,26 @@ oracle for registry contents.
   founder should confirm whether the ruled blueprint above covers them, or name
   the remaining ones.
 - Specialist review of the transcript design and the rekey bound.
+
+## Primitive inventory (C3 is classical-free)
+
+Every primitive C3 may use. Nothing else is permitted.
+
+| Role | Primitive | Standard | Class |
+|---|---|---|---|
+| Key exchange | ML-KEM-1024 | FIPS 203 | post-quantum |
+| Signatures, identities, certificates | ML-DSA-87 | FIPS 204 | post-quantum |
+| Key derivation | HKDF-SHA512 (empty salt) | RFC 5869 over SHA-512 | symmetric, 256-bit |
+| Finished MAC | HMAC-SHA512 | FIPS 198-1 over SHA-512 | symmetric, 256-bit |
+| Record protection | AES-256-GCM | FIPS 197 / SP 800-38D | symmetric, 256-bit |
+| Hash | SHA-512 | FIPS 180-4 | hash, 256-bit |
+
+**Banned inside C3 (any appearance is a defect):**
+- Classical public-key algorithms: X25519, X448, Ed25519, Ed448, ECDH, ECDSA, RSA,
+  finite-field Diffie-Hellman, P-256, P-384, secp256k1.
+- Hybrid key exchange of any kind, for example X25519MLKEM768 or SecP*MLKEM*.
+  Hybrids are permitted only at the external TLS edge (doctrine), never in C3.
+- SHA-1, MD5, and SHA-256 (the Finished MAC is HMAC-SHA512 for this reason).
+
+**The control that enforces it:** test 13 scans the C3 source for every banned name.
+It fails on any occurrence.
