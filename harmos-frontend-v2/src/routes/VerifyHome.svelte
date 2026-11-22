@@ -377,7 +377,7 @@
       <!-- Live SHA-512 Client Fingerprint Bar -->
       <div class="digest-bar mono" aria-live="polite">
         <span class="dg-tag">SHA-512</span>
-        <span class="dg-hex">
+        <span class="dg-hex" title={liveDigest}>
           {liveDigest ? `${liveDigest.slice(0, 24)}…${liveDigest.slice(-16)}` : "000000000000000000000000…0000000000000000"}
         </span>
         <span class="dg-state" class:live={Boolean(liveDigest)}>{liveDigest ? "LOCAL HASH" : "IDLE"}</span>
