@@ -1,22 +1,33 @@
 {
- "generated_at": "2026-11-15T11:57:41+00:00",
+ "generated_at": "2026-11-18T18:32:22+00:00",
  "battery": {
-  "scripts_total": 37,
-  "scripts_exit_0": 36,
+  "scripts_total": 40,
+  "scripts_exit_0": 37,
   "failing": [
    {
-    "script": "prove_tts.py",
+    "script": "prove_asr_engine.py",
     "rc": 1,
-    "line": "BATTERY: 12/16 FAIL - paste this output back; nothing commits"
+    "line": "BATTERY: 0/1 FAIL - paste this output back; nothing commits"
+   },
+   {
+    "script": "prove_golden_set.py",
+    "rc": 1,
+    "line": "BATTERY: LOCK 2 FAILED - 1 dead uids listed above"
+   },
+   {
+    "script": "prove_load_deck.py",
+    "rc": 1,
+    "line": "BATTERY: 12/15 FAIL - paste this output back; nothing commits"
    }
   ],
   "dossiers_total": 30,
-  "dossiers_pass": 26
+  "dossiers_pass": 0
  },
  "suite": {
   "exit": 0,
-  "summary": "1717 passed, 32 warnings in 11.84s",
-  "passed": 1717
+  "summary": "1942 passed, 2 skipped, 32 warnings in 44.17s",
+  "passed": 1942,
+  "skipped": 2
  },
  "builder": {
   "head": "01bec90587b6e426482f3636eedc4ff0d0d94a97",

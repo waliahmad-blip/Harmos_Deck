@@ -301,6 +301,7 @@ API_KEY_CUSTODY: Final[str] = "SHA256_LOOKUP_HASH_ONLY"
 ENVELOPE_ALGORITHM: Final[str] = "AES-256-GCM"
 ENVELOPE_KDF_HKDF: Final[str] = "HKDF-SHA512"
 ENVELOPE_KDF_PBKDF2: Final[str] = "PBKDF2-HMAC-SHA512"
+ENVELOPE_KDF_ARGON2ID: Final[str] = "ARGON2ID"
 
 # Master key custody. Honest label: this is process memory, not hardware.
 KEY_CUSTODY_MODE: Final[str] = "IN_MEMORY_SOFTWARE_CUSTODY"
@@ -1039,12 +1040,11 @@ class CryptographicEngine:
 
     @staticmethod
     def derive_passphrase_kek(passphrase: str, salt: bytes) -> bytes:
-        """Stretch a passphrase into a key-encryption key with PBKDF2-HMAC-SHA512.
+        """Stretch a passphrase into a key-encryption key with Argon2id.
 
-        HKDF is for high-entropy master secrets; a passphrase is not one,
-        so the KEK here pays the OWASP-floor iteration count. The digest is
-        produced by hashlib's OpenSSL-backed implementation, not by
-        anything hand-rolled in this module.
+        Argon2id (RFC 9106) is the approved password-KDF exception and the
+        strongest choice for a passphrase-derived KEK. PBKDF2-HMAC-SHA512 is
+        retained only to decrypt legacy envelopes; it is never used to seal.
         """
         if not isinstance(passphrase, str) or not passphrase:
             raise ValueError("passphrase must be a non-empty string")
@@ -1052,11 +1052,15 @@ class CryptographicEngine:
             raise ValueError("salt must be non-empty bytes")
         started = time.perf_counter()
         try:
-            return hashlib.pbkdf2_hmac(
-                "sha512",
-                passphrase.encode("utf-8"),
-                bytes(salt),
-                PBKDF2_HMAC_SHA512_ITERATIONS,
+            from argon2.low_level import hash_secret_raw, Type
+            return hash_secret_raw(
+                secret=passphrase.encode("utf-8"),
+                salt=bytes(salt),
+                time_cost=ARGON2_TIME_COST,
+                memory_cost=ARGON2_MEMORY_KIB,
+                parallelism=ARGON2_PARALLELISM,
+                hash_len=32,
+                type=Type.ID,
             )
         finally:
             _observe(_KDF_LATENCY, time.perf_counter() - started)
@@ -1128,7 +1132,7 @@ class CryptographicEngine:
             )
         salt = secrets.token_bytes(ENVELOPE_SALT_BYTES)
         kek = cls.derive_passphrase_kek(passphrase, salt)
-        return cls._seal_with_kek(bytes(plaintext), kek, salt, ENVELOPE_KDF_PBKDF2, aad)
+        return cls._seal_with_kek(bytes(plaintext), kek, salt, ENVELOPE_KDF_ARGON2ID, aad)
 
     @classmethod
     def decrypt_envelope(
@@ -1180,7 +1184,13 @@ class CryptographicEngine:
             )
 
         kdf_label = str(envelope.get("kdf", ""))
-        if kdf_label == ENVELOPE_KDF_HKDF:
+        if kdf_label == ENVELOPE_KDF_ARGON2ID:
+            kek = cls.derive_passphrase_kek(kek_secret, salt)
+        elif kdf_label == ENVELOPE_KDF_PBKDF2:
+            kek = hashlib.pbkdf2_hmac(
+                "sha512", kek_secret.encode("utf-8"), salt,
+                PBKDF2_HMAC_SHA512_ITERATIONS)
+        elif kdf_label == ENVELOPE_KDF_HKDF:
             kek = cls.derive_key(cls._kek_root(kek_secret), salt, DOMAIN_ENVELOPE_KEK, DEK_BYTES)
         elif kdf_label == ENVELOPE_KDF_PBKDF2:
             kek = cls.derive_passphrase_kek(kek_secret, salt)

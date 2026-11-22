@@ -104,3 +104,4 @@ harmos-backend/fixes_*.json
 .pytest_cache/
 .ruff_cache/
 harmos-presenter/voice/
+.claude/settings.local.json
