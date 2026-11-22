@@ -30,13 +30,7 @@
   }
 
   /** Blueprint-consistent offline rulings — the council's own history. */
-  const FALLBACK: Verdict[] = [
-    { ref: "#1184", subject: "escrow release · twin attestation", ruling: "AFFIRM" },
-    { ref: "#1183", subject: "oracle drift threshold", ruling: "AFFIRM" },
-    { ref: "#1182", subject: "sandbox spawn request", ruling: "HELD" },
-    { ref: "#1181", subject: "citadel key rotation", ruling: "AFFIRM" },
-    { ref: "#1180", subject: "peer admission · mesh", ruling: "VETOED" },
-  ];
+  const FALLBACK: Verdict[] = [];   // no invented rulings: a council decision is a record
 
   let rows = $state<Verdict[]>([]);
   let level = $state<"live" | "sim" | "mock">("mock");
