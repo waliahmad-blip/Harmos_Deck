@@ -467,7 +467,7 @@ export function stagger(
   fn: (index: number) => void,
   opts: StaggerOptions = {},
 ): () => void {
-  const immediateFirst = opts.immediateFirst ?? true;
+  const { immediateFirst = true } = opts;
   const timers: ReturnType<typeof setTimeout>[] = [];
 
   if (opts.honorReducedMotion !== false && reducedMotion()) {
