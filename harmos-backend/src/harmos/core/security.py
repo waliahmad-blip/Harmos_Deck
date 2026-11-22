@@ -1313,8 +1313,10 @@ class CryptographicEngine:
 crypto_engine = CryptographicEngine()
 
 
-# The password vault: Argon2id primary, bcrypt fallback, same parameters
-# this module has always shipped.
+# The password vault: Argon2id only for new hashes. bcrypt is accepted for
+# verifying legacy hashes so they can migrate; it is never used to hash.
+# Verified: with argon2 absent, hashing refuses (MissingBackendError). It does
+# not downgrade to bcrypt.
 
 pwd_context = CryptContext(
     schemes=["argon2", "bcrypt"],
@@ -1406,7 +1408,7 @@ class PasswordVault:
 
     @staticmethod
     def hash_password(password: str) -> str:
-        """Argon2id hash, bcrypt when argon2 is unavailable."""
+        """Argon2id hash only. Refuses if the argon2 backend is absent; never downgrades to bcrypt."""
         hashed = pwd_context.hash(password)
         _record(_PASSWORD_OPS, op="hash", outcome="ok")
         return hashed
