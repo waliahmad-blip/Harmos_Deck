@@ -42,7 +42,7 @@ export const MOCK_STATS: Record<string, Stat[]> = {
     { label: "AEGIS", value: "OBSERVING · VETO READY", tone: "amber" },
   ],
   chronicle: [
-    { label: "DAG HEAD", value: "0x7A…11", tone: "proof" },
+    { label: "DAG HEAD", value: "NOT REPORTED", tone: "proof" },
     { label: "EVENTS 24H", value: "1,204 SEALED", tone: "intel" },
     { label: "ANCHORS", value: "EXTERNAL · OK", tone: "intel" },
   ],

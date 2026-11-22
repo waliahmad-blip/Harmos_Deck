@@ -64,7 +64,7 @@
         name: String(a.name ?? "AGENT"),
         tier: String(a.tier ?? a.risk_level ?? "T1"),
         model: String(a.model ?? a.model_name ?? "llm"),
-        status: String(a.status ?? a.state ?? "ACTIVE"),
+        status: String(a.status ?? a.state ?? "UNKNOWN"),
         description: String(a.description ?? ""),
         use_case: String(a.use_case ?? ""),
       }));
@@ -100,7 +100,7 @@
     try {
       const r = await gateway.studio.execute(id, { input: "studio probe" }) as Record<string, unknown>;
       const receipt = (r.receipt ?? r) as Record<string, unknown>;
-      execResult = `VERDICT: ${receipt.verdict ?? "OK"} · CONFIDENCE: ${receipt.confidence_score ?? "—"}%`;
+      execResult = `VERDICT: ${receipt.verdict ?? "UNREPORTED"} · CONFIDENCE: ${receipt.confidence_score ?? "—"}%`;
     } catch {
       execResult = "EXECUTE → UNREACHABLE (gateway offline or SPEC route)";
     } finally {

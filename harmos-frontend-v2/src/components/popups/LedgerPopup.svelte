@@ -78,7 +78,7 @@
       ]);
       plan = [
         { label: "PLAN", value: String(u.plan ?? "FREE").toUpperCase(), tone: "intel" },
-        { label: "STATUS", value: String(s?.status ?? "ACTIVE").toUpperCase(), tone: "proof" },
+        { label: "STATUS", value: String(s?.status ?? "UNKNOWN").toUpperCase(), tone: "proof" },
         { label: "SEATS", value: String(s?.seats ?? 1) + " OPERATOR" + (Number(s?.seats ?? 1) > 1 ? "S" : ""), tone: "proof" },
         { label: "RENEWAL", value: s?.renews_at ? new Date(Number(s.renews_at) * 1000).toISOString().slice(0, 10) : "—" },
       ];

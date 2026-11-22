@@ -127,7 +127,7 @@
     try {
       const h = await gateway.channels.health() as Record<string, unknown>;
       data.channels = [
-        { label: "WS HEALTH", value: String(h.status ?? "OK").toUpperCase(), tone: "intel" },
+        { label: "WS HEALTH", value: String(h.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
         { label: "ALERTS", value: String(h.active_alerts ?? 0), tone: Number(h.active_alerts ?? 0) > 0 ? "alert" : "intel" },
         { label: "CLIENTS", value: String(h.clients ?? link.wsChannels), tone: "proof" },
       ];

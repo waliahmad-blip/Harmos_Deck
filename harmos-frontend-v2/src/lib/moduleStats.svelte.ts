@@ -217,7 +217,7 @@ const PULLS: Record<string, Pull[]> = {
     async () => {
       const d = await gateway.stamp.status() as Record<string, unknown>;
       return [
-        { label: "STAMP STATUS", value: fmt(d.status ?? d.phase ?? "ACTIVE"), tone: "proof" as const },
+        { label: "STAMP STATUS", value: fmt(d.status ?? d.phase ?? "UNKNOWN"), tone: "proof" as const },
       ];
     },
     async () => {

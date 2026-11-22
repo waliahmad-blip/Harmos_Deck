@@ -217,7 +217,7 @@
   async function checkSubHealth(s: Sub) {
     try {
       const h = (await gateway.herald.subscriptionHealth(s.sub_id)) as Any;
-      subHealth = { ...subHealth, [s.sub_id]: (h.health ?? h.status ?? "OK") as string };
+      subHealth = { ...subHealth, [s.sub_id]: (h.health ?? h.status ?? "UNKNOWN") as string };
     } catch { subHealth = { ...subHealth, [s.sub_id]: "UNREACHABLE" }; }
   }
 

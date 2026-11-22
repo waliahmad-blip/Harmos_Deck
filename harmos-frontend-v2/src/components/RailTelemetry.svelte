@@ -76,7 +76,7 @@
           { label: "CIRCUIT BREAKERS", value: scalar(st.breakers ?? st.circuit_breakers ?? "ALL CLOSED").toUpperCase(), tone: "intel" },
           { label: "QUARANTINE", value: `${held} HELD`, tone: held > 0 ? "amber" : "intel" },
           { label: "ENTROPY POOL", value: scalar(en.entropy ?? en.score ?? "—"), tone: "proof" },
-          { label: "WATCHDOG", value: scalar(st.watchdog ?? st.status ?? "NOMINAL").toUpperCase(), tone: "intel" },
+          { label: "WATCHDOG", value: scalar(st.watchdog ?? st.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
           { label: "DEFCON", value: scalar(st.defcon ?? st.defcon_level ?? "5"), tone: Number(st.defcon ?? 5) < 4 ? "amber" : "intel" },
           { label: "POSTURE", value: scalar(st.posture ?? "OPEN").toUpperCase(), tone: "proof" },
         ];

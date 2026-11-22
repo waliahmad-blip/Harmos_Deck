@@ -112,7 +112,7 @@
 
     const receipt = (r.receipt ?? {}) as Record<string, unknown>;
     const trace = (r.trace ?? null) as Record<string, unknown> | null;
-    const verdict = String(receipt.verdict ?? "SEALED");
+    const verdict = String(receipt.verdict ?? "UNREPORTED");
     const rid = String(receipt.receipt_id ?? "");
     const score = typeof receipt.confidence_score === "number" ? receipt.confidence_score : null;
 

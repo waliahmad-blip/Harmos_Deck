@@ -65,7 +65,7 @@
     try {
       const h = await gateway.channels.health() as Any;
       health = [
-        { label: "WS HEALTH", value: String(h.status ?? "OK").toUpperCase(), tone: "intel" },
+        { label: "WS HEALTH", value: String(h.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
         { label: "ALERTS", value: String(h.active_alerts ?? 0), tone: Number(h.active_alerts ?? 0) > 0 ? "alert" : "intel" },
         { label: "CLIENTS", value: String(h.clients ?? link.wsChannels), tone: "proof" },
         { label: "UPTIME", value: String(h.uptime ?? "—"), tone: undefined },
@@ -113,7 +113,7 @@
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.alerts ?? []) as Any[];
       alerts = (list as Any[]).slice(0, 5).map((a) => ({
         label: String(a.title ?? a.kind ?? a.id ?? "ALERT").slice(0, 20).toUpperCase(),
-        value: String(a.severity ?? a.state ?? "ACTIVE").toUpperCase(),
+        value: String(a.severity ?? a.state ?? "UNKNOWN").toUpperCase(),
         tone: String(a.severity ?? "").match(/crit|high/i) ? "alert" : "amber",
       }));
       if (!alerts.length) alerts = [{ label: "ALERTS", value: "NONE ACTIVE", tone: "intel" }];
