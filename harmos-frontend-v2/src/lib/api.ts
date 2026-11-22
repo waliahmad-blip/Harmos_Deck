@@ -660,6 +660,7 @@ export const gateway = {
     breakerTrip: (b: Any) => api.request<never>("/v1/sentinel/circuit-breaker/trip", { method: "POST", body: JSON.stringify(b) }),
     breakerReset: (b: Any) => api.request<never>("/v1/sentinel/circuit-breaker/reset", { method: "POST", body: JSON.stringify(b) }),
     deadMansSwitch: () => api.request<Any>("/v1/sentinel/dead-mans-switch"),
+    deadMansSwitchWatchdog: () => api.request<Any>("/v1/sentinel/dead-mans-switch/watchdog"),
     quarantine: () => api.request<Any>("/v1/sentinel/quarantine"),
     anomalies: () => api.request<Any>("/v1/sentinel/anomalies/matrix"),
     slashingCerts: () => api.request<Any>("/v1/sentinel/slashing/certificates"),

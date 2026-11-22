@@ -206,7 +206,7 @@
   let agents = $state<AgentHB[]>(seedAgents());
   let anomalyRows = $state<AnomalyRow[]>(seedAnomalies());
   let metrics = $state<number[]>(Array.from({ length: 24 }, () => 20 + Math.round(Math.random() * 60)));
-  let dmsLastCheckIn = $state(Date.now() - 3 * 3600_000);   // 3h ago
+  let dmsLastCheckIn = $state(0);   // unknown until the watchdog reports
   let dmsArmed = $state(false);
   let dmsVerified = $state(false);
   let dmsStatus = $state("");   // raw API status, rendered verbatim
@@ -218,6 +218,32 @@
   let dmsThreshold = $state<number | null>(null);
   let dmsPulseSeen = $state(false);
   let dmsBusy = $state(false);
+  // Watchdog process state — the only authority for the dead-man panel.
+  // Any shape other than the documented one is treated as unreachable.
+  interface WdState { tripped: boolean; last_seq: number; last_rearm_seq: number; seconds_since_pulse: number; timeout_s: number }
+  let wd = $state<WdState | null>(null);
+  let wdUnreachable = $state(true);
+  let wdChecked = $state(false);
+  async function pullWatchdog(): Promise<void> {
+    try {
+      const d = (await gateway.sentinel.deadMansSwitchWatchdog()) as Record<string, unknown>;
+      const w = d.watchdog as Record<string, unknown> | undefined;
+      if (!w || String(w.state ?? "") === "unreachable") { wd = null; wdUnreachable = true; return; }
+      const sp = Number(w.seconds_since_pulse), to = Number(w.timeout_s);
+      const ls = Number(w.last_seq), lr = Number(w.last_rearm_seq);
+      if (typeof w.tripped !== "boolean" || !Number.isFinite(sp) || !Number.isFinite(to) || !Number.isFinite(ls) || !Number.isFinite(lr)) {
+        wd = null; wdUnreachable = true; return;
+      }
+      wd = { tripped: w.tripped, last_seq: ls, last_rearm_seq: lr, seconds_since_pulse: sp, timeout_s: to };
+      wdUnreachable = false;
+    } catch { wd = null; wdUnreachable = true; }
+    finally { wdChecked = true; }
+  }
+  onMount(() => {
+    void pullWatchdog();
+    const t = setInterval(() => void pullWatchdog(), 5000);
+    return () => clearInterval(t);
+  });
   // Dead-man controls require containment_override. Hidden when the signed-in
   // role lacks it; a 403 while visible is reported, never swallowed.
   let canContain = $state(false);
@@ -270,31 +296,28 @@
     const due = (Date.now() - w.lastPat) / 60000 > w.intervalMin;
     return due;
   }).length);
-  const dmsTripped = $derived(dmsTrippedRaw === true || dmsStatus.toLowerCase() === "tripped");
-  // A pulse is evidence the sender ran — never that the switch will act.
-  const pulseAge = $derived(dmsSilence !== null ? Math.max(0, Math.round(dmsSilence)) : null);
+  // The watchdog process is the sole authority. The in-process switch's
+  // "armed" flag proves nothing is protecting the node and is never rendered.
+  const wdKnown = $derived(wdChecked && !wdUnreachable && wd !== null);
+  const dmsTripped = $derived(wdKnown && wd!.tripped);
+  const pulseStale = $derived(wdKnown && wd!.seconds_since_pulse > wd!.timeout_s);
+  const pulseAge = $derived(wdKnown ? wd!.seconds_since_pulse : null);
+  // A pulse proves the sender ran. It never proves the switch will act.
   const pulseLabel = $derived.by(() => {
-    if (!dmsVerified) return "PULSE UNVERIFIED";
-    if (!dmsPulseSeen) return "NO PULSE RECEIVED";
-    return pulseAge !== null ? `PULSE SEEN · ${pulseAge}s` : "PULSE SEEN";
+    if (!wdKnown) return "WATCHDOG UNREACHABLE: state unknown";
+    if (wd!.tripped) return "TRIPPED: requires officer re-arm";
+    if (wd!.seconds_since_pulse > wd!.timeout_s) return "PULSE OVERDUE";
+    return `PULSE SEEN · ${wd!.seconds_since_pulse.toFixed(1)} s ago`;
   });
-  const pulseStale = $derived(dmsSilence !== null && dmsThreshold !== null && dmsSilence > dmsThreshold);
-  const pulseColor = $derived(!dmsVerified ? "#7aa0d2" : !dmsPulseSeen ? "#f59e0b" : pulseStale ? "#f59e0b" : "#67e8f9");
+  const pulseColor = $derived(!wdKnown ? "#7aa0d2" : wd!.tripped ? "#ef4444" : pulseStale ? "#f59e0b" : "#67e8f9");
+  const pulseTone = $derived(!wdKnown ? "unknown" : wd!.tripped ? "tripped" : pulseStale ? "overdue" : "seen");
   const dmsSilencePct = $derived(
-    dmsSilence !== null && dmsThreshold !== null && dmsThreshold > 0
-      ? Math.min(100, Math.max(0, (dmsSilence / dmsThreshold) * 100))
+    wdKnown && wd!.timeout_s > 0
+      ? Math.min(100, Math.max(0, (wd!.seconds_since_pulse / wd!.timeout_s) * 100))
       : null
   );
-  // The gateway reports the in-process switch, not the watchdog. Its "armed"
-  // flag cannot prove anything is protecting the node, so it is never shown.
-  const dmsStateText = $derived(dmsTripped ? "TRIPPED" : (dmsPulseSeen ? "PULSE SEEN" : "NO PULSE"));
-  // The API reports pulse silence, not whether the watchdog unit is installed.
-  // Report the switch state and the observed pulse, never a safety guarantee.
-  const dmsLabel = $derived.by(() => {
-    if (!dmsVerified) return "STATUS UNVERIFIED — awaiting backend confirmation";
-    if (dmsTripped) return "TRIPPED — requires officer re-arm";
-    return `${dmsStateText} · ${pulseLabel.toLowerCase()} · watchdog status not reported to the gateway`;
-  });
+  const dmsStateText = $derived(!wdKnown ? "UNKNOWN" : wd!.tripped ? "TRIPPED" : pulseStale ? "OVERDUE" : "PULSE SEEN");
+  const dmsLabel = $derived(pulseLabel);
   const posture = $derived.by(() => {
     if ((dmsVerified && dmsTripped) || openBreakers > 2) return { label: "THREATCON RED", color: "#ef4444" };
     if (openBreakers > 0 || critQ > 0 || anomalyHot > 2) return { label: "THREATCON AMBER", color: "#f59e0b" };
@@ -618,13 +641,13 @@
                         transform="rotate(-90 60 60)" opacity="0.85"/>
               {/if}
               <circle cx="60" cy="60" r="41" fill="rgba(3,6,11,0.82)" stroke="rgba(148,182,226,0.18)" stroke-width="1" stroke-dasharray="2 3.5"/>
-              <circle cx="60" cy="60" r="52" fill="none" stroke={!dmsVerified ? "#7aa0d2" : dmsTripped ? "#ef4444" : "#f59e0b"}
+              <circle cx="60" cy="60" r="52" fill="none" stroke={pulseColor}
                       stroke-width="6.5" stroke-linecap="round"
-                      stroke-dasharray={!dmsVerified ? "4 6" : dmsTripped ? "326.7 326.7" : "18 6"} transform="rotate(-90 60 60)"
-                      class:sn-armed={dmsTripped}/>
+                      stroke-dasharray={!wdKnown ? "4 6" : dmsTripped ? "326.7 326.7" : pulseStale ? "10 5" : "18 6"} transform="rotate(-90 60 60)"
+                      class:sn-armed={dmsTripped} class:sn-wd-overdue={pulseStale}/>
               <circle cx="60" cy="34" r="5.5" fill={pulseColor} opacity="0.2"/>
               <circle cx="60" cy="34" r="2.4" fill={pulseColor}/>
-              <text x="60" y="56" text-anchor="middle" fill={!dmsVerified ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.2" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!dmsVerified ? "UNVERIFIED" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
+              <text x="60" y="56" text-anchor="middle" fill={!wdKnown ? "#9fb3c8" : dmsTripped ? "#ef4444" : "#f8fafc"} font-size="10.2" font-weight="700" letter-spacing="0.06em" font-family="Orbitron">{!wdKnown ? "UNKNOWN" : dmsTripped ? "TRIPPED" : dmsStateText}</text>
               <line x1="33" y1="61.5" x2="87" y2="61.5" stroke="rgba(148,182,226,0.18)" stroke-width="0.8"/>
               <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.7" font-weight="700" letter-spacing="0.05em" font-family="JetBrains Mono">
                 {pulseLabel}</text>
@@ -635,19 +658,27 @@
           </div>
           <div class="sn-dms-side">
             <div class="sn-dms-readout mono">
-              <span class="sn-dim">LAST PULSE</span>
-              <span>{dmsPulseSeen ? sincePat({ id: "", name: "", intervalMin: 0, lastPat: dmsLastCheckIn, patience: 0, escalateTo: "", fed: true }) : "none received"}</span>
-              <span class="sn-dim">SILENCE</span>
-              <span class="sn-num">{dmsSilence !== null ? `${dmsSilence.toFixed(1)}s` : "—"}</span>
-              <span class="sn-dim">THRESHOLD</span>
-              <span class="sn-num">{dmsThreshold !== null ? `${dmsThreshold.toFixed(0)}s` : "—"}</span>
+              <span class="sn-dim">PULSE AGE</span>
+              <span class="sn-num">{wdKnown ? `${wd!.seconds_since_pulse.toFixed(1)}s` : "—"}</span>
+              <span class="sn-dim">TIMEOUT</span>
+              <span class="sn-num">{wdKnown ? `${wd!.timeout_s.toFixed(0)}s` : "—"}</span>
+              <span class="sn-dim">HEADROOM</span>
+              <span class="sn-num" class:sn-wd-neg={wdKnown && pulseStale}>{wdKnown ? `${(wd!.timeout_s - wd!.seconds_since_pulse).toFixed(1)}s` : "—"}</span>
               <span class="sn-dim">SILENCE RATIO</span>
               <span class="sn-dms-ratio">
                 <span class="sn-dms-meter" aria-hidden="true"><span class="sn-dms-meter-fill" style="width:{dmsSilencePct ?? 0}%;background:{pulseColor}"></span></span>
                 <span class="sn-num">{dmsSilencePct !== null ? `${dmsSilencePct.toFixed(0)}%` : "—"}</span>
               </span>
               <span class="sn-dim">SWITCH STATE</span>
-              <span style="color:{dmsTripped ? '#ef4444' : '#f59e0b'}">{dmsTripped ? "TRIPPED — requires officer re-arm" : `${dmsStateText} · ${pulseLabel.toLowerCase()}`}</span>
+              <span class="sn-wd-state" data-tone={pulseTone}>{pulseLabel}</span>
+            </div>
+            <div class="sn-wd-ledger mono" data-tone={pulseTone}>
+              <span class="sn-wd-dot" aria-hidden="true"></span>
+              <span class="sn-wd-cell"><span class="sn-dim">SEQ</span><span class="sn-num">{wdKnown ? wd!.last_seq : "—"}</span></span>
+              <span class="sn-wd-sep" aria-hidden="true"></span>
+              <span class="sn-wd-cell"><span class="sn-dim">RE-ARM SEQ</span><span class="sn-num">{wdKnown ? wd!.last_rearm_seq : "—"}</span></span>
+              <span class="sn-wd-sep" aria-hidden="true"></span>
+              <span class="sn-wd-cell"><span class="sn-dim">SOURCE</span><span class="sn-num">{wdKnown ? "watchdog" : "unreachable"}</span></span>
             </div>
             <div class="sn-trustees">
               {#each trustees as t, i (t.id)}
@@ -2293,5 +2324,44 @@
   .sn-dms-cfg-msg[data-tone="warn"] { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
   .sn-dms-cfg-msg[data-tone="err"] { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.07); }
   .sn-dms-cfg-note { font-size: 7.5px; line-height: 1.6; margin-top: 2px; }
+  /* ── watchdog readout · micro-detail ───────────────────────────── */
+  .sn-wd-state { font-size: 9.4px; letter-spacing: 0.04em; line-height: 1.35; }
+  .sn-wd-state[data-tone="seen"] { color: #67e8f9; }
+  .sn-wd-state[data-tone="overdue"] { color: #f59e0b; }
+  .sn-wd-state[data-tone="tripped"] { color: #ef4444; font-weight: 700; }
+  .sn-wd-state[data-tone="unknown"] { color: #7aa0d2; font-style: italic; }
+  .sn-wd-neg { color: #f59e0b !important; }
+  .sn-wd-overdue { animation: sn-wd-ring 1.9s ease-in-out infinite; }
+  @keyframes sn-wd-ring { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+  .sn-wd-ledger {
+    display: flex; align-items: center; gap: 8px; margin-top: 7px;
+    padding: 6px 9px; border-radius: 7px;
+    background: linear-gradient(180deg, rgba(12,20,34,0.72), rgba(8,14,26,0.55));
+    border: 1px solid rgba(122,160,210,0.16);
+    border-left: 2px solid rgba(122,160,210,0.4);
+    transition: border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .sn-wd-ledger[data-tone="seen"] { border-left-color: #67e8f9; box-shadow: inset 0 0 14px rgba(103,232,249,0.06); }
+  .sn-wd-ledger[data-tone="overdue"] { border-left-color: #f59e0b; box-shadow: inset 0 0 14px rgba(245,158,11,0.08); }
+  .sn-wd-ledger[data-tone="tripped"] { border-left-color: #ef4444; box-shadow: inset 0 0 16px rgba(239,68,68,0.1); }
+  .sn-wd-ledger[data-tone="unknown"] { border-left-color: rgba(122,160,210,0.4); border-style: dashed; }
+  .sn-wd-ledger:hover { border-color: rgba(122,160,210,0.3); }
+
+  .sn-wd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #7aa0d2; }
+  .sn-wd-ledger[data-tone="seen"] .sn-wd-dot { background: #67e8f9; box-shadow: 0 0 7px rgba(103,232,249,0.75); animation: sn-wd-breathe 2.4s ease-in-out infinite; }
+  .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { background: #f59e0b; box-shadow: 0 0 7px rgba(245,158,11,0.7); animation: sn-wd-blink 1.1s steps(1,end) infinite; }
+  .sn-wd-ledger[data-tone="tripped"] .sn-wd-dot { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.9); }
+  .sn-wd-ledger[data-tone="unknown"] .sn-wd-dot { background: transparent; border: 1px dashed rgba(122,160,210,0.6); }
+  @keyframes sn-wd-breathe { 0%,100% { opacity: 0.5; transform: scale(0.86); } 50% { opacity: 1; transform: scale(1.14); } }
+  @keyframes sn-wd-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.25; } }
+
+  .sn-wd-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .sn-wd-cell .sn-dim { font-size: 7px; letter-spacing: 0.16em; opacity: 0.75; }
+  .sn-wd-cell .sn-num { font-size: 10px; font-variant-numeric: tabular-nums; color: #c4d0de; }
+  .sn-wd-sep { width: 1px; height: 18px; background: linear-gradient(180deg, transparent, rgba(122,160,210,0.26), transparent); flex-shrink: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .sn-wd-overdue, .sn-wd-ledger[data-tone="seen"] .sn-wd-dot, .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { animation: none; }
+  }
 </style>
 
