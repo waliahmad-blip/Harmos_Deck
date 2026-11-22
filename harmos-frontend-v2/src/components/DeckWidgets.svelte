@@ -168,7 +168,7 @@
     <div class="w-cell">
       <div class="w-frame hud-panel">
         <div class="w-top">
-          <ReceiptStream receipts={receipts.length ? receipts : undefined} />
+          <ReceiptStream receipts={receipts} level={receiptLevel} />
         </div>
         <ul class="w-stats mono">
           <li><span class="k">SEALED THIS PULL</span><span class="v proof">{sealed24h}</span></li>

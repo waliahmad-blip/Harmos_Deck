@@ -6,25 +6,19 @@
     status: "sealed" | "pending" | "breach";
   }
 
-  let { receipts }: { receipts?: Receipt[] } = $props();
+  let { receipts, level }: { receipts?: Receipt[]; level?: "live" | "sim" | "mock" } = $props();
 
-  const defaults: Receipt[] = [
-    { id: "r1", hash: "a3f7…8e2d", time: "14:02:11Z", status: "sealed" },
-    { id: "r2", hash: "b9c1…4a71", time: "14:01:58Z", status: "sealed" },
-    { id: "r3", hash: "d204…f91a", time: "14:01:33Z", status: "sealed" },
-    { id: "r4", hash: "e581…c603", time: "14:00:49Z", status: "pending" },
-    { id: "r5", hash: "7aa2…11b4", time: "13:59:22Z", status: "sealed" },
-    { id: "r6", hash: "ff10…29e8", time: "13:58:07Z", status: "sealed" },
-  ];
-
-  const list = $derived(receipts ?? defaults);
+  // No fabricated receipts: a hash is evidence, and an invented one is a lie.
+  // With no gateway rows the feed shows an honest empty state, never a seed.
+  const list = $derived(receipts ?? []);
+  const shown = $derived(level ?? (list.length ? "live" : "mock"));
   let c = $state<HTMLDivElement>();
 </script>
 
 <article class="receipt-stream hud-panel" role="region" aria-label="Receipt stream">
   <header class="hud-head">
     <span class="hud-title">RECEIPT STREAM</span>
-    <span class="chip chip-live">LIVE</span>
+    <span class="chip chip-{shown}" title="Data source: {shown}">{shown}</span>
     <div class="hud-rule"></div>
   </header>
 
@@ -35,6 +29,12 @@
         <span class="r-hash mono" title="Full hash: {r.hash}">{r.hash}</span>
         <span class="r-time mono">{r.time}</span>
         <span class="r-status s-{r.status}">{r.status}</span>
+      </div>
+    {:else}
+      <div class="r-empty">
+        <span class="r-empty-orb" aria-hidden="true"></span>
+        <span class="r-empty-t mono">NO RECEIPTS SERVED</span>
+        <span class="r-empty-s mono">the gateway returned no receipt rows</span>
       </div>
     {/each}
     <div class="r-bot-fade" aria-hidden="true"></div>
@@ -96,4 +96,23 @@
     .receipt-stream { width: 100%; max-width: 100%; }
     .r-scroll { max-height: 160px; }
   }
+  /* ── provenance + empty state micro-detail ── */
+  .chip-live { color: #4ade80; border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
+  .chip-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
+  .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
+  .r-row { display: flex; align-items: center; gap: 8px; padding: 3px 5px; margin: 0 -5px; border-radius: 5px;
+    transition: background 0.16s ease, transform 0.16s ease; }
+  .r-row:hover { background: rgba(103,232,249,0.06); transform: translateX(-2px); }
+  .r-hash, .r-time { font-variant-numeric: tabular-nums; }
+  .r-status { position: relative; padding-left: 11px; }
+  .r-status::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+    width: 5px; height: 5px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+  .r-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 10px; text-align: center; }
+  .r-empty-orb { width: 26px; height: 26px; border-radius: 50%; border: 1px dashed rgba(122,160,210,0.4);
+    background: radial-gradient(circle at 50% 50%, rgba(122,160,210,0.14), transparent 70%);
+    animation: r-empty-pulse 2.6s ease-in-out infinite; }
+  @keyframes r-empty-pulse { 0%,100% { opacity: 0.5; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+  .r-empty-t { font-size: 9px; letter-spacing: 0.2em; color: rgba(232,236,241,0.6); }
+  .r-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
+  @media (prefers-reduced-motion: reduce) { .r-empty-orb { animation: none; } .r-row:hover { transform: none; } }
 </style>
