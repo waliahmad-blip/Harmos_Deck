@@ -45,7 +45,7 @@
   ];
   const SIM_AUDIT: PopupRow[] = [
     { label: "LOGIN", value: "LOCAL · JUST NOW", tone: "intel" },
-    { label: "VAULT", value: "SEALED · NO EXPORTS", tone: "proof" },
+    { label: "VAULT", value: "NOT REPORTED", tone: "proof" },
   ];
 
   const showId = $derived(identity.length ? identity : SIM_IDENTITY);
@@ -98,10 +98,10 @@
         value: `${String(k.prefix ?? k.masked ?? "hk_…").slice(0, 10)} · ${k.revoked ? "REVOKED" : "ACTIVE"}`,
         tone: k.revoked ? "alert" : "proof",
       }));
-      if (!keys.length) keys = [{ label: "VAULT", value: "SEALED · 0 KEYS", tone: "proof" }];
+      if (!keys.length) keys = [{ label: "VAULT", value: "0 KEYS", tone: "proof" }];
       live++;
     } catch {
-      keys = [{ label: "VAULT", value: "SEALED (SIM)", tone: "proof" }];
+      keys = [{ label: "VAULT", value: "NOT REPORTED", tone: "proof" }];
     }
 
     try {
@@ -145,7 +145,7 @@
     </div>
   </PopupSection>
   <PopupSection title="SECURITY POSTURE" rows={[
-    { label: "VAULT", value: "SEALED", tone: "proof" },
+    { label: "VAULT", value: "NOT REPORTED", tone: "proof" },
     { label: "AUDIT CHAIN", value: "MERKLE-LINKED", tone: "intel" },
     { label: "LOCK SEQUENCE", value: "SET · NEVER SHOWN", tone: "amber" },
   ]} />

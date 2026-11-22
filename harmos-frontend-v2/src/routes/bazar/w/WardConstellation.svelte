@@ -61,7 +61,7 @@
   <div class="em-verdict" style="--mc:{outcomeColor}">
     {#if sealed}
       <span class="em-count">{WARDS.length}/{WARDS.length}</span>
-      <span class="em-word">{outcome ? outcome.toUpperCase() : "SEALED"}</span>
+      <span class="em-word">{outcome ? outcome.toUpperCase() : "UNREPORTED"}</span>
     {:else}
       <span class="em-count">{votes}/{WARDS.length}</span>
       <span class="em-word dim">QUORUM {quorum} · BALLOTS BLIND</span>

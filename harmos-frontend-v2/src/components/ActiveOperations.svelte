@@ -41,21 +41,12 @@
     age: string;
   }
 
-  const FALLBACK: Op[] = [
-    { cls: "ESCROW",   ref: "esc_3of4_8a · twin attestation", counterparty: "noorix → aegis", amount: "2,400 cr", status: "2/4 SIGNED", tone: "amber", age: "4m" },
-    { cls: "CHANNEL",  ref: "ch_pay_7f2 · streaming settle",  counterparty: "peer-7f2a",      amount: "40 cr/h",  status: "OPEN",       tone: "intel", age: "11m" },
-    { cls: "DISPATCH", ref: "ord_551 · wasm batch infer",     counterparty: "fleet pool-3",   amount: "3 jobs",   status: "RUNNING",    tone: "proof", age: "52s" },
-    { cls: "VERIFY",   ref: "vrf_9c11 · manifest fx-lock",    counterparty: "stamp twin #12", amount: "—",        status: "PROVED",     tone: "intel", age: "1m" },
-    { cls: "ESCROW",   ref: "esc_fx_22c · cross-border lock", counterparty: "harmos → aegis", amount: "980 cr",   status: "3/4 SIGNED", tone: "intel", age: "9m" },
-    { cls: "CHANNEL",  ref: "ch_pay_91c · metered infer",     counterparty: "peer-91c4",      amount: "12 cr/h",  status: "OPEN",       tone: "intel", age: "26m" },
-    { cls: "DISPATCH", ref: "ord_548 · zkml attest batch",    counterparty: "fleet pool-1",   amount: "7 jobs",   status: "QUEUED",     tone: "amber", age: "2m" },
-    { cls: "VERIFY",   ref: "vrf_9c0e · inclusion proof",     counterparty: "chronicle dag",  amount: "—",        status: "SEALED",     tone: "intel", age: "3m" },
-  ];
+  const FALLBACK: Op[] = [];   // no invented operations: an empty class stays empty
 
   // Throughput strip — ops sealed per hour over the last 24h. Mock ladder
   // until the receipts pull yields a real histogram; bars breathe gently
   // so the strip reads alive without competing with the radar/orbital.
-  const THROUGHPUT_MOCK = [4, 6, 3, 2, 5, 8, 11, 9, 14, 18, 12, 9, 7, 10, 16, 21, 17, 13, 9, 12, 15, 11, 8, 6];
+  const THROUGHPUT_MOCK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
   let ops = $state<Op[]>([]);
   let liveClasses = $state(0);
@@ -135,10 +126,10 @@
       for (const r of (list as Any[]).slice(0, 2)) {
         next.push({
           cls: "VERIFY",
-          ref: `${String(r.receipt_id ?? r.id ?? "rcpt").slice(0, 12)} · sealed verdict`,
+          ref: `${String(r.receipt_id ?? r.id ?? "rcpt").slice(0, 12)} · receipt`,
           counterparty: String(r.agent_id ?? r.agent ?? "conclave").slice(0, 18),
           amount: "—",
-          status: "SEALED",
+          status: String(r.verdict ?? "").toUpperCase() || "UNREPORTED",
           tone: "intel",
           age: ageOf(r.timestamp, "—"),
         });
