@@ -87,7 +87,7 @@
           gateway.chronicle.merkleDag() as Promise<Record<string, Any>>,
           gateway.synod.telemetry() as Promise<Record<string, Any>>,
         ]);
-        const veto = tel.veto_armed === true || tel.veto === true;   // absent is never reported as armed
+        const veto = (tel.veto_armed as unknown) === true || (tel.veto as unknown) === true;   // absent is never reported as armed
         stats = [
           { label: "DAG DEPTH", value: scalar(dag.depth ?? dag.events ?? dag.size ?? "—"), tone: "proof" },
           { label: "DAG HEAD", value: scalar(dag.head ?? dag.tip ?? "—", 10).toUpperCase(), tone: "intel" },
