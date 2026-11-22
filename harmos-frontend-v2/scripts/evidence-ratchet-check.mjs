@@ -18,6 +18,7 @@ const RULES = [
   { id: "attestation_claim", re: /attestation re-verified/g, reason: "Attestation success claimed without a backend record", wave: "E-fabricated-state" },
   { id: "keys_shredded_claim", re: /keys shredded/g, reason: "Key destruction claimed without attestation", wave: "E-fabricated-state" },
   { id: "pulse_live_claim", re: /PULSE LIVE/g, reason: "A pulse proves the sender ran, never that the switch will act", wave: "E-fabricated-state" },
+  { id: "invented_privilege_default", re: /\?\?\s*["'](?:FOUNDER|ADMIN|Operator Tier|Executive Administrator|sovereign|LEVEL 5)["']/g, reason: "Absent role/plan defaulted to a privilege tier; the gateway issues tiers, the client never assumes them", wave: "E-fabricated-state" },
 ];
 
 function walk(dir) {

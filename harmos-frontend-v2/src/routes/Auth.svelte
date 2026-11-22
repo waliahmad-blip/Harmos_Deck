@@ -57,7 +57,12 @@
               method: "POST",
               body: JSON.stringify({ email, password }),
             }) as Record<string, unknown>;
-            return { access_token: String(r.access_token ?? ""), role: String(r.role ?? "FOUNDER"), plan: String(r.plan ?? "FREE") };
+            const tok = typeof r.access_token === "string" ? r.access_token : "";
+            const role = typeof r.role === "string" ? r.role : "";
+            const plan = typeof r.plan === "string" ? r.plan : "";
+            // A privilege tier is issued by the gateway, never assumed here.
+            if (!tok || !role) throw new Error("login response carried no token or role — refusing to assume a tier");
+            return { access_token: tok, role, plan };
           })();
 
       api.setToken(res.access_token);

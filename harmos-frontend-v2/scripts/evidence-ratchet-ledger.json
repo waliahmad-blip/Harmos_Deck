@@ -66,6 +66,11 @@
       "id": "pulse_live_claim",
       "reason": "A pulse proves the sender ran, never that the switch will act",
       "wave": "E-fabricated-state"
+    },
+    {
+      "id": "invented_privilege_default",
+      "reason": "Absent role/plan defaulted to a privilege tier; the gateway issues tiers, the client never assumes them",
+      "wave": "E-fabricated-state"
     }
   ],
   "entries": [
@@ -104,6 +109,7 @@
     "default_pq_label": 0,
     "attestation_claim": 0,
     "keys_shredded_claim": 0,
-    "pulse_live_claim": 0
+    "pulse_live_claim": 0,
+    "invented_privilege_default": 0
   }
 }
