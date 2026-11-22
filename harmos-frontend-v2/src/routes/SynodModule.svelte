@@ -6,9 +6,9 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
-  import { link } from "../lib/live.svelte";
+  import { link, auth } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
-  import { gateway, keyedRows } from "../lib/api";
+  import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
   type Src = "LIVE" | "SIM";
@@ -319,6 +319,7 @@
     </div>
   </header>
   <SignInGate />
+  {#if !(auth.required || !api.hasToken())}
 
   <!-- 13 · TELEMETRY -->
   <section class="syn-telemetry" aria-label="telemetry">
@@ -337,7 +338,7 @@
             <div class="m-section-title mono">01 · CONSENSUS MATRIX</div>
             <p class="sp-sub">Agent × proposal vote lattice — live flip feed every 6s</p>
           </div>
-          <span class="src-chip mono" class:live={matrixSrc === "LIVE"}>{matrixSrc === "LIVE" ? "LIVE · /v1/synod/consensus-matrix" : "SIM · gateway offline"}</span>
+          <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={matrixSrc === "LIVE"}>{matrixSrc === "LIVE" ? "LIVE · /v1/synod/consensus-matrix" : "SIM · gateway offline"}</span>
         </div>
         <div class="matrix-scroll">
           <table class="vote-matrix">
@@ -369,7 +370,7 @@
             <div class="m-section-title mono">02 · ACTIVE DELIBERATIONS</div>
             <p class="sp-sub">POST /v1/synod/deliberate — proposals in chamber right now</p>
           </div>
-          <span class="src-chip mono" class:live={delibSrc === "LIVE"}>{delibSrc === "LIVE" ? "LIVE" : "SIM"}</span>
+          <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={delibSrc === "LIVE"}>{delibSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="delib-grid">
           {#each delibs as d (d.id)}
@@ -472,7 +473,7 @@
             <div class="m-section-title mono">03 · TRANSCRIPT VAULT</div>
             <p class="sp-sub">GET /v1/synod/transcripts — sealed deliberation records, merkle-anchored · click a row for the proof tree</p>
           </div>
-          <span class="src-chip mono" class:live={trxSrc === "LIVE"}>{trxSrc === "LIVE" ? "LIVE" : "SIM"}</span>
+          <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={trxSrc === "LIVE"}>{trxSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="trx-grid" class:split={!!selectedTrx}>
           <div class="trx-list">
@@ -564,7 +565,7 @@
     <div class="syn-rail">
       <!-- 14 · MERKLE ROOT -->
       <section class="syn-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">14 · MERKLE ROOT</div></div><span class="src-chip mono" class:live={merkleSrc === "LIVE"}>{merkleSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
+        <div class="sp-head"><div><div class="m-section-title mono">14 · MERKLE ROOT</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={merkleSrc === "LIVE"}>{merkleSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="merkle-hash mono" title={merkleRoot}>{merkleRoot.slice(0, 20)}…{merkleRoot.slice(-12)}</div>
         <div class="merkle-meta mono">
           <span>updated {merkleAt}</span>
@@ -618,7 +619,7 @@
 
       <!-- 7 · INVARIANTS CATALOG -->
       <section class="syn-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">07 · INVARIANTS CATALOG</div></div><span class="src-chip mono" class:live={invSrc === "LIVE"}>{invSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
+        <div class="sp-head"><div><div class="m-section-title mono">07 · INVARIANTS CATALOG</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={invSrc === "LIVE"}>{invSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="inv-list">
           {#each invariants as v (v.name)}
             <div class="inv-row">
@@ -635,7 +636,7 @@
 
       <!-- 8 · VIOLATIONS FEED -->
       <section class="syn-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">08 · VIOLATIONS FEED</div></div><span class="src-chip mono" class:live={violSrc === "LIVE"}>{violSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
+        <div class="sp-head"><div><div class="m-section-title mono">08 · VIOLATIONS FEED</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={violSrc === "LIVE"}>{violSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="viol-feed">
           {#each violations as v (v.id)}
             <div class="viol-row" class:crit={v.severity === "CRITICAL"} class:high={v.severity === "HIGH"}>
@@ -653,7 +654,7 @@
 
       <!-- 12 · ESCROW HOLDS -->
       <section class="syn-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">12 · ESCROW HOLDS</div></div><span class="src-chip mono" class:live={escrowSrc === "LIVE"}>{escrowSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
+        <div class="sp-head"><div><div class="m-section-title mono">12 · ESCROW HOLDS</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={escrowSrc === "LIVE"}>{escrowSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="escrow-list">
           {#each escrows as e (e.id)}
             <div class="escrow-card">
@@ -690,7 +691,7 @@
 
       <!-- 16 · HEALTH -->
       <section class="syn-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">16 · HEALTH</div></div><span class="src-chip mono" class:live={healthSrc === "LIVE"}>{healthSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
+        <div class="sp-head"><div><div class="m-section-title mono">16 · HEALTH</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={healthSrc === "LIVE"}>{healthSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="health-grid">
           <div class="h-cell"><span class="mono h-label">UPTIME</span><span class="mono h-value">{Math.floor(uptimeS / 86400)}d {Math.floor((uptimeS % 86400) / 3600)}h {Math.floor((uptimeS % 3600) / 60)}m</span></div>
           <div class="h-cell"><span class="mono h-label">VERSION</span><span class="mono h-value">NOT REPORTED</span></div>
@@ -710,7 +711,8 @@
     </div>
   </div>
 
-  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>16 PANELS · 16 ENDPOINTS</span><span class="m-sep">|</span><span>POST-QUANTUM VERIFIED</span></div>
+  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>16 PANELS · 16 ENDPOINTS</span><span class="m-sep">|</span><span>ML-DSA-87 SEALED RECEIPTS</span></div>
+  {/if}
 </div>
 
 <style>

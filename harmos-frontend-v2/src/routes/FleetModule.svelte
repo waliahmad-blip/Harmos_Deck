@@ -19,7 +19,7 @@
   import { onMount } from "svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { api, gateway } from "../lib/api";
-  import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
+  import { link, connectionSummary, deckClock, sessionUptimeLabel, auth } from "../lib/live.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
   type AgentStatus = "online" | "degraded" | "draining" | "offline";
@@ -353,6 +353,7 @@
 <SignInGate />
 
 
+{#if !(auth.required || !api.hasToken())}
 <div class="fleet-page">
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="f-glow" aria-hidden="true"></div>
@@ -361,9 +362,9 @@
   <header class="f-header">
     <div class="f-badge-row">
       <span class="f-badge mono" style="border-color:{ACCENT};color:{ACCENT}">ORCHESTRATION</span>
-      <span class="f-chip mono" data-tone={summary.tone}>{summary.isLive ? "LIVE" : "SIM"}</span>
-      <span class="f-chip mono" data-tone="intel">GW {link.gatewayUp ? "UP" : "DOWN"} · {link.latencyMs}ms</span>
-      <span class="f-chip mono" data-tone="proof">{sessionUptimeLabel()}</span>
+      <span class="f-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" data-tone={summary.tone}>{summary.isLive ? "LIVE" : "SIM"}</span>
+      <span class="f-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" data-tone="intel">GW {link.gatewayUp ? "UP" : "DOWN"} · {link.latencyMs}ms</span>
+      <span class="f-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" data-tone="proof">{sessionUptimeLabel()}</span>
     </div>
     <h1 class="f-title font-display">FLEET</h1>
     <p class="f-desc">The orchestration layer. Twelve sovereign agents across six regions — task scheduling,
@@ -718,6 +719,7 @@
     </div>
   </div>
 </div>
+{/if}
 
 <style>
   .fleet-page { min-height: 100vh; background: #020406; color: #e8ecf1; padding: 24px; position: relative; overflow-x: hidden; }
