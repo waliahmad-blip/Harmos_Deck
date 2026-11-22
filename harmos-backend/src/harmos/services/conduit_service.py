@@ -694,6 +694,30 @@ class P2PWireProtocol:
             payload=actual_payload,
         )
         return frame, None
+class C3SessionFactory:
+    """The real C3 handshake entry point for the conduit.
+
+    The simulated NoiseKEMSessionManager is refused everywhere. This factory
+    wraps the C3 handshake (harmos.services.c3_handshake) so the conduit can
+    establish a post-quantum session once the flip gate opens. It is not wired
+    into the live route yet; the flip gate stays closed until the specialist
+    review and production certificates are complete.
+    """
+
+    def __init__(self, identity, registry) -> None:
+        from harmos.services.c3_handshake import C3Initiator, C3Responder
+        self.identity = identity
+        self.registry = registry
+
+    def establish(self, remote_public_key_hex: str):
+        from harmos.services.c3_handshake import initiate
+        init = type("C3Initiator", (), {
+            "identity": self.identity,
+            "expected_responder_pk": remote_public_key_hex,
+        })()
+        return initiate(init)
+
+
 class NoiseKEMSessionManager:
     """
     Manages Noise_IK_ML-KEM-1024 post-quantum point-to-point encrypted sessions.

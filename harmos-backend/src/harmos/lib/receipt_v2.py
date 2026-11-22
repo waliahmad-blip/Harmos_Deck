@@ -99,3 +99,14 @@ def verify_receipt_v2(receipt: Mapping[str, Any]) -> bool:
     except (KeyError, TypeError, ValueError):
         return False
     return PQCSigner.verify_message(message, receipt["signature"], receipt["public_key"], RECEIPT_CONTEXT_V2)
+
+
+def assert_versioned_write(version: str) -> None:
+    """Refuse an unversioned receipt write (write freeze, AB5).
+
+    The 30-day read sunset and caller audit are separate. This gate refuses a
+    write that does not carry a version, so no new unversioned receipt can be
+    created. Legacy reads remain until the sunset.
+    """
+    if not version:
+        raise ValueError("unversioned receipt writes are frozen; a version is required")
