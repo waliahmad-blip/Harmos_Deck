@@ -236,6 +236,7 @@
   let certs = $state<Cert[]>([]);
   let certSrc = $state<Src>("SIM");
   let certOut = $state("");
+  let certMsg = $state("");
 
   // ── 21 · telemetry ─────────────────────────────────────────────
   interface AgentT { name: string; lastSeen: number; cpu: number; mem: number; tasks: number; region: string }
@@ -603,8 +604,9 @@
         </div>
         <div class="reg-row">
           <input class="mach-field mono" bind:value={certOut} placeholder="agent to certify" />
-          <button class="mach-btn mono" onclick={() => { if (!certOut.trim()) return; certs = [{ id: "CRT-" + (215 + certs.length), agent: certOut.trim(), tier: "T3", scope: "manual-review", expiry: "2027-10-06", revoked: false }, ...certs]; certOut = ""; }}>CERTIFY</button>
+          <button class="mach-btn mono" onclick={() => { if (!certOut.trim()) return; certMsg = "CERTIFY needs a gateway endpoint — none is served, so no certificate is fabricated."; }}>CERTIFY</button>
         </div>
+          {#if certMsg}<div class="hx-refusal mono">{certMsg}</div>{/if}
       </section>
 
       <!-- 23 · REVENUE SPLIT · 70 / 20 / 10 — the operator's blueprint

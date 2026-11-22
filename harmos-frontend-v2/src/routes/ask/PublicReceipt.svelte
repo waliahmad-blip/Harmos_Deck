@@ -87,7 +87,7 @@
       {
         key: "sig",
         label: "SIGNATURE",
-        detail: "The post-quantum signature over this receipt verifies "
+        detail: "The gateway attests this receipt's post-quantum signature verifies "
           + "against the signer's public key.",
         ok: receipt.checks.signature_valid,
       },
