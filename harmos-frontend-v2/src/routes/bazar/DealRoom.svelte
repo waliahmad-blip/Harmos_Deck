@@ -273,7 +273,7 @@
         <h2 class="bz-title bz-mt" style="font-size:18px">{listing.title ?? `Deal ${deal.deal_no ?? id.slice(0, 8)}`}</h2>
         <p class="bz-sub" style="margin:0">
           You are the <b style="color:var(--ink)">{myRole?.toUpperCase()}</b> ·
-          room <span class="bz-hash">{id.slice(0, 12)}…</span>
+          room <span class="bz-hash" title={id}>{id.slice(0, 12)}…</span>
         </p>
       </div>
       <div class="lt-price">{fmtMoney(deal.price ?? listing.price, deal.currency ?? listing.currency)}</div>

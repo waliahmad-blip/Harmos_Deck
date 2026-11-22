@@ -428,8 +428,8 @@
         <div class="hd-head mono"><span class="m-section-title">BROADCAST COMPOSER</span></div>
         <div class="hd-form">
           <div class="hd-form-row">
-            <select class="hd-input mono" bind:value={bcChannel}><option>SYSTEM</option><option>VERDICT</option><option>CUSTODY</option><option>AGORA</option><option>SENTINEL</option><option>OPS</option></select>
-            <select class="hd-input mono" bind:value={bcSeverity}><option>INFO</option><option>WARN</option><option>CRITICAL</option></select>
+            <select class="hd-input mono" bind:value={bcChannel} aria-label="Broadcast channel"><option>SYSTEM</option><option>VERDICT</option><option>CUSTODY</option><option>AGORA</option><option>SENTINEL</option><option>OPS</option></select>
+            <select class="hd-input mono" bind:value={bcSeverity} aria-label="Broadcast severity"><option>INFO</option><option>WARN</option><option>CRITICAL</option></select>
             <input class="hd-input mono" type="text" bind:value={bcTitle} placeholder="title" />
           </div>
           <input class="hd-input mono" type="text" bind:value={bcBody} placeholder="body — fans out to matching subscriptions" />
@@ -445,7 +445,7 @@
         </div>
         <div class="hd-form">
           <div class="hd-form-row hd-sch-row">
-            <input class="hd-input mono" type="datetime-local" bind:value={schedFor} />
+            <input class="hd-input mono" type="datetime-local" bind:value={schedFor} aria-label="Schedule time" />
             <button type="button" class="hd-btn mono" onclick={scheduleNow} disabled={!bcTitle.trim() || !bcBody.trim() || !schedFor.trim()}>SCHEDULE CURRENT DRAFT</button>
           </div>
           <span class="hd-hint mono">schedules the composer draft above for {schedFor || "—"} · cancelled broadcasts can be republished</span>

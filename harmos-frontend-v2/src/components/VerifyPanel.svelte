@@ -142,7 +142,7 @@
   <form onsubmit={handleSubmit}>
     <label class="receipt-label">
       {copy.inputLabel}
-      <input type="text" bind:value={receiptNumber} autocomplete="off" />
+      <input type="text" bind:value={receiptNumber} autocomplete="off" aria-label="Receipt number" />
     </label>
     <button type="submit" disabled={phase === 'loading'}>{copy.checkButton}</button>
   </form>

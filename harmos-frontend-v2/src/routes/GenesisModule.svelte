@@ -232,7 +232,7 @@
         </div>
         <div class="spawn-row">
           <span class="mono spawn-label">FUEL BUDGET</span>
-          <input type="range" min="50000" max="500000" step="10000" bind:value={spawnBudget} class="spawn-slider" />
+          <input type="range" min="50000" max="500000" step="10000" bind:value={spawnBudget} class="spawn-slider" aria-label="Spawn budget" />
           <span class="mono spawn-val">{(spawnBudget / 1000).toFixed(0)}k</span>
           <button class="gen-btn mono" class:running={spawnState === "SPAWNING"} onclick={spawnRun} disabled={spawnState !== "IDLE"}>{spawnState === "SPAWNING" ? "SPAWNING…" : "SPAWN"}</button>
         </div>
@@ -331,7 +331,7 @@
           <button class="gen-btn mono" class:running={compileState === "COMPILING"} onclick={compilePolicy} disabled={compileState === "COMPILING"}>{compileState === "COMPILING" ? "COMPILING…" : "COMPILE"}</button>
         </div>
         <div class="pol-grid">
-          <textarea class="gen-field mono pol-field" bind:value={policyRules} rows="5" spellcheck="false"></textarea>
+          <textarea class="gen-field mono pol-field" bind:value={policyRules} rows="5" spellcheck="false" aria-label="Policy rules"></textarea>
           <div class="pol-side">
             {#if compileOut}
               <div class="pol-out mono">
@@ -368,7 +368,7 @@
           <div class="fuel-row total"><span>TOTAL FUEL</span><b style="color:#f59e0b">{fuelTotal.toLocaleString()}</b></div>
         </div>
         <div class="topup-row">
-          <input type="range" min="10000" max="200000" step="10000" bind:value={topupAmt} class="spawn-slider" />
+          <input type="range" min="10000" max="200000" step="10000" bind:value={topupAmt} class="spawn-slider" aria-label="Top-up amount" />
           <span class="mono">+{(topupAmt / 1000).toFixed(0)}k</span>
           <button class="gen-btn mono" onclick={() => void fuelTopupRun()}>TOPUP</button>
         </div>

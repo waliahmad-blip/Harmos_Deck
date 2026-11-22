@@ -474,7 +474,7 @@
           {#if routeRunning}<span class="src-chip mono live">ROUTING…</span>{/if}
         </div>
         <div class="rsim-wrap">
-          <textarea class="mono rsim-input" bind:value={routePayload} rows="4" spellcheck="false"></textarea>
+          <textarea class="mono rsim-input" bind:value={routePayload} rows="4" spellcheck="false" aria-label="Route payload"></textarea>
           <button class="mono rsim-btn" class:running={routeRunning} onclick={runRouteSim} disabled={routeRunning}>{routeRunning ? "ROUTING…" : "SIMULATE ROUTE"}</button>
         </div>
         {#if routeHops.length}
@@ -734,9 +734,9 @@
         </div>
         <div class="sim-wrap">
           <div class="sim-inputs">
-            <textarea class="mono sim-field" bind:value={simA} rows="2"></textarea>
+            <textarea class="mono sim-field" bind:value={simA} rows="2" aria-label="Simulation input A"></textarea>
             <span class="sim-vs mono">⇄</span>
-            <textarea class="mono sim-field" bind:value={simB} rows="2"></textarea>
+            <textarea class="mono sim-field" bind:value={simB} rows="2" aria-label="Simulation input B"></textarea>
           </div>
           <div class="sim-score mono" class:close={simScore > 0.5}>
             <svg viewBox="0 0 80 44" class="sim-arc">
@@ -774,7 +774,7 @@
       <!-- 04 · ZERO-EGRESS VALIDATOR -->
       <section class="ora-panel rail-panel">
         <div class="sp-head"><div><div class="m-section-title mono">04 · ZERO-EGRESS VALIDATOR</div><p class="sp-sub">POST /v1/oracle/validate-egress</p></div></div>
-        <textarea class="mono egress-field" bind:value={egressPayload} rows="3" spellcheck="false"></textarea>
+        <textarea class="mono egress-field" bind:value={egressPayload} rows="3" spellcheck="false" aria-label="Egress payload"></textarea>
         <button class="mono egress-btn" class:running={egressState === "RUNNING"} onclick={runEgress} disabled={egressState === "RUNNING"}>{egressState === "RUNNING" ? "VALIDATING…" : "VALIDATE EGRESS"}</button>
         {#if egressLog.length}
           <div class="egress-log">

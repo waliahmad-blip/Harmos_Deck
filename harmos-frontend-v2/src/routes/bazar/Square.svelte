@@ -32,6 +32,7 @@
   import TrustTags from "./w/TrustTags.svelte";
   import DelegationBundle from "./DelegationBundle.svelte";
 
+
   interface Card {
     listing_id: string; title: string; price?: number; currency?: string;
     category?: string; listing_type?: string; city?: string; country?: string;
@@ -171,7 +172,7 @@
       <input class="bz-input nw-q" placeholder="Query the tape — search titles and descriptions…"
              bind:this={searchEl}
              bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
-      <select class="bz-select" bind:value={category} onchange={() => sweep()}>
+      <select aria-label="Filter category" class="bz-select" bind:value={category} onchange={() => sweep()}>
         <option value="">ALL CATEGORIES</option>
         {#each CATEGORY_GROUPS as g (g.id)}
           <optgroup label={g.label}>
@@ -179,7 +180,7 @@
           </optgroup>
         {/each}
       </select>
-      <select class="bz-select" bind:value={listingType} onchange={() => sweep()}>
+      <select aria-label="Filter listing type" class="bz-select" bind:value={listingType} onchange={() => sweep()}>
         <option value="">ALL TYPES</option>
         {#each LISTING_TYPES as t (t)}<option value={t}>{t.toUpperCase()}</option>{/each}
       </select>

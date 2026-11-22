@@ -515,7 +515,7 @@
         <div class="ag-form">
           <div class="ag-form-row">
             <input class="ag-input mono" type="text" bind:value={newTitle} placeholder="new listing title" />
-            <select class="ag-input mono" bind:value={newCat}><option>AUDIT</option><option>ROUTE</option><option>COMPUTE</option><option>DATA</option><option>ATTEST</option><option>CUSTOM</option></select>
+            <select class="ag-input mono" bind:value={newCat} aria-label="Listing category"><option>AUDIT</option><option>ROUTE</option><option>COMPUTE</option><option>DATA</option><option>ATTEST</option><option>CUSTOM</option></select>
             <input class="ag-input mono ag-price-in" type="number" min="0.1" step="0.1" bind:value={newPrice} aria-label="price" />
             <button type="button" class="ag-btn mono" onclick={createListing} disabled={!newTitle.trim()}>LIST</button>
           </div>
@@ -681,7 +681,7 @@
           <div class="ag-ratebox mono">
             <span class="m-section-title">RATE {orders[selOrd].order_id}</span>
             <div class="ag-form-row ag-rate-row">
-              <select class="ag-input mono" bind:value={rateScore}><option value={5}>★5</option><option value={4}>★4</option><option value={3}>★3</option><option value={2}>★2</option><option value={1}>★1</option></select>
+              <select class="ag-input mono" bind:value={rateScore} aria-label="Rating score"><option value={5}>★5</option><option value={4}>★4</option><option value={3}>★3</option><option value={2}>★2</option><option value={1}>★1</option></select>
               <input class="ag-input mono" type="text" bind:value={rateComment} placeholder="comment" />
               <button type="button" class="ag-btn mono ag-mini" onclick={rateSelected}>RATE</button>
             </div>

@@ -613,7 +613,7 @@
             <input class="vd-input mono" type="text" bind:value={openRespondent} placeholder="respondent agent" />
           </div>
           <div class="vd-form-row vd-form-row-2">
-            <select class="vd-input mono" bind:value={openCategory}>
+            <select class="vd-input mono" bind:value={openCategory} aria-label="Dispute category">
               <option>ESCROW</option><option>SLA</option><option>SLASHING_APPEAL</option><option>SERVICE</option><option>OTHER</option>
             </select>
             <input class="vd-input mono" type="number" min="0" step="1" bind:value={openAmount} aria-label="claim amount" />
@@ -717,8 +717,8 @@
         </div>
         <div class="vd-form">
           <div class="vd-form-row">
-            <select class="vd-input mono" bind:value={evSide}><option>CLAIMANT</option><option>RESPONDENT</option></select>
-            <select class="vd-input mono" bind:value={evKind}><option>RECEIPT</option><option>LOG</option><option>ATTESTATION</option><option>TESTIMONY</option><option>METRIC</option></select>
+            <select class="vd-input mono" bind:value={evSide} aria-label="Evidence side"><option>CLAIMANT</option><option>RESPONDENT</option></select>
+            <select class="vd-input mono" bind:value={evKind} aria-label="Evidence kind"><option>RECEIPT</option><option>LOG</option><option>ATTESTATION</option><option>TESTIMONY</option><option>METRIC</option></select>
             <input class="vd-input mono vd-w-in" type="number" min="0.5" max="10" step="0.5" bind:value={evWeight} aria-label="weight" />
           </div>
           <input class="vd-input mono" type="text" bind:value={evContent} placeholder="evidence summary — hashed on submission" />

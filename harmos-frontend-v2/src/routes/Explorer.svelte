@@ -282,7 +282,7 @@
             </div>
             <div class="rail-kv"><span>SHA-512 ROOT</span><code>{a.state_root_hash}</code></div>
             <div class="rail-kv"><span>RAIL COMMIT</span><code>{a.commitment_hash}</code></div>
-            <div class="rail-kv"><span>ML-DSA-87 SIG</span><code>{a.pqc_signature?.slice(0, 64)}…</code></div>
+            <div class="rail-kv"><span>ML-DSA-87 SIG</span><code title={a.pqc_signature}>{a.pqc_signature?.slice(0, 64)}…</code></div>
             {#if anchorVerifyMsg[a.anchor_id]}<div class="rail-verify" class:ok={anchorVerifyMsg[a.anchor_id].startsWith("✓")}>{anchorVerifyMsg[a.anchor_id]}</div>{/if}
           </div>
         {:else}

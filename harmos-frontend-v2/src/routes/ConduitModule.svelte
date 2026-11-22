@@ -352,7 +352,7 @@
         <div class="sp-head"><div><div class="m-section-title mono">05 · ENCRYPT · DECRYPT</div><p class="sp-sub">POST /v1/conduit/encrypt · /decrypt</p></div></div>
         <div class="enc-grid">
           <div class="enc-col">
-            <textarea class="con-field mono" bind:value={encText} rows="2"></textarea>
+            <textarea class="con-field mono" bind:value={encText} rows="2" aria-label="Text to encrypt"></textarea>
             <button class="con-btn mono" onclick={encryptRun}>ENCRYPT</button>
             {#if encOut}<div class="enc-out mono"><div>ct {encOut.ct.slice(0, 20)}…</div><div>key {encOut.key}…</div></div>{/if}
             {#if conduitErr}<div class="enc-out err mono">{conduitErr}</div>{/if}
@@ -444,7 +444,7 @@
           <div><div class="m-section-title mono">11 · SANITIZER</div><p class="sp-sub">POST /v1/conduit/sanitize · GET /sanitizer/stats — deep inspect at the edge</p></div>
           <span class="mono san-stats">{sanitizerStats.scanned.toLocaleString()} scanned · {sanitizerStats.blocked} blocked · {sanitizerStats.cleanRate}% clean</span>
         </div>
-        <textarea class="con-field mono san-field" bind:value={dirtyPayload} rows="2" spellcheck="false"></textarea>
+        <textarea class="con-field mono san-field" bind:value={dirtyPayload} rows="2" spellcheck="false" aria-label="Sanitizer test payload"></textarea>
         <button class="con-btn mono" onclick={sanitizeRun}>DEEP INSPECT</button>
         {#if sanitizerOut}
           <div class="san-out">

@@ -428,7 +428,7 @@
     {/each}
             <div class="reg-row">
               <input class="mach-field mono" bind:value={openParty} placeholder="counterparty" />
-              <input class="mach-field mono num" type="number" bind:value={openDeposit} min="1" />
+              <input class="mach-field mono num" type="number" bind:value={openDeposit} min="1" aria-label="Deposit amount" />
               <button class="mach-btn mono" onclick={() => { channels = [...channels, { id: "CH-" + (141 + channels.length), a: "you", b: openParty.trim() || "agent-x", balA: openDeposit, balB: 0, state: "OPEN", htlcs: [] }]; }}>OPEN</button>
             </div>
           </div>
@@ -447,7 +447,7 @@
               </div>
               {#if c.state === "DISPUTED"}<div class="cd-count mono">⚠ DISPUTE RESOLVES IN {fmtCountdown(disputeT)}</div>{/if}
               <div class="cd-actions">
-                <input class="mach-field mono num" type="number" bind:value={xferAmt} min="1" />
+                <input class="mach-field mono num" type="number" bind:value={xferAmt} min="1" aria-label="Transfer amount" />
                 <button class="mach-btn mono" disabled={c.state !== "OPEN"} onclick={() => { const m = Math.min(xferAmt, c.balA); c.balA -= m; c.balB += m; c.htlcs = [...c.htlcs, { id: "HT-" + (50 + c.htlcs.length), amount: m, expiry: 600 }]; }}>TRANSFER</button>
                 <button class="mach-btn mono" disabled={c.state !== "OPEN"} onclick={() => { c.state = "CLOSED"; }}>CLOSE</button>
                 <button class="mach-btn danger mono" disabled={c.state !== "OPEN"} onclick={() => { c.state = "DISPUTED"; disputeT = 900; }}>DISPUTE</button>
@@ -485,8 +485,8 @@
                 <button class="side-btn mono" class:on={ordSide === "BID"} onclick={() => (ordSide = "BID")}>BID</button>
                 <button class="side-btn mono ask" class:on={ordSide === "ASK"} onclick={() => (ordSide = "ASK")}>ASK</button>
               </div>
-              <input class="mach-field mono num" type="number" step="0.1" bind:value={ordPrice} min="0" />
-              <input class="mach-field mono num" type="number" bind:value={ordQty} min="1" />
+              <input class="mach-field mono num" type="number" step="0.1" bind:value={ordPrice} min="0" aria-label="Order price" />
+              <input class="mach-field mono num" type="number" bind:value={ordQty} min="1" aria-label="Order quantity" />
               <button class="mach-btn mono" onclick={submitOrder}>SUBMIT ORDER</button>
             </div>
           </div>

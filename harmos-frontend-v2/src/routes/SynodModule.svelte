@@ -443,11 +443,11 @@
           <div class="quorum-controls">
             <label class="q-ctl">
               <span class="mono">WARD PARTICIPATION <b>{qVoters}</b></span>
-              <input type="range" min="3" max="15" step="1" bind:value={qVoters} />
+              <input type="range" min="3" max="15" step="1" bind:value={qVoters} aria-label="Quorum voters" />
             </label>
             <label class="q-ctl">
               <span class="mono">APPROVAL THRESHOLD <b>{qThreshold}%</b></span>
-              <input type="range" min="50" max="100" step="1" bind:value={qThreshold} />
+              <input type="range" min="50" max="100" step="1" bind:value={qThreshold} aria-label="Quorum threshold" />
             </label>
             <div class="q-verdict" class:pass={qProb > 0.5}>
               <span class="qv-big mono">{(qProb * 100).toFixed(1)}%</span>

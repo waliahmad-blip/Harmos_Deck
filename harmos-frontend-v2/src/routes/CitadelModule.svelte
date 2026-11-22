@@ -410,11 +410,11 @@
         <div class="sp-head"><div><div class="m-section-title mono">10 · PQC SIGN · 11 · PQC VERIFY</div><p class="sp-sub">POST /v1/citadel/sign · /verify — ML-DSA-87 round trip</p></div></div>
         <div class="pqc-grid">
           <div class="pqc-col">
-            <textarea class="pqc-field mono" bind:value={signPayload} rows="3"></textarea>
+            <textarea class="pqc-field mono" bind:value={signPayload} rows="3" aria-label="Payload to sign"></textarea>
             <button class="pqc-btn mono" onclick={pqcSign} disabled={signState === "SIGNING"}>{signState === "SIGNING" ? "SIGNING…" : "SIGN (ML-DSA-87)"}</button>
             {#if sigOut}
               <div class="pqc-out mono">
-                <div class="po-row"><span>SIG</span><span class="po-v">{sigOut.sig.slice(0, 28)}…</span></div>
+                <div class="po-row"><span>SIG</span><span class="po-v" title={sigOut.sig}>{sigOut.sig.slice(0, 28)}…</span></div>
                 <div class="po-row"><span>PUB</span><span class="po-v">{sigOut.pk.slice(0, 24)}…</span></div>
                 <div class="po-row"><span>HASH</span><span class="po-v">{sigOut.vh}</span></div>
               </div>
@@ -455,11 +455,11 @@
           {#each ["seal", "unseal", "validate"] as m (m)}
             <button class="seal-tab" class:sel={sealMode === m} onclick={() => (sealMode = m as typeof sealMode)}>{m.toUpperCase()}</button>
           {/each}
-          <select class="seal-policy mono" bind:value={sealPolicy}>{#each policies as p (p.name)}<option value={p.name}>{p.name} · {p.rules} rules</option>{/each}</select>
+          <select class="seal-policy mono" bind:value={sealPolicy} aria-label="Seal policy">{#each policies as p (p.name)}<option value={p.name}>{p.name} · {p.rules} rules</option>{/each}</select>
         </div>
-        <textarea class="pqc-field mono" bind:value={sealText} rows="2"></textarea>
+        <textarea class="pqc-field mono" bind:value={sealText} rows="2" aria-label="Text to seal"></textarea>
         <button class="pqc-btn mono" onclick={runSealOp}>EXECUTE {sealMode.toUpperCase()}</button>
-        {#if sealOut}<div class="pqc-out mono"><div class="po-row"><span>BLOB</span><span class="po-v">{sealOut.blob.slice(0, 24)}…</span></div><div class="po-row"><span>BOUND</span><span class="po-v">{sealOut.binding}</span></div></div>{/if}
+        {#if sealOut}<div class="pqc-out mono"><div class="po-row"><span>BLOB</span><span class="po-v" title={sealOut.blob}>{sealOut.blob.slice(0, 24)}…</span></div><div class="po-row"><span>BOUND</span><span class="po-v">{sealOut.binding}</span></div></div>{/if}
         {#if unsealOut}<div class="op-verdict mono" class:ok={unsealOut.compliant}>✓ unsealed · policy compliance {unsealOut.compliant ? "PASS" : "FAIL"}<div class="unseal-text">{unsealOut.text}</div></div>{/if}
         {#if validateOut}<div class="op-verdict mono" class:ok={validateOut.valid}>✓ {validateOut.detail}</div>{/if}
       </section>
@@ -470,7 +470,7 @@
         <div class="puf-grid">
           <div class="puf-col">
             <div class="puf-nonce mono">nonce <b>{pufNonce}</b></div>
-            <div class="puf-resp mono">response <input type="range" min="0" max="1" step="0.01" bind:value={pufResp} /> {(pufResp * 100).toFixed(0)}%</div>
+            <div class="puf-resp mono">response <input type="range" min="0" max="1" step="0.01" bind:value={pufResp} aria-label="PUF response" /> {(pufResp * 100).toFixed(0)}%</div>
             <div class="puf-btns">
               <button class="pqc-btn mono" onclick={pufChallengeRun}>NEW CHALLENGE</button>
               <button class="pqc-btn mono" onclick={pufVerifyRun} disabled={!pufNonce}>VERIFY RESPONSE</button>
@@ -502,7 +502,7 @@
       <section class="cit-panel">
         <div class="sp-head"><div><div class="m-section-title mono">30 · REED-SOLOMON</div><p class="sp-sub">POST /v1/citadel/reed-solomon/encode · /decode — GF(2⁸) forward error correction</p></div></div>
         <div class="rs-row">
-          <input class="pqc-field mono" bind:value={rsData} />
+          <input class="pqc-field mono" bind:value={rsData} aria-label="RS data" />
           <button class="pqc-btn mono" onclick={rsEncode}>ENCODE + CORRECT</button>
         </div>
         {#if rsOut}
@@ -548,7 +548,7 @@
       <!-- 20/21 · PUF FINGERPRINT + CALIBRATION -->
       <section class="cit-panel rail-panel">
         <div class="sp-head"><div><div class="m-section-title mono">20 · PUF FINGERPRINT · 21 · CALIBRATION</div></div></div>
-        <div class="fp-hash mono">fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "—"}</div>
+        <div class="fp-hash mono" title={pufFingerprint}>fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "—"}</div>
         <div class="fp-meta mono">PUF identity · challenge-response binding</div>
         <div class="cal-bars mono">
           <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.temp_drift ?? 0)) * 100)}%"></div></div><b>{pufCal?.temp_drift ?? "—"}</b></div>
@@ -626,9 +626,9 @@
         <div class="sp-head"><div><div class="m-section-title mono">31 · PCR SNAPSHOT · 32 · COMPOSITE</div></div>
           <button class="snap-btn mono" onclick={takeSnapshot}>SNAPSHOT</button>
         </div>
-        <div class="comp-hash mono">{composite.slice(0, 24)}…<span>composite over PCR[0..7]</span></div>
+        <div class="comp-hash mono" title={composite}>{composite.slice(0, 24)}…<span>composite over PCR[0..7]</span></div>
         {#if snapshot}
-          <div class="snap-out mono">✓ {snapshot.hash.slice(0, 28)}…<span>captured {snapshot.ts} · immutable receipt</span></div>
+          <div class="snap-out mono" title={snapshot.hash}>✓ {snapshot.hash.slice(0, 28)}…<span>captured {snapshot.ts} · immutable receipt</span></div>
         {/if}
       </section>
 

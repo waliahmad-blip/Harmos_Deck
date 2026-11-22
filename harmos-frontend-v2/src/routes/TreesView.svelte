@@ -123,7 +123,7 @@
 
     <div class="tr-controls">
       <label class="mono">epoch_day
-        <select onchange={(e) => refresh(Number((e.currentTarget as HTMLSelectElement).value))} disabled={busy}>
+        <select aria-label="Tree refresh interval" onchange={(e) => refresh(Number((e.currentTarget as HTMLSelectElement).value))} disabled={busy}>
           {#each [t.epoch_day, ...t.days_with_receipts.filter((d) => d !== t.epoch_day)] as d}
             <option value={d} selected={d === t.epoch_day}>{d}</option>
           {/each}
