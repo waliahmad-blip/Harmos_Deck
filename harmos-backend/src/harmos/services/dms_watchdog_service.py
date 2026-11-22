@@ -20,6 +20,7 @@ _log = logging.getLogger("harmos.dms_watchdog.listener")
 
 PULSE_PATH: str = "/v1/dms/pulse"
 REARM_PATH: str = "/v1/dms/rearm"
+STATUS_PATH: str = "/v1/dms/status"
 MAX_BODY_BYTES: int = 16_384
 LOOPBACK_HOSTS: frozenset[str] = frozenset({"127.0.0.1", "::1"})
 
@@ -73,6 +74,9 @@ class _PulseHandler(BaseHTTPRequestHandler):
         self._send(202 if accepted else 403, {"accepted": accepted, "reason": reason})
 
     def do_GET(self) -> None:  # noqa: N802
+        if self.path == STATUS_PATH:
+            self._send(200, self.server.watchdog.peek_status())  # type: ignore[attr-defined]
+            return
         self._send(405, {"accepted": False, "reason": "method not allowed"})
 
 

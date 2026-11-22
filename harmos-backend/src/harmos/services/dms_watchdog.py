@@ -149,6 +149,17 @@ class DmsWatchdog:
 
     # ------------------------------------------------------------- timer
 
+    def peek_status(self) -> dict[str, Any]:
+        """Read the state without latching or alarming. Looking must never change the switch."""
+        with self._lock:
+            return {
+                "tripped": self._tripped,
+                "last_seq": self._last_seq,
+                "last_rearm_seq": self._last_rearm_seq,
+                "seconds_since_pulse": round(self._monotonic() - self._last_seen, 3),
+                "timeout_s": self._timeout,
+            }
+
     def check(self) -> bool:
         """Return the latch. Latches and alarms once when silence exceeds the timeout."""
         with self._lock:
