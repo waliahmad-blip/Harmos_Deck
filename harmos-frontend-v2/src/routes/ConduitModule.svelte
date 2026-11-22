@@ -25,17 +25,7 @@
 
   // ── 01 · topology force graph ──────────────────────────────────
   interface Peer { id: string; name: string; x: number; y: number; region: string; latency: number }
-  let peers = $state<Peer[]>([
-    { id: "P-01", name: "node-dub", x: 22, y: 30, region: "ME", latency: 42 },
-    { id: "P-02", name: "node-sg", x: 70, y: 24, region: "APAC", latency: 88 },
-    { id: "P-03", name: "node-fra", x: 40, y: 12, region: "EU", latency: 21 },
-    { id: "P-04", name: "node-iad", x: 82, y: 52, region: "US", latency: 96 },
-    { id: "P-05", name: "node-gru", x: 30, y: 62, region: "SA", latency: 118 },
-    { id: "P-06", name: "node-hnd", x: 58, y: 44, region: "APAC", latency: 77 },
-    { id: "P-07", name: "node-syd", x: 86, y: 78, region: "APAC", latency: 132 },
-    { id: "P-08", name: "node-lhr", x: 12, y: 48, region: "EU", latency: 18 },
-    { id: "P-09", name: "node-bom", x: 52, y: 76, region: "APAC", latency: 104 },
-  ]);
+  let peers = $state<Peer[]>([]);
   // ── SENTINEL RADAR (finalized topology redesign — option B) ──────
   // Polar perimeter: rings are latency bands (25/50/100/150ms), the
   // cyan beam sweeps one revolution per 5s, and each peer blip ignites
@@ -70,11 +60,7 @@
 
   // ── 04 · noise sessions ────────────────────────────────────────
   interface Session { id: string; a: string; b: string; cipher: string; age: number }
-  let sessions = $state<Session[]>([
-    { id: "NS-71", a: "node-dub", b: "node-sg", cipher: "ML-KEM-1024+AES-256-GCM", age: 812 },
-    { id: "NS-72", a: "node-fra", b: "node-iad", cipher: "ML-KEM-1024+ChaCha20", age: 440 },
-    { id: "NS-74", a: "node-lhr", b: "node-hnd", cipher: "ML-KEM-1024+AES-256-GCM", age: 1204 },
-  ]);
+  let sessions = $state<Session[]>([]);
   let sessionMsg = $state("");
 
   // ── 06 · encrypt/decrypt ───────────────────────────────────────
@@ -350,7 +336,9 @@
               <span class="ns-age mono">{Math.floor(s.age / 60)}m{Math.floor(s.age % 60)}s</span>
               <button class="ns-x mono" onclick={() => void terminateSession(s.id)}>TERM</button>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO SESSIONS SERVED</div>
+    {/each}
         </div>
         <div class="noise-actions">
           <button class="con-btn mono" onclick={() => { sessions = [...sessions, { id: "NS-" + (75 + sessions.length), a: "node-dub", b: "node-syd", cipher: "ML-KEM-1024+AES-256-GCM", age: 0 }]; }}>INITIATE SESSION</button>

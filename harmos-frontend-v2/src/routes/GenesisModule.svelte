@@ -62,34 +62,14 @@
 
   // ── 03/04/05 · manifests + detail + bytecode ───────────────────
   interface Manifest { id: string; name: string; version: string; exports: string[]; memLimit: string; tier: string; wasi: string[] }
-  let manifests = $state<Manifest[]>([
-    { id: "MF-01", name: "settlement-checker", version: "1.4.2", exports: ["check", "quote"], memLimit: "16 MB", tier: "T1", wasi: ["clock", "random"] },
-    { id: "MF-02", name: "fx-hedger", version: "2.0.1", exports: ["hedge", "requote"], memLimit: "32 MB", tier: "T2", wasi: ["clock"] },
-    { id: "MF-03", name: "puf-gate", version: "0.9.7", exports: ["verify"], memLimit: "8 MB", tier: "T2", wasi: [] },
-    { id: "MF-04", name: "lane-router", version: "3.1.0", exports: ["route", "stats"], memLimit: "16 MB", tier: "T1", wasi: ["clock", "random"] },
-    { id: "MF-05", name: "fuel-guard", version: "1.1.0", exports: ["meter", "topup"], memLimit: "4 MB", tier: "T0", wasi: [] },
-  ]);
+  let manifests = $state<Manifest[]>([]);
   let manSrc = $state<Src>("SIM");
   let selMan = $state(0);
   let dlState = $state<"IDLE" | "DONE">("IDLE");
 
   // ── 06/07/08 · syscall catalog + audit + override ──────────────
-  let syscalls = $state<{ name: string; risk: string; params: string; audited: boolean }[]>([
-    { name: "clock_read", risk: "LOW", params: "none", audited: true },
-    { name: "entropy_draw", risk: "MEDIUM", params: "len:u32", audited: true },
-    { name: "fuel_meter", risk: "LOW", params: "none", audited: true },
-    { name: "log_write", risk: "LOW", params: "ptr,len", audited: true },
-    { name: "socket_open", risk: "CRITICAL", params: "addr,port", audited: true },
-    { name: "fs_read", risk: "HIGH", params: "path,ptr", audited: true },
-    { name: "env_get", risk: "HIGH", params: "key,ptr", audited: true },
-  ]);
-  let auditTrace = $state<{ seq: number; call: string; dur: number; result: string; anomaly: boolean }[]>([
-    { seq: 1, call: "clock_read", dur: 0.2, result: "ok", anomaly: false },
-    { seq: 2, call: "entropy_draw", dur: 1.8, result: "ok", anomaly: false },
-    { seq: 3, call: "fuel_meter", dur: 0.1, result: "ok", anomaly: false },
-    { seq: 4, call: "entropy_draw", dur: 44.2, result: "ok", anomaly: true },
-    { seq: 5, call: "log_write", dur: 0.6, result: "ok", anomaly: false },
-  ]);
+  let syscalls = $state<{ name: string; risk: string; params: string; audited: boolean }[]>([]);
+  let auditTrace = $state<{ seq: number; call: string; dur: number; result: string; anomaly: boolean }[]>([]);
   let overrideState = $state<"IDLE" | "GRANTED">("IDLE");
   function grantOverride() {
     overrideState = "GRANTED";
@@ -106,13 +86,7 @@
   let topupMsg = $state("");
 
   // ── 11 · memory stats ──────────────────────────────────────────
-  let memStats = $state<{ pages: number; peak: number; growth: number; gc: number }[]>([
-    { pages: 212, peak: 388, growth: 1.2, gc: 4 },
-    { pages: 44, peak: 61, growth: 0.4, gc: 1 },
-    { pages: 130, peak: 402, growth: 2.1, gc: 7 },
-    { pages: 8, peak: 12, growth: 0.1, gc: 0 },
-    { pages: 96, peak: 148, growth: 0.8, gc: 2 },
-  ]);
+  let memStats = $state<{ pages: number; peak: number; growth: number; gc: number }[]>([]);
 
   // ── 12 · attestation ───────────────────────────────────────────
   let attestState = $state<"IDLE" | "ATTESTING" | "DONE">("IDLE");
@@ -179,17 +153,8 @@
   }
 
   // ── 20/21/22 · audit events + benchmark + engine stats ─────────
-  let genAudit = $state<{ ev: string; ts: string; sbx: string }[]>([
-    { ev: "spawn SBX-4A2", ts: "T+00:04:12", sbx: "SBX-4A2" },
-    { ev: "fuel topup +50k", ts: "T+00:22:41", sbx: "SBX-09E" },
-    { ev: "crash SBX-331 · OOM", ts: "T+01:02:09", sbx: "SBX-331" },
-    { ev: "policy compile TPL-PAYMENT", ts: "T+01:44:33", sbx: "—" },
-    { ev: "pause SBX-B11", ts: "T+02:10:18", sbx: "SBX-B11" },
-  ]);
-  let bench = $state<{ name: string; val: string; unit: string }[]>([
-    { name: "instantiation p50", val: "2.1", unit: "ms" }, { name: "instantiation p99", val: "4.8", unit: "ms" },
-    { name: "call overhead", val: "0.4", unit: "µs" }, { name: "fuel metering accuracy", val: "99.2", unit: "%" },
-  ]);
+  let genAudit = $state<{ ev: string; ts: string; sbx: string }[]>([]);
+  let bench = $state<{ name: string; val: string; unit: string }[]>([]);
   let benchSrc = $state<Src>("SIM");
 
   // ── wiring + live ──────────────────────────────────────────────
@@ -314,7 +279,9 @@
                 <span class="mr-name mono">{m.name} <i>v{m.version}</i></span>
                 <span class="mr-meta mono">{m.tier} · {m.memLimit}</span>
               </button>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO MANIFESTS SERVED</div>
+    {/each}
           </div>
           <div class="man-detail">
             <div class="md-head mono">{manifests[selMan].name} · exports</div>
@@ -337,7 +304,9 @@
                 <span class="sc-params mono">{sc.params}</span>
                 <span class="sc-aud mono">{sc.audited ? "AUDIT" : "—"}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO SYSCALLS SERVED</div>
+    {/each}
             <button class="gen-btn mono override-btn" onclick={grantOverride} disabled={overrideState === "GRANTED"}>{overrideState === "GRANTED" ? "OVERRIDE GRANTED (T+60s)" : "GRANT socket_open OVERRIDE"}</button>
           </div>
           <div class="sc-trace">
@@ -349,7 +318,9 @@
                 <span class="st-dur mono">{t.dur}ms</span>
                 <span class="st-res mono">{t.anomaly ? "▲ SLOW" : t.result}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO AUDIT TRACE SERVED</div>
+    {/each}
           </div>
         </div>
       </section>
@@ -414,7 +385,9 @@
               <div class="mem-track"><div class="mem-fill" style="width:{(m.pages / m.peak) * 100}%"></div></div>
               <span class="mem-val mono">{m.pages}/{m.peak}p · +{m.growth}%/m · gc {m.gc}</span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO MEM STATS SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -449,7 +422,9 @@
         <div class="ga-list">
           {#each genAudit as a (a.ev)}
             <div class="ga-row"><span class="ga-ev">{a.ev}</span><span class="ga-meta mono">{a.sbx} · {a.ts}</span></div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO GEN AUDIT SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -459,7 +434,9 @@
         <div class="gb-grid mono">
           {#each bench as b (b.name)}
             <div class="gb-cell"><span class="gb-val">{b.val}<i>{b.unit}</i></span><span class="gb-name">{b.name}</span></div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO BENCH SERVED</div>
+    {/each}
         </div>
       </section>
     </div>
@@ -646,4 +623,9 @@
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

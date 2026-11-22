@@ -45,13 +45,7 @@
 
   // ── 01 · passport registry ─────────────────────────────────────
   interface Passport { did: string; name: string; status: "ACTIVE" | "SUSPENDED" | "REVOKED"; certs: number; rep: number; caps: string[]; created: string; public_key_jwk?: { kty: string; alg: string; pub: string } | null }
-  let passports = $state<Passport[]>([
-    { did: "did:harmos:agent:7f3a", name: "atlas-router", status: "ACTIVE", certs: 4, rep: 97, caps: ["route", "settle", "attest"], created: "2026-03-11" },
-    { did: "did:harmos:agent:b21c", name: "sentry-watch", status: "ACTIVE", certs: 3, rep: 91, caps: ["monitor", "alert"], created: "2026-04-02" },
-    { did: "did:harmos:agent:9d04", name: "forge-builder", status: "ACTIVE", certs: 2, rep: 88, caps: ["build", "deploy"], created: "2026-05-19" },
-    { did: "did:harmos:agent:4e77", name: "oracle-feed", status: "SUSPENDED", certs: 1, rep: 54, caps: ["feed"], created: "2026-02-28" },
-    { did: "did:harmos:agent:c8f2", name: "relay-hop", status: "ACTIVE", certs: 5, rep: 99, caps: ["route", "relay", "cache"], created: "2025-12-07" },
-  ]);
+  let passports = $state<Passport[]>([]);
   let selPass = $state(0);
   let passSrc = $state<Src>("SIM");
   let regName = $state("ledger-clerk");
@@ -59,12 +53,7 @@
 
   // ── 04 · channels ──────────────────────────────────────────────
   interface Channel { id: string; a: string; b: string; balA: number; balB: number; state: "OPEN" | "CLOSED" | "DISPUTED"; htlcs: { id: string; amount: number; expiry: number }[] }
-  let channels = $state<Channel[]>([
-    { id: "CH-118", a: "atlas-router", b: "relay-hop", balA: 820, balB: 640, state: "OPEN", htlcs: [{ id: "HT-31", amount: 40, expiry: 312 }, { id: "HT-34", amount: 12, expiry: 91 }] },
-    { id: "CH-122", a: "sentry-watch", b: "forge-builder", balA: 210, balB: 305, state: "OPEN", htlcs: [{ id: "HT-38", amount: 25, expiry: 204 }] },
-    { id: "CH-131", a: "atlas-router", b: "forge-builder", balA: 0, balB: 150, state: "CLOSED", htlcs: [] },
-    { id: "CH-140", a: "relay-hop", b: "oracle-feed", balA: 480, balB: 90, state: "DISPUTED", htlcs: [{ id: "HT-41", amount: 60, expiry: 0 }] },
-  ]);
+  let channels = $state<Channel[]>([]);
   let selChan = $state(0);
   let chanSrc = $state<Src>("SIM");
   let openParty = $state("ledger-clerk");
@@ -74,11 +63,7 @@
 
   // ── 10 · SLA ───────────────────────────────────────────────────
   interface Sla { id: string; parties: string; status: "HONORED" | "PENDING" | "BREACHED"; uptime: number; penalty: number }
-  let slas = $state<Sla[]>([
-    { id: "SLA-09", parties: "atlas-router ⇄ relay-hop", status: "HONORED", uptime: 99.98, penalty: 0 },
-    { id: "SLA-12", parties: "sentry-watch ⇄ forge-builder", status: "PENDING", uptime: 97.10, penalty: 120 },
-    { id: "SLA-15", parties: "oracle-feed ⇄ atlas-router", status: "BREACHED", uptime: 91.40, penalty: 480 },
-  ]);
+  let slas = $state<Sla[]>([]);
   let slaSrc = $state<Src>("SIM");
   let slaScript = $state<string[]>([]);
   let slaState = $state<"IDLE" | "NEGOTIATING" | "SEALED">("IDLE");
@@ -116,11 +101,7 @@
   interface Order { price: number; qty: number; owner: string }
   let bids = $state<Order[]>([]);
   let asks = $state<Order[]>([]);
-  let trades = $state<{ id: string; price: number; qty: number; buyer: string; seller: string; ts: string }[]>([
-    { id: "T-981", price: 42.5, qty: 4, buyer: "atlas-router", seller: "oracle-feed", ts: "14:02:11" },
-    { id: "T-980", price: 42.5, qty: 9, buyer: "sentry-watch", seller: "relay-hop", ts: "14:01:47" },
-    { id: "T-979", price: 42.1, qty: 2, buyer: "forge-builder", seller: "oracle-feed", ts: "13:58:03" },
-  ]);
+  let trades = $state<{ id: string; price: number; qty: number; buyer: string; seller: string; ts: string }[]>([]);
   let exchSrc = $state<Src>("SIM");
   let ordSide = $state<"BID" | "ASK">("BID");
   let ordPrice = $state(41.5);
@@ -251,24 +232,13 @@
 
   // ── 18 · certifications ────────────────────────────────────────
   interface Cert { id: string; agent: string; tier: "T1" | "T2" | "T3"; scope: string; expiry: string; revoked: boolean }
-  let certs = $state<Cert[]>([
-    { id: "CRT-201", agent: "relay-hop", tier: "T1", scope: "settlement-finality", expiry: "2027-01-04", revoked: false },
-    { id: "CRT-198", agent: "atlas-router", tier: "T2", scope: "routing-integrity", expiry: "2026-12-19", revoked: false },
-    { id: "CRT-185", agent: "forge-builder", tier: "T3", scope: "build-reproducibility", expiry: "2026-09-30", revoked: true },
-    { id: "CRT-214", agent: "sentry-watch", tier: "T2", scope: "monitor-accuracy", expiry: "2027-03-22", revoked: false },
-  ]);
+  let certs = $state<Cert[]>([]);
   let certSrc = $state<Src>("SIM");
   let certOut = $state("");
 
   // ── 21 · telemetry ─────────────────────────────────────────────
   interface AgentT { name: string; lastSeen: number; cpu: number; mem: number; tasks: number; region: string }
-  let agents = $state<AgentT[]>([
-    { name: "atlas-router", lastSeen: 3, cpu: 42, mem: 61, tasks: 7, region: "EU" },
-    { name: "relay-hop", lastSeen: 1, cpu: 67, mem: 48, tasks: 12, region: "APAC" },
-    { name: "sentry-watch", lastSeen: 8, cpu: 21, mem: 33, tasks: 3, region: "US" },
-    { name: "forge-builder", lastSeen: 14, cpu: 88, mem: 79, tasks: 4, region: "EU" },
-    { name: "oracle-feed", lastSeen: 41, cpu: 12, mem: 25, tasks: 1, region: "US" },
-  ]);
+  let agents = $state<AgentT[]>([]);
   let teleSrc = $state<Src>("SIM");
   let hbOut = $state("");
 
@@ -404,7 +374,9 @@
                 <span class="pr-rep mono">{p.rep}</span>
                 <span class="pr-status mono" class:st-active={p.status === "ACTIVE"} class:st-susp={p.status === "SUSPENDED"} class:st-rev={p.status === "REVOKED"}>{p.status}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO PASSPORTS SERVED</div>
+    {/each}
             <div class="reg-row">
               <input class="mach-field mono" bind:value={regName} placeholder="agent name" />
               <input class="mach-field mono" bind:value={regEntity} placeholder="operator entity" />
@@ -448,7 +420,9 @@
                 <span class="cr-bal mono">{c.balA + c.balB}</span>
                 <span class="cr-state mono" class:st-open={c.state === "OPEN"} class:st-closed={c.state === "CLOSED"} class:st-disp={c.state === "DISPUTED"}>{c.state}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO CHANNELS SERVED</div>
+    {/each}
             <div class="reg-row">
               <input class="mach-field mono" bind:value={openParty} placeholder="counterparty" />
               <input class="mach-field mono num" type="number" bind:value={openDeposit} min="1" />
@@ -569,7 +543,9 @@
               <span class="tl-tasks mono">{a.tasks} tasks</span>
               <span class="tl-seen mono" class:stale={a.lastSeen > 30}>{a.lastSeen}s ago</span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO AGENTS SERVED</div>
+    {/each}
         </div>
       </section>
     </div>
@@ -619,7 +595,9 @@
               <span class="ct-scope mono">{c.scope}</span>
               <button class="ob-x mono" onclick={() => { c.revoked = !c.revoked; }} title="revoke">{c.revoked ? "↺" : "✕"}</button>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO CERTS SERVED</div>
+    {/each}
         </div>
         <div class="reg-row">
           <input class="mach-field mono" bind:value={certOut} placeholder="agent to certify" />

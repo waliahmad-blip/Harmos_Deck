@@ -110,12 +110,7 @@
 
   // ── Violations feed ───────────────────────────────────────────────
   interface Violation { id: number; rule: string; agent: string; ts: string; severity: Sev; detail: string }
-  let violations = $state<Violation[]>([
-    { id: 1042, rule: "INV-05", agent: "Steward", ts: "T+00:38:02", severity: "MEDIUM", detail: "Fuel-topup 12u over delegated envelope (250u)" },
-    { id: 1041, rule: "INV-03", agent: "Worker", ts: "T+01:12:44", severity: "HIGH", detail: "Collateral ratio touched 1.51× during lane burst" },
-    { id: 1038, rule: "INV-04", agent: "Arbiter", ts: "T+02:05:17", severity: "LOW", detail: "Veto acknowledgment lagged 1.4 rounds (target ≤1)" },
-    { id: 1035, rule: "INV-02", agent: "Chronicler", ts: "T+05:41:30", severity: "CRITICAL", detail: "Receipt batch 0x7A3E sealed with stale key epoch" },
-  ]);
+  let violations = $state<Violation[]>([]);
   let violSrc = $state<Src>("SIM");
 
   // ── Chamber debate ────────────────────────────────────────────────
@@ -168,11 +163,7 @@
 
   // ── Escrow holds ──────────────────────────────────────────────────
   interface Escrow { id: string; amount: string; a: string; b: string; condition: string; deadline: number }
-  let escrows = $state<Escrow[]>([
-    { id: "ESC-7712", amount: "42,500", a: "STAMP-DUB", b: "STAMP-SG", condition: "PUF match ≥ 0.94 both ends", deadline: Date.now() + 1000 * 60 * 47 },
-    { id: "ESC-7709", amount: "128,000", a: "MACH-7F2", b: "MACH-B11", condition: "SLA-33 uptime 99.95% 30d", deadline: Date.now() + 1000 * 60 * 60 * 12 },
-    { id: "ESC-7701", amount: "8,940", a: "GENESIS-SBX4", b: "ORACLE-RTE", condition: "Drift scan clean × 3 runs", deadline: Date.now() + 1000 * 60 * 8 },
-  ]);
+  let escrows = $state<Escrow[]>([]);
   let escrowSrc = $state<Src>("SIM");
   let now = $state(Date.now());
   function fmtCountdown(ms: number): string {
@@ -198,12 +189,7 @@
 
   // ── Benchmarks ────────────────────────────────────────────────────
   interface Bench { name: string; expected: string; actual: string; state: "IDLE" | "RUNNING" | "PASS" | "FAIL" }
-  let benches = $state<Bench[]>([
-    { name: "Byzantine ward isolation", expected: "quorum held ≤ 1.2s", actual: "—", state: "IDLE" },
-    { name: "Concurrent veto storm (8×)", expected: "0 unhandled vetoes", actual: "—", state: "IDLE" },
-    { name: "Merkle anchor under load", expected: "anchor ≤ 61ms p99", actual: "—", state: "IDLE" },
-    { name: "Stale-epoch key rejection", expected: "100% rejected", actual: "—", state: "IDLE" },
-  ]);
+  let benches = $state<Bench[]>([]);
   let benchRunning = $state(false);
   const BENCH_RESULTS = ["quorum held 0.94s", "0 unhandled vetoes", "anchor 44ms p99", "100% rejected"];
   function runBenches() {
@@ -656,7 +642,9 @@
                 <div class="viol-detail">{v.detail} — <b>{v.agent}</b></div>
               </div>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO VIOLATIONS SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -671,7 +659,9 @@
               <div class="ec-cond">{e.condition}</div>
               <div class="ec-count mono" class:urgent={e.deadline - now < 600000}>release in {fmtCountdown(e.deadline - now)}</div>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO ESCROWS SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -689,7 +679,9 @@
                 <span class="b-meta mono">expect {b.expected} · got {b.actual}</span>
               </div>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO BENCHES SERVED</div>
+    {/each}
         </div>
       </section>
 
@@ -1032,4 +1024,9 @@
   .sig-verdict.unverified { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
