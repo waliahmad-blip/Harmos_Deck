@@ -90,13 +90,13 @@ async def get_current_tenant(
     if key_ctx is not None:
         return key_ctx
 
-    # Unauthenticated → free tier
-    return {
-        "tenant_id": "anonymous",
-        "role": "Operator Tier",
-        "plan": "free",
-        "auth_method": "none",
-    }
+    # No credentials: refuse. Anonymous access is not a tenant, and it must
+    # never carry a role. Default-deny applies to every non-public route.
+    raise HTTPException(
+        status_code=401,
+        detail="authentication required",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
 
 
 def require_role(required_permission: str):
