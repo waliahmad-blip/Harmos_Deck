@@ -112,3 +112,39 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t harmos-backend:ci .
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: harmos
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: harmos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U harmos -d harmos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      SECRET_KEY: ci-only-not-a-secret
+      HARMOS_TEST_PG_URL: postgresql+psycopg://harmos:ci-only-not-a-secret@localhost:5432/harmos_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install uv==0.12.23
+      - run: uv sync --frozen --no-dev
+      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
+      - name: Migrate the test database from base (the chain must run clean on Postgres)
+        env:
+          HARMOS_DB_URL: postgresql+psycopg://harmos:ci-only-not-a-secret@localhost:5432/harmos_test?sslmode=disable
+          HARMOS_ALLOW_LIVE_DB: "1"
+          HARMOS_LIVE_DB_CONFIRM: harmos_test
+          HARMOS_ALLOW_DESTRUCTIVE: "1"
+        run: .venv/bin/python -m alembic upgrade head
+      - name: Postgres proofs (gating)
+        run: .venv/bin/python -m pytest tests/test_stage8_widening.py tests/test_stage7_custody.py -q
