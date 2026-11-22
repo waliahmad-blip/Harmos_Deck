@@ -22,7 +22,7 @@
   //   GET  /v1/sentinel/staking/pool              → pool health
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
-  import { gateway } from "../lib/api";
+  import { gateway, api } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
@@ -218,6 +218,20 @@
   let dmsThreshold = $state<number | null>(null);
   let dmsPulseSeen = $state(false);
   let dmsBusy = $state(false);
+  // Dead-man controls require containment_override. Hidden when the signed-in
+  // role lacks it; a 403 while visible is reported, never swallowed.
+  let canContain = $state(false);
+  let permsChecked = $state(false);
+  let dmsTimeout = $state("60");
+  let dmsAuthorizedBy = $state("");
+  let dmsToken = $state("");      // sent once; never stored, logged or prefilled
+  let dmsCfgBusy = $state(false);
+  let dmsCfgMsg = $state("");
+  let dmsCfgTone = $state<"ok" | "err" | "warn">("ok");
+  const dmsTimeoutValid = $derived.by(() => {
+    const n = Number(dmsTimeout);
+    return Number.isFinite(n) && n >= 10 && n <= 3600;
+  });
   let armedTrustee = $state(-1);
   let selectedQ = $state<string | null>(null);
   let qFilter = $state<"all" | QuarantineEntry["kind"]>("all");
@@ -331,6 +345,43 @@
   async function readDms(): Promise<void> {
     const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
     applyDms((d.dead_mans_switch ?? d) as Record<string, unknown>);
+  }
+
+  async function loadPermissions(): Promise<void> {
+    try {
+      const p = (await api.request<Record<string, unknown>>("/v1/auth/permissions")) as Record<string, unknown>;
+      const list = (p.effective_permissions ?? []) as unknown[];
+      canContain = Array.isArray(list) && list.includes("containment_override");
+    } catch { canContain = false; }
+    finally { permsChecked = true; }
+  }
+
+  onMount(() => { void loadPermissions(); });
+
+  async function configureDms(): Promise<void> {
+    if (!dmsTimeoutValid || dmsCfgBusy || !dmsToken || !dmsAuthorizedBy.trim()) return;
+    dmsCfgBusy = true; dmsCfgMsg = "";
+    const token = dmsToken;
+    dmsToken = "";
+    try {
+      await gateway.sentinel.deadMansSwitchConfigure({
+        timeout_seconds: Number(dmsTimeout),
+        authorized_by: dmsAuthorizedBy.trim(),
+        authorization_token: token,
+      });
+      dmsCfgTone = "ok"; dmsCfgMsg = "configuration accepted";
+      await readDms();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (/403/.test(msg)) {
+        dmsCfgTone = "err";
+        dmsCfgMsg = canContain ? "invalid authorization token" : "Requires containment officer permission";
+      } else if (/503/.test(msg)) {
+        dmsCfgTone = "warn"; dmsCfgMsg = "reconfiguration disabled: secret not set";
+      } else if (/422/.test(msg)) {
+        dmsCfgTone = "err"; dmsCfgMsg = "timeout must be between 10 and 3600 seconds";
+      } else { dmsCfgTone = "err"; dmsCfgMsg = msg; }
+    } finally { dmsCfgBusy = false; }
   }
 
   function dmsRefusal(e: unknown, what: string): void {
@@ -491,7 +542,9 @@
     </div>
     <div class="sn-cmdbar">
       <button class="sn-btn mono" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
-      <button class="sn-btn mono" style="--bc:{ACCENT}" disabled={dmsBusy} onclick={armSwitch} type="button">{dmsBusy ? "RE-ARMING…" : "⚠ RE-ARM SWITCH"}</button>
+      {#if permsChecked && canContain}
+        <button class="sn-btn mono" style="--bc:{ACCENT}" disabled={dmsBusy} onclick={armSwitch} type="button">{dmsBusy ? "RE-ARMING…" : "⚠ RE-ARM SWITCH"}</button>
+      {/if}
       <button class="sn-btn mono" style="--bc:#f59e0b" class:sn-running={drillRunning} onclick={runDrill} type="button">⚡ FIRE DRILL</button>
       <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
@@ -585,7 +638,9 @@
               <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.7" font-weight="700" letter-spacing="0.05em" font-family="JetBrains Mono">
                 {pulseLabel}</text>
             </svg>
-            <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
+            {#if permsChecked && canContain}
+              <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
+            {/if}
           </div>
           <div class="sn-dms-side">
             <div class="sn-dms-readout mono">
@@ -618,6 +673,34 @@
             </div>
           </div>
         </div>
+        {#if permsChecked && canContain}
+          <div class="sn-dms-cfg">
+            <div class="sn-dms-cfg-head mono">CONFIGURE · CONTAINMENT OFFICER</div>
+            <div class="sn-dms-cfg-row">
+              <label class="sn-dim mono" for="dms-timeout">TIMEOUT 10–3600s</label>
+              <input id="dms-timeout" class="sn-input mono" type="number" min="10" max="3600" step="1"
+                     bind:value={dmsTimeout} aria-label="timeout in seconds" />
+              <label class="sn-dim mono" for="dms-by">AUTHORIZED BY</label>
+              <input id="dms-by" class="sn-input mono" type="text" autocomplete="off"
+                     bind:value={dmsAuthorizedBy} placeholder="operator id" aria-label="authorizing operator identity" />
+              <label class="sn-dim mono" for="dms-token">AUTH TOKEN</label>
+              <input id="dms-token" class="sn-input mono" type="password" autocomplete="off"
+                     bind:value={dmsToken} placeholder="never stored" aria-label="authorization token" />
+              <button class="sn-btn mono" style="--bc:#f59e0b" type="button"
+                      disabled={!dmsTimeoutValid || dmsCfgBusy || !dmsToken || !dmsAuthorizedBy.trim()}
+                      onclick={() => void configureDms()}>{dmsCfgBusy ? "SENDING…" : "CONFIGURE"}</button>
+            </div>
+            {#if !dmsTimeoutValid}
+              <div class="sn-dms-cfg-msg mono" data-tone="err">timeout must be between 10 and 3600 seconds</div>
+            {/if}
+            {#if dmsCfgMsg}
+              <div class="sn-dms-cfg-msg mono" data-tone={dmsCfgTone}>{dmsCfgMsg}</div>
+            {/if}
+            <div class="sn-dms-cfg-note mono sn-dim">A trip is cleared only by re-arm — a pulse never clears it. The token is sent once and never stored, logged or prefilled.</div>
+          </div>
+        {:else if permsChecked}
+          <div class="sn-dms-cfg-note mono sn-dim">Dead-man controls require containment officer permission.</div>
+        {/if}
       </section>
 
       <!-- HEARTBEAT GRID -->
@@ -2204,5 +2287,20 @@
     border-color: rgba(103, 232, 249, 0.34);
     transform: translateX(2px);
   }
+  /* ── dead-man configure (containment officer only) ── */
+  .sn-dms-cfg { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(122,160,210,0.12); display: flex; flex-direction: column; gap: 9px; }
+  .sn-dms-cfg-head { font-size: 8.5px; letter-spacing: 0.2em; color: #f59e0b; }
+  .sn-dms-cfg-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+  .sn-dms-cfg-row label { font-size: 7.5px; letter-spacing: 0.14em; }
+  .sn-input { background: rgba(2,4,6,0.7); border: 1px solid rgba(122,160,210,0.25); border-radius: 5px;
+    color: #e8ecf1; font-size: 10px; padding: 7px 10px; outline: none; min-width: 90px; caret-color: #f59e0b;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+  .sn-input:hover:not(:focus) { border-color: rgba(122,160,210,0.42); }
+  .sn-input:focus { border-color: rgba(245,158,11,0.6); box-shadow: 0 0 0 2px rgba(245,158,11,0.12); }
+  .sn-dms-cfg-msg { font-size: 8.5px; letter-spacing: 0.08em; padding: 7px 10px; border-radius: 5px; border: 1px solid; }
+  .sn-dms-cfg-msg[data-tone="ok"] { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.07); }
+  .sn-dms-cfg-msg[data-tone="warn"] { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
+  .sn-dms-cfg-msg[data-tone="err"] { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.07); }
+  .sn-dms-cfg-note { font-size: 7.5px; line-height: 1.6; margin-top: 2px; }
 </style>
 

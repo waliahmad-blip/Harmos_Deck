@@ -392,7 +392,7 @@
     const row = withdrawals.find((x) => x.withdrawal_id === id);
     try {
       const res = (await gateway.custodian.cancelWithdrawal(id)) as Any;
-      const released = Number(res?.released_amount ?? res?.released ?? row?.amount ?? 0);
+      const released = Number(res?.amount ?? row?.amount ?? 0);
       cosignLog = released > 0
         ? `reservation released — ${released.toFixed(2)} returned to available`
         : "withdrawal cancelled";

@@ -10,7 +10,7 @@
   interface Signer {
     key_id: string; key_class: string; realm: string; sequence: number;
     valid_from: string; valid_until: string; status: string;
-    public_key_hex: string; signature_hex: string;
+    public_key_hex: string; signature_hex: string; body_json: string;
   }
 
   let rows = $state<Signer[]>([]);
@@ -54,7 +54,8 @@
           valid_until: s(o.valid_until ?? o.not_after ?? o.expires_at),
           status: s(o.status),
           public_key_hex: String(o.public_key_hex ?? o.public_key ?? ""),
-          signature_hex: String(o.signature_hex ?? o.signature ?? ""),
+          signature_hex: String(o.delegation_signature_hex ?? o.signature_hex ?? o.signature ?? ""),
+          body_json: String(o.delegation_body_json ?? o.body_json ?? ""),
         };
       });
       retryAt = 0;
@@ -122,6 +123,7 @@
           <div class="db-kv"><span>VALID</span><b>{r.valid_from} → {r.valid_until}</b></div>
           <div class="db-kv"><span>PUBKEY</span><b class="db-hash" title={r.public_key_hex}>{tail(r.public_key_hex)}</b></div>
           <div class="db-kv"><span>SIGNATURE</span><b class="db-hash" title={r.signature_hex}>{tail(r.signature_hex)}</b></div>
+          <div class="db-kv"><span>SIGNED BODY</span><b class="db-body" title={r.body_json}>{r.body_json ? tail(r.body_json) : "—"}</b></div>
           <div class="db-unverified">signature present · not verified here</div>
         </li>
       {/each}
@@ -160,6 +162,7 @@
   .db-kv span { color: rgba(122,160,210,0.55); font-size: 7.5px; letter-spacing: 0.16em; }
   .db-kv b { color: #c4d0de; font-weight: 600; text-align: right; word-break: break-all; }
   .db-hash { color: #67e8f9 !important; font-variant-numeric: tabular-nums; cursor: help; }
+  .db-body { color: #9fb3c8 !important; font-size: 9px; cursor: help; }
   .db-unverified { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: 0.12em; color: #fbbf24; }
   @media (max-width: 560px) { .db-panel { padding: 13px; } .db-kv { flex-direction: column; gap: 2px; } .db-kv b { text-align: left; } }
 </style>
