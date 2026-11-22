@@ -111,12 +111,8 @@
 
   // ── 13 · exchange ──────────────────────────────────────────────
   interface Order { price: number; qty: number; owner: string }
-  let bids = $state<Order[]>([
-    { price: 41.2, qty: 12, owner: "relay-hop" }, { price: 41.0, qty: 30, owner: "atlas-router" }, { price: 40.6, qty: 8, owner: "forge-builder" }, { price: 40.1, qty: 22, owner: "sentry-watch" },
-  ]);
-  let asks = $state<Order[]>([
-    { price: 42.8, qty: 15, owner: "oracle-feed" }, { price: 43.4, qty: 10, owner: "relay-hop" }, { price: 44.0, qty: 26, owner: "forge-builder" }, { price: 44.9, qty: 6, owner: "atlas-router" },
-  ]);
+  let bids = $state<Order[]>([]);
+  let asks = $state<Order[]>([]);
   let trades = $state<{ id: string; price: number; qty: number; buyer: string; seller: string; ts: string }[]>([
     { id: "T-981", price: 42.5, qty: 4, buyer: "atlas-router", seller: "oracle-feed", ts: "14:02:11" },
     { id: "T-980", price: 42.5, qty: 9, buyer: "sentry-watch", seller: "relay-hop", ts: "14:01:47" },
@@ -490,12 +486,16 @@
           <div class="ob-book">
             <div class="ob-col">
               <div class="cc-title mono" style="color:{G}">BIDS</div>
-              {#each bids as o, i (o.price + "-" + o.qty + i)}<div class="ob-row bid"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (bids = bids.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
+              {#each bids as o, i (o.price + "-" + o.qty + i)}<div class="ob-row bid"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (bids = bids.filter((x) => x !== o))} title="cancel">✕</button></div>{:else}
+      <div class="hx-empty mono">NO BIDS SERVED</div>
+    {/each}
             </div>
             <div class="ob-mid mono"><div>SPREAD <b>{spread}</b></div><div>MID <b>{mid}</b></div></div>
             <div class="ob-col">
               <div class="cc-title mono" style="color:{R}">ASKS</div>
-              {#each asks as o, i (o.price + "-" + o.qty + i)}<div class="ob-row ask"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (asks = asks.filter((x) => x !== o))} title="cancel">✕</button></div>{/each}
+              {#each asks as o, i (o.price + "-" + o.qty + i)}<div class="ob-row ask"><span class="mono">{num(o.price).toFixed(1)}</span><span class="mono">{o.qty}</span><button class="ob-x mono" onclick={() => (asks = asks.filter((x) => x !== o))} title="cancel">✕</button></div>{:else}
+      <div class="hx-empty mono">NO ASKS SERVED</div>
+    {/each}
             </div>
           </div>
           <div class="ob-side">
@@ -588,7 +588,9 @@
               <span class="sl-status mono" class:st-open={s.status === "HONORED"} class:st-pend={s.status === "PENDING"} class:st-disp={s.status === "BREACHED"}>{s.status}</span>
               <button class="mach-btn mini mono" onclick={() => breachRun(s.id)}>BREACH</button>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO SLAS SERVED</div>
+    {/each}
         </div>
         {#if breachOut}
           <div class="breach-out">
@@ -879,4 +881,9 @@
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 16px 10px; font-size: 8.5px; letter-spacing: 0.18em; text-align: center;
+    color: rgba(122,160,210,0.55); border: 1px dashed rgba(122,160,210,0.22); border-radius: 7px;
+    background: repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

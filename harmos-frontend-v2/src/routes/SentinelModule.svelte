@@ -123,78 +123,31 @@
 
   // ── Seed breakers ────────────────────────────────────────────────────
   function seedBreakers(): Breaker[] {
-    const defs: Array<[string, number, number, number]> = [
-      ["conclave", 4, 40, 1180], ["synod", 7, 55, 860], ["oracle", 12, 60, 2140],
-      ["fleet", 2, 45, 3320], ["citadel", 1, 30, 640], ["conduit", 9, 50, 1490],
-      ["stamp", 3, 35, 720], ["genesis", 5, 40, 980],
-    ];
-    return defs.map(([subsystem, failRate, threshold, volume], i) => ({
-      id: `BRK-${String(i + 1).padStart(2, "0")}`,
-      subsystem,
-      state: i === 2 ? "half-open" : "closed",
-      failRate,
-      threshold,
-      volume,
-      spark: Array.from({ length: 16 }, () => Math.max(0, failRate + Math.round(Math.random() * 14 - 7))),
-      lastTrip: i === 2 ? "T-00:41" : null,
-      autoRetry: i !== 5,
-    }));
+    return [];   // no fabricated records
   }
 
   function seedTrustees(): Trustee[] {
-    return [
-      { id: "TR-01", name: "OPERATOR PRIMARY", channel: "signal", delayMin: 0, notified: false },
-      { id: "TR-02", name: "OPERATOR SECOND", channel: "matrix", delayMin: 30, notified: false },
-      { id: "TR-03", name: "COLD STORAGE CUSTODIAN", channel: "email", delayMin: 240, notified: false },
-    ];
+    return [];   // no fabricated records
   }
 
   function seedQuarantine(): QuarantineEntry[] {
-    return [
-      { id: "Q-201", kind: "agent", name: "AG-07 · index", reason: "heartbeat spoof signature", since: "T-02:14", risk: "high", autoRelease: null },
-      { id: "Q-202", kind: "certificate", name: "CRT-176 · ledger-clerk", reason: "key compromise — revoked", since: "T-05:40", risk: "critical", autoRelease: null },
-      { id: "Q-203", kind: "payload", name: "wasm blob 9f2a…", reason: "unmatched import syscall", since: "T-00:22", risk: "medium", autoRelease: "T+11:38" },
-      { id: "Q-204", kind: "session", name: "noise session k41", reason: "replay counter regression", since: "T-01:03", risk: "low", autoRelease: "T+06:12" },
-    ];
+    return [];   // no fabricated records
   }
 
   function seedWatchdogs(): Watchdog[] {
-    const now = Date.now();
-    return [
-      { id: "WD-01", name: "CONCLAVE LATENCY", intervalMin: 2, lastPat: now - 40_000, patience: 2, escalateTo: "TR-01", fed: true },
-      { id: "WD-02", name: "MERKLE ANCHOR DRIFT", intervalMin: 5, lastPat: now - 120_000, patience: 2, escalateTo: "TR-01", fed: true },
-      { id: "WD-03", name: "QUORUM PRESENCE", intervalMin: 3, lastPat: now - 210_000, patience: 1, escalateTo: "TR-02", fed: true },
-      { id: "WD-04", name: "ENTROPY FLOOR", intervalMin: 10, lastPat: now - 60_000, patience: 3, escalateTo: "TR-02", fed: true },
-      { id: "WD-05", name: "EGRESS MIRROR", intervalMin: 30, lastPat: now - 900_000, patience: 1, escalateTo: "TR-03", fed: true },
-      { id: "WD-06", name: "STAKE LOCK INTEGRITY", intervalMin: 15, lastPat: now - 300_000, patience: 2, escalateTo: "TR-01", fed: true },
-    ];
+    return [];   // no fabricated records
   }
 
   function seedSlashCerts(): SlashCert[] {
-    return [
-      { id: "SC-31", agent: "AG-07 · index", offense: "attested to a block it never executed", evidence: "trace 4d8e… c2", stake: 4200, status: "jailed", votes: { slash: 2, spare: 1 } },
-      { id: "SC-32", agent: "AG-15 · relay", offense: "double heartbeat from two regions", evidence: "sig mismatch 7b1f…", stake: 1800, status: "pending", votes: { slash: 1, spare: 1 } },
-      { id: "SC-33", agent: "AG-03 · embedding", offense: "consensus equivocation (mild)", evidence: "vote log 91aa…", stake: 2600, status: "pending", votes: { slash: 0, spare: 2 } },
-      { id: "SC-34", agent: "AG-22 · attest", offense: "withheld attestation under load", evidence: "gap window T-03:11", stake: 3100, status: "acquitted", votes: { slash: 0, spare: 3 } },
-    ];
+    return [];   // no fabricated records
   }
 
   function seedAgents(): AgentHB[] {
-    const regions = ["EU-NORTH", "EU-WEST", "US-EAST", "US-WEST", "AP-SOUTH", "AP-EAST"];
-    return Array.from({ length: 12 }, (_, i) => ({
-      id: `AG-${String(i + 1).padStart(2, "0")}`,
-      region: regions[i % 6],
-      latencyMs: 8 + Math.round(Math.random() * 30),
-      misses: i === 6 ? 2 : 0,
-      driftMs: Math.round(Math.random() * 40 - 20),
-    }));
+    return [];   // no fabricated records
   }
 
   function seedAnomalies(): AnomalyRow[] {
-    return ANOMALY_TYPES.map((type) => ({
-      type,
-      cells: SUBSYSTEMS.map(() => (Math.random() < 0.55 ? 0 : Math.random() < 0.6 ? 1 : Math.random() < 0.7 ? 2 : 3)),
-    }));
+    return [];   // no fabricated records
   }
 
   // ── State ────────────────────────────────────────────────────────────
@@ -205,7 +158,7 @@
   let slashCerts = $state<SlashCert[]>(seedSlashCerts());
   let agents = $state<AgentHB[]>(seedAgents());
   let anomalyRows = $state<AnomalyRow[]>(seedAnomalies());
-  let metrics = $state<number[]>(Array.from({ length: 24 }, () => 20 + Math.round(Math.random() * 60)));
+  let metrics = $state<number[]>(Array.from({ length: 24 }, () => 0));
   let dmsLastCheckIn = $state(0);   // unknown until the watchdog reports
   let dmsArmed = $state(false);
   let dmsVerified = $state(false);
@@ -288,7 +241,7 @@
   const dmsRemainingPct = $derived(Math.max(0, Math.min(100, 100 - (dmsElapsedMin / DMS_WINDOW_MIN) * 100)));
   const missedAgents = $derived(agents.filter((a) => a.misses > 0).length);
   const pendingSlash = $derived(slashCerts.filter((c) => c.status === "pending"));
-  const stakedTotal = $derived(slashCerts.reduce((s, c) => s + c.stake, 0) + 14180);
+  const stakedTotal = $derived(slashCerts.reduce((s, c) => s + c.stake, 0));
   const slashedTotal = $derived(slashCerts.filter((c) => c.status === "slashed" || c.status === "jailed")
     .reduce((s, c) => s + c.stake, 0));
   const anomalyHot = $derived(anomalyRows.reduce((n, r) => n + r.cells.filter((c) => c >= 2).length, 0));
@@ -691,7 +644,9 @@
                   <span class="sn-trustee-state mono" style="color:{t.notified ? ACCENT : 'rgba(232,236,241,0.35)'}">
                     {t.notified ? "NOTIFIED" : "STANDBY"}</span>
                 </div>
-              {/each}
+              {:else}
+      <div class="hx-empty mono">NO TRUSTEES SERVED</div>
+    {/each}
             </div>
           </div>
         </div>
@@ -736,7 +691,9 @@
               <span class="sn-hb-lat mono">{a.misses > 0 ? `MISS ×${a.misses}` : `${a.latencyMs}ms`}</span>
               <span class="sn-hb-dot" style="background:{a.misses > 0 ? ACCENT : '#22c55e'}"></span>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO AGENT HEARTBEATS SERVED</div>
+    {/each}
         </div>
         <div class="sn-hb-meta mono sn-dim">drift ±20ms tolerated · 3 consecutive misses → quarantine referral</div>
       </section>
@@ -819,7 +776,9 @@
               <span class="sn-wd-last mono">{sincePat(w)}</span>
               <button class="sn-btn mono sn-btn-sm" style="--bc:{overdue ? '#f59e0b' : '#22c55e'}" onclick={() => petWatchdog(w)} type="button">PET</button>
             </div>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO WATCHDOGS SERVED</div>
+    {/each}
         </div>
       </section>
     </div>
@@ -851,7 +810,9 @@
                   </div>
                 {/if}
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO SLASHING CERTIFICATES SERVED</div>
+    {/each}
           </div>
           <div class="sn-pool">
             <div class="sn-pool-stat">
@@ -2363,5 +2324,10 @@
   @media (prefers-reduced-motion: reduce) {
     .sn-wd-overdue, .sn-wd-ledger[data-tone="seen"] .sn-wd-dot, .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { animation: none; }
   }
+  /* ── honest empty state ── */
+  .hx-empty { display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 16px 10px; font-size: 8.5px; letter-spacing: 0.18em; text-align: center;
+    color: rgba(122,160,210,0.55); border: 1px dashed rgba(122,160,210,0.22); border-radius: 7px;
+    background: repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
 

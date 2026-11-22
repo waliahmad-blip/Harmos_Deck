@@ -94,34 +94,7 @@
 
   // ── Seed fleet ───────────────────────────────────────────────────────
   function seedAgents(): Agent[] {
-    const defs: Array<[string, string, number, number, string]> = [
-      ["AG-01", "inference",  24, 22, "EU-NORTH"],
-      ["AG-02", "inference",  30, 30, "EU-WEST"],
-      ["AG-03", "embedding",  47, 18, "US-EAST"],
-      ["AG-04", "attest",     55, 26, "US-EAST"],
-      ["AG-05", "route",      70, 20, "US-WEST"],
-      ["AG-06", "inference",  78, 32, "US-WEST"],
-      ["AG-07", "index",      60, 44, "AP-SOUTH"],
-      ["AG-08", "relay",      70, 50, "AP-EAST"],
-      ["AG-09", "embedding",  40, 42, "EU-WEST"],
-      ["AG-10", "inference",  26, 48, "EU-NORTH"],
-      ["AG-11", "attest",     50, 58, "AP-SOUTH"],
-      ["AG-12", "route",      33, 60, "EU-NORTH"],
-    ];
-    return defs.map(([id, role, x, y, region], i) => ({
-      id, role, region, x, y,
-      status: i === 5 ? "degraded" : "online",
-      load: 18 + Math.round(Math.random() * 55),
-      tasksDone: 1200 + Math.round(Math.random() * 8800),
-      tasksActive: Math.round(Math.random() * 4),
-      heartbeatMs: 8 + Math.round(Math.random() * 22),
-      attest: i !== 5,
-      version: i === 5 ? "v2.3.0" : "v2.3.1",
-      drain: false,
-      spark: Array.from({ length: 18 }, () => 20 + Math.round(Math.random() * 60)),
-      cb: i === 5 ? "half-open" : "closed",
-      errRate: i === 5 ? 42 : Math.round(Math.random() * 6),
-    }));
+    return [];   // no fabricated records
   }
 
   // ── State ────────────────────────────────────────────────────────────
@@ -468,7 +441,9 @@
                   <title>{a.id} · {a.role} · {a.region} · {a.status}</title>
                 </circle>
               </g>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO AGENTS SERVED</div>
+    {/each}
           </svg>
           <div class="f-map-legend mono">
             {#each (Object.keys(STATUS_COLOR) as AgentStatus[]) as s}
@@ -941,4 +916,9 @@
   }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 16px 10px; font-size: 8.5px; letter-spacing: 0.18em; text-align: center;
+    color: rgba(122,160,210,0.55); border: 1px dashed rgba(122,160,210,0.22); border-radius: 7px;
+    background: repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
