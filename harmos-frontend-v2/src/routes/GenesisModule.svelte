@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -231,6 +232,7 @@
       <span>POST /v1/genesis/sandboxes/spawn</span><span>GET /v1/genesis/sandboxes</span><span>GET /v1/genesis/syscalls/catalog</span><span>POST /v1/genesis/fuel/meter</span>
     </div>
   </header>
+  <SignInGate />
 
   <section class="gen-strip" aria-label="engine stats">
     <div class="m-metric"><span class="mm-label mono">ACTIVE SANDBOXES <i class="src-badge" class:live={engineSrc === "LIVE"}>{engineSrc}</i></span><span class="mm-value" style="color:{A}">{engine.active}</span><span class="mm-sub mono">running now</span></div>

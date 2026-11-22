@@ -36,7 +36,7 @@
   let statusMsg = $state("Awaiting sovereign convergence...");
 
   // ── ACCESS GRANTED portal sequence ──────────────────────────────────
-  let portalText = $state("ACCESS GRANTED");
+  let portalText = $state("");
   let recap = $state<boolean[]>([false, false, false, false]);
   let sealed = $state(false);
   let depart = $state(false);

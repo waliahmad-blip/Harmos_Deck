@@ -58,7 +58,26 @@ export const link = $state({
   latencyMs: 0,
   gatewayUp: false,
   lastProbe: 0,
+  // 401 is a sign-in requirement, never an outage.
+  authState: "unknown" as "unknown" | "signed-out" | "authenticated" | "unreachable",
 });
+
+/** Set when a protected route answers 401. Panels render a sign-in gate
+ *  instead of falling back to SIM or sample data. */
+export const auth = $state({ required: false, lastPath: "" });
+if (typeof window !== "undefined") {
+  window.addEventListener("harmos-auth-ok", () => {
+    auth.required = false; auth.lastPath = "";
+    link.authState = "authenticated";
+  });
+  window.addEventListener("harmos-auth-required", (ev) => {
+    const d = (ev as CustomEvent<{ path?: string }>).detail ?? {};
+    auth.required = true;
+    auth.lastPath = String(d.path ?? "");
+    link.authState = "signed-out";
+  });
+}
+export function clearAuthRequired(): void { auth.required = false; auth.lastPath = ""; }
 
 /** The active strategy-ladder rung. Svelte 5 forbids reassigning
  *  exported $state from a module, so the phase lives behind a `.phase`
@@ -199,6 +218,7 @@ export async function probeGateway(timeoutMs = 8000): Promise<boolean> {
     const ct = res.headers.get("content-type") ?? "";
     const up = res.ok && ct.includes("application/json");
     link.gatewayUp = up;
+    link.authState = !up ? "unreachable" : (link.authState === "signed-out" ? "signed-out" : "unknown");
     recordLatency(Math.max(1, Math.round(performance.now() - t0)));
     setProvenance("gateway", up ? "live" : "mock");
     return up;
@@ -206,6 +226,7 @@ export async function probeGateway(timeoutMs = 8000): Promise<boolean> {
     // Gateway unreachable — NOT an error state for the deck; the strategy
     // ladder simply stands on a lower rung and says so honestly.
     link.gatewayUp = false;
+    link.authState = "unreachable";
     setProvenance("gateway", "mock");
     return false;
   } finally {

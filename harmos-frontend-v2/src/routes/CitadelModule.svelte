@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -302,6 +303,7 @@
       <span>GET /v1/citadel/attestation</span><span>GET /v1/citadel/pcr-registers</span><span>POST /v1/citadel/sign</span><span>GET /v1/citadel/entropy/health</span>
     </div>
   </header>
+  <SignInGate />
 
   <div class="cit-grid">
     <div class="cit-main">

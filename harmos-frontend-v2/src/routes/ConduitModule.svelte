@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { HarmosApiError } from "../lib/apiError.js";
   import { probeGateway } from "../lib/live.svelte";
@@ -132,7 +133,7 @@
     return { id: String(o.id ?? "—"), view: Number(o.view ?? 0), proposer: String(o.proposer ?? "—"),
       votes: Number(o.votes ?? 0), status: st === "COMMITTED" ? "COMMITTED" : "PENDING" };
   }
-  let bftVal = $state(["node-dub", "node-fra", "node-sg", "node-iad", "node-lhr", "node-hnd", "node-gru"]);
+  let bftVal = $state<string[]>([]);
   let proposeState = $state<"IDLE" | "PROPOSING" | "DONE">("IDLE");
   async function bftProposeRun(): Promise<void> {
     if (proposeState !== "IDLE") return;
@@ -238,6 +239,7 @@
       <span>GET /v1/conduit/topology</span><span>POST /v1/conduit/noise/initiate</span><span>POST /v1/conduit/crdt-sync</span><span>POST /v1/conduit/bft/propose</span>
     </div>
   </header>
+  <SignInGate />
 
   <section class="con-strip" aria-label="mesh stats">
     <div class="m-metric"><span class="mm-label mono">PEERS <i class="src-badge" class:live={meshSrc === "LIVE"}>{meshSrc}</i></span><span class="mm-value" style="color:{V}">{mesh.peers}</span><span class="mm-sub mono">in mesh</span></div>
@@ -436,7 +438,9 @@
           </div>
           <div class="bft-val">
             <div class="cc-title mono">VALIDATORS · {bftVal.length}</div>
-            {#each bftVal as v (v)}<span class="val-chip mono">{v.replace("node-", "").slice(0, 12)}</span>{/each}
+            {#each bftVal as v (v)}<span class="val-chip mono">{v.replace("node-", "").slice(0, 12)}</span>{:else}
+      <div class="hx-empty mono">NO VALIDATORS SERVED</div>
+    {/each}
           </div>
         </div>
       </section>
@@ -635,4 +639,9 @@
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import DidKey from "../components/DidKey.svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // MACHINA — AGENT ECONOMY & EXCHANGE · DEEP CONSOLE
   // 22 spec'd sections, endpoints wired 1:1 to gateway.machina.*
@@ -94,19 +95,21 @@
       slaState = "SEALED";
     } catch (e) { slaState = "IDLE"; actionError = e instanceof Error ? `SLA — ${e.message}` : "SLA unavailable"; }
   }
-  function breachRun(id: string) {
+  async function breachRun(id: string): Promise<void> {
     breachOut = null;
-    t2.push(setTimeout(() => {
-      const s = slas.find((x) => x.id === id);
-      breachOut = {
-        rows: [
-          { term: "uptime", actual: s?.uptime ?? 0, required: 99.5, pass: (s?.uptime ?? 0) >= 99.5 },
-          { term: "p95 latency", actual: 212, required: 300, pass: true },
-          { term: "error rate", actual: 0.4, required: 1.0, pass: true },
-        ],
-        penalty: s?.penalty ?? 0,
-      };
-    }, 800));
+    try {
+      const d = (await gateway.machina.slaVerifyBreach({ id })) as Record<string, unknown>;
+      const rows = d.rows ?? d.terms ?? d.checks;
+      if (Array.isArray(rows)) {
+        breachOut = {
+          rows: rows.map((r) => {
+            const o = r as Record<string, unknown>;
+            return { term: String(o.term ?? "—"), actual: Number(o.actual ?? 0), required: Number(o.required ?? 0), pass: o.pass === true };
+          }),
+          penalty: Number(d.penalty ?? 0),
+        };
+      } else { actionError = "breach evaluation returned no terms"; }
+    } catch (e) { actionError = e instanceof Error ? `BREACH — ${e.message}` : "BREACH unavailable"; }
   }
 
   // ── 13 · exchange ──────────────────────────────────────────────
@@ -325,6 +328,7 @@
       <span>GET /v1/machina/passports</span><span>POST /v1/machina/channels/open</span><span>GET /v1/machina/exchange/orderbook</span><span>POST /v1/machina/sla/negotiate</span>
     </div>
   </header>
+  <SignInGate />
 
   <section class="mach-strip" aria-label="network stats">
     <div class="m-metric"><span class="mm-label mono">TOTAL AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" style="color:{A}">{net.agents.toLocaleString()}</span><span class="mm-sub mono">with passports</span></div>

@@ -6,6 +6,7 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
@@ -46,21 +47,8 @@
     id: string; ts: string; sig: "VERIFIED" | "PENDING"; merkle: boolean; rounds: number; summary: string;
     path: { agent: string; stance: Vote; line: string }[];
   }
-  const TRANSCRIPT_LINES = [
-    { agent: "Worker", stance: "FOR" as Vote, line: "Proposal extends escrow solvency margin without touching settlement latency." },
-    { agent: "Red Team", stance: "AGAINST" as Vote, line: "Collateral spike invites griefing: attacker locks capital to freeze lanes." },
-    { agent: "Compliance", stance: "FOR" as Vote, line: "Invariant INV-03 (collateral floor) remains satisfied under all branches." },
-    { agent: "Reality", stance: "FOR" as Vote, line: "Ground-truth replay of 30-day lanes shows 0 insolvency events at 1.6×." },
-    { agent: "Arbiter", stance: "ABSTAIN" as Vote, line: "Ruling deferred pending Sentinel circuit-breaker coupling analysis." },
-  ];
-  let transcripts = $state<Transcript[]>([
-    { id: "TRX-9F31", ts: "T+04:12:07", sig: "VERIFIED", merkle: true, rounds: 7, summary: "Escrow collateral 1.6× — quorum reached, sealed", path: TRANSCRIPT_LINES },
-    { id: "TRX-9F2E", ts: "T+03:58:41", sig: "VERIFIED", merkle: true, rounds: 4, summary: "ML-DSA-87 fleet mandate — Worker veto overruled", path: TRANSCRIPT_LINES.slice(0, 4) },
-    { id: "TRX-9F1A", ts: "T+03:41:19", sig: "VERIFIED", merkle: true, rounds: 9, summary: "Cross-border manifest schema v3 ratified", path: TRANSCRIPT_LINES },
-    { id: "TRX-9F08", ts: "T+03:22:55", sig: "PENDING", merkle: false, rounds: 2, summary: "Steward fuel-topup delegation — in chamber", path: TRANSCRIPT_LINES.slice(0, 2) },
-    { id: "TRX-9EFF", ts: "T+03:04:02", sig: "VERIFIED", merkle: true, rounds: 6, summary: "Zeroize drill schedule moved to weekly", path: TRANSCRIPT_LINES.slice(0, 5) },
-    { id: "TRX-9EE3", ts: "T+02:47:36", sig: "VERIFIED", merkle: true, rounds: 5, summary: "PUF enrollment threshold lowered to 0.94 match", path: TRANSCRIPT_LINES.slice(0, 3) },
-  ]);
+  const TRANSCRIPT_LINES: { agent: string; stance: Vote; line: string }[] = [];
+  let transcripts = $state<Transcript[]>([]);
   let trxSrc = $state<Src>("SIM");
   let selectedTrx = $state<Transcript | null>(null);
 
@@ -343,6 +331,7 @@
       <span>GET /v1/synod/consensus-matrix</span><span>POST /v1/synod/deliberate</span><span>GET /v1/synod/transcripts</span><span>GET /v1/synod/merkle-root</span>
     </div>
   </header>
+  <SignInGate />
 
   <!-- 13 · TELEMETRY -->
   <section class="syn-telemetry" aria-label="telemetry">

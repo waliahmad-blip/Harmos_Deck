@@ -207,7 +207,10 @@ class HarmosApiClient {
 
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
-      if (res.status === 401 && this.token) this.token = null;
+      if (res.status === 401) {
+        this.token = null;
+        emitApiEvent("harmos-auth-required", { path });
+      }
       const err = await res.json().catch(() => null);
       throwApiError(res, err, path);
     }
@@ -217,6 +220,7 @@ class HarmosApiClient {
     if (!ct.includes("application/json")) {
       throw new Error(`non-JSON response from ${path} — gateway not present`);
     }
+    if (this.token) emitApiEvent("harmos-auth-ok", { path });
     const data = await res.json();
     inspectPayload(data, path);
     return data as T;
@@ -274,7 +278,10 @@ class HarmosApiClient {
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
-      if (res.status === 401 && this.token) this.token = null;
+      if (res.status === 401) {
+        this.token = null;
+        emitApiEvent("harmos-auth-required", { path });
+      }
       const err = await res.json().catch(() => null);
       throwApiError(res, err, path);
     }
@@ -282,6 +289,7 @@ class HarmosApiClient {
     if (!ct.includes("application/json")) {
       throw new Error(`non-JSON response from ${path} — gateway not present`);
     }
+    if (this.token) emitApiEvent("harmos-auth-ok", { path });
     const data = await res.json();
     inspectPayload(data, path);
     return data as T;

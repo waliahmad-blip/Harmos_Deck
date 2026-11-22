@@ -22,6 +22,7 @@
   //   GET  /v1/sentinel/staking/pool              → pool health
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
+  import SignInGate from "../components/SignInGate.svelte";
   import { gateway, api } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
@@ -516,6 +517,7 @@
       <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
   </header>
+  <SignInGate />
 
   <!-- ══ STAT STRIP ══ -->
   <section class="sn-stats">

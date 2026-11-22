@@ -159,14 +159,7 @@
 
   // ── 09/11 · knowledge graph + subgraph ──────────────────────────
   interface KgNode { id: number; label: string; x: number; y: number; w: number }
-  const KG_NODES: KgNode[] = [
-    { id: 0, label: "settlement", x: 50, y: 50, w: 9 },
-    { id: 1, label: "escrow", x: 22, y: 26, w: 7 }, { id: 2, label: "fx-lock", x: 78, y: 24, w: 6 },
-    { id: 3, label: "puf", x: 18, y: 72, w: 6 }, { id: 4, label: "sla", x: 80, y: 70, w: 7 },
-    { id: 5, label: "lane DUB-SG", x: 50, y: 12, w: 5 }, { id: 6, label: "quota", x: 8, y: 48, w: 4 },
-    { id: 7, label: "merkle", x: 86, y: 48, w: 5 }, { id: 8, label: "sentinel", x: 34, y: 88, w: 4 },
-    { id: 9, label: "oracle", x: 66, y: 88, w: 5 },
-  ];
+  const KG_NODES: KgNode[] = [];
   const KG_EDGES: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [1, 8], [4, 9], [3, 8], [2, 5], [7, 9]];
   let kgA = $state(1), kgB = $state(4);
   let kgPathEdges = $derived.by((): [number, number][] => {
@@ -508,7 +501,9 @@
                 <div class="mani-track"><div class="mani-fill" style="height:{b.conf * 100}%"></div></div>
                 <span class="mani-label mono">{b.label}</span>
               </div>
-            {/each}
+            {:else}
+      <div class="hx-empty mono">NO BELIEF DISTRIBUTION SERVED</div>
+    {/each}
           </div>
           <div class="mani-gauges">
             <div class="gauge"><span class="g-value mono">{entropy.toFixed(2)}</span><span class="g-label mono">ENTROPY · bits</span><span class="g-note mono">{entropy < 1.2 ? "PEAKED — confident" : entropy < 1.8 ? "MODERATE spread" : "DIFFUSE — uncertain"}</span></div>
@@ -720,7 +715,9 @@
           {#each embedPoints as p (p.label)}
             <circle cx={p.x} cy={p.y} r="2.6" class="embed-dot" style="fill:{p.c}" />
             <text x={p.x} y={p.y - 4} class="embed-label">{p.label}</text>
-          {/each}
+          {:else}
+      <div class="hx-empty mono">NO EMBEDDING PROJECTION SERVED</div>
+    {/each}
         </svg>
         <div class="embed-legend mono"><span><i style="background:#22c55e"></i>settlement cluster</span><span><i style="background:#00e5ff"></i>fx cluster</span><span><i style="background:#f59e0b"></i>hardware cluster</span><span><i style="background:{V}"></i>sla cluster</span></div>
       </section>
@@ -1275,4 +1272,9 @@
   }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
+  /* ── honest empty state ── */
+  .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;
+    padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
+    color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
+    background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
 </style>
