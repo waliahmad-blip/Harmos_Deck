@@ -36,7 +36,7 @@
     { label: "OPERATOR", value: "LOCAL SESSION", tone: "proof" },
     { label: "ROLE", value: "OBSERVER", tone: "intel" },
     { label: "PLAN", value: "FREE", tone: "intel" },
-    { label: "MFA", value: "ARMED (SIM)", tone: "amber" },
+    { label: "MFA", value: "NOT REPORTED", tone: "amber" },
     { label: "LOCK SEQUENCE", value: "SET", tone: "proof" },
   ];
   const SIM_SESSIONS: PopupRow[] = [
