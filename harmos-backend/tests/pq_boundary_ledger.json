@@ -33,10 +33,10 @@
     "src/harmos/services/chronicle_service.py": {
       "counts": {
         "ed25519": 2,
-        "hashlib.sha256": 12,
-        "hashlib.sha3_256": 1
+        "hashlib.sha256": 11,
+        "hashlib.sha3_256": 0
       },
-      "reason": "External rail serializers only: Bitcoin double-SHA256 + BIP-340 tagged hash, EVM keccak256 with labelled SHA3-256 fallback, Cosmos ICS-23 SHA256, Solana discriminator/PDA layout (ed25519 mentions are docstring notes on real PDA derivation, not code). Internal chain, genesis, DAG, epoch and signing digests are SHA-512 (v2-sha512 domains). Rail outputs are EXTERNAL_RECORDED; full-width 64-byte roots committed where the rail payload allows (D16 amendment).",
+      "reason": "External rail serializers only: Bitcoin double-SHA256 + BIP-340 tagged hash, EVM keccak256 with no fallback (pycryptodomex required; an absent backend is refused, G47), Cosmos ICS-23 SHA256, Solana discriminator/PDA layout (ed25519 mentions are docstring notes on real PDA derivation, not code). Internal chain, genesis, DAG, epoch and signing digests are SHA-512 (v2-sha512 domains). Rail outputs are EXTERNAL_RECORDED; full-width 64-byte roots committed where the rail payload allows (D16 amendment).",
       "wave": "EXTERNAL_RECORDED"
     },
     "src/harmos/services/conduit_service.py": {

@@ -1003,29 +1003,29 @@ class ChronicleCryptoEngine:
 
     @staticmethod
     def keccak256(data: bytes) -> bytes:
-        """Keccak-256 for EVM structures, with honestly-labelled fallbacks."""
+        """Keccak-256 for EVM structures. No fallback: if the backend is absent, refuse."""
         try:
-            from Crypto.Hash import keccak  # type: ignore
-            k = keccak.new(digest_bits=256)
-            k.update(data)
-            return k.digest()
-        except ImportError:
-            try:
-                return hashlib.sha3_256(data).digest()
-            except AttributeError:
-                tag = b"\x19Ethereum Signed Message:\n" + str(len(data)).encode("ascii") + data
-                return hashlib.sha256(tag).digest()
+            from Cryptodome.Hash import keccak  # type: ignore
+        except ImportError as exc:
+            # SHA3-256 is a different function from Keccak-256. Substituting it
+            # produces wrong EVM hashes with no error, so the only honest answer
+            # when the backend is absent is to refuse.
+            raise RuntimeError(
+                "keccak-256 backend unavailable (pycryptodomex is not importable); "
+                "refusing to substitute SHA3-256, which is a different hash"
+            ) from exc
+        k = keccak.new(digest_bits=256)
+        k.update(data)
+        return k.digest()
 
     @staticmethod
     def keccak_backend() -> str:
         """Which hash function keccak256() will actually use right now."""
         try:
-            import Crypto.Hash.keccak  # type: ignore  # noqa: F401
+            import Cryptodome.Hash.keccak  # type: ignore  # noqa: F401
             return "pycryptodome-keccak256"
         except ImportError:
-            if hasattr(hashlib, "sha3_256"):
-                return "sha3-256-fallback-NOT-keccak"
-            return "evm-tag-sha256-fallback-NOT-keccak"
+            return "unavailable"
 
     @classmethod
     def keccak256_hex(cls, data: bytes) -> str:
@@ -2541,7 +2541,7 @@ class EVMAnchorSerializer:
         >>> len(evm.struct_hash)
         66
         >>> evm.hash_backend in ("pycryptodome-keccak256",
-        ...                      "sha3-256-fallback-NOT-keccak",
+        ...                      "unavailable",
         ...                      "evm-tag-sha256-fallback-NOT-keccak")
         True
         """
