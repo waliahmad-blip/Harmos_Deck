@@ -71,9 +71,9 @@
       const ok = v.is_valid === true;
       verifyOk = { ...verifyOk, [id]: ok };
       verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : `INVALID — ${String(v.message ?? "")}` };
-    } catch {
+    } catch (e) {
       verifyOk = { ...verifyOk, [id]: false };
-      verifyMsg = { ...verifyMsg, [id]: "UNVERIFIED — gateway unreachable" };
+      verifyMsg = { ...verifyMsg, [id]: (e as { status?: number }).status === 401 ? "UNVERIFIED — SIGNED OUT, SIGN IN" : "UNVERIFIED — gateway unreachable" };
     }
   }
 
