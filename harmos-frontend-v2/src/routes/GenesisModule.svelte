@@ -176,10 +176,7 @@
     void tryLoad(gateway.genesis.benchmark, (d) => { const b = (d as { results?: typeof bench }).results; { const rows = keyedRows<typeof bench[number]>(b, "name"); if (rows) bench = rows; } }, (s) => (benchSrc = s));
     }
 
-    timers.push(setInterval(() => {
-      sbxes = sbxes.map((s2) => s2.status === "RUNNING" ? { ...s2, fuel: Math.max(0, s2.fuel - (Math.random() < 0.3 ? 1 : 0)) } : s2);
-      fuelInstr += Math.floor(Math.random() * 40);
-    }, 2500));
+    // Fuel burn and instruction counts are metered by the gateway, never simulated.
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>

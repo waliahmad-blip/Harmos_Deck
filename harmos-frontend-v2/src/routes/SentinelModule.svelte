@@ -419,33 +419,13 @@
   // ── Anomaly acknowledge + drill ──────────────────────────────────────
   function ackCell() {
     acked++;
-    anomalyRows = anomalyRows.map((r) => ({
-      ...r,
-      cells: r.cells.map((c) => (c >= 2 && Math.random() < 0.6 ? Math.max(0, c - 1) : c)),
-    }));
+    // Acknowledgement is recorded; it never invents a decay in the matrix.
     log("info", `anomaly cell acknowledged — ${anomalyHot} hot cells remain`);
   }
 
-  function runDrill() {
-    if (drillRunning) return;
-    drillRunning = true;
-    log("warn", "fire drill initiated — sentinel will stage a fake incident");
-    const victim = breakers[Math.floor(Math.random() * breakers.length)];
-    setTimeout(() => tripBreaker(victim, "scheduled drill"), 900);
-    setTimeout(() => {
-      const q: QuarantineEntry = {
-        id: `Q-DRILL`, kind: "payload", name: "drill artifact",
-        reason: "fire drill — staged anomaly", since: sessionUptimeLabel(),
-        risk: "medium", autoRelease: "T+00:05",
-      };
-      quarantine = [q, ...quarantine];
-    }, 1600);
-    setTimeout(() => {
-      const victim2 = breakers.find((b) => b.state === "open");
-      if (victim2) resetBreaker(victim2);
-      drillRunning = false;
-      log("ok", "fire drill complete — systems returned to baseline");
-    }, 4200);
+  function runDrill(): void {
+    // A drill stages real state on the gateway or it does not run at all.
+    log("err", "fire drill unavailable — no gateway endpoint wired");
   }
 
   // ── Sim engine ───────────────────────────────────────────────────────

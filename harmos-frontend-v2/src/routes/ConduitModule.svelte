@@ -148,7 +148,7 @@
   let sanitizerStats = $state({ scanned: 0, blocked: 0, cleanRate: 0 });
 
   async function terminateSession(id: string): Promise<void> {
-    // No "keys shredded" claim: the backend has not attested to destruction.
+    // No key-destruction claim: the backend has not attested to it.
     try {
       await gateway.conduit.noiseTerminate(id);
       sessions = sessions.filter((x) => x.id !== id);

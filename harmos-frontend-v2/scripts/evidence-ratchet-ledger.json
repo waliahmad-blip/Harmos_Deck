@@ -36,9 +36,46 @@
       "id": "evidence_badge_usage",
       "reason": "EvidenceBadge usage must be reviewed and contract-bound",
       "wave": "D-evidence-ui"
+    },
+    {
+      "id": "invented_positive_default",
+      "reason": "Absent measurement defaulted to a healthy value; must refuse or read NOT REPORTED",
+      "wave": "E-fabricated-state"
+    },
+    {
+      "id": "synthetic_series",
+      "reason": "Synthetic waveform posed as a measured series",
+      "wave": "E-fabricated-state"
+    },
+    {
+      "id": "default_pq_label",
+      "reason": "Absent algorithm field defaulted to a PQ label; missing digest_algorithm must refuse",
+      "wave": "E-fabricated-state"
+    },
+    {
+      "id": "attestation_claim",
+      "reason": "Attestation success claimed without a backend record",
+      "wave": "E-fabricated-state"
+    },
+    {
+      "id": "keys_shredded_claim",
+      "reason": "Key destruction claimed without attestation",
+      "wave": "E-fabricated-state"
+    },
+    {
+      "id": "pulse_live_claim",
+      "reason": "A pulse proves the sender ran, never that the switch will act",
+      "wave": "E-fabricated-state"
     }
   ],
   "entries": [
+    {
+      "rule": "invented_positive_default",
+      "path": "src/lib/motion.svelte.ts",
+      "count": 1,
+      "reason": "Absent measurement defaulted to a healthy value; must refuse or read NOT REPORTED",
+      "wave": "E-fabricated-state"
+    },
     {
       "rule": "evidence_badge_usage",
       "path": "src/routes/Explorer.svelte",
@@ -68,6 +105,12 @@
     "random_hex": 0,
     "hex_generator": 0,
     "fake_hash": 0,
-    "evidence_badge_usage": 5
+    "evidence_badge_usage": 5,
+    "invented_positive_default": 1,
+    "synthetic_series": 0,
+    "default_pq_label": 0,
+    "attestation_claim": 0,
+    "keys_shredded_claim": 0,
+    "pulse_live_claim": 0
   }
 }

@@ -12,6 +12,12 @@ const RULES = [
   { id: "hex_generator", re: /function hex\(/g, reason: "Legacy fake hex generator in the fabricated Stamp flow", wave: "A-fake-purge" },
   { id: "fake_hash", re: /fakeHash/g, reason: "Fabricated hash/signature/attestation simulator output; must be real backend crypto or an honest empty state", wave: "A-fake-purge" },
   { id: "evidence_badge_usage", re: /<EvidenceBadge\b/g, reason: "EvidenceBadge usage must be reviewed and contract-bound", wave: "D-evidence-ui" },
+  { id: "invented_positive_default", re: /\?\?\s*(?:true|"GREEN"|"OK"|"CLOSED"|"closed"|"online"|"HEALTHY"|"3\/3")/g, reason: "Absent measurement defaulted to a healthy value; must refuse or read NOT REPORTED", wave: "E-fabricated-state" },
+  { id: "synthetic_series", re: /Array\.from\(\{[^}]*\}[^)]*Math\.sin/g, reason: "Synthetic waveform posed as a measured series", wave: "E-fabricated-state" },
+  { id: "default_pq_label", re: /\?\?\s*["']ML-DSA-87["']/g, reason: "Absent algorithm field defaulted to a PQ label; missing digest_algorithm must refuse", wave: "E-fabricated-state" },
+  { id: "attestation_claim", re: /attestation re-verified/g, reason: "Attestation success claimed without a backend record", wave: "E-fabricated-state" },
+  { id: "keys_shredded_claim", re: /keys shredded/g, reason: "Key destruction claimed without attestation", wave: "E-fabricated-state" },
+  { id: "pulse_live_claim", re: /PULSE LIVE/g, reason: "A pulse proves the sender ran, never that the switch will act", wave: "E-fabricated-state" },
 ];
 
 function walk(dir) {

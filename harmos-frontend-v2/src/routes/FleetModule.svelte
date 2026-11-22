@@ -17,7 +17,7 @@
   //   POST /v1/fleet/agents/{id}/restart → recycle node
   // ═══════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
-  import { api } from "../lib/api";
+  import { api, gateway } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
@@ -149,9 +149,9 @@
   let tick = $state(0);
 
   // ── Live header telemetry (drifts like the rest of the fleet) ────────
-  let headBlock = $state(1249120 + Math.round(Math.random() * 400));
-  let headPeers = $state(120 + Math.round(Math.random() * 40));
-  let headTps = $state(1400 + Math.round(Math.random() * 500));
+  let headBlock = $state(0);   // no invented chain head
+  let headPeers = $state(0);
+  let headTps = $state(0);
 
   const summary = $derived(connectionSummary());
 
@@ -206,11 +206,9 @@
       : t);
   }
 
-  function restartAgent(id: string) {
-    agents = agents.map((a) => a.id === id
-      ? { ...a, status: "online", load: 5, errRate: 0, cb: "closed", heartbeatMs: 8 + Math.round(Math.random() * 12) }
-      : a);
-    log("ok", `${id} recycled — attestation re-verified, breaker reset`);
+  function restartAgent(id: string): void {
+    // No local state mutation and no attestation claim: a recycle is a record.
+    log("err", `${id} recycle unavailable — no gateway endpoint wired`);
   }
 
   // ── Fleet-wide commands ──────────────────────────────────────────────
@@ -227,14 +225,9 @@
     for (const t of targets) drainAgent(t.id);
   }
 
-  function rebalance() {
-    const live = agents.filter((a) => a.status === "online" && !a.drain);
-    if (live.length < 2) { log("info", "rebalance skipped — fewer than 2 live agents"); return; }
-    const mean = Math.round(live.reduce((s, a) => s + a.load, 0) / live.length);
-    agents = agents.map((a) => (a.status === "online" && !a.drain)
-      ? { ...a, load: Math.max(8, Math.min(96, mean + Math.round((Math.random() - 0.5) * 10))) }
-      : a);
-    log("ok", `fleet rebalanced around ${mean}% mean load`);
+  async function rebalance(): Promise<void> {
+    try { await gateway.fleet.meshRebalance({}); log("ok", "rebalance accepted by the gateway"); }
+    catch (e) { log("err", e instanceof Error ? `rebalance refused — ${e.message}` : "rebalance refused"); }
   }
 
   // ── Scheduler ────────────────────────────────────────────────────────
@@ -245,7 +238,7 @@
     const t: Task = {
       id: `TS-${taskSeq}`, kind: taskKind, payload: payload.slice(0, 42),
       priority: taskPriority, status: "queued", assignee: null,
-      progress: 0, createdAt: Date.now(), etaMs: 2200 + Math.round(Math.random() * 5000),
+      progress: 0, createdAt: Date.now(), etaMs: 0,   // unknown until scheduled
     };
     tasks = [t, ...tasks].slice(0, 24);
     log("info", `task ${t.id} queued (${t.kind} · ${PRIORITY_LABEL[t.priority]})`);

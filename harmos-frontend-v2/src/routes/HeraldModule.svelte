@@ -336,9 +336,7 @@
     }
     void loadExtended();
     ready = true;
-    // ambient dispatch every 9s keeps the web breathing
-    timers.push(setInterval(fireBurst, 9000));
-    t2.push(setTimeout(fireBurst, 1200));
+    // No ambient dispatch: a delivery flash must follow a real publish.
   });
   onDestroy(() => { timers.forEach(clearInterval); t2.forEach(clearTimeout); });
 </script>
