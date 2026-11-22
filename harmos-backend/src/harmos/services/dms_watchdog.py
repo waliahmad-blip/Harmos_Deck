@@ -27,7 +27,7 @@ from typing import Any, Callable, Mapping
 from prometheus_client import Counter
 
 from harmos.lib.merkle import PQCSigner
-from harmos.services.sentinel_service import SIG_CONTEXT_PULSE
+from harmos.lib.sig_contexts import SIG_CONTEXT_PULSE
 
 _log = logging.getLogger("harmos.dms_watchdog")
 

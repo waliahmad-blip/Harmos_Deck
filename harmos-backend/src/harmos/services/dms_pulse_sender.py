@@ -33,7 +33,7 @@ from typing import Any, Mapping
 from harmos.lib.merkle import PQCSigner, PQCSignerError
 from harmos.services.dms_watchdog import pulse_digest
 from harmos.services.dms_watchdog_service import LOOPBACK_HOSTS, MAX_BODY_BYTES
-from harmos.services.sentinel_service import SIG_CONTEXT_PULSE
+from harmos.lib.sig_contexts import SIG_CONTEXT_PULSE
 
 _log = logging.getLogger("harmos.dms_pulse_sender")
 

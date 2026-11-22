@@ -439,7 +439,7 @@ SIG_CONTEXT_BREAKER_TRIP: Final[bytes] = b"harmos/sentinel/trip/v1"
 SIG_CONTEXT_BREAKER_RESET: Final[bytes] = b"harmos/sentinel/reset/v1"
 SIG_CONTEXT_BREAKER_HALF_OPEN: Final[bytes] = b"harmos/sentinel/half-open/v1"
 SIG_CONTEXT_CONTAINMENT: Final[bytes] = b"harmos/sentinel/containment/v1"
-SIG_CONTEXT_PULSE: Final[bytes] = b"harmos/sentinel/pulse/v1"
+from harmos.lib.sig_contexts import SIG_CONTEXT_PULSE  # re-exported
 SIG_CONTEXT_SLASH: Final[bytes] = b"harmos/sentinel/slash/v1"
 
 # Win32 memory protection, state and type constants for VirtualQueryEx.
