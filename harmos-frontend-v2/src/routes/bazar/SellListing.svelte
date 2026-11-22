@@ -32,6 +32,16 @@
   import type { ListingCategory } from "../../lib/bazar.svelte";
   import DropZone from "./w/DropZone.svelte";
 
+  let copied = $state<string | null>(null);
+  async function copy(hash: string) {
+    try {
+      await navigator.clipboard.writeText(hash);
+      copied = hash;
+      setTimeout(() => { if (copied === hash) copied = null; }, 1500);
+    } catch { /* clipboard unavailable */ }
+  }
+
+
   let title = $state("");
   let description = $state("");
   let price = $state("");
@@ -284,7 +294,7 @@
       {#if uploading}<p class="bz-dim" style="font-size:11px">UPLOADING THE BYTES…</p>{/if}
       {#if photoKey}
         <div class="bz-ok">PHOTO SEALED TO KEY <span class="bz-hash">{photoKey}</span></div>
-        <div class="sl-photohash">SHA-512 <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span>
+        <div class="sl-photohash">SHA-512 <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span> <button type="button" class="tr-copy" onclick={() => copy(photoHash)} aria-label="Copy photo hash">{copied === (photoHash) ? "COPIED" : "COPY"}</button>
           — this exact hash is what the manifest seals</div>
       {/if}
     </div>
@@ -527,4 +537,5 @@
   @media (prefers-reduced-motion: reduce) {
     .sl-canopy, .sl-signboard, .sl-shutter, .sl-counter { transition: none; }
   }
+  .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
 </style>

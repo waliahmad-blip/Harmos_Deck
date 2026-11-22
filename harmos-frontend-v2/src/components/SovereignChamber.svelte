@@ -10,6 +10,16 @@
   import { emitSeal } from "../lib/gardenBus.svelte";
   import { connPhase, latency } from "../lib/live.svelte";
 
+  let copied = $state<string | null>(null);
+  async function copy(hash: string) {
+    try {
+      await navigator.clipboard.writeText(hash);
+      copied = hash;
+      setTimeout(() => { if (copied === hash) copied = null; }, 1500);
+    } catch { /* clipboard unavailable */ }
+  }
+
+
   // ── Scenarios (self-contained, no external dependency) ───────────────
   const SCENARIOS = [
     { label: "Pay an invoice", tool: "pay_invoice", description: "Worker proposes settlement", parameters: { amount: 1200, currency: "USD" }, prompt: "Settle vendor invoice" },
@@ -237,7 +247,7 @@
         <div class="edict-stamp" aria-hidden="true"></div>
         <div class="edict-content">
           <div class="edict-row mono"><span class="edict-label">VERDICT</span><span class="edict-val">{edictVerdict}</span></div>
-          <div class="edict-row mono"><span class="edict-label">HASH</span><span class="edict-val" title={edictHash}>{edictHash.slice(0, 18)}</span></div>
+          <div class="edict-row mono"><span class="edict-label">HASH</span><span class="edict-val" title={edictHash}>{edictHash.slice(0, 18)}</span> <button type="button" class="tr-copy" onclick={() => copy(edictHash)} aria-label="Copy edict hash">{copied === (edictHash) ? "COPIED" : "COPY"}</button></div>
           <div class="edict-row mono"><span class="edict-label">SCHEME</span><span class="edict-val">ML-DSA-87</span></div>
           <div class="edict-row mono"><span class="edict-label">TIME</span><span class="edict-val">{edictTime}</span></div>
         </div>
@@ -513,4 +523,5 @@
     .particles i, .orbit-border, .corner, .ch-title, .seal-dot, .rt-ring, .wf-bar,
     .veto-blink, .term-cursor.blink { animation: none; }
   }
+  .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
 </style>

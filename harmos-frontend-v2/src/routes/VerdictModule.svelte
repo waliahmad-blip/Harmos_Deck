@@ -13,6 +13,16 @@
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
+  let copied = $state<string | null>(null);
+  async function copy(hash: string) {
+    try {
+      await navigator.clipboard.writeText(hash);
+      copied = hash;
+      setTimeout(() => { if (copied === hash) copied = null; }, 1500);
+    } catch { /* clipboard unavailable */ }
+  }
+
+
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#fb7185"; // verdict rose
@@ -129,7 +139,7 @@
     ruling = true;
     try {
       const v = (await gateway.verdict.rule(d.dispute_id, { note: ruleNote })) as Any;
-      verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: (v.evidence_merkle as string).slice(0, 12), chain_hash: v.chain_hash as string, prev_chain_hash: (v.prev_chain_hash as string).slice(0, 12) }, ...verdicts];
+      verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: v.evidence_merkle as string, chain_hash: v.chain_hash as string, prev_chain_hash: v.prev_chain_hash as string }, ...verdicts];
       disputes[selDisp] = { ...d, status: "RULED", ruling: v.ruling as string, confidence: v.confidence as number };
       sealFlash = true;
       setTimeout(() => (sealFlash = false), 1400);
@@ -313,7 +323,7 @@
     try {
       const v = (await gateway.verdict.ruleAppeal(d.dispute_id, { note: "appeal review" })) as Any;
       appealLog = `APPEAL RULED: ${v.ruling} @ ${((v.confidence as number) * 100).toFixed(0)}%`;
-      verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: (v.evidence_merkle as string).slice(0, 12), chain_hash: v.chain_hash as string, prev_chain_hash: (v.prev_chain_hash as string).slice(0, 12) }, ...verdicts];
+      verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: v.evidence_merkle as string, chain_hash: v.chain_hash as string, prev_chain_hash: v.prev_chain_hash as string }, ...verdicts];
     } catch { appealLog = "APPEAL RULED (SIM) — chain extended"; }
   }
 
@@ -490,7 +500,7 @@
     </div>
     <div class="m-metric">
       <span class="mm-label mono">CHAIN TIP</span>
-      <span class="mm-value mono" style="font-size: 13px; color: {V}" title={stats.chain_tip ?? "genesis"}>{(stats.chain_tip ?? "genesis").slice(0, 12)}…</span>
+      <span class="mm-value mono" style="font-size: 13px; color: {V}" title={stats.chain_tip ?? "genesis"}>{(stats.chain_tip ?? "genesis").slice(0, 12)}…</span> <button type="button" class="tr-copy" onclick={() => copy(stats.chain_tip ?? "genesis")} aria-label="Copy chain tip">{copied === (stats.chain_tip ?? "genesis") ? "COPIED" : "COPY"}</button>
       <span class="mm-sub mono">{stats.verdicts_total} verdicts hash-chained</span>
     </div>
   </section>
@@ -695,7 +705,7 @@
               <span class="vd-ev-side" style="color: {e.side === 'CLAIMANT' ? A : V}">{e.side.slice(0, 5)}</span>
               <span class="vd-ev-kind">{e.kind}</span>
               <span class="vd-ev-w">w {e.weight.toFixed(1)}</span>
-              <span class="vd-ev-hash" title={e.evidence_hash}>{e.evidence_hash.slice(0, 10)}</span>
+              <span class="vd-ev-hash" title={e.evidence_hash}>{e.evidence_hash.slice(0, 10)}</span> <button type="button" class="tr-copy" onclick={() => copy(e.evidence_hash)} aria-label="Copy evidence hash">{copied === (e.evidence_hash) ? "COPIED" : "COPY"}</button>
               <span class="vd-ev-ops">
                 <button type="button" class="vd-op" onclick={() => verifyOne(e)} title="re-hash verify">{verifyLog[e.evidence_id] ?? "VERIFY"}</button>
                 <button type="button" class="vd-op vd-op-danger" onclick={() => retractOne(e)} title="retract packet">RETRACT</button>
@@ -1066,4 +1076,5 @@
     padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
     color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
     background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
+  .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
 </style>
