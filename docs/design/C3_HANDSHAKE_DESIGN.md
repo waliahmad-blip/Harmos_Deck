@@ -134,3 +134,15 @@ Every primitive C3 may use. Nothing else is permitted.
 
 **The control that enforces it:** test 13 scans the C3 source for every banned name.
 It fails on any occurrence.
+
+## Evidence label (binding wording for every C3 document, code comment and test)
+
+> Post-quantum key exchange (ML-KEM-1024, FIPS 203) and post-quantum signatures and
+> identities (ML-DSA-87, FIPS 204). Symmetric record protection and key derivation
+> (AES-256-GCM, HKDF-SHA512, HMAC-SHA512) at 256-bit security, quantum-resistant at
+> about 128 bits under Grover's algorithm. No classical public-key algorithm and no
+> hybrid component. Classical bound: 256 bits. Quantum bound: about 128 bits for the
+> symmetric layer; the public-key layer is standardised post-quantum.
+
+Forbidden wording: "entirely post-quantum", "fully post-quantum", or any sentence
+that describes the symmetric layer as post-quantum.
