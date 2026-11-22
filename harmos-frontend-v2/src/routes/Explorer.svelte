@@ -117,9 +117,9 @@
   async function verifyAnchor(a: Anchor): Promise<void> {
     try {
       const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash })) as Record<string, unknown>;
-      const ok = r.verified === true;
+      const ok = r.verified === true && typeof r.digest_algorithm === "string" && r.digest_algorithm.length > 0;
       anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: ok };
-      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : "✗ MISMATCH — FAIL CLOSED" };
+      anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : r.verified === true ? "✗ REFUSED — digest_algorithm missing" : "✗ MISMATCH — FAIL CLOSED" };
     } catch (e) {
       anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: false };
       anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: e instanceof Error ? e.message : "VERIFY FAILED" };

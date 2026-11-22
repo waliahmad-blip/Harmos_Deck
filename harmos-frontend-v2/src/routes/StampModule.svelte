@@ -68,9 +68,9 @@
   async function verifyTwin(id: string): Promise<void> {
     try {
       const v = await gateway.stamp.verify(id) as Any;
-      const ok = v.is_valid === true;
+      const ok = v.is_valid === true && typeof v.digest_algorithm === "string" && v.digest_algorithm.length > 0;
       verifyOk = { ...verifyOk, [id]: ok };
-      verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : `INVALID — ${String(v.message ?? "")}` };
+      verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : v.is_valid === true ? "REFUSED — digest_algorithm missing" : `INVALID — ${String(v.message ?? "")}` };
     } catch (e) {
       verifyOk = { ...verifyOk, [id]: false };
       verifyMsg = { ...verifyMsg, [id]: (e as { status?: number }).status === 401 ? "UNVERIFIED — SIGNED OUT, SIGN IN" : "UNVERIFIED — gateway unreachable" };

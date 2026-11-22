@@ -193,7 +193,7 @@
     chainRunning = true; chainResults = null; chainOk = null; chainBrokenSeq = null; chainEvidence = null;
     try {
       const res = await gateway.bazar.dealVerifyChain(t, id) as Record<string, any>;
-      const verified = res.verified === true;
+      const verified = res.verified === true && typeof res.digest_algorithm === "string" && res.digest_algorithm.length > 0;
       const headMatch = res.head_matches_projection !== false;
       const brokenSeq = typeof res.first_broken_seq === "number" ? res.first_broken_seq : null;
       chainBrokenSeq = brokenSeq;
