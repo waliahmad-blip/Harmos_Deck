@@ -26,6 +26,12 @@
   import ReceiptStream from "./ReceiptStream.svelte";
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
+  import { go } from "../lib/router.svelte";
+
+
+  function onWidgetKey(e: KeyboardEvent, route: string): void {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(route); }
+  }
 
   type Any = Record<string, unknown>;
   interface Blip { angle: number; dist: number; tone: "intel" | "amber" | "alert"; label: string; }
@@ -142,7 +148,7 @@
   <div class="w-strip">
     <!-- THREAT RADAR — original sweep animation, live sentinel feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel">
+      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
         <div class="w-top">
           <ThreatRadar {blips} />
         </div>
@@ -157,7 +163,7 @@
 
     <!-- CONSENSUS ORBITAL — original orbiting seats, live synod state -->
     <div class="w-cell">
-      <div class="w-frame hud-panel">
+      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
         <header class="hud-head">
           <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
           <div class="titles">
@@ -179,7 +185,7 @@
 
     <!-- RECEIPT STREAM — original scroll cadence, live receipt feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel">
+      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
         <div class="w-top">
           <ReceiptStream receipts={receipts} level={receiptLevel} />
         </div>
@@ -220,4 +226,5 @@
 
   @media (max-width: 1199px) { .w-strip { grid-template-columns: 1fr; } }
   @media (max-width: 768px) { .w-frame { padding: 10px 12px; } }
+  .w-frame[role="button"] { cursor: pointer; }
 </style>
