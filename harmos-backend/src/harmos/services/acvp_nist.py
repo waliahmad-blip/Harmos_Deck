@@ -457,6 +457,22 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
         if function == "decapsulationKeyCheck":
             return _kem_check(mechanism, "sk", unhex(prompt["dk"], "dk"))
         raise Unsupported(f"function {function} not executed")
+    if algorithm == "SLH-DSA" and mode == "sigGen" and group.get("preHash") in (None, "pure"):
+        if group.get("deterministic") is False:
+            raise Unsupported("SLH-DSA hedged sigGen not executed")
+        # FIPS 205 sk layout is sk.seed||sk.prf||pk.seed||pk.root, n bytes each.
+        # Deterministic signing sets opt_rand = PK.seed, so the RNG buffer is
+        # PK.seed repeated to 4n bytes.
+        secret_key = unhex(prompt["sk"], "sk")
+        n = len(secret_key) // 4
+        pk_seed = secret_key[2 * n:3 * n]
+        return {"signature": _sign(
+            _slh_pure_mechanism(group["parameterSet"]),
+            secret_key,
+            unhex(prompt["message"], "message"),
+            unhex(prompt.get("context", ""), "context"),
+            pk_seed * 4,
+        )}
     if algorithm == "SLH-DSA" and mode == "sigVer" and group.get("preHash") in (None, "pure"):
         return _verify(
             _slh_pure_mechanism(group["parameterSet"]),
@@ -466,7 +482,7 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
             unhex(prompt.get("context", ""), "context"),
         )
     if algorithm == "SLH-DSA":
-        raise Unsupported("SLH-DSA three-seed and context binding is not claimed")
+        raise Unsupported(f"SLH-DSA {mode} not executed")
     raise Unsupported(f"{algorithm} {mode} not executed")
 
 

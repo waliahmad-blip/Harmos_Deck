@@ -25,11 +25,11 @@ FLOORS = {
     "ML-KEM-encapDecap-FIPS203-tr1": 195,
     "ML-KEM-keyGen-FIPS203": 75,
     "SLH-DSA-sigVer-FIPS205": 168,
+    "SLH-DSA-sigGen-FIPS205": 84,
 }
 ZERO_OK = {
     "ML-DSA-keyGen-FIPS204",
     "SLH-DSA-keyGen-FIPS205",
-    "SLH-DSA-sigGen-FIPS205",
 }
 # Upstream has no sigVer-tr1 or keyGen-tr1 set; every REQUIRED directory
 # is now a real set, so nothing is tolerated as a 404 body.
@@ -40,7 +40,8 @@ ALLOWED = (
     "testType VAL not executed",
     "Signature.generate_keypair has no seed argument",
     "KeyEncapsulation.generate_keypair has no seed argument",
-    "SLH-DSA three-seed and context binding is not claimed",
+    "SLH-DSA keyGen not executed",
+    "SLH-DSA hedged sigGen not executed",
     "function decapsulationKeyCheck not executed",
     "function encapsulationKeyCheck not executed",
 )
