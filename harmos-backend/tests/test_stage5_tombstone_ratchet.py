@@ -3,10 +3,7 @@
 WHY THIS FILE EXISTS
     Stage 5 deleted the EZKL/BN254 conservation engine, the chronicle ZKML
     screen, the G18 fabricated-proof path, and the verdict zkml placeholders.
-    A deletion that is not enforced is a deletion that comes back: this project
-    already killed three duplicate Merkle implementations and had to build an
-    import-boundary gate to keep the fourth from returning. This is the same
-    control for the same reason.
+    A deletion that is not enforced is a deletion that comes back.
 
 WHY EXACT PATHS AND EXACT COUNTS
     A bare substring scan rots. It fires on the deletion ledger that records
@@ -39,20 +36,10 @@ from typing import Final
 BACKEND_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 LEDGER_PATH: Final[Path] = Path(__file__).resolve().parent / "stage5_tombstone_ledger.json"
 
-#: Directories scanned, relative to the backend root.
 SCAN_ROOTS: Final[tuple[str, ...]] = ("src", "scripts", "tests", "docs")
-
-#: File suffixes scanned inside those directories.
 SCAN_SUFFIXES: Final[tuple[str, ...]] = (".py", ".md", ".json", ".yaml", ".yml", ".toml")
-
-#: Root-level globs scanned in addition to the directories.
 ROOT_GLOBS: Final[tuple[str, ...]] = ("*.md", "pyproject.toml")
 
-#: The retired identifiers. Each is matched as a whole word, case-insensitively,
-#: so "kzg.srs" matches and "kzgx" does not.
-#: Files never scanned. The ledger records every identifier by definition, so
-#: scanning it would make each reason edit a count change and the ratchet
-#: would fail on its own bookkeeping.
 EXCLUDED: Final[frozenset[str]] = frozenset({"tests/stage5_tombstone_ledger.json"})
 
 RETIRED: Final[tuple[str, ...]] = (
@@ -70,26 +57,19 @@ PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     name: re.compile(rf"\b{name}\b", re.IGNORECASE) for name in RETIRED
 }
 
-#: Waves an allowlist entry may carry. A new wave needs a founder ruling.
 WAVES: Final[frozenset[str]] = frozenset(
     {
-        "HISTORY",       # append-only record of what was removed
-        "CONTROL",       # a control that names the identifier to forbid it
-        "RETIRED_ROW",   # a threat-model or audit row recording the retirement
-        "LIVE_FIELD",    # a database column or schema field awaiting Stage 8
-        "HONESTY_TEXT",  # user-facing text that states the capability is absent
-        "UNREVIEWED",    # drafted by --regen, must be classified by a human
+        "HISTORY",
+        "CONTROL",
+        "RETIRED_ROW",
+        "LIVE_FIELD",
+        "HONESTY_TEXT",
+        "UNREVIEWED",
     }
 )
 
 
 def iter_files() -> list[Path]:
-    """Return every file this ratchet scans, in a stable order.
-
-    The ledger is excluded: it records every identifier by definition, so
-    scanning it would make each reason edit a count change and the ratchet
-    would fail on its own bookkeeping.
-    """
     files: list[Path] = []
     for root in SCAN_ROOTS:
         base = BACKEND_ROOT / root
@@ -109,12 +89,10 @@ def iter_files() -> list[Path]:
 
 
 def relative(path: Path) -> str:
-    """Return a POSIX path relative to the backend root."""
     return path.relative_to(BACKEND_ROOT).as_posix()
 
 
 def scan_text(text: str) -> dict[str, int]:
-    """Return the per-identifier hit counts in ``text``. Zero counts are omitted."""
     counts: dict[str, int] = {}
     for name, pattern in PATTERNS.items():
         found = len(pattern.findall(text))
@@ -124,7 +102,6 @@ def scan_text(text: str) -> dict[str, int]:
 
 
 def scan_tree() -> dict[str, dict[str, int]]:
-    """Return every file that carries a retired identifier, with its counts."""
     found: dict[str, dict[str, int]] = {}
     for path in iter_files():
         try:
@@ -138,7 +115,6 @@ def scan_tree() -> dict[str, dict[str, int]]:
 
 
 def _load_ledger() -> dict:
-    """Load the ledger, refusing a malformed one rather than treating it as empty."""
     if not LEDGER_PATH.is_file():
         raise AssertionError(
             f"{LEDGER_PATH.name} is missing. Run "
@@ -154,8 +130,18 @@ def _load_ledger() -> dict:
     return data
 
 
+def test_every_retired_identifier_has_a_pattern():
+    assert set(PATTERNS) == set(RETIRED)
+    assert RETIRED
+
+
+def test_the_ledger_is_excluded_from_the_scan():
+    scanned = {relative(p) for p in iter_files()}
+    for path in EXCLUDED:
+        assert path not in scanned, f"{path} is scanned but also records every identifier"
+
+
 def test_no_retired_identifier_outside_the_allowlist() -> None:
-    """A retired identifier in a file that is not allowlisted is a defect."""
     ledger = _load_ledger()
     allowed = ledger["files"]
     actual = scan_tree()
@@ -183,7 +169,6 @@ def test_no_retired_identifier_outside_the_allowlist() -> None:
 
 
 def test_allowlist_is_not_looser_than_reality() -> None:
-    """An allowlisted file that no longer carries the identifier must be tightened."""
     ledger = _load_ledger()
     allowed = ledger["files"]
     actual = scan_tree()
@@ -204,8 +189,12 @@ def test_allowlist_is_not_looser_than_reality() -> None:
     assert not stale, "Ledger is looser than reality:\n  " + "\n  ".join(stale)
 
 
+def test_every_allowlisted_path_exists_on_disk() -> None:
+    missing = [p for p in _load_ledger()["files"] if not (BACKEND_ROOT / p).is_file()]
+    assert not missing, missing
+
+
 def test_every_entry_carries_a_reason_and_a_wave() -> None:
-    """An allowlist entry without a reason is an excuse nobody signed."""
     ledger = _load_ledger()
     problems: list[str] = []
     for path, entry in sorted(ledger["files"].items()):
@@ -221,11 +210,7 @@ def test_every_entry_carries_a_reason_and_a_wave() -> None:
 
 
 def test_detector_fires() -> None:
-    """The scanner must catch a planted identifier and ignore a clean string.
-
-    A detector that cannot fire is a vacuous pass. This proves both directions
-    without touching the tree.
-    """
+    """A detector that cannot fire is a vacuous pass."""
     planted = scan_text("the ezkl engine proved a bn254 statement")
     assert planted.get("ezkl") == 1, f"ezkl not detected: {planted}"
     assert planted.get("bn254") == 1, f"bn254 not detected: {planted}"
@@ -235,8 +220,11 @@ def test_detector_fires() -> None:
     assert near_miss.get("kzg") == 1, f"whole-word matching is broken: {near_miss}"
 
 
+def test_detection_is_case_insensitive() -> None:
+    assert scan_text("EZKL and Groth16") == {"ezkl": 1, "groth16": 1}
+
+
 def _regen() -> None:
-    """Draft the ledger from the tree, preserving reasons already classified."""
     prior: dict[str, dict] = {}
     if LEDGER_PATH.is_file():
         try:

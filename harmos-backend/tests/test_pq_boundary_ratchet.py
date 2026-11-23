@@ -17,6 +17,9 @@ and an owning wave. External rail formats (Bitcoin/EVM/OTS/SigV4) are
 permanent exceptions labelled EXTERNAL_RECORDED; everything else is
 debt with a wave assignment, and the ledger only ever tightens.
 
+A detector control proves the pattern set still fires and still ignores a
+clean line, because a scanner that matches nothing passes everything.
+
 Regenerate after an approved conversion wave:
     python tests/test_pq_boundary_ratchet.py --regen
 then REVIEW the diff line by line before committing. The test itself
@@ -34,9 +37,6 @@ SRC_ROOT = BACKEND_ROOT / "src" / "harmos"
 SCRIPTS_ROOT = BACKEND_ROOT / "scripts"
 LEDGER_PATH = Path(__file__).resolve().parent / "pq_boundary_ledger.json"
 
-# Patterns that constitute a sub-PQ primitive use. Deliberately textual
-# and conservative: a hit in a comment still counts, because a commented
-#-out fallback is one uncomment away from a downgrade path.
 FORBIDDEN_PATTERNS: dict[str, re.Pattern[str]] = {
     "hashlib.sha256": re.compile(r"hashlib\.sha256\b"),
     "hashlib.sha1": re.compile(r"hashlib\.sha1\b"),
@@ -51,13 +51,22 @@ FORBIDDEN_PATTERNS: dict[str, re.Pattern[str]] = {
     "ecdsa": re.compile(r"\becdsa\b", re.IGNORECASE),
 }
 
-# sha3_256 inside hashlib.sha3_256 also matches nothing else; double
-# counting is prevented by counting each pattern independently and
-# summing — the ledger stores the same per-pattern breakdown.
+SAMPLES: dict[str, str] = {
+    "hashlib.sha256": "d = hashlib.sha256(x)",
+    "hashlib.sha1": "d = hashlib.sha1(x)",
+    "hashlib.md5": "d = hashlib.md5(x)",
+    "hashlib.sha3_256": "d = hashlib.sha3_256(x)",
+    "pbkdf2_sha256": 'k = pbkdf2_hmac("sha256", a, b, 1)',
+    "pbkdf2_sha1": "k = pbkdf2_hmac('sha1', a, b, 1)",
+    "hmac_sha256": "h = hmac.new(key, msg, hashlib.sha256)",
+    "hmac_sha1": "h = hmac.new(key, msg, hashlib.sha1)",
+    "ed25519": "signed with ed25519 only",
+    "x25519_sole": "x25519 only",
+    "ecdsa": "ECDSA",
+}
 
 
 def scan_tree() -> dict[str, dict[str, int]]:
-    """Per-file, per-pattern hit counts across the whole source tree."""
     findings: dict[str, dict[str, int]] = {}
     for path in sorted(list(SRC_ROOT.rglob("*.py")) + list(SCRIPTS_ROOT.rglob("*.py"))):
         rel = path.relative_to(BACKEND_ROOT).as_posix()
@@ -83,8 +92,15 @@ def _load_ledger() -> dict:
     return json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
 
 
+def test_detector_fires_on_every_pattern():
+    for name, pattern in FORBIDDEN_PATTERNS.items():
+        assert pattern.findall(SAMPLES[name]), f"{name} does not match its sample"
+    clean = "the receipt is signed with ML-DSA-87 over sha512"
+    for name, pattern in FORBIDDEN_PATTERNS.items():
+        assert not pattern.findall(clean), f"{name} fires on a clean line"
+
+
 def test_no_new_sub_pq_sites() -> None:
-    """Counts must not grow anywhere. New files with hits are failures."""
     ledger = _load_ledger()["files"]
     actual = scan_tree()
     violations: list[str] = []
@@ -101,8 +117,6 @@ def test_no_new_sub_pq_sites() -> None:
 
 
 def test_ledger_tightens_when_conversions_land() -> None:
-    """Counts that shrank must be tightened in the ledger in the same
-    commit — a stale generous budget is a re-entry hole."""
     ledger = _load_ledger()["files"]
     actual = scan_tree()
     stale: list[str] = []
@@ -120,9 +134,13 @@ def test_ledger_tightens_when_conversions_land() -> None:
     assert not stale, "Ledger is looser than reality:\n" + "\n".join(stale)
 
 
+def test_every_ledger_path_exists_on_disk() -> None:
+    ledger = _load_ledger()["files"]
+    missing = [rel for rel in ledger if not (BACKEND_ROOT / rel).is_file()]
+    assert not missing, missing
+
+
 def test_every_exception_carries_reason_and_wave() -> None:
-    """No anonymous exceptions. Each ledger file needs a reason and an
-    owning wave; permanent external-rail exceptions say EXTERNAL_RECORDED."""
     ledger = _load_ledger()["files"]
     bad: list[str] = []
     for rel, entry in ledger.items():
@@ -134,7 +152,6 @@ def test_every_exception_carries_reason_and_wave() -> None:
 
 
 def test_zero_tolerance_primitives_absent_outside_ledger() -> None:
-    """MD5 and ECDSA have no legitimate role anywhere, ledger or not."""
     actual = scan_tree()
     hits = [
         f"{rel}: {pattern}={n}"
@@ -146,12 +163,6 @@ def test_zero_tolerance_primitives_absent_outside_ledger() -> None:
 
 
 def _regen() -> None:
-    """Bootstrap/refresh helper — prints a ledger draft for founder review.
-
-    Preserves existing reasons/waves; new entries get UNREVIEWED markers
-    that test_every_exception_carries_reason_and_wave will reject until
-    a human fills them in.
-    """
     old = {}
     if LEDGER_PATH.is_file():
         old = json.loads(LEDGER_PATH.read_text(encoding="utf-8")).get("files", {})

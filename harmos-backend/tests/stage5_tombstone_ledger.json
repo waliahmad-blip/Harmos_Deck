@@ -93,10 +93,10 @@
     "tests/test_stage5_tombstone_ratchet.py": {
       "counts": {
         "bn254": 5,
-        "ezkl": 5,
-        "groth16": 1,
+        "ezkl": 7,
+        "groth16": 3,
         "halo2": 1,
-        "kzg": 4,
+        "kzg": 3,
         "plonk": 1,
         "poseidon": 1,
         "zkml": 3
