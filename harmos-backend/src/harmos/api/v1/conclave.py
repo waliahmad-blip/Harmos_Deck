@@ -18,7 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from harmos.lib.merkle import POSITION_LEFT, node_hash_hex
+from harmos.lib.merkle import POSITION_LEFT, leaf_hash_hex, node_hash_hex
 from harmos.deps import get_current_tenant, get_db
 from harmos.models.core import (
     EscrowAction, EscrowCosignature, ExecutionReceiptModel, PolicyInvariant)
@@ -579,7 +579,7 @@ async def get_receipt_merkle_proof(
     proof_raw = conclave_pipeline.tree.get_proof(leaf_index)
     proof_steps = [MerkleProofStep(hash=p[1].hex(), position="left" if p[0] == POSITION_LEFT else "right") for p in proof_raw]
 
-    curr = leaf_hash
+    curr = leaf_hash_hex(leaf_hash)
     for step in proof_steps:
         if step.position == "left":
             curr = node_hash_hex(step.hash, curr)
