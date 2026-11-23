@@ -379,6 +379,25 @@ def _decapsulation_key(mechanism: str, prompt: dict) -> bytes:
     raise Unsupported("decapsulation key form not executed")
 
 
+
+def _kem_check(mechanism: str, kind: str, key: bytes) -> bool:
+    import ctypes
+    import platform
+    num = mechanism.rsplit("-", 1)[-1]
+    arch = "X86_64" if platform.machine() == "x86_64" else "C"
+    lib = _oqs_cdll()
+    name = f"PQCP_MLKEM_NATIVE_MLKEM{num}_{arch}_check_{kind}"
+    if not hasattr(lib, name):
+        name = f"PQCP_MLKEM_NATIVE_MLKEM{num}_C_check_{kind}"
+    if not hasattr(lib, name):
+        raise Unsupported(f"{name} absent")
+    fn = getattr(lib, name)
+    fn.argtypes = [ctypes.c_void_p]
+    fn.restype = ctypes.c_int
+    buf = ctypes.create_string_buffer(key)
+    return fn(buf) == 0
+
+
 def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str, bytes] | bool:
     mechanism = _mechanism(group.get("parameterSet"))
     if algorithm == "ML-DSA" and mode == "keyGen":
@@ -428,6 +447,10 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
                 unhex(prompt["c"], "c"),
             )
             return {"k": shared}
+        if function == "encapsulationKeyCheck":
+            return _kem_check(mechanism, "pk", unhex(prompt["ek"], "ek"))
+        if function == "decapsulationKeyCheck":
+            return _kem_check(mechanism, "sk", unhex(prompt["dk"], "dk"))
         raise Unsupported(f"function {function} not executed")
     if algorithm == "SLH-DSA":
         raise Unsupported("SLH-DSA three-seed and context binding is not claimed")
