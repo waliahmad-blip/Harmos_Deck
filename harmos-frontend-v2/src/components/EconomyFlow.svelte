@@ -99,7 +99,7 @@
   });
 </script>
 
-<section class="hud-panel eflow sweep card-lift rail-fill" style="--sweep-delay:5s" role="button" tabindex="0" onclick={() => go("/custodian")} onkeydown={(e) => onCardKey(e, "/custodian")} aria-label="Economy flow — credits last 24 hours, open Custodian" title="Open Custodian">
+<div class="hud-panel eflow sweep card-lift rail-fill" style="--sweep-delay:5s" role="button" tabindex="0" onclick={() => go("/custodian")} onkeydown={(e) => onCardKey(e, "/custodian")} aria-label="Economy flow — credits last 24 hours, open Custodian" title="Open Custodian">
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--aegis); box-shadow:0 0 8px var(--aegis)"></span>
     <div class="titles">
@@ -151,7 +151,7 @@
     <span class="micro">LEDGER · MACHINA</span>
     <span class="micro">15s CYCLE</span>
   </footer>
-</section>
+</div>
 
 <style>
   .eflow { padding: 12px 14px; display: flex; flex-direction: column; }
