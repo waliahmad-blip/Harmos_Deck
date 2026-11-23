@@ -31,10 +31,9 @@ ZERO_OK = {
     "SLH-DSA-keyGen-FIPS205",
     "SLH-DSA-sigGen-FIPS205",
 }
-CORRUPT = {
-    "ML-DSA-sigVer-FIPS204-tr1",
-    "ML-KEM-keyGen-FIPS203-tr1",
-}
+# Upstream has no sigVer-tr1 or keyGen-tr1 set; every REQUIRED directory
+# is now a real set, so nothing is tolerated as a 404 body.
+CORRUPT: set[str] = set()
 ALLOWED = (
     "preHash preHash not executed",
     "signatureInterface internal not executed",
