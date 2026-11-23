@@ -977,9 +977,10 @@ class ListingService:
 
             items = []
             # Phase 22 — seller trust, batched: ONE herald query + ONE
-            # flag-count query for the whole page (never N+1 on a shelf).
-            # Cards gain seller_verdict / seller_deal_count / seller_trust;
-            # the square renders the badge and the tags straight off them.
+            # flag-count query + ONE photo query for the whole page. The
+            # previous loop ran a photo query per listing (N+1); this is the
+            # fix. Cards gain seller_verdict / seller_deal_count /
+            # seller_trust; the square renders the badge and the tags.
             seller_ids = [r.seller_herald_id for r in rows]
             herald_rows = []
             if seller_ids:
@@ -989,8 +990,23 @@ class ListingService:
                 )).scalars().all()
             heralds_by_id = {h.herald_id: h for h in herald_rows}
             trust_by_id = await herald_trust_map(herald_rows, db=s)
+
+            # One photo query for every listing on the page, grouped by id.
+            listing_ids = [r.listing_id for r in rows]
+            photo_rows = []
+            if listing_ids:
+                photo_rows = (await s.execute(
+                    select(BazarListingPhotoModel)
+                    .where(BazarListingPhotoModel.listing_id.in_(listing_ids))
+                    .order_by(BazarListingPhotoModel.listing_id,
+                              BazarListingPhotoModel.position)
+                )).scalars().all()
+            photos_by_listing: dict[str, list] = {}
+            for photo in photo_rows:
+                photos_by_listing.setdefault(photo.listing_id, []).append(photo.to_dict())
+
             for row in rows:
-                photos = await self._photos(s, row.listing_id)
+                photos = photos_by_listing.get(row.listing_id, [])
                 card = row.to_dict(include_photos=photos[:1])
                 card["photo_count"] = len(photos)
                 seller = heralds_by_id.get(row.seller_herald_id)
