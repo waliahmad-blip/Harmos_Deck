@@ -29,6 +29,8 @@ def load_vectors(path: str) -> dict[str, Any]:
         raise AcvpError(f"vector file unreadable: {type(exc).__name__}") from exc
     if not isinstance(data, dict) or "testGroups" not in data:
         raise AcvpError("vector file must be a JSON object with testGroups")
+    if not isinstance(data["testGroups"], list):
+        raise AcvpError("testGroups must be an array")
     return data
 
 
