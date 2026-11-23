@@ -148,7 +148,7 @@
   <div class="w-strip">
     <!-- THREAT RADAR — original sweep animation, live sentinel feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
+      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--proof)" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
         <div class="w-top">
           <ThreatRadar {blips} />
         </div>
@@ -163,7 +163,7 @@
 
     <!-- CONSENSUS ORBITAL — original orbiting seats, live synod state -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
+      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--noorix)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
         <header class="hud-head">
           <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
           <div class="titles">
@@ -185,7 +185,7 @@
 
     <!-- RECEIPT STREAM — original scroll cadence, live receipt feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
+      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--intel)" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
         <div class="w-top">
           <ReceiptStream receipts={receipts} level={receiptLevel} />
         </div>
@@ -226,5 +226,6 @@
 
   @media (max-width: 1199px) { .w-strip { grid-template-columns: 1fr; } }
   @media (max-width: 768px) { .w-frame { padding: 10px 12px; } }
-  .w-frame[role="button"] { cursor: pointer; }
+  .w-frame[role="button"] { cursor: pointer; transition: border-color 0.25s var(--ease-beat), box-shadow 0.25s var(--ease-beat); }
+  .w-frame[role="button"]:hover { border-color: var(--w-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--w-accent) 22%, transparent); }
 </style>
