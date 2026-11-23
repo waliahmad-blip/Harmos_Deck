@@ -2,12 +2,13 @@
 
 Fails if the split columns, the fee_split accessor, or the split response
 fields return to the model, the response schemas, or the migration chain.
-Imports no P0-open module.
+The retirement itself lives in 0015; nothing after it may re-add a column.
 """
 
 from __future__ import annotations
 
 import ast
+import re
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -18,6 +19,7 @@ from harmos.schemas import bazar as bazar_schemas
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
 _HEAD = "0026_sha512_widening_remaining"
+_RETIRE_REVISION = 15
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (
     "fee_split",
@@ -27,50 +29,22 @@ _RETIRED_FIELDS = (
 )
 
 
+def _version_number(path: Path) -> int | None:
+    match = re.match(r"(\d+)", path.name)
+    return int(match.group(1)) if match else None
+
+
 def test_realm_model_has_no_split_columns() -> None:
-    """Assert the realm table has none of the retired split columns.
-
-    Args:
-        None.
-
-    Returns:
-        None.
-
-    Raises:
-        AssertionError: If a retired column is still mapped.
-    """
     columns = {c.name for c in bazar_models.BazarRealmModel.__table__.columns}
     for name in _RETIRED_COLUMNS:
         assert name not in columns, name
 
 
 def test_realm_model_has_no_fee_split_accessor() -> None:
-    """Assert the realm model no longer exposes fee_split.
-
-    Args:
-        None.
-
-    Returns:
-        None.
-
-    Raises:
-        AssertionError: If the fee_split attribute is still present.
-    """
     assert not hasattr(bazar_models.BazarRealmModel, "fee_split")
 
 
 def test_response_schemas_carry_no_split_fields() -> None:
-    """Assert no bazar response schema declares a retired split field.
-
-    Args:
-        None.
-
-    Returns:
-        None.
-
-    Raises:
-        AssertionError: If any schema declares a retired field.
-    """
     for obj in vars(bazar_schemas).values():
         if (isinstance(obj, type) and issubclass(obj, BaseModel)
                 and obj.__module__ == bazar_schemas.__name__):
@@ -79,18 +53,26 @@ def test_response_schemas_carry_no_split_fields() -> None:
                 assert name not in fields, f"{obj.__name__}.{name}"
 
 
-def test_alembic_head_is_0023() -> None:
-    """Assert the migration chain has exactly one head, at 0023.
+def test_the_retirement_migration_drops_all_three_columns() -> None:
+    text = (_VERSIONS / "0015_retire_revenue_split.py").read_text(encoding="utf-8")
+    for name in _RETIRED_COLUMNS:
+        assert f'drop_column("{name}")' in text, name
 
-    Args:
-        None.
 
-    Returns:
-        None.
+def test_no_migration_after_the_retirement_re_adds_a_split_column() -> None:
+    offenders = []
+    for path in sorted(_VERSIONS.glob("*.py")):
+        number = _version_number(path)
+        if number is None or number <= _RETIRE_REVISION:
+            continue
+        text = path.read_text(encoding="utf-8")
+        for name in _RETIRED_COLUMNS:
+            if name in text:
+                offenders.append(f"{path.name}:{name}")
+    assert not offenders, offenders
 
-    Raises:
-        AssertionError: If the single head is not 0026_sha512_widening_remaining.
-    """
+
+def test_alembic_head_is_0026() -> None:
     revisions: set[str] = set()
     downs: set[str] = set()
     for path in _VERSIONS.glob("*.py"):

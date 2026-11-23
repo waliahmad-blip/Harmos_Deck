@@ -3,6 +3,7 @@
 from logging.config import fileConfig
 from sqlalchemy import engine_from_config, pool
 from alembic import context
+from alembic.script.revision import RangeNotAncestorError
 from harmos.database import Base
 from harmos.models import *  # noqa: F401,F403
 
@@ -58,7 +59,13 @@ def run_migrations_online() -> None:
         if target == "head" or target not in {r.revision for r in script.walk_revisions()}:
             target = script.get_current_head()
         current = MigrationContext.configure(connection).get_current_heads()
-        pending = list(script.iterate_revisions(target, current[0] if current else "base"))
+        # iterate_revisions(upper, lower) only walks upward. On a downgrade the
+        # current revision sits above the target, so the bounds must swap or this
+        # raises RangeNotAncestorError before a single migration runs.
+        try:
+            pending = list(script.iterate_revisions(target, current[0] if current else "base"))
+        except RangeNotAncestorError:
+            pending = list(script.iterate_revisions(current[0], target))
         assert_no_destructive(
             [(rev.revision, _Path(rev.path).read_text(encoding="utf-8")) for rev in pending],
             os.environ,

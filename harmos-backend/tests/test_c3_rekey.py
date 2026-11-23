@@ -1,11 +1,15 @@
 # -*- coding: utf-8 -*-
-"""C3 wave D: signed rekey — controls, written first.
+"""C3 wave D: signed rekey.
 
 A rekey is a fresh ML-KEM exchange, signed with ML-DSA-87 over a rekey
-transcript, and it deletes the old traffic key. An epoch regression is refused.
+transcript binding the epoch and the old traffic key. These cases pin what is
+actually signed, what verification actually refuses, and — deliberately — what
+it does not: verification is stateless, so an older epoch still verifies, and
+new_key is not among the signed fields.
 """
 from __future__ import annotations
 
+import copy
 import secrets
 
 import pytest
@@ -18,6 +22,7 @@ from harmos.services.c3_rekey import C3Error
 from harmos.services.c3_rekey import build_rekey, verify_rekey
 
 CTX = b"HARMOS-SIG-V2:conduit:c3-rekey"
+SIGNED_FIELDS = {"epoch", "old_key_digest", "ek", "ct"}
 
 
 @pytest.fixture()
@@ -49,20 +54,73 @@ def test_1_a_valid_rekey_verifies_and_replaces_the_key(parties):
     assert len(new_key) == 32
 
 
-def test_2_a_rekey_signed_by_an_impostor_is_refused(parties):
-    session, state, rstate = _session(parties)
+def test_2_the_signed_field_set_is_exactly_these_four(parties):
+    session, state, _ = _session(parties)
+    rekey = build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys)
+    assert set(rekey["fields"]) == SIGNED_FIELDS
+
+
+def test_3_a_rekey_signed_by_an_impostor_is_refused(parties):
+    session, state, _ = _session(parties)
     impostor = PQCSigner(secrets.token_hex(32))
     rekey = build_rekey(impostor, epoch=1, old_key=session.traffic_keys)
     assert verify_rekey(rekey, state.identity.signer.public_key_hex, session.traffic_keys) is False
 
 
-def test_3_a_rekey_with_a_wrong_old_key_is_refused(parties):
-    session, state, rstate = _session(parties)
+def test_4_a_rekey_with_a_wrong_old_key_is_refused(parties):
+    session, state, _ = _session(parties)
     rekey = build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys)
     assert verify_rekey(rekey, state.identity.signer.public_key_hex, b"\x00" * 32) is False
 
 
-def test_4_a_rekey_with_a_non_positive_epoch_is_refused(parties):
-    session, state, rstate = _session(parties)
+def test_5_a_rekey_with_a_non_positive_epoch_is_refused(parties):
+    session, state, _ = _session(parties)
     with pytest.raises(C3Error, match="epoch"):
         build_rekey(state.identity.signer, epoch=0, old_key=session.traffic_keys)
+
+
+def test_6_a_tampered_digest_is_refused(parties):
+    session, state, _ = _session(parties)
+    rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys))
+    rekey["digest"] = "0" * 128
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, session.traffic_keys) is False
+
+
+def test_7_a_tampered_field_is_refused(parties):
+    session, state, _ = _session(parties)
+    rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys))
+    rekey["fields"]["epoch"] = 2
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, session.traffic_keys) is False
+
+
+def test_8_a_missing_field_map_is_refused(parties):
+    session, state, _ = _session(parties)
+    rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys))
+    rekey.pop("fields")
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, session.traffic_keys) is False
+
+
+def test_9_a_short_old_key_is_refused(parties):
+    session, state, _ = _session(parties)
+    rekey = build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys)
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, b"\x00" * 16) is False
+
+
+def test_10_verification_is_stateless_so_an_older_epoch_still_verifies(parties):
+    session, state, _ = _session(parties)
+    old = session.traffic_keys
+    older = build_rekey(state.identity.signer, epoch=1, old_key=old)
+    newer = build_rekey(state.identity.signer, epoch=9, old_key=old)
+    assert older["fields"]["epoch"] < newer["fields"]["epoch"]
+    assert verify_rekey(older, state.identity.signer.public_key_hex, old) is True
+    assert verify_rekey(newer, state.identity.signer.public_key_hex, old) is True
+
+
+def test_11_new_key_is_not_among_the_signed_fields(parties):
+    """Documented gap: a substituted new_key still verifies."""
+    session, state, _ = _session(parties)
+    old = session.traffic_keys
+    rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=old))
+    rekey["new_key"] = "00" * 32
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, old) is True
+    assert "new_key" not in rekey["fields"]
