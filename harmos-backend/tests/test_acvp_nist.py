@@ -24,8 +24,8 @@ FLOORS = {
     "ML-KEM-encapDecap-FIPS203": 165,
     "ML-KEM-encapDecap-FIPS203-tr1": 195,
     "ML-KEM-keyGen-FIPS203": 75,
-    "SLH-DSA-sigVer-FIPS205": 168,
-    "SLH-DSA-sigGen-FIPS205": 84,
+    "SLH-DSA-sigVer-FIPS205": 336,
+    "SLH-DSA-sigGen-FIPS205": 456,
     "ML-DSA-keyGen-FIPS204": 75,
     "SLH-DSA-keyGen-FIPS205": 120,
 }
@@ -39,7 +39,6 @@ ALLOWED = (
     "signatureInterface internal not executed",
     "testType VAL not executed",
     "SLH-DSA keyGen not executed",
-    "SLH-DSA hedged sigGen not executed",
     "function decapsulationKeyCheck not executed",
     "function encapsulationKeyCheck not executed",
 )

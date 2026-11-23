@@ -147,12 +147,15 @@ def _mechanism(parameter_set: str) -> str:
     return parameter_set
 
 
-def _require_flags(group: dict) -> None:
+def _require_flags(group: dict, algorithm: str = "") -> None:
     test_type = group.get("testType", "AFT")
     if test_type not in ("AFT", "VAL"):
         raise Unsupported(f"testType {test_type} not executed")
     pre_hash = group.get("preHash")
-    if pre_hash not in (None, "pure"):
+    # SLH-DSA prehash has its own liboqs mechanisms. ML-DSA prehash needs the
+    # HashML-DSA entry point, which builds M' with domain byte 0x01; the exported
+    # pure API hardcodes 0x00 and this build ships no prehash mechanism.
+    if pre_hash not in (None, "pure") and algorithm != "SLH-DSA":
         raise Unsupported(f"preHash {pre_hash} not executed")
     interface = group.get("signatureInterface")
     if interface not in (None, "external"):
@@ -412,6 +415,19 @@ def _slh_pure_mechanism(parameter_set: str) -> str:
     return f"SLH_DSA_PURE_{family}_{rest[:-1].upper()}{rest[-1].upper()}"
 
 
+def _slh_prehash_mechanism(parameter_set: str, hash_alg: str) -> str:
+    body = parameter_set.removeprefix("SLH-DSA-").replace("-", "_").upper()
+    alg = hash_alg.upper().replace("-", "_").replace("/", "_")
+    return f"SLH_DSA_{alg}_PREHASH_{body}"
+
+
+def _slh_mechanism(group: dict, prompt: dict) -> str:
+    """Pure mechanism, or the prehash variant when the group is prehash."""
+    if group.get("preHash") not in (None, "pure"):
+        return _slh_prehash_mechanism(group["parameterSet"], prompt["hashAlg"])
+    return _slh_pure_mechanism(group["parameterSet"])
+
+
 def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str, bytes] | bool:
     mechanism = _mechanism(group.get("parameterSet"))
     if algorithm == "ML-DSA" and mode == "keyGen":
@@ -425,19 +441,21 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
         else:
             raise Unsupported("sigGen has neither sk nor seed keyFormat")
         rnd = unhex(prompt["rnd"], "rnd") if "rnd" in prompt else b"\x00" * 32
+        message = unhex(prompt["message"], "message")
         signature = _sign(
             mechanism,
             secret_key,
-            unhex(prompt["message"], "message"),
+            message,
             unhex(prompt.get("context", ""), "context"),
             rnd,
         )
         return {"signature": signature}
     if algorithm == "ML-DSA" and mode == "sigVer":
+        message = unhex(prompt["message"], "message")
         return _verify(
             mechanism,
             unhex(prompt["pk"], "pk"),
-            unhex(prompt["message"], "message"),
+            message,
             unhex(prompt["signature"], "signature"),
             unhex(prompt.get("context", ""), "context"),
         )
@@ -475,25 +493,27 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
         public_key, secret_key = _keygen_sig(
             _slh_pure_mechanism(group["parameterSet"]), seed)
         return {"pk": public_key, "sk": secret_key}
-    if algorithm == "SLH-DSA" and mode == "sigGen" and group.get("preHash") in (None, "pure"):
-        if group.get("deterministic") is False:
-            raise Unsupported("SLH-DSA hedged sigGen not executed")
+    if algorithm == "SLH-DSA" and mode == "sigGen":
         # FIPS 205 sk layout is sk.seed||sk.prf||pk.seed||pk.root, n bytes each.
         # Deterministic signing sets opt_rand = PK.seed, so the RNG buffer is
-        # PK.seed repeated to 4n bytes.
+        # PK.seed repeated to 4n bytes; hedged signing supplies its own
+        # additionalRandomness instead.
         secret_key = unhex(prompt["sk"], "sk")
-        n = len(secret_key) // 4
-        pk_seed = secret_key[2 * n:3 * n]
+        if group.get("deterministic") is False:
+            rnd = unhex(prompt["additionalRandomness"], "additionalRandomness")
+        else:
+            n = len(secret_key) // 4
+            rnd = secret_key[2 * n:3 * n] * 4
         return {"signature": _sign(
-            _slh_pure_mechanism(group["parameterSet"]),
+            _slh_mechanism(group, prompt),
             secret_key,
             unhex(prompt["message"], "message"),
             unhex(prompt.get("context", ""), "context"),
-            pk_seed * 4,
+            rnd,
         )}
-    if algorithm == "SLH-DSA" and mode == "sigVer" and group.get("preHash") in (None, "pure"):
+    if algorithm == "SLH-DSA" and mode == "sigVer":
         return _verify(
-            _slh_pure_mechanism(group["parameterSet"]),
+            _slh_mechanism(group, prompt),
             unhex(prompt["pk"], "pk"),
             unhex(prompt["message"], "message"),
             unhex(prompt["signature"], "signature"),
@@ -548,7 +568,7 @@ def run_directory(name: str, root: Path = VECTOR_ROOT) -> DirectoryReport:
         tg_id = group.get("tgId")
         tests = group.get("tests", [])
         try:
-            _require_flags(group)
+            _require_flags(group, prompt.get("algorithm", ""))
         except Unsupported as exc:
             report.unsupported += len(tests)
             note = f"tgId={tg_id} {exc}"
