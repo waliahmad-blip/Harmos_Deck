@@ -254,9 +254,18 @@ def _keygen_sig(mechanism: str, seed: bytes) -> tuple[bytes, bytes]:
     oqs = _oqs()
     signer = oqs.Signature(mechanism)
     try:
-        if not _accepts(signer.generate_keypair, "seed"):
-            raise Unsupported("Signature.generate_keypair has no seed argument")
-        public_key = signer.generate_keypair(seed)
+        if _accepts(signer.generate_keypair, "seed"):
+            public_key = signer.generate_keypair(seed)
+        else:
+            # No *_derand symbol is exported, but OQS_SIG_keypair draws its seed
+            # from OQS_randombytes, so the ACVP seed through the callback
+            # reproduces keypair_derand exactly. Restore unconditionally.
+            set_sign_rnd(seed)
+            install_zero_randombytes()
+            try:
+                public_key = signer.generate_keypair()
+            finally:
+                restore_system_randombytes()
         secret_key = signer.export_secret_key()
         return public_key, secret_key
     finally:
@@ -457,6 +466,15 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
         if function == "decapsulationKeyCheck":
             return _kem_check(mechanism, "sk", unhex(prompt["dk"], "dk"))
         raise Unsupported(f"function {function} not executed")
+    if algorithm == "SLH-DSA" and mode == "keyGen":
+        # FIPS 205 keygen takes sk_seed||sk_prf||pub_seed; the vectors carry
+        # them as three fields, and the RNG callback supplies the concatenation.
+        seed = (unhex(prompt["skSeed"], "skSeed")
+                + unhex(prompt["skPrf"], "skPrf")
+                + unhex(prompt["pkSeed"], "pkSeed"))
+        public_key, secret_key = _keygen_sig(
+            _slh_pure_mechanism(group["parameterSet"]), seed)
+        return {"pk": public_key, "sk": secret_key}
     if algorithm == "SLH-DSA" and mode == "sigGen" and group.get("preHash") in (None, "pure"):
         if group.get("deterministic") is False:
             raise Unsupported("SLH-DSA hedged sigGen not executed")

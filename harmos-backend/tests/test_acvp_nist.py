@@ -19,18 +19,18 @@ VECTOR_ROOT = ROOT / "tests" / "vectors" / "acvp"
 
 FLOORS = {
     "ML-DSA-sigGen-FIPS204": 90,
-    "ML-DSA-sigGen-FIPS204-tr1": 90,
+    "ML-DSA-sigGen-FIPS204-tr1": 180,
     "ML-DSA-sigVer-FIPS204": 45,
     "ML-KEM-encapDecap-FIPS203": 165,
     "ML-KEM-encapDecap-FIPS203-tr1": 195,
     "ML-KEM-keyGen-FIPS203": 75,
     "SLH-DSA-sigVer-FIPS205": 168,
     "SLH-DSA-sigGen-FIPS205": 84,
+    "ML-DSA-keyGen-FIPS204": 75,
+    "SLH-DSA-keyGen-FIPS205": 120,
 }
-ZERO_OK = {
-    "ML-DSA-keyGen-FIPS204",
-    "SLH-DSA-keyGen-FIPS205",
-}
+# No set executes zero cases any more.
+ZERO_OK: set[str] = set()
 # Upstream has no sigVer-tr1 or keyGen-tr1 set; every REQUIRED directory
 # is now a real set, so nothing is tolerated as a 404 body.
 CORRUPT: set[str] = set()
@@ -38,8 +38,6 @@ ALLOWED = (
     "preHash preHash not executed",
     "signatureInterface internal not executed",
     "testType VAL not executed",
-    "Signature.generate_keypair has no seed argument",
-    "KeyEncapsulation.generate_keypair has no seed argument",
     "SLH-DSA keyGen not executed",
     "SLH-DSA hedged sigGen not executed",
     "function decapsulationKeyCheck not executed",
