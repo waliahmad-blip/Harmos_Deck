@@ -146,3 +146,68 @@ def test_a_size_below_one_is_422(client, log, bad):
 def test_the_route_is_public(client, log):
     log(4)
     assert client.get(URL, params={"from_size": 1, "to_size": 2}).status_code == 200
+
+
+# --------------------------------------------------------------------------
+# The wire advertises a hash and two prefixes. These pin the advertisement to
+# the bytes, so a silent change to either fails here rather than in a browser.
+# --------------------------------------------------------------------------
+
+
+def _hasher(wire):
+    return getattr(hashlib, wire["hash"])
+
+
+def _fold(preimages, wire):
+    """RFC 6962 MTH with promotion, using only the advertised hash and prefixes."""
+    if len(preimages) == 1:
+        return _hasher(wire)(bytes.fromhex(wire["leaf_prefix_hex"]) + preimages[0]).digest()
+    split = 1 << ((len(preimages) - 1).bit_length() - 1)
+    return _hasher(wire)(
+        bytes.fromhex(wire["node_prefix_hex"])
+        + _fold(preimages[:split], wire)
+        + _fold(preimages[split:], wire)
+    ).digest()
+
+
+def _independent_root(days, wire):
+    preimages = [bytes.fromhex(epoch.checkpoint_leaf(d.epoch_day, d.root)) for d in days]
+    return _fold(preimages, wire).hex()
+
+
+def test_the_wire_names_the_hash_and_prefixes(client, log):
+    log(2)
+    wire = _body(client, from_size=1, to_size=2)["wire"]
+    assert wire["hash"] == "sha512"
+    assert wire["leaf_prefix_hex"] == "00"
+    assert wire["node_prefix_hex"] == "01"
+
+
+def test_the_advertised_prefixes_are_the_real_ones(client, log):
+    log(2)
+    wire = _body(client, from_size=1, to_size=2)["wire"]
+    digest = bytes.fromhex(_digest("leaf-probe"))
+    left, right = bytes.fromhex(_digest("left")), bytes.fromhex(_digest("right"))
+    assert epoch.leaf_hash(digest) == hashlib.sha512(
+        bytes.fromhex(wire["leaf_prefix_hex"]) + digest).digest()
+    assert epoch.node_hash(left, right) == hashlib.sha512(
+        bytes.fromhex(wire["node_prefix_hex"]) + left + right).digest()
+
+
+def test_the_new_root_is_reproducible_from_the_wire_alone(client, log):
+    days = log(5)
+    body = _body(client, from_size=1, to_size=5)
+    assert _independent_root(days[:5], body["wire"]) == body["new_root"]
+
+
+def test_the_old_root_is_reproducible_from_the_wire_alone(client, log):
+    days = log(5)
+    body = _body(client, from_size=3, to_size=5)
+    assert _independent_root(days[:3], body["wire"]) == body["old_root"]
+
+
+def test_a_wrong_advertised_hash_does_not_reproduce_the_root(client, log):
+    days = log(4)
+    body = _body(client, from_size=1, to_size=4)
+    wrong = dict(body["wire"], hash="sha256")
+    assert _independent_root(days, wrong) != body["new_root"]
