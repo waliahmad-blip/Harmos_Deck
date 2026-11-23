@@ -115,3 +115,26 @@ def test_6_an_officer_record_clears_a_tripped_switch_over_the_real_listener(offi
     finally:
         svc.stop()
     assert wd.check() is False
+
+
+def test_7_the_signed_record_has_the_wire_shape(officer_seed):
+    _, path = officer_seed
+    record = sign_record(seed_file=str(path), actor="officer-1", sequence=7)
+    assert set(record) == {"fields", "digest", "signature"}
+    assert record["fields"]["action"] == "rearm"
+    assert record["fields"]["actor"] == "officer-1"
+    assert record["fields"]["sequence"] == 7
+    assert len(bytes.fromhex(record["digest"])) == 64
+
+
+def test_8_the_seed_file_is_read_through_trailing_whitespace(officer_seed):
+    seed, path = officer_seed
+    path.write_text(f"  {seed}\n\n", encoding="utf-8")
+    assert sign_record(seed_file=str(path), actor="officer-1", sequence=1)["fields"]["actor"] == "officer-1"
+
+
+def test_9_write_record_refuses_an_unwritable_directory(officer_seed, tmp_path):
+    from harmos.services.dms_rearm_cli import write_record
+    record = sign_record(seed_file=str(officer_seed[1]), actor="officer-1", sequence=1)
+    with pytest.raises((RearmToolError, OSError)):
+        write_record(record, str(tmp_path / "absent-dir" / "rearm.json"))

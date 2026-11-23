@@ -141,3 +141,43 @@ def test_7_a_wall_clock_jump_does_not_change_the_outcome(fleet, clock, make_watc
     monkeypatch.setattr(_time, "time", lambda: jumped)
     clock.advance(1.0)
     assert wd.check() is False, "only the monotonic clock may decide silence"
+
+
+@pytest.mark.parametrize("bad", [None, {}, "not-a-dict", {"fields": {}}, {"signature": "00"}])
+def test_8_a_malformed_pulse_is_refused_not_raised(make_watchdog, bad):
+    wd = make_watchdog()
+    ok, reason = wd.accept_pulse(bad)
+    assert ok is False
+    assert reason
+
+
+def test_9_a_tampered_digest_is_refused(fleet, make_watchdog):
+    wd = make_watchdog()
+    pulse = _pulse(fleet, 1)
+    pulse["digest"] = "0" * 128
+    ok, reason = wd.accept_pulse(pulse)
+    assert ok is False
+    assert "digest" in reason.lower()
+
+
+def test_10_a_tampered_signature_is_refused(fleet, make_watchdog):
+    wd = make_watchdog()
+    pulse = _pulse(fleet, 1)
+    pulse["signature"] = "0" * 9254
+    ok, reason = wd.accept_pulse(pulse)
+    assert ok is False
+    assert "signature" in reason.lower()
+
+
+def test_11_sequence_zero_is_refused(fleet, make_watchdog):
+    wd = make_watchdog()
+    ok, reason = wd.accept_pulse(_pulse(fleet, 0))
+    assert ok is False
+    assert "sequence" in reason.lower()
+
+
+def test_12_a_refused_pulse_leaves_the_sequence_untouched(fleet, make_watchdog):
+    wd = make_watchdog()
+    assert wd.accept_pulse(_pulse(fleet, 3))[0] is True
+    assert wd.accept_pulse(_pulse(fleet, 1))[0] is False
+    assert wd.accept_pulse(_pulse(fleet, 4))[0] is True

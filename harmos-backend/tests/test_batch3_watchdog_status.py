@@ -104,3 +104,41 @@ def test_5_the_client_returns_the_live_state(fleet, service, watchdog):
 def test_6_the_client_refuses_a_non_loopback_target():
     with pytest.raises(ValueError, match="loopback"):
         fetch_status("http://10.0.0.5:8765/v1/dms/status")
+
+
+def test_7_the_status_route_is_read_only(service):
+    req = urllib.request.Request(f"http://127.0.0.1:{service.port}/v1/dms/status",
+                                 data=b"{}", method="POST",
+                                 headers={"Content-Type": "application/json"})
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        urllib.request.urlopen(req, timeout=5)
+    assert exc.value.code == 405
+
+
+def test_8_the_status_document_has_typed_fields(service):
+    body = _get_status(service.port)
+    assert isinstance(body["tripped"], bool)
+    assert isinstance(body["last_seq"], int)
+    assert isinstance(body["last_rearm_seq"], int)
+    assert isinstance(body["seconds_since_pulse"], (int, float))
+    assert isinstance(body["timeout_s"], (int, float))
+
+
+def test_9_the_status_is_served_as_json(service):
+    with urllib.request.urlopen(f"http://127.0.0.1:{service.port}/v1/dms/status", timeout=5) as resp:
+        assert resp.headers["Content-Type"].startswith("application/json")
+
+
+def test_10_a_rearm_is_reflected_in_the_status(fleet, clock, tmp_path):
+    from harmos.services.dms_rearm import build_rearm_record
+    officer = PQCSigner(secrets.token_hex(32))
+    wd = DmsWatchdog(pinned_public_key_hex=fleet.public_key_hex, timeout_seconds=TIMEOUT_S,
+                     state_path=str(tmp_path / "s.json"), monotonic=clock,
+                     alarm=lambda _r: None, officer_public_key_hex=officer.public_key_hex)
+    sender = PulseSender(signer=fleet, url="http://127.0.0.1:1/v1/dms/pulse",
+                         interval_s=5.0, start_sequence=0)
+    assert wd.accept_pulse(sender.next_pulse())[0] is True
+    clock.advance(TIMEOUT_S + 1)
+    assert wd.check() is True
+    assert wd.accept_rearm(build_rearm_record(officer, actor="officer-1", sequence=1))[0] is True
+    assert wd.peek_status()["last_rearm_seq"] == 1

@@ -45,6 +45,9 @@ class _PulseHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_POST(self) -> None:  # noqa: N802
+        if self.path == STATUS_PATH:
+            self._send(405, {"accepted": False, "reason": "method not allowed"})
+            return
         if self.path not in (PULSE_PATH, REARM_PATH):
             self._send(404, {"accepted": False, "reason": "not found"})
             return

@@ -87,3 +87,44 @@ def test_7_the_sender_refuses_to_start_without_the_fleet_key(monkeypatch):
     monkeypatch.delenv("HARMOS_PQC_PRIVATE_KEY", raising=False)
     with pytest.raises(PulseSenderError, match="HARMOS_PQC_PRIVATE_KEY"):
         build_from_env({"HARMOS_DMS_SENDER_URL": "http://127.0.0.1:8765/v1/dms/pulse"})
+
+
+def test_8_a_pulse_carries_every_wire_field(fleet):
+    sender = PulseSender(signer=fleet, url="http://127.0.0.1:1/v1/dms/pulse", interval_s=5.0)
+    pulse = sender.next_pulse()
+    assert set(pulse) == {"fields", "digest", "signature"}
+    assert set(pulse["fields"]) == {"enclave_id", "sequence_number", "timestamp"}
+    assert len(bytes.fromhex(pulse["digest"])) == 64
+
+
+def test_9_start_sequence_is_honoured(fleet):
+    sender = PulseSender(signer=fleet, url="http://127.0.0.1:1/v1/dms/pulse",
+                         interval_s=5.0, start_sequence=41)
+    assert sender.next_pulse()["fields"]["sequence_number"] == 42
+
+
+def test_10_the_interval_bounds_are_inclusive(fleet):
+    for value in (1.0, 30.0):
+        PulseSender(signer=fleet, url="http://127.0.0.1:1/v1/dms/pulse", interval_s=value)
+
+
+def test_11_build_from_env_returns_a_usable_sender(fleet):
+    sender = build_from_env({
+        "HARMOS_PQC_PRIVATE_KEY": secrets.token_hex(32),
+        "HARMOS_DMS_SENDER_URL": "http://127.0.0.1:8765/v1/dms/pulse",
+    })
+    assert isinstance(sender, PulseSender)
+    # The default start sequence is the wall-clock epoch second, so a restart
+    # cannot replay a low sequence against a fresh watchdog.
+    first = sender.next_pulse()["fields"]["sequence_number"]
+    second = sender.next_pulse()["fields"]["sequence_number"]
+    assert first > 1
+    assert second == first + 1
+
+
+def test_12_build_from_env_refuses_a_non_loopback_url():
+    with pytest.raises(PulseSenderError, match="loopback"):
+        build_from_env({
+            "HARMOS_PQC_PRIVATE_KEY": secrets.token_hex(32),
+            "HARMOS_DMS_SENDER_URL": "http://10.0.0.5:8765/v1/dms/pulse",
+        })

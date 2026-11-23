@@ -157,3 +157,45 @@ def test_9_a_watchdog_with_no_officer_key_refuses_every_rearm(fleet, officer, cl
     ok, reason = wd.accept_rearm(build_rearm_record(officer, actor="officer-1", sequence=1))
     assert ok is False
     assert "no officer key" in reason
+
+
+@pytest.mark.parametrize("bad", [None, {}, "not-a-record", {"fields": {}}])
+def test_10_a_malformed_rearm_record_is_refused(fleet, clock, make, bad):
+    wd = _tripped(fleet, clock, make)
+    ok, reason = wd.accept_rearm(bad)
+    assert ok is False
+    assert reason
+
+
+def test_11_a_tampered_signature_is_refused(fleet, officer, clock, make):
+    wd = _tripped(fleet, clock, make)
+    record = build_rearm_record(officer, actor="officer-1", sequence=1)
+    record["signature"] = "0" * 9254
+    ok, reason = wd.accept_rearm(record)
+    assert ok is False
+    assert "signature" in reason.lower()
+    assert wd.check() is True
+
+
+def test_12_sequence_zero_is_refused_at_build_time(officer):
+    with pytest.raises(ValueError, match="sequence"):
+        build_rearm_record(officer, actor="officer-1", sequence=0)
+
+
+def test_12b_a_record_carrying_sequence_zero_is_refused(fleet, officer, clock, make):
+    wd = _tripped(fleet, clock, make)
+    record = build_rearm_record(officer, actor="officer-1", sequence=1)
+    record["fields"]["sequence"] = 0
+    ok, reason = wd.accept_rearm(record)
+    assert ok is False
+    assert wd.check() is True
+
+
+def test_13_a_rearm_when_not_tripped_does_not_raise(fleet, officer, clock, make):
+    wd = make()
+    sender = PulseSender(signer=fleet, url="http://127.0.0.1:1/v1/dms/pulse",
+                         interval_s=5.0, start_sequence=0)
+    assert wd.accept_pulse(sender.next_pulse())[0] is True
+    ok, _reason = wd.accept_rearm(build_rearm_record(officer, actor="officer-1", sequence=1))
+    assert ok in (True, False)
+    assert wd.check() is False

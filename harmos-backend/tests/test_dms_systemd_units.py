@@ -68,3 +68,25 @@ def test_6_systemd_analyze_accepts_both_units():
     result = subprocess.run([tool, "verify", str(WATCHDOG), str(SENDER)],
                             capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr or result.stdout
+
+
+def test_7_the_watchdog_unit_never_carries_the_fleet_seed():
+    wd = _text(WATCHDOG)
+    assert "HARMOS_PQC_PRIVATE_KEY" not in wd or "EnvironmentFile" in wd
+    assert "harmos.services.dms_watchdog_main" in wd
+
+
+def test_8_each_unit_carries_a_description():
+    for path in (WATCHDOG, SENDER):
+        assert re.search(r"^Description=\S", _text(path), re.M), path.name
+
+
+def test_9_both_units_have_an_exec_start():
+    for path in (WATCHDOG, SENDER):
+        assert re.search(r"^ExecStart=\S", _text(path), re.M), path.name
+
+
+def test_10_the_unit_files_are_world_readable():
+    import os
+    for path in (WATCHDOG, SENDER):
+        assert os.stat(path).st_mode & 0o044 == 0o044, path.name
