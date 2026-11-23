@@ -5186,3 +5186,21 @@ Y2. C3 HANDSHAKE WAVES A AND B COMPLETE (commit 0f120ca). The module passes
     13/13 conformance controls against the real PQCSigner backend. Waves C and D
     (genesis-signed certificates, membership table, signed rekey, flip gate)
     remain open.
+
+================================================================================
+APPENDIX Z — SESSION RECORD 2026-11-23 (ISO 8601 UTC)
+Appended. No earlier text was edited.
+================================================================================
+
+Z1. D-19 RULED — REGISTRY TREE ROOT AUTHENTICATION. The registry tree root is
+    authenticated by an ML-DSA-87 signature over the root, under a dedicated
+    context, pinned out of band. This matches every other tree in the project.
+    The root is never trusted from a carried value.
+
+Z2. WIRE V2 SECTION 9 ITEM 10 RULED — LEAF ENCODING. A leaf is
+    0x00 || SHA-512(canonical fields). This matches the existing day-tree and
+    checkpoint-tree encoding (the 0x00/0x01 prefix convention in epoch.py).
+    The 0x00 prefix marks a leaf; 0x01 marks an internal node.
+
+Z3. API CONTRACT WRITTEN. docs/API_CONTRACT.md lists 894 routes across 37
+    planes, classified by auth. The flattened /v2/ dispute paths remain open.
