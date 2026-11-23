@@ -268,6 +268,10 @@ def _keygen_sig(mechanism: str, seed: bytes) -> tuple[bytes, bytes]:
 
 
 def _keygen_kem(mechanism: str, seed: bytes) -> tuple[bytes, bytes]:
+    return _kem_keypair_derand(mechanism, seed)
+
+
+def _keygen_kem_unused(mechanism: str, seed: bytes) -> tuple[bytes, bytes]:
     oqs = _oqs()
     kem = oqs.KeyEncapsulation(mechanism)
     try:
