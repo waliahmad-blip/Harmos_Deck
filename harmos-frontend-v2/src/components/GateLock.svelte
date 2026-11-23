@@ -19,15 +19,11 @@
     { id: 11, name: "OMEGA",    shape: "eye",       color: "#f43f5e", glow: "rgba(244,63,94,0.4)" },
   ];
 
-  // NOTE: the sovereign sequence is deliberately NOT rendered anywhere in
-  // the UI. It is issued offline to the operator. The lock must stand on
-  // its own — no hint, no spoiler, no bypass.
-  //
-  // TRUSTED DEVICE SEAL — after one correct sovereign entry, the machine's
-  // address (hostname) is sealed into this browser's localStorage via
-  // trustGate. Later launches skip the glyph matrix entirely. To re-arm
-  // the lock on a trusted machine, run in the browser console:
-  //   localStorage.removeItem("harmos.trusted-device")
+  // The sovereign sequence is deliberately NOT rendered anywhere in the UI.
+  // It is issued offline to the operator. The lock stands on its own — no
+  // hint, no spoiler, no bypass. After one correct entry the device pass is
+  // sealed into localStorage via trustGate; later launches skip the matrix.
+  // Re-arm on a trusted machine: localStorage.removeItem("harmos.trusted-device")
 
   let entered: number[] = $state([]);
   let shake = $state(false);
@@ -35,7 +31,6 @@
   let attempts = $state(0);
   let statusMsg = $state("Awaiting sovereign convergence...");
 
-  // ── ACCESS GRANTED portal sequence ──────────────────────────────────
   let portalText = $state("");
   let recap = $state<boolean[]>([false, false, false, false]);
   let sealed = $state(false);
@@ -43,7 +38,6 @@
   let bloomTimers: ReturnType<typeof setTimeout>[] = [];
   const SCRAMBLE_CHARS = "!<>-_\/[]{}=+*^?#01";
 
-  /** Decode-style text reveal: glyphs churn, characters lock in L→R. */
   function scrambleTo(final: string, dur = 900) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) { portalText = final; return; }
@@ -68,6 +62,10 @@
   let latencyHist = $state<number[]>([]);
   let liveUptime = $state(0);
   let devicePassValid = $state<boolean | null>(null);
+  let probeCount = $state(0);
+  let passExpiryDays = $state<number | null>(null);
+  let attemptLog = $state<{ n: number; t: string; ok: boolean }[]>([]);
+  let verifying = $state(false);
 
   const latencyPoints = $derived.by(() => {
     const h = latencyHist.length ? latencyHist : [0];
@@ -75,15 +73,44 @@
     return h.map((v, i) => `${(i / Math.max(1, h.length - 1)) * 200},${28 - (v / max) * 26}`).join(" ");
   });
 
+  const latStats = $derived.by(() => {
+    const h = latencyHist;
+    if (!h.length) return { min: 0, avg: 0, max: 0, jitter: 0 };
+    const min = Math.min(...h);
+    const max = Math.max(...h);
+    const avg = Math.round(h.reduce((a, b) => a + b, 0) / h.length);
+    const jitter = h.length > 1
+      ? Math.round(Math.sqrt(h.reduce((a, b) => a + (b - avg) ** 2, 0) / h.length))
+      : 0;
+    return { min, avg, max, jitter };
+  });
+
+  const uptimeLabel = $derived(`${Math.floor(liveUptime / 60)}m ${liveUptime % 60}s`);
+  const deviceLabel = $derived.by(() => {
+    const d = deviceId();
+    return d.length > 12 ? `${d.slice(0, 6)}…${d.slice(-4)}` : d;
+  });
+
+  // Unlock path progress driven by real interaction state.
+  const unlockStep = $derived.by(() => {
+    if (devicePassValid === true && bloom) return 5;
+    if (verifying) return 3;
+    if (entered.length === 4) return 2;
+    if (entered.length > 0) return 1;
+    return 0;
+  });
+
   async function probe(): Promise<void> {
     const t0 = performance.now();
     try {
       const r = await fetch(`${AGENT_BASE}/healthz`, { cache: "no-store" });
       const ms = Math.round(performance.now() - t0);
+      probeCount++;
       gatewayUp = r.ok;
       liveLatency = r.ok ? ms : null;
       if (r.ok) latencyHist = [...latencyHist.slice(-19), ms];
     } catch {
+      probeCount++;
       gatewayUp = false;
       liveLatency = null;
     }
@@ -98,7 +125,7 @@
   });
 
   function press(g: typeof GLYPHS[0]) {
-    if (bloom) return;
+    if (bloom || verifying) return;
     if (entered.length >= 4) return;
     entered = [...entered, g.id];
     statusMsg = `Glyph ${g.name} inscribed... (${entered.length}/4)`;
@@ -107,16 +134,24 @@
 
   async function check() {
     attempts++;
+    verifying = true;
     statusMsg = "Verifying with the sovereign core…";
+    const t = new Date().toLocaleTimeString([], { hour12: false });
     try {
       const r = await fetch(`${AGENT_BASE}/v1/auth/glyph/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequence: entered, device_id: deviceId() }) });
-      const d = (await r.json().catch(() => ({}))) as { detail?: string; device_pass?: string };
+      const d = (await r.json().catch(() => ({}))) as { detail?: string; device_pass?: string; expires_in?: number };
       if (!r.ok || !d.device_pass) {
-        shake = true; statusMsg = String(d.detail ?? "SOVEREIGN CONVERGENCE FAILED.") + " — ATTEMPT #" + attempts;
+        attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);
+        shake = true; verifying = false;
+        statusMsg = String(d.detail ?? "SOVEREIGN CONVERGENCE FAILED.") + " — ATTEMPT #" + attempts;
         setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
         return;
       }
+      attemptLog = [{ n: attempts, t, ok: true }, ...attemptLog].slice(0, 6);
+      if (typeof d.expires_in === "number") passExpiryDays = Math.round(d.expires_in / 86400);
       sealTrust(d.device_pass);
+      devicePassValid = true;
+      verifying = false;
       bloom = true; statusMsg = "SOVEREIGN CONVERGENCE ACHIEVED";
       scrambleTo("ACCESS GRANTED");
       [0,1,2,3].forEach((i) => bloomTimers.push(setTimeout(() => { recap = recap.map((v, j) => j <= i); }, 550 + i * 170)));
@@ -124,12 +159,12 @@
       bloomTimers.push(setTimeout(() => depart = true, 1950));
       bloomTimers.push(setTimeout(() => { gate.unlocked = true; gate.phase = "deck"; }, 2750));
     } catch {
-      shake = true; statusMsg = "UPLINK LOST — the sovereign core did not answer.";
+      attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);
+      shake = true; verifying = false;
+      statusMsg = "UPLINK LOST — the sovereign core did not answer.";
       setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
     }
   }
-
-  function reset() { entered=[]; shake=false; bloom=false; depart=false; sealed=false; recap=[false,false,false,false]; portalText="ACCESS GRANTED"; bloomTimers.forEach(clearTimeout); bloomTimers=[]; statusMsg="Awaiting sovereign convergence..."; attempts=0; }
 
   function glyphSVG(shape: string, color: string) {
     const stroke = color; const fill = "none";
@@ -150,10 +185,24 @@
     }
   }
 
-  const operators = Array.from({length:25},(_,i)=>({id:i,online:i<22}));
-  const threatLabels = ["","NONE","LOW","ELEVATED","HIGH","CRITICAL"];
-  const threatColors = ["","#22c55e","#84cc16","#f59e0b","#ef4444","#dc2626"];
-  const votingPower = [45,32,23];
+  const ARCH = [
+    { label: "SIGNATURES", val: "ML-DSA-87 · FIPS 204", color: "#00e5ff" },
+    { label: "KEY EXCHANGE", val: "ML-KEM-1024 · FIPS 203", color: "#00e5ff" },
+    { label: "DIGESTS", val: "SHA-512 · FIPS 180-4", color: "#00e5ff" },
+    { label: "CHECKPOINTS", val: "ML-DSA + SLH-DSA · AND-POLICY", color: "#a855f7" },
+    { label: "PASSWORD KDF", val: "ARGON2id · RFC 9106", color: "#a855f7" },
+    { label: "EVIDENCE LABELS", val: "MLDSA87 / EXTERNAL_RECORDED / NONE", color: "#7aa0d2" },
+    { label: "EDGE TLS", val: "CLASSICAL · CONFIDENTIALITY ONLY", color: "#f59e0b" },
+    { label: "VERIFICATION", val: "SECRETLESS · PUBLIC FIELDS ALONE", color: "#22c55e" },
+  ];
+
+  const UNLOCK_PATH = [
+    "client inscribes four glyphs",
+    "sequence sent to sovereign core",
+    "core compares Argon2id hash",
+    "on match: signed device pass",
+    "pass verified each launch",
+  ];
 </script>
 
 <div class="gate-root" class:shake class:bloom>
@@ -161,25 +210,42 @@
   <div class="quantum-field"></div>
 
   <div class="gate-grid">
-    <!-- LEFT PANEL — HONEST TELEMETRY -->
+    <!-- LEFT PANEL — REAL TELEMETRY -->
     <aside class="gate-panel gate-left">
-      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN TELEMETRY</span></div>
+      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN TELEMETRY</span><span class="mono panel-count">{probeCount} PROBES</span></div>
       <div class="panel-scroll">
         <div class="section"><span class="mono sec-label">GATEWAY</span><span class="mono sec-val" style="color:{gatewayUp===true?'#22c55e':gatewayUp===false?'#ef4444':'#7aa0d2'}">{gatewayUp===true?"ONLINE":gatewayUp===false?"OFFLINE":"PROBING…"}</span></div>
         <div class="section"><span class="mono sec-label">ROUND-TRIP {liveLatency!==null?liveLatency+"ms":"—"}</span>
-          <svg viewBox="0 0 200 30" class="spark-svg" preserveAspectRatio="none"><polyline points={latencyPoints} fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/></svg>
+          <svg viewBox="0 0 200 30" class="spark-svg" preserveAspectRatio="none" aria-label="Gateway round-trip latency history"><polyline points={latencyPoints} fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.7"/></svg>
+          <div class="stat-grid mono">
+            <span class="stat"><i>MIN</i>{latStats.min}ms</span>
+            <span class="stat"><i>AVG</i>{latStats.avg}ms</span>
+            <span class="stat"><i>MAX</i>{latStats.max}ms</span>
+            <span class="stat"><i>JIT</i>{latStats.jitter}ms</span>
+          </div>
         </div>
-        <div class="section"><span class="mono sec-label">SESSION UPTIME</span><span class="mono sec-val" style="color:#00e5ff">{Math.floor(liveUptime/60)}m {liveUptime%60}s</span></div>
+        <div class="section"><span class="mono sec-label">SESSION UPTIME</span><span class="mono sec-val" style="color:#00e5ff">{uptimeLabel}</span></div>
         <div class="section"><span class="mono sec-label">DEVICE PASS</span><span class="mono sec-val" style="color:{devicePassValid===true?'#22c55e':'#7aa0d2'}">{devicePassValid===true?"VALID · SERVER-SIGNED":devicePassValid===false?"NONE PRESENT":"CHECKING…"}</span></div>
+        <div class="section"><span class="mono sec-label">DEVICE ID</span><span class="mono sec-val" style="color:#7aa0d2" title={deviceId()}>{deviceLabel}</span></div>
+        <div class="section"><span class="mono sec-label">PASS LIFETIME</span><span class="mono sec-val" style="color:#7aa0d2">{passExpiryDays!==null?passExpiryDays+" DAYS · SERVER-ISSUED":"30 DAYS · ON ISSUE"}</span></div>
         <div class="section"><span class="mono sec-label">CLEARANCE FACTOR</span><span class="mono sec-val" style="color:#7aa0d2">ARGON2id · SERVER-HELD</span></div>
-        <div class="section"><span class="mono sec-label">GLYPH SEQUENCE</span><span class="mono sec-val" style="color:#7aa0d2">4 GLYPHS · NEVER SHIPPED</span></div>
+        <div class="section"><span class="mono sec-label">SOVEREIGN SEQUENCE</span><span class="mono sec-val" style="color:#7aa0d2">ISSUED OFFLINE · NEVER RENDERED</span></div>
         <div class="section"><span class="mono sec-label">UNLOCK PATH</span>
           <div class="boot-log">
-            <div class="log-line"><span class="mono log-time">01</span>client inscribes four glyphs</div>
-            <div class="log-line"><span class="mono log-time">02</span>sequence sent to sovereign core</div>
-            <div class="log-line"><span class="mono log-time">03</span>core compares Argon2id hash</div>
-            <div class="log-line"><span class="mono log-time">04</span>on match: signed device pass</div>
-            <div class="log-line"><span class="mono log-time">05</span>pass verified each launch</div>
+            {#each UNLOCK_PATH as step, i}
+              <div class="log-line" class:active={unlockStep===i+1} class:done={unlockStep>i+1}><span class="mono log-time">{String(i+1).padStart(2,"0")}</span>{step}</div>
+            {/each}
+          </div>
+        </div>
+        <div class="section"><span class="mono sec-label">ATTEMPT LOG</span>
+          <div class="boot-log">
+            {#if attemptLog.length===0}
+              <div class="log-line"><span class="mono log-time">--</span>no attempts yet</div>
+            {:else}
+              {#each attemptLog as a (a.n)}
+                <div class="log-line"><span class="mono log-time">{a.t}</span><span style="color:{a.ok?'#22c55e':'#ef4444'}">#{a.n} {a.ok?"CONVERGED":"REJECTED"}</span></div>
+              {/each}
+            {/if}
           </div>
         </div>
       </div>
@@ -236,18 +302,24 @@
       </div>
     </section>
 
-    <!-- RIGHT PANEL — FACTUAL ARCHITECTURE -->
+    <!-- RIGHT PANEL — FACTUAL ARCHITECTURE + REAL POSTURE -->
     <aside class="gate-panel gate-right">
       <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN ARCHITECTURE</span></div>
       <div class="panel-scroll">
-        <div class="section"><span class="mono sec-label">SIGNATURES</span><span class="mono sec-val" style="color:#00e5ff">ML-DSA-87 · FIPS 204</span></div>
-        <div class="section"><span class="mono sec-label">KEY EXCHANGE</span><span class="mono sec-val" style="color:#00e5ff">ML-KEM-1024 · FIPS 203</span></div>
-        <div class="section"><span class="mono sec-label">DIGESTS</span><span class="mono sec-val" style="color:#00e5ff">SHA-512 · FIPS 180-4</span></div>
-        <div class="section"><span class="mono sec-label">CHECKPOINTS</span><span class="mono sec-val" style="color:#a855f7">ML-DSA + SLH-DSA · AND-POLICY</span></div>
-        <div class="section"><span class="mono sec-label">PASSWORD KDF</span><span class="mono sec-val" style="color:#a855f7">ARGON2id · RFC 9106</span></div>
-        <div class="section"><span class="mono sec-label">EVIDENCE LABELS</span><span class="mono sec-val" style="color:#7aa0d2">MLDSA87 / EXTERNAL_RECORDED / NONE</span></div>
-        <div class="section"><span class="mono sec-label">EDGE TLS</span><span class="mono sec-val" style="color:#f59e0b">CLASSICAL · CONFIDENTIALITY ONLY</span></div>
-        <div class="section"><span class="mono sec-label">VERIFICATION</span><span class="mono sec-val" style="color:#22c55e">SECRETLESS · PUBLIC FIELDS ALONE</span></div>
+        {#each ARCH as a (a.label)}
+          <div class="section"><span class="mono sec-label">{a.label}</span><span class="mono sec-val" style="color:{a.color}">{a.val}</span></div>
+        {/each}
+        <div class="section"><span class="mono sec-label">TRUST CHAIN</span>
+          <div class="trust-chain mono">
+            <div class="tc-node" class:on={devicePassValid===true}>DEVICE PASS</div>
+            <div class="tc-arrow">↓</div>
+            <div class="tc-node" class:on={devicePassValid===true}>SERVER SIGNATURE</div>
+            <div class="tc-arrow">↓</div>
+            <div class="tc-node" class:on={devicePassValid===true}>LOCAL SEAL</div>
+          </div>
+        </div>
+        <div class="section"><span class="mono sec-label">VERIFICATION POSTURE</span><span class="mono sec-val" style="color:{devicePassValid===true?'#22c55e':'#f59e0b'}">{devicePassValid===true?"SEALED · VERIFIED EACH LAUNCH":"UNSEALED · GLYPH ENTRY REQUIRED"}</span></div>
+        <div class="section"><span class="mono sec-label">CORE LINK</span><span class="mono sec-val" style="color:{gatewayUp===true?'#22c55e':'#ef4444'}">{gatewayUp===true?"SOVEREIGN CORE REACHABLE":"CORE UNREACHABLE"}</span></div>
       </div>
     </aside>
   </div>
@@ -260,11 +332,12 @@
   @keyframes scan-sweep { 0%,100%{transform:translateY(0);opacity:0} 50%{transform:translateY(100vh);opacity:1} }
   .quantum-field { position: fixed; top: -30%; left: 50%; width: 80%; height: 80%; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(0,229,255,0.02), transparent 70%); pointer-events: none; filter: blur(100px); z-index: 0; }
 
-  .gate-grid { display: grid; grid-template-columns: minmax(260px, 20vw) 1fr minmax(260px, 20vw); gap: 10px; flex: 1; padding: 10px; align-items: stretch; min-height: 0; position: relative; z-index: 5; }
+  .gate-grid { display: grid; grid-template-columns: minmax(280px, 22vw) 1fr minmax(280px, 22vw); gap: 10px; flex: 1; padding: 10px; align-items: stretch; min-height: 0; position: relative; z-index: 5; }
 
   .gate-panel { background: rgba(8, 12, 18, 0.55); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; overflow: hidden; }
   .panel-header { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(122,160,210,0.08); flex-shrink: 0; margin-bottom: 6px; }
   .panel-title { font-size: 8px; letter-spacing: 0.25em; color: rgba(122,160,210,0.35); }
+  .panel-count { font-size: 7px; letter-spacing: 0.12em; color: rgba(122,160,210,0.25); margin-left: auto; }
   .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse-beat 1.5s ease-in-out infinite; }
   @keyframes pulse-beat { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
@@ -276,16 +349,22 @@
   .sec-label { font-size: 6px; letter-spacing: 0.18em; color: rgba(122,160,210,0.3); margin-bottom: 2px; }
   .sec-val { font-size: 8px; transition: color 0.3s; }
 
-  /* LEFT SPECIFIC */
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px; }
+  .stat { display: flex; flex-direction: column; gap: 1px; font-size: 8px; color: rgba(168,200,240,0.6); background: rgba(0,0,0,0.2); border: 1px solid rgba(122,160,210,0.05); border-radius: 4px; padding: 3px 4px; }
+  .stat i { font-style: normal; font-size: 5.5px; letter-spacing: 0.1em; color: rgba(122,160,210,0.3); }
+
   .boot-log { background: rgba(0,0,0,0.2); border: 1px solid rgba(122,160,210,0.05); border-radius: 4px; padding: 6px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; line-height: 1.7; color: rgba(168,200,240,0.5); }
-  .log-line { display: flex; gap: 6px; }
+  .log-line { display: flex; gap: 6px; transition: color 0.3s; }
+  .log-line.active { color: #00e5ff; }
+  .log-line.done { color: rgba(34,197,94,0.7); }
   .log-time { color: rgba(122,160,210,0.25); flex-shrink: 0; }
   .spark-svg { width: 100%; height: 20px; }
-  @keyframes val-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
 
-  /* RIGHT SPECIFIC */
+  .trust-chain { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 0; }
+  .tc-node { font-size: 7px; letter-spacing: 0.12em; text-align: center; padding: 4px; border: 1px solid rgba(122,160,210,0.1); border-radius: 4px; color: rgba(122,160,210,0.35); background: rgba(0,0,0,0.2); transition: all 0.3s; }
+  .tc-node.on { color: #22c55e; border-color: rgba(34,197,94,0.4); box-shadow: 0 0 10px rgba(34,197,94,0.15); }
+  .tc-arrow { text-align: center; font-size: 8px; color: rgba(122,160,210,0.2); }
 
-  /* CENTER */
   .gate-center { display: flex; align-items: center; justify-content: center; min-height: 0; }
   .gate-inner { width: 100%; height: 100%; max-height: 96vh; background: rgba(8, 12, 18, 0.45); backdrop-filter: blur(16px); border: 1px solid rgba(122,160,210,0.1); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow-y: auto; position: relative; }
   .gate-inner::-webkit-scrollbar { width: 3px; }
@@ -325,34 +404,15 @@
   .portal-overlay.depart { animation: overlay-out 0.8s ease forwards; }
   @keyframes overlay-out { to { background: rgba(2,4,6,0.85); backdrop-filter: blur(0px); -webkit-backdrop-filter: blur(0px); } }
 
-  /* ── Vault rings: spin fast, settle aligned (locks disengaging) ── */
   .portal-stage { position: relative; width: 230px; height: 230px; display: grid; place-items: center; }
   .vring { position: absolute; border-radius: 50%; pointer-events: none; }
   .vring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; }
   .vr1 { width: 224px; height: 224px; }
-  .vr1::before {
-    background: repeating-conic-gradient(from 0deg, rgba(0,229,255,0.9) 0deg 1.5deg, transparent 1.5deg 14deg);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px));
-    animation: vault-settle-1 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards;
-    filter: drop-shadow(0 0 5px rgba(0,229,255,0.6));
-  }
+  .vr1::before { background: repeating-conic-gradient(from 0deg, rgba(0,229,255,0.9) 0deg 1.5deg, transparent 1.5deg 14deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), black calc(100% - 6px)); animation: vault-settle-1 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards; filter: drop-shadow(0 0 5px rgba(0,229,255,0.6)); }
   .vr2 { width: 188px; height: 188px; }
-  .vr2::before {
-    background: repeating-conic-gradient(from 0deg, rgba(168,85,247,0.9) 0deg 1.5deg, transparent 1.5deg 10deg);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black calc(100% - 5px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black calc(100% - 5px));
-    animation: vault-settle-2 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards;
-    filter: drop-shadow(0 0 5px rgba(168,85,247,0.6));
-  }
+  .vr2::before { background: repeating-conic-gradient(from 0deg, rgba(168,85,247,0.9) 0deg 1.5deg, transparent 1.5deg 10deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), black calc(100% - 5px)); animation: vault-settle-2 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards; filter: drop-shadow(0 0 5px rgba(168,85,247,0.6)); }
   .vr3 { width: 152px; height: 152px; }
-  .vr3::before {
-    background: repeating-conic-gradient(from 0deg, rgba(245,158,11,0.95) 0deg 2deg, transparent 2deg 24deg);
-    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), black calc(100% - 4px));
-    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), black calc(100% - 4px));
-    animation: vault-settle-3 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards;
-    filter: drop-shadow(0 0 5px rgba(245,158,11,0.6));
-  }
+  .vr3::before { background: repeating-conic-gradient(from 0deg, rgba(245,158,11,0.95) 0deg 2deg, transparent 2deg 24deg); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), black calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), black calc(100% - 4px)); animation: vault-settle-3 1.5s cubic-bezier(0.2, 0.7, 0.25, 1) forwards; filter: drop-shadow(0 0 5px rgba(245,158,11,0.6)); }
   @keyframes vault-settle-1 { from { transform: rotate(-540deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0deg); opacity: 1; } }
   @keyframes vault-settle-2 { from { transform: rotate(432deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0deg); opacity: 1; } }
   @keyframes vault-settle-3 { from { transform: rotate(-288deg); opacity: 0; } 30% { opacity: 1; } to { transform: rotate(0deg); opacity: 1; } }
@@ -367,20 +427,9 @@
   .depart .portal-text, .depart .recap-row { animation: fade-late 0.5s ease forwards; }
   @keyframes fade-late { to { opacity: 0; transform: translateY(-8px); } }
 
-  /* ── Glyph recap: the four seals light up in order ─────────────── */
   .recap-row { display: flex; align-items: center; gap: 8px; }
-  .recap-slot {
-    display: grid; place-items: center;
-    width: 34px; height: 24px;
-    border: 1px solid rgba(122,160,210,0.2); border-radius: 4px;
-    font-size: 9px; letter-spacing: 0.1em; color: rgba(122,160,210,0.35);
-    transition: all 0.25s ease; background: rgba(8,12,18,0.4);
-  }
-  .recap-slot.filled {
-    color: var(--rc); border-color: var(--rc);
-    box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 45%, transparent), inset 0 0 8px color-mix(in srgb, var(--rc) 20%, transparent);
-    text-shadow: 0 0 8px var(--rc);
-  }
+  .recap-slot { display: grid; place-items: center; width: 34px; height: 24px; border: 1px solid rgba(122,160,210,0.2); border-radius: 4px; font-size: 9px; letter-spacing: 0.1em; color: rgba(122,160,210,0.35); transition: all 0.25s ease; background: rgba(8,12,18,0.4); }
+  .recap-slot.filled { color: var(--rc); border-color: var(--rc); box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 45%, transparent), inset 0 0 8px color-mix(in srgb, var(--rc) 20%, transparent); text-shadow: 0 0 8px var(--rc); }
   .seal { font-size: 9px; letter-spacing: 0.16em; color: rgba(34,197,94,0); margin-left: 4px; transition: color 0.3s ease, text-shadow 0.3s ease; }
   .seal.on { color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.6); }
 
