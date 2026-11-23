@@ -114,7 +114,7 @@
 
 <section
   data-tour="telemetry"
-  class="hud-panel rail-tel sweep card-lift rail-fill"
+  class="hud-panel rail-tel sweep rail-fill"
   style="--sweep-delay:{side === 'left' ? 2 : 4}s"
   aria-label="{meta.title} — {meta.sub}"
 >

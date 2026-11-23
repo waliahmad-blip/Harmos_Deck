@@ -23,6 +23,12 @@
   import RevenueSplitRing from "./RevenueSplitRing.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
   import type { Stat } from "../lib/mock";
+  import { go } from "../lib/router.svelte";
+
+
+  function onCardKey(e: KeyboardEvent, route: string): void {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(route); }
+  }
 
   type Any = Record<string, unknown>;
 
@@ -93,7 +99,7 @@
   });
 </script>
 
-<section class="hud-panel eflow sweep card-lift rail-fill" style="--sweep-delay:5s" aria-label="Economy flow — credits last 24 hours">
+<section class="hud-panel eflow sweep card-lift rail-fill" style="--sweep-delay:5s" role="button" tabindex="0" onclick={() => go("/custodian")} onkeydown={(e) => onCardKey(e, "/custodian")} aria-label="Economy flow — credits last 24 hours, open Custodian" title="Open Custodian">
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--aegis); box-shadow:0 0 8px var(--aegis)"></span>
     <div class="titles">
@@ -176,4 +182,5 @@
   @keyframes ef-none-pulse { 0%,100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
   .ef-empty { justify-content: center; font-size: 8.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.5); padding: 10px 0; }
   @media (prefers-reduced-motion: reduce) { .ef-none-orb { animation: none; } }
+  [role="button"] { cursor: pointer; }
 </style>

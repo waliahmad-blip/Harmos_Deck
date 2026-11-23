@@ -20,6 +20,12 @@
   import { onMount } from "svelte";
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
+  import { go } from "../lib/router.svelte";
+
+
+  function onCardKey(e: KeyboardEvent, route: string): void {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(route); }
+  }
 
   type Any = Record<string, unknown>;
 
@@ -68,7 +74,7 @@
   });
 </script>
 
-<section class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" aria-label="Verdict feed — latest Synod rulings">
+<section class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onCardKey(e, "/synod")} aria-label="Verdict feed — latest Synod rulings, open Synod" title="Open Synod">
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
     <div class="titles">
@@ -136,4 +142,5 @@
   .vf-empty-t { font-size: 9px; letter-spacing: 0.2em; color: rgba(232,236,241,0.6); }
   .vf-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
   @media (prefers-reduced-motion: reduce) { .vf-empty-orb { animation: none; } }
+  [role="button"] { cursor: pointer; }
 </style>
