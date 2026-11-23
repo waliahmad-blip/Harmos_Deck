@@ -2,10 +2,9 @@
 """C3 wave D: signed rekey.
 
 A rekey is a fresh ML-KEM exchange, signed with ML-DSA-87 over a rekey
-transcript binding the epoch and the old traffic key. These cases pin what is
-actually signed, what verification actually refuses, and — deliberately — what
-it does not: verification is stateless, so an older epoch still verifies, and
-new_key is not among the signed fields.
+transcript binding the epoch, the old traffic key and the new key. These cases
+pin what is signed and what verification refuses. Verification is stateless, so
+an older epoch still verifies; that is recorded rather than assumed.
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ from harmos.services.c3_rekey import C3Error
 from harmos.services.c3_rekey import build_rekey, verify_rekey
 
 CTX = b"HARMOS-SIG-V2:conduit:c3-rekey"
-SIGNED_FIELDS = {"epoch", "old_key_digest", "ek", "ct"}
+SIGNED_FIELDS = {"epoch", "old_key_digest", "ek", "ct", "new_key"}
 
 
 @pytest.fixture()
@@ -116,11 +115,27 @@ def test_10_verification_is_stateless_so_an_older_epoch_still_verifies(parties):
     assert verify_rekey(newer, state.identity.signer.public_key_hex, old) is True
 
 
-def test_11_new_key_is_not_among_the_signed_fields(parties):
-    """Documented gap: a substituted new_key still verifies."""
+def test_11_a_substituted_new_key_is_refused(parties):
+    """new_key is signed, so a swapped key breaks the digest."""
     session, state, _ = _session(parties)
     old = session.traffic_keys
     rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=old))
     rekey["new_key"] = "00" * 32
-    assert verify_rekey(rekey, state.identity.signer.public_key_hex, old) is True
-    assert "new_key" not in rekey["fields"]
+    assert "new_key" in rekey["fields"]
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, old) is False
+
+
+def test_12_a_tampered_signed_new_key_is_refused(parties):
+    """The signed copy tampered alone must break the digest."""
+    session, state, _ = _session(parties)
+    old = session.traffic_keys
+    rekey = copy.deepcopy(build_rekey(state.identity.signer, epoch=1, old_key=old))
+    rekey["fields"]["new_key"] = "00" * 32
+    assert rekey["new_key"] != rekey["fields"]["new_key"]
+    assert verify_rekey(rekey, state.identity.signer.public_key_hex, old) is False
+
+
+def test_13_the_two_new_key_copies_agree_after_build(parties):
+    session, state, _ = _session(parties)
+    rekey = build_rekey(state.identity.signer, epoch=1, old_key=session.traffic_keys)
+    assert rekey["new_key"] == rekey["fields"]["new_key"]

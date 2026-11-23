@@ -2,8 +2,11 @@
 """C3 wave D: signed rekey.
 
 A rekey is a fresh ML-KEM-1024 exchange, signed with ML-DSA-87 over a rekey
-transcript that binds the epoch and the old traffic key. The old key is deleted
-by the caller after the new key is accepted. No classical component is used.
+transcript that binds the epoch, the old traffic key and the new key. Binding
+the new key is what stops a verifier accepting a substituted one: without it
+the digest and signature stay valid over a key nobody signed. The old key is
+deleted by the caller after the new key is accepted. No classical component
+is used.
 """
 from __future__ import annotations
 
@@ -46,6 +49,7 @@ def build_rekey(signer: PQCSigner, *, epoch: int, old_key: bytes) -> dict[str, A
         "old_key_digest": hashlib.sha512(old_key).hexdigest(),
         "ek": ek.hex(),
         "ct": ct.hex(),
+        "new_key": new_key.hex(),
     }
     digest = _digest(fields)
     signature = signer.sign(digest, context=CTX)
@@ -67,6 +71,9 @@ def verify_rekey(rekey: Mapping[str, Any], signer_public_key_hex: str, old_key: 
     if not isinstance(old_key, bytes) or len(old_key) != NEW_KEY_LEN:
         return False
     if fields.get("old_key_digest") != hashlib.sha512(old_key).hexdigest():
+        return False
+    # The caller reads the top-level new_key; it must be the signed one.
+    if rekey.get("new_key") != fields.get("new_key"):
         return False
     if _digest(fields) != digest:
         return False
