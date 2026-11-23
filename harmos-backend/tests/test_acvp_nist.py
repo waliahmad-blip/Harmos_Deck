@@ -24,12 +24,12 @@ FLOORS = {
     "ML-KEM-encapDecap-FIPS203": 165,
     "ML-KEM-encapDecap-FIPS203-tr1": 195,
     "ML-KEM-keyGen-FIPS203": 75,
+    "SLH-DSA-sigVer-FIPS205": 168,
 }
 ZERO_OK = {
     "ML-DSA-keyGen-FIPS204",
     "SLH-DSA-keyGen-FIPS205",
     "SLH-DSA-sigGen-FIPS205",
-    "SLH-DSA-sigVer-FIPS205",
 }
 CORRUPT = {
     "ML-DSA-sigVer-FIPS204-tr1",

@@ -398,6 +398,13 @@ def _kem_check(mechanism: str, kind: str, key: bytes) -> bool:
     return fn(buf) == 0
 
 
+
+def _slh_pure_mechanism(parameter_set: str) -> str:
+    body = parameter_set.removeprefix("SLH-DSA-")
+    family, rest = body.split("-", 1)
+    return f"SLH_DSA_PURE_{family}_{rest[:-1].upper()}{rest[-1].upper()}"
+
+
 def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str, bytes] | bool:
     mechanism = _mechanism(group.get("parameterSet"))
     if algorithm == "ML-DSA" and mode == "keyGen":
@@ -452,6 +459,14 @@ def _run_case(algorithm: str, mode: str, group: dict, prompt: dict) -> dict[str,
         if function == "decapsulationKeyCheck":
             return _kem_check(mechanism, "sk", unhex(prompt["dk"], "dk"))
         raise Unsupported(f"function {function} not executed")
+    if algorithm == "SLH-DSA" and mode == "sigVer" and group.get("preHash") in (None, "pure"):
+        return _verify(
+            _slh_pure_mechanism(group["parameterSet"]),
+            unhex(prompt["pk"], "pk"),
+            unhex(prompt["message"], "message"),
+            unhex(prompt["signature"], "signature"),
+            unhex(prompt.get("context", ""), "context"),
+        )
     if algorithm == "SLH-DSA":
         raise Unsupported("SLH-DSA three-seed and context binding is not claimed")
     raise Unsupported(f"{algorithm} {mode} not executed")
