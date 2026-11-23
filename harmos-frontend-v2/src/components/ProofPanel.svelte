@@ -138,7 +138,16 @@
 
 
 
-      {#snippet regBody()}<p class="pp-un">{s.roots.registry.reason ?? "unavailable"}</p>{/snippet}
+      {#snippet regBody()}
+        {@const reg = s.roots.registry.value as { root?: string | null; size?: number } | null}
+        {#if reg?.root}
+          <p class="pp-hash mono" title={reg.root}><span use:decodeText={short(reg.root, 18)}>{short(reg.root, 18)}</span></p>
+          <p class="pp-sum">{reg.size ?? 0} leaves · 0x00 leaf / 0x01 internal</p>
+          <p class="pp-sum mono">ML-DSA-87 root signature · pinned out of band</p>
+        {:else}
+          <p class="pp-un">{s.roots.registry.reason ?? "unavailable"}</p>
+        {/if}
+      {/snippet}
       {@render card(4, "amber", "REGISTRY ROOT", s.roots.registry, regBody)}
 
 
