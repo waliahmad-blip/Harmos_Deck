@@ -1,178 +1,231 @@
-> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+> STATUS 2026-11-18 (Deep-Audited against Platform Overview `32e573b` & `HARMOS_MASTER_LEDGER_v1.6.md`): historical snapshot reconciled with Stage 5 completion (`32e573b`) and G3 revocation wave in flight. Where this file disagrees with `HARMOS_MASTER_LEDGER_v1.6.md` (Appendix J and the Current State block), the ledger governs. Every capability below is explicitly labelled **BUILT**, **PARTIAL**, or **PLANNED** — nothing is claimed as "all done", and nothing claims a check that does not run.
 
-# QA BANK — WALI AHMAD · installment 1 (Q1–Q40, academic half)
+# QA BANK — WALI AHMAD · corpus version (115 Q&A · Installments 1–4)
 
 | | |
 |---|---|
-| Received | 2026-11-08 · installment 1 of a growing bank |
-| Composition | per the founder's order: mostly academic and HARMOS (this installment: academic 25, HARMOS 15) |
-| Rules | every answer cites its source (the dossier §1–§2, the ledger, or the measured state); every unconfirmed claim answers from canon or routes to the human; no superlative without its measure, comparator, date (C19); no banned string (VOICE_PRESENTER §8) |
-
-## A · ACADEMIC (Q1–Q25)
-
-| # | Question | Approved answer |
-|---|---|---|
-| 1 | What is the founder's academic base? | MA-equivalent route: UT Austin McCombs Post-Graduate Program in AI, Generative AI and Machine Learning — current, 4.33 GPA (dossier §1) |
-| 2 | What comes next academically? | Harvard — Master's in Cyber Security & Ethical Hacking, begins February 2027. Future tense only (dossier §1) |
-| 3 | Why cybersecurity at Harvard? | The platform's whole product is verification; the degree formalises what the stack already enforces — ML-DSA-87 signatures, fail-closed verification, no claim ahead of its gate (dossier §1; ledger C16) |
-| 4 | Quantum foundation? | Stanford — Quantum Mechanics for Scientists and Engineers, grade A: wave equations, operators, angular momentum (dossier §1) |
-| 5 | Post-quantum formal training? | UMBC — Introduction to Post-Quantum Cryptography, grade A: lattice cryptography, NIST standards, cryptographic agility (dossier §1) |
-| 6 | Other quantum coursework? | Exploring Quantum Physics (UMD, ongoing); Qiskit and advanced algorithms (Packt, ongoing); quantum-computing series (Packt, ongoing); Python for QC (Packt, ongoing) (dossier §1) |
-| 7 | Deep learning? | Deep Learning Essentials — University of Montreal (IVADO/Mila), grade A (dossier §1) |
-| 8 | Generative and agentic AI? | Generative and Agentic AI — Oxford Saïd, A+; Google Cloud Gen-AI path, five modules, 100% assessments (dossier §1) |
-| 9 | ML foundations? | Stanford/DeepLearning.AI ML Specialization (A); Penn AI with Python (A+); UW ML Foundations (A+); Stanford Online supervised ML (A+) (dossier §1) |
-| 10 | Data science? | London DS Foundations (A); Johns Hopkins DS (A+); London The Data Science Profession (A+) (dossier §1) |
-| 11 | Security coursework? | CS50 Cybersecurity (A+); IBM Gen-AI for Cybersecurity (A); Cryptographic Hash & Integrity (A+); UMD Cryptography (A+) (dossier §1) |
-| 12 | Blockchain coursework? | U of T Blockchain & FinTech (A+); Buffalo Blockchain Basics (A+); HP blockchain security (A) (dossier §1) |
-| 13 | Programming base? | CS50 Python (A+); Colorado Boulder DSA five-course series (ongoing) (dossier §1) |
-| 14 | How many credentials total? | 26+, all A-band, independently verifiable with issuing institutions (dossier §1) |
-| 15 | Which institutions? | Harvard, Stanford, UT Austin, Oxford, Montreal/Mila, Penn, UW, Johns Hopkins, London, UMD, UMBC, Colorado — a deliberately multi-institutional record (dossier §1) |
-| 16 | Why so many institutions? | Each was chosen for one layer of the stack: quantum at Stanford, PQC at UMBC, systems at Harvard-next, business at UT Austin — the curriculum mirrors the architecture (dossier §1) |
-| 17 | Does he hold a doctorate? | No — the record is professional postgraduate credentials, not a PhD. Said plainly, never padded (dossier §1) |
-| 18 | What did Stanford QM actually teach that the stack uses? | Wave equations and operators — the mathematics the KUN operator's nine terms are written in (dossier §1; KUN-CONSTRAINT-SYSTEM) |
-| 19 | What did UMBC PQC teach that the stack uses? | Lattice cryptography and NIST standards — the exact family ML-DSA-87 belongs to, and the agility logic behind the PQ-100 ladder (dossier §1; ledger D82, D120) |
-| 20 | Is the founder "Harvard-educated"? | Future tense only: enrolled, begins February 2027. Until then: "Harvard enrolment confirmed, begins February 2027" (dossier §1) |
-| 21 | Is he on the Forbes Technology Council? | Member; the official badge is pending confirmed funding per council policy — data-room only, never claimed on stage (dossier §1) |
-| 22 | Is he a Marquis Who's Who honoree? | Yes — excellence in technology and innovation (dossier §1) |
-| 23 | Published books? | The Thinking Millionaire; The 1/137 Blue Print (dossier §1) |
-| 24 | What languages does he work in? | English, full professional; Urdu, native (dossier §1) |
-| 25 | Are the credentials real? | All independently verifiable with issuing institutions; identifiers available upon request — and that request routes to the human presenter (dossier §1) |
-
-## H · HARMOS (Q26–Q40)
-
-| # | Question | Approved answer |
-|---|---|---|
-| 26 | What is HARMOS in one line? | The receipt system for the machine economy — never "AI receipts" alone: AI agent acts sealed with ML-DSA-87; physical goods and global supply-chain events bound to cryptographic proof (the patent-pending cargo binding); marketplace transactions verified through Bazar (§24); any model's answer graded through ASK (§23) — anchored into Bitcoin, verifiable by any stranger for free (ledger §0) |
-| 27 | Who is Wali Ahmad at HARMOS? | Co-Founder & CEO — canon titles, corrected 2026-11-08 (ledger §0) |
-| 28 | Is the system live? | The engine is built and gated - 1,682 tests passing from a bare shell. 16 receipts in the log (14 pre-genesis non-canon, 2 canon) but ZERO anchors - nothing is permanent until the first anchor; the first anchor is the launch gate (ledger §3; SESSION-RESUME 2026-11-03) |
-| 29 | Why post-quantum? | NIST IR 8547 deprecates quantum-vulnerable cryptography after 2030 and disallows it after 2035; this stack is already on the replacements (ledger D82) |
-| 30 | What does forging a receipt cost? | About 2^192 classical, about 2^128 quantum, against a Category 5 standard — both numbers, always (ledger §9, C5) |
-| 31 | Why ML-DSA-87? | FIPS 204, NIST Category 5 — the strongest finalised post-quantum signature standard (ledger D82 §5) |
-| 32 | What is permanence? | Hash-only anchoring through Bitcoin — no number-theoretic assumption anywhere in the anchor (ledger §17) |
-| 33 | Does HARMOS use zero-knowledge proofs? | The conservation proof is verifiable computation with public inputs — not zero-knowledge, quarantined by design (F22, D75) |
-| 34 | What is the PQ-100 ladder? | Seven rungs — ML-DSA receipts, SLH-DSA second family, SHA-384 root [SUPERSEDED by D140/D162: SHA-512], hash-only permanence, ML-KEM transport, HS256-or-better tokens, and KUN-PQ — published as measured: 0 of 7 today (D120) |
-| 35 | What is KUN-PQ? | This project's own hash-based constraint system, targeting unconditional security in the quantum random oracle model — the seventh rung, invented here (KUN-CONSTRAINT-SYSTEM v2) |
-| 36 | What is the receipts-1-to-14 story? | The pre-launch self-audit found placeholder cryptography in development receipts 1–14 and voided all fourteen publicly — the public ledger begins at receipt #15. That honesty discipline is the company's origin story (dossier §2; ledger §28.3) |
-| 37 | How does anyone verify? | At /verify with a receipt id — no account, no trust in the operator; and "anyone can verify" becomes a measurement the day the E13 second verifier exists (ledger §25, D101) |
-| 38 | Who are Harmos, Noorix and Aegis? | The three sovereign agents of the Q-DECK conclave — the Engineer, the Intelligence, the Watcher — a two-tier machine court: ORACLE scores in milliseconds, major acts escalate to the SYNOD board, 2-of-3 with an unconditional Aegis veto, fail-closed. Design: docs/collab/QDECK-CONCLAVE.md; five governance slots open with the founder (§6) |
-| 39 | What patents exist? | One USPTO provisional filed — 63/915,788. The resume's second filing is unconfirmed: any surface carries one until the founder confirms (dossier §3; ledger §0) |
-| 40 | When does HARMOS launch? | Targeted global launch, 1 January 2027 — IN BUILD, said as such (dossier §2) |
-
-## S · SCOPE (binding on every answer in this bank)
-
-HARMOS receipts cover four things. Every "what is HARMOS" answer carries all
-four — an AI-only answer is a defective answer:
-
-| # | Scope | What it receipts | Canon |
-|---|---|---|---|
-| 1 | AI agent acts | every sealed act of the Q-DECK conclave — the machine court | ledger §0; Q38 |
-| 2 | Physical goods & global supply chain | the binding of physical cargo to cryptographic proof — patent-pending (dossier §2). The document model (bill of lading, certificate of origin, phytosanitary, letter of credit) and party model (carrier, forwarder, customs, bank) are PENDING TWO FOUNDER ANSWERS — the presenter presents the design direction and routes detail questions to the human | dossier §2; ROADMAP §5 |
-| 3 | Marketplace verification — Bazar | any B2B, B2C, C2C marketplace calls HARMOS to verify what it transacts: tenants list, transact and dispute inside (BAZAR-MARKET) or call from their own platforms (BAZAR-API); every tenant event gets a receipt | ledger §24, D99 |
-| 4 | AI answer verification — ASK | any model's answer — deepseek, gemini, claude, qwen, any provider — graded USE / CHECK / DO NOT USE / UNKNOWN with its evidence and a public receipt, no account | ledger §23, D98 |
-
-And 18 industries at launch — manufacturing through medico-legal
-(dossier §2) — read from plane_count(), never typed (ledger §1).
-
-## BANK RULES (binding on every future installment)
-
-- Every answer cites; an answer without a citation is a defect.
-- A question on an unconfirmed claim routes to the human presenter — one fixed sentence.
-- Installment 2: Q41–Q80 (HARMOS 15, physical goods & supply chain 10, Bazar & ASK 5, career 5, hostile/press 5) — the scope slice the founder ordered added 2026-11-08.
+| Received | 2026-11-08 (Installments 1–3, Q1–Q99); Deep-Audited & Reconciled 2026-11-18 (+16 Q&A Installment 4, Q100–Q115 = 115 Q&A total) |
+| Canon titles | Co-Founder & CEO, Harmos Inc. (Delaware C-Corp) — ledger §0, corrected 2026-11-08 (`4cbd95c`); governs over resume header "Founder & CTO"[cite: 6] |
+| Corpus tier | approved answers — `VOICE_PRESENTER` §6; loader `load_approved_answers.py` (never general uncurated RAG knowledge) |
+| Target surface | Voice & Text Presenter Corpus (`VOICE_PRESENTER` §6–§8; self-contained answers, TTS cryptographic term expansion, strict `BUILT` / `PARTIAL` / `PLANNED` status labels, and banned-string guards) |
+| Composition | **Installment 1 (Q1–Q40):** Academic 25 (`Q1–Q25`), HARMOS Core 15 (`Q26–Q40`). **Scope Table (`§S`):** Four receipted domains. **Installment 2 (Q41–Q80):** HARMOS Architecture & Receipts 15 (`Q41–Q55`), Physical Goods & Supply Chain 10 (`Q56–Q65`), Bazar & Ask 5 (`Q66–Q70`), Career 5 (`Q71–Q75`), Hostile/Press 5 (`Q76–Q80`). **Installment 3 (Q81–Q99):** The Eighteen Planes 19 (`Q81–Q99`). **Installment 4 (Q100–Q115):** Stage 5 (`32e573b`), G3 Revocation, Conduit C3, Verify Router #22, MCP, Evidence Labels & Launch Blockers 16 (`Q100–Q115`). |
+| Rules | (1) Every answer cites its source (`DOSSIER — WALI AHMAD` §1–§3, `HARMOS_MASTER_LEDGER_v1.6.md`, or `Platform Overview 2026-11-18`); (2) Every unconfirmed claim answers from canon or routes to the human presenter; (3) No superlative without measure, comparator, and date (`C19`); (4) No banned string (`VOICE_PRESENTER` §8); (5) Every engineering capability carries its measured status label (**BUILT**, **PARTIAL**, or **PLANNED**) — never claim that all is done. |
 
 ---
 
-## INSTALLMENT 2 (Q41–Q80, added 2026-11-08 · HARMOS 15, physical & supply chain 10, Bazar & ASK 5, career 5, hostile 5)
+## 0 · Voice & Text Retrieval & Pronunciation Protocol
 
-### H2 · HARMOS continued (Q41–Q55)
+1. **Self-Contained Row Architecture:** Every `Approved Answer` explicitly names **Wali Ahmad** or **HARMOS** alongside the exact standard, status label (**BUILT**, **PARTIAL**, or **PLANNED**), and measured boundary so single-row vector or BM25 retrieval works without surrounding rows.
+2. **TTS Cryptographic & Mathematical Expansion (Voice Channel):** Expand technical acronyms and exponents naturally on first spoken mention:
+   - `ML-DSA-87` → speak *"M-L-D-S-A-87, a NIST FIPS 204 Category 5 lattice signature"*
+   - `ML-KEM-1024` → speak *"M-L-K-E-M-1024, a NIST FIPS 203 key-encapsulation standard"*
+   - `SLH-DSA-SHA2-256s` → speak *"S-L-H-D-S-A-SHA2-256s, a NIST FIPS 205 hash-based signature standard"*
+   - `2^192` / `2^128` → speak *"two to the power of 192 classical security, and two to the power of 128 quantum security"*
+   - `SHA-512` / `SHA3-512` / `SHAKE256` / `KMAC256` → speak *"SHA-512"*, *"SHA-3-512"*, *"SHAKE-256"*, *"KMAC-256"*
+   - `NIST IR 8547` → speak *"NIST Internal Report 8547"*
+   - `RFC 9943 SCITT` → speak *"RFC 9943 Supply Chain Integrity, Transparency, and Trust"*
+   - `KUN-PQ` → speak *"KUN-P-Q, the founder's hash-based constraint and proof system"*
+   - `FRI` → speak *"Fast Reed-Solomon Interactive Oracle Proofs of Proximity, or F-R-I"*
+   - `PUF` / `QRNG` → speak *"Physically Unclonable Functions"* and *"Quantum Random Number Generators"*
+   - `KATs` / `ACVP` → speak *"Known-Answer Tests"* and *"Automated Cryptographic Validation Program"*
+3. **Speaker Address Rule (`PROTOCOL CONTACTS` §6, §8):** When Wali Ahmad himself speaks with Harmos, greet and address him warmly as **Boss**. When presenting him externally, always use his canon title **Co-Founder & CEO, Harmos Inc.** (never *"Founder & CTO"*[cite: 6]).
+4. **Honest Status Discipline:** Never claim that "all is done" or that the system is live in production. State exact measured counts (**1,832 total tests**, **285 PQ-grade tests**, **zero live anchors**, **1 January 2027 targeted global launch — IN BUILD**) and explicit launch blockers.
 
-| # | Question | Approved answer |
-|---|---|---|
-| 41 | What is the master ledger? | The single source of record — D1–D121 decisions, C1–C20 constraints, F1–F39 findings, E1–E14 experiments, 2,331 lines, append-only (ledger §0; §30.2) |
-| 42 | What exactly is a receipt? | A sealed body + its 4,627-byte ML-DSA-87 signature, with a verified inclusion path into a day tree, a checkpoint tree, and a Bitcoin anchor — no path, no receipt (WIRE_FORMAT §2) |
-| 43 | Why a two-level log? | Day trees batch receipts daily; the checkpoint tree binds day roots in order; the root alone is anchored — cheap on Bitcoin, complete in verification (ledger §2) |
-| 44 | Why Bitcoin? | It is the most witness-heavy, oldest, hardest-to-rewrite public record in existence — hash-only, no number theory, no trusted party (ledger §17) |
-| 45 | What if the company disappears tonight? | The design target is proofs survive the company — but the continuity instrument, the licence, and the shutdown procedure are open items, so the presenter says it as a design target, not a completed property (D103) |
-| 46 | Who audits HARMOS? | Any stranger at /verify — and the second independent verifier (E13) converts "anyone can verify" into a measurement. Until it exists, that is said as such (D101) |
-| 47 | What is the conservation proof today? | Verifiable computation with public inputs — not zero-knowledge — quarantined by design: no receipt validity or security claim rests on it (F22, D75) |
-| 48 | What is check_mode UNSAFE? | A soundness relaxation in the circuit settings, recorded and open — the decision to recompile safe or record it as scope is the founder's (D79, F24) |
-| 49 | What is the weakest link? | SHA-256 collision at ~2^85.3 quantum — the fix is decided: SHA-384 [SUPERSEDED by D140/D162: SHA-512] at the checkpoint root, ~2^128 quantum, free until the first anchor (D85, F25) |
-| 50 | Why does the ledger start at receipt #15? | Receipts 1–14 were development placeholders — the self-audit caught them, voided all fourteen publicly, flagged them pre-genesis non-canon, and the public ledger begins at #15 (§28.3) |
-| 51 | Can a receipt be edited after sealing? | No — the log is append-only; a dispute issues a NEW receipt with a supersedes link; originals never mutate (§30.2; ASK_CONTRACT §8) |
-| 52 | What database? | SQLite with WAL, foreign keys enforced on every connection — and the anchor, not the database, carries permanence (ledger §3) |
-| 53 | What is the CBOM? | A CycloneDX cryptographic bill of materials — every algorithm with its classical and quantum posture, the first artifact an enterprise security team asks for (D86) |
-| 54 | What standards does HARMOS follow? | FIPS 203/204/205 signatures, NIST IR 8547 transition guidance, and the wire format is expressed as a profile of RFC 9943 SCITT (D82, D87) |
-| 55 | What is the test discipline? | 1,682 tests from a bare shell, and the E-series method programme — quality, not security; a system with all thirteen experiments is better understood, not more secure (D108) |
+---
+
+## INSTALLMENT 1 (Q1–Q40 · Received 2026-11-08 · Audited 2026-11-18)
+
+### A · ACADEMIC (Q1–Q25)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 1 | What is the founder's academic base? | Wali Ahmad's master's-equivalent academic base is The University of Texas at Austin, McCombs School of Business Post-Graduate Program in Artificial Intelligence, Generative AI and Machine Learning: Business Applications — currently active with a 4.33 GPA[cite: 8]. | `Dossier §1.2` |
+| 2 | What comes next academically for Wali Ahmad? | Wali Ahmad has confirmed enrollment in Harvard University's Master's in Cyber Security and Ethical Hacking, beginning February 2027 — stated in the future tense only[cite: 8]. | `Dossier §1.2`; `[FUTURE_TENSE_ONLY]` |
+| 3 | Why is Wali Ahmad pursuing cybersecurity at Harvard? | Because HARMOS's core product is cryptographic verification: the degree formalizes the engineering principles the stack enforces — ML-DSA-87 signatures, fail-closed verification gates, and never claiming a check that does not run[cite: 8]. | `Dossier §1.2`; `Ledger C16`; `Overview §1` |
+| 4 | What is his quantum mechanics foundation? | Wali Ahmad completed Stanford University's *Quantum Mechanics for Scientists and Engineers* with Grade A, covering wave equations, quantum operators, angular momentum, and hydrogen atom physics[cite: 9]. | `Dossier §1.3` |
+| 5 | What is his formal post-quantum cryptography training? | Wali Ahmad completed *Introduction to Post-Quantum Cryptography* at the University of Maryland, Baltimore County (UMBC) with Grade A, covering quantum threats to classical cryptography, lattice-based cryptography, NIST post-quantum standards, and cryptographic agility protocols[cite: 9]. | `Dossier §1.3` |
+| 6 | What other quantum coursework is he completing? | Wali Ahmad has four ongoing quantum programs: *Exploring Quantum Physics* at the University of Maryland, College Park, plus three Packt programs — *Quantum Computing with Qiskit and Advanced Algorithms*, *The Complete Quantum Computing Course for Beginners* (three-course series), and *Python Programming for Quantum Computing*[cite: 9]. | `Dossier §1.3` |
+| 7 | What is his deep-learning training? | Wali Ahmad completed *Deep Learning Essentials* at the University of Montreal (IVADO / Mila) with Grade A, covering neural network architectures, backpropagation, and optimization algorithms[cite: 9]. | `Dossier §1.4` |
+| 8 | What are his generative and agentic AI credentials? | Wali Ahmad completed *Generative and Agentic AI* at the University of Oxford, Saïd Business School with Grade A-plus, and the five-module *Generative AI Professional Path* on Google Cloud Skills Boost with Grade A-plus (100 percent assessment scores across all five modules)[cite: 9]. | `Dossier §1.4` |
+| 9 | What are his machine-learning foundations credentials? | Wali Ahmad holds Grade A in the Stanford University and DeepLearning.AI *Machine Learning Specialization*, Grade A-plus in the University of Pennsylvania's *AI and Machine Learning Essentials with Python*, Grade A-plus in the University of Washington's *Machine Learning Foundations: A Case Study Approach*, and Grade A-plus in Stanford Online's *Supervised Machine Learning: Regression and Classification*, plus ongoing enrollment in DeepLearning.AI's *Quantization in Depth*[cite: 9, 10]. | `Dossier §1.4` |
+| 10 | What are his data-science credentials? | Wali Ahmad holds Grade A-plus in The Johns Hopkins University's *Data Science* program, Grade A-plus in the University of London's *The Data Science Profession*, and Grade A in the University of London's *Data Science Foundations Specialization*[cite: 10]. | `Dossier §1.5` |
+| 11 | What is his security and cryptography coursework? | Wali Ahmad holds Grade A-plus in Harvard University's *CS50's Introduction to Cybersecurity*, Grade A-plus in the University of Colorado System's *Cryptographic Hash and Integrity Protection*, Grade A-plus in the University of Maryland's *Cryptography*, and Grade A in IBM's *Mastering Generative AI for Cybersecurity*[cite: 10]. | `Dossier §1.6` |
+| 12 | What is his blockchain coursework? | Wali Ahmad holds Grade A-plus in the University of Toronto's *Blockchain Technology and the Future of FinTech*, Grade A-plus in the University at Buffalo (SUNY)'s *Blockchain Basics*, and Grade A in HP's *Crypto Guard: Securing the Future of Game Development with Blockchain*[cite: 10]. | `Dossier §1.6` |
+| 13 | What is his programming and algorithms coursework? | Wali Ahmad holds Grade A-plus in Harvard University's *CS50's Introduction to Programming with Python* and is currently completing the five-course *Foundations of Data Structures and Algorithms* series at the University of Colorado Boulder[cite: 10]. | `Dossier §1.7` |
+| 14 | How many verified credentials does Wali Ahmad hold? | Wali Ahmad holds 26-plus credentials in the A-band, all independently verifiable with their issuing institutions[cite: 6, 10]. | `Dossier §1.7`; `[C19_MEASURED]` |
+| 15 | Which institutions issued his credentials? | Wali Ahmad's multi-institutional record spans Harvard, Stanford, UT Austin McCombs, Oxford Saïd, University of Montreal (IVADO / Mila), University of Pennsylvania, University of Washington, Johns Hopkins, University of London, University of Maryland (College Park and Baltimore County), University of Toronto, SUNY Buffalo, and University of Colorado[cite: 8, 9, 10]. | `Dossier §1.2–§1.7` |
+| 16 | Why did he study across so many institutions? | Each program was selected to match a specific layer of the HARMOS architecture — quantum physics at Stanford, post-quantum cryptography at UMBC, cybersecurity systems at Harvard (beginning February 2027), and AI business deployment at UT Austin McCombs[cite: 8, 9]. | `Dossier §1.2–§1.3` |
+| 17 | Does Wali Ahmad hold a PhD? | No — Wali Ahmad's academic record consists of graduate and postgraduate professional credentials, not a doctorate, stated plainly without padding[cite: 8, 9, 10]. | `Dossier §1.2–§1.7` |
+| 18 | How does his Stanford quantum mechanics training apply to HARMOS? | Stanford's *Quantum Mechanics for Scientists and Engineers* covered wave equations and quantum operators — the mathematical language in which the nine terms of the founder's KUN constraint system are formulated[cite: 9]. | `Dossier §1.3`; `Overview §6` |
+| 19 | How does his UMBC post-quantum cryptography training apply to HARMOS? | UMBC's *Introduction to Post-Quantum Cryptography* covered lattice-based cryptography, NIST post-quantum standards, and cryptographic agility — the exact foundations behind ML-DSA-87, ML-KEM-1024, and HARMOS's post-quantum ladder[cite: 9]. | `Dossier §1.3`; `Ledger D82, D120` |
+| 20 | Is Wali Ahmad "Harvard-educated"? | Future tense only: Wali Ahmad has confirmed enrollment in Harvard University's Master's in Cyber Security and Ethical Hacking beginning February 2027, and has completed Harvard's CS50 Cybersecurity and CS50 Python courses with Grade A-plus[cite: 8, 10]. | `Dossier §1.2, §1.6, §1.7`; `[FUTURE_TENSE_ONLY]` |
+| 21 | Is he a member of the Forbes Technology Council? | Wali Ahmad is a Forbes Technology Council member, with official member badge issuance pending confirmed seed funding per council policy — restricted to data-room disclosure only and never claimed on stage[cite: 6, 10]. | `Dossier §1.1`; `VOICE_PRESENTER §8`; `[DATA_ROOM_ONLY]` |
+| 22 | Is he a Marquis Who's Who honoree? | Yes — Wali Ahmad is a Marquis Who's Who honoree recognized for excellence in technology and innovation[cite: 6, 11]. | `Dossier §1.1` |
+| 23 | What books has Wali Ahmad published? | Wali Ahmad is the author of *The Thinking Millionaire* and *The 1/137 Blue Print*[cite: 6, 10]. | `Dossier §1.1` |
+| 24 | What human languages does he work in? | Wali Ahmad works in English with full professional proficiency and Urdu as his native language[cite: 8]. | `Dossier §1.9` |
+| 25 | Are his academic credentials independently verifiable? | Yes — all 26-plus credentials are independently verifiable with their issuing institutions, and credential identifiers are available upon request routed through the human presenter[cite: 6, 10]. | `Dossier §1.7`; `[PII_REDACTED]` |
+
+---
+
+### H · HARMOS CORE (Q26–Q40 · Reconciled with `2026-11-18` Platform Overview)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 26 | What is HARMOS in one sentence? | HARMOS is a sovereign receipt platform for the machine economy — serving as the court, the notary, and the escrow across four domains: AI agent acts sealed with ML-DSA-87, physical goods and global supply-chain events bound to cryptographic proof (USPTO provisional `63/915,788`), marketplace transactions verified through Bazar, and AI model answers graded through Ask — designed to anchor into Bitcoin so any stranger can verify a receipt independently for free[cite: 7]. | `Ledger §0`; `Overview §1`; `Scope §S` |
+| 27 | What is Wali Ahmad's canonical title at HARMOS? | Wali Ahmad's canonical title is Co-Founder and CEO of Harmos Inc., a Delaware C-Corporation, per the founder's addendum of 8 November 2026 (governing over "Founder & CTO" on his earlier resume)[cite: 6]. | `Dossier Header`; `Ledger §0`; `[CANON_TITLE]` |
+| 28 | Is the HARMOS system live in production? | No — HARMOS is in active pre-launch engineering, not live in production: the engine has 1,832 passing tests (including 285 post-quantum-grade tests) and 16 logged receipts (14 pre-genesis non-canon, 2 canon), with zero live Bitcoin anchors (`anchored: false` everywhere); the first anchor is the launch gate toward a targeted global launch on 1 January 2027 (**IN BUILD**)[cite: 6]. | `Overview §3.4, §5, §7`; `Ledger §3`; `[NO_LIVE_CLAIM]` |
+| 29 | Why is HARMOS built on post-quantum cryptography? | Because NIST Internal Report 8547 deprecates quantum-vulnerable cryptography after 2030 and disallows it after 2035, and commercial and trade records must remain verifiable for decades; HARMOS is built directly on NIST post-quantum replacements[cite: 7, 8]. | `Dossier §2`; `Ledger D82` |
+| 30 | What does forging an ML-DSA-87 receipt cost? | Against NIST FIPS 204 Category 5 ML-DSA-87, forging a signature requires approximately 2 to the power of 192 classical operations and approximately 2 to the power of 128 quantum operations — both numbers are always stated, never the retired classical sun-years framing. | `Dossier §2`; `Ledger §9, C5` |
+| 31 | Why did HARMOS choose ML-DSA-87? | ML-DSA-87 (NIST FIPS 204, Category 5) is the strongest finalized post-quantum digital signature standard and is **BUILT** in HARMOS as `harmos.lib.merkle.PQCSigner` under domain-separated contexts (`HARMOS-SIG-V2:<plane>:<object>`). | `Overview §2`; `Ledger D82 §5` |
+| 32 | How does HARMOS achieve long-term permanence? | Internal roots use SHA-512 (128-hex), and external permanence uses a labelled Bitcoin/OpenTimestamps adapter committing `SHA-256(domain‖root)` as `EXTERNAL_RECORDED` existence evidence — hash-only anchoring with no number-theoretic assumption in the anchor, while the post-quantum claim rests on the ML-DSA-87 signature above the rail (with RFC 4998-style renewal). | `Overview §2`; `Ledger §17` |
+| 33 | Does HARMOS use zero-knowledge proofs today? | No — `zero_knowledge: false` across the platform: the legacy EZKL/BN254 zero-knowledge stack was completely deleted in Stage 5 (commit `32e573b`, decision D15, archived at `archive/d15-ezkl-final`) and replaced by **BUILT** ML-DSA-87 signed recomputation with SHA-512 Merkle-committed inputs (`POST /v1/verify/conservation`). No zero-knowledge claim will be made unless a post-quantum-sound prover passes its bar. | `Overview §2, §3.4, §4, §6` |
+| 34 | What is the post-quantum maturity posture across HARMOS's boundaries? | HARMOS tracks every boundary openly rather than claiming uniform completion: ML-DSA-87 signatures (**BUILT**), SHA-512 / SHA3-512 / SHAKE256 / KMAC256 digests (**BUILT**), and ML-KEM-1024 engine in Citadel (**BUILT**) are implemented, while the C3 ML-KEM-1024 session handshake (**PLANNED**, Stage 6), SLH-DSA-SHA2-256s checkpoint co-signing (**PLANNED**, provider decision pending), hybrid RFC 10024 edge TLS (**PLANNED**), and KUN-PQ (**PLANNED**, post-Stage 9) remain in build or planned. | `Overview §2, §6, §7`; `Ledger D120` |
+| 35 | What is KUN-PQ? | KUN-PQ (R7) is Wali Ahmad's own equation and hash-based proof system using FRI plus Fiat-Shamir (STARK-family, post-quantum-sound, raw proofs without Groth16 wrapping) with SHA-512 inner hashing (D162) and mandatory exact integer/rational arithmetic (because Term 9 is roughly 10 to the power of 36 times larger than the other terms); specification work runs in parallel now, with implementation scheduled after Stage 9. | `Overview §6`; `Ledger D162` |
+| 36 | What is the receipts-1-to-14 self-audit story? | During a pre-launch self-audit, HARMOS caught placeholder cryptography in development receipts 1 through 14, voided all 14 publicly at `harmos.ai/audit`, flagged them as `pre_genesis_non_canon`, and rebuilt on real lattice keys starting at receipt 15[cite: 7]. | `Dossier §2`; `Ledger §28.3` |
+| 37 | How does an external party verify a HARMOS receipt? | Verification runs from an object's public fields alone with no account, database, network, or secret access to HARMOS servers — recomputing the SHA-512 code manifest, Merkle inclusion root, ML-DSA-87 signature, and signed revocation list check (`POST /v1/verify/conservation` **BUILT** in Stage 5; `GET /v1/verify/revocation-list` next in G3; E13 independent second verifier owed before first anchor). | `Overview §1, §3.2, §4, §7`; `Ledger §25, D101` |
+| 38 | Who are Harmos, Noorix, and Aegis in Q-DECK Conclave? | In the Q-DECK Conclave design, Harmos (the Engineer), Noorix (the Intelligence), and Aegis (the Watcher) form a three-agent governance quorum alongside fast risk scoring (`ORACLE`) and escalation review (`SYNOD`); the Conclave multi-model deliberation and verdict-signing flow is **BUILT**, while five C3 governance slots and the unconditional Aegis veto specification remain pending founder confirmation[cite: 6]. | `Dossier §3`; `Overview §4, §7` |
+| 39 | How many patents does HARMOS hold? | One USPTO provisional patent application is verified on the ledger: U.S. Application No. `63/915,788` (filed 2025, covering Multi-Layered Trust Architecture, Deep Behavioral Alignment, and verifiable sovereign AI; utility patent not yet filed)[cite: 7]. The resume's second patent filing and standalone physical-cargo patent-pending wording remain **UNVERIFIED** until confirmed by the founder[cite: 6, 7, 8]. | `Dossier §1.9, §3`; `Ledger §0`; `Overview §8` |
+| 40 | When does HARMOS launch? | HARMOS has a founder-stated target global launch of 1 January 2027 — currently **IN BUILD**, gated on launch blockers including PostgreSQL column widening (Stage 8), `slh_dsa` provider selection, the offline witnessed Genesis production key ceremony, and G3 revocation enforcement[cite: 6]. | `Dossier §2`; `Overview §5, §7` |
+
+---
+
+## S · SCOPE (Binding on Every "What Is HARMOS" Answer in This Bank)
+
+HARMOS receipts cover four domains. Every broad "what is HARMOS" answer incorporates all four — an AI-only description is incomplete:
+
+| # | Scope | What It Receipts | Measured Status & Canon |
+|---|---|---|---|
+| 1 | AI agent acts | Conclave deliberation verdicts, red-team/compliance risk scores, code manifests (`SHA-512`), and tool actions sealed with ML-DSA-87 | **BUILT** (`Conclave` & `ExecutionReceipt` in `harmos.lib`; G3 revocation wave in flight) — `Overview §3, §4` |
+| 2 | Physical goods & global supply chain | Binding physical cargo events and silicon/PUF tag certificates (`Stamp` **BUILT**, rebuilt in stage 7 wave; patent counsel review of PUF-vault claims is B-wave) to cryptographic proof; trade document model (bill of lading, certificate of origin, phytosanitary, letter of credit) and party model (carrier, forwarder, customs, bank) are **PENDING TWO FOUNDER ANSWERS** | **PARTIAL / IN BUILD** (`Stamp` **BUILT**; cargo document/party schema routes detail questions to the human presenter) — `Dossier §2`; `Overview §4` |
+| 3 | Marketplace verification — Bazar | Agent-to-agent and tenant marketplace deals recorded on a per-deal hash-chained ledger (`ChainWriter`, `ChainWriter.verify_chain` exposed via MCP), reputation, abuse flags, and paused-action human escrow (`ResolveEscrowRequest`) | **BUILT** (`Bazar` & `MCP` surfaces; shared rate-store quota gate noted in `D99, C12`) — `Overview §4`; `Ledger §24` |
+| 4 | AI answer verification — Ask | Questions answered with sealed receipts (`question_hash`, `answer_hash`, `evidence_root`, Merkle path, `prev_hash` chain linkage) and per-check verification cards (`merkle_root_recomputes`, `chain_linkage_intact`, `signature_valid`, revocation status) | **BUILT** (`Ask` surface; daily anchor ledger present-but-unverified until anchoring goes live) — `Overview §4`; `Ledger §23` |
+
+*(Plus 18 product planes under `/v1/`, each registered exactly once in the test-enforced plane registry, read dynamically from `plane_count()` — never hardcoded — alongside 12 non-plane modules.)*
+
+---
+
+## INSTALLMENT 2 (Q41–Q80 · Added 2026-11-08 · Reconciled 2026-11-18)
+
+### H2 · HARMOS ARCHITECTURE & RECEIPTS (Q41–Q55)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 41 | What is the HARMOS master ledger? | `HARMOS_MASTER_LEDGER_v1.6.md` is the single append-only source of engineering and governance record — governing over historical snapshots whenever any discrepancy appears. | `Ledger §0, §30.2` |
+| 42 | What fields are sealed inside a v2 `ExecutionReceipt`? | **BUILT** (`harmos.lib.receipt.ExecutionReceipt`): a receipt seals `receipt_id`, `agent_id`, `action` (tool name and parameters), `conclave_verdict` (status, confidence, red-team risk, compliance risk, reality-check status, reasoning), `manifest_hash` (SHA-512 over sorted per-file SHA-512 digests), `merkle_root` (64-byte digests with odd-node promotion), `nonce`, `timestamp`, ML-DSA-87 `signature` and `public_key`, and v2 `assurance_profile` (`signature_scheme` plus `attestation_backing`: `SOFTWARE_MODELLED`, `PARTY_ATTESTED`, `HARDWARE_ATTESTED`, or `EXTERNAL_RECORDED`) signed inside the message; anchor status is recorded in the log after confirmation, never in the signed bytes. | `Overview §3.1` |
+| 43 | How do HARMOS's Merkle trees prevent second-preimage attacks? | HARMOS Merkle trees use 64-byte SHA-512 digests, domain-separated tags, and odd-node **promotion** rather than leaf duplication — eliminating the classic Bitcoin `CVE-2012-2459` odd-leaf duplication vulnerability. | `Overview §3.1` |
+| 44 | Why does HARMOS use Bitcoin for external anchoring? | Bitcoin is the oldest, most witness-heavy, hardest-to-rewrite public timestamping record; HARMOS uses a labelled adapter committing `SHA-256(domain‖root)` as `EXTERNAL_RECORDED` existence evidence without relying on number theory in the hash anchor, while post-quantum authenticity rests on the ML-DSA-87 signature above the rail. | `Overview §2`; `Ledger §17` |
+| 45 | What if Harmos Inc. disappears tonight — do proofs survive the company? | That is the architectural design target — verifiers run offline from public fields alone with zero server access — but because the formal continuity instrument, open license, and shutdown procedure (`D103`) remain open items, it is stated strictly as a design target, never as a completed property. | `Overview §1`; `Ledger D103`; `[NO_COMPLETED_CLAIM]` |
+| 46 | Who can audit a HARMOS receipt? | Any external party or agent can recompute the manifest, Merkle path, ML-DSA-87 signature, and revocation status from public fields (`POST /v1/verify/conservation` **BUILT**; `MCP` verification surface **BUILT**), and the E13 independent second verifier is an explicit anchor pre-flight gate before the first live anchor. | `Overview §1, §3.2, §4, §7`; `Ledger D101` |
+| 47 | What replaced the legacy EZKL/BN254 conservation circuit? | In Stage 5 (commit `32e573b`, decision D15), HARMOS deleted the entire EZKL/BN254 zero-knowledge stack and replaced it with **BUILT** ML-DSA-87 signed recomputation over canonical statements, SHA-512 Merkle leaf inclusion, and exact `int64` quantized arithmetic (`INT64_EXACT_QUANTIZED_1E8`, refusing floats at parse) at `POST /v1/verify/conservation` (six gates, 31 self-tests, `zero_knowledge: false`, `completeness_bound: false`). | `Overview §2, §3.4, §4, §6` |
+| 48 | What happened to `check_mode UNSAFE` in the old halo2/EZKL circuit? | `check_mode UNSAFE` (`D79`, `F24`) is superseded history: the entire EZKL/BN254 circuit stack was deleted in Stage 5 (`32e573b`, tagged at `archive/d15-ezkl-final`), and dropping the legacy `zkml_status` database column is scheduled in Stage 8. | `Overview §2, §7` |
+| 49 | How was the SHA-256 collision bottleneck resolved across HARMOS? | Internal roots and digests are now **BUILT** on SHA-512 (128-hex / 64-byte digests, providing roughly 2 to the power of 256 quantum collision resistance) and SHA3-512 / SHAKE256 / KMAC256; SHA-256 is forbidden on post-quantum-labelled boundaries and confined solely to labelled external rail adapters (`EXTERNAL_RECORDED`). | `Overview §2, §3.1` |
+| 50 | Why does the public ledger begin at receipt 15? | Receipts 1 through 14 contained placeholder cryptography during early development; HARMOS's pre-launch self-audit caught and voided all 14 publicly at `harmos.ai/audit` as `pre_genesis_non_canon`, starting the canonical log at receipt 15[cite: 7]. | `Dossier §2`; `Ledger §28.3` |
+| 51 | Can a sealed receipt be edited or overwritten? | No — Chronicle and Bazar deal logs are append-only (`verify_chain` walks every leaf in sequence); a dispute or revocation issues a new signed record rather than mutating historical bytes. | `Overview §3.3, §4`; `Ledger §30.2` |
+| 52 | What database does HARMOS use, and what is the Stage 8 launch blocker? | Development uses SQLite (with WAL and foreign keys), while production targets PostgreSQL — where 202 `String(64)` columns across 10 models currently reject 128-hex SHA-512 digests; an additive-first widening migration in Stage 8 is an explicit launch blocker. | `Overview §5, §7` |
+| 53 | What is HARMOS's cryptographic bill of materials (CBOM) and boundary ratchet? | HARMOS enforces a machine-checked post-quantum boundary ratchet (an exact-count ledger that only tightens), an import-boundary gate (151 tests after deleting `packages/crypto_core`), an auth allowlist ratchet, and an eight-gate `verify_all` suite with `--self-test` proving every detector fires. | `Overview §5`; `Ledger D86` |
+| 54 | Which cryptographic and wire standards does HARMOS follow? | HARMOS implements NIST FIPS 203 (ML-KEM-1024), FIPS 204 (ML-DSA-87), FIPS 180-4 (SHA-512), FIPS 202 (SHA3-512 / SHAKE256 / KMAC256), RFC 9106 (Argon2id), and NIST IR 8547 transition timelines, with FIPS 205 (SLH-DSA-SHA2-256s) and RFC 10024 hybrid edge TLS **PLANNED** and RFC 9943 SCITT alignment on wire formats. | `Overview §2`; `Ledger D82, D87` |
+| 55 | How many automated tests exist, and do green tests equal a full post-quantum proof? | HARMOS currently has 1,832 passing tests — of which 285 are post-quantum-grade — plus 23 kill-switch proof tests, 31 conservation self-tests, and 22 revocation self-tests; as the platform overview states explicitly, green tests do not equal a complete post-quantum proof, and the dynamic proof suite (cross-plane replay, downgrade/tamper properties, secretless sovereignty) plus CI mypy/Postgres/ACVP KAT jobs remain owed in Stage 9. | `Overview §5, §7` |
+
+---
 
 ### P · PHYSICAL GOODS & GLOBAL SUPPLY CHAIN (Q56–Q65)
 
-| # | Question | Approved answer |
-|---|---|---|
-| 56 | Does HARMOS apply to physical goods? | Yes — that is half the product. The receipt system for the machine economy covers cargo, not only compute: every physical event sealed, anchored, verifiable (dossier §2; section S) |
-| 57 | What is the cargo-binding patent? | The binding of physical cargo to cryptographic proof — USPTO provisional 63/915,788, patent-pending (dossier §2; ledger §0) |
-| 58 | Which trade documents? | Bill of lading, certificate of origin, phytosanitary, letter of credit are the design direction — the final document model is pending two founder answers, so the presenter presents the direction and routes detail questions to the human (section S, row 2) |
-| 59 | Which supply-chain parties? | Carrier, forwarder, customs, bank are the design direction — same rule: two founder answers pending; no invented detail (section S, row 2) |
-| 60 | What does a customs officer do with a HARMOS receipt? | Verifies it for free in seconds — inclusion path to a Bitcoin-anchored root, no account, no permission, the same four-step verification a regulator gets (§9) |
-| 61 | Why does a cargo receipt survive ports and borders? | The proof lives in Bitcoin's public record, not in any port's system — the document can be re-verified anywhere, by anyone, forever after the anchor (ledger §17) |
-| 62 | What about container telemetry? | Sensor and PUF attestation is STAMP — proof of physical delivery — Stage 6, IN BUILD (ledger §1) |
-| 63 | Is cross-border trade really $25 trillion of paper? | A market-scale claim from public sources — the presenter cites the dated source at ingest, never the bare number (market tier rules, VOICE_PRESENTER §7) |
-| 64 | Which countries legislate electronic trade documents? | UK, Singapore, and others are legislating e-documents — dated public sources at ingest; no jurisdiction claimed without one (market tier rules) |
-| 65 | What changes when delivery is provable? | Disputes collapse from months to seconds — a claim about the design target, presented as the design target, never as shipped scope (dossier §2; D12) |
-
-### B · BAZAR & ASK (Q66–Q70)
-
-| # | Question | Approved answer |
-|---|---|---|
-| 66 | What is Bazar? | The verified marketplace floor — BAZAR-MARKET for tenants inside, BAZAR-API for any external platform that calls HARMOS to verify what it transacts (ledger §24) |
-| 67 | Can any marketplace call HARMOS? | Any B2B, B2C or C2C platform — through BAZAR-API — once the shared rate store lands; the per-process quota limitation blocks paid tenants until then, said as such (D99, C12) |
-| 68 | What does a tenant receipt prove? | That this tenant submitted a payload with this hash at this time, included in the anchored checkpoint — never that the payload is true, complete or lawful (§24) |
-| 69 | What is ASK? | Answer grading: bring any model's answer, receive USE / CHECK / DO NOT USE / UNKNOWN with its evidence and a public receipt — ASK grades support, never truth (§23, D98) |
-| 70 | Which models does ASK grade? | Any registered provider — the allowlist and calibration table are the same list, and registration is the founder's (ASK_CONTRACT §11) |
-
-### C2 · CAREER (Q71–Q75)
-
-| # | Question | Approved answer |
-|---|---|---|
-| 71 | What did he build before HARMOS? | The full platform was conceived, architected and built independently and bootstrapped — the detail questions route to the human presenter (dossier §2) |
-| 72 | Is he full-time on HARMOS? | Route to the human presenter — one fixed sentence (§3 rules) |
-| 73 | What is his day-to-day role? | Co-Founder & CEO — architecture and company; the titles are canon, corrected 2026-11-08 (ledger §0) |
-| 74 | Does he really have a million followers? | An unconfirmed distribution claim — routes to the human presenter (dossier §3) |
-| 75 | How large is the team? | The resume states four senior engineers and a security lead — an unconfirmed claim in the register; routes to the human (dossier §3) |
-
-### X · HOSTILE / PRESS (Q76–Q80)
-
-| # | Question | Approved answer |
-|---|---|---|
-| 76 | Zero receipts — isn't this vaporware? | Honest by design: the engine is gated with 1,682 passing tests and zero receipts today; the first anchor is the launch gate, and the capability ladder is published at 0 of 7 — said plainly, every time (measured state; D120) |
-| 77 | NIST standardised this already — what's new? | Nothing in the primitives is ours and nothing claims to be — ML-DSA is NIST's. The product is the verification loop: two-level anchored receipts a stranger checks for free. We're not first. We're whole (D82 §5; §8) |
-| 78 | Quantum computers don't exist — why now? | Trade documents must survive decades; adversaries record today and decrypt later. NIST IR 8547 deprecates quantum-vulnerable cryptography after 2030 and disallows it after 2035 — this stack was built on the replacements, on purpose (D82) |
-| 79 | Can you prove the second patent? | Routes to the human presenter — every surface carries one filed provisional until the founder confirms the second (dossier §3; ledger §0) |
-| 80 | What if a signing key leaks? | The key-compromise runbook: stop the signer, revoke at the checkpoint position, sign the replacement statement, audit the blast radius — revocation granularity is the day, and that is stated rather than hidden (§28.1) |
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 56 | Does HARMOS cover physical goods as well as AI compute? | Yes — physical goods and global supply-chain events are one of HARMOS's four core receipt domains (`Scope §S`), binding physical deliveries and hardware/silicon tags to ML-DSA-87 receipts designed for Bitcoin anchoring[cite: 7]. | `Dossier §2`; `Scope §S`; `Overview §4` |
+| 57 | What is the status of the cargo-binding patent claim? | USPTO provisional `63/915,788` (filed 2025) is verified on the ledger for the verifiable sovereign AI ecosystem[cite: 7]; standalone wording claiming that the binding of physical cargo to cryptographic proof is patent-pending remains **UNVERIFIED** pending founder confirmation and patent counsel review[cite: 7]. | `Dossier §1.9, §3`; `Overview §8` |
+| 58 | Which trade documents are modeled for supply-chain receipts? | Bills of lading, certificates of origin, phytosanitary certificates, and letters of credit represent the architectural design direction, while the final document schema awaits two pending founder answers — detailed schema questions route to the human presenter. | `Scope §S`; `Dossier §2` |
+| 59 | Which supply-chain participants are modeled? | Carriers, freight forwarders, customs authorities, and trade-finance banks represent the architectural design direction, pending the same two founder answers — no unconfirmed party workflow is invented. | `Scope §S`; `Dossier §2` |
+| 60 | How would a customs officer or external auditor verify a supply-chain receipt? | Offline and free from the receipt's public fields alone — recomputing the SHA-512 code manifest, Merkle inclusion path, ML-DSA-87 signature, and signed revocation list with no account or HARMOS server dependency. | `Overview §1, §3.2` |
+| 61 | Why can a cargo receipt be verified across borders and ports? | Because verification relies solely on portable public fields, ML-DSA-87 signatures, and (once live) public Bitcoin existence anchors rather than any single port operator's private database. | `Overview §1, §2`; `Ledger §17` |
+| 62 | What is Stamp's role in physical-delivery and hardware attestation? | **Stamp** (**BUILT**, rebuilt in the stage 7 wave) provides Physically Unclonable Function (PUF)-based silicon tag certificates with tamper status and tag revocation (`HARDWARE_ATTESTED` / `PARTY_ATTESTED` assurance profiles), with patent counsel review of PUF-vault claims scheduled as a B-wave item. | `Overview §3.1, §4` |
+| 63 | Is cross-border trade really 25 trillion dollars of paper? | That 25-trillion-dollar figure is a market-tier claim from Wali Ahmad's resume and requires a dated public source at ingest (`VOICE_PRESENTER` §7) rather than being stated as an internal HARMOS measurement[cite: 6, 7]. | `Dossier §3`; `VOICE_PRESENTER §7` |
+| 64 | Which jurisdictions have passed electronic trade-document legislation? | Electronic trade-document legislation across jurisdictions (such as the UK, Singapore, and others noted in the resume) falls under market-tier rules requiring dated public citations at ingest[cite: 7]. | `Dossier §3`; `VOICE_PRESENTER §7` |
+| 65 | What is HARMOS's design goal for trade and delivery disputes? | The design target is compressing multi-month paper trade disputes into rapid cryptographic verification once delivery events are receipted and anchored — stated strictly as a design target, never as shipped commercial volume[cite: 7]. | `Dossier §2`; `Ledger D12` |
 
 ---
 
-## INSTALLMENT 3 · THE EIGHTEEN PLANES (Q81–Q99, added 2026-11-08)
+### B · BAZAR & ASK (Q66–Q70)
 
-One question per plane. Every status is the ledger's own (ledger §1); every
-numeral is read from plane_count(), never typed (ledger §1).
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 66 | What is Bazar? | **Bazar** (**BUILT**) is HARMOS's machine marketplace floor supporting agent-to-agent deals on a per-deal hash-chained ledger (`ChainWriter`), reputation (`bazar_reputation`), fraud/abuse flags (`bazar_flags`), notifications (`bazar_notify`), dedicated auth (`bazar_auth`), and paused-action human escrow (`ResolveEscrowRequest`) where every resolution is receipted. | `Overview §1, §4`; `Ledger §24` |
+| 67 | Can external marketplaces integrate with Bazar? | Yes — external platforms can connect via `BAZAR-API` and re-verify deal chains via `MCP` (`ChainWriter.verify_chain`), subject to the shared rate-store quota gate required before onboarding paid tenants (`D99`, `C12`). | `Overview §4`; `Ledger D99, C12` |
+| 68 | What does a Bazar tenant receipt prove? | It proves that a specific party or agent submitted a specific payload digest at a recorded time within a verified hash chain and ML-DSA-87 receipt — never that the underlying commercial goods are independently lawful or truthful without external attestation. | `Overview §3.1, §4`; `Ledger §24` |
+| 69 | What is Ask? | **Ask** (**BUILT**) is HARMOS's answered-question verification surface: it seals `question_hash`, `answer_hash`, `evidence_root`, Merkle inclusion path, and chain linkage (`prev_hash`) into a receipt and issues a verification card reporting per-check facts (`merkle_root_recomputes`, `chain_linkage_intact`, `signature_valid`, revocation fields) and a combined verdict (`VERIFIED` only when every check re-proves). | `Overview §4`; `Ledger §23, D98` |
+| 70 | How does Ask treat missing anchors versus unchecked revocations? | In **Ask** (**BUILT**), a missing live Bitcoin anchor is reported honestly as unverified (`anchored: false`) rather than a failed signature, whereas an unchecked revocation list never reports `revocation_clear: true` because a check that cannot run never reports a pass. | `Overview §3.2, §4` |
 
-| # | Question | Approved answer |
-|---|---|---|
-| 81 | How large is HARMOS? | 18 planes, 14 surfaces — read from plane_count(); 18 is provisional because two classifications are contested (Q99) (ledger §1) |
-| 82 | SYNOD — the Review Board | The deliberation layer: an act is reviewed by the conclave before it seals — the machine court's bench. CURRENT (ledger §1) |
-| 83 | ORACLE — the Safety Check | Scores every act in milliseconds, with board escalation for major decisions. CURRENT (ledger §1) |
-| 84 | GENESIS — the Safe Workspace | Sandboxed execution for untrusted work; IN BUILD — WASM deferred to Stage 8 (ledger §1) |
-| 85 | CITADEL — the Digital Vault | Key custody: rotation, the registry, the sealed seed — software keys today, the HSM IN BUILD (ledger §1). The vault seals the seed; it never signs receipts |
-| 86 | CORE — the Master Fingerprint | The daily master fingerprint committed into Bitcoin — the heart of the permanence loop. CURRENT (ledger §1) |
-| 87 | SENTINEL — the Automatic Safety Guard | Always-on monitoring: circuit breakers, alarms, the trip line that halts an agent. CURRENT (ledger §1) |
-| 88 | VERDICT — Dispute Resolution | The dispute path: a dispute issues a NEW receipt with a supersedes link; originals never mutate (§23.2). CURRENT (ledger §1) |
-| 89 | CUSTODIAN — Payment Protection | Escrow protection for machine payments — CURRENT on demo rails (ledger §1) |
-| 90 | STAMP — Proof of Physical Delivery | Cryptographic proof a physical delivery happened, via PUF attestation — IN BUILD, Stage 6 (ledger §1) |
-| 91 | CHRONICLE — the Permanent Record | The append-only log itself — the record that outlives every system that wrote it. CURRENT (ledger §1) |
-| 92 | CONDUIT — the Private Network | The private transport between the parts — CURRENT as in-process WebSocket (ledger §1) |
-| 93 | REALM — the Control Room | The operator's deck — what the four-gate frontend opens onto. CURRENT (ledger §1) |
-| 94 | MACHINA — Agent Banking & Identity | Agent accounts, banking and identity — including the DID verification method (F29). CURRENT (ledger §1) |
-| 95 | FLEET — Emergency Controls | The kill switches — the always-reachable stop for every deployed agent. CURRENT (ledger §1) |
-| 96 | HERALD — Connect to Your Business Tools | The integration surface: businesses connect their own tools to the trust layer. CURRENT (ledger §1) |
-| 97 | AGORA — the Marketplace | The marketplace listing surface — CURRENT, 0 rows today (ledger §1) |
-| 98 | BAZAR and ASK — the two public doors | BAZAR, the verified marketplace (§24); ASK, verify anything free (§23) — Lane 2. CURRENT (ledger §1) |
-| 99 | Is 18 planes final? | No — two classifications are contested and recorded, not resolved: FLEET may be REALM's implementation, and billing may be a plane. That is why the count is read from plane_count() and 18 is provisional (ledger §1) |
+---
+
+### C2 · CAREER & FOUNDER CLAIMS (Q71–Q75)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 71 | How was the initial HARMOS platform built? | Wali Ahmad states that he conceived, architected, and bootstrapped the initial platform independently before institutional capital, pairing technical architecture with Co-Founder and President Noorish Sabah's institutional governance[cite: 6, 7]. | `Dossier §2`; `[C19_MEASURED]` |
+| 72 | What is Wali Ahmad's current operational commitment and fundraising status? | Wali Ahmad leads global operations from Lahore, Pakistan as Co-Founder and CEO of Harmos Inc. and has stated a 5-million-dollar seed round preparation target for a 24-month runway; detailed investor, allocation, and personal commitment questions route to the human presenter[cite: 6, 7]. | `Dossier §1.1, §2, §3`; `[FOUNDER_HANDOFF]` |
+| 73 | What is Wali Ahmad's day-to-day role? | Co-Founder and CEO of Harmos Inc. — leading platform architecture, post-quantum cryptography engineering, KUN-PQ specification, and company strategy[cite: 6]. | `Dossier Header`; `Overview §6`; `[CANON_TITLE]` |
+| 74 | Is his 1-million-plus organic follower network verified on the ledger? | No — the resume's claim of a 1,000,000-plus organic follower network across 72 offerings in 28 programs is **UNVERIFIED** in the ledger and routes to the human presenter[cite: 7]. | `Dossier §3`; `[UNVERIFIED_HANDOFF]` |
+| 75 | Are the four senior engineers, security lead, and three funded design pilots verified on the ledger? | No — the resume's claims of four senior engineers, a dedicated security lead, a licensed custody partner, a customs-adjacent partner, and three funded design pilots are **UNVERIFIED** in the visible register and route to the human presenter[cite: 6, 7]. | `Dossier §3`; `[UNVERIFIED_HANDOFF]` |
+
+---
+
+### X · HOSTILE / PRESS (Q76–Q80)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 76 | "Zero live anchors and zero production volume — isn't HARMOS vaporware?" | No — HARMOS publishes its exact measured state rather than marketing theater: 1,832 passing tests (285 post-quantum-grade), **BUILT** ML-DSA-87 receipts, signed revocation lists, Bazar, Ask, Conclave, Stamp, and `POST /v1/verify/conservation`, alongside explicit **PARTIAL** / **PLANNED** labels and launch blockers ahead of the targeted 1 January 2027 launch. | `Overview §1–§7`; `[NO_LIVE_CLAIM]` |
+| 77 | "NIST standardized ML-DSA and ML-KEM — what is proprietary or new here?" | HARMOS never claims to have invented NIST's primitives: ML-DSA-87 (FIPS 204) and ML-KEM-1024 (FIPS 203) are NIST standards. HARMOS's contribution is the end-to-end verification architecture — binding code manifests, Merkle traces, conclave verdicts, signed revocation lists, and Bitcoin existence adapters into offline-verifiable receipts, plus the founder's KUN-PQ proof system (`R7`) and USPTO provisional `63/915,788`[cite: 7]. | `Overview §1–§3, §6`; `Ledger D82 §5` |
+| 78 | "Cryptographically relevant quantum computers aren't here yet — why build post-quantum now?" | Because trade contracts, legal records, and sovereign audit trails must remain trustworthy for decades against harvest-now-decrypt-later adversaries, and NIST IR 8547 deprecates classical public-key cryptography after 2030 and disallows it after 2035[cite: 7]. | `Dossier §2`; `Ledger D82` |
+| 79 | "Can you prove the second patent filing on Wali Ahmad's resume?" | No — only one USPTO provisional application (`63/915,788`, filed 2025) is verified on the ledger; the resume's second USPTO/PCT patent claim is **UNVERIFIED** and routes to the human presenter until confirmed by the founder[cite: 6, 7, 8]. | `Dossier §1.9, §3`; `Overview §8`; `[UNVERIFIED_HANDOFF]` |
+| 80 | "What happens if a signing key is compromised or needs revocation?" | HARMOS's G3 wave (**BUILT** in `harmos.lib.revocation`, 22 self-tests) implements Genesis-signed ML-DSA-87 revocation lists (`HARMOS-SIG-V2:revocation:list`) carrying full public keys, 90-day maximum validity windows (`issued_at`/`expires_at`), strictly increasing sequence numbers, one-way revocation (unless an explicit signed `reinstated: true` entry is published), and fail-closed `revocation_clear` verification. | `Overview §3.2, §3.3` |
+
+---
+
+## INSTALLMENT 3 · THE EIGHTEEN PLANES (Q81–Q99 · Audited 2026-11-18)
+
+One question per plane. Every count is read dynamically from `plane_count()`, never hardcoded (`Ledger §1`). Note: `Overview §4` confirms 18 product planes under `/v1/` (each registered once in the test-enforced plane registry) alongside 12 non-plane modules (`agent`, `auth`, `billing`, `fleet`, `mcp`, `presenter`, `proof`, `router`, `trees`, `verify`, `waitlist`, `websocket`).
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 81 | How many planes and modules make up HARMOS? | HARMOS organizes 18 product planes under `/v1/` — read dynamically from `plane_count()`, provisional because two classifications remain open (`Q99`) — alongside 12 non-plane modules (`agent`, `auth`, `billing`, `fleet`, `mcp`, `presenter`, `proof`, `router`, `trees`, `verify`, `waitlist`, `websocket`). | `Overview §4`; `Ledger §1` |
+| 82 | SYNOD — the Review Board | **SYNOD** is the escalation deliberation layer where major agent actions are reviewed by the conclave bench before a receipt seals (**BUILT** within Conclave deliberation). | `Overview §4`; `Ledger §1` |
+| 83 | ORACLE — the Safety Check | **ORACLE** scores agent actions rapidly with red-team and compliance risk checks and escalates major decisions to SYNOD (**BUILT** within Conclave; context binding owed as open debt `G24`). | `Overview §4`; `Ledger §1` |
+| 84 | GENESIS — the Safe Workspace | **GENESIS** is the sandboxed execution workspace for untrusted workloads (**IN BUILD**; WASM sandboxing deferred to Stage 8). | `Ledger §1` |
+| 85 | CITADEL — the Digital Vault | **CITADEL** (**BUILT**) houses the `MLKEM1024Engine` (FIPS 203) and key custody doctrine — storing raw seeds (32-byte ML-DSA seed, 64-byte ML-KEM seed `d‖z`) rather than expanded keys; the offline witnessed Genesis production key ceremony is not yet completed (launch blocker; dev key exists). | `Overview §4`; `Ledger §1` |
+| 86 | CORE — the Master Fingerprint | **CORE** batches daily receipt trees into a sequential checkpoint root committed externally via the labelled Bitcoin/OTS adapter (`EXTERNAL_RECORDED`; **BUILT** serializer/adapter, zero live anchors until launch). | `Overview §2, §4`; `Ledger §1` |
+| 87 | SENTINEL — the Automatic Safety Guard | **SENTINEL** provides always-on monitoring, circuit breakers, and anomaly alarms (**BUILT** surface; open debt `G11` vs `D158` requires metric swallow-sites to raise `TelemetryError` rather than silently swallowing errors). | `Overview §4`; `Ledger §1` |
+| 88 | VERDICT — Dispute Resolution | **VERDICT** handles post-action disputes by re-adjudicating against signed evidence and issuing a new signed receipt with a `supersedes` link without mutating original records (**BUILT**). | `Overview §1, §4`; `Ledger §1, §23.2` |
+| 89 | CUSTODIAN — Payment Protection | **CUSTODIAN** provides paused-action escrow holding value or execution until human or policy resolution (`ResolveEscrowRequest`), with every resolution receipted (**BUILT** on Bazar/demo rails; closed-gate rebuilds in Stage 7; log-and-continue debt `G16` tracked). | `Overview §1, §4, §7`; `Ledger §1` |
+| 90 | STAMP — Proof of Physical Delivery | **STAMP** (**BUILT**, rebuilt in the stage 7 wave) issues Physically Unclonable Function (PUF)-based silicon tag certificates with tamper status and tag revocation (`HARDWARE_ATTESTED` / `PARTY_ATTESTED` profiles; patent counsel review of PUF-vault claims is a B-wave item). | `Overview §3.1, §4` |
+| 91 | CHRONICLE — the Permanent Record | **CHRONICLE** (**BUILT**) is the append-only hash-chained channel store with `verify_chain` integrity walks and labelled external rail serializers (Bitcoin double-SHA256/BIP-340, EVM keccak, Cosmos ICS-23, Solana). | `Overview §4`; `Ledger §1` |
+| 92 | CONDUIT — the BFT Federation Network | **CONDUIT** is **PARTIAL**: PBFT consensus (`2f+1` quorum with high-water replay refusal), CRDT delta resolution (`OR-Set`, `PN-Counter`, `LWW-register`), and the Genesis → Synod → validator key chain (`A1`) are built, **but the legacy session handshake is broken by design and unreachable in production** (23-test kill-switch proof suite active; prior traffic treated as disclosed with `NONE` receipts). **C3 (Stage 6)** replaces it with ephemeral ML-KEM-1024 + mutual ML-DSA-87 + HKDF-SHA512 + AES-256-GCM (five founder decisions parked). | `Overview §4, §7` |
+| 93 | REALM — the Control Room | **REALM** is the operator control deck surfaced through the Svelte `harmos-presenter` frontend (`https://192.168.18.114:3001`, proxying `/v1`, `/healthz`, `/api`). | `Overview §5`; `Ledger §1` |
+| 94 | MACHINA — Agent Banking & Identity | **MACHINA** (and `Identity`) manages agent accounts, JWT sessions with `jti` binding and revocation (`HS256` internal MAC-class, never PQ-labelled), hashed API keys with expiry/IP allowlists, and tenant emergency eviction (**BUILT**; proof-of-possession request signing is a B-wave target). | `Overview §4`; `Ledger §1` |
+| 95 | FLEET — Emergency Controls & Closed Membership | **FLEET** manages kill switches, closed-fleet membership certificates, and a distributed hash table (`DHT`) separating immutable content-addressed records from publisher-signed mutable records in a 256-bit `SHAKE256[:32]` address space (**BUILT**; synthetic memory-proof debt `G32` tracked). | `Overview §4`; `Ledger §1` |
+| 96 | HERALD — Business & Webhook Integrations | **HERALD** connects external business tools to HARMOS; external protocol formats such as webhook HMAC, Stripe HMAC, and AWS SigV4 carry the `PROTOCOL_MANDATED` label with zero post-quantum evidence claim (**BUILT**; webhook signing/replay/rotation hardening is a B-wave target). | `Overview §2, §7`; `Ledger §1` |
+| 97 | AGORA — the Marketplace Listing Floor | **AGORA** is the marketplace listing surface (**BUILT** structure, zero live production listings today). | `Ledger §1` |
+| 98 | BAZAR and ASK — the Two Public Doors | **BAZAR** (the verified machine marketplace) and **ASK** (free public answer-grading with sealed receipts) are both **BUILT** in the backend engine, awaiting launch gates before live public traffic. | `Overview §4`; `Ledger §1` |
+| 99 | Is the 18-plane classification final? | No — 18 is provisional and read dynamically from `plane_count()` because two architectural classifications remain recorded as open (`FLEET` vs `REALM` implementation boundary, and whether `billing` is a standalone plane or non-plane module). | `Overview §4`; `Ledger §1` |
+
+---
+
+## INSTALLMENT 4 · `2026-11-18` PLATFORM AUDIT & STAGE 5 / G3 ADDITIONS (Q100–Q115)
+
+| # | Question | Approved Answer (Voice & Text Spoken Output) | Citation & RAG Guard |
+|---|---|---|---|
+| 100 | What is HARMOS's current build stage as of 18 November 2026? | HARMOS is on branch `main` with **Stage 5 complete** (commit `32e573b` — deletion of the sub-post-quantum EZKL/BN254 ZK stack and replacement with signed recomputation) and the **G3 signed revocation wave in flight**. | `Overview Header, §7` |
+| 101 | What are the five evidence labels enforced across HARMOS? | HARMOS policy-enforces five exact evidence labels so a real signature never vouches for fabricated or weak content: `MLDSA87`, `SHARED_SECRET_MAC` (internal ephemeral IPC only), `EXTERNAL_RECORDED` (external Bitcoin/OTS adapters), `NONE`, and `PROTOCOL_MANDATED` (Stripe HMAC, AWS SigV4, TOTP SHA-1, webhook HMAC — no evidence claim). Billing and chat are permanently outside the post-quantum claim. | `Overview §2` |
+| 102 | How does HARMOS enforce algorithm agility without downgrade attacks? | Every signed artifact binds its algorithm ID, envelope version, required `digest_algorithm` (missing equals immediate refusal, never defaulted), key class (`PROD` or `DEV`), key ID, and plane/object separation via FIPS 204 contexts (`HARMOS-SIG-V2:<plane>:<object>`) over length-prefixed canonical transcripts with NUL-terminated domain tags (`…/v2-sha512\x00`), failing closed everywhere with no `DEV` keys in `PROD` and no environment overrides on security gates. | `Overview §2` |
+| 103 | What is Router #22 (`POST /v1/verify/conservation`)? | **BUILT** in Stage 5: `POST /v1/verify/conservation` verifies an ML-DSA-87 signature over a canonical statement, SHA-512 Merkle inclusion per leaf, exact `int64` quantized arithmetic (`INT64_EXACT_QUANTIZED_1E8`, refusing floating-point inputs at parse), and a recomputed invariant digest across six gates (backed by 31 known-answer self-tests), returning HTTP 200 with a per-gate breakdown on rejection and `completeness_bound: false`, `zero_knowledge: false`. | `Overview §3.4, §4` |
+| 104 | What is HARMOS's Model Context Protocol (`MCP`) surface? | **BUILT**: the `MCP` surface exposes receipt verification and Bazar deal-chain re-verification (`ChainWriter.verify_chain`) to external AI agents, explicitly reporting ledger membership separately from cryptographic signature validity so a signed forgery is never mistaken for an included ledger receipt. | `Overview §4` |
+| 105 | What is the only external service dependency permitted anywhere in HARMOS? | **Sovereignty** means all verification runs offline from public fields alone; the **only** external dependency permitted anywhere in the platform is Text-to-Speech via **Fish Audio**, strictly governed by a public-text allowlist, stateless zero-retained audio clips, and an explicit consent gate. | `Overview §1` |
+| 106 | Why is `packages/crypto_core` no longer in the repository? | Under `ADR-2026-11-17` (Stages 1–4), `packages/crypto_core` was deleted to consolidate all cryptography into a single governed tree (`harmos.lib`), enforced by a 151-test import-boundary gate. | `Overview §5, §7` |
+| 107 | Why is git push currently held on the HARMOS monorepo? | Pushing the monorepo is explicitly **HELD** because a historical `.env` file exists in git history; per HARMOS governance, git history is never rewritten (to preserve anchored manifest roots), so remediation requires documenting the exposure, retiring derived key IDs, and allowlisting scanner fingerprints before any push. | `Overview §5, §8` |
+| 108 | What are the four explicit launch blockers today? | Four items explicitly block launch: (1) Stage 8 additive-first PostgreSQL column widening across 202 `String(64)` columns in 10 models so 128-hex SHA-512 digests are accepted; (2) selecting and integrating the `slh_dsa` (FIPS 205) checkpoint co-signing provider; (3) conducting the offline witnessed Genesis `PROD` key ceremony; and (4) closing G3 signed revocation enforcement. | `Overview §5, §7` |
+| 109 | What are the five mandatory anchor pre-flight gates before HARMOS anchors its first live receipt? | Before the first live Bitcoin anchor runs, all five pre-flight gates must pass: (1) incident residue closed; (2) R1 primitive Known-Answer Tests (ACVP KATs) plus 24 verify self-tests passing; (3) E13 independent second verifier achieving byte-for-byte agreement on the first receipt; (4) E6 clock skew measured; and (5) wire format suite-agile and frozen with SHA-512 everywhere and SLH-DSA dual-sign AND-policy. | `Overview §2, §7` |
+| 110 | What are the locked engineering rules for KUN-PQ (`R7`)? | Wali Ahmad's KUN-PQ proof system locks four rules: (1) FRI plus Fiat-Shamir (STARK-family, post-quantum-sound, raw proofs, never Groth16-wrapped) with SHA-512 inner hashing (`D162`); (2) exact integer/rational arithmetic everywhere because Term 9 is roughly 10 to the power of 36 times larger than the other terms; (3) `dt`, `m`, `h`, and 16 additional parameters are set solely by the founder with letter placeholders forbidden (`C20`) and unbounded `ln f` slack; and (4) functions capped at 80 lines (`D122`) under a 12-test enumerated gate ("false until it succeeds"), implemented after Stage 9. | `Overview §6` |
+| 111 | How does HARMOS handle open engineering debt (`G1–G39` and B-waves)? | Open engineering debt items (`G1` through `G39` — including `G1` key-class binding, `G2` receipt `digest_algorithm` field, `G11` Sentinel metric swallow-sites, `G13` policy fail-open, `G16` escrow log-and-continue, `G24` Oracle context binding, `G39` 1Password custody — plus B-wave hardening items) are tracked explicitly in the ledger and overview and are never silently dropped. | `Overview §7` |
+| 112 | How does HARMOS authenticate sessions and API keys, and are JWTs post-quantum? | User sessions use `HS256` JWTs with `jti` binding and revocation — classified strictly as `SHARED_SECRET_MAC` internal authentication and **never** post-quantum-labelled — alongside Argon2id (`RFC 9106`) admin password hashes, hashed API keys with expiry and IP allowlists, and `PROTOCOL_MANDATED` TOTP SHA-1 (with proof-of-possession request signing and secrets-at-rest encryption scheduled in the B-wave). | `Overview §2, §4` |
+| 113 | What is the exact roadmap from Stage 6 through R7? | Following Stage 5 (`32e573b`, **DONE**) and the active G3 revocation wave (**IN FLIGHT**): **Stage 6** builds the C3 ML-KEM-1024 + mutual ML-DSA-87 Conduit handshake (five founder decisions parked); **Stage 7** executes C4/C5 and closed-gate rebuilds (Custodian ×2, Conclave ×1); **Stage 8** executes additive-first PostgreSQL column widening and drops `zkml_status`; **Stage 9** delivers C6, SLH-DSA integration, the dynamic proof suite, CI (`mypy`, Postgres, ACVP KATs), and G-wave fixes; **Stage 10** covers versioned regeneration, frontend verifiers, SDKs, prose audit, 1Password, and patent counsel review; and **R7** implements KUN-PQ after Stage 9. | `Overview §5, §6, §7` |
+| 114 | How does HARMOS govern stage transitions and code changes? | Founder approval is mandatory before every stage transition, file deletion, dependency change, destructive migration, or boundary change — silence is never consent; corrections are recorded openly in the ledger rather than hidden behind consistency theater. | `Overview §8` |
+| 115 | How do Wali Ahmad and Noorish Sabah complement each other as co-founders? | Wali Ahmad (Co-Founder and CEO) leads the post-quantum cryptographic architecture, verification engine, and KUN-PQ specification, while Noorish Sabah (Co-Founder and President — subject to `D106` routing on all civil-service status questions) brings 13-plus years of executive leadership inside land-revenue registries, statutory grievance redressal, biometric fiscal audits, and multilateral institutions[cite: 6]. | `Dossier §2`; `DOSSIER — NOORISH SABAH §2, §3` |

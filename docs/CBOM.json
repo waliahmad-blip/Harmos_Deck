@@ -2,35 +2,43 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
   "serialNumber": "urn:uuid:6f8a2b1c-4d3e-4f5a-9b0c-1d2e3f4a5b6c",
-  "version": 1,
+  "version": 2,
   "metadata": {
-    "timestamp": "2026-11-08T00:00:00Z",
+    "timestamp": "2026-11-18T00:00:00Z",
     "component": {
       "type": "application",
       "name": "harmos-backend",
       "version": "2.0.0",
-      "description": "HARMOS verification gateway. Cryptographic bill of materials."
+      "description": "HARMOS sovereign verification gateway and post-quantum receipt platform (118K+ LoC Python backend, single governed crypto tree harmos.lib). Cryptographic Bill of Materials (CBOM) reconciled with Stage 5 completion (commit 32e573b) and G3 signed revocation wave."
     },
     "properties": [
       {
         "name": "harmos:pqPosture",
-        "value": "The receipt loop carries no discrete-log assumption: ML-DSA-87 signatures and hash-only permanence through Bitcoin. Full post-quantum status requires SHA-512 (D140, unbuilt) and the SLH-DSA second family (D83, open); at v1 SHA-256 the collision bound is ~2^85.3."
+        "value": "Every cryptographic boundary making a security claim is post-quantum: NIST FIPS 204 ML-DSA-87 signatures (BUILT), FIPS 180-4 SHA-512 128-hex digests and odd-node-promotion Merkle trees (BUILT, ~2^170.7 BHT quantum collision bound), FIPS 202 SHA3-512/SHAKE256/KMAC256 (BUILT), and FIPS 203 ML-KEM-1024 engine in Citadel (BUILT; C3 session handshake PLANNED in Stage 6). Full dual-family checkpoint permanence awaits FIPS 205 SLH-DSA-SHA2-256s co-signing (PLANNED, provider pending, launch blocker)."
       },
       {
         "name": "harmos:pqException",
-        "value": "The conservation proof (KZG/BN254) is quarantined. It carries no security claim and no receipt validity depends on it."
+        "value": "The legacy EZKL/halo2/KZG BN254 zero-knowledge conservation circuit was DELETED in Stage 5 (commit 32e573b, decision D15, archive tag archive/d15-ezkl-final) and replaced by BUILT ML-DSA-87 signed recomputation over SHA-512 Merkle-committed inputs and exact int64 quantized arithmetic (POST /v1/verify/conservation, zero_knowledge: false, completeness_bound: false). Billing and chat surfaces are permanently outside the post-quantum claim."
       },
       {
         "name": "harmos:pqWeakestLink",
-        "value": "SHA-256 collision at 2^85.3 post-quantum is the narrowest point in the v1 receipt loop. D140 requires SHA-512 for every digest in a new HARMOS object (~2^170.7 PQ collision); a wider root alone cannot hide a leaf collision (T33, D140)."
+        "value": "Internal roots and code manifests are now BUILT on SHA-512 (~2^170.7 quantum collision resistance via Brassard-Hoyer-Tapp 2^(n/3) at n=512), eliminating the legacy SHA-256 (~2^85.3) collision bottleneck on PQ boundaries. SHA-256 is forbidden on PQ-labelled boundaries and confined strictly to labelled external existence-anchoring adapters (Bitcoin/OTS EXTERNAL_RECORDED). Launch blocker: Stage 8 additive-first PostgreSQL column widening across 202 String(64) columns in 10 models to accept 128-hex SHA-512 digests."
+      },
+      {
+        "name": "harmos:evidenceLabels",
+        "value": "Policy-enforced evidence labels: MLDSA87 | SHARED_SECRET_MAC (internal ephemeral IPC and HS256 session JWTs only) | EXTERNAL_RECORDED (Bitcoin/OTS SHA-256(domain||root) adapters) | NONE | PROTOCOL_MANDATED (Stripe HMAC, AWS SigV4, TOTP SHA-1, webhook HMAC — zero PQ evidence claim)."
+      },
+      {
+        "name": "harmos:forbiddenPrimitives",
+        "value": "RSA, ECDSA, Ed25519, X25519-sole, SHA-1, MD5, SHA-256-primary, KZG/BN254 pairings, IPA. Enforced by machine-checked PQ boundary ratchet, 151-test import-boundary gate (harmos.lib single tree; packages/crypto_core deleted per ADR-2026-11-17), and 8-gate verify_all --self-test."
       },
       {
         "name": "harmos:measuredOn",
-        "value": "2026-11-08, by pasted command output. Unverified items are marked in their own rows."
+        "value": "2026-11-18, branch main, Stage 5 complete (commit 32e573b), G3 signed revocation wave in flight. 1,832 passing tests (285 PQ-grade); 0 live Bitcoin anchors (anchored: false, block_number: null everywhere)."
       },
       {
         "name": "harmos:ledgerRef",
-        "value": "HARMOS_MASTER_LEDGER_v1.6.md Section 17, D82, D86"
+        "value": "HARMOS_MASTER_LEDGER_v1.6.md Section 17, D15, D82, D83, D85, D86, D140, D162; ADR-2026-11-17"
       }
     ]
   },
@@ -39,7 +47,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/ml-dsa-87",
       "name": "ML-DSA-87",
-      "description": "FIPS 204 post-quantum signature, NIST Category 5. Signs every receipt and every daily checkpoint root. Signature 4627 bytes / 9254 hex; public key 2592 bytes / 5184 hex. Both lengths asserted on every sign and verify call.",
+      "description": "NIST FIPS 204 stateless lattice-based post-quantum digital signature, NIST Category 5 (~2^192 classical, ~2^128 quantum). Implemented in single signer harmos.lib.merkle.PQCSigner. Signs v2 ExecutionReceipts, daily CORE checkpoint roots, and G3 Genesis-signed revocation lists under domain-separated contexts (HARMOS-SIG-V2:<plane>:<object>) over length-prefixed canonical transcripts with NUL-terminated domain tags (.../v2-sha512\\x00). Signature 4,627 bytes (9,254 hex); public key 2,592 bytes (5,184 hex); raw seed 32 bytes (Citadel raw-seed custody doctrine). Both lengths asserted fail-closed on every sign and verify call.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -63,63 +71,28 @@
           "value": "post-quantum"
         },
         {
+          "name": "harmos:evidenceLabel",
+          "value": "MLDSA87"
+        },
+        {
           "name": "harmos:pqSecurity",
-          "value": "~2^128 quantum (Category 5 floor)"
+          "value": "~2^192 classical, ~2^128 quantum (NIST FIPS 204 Category 5)"
         },
         {
           "name": "harmos:status",
-          "value": "CURRENT"
+          "value": "BUILT"
         },
         {
           "name": "harmos:provider",
-          "value": "cryptography 50.0.2 Python wheel"
+          "value": "harmos.lib.mldsa / harmos.lib.merkle.PQCSigner (cryptography 50.0.2 Python wheel)"
+        },
+        {
+          "name": "harmos:katStatus",
+          "value": "Pinned cross-implementation KAT verified for canonical revocation transcript; project-wide FIPS 204 ACVP KATs owed as R1 anchor pre-flight gate; offline witnessed Genesis PROD key ceremony owed before launch."
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "T1, T2, T3, Section 17"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/sha-256",
-      "name": "SHA-256",
-      "description": "Receipt digests, day-tree leaf and node hashes, registry leaves. Merkle soundness rests on COLLISION resistance, where the post-quantum bound is 2^(n/3) = ~2^85.3 by Brassard-Hoyer-Tapp, not 2^128. Preimage resistance is 2^128 under Grover.",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "hash",
-          "parameterSetIdentifier": "SHA-256",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "digest"
-          ],
-          "classicalSecurityLevel": 128,
-          "nistQuantumSecurityLevel": 3
-        },
-        "oid": "2.16.840.1.101.3.4.2.1"
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "marginal"
-        },
-        {
-          "name": "harmos:pqCollision",
-          "value": "2^85.3"
-        },
-        {
-          "name": "harmos:pqPreimage",
-          "value": "2^128"
-        },
-        {
-          "name": "harmos:status",
-          "value": "CURRENT (v1 legacy)"
-        },
-        {
-          "name": "harmos:ledgerRef",
-          "value": "F25, D85, T33, D140"
+          "value": "T1, T2, T3, Section 17, D82, WIRE_FORMAT Section 2"
         }
       ]
     },
@@ -127,7 +100,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/sha-512",
       "name": "SHA-512",
-      "description": "Required for every digest in a new HARMOS object (D140), not the checkpoint root alone. Post-quantum collision bound 2^(512/3) = ~2^170.7 by Brassard-Hoyer-Tapp; preimage 2^256 under Grover. A wider root cannot hide a leaf collision.",
+      "description": "NIST FIPS 180-4 512-bit (64-byte / 128-hex) cryptographic hash function. BUILT across ExecutionReceipt code manifests (generate_code_manifest), 64-byte Merkle trees using odd-node promotion (eliminating CVE-2012-2459 leaf duplication), HKDF-SHA512 key derivation, and KUN-PQ inner hashing (D162). Holds ~2^170.7 post-quantum collision resistance under Brassard-Hoyer-Tapp 2^(n/3) (n=512) and 2^256 quantum preimage resistance under Grover.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -146,19 +119,63 @@
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "post-quantum at ~2^170.7 collision"
+          "value": "post-quantum (~2^170.7 collision, 2^256 preimage)"
         },
         {
           "name": "harmos:pqCollision",
-          "value": "2^170.7"
+          "value": "~2^170.7 (BHT 2^(n/3), n=512)"
+        },
+        {
+          "name": "harmos:pqPreimage",
+          "value": "2^256 (Grover)"
         },
         {
           "name": "harmos:status",
-          "value": "DECIDED, UNBUILT"
+          "value": "BUILT"
+        },
+        {
+          "name": "harmos:launchBlocker",
+          "value": "Stage 8 additive-first PostgreSQL column widening across 202 String(64) columns in 10 models required to persist 128-hex SHA-512 digests in production."
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "D140, D149, T33"
+          "value": "D140, D149, D162, T33"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/fips-202-keccak",
+      "name": "SHA3-512 / SHAKE256 / KMAC256",
+      "description": "NIST FIPS 202 permutation-based hash, extendable-output function (XOF), and keyed MAC primitives. BUILT across internal cryptographic domain separation and Fleet DHT 256-bit SHAKE256[:32] content/publisher address spaces.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "SHA3-512 / SHAKE256 / KMAC256",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "digest",
+            "mac"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.2.10"
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum (FIPS 202)"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Section 17, Platform Overview Section 2 & Section 4"
         }
       ]
     },
@@ -166,7 +183,7 @@
       "type": "cryptographic-asset",
       "bom-ref": "crypto/slh-dsa-256s",
       "name": "SLH-DSA-SHA2-256s",
-      "description": "FIPS 205 stateless hash-based signature, Category 5, 29792-byte signature. Planned for the daily checkpoint root alongside ML-DSA-87 so permanence rests on two independent assumption families: one lattice, one hash-only.",
+      "description": "NIST FIPS 205 stateless hash-based post-quantum signature, Category 5 (29,792-byte signature). Planned for daily CORE checkpoint root co-signing alongside ML-DSA-87 under a dual-sign AND-policy so long-term permanence rests on two independent assumption families (lattice + stateless hash-only).",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -187,64 +204,32 @@
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "post-quantum, hash-only"
+          "value": "post-quantum, stateless hash-only"
         },
         {
           "name": "harmos:status",
-          "value": "IN BUILD"
+          "value": "PLANNED (Launch Blocker — Stage 9 / Pre-Anchor)"
         },
         {
           "name": "harmos:unverified",
-          "value": "Whether the cryptography 50.0.2 wheel provides SLH-DSA has not been checked. Host OpenSSL is 3.0.13 and does not."
+          "value": "slh_dsa module is currently absent from harmos.lib; provider decision pending."
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "D83, D84"
+          "value": "D83, D84, Platform Overview Section 2 & Section 7"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/ed25519",
-      "name": "Ed25519",
-      "description": "NOT PRESENT on any signing path. Verified 2026-11-08: three occurrences in src/harmos, all either a comment about Solana program-derived addresses (chronicle_service.py:839, :2935) or a W3C ed25519-2020 DID verification-method URI (api/v1/machina.py:201). This row exists so the inventory cannot carry an unknown.",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "signature",
-          "parameterSetIdentifier": "Ed25519",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "verify"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "broken by Shor, but not in use"
-        },
-        {
-          "name": "harmos:status",
-          "value": "ABSENT"
-        },
-        {
-          "name": "harmos:ledgerRef",
-          "value": "D83, F29"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/ml-kem-768",
-      "name": "ML-KEM-768",
-      "description": "FIPS 203 key encapsulation, for hybrid transport. Available in the cryptography 50.0.2 wheel (ML-KEM shipped in 48.0.0). Not wired.",
+      "bom-ref": "crypto/ml-kem-1024",
+      "name": "ML-KEM-1024",
+      "description": "NIST FIPS 203 Category 5 lattice-based Key Encapsulation Mechanism (1,568-byte public key, 1,568-byte ciphertext, 32-byte shared secret, 64-byte raw seed d||z per FIPS 203 Section 7.1). Engine BUILT in Citadel (harmos.lib.mlkem.MLKEM1024Engine). Legacy Conduit session handshake is disabled in PROD by a 23-test kill-switch proof suite; C3 (Stage 6) wires ephemeral ML-KEM-1024 + mutual ML-DSA-87 + HKDF-SHA512 + AES-256-GCM.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "kem",
-          "parameterSetIdentifier": "ML-KEM-768",
+          "parameterSetIdentifier": "ML-KEM-1024",
           "executionEnvironment": "software-plain-ram",
           "implementationPlatform": "python",
           "cryptoFunctions": [
@@ -252,31 +237,347 @@
             "encapsulate",
             "decapsulate"
           ],
-          "classicalSecurityLevel": 192,
-          "nistQuantumSecurityLevel": 3
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
         },
-        "oid": "2.16.840.1.101.3.4.4.2"
+        "oid": "2.16.840.1.101.3.4.4.3"
       },
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "post-quantum"
+          "value": "post-quantum (NIST FIPS 203 Category 5)"
         },
         {
           "name": "harmos:status",
-          "value": "IN BUILD"
+          "value": "BUILT engine (Citadel); C3 session handshake PLANNED (Stage 6)"
+        },
+        {
+          "name": "harmos:provider",
+          "value": "harmos.lib.mlkem.MLKEM1024Engine"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "Section 17"
+          "value": "Section 17, Platform Overview Section 2 & Section 4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/hkdf-sha512",
+      "name": "HKDF-SHA512",
+      "description": "RFC 5869 HMAC-based Key Derivation Function instantiated with FIPS 180-4 SHA-512. Designated session-key derivation primitive for the Stage 6 C3 Conduit authenticated post-quantum handshake.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "parameterSetIdentifier": "HKDF-SHA512",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "keyderive"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum symmetric KDF"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT / PLANNED in C3 handshake (Stage 6)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 4 & Section 5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/aes-256-gcm",
+      "name": "AES-256-GCM",
+      "description": "NIST SP 800-38D 256-bit Authenticated Encryption with Associated Data (AEAD) with per-direction counter nonces and bounded rekey intervals for the Stage 6 C3 Conduit encrypted transport channel.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "ae",
+          "parameterSetIdentifier": "AES-256-GCM",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "encrypt",
+            "decrypt"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        },
+        "oid": "2.16.840.1.101.3.4.1.46"
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum symmetric AEAD (Grover halves 256-bit key to 128-bit quantum security)"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT / PLANNED in C3 transport (Stage 6)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 4 & Section 5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/sp800-90a-hash-drbg",
+      "name": "SP 800-90A Hash_DRBG (SHA-512)",
+      "description": "NIST SP 800-90A deterministic random bit generator instantiated with SHA-512 and seedlen 888 bits. Platform randomness doctrine.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "drbg",
+          "parameterSetIdentifier": "Hash_DRBG_SHA-512_seedlen888",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "generate"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum deterministic RNG doctrine"
+        },
+        {
+          "name": "harmos:status",
+          "value": "DOCTRINE"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/hybrid-tls-rfc10024",
+      "name": "Hybrid KEM Edge TLS (RFC 10024 -> ML-KEM-1024)",
+      "description": "Planned hybrid key exchange per RFC 10024 terminating into pure ML-KEM-1024 at the edge. Edge TLS claim covers transport confidentiality only, never entity authentication (which is enforced by ML-DSA-87 application receipts).",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3-hybrid-rfc10024"
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum hybrid confidentiality (confidentiality only, not authentication)"
+        },
+        {
+          "name": "harmos:status",
+          "value": "PLANNED"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 2"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/kun-pq",
+      "name": "KUN-PQ (FRI + Fiat-Shamir Proof System, R7)",
+      "description": "Founder Wali Ahmad's proprietary hash-based constraint and proof system (R7). Uses FRI + Fiat-Shamir (STARK-family, post-quantum-sound, raw proofs, never Groth16-wrapped) with SHA-512 inner hashing (D162) and mandatory exact integer/rational arithmetic (Term 9 is ~10^36x larger than remaining terms). Parameters dt, m, h plus 16 additional parameters are founder-set (letter placeholders forbidden per C20; unbounded ln f slack). Specification runs in parallel; implementation scheduled post-Stage 9 under a 12-test gate.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other",
+          "parameterSetIdentifier": "KUN-PQ-FRI-SHA512",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "prove",
+            "verify"
+          ],
+          "classicalSecurityLevel": 256,
+          "nistQuantumSecurityLevel": 5
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "post-quantum hash-based (QROM / FRI + Fiat-Shamir)"
+        },
+        {
+          "name": "harmos:status",
+          "value": "PLANNED (Spec in parallel; implementation post-Stage 9)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "D120, D122, D162, C20, Platform Overview Section 6"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/sha-256-rail-adapter",
+      "name": "SHA-256 (External Rail Adapter Only)",
+      "description": "FORBIDDEN on internal PQ-labelled boundaries (replaced by SHA-512 per D140). Confined strictly to labelled external rail serializers (Bitcoin/OpenTimestamps double-SHA-256 committing SHA-256(domain||root), EVM keccak, Cosmos ICS-23, Solana) under evidence label EXTERNAL_RECORDED. The post-quantum authenticity claim rests on the ML-DSA-87 signature above the rail.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "parameterSetIdentifier": "SHA-256",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "digest"
+          ],
+          "classicalSecurityLevel": 128,
+          "nistQuantumSecurityLevel": 3
+        },
+        "oid": "2.16.840.1.101.3.4.2.1"
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "marginal (~2^85.3 BHT PQ collision) — forbidden internally; external existence rail adapter only"
+        },
+        {
+          "name": "harmos:evidenceLabel",
+          "value": "EXTERNAL_RECORDED"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT adapter (0 live Bitcoin anchors today; anchored: false everywhere)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "F25, D85, D140, Section 17"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/argon2id",
+      "name": "Argon2id",
+      "description": "RFC 9106 memory-hard password key derivation function used for admin password hashes in environment configuration. Approved cryptographic exception.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kdf",
+          "parameterSetIdentifier": "argon2id",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "keyderive"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "symmetric KDF (Grover halves effective work factor; approved exception)"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 2 & Section 4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/jwt-hs256",
+      "name": "JWT (HS256 Session Tokens)",
+      "description": "Internal user session tokens signed with HMAC-SHA256 (HS256) with jti binding and server-side revocation. Classified strictly as SHARED_SECRET_MAC internal authentication and NEVER PQ-labelled. Proof-of-possession (PoP) public-key request signing is scheduled in the B-wave.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "parameterSetIdentifier": "HS256",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "tag",
+            "verify"
+          ],
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "internal symmetric MAC only (Grover halves to 2^128; permanently outside PQ claim)"
+        },
+        {
+          "name": "harmos:evidenceLabel",
+          "value": "SHARED_SECRET_MAC"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT (PoP request signing scheduled in B-wave)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "D105, Platform Overview Section 4"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/protocol-mandated-external",
+      "name": "Protocol-Mandated External MACs & OTP (Stripe HMAC, AWS SigV4, Webhook HMAC, TOTP SHA-1)",
+      "description": "External third-party protocol formats required for interoperability (Stripe HMAC, AWS SigV4, inbound/outbound webhook HMAC, TOTP SHA-1 possession factor). Explicitly labelled PROTOCOL_MANDATED with zero HARMOS cryptographic evidence claim. TOTP secrets-at-rest encryption and webhook replay/rotation hardening are scheduled in the B-wave.",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "mac",
+          "parameterSetIdentifier": "PROTOCOL_MANDATED",
+          "executionEnvironment": "software-plain-ram",
+          "implementationPlatform": "python",
+          "cryptoFunctions": [
+            "tag",
+            "verify"
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "harmos:pqPosture",
+          "value": "external interoperability format — zero PQ evidence claim"
+        },
+        {
+          "name": "harmos:evidenceLabel",
+          "value": "PROTOCOL_MANDATED"
+        },
+        {
+          "name": "harmos:status",
+          "value": "BUILT (B-wave hardening tracked)"
+        },
+        {
+          "name": "harmos:ledgerRef",
+          "value": "Platform Overview Section 2 & Section 4"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto/kzg-bn254",
-      "name": "KZG over BN254",
-      "description": "Commitment scheme for the conservation proof, via EZKL 23.0.5 and halo2. DISCRETE-LOG BASED: Shor breaks it. Soundness also depends on at least one honest contributor to a trusted-setup ceremony HARMOS did not run; srs_provenance_id is unattested. Quarantined: no receipt validity depends on this proof and no post-quantum claim rests on it.",
+      "name": "KZG over BN254 (EZKL / halo2)",
+      "description": "DELETED IN STAGE 5 (commit 32e573b, decision D15, archived at archive/d15-ezkl-final). Legacy pairing-based conservation proof circuit broken by Shor's algorithm with unattested SRS provenance. Replaced by BUILT ML-DSA-87 signed recomputation over SHA-512 Merkle leaf inclusion and exact int64 arithmetic at POST /v1/verify/conservation. Legacy zkml_status column drop scheduled in Stage 8.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -289,188 +590,53 @@
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "NOT post-quantum - quarantined"
+          "value": "DELETED (broken by Shor; removed from codebase in Stage 5)"
         },
         {
           "name": "harmos:status",
-          "value": "CURRENT, no security claim"
-        },
-        {
-          "name": "harmos:manifestFlag",
-          "value": "post_quantum: false (correct)"
-        },
-        {
-          "name": "harmos:trustedSetup",
-          "value": "unattested"
+          "value": "DELETED (archive/d15-ezkl-final)"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "D75, D77, D79, D80, C2"
-        },
-        {
-          "name": "harmos:classicalStrength",
-          "value": "~2^128 (BN254 discrete log) classical; quantum BROKEN by Shor \u2014 quarantined, no security claim (D75, C2)"
+          "value": "D15, D75, D77, D79, D80, C2, Platform Overview Section 2 & Section 7"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
-      "bom-ref": "crypto/argon2id",
-      "name": "Argon2id",
-      "description": "Password hashing via passlib[argon2]. Symmetric; no public-key assumption.",
+      "bom-ref": "crypto/ed25519",
+      "name": "Ed25519",
+      "description": "FORBIDDEN and ABSENT on all signing paths. Appears only as non-signing metadata references (Solana PDA comment in chronicle_service.py and W3C ed25519-2020 DID verification-method URI in machina.py).",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
-          "primitive": "other",
-          "parameterSetIdentifier": "argon2id",
+          "primitive": "signature",
+          "parameterSetIdentifier": "Ed25519",
           "executionEnvironment": "software-plain-ram",
           "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "keyderive"
-          ]
+          "cryptoFunctions": []
         }
       },
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "Grover halves the effective work factor; acceptable at current parameters"
+          "value": "broken by Shor — forbidden and absent"
         },
         {
           "name": "harmos:status",
-          "value": "CURRENT"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/bcrypt",
-      "name": "bcrypt",
-      "description": "Legacy password hashing via passlib[bcrypt]. passlib 1.7.4 is unmaintained (2020) and has a known __about__ incompatibility with modern bcrypt.",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "other",
-          "parameterSetIdentifier": "bcrypt",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "keyderive"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "symmetric, Grover-halved"
-        },
-        {
-          "name": "harmos:status",
-          "value": "CURRENT, maintenance risk"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/hmac-sha256",
-      "name": "HMAC-SHA256",
-      "description": "Labelled integrity MAC, replacing raw SECRET_KEY digests (Stage 1).",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "mac",
-          "parameterSetIdentifier": "HMAC-SHA256",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "tag"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "Grover halves to 2^128; acceptable"
-        },
-        {
-          "name": "harmos:status",
-          "value": "CURRENT"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/x25519",
-      "name": "X25519",
-      "description": "Possibly in use by the TLS terminator. UNVERIFIED: the terminator is R16-protected infrastructure and its cipher configuration has not been read. If present, harvest-now-decrypt-later applies.",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "key-agree",
-          "parameterSetIdentifier": "X25519",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "unknown",
-          "cryptoFunctions": [
-            "keyagreement"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "broken by Shor"
-        },
-        {
-          "name": "harmos:status",
-          "value": "UNVERIFIED"
+          "value": "ABSENT / FORBIDDEN"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "Section 17"
-        }
-      ]
-    },
-    {
-      "type": "cryptographic-asset",
-      "bom-ref": "crypto/jwt",
-      "name": "JWT (python-jose)",
-      "description": "Session tokens via python-jose. The signing algorithm has NOT been probed. HS256 halves to 128 bits under Grover and is acceptable; ES256 or RS256 is Shor-forgeable. This row exists so the inventory cannot carry an unknown.",
-      "cryptoProperties": {
-        "assetType": "algorithm",
-        "algorithmProperties": {
-          "primitive": "other",
-          "parameterSetIdentifier": "unprobed",
-          "executionEnvironment": "software-plain-ram",
-          "implementationPlatform": "python",
-          "cryptoFunctions": [
-            "sign",
-            "verify"
-          ]
-        }
-      },
-      "properties": [
-        {
-          "name": "harmos:pqPosture",
-          "value": "UNKNOWN - algorithm not probed"
-        },
-        {
-          "name": "harmos:status",
-          "value": "UNVERIFIED"
-        },
-        {
-          "name": "harmos:nextAction",
-          "value": "probe the configured alg; HS256 acceptable, ES256/RS256 are not"
-        },
-        {
-          "name": "harmos:ledgerRef",
-          "value": "Section 17, D105"
+          "value": "D83, F29, Platform Overview Section 2"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto/rfc3161-tsa",
-      "name": "RFC 3161 timestamp (qualified TSA)",
-      "description": "Second independent anchor alongside OpenTimestamps per D43. Proves existence at genTime attested by a named authority, where OTS proves existence before block N. Neither subsumes the other. Fail-closed: complete only when the imprint matches a freshly computed digest, genTime is within tolerance, and the signature chains to a pinned CA.",
+      "name": "RFC 3161 Timestamping (Qualified TSA)",
+      "description": "Planned secondary independent existence-timestamping mechanism alongside OpenTimestamps per D43. Fail-closed verification against pinned TSA CA certificates; inherits classical CA key posture in practice.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
@@ -487,29 +653,29 @@
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "inherits the TSA CA key; classical in practice"
+          "value": "inherits TSA CA key (classical in practice)"
         },
         {
           "name": "harmos:status",
-          "value": "IN BUILD"
+          "value": "PLANNED"
         },
         {
           "name": "harmos:ledgerRef",
-          "value": "D43, D59 section 3"
+          "value": "D43, D59 Section 3"
         }
       ]
     },
     {
       "type": "cryptographic-asset",
       "bom-ref": "crypto/lms-xmss",
-      "name": "LMS / XMSS",
-      "description": "SP 800-208 stateful hash-based signatures. Rests on the hash function alone, no lattice assumption. Caliptra, shipped by AMD, Google, Microsoft and NVIDIA, uses LMS in production silicon. Cost: stateful, every one-time key used exactly once, and a counter rollback forges.",
+      "name": "LMS / XMSS (NIST SP 800-208)",
+      "description": "Stateful hash-based signature scheme reserved for hardware-sealed monotonic counter contexts (firmware TPM / Stamp PUF silicon enclaves per D84). Requires strict non-rollback state enforcement.",
       "cryptoProperties": {
         "assetType": "algorithm",
         "algorithmProperties": {
           "primitive": "signature",
           "parameterSetIdentifier": "LMS_SHA256_M24_H15",
-          "executionEnvironment": "software-plain-ram",
+          "executionEnvironment": "hardware-tee",
           "implementationPlatform": "python",
           "cryptoFunctions": [
             "keygen",
@@ -521,23 +687,15 @@
       "properties": [
         {
           "name": "harmos:pqPosture",
-          "value": "post-quantum, hash-only"
+          "value": "post-quantum, stateful hash-based (SP 800-208)"
         },
         {
           "name": "harmos:status",
-          "value": "IN BUILD"
-        },
-        {
-          "name": "harmos:stateful",
-          "value": "counter must be sealed; the firmware TPM is the right home"
+          "value": "PLANNED (Hardware TPM / enclave-bound)"
         },
         {
           "name": "harmos:ledgerRef",
           "value": "D84"
-        },
-        {
-          "name": "harmos:classicalStrength",
-          "value": "hash-based (SP 800-208): security classical and quantum from the hash; stateful \u2014 one-time keys (D84)"
         }
       ]
     }

@@ -1,182 +1,142 @@
-> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+> STATUS 2026-11-18 (Cross-Verified & Reconciled): Technical cryptographic specification audited and updated against `HARMOS_MASTER_LEDGER_v1.6.md` (Appendix J and Current State block — governs wherever any historical snapshot disagrees), `HARMOS — Platform Overview (2026-11-18)` (branch `main`, Stage 5 complete `commit 32e573b`, `G3` signed revocation wave in flight), `HARMOS — Canonical Technical & Governance Blueprint (v3)`, `CycloneDX 1.6 CBOM v2 (2026-11-18)`, `Stage 2 — Gate 2 Report (Reconciled)`, and `SYSTEM PROMPT — HARMOS PQC ARCHITECT (v3.1)`.
+> **Major Architectural Update (`Stage 5`, `commit 32e573b`, Decision `D15`):** In Stage 5, the legacy sub-post-quantum `EZKL / halo2 / KZG` `BN254` zero-knowledge conservation stack documented in earlier snapshots was **deleted** (archived at git tag `archive/d15-ezkl-final`) and replaced by **BUILT `NIST FIPS 204 ML-DSA-87` signed recomputation** over `SHA-512` Merkle-committed inputs and exact `int64` quantized arithmetic at **Router #22 (`POST /v1/verify/conservation`)** (`zero_knowledge: false`, `completeness_bound: false`). All historical `EZKL/BN254` parameters and digests are preserved in §3.2 strictly as deleted provenance.
 
-# Zero-Knowledge Conservation and Post-Quantum Signatures: Two Separate Guarantees
+# Signed Conservation Verification and Post-Quantum Signatures: Separate Guarantees
 
-**Scope of this document.** HARMOS makes two cryptographic guarantees and one availability guarantee. They rest on different mathematics, fail independently, and are pinned by different artifacts. This document separates them so that a reader cannot merge them, and states the limit of each claim in the same section as the claim. Where a number appears, it is measured or computed from the pinned artifacts, not estimated. Where a component is not built, it is named as not built.
+**Scope of this document.** HARMOS makes two active cryptographic guarantees (`Signature Authenticity` and `Deterministic Conservation Recomputation`) and one external existence-anchoring guarantee (`Permanence / Existence in Time`, currently **BUILT** as an adapter with **`0` live anchors** ahead of launch pre-flight gates). They rest on different mathematics, fail independently, and are pinned by separate artifacts. This specification separates them so a reader, auditor, or presenter cannot merge them, states the exact limit of each claim in the same section as the claim, and labels every mechanism **BUILT**, **IN FLIGHT**, **PLANNED**, or **DELETED**.
 
-**How to falsify this document.** Every claim below is tied to a byte string and a SHA-256 digest, a FIPS publication number, or an arithmetic identity that can be recomputed from the constants given. If a digest does not match, the corresponding claim is void. If the manifest field `post_quantum` reads `true`, the ZK claims in Section 3 are void.
+**How to falsify this document.** Every claim below is tied to a byte length, a `SHA-512` (`128-hex`) or `SHA-256` (`64-hex`) digest, a NIST FIPS / IETF RFC publication number, or an exact integer arithmetic identity recomputable offline from public fields alone. If any digest, length assertion, or fail-closed verification check fails, the corresponding claim is void. If any conservation response sets `zero_knowledge: true` or `completeness_bound: true` before a post-quantum-sound prover and verified external anchor exist, that claim is void.
 
 ---
 
-## 1. Summary table
+## 1 · Summary Table of Independent Guarantees (`2026-11-18`)
 
-| Guarantee | Mechanism | Quantum-resistant? | What it proves | What it does not prove |
+| Guarantee & Status | Mechanism & Standard | Quantum-Resistant? | What It Proves | What It Does Not Prove |
 |---|---|---|---|---|
-| **Signature authenticity** | ML-DSA-87, FIPS 204, NIST category 5. Signature 4,627 bytes; public key 2,592 bytes per receipt. | **Yes**, under the ML-DSA-87 assumption: forgery costs $\approx 2^{192}$ classical and $\approx 2^{128}$ quantum operations (NIST Category 5 floor — both values, always: C5). | That the exact receipt bytes were signed by the holder of the private key matching the pinned public key. | That the signer was authorized, that the key was not stolen or misused, that the receipt's contents are true, or anything about the ZK layer. |
-| **Arithmetic conservation (scoped)** | EZKL 23.0.5, halo2/KZG proof system, BN254 curve. Statement `sum(amounts) - claimed_total == 0` at scale $2^8$, two inputs. Verification key pinned by SHA-256. | **No.** `artifacts/manifest.json` records `post_quantum: false`. Security rests on BN254 discrete logarithms, which Shor's algorithm breaks. | That the committed witness satisfies the pinned relation under the pinned verification key. | That the amounts correspond to real, distinct, or authorized funds; that `claimed_total` is correct for any purpose outside the equation; that the deferred three-flow model (T21) exists or works. |
-| **Permanence / existence in time** | Daily epoch Merkle root embedded in a Bitcoin `OP_RETURN`; each receipt carries an `.ots` proof chaining receipt → daily root → Bitcoin block. | Not a discrete-log claim. v1 rests on SHA-256 preimage resistance (Grover: $2^{256} \rightarrow 2^{128}$); D140 requires SHA-512 for new objects (Grover preimage $2^{512} \rightarrow 2^{256}$). Bitcoin consensus is out of scope. Not the same class of claim as row 1. | That the daily root existed no later than a specific Bitcoin block height. | When the receipt itself was created (only an upper bound), that the receipt is truthful, or that a shallow reorg cannot move the anchor. |
+| **1. Signature Authenticity & Key Revocation**<br>*(Signature: **BUILT**; `G3` Revocation: **BUILT** core / `GET` route **IN FLIGHT**)* | `ML-DSA-87` (`NIST FIPS 204`, Category 5; `4,627`-byte signature, `2,592`-byte public key, `32`-byte raw seed in `Citadel`), domain-separated via `HARMOS-SIG-V2:<plane>:<object>` over length-prefixed `SHA-512` transcripts (`…/v2-sha512\x00`), paired with Genesis-signed `ML-DSA-87` revocation lists (`HARMOS-SIG-V2:revocation:list`, `≤90`-day window). | **Yes**, under the `ML-DSA-87` lattice assumption: forgery costs **`~2^192` classical** and **`~2^128` quantum** operations (`NIST` Category 5 floor — both values, always: `C5`). | That the exact receipt bytes (including action, `conclave_verdict`, `SHA-512` `manifest_hash`, `SHA-512` `merkle_root`, and v2 `assurance_profile`) were signed by the private key matching the public key, and that the key is unrevoked in the supplied signed revocation list. | That the signer was authorized in human business terms, that the key was not stolen (`Citadel` `PROD` witnessed ceremony owed), that the receipt's business content is truthful, or that `FIPS 204` `ACVP` project-wide `KATs` have run (`R1` pre-flight owed). |
+| **2. Checkpoint Co-Signing**<br>*(**PLANNED** — Launch Blocker, Stage 9 / Pre-Anchor)* | `SLH-DSA-SHA2-256s` (`NIST FIPS 205`, Category 5; `29,792`-byte stateless hash-based signature) co-signing daily `CORE` checkpoint roots alongside `ML-DSA-87` under a **dual-sign AND-policy** with a separate keypair in separate offline/HSM custody. | **Yes**, under stateless hash-only assumptions (`FIPS 205` Category 5), independent of lattice hardness. | Once built and integrated, that daily checkpoint permanence rests on two independent post-quantum assumption families (one lattice, one hash-only). | Nothing today — `slh_dsa` is currently absent from `harmos.lib` (provider selection pending; explicit launch blocker). |
+| **3. Arithmetic Conservation Verification**<br>*(**BUILT** — Stage 5 `commit 32e573b`, `D15` replacement for deleted `EZKL/BN254`)* | Router #22 (`POST /v1/verify/conservation`): `ML-DSA-87` signature verification over a canonical statement + `64-byte SHA-512` Merkle leaf inclusion + exact `int64` quantized arithmetic (`INT64_EXACT_QUANTIZED_1E8`, floats refused at parse) enforcing `residual == 0` (`F50`) across 6 gates (`31` known-answer self-tests). | **Yes** for signature and `SHA-512` leaf commitment (`~2^170.7` BHT PQ collision). **Not zero-knowledge (`zero_knowledge: false`)** — inputs/legs are visible. | That a signed canonical ledger statement balances exactly (`residual == 0` in `INT64_EXACT_QUANTIZED_1E8`) and each leaf is committed in the `SHA-512` Merkle tree. | **Zero-knowledge privacy (`zero_knowledge: false`)**, omission-exclusion (`completeness_bound: false`), or that the underlying off-chain funds are real, distinct, or lawful. *(Legacy `EZKL/BN254` was deleted in Stage 5; future PQ-sound `KUN-PQ` `R7` is scheduled post-Stage 9.)* |
+| **4. Permanence / Existence in Time**<br>*(Adapter **BUILT**; **`0` Live Anchors Today** — Launch Gate)* | Daily `64-byte SHA-512` (`128-hex`) odd-node-promotion Merkle root committed externally via a labelled Bitcoin/OpenTimestamps adapter (`SHA-256(domain‖root)` under evidence label `EXTERNAL_RECORDED`), chaining `receipt -> daily root -> Bitcoin block` via `.ots` proofs (`alice` & `bob` calendars + pruned Bitcoin Core `v32.1.0`). | Internal Merkle root rests on `SHA-512` (`~2^170.7` BHT PQ collision; `2^256` Grover preimage). The external `SHA-256(domain‖root)` OTS commitment is a classical existence adapter (`EXTERNAL_RECORDED`); the PQ claim rests on `ML-DSA-87` above the rail. | Once live, that the daily checkpoint root — and any receipt with a valid inclusion path — existed no later than a confirmed Bitcoin block height. | **Any live anchor today (`anchored: false`, `block_number: null` everywhere until all 5 anchor pre-flight gates pass)**; exact receipt creation timestamp (upper bound only); content truthfulness; or finality prior to sufficient block confirmations. |
 
-The three rows are not interchangeable and are not cumulative. Row 1 does not strengthen row 2; row 2 does not strengthen row 1; row 3 is about time, not about truth or authorship.
+The four rows are not interchangeable and are not cumulative. Row 1 does not make Row 3 zero-knowledge; Row 3 does not prove who authorized an off-chain bank transfer; Row 4 proves existence in time once anchored, not authorship or truth.
 
 ---
 
-## 2. Post-quantum signatures
+## 2 · Post-Quantum Signatures (`ML-DSA-87` & Planned `SLH-DSA` Dual-Sign)
 
-### What exists
+### 2.1 · What Exists (`BUILT` — `harmos.lib.merkle.PQCSigner` & `harmos.lib.revocation`)
+Every v2 `ExecutionReceipt` (`harmos.lib.receipt.ExecutionReceipt`), daily `CORE` checkpoint root, and `G3` revocation list is signed with **`ML-DSA-87`**, standardized in **`NIST FIPS 204`** at **NIST Security Category 5**. Measured object sizes (asserted fail-closed on every sign and verify call; never sniffed) are:
 
-Each receipt is signed with **ML-DSA-87**, the parameter set standardized in **FIPS 204** at **NIST security category 5**. The measured sizes are:
+| Cryptographic Object | Exact Size (Bytes) | Hex Characters | Custody & Wire-Format Rules (`2026-11-18`) |
+|---|---|---|---|
+| `ML-DSA-87` Signature (`FIPS 204`) | **`4,627`** | **`9,254`** | Bound to `HARMOS-SIG-V2:<plane>:<object>` over length-prefixed canonical transcripts with NUL-terminated domain tag (`…/v2-sha512\x00`) |
+| `ML-DSA-87` Public Key (`FIPS 204`) | **`2,592`** | **`5,184`** | Embedded in full inside `ExecutionReceipt` and `G3` revocation lists (`HARMOS-SIG-V2:revocation:list`) — never truncated 16-hex fingerprints alone |
+| `ML-DSA-87` Private Seed (`Citadel`) | **`32`** | **`64`** | Raw-seed custody doctrine in `Citadel` (seeds stored, never expanded keys); offline witnessed `Genesis PROD` key ceremony owed before launch (dev key active today) |
+| `SLH-DSA-SHA2-256s` Signature (`FIPS 205`, **PLANNED**) | **`29,792`** | **`59,584`** | Stateless hash-based Category 5 co-signature on daily `CORE` checkpoints only (dual-sign AND-policy, separate offline/HSM keypair; provider pending, launch blocker) |
 
-| Object | Bytes | Hex characters |
+These signature sizes are larger than classical `ECDSA`/`Ed25519` signatures. That storage and bandwidth cost is paid per receipt off-chain so that only a single `64-byte SHA-512` daily checkpoint root (compressed via labelled `SHA-256(domain‖root)` for OTS) needs to touch Bitcoin (§4). Size is a transport/storage property, not a security proof.
+
+### 2.2 · Cryptographic Security Bounds (Canonical `C5` Framing)
+* **Security Target:** Against `NIST FIPS 204` Category 5 `ML-DSA-87`, forging a valid signature over a distinct message without the private key requires approximately **`2^192` classical operations** and approximately **`2^128` quantum operations** (`Ledger §9`, `C5` — both numbers are always stated together).
+* **Retired Classical Thermodynamic Framing (`VOICE_PRESENTER §8`, `Ledger §9`):** Earlier draft documents converted `2^192` operations into classical Landauer-limit joules, solar output years (`"1,491 sun-years"`), and global electricity fractions (`"five-in-a-quintillion"`). **That framing is permanently retired and banned across all HARMOS surfaces** because classical thermodynamic arithmetic mischaracterizes a post-quantum lattice security bound and ignores key extraction or side-channel risks.
+* **Algorithm Agility Without Downgrade (`WIRE_FORMAT §2`):** Every signed envelope binds `algorithm_id`, envelope version, required `digest_algorithm` (missing equals immediate refusal, never defaulted), `key_class` (`PROD` vs. `DEV` — `DEV` keys and `DEV` revocation lists are rejected in `PROD` at parse time), `key_id`, and `FIPS 204` context separation (`HARMOS-SIG-V2:<plane>:<object>`).
+
+### 2.3 · What Signature Verification Proves
+That the exact canonical receipt bytes — including `receipt_id`, `agent_id`, `action`, `conclave_verdict`, `SHA-512` `manifest_hash`, `SHA-512` `merkle_root`, `nonce`, `timestamp`, and v2 `assurance_profile` — were signed by the holder of the private key corresponding to the pinned `2,592`-byte public key, and that the public key has not been revoked in an unexpired Genesis-signed revocation list (`issued_at`/`expires_at` within a `90`-day window, strictly increasing sequence number).
+
+### 2.4 · What Signature Verification Does Not Prove
+* **Key Theft & Hardware Attestation:** It does not prove the signing device was uncompromised or that an offline `PROD` HSM ceremony has occurred. Today, `Genesis PROD` offline key generation is still pending (launch blocker), and loopback/dev receipts carry `assurance_profile` `SOFTWARE_MODELLED` rather than hardware enclave attestation.
+* **Content Truthfulness:** It does not prove the receipt's commercial or factual statements are true — only who signed which bytes.
+* **FIPS 204 Conformance `KATs` (`R1` Pre-Flight Gate):** Round-trip tests verify internal signer/verifier consistency (`1,832` passing tests), and one pinned cross-implementation `KAT` covers the canonical revocation transcript; project-wide `FIPS 204` `ACVP` Known-Answer Tests remain an explicit pre-anchor gate (`Overview §3.3, §7`).
+* **Zero-Knowledge Hiding:** Signatures do not hide receipt fields or make §3 zero-knowledge.
+
+---
+
+## 3 · Arithmetic Conservation Verification (`Stage 5` Signed Recomputation) & Historical `D15` Supersession
+
+### 3.1 · Active Mechanism (`BUILT` — Stage 5 `commit 32e573b`, Router #22 `POST /v1/verify/conservation`)
+In **Stage 5 (`commit 32e573b`, Decision `D15`)**, HARMOS replaced the legacy pairing-based conservation circuit with deterministic, post-quantum-authenticated **signed recomputation** at **Router #22 (`POST /v1/verify/conservation`)**, backed by **`31` known-answer self-tests** and **six fail-closed verification gates**:
+
+| Field / Gate | Canonical Value (`2026-11-18`) | Engineering Rule |
 |---|---|---|
-| Signature | 4,627 | 9,254 |
-| Public key | 2,592 | 5,184 |
+| **Endpoint & Router** | `POST /v1/verify/conservation` (Router #22) | Mounted in `main.py`; rate-limited via `slowapi`; fail-closed env config at import (`extra="forbid"`) |
+| **Signature Gate** | `ML-DSA-87` (`NIST FIPS 204`, Category 5) | Verifies canonical statement under `HARMOS-SIG-V2:<plane>:<object>` |
+| **Commitment Gate** | `SHA-512` (`64-byte` / `128-hex`) Merkle inclusion | Walks leaf digest up odd-node-promotion tree (`~2^170.7` BHT PQ collision bound) |
+| **Arithmetic Gate (`F50`)** | `INT64_EXACT_QUANTIZED_1E8` (exact `int64`) | Refuses floating-point inputs at parse; recomputes invariant digest and enforces `residual == 0` (`F50`); unbalanced valid signatures return HTTP `200` with `balanced: false` |
+| **Explicit Caveat Fields** | `"zero_knowledge": false`<br>`"completeness_bound": false` | Built directly into every response payload (`Overview §3.4`) — never omitted or overridden |
 
-These sizes are large relative to classical signature schemes. That is a storage and bandwidth cost paid per receipt, and it is the reason the design carries signatures off-chain and anchors only a root (Section 4). Size is not a security property in either direction.
+**What §3 Proves Today:** That a canonical accounting statement signed with `ML-DSA-87` and committed in a `SHA-512` Merkle tree satisfies exact `int64` arithmetic balance (`residual == 0`) upon independent offline recomputation.
 
-### The forgery arithmetic
+**What §3 Does Not Prove Today:**
+* **Zero-Knowledge Privacy (`zero_knowledge: false`):** Transaction legs and quantized amounts are visible to the verifier; nothing is hidden.
+* **Omission Exclusion (`completeness_bound: false`):** Merkle leaf inclusion proves that verified leaves are in the tree, not that other leaves were omitted, until an external existence anchor is cryptographically verified.
+* **External Solvency:** It does not prove that off-chain bank balances or physical assets actually exist outside the signed statement.
 
-The security target is $2^{192}$ operations to forge one signature. Converting that operation count to energy at $2.87\times10^{-21}$ J per operation:
+### 3.2 · Historical Provenance Record — Deleted `EZKL / halo2 / KZG` `BN254` Stack (`Stage 5`, `D15`, `archive/d15-ezkl-final`)
+*(Retained strictly for audit traceability; **DELETED** from `main` in Stage 5 `commit 32e573b` and `CycloneDX 1.6 CBOM v2` component `crypto/kzg-bn254`.)*
+* **Deleted Engine & Curve:** `EZKL 23.0.5`, `halo2/KZG` over elliptic curve `BN254` (`input_scale: 8`, `param_scale: 8`, `input_visibility: Public` per `F22`, `post_quantum: false`). Because `BN254` relies on discrete logarithms (broken by Shor's algorithm) and an unattested public `SRS` setup, it violated Non-Negotiable Constraint #1 (`No sub-post-quantum boundary`) and was permanently removed in Stage 5 (`archive/d15-ezkl-final`). Dropping the legacy `zkml_status` database column is scheduled in **Stage 8**.
+* **Historical Pinned Digests (Archived):**
+  * Archived `vk.key` (`263,431 bytes`): `SHA-256` `6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0`
+  * Archived `kzg.srs` (`16,777,476 bytes`): `SHA-256` `41509f380362a8d14401c5ae92073154922fe23e45459ce6f696f58607655db7`
+  * Historical compiler finding (`BC1`): `onnx -> compiled` was non-deterministic (`0984a464` vs. `609f4ecf`), whereas `compiled -> vk` was byte-stable.
+  * Historical deferred three-flow model (`T21`, $\sum \text{in} - \sum \text{out} - \sum \text{fees} = 0$ at scale $2^{12}$): superseded by the `D15` architectural pivot to signed recomputation and `KUN-PQ` (`R7`).
 
-$$2^{192} \times 2.87\times10^{-21}\ \text{J} \approx 1.8\times10^{37}\ \text{J}$$
-
-The Sun's total output is $3.828\times10^{26}$ W, so the time to emit that energy is:
-
-$$\frac{1.8\times10^{37}\ \text{J}}{3.828\times10^{26}\ \text{W}} \approx 4.7\times10^{10}\ \text{s} \approx 1{,}491\ \text{years}$$
-
-Against humanity's annual electricity consumption of roughly $9.7\times10^{19}$ J, the probability that one year of global electricity yields a forgery is:
-
-$$\frac{9.7\times10^{19}\ \text{J}}{1.8\times10^{37}\ \text{J}} \approx 5.4\times10^{-18}$$
-
-which is five in a quintillion.
-
-Read that number for what it is: a cost estimate for one forgery attempt against one key, derived from an assumed per-operation energy. It is not a proof of impossibility, and it says nothing about a key that is extracted rather than forged.
-
-### What it proves
-
-That the receipt bytes are bound to a specific private key, and that producing a different signature over different bytes without that key is infeasible at the stated cost. Verification is a deterministic function of the pinned public key, the receipt bytes, and the signature.
-
-### What it does not prove — stated here, not elsewhere
-
-- It does not prove the signer was authorized to sign, or that the signing device was uncompromised. A stolen key produces valid signatures.
-- It does not prove the receipt's contents are true. It proves only who signed which bytes.
-- The $2^{192}$ figure is an assumption about the hardness of lattice problems as analyzed for this parameter set. It is the best available estimate, not a theorem, and it is the assumption on which the entire row-1 claim rests.
-- It says nothing about Section 3. The ZK layer is not covered by, protected by, or made post-quantum by these signatures.
+### 3.3 · Platform Zero-Knowledge Doctrine & Founder's `KUN-PQ` (`R7`)
+* **Zero-Knowledge Doctrine (`Blueprint v3 §6.2`, `PQC Architect Prompt v3.1`):** No zero-knowledge claim is permitted anywhere in HARMOS until a post-quantum-sound prover passes its verification bar.
+* **`KUN-PQ` (`R7` — `PLANNED`, Post-Stage 9):** Co-Founder & CEO Wali Ahmad's proprietary equation and hash-based proof system (`FRI + Fiat-Shamir`, STARK-family, raw proofs never `Groth16`-wrapped, `SHA-512` inner hashing per `D162`, mandatory exact integer/rational arithmetic because Term 9 is `~10^36×` larger than the remaining terms, `dt`/`m`/`h` + 16 founder-gated parameters per `C20`, unbounded `ln f` slack, functions `≤ 80` lines per `D122`, and a 12-test enumerated gate under *"false until it succeeds"*). Specification runs in parallel now; implementation follows Stage 9.
 
 ---
 
-## 3. Arithmetic conservation (scoped) — the current build is verifiable computation, not zero-knowledge (F22)
+## 4 · Permanence, `SHA-512` Merkle Commitments & External Rail Doctrine
 
-### What exists
+### 4.1 · What Exists (`BUILT` Internal Merkle & Adapter; **`0` Live Anchors Today**)
+* **Receipts Never Go on Bitcoin:** No raw receipt, payload, signature, or public key is written to the Bitcoin blockchain. Receipts stay in HARMOS's append-only log (`Chronicle` / production `PostgreSQL`).
+* **Internal `SHA-512` Odd-Node-Promotion Merkle Trees (`BUILT` — `D140` / `D162`):** Leaf receipts and `CORE` daily epoch trees use **`64-byte SHA-512` (`128-hex`)** digests with domain-separated tags and **odd-node promotion** (never leaf duplication, eliminating `CVE-2012-2459`). By the Brassard-Høyer-Tapp (`BHT`) quantum collision bound ($2^{n/3}$ at $n=512$), internal Merkle trees hold **`~2^170.7` post-quantum collision resistance** and **`2^256` Grover preimage resistance**. *(Launch blocker: Stage 8 additive-first `PostgreSQL` column widening across `202` `String(64)` columns in `10` models to persist 128-hex `SHA-512` digests.)*
+* **Labelled External Existence Adapter (`EXTERNAL_RECORDED` — `anchors_ots.py`, `anchor_epoch.py`):** Because OpenTimestamps/Bitcoin commits 32-byte digests, HARMOS uses an explicitly labelled adapter committing `SHA-256(domain‖root)` into a Bitcoin `OP_RETURN` transaction as `EXTERNAL_RECORDED` existence evidence (`Ledger §17`, `Overview §2`). The post-quantum authenticity claim rests on the `ML-DSA-87` signature (and planned `SLH-DSA` co-signature) above the rail, with long-term renewal following `RFC 4998` principles.
+* **Dual OpenTimestamps Calendars & Local Pruned Node:** Configured against two independent trustless calendars (`alice.btc.calendar.opentimestamps.org` and `bob.btc.calendar.opentimestamps.org`), upgraded and verified via `ots upgrade` / `ots verify` against a local pruned Bitcoin Core `v32.1.0` node (`127.0.0.1:8332`, loopback RPC only), with `SENTINEL` (`check_anchors.py`) raising an alarm if any epoch remains unanchored for `> 26 hours`. Secondary `RFC 3161` qualified TSA timestamping (`D43`) is **PLANNED**.
+* **Current Live Status (`2026-11-18`):** **`0` live Bitcoin anchors exist today** (`anchored: false`, `block_number: null` everywhere). Execution of the first live anchor is blocked until all **five anchor pre-flight gates** pass: (1) incident residue closed; (2) `R1` primitive `ACVP KATs` + `24` verify self-tests passing; (3) `E13` independent second verifier achieving byte-for-byte agreement on the first receipt; (4) `E6` clock skew measured; and (5) suite-agile `SHA-512` wire format frozen with `SLH-DSA` dual-signing.
 
-| Field | Value |
-|---|---|
-| Engine | EZKL 23.0.5 |
-| Proof system | halo2 / KZG |
-| Curve | BN254 |
-| `post_quantum` (from `artifacts/manifest.json`, verbatim) | `false` |
-| `input_scale` | `8` |
-| `param_scale` | `8` |
-| `input_visibility` (measured, settings.json) | `Public` — nothing is hidden in this deployment (F22) |
+### 4.2 · What Permanence Proves (Once Live)
+That a specific `SHA-512` daily checkpoint root — and therefore any receipt with a valid Merkle inclusion path into that root — existed **no later than** a specific Bitcoin block height visible on `mempool.space`.
 
-`post_quantum: false` is recorded in the manifest by the build, not by this document. It is the accurate description: **BN254 is an elliptic curve whose security depends on the discrete logarithm problem, and Shor's algorithm solves that problem on a sufficiently large quantum computer.** The proof system is not post-quantum and is not claimed to be.
-
-The statement proved is exactly:
-
-$$\sum \text{amounts} \;-\; \text{claimed\_total} \;=\; 0$$
-
-with fixed-point quantization at scale $2^8$ ($2^{-8}$ granularity), as recorded by `input_scale: 8` and `param_scale: 8`.
-
-### Accepted scope
-
-The only model that is built, verified, and pinned is the **two-input model at scale $2^8$**. That is the accepted scope. Anything outside it is not covered by the verification key below.
-
-### T21 — the deferred model, and why it blocks a public claim
-
-The scale $2^{12}$ three-flow model, whose statement is
-
-$$\sum \text{in} \;-\; \sum \text{out} \;-\; \sum \text{fees} \;=\; 0$$
-
-is **deferred and remains open as T21**. It is not built. It is not pinned. No verification key exists for it.
-
-**T21 blocks any public "conservation" claim until the three-flow model is rebuilt and re-pinned.** We therefore make no public conservation claim. Internally the two-input check is called conservation; externally, the claim we are entitled to make is the narrower one: a pinned verification key accepts proofs of a two-input total equation at scale $2^8$. That is all.
-
-### Pinned artifacts
-
-| Artifact | Size | SHA-256 |
-|---|---|---|
-| Verification key | 263,431 bytes | `6756b82378ca0608d1051281c1f7f22c0fed8670459774a5f4fd461896fd1dc0` |
-| `kzg.srs` (proving system parameters) | 16,777,476 bytes | `41509f380362a8d14401c5ae92073154922fe23e45459ce6f696f58607655db7` |
-
-If either digest does not match, the proof is being checked against parameters we did not commit to, and the claim is void.
-
-### Determinism: which digest is the acceptance test
-
-Measured on this machine:
-
-- **`onnx` → `compiled` is not byte-stable.** The same source model can compile to different bytes.
-- **`compiled` → `vk` is byte-stable.** The same compiled model yields the same verification key bytes.
-
-Therefore the acceptance test is **the verification key digest**, and never a compiled-model digest. A compiled-digest test would fail for reasons that have nothing to do with correctness.
-
-The limit of this fact: verification-key stability demonstrates determinism downstream of the compiled model. It does not demonstrate that the ONNX source is identical across machines; that must be checked by the source digest separately. Stable output from an unstable input is exactly what the vk digest tests, and it is all it tests.
-
-### What it proves
-
-That a prover holding a witness satisfying the pinned relation can produce a proof that the pinned verification key accepts. **Measured correction (F22, 2026-11-08): the deployed circuit sets `input_visibility: Public` — the amounts are revealed; this build is verifiable computation, not a hiding proof.** The hiding property is a capacity of the halo2/KZG design under its classical assumptions, not a property of this deployment — and it is void against a quantum adversary in any case (BN254). Soundness rests on BN254 and on the pinned KZG parameters.
-
-### What it does not prove — stated here, not elsewhere
-
-- **It is not post-quantum, quantum-safe, or quantum-resistant in any form.** A cryptographically relevant quantum computer breaks BN254, and with it both the soundness and the hiding property of this proof. Under that adversary only the signature layer of Section 2 survives, and it survives as a signature over bytes whose arithmetic relation is no longer provable.
-- It does not prove the amounts are real, distinct, authorized, or controlled by the prover. The equation is arithmetic; nothing outside it is covered by the pinned vk.
-- It does not prove the amounts are correctly totalled against any external source of truth. `claimed_total` is an input to the statement, not a fact about the world.
-- It does not cover fees, outflows, or any three-flow relation. T21 is open.
-- It does not cover scale $2^{12}$. Only $2^8$ is pinned.
-- It does not bind to the signature layer. The two guarantees are independent; the proof does not attest to who signed, and the signature does not attest to the arithmetic.
+### 4.3 · What Permanence Does Not Prove
+* **Pre-Launch Existence:** Today (`2026-11-18`), `anchored: false` everywhere — zero receipts have Bitcoin block attestations.
+* **Exact Creation Time (Upper Bound Only):** Once live, a Bitcoin block height proves the root existed *at or before* that block; it is not a lower bound on when the receipt was generated.
+* **Content Truthfulness or Authorship:** Bitcoin anchoring proves existence of a commitment, not that the signature is valid or that the underlying transaction is truthful.
+* **Shallow Reorg Risk:** Unconfirmed or 1-confirmation anchors can shift during shallow chain reorganizations; verifiers must enforce confirmation depth before treating an anchor as settled.
+* **Calendar Availability & Bitcoin Consensus Assumptions:** Two calendars reduce censorship/loss risk (`alice` and `bob`), while `.ots` proofs remain self-verifiable by anyone holding the root and Bitcoin block headers. Bitcoin proof-of-work consensus and `SHA-256` adapter hashes are classical existence assumptions (`EXTERNAL_RECORDED`), never claimed as post-quantum signatures.
 
 ---
 
-## 4. Permanence
+## 5 · The Conjunction: How the Guarantees Combine Without Conflation
 
-### What exists
+The exact canonical sentence that is true as of `2026-11-18` is:
 
-- **Receipts never go on Bitcoin.** No receipt, no amount, no signature, and no public key is written to the chain.
-- Once per day, the **epoch Merkle root** over that day's receipts is embedded in a Bitcoin transaction output as an **`OP_RETURN`**. Bitcoin records the root and nothing else.
-- Each receipt carries an **`.ots` proof** that chains it: receipt → daily root → Bitcoin block.
-- Verification therefore terminates in a **Bitcoin block height**, and that height is publicly visible on `mempool.space`. A verifier does not need to trust us, our servers, or our database; they need the receipt, its `.ots` file, and a Bitcoin node or block explorer.
-- **Two independent calendars (alice and bob)** are used, so that no single aggregator can censor a submission or lose a root.
+> **"Post-quantum `ML-DSA-87` (`FIPS 204`) signatures and `G3` Genesis-signed revocation lists paired with deterministic `SHA-512` Merkle-committed conservation recomputation (`zero_knowledge: false`), engineered for daily `SHA-512` checkpoint anchoring into Bitcoin (`anchored: false` today until launch pre-flight gates pass)."**
 
-### What it proves
+This statement is a conjunction of independent guarantees, and it holds only because each conjunct is stated with its exact build status and mathematical boundary:
+1. **Signature Authenticity (§2 — `BUILT`):** Proves byte-level authorship under `ML-DSA-87` (`~2^192` classical / `~2^128` quantum) and checks key status against signed revocation lists, but proves nothing about accounting balance and can be defeated by key compromise.
+2. **Conservation Recomputation (§3 — `BUILT`, `zero_knowledge: false`):** Proves exact `int64` arithmetic balance (`residual == 0`) over `SHA-512` Merkle-committed inputs (`~2^170.7` BHT PQ collision), but reveals the legs (`zero_knowledge: false`) and does not prove completeness (`completeness_bound: false`).
+3. **Checkpoint Permanence (§4 — Adapter `BUILT`, `0` Live Anchors):** Will prove existence in time by Bitcoin block height once all five anchor pre-flight gates pass and `SLH-DSA` co-signing (`PLANNED`) is integrated, but proves nothing about truth or authorship.
 
-That a specific Merkle root — and therefore a specific receipt, via its inclusion path — existed no later than a specific Bitcoin block.
-
-### What it does not prove — stated here, not elsewhere
-
-- It proves **existence by a block height**, not creation at a time. The block height is an upper bound on when the root existed; it is not a lower bound on when the receipt was made.
-- It does not prove the receipt is truthful, or that the signature is valid, or that the arithmetic holds. It proves only that a commitment existed and when.
-- **Reorg risk.** A shallow reorg can move the transaction to a different block, or orphan it. Verification must require confirmations before the anchor is treated as final; an anchor in the most recent block is not final.
-- **Calendar availability.** Two independent calendars reduce the chance that a root is censored or lost; they do not eliminate it. If both are unavailable at verification time, the `.ots` proof can still be upgraded directly against Bitcoin by a holder of the root, but that requires the root and the tooling. Permanence is not the same as guaranteed retrievability by a third party with no other information.
-- The anchoring inherits Bitcoin's assumptions. It is a hash-based and consensus-based claim, not a discrete-log claim, and it should not be read as borrowing the $2^{192}$ figure from Section 2.
+Each layer answers a separate question — **who signed and whether the key was revoked** (§2), **whether the signed numbers balance** (§3), and **by what block height the commitment existed** (§4) — and merging them into a single undifferentiated adjective would overstate every one of them.
 
 ---
 
-## 5. The combination
+## 6 · What We Never Claim (`VOICE_PRESENTER` §8 & Non-Claims Register)
 
-The exact sentence that is true is: **"Post-quantum signatures plus a scoped, public-input conservation proof with a committed verification key, anchored into Bitcoin."** That sentence is a conjunction of three independent guarantees, and it is true only because each conjunct is separately true and separately limited. The signature layer (row 1) is post-quantum and proves authorship of bytes, but proves nothing about arithmetic and can be defeated by key theft. The conservation-proof layer (row 2) proves the arithmetic relation under a pinned verification key, but it is public-input, not zero-knowledge (F22), and not post-quantum — `post_quantum: false` in the manifest — and its scope is a two-input equation at scale $2^8$, with the three-flow model deferred and open as T21, which blocks any public conservation claim. The permanence layer (row 3) proves that a root existed by a Bitcoin block height, but proves nothing about truth or authorship and is subject to reorg and calendar availability. The product is the combination, not any single component, and the combination is only as strong as its weakest conjunct: an adversary who breaks BN254 voids the arithmetic guarantee while leaving signatures intact, and a lost calendar voids the retrieval path while leaving the on-chain root intact. We present the three together because each covers a different question — who signed, what is the arithmetic, when did it exist — and we present them separately because merging them into a single adjective would overstate every one of them.
+The following claims and strings are strictly forbidden across all engineering documentation, API payloads, pitch decks, dossiers, and presenter responses:
 
----
-
-## 6. What we never claim
-
-The following are forbidden claims. They are not made in this document, in any sales material, in any pitch, in any patent filing, or in any response to a diligence request. If any of them appears, the document containing it is wrong.
-
-**Forbidden capabilities — none of these is built:**
-
-- no hardware attestation
-- no WASM
-- no on-chain verification
-- no hybrid channels
-- no HSMs
-
-**Forbidden characterization of the conservation proof:** the conservation proof must never be described as zero-knowledge, post-quantum, quantum-safe, or quantum-resistant, in any form, including as a compound phrase, including in a slide title, including where the adjacent signature layer *is* post-quantum. The manifest records `post_quantum: false`; that field governs the description.
-
-**Also not claimed:** that the scale $2^{12}$ three-flow conservation model exists (it does not; T21 is open and blocks any public conservation claim until rebuilt); that receipts are stored on Bitcoin (only the daily Merkle root is, in an `OP_RETURN`); that a Bitcoin block height proves when a receipt was created (it proves only that the root existed by that height); and that the verification key digest proves the ONNX source is identical across machines (it proves the compiled model maps to a stable vk).
+1. **Forbidden Hardware & Runtime Capabilities (Not Built on Current Deployments):**
+   * No hardware enclave attestation (`Intel TDX` / `AMD SEV-SNP` / `ARM CCA`) on loopback/dev deployments (`SOFTWARE_MODELLED` today).
+   * No `WASM` sandbox in `GENESIS` (`IN BUILD` — deferred to Stage 8).
+   * No on-chain smart-contract receipt verification.
+   * No live post-quantum `Conduit` session channel (`PARTIAL` — legacy handshake disabled by `PROD` kill switch; `C3` `ML-KEM-1024` + mutual `ML-DSA-87` scheduled in Stage 6).
+   * No live `HSM` or witnessed `Genesis PROD` ceremony completed yet (`Citadel` dev key active; `PROD` ceremony is an explicit launch blocker).
+   * No live `SLH-DSA` dual-signing yet (`PLANNED` — provider pending, launch blocker).
+2. **Forbidden Characterizations of Conservation Verification & Zero-Knowledge:**
+   * Never describe `POST /v1/verify/conservation` or any active HARMOS surface as **"zero-knowledge"**, **"ZK settlement proof"**, **"zk-SNARK"**, **"zk-STARK"**, or **"post-quantum ZK"**. Every conservation response explicitly sets `"zero_knowledge": false` and `"completeness_bound": false`.
+3. **Forbidden Retired Strings & Overclaims (`VOICE_PRESENTER` §8):**
+   * Never output `"1,491 sun-years"`, `"1,491 years of the Sun's entire energy output"`, `"five-in-a-quintillion"`, `"quantum-proof"`, `"live since genesis #15"`, `"anchored daily"` (as a present-tense live claim while `anchored: false`), `"proofs survive the company"` (until `D103`'s continuity instrument, open license, and shutdown procedure exist), `"CI-gated honesty enforced"`, or `"built after 2035"`.
+   * Never say *"receipts are stored on Bitcoin"* (only the daily checkpoint root commitment is anchored via `OP_RETURN`, and `0` anchors exist today).
+   * Never apply post-quantum claims to **billing**, **chat**, **`HS256` session JWTs** (`SHARED_SECRET_MAC`), or **`PROTOCOL_MANDATED`** external formats (`Stripe HMAC`, `AWS SigV4`, `TOTP SHA-1`, `webhook HMAC`).
