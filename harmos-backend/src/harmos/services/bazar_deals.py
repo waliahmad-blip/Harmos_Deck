@@ -1034,8 +1034,20 @@ class ListingService:
                 .order_by(desc(BazarListingModel.created_at))
             )).scalars().all()
             out = []
+            row_photo_ids = [row.listing_id for row in rows]
+            row_photo_rows = []
+            if row_photo_ids:
+                row_photo_rows = (await s.execute(
+                    select(BazarListingPhotoModel)
+                    .where(BazarListingPhotoModel.listing_id.in_(row_photo_ids))
+                    .order_by(BazarListingPhotoModel.listing_id,
+                              BazarListingPhotoModel.position)
+                )).scalars().all()
+            row_photos_by_id: dict[str, list] = {}
+            for photo in row_photo_rows:
+                row_photos_by_id.setdefault(photo.listing_id, []).append(photo.to_dict())
             for row in rows:
-                photos = await self._photos(s, row.listing_id)
+                photos = row_photos_by_id.get(row.listing_id, [])
                 out.append(row.to_dict(include_photos=photos[:1]))
             return out
 
