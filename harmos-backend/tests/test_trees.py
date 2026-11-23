@@ -134,3 +134,34 @@ def test_route_is_mounted() -> None:
     from harmos.main import app
     paths = set(app.openapi()["paths"])
     assert "/v1/trees" in paths and "/v1/trees/proof/{receipt_id}" in paths
+
+
+def test_the_consistency_route_is_mounted() -> None:
+    from harmos.main import app
+    assert "/v1/trees/consistency" in set(app.openapi()["paths"])
+
+
+def test_a_day_with_an_anchor_reports_it(db_file: Path) -> None:
+    import sqlite3
+    with sqlite3.connect(db_file) as conn:
+        conn.execute("INSERT INTO epoch_anchors VALUES (?, ?, ?, ?, ?, ?)",
+                     ("anc-1", DAY_A, "ff", "SUBMITTED", 42, 1.0))
+    out = _run(db_file, lambda s: ts.trees(s, DAY_A))
+    assert out["day"]["anchor"]["anchor_id"] == "anc-1"
+    assert out["day"]["anchor"]["status"] == "SUBMITTED"
+
+
+def test_a_day_without_an_anchor_reports_none(db_file: Path) -> None:
+    assert _run(db_file, lambda s: ts.trees(s, DAY_A))["day"]["anchor"] is None
+
+
+def test_a_receipt_proof_verifies_at_every_position(db_file: Path) -> None:
+    for receipt in ("r-a1", "r-a2", "r-a3"):
+        proof = _run(db_file, lambda s, r=receipt: ts.receipt_proof(s, r))
+        assert proof["day"]["verified"] is True
+        assert proof["checkpoint"]["verified"] is True
+
+
+def test_the_registry_reports_the_registered_key_count(db_file: Path) -> None:
+    out = _run(db_file, lambda s: ts.trees(s, DAY_A))
+    assert isinstance(out["registry"]["keys_registered"], int)

@@ -7,6 +7,7 @@ import secrets
 import pytest
 import pytest_asyncio
 from fastapi import HTTPException
+from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from harmos.api.v1.conclave import EscrowCosignRequest, cosign_escrow
@@ -157,3 +158,45 @@ class TestEscrowCosign:
         with pytest.raises(HTTPException) as exc:
             await cosign_escrow("ESC-MISSING", body, db)
         assert exc.value.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_two_different_signers_accumulate(db):
+    row = await _escrow(db)
+    first = await _signer(db, signer_id="one")
+    second = await _signer(db, signer_id="two")
+    await cosign_escrow(row.escrow_id, _body(first, row, signer_id="one"), db)
+    out = await cosign_escrow(row.escrow_id, _body(second, row, signer_id="two"), db)
+    assert out["total_cosignatures"] == 2
+
+
+@pytest.mark.asyncio
+async def test_the_same_signer_twice_is_refused(db):
+    row = await _escrow(db)
+    signer = await _signer(db)
+    body = _body(signer, row)
+    await cosign_escrow(row.escrow_id, body, db)
+    with pytest.raises(HTTPException) as exc:
+        await cosign_escrow(row.escrow_id, _body(signer, row), db)
+    assert exc.value.status_code == 409
+
+
+def test_an_empty_signature_is_refused_by_the_model():
+    """The request model pins the ML-DSA-87 hex length before the handler runs."""
+    with pytest.raises(ValidationError):
+        EscrowCosignRequest(cosigner_identity="cosigner",
+                            cosigner_role="COMPLIANCE_OFFICER",
+                            signature_token="", reason="approved")
+
+
+@pytest.mark.asyncio
+async def test_a_wrong_length_signature_is_refused(db):
+    row = await _escrow(db)
+    await _signer(db)
+    body = EscrowCosignRequest(cosigner_identity="cosigner",
+                               cosigner_role="COMPLIANCE_OFFICER",
+                               signature_token="00" * 4627,  # correct length, wrong bytes
+                               reason="approved")
+    with pytest.raises(HTTPException) as exc:
+        await cosign_escrow(row.escrow_id, body, db)
+    assert exc.value.status_code == 409

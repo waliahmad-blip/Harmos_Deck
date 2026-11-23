@@ -142,3 +142,44 @@ class TestReservation:
         await db.refresh(w)
         assert to_minor(w.balance) == to_minor(10.0), "a refused execution must not move money"
         assert req.status == "PENDING_COSIGN"
+
+
+@pytest.mark.asyncio
+async def test_a_claim_exactly_equal_to_available_is_allowed(db):
+    w = await _wallet(db, "10.000000", require_cosign=True)
+    await cs.request_withdrawal(
+        db, w, amount=4.0, destination="dest", reason="r", requested_by="u1")
+    await db.flush()
+    await cs.request_withdrawal(
+        db, w, amount=6.0, destination="dest", reason="r", requested_by="u2")
+    await db.flush()
+    await db.refresh(w)
+    assert to_minor(w.held) == to_minor(10.0)
+
+
+@pytest.mark.asyncio
+async def test_a_cancelled_request_cannot_be_cancelled_after_execution(db):
+    w = await _wallet(db, "10.000000", require_cosign=False)
+    req = await cs.request_withdrawal(
+        db, w, amount=4.0, destination="dest", reason="r", requested_by="u1")
+    await db.flush()
+    assert req.status == "EXECUTED"
+    with pytest.raises(ValueError, match="cannot cancel"):
+        await cs.cancel_withdrawal(db, req, actor="operator")
+    await db.refresh(w)
+    assert to_minor(w.balance) == to_minor(6.0)
+
+
+@pytest.mark.asyncio
+async def test_the_release_ledger_entry_matches_the_reserved_amount(db):
+    w = await _wallet(db, "10.000000", require_cosign=True)
+    req = await cs.request_withdrawal(
+        db, w, amount=4.0, destination="dest", reason="r", requested_by="u1")
+    await db.flush()
+    await cs.cancel_withdrawal(db, req, actor="operator")
+    await db.flush()
+    rows = await db.execute(
+        select(CustodyLedgerEntry.amount, CustodyLedgerEntry.kind)
+        .where(CustodyLedgerEntry.wallet_id == w.wallet_id))
+    amounts = {kind: amount for amount, kind in rows.all()}
+    assert to_minor(amounts["WD_RESERVE"]) == to_minor(amounts["WD_RELEASE"])

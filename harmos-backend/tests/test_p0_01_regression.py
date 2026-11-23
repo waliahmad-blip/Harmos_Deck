@@ -156,3 +156,33 @@ def test_ml_dsa_sign_fails_loud_when_its_timing_metric_breaks(monkeypatch) -> No
     monkeypatch.setattr(merkle, "_SIGN_SECONDS", _BrokenMetric())
     with pytest.raises(merkle.TelemetryError):
         signer.sign(b"payload")
+
+
+@pytest.mark.parametrize("ddl", [
+    "create table t(x int)",
+    "CREATE UNIQUE INDEX i ON t(x)",
+    "create virtual table v using fts5(x)",
+    "Create Temp View w as select 1",
+])
+def test_the_ddl_regex_catches_every_form(ddl):
+    assert _DDL.search(ddl)
+
+
+@pytest.mark.parametrize("text", ["def f(): pass", "select 1", "CREATEsomething"])
+def test_the_ddl_regex_ignores_non_ddl(text):
+    assert not _DDL.search(text)
+
+
+def test_the_swallow_detector_ignores_a_handler_that_acts():
+    acted = ast.parse(
+        "def production():\n"
+        "    try:\n        x = 1\n    except Exception as exc:\n        print(exc)\n")
+    assert test_defect_1_swallowing_handlers_only_in_self_tests_or_del(acted) is None
+
+
+def test_the_swallow_detector_flags_an_ellipsis_body():
+    ellipsis_body = ast.parse(
+        "def production():\n"
+        "    try:\n        x = 1\n    except Exception:\n        ...\n")
+    with pytest.raises(AssertionError):
+        test_defect_1_swallowing_handlers_only_in_self_tests_or_del(ellipsis_body)

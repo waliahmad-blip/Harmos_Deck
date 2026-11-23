@@ -153,3 +153,38 @@ class TestWithdrawalCosign:
                           context=cs.WITHDRAWAL_COSIGN_CONTEXT)
         with pytest.raises(ValueError, match="not registered"):
             await cs.approve_withdrawal(db, req, cosigned_by="cosigner", signature_hex=sig)
+
+
+@pytest.mark.asyncio
+async def test_an_empty_signature_is_refused(db):
+    w = await _wallet(db)
+    req = await _request(db, w)
+    _register(db, PQCSigner(secrets.token_hex(32)))
+    with pytest.raises(ValueError):
+        await cs.approve_withdrawal(db, req, cosigned_by="cosigner", signature_hex="")
+
+
+@pytest.mark.asyncio
+async def test_a_non_hex_signature_is_refused(db):
+    w = await _wallet(db)
+    req = await _request(db, w)
+    _register(db, PQCSigner(secrets.token_hex(32)))
+    with pytest.raises(ValueError):
+        await cs.approve_withdrawal(db, req, cosigned_by="cosigner", signature_hex="zz" * 10)
+
+
+@pytest.mark.asyncio
+async def test_a_refused_cosign_leaves_the_request_pending_and_the_reservation(db):
+    w = await _wallet(db)
+    req = await _request(db, w)
+    attacker = PQCSigner(secrets.token_hex(32))
+    _register(db, PQCSigner(secrets.token_hex(32)))
+    sig = attacker.sign(cs.withdrawal_cosign_message(req, "cosigner"),
+                        context=cs.WITHDRAWAL_COSIGN_CONTEXT)
+    with pytest.raises(ValueError):
+        await cs.approve_withdrawal(db, req, cosigned_by="cosigner", signature_hex=sig)
+    await db.refresh(req)
+    await db.refresh(w)
+    assert req.status == "PENDING_COSIGN"
+    assert req.cosign_signature_hex is None
+    assert cs.to_minor(w.held) == cs.to_minor(10.0)

@@ -39,3 +39,22 @@ def test_declared_class_rejects_garbage(monkeypatch):
     monkeypatch.setenv("HARMOS_KEY_CLASS", "maybe")
     with pytest.raises(ValueError):
         declared_key_class()
+
+
+def test_prod_key_is_allowed_in_staging():
+    assert_root_allowed(PROD, env="staging")
+
+
+def test_declared_class_reads_a_valid_prod_setting(monkeypatch):
+    monkeypatch.setenv("HARMOS_KEY_CLASS", PROD)
+    assert declared_key_class() == PROD
+
+
+def test_the_refusal_names_the_problem():
+    with pytest.raises(DevKeyInProductionError, match="DEV|production"):
+        assert_root_allowed(DEV, env="production")
+
+
+@pytest.mark.parametrize("env", ["development", "staging", "test"])
+def test_dev_key_is_allowed_in_every_non_production_env(env):
+    assert_root_allowed(DEV, env=env)

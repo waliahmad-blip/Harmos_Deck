@@ -71,3 +71,30 @@ def test_6_verification_requires_the_pinned_root(genesis, node):
     cert = _cert(genesis, node)
     with pytest.raises(C3MembershipError, match="root"):
         verify_certificate(cert, "")
+
+
+def test_7_a_tampered_sequence_breaks_the_digest(genesis, node):
+    cert = _cert(genesis, node)
+    cert["fields"]["sequence"] = 2
+    assert verify_certificate(cert, genesis.public_key_hex) is False
+
+
+def test_8_a_malformed_certificate_is_refused(genesis):
+    for bad in ({}, {"fields": {}}, "not-a-cert", {"fields": {}, "digest": "x"}):
+        assert verify_certificate(bad, genesis.public_key_hex) is False
+
+
+def test_9_an_empty_node_id_is_refused(genesis, node):
+    with pytest.raises(C3MembershipError):
+        _cert(genesis, node, node_id="")
+
+
+def test_10_a_tampered_signature_is_refused(genesis, node):
+    cert = _cert(genesis, node)
+    cert["signature"] = "00" * 10
+    assert verify_certificate(cert, genesis.public_key_hex) is False
+
+
+def test_11_the_certificate_carries_the_fields_it_signed(genesis, node):
+    cert = _cert(genesis, node)
+    assert set(cert["fields"]) == {"node_id", "public_key_hex", "key_class", "sequence"}
