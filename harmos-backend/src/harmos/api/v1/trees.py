@@ -1,7 +1,8 @@
-"""GET /v1/trees and GET /v1/trees/proof/{receipt_id} — the three trees (D158 §5).
+"""GET /v1/trees, /v1/trees/proof/{receipt_id} and /v1/trees/consistency.
 
 Public and read-only: a commitment is meant to be checked by anyone. The listing
-carries leaf digests only; see services/trees_service.py for every rule.
+carries leaf digests only; the consistency route proves the checkpoint log only
+appended between two sizes. See services/trees_service.py for every rule.
 """
 from __future__ import annotations
 
@@ -27,5 +28,20 @@ async def get_trees(
 async def get_receipt_proof(receipt_id: str, db: AsyncSession = Depends(get_db)) -> dict:
     try:
         return await trees_service.receipt_proof(db, receipt_id)
+    except trees_service.TreeLookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/consistency", summary="Consistency proof between two checkpoint sizes")
+async def get_consistency(
+    from_size: int = Query(..., ge=1, description="older checkpoint size"),
+    to_size: int = Query(..., ge=1, description="newer checkpoint size"),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Prove the log only appended between two sizes. Public and read-only."""
+    if from_size > to_size:
+        raise HTTPException(status_code=400, detail="from_size must not exceed to_size")
+    try:
+        return await trees_service.consistency_proof(db, from_size, to_size)
     except trees_service.TreeLookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

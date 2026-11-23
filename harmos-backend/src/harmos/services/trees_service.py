@@ -169,3 +169,41 @@ async def receipt_proof(db: AsyncSession, receipt_id: str) -> dict[str, Any]:
                                                           len(leaves), ckpt_path, ckpt_root)},
         "anchor": await _anchor_for(db, day_no),
     }
+
+
+async def consistency_proof(db: AsyncSession, from_size: int, to_size: int) -> dict[str, Any]:
+    """RFC 6962 consistency proof between two checkpoint sizes, verified here.
+
+    Proves the checkpoint log only appended between the two sizes. Both roots are
+    recomputed from the log, never taken from the caller, and ``verified`` is the
+    real arithmetic rather than a claim. Fails closed on any out-of-range size.
+    """
+    if from_size < 1 or to_size < 1:
+        raise TreeLookupError(f"sizes must be at least 1, got {from_size}..{to_size}")
+    if from_size > to_size:
+        raise TreeLookupError(f"older size {from_size} exceeds newer size {to_size}")
+
+    days = await _days(db)
+    if not days:
+        raise TreeLookupError("no receipts yet, so the log is empty")
+    if to_size > len(days):
+        raise TreeLookupError(
+            f"newer size {to_size} exceeds the {len(days)} checkpoint(s) on the log"
+        )
+
+    leaves = [epoch.checkpoint_leaf(d.epoch_day, d.root) for d in days]
+    old, new = leaves[:from_size], leaves[:to_size]
+    old_root = epoch.root_at_size(old, len(old))
+    new_root = epoch.root_at_size(new, len(new))
+    path = epoch.consistency_path(old, new)
+
+    return {
+        "wire": WIRE,
+        "from": from_size,
+        "to": to_size,
+        "path": path,
+        "old_root": old_root,
+        "new_root": new_root,
+        "verified": epoch.verify_consistency(
+            from_size, to_size, old_root, new_root, path),
+    }
