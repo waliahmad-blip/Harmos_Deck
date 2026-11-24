@@ -280,7 +280,7 @@
           state: known ? (st as "green" | "yellow" | "red") : "unknown",
         };
       });
-    } catch { /* stays NOT REPORTED — never invent a detector reading */ }
+    } catch { /* stays OFFLINE — never invent a detector reading */ }
   }
 
   onMount(() => { void loadHeuristics(); });

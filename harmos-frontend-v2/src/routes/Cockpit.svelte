@@ -1,6 +1,6 @@
 <script lang="ts">
-  import MerkleAscent from "../components/MerkleAscent.svelte";
   // ═════════════════════════════════════════════════════════════════════
+  import MerkleAscent from "../components/MerkleAscent.svelte";
   // Cockpit — HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
   // ─────────────────────────────────────────────────────────────────────
   // The command deck root: TopBar spine, dual module rails (left defense
@@ -149,7 +149,7 @@
   {/if}
 
   {#if offline}
-    <div class="offline-banner mono" role="alert">BROWSER OFFLINE — THE DECK CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
+    <div class="offline-banner mono" role="alert">BROWSER OFFLINE · THE DECK CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
   {/if}
 
   <main class="room" id="deck-main">
