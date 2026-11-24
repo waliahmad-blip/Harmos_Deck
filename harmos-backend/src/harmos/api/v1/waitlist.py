@@ -76,7 +76,7 @@ class WaitlistCandidateRecord:
     referral_code: str = ""
     referred_by: Optional[str] = None
     referral_count: int = 0
-    pqc_attestation_seal: str = ""
+    ticket_mac: str = ""
     assigned_batch: str = "BATCH-04-ENTERPRISE"
     invited_at: Optional[float] = None
     onboarding_token: Optional[str] = None
@@ -184,7 +184,7 @@ async def hydrate_waitlist_from_db() -> int:
             referral_code=row.referral_code or "",
             referred_by=row.referred_by,
             referral_count=row.referral_count or 0,
-            pqc_attestation_seal=row.pqc_attestation_seal or "",
+            ticket_mac=row.ticket_mac or "",
             assigned_batch=row.assigned_batch or "BATCH-04-ENTERPRISE",
             invited_at=row.invited_at,
             onboarding_token=row.onboarding_token,
@@ -212,7 +212,7 @@ async def _persist_waitlist_to_db(record: WaitlistCandidateRecord) -> None:
                 referral_code=record.referral_code,
                 referred_by=record.referred_by,
                 referral_count=record.referral_count,
-                pqc_attestation_seal=record.pqc_attestation_seal,
+                ticket_mac=record.ticket_mac,
                 assigned_batch=record.assigned_batch,
                 invited_at=record.invited_at,
                 onboarding_token=record.onboarding_token,
@@ -303,7 +303,7 @@ async def join_waitlist(
         priority_score=base_priority,
         referral_code=my_referral_code,
         referred_by=referred_by_ticket,
-        pqc_attestation_seal=pqc_seal,
+        ticket_mac=pqc_seal,
     )
 
     WAITLIST_CANDIDATES_DB[ticket_id] = candidate
@@ -399,7 +399,7 @@ async def get_ticket_status(ticket_id: str):
         "referral_code": rec.referral_code,
         "status": rec.status.value,
         "assigned_batch": rec.assigned_batch,
-        "pqc_attestation_seal": rec.pqc_attestation_seal,
+        "ticket_mac": rec.ticket_mac,
         "created_at": rec.created_at,
     }
 
@@ -827,13 +827,13 @@ async def verify_ticket_cryptographic_seal(ticket_id: str):
         f"{clean_id}:{cand.email}:{cand.created_at}",
         digestmod=hashlib.sha3_512,
     )
-    seal_valid = hmac.compare_digest(expected_seal, cand.pqc_attestation_seal)
+    seal_valid = hmac.compare_digest(expected_seal, cand.ticket_mac)
 
     return TicketVerificationResult(
         ticket_id=clean_id,
         is_valid=seal_valid,
         email=cand.email,
-        attestation_seal=cand.pqc_attestation_seal,
+        attestation_seal=cand.ticket_mac,
     )
 
 

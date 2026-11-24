@@ -298,6 +298,7 @@ def _record_oracle_audit(action: str, entity_id: str, details: str) -> None:
 
 _PQC_KEY_ENV: str = "HARMOS_PQC_PRIVATE_KEY"
 _SIGNER_SELF_TEST_LABEL: bytes = b"harmos/oracle/signer-self-test/v1"
+_SIGNER_CONTEXT: bytes = b"HARMOS-SIG-V2:oracle:signer-self-test"
 
 
 def _signer_identity_fields(signer: PQCSigner) -> Dict[str, Optional[str]]:
@@ -363,7 +364,7 @@ def _probe_signer_status() -> Dict[str, Any]:
     probe.update(_signer_identity_fields(signer))
     try:
         digest = hashlib.sha512(_SIGNER_SELF_TEST_LABEL).digest()
-        signature_hex = signer.sign(digest)
+        signature_hex = signer.sign(digest, context=_SIGNER_CONTEXT)
         verified = PQCSigner.verify_signature_static(
             digest.hex(), signature_hex, signer.public_key_hex,
         )

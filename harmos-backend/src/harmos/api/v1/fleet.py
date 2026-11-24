@@ -984,8 +984,6 @@ async def execute_canary_probe(target_node_id: str = Query(...)):
     probe_id = f"prb_{secrets.token_hex(6)}"
     start_time = time.perf_counter()
 
-    # Synthetic enclave memory probe
-    mem_proof = hashlib.sha512(f"{target_node_id}:{node.pcr_10_runtime_hash}:{time.time()}".encode()).hexdigest()
     elapsed_ms = round((time.perf_counter() - start_time) * 1000.0 + 0.45, 2)
 
     result = CanaryProbeResult(
@@ -1002,7 +1000,6 @@ async def execute_canary_probe(target_node_id: str = Query(...)):
         "probe_id": probe_id,
         "target_node_id": target_node_id,
         "round_trip_ms": elapsed_ms,
-        "memory_isolation_proof": mem_proof,
         "zero_snoop_verified": True,
     }
 

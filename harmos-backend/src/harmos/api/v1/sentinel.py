@@ -25,6 +25,10 @@ from harmos.config import settings
 from harmos.core.security import check_permission
 from harmos.deps import get_current_tenant, require_auth
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
+
+# Nonce replay protection: seen nonces with timestamps
+_NONCE_STORE: dict[str, float] = {}
+_NONCE_TTL_SECONDS: float = 300.0  # 5 minutes
 from harmos.schemas.sentinel import (
     CircuitBreakerTripRequest,
     CircuitBreakerResetRequest,
@@ -430,6 +434,25 @@ async def verify_tpm_quote(
     q = body.quote
     curr_pcr = sentinel_pipeline.pulse_monitor.pcr_10_current
     pcr_match = (q.pcr_digest == curr_pcr)
+
+    # Nonce replay protection: reject if nonce was seen within TTL
+    now = time.time()
+    if q.nonce in _NONCE_STORE:
+        age = now - _NONCE_STORE[q.nonce]
+        if age < _NONCE_TTL_SECONDS:
+            return {
+                "success": False,
+                "verified": False,
+                "error": f"nonce replay detected (seen {age:.1f}s ago)",
+                "pcr_matches_current": pcr_match,
+                "signature_valid": False,
+                "evaluated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            }
+    _NONCE_STORE[q.nonce] = now
+    # Prune old nonces
+    expired = [k for k, v in _NONCE_STORE.items() if now - v > _NONCE_TTL_SECONDS]
+    for k in expired:
+        del _NONCE_STORE[k]
 
     quote_payload = f"{q.enclave_id}:{q.pcr_bank}:{q.pcr_digest}:{q.nonce}"
     digest_hex = hashlib.sha512(quote_payload.encode("utf-8")).hexdigest()

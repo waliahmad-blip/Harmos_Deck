@@ -1149,9 +1149,8 @@ class EnclaveMemoryWatchdog:
             bytearray(bytes.fromhex(token)) for token in self.canary_keys
         ]
 
-        self.golden_image_hash: str = _domain_digest(
-            DOMAIN_CODE_IMAGE, "HARMOS_ENCLAVE_GOLDEN_BOOT_IMAGE_V1"
-        )
+        _golden_pin = os.environ.get("HARMOS_GOLDEN_IMAGE_HASH", "").strip()
+        self.golden_image_hash: str = _golden_pin if _golden_pin else ""
         self.current_image_hash: str = self.golden_image_hash
 
         self.scan_counter: int = 0
@@ -1295,6 +1294,10 @@ class EnclaveMemoryWatchdog:
     def verify_code_integrity(self) -> tuple[bool, list[str]]:
         """Compare the running image hash against the golden baseline."""
         violations: list[str] = []
+        if not self.golden_image_hash:
+            raise RuntimeError(
+                "HARMOS_GOLDEN_IMAGE_HASH not set — refusing to verify without pin"
+            )
         is_valid = _ct_eq(self.current_image_hash, self.golden_image_hash)
         if not is_valid:
             violations.append(

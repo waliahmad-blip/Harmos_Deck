@@ -1660,7 +1660,9 @@ class WorkerAgent:
         Returns (sanitized_object, sanitization_count, depth_violation_count).
         """
         if depth > self.MAX_DEPTH:
-            return "[MAX_DEPTH_EXCEEDED]", 1, 1
+            raise WorkerSanitizationError(
+                f"sanitizer exceeded MAX_DEPTH={self.MAX_DEPTH} — refuse to truncate silently"
+            )
 
         if isinstance(obj, dict):
             cleaned: Dict[str, Any] = {}

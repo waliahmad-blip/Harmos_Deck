@@ -811,7 +811,9 @@ async def schedule_payout(
     if amount <= 0:
         raise ValueError("Payout amount must be positive")
     policy = await get_policy(db, wallet.wallet_id)
-    if policy and amount > policy.per_tx_cap:
+    if policy is None:
+        raise ValueError("withdrawal policy not configured — refuse to proceed without caps")
+    if amount > policy.per_tx_cap:
         raise ValueError(f"Payout {amount} exceeds per-transaction cap {policy.per_tx_cap}")
     interval = interval.upper()
     next_run = (datetime.now(timezone.utc) + timedelta(days=_INTERVAL_DAYS.get(interval, 7))).isoformat()
@@ -977,12 +979,13 @@ async def request_withdrawal(
     if amt <= 0:
         raise ValueError("Withdrawal amount must be positive")
     policy = await get_policy(db, wallet.wallet_id)
-    if policy:
-        if amount > policy.per_tx_cap:
-            raise ValueError(f"Amount {amount} exceeds per-transaction cap {policy.per_tx_cap}")
-        todays = await _today_outflows(db, wallet.wallet_id)
-        if todays + amount > policy.daily_cap:
-            raise ValueError(
+    if policy is None:
+        raise ValueError("withdrawal policy not configured — refuse to proceed without caps")
+    if amount > policy.per_tx_cap:
+        raise ValueError(f"Amount {amount} exceeds per-transaction cap {policy.per_tx_cap}")
+    todays = await _today_outflows(db, wallet.wallet_id)
+    if todays + amount > policy.daily_cap:
+        raise ValueError(
                 f"Daily cap {policy.daily_cap} would be exceeded (today: {todays:.6f}, requested: {amount})"
             )
     if to_minor(wallet.balance) - to_minor(wallet.held) < amt:

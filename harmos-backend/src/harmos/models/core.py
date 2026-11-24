@@ -100,7 +100,7 @@ class WaitlistEntry(Base):
     referral_code: Mapped[str | None] = mapped_column(String(128), nullable=True)
     referred_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     referral_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    pqc_attestation_seal: Mapped[str | None] = mapped_column(Text, nullable=True)
+    ticket_mac: Mapped[str | None] = mapped_column(Text, nullable=True)
     assigned_batch: Mapped[str | None] = mapped_column(String(128), nullable=True)
     invited_at: Mapped[float | None] = mapped_column(Float, nullable=True)
     onboarding_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
