@@ -123,3 +123,8 @@ import harmos.lib.rate_window  # noqa: F401 - registers rate_windows
 # would build every table except this one, and the limiter would fail on a
 # fresh database. Production survived only because migration 0019 creates it.
 import harmos.lib.rate_window  # noqa: F401 - registers rate_windows
+
+# Migration 0027 — the seal ledger. Defined in lib/seal/models.py beside the
+# writer that consumes it, so it must be imported here or create_all builds
+# every table except these three and every sealed write fails on a fresh DB.
+import harmos.lib.seal.models  # noqa: F401 - registers seal_streams/events/cutovers
