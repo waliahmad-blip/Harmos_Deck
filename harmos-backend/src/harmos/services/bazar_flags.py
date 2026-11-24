@@ -575,8 +575,10 @@ class FlagService:
                 raise_count=1,
             )
             s.add(flag)
-            if owned:
-                await s.flush()
+            # The caller is handed a projection, so the id (a column
+            # default) must exist before to_dict() reads it. A flush is
+            # not a commit — the caller still owns the transaction.
+            await s.flush()
             logger.info("flag %s raised (%s/%s on %s by %s)",
                         flag.flag_id, category, severity, herald_id,
                         raised_by)
@@ -1110,6 +1112,20 @@ class FlagService:
         if favored is None:
             return None
         herald_id, display_name = favored
+
+        # Scoped dedupe is forever, not open-only: the same reversal can
+        # never file twice, even after its file is resolved. (The pattern
+        # ladders above are open-only on purpose — a recurrence of a
+        # pattern is a new event; a recurrence of one ruling is not.)
+        key = dedupe_key_for(FlagCategory.APPEAL_OVERTURN, herald_id,
+                             scope=str(ruling.appeal_of))
+        already = (await s.execute(
+            select(BazarModerationFlagModel.flag_id)
+            .where(BazarModerationFlagModel.dedupe_key == key)
+            .limit(1)
+        )).scalar_one_or_none()
+        if already is not None:
+            return None
         return (
             herald_id,
             FlagCategory.APPEAL_OVERTURN,
