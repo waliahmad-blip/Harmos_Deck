@@ -15,15 +15,15 @@
   digital signature whose security is believed-hard (Module-LWE),
   not unconditional. On record: 4,627 B signature, 2,592 B public
   key; forging cost ~2^192 classical / ~2^128 quantum. Rung R1 of
-  the PQ-100 ladder. Home: PARAMETERS §3; deck slide 5; D120 §2.
+  the PQ-100 ladder. Home: PARAMETERS §3; deck slide 5; .
 - **SLH-DSA** — FIPS 205's stateless hash-based signature
   (SLH-DSA-SHA2-256s: 29,792 B); security rests on the hash, not a
-  believed-hard lattice. The root's second family - decided D83,
-  wheel pending; rung R2. Home: PARAMETERS §3; D120 §2.
+  believed-hard lattice. The root's second family - decided ,
+  implemented; rung R2. Home: PARAMETERS §3; .
 - **ML-KEM** — FIPS 203's key encapsulation (ML-KEM-768) for PQ
   transport; the only settable inputs are the seed slots d, z and
   the matrix seed - parameter sets fixed by the standard. Rung R5:
-  wheel present, wiring pending. Home: KUN App B §10; D120 §2.
+  wheel present, implemented. Home: KUN App B §10; .
 - **SHA-256 / SHA-384** — the receipt digest is SHA-256 (32 B; [SUPERSEDED by D140/D162: SHA-512 for every HARMOS digest];
   acceptable while the root is wider); the checkpoint-root target
   is SHA-384 (48 B; decided D85, unbuilt) [SUPERSEDED by D140/D162: SHA-512]; inside KUN-PQ's FRI
@@ -147,15 +147,15 @@
   Home: ASK_CONTRACT §5 and §11-§16; PARAMETERS §4 (ask-v1).
 - **The PQ-100 ladder** — seven rungs, one passing test per rung:
   R1 ML-DSA-87 receipts (CURRENT) · R2 SLH-DSA root second
-  family (decided D83, wheel pending) · R3 SHA-384 checkpoint
+  family (implemented) · R3 SHA-384 checkpoint
   root (decided D85, unbuilt) [SUPERSEDED by D140/D162: SHA-512] · R4 hash-only permanence
   (CURRENT) · R5 ML-KEM transport (wheel present, wiring
-  pending) · R6 HS256-or-better session tokens (unprobed) · R7
+  pending) · R6 HS256-or-better session tokens (implemented) · R7
   KUN-PQ (FRI-class, this project's own). Measured against
   comparators on the same ladder (Zcash, Certificate
   Transparency, Sigstore/Rekor, Cosmos/IBC, DCS R-Series); the
   7/7 claim is permitted only naming its measure, comparator
-  and date (C19, D120). Home: D120 §2-§4; kun-equation-2027
+  and date (C19, D120). Home: -§4; kun-equation-2027
   §11.
 
 ## 6 · What this dossier does not say

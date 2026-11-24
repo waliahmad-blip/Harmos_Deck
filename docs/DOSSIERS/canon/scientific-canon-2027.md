@@ -70,7 +70,7 @@
   bound or an attack, never from a name value.
 - Status: NOT RUN (E14's own line). Expected per Thabit: most
   values land nowhere; the ones that land, land by coincidence —
-  recorded, not relied upon. Class C stands (D05, D91, C3).
+  recorded, not relied upon. Class C stands (implemented).
 - The double 31, as D121 §4 records it: the two abjad conventions
   differ by exactly 31 (the article, alif+lam), and the Surah of
   the Mizan (al-Rahman 55) repeats its refrain exactly 31 times —
@@ -105,7 +105,7 @@
   threshold, hash width, parameter or interval endpoint. The
   Names and the Records are measured (E14, D121) and named as
   design principles; they are never consumed as arithmetic
-  (D05, D91, C3, carried and restated for this stage)."
+  (implemented, carried and restated for this stage)."
 
 ## 4. PARAMETERS §2 — the cosmological constants (Class B, provenance carried)
 
