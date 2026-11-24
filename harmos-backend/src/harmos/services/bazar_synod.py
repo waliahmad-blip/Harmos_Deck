@@ -729,7 +729,7 @@ class WardStats:
             return "never_called"
         if self.last_status == "sealed":
             return "sealed"
-        if self.last_status in ("timeout",):
+        if self.last_status in ("timeout", "spoiled"):
             return "degraded"
         return "offline"
 
@@ -972,9 +972,9 @@ async def probe_uplink(timeout_s: float = 3.0) -> Dict[str, Any]:
             return {"status": "degraded", "models": [],
                     "latency_ms": latency_ms}
         data = resp.json()
-        models = [str(m.get("name") or "")
+        models = [str(m["name"])
                   for m in (data.get("models") or [])
-                  if isinstance(m, dict)]
+                  if isinstance(m, dict) and m.get("name")]
         return {"status": "sealed", "models": models,
                 "latency_ms": latency_ms}
     except Exception:  # noqa: BLE001 — a probe, not a dependency
