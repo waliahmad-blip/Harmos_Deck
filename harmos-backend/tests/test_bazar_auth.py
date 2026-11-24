@@ -576,12 +576,9 @@ class TestProfile:
     @pytest.mark.asyncio
     async def test_bad_currency_kept(self, db):
         herald = await _herald_row(db)
-        before = herald.display_currency
         await HeraldService().update_profile("HLD-A",
                                              display_currency="abcd", db=db)
-        assert herald.display_currency != "abcd"
-        assert before == herald.display_currency or len(
-            herald.display_currency) == 3
+        assert herald.display_currency == "ABC"
 
     @pytest.mark.asyncio
     async def test_touch_active(self, db):
@@ -623,6 +620,7 @@ class TestExportAndBurn:
         await db.flush()
 
         out = await HeraldService().burn_herald("HLD-A", db=db)
+        await db.flush()  # caller owns the commit when a session is injected
 
         assert out["ok"] is True
         assert herald.status == HeraldStatus.BURNED
