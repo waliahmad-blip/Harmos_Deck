@@ -153,6 +153,15 @@
     <div class="offline-banner mono" role="alert">BROWSER OFFLINE · THE DECK CONTINUES ON OFFLINE FEED · RECONNECTS AUTOMATICALLY</div>
   {/if}
 
+  {#if initError}
+    <div class="cockpit-error" role="alert" aria-live="assertive">
+      <p class="ce-head"><span class="ce-dot" aria-hidden="true"></span><strong>DECK INITIALIZATION FAILED.</strong></p>
+      <p class="ce-msg">{initError}</p>
+      <p class="ce-sub">Module state below may be incomplete — nothing here is fabricated to fill the gap.</p>
+      <button type="button" onclick={() => window.location.reload()}>RELOAD DECK</button>
+    </div>
+  {/if}
+
   <main class="room" id="deck-main">
     <!-- LEFT RAIL — the defense stack -->
     <aside class="rail" data-tour="rail-left" aria-label="Defense stack modules">
@@ -418,6 +427,42 @@
   }
   .cockpit-error button:hover {
     background: rgba(239, 68, 68, 0.3);
+  }
+
+  /* ── initialization failure surface — micro-detail ──────────────────── */
+  .cockpit-error {
+    border-left: 3px solid rgba(239, 68, 68, 0.75);
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.08), inset 0 0 18px rgba(239, 68, 68, 0.04);
+    animation: ce-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .ce-head { display: flex; align-items: center; gap: 9px; letter-spacing: 0.1em; }
+  .ce-head strong { font-weight: 600; color: #fecaca; }
+  .ce-dot {
+    width: 6px; height: 6px; border-radius: 50%; background: #ef4444;
+    box-shadow: 0 0 9px #ef4444; animation: ce-pulse 1.4s ease-in-out infinite; flex: none;
+  }
+  .ce-msg { color: #fca5a5; word-break: break-word; }
+  .ce-sub { font-size: 10.5px; color: rgba(252, 165, 165, 0.62); letter-spacing: 0.04em; }
+  .cockpit-error button {
+    letter-spacing: 0.12em;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease, box-shadow 0.18s ease;
+  }
+  .cockpit-error button:hover { border-color: rgba(239, 68, 68, 0.75); }
+  .cockpit-error button:active { transform: translateY(1px); }
+  .cockpit-error button:focus-visible {
+    outline: none; border-color: #fca5a5; box-shadow: 0 0 0 2px rgba(252, 165, 165, 0.28);
+  }
+  @keyframes ce-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  @keyframes ce-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @media (max-width: 760px) {
+    .cockpit-error { margin: 12px 14px; padding: 13px 15px; font-size: 11px; }
+    .ce-sub { font-size: 9.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cockpit-error { animation: none; }
+    .ce-dot { animation: none; opacity: 0.9; }
+    .cockpit-error button { transition: none; }
+    .cockpit-error button:active { transform: none; }
   }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
