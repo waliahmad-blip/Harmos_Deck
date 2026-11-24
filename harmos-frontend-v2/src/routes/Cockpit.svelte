@@ -1,6 +1,6 @@
 <script lang="ts">
-  // ═════════════════════════════════════════════════════════════════════
   import MerkleAscent from "../components/MerkleAscent.svelte";
+  // ═════════════════════════════════════════════════════════════════════
   // Cockpit — HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
   // ─────────────────────────────────────────────────────────────────────
   // The command deck root: TopBar spine, dual module rails (left defense
@@ -137,6 +137,7 @@
 
 <div class="cockpit">
   <SignInGate />
+    <MerkleAscent />
   <a class="skip-link mono" href="#deck-main">SKIP TO MAIN CONTENT</a>
   <TopBar onMenu={() => (menuOpen = !menuOpen)} />
 
@@ -166,7 +167,6 @@
          the garden is the global backdrop (App.svelte), not a panel -->
     <div class="center">
       <SovereignChamber />
-      <MerkleAscent />
       <ModuleDock />
       <DeckWidgets />
       <ActiveOperations />
