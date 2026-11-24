@@ -781,9 +781,6 @@
             </span>
           {/if}
         </div>
-        {#if zkmlLog}
-          <p class="vd-zklog mono">{zkmlLog}</p>
-        {/if}
       </section>
 
       <!-- precedent engine -->
@@ -857,8 +854,6 @@
         {#if provenance}
           <div class="vd-prov mono">
             <div class="vd-prov-row"><span>CHAIN INTEGRITY</span><span style="color: {provenance.chain_valid ? G : '#ef4444'}">{provenance.chain_valid ? "VALID ✓" : "BROKEN ✗"}</span></div>
-            <div class="vd-prov-row"><span>ZKML PROOF</span><span style="color: #f59e0b">{provenance.zkml_status}</span></div>
-            <p class="vd-prov-detail">{provenance.zkml_detail}</p>
           </div>
         {:else}
           <p class="vd-empty mono">Select a verdict from the chain to inspect its provenance record.</p>
@@ -870,7 +865,6 @@
   <footer class="m-footer mono">
     <span>VERDICT · ADJUDICATION LAYER</span><span class="m-sep">·</span>
     <span>HASH-CHAINED RULINGS</span><span class="m-sep">·</span>
-    <span>ZKML PROVER: PHASE 4</span>
   </footer>
 </div>
 
@@ -968,7 +962,6 @@
   .vd-vhash { font-size: 7.5px; color: rgba(168,85,247,0.55); }
   .vd-prov { display: flex; flex-direction: column; gap: 8px; }
   .vd-prov-row { display: flex; justify-content: space-between; font-size: 8.5px; letter-spacing: 0.1em; color: rgba(122,160,210,0.6); }
-  .vd-prov-detail { font-size: 8.5px; line-height: 1.6; color: rgba(245,158,11,0.6); border-left: 2px solid rgba(245,158,11,0.3); padding-left: 10px; margin: 4px 0 0; }
   .vd-empty { font-size: 8.5px; color: rgba(122,160,210,0.3); line-height: 1.6; }
   .vd-vrow-wrap { display: flex; flex-direction: column; gap: 3px; }
   .vd-vops { display: flex; gap: 6px; padding-left: 4px; flex-wrap: wrap; }
@@ -977,7 +970,6 @@
   .vd-op-danger:hover { border-color: rgba(239,68,68,0.5); color: #ef4444; }
   .vd-chainaudit { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .vd-audit-res { font-size: 8px; letter-spacing: 0.1em; }
-  .vd-zklog { margin: 10px 0 0; font-size: 7.5px; line-height: 1.6; color: rgba(245,158,11,0.65); border-left: 2px solid rgba(245,158,11,0.3); padding-left: 10px; }
 
   .vd-searchwrap { display: flex; align-items: center; gap: 8px; flex: 1; justify-content: flex-end; }
   .vd-search { max-width: 220px; }
