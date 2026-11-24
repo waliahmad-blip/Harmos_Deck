@@ -227,18 +227,6 @@
 <FocusOverlay />
 <OnboardingTour />
 <CommandPalette />
-<!-- DASHBOARD PROVENANCE PANEL -->
-<div class="cockpit-panel">
-  <div class="panel-header">
-    <h3 class="panel-title">MERKLE LATTICE</h3>
-    <div class="panel-stats">
-      <span class="stat-canon">● CANON</span>
-      <span class="stat-stub">● STUB</span>
-    </div>
-  </div>
-  <div class="panel-viewport">
-  </div>
-</div>
 
 <style>
   /* TopBar is position:fixed at 56px (z 50) — the deck must clear it or
