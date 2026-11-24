@@ -390,13 +390,6 @@
     .hud-panel { padding: 14px; }
   }
 
-  .cockpit-panel { display: flex; flex-direction: column; height: 100%; min-height: 500px; background: rgba(5, 7, 12, 0.8); border: 1px solid rgba(133, 132, 131, 0.15); border-radius: 2px; overflow: hidden; }
-  .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(133, 132, 131, 0.1); background: rgba(2, 3, 4, 0.4); }
-  .panel-title { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: #e9e5f3; }
-  .panel-stats { display: flex; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; }
-  .stat-canon { color: #ab5df7; text-shadow: 0 0 6px rgba(171, 93, 247, 0.5); }
-  .stat-stub { color: #858483; }
-  .panel-viewport { flex: 1; position: relative; min-height: 0; }
 
   .cockpit-error {
     margin: 16px 24px;
