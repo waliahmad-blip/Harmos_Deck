@@ -56,7 +56,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Final, Mapping, Sequence
 
-from harmos.lib.key_class import DEV, PROD, assert_root_allowed, environment
+from harmos.lib.key_class import DEV, PROD, assert_root_allowed, environment, require_key_class
 from harmos.lib.merkle import PUBLIC_KEY_BYTES, SIGNATURE_BYTES, PQCSigner
 
 __all__ = [
@@ -214,8 +214,10 @@ def _validate_body(
         raise RevocationError("unknown algorithm — no fallback exists")
     if digest_algorithm != REVOCATION_DIGEST_ALGORITHM:
         raise RevocationError("unknown digest_algorithm — no fallback exists")
-    if not isinstance(key_class, str) or key_class not in _VALID_KEY_CLASSES:
-        raise RevocationError("key_class must be DEV or PROD")
+    try:
+        key_class = require_key_class(key_class)
+    except ValueError as exc:
+        raise RevocationError(str(exc)) from exc
     if not isinstance(plane, str) or _PLANE_PATTERN.fullmatch(plane) is None:
         raise RevocationError("plane must match [a-z0-9_-]{1,64}")
     seq = _require_int(sequence, "sequence", 1)

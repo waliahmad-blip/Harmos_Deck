@@ -125,6 +125,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import mldsa
+from harmos.lib.key_class import DEV, PROD, declared_key_class, require_key_class
 
 
 # ==============================================================================
@@ -301,6 +302,7 @@ SECONDS_PER_DAY: typing.Final = 86400
 ALGORITHM_NAME: typing.Final = "ML-DSA-87"
 KEY_ENV_VAR: typing.Final = "HARMOS_PQC_PRIVATE_KEY"
 DIGEST_ALGORITHM_NAME: typing.Final = "SHA-512"
+ENVELOPE_VERSION: typing.Final = "HARMOS-ENVELOPE-V2"
 
 # Domain separation tags. Each ends in a NUL byte so that a tag can never be
 # a prefix of another tag under a longer message.
@@ -665,14 +667,22 @@ class SignatureEnvelope:
     envelope cannot carry a label that points at a different key. The optional
     ``created_at`` second-count lets the verification policy judge freshness;
     a zero means "no claim is being made about time".
+
+    ``key_class`` is taken from ``declared_key_class()`` at seal time. That is
+    the *process* declaration, not a property inferred from the algorithm or
+    from config. A same-process verify therefore compares process to process;
+    the check only bites on an envelope built in a different environment,
+    which is the entire point of carrying the field.
     """
 
     signature: bytes
     public_key: bytes
     fingerprint: KeyFingerprint
+    key_class: str
     algorithm: str = ALGORITHM_NAME
     created_at: int = 0
     digest_algorithm: str = DIGEST_ALGORITHM_NAME
+    envelope_version: str = ENVELOPE_VERSION
 
     def __post_init__(self) -> None:
         require_signature(self.signature)
@@ -682,6 +692,14 @@ class SignatureEnvelope:
         if self.digest_algorithm != DIGEST_ALGORITHM_NAME:
             raise EnvelopeMismatchError(
                 f"legacy-digest or unexpected digest_algorithm {self.digest_algorithm!r}"
+            )
+        try:
+            require_key_class(self.key_class, label="envelope key_class")
+        except ValueError as exc:
+            raise EnvelopeMismatchError(str(exc)) from exc
+        if self.envelope_version != ENVELOPE_VERSION:
+            raise EnvelopeMismatchError(
+                f"unknown envelope_version {self.envelope_version!r}"
             )
         if not self.fingerprint.matches(self.public_key):
             raise EnvelopeMismatchError("envelope fingerprint does not match its public key")
@@ -699,6 +717,8 @@ class SignatureEnvelope:
             "public_key": self.public_key.hex(),
             "fingerprint": self.fingerprint.value,
             "digest_algorithm": self.digest_algorithm,
+            "key_class": self.key_class,
+            "envelope_version": self.envelope_version,
         }
 
     @classmethod
@@ -710,6 +730,15 @@ class SignatureEnvelope:
             raise EnvelopeMismatchError(
                 f"legacy-digest or missing digest_algorithm {digest_algorithm!r}"
             )
+        envelope_version = data.get("envelope_version")
+        if not isinstance(envelope_version, str) or envelope_version != ENVELOPE_VERSION:
+            raise EnvelopeMismatchError(
+                f"missing or unknown envelope_version {envelope_version!r}"
+            )
+        try:
+            key_class = require_key_class(data.get("key_class"), label="envelope key_class")
+        except ValueError as exc:
+            raise EnvelopeMismatchError(str(exc)) from exc
         signature = _decode_hex(data.get("signature"), "signature", SignatureEncodingError)
         public = _decode_hex(data.get("public_key"), "public key", PublicKeyEncodingError)
         created_at = data.get("created_at", 0)
@@ -723,9 +752,53 @@ class SignatureEnvelope:
             signature,
             public,
             KeyFingerprint(str(data.get("fingerprint"))),
+            key_class,
             ALGORITHM_NAME,
             int(created_at),
             str(digest_algorithm),
+            envelope_version,
+        )
+
+
+def verify_envelope_key_class(
+    envelope: SignatureEnvelope,
+    *,
+    delegation_key_class: str,
+    revocation_key_class: str,
+) -> None:
+    """Comparison seam for the first production consumer; no live caller today.
+
+    ``SignatureEnvelope`` has no production consumer yet. This function is the
+    point the first consumer wires: it compares ``envelope.key_class`` against
+    the registered signer's delegation ``key_class`` and against the revocation
+    entry/list ``key_class``. Each mismatch is a distinct refusal; absence of
+    either comparison input is not a pass.
+
+    ``declared_key_class()`` is the process declaration. A same-process verify
+    compares process to process; this only bites on an envelope built in a
+    different environment, which is the entire point of the field.
+    """
+    try:
+        delegation_key_class = require_key_class(
+            delegation_key_class, label="delegation key_class"
+        )
+    except ValueError as exc:
+        raise EnvelopeMismatchError(str(exc)) from exc
+    try:
+        revocation_key_class = require_key_class(
+            revocation_key_class, label="revocation key_class"
+        )
+    except ValueError as exc:
+        raise EnvelopeMismatchError(str(exc)) from exc
+    if envelope.key_class != delegation_key_class:
+        raise EnvelopeMismatchError(
+            f"envelope key_class {envelope.key_class!r} does not match "
+            f"delegation key_class {delegation_key_class!r}"
+        )
+    if envelope.key_class != revocation_key_class:
+        raise EnvelopeMismatchError(
+            f"envelope key_class {envelope.key_class!r} does not match "
+            f"revocation key_class {revocation_key_class!r}"
         )
 
 
@@ -2051,6 +2124,7 @@ class PQCSigner:
             signature,
             self._public_raw,
             KeyFingerprint(self._fingerprint),
+            declared_key_class(),
             ALGORITHM_NAME,
             0 if created_at is None else int(created_at),
         )
@@ -3301,6 +3375,11 @@ def check_signature_envelope_roundtrip() -> str:
     _expect(envelope.fingerprint.value == signer.fingerprint, "envelope fingerprint drifted")
     wire = envelope.to_dict()
     _expect(wire["algorithm"] == ALGORITHM_NAME, "envelope algorithm drifted")
+    _expect(wire["key_class"] == envelope.key_class, "envelope key_class drifted")
+    _expect(
+        wire["envelope_version"] == ENVELOPE_VERSION,
+        "envelope envelope_version drifted",
+    )
     restored = SignatureEnvelope.from_dict(wire)
     _expect(restored == envelope, "wire roundtrip changed the envelope")
     _expect(
@@ -3331,7 +3410,65 @@ def check_signature_envelope_roundtrip() -> str:
         pass
     else:
         raise AssertionError("envelope without digest_algorithm accepted")
-    return "wire envelope roundtrip verified; mislabelling refused"
+    no_key_class = dict(wire)
+    no_key_class.pop("key_class")
+    try:
+        SignatureEnvelope.from_dict(no_key_class)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("envelope without key_class accepted")
+    bad_key_class = dict(wire)
+    bad_key_class["key_class"] = "INVALID"
+    try:
+        SignatureEnvelope.from_dict(bad_key_class)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("envelope with invalid key_class accepted")
+    no_version = dict(wire)
+    no_version.pop("envelope_version")
+    try:
+        SignatureEnvelope.from_dict(no_version)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("envelope without envelope_version accepted")
+    bad_version = dict(wire)
+    bad_version["envelope_version"] = "HARMOS-ENVELOPE-V1"
+    try:
+        SignatureEnvelope.from_dict(bad_version)
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("envelope with unknown envelope_version accepted")
+    verify_envelope_key_class(
+        envelope,
+        delegation_key_class=envelope.key_class,
+        revocation_key_class=envelope.key_class,
+    )
+    other_class = PROD if envelope.key_class == DEV else DEV
+    try:
+        verify_envelope_key_class(
+            envelope,
+            delegation_key_class=other_class,
+            revocation_key_class=envelope.key_class,
+        )
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("delegation key_class mismatch accepted")
+    try:
+        verify_envelope_key_class(
+            envelope,
+            delegation_key_class=envelope.key_class,
+            revocation_key_class=other_class,
+        )
+    except EnvelopeMismatchError:
+        pass
+    else:
+        raise AssertionError("revocation key_class mismatch accepted")
+    return "wire envelope roundtrip verified; mislabelling and key-class mismatch refused"
 
 
 @_self_test

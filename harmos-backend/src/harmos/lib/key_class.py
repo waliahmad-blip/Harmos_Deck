@@ -24,6 +24,13 @@ class DevKeyInProductionError(RuntimeError):
     """A DEV-class key was offered where only PROD-class keys are allowed."""
 
 
+def require_key_class(value: object, *, label: str = "key_class") -> str:
+    """The single key-class validator. Refuse unknown classes; never coerce."""
+    if not isinstance(value, str) or value not in _VALID_CLASSES:
+        raise ValueError(f"{label} must be DEV or PROD")
+    return value
+
+
 def environment() -> str:
     from harmos.config import settings
     return str(settings.ENV).strip().lower()
@@ -31,15 +38,15 @@ def environment() -> str:
 
 def declared_key_class() -> str:
     value = os.environ.get(KEY_CLASS_ENV, DEV).strip().upper()
-    if value not in _VALID_CLASSES:
-        raise ValueError(f"{KEY_CLASS_ENV} must be DEV or PROD")
-    return value
+    return require_key_class(value, label=KEY_CLASS_ENV)
 
 
 def assert_root_allowed(key_class: str, env: str | None = None) -> None:
     """Refuse a DEV-class root when the environment is production."""
-    if key_class not in _VALID_CLASSES:
-        raise ValueError("unknown key class")
+    try:
+        key_class = require_key_class(key_class)
+    except ValueError as exc:
+        raise ValueError("unknown key class") from exc
     current = env if env is not None else environment()
     if current == PRODUCTION_ENVIRONMENT and key_class != PROD:
         raise DevKeyInProductionError(

@@ -119,7 +119,4 @@ def envelope_key_class() -> str:
     is refused, never defaulted.
     """
     from harmos.lib.key_class import declared_key_class
-    key_class = declared_key_class()
-    if key_class not in ("DEV", "PROD"):
-        raise ValueError(f"unknown key class {key_class!r}")
-    return key_class
+    return declared_key_class()
