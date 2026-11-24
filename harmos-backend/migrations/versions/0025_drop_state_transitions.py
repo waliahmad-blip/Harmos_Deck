@@ -18,8 +18,16 @@ TABLE = "bazar_state_transitions"
 
 
 def upgrade() -> None:
-    op.drop_index("ix_bazar_state_transitions_row", table_name=TABLE)
-    op.drop_table(TABLE)
+    bind = op.get_bind()
+    inspector = sa.inspect(bind)
+    
+    # Only drop if table exists
+    if TABLE in inspector.get_table_names():
+        # Only drop index if it exists
+        indexes = inspector.get_indexes(TABLE)
+        if any(idx['name'] == 'ix_bazar_state_transitions_row' for idx in indexes):
+            op.drop_index("ix_bazar_state_transitions_row", table_name=TABLE)
+        op.drop_table(TABLE)
 
 
 def downgrade() -> None:
