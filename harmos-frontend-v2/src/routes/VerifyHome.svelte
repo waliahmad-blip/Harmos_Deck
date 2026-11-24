@@ -66,6 +66,7 @@
 
   let receiptId = $state("");
   let bundle = $state("");
+  let navigating = $state(false);
   let err = $state("");
   let mode = $state<"id" | "bundle">("id");
   let activeRune = $state<RuneIdx>(0);
@@ -483,12 +484,12 @@
         </div>
 
         {#if mode === "id"}
-          <button class="vh-go font-display" onclick={verifyId} type="button">
+          <button class="vh-go font-display" onclick={verifyId} type="button" disabled={navigating}>
             <span>VERIFY RECEIPT</span>
             <span class="vh-arr">→</span>
           </button>
         {:else}
-          <button class="vh-go font-display" onclick={verifyBundle} type="button">
+          <button class="vh-go font-display" onclick={verifyBundle} type="button" disabled={navigating}>
             <span>VERIFY BUNDLE</span>
             <span class="vh-arr">→</span>
           </button>

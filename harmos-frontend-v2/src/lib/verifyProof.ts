@@ -6,12 +6,13 @@
 // backend; only the Merkle path is re-computed here, with WebCrypto.
 // Every user-facing string in this module arrives through ChainCopy.
 
-export const LEAF_PREFIX = 0x00;
-export const NODE_PREFIX = 0x01;
+export const DOMAIN_LEAF = new TextEncoder().encode("harmos/merkle/leaf/v2-sha512\x00");
+export const DOMAIN_NODE = new TextEncoder().encode("harmos/merkle/node/v2-sha512\x00");
 export const SIG_HEX_LEN = 9254;
 export const PK_HEX_LEN = 5184;
 
-const DIGEST_BYTES = 32;
+const DIGEST_BYTES = 64;
+const REQUIRED_ALGORITHM = 'sha512';
 const HEX_CHARS = '0123456789abcdef';
 
 export type StepId = 'receipt' | 'signature' | 'fingerprint' | 'path' | 'root' | 'block';
@@ -97,11 +98,11 @@ function bytesToHex(bytes: Uint8Array): string {
   return hex;
 }
 
-async function sha256(
+async function sha512(
   subtle: SubtleCrypto,
   data: Uint8Array<ArrayBuffer>,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  const digest = await subtle.digest('SHA-256', data);
+  const digest = await subtle.digest('SHA-512', data);
   return new Uint8Array(digest);
 }
 
@@ -187,11 +188,11 @@ export async function verifyMerklePath(
     siblings.push(sibling);
   }
 
-  let current = await sha256(subtle, concatBytes(new Uint8Array([LEAF_PREFIX]), leaf));
+  let current = await sha512(subtle, concatBytes(DOMAIN_LEAF, leaf));
   for (const sibling of siblings) {
-    current = await sha256(
+    current = await sha512(
       subtle,
-      concatBytes(new Uint8Array([NODE_PREFIX]), current, sibling),
+      concatBytes(DOMAIN_NODE, current, sibling),
     );
   }
   return bytesToHex(current) === expectedRootHex.toLowerCase();

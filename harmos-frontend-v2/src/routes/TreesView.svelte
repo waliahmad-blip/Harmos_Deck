@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ConsistencyPanel from "../components/ConsistencyPanel.svelte";
   // FRONTEND_POLISH_TASK.md phase 2 — the Merkle tree view (ledger D158 §5).
   // Data: GET /v1/trees and /v1/trees/proof/{receipt_id} through the provenance
   // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
@@ -100,6 +101,8 @@
 
   onMount(() => { void refresh(); });
 </script>
+
+<ConsistencyPanel />
 
 <section class="trees" aria-labelledby="trees-h">
   <SignInGate />

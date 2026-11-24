@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MerkleAscent from "../components/MerkleAscent.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // Cockpit — HARMOS Q-DECK dashboard · Phase 5 chrome upgrade
   // ─────────────────────────────────────────────────────────────────────
@@ -47,6 +48,7 @@
   import { startTour } from "../lib/tutorial.svelte";
 
   let menuOpen = $state(false);
+  let initError = $state("");
 
   const LEFT = $derived(MODULES.filter((m) => m.rail === "left"));
   const RIGHT = $derived(MODULES.filter((m) => m.rail === "right"));
@@ -56,8 +58,13 @@
   let stopStats: (() => void) | undefined;
 
   onMount(() => {
-    stopLive = startLive();
-    stopStats = startModuleStats();
+    try {
+      stopLive = startLive();
+      stopStats = startModuleStats();
+    } catch (e) {
+      initError = e instanceof Error ? e.message : "Failed to initialize cockpit modules";
+      console.error("Cockpit init failed:", e);
+    }
     // Auto-run the guided tour on first visit — but only once the tour
     // targets are actually mounted. A blind 3.6s timer raced slow loads
     // and produced invisible stuck steps; poll for the anchors instead.
@@ -130,6 +137,7 @@
 
 <div class="cockpit">
   <SignInGate />
+    <MerkleAscent />
   <a class="skip-link mono" href="#deck-main">SKIP TO MAIN CONTENT</a>
   <TopBar onMenu={() => (menuOpen = !menuOpen)} />
 
@@ -219,6 +227,19 @@
 <FocusOverlay />
 <OnboardingTour />
 <CommandPalette />
+<!-- DASHBOARD PROVENANCE PANEL -->
+<div class="cockpit-panel">
+  <div class="panel-header">
+    <h3 class="panel-title">MERKLE LATTICE</h3>
+    <div class="panel-stats">
+      <span class="stat-canon">● CANON</span>
+      <span class="stat-stub">● STUB</span>
+    </div>
+  </div>
+  <div class="panel-viewport">
+  </div>
+</div>
+
 <style>
   /* TopBar is position:fixed at 56px (z 50) — the deck must clear it or
      the rail card titles and the SOVEREIGN CHAMBER title slide under the
@@ -381,6 +402,42 @@
     .hud-panel { padding: 14px; }
   }
 
+  .cockpit-panel { display: flex; flex-direction: column; height: 100%; min-height: 500px; background: rgba(5, 7, 12, 0.8); border: 1px solid rgba(133, 132, 131, 0.15); border-radius: 2px; overflow: hidden; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(133, 132, 131, 0.1); background: rgba(2, 3, 4, 0.4); }
+  .panel-title { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: #e9e5f3; }
+  .panel-stats { display: flex; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; }
+  .stat-canon { color: #ab5df7; text-shadow: 0 0 6px rgba(171, 93, 247, 0.5); }
+  .stat-stub { color: #858483; }
+  .panel-viewport { flex: 1; position: relative; min-height: 0; }
+
+  .cockpit-error {
+    margin: 16px 24px;
+    padding: 16px 20px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    border-radius: 8px;
+    color: #fca5a5;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .cockpit-error p {
+    margin: 0 0 8px 0;
+  }
+  .cockpit-error button {
+    margin-top: 8px;
+    padding: 6px 14px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    border-radius: 4px;
+    color: #fca5a5;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .cockpit-error button:hover {
+    background: rgba(239, 68, 68, 0.3);
+  }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
      Cockpit — PHASE 5 SECTION MAP & INTEGRATION NOTES

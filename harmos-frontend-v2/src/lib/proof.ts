@@ -32,7 +32,7 @@ export const SAMPLE_PROOF_SUMMARY: ProofSummary = {
   ledger_counts: sample({ ask_receipts: 0, execution_receipts: 0, epoch_anchors: 0, anchor_proofs: 0, genesis_epoch: 0, citadel_keys: 0 }),
   epoch_day: sample(20261115),
   roots: { day: sample({ root: null, size: 0 }), checkpoint: sample({ root: null, size: 0 }), registry: none("sample: registry tree not defined in wire v1") },
-  wire: sample({ version: "v1", hash: "sha256", frozen: false }),
+  wire: sample({ version: "v1", hash: "sha512", frozen: false }),
   signature: none("sample: signer not probed"),
   latest_receipt: none("sample: no receipt"),
   model_fleet: none("sample: fleet not read"),

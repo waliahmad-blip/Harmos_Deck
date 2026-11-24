@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MerkleAscent from "../components/MerkleAscent.svelte";
   // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
   // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
@@ -541,6 +542,16 @@
   </footer>
 </div>
 
+<!-- HARMOS PROVENANCE LATTICE HOLOGRAM -->
+<div class="lattice-container">
+  <div class="lattice-hud">
+    <span class="hud-dot"></span>
+    <span class="hud-text">SOVEREIGN RECEIPT TOPOLOGY · LIVE</span>
+  </div>
+  <div class="lattice-scanline"></div>
+  <MerkleAscent />
+</div>
+
 <style>
   .landing {
     --ac: #f59e0b;
@@ -973,4 +984,9 @@
     .bz-arch { stroke-dashoffset: 0; }
     .vf-rune { opacity: 1; }
   }
+  .lattice-container { position: relative; width: 100%; max-width: 1200px; height: 70vh; min-height: 600px; margin: 2rem auto; border: 1px solid rgba(171, 93, 247, 0.2); border-radius: 4px; background: rgba(2, 3, 4, 0.6); backdrop-filter: blur(8px); overflow: hidden; box-shadow: 0 0 40px rgba(171, 93, 247, 0.05), inset 0 0 20px rgba(2, 3, 4, 0.8); }
+  .lattice-hud { position: absolute; top: 12px; right: 16px; z-index: 10; display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.15em; color: rgba(171, 93, 247, 0.7); pointer-events: none; }
+  .hud-dot { width: 4px; height: 4px; border-radius: 50%; background: #ab5df7; box-shadow: 0 0 8px #ab5df7; animation: lattice-pulse 2s infinite; }
+  .lattice-scanline { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(171, 93, 247, 0.02) 2px, rgba(171, 93, 247, 0.02) 4px); z-index: 5; }
+  @keyframes lattice-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 </style>
