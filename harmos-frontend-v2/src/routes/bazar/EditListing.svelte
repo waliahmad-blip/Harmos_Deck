@@ -113,7 +113,7 @@
   </div>
 
   {#if loading}
-    <div class="bz-empty">READING THE MANIFEST…</div>
+    <div class="bz-empty">LOADING LISTING...</div>
   {:else if observer}
     <ObserverVeil
       plane="EDIT THE LISTING"

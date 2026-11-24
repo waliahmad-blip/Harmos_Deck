@@ -8,7 +8,7 @@
     { id: "citadel",  name: "CITADEL",  role: "SECURITY",       accent: "#00e5ff", icon: "▣", desc: "Hardened vault & key rotation" },
     { id: "conduit",  name: "CONDUIT",  role: "TRANSPORT",      accent: "#a855f7", icon: "◊", desc: "Post-quantum tunnel pipeline" },
     { id: "machina",  name: "MACHINA",  role: "EXECUTION",      accent: "#f59e0b", icon: "⚙", desc: "Worker fleet dispatcher" },
-    { id: "stamp",    name: "STAMP",    role: "ATTESTATION",    accent: "#00e5ff", icon: "✦", desc: "ML-DSA-87 notary engine" },
+    { id: "stamp",    name: "Stamp",    role: "CARGO SEALING",    accent: "#00e5ff", icon: "✦", desc: "Post-quantum notary engine" },
     { id: "fleet",    name: "FLEET",    role: "ORCHESTRATION",  accent: "#a855f7", icon: "❖", desc: "25-node health commander" },
     { id: "verdict",  name: "VERDICT",  role: "ADJUDICATION",   accent: "#fb7185", icon: "⚖", desc: "Dispute ruling & hash-chained verdicts" },
     { id: "custodian", name: "CUSTODIAN", role: "TREASURY",     accent: "#10b981", icon: "⬡", desc: "Wallets, escrow holds, settlements" },

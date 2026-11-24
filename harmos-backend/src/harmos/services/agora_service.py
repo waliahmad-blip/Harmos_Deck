@@ -413,24 +413,44 @@ async def place_order(
         raise ValueError(f"Listing {listing.listing_id} is {listing.status}")
     if qty <= 0:
         raise ValueError("Quantity must be positive")
-    total = round(listing.price * qty, 6)
+
+    # A quote is a price commitment: it must exist, be unused, belong to
+    # this listing, and still be inside its TTL. Its price wins over the
+    # listing's live price — otherwise the buyer is charged something
+    # they were never quoted.
+    unit_price = listing.price
+    quote: Optional[AgoraQuote] = None
+    if quote_id:
+        quote = await get_quote(db, tenant_id, quote_id)
+        if quote is None:
+            raise ValueError(f"Quote {quote_id} not found")
+        if quote.used:
+            raise ValueError(f"Quote {quote_id} already used")
+        if quote.listing_id != listing.listing_id:
+            raise ValueError(
+                f"Quote {quote_id} is for listing {quote.listing_id}")
+        if quote.expires_at < _now():
+            raise ValueError(f"Quote {quote_id} expired")
+        unit_price = quote.unit_price
+
+    total = round(unit_price * qty, 6)
+    fee = fee_estimate(total)
     order = AgoraOrder(
         order_id=_id("ORD"), tenant_id=tenant_id, listing_id=listing.listing_id,
-        buyer=buyer, seller=listing.seller, qty=qty, unit_price=listing.price,
-        total=total, fee=fee_estimate(total), status="PLACED",
+        buyer=buyer, seller=listing.seller, qty=qty, unit_price=unit_price,
+        total=total, fee=fee, status="PLACED",
         created_at=_now(), updated_at=_now(),
     )
     db.add(order)
     await db.flush()
     await _order_event(db, order, "PLACED", f"{buyer} ordered {qty}× {listing.title} ({total} HCR)", buyer)
 
-    if quote_id:
-        quote = await get_quote(db, tenant_id, quote_id)
-        if quote and not quote.used:
-            quote.used = True
-            await db.flush()
+    if quote is not None:
+        quote.used = True
+        await db.flush()
 
-    # CUSTODIAN hook — escrow hold on the buyer's wallet when provided.
+    # CUSTODIAN hook — the hold reserves the subtotal PLUS CUSTODIAN's own
+    # settlement fee, or execution comes up short by exactly that fee.
     if buyer_wallet:
         try:
             from harmos.services import custodian_service
@@ -439,7 +459,7 @@ async def place_order(
             if wallet is None:
                 raise ValueError("buyer wallet not found")
             hold = await custodian_service.place_hold(
-                db, wallet, amount=total,
+                db, wallet, amount=round(total + fee, 6),
                 reason=f"AGORA order {order.order_id} escrow", reference=order.order_id,
             )
             order.hold_id = hold.hold_id

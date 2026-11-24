@@ -93,7 +93,7 @@
     now and honored the moment both exist.</p>
 
   {#if loading}
-    <div class="bz-empty">READING YOUR PREFS…</div>
+    <div class="bz-empty">LOADING PREFERENCES...</div>
   {:else if observer}
     <ObserverVeil
       plane="NOTIFICATION PREFS"

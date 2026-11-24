@@ -291,7 +291,7 @@
     </div>
   </div>
 
-  <div class="lt-atomic mono">Atomic · DB-enforced — the G43 lock is a concurrency control, not a cryptographic claim.</div>
+  <div class="lt-atomic mono">Atomic · DB-enforced. This lock prevents duplicate execution; it is not a cryptographic proof.</div>
 
   <div class="lt-grid">
     <div class="lt-main">

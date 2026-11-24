@@ -96,7 +96,7 @@
   <SignInGate />
   <header class="st-header">
     <div class="st-badge mono">ATTESTATION</div>
-    <h1 class="st-title font-display">STAMP</h1>
+    <h1 class="st-title font-display">Stamp</h1>
     <p class="st-desc">Digital twins of physical assets bound to ML-DSA-87 attestations, and zero-custody multisig escrow. Every twin carries a sovereign signature; every escrow releases only on quorum.</p>
     <div class="st-status mono">
       {#if pipeline}<span class="st-live">PIPELINE LIVE</span>{:else}<span class="st-off">PIPELINE UNREACHABLE</span>{/if}

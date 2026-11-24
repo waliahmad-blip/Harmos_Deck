@@ -110,7 +110,7 @@
 
   {#if err}<div class="bz-err">{err}</div>{/if}
   {#if loading}
-    <div class="bz-empty">READING THE PIGEONHOLES…</div>
+    <div class="bz-empty">LOADING DEALS...</div>
   {:else if items.length === 0 && !err}
     <div class="bz-empty">NO LETTERS {filter ? `IN ${DEAL_STATE_META[filter]?.label ?? filter.toUpperCase()}` : "YET"} —
       the board is where the first one starts.</div>

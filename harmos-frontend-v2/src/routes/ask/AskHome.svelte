@@ -199,7 +199,7 @@
   <header class="ak-top">
     <button class="ak-back mono" data-nav onclick={() => go("/")} type="button">← GATES</button>
     <div class="ak-brand-wrap">
-      <span class="ak-brand font-display">HARMOS <span class="ak-accent">ASK</span></span>
+      <span class="ak-brand font-display">Harmos <span class="ak-accent">ASK</span></span>
       <span class="ak-subbrand mono">PORTAL 02 · VERDICT ORACLE</span>
     </div>
     <div class="ak-top-right">
@@ -608,7 +608,7 @@
           </div>
         {/each}
         <p class="legend-law">
-          No percentages. No half-greens. A verdict HARMOS cannot support is a verdict HARMOS does not give.
+          No percentages. No half-greens. A verdict Harmos cannot support is a verdict Harmos does not give.
         </p>
       </div>
     </div>

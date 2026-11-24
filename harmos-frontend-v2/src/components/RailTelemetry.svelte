@@ -42,20 +42,20 @@
     // Offline rails carry no evidence: an unread breaker, quorum or
     // attestation must never render as CLOSED, 3/3 or FRESH.
     left: [
-      { label: "CIRCUIT BREAKERS", value: "NOT REPORTED" },
-      { label: "QUARANTINE", value: "NOT REPORTED" },
-      { label: "ENTROPY POOL", value: "NOT REPORTED" },
-      { label: "ATTESTATION", value: "NOT REPORTED" },
-      { label: "SANDBOX FUEL", value: "NOT REPORTED" },
-      { label: "WATCHDOG", value: "NOT REPORTED" },
+      { label: "CIRCUIT BREAKERS", value: "OFFLINE" },
+      { label: "QUARANTINE", value: "OFFLINE" },
+      { label: "ENTROPY POOL", value: "OFFLINE" },
+      { label: "ATTESTATION", value: "OFFLINE" },
+      { label: "SANDBOX FUEL", value: "OFFLINE" },
+      { label: "WATCHDOG", value: "OFFLINE" },
     ],
     right: [
-      { label: "DAG DEPTH", value: "NOT REPORTED" },
-      { label: "ANCHORS", value: "NOT REPORTED" },
-      { label: "QUORUM", value: "NOT REPORTED" },
-      { label: "VETO", value: "NOT REPORTED" },
-      { label: "ESCROW PENDING", value: "NOT REPORTED" },
-      { label: "TWIN BINDINGS", value: "NOT REPORTED" },
+      { label: "DAG DEPTH", value: "OFFLINE" },
+      { label: "ANCHORS", value: "OFFLINE" },
+      { label: "QUORUM", value: "OFFLINE" },
+      { label: "VETO", value: "OFFLINE" },
+      { label: "AWAITING SETTLEMENT", value: "OFFLINE" },
+      { label: "TWIN BINDINGS", value: "OFFLINE" },
     ],
   };
 
@@ -92,7 +92,7 @@
           { label: "DAG DEPTH", value: scalar(dag.depth ?? dag.events ?? dag.size ?? "—"), tone: "proof" },
           { label: "DAG HEAD", value: scalar(dag.head ?? dag.tip ?? "—", 10).toUpperCase(), tone: "intel" },
           { label: "ANCHORS", value: scalar(dag.anchors ?? "EXTERNAL · OK").toUpperCase(), tone: "intel" },
-          { label: "QUORUM", value: tel.quorum === undefined || tel.quorum === null ? "NOT REPORTED" : scalar(tel.quorum).toUpperCase(), tone: "intel" },
+          { label: "QUORUM", value: tel.quorum === undefined || tel.quorum === null ? "OFFLINE" : scalar(tel.quorum).toUpperCase(), tone: "intel" },
           { label: "VETO", value: veto ? "ARMED" : "STANDING DOWN", tone: veto ? "amber" : "intel" },
           { label: "DELIBERATIONS", value: scalar(tel.deliberations ?? tel.count ?? "—"), tone: "proof" },
         ];

@@ -137,7 +137,6 @@
 
 <div class="cockpit">
   <SignInGate />
-    <MerkleAscent />
   <a class="skip-link mono" href="#deck-main">SKIP TO MAIN CONTENT</a>
   <TopBar onMenu={() => (menuOpen = !menuOpen)} />
 
@@ -167,6 +166,7 @@
          the garden is the global backdrop (App.svelte), not a panel -->
     <div class="center">
       <SovereignChamber />
+      <MerkleAscent />
       <ModuleDock />
       <DeckWidgets />
       <ActiveOperations />

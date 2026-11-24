@@ -594,29 +594,76 @@ class TestPlaceOrder:
         assert q.used is True
 
     @pytest.mark.asyncio
-    async def test_used_quote_stays_used(self, db):
+    async def test_used_quote_rejected(self, db):
         l = await _listing(db)
         q = await _quote(db, l, used=True)
-        await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
-                                buyer_wallet=None, quote_id=q.quote_id)
-        await db.refresh(q)
-        assert q.used is True
+        with pytest.raises(ValueError, match="already used"):
+            await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+                                    buyer_wallet=None, quote_id=q.quote_id)
 
     @pytest.mark.asyncio
-    async def test_expired_quote_is_still_consumed(self, db):
+    async def test_expired_quote_rejected(self, db):
         l = await _listing(db)
         q = await _quote(db, l, expires_in=-60)
-        await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
-                                buyer_wallet=None, quote_id=q.quote_id)
-        await db.refresh(q)
-        assert q.used is True
+        with pytest.raises(ValueError, match="expired"):
+            await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+                                    buyer_wallet=None, quote_id=q.quote_id)
 
     @pytest.mark.asyncio
-    async def test_unknown_quote_id_tolerated(self, db):
+    async def test_quote_from_other_listing_rejected(self, db):
+        mine = await _listing(db)
+        other = await _listing(db)
+        q = await _quote(db, other)
+        with pytest.raises(ValueError, match="is for listing"):
+            await agora.place_order(db, T1, mine, buyer=BUYER, qty=1.0,
+                                    buyer_wallet=None, quote_id=q.quote_id)
+
+    @pytest.mark.asyncio
+    async def test_unknown_quote_id_rejected(self, db):
         l = await _listing(db)
-        o = await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+        with pytest.raises(ValueError, match="not found"):
+            await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
                                     buyer_wallet=None, quote_id="QTE-NOPE")
-        assert o.status == "PLACED"
+
+    @pytest.mark.asyncio
+    async def test_rejected_quote_leaves_no_order(self, db):
+        l = await _listing(db)
+        q = await _quote(db, l, used=True)
+        with pytest.raises(ValueError):
+            await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+                                    buyer_wallet=None, quote_id=q.quote_id)
+        assert (await db.execute(select(AgoraOrder))).scalars().all() == []
+
+    @pytest.mark.asyncio
+    async def test_quoted_price_beats_live_price(self, db):
+        l = await _listing(db, price=99.0)
+        q = await _quote(db, l, qty=1.0)
+        l.price = 150.0
+        await db.flush()
+        o = await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+                                    buyer_wallet=None, quote_id=q.quote_id)
+        assert o.unit_price == 99.0 and o.total == 99.0
+
+    @pytest.mark.asyncio
+    async def test_hold_reserves_subtotal_plus_fee(self, db, monkeypatch):
+        l = await _listing(db, price=100.0)
+        held = {}
+
+        async def get_wallet(db_, tenant, wallet_id):
+            return type("W", (), {"wallet_id": wallet_id})()
+
+        async def place_hold(db_, wallet, *, amount, reason, reference):
+            held["amount"] = amount
+            return type("H", (), {"hold_id": "HLD-1"})()
+
+        monkeypatch.setattr(custodian_service, "get_wallet", get_wallet)
+        monkeypatch.setattr(custodian_service, "place_hold", place_hold)
+        o = await agora.place_order(db, T1, l, buyer=BUYER, qty=1.0,
+                                    buyer_wallet="W1")
+        assert o.total == 100.0
+        assert o.fee == agora.fee_estimate(100.0)
+        assert held["amount"] == round(100.0 + o.fee, 6)
+        assert held["amount"] > o.total
 
     @pytest.mark.asyncio
     async def test_escrow_hold_placed(self, db, monkeypatch):

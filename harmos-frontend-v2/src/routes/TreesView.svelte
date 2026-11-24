@@ -153,7 +153,7 @@
           <dt>size</dt><dd>{active.size} {tab === "day" ? "receipts" : "days"}</dd>
           <dt>root</dt>
           <dd>{#if active.root}<code>{active.root}</code> <button type="button" class="tr-copy" onclick={() => copy(active.root!)} aria-label="Copy root hash">{copied === active.root ? "COPIED" : "COPY"}</button>{:else}none — an empty tree has no root{/if}</dd>
-          {#if tab === "day"}<dt>proofs</dt><dd>inclusion only: a sorted-set commitment has no consistency proof (D149)</dd>{/if}
+          {#if tab === "day"}<dt>proofs</dt><dd>Inclusion proof only. Chronological indexing does not include a cryptographic append-only proof.</dd>{/if}
           {#if tab === "day"}<dt>anchor</dt><dd>{t.day.anchor ? `${t.day.anchor.status}${t.day.anchor.block_height ? ` at block ${t.day.anchor.block_height}` : ", no block height yet"}` : "not anchored"}</dd>{/if}
         </dl>
 

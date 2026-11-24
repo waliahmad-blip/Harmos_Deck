@@ -1,9 +1,9 @@
 <script lang="ts">
   import { toSpeechText } from "../lib/speechText.js";
   // ═════════════════════════════════════════════════════════════════════
-  // HarmosAgent — ASK HARMOS · the sovereign agent dock
+  // HarmosAgent — ASK Harmos · the sovereign agent dock
   // ─────────────────────────────────────────────────────────────────────
-  // A floating dock on every surface: visitors talk to HARMOS itself.
+  // A floating dock on every surface: visitors talk to Harmos itself.
   // Answers come from the presenter (loopback-only) through the gateway's
   // /v1/presenter/* proxy. Speech in is transcribed on Harmos hardware;
   // speech out is synthesised by Fish Audio (D157) and says so in the footer.
@@ -15,7 +15,7 @@
   //   · Footer states the knowledge source and where the voice goes.
   //
   // GATE NOTE: mounted OUTSIDE .app-shell, so the observer gatekeeper
-  // never swallows its clicks — talking to HARMOS IS the demo.
+  // never swallows its clicks — talking to Harmos IS the demo.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { AGENT_BASE } from "../lib/api";
@@ -47,9 +47,9 @@
     "Is my data sent to the cloud?",
     "What do the LIVE and OFFLINE labels mean?",
     "What is the cryptographic moat?",
-    "What is HARMOS in one minute?",
+    "What is Harmos in one minute?",
     "How do I check a receipt myself?",
-    "What does HARMOS do for physical goods?",
+    "What does Harmos do for physical goods?",
     "Who are Aegis and Noorix?",
     "What can I explore on this site?",
     "What is the Bazar for?",
@@ -258,7 +258,7 @@
     if (busy || recording) return;
     if (!voiceConsent) { say("Voice requires your consent. Press ENABLE VOICE — microphone audio is transcribed on Harmos hardware and never retained; spoken answers are synthesised by Fish Audio."); return; }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      say("Voice needs a secure connection. Open HARMOS from this computer, or use the secure address, then try the mic again. You can type your question meanwhile.");
+      say("Voice needs a secure connection. Open Harmos from this computer, or use the secure address, then try the mic again. You can type your question meanwhile.");
       return;
     }
     let stream: MediaStream;
@@ -397,19 +397,19 @@
 </script>
 
 <!-- floating action orb — hidden while the chamber is open -->
-<button class="ha-fab" data-tour="agent" class:open onclick={toggle} aria-label={open ? "Close HARMOS agent" : "Ask HARMOS"} type="button">
+<button class="ha-fab" data-tour="agent" class:open onclick={toggle} aria-label={open ? "Close Harmos agent" : "Ask Harmos"} type="button">
   H
   <span class="ha-pulse" aria-hidden="true"></span>
 </button>
 
 {#if open}
-  <section class="ha-panel" aria-label="Ask HARMOS — sovereign agent">
+  <section class="ha-panel" aria-label="Ask Harmos — sovereign agent">
     <div class="ha-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ha-col">
       <header class="ha-head">
         <span class="ha-orb" class:listening={recording} style="--lvl:{level.toFixed(3)}" aria-hidden="true">H</span>
         <div class="ha-titles">
-          <h3>HARMOS <b>· SOVEREIGN AI</b></h3>
+          <h3>Harmos <b>· SOVEREIGN AI</b></h3>
           <span class="ha-sub mono">EIGHTEEN PLANES · ONE WITNESS</span>
         </div>
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
@@ -421,19 +421,19 @@
           <span class="ha-voice-orb" aria-hidden="true"><i></i><i></i><i></i></span>
           <span>{voiceConsent ? (voiceOn ? "VOICE ON" : "VOICE OFF") : "ENABLE VOICE"}</span>
         </button>
-        <button class="ha-close" type="button" onclick={() => (open = false)} aria-label="Close HARMOS">✕</button>
+        <button class="ha-close" type="button" onclick={() => (open = false)} aria-label="Close Harmos">✕</button>
       </header>
 
       <div class="ha-body" bind:this={bodyEl}>
         {#if msgs.length === 0}
           <div class="ha-hello">
-            <p class="ha-hello-big">I am <b>HARMOS</b>.</p>
+            <p class="ha-hello-big">I am <b>Harmos</b>.</p>
             <p>Ask me anything — how to use any module, how the Bazar works, where your receipts and results appear. I answer in plain words, step by step.</p>
             <p class="ha-honest mono">I answer from project docs via retrieval, on weights that never leave Harmos hardware. When I don't know, I say so.</p>
           </div>
         {/if}
         {#each msgs as m}
-          <div class="ha-m {m.role === 'u' ? 'ha-u' : 'ha-a'}">{#if m.role === 'a' && m.text === '' && busy}<span class="ha-think" aria-live="polite"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><span class="ha-think-txt">HARMOS is thinking</span></span>{:else if m.role === 'a'}{#each paragraphs(m.text) as para, pi}<p class="ha-p">{#each words(para) as w, i}{#if /\s/.test(w)}{w}{:else}<span class="ha-w" style="--i:{Math.min(pi * 14 + i, 70)}">{w}</span>{/if}{/each}</p>{/each}{:else}{m.text}{/if}{#if busy && m.role === 'a' && m === msgs[msgs.length-1] && m.text !== ''}<span class="ha-cursor"></span>{/if}</div>
+          <div class="ha-m {m.role === 'u' ? 'ha-u' : 'ha-a'}">{#if m.role === 'a' && m.text === '' && busy}<span class="ha-think" aria-live="polite"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><span class="ha-think-txt">Harmos is thinking</span></span>{:else if m.role === 'a'}{#each paragraphs(m.text) as para, pi}<p class="ha-p">{#each words(para) as w, i}{#if /\s/.test(w)}{w}{:else}<span class="ha-w" style="--i:{Math.min(pi * 14 + i, 70)}">{w}</span>{/if}{/each}</p>{/each}{:else}{m.text}{/if}{#if busy && m.role === 'a' && m === msgs[msgs.length-1] && m.text !== ''}<span class="ha-cursor"></span>{/if}</div>
         {/each}
       </div>
 
@@ -453,7 +453,7 @@
           <div class="ha-wave" role="status" aria-label="Listening">{#each bars as b}<i style="--h:{Math.max(0.08, b)}"></i>{/each}</div>
         {:else}
           <input class="ha-in mono" bind:value={input} onkeydown={onKey}
-            placeholder="ask HARMOS anything…" aria-label="Message HARMOS" />
+            placeholder="ask Harmos anything…" aria-label="Message Harmos" />
         {/if}
         <button class="ha-mic" class:rec={recording} type="button" disabled={busy} style="--lvl:{level.toFixed(3)}"
           onclick={() => (recording ? stopVoice() : void startVoice())}
@@ -488,7 +488,7 @@
   }
   @keyframes ha-pw { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.8); opacity: 0; } }
 
-  /* ── Fullscreen chamber — opening HARMOS is an experience, not a widget ── */
+  /* ── Fullscreen chamber — opening Harmos is an experience, not a widget ── */
   .ha-panel {
     position: fixed; inset: 0; z-index: 9998;
     width: 100%; height: 100%; height: 100dvh;

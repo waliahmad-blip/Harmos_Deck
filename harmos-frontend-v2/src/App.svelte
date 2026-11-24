@@ -276,7 +276,7 @@
          gatekeeper never swallows its own VERIFY summon. -->
     <div class="observer-bar mono" role="status">
       <span class="ob-dot" aria-hidden="true"></span>
-      <span class="ob-text">OBSERVER MODE — tour freely · every action requires sovereign clearance</span>
+      <span class="ob-text">OBSERVER MODE · tour freely · every action requires sovereign clearance</span>
       <a class="ob-forge mono" href="#/forge">FORGE &#9656;</a>
         <button class="ob-verify mono" onclick={() => (gate.lockOpen = true)} type="button">VERIFY &#9656;</button>
     </div>
@@ -286,8 +286,8 @@
   {/if}
 {/if}
 
-  <!-- ASK HARMOS — sovereign agent dock. Mounted OUTSIDE .app-shell so
-       the observer gatekeeper never intercepts it: talking to HARMOS is
+  <!-- ASK Harmos — sovereign agent dock. Mounted OUTSIDE .app-shell so
+       the observer gatekeeper never intercepts it: talking to Harmos is
        the demo, not a locked action. Honest LIVE/OFFLINE badge; the
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
@@ -302,7 +302,7 @@
 <BackendSyncBanner />
 
 <svelte:head>
-  <title>{page === "forge" ? "HARMOS — The Proof Forge" : page === "verify" ? "HARMOS — Verify a Receipt" : page === "ask" ? "HARMOS Ask — the Trust Decision Layer" : page === "waitlist" ? "HARMOS — Early Access" : page === "profile" ? "HARMOS — Operator Access" : "HARMOS Q-Deck"}</title>
+  <title>{page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Operator Access" : "Harmos Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />

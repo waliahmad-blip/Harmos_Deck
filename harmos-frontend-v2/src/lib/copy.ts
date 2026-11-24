@@ -1,5 +1,5 @@
 /**
- * The vocabulary contract for HARMOS.
+ * The vocabulary contract for Harmos.
  *
  * Every user-facing string in the product lives here. Components import from this file
  * instead of writing English inline, which is what lets the plain-language gate in CI
@@ -31,12 +31,12 @@ export const copy = {
    * everything else pulls one of them.
    */
   brand: {
-    name: "HARMOS",
+    name: "Harmos",
     definitionShort:
       "The receipt system for the machine economy. A receipt records what was agreed and when, for software buying from software and for goods moving from a warehouse to a port to a shop.",
     definitionLong:
-      "HARMOS issues a receipt for a transaction and makes it hold. The receipt records what was agreed, who agreed to it, and the day the record closed. It reads the same whether both sides were software agents settling in milliseconds or a crate of goods waiting at a customs desk. Anyone holding the receipt can check it without asking us for anything.",
-    slogan: "AI spends. Bitcoin remembers. HARMOS proves it.",
+      "Harmos issues a receipt for a transaction and makes it hold. The receipt records what was agreed, who agreed to it, and the day the record closed. It reads the same whether both sides were software agents settling in milliseconds or a crate of goods waiting at a customs desk. Anyone holding the receipt can check it without asking us for anything.",
+    slogan: "AI spends. Bitcoin remembers. Harmos proves it.",
     sloganInterim: "AI acts. The world verifies.",
     sloganGate: {
       liveCondition: "live Bitcoin anchoring",
@@ -55,7 +55,7 @@ export const copy = {
     stepsHeading: "What was checked",
     runAgain: "Check again",
     provenance: {
-      server: "checked by HARMOS servers",
+      server: "checked by Harmos servers",
       browser: "re-computed in your browser",
       bitcoin: "read from Bitcoin's public record by your browser",
     },

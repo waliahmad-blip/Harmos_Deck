@@ -123,7 +123,7 @@
   {:else}
     <div class="ef-none mono">
       <span class="ef-none-orb" aria-hidden="true"></span>
-      CREDIT FLOW NOT REPORTED
+      CREDIT FLOW OFFLINE
     </div>
   {/if}
 

@@ -85,7 +85,7 @@
 </script>
 
 {#if loading}
-  <div class="bz-empty">READING THE PASSPORT…</div>
+  <div class="bz-empty">VERIFYING CREDENTIALS...</div>
 {:else if err}
   <div class="bz-panel"><div class="bz-err">{err}</div>
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar")}>BACK TO THE SQUARE</button></div>

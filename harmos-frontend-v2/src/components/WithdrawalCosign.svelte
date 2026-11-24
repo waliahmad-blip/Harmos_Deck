@@ -76,7 +76,7 @@
         withdrawal_id: String(res.withdrawal_id ?? withdrawal.withdrawal_id),
         context,
         transcript_hex: transcriptHex,
-        signature_scheme: String(res.signature_scheme ?? "NOT REPORTED"),
+        signature_scheme: String(res.signature_scheme ?? "OFFLINE"),
       };
     } catch (e) {
       if (!alive || req !== transcriptReq) return;

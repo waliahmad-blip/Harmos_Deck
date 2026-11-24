@@ -33,7 +33,7 @@
     try {
       const d = (await gateway.genesis.validateSandbox({ name: wasmName.trim() })) as Record<string, unknown>;
       const caps = d.caps ?? d.capabilities;
-      valResult = { tier: String(d.tier ?? "NOT REPORTED"), risk: String(d.risk ?? "NOT REPORTED"),
+      valResult = { tier: String(d.tier ?? "OFFLINE"), risk: String(d.risk ?? "OFFLINE"),
         caps: Array.isArray(caps) ? caps.map((c) => String(c)) : [] };
     } catch { valResult = null; } finally { valState = "IDLE"; }
   }

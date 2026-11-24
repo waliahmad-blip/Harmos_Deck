@@ -71,14 +71,14 @@
   let auditItems = $state<AuditItem[]>([]);
   let auditScore = $state(0);
   const AUDIT_CHECKS = [
-    { name: "INV-01", check: "No action executes without a sealed quorum receipt", pass: true },
-    { name: "INV-02", check: "Every sealed receipt carries an ML-DSA-87 signature", pass: true },
-    { name: "INV-03", check: "Escrow collateral never dips below the policy floor", pass: true },
-    { name: "INV-04", check: "Ward vetoes are honored within one deliberation round", pass: true },
-    { name: "INV-05", check: "No delegate exceeds its authority envelope", pass: false },
-    { name: "INV-06", check: "Transcript merkle roots anchor to Chronicle hourly", pass: true },
-    { name: "INV-07", check: "Constitutional amendments require 4/5 ward supermajority", pass: true },
-    { name: "INV-08", check: "Zeroize drills complete inside the 30s window", pass: true },
+    { name: "Quorum Seal", check: "No action executes without a sealed quorum receipt", pass: true },
+    { name: "Post-Quantum Signature", check: "Every sealed receipt carries a post-quantum ML-DSA-87 signature", pass: true },
+    { name: "Collateral Floor", check: "Escrow collateral never dips below the policy floor", pass: true },
+    { name: "Veto Honor", check: "Ward vetoes are honored within one deliberation round", pass: true },
+    { name: "Authority Envelope", check: "No delegate exceeds its authority envelope", pass: false },
+    { name: "Hourly Anchor", check: "Transcript merkle roots anchor to Chronicle hourly", pass: true },
+    { name: "Amendment Bar", check: "Constitutional amendments require 4/5 ward supermajority", pass: true },
+    { name: "Zeroize Window", check: "Zeroize drills complete inside the 30s window", pass: true },
   ];
   const AUDIT_CIRC = 2 * Math.PI * 52;
   function runAudit() {
@@ -98,14 +98,14 @@
   // ── Invariants catalog ────────────────────────────────────────────
   interface Invariant { name: string; rule: string; severity: Sev; status: "HOLDING" | "STRAINED" | "BREACHED"; last: string }
   let invariants = $state<Invariant[]>([
-    { name: "INV-01 · Quorum Seal", rule: "No action without sealed 5-ward quorum", severity: "CRITICAL", status: "HOLDING", last: "—" },
-    { name: "INV-02 · PQC Signature", rule: "Every receipt ML-DSA-87 signed", severity: "CRITICAL", status: "HOLDING", last: "—" },
-    { name: "INV-03 · Collateral Floor", rule: "Escrow collateral ≥ 1.5× outstanding", severity: "HIGH", status: "STRAINED", last: "T+01:12:44" },
-    { name: "INV-04 · Veto Honor", rule: "Ward veto honored ≤ 1 round", severity: "HIGH", status: "HOLDING", last: "—" },
-    { name: "INV-05 · Authority Envelope", rule: "Delegates stay inside envelopes", severity: "MEDIUM", status: "STRAINED", last: "T+00:38:02" },
-    { name: "INV-06 · Hourly Anchor", rule: "Roots anchor to Chronicle hourly", severity: "MEDIUM", status: "HOLDING", last: "—" },
-    { name: "INV-07 · Amendment Bar", rule: "Constitution amends at 4/5 wards", severity: "HIGH", status: "HOLDING", last: "—" },
-    { name: "INV-08 · Zeroize Window", rule: "Wipe drills finish ≤ 30s", severity: "LOW", status: "HOLDING", last: "—" },
+    { name: "Quorum Seal", rule: "No action without sealed 5-ward quorum", severity: "CRITICAL", status: "HOLDING", last: "—" },
+    { name: "Post-Quantum Signature Verified", rule: "Every receipt ML-DSA-87 signed", severity: "CRITICAL", status: "HOLDING", last: "—" },
+    { name: "Collateral Floor", rule: "Escrow collateral ≥ 1.5× outstanding", severity: "HIGH", status: "STRAINED", last: "T+01:12:44" },
+    { name: "Veto Honor", rule: "Ward veto honored ≤ 1 round", severity: "HIGH", status: "HOLDING", last: "—" },
+    { name: "Authority Envelope", rule: "Delegates stay inside envelopes", severity: "MEDIUM", status: "STRAINED", last: "T+00:38:02" },
+    { name: "Hourly Anchor", rule: "Roots anchor to Chronicle hourly", severity: "MEDIUM", status: "HOLDING", last: "—" },
+    { name: "Amendment Bar", rule: "Constitution amends at 4/5 wards", severity: "HIGH", status: "HOLDING", last: "—" },
+    { name: "Zeroize Window", rule: "Wipe drills finish ≤ 30s", severity: "LOW", status: "HOLDING", last: "—" },
   ]);
   let invSrc = $state<Src>("SIM");
 
@@ -694,18 +694,18 @@
         <div class="sp-head"><div><div class="m-section-title mono">16 · HEALTH</div></div><span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={healthSrc === "LIVE"}>{healthSrc === "LIVE" ? "LIVE" : "SIM"}</span></div>
         <div class="health-grid">
           <div class="h-cell"><span class="mono h-label">UPTIME</span><span class="mono h-value">{Math.floor(uptimeS / 86400)}d {Math.floor((uptimeS % 86400) / 3600)}h {Math.floor((uptimeS % 3600) / 60)}m</span></div>
-          <div class="h-cell"><span class="mono h-label">VERSION</span><span class="mono h-value">NOT REPORTED</span></div>
+          <div class="h-cell"><span class="mono h-label">VERSION</span><span class="mono h-value">OFFLINE</span></div>
           <div class="h-cell wide"><span class="mono h-label">RESPONSE TIME · 60s</span>
             <svg viewBox="0 0 {SPARK_W} {SPARK_H}" class="spark-svg" preserveAspectRatio="none">
               {#if spark.some((v) => v > 0)}
                 <polyline points={sparkPts} class="spark-line"></polyline>
               {:else}
                 <line x1="0" y1={SPARK_H - 2} x2={SPARK_W} y2={SPARK_H - 2} class="spark-none"></line>
-                <text x={SPARK_W / 2} y={SPARK_H / 2} text-anchor="middle" class="spark-none-t">NOT REPORTED</text>
+                <text x={SPARK_W / 2} y={SPARK_H / 2} text-anchor="middle" class="spark-none-t">OFFLINE</text>
               {/if}
             </svg>
           </div>
-          <div class="h-cell"><span class="mono h-label">LAST ERROR</span><span class="mono h-value err">NOT REPORTED</span></div>
+          <div class="h-cell"><span class="mono h-label">LAST ERROR</span><span class="mono h-value err">OFFLINE</span></div>
         </div>
       </section>
     </div>

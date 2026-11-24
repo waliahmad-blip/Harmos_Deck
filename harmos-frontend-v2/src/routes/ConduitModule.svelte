@@ -71,18 +71,18 @@
   let decOut = $state("");
   function encryptRun() {
     encOut = null; decOut = "";
-    conduitErr = "C3 ML-KEM handshake not connected — encryption unavailable on this gateway.";
+    conduitErr = "Post-quantum secure channel handshake not connected. Transport encryption is unavailable on this gateway.";
   }
   function decryptRun() {
     decOut = "";
-    conduitErr = "C3 ML-KEM handshake not connected — decryption unavailable on this gateway.";
+    conduitErr = "Post-quantum secure channel handshake not connected. Transport decryption is unavailable on this gateway.";
   }
 
   // ── 07/08 · mesh sync + CRDT ───────────────────────────────────
   let syncState = $state<"IDLE" | "SYNCING" | "DONE">("IDLE");
   let syncLog = $state<string[]>([]);
   let crdtCounter = $state({ value: 0, nodeA: 0, nodeB: 0 });
-  let crdtRegister = $state({ key: "—", value: "NOT REPORTED", ts: "—" });
+  let crdtRegister = $state({ key: "—", value: "OFFLINE", ts: "—" });
   let vectorClock = $state<{ node: string; t: number }[]>([]);
   async function meshSyncRun(): Promise<void> {
     if (syncState !== "IDLE") return;

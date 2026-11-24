@@ -258,7 +258,7 @@
   const pulseAge = $derived(wdKnown ? wd!.seconds_since_pulse : null);
   // A pulse proves the sender ran. It never proves the switch will act.
   const pulseLabel = $derived.by(() => {
-    if (!wdKnown) return "WATCHDOG UNREACHABLE: state unknown";
+    if (!wdKnown) return "Monitoring unreachable: state unknown";
     if (wd!.tripped) return "TRIPPED: requires officer re-arm";
     if (wd!.seconds_since_pulse > wd!.timeout_s) return "PULSE OVERDUE";
     return `PULSE SEEN · ${wd!.seconds_since_pulse.toFixed(1)} s ago`;
@@ -559,7 +559,7 @@
       <!-- DEAD MAN'S SWITCH -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">DEAD MAN'S SWITCH</span>
-          <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · WATCHDOG STATUS NOT REPORTED</span></div>
+          <span class="mono sn-dim" style="color:{pulseColor}">{pulseLabel} · WATCHDOG STATUS OFFLINE</span></div>
         <div class="sn-dms">
           <div class="sn-dms-ring-wrap">
             <svg viewBox="0 0 120 120" class="sn-dms-ring" aria-label="dead man switch telemetry dial">

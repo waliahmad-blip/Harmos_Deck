@@ -141,7 +141,7 @@
     { text: "Recall: last 30 settlement windows, 0 exceptions on this lane", conf: 0.93 },
     { text: "Check: FX lock ESC-7712 valid until T+47m — covers the window", conf: 0.88 },
     { text: "Verify: PUF match 0.97 ≥ threshold 0.94 on both endpoints", conf: 0.95 },
-    { text: "Counter: Sentinel flags medium anomaly INV-03 touch T+01:12 ago", conf: 0.71 },
+    { text: "Counter: Sentinel flags medium anomaly collateral floor touch T+01:12 ago", conf: 0.71 },
     { text: "Resolve: anomaly within grace band; settle with escrow at 1.6×", conf: 0.84 },
   ];
   async function runReasoning(): Promise<void> {
@@ -252,10 +252,10 @@
 
   // ── 17 · drift heuristics ───────────────────────────────────────
   let heuristics = $state<{ rule: string; trigger: string; value: string; state: "green" | "yellow" | "red" | "unknown" }[]>([
-    { rule: "H-1 perplexity rise", trigger: "> 5% over 30 samples", value: "NOT REPORTED", state: "unknown" },
-    { rule: "H-2 entropy floor", trigger: "belief entropy < 0.8 bits", value: "NOT REPORTED", state: "unknown" },
-    { rule: "H-3 CUSUM crossing", trigger: "h = 8.0 control limit", value: "NOT REPORTED", state: "unknown" },
-    { rule: "H-4 contradiction rate", trigger: "> 2% mirror contradictions", value: "NOT REPORTED", state: "unknown" },
+    { rule: "H-1 perplexity rise", trigger: "> 5% over 30 samples", value: "OFFLINE", state: "unknown" },
+    { rule: "H-2 entropy floor", trigger: "belief entropy < 0.8 bits", value: "OFFLINE", state: "unknown" },
+    { rule: "H-3 CUSUM crossing", trigger: "h = 8.0 control limit", value: "OFFLINE", state: "unknown" },
+    { rule: "H-4 contradiction rate", trigger: "> 2% mirror contradictions", value: "OFFLINE", state: "unknown" },
     { rule: "H-5 latency drift", trigger: "p99 +50% vs week baseline", value: "+9%", state: "green" },
     { rule: "H-6 egress attempts", trigger: "any blocked egress", value: "0 blocked", state: "green" },
   ]);
@@ -276,7 +276,7 @@
         return {
           rule: String(o.rule ?? o.id ?? "—"),
           trigger: String(o.trigger ?? o.threshold ?? "—"),
-          value: o.value === undefined ? "NOT REPORTED" : String(o.value),
+          value: o.value === undefined ? "OFFLINE" : String(o.value),
           state: known ? (st as "green" | "yellow" | "red") : "unknown",
         };
       });

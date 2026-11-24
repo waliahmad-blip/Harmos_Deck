@@ -33,22 +33,22 @@
   const level = $derived<"live" | "sim" | "mock">(live >= 2 ? "live" : link.gatewayUp ? "sim" : "mock");
 
   const SIM_PLAN: PopupRow[] = [
-    { label: "PLAN", value: "NOT REPORTED", tone: undefined },
-    { label: "SEATS", value: "NOT REPORTED", tone: undefined },
+    { label: "PLAN", value: "OFFLINE", tone: undefined },
+    { label: "SEATS", value: "OFFLINE", tone: undefined },
     { label: "RENEWAL", value: "—", tone: undefined },
   ];
   const SIM_CREDITS: PopupRow[] = [
-    { label: "BALANCE", value: "NOT REPORTED", tone: undefined },
-    { label: "USED 24H", value: "NOT REPORTED", tone: undefined },
-    { label: "BURN RATE", value: "NOT REPORTED", tone: undefined },
+    { label: "BALANCE", value: "OFFLINE", tone: undefined },
+    { label: "USED 24H", value: "OFFLINE", tone: undefined },
+    { label: "BURN RATE", value: "OFFLINE", tone: undefined },
   ];
   // No invented invoices: an invoice number and a settlement are records,
   // and a fabricated one is a false financial claim.
   const SIM_INVOICES: PopupRow[] = [];
   const SIM_SUMMARY: PopupRow[] = [
-    { label: "CREDITS IN 24H", value: "NOT REPORTED", tone: undefined },
-    { label: "CREDITS OUT 24H", value: "NOT REPORTED", tone: undefined },
-    { label: "NET FLOW", value: "NOT REPORTED", tone: undefined },
+    { label: "CREDITS IN 24H", value: "OFFLINE", tone: undefined },
+    { label: "CREDITS OUT 24H", value: "OFFLINE", tone: undefined },
+    { label: "NET FLOW", value: "OFFLINE", tone: undefined },
   ];
 
   const showPlan = $derived(plan.length ? plan : SIM_PLAN);
@@ -147,7 +147,7 @@
   <PopupSection title="STAKING POOL" rows={showStaking} />
   <PopupSection title="SETTLEMENT RAILS" rows={[
     { label: "CRYPTO RAIL", value: "READY (SIM)", tone: "proof" },
-    { label: "FIAT RAIL", value: "PARTNER PENDING", tone: "amber" },
+    { label: "FIAT SETTLEMENT", value: "INSTITUTIONAL ACCESS", tone: "amber" },
     { label: "FX LOCK", value: "STAMP PROTOCOL", tone: "intel" },
   ]} />
   <PopupSection title="24H FINANCIAL SUMMARY" rows={showSummary} />

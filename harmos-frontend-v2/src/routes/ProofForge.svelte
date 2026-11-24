@@ -139,7 +139,7 @@
 </script>
 
 <svelte:head>
-  <title>HARMOS — The Proof Forge</title>
+  <title>Harmos | Proof Forge</title>
 </svelte:head>
 
 <main class="forge-page">
@@ -152,7 +152,7 @@
     </div>
     <nav class="forge-nav mono" aria-label="Proof Forge navigation">
       <a href="#/cockpit" data-nav>RETURN TO DECK ▸</a>
-      <a href="#/ask" data-nav>ASK HARMOS ▸</a>
+      <a href="#/ask" data-nav>ASK Harmos ▸</a>
     </nav>
   </header>
 
@@ -259,7 +259,7 @@
               {/each}
             </ol>
             <p class="proof-result mono" data-result={proofResult}>
-              {proofResult === "idle" ? "UNVERIFIED — run the local verifier" : proofResult === "pass" ? "VERIFIED — root recomputes from this leaf" : "REFUSED — proof does not reach the root"}
+              {proofResult === "idle" ? "UNVERIFIED · run the local verifier" : proofResult === "pass" ? "VERIFIED · root recomputes from this leaf" : "REFUSED · proof does not reach the root"}
             </p>
           </div>
         {/if}

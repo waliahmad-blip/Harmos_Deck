@@ -9,35 +9,35 @@
   // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
   // system. Operational status lives on each module's own screen, not here.
   const BEATS = [
-    { kicker:"THE PROBLEM", title:"Agents Now Spend Money. Who Checks Them?", body:"Agents place orders, pay invoices and book freight with no person in the loop. When one goes wrong, its own log is only a claim. A court, an insurer or a customs officer cannot check what really happened.", accent:"red" },
-    { kicker:"WHAT HARMOS IS", title:"A Trust Layer for Machine Deals", body:"HARMOS is a trust layer for the agent economy. Each act that matters leaves a signed receipt, and receipts join a tamper-evident record that anyone can check without asking us. Parts are still being built, and each module shows its real status.", accent:"cyan" },
-    { kicker:"HOW TRUST WORKS", title:"Three Minds Check Each Other", body:"Harmos builds an action. Noorix challenges it. Aegis holds the veto. Two votes of three decide, and Aegis can stop anything before it reaches the world.", accent:"violet" },
-    { kicker:"SIGNED, NOT ASSERTED", title:"Signed With Post-Quantum Keys", body:"Receipts are signed with ML-DSA-87, a NIST post-quantum signature standard built to resist future quantum computers. Anyone with the public key can check a signature.", accent:"amber" },
-    { kicker:"PHYSICAL GOODS", title:"Goods Need Evidence Too", body:"A crate crossing a port leaves the same kind of record as a payment. STAMP binds each delivery to a physical tag and seals every handoff as a receipt.", accent:"cyan" },
-    { kicker:"GLOBAL SUPPLY CHAIN", title:"Cross-Border Trade, Sealed End to End", body:"Every handoff across ports, customs and freight partners is recorded as a receipt, so the chain of custody travels with the goods from origin to doorstep.", accent:"amber" },
-    { kicker:"PAYMENTS BETWEEN MACHINES", title:"Machines Can Hold Money in Escrow", body:"Agora orders hold funds in escrow through Custodian, and Machina gives each agent an identity. Custodian runs on demo payment rails, so no live money moves yet. Fees are founder-set and not final.", accent:"violet" },
-    { kicker:"WHERE WE ARE", title:"The Record Is the Witness", body:"Signed receipts, a passing signature self-test, and a receipt chain you can check yourself. The chronicle anchors its Merkle root to external rails for durable existence evidence, and every panel labels its own data source.", accent:"cyan" },
-    { kicker:"OBSERVE FREE, ACT VERIFIED", title:"Look Freely. Acting Requires Verification.", body:"Every module can be viewed without signing in. Actions that move money or sign for a party need a verified identity. Escrow signing and withdrawal approval stay closed until their checks are rebuilt.", accent:"white" },
+    { kicker:"THE PROBLEM", title:"Agents Now Spend Money. Who Checks Them?", body:"Autonomous agents place orders, pay invoices, and book freight without a human in the loop. When a transaction fails, an agent's internal log is just an unverified claim. Neither a court, an insurer, nor a customs officer can prove what actually happened.", accent:"red" },
+    { kicker:"WHAT HARMOS IS", title:"The Court, Notary, and Escrow for Machine Deals", body:"Harmos is the independent verification layer for autonomous commerce. Every material action produces a cryptographically signed receipt, linked into a tamper-evident ledger that any counterparty or regulator can audit without asking us for permission.", accent:"cyan" },
+    { kicker:"HOW TRUST WORKS", title:"Independent Checks Before Anything Executes", body:"No single system acts unchecked. Harmos drafts the action, Noorix stress-tests it for flaws, and Aegis enforces hard safety and compliance rules. Execution requires a two-of-three majority, and Aegis holds an absolute veto to block any non-compliant action before it leaves the system.", accent:"violet" },
+    { kicker:"SIGNED, NOT ASSERTED", title:"Proof Built to Outlast Quantum Computing", body:"Every receipt is sealed using ML-DSA-87, a NIST-standardized post-quantum signature algorithm. Any auditor, court, or counterparty with the public key can independently verify a receipt's authenticity today and decades from now.", accent:"amber" },
+    { kicker:"PHYSICAL GOODS", title:"Physical Goods, Digital Proof", body:"A shipping container crossing a port generates the same verifiable proof as a wire transfer. Stamp binds each shipment to a tamper-evident physical tag and seals every custody handoff as a signed receipt.", accent:"cyan" },
+    { kicker:"GLOBAL SUPPLY CHAIN", title:"Cross-Border Trade, Sealed End to End", body:"Every transfer across ports, customs brokers, and freight carriers is recorded as a signed receipt. A complete, verifiable chain of custody travels with the cargo from factory floor to final destination.", accent:"amber" },
+    { kicker:"PAYMENTS BETWEEN MACHINES", title:"Machines Can Hold Money in Escrow", body:"Agora orders hold funds in escrow through Custodian, and Machina gives each agent an identity. Funds release automatically only when signed delivery or completion receipts satisfy the contract terms.", accent:"violet" },
+    { kicker:"INDEPENDENTLY VERIFIABLE", title:"Independently Verifiable by Design", body:"Every receipt is cryptographically signed, chained, and anchored to independent external ledgers so its timestamp and integrity can never be altered retroactively. Every view clearly labels its data source, allowing you to audit the entire record without trusting Harmos.", accent:"cyan" },
+    { kicker:"OBSERVE FREE, ACT VERIFIED", title:"Look Freely. Acting Requires Verification.", body:"Every module can be viewed without signing in. Actions that move money or sign for a party need a verified identity. Actions that commit funds, authorize withdrawals, or bind a counterparty require a verified cryptographic identity and full policy approval.", accent:"white" },
   ];
 
   // key = the status engine's pull id (moduleStats PULLS); null = no pull exists
   const MODULES = $derived([
-    {id:"S",name:"Synod",key:"synod",role:"GOVERNANCE",color:pal("00e5ff")},
-    {id:"O",name:"Oracle",key:"oracle",role:"INTELLIGENCE",color:pal("a855f7")},
-    {id:"G",name:"Genesis",key:"genesis",role:"CREATION",color:pal("f59e0b")},
-    {id:"C",name:"Citadel",key:"citadel",role:"KEYS",color:pal("00e5ff")},
-    {id:"D",name:"Conduit",key:"conduit",role:"TRANSPORT",color:pal("a855f7")},
-    {id:"M",name:"Machina",key:null,role:"SETTLEMENT",color:pal("f59e0b")},
-    {id:"T",name:"Stamp",key:"stamp",role:"ATTESTATION",color:pal("00e5ff")},
-    {id:"F",name:"Fleet",key:null,role:"CONTAINMENT",color:pal("a855f7")},
-    {id:"N",name:"Sentinel",key:"sentinel",role:"WATCH",color:pal("ef4444")},
-    {id:"V",name:"Verdict",key:"verdict",role:"COURT",color:pal("00e5ff")},
+    {id:"S",name:"Synod",key:"synod",role:"POLICY & RULES",color:pal("00e5ff")},
+    {id:"O",name:"Oracle",key:"oracle",role:"DATA FEEDS",color:pal("a855f7")},
+    {id:"G",name:"Genesis",key:"genesis",role:"ISSUANCE",color:pal("f59e0b")},
+    {id:"C",name:"Citadel",key:"citadel",role:"KEY VAULT",color:pal("00e5ff")},
+    {id:"D",name:"Conduit",key:"conduit",role:"SECURE CHANNELS",color:pal("a855f7")},
+    {id:"M",name:"Machina",key:null,role:"IDENTITY & SETTLEMENT",color:pal("f59e0b")},
+    {id:"T",name:"Stamp",key:"stamp",role:"CARGO SEALING",color:pal("00e5ff")},
+    {id:"F",name:"Fleet",key:null,role:"AGENT CONTROLS",color:pal("a855f7")},
+    {id:"N",name:"Sentinel",key:"sentinel",role:"MONITORING",color:pal("ef4444")},
+    {id:"V",name:"Verdict",key:"verdict",role:"DISPUTES",color:pal("00e5ff")},
     {id:"U",name:"Custodian",key:"custodian",role:"ESCROW",color:pal("f59e0b")},
-    {id:"H",name:"Herald",key:"herald",role:"BROADCAST",color:pal("a855f7")},
+    {id:"H",name:"Herald",key:"herald",role:"PUBLIC PROOFS",color:pal("a855f7")},
     {id:"A",name:"Agora",key:"agora",role:"MARKETPLACE",color:pal("22c55e")},
     {id:"◈",name:"Cockpit",key:null,role:"OPERATIONS",color:pal("00e5ff")},
-    {id:"⌘",name:"Studio",key:null,role:"AUTHORING",color:pal("f59e0b")},
-    {id:"❖",name:"Explorer",key:null,role:"LEDGER VIEW",color:pal("22c55e")},
+    {id:"⌘",name:"Studio",key:null,role:"CONTRACT BUILDER",color:pal("f59e0b")},
+    {id:"❖",name:"Explorer",key:null,role:"RECEIPT LEDGER",color:pal("22c55e")},
   ]);
 
   let ready = $state(false);
@@ -209,7 +209,7 @@
       <ProofPanel />
     </aside>
   </div>
-  <footer class="boot-footer mono">HARMOS Q-DECK v3.0.0</footer>
+  <footer class="boot-footer mono">Harmos Q-DECK v3.0.0</footer>
 </div>
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }

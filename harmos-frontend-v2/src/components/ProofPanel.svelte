@@ -155,7 +155,7 @@
       {#snippet sigBody()}
         {@const sg = s.signature.value}
         <p class="pp-sig"><span class="pp-tick" data-ok={sg?.selftest_verified ? "1" : "0"}>{sg?.selftest_verified ? "✓" : "!"}</span>
-          {sg?.algorithm ?? "ALGORITHM NOT REPORTED"} self-test {sg?.selftest_verified ? "verified" : "not verified"}</p>
+          {sg?.algorithm ?? "ALGORITHM UNAVAILABLE"} self-test {sg?.selftest_verified ? "verified" : "not verified"}</p>
         <p class="pp-sum mono">key {short(sg?.fingerprint, 16)}</p>
       {/snippet}
       {@render card(5, "emerald", "SIGNATURE", s.signature, sigBody)}
@@ -207,7 +207,7 @@
       {#snippet builderBody()}
         {@const bd = s.builder.value}
         <p class="pp-hash mono">HEAD {short(bd?.head, 9)} · {bd?.tracked_files} files</p>
-        <p class="pp-sum">{bd?.t3_status} · C21 lift {bd?.c21_lift}</p>
+        <p class="pp-sum">{bd?.t3_status} · Consensus threshold {bd?.c21_lift}</p>
       {/snippet}
       {@render card(10, "amber", "BUILDER", s.builder, builderBody)}
 

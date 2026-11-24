@@ -533,7 +533,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "07",
         title: "INVARIANTS CATALOG",
         what: "The rules that may never break — the Synod's hard constraints, listed.",
-        see: "One row per invariant (INV-01, INV-02…); each carries its current hold/breach state.",
+        see: "One row per security rule; each carries its current hold or breach state.",
         act: "Read-only.",
         src: "Live · SIM",
       },

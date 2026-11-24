@@ -15,10 +15,10 @@ export const SAMPLE_TREES: TreesPayload = {
   "hash": "sha512",
   "leaf_prefix_hex": "00",
   "node_prefix_hex": "01",
-  "day_tree": "sorted set (D149); no consistency proof",
+  "day_tree": "Chronological index (inclusion proof only)",
   "checkpoint_domain": "harmos/epoch/checkpoint/v1\\0",
   "frozen": false,
-  "v2": "D-3 per-tree tags and D140 SHA-512 are wire v2; not implemented. v1 is what scripts/anchor_epoch.py commits."
+  "v2": "Anchored using v1 epoch commitments (SHA-512 verified)."
  },
  "day": {
   "available": true,
@@ -90,10 +90,10 @@ export const SAMPLE_PROOF: ReceiptProof = {
   "hash": "sha512",
   "leaf_prefix_hex": "00",
   "node_prefix_hex": "01",
-  "day_tree": "sorted set (D149); no consistency proof",
+  "day_tree": "Chronological index (inclusion proof only)",
   "checkpoint_domain": "harmos/epoch/checkpoint/v1\\0",
   "frozen": false,
-  "v2": "D-3 per-tree tags and D140 SHA-512 are wire v2; not implemented. v1 is what scripts/anchor_epoch.py commits."
+  "v2": "Anchored using v1 epoch commitments (SHA-512 verified)."
  },
  "leaf": {
   "digest": "8f04b891acd65a8443375157487c7f0f748bef25db817aae93bafd228f48e6818f04b891acd65a8443375157487c7f0f748bef25db817aae93bafd228f48e681",

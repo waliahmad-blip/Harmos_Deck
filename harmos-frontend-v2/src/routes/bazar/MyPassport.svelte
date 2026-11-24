@@ -147,7 +147,7 @@
 </script>
 
 {#if loading}
-  <div class="bz-empty">READING YOUR PASSPORT…</div>
+  <div class="bz-empty">LOADING CREDENTIALS...</div>
 {:else if observer}
   <div class="pp-grid">
     <section class="bz-panel">

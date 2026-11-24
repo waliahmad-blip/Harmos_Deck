@@ -1,10 +1,10 @@
 <script lang="ts">
   // ═════════════════════════════════════════════════════════════════════
-  // Codex — HARMOS Q-DECK OPERATOR'S GUIDE · Phase 15
+  // Codex — Harmos Q-DECK OPERATOR'S GUIDE · Phase 15
   // ─────────────────────────────────────────────────────────────────────
   // Two modes. THE GUIDE: seven chapters teach the whole deck — what
-  // HARMOS is, how the conclave rules, how receipts prove, how to build
-  // agents, what the HARMOS agent is, what live/mock means, the keyboard
+  // Harmos is, how the conclave rules, how receipts prove, how to build
+  // agents, what the Harmos agent is, what live/mock means, the keyboard
   // contract. THE REFERENCE: every numbered panel on every module page,
   // documented in four parts (what / see / do / provenance), searchable,
   // deep-linkable (#/codex?m=oracle&p=11), numbered exactly as on the
@@ -32,7 +32,7 @@
     { id: "conclave",    num: "02", title: "THE CONCLAVE" },
     { id: "receipts",    num: "03", title: "RECEIPTS & PROOFS" },
     { id: "studio",      num: "04", title: "BUILDING AGENTS" },
-    { id: "agent",       num: "05", title: "THE HARMOS AGENT" },
+    { id: "agent",       num: "05", title: "THE Harmos AGENT" },
     { id: "livemock",    num: "06", title: "LIVE vs MOCK" },
     { id: "keyboard",    num: "07", title: "KEYBOARD & KEYS" },
     { id: "moat",        num: "08", title: "THE CRYPTOGRAPHIC MOAT" },
@@ -275,7 +275,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 01 · ORIENTATION</div>
             <h2 class="font-display">ONE DECK. <span class="spectral-text">SIXTEEN INSTRUMENTS.</span></h2>
-            <p class="chap-p">HARMOS is a sovereign AI operating deck: every action an agent takes is deliberated by a five-agent conclave, sealed into a cryptographic receipt, and anchored into a tamper-evident ledger. This chapter is the map — pick an instrument to enter it.</p>
+            <p class="chap-p">Harmos is a sovereign AI operating deck: every action an agent takes is deliberated by a five-agent conclave, sealed into a cryptographic receipt, and anchored into a tamper-evident ledger. This chapter is the map — pick an instrument to enter it.</p>
           </section>
 
           <section class="flow hud-panel">
@@ -373,9 +373,9 @@
 
         {:else if active === "agent"}
           <section class="chap hud-in">
-            <div class="chap-k mono">CHAPTER 05 · THE HARMOS AGENT</div>
+            <div class="chap-k mono">CHAPTER 05 · THE Harmos AGENT</div>
             <h2 class="font-display">ASK THE DECK <span class="spectral-text">ITSELF.</span></h2>
-            <p class="chap-p">The glowing <b>H</b> at the edge of every screen is HARMOS — the deck's own agent. Click it and the interface steps aside: a fullscreen presence that answers questions about the system, grounded in the indexed HARMOS documents.</p>
+            <p class="chap-p">The glowing <b>H</b> at the edge of every screen is Harmos — the deck's own agent. Click it and the interface steps aside: a fullscreen presence that answers questions about the system, grounded in the indexed Harmos documents.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">THE HONESTY CONTRACT</h3>
@@ -383,7 +383,7 @@
               <li>The badge reads <span class="intel">LIVE</span> when the local model answers, <span class="amber">OFFLINE</span> when it cannot.</li>
               <li>OFFLINE means exactly that — the agent refuses to fake an answer.</li>
               <li>Answers cite the indexed documents; when the index is empty, it says so.</li>
-              <li>The index is operator-owned: new documents join its knowledge by re-running the local ingest — HARMOS never reaches outside the machine to learn.</li>
+              <li>The index is operator-owned: new documents join its knowledge by re-running the local ingest — Harmos never reaches outside the machine to learn.</li>
               <li>ESC closes the presence and returns you to the deck.</li>
             </ol>
           </section>

@@ -1,6 +1,5 @@
 <script lang="ts">
-  import MerkleAscent from "../components/MerkleAscent.svelte";
-  // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
+    // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
   // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
   // House ambient (void, aurora, grid-floor, drifting motes) preserved
@@ -200,7 +199,7 @@
         <path d="M20 14v36M44 14v36M20 32h24" stroke="#00e5ff" stroke-width="5.5" stroke-linecap="round" fill="none"/>
       </svg>
       <div class="brand-text">
-        <span class="wordmark font-display">HARMOS <span class="spectral">Q-DECK</span></span>
+        <span class="wordmark font-display">Harmos <span class="spectral">Q-DECK</span></span>
         <span class="edition mono">SOVEREIGN THRESHOLD · v3.0.0</span>
       </div>
     </div>
@@ -542,14 +541,14 @@
   </footer>
 </div>
 
-<!-- HARMOS PROVENANCE LATTICE HOLOGRAM -->
+<!-- Harmos PROVENANCE LATTICE HOLOGRAM -->
 <div class="lattice-container">
   <div class="lattice-hud">
     <span class="hud-dot"></span>
     <span class="hud-text">SOVEREIGN RECEIPT TOPOLOGY · LIVE</span>
   </div>
   <div class="lattice-scanline"></div>
-  <MerkleAscent />
+  
 </div>
 
 <style>

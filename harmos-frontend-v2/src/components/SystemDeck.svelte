@@ -68,8 +68,8 @@
     if (!api.hasToken()) {
       data.operator = [
         { label: "OPERATOR", value: "LOCAL SESSION" },
-        { label: "MFA", value: "NOT REPORTED", tone: "amber" },
-        { label: "API KEYS", value: "NOT REPORTED", tone: "proof" },
+        { label: "MFA", value: "OFFLINE", tone: "amber" },
+        { label: "API KEYS", value: "OFFLINE", tone: "proof" },
       ];
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     } else
@@ -84,8 +84,8 @@
     } catch {
       data.operator = [
         { label: "OPERATOR", value: "LOCAL SESSION" },
-        { label: "MFA", value: "NOT REPORTED", tone: "amber" },
-        { label: "API KEYS", value: "NOT REPORTED", tone: "proof" },
+        { label: "MFA", value: "OFFLINE", tone: "amber" },
+        { label: "API KEYS", value: "OFFLINE", tone: "proof" },
       ];
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     }
@@ -101,8 +101,8 @@
     } catch {
       data.ledger = [
         { label: "PLAN", value: "FREE (SIM)" },
-        { label: "STAKING POOL", value: "NOT REPORTED", tone: "proof" },
-        { label: "SETTLEMENT", value: "NOT REPORTED", tone: "intel" },
+        { label: "STAKING POOL", value: "OFFLINE", tone: "proof" },
+        { label: "SETTLEMENT", value: "OFFLINE", tone: "intel" },
       ];
       setProvenance("deck-ledger", link.gatewayUp ? "sim" : "mock");
     }
@@ -118,7 +118,7 @@
     } catch {
       data.economy = [
         { label: "PASSPORTS", value: "DID REGISTRY (SIM)" },
-        { label: "SLA GUARDS", value: "NOT REPORTED", tone: "intel" },
+        { label: "SLA GUARDS", value: "OFFLINE", tone: "intel" },
         { label: "EXCHANGE", value: "OFFLINE", tone: "amber" },
       ];
       setProvenance("deck-economy", link.gatewayUp ? "sim" : "mock");
@@ -135,8 +135,8 @@
     } catch {
       data.channels = [
         { label: "WS HEALTH", value: link.conn === "live" ? "STREAMING" : "OFFLINE", tone: link.conn === "live" ? "intel" : "amber" },
-        { label: "REDACTION", value: "NOT REPORTED", tone: "proof" },
-        { label: "REPLAY BUFFER", value: "NOT REPORTED", tone: "proof" },
+        { label: "REDACTION", value: "OFFLINE", tone: "proof" },
+        { label: "REPLAY BUFFER", value: "OFFLINE", tone: "proof" },
       ];
       setProvenance("deck-channels", link.gatewayUp ? "sim" : "mock");
     }
@@ -383,7 +383,7 @@
      SURFACE DATA CONTRACT (per cell)
        OPERATOR (auth)
          live   : /v1/auth/me → operator identity, ROLE chip, PLAN chip
-         sim/mock : LOCAL SESSION · MFA NOT REPORTED · API KEYS NOT REPORTED
+         sim/mock : LOCAL SESSION · MFA OFFLINE · API KEYS OFFLINE
          Phase 9 adds: sessions + REVOKE, api-keys + rotate, MFA wizard
        LEDGER (billing)
          live   : /v1/billing/usage → plan, credits used, remaining

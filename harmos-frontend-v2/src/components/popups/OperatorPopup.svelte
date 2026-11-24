@@ -34,18 +34,18 @@
 
   const SIM_IDENTITY: PopupRow[] = [
     { label: "OPERATOR", value: "LOCAL SESSION", tone: "proof" },
-    { label: "ROLE", value: "NOT REPORTED", tone: undefined },
-    { label: "PLAN", value: "NOT REPORTED", tone: undefined },
-    { label: "MFA", value: "NOT REPORTED", tone: "amber" },
-    { label: "LOCK SEQUENCE", value: "NOT REPORTED", tone: undefined },
+    { label: "ROLE", value: "OFFLINE", tone: undefined },
+    { label: "PLAN", value: "OFFLINE", tone: undefined },
+    { label: "MFA", value: "OFFLINE", tone: "amber" },
+    { label: "LOCK SEQUENCE", value: "OFFLINE", tone: undefined },
   ];
   const SIM_SESSIONS: PopupRow[] = [
     { label: "THIS DEVICE", value: "ACTIVE NOW", tone: "intel" },
-    { label: "SESSIONS", value: "NOT REPORTED", tone: undefined },
+    { label: "SESSIONS", value: "OFFLINE", tone: undefined },
   ];
   const SIM_AUDIT: PopupRow[] = [
-    { label: "LOGIN", value: "NOT REPORTED", tone: undefined },
-    { label: "VAULT", value: "NOT REPORTED", tone: "proof" },
+    { label: "LOGIN", value: "OFFLINE", tone: undefined },
+    { label: "VAULT", value: "OFFLINE", tone: "proof" },
   ];
 
   const showId = $derived(identity.length ? identity : SIM_IDENTITY);
@@ -101,7 +101,7 @@
       if (!keys.length) keys = [{ label: "VAULT", value: "0 KEYS", tone: "proof" }];
       live++;
     } catch {
-      keys = [{ label: "VAULT", value: "NOT REPORTED", tone: "proof" }];
+      keys = [{ label: "VAULT", value: "OFFLINE", tone: "proof" }];
     }
 
     try {
@@ -145,7 +145,7 @@
     </div>
   </PopupSection>
   <PopupSection title="SECURITY POSTURE" rows={[
-    { label: "VAULT", value: "NOT REPORTED", tone: "proof" },
+    { label: "VAULT", value: "OFFLINE", tone: "proof" },
     { label: "AUDIT CHAIN", value: "MERKLE-LINKED", tone: "intel" },
     { label: "LOCK SEQUENCE", value: "SET · NEVER SHOWN", tone: "amber" },
   ]} />

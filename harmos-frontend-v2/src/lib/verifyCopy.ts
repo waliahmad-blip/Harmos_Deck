@@ -32,13 +32,13 @@ export interface PanelCopy extends ChainCopy {
 export const verifyPanelCopy: PanelCopy = {
   heading: 'Receipt check',
   intro:
-    'This check follows your receipt from HARMOS to Bitcoin, one step at a time. Every step names who checked it — HARMOS servers, or your own browser.',
+    'This check follows your receipt from Harmos to Bitcoin, one step at a time. Every step names who checked it — Harmos servers, or your own browser.',
   empty: 'Enter the receipt number printed on your receipt, then choose Check.',
   inputLabel: 'Receipt number',
   checkButton: 'Check',
   checking: 'Checking this receipt…',
   backendUnreachable:
-    'Could not check: the HARMOS service did not answer. Nothing has been decided about this receipt — please try again in a moment.',
+    'Could not check: the Harmos service did not answer. Nothing has been decided about this receipt — please try again in a moment.',
   pendingNotice:
     'Not yet in a Bitcoin block. This is normal — it usually lands within a few hours, and nothing needs to be done.',
   confirmedNotice:
@@ -57,7 +57,7 @@ export const verifyPanelCopy: PanelCopy = {
       label: 'Signature',
       doneDetail:
         'Valid quantum-proof digital signature — a seal even a future computer cannot forge.',
-      notYetDetail: 'HARMOS servers are still checking the signature.',
+      notYetDetail: 'Harmos servers are still checking the signature.',
       failedDetail:
         'The signature does not verify. This receipt may have been altered.',
     },
@@ -98,12 +98,12 @@ export const verifyPanelCopy: PanelCopy = {
     failed: 'Did not pass',
   },
   provenanceLabel: {
-    server: 'checked by HARMOS servers',
+    server: 'checked by Harmos servers',
     local: 're-computed in your browser',
   },
   anchorReasons: {
     noReceipt: 'No receipt was found for this number, so there is nothing to check yet.',
-    signatureUnknown: 'HARMOS servers have not finished checking the signature.',
+    signatureUnknown: 'Harmos servers have not finished checking the signature.',
     pathNotComputed:
       'The hash chain could not be re-computed in this browser, so the check could not run.',
     rootMissing:

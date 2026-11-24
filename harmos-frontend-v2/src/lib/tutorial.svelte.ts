@@ -62,8 +62,8 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='agent']",
-    title: "ASK HARMOS — TALK TO THE DECK",
-    body: "The sovereign agent dock, bottom right. Ask anything about the system — it answers from a local model with an honest LIVE / OFFLINE badge, and it refuses to invent answers when the core is down. Talking to HARMOS is always allowed, even in observer mode.",
+    title: "ASK Harmos — TALK TO THE DECK",
+    body: "The sovereign agent dock, bottom right. Ask anything about the system — it answers from a local model with an honest LIVE / OFFLINE badge, and it refuses to invent answers when the core is down. Talking to Harmos is always allowed, even in observer mode.",
   },
   {
     target: "[data-tour='ticker']",
