@@ -631,7 +631,7 @@ class AskReceiptModel(Base):
     prev_hash: Mapped[str] = mapped_column(String(128), default="")
     receipt_hash: Mapped[str] = mapped_column(String(128), default="")
 
-    nonce: Mapped[str] = mapped_column(String(64), default="")
+    nonce: Mapped[str] = mapped_column(String(128), default="")
     signature: Mapped[str] = mapped_column(Text, default="")
     public_key: Mapped[str] = mapped_column(Text, default="")
     signed_at: Mapped[float] = mapped_column(Float, default=utc_now)

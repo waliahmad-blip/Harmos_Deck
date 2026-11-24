@@ -20,9 +20,9 @@ class LegacyReceiptCheckpointModel(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     checkpoint_id: Mapped[str] = mapped_column(String(40), nullable=False)
-    manifest_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    manifest_sha256: Mapped[str] = mapped_column(String(128), nullable=False)
     manifest_path: Mapped[str] = mapped_column(String(256), nullable=False)
-    signer_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    signer_fingerprint: Mapped[str] = mapped_column(String(128), nullable=False)
     row_count: Mapped[int] = mapped_column(Integer, nullable=False)
     pqc_verified: Mapped[int] = mapped_column(Integer, nullable=False)
     legacy_unverified: Mapped[int] = mapped_column(Integer, nullable=False)

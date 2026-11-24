@@ -35,7 +35,7 @@ class DisputeCase(Base):
 
     __tablename__ = "verdict_disputes"
 
-    dispute_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     opened_at: Mapped[str] = mapped_column(String(40))
     updated_at: Mapped[str] = mapped_column(String(40), default="")
@@ -47,7 +47,7 @@ class DisputeCase(Base):
     priority: Mapped[str] = mapped_column(String(16), default="NORMAL")  # LOW | NORMAL | HIGH | CRITICAL
     arbiter: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), index=True)  # OPEN | EVIDENCE | RULED | APPEALED | CLOSED
-    order_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    order_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     ruling: Mapped[str | None] = mapped_column(String(48), nullable=True)
     confidence: Mapped[float | None] = mapped_column(Float, nullable=True)
     closed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
@@ -58,8 +58,8 @@ class EvidencePacket(Base):
 
     __tablename__ = "verdict_evidence"
 
-    evidence_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    dispute_id: Mapped[str] = mapped_column(String(64), index=True)
+    evidence_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), index=True)
     submitted_by: Mapped[str] = mapped_column(String(128))  # claimant | respondent | arbiter
     side: Mapped[str] = mapped_column(String(16))  # CLAIMANT | RESPONDENT
     kind: Mapped[str] = mapped_column(String(48))  # RECEIPT | LOG | ATTESTATION | TESTIMONY | METRIC
@@ -75,8 +75,8 @@ class VerdictRecord(Base):
 
     __tablename__ = "verdict_records"
 
-    verdict_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    dispute_id: Mapped[str] = mapped_column(String(64), index=True)
+    verdict_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), index=True)
     ruled_at: Mapped[str] = mapped_column(String(40))
     ruling: Mapped[str] = mapped_column(String(48))  # CLAIMANT_FAVORED | RESPONDENT_FAVORED | SPLIT | DISMISSED
     confidence: Mapped[float] = mapped_column(Float)
@@ -87,7 +87,7 @@ class VerdictRecord(Base):
     prev_chain_hash: Mapped[str] = mapped_column(String(128))
     chain_hash: Mapped[str] = mapped_column(String(128), index=True)
     zkml_status: Mapped[str] = mapped_column(String(32), default="API_PLACEHOLDER")
-    appeal_of: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    appeal_of: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
 class DisputeTimelineEvent(Base):
@@ -95,8 +95,8 @@ class DisputeTimelineEvent(Base):
 
     __tablename__ = "verdict_timeline"
 
-    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    dispute_id: Mapped[str] = mapped_column(String(64), index=True)
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     ts: Mapped[str] = mapped_column(String(40), index=True)
     kind: Mapped[str] = mapped_column(String(48))  # OPENED | EVIDENCE | RETRACT | ASSIGNED | SIMULATED | RULED | APPEALED | CITED | CLOSED
@@ -109,9 +109,9 @@ class PrecedentCitation(Base):
 
     __tablename__ = "verdict_citations"
 
-    citation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    dispute_id: Mapped[str] = mapped_column(String(64), index=True)
-    verdict_id: Mapped[str] = mapped_column(String(64), index=True)
+    citation_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), index=True)
+    verdict_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     relevance: Mapped[float] = mapped_column(Float, default=0.0)
     note: Mapped[str] = mapped_column(Text, default="")
@@ -127,7 +127,7 @@ class CustodyWallet(Base):
 
     __tablename__ = "custody_wallets"
 
-    wallet_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     owner: Mapped[str] = mapped_column(String(128), index=True)
     label: Mapped[str] = mapped_column(String(128))
@@ -146,13 +146,13 @@ class CustodyHold(Base):
 
     __tablename__ = "custody_holds"
 
-    hold_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True)
+    hold_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     amount: Mapped[float] = mapped_column(Float)
     released_amount: Mapped[float] = mapped_column(Float, default=0.0)
     reason: Mapped[str] = mapped_column(String(256))
-    reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reference: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), index=True, default="ACTIVE")  # ACTIVE | RELEASED | SETTLED
     placed_at: Mapped[str] = mapped_column(String(40))
     expires_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
@@ -165,15 +165,15 @@ class CustodySettlement(Base):
 
     __tablename__ = "custody_settlements"
 
-    batch_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    batch_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     created_at: Mapped[str] = mapped_column(String(40))
-    from_wallet: Mapped[str] = mapped_column(String(64))
-    to_wallet: Mapped[str] = mapped_column(String(64))
+    from_wallet: Mapped[str] = mapped_column(String(128))
+    to_wallet: Mapped[str] = mapped_column(String(128))
     amount: Mapped[float] = mapped_column(Float)
     fee: Mapped[float] = mapped_column(Float, default=0.0)
-    reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    hold_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reference: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    hold_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     memo: Mapped[str] = mapped_column(String(256), default="")
     status: Mapped[str] = mapped_column(String(32), index=True, default="QUEUED")  # QUEUED | EXECUTED | FAILED | CANCELLED
     executed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
@@ -185,8 +185,8 @@ class CustodyPayout(Base):
 
     __tablename__ = "custody_payouts"
 
-    payout_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True)
+    payout_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     amount: Mapped[float] = mapped_column(Float)
     destination: Mapped[str] = mapped_column(String(256))
@@ -207,14 +207,14 @@ class CustodyLedgerEntry(Base):
 
     __tablename__ = "custody_ledger"
 
-    entry_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True)
+    entry_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     ts: Mapped[str] = mapped_column(String(40), index=True)
     kind: Mapped[str] = mapped_column(String(32))  # FUND | HOLD | RELEASE | SETTLE_OUT | SETTLE_IN | FEE | PAYOUT | WITHDRAW
     amount: Mapped[float] = mapped_column(Float)
     balance_after: Mapped[float] = mapped_column(Float)
-    reference: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    reference: Mapped[str | None] = mapped_column(String(128), nullable=True)
     note: Mapped[str] = mapped_column(String(256), default="")
     prev_entry_hash: Mapped[str] = mapped_column(String(128), default="")
     entry_hash: Mapped[str] = mapped_column(String(128), default="", index=True)
@@ -232,8 +232,8 @@ class WithdrawalPolicy(Base):
 
     __tablename__ = "custody_policies"
 
-    policy_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True, unique=True)
+    policy_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True, unique=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     daily_cap: Mapped[float] = mapped_column(Float, default=1000.0)
     per_tx_cap: Mapped[float] = mapped_column(Float, default=250.0)
@@ -246,8 +246,8 @@ class PolicyHistoryEntry(Base):
 
     __tablename__ = "custody_policy_history"
 
-    history_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True)
+    history_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     changed_at: Mapped[str] = mapped_column(String(40))
     changed_by: Mapped[str] = mapped_column(String(128), default="operator")
@@ -266,8 +266,8 @@ class WithdrawalRequest(Base):
 
     __tablename__ = "custody_withdrawals"
 
-    withdrawal_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    wallet_id: Mapped[str] = mapped_column(String(64), index=True)
+    withdrawal_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    wallet_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     amount: Mapped[float] = mapped_column(Float)
     destination: Mapped[str] = mapped_column(String(256))
@@ -304,7 +304,7 @@ class HeraldBroadcast(Base):
 
     __tablename__ = "herald_broadcasts"
 
-    broadcast_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    broadcast_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     published_at: Mapped[str] = mapped_column(String(40), index=True)
     channel: Mapped[str] = mapped_column(String(48), index=True)  # SYSTEM | VERDICT | CUSTODY | AGORA | SENTINEL | OPS
@@ -314,7 +314,7 @@ class HeraldBroadcast(Base):
     publisher: Mapped[str] = mapped_column(String(128))
     status: Mapped[str] = mapped_column(String(16), index=True, default="PUBLISHED")  # PUBLISHED | SCHEDULED | CANCELLED
     scheduled_for: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    template_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    template_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     deliveries: Mapped[int] = mapped_column(Integer, default=0)
 
 
@@ -323,7 +323,7 @@ class HeraldSubscription(Base):
 
     __tablename__ = "herald_subscriptions"
 
-    sub_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    sub_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     subscriber: Mapped[str] = mapped_column(String(128))
     kind: Mapped[str] = mapped_column(String(16), default="CHANNEL")  # WEBHOOK | CHANNEL
@@ -342,9 +342,9 @@ class HeraldDelivery(Base):
 
     __tablename__ = "herald_deliveries"
 
-    delivery_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    broadcast_id: Mapped[str] = mapped_column(String(64), index=True)
-    sub_id: Mapped[str] = mapped_column(String(64), index=True)
+    delivery_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    broadcast_id: Mapped[str] = mapped_column(String(128), index=True)
+    sub_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     status: Mapped[str] = mapped_column(String(16), index=True, default="PENDING")  # PENDING | DELIVERED | FAILED
     attempts: Mapped[int] = mapped_column(Integer, default=0)
@@ -359,7 +359,7 @@ class HeraldWebhook(Base):
 
     __tablename__ = "herald_webhooks"
 
-    webhook_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    webhook_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     url: Mapped[str] = mapped_column(String(512))
     secret: Mapped[str] = mapped_column(String(128))
@@ -374,7 +374,7 @@ class HeraldTemplate(Base):
 
     __tablename__ = "herald_templates"
 
-    template_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    template_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     name: Mapped[str] = mapped_column(String(128), index=True)
     channel: Mapped[str] = mapped_column(String(48))
@@ -394,7 +394,7 @@ class AgoraListing(Base):
 
     __tablename__ = "agora_listings"
 
-    listing_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    listing_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     seller: Mapped[str] = mapped_column(String(128), index=True)
     title: Mapped[str] = mapped_column(String(256))
@@ -418,9 +418,9 @@ class AgoraOrder(Base):
 
     __tablename__ = "agora_orders"
 
-    order_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
-    listing_id: Mapped[str] = mapped_column(String(64), index=True)
+    listing_id: Mapped[str] = mapped_column(String(128), index=True)
     buyer: Mapped[str] = mapped_column(String(128), index=True)
     seller: Mapped[str] = mapped_column(String(128), index=True)
     qty: Mapped[float] = mapped_column(Float, default=1.0)
@@ -429,8 +429,8 @@ class AgoraOrder(Base):
     fee: Mapped[float] = mapped_column(Float, default=0.0)
     status: Mapped[str] = mapped_column(String(16), index=True, default="PLACED")
     # PLACED | ACCEPTED | COMPLETED | CANCELLED | DISPUTED
-    hold_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    dispute_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    hold_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    dispute_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[str] = mapped_column(String(40))
     updated_at: Mapped[str] = mapped_column(String(40))
 
@@ -440,8 +440,8 @@ class AgoraOrderEvent(Base):
 
     __tablename__ = "agora_order_events"
 
-    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    order_id: Mapped[str] = mapped_column(String(64), index=True)
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
     ts: Mapped[str] = mapped_column(String(40), index=True)
     kind: Mapped[str] = mapped_column(String(48))  # PLACED | ACCEPTED | COMPLETED | CANCELLED | DISPUTED | RATED | ESCROW
@@ -454,9 +454,9 @@ class AgoraRating(Base):
 
     __tablename__ = "agora_ratings"
 
-    rating_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    order_id: Mapped[str] = mapped_column(String(64), index=True)
-    listing_id: Mapped[str] = mapped_column(String(64), index=True)
+    rating_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    order_id: Mapped[str] = mapped_column(String(128), index=True)
+    listing_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True, default="")
     rater: Mapped[str] = mapped_column(String(128))
     score: Mapped[int] = mapped_column(Integer)  # 1..5
@@ -471,9 +471,9 @@ class AgoraQuote(Base):
 
     __tablename__ = "agora_quotes"
 
-    quote_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    quote_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)
-    listing_id: Mapped[str] = mapped_column(String(64), index=True)
+    listing_id: Mapped[str] = mapped_column(String(128), index=True)
     qty: Mapped[float] = mapped_column(Float)
     unit_price: Mapped[float] = mapped_column(Float)
     subtotal: Mapped[float] = mapped_column(Float)

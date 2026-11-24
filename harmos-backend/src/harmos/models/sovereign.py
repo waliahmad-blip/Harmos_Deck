@@ -21,10 +21,10 @@ class SynodTranscriptModel(Base):
 
     __tablename__ = "synod_transcripts"
 
-    transcript_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    proposal_id: Mapped[str] = mapped_column(String(64), index=True)
+    transcript_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    proposal_id: Mapped[str] = mapped_column(String(128), index=True)
     timestamp: Mapped[str] = mapped_column(String(40), index=True)
-    agent_id: Mapped[str] = mapped_column(String(64), index=True)
+    agent_id: Mapped[str] = mapped_column(String(128), index=True)
     tool_name: Mapped[str] = mapped_column(String(128))
     harmos_vote: Mapped[str] = mapped_column(String(32))
     noorix_vote: Mapped[str] = mapped_column(String(32))
@@ -42,10 +42,10 @@ class ChronicleAuditEvent(Base):
 
     __tablename__ = "chronicle_audit_events"
 
-    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    channel: Mapped[str] = mapped_column(String(64), index=True)
-    event_type: Mapped[str] = mapped_column(String(64), index=True)
-    actor: Mapped[str] = mapped_column(String(64))
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    channel: Mapped[str] = mapped_column(String(128), index=True)
+    event_type: Mapped[str] = mapped_column(String(128), index=True)
+    actor: Mapped[str] = mapped_column(String(128))
     timestamp: Mapped[str] = mapped_column(String(40), index=True)
     payload_json: Mapped[str] = mapped_column(Text)
     previous_leaf_hash: Mapped[str] = mapped_column(String(128))
@@ -57,6 +57,6 @@ class SystemFleetState(Base):
 
     __tablename__ = "system_fleet_state"
 
-    state_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    state_key: Mapped[str] = mapped_column(String(128), primary_key=True)
     state_val: Mapped[str] = mapped_column(Text)
     updated_at: Mapped[str] = mapped_column(String(40))

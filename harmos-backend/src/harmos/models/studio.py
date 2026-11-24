@@ -19,10 +19,10 @@ class StudioAgentGuardrail(Base):
 
     __tablename__ = "studio_agent_guardrails"
 
-    guardrail_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    agent_id: Mapped[str] = mapped_column(String(64), index=True)
+    guardrail_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    agent_id: Mapped[str] = mapped_column(String(128), index=True)
     rule_name: Mapped[str] = mapped_column(String(128))
-    rule_type: Mapped[str] = mapped_column(String(64), default="threshold")
+    rule_type: Mapped[str] = mapped_column(String(128), default="threshold")
     rule_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

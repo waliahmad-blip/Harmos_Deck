@@ -22,9 +22,9 @@ class ExecutionReceiptModel(Base):
 
     __tablename__ = "execution_receipts"
 
-    receipt_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    receipt_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     timestamp: Mapped[str] = mapped_column(String(40), index=True)
-    agent_id: Mapped[str] = mapped_column(String(64), index=True)
+    agent_id: Mapped[str] = mapped_column(String(128), index=True)
     tool_name: Mapped[str] = mapped_column(String(128))
     arguments_json: Mapped[str] = mapped_column(Text)
     verdict: Mapped[str] = mapped_column(String(32), index=True)
@@ -32,11 +32,11 @@ class ExecutionReceiptModel(Base):
     red_team_risk: Mapped[float | None] = mapped_column(Float, nullable=True)
     compliance_risk: Mapped[float | None] = mapped_column(Float, nullable=True)
     reality_check_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
-    nonce: Mapped[str] = mapped_column(String(64))
+    nonce: Mapped[str] = mapped_column(String(128))
     code_manifest_hash: Mapped[str] = mapped_column(String(128))
     merkle_leaf_hash: Mapped[str] = mapped_column(String(128))
     pqc_signature_hex: Mapped[str] = mapped_column(Text)
-    key_fingerprint: Mapped[str] = mapped_column(String(64), default="")
+    key_fingerprint: Mapped[str] = mapped_column(String(128), default="")
     full_receipt_json: Mapped[str] = mapped_column(Text)
 
 
@@ -45,10 +45,10 @@ class EscrowAction(Base):
 
     __tablename__ = "escrow_actions"
 
-    escrow_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    receipt_id: Mapped[str] = mapped_column(String(64), index=True)
+    escrow_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    receipt_id: Mapped[str] = mapped_column(String(128), index=True)
     created_at: Mapped[str] = mapped_column(String(40))
-    agent_id: Mapped[str] = mapped_column(String(64), index=True)
+    agent_id: Mapped[str] = mapped_column(String(128), index=True)
     tool_name: Mapped[str] = mapped_column(String(128))
     parameters_json: Mapped[str] = mapped_column(Text)
     confidence_score: Mapped[float] = mapped_column(Float)
@@ -62,9 +62,9 @@ class EscrowCosignature(Base):
     __tablename__ = "escrow_cosignatures"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    escrow_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    escrow_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
     signer_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
-    role: Mapped[str] = mapped_column(String(64), nullable=False)
+    role: Mapped[str] = mapped_column(String(128), nullable=False)
     signature_hex: Mapped[str] = mapped_column(String(9254), nullable=False)
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(40), nullable=False)
@@ -76,7 +76,7 @@ class PolicyInvariant(Base):
     __tablename__ = "policy_invariants"
 
     policy_id: Mapped[str] = mapped_column(String(32), primary_key=True)
-    domain: Mapped[str] = mapped_column(String(64), index=True)
+    domain: Mapped[str] = mapped_column(String(128), index=True)
     rule_name: Mapped[str] = mapped_column(String(128))
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     max_amount_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -90,18 +90,18 @@ class WaitlistEntry(Base):
 
     __tablename__ = "waitlist_entries"
 
-    ticket_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    ticket_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     email: Mapped[str] = mapped_column(String(256), index=True)
     organization: Mapped[str | None] = mapped_column(String(256), nullable=True)
     created_at: Mapped[str] = mapped_column(String(40))
-    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    ip_address: Mapped[str | None] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), index=True)
     priority_score: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    referral_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    referred_by: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    referral_code: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    referred_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
     referral_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     pqc_attestation_seal: Mapped[str | None] = mapped_column(Text, nullable=True)
-    assigned_batch: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    assigned_batch: Mapped[str | None] = mapped_column(String(128), nullable=True)
     invited_at: Mapped[float | None] = mapped_column(Float, nullable=True)
     onboarding_token: Mapped[str | None] = mapped_column(String(128), nullable=True)
     enterprise_survey: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -113,7 +113,7 @@ class MockAccount(Base):
 
     __tablename__ = "mock_accounts"
 
-    account_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    account_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     holder_name: Mapped[str] = mapped_column(String(128))
     balance_usd: Mapped[float] = mapped_column(Float, default=0.0)
     currency: Mapped[str] = mapped_column(String(8), default="USD")
@@ -125,8 +125,8 @@ class MockERPOrder(Base):
 
     __tablename__ = "mock_erp_orders"
 
-    order_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    vendor_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    order_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    vendor_id: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
     amount_usd: Mapped[float] = mapped_column(Float)
     status: Mapped[str] = mapped_column(String(32))
     created_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
@@ -137,7 +137,7 @@ class MockERPVendor(Base):
 
     __tablename__ = "mock_erp_vendors"
 
-    vendor_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    vendor_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     vendor_name: Mapped[str] = mapped_column(String(128))
-    authorized_iban: Mapped[str] = mapped_column(String(64))
+    authorized_iban: Mapped[str] = mapped_column(String(128))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

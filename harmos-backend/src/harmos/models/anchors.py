@@ -171,7 +171,7 @@ class AnchorProofModel(Base):
     # ── The proof, exactly as received ────────────────────────────────
     proof_format: Mapped[str] = mapped_column(String(24), nullable=False)
     proof_bytes: Mapped[bytes] = mapped_column(LargeBinary, nullable=False)
-    proof_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    proof_sha256: Mapped[str] = mapped_column(String(128), nullable=False)
     proof_bytes_len: Mapped[int] = mapped_column(Integer, nullable=False)
 
     # ── Resolution ────────────────────────────────────────────────────

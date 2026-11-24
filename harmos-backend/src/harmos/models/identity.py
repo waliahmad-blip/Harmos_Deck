@@ -65,9 +65,9 @@ class IdentityUserModel(Base):
     password_hash: Mapped[str] = mapped_column(Text)
 
     # ── RBAC / plan assignment ──────────────────────────────────────────
-    role: Mapped[str] = mapped_column(String(64), default="Operator Tier")
+    role: Mapped[str] = mapped_column(String(128), default="Operator Tier")
     plan: Mapped[str] = mapped_column(String(32), default="free", index=True)
-    clearance: Mapped[str] = mapped_column(String(64), default="CONFIDENTIAL")
+    clearance: Mapped[str] = mapped_column(String(128), default="CONFIDENTIAL")
 
     # ── Account lifecycle flags ─────────────────────────────────────────
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
@@ -75,7 +75,7 @@ class IdentityUserModel(Base):
 
     # ── MFA (RFC 6238 TOTP) ─────────────────────────────────────────────
     mfa_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
-    mfa_secret: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    mfa_secret: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # SHA-256 hashes of the single-use recovery codes, never the codes.
     backup_codes: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
 
@@ -85,7 +85,7 @@ class IdentityUserModel(Base):
 
     # ── Step-up clearance elevation window ──────────────────────────────
     elevated_until: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    elevated_clearance: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    elevated_clearance: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     # ── Durable brute-force / lockout state ─────────────────────────────
     failed_login_attempts: Mapped[int] = mapped_column(Integer, default=0)
@@ -93,7 +93,7 @@ class IdentityUserModel(Base):
 
     # ── Telemetry ───────────────────────────────────────────────────────
     last_login_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
-    last_login_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    last_login_ip: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
     updated_at: Mapped[float] = mapped_column(Float, default=utc_now, onupdate=utc_now)
 
@@ -178,10 +178,10 @@ class IdentitySessionModel(Base):
 
     __tablename__ = "identity_sessions"
 
-    session_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    session_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(256), index=True)
-    jti: Mapped[str] = mapped_column(String(64), index=True)
-    client_ip: Mapped[str] = mapped_column(String(64), default="unknown")
+    jti: Mapped[str] = mapped_column(String(128), index=True)
+    client_ip: Mapped[str] = mapped_column(String(128), default="unknown")
     user_agent: Mapped[str] = mapped_column(String(512), default="unknown")
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
     last_active_at: Mapped[float] = mapped_column(Float, default=utc_now)
@@ -241,10 +241,10 @@ class IdentityApiKeyModel(Base):
     __tablename__ = "identity_api_keys"
 
     key_hash: Mapped[str] = mapped_column(String(128), primary_key=True)
-    key_id: Mapped[str] = mapped_column(String(64), index=True)
+    key_id: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(256), index=True)
     label: Mapped[str] = mapped_column(String(128), default="")
-    fingerprint: Mapped[str] = mapped_column(String(64), default="")
+    fingerprint: Mapped[str] = mapped_column(String(128), default="")
     scopes: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
     is_test: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     allowed_ips: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
@@ -326,11 +326,11 @@ class IdentityAuditEventModel(Base):
 
     __tablename__ = "identity_audit_events"
 
-    event_id: Mapped[str] = mapped_column(String(64), primary_key=True)
-    event_type: Mapped[str] = mapped_column(String(64), index=True)
+    event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    event_type: Mapped[str] = mapped_column(String(128), index=True)
     tenant_id: Mapped[str] = mapped_column(String(256), index=True)
     principal_id: Mapped[str] = mapped_column(String(256), default="")
-    client_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    client_ip: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     status: Mapped[str] = mapped_column(String(32), default="SUCCESS", index=True)
     details: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     prev_hash: Mapped[str] = mapped_column(String(128), default="")
@@ -378,7 +378,7 @@ class IdentityLoginAttemptModel(Base):
 
     attempt_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String(256), index=True)
-    client_ip: Mapped[str] = mapped_column(String(64), default="unknown", index=True)
+    client_ip: Mapped[str] = mapped_column(String(128), default="unknown", index=True)
     success: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     reason: Mapped[str] = mapped_column(String(128), default="")
     created_at: Mapped[float] = mapped_column(Float, default=utc_now, index=True)

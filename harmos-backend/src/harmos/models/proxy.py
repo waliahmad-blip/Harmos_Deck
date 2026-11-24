@@ -153,7 +153,7 @@ class ProxyReceiptModel(Base):
     nonce: Mapped[str] = mapped_column(String(32))
     signature: Mapped[str] = mapped_column(Text)
     public_key: Mapped[str] = mapped_column(Text)
-    key_fingerprint: Mapped[str] = mapped_column(String(64), default="")
+    key_fingerprint: Mapped[str] = mapped_column(String(128), default="")
     signed_at: Mapped[str] = mapped_column(String(32))  # ISO-8601 Z
 
     # ── Metering ──────────────────────────────────────────────────────

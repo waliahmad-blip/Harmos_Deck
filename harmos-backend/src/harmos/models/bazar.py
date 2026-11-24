@@ -220,9 +220,9 @@ class BazarRealmModel(Base):
     __tablename__ = "bazar_realms"
 
     # ── Primary identity ────────────────────────────────────────────────
-    realm_id: Mapped[str] = mapped_column(String(64), primary_key=True,
+    realm_id: Mapped[str] = mapped_column(String(128), primary_key=True,
                                           default=lambda: new_public_id("rlm"))
-    slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)  # harmos.ai/r/<slug>
+    slug: Mapped[str] = mapped_column(String(128), unique=True, index=True)  # harmos.ai/r/<slug>
     name: Mapped[str] = mapped_column(String(128))
     tagline: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     realm_type: Mapped[str] = mapped_column(String(16), default=RealmType.P2P, index=True)
@@ -308,7 +308,7 @@ class BazarRealmMemberModel(Base):
     __tablename__ = "bazar_realm_members"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     herald_id: Mapped[str] = mapped_column(String(32), index=True)
     role: Mapped[str] = mapped_column(String(16), default=MemberRole.MEMBER)
 
@@ -380,7 +380,7 @@ class BazarHeraldModel(Base):
     tier2_verified_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
 
     # ── Home + home country hint (cosmetic; passport is global) ─────────
-    home_realm_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    home_realm_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     country_hint: Mapped[str] = mapped_column(String(2), default="XX")
 
     # ── Verdict — the global reputation integer (chain-derived) ─────────
@@ -480,7 +480,7 @@ class BazarOtpCodeModel(Base):
     expires_at: Mapped[float] = mapped_column(Float)            # default +300s
     consumed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
-    request_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    request_ip: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     __table_args__ = (
         Index("ix_bazar_otp_phone_created", "phone_e164", "created_at"),
@@ -526,13 +526,13 @@ class BazarSessionModel(Base):
     __tablename__ = "bazar_sessions"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    jti: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    jti: Mapped[str] = mapped_column(String(128), unique=True, index=True)
     herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     # ── Device telemetry (shown in Settings → sessions) ─────────────────
     device_label: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     user_agent: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
-    ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    ip_address: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     # ── Lifecycle ───────────────────────────────────────────────────────
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
@@ -581,15 +581,15 @@ class BazarListingModel(Base):
     __tablename__ = "bazar_listings"
 
     # ── Primary identity ────────────────────────────────────────────────
-    listing_id: Mapped[str] = mapped_column(String(64), primary_key=True,
+    listing_id: Mapped[str] = mapped_column(String(128), primary_key=True,
                                             default=lambda: new_public_id("lst"))
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     seller_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     # ── Content ─────────────────────────────────────────────────────────
     title: Mapped[str] = mapped_column(String(200))
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-    category: Mapped[Optional[str]] = mapped_column(String(64), index=True, nullable=True)
+    category: Mapped[Optional[str]] = mapped_column(String(128), index=True, nullable=True)
     listing_type: Mapped[str] = mapped_column(String(16), default=ListingType.PHYSICAL, index=True)
 
     # ── Price — any currency; FX ref snapshot at publish (Frankfurter) ──
@@ -677,13 +677,13 @@ class BazarListingPhotoModel(Base):
     __tablename__ = "bazar_listing_photos"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    listing_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    listing_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
 
     r2_key: Mapped[str] = mapped_column(String(256))
     content_sha256: Mapped[str] = mapped_column(String(128), index=True)
     byte_size: Mapped[int] = mapped_column(Integer, default=0)
-    mime: Mapped[str] = mapped_column(String(64), default="image/jpeg")
+    mime: Mapped[str] = mapped_column(String(128), default="image/jpeg")
     width: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     height: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     position: Mapped[int] = mapped_column(Integer, default=0)  # gallery order
@@ -727,11 +727,11 @@ class BazarDealModel(Base):
     __tablename__ = "bazar_deals"
 
     # ── Primary identity ────────────────────────────────────────────────
-    deal_id: Mapped[str] = mapped_column(String(64), primary_key=True,
+    deal_id: Mapped[str] = mapped_column(String(128), primary_key=True,
                                          default=lambda: new_public_id("deal"))
     deal_no: Mapped[int] = mapped_column(Integer, index=True)  # human seq (#4471)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
-    listing_id: Mapped[str] = mapped_column(String(64), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
+    listing_id: Mapped[str] = mapped_column(String(128), index=True)
 
     # ── Parties ─────────────────────────────────────────────────────────
     seller_herald_id: Mapped[str] = mapped_column(String(32), index=True)
@@ -777,7 +777,7 @@ class BazarDealModel(Base):
     # agreed_at + ship_within_hours — miss it and the deal tilts to buyer.
 
     # ── Linked dispute (nullable; one open dispute per deal) ────────────
-    open_dispute_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    open_dispute_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
 
     # ── Lifecycle ───────────────────────────────────────────────────────
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
@@ -847,7 +847,7 @@ class BazarSignerModel(Base):
     key_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     public_key_hex: Mapped[str] = mapped_column(String(5184), nullable=False)
     key_class: Mapped[str] = mapped_column(String(8), nullable=False)
-    realm_scope: Mapped[str] = mapped_column(String(64), nullable=False)
+    realm_scope: Mapped[str] = mapped_column(String(128), nullable=False)
     sequence: Mapped[int] = mapped_column(Integer, nullable=False)
     valid_from: Mapped[str] = mapped_column(String(40), nullable=False)
     valid_until: Mapped[str] = mapped_column(String(40), nullable=False)
@@ -869,8 +869,8 @@ class BazarDealEventModel(Base):
     __tablename__ = "bazar_deal_events"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     seq: Mapped[int] = mapped_column(Integer)  # 1-based position in the chain
 
     # ── What happened ───────────────────────────────────────────────────
@@ -943,10 +943,10 @@ class BazarDealMessageModel(Base):
     __tablename__ = "bazar_deal_messages"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    message_id: Mapped[str] = mapped_column(String(64), unique=True,
+    message_id: Mapped[str] = mapped_column(String(128), unique=True,
                                             default=lambda: new_public_id("msg"))
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     sender_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     body: Mapped[str] = mapped_column(Text)
@@ -988,10 +988,10 @@ class BazarPaymentProofModel(Base):
     __tablename__ = "bazar_payment_proofs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    proof_id: Mapped[str] = mapped_column(String(64), unique=True,
+    proof_id: Mapped[str] = mapped_column(String(128), unique=True,
                                           default=lambda: new_public_id("prf"))
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     uploader_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
     method: Mapped[str] = mapped_column(String(16), default=PaymentMethod.WISE)
@@ -1045,12 +1045,12 @@ class BazarShipmentModel(Base):
     __tablename__ = "bazar_shipments"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    shipment_id: Mapped[str] = mapped_column(String(64), unique=True,
+    shipment_id: Mapped[str] = mapped_column(String(128), unique=True,
                                              default=lambda: new_public_id("shp"))
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
 
-    courier: Mapped[str] = mapped_column(String(64))        # dhl|fedex|ups|local|…
+    courier: Mapped[str] = mapped_column(String(128))        # dhl|fedex|ups|local|…
     tracking_no: Mapped[str] = mapped_column(String(128), index=True)
     courier_ref: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     # Provider-side tracking object id (AfterShip), when wired.
@@ -1104,10 +1104,10 @@ class BazarDigitalDeliveryModel(Base):
     __tablename__ = "bazar_digital_deliveries"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    delivery_id: Mapped[str] = mapped_column(String(64), unique=True,
+    delivery_id: Mapped[str] = mapped_column(String(128), unique=True,
                                              default=lambda: new_public_id("dlv"))
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
 
     # ── Payload identity (never the payload itself in the DB) ───────────
     payload_kind: Mapped[str] = mapped_column(String(16), default="file")  # file|link
@@ -1161,13 +1161,13 @@ class BazarDisputeModel(Base):
     __tablename__ = "bazar_disputes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    dispute_id: Mapped[str] = mapped_column(String(64), unique=True,
+    dispute_id: Mapped[str] = mapped_column(String(128), unique=True,
                                             default=lambda: new_public_id("dsp"))
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
 
     opened_by_herald_id: Mapped[str] = mapped_column(String(32), index=True)
-    reason: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(String(128))
     # not_received | not_as_described | payment_missing | dead_payload |
     # seller_silent | buyer_silent | other
     statement: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -1231,11 +1231,11 @@ class BazarDisputeRulingModel(Base):
     __tablename__ = "bazar_dispute_rulings"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    ruling_id: Mapped[str] = mapped_column(String(64), unique=True,
+    ruling_id: Mapped[str] = mapped_column(String(128), unique=True,
                                            default=lambda: new_public_id("rul"))
-    dispute_id: Mapped[str] = mapped_column(String(64), index=True)
-    deal_id: Mapped[str] = mapped_column(String(64), index=True)
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    dispute_id: Mapped[str] = mapped_column(String(128), index=True)
+    deal_id: Mapped[str] = mapped_column(String(128), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     tier: Mapped[int] = mapped_column(Integer)
 
     # ── The verdict ─────────────────────────────────────────────────────
@@ -1257,7 +1257,7 @@ class BazarDisputeRulingModel(Base):
     # buyer_keeps | seller_keeps | split | burned_to_costs
 
     # ── Appeal chain ────────────────────────────────────────────────────
-    appeal_of: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    appeal_of: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     is_final: Mapped[bool] = mapped_column(Boolean, default=True)
 
     # ── The ruling's own seal ───────────────────────────────────────────
@@ -1309,9 +1309,9 @@ class BazarVouchModel(Base):
     __tablename__ = "bazar_vouches"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    vouch_id: Mapped[str] = mapped_column(String(64), unique=True,
+    vouch_id: Mapped[str] = mapped_column(String(128), unique=True,
                                           default=lambda: new_public_id("vch"))
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)  # where staked
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)  # where staked
     voucher_herald_id: Mapped[str] = mapped_column(String(32), index=True)
     vouchee_herald_id: Mapped[str] = mapped_column(String(32), index=True)
 
@@ -1357,9 +1357,9 @@ class BazarWidgetModel(Base):
     __tablename__ = "bazar_widgets"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    widget_id: Mapped[str] = mapped_column(String(64), unique=True,
+    widget_id: Mapped[str] = mapped_column(String(128), unique=True,
                                            default=lambda: new_public_id("wdg"))
-    realm_id: Mapped[str] = mapped_column(String(64), index=True)
+    realm_id: Mapped[str] = mapped_column(String(128), index=True)
     herald_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True, index=True)
     # None → realm-level badge; set → personal Verdict badge.
 
@@ -1367,7 +1367,7 @@ class BazarWidgetModel(Base):
     theme: Mapped[str] = mapped_column(String(16), default="dark")    # dark|light
     size: Mapped[str] = mapped_column(String(16), default="compact")  # compact|full
 
-    embed_key: Mapped[str] = mapped_column(String(64), unique=True, index=True,
+    embed_key: Mapped[str] = mapped_column(String(128), unique=True, index=True,
                                            default=lambda: secrets.token_urlsafe(16))
     click_count: Mapped[int] = mapped_column(Integer, default=0)
     view_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -1475,7 +1475,7 @@ class BazarNotificationModel(Base):
                                                  index=True)
 
     herald_id: Mapped[str] = mapped_column(String(32), index=True)
-    deal_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True,
+    deal_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True,
                                                    index=True)
 
     # ── What it was about ───────────────────────────────────────────────
@@ -1568,7 +1568,7 @@ class BazarModerationFlagModel(Base):
     # NULL = platform-scoped (no roster row to close; the passport-level
     # hammer applies). Set when the observation is tied to a realm.
     realm_id: Mapped[Optional[str]] = mapped_column(
-        String(64), nullable=True, index=True)
+        String(128), nullable=True, index=True)
 
     # ── The observation ─────────────────────────────────────────────────
     raised_by: Mapped[str] = mapped_column(String(40), default="engine")
