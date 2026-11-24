@@ -518,8 +518,9 @@ class PrefsService:
             if prefs is None:
                 prefs = BazarNotificationPrefModel(herald_id=herald_id)
                 s.add(prefs)
-                if owned:
-                    await s.flush()
+                # The projection below reads column defaults, which only
+                # exist after an INSERT. A flush is not a commit.
+                await s.flush()
             return prefs.to_dict()
 
     async def update_prefs(self, herald_id: str, fields: Dict[str, Any],
