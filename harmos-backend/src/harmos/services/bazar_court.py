@@ -499,6 +499,17 @@ class TierThreeFallback:
         4. BOTH parties take a contested mark: fog is nobody's clean win
     """
 
+    @staticmethod
+    def _reliability(herald: Optional[BazarHeraldModel]
+                     ) -> Tuple[float, int, str]:
+        """Reliability key for one side. A missing herald row is not an
+        error on the fog path — the court must rule with whatever survives
+        the deal, so an absent party sorts as least reliable instead of
+        raising and taking the whole fallback down with it."""
+        if herald is None:
+            return (0.0, 0, "")
+        return (herald.kept_word_pct, herald.sealed_deals, herald.herald_id)
+
     @classmethod
     def rule(cls, dispute: BazarDisputeModel,
              buyer: BazarHeraldModel, seller: BazarHeraldModel,
@@ -509,10 +520,8 @@ class TierThreeFallback:
         ).hexdigest()
         weight_even = int(digest, 16) % 2 == 0
 
-        buyer_key = (buyer.kept_word_pct, buyer.sealed_deals,
-                     buyer.herald_id)
-        seller_key = (seller.kept_word_pct, seller.sealed_deals,
-                      seller.herald_id)
+        buyer_key = cls._reliability(buyer)
+        seller_key = cls._reliability(seller)
         reliable_side = OUTCOME_BUYER if buyer_key >= seller_key else OUTCOME_SELLER
         outcome = reliable_side if weight_even else (
             OUTCOME_SELLER if reliable_side == OUTCOME_BUYER else OUTCOME_BUYER)
