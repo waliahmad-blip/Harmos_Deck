@@ -545,8 +545,19 @@
 <!-- Harmos PROVENANCE LATTICE HOLOGRAM -->
 <div class="lattice-container">
   <MerkleAscent />
-  <div class="lattice-scanline"></div>
-  
+  <div class="lattice-scanline" aria-hidden="true"></div>
+  <div class="lattice-edge" aria-hidden="true"></div>
+  <span class="lat-bracket tl" aria-hidden="true"></span>
+  <span class="lat-bracket tr" aria-hidden="true"></span>
+  <span class="lat-bracket bl" aria-hidden="true"></span>
+  <span class="lat-bracket br" aria-hidden="true"></span>
+  <div class="lattice-hud">
+    <span class="hud-dot" aria-hidden="true"></span>
+    <span class="hud-text">SOVEREIGN RECEIPT TOPOLOGY · LIVE</span>
+  </div>
+  <div class="lattice-foot" aria-hidden="true">
+    <span class="lf-key">SHA-512</span><span class="lf-sep">·</span><span class="lf-key">BINARY</span><span class="lf-sep">·</span><span class="lf-key">ODD-PROMOTE</span>
+  </div>
 </div>
 
 <style>
@@ -983,4 +994,65 @@
   }
   .lattice-container { position: relative; width: 100%; max-width: 1200px; height: 70vh; min-height: 680px; margin: 2rem auto; border: 1px solid rgba(171, 93, 247, 0.2); border-radius: 4px; background: rgba(2, 3, 4, 0.6); backdrop-filter: blur(8px); overflow: hidden; box-shadow: 0 0 40px rgba(171, 93, 247, 0.05), inset 0 0 20px rgba(2, 3, 4, 0.8); }
   .lattice-scanline { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(171, 93, 247, 0.02) 2px, rgba(171, 93, 247, 0.02) 4px); z-index: 5; }
+
+  /* ── Lattice stage micro-detail ─────────────────────────────────────── */
+  .lattice-container {
+    transition: border-color 0.35s ease, box-shadow 0.45s ease;
+  }
+  .lattice-container:hover {
+    border-color: rgba(171, 93, 247, 0.38);
+    box-shadow: 0 0 56px rgba(171, 93, 247, 0.10), inset 0 0 24px rgba(2, 3, 4, 0.86);
+  }
+  .lattice-edge {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgba(2,3,4,0.72) 0%, rgba(2,3,4,0) 14%),
+      linear-gradient(to top,    rgba(2,3,4,0.78) 0%, rgba(2,3,4,0) 16%),
+      linear-gradient(to right,  rgba(2,3,4,0.55) 0%, rgba(2,3,4,0) 8%),
+      linear-gradient(to left,   rgba(2,3,4,0.55) 0%, rgba(2,3,4,0) 8%);
+  }
+  .lat-bracket {
+    position: absolute; width: 18px; height: 18px; z-index: 6;
+    pointer-events: none; opacity: 0.34;
+    transition: opacity 0.35s ease, width 0.35s ease, height 0.35s ease;
+  }
+  .lat-bracket.tl { top: 8px;    left: 8px;    border-top: 1px solid #ab5df7; border-left: 1px solid #ab5df7; }
+  .lat-bracket.tr { top: 8px;    right: 8px;   border-top: 1px solid #ab5df7; border-right: 1px solid #ab5df7; }
+  .lat-bracket.bl { bottom: 8px; left: 8px;    border-bottom: 1px solid #ab5df7; border-left: 1px solid #ab5df7; }
+  .lat-bracket.br { bottom: 8px; right: 8px;   border-bottom: 1px solid #ab5df7; border-right: 1px solid #ab5df7; }
+  .lattice-container:hover .lat-bracket { opacity: 0.8; width: 24px; height: 24px; }
+  .lattice-hud {
+    position: absolute; bottom: 14px; left: 16px; z-index: 3;
+    display: flex; align-items: center; gap: 8px; pointer-events: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 9px;
+    letter-spacing: 0.15em; color: rgba(171, 93, 247, 0.72);
+    text-shadow: 0 0 10px rgba(171, 93, 247, 0.25);
+    transition: color 0.35s ease;
+  }
+  .lattice-container:hover .lattice-hud { color: rgba(196, 132, 252, 0.92); }
+  .hud-dot {
+    width: 4px; height: 4px; border-radius: 50%; background: #ab5df7;
+    box-shadow: 0 0 8px #ab5df7; animation: lattice-pulse 2s ease-in-out infinite;
+  }
+  .lattice-foot {
+    position: absolute; bottom: 14px; right: 16px; z-index: 3;
+    display: flex; align-items: center; gap: 7px; pointer-events: none;
+    font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: 0.14em;
+  }
+  .lf-key {
+    color: rgba(168, 200, 240, 0.62); padding: 2px 7px; border-radius: 4px;
+    border: 1px solid rgba(122, 160, 210, 0.16); background: rgba(8, 12, 18, 0.55);
+  }
+  .lf-sep { color: rgba(122, 160, 210, 0.32); }
+  @keyframes lattice-pulse { 0%, 100% { opacity: 0.4; transform: scale(1); } 50% { opacity: 1; transform: scale(1.25); } }
+  @media (max-width: 760px) {
+    .lattice-foot { display: none; }
+    .lattice-hud { font-size: 8px; bottom: 12px; left: 12px; letter-spacing: 0.12em; }
+    .lat-bracket { width: 14px; height: 14px; }
+    .lattice-container:hover .lat-bracket { width: 18px; height: 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hud-dot { animation: none; opacity: 0.85; }
+    .lattice-container, .lat-bracket, .lattice-hud { transition: none; }
+  }
 </style>
