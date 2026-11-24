@@ -292,7 +292,7 @@
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" && gate.phase !== "splash"}
+  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" }
     <div style="position: fixed; bottom: 7rem; right: 1.5rem; z-index: 9998;">
       <AudioToggle />
     </div>
