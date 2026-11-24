@@ -445,7 +445,7 @@ export const REFERENCE: ModuleRef[] = [
         what: "The tamper-evident skeleton under the ledger — anchors, roots, and the DAG they form.",
         see: "The structure view shows how receipts anchor; changing any leaf would change the root, which is why inclusion proofs work at all.",
         act: "Read-only; anchors can be generated and channels inspected.",
-        src: "GET /v1/chronicle/merkle-dag · /anchors/generate · /channels · zkML verify shape at /v1/chronicle/zkml/verify",
+        src: "GET /v1/chronicle/merkle-dag · /anchors/generate · /channels",
       },
     ],
   },

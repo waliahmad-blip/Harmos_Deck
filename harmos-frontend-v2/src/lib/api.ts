@@ -987,10 +987,6 @@ export const gateway = {
     pending: () => api.request<Any>("/v1/conclave/escrow/pending"),
     resolve: (id: string, b: Any) => api.request<never>(`/v1/conclave/escrow/${id}/resolve`, { method: "POST", body: JSON.stringify(b) }),
   },
-  zkml: {
-    acceleratedProof: (b: Any) => api.request<Any>("/v1/zkml/accelerated-proof", { method: "POST", body: JSON.stringify(b) }),
-    verify: (b: Any) => api.request<Any>("/v1/chronicle/zkml/verify", { method: "POST", body: JSON.stringify(b) }),
-  },
   // ── Phase 3 · economy plane ──────────────────────────────────────────
   verdict: {
     // disputes
@@ -1031,9 +1027,6 @@ export const gateway = {
     searchPrecedents: (q: string, category?: string) => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/precedents/search?q=${encodeURIComponent(q)}${category ? `&category=${category}` : ""}`),
     cite: (id: string, b: Any = {}) => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/disputes/${id}/cite`, { method: "POST", body: JSON.stringify(b) }),
     citations: (id: string) => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/disputes/${id}/citations`),
-    // zkml — honest API placeholders until the Phase 4 prover lands
-    zkmlProve: (id: string) => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/verdicts/${id}/zkml/prove`, { method: "POST" }),
-    zkmlVerify: (id: string, b: Any = {}) => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/verdicts/${id}/zkml/verify`, { method: "POST", body: JSON.stringify(b) }),
     // stats
     stats: () => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/stats/summary`),
     statsCategories: () => api.request<Any>(`${DISPUTE_API_PREFIX}/verdict/stats/categories`),

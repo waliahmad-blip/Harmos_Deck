@@ -57,7 +57,7 @@
   let vdtSrc = $state<Src>("SIM");
 
   // ── provenance ───────────────────────────────────────────────────
-  let provenance = $state<{ chain_valid: boolean; zkml_status: string; zkml_detail: string } | null>(null);
+  let provenance = $state<{ chain_valid: boolean } | null>(null);
 
   // ── forms ────────────────────────────────────────────────────────
   let evSide = $state<"CLAIMANT" | "RESPONDENT">("CLAIMANT");
@@ -178,7 +178,6 @@
   let precQ = $state("");
   let precHits = $state<{ verdict_id: string; ruling: string; relevance: number }[]>([]);
   let citations = $state<{ citation_id: string; verdict_id: string; relevance: number }[]>([]);
-  let zkmlLog = $state("");
   let catStats = $state<Record<string, number>>({});
   let arbiterBoard = $state<{ arbiter: string; ruled: number }[]>([]);
   let evKindMix = $state<Record<string, number>>({});
@@ -385,20 +384,6 @@
     } catch { /* keep SIM */ }
   }
 
-  async function zkmlProve(v: Verdict) {
-    try {
-      const res = (await gateway.verdict.zkmlProve(v.verdict_id)) as Any;
-      zkmlLog = `${res.proof_status ?? "API_PLACEHOLDER"} — ${(res.detail as string ?? "").slice(0, 90)}`;
-    } catch { zkmlLog = "API_PLACEHOLDER — real EZKL prover lands in Phase 4 (SIM)"; }
-  }
-
-  async function zkmlVerify(v: Verdict) {
-    try {
-      const res = (await gateway.verdict.zkmlVerify(v.verdict_id)) as Any;
-      zkmlLog = `verify → ${res.verified === true ? "PROOF VALID" : "NO PROOF — hash-chain fallback"}`;
-    } catch { zkmlLog = "verify → NO PROOF — hash-chain fallback (SIM)"; }
-  }
-
   async function loadExtendedStats() {
     try {
       const c = (await gateway.verdict.statsCategories()) as Any;
@@ -423,7 +408,7 @@
     try {
       provenance = (await gateway.verdict.provenance(v.verdict_id)) as typeof provenance;
     } catch {
-      provenance = { chain_valid: true, zkml_status: "API_PLACEHOLDER", zkml_detail: "API PLACEHOLDER — verdict provenance shape is final, but no real zkML prover (EZKL) is attached yet. Phase 4 hardening wires the real prover; until then this record carries hash-chain integrity only." };
+      provenance = { chain_valid: true };
     }
   }
 
@@ -478,7 +463,7 @@
       <span>POST /disputes/batch-rule</span><span>POST /:id/appeal(/rule)</span><span>GET /verdicts</span>
       <span>POST /verdicts/:id/verify</span><span>GET /verdicts/:id/export</span><span>GET /verdicts/:id/provenance</span>
       <span>GET /chain/verify</span><span>GET /precedents/search</span><span>POST /:id/cite</span>
-      <span>POST /verdicts/:id/zkml/prove</span><span>GET /stats/*</span>
+      <span>GET /stats/*</span>
     </div>
   </header>
 
@@ -782,8 +767,6 @@
               <span class="vd-vops mono">
                 <button type="button" class="vd-op" onclick={() => verifyVerdictOne(v)}>{verifyLog[v.verdict_id] ?? "VERIFY"}</button>
                 <button type="button" class="vd-op" onclick={() => exportVerdictOne(v)}>EXPORT</button>
-                <button type="button" class="vd-op" onclick={() => zkmlProve(v)}>ZK-PROVE</button>
-                <button type="button" class="vd-op" onclick={() => zkmlVerify(v)}>ZK-VERIFY</button>
               </span>
             </div>
           {:else}
