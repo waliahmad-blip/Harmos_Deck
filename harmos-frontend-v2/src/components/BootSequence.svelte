@@ -388,4 +388,46 @@
 
   /* RESPONSIVE */
   @media (max-width: 1100px) { .boot-grid { grid-template-columns: 1fr; } .boot-left,.boot-right { display: none; } .center-panel { height: 100vh; } }
+
+  /* reduced-motion: every animated selector, enumerated from source */
+  @media (prefers-reduced-motion: reduce) {
+    .bt-move { animation: none; }
+    .scan-line { animation: none; }
+    .mseq-row { animation: none; }
+    .mseq-row.wait .mseq-chip { animation: none; }
+    .mseq-val { animation: none; }
+    .mseq-spark polyline { animation: none; }
+    .mseq-row.live .mseq-val { animation: none; }
+    .pulse-cell.wait { animation: none; }
+    .pulse-cell.sweep .pc-ring { animation: none; }
+    .lg-base { animation: none; }
+    .alt-rays .ray { animation: none; }
+    .alt-rays .halo-ring { animation: none; }
+    .alt-rays .orbit { animation: none; }
+    .alt-rays .core { animation: none; }
+    .g-c { animation: none; }
+    .g-v { animation: none; }
+    .g-a { animation: none; }
+    .sa { animation: none; }
+    .sb { animation: none; }
+    .tee-ring.phase { animation: none; }
+    .tee-core.phase { animation: none; }
+    .mp-item.lit { animation: none; }
+  }
+
+  /* keyboard focus — the boot stage and its nav are real controls */
+  .center-stage:focus-visible,
+  .b-arrow:focus-visible,
+  .b-dot:focus-visible,
+  .b-replay:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .b-arrow:active:not(:disabled),
+  .b-replay:active { transform: translateY(1px); }
+  .b-arrow:disabled { opacity: 0.32; cursor: default; }
+  @media (prefers-reduced-motion: reduce) {
+    .b-arrow:active:not(:disabled), .b-replay:active { transform: none; }
+  }
 </style>

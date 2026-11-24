@@ -1282,4 +1282,30 @@
     padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
     color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
     background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
+
+  /* reduced-motion: every animated selector, enumerated from source */
+  @media (prefers-reduced-motion: reduce) {
+    .module-page.ready .m-title { animation: none; }
+    .module-page.ready .m-metric { animation: none; }
+    .live-dot { animation: none; }
+    .module-page.ready .ora-panel { animation: none; }
+    .tier-edge { animation: none; }
+    .rsim-btn.running { animation: none; }
+    .rsim-hop { animation: none; }
+    .reason-btn.running { animation: none; }
+    .reason-step { animation: none; }
+    .reason-final { animation: none; }
+    .pcb-trace.onpath { animation: none; }
+    .drift-btn.running { animation: none; }
+    .drift-flag { animation: none; }
+    .sr-row { animation: none; }
+    .egress-btn.running { animation: none; }
+    .egress-check { animation: none; }
+    .heur-row.yellow .heur-dot { animation: none; }
+    .heur-row.red .heur-dot { animation: none; }
+    .subsys-cell.degraded .ss-dot { animation: none; }
+    .subsys-cell.down .ss-dot { animation: none; }
+    .oh-dot { animation: none; }
+    .m-loading { animation: none; }
+  }
 </style>
