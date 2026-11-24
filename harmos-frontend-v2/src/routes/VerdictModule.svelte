@@ -58,6 +58,7 @@
 
   // ── provenance ───────────────────────────────────────────────────
   let provenance = $state<{ chain_valid: boolean } | null>(null);
+  let provUnavailable = $state(false);
 
   // ── forms ────────────────────────────────────────────────────────
   let evSide = $state<"CLAIMANT" | "RESPONDENT">("CLAIMANT");
@@ -406,9 +407,11 @@
 
   async function showProvenance(v: Verdict) {
     try {
+      provUnavailable = false;
       provenance = (await gateway.verdict.provenance(v.verdict_id)) as typeof provenance;
     } catch {
-      provenance = { chain_valid: true };
+      provenance = null;
+      provUnavailable = true;
     }
   }
 
@@ -453,9 +456,7 @@
     <p class="m-desc mono">
       The dispute adjudication plane of the agent economy. Escrow disagreements, SLA breaches and
       slashing appeals land here; evidence is hashed and weighted, rulings are deterministic, and
-      every verdict joins a tamper-evident hash chain. zkML provenance shape is live — the real
-      prover arrives in Phase 4 and the page says so, honestly.
-    </p>
+      every verdict joins a tamper-evident hash chain. provenance carries hash-chain integrity only, recomputed on demand</p>
     <div class="m-endpoints mono">
       <span>POST /disputes</span><span>GET /disputes/search</span><span>PATCH /disputes/:id</span>
       <span>POST /:id/assign</span><span>GET /:id/timeline</span><span>POST /:id/evidence(/batch)</span>
@@ -853,7 +854,16 @@
         <div class="bt-head mono"><span class="m-section-title">PROVENANCE</span></div>
         {#if provenance}
           <div class="vd-prov mono">
-            <div class="vd-prov-row"><span>CHAIN INTEGRITY</span><span style="color: {provenance.chain_valid ? G : '#ef4444'}">{provenance.chain_valid ? "VALID ✓" : "BROKEN ✗"}</span></div>
+            <div class="vd-prov-row vd-prov-live" class:ok={provenance.chain_valid} class:bad={!provenance.chain_valid}>
+              <span class="vd-prov-k"><i class="vd-prov-dot" aria-hidden="true"></i>CHAIN INTEGRITY</span>
+              <span class="vd-prov-v">{provenance.chain_valid ? "VALID ✓" : "BROKEN ✗"}</span>
+            </div>
+            <p class="vd-prov-note">Hash-chain integrity only · no zero-knowledge claim on this record.</p>
+          </div>
+        {:else if provUnavailable}
+          <div class="vd-prov-fail mono" role="status">
+            <span class="vd-prov-fail-k">PROVENANCE UNAVAILABLE</span>
+            <span class="vd-prov-fail-s">the gateway did not answer — no integrity claim is made</span>
           </div>
         {:else}
           <p class="vd-empty mono">Select a verdict from the chain to inspect its provenance record.</p>
@@ -1054,4 +1064,52 @@
     color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
     background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
   .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+
+  /* ── provenance + ops micro-detail ──────────────────────────────────── */
+  .vd-prov-row.vd-prov-live {
+    align-items: center; padding: 7px 10px; border-radius: 5px;
+    border: 1px solid rgba(122,160,210,0.14); background: rgba(8,12,18,0.5);
+    transition: border-color 0.25s ease, background 0.25s ease;
+  }
+  .vd-prov-row.vd-prov-live:hover { border-color: rgba(122,160,210,0.3); background: rgba(10,16,24,0.66); }
+  .vd-prov-row.vd-prov-live.ok  { border-color: rgba(16,185,129,0.28); }
+  .vd-prov-row.vd-prov-live.bad { border-color: rgba(239,68,68,0.34); }
+  .vd-prov-k { display: inline-flex; align-items: center; gap: 7px; }
+  .vd-prov-dot {
+    width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 7px currentColor; animation: vd-prov-breathe 2.4s ease-in-out infinite;
+  }
+  .vd-prov-live.ok  .vd-prov-dot { color: #10b981; }
+  .vd-prov-live.bad .vd-prov-dot { color: #ef4444; animation-duration: 1s; }
+  .vd-prov-v { font-size: 8.5px; letter-spacing: 0.12em; }
+  .vd-prov-live.ok  .vd-prov-v { color: #10b981; }
+  .vd-prov-live.bad .vd-prov-v { color: #ef4444; }
+  .vd-prov-note { margin: 0; font-size: 7.5px; letter-spacing: 0.08em; line-height: 1.6; color: rgba(122,160,210,0.4); }
+  .vd-prov-fail {
+    display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 5px;
+    border: 1px solid rgba(245,158,11,0.32); background: rgba(245,158,11,0.06);
+  }
+  .vd-prov-fail-k { font-size: 8px; letter-spacing: 0.14em; color: #fbbf24; }
+  .vd-prov-fail-s { font-size: 7.5px; letter-spacing: 0.06em; line-height: 1.55; color: rgba(251,191,36,0.62); }
+  .vd-empty { padding: 10px 11px; border-left: 1px solid rgba(122,160,210,0.18); }
+  .vd-op {
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .vd-op:hover { background: rgba(251,113,133,0.06); }
+  .vd-op:active { transform: translateY(1px); }
+  .vd-op:focus-visible {
+    outline: none; border-color: rgba(251,113,133,0.7); color: #fb7185;
+    box-shadow: 0 0 0 2px rgba(251,113,133,0.22);
+  }
+  .vd-op-danger:focus-visible { border-color: rgba(239,68,68,0.75); box-shadow: 0 0 0 2px rgba(239,68,68,0.24); }
+  @keyframes vd-prov-breathe { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+  @media (max-width: 760px) {
+    .vd-prov-row.vd-prov-live { padding: 6px 8px; }
+    .vd-prov-note, .vd-prov-fail-s { font-size: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vd-prov-dot { animation: none; opacity: 0.9; }
+    .vd-op, .vd-prov-row.vd-prov-live { transition: none; }
+    .vd-op:active { transform: none; }
+  }
 </style>
