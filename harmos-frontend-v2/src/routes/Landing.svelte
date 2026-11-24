@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MerkleAscent from "../components/MerkleAscent.svelte";
     // LANDING — THE THRESHOLD. Architectural Quantum Astrolabe & Projection
   // Monolith: four public portals orbit a calibrated post-quantum ledger ring
   // with live photon tethers feeding the gimbaled Q-Deck sovereign core.
@@ -543,6 +544,7 @@
 
 <!-- Harmos PROVENANCE LATTICE HOLOGRAM -->
 <div class="lattice-container">
+  <MerkleAscent />
   <div class="lattice-hud">
     <span class="hud-dot"></span>
     <span class="hud-text">SOVEREIGN RECEIPT TOPOLOGY · LIVE</span>
