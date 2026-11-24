@@ -308,11 +308,11 @@
      SovereignChamber.svelte itself is never edited — tilt, lasers,
      constellation and every other animation stay byte-identical. */
   .center > :global(.chamber-root) { height: auto; }
-  /* The ops table is the center column's flex terminus: it absorbs
-     whatever slack the rail-driven row height leaves so all three
-     columns terminate on one line. Inside the panel the slack lands on
-     the honest quiet-lane strip, never on invented rows. */
-  .center > :global(.ops) { flex: 1 0 auto; }
+  /* The ops panel hugs its own content (no unbounded stretch). The left
+     and right rails still run the full grid height and terminate flush;
+     the center column ends at its content, leaving open background below
+     rather than a tall empty bordered void. */
+  .center > :global(.ops) { flex: 0 0 auto; }
 
   /* ── Footer with the fast-lane hint ────────────────────────────────── */
 
