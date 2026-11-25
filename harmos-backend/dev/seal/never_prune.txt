@@ -1,0 +1,3 @@
+# Authoritative config: never pruned, even though unsealed.
+bazar_realms
+bazar_signers

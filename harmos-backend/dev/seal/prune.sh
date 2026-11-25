@@ -17,6 +17,11 @@ if ! grep -qx "$TABLE" <(sed 's/#.*//; s/[[:space:]]//g' dev/seal/excluded_table
   exit 1
 fi
 
+if grep -qx "$TABLE" <(sed 's/#.*//; s/[[:space:]]//g' dev/seal/never_prune.txt); then
+  echo "refused: $TABLE is authoritative config — never pruned" >&2
+  exit 1
+fi
+
 DB=""; APPLY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in

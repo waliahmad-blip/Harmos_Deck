@@ -14,6 +14,8 @@ the two lists cannot drift into a wrong delete.
 | Table | Keep | Rationale |
 |---|---|---|
 | `identity_login_attempts` | sealed — never pruned | brute-force evidence |
+| `bazar_realms` | never pruned | authoritative config, not telemetry |
+| `bazar_signers` | never pruned | delegation history |
 | `identity_audit_events` | sealed — never pruned | audit mirror |
 | `waitlist_entries` | 400 days | conversion analysis |
 | `rate_limit_counters` | 30 days | sliding window only |
