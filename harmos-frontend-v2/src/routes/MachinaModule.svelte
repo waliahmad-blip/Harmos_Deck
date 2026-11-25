@@ -41,7 +41,21 @@
   }
 
   // ── 22 · network stats strip ───────────────────────────────────
-  let net = $state<{ agents: number | null; channels: number | null; volume: string | null; sla: number | null }>({ agents: null, channels: null, volume: null, sla: null });
+  let net = $state<{
+    registered_passports: number | null; active_enclave_agents: number | null;
+    open_state_channels: number | null; total_state_channel_escrow_usd: number | null;
+    active_sla_agreements: number | null; orderbook_open_orders: number | null;
+    cumulative_trades_executed: number | null; cumulative_trade_volume_usd: number | null;
+    issued_trust_certificates: number | null;
+  }>({
+    registered_passports: null, active_enclave_agents: null, open_state_channels: null,
+    total_state_channel_escrow_usd: null, active_sla_agreements: null, orderbook_open_orders: null,
+    cumulative_trades_executed: null, cumulative_trade_volume_usd: null, issued_trust_certificates: null,
+  });
+  function nInt(v: number | null): string { return v === null ? "NOT REPORTED" : v.toLocaleString(); }
+  function nUsd(v: number | null): string {
+    return v === null ? "NOT REPORTED" : v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
   let netFault = $state("");
   let netSrc = $state<Src>("SIM");
 
@@ -365,10 +379,16 @@
   {#if !(auth.required || !api.hasToken())}
 
   <section class="mach-strip" aria-label="network stats">
-    <div class="m-metric"><span class="mm-label mono">TOTAL AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.agents === null} style="color:{A}">{net.agents === null ? "NOT REPORTED" : net.agents.toLocaleString()}</span><span class="mm-sub mono">with passports</span></div>
-    <div class="m-metric"><span class="mm-label mono">CHANNELS OPEN <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.channels === null} style="color:{G}">{net.channels === null ? "NOT REPORTED" : net.channels}</span><span class="mm-sub mono">off-chain lanes</span></div>
-    <div class="m-metric"><span class="mm-label mono">TRADE VOLUME <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.volume === null} style="color:#00e5ff">{net.volume === null ? "NOT REPORTED" : net.volume}</span><span class="mm-sub mono">HRC this epoch</span></div>
-    <div class="m-metric"><span class="mm-label mono">SLA COVERAGE <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.sla === null} style="color:#a855f7">{net.sla === null ? "NOT REPORTED" : net.sla + "%"}</span><span class="mm-sub mono">under contract</span></div>
+    <div class="m-metric"><span class="mm-label mono">ENCLAVE AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.active_enclave_agents === null} style="color:{A}">{nInt(net.active_enclave_agents)}</span><span class="mm-sub mono">{net.registered_passports === null ? "passports not reported" : nInt(net.registered_passports) + " passports registered"}</span></div>
+    <div class="m-metric"><span class="mm-label mono">CHANNELS OPEN <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.open_state_channels === null} style="color:{G}">{nInt(net.open_state_channels)}</span><span class="mm-sub mono">off-chain lanes</span></div>
+    <div class="m-metric"><span class="mm-label mono">TRADE VOLUME <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.cumulative_trade_volume_usd === null} style="color:#00e5ff">{nUsd(net.cumulative_trade_volume_usd)}</span><span class="mm-sub mono">USD cumulative</span></div>
+    <div class="m-metric"><span class="mm-label mono">SLA AGREEMENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.active_sla_agreements === null} style="color:#a855f7">{nInt(net.active_sla_agreements)}</span><span class="mm-sub mono">under contract</span></div>
+    <div class="mm-detail">
+      <span class="mm-dcell mono">CHANNEL ESCROW <b>{nUsd(net.total_state_channel_escrow_usd)}{net.total_state_channel_escrow_usd === null ? "" : " USD"}</b></span>
+      <span class="mm-dcell mono">OPEN ORDERS <b>{nInt(net.orderbook_open_orders)}</b></span>
+      <span class="mm-dcell mono">TRADES EXECUTED <b>{nInt(net.cumulative_trades_executed)}</b></span>
+      <span class="mm-dcell mono">TRUST CERTIFICATES <b>{nInt(net.issued_trust_certificates)}</b></span>
+    </div>
     {#if netFault}<div class="mm-fault mono" role="status">{netFault}</div>{/if}
   </section>
 
@@ -1056,4 +1076,10 @@
   .mm-value.unreported { font-size: 11px; letter-spacing: .12em; color: rgba(251,191,36,.88); }
   .mm-fault { margin-top: 8px; padding: 8px 11px; border-radius: 7px; border: 1px solid rgba(251,191,36,.32); border-left: 2px solid #fbbf24; background: rgba(251,191,36,.07); font-size: 9.5px; letter-spacing: .06em; color: rgba(253,230,138,.92); animation: brIn .2s ease both; }
   @media (prefers-reduced-motion: reduce) { .mm-fault { animation: none; } }
+
+  .mm-detail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 9px; padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(122,160,210,.16); border-left: 2px solid rgba(0,229,255,.5); background: linear-gradient(150deg, rgba(0,229,255,.05), rgba(6,9,14,.6)); }
+  .mm-dcell { font-size: 7.5px; letter-spacing: .14em; color: rgba(122,160,210,.7); transition: color .16s ease; }
+  .mm-dcell:hover { color: rgba(168,200,240,.95); }
+  .mm-dcell b { margin-left: 6px; font-size: 10.5px; letter-spacing: .03em; color: rgba(226,238,250,.94); font-variant-numeric: tabular-nums; }
+  @media (max-width: 640px) { .mm-detail { gap: 5px 12px; } .mm-dcell { font-size: 7px; } }
 </style>
