@@ -13,6 +13,13 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent.parent
 
+# .env is a file, not an environment. Modules that read os.getenv directly
+# (the seal writer, the verify plane) would otherwise never see it.
+# override=False keeps real environment variables authoritative.
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -177,10 +184,16 @@ class Settings(BaseSettings):
     # Bridge for the seal writer, which reads the environment
     # directly. Empty means every sealed write fails closed.
     HARMOS_BAZAR_SIGNER_SEED: str = ""
+    # Synod pipeline signs at import; without this the app cannot boot.
+    HARMOS_PQC_PRIVATE_KEY: str = ""
 
 
 settings = Settings()
 
 if settings.HARMOS_BAZAR_SIGNER_SEED:
+    pass
     os.environ.setdefault("HARMOS_BAZAR_SIGNER_SEED",
                           settings.HARMOS_BAZAR_SIGNER_SEED)
+if settings.HARMOS_PQC_PRIVATE_KEY:
+    os.environ.setdefault("HARMOS_PQC_PRIVATE_KEY",
+                          settings.HARMOS_PQC_PRIVATE_KEY)

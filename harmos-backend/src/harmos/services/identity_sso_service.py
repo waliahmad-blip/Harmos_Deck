@@ -169,6 +169,7 @@ async def finish_registration(db: AsyncSession, *, challenge_id: str,
         public_key=verification.credential_public_key.hex() if hasattr(
             verification.credential_public_key, "hex") else str(verification.credential_public_key),
         sign_count=verification.sign_count,
+        evidence_class="PROTOCOL_MANDATED",
         aaguid=str(verification.aaguid))
     db.add(row)
     await db.flush()
@@ -240,7 +241,7 @@ async def mint_capability(db: AsyncSession, *, realm_id: str, purpose: str,
     cap = IdentityCapabilityModel(
         capability_id=_new_id("CAP"), realm_id=realm_id, purpose=purpose,
         nonce=secrets.token_hex(16), issued_by=issued_by,
-        expires_at=utc_now() + ttl_seconds)
+        expires_at=utc_now() + ttl_seconds, evidence_class="SOVEREIGN_PQ")
     body = _capability_body(cap, signer.fingerprint)
     signature = signer.sign(canonical_bytes(body), context=BAZAR_DELEGATION_CONTEXT)
     cap.envelope_json = json.dumps({"body": body, "signature": signature},

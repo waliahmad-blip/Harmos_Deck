@@ -29,6 +29,10 @@ __all__ = [
 #: mint further capabilities inside a realm.
 CAPABILITY_PURPOSES = ("ADMIT", "RECOVER", "INVITE")
 
+#: What the evidence behind a record actually is. A classical protocol
+#: assertion must never be read as sovereign PQ, so the class is a column.
+EVIDENCE_CLASSES = ("PROTOCOL_MANDATED", "SOVEREIGN_PQ")
+
 
 class IdentityPrincipalModel(Base, SealedEntityMixin):
     """A human. Phone and email are optional attributes, never the identity."""
@@ -73,6 +77,8 @@ class IdentityCredentialModel(Base, SealedEntityMixin):
     last_used_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     revoked_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     is_revoked: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    evidence_class: Mapped[str] = mapped_column(
+        String(24), default="PROTOCOL_MANDATED", index=True)
 
     def seal_object_id(self) -> str:
         return self.credential_id
@@ -105,6 +111,8 @@ class IdentityCapabilityModel(Base, SealedEntityMixin):
     expires_at: Mapped[float] = mapped_column(Float)
     consumed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True, index=True)
     consumed_by: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    evidence_class: Mapped[str] = mapped_column(
+        String(24), default="SOVEREIGN_PQ", index=True)
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
 
     __table_args__ = (

@@ -188,3 +188,19 @@ async def test_capability_stream_is_written(db):
         SealStreamModel.object_type == "identity_capability"))).scalars().all()
     assert len(streams) == 1
     assert minted["capability_id"] in streams[0].object_id
+
+
+@pytest.mark.asyncio
+async def test_capability_is_labelled_sovereign(db):
+    minted = await sso.mint_capability(db, realm_id=REALM, purpose="ADMIT")
+    await db.commit()
+    row = await db.get(IdentityCapabilityModel, minted["capability_id"])
+    assert row.evidence_class == "SOVEREIGN_PQ"
+
+
+@pytest.mark.asyncio
+async def test_credential_defaults_to_protocol_mandated(db):
+    row = IdentityCredentialModel(credential_id="c1", principal_id="p", public_key="k")
+    db.add(row)
+    await db.flush()
+    assert row.evidence_class == "PROTOCOL_MANDATED"

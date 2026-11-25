@@ -25,8 +25,11 @@ from harmos.lib.seal import ActorContext, SealWriter
 from harmos.lib.seal.envelope import PLANES
 from harmos.lib.seal.models import PlaneCutoverModel, SealStreamModel
 from harmos.lib.seal.mixin import sealed_classes
-from harmos.lib.revocation import RevocationList
-from harmos.lib.revocation_store import STORE
+from harmos.lib.revocation_store import (
+    REVOCATION_GENESIS_ENV,
+    STORE,
+    load_bundle_file,
+)
 from harmos.models.bazar import utc_now
 from harmos.services.bazar_deals import ChainWriter
 
@@ -63,7 +66,7 @@ async def run(plane: str, url: str) -> int:
             if entity is None:
                 print(f"plane {plane!r} has no row to carry the cutover event", file=sys.stderr)
                 return 4
-            await SealWriter(db).append(
+            event = await SealWriter(db).append(
                 entity, event_type="PLANE_CUTOVER", actor=ACTOR,
                 payload={"plane": plane, "cutover_at": at,
                          "legacy_max_ids_by_table": bounds})
@@ -71,11 +74,12 @@ async def run(plane: str, url: str) -> int:
             if row is None:
                 db.add(PlaneCutoverModel(plane=plane, cutover_at=at,
                                          legacy_bounds_json=json.dumps(bounds, sort_keys=True),
-                                         sealed_enabled=True))
+                                         sealed_enabled=True, seal_event_id=event.event_id))
             else:
                 row.cutover_at = at
                 row.legacy_bounds_json = json.dumps(bounds, sort_keys=True)
                 row.sealed_enabled = True
+                row.seal_event_id = event.event_id
             await db.commit()
             streams = (await db.execute(select(SealStreamModel).where(
                 SealStreamModel.plane == plane))).scalars().all()
@@ -95,11 +99,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if a.seed:
         os.environ[ChainWriter.SIGNER_SEED_ENV] = a.seed
     if a.revocation:
-        doc = json.loads(Path(a.revocation).read_text(encoding="utf-8"))
-        lst = RevocationList.from_dict(
-            doc["list"], trusted_genesis_public_key_hex=doc["genesis_public_key_hex"])
+        root = os.environ[REVOCATION_GENESIS_ENV]
+        lists = load_bundle_file(a.revocation, genesis_public_key_hex=root)
         STORE.reset_for_tests()
-        STORE.install({"bazar": lst}, genesis_public_key_hex=doc["genesis_public_key_hex"])
+        STORE.install(lists, genesis_public_key_hex=root, bundle_path=a.revocation)
     return asyncio.run(run(a.plane, _url(a.db)))
 
 

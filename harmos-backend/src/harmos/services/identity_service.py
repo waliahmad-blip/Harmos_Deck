@@ -510,7 +510,12 @@ class IdentityStore:
                 async with AsyncSessionLocal() as db:
                     row = await db.get(IdentityApiKeyModel, meta.key_hash)
                     if row is not None:
+                        before = row.seal_state_snapshot()
                         row.last_used_at = meta.last_used_at
+                        await db.flush()
+                        await SealWriter(db).append(
+                            row, event_type="API_KEY_TOUCHED", actor=_SEAL_ACTOR,
+                            payload={"key_id": row.key_id}, old_state=before)
                         await db.commit()
             except Exception as exc:
                 logger.error("[IDENTITY] api-key last_used touch failed: %s", exc)

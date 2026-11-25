@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Verify a full database dump. This is the L2 gate.
 
-Wraps harmos.cli.verify with --all --require-live-row, so a dump that is not
+Wraps harmos.cli.verify, defaulting to --all --require-live-row, so a dump that is not
 SQLite, an empty dump, a stream with no live row, or any TAMPERED stream is a
 non-zero exit. Importing harmos.models registers every sealed model, without
 which no live row can be resolved and every stream would read as a gap.
@@ -36,12 +36,24 @@ def check_dump(path: Path) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="verify_full_dump.py", description=__doc__)
     parser.add_argument("dump", metavar="SQLITE_FILE")
+    parser.add_argument("--plane", action="append", metavar="PLANE",
+                        help="restrict to a plane; repeatable (default: every plane)")
+    parser.add_argument("--strict", action="store_true",
+                        help="treat LEGACY_UNSEALED as a failure")
     args = parser.parse_args(argv)
     path = Path(args.dump).resolve()
     code = check_dump(path)
     if code:
         return code
-    return cli_main(["--all", "--require-live-row", "--db", str(path)])
+    argv_cli = ["--require-live-row", "--db", str(path)]
+    if args.plane:
+        for name in args.plane:
+            argv_cli += ["--plane", name]
+    else:
+        argv_cli.append("--all")
+    if args.strict:
+        argv_cli.append("--strict")
+    return cli_main(argv_cli)
 
 
 if __name__ == "__main__":

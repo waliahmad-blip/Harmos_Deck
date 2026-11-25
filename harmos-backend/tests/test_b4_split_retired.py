@@ -20,7 +20,7 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
 # The current alembic head. MOVE THIS whenever a migration is added —
 # the test asserts exactly one head and that it equals this.
-_HEAD = "7d2e9b4c8f61"
+_HEAD = "b41d7c2e5a93"
 _RETIRE_REVISION = 15
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (

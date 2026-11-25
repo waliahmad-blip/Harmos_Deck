@@ -1843,7 +1843,7 @@ def test_no_module_builds_an_engine_outside_database() -> None:
 
 # Move this whenever a migration is added; the test asserts the fresh
 # chain stamps exactly this head.
-_MIGRATION_HEAD = "7d2e9b4c8f61"
+_MIGRATION_HEAD = "b41d7c2e5a93"
 
 
 def test_fresh_migration_chain_builds_and_stamps_head(migrated_database: Path) -> None:
