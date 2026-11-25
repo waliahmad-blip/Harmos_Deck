@@ -454,9 +454,8 @@
     <span class="m-badge mono" style="border-color: {A}44; color: {A}; background: {A}0d">MLTA LAYER 4 · ADJUDICATION</span>
     <h1 class="m-title">VERDICT</h1>
     <p class="m-desc mono">
-      The dispute adjudication plane of the agent economy. Escrow disagreements, SLA breaches and
-      slashing appeals land here; evidence is hashed and weighted, rulings are deterministic, and
-      every verdict joins a tamper-evident hash chain. provenance carries hash-chain integrity only, recomputed on demand</p>
+      Resolve disputed transactions with cryptographically verified evidence. Escrow disagreements, service-level breaches and slashing appeals land here; evidence is hashed and weighted, rulings are deterministic, and every verdict joins a tamper-evident hash chain.
+    </p>
     <div class="m-endpoints mono">
       <span>POST /disputes</span><span>GET /disputes/search</span><span>PATCH /disputes/:id</span>
       <span>POST /:id/assign</span><span>GET /:id/timeline</span><span>POST /:id/evidence(/batch)</span>

@@ -23,7 +23,7 @@
   <div class="wl-card">
     <span class="wl-k mono">EARLY ACCESS</span>
     <h1 class="wl-title font-display">JOIN THE WAITLIST</h1>
-    <p class="wl-sub">Reserve your place in the sovereign receipt economy. One clearance ticket per email.</p>
+    <p class="wl-sub">Request institutional onboarding and verified operator access. One clearance ticket per email.</p>
     {#if ticket}
       <div class="wl-ticket">
         <span class="wl-badge mono">ENQUEUED</span>

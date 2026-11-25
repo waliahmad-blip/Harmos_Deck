@@ -294,7 +294,7 @@
       {#if uploading}<p class="bz-dim" style="font-size:11px">UPLOADING THE BYTES…</p>{/if}
       {#if photoKey}
         <div class="bz-ok">PHOTO SEALED TO KEY <span class="bz-hash">{photoKey}</span></div>
-        <div class="sl-photohash">SHA-512 <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span> <button type="button" class="tr-copy" onclick={() => copy(photoHash)} aria-label="Copy photo hash">{copied === (photoHash) ? "COPIED" : "COPY"}</button>
+        <div class="sl-photohash">File Fingerprint (SHA-512): <span class="bz-hash" title={photoHash}>{photoHash.slice(0, 12)}…</span> <button type="button" class="tr-copy" onclick={() => copy(photoHash)} aria-label="Copy photo hash">{copied === (photoHash) ? "COPIED" : "COPY"}</button>
           — this exact hash is what the manifest seals</div>
       {/if}
     </div>

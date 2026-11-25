@@ -114,7 +114,7 @@
     </div>
   {:else}
     <p class="np-hint">{hashing ? "THE PLATE IS DOWN — EMBOSSING…" : hint}</p>
-    <p class="np-sub">The SHA-512 hash is computed here, on your device — the file itself uploads next.</p>
+    <p class="np-sub">Your file's SHA-512 fingerprint is generated locally on your device before upload begins.</p>
   {/if}
   {#if err}<p class="np-err">{err}</p>{/if}
 </div>

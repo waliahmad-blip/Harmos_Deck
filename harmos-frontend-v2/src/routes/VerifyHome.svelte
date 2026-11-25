@@ -390,7 +390,7 @@
       <div class="vh-intro">
         <span class="vh-kicker mono">◈ SECRETLESS AUDIT CHAMBER</span>
         <h1 class="vh-title font-display">VERIFY A <span class="vh-title-grad">RECEIPT</span></h1>
-        <p class="vh-sub">Three checks, reported separately — never one green blob. A receipt that fails one shows exactly which.</p>
+        <p class="vh-sub">Upload or paste any Harmos receipt to verify its post-quantum signature locally. Three checks, reported separately, never one green blob.</p>
       </div>
 
       <div class="vh-card" role="group" aria-label="Receipt verification" onpointermove={trackPointer}>

@@ -23,5 +23,5 @@ test("DropZone computes SHA-512, never SHA-256", () => {
 
 test("SellListing labels the upload hash SHA-512", () => {
   const t = fs.readFileSync("src/routes/bazar/SellListing.svelte", "utf8");
-  assert.match(t, /SHA-512 <span class="bz-hash"/);
+  assert.match(t, /File Fingerprint \(SHA-512\): <span class="bz-hash"/);
 });

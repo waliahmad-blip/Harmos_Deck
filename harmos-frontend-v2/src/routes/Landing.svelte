@@ -417,7 +417,7 @@
       <div class="hero-block">
         <span class="kicker mono ghost" style="--gd:.05s">◈ CHOOSE YOUR THRESHOLD</span>
         <h1 class="title font-display ghost" style="--gd:.16s">FIVE SOVEREIGN <span class="title-accent">PORTALS</span></h1>
-        <p class="sub ghost" style="--gd:.28s">One post-quantum ledger beneath them all. Four open to anyone; the command deck answers only to a sovereign key.</p>
+        <p class="sub ghost" style="--gd:.28s">The court, notary, and escrow for the machine economy. One post-quantum ledger beneath every portal. Four are open to anyone; the command deck answers only to a verified key.</p>
       </div>
 
       <!-- Live Projection Monolith for the Active Portal -->
