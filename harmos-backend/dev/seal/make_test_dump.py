@@ -42,6 +42,7 @@ async def build(target: Path) -> int:
     signer = PQCSigner(seed)
     genesis = PQCSigner(secrets.token_hex(32))
     os.environ[ChainWriter.SIGNER_SEED_ENV] = seed
+    Path(str(target) + ".seed").write_text(seed, encoding="utf-8")
     now = utc_now()
     key_class = declared_key_class()
     lst = RevocationList.issue(
@@ -49,6 +50,9 @@ async def build(target: Path) -> int:
         issued_at=int(now), expires_at=int(now) + 3600, entries=[])
     STORE.reset_for_tests()
     STORE.install({"bazar": lst}, genesis_public_key_hex=genesis.public_key_hex)
+    Path(str(target) + ".revocation.json").write_text(
+        json.dumps({"genesis_public_key_hex": genesis.public_key_hex,
+                    "list": lst.to_dict()}, sort_keys=True), encoding="utf-8")
 
     eng = create_async_engine(f"sqlite+aiosqlite:///{target}")
     try:

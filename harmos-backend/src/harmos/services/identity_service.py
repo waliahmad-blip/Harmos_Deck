@@ -308,11 +308,23 @@ class IdentityStore:
             return
         try:
             async with AsyncSessionLocal() as db:
-                db.add(IdentityLoginAttemptModel(
+                attempt = IdentityLoginAttemptModel(
                     email=email, client_ip=client_ip, success=success, reason=reason,
-                ))
-                row = await db.get(IdentityUserModel, email)
+                )
+                db.add(attempt)
+                await db.flush()
+                writer = SealWriter(db)
+                await writer.append(
+                    attempt, event_type="LOGIN_ATTEMPT", actor=_SEAL_ACTOR,
+                    payload={"email": email, "reason": reason,
+                             "success": "true" if success else "false"},
+                )
+                await db.flush()
+                # get() keys on the primary key (tenant_id), not the email.
+                row = (await db.execute(select(IdentityUserModel).where(
+                    IdentityUserModel.email == email))).scalars().first()
                 if row is not None:
+                    before = row.seal_state_snapshot()
                     if success:
                         row.failed_login_attempts = 0
                         row.locked_until = None
@@ -320,6 +332,13 @@ class IdentityStore:
                         row.last_login_ip = client_ip
                     else:
                         row.failed_login_attempts = (row.failed_login_attempts or 0) + 1
+                    await writer.append(
+                        row, event_type="LOGIN_RECORDED", actor=_SEAL_ACTOR,
+                        payload={"email": email,
+                                 "success": "true" if success else "false"},
+                        old_state=before,
+                    )
+                    await db.flush()
                 await db.commit()
         except Exception as exc:
             logger.error("[IDENTITY] record_login_attempt(%s) failed: %s", email, exc)
@@ -407,8 +426,13 @@ class IdentityStore:
                 async with AsyncSessionLocal() as db:
                     row = await db.get(IdentitySessionModel, session_id)
                     if row is not None:
+                        before = row.seal_state_snapshot()
                         row.last_active_at = sess.last_active_at
-                        await db.commit()
+                        await SealWriter(db).append(
+                            row, event_type="SESSION_TOUCHED", actor=_SEAL_ACTOR,
+                            payload={"session_id": session_id}, old_state=before,
+                        )
+                    await db.commit()
             except Exception as exc:
                 logger.error("[IDENTITY] touch_session(%s) failed: %s", session_id, exc)
 
@@ -511,11 +535,19 @@ class IdentityStore:
             return False
         try:
             async with AsyncSessionLocal() as db:
-                db.add(IdentityAuditEventModel(
+                event = IdentityAuditEventModel(
                     event_id=event_id, event_type=event_type, tenant_id=tenant_id,
                     principal_id=principal_id, client_ip=client_ip, status=status,
                     details=dict(details or {}), prev_hash=prev_hash, entry_hash=entry_hash,
-                ))
+                )
+                db.add(event)
+                await db.flush()
+                await SealWriter(db).append(
+                    event, event_type="AUDIT_EVENT", actor=_SEAL_ACTOR,
+                    payload={"event_id": event_id, "event_type": event_type,
+                             "tenant_id": tenant_id},
+                )
+                await db.flush()
                 await db.commit()
             return True
         except Exception as exc:
@@ -570,15 +602,29 @@ class IdentityStore:
         if self._db_available and (purged["sessions"] or purged["api_keys"]):
             try:
                 async with AsyncSessionLocal() as db:
-                    await db.execute(
-                        delete(IdentitySessionModel).where(IdentitySessionModel.expires_at <= now)
-                    )
-                    await db.execute(
-                        delete(IdentityApiKeyModel).where(
+                    writer = SealWriter(db)
+                    sess_rows = list((await db.execute(
+                        select(IdentitySessionModel).where(
+                            IdentitySessionModel.expires_at <= now))).scalars())
+                    sess_before = [r.seal_state_snapshot() for r in sess_rows]
+                    await db.execute(delete(IdentitySessionModel).where(
+                        IdentitySessionModel.expires_at <= now))
+                    for target, before in zip(sess_rows, sess_before):
+                        await writer.append(
+                            target, event_type="SESSION_EXPIRED", actor=_SEAL_ACTOR,
+                            payload={"session_id": target.session_id}, old_state=before)
+                    key_rows = list((await db.execute(
+                        select(IdentityApiKeyModel).where(
                             IdentityApiKeyModel.expires_at <= now,
-                            IdentityApiKeyModel.is_active.is_(False),
-                        )
-                    )
+                            IdentityApiKeyModel.is_active.is_(False)))).scalars())
+                    key_before = [r.seal_state_snapshot() for r in key_rows]
+                    await db.execute(delete(IdentityApiKeyModel).where(
+                        IdentityApiKeyModel.expires_at <= now,
+                        IdentityApiKeyModel.is_active.is_(False)))
+                    for target, before in zip(key_rows, key_before):
+                        await writer.append(
+                            target, event_type="API_KEY_EXPIRED", actor=_SEAL_ACTOR,
+                            payload={"key_hash": target.key_hash}, old_state=before)
                     await db.commit()
             except Exception as exc:
                 logger.error("[IDENTITY] cleanup_expired failed: %s", exc)

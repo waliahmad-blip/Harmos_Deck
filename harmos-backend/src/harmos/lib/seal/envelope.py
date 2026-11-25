@@ -48,7 +48,7 @@ SEAL_STATE_SCHEMA_VERSION: Final[int] = STATE_SCHEMA_VERSION
 # own delegated key, or the writer fails closed.
 PLANES: Final[frozenset[str]] = frozenset({
     "bazar", "custody", "identity", "verdict", "agora", "conduit",
-    "sentinel", "ask", "oracle", "stamp", "proof",
+    "sentinel", "ask", "oracle", "stamp", "proof", "citadel",
 })
 
 # The transcript validates this vocabulary, so it is the deal chain's:

@@ -325,7 +325,7 @@ class IdentityApiKeyModel(Base, SealedEntityMixin):
 # SECTION 4: SECURITY AUDIT EVENTS (TAMPER-EVIDENT MIRROR)
 # ==============================================================================
 
-class IdentityAuditEventModel(Base):
+class IdentityAuditEventModel(Base, SealedEntityMixin):
     """Durable mirror of the in-memory security audit chain.
 
     The runtime audit logger keeps a hot in-memory hash chain for speed;
@@ -335,6 +335,8 @@ class IdentityAuditEventModel(Base):
     """
 
     __tablename__ = "identity_audit_events"
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_audit_event"
 
     event_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     event_type: Mapped[str] = mapped_column(String(128), index=True)
@@ -350,6 +352,15 @@ class IdentityAuditEventModel(Base):
     __table_args__ = (
         Index("ix_identity_audit_tenant_time", "tenant_id", "created_at"),
     )
+
+    def seal_object_id(self) -> str:
+        return self.event_id
+
+    def seal_realm_id(self) -> str:
+        return self.tenant_id
+
+    def seal_state_snapshot(self) -> Dict[str, Any]:
+        return super().seal_state_snapshot()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -376,7 +387,7 @@ class IdentityAuditEventModel(Base):
 # SECTION 5: LOGIN ATTEMPT TELEMETRY
 # ==============================================================================
 
-class IdentityLoginAttemptModel(Base):
+class IdentityLoginAttemptModel(Base, SealedEntityMixin):
     """Append-only timeline of authentication attempts.
 
     Feeds brute-force detection with durable evidence: a distributed
@@ -385,6 +396,8 @@ class IdentityLoginAttemptModel(Base):
     """
 
     __tablename__ = "identity_login_attempts"
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_login_attempt"
 
     attempt_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     email: Mapped[str] = mapped_column(String(256), index=True)
@@ -397,6 +410,15 @@ class IdentityLoginAttemptModel(Base):
         Index("ix_identity_login_attempts_email_time", "email", "created_at"),
         Index("ix_identity_login_attempts_ip_time", "client_ip", "created_at"),
     )
+
+    def seal_object_id(self) -> str:
+        return str(self.attempt_id)
+
+    def seal_realm_id(self) -> str:
+        return self.email
+
+    def seal_state_snapshot(self) -> Dict[str, Any]:
+        return super().seal_state_snapshot()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -416,6 +438,39 @@ class IdentityLoginAttemptModel(Base):
 
 
 # ==============================================================================
+# SECTION 5b: AUTH ASSERTIONS
+# ==============================================================================
+
+class IdentityAuthAssertionModel(Base, SealedEntityMixin):
+    """A recorded statement that an actor authenticated a request.
+
+    The digest is what binds a seal event's actor to real authentication
+    instead of a service-principal default (§7a).
+    """
+
+    __tablename__ = "identity_auth_assertions"
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_auth_assertion"
+
+    assertion_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(256), index=True)
+    assertion_digest: Mapped[str] = mapped_column(String(128), index=True)
+    source: Mapped[str] = mapped_column(String(64), default="")
+    issued_at: Mapped[float] = mapped_column(Float, default=utc_now)
+    expires_at: Mapped[float] = mapped_column(Float, default=0.0)
+    consumed: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+
+    def seal_object_id(self) -> str:
+        return self.assertion_id
+
+    def seal_realm_id(self) -> str:
+        return self.tenant_id
+
+    def seal_state_snapshot(self) -> Dict[str, Any]:
+        return super().seal_state_snapshot()
+
+
+# ==============================================================================
 # SECTION 6: REGISTRY
 # ==============================================================================
 
@@ -426,6 +481,7 @@ IDENTITY_MODELS: List[type] = [
     IdentityApiKeyModel,
     IdentityAuditEventModel,
     IdentityLoginAttemptModel,
+    IdentityAuthAssertionModel,
 ]
 
 #: Table names for audit/verification scripts.

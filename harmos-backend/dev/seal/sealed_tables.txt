@@ -3,3 +3,9 @@
 identity_users
 identity_sessions
 identity_api_keys
+identity_audit_events
+identity_login_attempts
+identity_auth_assertions
+identity_principals
+identity_credentials
+identity_capabilities

@@ -429,7 +429,7 @@ class OtpService:
             salt = secrets.token_hex(8)
             row = BazarOtpCodeModel(
                 phone_e164=phone,
-                code_sha256=sha512_hex(f"{code}|{salt}".encode("utf-8")),
+                code_sha512=sha512_hex(f"{code}|{salt}".encode("utf-8")),
                 salt=salt,
                 channel=channel,
                 expires_at=utc_now() + OTP_TTL_SECONDS,

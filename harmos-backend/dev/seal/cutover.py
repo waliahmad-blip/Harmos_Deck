@@ -1,0 +1,107 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+"""Cut a plane over to sealing.
+
+Records the current row counts as the legacy bound, appends a PLANE_CUTOVER
+event to the plane's stream, then flips plane_cutovers.sealed_enabled.
+
+    .venv/bin/python dev/seal/cutover.py identity --db /tmp/dump.db
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Sequence
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+import harmos.models  # noqa: F401
+from harmos.lib.seal import ActorContext, SealWriter
+from harmos.lib.seal.envelope import PLANES
+from harmos.lib.seal.models import PlaneCutoverModel, SealStreamModel
+from harmos.lib.seal.mixin import sealed_classes
+from harmos.lib.revocation import RevocationList
+from harmos.lib.revocation_store import STORE
+from harmos.models.bazar import utc_now
+from harmos.services.bazar_deals import ChainWriter
+
+ACTOR = ActorContext("system", "svc_cutover", "d" * 128)
+
+
+def _url(db: str) -> str:
+    return db if "://" in db else "sqlite+aiosqlite:///" + str(Path(db).resolve())
+
+
+async def run(plane: str, url: str) -> int:
+    if plane not in PLANES:
+        print(f"unknown plane {plane!r}", file=sys.stderr)
+        return 4
+    models = [m for m in sealed_classes() if m.__seal_plane__ == plane]
+    if not models:
+        print(f"plane {plane!r} has no sealed model", file=sys.stderr)
+        return 4
+
+    engine = create_async_engine(url)
+    try:
+        maker = async_sessionmaker(bind=engine, expire_on_commit=False)
+        async with maker() as db:
+            bounds = {}
+            for model in models:
+                bounds[model.__tablename__] = int((await db.execute(
+                    select(func.count()).select_from(model))).scalar() or 0)
+            at = utc_now()
+            entity = None
+            for model in sorted(models, key=lambda m: m.__tablename__):
+                entity = (await db.execute(select(model).limit(1))).scalars().first()
+                if entity is not None:
+                    break
+            if entity is None:
+                print(f"plane {plane!r} has no row to carry the cutover event", file=sys.stderr)
+                return 4
+            await SealWriter(db).append(
+                entity, event_type="PLANE_CUTOVER", actor=ACTOR,
+                payload={"plane": plane, "cutover_at": at,
+                         "legacy_max_ids_by_table": bounds})
+            row = await db.get(PlaneCutoverModel, plane)
+            if row is None:
+                db.add(PlaneCutoverModel(plane=plane, cutover_at=at,
+                                         legacy_bounds_json=json.dumps(bounds, sort_keys=True),
+                                         sealed_enabled=True))
+            else:
+                row.cutover_at = at
+                row.legacy_bounds_json = json.dumps(bounds, sort_keys=True)
+                row.sealed_enabled = True
+            await db.commit()
+            streams = (await db.execute(select(SealStreamModel).where(
+                SealStreamModel.plane == plane))).scalars().all()
+            print(f"cut over {plane}: bounds={bounds} streams={len(streams)}")
+        return 0
+    finally:
+        await engine.dispose()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="cutover.py", description=__doc__)
+    ap.add_argument("plane")
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--seed", help="signer seed; defaults to the environment")
+    ap.add_argument("--revocation", help="serialized revocation bundle sidecar")
+    a = ap.parse_args(argv)
+    if a.seed:
+        os.environ[ChainWriter.SIGNER_SEED_ENV] = a.seed
+    if a.revocation:
+        doc = json.loads(Path(a.revocation).read_text(encoding="utf-8"))
+        lst = RevocationList.from_dict(
+            doc["list"], trusted_genesis_public_key_hex=doc["genesis_public_key_hex"])
+        STORE.reset_for_tests()
+        STORE.install({"bazar": lst}, genesis_public_key_hex=doc["genesis_public_key_hex"])
+    return asyncio.run(run(a.plane, _url(a.db)))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

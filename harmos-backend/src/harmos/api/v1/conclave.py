@@ -599,6 +599,7 @@ async def get_receipt_merkle_proof(
     )
 
 
+@router.get("/conclave/receipts/{receipt_id}/export", response_model=ReceiptExportResponse)
 @router.get("/receipts/{receipt_id}/export", response_model=ReceiptExportResponse)
 async def export_receipt_certificate(
     receipt_id: str,
@@ -765,6 +766,7 @@ async def pending_escrow(
     return EscrowListResponse(count=len(escrows), pending_actions=escrows)
 
 
+@router.post("/conclave/escrow/{escrow_id}/resolve", response_model=ResolveEscrowResponse)
 @router.post("/escrow/{escrow_id}/resolve", response_model=ResolveEscrowResponse)
 async def resolve_escrow(
     escrow_id: str,
@@ -821,6 +823,7 @@ async def resolve_escrow(
     _in_memory_escrows[escrow_id] = synthetic_action
     return ResolveEscrowResponse(success=True, action=synthetic_action)
 
+@router.post("/conclave/escrow/{escrow_id}/delegate")
 @router.post("/escrow/{escrow_id}/delegate")
 async def delegate_escrow(
     escrow_id: str,
@@ -876,6 +879,7 @@ async def delegate_escrow(
     }
 
 
+@router.post("/conclave/escrow/{escrow_id}/cosign")
 @router.post("/escrow/{escrow_id}/cosign")
 async def cosign_escrow(
     escrow_id: str,

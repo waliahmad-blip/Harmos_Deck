@@ -68,7 +68,7 @@ async def _otp_row(db, phone=PHONE, code="123456", *, salt="s" * 16,
                    created_at=None):
     row = BazarOtpCodeModel(
         phone_e164=phone,
-        code_sha256=sha512_hex(f"{code}|{salt}".encode("utf-8")),
+        code_sha512=sha512_hex(f"{code}|{salt}".encode("utf-8")),
         salt=salt, channel="whatsapp",
         expires_at=utc_now() + expires_in, attempts=attempts,
         max_attempts=max_attempts, consumed_at=consumed, request_ip=ip)
@@ -208,9 +208,9 @@ class TestRequestOtp:
 
         row = (await db.execute(select(BazarOtpCodeModel))).scalars().one()
         assert row.phone_e164 == PHONE
-        assert row.code_sha256 != code
+        assert row.code_sha512 != code
         assert row.salt
-        assert row.code_sha256 == sha512_hex(f"{code}|{row.salt}".encode())
+        assert row.code_sha512 == sha512_hex(f"{code}|{row.salt}".encode())
         assert row.check(code) is True
         assert row.consumed_at is None
 

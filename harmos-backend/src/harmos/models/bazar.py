@@ -465,7 +465,7 @@ class BazarOtpCodeModel(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     phone_e164: Mapped[str] = mapped_column(String(24), index=True)
-    code_sha256: Mapped[str] = mapped_column(String(128))  # SHA-512(code|salt)
+    code_sha512: Mapped[str] = mapped_column(String(128))  # SHA-512(code|salt)
     salt: Mapped[str] = mapped_column(String(32))
 
     # ── Delivery channel bookkeeping ────────────────────────────────────
@@ -501,7 +501,7 @@ class BazarOtpCodeModel(Base):
     def check(self, candidate: str) -> bool:
         """Constant-shape verification: digest compare, never raw storage."""
         digest = sha512_hex(f"{candidate}|{self.salt}".encode("utf-8"))
-        return secrets.compare_digest(digest, self.code_sha256)
+        return secrets.compare_digest(digest, self.code_sha512)
 
     def to_dict(self) -> Dict[str, Any]:
         return {

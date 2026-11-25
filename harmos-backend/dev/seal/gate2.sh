@@ -8,9 +8,12 @@ echo "=== gate2: registry is exact ==="
 import harmos.models  # noqa: F401
 from harmos.lib.seal import SEALED_REGISTRY
 
-expected = {"identity_user", "identity_session", "identity_api_key"}
+expected = {"identity_user", "identity_session", "identity_api_key",
+            "identity_audit_event", "identity_login_attempt",
+            "identity_auth_assertion", "identity_principal",
+            "identity_credential", "identity_capability"}
 got = {m.__seal_object_type__ for m in SEALED_REGISTRY}
-assert len(SEALED_REGISTRY) == 3, f"registry holds {len(SEALED_REGISTRY)}, expected 3"
+assert len(SEALED_REGISTRY) == 9, f"registry holds {len(SEALED_REGISTRY)}, expected 9"
 assert got == expected, f"registry drift: {sorted(got ^ expected)}"
 print(f"registry: {len(SEALED_REGISTRY)} classes, exact")
 PY

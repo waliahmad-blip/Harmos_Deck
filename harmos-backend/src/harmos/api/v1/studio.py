@@ -1051,3 +1051,20 @@ async def list_workflow_executions(limit: int = Query(20, ge=1, le=100)):
     wfs = [asdict(w) for w in WORKFLOW_EXECUTIONS_DB.values()]
     return {"count": len(wfs[-limit:]), "workflows": list(reversed(wfs[-limit:]))}
 
+
+@router.get("/studio/export-sdk")
+async def export_sdk(request: Request, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
+    """Machine-readable SDK manifest, generated from the live route table so it
+    cannot drift from what the gateway actually serves."""
+    planes: Dict[str, List[Dict[str, str]]] = {}
+    for route in request.app.routes:
+        path = getattr(route, "path", "")
+        methods = sorted(getattr(route, "methods", None) or [])
+        if not path.startswith("/v1/") or not methods:
+            continue
+        plane = path.split("/")[2]
+        for method in methods:
+            planes.setdefault(plane, []).append({"method": method, "path": path})
+    return {"version": 1, "generated_at": time.time(),
+            "planes": {k: sorted(v, key=lambda e: e["path"])
+                       for k, v in sorted(planes.items())}}

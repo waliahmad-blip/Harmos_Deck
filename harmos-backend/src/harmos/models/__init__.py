@@ -26,6 +26,12 @@ from harmos.models.identity import (
     IDENTITY_MODELS,
     IDENTITY_TABLES,
 )
+from harmos.models.identity_sso import (
+    CAPABILITY_PURPOSES,
+    IdentityCapabilityModel,
+    IdentityCredentialModel,
+    IdentityPrincipalModel,
+)
 from harmos.models.economy import (
     AgoraListing,
     AgoraOrder,

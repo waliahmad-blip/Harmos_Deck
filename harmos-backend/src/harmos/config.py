@@ -173,5 +173,14 @@ class Settings(BaseSettings):
     # dev set ALLOW_PLAN_SELF_SELECT=1 to keep legacy behavior.
     ALLOW_PLAN_SELF_SELECT: bool = False
 
+    # ── Signing ──────────────────────────────────────────
+    # Bridge for the seal writer, which reads the environment
+    # directly. Empty means every sealed write fails closed.
+    HARMOS_BAZAR_SIGNER_SEED: str = ""
+
 
 settings = Settings()
+
+if settings.HARMOS_BAZAR_SIGNER_SEED:
+    os.environ.setdefault("HARMOS_BAZAR_SIGNER_SEED",
+                          settings.HARMOS_BAZAR_SIGNER_SEED)

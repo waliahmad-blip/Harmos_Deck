@@ -56,7 +56,8 @@ def _check(session: Session, *, allow_new: bool) -> None:
         # construction, so a pk check would fire before a leaf can exist.
         if allow_new and obj in session.new:
             # creation is checked at commit; remember it until a leaf covers it
-            _unsealed(session).add(obj.seal_key())
+            # the object, not its key: an autoincrement pk is None here
+            _unsealed(session).add(obj)
             continue
         if obj.seal_key() in targets:
             continue
@@ -85,9 +86,9 @@ def _consume(session, flush_context):
     """One leaf covers one flush. Without this a single seal would license
     every later change in the same session."""
     covered = session.info.get(TARGETS_KEY, set())
-    for key in list(_unsealed(session)):
-        if key in covered:
-            _unsealed(session).discard(key)
+    for obj in list(_unsealed(session)):
+        if obj.seal_key() in covered:
+            _unsealed(session).discard(obj)
     session.info[TARGETS_KEY] = set()
 
 
@@ -96,7 +97,8 @@ def _before_commit(session):
     _check(session, allow_new=False)
     if guard_enabled() and SEALED_REGISTRY and _unsealed(session):
         raise UnsealedMutationError(
-            f"unsealed creations at commit: {sorted(_unsealed(session))}")
+            f"unsealed creations at commit: "
+            f"{sorted(o.seal_key() for o in _unsealed(session))}")
 
 
 @event.listens_for(Session, "do_orm_execute")

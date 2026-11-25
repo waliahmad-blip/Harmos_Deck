@@ -5,6 +5,7 @@ USPTO Patent #63/915,788
 from fastapi import APIRouter
 
 from harmos.api.v1.conclave import router as conclave_router
+from harmos.api.v1.identity_sso import router as identity_sso_router
 from harmos.api.v1.trees import router as trees_router
 from harmos.api.v1.proof import router as proof_router
 from harmos.api.v1.synod import router as synod_router
@@ -36,6 +37,7 @@ from harmos.api.v1.ask import router as ask_router
 api_router = APIRouter(prefix="/v1")
 
 api_router.include_router(conclave_router, tags=["Conclave"])
+api_router.include_router(identity_sso_router, tags=["Identity"])
 api_router.include_router(synod_router, tags=["Synod"])
 api_router.include_router(oracle_router, tags=["Oracle"])
 api_router.include_router(citadel_router, tags=["Citadel"])

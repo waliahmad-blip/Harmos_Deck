@@ -9,6 +9,9 @@ if [[ "${SKIP_CLEAN:-0}" != "1" ]]; then
   echo "clean"
 fi
 
+echo "=== preflight: database target ==="
+bash dev/seal/target.sh || true   # labels the target; --strict in CI
+
 echo "=== preflight: golden leaves ==="
 [ -f dev/seal/_leaves.py ] || die "_leaves.py is missing — the leaf formula cannot be checked"
 [ -d "$GOLDEN_DIR" ] || die "golden directory is missing — run the leaf generator once"
