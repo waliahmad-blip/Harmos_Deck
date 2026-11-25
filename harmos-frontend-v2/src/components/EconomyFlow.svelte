@@ -104,6 +104,7 @@
     <span class="dot breathe" style="background:var(--aegis); box-shadow:0 0 8px var(--aegis)"></span>
     <div class="titles">
       <h3 class="hud-title" style="color:var(--aegis)">ECONOMY FLOW</h3>
+      <p class="hud-sub">Credit and settlement flow over the ledger</p>
       <span class="hud-sub">CREDITS · 24H DELTA</span>
     </div>
     <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
@@ -183,4 +184,5 @@
   .ef-empty { justify-content: center; font-size: 8.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.5); padding: 10px 0; }
   @media (prefers-reduced-motion: reduce) { .ef-none-orb { animation: none; } }
   [role="button"] { cursor: pointer; }
+  .hud-sub { margin: 2px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 7px; letter-spacing: .13em; color: rgba(180, 196, 214, 0.66); }
 </style>

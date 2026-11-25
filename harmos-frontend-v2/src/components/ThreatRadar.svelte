@@ -12,6 +12,7 @@
 <div class="threat-radar hud-panel" role="img" aria-label="Threat radar sweep">
   <header class="hud-head">
     <span class="hud-title">THREAT RADAR</span>
+      <span class="hud-sub">Anomaly detection across subsystems</span>
     <span class="chip chip-{shown}" title="Data source: {shown}">{shown}</span>
     <div class="hud-rule"></div>
   </header>
@@ -86,4 +87,5 @@
     animation: b-none-pulse 2.6s ease-in-out infinite; }
   @keyframes b-none-pulse { 0%,100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
   @media (prefers-reduced-motion: reduce) { .b-none-orb { animation: none; } .blip-list li:hover { transform: none; } }
+  .hud-sub { display: block; margin-top: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 7px; letter-spacing: .13em; color: rgba(180, 196, 214, 0.66); }
 </style>

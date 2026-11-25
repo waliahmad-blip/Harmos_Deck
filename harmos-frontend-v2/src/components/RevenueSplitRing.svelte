@@ -51,6 +51,7 @@
     </svg>
     <div class="rsr-key mono">
       <span class="rsr-title">REVENUE SPLIT</span>
+      <span class="rsr-sub">Fee and escrow distribution</span>
       {#each REVENUE_SPLIT as s (s.key)}
         <span class="rsr-k"><i style="background:{s.color}"></i>{s.pct} {s.key}</span>
       {/each}
@@ -134,4 +135,5 @@
     .rsr-sweep { animation: none; }
     .rsr-seg { transition: none; }
   }
+  .rsr-sub { display: block; margin-top: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 7px; letter-spacing: .13em; color: rgba(180, 196, 214, 0.66); }
 </style>

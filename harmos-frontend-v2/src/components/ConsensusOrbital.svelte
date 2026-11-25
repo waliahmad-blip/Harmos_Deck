@@ -6,14 +6,14 @@
   class="orbital-hub"
   class:veto-ready={vetoReady}
   aria-label="Synod quorum orbital"
-  title={vetoReady ? "Aegis veto armed" : "Quorum nominal"}
+  title={vetoReady ? "Aegis veto armed · two-of-three quorum" : "Quorum nominal · two-of-three approval"}
 >
   <div class="hub-center"></div>
   <div class="orbit-ring" aria-hidden="true"></div>
 
-  <span class="seat s-h" title="Harmos — Engineer"><span class="seat-label mono">H</span></span>
-  <span class="seat s-n" title="Noorix — Intelligence"><span class="seat-label mono">N</span></span>
-  <span class="seat s-a" title="Aegis — Watcher"><span class="seat-label mono">A</span></span>
+  <span class="seat s-h" title="Harmos: drafts the action"><span class="seat-label mono">H</span></span>
+  <span class="seat s-n" title="Noorix: stress-tests for flaws"><span class="seat-label mono">N</span></span>
+  <span class="seat s-a" title="Aegis: enforces safety and compliance"><span class="seat-label mono">A</span></span>
 
   {#if vetoReady}
     <span class="veto-ring" aria-hidden="true"></span>
