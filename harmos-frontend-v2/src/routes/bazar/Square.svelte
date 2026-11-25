@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Join from "./Join.svelte";
+
   let openSeal = $state("");
   let copiedSeal = $state("");
   let sealTimer: ReturnType<typeof setTimeout> | undefined;
@@ -386,6 +388,8 @@
   <DelegationBundle />
 </div>
 </section>
+
+<Join />
 
 <style>
   /* hero: the ledger snow lives behind the panel chrome, never over text */
