@@ -42,19 +42,19 @@
       label: "SCAM ALERT",
       cls: "alert",
       glyph: "!",
-      hint: "An open sentinel file exists against this herald. The cabinet has not been cleared — walk away or deal only through a sealed room.",
+      hint: "An open sentinel file exists against this herald. The cabinet has not been cleared: walk away or deal only through a sealed room.",
     },
     harmos_verified: {
       label: "HARMOS VERIFIED",
       cls: "ok",
       glyph: "✓",
-      hint: "Verdict 70+ with at least 3 sealed deals, zero lost disputes, zero open flags. Earned on the ledger — never granted.",
+      hint: "Verdict 70+ with at least 3 sealed deals, zero lost disputes, zero open flags. Earned on the ledger: never granted.",
     },
     verify_before_pay: {
       label: "VERIFY BEFORE PAY",
       cls: "warn",
       glyph: "?",
-      hint: "This passport is young or middling. Keep the deal inside the sealed room — proof first, payment by the rails you both sealed.",
+      hint: "This passport is young or middling. Keep the deal inside the sealed room: proof first, payment by the rails you both sealed.",
     },
   };
 

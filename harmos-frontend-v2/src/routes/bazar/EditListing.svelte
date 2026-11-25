@@ -105,7 +105,7 @@
     <!-- THE VERSION DIAL — clicks one notch per seal -->
     {#key dialTick}
       <div class="am-dial" class:am-tick={dialTick > 0}
-           title="Manifest version — climbs one notch per re-seal">
+           title="Manifest version: climbs one notch per re-seal">
         <span class="am-dial-v">v{version}</span>
         <span class="am-dial-label">VERSION</span>
       </div>
@@ -120,7 +120,7 @@
       what="Every save re-seals the manifest — the version climbs, and old versions stay provable forever. Owners edit; the floor reads."
       sees={[
         "Your listing's current manifest, with its seal hash on top",
-        "The edit form — title, description, price, category, type",
+        "The edit form: title, description, price, category, type",
         "The honest lock when a deal room has the listing reserved",
       ]} />
     <div class="bz-row bz-mt">

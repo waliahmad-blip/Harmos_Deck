@@ -55,7 +55,7 @@
     busy = "rules"; err = ""; ok = "";
     try {
       await gateway.bazar.realmRules(t, slug, { rules });
-      ok = "RULES RE-SEALED — the realm's law is on the record.";
+      ok = "RULES RE-SEALED: the realm's law is on the record.";
     } catch (e) { err = errLine(e); } finally { busy = ""; }
   }
 
@@ -97,9 +97,9 @@
       plane="THE REALM STUDIO"
       what="The owner's editor — the realm's law, its face, and the tithe covenant. Rules and branding re-seal on save; the covenant ARMS once, publicly, and stands forever."
       sees={[
-        "The rules editor — the law every member of this realm trades under",
+        "The rules editor: the law every member of this realm trades under",
         "Branding: the realm's color and tagline, previewed before it seals",
-        "The tithe covenant — one-way, public, and never editable once armed",
+        "The tithe covenant: one-way, public, and never editable once armed",
       ]} />
   {:else}
     {#if err}<div class="bz-err">{err}</div>{/if}

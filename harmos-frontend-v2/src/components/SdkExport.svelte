@@ -122,7 +122,7 @@
       await navigator.clipboard.writeText(text);
       say(`${label} copied.`);
     } catch {
-      say("Clipboard unavailable — use download instead.");
+      say("Clipboard unavailable: use download instead.");
     }
   }
 

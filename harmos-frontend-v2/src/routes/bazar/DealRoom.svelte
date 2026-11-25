@@ -132,11 +132,11 @@
 
   const saveTerms = () => act(async () => {
     await gateway.bazar.dealTerms(needToken()!, id, { notes: termsNotes });
-  }, "TERMS RE-SEALED — the other side sees exactly what changed.");
+  }, "TERMS RE-SEALED: the other side sees exactly what changed.");
 
   const agree = () => act(async () => {
     await gateway.bazar.dealAgree(needToken()!, id);
-  }, "AGREED — the ship-by clock is running.");
+  }, "AGREED: the ship-by clock is running.");
 
   async function onProofHashed(r: { file: File; sha256: string }): Promise<void> {
     const t = needToken(); if (!t) return;
@@ -155,7 +155,7 @@
   }
 
   const sealProof = () => act(async () => {
-    if (!proofSealed) throw new Error("hash the proof file first — the press above");
+    if (!proofSealed) throw new Error("hash the proof file first: the press above");
     await gateway.bazar.dealProof(needToken()!, id, {
       method: proofMethod,
       r2_key: proofKey || undefined,
@@ -163,12 +163,12 @@
       amount: proofAmount ? Number(proofAmount) : undefined,
       currency: deal.currency,
     });
-  }, "PROOF SEALED — the seller is asked to acknowledge.");
+  }, "PROOF SEALED: the seller is asked to acknowledge.");
 
   const ship = () => act(async () => {
     await gateway.bazar.dealShipment(needToken()!, id,
       { courier: courier.trim(), tracking_no: tracking.trim() });
-  }, "TRACKING SEALED — the buyer watches the road now.");
+  }, "TRACKING SEALED: the buyer watches the road now.");
 
   const deliverDigital = () => act(async () => {
     await gateway.bazar.dealDeliverDigital(needToken()!, id,
@@ -177,11 +177,11 @@
 
   const confirm = () => act(async () => {
     await gateway.bazar.dealConfirm(needToken()!, id, {});
-  }, "RECEIPT CONFIRMED — the deal completes and the Verdicts move.");
+  }, "RECEIPT CONFIRMED: the deal completes and the Verdicts move.");
 
   const cancel = () => act(async () => {
     await gateway.bazar.dealCancel(needToken()!, id, {});
-  }, "CANCELLED — sealed, like everything else.");
+  }, "CANCELLED: sealed, like everything else.");
 
   const sendMessage = () => act(async () => {
     await gateway.bazar.dealMessage(needToken()!, id, { body: message });
@@ -234,7 +234,7 @@
     const disputeId = res.dispute?.dispute_id ?? res.dispute_id;
     disputeOpen = false;
     if (disputeId) go(`/bazar/dispute/${disputeId}`);
-  }, "DISPUTE OPENED — the court has the file.");
+  }, "DISPUTE OPENED: the court has the file.");
 
   onMount(refresh);
 </script>
@@ -253,7 +253,7 @@
       plane="THE DEAL ROOM"
       what="One room per deal — terms, masked parties, the state rail, and every proof sealed onto the chain as it happens. Harmos never touches the money; the room seals PROOFS."
       sees={[
-        "The state rail — draft to completed — with the exact action the room waits for",
+        "The state rail: draft to completed: with the exact action the room waits for",
         "The sealed timeline, verifiable link by link with one click",
         "Room messages, the evidence pack, and the court door if it all goes wrong",
       ]} />
@@ -306,7 +306,7 @@
             <b> seller</b> agrees and the clock starts.</p>
           <label class="bz-label" for="dr-terms">TERMS & NOTES</label>
           <textarea id="dr-terms" class="bz-textarea" bind:value={termsNotes}
-                    placeholder="Courier preference, license hints, handover notes — price and currency are the sealed manifest, not terms."></textarea>
+                    placeholder="Courier preference, license hints, handover notes: price and currency are the sealed manifest, not terms."></textarea>
           <div class="bz-row bz-mt">
             <button class="lt-stamp ghost" onclick={saveTerms} disabled={busy || !termsNotes.trim()}>RE-SEAL TERMS</button>
             {#if !isBuyer}

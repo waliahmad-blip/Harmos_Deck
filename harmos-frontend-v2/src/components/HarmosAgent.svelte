@@ -117,8 +117,8 @@
 
   function refusalText(err: unknown): string {
     if (err instanceof PresenterRefusal) {
-      if (err.status === 429) return "RATE LIMITED — too many questions from this connection. Ask again in a minute.";
-      if (err.status === 503) return "SOVEREIGN CORE OFFLINE — the presenter is not reachable from the gateway. I refuse to fake an answer.";
+      if (err.status === 429) return "RATE LIMITED: too many questions from this connection. Ask again in a minute.";
+      if (err.status === 503) return "SOVEREIGN CORE OFFLINE: the presenter is not reachable from the gateway. I refuse to fake an answer.";
       if (err.status === 400 || err.status === 413) return "That request could not be completed. Please try again in a moment.";
       return "Something went wrong while I was preparing that answer. Please ask again.";
     }
@@ -155,7 +155,7 @@
     if (record) msgs = [...msgs, { role: "u", text: q }];
     if (status !== "live") await probe();
     if (status !== "live") {
-      say("SOVEREIGN CORE OFFLINE — the presenter is not reachable from this gateway. I refuse to fake an answer.");
+      say("SOVEREIGN CORE OFFLINE: the presenter is not reachable from this gateway. I refuse to fake an answer.");
       return;
     }
     busy = true;
@@ -265,7 +265,7 @@
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      say("MICROPHONE REFUSED — allow microphone access to ask aloud, or type your question.");
+      say("MICROPHONE REFUSED: allow microphone access to ask aloud, or type your question.");
       return;
     }
     const parts: Blob[] = [];

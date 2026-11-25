@@ -31,7 +31,7 @@
     : outcome === "uphold" ? "var(--seal)" : "var(--amber)");
 </script>
 
-<div class="em" aria-label="Synod bench — the eight masks">
+<div class="em" aria-label="Synod bench: the eight masks">
   <div class="em-bench" role="img"
        aria-label={`${votes} of ${WARDS.length} blind ballots landed, quorum ${quorum}`}>
     {#each WARDS as w, i (w)}

@@ -481,7 +481,7 @@ export function startModuleStats(): () => void {
    // sentinel  : CIRCUIT BREAKERS · DEAD-MAN SWITCH (amber) · QUARANTINE
    // stamp     : STAMP STATUS · FX RATES · TWINS (n BOUND)
    // synod     : CONSENSUS MATRIX · AEGIS VETO (amber) · SYNOD TELEMETRY
-   // chronicle : CHANNELS (n OPEN) · MERKLE-DAG (APPEND-ONLY)
+   // chronicle : CHANNELS (n OPEN) · RECEIPT LEDGER (APPEND-ONLY)
    // conduit   : PEERS (n LINKED) · TOPOLOGY
    // realm     : FLEET POSTURE (DEFCON n) · ACTIVE AGENTS (n/20) · CONTAINMENT
    // conclave  : HITL ESCROW QUEUE (n PENDING, amber) · RECEIPTS (n SEALED)

@@ -48,7 +48,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='ops']",
     title: "ACTIVE OPERATIONS",
-    body: "Every in-flight operation across the mesh — escrows awaiting signatures, open payment channels, fleet dispatches, sealed verifications — plus the 24h throughput histogram at the panel floor.",
+    body: "Every in-flight operation across the mesh: escrows awaiting signatures, open payment channels, fleet dispatches, sealed verifications: plus the 24h throughput histogram at the panel floor.",
   },
   {
     target: "[data-tour='deck']",
@@ -62,7 +62,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='agent']",
-    title: "ASK Harmos — TALK TO THE DECK",
+    title: "ASK Harmos: TALK TO THE DECK",
     body: "The sovereign agent dock, bottom right. Ask anything about the system — it answers from a local model with an honest LIVE / OFFLINE badge, and it refuses to invent answers when the core is down. Talking to Harmos is always allowed, even in observer mode.",
   },
   {

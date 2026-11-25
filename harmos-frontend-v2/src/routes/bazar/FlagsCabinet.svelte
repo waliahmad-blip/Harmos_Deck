@@ -79,9 +79,9 @@
       plane="THE FLAGS CABINET"
       what="The moderation file cabinet — ward-layer observations, deduplicated, newest first. Until a human acts, a flag is only a file; each resolves exactly once."
       sees={[
-        "The operator's queue — open files with severity, category, and subject",
+        "The operator's queue: open files with severity, category, and subject",
         "Filters that compose: state, category, severity",
-        "One click into any file — the evidence, and the one hammer",
+        "One click into any file: the evidence, and the one hammer",
       ]} />
   {:else}
   <div class="bz-row" style="margin-bottom:14px">

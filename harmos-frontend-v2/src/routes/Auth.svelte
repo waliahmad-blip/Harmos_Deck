@@ -61,7 +61,7 @@
             const role = typeof r.role === "string" ? r.role : "";
             const plan = typeof r.plan === "string" ? r.plan : "";
             // A privilege tier is issued by the gateway, never assumed here.
-            if (!tok || !role) throw new Error("login response carried no token or role — refusing to assume a tier");
+            if (!tok || !role) throw new Error("login response carried no token or role: refusing to assume a tier");
             return { access_token: tok, role, plan };
           })();
 
@@ -154,7 +154,7 @@
           <button class="btn-primary" type="submit" disabled={busy}>
             {busy ? "AUTHENTICATING…" : "OPERATOR LOGIN"}
           </button>
-          <button class="btn-ghost proof btn-sm" type="button" disabled={busy} title="Same sovereign credential as operator login — the gateway issues one canonical session." onclick={() => { rememberEmail(); void login("founder"); }}>
+          <button class="btn-ghost proof btn-sm" type="button" disabled={busy} title="Same sovereign credential as operator login: the gateway issues one canonical session." onclick={() => { rememberEmail(); void login("founder"); }}>
             FOUNDER LOGIN
           </button>
         </div>

@@ -187,7 +187,7 @@
 
     <!-- THE QUOTE LINE + filter row -->
     <div class="nw-filters">
-      <input class="bz-input nw-q" placeholder="Query the tape — search titles and descriptions…"
+      <input class="bz-input nw-q" placeholder="Query the tape: search titles and descriptions…"
              bind:this={searchEl}
              bind:value={q} onkeydown={(e) => e.key === "Enter" && sweep()} />
       <select aria-label="Filter category" class="bz-select" bind:value={category} onchange={() => sweep()}>

@@ -161,7 +161,7 @@
     } catch {
       attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);
       shake = true; verifying = false;
-      statusMsg = "UPLINK LOST — the sovereign core did not answer.";
+      statusMsg = "UPLINK LOST: the sovereign core did not answer.";
       setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
     }
   }
@@ -212,7 +212,7 @@
   <div class="gate-grid">
     <!-- LEFT PANEL — REAL TELEMETRY -->
     <aside class="gate-panel gate-left">
-      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">SOVEREIGN TELEMETRY</span><span class="mono panel-count">{probeCount} PROBES</span></div>
+      <div class="panel-header"><span class="pulse-dot"></span><span class="mono panel-title">ACCESS TELEMETRY</span><span class="mono panel-count">{probeCount} PROBES</span></div>
       <div class="panel-scroll">
         <div class="section"><span class="mono sec-label">GATEWAY</span><span class="mono sec-val" style="color:{gatewayUp===true?'#22c55e':gatewayUp===false?'#ef4444':'#7aa0d2'}">{gatewayUp===true?"ONLINE":gatewayUp===false?"OFFLINE":"PROBING…"}</span></div>
         <div class="section"><span class="mono sec-label">ROUND-TRIP {liveLatency!==null?liveLatency+"ms":"—"}</span>
@@ -240,7 +240,7 @@
         <div class="section"><span class="mono sec-label">ATTEMPT LOG</span>
           <div class="boot-log">
             {#if attemptLog.length===0}
-              <div class="log-line"><span class="mono log-time">--</span>no attempts yet</div>
+              <div class="log-line"><span class="mono log-time">--</span>No unlock attempts recorded</div>
             {:else}
               {#each attemptLog as a (a.n)}
                 <div class="log-line"><span class="mono log-time">{a.t}</span><span style="color:{a.ok?'#22c55e':'#ef4444'}">#{a.n} {a.ok?"CONVERGED":"REJECTED"}</span></div>

@@ -256,7 +256,7 @@
             <div class="bp-orb" class:bp-orb-on={bpNameDone} aria-hidden="true">◈</div>
             <span class="bp-name font-display">{bpName || "unnamed_agent"}</span>
             <span class="bp-purpose mono">
-              {bpDesc || "purpose unbound — describe what this agent does"}{#if !bpPurposeDone}<span class="bp-caret" aria-hidden="true"></span>{/if}
+              {bpDesc || "purpose unbound: describe what this agent does"}{#if !bpPurposeDone}<span class="bp-caret" aria-hidden="true"></span>{/if}
             </span>
             <div class="bp-chips">
               <span class="bp-chip bp-chip-tier">{bpTierDone ? "TIER T1 · AUTO-ROUTE" : "TIER — PENDING"}</span>

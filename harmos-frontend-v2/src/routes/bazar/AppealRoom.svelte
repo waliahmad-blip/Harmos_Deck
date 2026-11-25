@@ -114,8 +114,8 @@
       plane="THE APPEAL DESK"
       what="One appeal per ruling, inside the window, party-only. Grounds stated on the record, signed, carried to the bench of eight."
       sees={[
-        "Whether your appeal window is open — checked against the live file",
-        "The grounds form — what the court missed, pointed at the record",
+        "Whether your appeal window is open: checked against the live file",
+        "The grounds form: what the court missed, pointed at the record",
         "The bench's verdict path: blind ballots, quorum of five, sealed transcript",
       ]} />
   {:else}

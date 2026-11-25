@@ -71,9 +71,9 @@
     <h2 class="bz-title bz-mt" style="font-size:19px">THE REALM CONSOLE</h2>
     <ObserverVeil
       plane="THE REALM CONSOLE"
-      what="The owner chair of a realm: members, deals, treasury, open disputes — the realm's pulse, with the doors to the studio, the roster, and the public page."
+      what="The owner chair of a realm: members, deals, treasury, open disputes: the realm's pulse, with the doors to the studio, the roster, and the public page."
       sees={[
-        "Live counts — members, deals, open disputes, the treasury line",
+        "Live counts: members, deals, open disputes, the treasury line",
         "The doors to the studio, the roster, the widgets, the monitor",
         "Health flags the ward layer raises on your realm",
       ]} />

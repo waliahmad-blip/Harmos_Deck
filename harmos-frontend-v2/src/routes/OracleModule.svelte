@@ -30,7 +30,7 @@
     { id: "T0", name: "PUBLIC", desc: "Sanitized facts, zero PII, cacheable", policy: "egress allowed", sev: 0, color: "#22c55e", zeroCloud: true },
     { id: "T1", name: "INTERNAL", desc: "Aggregated telemetry, no identities", policy: "egress masked", sev: 1, color: "#00e5ff", zeroCloud: true },
     { id: "T2", name: "SENSITIVE", desc: "Operator metadata, pseudonymized", policy: "egress blocked", sev: 2, color: "#f59e0b", zeroCloud: true },
-    { id: "T3", name: "SOVEREIGN", desc: "Keys, quotes, PUF responses — never leaves silicon", policy: "zero egress", sev: 3, color: "#ef4444", zeroCloud: true },
+    { id: "T3", name: "SOVEREIGN", desc: "Keys, quotes, PUF responses: never leaves silicon", policy: "zero egress", sev: 3, color: "#ef4444", zeroCloud: true },
   ]);
   let tiersSrc = $state<Src>("SIM");
   let activeTier = $state(2);
@@ -141,7 +141,7 @@
   const REASON_SCRIPT = [
     { text: "Parse: settlement window policy §4.2 applies to lane STAMP-DUB→SG", conf: 0.97 },
     { text: "Recall: last 30 settlement windows, 0 exceptions on this lane", conf: 0.93 },
-    { text: "Check: FX lock ESC-7712 valid until T+47m — covers the window", conf: 0.88 },
+    { text: "Check: FX lock ESC-7712 valid until T+47m: covers the window", conf: 0.88 },
     { text: "Verify: PUF match 0.97 ≥ threshold 0.94 on both endpoints", conf: 0.95 },
     { text: "Counter: Sentinel flags medium anomaly collateral floor touch T+01:12 ago", conf: 0.71 },
     { text: "Resolve: anomaly within grace band; settle with escrow at 1.6×", conf: 0.84 },
@@ -785,7 +785,7 @@
         {/if}
         {#if egressState === "PASS" || egressState === "FAIL"}
           <div class="egress-verdict mono" class:ok={egressState === "PASS"} class:bad={egressState === "FAIL"}>
-            {egressState === "PASS" ? "✓ ZERO-EGRESS VERIFIED" : "✗ LEAK CHECK FAILED — raw identity token found"}
+            {egressState === "PASS" ? "✓ ZERO-EGRESS VERIFIED" : "✗ LEAK CHECK FAILED: raw identity token found"}
           </div>
         {/if}
       </section>

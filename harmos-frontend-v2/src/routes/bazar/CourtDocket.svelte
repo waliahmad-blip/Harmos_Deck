@@ -99,7 +99,7 @@
         } catch { /* a room that won't open for you isn't your docket */ }
       }
       if (found.length === 0) {
-        note = "NO PLACARDS ON YOUR BOARD — may it stay that way.";
+        note = "NO PLACARDS ON YOUR BOARD: may it stay that way.";
       }
     } catch (e) {
       note = errLine(e);
@@ -150,10 +150,10 @@
   {:else if observer}
     <ObserverVeil
       plane="THE DOCKET"
-      what="Every dispute you stand in — buyer, seller, or realm owner — hangs here as a placard: status, the deal's sealed title, the money at stake, the clock."
+      what="Every dispute you stand in: buyer, seller, or realm owner: hangs here as a placard: status, the deal's sealed title, the money at stake, the clock."
       sees={[
         "Your open disputes, pulled from your deal rooms and your realms",
-        "One click into any case file — the evidence chain, the proofs, the rulings",
+        "One click into any case file: the evidence chain, the proofs, the rulings",
         "The honest bare board when your ledger is clean",
       ]} />
   {:else}

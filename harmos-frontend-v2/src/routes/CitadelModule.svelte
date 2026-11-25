@@ -113,7 +113,7 @@
       const res = await gateway.citadel.pqcSign({ payload: signPayload }) as Any;
       sigOut = { sig: String(res.signature ?? res.sig ?? ""), pk: String(res.public_key ?? res.pk ?? ""), vh: String(res.verdict_hash ?? res.vh ?? "") };
       signState = "IDLE";
-    } catch (e) { signState = "IDLE"; sigOut = null; refuse(e, "PQC SIGN"); }
+    } catch (e) { signState = "IDLE"; sigOut = null; refuse(e, "POST-QUANTUM SIGN"); }
   }
   async function pqcVerify() {
     if (!verifySigIn.trim()) return;
@@ -121,7 +121,7 @@
     try {
       const res = await gateway.citadel.pqcVerify({ signature: verifySigIn, payload: signPayload, public_key: sigOut?.pk ?? "" }) as Any;
       verifySigResult = res.valid === true ? "VALID" : "INVALID";
-    } catch (e) { verifySigResult = "INVALID"; refuse(e, "PQC VERIFY"); }
+    } catch (e) { verifySigResult = "INVALID"; refuse(e, "POST-QUANTUM VERIFY"); }
   }
 
   // ── 12/13 · KEM ────────────────────────────────────────────────
@@ -407,9 +407,9 @@
         {#if rotateLog.length}<div class="rotate-log">{#each rotateLog as l, i (l + '-' + i)}<div class="rl-line mono">▸ {l}</div>{/each}</div>{/if}
       </section>
 
-      <!-- 10/11 · PQC SIGN + VERIFY -->
+      <!-- 10/11 · POST-QUANTUM SIGN + VERIFY -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">10 · PQC SIGN · 11 · PQC VERIFY</div><p class="sp-sub">POST /v1/citadel/sign · /verify — ML-DSA-87 round trip</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">10 · POST-QUANTUM SIGN · 11 · POST-QUANTUM VERIFY</div><p class="sp-sub">POST /v1/citadel/sign · /verify — ML-DSA-87 round trip</p></div></div>
         <div class="pqc-grid">
           <div class="pqc-col">
             <textarea class="pqc-field mono" bind:value={signPayload} rows="3" aria-label="Payload to sign"></textarea>

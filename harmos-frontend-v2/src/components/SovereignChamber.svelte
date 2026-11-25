@@ -130,9 +130,9 @@
     later(() => push("prop", `WORKER — ${sc.description}${score !== null ? ` · confidence ${score.toFixed(2)}` : ""}`), 2800);
     later(() => {
       if (trace && (trace.red_team || trace.compliance)) {
-        push("obj", "RED TEAM — objections recorded in trace · expand raw JSON for exact lines", "alert");
+        push("obj", "RED TEAM: objections recorded in trace · expand raw JSON for exact lines", "alert");
       } else {
-        push("obj", "RED TEAM — trace detail unavailable · verdict stands alone, honestly labelled", "amber");
+        push("obj", "RED TEAM: trace detail unavailable · verdict stands alone, honestly labelled", "amber");
       }
     }, 3400);
 
@@ -144,7 +144,7 @@
       push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : receipt.evidence_label === "MLDSA87" ? " · ML-DSA-87 SEALED" : " · EVIDENCE NONE"}`, paused ? "amber" : "intel");
       if (paused) {
         light = "veto"; awaitingOverride = true;
-        push("sys", "⛔ VETO EDICT · AEGIS — the room holds amber · type “override --countersign”");
+        push("sys", "⛔ VETO EDICT · AEGIS: the room holds amber · type “override --countersign”");
       } else {
         light = "sealed"; emitSeal(1);
         push("sys", "✓ anchored to Merkle ledger · the realm blooms behind you");

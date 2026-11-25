@@ -63,14 +63,14 @@
       { kind: "page", label: "LANDING", hint: "Back to the front door", keywords: "landing home front start", run: () => go("/") },
       { kind: "page", label: "ORIGIN STORY", hint: "The animated explainer", keywords: "origin story tutorial explainer what is harmos", run: () => { go("/"); setTimeout(() => document.getElementById("origin")?.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth" }), 400); } },
       { kind: "page", label: "COCKPIT", hint: "The command deck root", keywords: "cockpit deck dashboard quantum deck", run: () => go("/cockpit") },
-      { kind: "page", label: "THE CODEX", hint: "Operator's guide — seven chapters teach the whole deck", keywords: "codex guide help learn manual docs how to use harmos chapters", run: () => go("/codex") },
+      { kind: "page", label: "THE CODEX", hint: "Operator's guide: seven chapters teach the whole deck", keywords: "codex guide help learn manual docs how to use harmos chapters", run: () => go("/codex") },
       { kind: "action", label: "START TUTORIAL", hint: "Guided tour of every surface", keywords: "tour tutorial help learn guide", run: () => startTour(true) },
       { kind: "action", label: "TOGGLE FULLSCREEN", hint: "Immersive command mode", keywords: "fullscreen maximize immersive f11", run: () => toggleFullscreen() },
     );
 
     for (const id of receiptIds) {
       items.push({
-        kind: "receipt", label: id, hint: "Copy receipt ID — sealed in Chronicle",
+        kind: "receipt", label: id, hint: "Copy receipt ID: sealed in Chronicle",
         keywords: `receipt rcpt ${id}`.toLowerCase(),
         run: () => { void navigator.clipboard.writeText(id).catch(() => undefined); },
       });

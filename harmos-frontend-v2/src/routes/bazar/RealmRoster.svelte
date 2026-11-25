@@ -101,7 +101,7 @@
       what="Every member of this realm, their per-realm stats, and the owner's four hammers — remove, reinstate, set_role, verify_note. Access actions only: no hammer here touches a Verdict, a deal, or a ruling."
       sees={[
         "The full member list with roles, Verdict scores, deals and vouches inside this realm",
-        "Pinned verify notes — the console's word on a herald, public to the owner",
+        "Pinned verify notes: the console's word on a herald, public to the owner",
         "The honest count of souls under this realm's law",
       ]} />
   {:else}
@@ -186,7 +186,7 @@
             {#if noteFor === m.herald_id}
               <div class="mr-inkbox">
                 <input class="bz-input" maxlength="256" bind:value={noteText}
-                       placeholder="Verify note — pinned to this roll line, public to the console" />
+                       placeholder="Verify note: pinned to this roll line, public to the console" />
                 <div class="bz-row" style="margin-top:8px">
                   <button class="bz-btn cyan mr-btn" disabled={!noteText.trim() || busyId === m.herald_id}
                           onclick={() => hammer(m.herald_id, "verify_note", { note: noteText.trim() })}>
@@ -199,7 +199,7 @@
             {#if reasonFor === m.herald_id}
               <div class="mr-inkbox">
                 <input class="bz-input" maxlength="256" bind:value={reasonText}
-                       placeholder="Public reason — required, sealed into the record" />
+                       placeholder="Public reason: required, sealed into the record" />
                 <div class="bz-row" style="margin-top:8px">
                   <button class="bz-btn danger mr-btn" disabled={!reasonText.trim() || busyId === m.herald_id}
                           onclick={() => hammer(m.herald_id, reasonAction, { note: reasonText.trim() })}>

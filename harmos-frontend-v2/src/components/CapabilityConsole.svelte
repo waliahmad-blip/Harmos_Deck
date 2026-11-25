@@ -113,7 +113,7 @@
       await navigator.clipboard.writeText(text);
       say(`${label} copied.`);
     } catch {
-      say("Clipboard blocked — select the text instead.");
+      say("Clipboard blocked: select the text instead.");
     }
   }
 

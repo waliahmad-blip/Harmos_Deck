@@ -61,7 +61,7 @@
     try {
       await gateway.stamp.createTwin({ asset_name: assetName.trim(), asset_type: assetType, owner_pubkey: ownerKey, jurisdiction });
       regMsg = "TWIN REGISTERED ✓"; assetName = ""; ownerKey = ""; await load();
-    } catch (e) { regMsg = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable — verifier not qualified." : e instanceof Error ? e.message : "registration refused"; }
+    } catch (e) { regMsg = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable: verifier not qualified." : e instanceof Error ? e.message : "registration refused"; }
     regBusy = false;
   }
 
@@ -85,7 +85,7 @@
     try {
       await gateway.stamp.escrowCreate({ twin_id: escTwin.trim(), amount_usd: escAmount, buyer_pubkey: escBuyer, seller_pubkey: escSeller });
       escMsg = "ESCROW CREATED ✓"; escTwin = ""; escAmount = 0; escBuyer = ""; escSeller = ""; await load();
-    } catch (e) { escMsg = e instanceof HarmosApiError && e.status === 503 ? "Escrow verification unavailable — verifier not qualified." : e instanceof Error ? e.message : "escrow refused"; }
+    } catch (e) { escMsg = e instanceof HarmosApiError && e.status === 503 ? "Escrow verification unavailable: verifier not qualified." : e instanceof Error ? e.message : "escrow refused"; }
     escBusy = false;
   }
 
@@ -149,7 +149,7 @@
           {#each ASSET_TYPES as a (a)}<option value={a}>{a}</option>{/each}
         </select>
         <input class="st-input mono" bind:value={jurisdiction} placeholder="jurisdiction" aria-label="jurisdiction" />
-        <textarea class="st-input mono st-key" bind:value={ownerKey} placeholder="owner public key — 5184 lowercase hex (ML-DSA-87)" aria-label="owner public key"></textarea>
+        <textarea class="st-input mono st-key" bind:value={ownerKey} placeholder="owner public key: 5184 lowercase hex (ML-DSA-87)" aria-label="owner public key"></textarea>
         <button class="st-btn primary mono" type="button" onclick={registerTwin} disabled={regBusy}>{regBusy ? "SEALING…" : "REGISTER TWIN"}</button>
         {#if regMsg}<p class="st-msg mono" class:ok={regMsg.includes("✓")}>{regMsg}</p>{/if}
       </div>
@@ -192,8 +192,8 @@
         <h3 class="mono">OPEN ESCROW</h3>
         <input class="st-input mono" bind:value={escTwin} placeholder="twin id" aria-label="twin id" />
         <input class="st-input mono" type="number" min="1" bind:value={escAmount} placeholder="amount USD" aria-label="amount" />
-        <textarea class="st-input mono st-key" bind:value={escBuyer} placeholder="buyer public key — 5184 hex" aria-label="buyer key"></textarea>
-        <textarea class="st-input mono st-key" bind:value={escSeller} placeholder="seller public key — 5184 hex" aria-label="seller key"></textarea>
+        <textarea class="st-input mono st-key" bind:value={escBuyer} placeholder="buyer public key: 5184 hex" aria-label="buyer key"></textarea>
+        <textarea class="st-input mono st-key" bind:value={escSeller} placeholder="seller public key: 5184 hex" aria-label="seller key"></textarea>
         <button class="st-btn primary mono" type="button" onclick={createEscrow} disabled={escBusy}>{escBusy ? "OPENING…" : "OPEN ESCROW"}</button>
         {#if escMsg}<p class="st-msg mono" class:ok={escMsg.includes("✓")}>{escMsg}</p>{/if}
       </div>

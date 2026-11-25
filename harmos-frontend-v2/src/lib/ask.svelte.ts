@@ -372,7 +372,7 @@ export async function openAppeal(reason: string): Promise<string> {
     await askApi.appeal(card.query_id, { reason: reason.trim() });
     cardActions.appealed = true;
     track(ASK_EVENTS.APPEAL_OPENED, { query_id: card.query_id });
-    return say("Appeal opened — the docket will carry it.");
+    return say("Appeal opened: the docket will carry it.");
   } catch (err) {
     return say(err instanceof AskApiError ? err.detail : "Appeal failed.",
       "err");
@@ -394,7 +394,7 @@ export async function createWatch(cadenceHours = 24): Promise<string> {
     });
     cardActions.watchCreated = w;
     track(ASK_EVENTS.WATCH_CREATED, { query_id: card.query_id });
-    return say("Watching — you'll hear if this answer moves.");
+    return say("Watching: you'll hear if this answer moves.");
   } catch (err) {
     return say(err instanceof AskApiError ? err.detail : "Watch failed.",
       "err");
@@ -423,9 +423,9 @@ export async function publishReceipt(isPublic: boolean,
       { query_id: card.query_id });
     return say(
       vis === "public"
-        ? "Receipt is public — anyone with the link can verify."
+        ? "Receipt is public: anyone with the link can verify."
         : vis === "unlisted"
-          ? "Receipt is unlisted — the link verifies, no public surface."
+          ? "Receipt is unlisted: the link verifies, no public surface."
           : "Receipt is private again.");
   } catch (err) {
     return say(err instanceof AskApiError ? err.detail : "Not changed.",
@@ -553,7 +553,7 @@ export const OFFLINE_LEGEND: Record<string, {
   unknown: {
     label: "UNKNOWN",
     headline: "We couldn't verify this either way.",
-    simple: "We don't know — and we say so.",
+    simple: "We don't know: and we say so.",
   },
 };
 
@@ -680,7 +680,7 @@ export async function loadReceipt(receiptId: string): Promise<void> {
   } catch (err) {
     verify.error = err instanceof AskApiError
       ? (err.code === "not_found"
-        ? "No public receipt with that id — it may be private, or never existed."
+        ? "No public receipt with that id: it may be private, or never existed."
         : err.detail)
       : "verification unavailable";
   } finally {
@@ -717,7 +717,7 @@ export const VERDICT_FACES: Record<string, VerdictFace> = {
   },
   unknown: {
     label: "UNKNOWN", token: "proof", glyph: "◌",
-    simple: "We don't know — and we say so.",
+    simple: "We don't know: and we say so.",
   },
 };
 

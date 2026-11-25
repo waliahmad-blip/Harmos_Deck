@@ -64,13 +64,13 @@
   const ATLAS: AtlasEntry[] = [
     { glyph: "◈", name: "COCKPIT",   route: "/cockpit",   desc: "Mission control. Posture, live signals, the module grid." },
     { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the conclave deliberate and rule." },
-    { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents — live blueprint preview." },
-    { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened — or didn't." },
+    { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents: live blueprint preview." },
+    { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened: or didn't." },
     { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "The tri-agent council: Harmos + Noorix + Aegis, 2-of-3 quorum." },
     { glyph: "⌬", name: "MACHINA",   route: "/machina",   desc: "Economics. Tiers, settlement, the sovereign fund." },
     { glyph: "✦", name: "AGORA",     route: "/agora",     desc: "The marketplace. Orders, escrow, settlement flows." },
     { glyph: "⛨", name: "CUSTODIAN", route: "/custodian", desc: "Treasury & escrow custody. Wallets, holds, payout schedules." },
-    { glyph: "◉", name: "ORACLE",    route: "/oracle",    desc: "Semantic intel. Risk router, drift detection, RAG — and the knowledge board: click any two chips to trace the shortest circuit between concepts." },
+    { glyph: "◉", name: "ORACLE",    route: "/oracle",    desc: "Semantic intel. Risk router, drift detection, RAG: and the knowledge board: click any two chips to trace the shortest circuit between concepts." },
     { glyph: "⎇", name: "GENESIS",   route: "/genesis",   desc: "Sandboxing. WASM sandboxes, syscall audits, fuel metering." },
     { glyph: "▣", name: "CITADEL",   route: "/citadel",   desc: "Hardware enclave. Attestation, PCR registers, PQ key vault." },
     { glyph: "⚠", name: "SENTINEL",  route: "/sentinel",  desc: "Threat defense. Watchdogs, circuit breakers, quarantine." },
@@ -99,8 +99,8 @@
   ];
 
   const KEYS = [
-    { k: "ESC",      desc: "Leave any module — returns to the cockpit" },
-    { k: "CTRL K",   desc: "Command palette — every page, module, action, receipt" },
+    { k: "ESC",      desc: "Leave any module: returns to the cockpit" },
+    { k: "CTRL K",   desc: "Command palette: every page, module, action, receipt" },
     { k: "SPACE ×9", desc: "Skip the boot story instantly" },
     { k: "⏎",        desc: "Submit forms · open the focused receipt" },
     { k: "TAB",      desc: "Walk every control in order, always operable" },
@@ -425,7 +425,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 08 · THE CRYPTOGRAPHIC MOAT</div>
             <h2 class="font-display">PROOF BEATS <span class="spectral-text">PROMISE.</span></h2>
-            <p class="chap-p">Three levels make the ledger absolute — not "we track AI answers," but the immutable cryptographic layer for machine truth. Each level is enforced in the ledger, not promised in a deck.</p>
+            <p class="chap-p">Three levels make the ledger absolute — not "we track agent actions," but the immutable cryptographic layer for machine truth. Each level is enforced in the ledger, not promised in a deck.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">LEVEL 1 · PRE-FLIGHT — EPISTEMIC VETOING </h3>

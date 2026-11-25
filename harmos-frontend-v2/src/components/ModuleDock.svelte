@@ -87,7 +87,7 @@
   }
 </script>
 
-<nav data-tour="dock" class="dock" aria-label="Module dock — all feature surfaces">
+<nav data-tour="dock" class="dock" aria-label="Module dock: all feature surfaces">
   <div class="dock-head mono">
     <span class="dh-label">MODULE DOCK · ALL FEATURES</span>
     <span class="dh-count">{ITEMS.length} SURFACES</span>

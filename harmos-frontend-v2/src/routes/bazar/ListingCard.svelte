@@ -80,7 +80,7 @@
       <div class="ht-stage" style="perspective: 900px">
         <div class="ht-tag" class:ht-flipped={flipped}
              role="button" tabindex="0" aria-pressed={flipped}
-             aria-label="Quote sheet — activate to flip to the sealed side"
+             aria-label="Quote sheet: activate to flip to the sealed side"
              onclick={flip}
              onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flipped = !flipped; } }}>
 

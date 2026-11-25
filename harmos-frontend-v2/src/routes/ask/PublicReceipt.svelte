@@ -95,7 +95,7 @@
         key: "chain",
         label: "CHAIN LINK",
         detail: "This receipt's prev_hash matches the seal of the "
-          + "receipt before it — the sequence is unbroken.",
+          + "receipt before it: the sequence is unbroken.",
         ok: receipt.checks.chain_link_valid,
       },
       {
@@ -158,7 +158,7 @@
         key: "question",
         label: "QUESTION HASH",
         value: receipt.question_hash,
-        note: "the question, hashed — the text itself stays private",
+        note: "the question, hashed: the text itself stays private",
       },
       {
         key: "answer",
@@ -176,7 +176,7 @@
         key: "prev",
         label: "PREV SEAL",
         value: receipt.prev_hash,
-        note: "the receipt before this one — the chain's vertebra",
+        note: "the receipt before this one: the chain's vertebra",
       },
     ];
   });

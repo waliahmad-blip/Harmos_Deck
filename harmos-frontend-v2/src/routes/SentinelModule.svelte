@@ -110,9 +110,9 @@
     { id: "watch", label: "WATCH", desc: "passive telemetry across all subsystems" },
     { id: "flag", label: "FLAG", desc: "anomaly cell crosses suspect threshold" },
     { id: "contain", label: "CONTAIN", desc: "breaker trips · entity quarantined" },
-    { id: "escalate", label: "ESCALATE", desc: "operator silence — trustee chain engaged" },
+    { id: "escalate", label: "ESCALATE", desc: "operator silence: trustee chain engaged" },
     { id: "adjudicate", label: "ADJUDICATE", desc: "slashing court convenes on evidence" },
-    { id: "lockdown", label: "LOCKDOWN", desc: "sovereign halt — only the quorum can release" },
+    { id: "lockdown", label: "LOCKDOWN", desc: "sovereign halt: only the quorum can release" },
   ];
 
   const ISO_PRESETS: Array<{ kind: QuarantineEntry["kind"]; label: string; desc: string; name: string; reason: string; risk: QuarantineEntry["risk"]; icon: string }> = [
@@ -218,11 +218,11 @@
   let drillRunning = $state(false);
   let acked = $state(0);
   let journal = $state<LogEntry[]>([
-    { t: "T+00:00", tone: "info", msg: "sentinel console online — 8 breakers watched" },
-    { t: "T+00:02", tone: "warn", msg: "oracle breaker drifting — fail rate 11/1k" },
-    { t: "T+00:05", tone: "ok", msg: "dead man's switch disarmed — operator check-in" },
-    { t: "T+00:09", tone: "err", msg: "Q-201 isolated — heartbeat spoof signature" },
-    { t: "T+00:12", tone: "info", msg: "staking pool sweep — 24,180 HOS bonded" },
+    { t: "T+00:00", tone: "info", msg: "sentinel console online: 8 breakers watched" },
+    { t: "T+00:02", tone: "warn", msg: "oracle breaker drifting: fail rate 11/1k" },
+    { t: "T+00:05", tone: "ok", msg: "dead man's switch disarmed: operator check-in" },
+    { t: "T+00:09", tone: "err", msg: "Q-201 isolated: heartbeat spoof signature" },
+    { t: "T+00:12", tone: "info", msg: "staking pool sweep: 24,180 HOS bonded" },
     { t: "T+00:15", tone: "warn", msg: "AG-07 missed 2 consecutive heartbeats" },
   ]);
   let seq = 0;
@@ -425,7 +425,7 @@
 
   function runDrill(): void {
     // A drill stages real state on the gateway or it does not run at all.
-    log("err", "fire drill unavailable — no gateway endpoint wired");
+    log("err", "fire drill unavailable: no gateway endpoint wired");
   }
 
   // ── Sim engine ───────────────────────────────────────────────────────

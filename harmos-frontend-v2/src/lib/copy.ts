@@ -239,7 +239,7 @@ export const copy = {
     },
     anchoring: {
       term: "Bitcoin anchoring",
-      display: "locked into Bitcoin's public record — permanent, independent of us",
+      display: "locked into Bitcoin's public record: permanent, independent of us",
       scope:
         "The daily value, never an individual receipt. A receipt sits inside the record; the receipt itself is not written there.",
     },

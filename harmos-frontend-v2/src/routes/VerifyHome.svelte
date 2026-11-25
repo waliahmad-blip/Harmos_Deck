@@ -59,7 +59,7 @@
       color: "#f59e0b",
       glow: "rgba(245, 158, 11, 0.36)",
       scanY: 150,
-      summary: "Recomputes the Merkle evidence root in your browser from public hashes alone — zero plaintext needed.",
+      summary: "Recomputes the Merkle evidence root in your browser from public hashes alone: zero plaintext needed.",
       isolation: "ISOLATED FAULT → Modified source citation or mismatched artifact hash."
     }
   ];
@@ -176,7 +176,7 @@
       bundle = JSON.stringify(parsed, null, 2);
       err = "";
     } catch {
-      err = "Cannot format — fix invalid JSON syntax first.";
+      err = "Cannot format: fix invalid JSON syntax first.";
     }
   }
 

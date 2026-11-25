@@ -107,7 +107,7 @@
 <section class="trees" aria-labelledby="trees-h">
   <SignInGate />
   <header class="tr-head">
-    <h1 id="trees-h" class="mono">THE TREES</h1>
+    <h1 id="trees-h" class="mono">THE RECEIPT TREES</h1>
     {#if trees}
       <span class="tr-badge mono" data-source={trees.source} title={trees.reason ?? ""}>{badge(trees)}</span>
       <span class="tr-asof mono">as of {trees.asOf}</span>
@@ -203,7 +203,7 @@
               recomputed <code>{walks.day.computedRoot}</code> — {walks.day.ok ? "matches" : `FAILED: ${walks.day.reason}`}</li>
             <li class:ok={walks.checkpoint.ok} class:bad={!walks.checkpoint.ok}>checkpoint root of <strong>{p.checkpoint.size}</strong> days, {p.checkpoint.path.length} siblings:
               recomputed <code>{walks.checkpoint.computedRoot}</code> — {walks.checkpoint.ok ? "matches" : `FAILED: ${walks.checkpoint.reason}`}</li>
-            <li>anchor: {p.anchor ? `${p.anchor.status}${p.anchor.block_height ? `, Bitcoin block ${p.anchor.block_height}` : ", no block height yet"}` : "not anchored — no Bitcoin block height exists for this day"}</li>
+            <li>anchor: {p.anchor ? `${p.anchor.status}${p.anchor.block_height ? `, Bitcoin block ${p.anchor.block_height}` : ", no block height yet"}` : "not anchored: no Bitcoin block height exists for this day"}</li>
           </ol>
           <p class="tr-note">Each size above is the committed tree's size; a path alone does not fix it. Server flags: day {p.day.verified ? "true" : "false"}, checkpoint {p.checkpoint.verified ? "true" : "false"}.</p>
         {:else}

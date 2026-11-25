@@ -267,7 +267,7 @@
           <input class="field mono" type="text" bind:value={popEnclave} placeholder="enclave id" aria-label="enclave id" />
           <input class="field mono" type="text" bind:value={popNonce} placeholder="nonce" aria-label="nonce" />
         </div>
-        <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key — 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
+        <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
         <textarea class="field mono" bind:value={popSig} placeholder="signature hex over agent:enclave:nonce" rows="2" aria-label="signature"></textarea>
         <button class="btn-ghost proof btn-sm" type="button" disabled={popBusy || popPubkey.length !== 5184} onclick={popAttest}>{popBusy ? "ATTESTING…" : "ATTEST AGENT"}</button>
         {#if popMsg}<div class="op-msg mono">{popMsg}</div>{/if}

@@ -209,7 +209,7 @@
     try {
       const w = (await gateway.herald.registerWebhook({ url: whUrl.trim(), label: whLabel.trim() })) as unknown as Webhook;
       webhooks = [...webhooks, w];
-      whLog = "REGISTERED — secret issued once, store it";
+      whLog = "REGISTERED: secret issued once, store it";
       whSrc = "LIVE";
     } catch (e) {
       whLog = e instanceof Error ? `REGISTER — ${e.message}` : "REGISTER unavailable";
@@ -429,7 +429,7 @@
             <select class="hd-input mono" bind:value={bcSeverity} aria-label="Broadcast severity"><option>INFO</option><option>WARN</option><option>CRITICAL</option></select>
             <input class="hd-input mono" type="text" bind:value={bcTitle} placeholder="title" />
           </div>
-          <input class="hd-input mono" type="text" bind:value={bcBody} placeholder="body — fans out to matching subscriptions" />
+          <input class="hd-input mono" type="text" bind:value={bcBody} placeholder="body: fans out to matching subscriptions" />
           <button type="button" class="hd-btn mono" onclick={publish} disabled={!bcTitle.trim() || !bcBody.trim()}>PUBLISH + FAN OUT</button>
         </div>
       </section>

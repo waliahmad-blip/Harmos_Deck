@@ -136,7 +136,7 @@
   let invariantCheck = $state<{ name: string; ok: boolean }[]>([]);
   let templates = $state<{ name: string; desc: string; rules: number; tags: string }[]>([]);
   function compilePolicy() {
-    genesisErr = "POLICY COMPILE — unavailable on this gateway";
+    genesisErr = "POLICY COMPILE: unavailable on this gateway";
     compileOut = null; invariantCheck = [];
   }
 

@@ -81,7 +81,7 @@
       }
       items = bench;
       if (bench.length === 0) {
-        note = "NO APPEALS BEFORE THE BENCH — the tier-1 court is holding its own.";
+        note = "NO APPEALS BEFORE THE BENCH: the tier-1 court is holding its own.";
       }
     } catch (e) {
       note = errLine(e);
@@ -104,10 +104,10 @@
       <WardConstellation votes={0} quorum={5} sealed={false} />
       <ObserverVeil
         plane="THE SYNOD BENCH"
-        what="Every appeal you carry here sits at its own octagon table — a seat's rim glows when a ward's blind ballot lands, the vote sealed until the bench seals."
+        what="Every appeal you carry here sits at its own octagon table: a seat's rim glows when a ward's blind ballot lands, the vote sealed until the bench seals."
         sees={[
           "Your appeals, each drawn as its own eight-seat table",
-          "Ballots landing in real time — count visible, votes blind",
+          "Ballots landing in real time: count visible, votes blind",
           "The sealed outcome the moment the bench closes",
         ]} />
     </div>

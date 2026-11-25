@@ -90,10 +90,10 @@
   {#if observer}
     <ObserverVeil
       plane="THE DEAL INBOX"
-      what="Buying and selling in one feed — every room where you stand as buyer or seller, newest activity first, filtered by deal state."
+      what="Buying and selling in one feed: every room where you stand as buyer or seller, newest activity first, filtered by deal state."
       sees={[
         "Every deal room you stand in, with its live state chip",
-        "One click into any room — terms, proofs, the chain, the court door",
+        "One click into any room: terms, proofs, the chain, the court door",
         "State filters across the nine deal states",
       ]} />
   {:else}

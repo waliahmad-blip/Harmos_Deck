@@ -85,7 +85,7 @@
     const p = Number(price);
     if (!(p > 0)) return "";
     const rate = FX_REF_USD[currency];
-    if (!rate) return "NO STATIC REFERENCE FOR CRYPTO — the deal room agrees the live rate";
+    if (!rate) return "NO STATIC REFERENCE FOR CRYPTO: the deal room agrees the live rate";
     return `≈ USD ${(p / rate).toLocaleString(undefined, { maximumFractionDigits: 2 })} · REFERENCE — STATIC PILOT RATES`;
   });
 
@@ -174,7 +174,7 @@
         </button>
         {#if polishOpen}
           <textarea class="bz-textarea" maxlength="8000" rows="4"
-                    placeholder="Paste the raw marketplace post here — the model rewrites it into a clean draft. Nothing publishes from here."
+                    placeholder="Paste the raw marketplace post here: the model rewrites it into a clean draft. Nothing publishes from here."
                     bind:value={polishRaw}></textarea>
           <div class="bz-row" style="margin-top:8px">
             <button class="bz-btn ghost" onclick={polish}
@@ -194,7 +194,7 @@
       <label class="bz-label" for="sl-title">TITLE
         <span class="sl-count">{title.length}/120</span></label>
       <input id="sl-title" class="bz-input" maxlength="120"
-             placeholder="ThinkPad X1 Carbon Gen 11 — mint, sealed box" bind:value={title} />
+             placeholder="ThinkPad X1 Carbon Gen 11: mint, sealed box" bind:value={title} />
 
       <label class="bz-label" for="sl-desc">DESCRIPTION
         <span class="sl-count">{description.length}/4000</span></label>
@@ -289,7 +289,7 @@
     <!-- crate 6 · the goods -->
     <div class="sl-crate" style="--i:6">
       <span class="bz-label">PHOTO — CONTENT-HASHED BEFORE IT MOVES</span>
-      <DropZone hint="Lay a photo of the goods on the press — the hash seals with the manifest"
+      <DropZone hint="Lay a photo of the goods on the press: the hash seals with the manifest"
                 onsealed={onPhotoSealed} />
       {#if uploading}<p class="bz-dim" style="font-size:11px">UPLOADING THE BYTES…</p>{/if}
       {#if photoKey}

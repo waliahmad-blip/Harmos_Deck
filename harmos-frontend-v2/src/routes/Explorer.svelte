@@ -235,9 +235,9 @@
           {/if}
         </div>
 
-        <!-- ── §3 MERKLE-DAG VISUAL ──────────────────────────────────────── -->
+        <!-- ── §3 RECEIPT LEDGER VISUAL ──────────────────────────────────────── -->
         <div class="dag-section hud-panel">
-          <h2 class="micro">MERKLE-DAG STRUCTURE</h2>
+          <h2 class="micro">RECEIPT LEDGER STRUCTURE</h2>
           <button class="btn-ghost btn-sm" onclick={() => (dagOpen = !dagOpen)}>{dagOpen ? "COLLAPSE" : "EXPAND DAG"}</button>
           {#if dagOpen}
             <div class="dag-canvas viz-grid-bg" aria-label="Merkle DAG visualization">
@@ -491,7 +491,7 @@
        ESCROW   → 3-of-4 threshold signatures needed to release
        HALTED   → the Synod vetoed; the action did NOT execute
 
-     THE MERKLE-DAG (what the visual represents)
+     THE RECEIPT LEDGER (what the visual represents)
        Every receipt is a LEAF in a binary tree.
        Each pair of leaves hashes into a parent node.
        Parents hash upward until a single ROOT exists.
@@ -609,7 +609,7 @@
 <!-- ═════════════════════════════════════════════════════════════════════
      Explorer — Phase 13 extended reference
 
-     THE MERKLE-DAG VISUAL (what the operator sees)
+     THE RECEIPT LEDGER VISUAL (what the operator sees)
        The CSS-built tree shows: the ROOT (cyan, top) → PARENT nodes
        (emerald, middle) → LEAF nodes (dim, bottom — individual receipts).
        The cyan edge lines connect the tree levels. The visual is a static

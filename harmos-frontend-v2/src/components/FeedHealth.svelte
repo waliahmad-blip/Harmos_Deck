@@ -83,7 +83,7 @@
       await navigator.clipboard.writeText(text);
       say("Report copied to clipboard.");
     } catch {
-      say("Clipboard unavailable — use export instead.");
+      say("Clipboard unavailable: use export instead.");
     }
   }
 

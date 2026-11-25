@@ -55,8 +55,8 @@
       await gateway.bazar.sentinelFlagAction(t, id,
         { action, reason: reason.trim() });
       actOk = action === "dismiss"
-        ? "DISMISSED — on the record, with your reason."
-        : "ACTED — the hammer fell where the file said. Resolved exactly once.";
+        ? "DISMISSED: on the record, with your reason."
+        : "ACTED: the hammer fell where the file said. Resolved exactly once.";
       confirmAction = "";
       const res = await gateway.bazar.sentinelFlag(t, id);
       flag = res.flag ?? res;
@@ -76,9 +76,9 @@
     <h2 class="bz-title bz-mt" style="font-size:17px">THE FLAG FILE</h2>
     <ObserverVeil
       plane="THE FLAG FILE"
-      what="One file, and the one hammer. The full flag plus its resolution — acting resolves EXACTLY once, and the hammer routes to real access mechanics, never to a Verdict."
+      what="One file, and the one hammer. The full flag plus its resolution: acting resolves EXACTLY once, and the hammer routes to real access mechanics, never to a Verdict."
       sees={[
-        "The full file — severity, subject, dedupe key, structured evidence",
+        "The full file: severity, subject, dedupe key, structured evidence",
         "The resolution record, written once and final",
         "The one hammer: dismiss or act, with a public sealed reason",
       ]} />
@@ -180,8 +180,8 @@
         {:else}
           <div class="bz-err bz-mt">
             {confirmAction === "act"
-              ? "ACT — route this file to real access mechanics? There is no reopen."
-              : "DISMISS — close this file as unsupported? There is no reopen."}
+              ? "ACT: route this file to real access mechanics? There is no reopen."
+              : "DISMISS: close this file as unsupported? There is no reopen."}
             <div class="bz-row" style="margin-top:10px">
               <button class="bz-btn danger" onclick={() => resolve(confirmAction as "act" | "dismiss")}
                       disabled={busy}>

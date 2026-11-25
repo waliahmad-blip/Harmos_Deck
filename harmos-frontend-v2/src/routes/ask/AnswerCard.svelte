@@ -365,7 +365,7 @@
       <button class="act watch-act" onclick={() => void createWatch(24)}
               disabled={cardActions.busy === "watch" ||
                         Boolean(cardActions.watchCreated)}
-              title="Save this question — we re-check it and tell you if the verdict moves">
+              title="Save this question: we re-check it and tell you if the verdict moves">
         <span class="act-glyph" aria-hidden="true">◉</span>
         {cardActions.watchCreated
           ? "SAVED — RE-CHECK SET"

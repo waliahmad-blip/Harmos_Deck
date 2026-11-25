@@ -5,7 +5,7 @@
   // 128-hex SHA-512 content hash embosses character by character.
   // The emitted property is still named sha256 because the wire field
   // names content_sha256/payload_sha256 are legacy; the VALUE is SHA-512.
-  let { accept = "image/*,application/pdf", hint = "Lay the payment proof on the press — or tap to choose",
+  let { accept = "image/*,application/pdf", hint = "Lay the payment proof on the press: or tap to choose",
         onsealed = (_: { file: File; sha256: string }) => {} }:
     { accept?: string; hint?: string;
       onsealed?: (r: { file: File; sha256: string }) => void } = $props();

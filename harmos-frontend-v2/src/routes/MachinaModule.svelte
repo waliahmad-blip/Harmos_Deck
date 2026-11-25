@@ -480,7 +480,7 @@
               <input class="mach-field mono" bind:value={regName} placeholder="agent name" />
               <input class="mach-field mono" bind:value={regEntity} placeholder="operator entity" />
               <input class="mach-field mono" bind:value={regCaps} placeholder="capabilities (comma-separated)" />
-              <textarea class="mach-field mono" bind:value={regKey} placeholder="ML-DSA-87 public key — 5184 lowercase hex" rows="2"></textarea>
+              <textarea class="mach-field mono" bind:value={regKey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2"></textarea>
               <button class="mach-btn mono" onclick={registerPassportRun} disabled={!regName.trim() || regKey.trim().length !== 5184}>REGISTER</button>
               {#if actionError}<div class="mach-err mono" role="alert">{actionError}</div>{/if}
             </div>
@@ -629,7 +629,7 @@
       <section class="mach-panel">
         <div class="sp-head">
           <div><div class="m-section-title mono">21 · AGENT TELEMETRY · HEARTBEAT</div><p class="sp-sub">GET /v1/machina/telemetry/agents · POST /heartbeat</p></div>
-          <button class="mach-btn mono" onclick={() => { actionError = "HEARTBEAT — unavailable on this gateway"; }}>RECORD HEARTBEAT</button>
+          <button class="mach-btn mono" onclick={() => { actionError = "HEARTBEAT: unavailable on this gateway"; }}>RECORD HEARTBEAT</button>
         </div>
         {#if hbOut}<div class="hb-out mono">{hbOut}</div>{/if}
         <div class="tele-table">
@@ -757,7 +757,7 @@
         </div>
         <div class="reg-row">
           <input class="mach-field mono" bind:value={certOut} placeholder="agent to certify" />
-          <button class="mach-btn mono" onclick={() => { if (!certOut.trim()) return; certMsg = "CERTIFY needs a gateway endpoint — none is served, so no certificate is fabricated."; }}>CERTIFY</button>
+          <button class="mach-btn mono" onclick={() => { if (!certOut.trim()) return; certMsg = "CERTIFY needs a gateway endpoint: none is served, so no certificate is fabricated."; }}>CERTIFY</button>
         </div>
           {#if certMsg}<div class="hx-refusal mono">{certMsg}</div>{/if}
       </section>

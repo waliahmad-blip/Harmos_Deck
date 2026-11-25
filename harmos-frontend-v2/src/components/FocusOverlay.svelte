@@ -92,7 +92,7 @@
     ],
     chronicle: [
       { label: "CHANNELS", run: () => gateway.chronicle.channels() },
-      { label: "MERKLE-DAG", run: () => gateway.chronicle.merkleDag() },
+      { label: "RECEIPT LEDGER", run: () => gateway.chronicle.merkleDag() },
       { label: "GENERATE ANCHOR", run: () => gateway.chronicle.anchor({ target: "head" }) },
     ],
     conduit: [
@@ -112,7 +112,7 @@
     ],
     conclave: [
       { label: "RECEIPTS", run: () => gateway.conclave.receipts(10) },
-      { label: "ESCROW PENDING", run: () => gateway.conclave.escrowPending() },
+      { label: "AWAITING SETTLEMENT", run: () => gateway.conclave.escrowPending() },
       { label: "POLICIES", run: () => gateway.conclave.policies() },
     ],
     verdict: [
@@ -328,7 +328,7 @@
                 onmousedown={() => startHold(a.label, a.run)}
                 onmouseup={cancelHold}
                 onmouseleave={cancelHold}
-                title="Hold 1.5s to arm — this is a WRITE action"
+                title="Hold 1.5s to arm: this is a WRITE action"
               >
                 {#if holdAction === a.label}
                   <span class="hold-fill" style="width:{holdPct}%"></span>

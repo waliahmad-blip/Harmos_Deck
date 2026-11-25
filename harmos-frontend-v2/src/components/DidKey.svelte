@@ -26,7 +26,7 @@
 
 {#if resolved}
   <div class="did-key">
-    <span class="dk-label mono">ML-DSA-87 / FIPS 204 / RFC 9964</span>
+    <span class="dk-label mono">Verified Identity Key (DID) · ML-DSA-87 / FIPS 204</span>
     <div class="dk-jwk mono">
       <span>kty: {resolved.kty}</span>
       <span>alg: {resolved.alg}</span>
@@ -35,7 +35,7 @@
     </div>
   </div>
 {:else}
-  <div class="did-key none mono">NO REGISTERED DID KEY</div>
+  <div class="did-key none mono">NO VERIFIED IDENTITY KEY REGISTERED</div>
 {/if}
 
 <style>

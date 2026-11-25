@@ -591,7 +591,7 @@
               <span class="cu-held">{w.held > 0 ? `${w.held.toFixed(2)} HELD` : "0.00 HELD"} · <b class="cu-avail">{walletAvailable(w).toFixed(2)} AVAIL</b></span>
             </button>
           {:else}
-            <div class="cu-empty-state mono"><span class="cu-empty-orb" aria-hidden="true"></span>{walSrc === "LIVE" ? "No wallets yet — create the first treasury wallet." : "Treasury offline — no live wallet data. Reconnect the gateway."}</div>
+            <div class="cu-empty-state mono"><span class="cu-empty-orb" aria-hidden="true"></span>{walSrc === "LIVE" ? "No wallets yet: create the first treasury wallet." : "Treasury offline: no live wallet data. Reconnect the gateway."}</div>
           {/each}
         </div>
         <div class="cu-form">

@@ -48,7 +48,7 @@
     try {
       await gateway.bazar.vouch(bz.session.token, id,
         vouchNote.trim() ? { note: vouchNote.trim() } : {});
-      vouchMsg = "VOUCH STAKED — your Verdict now rides on theirs.";
+      vouchMsg = "VOUCH STAKED: your Verdict now rides on theirs.";
       vouchNote = "";
       vouchStamped = true;
     } catch (e) {

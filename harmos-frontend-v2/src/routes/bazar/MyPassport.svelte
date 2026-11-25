@@ -156,11 +156,11 @@
         kept-word rate. It is yours; observers see the door, not the herald.</p>
       <ObserverVeil
         plane="MY PASSPORT"
-        what="Your herald identity unmasked: the Verdict badge, seal quota, kept-word rate, home realm — plus the doors to edit, settings, and the deal inbox."
+        what="Your herald identity unmasked: the Verdict badge, seal quota, kept-word rate, home realm: plus the doors to edit, settings, and the deal inbox."
         sees={[
           "Your Verdict badge and tier, live from the ledger",
           "Seal quota, kept-word rate, sealed deal count",
-          "Your signal log — every marketplace message sealed, even the muted ones",
+          "Your signal log: every marketplace message sealed, even the muted ones",
         ]} />
     </section>
     <div class="pp-side">
@@ -186,7 +186,7 @@
               <VerdictBadge score={herald.verdict_score ?? null} label="YOUR VERDICT" size={118} />
               <div>
                 <h2 class="bz-title" style="font-size:19px">{herald.display_name ?? "UNNAMED HERALD"}</h2>
-                <p class="bz-sub" style="margin-bottom:8px">{herald.trade_focus ?? "Say what you trade — it travels with the passport."}</p>
+                <p class="bz-sub" style="margin-bottom:8px">{herald.trade_focus ?? "Say what you trade: it travels with the passport."}</p>
                 <div class="bz-row">
                   <span class="bz-chip">TIER {herald.tier ?? 1}</span>
                   <span class="bz-chip">{String(herald.status ?? "active").toUpperCase()}</span>

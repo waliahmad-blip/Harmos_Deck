@@ -22,7 +22,7 @@ export const MODULES: readonly ModuleDef[] = [
   // ── LEFT RAIL ────────────────────────────────────────────────
   { id: "genesis",  name: "GENESIS",  subtitle: "AGENT STUDIO & SANDBOXING", rail: "left", color: "intel",
     brief: "Spawn WASM sandboxes, deploy modules, audit syscalls and meter fuel for agent code.",
-    hint: "Click FOCUS to open the sandbox console — spawn a sandbox or inspect the syscall allowlist." },
+    hint: "Click FOCUS to open the sandbox console: spawn a sandbox or inspect the syscall allowlist." },
   { id: "oracle",   name: "ORACLE",   subtitle: "SEMANTIC INTEL · 4-TIER RISK ROUTER", rail: "left", color: "proof",
     brief: "Routes every signal through a 4-tier risk router; epistemic scan, drift detection, RAG search.",
     hint: "Watch the risk tier router update. Use FOCUS to run a route request against the live gateway.",
@@ -32,8 +32,8 @@ export const MODULES: readonly ModuleDef[] = [
     hint: "Green means attestation is fresh. FOCUS shows PCR registers and lets you rotate keys.",
   },
   { id: "core",     name: "CORE",     subtitle: "KERNEL · MLTA ENGINE", rail: "left", color: "intel",
-    brief: "The Merkle-Ledger Trust Anchor kernel: receipt verification, Merkle proofs, manifest integrity.",
-    hint: "This is the trust root — every receipt chains back to CORE. FOCUS opens manifest + Merkle status.",
+    brief: "The Merkle-Ledger Trust Anchor kernel: receipt verification, batch proofs, manifest integrity.",
+    hint: "This is the trust root: every receipt chains back to CORE. FOCUS opens manifest + Merkle status.",
   },
   { id: "sentinel", name: "SENTINEL", subtitle: "THREAT DEFENSE · ISOLATION", rail: "left", color: "amber",
     brief: "Watchdogs, circuit breakers, dead-man's switch, quarantine and slashing enforcement.",
@@ -41,7 +41,7 @@ export const MODULES: readonly ModuleDef[] = [
   },
   { id: "verdict",  name: "VERDICT",  subtitle: "ADJUDICATION · DISPUTE ENGINE", rail: "left", color: "proof",
     brief: "Dispute intake, evidence pools with provenance hashing, margin-based rulings, appeals and a hash-chained verdict ledger.",
-    hint: "Open the module page for the full ruling chamber — dry-run a ruling before you seal it.",
+    hint: "Open the module page for the full ruling chamber: dry-run a ruling before you seal it.",
   },
   { id: "custodian", name: "CUSTODIAN", subtitle: "TREASURY · ESCROW CUSTODY", rail: "left", color: "harmos",
     brief: "Wallets, escrow holds, settlement batches with a 25bps fee, payout schedules and co-sign withdrawal policies.",
@@ -74,7 +74,7 @@ export const MODULES: readonly ModuleDef[] = [
   },
   { id: "agora",    name: "AGORA",    subtitle: "AGENT SERVICE MARKETPLACE", rail: "right", color: "amber",
     brief: "Sellers publish service listings, buyers place orders, escrow rides CUSTODIAN, disputes escalate to VERDICT.",
-    hint: "Place an order on the module page — watch the escrow hold appear in CUSTODIAN.",
+    hint: "Place an order on the module page: watch the escrow hold appear in CUSTODIAN.",
   },
 ];
 

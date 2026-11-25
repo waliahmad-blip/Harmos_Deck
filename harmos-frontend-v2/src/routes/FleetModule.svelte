@@ -112,7 +112,7 @@
     { t: "T-09:31", from: 12, to: 11, reason: "cooldown after burst" },
   ]);
   let journal = $state<LogEntry[]>([
-    { t: "T+00:04", tone: "info", msg: "Fleet console attached — 12 agents discovered" },
+    { t: "T+00:04", tone: "info", msg: "Fleet console attached: 12 agents discovered" },
     { t: "T+00:03", tone: "warn", msg: "AG-05 circuit breaker half-open after error burst" },
     { t: "T+00:02", tone: "ok",   msg: "Rollout RO-104 advanced to stage 2/5 (20% traffic)" },
   ]);
@@ -215,7 +215,7 @@
   // ── Fleet-wide commands ──────────────────────────────────────────────
   function restartDegraded() {
     const targets = agents.filter((a) => a.status === "degraded" || a.cb !== "closed");
-    if (!targets.length) { log("info", "fleet command: no degraded agents — nothing to restart"); return; }
+    if (!targets.length) { log("info", "fleet command: no degraded agents: nothing to restart"); return; }
     for (const t of targets) restartAgent(t.id);
     log("ok", `fleet command: recycled ${targets.length} degraded node(s)`);
   }
@@ -267,7 +267,7 @@
 
   // ── Rollouts ─────────────────────────────────────────────────────────
   function startRollout() {
-    if (!roService.trim()) { log("err", "rollout rejected — no service name"); return; }
+    if (!roService.trim()) { log("err", "rollout rejected: no service name"); return; }
     roSeq++;
     const stages = roStrategy === "bluegreen" ? 2 : roStrategy === "rolling" ? 8 : Math.max(2, Math.round(50 / Math.max(5, roPerStage)));
     const r: Rollout = {
@@ -463,7 +463,7 @@
             </select>
           </div>
           <div class="f-form-row">
-            <input id="ft" class="f-input mono f-grow" placeholder="task payload — e.g. reindex knowledge graph"
+            <input id="ft" class="f-input mono f-grow" placeholder="task payload: e.g. reindex knowledge graph"
                    bind:value={taskPayload} onkeydown={(e) => e.key === "Enter" && submitTask()}/>
             <button class="f-btn mono" style="--bc:{ACCENT}" onclick={submitTask} type="button">SUBMIT</button>
           </div>
@@ -488,7 +488,7 @@
             </div>
           {:else}
             <div class="f-empty mono">
-              {tasks.length ? "Nothing in this state — pick another tab." : "No tasks yet — submit one above."}
+              {tasks.length ? "Nothing in this state: pick another tab." : "No tasks yet: submit one above."}
             </div>
           {/each}
         </div>

@@ -131,7 +131,7 @@
       // A request created before reservations existed cannot be approved:
       // the accounting drift is an operator decision, not a generic failure.
       submitError = /drift|reservation|reserved/i.test(raw)
-        ? "requires operator review — this request predates fund reservation"
+        ? "requires operator review: this request predates fund reservation"
         : raw;
     } finally {
       if (alive) submitting = false;

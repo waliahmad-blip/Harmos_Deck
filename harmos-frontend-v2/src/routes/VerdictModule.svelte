@@ -148,7 +148,7 @@
       ruleErr = "";
     } catch (e) {
       // A ruling is a signed record. No client-side verdict is ever invented.
-      ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED — no verdict was issued";
+      ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED: no verdict was issued";
     }
     ruling = false;
     ruleNote = "";
@@ -325,7 +325,7 @@
       const v = (await gateway.verdict.ruleAppeal(d.dispute_id, { note: "appeal review" })) as Any;
       appealLog = `APPEAL RULED: ${v.ruling} @ ${((v.confidence as number) * 100).toFixed(0)}%`;
       verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: v.evidence_merkle as string, chain_hash: v.chain_hash as string, prev_chain_hash: v.prev_chain_hash as string }, ...verdicts];
-    } catch { appealLog = "APPEAL RULED (SIM) — chain extended"; }
+    } catch { appealLog = "APPEAL RULED (SIM): chain extended"; }
   }
 
   async function auditChain() {
@@ -446,7 +446,7 @@
     <div class="vd-actionerror mono" role="alert">{actionError}<button type="button" class="vd-dismiss mono" onclick={() => (actionError = "")}>DISMISS</button></div>
   {/if}
   {#if disputes.length === 0}
-    <div class="vd-empty mono"><span class="vd-empty-orb" aria-hidden="true"></span>{dispSrc === "LIVE" ? "No disputes yet — open the first case." : "Adjudication offline — no live dispute data. Reconnect the gateway."}</div>
+    <div class="vd-empty mono"><span class="vd-empty-orb" aria-hidden="true"></span>{dispSrc === "LIVE" ? "No disputes yet: open the first case." : "Adjudication offline: no live dispute data. Reconnect the gateway."}</div>
   {/if}
   <div class="m-glow" aria-hidden="true"></div>
 
@@ -497,7 +497,7 @@
       <span class="m-section-title">THE WEIGHING — {sel ? sel.dispute_id : "NO DISPUTE"}</span>
       <span class="src-chip" class:live={evSrc === "LIVE"}>{evSrc} EVIDENCE WEIGHTS</span>
     </div>
-    <svg class="bt-svg" viewBox="0 0 400 270" role="img" aria-label="The weighing — evidence levels hero">
+    <svg class="bt-svg" viewBox="0 0 400 270" role="img" aria-label="The weighing: evidence levels hero">
       <defs>
         <linearGradient id="tw-liq-c" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stop-color={A} stop-opacity="0.55" />
@@ -603,7 +603,7 @@
             </select>
             <input class="vd-input mono" type="number" min="0" step="1" bind:value={openAmount} aria-label="claim amount" />
           </div>
-          <input class="vd-input mono" type="text" bind:value={openClaim} placeholder="claim statement — what was violated" />
+          <input class="vd-input mono" type="text" bind:value={openClaim} placeholder="claim statement: what was violated" />
           <button type="button" class="vd-btn mono" style="--btn-a: {A}" onclick={openDispute} disabled={!openClaimant.trim() || !openRespondent.trim() || !openClaim.trim()}>OPEN DISPUTE</button>
         </div>
       </section>
@@ -706,7 +706,7 @@
             <select class="vd-input mono" bind:value={evKind} aria-label="Evidence kind"><option>RECEIPT</option><option>LOG</option><option>ATTESTATION</option><option>TESTIMONY</option><option>METRIC</option></select>
             <input class="vd-input mono vd-w-in" type="number" min="0.5" max="10" step="0.5" bind:value={evWeight} aria-label="weight" />
           </div>
-          <input class="vd-input mono" type="text" bind:value={evContent} placeholder="evidence summary — hashed on submission" />
+          <input class="vd-input mono" type="text" bind:value={evContent} placeholder="evidence summary: hashed on submission" />
           <button type="button" class="vd-btn mono" style="--btn-a: {A}" onclick={submitEvidence} disabled={!evContent.trim()}>SUBMIT EVIDENCE</button>
         </div>
       </section>

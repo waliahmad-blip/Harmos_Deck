@@ -1,5 +1,5 @@
 <script lang="ts">
-  // DELEGATION BUNDLE — public delegated signer records from the gateway.
+  // AUTHORIZED SIGNERS — public delegated signer records from the gateway.
   // HONESTY: this client pins no Genesis root, so it can never claim the
   // delegation is verified. It shows the records and says the root is not
   // pinned here. The endpoint does not serve the root; pinning is out of band.
@@ -63,7 +63,7 @@
       const msg = e instanceof Error ? e.message : String(e);
       if (/429|rate/i.test(msg)) {
         if (!retryAt) retryAt = Date.now() + 60_000;
-        err = "rate limited — the gateway allows 60 requests per minute per IP";
+        err = "rate limited: the gateway allows 60 requests per minute per IP";
       } else {
         err = msg || "the signer bundle did not answer";
       }

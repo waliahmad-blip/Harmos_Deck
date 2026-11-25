@@ -37,7 +37,7 @@
       keyNum: "1",
       name: "BAZAR",
       tag: "MARKET",
-      line: "Browse, post and seal deals in the community square — a notary built into every handshake.",
+      line: "Browse, post and seal deals in the community square: a notary built into every handshake.",
       primitive: "DUAL-KEY ESCROW · NOTARIZED HANDSHAKE",
       bearing: "315° NW",
       angle: -45,
@@ -47,7 +47,7 @@
       glow: "rgba(245, 158, 11, 0.34)",
       cta: "ENTER THE SQUARE",
       operator: false,
-      aria: "Bazar — browse, post and seal deals in the community square"
+      aria: "Bazar: browse, post and seal deals in the community square"
     },
     {
       id: "ask",
@@ -55,7 +55,7 @@
       keyNum: "2",
       name: "ASK",
       tag: "VERDICT",
-      line: "Ask anything. Receive a sealed, sourced verdict — free, no signup, no guesswork.",
+      line: "Ask anything. Receive a sealed, sourced verdict: free, no signup, no guesswork.",
       primitive: "SEALED CITATION · ZERO SIGNUP",
       bearing: "045° NE",
       angle: 45,
@@ -65,7 +65,7 @@
       glow: "rgba(0, 229, 255, 0.34)",
       cta: "OPEN THE ORACLE",
       operator: false,
-      aria: "Ask — ask anything, get a sealed sourced verdict"
+      aria: "Ask: ask anything, get a sealed sourced verdict"
     },
     {
       id: "verify",
@@ -73,7 +73,7 @@
       keyNum: "3",
       name: "VERIFY",
       tag: "PROOF",
-      line: "Check any receipt's signature, chain link and evidence root — three runes, reported separately.",
+      line: "Check any receipt's signature, chain link and evidence root: three runes, reported separately.",
       primitive: "3-RUNE AUDIT · SIG / CHAIN / ROOT",
       bearing: "135° SE",
       angle: 135,
@@ -83,7 +83,7 @@
       glow: "rgba(103, 232, 249, 0.34)",
       cta: "RAISE THE MONUMENT",
       operator: false,
-      aria: "Verify — check a receipt's signature, chain and evidence"
+      aria: "Verify: check a receipt's signature, chain and evidence"
     },
     {
       id: "forge",
@@ -91,7 +91,7 @@
       keyNum: "4",
       name: "FORGE",
       tag: "PRIMITIVES",
-      line: "Forge SHA-512 digests and Merkle proofs live, in your own browser — see the math yourself.",
+      line: "Forge SHA-512 digests and batch proofs live, in your own browser: see the math yourself.",
       primitive: "LOCAL SHA-512 · BROWSER MERKLE",
       bearing: "225° SW",
       angle: -135,
@@ -101,7 +101,7 @@
       glow: "rgba(168, 85, 247, 0.34)",
       cta: "LIGHT THE CRUCIBLE",
       operator: false,
-      aria: "Forge — forge SHA-512 and Merkle proofs live in your browser"
+      aria: "Forge: forge SHA-512 and batch proofs live in your browser"
     },
     {
       id: "cockpit",
@@ -109,7 +109,7 @@
       keyNum: "5",
       name: "Q-DECK",
       tag: "OPERATOR",
-      line: "The sovereign command console — every plane, one quorum, sealed behind your key.",
+      line: "The sovereign command console: every plane, one quorum, sealed behind your key.",
       primitive: "MULTI-PLANE QUORUM · KEY-GATED",
       bearing: "000° CORE",
       angle: 0,
@@ -119,7 +119,7 @@
       glow: "rgba(34, 197, 94, 0.36)",
       cta: "ENTER THE DECK",
       operator: true,
-      aria: "Q-Deck — the sovereign command console"
+      aria: "Q-Deck: the sovereign command console"
     }
   ];
 

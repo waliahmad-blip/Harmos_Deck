@@ -124,9 +124,9 @@
   const DEBATE_SCRIPT = [
     { agent: "Worker", stance: "FOR" as Vote, line: "On this question I argue the affirmative: the data supports action now." },
     { agent: "Red Team", stance: "AGAINST" as Vote, line: "Counterpoint: the failure mode is asymmetric. One exploit outweighs ten wins." },
-    { agent: "Compliance", stance: "FOR" as Vote, line: "Checked against the invariant catalog — no constitutional line is crossed." },
+    { agent: "Compliance", stance: "FOR" as Vote, line: "Checked against the invariant catalog: no constitutional line is crossed." },
     { agent: "Reality", stance: "ABSTAIN" as Vote, line: "Ground truth is inconclusive at current confidence. Demanding one more probe." },
-    { agent: "Red Team", stance: "AGAINST" as Vote, line: "That probe costs latency. The chamber has 400ms budget — we are at 310." },
+    { agent: "Red Team", stance: "AGAINST" as Vote, line: "That probe costs latency. The chamber has 400ms budget: we are at 310." },
     { agent: "Arbiter", stance: "FOR" as Vote, line: "Synthesis: adopt with Sentinel circuit-breaker coupling as the guard rail." },
     { agent: "Sentinel", stance: "FOR" as Vote, line: "Breaker armed. Trip threshold set to 2σ over baseline. Proceed." },
     { agent: "Steward", stance: "ABSTAIN" as Vote, line: "Logging abstention for the record. No objection to the synthesis." },
@@ -412,7 +412,7 @@
           {#if debateRunning}<span class="src-chip mono live">ROUND {debateRound} · LIVE</span>{/if}
         </div>
         <div class="debate-input">
-          <input class="debate-field mono" bind:value={debateTopic} placeholder="ENTER A MOTION — e.g. lower quorum threshold for fuel topups" maxlength="90" onkeydown={(e) => e.key === "Enter" && runDebate()} />
+          <input class="debate-field mono" bind:value={debateTopic} placeholder="ENTER A MOTION: e.g. lower quorum threshold for fuel topups" maxlength="90" onkeydown={(e) => e.key === "Enter" && runDebate()} />
           <button class="debate-btn mono" class:running={debateRunning} onclick={runDebate} disabled={debateRunning || !debateTopic.trim()}>
             {debateRunning ? "CHAMBER IN SESSION" : "CONVENE CHAMBER"}
           </button>

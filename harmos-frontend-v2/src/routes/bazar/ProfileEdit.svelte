@@ -102,7 +102,7 @@
   {:else if observer}
     <ObserverVeil
       plane="EDIT THE PASSPORT"
-      what="Cosmetics only — display name, trade focus, bio, currency, locale. Your Verdict, tier, and sealed counts answer to the chain, never to this form."
+      what="Cosmetics only: display name, trade focus, bio, currency, locale. Your Verdict, tier, and sealed counts answer to the chain, never to this form."
       sees={[
         "The five cosmetic fields, prefilled from your live passport",
         "Edits sealed and visible on your public passport immediately",

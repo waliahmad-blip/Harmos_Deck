@@ -517,7 +517,7 @@ export const gateway = {
     telemetry: () => api.request<Any>("/v1/conclave/telemetry"),
     metrics: () => api.request<Any>("/v1/conclave/metrics"),
     // ── Phase 8 deep wrappers ───────────────────────────────────────
-    /** Verify a single receipt against its signature + merkle leaf (LIVE route). */
+    /** Verify a single receipt against its signature + ledger entry (LIVE route). */
     receiptVerify: (receipt: Any) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify(receipt) }),
     /** Batch-verify every loaded receipt in one sweep (LIVE route). */
     receiptBatchVerify: (receipts: Any[]) => api.request<Any>("/v1/receipts/verify", { method: "POST", body: JSON.stringify({ receipts }) }),

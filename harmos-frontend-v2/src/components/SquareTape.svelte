@@ -98,7 +98,7 @@
      role="link" + tabindex make the strip itself the nav surface; the
      inner button carries the explicit affordance for pointer users. -->
 <div class="sttape mono" class:st-off={!link.gatewayUp} role="link"
-     tabindex="0" aria-label="The Square — live bazar counters. Activate to open the bazar."
+     tabindex="0" aria-label="The Square: live bazar counters. Activate to open the bazar."
      onclick={openSquare} onkeydown={onKey}>
 
   <span class="st-brand">

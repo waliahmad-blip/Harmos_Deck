@@ -105,11 +105,11 @@
       {#if observer}
         <ObserverVeil
           plane="REALM HEALTH"
-          what="Every realm on the floor, flagged by open disputes and sentinel flags — the console's early-warning column."
+          what="Every realm on the floor, flagged by open disputes and sentinel flags: the console's early-warning column."
           sees={[
             "Realms ranked by open flags and disputes, with member and deal counts",
             "One click into any realm's public page",
-            "The flags cabinet — every flag the ward layer has raised",
+            "The flags cabinet: every flag the ward layer has raised",
           ]} />
       {:else if realms.length === 0}
         <div class="bz-empty">NO REALMS REPORTING — or the view is quiet tonight.</div>
@@ -143,7 +143,7 @@
       {#if observer}
         <ObserverVeil
           plane="THE TREASURY"
-          what="Where the floor's tithes flow — the projection the sentinel watches for drift."
+          what="Where the floor's tithes flow: the projection the sentinel watches for drift."
           sees={[
             "The live projection: tithes, fees, the floor's flow",
             "Drift named in numbers, not adjectives",
@@ -170,10 +170,10 @@
       {#if observer}
         <ObserverVeil
           plane="THE UPLINK"
-          what="The ward layer's own heartbeat — which wards are watching, what they have caught."
+          what="The ward layer's own heartbeat: which wards are watching, what they have caught."
           sees={[
             "Per-ward uplink state, live from the gateway",
-            "A gray ward is an honest ward — absent, not hidden",
+            "A gray ward is an honest ward: absent, not hidden",
           ]} />
       {:else if wards}
         <dl class="bz-mt">

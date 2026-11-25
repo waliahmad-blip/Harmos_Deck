@@ -60,10 +60,10 @@
     <h2 class="bz-title bz-mt" style="font-size:17px">THE CASE FILE</h2>
     <ObserverVeil
       plane="THE DISPUTE ROOM"
-      what="One dispute's full file: the claim, the evidence chain link by link, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only — the file is their business."
+      what="One dispute's full file: the claim, the evidence chain link by link, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only: the file is their business."
       sees={[
         "The claim and the whole evidence chain, every link verifiable",
-        "The ruling unrolled on the page — outcome, reasoning, transcript hash",
+        "The ruling unrolled on the page: outcome, reasoning, transcript hash",
         "The appeal door, open exactly once, inside its window",
       ]} />
     <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/court")}>BACK TO THE DOCKET</button>

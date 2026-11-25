@@ -972,7 +972,7 @@ export function validateAppealReason(r: string): ValidationResult {
   if (trimmed.length < ASK_LIMITS.APPEAL_REASON_MIN) {
     return {
       ok: false,
-      reason: "Say a little more — why is this verdict wrong?",
+      reason: "Say a little more: why is this verdict wrong?",
     };
   }
   if (trimmed.length > ASK_LIMITS.APPEAL_REASON_MAX) {

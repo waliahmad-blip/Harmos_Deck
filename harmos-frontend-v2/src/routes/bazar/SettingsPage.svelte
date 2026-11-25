@@ -17,7 +17,7 @@
 
   const EVENTS = [
     { key: "deal_opened", label: "A deal room opens with you" },
-    { key: "terms_agreed", label: "Terms agreed — the clock starts" },
+    { key: "terms_agreed", label: "Terms agreed: the clock starts" },
     { key: "proof_sealed", label: "Payment proof sealed" },
     { key: "shipped", label: "Shipment tracking added" },
     { key: "delivered", label: "Delivery confirmed or claimed" },
@@ -97,11 +97,11 @@
   {:else if observer}
     <ObserverVeil
       plane="NOTIFICATION PREFS"
-      what="The dispatcher honors exactly what this page writes — channel, which deal events wake you, quiet hours. Stored now, live the moment the carrier keys land."
+      what="The dispatcher honors exactly what this page writes: channel, which deal events wake you, quiet hours. Stored now, live the moment the carrier keys land."
       sees={[
-        "Channel choice — WhatsApp once its keys land, or silence",
+        "Channel choice: WhatsApp once its keys land, or silence",
         "Nine deal events, each switchable",
-        "Quiet hours — the dispatcher defers, and the deferral is sealed too",
+        "Quiet hours: the dispatcher defers, and the deferral is sealed too",
       ]} />
     <div class="bz-row bz-mt">
       <button class="bz-btn ghost" data-nav onclick={() => go("/bazar/me")}>BACK TO MY PASSPORT</button>

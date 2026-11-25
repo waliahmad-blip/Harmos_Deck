@@ -15,7 +15,7 @@ export interface FeedEvent {
 export function offlineEvent(): FeedEvent {
   return {
     token: "LATENCY",
-    text: "telemetry offline — gateway unreachable, no live event stream",
+    text: "telemetry offline: gateway unreachable, no live event stream",
     ok: false,
     t: Date.now(),
   };
