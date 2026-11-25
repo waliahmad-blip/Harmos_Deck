@@ -259,7 +259,18 @@
     });
     busy = false;
     if (!r.ok || !r.data) {
-      attemptsLeft = Math.max(0, attemptsLeft - 1);
+      let remaining: number | null = null;
+      if (r.data && typeof r.data === "object") {
+        const det = (r.data as Record<string, unknown>).detail;
+        if (det && typeof det === "object") {
+          const ctx = (det as Record<string, unknown>).context;
+          if (ctx && typeof ctx === "object") {
+            const v = (ctx as Record<string, unknown>).attempts_remaining;
+            if (typeof v === "number") remaining = v;
+          }
+        }
+      }
+      attemptsLeft = remaining !== null ? Math.max(0, remaining) : Math.max(0, attemptsLeft - 1);
       refusalKind = r.status === 429 ? "rate" : "code";
       refusal = detailOf(
         r.data,
