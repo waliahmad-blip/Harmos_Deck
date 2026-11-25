@@ -15,8 +15,9 @@ while IFS= read -r line; do
     [[ -z "$hit" ]] && continue
     echo "RAW $table: $hit"
     status=1
-  done < <(grep -rnE "text\([\"'][^\"']*\b(UPDATE|DELETE)\b[^\"']*\b${table}\b" \
-             src/harmos/services/ 2>/dev/null || true)
+  done < <(grep -rnE "text\([\"']\s*(UPDATE|DELETE\s+FROM|INSERT\s+INTO)\s+${table}\b" \
+             src/harmos/ 2>/dev/null \
+           | grep -v -e "src/harmos/db/session.py" -e "src/harmos/database.py" || true)
 done < "$MAP"
 
 if [[ $status -eq 0 ]]; then
