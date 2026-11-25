@@ -409,4 +409,7 @@
     .fh-chip, .fh-row, .fh-tcell, .fh-tog, .fh-act, .fh-x, .fh-sel, .fh-range::-webkit-slider-thumb { transition: none; }
     .fh-chip:hover, .fh-row:hover, .fh-tcell:hover, .fh-tog:active, .fh-act:active, .fh-x:active, .fh-range::-webkit-slider-thumb:hover { transform: none; }
   }
+
+  /* Clear the bazar mobile mini bar (.sl-mini, fixed bottom 10px, <=900px). */
+  @media (max-width: 900px) { .fh-chip { bottom: 62px; } }
 </style>

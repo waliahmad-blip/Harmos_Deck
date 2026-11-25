@@ -1030,4 +1030,7 @@
   .jn-evid-v { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: .1em; padding: 3px 8px; border-radius: 999px; color: #ddd6fe; border: 1px solid rgba(167,139,250,.5); background: rgba(167,139,250,.14); }
   .jn-evid-v.unknown { color: #fca5a5; border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.1); }
   @media (prefers-reduced-motion: reduce) { .jn-unbacked { animation: none; } }
+
+  /* Clear the bazar mobile mini bar (.sl-mini, fixed bottom 10px, <=900px). */
+  @media (max-width: 900px) { .jn-launch { bottom: 62px; } }
 </style>
