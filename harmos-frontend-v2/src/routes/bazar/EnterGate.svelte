@@ -238,7 +238,7 @@
         <circle cx="20" cy="16" r="7" fill="none" stroke="var(--seal)" stroke-width="1.8"/>
       </svg>
       <b>DEAL ROOMS</b>
-      <p>Open rooms, seal payment proofs, ship, confirm — every step a merkle leaf.</p>
+      <p>Open rooms, seal payment proofs, ship, confirm — every step is cryptographically sealed into the ledger.</p>
     </div>
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">

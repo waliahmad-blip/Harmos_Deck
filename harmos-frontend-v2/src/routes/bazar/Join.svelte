@@ -751,7 +751,7 @@
               {#if passState === "linked"}
                 <div class="jn-evid">
                   <span class="jn-evid-k">CREDENTIAL EVIDENCE CLASS</span>
-                  <span class="jn-evid-v" class:unknown={evidenceClass === ""}>{evidenceClass || "NOT REPORTED"}</span>
+                  <span class="jn-evid-v" class:unknown={evidenceClass === ""}>{evidenceClass || "UNVERIFIED"}</span>
                 </div>
               {/if}
               <button type="button" class="jn-pass-go" disabled={passState === "working" || passState === "linked"} onclick={() => void enrollPasskey()}>

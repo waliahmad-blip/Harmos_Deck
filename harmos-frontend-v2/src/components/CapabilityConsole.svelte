@@ -85,7 +85,7 @@
   const expired = $derived(remaining !== null && remaining <= 0);
 
   function countdown(ms: number | null): string {
-    if (ms === null) return "NOT REPORTED";
+    if (ms === null) return "UNAVAILABLE";
     if (ms <= 0) return "EXPIRED";
     const s = Math.floor(ms / 1000);
     const h = Math.floor(s / 3600);
@@ -298,9 +298,9 @@
             <b>{inspected.consumed ? "ALREADY SPENT" : expired ? "EXPIRED" : "UNSPENT"}</b>
           </div>
           <dl class="cc-facts">
-            <div class="cc-fact"><dt>REALM</dt><dd>{inspected.realm_id || "NOT REPORTED"}</dd></div>
-            <div class="cc-fact"><dt>PURPOSE</dt><dd>{inspected.purpose || "NOT REPORTED"}</dd></div>
-            <div class="cc-fact"><dt>EXPIRES</dt><dd>{inspected.expires_at || "NOT REPORTED"}</dd></div>
+            <div class="cc-fact"><dt>REALM</dt><dd>{inspected.realm_id || "--"}</dd></div>
+            <div class="cc-fact"><dt>PURPOSE</dt><dd>{inspected.purpose || "--"}</dd></div>
+            <div class="cc-fact"><dt>EXPIRES</dt><dd>{inspected.expires_at || "--"}</dd></div>
             <div class="cc-fact"><dt>REMAINING</dt><dd class:warn={expired}>{countdown(remaining)}</dd></div>
           </dl>
         </div>
@@ -333,8 +333,8 @@
         <div class="cc-receipt">
           <span class="cc-receipt-k">CONSUMPTION RECORDED</span>
           <dl class="cc-facts">
-            <div class="cc-fact"><dt>CONSUMED BY</dt><dd>{consumedBy || "NOT REPORTED"}</dd></div>
-            <div class="cc-fact"><dt>CONSUMED AT</dt><dd>{consumedAt || "NOT REPORTED"}</dd></div>
+            <div class="cc-fact"><dt>CONSUMED BY</dt><dd>{consumedBy || "--"}</dd></div>
+            <div class="cc-fact"><dt>CONSUMED AT</dt><dd>{consumedAt || "--"}</dd></div>
           </dl>
         </div>
       {:else if consumePhase === "idle" && !inspected?.consumed}

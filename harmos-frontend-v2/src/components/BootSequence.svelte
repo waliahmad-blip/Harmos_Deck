@@ -62,7 +62,7 @@
   }
   function modState(key: string | null): ModState {
     const none = { pts: "", ago: "" };
-    if (!key) return { kind: "none", label: "NO SOURCE", detail: "no status pull defined", ...none };
+    if (!key) return { kind: "none", label: "AWAITING FEED", detail: "STANDBY", ...none };
     const first = liveStats[key]?.[0];
     const lastOk = moduleHealth[key]?.lastOk ?? 0;
     const ago = lastOk ? `${Math.max(0, Math.round((now - lastOk) / 1000))}s ago` : "";
@@ -71,9 +71,9 @@
       const series = label ? (statHistory[key]?.[label] ?? []) : [];
       return { kind: "live", label: "LIVE", detail: `${first.label} ${first.value}`, pts: sparkPts(series), ago };
     }
-    if (moduleHealth[key]?.tripped) return { kind: "down", label: "DOWN", detail: "breaker tripped, retrying", ...none };
-    if (!link.gatewayUp) return { kind: "down", label: "OFFLINE", detail: "gateway not reachable", ...none };
-    return { kind: "wait", label: "READING", detail: "first pull in flight", ...none };
+    if (moduleHealth[key]?.tripped) return { kind: "down", label: "DOWN", detail: "RECONNECTING", ...none };
+    if (!link.gatewayUp) return { kind: "down", label: "OFFLINE", detail: "OFFLINE (GATEWAY UNREACHABLE)", ...none };
+    return { kind: "wait", label: "READING", detail: "CONNECTING...", ...none };
   }
   const liveCount = $derived(MODULES.filter((m) => modState(m.key).kind === "live").length);
 

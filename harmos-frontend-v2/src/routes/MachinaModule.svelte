@@ -54,9 +54,9 @@
     total_state_channel_escrow_usd: null, active_sla_agreements: null, orderbook_open_orders: null,
     cumulative_trades_executed: null, cumulative_trade_volume_usd: null, issued_trust_certificates: null,
   });
-  function nInt(v: number | null): string { return v === null ? "NOT REPORTED" : v.toLocaleString(); }
+  function nInt(v: number | null): string { return v === null ? "--" : v.toLocaleString(); }
   function nUsd(v: number | null): string {
-    return v === null ? "NOT REPORTED" : v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return v === null ? "--" : v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   let netFault = $state("");
   let exchFault = $state("");
@@ -162,14 +162,14 @@
       const obsLat = fin(metrics.latency_ms);
       const obsTp = fin(metrics.throughput_tps);
       const obsEr = fin(metrics.error_rate_pct);
-      const fmt = (v: number | null, d: number): string => v === null ? "NOT REPORTED" : v.toFixed(d);
+      const fmt = (v: number | null, d: number): string => v === null ? "--" : v.toFixed(d);
       breachOut = {
         slaId: sid, breached,
         rows: [
           { term: "LATENCY ms", actual: fmt(obsLat, 2), required: reqLat.toFixed(2), verdict: breached ? "FAIL" : "PASS" },
           { term: "THROUGHPUT tps", actual: fmt(obsTp, 0), required: fmt(fin(reqTps), 0), verdict: "UNEVALUATED" },
           { term: "ERROR RATE %", actual: fmt(obsEr, 3), required: fmt(fin(reqErr), 3), verdict: "UNEVALUATED" },
-          { term: "UPTIME %", actual: "NOT REPORTED", required: fmt(fin(reqUp), 3), verdict: "UNEVALUATED" },
+          { term: "UPTIME %", actual: "--", required: fmt(fin(reqUp), 3), verdict: "UNEVALUATED" },
         ],
         platformUsd: plat, counterpartyUsd: cp,
         totalUsd: plat === null || cp === null ? null : plat + cp,
@@ -724,13 +724,13 @@
             <div class="br-meta mono">
               <span>STAKE <b>{breachOut.stakeUsd.toFixed(2)} USD</b></span>
               <span>RATE <b>{breachOut.penaltyPct}%</b></span>
-              <span>SAMPLES <b>{breachOut.sampleCount === null ? "NOT REPORTED" : breachOut.sampleCount}</b></span>
+              <span>SAMPLES <b>{breachOut.sampleCount === null ? "--" : breachOut.sampleCount}</b></span>
             </div>
             <div class="br-split mono">
-              <span>PLATFORM <b>{breachOut.platformUsd === null ? "NOT REPORTED" : breachOut.platformUsd.toFixed(2) + " USD"}</b></span>
-              <span>COUNTERPARTY <b>{breachOut.counterpartyUsd === null ? "NOT REPORTED" : breachOut.counterpartyUsd.toFixed(2) + " USD"}</b></span>
+              <span>PLATFORM <b>{breachOut.platformUsd === null ? "--" : breachOut.platformUsd.toFixed(2) + " USD"}</b></span>
+              <span>COUNTERPARTY <b>{breachOut.counterpartyUsd === null ? "--" : breachOut.counterpartyUsd.toFixed(2) + " USD"}</b></span>
             </div>
-            <div class="br-pen mono">PENALTY DUE <b>{breachOut.totalUsd === null ? "NOT REPORTED" : breachOut.totalUsd.toFixed(2) + " USD"}</b></div>
+            <div class="br-pen mono">PENALTY DUE <b>{breachOut.totalUsd === null ? "--" : breachOut.totalUsd.toFixed(2) + " USD"}</b></div>
             <p class="br-note mono">Latency is the only term the engine adjudicates. The remaining terms are shown against the agreement and carry no verdict. This evaluation is computed in memory and is not a ledger record.</p>
           </div>
         {/if}

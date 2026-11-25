@@ -99,7 +99,7 @@
   {#if done}
     <div class="np-done">
       <span class="np-name">{done.name} · {(done.size / 1024).toFixed(0)} KB</span>
-      <span class="np-algo mono">SHA-512 · 128-HEX · FIPS 180-4</span>
+      <span class="np-algo mono">Local SHA-512 Fingerprint (FIPS 180-4)</span>
       <div class="np-full-hash bz-hash" aria-label="Full SHA-512 content hash">
         {#each done.sha512.split("") as ch, i (i)}
           <span class:lit={i < reveal}>{ch}</span>
