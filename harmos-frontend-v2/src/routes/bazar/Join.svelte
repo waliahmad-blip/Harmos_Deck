@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
   import { setBazarSession, subscribeBazarSession, type BazarHerald } from "../../lib/bazarSession";
+  import { COUNTRIES, flagOf, nameOf, searchCountries, matchDial } from "../../lib/countries";
 
   type Step = "phone" | "code" | "herald";
   type Delivery = "sent" | "unconfirmed" | "failed" | "not_configured" | "unknown";
@@ -14,28 +15,7 @@
     devNote: string;
   }
 
-  const COUNTRIES: { code: string; dial: string; name: string }[] = [
-    { code: "US", dial: "+1", name: "United States" },
-    { code: "CA", dial: "+1", name: "Canada" },
-    { code: "GB", dial: "+44", name: "United Kingdom" },
-    { code: "DE", dial: "+49", name: "Germany" },
-    { code: "FR", dial: "+33", name: "France" },
-    { code: "ES", dial: "+34", name: "Spain" },
-    { code: "IT", dial: "+39", name: "Italy" },
-    { code: "NL", dial: "+31", name: "Netherlands" },
-    { code: "SE", dial: "+46", name: "Sweden" },
-    { code: "AE", dial: "+971", name: "United Arab Emirates" },
-    { code: "SG", dial: "+65", name: "Singapore" },
-    { code: "JP", dial: "+81", name: "Japan" },
-    { code: "AU", dial: "+61", name: "Australia" },
-    { code: "NZ", dial: "+64", name: "New Zealand" },
-    { code: "IN", dial: "+91", name: "India" },
-    { code: "BR", dial: "+55", name: "Brazil" },
-    { code: "MX", dial: "+52", name: "Mexico" },
-    { code: "ZA", dial: "+27", name: "South Africa" },
-    { code: "KE", dial: "+254", name: "Kenya" },
-    { code: "NG", dial: "+234", name: "Nigeria" },
-  ];
+
 
   const CODE_LEN = 6;
 
@@ -60,10 +40,14 @@
   let principalId = $state("");
   let boxEls = $state<HTMLInputElement[]>([]);
   let panelEl = $state<HTMLDivElement | null>(null);
+  let query = $state("");
+  let listOpen = $state(false);
+  let activeIdx = $state(0);
   let ticker: ReturnType<typeof setInterval> | undefined;
   let unsub: (() => void) | undefined;
 
-  const dial = $derived(COUNTRIES.find((c) => c.code === country)?.dial ?? "+1");
+  const dial = $derived("+" + (COUNTRIES.find((c) => c.iso === country)?.dial ?? "1"));
+  const filtered = $derived(searchCountries(query));
   const cleanNational = $derived(national.replace(/[^\d]/g, ""));
   const e164 = $derived(dial + cleanNational);
   const phoneValid = $derived(cleanNational.length >= 6 && cleanNational.length <= 14);
@@ -156,6 +140,48 @@
     }
     return fallback;
   }
+
+  function comboOutside(node: HTMLElement) {
+    const onDown = (e: PointerEvent) => {
+      if (listOpen && e.target instanceof Node && !node.contains(e.target)) listOpen = false;
+    };
+    document.addEventListener("pointerdown", onDown);
+    return { destroy() { document.removeEventListener("pointerdown", onDown); } };
+  }
+
+  function pickCountry(iso: string): void {
+    country = iso;
+    listOpen = false;
+    query = "";
+  }
+
+  function comboKey(e: KeyboardEvent): void {
+    if (e.key === "ArrowDown") { e.preventDefault(); listOpen = true; activeIdx = Math.min(filtered.length - 1, activeIdx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); activeIdx = Math.max(0, activeIdx - 1); }
+    else if (e.key === "Enter" && listOpen && filtered[activeIdx]) { e.preventDefault(); pickCountry(filtered[activeIdx].iso); }
+    else if (e.key === "Escape" && listOpen) { e.stopPropagation(); listOpen = false; }
+  }
+
+  function optPick(node: HTMLElement, params: { iso: string; i: number }) {
+    let p = params;
+    const click = () => pickCountry(p.iso);
+    const move = () => (activeIdx = p.i);
+    node.addEventListener("click", click);
+    node.addEventListener("mouseenter", move);
+    return {
+      update(np: { iso: string; i: number }) { p = np; },
+      destroy() { node.removeEventListener("click", click); node.removeEventListener("mouseenter", move); },
+    };
+  }
+
+  $effect(() => {
+    const v = national;
+    if (!v.startsWith("+")) return;
+    const d = v.replace(/[^\d]/g, "");
+    const m = matchDial(d);
+    if (m) { country = m.iso; national = d.slice(m.dial.length); }
+    else { national = d; }
+  });
 
   function openPanel(): void {
     open = true;
@@ -482,13 +508,50 @@
             </p>
 
             <label class="jn-lab" for="jn-country">REGION</label>
-            <div class="jn-selwrap">
-              <select id="jn-country" class="jn-sel" bind:value={country}>
-                {#each COUNTRIES as c (c.code + c.name)}
-                  <option value={c.code}>{c.name} &nbsp;{c.dial}</option>
-                {/each}
-              </select>
-              <span class="jn-selcaret" aria-hidden="true"></span>
+            <div class="jn-combo" use:comboOutside>
+              <div class="jn-combo-field" class:open={listOpen}>
+                <span class="jn-flag" aria-hidden="true">{flagOf(country)}</span>
+                <input
+                  id="jn-country"
+                  class="jn-combo-input"
+                  type="text"
+                  role="combobox"
+                  aria-expanded={listOpen}
+                  aria-controls="jn-country-list"
+                  aria-autocomplete="list"
+                  aria-activedescendant={listOpen && filtered[activeIdx] ? "jn-ctry-" + filtered[activeIdx].iso : undefined}
+                  autocomplete="off"
+                  placeholder="Search country or dial code"
+                  value={listOpen ? query : nameOf(country)}
+                  onfocus={() => { listOpen = true; query = ""; activeIdx = 0; }}
+                  oninput={(e) => { query = (e.currentTarget as HTMLInputElement).value; listOpen = true; activeIdx = 0; }}
+                  onkeydown={comboKey}
+                />
+                <span class="jn-combo-dial">{dial}</span>
+                <button type="button" class="jn-combo-tog" aria-label="Toggle country list" onclick={() => { listOpen = !listOpen; query = ""; activeIdx = 0; }}>
+                  <span class="jn-selcaret" class:up={listOpen} aria-hidden="true"></span>
+                </button>
+              </div>
+              {#if listOpen}
+                <ul class="jn-combo-list" id="jn-country-list" role="listbox" aria-label="Country">
+                  {#each filtered as c, i (c.iso)}
+                    <li
+                      id={"jn-ctry-" + c.iso}
+                      role="option"
+                      aria-selected={c.iso === country}
+                      class="jn-combo-row"
+                      class:active={i === activeIdx}
+                      use:optPick={{ iso: c.iso, i }}
+                    >
+                      <span class="jn-flag" aria-hidden="true">{flagOf(c.iso)}</span>
+                      <span class="jn-combo-name">{c.name}</span>
+                      <span class="jn-combo-code">+{c.dial}</span>
+                    </li>
+                  {:else}
+                    <li class="jn-combo-none">No match — type the full number with its + prefix instead.</li>
+                  {/each}
+                </ul>
+              {/if}
             </div>
 
             <label class="jn-lab" for="jn-phone">NUMBER</label>
@@ -502,6 +565,7 @@
                 autocomplete="tel-national"
                 placeholder="555 010 0199"
                 bind:value={national}
+                onfocus={() => (listOpen = false)}
                 onkeydown={(e) => { if (e.key === "Enter" && phoneValid) void requestCode(); }}
               />
             </div>
@@ -767,11 +831,35 @@
   .jn-link:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(96,165,250,.4); border-radius: 3px; }
 
   .jn-lab { font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .18em; color: rgba(122,160,210,.65); margin-top: 3px; }
+  .jn-combo { position: relative; }
+  .jn-combo-field { display: flex; align-items: center; gap: 9px; padding: 0 8px 0 11px; border-radius: 8px; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.22); transition: border-color .18s ease, box-shadow .18s ease; }
+  .jn-combo-field:hover { border-color: rgba(251,191,36,.4); }
+  .jn-combo-field.open, .jn-combo-field:focus-within { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,.22); }
+  .jn-flag { font-size: 15px; line-height: 1; flex: none; }
+  .jn-combo-input { flex: 1; min-width: 0; padding: 11px 0; border: 0; background: none; color: #f4f7fb; font-family: inherit; font-size: 12px; }
+  .jn-combo-input::placeholder { color: rgba(122,160,210,.45); }
+  .jn-combo-input:focus { outline: none; }
+  .jn-combo-dial { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: rgba(253,230,138,.9); flex: none; font-variant-numeric: tabular-nums; }
+  .jn-combo-tog { width: 24px; height: 24px; display: grid; place-items: center; flex: none; background: none; border: 0; border-radius: 5px; cursor: pointer; transition: background .16s ease; }
+  .jn-combo-tog:hover { background: rgba(251,191,36,.12); }
+  .jn-combo-tog:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(251,191,36,.35); }
+  .jn-combo-list { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 5px); max-height: 232px; overflow-y: auto; margin: 0; padding: 5px; list-style: none; border-radius: 9px; border: 1px solid rgba(251,191,36,.3); background: rgba(6,9,14,.99); box-shadow: 0 18px 44px rgba(0,0,0,.6); animation: jn-slide .16s ease both; scrollbar-width: thin; scrollbar-color: rgba(251,191,36,.45) transparent; }
+  .jn-combo-list::-webkit-scrollbar { width: 8px; }
+  .jn-combo-list::-webkit-scrollbar-track { background: transparent; }
+  .jn-combo-list::-webkit-scrollbar-thumb { background: rgba(251,191,36,.35); border-radius: 5px; }
+  .jn-combo-list::-webkit-scrollbar-thumb:hover { background: rgba(251,191,36,.62); }
+  .jn-combo-row { display: flex; align-items: center; gap: 9px; padding: 8px 9px; border-radius: 6px; cursor: pointer; transition: background .12s ease; }
+  .jn-combo-row.active { background: rgba(251,191,36,.14); }
+  .jn-combo-row[aria-selected="true"] { box-shadow: inset 2px 0 0 #fbbf24; }
+  .jn-combo-name { flex: 1; min-width: 0; font-size: 11.5px; color: rgba(226,238,250,.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .jn-combo-code { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(122,160,210,.75); flex: none; font-variant-numeric: tabular-nums; }
+  .jn-combo-none { padding: 11px 9px; font-size: 10.5px; line-height: 1.55; color: rgba(251,191,36,.8); }
+  .jn-selcaret.up { transform: rotate(180deg); }
   .jn-selwrap { position: relative; }
   .jn-sel { width: 100%; appearance: none; padding: 11px 34px 11px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 12px; color: #e8eef7; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.22); transition: border-color .18s ease, box-shadow .18s ease; }
   .jn-sel:hover { border-color: rgba(251,191,36,.4); }
   .jn-sel:focus-visible { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,.22); }
-  .jn-selcaret { position: absolute; right: 13px; top: 50%; transform: translateY(-30%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid rgba(251,191,36,.75); pointer-events: none; }
+  .jn-selcaret { display: block; transition: transform .2s ease; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid rgba(251,191,36,.75); pointer-events: none; }
 
   .jn-phone { display: flex; align-items: stretch; border-radius: 8px; overflow: hidden; border: 1px solid rgba(122,160,210,.22); background: rgba(3,6,10,.85); transition: border-color .18s ease, box-shadow .18s ease; }
   .jn-phone:focus-within { border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,.22); }
@@ -902,6 +990,8 @@
     .jn-dev-v { font-size: 14px; letter-spacing: .22em; }
   }
 
+  @media (max-width: 560px) { .jn-combo-list { max-height: 188px; } .jn-combo-name { font-size: 11px; } }
+  @media (prefers-reduced-motion: reduce) { .jn-combo-list { animation: none; } .jn-combo-field, .jn-combo-row, .jn-combo-tog, .jn-selcaret { transition: none; } }
   @media (prefers-reduced-motion: reduce) {
     .jn-launch-ring, .jn-pulse, .jn-delivery-dot { animation: none; opacity: .9; }
     .jn-scrim, .jn-panel, .jn-stage, .jn-refuse { animation: none; }
