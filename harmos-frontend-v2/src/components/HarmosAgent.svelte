@@ -676,4 +676,14 @@
   .ha-chip:hover:not(:disabled) { border-color: #00e5ff; color: #d8f6ff; }
   .ha-chip:disabled { opacity: 0.45; cursor: default; }
   .ha-consent { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122,160,210,0.3); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.06em; }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .ha-voice-orb { animation: none; }
+    .ha-voice-orb i { animation: none; }
+    .ha-voice-toggle.off .ha-voice-orb i { animation: none; }
+    .ha-orb-core { animation: none; }
+    .ha-orb-core i { animation: none; }
+    .ha-mic.rec .ha-ring { animation: none; }
+  }
 </style>

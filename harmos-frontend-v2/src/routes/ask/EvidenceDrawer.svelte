@@ -1324,4 +1324,9 @@
     .drawer, .source-card, .rb-prism, .rb-ray-tag { opacity: 1; transform: none; }
     .rb-beam, .rb-ray { stroke-dashoffset: 0; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .rb-ray-tag.dimmed { animation: none; }
+  }
 </style>

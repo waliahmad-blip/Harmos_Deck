@@ -1055,4 +1055,16 @@
     .hud-dot { animation: none; opacity: 0.85; }
     .lattice-container, .lat-bracket, .lattice-hud { transition: none; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .core-ring-1 { animation: none; }
+    .core-ring-2 { animation: none; }
+    .ak-iris.i1 { animation: none; }
+    .ak-iris.i2 { animation: none; }
+    .ak-iris.i3 { animation: none; }
+    .vf-rune.r1 { animation: none; }
+    .vf-rune.r2 { animation: none; }
+    .vf-rune.r3 { animation: none; }
+  }
 </style>

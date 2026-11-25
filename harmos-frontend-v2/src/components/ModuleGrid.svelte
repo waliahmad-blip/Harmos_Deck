@@ -98,4 +98,10 @@
   @media (max-width: 480px) { 
     .grid-body { grid-template-columns: 1fr; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .mod-card { animation: none; }
+    .mc-bar-fill { animation: none; }
+  }
 </style>

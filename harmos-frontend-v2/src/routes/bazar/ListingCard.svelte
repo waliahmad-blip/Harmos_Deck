@@ -239,4 +239,9 @@
   @media (prefers-reduced-motion: reduce) {
     .ht-tag { animation: none; transition: none; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .ht-tag.ht-flipped { animation: none; }
+  }
 </style>

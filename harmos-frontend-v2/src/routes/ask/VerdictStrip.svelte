@@ -1151,4 +1151,10 @@
     .zone-arc, .zone-echo, .zone-pip, .readout-chip, .readout-simple.preview, .overturned-banner { animation: none; }
     .zone-echo { opacity: 0; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .scanning .zone-arc { animation: none; }
+    .zone-echo.lit { animation: none; }
+  }
 </style>

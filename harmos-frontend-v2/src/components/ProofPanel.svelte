@@ -338,4 +338,11 @@
     .pp-list::after { display: none; }
     .pp-meter i::after { transform: scaleX(var(--pct, 0)); }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .pp-beacon[data-source="live"]::after { animation: none; }
+    .pp-beacon[data-source="live"] i::after { animation: none; }
+    .pp-card::after { animation: none; }
+  }
 </style>

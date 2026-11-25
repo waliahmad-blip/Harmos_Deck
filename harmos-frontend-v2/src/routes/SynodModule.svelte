@@ -1034,4 +1034,23 @@
     padding:16px 10px; font-size:8.5px; letter-spacing:0.18em; text-align:center;
     color:rgba(122,160,210,0.55); border:1px dashed rgba(122,160,210,0.22); border-radius:7px;
     background:repeating-linear-gradient(135deg, rgba(122,160,210,0.035) 0 6px, transparent 6px 12px); }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .module-page.ready .m-title { animation: none; }
+    .module-page.ready .m-metric { animation: none; }
+    .module-page.ready .syn-panel { animation: none; }
+    .debate-line { animation: none; }
+    .debate-caret { animation: none; }
+    .trxd-step.on { animation: none; }
+    .mk-edge { animation: none; }
+    .audit-btn.running { animation: none; }
+    .audit-item { animation: none; }
+    .inv-dot.strained { animation: none; }
+    .inv-dot.breached { animation: none; }
+    .viol-row.crit .viol-pulse { animation: none; }
+    .viol-row.high .viol-pulse { animation: none; }
+    .ec-count.urgent { animation: none; }
+    .m-loading { animation: none; }
+  }
 </style>

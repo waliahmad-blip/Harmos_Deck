@@ -284,4 +284,9 @@
   }
   .thru-head { display: flex; justify-content: space-between; align-items: center; font-size: 8px; letter-spacing: 0.14em; color: #5f7ea3; margin-bottom: 4px; }
   .thru-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); border-radius: 4px; padding: 1px 6px; }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .thru-bar { animation: none; }
+  }
 </style>

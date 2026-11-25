@@ -449,4 +449,17 @@
     .glyph-matrix { gap: 3px; max-width: 280px; }
     .glyph-glass { border-radius: 8px; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .scan-line { animation: none; }
+    .pulse-dot { animation: none; }
+    .shake { animation: none; }
+    .bloom { animation: none; }
+    .vr1::before { animation: none; }
+    .vr2::before { animation: none; }
+    .vr3::before { animation: none; }
+    .depart .portal-text { animation: none; }
+    .depart .recap-row { animation: none; }
+  }
 </style>

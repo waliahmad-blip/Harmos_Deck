@@ -525,4 +525,13 @@
     .veto-blink, .term-cursor.blink { animation: none; }
   }
   .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .chamber[data-light="veto"] { animation: none; }
+    .ch-seal-icon { animation: none; }
+    .rt-node { animation: none; }
+    .edict-stamp { animation: none; }
+    .wf-bar.active { animation: none; }
+  }
 </style>

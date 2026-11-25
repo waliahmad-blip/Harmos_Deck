@@ -1112,4 +1112,16 @@
     .vd-op, .vd-prov-row.vd-prov-live { transition: none; }
     .vd-op:active { transform: none; }
   }
+
+  /* reduced-motion guard */
+  @media (prefers-reduced-motion: reduce) {
+    .module-page.ready .m-title { animation: none; }
+    .module-page.ready .m-metric { animation: none; }
+    .module-page.ready .mach-panel { animation: none; }
+    .tw-surface { animation: none; }
+    .tw-token { animation: none; }
+    .tw-stamp { animation: none; }
+    .bt-sealflash { animation: none; }
+    .m-loading { animation: none; }
+  }
 </style>
