@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy } from "svelte";
-  import { setBazarSession, type BazarHerald } from "../../lib/bazarSession";
+  import { setBazarSession, subscribeBazarSession, type BazarHerald } from "../../lib/bazarSession";
 
   type Step = "phone" | "code" | "herald";
   type Delivery = "sent" | "unconfirmed" | "failed" | "not_configured" | "unknown";
@@ -61,6 +61,7 @@
   let boxEls = $state<HTMLInputElement[]>([]);
   let panelEl = $state<HTMLDivElement | null>(null);
   let ticker: ReturnType<typeof setInterval> | undefined;
+  let unsub: (() => void) | undefined;
 
   const dial = $derived(COUNTRIES.find((c) => c.code === country)?.dial ?? "+1");
   const cleanNational = $derived(national.replace(/[^\d]/g, ""));
@@ -159,7 +160,8 @@
   function openPanel(): void {
     open = true;
     refusal = "";
-    if (step === "herald" && !herald) step = "phone";
+    if (herald) step = "herald";
+    else if (step === "herald") step = "phone";
   }
 
   function scrimClose(node: HTMLElement) {
@@ -409,19 +411,28 @@
   onMount(() => {
     now = Date.now();
     ticker = setInterval(() => (now = Date.now()), 500);
+    unsub = subscribeBazarSession((s) => {
+      if (!s) return;
+      herald = s.herald;
+      isNewHerald = s.isNewHerald;
+      becameOwner = s.becameRealmOwner;
+      step = "herald";
+    });
     window.addEventListener("keydown", onKey);
   });
 
   onDestroy(() => {
     if (ticker) clearInterval(ticker);
+    if (unsub) unsub();
     window.removeEventListener("keydown", onKey);
   });
 </script>
 
-<button type="button" class="jn-launch" class:hidden={open} onclick={openPanel} aria-label="Join the Square">
+<button type="button" class="jn-launch" class:hidden={open} class:seated={herald !== null} onclick={openPanel} aria-label={herald ? "Review your Herald record" : "Join the Square"}>
   <span class="jn-launch-ring" aria-hidden="true"></span>
   <span class="jn-launch-h" aria-hidden="true">H</span>
-  <span class="jn-launch-txt">JOIN THE SQUARE</span>
+  <span class="jn-launch-txt">{herald ? herald.herald_id : "JOIN THE SQUARE"}</span>
+  {#if herald}<span class="jn-launch-v">{herald.verdict}</span>{/if}
 </button>
 
 {#if open}
@@ -686,6 +697,11 @@
   .jn-launch:active { transform: translateY(0); }
   .jn-launch:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(251,191,36,.35), 0 10px 30px rgba(217,119,6,.34); }
   .jn-launch.hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+  .jn-launch.seated { background: linear-gradient(135deg, #6ee7b7 0%, #34d399 52%, #059669 100%); border-color: rgba(167,243,208,.7); box-shadow: 0 10px 30px rgba(5,150,105,.34), inset 0 1px 0 rgba(255,255,255,.35); color: #04140e; }
+  .jn-launch.seated:hover { box-shadow: 0 16px 40px rgba(5,150,105,.46), inset 0 1px 0 rgba(255,255,255,.45); }
+  .jn-launch.seated .jn-launch-ring { border-color: rgba(52,211,153,.55); }
+  .jn-launch.seated:focus-visible { box-shadow: 0 0 0 3px rgba(52,211,153,.35), 0 10px 30px rgba(5,150,105,.34); }
+  .jn-launch-v { padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; letter-spacing: .04em; background: rgba(4,20,14,.28); border: 1px solid rgba(4,20,14,.22); font-variant-numeric: tabular-nums; }
   .jn-launch-h { font-size: 15px; font-weight: 700; letter-spacing: 0; line-height: 1; }
   .jn-launch-txt { font-weight: 600; }
   .jn-launch-ring { position: absolute; inset: -4px; border-radius: 999px; border: 1px solid rgba(251,191,36,.5); animation: jn-halo 2.8s ease-in-out infinite; pointer-events: none; }
