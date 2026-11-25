@@ -9,3 +9,4 @@ identity_auth_assertions
 identity_principals
 identity_credentials
 identity_capabilities
+custody_settlements

@@ -72,7 +72,7 @@ WIDENED = {'agora_listings': ['listing_id'],
  'bazar_listings': ['category', 'listing_id', 'manifest_hash', 'realm_id'],
  'bazar_moderation_flags': ['realm_id'],
  'bazar_notifications': ['content_hash', 'deal_id', 'prev_hash'],
- 'bazar_otp_codes': ['code_sha256', 'request_ip'],
+ 'bazar_otp_codes': ['code_sha512', 'request_ip'],
  'bazar_payment_proofs': ['content_sha256',
                           'deal_id',
                           'leaf_hash',
@@ -207,6 +207,18 @@ class TestModelMetadata:
                 merged.setdefault(table, []).extend(cols)
         want = {f"{t}.{c}" for t, cs in WIDENED.items() for c in cs}
         got = {f"{t}.{c}" for t, cs in merged.items() for c in cs}
+        rename_path = base / "3f8b2c6d1a94_otp_digest_name.py"
+        assert rename_path.is_file(), "OTP digest rename migration missing"
+        rename_source = rename_path.read_text(encoding="utf-8")
+        assert (
+            'op.alter_column("bazar_otp_codes", "code_sha256", '
+            'new_column_name="code_sha512"' in rename_source
+        ), "expected OTP digest rename not found"
+        got = {
+            "bazar_otp_codes.code_sha512"
+            if item == "bazar_otp_codes.code_sha256" else item
+            for item in got
+        }
         assert got == want, "migrations and test widening maps drifted"
         assert len(want) == 205, f"expected 205 widened columns, found {len(want)}"
 
@@ -267,7 +279,7 @@ class TestPostgresInserts:
     def test_128_hex_roundtrip_custody_ledger(self):
         import sqlalchemy as sa
         engine = sa.create_engine(PG_URL)
-        with engine.begin() as conn:
+        with engine.connect() as conn:
             # Seed a wallet and one ledger entry in this transaction. The proof
             # needs a real row to write to; it must not depend on prior data.
             seeded_wallet = "WLT-SEED-" + secrets.token_hex(4).upper()
@@ -296,4 +308,5 @@ class TestPostgresInserts:
             conn.execute(sa.text(
                 "UPDATE custody_ledger SET entry_hash = '' WHERE entry_id = :id"),
                 {"id": row[0]})
+            conn.rollback()
         engine.dispose()

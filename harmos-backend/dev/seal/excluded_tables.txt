@@ -43,7 +43,6 @@ custody_ledger
 custody_payouts
 custody_policies
 custody_policy_history
-custody_settlements
 custody_wallets
 custody_withdrawals
 epoch_anchors

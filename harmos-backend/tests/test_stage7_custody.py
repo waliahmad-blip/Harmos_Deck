@@ -17,11 +17,26 @@ import secrets
 
 import pytest
 import pytest_asyncio
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from harmos.database import Base
+from harmos.dburl import as_async
 import harmos.models  # noqa: F401
-from harmos.models.economy import CustodyLedgerEntry, CustodyWallet
+from harmos.models.economy import (
+    CustodyLedgerEntry, CustodyWallet, PolicyHistoryEntry,
+    WithdrawalPolicy, WithdrawalRequest,
+)
+from harmos.lib.bazar_event_seal import (
+    BAZAR_EVENT_ALGORITHM, BAZAR_EVENT_DIGEST, BAZAR_EVENT_VERSION,
+    sign_delegation,
+)
+from harmos.lib.key_class import declared_key_class
+from harmos.lib.merkle import PQCSigner
+from harmos.lib.revocation import RevocationList
+from harmos.lib.revocation_store import STORE
+from harmos.models.bazar import BazarSignerModel, utc_now
+from harmos.services.bazar_deals import ChainWriter
 from harmos.services import custodian_service as cs
 from harmos.services.custody_core import (
     CustodyArithmeticError,
@@ -129,14 +144,56 @@ class TestTranscript:
 # --------------------------------------------------------------- database
 
 @pytest_asyncio.fixture()
-async def db(tmp_path):
+async def db(tmp_path, g3_genesis, g3_bundle, monkeypatch):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/t.db")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with maker() as session:
+        seed = secrets.token_hex(32)
+        signer = PQCSigner(seed)
+        monkeypatch.setenv(ChainWriter.SIGNER_SEED_ENV, seed)
+        now = utc_now()
+        key_class = declared_key_class()
+        lst = RevocationList.issue(
+            g3_genesis, key_class=key_class, plane="bazar", sequence=1,
+            issued_at=int(now), expires_at=int(now) + 3600, entries=[])
+        existing = {}
+        for plane in ("receipts", "ask"):
+            try:
+                existing[plane] = STORE.get(plane)
+            except Exception:
+                pass
+        STORE.reset_for_tests()
+        existing["bazar"] = lst
+        STORE.install(existing, genesis_public_key_hex=g3_genesis.public_key_hex)
+        body = {
+            "envelope_version": BAZAR_EVENT_VERSION,
+            "algorithm_id": BAZAR_EVENT_ALGORITHM,
+            "digest_algorithm": BAZAR_EVENT_DIGEST,
+            "key_class": key_class,
+            "key_id": signer.fingerprint,
+            "public_key_hex": signer.public_key_hex,
+            "plane": "bazar",
+            "realm_scope": "*",
+            "sequence": 1,
+            "valid_from": str(now - 60),
+            "valid_until": str(now + 3600),
+        }
+        signed = sign_delegation(g3_genesis, body)
+        session.add(BazarSignerModel(
+            key_id=signer.fingerprint, public_key_hex=signer.public_key_hex,
+            key_class=key_class, realm_scope="*", sequence=1,
+            valid_from=str(now - 60), valid_until=str(now + 3600),
+            delegation_body_json=__import__("json").dumps(
+                signed.body, sort_keys=True),
+            delegation_signature_hex=signed.signature_hex, status="ACTIVE"))
+        await session.flush()
         yield session
     await engine.dispose()
+    STORE.reset_for_tests()
+    STORE.install(dict(g3_bundle),
+                  genesis_public_key_hex=g3_genesis.public_key_hex)
 
 
 async def _wallet(db: AsyncSession, balance: str = "100.000000") -> CustodyWallet:
@@ -297,11 +354,15 @@ class TestPostgresRace:
     async def test_concurrent_withdrawals_cannot_overdraw(self):
         """Two sessions race one wallet with balance for exactly one
         withdrawal. The row lock must serialize them; exactly one succeeds."""
-        url = PG_URL.replace("postgresql://", "postgresql+asyncpg://")
+        url = as_async(PG_URL)
         engine = create_async_engine(url)
         maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
         async with maker() as s:
             w = await _wallet(s, "10.000000")
+            await cs.set_policy(
+                s, w, daily_cap=1000.0, per_tx_cap=10.0,
+                require_cosign=False, changed_by="pg-race-test",
+            )
             await s.commit()
             wid = w.wallet_id
 
@@ -313,11 +374,40 @@ class TestPostgresRace:
                         s, row, amount=10.0, destination="d",
                         reason="race", requested_by=f"u{secrets.token_hex(2)}")
                     await s.commit()
-                    return True
+                    return True, None
+                except ValueError as exc:
+                    await s.rollback()
+                    return False, str(exc)
                 except Exception:
                     await s.rollback()
-                    return False
+                    raise
 
-        results = await asyncio.gather(attempt(), attempt())
-        assert sum(results) == 1, f"double-spend: both withdrawals succeeded {results}"
-        await engine.dispose()
+        try:
+            results = await asyncio.gather(attempt(), attempt())
+            successes = [result for result in results if result[0]]
+            refusals = [reason for ok, reason in results if not ok]
+            assert len(successes) == 1, f"expected one withdrawal success: {results}"
+            assert refusals == ["Insufficient available balance"], (
+                f"loser must fail on the balance invariant: {results}"
+            )
+        finally:
+            try:
+                async with maker() as cleanup:
+                    await cleanup.execute(
+                        delete(WithdrawalRequest).where(WithdrawalRequest.wallet_id == wid)
+                    )
+                    await cleanup.execute(
+                        delete(PolicyHistoryEntry).where(PolicyHistoryEntry.wallet_id == wid)
+                    )
+                    await cleanup.execute(
+                        delete(WithdrawalPolicy).where(WithdrawalPolicy.wallet_id == wid)
+                    )
+                    await cleanup.execute(
+                        delete(CustodyLedgerEntry).where(CustodyLedgerEntry.wallet_id == wid)
+                    )
+                    await cleanup.execute(
+                        delete(CustodyWallet).where(CustodyWallet.wallet_id == wid)
+                    )
+                    await cleanup.commit()
+            finally:
+                await engine.dispose()

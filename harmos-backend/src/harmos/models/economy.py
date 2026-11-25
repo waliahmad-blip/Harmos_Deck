@@ -24,6 +24,7 @@ from sqlalchemy import BigInteger, Boolean, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from harmos.database import Base
+from harmos.lib.seal.mixin import SealedEntityMixin
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -160,10 +161,12 @@ class CustodyHold(Base):
     resolved_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
-class CustodySettlement(Base):
+class CustodySettlement(Base, SealedEntityMixin):
     """A settlement batch moving funds between wallets."""
 
     __tablename__ = "custody_settlements"
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "custody_settlement"
 
     batch_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(128), index=True)

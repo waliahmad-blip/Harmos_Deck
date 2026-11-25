@@ -91,6 +91,7 @@ def _sha(payload: str) -> str:
 
 
 from harmos.lib.merkle import PQCSigner
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.models.economy import CustodyCosigner
 from harmos.services.custody_core import (
     CustodyArithmeticError,
@@ -103,6 +104,13 @@ from harmos.services.custody_core import (
     lock_wallets,
     minor_mul_bps,
     to_minor,
+)
+
+
+# Deterministic service principal: the digest names the writer, not a user.
+_SEAL_ACTOR = ActorContext(
+    "system", "custodian_service",
+    hashlib.sha512(b"harmos:custodian:service-principal").hexdigest(),
 )
 
 
@@ -514,6 +522,23 @@ def settlement_quote(amount: float) -> Dict[str, Any]:
     }
 
 
+async def _settlement_failed(
+    db: AsyncSession, batch: CustodySettlement, reason: str,
+) -> None:
+    """Seal the FAILED transition, then let the caller raise."""
+    batch.status = "FAILED"
+    await SealWriter(db).append(
+        batch, event_type="SETTLEMENT_FAILED", actor=_SEAL_ACTOR,
+        payload={
+            "batch_id": batch.batch_id,
+            "reason": reason[:200],
+            "amount_minor": to_minor(batch.amount),
+            "fee_minor": to_minor(batch.fee),
+        },
+    )
+    await db.flush()
+
+
 async def create_settlement(
     db: AsyncSession, tenant_id: str, *,
     from_wallet: str, to_wallet: str, amount: float,
@@ -531,6 +556,20 @@ async def create_settlement(
     )
     db.add(batch)
     await db.flush()
+    await SealWriter(db).append(
+        batch, event_type="SETTLEMENT_CREATED", actor=_SEAL_ACTOR,
+        payload={
+            "batch_id": batch.batch_id,
+            "amount_minor": to_minor(batch.amount),
+            "fee_minor": to_minor(batch.fee),
+            "fee_bps": SETTLEMENT_FEE_BPS,
+            "fee_min_minor": to_minor(SETTLEMENT_FEE_MIN),
+            "from_wallet": batch.from_wallet,
+            "to_wallet": batch.to_wallet,
+            "hold_id": batch.hold_id,
+            "status": batch.status,
+        },
+    )
     return batch
 
 
@@ -546,21 +585,25 @@ async def get_settlement(
 async def execute_settlement(db: AsyncSession, batch: CustodySettlement) -> CustodySettlement:
     if batch.status != "QUEUED":
         raise ValueError(f"Settlement {batch.batch_id} is {batch.status}")
+    pinned_fee = to_minor(batch.fee)
+    rule_fee = to_minor(_settlement_fee(batch.amount))
+    if pinned_fee != rule_fee:
+        await _settlement_failed(db, batch, "fee drift")
+        raise ValueError(
+            f"Settlement fee drift: stored {pinned_fee} minor, "
+            f"rule yields {rule_fee} minor")
     if batch.from_wallet == batch.to_wallet:
-        batch.status = "FAILED"
-        await db.flush()
+        await _settlement_failed(db, batch, "Settlement source and destination must differ")
         raise ValueError("Settlement source and destination must differ")
     try:
         locked = await lock_wallets(db, [batch.from_wallet, batch.to_wallet])
     except CustodyLockError:
-        batch.status = "FAILED"
-        await db.flush()
+        await _settlement_failed(db, batch, "Settlement wallet missing")
         raise ValueError("Settlement wallet missing")
     src = locked[batch.from_wallet]
     dst = locked[batch.to_wallet]
     if src.status != "ACTIVE" or dst.status != "ACTIVE":
-        batch.status = "FAILED"
-        await db.flush()
+        await _settlement_failed(db, batch, "Wallet not ACTIVE")
         raise ValueError("Wallet not ACTIVE")
 
     amt = to_minor(batch.amount)
@@ -572,25 +615,21 @@ async def execute_settlement(db: AsyncSession, batch: CustodySettlement) -> Cust
         # batch (stage-7 audit fix).
         hold = (await db.execute(select(CustodyHold).where(CustodyHold.hold_id == batch.hold_id))).scalars().first()
         if not hold or hold.status != "ACTIVE" or hold.wallet_id != src.wallet_id:
-            batch.status = "FAILED"
-            await db.flush()
+            await _settlement_failed(db, batch, "Hold not settleable")
             raise ValueError("Hold not settleable")
         hold_outstanding = to_minor(hold.amount) - to_minor(hold.released_amount)
         if hold_outstanding < total_out:
-            batch.status = "FAILED"
-            await db.flush()
+            await _settlement_failed(db, batch, "Hold does not cover the settlement outflow")
             raise ValueError("Hold does not cover the settlement outflow")
         if to_minor(src.balance) < total_out or to_minor(src.held) < total_out:
-            batch.status = "FAILED"
-            await db.flush()
+            await _settlement_failed(db, batch, "Insufficient balance under hold")
             raise ValueError("Insufficient balance under hold")
         src.held = float(from_minor(to_minor(src.held) - total_out))
         hold.released_amount = float(from_minor(to_minor(hold.released_amount) + total_out))
         hold.status = "SETTLED"
         hold.resolved_at = _now()
     elif to_minor(src.balance) - to_minor(src.held) < total_out:
-        batch.status = "FAILED"
-        await db.flush()
+        await _settlement_failed(db, batch, "Insufficient available balance")
         raise ValueError("Insufficient available balance")
 
     src.balance = float(from_minor(to_minor(src.balance) - total_out))
@@ -600,6 +639,25 @@ async def execute_settlement(db: AsyncSession, batch: CustodySettlement) -> Cust
     await _ledger(db, dst, "SETTLE_IN", batch.amount, batch.batch_id, f"← {src.label}")
     batch.status = "EXECUTED"
     batch.executed_at = _now()
+    await SealWriter(db).append(
+        batch, event_type="SETTLEMENT_EXECUTED", actor=_SEAL_ACTOR,
+        payload={
+            "batch_id": batch.batch_id,
+            "amount_minor": amt,
+            "fee_minor": fee,
+            "net_minor": amt,
+            "total_debit_minor": total_out,
+            "fee_bps": SETTLEMENT_FEE_BPS,
+            "fee_min_minor": to_minor(SETTLEMENT_FEE_MIN),
+            "from_wallet": src.wallet_id,
+            "to_wallet": dst.wallet_id,
+            "hold_id": batch.hold_id,
+            "src_balance_minor": to_minor(src.balance),
+            "src_held_minor": to_minor(src.held),
+            "dst_balance_minor": to_minor(dst.balance),
+            "status": batch.status,
+        },
+    )
     await db.flush()
     logger.info("CUSTODIAN settlement executed: %s (%.6f → %s)", batch.batch_id, batch.amount, dst.wallet_id)
 
@@ -625,6 +683,15 @@ async def cancel_settlement(db: AsyncSession, batch: CustodySettlement) -> Custo
         raise ValueError(f"Settlement {batch.batch_id} is {batch.status} — only QUEUED can cancel")
     batch.status = "CANCELLED"
     batch.cancelled_at = _now()
+    await SealWriter(db).append(
+        batch, event_type="SETTLEMENT_CANCELLED", actor=_SEAL_ACTOR,
+        payload={
+            "batch_id": batch.batch_id,
+            "amount_minor": to_minor(batch.amount),
+            "fee_minor": to_minor(batch.fee),
+            "status": batch.status,
+        },
+    )
     await db.flush()
     return batch
 
