@@ -27,6 +27,7 @@ from harmos.lib.seal.canonical import (
     state_digest,
 )
 from harmos.lib.seal.exceptions import SealPayloadError
+from harmos.lib.leaf import merkle_leaf
 
 __all__ = [
     "seal_transcript_bytes", "sign_seal_event",
@@ -67,10 +68,6 @@ REQUIRED_EVENT_FIELDS: Final[frozenset[str]] = _BAZAR_REQUIRED_FIELDS
 _HEX128: Final[int] = 128
 
 
-def _merkle_leaf(*args: Any, **kwargs: Any) -> str:
-    """Deferred import: models load this module before they finish loading."""
-    from harmos.models.bazar import merkle_leaf
-    return merkle_leaf(*args, **kwargs)
 
 
 def _hex128(value: Any, label: str) -> str:
@@ -160,7 +157,7 @@ def build_envelope(
 
 def leaf_hash(body: Mapping[str, Any], occurred_at: Any) -> str:
     """The leaf: same formula as the deal chain, canonical envelope."""
-    return _merkle_leaf(
+    return merkle_leaf(
         str(body["prev_leaf_hash"]),
         str(body["event_type"]),
         canonical_bytes(body).decode("utf-8"),

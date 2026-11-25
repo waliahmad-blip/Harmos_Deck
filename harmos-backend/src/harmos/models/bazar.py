@@ -90,20 +90,8 @@ def new_herald_id(country_hint: str = "XX") -> str:
     return f"HLD-{parts[0]}-{parts[1]}-{country_hint.upper()[:2]}"
 
 
-def sha512_hex(data: bytes) -> str:
-    """Content-address helper shared by sealing call-sites."""
-    return hashlib.sha512(data).hexdigest()
-
-
-def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str, ts: float) -> str:
-    """Deterministic deal-chain leaf: SHA-512(prev | type | payload | ts).
-
-    The first event in a deal chain passes ``prev_hash=""``. Verification is
-    pure recomputation — any tampering with any event breaks every leaf
-    downstream, which is exactly the property the Synod court relies on.
-    """
-    material = f"{prev_hash}|{event_type}|{payload_canonical}|{ts:.6f}".encode("utf-8")
-    return sha512_hex(material)
+# The leaf formula lives in one place; re-exported for existing importers.
+from harmos.lib.leaf import merkle_leaf, sha512_hex  # noqa: F401
 
 
 # ==============================================================================

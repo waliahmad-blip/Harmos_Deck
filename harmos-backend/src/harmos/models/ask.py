@@ -87,20 +87,8 @@ def new_public_id(prefix: str) -> str:
     return f"{prefix}_{secrets.token_urlsafe(12)}"
 
 
-def sha512_hex(data: bytes) -> str:
-    """Content-address helper shared by sealing call-sites."""
-    return hashlib.sha512(data).hexdigest()
-
-
-def merkle_leaf(prev_hash: str, event_type: str, payload_canonical: str,
-                ts: float) -> str:
-    """Deterministic chain leaf: SHA-512(prev | type | payload | ts).
-
-    Identical construction to the bazar deal chain — one hashing doctrine
-    across planes means one verifier can audit both.
-    """
-    material = f"{prev_hash}|{event_type}|{payload_canonical}|{ts:.6f}".encode("utf-8")
-    return sha512_hex(material)
+# The leaf formula lives in one place; re-exported for existing importers.
+from harmos.lib.leaf import merkle_leaf, sha512_hex  # noqa: F401
 
 
 # ==============================================================================

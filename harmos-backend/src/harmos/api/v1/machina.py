@@ -598,6 +598,8 @@ async def verify_sla_breach(body: SLAVerifyBreachRequest, sla_id: Optional[str] 
     threshold_latency = 50.0
     sla_record: Optional[SLAAgreementRecord] = None
 
+    if sla_id and sla_id not in SLA_DB:
+        raise HTTPException(status_code=404, detail=f"unknown sla_id {sla_id}")
     if sla_id and sla_id in SLA_DB:
         sla_record = SLA_DB[sla_id]
         threshold_latency = sla_record.max_latency_ms
