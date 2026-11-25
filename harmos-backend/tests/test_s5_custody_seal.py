@@ -15,6 +15,7 @@ Negative controls:
 """
 from __future__ import annotations
 
+import os
 import secrets
 
 import pytest
@@ -191,7 +192,7 @@ class TestFeeInsidePayload:
             "fee shift did not change the payload digest")
 
     @pytest.mark.asyncio
-    async def test_fee_drift_refuses_execution(self, db, monkeypatch):
+    async def test_fee_drift_tamper_refuses_execution(self, db, monkeypatch):
         src = await _wallet(db, "100.000000")
         dst = await _wallet(db, "0.000000")
         batch = await cs.create_settlement(
@@ -200,10 +201,14 @@ class TestFeeInsidePayload:
             reference=None, hold_id=None, memo="")
         await db.flush()
 
+        prev_guard = os.environ.get("HARMOS_SEAL_GUARD")
         monkeypatch.setenv("HARMOS_SEAL_GUARD", "off")
         batch.fee = float(from_minor(to_minor(batch.fee) + 1))
         await db.flush()
-        monkeypatch.delenv("HARMOS_SEAL_GUARD", raising=False)
+        if prev_guard is None:
+            monkeypatch.delenv("HARMOS_SEAL_GUARD", raising=False)
+        else:
+            monkeypatch.setenv("HARMOS_SEAL_GUARD", prev_guard)
 
         with pytest.raises(ValueError, match="fee drift"):
             await cs.execute_settlement(db, batch)
@@ -225,10 +230,14 @@ class TestFeeInsidePayload:
         await cs.execute_settlement(db, batch)
         await db.flush()
 
+        prev_guard = os.environ.get("HARMOS_SEAL_GUARD")
         monkeypatch.setenv("HARMOS_SEAL_GUARD", "off")
         batch.fee = float(from_minor(to_minor(batch.fee) + 1))
         await db.flush()
-        monkeypatch.delenv("HARMOS_SEAL_GUARD", raising=False)
+        if prev_guard is None:
+            monkeypatch.delenv("HARMOS_SEAL_GUARD", raising=False)
+        else:
+            monkeypatch.setenv("HARMOS_SEAL_GUARD", prev_guard)
 
         result = await SealVerifier(db).verify_stream(
             "custody", "custody_settlement", batch.batch_id, live_entity=batch)

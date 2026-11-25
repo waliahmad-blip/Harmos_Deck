@@ -402,6 +402,16 @@ async def place_hold(
     )
     db.add(hold)
     await _ledger(db, wallet, "HOLD", amount, reference, reason)
+    await SealWriter(db).append(
+        hold, event_type="HOLD_PLACED", actor=_SEAL_ACTOR,
+        payload={
+            "hold_id": hold.hold_id,
+            "wallet_id": hold.wallet_id,
+            "amount_minor": to_minor(hold.amount),
+            "released_minor": to_minor(hold.released_amount),
+            "status": hold.status,
+        },
+    )
     await db.flush()
     return hold
 
@@ -428,6 +438,16 @@ async def release_hold(db: AsyncSession, hold: CustodyHold) -> CustodyHold:
     hold.released_amount = hold.amount
     hold.status = "RELEASED"
     hold.resolved_at = _now()
+    await SealWriter(db).append(
+        hold, event_type="HOLD_RELEASED", actor=_SEAL_ACTOR,
+        payload={
+            "hold_id": hold.hold_id,
+            "wallet_id": hold.wallet_id,
+            "amount_minor": to_minor(hold.amount),
+            "released_minor": to_minor(hold.released_amount),
+            "status": hold.status,
+        },
+    )
     await db.flush()
     return hold
 
@@ -451,6 +471,16 @@ async def partial_release_hold(db: AsyncSession, hold: CustodyHold, amount: floa
     if to_minor(hold.released_amount) >= to_minor(hold.amount):
         hold.status = "RELEASED"
         hold.resolved_at = _now()
+    await SealWriter(db).append(
+        hold, event_type="HOLD_PARTIALLY_RELEASED", actor=_SEAL_ACTOR,
+        payload={
+            "hold_id": hold.hold_id,
+            "wallet_id": hold.wallet_id,
+            "amount_minor": to_minor(hold.amount),
+            "released_minor": to_minor(hold.released_amount),
+            "status": hold.status,
+        },
+    )
     await db.flush()
     return hold
 
@@ -471,6 +501,16 @@ async def extend_hold(db: AsyncSession, hold: CustodyHold, hours: float) -> Cust
             ) from exc
     hold.expires_at = (base + timedelta(hours=hours)).isoformat()
     hold.extended_count += 1
+    await SealWriter(db).append(
+        hold, event_type="HOLD_EXTENDED", actor=_SEAL_ACTOR,
+        payload={
+            "hold_id": hold.hold_id,
+            "wallet_id": hold.wallet_id,
+            "amount_minor": to_minor(hold.amount),
+            "released_minor": to_minor(hold.released_amount),
+            "status": hold.status,
+        },
+    )
     await db.flush()
     return hold
 
@@ -891,6 +931,15 @@ async def schedule_payout(
     )
     db.add(payout)
     await _ledger(db, wallet, "PAYOUT", 0.0, payout.payout_id, f"Payout scheduled ({interval}) → {destination}")
+    await SealWriter(db).append(
+        payout, event_type="PAYOUT_SCHEDULED", actor=_SEAL_ACTOR,
+        payload={
+            "payout_id": payout.payout_id,
+            "wallet_id": payout.wallet_id,
+            "amount_minor": to_minor(payout.amount),
+            "status": payout.status,
+        },
+    )
     await db.flush()
     return payout
 
@@ -906,6 +955,15 @@ async def cancel_payout(db: AsyncSession, payout: CustodyPayout) -> CustodyPayou
     if payout.status == "CANCELLED":
         raise ValueError("Payout already CANCELLED")
     payout.status = "CANCELLED"
+    await SealWriter(db).append(
+        payout, event_type="PAYOUT_CANCELLED", actor=_SEAL_ACTOR,
+        payload={
+            "payout_id": payout.payout_id,
+            "wallet_id": payout.wallet_id,
+            "amount_minor": to_minor(payout.amount),
+            "status": payout.status,
+        },
+    )
     await db.flush()
     return payout
 
@@ -938,6 +996,15 @@ async def process_due_payouts(db: AsyncSession, tenant_id: str) -> Dict[str, Any
                 if wallet.status != "ACTIVE" or to_minor(wallet.balance) - to_minor(wallet.held) < amt:
                     payout.status = "PAUSED"
                     paused.append(payout.payout_id)
+                    await SealWriter(db).append(
+                        payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
+                        payload={
+                            "payout_id": payout.payout_id,
+            "wallet_id": payout.wallet_id,
+            "amount_minor": to_minor(payout.amount),
+            "status": payout.status,
+                        },
+                    )
                     continue
                 wallet.balance = float(from_minor(to_minor(wallet.balance) - amt))
                 await _ledger(db, wallet, "PAYOUT", payout.amount, payout.payout_id,
@@ -951,6 +1018,15 @@ async def process_due_payouts(db: AsyncSession, tenant_id: str) -> Dict[str, Any
         except CustodyLockError:
             payout.status = "PAUSED"
             paused.append(payout.payout_id)
+        await SealWriter(db).append(
+            payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
+            payload={
+                "payout_id": payout.payout_id,
+            "wallet_id": payout.wallet_id,
+            "amount_minor": to_minor(payout.amount),
+            "status": payout.status,
+            },
+        )
     await db.flush()
     return {"ran": ran, "paused": paused, "ran_count": len(ran), "paused_count": len(paused), "rails": "SIMULATED"}
 

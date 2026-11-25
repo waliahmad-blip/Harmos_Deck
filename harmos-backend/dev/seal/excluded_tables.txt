@@ -38,9 +38,7 @@ bazar_vouches
 bazar_widgets
 chronicle_audit_events
 custody_cosigners
-custody_holds
 custody_ledger
-custody_payouts
 custody_policies
 custody_policy_history
 custody_wallets

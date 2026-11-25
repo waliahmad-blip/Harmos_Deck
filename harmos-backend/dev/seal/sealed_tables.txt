@@ -10,3 +10,5 @@ identity_principals
 identity_credentials
 identity_capabilities
 custody_settlements
+custody_holds
+custody_payouts

@@ -142,10 +142,12 @@ class CustodyWallet(Base):
     closed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
-class CustodyHold(Base):
+class CustodyHold(Base, SealedEntityMixin):
     """A funds hold placed against a wallet (escrow-style)."""
 
     __tablename__ = "custody_holds"
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "custody_hold"
 
     hold_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     wallet_id: Mapped[str] = mapped_column(String(128), index=True)
@@ -183,10 +185,12 @@ class CustodySettlement(Base, SealedEntityMixin):
     cancelled_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
-class CustodyPayout(Base):
+class CustodyPayout(Base, SealedEntityMixin):
     """A scheduled payout from a wallet to an external destination."""
 
     __tablename__ = "custody_payouts"
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "custody_payout"
 
     payout_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     wallet_id: Mapped[str] = mapped_column(String(128), index=True)
