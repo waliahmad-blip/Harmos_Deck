@@ -57,6 +57,11 @@
     return v === null ? "NOT REPORTED" : v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
   let netFault = $state("");
+  let exchFault = $state("");
+  let teleFault = $state("");
+  let exchAt = $state(0);
+  let teleAt = $state(0);
+  function servedAt(ms: number): string { return ms === 0 ? "never served" : new Date(ms).toLocaleTimeString(); }
   let netSrc = $state<Src>("SIM");
 
   // ── 01 · passport registry ─────────────────────────────────────
@@ -352,10 +357,11 @@
           const newest = rows[0];
           if (newest && newest.id !== lastTradeId) { lastTradeId = newest.id; pulseTape(num(newest.price)); }
         }
-      }).catch(() => {});
+        exchAt = Date.now(); exchFault = "";
+      }).catch(() => { exchFault = "Order feed unreachable. Figures shown are the last served, not current."; });
     }, 4000));
     timers.push(setInterval(() => {
-      void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } }).catch(() => {});
+      void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } teleAt = Date.now(); teleFault = ""; }).catch(() => { teleFault = "Agent telemetry unreachable. Rows shown are the last served, not current."; });
       void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; netFault = ""; }).catch(() => { netFault = "Network stats were not served. No figures are claimed."; });
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
     }, 15000));
@@ -389,6 +395,12 @@
       <span class="mm-dcell mono">TRADES EXECUTED <b>{nInt(net.cumulative_trades_executed)}</b></span>
       <span class="mm-dcell mono">TRUST CERTIFICATES <b>{nInt(net.issued_trust_certificates)}</b></span>
     </div>
+    <div class="mm-feeds">
+      <span class="mm-feed mono" class:down={exchFault !== ""}>ORDER FEED <b>{exchFault === "" ? "SERVING" : "UNREACHABLE"}</b><i>{servedAt(exchAt)}</i></span>
+      <span class="mm-feed mono" class:down={teleFault !== ""}>AGENT TELEMETRY <b>{teleFault === "" ? "SERVING" : "UNREACHABLE"}</b><i>{servedAt(teleAt)}</i></span>
+    </div>
+    {#if exchFault}<div class="mm-fault mono" role="status">{exchFault}</div>{/if}
+    {#if teleFault}<div class="mm-fault mono" role="status">{teleFault}</div>{/if}
     {#if netFault}<div class="mm-fault mono" role="status">{netFault}</div>{/if}
   </section>
 
@@ -1082,4 +1094,14 @@
   .mm-dcell:hover { color: rgba(168,200,240,.95); }
   .mm-dcell b { margin-left: 6px; font-size: 10.5px; letter-spacing: .03em; color: rgba(226,238,250,.94); font-variant-numeric: tabular-nums; }
   @media (max-width: 640px) { .mm-detail { gap: 5px 12px; } .mm-dcell { font-size: 7px; } }
+
+  .mm-feeds { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
+  .mm-feed { display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px; font-size: 7px; letter-spacing: .14em; color: rgba(122,160,210,.72); border: 1px solid rgba(52,211,153,.32); background: rgba(52,211,153,.06); transition: border-color .18s ease, background .18s ease, color .18s ease; }
+  .mm-feed b { font-size: 7.5px; letter-spacing: .12em; color: #6ee7b7; }
+  .mm-feed i { font-style: normal; font-size: 7.5px; letter-spacing: .04em; color: rgba(168,200,240,.6); font-variant-numeric: tabular-nums; }
+  .mm-feed.down { border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.08); color: rgba(252,165,165,.85); }
+  .mm-feed.down b { color: #fca5a5; }
+  .mm-feed:hover { border-color: rgba(0,229,255,.45); }
+  @media (max-width: 640px) { .mm-feeds { gap: 5px 8px; } .mm-feed { font-size: 6.5px; padding: 4px 8px; } }
+  @media (prefers-reduced-motion: reduce) { .mm-feed { transition: none; } }
 </style>
