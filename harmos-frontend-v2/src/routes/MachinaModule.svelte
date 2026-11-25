@@ -41,7 +41,8 @@
   }
 
   // ── 22 · network stats strip ───────────────────────────────────
-  let net = $state({ agents: 1284, channels: 342, volume: "2.41M", sla: 96.4 });
+  let net = $state<{ agents: number | null; channels: number | null; volume: string | null; sla: number | null }>({ agents: null, channels: null, volume: null, sla: null });
+  let netFault = $state("");
   let netSrc = $state<Src>("SIM");
 
   // ── 01 · passport registry ─────────────────────────────────────
@@ -341,7 +342,7 @@
     }, 4000));
     timers.push(setInterval(() => {
       void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } }).catch(() => {});
-      void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; }).catch(() => {});
+      void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; netFault = ""; }).catch(() => { netFault = "Network stats were not served. No figures are claimed."; });
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
     }, 15000));
   });
@@ -364,10 +365,11 @@
   {#if !(auth.required || !api.hasToken())}
 
   <section class="mach-strip" aria-label="network stats">
-    <div class="m-metric"><span class="mm-label mono">TOTAL AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" style="color:{A}">{net.agents.toLocaleString()}</span><span class="mm-sub mono">with passports</span></div>
-    <div class="m-metric"><span class="mm-label mono">CHANNELS OPEN</span><span class="mm-value" style="color:{G}">{net.channels}</span><span class="mm-sub mono">off-chain lanes</span></div>
-    <div class="m-metric"><span class="mm-label mono">TRADE VOLUME</span><span class="mm-value" style="color:#00e5ff">{net.volume}</span><span class="mm-sub mono">HRC this epoch</span></div>
-    <div class="m-metric"><span class="mm-label mono">SLA COVERAGE</span><span class="mm-value" style="color:#a855f7">{net.sla}%</span><span class="mm-sub mono">under contract</span></div>
+    <div class="m-metric"><span class="mm-label mono">TOTAL AGENTS <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.agents === null} style="color:{A}">{net.agents === null ? "NOT REPORTED" : net.agents.toLocaleString()}</span><span class="mm-sub mono">with passports</span></div>
+    <div class="m-metric"><span class="mm-label mono">CHANNELS OPEN <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.channels === null} style="color:{G}">{net.channels === null ? "NOT REPORTED" : net.channels}</span><span class="mm-sub mono">off-chain lanes</span></div>
+    <div class="m-metric"><span class="mm-label mono">TRADE VOLUME <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.volume === null} style="color:#00e5ff">{net.volume === null ? "NOT REPORTED" : net.volume}</span><span class="mm-sub mono">HRC this epoch</span></div>
+    <div class="m-metric"><span class="mm-label mono">SLA COVERAGE <i class="src-badge" class:live={netSrc === "LIVE"}>{netSrc}</i></span><span class="mm-value" class:unreported={net.sla === null} style="color:#a855f7">{net.sla === null ? "NOT REPORTED" : net.sla + "%"}</span><span class="mm-sub mono">under contract</span></div>
+    {#if netFault}<div class="mm-fault mono" role="status">{netFault}</div>{/if}
   </section>
 
   <!-- PRICE TAPE — execution stream hero: every matched trade prints here,
@@ -740,7 +742,7 @@
     </div>
   </div>
 
-  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · ON-CHAIN NOTARIZED</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
+  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · TELEMETRY PLANE</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
   {/if}
 </div>
 
@@ -1050,4 +1052,8 @@
   @keyframes brIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
   @media (max-width: 640px) { .br-tele { grid-template-columns: 1fr; } .br-idrow { align-items: stretch; } .br-input { min-width: 0; } }
   @media (prefers-reduced-motion: reduce) { .br-refuse, .breach-out { animation: none; } .br-row, .br-stepbtn, .br-input, .br-range::-webkit-slider-thumb { transition: none; } .br-row:hover, .br-stepbtn:active, .br-range::-webkit-slider-thumb:hover { transform: none; } }
+
+  .mm-value.unreported { font-size: 11px; letter-spacing: .12em; color: rgba(251,191,36,.88); }
+  .mm-fault { margin-top: 8px; padding: 8px 11px; border-radius: 7px; border: 1px solid rgba(251,191,36,.32); border-left: 2px solid #fbbf24; background: rgba(251,191,36,.07); font-size: 9.5px; letter-spacing: .06em; color: rgba(253,230,138,.92); animation: brIn .2s ease both; }
+  @media (prefers-reduced-motion: reduce) { .mm-fault { animation: none; } }
 </style>
