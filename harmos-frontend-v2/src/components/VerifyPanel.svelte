@@ -87,7 +87,8 @@
       payload === null
         ? null
         : {
-            hasReceipt: payload.hasReceipt,
+            digestAlgorithm: typeof payload?.digest_algorithm === 'string' ? payload.digest_algorithm : null,
+      hasReceipt: payload.hasReceipt,
             signatureOk: payload.signatureOk,
             fingerprint: payload.fingerprint,
             pathChecked,

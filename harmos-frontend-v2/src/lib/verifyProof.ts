@@ -13,6 +13,46 @@ export const PK_HEX_LEN = 5184;
 
 const DIGEST_BYTES = 64;
 const REQUIRED_ALGORITHM = 'sha512';
+
+/**
+ * The digest algorithm a proof must declare before any fingerprint, path or
+ * root is recomputed. An absent declaration is a refusal, never a default:
+ * a proof that does not name its digest cannot be checked against one we
+ * assumed on its behalf.
+ */
+export function algorithmAcceptable(algorithm: string | null | undefined): boolean {
+  if (typeof algorithm !== 'string') return false;
+  const token = algorithm.trim().toLowerCase();
+  if (token.length === 0) return false;
+  return token === REQUIRED_ALGORITHM;
+}
+
+/**
+ * A declared algorithm that is not SHA-512 is a refusal: the recomputation
+ * below is SHA-512 with fixed v2 domain tags, so a foreign declaration means
+ * this verifier is being asked to check something it does not implement.
+ *
+ * An undeclared algorithm is not treated as agreement. The receipt schema
+ * does not yet carry the field, so the binding rests on the fixed
+ * harmos/merkle/leaf/v2-sha512 domain tag and the enforced 64-byte digest
+ * width, and the step says so instead of claiming a declaration it never saw.
+ */
+export function algorithmForeign(algorithm: string | null | undefined): boolean {
+  if (typeof algorithm !== 'string') return false;
+  const token = algorithm.trim().toLowerCase();
+  if (token.length === 0) return false;
+  return token !== REQUIRED_ALGORITHM;
+}
+
+export const ALGORITHM_UNDECLARED_DETAIL =
+  'The receipt does not declare a digest algorithm. The path is recomputed with the fixed v2 SHA-512 domain tag and a 64-byte digest width, which is what binds it here.';
+
+export function algorithmRefusalDetail(algorithm: string | null | undefined): string {
+  if (typeof algorithm !== 'string' || algorithm.trim().length === 0) {
+    return 'The proof does not declare a digest algorithm. Verification refuses rather than assuming one.';
+  }
+  return 'The proof declares digest algorithm ' + algorithm.trim() + '. This verifier recomputes SHA-512 only, so it refuses.';
+}
 const HEX_CHARS = '0123456789abcdef';
 
 export type StepId = 'receipt' | 'signature' | 'fingerprint' | 'path' | 'root' | 'block';
@@ -54,6 +94,7 @@ export interface ChainCopy {
 
 export interface ChainInput {
   hasReceipt: boolean;
+  digestAlgorithm?: string | null;
   signatureOk: boolean | null;
   fingerprint: string | null;
   pathChecked: boolean | null;
@@ -249,20 +290,28 @@ export function buildChain(input: ChainInput, copy: ChainCopy): ChainStep[] {
   });
   blocked = blocked || signatureState === 'failed';
 
+  const algoOk = algorithmAcceptable(input.digestAlgorithm);
+  const algoUndeclared = !algoOk && !algorithmForeign(input.digestAlgorithm);
   const fingerprintState: StepState = blocked
     ? 'not-yet'
-    : input.fingerprint === null
+    : algorithmForeign(input.digestAlgorithm)
       ? 'failed'
-      : 'done';
+      : input.fingerprint === null
+        ? 'failed'
+        : 'done';
   steps.push({
     id: 'fingerprint',
     state: fingerprintState,
     provenance: 'server',
-    detail: blocked
-      ? copy.stoppedDetail
-      : stepDetail(fingerprintState, copy.steps.fingerprint, {
-          fingerprint: input.fingerprint ?? '',
-        }),
+    detail: algorithmForeign(input.digestAlgorithm)
+      ? algorithmRefusalDetail(input.digestAlgorithm)
+      : blocked
+        ? copy.stoppedDetail
+        : fingerprintState === 'done' && algoUndeclared
+          ? ALGORITHM_UNDECLARED_DETAIL
+          : stepDetail(fingerprintState, copy.steps.fingerprint, {
+              fingerprint: input.fingerprint ?? '',
+            }),
   });
   blocked = blocked || fingerprintState === 'failed';
 
@@ -324,6 +373,9 @@ export function buildChain(input: ChainInput, copy: ChainCopy): ChainStep[] {
  * matches the row shown as failed.
  */
 export function resolveAnchorState(input: ChainInput, copy: ChainCopy): AnchorState {
+  if (input.hasReceipt && algorithmForeign(input.digestAlgorithm)) {
+    return { kind: 'invalid', failedStep: 'fingerprint' };
+  }
   if (!input.hasReceipt) {
     return { kind: 'unavailable', reason: copy.anchorReasons.noReceipt };
   }

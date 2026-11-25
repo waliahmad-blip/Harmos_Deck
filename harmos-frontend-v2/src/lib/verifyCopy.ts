@@ -7,6 +7,7 @@ import type { ChainCopy } from './verifyProof';
  * receiptDigestHex and pathHex, and compared against root.
  */
 export interface ProofPayload {
+  digest_algorithm?: string | null;
   hasReceipt: boolean;
   signatureOk: boolean | null;
   fingerprint: string | null;
