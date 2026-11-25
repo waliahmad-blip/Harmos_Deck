@@ -754,7 +754,7 @@ export const gateway = {
     engineStats: () => api.request<Any>("/v1/genesis/engine/stats"),
   },
   machina: {
-    slaVerifyBreach: (b: Any = {}) => api.request<Any>("/v1/machina/sla/verify-breach", { method: "POST", body: JSON.stringify(b) }),
+    slaVerifyBreach: (b: Any, sla_id: string) => api.request<Any>(`/v1/machina/sla/verify-breach?sla_id=${encodeURIComponent(sla_id)}`, { method: "POST", body: JSON.stringify(b) }),
     sla: (sla_id: string) => api.request<Any>(`/v1/machina/sla/${sla_id}`),
     registerPassport: (b: Any) => {
       if (!isMldsaPublicKeyHex((b as Any).public_key_hex)) {
@@ -767,7 +767,7 @@ export const gateway = {
     transferChannel: (id: string, b: Any) => api.request<never>(`/v1/machina/channels/${id}/transfer`, { method: "POST", body: JSON.stringify(b) }),
     placeOrder: (b: Any) => api.request<never>("/v1/machina/exchange/order", { method: "POST", body: JSON.stringify(b) }),
     negotiateSla: (b: Any) => api.request<never>("/v1/machina/sla/negotiate", { method: "POST", body: JSON.stringify(b) }),
-    verifyBreach: (id: string, b: Any) => api.request<never>(`/v1/machina/sla/${id}/verify-breach`, { method: "POST", body: JSON.stringify(b) }),
+    verifyBreach: (id: string, b: Any) => api.request<never>(`/v1/machina/sla/verify-breach?sla_id=${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify(b) }),
     certifyStandard: (b: Any) => api.request<never>("/v1/machina/standard/certify", { method: "POST", body: JSON.stringify(b) }),
     passports: () => api.request<Any>("/v1/machina/passports"),
     channels: () => api.request<Any>("/v1/machina/channels"),

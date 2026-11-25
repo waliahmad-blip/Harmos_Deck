@@ -38,6 +38,7 @@
   let passState = $state<PassState>("idle");
   let passNote = $state("");
   let principalId = $state("");
+  let evidenceClass = $state("");
   let boxEls = $state<HTMLInputElement[]>([]);
   let panelEl = $state<HTMLDivElement | null>(null);
   let query = $state("");
@@ -52,6 +53,11 @@
   const e164 = $derived(dial + cleanNational);
   const phoneValid = $derived(cleanNational.length >= 6 && cleanNational.length <= 14);
   const codeComplete = $derived(digits.every((d) => d !== ""));
+  const deliveryUnbacked = $derived(
+    challenge !== null &&
+    (challenge.delivery === "not_configured" || challenge.delivery === "failed") &&
+    challenge.devNote === "",
+  );
   const codeValue = $derived(digits.join(""));
   const secsLeft = $derived(Math.max(0, Math.ceil((expiresAt - now) / 1000)));
   const resendLeft = $derived(Math.max(0, Math.ceil((resendAt - now) / 1000)));
@@ -278,7 +284,7 @@
   }
 
   async function verifyCode(): Promise<void> {
-    if (!codeComplete || busy || expired) return;
+    if (!codeComplete || busy || expired || deliveryUnbacked) return;
     busy = true;
     refusal = "";
     const r = await call<Record<string, unknown>>("/v1/bazar/auth/otp/verify", {
@@ -415,6 +421,9 @@
         return;
       }
       principalId = String(finish.data.principal_id ?? finish.data.principalId ?? "");
+      const ecRaw = finish.data.evidence_class ?? finish.data.evidenceClass ??
+        ((finish.data.credential ?? null) as Record<string, unknown> | null)?.evidence_class;
+      evidenceClass = typeof ecRaw === "string" && ecRaw ? ecRaw : "";
       passState = "linked";
       passNote = "Passkey bound to a principal. It does not open a session — your phone challenge remains the credential.";
     } catch (e) {
@@ -613,6 +622,12 @@
               {/if}
             {/if}
 
+            {#if deliveryUnbacked}
+              <div class="jn-unbacked" role="alert">
+                <span class="jn-unbacked-k">NO CODE IN FLIGHT</span>
+                <p class="jn-unbacked-b">This deployment has no delivery provider bound, so no challenge was transmitted. Verification is closed rather than inviting a code that cannot arrive.</p>
+              </div>
+            {/if}
             <div class="jn-boxes" class:stale={expired}>
               {#each digits as d, i (i)}
                 <input
@@ -665,7 +680,7 @@
               </div>
             {/if}
 
-            <button type="button" class="jn-go" disabled={!codeComplete || busy || expired} onclick={() => void verifyCode()}>
+            <button type="button" class="jn-go" disabled={!codeComplete || busy || expired || deliveryUnbacked} onclick={() => void verifyCode()}>
               {#if busy}<span class="jn-spin" aria-hidden="true"></span>{/if}
               {busy ? "VERIFYING" : "VERIFY & TAKE SEAT"}
             </button>
@@ -733,6 +748,12 @@
               </p>
               {#if passNote}<p class="jn-pass-note" role="status">{passNote}</p>{/if}
               {#if principalId}<code class="jn-hid jn-small">{principalId}</code>{/if}
+              {#if passState === "linked"}
+                <div class="jn-evid">
+                  <span class="jn-evid-k">CREDENTIAL EVIDENCE CLASS</span>
+                  <span class="jn-evid-v" class:unknown={evidenceClass === ""}>{evidenceClass || "NOT REPORTED"}</span>
+                </div>
+              {/if}
               <button type="button" class="jn-pass-go" disabled={passState === "working" || passState === "linked"} onclick={() => void enrollPasskey()}>
                 {passState === "working" ? "AWAITING AUTHENTICATOR" : passState === "linked" ? "PASSKEY BOUND" : "BIND A PASSKEY"}
               </button>
@@ -1000,4 +1021,13 @@
     .jn-launch:hover, .jn-go:hover:not(:disabled), .jn-stat:hover, .jn-box:focus { transform: none; }
     .jn-ring-fg, .jn-dial-fg { transition: none; }
   }
+
+  .jn-unbacked { padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(248,113,113,.34); border-left: 2px solid #f87171; background: rgba(248,113,113,.08); animation: jn-slide .2s ease both; }
+  .jn-unbacked-k { display: block; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .18em; color: #fca5a5; margin-bottom: 3px; }
+  .jn-unbacked-b { margin: 0; font-size: 10.5px; line-height: 1.6; color: rgba(200,222,248,.82); }
+  .jn-evid { display: flex; align-items: center; justify-content: space-between; gap: 9px; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(167,139,250,.32); background: rgba(167,139,250,.08); }
+  .jn-evid-k { font-family: 'JetBrains Mono', monospace; font-size: 6.5px; letter-spacing: .14em; color: rgba(196,181,253,.85); }
+  .jn-evid-v { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: .1em; padding: 3px 8px; border-radius: 999px; color: #ddd6fe; border: 1px solid rgba(167,139,250,.5); background: rgba(167,139,250,.14); }
+  .jn-evid-v.unknown { color: #fca5a5; border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.1); }
+  @media (prefers-reduced-motion: reduce) { .jn-unbacked { animation: none; } }
 </style>

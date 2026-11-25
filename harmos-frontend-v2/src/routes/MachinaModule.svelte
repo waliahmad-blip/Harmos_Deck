@@ -68,7 +68,29 @@
   let slaSrc = $state<Src>("SIM");
   let slaScript = $state<string[]>([]);
   let slaState = $state<"IDLE" | "NEGOTIATING" | "SEALED">("IDLE");
-  let breachOut = $state<{ rows: { term: string; actual: number; required: number; pass: boolean }[]; penalty: number } | null>(null);
+  type BrVerdict = "PASS" | "FAIL" | "UNEVALUATED";
+  let breachOut = $state<{
+    slaId: string; breached: boolean;
+    rows: { term: string; actual: string; required: string; verdict: BrVerdict }[];
+    platformUsd: number | null; counterpartyUsd: number | null; totalUsd: number | null;
+    stakeUsd: number; penaltyPct: number; sampleCount: number | null;
+  } | null>(null);
+  let breachRefusal = $state("");
+  let breachBusy = $state(false);
+  let breachId = $state("");
+  let obsLatency = $state(62);
+  let obsTps = $state(940);
+  let obsErr = $state(0.4);
+  let obsSamples = $state(120);
+  const SLA_ID_RE = /^sla_[0-9a-f]{12}$/;
+  const breachIdValid = $derived(SLA_ID_RE.test(breachId.trim()));
+  function telemetryReset(): void { obsLatency = 62; obsTps = 940; obsErr = 0.4; obsSamples = 120; }
+  function telemetryRandom(): void {
+    obsLatency = Math.round(10 + Math.random() * 240);
+    obsTps = Math.round(120 + Math.random() * 3200);
+    obsErr = Math.round(Math.random() * 400) / 100;
+    obsSamples = Math.round(8 + Math.random() * 900);
+  }
 
   async function slaNegotiateRun() {
     if (slaState !== "IDLE") return;
@@ -82,20 +104,58 @@
     } catch (e) { slaState = "IDLE"; actionError = e instanceof Error ? `SLA — ${e.message}` : "SLA unavailable"; }
   }
   async function breachRun(id: string): Promise<void> {
-    breachOut = null;
+    breachOut = null; breachRefusal = ""; actionError = "";
+    const sid = (id ?? "").trim();
+    if (!SLA_ID_RE.test(sid)) {
+      breachRefusal = `An SLA id is sla_ followed by 12 lowercase hex characters. Received "${sid || "nothing"}". No evaluation was requested.`;
+      return;
+    }
+    breachBusy = true;
     try {
-      const d = (await gateway.machina.slaVerifyBreach({ id })) as Record<string, unknown>;
-      const rows = d.rows ?? d.terms ?? d.checks;
-      if (Array.isArray(rows)) {
-        breachOut = {
-          rows: rows.map((r) => {
-            const o = r as Record<string, unknown>;
-            return { term: String(o.term ?? "—"), actual: Number(o.actual ?? 0), required: Number(o.required ?? 0), pass: o.pass === true };
-          }),
-          penalty: Number(d.penalty ?? 0),
-        };
-      } else { actionError = "breach evaluation returned no terms"; }
-    } catch (e) { actionError = e instanceof Error ? `BREACH — ${e.message}` : "BREACH unavailable"; }
+      const rec = (await gateway.machina.sla(sid)) as Record<string, unknown>;
+      const sla = (rec.sla ?? null) as Record<string, unknown> | null;
+      if (!sla) { breachRefusal = "The agreement record was not served. No terms are claimed."; return; }
+      const reqLat = Number(sla.max_latency_ms);
+      const reqTps = Number(sla.min_throughput_tps);
+      const reqUp = Number(sla.min_uptime_pct);
+      const reqErr = Number(sla.max_error_rate_pct);
+      const stake = Number(sla.stake_deposit_usd);
+      const pct = Number(sla.slashing_penalty_pct);
+      if (!Number.isFinite(reqLat) || !Number.isFinite(stake) || !Number.isFinite(pct)) {
+        breachRefusal = "The agreement served incomplete terms. Refusing to evaluate against partial thresholds.";
+        return;
+      }
+      const out = (await gateway.machina.slaVerifyBreach({
+        observed_latency_ms: obsLatency,
+        observed_tps: obsTps,
+        observed_error_rate_pct: obsErr,
+        sample_count: obsSamples,
+      }, sid)) as Record<string, unknown>;
+      const metrics = (out.observed_metrics ?? {}) as Record<string, unknown>;
+      const slashing = (out.slashing ?? {}) as Record<string, unknown>;
+      const breached = out.breached === true;
+      const fin = (v: unknown): number | null => { const n = Number(v); return Number.isFinite(n) ? n : null; };
+      const plat = fin(slashing.platform_share_usd);
+      const cp = fin(slashing.counterparty_share_usd);
+      const obsLat = fin(metrics.latency_ms);
+      const obsTp = fin(metrics.throughput_tps);
+      const obsEr = fin(metrics.error_rate_pct);
+      const fmt = (v: number | null, d: number): string => v === null ? "NOT REPORTED" : v.toFixed(d);
+      breachOut = {
+        slaId: sid, breached,
+        rows: [
+          { term: "LATENCY ms", actual: fmt(obsLat, 2), required: reqLat.toFixed(2), verdict: breached ? "FAIL" : "PASS" },
+          { term: "THROUGHPUT tps", actual: fmt(obsTp, 0), required: fmt(fin(reqTps), 0), verdict: "UNEVALUATED" },
+          { term: "ERROR RATE %", actual: fmt(obsEr, 3), required: fmt(fin(reqErr), 3), verdict: "UNEVALUATED" },
+          { term: "UPTIME %", actual: "NOT REPORTED", required: fmt(fin(reqUp), 3), verdict: "UNEVALUATED" },
+        ],
+        platformUsd: plat, counterpartyUsd: cp,
+        totalUsd: plat === null || cp === null ? null : plat + cp,
+        stakeUsd: stake, penaltyPct: pct, sampleCount: fin(metrics.sample_count),
+      };
+    } catch (err) {
+      breachRefusal = err instanceof Error ? err.message : "The breach evaluation was refused.";
+    } finally { breachBusy = false; }
   }
 
   // ── 13 · exchange ──────────────────────────────────────────────
@@ -575,10 +635,67 @@
       <div class="hx-empty mono">NO SLAS SERVED</div>
     {/each}
         </div>
+        <div class="br-controls">
+          <div class="br-idrow">
+            <label class="br-lab mono" for="br-id">SLA ID</label>
+            <input id="br-id" class="br-input mono" class:ok={breachIdValid} type="text" placeholder="sla_000000000000" spellcheck="false" bind:value={breachId} />
+            <button class="mach-btn mini mono" onclick={() => breachRun(breachId)} disabled={breachBusy || !breachIdValid}>{breachBusy ? "EVALUATING…" : "EVALUATE"}</button>
+          </div>
+          <div class="br-tele">
+            <div class="br-tool">
+              <label class="br-lab mono" for="br-lat">OBSERVED LATENCY <b>{obsLatency} ms</b></label>
+              <input id="br-lat" class="br-range" type="range" min="0" max="500" step="1" bind:value={obsLatency} />
+            </div>
+            <div class="br-tool">
+              <label class="br-lab mono" for="br-tps">OBSERVED THROUGHPUT <b>{obsTps} tps</b></label>
+              <input id="br-tps" class="br-range" type="range" min="0" max="5000" step="10" bind:value={obsTps} />
+            </div>
+            <div class="br-tool">
+              <label class="br-lab mono" for="br-err">OBSERVED ERROR RATE <b>{obsErr.toFixed(2)} %</b></label>
+              <input id="br-err" class="br-range" type="range" min="0" max="5" step="0.01" bind:value={obsErr} />
+            </div>
+            <div class="br-tool">
+              <label class="br-lab mono" for="br-smp">SAMPLE COUNT <b>{obsSamples}</b></label>
+              <div class="br-step">
+                <button type="button" class="br-stepbtn mono" aria-label="Fewer samples" onclick={() => (obsSamples = Math.max(1, obsSamples - 10))}>−</button>
+                <input id="br-smp" class="br-num mono" type="number" min="1" max="100000" bind:value={obsSamples} />
+                <button type="button" class="br-stepbtn mono" aria-label="More samples" onclick={() => (obsSamples = Math.min(100000, obsSamples + 10))}>+</button>
+              </div>
+            </div>
+          </div>
+          <div class="br-acts">
+            <button type="button" class="mach-btn mini mono" onclick={telemetryReset}>RESET</button>
+            <button type="button" class="mach-btn mini mono" onclick={telemetryRandom}>RANDOMIZE</button>
+          </div>
+        </div>
+        {#if breachRefusal}
+          <div class="br-refuse mono" role="alert">
+            <span class="br-refuse-k">NOT EVALUATED</span>
+            <p class="br-refuse-b">{breachRefusal}</p>
+          </div>
+        {/if}
         {#if breachOut}
           <div class="breach-out">
-            {#each breachOut.rows as r (r.term)}<div class="br-row mono" class:fail={!r.pass}><span>{r.term}</span><span>{r.actual} / {r.required}</span><b>{r.pass ? "PASS" : "FAIL"}</b></div>{/each}
-            <div class="br-pen mono">PENALTY DUE <b>{breachOut.penalty} HRC</b></div>
+            <div class="br-head mono">
+              <span class="br-sid">{breachOut.slaId}</span>
+              <span class="br-verdict" class:bad={breachOut.breached}>{breachOut.breached ? "BREACHED" : "WITHIN TERMS"}</span>
+            </div>
+            {#each breachOut.rows as r (r.term)}
+              <div class="br-row mono" class:fail={r.verdict === "FAIL"} class:uneval={r.verdict === "UNEVALUATED"}>
+                <span>{r.term}</span><span>{r.actual} / {r.required}</span><b>{r.verdict === "UNEVALUATED" ? "NOT EVALUATED" : r.verdict}</b>
+              </div>
+            {/each}
+            <div class="br-meta mono">
+              <span>STAKE <b>{breachOut.stakeUsd.toFixed(2)} USD</b></span>
+              <span>RATE <b>{breachOut.penaltyPct}%</b></span>
+              <span>SAMPLES <b>{breachOut.sampleCount === null ? "NOT REPORTED" : breachOut.sampleCount}</b></span>
+            </div>
+            <div class="br-split mono">
+              <span>PLATFORM <b>{breachOut.platformUsd === null ? "NOT REPORTED" : breachOut.platformUsd.toFixed(2) + " USD"}</b></span>
+              <span>COUNTERPARTY <b>{breachOut.counterpartyUsd === null ? "NOT REPORTED" : breachOut.counterpartyUsd.toFixed(2) + " USD"}</b></span>
+            </div>
+            <div class="br-pen mono">PENALTY DUE <b>{breachOut.totalUsd === null ? "NOT REPORTED" : breachOut.totalUsd.toFixed(2) + " USD"}</b></div>
+            <p class="br-note mono">Latency is the only term the engine adjudicates. The remaining terms are shown against the agreement and carry no verdict. This evaluation is computed in memory and is not a ledger record.</p>
           </div>
         {/if}
       </section>
@@ -889,4 +1006,48 @@
     .sl-line { animation: none; }
     .m-loading { animation: none; }
   }
+
+  .br-controls { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; padding: 12px; border-radius: 9px; border: 1px solid rgba(122,160,210,.2); border-left: 2px solid rgba(96,165,250,.6); background: linear-gradient(158deg, rgba(96,165,250,.07), rgba(6,9,14,.72)); }
+  .br-idrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .br-lab { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 7.5px; letter-spacing: .16em; color: rgba(122,160,210,.72); }
+  .br-lab b { color: #93c5fd; font-size: 10px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .br-input { flex: 1; min-width: 160px; padding: 9px 11px; border-radius: 7px; font-size: 11.5px; letter-spacing: .06em; color: #e8eef7; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
+  .br-input:hover { border-color: rgba(96,165,250,.45); }
+  .br-input:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,.22); }
+  .br-input.ok { border-color: rgba(52,211,153,.55); color: #6ee7b7; }
+  .br-tele { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 14px; }
+  .br-tool { display: flex; flex-direction: column; gap: 5px; }
+  .br-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px; background: linear-gradient(90deg, rgba(96,165,250,.65), rgba(167,139,250,.5)); cursor: pointer; }
+  .br-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #60a5fa; border: 2px solid rgba(4,10,20,.85); box-shadow: 0 0 8px rgba(96,165,250,.7); cursor: grab; transition: transform .14s ease, box-shadow .14s ease; }
+  .br-range::-webkit-slider-thumb:hover { transform: scale(1.18); box-shadow: 0 0 14px rgba(96,165,250,.95); }
+  .br-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #60a5fa; border: 2px solid rgba(4,10,20,.85); cursor: grab; }
+  .br-range:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(96,165,250,.3); }
+  .br-step { display: flex; align-items: stretch; gap: 5px; }
+  .br-stepbtn { width: 26px; flex: none; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1; color: rgba(200,222,248,.85); background: rgba(96,165,250,.1); border: 1px solid rgba(96,165,250,.3); transition: background .14s ease, transform .1s ease, color .14s ease; }
+  .br-stepbtn:hover { background: rgba(96,165,250,.22); color: #dbeafe; }
+  .br-stepbtn:active { transform: translateY(1px); }
+  .br-stepbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(96,165,250,.4); }
+  .br-num { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 6px; font-size: 11px; color: #e8eef7; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); font-variant-numeric: tabular-nums; }
+  .br-num:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,.2); }
+  .br-acts { display: flex; gap: 7px; }
+  .br-refuse { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(248,113,113,.32); border-left: 2px solid #f87171; background: rgba(248,113,113,.07); animation: brIn .2s ease both; }
+  .br-refuse-k { display: block; font-size: 7.5px; letter-spacing: .18em; color: #fca5a5; margin-bottom: 3px; }
+  .br-refuse-b { margin: 0; font-size: 10.5px; line-height: 1.6; color: rgba(200,222,248,.82); }
+  .breach-out { animation: brIn .24s cubic-bezier(.2,.7,.2,1) both; }
+  .br-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 11px; border-radius: 7px 7px 0 0; border: 1px solid rgba(122,160,210,.2); border-bottom: 0; background: rgba(6,9,14,.7); }
+  .br-sid { font-size: 10px; letter-spacing: .1em; color: rgba(200,222,248,.85); }
+  .br-verdict { font-size: 7.5px; letter-spacing: .16em; padding: 3px 9px; border-radius: 999px; color: #6ee7b7; border: 1px solid rgba(52,211,153,.5); background: rgba(52,211,153,.12); }
+  .br-verdict.bad { color: #fca5a5; border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.12); }
+  .br-row.uneval { opacity: .78; }
+  .br-row.uneval b { color: rgba(251,191,36,.9); }
+  .br-row { transition: background .14s ease, transform .14s ease; }
+  .br-row:hover { background: rgba(96,165,250,.07); transform: translateX(2px); }
+  .br-meta, .br-split { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 8px 11px; border: 1px solid rgba(122,160,210,.16); border-top: 0; background: rgba(6,9,14,.5); font-size: 8px; letter-spacing: .12em; color: rgba(122,160,210,.7); }
+  .br-meta b, .br-split b { color: rgba(226,238,250,.92); font-size: 10px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+  .br-split b { color: #93c5fd; }
+  .br-pen { border-radius: 0 0 7px 7px; }
+  .br-note { margin: 8px 0 0; font-size: 8.5px; line-height: 1.65; color: rgba(122,160,210,.62); }
+  @keyframes brIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 640px) { .br-tele { grid-template-columns: 1fr; } .br-idrow { align-items: stretch; } .br-input { min-width: 0; } }
+  @media (prefers-reduced-motion: reduce) { .br-refuse, .breach-out { animation: none; } .br-row, .br-stepbtn, .br-input, .br-range::-webkit-slider-thumb { transition: none; } .br-row:hover, .br-stepbtn:active, .br-range::-webkit-slider-thumb:hover { transform: none; } }
 </style>
