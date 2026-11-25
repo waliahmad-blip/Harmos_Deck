@@ -1,4 +1,20 @@
 <script lang="ts">
+  let openSeal = $state("");
+  let copiedSeal = $state("");
+  let sealTimer: ReturnType<typeof setTimeout> | undefined;
+  function stopClick(node: HTMLElement) {
+    const guard = (e: Event) => e.stopPropagation();
+    node.addEventListener("click", guard);
+    return { destroy() { node.removeEventListener("click", guard); } };
+  }
+  function toggleSeal(h: string): void { openSeal = openSeal === h ? "" : h; }
+  async function copySeal(h: string): Promise<void> {
+    try { await navigator.clipboard.writeText(h); copiedSeal = h; }
+    catch { copiedSeal = "!" + h; }
+    clearTimeout(sealTimer);
+    sealTimer = setTimeout(() => (copiedSeal = ""), 1900);
+  }
+
   // ═════════════════════════════════════════════════════════════════════
   // Square → THE QUOTE BOARD (screen 2.1C · #/bazar · exchange doctrine)
   // ─────────────────────────────────────────────────────────────────────
@@ -314,7 +330,23 @@
             </span>
             <span class="nw-cell nw-sealcol">
               {#if c.manifest_hash}
-                <span class="nw-seal" title={c.manifest_hash}>SEAL {c.manifest_hash.slice(0, 8)}…</span>
+                {@const h = c.manifest_hash}
+                <span class="nw-seal" role="button" tabindex="0" title={h} class:open={openSeal === h}
+                  aria-expanded={openSeal === h} aria-label={"Inspect full manifest seal " + h}
+                  onclick={(e) => { e.stopPropagation(); toggleSeal(h); }}
+                  onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); toggleSeal(h); } else if (e.key === "Escape") { openSeal = ""; } }}><i class="nw-seal-dot" aria-hidden="true"></i>SEAL {h.slice(0, 8)}…<i class="nw-seal-caret" aria-hidden="true"></i></span>
+                {#if openSeal === h}
+                  <div class="nw-seal-read" role="group" aria-label="Manifest seal detail" use:stopClick>
+                    <div class="nsr-head"><span class="nsr-k">MANIFEST SEAL</span><span class="nsr-meta">{h.length} HEX · FULL VALUE</span></div>
+                    <code class="nsr-hex">{h}</code>
+                    <div class="nsr-ops">
+                      <span class="nsr-copy" role="button" tabindex="0" onclick={(e) => { e.stopPropagation(); void copySeal(h); }}
+                        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); void copySeal(h); } }}>{copiedSeal === h ? "COPIED ✓" : copiedSeal === "!" + h ? "COPY REFUSED" : "COPY FULL"}</span>
+                      <span class="nsr-close" role="button" tabindex="0" onclick={(e) => { e.stopPropagation(); openSeal = ""; }}
+                        onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); openSeal = ""; } }}>CLOSE</span>
+                    </div>
+                  </div>
+                {/if}
               {/if}
               {#if c.published_at ?? c.created_at}
                 <span class="nw-age">{timeAgo(c.published_at ?? c.created_at)}</span>
@@ -573,4 +605,28 @@
   @media (max-width: 700px) {
     .nw-vocab-group { min-width: 0; width: 100%; text-align: left; }
   }
+
+  .nw-seal { cursor: pointer; user-select: none; display: inline-flex; align-items: center; gap: 5px; transition: color .18s ease, border-color .18s ease, background .18s ease; }
+  .nw-seal:hover { color: #fbbf24; border-color: rgba(251,191,36,0.5); background: rgba(251,191,36,0.06); }
+  .nw-seal:active { transform: translateY(1px); }
+  .nw-seal:focus-visible { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
+  .nw-seal.open { color: #fbbf24; border-color: rgba(251,191,36,0.55); }
+  .nw-seal-dot { width: 4px; height: 4px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.8); animation: nsr-breathe 2.6s ease-in-out infinite; flex: none; }
+  .nw-seal-caret { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; opacity: 0.55; transition: transform .22s ease, opacity .22s ease; flex: none; }
+  .nw-seal.open .nw-seal-caret { transform: rotate(180deg); opacity: 1; }
+  .nw-seal-read { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; padding: 9px 11px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.28); border-left: 2px solid rgba(251,191,36,0.6); background: rgba(8,12,18,0.72); box-shadow: 0 6px 22px rgba(0,0,0,0.4); animation: nsr-in .24s cubic-bezier(.2,.7,.2,1) both; }
+  .nsr-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: 0.14em; }
+  .nsr-k { color: rgba(251,191,36,0.85); }
+  .nsr-meta { color: rgba(122,160,210,0.55); }
+  .nsr-hex { display: block; font-family: 'JetBrains Mono', monospace; font-size: 9px; line-height: 1.75; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; word-break: break-all; user-select: text; color: rgba(200,222,248,0.9); padding: 6px 8px; border-radius: 4px; background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.14); }
+  .nsr-ops { display: flex; gap: 6px; }
+  .nsr-copy, .nsr-close { font-family: 'JetBrains Mono', monospace; font-size: 7px; letter-spacing: 0.12em; padding: 3px 9px; border-radius: 4px; cursor: pointer; user-select: none; border: 1px solid rgba(122,160,210,0.22); color: rgba(168,200,240,0.75); transition: color .16s ease, border-color .16s ease, background .16s ease, transform .1s ease; }
+  .nsr-copy:hover { color: #fbbf24; border-color: rgba(251,191,36,0.5); background: rgba(251,191,36,0.07); }
+  .nsr-close:hover { color: rgba(200,222,248,0.95); border-color: rgba(122,160,210,0.45); }
+  .nsr-copy:active, .nsr-close:active { transform: translateY(1px); }
+  .nsr-copy:focus-visible, .nsr-close:focus-visible { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
+  @keyframes nsr-breathe { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+  @keyframes nsr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 760px) { .nsr-hex { font-size: 8px; } .nsr-head { font-size: 7px; } .nw-seal-read { padding: 8px 9px; } }
+  @media (prefers-reduced-motion: reduce) { .nw-seal-dot { animation: none; opacity: .9; } .nw-seal-read { animation: none; } .nw-seal, .nw-seal-caret, .nsr-copy, .nsr-close { transition: none; } .nw-seal:active, .nsr-copy:active, .nsr-close:active { transform: none; } }
 </style>
