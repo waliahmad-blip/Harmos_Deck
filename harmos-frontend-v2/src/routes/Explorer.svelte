@@ -141,7 +141,7 @@
     <header class="explorer-head">
       <div>
         <h1 class="font-display">CHRONICLE <span class="spectral-text">EXPLORER</span></h1>
-        <p class="mono text-faint">MERKLE-DAG · RECEIPTS · INCLUSION PROOFS</p>
+        <p class="mono text-faint">SEARCH, INSPECT AND INDEPENDENTLY AUDIT EVERY SIGNED RECEIPT</p>
       </div>
       <span class="chip chip-{level}">{level}</span>
       <a class="btn-ghost btn-sm" href="#/codex?ch=receipts">LEARN →</a>
