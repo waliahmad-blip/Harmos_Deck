@@ -179,7 +179,7 @@
     <header class="studio-head">
       <div>
         <h1 class="font-display">AGENT <span class="spectral-text">STUDIO</span></h1>
-        <p class="mono text-faint">BUILD · TEST · DEPLOY SOVEREIGN AGENTS</p>
+        <p class="mono text-faint">BUILD AND DEPLOY VERIFIABLE AGENT WORKFLOWS AND ESCROW CONTRACTS</p>
       </div>
       <span class="chip chip-{level}">{level}</span>
       <a class="btn-ghost btn-sm" href="#/codex?ch=studio">LEARN →</a>

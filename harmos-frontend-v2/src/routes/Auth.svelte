@@ -132,7 +132,7 @@
     <!-- Triad sigil + heading -->
     <div class="auth-head">
       <h1 class="font-display">OPERATOR <span class="spectral-text">ACCESS</span></h1>
-      <p class="mono text-faint">AUTHENTICATE TO COMMAND THE Q-DECK</p>
+      <p class="mono text-faint">SIGN IN WITH A VERIFIED IDENTITY TO EXECUTE ACTIONS · BROWSING STAYS OPEN</p>
       <span class="chip chip-{level}" title="Gateway status">{level}</span>
     </div>
 

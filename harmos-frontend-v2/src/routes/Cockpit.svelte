@@ -157,6 +157,7 @@
     <div class="cockpit-error" role="alert" aria-live="assertive">
       <p class="ce-head"><span class="ce-dot" aria-hidden="true"></span><strong>DECK INITIALIZATION FAILED.</strong></p>
       <p class="ce-msg">{initError}</p>
+      <p class="ce-lede">Live operational overview of active agents, escrow balances, and receipts.</p>
       <p class="ce-sub">Module state below may be incomplete — nothing here is fabricated to fill the gap.</p>
       <button type="button" onclick={() => window.location.reload()}>RELOAD DECK</button>
     </div>
@@ -442,6 +443,7 @@
     box-shadow: 0 0 9px #ef4444; animation: ce-pulse 1.4s ease-in-out infinite; flex: none;
   }
   .ce-msg { color: #fca5a5; word-break: break-word; }
+  .ce-lede { font-size: 11px; color: rgba(214, 226, 240, 0.72); letter-spacing: 0.03em; margin: 0 0 4px; }
   .ce-sub { font-size: 10.5px; color: rgba(252, 165, 165, 0.62); letter-spacing: 0.04em; }
   .cockpit-error button {
     letter-spacing: 0.12em;

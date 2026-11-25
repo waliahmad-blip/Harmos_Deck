@@ -219,7 +219,7 @@
     <header class="codex-head">
       <div>
         <h1 class="font-display">THE <span class="spectral-text">CODEX</span></h1>
-        <p class="mono text-faint">OPERATOR'S GUIDE · EIGHT CHAPTERS + FULL REFERENCE</p>
+        <p class="mono text-faint">PLATFORM RULES · CRYPTOGRAPHIC STANDARDS · COMPLIANCE REFERENCE</p>
       </div>
       <div class="mode-switch mono" role="tablist" aria-label="Codex mode">
         <button class="ms-btn" class:on={mode === "guide"} role="tab" aria-selected={mode === "guide"} onclick={() => (mode = "guide")}>THE GUIDE</button>

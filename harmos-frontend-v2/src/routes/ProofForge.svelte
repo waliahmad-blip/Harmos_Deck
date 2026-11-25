@@ -148,7 +148,7 @@
     <div>
       <p class="forge-kicker mono">PUBLIC CRYPTOGRAPHIC PRIMITIVE · NO ACCOUNT · NO SECRETS</p>
       <h1 class="font-display">THE PROOF FORGE</h1>
-      <p class="forge-sub">SHA-512 crucible and live Merkle lattice. Every hex below is computed from the input you see.</p>
+      <p class="forge-sub">Generate exportable cryptographic proof bundles for auditors and customs. Every hex below is computed from the input you see, in your own browser.</p>
     </div>
     <nav class="forge-nav mono" aria-label="Proof Forge navigation">
       <a href="#/cockpit" data-nav>RETURN TO DECK ▸</a>
