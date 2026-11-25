@@ -90,6 +90,8 @@
             digestAlgorithm: typeof payload?.digest_algorithm === 'string' ? payload.digest_algorithm : null,
       hasReceipt: payload.hasReceipt,
             signatureOk: payload.signatureOk,
+            signatureHex: typeof payload.signatureHex === 'string' ? payload.signatureHex : null,
+            publicKeyHex: typeof payload.publicKeyHex === 'string' ? payload.publicKeyHex : null,
             fingerprint: payload.fingerprint,
             pathChecked,
             root: payload.root,

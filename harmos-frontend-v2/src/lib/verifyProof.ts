@@ -44,6 +44,12 @@ export function algorithmForeign(algorithm: string | null | undefined): boolean 
   return token !== REQUIRED_ALGORITHM;
 }
 
+export const SIGNATURE_WIDTH_REFUSAL_DETAIL =
+  'The signature or public key is not the exact ML-DSA-87 hex width this verifier requires, so the signature is refused before any verdict is reported.';
+
+export const SIGNATURE_SERVER_ONLY_DETAIL =
+  'The gateway reported this signature as verified. No signature or public key hex was supplied with the proof, so this browser did not check the ML-DSA-87 widths itself.';
+
 export const ALGORITHM_UNDECLARED_DETAIL =
   'The receipt does not declare a digest algorithm. The path is recomputed with the fixed v2 SHA-512 domain tag and a 64-byte digest width, which is what binds it here.';
 
@@ -95,6 +101,8 @@ export interface ChainCopy {
 export interface ChainInput {
   hasReceipt: boolean;
   digestAlgorithm?: string | null;
+  signatureHex?: string | null;
+  publicKeyHex?: string | null;
   signatureOk: boolean | null;
   fingerprint: string | null;
   pathChecked: boolean | null;
@@ -273,20 +281,32 @@ export function buildChain(input: ChainInput, copy: ChainCopy): ChainStep[] {
   });
   blocked = blocked || receiptState === 'failed';
 
+  const sigHexPresent = typeof input.signatureHex === 'string' && input.signatureHex.length > 0;
+  const pkHexPresent = typeof input.publicKeyHex === 'string' && input.publicKeyHex.length > 0;
+  const sigLocal = sigHexPresent && pkHexPresent;
+  const sigWidthsOk = sigLocal
+    ? signatureLengthsValid(input.signatureHex as string, input.publicKeyHex as string)
+    : null;
   const signatureState: StepState = blocked
     ? 'not-yet'
-    : input.signatureOk === true
-      ? 'done'
-      : input.signatureOk === false
-        ? 'failed'
-        : 'not-yet';
+    : sigWidthsOk === false
+      ? 'failed'
+      : input.signatureOk === true
+        ? 'done'
+        : input.signatureOk === false
+          ? 'failed'
+          : 'not-yet';
   steps.push({
     id: 'signature',
     state: signatureState,
     provenance: 'server',
     detail: blocked
       ? copy.stoppedDetail
-      : stepDetail(signatureState, copy.steps.signature),
+      : sigWidthsOk === false
+        ? SIGNATURE_WIDTH_REFUSAL_DETAIL
+        : signatureState === 'done' && !sigLocal
+          ? SIGNATURE_SERVER_ONLY_DETAIL
+          : stepDetail(signatureState, copy.steps.signature),
   });
   blocked = blocked || signatureState === 'failed';
 

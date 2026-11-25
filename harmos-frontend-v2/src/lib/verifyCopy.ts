@@ -8,6 +8,8 @@ import type { ChainCopy } from './verifyProof';
  */
 export interface ProofPayload {
   digest_algorithm?: string | null;
+  signatureHex?: string | null;
+  publicKeyHex?: string | null;
   hasReceipt: boolean;
   signatureOk: boolean | null;
   fingerprint: string | null;
