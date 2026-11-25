@@ -1,4 +1,6 @@
 <script lang="ts">
+  import SdkExport from "../components/SdkExport.svelte";
+
   // ═════════════════════════════════════════════════════════════════════
   // Studio — HARMOS Q-DECK AGENT BUILDER · Phase 12
   // ─────────────────────────────────────────────────────────────────────
@@ -350,6 +352,8 @@
         </section>
       {/if}
 </main>
+
+<SdkExport />
 
 <style>
   .studio { min-height: 100vh; padding: 24px; position: relative; z-index: 10; }
