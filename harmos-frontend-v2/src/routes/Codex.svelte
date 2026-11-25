@@ -29,7 +29,7 @@
   interface Chapter { id: string; num: string; title: string; }
   const CHAPTERS: Chapter[] = [
     { id: "orientation", num: "01", title: "ORIENTATION" },
-    { id: "conclave",    num: "02", title: "THE CONCLAVE" },
+    { id: "review vote",    num: "02", title: "THE REVIEW VOTE" },
     { id: "receipts",    num: "03", title: "RECEIPTS & PROOFS" },
     { id: "studio",      num: "04", title: "BUILDING AGENTS" },
     { id: "agent",       num: "05", title: "THE Harmos AGENT" },
@@ -63,7 +63,7 @@
   interface AtlasEntry { glyph: string; name: string; route: string; desc: string; }
   const ATLAS: AtlasEntry[] = [
     { glyph: "◈", name: "COCKPIT",   route: "/cockpit",   desc: "Mission control. Posture, live signals, the module grid." },
-    { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the conclave deliberate and rule." },
+    { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the review vote deliberate and rule." },
     { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents: live blueprint preview." },
     { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened: or didn't." },
     { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "The tri-agent council: Harmos + Noorix + Aegis, 2-of-3 quorum." },
@@ -92,8 +92,8 @@
   ];
 
   const TIERS = [
-    { t: "T1", label: "LOW RISK",  desc: "Auto-approved by the conclave; no human in the loop.", cls: "intel" },
-    { t: "T2", label: "MODERATE",  desc: "The conclave deliberates; may pause for review.", cls: "proof" },
+    { t: "T1", label: "LOW RISK",  desc: "Auto-approved by the review vote; no human in the loop.", cls: "intel" },
+    { t: "T2", label: "MODERATE",  desc: "The review vote deliberates; may pause for review.", cls: "proof" },
     { t: "T3", label: "ELEVATED",  desc: "Always HITL escrow; 3-of-4 signatures to release.", cls: "amber" },
     { t: "T4", label: "CRITICAL",  desc: "Synod veto armed; Aegis can stop the action outright.", cls: "alert" },
   ];
@@ -307,7 +307,7 @@
             </div>
           </section>
 
-        {:else if active === "conclave"}
+        {:else if active === "review vote"}
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 02 · THE CONCLAVE</div>
             <h2 class="font-display">FIVE AGENTS. <span class="spectral-text">ONE VERDICT.</span></h2>

@@ -260,7 +260,7 @@
             </span>
             <div class="bp-chips">
               <span class="bp-chip bp-chip-tier">{bpTierDone ? "TIER T1 · AUTO-ROUTE" : "TIER — PENDING"}</span>
-              <span class="bp-chip bp-chip-conclave">CONCLAVE BOUND</span>
+              <span class="bp-chip bp-chip-review vote">CONCLAVE BOUND</span>
               <span class="bp-chip bp-chip-seal">ML-DSA-87 SEALED</span>
             </div>
           </div>

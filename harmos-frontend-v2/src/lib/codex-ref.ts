@@ -270,7 +270,7 @@ export const REFERENCE: ModuleRef[] = [
         title: "QUICK ACTION ORB",
         what: "The floating action orb: one-tap access to evaluate, refresh, veto, and fullscreen.",
         see: "The orb sits at the screen edge and expands its four actions on approach.",
-        act: "Evaluate jumps to the conclave view, Veto to the Synod, Refresh reloads live data, Fullscreen toggles the browser chrome.",
+        act: "Evaluate jumps to the review vote view, Veto to the Synod, Refresh reloads live data, Fullscreen toggles the browser chrome.",
         src: "Local actions",
       },
       {
@@ -347,7 +347,7 @@ export const REFERENCE: ModuleRef[] = [
     name: "STUDIO",
     route: "/studio",
     thesis:
-      "The agent forge. Browse registered agents, create one with a name and a purpose, watch the blueprint arm itself as you type, then EXECUTE — firing a real conclave deliberation that returns a real sealed verdict. Entries follow on-screen reading order.",
+      "The agent forge. Browse registered agents, create one with a name and a purpose, watch the blueprint arm itself as you type, then EXECUTE — firing a real review vote deliberation that returns a real sealed verdict. Entries follow on-screen reading order.",
     panels: [
       {
         num: "01",
@@ -368,7 +368,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "03",
         title: "BLUEPRINT PREVIEW",
-        what: "The live build sheet of the agent you're drafting: conclave-bound, ML-DSA-87 sealed.",
+        what: "The live build sheet of the agent you're drafting: review vote-bound, ML-DSA-87 sealed.",
         see: "The preview pulses as it arms: sections light up as the form fills. bp-pulse is the blueprint breathing: it stops when the blueprint is complete.",
         act: "Watch it while you type; nothing to press here.",
         src: "Derived locally from the form: no fetch",
@@ -393,7 +393,7 @@ export const REFERENCE: ModuleRef[] = [
         num: "06",
         title: "GUARDRAIL PRESETS",
         what: "Policy presets that bound what the new agent may do.",
-        see: "Preset list from the guardrail service; each maps to a conclave risk tier.",
+        see: "Preset list from the guardrail service; each maps to a review vote risk tier.",
         act: "Pick a preset before deploying.",
         src: "GET /v1/studio/guardrails/presets",
       },
@@ -418,7 +418,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "01",
         title: "RECEIPT LEDGER",
-        what: "Every sealed receipt the conclave has ever issued, in order.",
+        what: "Every sealed receipt the review vote has ever issued, in order.",
         see: "Rows carry verdict and confidence; the count in the title is live. An empty ledger is an honest absence.",
         act: "Click any row to open its detail card.",
         src: "GET /v1/receipts · /v1/conclave/receipts",

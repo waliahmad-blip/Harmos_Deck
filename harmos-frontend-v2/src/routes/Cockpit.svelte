@@ -197,7 +197,7 @@
 
   <!-- Phase 11 HUD widgets: orb + desktop float stack + truth ribbon -->
   <QuickActionOrb
-    onEvaluate={() => focusModule("conclave")}
+    onEvaluate={() => focusModule("review vote")}
     onRefresh={() => window.location.reload()}
     onVeto={() => focusModule("synod")}
     onFullscreen={() => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen(); }}

@@ -78,13 +78,13 @@ export const MODULES: readonly ModuleDef[] = [
   },
 ];
 
-export const CONCLAVE_ID = "conclave";
+export const CONCLAVE_ID = "review vote";
 export const SYSTEM_DECK = ["operator", "ledger", "economy", "channels"] as const;
 export type SystemDeckId = (typeof SYSTEM_DECK)[number];
 
 // CONCLAVE and COMMAND DECK are center surfaces — deep-linked from Landing.
 const CENTER_DEFS: ModuleDef[] = [
-  { id: CONCLAVE_ID, name: "CONCLAVE", subtitle: "5-AGENT VERIFICATION PIPELINE", rail: "center", color: "proof",
+  { id: CONCLAVE_ID, name: "REVIEW VOTE", subtitle: "5-AGENT VERIFICATION PIPELINE", rail: "center", color: "proof",
     brief: "Submit evaluate requests through the 5-agent pipeline. Issues ML-DSA-87 sealed receipts.",
     hint: "Run an evaluate to watch the pipeline issue a receipt." },
   { id: "cmd-deck", name: "COMMAND DECK", subtitle: "OPERATOR | LEDGER | ECONOMY | CHANNELS", rail: "center", color: "proof",
