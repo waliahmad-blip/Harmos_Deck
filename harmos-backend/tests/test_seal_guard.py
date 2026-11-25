@@ -345,3 +345,22 @@ class TestVerifier:
         await db.flush()
         res = await SealVerifier(db).verify_stream("custody", "seal_dummy", "NOPE")
         assert res.status == TAMPERED
+
+
+# ── the WHERE-less exemption, pinned so it cannot drift silently ──────────
+@pytest.mark.asyncio
+async def test_where_less_delete_is_exempt(db, sealed):
+    """A bare wipe is a teardown pattern; it is allowed and leaves streams."""
+    row, _writer = sealed
+    await db.commit()
+    await db.execute(delete(SealDummy))
+    await db.commit()
+    assert row.id == "D1"
+
+
+@pytest.mark.asyncio
+async def test_scoped_bulk_delete_is_refused(db, sealed):
+    row, _writer = sealed
+    await db.commit()
+    with pytest.raises(UnsealedMutationError):
+        await db.execute(delete(SealDummy).where(SealDummy.id == "D1"))

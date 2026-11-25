@@ -111,6 +111,9 @@ def _orm_execute(state):
         return
     # A bare wipe (no WHERE) is a teardown/rebuild pattern — every suite's
     # fixture does it against every table. Scoped DML is the real risk.
+    # Consequence, accepted deliberately: a WHERE-less wipe leaves the rows
+    # gone and the streams standing, which verify_stream reports as TAMPERED
+    # under --require-live-row. Detectable at L2, not at write time.
     if stmt.whereclause is None:
         return
     table = getattr(stmt, "table", None)

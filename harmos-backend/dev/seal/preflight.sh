@@ -19,6 +19,18 @@ echo "=== preflight: golden leaves ==="
 [[ "$(wc -l < "$GOLDEN_DIR/deal_leaves.txt")" -eq 2 ]] || die "golden arity is not 2"
 echo "golden rewritten, arity 2"
 
+echo "=== preflight: plane adoption (SEAL_DUMP set) ==="
+if [[ -n "${SEAL_DUMP:-}" ]]; then
+  for plane in $(.venv/bin/python -c "
+import harmos.models
+from harmos.lib.seal import SEALED_REGISTRY
+print(' '.join(sorted({m.__seal_plane__ for m in SEALED_REGISTRY})))"); do
+    bash dev/seal/newplane.sh "$plane" "$SEAL_DUMP"
+  done
+else
+  echo "no SEAL_DUMP — plane adoption checks skipped"
+fi
+
 echo "=== preflight: ACVP floor ==="
 run_tests tests/test_acvp_nist.py tests/test_acvp_full.py
 echo "ACVP floor holds"
