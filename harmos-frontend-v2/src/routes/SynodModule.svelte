@@ -78,7 +78,7 @@
     { name: "Collateral Floor", check: "Escrow collateral never dips below the policy floor", pass: true },
     { name: "Veto Honor", check: "Ward vetoes are honored within one deliberation round", pass: true },
     { name: "Authority Envelope", check: "No delegate exceeds its authority envelope", pass: false },
-    { name: "Hourly Anchor", check: "Transcript merkle roots anchor to Chronicle hourly", pass: true },
+    { name: "Hourly Anchor", check: "Decision transcripts are batched and anchored to the Chronicle ledger every hour for tamper-proof timestamping", pass: true },
     { name: "Amendment Bar", check: "Constitutional amendments require 4/5 ward supermajority", pass: true },
     { name: "Zeroize Window", check: "Zeroize drills complete inside the 30s window", pass: true },
   ];
@@ -101,7 +101,7 @@
   interface Invariant { name: string; rule: string; severity: Sev; status: "HOLDING" | "STRAINED" | "BREACHED"; last: string }
   let invariants = $state<Invariant[]>([
     { name: "Quorum Seal", rule: "No action without sealed 5-ward quorum", severity: "CRITICAL", status: "HOLDING", last: "—" },
-    { name: "Post-Quantum Signature Verified", rule: "Every receipt ML-DSA-87 signed", severity: "CRITICAL", status: "HOLDING", last: "—" },
+    { name: "Post-Quantum Signature Verified", rule: "Every receipt carries a post-quantum ML-DSA-87 signature", severity: "CRITICAL", status: "HOLDING", last: "—" },
     { name: "Collateral Floor", rule: "Escrow collateral ≥ 1.5× outstanding", severity: "HIGH", status: "STRAINED", last: "T+01:12:44" },
     { name: "Veto Honor", rule: "Ward veto honored ≤ 1 round", severity: "HIGH", status: "HOLDING", last: "—" },
     { name: "Authority Envelope", rule: "Delegates stay inside envelopes", severity: "MEDIUM", status: "STRAINED", last: "T+00:38:02" },

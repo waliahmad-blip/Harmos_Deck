@@ -28,7 +28,7 @@
   let att = $state({ quote: "", pcrSummary: "PCR[0..23] bound", ts: "—", epoch: 0 });
   let attSrc = $state<Src>("SIM");
   let attVerifyState = $state<"IDLE" | "RUNNING" | "TRUSTED" | "FAILED">("IDLE");
-  const CERT_CHAIN = ["HARMOS Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Enclave Signing Key · SEV-SNP"];
+  const CERT_CHAIN = ["Harmos Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Enclave Signing Key · SEV-SNP"];
   async function verifyAttestation() {
     if (attVerifyState === "RUNNING") return;
     attVerifyState = "RUNNING"; actionError = "";

@@ -42,7 +42,7 @@
       {#if err}<div class="wl-err mono" role="alert">{err}</div>{/if}
       <button class="wl-btn mono" type="button" disabled={busy || !email.trim()} onclick={() => void join()}>{busy ? "SEALING…" : "REQUEST CLEARANCE"}</button>
     {/if}
-    <a class="wl-back mono" href="#/" data-nav>← BACK TO HARMOS</a>
+    <a class="wl-back mono" href="#/" data-nav>← Back to Harmos</a>
   </div>
 </div>
 
