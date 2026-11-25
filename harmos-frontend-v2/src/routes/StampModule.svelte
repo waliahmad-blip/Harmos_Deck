@@ -97,7 +97,7 @@
   <header class="st-header">
     <div class="st-badge mono">ATTESTATION</div>
     <h1 class="st-title font-display">Stamp</h1>
-    <p class="st-desc">Digital twins of physical assets bound to ML-DSA-87 attestations, and zero-custody multisig escrow. Every twin carries a sovereign signature; every escrow releases only on quorum.</p>
+    <p class="st-desc">Bind physical shipments to tamper-evident tags and signed custody receipts. Digital twins of physical assets carry post-quantum ML-DSA-87 attestations and zero-custody multisig escrow.</p>
     <div class="st-status mono">
       {#if pipeline}<span class="st-live">PIPELINE LIVE</span>{:else}<span class="st-off">PIPELINE UNREACHABLE</span>{/if}
       <span>{twins.length} twins</span><span>{escrows.length} escrows</span>

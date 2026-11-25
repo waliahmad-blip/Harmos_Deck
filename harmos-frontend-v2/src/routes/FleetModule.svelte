@@ -367,8 +367,7 @@
       <span class="f-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" data-tone="proof">{sessionUptimeLabel()}</span>
     </div>
     <h1 class="f-title font-display">FLEET</h1>
-    <p class="f-desc">The orchestration layer. Twelve sovereign agents across six regions — task scheduling,
-      canary rollouts, autoscaling, circuit breakers and an ops journal, all from one console.</p>
+    <p class="f-desc">Set spending limits, isolate misbehaving agents, and trigger kill switches. Twelve sovereign agents across six regions, with task scheduling and health command.</p>
     <div class="f-endpoints mono">
       <span>GET /v1/fleet/agents</span><span>POST /v1/fleet/tasks</span>
       <span>POST /v1/fleet/rollouts</span><span>PATCH /v1/fleet/autoscaler</span>

@@ -301,7 +301,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:{C};color:{C}">SECURITY</div>
     <h1 class="m-title font-display">CITADEL</h1>
-    <p class="m-desc">The quantum-secure vault. TEE attestation, 24 PCR registers, ML-DSA-87 signatures, ML-KEM encapsulation, policy-sealed data, PUF identity, and NIST-audited entropy — every secret with a lifetime, every key with a death clock.</p>
+    <p class="m-desc">Manage post-quantum signing keys, rotation policies, and hardware vaults. Hardware attestation, platform registers, ML-DSA-87 signatures and ML-KEM encapsulation.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>GET /v1/citadel/attestation</span><span>GET /v1/citadel/pcr-registers</span><span>POST /v1/citadel/sign</span><span>GET /v1/citadel/entropy/health</span>
     </div>

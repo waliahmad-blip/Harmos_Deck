@@ -223,7 +223,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:{V};color:{V}">TRANSPORT</div>
     <h1 class="m-title font-display">CONDUIT</h1>
-    <p class="m-desc">The post-quantum tunnel pipeline. Noise-sessions over ML-KEM, a Kademlia DHT, BFT consensus on every state change, CRDTs for conflict-free mesh sync, and a sanitizer at every edge. Nothing crosses unencrypted. Ever.</p>
+    <p class="m-desc">Encrypted post-quantum messaging channels between agents and gateways, with peer discovery and Byzantine-fault-tolerant agreement on every proposal.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>GET /v1/conduit/topology</span><span>POST /v1/conduit/noise/initiate</span><span>POST /v1/conduit/crdt-sync</span><span>POST /v1/conduit/bft/propose</span>
     </div>

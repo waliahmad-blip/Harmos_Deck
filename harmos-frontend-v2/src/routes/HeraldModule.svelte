@@ -334,10 +334,7 @@
     <span class="m-badge mono" style="border-color: {A}44; color: {A}; background: {A}0d">NOTIFICATION PLANE · BROADCAST MESH</span>
     <h1 class="m-title">HERALD</h1>
     <p class="m-desc mono">
-      The voice of the platform. Verdicts, settlements, order events and breaker trips publish here
-      and fan out to every matching subscription with a tracked, retryable delivery ledger. Every
-      delivery keeps its attempt history, and dead letters stay held for review and batch retry
-      rather than being dropped.
+      Publicly broadcast verified receipts, rulings, and compliance proofs. Rulings, settlements, order events and policy alerts publish here and fan out to every matching subscription with a tracked, retryable delivery ledger.
     </p>
     <div class="m-endpoints mono">
       <span>POST /broadcasts</span><span>POST /broadcasts/schedule</span><span>POST /broadcasts/run-scheduled</span><span>GET /broadcasts/search</span><span>POST /broadcasts/:id/cancel</span><span>POST /broadcasts/:id/republish</span><span>GET /broadcasts/:id/report</span>

@@ -190,7 +190,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:{A};color:{A}">CREATION</div>
     <h1 class="m-title font-display">GENESIS</h1>
-    <p class="m-desc">The WASM execution forge. Sandboxes are spawned with fuel budgets and policy chains, every syscall audited, every module attested before it runs. Untrusted code executes here — or nowhere.</p>
+    <p class="m-desc">Issue new agent identities, credentials, and realm foundations. Sandboxes run under fuel budgets and policy chains, with every syscall accounted for.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>POST /v1/genesis/sandboxes/spawn</span><span>GET /v1/genesis/sandboxes</span><span>GET /v1/genesis/syscalls/catalog</span><span>POST /v1/genesis/fuel/meter</span>
     </div>

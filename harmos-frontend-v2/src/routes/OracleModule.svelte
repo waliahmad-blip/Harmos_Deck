@@ -416,7 +416,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:{V};color:{V}">INTELLIGENCE</div>
     <h1 class="m-title font-display">ORACLE</h1>
-    <p class="m-desc">The epistemic risk engine. Every payload is classified into a risk tier, routed inside a zero-egress sandbox, and scored for belief quality — confidence, entropy, divergence, drift. Twenty-six instrument panels below.</p>
+    <p class="m-desc">Verified external data feeds and risk signals for autonomous contracts. Every payload is classified into a risk tier and routed inside a zero-egress validator.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>POST /v1/oracle/route</span><span>POST /v1/oracle/epistemic-score</span><span>POST /v1/oracle/kg/pagerank</span><span>POST /v1/oracle/drift-scan</span>
     </div>

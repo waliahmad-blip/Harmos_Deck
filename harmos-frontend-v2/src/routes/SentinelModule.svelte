@@ -483,9 +483,7 @@
       <span class="sn-chip mono" data-tone="threat" style="--tc:{posture.color};color:{posture.color};border-color:{posture.color}">{posture.label}</span>
     </div>
     <h1 class="sn-title font-display">SENTINEL</h1>
-    <p class="sn-desc">The watcher that never sleeps. Circuit breakers on every subsystem, the dead man's
-      switch with a trustee escalation chain, quarantine, anomaly heatmap, watchdogs and the slashing
-      court — the escalation ladder from first blip to full lockdown in one console.</p>
+    <p class="sn-desc">Real-time anomaly detection, policy alerts, and continuous system monitoring. Circuit breakers on every subsystem and a dead man's switch that contains a silent operator.</p>
     <div class="sn-endpoints mono">
       <span>GET /v1/sentinel/circuit-breaker/status</span><span>POST /v1/sentinel/circuit-breaker/trip</span>
       <span>GET /v1/sentinel/dead-mans-switch</span><span>GET /v1/sentinel/quarantine</span>

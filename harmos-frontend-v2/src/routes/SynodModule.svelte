@@ -315,7 +315,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:#00e5ff;color:#00e5ff">GOVERNANCE</div>
     <h1 class="m-title font-display">SYNOD</h1>
-    <p class="m-desc">The sovereign deliberation chamber. Every consequential action passes a 5-ward conclave, seals with ML-DSA-87, and anchors to the Chronicle merkle chain. Sixteen instrument panels below — one per gateway surface.</p>
+    <p class="m-desc">Review, vote on, and seal high-stakes governance policies. Every material decision passes a five-ward vote, receives a post-quantum ML-DSA-87 signature, and is permanently anchored to the Chronicle ledger.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>GET /v1/synod/consensus-matrix</span><span>POST /v1/synod/deliberate</span><span>GET /v1/synod/transcripts</span><span>GET /v1/synod/merkle-root</span>
     </div>

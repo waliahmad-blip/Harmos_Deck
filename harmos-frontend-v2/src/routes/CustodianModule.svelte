@@ -468,9 +468,7 @@
     <span class="m-badge mono" style="border-color: {A}44; color: {A}; background: {A}0d">TREASURY PLANE · CUSTODY</span>
     <h1 class="m-title">CUSTODIAN</h1>
     <p class="m-desc mono">
-      The treasury and custody plane: wallets, escrow holds, settlement batches, payout schedules
-      and an append-only ledger where every credit and debit leaves an entry. Every movement is
-      hash-chained and final; the custody mode below reports the live key-custody state.
+      Automated escrow accounts that release funds only upon signed proof. Wallets, escrow holds, settlement batches, payout schedules and an append-only ledger where every credit and debit leaves an entry.
     </p>
     <div class="m-endpoints mono">
       <span>POST /wallets</span><span>POST /:id/freeze</span><span>GET /:id/audit</span><span>GET /:id/statement</span>

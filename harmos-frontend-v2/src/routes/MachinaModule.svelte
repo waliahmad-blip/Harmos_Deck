@@ -378,7 +378,7 @@
   <header class="m-header">
     <div class="m-badge mono" style="border-color:{A};color:{A}">ECONOMY</div>
     <h1 class="m-title font-display">MACHINA</h1>
-    <p class="m-desc">The agent economy layer. DID passports with on-chain reputation, off-chain payment channels with hashlocks, SLA contracts notarized by the Synod, a live resource exchange, and heartbeat telemetry for every agent in the mesh.</p>
+    <p class="m-desc">Agent identity registry, authority limits, and automated settlement. Verified identity passports, reputation, and payment channels with hashed time-locks.</p>
     <div class="m-endpoints mono" aria-hidden="true">
       <span>GET /v1/machina/passports</span><span>POST /v1/machina/channels/open</span><span>GET /v1/machina/exchange/orderbook</span><span>POST /v1/machina/sla/negotiate</span>
     </div>
