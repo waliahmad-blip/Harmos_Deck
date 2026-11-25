@@ -27,6 +27,7 @@ from sqlalchemy.ext.asyncio import (
 from sqlalchemy.orm import DeclarativeBase
 
 from harmos.config import settings
+from harmos.dburl import as_async, as_sync
 
 logger = logging.getLogger(__name__)
 
@@ -81,13 +82,13 @@ _wal_warning_logged: bool = False
 def _sync_url(config: _SettingsLike) -> str | URL:
     if config.USE_SQLITE:
         return URL.create("sqlite", database=str(config.SQLITE_PATH))
-    return config.DATABASE_URL_SYNC
+    return as_sync(config.DATABASE_URL_SYNC)
 
 
 def _async_url(config: _SettingsLike) -> str | URL:
     if config.USE_SQLITE:
         return URL.create("sqlite+aiosqlite", database=str(config.SQLITE_PATH))
-    return config.DATABASE_URL
+    return as_async(config.DATABASE_URL)
 
 
 def _ensure_wal_journal_mode(dbapi_connection: Any) -> None:

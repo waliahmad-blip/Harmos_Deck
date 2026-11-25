@@ -5,6 +5,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from alembic.script.revision import RangeNotAncestorError
 from harmos.database import Base
+from harmos.dburl import as_sync
 from harmos.models import *  # noqa: F401,F403
 
 config = context.config
@@ -16,14 +17,22 @@ if config.config_file_name is not None:
 import os
 from harmos.config import settings
 
-_url = os.environ.get("HARMOS_DB_URL") or (
-    ("sqlite:///" + settings.SQLITE_PATH) if settings.USE_SQLITE else settings.DATABASE_URL_SYNC
+# Alembic is synchronous: normalize PostgreSQL to psycopg at this boundary.
+_url = as_sync(
+    os.environ.get("HARMOS_DB_URL")
+    or (
+        ("sqlite:///" + settings.SQLITE_PATH)
+        if settings.USE_SQLITE
+        else settings.DATABASE_URL_SYNC
+    )
 )
-config.set_main_option("sqlalchemy.url", _url)
+_url_text = str(_url)
+# ConfigParser requires percent-escaping for URL-encoded credentials.
+config.set_main_option("sqlalchemy.url", _url_text.replace("%", "%%"))
 
 from pathlib import Path as _Path
 from harmos.lib.migration_guard import assert_not_live
-assert_not_live(_url, _Path(settings.SQLITE_PATH), os.environ)
+assert_not_live(_url_text, _Path(settings.SQLITE_PATH), os.environ)
 
 target_metadata = Base.metadata
 
