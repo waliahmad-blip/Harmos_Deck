@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reportFeed } from "../lib/feedHealth";
+
   // ═════════════════════════════════════════════════════════════════════
   // ORACLE — EPISTEMIC RISK ENGINE · DEEP CONSOLE
   // 26 spec'd sections, endpoints wired 1:1 to gateway.oracle.*
@@ -391,7 +393,7 @@
     }
 
     timers.push(setInterval(() => {
-      void gateway.oracle.telemetry().then((d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") { tel = { ...tel, ...t }; telSrc = "LIVE"; } }).catch(() => {});
+      void gateway.oracle.telemetry().then((d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") { tel = { ...tel, ...t }; telSrc = "LIVE"; } }).then(() => reportFeed("oracle.0", true, "ORACLE TELEMETRY")).catch(() => reportFeed("oracle.0", false, "ORACLE TELEMETRY"));
     }, 15000));
     timers.push(setInterval(() => {
       embedTick++;

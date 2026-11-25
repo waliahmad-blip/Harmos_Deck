@@ -1,4 +1,6 @@
 <script lang="ts">
+  import FeedHealth from "./components/FeedHealth.svelte";
+
   // ═════════════════════════════════════════════════════════════════════
   // APP ROOT — boot → observer deck → unlocked deck
   // ─────────────────────────────────────────────────────────────────────
@@ -300,6 +302,8 @@
   {/if}
 
 <BackendSyncBanner />
+
+<FeedHealth />
 
 <svelte:head>
   <title>{page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Operator Access" : "Harmos Q-Deck"}</title>

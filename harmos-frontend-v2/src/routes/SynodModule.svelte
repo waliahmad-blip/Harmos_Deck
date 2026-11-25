@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reportFeed } from "../lib/feedHealth";
+
   // ═════════════════════════════════════════════════════════════════════
   // SYNOD — SOVEREIGN GOVERNANCE CHAMBER · DEEP CONSOLE
   // All 16 spec'd sections, every endpoint wired 1:1 to gateway.synod.*
@@ -289,11 +291,11 @@
       void gateway.synod.violations().then((d: Any) => {
         const v = (d as { violations?: typeof violations }).violations;
         if (Array.isArray(v)) violations = v;
-      }).catch(() => {});
+      }).then(() => reportFeed("synod.0", true, "SYNOD FEED 1")).catch(() => reportFeed("synod.0", false, "SYNOD FEED 1"));
       void gateway.synod.merkleRoot().then((d: Any) => {
         const r = (d as { root?: string; merkle_root?: string }).root ?? (d as { merkle_root?: string }).merkle_root;
         if (typeof r === "string" && r) { merkleRoot = r; merkleAt = new Date().toISOString(); }
-      }).catch(() => {});
+      }).then(() => reportFeed("synod.1", true, "SYNOD FEED 2")).catch(() => reportFeed("synod.1", false, "SYNOD FEED 2"));
     }, 15000));
   });
 

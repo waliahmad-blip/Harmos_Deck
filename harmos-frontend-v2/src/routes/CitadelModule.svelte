@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reportFeed } from "../lib/feedHealth";
+
   // ═════════════════════════════════════════════════════════════════════
   // CITADEL — QUANTUM-SECURE VAULT · DEEP CONSOLE
   // 33 spec'd sections, endpoints wired 1:1 to gateway.citadel.*
@@ -282,7 +284,7 @@
       void gateway.citadel.entropy().then((d) => {
         const e = (d as { bytes?: string }).bytes;
         if (typeof e === "string") rawEntropy = e;
-      }).catch(() => {});
+      }).then(() => reportFeed("citadel.0", true, "CITADEL FEED")).catch(() => reportFeed("citadel.0", false, "CITADEL FEED"));
     }, 5000));
   });
 

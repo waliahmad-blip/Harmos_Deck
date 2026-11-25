@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reportFeed } from "../lib/feedHealth";
+
   // ═════════════════════════════════════════════════════════════════════
   // CONDUIT — POST-QUANTUM TRANSPORT MESH · DEEP CONSOLE
   // 30 spec'd sections, endpoints wired 1:1 to gateway.conduit.*
@@ -207,7 +209,7 @@
         if (typeof t.latency_ms === "number") mesh = { ...mesh, latency: t.latency_ms };
         if (typeof t.throughput_kbps === "number") mesh = { ...mesh, throughput: t.throughput_kbps + " KB/s" };
         meshSrc = "LIVE";
-      }).catch(() => {});
+      }).then(() => reportFeed("conduit.0", true, "CONDUIT FEED")).catch(() => reportFeed("conduit.0", false, "CONDUIT FEED"));
       sessions = sessions.map((s2) => ({ ...s2, age: s2.age + 2 }));
     }, 15000));
   });

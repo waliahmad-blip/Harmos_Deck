@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { reportFeed } from "../lib/feedHealth";
+
   import DidKey from "../components/DidKey.svelte";
   import { link, auth } from "../lib/live.svelte";
   import SignInGate from "../components/SignInGate.svelte";
@@ -357,12 +359,12 @@
           const newest = rows[0];
           if (newest && newest.id !== lastTradeId) { lastTradeId = newest.id; pulseTape(num(newest.price)); }
         }
-        exchAt = Date.now(); exchFault = "";
-      }).catch(() => { exchFault = "Order feed unreachable. Figures shown are the last served, not current."; });
+        exchAt = Date.now(); exchFault = ""; reportFeed("machina.orders", true, "MACHINA ORDER FEED");
+      }).catch(() => { exchFault = "Order feed unreachable. Figures shown are the last served, not current."; reportFeed("machina.orders", false, "MACHINA ORDER FEED"); });
     }, 4000));
     timers.push(setInterval(() => {
-      void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } teleAt = Date.now(); teleFault = ""; }).catch(() => { teleFault = "Agent telemetry unreachable. Rows shown are the last served, not current."; });
-      void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; netFault = ""; }).catch(() => { netFault = "Network stats were not served. No figures are claimed."; });
+      void gateway.machina.agentTelemetry().then((d) => { const a = (d as { agents?: AgentT[] }).agents; const rows = keyedRows<AgentT>(a, "name"); if (rows) { agents = rows; teleSrc = "LIVE"; } teleAt = Date.now(); teleFault = ""; reportFeed("machina.agents", true, "MACHINA AGENT TELEMETRY"); }).catch(() => { teleFault = "Agent telemetry unreachable. Rows shown are the last served, not current."; reportFeed("machina.agents", false, "MACHINA AGENT TELEMETRY"); });
+      void gateway.machina.networkStats().then((d) => { const n = d as Partial<typeof net>; net = { ...net, ...n }; netSrc = "LIVE"; netFault = ""; reportFeed("machina.network", true, "MACHINA NETWORK"); }).catch(() => { netFault = "Network stats were not served. No figures are claimed."; reportFeed("machina.network", false, "MACHINA NETWORK"); });
       if (channels.some((c) => c.state === "DISPUTED") && disputeT > 0) disputeT -= 2;
     }, 15000));
   });
