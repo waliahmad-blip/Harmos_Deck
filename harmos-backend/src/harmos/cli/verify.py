@@ -23,6 +23,8 @@ import argparse
 import asyncio
 import json
 import os
+
+import harmos.models  # noqa: F401  populates the sealed registry
 import sys
 from pathlib import Path
 from typing import Any, Sequence

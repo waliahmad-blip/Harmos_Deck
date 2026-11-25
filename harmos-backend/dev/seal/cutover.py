@@ -59,12 +59,22 @@ async def run(plane: str, url: str) -> int:
                     select(func.count()).select_from(model))).scalar() or 0)
             at = utc_now()
             entity = None
+            rejections: list[str] = []
             for model in sorted(models, key=lambda m: m.__tablename__):
-                entity = (await db.execute(select(model).limit(1))).scalars().first()
+                for cand in (await db.execute(select(model).limit(25))).scalars():
+                    oid = str(cand.seal_object_id() or "")
+                    rid = str(cand.seal_realm_id() or "")
+                    if oid and rid:
+                        entity = cand
+                        break
+                    rejections.append(f"{model.__tablename__}:oid={oid[:24]!r}:realm={rid[:24]!r}")
                 if entity is not None:
                     break
             if entity is None:
-                print(f"plane {plane!r} has no row to carry the cutover event", file=sys.stderr)
+                print(f"plane {plane!r} has no row with a usable object id and realm",
+                      file=sys.stderr)
+                for r in rejections[:10]:
+                    print(f"  rejected {r}", file=sys.stderr)
                 return 4
             event = await SealWriter(db).append(
                 entity, event_type="PLANE_CUTOVER", actor=ACTOR,
@@ -72,11 +82,11 @@ async def run(plane: str, url: str) -> int:
                          "legacy_max_ids_by_table": bounds})
             row = await db.get(PlaneCutoverModel, plane)
             if row is None:
-                db.add(PlaneCutoverModel(plane=plane, cutover_at=at,
+                db.add(PlaneCutoverModel(plane=plane, cutover_at=str(at),
                                          legacy_bounds_json=json.dumps(bounds, sort_keys=True),
                                          sealed_enabled=True, seal_event_id=event.event_id))
             else:
-                row.cutover_at = at
+                row.cutover_at = str(at)
                 row.legacy_bounds_json = json.dumps(bounds, sort_keys=True)
                 row.sealed_enabled = True
                 row.seal_event_id = event.event_id
