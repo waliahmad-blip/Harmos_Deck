@@ -33,22 +33,25 @@ done
 [[ -n "$DB" ]] || { echo "--db is required" >&2; exit 4; }
 
 CUTOFF=$(( $(date +%s) - DAYS * 86400 ))
-SQL="delete from ${TABLE} where coalesce(created_at, updated_at, 0) < ${CUTOFF}"
+export DB TABLE CUTOFF APPLY
 
-export DB SQL TABLE
-if [[ $APPLY -eq 1 ]]; then
-  .venv/bin/python - <<'PY'
+.venv/bin/python - <<'PY'
 import os, sqlite3
-c = sqlite3.connect(os.environ["DB"])
-n = c.execute(os.environ["SQL"]).rowcount
-c.commit()
-print(f"deleted {n} rows from {os.environ['TABLE']}")
+
+db, table = os.environ["DB"], os.environ["TABLE"]
+cutoff, apply = int(os.environ["CUTOFF"]), os.environ["APPLY"] == "1"
+conn = sqlite3.connect(db if apply else f"file:{db}?mode=ro", uri=not apply)
+cols = {r[1] for r in conn.execute(f"pragma table_info({table})")}
+stamp = next((c for c in ("created_at", "updated_at", "ts", "at") if c in cols), None)
+if stamp is None:
+    raise SystemExit(f"{table} has no timestamp column among {sorted(cols)}")
+sql = f"delete from {table} where {stamp} < {cutoff}"
+if apply:
+    n = conn.execute(sql).rowcount
+    conn.commit()
+    print(f"deleted {n} rows from {table} ({stamp})")
+else:
+    n = conn.execute(sql.replace("delete from", "select count(*) from", 1)).fetchone()[0]
+    print(f"would delete {n} rows from {table} ({stamp})")
+conn.close()
 PY
-else
-  .venv/bin/python - <<'PY'
-import os, sqlite3
-c = sqlite3.connect(f"file:{os.environ['DB']}?mode=ro", uri=True)
-n = c.execute(os.environ["SQL"].replace("delete from", "select count(*) from", 1)).fetchone()[0]
-print(f"would delete {n} rows from {os.environ['TABLE']}")
-PY
-fi
