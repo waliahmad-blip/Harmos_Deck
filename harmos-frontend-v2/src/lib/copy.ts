@@ -191,7 +191,7 @@ export const copy = {
   demo: {
     label: "Demo data (no live backend)",
     banner:
-      "Sample data, written by hand for this demonstration. Nothing on this screen was signed, issued, or anchored.",
+      "Sandbox preview data. Nothing on this screen was signed, issued, or anchored.",
     note: "The flow is real. The values are illustrations of it.",
   },
 

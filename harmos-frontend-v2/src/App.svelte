@@ -290,7 +290,7 @@
 
   <!-- ASK Harmos — sovereign agent dock. Mounted OUTSIDE .app-shell so
        the observer gatekeeper never intercepts it: talking to Harmos is
-       the demo, not a locked action. Honest LIVE/OFFLINE badge; the
+       Sandbox preview (read-only). Honest LIVE/OFFLINE badge; the
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->

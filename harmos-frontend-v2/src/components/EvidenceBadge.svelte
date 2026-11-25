@@ -35,7 +35,7 @@
   {#if invalid}
     <span class="seal-glyph" aria-hidden="true">!</span>
     <span class="seal-label">REFUSED</span>
-    <span class="seal-sub">DEMONSTRATION requires DEV</span>
+    <span class="seal-sub">SANDBOX PROOF (NON-PRODUCTION KEY)</span>
   {:else}
     <span class="seal-glyph" aria-hidden="true">{glyph}</span>
     <span class="seal-label">{label}</span>
