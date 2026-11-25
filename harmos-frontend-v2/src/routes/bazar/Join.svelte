@@ -162,6 +162,12 @@
     if (step === "herald" && !herald) step = "phone";
   }
 
+  function scrimClose(node: HTMLElement) {
+    const onBackdrop = (e: MouseEvent) => { if (e.target === node) closePanel(); };
+    node.addEventListener("click", onBackdrop);
+    return { destroy() { node.removeEventListener("click", onBackdrop); } };
+  }
+
   function closePanel(): void {
     open = false;
   }
@@ -408,7 +414,7 @@
 </button>
 
 {#if open}
-  <div class="jn-scrim" role="presentation" onclick={closePanel}>
+  <div class="jn-scrim" role="presentation" use:scrimClose>
     <div
       class="jn-panel"
       role="dialog"
@@ -416,7 +422,6 @@
       aria-label="Herald admission"
       tabindex="-1"
       bind:this={panelEl}
-      onclick={(e) => e.stopPropagation()}
     >
       <span class="jn-tick jn-tl" aria-hidden="true"></span>
       <span class="jn-tick jn-tr" aria-hidden="true"></span>
