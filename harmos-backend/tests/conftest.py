@@ -12,8 +12,14 @@ the gates fire.
 """
 from __future__ import annotations
 
+import os
 import secrets
 import time
+
+# The sentinel pipeline is a module-level singleton: its watchdog is
+# built at import, so a pinned baseline must exist before any test
+# module imports it. Real code hashing is out of scope for tests.
+os.environ.setdefault("HARMOS_GOLDEN_IMAGE_HASH", "ab" * 32)
 
 import pytest
 

@@ -15,6 +15,7 @@ USPTO Patent #63/915,788
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
 from typing import Any, Dict, List, Optional
@@ -22,6 +23,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import delete, func, select
 
 from harmos.database import AsyncSessionLocal
+from harmos.lib.seal.writer import ActorContext, SealWriter
 from harmos.models.identity import (
     IdentityApiKeyModel,
     IdentityAuditEventModel,
@@ -32,6 +34,14 @@ from harmos.models.identity import (
 )
 
 logger = logging.getLogger("harmos.identity")
+
+#: Gateway-internal writer identity — no session principal is available here.
+#: The assertion digest is a fixed SHA-512 of that identity: deterministic,
+#: PII-free, and a real 128-hex value rather than a sentinel.
+_SEAL_ACTOR = ActorContext(
+    "system", "identity",
+    hashlib.sha512(b"harmos:seal:actor:system:identity").hexdigest(),
+)
 
 
 # ==============================================================================
@@ -250,7 +260,14 @@ class IdentityStore:
         try:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentityUserModel, account.tenant_id)
-                await db.merge(user_to_row(account, row))
+                before = row.seal_state_snapshot() if row is not None else None
+                merged = await db.merge(user_to_row(account, row))
+                await SealWriter(db).append(
+                    merged, event_type="USER_UPSERTED", actor=_SEAL_ACTOR,
+                    payload={"tenant_id": account.tenant_id,
+                             "role": account.role, "plan": account.plan},
+                    old_state=before,
+                )
                 await db.commit()
             return True
         except Exception as exc:
@@ -264,9 +281,19 @@ class IdentityStore:
             return False
         try:
             async with AsyncSessionLocal() as db:
-                await db.execute(
-                    delete(IdentityUserModel).where(IdentityUserModel.tenant_id == email)
-                )
+                row = await db.get(IdentityUserModel, email)
+                if row is not None:
+                    await SealWriter(db).append(
+                        row, event_type="USER_DELETED", actor=_SEAL_ACTOR,
+                        payload={"tenant_id": email},
+                        old_state=row.seal_state_snapshot(),
+                    )
+                    await db.delete(row)
+                else:
+                    await db.execute(
+                        delete(IdentityUserModel)
+                        .where(IdentityUserModel.tenant_id == email)
+                    )
                 await db.commit()
             return True
         except Exception as exc:
@@ -307,7 +334,14 @@ class IdentityStore:
         try:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentitySessionModel, sess.session_id)
-                await db.merge(session_to_row(sess, row))
+                before = row.seal_state_snapshot() if row is not None else None
+                merged = await db.merge(session_to_row(sess, row))
+                await SealWriter(db).append(
+                    merged, event_type="SESSION_UPSERTED", actor=_SEAL_ACTOR,
+                    payload={"session_id": sess.session_id,
+                             "tenant_id": sess.tenant_id},
+                    old_state=before,
+                )
                 await db.commit()
             return True
         except Exception as exc:
@@ -327,8 +361,17 @@ class IdentityStore:
                     # G43: atomic bulk UPDATE. A read-modify-write sweep
                     # can miss sessions created concurrently on another
                     # worker; the database applies this to every matching
-                    # row in one statement.
+                    # row in one statement. The seal needs one leaf per
+                    # row, so the targets are read first and sealed after
+                    # the single statement has landed.
                     from sqlalchemy import update as _update
+                    targets = list((await db.execute(
+                        select(IdentitySessionModel).where(
+                            IdentitySessionModel.tenant_id == tenant_id,
+                            IdentitySessionModel.is_revoked.is_(False),
+                        )
+                    )).scalars())
+                    befores = [r.seal_state_snapshot() for r in targets]
                     result = await db.execute(
                         _update(IdentitySessionModel)
                         .where(
@@ -337,6 +380,16 @@ class IdentityStore:
                         )
                         .values(is_revoked=True)
                     )
+                    writer = SealWriter(db)
+                    for target, before in zip(targets, befores):
+                        target.is_revoked = True
+                        await writer.append(
+                            target, event_type="SESSION_REVOKED",
+                            actor=_SEAL_ACTOR,
+                            payload={"session_id": target.session_id,
+                                     "tenant_id": tenant_id},
+                            old_state=before,
+                        )
                     await db.commit()
                     revoked = max(revoked, int(result.rowcount or 0))
             except Exception as exc:
@@ -369,7 +422,13 @@ class IdentityStore:
         try:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentityApiKeyModel, meta.key_hash)
-                await db.merge(api_key_to_row(meta, row))
+                before = row.seal_state_snapshot() if row is not None else None
+                merged = await db.merge(api_key_to_row(meta, row))
+                await SealWriter(db).append(
+                    merged, event_type="API_KEY_UPSERTED", actor=_SEAL_ACTOR,
+                    payload={"key_id": meta.key_id, "key_hash": meta.key_hash},
+                    old_state=before,
+                )
                 await db.commit()
             return True
         except Exception as exc:
@@ -382,9 +441,19 @@ class IdentityStore:
             return False
         try:
             async with AsyncSessionLocal() as db:
-                await db.execute(
-                    delete(IdentityApiKeyModel).where(IdentityApiKeyModel.key_hash == key_hash)
-                )
+                row = await db.get(IdentityApiKeyModel, key_hash)
+                if row is not None:
+                    await SealWriter(db).append(
+                        row, event_type="API_KEY_DELETED", actor=_SEAL_ACTOR,
+                        payload={"key_hash": key_hash},
+                        old_state=row.seal_state_snapshot(),
+                    )
+                    await db.delete(row)
+                else:
+                    await db.execute(
+                        delete(IdentityApiKeyModel)
+                        .where(IdentityApiKeyModel.key_hash == key_hash)
+                    )
                 await db.commit()
             return True
         except Exception as exc:

@@ -86,18 +86,26 @@ def _clean_env(monkeypatch):
         monkeypatch.delenv(key, raising=False)
 
 
+def _reset_stats() -> None:
+    synod_stats.wards.clear()
+    synod_stats.deliberations = 0
+    synod_stats.quorums = 0
+    synod_stats.deadlocks = 0
+    synod_stats.no_quorum = 0
+    synod_stats.disabled_refusals = 0
+    synod_stats.last_deliberation_at = None
+    synod_stats.last_transcript_hash = None
+
+
 @pytest.fixture(autouse=True)
 def _fresh_stats():
-    """synod_stats is a module singleton — snapshot and restore so
-    counters never leak between cases."""
-    fields = dict(vars(synod_stats))
-    wards = dict(synod_stats.wards)
+    """synod_stats is a process-wide singleton and OTHER modules touch it
+    (realm renders synod_health, court drives deliberate), so a snapshot
+    restore is not enough — by the time this fixture runs the baseline may
+    already be dirty. Reset to zero instead."""
+    _reset_stats()
     yield
-    for key in list(vars(synod_stats)):
-        if key not in fields:
-            delattr(synod_stats, key)
-    vars(synod_stats).update(fields)
-    synod_stats.wards = wards
+    _reset_stats()
 
 
 def _dispute(**kw):

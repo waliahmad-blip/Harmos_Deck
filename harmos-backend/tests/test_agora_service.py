@@ -153,7 +153,8 @@ class TestIdsAndTokenize:
         ident = agora._id("LST")
         assert ident.startswith("LST-")
         assert len(ident) == 16
-        assert ident[4:].isupper()
+        # isupper() is False on an all-digit draw; pin the alphabet instead
+        assert set(ident[4:]) <= set("0123456789ABCDEF")
 
     def test_id_unique(self):
         assert agora._id("X") != agora._id("X")

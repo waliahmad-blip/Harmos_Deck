@@ -19,6 +19,8 @@ import hashlib
 import time
 from typing import Any, Dict, List, Tuple
 
+import os
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -64,6 +66,7 @@ from harmos.services.sentinel_service import (
 )
 
 TEST_SEED_HEX = "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0"
+GOLDEN_PIN = "ab" * 32  # 64 hex chars — a pinned baseline
 SECOND_SEED_HEX = "ffeeddccbbaa99887766554433221100f0e1d2c3b4a5968778695a4b3c2d1e0f"
 THIRD_SEED_HEX = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678abcdef0fedcba9876543210f"
 
@@ -102,6 +105,19 @@ def as_dict(payload: Any) -> Dict[str, Any]:
 # Fixtures
 # ---------------------------------------------------------------------------
 
+@pytest.fixture(scope="module", autouse=True)
+def _golden_pin() -> object:
+    """The pin must be set before the module-scoped pipeline builds its
+    watchdog, which refuses to verify without one."""
+    prev = os.environ.get("HARMOS_GOLDEN_IMAGE_HASH")
+    os.environ["HARMOS_GOLDEN_IMAGE_HASH"] = GOLDEN_PIN
+    yield
+    if prev is None:
+        os.environ.pop("HARMOS_GOLDEN_IMAGE_HASH", None)
+    else:
+        os.environ["HARMOS_GOLDEN_IMAGE_HASH"] = prev
+
+
 @pytest.fixture(scope="module")
 def signer() -> PQCSigner:
     """One signer for the whole module, built from the fixed test seed."""
@@ -120,7 +136,11 @@ def pipeline() -> HarmosSentinelPipeline:
 
 
 @pytest.fixture()
-def watchdog() -> EnclaveMemoryWatchdog:
+def watchdog(monkeypatch: pytest.MonkeyPatch) -> EnclaveMemoryWatchdog:
+    # The watchdog refuses to verify without a pinned baseline, and the
+    # constructor copies the pin into current_image_hash, so any pin makes
+    # the comparison honest rather than trivially skipped.
+    monkeypatch.setenv("HARMOS_GOLDEN_IMAGE_HASH", GOLDEN_PIN)
     return EnclaveMemoryWatchdog()
 
 

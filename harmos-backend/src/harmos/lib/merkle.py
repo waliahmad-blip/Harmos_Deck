@@ -3376,98 +3376,60 @@ def check_signature_envelope_roundtrip() -> str:
     wire = envelope.to_dict()
     _expect(wire["algorithm"] == ALGORITHM_NAME, "envelope algorithm drifted")
     _expect(wire["key_class"] == envelope.key_class, "envelope key_class drifted")
-    _expect(
-        wire["envelope_version"] == ENVELOPE_VERSION,
-        "envelope envelope_version drifted",
-    )
+    _expect(wire["envelope_version"] == ENVELOPE_VERSION, "envelope envelope_version drifted")
     restored = SignatureEnvelope.from_dict(wire)
     _expect(restored == envelope, "wire roundtrip changed the envelope")
-    _expect(
-        PQCSigner.verify_signature_static(digest, restored.signature, restored.public_key),
-        "restored envelope signature rejected",
-    )
-    wrong_algo = dict(wire)
-    wrong_algo["algorithm"] = "ML-DSA-44"
-    try:
-        SignatureEnvelope.from_dict(wrong_algo)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("foreign algorithm accepted")
-    wrong_fp = dict(wire)
-    wrong_fp["fingerprint"] = "0" * 16
-    try:
-        SignatureEnvelope.from_dict(wrong_fp)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("mismatched fingerprint accepted")
-    no_digest = dict(wire)
-    no_digest.pop("digest_algorithm")
-    try:
-        SignatureEnvelope.from_dict(no_digest)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("envelope without digest_algorithm accepted")
-    no_key_class = dict(wire)
-    no_key_class.pop("key_class")
-    try:
-        SignatureEnvelope.from_dict(no_key_class)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("envelope without key_class accepted")
-    bad_key_class = dict(wire)
-    bad_key_class["key_class"] = "INVALID"
-    try:
-        SignatureEnvelope.from_dict(bad_key_class)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("envelope with invalid key_class accepted")
-    no_version = dict(wire)
-    no_version.pop("envelope_version")
-    try:
-        SignatureEnvelope.from_dict(no_version)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("envelope without envelope_version accepted")
-    bad_version = dict(wire)
-    bad_version["envelope_version"] = "HARMOS-ENVELOPE-V1"
-    try:
-        SignatureEnvelope.from_dict(bad_version)
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("envelope with unknown envelope_version accepted")
-    verify_envelope_key_class(
-        envelope,
-        delegation_key_class=envelope.key_class,
-        revocation_key_class=envelope.key_class,
-    )
+    _expect(PQCSigner.verify_signature_static(digest, restored.signature, restored.public_key),
+            "restored envelope signature rejected")
+    check_envelope_mismatch_rejections(wire)
+    return check_envelope_missing_field_rejections(wire, envelope)
+
+
+def check_envelope_mismatch_rejections(wire: dict) -> None:
+    """A foreign algorithm label or a mismatched fingerprint must be refused."""
+    wrong_algo = dict(wire); wrong_algo["algorithm"] = "ML-DSA-44"
+    try: SignatureEnvelope.from_dict(wrong_algo)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("foreign algorithm accepted")
+    wrong_fp = dict(wire); wrong_fp["fingerprint"] = "0" * 16
+    try: SignatureEnvelope.from_dict(wrong_fp)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("mismatched fingerprint accepted")
+
+
+def check_envelope_missing_field_rejections(wire: dict, envelope: SignatureEnvelope) -> str:
+    """A missing or wrong-valued field, and a key-class mismatch, must be refused."""
+    no_digest = dict(wire); no_digest.pop("digest_algorithm")
+    try: SignatureEnvelope.from_dict(no_digest)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("envelope without digest_algorithm accepted")
+    no_key_class = dict(wire); no_key_class.pop("key_class")
+    try: SignatureEnvelope.from_dict(no_key_class)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("envelope without key_class accepted")
+    bad_key_class = dict(wire); bad_key_class["key_class"] = "INVALID"
+    try: SignatureEnvelope.from_dict(bad_key_class)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("envelope with invalid key_class accepted")
+    no_version = dict(wire); no_version.pop("envelope_version")
+    try: SignatureEnvelope.from_dict(no_version)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("envelope without envelope_version accepted")
+    bad_version = dict(wire); bad_version["envelope_version"] = "HARMOS-ENVELOPE-V1"
+    try: SignatureEnvelope.from_dict(bad_version)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("envelope with unknown envelope_version accepted")
+    verify_envelope_key_class(envelope, delegation_key_class=envelope.key_class,
+                              revocation_key_class=envelope.key_class)
     other_class = PROD if envelope.key_class == DEV else DEV
-    try:
-        verify_envelope_key_class(
-            envelope,
-            delegation_key_class=other_class,
-            revocation_key_class=envelope.key_class,
-        )
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("delegation key_class mismatch accepted")
-    try:
-        verify_envelope_key_class(
-            envelope,
-            delegation_key_class=envelope.key_class,
-            revocation_key_class=other_class,
-        )
-    except EnvelopeMismatchError:
-        pass
-    else:
-        raise AssertionError("revocation key_class mismatch accepted")
+    try: verify_envelope_key_class(envelope, delegation_key_class=other_class,
+                                   revocation_key_class=envelope.key_class)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("delegation key_class mismatch accepted")
+    try: verify_envelope_key_class(envelope, delegation_key_class=envelope.key_class,
+                                   revocation_key_class=other_class)
+    except EnvelopeMismatchError: pass
+    else: raise AssertionError("revocation key_class mismatch accepted")
     return "wire envelope roundtrip verified; mislabelling and key-class mismatch refused"
 
 

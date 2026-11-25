@@ -1,2 +1,5 @@
 # Tables whose mutations MUST produce a seal leaf.
 # Grows one line per adopted plane; adding a table here arms the lint.
+identity_users
+identity_sessions
+identity_api_keys

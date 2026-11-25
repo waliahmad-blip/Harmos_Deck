@@ -33,6 +33,10 @@ async def _wallet(db: AsyncSession) -> CustodyWallet:
     db.add(w)
     await db.flush()
     await cs.fund_wallet(db, w, 100.0, "opening")
+    # request_withdrawal refuses without caps; these tests are about cosign,
+    # so the caps are generous and cosign is the thing under test.
+    await cs.set_policy(db, w, daily_cap=1000.0, per_tx_cap=1000.0,
+                        require_cosign=True)
     return w
 
 

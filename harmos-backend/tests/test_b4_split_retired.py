@@ -18,7 +18,9 @@ from harmos.schemas import bazar as bazar_schemas
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
-_HEAD = "0026_sha512_widening_remaining"
+# The current alembic head. MOVE THIS whenever a migration is added —
+# the test asserts exactly one head and that it equals this.
+_HEAD = "c8261ccbc439"
 _RETIRE_REVISION = 15
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (
@@ -72,7 +74,7 @@ def test_no_migration_after_the_retirement_re_adds_a_split_column() -> None:
     assert not offenders, offenders
 
 
-def test_alembic_head_is_0026() -> None:
+def test_alembic_head_is_current() -> None:
     revisions: set[str] = set()
     downs: set[str] = set()
     for path in _VERSIONS.glob("*.py"):

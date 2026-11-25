@@ -140,7 +140,7 @@ def _body(**kw):
     base = dict(
         plane="custody", object_type="escrow_hold", object_id="HLD-1",
         realm_id="rlm_x", event_sequence=0, chain_length=1,
-        event_type="HOLD_SETTLED", actor_type="service_principal",
+        event_type="HOLD_SETTLED", actor_type="system",
         actor_id="svc_custodian", actor_assertion_digest=DIGEST,
         occurred_at=10.5, payload={"amount_minor": 5},
         prev_leaf_hash=GENESIS_PREV, old_state={"s": "held"},
@@ -167,10 +167,18 @@ class TestEnvelope:
         assert body["old_state_hash"] == state_digest({"s": "held"})
         assert body["new_state_hash"] == state_digest({"s": "settled"})
 
-    def test_causal_refs_digested(self):
-        body = build_envelope(**_body(causal_refs=[
+    def test_causal_refs_are_signed(self):
+        with_refs = build_envelope(**_body(causal_refs=[
             {"stream_id": "s1", "event_sequence": 2, "leaf_hash": DIGEST}]))
-        assert len(body["causal_refs_digest"]) == 128
+        without = build_envelope(**_body())
+        assert with_refs["payload_digest"] != without["payload_digest"]
+
+    def test_deal_id_carries_the_object_id(self):
+        assert build_envelope(**_body())["deal_id"] == "HLD-1"
+
+    def test_field_set_matches_the_transcript_schema(self):
+        from harmos.lib.seal.envelope import REQUIRED_EVENT_FIELDS
+        assert set(build_envelope(**_body())) == REQUIRED_EVENT_FIELDS
 
     def test_unknown_plane_refused(self):
         with pytest.raises(SealPayloadError, match="plane"):

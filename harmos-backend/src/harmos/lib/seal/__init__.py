@@ -35,6 +35,24 @@ from harmos.lib.seal.exceptions import (
     UnsealedMutationError,
     VerificationError,
 )
+from harmos.lib.seal.guard import (
+    TARGETS_KEY,
+    guard_enabled,
+    install_guard,
+)
+from harmos.lib.seal.mixin import (
+    SEALED_REGISTRY,
+    SealedEntityMixin,
+    sealed_classes,
+)
+from harmos.lib.seal.verifier import (
+    LEGACY_UNSEALED,
+    TAMPERED,
+    VERIFIED,
+    SealVerifier,
+    VerificationResult,
+)
+from harmos.lib.seal.writer import ActorContext, CausalRef, SealWriter
 from harmos.lib.seal.models import (
     PlaneCutoverModel,
     SealEventModel,
@@ -52,4 +70,9 @@ __all__ = [
     "CanonicalizationError", "SealError", "SealPayloadError",
     "SignerUnavailableError", "UnsealedMutationError", "VerificationError",
     "PlaneCutoverModel", "SealEventModel", "SealStreamModel",
+    "TARGETS_KEY", "guard_enabled", "install_guard",
+    "SEALED_REGISTRY", "SealedEntityMixin", "sealed_classes",
+    "LEGACY_UNSEALED", "TAMPERED", "VERIFIED", "SealVerifier",
+    "VerificationResult",
+    "ActorContext", "CausalRef", "SealWriter",
 ]

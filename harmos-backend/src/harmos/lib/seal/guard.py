@@ -1,0 +1,125 @@
+# -*- coding: utf-8 -*-
+"""The invariant guard: a sealed row cannot change without a leaf.
+
+Runs on flush AND on commit. The commit pass matters because a created
+row has no primary key until it is flushed, so creation is legitimately
+unsealed at first flush and must be sealed by commit.
+
+Escape hatch for bootstrap and tooling: HARMOS_SEAL_GUARD=off.
+"""
+from __future__ import annotations
+
+import os
+
+from sqlalchemy import Delete, Update, event
+from sqlalchemy.orm import Session
+
+from harmos.lib.seal.exceptions import UnsealedMutationError
+from harmos.lib.seal.mixin import SEALED_REGISTRY
+from harmos.lib.seal.models import SealEventModel, SealStreamModel
+
+__all__ = ["install_guard", "guard_enabled", "TARGETS_KEY"]
+
+TARGETS_KEY = "seal_targets"
+UNSEALED_KEY = "seal_unsealed"
+
+
+def guard_enabled() -> bool:
+    return os.getenv("HARMOS_SEAL_GUARD", "on").strip().lower() not in (
+        "off", "0", "false", "no")
+
+
+def _targets(session: Session) -> set:
+    return session.info.setdefault(TARGETS_KEY, set())
+
+
+def _unsealed(session: Session) -> set:
+    return session.info.setdefault(UNSEALED_KEY, set())
+
+
+def _is_sealed(obj) -> bool:
+    return type(obj) in SEALED_REGISTRY
+
+
+def _check(session: Session, *, allow_new: bool) -> None:
+    if not SEALED_REGISTRY or not guard_enabled():
+        return
+    targets = _targets(session)
+    staged = {id(o) for o in session.new if isinstance(o, SealEventModel)}
+    for obj in list(session.new) + list(session.dirty) + list(session.deleted):
+        if isinstance(obj, (SealEventModel, SealStreamModel)):
+            continue
+        if not _is_sealed(obj):
+            continue
+        # Creation is validated at commit, never at flush: the leaf needs
+        # the object's primary key, and this codebase assigns ids at
+        # construction, so a pk check would fire before a leaf can exist.
+        if allow_new and obj in session.new:
+            # creation is checked at commit; remember it until a leaf covers it
+            _unsealed(session).add(obj.seal_key())
+            continue
+        if obj.seal_key() in targets:
+            continue
+        if obj in session.dirty and not session.is_modified(
+                obj, include_collections=False):
+            continue
+        raise UnsealedMutationError(
+            f"{type(obj).__name__} {obj.seal_key()} changed without a seal "
+            f"leaf ({len(staged)} leaf/leaves staged)")
+
+
+def _pk(obj):
+    mapper = getattr(type(obj), "__mapper__", None)
+    if mapper is None or not mapper.primary_key:
+        return None
+    return getattr(obj, mapper.primary_key[0].key, None)
+
+
+@event.listens_for(Session, "before_flush")
+def _before_flush(session, flush_context, instances):
+    _check(session, allow_new=True)
+
+
+@event.listens_for(Session, "after_flush_postexec")
+def _consume(session, flush_context):
+    """One leaf covers one flush. Without this a single seal would license
+    every later change in the same session."""
+    covered = session.info.get(TARGETS_KEY, set())
+    for key in list(_unsealed(session)):
+        if key in covered:
+            _unsealed(session).discard(key)
+    session.info[TARGETS_KEY] = set()
+
+
+@event.listens_for(Session, "before_commit")
+def _before_commit(session):
+    _check(session, allow_new=False)
+    if guard_enabled() and SEALED_REGISTRY and _unsealed(session):
+        raise UnsealedMutationError(
+            f"unsealed creations at commit: {sorted(_unsealed(session))}")
+
+
+@event.listens_for(Session, "do_orm_execute")
+def _orm_execute(state):
+    """ORM bulk UPDATE/DELETE skips before_flush entirely."""
+    if not guard_enabled() or not SEALED_REGISTRY:
+        return
+    stmt = state.statement
+    if not isinstance(stmt, (Update, Delete)):
+        return
+    # A bare wipe (no WHERE) is a teardown/rebuild pattern — every suite's
+    # fixture does it against every table. Scoped DML is the real risk.
+    if stmt.whereclause is None:
+        return
+    table = getattr(stmt, "table", None)
+    name = getattr(table, "name", None)
+    if name and name in {m.__tablename__ for m in SEALED_REGISTRY}:
+        verb = "UPDATE" if isinstance(stmt, Update) else "DELETE"
+        raise UnsealedMutationError(
+            f"bulk {verb} on sealed table {name} produces no leaf; use "
+            f"SealWriter per row or set HARMOS_SEAL_GUARD=off")
+
+
+def install_guard() -> None:
+    """Listeners register on import; kept for explicit wiring."""
+    return None

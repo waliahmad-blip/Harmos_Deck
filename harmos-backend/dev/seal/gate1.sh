@@ -7,7 +7,7 @@ for f in canonical.py envelope.py exceptions.py models.py __init__.py; do
 done
 $PY -m pytest tests/test_seal_canonical.py -q 2>&1 | tail -3 || die "canonicalizer tests"
 say "seal lint"
-$PY scripts/check_seal_ast.py || die "seal lint"
+$PY dev/seal/check_seal_ast.py || die "seal lint"
 say "deal-leaf formula"
 [ -f "$GOLDEN_DIR/deal_leaves.txt" ] || die "run preflight.sh first"
 $PY dev/seal/_leaves.py > /tmp/leaves_now.txt

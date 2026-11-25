@@ -37,6 +37,7 @@ from sqlalchemy import JSON, Boolean, Float, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from harmos.database import Base
+from harmos.lib.seal.mixin import SealedEntityMixin
 
 
 def utc_now() -> float:
@@ -48,7 +49,7 @@ def utc_now() -> float:
 # SECTION 1: TENANT USER ACCOUNTS
 # ==============================================================================
 
-class IdentityUserModel(Base):
+class IdentityUserModel(Base, SealedEntityMixin):
     """Persistent sovereign tenant account.
 
     Mirrors the ``TenantAccount`` dataclass field-for-field and extends it
@@ -58,6 +59,9 @@ class IdentityUserModel(Base):
     """
 
     __tablename__ = "identity_users"
+
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_user"
 
     # ── Primary identity ────────────────────────────────────────────────
     tenant_id: Mapped[str] = mapped_column(String(256), primary_key=True)
@@ -168,7 +172,7 @@ class IdentityUserModel(Base):
 # SECTION 2: ACTIVE SESSIONS
 # ==============================================================================
 
-class IdentitySessionModel(Base):
+class IdentitySessionModel(Base, SealedEntityMixin):
     """Persistent login session bound to a JWT ``jti``.
 
     Session rows let the gateway answer "where is this account logged in?"
@@ -177,6 +181,9 @@ class IdentitySessionModel(Base):
     """
 
     __tablename__ = "identity_sessions"
+
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_session"
 
     session_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(256), index=True)
@@ -230,7 +237,7 @@ class IdentitySessionModel(Base):
 # SECTION 3: API KEYS
 # ==============================================================================
 
-class IdentityApiKeyModel(Base):
+class IdentityApiKeyModel(Base, SealedEntityMixin):
     """Persistent API key record. Only the SHA-256 digest of the raw key is
     stored; the raw key is shown exactly once at issuance and never again.
 
@@ -239,6 +246,9 @@ class IdentityApiKeyModel(Base):
     """
 
     __tablename__ = "identity_api_keys"
+
+    __seal_plane__ = "identity"
+    __seal_object_type__ = "identity_api_key"
 
     key_hash: Mapped[str] = mapped_column(String(128), primary_key=True)
     key_id: Mapped[str] = mapped_column(String(128), index=True)
