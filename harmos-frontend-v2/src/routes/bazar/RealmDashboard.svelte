@@ -1,4 +1,6 @@
 <script lang="ts">
+  import CapabilityConsole from "../../components/CapabilityConsole.svelte";
+
   // ═════════════════════════════════════════════════════════════════════
   // RealmDashboard — 6.2A "The Survey Map" (19/26 · #/bazar/realm/:slug/console)
   // The owner console as a surveyed territory: contour lines underfoot,
@@ -142,6 +144,8 @@
     </div>
   </section>
 {/if}
+
+<CapabilityConsole />
 
 <style>
   .sv-map { position: relative; overflow: hidden; }

@@ -486,6 +486,11 @@ export function wsStream(path: string): WebSocket {
 }
 
 export const gateway = {
+  identity: {
+    mintCapability: (b: { realm_id: string; purpose?: string; ttl_seconds?: number }) => api.request<Any>("/v1/identity/capabilities", { method: "POST", body: JSON.stringify(b) }),
+    capability: (capability_id: string) => api.request<Any>(`/v1/identity/capabilities/${encodeURIComponent(capability_id)}`),
+    consumeCapability: (capability_id: string, realm_id: string) => api.request<Any>(`/v1/identity/capabilities/${encodeURIComponent(capability_id)}/consume?realm_id=${encodeURIComponent(realm_id)}`, { method: "POST" }),
+  },
   conclave: {
     receiptsBatchVerify: (b: Any = {}) => api.request<Any>("/v1/receipts/batch-verify", { method: "POST", body: JSON.stringify(b) }),
     receiptsMerkleProof: (receipt_id: string) => api.request<Any>(`/v1/receipts/${receipt_id}/merkle-proof`),
