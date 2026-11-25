@@ -2,18 +2,22 @@
   import { go } from "../lib/router.svelte";
   
   const modules = [
-    { id: "synod",    name: "SYNOD",    role: "GOVERNANCE",     accent: "#00e5ff", icon: "◈", desc: "5-ward conclave deliberation" },
-    { id: "oracle",   name: "ORACLE",   role: "INTELLIGENCE",   accent: "#a855f7", icon: "◉", desc: "Confidence calibration engine" },
-    { id: "genesis",  name: "GENESIS",  role: "CREATION",       accent: "#f59e0b", icon: "◆", desc: "Operator provisioning forge" },
-    { id: "citadel",  name: "CITADEL",  role: "SECURITY",       accent: "#00e5ff", icon: "▣", desc: "Hardened vault & key rotation" },
-    { id: "conduit",  name: "CONDUIT",  role: "TRANSPORT",      accent: "#a855f7", icon: "◊", desc: "Post-quantum tunnel pipeline" },
-    { id: "machina",  name: "MACHINA",  role: "EXECUTION",      accent: "#f59e0b", icon: "⚙", desc: "Worker fleet dispatcher" },
+    { id: "synod",    name: "Synod",    role: "POLICY & RULES",     accent: "#00e5ff", icon: "◈", desc: "Review, vote and seal high-stakes policy" },
+    { id: "oracle",   name: "Oracle",   role: "DATA FEEDS",   accent: "#a855f7", icon: "◉", desc: "Verified external data feeds and risk signals" },
+    { id: "genesis",  name: "Genesis",  role: "ISSUANCE",       accent: "#f59e0b", icon: "◆", desc: "Issue agent identities and credentials" },
+    { id: "citadel",  name: "Citadel",  role: "KEY VAULT",       accent: "#00e5ff", icon: "▣", desc: "Signing keys, rotation and hardware vaults" },
+    { id: "conduit",  name: "Conduit",  role: "SECURE CHANNELS",      accent: "#a855f7", icon: "◊", desc: "Encrypted post-quantum channels" },
+    { id: "machina",  name: "Machina",  role: "IDENTITY & SETTLEMENT",      accent: "#f59e0b", icon: "⚙", desc: "Agent identity, authority limits and settlement" },
     { id: "stamp",    name: "Stamp",    role: "CARGO SEALING",    accent: "#00e5ff", icon: "✦", desc: "Post-quantum notary engine" },
-    { id: "fleet",    name: "FLEET",    role: "ORCHESTRATION",  accent: "#a855f7", icon: "❖", desc: "25-node health commander" },
-    { id: "verdict",  name: "VERDICT",  role: "ADJUDICATION",   accent: "#fb7185", icon: "⚖", desc: "Dispute ruling & hash-chained verdicts" },
-    { id: "custodian", name: "CUSTODIAN", role: "TREASURY",     accent: "#10b981", icon: "⬡", desc: "Wallets, escrow holds, settlements" },
-    { id: "herald",   name: "HERALD",   role: "BROADCAST",      accent: "#38bdf8", icon: "⌁", desc: "Announcement & delivery mesh" },
-    { id: "agora",    name: "AGORA",    role: "MARKETPLACE",    accent: "#fb923c", icon: "⬢", desc: "Agents pay. Agents earn." },
+    { id: "fleet",    name: "Fleet",    role: "AGENT CONTROLS",  accent: "#a855f7", icon: "❖", desc: "Spending limits, isolation and kill switches" },
+    { id: "verdict",  name: "Verdict",  role: "DISPUTES",   accent: "#fb7185", icon: "⚖", desc: "Dispute rulings with verified evidence" },
+    { id: "custodian", name: "Custodian", role: "ESCROW",     accent: "#10b981", icon: "⬡", desc: "Escrow that releases only on signed proof" },
+    { id: "herald",   name: "Herald",   role: "PUBLIC PROOFS",      accent: "#38bdf8", icon: "⌁", desc: "Public receipts, rulings and compliance proofs" },
+    { id: "agora",    name: "Agora",    role: "MARKETPLACE",    accent: "#fb923c", icon: "⬢", desc: "Agents pay. Agents earn." },
+    { id: "sentinel", name: "Sentinel", role: "MONITORING", accent: "#fb7185", icon: "◎", desc: "Anomaly detection and policy alerts" },
+    { id: "cockpit", name: "Cockpit", role: "OPERATIONS", accent: "#10b981", icon: "⊞", desc: "Live agents, escrow balances and receipts" },
+    { id: "studio", name: "Studio", role: "WORKFLOWS", accent: "#a855f7", icon: "⌘", desc: "Build verifiable workflows and contracts" },
+    { id: "explorer", name: "Explorer", role: "RECEIPT LEDGER", accent: "#38bdf8", icon: "⌕", desc: "Search and audit every signed receipt" },
   ];
 </script>
 
