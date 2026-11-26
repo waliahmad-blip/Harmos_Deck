@@ -30,6 +30,7 @@ from harmos.lib.revocation_store import STORE
 from harmos.lib.seal import ActorContext, SealWriter
 from harmos.models.bazar import BazarSignerModel, utc_now
 from harmos.models.identity import IdentityUserModel
+from harmos.services import custodian_service
 from harmos.services.bazar_deals import ChainWriter
 
 TENANT = "tnt_l2_synth"
@@ -40,7 +41,10 @@ async def build(target: Path) -> int:
     target.unlink(missing_ok=True)
     seed = secrets.token_hex(32)
     signer = PQCSigner(seed)
-    genesis = PQCSigner(secrets.token_hex(32))
+    if "--genesis" in sys.argv:
+        genesis = PQCSigner(sys.argv[sys.argv.index("--genesis") + 1])
+    else:
+        genesis = PQCSigner(secrets.token_hex(32))
     os.environ[ChainWriter.SIGNER_SEED_ENV] = seed
     Path(str(target) + ".seed").write_text(seed, encoding="utf-8")
     now = utc_now()
@@ -90,10 +94,17 @@ async def build(target: Path) -> int:
                 user, event_type="TENANT_CREATED", actor=ACTOR,
                 payload={"tenant_id": TENANT, "email": user.email})
             await session.flush()
+            # A custody wallet so plane cutover has a live entity to hang
+            # PLANE_CUTOVER on and a real row for the live-row verifier.
+            wallet = await custodian_service.create_wallet(
+                session, TENANT, owner="svc_l2_dump", label="l2 treasury",
+                currency="HCR")
+            await custodian_service.fund_wallet(session, wallet, 100.0, "l2 seed")
+            await session.flush()
             await session.commit()
     finally:
         await eng.dispose()
-    print(f"built {target} ({target.stat().st_size} bytes, 1 sealed tenant)")
+    print(f"built {target} ({target.stat().st_size} bytes, 1 sealed tenant, 1 sealed wallet)")
     return 0
 
 
