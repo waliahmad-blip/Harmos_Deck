@@ -1,0 +1,9 @@
+{
+  "note": "Exact-count ratchet. A plane is covered when a screen under src/routes references it. Every uncovered plane must appear here with a reason. Covering one REQUIRES removing its entry in the same commit; the ledger only tightens.",
+  "uncovered": {
+    "mcp": "Machine-context protocol transport. No operator surface by design.",
+    "oauth2-redirect": "Backend OAuth callback endpoint. No UI by design.",
+    "presenter": "Voice and text assistant served by the backend. Frontend surfacing is owed work, not an exemption of right.",
+    "review vote": "CONTRACT DEFECT: plane name contains a space. api-contract.ts is generated from docs/API_CONTRACT.md; correct it at the source, never by hand in the generated file."
+  }
+}

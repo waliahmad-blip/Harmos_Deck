@@ -51,7 +51,3 @@ export function subscribeBazarSession(fn: Listener): () => void {
   fn(current);
   return () => listeners.delete(fn);
 }
-
-export function clearBazarSession(): void {
-  setBazarSession(null);
-}

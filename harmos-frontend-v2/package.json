@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "npm run check && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3001 --strictPort",
-    "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit && node --disable-warning=ExperimentalWarning scripts/motion-registry-check.mjs && node scripts/evidence-ratchet-check.mjs && node --test scripts/evidence-components.test.mjs scripts/proof-forge.test.mjs scripts/upload-hash.test.mjs scripts/backend-sync.test.mjs scripts/speech-text.test.mjs scripts/mldsa-key.test.mjs scripts/withdrawal-cosign.test.mjs scripts/escrow-paths.test.mjs scripts/verify-algorithm.test.mjs",
+    "check": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit && node --disable-warning=ExperimentalWarning scripts/motion-registry-check.mjs && node scripts/evidence-ratchet-check.mjs && node --test scripts/evidence-components.test.mjs scripts/proof-forge.test.mjs scripts/upload-hash.test.mjs scripts/backend-sync.test.mjs scripts/speech-text.test.mjs scripts/mldsa-key.test.mjs scripts/withdrawal-cosign.test.mjs scripts/escrow-paths.test.mjs scripts/verify-algorithm.test.mjs && node --test scripts/plane-coverage.test.mjs",
     "ratchet:evidence": "node scripts/evidence-ratchet-check.mjs",
     "ratchet:evidence:regen": "node scripts/evidence-ratchet-check.mjs --regen",
     "scan:copy": "node scripts/plain-language-scan.mjs src",
