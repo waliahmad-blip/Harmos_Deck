@@ -250,10 +250,14 @@ class TestLockedMutations:
         await cs.fund_wallet(db, w, 10.0, "fund")
         e = (await db.execute(
             CustodyLedgerEntry.__table__.select())).first()
-        await db.execute(
-            CustodyLedgerEntry.__table__.update()
-            .where(CustodyLedgerEntry.entry_id == e.entry_id)
-            .values(amount_minor=e.amount_minor + 1))
+        # Raw SQL: do_orm_execute only fires on ORM Update/Delete, so a
+        # text() statement bypasses the seal guard. A real tamper is a
+        # direct DB write, not an ORM mutation.
+        from sqlalchemy import text as _text
+        await db.execute(_text(
+            "UPDATE custody_ledger SET amount_minor = amount_minor + 1 "
+            "WHERE entry_id = :eid"
+        ), {"eid": e.entry_id})
         audit = await cs.audit_wallet(db, w)
         assert audit["chain_valid"] is False
         assert audit["audit_valid"] is False

@@ -254,11 +254,28 @@ async def _ledger(
     reference: Optional[str], note: str,
 ) -> CustodyLedgerEntry:
     """v2 append via the custody core. Caller MUST hold the wallet lock."""
-    return await append_ledger_v2(
+    entry = await append_ledger_v2(
         db, wallet, kind=kind,
         amount_minor=to_minor(amount),
         balance_minor=to_minor(wallet.balance),
         reference=reference, note=note, ts=_now(), entry_id=_id("LED"))
+    await SealWriter(db).append(
+        entry,
+        event_type=f"LEDGER_{kind}",
+        actor=_SEAL_ACTOR,
+        payload={
+            "entry_id":        entry.entry_id,
+            "wallet_id":       entry.wallet_id,
+            "kind":            kind,
+            "amount_minor":    entry.amount_minor,
+            "balance_minor":   entry.balance_minor,
+            "prev_entry_hash": entry.prev_entry_hash,
+            "entry_hash":      entry.entry_hash,
+            "reference":       reference,
+            "note":            (note or "")[:256],
+        },
+    )
+    return entry
 
 
 async def _seal_wallet(

@@ -31,7 +31,10 @@ from harmos.lib.seal.mixin import SealedEntityMixin
 # VERDICT — dispute adjudication
 # ─────────────────────────────────────────────────────────────────────────────
 
-class DisputeCase(Base):
+class DisputeCase(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "DISPUTE_CASE"
+
     """A dispute opened by an agent/operator against a counterparty."""
 
     __tablename__ = "verdict_disputes"
@@ -54,7 +57,10 @@ class DisputeCase(Base):
     closed_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
 
 
-class EvidencePacket(Base):
+class EvidencePacket(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "EVIDENCE_PACKET"
+
     """A single evidence submission attached to a dispute."""
 
     __tablename__ = "verdict_evidence"
@@ -71,7 +77,10 @@ class EvidencePacket(Base):
     retracted: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
-class VerdictRecord(Base):
+class VerdictRecord(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "VERDICT_RECORD"
+
     """An immutable, hash-chained ruling issued for a dispute."""
 
     __tablename__ = "verdict_records"
@@ -91,7 +100,7 @@ class VerdictRecord(Base):
     appeal_of: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
 
-class DisputeTimelineEvent(Base):
+class DisputeTimelineEvent(Base):  # SEAL_EXCLUDE: event log; not authoritative domain state.
     """An audit event on a dispute: opened, evidence, assigned, ruled, appealed..."""
 
     __tablename__ = "verdict_timeline"
@@ -105,7 +114,7 @@ class DisputeTimelineEvent(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
 
 
-class PrecedentCitation(Base):
+class PrecedentCitation(Base):  # SEAL_EXCLUDE: citation ref; not authoritative domain state.
     """A citation linking a closed verdict to an open dispute as precedent."""
 
     __tablename__ = "verdict_citations"
@@ -208,7 +217,10 @@ class CustodyPayout(Base, SealedEntityMixin):
     created_at: Mapped[str] = mapped_column(String(40))
 
 
-class CustodyLedgerEntry(Base):
+class CustodyLedgerEntry(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "CUSTODY_LEDGER_ENTRY"
+
     """Append-only, hash-chained ledger — every balance mutation leaves an entry.
 
     entry_hash = sha512(prev_entry_hash | wallet_id | kind | amount | balance_after | ts)
@@ -254,7 +266,7 @@ class WithdrawalPolicy(Base, SealedEntityMixin):
     updated_at: Mapped[str] = mapped_column(String(40))
 
 
-class PolicyHistoryEntry(Base):
+class PolicyHistoryEntry(Base):  # SEAL_EXCLUDE: derived audit log; not authoritative domain state.
     """Every policy mutation, kept for audit."""
 
     __tablename__ = "custody_policy_history"
@@ -297,7 +309,10 @@ class WithdrawalRequest(Base, SealedEntityMixin):
     cosign_signature_hex: Mapped[str | None] = mapped_column(String(9254), nullable=True)
 
 
-class CustodyCosigner(Base):
+class CustodyCosigner(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "CUSTODY_COSIGNER"
+
     """Registered ML-DSA-87 cosigner for custody withdrawals."""
 
     __tablename__ = "custody_cosigners"
