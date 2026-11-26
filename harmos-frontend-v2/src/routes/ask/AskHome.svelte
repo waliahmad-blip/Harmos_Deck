@@ -207,6 +207,7 @@
         <i class="door-dot"></i>{doorLabel}
       </span>
       <button class="mast-legend mono" onclick={openLegend} type="button">VERDICT DOCTRINE</button>
+      <button class="mast-legend mono" onclick={() => go("/watchtower")} type="button">WATCHTOWER</button>
     </div>
   </header>
 
