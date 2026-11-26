@@ -75,6 +75,10 @@ class EvidencePacket(Base, SealedEntityMixin):
     evidence_hash: Mapped[str] = mapped_column(String(128))
     submitted_at: Mapped[str] = mapped_column(String(40))
     retracted: Mapped[bool] = mapped_column(Boolean, default=False)
+    def seal_realm_id(self) -> str:
+        """No tenant column; the plane is the realm."""
+        return "custody"
+
 
 
 class VerdictRecord(Base, SealedEntityMixin):
@@ -94,6 +98,10 @@ class VerdictRecord(Base, SealedEntityMixin):
     claimant_weight: Mapped[float] = mapped_column(Float, default=0.0)
     respondent_weight: Mapped[float] = mapped_column(Float, default=0.0)
     evidence_merkle: Mapped[str] = mapped_column(String(128))
+    def seal_realm_id(self) -> str:
+        """No tenant column; the plane is the realm."""
+        return "custody"
+
     prev_chain_hash: Mapped[str] = mapped_column(String(128))
     chain_hash: Mapped[str] = mapped_column(String(128), index=True)
     zkml_status: Mapped[str] = mapped_column(String(32), default="API_PLACEHOLDER")
