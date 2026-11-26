@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple, runtime
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.database import AsyncSessionLocal
 from harmos.models.bazar import (
     BazarDealEventModel,
@@ -104,6 +105,22 @@ OUTCOME_CONTESTED = "contested"    # Tier-3 only — fog, not victory
 # ==============================================================================
 # SECTION 1: EXCEPTIONS
 # ==============================================================================
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-court",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
 
 class BazarCourtError(Exception):
     code = "court_error"
@@ -741,6 +758,9 @@ class CourtService:
         s.add(ruling)
         await s.flush()
         ruling.ruling_hash = ruling.compute_ruling_hash()
+        await _seal_bazar(s, ruling, "BAZAR_DISPUTE_RULING_SEALED",
+                          ruling_id=ruling.ruling_id, outcome=outcome,
+                          tier=tier, ruling_hash=ruling.ruling_hash)
 
         await ChainWriter.seal(
             s, deal, "ruled",
@@ -977,6 +997,8 @@ class CourtService:
                 await s.flush()
             return {"ok": True, "appeal_of": last.ruling_id,
                     "ruling": ruling.to_dict()}
+        await _seal_bazar(s, last, "BAZAR_DISPUTE_RULING_SUPERSEDED",
+                          ruling_id=last.ruling_id, appeal_of=last.ruling_id)
 
     # ── Reads ───────────────────────────────────────────────────────────
 

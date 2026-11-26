@@ -13,10 +13,17 @@ from __future__ import annotations
 from sqlalchemy import Float, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from harmos.lib.seal.mixin import SealedEntityMixin
 from harmos.database import Base
 
 
-class SynodTranscriptModel(Base):
+class SynodTranscriptModel(Base, SealedEntityMixin):
+    __seal_plane__ = "synod"
+    __seal_object_type__ = "SYNOD_TRANSCRIPT"
+
+    def seal_realm_id(self) -> str:
+        """No tenant/realm column; the plane is the realm."""
+        return "synod"
     """Immutable three-council deliberation transcripts (Harmos, Noorix, Aegis)."""
 
     __tablename__ = "synod_transcripts"

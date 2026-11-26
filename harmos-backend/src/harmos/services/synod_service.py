@@ -37,6 +37,7 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.config import settings
 from harmos.lib.merkle import MerkleTree, PQCSigner
 from harmos.models.sovereign import SynodTranscriptModel
@@ -1960,6 +1961,16 @@ class SynodPipeline:
             merkle_leaf_hash=transcript.merkle_leaf_hash,
         )
         db_session.add(db_model)
+        if isinstance(db_session, AsyncSession):
+            await SealWriter(db_session).append(
+                db_model, event_type="SYNOD_TRANSCRIPT_SEALED",
+                actor=ActorContext("system", "synod-engine", "0" * 128),
+                payload={
+                    "transcript_id": db_model.transcript_id,
+                    "proposal_id": db_model.proposal_id,
+                    "quorum_verdict": str(db_model.quorum_verdict),
+                },
+            )
         await db_session.commit()
         await db_session.refresh(db_model)
         return transcript

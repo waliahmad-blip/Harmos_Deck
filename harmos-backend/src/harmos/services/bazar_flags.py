@@ -80,6 +80,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.models.bazar import (
     BazarDisputeModel,
     BazarDisputeRulingModel,
@@ -123,6 +124,22 @@ MAX_RAISED_BY_LEN = 40
 # a category at runtime. String storage (not enum columns) keeps the
 # schema portable across SQLite and PostgreSQL — the same choice the
 # rest of the bazar plane made in migration 0002.
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-flags",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
 
 class FlagCategory:
     """What pattern was observed. Closed vocabulary — wards may choose,
@@ -555,6 +572,8 @@ class FlagService:
                 if realm_id and not existing.realm_id:
                     existing.realm_id = realm_id
                 existing.updated_at = utc_now()
+                await _seal_bazar(s, existing, "BAZAR_MODERATION_FLAG_MERGED",
+                                  flag_id=existing.flag_id, raise_count=existing.raise_count)
                 if owned:
                     await s.flush()
                 logger.info("flag %s merged (raise #%d, %s/%s)",
@@ -579,6 +598,8 @@ class FlagService:
             # default) must exist before to_dict() reads it. A flush is
             # not a commit — the caller still owns the transaction.
             await s.flush()
+            await _seal_bazar(s, flag, "BAZAR_MODERATION_FLAG_RAISED",
+                              flag_id=flag.flag_id, category=category, severity=severity)
             logger.info("flag %s raised (%s/%s on %s by %s)",
                         flag.flag_id, category, severity, herald_id,
                         raised_by)
@@ -708,6 +729,8 @@ class FlagService:
             flag.resolved_by = herald.herald_id
             flag.resolved_at = utc_now()
             flag.updated_at = flag.resolved_at
+            await _seal_bazar(s, flag, "BAZAR_MODERATION_FLAG_ACTED",
+                              flag_id=flag.flag_id, action=action)
             if owned:
                 await s.flush()
 

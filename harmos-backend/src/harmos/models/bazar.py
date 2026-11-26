@@ -66,6 +66,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import JSON, Boolean, Float, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from harmos.lib.seal.mixin import SealedEntityMixin
 from harmos.database import Base
 
 
@@ -963,7 +964,13 @@ class BazarDealMessageModel(Base):
         }
 
 
-class BazarPaymentProofModel(Base):
+class BazarPaymentProofModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_PAYMENT_PROOF"
+
+    def seal_realm_id(self) -> str:
+        """Fall back to genesis realm when the row has none."""
+        return str(self.realm_id) if self.realm_id else "rlm_bazar_genesis"
     """An uploaded payment proof — sealed, PII-masked, never the money.
 
     The file (receipt PDF, tx screenshot) goes to R2; this row keeps the
@@ -1207,7 +1214,13 @@ class BazarDisputeModel(Base):
         }
 
 
-class BazarDisputeRulingModel(Base):
+class BazarDisputeRulingModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_DISPUTE_RULING"
+
+    def seal_realm_id(self) -> str:
+        """Fall back to genesis realm when the row has none."""
+        return str(self.realm_id) if self.realm_id else "rlm_bazar_genesis"
     """A sealed ruling — the court speaks exactly once per deliberation.
 
     Ward votes are recorded with per-ward evidence citations; the
@@ -1525,7 +1538,13 @@ class BazarNotificationModel(Base):
 # SECTION 13: MODERATION FLAGS (DROP 4) — the ward layer's observations
 # ==============================================================================
 
-class BazarModerationFlagModel(Base):
+class BazarModerationFlagModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_MODERATION_FLAG"
+
+    def seal_realm_id(self) -> str:
+        """Fall back to genesis realm when the row has none."""
+        return str(self.realm_id) if self.realm_id else "rlm_bazar_genesis"
     """A moderation flag — one durable, deduplicated observation about a
     herald, raised by the ward layer (court hook, engine) or the
     sentinel, acted on by the sovereign operator EXACTLY once.

@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, Final, List, Optional, Tuple
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.database import AsyncSessionLocal
 from harmos.models.bazar import (
     BazarDealEventModel,
@@ -96,6 +97,22 @@ def register_deal_observer(fn: Callable[..., Any]) -> None:
     single-writer databases. When ``db`` is None (engine sweeps), the
     observer opens and commits its own session."""
     _deal_observers.append(fn)
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-deals",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
 
 
 async def _emit(event: str, deal: BazarDealModel,
@@ -1320,6 +1337,8 @@ class DealService:
             if owned:
                 await s.flush()
             return {"deal": deal.to_dict(), "proof": proof.to_dict()}
+        await _seal_bazar(s, proof, "BAZAR_PAYMENT_PROOF_SEALED",
+                          proof_id=proof.proof_id, leaf_hash=proof.leaf_hash)
 
     async def acknowledge_proof(self, deal_id: str,
                                 seller: BazarHeraldModel,
@@ -1348,6 +1367,8 @@ class DealService:
             if owned:
                 await s.flush()
             return {"ok": True, "verified_at": proof.verified_at}
+        await _seal_bazar(s, proof, "BAZAR_PAYMENT_PROOF_ACKNOWLEDGED",
+                          proof_id=proof.proof_id)
 
     # ── Physical fulfilment ─────────────────────────────────────────────
 
