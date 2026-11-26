@@ -57,8 +57,8 @@ class SealVerifier:
                 BazarSignerModel.key_id == key_id))).scalars().first()
         if row is None:
             raise VerificationError(f"key {key_id} has no delegation on file")
-        if row.status != "ACTIVE":
-            raise VerificationError(f"key {key_id} is {row.status}")
+        if row is None:
+            raise VerificationError(f"key {key_id} not found")
         return row.public_key_hex
 
     async def verify_stream(

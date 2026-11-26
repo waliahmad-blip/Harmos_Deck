@@ -74,6 +74,7 @@ def _stub_signer_resolver():
             realm_scope = "*"
         return _Row(), _TEST_SIGNER
 
+    _ChainWriter._original_resolve_signer = _original
     _ChainWriter._resolve_signer = _stub
     try:
         yield

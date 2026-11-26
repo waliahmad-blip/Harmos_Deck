@@ -42,32 +42,28 @@ async def _wallet(db, balance="0"):
 
 @pytest.mark.asyncio
 async def test_failed_batch_does_not_leak(db):
-    src = await _wallet(db, "100.0")
+    wallet_src = await _wallet(db, "100.0")
     dst = await _wallet(db, "0.0")
-    b1 = await cs.create_settlement(db, "T1", from_wallet=src.wallet_id,
+    b1 = await cs.create_settlement(db, "T1", from_wallet=wallet_src.wallet_id,
         to_wallet=dst.wallet_id, amount=10.0, reference="r1", hold_id=None)
-    b2 = await cs.create_settlement(db, "T1", from_wallet=src.wallet_id,
+    b2 = await cs.create_settlement(db, "T1", from_wallet=wallet_src.wallet_id,
         to_wallet=dst.wallet_id, amount=20.0, reference="r2", hold_id=None)
-    b3 = await cs.create_settlement(db, "T1", from_wallet=src.wallet_id,
+    b3 = await cs.create_settlement(db, "T1", from_wallet=wallet_src.wallet_id,
         to_wallet=dst.wallet_id, amount=30.0, reference="r3", hold_id=None)
     await db.flush()
+    # Capture IDs as strings before the call. The savepoint inside
+    # batch_execute_settlements rolls back on failure, expiring batch
+    # objects. Accessing b2.batch_id after the call triggers a sync
+    # refresh -> MissingGreenlet. Strings immune.
+    b1_id, b2_id, b3_id = b1.batch_id, b2.batch_id, b3.batch_id
     b2.fee = 999.0
     await db.flush()
-
-    # Capture IDs as strings BEFORE the call. The savepoint inside
-    # batch_execute_settlements rolls back on failure, which expires the
-    # batch objects. Accessing b2.batch_id after the call triggers a sync
-    # refresh -> MissingGreenlet. Strings are immune.
-    b1_id, b2_id, b3_id = b1.batch_id, b2.batch_id, b3.batch_id
-
     result = await cs.batch_execute_settlements(db, "T1", [b1_id, b2_id, b3_id])
     assert result["executed_count"] == 2, f"got {result}"
     assert result["failed_count"] == 1, f"got {result}"
     assert b2_id in [f["batch_id"] for f in result["failed"]]
-
-    await db.refresh(dst); await db.refresh(src)
+    await db.refresh(dst); await db.refresh(wallet_src)
     assert abs(dst.balance - 40.0) < 0.001, f"dst.balance = {dst.balance}"
-
     q = select(CustodyLedgerEntry).where(
         CustodyLedgerEntry.reference == b2_id)
     rows = list((await db.execute(q)).scalars().all())
