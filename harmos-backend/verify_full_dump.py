@@ -19,6 +19,38 @@ from typing import Sequence
 import harmos.models  # noqa: F401  registers the sealed models
 from harmos.cli.verify import EXIT_OK, EXIT_USAGE, main as cli_main
 
+
+
+async def verify_batches(db) -> dict:
+    """Verify every seal_batches row against its BATCH_SEALED event.
+
+    Returns {verified: [batch_ids], tampered: [(batch_id, reason)],
+             total: int}
+    """
+    from harmos.lib.seal import SealVerifier, VERIFIED
+    from harmos.lib.seal.models import SealBatchModel
+    from sqlalchemy import select
+
+    rows = list((await db.execute(
+        select(SealBatchModel).order_by(SealBatchModel.batch_id)
+    )).scalars().all())
+
+    verifier = SealVerifier(db)
+    verified = []
+    tampered = []
+    for row in rows:
+        result = await verifier.verify_batch(row.batch_id)
+        if result.status == VERIFIED:
+            verified.append(row.batch_id)
+        else:
+            tampered.append((row.batch_id, result.reason))
+
+    return {
+        "verified": verified,
+        "tampered": tampered,
+        "total": len(rows),
+    }
+
 MAGIC = b"SQLite format 3\x00"
 
 

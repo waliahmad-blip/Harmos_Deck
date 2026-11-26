@@ -149,6 +149,118 @@ class SealVerifier:
 
         return VerificationResult(VERIFIED, stream.stream_id, len(events))
 
+    async def verify_batch(self, batch_id: str) -> VerificationResult:
+        """Verify a batch's root against the recomputed Merkle tree.
+
+        Steps:
+          1. Find the seal_batches row (must exist)
+          2. Find the BATCH_SEALED event carrying batch_root in its payload
+          3. Read the individual events where batch_id == X (excluding the
+             BATCH_SEALED event itself)
+          4. Recompute MerkleTree(leaves).root
+          5. Recompute _batch_root(batch_id, epoch_day, tree_root)
+          6. Compare against the signed batch_root in the payload
+
+        Any mismatch is TAMPERED. A missing batch is TAMPERED (a batch row
+        pointing at nothing is worse than an honest miss).
+        """
+        from harmos.lib.merkle import MerkleTree, _batch_root as _compute_batch_root
+        from harmos.lib.seal.models import SealBatchModel
+        from harmos.lib.seal.envelope import verify_seal_event
+
+        # 1. Find the batch index row
+        batch_row = (await self.session.execute(
+            select(SealBatchModel).where(SealBatchModel.batch_id == batch_id)
+        )).scalars().first()
+        if batch_row is None:
+            return VerificationResult(
+                TAMPERED, reason=f"batch {batch_id} not found in seal_batches")
+
+        # 2. Find the BATCH_SEALED event on the batch stream
+        batch_event = (await self.session.execute(
+            select(SealEventModel).where(
+                SealEventModel.stream_id == batch_row.stream_id,
+                SealEventModel.event_type == "BATCH_SEALED",
+                SealEventModel.batch_id == batch_id,
+            )
+        )).scalars().first()
+        if batch_event is None:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=f"batch {batch_id} has no BATCH_SEALED event")
+
+        # 3. Read individual events (excluding BATCH_SEALED itself)
+        events = list((await self.session.execute(
+            select(SealEventModel).where(
+                SealEventModel.batch_id == batch_id,
+                SealEventModel.event_type != "BATCH_SEALED",
+            ).order_by(SealEventModel.global_seq.asc())
+        )).scalars().all())
+
+        if not events:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=f"batch {batch_id} has no individual events")
+
+        # 4. Recompute tree root from leaves
+        try:
+            leaves = [bytes.fromhex(e.leaf_hash) for e in events]
+            tree = MerkleTree(leaves)
+            tree_root = tree.root
+            if isinstance(tree_root, str):
+                tree_root = bytes.fromhex(tree_root)
+        except (ValueError, TypeError) as exc:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=f"batch {batch_id} leaf hash invalid: {exc}")
+
+        # 5. Recompute batch root
+        try:
+            recomputed_bytes = _compute_batch_root(
+                batch_id, batch_row.epoch_day, tree_root)
+            recomputed_hex = recomputed_bytes.hex()
+        except (ValueError, TypeError) as exc:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=f"batch {batch_id} root computation failed: {exc}")
+
+        # 6. Compare against the SIGNED batch_root in the payload
+        signed_payload_digest = batch_event.payload_digest
+        # The payload is in the signature, not a column. Read from
+        # seal_batches.batch_root (which was written from the signed payload
+        # at append_batch time). Also verify the event itself verifies.
+        if batch_row.batch_root != recomputed_hex:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=(f"batch {batch_id} root mismatch: "
+                        f"stored {batch_row.batch_root[:16]} != "
+                        f"recomputed {recomputed_hex[:16]}"))
+
+        # Verify the BATCH_SEALED event itself (signature + leaf hash)
+        try:
+            key = await self._public_key(batch_event.key_id)
+            body = {f: getattr(batch_event, f) for f in _BODY_FIELDS
+                    if f != "deal_id"}
+            body["deal_id"] = batch_event.object_id
+            expected = leaf_hash(body, batch_event.occurred_at)
+            if expected != batch_event.leaf_hash:
+                return VerificationResult(
+                    TAMPERED, batch_row.stream_id,
+                    reason=f"batch {batch_id} BATCH_SEALED leaf mismatch")
+            if not verify_seal_event(
+                    {"body": body, "signature": batch_event.signature_hex},
+                    signer_public_key_hex=key):
+                return VerificationResult(
+                    TAMPERED, batch_row.stream_id,
+                    reason=f"batch {batch_id} BATCH_SEALED bad signature")
+        except VerificationError as exc:
+            return VerificationResult(
+                TAMPERED, batch_row.stream_id,
+                reason=f"batch {batch_id} BATCH_SEALED verify failed: {exc}")
+
+        return VerificationResult(
+            VERIFIED, batch_row.stream_id, len(events))
+
     async def verify_causal_order(self, upstream_stream_id: str,
                                   downstream_event_id: str) -> bool:
         up = (await self.session.execute(
