@@ -19,6 +19,7 @@
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
   import { AGENT_BASE } from "../lib/api";
+  import { claimScreen, overlays } from "../lib/overlay.svelte";
   import { untrack } from "svelte";
   import { toAsrWav, toBase64 } from "../lib/voice_wav";
 
@@ -391,13 +392,13 @@
   });
   // the chamber owns the screen while open — freeze the deck behind it
   $effect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!open) return;
+    return claimScreen();
   });
 </script>
 
 <!-- floating action orb — hidden while the chamber is open -->
-<button class="ha-fab" data-tour="agent" class:open onclick={toggle} aria-label={open ? "Close Harmos agent" : "Ask Harmos"} type="button">
+<button class="ha-fab" data-tour="agent" class:open class:stowed={overlays.depth > 0 && !open} onclick={toggle} aria-label={open ? "Close Harmos agent" : "Ask Harmos"} type="button">
   H
   <span class="ha-pulse" aria-hidden="true"></span>
 </button>
@@ -477,10 +478,16 @@
     font-size: 22px; font-weight: 900; font-family: inherit;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     box-shadow: 0 0 24px rgb(var(--pal-00e5ff) / 0.4), inset 0 0 14px rgb(var(--pal-00e5ff) / 0.22);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
   .ha-fab:hover { transform: translateY(-2px); box-shadow: 0 0 32px rgb(var(--pal-00e5ff) / 0.55), inset 0 0 14px rgb(var(--pal-00e5ff) / 0.3); }
   .ha-fab.open { display: none; }
+  .ha-fab.stowed { opacity: 0; pointer-events: none; transform: scale(0.72) translateY(10px); }
+  .ha-fab:focus-visible { outline: 2px solid rgb(var(--pal-00e5ff)); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .ha-fab { transition-duration: 0.001ms; }
+    .ha-fab.stowed { transform: none; }
+  }
   .ha-pulse {
     position: absolute; inset: -2px; border-radius: 50%;
     border: 2px solid rgb(var(--pal-00e5ff) / 0.45); pointer-events: none;

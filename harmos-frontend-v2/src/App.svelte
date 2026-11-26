@@ -305,14 +305,12 @@
        the observer gatekeeper never intercepts it: talking to Harmos is
        Sandbox preview (read-only). Honest LIVE/OFFLINE badge; the
        widget refuses to fake answers when the local model is down.
-       Lane 2 pages are the consumer agent themselves — the deck dock
-       does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" && page !== "watchtower" }
-    <div style="position: fixed; bottom: 7rem; right: 1.5rem; z-index: 9998;">
-      <AudioToggle />
-    </div>
-    <HarmosAgent />
-  {/if}
+       The witness sits on every screen, deck and consumer alike. It
+       stows itself whenever another full-screen surface owns the page. -->
+  <div class="deck-audio-dock">
+    <AudioToggle />
+  </div>
+  <HarmosAgent />
 
 <BackendSyncBanner />
 
@@ -422,4 +420,10 @@
   @media (prefers-reduced-motion: reduce) {
     .observer-bar, .ob-dot { animation: none; }
   }
+
+  .deck-audio-dock { position: fixed; bottom: 7rem; right: 1.5rem; z-index: 9998;
+    transition: opacity .2s ease, transform .2s ease; }
+  @media (max-width: 860px) { .deck-audio-dock { bottom: 10.5rem; right: 0.9rem; } }
+  @media (max-width: 520px) { .deck-audio-dock { bottom: 10.5rem; right: 0.75rem; } }
+  @media (prefers-reduced-motion: reduce) { .deck-audio-dock { transition-duration: .001ms; } }
 </style>

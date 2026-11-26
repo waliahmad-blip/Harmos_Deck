@@ -23,15 +23,18 @@
   import EvidenceDrawer from "./EvidenceDrawer.svelte";
   import VerdictStrip from "./VerdictStrip.svelte";
   import AskWatchtower from "./AskWatchtower.svelte";
+  import { claimScreen } from "../../lib/overlay.svelte";
 
   let watchtowerOpen = $state(false);
 
   $effect(() => {
-    if (typeof document === "undefined") return;
     if (!watchtowerOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = prev; };
+    return claimScreen();
+  });
+
+  $effect(() => {
+    if (!legend.opened) return;
+    return claimScreen();
   });
 
   const DIAL_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
