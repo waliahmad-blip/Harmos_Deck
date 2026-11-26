@@ -39,6 +39,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.models.economy import (
     AgoraListing,
     AgoraOrder,
@@ -47,6 +48,29 @@ from harmos.models.economy import (
     AgoraRating,
 )
 
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="agora-engine",
+    actor_assertion_digest="0" * 128,
+)
+
+
+def _arm(db: AsyncSession, obj: Any) -> None:
+    """Register a target for the guard without flushing. Use
+    when a downstream call flushes while this object is dirty."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+
+
+async def _seal_agora(db: AsyncSession, obj: Any, event_type: str, **extra: Any) -> None:
+    """Seal an agora transition. Caller owns the transaction."""
+    payload: Dict[str, Any] = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(db).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
 logger = logging.getLogger("harmos.agora")
 
 FEE_BPS = 25
@@ -202,6 +226,9 @@ async def create_listing(
     )
     db.add(listing)
     await db.flush()
+    await _seal_agora(db, listing, "AGORA_LISTING_CREATED",
+                      seller=seller, category=category.upper(),
+                      price=price, unit=unit)
     logger.info("AGORA listing created: %s (%s · %s)", listing.listing_id, seller, title)
     return listing
 
@@ -301,6 +328,8 @@ async def update_listing(
     if featured is not None:
         listing.featured = featured
     listing.updated_at = _now()
+    await _seal_agora(db, listing, "AGORA_LISTING_UPDATED",
+                      status=listing.status, price=listing.price)
     await db.flush()
     return listing
 
@@ -317,12 +346,16 @@ async def duplicate_listing(db: AsyncSession, listing: AgoraListing) -> AgoraLis
     )
     db.add(clone)
     await db.flush()
+    await _seal_agora(db, clone, "AGORA_LISTING_CREATED",
+                      seller=listing.seller, title=clone.title)
     return clone
 
 
 async def delist_listing(db: AsyncSession, listing: AgoraListing) -> AgoraListing:
     listing.status = "DELISTED"
     listing.updated_at = _now()
+    await _seal_agora(db, listing, "AGORA_LISTING_DELISTED",
+                      status="DELISTED")
     await db.flush()
     return listing
 
@@ -381,6 +414,9 @@ async def issue_quote(db: AsyncSession, tenant_id: str, listing: AgoraListing, q
     )
     db.add(quote)
     await db.flush()
+    await _seal_agora(db, quote, "AGORA_QUOTE_ISSUED",
+                      listing_id=listing.listing_id, qty=qty,
+                      total=quote.total)
     return quote
 
 
@@ -444,9 +480,14 @@ async def place_order(
     db.add(order)
     await db.flush()
     await _order_event(db, order, "PLACED", f"{buyer} ordered {qty}× {listing.title} ({total} HCR)", buyer)
+    await _seal_agora(db, order, "AGORA_ORDER_PLACED",
+                      buyer=buyer, seller=listing.seller, qty=qty,
+                      total=total, status=order.status)
 
     if quote is not None:
         quote.used = True
+        await _seal_agora(db, quote, "AGORA_QUOTE_USED",
+                          order_id=order.order_id)
         await db.flush()
 
     # CUSTODIAN hook — the hold reserves the subtotal PLUS CUSTODIAN's own
@@ -463,6 +504,8 @@ async def place_order(
                 reason=f"AGORA order {order.order_id} escrow", reference=order.order_id,
             )
             order.hold_id = hold.hold_id
+            await _seal_agora(db, order, "AGORA_ORDER_ESCROWED",
+                              hold_id=hold.hold_id, total=total)
             await db.flush()
             await _order_event(db, order, "ESCROW", f"Escrow hold {hold.hold_id} ({total} HCR)")
         except Exception as exc:
@@ -622,6 +665,7 @@ async def escalate_dispute(
 ) -> AgoraOrder:
     """Escalate an order to VERDICT — the cross-module adjudication hook."""
     _transition(order, ("PLACED", "ACCEPTED"), "DISPUTED")
+    _arm(db, order)
     try:
         from harmos.services import verdict_service
 
@@ -636,6 +680,9 @@ async def escalate_dispute(
     except Exception as exc:
         logger.warning("VERDICT escalation for %s failed: %s", order.order_id, exc)
     await db.flush()
+    await _seal_agora(db, order, "AGORA_ORDER_DISPUTED",
+                      dispute_id=order.dispute_id or "",
+                      status=order.status, opened_by=opened_by)
     await _order_event(db, order, "DISPUTED", f"Dispute {order.dispute_id}: {claim[:200]}", opened_by)
     await _announce(db, order.tenant_id, "WARN", f"Order {order.order_id} disputed",
                     f"{opened_by} opened dispute on order {order.order_id}: {claim[:120]}")
@@ -682,6 +729,11 @@ async def rate_order(
         total_score = listing.rating * listing.ratings_count + score
         listing.ratings_count += 1
         listing.rating = total_score / listing.ratings_count
+        await _seal_agora(db, listing, "AGORA_LISTING_RATED",
+                          score=score, rater=rater,
+                          new_rating=listing.rating)
+    await _seal_agora(db, rating, "AGORA_RATING_CREATED",
+                      order_id=order.order_id, score=score)
     await db.flush()
     await _order_event(db, order, "RATED", f"{score}★ by {rater}", rater)
     return rating
@@ -702,6 +754,8 @@ async def respond_to_rating(
         raise ValueError("Rating already has a response")
     rating.response = response[:2000]
     rating.responded_at = _now()
+    await _seal_agora(db, rating, "AGORA_RATING_RESPONDED",
+                      responder=responder)
     await db.flush()
     return rating
 

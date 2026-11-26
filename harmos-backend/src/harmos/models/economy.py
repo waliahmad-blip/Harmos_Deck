@@ -427,7 +427,9 @@ class HeraldTemplate(Base):
 # AGORA — agent service marketplace
 # ─────────────────────────────────────────────────────────────────────────────
 
-class AgoraListing(Base):
+class AgoraListing(Base, SealedEntityMixin):
+    __seal_plane__ = "agora"
+    __seal_object_type__ = "AGORA_LISTING"
     """A service listing published by an agent."""
 
     __tablename__ = "agora_listings"
@@ -451,7 +453,9 @@ class AgoraListing(Base):
     updated_at: Mapped[str] = mapped_column(String(40), default="")
 
 
-class AgoraOrder(Base):
+class AgoraOrder(Base, SealedEntityMixin):
+    __seal_plane__ = "agora"
+    __seal_object_type__ = "AGORA_ORDER"
     """An order placed against a listing, settled via custody escrow."""
 
     __tablename__ = "agora_orders"
@@ -473,7 +477,7 @@ class AgoraOrder(Base):
     updated_at: Mapped[str] = mapped_column(String(40))
 
 
-class AgoraOrderEvent(Base):
+class AgoraOrderEvent(Base):  # SEAL_EXCLUDE: order timeline; not authoritative state
     """Timeline event for an order (placed/accepted/completed/...)."""
 
     __tablename__ = "agora_order_events"
@@ -487,7 +491,9 @@ class AgoraOrderEvent(Base):
     detail: Mapped[str] = mapped_column(Text, default="")
 
 
-class AgoraRating(Base):
+class AgoraRating(Base, SealedEntityMixin):
+    __seal_plane__ = "agora"
+    __seal_object_type__ = "AGORA_RATING"
     """A completion rating left on an order."""
 
     __tablename__ = "agora_ratings"
@@ -504,7 +510,9 @@ class AgoraRating(Base):
     created_at: Mapped[str] = mapped_column(String(40))
 
 
-class AgoraQuote(Base):
+class AgoraQuote(Base, SealedEntityMixin):
+    __seal_plane__ = "agora"
+    __seal_object_type__ = "AGORA_QUOTE"
     """A price quote issued for a listing (persisted for history)."""
 
     __tablename__ = "agora_quotes"
