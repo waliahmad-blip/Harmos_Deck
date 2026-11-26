@@ -15,6 +15,7 @@
     watches, loadWatches, closeWatch,
     appeals, loadAppeals,
     WATCH_STATUS_FACES, APPEAL_STATUS_FACES,
+    refreshAskSession,
   } from "../../lib/ask.svelte";
 
   type Tab = "watches" | "appeals";
@@ -127,6 +128,9 @@
 
   async function refresh(): Promise<void> {
     notice = "";
+    // The Ask client carries its own credential, bridged from the deck session.
+    // Bridge first: checking before the bridge reports a signed-in operator as a stranger.
+    refreshAskSession();
     signedIn = askApi.hasCredential();
     if (!signedIn) return;
     await Promise.all([loadWatches(), loadAppeals()]);
@@ -170,7 +174,7 @@
         {signedIn ? "SIGNED IN" : "SIGN-IN REQUIRED"}
       </span>
       <button class="wt-refresh mono" type="button" onclick={() => void refresh()}
-              disabled={busy || !signedIn} aria-busy={busy}>
+              disabled={busy} aria-busy={busy}>
         {busy ? "LOADING…" : "REFRESH"}
       </button>
     </div>
@@ -185,6 +189,7 @@
         is shown here until the gateway confirms who is asking.
       </p>
       <button class="wt-gate-btn mono" type="button" onclick={() => go("/auth")}>SIGN IN</button>
+      <button class="wt-gate-recheck mono" type="button" onclick={() => void refresh()}>I ALREADY SIGNED IN — RECHECK</button>
     </div>
   {:else}
     <div class="wt-stats">
@@ -422,6 +427,12 @@
     transition: filter .18s ease, transform .12s ease; }
   .wt-gate-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
   .wt-gate-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .wt-gate-recheck { margin-top: 2px; font-size: 8px; letter-spacing: .16em; padding: 7px 14px; border-radius: 8px; cursor: pointer;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--ink-faint);
+    transition: border-color .18s ease, color .18s ease, transform .12s ease; }
+  .wt-gate-recheck:hover { border-color: var(--aegis); color: var(--aegis); transform: translateY(-1px); }
+  .wt-gate-recheck:focus-visible { outline: 2px solid var(--aegis); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .wt-gate-recheck:hover { transform: none; } }
 
   .wt-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
   .wt-stat { display: flex; flex-direction: column; gap: 3px; padding: 13px 15px; border: 1px solid var(--line);
