@@ -69,13 +69,6 @@ def _check(session: Session, *, allow_new: bool) -> None:
             f"leaf ({len(staged)} leaf/leaves staged)")
 
 
-def _pk(obj):
-    mapper = getattr(type(obj), "__mapper__", None)
-    if mapper is None or not mapper.primary_key:
-        return None
-    return getattr(obj, mapper.primary_key[0].key, None)
-
-
 @event.listens_for(Session, "before_flush")
 def _before_flush(session, flush_context, instances):
     _check(session, allow_new=True)
