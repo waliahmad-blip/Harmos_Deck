@@ -67,13 +67,19 @@ show_missing = true
 skip_covered = false
 
 [tool.mutmut]
-source_paths = ["src/harmos/lib/seal/guard.py"]
+source_paths = [
+    "src/harmos/lib/seal/writer.py",
+    "src/harmos/lib/seal/envelope.py",
+    "src/harmos/lib/seal/canonical.py",
+    "src/harmos/lib/seal/verifier.py",
+]
 also_copy = ["src/harmos/", "conftest.py"]
 pytest_add_cli_args_test_selection = [
     "tests/properties/",
-    "tests/test_s5_verdict_seal.py",
-    "tests/test_s5_wallet_lifecycle_seal.py",
-    "tests/test_s5_withdrawal_seal.py",
+    "tests/differential/",
     "tests/test_s5_custody_seal.py",
+    "tests/test_seal_canonical.py",
+    "tests/test_seal_guard.py",
+    "tests/test_seal_legacy_snapshot.py",
 ]
 debug = true
