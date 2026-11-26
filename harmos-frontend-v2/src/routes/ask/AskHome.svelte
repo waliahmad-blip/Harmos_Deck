@@ -701,6 +701,18 @@
   .door-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 6px #22c55e; }
   .mast-legend { font: inherit; font-size: 8px; letter-spacing: 0.16em; color: #93c5fd; background: rgba(8,14,24,0.72); border: 1px solid rgba(103,232,249,0.28); border-radius: 999px; padding: 6px 12px; cursor: pointer; transition: border-color 0.2s, color 0.2s; }
   .mast-legend:hover { border-color: #00e5ff; color: #67e8f9; }
+  .mast-legend { transition: border-color .18s ease, color .18s ease, background .18s ease, transform .12s ease; }
+  .mast-legend:hover { transform: translateY(-1px); background: rgba(0,229,255,0.08); }
+  .mast-legend:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  .mast-legend:active { transform: translateY(0); }
+  @media (max-width: 720px) {
+    .ak-top-right { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+    .mast-legend { font-size: 7px; letter-spacing: 0.12em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mast-legend { transition-duration: .001ms; }
+    .mast-legend:hover, .mast-legend:active { transform: none; }
+  }
 
   /* ── two-chamber architectural stage ─────────────────────── */
   .ak-stage {
