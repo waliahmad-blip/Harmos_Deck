@@ -1146,7 +1146,17 @@ async def request_withdrawal(
         status="PENDING_COSIGN", requested_by=requested_by, requested_at=_now(),
     )
     db.add(req)
-    await db.flush()
+    await SealWriter(db).append(
+        req, event_type="WITHDRAWAL_REQUESTED", actor=_SEAL_ACTOR,
+        payload={
+            "withdrawal_id": req.withdrawal_id,
+            "wallet_id": req.wallet_id,
+            "amount_minor": to_minor(req.amount),
+            "destination": req.destination,
+            "requested_by": req.requested_by,
+            "status": req.status,
+        },
+    )
     if policy and not policy.require_cosign:
         await _execute_withdrawal(db, wallet, req)
     return req
@@ -1169,9 +1179,22 @@ async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: With
     wallet.balance = float(from_minor(bal - amt))
     req.status = "EXECUTED"
     req.executed_at = _now()
+    # Seal before the WITHDRAW ledger write: _ledger autoflushes, and the
+    # guard would see req dirty with no leaf. The append's own flush arms
+    # and persists req, so the subsequent ledger write is clean.
+    await SealWriter(db).append(
+        req, event_type="WITHDRAWAL_EXECUTED", actor=_SEAL_ACTOR,
+        payload={
+            "withdrawal_id": req.withdrawal_id,
+            "wallet_id": req.wallet_id,
+            "amount_minor": to_minor(req.amount),
+            "destination": req.destination,
+            "status": req.status,
+            "executed_at": req.executed_at,
+        },
+    )
     await _ledger(db, wallet, "WITHDRAW", req.amount, req.withdrawal_id,
                   f"Withdrawal → {req.destination}")
-    await db.flush()
 
 
 async def _release_reservation(db: AsyncSession, wallet: CustodyWallet,
@@ -1238,6 +1261,16 @@ async def approve_withdrawal(
     req.cosigned_at = _now()
     req.cosign_signature_hex = signature_hex
     req.status = "APPROVED"
+    await SealWriter(db).append(
+        req, event_type="WITHDRAWAL_COSIGNED", actor=_SEAL_ACTOR,
+        payload={
+            "withdrawal_id": req.withdrawal_id,
+            "wallet_id": req.wallet_id,
+            "amount_minor": to_minor(req.amount),
+            "cosigned_by": req.cosigned_by,
+            "status": req.status,
+        },
+    )
     await _execute_withdrawal(db, wallet, req)
     logger.info("CUSTODIAN withdrawal executed: %s (cosigned %s, ML-DSA-87 verified)",
                 req.withdrawal_id, cosigned_by)
@@ -1250,7 +1283,15 @@ async def cancel_withdrawal(db: AsyncSession, req: WithdrawalRequest, *, actor: 
     wallet = (await lock_wallets(db, [req.wallet_id]))[req.wallet_id]
     await _release_reservation(db, wallet, req, f"Withdrawal cancelled by {actor}")
     req.status = "CANCELLED"
-    await db.flush()
+    await SealWriter(db).append(
+        req, event_type="WITHDRAWAL_CANCELLED", actor=_SEAL_ACTOR,
+        payload={
+            "withdrawal_id": req.withdrawal_id,
+            "wallet_id": req.wallet_id,
+            "amount_minor": to_minor(req.amount),
+            "status": req.status,
+        },
+    )
     return req
 
 

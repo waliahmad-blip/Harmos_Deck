@@ -9,6 +9,10 @@ import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from harmos.database import Base
+try:
+    from _seal_helpers import provision_seal_signer
+except ImportError:
+    from tests._seal_helpers import provision_seal_signer
 import harmos.models  # noqa: F401
 from harmos.lib.merkle import PQCSigner
 from harmos.models.economy import CustodyCosigner, CustodyWallet
@@ -16,12 +20,13 @@ from harmos.services import custodian_service as cs
 
 
 @pytest_asyncio.fixture()
-async def db(tmp_path):
+async def db(tmp_path, g3_genesis, g3_bundle, monkeypatch):
     engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path}/cosign.db")
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
     maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     async with maker() as session:
+        await provision_seal_signer(session, g3_genesis, monkeypatch)
         yield session
     await engine.dispose()
 

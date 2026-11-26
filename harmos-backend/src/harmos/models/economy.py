@@ -263,7 +263,9 @@ class PolicyHistoryEntry(Base):
     require_cosign: Mapped[bool] = mapped_column(Boolean)
 
 
-class WithdrawalRequest(Base):
+class WithdrawalRequest(Base, SealedEntityMixin):
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "WITHDRAWAL_REQUEST"
     """A cosigned withdrawal request against a wallet.
 
     Flow: request → (policy checks) → PENDING_COSIGN → approve → APPROVED →
