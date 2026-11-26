@@ -123,8 +123,11 @@ class PrecedentCitation(Base):
 # CUSTODIAN — treasury & custody (SIMULATED until Phase 4 hardening)
 # ─────────────────────────────────────────────────────────────────────────────
 
-class CustodyWallet(Base):
+class CustodyWallet(Base, SealedEntityMixin):
     """A custody wallet held by a tenant or agent."""
+
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "CUSTODY_WALLET"
 
     __tablename__ = "custody_wallets"
 
@@ -234,8 +237,11 @@ class CustodyLedgerEntry(Base):
     transcript_version: Mapped[int] = mapped_column(Integer, default=1)
 
 
-class WithdrawalPolicy(Base):
+class WithdrawalPolicy(Base, SealedEntityMixin):
     """Per-wallet withdrawal guardrails."""
+
+    __seal_plane__ = "custody"
+    __seal_object_type__ = "WITHDRAWAL_POLICY"
 
     __tablename__ = "custody_policies"
 

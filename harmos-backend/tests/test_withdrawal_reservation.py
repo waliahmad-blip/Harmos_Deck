@@ -140,7 +140,11 @@ class TestReservation:
         await db.flush()
         # Simulate accounting drift: the reservation is gone but the request
         # is still pending. Execution must refuse, not debit the balance.
+        # The wallet is sealed, so the direct write needs a covering leaf.
         w.held = 0.0
+        await cs.SealWriter(db).append(
+            w, event_type="WALLET_RELEASED", actor=cs._SEAL_ACTOR,
+            payload={"wallet_id": w.wallet_id, "held_minor": 0})
         await db.flush()
         with pytest.raises(CustodyArithmeticError, match="no reservation"):
             await cs._execute_withdrawal(db, w, req)

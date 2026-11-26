@@ -261,6 +261,30 @@ async def _ledger(
         reference=reference, note=note, ts=_now(), entry_id=_id("LED"))
 
 
+async def _seal_wallet(
+    db: AsyncSession, wallet: CustodyWallet, event_type: str, **extra: Any,
+) -> None:
+    """Seal a wallet balance movement. MUST be called before any _ledger call.
+
+    _ledger flushes; an unregistered dirty wallet trips the guard there.
+
+    Payload values must be str or int. The canonicalizer refuses booleans,
+    so bools are stringified as "true"/"false" before they reach a leaf.
+
+    Seal each entity immediately after mutating it. Touching a second
+    sealed entity before this append flushes trips the guard on the second.
+    """
+    payload = {
+        "wallet_id": wallet.wallet_id,
+        "balance_minor": to_minor(wallet.balance),
+        "held_minor": to_minor(wallet.held),
+        "status": wallet.status,
+    }
+    payload.update(extra)
+    await SealWriter(db).append(
+        wallet, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
+
 async def get_wallet(db: AsyncSession, tenant_id: str, wallet_id: str) -> Optional[CustodyWallet]:
     q = select(CustodyWallet).where(
         CustodyWallet.tenant_id == tenant_id, CustodyWallet.wallet_id == wallet_id
@@ -285,7 +309,16 @@ async def create_wallet(
         currency=currency, balance=0.0, held=0.0, status="ACTIVE", created_at=_now(),
     )
     db.add(wallet)
-    await db.flush()
+    await SealWriter(db).append(
+        wallet, event_type="WALLET_CREATED", actor=_SEAL_ACTOR,
+        payload={
+            "wallet_id": wallet.wallet_id,
+            "tenant_id": wallet.tenant_id,
+            "owner": wallet.owner,
+            "currency": wallet.currency,
+            "status": wallet.status,
+        },
+    )
     # Default withdrawal policy rides with every wallet — and its creation
     # is the first policy-history entry.
     policy = WithdrawalPolicy(
@@ -293,6 +326,17 @@ async def create_wallet(
         daily_cap=1000.0, per_tx_cap=250.0, require_cosign=True, updated_at=_now(),
     )
     db.add(policy)
+    await SealWriter(db).append(
+        policy, event_type="POLICY_SET", actor=_SEAL_ACTOR,
+        payload={
+            "policy_id": policy.policy_id,
+            "wallet_id": policy.wallet_id,
+            "daily_cap_minor": to_minor(policy.daily_cap),
+            "per_tx_cap_minor": to_minor(policy.per_tx_cap),
+            "require_cosign": "true" if policy.require_cosign else "false",
+            "changed_by": "system",
+        },
+    )
     db.add(PolicyHistoryEntry(
         history_id=_id("PLH"), wallet_id=wallet.wallet_id, tenant_id=tenant_id,
         changed_at=_now(), changed_by="system",
@@ -325,7 +369,15 @@ async def update_wallet(
         wallet.label = label
     if metadata is not None:
         wallet.metadata_json = json.dumps(metadata)[:4000]
-    await db.flush()
+    await SealWriter(db).append(
+        wallet, event_type="WALLET_UPDATED", actor=_SEAL_ACTOR,
+        payload={
+            "wallet_id": wallet.wallet_id,
+            "label": wallet.label,
+            "metadata_json": wallet.metadata_json[:512],
+            "status": wallet.status,
+        },
+    )
     return wallet
 
 
@@ -333,8 +385,15 @@ async def freeze_wallet(db: AsyncSession, wallet: CustodyWallet, *, reason: str)
     _require_active(wallet)
     wallet.status = "FROZEN"
     wallet.frozen_reason = reason[:256]
+    await SealWriter(db).append(
+        wallet, event_type="WALLET_FROZEN", actor=_SEAL_ACTOR,
+        payload={
+            "wallet_id": wallet.wallet_id,
+            "reason": wallet.frozen_reason,
+            "status": wallet.status,
+        },
+    )
     await _ledger(db, wallet, "NOTE", 0.0, None, f"Wallet frozen: {reason[:200]}")
-    await db.flush()
     logger.warning("CUSTODIAN wallet frozen: %s — %s", wallet.wallet_id, reason)
     return wallet
 
@@ -344,8 +403,11 @@ async def unfreeze_wallet(db: AsyncSession, wallet: CustodyWallet) -> CustodyWal
         raise ValueError(f"Wallet {wallet.wallet_id} is {wallet.status}, not FROZEN")
     wallet.status = "ACTIVE"
     wallet.frozen_reason = None
+    await SealWriter(db).append(
+        wallet, event_type="WALLET_UNFROZEN", actor=_SEAL_ACTOR,
+        payload={"wallet_id": wallet.wallet_id, "status": wallet.status},
+    )
     await _ledger(db, wallet, "NOTE", 0.0, None, "Wallet unfrozen")
-    await db.flush()
     return wallet
 
 
@@ -356,8 +418,15 @@ async def close_wallet(db: AsyncSession, wallet: CustodyWallet) -> CustodyWallet
         raise ValueError("Wallet must be empty (balance 0, no holds) before closing")
     wallet.status = "CLOSED"
     wallet.closed_at = _now()
+    await SealWriter(db).append(
+        wallet, event_type="WALLET_CLOSED", actor=_SEAL_ACTOR,
+        payload={
+            "wallet_id": wallet.wallet_id,
+            "closed_at": wallet.closed_at,
+            "status": wallet.status,
+        },
+    )
     await _ledger(db, wallet, "NOTE", 0.0, None, "Wallet closed")
-    await db.flush()
     return wallet
 
 
@@ -371,8 +440,18 @@ async def fund_wallet(db: AsyncSession, wallet: CustodyWallet, amount: float, no
     if new_balance > (1 << 63) - 1:
         raise CustodyArithmeticError("balance overflows int64 minor units")
     locked.balance = float(from_minor(new_balance))
+    # Seal before the FUND ledger write: _ledger autoflushes and the guard
+    # would see the wallet dirty with no leaf.
+    await SealWriter(db).append(
+        locked, event_type="WALLET_FUNDED", actor=_SEAL_ACTOR,
+        payload={
+            "wallet_id": locked.wallet_id,
+            "amount_minor": amt,
+            "new_balance_minor": new_balance,
+            "note": (note or "Treasury funding")[:512],
+        },
+    )
     await _ledger(db, locked, "FUND", amount, None, note or "Treasury funding")
-    await db.flush()
     return locked
 
 
@@ -401,6 +480,8 @@ async def place_hold(
         placed_at=_now(), expires_at=expires_at,
     )
     db.add(hold)
+    await _seal_wallet(db, wallet, "WALLET_RESERVED",
+                       amount_minor=amt, hold_id=hold.hold_id)
     await _ledger(db, wallet, "HOLD", amount, reference, reason)
     await SealWriter(db).append(
         hold, event_type="HOLD_PLACED", actor=_SEAL_ACTOR,
@@ -433,6 +514,8 @@ async def release_hold(db: AsyncSession, hold: CustodyHold) -> CustodyHold:
             raise CustodyArithmeticError(
                 "held balance underflows on release — accounting drift, refusing")
         wallet.held = float(from_minor(held_minor - outstanding))
+        await _seal_wallet(db, wallet, "WALLET_RELEASED",
+                           amount_minor=outstanding, hold_id=hold.hold_id)
         await _ledger(db, wallet, "RELEASE", float(from_minor(outstanding)),
                       hold.reference, f"Hold {hold.hold_id} released")
     hold.released_amount = hold.amount
@@ -466,6 +549,8 @@ async def partial_release_hold(db: AsyncSession, hold: CustodyHold, amount: floa
         raise CustodyArithmeticError(
             "held balance underflows on partial release — accounting drift, refusing")
     wallet.held = float(from_minor(held_minor - amt))
+    await _seal_wallet(db, wallet, "WALLET_RELEASED",
+                       amount_minor=amt, hold_id=hold.hold_id)
     await _ledger(db, wallet, "RELEASE", amount, hold.reference, f"Partial release on hold {hold.hold_id}")
     hold.released_amount = float(from_minor(to_minor(hold.released_amount) + amt))
     if to_minor(hold.released_amount) >= to_minor(hold.amount):
@@ -664,16 +749,30 @@ async def execute_settlement(db: AsyncSession, batch: CustodySettlement) -> Cust
         if to_minor(src.balance) < total_out or to_minor(src.held) < total_out:
             await _settlement_failed(db, batch, "Insufficient balance under hold")
             raise ValueError("Insufficient balance under hold")
-        src.held = float(from_minor(to_minor(src.held) - total_out))
         hold.released_amount = float(from_minor(to_minor(hold.released_amount) + total_out))
         hold.status = "SETTLED"
         hold.resolved_at = _now()
+        await SealWriter(db).append(
+            hold, event_type="HOLD_SETTLED", actor=_SEAL_ACTOR,
+            payload={
+                "hold_id": hold.hold_id,
+                "wallet_id": hold.wallet_id,
+                "amount_minor": to_minor(hold.amount),
+                "released_minor": to_minor(hold.released_amount),
+                "status": hold.status,
+            },
+        )
+        src.held = float(from_minor(to_minor(src.held) - total_out))
     elif to_minor(src.balance) - to_minor(src.held) < total_out:
         await _settlement_failed(db, batch, "Insufficient available balance")
         raise ValueError("Insufficient available balance")
 
     src.balance = float(from_minor(to_minor(src.balance) - total_out))
+    await _seal_wallet(db, src, "WALLET_DEBITED",
+                       amount_minor=total_out, batch_id=batch.batch_id)
     dst.balance = float(from_minor(to_minor(dst.balance) + amt))
+    await _seal_wallet(db, dst, "WALLET_CREDITED",
+                       amount_minor=amt, batch_id=batch.batch_id)
     await _ledger(db, src, "SETTLE_OUT", batch.amount, batch.batch_id, f"→ {dst.label}")
     await _ledger(db, src, "FEE", batch.fee, batch.batch_id, f"Settlement fee ({SETTLEMENT_FEE_BPS} bps min {SETTLEMENT_FEE_MIN})")
     await _ledger(db, dst, "SETTLE_IN", batch.amount, batch.batch_id, f"← {src.label}")
@@ -996,37 +1095,41 @@ async def process_due_payouts(db: AsyncSession, tenant_id: str) -> Dict[str, Any
                 if wallet.status != "ACTIVE" or to_minor(wallet.balance) - to_minor(wallet.held) < amt:
                     payout.status = "PAUSED"
                     paused.append(payout.payout_id)
-                    await SealWriter(db).append(
-                        payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
-                        payload={
-                            "payout_id": payout.payout_id,
-            "wallet_id": payout.wallet_id,
-            "amount_minor": to_minor(payout.amount),
-            "status": payout.status,
-                        },
-                    )
-                    continue
-                wallet.balance = float(from_minor(to_minor(wallet.balance) - amt))
-                await _ledger(db, wallet, "PAYOUT", payout.amount, payout.payout_id,
-                              f"Payout run → {payout.destination}")
-                payout.runs_completed += 1
-                payout.last_run = now
-                payout.next_run = (
-                    datetime.now(timezone.utc) + timedelta(days=_INTERVAL_DAYS.get(payout.interval, 7))
-                ).isoformat()
-                ran.append(payout.payout_id)
+                else:
+                    wallet.balance = float(from_minor(to_minor(wallet.balance) - amt))
+                    await _seal_wallet(db, wallet, "WALLET_DEBITED",
+                                       amount_minor=amt, payout_id=payout.payout_id)
+                    await _ledger(db, wallet, "PAYOUT", payout.amount, payout.payout_id,
+                                  f"Payout run → {payout.destination}")
+                    payout.runs_completed += 1
+                    payout.last_run = now
+                    payout.next_run = (
+                        datetime.now(timezone.utc) + timedelta(days=_INTERVAL_DAYS.get(payout.interval, 7))
+                    ).isoformat()
+                    ran.append(payout.payout_id)
+                # Sealed inside the savepoint: its exit commits the enclosing
+                # transaction, so a payout left dirty there trips the guard.
+                await SealWriter(db).append(
+                    payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
+                    payload={
+                        "payout_id": payout.payout_id,
+                        "wallet_id": payout.wallet_id,
+                        "amount_minor": to_minor(payout.amount),
+                        "status": payout.status,
+                    },
+                )
         except CustodyLockError:
             payout.status = "PAUSED"
             paused.append(payout.payout_id)
-        await SealWriter(db).append(
-            payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
-            payload={
-                "payout_id": payout.payout_id,
-            "wallet_id": payout.wallet_id,
-            "amount_minor": to_minor(payout.amount),
-            "status": payout.status,
-            },
-        )
+            await SealWriter(db).append(
+                payout, event_type="PAYOUT_PROCESSED", actor=_SEAL_ACTOR,
+                payload={
+                    "payout_id": payout.payout_id,
+                    "wallet_id": payout.wallet_id,
+                    "amount_minor": to_minor(payout.amount),
+                    "status": payout.status,
+                },
+            )
     await db.flush()
     return {"ran": ran, "paused": paused, "ran_count": len(ran), "paused_count": len(paused), "rails": "SIMULATED"}
 
@@ -1072,6 +1175,17 @@ async def set_policy(
         policy.per_tx_cap = per_tx_cap
         policy.require_cosign = require_cosign
         policy.updated_at = _now()
+    await SealWriter(db).append(
+        policy, event_type="POLICY_SET", actor=_SEAL_ACTOR,
+        payload={
+            "policy_id": policy.policy_id,
+            "wallet_id": policy.wallet_id,
+            "daily_cap_minor": to_minor(policy.daily_cap),
+            "per_tx_cap_minor": to_minor(policy.per_tx_cap),
+            "require_cosign": "true" if policy.require_cosign else "false",
+            "changed_by": changed_by,
+        },
+    )
     db.add(PolicyHistoryEntry(
         history_id=_id("PLH"), wallet_id=wallet.wallet_id, tenant_id=wallet.tenant_id,
         changed_at=_now(), changed_by=changed_by,
@@ -1138,6 +1252,8 @@ async def request_withdrawal(
     # against the same unreserved balance, so one balance could back many
     # claims. The reservation is a ledger entry with no balance effect.
     wallet.held = float(from_minor(to_minor(wallet.held) + amt))
+    await _seal_wallet(db, wallet, "WALLET_RESERVED",
+                       amount_minor=amt, withdrawal_id=withdrawal_id)
     await _ledger(db, wallet, "WD_RESERVE", amount, withdrawal_id,
                   f"Withdrawal reserved → {destination}")
     req = WithdrawalRequest(
@@ -1174,9 +1290,13 @@ async def _execute_withdrawal(db: AsyncSession, wallet: CustodyWallet, req: With
         raise CustodyArithmeticError(
             "balance below reserved withdrawal — accounting drift, refusing")
     wallet.held = float(from_minor(held - amt))
+    await _seal_wallet(db, wallet, "WALLET_RELEASED",
+                       amount_minor=amt, withdrawal_id=req.withdrawal_id)
     await _ledger(db, wallet, "WD_RELEASE", req.amount, req.withdrawal_id,
                   "Reservation consumed by execution")
     wallet.balance = float(from_minor(bal - amt))
+    await _seal_wallet(db, wallet, "WALLET_DEBITED",
+                       amount_minor=amt, withdrawal_id=req.withdrawal_id)
     req.status = "EXECUTED"
     req.executed_at = _now()
     # Seal before the WITHDRAW ledger write: _ledger autoflushes, and the
@@ -1206,6 +1326,8 @@ async def _release_reservation(db: AsyncSession, wallet: CustodyWallet,
         raise CustodyArithmeticError(
             "reservation underflows held — accounting drift, refusing")
     wallet.held = float(from_minor(held - amt))
+    await _seal_wallet(db, wallet, "WALLET_RELEASED",
+                       amount_minor=amt, withdrawal_id=req.withdrawal_id)
     await _ledger(db, wallet, "WD_RELEASE", req.amount, req.withdrawal_id, note)
 
 

@@ -39,10 +39,7 @@ bazar_widgets
 chronicle_audit_events
 custody_cosigners
 custody_ledger
-custody_policies
 custody_policy_history
-custody_wallets
-custody_withdrawals
 epoch_anchors
 escrow_actions
 escrow_cosignatures

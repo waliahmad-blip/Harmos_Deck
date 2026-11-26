@@ -12,3 +12,6 @@ identity_capabilities
 custody_settlements
 custody_holds
 custody_payouts
+custody_wallets
+custody_withdrawals
+custody_policies
