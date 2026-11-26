@@ -30,6 +30,18 @@
   // ── stats strip ──────────────────────────────────────────────────
   let stats = $state({ wallets: 0, total_balance: 0, total_held: 0, active_holds: 0, settlements_queued: 0, settlements_executed: 0, payouts_scheduled: 0, custody_mode: "—" });
   let actionError = $state("");
+  let sealRetry = $state<{ label: string; seconds: number; run: () => void } | null>(null);
+
+  // A 503 from a seal-writing endpoint means the write was refused, not
+  // committed. Retry is a human decision; nothing here auto-retries.
+  function sealRefused(e: unknown): boolean {
+    return typeof e === "object" && e !== null && (e as { status?: number }).status === 503;
+  }
+  function sealRetrySeconds(e: unknown): number {
+    const n = (e as { retryAfterS?: number | null }).retryAfterS;
+    return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.ceil(n) : 30;
+  }
+
   let statsSrc = $state<Src>("SIM");
 
   // ── wallets ──────────────────────────────────────────────────────
@@ -92,7 +104,12 @@
       const created = w as unknown as Wallet;
       wallets = [{ ...created, available: Math.max(0, Number(created.balance ?? 0) - Number(created.held ?? 0)) }, ...wallets];
     } catch (e) {
-      actionError = e instanceof Error ? `WALLET REFUSED — ${e.message}` : "WALLET REFUSED";
+      if (sealRefused(e)) {
+        sealRetry = { label: "WALLET", seconds: sealRetrySeconds(e), run: () => void createWallet() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `WALLET REFUSED — ${e.message}` : "WALLET REFUSED";
+      }
     }
     newOwner = ""; newLabel = "";
   }
@@ -104,7 +121,12 @@
       const r = (await gateway.custodian.fund(w.wallet_id, { amount: fundAmt })) as unknown as Wallet;
       wallets[selWal] = r;
     } catch (e) {
-      actionError = e instanceof Error ? `FUND REFUSED — ${e.message}` : "FUND REFUSED";
+      if (sealRefused(e)) {
+        sealRetry = { label: "FUND", seconds: sealRetrySeconds(e), run: () => void fundSelected() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `FUND REFUSED — ${e.message}` : "FUND REFUSED";
+      }
     }
   }
 
@@ -117,7 +139,12 @@
       const rows = (h.holds ?? []) as Hold[];
       if (rows.length) holds = rows;
     } catch (e) {
-      actionError = e instanceof Error ? `HOLD REFUSED — ${e.message}` : "HOLD REFUSED";
+      if (sealRefused(e)) {
+        sealRetry = { label: "HOLD", seconds: sealRetrySeconds(e), run: () => void placeHold() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `HOLD REFUSED — ${e.message}` : "HOLD REFUSED";
+      }
     }
     holdReason = "";
   }
@@ -569,6 +596,17 @@
       <span style="color: rgba(245,158,11,0.6)">CUSTODY · HASH-CHAINED LEDGER</span>
     </div>
   </section>
+
+  {#if sealRetry}
+    <div class="cu-sealretry mono" role="alert">
+      <span class="sr-dot" aria-hidden="true"></span>
+      <span class="sr-text">SEAL SIGNER UNAVAILABLE — {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
+      <button type="button" class="cu-sr-retry mono"
+              onclick={() => { const r = sealRetry; sealRetry = null; r?.run(); }}>RETRY</button>
+      <button type="button" class="cu-sr-dismiss mono"
+              onclick={() => (sealRetry = null)} aria-label="Dismiss">DISMISS</button>
+    </div>
+  {/if}
 
   {#if actionError}
     <div class="cu-actionerror mono" role="alert">{actionError}<button type="button" class="cu-btn mono cu-btn-mini" onclick={() => (actionError = "")}>DISMISS</button></div>
@@ -1205,5 +1243,28 @@
     .module-page.ready .mach-panel { animation: none; }
     .vd-sealpulse { animation: none; }
     .m-loading { animation: none; }
+  }
+
+  .cu-sealretry { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 8px 0; padding: 9px 12px; border-radius: 9px; font-size: 10.5px; letter-spacing: .06em;
+    border: 1px solid rgba(251,191,36,.42); background: linear-gradient(90deg, rgba(251,191,36,.12), rgba(251,191,36,.04));
+    color: #fbbf24; animation: sr-in .24s ease; }
+  @keyframes sr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .cu-sealretry .sr-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; flex: none;
+    box-shadow: 0 0 8px rgba(251,191,36,.8); animation: sr-pulse 1.8s ease-in-out infinite; }
+  @keyframes sr-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .cu-sealretry .sr-text { flex: 1 1 260px; min-width: 0; line-height: 1.5; }
+  .cu-sr-retry, .cu-sr-dismiss { padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 10px;
+    letter-spacing: .08em; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease; }
+  .cu-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: #fde68a; }
+  .cu-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
+  .cu-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
+  .cu-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
+  .cu-sr-retry:focus-visible, .cu-sr-dismiss:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  @media (max-width: 620px) { .cu-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .cu-sealretry { animation-duration: .001ms; }
+    .cu-sealretry .sr-dot { animation: none; }
+    .cu-sr-retry:hover { transform: none; }
   }
 </style>

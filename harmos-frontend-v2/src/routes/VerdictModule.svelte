@@ -68,6 +68,18 @@
   let ruleNote = $state("");
   let ruling = $state(false);
   let ruleErr = $state("");
+  let sealRetry = $state<{ label: string; seconds: number; run: () => void } | null>(null);
+
+  // A 503 from a seal-writing endpoint means the write was refused, not
+  // committed. Retry is a human decision; nothing here auto-retries.
+  function sealRefused(e: unknown): boolean {
+    return typeof e === "object" && e !== null && (e as { status?: number }).status === 503;
+  }
+  function sealRetrySeconds(e: unknown): number {
+    const n = (e as { retryAfterS?: number | null }).retryAfterS;
+    return typeof n === "number" && Number.isFinite(n) && n > 0 ? Math.ceil(n) : 30;
+  }
+
   let sealFlash = $state(false);
 
   let sel = $derived(disputes[Math.min(selDisp, disputes.length - 1)]);
@@ -130,7 +142,12 @@
       await gateway.verdict.submitEvidence(d.dispute_id, body);
       await loadEvidence();
     } catch (e) {
-      actionError = e instanceof Error ? `EVIDENCE REFUSED — ${e.message}` : "EVIDENCE REFUSED";
+      if (sealRefused(e)) {
+        sealRetry = { label: "EVIDENCE", seconds: sealRetrySeconds(e), run: () => void submitEvidence() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `EVIDENCE REFUSED — ${e.message}` : "EVIDENCE REFUSED";
+      }
     }
     evContent = "";
   }
@@ -148,7 +165,12 @@
       ruleErr = "";
     } catch (e) {
       // A ruling is a signed record. No client-side verdict is ever invented.
-      ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED: no verdict was issued";
+      if (sealRefused(e)) {
+        sealRetry = { label: "RULING", seconds: sealRetrySeconds(e), run: () => void ruleNow() };
+        actionError = "";
+      } else {
+        ruleErr = e instanceof Error ? `RULING REFUSED — ${e.message}` : "RULING REFUSED: no verdict was issued";
+      }
     }
     ruling = false;
     ruleNote = "";
@@ -214,7 +236,12 @@
       disputes = [{ dispute_id: d.dispute_id as string, claimant: body.claimant, respondent: body.respondent, category: openCategory, claim: body.claim, amount: openAmount, status: "OPEN", ruling: null, confidence: null, evidence_count: 0 }, ...disputes];
       dispSrc = "LIVE";
     } catch (e) {
-      actionError = e instanceof Error ? `DISPUTE REFUSED — ${e.message}` : "DISPUTE REFUSED";
+      if (sealRefused(e)) {
+        sealRetry = { label: "DISPUTE", seconds: sealRetrySeconds(e), run: () => void openDispute() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `DISPUTE REFUSED — ${e.message}` : "DISPUTE REFUSED";
+      }
     }
     openClaimant = openRespondent = openClaim = "";
     selDisp = 0;
@@ -442,6 +469,17 @@
 <div class="module-page" class:ready>
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
+  {#if sealRetry}
+    <div class="vd-sealretry mono" role="alert">
+      <span class="sr-dot" aria-hidden="true"></span>
+      <span class="sr-text">SEAL SIGNER UNAVAILABLE — {sealRetry.label} WAS REFUSED, NOT COMMITTED · RETRY ({sealRetry.seconds}s)</span>
+      <button type="button" class="vd-sr-retry mono"
+              onclick={() => { const r = sealRetry; sealRetry = null; r?.run(); }}>RETRY</button>
+      <button type="button" class="vd-sr-dismiss mono"
+              onclick={() => (sealRetry = null)} aria-label="Dismiss">DISMISS</button>
+    </div>
+  {/if}
+
   {#if actionError}
     <div class="vd-actionerror mono" role="alert">{actionError}<button type="button" class="vd-dismiss mono" onclick={() => (actionError = "")}>DISMISS</button></div>
   {/if}
@@ -1122,5 +1160,28 @@
     .tw-stamp { animation: none; }
     .bt-sealflash { animation: none; }
     .m-loading { animation: none; }
+  }
+
+  .vd-sealretry { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 8px 0; padding: 9px 12px; border-radius: 9px; font-size: 10.5px; letter-spacing: .06em;
+    border: 1px solid rgba(251,191,36,.42); background: linear-gradient(90deg, rgba(251,191,36,.12), rgba(251,191,36,.04));
+    color: #fbbf24; animation: sr-in .24s ease; }
+  @keyframes sr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .vd-sealretry .sr-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; flex: none;
+    box-shadow: 0 0 8px rgba(251,191,36,.8); animation: sr-pulse 1.8s ease-in-out infinite; }
+  @keyframes sr-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  .vd-sealretry .sr-text { flex: 1 1 260px; min-width: 0; line-height: 1.5; }
+  .vd-sr-retry, .vd-sr-dismiss { padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 10px;
+    letter-spacing: .08em; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease; }
+  .vd-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: #fde68a; }
+  .vd-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
+  .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
+  .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
+  .vd-sr-retry:focus-visible, .vd-sr-dismiss:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  @media (max-width: 620px) { .vd-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }
+  @media (prefers-reduced-motion: reduce) {
+    .vd-sealretry { animation-duration: .001ms; }
+    .vd-sealretry .sr-dot { animation: none; }
+    .vd-sr-retry:hover { transform: none; }
   }
 </style>

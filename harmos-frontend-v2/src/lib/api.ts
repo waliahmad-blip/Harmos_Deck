@@ -122,7 +122,13 @@ function throwApiError(res: Response, err: unknown, path: string): never {
   }
   const retryAfterS = findRetryAfterS(err, res.headers);
   if (res.status === 429) emitApiEvent("harmos-rate-limit", { path, message, retryAfterS });
-  if (res.status >= 500) emitApiEvent("harmos-config-error", { path, message });
+  if (res.status === 503) {
+    // A dark seal signer is a retryable refusal, never a broken deployment.
+    // The global config banner must not light up for it.
+    emitApiEvent("harmos-seal-unavailable", { path, message, code, retryAfterS });
+  } else if (res.status >= 500) {
+    emitApiEvent("harmos-config-error", { path, message });
+  }
   throw new HarmosApiError(message, { status: res.status, code, context, retryAfterS, path });
 }
 
