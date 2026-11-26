@@ -6,6 +6,7 @@ import path from "node:path";
 const CONTRACT = "src/lib/api-contract.ts";
 const LEDGER = "scripts/plane-coverage-ledger.json";
 const ROUTES = "src/routes";
+const COMPONENTS = "src/components";
 
 function readPlanes(src) {
   const m = src.match(/export const API_PLANES:\s*string\[\]\s*=\s*\[([\s\S]*?)\];/);
@@ -48,13 +49,17 @@ function audit(planes, screenTexts, ledger) {
 const contractSrc = fs.readFileSync(CONTRACT, "utf8");
 const planes = readPlanes(contractSrc);
 const ledger = JSON.parse(fs.readFileSync(LEDGER, "utf8"));
-const screenFiles = walk(ROUTES);
+// A plane is surfaced either by a route screen or by a persistent
+// component mounted in the shell. Scoping to routes alone reported the
+// presenter as a gap when HarmosAgent has always carried it.
+const screenFiles = [...walk(ROUTES), ...walk(COMPONENTS)];
 const screenTexts = screenFiles.map((f) => fs.readFileSync(f, "utf8"));
 const result = audit(planes, screenTexts, ledger);
 
 test("contract declares planes", () => {
   assert.ok(planes.length > 0, "API_PLANES parsed empty");
   assert.ok(screenFiles.length > 0, "no screens found");
+  assert.ok(screenFiles.some((f) => f.includes("components")), "component scope missing");
 });
 
 test("every uncovered plane is listed with a reason", () => {
@@ -95,8 +100,11 @@ test("detector fires on a stale ledger entry", () => {
 });
 
 test("detector fires when an exempted plane gains a screen", () => {
-  const r = audit(planes, [...screenTexts, "presenter"], ledger);
-  assert.ok(r.newlyCovered.includes("presenter"),
+  const exempt = Object.keys(ledger.uncovered);
+  assert.ok(exempt.length > 0, "ledger empty; this self-test needs a live entry");
+  const probe = exempt[0];
+  const r = audit(planes, [...screenTexts, probe], ledger);
+  assert.ok(r.newlyCovered.includes(probe),
     "detector failed to demand tightening after coverage improved");
 });
 
