@@ -53,6 +53,7 @@
     verifyhome: () => import("./routes/VerifyHome.svelte"),
     forge: () => import("./routes/ProofForge.svelte"),
     waitlist: () => import("./routes/Waitlist.svelte"),
+    watchtower: () => import("./routes/ask/AskWatchtower.svelte"),
   };
   const loaded = new Map<string, Promise<{ default: Component<any> }>>();
   function screen(name: string): Promise<{ default: Component<any> }> {
@@ -176,6 +177,7 @@
       case "/codex":    return "codex";
       case "/trees":    return "trees";
       case "/waitlist": return "waitlist";
+      case "/watchtower": return "watchtower";
       case "/profile":  return "profile";
       default:          return "landing";
     }
