@@ -1,20 +1,13 @@
 # -*- coding: utf-8 -*-
 """verify_causal_order(upstream_stream_id, downstream_event_id) -> bool.
 
-Returns True iff the upstream stream's latest event has a lower
-global_seq than the downstream event. False if either is missing.
-
-The 16 surviving mutants on this function were all "no tests" — no test
-called it. This proves the three branches: ordered, reversed, missing.
+True iff up.global_seq < down.global_seq. False if either missing.
 """
 from __future__ import annotations
-
 import secrets
-
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-
 from harmos.database import Base
 import harmos.models  # noqa: F401
 try:
@@ -50,48 +43,33 @@ async def _wallet(db):
 
 
 async def _two_streams(db):
-    """Create two independent streams. Returns (upstream_ev, downstream_ev)."""
     w1 = await _wallet(db)
-    up = await SealWriter(db).append(
-        w1, event_type="UPSTREAM", actor=_ACTOR, payload={})
+    up = await SealWriter(db).append(w1, event_type="UPSTREAM", actor=_ACTOR, payload={})
     w2 = await _wallet(db)
-    down = await SealWriter(db).append(
-        w2, event_type="DOWNSTREAM", actor=_ACTOR, payload={})
+    down = await SealWriter(db).append(w2, event_type="DOWNSTREAM", actor=_ACTOR, payload={})
     await db.flush()
     return up, down
 
 
 @pytest.mark.asyncio
 async def test_causal_order_ordered_returns_true(db):
-    """Upstream created before downstream -> True."""
     up, down = await _two_streams(db)
-    v = SealVerifier(db)
-    result = await v.verify_causal_order(up.stream_id, down.event_id)
-    assert result is True, f"expected True, got {result}"
+    assert await SealVerifier(db).verify_causal_order(up.stream_id, down.event_id) is True
 
 
 @pytest.mark.asyncio
 async def test_causal_order_reversed_returns_false(db):
-    """Downstream created before upstream -> False."""
     up, down = await _two_streams(db)
-    v = SealVerifier(db)
-    result = await v.verify_causal_order(down.stream_id, up.event_id)
-    assert result is False, f"expected False, got {result}"
+    assert await SealVerifier(db).verify_causal_order(down.stream_id, up.event_id) is False
 
 
 @pytest.mark.asyncio
 async def test_causal_order_missing_upstream_returns_false(db):
-    """Unknown upstream stream -> False."""
     _, down = await _two_streams(db)
-    v = SealVerifier(db)
-    result = await v.verify_causal_order("UNKNOWN-STREAM-ID", down.event_id)
-    assert result is False, f"expected False, got {result}"
+    assert await SealVerifier(db).verify_causal_order("UNKNOWN-STREAM", down.event_id) is False
 
 
 @pytest.mark.asyncio
 async def test_causal_order_missing_downstream_returns_false(db):
-    """Unknown downstream event -> False."""
     up, _ = await _two_streams(db)
-    v = SealVerifier(db)
-    result = await v.verify_causal_order(up.stream_id, "UNKNOWN-EVENT-ID")
-    assert result is False, f"expected False, got {result}"
+    assert await SealVerifier(db).verify_causal_order(up.stream_id, "UNKNOWN-EVENT") is False

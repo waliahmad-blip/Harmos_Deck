@@ -54,17 +54,22 @@ async def test_failed_batch_does_not_leak(db):
     b2.fee = 999.0
     await db.flush()
 
-    result = await cs.batch_execute_settlements(
-        db, "T1", [b1.batch_id, b2.batch_id, b3.batch_id])
+    # Capture IDs as strings BEFORE the call. The savepoint inside
+    # batch_execute_settlements rolls back on failure, which expires the
+    # batch objects. Accessing b2.batch_id after the call triggers a sync
+    # refresh -> MissingGreenlet. Strings are immune.
+    b1_id, b2_id, b3_id = b1.batch_id, b2.batch_id, b3.batch_id
+
+    result = await cs.batch_execute_settlements(db, "T1", [b1_id, b2_id, b3_id])
     assert result["executed_count"] == 2, f"got {result}"
     assert result["failed_count"] == 1, f"got {result}"
-    assert b2.batch_id in [f["batch_id"] for f in result["failed"]]
+    assert b2_id in [f["batch_id"] for f in result["failed"]]
 
     await db.refresh(dst); await db.refresh(src)
     assert abs(dst.balance - 40.0) < 0.001, f"dst.balance = {dst.balance}"
 
     q = select(CustodyLedgerEntry).where(
-        CustodyLedgerEntry.reference == b2.batch_id)
+        CustodyLedgerEntry.reference == b2_id)
     rows = list((await db.execute(q)).scalars().all())
     settle_rows = [r for r in rows if r.kind == "SETTLE_OUT"]
     assert len(settle_rows) == 0, f"b2 leaked {len(settle_rows)} SETTLE_OUT rows"

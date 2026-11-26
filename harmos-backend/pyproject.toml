@@ -83,3 +83,7 @@ pytest_add_cli_args_test_selection = [
     "tests/test_seal_legacy_snapshot.py",
 ]
 debug = true
+
+[tool.pytest.ini_options]
+norecursedirs = ["mutants", ".venv", ".git", "node_modules", "__pycache__", "harmos-pitch"]
+testpaths = ["tests"]
