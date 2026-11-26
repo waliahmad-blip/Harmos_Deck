@@ -57,6 +57,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.models.economy import (
     DisputeCase,
     DisputeTimelineEvent,
@@ -83,6 +84,33 @@ ZKML_HONESTY_TEXT = (
 # ─────────────────────────────────────────────────────────────────────────────
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="verdict-engine",
+    actor_assertion_digest="0" * 128,
+)
+
+
+def _arm(db: AsyncSession, obj: Any) -> None:
+    """Register a target for the guard without flushing.
+
+    Use when two sealed entities are dirty and the first append's flush
+    would catch the second unarmed. SealWriter.append registers its own
+    target; this registers the co-dirty one.
+    """
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+
+
+async def _seal_verdict(db: AsyncSession, obj: Any, event_type: str, **extra: Any) -> None:
+    """Seal a verdict-plane transition. Caller owns the transaction."""
+    payload: Dict[str, Any] = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(db).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
 
 def _now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -271,6 +299,8 @@ async def open_dispute(
         order_id=order_id,
     )
     db.add(dispute)
+    await _seal_verdict(db, dispute, "DISPUTE_OPENED",
+                        claimant=claimant, respondent=respondent, category=category)
     await db.flush()
     await _event(db, dispute, "OPENED", f"Dispute opened: {claimant} vs {respondent} — {category}", claimant)
     logger.info("VERDICT dispute opened: %s (%s vs %s)", dispute.dispute_id, claimant, respondent)
@@ -347,6 +377,7 @@ async def update_dispute(
 async def assign_arbiter(db: AsyncSession, dispute: DisputeCase, arbiter: str) -> DisputeCase:
     dispute.arbiter = arbiter
     dispute.updated_at = _now()
+    await _seal_verdict(db, dispute, "DISPUTE_ARBITER_ASSIGNED", arbiter=arbiter)
     await _event(db, dispute, "ASSIGNED", f"Arbiter assigned: {arbiter}", arbiter)
     await db.flush()
     return dispute
@@ -381,6 +412,7 @@ async def close_dispute(
     dispute.status = "CLOSED"
     dispute.closed_at = _now()
     dispute.updated_at = _now()
+    await _seal_verdict(db, dispute, "DISPUTE_CLOSED", reason=reason[:200])
     await _event(db, dispute, "CLOSED", reason or "Dispute closed", actor)
     await db.flush()
     return dispute
@@ -429,6 +461,10 @@ async def submit_evidence(
     if dispute.status == "OPEN":
         dispute.status = "EVIDENCE"
     dispute.updated_at = _now()
+    _arm(db, packet)
+    await _seal_verdict(db, dispute, "DISPUTE_EVIDENCE_ADDED")
+    await _seal_verdict(db, packet, "EVIDENCE_SUBMITTED",
+                        evidence_id=packet.evidence_id, side=side, kind=kind, weight=weight)
     await db.flush()
     await _event(
         db, dispute, "EVIDENCE",
@@ -485,6 +521,9 @@ async def retract_evidence(
         raise ValueError(f"Cannot retract evidence on a {dispute.status} dispute")
     packet.retracted = True
     dispute.updated_at = _now()
+    _arm(db, packet)
+    await _seal_verdict(db, dispute, "DISPUTE_EVIDENCE_RETRACTED")
+    await _seal_verdict(db, packet, "EVIDENCE_RETRACTED", evidence_id=packet.evidence_id)
     await db.flush()
     await _event(db, dispute, "RETRACT", f"Evidence {packet.evidence_id} retracted", actor)
     return packet
@@ -582,6 +621,10 @@ async def rule_dispute(
     dispute.ruling = ruling
     dispute.confidence = confidence
     dispute.updated_at = ruled_at
+    _arm(db, verdict)
+    await _seal_verdict(db, dispute, "DISPUTE_RULED")
+    await _seal_verdict(db, verdict, "VERDICT_RECORDED",
+                        verdict_id=verdict.verdict_id, ruling=ruling, confidence=confidence)
     await db.flush()
     await _event(
         db, dispute, "RULED",
@@ -639,6 +682,7 @@ async def open_appeal(
         raise ValueError("Only RULED disputes can be appealed")
     dispute.status = "APPEALED"
     dispute.updated_at = _now()
+    await _seal_verdict(db, dispute, "DISPUTE_APPEALED", grounds=grounds[:200])
     await db.flush()
     await _event(db, dispute, "APPEALED", f"Appeal opened: {grounds[:400]}", actor)
     return dispute
@@ -665,6 +709,8 @@ async def rule_appeal(
     original = await latest_verdict_for_dispute(db, dispute.dispute_id, exclude_appeals=True)
     verdict = await rule_dispute(db, dispute, note=note, appeal_of=original.verdict_id if original else None)
     dispute.status = "RULED"
+    await _seal_verdict(db, dispute, "DISPUTE_APPEAL_RULED",
+                        verdict_id=verdict.verdict_id)
     await db.flush()
     return verdict
 
