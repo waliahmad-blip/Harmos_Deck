@@ -80,9 +80,12 @@ class SealWriter:
 
     async def _resolve_signer(self, realm_id: str):
         from harmos.services.bazar_deals import ChainWriter
+        from harmos.lib.bazar_event_seal import BazarEventSealError
+        from harmos.lib.revocation import RevocationError
+        from harmos.lib.revocation_store import RevocationStoreError
         try:
             return await ChainWriter._resolve_signer(self.session, realm_id)
-        except Exception as exc:  # noqa: BLE001 — one taxonomy for the caller
+        except (BazarEventSealError, RevocationStoreError, RevocationError) as exc:
             raise SignerUnavailableError(str(exc)) from exc
 
     async def _check_refs(self, refs: Sequence[CausalRef]) -> None:
@@ -110,12 +113,15 @@ class SealWriter:
         old_state: Mapping[str, Any] | None = None,
         occurred_at: float | None = None,
         causal_refs: Sequence[CausalRef] = (),
+        genesis_mode: str = "NATIVE",
     ) -> SealEventModel:
         if not isinstance(entity, SealedEntityMixin):
             raise SealPayloadError(
                 f"{type(entity).__name__} does not inherit SealedEntityMixin")
         if entity.__seal_plane__ not in PLANES:
             raise SealPayloadError(f"plane {entity.__seal_plane__!r} unknown")
+        if genesis_mode not in ("NATIVE", "LEGACY_SNAPSHOT"):
+            raise SealPayloadError(f"unknown genesis_mode {genesis_mode!r}")
 
         object_id = str(entity.seal_object_id())
         object_type = entity.__seal_object_type__
@@ -141,15 +147,21 @@ class SealWriter:
 
         stamp = _now_iso()
         if stream is None:
+            if genesis_mode == "LEGACY_SNAPSHOT" and event_type != "LEGACY_SNAPSHOT":
+                raise SealPayloadError(
+                    "LEGACY_SNAPSHOT genesis requires event_type='LEGACY_SNAPSHOT'")
             stream = SealStreamModel(
                 stream_id=uuid.uuid4().hex.upper(), plane=entity.__seal_plane__,
                 object_type=object_type, object_id=object_id,
-                realm_id=realm_id, genesis_mode="NATIVE",
+                realm_id=realm_id, genesis_mode=genesis_mode,
                 chain_head=GENESIS_PREV, chain_length=0,
                 created_at=stamp, updated_at=stamp)
             self.session.add(stream)
             sequence, prev, length = 0, GENESIS_PREV, 1
         else:
+            if event_type == "LEGACY_SNAPSHOT":
+                raise SealPayloadError(
+                    "LEGACY_SNAPSHOT is only valid at event_sequence 0")
             sequence = stream.chain_length
             prev = stream.chain_head if sequence else GENESIS_PREV
             length = sequence + 1
