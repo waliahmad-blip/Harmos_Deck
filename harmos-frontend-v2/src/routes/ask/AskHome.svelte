@@ -22,6 +22,17 @@
   import AnswerCard from "./AnswerCard.svelte";
   import EvidenceDrawer from "./EvidenceDrawer.svelte";
   import VerdictStrip from "./VerdictStrip.svelte";
+  import AskWatchtower from "./AskWatchtower.svelte";
+
+  let watchtowerOpen = $state(false);
+
+  $effect(() => {
+    if (typeof document === "undefined") return;
+    if (!watchtowerOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  });
 
   const DIAL_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
@@ -216,7 +227,7 @@
         <i class="door-dot"></i>{doorLabel}
       </span>
       <button class="mast-legend mono" onclick={openLegend} type="button">VERDICT DOCTRINE</button>
-      <button class="mast-legend mono" class:alerting={standingAlerts > 0} onclick={() => go("/watchtower")} type="button">WATCHTOWER{#if standingAlerts > 0}<span class="mast-badge">{standingAlerts}</span>{/if}</button>
+      <button class="mast-legend mono" class:alerting={standingAlerts > 0} onclick={() => (watchtowerOpen = true)} type="button" aria-haspopup="dialog" aria-expanded={watchtowerOpen}>WATCHTOWER{#if standingAlerts > 0}<span class="mast-badge">{standingAlerts}</span>{/if}</button>
     </div>
   </header>
 
@@ -661,6 +672,16 @@
     return OFFLINE_LEGEND;
   }
 </script>
+
+{#if watchtowerOpen}
+  <div class="wtw-overlay" role="dialog" aria-modal="true" aria-label="The Watchtower">
+    <button class="wtw-scrim" type="button" aria-label="Close the watchtower"
+            onclick={() => (watchtowerOpen = false)}></button>
+    <div class="wtw-panel">
+      <AskWatchtower onClose={() => (watchtowerOpen = false)} />
+    </div>
+  </div>
+{/if}
 
 <style>
   .ask-page {
@@ -1193,5 +1214,29 @@
   @media (prefers-reduced-motion: reduce) {
     .ak-grid-floor, .ak-drift i, .aperture-stage.scanning .iris-lens { animation: none; }
     .iris-blades-outer, .iris-blades-inner, .iris-lens { transition: none; }
+  }
+
+  .wtw-overlay { position: fixed; inset: 0; z-index: 9000; display: flex; justify-content: center; }
+  .wtw-scrim { position: absolute; inset: 0; border: none; padding: 0; cursor: pointer;
+    background: radial-gradient(80% 60% at 50% 0%, rgba(4,10,20,.72), rgba(2,6,14,.9));
+    backdrop-filter: blur(7px); animation: wtw-fade .22s ease; }
+  .wtw-scrim:focus-visible { outline: 2px solid #00e5ff; outline-offset: -4px; }
+  @keyframes wtw-fade { from { opacity: 0; } to { opacity: 1; } }
+  .wtw-panel { position: relative; width: min(1180px, 100%); height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    background: linear-gradient(180deg, rgba(6,12,22,.97), rgba(4,9,18,.99));
+    border-left: 1px solid rgba(103,232,249,.16); border-right: 1px solid rgba(103,232,249,.16);
+    box-shadow: 0 0 80px rgba(0,229,255,.1); animation: wtw-rise .3s cubic-bezier(.2,.7,.3,1); }
+  @keyframes wtw-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .wtw-panel::-webkit-scrollbar { width: 10px; }
+  .wtw-panel::-webkit-scrollbar-track { background: rgba(8,14,24,.7); }
+  .wtw-panel::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #0ea5b7, #00e5ff); border-radius: 999px;
+    border: 2px solid rgba(8,14,24,.7); }
+  .wtw-panel::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #67e8f9, #93c5fd); }
+  .wtw-panel { scrollbar-width: thin; scrollbar-color: #00e5ff rgba(8,14,24,.7); }
+  @media (max-width: 860px) {
+    .wtw-panel { border-left: none; border-right: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wtw-scrim, .wtw-panel { animation-duration: .001ms; }
   }
 </style>

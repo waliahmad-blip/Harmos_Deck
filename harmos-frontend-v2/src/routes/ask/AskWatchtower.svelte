@@ -17,6 +17,8 @@
     APPEAL_STATUS_FACES, WATCH_STATUS_FACES,
   } from "../../lib/ask.svelte";
 
+  let { onClose }: { onClose?: () => void } = $props();
+
   type Tab = "watches" | "appeals";
   type Face = { label: string; token: string };
 
@@ -201,7 +203,11 @@
     if (e.key === "Escape") {
       if (confirming) { confirming = null; return; }
       if (keyOpen) { keyOpen = false; return; }
-      openWatch = null; openAppeal = null;
+      if (openWatch !== null || openAppeal !== null) {
+        openWatch = null; openAppeal = null;
+        return;
+      }
+      if (onClose) onClose();
       return;
     }
     if (e.key === "/" && document.activeElement !== searchEl) {
@@ -255,6 +261,11 @@
         <span class="wt-spin" class:go={busy} aria-hidden="true">⟳</span>
         {busy ? "LOADING" : "REFRESH"}
       </button>
+      {#if onClose}
+        <button class="wt-close mono" type="button" onclick={onClose} aria-label="Close the watchtower">
+          <span aria-hidden="true">✕</span>
+        </button>
+      {/if}
     </div>
   </header>
 
@@ -564,6 +575,11 @@
   .wt-refresh:hover:not(:disabled) { border-color: #00e5ff; color: #67e8f9; transform: translateY(-1px); }
   .wt-refresh:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
   .wt-refresh:disabled { opacity: .5; cursor: progress; }
+  .wt-close { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; cursor: pointer;
+    background: rgba(8,14,24,.6); border: 1px solid var(--line-strong); color: var(--ink-faint); font-size: 12px;
+    transition: border-color .18s ease, color .18s ease, transform .14s ease, background .18s ease; }
+  .wt-close:hover { border-color: #f87171; color: #f87171; background: rgba(248,113,113,.1); transform: rotate(90deg); }
+  .wt-close:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
   .wt-spin { display: inline-block; font-size: 11px; }
   .wt-spin.go { animation: wt-rot .9s linear infinite; }
   @keyframes wt-rot { to { transform: rotate(360deg); } }
