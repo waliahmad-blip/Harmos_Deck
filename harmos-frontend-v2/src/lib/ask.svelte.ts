@@ -56,6 +56,7 @@ import type {
   VerifyLevel,
 } from "./ask.api";
 import { getBazarSession } from "./bazarSession";
+import { api } from "./api";
 
 // ─────────────────────────────────────────────────────────────────────
 // SECTION 1 · SESSION BRIDGE
@@ -137,12 +138,15 @@ export function setMachineKey(key: string | null): void {
 function pushCredentials(): void {
   askApi.setHeraldToken(askSession.bridged?.token ?? null);
   askApi.setMachineKey(askSession.machineKey);
+  // Precedence is machine, then herald, then the deck bearer. The deck
+  // token is read, never persisted, and is labelled as its own door.
+  askApi.setDeckToken(api.getToken());
 }
 
 pushCredentials();
 
 /** Which door is the next request walking through? */
-export function activeDoor(): "machine" | "herald" | "anonymous" {
+export function activeDoor(): "machine" | "herald" | "deck" | "anonymous" {
   return askApi.activeDoor();
 }
 

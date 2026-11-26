@@ -146,7 +146,8 @@
   const loadError = $derived(tab === "watches" ? watches.error : appeals.error);
   const door = $derived(activeDoor());
   const doorLabel = $derived(
-    door === "machine" ? "MACHINE KEY" : door === "herald" ? "HERALD SESSION" : "NO CREDENTIAL");
+    door === "machine" ? "MACHINE KEY" : door === "herald" ? "HERALD SESSION"
+    : door === "deck" ? "DECK SESSION" : "NO CREDENTIAL");
   const shownCount = $derived(tab === "watches" ? watchRows.length : appealRows.length);
   const totalCount = $derived(tab === "watches" ? watchCount : appealCount);
 

@@ -201,6 +201,7 @@
   const doorLabel = $derived(
     door === "machine" ? "API KEY"
     : door === "herald" ? "HERALD"
+    : door === "deck" ? "DECK"
     : "ANONYMOUS"
   );
 </script>

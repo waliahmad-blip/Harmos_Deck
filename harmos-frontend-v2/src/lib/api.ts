@@ -193,6 +193,12 @@ class HarmosApiClient {
     this.token = null;
   }
 
+  /** Read-only accessor so sibling clients can reuse the deck bearer
+   *  without a second login. The token is never copied into storage. */
+  getToken(): string | null {
+    return this.token;
+  }
+
   /** Read-only token probe — additive; lets pollers skip auth-required
    *  endpoints when the operator hasn't logged in (silences 401 noise). */
   hasToken(): boolean {

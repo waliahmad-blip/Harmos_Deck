@@ -484,6 +484,7 @@ export interface AskClientOptions {
 export class AskApiClient {
   private baseUrl: string;
   private heraldToken: string | null;
+  private deckToken: string | null = null;
   private machineKey: string | null;
 
   constructor(options: AskClientOptions = {}) {
@@ -502,17 +503,25 @@ export class AskApiClient {
     this.machineKey = key;
   }
 
+  /** The deck bearer, reused only when no Ask door is present. Same
+   *  HTTPBearer scheme the ask plane declares; labelled as its own door
+   *  so the operator always sees which identity is asking. */
+  setDeckToken(token: string | null): void {
+    this.deckToken = token;
+  }
+
   /** Read-only probe — screens skip authed sweeps when no door exists,
    *  exactly like the deck's hasToken() rule (silences 401 noise). */
   hasCredential(): boolean {
-    return Boolean(this.machineKey || this.heraldToken);
+    return Boolean(this.machineKey || this.heraldToken || this.deckToken);
   }
 
   /** Which door will the next request walk through? The screens show
    *  this as a tiny chip so the user always knows their footing. */
-  activeDoor(): "machine" | "herald" | "anonymous" {
+  activeDoor(): "machine" | "herald" | "deck" | "anonymous" {
     if (this.machineKey) return "machine";
     if (this.heraldToken) return "herald";
+    if (this.deckToken) return "deck";
     return "anonymous";
   }
 
@@ -523,6 +532,7 @@ export class AskApiClient {
     // Bearer is the correct shape; it routes itself.
     if (this.machineKey) return `Bearer ${this.machineKey}`;
     if (this.heraldToken) return `Bearer ${this.heraldToken}`;
+    if (this.deckToken) return `Bearer ${this.deckToken}`;
     return null;
   }
 
