@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.lib.merkle import POSITION_LEFT, leaf_hash_hex, node_hash_hex
 from harmos.deps import get_current_tenant, get_db
 from harmos.models.core import (
@@ -64,6 +65,24 @@ from harmos.services.conclave_service import (
 from harmos.services.fee_engine import fee_engine
 
 logger = logging.getLogger("harmos.api.v1.conclave")
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="conclave-engine",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_conclave(db, obj, event_type: str, **extra) -> None:
+    """Seal a conclave transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(db).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
+
 router = APIRouter()
 
 _in_memory_receipts: Dict[str, Dict[str, Any]] = {}
@@ -786,6 +805,9 @@ async def resolve_escrow(
             action_row.resolved_at = now_ts
             action_row.resolved_by = body.resolved_by
             action_row.resolution_notes = body.notes
+            await _seal_conclave(db, action_row, "ESCROW_ACTION_RESOLVED",
+                                 escrow_id=action_row.escrow_id,
+                                 status=new_status, resolved_by=body.resolved_by)
             await db.commit()
             db_updated = True
     except Exception as exc:
@@ -858,6 +880,10 @@ async def delegate_escrow(
         if action_row:
             action_row.status = "DELEGATED"
             action_row.resolution_notes = f"[DELEGATED to {body.delegated_to}] {body.reason}"
+            await _seal_conclave(db, action_row, "ESCROW_ACTION_DELEGATED",
+                                 escrow_id=action_row.escrow_id,
+                                 delegated_to=body.delegated_to,
+                                 delegated_by=body.delegator)
             await db.commit()
             found = True
     except Exception as exc:
@@ -937,11 +963,15 @@ async def cosign_escrow(
         raise HTTPException(status_code=409,
                             detail="this signer has already cosigned this escrow action")
 
-    db.add(EscrowCosignature(
+    cosig = EscrowCosignature(
         escrow_id=escrow_id, signer_id=body.cosigner_identity,
         role=body.cosigner_role, signature_hex=body.signature_token,
-        reason=body.reason, created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())))
+        reason=body.reason, created_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+    db.add(cosig)
     await db.flush()
+    await _seal_conclave(db, cosig, "ESCROW_COSIGNATURE_ADDED",
+                         escrow_id=escrow_id, signer_id=body.cosigner_identity,
+                         role=body.cosigner_role)
     _record_escrow_audit(
         escrow_id=escrow_id, action="COSIGN", actor=body.cosigner_identity,
         new_status=row.status, notes=body.reason or "ML-DSA-87 co-signature verified")

@@ -14,6 +14,7 @@ from __future__ import annotations
 from sqlalchemy import JSON, Boolean, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from harmos.lib.seal.mixin import SealedEntityMixin
 from harmos.database import Base
 
 
@@ -40,10 +41,16 @@ class ExecutionReceiptModel(Base):
     full_receipt_json: Mapped[str] = mapped_column(Text)
 
 
-class EscrowAction(Base):
+class EscrowAction(Base, SealedEntityMixin):
     """Human-in-the-loop escrow holds for PAUSED verdicts pending cryptographic sign-off."""
 
+    __seal_plane__ = "conclave"
+    __seal_object_type__ = "ESCROW_ACTION"
     __tablename__ = "escrow_actions"
+
+    def seal_realm_id(self) -> str:
+        """No tenant/realm column; the plane is the realm."""
+        return "conclave"
 
     escrow_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     receipt_id: Mapped[str] = mapped_column(String(128), index=True)
@@ -54,12 +61,20 @@ class EscrowAction(Base):
     confidence_score: Mapped[float] = mapped_column(Float)
     reasoning: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(32), index=True)
+    resolved_at: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    resolved_by: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    resolution_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
-class EscrowCosignature(Base):
+class EscrowCosignature(Base, SealedEntityMixin):
     """Persistent ML-DSA-87 cosignature on a human-in-the-loop escrow action."""
 
+    __seal_plane__ = "conclave"
+    __seal_object_type__ = "ESCROW_COSIGNATURE"
     __tablename__ = "escrow_cosignatures"
+
+    def seal_realm_id(self) -> str:
+        return "conclave"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     escrow_id: Mapped[str] = mapped_column(String(128), index=True, nullable=False)
