@@ -254,7 +254,18 @@
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
   <DeckDock />
-  {:else if !gate.unlocked && gate.phase === "story"}
+{:else if page === "watchtower"}
+  <!-- LANE 2 — standing Ask ledgers: the consumer's own watches and appeals,
+       rendered outside the operator deck exactly like ask and verify. -->
+  {#await screen("watchtower")}
+    <div class="route-loading mono" aria-busy="true">Loading…</div>
+  {:then mod}
+    <mod.default />
+  {:catch err}
+    <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
+  {/await}
+  <DeckDock />
+    {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
   </div>
@@ -296,7 +307,7 @@
        widget refuses to fake answers when the local model is down.
        Lane 2 pages are the consumer agent themselves — the deck dock
        does not follow the user there. -->
-  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" }
+  {#if page !== "ask" && page !== "verify" && page !== "forge" && page !== "waitlist" && page !== "watchtower" }
     <div style="position: fixed; bottom: 7rem; right: 1.5rem; z-index: 9998;">
       <AudioToggle />
     </div>
@@ -308,7 +319,7 @@
 <FeedHealth />
 
 <svelte:head>
-  <title>{page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Operator Access" : "Harmos Q-Deck"}</title>
+  <title>{page === "watchtower" ? "Harmos Ask | The Watchtower" : page === "forge" ? "Harmos | Proof Forge" : page === "verify" ? "Harmos | Verify a Receipt" : page === "ask" ? "Harmos Ask | Trust Decision Layer" : page === "waitlist" ? "Harmos | Early Access" : page === "profile" ? "Harmos | Operator Access" : "Harmos Q-Deck"}</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />

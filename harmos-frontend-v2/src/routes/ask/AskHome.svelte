@@ -17,6 +17,7 @@
     openHistory, openLegend, overlays, PHASE_FACES,
     pipeline, rateLabel, resetCardActions, resetPipeline, setLevel,
     setPrivacy, submitDraft, trustStrip, VERDICT_FACES,
+    appeals, loadAppeals, loadWatches, watches,
   } from "../../lib/ask.svelte";
   import AnswerCard from "./AnswerCard.svelte";
   import EvidenceDrawer from "./EvidenceDrawer.svelte";
@@ -24,9 +25,17 @@
 
   const DIAL_TICKS = Array.from({ length: 36 }, (_, i) => i * 10);
 
+  // Standing obligations worth surfacing: an answer that changed, or a ruling
+  // still owed. The badge counts them so they are findable without opening this.
+  const standingAlerts = $derived(
+    watches.rows.filter((w) => w.status === "triggered").length +
+    appeals.rows.filter((a) => a.status === "open").length);
+
   // ── boot ──────────────────────────────────────────────────────────
   onMount(() => {
     askBoot();
+    void loadWatches();
+    void loadAppeals();
     startPromptRotation();
     return () => { stopPromptRotation(); };
   });
@@ -207,7 +216,7 @@
         <i class="door-dot"></i>{doorLabel}
       </span>
       <button class="mast-legend mono" onclick={openLegend} type="button">VERDICT DOCTRINE</button>
-      <button class="mast-legend mono" onclick={() => go("/watchtower")} type="button">WATCHTOWER</button>
+      <button class="mast-legend mono" class:alerting={standingAlerts > 0} onclick={() => go("/watchtower")} type="button">WATCHTOWER{#if standingAlerts > 0}<span class="mast-badge">{standingAlerts}</span>{/if}</button>
     </div>
   </header>
 
@@ -705,6 +714,12 @@
   .mast-legend:hover { transform: translateY(-1px); background: rgba(0,229,255,0.08); }
   .mast-legend:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
   .mast-legend:active { transform: translateY(0); }
+  .mast-legend { display: inline-flex; align-items: center; gap: 6px; }
+  .mast-legend.alerting { border-color: #fbbf24; color: #fbbf24; }
+  .mast-badge { font-size: 7px; line-height: 1; padding: 2px 5px; border-radius: 999px;
+    background: #fbbf24; color: #0b1220; font-weight: 700; animation: mast-pulse 2s ease-in-out infinite; }
+  @keyframes mast-pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+  @media (prefers-reduced-motion: reduce) { .mast-badge { animation: none; } }
   @media (max-width: 720px) {
     .ak-top-right { flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
     .mast-legend { font-size: 7px; letter-spacing: 0.12em; }
