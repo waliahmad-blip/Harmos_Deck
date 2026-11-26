@@ -215,3 +215,165 @@ class SealWriter:
         self.session.info.setdefault(TARGETS_KEY, set()).add(
             (object_type, object_id))
         return event
+
+    async def append_batch(
+        self,
+        *,
+        items: Sequence[dict],
+        batch_id: str,
+        epoch_day: int,
+        actor: ActorContext,
+    ) -> dict:
+        """Append a batch of events, then seal the batch root.
+
+        items: each is {entity, event_type, payload, old_state?, occurred_at?, causal_refs?}
+        batch_id: caller-assigned identity
+        epoch_day: integer day number
+
+        Returns {batch_root, event_count, batch_event_id, events}.
+
+        The batch root binds batch_id (length-prefixed), epoch_day
+        (8-byte big-endian), and the MerkleTree root over the individual
+        leaf hashes. It goes into the signed payload of a BATCH_SEALED
+        event on a dedicated per-(plane, object_type, epoch_day) stream.
+        """
+        import hashlib as _hashlib
+        from harmos.lib.merkle import MerkleTree, _batch_root as _compute_batch_root
+        from harmos.lib.seal.models import SealBatchModel
+        from harmos.lib.seal.envelope import sign_seal_event
+
+        if not items:
+            raise SealPayloadError("append_batch requires at least one item")
+
+        first_entity = items[0].get("entity")
+        if first_entity is None:
+            raise SealPayloadError("each item needs an 'entity'")
+        if not isinstance(first_entity, SealedEntityMixin):
+            raise SealPayloadError("entity must inherit SealedEntityMixin")
+        plane = first_entity.__seal_plane__
+        object_type = first_entity.__seal_object_type__
+        for item in items:
+            e = item.get("entity")
+            if e is None or e.__seal_plane__ != plane or e.__seal_object_type__ != object_type:
+                raise SealPayloadError(
+                    "all items in a batch must share plane and object_type")
+
+        leaves = []
+        events = []
+        for item in items:
+            ev = await self.append(
+                item["entity"],
+                event_type=item["event_type"],
+                actor=actor,
+                payload=item.get("payload", {}),
+                old_state=item.get("old_state"),
+                occurred_at=item.get("occurred_at"),
+                causal_refs=item.get("causal_refs", ()),
+            )
+            ev.batch_id = batch_id
+            leaves.append(bytes.fromhex(ev.leaf_hash))
+            events.append(ev)
+        await self.session.flush()
+
+        # Build MerkleTree — handle bytes or hex leaves; normalize root to bytes
+        try:
+            tree = MerkleTree(leaves)
+        except (TypeError, ValueError):
+            tree = MerkleTree([l.hex() for l in leaves])
+        tree_root = tree.root
+        if isinstance(tree_root, str):
+            tree_root = bytes.fromhex(tree_root)
+
+        batch_root_bytes = _compute_batch_root(batch_id, epoch_day, tree_root)
+        batch_root_hex = batch_root_bytes.hex()
+
+        # Batch stream (deterministic id per plane+type+day)
+        batch_stream_id = _hashlib.sha512(
+            f"batch|{plane}|{object_type}|{epoch_day}".encode()
+        ).hexdigest()[:32].upper()
+
+        batch_stream = (await self.session.execute(
+            select(SealStreamModel).where(
+                SealStreamModel.stream_id == batch_stream_id)
+        )).scalars().first()
+
+        stamp = _now_iso()
+        if batch_stream is None:
+            batch_stream = SealStreamModel(
+                stream_id=batch_stream_id, plane=plane,
+                object_type=f"{object_type}:BATCH", object_id=str(epoch_day),
+                realm_id="", genesis_mode="NATIVE",
+                chain_head=GENESIS_PREV, chain_length=0,
+                created_at=stamp, updated_at=stamp)
+            self.session.add(batch_stream)
+            await self.session.flush()
+
+        realm_id = str(first_entity.seal_realm_id())
+        signer_row, signer = await self._resolve_signer(realm_id)
+
+        sequence = batch_stream.chain_length
+        prev = batch_stream.chain_head if sequence else GENESIS_PREV
+        length = sequence + 1
+
+        batch_payload = {
+            "batch_id": batch_id,
+            "batch_root": batch_root_hex,
+            "epoch_day": epoch_day,
+            "event_count": len(events),
+        }
+
+        body = build_envelope(
+            plane=plane, object_type=f"{object_type}:BATCH",
+            object_id=str(epoch_day), realm_id=realm_id,
+            event_sequence=sequence, chain_length=length,
+            event_type="BATCH_SEALED", actor_type=actor.actor_type,
+            actor_id=actor.actor_id,
+            actor_assertion_digest=actor.actor_assertion_digest,
+            occurred_at=_now_ts(), payload=batch_payload,
+            prev_leaf_hash=prev, old_state=None, new_state=None,
+            key_id=signer_row.key_id, key_class=signer_row.key_class,
+        )
+        signature_hex = sign_seal_event(signer, body)
+        leaf = leaf_hash(body, body["occurred_at"])
+
+        batch_event = SealEventModel(
+            event_id=uuid.uuid4().hex.upper(),
+            stream_id=batch_stream.stream_id,
+            envelope_version=body["envelope_version"],
+            algorithm_id=body["algorithm_id"],
+            digest_algorithm=body["digest_algorithm"],
+            key_class=body["key_class"], key_id=body["key_id"],
+            plane=body["plane"], object_type=body["object_type"],
+            object_id=body["deal_id"], realm_id=body["realm_id"],
+            event_sequence=sequence, chain_length=length,
+            event_type="BATCH_SEALED",
+            actor_type=body["actor_type"], actor_id=body["actor_id"],
+            actor_assertion_digest=body["actor_assertion_digest"],
+            occurred_at=body["occurred_at"], recorded_at=body["recorded_at"],
+            payload_digest=body["payload_digest"],
+            state_schema_version=body["state_schema_version"],
+            old_state_hash=body["old_state_hash"],
+            new_state_hash=body["new_state_hash"],
+            causal_refs_json="[]",
+            prev_leaf_hash=prev, leaf_hash=leaf,
+            signature_hex=signature_hex, batch_id=batch_id,
+        )
+        self.session.add(batch_event)
+        batch_stream.chain_head = leaf
+        batch_stream.chain_length = length
+        batch_stream.updated_at = stamp
+
+        self.session.add(SealBatchModel(
+            batch_id=batch_id, plane=plane, object_type=object_type,
+            epoch_day=epoch_day, batch_root=batch_root_hex,
+            event_count=len(events), stream_id=batch_stream.stream_id,
+            sealed_at=stamp,
+        ))
+        await self.session.flush()
+
+        return {
+            "batch_root": batch_root_hex,
+            "event_count": len(events),
+            "batch_event_id": batch_event.event_id,
+            "events": events,
+        }

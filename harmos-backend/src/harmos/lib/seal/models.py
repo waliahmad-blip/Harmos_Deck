@@ -93,6 +93,7 @@ class SealEventModel(Base):
     prev_leaf_hash: Mapped[str] = mapped_column(String(_HEX_LEN))
     leaf_hash: Mapped[str] = mapped_column(String(_HEX_LEN), unique=True)
     signature_hex: Mapped[str] = mapped_column(String(_SIG_LEN))
+    batch_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
 
     __table_args__ = (
         UniqueConstraint("stream_id", "event_sequence",
@@ -126,3 +127,29 @@ class PlaneCutoverModel(Base):
     seal_event_id: Mapped[Optional[str]] = mapped_column(
         String(64), nullable=True)
     sealed_enabled: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class SealBatchModel(Base):
+    """S7: one row per batch. The BATCH_SEALED event on the batch stream
+    carries batch_root in its signed payload; this table is the index.
+
+    The stream_id here is the *batch stream* — one per (plane, object_type,
+    epoch_day) — not the individual event streams. Individual events carry
+    batch_id for lookup; this row carries the aggregated root for verify.
+    """
+
+    __tablename__ = "seal_batches"
+
+    batch_id: Mapped[str] = mapped_column(String(128), primary_key=True)
+    plane: Mapped[str] = mapped_column(String(32), nullable=False)
+    object_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    epoch_day: Mapped[int] = mapped_column(Integer, nullable=False)
+    batch_root: Mapped[str] = mapped_column(String(128), nullable=False)
+    event_count: Mapped[int] = mapped_column(Integer, nullable=False)
+    stream_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    sealed_at: Mapped[str] = mapped_column(String(40), nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint("plane", "object_type", "epoch_day", "batch_id",
+                         name="uq_seal_batches_identity"),
+    )
