@@ -189,7 +189,7 @@
         is shown here until the gateway confirms who is asking.
       </p>
       <button class="wt-gate-btn mono" type="button" onclick={() => go("/auth")}>SIGN IN</button>
-      <button class="wt-gate-recheck mono" type="button" onclick={() => void refresh()}>I ALREADY SIGNED IN — RECHECK</button>
+      <button class="wt-gate-recheck mono" type="button" onclick={() => void refresh()}>I ALREADY SIGNED IN: RECHECK</button>
     </div>
   {:else}
     <div class="wt-stats">
