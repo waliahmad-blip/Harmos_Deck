@@ -20,6 +20,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
+from harmos.lib.seal.exceptions import SignerUnavailableError
 from harmos.config import settings
 from harmos.database import Base, get_async_engine, get_sync_engine
 from harmos.api.v1.router import api_router
@@ -103,6 +104,25 @@ app.add_middleware(
 )
 
 # ── Telemetry Middleware ─────────────────────────────────
+
+
+@app.exception_handler(SignerUnavailableError)
+async def signer_unavailable_handler(request, exc):
+    """Seal signer down — 503, retryable. Fail-closed doctrine.
+
+    SealPayloadError and UnsealedMutationError stay 500 (programmer
+    errors, not retryable). Only SignerUnavailableError maps here.
+    """
+    retry_after = 30
+    return JSONResponse(
+        status_code=503,
+        content={
+            "detail": "seal signer unavailable — retry",
+            "error": "signer_unavailable",
+            "retry_after_s": retry_after,
+        },
+        headers={"Retry-After": str(retry_after)},
+    )
 @app.middleware("http")
 async def telemetry_middleware(request: Request, call_next):
     trace_id = request.headers.get("X-Trace-ID", f"trc_{uuid.uuid4().hex[:12]}")
