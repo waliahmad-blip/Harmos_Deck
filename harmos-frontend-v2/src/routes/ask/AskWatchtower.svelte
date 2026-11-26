@@ -214,7 +214,20 @@
     mounted = true;
     void refresh();
     const id = setInterval(() => { tick += 1; }, 30000);
-    return () => clearInterval(id);
+    // A herald admitted at the Bazar, in this tab or another, opens this
+    // ledger without the operator having to press recheck.
+    const admitted = () => { void refresh(); };
+    const stored = (e: StorageEvent) => { if (e.key === "harmos.bazar.session") void refresh(); };
+    const focused = () => { if (!askApi.hasCredential()) void refresh(); };
+    window.addEventListener("harmos:herald-admitted", admitted);
+    window.addEventListener("storage", stored);
+    window.addEventListener("focus", focused);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("harmos:herald-admitted", admitted);
+      window.removeEventListener("storage", stored);
+      window.removeEventListener("focus", focused);
+    };
   });
 </script>
 

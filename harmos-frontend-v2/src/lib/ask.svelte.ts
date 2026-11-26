@@ -55,6 +55,7 @@ import type {
   PrivacyMode,
   VerifyLevel,
 } from "./ask.api";
+import { getBazarSession } from "./bazarSession";
 
 // ─────────────────────────────────────────────────────────────────────
 // SECTION 1 · SESSION BRIDGE
@@ -73,6 +74,18 @@ export interface BridgedSession {
 }
 
 function readBazarSession(): BridgedSession | null {
+  // The Bazar Join flow keeps its admitted herald in memory (bazarSession.ts);
+  // the persisted copy is written by bazar.svelte.ts. Read the live session
+  // first so a herald admitted in this tab is recognised without a reload,
+  // and without persisting a token that Join deliberately kept in memory.
+  const live = getBazarSession();
+  if (live && live.token && Date.now() < live.expiresAt) {
+    return {
+      token: live.token,
+      herald: (live.herald as unknown as Record<string, unknown>) ?? null,
+      expiresAt: Math.floor(live.expiresAt / 1000),
+    };
+  }
   if (typeof localStorage === "undefined") return null;
   try {
     const raw = localStorage.getItem(BAZAR_SESSION_KEY);
