@@ -21,6 +21,7 @@
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import { go } from "../lib/router.svelte";
+import ActionRefusal from "./ActionRefusal.svelte";
 
 
   function onCardKey(e: KeyboardEvent, route: string): void {
@@ -39,6 +40,7 @@
   const FALLBACK: Verdict[] = [];   // no invented rulings: a council decision is a record
 
   let rows = $state<Verdict[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let level = $state<"live" | "sim" | "mock">("mock");
   const shown = $derived(rows.length ? rows : FALLBACK);
 
@@ -51,7 +53,7 @@
 
   async function pull(): Promise<void> {
     try {
-      const raw = await gateway.synod.transcripts();
+      const raw = await gateway.synod.transcripts().catch((e) => { refusal = { label: "TRANSCRIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : Array.isArray((raw as Any)?.transcripts) ? (raw as Any).transcripts as Any[] : [];
       if (!Array.isArray(list) || list.length === 0) throw new Error("empty");
       rows = (list as Any[]).slice(-5).reverse().map((t, i) => ({
@@ -75,6 +77,7 @@
 </script>
 
 <div class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onCardKey(e, "/synod")} aria-label="Verdict feed: latest Synod rulings, open Synod" title="Open Synod">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
     <div class="titles">

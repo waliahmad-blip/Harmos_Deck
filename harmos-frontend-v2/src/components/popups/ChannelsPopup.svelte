@@ -18,11 +18,13 @@
   import PopupSection, { type PopupRow } from "./PopupSection.svelte";
   import { gateway } from "../../lib/api";
   import { link } from "../../lib/live.svelte";
+import ActionRefusal from "../ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
   let { onclose }: { onclose: () => void } = $props();
 
   let health = $state<PopupRow[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let clients = $state<PopupRow[]>([]);
   let chanStats = $state<PopupRow[]>([]);
   let topology = $state<PopupRow[]>([]);
@@ -63,7 +65,7 @@
 
   onMount(async () => {
     try {
-      const h = await gateway.channels.health() as Any;
+      const h = await gateway.channels.health().catch((e) => { refusal = { label: "HEALTH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       health = [
         { label: "WS HEALTH", value: String(h.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
         { label: "ALERTS", value: String(h.active_alerts ?? 0), tone: Number(h.active_alerts ?? 0) > 0 ? "alert" : "intel" },
@@ -74,7 +76,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.channels.clients();
+      const raw = await gateway.channels.clients().catch((e) => { refusal = { label: "CLIENTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.clients ?? []) as Any[];
       clients = (list as Any[]).slice(0, 5).map((c) => ({
         label: String(c.name ?? c.id ?? c.kind ?? "client").slice(0, 16).toUpperCase(),
@@ -86,7 +88,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.channels.stats();
+      const raw = await gateway.channels.stats().catch((e) => { refusal = { label: "STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const s = (Array.isArray(raw) ? raw[0] : raw) as Any;
       chanStats = [
         { label: "FEED EVENTS", value: `${s.events_per_min ?? s.epm ?? "—"} / MIN`, tone: "proof" },
@@ -98,7 +100,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.channels.topology() as Any;
+      const raw = await gateway.channels.topology().catch((e) => { refusal = { label: "TOPOLOGY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       topology = [
         { label: "HUB", value: String(raw.hub ?? "COCKPIT").toUpperCase(), tone: "proof" },
         { label: "SPOKES", value: String(raw.spokes ?? raw.modules ?? "10") + " MODULES", tone: "intel" },
@@ -109,7 +111,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.channels.activeAlerts();
+      const raw = await gateway.channels.activeAlerts().catch((e) => { refusal = { label: "ACTIVE ALERTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.alerts ?? []) as Any[];
       alerts = (list as Any[]).slice(0, 5).map((a) => ({
         label: String(a.title ?? a.kind ?? a.id ?? "ALERT").slice(0, 20).toUpperCase(),
@@ -130,6 +132,7 @@
   sources={["/v1/ws/health/overview", "/v1/ws/clients", "/v1/ws/stats/channels", "/v1/ws/topology/cockpit", "/v1/ws/alerts/active"]}
   {onclose}
 >
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <PopupSection title="HEALTH OVERVIEW" rows={showHealth} />
   <PopupSection title="CONNECTED CLIENTS" rows={showClients} />
   <PopupSection title="CHANNEL STATS" rows={showStats} />

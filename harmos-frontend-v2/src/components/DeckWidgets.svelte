@@ -27,6 +27,7 @@
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import { go } from "../lib/router.svelte";
+import ActionRefusal from "./ActionRefusal.svelte";
 
 
   function onWidgetKey(e: KeyboardEvent, route: string): void {
@@ -37,6 +38,7 @@
   interface Blip { angle: number; dist: number; tone: "intel" | "amber" | "alert"; label: string; }
 
   let blips = $state<Blip[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   // No invented posture. Until the gateway answers, these read unknown and
   // a failed pull resets them — a stale GREEN is a fabricated safety claim.
   let probes = $state("—");
@@ -56,7 +58,7 @@
   async function pullRadar(): Promise<void> {
     try {
       const [st, an] = await Promise.all([
-        gateway.sentinel.status() as Promise<Any>,
+        gateway.sentinel.status().catch((e) => { refusal = { label: "STATUS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Any>,
         gateway.sentinel.anomalies().catch(() => null) as Promise<Any | Any[] | null>,
       ]);
       const anomalies = Array.isArray(an) ? an : Array.isArray((an as Any)?.anomalies) ? (an as Any).anomalies as Any[] : [];
@@ -83,7 +85,7 @@
 
   async function pullOrbital(): Promise<void> {
     try {
-      const tel = await gateway.synod.telemetry() as Any;
+      const tel = await gateway.synod.telemetry().catch((e) => { refusal = { label: "TELEMETRY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       vetoReady = tel.veto_armed === true || tel.veto === true;
       quorum = tel.quorum === undefined ? "—" : String(tel.quorum).toUpperCase();
       const ts = Number(tel.last_verdict_at ?? tel.last_verdict ?? 0);
@@ -101,7 +103,7 @@
 
   async function pullReceipts(): Promise<void> {
     try {
-      const raw = await gateway.conclave.receipts(8);
+      const raw = await gateway.conclave.receipts(8).catch((e) => { refusal = { label: "RECEIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.receipts ?? []) as Any[];
       if (!list.length) throw new Error("empty");
       receipts = list.slice(0, 8).map((r: Any, i: number) => {
@@ -141,6 +143,7 @@
 </script>
 
 <section data-tour="widgets" class="widgets" aria-label="Deck widgets — live">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <div class="w-head mono">
     <span class="wh-label">DECK WIDGETS</span>
     <span class="wh-count">3 LIVE SURFACES</span>

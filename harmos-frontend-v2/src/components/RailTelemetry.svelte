@@ -25,6 +25,7 @@
   import { gateway } from "../lib/api";
   import { link, scalar, setProvenance } from "../lib/live.svelte";
   import type { Stat } from "../lib/mock";
+import ActionRefusal from "./ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
 
@@ -60,6 +61,7 @@
   };
 
   let stats = $state<Stat[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let level = $state<"live" | "sim" | "mock">("mock");
 
   const shown = $derived(stats.length ? stats : FALLBACK[side]);
@@ -69,9 +71,9 @@
     try {
       if (side === "left") {
         const [st, q, en] = await Promise.all([
-          gateway.sentinel.status() as Promise<Record<string, Any>>,
-          gateway.sentinel.quarantine() as Promise<Record<string, Any> | Any[]>,
-          gateway.citadel.entropy() as Promise<Record<string, Any>>,
+          gateway.sentinel.status().catch((e) => { refusal = { label: "STATUS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Record<string, Any>>,
+          gateway.sentinel.quarantine().catch((e) => { refusal = { label: "QUARANTINE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Record<string, Any> | Any[]>,
+          gateway.citadel.entropy().catch((e) => { refusal = { label: "ENTROPY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Record<string, Any>>,
         ]);
         const held = Array.isArray(q) ? q.length : Number((q as Record<string, Any>)?.held ?? (q as Record<string, Any>)?.count ?? 0);
         stats = [
@@ -84,8 +86,8 @@
         ];
       } else {
         const [dag, tel] = await Promise.all([
-          gateway.chronicle.merkleDag() as Promise<Record<string, Any>>,
-          gateway.synod.telemetry() as Promise<Record<string, Any>>,
+          gateway.chronicle.merkleDag().catch((e) => { refusal = { label: "MERKLE DAG", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Record<string, Any>>,
+          gateway.synod.telemetry().catch((e) => { refusal = { label: "TELEMETRY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Promise<Record<string, Any>>,
         ]);
         const veto = (tel.veto_armed as unknown) === true || (tel.veto as unknown) === true;   // absent is never reported as armed
         stats = [
@@ -118,6 +120,7 @@
   style="--sweep-delay:{side === 'left' ? 2 : 4}s"
   aria-label="{meta.title} — {meta.sub}"
 >
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">
     <span class="dot breathe" style="background:{meta.color}; box-shadow:0 0 8px {meta.color}"></span>
     <div class="titles">

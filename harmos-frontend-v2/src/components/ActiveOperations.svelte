@@ -27,6 +27,7 @@
   import { gateway } from "../lib/api";
   import { link, setProvenance } from "../lib/live.svelte";
   import SquareTape from "./SquareTape.svelte";
+import ActionRefusal from "./ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
   type OpClass = "ESCROW" | "CHANNEL" | "DISPATCH" | "VERIFY";
@@ -49,6 +50,7 @@
   const THROUGHPUT_MOCK = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 
   let ops = $state<Op[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let liveClasses = $state(0);
   const level = $derived(liveClasses >= 3 ? "live" : link.gatewayUp ? "sim" : "mock");
   const shown = $derived(ops.length ? ops : FALLBACK);
@@ -68,7 +70,7 @@
     let live = 0;
 
     try {
-      const raw = await gateway.conclave.escrowPending();
+      const raw = await gateway.conclave.escrowPending().catch((e) => { refusal = { label: "ESCROW PENDING", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.pending ?? (raw as Any)?.escrows ?? []) as Any[];
       for (const e of (list as Any[]).slice(0, 3)) {
         const signed = Number(e.signatures ?? e.signed ?? 0);
@@ -87,7 +89,7 @@
     } catch { /* class degrades independently */ }
 
     try {
-      const raw = await gateway.machina.channels();
+      const raw = await gateway.machina.channels().catch((e) => { refusal = { label: "CHANNELS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.channels ?? []) as Any[];
       for (const c of (list as Any[]).slice(0, 3)) {
         next.push({
@@ -104,7 +106,7 @@
     } catch { /* degrade */ }
 
     try {
-      const raw = await gateway.machina.orderbook();
+      const raw = await gateway.machina.orderbook().catch((e) => { refusal = { label: "ORDERBOOK", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.orders ?? (raw as Any)?.book ?? []) as Any[];
       for (const o of (list as Any[]).slice(0, 2)) {
         next.push({
@@ -121,7 +123,7 @@
     } catch { /* degrade */ }
 
     try {
-      const raw = await gateway.conclave.receipts(2);
+      const raw = await gateway.conclave.receipts(2).catch((e) => { refusal = { label: "RECEIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.receipts ?? []) as Any[];
       for (const r of (list as Any[]).slice(0, 2)) {
         next.push({
@@ -156,6 +158,7 @@
 </script>
 
 <section data-tour="ops" class="hud-panel ops" aria-label="Active operations in flight">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--proof); box-shadow:0 0 8px var(--proof)"></span>
     <div class="titles">

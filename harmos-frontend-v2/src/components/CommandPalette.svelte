@@ -35,6 +35,7 @@
   import { startTour } from "../lib/tutorial.svelte";
   import { gateway } from "../lib/api";
   import { reducedMotion } from "../lib/motion.svelte";
+import ActionRefusal from "./ActionRefusal.svelte";
 
   type ItemKind = "module" | "page" | "action" | "receipt";
 
@@ -83,6 +84,7 @@
   // ── §2 · STATE + FUZZY FILTER ─────────────────────────────────────────
 
   let open = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let query = $state("");
   let selected = $state(0);
   let receiptIds = $state<string[]>([]);
@@ -168,7 +170,7 @@
     void tick().then(() => inputEl?.focus());
     // Receipts: fetch lazily on first open (20 most recent, real data).
     if (receiptIds.length === 0) {
-      void gateway.conclave.receipts(20)
+      void gateway.conclave.receipts(20).catch((e) => { refusal = { label: "RECEIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })
         .then((r) => { receiptIds = r.receipts.map((x) => x.receipt_id).slice(0, 12); })
         .catch(() => { receiptIds = []; /* offline — receipts stay hidden */ });
     }
@@ -224,7 +226,8 @@
   onDestroy(() => { /* listener teardown handled in onMount return */ });
 </script>
 {#if open}
-  <div class="cp-backdrop" data-nav onclick={closePalette} aria-hidden="true"></div>
+  <div class="cp-backdrop" data-nav onclick={closePalette} aria-hidden="true">
+    {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}</div>
   <div
     class="cp hud-panel"
     data-nav

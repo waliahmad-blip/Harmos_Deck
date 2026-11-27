@@ -19,11 +19,13 @@
   import PopupSection, { type PopupRow } from "./PopupSection.svelte";
   import { gateway, api } from "../../lib/api";
   import { link } from "../../lib/live.svelte";
+import ActionRefusal from "../ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
   let { onclose }: { onclose: () => void } = $props();
 
   let identity = $state<PopupRow[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let sessions = $state<PopupRow[]>([]);
   let keys = $state<PopupRow[]>([]);
   let perms = $state<string[]>([]);
@@ -67,7 +69,7 @@
     // (guaranteed 401s) and keep the SIM identity card.
     if (!api.hasToken()) return;
     try {
-      const me = await gateway.operator.me() as Any;
+      const me = await gateway.operator.me().catch((e) => { refusal = { label: "ME", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       identity = [
         { label: "OPERATOR", value: String(me.email ?? me.name ?? me.id ?? "ANON").slice(0, 26), tone: "proof" },
         { label: "ROLE", value: String(me.role ?? "OBSERVER").toUpperCase(), tone: "intel" },
@@ -79,7 +81,7 @@
     } catch { /* sim fallback */ }
 
     try {
-      const raw = await gateway.operator.sessions();
+      const raw = await gateway.operator.sessions().catch((e) => { refusal = { label: "SESSIONS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.sessions ?? []) as Any[];
       sessions = (list as Any[]).slice(0, 5).map((s) => ({
         label: String(s.device ?? s.id ?? "SESSION").slice(0, 16).toUpperCase(),
@@ -91,7 +93,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.operator.apiKeys();
+      const raw = await gateway.operator.apiKeys().catch((e) => { refusal = { label: "API KEYS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.keys ?? (raw as Any)?.api_keys ?? []) as Any[];
       keys = (list as Any[]).slice(0, 4).map((k) => ({
         label: String(k.name ?? k.label ?? "KEY").slice(0, 14).toUpperCase(),
@@ -105,7 +107,7 @@
     }
 
     try {
-      const raw = await gateway.operator.permissions();
+      const raw = await gateway.operator.permissions().catch((e) => { refusal = { label: "PERMISSIONS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.permissions ?? []) as unknown[];
       perms = list.map((p) => String(p).toUpperCase()).slice(0, 12);
       live++;
@@ -114,7 +116,7 @@
     }
 
     try {
-      const raw = await gateway.operator.auditLog();
+      const raw = await gateway.operator.auditLog().catch((e) => { refusal = { label: "AUDIT LOG", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.entries ?? (raw as Any)?.log ?? []) as Any[];
       audit = (list as Any[]).slice(0, 6).map((a) => ({
         label: String(a.action ?? a.event ?? "EVENT").slice(0, 20).toUpperCase(),
@@ -134,6 +136,7 @@
   sources={["/v1/auth/me", "/v1/auth/sessions", "/v1/auth/api-keys", "/v1/auth/permissions", "/v1/auth/audit-log"]}
   {onclose}
 >
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <PopupSection title="IDENTITY & ACCESS" rows={showId} />
   <PopupSection title="ACTIVE SESSIONS" rows={showSess} />
   <PopupSection title="API KEY VAULT" rows={keys} />

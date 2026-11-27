@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy } from "svelte";
   import { gateway } from "../lib/api";
+import ActionRefusal from "./ActionRefusal.svelte";
 
   type Phase = "idle" | "working" | "ready" | "refused";
   interface Leaf { path: string; type: string; value: string }
@@ -13,6 +14,7 @@
   }
 
   let realmId = $state("");
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let purpose = $state("ADMIT");
   let customPurpose = $state("");
   let ttl = $state(900);
@@ -128,7 +130,7 @@
         realm_id: realmId.trim(),
         purpose: effectivePurpose,
         ttl_seconds: Math.round(ttl),
-      });
+      }).catch((e) => { refusal = { label: "MINT CAPABILITY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const out: Leaf[] = [];
       flatten(d, "", out, 0);
       mintLeaves = out;
@@ -150,7 +152,7 @@
     inspectRefusal = "";
     inspected = null;
     try {
-      const d = (await gateway.identity.capability(capId.trim())) as Record<string, unknown>;
+      const d = (await gateway.identity.capability(capId.trim()).catch((e) => { refusal = { label: "CAPABILITY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       inspected = {
         capability_id: String(d.capability_id ?? ""),
         realm_id: String(d.realm_id ?? ""),
@@ -172,7 +174,7 @@
     consumedBy = "";
     consumedAt = "";
     try {
-      const d = (await gateway.identity.consumeCapability(capId.trim(), realmId.trim())) as Record<string, unknown>;
+      const d = (await gateway.identity.consumeCapability(capId.trim(), realmId.trim()).catch((e) => { refusal = { label: "CONSUME CAPABILITY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       consumedBy = String(d.consumed_by ?? "");
       consumedAt = d.consumed_at === undefined || d.consumed_at === null ? "" : String(d.consumed_at);
       consumePhase = "ready";
@@ -199,6 +201,7 @@
 </script>
 
 <section class="cc" aria-label="Capability console">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="cc-head">
     <div class="cc-head-l">
       <span class="cc-eyebrow"><span class="cc-pulse" aria-hidden="true"></span>SOVEREIGN ADMISSION INSTRUMENT</span>

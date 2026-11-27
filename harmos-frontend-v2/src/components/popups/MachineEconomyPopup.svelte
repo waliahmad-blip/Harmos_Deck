@@ -18,11 +18,13 @@
   import PopupSection, { type PopupRow } from "./PopupSection.svelte";
   import { gateway } from "../../lib/api";
   import { link } from "../../lib/live.svelte";
+import ActionRefusal from "../ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
   let { onclose }: { onclose: () => void } = $props();
 
   let network = $state<PopupRow[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let passports = $state<PopupRow[]>([]);
   let channels = $state<PopupRow[]>([]);
   let book = $state<PopupRow[]>([]);
@@ -57,7 +59,7 @@
 
   onMount(async () => {
     try {
-      const n = await gateway.machina.networkStats() as Any;
+      const n = await gateway.machina.networkStats().catch((e) => { refusal = { label: "NETWORK STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       network = [
         { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "—"), tone: "proof" },
         { label: "CHANNELS", value: String(n.channels ?? "—"), tone: "intel" },
@@ -69,7 +71,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.machina.passports();
+      const raw = await gateway.machina.passports().catch((e) => { refusal = { label: "PASSPORTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.passports ?? []) as Any[];
       passports = (list as Any[]).slice(0, 4).map((p) => ({
         label: String(p.did ?? p.id ?? "did:harmos").slice(0, 18),
@@ -83,7 +85,7 @@
     }
 
     try {
-      const raw = await gateway.machina.channels();
+      const raw = await gateway.machina.channels().catch((e) => { refusal = { label: "CHANNELS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.channels ?? []) as Any[];
       channels = (list as Any[]).slice(0, 4).map((c) => ({
         label: String(c.id ?? c.channel_id ?? "ch").slice(0, 14),
@@ -95,7 +97,7 @@
     } catch { /* keep empty */ }
 
     try {
-      const raw = await gateway.machina.orderbook();
+      const raw = await gateway.machina.orderbook().catch((e) => { refusal = { label: "ORDERBOOK", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.orders ?? (raw as Any)?.book ?? []) as Any[];
       book = (list as Any[]).slice(0, 5).map((o) => ({
         label: `${String(o.side ?? "BID").toUpperCase()} · ${String(o.task ?? o.kind ?? "order").slice(0, 12)}`,
@@ -106,7 +108,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.machina.trades();
+      const raw = await gateway.machina.trades().catch((e) => { refusal = { label: "TRADES", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.trades ?? []) as Any[];
       trades = (list as Any[]).slice(0, 5).map((t) => ({
         label: String(t.id ?? t.trade_id ?? "T").slice(0, 12).toUpperCase(),
@@ -117,7 +119,7 @@
     } catch { /* sim */ }
 
     try {
-      const raw = await gateway.machina.slas();
+      const raw = await gateway.machina.slas().catch((e) => { refusal = { label: "SLAS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const list = Array.isArray(raw) ? raw : ((raw as Any)?.slas ?? []) as Any[];
       const atRisk = (list as Any[]).filter((s) => String(s.status ?? "").match(/risk|warn/i)).length;
       const breached = (list as Any[]).filter((s) => String(s.status ?? "").match(/breach/i)).length;
@@ -140,6 +142,7 @@
   sources={["/v1/machina/stats/network", "/v1/machina/passports", "/v1/machina/channels", "/v1/machina/exchange/orderbook", "/v1/machina/exchange/trades", "/v1/machina/sla"]}
   {onclose}
 >
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <PopupSection title="NETWORK STATE" rows={showNetwork} />
   <PopupSection title="PASSPORT REGISTRY" rows={passports} />
   <PopupSection title="PAYMENT CHANNELS" rows={channels.length ? channels : [{ label: "CHANNELS", value: "PULLING…", tone: undefined }]} />

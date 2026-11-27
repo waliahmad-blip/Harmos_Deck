@@ -33,6 +33,7 @@
   import LedgerPopup from "./popups/LedgerPopup.svelte";
   import MachineEconomyPopup from "./popups/MachineEconomyPopup.svelte";
   import ChannelsPopup from "./popups/ChannelsPopup.svelte";
+import ActionRefusal from "./ActionRefusal.svelte";
 
   interface Row { label: string; value: string; tone?: string; }
   type DeckId = "operator" | "ledger" | "economy" | "channels";
@@ -46,6 +47,7 @@
   const DECK_IDS = Object.keys(DECKS) as DeckId[];
 
   let data = $state<Record<DeckId, Row[]>>({ operator: [], ledger: [], economy: [], channels: [] });
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let expanded = $state<DeckId | null>(null);
 
   /** Increments every open — the key that re-fires bracket-flash, the
@@ -74,7 +76,7 @@
       setProvenance("deck-operator", link.gatewayUp ? "sim" : "mock");
     } else
     try {
-      const me = await gateway.operator.me() as Record<string, unknown>;
+      const me = await gateway.operator.me().catch((e) => { refusal = { label: "ME", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       data.operator = [
         { label: "OPERATOR", value: String(me.email ?? me.name ?? me.id ?? "ANON").slice(0, 16) },
         { label: "ROLE", value: String(me.role ?? "OBSERVER").toUpperCase(), tone: "proof" },
@@ -91,7 +93,7 @@
     }
     // LEDGER — billing surface
     try {
-      const u = await gateway.ledger.usage();
+      const u = await gateway.ledger.usage().catch((e) => { refusal = { label: "USAGE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       data.ledger = [
         { label: "PLAN", value: String(u.plan ?? "FREE").toUpperCase() },
         { label: "CREDITS USED", value: String(u.credits_used ?? 0), tone: "proof" },
@@ -108,7 +110,7 @@
     }
     // ECONOMY — machina surface
     try {
-      const n = await gateway.machina.networkStats() as Record<string, unknown>;
+      const n = await gateway.machina.networkStats().catch((e) => { refusal = { label: "NETWORK STATS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       data.economy = [
         { label: "PASSPORTS", value: String(n.passports ?? n.agents ?? "—") },
         { label: "CHANNELS", value: String(n.channels ?? "—"), tone: "proof" },
@@ -125,7 +127,7 @@
     }
     // CHANNELS — websocket surface
     try {
-      const h = await gateway.channels.health() as Record<string, unknown>;
+      const h = await gateway.channels.health().catch((e) => { refusal = { label: "HEALTH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       data.channels = [
         { label: "WS HEALTH", value: String(h.status ?? "UNKNOWN").toUpperCase(), tone: "intel" },
         { label: "ALERTS", value: String(h.active_alerts ?? 0), tone: Number(h.active_alerts ?? 0) > 0 ? "alert" : "intel" },
@@ -211,6 +213,7 @@
 </script>
 
 <div class="deck" data-tour="deck" role="region" aria-label="System command deck">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   {#each DECK_IDS as id (id)}
     <button
       class="cell hud-panel mono card-lift glow-raise"
