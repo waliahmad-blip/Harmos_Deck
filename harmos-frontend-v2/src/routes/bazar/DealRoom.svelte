@@ -34,10 +34,12 @@
   import DropZone from "./w/DropZone.svelte";
   import ChainRiver from "./w/ChainRiver.svelte";
   import EvidenceBadge from "../../components/EvidenceBadge.svelte";
+import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   let { id }: { id: string } = $props();
 
   let room = $state<Record<string, any> | null>(null);
+  let refusal = $state<{ label: string; message: string; retry?: () => void } | null>(null);
   let err = $state("");
   let loading = $state(true);
   // OBSERVER SEAM (phase 20): no token renders the plane behind the veil
@@ -166,17 +168,52 @@
   }, "PROOF SEALED: the seller is asked to acknowledge.");
 
   const ship = () => act(async () => {
-    await gateway.bazar.dealShipment(needToken()!, id,
+    try {
+      await gateway.bazar.dealShipment(needToken()!, id,
       { courier: courier.trim(), tracking_no: tracking.trim() });
+      refusal = null;
+    } catch (e) {
+      function again() {
+        void (async () => {
+          try { await gateway.bazar.dealShipment(needToken()!, id,
+      { courier: courier.trim(), tracking_no: tracking.trim() }); refusal = null; }
+          catch (e2) { refusal = { label: "SHIPMENT", message: e2 instanceof Error ? e2.message : "The gateway refused this write.", retry: again }; }
+        })();
+      }
+      refusal = { label: "SHIPMENT", message: e instanceof Error ? e.message : "The gateway refused this write.", retry: again };
+    }
   }, "TRACKING SEALED: the buyer watches the road now.");
 
   const deliverDigital = () => act(async () => {
-    await gateway.bazar.dealDeliverDigital(needToken()!, id,
+    try {
+      await gateway.bazar.dealDeliverDigital(needToken()!, id,
       { note: digitalNote.trim() || undefined, r2_key: digitalKey || undefined });
+      refusal = null;
+    } catch (e) {
+      function again() {
+        void (async () => {
+          try { await gateway.bazar.dealDeliverDigital(needToken()!, id,
+      { note: digitalNote.trim() || undefined, r2_key: digitalKey || undefined }); refusal = null; }
+          catch (e2) { refusal = { label: "DIGITAL DELIVERY", message: e2 instanceof Error ? e2.message : "The gateway refused this write.", retry: again }; }
+        })();
+      }
+      refusal = { label: "DIGITAL DELIVERY", message: e instanceof Error ? e.message : "The gateway refused this write.", retry: again };
+    }
   }, "DIGITAL DELIVERY SEALED.");
 
   const confirm = () => act(async () => {
-    await gateway.bazar.dealConfirm(needToken()!, id, {});
+    try {
+      await gateway.bazar.dealConfirm(needToken()!, id, {});
+      refusal = null;
+    } catch (e) {
+      function again() {
+        void (async () => {
+          try { await gateway.bazar.dealConfirm(needToken()!, id, {}); refusal = null; }
+          catch (e2) { refusal = { label: "CONFIRM", message: e2 instanceof Error ? e2.message : "The gateway refused this write.", retry: again }; }
+        })();
+      }
+      refusal = { label: "CONFIRM", message: e instanceof Error ? e.message : "The gateway refused this write.", retry: again };
+    }
   }, "RECEIPT CONFIRMED: the deal completes and the Verdicts move.");
 
   const cancel = () => act(async () => {
@@ -241,6 +278,7 @@
 
 {#if loading}
   <div class="bz-empty">OPENING THE LEDGER…</div>
+    {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} retry={refusal.retry} />{/if}
 {:else if observer}
   <section class="bz-panel">
     <div class="bz-spread">
