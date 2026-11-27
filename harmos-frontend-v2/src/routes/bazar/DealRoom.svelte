@@ -133,11 +133,21 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   }
 
   const saveTerms = () => act(async () => {
-    await gateway.bazar.dealTerms(needToken()!, id, { notes: termsNotes });
+    try {
+      await gateway.bazar.dealTerms(needToken()!, id, { notes: termsNotes });
+      refusal = null;
+    } catch (e) {
+      refusal = { label: "TERMS", message: e instanceof Error ? e.message : "The gateway refused this write." };
+    }
   }, "TERMS RE-SEALED: the other side sees exactly what changed.");
 
   const agree = () => act(async () => {
-    await gateway.bazar.dealAgree(needToken()!, id);
+    try {
+      await gateway.bazar.dealAgree(needToken()!, id);
+      refusal = null;
+    } catch (e) {
+      refusal = { label: "AGREEMENT", message: e instanceof Error ? e.message : "The gateway refused this write." };
+    }
   }, "AGREED: the ship-by clock is running.");
 
   async function onProofHashed(r: { file: File; sha256: string }): Promise<void> {
@@ -158,13 +168,18 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   const sealProof = () => act(async () => {
     if (!proofSealed) throw new Error("hash the proof file first: the press above");
-    await gateway.bazar.dealProof(needToken()!, id, {
+    try {
+      await gateway.bazar.dealProof(needToken()!, id, {
       method: proofMethod,
       r2_key: proofKey || undefined,
       content_sha256: proofSealed.sha256, // legacy wire name; value is 128-hex SHA-512
       amount: proofAmount ? Number(proofAmount) : undefined,
       currency: deal.currency,
     });
+      refusal = null;
+    } catch (e) {
+      refusal = { label: "PROOF", message: e instanceof Error ? e.message : "The gateway refused this write." };
+    }
   }, "PROOF SEALED: the seller is asked to acknowledge.");
 
   const ship = () => act(async () => {
@@ -217,11 +232,21 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   }, "RECEIPT CONFIRMED: the deal completes and the Verdicts move.");
 
   const cancel = () => act(async () => {
-    await gateway.bazar.dealCancel(needToken()!, id, {});
+    try {
+      await gateway.bazar.dealCancel(needToken()!, id, {});
+      refusal = null;
+    } catch (e) {
+      refusal = { label: "CANCELLATION", message: e instanceof Error ? e.message : "The gateway refused this write." };
+    }
   }, "CANCELLED: sealed, like everything else.");
 
   const sendMessage = () => act(async () => {
-    await gateway.bazar.dealMessage(needToken()!, id, { body: message });
+    try {
+      await gateway.bazar.dealMessage(needToken()!, id, { body: message });
+      refusal = null;
+    } catch (e) {
+      refusal = { label: "MESSAGE", message: e instanceof Error ? e.message : "The gateway refused this write." };
+    }
     message = "";
   }, "");
 
