@@ -651,23 +651,89 @@ async def rule_dispute(
     return verdict
 
 
+def _classify_batch_error(exc: Exception) -> Tuple[str, Optional[int]]:
+    """Map an exception to (error_code, retry_after_s).
+
+    error_code is a stable enum the frontend can key off without
+    string-matching str(exc). retry_after_s is present only when the
+    failure is transient (signer down). Everything else: None.
+    """
+    from harmos.lib.seal.exceptions import SignerUnavailableError
+    if isinstance(exc, SignerUnavailableError):
+        return ("signer_unavailable", 30)
+    msg = str(exc).lower()
+    if "not found" in msg:
+        return ("dispute_not_found", None)
+    if "already" in msg:
+        return ("already_ruled", None)
+    if any(t in msg for t in ("state", "closed", "terminal", "cannot be ruled")):
+        return ("invalid_state", None)
+    return ("unknown", None)
+
+
 async def batch_rule(
     db: AsyncSession, tenant_id: str, dispute_ids: List[str], *, note: str = ""
 ) -> Dict[str, Any]:
-    """Rule multiple disputes in one call. Per-dispute failures are isolated."""
+    """Rule multiple disputes in one call. Per-dispute failures are isolated.
+
+    Response shape:
+      ruled: [verdict_id, ...]
+      failed: [{dispute_id, error, error_code, retry_after_s?}, ...]
+      ruled_count: int
+      failed_count: int
+      over_batch_cap: [dispute_id, ...]  (ids beyond 50, listed in failed too)
+
+    Q4a: when ruled_count==0 AND every failed entry has error_code
+    'signer_unavailable', the caller (endpoint) raises 503 with the same
+    body as single-rule. Mixed case returns 200 + partial.
+    Q4b: error_code is a stable enum (signer_unavailable, dispute_not_found,
+    already_ruled, invalid_state, over_batch_cap, unknown). retry_after_s
+    present only on signer_unavailable (30s).
+    Q4c: dispute_ids beyond the 50 cap appear in failed[] with
+    error_code='over_batch_cap' — no silent truncation.
+    """
     ruled: List[str] = []
-    failed: List[Dict[str, str]] = []
-    for did in dispute_ids[:50]:
+    failed: List[Dict[str, Any]] = []
+    in_cap = dispute_ids[:50]
+    over_cap = dispute_ids[50:]
+
+    for did in in_cap:
         dispute = await get_dispute(db, tenant_id, did)
         if not dispute:
-            failed.append({"dispute_id": did, "error": "not found"})
+            failed.append({
+                "dispute_id": did,
+                "error": "not found",
+                "error_code": "dispute_not_found",
+            })
             continue
         try:
             verdict = await rule_dispute(db, dispute, note=note)
             ruled.append(verdict.verdict_id)
         except Exception as exc:
-            failed.append({"dispute_id": did, "error": str(exc)})
-    return {"ruled": ruled, "failed": failed, "ruled_count": len(ruled), "failed_count": len(failed)}
+            code, retry_s = _classify_batch_error(exc)
+            entry: Dict[str, Any] = {
+                "dispute_id": did,
+                "error": str(exc),
+                "error_code": code,
+            }
+            if retry_s is not None:
+                entry["retry_after_s"] = retry_s
+            failed.append(entry)
+
+    for did in over_cap:
+        failed.append({
+            "dispute_id": did,
+            "error": f"over batch cap (50)",
+            "error_code": "over_batch_cap",
+        })
+
+    return {
+        "ruled": ruled,
+        "failed": failed,
+        "ruled_count": len(ruled),
+        "failed_count": len(failed),
+        "over_batch_cap": over_cap,
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────

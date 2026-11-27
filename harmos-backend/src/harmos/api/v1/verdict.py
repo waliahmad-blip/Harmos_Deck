@@ -565,9 +565,26 @@ async def batch_rule(
     already ruled, closed — lands in the `failed` list with its reason and
     does not abort the rest of the batch.
     """
-    return await verdict_service.batch_rule(
+    result = await verdict_service.batch_rule(
         db, tenant["tenant_id"], body.dispute_ids, note=body.note
     )
+
+    # Q4a: when NOTHING was ruled AND every failure is signer-unavailable,
+    # raise SignerUnavailableError so the global handler at main.py produces
+    # the same 503 + Retry-After body as the single-rule path (385f5f7).
+    # Mixed case (some ruled, some signer-failed) stays 200 + partial.
+    if (
+        result["ruled_count"] == 0
+        and result["failed_count"] > 0
+        and all(
+            f.get("error_code") == "signer_unavailable"
+            for f in result["failed"]
+        )
+    ):
+        from harmos.lib.seal.exceptions import SignerUnavailableError
+        raise SignerUnavailableError("seal signer unavailable — retry")
+
+    return result
 
 
 # ─────────────────────────────────────────────────────────────────────────────
