@@ -133,7 +133,16 @@ _SEAL_ACTOR = ActorContext(
 
 
 async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
-    """Seal a bazar transition. Caller owns the transaction."""
+    """Seal a bazar transition. Caller owns the transaction.
+
+    Arms obj explicitly + every dirty sealed entity before flushing.
+    """
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
+    session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+    for instance in list(session.dirty):
+        if isinstance(instance, SealedEntityMixin):
+            session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
     payload = {"object_id": obj.seal_object_id()}
     for k, v in extra.items():
         payload[k] = v if isinstance(v, str) else str(v)

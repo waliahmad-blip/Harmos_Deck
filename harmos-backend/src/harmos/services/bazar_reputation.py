@@ -81,7 +81,16 @@ _SEAL_ACTOR = ActorContext(
 
 
 async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
-    """Seal a bazar transition. Caller owns the transaction."""
+    """Seal a bazar transition. Caller owns the transaction.
+
+    Arms obj explicitly + every dirty sealed entity before flushing.
+    """
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
+    session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+    for instance in list(session.dirty):
+        if isinstance(instance, SealedEntityMixin):
+            session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
     payload = {"object_id": obj.seal_object_id()}
     for k, v in extra.items():
         payload[k] = v if isinstance(v, str) else str(v)
@@ -261,6 +270,14 @@ class VouchService:
 
             voucher.vouches_given = int(voucher.vouches_given or 0) + 1
             vouchee.vouches_received = int(vouchee.vouches_received or 0) + 1
+            await _seal_bazar(s, voucher, "BAZAR_HERALD_VOUCH_GIVEN",
+                              vouches_given=voucher.vouches_given,
+                              vouchee_herald_id=vouchee_herald_id,
+                              vouch_id=row.vouch_id)
+            await _seal_bazar(s, vouchee, "BAZAR_HERALD_VOUCH_RECEIVED",
+                              vouches_received=vouchee.vouches_received,
+                              voucher_herald_id=voucher.herald_id,
+                              vouch_id=row.vouch_id)
             if owned:
                 await s.flush()
             logger.info("vouch staked: %s → %s (%s)",
@@ -479,6 +496,9 @@ class VerdictEngine:
                 raise HeraldNotFoundError("herald not found")
             herald.verdict = int(result["recomputed_verdict"])
             herald.updated_at = utc_now()
+            await _seal_bazar(s, herald, "BAZAR_HERALD_VERDICT_REBUILT",
+                              verdict=herald.verdict,
+                              previous_verdict=int(result["stored_verdict"]))
             if owned:
                 await s.flush()
         logger.warning("verdict rebuilt for %s: %d → %d",
@@ -828,6 +848,11 @@ class ModerationService:
                 vouch.resolved_at = utc_now()
                 vouch.outcome_delta = 0
 
+            await _seal_bazar(s, herald, "BAZAR_HERALD_SUSPENDED",
+                              status=herald.status,
+                              sessions_revoked=len(sessions),
+                              vouches_released=len(received),
+                              reason=reason)
             if owned:
                 await s.flush()
             logger.warning("herald suspended: %s (%s)", herald_id, reason)
@@ -850,6 +875,8 @@ class ModerationService:
                 raise ModerationError("herald is not suspended")
             herald.status = HeraldStatus.ACTIVE
             herald.updated_at = utc_now()
+            await _seal_bazar(s, herald, "BAZAR_HERALD_REINSTATED",
+                              status=herald.status, reason=reason)
             if owned:
                 await s.flush()
             logger.info("herald reinstated: %s (%s)", herald_id, reason)
