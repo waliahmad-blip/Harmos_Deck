@@ -75,7 +75,10 @@ for (const f of ALL) {
 }
 for (const f of SV) {
   const t = read(f);
-  const calls = (t.match(/(?:gateway|api)\.\w+\.\w+\s*\(/g) || []).length;
+  const calls =
+    (t.match(/(?:gateway|api|askApi|trees|proof|forge)\.\w+\.\w+\s*\(/g) || []).length +
+    (t.match(/\bapi\.request\s*[<(]/g) || []).length +
+    (t.match(/\b(?:loadProof|loadReceiptProof|fetchTrees|verifyReceipt|verifyMerklePath)\s*\(/g) || []).length;
   if (calls === 0) continue;
   const catches = (t.match(/\bcatch\b/g) || []).length;
   if (catches === 0) add("HIGH", "failure", f, `${calls} calls, zero catch`);
