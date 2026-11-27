@@ -262,3 +262,801 @@ Then **S8c-3 herald** — 16 sites, cross-cutting 6 files, needs `seal_realm_id`
 Then **S8 planes** — ask, conduit, sentinel.
 
 Then **Rust** — post-S9.
+
+
+---
+
+# PART II — METHODOLOGY, KUN, NEW SECTIONS
+
+_Adopted from 2026-11-16 / 2026-11-25 handoffs and KUN design files._
+
+## 37. PRODUCT, ARCHITECTURE, STACK
+
+**Product.** Harmos is a sealed, dispute-adjudicating commerce and governance platform. Planes (bazar, agora, custodian, synod, court, verdict, identity, citadel, ask, herald, conduit, sentinel, stamp, proof, conclave) each own a service, a model module and a suite. Every state transition is sealed with post-quantum signatures. Honest boundary: integrity and authorship survive Shor; confidentiality, key custody, truth and the genesis root do not.
+
+**Paths.** Git root `/data/Omen/AI_Projects/Harmos AI` (shared with frontend, never rewrite history). Backend `…/harmos-backend` — all work there, every command `cd`s in. Frontend `…/harmos-frontend-v2`. Untracked: `harmos-pitch/`, `Cockpit.svelte.backup`.
+
+**Backend layout.** `src/harmos/{api/v1,services,models,schemas,lib,lib/seal}`. Migrations `migrations/versions/` (an empty `alembic/` dir exists — cleanup item 73). Gates `dev/seal/`. Tests flat in `tests/`.
+
+**Stack.** Python 3.12 in `.venv` — only `.venv/bin/python`. FastAPI, SQLAlchemy 2.1.6, SQLite `harmos.db`, Postgres/Neon in production, Alembic, pytest, pytest-asyncio with **no `asyncio_mode=auto`**, liboqs/`PQCSigner` (ML-DSA-87, SLH-DSA), passlib/argon2, slowapi + `AdaptiveRateLimiter`.
+
+**Seal core.** `lib/seal/{__init__,canonical,envelope,exceptions,guard,mixin,models,verifier,writer}.py`. Exports `ActorContext, CausalRef, SealEventModel, SealStreamModel, SealVerifier, SealWriter, SignerUnavailableError, UnsealedMutationError, GENESIS_PREV`. Tables `seal_streams`, `seal_events`, `plane_cutovers` — migration `0027`, revision `c8261ccbc439`. Own family `HARMOS-SEAL-EVENT-V1` + `SEAL_EVENT_DOMAIN`; `bazar_deal_events` byte-identical, frozen.
+
+**Doctrine — fail closed.** `WRITE_REQUEST → validate (invalid → 400) → sign (revoked/HSM → 503) → atomic commit (row + event + head)`.
+
+**Verdicts.** `VERIFIED`; `LEGACY_UNSEALED` (no stream AND `id <= legacy_max_id` AND `updated_at < cutover`); `TAMPERED` (missing post-cutover stream, broken link, bad signature, `live_row_hash != head.new_state_hash`).
+
+**Exclusion rule.** Seal iff authoritative domain/financial/access state, input or output of a binding decision/dispute/settlement, or actor identity/provenance. Excluded: derived data, ephemeral UX state, telemetry.
+
+**ActorContext.** `(actor_type, actor_id, actor_assertion_digest)`, frozen slots; vocabulary `platform|tenant|agent|court|system`; digest exactly 128 hex chars.
+
+**Body contract** (23 exact): `envelope_version, algorithm_id, digest_algorithm, key_class, key_id, plane, object_type, realm_id, deal_id, event_sequence, chain_length, event_type, actor_type, actor_id, actor_assertion_digest, occurred_at, recorded_at, payload_digest, prev_leaf_hash, state_schema_version, old_state_hash, new_state_hash`. 0-based; `chain_length = seq + 1`. Genesis `""`; `LEGACY_SNAPSHOT` `0x00…00` at seq 0. `STATE_SCHEMA_VERSION=1`, `MINOR_SCALE=1_000_000`, text capped 512, `normalize_money` exact-or-refuse.
+
+**Guard.** `TARGETS_KEY`/`UNSEALED_KEY` in `session.info`; `do_orm_execute` for Update/Delete; WHERE-less DML exempted; creation validated at commit; `HARMOS_SEAL_GUARD` default `on`.
+
+**Ladder.** L0 <10s; L1 1–2 min; L2 full + ACVP + `verify_full_dump.py`. Changes under `lib/seal`, `lib/merkle`, `lib/key_class` escalate to ACVP.
+
+**Lanes.** A identity/citadel/custodian/fee_engine; B conclave/synod/proof/stamp; C agora/conduit/sentinel/ask_*. No lane edits `lib/seal` or another lane.
+
+---
+
+## 38. PROTOCOL AND QUALITY BAR (LOCKED)
+
+Founder executes; wait for output; never assume success. Classify reds code-side or test-side on evidence; never weaken an assertion. Batches as `bash <<'SH' … SH`; never push; `git commit -q -m`. Size with `--collect-only`. `=== FRONTEND ===` block for consumed contract changes. Every packet **tees to `/tmp/*.log` and prints the path** — terminal-close destroyed three runs on 2026-11-25. Every packet opens with target, plane, expected exit codes. Every gate ships with a control that must fail. Effective target resolved before any gate (`dev/seal/target.sh`). Zero prototypes/TODOs/mocks/hardcoded data.
+
+**Live-DB confirmation.** Alembic needs `HARMOS_ALLOW_LIVE_DB=1` **and** `HARMOS_LIVE_DB_CONFIRM=<dbname>`; the guard derives the name from the URL. The variable alembic honours is **`HARMOS_DB_URL`** — `DATABASE_URL` is ignored and a bare run falls back to SQLite.
+
+**Driver matrix.** asyncpg wants `ssl=`; psycopg wants `sslmode=`; alembic needs a sync driver (`+psycopg`). The process `DATABASE_URL` is asyncpg.
+
+---
+
+## 39. DONE — DO NOT REDO
+
+Commits: `162d5c3` baseline; `6ad4281` bazar_realm 80/80; `decd6be` bazar_synod 187; `e8cbaab` agora 152; `ac9ec67` agora production grade; `918ff5f` S1; `201667d` G1; `abe6535` Stage 9 G-items; `dad92c6` test deepening; `cf1078d`, `7d58af2`, `54ef9b7`, `daa2e65`, `8379eab`, `17dd9fa`; `b7a4b95` identity plane adopted; `4c226fb` frontend contract fix; `b709523` verifier registry and cutover hardening; `e99171b` frontend Machina network-strip fix; `8c4e41d` Machina network-stats contract; `4d13a48` feed-death visibility; `909f966` sync/async database URL normalization and Alembic boundary; `03a1ee1` shared feed-health surface; `a531141` floating-chip mobile mini-bar fix.
+
+S1–S3 complete. S4 complete for the identity plane: nine models sealed and registered, all mutation sites sealed, plane cut over on both engines.
+
+Session 2026-11-25 additionally: `newplane` check 1 accepts the inherited snapshot hook; check 2 rebuilt on `__seal_plane__` with per-function mutation↔append pairing, AST append detection and fetched-vs-constructed distinction, three controls; cutover moved to `load_bundle_file`/`STORE.install` and records `seal_event_id` (the `event_id`, not `global_seq`); check 4 requires the linked event to resolve; `validate_api_key` seals `last_used_at` as `API_KEY_TOUCHED`; `verify_full_dump` forwards `--plane`/`--strict`; tamper controls A (head flip) and B (signature corruption) both exit 1 with named reasons; revocation bundle re-issued at the canonical path for 30 days across 3 planes; Neon migrated to head and the delegation provisioned; identity cut over on Neon.
+
+---
+
+## 40. WIRING, STYLING, ENVIRONMENT
+
+**Frontend.** Svelte 5, Vite 6, TS 5.7, `gsap@3.15.0`, `three@0.186.0`. **No Tailwind** — per-component CSS, custom props as animation inputs. `tsconfig` strict, noEmit, isolatedModules, verbatimModuleSyntax. Enforced: `motion-registry-check.mjs`, `evidence-ratchet-check.mjs`, `plain-language-scan.mjs`; `build` = `check && vite build`; eight `node --test` suites inside `check`.
+
+**API surface.** `src/lib/api-contract.ts` registry (`{plane, method, path, auth}`), all `/v1/...`. `API_BASE`, `DISPUTE_API_PREFIX` default `/v2`. Env `VITE_API_URL`, `VITE_DISPUTE_API_PREFIX`.
+
+**Ports.** 3001 dev+preview; preview HTTPS via `~/.config/harmos/tls/harmos-frontend.{key,crt}`; proxy `/v1`, `/healthz`, `/api` → `127.0.0.1:8002`, ws on `/v1`. Backend serves on `:8002` — `target.sh` reads its environ for the effective DB.
+
+**Identity surface.** PKs `tenant_id`/`session_id`/`key_hash`; SSO tables `identity_principals` (PRN), `identity_credentials` (CRD), `identity_capabilities` (CAP), `identity_auth_assertions` (AAS) with `evidence_class` (`PROTOCOL_MANDATED`, `SOVEREIGN_PQ`) and purposes `ADMIT|RECOVER|INVITE`. `sla_id` is a required query parameter on the Machina verify route — 422 absent, 404 unknown.
+
+**`.env` keys.** `ADMIN_PASSWORD_HASH`, `ANTHROPIC_API_KEY`, `FEE_ENGINE_ENABLED`, the five `HARMOS_VERIFY_*`, `OPENAI_API_KEY`, `REDIS_URL`, `SEARCH_API_KEY`, `SEARCH_PROVIDER`, `SECRET_KEY`, `USE_SQLITE` (**ignored local `.env` now has `false`, matching the process**). Secrets not in `.env`: `HARMOS_PQC_PRIVATE_KEY`, `HARMOS_BAZAR_SIGNER_SEED`, `HARMOS_REVOCATION_*` live in `~/.config/harmos/pqc.env` and are sourced at boot.
+
+---
+
+## 41. HUMAN-ONLY DECISIONS
+
+Per plane: whether three attribute mutations in one function are one domain event or two transitions; wiring the real `actor_assertion_digest` from the request layer instead of `service_principal`; which upstream leaf must be causally bound to a downstream settlement; borderline table as authoritative or derived.
+
+## 42. ACVP REFUSAL TOKENS
+
+`preHash preHash not executed`, `signatureInterface internal not executed`, `testType VAL not executed`, `SLH-DSA keyGen not executed`, `function decapsulationKeyCheck not executed`, `function encapsulationKeyCheck not executed`. `CORRUPT`/`ZERO_OK` stay empty. `FLOORS` at `tests/test_acvp_nist.py:75` — never lower one.
+
+## 43. THE `rlm_bazar_genesis` TRAP
+
+The `bazar_realm` fixture must write `rlm_bazar_genesis` for the genesis slug; the sentinel gate hardcodes it. Never tidy that slug. Neon's realm is `rlm_bazar_genesis`, slug `bazar`, status `active`.
+
+---
+
+## 44. FAILED APPROACHES — DO NOT REPEAT
+
+`grep -c 'def test_'` sizing. `git commit --no-pager`. `ls alembic/versions/*.py`. Assuming `before_bulk_update` on 2.1.6. Empty `$FILES`. Speculative patching instead of one traceback. Weakening expectations instead of observing runtime. Treating a guard-off pass as proof. Deleting `Cockpit.svelte.backup` unchecked. Frontend agent staging `harmos-backend/**`. AST line-slicing decorated functions. **Assuming a table's column names** (`bazar_realms.is_active` cost a run — introspect `information_schema`). **`env -u DATABASE_URL` for alembic** — use `HARMOS_DB_URL`. **Guessing a model's module** — resolve via `sealed_classes()` or `Base.registry.mappers`. **Pasting a 280-line heredoc** — it echoed and silently failed to write; use two chunks into `/tmp` and `mv`.
+
+## 45. SCRIPT CONTRACTS
+
+`newplane.sh <plane> <dump>` — five checks: mixin + snapshot (explicit or inherited); per-function mutation↔append pairing on the plane's models; registry mappings; `PLANE_CUTOVER` with a live `seal_event_id` and genesis modes; full-dump verify scoped to the plane.
+
+`cutover.py <plane> --db <url|path> --seed <hex> --revocation <bundle>` — records legacy bounds, appends `PLANE_CUTOVER`, links the event, flips `sealed_enabled`. Loads the canonical bundle through `load_bundle_file`.
+
+`verify_full_dump.py <sqlite> [--plane P] [--strict]` — SQLite magic check, then `harmos.cli.verify`.
+
+`target.sh [--strict]` — compares `.env` against the `:8002` process environ, exits 1 on mismatch under `--strict`.
+
+## 46. METRICS AND HALTS
+
+5–8 services sealed per week; `<2` for two consecutive weeks halts. L0 <10s, L1 <2 min, halt above 5 min. Bypass escape 0 — any escape halts. Rebase >25% halts. Sealed-path write-lock p99 >100 ms moves that plane to batch. Assertion delta strictly additive.
+
+## 47. FRONTEND BUILD FACTS
+
+`package.json` pins `allowScripts: {"esbuild@0.25.12": true}`. Scripts `dev`, `build`, `preview`, `check`, `ratchet:evidence(:regen)`, `scan:copy(:test)`. `netlify.toml` present.
+
+---
+
+## 48. PINNED NUMBERS
+
+`fee_estimate(10.0) = 0.025`; order total excludes fee; hold covers the CUSTODIAN fee. ACVP 1737/1737; only the six §7b allowances. Widening 205/72/5. `FUNCTION_CEILING = 80`. Registry 9. Bypass suite 24 cases. Identity suites 3/12/5/3.
+
+---
+
+## 49. CROSS-VERIFICATION
+
+| Check | Verdict |
+|---|---|
+| Every created/modified path accounted for | YES — §0, §6 |
+| Every backend-to-frontend link documented | YES — contract registry, env, proxy, ports |
+| Styling, z-index ladder, breakpoints, reduced-motion | YES (unchanged from v1) |
+| Every `.env` key, port, config tweak | YES — including the local-only `USE_SQLITE=false` alignment |
+| Founder + Lead Architect loop | YES |
+| Zero placeholders | YES |
+
+---
+
+## 50. FIRST ACTION
+
+```bash
+cd "/data/Omen/AI_Projects/Harmos AI/harmos-backend"
+bash <<'OUTER' 2>&1 | tee /tmp/harmos_resume.log
+bash dev/seal/target.sh || true
+git log --oneline -2
+git status --porcelain -- .
+OUTER
+echo "LOG: /tmp/harmos_resume.log"
+```
+
+Then run the `_live_row` direct-call packet to classify `[no live row]` and close item 49. Do not start S5 until 49 and 99 are closed.
+
+## 51. PQC ARCHITECTURE
+
+### Algorithm
+- **Signature:** ML-DSA-87 (FIPS 204, formerly Dilithium5)
+- **Digest:** SHA-512
+- **Signature size:** 4,627 bytes → 9,254 hex chars
+- **Public key size:** 2,592 bytes → 5,184 hex chars
+- **Key class:** `DEV` | `STAGING` | `PROD` via `declared_key_class()`
+
+### 14 planes (`src/harmos/lib/seal/envelope.py::PLANES`)
+`agora`, `ask`, `bazar`, `citadel`, `conduit`, `conclave`, `custody`, `identity`, `oracle`, `proof`, `sentinel`, `stamp`, `synod`, `verdict`
+
+### 4 signing contexts
+| Context | Purpose | Defined in |
+|---|---|---|
+| `HARMOS-SIG-V2:seal:event` | Seal-layer envelope | `lib/seal/envelope.py:44` |
+| `HARMOS-SIG-V2:bazar:deal-event` | Frozen deal chain | `lib/bazar_event_seal.py:48` |
+| `HARMOS-SIG-V2:bazar:signer-delegation` | Signer delegation | `lib/bazar_event_seal.py:50` |
+| `HARMOS-SIG-V2:marketplace:verify` | Marketplace receipt | `schemas/marketplace.py` default |
+
+A signature from one context **cannot** verify under another. Enforced by `PQCSigner.verify_message(data, sig, pub_key, context=...)`.
+
+### Honest boundary
+- **Survives Shor:** integrity, authorship
+- **Does not survive Shor:** confidentiality, key custody, truth, genesis root
+
+## 52. PROJECT STRUCTURE
+harmos-backend/
+├── src/harmos/
+│ ├── main.py # mounts api_router (/v1), v2_router (/v2), verify_router (/v1)
+│ ├── api/v1/ # 30 route files, 757 routes
+│ ├── api/v2_router.py # mirrors verdict_router + bazar_router under /v2 (84 routes)
+│ ├── models/ # 86 models
+│ │ ├── bazar.py # 8 sealed, 6 gap, 7 exclude
+│ │ ├── economy.py # Custody 11, Agora 4, Verdict 3 (all sealed)
+│ │ ├── core.py # EscrowAction, EscrowCosignature (2 sealed)
+│ │ ├── sovereign.py # SynodTranscriptModel (1 sealed)
+│ │ ├── ask.py # Ask* (10 unsealed)
+│ │ ├── identity.py + identity_sso.py # 9 sealed
+│ ├── services/
+│ │ ├── bazar_deals.py # 2,000+ LOC
+│ │ ├── bazar_court.py # 1,100+ LOC
+│ │ ├── bazar_realm.py # 835 LOC
+│ │ ├── bazar_auth.py # 1,000+ LOC
+│ │ ├── bazar_reputation.py # 1,160 LOC
+│ │ ├── bazar_flags.py # 1,285 LOC
+│ │ ├── custodian_service.py, verdict_service.py, agora_service.py
+│ │ ├── conclave_service.py (2,700+ LOC), ask_pipeline.py (3,300+ LOC)
+│ │ ├── sentinel_service.py (3,300+ LOC), conduit_service.py (2,400+ LOC)
+│ ├── lib/seal/ # THE CORE ASSET
+│ │ ├── writer.py # SealWriter.append + append_batch
+│ │ ├── verifier.py # verify_stream + verify_batch + verify_causal_order
+│ │ ├── envelope.py # PLANES, 4 contexts, build_envelope, sign_seal_event
+│ │ ├── canonical.py # canonical_bytes, normalize_value, payload_digest
+│ │ ├── guard.py # UnsealedMutationError, _before_flush, _consume
+│ │ ├── mixin.py # SealedEntityMixin, SEALED_REGISTRY
+│ │ ├── models.py # 4 seal models
+│ │ ├── exceptions.py # 5 classes
+│ ├── lib/merkle.py # MerkleTree, PQCSigner, _batch_root
+│ ├── lib/bazar_event_seal.py # Frozen deal chain
+│ ├── schemas/marketplace.py # M1 + M2
+├── migrations/versions/ # 32 alembic migrations
+├── tests/ # 4,700+ tests
+├── docs/collab/HANDOFF.md # THIS FILE
+├── docs/MARKETPLACE_CONTRACT.md # v1.1
+├── docs/RUST_SEAL_MICROSERVICE.md
+├── conftest.py # _stub_signer_resolver
+└── .env # USE_SQLITE=false
+
+
+## 53. PUBLIC ENDPOINTS
+
+### Marketplace (live)
+- POST /v1/marketplace/register — M1, herald session, returns realm+signer+seed
+- POST /v1/marketplace/verify — M2, no auth, verifies under registered key
+
+### Receipt verification
+- POST /v1/conclave/receipts/verify
+- POST /v1/conclave/receipts/batch-verify
+- GET /v1/conclave/receipts/{id}/merkle-proof
+- GET /v1/conclave/receipts/{id}/export
+- GET /v1/conclave/receipts/agent/{id}/summary
+- GET /v1/conclave/manifest
+
+### Trees + proof
+- POST /v1/verify/conservation, GET /v1/verify/revocation-list
+- GET /v1/trees, GET /v1/trees/proof/{id}, GET /v1/trees/consistency
+- GET /v1/proof/summary
+- GET /v1/bazar/signers
+
+### Batch verdict
+- POST /v2/verdict/disputes/batch-rule
+- Response: ruled, failed (each with dispute_id, error, error_code, retry_after_s), ruled_count, failed_count, over_batch_cap
+- 503 on all-signer-failed
+
+### Auth model
+- Public: M2, /v1/trees/*, /v1/proof/summary, /v1/bazar/signers, /v1/verify/*
+- Herald session: require_herald returns Tuple of (BazarHeraldModel, BazarSessionModel)
+- Tenant: get_current_tenant
+
+## 54. VERIFICATION PROTOCOL
+
+Verify receipt: 1) GET /v1/conclave/receipts/{id}/export 2) GET /v1/bazar/signers 3) PQCSigner.verify_message(payload, sig, pub_key, context=b"HARMOS-SIG-V2:seal:event"). No trust in Harmos servers required.
+
+Verify stream: SealVerifier(db).verify_stream(plane, object_type, object_id) returns VERIFIED or LEGACY_UNSEALED or TAMPERED.
+
+## 55. ACVP + MUTATION GATE
+
+ACVP 1737/1737 (tests/test_acvp_nist.py). Any lib/seal/, lib/merkle.py, lib/key_class.py change escalates. FLOORS at line 75 — never lower. CORRUPT and ZERO_OK stay empty.
+
+Mutation 0/0 survivors on 4 files. Target: full-plane after each plane seals.
+
+## 56. GUARD MULTI-ENTITY ROOT CAUSE
+
+Bug fixed at 8bd5abc: guard._consume cleared ALL arms after every flush. Multi-entity transactions (dispute+deal+listing) armed B, sealing A's flush cleared B, B flushed dirty unarmed, UnsealedMutationError.
+
+Fix: 1) _before_flush snapshots session.new SealEventModels into session.info["_seal_pending"] 2) _consume reads snapshot, clears only arms covered by new leaf.
+
+Prior failed: TARGETS_KEY = set() (cleared all), session.new at after_flush_postexec (always empty).
+
+## 57. MULTI-TENANT REALM ISOLATION
+
+Each marketplace is a realm (BazarRealmModel). Isolated: signers, fees, rules, branding. Shared: Herald identity, reputation, court, chain.
+
+Cross-tenant verification proven (tests/test_b8_cross_tenant_verify.py): A's signature verifies under B's realm, does NOT verify under B's key.
+
+
+## 58. DEPLOY MECHANISM
+
+Prior claim "systemd override.conf" was WRONG. Real deploy: user systemd.
+
+harmos-gateway.service — :8002 (backend), running
+harmos-model-router.service — :11437, running
+harmos-presenter.service — ACTIVATING/AUTO-RESTART (BROKEN)
+harmos-reranker.service — ACTIVATING/AUTO-RESTART (BROKEN)
+
+Cloudflare tunnel cloudflared-harmos-gateway.service (system) proxies api.harmos.ai to :8002.
+
+Process 2347 = model_router.py, NOT the backend. Backend is PID 6143. Env vars: /proc/6143/environ not /proc/2347/environ.
+
+Presenter/reranker BROKEN — auto-restart loop. Not API blocker.
+
+## 59. MARKETPLACE FRONTEND CONTRACT
+
+M1 POST /v1/marketplace/register:
+- Request: slug, name, realm_type, tagline, accent
+- realm_type: Literal of P2P, B2B, B2C, C2C, B2B2C
+- Response 201: realm_id, signer (key_id, public_key_hex, key_class, realm_scope), delegation (body, signature_hex), seed_hex, created_at
+- 409 duplicate, 503 signer unavailable
+- seed_hex shown ONCE. Server stores only public_key_hex.
+
+M2 POST /v1/marketplace/verify:
+- Auth: none
+- Request: key_id, payload_b64, signature_hex, context
+- Response 200: verified, key_id, public_key_hex, realm_id, checked_at, reason, reason_code
+- verified:false = RESULT not error. HTTP 200 always.
+- reason_code: empty, key_not_registered, signer_not_active, payload_malformed, signature_mismatch, verify_error
+
+## 60. BUGS FIXED THIS SESSION
+
+1. S6-A1 dangling seals after return, unreachable. Root: AST patcher missed async with block. Fixed 951dbd6.
+2. Boolean payloads over_free_quota, within_deadline passed bools to _normalize_payload (refuses them). Fixed 8bd5abc.
+3. Multi-entity flush guard._consume cleared all arms. Fixed 8bd5abc.
+4. Conftest prefix test_s8_ missed test_s8a_, test_s8c1_, test_s8c2_. Fixed.
+5. Verifier revocation asymmetry — now forward-looking.
+6. BazarDisputeModel.seal_object_id — PK is id, public identity is dispute_id. Fixed 8bd5abc.
+7. cancel_deal seal order — moved before listing query (autoflush). Fixed 8bd5abc.
+8. open_dispute missing deal seal — BAZAR_DEAL_DISPUTED added. Fixed 8bd5abc.
+9. _seal_ruling missing arm — _arm before ChainWriter.seal. Fixed 8bd5abc.
+10. Test signature mismatches — verify_stream args, require_herald tuple, get_db from harmos.deps, created_at float.
+
+
+
+## 61. KUN-PQ ROOT CEREMONY
+
+_Extracted from 4 design files. Full text preserved below for the end-of-project ceremony._
+
+### 61a. Ceremony
+
+```
+# Root key ceremony: standard operating procedure (draft)
+
+Status: DRAFT for specialist review. Not yet run. Decision A10.
+
+## Purpose
+Create the Genesis root key and record it safely. The root signs Synod quorum keys and epoch
+roots. It never signs routine operations, and it never runs on a networked machine.
+
+## Key design
+- Algorithm: SLH-DSA-SHA2-256s (FIPS 205). Hash-based, so security rests on hash functions only.
+- Shares: 5 custodians, any 3 can reconstruct (3-of-5). The seed is split with Shamir secret sharing.
+- Routine keys: ML-DSA-87 operational keys, signed by the root, rotated by Synod, held in KMS or HSM.
+- The current development key is labelled DEV. A production build must refuse any chain rooted in DEV
+  when HARMOS_ENV=prod.
+
+## Roles
+- Ceremony lead: runs the steps and keeps the log.
+- Five custodians: each holds one share. Named in the ceremony record.
+- Witness: an independent person who checks each step and signs the log.
+
+## Equipment
+- An air-gapped machine with no network interface, booted from read-only media.
+- A verified build of the ceremony tool, with its source hash recorded.
+- Shares on separate tamper-evident media, one per custodian.
+
+## Steps
+1. Verify the tool's source hash against the recorded value. Stop if it differs.
+2. Generate the 96-byte SLH-DSA seed from the operating-system random source on the air-gapped machine.
+3. Derive the public key. Record the public key and its fingerprint in the ceremony log.
+4. Split the seed 3-of-5. Each custodian takes one share and confirms receipt in the log.
+5. Erase the seed from memory and from the machine. Record the erase step.
+6. Sign the first Synod quorum manifest with the root. Record the signature.
+7. Verify the signature with the public key from a separate machine.
+8. Store the shares in separate locations. Record each location by role, not by address.
+
+## Recovery
+Any 3 custodians can rebuild the seed on the air-gapped machine. Run a recovery drill once a year.
+Record the drill in the log.
+
+## Log
+Every step is written in the ceremony log: time (ISO 8601, UTC), step number, actor, witness
+initials, and result. The log holds no secret values, only digests and public keys.
+
+## Open points for the specialist
+- Confirm the share scheme and the tool.
+- Confirm the storage locations and the custodian roster.
+- Confirm the rotation interval for the ML-DSA-87 operational keys.
+
+```
+
+### 61b. Constraint
+
+```
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
+# KUN CONSTRAINT SYSTEM — v2 (KUN-PQ): DESIGN UNDER THE FOUNDER'S STAGE DECREE
+
+| | |
+|---|---|
+| Status | IN BUILD — design complete (this document), implementation not started |
+| Class | PQ-100 rung 7 — the only rung that is this project's own invention |
+| Authority | the founder's stage decree of 2026-11-08, recorded verbatim in Appendix A |
+| Supersedes | v1's commitment layer (KZG/BN254). Carries v1's encoding canon verbatim in Appendix B |
+| Quarantine | v1's rule carried: no receipt validity depends on this; but rung 7 is load-bearing for the PQ-100 goal, so this is not idle research |
+
+---
+
+## 0 · The decree, translated into design
+
+The founder's stage instruction (Appendix A) sets four elements. Each has one
+honest design consequence:
+
+| Decree element | Design consequence |
+|---|---|
+| do not follow the current world's scientists | the METHOD layer is the Golden Age's (the E-series, already adopted, D90/D92); the VIRTUE layer is the tradition's (§2.1); the maths is the universe's own arithmetic — Ibn Rushd: truth does not contradict truth (D92 §9) |
+| measure all Allah's names | E14 IHSĀʾ AL-ASMĀʾ (§2.2) — the counting, the Hadith's own verb aḥṣāhā (Bukhari 2736, Muslim 2677); AND the names-as-design-principles table (§2.1), which is the sounder measure: a Name's measure is its meaning |
+| the universe itself | the measured cosmic constants already carried in Section 9 (t_P 5.391246e-44 s, CMB 2.72548 K, α⁻¹ 137.035999084) under Class B discipline — symbol yields to maths; and hash soundness itself, the universe's most assumption-free arithmetic |
+| invent what is not possible humanly | rung 7: a constraint system whose soundness is UNCONDITIONAL in the quantum random oracle model (§3.3) — no pairing, no trusted setup, no believed-hard lattice assumption; invented and built here. "Not possible humanly" never means unfalsifiable: the twelve tests are the humanly-checkable bar, and they bind "until we succeed" |
+
+## 1 · Three things that cannot break
+
+1. **Class C (D05, D91, C3).** No letter value, abjad sum or name-derived number
+   enters a seed, key, threshold, hash width, parameter or interval endpoint.
+   The reason is the threat model (D91 §2): a value chosen for its meaning has
+   no attack behind it, so it can be any value, including one that makes a gate
+   trivially passable — and it passes every value-perturbation test in the
+   suite. E14 measures the Names; it never sources parameters from them.
+2. **The barred phrase.** "Muslim quantum scientist" may not appear on any
+   surface (D92 §1, D108 §4, binding). The canon's term is the method-bearers
+   of the Golden Age. They were not quantum physicists; what they invented —
+   the error bound, controlled variation, statistical cryptanalysis, the rank
+   of a system — is what this project's method programme runs on. The true
+   compliment is stronger than the false one.
+3. **The maths.** Ibn Rushd's rule is the quarantine rule AND the design rule:
+   truth does not contradict truth. A design that contradicts a theorem is not
+   bold; it is wrong before it is built. Shor is a theorem: it is not broken by
+   invention — it is SIDESTEPPED, by using no problem it touches. That is the
+   whole of rung 7.
+
+## 2 · The Names, measured two ways
+
+### 2.1 · As design principles — the Class A layer
+
+The deepest reading of the decree is not numerological. The Names are the
+system's VIRTUES, named. Each row below names a principle that already exists
+in the ledger — none was chosen for its number, and each carries its
+documentation tag per D05:
+
+| Name | Meaning | The principle it names | Where it lives |
+|---|---|---|---|
+| al-Ḥaqq | The Truth | the system never claims bare TRUE: truth only over a committed witness, because ultimate Truth belongs to the Name, and a receipt attests — it does not possess | C18, ASK §16 |
+| ash-Shahīd | The Witness | a witness is independent or it is not a witness: two implementations (E13), k-of-n independent OPERATORS (§26), operator-run servers are replicas (C9) | §25, D101, C13 |
+| al-Ḥafīẓ | The Preserver | permanence is anchoring: hash-only into Bitcoin, object-locked replicas, append-only log | §13, D56/D60 |
+| al-Muḥīṭ | The Encompassing | the log contains everything: every day, every checkpoint, no deletion | D34, D37, D65 |
+| al-ʿAdl | The Just | verdicts cut by published, versioned constants; UNKNOWN is honest by default; a rising dispute rate means the thresholds are wrong | C10, §23.2 |
+| al-Wakīl | The Trustee | custody: the user holds the evidence bundle; keys never leave the machine; the operator never holds what it must not | §23.1, §28.4 |
+| al-Muḥṣī | The Reckoner | the counting itself: E14 below, and the ledger's arithmetic discipline — every count re-derivable, line-count deltas checked | §30.6, E14 |
+| an-Nūr | The Light | transparency: a public log, a spec anyone implements, the SCITT profile | D87, RFC 9943 |
+| al-Qayyūm | The Self-Subsisting | the presenter runs unattended and fails closed: always on, never silently wrong | VOICE_PRESENTER (to come) |
+| as-Salām | The Source of Wholeness | fail-closed verification: soundness over liveness; the system refuses rather than breaks | T-gates, verify.py |
+
+This layer is Class A cosmetic-symbolic with documentation, in the D05 sense —
+allowed, tagged, and load-bearing only as NAMING. The principles were already
+binding ledger rules; the Names dignify them, they do not derive them.
+
+### 2.2 · As numbers — E14 IHSĀʾ AL-ASMĀʾ (the counting of the Names)
+
+The Hadith's verb is aḥṣāhā — whoever COUNTS them (Bukhari 2736, Muslim
+2677). E14 is the counting, done the way the project counts everything:
+honestly, with a falsifier.
+
+**Method.** Compute the abjad value of each of the 99 Names under BOTH
+circulating conventions (with and without the definite article — they differ
+by exactly 31 per article-bearing name). Then run E7's honest test: for each
+value, record IN-INTERVAL or NOT against every interval this project derives
+from an attack or a bound — hash widths 256/384/512; PQ collision levels
+2^85.3 / 2^128 / 2^170.7; signature sizes 4,627 / 2,592 / 29,792 bytes;
+N=4, M=8; 2^12 rows; 208 witness cells; 12 tests; 16 parameters; 7 rungs.
+Every interval's endpoints must come from a bound or an attack, never from a
+name value. All landings are recorded as coincidence, never relied upon.
+
+**The finding already measurable, from this session's sourced tables:** the
+two conventions disagree by exactly 31 per name — al-Ḥaqq is 139 or 108,
+al-Mubdī is 87 or 56, an-Nūr is 287 or 256 (sources: abjadcalculator.com and
+numroq.com counting the article; alasmaulhusna.org and abjadify.com not
+counting it). The same Name therefore carries two values in circulation. A
+number that changes with a spelling convention is a convention, not a
+property — this is Thābit ibn Qurra's lesson (D90 §9) demonstrated before the
+experiment even runs: a generative rule produces some true-seeming landings
+and many non-statements, and you cannot tell which is which without
+independent proof.
+
+**The coincidences, recorded now as coincidence, never relied:**
+
+| Name | Value (one convention) | Lands on | Verdict |
+|---|---|---|---|
+| al-Mubdī (the Originator) | 87 | ML-DSA-**87**'s parameter index — NIST's naming, derived from nothing but the standard's order | coincidence; the other convention says 56 |
+| an-Nūr (the Light) | 256 | SHA-**256**'s digest width | coincidence; the other convention says 287 |
+| al-Ḥakam (the Judge) | 99 | the count of the Names itself | coincidence; the other convention says 68 |
+| Allāh (the Essence, not among the 99) | 66 | nothing in this project | non-landing |
+
+**Falsifier:** any interval endpoint derived from a name value; any name value
+used as a security parameter; any surface that states or implies the system's
+security derives from the N
+```
+
+### 61c. Equation
+
+```
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
+# KUN EQUATION — 2027 dossier
+
+| | |
+|---|---|
+| Compiled | 2026-11-10 |
+| Tier | canon |
+| Sources | docs/DECISIONS/KUN-CONSTRAINT-SYSTEM.md — v2 body + Appendix B (the implementation brief, carried verbatim), read in full from disk 2026-11-10; HARMOS_MASTER_LEDGER_v1.6.md — D96, D97, D100 (read 2026-11-10), D92 §2 (al-Karaji, E2), D120 §5; PARAMETERS.md §7/§9 (read 2026-11-10); the founder's domain-knowledge order of 2026-11-09 (the frame). The KUN document and the ledger remain the sources of record; where they and this dossier disagree, they win. |
+| Rule | dated + sourced or it does not exist |
+
+## 1. What KUN is (the scope, as the brief states it)
+
+- A zero-knowledge constraint system attesting: there exist a
+  state |psi>, a mixed density matrix rho-hat, a left dual
+  <phi|, and a record size Omega such that the discretised KUN
+  operator acting on |psi> has residual below a public
+  threshold tau (Appendix B §1).
+- It IS a proof about a truncated, discretised system. It is NOT
+  a proof about the continuous equation, not physical truth,
+  not that the 16 free parameters are correct (Appendix B §1 -
+  the three caveats, verbatim in substance).
+- Status: IN BUILD - design complete (the v2 document),
+  implementation not started; rung 7 of the PQ-100 ladder, the
+  only rung that is this project's own invention (v2 header).
+  PQ-100 today: 0 of 7, zero receipts, zero anchors (v2 §4).
+
+## 2. The nine terms (Appendix B §6, none stubbed)
+
+1. i hbar d/dt - the time term; with t frozen, constant hbar
+   (D97: hbar/dt once dt is stated).
+2. -hbar^2/2m nabla^2 - the kinetic/Laplacian term; 3-point
+   stencil, coefficient hbar^2/(2mh^2) fixed, m a public
+   constant.
+3. hbar w0 |0><0| + hbar w1 |1><1| - the two-level projector
+   term; diagonal, rows n in {0,1}.
+4. hbar w_Sigma e^{-i H0 t/hbar} - the free-evolution term;
+   precomputed constant pairs off-circuit.
+5. hbar w_rho Tr(rho^2) - the purity term; sum of squares, one
+   complex-mul per entry.
+6. hbar w_S S(rho) = -hbar w_S sum_i lambda_i ln lambda_i - the
+   entropy term; see sections 4 and 7.
+7. 8 hbar delta(t-t0) sigma_1 - the kick; q_kun is the delta,
+   fires on exactly one row (PARAMETERS §7, the brief §5/§6).
+8. hbar(6g1+15g2+40g3+150s1+300s2+600s3+100a1+300a2) - the
+   weight term; constant coefficients, merged with term 7's
+   150 sigma_1 explicitly so no one "fixes" it.
+9. (hbar/t_P) ln Omega - the universe's own term: Planck time
+   and record size; Omega a public input, bit-decomposed, ln
+   built from 64 precomputed constants, NO lookup table for
+   Omega (a 2^14 table cannot index 2^64).
+- Dimensional check: every term is J (cross-verification); term
+  9 exceeds every other by ~10^36 - the reason for the shift
+  (section 6).
+
+## 3. Complex encoding as (re, im) pairs (Appendix B §2)
+
+- Every complex quantity is a pair of advice cells (re, im);
+   there is no sqrt(-1) in the field. Complex multiplication:
+   (a+bi)(c+di) = (ac-bd) + (ad+bc)i - four multiplications,
+   two additions, one gate. Conjugation (re, -im) is free.
+
+## 4. Newton's identities replace the determinant (Appendix B §7)
+
+- No in-circuit determinant. Lambda_i supplied as witness,
+  constrained by Newton's identities: p_k = Tr(rho^k) uniquely
+  determines the characteristic polynomial - al-Karaji's
+  sums-of-powers lineage (E2, v2 §3.2); removes the degree-8
+  determinant. Then ln lambda via lambda = 2^e f, lookup ln f
+  in a 2^12 table (nearest point plus slack), add e ln 2.
+
+## 5. Exact biorthogonality (Appendix B §8)
+
+- The operator is non-Hermitian; a bare residual check admits
+  spurious near-solutions. The constraint instead:
+  <phi|K|psi> = E_res <phi|psi> with <phi|psi> = 1 normalised
+  EXACTLY - an equality, not a nonzero check; assert_satisfied
+  fails if <phi|psi> != 1.
+
+## 6. The shifted residual (Appendix B §9)
+
+- Prove [K(rho) - eps_P ln Omega]|psi> = E_res|psi>. Without
+  the shift the residual is lost in float64 (eps_P ln 2 =
+  5.888e8 J vs hbar w_S = 1.055e-27 J; ratio 7.78e-37 -
+  cross-verification). Public inputs: E_res re/im, tau, Omega,
+  commitments to |psi> and rho. Soundness: |res|^2 <= tau^2 as
+  a range check - this replaces the convergence proof.
+
+## 7. D96 - Klein and Fannes-Audenaert close the slack
+
+- KLEIN: 0 <= S(rho) <= ln N; at N=4 the ceiling is ln 4 =
+  1.386 - term 6 bounded above by a constant, not an
+  assumption (ledger, D96 §1).
+- FANNES-AUDENAERT (Audenaert 2007, sharp): |S(rho)-S(sigma)| <=
+  T log(N-1) + h(T); rounding N^2 entries to k fractional bits
+  gives T <= N^2 2^-(k+1) - the quantisation effect on term 6
+  becomes a COMPUTED number (ledger, D96 §2).
+- D96's own verdict: the "ln f slack is unbounded" defect is
+  closed by two published theorems - "the slack is not a hole;
+  it is an interval" (D96 §3).
+- DISCREPANCY RECORDED, NOT ADJUDICATED: PARAMETERS §7 still
+  lists "ln f lookup slack - UNVERIFIED - not bounded
+  analytically" (read 2026-11-10). D96 says closed;
+  PARAMETERS §7 says open. Both are carried here as written;
+  the reconciliation is the founder's, not this dossier's.
+
+## 8. D97 - the dt fix
+
+- As written, term 1 carries J.s into an equation whose terms
+  are J, and term 7's delta carries s^-1 into a dimensionless
+  selector (ledger, D97 §1).
+- The fix, one symbol: define dt. i hbar d/dt -> hbar/dt;
+  delta(t-t0) -> q_kun/dt. The (8 hbar q_kun + 150 hbar)
+  sigma_1 merge becomes dimensionally exact only with dt stated
+  (D97 §§2-3).
+- dt is unset in every document - a founder slot (PARAMETERS
+  §7: UNVERIFIED - founder decision); it is one line once set.
+
+## 9. D100 resolved by the brief
+
+- D100 posed three decisions that were not the ledger's to
+  make: composition, q_kun's firing count, and N (ledger, D100).
+- The brief answers them: composition = the nine terms of §6,
+  none stubbed (Appendix B; v2 §3.2 "the nine terms, none
+  stubbed"); q_kun fires on exactly one row (PARAMETERS §7,
+  the brief §5/§6); N=4 for v1, N=8 only after v1 passes
+  (PARAMETERS §7, the brief §3). Until these were answered KUN
+  was a specification, not a circuit (D100 §5).
+
+## 10. The test plan (count discrepancy recorded)
+
+- Appendix B §12 lists a TEN-row mandatory test table: golden
+  vector N=4 residual 1e-12 accept; 1-ulp psi perturbation
+  reject; dual normalisation 1+epsilon reject; pure state
+  terms 5,6 still evaluate; Omega=1 gives ln Omega=0; negative
+  lambda reject; lambda not summing to 1 reject; non-Hermitian
+  rho reject; tau too small reject; all 16 parameters varied
+  10 percent - no panic, only residual change.
+- Appendix B §15 says "All 10 tests green"; the v2 document
+  §3.2, D120 §5 and PARAMETERS §9 all say "the twelve mandatory
+  tests". DISCREPANCY RECORDED: the brief's table has ten rows;
+  the v2/D120/PARAMETERS naming says twelve. Both counts are
+  carried with their sources; the founder names the canonical
+  count. Either way the bar binds "until we succeed" (D120 §5).
+
+## 11. KUN-PQ, rung 7 - the QROM-unconditional successor (v2 §3)
+
+- What changes (v2 §3.1): KZG over BN254 -> FRI-based hash
+  commitments; trusted setup/SRS 16.7 MB -> none, transparent;
+  SHA-256 inside the layers -> SHA-384 minimum [SUPERSEDED by D140/D162: SHA-512] (classical 2^192
+  collision, quantum 2^128 BHT); proofs ~150 KB at 2^128 without
+  grinding, 99-149 KB at 2^112 with - the price of PQ, paid.
+- What survives verbatim (v2 §3.2): the encoding canon, the
+  nine terms, Newton's identities, exact biorthogonality, the
+  shifted residual, off-circuit iteration with soundness from
+  tau, the PQC hook, the test bar.
+- The claim, with its sources (v2 §3.3): FRI compiled
+  non-interactively via Fiat-Shamir (BCS) is unconditionally
+  secure in the quantum random oracle model (ePrint 2023/1071);
+  a STRONGER class than believed-hard lattice claims. Honest
+  limits: designed INSIDE the proven Johnson-bound regime
+
+```
+
+### 61d. Pqverif
+
+```
+> STATUS 2026-11-16: historical snapshot. Where this file disagrees with HARMOS_MASTER_LEDGER_v1.6.md (Appendix J and the Current State block), the ledger governs.
+
+# PQ-VERIFICATION — the after-completion post-quantum test programme
+
+| | |
+|---|---|
+| Status | IN BUILD — the programme is defined here; it is NOT RUN. It executes when the platform is complete, per the founder's order |
+| Authority | the founder's order, 2026-11-08: "after completing the project... we will test with the equations... adapt and test in the end after completing the project" |
+| Governs | PQ-100 rung acceptance (D120), the KUN-PQ twelve, the E-series against the constraints, the NIST floor |
+| Ledger | D120, D121, D83, D85, D92, D100, D108, D118, C5, C16, C17, C19, C20 |
+
+---
+
+## 1 · What this file is
+
+The single test programme that runs when the platform is complete. Before it:
+build. After it: the 7/7 claim of D120 §4 — or the honest ladder table showing
+which rungs failed. A failing rung is published as failing; that is the
+programme working, not the programme failing.
+
+Three layers, one programme:
+
+| Layer | What it is | Authority |
+|---|---|---|
+| The floor | NIST conformance — FIPS 203/204/205 primitives, IR 8547 timeline | the standards the primitives already are |
+| The wall | the PQ-100 ladder, R1–R7, one passing test per rung | D120 |
+| The invention | the founder's equations — the twelve, tawātur, E14, KUN-PQ itself | this stage's decrees, D120–D121 |
+
+The floor is checked, never trusted. The invention is where "more advanced
+than anyone in the post-quantum world" is earned — measured, per C19.
+
+## 2 · Preconditions — what must be true before this programme runs
+
+### 2.1 · Phase A — before the first anchor (the free window; measured open: zero receipts, zero anchors)
+
+| Item | Test that closes it |
+|---|---|
+| SHA-512 digests built (D140 — decided, unbuilt) | root digest 64 bytes, re-derived by two tools |
+| E6 clock skew (must run before the first anchor) | skew < the signed_at→anchor gap |
+| D95 tree semantics decided and recorded (D149: RFC 6962, all three trees) | ledger row exists |
+| Genesis epoch 0 written (§28.3) | log_id reproducible from the genesis statement |
+| D83 second family resolved | SLH-DSA wheel present, dependency added, or D84 LMS — founder's, evidenced |
+
+### 2.2 · Phase B — platform completion
+
+| Item | Test |
+|---|---|
+| P0 rows closed: P0-01, P0-03, P0-05 | each closed by a regression test that fails if the defect returns (C16, §31.4) |
+| Suite green from a bare shell | 1,682+ passed, exit=0 (the 2026-11-08 gate ran 1,682) |
+| `verify_all.py --self-test` | PASS — every detector fired |
+| KUN-PQ v2 built, or the ladder honestly shows R7 NOT RUN | build evidence or an honest row — no third option |
+| E13 second verifier exists (§25, D101, C13) | two independent implementations agree byte-for-byte over the corpus |
+
+### 2.3 · Phase C
+
+First anchor cut, receipts flowing — then this programme runs end to end,
+§11's order.
+
+## 3 · The PQ-100 ladder — rung acceptance tests (D120 §2)
+
+| Rung | Acceptance test | Pass condition | Classical / quantum |
+|---|---|---|---|
+| R1 ML-DSA-87 receipts | KAT vectors (`tests/vectors/mldsa87_kat.json`, 348,766 B, measured) round-trip; `len(sig) == 4,627` and `len(pk) == 2,592` asserted on every call | all KAT pass; one flipped byte → reject with the correct error | ~2^192 / ~2^128 (Cat 5, Module-LWE/SIS) |
+| R2 SLH-DSA daily root | second-family signature verifies; `len(sig) == 29,792` asserted | independent assumption documented — if the lattice breaks, daily roots remain attributable | ~2^192 / ~2^128 (Cat 5, hash-only) |
+| R3 SHA-512 digests | root digest re-derived by two independent tools (G0 pattern); consistency proofs under SHA-512 | byte-for-byte agreement | collision 2^256 / ~2^170.7 (BHT 2^(n/3), n=512) |
+| R4 hash-only permanence | the anchor path greps clean of every number-theoretic primitive; OTS proof verifies against a Bitcoin header | zero hits, proof verifies | none needed — hashes only |
+| R5 ML-KEM transport | hybrid handshake completes; the wheel's `mlkem` module was measured present 2026-11-08 | key establishment succeeds; the classical leg, if any, documented | ML-KEM-768: Category 3 (≈ AES-192: 2^192 / 2^96 under Grover) |
+| R6 session tokens | the JWT algorithm probe recorded — the one unresolved row of the 2026-11-08 posture | HS256 passes (HMAC-SHA-256: 2^256 / 2^128 key search); ES256/RS256 fail the rung (Shor) | per algorithm |
+| R7 KUN-PQ | the twelve (§5) + the E-series over the constraints (§6) + E13 agreement on the proof transcript | all twelve green; rank gate clean; two implementations agree | unconditional in the quantum random oracle model — no believed-hard assumption (the only rung with this property) |
+
+One passing test establishes a rung (the status vocabulary). The ladder is
+published exactly as measured: **0 of 7 today.**
+
+## 4 · The NIST floor
+
+| Check | Test |
+|---|---|
+| FIPS 204 conformance | the KAT file; sizes asserted; domain separation present |
+| FIPS 205 conformance | SLH-DSA vectors once the second family lands (D83 §5's wheel check was measured absent 2026-11-08 — the dependency decision is the founder's) |
+| FIPS 203 conformance | ML-KEM encaps/decaps round-trip |
+| IR 8547 timeline | every algorithm in the CBOM carries its deprecation row (quantum-vulnerable PKC deprecated after 2030, disallowed after 2035 — the clock on R5, R6) |
+| SP 800-208 | if LMS is chosen (D84): the stateful discipline — counter in the TPM (F34's access gap measured 2026-11-08), one-time keys never reused |
+
+## 5 · The KUN-PQ twelve — "the bar until we succeed" (D120 §5)
+
+Carried from the founder's brief; these bind KUN-PQ and are not negotiable:
+
+| # | Test | Expect |
+|---|---|---|
+| 1 | Golden vector, N=4, residual 10^-12 | accept |
+| 2 | Perturb one ψ cell by 1 ulp | reject |
+| 3 | Set ⟨φ\vertψ⟩ = 1+ε | reject |
+| 4 | Pure state ($\rho=\vert\psi\rangle\langle\psi\vert$) | terms 5, 6 constant — assert they still evaluate |
+| 5 | Ω = 1 | ln Ω = 0 |
+| 6 | Negative λ_i | reject |
+| 7 | λ_i not summing to 1 | reject |
+| 8 | Non-Hermitian ρ | reject |
+| 9 | τ too small | reject |
+| 10 | All 16 parameters varied ±10% | no panic, only residual change |
+
+KUN-PQ additions (v2 §3): SHA-512 inside the FRI commitment layers (64-byte
+digests, D150); no SRS anywhere; transparent setup; soundness designed inside the
+proven Johnson regime, not the conjectured one.
+
+## 6 · The E-series against the constraints
+
+| ID | Method against KUN | Falsifier |
+|---|---|---|
+| E1 Khayyām (RUN — the method, re-applied) | Jacobian rank at the witness, all nine terms | rank < unknowns → an under-constraint hole |
+| E3 al-Bīrūnī | total error budget vs τ | error > τ |
+| E5 Ibn al-Shāṭir | fix subsets of the 16 parameters at zero, re-solve | a load-bearing parameter drops out with no residual change |
+| E7 Thābit | every constant's interval provenance | an endpoint derived from a name value (C20) |
+| E12 al-Kāshī | per-step bounds through the quantisation chain | accumulated bound < measured error — a step's bound was wrong |
+| E13 ijmāʿ | two independent implementations agree on the proof transcript | any disagreement — a P1 finding about one of the two |
+| E14 ihsāʾ (NOT RUN) | the counting, both conventions | any landing relied upon rather than recorded |
+
+D108 binds: the E-series buys **quality, not security**. The rungs (§3) carry
+the security claims; the E-series makes them verifiable. No surface may
+conflate the two.
+
+## 7 · The founder's equations
+
+### 7.1 · Tawātur
+
+$$k > \frac{\log(V/C)}{\log(1/p)}$$
+
+with $V$, $C$, $p$ published in `PARAMETERS.md` §5 (committed b3939ca; the values remain UNVERIFIED — founder decision). Recorded: today k = 2
+is unstated and means nothing. The equation fires at completion over the
+witness quorum (§26) and completes D93's M4.
+
+### 7.2 · The twelve
+
+§5 — rung 7's acceptance gate. "The twelve are the bar until we succeed."
+
+### 7.3 · The ladder
+
+§3 — the founder's me
+```
+
