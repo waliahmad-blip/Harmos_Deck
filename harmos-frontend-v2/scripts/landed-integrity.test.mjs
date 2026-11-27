@@ -203,3 +203,11 @@ test("no module footer asserts a sealing status the deployment does not have", (
     for (const b of banned) assert.ok(!t.includes(b), `${relative(ROOT, f)} asserts "${b}"`);
   }
 });
+
+test("a positive glyph is never unconditional beside a conditional result class", () => {
+  for (const f of SVELTES) {
+    const t = read(f);
+    const bad = t.match(/class:ok=\{[^}]+\}>✓/g);
+    assert.ok(!bad, `${relative(ROOT, f)} renders ✓ regardless of the result: ${bad}`);
+  }
+});

@@ -465,8 +465,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <textarea class="pqc-field mono" bind:value={sealText} rows="2" aria-label="Text to seal"></textarea>
         <button class="pqc-btn mono" onclick={runSealOp}>EXECUTE {sealMode.toUpperCase()}</button>
         {#if sealOut}<div class="pqc-out mono"><div class="po-row"><span>BLOB</span><span class="po-v" title={sealOut.blob}>{sealOut.blob.slice(0, 24)}…</span></div><div class="po-row"><span>BOUND</span><span class="po-v">{sealOut.binding}</span></div></div>{/if}
-        {#if unsealOut}<div class="op-verdict mono" class:ok={unsealOut.compliant}>✓ unsealed · policy compliance {unsealOut.compliant ? "PASS" : "FAIL"}<div class="unseal-text">{unsealOut.text}</div></div>{/if}
-        {#if validateOut}<div class="op-verdict mono" class:ok={validateOut.valid}>✓ {validateOut.detail}</div>{/if}
+        {#if unsealOut}<div class="op-verdict mono" class:ok={unsealOut.compliant}>{unsealOut.compliant ? "✓" : "✗"} unsealed · policy compliance {unsealOut.compliant ? "PASS" : "FAIL"}<div class="unseal-text">{unsealOut.text}</div></div>{/if}
+        {#if validateOut}<div class="op-verdict mono" class:ok={validateOut.valid}>{validateOut.valid ? "✓" : "✗"} {validateOut.detail}</div>{/if}
       </section>
 
       <!-- 18/19 · PUF -->
