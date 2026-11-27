@@ -23,6 +23,7 @@
   }
 
 
+  import ListEmpty from "../components/ListEmpty.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#fb7185"; // verdict rose
@@ -111,7 +112,7 @@
     try {
       const res = (await gateway.verdict.dispute(d.dispute_id)) as Any;
       const rows = (res.evidence ?? []) as Evidence[];
-      if (rows.length) evidence = rows;
+      evidence = rows;
       claimantW = (res.claimant_weight as number) ?? claimantW;
       respondentW = (res.respondent_weight as number) ?? respondentW;
       evSrc = "LIVE";
@@ -780,6 +781,7 @@
           </span>
         </div>
         <div class="vd-evpool">
+          {#if evidence.length === 0}<ListEmpty icon="evidence" accent="#fb7185" title="NO EVIDENCE SERVED" body="The pool is empty. Submit a packet to open the weighing." hint="CLAIMANT VS RESPONDENT" />{/if}
           {#each evidence as e (e.evidence_id)}
             <div class="vd-ev mono">
               <span class="vd-ev-side" style="color: {e.side === 'CLAIMANT' ? A : V}">{e.side.slice(0, 5)}</span>

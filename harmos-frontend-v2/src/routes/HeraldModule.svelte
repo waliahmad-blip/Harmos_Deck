@@ -12,6 +12,7 @@
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
+  import ListEmpty from "../components/ListEmpty.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#38bdf8"; // herald sky
@@ -146,7 +147,7 @@
     try {
       const d = (await gateway.herald.deliveries()) as Any;
       const rows = (d.deliveries ?? []) as Delivery[];
-      if (rows.length) { deliveries = rows; dlvSrc = "LIVE"; }
+      deliveries = rows; dlvSrc = "LIVE";
     } catch { dlvSrc = "SIM"; }
   }
 
@@ -291,12 +292,12 @@
     try {
       const res = (await gateway.herald.templates()) as Any;
       const rows = (res.templates ?? []) as Template[];
-      if (rows.length) { templates = rows; tplSrc = "LIVE"; }
+      templates = rows; tplSrc = "LIVE";
     } catch { tplSrc = "SIM"; }
     try {
       const res = (await gateway.herald.webhooks()) as Any;
       const rows = (res.webhooks ?? []) as Webhook[];
-      if (rows.length) { webhooks = rows; whSrc = "LIVE"; }
+      webhooks = rows; whSrc = "LIVE";
     } catch { whSrc = "SIM"; }
     try { latencyStats = (await gateway.herald.statsLatency()) as Any; } catch { latencyStats = { p50: 3.1, p95: 88, p99: 132 }; }
     try {
@@ -314,7 +315,7 @@
       try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
       try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; broadcasts = rows; brdSrc = "LIVE"; } catch { brdSrc = "SIM"; }
       try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; subs = rows; subSrc = "LIVE"; } catch { subSrc = "SIM"; }
-      try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; if (rows.length) { deliveries = rows; dlvSrc = "LIVE"; } } catch { dlvSrc = "SIM"; }
+      try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; deliveries = rows; dlvSrc = "LIVE"; } catch { dlvSrc = "SIM"; }
       try { const g = (await gateway.herald.digest()) as Any; const rows = (g.entries ?? []) as DigestEntry[]; digest = rows; digSrc = "LIVE"; } catch { digSrc = "SIM"; }
     }
     void loadExtended();
@@ -520,6 +521,7 @@
           <input class="hd-input mono" type="text" bind:value={tplVars} placeholder={'preview vars JSON — {"batch":"B-9","amount":"42"}'} />
         </div>
         <div class="hd-list" style="margin-top: 10px">
+          {#if templates.length === 0}<ListEmpty icon="templates" accent="#ffb000" title="NO TEMPLATES SERVED" body="No reusable payloads. Author one to standardize broadcasts." hint="VARIABLES / PREVIEW / PUBLISH" />{/if}
           {#each templates as t (t.template_id)}
             <div class="hd-trow mono">
               <span class="hd-tname">{t.name}</span>
@@ -585,6 +587,7 @@
           </span>
         </div>
         <div class="hd-list">
+          {#if deliveries.length === 0}<ListEmpty icon="deliveries" accent="#7aa0d2" title="NO DELIVERIES SERVED" body="No dispatch attempts yet. Publish a broadcast to fan out." hint="RETRY / DEAD-LETTER / PURGE" />{/if}
           {#each deliveries.slice(0, 6) as d (d.delivery_id)}
             <div class="hd-drow mono">
               <span class="hd-did">{d.delivery_id}</span>
@@ -626,6 +629,7 @@
           <span class="src-chip" class:live={whSrc === "LIVE"}>{whSrc}</span>
         </div>
         <div class="hd-list">
+          {#if webhooks.length === 0}<ListEmpty icon="webhooks" accent="#22c55e" title="NO WEBHOOKS SERVED" body="No endpoints registered. Add one to receive signed events." hint="HMAC-SHA256 / ROTATE / TEST" />{/if}
           {#each webhooks as w (w.webhook_id)}
             <div class="hd-wrow mono">
               <span class="hd-wlabel">{w.label || w.webhook_id}</span>

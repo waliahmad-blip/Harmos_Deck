@@ -13,6 +13,7 @@
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 
+  import ListEmpty from "../components/ListEmpty.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#10b981"; // vault emerald
@@ -88,7 +89,7 @@
       await gateway.custodian.executeSettlement(id);
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
-      if (rows.length) settlements = rows;
+      settlements = rows;
       actionError = "";
       sealPulse = true;
       setTimeout(() => (sealPulse = false), 1500);
@@ -137,7 +138,7 @@
       await gateway.custodian.placeHold({ wallet_id: w.wallet_id, amount: holdAmt, reason: holdReason.trim() });
       const h = (await gateway.custodian.holds("ACTIVE")) as Any;
       const rows = (h.holds ?? []) as Hold[];
-      if (rows.length) holds = rows;
+      holds = rows;
     } catch (e) {
       if (sealRefused(e)) {
         sealRetry = { label: "HOLD", seconds: sealRetrySeconds(e), run: () => void placeHold() };
@@ -205,7 +206,7 @@
     try {
       const h = (await gateway.custodian.holds()) as Any;
       const rows = (h.holds ?? []) as Hold[];
-      if (rows.length) { holds = rows; holdsSrc = "LIVE"; }
+      holds = rows; holdsSrc = "LIVE";
     } catch { holdsSrc = "SIM"; }
   }
 
@@ -221,7 +222,7 @@
     try {
       const l = (await gateway.custodian.ledger()) as Any;
       const rows = (l.entries ?? []) as LedgerEntry[];
-      if (rows.length) { ledger = rows; ledSrc = "LIVE"; }
+      ledger = rows; ledSrc = "LIVE";
     } catch { ledSrc = "SIM"; }
   }
 
@@ -319,7 +320,7 @@
       await gateway.custodian.createSettlement({ from_wallet: from, to_wallet: to, amount: newSettleAmt, memo: "console batch" });
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
-      if (rows.length) { settlements = rows; setSrc = "LIVE"; }
+      settlements = rows; setSrc = "LIVE";
     } catch (e) {
       if (sealRefused(e)) {
         sealRetry = { label: "SETTLEMENT", seconds: sealRetrySeconds(e), run: () => void queueSettlement() };
@@ -335,7 +336,7 @@
       await gateway.custodian.cancelSettlement(id);
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
-      if (rows.length) settlements = rows;
+      settlements = rows;
       actionError = "";
     } catch (e) {
       actionError = e instanceof Error ? `CANCEL REFUSED — ${e.message}` : "CANCEL REFUSED";
@@ -349,7 +350,7 @@
       await gateway.custodian.batchExecute({ batch_ids: queued });
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
-      if (rows.length) settlements = rows;
+      settlements = rows;
       actionError = "";
       sealPulse = true;
       setTimeout(() => (sealPulse = false), 1500);
@@ -480,9 +481,9 @@
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
       try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { walSrc = "SIM"; }
-      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; if (rows.length) { holds = rows; holdsSrc = "LIVE"; } } catch { holdsSrc = "SIM"; }
-      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; if (rows.length) { settlements = rows; setSrc = "LIVE"; } } catch { setSrc = "SIM"; }
-      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; if (rows.length) { ledger = rows; ledSrc = "LIVE"; } } catch { ledSrc = "SIM"; }
+      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; } catch { holdsSrc = "SIM"; }
+      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; } catch { setSrc = "SIM"; }
+      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; ledger = rows; ledSrc = "LIVE"; } catch { ledSrc = "SIM"; }
       void refreshPayouts(); void refreshWithdrawals(); void loadExpiring(); void loadExtendedStats();
     }
     ready = true;
@@ -695,6 +696,7 @@
           <span class="src-chip" class:live={holdsSrc === "LIVE"}>{holdsSrc}</span>
         </div>
         <div class="cu-list">
+          {#if holds.length === 0}<ListEmpty icon="holds" accent="#f59e0b" title="NO HOLDS SERVED" body="No funds are reserved. Every wallet balance is fully available." hint="HOLDS RESERVE / RELEASE FREES" />{/if}
           {#each holds as h (h.hold_id)}
             <div class="cu-row mono cu-holdrow">
               <span class="cu-id">{h.hold_id}</span>
@@ -749,6 +751,7 @@
           <button type="button" class="cu-btn mono cu-btn-mini" style="--cu-a: {AMBER}" onclick={batchExecuteAll} disabled={!settlements.some((s) => s.status === "QUEUED")}>EXECUTE ALL QUEUED</button>
         </div>
         <div class="cu-list">
+          {#if settlements.length === 0}<ListEmpty icon="settlements" accent="#00bb7f" title="NO SETTLEMENTS SERVED" body="No batches are queued or executed. Create one to move funds." hint="QUOTE / QUEUE / EXECUTE" />{/if}
           {#each settlements as s (s.batch_id)}
             <div class="cu-row mono cu-settle">
               <span class="cu-id">{s.batch_id}</span>
@@ -837,6 +840,7 @@
           </span>
         </div>
         <div class="cu-ledger">
+          {#if ledger.length === 0}<ListEmpty icon="ledger" accent="#00e5ff" title="NO LEDGER ENTRIES" body="No movements have settled against this wallet yet." hint="APPEND-ONLY / IMMUTABLE" />{/if}
           {#each ledger as e (e.entry_id)}
             <button type="button" class="cu-lrow mono cu-lrow-btn" onclick={() => inspectLedger(e)}>
               <span class="cu-lkind cu-k-{e.kind.toLowerCase().replace(/_/g, '')}">{e.kind}</span>
