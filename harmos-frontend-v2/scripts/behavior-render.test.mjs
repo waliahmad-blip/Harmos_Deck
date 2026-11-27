@@ -148,3 +148,30 @@ test("LocalFallback accepts an override label and detail", async () => {
   assert.match(b, /OFFLINE ESTIMATE/);
   assert.match(b, /engine unreachable/);
 });
+
+test("LocalFallback marks the estimate as non-authoritative", async () => {
+  const b = await html(...LF, {});
+  assert.match(b, /NOT THE ENGINE/);
+  assert.match(b, /lf-hatch/);
+  assert.match(b, /lf-pill/);
+});
+
+test("LocalFallback exposes a breathing medallion and a status region", async () => {
+  const b = await html(...LF, {});
+  assert.match(b, /lf-ring/);
+  assert.match(b, /role="status"/);
+  assert.match(b, /aria-live="polite"/);
+});
+
+test("LocalFallback keeps its default estimate copy intact", async () => {
+  const b = await html(...LF, {});
+  assert.match(b, /Server simulate is unavailable/);
+  assert.match(b, /not the engine&#39;s ruling|not the engine's ruling/);
+});
+
+test("LocalFallback override replaces both label and detail", async () => {
+  const b = await html(...LF, { label: "OFFLINE ESTIMATE", detail: "engine unreachable" });
+  assert.match(b, /OFFLINE ESTIMATE/);
+  assert.doesNotMatch(b, /LOCAL HEURISTIC/);
+  assert.match(b, /engine unreachable/);
+});
