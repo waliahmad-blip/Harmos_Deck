@@ -266,8 +266,18 @@
   async function closeSelected() {
     const d = sel;
     if (!d || d.status !== "RULED") return;
-    try { await gateway.verdict.close(d.dispute_id); dispSrc = "LIVE"; } catch { /* SIM */ }
-    disputes[selDisp] = { ...d, status: "CLOSED" };
+    try {
+      await gateway.verdict.close(d.dispute_id);
+      dispSrc = "LIVE";
+      disputes[selDisp] = { ...d, status: "CLOSED" };
+    } catch (e) {
+      if (sealRefused(e)) {
+        sealRetry = { label: "CLOSE", seconds: sealRetrySeconds(e), run: () => void closeSelected() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `CLOSE REFUSED — ${e.message}` : "CLOSE REFUSED: dispute unchanged";
+      }
+    }
   }
 
   async function verifyEvidencePool() {
@@ -297,9 +307,13 @@
   }
 
   async function retractOne(e: Evidence) {
-    try { await gateway.verdict.retractEvidence(e.evidence_id); await loadEvidence(); } catch {
-      evidence = evidence.filter((x) => x.evidence_id !== e.evidence_id);
-      if (e.side === "CLAIMANT") claimantW = Math.max(0, claimantW - e.weight); else respondentW = Math.max(0, respondentW - e.weight);
+    try { await gateway.verdict.retractEvidence(e.evidence_id); await loadEvidence(); } catch (err) {
+      if (sealRefused(err)) {
+        sealRetry = { label: "RETRACTION", seconds: sealRetrySeconds(err), run: () => void retractOne(e) };
+        actionError = "";
+      } else {
+        actionError = err instanceof Error ? `RETRACTION REFUSED — ${err.message}` : "RETRACTION REFUSED: evidence unchanged";
+      }
     }
   }
 
@@ -319,18 +333,28 @@
   async function batchRuleOpen() {
     const open = disputes.filter((d) => d.status === "OPEN" || d.status === "EVIDENCE");
     if (!open.length) { batchLog = "NO OPEN DISPUTES"; return; }
+    let res: Any;
     try {
-      const res = (await gateway.verdict.batchRule({ dispute_ids: open.map((d) => d.dispute_id), note: batchNote })) as Any;
-      batchLog = `BATCH RULED ${(res.ruled as number) ?? open.length} · ${batchNote ? "note sealed" : "no note"}`;
-      dispSrc = "LIVE";
-      const d = (await gateway.verdict.disputes()) as Any;
-      const rows = (d.disputes ?? []) as Dispute[];
-      if (rows.length) disputes = rows;
-    } catch {
-      batchLog = `BATCH RULED ${open.length} (SIM)`;
-      disputes = disputes.map((d) => (d.status === "OPEN" || d.status === "EVIDENCE" ? { ...d, status: "RULED", ruling: "SPLIT", confidence: 0.5 } : d));
+      res = (await gateway.verdict.batchRule({ dispute_ids: open.map((d) => d.dispute_id), note: batchNote })) as Any;
+    } catch (e) {
+      if (sealRefused(e)) {
+        sealRetry = { label: "BATCH RULING", seconds: sealRetrySeconds(e), run: () => void batchRuleOpen() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `BATCH REFUSED — ${e.message}` : "BATCH REFUSED: no verdicts were issued";
+      }
+      batchLog = `BATCH REFUSED — ${open.length} DISPUTES UNCHANGED`;
+      return;
     }
+    batchLog = `BATCH RULED ${(res.ruled as number) ?? open.length} · ${batchNote ? "note sealed" : "no note"}`;
     batchNote = "";
+    try {
+      const d = (await gateway.verdict.disputes()) as Any;
+      disputes = (d.disputes ?? []) as Dispute[];
+      dispSrc = "LIVE";
+    } catch {
+      batchLog += " · REFRESH REFUSED — SNAPSHOT MAY BE STALE";
+    }
   }
 
   async function submitAppeal() {
@@ -340,9 +364,17 @@
       await gateway.verdict.appeal(d.dispute_id, { appellant: appellant.trim(), grounds: appealGrounds.trim() });
       appealLog = "APPEAL FILED — dispute re-queued";
       dispSrc = "LIVE";
-    } catch { appealLog = "APPEAL FILED (SIM)"; }
-    disputes[selDisp] = { ...d, status: "APPEALED" };
-    appellant = appealGrounds = "";
+      disputes[selDisp] = { ...d, status: "APPEALED" };
+      appellant = appealGrounds = "";
+    } catch (e) {
+      if (sealRefused(e)) {
+        sealRetry = { label: "APPEAL", seconds: sealRetrySeconds(e), run: () => void submitAppeal() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `APPEAL REFUSED — ${e.message}` : "APPEAL REFUSED: dispute unchanged";
+      }
+      appealLog = "APPEAL REFUSED — DISPUTE UNCHANGED";
+    }
   }
 
   async function ruleAppealNow() {
@@ -352,7 +384,15 @@
       const v = (await gateway.verdict.ruleAppeal(d.dispute_id, { note: "appeal review" })) as Any;
       appealLog = `APPEAL RULED: ${v.ruling} @ ${((v.confidence as number) * 100).toFixed(0)}%`;
       verdicts = [{ verdict_id: v.verdict_id as string, dispute_id: d.dispute_id, ruled_at: v.ruled_at as string, ruling: v.ruling as string, confidence: v.confidence as number, evidence_merkle: v.evidence_merkle as string, chain_hash: v.chain_hash as string, prev_chain_hash: v.prev_chain_hash as string }, ...verdicts];
-    } catch { appealLog = "APPEAL RULED (SIM): chain extended"; }
+    } catch (e) {
+      if (sealRefused(e)) {
+        sealRetry = { label: "APPEAL RULING", seconds: sealRetrySeconds(e), run: () => void ruleAppealNow() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `APPEAL RULING REFUSED — ${e.message}` : "APPEAL RULING REFUSED: no verdict was issued";
+      }
+      appealLog = "APPEAL RULING REFUSED — CHAIN UNCHANGED";
+    }
   }
 
   async function auditChain() {
@@ -451,12 +491,12 @@
       try {
         const d = (await gateway.verdict.disputes()) as Any;
         const rows = (d.disputes ?? []) as Dispute[];
-        if (rows.length) { disputes = rows; dispSrc = "LIVE"; await loadEvidence(); }
+        disputes = rows; dispSrc = "LIVE"; await loadEvidence();
       } catch { dispSrc = "SIM"; }
       try {
         const v = (await gateway.verdict.verdicts()) as Any;
         const rows = ((v.verdicts ?? []) as Verdict[]);
-        if (rows.length) { verdicts = rows; vdtSrc = "LIVE"; }
+        verdicts = rows; vdtSrc = "LIVE";
       } catch { vdtSrc = "SIM"; }
       void loadExtendedStats();
       void loadCitations();

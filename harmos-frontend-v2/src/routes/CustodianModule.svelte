@@ -213,7 +213,7 @@
     try {
       const w = (await gateway.custodian.wallets()) as Any;
       const rows = (w.wallets ?? []) as Wallet[];
-      if (rows.length) { wallets = rows; walSrc = "LIVE"; }
+      wallets = rows; walSrc = "LIVE";
     } catch { walSrc = "SIM"; }
   }
 
@@ -237,7 +237,7 @@
     try {
       const p = (await gateway.custodian.payouts()) as Any;
       const rows = (p.payouts ?? []) as Payout[];
-      if (rows.length) { payouts = rows; paySrc = "LIVE"; }
+      payouts = rows; paySrc = "LIVE";
     } catch { paySrc = "SIM"; }
   }
 
@@ -320,8 +320,13 @@
       const s = (await gateway.custodian.settlements()) as Any;
       const rows = (s.settlements ?? []) as Settlement[];
       if (rows.length) { settlements = rows; setSrc = "LIVE"; }
-    } catch {
-      settlements = [{ batch_id: "SET-SIM" + settlements.length, from_wallet: from, to_wallet: to, amount: newSettleAmt, fee: Math.max(0.01, newSettleAmt * 0.0025), status: "QUEUED", reference: null }, ...settlements];
+    } catch (e) {
+      if (sealRefused(e)) {
+        sealRetry = { label: "SETTLEMENT", seconds: sealRetrySeconds(e), run: () => void queueSettlement() };
+        actionError = "";
+      } else {
+        actionError = e instanceof Error ? `SETTLEMENT REFUSED — ${e.message}` : "SETTLEMENT REFUSED: nothing queued";
+      }
     }
   }
 
@@ -474,7 +479,7 @@
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
-      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; if (rows.length) { wallets = rows; walSrc = "LIVE"; } } catch { walSrc = "SIM"; }
+      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { walSrc = "SIM"; }
       try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; if (rows.length) { holds = rows; holdsSrc = "LIVE"; } } catch { holdsSrc = "SIM"; }
       try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; if (rows.length) { settlements = rows; setSrc = "LIVE"; } } catch { setSrc = "SIM"; }
       try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; if (rows.length) { ledger = rows; ledSrc = "LIVE"; } } catch { ledSrc = "SIM"; }

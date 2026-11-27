@@ -138,7 +138,7 @@
     try {
       const b = (await gateway.herald.broadcasts()) as Any;
       const rows = (b.broadcasts ?? []) as Broadcast[];
-      if (rows.length) { broadcasts = rows; brdSrc = "LIVE"; }
+      broadcasts = rows; brdSrc = "LIVE";
     } catch { brdSrc = "SIM"; }
   }
 
@@ -312,10 +312,10 @@
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
-      try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; if (rows.length) { broadcasts = rows; brdSrc = "LIVE"; } } catch { brdSrc = "SIM"; }
-      try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; if (rows.length) { subs = rows; subSrc = "LIVE"; } } catch { subSrc = "SIM"; }
+      try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; broadcasts = rows; brdSrc = "LIVE"; } catch { brdSrc = "SIM"; }
+      try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; subs = rows; subSrc = "LIVE"; } catch { subSrc = "SIM"; }
       try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; if (rows.length) { deliveries = rows; dlvSrc = "LIVE"; } } catch { dlvSrc = "SIM"; }
-      try { const g = (await gateway.herald.digest()) as Any; const rows = (g.entries ?? []) as DigestEntry[]; if (rows.length) { digest = rows; digSrc = "LIVE"; } } catch { digSrc = "SIM"; }
+      try { const g = (await gateway.herald.digest()) as Any; const rows = (g.entries ?? []) as DigestEntry[]; digest = rows; digSrc = "LIVE"; } catch { digSrc = "SIM"; }
     }
     void loadExtended();
     ready = true;
