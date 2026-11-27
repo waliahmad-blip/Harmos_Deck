@@ -13,6 +13,7 @@
   import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 import ActionRefusal from "../components/ActionRefusal.svelte";
+  import { signatureLengthsValid } from "../lib/verifyProof";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -107,7 +108,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let sigOut = $state<{ sig: string; pk: string; vh: string } | null>(null);
   let signState = $state<"IDLE" | "SIGNING">("IDLE");
   let verifySigIn = $state("");
-  let verifySigResult = $state<"IDLE" | "VALID" | "INVALID">("IDLE");
+  let verifySigResult = $state<"IDLE" | "VALID" | "INVALID" | "REFUSED" | "UNCHECKED">("IDLE");
   async function pqcSign() {
     if (!signPayload.trim() || signState === "SIGNING") return;
     signState = "SIGNING"; actionError = "";
@@ -122,8 +123,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     verifySigResult = "IDLE"; actionError = "";
     try {
       const res = await gateway.citadel.pqcVerify({ signature: verifySigIn, payload: signPayload, public_key: sigOut?.pk ?? "" }).catch((e) => { refusal = { label: "PQC VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
-      verifySigResult = res.valid === true ? "VALID" : "INVALID";
-    } catch (e) { verifySigResult = "INVALID"; refuse(e, "POST-QUANTUM VERIFY"); }
+      // A gateway "valid" is not sufficient: the widths must match ML-DSA-87
+      // exactly, and both values are in scope here. Wrong width is a refusal,
+      // never a verdict about the signature.
+      verifySigResult = !signatureLengthsValid(verifySigIn.trim(), sigOut?.pk ?? "")
+        ? "REFUSED"
+        : res.valid === true ? "VALID" : "INVALID";
+    } catch (e) { verifySigResult = "UNCHECKED"; refuse(e, "POST-QUANTUM VERIFY"); }
   }
 
   // ── 12/13 · KEM ────────────────────────────────────────────────
@@ -430,7 +436,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             <button class="pqc-btn mono" onclick={pqcVerify} disabled={!verifySigIn.trim()}>VERIFY</button>
             {#if verifySigResult !== "IDLE"}
               <div class="op-verdict mono" class:ok={verifySigResult === "VALID"} class:bad={verifySigResult === "INVALID"}>
-                {verifySigResult === "VALID" ? "✓ signature valid · matches payload hash" : "✗ invalid signature"}
+                {verifySigResult === "VALID" ? "✓ signature valid · matches payload hash"
+                  : verifySigResult === "REFUSED" ? "! refused · signature or key is not ML-DSA-87 width"
+                  : verifySigResult === "UNCHECKED" ? "? could not check · the gateway did not answer"
+                  : "✗ invalid signature"}
               </div>
             {/if}
           </div>
