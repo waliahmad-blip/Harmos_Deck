@@ -94,6 +94,37 @@ app = FastAPI(
     openapi_url="/openapi.json" if settings.ENV == "development" else None,
 )
 
+
+# Strip HTTPBearer from genuinely public operations. FastAPI emits the
+# scheme because default-deny lives on the app. Route-level
+# openapi_extra={"security": []} does not override a parent-level
+# dependency — it only appends to the operation. This override reads
+# PUBLIC_ROUTES (the single source of truth for default-deny exemptions)
+# and clears security on each matching path.
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+    from harmos.default_deny import PUBLIC_ROUTES
+
+    schema = get_openapi(
+        title=app.title,
+        version=app.version,
+        description=app.description,
+        routes=app.routes,
+    )
+    for method, template in PUBLIC_ROUTES:
+        for candidate in (template, f"/v1{template}"):
+            op = schema.get("paths", {}).get(candidate, {}).get(method.lower())
+            if op is not None:
+                op["security"] = []
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = custom_openapi
+
+
 # ── CORS ─────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
