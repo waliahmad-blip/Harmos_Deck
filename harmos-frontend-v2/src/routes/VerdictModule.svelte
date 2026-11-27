@@ -117,7 +117,7 @@
       claimantW = (res.claimant_weight as number) ?? claimantW;
       respondentW = (res.respondent_weight as number) ?? respondentW;
       evSrc = "LIVE";
-    } catch { evSrc = "SIM"; }
+    } catch { if (!evidence.length) evSrc = "SIM"; }
   }
 
   function selectDispute(i: number) {
@@ -516,12 +516,12 @@
         const d = (await gateway.verdict.disputes()) as Any;
         const rows = (d.disputes ?? []) as Dispute[];
         disputes = rows; dispSrc = "LIVE"; await loadEvidence();
-      } catch { dispSrc = "SIM"; }
+      } catch { if (!disputes.length) dispSrc = "SIM"; }
       try {
         const v = (await gateway.verdict.verdicts()) as Any;
         const rows = ((v.verdicts ?? []) as Verdict[]);
         verdicts = rows; vdtSrc = "LIVE";
-      } catch { vdtSrc = "SIM"; }
+      } catch { if (!verdicts.length) vdtSrc = "SIM"; }
       void loadExtendedStats();
       void loadCitations();
     }

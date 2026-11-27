@@ -154,7 +154,7 @@
       const l = (await gateway.agora.listings()) as Any;
       const rows = (l.listings ?? []) as Listing[];
       listings = rows; lstSrc = "LIVE";
-    } catch { lstSrc = "SIM"; }
+    } catch { if (!listings.length) lstSrc = "SIM"; }
   }
 
   async function refreshOrders() {
@@ -162,7 +162,7 @@
       const o = (await gateway.agora.orders()) as Any;
       const rows = (o.orders ?? []) as Order[];
       orders = rows; ordSrc = "LIVE";
-    } catch { ordSrc = "SIM"; }
+    } catch { if (!orders.length) ordSrc = "SIM"; }
   }
 
   async function doSearch() {
@@ -356,8 +356,8 @@
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
-      try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; listings = rows; lstSrc = "LIVE"; } catch { lstSrc = "SIM"; }
-      try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; orders = rows; ordSrc = "LIVE"; } catch { ordSrc = "SIM"; }
+      try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; listings = rows; lstSrc = "LIVE"; } catch { if (!listings.length) lstSrc = "SIM"; }
+      try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; orders = rows; ordSrc = "LIVE"; } catch { if (!orders.length) ordSrc = "SIM"; }
     }
     void loadExtended();
     ready = true;

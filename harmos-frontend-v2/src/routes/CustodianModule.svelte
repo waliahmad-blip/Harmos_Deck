@@ -207,7 +207,7 @@
       const h = (await gateway.custodian.holds()) as Any;
       const rows = (h.holds ?? []) as Hold[];
       holds = rows; holdsSrc = "LIVE";
-    } catch { holdsSrc = "SIM"; }
+    } catch { if (!holds.length) holdsSrc = "SIM"; }
   }
 
   async function refreshWallets() {
@@ -215,7 +215,7 @@
       const w = (await gateway.custodian.wallets()) as Any;
       const rows = (w.wallets ?? []) as Wallet[];
       wallets = rows; walSrc = "LIVE";
-    } catch { walSrc = "SIM"; }
+    } catch { if (!wallets.length) walSrc = "SIM"; }
   }
 
   async function refreshLedger() {
@@ -223,7 +223,7 @@
       const l = (await gateway.custodian.ledger()) as Any;
       const rows = (l.entries ?? []) as LedgerEntry[];
       ledger = rows; ledSrc = "LIVE";
-    } catch { ledSrc = "SIM"; }
+    } catch { if (!ledger.length) ledSrc = "SIM"; }
   }
 
   async function refreshWithdrawals() {
@@ -239,7 +239,7 @@
       const p = (await gateway.custodian.payouts()) as Any;
       const rows = (p.payouts ?? []) as Payout[];
       payouts = rows; paySrc = "LIVE";
-    } catch { paySrc = "SIM"; }
+    } catch { if (!payouts.length) paySrc = "SIM"; }
   }
 
   async function freezeSelected() {
@@ -480,10 +480,10 @@
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
-      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { walSrc = "SIM"; }
-      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; } catch { holdsSrc = "SIM"; }
-      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; } catch { setSrc = "SIM"; }
-      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; ledger = rows; ledSrc = "LIVE"; } catch { ledSrc = "SIM"; }
+      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { if (!wallets.length) walSrc = "SIM"; }
+      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; } catch { if (!holds.length) holdsSrc = "SIM"; }
+      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; } catch { if (!settlements.length) setSrc = "SIM"; }
+      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; ledger = rows; ledSrc = "LIVE"; } catch { if (!ledger.length) ledSrc = "SIM"; }
       void refreshPayouts(); void refreshWithdrawals(); void loadExpiring(); void loadExtendedStats();
     }
     ready = true;
