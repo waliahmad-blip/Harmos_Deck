@@ -156,7 +156,8 @@ async def verify_marketplace_signature(
     if signer_row is None:
         return MarketplaceVerifyResponse(
             verified=False, key_id=body.key_id, checked_at=now,
-            reason="key_id not registered")
+            reason="key_id not registered",
+            reason_code="key_not_registered")
 
     if signer_row.status != "ACTIVE":
         return MarketplaceVerifyResponse(
@@ -164,7 +165,8 @@ async def verify_marketplace_signature(
             public_key_hex=signer_row.public_key_hex,
             realm_id=signer_row.realm_scope,
             checked_at=now,
-            reason=f"signer status is {signer_row.status}")
+            reason=f"signer status is {signer_row.status}",
+            reason_code="signer_not_active")
 
     try:
         payload = base64.b64decode(body.payload_b64, validate=True)
@@ -174,7 +176,8 @@ async def verify_marketplace_signature(
             public_key_hex=signer_row.public_key_hex,
             realm_id=signer_row.realm_scope,
             checked_at=now,
-            reason=f"payload_b64 decode failed: {exc}")
+            reason=f"payload_b64 decode failed: {exc}",
+            reason_code="payload_malformed")
 
     context = body.context.encode("utf-8") if isinstance(body.context, str) else body.context
     try:
@@ -187,11 +190,13 @@ async def verify_marketplace_signature(
             public_key_hex=signer_row.public_key_hex,
             realm_id=signer_row.realm_scope,
             checked_at=now,
-            reason=f"verify failed: {exc}")
+            reason=f"verify failed: {exc}",
+            reason_code="verify_error")
 
     return MarketplaceVerifyResponse(
         verified=ok, key_id=body.key_id,
         public_key_hex=signer_row.public_key_hex,
         realm_id=signer_row.realm_scope,
         checked_at=now,
-        reason="" if ok else "signature does not verify under registered key")
+        reason="" if ok else "signature does not verify under registered key",
+        reason_code="" if ok else "signature_mismatch")

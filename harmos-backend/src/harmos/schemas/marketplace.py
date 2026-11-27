@@ -2,14 +2,14 @@
 """Marketplace registration (M1) + verification (M2) schemas."""
 from __future__ import annotations
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 from pydantic import BaseModel, Field
 
 
 class MarketplaceRegisterRequest(BaseModel):
     slug: str = Field(..., min_length=2, max_length=64)
     name: str = Field(..., min_length=2, max_length=128)
-    realm_type: str = Field("P2P")
+    realm_type: Literal["P2P", "B2B", "B2C", "C2C", "B2B2C"] = Field("P2P")
     tagline: Optional[str] = Field(None, max_length=256)
     accent: str = Field("#00E5FF", max_length=8)
 
@@ -52,3 +52,7 @@ class MarketplaceVerifyResponse(BaseModel):
     realm_id: str = ""
     checked_at: float
     reason: str = ""
+    reason_code: Literal[
+        "", "key_not_registered", "signer_not_active",
+        "payload_malformed", "signature_mismatch", "verify_error"
+    ] = ""

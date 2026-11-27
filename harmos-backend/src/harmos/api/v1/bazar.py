@@ -713,6 +713,12 @@ async def dev_upload_put(key: str, request: Request) -> Dict[str, Any]:
     upload seam is actually in dev mode — with R2 configured this route
     is a 404, because a shadow byte store beside a real bucket is how
     files get lost."""
+    import os as _os
+    if _os.environ.get("ENV", "development").lower() not in ("development", "dev", "test"):
+        raise HTTPException(
+            status_code=404,
+            detail="dev upload disabled in production")
+
     store = dev_upload_store()
     if store is None:
         raise HTTPException(status_code=404, detail={
