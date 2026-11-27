@@ -14,12 +14,15 @@
   import { probeGateway } from "../lib/live.svelte";
 
   import ListEmpty from "../components/ListEmpty.svelte";
+import FeedStale from "../components/FeedStale.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#10b981"; // vault emerald
   const AMBER = "#f59e0b";
 
   let ready = $state(false);
+  let staleFeeds = $state<Record<string, boolean>>({});
+  let staleList = $derived(Object.keys(staleFeeds).filter((k) => staleFeeds[k]));
   let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
 
@@ -207,40 +210,40 @@
     try {
       const h = (await gateway.custodian.holds()) as Any;
       const rows = (h.holds ?? []) as Hold[];
-      holds = rows; holdsSrc = "LIVE";
-    } catch { if (!holds.length) holdsSrc = "SIM"; }
+      holds = rows; holdsSrc = "LIVE"; staleFeeds = { ...staleFeeds, HOLDS: false };
+    } catch { if (!holds.length) holdsSrc = "SIM"; staleFeeds = { ...staleFeeds, HOLDS: holds.length > 0 }; }
   }
 
   async function refreshWallets() {
     try {
       const w = (await gateway.custodian.wallets()) as Any;
       const rows = (w.wallets ?? []) as Wallet[];
-      wallets = rows; walSrc = "LIVE";
-    } catch { if (!wallets.length) walSrc = "SIM"; }
+      wallets = rows; walSrc = "LIVE"; staleFeeds = { ...staleFeeds, WALLETS: false };
+    } catch { if (!wallets.length) walSrc = "SIM"; staleFeeds = { ...staleFeeds, WALLETS: wallets.length > 0 }; }
   }
 
   async function refreshLedger() {
     try {
       const l = (await gateway.custodian.ledger()) as Any;
       const rows = (l.entries ?? []) as LedgerEntry[];
-      ledger = rows; ledSrc = "LIVE";
-    } catch { if (!ledger.length) ledSrc = "SIM"; }
+      ledger = rows; ledSrc = "LIVE"; staleFeeds = { ...staleFeeds, LEDGER: false };
+    } catch { if (!ledger.length) ledSrc = "SIM"; staleFeeds = { ...staleFeeds, LEDGER: ledger.length > 0 }; }
   }
 
   async function refreshWithdrawals() {
     try {
       const w = (await gateway.custodian.withdrawals()) as Any;
       withdrawals = (w.withdrawals ?? []) as Withdrawal[];
-      wdSrc = "LIVE";
-    } catch { if (!withdrawals.length) wdSrc = "SIM"; }
+      wdSrc = "LIVE"; staleFeeds = { ...staleFeeds, WITHDRAWALS: false };
+    } catch { if (!withdrawals.length) wdSrc = "SIM"; staleFeeds = { ...staleFeeds, WITHDRAWALS: withdrawals.length > 0 }; }
   }
 
   async function refreshPayouts() {
     try {
       const p = (await gateway.custodian.payouts()) as Any;
       const rows = (p.payouts ?? []) as Payout[];
-      payouts = rows; paySrc = "LIVE";
-    } catch { if (!payouts.length) paySrc = "SIM"; }
+      payouts = rows; paySrc = "LIVE"; staleFeeds = { ...staleFeeds, PAYOUTS: false };
+    } catch { if (!payouts.length) paySrc = "SIM"; staleFeeds = { ...staleFeeds, PAYOUTS: payouts.length > 0 }; }
   }
 
   async function freezeSelected() {
@@ -480,11 +483,11 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
-      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { if (!wallets.length) walSrc = "SIM"; }
-      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; } catch { if (!holds.length) holdsSrc = "SIM"; }
-      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; } catch { if (!settlements.length) setSrc = "SIM"; }
-      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; ledger = rows; ledSrc = "LIVE"; } catch { if (!ledger.length) ledSrc = "SIM"; }
+      try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; staleFeeds = { ...staleFeeds, STATS: false }; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; staleFeeds = { ...staleFeeds, STATS: statsLive }; }
+      try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; staleFeeds = { ...staleFeeds, WALLETS: false }; } catch { if (!wallets.length) walSrc = "SIM"; staleFeeds = { ...staleFeeds, WALLETS: wallets.length > 0 }; }
+      try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; staleFeeds = { ...staleFeeds, HOLDS: false }; } catch { if (!holds.length) holdsSrc = "SIM"; staleFeeds = { ...staleFeeds, HOLDS: holds.length > 0 }; }
+      try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; staleFeeds = { ...staleFeeds, SETTLEMENTS: false }; } catch { if (!settlements.length) setSrc = "SIM"; staleFeeds = { ...staleFeeds, SETTLEMENTS: settlements.length > 0 }; }
+      try { const l = (await gateway.custodian.ledger()) as Any; const rows = (l.entries ?? []) as LedgerEntry[]; ledger = rows; ledSrc = "LIVE"; staleFeeds = { ...staleFeeds, LEDGER: false }; } catch { if (!ledger.length) ledSrc = "SIM"; staleFeeds = { ...staleFeeds, LEDGER: ledger.length > 0 }; }
       void refreshPayouts(); void refreshWithdrawals(); void loadExpiring(); void loadExtendedStats();
     }
     ready = true;
@@ -494,6 +497,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>

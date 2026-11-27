@@ -12,6 +12,7 @@
   import { link } from "../lib/live.svelte";
   import { gateway } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import FeedStale from "../components/FeedStale.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -20,6 +21,8 @@
   const SELL = "#fb7185";
 
   let ready = $state(false);
+  let staleFeeds = $state<Record<string, boolean>>({});
+  let staleList = $derived(Object.keys(staleFeeds).filter((k) => staleFeeds[k]));
   let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
 
@@ -154,16 +157,16 @@
     try {
       const l = (await gateway.agora.listings()) as Any;
       const rows = (l.listings ?? []) as Listing[];
-      listings = rows; lstSrc = "LIVE";
-    } catch { if (!listings.length) lstSrc = "SIM"; }
+      listings = rows; lstSrc = "LIVE"; staleFeeds = { ...staleFeeds, LISTINGS: false };
+    } catch { if (!listings.length) lstSrc = "SIM"; staleFeeds = { ...staleFeeds, LISTINGS: listings.length > 0 }; }
   }
 
   async function refreshOrders() {
     try {
       const o = (await gateway.agora.orders()) as Any;
       const rows = (o.orders ?? []) as Order[];
-      orders = rows; ordSrc = "LIVE";
-    } catch { if (!orders.length) ordSrc = "SIM"; }
+      orders = rows; ordSrc = "LIVE"; staleFeeds = { ...staleFeeds, ORDERS: false };
+    } catch { if (!orders.length) ordSrc = "SIM"; staleFeeds = { ...staleFeeds, ORDERS: orders.length > 0 }; }
   }
 
   async function doSearch() {
@@ -356,9 +359,9 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
-      try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; listings = rows; lstSrc = "LIVE"; } catch { if (!listings.length) lstSrc = "SIM"; }
-      try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; orders = rows; ordSrc = "LIVE"; } catch { if (!orders.length) ordSrc = "SIM"; }
+      try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; staleFeeds = { ...staleFeeds, STATS: false }; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; staleFeeds = { ...staleFeeds, STATS: statsLive }; }
+      try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; listings = rows; lstSrc = "LIVE"; staleFeeds = { ...staleFeeds, LISTINGS: false }; } catch { if (!listings.length) lstSrc = "SIM"; staleFeeds = { ...staleFeeds, LISTINGS: listings.length > 0 }; }
+      try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; orders = rows; ordSrc = "LIVE"; staleFeeds = { ...staleFeeds, ORDERS: false }; } catch { if (!orders.length) ordSrc = "SIM"; staleFeeds = { ...staleFeeds, ORDERS: orders.length > 0 }; }
     }
     void loadExtended();
     ready = true;
@@ -369,6 +372,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if agoraErr}<div class="ag-err mono" role="alert">{agoraErr}<button type="button" class="ag-dismiss mono" onclick={() => (agoraErr = "")}>DISMISS</button></div>{/if}

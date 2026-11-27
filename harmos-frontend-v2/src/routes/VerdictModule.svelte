@@ -14,6 +14,8 @@
   import { probeGateway } from "../lib/live.svelte";
 
   let copied = $state<string | null>(null);
+  let staleFeeds = $state<Record<string, boolean>>({});
+  let staleList = $derived(Object.keys(staleFeeds).filter((k) => staleFeeds[k]));
   async function copy(hash: string) {
     try {
       await navigator.clipboard.writeText(hash);
@@ -25,6 +27,7 @@
 
   import ListEmpty from "../components/ListEmpty.svelte";
   import LocalFallback from "../components/LocalFallback.svelte";
+import FeedStale from "../components/FeedStale.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#fb7185"; // verdict rose
@@ -117,8 +120,8 @@
       evidence = rows;
       claimantW = (res.claimant_weight as number) ?? claimantW;
       respondentW = (res.respondent_weight as number) ?? respondentW;
-      evSrc = "LIVE";
-    } catch { if (!evidence.length) evSrc = "SIM"; }
+      evSrc = "LIVE"; staleFeeds = { ...staleFeeds, EVIDENCE: false };
+    } catch { if (!evidence.length) evSrc = "SIM"; staleFeeds = { ...staleFeeds, EVIDENCE: evidence.length > 0 }; }
   }
 
   function selectDispute(i: number) {
@@ -216,8 +219,8 @@
     try {
       const res = (await gateway.verdict.timeline(d.dispute_id)) as Any;
       timeline = (res.events ?? []) as TimelineEvent[];
-      tlSrc = "LIVE";
-    } catch { if (!timeline.length) tlSrc = "SIM"; }
+      tlSrc = "LIVE"; staleFeeds = { ...staleFeeds, TIMELINE: false };
+    } catch { if (!timeline.length) tlSrc = "SIM"; staleFeeds = { ...staleFeeds, TIMELINE: timeline.length > 0 }; }
   }
 
   async function doSearch() {
@@ -511,18 +514,18 @@
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try {
         const s = (await gateway.verdict.stats()) as typeof stats;
-        stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true;
-      } catch { if (!statsLive) statsSrc = "SIM"; }
+        stats = { ...stats, ...s }; statsSrc = "LIVE"; staleFeeds = { ...staleFeeds, STATS: false }; statsLive = true;
+      } catch { if (!statsLive) statsSrc = "SIM"; staleFeeds = { ...staleFeeds, STATS: statsLive }; }
       try {
         const d = (await gateway.verdict.disputes()) as Any;
         const rows = (d.disputes ?? []) as Dispute[];
-        disputes = rows; dispSrc = "LIVE"; await loadEvidence();
-      } catch { if (!disputes.length) dispSrc = "SIM"; }
+        disputes = rows; dispSrc = "LIVE"; staleFeeds = { ...staleFeeds, DISPUTES: false }; await loadEvidence();
+      } catch { if (!disputes.length) dispSrc = "SIM"; staleFeeds = { ...staleFeeds, DISPUTES: disputes.length > 0 }; }
       try {
         const v = (await gateway.verdict.verdicts()) as Any;
         const rows = ((v.verdicts ?? []) as Verdict[]);
-        verdicts = rows; vdtSrc = "LIVE";
-      } catch { if (!verdicts.length) vdtSrc = "SIM"; }
+        verdicts = rows; vdtSrc = "LIVE"; staleFeeds = { ...staleFeeds, VERDICTS: false };
+      } catch { if (!verdicts.length) vdtSrc = "SIM"; staleFeeds = { ...staleFeeds, VERDICTS: verdicts.length > 0 }; }
       void loadExtendedStats();
       void loadCitations();
     }
@@ -532,6 +535,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if sealRetry}

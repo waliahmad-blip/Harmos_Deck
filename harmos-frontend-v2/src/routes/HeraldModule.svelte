@@ -21,6 +21,8 @@
   const CRIT = "#ef4444";
 
   let ready = $state(false);
+  let staleFeeds = $state<Record<string, boolean>>({});
+  let staleList = $derived(Object.keys(staleFeeds).filter((k) => staleFeeds[k]));
   let loading = $state(true);
   const timers: ReturnType<typeof setInterval>[] = [];
   const t2: ReturnType<typeof setTimeout>[] = [];
@@ -142,16 +144,16 @@
     try {
       const b = (await gateway.herald.broadcasts()) as Any;
       const rows = (b.broadcasts ?? []) as Broadcast[];
-      broadcasts = rows; brdSrc = "LIVE";
-    } catch { if (!broadcasts.length) brdSrc = "SIM"; }
+      broadcasts = rows; brdSrc = "LIVE"; staleFeeds = { ...staleFeeds, BROADCASTS: false };
+    } catch { if (!broadcasts.length) brdSrc = "SIM"; staleFeeds = { ...staleFeeds, BROADCASTS: broadcasts.length > 0 }; }
   }
 
   async function refreshDeliveries() {
     try {
       const d = (await gateway.herald.deliveries()) as Any;
       const rows = (d.deliveries ?? []) as Delivery[];
-      deliveries = rows; dlvSrc = "LIVE";
-    } catch { if (!deliveries.length) dlvSrc = "SIM"; }
+      deliveries = rows; dlvSrc = "LIVE"; staleFeeds = { ...staleFeeds, DELIVERIES: false };
+    } catch { if (!deliveries.length) dlvSrc = "SIM"; staleFeeds = { ...staleFeeds, DELIVERIES: deliveries.length > 0 }; }
   }
 
   async function scheduleNow() {
@@ -295,13 +297,13 @@
     try {
       const res = (await gateway.herald.templates()) as Any;
       const rows = (res.templates ?? []) as Template[];
-      templates = rows; tplSrc = "LIVE";
-    } catch { if (!templates.length) tplSrc = "SIM"; }
+      templates = rows; tplSrc = "LIVE"; staleFeeds = { ...staleFeeds, TEMPLATES: false };
+    } catch { if (!templates.length) tplSrc = "SIM"; staleFeeds = { ...staleFeeds, TEMPLATES: templates.length > 0 }; }
     try {
       const res = (await gateway.herald.webhooks()) as Any;
       const rows = (res.webhooks ?? []) as Webhook[];
-      webhooks = rows; whSrc = "LIVE";
-    } catch { if (!webhooks.length) whSrc = "SIM"; }
+      webhooks = rows; whSrc = "LIVE"; staleFeeds = { ...staleFeeds, WEBHOOKS: false };
+    } catch { if (!webhooks.length) whSrc = "SIM"; staleFeeds = { ...staleFeeds, WEBHOOKS: webhooks.length > 0 }; }
     try { latencyStats = (await gateway.herald.statsLatency()) as Any; latencyDown = false; } catch { latencyDown = true; }
     try {
       const h = (await gateway.herald.statsHourly()) as Any;
@@ -315,11 +317,11 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
-      try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; broadcasts = rows; brdSrc = "LIVE"; } catch { if (!broadcasts.length) brdSrc = "SIM"; }
-      try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; subs = rows; subSrc = "LIVE"; } catch { if (!subs.length) subSrc = "SIM"; }
-      try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; deliveries = rows; dlvSrc = "LIVE"; } catch { if (!deliveries.length) dlvSrc = "SIM"; }
-      try { const g = (await gateway.herald.digest()) as Any; const rows = (g.entries ?? []) as DigestEntry[]; digest = rows; digSrc = "LIVE"; } catch { if (!digest.length) digSrc = "SIM"; }
+      try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; staleFeeds = { ...staleFeeds, STATS: false }; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; staleFeeds = { ...staleFeeds, STATS: statsLive }; }
+      try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; broadcasts = rows; brdSrc = "LIVE"; staleFeeds = { ...staleFeeds, BROADCASTS: false }; } catch { if (!broadcasts.length) brdSrc = "SIM"; staleFeeds = { ...staleFeeds, BROADCASTS: broadcasts.length > 0 }; }
+      try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; subs = rows; subSrc = "LIVE"; staleFeeds = { ...staleFeeds, SUBS: false }; } catch { if (!subs.length) subSrc = "SIM"; staleFeeds = { ...staleFeeds, SUBS: subs.length > 0 }; }
+      try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; deliveries = rows; dlvSrc = "LIVE"; staleFeeds = { ...staleFeeds, DELIVERIES: false }; } catch { if (!deliveries.length) dlvSrc = "SIM"; staleFeeds = { ...staleFeeds, DELIVERIES: deliveries.length > 0 }; }
+      try { const g = (await gateway.herald.digest()) as Any; const rows = (g.entries ?? []) as DigestEntry[]; digest = rows; digSrc = "LIVE"; staleFeeds = { ...staleFeeds, DIGEST: false }; } catch { if (!digest.length) digSrc = "SIM"; staleFeeds = { ...staleFeeds, DIGEST: digest.length > 0 }; }
     }
     void loadExtended();
     ready = true;
@@ -329,6 +331,7 @@
 </script>
 
 <div class="module-page" class:ready>
+  {#if staleList.length}<FeedStale label={staleList.join(" · ")} detail="Refresh refused — these panels show the last known sample, not a live reading." />{/if}
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if heraldErr}<div class="her-err mono" role="alert">{heraldErr}<button type="button" class="her-dismiss mono" onclick={() => (heraldErr = "")}>DISMISS</button></div>{/if}
