@@ -350,17 +350,21 @@
       return;
     }
     const ruledIds = Array.isArray(res.ruled) ? (res.ruled as string[]) : [];
-    const failed = Array.isArray(res.failed) ? (res.failed as { dispute_id: string; error: string }[]) : [];
+    const failed = Array.isArray(res.failed) ? (res.failed as { dispute_id: string; error: string; error_code?: string; retry_after_s?: number }[]) : [];
     const ruledCount = typeof res.ruled_count === "number" ? (res.ruled_count as number) : ruledIds.length;
     const failedCount = typeof res.failed_count === "number" ? (res.failed_count as number) : failed.length;
-    const signerDown = failedCount > 0 && ruledCount === 0 && failed.every((f) => /signer unavailable/i.test(f.error ?? ""));
-    if (signerDown) {
-      sealRetry = { label: "BATCH RULING", seconds: 30, run: () => void batchRuleOpen() };
+    const signerFailed = failed.filter((f) => f.error_code === "signer_unavailable");
+    if (ruledCount === 0 && failedCount > 0 && signerFailed.length === failedCount) {
+      const hint = signerFailed.find((f) => typeof f.retry_after_s === "number" && (f.retry_after_s ?? 0) > 0)?.retry_after_s ?? 30;
+      sealRetry = { label: "BATCH RULING", seconds: Math.ceil(hint), run: () => void batchRuleOpen() };
       actionError = "";
       batchLog = `BATCH REFUSED — SIGNER UNAVAILABLE · ${failedCount} UNCHANGED`;
       return;
     }
-    const failedNote = failedCount ? ` · ${failedCount} FAILED (${failed.slice(0, 3).map((f) => f.dispute_id).join(", ")}${failedCount > 3 ? " +" + (failedCount - 3) : ""})` : "";
+    const byCode = new Map<string, number>();
+    for (const f of failed) { const c = f.error_code ?? "unknown"; byCode.set(c, (byCode.get(c) ?? 0) + 1); }
+    const codeNote = [...byCode.entries()].map(([c, n]) => `${c}:${n}`).join(", ");
+    const failedNote = failedCount ? ` · ${failedCount} FAILED (${codeNote})` : "";
     const capNote = overflow ? ` · ${overflow} OVER 50-CAP NOT SENT` : "";
     batchLog = `BATCH RULED ${ruledCount}${failedNote}${capNote} · ${batchNote ? "note sealed" : "no note"}`;
     batchNote = "";
