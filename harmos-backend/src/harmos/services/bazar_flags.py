@@ -820,6 +820,10 @@ class FlagService:
         previous = target.status
         target.status = HeraldStatus.SUSPENDED
         target.updated_at = utc_now()
+        await _seal_bazar(s, target, "BAZAR_HERALD_SUSPENDED_BY_FLAG",
+                          status=target.status,
+                          previous_status=previous,
+                          flag_id=flag.flag_id)
         return {
             "kind": "suspend_herald",
             "herald_id": target.herald_id,
@@ -854,6 +858,10 @@ class FlagService:
         if previous != HeraldStatus.ACTIVE:
             target.status = HeraldStatus.ACTIVE
             target.updated_at = utc_now()
+            await _seal_bazar(s, target, "BAZAR_HERALD_REINSTATED_BY_FLAG",
+                              status=target.status,
+                              previous_status=previous,
+                              flag_id=flag.flag_id)
         return {
             "kind": "reinstate_herald",
             "herald_id": target.herald_id,

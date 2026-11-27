@@ -884,6 +884,7 @@ class CourtService:
                 listing.status = ListingStatus.SOLD
 
         if buyer is not None:
+            _arm(s, buyer)
             buyer.apply_verdict_delta(int(deltas.get("buyer", 0)))
             if ruling.tier == DisputeTier.FALLBACK:
                 buyer.contested_marks = int(buyer.contested_marks or 0) + 1
@@ -891,7 +892,12 @@ class CourtService:
                 buyer.disputes_won = int(buyer.disputes_won or 0) + 1
             elif ruling.outcome == OUTCOME_SELLER:
                 buyer.disputes_lost = int(buyer.disputes_lost or 0) + 1
+            await _seal_bazar(s, buyer, "BAZAR_HERALD_RULING_APPLIED",
+                              verdict=buyer.verdict, role="buyer",
+                              outcome=ruling.outcome, tier=ruling.tier,
+                              dispute_id=dispute.dispute_id)
         if seller is not None:
+            _arm(s, seller)
             seller.apply_verdict_delta(int(deltas.get("seller", 0)))
             if ruling.tier == DisputeTier.FALLBACK:
                 seller.contested_marks = int(seller.contested_marks or 0) + 1
@@ -899,6 +905,10 @@ class CourtService:
                 seller.disputes_won = int(seller.disputes_won or 0) + 1
             elif ruling.outcome == OUTCOME_BUYER:
                 seller.disputes_lost = int(seller.disputes_lost or 0) + 1
+            await _seal_bazar(s, seller, "BAZAR_HERALD_RULING_APPLIED",
+                              verdict=seller.verdict, role="seller",
+                              outcome=ruling.outcome, tier=ruling.tier,
+                              dispute_id=dispute.dispute_id)
 
         # Seal the dispute, deal, and (if reserved) listing after all mutations
         await _seal_bazar(s, dispute, "BAZAR_DISPUTE_FINAL",

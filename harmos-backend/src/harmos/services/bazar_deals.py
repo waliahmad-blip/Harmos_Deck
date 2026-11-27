@@ -1685,8 +1685,14 @@ class DealService:
         for herald_id in (deal.seller_herald_id, deal.buyer_herald_id):
             herald = await s.get(BazarHeraldModel, herald_id)
             if herald is not None:
+                _arm(s, herald)
                 herald.apply_verdict_delta(DEAL_COMPLETED_DELTA)
                 herald.sealed_deals = int(herald.sealed_deals or 0) + 1
+                await _seal_bazar(s, herald, "BAZAR_HERALD_DEAL_COMPLETED",
+                                  verdict=herald.verdict,
+                                  sealed_deals=herald.sealed_deals,
+                                  deal_id=deal.deal_id,
+                                  role=("seller" if herald_id == deal.seller_herald_id else "buyer"))
 
         await s.flush()
         await _emit("completed", deal, {"trigger": trigger}, db=s)
@@ -2001,6 +2007,9 @@ class DealService:
         if db_herald.seals_month_key != month_key:
             db_herald.seals_month_key = month_key
             db_herald.seals_used_this_month = 0
+            await _seal_bazar(s, db_herald, "BAZAR_HERALD_SEAL_QUOTA_CONSUMED",
+                              seals_used_this_month=db_herald.seals_used_this_month,
+                              seals_month_key=db_herald.seals_month_key or "")
         db_herald.seals_used_this_month = int(
             db_herald.seals_used_this_month or 0) + 1
 
