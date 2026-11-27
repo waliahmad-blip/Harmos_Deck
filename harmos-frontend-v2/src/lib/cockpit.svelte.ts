@@ -57,7 +57,7 @@ export const MODULES: readonly ModuleDef[] = [
     hint: "Live votes stream from /ws/synod. FOCUS opens deliberation transcripts and quorum simulation.",
   },
   { id: "chronicle", name: "CHRONICLE", subtitle: "MERKLE AUDIT TRAIL", rail: "right", color: "proof",
-    brief: "Append-only Merkle-DAG of every event. Inclusion proofs, zkML verification, external anchors.",
+    brief: "Append-only Merkle-DAG of every event. Inclusion proofs and external anchors.",
     hint: "Every receipt that lands in the ticker is sealed here. FOCUS opens the DAG explorer.",
   },
   { id: "conduit",  name: "CONDUIT",  subtitle: "P2P MESH SYNC", rail: "right", color: "intel",

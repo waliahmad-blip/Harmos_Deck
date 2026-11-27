@@ -20,6 +20,7 @@
   import { bzToken, fmtTs, errLine } from "../../lib/bazar.svelte";
   import WardConstellation from "./w/WardConstellation.svelte";
   import ObserverVeil from "./ObserverVeil.svelte";
+import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   interface BenchItem {
     dispute_id: string; title?: string; status?: string;
@@ -28,6 +29,7 @@
   }
 
   let items = $state<BenchItem[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let wardsHealth = $state<Record<string, any> | null>(null);
   let note = $state("");
   let loading = $state(true);
@@ -54,18 +56,18 @@
     try {
       // Ward health is a sentinel view; a non-sentinel herald gets an
       // honest 403 and the bench still renders from their own appeals.
-      gateway.bazar.sentinelWards(t)
+      gateway.bazar.sentinelWards(t).catch((e) => { refusal = { label: "SENTINEL WARDS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })
         .then((w) => { wardsHealth = w; })
         .catch(() => { wardsHealth = null; });
 
-      const inbox = await gateway.bazar.dealsInbox(t);
+      const inbox = await gateway.bazar.dealsInbox(t).catch((e) => { refusal = { label: "DEALS INBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const bench: BenchItem[] = [];
       for (const d of inbox.items ?? []) {
         try {
-          const room = await gateway.bazar.dealRoom(t, d.deal_id);
+          const room = await gateway.bazar.dealRoom(t, d.deal_id).catch((e) => { refusal = { label: "DEAL ROOM", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
           const did = room?.dispute?.dispute_id;
           if (!did) continue;
-          const file = await gateway.bazar.disputeRoom(t, did);
+          const file = await gateway.bazar.disputeRoom(t, did).catch((e) => { refusal = { label: "DISPUTE ROOM", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
           const ap = file?.appeal;
           if (!ap) continue;
           bench.push({
@@ -92,6 +94,7 @@
 </script>
 
 <section class="bz-panel ot-panel">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <h2 class="bz-title">THE OCTAGON TABLE</h2>
   <p class="bz-sub">Eight seats. Blind ballots. Quorum of five. A seat's rim glows
     when its ballot lands — the vote itself stays sealed until the table's

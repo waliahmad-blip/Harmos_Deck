@@ -1060,3 +1060,37 @@ witness quorum (§26) and completes D93's M4.
 §3 — the founder's me
 ```
 
+
+## 62. FULL REMAINING PLAN — 78 items
+
+Legend: DONE · PARTIAL · PENDING · BLOCKED (founder-only) · AWAITING (verdict)
+
+S6 (3): [DONE] 25 conclave+synod · [PENDING] proof+stamp · [DONE] 26 bazar_court · [DONE] 27 bazar_flags
+
+S7 (5, all DONE): 28 append_batch · 29 batch_stream_id · 30 50/250ms · 31 batch root · 32 batch verify
+
+S8 (4): [DONE] 33 agora · [PENDING] 34 conduit (dataclass) · [PENDING] 35 sentinel (dataclass) · [PENDING] 36 ask_* (10 models)
+
+S9 (4): [PARTIAL] 37 remaining services · [PENDING] 39 TTL alerts · [PENDING] 40 lint_rawsql · [PENDING] 41 sealed_tables
+
+Cross-cutting (8): 43-50 all PENDING except 44/45 PARTIAL (check_seal_ast, per-plane verifier)
+
+Commits (1): 53 PARTIAL (checkpoints cf1078d, 7d58af2 exist)
+
+Coverage debt (5): 54-58 all PENDING (bazar_notify, verdict_service, bazar_integrations, agora re-read, bazar_court/bazar_auth)
+
+Audit (7): 59-65 PENDING except 64 DONE (secrets rotation 2026-11-27)
+
+Cleanup (8): 66-69 IN PROGRESS this round · 70-73 PENDING decisions
+
+Founder-only (9): 74/75 DEFERRED (end of project) · 76/77/78/80/82 PENDING · 79 DONE (rotation) · 81 HELD (push)
+
+Process (2): 83/84 PENDING
+
+Awaiting verdict (12): 85-93 AWAITING · 94-96 BLOCKED (ACVP upstream liboqs #2254)
+
+Opened session (6): 97 IN PROGRESS (Neon head — password works, alembic 2 behind) · 98 DONE (seed in pqc.env) · 99 DONE (B13) · 100/101/102 PENDING
+
+Packets: A mutation survivors (~1d) · B Tier 2 4 items (~2d) · C Tier 3 3 items (~1.5d) · D S7 complete (~2d) · E S8/S9 (~4-6d) · total ~11-13d
+
+ACVP note: Automated Cryptographic Validation Protocol, NIST IR 8423. tests/test_acvp_nist.py runs NIST-published vectors for ML-DSA-87 + SLH-DSA. "12 passed" = 12 test functions; "1737/1737" = vector count inside them.

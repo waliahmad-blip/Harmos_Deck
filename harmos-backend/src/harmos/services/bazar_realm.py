@@ -200,6 +200,9 @@ class RealmService:
             if not owner.home_realm_id:
                 owner.home_realm_id = realm.realm_id
                 owner.updated_at = utc_now()
+                await _seal_bazar(s, owner, "BAZAR_HERALD_HOME_REALM_SET",
+                                  home_realm_id=realm.realm_id,
+                                  realm_id=realm.realm_id)
 
             await _seal_bazar(s, realm, "BAZAR_REALM_CREATED",
                               slug=slug, name=realm.name,

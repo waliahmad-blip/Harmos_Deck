@@ -26,6 +26,7 @@
   import { bzToken, fmtMoney, fmtTs, errLine } from "../../lib/bazar.svelte";
   import ObserverVeil from "./ObserverVeil.svelte";
   import CourtReveal from "./w/CourtReveal.svelte";
+import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   interface DocketRow {
     dispute_id: string; kind: "mine" | "realm";
@@ -34,6 +35,7 @@
   }
 
   let rows = $state<DocketRow[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
   let note = $state("");
   // OBSERVER SEAM: no token renders the plane instead of bouncing to the
@@ -72,7 +74,7 @@
     const t = bzToken()!;
     const found: DocketRow[] = [];
     try {
-      const inbox = await gateway.bazar.dealsInbox(t, "disputed");
+      const inbox = await gateway.bazar.dealsInbox(t, "disputed").catch((e) => { refusal = { label: "DEALS INBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       for (const d of inbox.items ?? []) {
         if (d.dispute_id) {
           found.push({
@@ -87,7 +89,7 @@
       for (const d of inbox.items ?? []) {
         if (d.dispute_id) continue;
         try {
-          const room = await gateway.bazar.dealRoom(t, d.deal_id);
+          const room = await gateway.bazar.dealRoom(t, d.deal_id).catch((e) => { refusal = { label: "DEAL ROOM", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
           const did = room?.dispute?.dispute_id;
           if (did) {
             found.push({
@@ -111,6 +113,7 @@
 </script>
 
 <section class="bz-panel db-panel">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE DOCKET BOARD</h2>

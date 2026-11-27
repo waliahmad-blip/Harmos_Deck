@@ -602,6 +602,12 @@ class HeraldService:
                                   member_count=realm.member_count,
                                   joined_herald_id=herald.herald_id)
 
+            await _seal_bazar(s, herald, "BAZAR_HERALD_MINTED",
+                              phone_sha256=herald.phone_sha256,
+                              country=country,
+                              tier=herald.tier,
+                              home_realm_id=herald.home_realm_id)
+
             if owned:
                 await s.flush()
             logger.info("herald minted: %s (%s)",
@@ -705,6 +711,10 @@ class HeraldService:
             if locale is not None:
                 herald.locale = locale.strip()[:8] or herald.locale
             herald.updated_at = utc_now()
+            await _seal_bazar(s, herald, "BAZAR_HERALD_PROFILE_UPDATED",
+                              display_name=herald.display_name,
+                              display_currency=herald.display_currency,
+                              locale=herald.locale)
             if owned:
                 await s.flush()
             return herald
@@ -777,6 +787,8 @@ class HeraldService:
             herald.trade_focus = None
             herald.status = HeraldStatus.BURNED
             herald.updated_at = utc_now()
+            await _seal_bazar(s, herald, "BAZAR_HERALD_BURNED",
+                              status=herald.status)
 
             await s.execute(
                 update(BazarSessionModel)

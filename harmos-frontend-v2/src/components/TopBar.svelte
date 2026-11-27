@@ -5,6 +5,7 @@
   import { startTour } from "../lib/tutorial.svelte";
   import AudioToggle from "./AudioToggle.svelte";
   import { onFrame, reducedMotion } from "../lib/motion.svelte";
+import ThemeToggle from "./ThemeToggle.svelte";
 
   let { onMenu }: { onMenu?: () => void } = $props();
 
@@ -96,6 +97,7 @@
 </script>
 
 <header class="topbar" data-tour="topbar">
+  <ThemeToggle />
   <div class="brand">
 <img src="/harmos-logo.png" class="brand-logo" alt="HARMOS" />
     <div class="brand-text">

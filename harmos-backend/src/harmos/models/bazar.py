@@ -341,7 +341,15 @@ class BazarRealmMemberModel(Base):
 # SECTION 2: HERALD IDENTITY — THE GLOBAL TRADER PASSPORT
 # ==============================================================================
 
-class BazarHeraldModel(Base):
+class BazarHeraldModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_HERALD"
+
+    def seal_realm_id(self) -> str:
+        """Herald has no realm_id column. home_realm_id is set at mint
+        to GENESIS_REALM_ID (or the realm they joined). Legacy rows
+        with NULL fall back to the genesis realm literal."""
+        return self.home_realm_id or "rlm_bazar_genesis"
     """A Herald — one verified human, one global trading identity.
 
     Minted on first successful WhatsApp OTP verify. The Verdict starts at 50
