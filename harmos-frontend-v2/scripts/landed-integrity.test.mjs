@@ -141,3 +141,11 @@ test("client-side dry-run fallback is labeled", () => {
   assert.ok(t.includes("simLocal"), "dry-run fallback is unflagged");
   assert.ok(t.includes("<LocalFallback"), "dry-run fallback is unlabeled");
 });
+
+test("frontend commits are scoped so foreign staged work cannot be swept in", () => {
+  const helper = join(ROOT, "scripts", "scoped-commit.sh");
+  assert.ok(existsSync(helper), "scoped-commit.sh missing");
+  const t = read(helper);
+  assert.ok(t.includes("--only"), "helper must commit with --only");
+  assert.ok(t.includes("harmos-frontend-v2"), "helper must restrict to frontend paths");
+});
