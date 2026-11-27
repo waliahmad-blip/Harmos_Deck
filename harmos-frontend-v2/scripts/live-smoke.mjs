@@ -87,6 +87,16 @@ for (const [name, prefix] of [
   rec(writable ? "INFO" : "PASS", "uploads/dev seam gated", `HTTP ${r.status}${writable ? " (ENV is dev — expected locally)" : ""}`);
 }
 
+
+// 8. conservation verify must be public too (same default-deny bug class)
+{
+  const r = await req(BE + "/v1/verify/conservation", {
+    method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+  });
+  const ok = r.status !== 401 && r.status !== 403 && r.status !== 0;
+  rec(ok ? "PASS" : "FAIL", "conservation verify is public", `HTTP ${r.status}`);
+}
+
 const fail = rows.filter((r) => r.state === "FAIL").length;
 console.log(`\n${rows.length} checks · ${fail} FAIL · ${rows.filter((r) => r.state === "INFO").length} INFO`);
 process.exit(fail ? 1 : 0);
