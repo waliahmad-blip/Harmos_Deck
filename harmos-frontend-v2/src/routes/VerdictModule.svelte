@@ -333,20 +333,35 @@
   async function batchRuleOpen() {
     const open = disputes.filter((d) => d.status === "OPEN" || d.status === "EVIDENCE");
     if (!open.length) { batchLog = "NO OPEN DISPUTES"; return; }
+    const ids = open.slice(0, 50).map((d) => d.dispute_id);
+    const overflow = open.length - ids.length;
     let res: Any;
     try {
-      res = (await gateway.verdict.batchRule({ dispute_ids: open.map((d) => d.dispute_id), note: batchNote })) as Any;
+      res = (await gateway.verdict.batchRule({ dispute_ids: ids, note: batchNote })) as Any;
     } catch (e) {
       if (sealRefused(e)) {
         sealRetry = { label: "BATCH RULING", seconds: sealRetrySeconds(e), run: () => void batchRuleOpen() };
         actionError = "";
       } else {
-        actionError = e instanceof Error ? `BATCH REFUSED — ${e.message}` : "BATCH REFUSED: no verdicts were issued";
+        actionError = e instanceof Error ? `BATCH UNCONFIRMED — ${e.message}` : "BATCH UNCONFIRMED: rows unchanged, verify before retry";
       }
-      batchLog = `BATCH REFUSED — ${open.length} DISPUTES UNCHANGED`;
+      batchLog = `BATCH UNCONFIRMED — ${ids.length} SENT · ROWS UNCHANGED`;
       return;
     }
-    batchLog = `BATCH RULED ${(res.ruled as number) ?? open.length} · ${batchNote ? "note sealed" : "no note"}`;
+    const ruledIds = Array.isArray(res.ruled) ? (res.ruled as string[]) : [];
+    const failed = Array.isArray(res.failed) ? (res.failed as { dispute_id: string; error: string }[]) : [];
+    const ruledCount = typeof res.ruled_count === "number" ? (res.ruled_count as number) : ruledIds.length;
+    const failedCount = typeof res.failed_count === "number" ? (res.failed_count as number) : failed.length;
+    const signerDown = failedCount > 0 && ruledCount === 0 && failed.every((f) => /signer unavailable/i.test(f.error ?? ""));
+    if (signerDown) {
+      sealRetry = { label: "BATCH RULING", seconds: 30, run: () => void batchRuleOpen() };
+      actionError = "";
+      batchLog = `BATCH REFUSED — SIGNER UNAVAILABLE · ${failedCount} UNCHANGED`;
+      return;
+    }
+    const failedNote = failedCount ? ` · ${failedCount} FAILED (${failed.slice(0, 3).map((f) => f.dispute_id).join(", ")}${failedCount > 3 ? " +" + (failedCount - 3) : ""})` : "";
+    const capNote = overflow ? ` · ${overflow} OVER 50-CAP NOT SENT` : "";
+    batchLog = `BATCH RULED ${ruledCount}${failedNote}${capNote} · ${batchNote ? "note sealed" : "no note"}`;
     batchNote = "";
     try {
       const d = (await gateway.verdict.disputes()) as Any;
