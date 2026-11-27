@@ -438,7 +438,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 01 · RISK ROUTE MAP -->
       <section class="ora-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">01 · RISK ROUTE MAP</div><p class="sp-sub">POST /v1/oracle/route — payload classification pipeline, tier-sealed</p></div>
+          <div><div class="m-section-title mono">01 · RISK ROUTE MAP</div><p class="sp-sub">POST /v1/oracle/route — payload classification pipeline, tier-classified</p></div>
           <span class="src-chip mono" class:live={tiersSrc === "LIVE"}>{tiersSrc === "LIVE" ? "LIVE · /v1/oracle/risk-tiers" : "SIM · gateway offline"}</span>
         </div>
         <div class="routemap">
@@ -901,7 +901,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>ORACLE v3.1.0</span><span class="m-sep">|</span><span>26 PANELS · ZERO-EGRESS</span><span class="m-sep">|</span><span>EPISTEMICALLY SEALED</span></div>
+  <div class="m-footer mono"><span>ORACLE v3.1.0</span><span class="m-sep">|</span><span>26 PANELS · ZERO-EGRESS</span><span class="m-sep">|</span><span>EPISTEMICALLY SCORED</span></div>
 </div>
 
 <style>

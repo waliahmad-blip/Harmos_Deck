@@ -419,7 +419,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- 10 · BFT -->
       <section class="con-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">10 · BFT CONSENSUS</div><p class="sp-sub">POST /v1/conduit/bft/propose · /vote · /view-change — every record quorum-sealed</p></div>
+          <div><div class="m-section-title mono">10 · BFT CONSENSUS</div><p class="sp-sub">POST /v1/conduit/bft/propose · /vote · /view-change — every record quorum-attested</p></div>
           <button class="con-btn mono" class:running={proposeState === "PROPOSING"} onclick={bftProposeRun} disabled={proposeState !== "IDLE"}>{proposeState === "PROPOSING" ? "VOTING…" : "PROPOSE"}</button>
         </div>
         <div class="bft-layout">
@@ -461,7 +461,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>CONDUIT v2.4.0</span><span class="m-sep">|</span><span>30 PANELS · ML-KEM SEALED</span><span class="m-sep">|</span><span>ZERO PLAINTEXT CROSSING</span></div>
+  <div class="m-footer mono"><span>CONDUIT v2.4.0</span><span class="m-sep">|</span><span>30 PANELS · ML-KEM ENCRYPTED</span><span class="m-sep">|</span><span>ZERO PLAINTEXT CROSSING</span></div>
 </div>
 
 <style>

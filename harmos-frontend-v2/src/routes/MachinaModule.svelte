@@ -771,7 +771,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
            wording lands. SPEC chip: static protocol rule, not live data. -->
       <section class="mach-panel">
         <div class="sp-head">
-          <div><div class="m-section-title mono">23 · REVENUE SPLIT · 70 / 20 / 10</div><p class="sp-sub">PROTOCOL-ENFORCED · ENFORCED BY CUSTODIAN AT SETTLEMENT · SEALED BY CHRONICLE · AUDITED VIA EXPLORER</p></div>
+          <div><div class="m-section-title mono">23 · REVENUE SPLIT · 70 / 20 / 10</div><p class="sp-sub">PROTOCOL-ENFORCED · ENFORCED BY CUSTODIAN AT SETTLEMENT · RECORDED BY CHRONICLE · AUDITED VIA EXPLORER</p></div>
           <span class="src-chip mono">SPEC</span>
         </div>
         <RevenueSplitRing />

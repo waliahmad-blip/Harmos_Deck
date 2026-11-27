@@ -194,3 +194,12 @@ test("VerifyPanel owns the refusal for an injected proof loader", () => {
   assert.ok(/await\s+loadProof\s*\(/.test(t), "VerifyPanel no longer calls the injected loader");
   assert.ok(/catch[\s\S]{0,220}unreachable/.test(t), "a failed loader must render unreachable, not a verdict");
 });
+
+test("no module footer asserts a sealing status the deployment does not have", () => {
+  const banned = ["ML-DSA-87 SEALED RECEIPTS", "SEALED BY CHRONICLE", "quorum-sealed",
+    "tier-sealed", "EPISTEMICALLY SEALED", "ML-KEM SEALED"];
+  for (const f of SVELTES) {
+    const t = read(f);
+    for (const b of banned) assert.ok(!t.includes(b), `${relative(ROOT, f)} asserts "${b}"`);
+  }
+});

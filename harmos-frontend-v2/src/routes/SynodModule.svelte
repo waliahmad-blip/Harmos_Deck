@@ -476,7 +476,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="sp-head">
           <div>
             <div class="m-section-title mono">03 · TRANSCRIPT VAULT</div>
-            <p class="sp-sub">GET /v1/synod/transcripts — sealed deliberation records, merkle-anchored · click a row for the proof tree</p>
+            <p class="sp-sub">GET /v1/synod/transcripts — deliberation records, merkle-anchored · click a row for the proof tree</p>
           </div>
           <span class="src-chip mono" title="LIVE: gateway-served · SIM: seeded display, never a protected read" class:live={trxSrc === "LIVE"}>{trxSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
@@ -716,7 +716,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>16 PANELS · 16 ENDPOINTS</span><span class="m-sep">|</span><span>ML-DSA-87 SEALED RECEIPTS</span></div>
+  <div class="m-footer mono"><span>SYNOD v2.0.1</span><span class="m-sep">|</span><span>16 PANELS · 16 ENDPOINTS</span><span class="m-sep">|</span><span>ML-DSA-87 RECEIPTS</span></div>
   {/if}
 </div>
 
