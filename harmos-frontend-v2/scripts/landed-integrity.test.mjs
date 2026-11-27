@@ -188,3 +188,9 @@ test("an unavailable proof is never reported as an absent receipt", () => {
   assert.ok(!t.includes("hasReceipt: false"), "ProofCheck asserts absence from a failed fetch");
   assert.ok(/if \(!p\)[\s\S]{0,260}throw new Error/.test(t), "unavailable proof must throw, not return a verdict");
 });
+
+test("VerifyPanel owns the refusal for an injected proof loader", () => {
+  const t = read(join(SRC, "components", "VerifyPanel.svelte"));
+  assert.ok(/await\s+loadProof\s*\(/.test(t), "VerifyPanel no longer calls the injected loader");
+  assert.ok(/catch[\s\S]{0,220}unreachable/.test(t), "a failed loader must render unreachable, not a verdict");
+});

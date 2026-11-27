@@ -81,7 +81,20 @@ for (const f of SV) {
     (t.match(/\b(?:loadProof|loadReceiptProof|fetchTrees|verifyReceipt|verifyMerklePath)\s*\(/g) || []).length;
   if (calls === 0) continue;
   const catches = (t.match(/\bcatch\b/g) || []).length;
-  if (catches === 0) add("HIGH", "failure", f, `${calls} calls, zero catch`);
+  const PROPAGATES = { "ProofCheck.svelte": ["components/VerifyPanel.svelte", "loadProof"] };
+  const base = rel(f).split("/").pop();
+  const prop = PROPAGATES[base];
+  let handledUpstream = false;
+  if (prop) {
+    const hp = join(SRC, prop[0]);
+    if (existsSync(hp)) {
+      const ht = read(hp);
+      handledUpstream = new RegExp("await\\s+" + prop[1] + "\\s*\\(").test(ht)
+        && /catch[\s\S]{0,200}unreachable/.test(ht);
+    }
+  }
+  if (catches === 0 && handledUpstream) add("INFO", "propagates", f, `refusal owned by ${prop[0]} (verified)`);
+  else if (catches === 0) add("HIGH", "failure", f, `${calls} calls, zero catch`);
   else if (!REFUSAL.test(t)) add("MED", "failure", f, `${calls} calls, no refusal surface`);
   for (const [name, re] of FABRICATE) if (re.test(t)) add("HIGH", "fabrication", f, name);
   if (/setInterval/.test(t) && !/clearInterval/.test(t)) add("MED", "leak", f, "interval never cleared");
