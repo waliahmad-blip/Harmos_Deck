@@ -53,7 +53,6 @@ export const API_ROUTES: ApiRoute[] = [
   {"plane": "ask", "method": "GET", "path": "/v1/ask/history", "auth": "public"},
   {"plane": "ask", "method": "GET", "path": "/v1/ask/meta/health", "auth": "public"},
   {"plane": "ask", "method": "GET", "path": "/v1/ask/meta/policy", "auth": "public"},
-  {"plane": "ask", "method": "GET", "path": "/v1/ask/meta/schema-report", "auth": "public"},
   {"plane": "ask", "method": "GET", "path": "/v1/ask/meta/verdict-legend", "auth": "public"},
   {"plane": "ask", "method": "POST", "path": "/v1/ask/query", "auth": "public"},
   {"plane": "ask", "method": "GET", "path": "/v1/ask/query/{query_id}", "auth": "public"},
