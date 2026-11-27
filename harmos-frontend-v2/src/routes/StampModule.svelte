@@ -6,6 +6,7 @@
   import { HarmosApiError } from "../lib/apiError.js";
   import EvidenceBadge from "../components/EvidenceBadge.svelte";
   import { isMldsaPublicKeyHex } from "../lib/mldsaKey.js";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Any = Record<string, unknown>;
   interface Twin {
@@ -20,6 +21,7 @@
   }
 
   let twins = $state<Twin[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let escrows = $state<Escrow[]>([]);
   let pipeline = $state<Any | null>(null);
   let loading = $state(true);
@@ -47,9 +49,9 @@
 
   async function load(): Promise<void> {
     loading = true;
-    try { const s = await gateway.stamp.status() as Any; pipeline = (s.pipeline_status ?? null) as Any; } catch { pipeline = null; }
-    try { const t = await gateway.stamp.twins() as Any; twins = (t.twins ?? []) as Twin[]; twinsLive = true; } catch { twinsLive = false; }
-    try { const c = await gateway.stamp.escrowList() as Any; escrows = (c.contracts ?? []) as Escrow[]; escrowLive = true; } catch { escrowLive = false; }
+    try { const s = await gateway.stamp.status().catch((e) => { refusal = { label: "STATUS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any; pipeline = (s.pipeline_status ?? null) as Any; } catch { pipeline = null; }
+    try { const t = await gateway.stamp.twins().catch((e) => { refusal = { label: "TWINS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any; twins = (t.twins ?? []) as Twin[]; twinsLive = true; } catch { twinsLive = false; }
+    try { const c = await gateway.stamp.escrowList().catch((e) => { refusal = { label: "ESCROW LIST", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any; escrows = (c.contracts ?? []) as Escrow[]; escrowLive = true; } catch { escrowLive = false; }
     loading = false;
   }
 
@@ -59,7 +61,7 @@
     if (!isMldsaPublicKeyHex(ownerKey)) { regMsg = "owner key must be exactly 5184 lowercase hex (ML-DSA-87)"; return; }
     regBusy = true;
     try {
-      await gateway.stamp.createTwin({ asset_name: assetName.trim(), asset_type: assetType, owner_pubkey: ownerKey, jurisdiction });
+      await gateway.stamp.createTwin({ asset_name: assetName.trim(), asset_type: assetType, owner_pubkey: ownerKey, jurisdiction }).catch((e) => { refusal = { label: "CREATE TWIN", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       regMsg = "TWIN REGISTERED ✓"; assetName = ""; ownerKey = ""; await load();
     } catch (e) { regMsg = e instanceof HarmosApiError && e.status === 503 ? "Verification unavailable: verifier not qualified." : e instanceof Error ? e.message : "registration refused"; }
     regBusy = false;
@@ -67,7 +69,7 @@
 
   async function verifyTwin(id: string): Promise<void> {
     try {
-      const v = await gateway.stamp.verify(id) as Any;
+      const v = await gateway.stamp.verify(id).catch((e) => { refusal = { label: "VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const ok = v.is_valid === true && typeof v.digest_algorithm === "string" && v.digest_algorithm.length > 0;
       verifyOk = { ...verifyOk, [id]: ok };
       verifyMsg = { ...verifyMsg, [id]: ok ? "BINDING VALID ✓" : v.is_valid === true ? "REFUSED — digest_algorithm missing" : `INVALID — ${String(v.message ?? "")}` };
@@ -83,7 +85,7 @@
     if (!isMldsaPublicKeyHex(escBuyer) || !isMldsaPublicKeyHex(escSeller)) { escMsg = "buyer and seller keys must be 5184 lowercase hex"; return; }
     escBusy = true;
     try {
-      await gateway.stamp.escrowCreate({ twin_id: escTwin.trim(), amount_usd: escAmount, buyer_pubkey: escBuyer, seller_pubkey: escSeller });
+      await gateway.stamp.escrowCreate({ twin_id: escTwin.trim(), amount_usd: escAmount, buyer_pubkey: escBuyer, seller_pubkey: escSeller }).catch((e) => { refusal = { label: "ESCROW CREATE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       escMsg = "ESCROW CREATED ✓"; escTwin = ""; escAmount = 0; escBuyer = ""; escSeller = ""; await load();
     } catch (e) { escMsg = e instanceof HarmosApiError && e.status === 503 ? "Escrow verification unavailable: verifier not qualified." : e instanceof Error ? e.message : "escrow refused"; }
     escBusy = false;
@@ -93,6 +95,7 @@
 </script>
 
 <div class="stamp-page">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   <header class="st-header">
     <div class="st-badge mono">ATTESTATION</div>

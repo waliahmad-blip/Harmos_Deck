@@ -25,6 +25,7 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, api } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
   type BreakerState = "closed" | "half-open" | "open";
@@ -153,6 +154,7 @@
 
   // ── State ────────────────────────────────────────────────────────────
   let breakers = $state<Breaker[]>(seedBreakers());
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let trustees = $state<Trustee[]>(seedTrustees());
   let quarantine = $state<QuarantineEntry[]>(seedQuarantine());
   let watchdogs = $state<Watchdog[]>(seedWatchdogs());
@@ -180,7 +182,7 @@
   let wdChecked = $state(false);
   async function pullWatchdog(): Promise<void> {
     try {
-      const d = (await gateway.sentinel.deadMansSwitchWatchdog()) as Record<string, unknown>;
+      const d = (await gateway.sentinel.deadMansSwitchWatchdog().catch((e) => { refusal = { label: "DEAD MANS SWITCH WATCHDOG", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const w = d.watchdog as Record<string, unknown> | undefined;
       if (!w || String(w.state ?? "") === "unreachable") { wd = null; wdUnreachable = true; return; }
       const sp = Number(w.seconds_since_pulse), to = Number(w.timeout_s);
@@ -324,7 +326,7 @@
   }
 
   async function readDms(): Promise<void> {
-    const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
+    const d = (await gateway.sentinel.deadMansSwitch().catch((e) => { refusal = { label: "DEAD MANS SWITCH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
     applyDms((d.dead_mans_switch ?? d) as Record<string, unknown>);
   }
 
@@ -349,7 +351,7 @@
         timeout_seconds: Number(dmsTimeout),
         authorized_by: dmsAuthorizedBy.trim(),
         authorization_token: token,
-      });
+      }).catch((e) => { refusal = { label: "DEAD MANS SWITCH CONFIGURE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       dmsCfgTone = "ok"; dmsCfgMsg = "configuration accepted";
       await readDms();
     } catch (e) {
@@ -376,7 +378,7 @@
     if (dmsBusy) return;
     dmsBusy = true;
     try {
-      await gateway.sentinel.deadMansSwitchPing({});
+      await gateway.sentinel.deadMansSwitchPing({}).catch((e) => { refusal = { label: "DEAD MANS SWITCH PING", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       await readDms();
       log("ok", "check-in accepted by the gateway");
     } catch (e) { dmsRefusal(e, "check-in"); }
@@ -434,7 +436,7 @@
     const timers: ReturnType<typeof setInterval>[] = [];
     async function pollReal(): Promise<void> {
       try {
-        const q = (await gateway.sentinel.quarantine()) as Record<string, unknown>;
+        const q = (await gateway.sentinel.quarantine().catch((e) => { refusal = { label: "QUARANTINE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
         const qa = (q.quarantined_agents ?? []) as Record<string, unknown>[];
         quarantine = qa.map((a, i) => ({
           id: String(a.agent_id ?? a.id ?? `Q-${i}`), kind: "agent",
@@ -445,7 +447,7 @@
         }));
       } catch { /* honest SIM seed when the gateway is down */ }
       try {
-        const d = (await gateway.sentinel.deadMansSwitch()) as Record<string, unknown>;
+        const d = (await gateway.sentinel.deadMansSwitch().catch((e) => { refusal = { label: "DEAD MANS SWITCH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
         applyDms((d.dead_mans_switch ?? {}) as Record<string, unknown>);
       } catch { dmsVerified = false; }
     }
@@ -470,6 +472,7 @@
 
 
 <div class="sn-page">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="sn-glow" aria-hidden="true"></div>
 

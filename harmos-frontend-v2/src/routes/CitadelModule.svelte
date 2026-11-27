@@ -12,12 +12,14 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const C = "#00e5ff";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
   let actionError = $state("");
   function refuse(e: unknown, label: string): void {
@@ -33,7 +35,7 @@
     if (attVerifyState === "RUNNING") return;
     attVerifyState = "RUNNING"; actionError = "";
     try {
-      const res = await gateway.citadel.attestationVerify({ quote: att.quote }) as Any;
+      const res = await gateway.citadel.attestationVerify({ quote: att.quote }).catch((e) => { refusal = { label: "ATTESTATION VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       attVerifyState = res.verified === true ? "TRUSTED" : "FAILED";
     } catch (e) { attVerifyState = "FAILED"; refuse(e, "ATTESTATION VERIFY"); }
   }
@@ -62,7 +64,7 @@
     if (replayState === "RUNNING") return;
     replayState = "RUNNING"; actionError = "";
     try {
-      const res = await gateway.citadel.pcrReplayVerify({ pcr: selPcr }) as Any;
+      const res = await gateway.citadel.pcrReplayVerify({ pcr: selPcr }).catch((e) => { refusal = { label: "PCR REPLAY VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       replayState = res.valid === true || res.match === true ? "MATCH" : "TAMPER";
     } catch (e) { replayState = "TAMPER"; refuse(e, "PCR REPLAY"); }
   }
@@ -70,8 +72,8 @@
     if (!extendVal.trim()) return;
     actionError = "";
     try {
-      await gateway.citadel.extendPcr({ pcr: selPcr, data: extendVal });
-      const d = await gateway.citadel.pcr() as Any;
+      await gateway.citadel.extendPcr({ pcr: selPcr, data: extendVal }).catch((e) => { refusal = { label: "EXTEND PCR", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
+      const d = await gateway.citadel.pcr().catch((e) => { refusal = { label: "PCR", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const rows = keyedRows<Pcr>((d as { registers?: Pcr[] }).registers, "idx");
       if (rows) pcrs = rows;
       extendState = "DONE";
@@ -81,7 +83,7 @@
   async function runReset() {
     if (resetAuth.trim().length < 6) { resetState = "DENIED"; return; }
     actionError = "";
-    try { await gateway.citadel.resetPcr({ pcr: selPcr, auth: resetAuth }); resetState = "QUEUED"; }
+    try { await gateway.citadel.resetPcr({ pcr: selPcr, auth: resetAuth }).catch((e) => { refusal = { label: "RESET PCR", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }); resetState = "QUEUED"; }
     catch (e) { resetState = "DENIED"; refuse(e, "PCR RESET"); }
   }
 
@@ -93,7 +95,7 @@
     if (rotateState === "ROTATING") return;
     rotateState = "ROTATING"; rotateLog = []; actionError = "";
     try {
-      const res = await gateway.citadel.rotateKeys() as Any;
+      const res = await gateway.citadel.rotateKeys().catch((e) => { refusal = { label: "ROTATE KEYS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       rotateLog = Array.isArray(res.log) ? (res.log as string[]) : ["rotation sealed"];
       if (typeof res.epoch === "number") epoch = res.epoch;
       rotateState = "DONE";
@@ -110,7 +112,7 @@
     if (!signPayload.trim() || signState === "SIGNING") return;
     signState = "SIGNING"; actionError = "";
     try {
-      const res = await gateway.citadel.pqcSign({ payload: signPayload }) as Any;
+      const res = await gateway.citadel.pqcSign({ payload: signPayload }).catch((e) => { refusal = { label: "PQC SIGN", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       sigOut = { sig: String(res.signature ?? res.sig ?? ""), pk: String(res.public_key ?? res.pk ?? ""), vh: String(res.verdict_hash ?? res.vh ?? "") };
       signState = "IDLE";
     } catch (e) { signState = "IDLE"; sigOut = null; refuse(e, "POST-QUANTUM SIGN"); }
@@ -119,7 +121,7 @@
     if (!verifySigIn.trim()) return;
     verifySigResult = "IDLE"; actionError = "";
     try {
-      const res = await gateway.citadel.pqcVerify({ signature: verifySigIn, payload: signPayload, public_key: sigOut?.pk ?? "" }) as Any;
+      const res = await gateway.citadel.pqcVerify({ signature: verifySigIn, payload: signPayload, public_key: sigOut?.pk ?? "" }).catch((e) => { refusal = { label: "PQC VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       verifySigResult = res.valid === true ? "VALID" : "INVALID";
     } catch (e) { verifySigResult = "INVALID"; refuse(e, "POST-QUANTUM VERIFY"); }
   }
@@ -131,7 +133,7 @@
   async function kemEncap() {
     actionError = "";
     try {
-      const res = await gateway.citadel.kemEncapsulate({ peer: kemPeer }) as Any;
+      const res = await gateway.citadel.kemEncapsulate({ peer: kemPeer }).catch((e) => { refusal = { label: "KEM ENCAPSULATE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       kemOut = { ct: String(res.ciphertext ?? res.ct ?? ""), ss: String(res.shared_secret ?? res.ss ?? "") };
       kemDecap = null;
     } catch (e) { kemOut = null; refuse(e, "KEM ENCAPSULATE"); }
@@ -140,7 +142,7 @@
     if (!kemOut) return;
     actionError = "";
     try {
-      const res = await gateway.citadel.kemDecapsulate({ ciphertext: kemOut.ct }) as Any;
+      const res = await gateway.citadel.kemDecapsulate({ ciphertext: kemOut.ct }).catch((e) => { refusal = { label: "KEM DECAPSULATE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       kemDecap = { ok: res.ok === true || typeof res.shared_secret === "string", ss: String(res.shared_secret ?? "") };
     } catch (e) { kemDecap = { ok: false, ss: "" }; refuse(e, "KEM DECAPSULATE"); }
   }
@@ -157,13 +159,13 @@
     actionError = "";
     try {
       if (sealMode === "seal") {
-        const res = await gateway.citadel.seal({ data: sealText, policy: sealPolicy }) as Any;
+        const res = await gateway.citadel.seal({ data: sealText, policy: sealPolicy }).catch((e) => { refusal = { label: "SEAL", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
         sealOut = { blob: String(res.blob ?? res.sealed ?? ""), binding: sealPolicy };
       } else if (sealMode === "unseal") {
-        const res = await gateway.citadel.unseal({ blob: sealText, policy: sealPolicy }) as Any;
+        const res = await gateway.citadel.unseal({ blob: sealText, policy: sealPolicy }).catch((e) => { refusal = { label: "UNSEAL", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
         unsealOut = { text: String(res.text ?? res.data ?? ""), compliant: res.compliant === true };
       } else {
-        const res = await gateway.citadel.sealValidate({ blob: sealText, policy: sealPolicy }) as Any;
+        const res = await gateway.citadel.sealValidate({ blob: sealText, policy: sealPolicy }).catch((e) => { refusal = { label: "SEAL VALIDATE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
         validateOut = { valid: res.valid === true, detail: String(res.detail ?? "") };
       }
     } catch (e) { refuse(e, "SEAL OP"); }
@@ -179,7 +181,7 @@
   async function pufChallengeRun() {
     actionError = "";
     try {
-      const res = await gateway.citadel.pufChallenge() as Any;
+      const res = await gateway.citadel.pufChallenge().catch((e) => { refusal = { label: "PUF CHALLENGE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       pufNonce = String(res.nonce ?? "");
       pufResult = null;
     } catch (e) { refuse(e, "PUF CHALLENGE"); }
@@ -187,7 +189,7 @@
   async function pufVerifyRun() {
     actionError = "";
     try {
-      const res = await gateway.citadel.pufVerify({ nonce: pufNonce, response: pufResp }) as Any;
+      const res = await gateway.citadel.pufVerify({ nonce: pufNonce, response: pufResp }).catch((e) => { refusal = { label: "PUF VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const score = Number(res.score ?? 0);
       pufResult = { score, decode: String(res.decode ?? (res.valid === true ? "HARD MATCH" : "REJECT")), conf: Number(res.conf ?? score) };
     } catch (e) { pufResult = null; refuse(e, "PUF VERIFY"); }
@@ -204,8 +206,8 @@
   async function drbgReseedRun() {
     actionError = "";
     try {
-      const res = await gateway.citadel.drbgReseed({}) as Any;
-      const s2 = await gateway.citadel.drbgStatus() as Any;
+      const res = await gateway.citadel.drbgReseed({}).catch((e) => { refusal = { label: "DRBG RESEED", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
+      const s2 = await gateway.citadel.drbgStatus().catch((e) => { refusal = { label: "DRBG STATUS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       drbg = { ...drbg, ...(s2 as Partial<typeof drbg>) };
       drbgMsg = String(res.message ?? "reseeded");
       timers2.push(setTimeout(() => (drbgMsg = ""), 2500));
@@ -221,7 +223,7 @@
     if (!zeroizeArmed || zeroizeState === "COUNTDOWN") return;
     actionError = "";
     try {
-      const res = await gateway.citadel.zeroize({ confirm: true }) as Any;
+      const res = await gateway.citadel.zeroize({ confirm: true }).catch((e) => { refusal = { label: "ZEROIZE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       zeroizeState = res.wiped === true ? "WIPED" : "COUNTDOWN";
     } catch (e) { refuse(e, "ZEROIZE"); }
   }
@@ -236,7 +238,7 @@
   async function rsEncode() {
     actionError = "";
     try {
-      const res = await gateway.citadel.reedSolomon({ data: rsData }) as Any;
+      const res = await gateway.citadel.reedSolomon({ data: rsData }).catch((e) => { refusal = { label: "REED SOLOMON", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       rsOut = { encoded: String(res.encoded ?? ""), parity: Number(res.parity ?? 0), corrected: String(res.corrected ?? "") };
     } catch (e) { rsOut = null; refuse(e, "REED-SOLOMON"); }
   }
@@ -246,7 +248,7 @@
   async function takeSnapshot() {
     actionError = "";
     try {
-      const res = await gateway.citadel.pcrSnapshot({}) as Any;
+      const res = await gateway.citadel.pcrSnapshot({}).catch((e) => { refusal = { label: "PCR SNAPSHOT", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       snapshot = { hash: String(res.hash ?? res.snapshot_hash ?? ""), ts: String(res.ts ?? new Date().toISOString()) };
     } catch (e) { snapshot = null; refuse(e, "PCR SNAPSHOT"); }
   }
@@ -281,7 +283,7 @@
     }
 
     timers.push(setInterval(() => {
-      void gateway.citadel.entropy().then((d) => {
+      void gateway.citadel.entropy().catch((e) => { refusal = { label: "ENTROPY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d) => {
         const e = (d as { bytes?: string }).bytes;
         if (typeof e === "string") rawEntropy = e;
       }).then(() => reportFeed("citadel.0", true, "CITADEL FEED")).catch(() => reportFeed("citadel.0", false, "CITADEL FEED"));
@@ -295,6 +297,7 @@
 </script>
 
 <div class="module-page cit-page" class:ready style="--m-accent:{C};--m-accent-rgb:0,229,255">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

@@ -10,12 +10,14 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#f59e0b";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
   let genesisErr = $state("");
 
@@ -31,7 +33,7 @@
     if (valState === "VALIDATING" || !wasmName.trim()) return;
     valState = "VALIDATING"; valResult = null;
     try {
-      const d = (await gateway.genesis.validateSandbox({ name: wasmName.trim() })) as Record<string, unknown>;
+      const d = (await gateway.genesis.validateSandbox({ name: wasmName.trim() }).catch((e) => { refusal = { label: "VALIDATE SANDBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const caps = d.caps ?? d.capabilities;
       valResult = { tier: String(d.tier ?? "OFFLINE"), risk: String(d.risk ?? "OFFLINE"),
         caps: Array.isArray(caps) ? caps.map((c) => String(c)) : [] };
@@ -40,7 +42,7 @@
 
   async function fuelTopupRun(): Promise<void> {
     try {
-      const d = (await gateway.genesis.fuelTopup({ amount: topupAmt })) as Record<string, unknown>;
+      const d = (await gateway.genesis.fuelTopup({ amount: topupAmt }).catch((e) => { refusal = { label: "FUEL TOPUP", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const bal = Number(d.balance ?? d.fuel);
       if (Number.isFinite(bal)) { sbxFuel = bal; topupMsg = "balance " + bal.toLocaleString(); }
       else { topupMsg = "top-up sent · balance not reported"; }
@@ -55,7 +57,7 @@
     if (deployState !== "IDLE") return;
     deployState = "DEPLOYING"; genesisErr = "";
     try {
-      const res = await gateway.genesis.deployWasm({ name: wasmName }) as Any;
+      const res = await gateway.genesis.deployWasm({ name: wasmName }).catch((e) => { refusal = { label: "DEPLOY WASM", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       deployOut = { id: String(res.id ?? res.manifest_id ?? ""), gas: Number(res.gas ?? 0) };
       deployState = "DONE";
     } catch (e) { deployState = "IDLE"; genesisErr = e instanceof Error ? `DEPLOY — ${e.message}` : "DEPLOY unavailable"; }
@@ -96,7 +98,7 @@
     if (attestState !== "IDLE") return;
     attestState = "ATTESTING"; genesisErr = "";
     try {
-      const res = await gateway.genesis.attest({}) as Any;
+      const res = await gateway.genesis.attest({}).catch((e) => { refusal = { label: "ATTEST", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       attestOut = { quote: String(res.quote ?? ""), policy: String(res.policy ?? "") };
       attestState = "DONE";
     } catch (e) { attestState = "IDLE"; genesisErr = e instanceof Error ? `ATTEST — ${e.message}` : "ATTEST unavailable"; }
@@ -113,8 +115,8 @@
     if (spawnState !== "IDLE") return;
     spawnState = "SPAWNING"; genesisErr = "";
     try {
-      await gateway.genesis.spawnSandbox({ budget: spawnBudget });
-      const d = await gateway.genesis.sandboxes() as Any;
+      await gateway.genesis.spawnSandbox({ budget: spawnBudget }).catch((e) => { refusal = { label: "SPAWN SANDBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
+      const d = await gateway.genesis.sandboxes().catch((e) => { refusal = { label: "SANDBOXES", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       const rows = keyedRows<Sbx>((d as { sandboxes?: Sbx[] }).sandboxes, "id");
       if (rows) sbxes = rows;
       spawnState = "DONE";
@@ -124,7 +126,7 @@
   async function terminateSbx() {
     const sbx = sbxes[selSbx];
     if (!sbx) return;
-    try { await gateway.genesis.terminateSandbox(sbx.id, {}); sbxes = sbxes.filter((_, i) => i !== selSbx); selSbx = 0; }
+    try { await gateway.genesis.terminateSandbox(sbx.id, {}).catch((e) => { refusal = { label: "TERMINATE SANDBOX", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }); sbxes = sbxes.filter((_, i) => i !== selSbx); selSbx = 0; }
     catch (e) { genesisErr = e instanceof Error ? `TERMINATE — ${e.message}` : "TERMINATE unavailable"; }
   }
   let sbxMemPts = $derived((sbxes[selSbx]?.mem ?? []).map((v, i, arr) => `${(i / Math.max(1, arr.length - 1)) * 220},${50 - v}`).join(" "));
@@ -147,7 +149,7 @@
     if (enclaveState !== "IDLE") return;
     enclaveState = "VERIFYING"; genesisErr = "";
     try {
-      const res = await gateway.genesis.enclaveMeasurements() as Any;
+      const res = await gateway.genesis.enclaveMeasurements().catch((e) => { refusal = { label: "ENCLAVE MEASUREMENTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
       enclaveOut = { platform: String(res.platform ?? ""), measurement: String(res.measurement ?? ""), tcb: String(res.tcb ?? "") };
       enclaveState = "DONE";
     } catch (e) { enclaveState = "IDLE"; genesisErr = e instanceof Error ? `ENCLAVE — ${e.message}` : "ENCLAVE unavailable"; }
@@ -183,6 +185,7 @@
 </script>
 
 <div class="module-page gen-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   {#if genesisErr}<div class="gen-err mono" role="alert">{genesisErr}<button type="button" class="gen-dismiss mono" onclick={() => (genesisErr = "")}>DISMISS</button></div>{/if}
   <div class="m-glow" aria-hidden="true"></div>

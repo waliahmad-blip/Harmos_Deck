@@ -12,12 +12,14 @@
   import { link } from "../lib/live.svelte";
   import { gateway, keyedRows } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const V = "#a855f7", VC = "#c084fc", VA = "168,85,247";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
 
   // ── 24 · telemetry strip ────────────────────────────────────────
@@ -52,7 +54,7 @@
     if (routeRunning) return;
     routeRunning = true; routeHops = [];
     try {
-      const d = (await gateway.oracle.simulateRoute({})) as Record<string, unknown>;
+      const d = (await gateway.oracle.simulateRoute({}).catch((e) => { refusal = { label: "SIMULATE ROUTE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const hops = d.hops ?? d.stages ?? d.route;
       if (Array.isArray(hops)) {
         routeHops = hops.map((h) => {
@@ -81,7 +83,7 @@
     try {
       let payload: unknown;
       try { payload = JSON.parse(egressPayload); } catch { payload = { raw: egressPayload }; }
-      const d = (await gateway.oracle.validateEgress({ payload })) as Record<string, unknown>;
+      const d = (await gateway.oracle.validateEgress({ payload }).catch((e) => { refusal = { label: "VALIDATE EGRESS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const checks = d.checks ?? d.results ?? d.log;
       if (Array.isArray(checks)) {
         egressLog = checks.map((c) => {
@@ -150,7 +152,7 @@
     if (reasonRunning) return;
     reasonRunning = true; reasonSteps = [];
     try {
-      const d = (await gateway.oracle.deepReasoning({ query: reasonQuery })) as Record<string, unknown>;
+      const d = (await gateway.oracle.deepReasoning({ query: reasonQuery }).catch((e) => { refusal = { label: "DEEP REASONING", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const steps = d.steps ?? d.reasoning ?? d.trace;
       if (Array.isArray(steps)) {
         reasonSteps = steps.map((s, i) => {
@@ -237,7 +239,7 @@
     if (driftState === "RUNNING") return;
     driftState = "RUNNING"; driftFlags = [];
     try {
-      const d = (await gateway.oracle.driftScan({})) as Record<string, unknown>;
+      const d = (await gateway.oracle.driftScan({}).catch((e) => { refusal = { label: "DRIFT SCAN", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const cs = d.cusum ?? d.cusum_series;
       const pp = d.perplexity ?? d.ppl_series ?? d.perplexity_series;
       cusum = Array.isArray(cs) ? cs.map((v) => Number(v) || 0) : cusum.map(() => 0);
@@ -268,7 +270,7 @@
   let searched = $state(false);
   async function loadHeuristics(): Promise<void> {
     try {
-      const d = (await gateway.oracle.driftHeuristics()) as Record<string, unknown>;
+      const d = (await gateway.oracle.driftHeuristics().catch((e) => { refusal = { label: "DRIFT HEURISTICS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const rows = d.heuristics ?? d.rules ?? d.data;
       if (!Array.isArray(rows)) return;
       heuristics = rows.map((r) => {
@@ -291,7 +293,7 @@
     if (!searchQ.trim()) return;
     searched = true; searchResults = [];
     try {
-      const d = (await gateway.oracle.search({ query: searchQ.trim() })) as Record<string, unknown>;
+      const d = (await gateway.oracle.search({ query: searchQ.trim() }).catch((e) => { refusal = { label: "SEARCH", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const rows = d.results ?? d.hits ?? d.documents;
       if (!Array.isArray(rows)) return;
       searchResults = rows.map((r) => {
@@ -393,7 +395,7 @@
     }
 
     timers.push(setInterval(() => {
-      void gateway.oracle.telemetry().then((d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") { tel = { ...tel, ...t }; telSrc = "LIVE"; } }).then(() => reportFeed("oracle.0", true, "ORACLE TELEMETRY")).catch(() => reportFeed("oracle.0", false, "ORACLE TELEMETRY"));
+      void gateway.oracle.telemetry().catch((e) => { refusal = { label: "TELEMETRY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d) => { const t = d as Partial<typeof tel>; if (typeof t.rpm === "number") { tel = { ...tel, ...t }; telSrc = "LIVE"; } }).then(() => reportFeed("oracle.0", true, "ORACLE TELEMETRY")).catch(() => reportFeed("oracle.0", false, "ORACLE TELEMETRY"));
     }, 15000));
     timers.push(setInterval(() => {
       embedTick++;
@@ -409,6 +411,7 @@
 </script>
 
 <div class="module-page ora-page" class:ready style="--m-accent:{V};--m-accent-rgb:{VA}">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>

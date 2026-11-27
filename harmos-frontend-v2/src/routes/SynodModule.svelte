@@ -12,12 +12,14 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Vote = "FOR" | "AGAINST" | "ABSTAIN";
   type Sev = "CRITICAL" | "HIGH" | "MEDIUM" | "LOW";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
 
   // ── Wards / agents ────────────────────────────────────────────────
@@ -288,11 +290,11 @@
       uptimeS += 2;
     }, 2000));
     timers.push(setInterval(() => {
-      void gateway.synod.violations().then((d: Any) => {
+      void gateway.synod.violations().catch((e) => { refusal = { label: "VIOLATIONS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d: Any) => {
         const v = (d as { violations?: typeof violations }).violations;
         if (Array.isArray(v)) violations = v;
       }).then(() => reportFeed("synod.0", true, "SYNOD FEED 1")).catch(() => reportFeed("synod.0", false, "SYNOD FEED 1"));
-      void gateway.synod.merkleRoot().then((d: Any) => {
+      void gateway.synod.merkleRoot().catch((e) => { refusal = { label: "MERKLE ROOT", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d: Any) => {
         const r = (d as { root?: string; merkle_root?: string }).root ?? (d as { merkle_root?: string }).merkle_root;
         if (typeof r === "string" && r) { merkleRoot = r; merkleAt = new Date().toISOString(); }
       }).then(() => reportFeed("synod.1", true, "SYNOD FEED 2")).catch(() => reportFeed("synod.1", false, "SYNOD FEED 2"));
@@ -309,6 +311,7 @@
 </script>
 
 <div class="module-page syn-page" class:ready style="--m-accent:#00e5ff;--m-accent-rgb:0,229,255">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

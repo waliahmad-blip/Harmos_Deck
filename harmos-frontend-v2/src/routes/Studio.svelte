@@ -22,6 +22,7 @@
   import { gateway, api } from "../lib/api";
   import { go } from "../lib/router.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   interface StudioAgent {
     id: string; name: string; tier: string; model: string;
@@ -29,6 +30,7 @@
   }
 
   let agents = $state<StudioAgent[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
   let selected = $state<string | null>(null);
   let creating = $state(false);
@@ -59,7 +61,7 @@
   async function loadAgents(): Promise<void> {
     loading = true;
     try {
-      const d = await gateway.studio.agents() as Record<string, unknown>;
+      const d = await gateway.studio.agents().catch((e) => { refusal = { label: "AGENTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       const list = (d.agents ?? d.data ?? []) as Record<string, unknown>[];
       agents = list.map((a, i) => ({
         id: String(a.id ?? a.agent_id ?? i),
@@ -83,7 +85,7 @@
     creating = true;
     error = "";
     try {
-      await gateway.studio.createAgent({ name: newName, description: newDesc, tier: "T1" });
+      await gateway.studio.createAgent({ name: newName, description: newDesc, tier: "T1" }).catch((e) => { refusal = { label: "CREATE AGENT", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       newName = "";
       newDesc = "";
       await loadAgents();
@@ -100,7 +102,7 @@
     executing = id;
     execResult = "";
     try {
-      const r = await gateway.studio.execute(id, { input: "studio probe" }) as Record<string, unknown>;
+      const r = await gateway.studio.execute(id, { input: "studio probe" }).catch((e) => { refusal = { label: "EXECUTE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       const receipt = (r.receipt ?? r) as Record<string, unknown>;
       execResult = `VERDICT: ${receipt.verdict ?? "UNREPORTED"} · CONFIDENCE: ${receipt.confidence_score ?? "—"}%`;
     } catch {
@@ -145,7 +147,7 @@
 
   async function loadGuardrails(): Promise<void> {
     try {
-      const d = await gateway.studio.guardrailPresets() as Record<string, unknown>;
+      const d = await gateway.studio.guardrailPresets().catch((e) => { refusal = { label: "GUARDRAIL PRESETS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       const list = (d.presets ?? d.guardrails ?? []) as Record<string, unknown>[];
       guardrails = list.map((g, i) => ({
         id: String(g.id ?? g.name ?? i), name: String(g.name ?? "?"),
@@ -160,7 +162,7 @@
   let analytics = $state<Record<string, unknown> | null>(null);
 
   async function loadAnalytics(): Promise<void> {
-    try { analytics = await gateway.studio.analytics() as Record<string, unknown>; }
+    try { analytics = await gateway.studio.analytics().catch((e) => { refusal = { label: "ANALYTICS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>; }
     catch { analytics = null; }
   }
 
@@ -175,6 +177,7 @@
 <svelte:window onkeydown={onKey} />
 
 <main class="studio" role="application" aria-label="Harmos agent studio">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <div class="studio-wrap">
     <header class="studio-head">
       <div>

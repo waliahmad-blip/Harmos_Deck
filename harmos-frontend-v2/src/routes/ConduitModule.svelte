@@ -13,12 +13,14 @@
   import { gateway, keyedRows } from "../lib/api";
   import { HarmosApiError } from "../lib/apiError.js";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const V = "#a855f7";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let loading = $state(true);
 
 
@@ -90,7 +92,7 @@
     if (syncState !== "IDLE") return;
     syncState = "SYNCING"; syncLog = [];
     try {
-      const d = (await gateway.conduit.meshSyncFull({})) as Record<string, unknown>;
+      const d = (await gateway.conduit.meshSyncFull({}).catch((e) => { refusal = { label: "MESH SYNC FULL", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const log = d.log ?? d.steps ?? d.ops;
       syncLog = Array.isArray(log) ? log.map((l) => String(l)) : [];
       if (!syncLog.length) syncLog = ["the gateway returned no sync log"];
@@ -106,7 +108,7 @@
   async function kadLookupRun(): Promise<void> {
     kadOut = null;
     try {
-      const d = (await gateway.conduit.kademliaLookup({ key: kadKey })) as Record<string, unknown>;
+      const d = (await gateway.conduit.kademliaLookup({ key: kadKey }).catch((e) => { refusal = { label: "KADEMLIA LOOKUP", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const found = Number(d.found ?? (Array.isArray(d.peers) ? d.peers.length : NaN));
       const hops = Number(d.hops);
       kadOut = { found: Number.isFinite(found) ? found : 0, hops: Number.isFinite(hops) ? hops : 0 };
@@ -128,8 +130,8 @@
     if (proposeState !== "IDLE") return;
     proposeState = "PROPOSING";
     try {
-      await gateway.conduit.bftPropose({});
-      const d = (await gateway.conduit.bftRecords()) as Record<string, unknown>;
+      await gateway.conduit.bftPropose({}).catch((e) => { refusal = { label: "BFT PROPOSE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
+      const d = (await gateway.conduit.bftRecords().catch((e) => { refusal = { label: "BFT RECORDS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const rows = d.records ?? d.data;
       if (Array.isArray(rows)) bftRecords = rows.map(mapBft);
       proposeState = "DONE";
@@ -142,7 +144,7 @@
   async function sanitizeRun(): Promise<void> {
     sanitizerOut = null;
     try {
-      const d = (await gateway.conduit.sanitize({ payload: dirtyPayload })) as Record<string, unknown>;
+      const d = (await gateway.conduit.sanitize({ payload: dirtyPayload }).catch((e) => { refusal = { label: "SANITIZE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const f = d.findings ?? d.issues;
       // Fail closed: an absent clean flag is never treated as clean.
       sanitizerOut = { clean: d.clean === true, findings: Array.isArray(f) ? f.map((x) => String(x)) : [] };
@@ -153,7 +155,7 @@
   async function terminateSession(id: string): Promise<void> {
     // No key-destruction claim: the backend has not attested to it.
     try {
-      await gateway.conduit.noiseTerminate(id);
+      await gateway.conduit.noiseTerminate(id).catch((e) => { refusal = { label: "NOISE TERMINATE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       sessions = sessions.filter((x) => x.id !== id);
       sessionMsg = id + " terminated";
     } catch (e) {
@@ -168,8 +170,8 @@
   async function registerPeer(): Promise<void> {
     if (!registerName.trim()) return;
     try {
-      await gateway.conduit.registerPeer({ node_id: registerName.trim(), device_type: "sovereign-node", p2p_endpoint: "", public_key_hex: "", jurisdiction: "GLOBAL" });
-      const p = (await gateway.conduit.peers()) as { peers?: Peer[] };
+      await gateway.conduit.registerPeer({ node_id: registerName.trim(), device_type: "sovereign-node", p2p_endpoint: "", public_key_hex: "", jurisdiction: "GLOBAL" }).catch((e) => { refusal = { label: "REGISTER PEER", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
+      const p = (await gateway.conduit.peers().catch((e) => { refusal = { label: "PEERS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as { peers?: Peer[] };
       const rows = keyedRows<Peer>(p.peers, "id");
       if (rows) { peers = rows; mesh = { ...mesh, peers: rows.length }; }
       registerName = ""; conduitErr = "";
@@ -202,7 +204,7 @@
     // BFT round machine — phase advances every 850ms, round on COMMIT wrap
     timers.push(setInterval(() => { bftPhase = (bftPhase + 1) % 4; if (bftPhase === 0) bftRound++; }, 850));
     timers.push(setInterval(() => {
-      void gateway.conduit.topology().then((d) => {
+      void gateway.conduit.topology().catch((e) => { refusal = { label: "TOPOLOGY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }).then((d) => {
         const t = ((d as Record<string, unknown>).topology ?? {}) as Record<string, unknown>;
         const pc = Array.isArray(t.peers) ? (t.peers as unknown[]).length : (typeof t.peer_count === "number" ? t.peer_count : null);
         if (pc !== null) mesh = { ...mesh, peers: pc };
@@ -217,6 +219,7 @@
 </script>
 
 <div class="module-page con-page" class:ready style="--m-accent:{V};--m-accent-rgb:168,85,247">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

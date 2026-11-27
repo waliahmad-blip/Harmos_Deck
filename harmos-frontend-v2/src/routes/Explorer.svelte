@@ -20,9 +20,11 @@
   }
 
   import EvidenceBadge from "../components/EvidenceBadge.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   interface Anchor { anchor_id: string; epoch_index: number; target_chain: string; state_root_hash: string; dag_tip_hash: string; commitment_hash: string; encoded_payload: string; pqc_signature: string; created_at: string }
   let anchors = $state<Anchor[]>([]);
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let railSummary = $state<{ total_anchors: number; rails: Record<string, number>; current_epoch: number; latest_epoch_hash: string } | null>(null);
   let anchorBusy = $state(false);
   let anchorMsg = $state("");
@@ -66,7 +68,7 @@
   async function loadReceipts(): Promise<void> {
     loading = true;
     try {
-      const r = await gateway.conclave.receipts(50);
+      const r = await gateway.conclave.receipts(50).catch((e) => { refusal = { label: "RECEIPTS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       receipts = r.receipts.map((x) => ({
         receipt_id: x.receipt_id,
         verdict: x.verdict,
@@ -87,7 +89,7 @@
     proving = true;
     proofResult = "";
     try {
-      const r = await gateway.conclave.receiptVerify({ receipt_id: selected.receipt_id }) as Record<string, unknown>;
+      const r = await gateway.conclave.receiptVerify({ receipt_id: selected.receipt_id }).catch((e) => { refusal = { label: "RECEIPT VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, unknown>;
       proofResult = r.valid === true || r.verified === true
         ? "✓ INCLUSION PROOF VALID — RECEIPT IS IN THE DAG"
         : "✕ INCLUSION PROOF FAILED — RECEIPT NOT FOUND";
@@ -100,15 +102,15 @@
 
   async function loadAnchors(): Promise<void> {
     try {
-      const a = (await gateway.chronicle.anchorsList()) as Record<string, unknown>;
+      const a = (await gateway.chronicle.anchorsList().catch((e) => { refusal = { label: "ANCHORS LIST", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       anchors = (a.anchors ?? []) as Anchor[];
-      railSummary = (await gateway.chronicle.anchorsByRail()) as unknown as typeof railSummary;
+      railSummary = (await gateway.chronicle.anchorsByRail().catch((e) => { refusal = { label: "ANCHORS BY RAIL", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as unknown as typeof railSummary;
     } catch { anchors = []; railSummary = null; }
   }
   async function generateAnchor(): Promise<void> {
     anchorBusy = true; anchorMsg = "";
     try {
-      await gateway.chronicle.anchor({ target_chain: anchorRail, epoch_index: anchorEpoch });
+      await gateway.chronicle.anchor({ target_chain: anchorRail, epoch_index: anchorEpoch }).catch((e) => { refusal = { label: "ANCHOR", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       anchorMsg = `ANCHOR SEALED TO ${anchorRail}`;
       await loadAnchors();
     } catch (e) { anchorMsg = e instanceof Error ? e.message : "ANCHOR FAILED"; }
@@ -116,7 +118,7 @@
   }
   async function verifyAnchor(a: Anchor): Promise<void> {
     try {
-      const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash })) as Record<string, unknown>;
+      const r = (await gateway.chronicle.anchorVerify({ anchor_id: a.anchor_id, commitment_hash: a.commitment_hash }).catch((e) => { refusal = { label: "ANCHOR VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const ok = r.verified === true && typeof r.digest_algorithm === "string" && r.digest_algorithm.length > 0;
       anchorVerifyOk = { ...anchorVerifyOk, [a.anchor_id]: ok };
       anchorVerifyMsg = { ...anchorVerifyMsg, [a.anchor_id]: ok ? "✓ COMMITMENT VERIFIED" : r.verified === true ? "✗ REFUSED — digest_algorithm missing" : "✗ MISMATCH — FAIL CLOSED" };
@@ -136,6 +138,7 @@
 <svelte:window onkeydown={onKey} />
 
 <main class="explorer" role="application" aria-label="Chronicle explorer">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   <div class="explorer-wrap">
     <header class="explorer-head">

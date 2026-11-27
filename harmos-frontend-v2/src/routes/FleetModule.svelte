@@ -20,6 +20,7 @@
   import SignInGate from "../components/SignInGate.svelte";
   import { api, gateway } from "../lib/api";
   import { link, connectionSummary, deckClock, sessionUptimeLabel, auth } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // ── Types ────────────────────────────────────────────────────────────
   type AgentStatus = "online" | "degraded" | "draining" | "offline";
@@ -100,6 +101,7 @@
 
   // ── State ────────────────────────────────────────────────────────────
   let agents = $state<Agent[]>(seedAgents());
+  let refusal = $state<{ label: string; message: string } | null>(null);
   let tasks = $state<Task[]>([]);
   let rollouts = $state<Rollout[]>([
     {
@@ -227,7 +229,7 @@
   }
 
   async function rebalance(): Promise<void> {
-    try { await gateway.fleet.meshRebalance({}); log("ok", "rebalance accepted by the gateway"); }
+    try { await gateway.fleet.meshRebalance({}).catch((e) => { refusal = { label: "MESH REBALANCE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }); log("ok", "rebalance accepted by the gateway"); }
     catch (e) { log("err", e instanceof Error ? `rebalance refused — ${e.message}` : "rebalance refused"); }
   }
 
@@ -353,6 +355,7 @@
 
 
 <div class="fleet-page">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
