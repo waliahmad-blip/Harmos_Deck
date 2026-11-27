@@ -24,6 +24,7 @@
 
 
   import ListEmpty from "../components/ListEmpty.svelte";
+  import LocalFallback from "../components/LocalFallback.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#fb7185"; // verdict rose
@@ -191,6 +192,7 @@
   let openAmount = $state(50);
   let arbiterName = $state("");
   let simResult = $state<{ would_ruling: string; would_confidence: number; margin: number } | null>(null);
+  let simLocal = $state(false);
   let batchNote = $state("");
   let batchLog = $state("");
   let appellant = $state("");
@@ -324,10 +326,12 @@
     try {
       const s = (await gateway.verdict.simulate(d.dispute_id)) as Any;
       simResult = { would_ruling: s.would_ruling as string, would_confidence: s.would_confidence as number, margin: s.margin as number };
+      simLocal = false;
     } catch {
       const total = claimantW + respondentW;
       const margin = total > 0 ? Math.abs(claimantW - respondentW) / total : 0;
       simResult = { would_ruling: total <= 0 ? "DISMISSED" : margin < 0.25 ? "SPLIT" : claimantW > respondentW ? "CLAIMANT_FAVORED" : "RESPONDENT_FAVORED", would_confidence: 0.5 + margin / 2, margin };
+      simLocal = true;
     }
   }
 
@@ -824,6 +828,7 @@
           {/if}
         </div>
         {#if simResult}
+          {#if simLocal}<LocalFallback />{/if}
           <div class="vd-sim mono">
             <span class="vd-sim-tag">SIMULATION — NOTHING COMMITTED</span>
             <span>would rule <b style="color: {A}">{simResult.would_ruling}</b> @ {(simResult.would_confidence * 100).toFixed(0)}% · margin {simResult.margin.toFixed(2)}</span>
