@@ -1,0 +1,143 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, existsSync, readdirSync, statSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join, relative } from "node:path";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SRC = join(ROOT, "src");
+const read = (p) => readFileSync(p, "utf8");
+
+function walk(dir, out = []) {
+  for (const e of readdirSync(dir)) {
+    const p = join(dir, e);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (p.endsWith(".svelte")) out.push(p);
+  }
+  return out;
+}
+const SVELTES = walk(SRC);
+const DECK = ["AgoraModule", "CustodianModule", "HeraldModule", "VerdictModule"].map((n) => join(SRC, "routes", n + ".svelte"));
+const AUTHORED = ["ActionRefusal", "FeedStale", "ListEmpty", "LocalFallback"].map((n) => join(SRC, "components", n + ".svelte"));
+const MARKET = join(SRC, "routes", "MarketplaceAdmin.svelte");
+
+test("no failed write fabricates a success-shaped record", () => {
+  const banned = [
+    'ruling: "SPLIT", confidence: 0.5',
+    '"SET-SIM"',
+    "APPEAL FILED (SIM)",
+    "APPEAL RULED (SIM)",
+    "BATCH RULED ${open.length} (SIM)",
+  ];
+  for (const f of [...DECK, join(SRC, "routes", "bazar", "DealRoom.svelte")]) {
+    const t = read(f);
+    for (const b of banned) assert.ok(!t.includes(b), `${relative(ROOT, f)} still fabricates: ${b}`);
+  }
+});
+
+test("latency feed never invents telemetry", () => {
+  const t = read(join(SRC, "routes", "HeraldModule.svelte"));
+  assert.ok(!t.includes("p50: 3.1"), "fabricated latency sample returned");
+  assert.ok(t.includes("latencyDown"), "latency refusal is not flagged");
+});
+
+test("no stale-response guard discards an empty success", () => {
+  for (const f of DECK) assert.ok(!read(f).includes("if (rows.length)"), `${relative(ROOT, f)} retains a stale-response guard`);
+});
+
+test("every SIM downgrade is guarded by real data absence", () => {
+  for (const f of DECK) {
+    const t = read(f);
+    assert.equal((t.match(/catch \{ \w+Src = "SIM"/g) || []).length, 0, `${relative(ROOT, f)} downgrades provenance unguarded`);
+  }
+});
+
+test("staleness is tracked and rendered in every deck module", () => {
+  for (const f of DECK) {
+    const t = read(f);
+    for (const need of ["staleFeeds", "staleList", "<FeedStale"]) {
+      assert.ok(t.includes(need), `${relative(ROOT, f)} missing ${need}`);
+    }
+  }
+});
+
+test("shared refusal components exist", () => {
+  for (const f of [...AUTHORED, MARKET]) assert.ok(existsSync(f), `missing ${relative(ROOT, f)}`);
+});
+
+test("every component usage has a matching import", () => {
+  const names = ["ActionRefusal", "FeedStale", "ListEmpty", "LocalFallback"];
+  for (const f of SVELTES) {
+    const t = read(f);
+    for (const n of names) {
+      if (t.includes("<" + n)) assert.ok(new RegExp(`import\\s+${n}\\s+from`).test(t), `${relative(ROOT, f)} uses ${n} without importing it`);
+    }
+  }
+});
+
+test("no Svelte block is opened inside an element tag", () => {
+  for (const f of SVELTES) {
+    const t = read(f);
+    const s = t.indexOf("</script>");
+    if (s < 0) continue;
+    let markup = t.slice(s + 9);
+    const st = markup.indexOf("<style>");
+    if (st >= 0) markup = markup.slice(0, st);
+    let inTag = false, quote = null, depth = 0;
+    for (let i = 0; i < markup.length; i++) {
+      const c = markup[i];
+      if (quote) { if (c === "\\") { i++; continue; } if (c === quote) quote = null; continue; }
+      if (c === '"' || c === "'" || c === "`") { quote = c; continue; }
+      if (!inTag && markup.startsWith("<!--", i)) { const e = markup.indexOf("-->", i); i = e < 0 ? markup.length : e + 2; continue; }
+      if (c === "{") { if (inTag && depth === 0 && markup[i + 1] === "#") assert.fail(`${relative(ROOT, f)} opens a block inside a tag at ${i}`); depth++; continue; }
+      if (c === "}") { depth = Math.max(0, depth - 1); continue; }
+      if (!inTag && c === "<" && depth === 0) { inTag = true; continue; }
+      if (inTag && c === ">" && depth === 0) { inTag = false; }
+    }
+  }
+});
+
+test("no prop binding collides with the $state rune", () => {
+  for (const f of SVELTES) {
+    const t = read(f);
+    if (!t.includes("$state(")) continue;
+    const m = t.match(/let\s*\{([\s\S]*?)\}\s*=\s*\$props\(\)/);
+    if (!m) continue;
+    assert.ok(!/[{,]\s*state\s*[,}=]/.test(m[1]), `${relative(ROOT, f)} binds a prop named state alongside $state`);
+  }
+});
+
+test("every authored interval is cleared on destroy", () => {
+  for (const f of [...AUTHORED, MARKET]) {
+    const t = read(f);
+    if (t.includes("setInterval")) assert.ok(t.includes("clearInterval") && t.includes("onDestroy"), `${relative(ROOT, f)} leaks an interval`);
+  }
+});
+
+test("authored components guard reduced motion", () => {
+  for (const f of [...AUTHORED, MARKET]) {
+    const t = read(f);
+    if (t.includes("@keyframes")) assert.ok(t.includes("prefers-reduced-motion"), `${relative(ROOT, f)} animates without a reduced-motion guard`);
+  }
+});
+
+test("marketplace route and lazy loader are wired", () => {
+  const t = read(join(SRC, "App.svelte"));
+  assert.ok(t.includes('case "/marketplace": return "marketplace";'), "marketplace path case missing");
+  assert.ok(t.includes('marketplace: () => import("./routes/MarketplaceAdmin.svelte")'), "marketplace loader missing");
+});
+
+test("every recorded refusal rethrows instead of swallowing", () => {
+  for (const f of SVELTES) {
+    const t = read(f);
+    const opened = (t.match(/\.catch\(\(e\) => \{ refusal =/g) || []).length;
+    const closed = (t.match(/\.catch\(\(e\) => \{ refusal = \{[^}]*\}; throw e; \}\)/g) || []).length;
+    assert.equal(opened, closed, `${relative(ROOT, f)} records a refusal without rethrowing`);
+  }
+});
+
+test("client-side dry-run fallback is labeled", () => {
+  const t = read(join(SRC, "routes", "VerdictModule.svelte"));
+  assert.ok(t.includes("simLocal"), "dry-run fallback is unflagged");
+  assert.ok(t.includes("<LocalFallback"), "dry-run fallback is unlabeled");
+});
