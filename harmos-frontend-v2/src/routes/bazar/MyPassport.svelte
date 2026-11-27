@@ -224,7 +224,7 @@
           <p class="pp-quota-cap">{herald.seal_quota_text ?? `${herald.free_seals_left ?? "—"} free seals left`}</p>
 
           <dl class="bz-mt">
-            <div class="bz-kv"><dt>SEALED DEALS</dt><dd>{herald.deal_count ?? 0}</dd></div>
+            <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{herald.deal_count ?? 0}</dd></div>
             <div class="bz-kv"><dt>KEPT WORD</dt><dd>{herald.kept_word_pct != null ? `${herald.kept_word_pct}%` : "—"}</dd></div>
           </dl>
         </div>

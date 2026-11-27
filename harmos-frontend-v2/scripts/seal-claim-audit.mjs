@@ -24,16 +24,24 @@ for (const f of walk(SRC)) {
     if (/plane_cutovers/.test(ln)) {
       findings.push(["MED", rel, i + 1, "uses plane_cutovers as a sealing source; seal_streams is authoritative", t]);
     }
-    if (!/SEALED|sealed_enabled|\bsealed\b/i.test(ln)) return;
-    const named = PLANES.filter((p) => new RegExp("\\b" + p + "\\b", "i").test(ln));
-    if (named.length && /\bSEALED\b/.test(ln)) {
-      findings.push(["MED", rel, i + 1, `asserts SEALED for ${named.join(",")} — only identity seals on Neon`, t]);
+    if (!/SEALED/i.test(ln)) return;
+    // A binding to a real sealed_* field is live data, not a claim.
+    const binds = [...ln.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
+    if (binds.some((b) => /sealed/i.test(b))) return;
+    if (/\bgo\(/.test(ln)) return; // navigation label, not a sealing assertion
+    // Label says SEALED but the number bound beside it is not a sealed count.
+    if (/SEALED/.test(ln.replace(/\{[^}]+\}/g, "")) && binds.length &&
+        binds.some((b) => /count|total|_n\b|length/i.test(b) && !/sealed/i.test(b))) {
+      findings.push(["MED", rel, i + 1, "label says SEALED but binds a non-sealed count", t]);
+      return;
     }
+    const named = PLANES.filter((p) => new RegExp("\\b" + p + "\\b", "i").test(ln));
+    if (named.length) findings.push(["REVIEW", rel, i + 1, `static SEALED text near ${named.join(",")}`, t]);
   });
 }
 console.log("=== SEALING CLAIMS ===");
 if (!findings.length) console.log("  none — no surface asserts a non-identity plane is sealed");
-for (const [sev, f, l, msg, t] of findings) console.log(`${sev} ${f}:${l}  ${msg}\n     ${t.slice(0, 110)}`);
+for (const [sev, f, l, msg, t] of findings) console.log(`${sev} ${f}:${l}  ${msg}\n     ${t}`);
 
 const r = await fetch("http://127.0.0.1:8002/v1/proof/summary").catch(() => null);
 if (r && r.ok) {
