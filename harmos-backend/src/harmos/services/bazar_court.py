@@ -67,6 +67,12 @@ from harmos.services.bazar_deals import (
     register_deal_observer,
 )
 
+
+
+def _arm(db, obj) -> None:
+    """Register a target for the guard without flushing."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
 logger = logging.getLogger("harmos.bazar.court")
 
 # ==============================================================================
@@ -114,7 +120,18 @@ _SEAL_ACTOR = ActorContext(
 
 
 async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
-    """Seal a bazar transition. Caller owns the transaction."""
+    """Seal a bazar transition. Caller owns the transaction.
+
+    Arms every dirty sealed entity before flushing, so a seal for one
+    object doesn't trip the guard on another pending (dirty but not yet
+    sealed) object. Necessary when multiple sealed entities are dirty in
+    the same transaction (dispute + deal + listing).
+    """
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
+    for instance in list(session.dirty):
+        if isinstance(instance, SealedEntityMixin):
+            session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
     payload = {"object_id": obj.seal_object_id()}
     for k, v in extra.items():
         payload[k] = v if isinstance(v, str) else str(v)
@@ -624,8 +641,17 @@ class CourtService:
 
             manifest = await EvidenceCollector.build(s, dispute)
             dispute.evidence_leaves = manifest
+            _arm(s, dispute)
+            await _seal_bazar(s, dispute, "BAZAR_DISPUTE_OPENED",
+                              dispute_id=dispute.dispute_id,
+                              deal_id=deal.deal_id,
+                              reason=reason,
+                              opened_by=opener.herald_id,
+                              evidence_count=len(manifest),
+                              bond=bond)
 
             _disp_ts = utc_now()
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "dispute_opened",
                 payload={"dispute_id": dispute.dispute_id,
@@ -641,6 +667,9 @@ class CourtService:
             deal.state = DealState.DISPUTED
             deal.disputed_at = _disp_ts
             deal.open_dispute_id = dispute.dispute_id
+            await _seal_bazar(s, deal, "BAZAR_DEAL_DISPUTED",
+                              state=deal.state,
+                              dispute_id=dispute.dispute_id)
 
             result = await self._run_tier1(s, dispute, deal)
             if owned:
@@ -660,6 +689,10 @@ class CourtService:
         dispute.rules_outcome = ("buyer" if hit.outcome == OUTCOME_BUYER
                                  else "seller" if hit.outcome == OUTCOME_SELLER
                                  else "cancel")
+        _arm(s, dispute)
+        await _seal_bazar(s, dispute, "BAZAR_DISPUTE_TIER1_RULED",
+                          dispute_id=dispute.dispute_id,
+                          rules_outcome=dispute.rules_outcome)
         ruling = await self._seal_ruling(
             s, dispute, deal, tier=DisputeTier.RULES,
             outcome=hit.outcome, confidence=hit.confidence,
@@ -677,6 +710,10 @@ class CourtService:
         pilot state until Drop 4), degrade to Tier-3 ON THE RECORD."""
         dispute.tier = DisputeTier.SYNOD
         dispute.state = DisputeState.SYNOD_DELIBERATION
+        _arm(s, dispute)
+        await _seal_bazar(s, dispute, "BAZAR_DISPUTE_ESCALATED_SYNOD",
+                          dispute_id=dispute.dispute_id,
+                          tier=dispute.tier, state=dispute.state)
         seed = sha512_hex(
             f"{dispute.dispute_id}|{deal.chain_head}".encode())
 
@@ -710,6 +747,10 @@ class CourtService:
         """The fog path. Deterministic, public, and it marks BOTH parties
         contested — a fallback ruling is a scar, not a trophy."""
         dispute.tier = DisputeTier.FALLBACK
+        _arm(s, dispute)
+        await _seal_bazar(s, dispute, "BAZAR_DISPUTE_FALLBACK",
+                          dispute_id=dispute.dispute_id,
+                          tier=dispute.tier, reason=reason)
         buyer = await s.get(BazarHeraldModel, deal.buyer_herald_id)
         seller = await s.get(BazarHeraldModel, deal.seller_herald_id)
         hit = TierThreeFallback.rule(dispute, buyer, seller,
@@ -762,6 +803,7 @@ class CourtService:
                           ruling_id=ruling.ruling_id, outcome=outcome,
                           tier=tier, ruling_hash=ruling.ruling_hash)
 
+        _arm(s, deal)
         await ChainWriter.seal(
             s, deal, "ruled",
             payload={"dispute_id": dispute.dispute_id,
@@ -807,6 +849,8 @@ class CourtService:
         same transaction as the ruling seal — the court's word and its
         effects are atomic."""
         now = utc_now()
+        _arm(s, dispute)
+        _arm(s, deal)
         dispute.state = DisputeState.FINAL
         dispute.ruled_at = now
         dispute.final_at = now
@@ -856,6 +900,25 @@ class CourtService:
             elif ruling.outcome == OUTCOME_BUYER:
                 seller.disputes_lost = int(seller.disputes_lost or 0) + 1
 
+        # Seal the dispute, deal, and (if reserved) listing after all mutations
+        await _seal_bazar(s, dispute, "BAZAR_DISPUTE_FINAL",
+                          dispute_id=dispute.dispute_id,
+                          deal_id=deal.deal_id,
+                          outcome=ruling.outcome,
+                          tier=ruling.tier,
+                          ruled_at=now)
+        await _seal_bazar(s, deal, "BAZAR_DEAL_RULED",
+                          state=deal.state,
+                          dispute_id=dispute.dispute_id,
+                          ruling_id=ruling.ruling_id,
+                          outcome=ruling.outcome,
+                          tier=ruling.tier)
+        if listing is not None:
+            _arm(s, listing)
+            await _seal_bazar(s, listing, "BAZAR_LISTING_RULING_APPLIED",
+                              status=listing.status,
+                              deal_id=deal.deal_id,
+                              outcome=ruling.outcome)
         await s.flush()
         loser_id, winner_id = self._loser_winner(deal, ruling.outcome)
         if loser_id:
@@ -946,11 +1009,21 @@ class CourtService:
                     ruled_at=last.created_at)
 
             # The deal re-freezes while the fresh draw deliberates.
+            _arm(s, deal)
+            _arm(s, dispute)
             deal.state = DealState.DISPUTED
             deal.open_dispute_id = dispute.dispute_id
             dispute.state = DisputeState.APPEALED
             dispute.tier = DisputeTier.SYNOD
             last.is_final = False
+            await _seal_bazar(s, dispute, "BAZAR_DISPUTE_APPEALED",
+                              dispute_id=dispute.dispute_id,
+                              appeal_of=last.ruling_id,
+                              by=appellant.herald_id)
+            await _seal_bazar(s, deal, "BAZAR_DEAL_APPEAL_REOPENED",
+                              state=deal.state,
+                              dispute_id=dispute.dispute_id,
+                              appeal_of=last.ruling_id)
 
             await ChainWriter.seal(
                 s, deal, "appeal_opened",

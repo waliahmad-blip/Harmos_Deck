@@ -71,18 +71,38 @@ def _check(session: Session, *, allow_new: bool) -> None:
 
 @event.listens_for(Session, "before_flush")
 def _before_flush(session, flush_context, instances):
+    # Snapshot which seal events are about to be flushed. session.new is
+    # populated here; it is EMPTY at after_flush_postexec (items moved to
+    # persistent by then). This snapshot is what _consume reads.
+    session.info["_seal_pending"] = {
+        (e.object_type, e.object_id)
+        for e in session.new if isinstance(e, SealEventModel)
+    }
     _check(session, allow_new=True)
 
 
 @event.listens_for(Session, "after_flush_postexec")
 def _consume(session, flush_context):
-    """One leaf covers one flush. Without this a single seal would license
-    every later change in the same session."""
+    """One leaf covers one flush — but only for the entity that leaf
+    covered. Multi-entity transactions (dispute + deal + listing,
+    add_tracking -> mark_delivered, open_dispute -> _run_tier1 ->
+    _seal_ruling) may have several dirty sealed entities in one flush;
+    only the ones with a new SealEventModel in this flush have their
+    arms consumed. The rest stay armed for the next flush.
+
+    Prior behavior cleared every arm after every flush, making
+    multi-entity transactions impossible. Prior "fix" read session.new
+    at after_flush_postexec, which is empty — no arms ever cleared.
+    This version snapshots in before_flush (session.new populated) and
+    reads the snapshot.
+    """
     covered = session.info.get(TARGETS_KEY, set())
+    sealed_keys = session.info.pop("_seal_pending", set())
+    remaining = covered - sealed_keys
     for obj in list(_unsealed(session)):
-        if obj.seal_key() in covered:
+        if obj.seal_key() in sealed_keys:
             _unsealed(session).discard(obj)
-    session.info[TARGETS_KEY] = set()
+    session.info[TARGETS_KEY] = remaining
 
 
 @event.listens_for(Session, "before_commit")

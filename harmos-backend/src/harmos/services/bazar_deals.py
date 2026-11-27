@@ -65,6 +65,16 @@ from harmos.services.bazar_trust import (
     herald_trust_map,
 )
 
+
+
+def _arm(db, obj) -> None:
+    """Register a target for the guard without flushing.
+
+    Use before a downstream call (ChainWriter.seal) flushes while
+    the object is dirty. The seal-layer seal is registered later
+    by SealWriter.append itself."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
 logger = logging.getLogger("harmos.bazar.deals")
 
 # ==============================================================================
@@ -107,7 +117,24 @@ _SEAL_ACTOR = ActorContext(
 
 
 async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
-    """Seal a bazar transition. Caller owns the transaction."""
+    """Seal a bazar transition. Caller owns the transaction.
+
+    Arms obj EXPLICITLY (even if clean) plus every dirty sealed entity.
+    The explicit arm matters when the same entity is sealed twice in one
+    transaction (add_tracking -> mark_delivered, cancel_deal deal + listing
+    reactivate): the second seal's entity may be clean from the prior
+    flush, but SealWriter.append will dirty it again when writing the
+    stream. Without the explicit arm, the guard fires "0 leaf/leaves
+    staged" on the second seal.
+    """
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
+    # Arm obj explicitly first (covers clean-entity-sealed-twice)
+    session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+    # Then arm every other dirty sealed entity (multi-entity transactions)
+    for instance in list(session.dirty):
+        if isinstance(instance, SealedEntityMixin):
+            session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
     payload = {"object_id": obj.seal_object_id()}
     for k, v in extra.items():
         payload[k] = v if isinstance(v, str) else str(v)
@@ -1183,9 +1210,7 @@ class DealService:
                         notes: Optional[str] = None,
                         db: Optional[AsyncSession] = None
                         ) -> BazarDealModel:
-        """Open a deal room against an ACTIVE listing (the m00 → m08
-        funnel). The listing flips to RESERVED — one room per listing,
-        first come first served, no bidding wars inside the notary."""
+        """Open a deal room against an ACTIVE listing."""
         async with _OwnedSession(db) as (s, owned):
             listing = (await s.execute(
                 select(BazarListingModel).where(
@@ -1225,15 +1250,23 @@ class DealService:
             s.add(deal)
             await s.flush()
 
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "opened",
                 payload={"listing_manifest": listing.manifest_hash,
                          "listing_version": listing.version,
                          "price": listing.price, "currency": listing.currency,
-                         "over_free_quota": quota["over_free_quota"]},
+                         "over_free_quota": "true" if quota["over_free_quota"] else "false"},
                 actor_herald_id=buyer.herald_id,
                 post_state={"state": DealState.DRAFT})
+            await _seal_bazar(s, deal, "BAZAR_DEAL_OPENED",
+                              state=deal.state, deal_no=deal.deal_no,
+                              listing_id=listing.listing_id,
+                              seller_herald_id=deal.seller_herald_id,
+                              buyer_herald_id=deal.buyer_herald_id,
+                              price=deal.price, currency=deal.currency)
 
+            _arm(s, listing)
             listing.status = ListingStatus.RESERVED
             listing.deal_link_count = int(listing.deal_link_count or 0) + 1
             listing.updated_at = utc_now()
@@ -1252,8 +1285,7 @@ class DealService:
     async def agree_terms(self, deal_id: str, seller: BazarHeraldModel,
                           db: Optional[AsyncSession] = None
                           ) -> BazarDealModel:
-        """Seller accepts the room. The buyer's agreement is implicit in
-        opening it. agreed_at anchors every downstream deadline."""
+        """Seller accepts the room. agreed_at anchors every downstream deadline."""
         async with _OwnedSession(db) as (s, owned):
             deal = await self._load_party(s, deal_id, seller.herald_id)
             self._assert_transition("agree", deal)
@@ -1261,6 +1293,7 @@ class DealService:
                 raise NotPartyError("only the seller can agree terms")
 
             now = utc_now()
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "agreed",
                 payload={"terms": deal.terms or {},
@@ -1272,6 +1305,9 @@ class DealService:
             deal.state = DealState.AGREED
             deal.agreed_at = now
             deal.ship_deadline_at = now + deal.ship_within_hours * 3600
+            await _seal_bazar(s, deal, "BAZAR_DEAL_AGREED",
+                              state=deal.state, agreed_at=deal.agreed_at,
+                              actor_herald_id=seller.herald_id)
             if owned:
                 await s.flush()
             return deal
@@ -1280,8 +1316,7 @@ class DealService:
                            terms: Dict[str, Any],
                            db: Optional[AsyncSession] = None
                            ) -> BazarDealModel:
-        """Negotiation inside DRAFT — courier preference, notes, license.
-        Terms edits re-seal: the other party sees exactly what changed."""
+        """Negotiation inside DRAFT. Terms edits re-seal."""
         async with _OwnedSession(db) as (s, owned):
             deal = await self._load_party(s, deal_id, actor.herald_id)
             self._assert_transition("terms_updated", deal)
@@ -1291,12 +1326,15 @@ class DealService:
             new_terms = {k: str(v)[:500] for k, v in terms.items()
                          if k in allowed and v is not None}
             merged = {**old, **new_terms}
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "terms_updated",
                 payload={"before": old, "after": merged},
                 actor_herald_id=actor.herald_id,
                 post_state={"terms": merged})
             deal.terms = merged
+            await _seal_bazar(s, deal, "BAZAR_DEAL_TERMS_UPDATED",
+                              actor_herald_id=actor.herald_id)
             if owned:
                 await s.flush()
             return deal
@@ -1312,10 +1350,7 @@ class DealService:
                                  masked_meta: Optional[Dict[str, Any]] = None,
                                  db: Optional[AsyncSession] = None
                                  ) -> Dict[str, Any]:
-        """Buyer seals proof of payment. The file lives in R2; we keep the
-        hash and a MASKED metadata projection. ``verified_at`` is set when
-        the seller acknowledges — there is no rail callback in Option A,
-        and the schema is honest about that."""
+        """Buyer seals proof of payment."""
         async with _OwnedSession(db) as (s, owned):
             deal = await self._load_party(s, deal_id, buyer.herald_id)
             self._assert_transition("seal_proof", deal)
@@ -1339,6 +1374,7 @@ class DealService:
             await s.flush()
 
             _proof_ts = utc_now()
+            _arm(s, deal)
             leaf = await ChainWriter.seal(
                 s, deal, "proof_sealed",
                 payload={"proof_id": proof.proof_id,
@@ -1352,10 +1388,13 @@ class DealService:
             proof.leaf_hash = leaf.leaf_hash
             deal.state = DealState.PROOF_SEALED
             deal.proof_sealed_at = _proof_ts
-            if owned:
-                await s.flush()
             await _seal_bazar(s, proof, "BAZAR_PAYMENT_PROOF_SEALED",
                               proof_id=proof.proof_id, leaf_hash=proof.leaf_hash)
+            await _seal_bazar(s, deal, "BAZAR_DEAL_PROOF_SEALED",
+                              state=deal.state, proof_sealed_at=_proof_ts,
+                              actor_herald_id=buyer.herald_id)
+            if owned:
+                await s.flush()
             return {"deal": deal.to_dict(), "proof": proof.to_dict()}
 
     async def acknowledge_proof(self, deal_id: str,
@@ -1394,8 +1433,7 @@ class DealService:
                            courier: str, tracking_no: str,
                            db: Optional[AsyncSession] = None
                            ) -> Dict[str, Any]:
-        """Seller ships. Tracking is the anchor the inspection window and
-        the Tier-1 court both read."""
+        """Seller ships. Tracking anchors the inspection window."""
         async with _OwnedSession(db) as (s, owned):
             deal = await self._load_party(s, deal_id, seller.herald_id)
             self._assert_transition("add_tracking", deal)
@@ -1421,15 +1459,20 @@ class DealService:
             on_time = (deal.ship_deadline_at is None
                        or utc_now() <= deal.ship_deadline_at)
             _ship_ts = utc_now()
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "tracking_added",
                 payload={"shipment_id": shipment.shipment_id,
                          "courier": courier, "tracking_no": tracking_no,
-                         "within_deadline": on_time},
+                         "within_deadline": "true" if on_time else "false"},
                 actor_herald_id=seller.herald_id,
                 post_state={"state": DealState.SHIPPED, "shipped_at": _ship_ts})
             deal.state = DealState.SHIPPED
             deal.shipped_at = _ship_ts
+            await _seal_bazar(s, deal, "BAZAR_DEAL_SHIPPED",
+                              state=deal.state, shipped_at=_ship_ts,
+                              courier=courier, tracking_no=tracking_no,
+                              actor_herald_id=seller.herald_id)
             if owned:
                 await s.flush()
             return {"deal": deal.to_dict(), "shipment": shipment.to_dict()}
@@ -1439,11 +1482,7 @@ class DealService:
                              actor: Optional[BazarHeraldModel] = None,
                              db: Optional[AsyncSession] = None
                              ) -> BazarDealModel:
-        """Delivery lands. ``source='carrier'`` is the provider webhook;
-        ``source='seller_claim'`` is unverified and court-visible;
-        ``source='buyer_confirm'`` is the buyer's own declaration at the
-        confirm tap — the strongest of the three, sealed as its own
-        category so the court never has to guess who said it landed."""
+        """Delivery lands."""
         if source not in ("carrier", "seller_claim", "buyer_confirm"):
             raise TermsViolationError(
                 "source must be carrier|seller_claim|buyer_confirm")
@@ -1470,6 +1509,7 @@ class DealService:
                 shipment.delivered_at = now
                 shipment.delivered_source = source
 
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "delivered",
                 payload={"source": source,
@@ -1483,6 +1523,8 @@ class DealService:
             deal.state = DealState.DELIVERED
             deal.delivered_at = now
             deal.inspection_ends_at = now + deal.inspection_hours * 3600
+            await _seal_bazar(s, deal, "BAZAR_DEAL_DELIVERED",
+                              state=deal.state, delivered_at=now, source=source)
             if owned:
                 await s.flush()
             return deal
@@ -1497,9 +1539,7 @@ class DealService:
                               payload_bytes: Optional[int] = None,
                               db: Optional[AsyncSession] = None
                               ) -> Dict[str, Any]:
-        """Seller delivers the sealed payload. The artifact bytes live in
-        R2 encrypted at rest; this row keeps hash + timestamp. The buyer's
-        access confirmation (or inspection silence) completes the deal."""
+        """Seller delivers the sealed payload."""
         if payload_kind not in ("file", "link"):
             raise TermsViolationError("payload_kind must be file|link")
         async with _OwnedSession(db) as (s, owned):
@@ -1525,6 +1565,7 @@ class DealService:
             await s.flush()
 
             now = utc_now()
+            _arm(s, deal)
             leaf = await ChainWriter.seal(
                 s, deal, "delivered",
                 payload={"source": "sealed_digital",
@@ -1538,6 +1579,10 @@ class DealService:
             deal.state = DealState.DELIVERED
             deal.delivered_at = now
             deal.inspection_ends_at = now + deal.inspection_hours * 3600
+            await _seal_bazar(s, deal, "BAZAR_DEAL_DELIVERED",
+                              state=deal.state, delivered_at=now,
+                              source="sealed_digital",
+                              delivery_id=delivery.delivery_id)
             if owned:
                 await s.flush()
             return {"deal": deal.to_dict(), "delivery": delivery.to_dict()}
@@ -1587,17 +1632,15 @@ class DealService:
                         trigger: str,
                         actor_herald_id: Optional[str],
                         actor_kind: str) -> None:
-        """The completion ritual — shared by buyer-confirm and the
-        inspection-silence sweep. Seals, moves, counts, emits."""
+        """The completion ritual."""
         now = utc_now()
-        # G43: lock the deal and its listing before the completion ritual.
-        # Two concurrent confirm/sweep paths must not double-complete.
         deal = (await s.execute(
             select(BazarDealModel).where(BazarDealModel.deal_id == deal.deal_id)
             .with_for_update()
         )).scalars().first() or deal
         if deal.state == DealState.COMPLETED:
             return
+        _arm(s, deal)
         await ChainWriter.seal(
             s, deal, "completed" if actor_kind == "herald" else "auto_completed",
             payload={"trigger": trigger,
@@ -1606,6 +1649,9 @@ class DealService:
             post_state={"state": DealState.COMPLETED, "completed_at": now})
         deal.state = DealState.COMPLETED
         deal.completed_at = now
+        await _seal_bazar(s, deal, "BAZAR_DEAL_COMPLETED",
+                          state=deal.state, completed_at=now,
+                          trigger=trigger, actor_kind=actor_kind)
 
         if deal.listing_type in (ListingType.DIGITAL, ListingType.SERVICE):
             delivery = (await s.execute(
@@ -1623,6 +1669,7 @@ class DealService:
             .with_for_update()
         )).scalar_one_or_none()
         if listing is not None:
+            _arm(s, listing)
             listing.status = ListingStatus.SOLD
             listing.updated_at = now
             await _seal_bazar(s, listing, "BAZAR_LISTING_SOLD",
@@ -1630,6 +1677,7 @@ class DealService:
 
         realm = await s.get(BazarRealmModel, deal.realm_id)
         if realm is not None:
+            _arm(s, realm)
             realm.sealed_deal_count = int(realm.sealed_deal_count or 0) + 1
             await _seal_bazar(s, realm, "BAZAR_REALM_DEAL_SEALED",
                               sealed_deal_count=realm.sealed_deal_count)
@@ -1650,9 +1698,7 @@ class DealService:
                           reason: str = "withdrew",
                           db: Optional[AsyncSession] = None
                           ) -> BazarDealModel:
-        """Either party may walk away BEFORE proof is sealed. After proof,
-        the only exit is the court — money may be in flight and walking
-        away silently is exactly the fraud pattern the court exists for."""
+        """Either party may walk away BEFORE proof is sealed."""
         async with _OwnedSession(db) as (s, owned):
             deal = (await s.execute(
                 select(BazarDealModel).where(BazarDealModel.deal_id == deal_id)
@@ -1664,6 +1710,7 @@ class DealService:
                 raise NotPartyError("you are not a party to this deal")
             self._assert_transition("cancel", deal)
             _cancel_ts = utc_now()
+            _arm(s, deal)
             await ChainWriter.seal(
                 s, deal, "cancelled",
                 payload={"reason": str(reason)[:256],
@@ -1673,14 +1720,23 @@ class DealService:
                 post_state={"state": DealState.CANCELLED, "cancelled_at": _cancel_ts})
             deal.state = DealState.CANCELLED
             deal.cancelled_at = _cancel_ts
+            await _seal_bazar(s, deal, "BAZAR_DEAL_CANCELLED",
+                              state=deal.state, cancelled_at=_cancel_ts,
+                              actor_herald_id=actor.herald_id,
+                              reason=str(reason)[:256])
 
             listing = (await s.execute(
                 select(BazarListingModel).where(
                     BazarListingModel.listing_id == deal.listing_id)
             )).scalar_one_or_none()
             if listing is not None and listing.status == ListingStatus.RESERVED:
+                _arm(s, listing)
                 listing.status = ListingStatus.ACTIVE
                 listing.updated_at = utc_now()
+                await _seal_bazar(s, listing, "BAZAR_LISTING_REACTIVATED",
+                                  status=listing.status,
+                                  reason="deal_cancelled",
+                                  deal_id=deal.deal_id)
 
             if owned:
                 await s.flush()

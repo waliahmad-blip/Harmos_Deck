@@ -703,7 +703,9 @@ class BazarListingPhotoModel(Base):
 # SECTION 5: DEALS — THE SEALED HEART
 # ==============================================================================
 
-class BazarDealModel(Base):
+class BazarDealModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_DEAL"
     """A deal — the sealed room where two Heralds trade.
 
     Every meaningful moment (agreement, proof, tracking, delivery, confirm,
@@ -1144,7 +1146,13 @@ class BazarDigitalDeliveryModel(Base):
 # SECTION 7: THE AUTOMATED COURT — DISPUTES + SEALED RULINGS
 # ==============================================================================
 
-class BazarDisputeModel(Base):
+class BazarDisputeModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_DISPUTE"
+
+    def seal_object_id(self) -> str:
+        """PK is autoincrement id; the public identity is dispute_id."""
+        return self.dispute_id
     """A dispute — the only way a deal stops moving forward.
 
     Tier flow (Phase-0 lock): Tier-1 state-machine rules first (~60-80%

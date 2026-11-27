@@ -93,7 +93,7 @@ def _stub_signer_resolver():
 # Default off; on only for files that PROVE the guard fires or check that
 # sealed paths emit leaves.
 
-_SEAL_MODULE_PREFIXES = ("test_s5_", "test_s6_", "test_s7_", "test_s8_", "test_seal_")
+_SEAL_MODULE_PREFIXES = ("test_s5_", "test_s6_", "test_s7_", "test_s8", "test_seal_")
 _SEAL_DIR_MARKERS = ("/properties/", "/integration/")
 
 
