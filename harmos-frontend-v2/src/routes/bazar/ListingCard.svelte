@@ -146,7 +146,7 @@
       <div class="ht-seller-core">
         <VerdictBadge score={seller.verdict_score ?? null} label="VERDICT" size={92} />
         <dl style="flex:1; min-width:140px">
-          <div class="bz-kv"><dt>SEALED DEALS</dt><dd>{seller.deal_count ?? "—"}</dd></div>
+          <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{seller.deal_count ?? "—"}</dd></div>
           <div class="bz-kv"><dt>KEPT WORD</dt><dd>{seller.kept_word_pct != null ? `${seller.kept_word_pct}%` : "—"}</dd></div>
           <div class="bz-kv"><dt>VOUCHES HELD</dt><dd>{seller.vouch_count ?? "—"}</dd></div>
         </dl>

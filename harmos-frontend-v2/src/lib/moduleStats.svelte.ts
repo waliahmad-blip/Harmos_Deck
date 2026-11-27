@@ -283,7 +283,7 @@ const PULLS: Record<string, Pull[]> = {
     },
     async () => {
       const r = await gateway.conclave.receipts(10);
-      return [{ label: "RECEIPTS", value: `${r.receipts.length} SEALED`, tone: "intel" as const }];
+      return [{ label: "RECEIPTS", value: `${r.receipts.length} RECORDED`, tone: "intel" as const }];
     },
   ],
   verdict: [
@@ -340,7 +340,7 @@ const PULLS: Record<string, Pull[]> = {
         const d = await gateway.bazar.listings({ limit: 1 }) as Record<string, unknown>;
         const total = Number(d.total_estimate ?? 0);
         stats.push(
-          { label: "LIVE LISTINGS", value: `${total} SEALED`, tone: "proof" as const },
+          { label: "LIVE LISTINGS", value: `${total} LISTED`, tone: "proof" as const },
           { label: "THE SQUARE", value: total > 0 ? "STOCKED" : "EMPTY SHELF", tone: "intel" as const },
         );
       } catch { /* listings dark this cycle — counters may still land */ }

@@ -58,7 +58,7 @@
       {#if r.tagline}<p class="bz-sub">{r.tagline}</p>{/if}
       <dl class="bz-mt">
         <div class="bz-kv"><dt>MEMBERS</dt><dd>{r.member_count ?? "—"}</dd></div>
-        <div class="bz-kv"><dt>SEALED DEALS</dt><dd>{r.deal_count ?? "—"}</dd></div>
+        <div class="bz-kv"><dt>DEALS RECORDED</dt><dd>{r.deal_count ?? "—"}</dd></div>
         <div class="bz-kv"><dt>TITHE COVENANT</dt><dd>{r.fee_pct != null ? `${r.fee_pct}% per sealed deal` : "unarmed"}</dd></div>
         <div class="bz-kv"><dt>OWNER VERDICT</dt>
           <dd style="color:{verdictColor(r.owner_verdict)}">{r.owner_verdict != null ? `V${r.owner_verdict}` : "—"}</dd></div>
