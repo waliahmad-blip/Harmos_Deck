@@ -13,6 +13,7 @@
   import { probeGateway } from "../lib/live.svelte";
 
   import ListEmpty from "../components/ListEmpty.svelte";
+  import FeedStale from "../components/FeedStale.svelte";
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
   const A = "#38bdf8"; // herald sky
@@ -131,6 +132,7 @@
   let whLabel = $state("");
   let whLog = $state("");
   let latencyStats = $state<Any | null>(null);
+  let latencyDown = $state(false);
   let hourly = $state<number[]>([]);
   let sevMix = $state<Record<string, number>>({ INFO: 32, WARN: 8, CRITICAL: 2 });
   let chanStats = $state<Record<string, number>>({});
@@ -299,7 +301,7 @@
       const rows = (res.webhooks ?? []) as Webhook[];
       webhooks = rows; whSrc = "LIVE";
     } catch { whSrc = "SIM"; }
-    try { latencyStats = (await gateway.herald.statsLatency()) as Any; } catch { latencyStats = { p50: 3.1, p95: 88, p99: 132 }; }
+    try { latencyStats = (await gateway.herald.statsLatency()) as Any; latencyDown = false; } catch { latencyDown = true; }
     try {
       const h = (await gateway.herald.statsHourly()) as Any;
       const pts = ((h.points ?? h.hours ?? []) as Any[]).map((p) => (typeof p === "number" ? p : (p.count as number) ?? 0));
@@ -674,6 +676,7 @@
 
       <!-- channel analytics -->
       <section class="mach-panel">
+        {#if latencyDown}<FeedStale label="LATENCY FEED" />{/if}
         <div class="hd-head mono"><span class="m-section-title">DISPATCH ANALYTICS</span></div>
         {#if latencyStats}
           <div class="hd-lat mono">
