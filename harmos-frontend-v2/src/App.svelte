@@ -43,6 +43,7 @@
     sentinel: () => import("./routes/SentinelModule.svelte"),
     verdict: () => import("./routes/VerdictModule.svelte"),
     custodian: () => import("./routes/CustodianModule.svelte"),
+    marketplace: () => import("./routes/MarketplaceAdmin.svelte"),
     herald: () => import("./routes/HeraldModule.svelte"),
     agora: () => import("./routes/AgoraModule.svelte"),
     bazar: () => import("./routes/bazar/BazarApp.svelte"),
@@ -171,6 +172,7 @@
       case "/sentinel": return "sentinel";
       case "/verdict":  return "verdict";
       case "/custodian": return "custodian";
+      case "/marketplace": return "marketplace";
       case "/herald":   return "herald";
       case "/agora":    return "agora";
       case "/bazar":    return "bazar";
