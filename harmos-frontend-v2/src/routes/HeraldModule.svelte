@@ -33,6 +33,7 @@
   // ── stats strip ──────────────────────────────────────────────────
   let stats = $state({ broadcasts_total: 42, subscriptions_active: 5, deliveries_pending: 0, deliveries_delivered: 208, deliveries_failed: 3, delivery_rate: 98.6, avg_latency_ms: 61.2 });
   let statsSrc = $state<Src>("SIM");
+  let statsLive = $state(false);
 
   // ── broadcasts ───────────────────────────────────────────────────
   let broadcasts = $state<Broadcast[]>([]);
@@ -314,7 +315,7 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
+      try { const s = (await gateway.herald.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
       try { const b = (await gateway.herald.broadcasts()) as Any; const rows = (b.broadcasts ?? []) as Broadcast[]; broadcasts = rows; brdSrc = "LIVE"; } catch { if (!broadcasts.length) brdSrc = "SIM"; }
       try { const s = (await gateway.herald.subscriptions()) as Any; const rows = (s.subscriptions ?? []) as Sub[]; subs = rows; subSrc = "LIVE"; } catch { if (!subs.length) subSrc = "SIM"; }
       try { const d = (await gateway.herald.deliveries()) as Any; const rows = (d.deliveries ?? []) as Delivery[]; deliveries = rows; dlvSrc = "LIVE"; } catch { if (!deliveries.length) dlvSrc = "SIM"; }

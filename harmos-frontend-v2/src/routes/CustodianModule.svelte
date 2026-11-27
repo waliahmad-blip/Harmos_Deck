@@ -44,6 +44,7 @@
   }
 
   let statsSrc = $state<Src>("SIM");
+  let statsLive = $state(false);
 
   // ── wallets ──────────────────────────────────────────────────────
   let wallets = $state<Wallet[]>([]);
@@ -231,7 +232,7 @@
       const w = (await gateway.custodian.withdrawals()) as Any;
       withdrawals = (w.withdrawals ?? []) as Withdrawal[];
       wdSrc = "LIVE";
-    } catch { wdSrc = "SIM"; }
+    } catch { if (!withdrawals.length) wdSrc = "SIM"; }
   }
 
   async function refreshPayouts() {
@@ -479,7 +480,7 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
+      try { const s = (await gateway.custodian.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
       try { const w = (await gateway.custodian.wallets()) as Any; const rows = (w.wallets ?? []) as Wallet[]; wallets = rows; walSrc = "LIVE"; } catch { if (!wallets.length) walSrc = "SIM"; }
       try { const h = (await gateway.custodian.holds("ACTIVE")) as Any; const rows = (h.holds ?? []) as Hold[]; holds = rows; holdsSrc = "LIVE"; } catch { if (!holds.length) holdsSrc = "SIM"; }
       try { const s = (await gateway.custodian.settlements()) as Any; const rows = (s.settlements ?? []) as Settlement[]; settlements = rows; setSrc = "LIVE"; } catch { if (!settlements.length) setSrc = "SIM"; }

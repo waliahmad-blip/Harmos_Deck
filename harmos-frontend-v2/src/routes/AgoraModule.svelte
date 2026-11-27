@@ -29,6 +29,7 @@
   // ── stats strip ──────────────────────────────────────────────────
   let stats = $state({ listings_active: 6, orders_placed: 31, orders_completed: 24, orders_disputed: 2, gmv: 1480.5, avg_rating: 4.6 });
   let statsSrc = $state<Src>("SIM");
+  let statsLive = $state(false);
 
   // ── listings ─────────────────────────────────────────────────────
   let listings = $state<Listing[]>([]);
@@ -355,7 +356,7 @@
 
   onMount(async () => {
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
-      try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; } catch { statsSrc = "SIM"; }
+      try { const s = (await gateway.agora.stats()) as typeof stats; stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true; } catch { if (!statsLive) statsSrc = "SIM"; }
       try { const l = (await gateway.agora.listings()) as Any; const rows = (l.listings ?? []) as Listing[]; listings = rows; lstSrc = "LIVE"; } catch { if (!listings.length) lstSrc = "SIM"; }
       try { const o = (await gateway.agora.orders()) as Any; const rows = (o.orders ?? []) as Order[]; orders = rows; ordSrc = "LIVE"; } catch { if (!orders.length) ordSrc = "SIM"; }
     }

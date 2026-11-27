@@ -42,6 +42,7 @@
   // ── stats strip ──────────────────────────────────────────────────
   let stats = $state({ disputes_open: 0, disputes_ruled: 0, disputes_appealed: 0, verdicts_total: 0, avg_confidence: 0, chain_tip: "—" });
   let statsSrc = $state<Src>("SIM");
+  let statsLive = $state(false);
 
   // ── dispute registry ─────────────────────────────────────────────
   let disputes = $state<Dispute[]>([]);
@@ -216,7 +217,7 @@
       const res = (await gateway.verdict.timeline(d.dispute_id)) as Any;
       timeline = (res.events ?? []) as TimelineEvent[];
       tlSrc = "LIVE";
-    } catch { tlSrc = "SIM"; }
+    } catch { if (!timeline.length) tlSrc = "SIM"; }
   }
 
   async function doSearch() {
@@ -510,8 +511,8 @@
     const gwUp = await probeGateway(); loading = false; if (gwUp) {
       try {
         const s = (await gateway.verdict.stats()) as typeof stats;
-        stats = { ...stats, ...s }; statsSrc = "LIVE";
-      } catch { statsSrc = "SIM"; }
+        stats = { ...stats, ...s }; statsSrc = "LIVE"; statsLive = true;
+      } catch { if (!statsLive) statsSrc = "SIM"; }
       try {
         const d = (await gateway.verdict.disputes()) as Any;
         const rows = (d.disputes ?? []) as Dispute[];
