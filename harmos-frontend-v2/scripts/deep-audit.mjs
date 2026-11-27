@@ -51,7 +51,7 @@ const add = (sev, area, file, msg) => findings.push({ sev, area, file: file ? re
 const DOC_FILES = /glossary\.ts|codex-ref\.ts|Codex\.svelte/;
 const FORBIDDEN = [["Ed25519", /\bed25519\b/i], ["RSA", /\bRSA\b/], ["ECDSA", /\becdsa\b/i],
   ["SHA-1", /\bsha-?1\b/i], ["MD5", /\bmd5\b/i], ["BN254", /\bbn254\b/i], ["KZG", /\bkzg\b/i], ["zkml", /\bzkml\b/i]];
-const REFUSAL = /ActionRefusal|FeedStale|LocalFallback|actionError|refusal\s*=|ruleErr|sealRetry|staleFeeds|\berr\b|\berror\b|Err\s*=|error\s*=|problem|refus/i;
+const REFUSAL = /ActionRefusal|FeedStale|LocalFallback|actionError|refusal\s*=|ruleErr|sealRetry|staleFeeds|\berr\b|\berror\b|Err\s*=|error\s*=|problem|refus|unreachable|unavailable/i;
 const FABRICATE = [["invented SIM record", /"(?:SET-SIM|SIM-)[^"]*"/],
   ["fabricated ruling", /ruling:\s*"SPLIT",\s*confidence:\s*0\.5/], ["hardcoded telemetry", /p50:\s*3\.1/]];
 

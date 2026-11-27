@@ -7,10 +7,10 @@
     const prov = await loadReceiptProof(receiptNumber);
     const p = prov.value;
     if (!p) {
-      return {
-        hasReceipt: false, signatureOk: null, fingerprint: null,
-        receiptDigestHex: null, pathHex: null, root: null, blockHeight: null,
-      };
+      // The adapter could not establish a proof. That is "could not check" —
+      // never a claim that the receipt does not exist. VerifyPanel renders the
+      // throw as unreachable, which is the honest state.
+      throw new Error(prov.reason || "The proof service did not answer.");
     }
     return {
       hasReceipt: true,
