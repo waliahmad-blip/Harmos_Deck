@@ -45,50 +45,68 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    connectable = engine_from_config(config.get_section(config.config_ini_section, {}), prefix="sqlalchemy.", poolclass=pool.NullPool)
-    with connectable.connect() as connection:
-        if connection.dialect.name == "sqlite":
-            # This module imports harmos.database, so the FK pragma would arrive with any
-            # engine routed through its factory — and batch_alter_table drops and recreates
-            # tables, which FK enforcement breaks mid-rebuild. Stated here rather than left
-            # to chance. Must precede context.configure: the pragma no-ops inside a transaction.
-            connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
-        from alembic.runtime.migration import MigrationContext
-        from alembic.script import ScriptDirectory
-        from harmos.lib.migration_guard import assert_no_destructive
-        script = ScriptDirectory.from_config(config)
-        try:
-            target = context.get_revision_argument() or "head"
-        except KeyError:
-            # `alembic current` and `alembic history` never set a destination
-            # revision, so get_revision_argument() raises. The pending scan is
-            # only meaningful for upgrade/downgrade; defaulting to head keeps
-            # the read-only commands working instead of crashing them.
-            target = "head"
-        if target == "head" or target not in {r.revision for r in script.walk_revisions()}:
-            target = script.get_current_head()
-        current = MigrationContext.configure(connection).get_current_heads()
-        # iterate_revisions(upper, lower) only walks upward. On a downgrade the
-        # current revision sits above the target, so the bounds must swap or this
-        # raises RangeNotAncestorError before a single migration runs.
-        try:
-            pending = list(script.iterate_revisions(target, current[0] if current else "base"))
-        except RangeNotAncestorError:
-            pending = list(script.iterate_revisions(current[0], target))
-        assert_no_destructive(
-            [(rev.revision, _Path(rev.path).read_text(encoding="utf-8")) for rev in pending],
-            os.environ,
-        )
-        context.configure(connection=connection, target_metadata=target_metadata)
-        with context.begin_transaction():
-            context.run_migrations()
-        # begin_transaction() is a no-op for SQLite ("assume non-transactional DDL"), so
-        # the version stamp lands in an implicit transaction that connection.close() throws
-        # away: the tables appear, alembic_version stays empty, and a later upgrade replays
-        # from 0001. Committing here is what makes `alembic upgrade head` build a database.
-        connection.commit()
+    """Run migrations via async engine when HARMOS_DB_URL is async."""
+    import asyncio
+    connectable = config.attributes.get("connection", None)
+    if connectable is None:
+        asyncio.run(run_async_migrations())
+    else:
+        do_run_migrations(connectable)
 
 
+async def run_async_migrations() -> None:
+    from sqlalchemy.ext.asyncio import async_engine_from_config
+    connectable = async_engine_from_config(
+        config.get_section(config.config_ini_section, {}),
+        prefix="sqlalchemy.",
+        poolclass=pool.NullPool,
+    )
+    async with connectable.connect() as connection:
+        await connection.run_sync(do_run_migrations)
+    await connectable.dispose()
+
+
+def do_run_migrations(connection) -> None:
+    if connection.dialect.name == "sqlite":
+        # This module imports harmos.database, so the FK pragma would arrive with any
+        # engine routed through its factory — and batch_alter_table drops and recreates
+        # tables, which FK enforcement breaks mid-rebuild. Stated here rather than left
+        # to chance. Must precede context.configure: the pragma no-ops inside a transaction.
+        connection.exec_driver_sql("PRAGMA foreign_keys=OFF")
+    from alembic.runtime.migration import MigrationContext
+    from alembic.script import ScriptDirectory
+    from harmos.lib.migration_guard import assert_no_destructive
+    script = ScriptDirectory.from_config(config)
+    try:
+        target = context.get_revision_argument() or "head"
+    except KeyError:
+        # `alembic current` and `alembic history` never set a destination
+        # revision, so get_revision_argument() raises. The pending scan is
+        # only meaningful for upgrade/downgrade; defaulting to head keeps
+        # the read-only commands working instead of crashing them.
+        target = "head"
+    if target == "head" or target not in {r.revision for r in script.walk_revisions()}:
+        target = script.get_current_head()
+    current = MigrationContext.configure(connection).get_current_heads()
+    # iterate_revisions(upper, lower) only walks upward. On a downgrade the
+    # current revision sits above the target, so the bounds must swap or this
+    # raises RangeNotAncestorError before a single migration runs.
+    try:
+        pending = list(script.iterate_revisions(target, current[0] if current else "base"))
+    except RangeNotAncestorError:
+        pending = list(script.iterate_revisions(current[0], target))
+    assert_no_destructive(
+        [(rev.revision, _Path(rev.path).read_text(encoding="utf-8")) for rev in pending],
+        os.environ,
+    )
+    context.configure(connection=connection, target_metadata=target_metadata)
+    with context.begin_transaction():
+        context.run_migrations()
+    # begin_transaction() is a no-op for SQLite ("assume non-transactional DDL"), so
+    # the version stamp lands in an implicit transaction that connection.close() throws
+    # away: the tables appear, alembic_version stays empty, and a later upgrade replays
+    # from 0001. Committing here is what makes `alembic upgrade head` build a database.
+    connection.commit()
 if context.is_offline_mode():
     run_migrations_offline()
 else:

@@ -2012,6 +2012,9 @@ class DealService:
                               seals_month_key=db_herald.seals_month_key or "")
         db_herald.seals_used_this_month = int(
             db_herald.seals_used_this_month or 0) + 1
+        await _seal_bazar(s, db_herald, "BAZAR_HERALD_SEAL_QUOTA_CONSUMED",
+                          seals_used_this_month=db_herald.seals_used_this_month,
+                          seals_month_key=db_herald.seals_month_key or "")
 
     @staticmethod
     def _month_key() -> str:
