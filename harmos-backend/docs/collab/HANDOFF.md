@@ -179,6 +179,42 @@ e52373b Packet A: kill 16 verify_causal_order 'no tests' mutants
 
 ---
 
+## Q7 — Neon truth (2026-11-27, live probe)
+
+**Live Neon: `ep-dry-cherry-az5lwc68-pooler.c-3.ap-southeast-1.aws.neon.tech/neondb`**
+
+| Check | Result |
+|---|---|
+| Connect | OK |
+| alembic_version | `b41d7c2e5a93` — **2 behind head `d8e1c4f7a9b2`** |
+| plane_cutovers | 1 row (identity, sealed_enabled=True) |
+| seal_streams | 1 plane (identity: 10 streams) |
+| identity_api_keys.key_id | 128 ✓ widened |
+| ask_claims.text_hash | 128 ✓ widened |
+| citadel_keys.fingerprint | **64 ✗ NOT widened (should be 128)** |
+
+### Launch blocker 1 — Alembic 2 behind head
+Missing migrations:
+- `c3f9a1d7e2b4` — escrow resolution columns (S6-conclave)
+- `d8e1c4f7a9b2` — seal_batches (S7)
+
+**Boss fix:** `HARMOS_DB_URL="<DATABASE_URL_SYNC>" .venv/bin/alembic upgrade head`
+
+### Launch blocker 2 — citadel_keys.fingerprint at 64
+Widening migrations (0017/0026) hit identity_api_keys.key_id and ask_claims.text_hash but missed citadel_keys.fingerprint. SHA-512 fingerprint is 128 hex; at 64 it truncates.
+
+**Fix:** new migration, next backend packet.
+
+### Neon is a fresh DB
+Only identity plane has seal streams (10). Bazar, custody, verdict, agora, synod, conclave — zero. All session seals landed on SQLite. Correct behavior — Neon populates on first production write per plane.
+
+**Frontend rule:** query `seal_streams` existence per plane, NOT `plane_cutovers`. Only identity genuinely sealing today.
+
+### Credentials
+Neon password visible in chat — rotate at end-of-project per Boss.
+
+---
+
 ## Production concerns
 
 1. **`open_deal` may have been failing on every call** if deployed on Stage 7c+. Boolean payload bug. Verify after S8c-2 v7 deploys.
