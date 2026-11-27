@@ -14,6 +14,7 @@
   import RevenueSplitRing from "../components/RevenueSplitRing.svelte";
   import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
+import ActionRefusal from "../components/ActionRefusal.svelte";
 
   type Src = "LIVE" | "SIM";
   type Any = Record<string, unknown>;
@@ -22,6 +23,7 @@
   const R = "#ef4444";
 
   let ready = $state(false);
+  let refusal = $state<{ label: string; message: string; retry?: () => void } | null>(null);
   let loading = $state(true);
   let actionError = $state("");
   let regKey = $state("");
@@ -152,7 +154,7 @@
         observed_tps: obsTps,
         observed_error_rate_pct: obsErr,
         sample_count: obsSamples,
-      }, sid)) as Record<string, unknown>;
+      }, sid).catch((e) => { refusal = { label: "SLA BREACH CHECK", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; })) as Record<string, unknown>;
       const metrics = (out.observed_metrics ?? {}) as Record<string, unknown>;
       const slashing = (out.slashing ?? {}) as Record<string, unknown>;
       const breached = out.breached === true;
@@ -372,6 +374,7 @@
 </script>
 
 <div class="module-page mach-page" class:ready style="--m-accent:{A};--m-accent-rgb:245,158,11">
+  {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING RECORDED" />{/if}
   {#if loading}<div class="m-loading mono" role="status">{link.authState === "signed-out" ? "SIGNED OUT — SIGN IN FOR LIVE STATE" : link.authState === "unreachable" ? "GATEWAY UNREACHABLE — NETWORK" : "LINKING TO GATEWAY…"}</div>{/if}
   <div class="m-glow" aria-hidden="true"></div>
 

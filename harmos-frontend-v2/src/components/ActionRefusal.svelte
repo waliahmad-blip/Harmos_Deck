@@ -1,12 +1,12 @@
 <script lang="ts">
-  let { label, message, dismiss, retry }:
-    { label: string; message: string; dismiss: () => void; retry?: () => void } = $props();
+  let { label, message, dismiss, retry, state = "TRADE STATE UNCHANGED" }:
+    { label: string; message: string; dismiss: () => void; retry?: () => void; state?: string } = $props();
 </script>
 
 <div class="ar" role="alert">
   <span class="ar-mark mono" aria-hidden="true">!</span>
   <div class="ar-body">
-    <span class="ar-title mono">{label} REFUSED — TRADE STATE UNCHANGED</span>
+    <span class="ar-title mono">{label} REFUSED — {state}</span>
     <span class="ar-msg">{message}</span>
   </div>
   {#if retry}

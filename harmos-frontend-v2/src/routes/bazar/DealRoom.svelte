@@ -157,8 +157,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       const sign = await gateway.bazar.uploadSign(t, {
         filename: r.file.name, content_type: r.file.type || "application/octet-stream",
         byte_size: r.file.size, content_sha256: r.sha256, // legacy wire name; value is 128-hex SHA-512
-      });
-      await gateway.bazar.uploadPut(sign.upload_url, sign.headers ?? {}, r.file);
+      }).catch((e) => { refusal = { label: "UPLOAD SIGN", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
+      await gateway.bazar.uploadPut(sign.upload_url, sign.headers ?? {}, r.file).catch((e) => { refusal = { label: "UPLOAD", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       proofKey = sign.key ?? sign.r2_key ?? "";
       proofSealed = r;
     } catch (e) {
@@ -254,7 +254,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     const t = needToken(); if (!t) return;
     chainRunning = true; chainResults = null; chainOk = null; chainBrokenSeq = null; chainEvidence = null;
     try {
-      const res = await gateway.bazar.dealVerifyChain(t, id) as Record<string, any>;
+      const res = await gateway.bazar.dealVerifyChain(t, id).catch((e) => { refusal = { label: "CHAIN VERIFY", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, any>;
       const verified = res.verified === true && typeof res.digest_algorithm === "string" && res.digest_algorithm.length > 0;
       const headMatch = res.head_matches_projection !== false;
       const brokenSeq = typeof res.first_broken_seq === "number" ? res.first_broken_seq : null;
@@ -278,7 +278,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   async function exportEvidence(): Promise<void> {
     const t = needToken(); if (!t) return;
     try {
-      const pack = await gateway.bazar.dealEvidence(t, id);
+      const pack = await gateway.bazar.dealEvidence(t, id).catch((e) => { refusal = { label: "EVIDENCE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
       const blob = new Blob([JSON.stringify(pack, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -292,7 +292,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   const openDispute = () => act(async () => {
     const res = await gateway.bazar.dealDispute(needToken()!, id,
-      { claim: disputeClaim.trim() }) as Record<string, any>;
+      { claim: disputeClaim.trim() }).catch((e) => { refusal = { label: "DISPUTE", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Record<string, any>;
     const disputeId = res.dispute?.dispute_id ?? res.dispute_id;
     disputeOpen = false;
     if (disputeId) go(`/bazar/dispute/${disputeId}`);
