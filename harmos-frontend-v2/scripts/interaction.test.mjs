@@ -1,0 +1,168 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { join } from "node:path";
+import { Window } from "happy-dom";
+import { compile } from "svelte/compiler";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SRC = join(ROOT, "src");
+const TMP = join(ROOT, "node_modules", ".cache", "harmos-interaction");
+mkdirSync(TMP, { recursive: true });
+
+const win = new Window({ url: "http://localhost/" });
+for (const k of ["document","navigator","location","history","Node","Element","HTMLElement",
+  "SVGElement","Text","Comment","DocumentFragment","CustomEvent","Event","MouseEvent",
+  "KeyboardEvent","InputEvent","FocusEvent","getComputedStyle","MutationObserver",
+  "HTMLInputElement","HTMLButtonElement","HTMLTemplateElement","ShadowRoot"]) {
+  if (win[k] === undefined) continue;
+  // Node 22 exposes some of these (navigator) as getter-only globals, so plain
+  // assignment throws. defineProperty replaces them regardless.
+  Object.defineProperty(globalThis, k, { value: win[k], configurable: true, writable: true });
+}
+// Svelte's event delegation reaches for DOM constructors beyond the handful
+// above (HTMLMediaElement among them). Sweep the whole interface surface rather
+// than hand-listing and rediscovering each missing one as a failure.
+for (const k of Object.getOwnPropertyNames(win)) {
+  if (!/^(HTML|SVG|DOM|CSS|XML|Audio|Image|Media|Text|Node|Element|Event|Custom|Mutation|Range|Selection|Blob|File|Form|History|Location|Navigator|Screen|Storage|Performance|URL)/.test(k)) continue;
+  const v = win[k];
+  if (v === undefined || v === null) continue;
+  try { Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true }); } catch {}
+}
+Object.defineProperty(globalThis, "window", { value: win, configurable: true, writable: true });
+Object.defineProperty(globalThis, "requestAnimationFrame", { value: win.requestAnimationFrame.bind(win), configurable: true, writable: true });
+Object.defineProperty(globalThis, "cancelAnimationFrame", { value: win.cancelAnimationFrame.bind(win), configurable: true, writable: true });
+
+const { mount, unmount, flushSync } = await import("svelte");
+after(() => { rmSync(TMP, { recursive: true, force: true }); win.happyDOM?.close?.(); });
+
+const { bundleComponent } = await import("./test-bundle.mjs");
+const cache = new Map();
+async function load(rel) {
+  if (cache.has(rel)) return cache.get(rel);
+  const out = join(TMP, rel.replace(/[\/.]/g, "_") + ".mjs");
+  await bundleComponent(join(SRC, rel), out, SRC, "client");
+  const mod = await import(pathToFileURL(out).href);
+  cache.set(rel, mod.default);
+  return mod.default;
+}
+async function withMount(rel, props, fn) {
+  const Comp = await load(rel);
+  const target = document.createElement("div");
+  document.body.appendChild(target);
+  const comp = mount(Comp, { target, props });
+  flushSync();
+  try { await fn(target); } finally { unmount(comp); target.remove(); }
+}
+const settle = async () => { await new Promise((r) => setTimeout(r, 0)); flushSync(); };
+const AR = "components/ActionRefusal.svelte";
+const FS = "components/FeedStale.svelte";
+const VP = "components/VerifyPanel.svelte";
+
+test("DISMISS actually invokes the dismiss handler", async () => {
+  let calls = 0;
+  await withMount(AR, { label: "X", message: "m", dismiss: () => { calls++; } }, (t) => {
+    t.querySelector(".ar-dismiss").click(); flushSync();
+    assert.equal(calls, 1);
+  });
+});
+
+test("RETRY actually invokes the retry handler", async () => {
+  let calls = 0;
+  await withMount(AR, { label: "X", message: "m", dismiss: () => {}, retry: () => { calls++; } }, (t) => {
+    const b = t.querySelector(".ar-retry");
+    assert.ok(b && !b.disabled, "retry must be enabled with no cooldown");
+    b.click(); flushSync();
+    assert.equal(calls, 1);
+  });
+});
+
+test("a cooldown disables RETRY and shows the remaining seconds", async () => {
+  await withMount(AR, { label: "X", message: "m", dismiss: () => {}, retry: () => {}, retryAfterS: 5 }, (t) => {
+    const b = t.querySelector(".ar-retry");
+    assert.ok(b.disabled, "retry must be disabled during cooldown");
+    assert.match(b.textContent, /5s/);
+    assert.ok(t.querySelector(".ar-ring"), "countdown ring must render");
+  });
+});
+
+test("Escape dismisses the refusal", async () => {
+  let calls = 0;
+  await withMount(AR, { label: "X", message: "m", dismiss: () => { calls++; } }, () => {
+    win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flushSync();
+    assert.equal(calls, 1);
+  });
+});
+
+test("COPY writes the refusal detail to the clipboard", async () => {
+  let written = "";
+  Object.defineProperty(globalThis.navigator, "clipboard", {
+    configurable: true, value: { writeText: async (s) => { written = s; } },
+  });
+  await withMount(AR, { label: "TERMS", message: "signer down", dismiss: () => {} }, async (t) => {
+    t.querySelector(".ar-copy").click();
+    await settle();
+    assert.match(written, /TERMS REFUSED/);
+    assert.match(written, /signer down/);
+    assert.match(t.querySelector(".ar-copy").textContent, /COPIED/);
+  });
+});
+
+test("FeedStale RE-READ invokes its handler", async () => {
+  let calls = 0;
+  await withMount(FS, { label: "WALLETS", onRetry: () => { calls++; } }, (t) => {
+    t.querySelector(".fs-retry").click(); flushSync();
+    assert.equal(calls, 1);
+  });
+});
+
+test("VerifyPanel does not call the loader for an empty receipt number", async () => {
+  let calls = 0;
+  await withMount(VP, { loadProof: async () => { calls++; return {}; } }, async (t) => {
+    t.querySelector("button[type=submit]").click();
+    await settle();
+    assert.equal(calls, 0);
+  });
+});
+
+test("VerifyPanel passes the typed receipt number to the loader", async () => {
+  const seen = [];
+  await withMount(VP, { loadProof: async (id) => { seen.push(id); return { hasReceipt: false, signatureOk: null, fingerprint: null, receiptDigestHex: null, pathHex: null, root: null, blockHeight: null }; } }, async (t) => {
+    const inp = t.querySelector("input");
+    inp.value = "R-42";
+    inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+    flushSync();
+    t.querySelector("button[type=submit]").click();
+    await settle();
+    assert.deepEqual(seen, ["R-42"]);
+  });
+});
+
+test("a failed loader renders COULD NOT CHECK, never a verdict", async () => {
+  await withMount(VP, { loadProof: async () => { throw new Error("gateway down"); } }, async (t) => {
+    const inp = t.querySelector("input");
+    inp.value = "R-9";
+    inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+    flushSync();
+    t.querySelector("button[type=submit]").click();
+    await settle();
+    const status = t.querySelector(".status").textContent;
+    assert.match(status, /Could not check/i);
+    assert.match(status, /Nothing has been decided/i);
+    assert.equal(t.querySelectorAll(".step").length, 0, "no chain step may be asserted");
+  });
+});
+
+test("an absent receipt never renders a confirmed anchor", async () => {
+  await withMount(VP, { loadProof: async () => ({ hasReceipt: false, signatureOk: null, fingerprint: null, receiptDigestHex: null, pathHex: null, root: null, blockHeight: null }) }, async (t) => {
+    const inp = t.querySelector("input");
+    inp.value = "R-none";
+    inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+    flushSync();
+    t.querySelector("button[type=submit]").click();
+    await settle();
+    assert.doesNotMatch(t.querySelector(".status").textContent, /Locked into Bitcoin/i);
+  });
+});

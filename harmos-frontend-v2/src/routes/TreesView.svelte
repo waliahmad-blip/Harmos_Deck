@@ -114,7 +114,17 @@
     {/if}
   </header>
   {#if trees?.source === "sample"}
-    <p class="tr-sample" role="note"><strong>SAMPLE.</strong> {trees.reason} Nothing below is a real receipt or a real root.</p>
+    <div class="tr-sample" role="note">
+      <span class="trs-hatch" aria-hidden="true"></span>
+      <span class="trs-beacon" aria-hidden="true"><span class="trs-dot"></span><span class="trs-halo"></span></span>
+      <span class="trs-body">
+        <span class="trs-head">
+          <strong class="trs-title mono">DEMONSTRATION</strong>
+          <span class="trs-pill mono">NOT A REAL RECEIPT</span>
+        </span>
+        <span class="trs-reason">{trees.reason} Nothing below is a real receipt or a real root.</span>
+      </span>
+    </div>
   {/if}
 
   {#if t}
@@ -262,4 +272,26 @@
   @media (prefers-reduced-motion: reduce) {
     .tr-svg circle, .tr-svg line.on { animation: none; }
   }
+
+  .tr-sample { position: relative; display: flex; align-items: flex-start; gap: 11px; overflow: hidden; }
+  .trs-hatch { position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background: repeating-linear-gradient(135deg, color-mix(in oklch, var(--amber) 9%, transparent) 0 6px, transparent 6px 13px); }
+  .trs-beacon { position: relative; flex: none; width: 18px; height: 18px; margin-top: 1px; display: grid; place-items: center; }
+  .trs-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--amber);
+    box-shadow: 0 0 9px var(--amber-glow); }
+  .trs-halo { position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--amber);
+    animation: trs-halo 2.1s ease-out infinite; }
+  .trs-body { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .trs-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  .trs-title { font-size: 10px; font-weight: 700; letter-spacing: .18em; color: var(--amber); }
+  .trs-pill { font-size: 8px; font-weight: 700; letter-spacing: .16em; padding: 2px 7px; border-radius: 999px;
+    color: var(--amber); border: 1px dashed var(--amber); background: color-mix(in oklch, var(--amber) 10%, transparent); }
+  .trs-reason { font-size: 11px; line-height: 1.55; color: var(--ink-dim); }
+  @keyframes trs-halo { 0% { transform: scale(.55); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+  @media (max-width: 620px) {
+    .tr-sample { gap: 9px; }
+    .trs-title { font-size: 9px; letter-spacing: .12em; }
+    .trs-reason { font-size: 10.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .trs-halo { animation: none; } }
 </style>
