@@ -41,6 +41,11 @@ PUBLIC_ROUTES = frozenset({
     ("POST", "/presenter/ask"),
     ("POST", "/presenter/speak"),
     ("POST", "/presenter/transcribe"),
+    # Public verification: a receipt must be checkable by anyone without an
+    # account (MARKETPLACE_CONTRACT.md v1.1). Templates are unprefixed —
+    # proven by /auth/glyph/verify matching unauthenticated.
+    ("POST", "/marketplace/verify"),
+    ("POST", "/verify/conservation"),
 })
 
 

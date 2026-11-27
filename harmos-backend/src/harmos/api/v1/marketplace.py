@@ -138,7 +138,7 @@ async def register_marketplace(
     )
 
 
-@router.post("/verify", response_model=MarketplaceVerifyResponse)
+@router.post("/verify", response_model=MarketplaceVerifyResponse, openapi_extra={"security": []})
 async def verify_marketplace_signature(
     body: MarketplaceVerifyRequest,
     db: AsyncSession = Depends(get_db),
