@@ -5,6 +5,7 @@ USPTO Patent #63/915,788
 from fastapi import APIRouter
 
 from harmos.api.v1.conclave import router as conclave_router
+from harmos.api.v1.marketplace import router as marketplace_router
 from harmos.api.v1.identity_sso import router as identity_sso_router
 from harmos.api.v1.trees import router as trees_router
 from harmos.api.v1.proof import router as proof_router
@@ -66,3 +67,4 @@ api_router.include_router(receipts_router, tags=["Receipts"])
 api_router.include_router(ask_router, tags=["Ask"])
 api_router.include_router(trees_router, tags=["Trees"])
 api_router.include_router(proof_router, tags=["Proof"])
+api_router.include_router(marketplace_router, tags=["Marketplace"])
