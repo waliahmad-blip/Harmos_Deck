@@ -47,6 +47,7 @@ from typing import Any, Dict, List, Optional, Protocol, Tuple, runtime_checkable
 from sqlalchemy import desc, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.config import settings
 from harmos.core.security import TokenType, jwt_manager
 from harmos.database import AsyncSessionLocal
@@ -66,6 +67,22 @@ from harmos.models.bazar import (
     utc_now,
 )
 
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-auth",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
 logger = logging.getLogger("harmos.bazar.auth")
 
 # ==============================================================================
@@ -581,6 +598,9 @@ class HeraldService:
             realm = await s.get(BazarRealmModel, GENESIS_REALM_ID)
             if realm is not None:
                 realm.member_count = int(realm.member_count or 0) + 1
+                await _seal_bazar(s, realm, "BAZAR_REALM_MEMBER_JOINED",
+                                  member_count=realm.member_count,
+                                  joined_herald_id=herald.herald_id)
 
             if owned:
                 await s.flush()

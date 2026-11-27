@@ -764,6 +764,9 @@ class ListingService:
             s.add(listing)
             await s.flush()
             listing.manifest_hash = listing.compute_manifest_hash([])
+            await _seal_bazar(s, listing, "BAZAR_LISTING_CREATED",
+                              title=title, price=listing.price,
+                              currency=currency, status=listing.status)
             if owned:
                 await s.flush()
             logger.info("listing drafted: %s by %s",
@@ -831,6 +834,8 @@ class ListingService:
                     listing.fx_ref = self.fx.snapshot(
                         listing.price, listing.currency)
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_UPDATED",
+                              version=listing.version, price=listing.price)
             if owned:
                 await s.flush()
             return listing
@@ -869,6 +874,9 @@ class ListingService:
             listing.manifest_hash = listing.compute_manifest_hash(
                 await self._photo_hashes(s, listing_id))
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_PHOTO_ATTACHED",
+                              version=listing.version,
+                              manifest_hash=listing.manifest_hash)
             if owned:
                 await s.flush()
             return photo.to_dict()
@@ -887,6 +895,8 @@ class ListingService:
             listing.published_at = utc_now()
             listing.fx_ref = self.fx.snapshot(listing.price, listing.currency)
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_PUBLISHED",
+                              status=listing.status, version=listing.version)
             if owned:
                 await s.flush()
             logger.info("listing published: %s", listing_id)
@@ -905,6 +915,9 @@ class ListingService:
             listing.removed_at = utc_now()
             listing.removed_reason = reason[:256]
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_REMOVED",
+                              status=listing.status,
+                              removed_reason=listing.removed_reason or "")
             if owned:
                 await s.flush()
             return listing
@@ -932,6 +945,8 @@ class ListingService:
                 raise ListingNotFoundError("listing not found")
             if viewer is None or viewer.herald_id != listing.seller_herald_id:
                 listing.view_count = int(listing.view_count or 0) + 1
+                await _seal_bazar(s, listing, "BAZAR_LISTING_VIEWED",
+                                  view_count=listing.view_count)
                 if owned:
                     await s.flush()
             photos = await self._photos(s, listing_id)
@@ -1222,6 +1237,9 @@ class DealService:
             listing.status = ListingStatus.RESERVED
             listing.deal_link_count = int(listing.deal_link_count or 0) + 1
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_DEAL_OPENED",
+                              deal_link_count=listing.deal_link_count,
+                              deal_id=deal.deal_id)
             await self._consume_seal_quota(s, realm, buyer)
             if owned:
                 await s.flush()
@@ -1336,9 +1354,9 @@ class DealService:
             deal.proof_sealed_at = _proof_ts
             if owned:
                 await s.flush()
+            await _seal_bazar(s, proof, "BAZAR_PAYMENT_PROOF_SEALED",
+                              proof_id=proof.proof_id, leaf_hash=proof.leaf_hash)
             return {"deal": deal.to_dict(), "proof": proof.to_dict()}
-        await _seal_bazar(s, proof, "BAZAR_PAYMENT_PROOF_SEALED",
-                          proof_id=proof.proof_id, leaf_hash=proof.leaf_hash)
 
     async def acknowledge_proof(self, deal_id: str,
                                 seller: BazarHeraldModel,
@@ -1607,10 +1625,14 @@ class DealService:
         if listing is not None:
             listing.status = ListingStatus.SOLD
             listing.updated_at = now
+            await _seal_bazar(s, listing, "BAZAR_LISTING_SOLD",
+                              status=listing.status, deal_id=deal.deal_id)
 
         realm = await s.get(BazarRealmModel, deal.realm_id)
         if realm is not None:
             realm.sealed_deal_count = int(realm.sealed_deal_count or 0) + 1
+            await _seal_bazar(s, realm, "BAZAR_REALM_DEAL_SEALED",
+                              sealed_deal_count=realm.sealed_deal_count)
 
         for herald_id in (deal.seller_herald_id, deal.buyer_herald_id):
             herald = await s.get(BazarHeraldModel, herald_id)

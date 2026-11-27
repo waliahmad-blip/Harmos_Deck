@@ -34,6 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import and_, desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.database import AsyncSessionLocal
 from harmos.models.bazar import (
     BazarDealModel,
@@ -56,6 +57,22 @@ from harmos.models.bazar import (
 )
 from harmos.services.bazar_auth import _OwnedSession, herald_service
 
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-realm",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
 logger = logging.getLogger("harmos.bazar.realm")
 
 GENESIS_REALM_ID = "rlm_bazar_genesis"
@@ -184,6 +201,9 @@ class RealmService:
                 owner.home_realm_id = realm.realm_id
                 owner.updated_at = utc_now()
 
+            await _seal_bazar(s, realm, "BAZAR_REALM_CREATED",
+                              slug=slug, name=realm.name,
+                              realm_type=realm.realm_type)
             if owned:
                 await s.flush()
             logger.info("realm created: %s (%s) by %s",
@@ -207,6 +227,9 @@ class RealmService:
                     setattr(realm, key, value)
                     changed[key] = value
             realm.updated_at = utc_now()
+            await _seal_bazar(s, realm, "BAZAR_REALM_RULES_UPDATED",
+                              inspection_hours=realm.inspection_hours,
+                              ship_within_hours=realm.ship_within_hours)
             if owned:
                 await s.flush()
             logger.info("realm %s rules updated by %s: %s",
@@ -227,6 +250,8 @@ class RealmService:
                 if value is not None:
                     setattr(realm, key, value)
             realm.updated_at = utc_now()
+            await _seal_bazar(s, realm, "BAZAR_REALM_BRANDING_UPDATED",
+                              accent=realm.accent)
             if owned:
                 await s.flush()
             return realm.to_dict()
@@ -267,6 +292,10 @@ class RealmService:
                 realm.settings = settings
                 realm.fee_flip_notice_at = now
                 realm.updated_at = now
+                await _seal_bazar(s, realm, "BAZAR_REALM_FEE_FLIP_ARMED",
+                                  fee_seal_usd=fee_seal_usd,
+                                  free_seals_per_month=free_seals_per_month,
+                                  fee_escrow_pct=fee_escrow_pct)
                 if owned:
                     await s.flush()
                 logger.warning(
@@ -295,6 +324,10 @@ class RealmService:
             realm.fee_escrow_pct = float(pending.get("fee_escrow_pct", 1.5))
             realm.fees_enabled = True
             realm.updated_at = now
+            await _seal_bazar(s, realm, "BAZAR_REALM_FEES_ENABLED",
+                              fee_seal_usd=realm.fee_seal_usd,
+                              free_seals_per_month=realm.free_seals_per_month,
+                              fee_escrow_pct=realm.fee_escrow_pct)
             if owned:
                 await s.flush()
             logger.warning("fees ENABLED on realm %s (covenant notice served)",

@@ -922,6 +922,9 @@ class FlagService:
         if previous != ListingStatus.REMOVED:
             listing.status = ListingStatus.REMOVED
             listing.updated_at = utc_now()
+            await _seal_bazar(s, listing, "BAZAR_LISTING_REMOVED_BY_FLAG",
+                              status=listing.status,
+                              previous_status=previous)
         return {
             "kind": "remove_listing",
             "listing_id": listing.listing_id,
@@ -954,6 +957,8 @@ class FlagService:
         if previous != RealmStatus.SUSPENDED:
             realm.status = RealmStatus.SUSPENDED
             realm.updated_at = utc_now()
+            await _seal_bazar(s, realm, "BAZAR_REALM_SUSPENDED",
+                              status=realm.status, previous_status=previous)
         return {
             "kind": "suspend_realm",
             "realm_id": realm.realm_id,

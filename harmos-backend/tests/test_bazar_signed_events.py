@@ -133,14 +133,22 @@ class TestSignedSeal:
     @pytest.mark.asyncio
     async def test_no_signer_refuses(self, db, signer_env, monkeypatch):
         monkeypatch.delenv(ChainWriter.SIGNER_SEED_ENV, raising=False)
+        # _deal(db) uses the conftest _stub_signer_resolver for setup.
+        # Then restore the REAL resolver so ChainWriter.seal exercises
+        # the actual refusal path (no seed -> "not set").
         deal = await _deal(db)
+        monkeypatch.setattr(ChainWriter, "_resolve_signer",
+                            ChainWriter._original_resolve_signer)
         with pytest.raises(BazarEventSealError, match="not set"):
             await ChainWriter.seal(db, deal, "opened", post_state={})
 
     @pytest.mark.asyncio
-    async def test_unregistered_signer_refuses(self, db, signer_env):
-        # seed set but no registry row
+    async def test_unregistered_signer_refuses(self, db, signer_env, monkeypatch):
+        # seed set but no ACTIVE registry row. Same pattern: _deal(db) via
+        # stub, then restore the real resolver so the refusal fires.
         deal = await _deal(db)
+        monkeypatch.setattr(ChainWriter, "_resolve_signer",
+                            ChainWriter._original_resolve_signer)
         with pytest.raises(BazarEventSealError, match="no active delegated"):
             await ChainWriter.seal(db, deal, "opened", post_state={})
 

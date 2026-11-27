@@ -197,7 +197,9 @@ class VouchStatus:
 # SECTION 1: REALMS — MULTI-TENANT MARKET INSTANCES
 # ==============================================================================
 
-class BazarRealmModel(Base):
+class BazarRealmModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_REALM"
     """A Realm — one marketplace tenant on the shared engine.
 
     Harmos Bazar is realm #1 and the live demo; every future group admin,
@@ -558,7 +560,9 @@ class BazarSessionModel(Base):
 # SECTION 4: LISTINGS — WHAT'S FOR SALE
 # ==============================================================================
 
-class BazarListingModel(Base):
+class BazarListingModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_LISTING"
     """A listing — any item, any value, any currency (Phase-0 lock).
 
     Physical listings run tracking-anchored inspection windows; digital

@@ -995,10 +995,10 @@ class CourtService:
             await self._observe_flags(s, dispute, deal, ruling)
             if owned:
                 await s.flush()
+            await _seal_bazar(s, last, "BAZAR_DISPUTE_RULING_SUPERSEDED",
+                              ruling_id=last.ruling_id, appeal_of=last.ruling_id)
             return {"ok": True, "appeal_of": last.ruling_id,
                     "ruling": ruling.to_dict()}
-        await _seal_bazar(s, last, "BAZAR_DISPUTE_RULING_SUPERSEDED",
-                          ruling_id=last.ruling_id, appeal_of=last.ruling_id)
 
     # ── Reads ───────────────────────────────────────────────────────────
 

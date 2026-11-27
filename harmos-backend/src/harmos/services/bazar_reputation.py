@@ -41,6 +41,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy import desc, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from harmos.lib.seal import ActorContext, SealWriter
 from harmos.database import AsyncSessionLocal
 from harmos.models.bazar import (
     BazarDealEventModel,
@@ -70,6 +71,22 @@ from harmos.services.bazar_deals import (
 # this file's bazar_deals import above is the only service edge).
 from harmos.services.bazar_trust import herald_trust, herald_trust_map
 
+
+
+_SEAL_ACTOR = ActorContext(
+    actor_type="system",
+    actor_id="bazar-reputation",
+    actor_assertion_digest="0" * 128,
+)
+
+
+async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
+    """Seal a bazar transition. Caller owns the transaction."""
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
 logger = logging.getLogger("harmos.bazar.reputation")
 
 # ==============================================================================
@@ -525,6 +542,10 @@ class RealmScoreService:
             realm.member_count = len(member_ids)
             realm.dispute_rate_bps = dispute_rate_bps
             realm.updated_at = utc_now()
+            await _seal_bazar(s, realm, "BAZAR_REALM_AGGREGATES_RECOMPUTED",
+                              realm_score=realm.realm_score,
+                              member_count=realm.member_count,
+                              dispute_rate_bps=realm.dispute_rate_bps)
             if owned:
                 await s.flush()
             return {
@@ -874,6 +895,9 @@ class ModerationService:
             member.removed_at = utc_now()
             member.removed_reason = reason
             realm.member_count = max(0, int(realm.member_count or 0) - 1)
+            await _seal_bazar(s, realm, "BAZAR_REALM_MEMBER_REMOVED",
+                              member_count=realm.member_count,
+                              removed_herald_id=herald_id)
             if owned:
                 await s.flush()
             logger.info("member %s removed from %s by %s (%s)",
