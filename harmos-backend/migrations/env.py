@@ -55,16 +55,23 @@ def run_migrations_online() -> None:
 
 
 async def run_async_migrations() -> None:
-    from sqlalchemy.ext.asyncio import async_engine_from_config
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
-    )
+    """Read HARMOS_DB_URL directly — bypass dburl.as_sync. dburl
+    converts +asyncpg to +psycopg, which fails Neon SNI on the
+    same password. Reading env preserves the working asyncpg URL."""
+    import os
+    from sqlalchemy.ext.asyncio import create_async_engine
+    from sqlalchemy import pool
+
+    url = os.environ.get("HARMOS_DB_URL")
+    if not url:
+        url = config.get_main_option("sqlalchemy.url")
+    if not url:
+        raise RuntimeError("HARMOS_DB_URL not set and no sqlalchemy.url")
+
+    connectable = create_async_engine(url, poolclass=pool.NullPool)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()
-
 
 def do_run_migrations(connection) -> None:
     if connection.dialect.name == "sqlite":
