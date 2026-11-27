@@ -45,6 +45,9 @@ PUBLIC_ROUTES = frozenset({
     # account (MARKETPLACE_CONTRACT.md v1.1). Templates are unprefixed —
     # proven by /auth/glyph/verify matching unauthenticated.
     ("POST", "/marketplace/verify"),
+    ("GET", "/trees"),
+    ("GET", "/proof/summary"),
+    ("GET", "/bazar/signers"),
     ("POST", "/verify/conservation"),
 })
 
