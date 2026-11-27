@@ -70,6 +70,7 @@ from typing import Any, Dict, List, Optional
 from sqlalchemy import JSON, Boolean, Float, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from harmos.lib.seal.mixin import SealedEntityMixin
 from harmos.database import Base
 
 
@@ -282,7 +283,16 @@ class MetricEvent:
 # TABLE 1: ask_queries — the spine
 # ==============================================================================
 
-class AskQueryModel(Base):
+class AskQueryModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_QUERY"
+
+    def seal_object_id(self) -> str:
+        return self.query_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """One asked question. The row every other ask table hangs off.
 
     Privacy: when ``privacy_mode=zero``, ``question_text`` and
@@ -380,7 +390,16 @@ class AskQueryModel(Base):
 # TABLE 2: ask_claims — the answer, decomposed
 # ==============================================================================
 
-class AskClaimModel(Base):
+class AskClaimModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_CLAIM"
+
+    def seal_object_id(self) -> str:
+        return self.claim_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """One atomic claim extracted from the served answer.
 
     The verdict never judges the answer as a blob — it judges claims and
@@ -433,7 +452,16 @@ class AskClaimModel(Base):
 # TABLE 3: ask_evidence — where the claims met the world
 # ==============================================================================
 
-class AskEvidenceModel(Base):
+class AskEvidenceModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_EVIDENCE"
+
+    def seal_object_id(self) -> str:
+        return self.evidence_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """One retrieved source bound to a query (and optionally one claim).
 
     Snippets are trimmed and hashed — enough to show the user why, never
@@ -497,7 +525,16 @@ class AskEvidenceModel(Base):
 # TABLE 4: ask_verdicts — one per query, the product
 # ==============================================================================
 
-class AskVerdictModel(Base):
+class AskVerdictModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_VERDICT"
+
+    def seal_object_id(self) -> str:
+        return self.verdict_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """The synthesized verdict. Derived, always recomputable from claims
     + evidence — the rows below it are the proof, this row is the card.
 
@@ -585,7 +622,16 @@ class AskVerdictModel(Base):
 RECEIPT_VISIBILITIES = ("private", "unlisted", "public")
 
 
-class AskReceiptModel(Base):
+class AskReceiptModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_RECEIPT"
+
+    def seal_object_id(self) -> str:
+        return self.receipt_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """One sealed receipt per answered query. The chain:
 
         question_hash = sha256(normalized question)
@@ -665,7 +711,16 @@ class AskReceiptModel(Base):
 # TABLE 6: ask_watches — Watchtower subscriptions
 # ==============================================================================
 
-class AskWatchModel(Base):
+class AskWatchModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_WATCH"
+
+    def seal_object_id(self) -> str:
+        return self.watch_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """"Alert me if this changes." The retention engine's table.
 
     The scheduler (Phase 27) re-runs the evidence sweep against
@@ -715,7 +770,16 @@ class AskWatchModel(Base):
 # TABLE 7: ask_feedback — the calibration intake
 # ==============================================================================
 
-class AskFeedbackModel(Base):
+class AskFeedbackModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_FEEDBACK"
+
+    def seal_object_id(self) -> str:
+        return f"{self.query_id}:{self.herald_id}:{self.kind}"
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """One user signal against one verdict.
 
     Feedback is calibration DATA, not truth — a thumb down lowers
@@ -749,7 +813,16 @@ class AskFeedbackModel(Base):
 # TABLE 8: ask_appeals — "I disagree", formalized
 # ==============================================================================
 
-class AskAppealModel(Base):
+class AskAppealModel(Base, SealedEntityMixin):
+    __seal_plane__ = "ask"
+    __seal_object_type__ = "ASK_APPEAL"
+
+    def seal_object_id(self) -> str:
+        return self.appeal_id
+
+    def seal_realm_id(self) -> str:
+        """Ask has no realm — platform genesis realm."""
+        return "rlm_ask_plane"
     """The correction ledger's front door.
 
     An OVERTURNED appeal is the most valuable row in the plane: it is
