@@ -75,7 +75,10 @@
         body: JSON.stringify({ key_id: vKeyId.trim(), payload_b64: vPayload.trim(), signature_hex: vSig.trim(), context: vCtx.trim() || DEFAULT_CTX }),
       });
     } catch (e) {
-      vError = "VERIFY REQUEST FAILED — " + msg(e, "the check could not run.");
+      const s = statusOf(e);
+      vError = s === 401 || s === 403
+        ? "VERIFY ENDPOINT DEMANDED SIGN-IN — independent verification is unavailable, so nothing was checked."
+        : "VERIFY REQUEST FAILED — " + msg(e, "the check could not run.");
     }
     verifying = false;
   }
