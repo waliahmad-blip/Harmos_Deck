@@ -5,8 +5,13 @@
 </script>
 
 <div class="le" style="--le-accent: {accent}" role="status" aria-live="polite">
-  <div class="le-aura" aria-hidden="true"></div>
-  <div class="le-medal" aria-hidden="true">
+  <span class="le-aura" aria-hidden="true"></span>
+  <span class="le-scan" aria-hidden="true"></span>
+  <span class="le-frame le-frame-a" aria-hidden="true"></span>
+  <span class="le-frame le-frame-b" aria-hidden="true"></span>
+
+  <span class="le-medal" aria-hidden="true">
+    <span class="le-orbit"></span>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
       {#if icon === "evidence"}
         <path d="M7 3h7l4 4v14H7z" /><path d="M14 3v4h4" /><path d="M9.5 12h6M9.5 15.5h4" /><circle cx="12" cy="9" r="0.6" fill="currentColor" />
@@ -24,48 +29,89 @@
         <path d="M9 15a3.5 3.5 0 0 0 5 0l3-3a3.5 3.5 0 0 0-5-5l-1.2 1.2" /><path d="M15 9a3.5 3.5 0 0 0-5 0l-3 3a3.5 3.5 0 0 0 5 5l1.2-1.2" />
       {/if}
     </svg>
-  </div>
+  </span>
+
   <div class="le-title mono">{title}</div>
   <div class="le-body">{body}</div>
   {#if hint}<div class="le-hint mono">{hint}</div>{/if}
-  <div class="le-rule" aria-hidden="true"></div>
+  <span class="le-rule" aria-hidden="true"></span>
 </div>
 
 <style>
-  .le { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
-    margin: 10px 0; padding: 22px 18px 18px; text-align: center; overflow: hidden;
+  .le {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    margin: 10px 0; padding: 24px 18px 19px; text-align: center; overflow: hidden;
     border-radius: var(--r-lg, 8px);
-    border: 1px solid color-mix(in srgb, var(--le-accent) 26%, transparent);
+    border: 1px solid color-mix(in srgb, var(--le-accent) 24%, transparent);
     background:
-      radial-gradient(120% 90% at 50% -10%, color-mix(in srgb, var(--le-accent) 12%, transparent), transparent 60%),
-      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.02), rgb(var(--pal-000000) / 0.10));
-    animation: le-in .34s cubic-bezier(.2,.7,.2,1) both; }
-  .le-aura { position: absolute; inset: -40% -20% auto; height: 120px; pointer-events: none;
-    background: radial-gradient(50% 60% at 50% 40%, color-mix(in srgb, var(--le-accent) 20%, transparent), transparent 70%);
-    filter: blur(6px); opacity: .7; }
-  .le-medal { position: relative; display: grid; place-items: center; width: 46px; height: 46px;
+      radial-gradient(120% 90% at 50% -10%, color-mix(in srgb, var(--le-accent) 13%, transparent), transparent 62%),
+      linear-gradient(180deg, rgb(var(--pal-ffffff) / 0.025), rgb(var(--pal-000000) / 0.12));
+    transition: border-color .2s ease, box-shadow .2s ease;
+    animation: le-in .36s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .le:hover { border-color: color-mix(in srgb, var(--le-accent) 44%, transparent);
+    box-shadow: 0 8px 26px rgb(var(--pal-000000) / 0.28); }
+
+  .le-aura { position: absolute; inset: -42% -20% auto; height: 130px; pointer-events: none;
+    background: radial-gradient(50% 60% at 50% 42%, color-mix(in srgb, var(--le-accent) 22%, transparent), transparent 70%);
+    filter: blur(7px); opacity: .7; transition: opacity .25s ease; }
+  .le:hover .le-aura { opacity: 1; }
+
+  .le-scan { position: absolute; inset: 0; pointer-events: none; opacity: .35;
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--le-accent) 16%, transparent) 48%, transparent 52%);
+    animation: le-scan 7s ease-in-out infinite; }
+
+  .le-frame { position: absolute; inset: 7px; pointer-events: none; }
+  .le-frame::before, .le-frame::after { content: ""; position: absolute; width: 9px; height: 9px;
+    border-color: color-mix(in srgb, var(--le-accent) 50%, transparent); border-style: solid; border-width: 0; }
+  .le-frame-a::before { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .le-frame-a::after { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+  .le-frame-b::before { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .le-frame-b::after { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+
+  .le-medal { position: relative; display: grid; place-items: center; width: 48px; height: 48px;
     color: var(--le-accent); border-radius: var(--r-full, 999px);
-    border: 1px solid color-mix(in srgb, var(--le-accent) 42%, transparent);
+    border: 1px solid color-mix(in srgb, var(--le-accent) 40%, transparent);
     background: color-mix(in srgb, var(--le-accent) 10%, transparent);
-    box-shadow: 0 0 18px color-mix(in srgb, var(--le-accent) 30%, transparent), inset 0 0 10px color-mix(in srgb, var(--le-accent) 14%, transparent);
-    animation: le-float 4.5s ease-in-out infinite; }
-  .le-medal svg { width: 23px; height: 23px; }
-  .le-title { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: rgb(var(--pal-ffffff) / 0.92); }
-  .le-body { max-width: 46ch; font-size: 11px; line-height: 1.55; color: rgb(var(--pal-7aa0d2) / 0.9); }
-  .le-hint { font-size: 9px; letter-spacing: .12em; color: color-mix(in srgb, var(--le-accent) 80%, rgb(var(--pal-ffffff))); opacity: .85; }
-  .le-rule { width: 54px; height: 2px; margin-top: 3px; border-radius: 2px;
-    background: linear-gradient(90deg, transparent, var(--le-accent), transparent); opacity: .6; }
-  @keyframes le-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+    box-shadow: 0 0 18px color-mix(in srgb, var(--le-accent) 28%, transparent), inset 0 0 10px color-mix(in srgb, var(--le-accent) 13%, transparent);
+    transition: box-shadow .25s ease, transform .25s ease;
+    animation: le-float 4.8s ease-in-out infinite, le-pop .4s cubic-bezier(.2,.8,.2,1) both; }
+  .le:hover .le-medal { box-shadow: 0 0 26px color-mix(in srgb, var(--le-accent) 46%, transparent), inset 0 0 12px color-mix(in srgb, var(--le-accent) 20%, transparent); }
+  .le-medal svg { width: 23px; height: 23px; position: relative; }
+  .le-orbit { position: absolute; inset: -6px; border-radius: 50%;
+    border: 1px dashed color-mix(in srgb, var(--le-accent) 34%, transparent);
+    animation: le-orbit 14s linear infinite; }
+
+  .le-title { font-size: 11px; font-weight: 700; letter-spacing: .16em; color: rgb(var(--pal-ffffff) / 0.93);
+    animation: le-rise .34s ease both .08s; }
+  .le-body { max-width: 46ch; font-size: 11px; line-height: 1.55; color: rgb(var(--pal-7aa0d2) / 0.9);
+    animation: le-rise .34s ease both .14s; }
+  .le-hint { font-size: 8.5px; font-weight: 700; letter-spacing: .15em; padding: 3px 10px;
+    border-radius: var(--r-full, 999px); color: color-mix(in srgb, var(--le-accent) 82%, rgb(var(--pal-ffffff)));
+    border: 1px solid color-mix(in srgb, var(--le-accent) 30%, transparent);
+    background: rgb(var(--pal-000000) / 0.22); animation: le-rise .34s ease both .2s; }
+  .le-rule { width: 56px; height: 2px; margin-top: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, var(--le-accent), transparent); opacity: .6;
+    animation: le-rise .34s ease both .26s; }
+
+  @keyframes le-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes le-rise { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  @keyframes le-pop { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: none; } }
   @keyframes le-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  @keyframes le-orbit { to { transform: rotate(360deg); } }
+  @keyframes le-scan { 0%,100% { transform: translateY(-60%); } 50% { transform: translateY(60%); } }
+
   @media (max-width: 620px) {
-    .le { padding: 16px 12px 14px; gap: 6px; }
-    .le-medal { width: 40px; height: 40px; }
+    .le { padding: 17px 12px 15px; gap: 6px; }
+    .le-medal { width: 41px; height: 41px; }
     .le-medal svg { width: 20px; height: 20px; }
     .le-title { font-size: 10px; letter-spacing: .13em; }
     .le-body { font-size: 10.5px; }
+    .le-frame { inset: 5px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .le { animation-duration: .001ms; }
+    .le, .le-medal, .le-title, .le-body, .le-hint, .le-rule { animation-duration: .001ms; animation-delay: 0s; }
+    .le-orbit, .le-scan { animation: none; }
     .le-medal { animation: none; }
   }
 </style>
