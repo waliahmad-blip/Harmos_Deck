@@ -15,7 +15,7 @@ except ImportError:
 from harmos.lib.seal.models import SealEventModel
 from harmos.models.bazar import BazarHeraldModel, BazarRealmModel, new_herald_id
 from harmos.services.bazar_realm import realm_service
-from harmos.services.bazar_auth import auth_service
+from harmos.services.bazar_auth import herald_service as auth_service
 
 
 @pytest_asyncio.fixture()
