@@ -149,3 +149,36 @@ test("frontend commits are scoped so foreign staged work cannot be swept in", ()
   assert.ok(t.includes("--only"), "helper must commit with --only");
   assert.ok(t.includes("harmos-frontend-v2"), "helper must restrict to frontend paths");
 });
+
+test("every lazy route import resolves to a real file", () => {
+  const app = read(join(SRC, "App.svelte"));
+  const loaders = [...app.matchAll(/(\w+):\s*\(\)\s*=>\s*import\("([^"]+)"\)/g)];
+  assert.ok(loaders.length > 10, "route loader map not found");
+  for (const [, key, spec] of loaders) {
+    const abs = join(SRC, spec.replace(/^\.\//, ""));
+    assert.ok(existsSync(abs), `route "${key}" imports missing file ${spec}`);
+  }
+});
+
+test("every path case targets a declared route key", () => {
+  const app = read(join(SRC, "App.svelte"));
+  const keys = new Set([...app.matchAll(/(\w+):\s*\(\)\s*=>\s*import\(/g)].map((m) => m[1]));
+  const cases = [...app.matchAll(/case\s+"\/[^"]*":\s*return\s+"(\w+)";/g)].map((m) => m[1]);
+  assert.ok(cases.length > 10, "path switch not found");
+  for (const target of cases) assert.ok(keys.has(target), `path returns "${target}" with no loader entry`);
+});
+
+test("dispute prefix defaults to a mounted router", () => {
+  const api = read(join(SRC, "lib", "api.ts"));
+  const m = api.match(/DISPUTE_API_PREFIX[\s\S]{0,160}?\?\?\s*"(\/v\d)"/);
+  assert.ok(m, "DISPUTE_API_PREFIX default not found");
+  assert.ok(["/v1", "/v2"].includes(m[1]), `prefix ${m[1]} is not a mounted router`);
+  for (const env of [".env", ".env.local", ".env.production"]) {
+    const p = join(ROOT, env);
+    if (!existsSync(p)) continue;
+    const line = read(p).split("\n").find((l) => l.trim().startsWith("VITE_DISPUTE_API_PREFIX="));
+    if (!line) continue;
+    const val = line.split("=")[1].trim().replace(/["']/g, "");
+    assert.ok(["/v1", "/v2"].includes(val), `${env} sets unmounted prefix ${val}`);
+  }
+});
