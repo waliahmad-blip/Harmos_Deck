@@ -16,7 +16,9 @@ function walk(d, out = []) {
 // A surface is in scope if it renders receipt / proof / verification payloads.
 const CONSUMES = /receipt|merkle|proof|verify|anchor|digest|signature/i;
 const HANDLES = /digest_algorithm|algorithmAcceptable|algorithmForeign|algorithmRefusalDetail|SIGNATURE_WIDTH_REFUSAL|ALGORITHM_UNDECLARED/;
-const VERDICT_WORDS = /\bVERIFIED\b|\bVALID\b|\bSEALED\b|\bANCHORED\b|\bPASS\b|verified\s*===|signatureOk/;
+// A real verdict line binds a verification RESULT and shows a positive badge.
+const RESULT_BIND = /verified|signatureOk|hash_format_valid|content_digest|anchor_state|\.compliant|\.valid\b|pathChecked|receiptDigest/;
+const POSITIVE = /\bVERIFIED\b|\bVALID\b|\bPASS\b|\bSEALED\b|\bANCHORED\b|✓/;
 
 const rows = [];
 for (const f of walk(SRC)) {
@@ -26,8 +28,14 @@ for (const f of walk(SRC)) {
   const consumes = CONSUMES.test(t) && /(gateway|api)\.\w+\.\w*(receipt|proof|verify|anchor)\w*\s*\(|loadProof|verifyMerklePath|ReceiptProof/i.test(t);
   if (!consumes) continue;
   const handles = HANDLES.test(t);
-  const asserts = VERDICT_WORDS.test(t);
-  rows.push({ rel, handles, asserts });
+  const verdictLines = [];
+  t.split("\n").forEach((ln, i) => {
+    const tr = ln.trim();
+    if (tr.startsWith("//") || tr.startsWith("*")) return;
+    if (RESULT_BIND.test(ln) && POSITIVE.test(ln)) verdictLines.push(`${rel}:${i + 1}  ${tr.slice(0, 150)}`);
+  });
+  const asserts = verdictLines.length > 0;
+  rows.push({ rel, handles, asserts, verdictLines });
 }
 rows.sort((a, b) => (a.handles - b.handles) || a.rel.localeCompare(b.rel));
 
@@ -41,5 +49,5 @@ const risky = gaps.filter((r) => r.asserts);
 console.log(`\n${rows.length} receipt surfaces · ${gaps.length} without digest handling · ${risky.length} of those also render a verdict`);
 if (risky.length) {
   console.log("--- renders a verdict without checking the declared digest ---");
-  risky.forEach((r) => console.log("  " + r.rel));
+  risky.forEach((r) => { console.log("  " + r.rel); r.verdictLines.forEach((l) => console.log("      " + l)); });
 }
