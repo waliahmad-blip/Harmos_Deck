@@ -1298,3 +1298,72 @@ Plus oracle: 2 (news item + correction) = 50 total.
 - Root ceremony (founder + 5 custodians + witness, end of project)
 - Frontend Merkle tree wiring (frontend AI, receipt_id opt-in ready)
 - Frontend bootscreen wiring (frontend AI)
+
+## 67. LATEST STATE — 2026-11-29
+
+### Live bugs fixed
+
+- `/v1/stamp/fx/quotes/{pair}` 500 → 200. Root cause: `oracle.rates` → `oracle.BASE_RATES`. Also accepts inverted pairs (EURUSD → EUR/USD → USD/EUR). Returns `signature_status: "signed"|"unsigned"` honestly.
+- `/v1/trees?include_receipt_ids=true` — opt-in receipt_id per leaf. Default off (privacy doctrine). Frontend click-through ready.
+
+### Oracle news plane (complete)
+
+5 endpoints, all public, all tested:
+- GET /v1/oracle/news (list, ETag, feed_mode, cursor)
+- GET /v1/oracle/news/{item_id} (detail + corrections[])
+- GET /v1/oracle/news/{item_id}/proof (RFC 6962)
+- POST /v1/oracle/news/{item_id}/correct (append-only)
+- GET /v1/oracle/news/health (feed_mode, upstream, count)
+
+RSS connector: HARMOS_NEWS_RSS_URL env var. RSS 2.0 + Atom. feed_mode="live" when fetched, "seed" when unset/failed.
+
+### Frontend fixes
+
+- /v1/billing/currencies/quotes: feed_mode="seed" + reason + as_of
+- /v1/conclave/receipts/{id}/merkle-proof: alias added
+- /v2 removed (fbc1a49): all routes /v1 only
+
+### Rust bridge
+
+7 functions ported (canonical_hash, merkle_leaf/node/root, domain_leaf_hash, domain_canonical_hash, canonical_hash_hex). 2 wired into production (canonical.py, merkle.py).
+
+PQCSigner port in progress: ML-DSA-87 via oqs crate. libclang + liboqs installed. pyo3 0.22 #[new] signature being fixed.
+
+### Property tests
+
+15 Hypothesis-based tests for seal layer invariants:
+- Canonical bytes deterministic + key-order independent
+- Payload digest SHA-512 + tamper-evident
+- Leaf hash domain-separated
+- MerkleTree order-sensitive (RFC 6962)
+- epoch_root order-insensitive (D149 sorted set)
+- MerkleTree odd-node promoted, never duplicated
+- 4 signing contexts distinct
+
+### Test coverage
+
+- test_oracle_news.py: 11 tests (main)
+- test_oracle_news_edge_cases.py: 12 tests (edge cases)
+- test_seal_properties.py: 15 tests (invariants)
+- test_rust_bridge_differential.py: 10 tests (Rust vs Python)
+- test_s8ask_seal.py: 8 tests
+- test_s8c3d_bazar_gaps_seal.py: 5 tests
+- test_s8c3a_herald_seal.py: 3 tests
+- test_s8c2_deals_seal.py: 7 tests
+
+### Sealed models — 50 across 7 planes
+
+custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
+
+### Routes — 758 /v1, 0 /v2
+
+### What's left
+
+- Rust PQCSigner (running)
+- Property tests (running)
+- KUN-PQ constraint system (post-launch, founder-gated)
+- Root ceremony (founder + 5 custodians + witness)
+- Frontend Merkle tree wiring (frontend AI)
+- Frontend bootscreen wiring (frontend AI)
+- Frontend identity login ceremony (frontend AI)
+- Frontend /v2 removal verification (frontend AI)
