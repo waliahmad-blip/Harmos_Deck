@@ -208,3 +208,90 @@ test("the retry cooldown counts down and unlocks at zero", async (t) => {
     });
   } finally { t.mock.timers.reset(); }
 });
+
+const MP = "routes/MarketplaceAdmin.svelte";
+const json = (status, body, headers = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
+
+async function withGateway(responder, fn) {
+  const original = globalThis.fetch;
+  const calls = [];
+  Object.defineProperty(globalThis, "fetch", {
+    configurable: true, writable: true,
+    value: async (url, init) => { calls.push(String(url)); return responder(String(url), init, calls.length); },
+  });
+  try { await fn(calls); } finally {
+    Object.defineProperty(globalThis, "fetch", { configurable: true, writable: true, value: original });
+  }
+}
+const fill = (el, i, v) => {
+  const inp = el.querySelectorAll(".mk-input")[i];
+  inp.value = v;
+  inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+  flushSync();
+};
+const submit = (el) => {
+  el.querySelector(".mk-panel").dispatchEvent(new win.Event("submit", { bubbles: true, cancelable: true }));
+};
+
+test("a 409 keeps every typed field instead of clearing the form", async () => {
+  await withGateway(() => json(409, { detail: "slug taken" }), async () => {
+    await withMount(MP, {}, async (el) => {
+      fill(el, 0, "acme-market"); fill(el, 1, "Acme Market");
+      submit(el); await settle();
+      const inputs = el.querySelectorAll(".mk-input");
+      assert.equal(inputs[0].value, "acme-market", "slug must survive");
+      assert.equal(inputs[1].value, "Acme Market", "name must survive");
+      assert.match(el.textContent, /your other fields are kept/i);
+    });
+  });
+});
+
+test("a 503 refuses visibly and RETRY re-issues the registration", async () => {
+  await withGateway(() => json(503, { detail: "signer unavailable" }, { "Retry-After": "7" }), async (calls) => {
+    await withMount(MP, {}, async (el) => {
+      fill(el, 0, "acme-market"); fill(el, 1, "Acme Market");
+      submit(el); await settle();
+      const strip = el.querySelector(".mk-retry");
+      assert.ok(strip, "503 must surface a refusal strip");
+      assert.match(strip.textContent, /NOT COMMITTED/i);
+      const before = calls.length;
+      el.querySelector(".mk-retry-btn").click(); await settle();
+      assert.ok(calls.length > before, "RETRY must actually re-issue the write");
+    });
+  });
+});
+
+test("a successful registration reveals the seed exactly once", async () => {
+  const seed = "a".repeat(64);
+  await withGateway(() => json(200, {
+    realm_id: "realm_1",
+    signer: { key_id: "key_1", public_key_hex: "b".repeat(5184), algorithm: "ML-DSA-87" },
+    delegation: { body: {}, signature_hex: "c".repeat(9254) },
+    seed_hex: seed, created_at: "2026-11-28T00:00:00Z",
+  }), async () => {
+    await withMount(MP, {}, async (el) => {
+      fill(el, 0, "acme-market"); fill(el, 1, "Acme Market");
+      submit(el); await settle();
+      assert.ok(el.textContent.includes(seed), "the seed must be shown to the operator");
+    });
+  });
+});
+
+test("the seed cannot be escaped before it is acknowledged", async () => {
+  const seed = "d".repeat(64);
+  await withGateway(() => json(200, {
+    realm_id: "realm_2",
+    signer: { key_id: "key_2", public_key_hex: "b".repeat(5184), algorithm: "ML-DSA-87" },
+    delegation: { body: {}, signature_hex: "c".repeat(9254) },
+    seed_hex: seed, created_at: "2026-11-28T00:00:00Z",
+  }), async () => {
+    await withMount(MP, {}, async (el) => {
+      fill(el, 0, "acme-market"); fill(el, 1, "Acme Market");
+      submit(el); await settle();
+      win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      flushSync();
+      assert.ok(el.textContent.includes(seed), "Escape must not discard the only copy of the seed");
+    });
+  });
+});

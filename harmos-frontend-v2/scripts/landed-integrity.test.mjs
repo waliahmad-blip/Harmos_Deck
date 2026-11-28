@@ -211,3 +211,14 @@ test("a positive glyph is never unconditional beside a conditional result class"
     assert.ok(!bad, `${relative(ROOT, f)} renders ✓ regardless of the result: ${bad}`);
   }
 });
+
+test("every API prefix the client uses is proxied to the gateway", () => {
+  const cfg = read(join(ROOT, "vite.config.ts"));
+  const proxied = new Set([...cfg.matchAll(/^\s*"(\/[^"]*)":\s*\{\s*target:/gm)].map((m) => m[1]));
+  assert.ok(proxied.has("/v1"), "/v1 must be proxied");
+  assert.ok(proxied.has("/healthz"), "/healthz must be proxied");
+  const api = read(join(SRC, "lib", "api.ts"));
+  const m = api.match(/DISPUTE_API_PREFIX[\s\S]{0,160}?\?\?\s*"(\/v\d)"/);
+  assert.ok(m, "dispute prefix default not found");
+  assert.ok(proxied.has(m[1]), `client uses ${m[1]} but vite does not proxy it`);
+});

@@ -12,6 +12,9 @@ const tls = existsSync(join(tlsDir, "harmos-frontend.key"))
 
 const gateway = {
   "/v1": { target: "http://127.0.0.1:8002", changeOrigin: true, ws: true },
+  // The dispute client defaults to /v2 (VITE_DISPUTE_API_PREFIX). Without this
+  // entry those calls hit vite and 404 as if the endpoint did not exist.
+  "/v2": { target: "http://127.0.0.1:8002", changeOrigin: true, ws: true },
   "/healthz": { target: "http://127.0.0.1:8002", changeOrigin: true },
   "/api": { target: "http://127.0.0.1:8002", changeOrigin: true },
 };
