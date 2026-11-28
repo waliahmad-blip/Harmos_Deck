@@ -246,3 +246,13 @@ test("live surfaces poll and stop when hidden", () => {
     assert.ok(/visibilitychange/.test(t), `${rel} must re-read when the tab returns`);
   }
 });
+
+test("the Merkle tutorial is complete and self-contained", () => {
+  const t = read(join(SRC, "components", "MerkleTutorial.svelte"));
+  assert.equal((t.match(/\{ tag: "/g) || []).length, 7, "seven steps");
+  assert.ok(!/<img|url\(\s*http/i.test(t), "no external assets");
+  assert.ok(/prefers-reduced-motion/.test(t), "must honour reduced motion");
+  assert.ok(/role="dialog"/.test(t) && /aria-modal="true"/.test(t), "must be a labelled modal");
+  assert.ok(/localStorage/.test(t), "must remember the dismissal");
+  assert.ok(/Bitcoin-anchored/.test(t), "anchors are Bitcoin-anchored, never sealed");
+});

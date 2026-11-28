@@ -25,7 +25,7 @@ for (const k of ["document","navigator","location","history","Node","Element","H
 // above (HTMLMediaElement among them). Sweep the whole interface surface rather
 // than hand-listing and rediscovering each missing one as a failure.
 for (const k of Object.getOwnPropertyNames(win)) {
-  if (!/^(HTML|SVG|DOM|CSS|XML|Audio|Image|Media|Text|Node|Element|Event|Custom|Mutation|Range|Selection|Blob|File|Form|History|Location|Navigator|Screen|Storage|Performance|URL)/.test(k)) continue;
+  if (!/^(HTML|SVG|DOM|CSS|XML|Audio|Image|Media|Text|Node|Element|Event|Custom|Mutation|Range|Selection|Blob|File|Form|History|Location|Navigator|Screen|Storage|Performance|URL|localStorage|sessionStorage|matchMedia|getComputedStyle)/.test(k)) continue;
   const v = win[k];
   if (v === undefined || v === null) continue;
   try { Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true }); } catch {}
@@ -375,5 +375,73 @@ test("ThemeToggle cycles three choices and returns to the first", async () => {
     for (let i = 0; i < 3; i++) { btn.click(); flushSync(); seen.push(themeSnap()); }
     assert.equal(new Set(seen.slice(0, 3)).size, 3, "System, Light and Dark must be distinct");
     assert.equal(seen[3], start, "three presses must return to the original choice");
+  });
+});
+
+const MT = "components/MerkleTutorial.svelte";
+const TKEY = "harmos.merkleTutorial.v1";
+const seen = (v) => { try { v ? localStorage.setItem(TKEY, "seen") : localStorage.removeItem(TKEY); } catch {} };
+
+test("the tutorial opens on first visit at step one", async () => {
+  seen(false);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    assert.ok(el.querySelector(".mt-panel"), "first visit must show the tutorial");
+    assert.match(el.querySelector(".mt-count").textContent, /01 \/ 07/);
+  });
+});
+
+test("NEXT advances and the last step offers DONE", async () => {
+  seen(false);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    el.querySelector(".mt-next").click(); flushSync();
+    assert.match(el.querySelector(".mt-count").textContent, /02 \/ 07/);
+    el.querySelectorAll(".mt-dot")[6].click(); flushSync();
+    assert.match(el.querySelector(".mt-count").textContent, /07 \/ 07/);
+    assert.match(el.querySelector(".mt-next").textContent, /DONE/);
+    el.querySelector(".mt-next").click(); flushSync();
+    assert.ok(!el.querySelector(".mt-panel"), "DONE must close the tutorial");
+  });
+});
+
+test("SKIP closes it and remembers the dismissal", async () => {
+  seen(false);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    el.querySelector(".mt-skip").click(); flushSync();
+    assert.ok(!el.querySelector(".mt-panel"));
+    assert.equal(localStorage.getItem(TKEY), "seen");
+  });
+});
+
+test("Escape closes the tutorial", async () => {
+  seen(false);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    flushSync();
+    assert.ok(!el.querySelector(".mt-panel"));
+  });
+});
+
+test("once seen it stays closed, and the ? trigger re-opens it", async () => {
+  seen(true);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    assert.ok(!el.querySelector(".mt-panel"), "must not auto-open once seen");
+    el.querySelector(".mt-help").click(); flushSync();
+    assert.ok(el.querySelector(".mt-panel"), "the ? trigger must re-open it");
+    assert.match(el.querySelector(".mt-count").textContent, /01 \/ 07/, "re-opening starts at step one");
+  });
+});
+
+test("progress dots jump directly to a step", async () => {
+  seen(false);
+  await withMount(MT, {}, async (el) => {
+    await settle();
+    el.querySelectorAll(".mt-dot")[4].click(); flushSync();
+    assert.match(el.querySelector(".mt-count").textContent, /05 \/ 07/);
+    assert.match(el.querySelector(".mt-title").textContent, /checkpoint log/i);
   });
 });

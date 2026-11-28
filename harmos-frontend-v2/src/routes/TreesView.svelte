@@ -5,6 +5,7 @@
   // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
   // server's `verified` flag is shown only beside the browser's own result.
   import { onDestroy, onMount } from "svelte";
+  import MerkleTutorial from "../components/MerkleTutorial.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { badge, type Prov } from "../lib/provenance";
   import { loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
@@ -321,3 +322,5 @@
   }
   @media (prefers-reduced-motion: reduce) { .trs-halo { animation: none; } }
 </style>
+
+<MerkleTutorial />
