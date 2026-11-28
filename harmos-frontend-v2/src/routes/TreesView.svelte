@@ -65,6 +65,21 @@
     }
   }
 
+  // The verdict is the browser's own recomputation, never the server's flag.
+  // A non-live proof is "could not check" — never TAMPERED, which is a claim
+  // about the data rather than about our ability to reach it.
+  const verdict = $derived.by(() => {
+    if (!proof) return null;
+    if (proof.source !== "live") {
+      return { kind: "unk", label: "COULD NOT CHECK", detail: proof.reason ?? "The proof service did not answer." };
+    }
+    if (!walks) return null;
+    if (walks.day.ok && walks.checkpoint.ok) {
+      return { kind: "ok", label: "VERIFIED", detail: "Recomputed here from the leaf to the day root, then to the checkpoint root." };
+    }
+    return { kind: "bad", label: "TAMPERED", detail: walks.day.reason ?? walks.checkpoint.reason ?? "The recomputed root does not match." };
+  });
+
   const t = $derived(trees?.value ?? null);
   const active = $derived.by(() => {
     if (!t) return null;
@@ -230,6 +245,17 @@
     </div>
 
     {#if proof}
+      {#if verdict}
+        <div class="tr-verdict mono" class:ok={verdict.kind === "ok"} class:bad={verdict.kind === "bad"}
+             class:unk={verdict.kind === "unk"} role="status" aria-live="polite">
+          <span class="tv-glyph" aria-hidden="true">{verdict.kind === "ok" ? "✓" : verdict.kind === "bad" ? "✕" : "?"}</span>
+          <span class="tv-body">
+            <b class="tv-label">{verdict.label}</b>
+            <span class="tv-detail">{verdict.detail}</span>
+          </span>
+          {#if proof.value?.anchor}<span class="tv-anchor">{anchorLabel(proof.value.anchor)}</span>{/if}
+        </div>
+      {/if}
       <section class="tr-proof" aria-labelledby="tr-proof-h">
         <h2 id="tr-proof-h" class="mono">PROOF WALK <span class="tr-badge mono" data-source={proof.source}>{badge(proof)}</span></h2>
         {#if proof.value && walks}
@@ -279,6 +305,41 @@
   .tr-facts dd { margin: 0; overflow-wrap: anywhere; }
   code { font-size: 11px; overflow-wrap: anywhere; }
   .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+  .tr-verdict { position: relative; display: flex; align-items: flex-start; gap: 11px;
+    padding: 11px 13px 11px 15px; margin: 12px 0; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line); background: color-mix(in oklch, var(--ink) 4%, transparent);
+    animation: tv-in .28s cubic-bezier(.2,.8,.2,1) both; }
+  .tr-verdict::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+  .tr-verdict.ok { border-color: color-mix(in oklch, var(--ok, #3ddc97) 55%, transparent);
+    background: color-mix(in oklch, var(--ok, #3ddc97) 9%, transparent); }
+  .tr-verdict.ok::before { background: var(--ok, #3ddc97); }
+  .tr-verdict.bad { border-color: color-mix(in oklch, var(--bad, #ff5d6c) 60%, transparent);
+    background: color-mix(in oklch, var(--bad, #ff5d6c) 10%, transparent); }
+  .tr-verdict.bad::before { background: var(--bad, #ff5d6c); }
+  .tr-verdict.unk { border-color: color-mix(in oklch, var(--amber) 55%, transparent);
+    background: color-mix(in oklch, var(--amber) 9%, transparent); }
+  .tr-verdict.unk::before { background: var(--amber); }
+  .tv-glyph { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 12px; font-weight: 700; color: var(--ink); background: color-mix(in oklch, var(--ink) 10%, transparent);
+    animation: tv-pop .34s .06s cubic-bezier(.2,1.4,.4,1) both; }
+  .tr-verdict.ok .tv-glyph { color: var(--ok, #3ddc97); box-shadow: 0 0 0 3px color-mix(in oklch, var(--ok, #3ddc97) 18%, transparent); }
+  .tr-verdict.bad .tv-glyph { color: var(--bad, #ff5d6c); box-shadow: 0 0 0 3px color-mix(in oklch, var(--bad, #ff5d6c) 18%, transparent); }
+  .tr-verdict.unk .tv-glyph { color: var(--amber); box-shadow: 0 0 0 3px color-mix(in oklch, var(--amber) 18%, transparent); }
+  .tv-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tv-label { font-size: 11px; font-weight: 700; letter-spacing: .18em; color: var(--ink); }
+  .tv-detail { font-size: 10.5px; line-height: 1.5; color: var(--ink-dim); letter-spacing: .02em; }
+  .tv-anchor { margin-left: auto; flex: none; align-self: center; font-size: 9px; letter-spacing: .12em;
+    padding: 3px 8px; border-radius: 999px; color: var(--ink-dim);
+    border: 1px dashed var(--line); white-space: nowrap; }
+  @keyframes tv-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @keyframes tv-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+  @media (max-width: 620px) {
+    .tr-verdict { flex-wrap: wrap; gap: 9px; padding: 10px 11px 10px 13px; }
+    .tv-anchor { margin-left: 33px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tr-verdict, .tv-glyph { animation: none; }
+  }
   .tr-svg { width: 100%; height: 220px; display: block; margin: 8px 0 16px; }
   .tr-svg line { stroke: var(--line); stroke-width: 0.3; vector-effect: non-scaling-stroke; }
   .tr-svg line.on { stroke: var(--proof); stroke-width: 2; animation: tr-path-glow var(--d-6) var(--ease-out) both; }

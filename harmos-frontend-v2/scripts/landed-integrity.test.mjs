@@ -289,3 +289,21 @@ test("only routes the API actually serves are called", () => {
   assert.ok(!/\/v1\/conclave\/receipts/.test(t),
     "OpenAPI publishes /v1/receipts/{id}/merkle-proof; the conclave-prefixed path is not served");
 });
+
+test("v2 is gone: no proxy entry and no hardcoded client path", () => {
+  const cfg = read(join(ROOT, "vite.config.ts"));
+  assert.ok(!cfg.includes('"/v2"'), "backend deleted v2_router (fbc1a49); the proxy must not keep it alive");
+  for (const f of walk(SRC)) {
+    if (!/\.(svelte|ts)$/.test(f) || /api-contract/.test(f)) continue;
+    const src = read(f);
+    assert.ok(!src.includes('"/v2/') && !src.includes("`/v2/"), `${f} still hardcodes a /v2 path`);
+  }
+});
+
+test("the proof verdict is the browser's own, and unreachable is not tampered", () => {
+  const t = read(join(SRC, "routes", "TreesView.svelte"));
+  assert.ok(/label: "VERIFIED"/.test(t) && /label: "TAMPERED"/.test(t), "the verdict must be stated plainly");
+  assert.ok(/label: "COULD NOT CHECK"/.test(t), "an unreachable proof is not evidence of tampering");
+  assert.ok(/proof\.source !== "live"/.test(t), "a non-live proof must never yield a verdict");
+  assert.ok(/walks\.day\.ok && walks\.checkpoint\.ok/.test(t), "VERIFIED requires both local walks");
+});
