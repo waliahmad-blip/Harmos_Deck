@@ -87,10 +87,13 @@ def _derive_public_key(seed: bytes) -> dict:
     2. SLH_DSA_PURE_SHAKE_256S (liboqs naming)
     3. SLH_DSA_PURE_SHA2_256S (SHA-256 fallback — only if SHAKE unavailable)
     """
+    # Most advanced first: SHAKE-256 for both main hash and prehash
     candidates = [
-        "SLH-DSA-SHAKE-256s",
-        "SLH_DSA_PURE_SHAKE_256S",
-        "SLH_DSA_PURE_SHA2_256S",
+        "SLH_DSA_SHAKE_256_PREHASH_SHAKE_256S",  # SHAKE-256 everywhere (most advanced)
+        "SLH_DSA_SHAKE_256_PREHASH_SHA2_256S",   # SHAKE-256 main, SHA2-256 prehash
+        "SLH-DSA-SHAKE-256s",                     # FIPS 205 canonical name
+        "SLH_DSA_PURE_SHAKE_256S",                # pure SHAKE-256
+        "SLH_DSA_PURE_SHA2_256S",                 # SHA2-256 fallback (last resort)
     ]
     try:
         enabled = oqs.get_enabled_sig_mechanisms()
@@ -133,20 +136,17 @@ def _derive_public_key(seed: bytes) -> dict:
 
 
 def _split_seed(seed: bytes) -> list:
-    """3-of-5 Shamir split. Returns list of share dicts."""
+    """3-of-5 Shamir split. Returns list of share dicts.
+
+    shamirs 4.0: share object has .index (x) and .value (y).
+    """
     seed_int = int.from_bytes(seed, "big")
     shares = shamirs.shares(seed_int, quantity=SHARES_TOTAL,
                             modulus=2**768, threshold=SHARES_THRESHOLD)
-    result = []
-    for i, s in enumerate(shares):
-        # shamirs 4.0: share is a tuple-like (x, y)
-        try:
-            x, y = s
-        except (TypeError, ValueError):
-            x = getattr(s, "x", None) or getattr(s, "index", None)
-            y = getattr(s, "y", None) or getattr(s, "value", None)
-        result.append({"index": i + 1, "x": int(x), "y": int(y)})
-    return result
+    return [
+        {"index": int(s.index), "x": int(s.index), "y": int(s.value)}
+        for s in shares
+    ]
 
 
 def _reconstruct_seed(shares: list) -> bytes:
