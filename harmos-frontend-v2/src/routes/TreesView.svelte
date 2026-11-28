@@ -8,7 +8,7 @@
   import MerkleTutorial from "../components/MerkleTutorial.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { badge, type Prov } from "../lib/provenance";
-  import { loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
+  import { anchorLabel, loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
            type TreesPayload } from "../lib/trees";
 
   type Tab = "day" | "checkpoint" | "registry";
@@ -47,7 +47,7 @@
       };
       tab = "day";
       announce = walks.day.ok && walks.checkpoint.ok
-        ? `Verified in this browser: leaf to day root of ${p.day.size} leaves, then to the checkpoint root of ${p.checkpoint.size} days. ${p.anchor ? `Anchor ${p.anchor.status}.` : "Not anchored."}`
+        ? `Verified in this browser: leaf to day root of ${p.day.size} leaves, then to the checkpoint root of ${p.checkpoint.size} days. ${anchorLabel(p.anchor)}`
         : `Verification failed: ${walks.day.reason ?? walks.checkpoint.reason}.`;
     } else {
       announce = `No proof: ${proof.reason}`;

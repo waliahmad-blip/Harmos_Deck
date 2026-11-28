@@ -63,4 +63,34 @@ export async function loadProof(receiptId: string): Promise<Prov<ReceiptProof>> 
   }
 }
 
+export interface ConsistencyPayload {
+  from_size: number; to_size: number; path: string[]; from_root: string; to_root: string;
+}
+
+/**
+ * Consistency between two checkpoint sizes. A consistency proof can never be
+ * substituted with sample data: fabricating one would assert that history was
+ * append-only when nothing was checked. Failure is unavailable, never a sample.
+ */
+export async function loadConsistency(from: number, to: number): Promise<Prov<ConsistencyPayload>> {
+  try {
+    const v = await api.request<ConsistencyPayload>(`/v1/trees/consistency?from=${from}&to=${to}`);
+    return live(v);
+  } catch (err) {
+    const why = err instanceof Error ? err.message : String(err);
+    return unavailable<ConsistencyPayload>(`Consistency proof unavailable (${why}).`);
+  }
+}
+
+/**
+ * Anchors are OpenTimestamps evidence against Bitcoin, not a Harmos seal
+ * (backend 63b8f5a). Confirmation is claimed only when a block height exists;
+ * a submitted anchor with no height is pending, never confirmed.
+ */
+export function anchorLabel(a: Anchor | null): string {
+  if (!a) return "Not anchored.";
+  if (typeof a.block_height === "number") return `Bitcoin-anchored at block ${a.block_height}.`;
+  return "Anchor submitted; awaiting Bitcoin confirmation.";
+}
+
 export { leafHash, walkPath, shape, type ShapeNode } from "./rfc6962";

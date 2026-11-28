@@ -256,3 +256,22 @@ test("the Merkle tutorial is complete and self-contained", () => {
   assert.ok(/localStorage/.test(t), "must remember the dismissal");
   assert.ok(/Bitcoin-anchored/.test(t), "anchors are Bitcoin-anchored, never sealed");
 });
+
+test("anchors are labelled as Bitcoin evidence, never a seal", () => {
+  const t = read(join(SRC, "lib", "trees.ts"));
+  const m = t.match(/export function anchorLabel[\s\S]{0,400}?\n}/);
+  assert.ok(m, "anchorLabel must exist");
+  assert.ok(/Bitcoin-anchored/.test(m[0]), "must name Bitcoin");
+  assert.ok(!/sealed/i.test(m[0]), "an anchor is never a seal");
+  assert.ok(/block_height/.test(m[0]), "confirmation requires a block height");
+  const v = read(join(SRC, "routes", "TreesView.svelte"));
+  assert.ok(/anchorLabel\(p\.anchor\)/.test(v), "TreesView must use the contract label");
+});
+
+test("a consistency proof is never substituted with sample data", () => {
+  const t = read(join(SRC, "lib", "trees.ts"));
+  const m = t.match(/export async function loadConsistency[\s\S]{0,700}?\n}/);
+  assert.ok(m, "loadConsistency must exist");
+  assert.ok(!/SAMPLE/.test(m[0]), "a consistency proof cannot be fabricated");
+  assert.ok(/unavailable/.test(m[0]), "failure must be unavailable");
+});
