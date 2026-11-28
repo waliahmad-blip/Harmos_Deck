@@ -126,6 +126,7 @@ from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric import mldsa
 from harmos.lib.key_class import DEV, PROD, declared_key_class, require_key_class
+from harmos.lib.rust_bridge import domain_leaf_hash as _rust_domain_leaf, domain_canonical_hash as _rust_domain_canonical
 
 
 # ==============================================================================
@@ -865,7 +866,7 @@ def canonical_json_bytes(value: Any) -> bytes:
 
 def canonical_json_digest(value: Any) -> bytes:
     """Domain-tagged SHA-512 over the canonical JSON encoding."""
-    return hashlib.sha512(DOMAIN_CANONICAL_JSON + canonical_json_bytes(value)).digest()
+    return bytes.fromhex(_rust_domain_canonical(DOMAIN_CANONICAL_JSON, canonical_json_bytes(value)))
 
 
 # ==============================================================================
@@ -954,7 +955,7 @@ def normalise_leaf(value: str | bytes | bytearray | memoryview) -> bytes:
 
 
 def leaf_hash(leaf: bytes) -> bytes:
-    return hashlib.sha512(DOMAIN_LEAF + leaf).digest()
+    return bytes.fromhex(_rust_domain_leaf(DOMAIN_LEAF, leaf))
 
 
 def node_hash(left: bytes, right: bytes) -> bytes:

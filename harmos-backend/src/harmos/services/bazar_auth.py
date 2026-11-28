@@ -68,6 +68,13 @@ from harmos.models.bazar import (
 )
 
 
+def _arm(db, obj) -> None:
+    """Register a target for the guard without flushing."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+
+
+
 def _normalize_herald_id(herald_id: str) -> str:
     """Herald IDs are case-insensitive. Normalize to lowercase for lookup."""
     return (herald_id or "").strip().lower()
@@ -811,12 +818,21 @@ class HeraldService:
                 .where(BazarSessionModel.herald_id == herald_id,
                        BazarSessionModel.revoked_at.is_(None))
                 .values(revoked_at=utc_now(), revoke_reason="leave_and_burn"))
-            await s.execute(
-                update(BazarRealmMemberModel)
-                .where(BazarRealmMemberModel.herald_id == herald_id,
-                       BazarRealmMemberModel.is_active.is_(True))
-                .values(is_active=False, removed_at=utc_now(),
-                        removed_reason="leave_and_burn"))
+            # Per-row seal: BazarRealmMemberModel is sealed (S8c-3d).
+            # Bulk UPDATE produces no leaf — guard fires. Fetch, mutate, seal.
+            members = (await s.execute(
+                select(BazarRealmMemberModel).where(
+                    BazarRealmMemberModel.herald_id == herald_id,
+                    BazarRealmMemberModel.is_active.is_(True))
+            )).scalars().all()
+            for member in members:
+                _arm(s, member)
+                member.is_active = False
+                member.removed_at = utc_now()
+                member.removed_reason = "leave_and_burn"
+                await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_REMOVED",
+                                  removed_reason="leave_and_burn",
+                                  removed_by=herald_id)
             prefs = await s.get(BazarNotificationPrefModel, herald_id)
             if prefs is not None:
                 await s.delete(prefs)
