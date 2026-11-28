@@ -1677,6 +1677,7 @@ class BazarModerationFlagModel(Base, SealedEntityMixin):
             "summary": self.summary,
             "evidence": list(self.evidence or []),
             "raise_count": self.raise_count,
+            "dedupe_key": self.dedupe_key,
             "resolution_action": self.resolution_action,
             "resolution_reason": self.resolution_reason,
             "resolved_by": self.resolved_by,

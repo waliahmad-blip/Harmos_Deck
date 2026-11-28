@@ -68,6 +68,12 @@ from harmos.models.bazar import (
 )
 
 
+def _normalize_herald_id(herald_id: str) -> str:
+    """Herald IDs are case-insensitive. Normalize to lowercase for lookup."""
+    return (herald_id or "").strip().lower()
+
+
+
 
 _SEAL_ACTOR = ActorContext(
     actor_type="system",
@@ -497,13 +503,11 @@ class OtpService:
                     "no live code for this number — request a new one")
             if row.is_expired:
                 row.consumed_at = utc_now()  # dead codes can never be tried
-                if owned:
-                    await s.flush()
+                await s.flush()
                 raise OtpExpiredError("the code expired — request a new one")
             if row.is_exhausted:
                 row.consumed_at = utc_now()
-                if owned:
-                    await s.flush()
+                await s.flush()
                 raise OtpExhaustedError(
                     "too many wrong attempts — request a new code")
 
@@ -689,7 +693,10 @@ class HeraldService:
         """Profile edits — cosmetic fields only. Verdict, tier, and counts
         are NOT settable here by design; they move only via sealed events."""
         async with _OwnedSession(db) as (s, owned):
-            herald = await s.get(BazarHeraldModel, herald_id)
+            herald = (await s.execute(
+                select(BazarHeraldModel).where(
+                    func.lower(BazarHeraldModel.herald_id) == _normalize_herald_id(herald_id))
+            )).scalars().first()
             if herald is None:
                 raise BazarAuthError("herald not found",
                                      herald_id=herald_id)
@@ -722,7 +729,10 @@ class HeraldService:
     async def touch_active(self, herald_id: str,
                            db: Optional[AsyncSession] = None) -> None:
         async with _OwnedSession(db) as (s, owned):
-            herald = await s.get(BazarHeraldModel, herald_id)
+            herald = (await s.execute(
+                select(BazarHeraldModel).where(
+                    func.lower(BazarHeraldModel.herald_id) == _normalize_herald_id(herald_id))
+            )).scalars().first()
             if herald is not None:
                 herald.last_active_at = utc_now()
                 if owned:
@@ -745,7 +755,10 @@ class HeraldService:
         everything the system holds about this human, unmasked (it is
         THEIR data)."""
         async with _OwnedSession(db) as (s, _):
-            herald = await s.get(BazarHeraldModel, herald_id)
+            herald = (await s.execute(
+                select(BazarHeraldModel).where(
+                    func.lower(BazarHeraldModel.herald_id) == _normalize_herald_id(herald_id))
+            )).scalars().first()
             if herald is None:
                 raise BazarAuthError("herald not found")
             sessions = (await s.execute(
@@ -776,7 +789,10 @@ class HeraldService:
         resolve to *something* honest."""
         async with _OwnedSession(db) as (s, owned):
             export = await self.export_herald_data(herald_id, db=s)
-            herald = await s.get(BazarHeraldModel, herald_id)
+            herald = (await s.execute(
+                select(BazarHeraldModel).where(
+                    func.lower(BazarHeraldModel.herald_id) == _normalize_herald_id(herald_id))
+            )).scalars().first()
             if herald is None:
                 raise BazarAuthError("herald not found")
 

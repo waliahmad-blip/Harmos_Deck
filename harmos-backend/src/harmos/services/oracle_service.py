@@ -1023,7 +1023,11 @@ class AdversarialDriftScanner:
         matches = []
         score = 0.0
         for pat in patterns:
-            found = re.findall(pat, text, flags=re.IGNORECASE)
+            try:
+                found = re.findall(pat, text, flags=re.IGNORECASE)
+            except re.error as exc:
+                logger.warning("malformed regex pattern %r: %s", pat, exc)
+                continue
             if found:
                 matches.append(pat)
                 score += 0.70 + 0.15 * (len(found) - 1)

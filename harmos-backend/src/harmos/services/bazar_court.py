@@ -631,8 +631,8 @@ class CourtService:
                 tier=DisputeTier.RULES,
                 state=DisputeState.RULES_REVIEW,
                 bond_amount=bond,
-                bond_buyer_staked=not fees_on,   # pilot: waived, recorded
-                bond_seller_staked=not fees_on,
+                bond_buyer_staked=True,
+                bond_seller_staked=True,
                 deal_value_usd_ref=deal.price_usd_ref,
                 within_auto_cap=True,
             )

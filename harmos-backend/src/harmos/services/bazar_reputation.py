@@ -565,8 +565,11 @@ class RealmScoreService:
             dispute_rate_bps = (int(10000 * disputed / total_deals)
                                 if total_deals else 0)
 
-            # Dispute discount: every 100bps of dispute rate costs 2 points.
-            score = avg_verdict - (dispute_rate_bps / 100.0) * 2.0
+            # Dispute discount: every 100bps of dispute rate costs 2 points,
+            # capped at 20 points. A high dispute rate should not crush a
+            # realm to 0 — the cap keeps the score meaningful.
+            discount = min(20.0, (dispute_rate_bps / 100.0) * 2.0)
+            score = avg_verdict - discount
             score = max(0.0, min(100.0, score))
 
             realm.realm_score = int(round(score))
@@ -785,8 +788,13 @@ class LeaderboardService:
                     BazarVouchModel.status == VouchStatus.STAKED)
             )).scalar_one())
             data["contested_marks"] = herald.contested_marks
-            data["realm_url"] = (
-                f"https://harmos.ai/r/bazar" if herald.home_realm_id else None)
+            if herald.home_realm_id:
+                realm_row = await s.get(BazarRealmModel, herald.home_realm_id)
+                data["realm_url"] = (
+                    f"https://harmos.ai/r/{realm_row.slug}"
+                    if realm_row else None)
+            else:
+                data["realm_url"] = None
             # Phase 22 — the trust block rides every public passport:
             # SCAM ALERT / HARMOS VERIFIED / VERIFY BEFORE PAY, derived
             # from the ledger fields + open flags at read time.

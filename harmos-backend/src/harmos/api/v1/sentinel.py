@@ -783,6 +783,12 @@ async def ping_dead_mans_switch(
     Pets the hardware Dead Man's Switch by emitting a pulse to prevent automated panic trip.
     """
     _require_containment_override(tenant)
+    # Realm check: tenant must own a realm (not just any tenant)
+    realm_id = tenant.get("realm_id")
+    if not realm_id:
+        raise HTTPException(
+            status_code=403,
+            detail="dead-mans-switch requires a realm-scoped tenant")
     pulse = sentinel_pipeline.emit_heartbeat()
     dms = sentinel_pipeline.dead_mans_switch
     tripped, status_data = dms.evaluate_switch()

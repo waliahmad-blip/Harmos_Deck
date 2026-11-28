@@ -568,10 +568,10 @@ class TestRealmScore:
         await _deal(db, "d1", deal_no=1, state=DealState.RESOLVED)
         await _deal(db, "d2", deal_no=2, state=DealState.COMPLETED)
         out = await RealmScoreService.recompute(REALM, db=db)
-        # bps 5000 → discount 100 → clamped to 0
+        # bps 5000 → raw discount 100 → capped at 20 → 80 - 20 = 60
         assert out["dispute_rate_bps"] == 5000
-        assert out["realm_score"] == 0
-        assert r.realm_score == 0
+        assert out["realm_score"] == 60
+        assert r.realm_score == 60
 
     @pytest.mark.asyncio
     async def test_inactive_members_excluded(self, db):

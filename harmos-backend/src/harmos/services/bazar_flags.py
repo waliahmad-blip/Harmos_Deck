@@ -628,6 +628,15 @@ class FlagService:
         queue is a stack, not an archive. Filters compose; the default
         (no filters) is the full cabinet, paged."""
         await require_sentinel(herald, db=db)
+        if status is not None:
+            # FlagStatus is a plain class with string constants, not an Enum.
+            valid = {
+                v for k, v in vars(FlagStatus).items()
+                if not k.startswith("_") and isinstance(v, str)
+            }
+            if status not in valid:
+                raise ModerationError(
+                    f"invalid status '{status}' — must be one of {sorted(valid)}")
         page = max(1, int(page or 1))
         per_page = max(1, min(100, int(per_page or 20)))
 
