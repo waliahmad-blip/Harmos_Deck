@@ -21,9 +21,4 @@ export async function loadRates(): Promise<Prov<RatesPayload>> {
   }
 }
 
-/** Freshness from the quote's own timestamp — never from when we fetched it. */
-export function rateAge(lastUpdated: number, now = Date.now()): { label: string; tier: "fresh" | "aging" | "stale" } {
-  const s = Math.max(0, Math.floor(now / 1000 - lastUpdated));
-  const label = s < 60 ? "just now" : s < 3600 ? `${Math.floor(s / 60)}m ago` : s < 86400 ? `${Math.floor(s / 3600)}h ago` : `${Math.floor(s / 86400)}d ago`;
-  return { label, tier: s < 300 ? "fresh" : s < 1800 ? "aging" : "stale" };
-}
+export { rateAge } from "./freshness";

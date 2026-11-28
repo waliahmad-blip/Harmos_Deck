@@ -30,11 +30,4 @@ export async function loadVitals(): Promise<Prov<Vitals>> {
   }
 }
 
-export type UnitTier = "good" | "warn" | "bad" | "unknown";
-export function unitTier(state: string): UnitTier {
-  const s = String(state ?? "").toLowerCase();
-  if (/^(ok|online|operational|active|ready|healthy|up)$/.test(s)) return "good";
-  if (/degraded|warn|partial|starting/.test(s)) return "warn";
-  if (/down|error|offline|failed|fault/.test(s)) return "bad";
-  return "unknown";
-}
+export { unitTier, type UnitTier } from "./freshness";

@@ -30,3 +30,14 @@ test("parity with lib/epoch.py on an RFC 6962 property: the root, not the path, 
   const v = vectors.find((x) => x.size === 7 && x.index === 3);
   assert.equal((await walkPath(v.digest, v.index, 8, v.path, v.root)).ok, true);
 });
+
+test("the vectors are SHA-512, matching the live wire (hash: sha512, 0x00/0x01)", () => {
+  // These fixtures were once stale SHA-256 vectors from a moved epoch.py, and
+  // because this suite was not in the gate the divergence went unseen. A wrong
+  // digest width is the cheapest possible tripwire for that class of drift.
+  for (const v of vectors) {
+    assert.equal(v.digest.length, 128, `size ${v.size} index ${v.index}: digest must be 64 bytes`);
+    assert.equal(v.root.length, 128, `size ${v.size} index ${v.index}: root must be 64 bytes`);
+    for (const s of v.path) assert.equal(s.length, 128, "every sibling must be 64 bytes");
+  }
+});
