@@ -307,3 +307,11 @@ test("the proof verdict is the browser's own, and unreachable is not tampered", 
   assert.ok(/proof\.source !== "live"/.test(t), "a non-live proof must never yield a verdict");
   assert.ok(/walks\.day\.ok && walks\.checkpoint\.ok/.test(t), "VERIFIED requires both local walks");
 });
+
+test("a leaf click verifies the leaf hash, and never claims inclusion", () => {
+  const t = read(join(SRC, "routes", "TreesView.svelte"));
+  assert.ok(/async function checkLeaf/.test(t), "leaves must be verifiable by click");
+  assert.ok(/await leafHash\(l\.digest\)/.test(t), "the hash must be recomputed locally");
+  assert.ok(/LEAF HASH VERIFIED/.test(t) && /LEAF HASH MISMATCH/.test(t), "the result must be stated");
+  assert.ok(!/leafCheck[\s\S]{0,200}inclusion proof/i.test(t), "a leaf hash check is not an inclusion proof");
+});

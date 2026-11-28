@@ -8,7 +8,7 @@
   import MerkleTutorial from "../components/MerkleTutorial.svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { badge, type Prov } from "../lib/provenance";
-  import { anchorLabel, loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
+  import { anchorLabel, leafHash, loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
            type TreesPayload } from "../lib/trees";
 
   type Tab = "day" | "checkpoint" | "registry";
@@ -79,6 +79,21 @@
     }
     return { kind: "bad", label: "TAMPERED", detail: walks.day.reason ?? walks.checkpoint.reason ?? "The recomputed root does not match." };
   });
+
+  // Clicking a day leaf recomputes its leaf hash here from the digest. This
+  // proves the domain separation is correct; it is NOT an inclusion proof,
+  // which needs a receipt id the day payload does not carry.
+  let leafCheck = $state<{ index: number; ok: boolean; computed: string } | null>(null);
+  async function checkLeaf(i: number): Promise<void> {
+    const l = t?.day.leaves[i];
+    if (!l) return;
+    const computed = await leafHash(l.digest);
+    const ok = computed === l.leaf_hash;
+    leafCheck = { index: i, ok, computed };
+    announce = ok
+      ? `Leaf ${i}: the browser recomputed its leaf hash and it matches.`
+      : `Leaf ${i}: the recomputed leaf hash does not match the published one.`;
+  }
 
   const t = $derived(trees?.value ?? null);
   const active = $derived.by(() => {
@@ -231,7 +246,7 @@
         {#if active.leaves.length}
           <ol class="tr-leaves mono" start="0">
             {#each (showAllLeaves ? active.leaves : active.leaves.slice(0, LEAF_PREVIEW)) as h, i}
-              <li class:on={pathIndex === i}><code>{h}</code> <button type="button" class="tr-copy" onclick={() => copy(h)} aria-label={`Copy leaf ${i}`}>{copied === h ? "COPIED" : "COPY"}</button></li>
+              <li class:on={pathIndex === i}><code>{h}</code> <button type="button" class="tr-copy" onclick={() => copy(h)} aria-label={`Copy leaf ${i}`}>{copied === h ? "COPIED" : "COPY"}</button>{#if tab === "day"} <button type="button" class="tr-copy" onclick={() => checkLeaf(i)} aria-label={`Recompute leaf ${i} hash in this browser`}>VERIFY</button>{/if}{#if leafCheck?.index === i}<span class="tr-leafcheck" class:ok={leafCheck.ok} class:bad={!leafCheck.ok}>{leafCheck.ok ? "LEAF HASH VERIFIED" : "LEAF HASH MISMATCH"}</span>{/if}</li>
             {/each}
           </ol>
           {#if active.leaves.length > LEAF_PREVIEW}
@@ -305,6 +320,12 @@
   .tr-facts dd { margin: 0; overflow-wrap: anywhere; }
   code { font-size: 11px; overflow-wrap: anywhere; }
   .tr-copy { font: inherit; font-size: 10px; background: none; border: 1px solid var(--line); color: var(--ink-dim); border-radius: 3px; padding: 0 6px; cursor: pointer; }
+  .tr-leafcheck { font-size: 9px; letter-spacing: .12em; margin-left: 6px; padding: 1px 6px;
+    border-radius: 999px; white-space: nowrap; animation: tv-in .22s ease both; }
+  .tr-leafcheck.ok { color: var(--ok, #3ddc97); border: 1px solid color-mix(in oklch, var(--ok, #3ddc97) 50%, transparent);
+    background: color-mix(in oklch, var(--ok, #3ddc97) 10%, transparent); }
+  .tr-leafcheck.bad { color: var(--bad, #ff5d6c); border: 1px solid color-mix(in oklch, var(--bad, #ff5d6c) 55%, transparent);
+    background: color-mix(in oklch, var(--bad, #ff5d6c) 10%, transparent); }
   .tr-verdict { position: relative; display: flex; align-items: flex-start; gap: 11px;
     padding: 11px 13px 11px 15px; margin: 12px 0; border-radius: 8px; overflow: hidden;
     border: 1px solid var(--line); background: color-mix(in oklch, var(--ink) 4%, transparent);
