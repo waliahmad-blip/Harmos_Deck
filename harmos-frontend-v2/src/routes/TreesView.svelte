@@ -26,9 +26,23 @@
   const LEAF_PREVIEW = 8;
   const DRAW_LIMIT = 16;
 
+  // Privacy opt-in. Never persisted, never read from storage: every visit starts
+  // with the public, id-free tree. Revealing ids is a deliberate act by whoever
+  // is looking, not a property of the deck.
+  let revealIds = $state(false);
+
+  async function toggleIds() {
+    revealIds = !revealIds;
+    leafCheck = null;
+    announce = revealIds
+      ? "Receipt ids revealed for this view. They are not saved; reloading hides them again."
+      : "Receipt ids hidden. The public tree carries hashes only.";
+    await refresh();
+  }
+
   async function refresh(epochDay?: number) {
     busy = true;
-    trees = await loadTrees(epochDay);
+    trees = await loadTrees(epochDay, revealIds);
     proof = null; walks = null; busy = false;
     announce = `Trees loaded, ${badge(trees)}.`;
   }
@@ -93,6 +107,17 @@
     announce = ok
       ? `Leaf ${i}: the browser recomputed its leaf hash and it matches.`
       : `Leaf ${i}: the recomputed leaf hash does not match the published one.`;
+  }
+
+  /** A leaf's inclusion proof, via the same verifier the manual field uses. */
+  async function proveLeaf(i: number): Promise<void> {
+    const l = t?.day.leaves[i];
+    if (!l?.receipt_id) {
+      announce = `Leaf ${i} carries no receipt id. Reveal receipt ids to fetch its inclusion proof.`;
+      return;
+    }
+    receiptId = l.receipt_id;
+    await verify();
   }
 
   const t = $derived(trees?.value ?? null);
@@ -245,8 +270,21 @@
 
         {#if active.leaves.length}
           <ol class="tr-leaves mono" start="0">
+        <div class="tr-ids">
+          <button type="button" class="tr-reveal" class:on={revealIds} onclick={toggleIds}
+            aria-pressed={revealIds}>
+            {revealIds ? "HIDE RECEIPT IDS" : "REVEAL RECEIPT IDS"}
+          </button>
+          <p class="tr-ids-note">
+            {revealIds
+              ? "Ids are visible in this view only. Anyone holding this payload can enumerate the day's receipts — that is why it is off by default."
+              : "The public tree carries hashes only. Reveal ids to walk a leaf's inclusion proof."}
+          </p>
+        </div>
             {#each (showAllLeaves ? active.leaves : active.leaves.slice(0, LEAF_PREVIEW)) as h, i}
-              <li class:on={pathIndex === i}><code>{h}</code> <button type="button" class="tr-copy" onclick={() => copy(h)} aria-label={`Copy leaf ${i}`}>{copied === h ? "COPIED" : "COPY"}</button>{#if tab === "day"} <button type="button" class="tr-copy" onclick={() => checkLeaf(i)} aria-label={`Recompute leaf ${i} hash in this browser`}>VERIFY</button>{/if}{#if leafCheck?.index === i}<span class="tr-leafcheck" class:ok={leafCheck.ok} class:bad={!leafCheck.ok}>{leafCheck.ok ? "LEAF HASH VERIFIED" : "LEAF HASH MISMATCH"}</span>{/if}</li>
+              <li class:on={pathIndex === i}><code>{h}</code> <button type="button" class="tr-copy" onclick={() => copy(h)} aria-label={`Copy leaf ${i}`}>{copied === h ? "COPIED" : "COPY"}</button>{#if tab === "day"} <button type="button" class="tr-copy" onclick={() => checkLeaf(i)} aria-label={`Recompute leaf ${i} hash in this browser`}>VERIFY</button>
+                <button type="button" class="tr-prove" onclick={() => proveLeaf(i)}
+                  aria-label={`Fetch and verify the inclusion proof for leaf ${i}`}>PROVE</button>{/if}{#if leafCheck?.index === i}<span class="tr-leafcheck" class:ok={leafCheck.ok} class:bad={!leafCheck.ok}>{leafCheck.ok ? "LEAF HASH VERIFIED" : "LEAF HASH MISMATCH"}</span>{/if}</li>
             {/each}
           </ol>
           {#if active.leaves.length > LEAF_PREVIEW}
@@ -419,6 +457,23 @@
   code, .mono { font-variant-numeric: tabular-nums; }
 
   input:focus-visible, select:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  .tr-ids { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap;
+    margin: 10px 0 8px; padding: 9px 11px; border-radius: 8px;
+    border: 1px dashed var(--line); background: color-mix(in oklch, var(--ink) 3%, transparent); }
+  .tr-reveal { flex: none; font: 700 8.5px/1 var(--mono, monospace); letter-spacing: .16em;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    color: var(--ink-dim); background: transparent; border: 1px solid var(--line);
+    transition: color .15s ease, border-color .15s ease, background .15s ease; }
+  .tr-reveal:hover { color: var(--ink); border-color: color-mix(in oklch, var(--acc, #00e5ff) 45%, transparent); }
+  .tr-reveal.on { color: var(--amber); border-color: color-mix(in oklch, var(--amber) 60%, transparent);
+    background: color-mix(in oklch, var(--amber) 9%, transparent); }
+  .tr-ids-note { flex: 1 1 240px; margin: 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-dim); }
+  .tr-prove { font: 700 8px/1 var(--mono, monospace); letter-spacing: .14em; padding: 4px 8px;
+    margin-left: 5px; border-radius: 999px; cursor: pointer; color: var(--acc, #00e5ff);
+    background: color-mix(in oklch, var(--acc, #00e5ff) 10%, transparent);
+    border: 1px solid color-mix(in oklch, var(--acc, #00e5ff) 45%, transparent); }
+  .tr-prove:hover { background: color-mix(in oklch, var(--acc, #00e5ff) 20%, transparent); }
 </style>
 
 <MerkleTutorial />

@@ -19,7 +19,9 @@ export interface Wire {
   v2: string;
 }
 export interface Anchor { anchor_id: string; merkle_root: string; status: string; block_height: number | null; submitted_at: number | null }
-export interface DayLeaf { index: number; digest: string; leaf_hash: string }
+export interface DayLeaf { index: number; digest: string; leaf_hash: string;
+  /** Present only when the view explicitly opts in. See loadTrees. */
+  receipt_id?: string }
 export interface CheckpointLeaf { index: number; epoch_day: number; day_root: string; leaf: string }
 export interface TreesPayload {
   as_of: string;
@@ -44,8 +46,17 @@ export interface ReceiptProof {
 
 const SAMPLE_AS_OF = "2026-11-15T00:00:00+00:00";
 
-export function loadTrees(epochDay?: number): Promise<Prov<TreesPayload>> {
-  const q = epochDay ? `?epoch_day=${epochDay}` : "";
+/**
+ * The day tree is a public artifact. Receipt ids are therefore OPT-IN per view:
+ * with them, anyone holding the payload can enumerate every receipt in the day.
+ * The default call omits them, and the caller must never persist the opt-in —
+ * a deck that always asked for ids would defeat the doctrine it claims to keep.
+ */
+export function loadTrees(epochDay?: number, includeReceiptIds = false): Promise<Prov<TreesPayload>> {
+  const params = new URLSearchParams();
+  if (epochDay) params.set("epoch_day", String(epochDay));
+  if (includeReceiptIds) params.set("include_receipt_ids", "true");
+  const q = params.toString() ? `?${params.toString()}` : "";
   return withProvenance(() => api.request<TreesPayload>(`/v1/trees${q}`), SAMPLE_TREES, SAMPLE_AS_OF, (v) => v.as_of);
 }
 
