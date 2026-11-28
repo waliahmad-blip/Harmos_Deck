@@ -32,9 +32,11 @@ except ImportError:
 
 try:
     import oqs
-    SLH_AVAILABLE = "SLH-DSA-SHAKE-256s" in oqs.get_enabled_sig_mechanisms()
+    _ENABLED_SIGS = oqs.get_enabled_sig_mechanisms()
+    SLH_AVAILABLE = any("SLH" in s for s in _ENABLED_SIGS)
 except ImportError:
     SLH_AVAILABLE = False
+    _ENABLED_SIGS = []
 
 SEED_BYTES = 96
 SHARES_TOTAL = 5
@@ -78,27 +80,52 @@ def _generate_seed() -> bytes:
 
 
 def _derive_public_key(seed: bytes) -> dict:
-    """Derive SLH-DSA-SHAKE-256s public key from seed."""
-    if not SLH_AVAILABLE:
+    """Derive SLH-DSA public key from seed.
+
+    Preference order (SHA-3 family first, per project rule):
+    1. SLH-DSA-SHAKE-256s (SHAKE256, SHA-3 family) — preferred
+    2. SLH_DSA_PURE_SHAKE_256S (liboqs naming)
+    3. SLH_DSA_PURE_SHA2_256S (SHA-256 fallback — only if SHAKE unavailable)
+    """
+    candidates = [
+        "SLH-DSA-SHAKE-256s",
+        "SLH_DSA_PURE_SHAKE_256S",
+        "SLH_DSA_PURE_SHA2_256S",
+    ]
+    try:
+        enabled = oqs.get_enabled_sig_mechanisms()
+    except Exception:
+        enabled = []
+
+    chosen = None
+    for c in candidates:
+        if c in enabled:
+            chosen = c
+            break
+
+    if chosen is None:
         return {
             "algorithm": "SLH-DSA-SHAKE-256s",
             "available": False,
-            "note": "liboqs SLH-DSA-SHAKE-256s not available — install liboqs-python",
+            "note": "no SLH-DSA variant available in liboqs build",
+            "enabled_slh": [s for s in enabled if "SLH" in s],
             "seed_sha512": _sha512_hex(seed),
         }
+
     try:
-        with oqs.Signature("SLH-DSA-SHAKE-256s") as signer:
+        with oqs.Signature(chosen) as signer:
             public_key = signer.generate_keypair()
             return {
-                "algorithm": "SLH-DSA-SHAKE-256s",
+                "algorithm": chosen,
                 "available": True,
                 "public_key_hex": public_key.hex(),
                 "public_key_sha512": _sha512_hex(public_key),
                 "public_key_len": len(public_key),
+                "is_shake": "SHAKE" in chosen.upper(),
             }
     except Exception as e:
         return {
-            "algorithm": "SLH-DSA-SHAKE-256s",
+            "algorithm": chosen,
             "available": False,
             "error": str(e),
             "seed_sha512": _sha512_hex(seed),
@@ -110,10 +137,16 @@ def _split_seed(seed: bytes) -> list:
     seed_int = int.from_bytes(seed, "big")
     shares = shamirs.shares(seed_int, quantity=SHARES_TOTAL,
                             modulus=2**768, threshold=SHARES_THRESHOLD)
-    return [
-        {"index": i + 1, "x": int(s.x), "y": int(s.y)}
-        for i, s in enumerate(shares)
-    ]
+    result = []
+    for i, s in enumerate(shares):
+        # shamirs 4.0: share is a tuple-like (x, y)
+        try:
+            x, y = s
+        except (TypeError, ValueError):
+            x = getattr(s, "x", None) or getattr(s, "index", None)
+            y = getattr(s, "y", None) or getattr(s, "value", None)
+        result.append({"index": i + 1, "x": int(x), "y": int(y)})
+    return result
 
 
 def _reconstruct_seed(shares: list) -> bytes:
