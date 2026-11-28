@@ -235,3 +235,14 @@ test("the WebGL renderer is created inside a guarded block", () => {
     "WebGL context creation must be guarded so a device without it degrades instead of crashing the page",
   );
 });
+
+test("live surfaces poll and stop when hidden", () => {
+  for (const rel of ["routes/TreesView.svelte", "routes/bazar/DealRoom.svelte"]) {
+    const t = read(join(SRC, rel));
+    assert.ok(/setInterval\(/.test(t), `${rel} must poll: its data is not static`);
+    assert.ok(/clearInterval\(/.test(t), `${rel} must clear its interval`);
+    assert.ok(/onDestroy\(/.test(t), `${rel} must clean up on destroy`);
+    assert.ok(/document\.hidden/.test(t), `${rel} must not poll while hidden`);
+    assert.ok(/visibilitychange/.test(t), `${rel} must re-read when the tab returns`);
+  }
+});

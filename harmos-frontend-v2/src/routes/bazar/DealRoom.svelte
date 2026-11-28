@@ -24,7 +24,7 @@
   //   any live     → messages · verify-chain · evidence pack · DISPUTE
   // Harmos never touches the money — the room seals PROOFS.
   // ═════════════════════════════════════════════════════════════════════
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { declaredKeyClass, type KeyClass } from "../../lib/evidence";
   import { gateway } from "../../lib/api";
   import { go } from "../../lib/router.svelte";
@@ -298,7 +298,33 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     if (disputeId) go(`/bazar/dispute/${disputeId}`);
   }, "DISPUTE OPENED: the court has the file.");
 
-  onMount(refresh);
+
+  // The tree/deal is not static. Poll on an interval, but never while the tab is
+  // hidden: a background tab must not spend the tenant's rate budget, and a
+  // returning tab re-reads immediately so it never shows a stale state as current.
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+  function startPolling(): void {
+    if (pollTimer !== null) return;
+    pollTimer = setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
+  }
+  function stopPolling(): void {
+    if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
+  }
+  function onVisibility(): void {
+    if (document.hidden) { stopPolling(); return; }
+    void refresh();
+    startPolling();
+  }
+
+  onMount(() => {
+    void refresh();
+    startPolling();
+    document.addEventListener("visibilitychange", onVisibility);
+  });
+  onDestroy(() => {
+    stopPolling();
+    document.removeEventListener("visibilitychange", onVisibility);
+  });
 </script>
 
 {#if loading}

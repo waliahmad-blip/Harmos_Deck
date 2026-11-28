@@ -4,7 +4,7 @@
   // Data: GET /v1/trees and /v1/trees/proof/{receipt_id} through the provenance
   // adapter. The browser recomputes every root itself (lib/rfc6962.ts); the
   // server's `verified` flag is shown only beside the browser's own result.
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import { badge, type Prov } from "../lib/provenance";
   import { loadProof, loadTrees, shape, walkPath, type ReceiptProof, type ShapeNode,
@@ -99,7 +99,33 @@
       (walks ? ` Audit path ${walks.day.ok && walks.checkpoint.ok ? "verified" : "failed"} in this browser.` : "")
     : "");
 
-  onMount(() => { void refresh(); });
+
+  // The tree/deal is not static. Poll on an interval, but never while the tab is
+  // hidden: a background tab must not spend the tenant's rate budget, and a
+  // returning tab re-reads immediately so it never shows a stale state as current.
+  let pollTimer: ReturnType<typeof setInterval> | null = null;
+  function startPolling(): void {
+    if (pollTimer !== null) return;
+    pollTimer = setInterval(() => { if (!document.hidden) void refresh(); }, 30000);
+  }
+  function stopPolling(): void {
+    if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
+  }
+  function onVisibility(): void {
+    if (document.hidden) { stopPolling(); return; }
+    void refresh();
+    startPolling();
+  }
+
+  onMount(() => {
+    void refresh();
+    startPolling();
+    document.addEventListener("visibilitychange", onVisibility);
+  });
+  onDestroy(() => {
+    stopPolling();
+    document.removeEventListener("visibilitychange", onVisibility);
+  });
 </script>
 
 <ConsistencyPanel />

@@ -63,7 +63,7 @@
       const msg = e instanceof Error ? e.message : String(e);
       if (/429|rate/i.test(msg)) {
         if (!retryAt) retryAt = Date.now() + 60_000;
-        err = "rate limited: the gateway allows 60 requests per minute per IP";
+        err = "rate limited: 60 requests per minute per tenant (per IP when signed out)";
       } else {
         err = msg || "the signer bundle did not answer";
       }

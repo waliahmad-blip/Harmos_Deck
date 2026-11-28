@@ -270,7 +270,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           <option>EVM</option><option>Bitcoin</option><option>Cosmos</option><option>Solana</option>
         </select>
         <input class="field" type="number" bind:value={anchorEpoch} placeholder="epoch" aria-label="epoch index" />
-        <button class="btn-primary btn-sm" disabled={anchorBusy} onclick={generateAnchor}>{anchorBusy ? "SEALING…" : "SEAL ANCHOR"}</button>
+        <button class="btn-primary btn-sm" disabled={anchorBusy} onclick={generateAnchor}>{anchorBusy ? "ANCHORING…" : "ANCHOR TO BITCOIN"}</button>
       </div>
       {#if anchorMsg}<div class="rail-msg mono">{anchorMsg}</div>{/if}
       <div class="rail-list">
