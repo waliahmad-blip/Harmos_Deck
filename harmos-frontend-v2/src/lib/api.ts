@@ -90,7 +90,7 @@ import { HarmosApiError, findRetryAfterS, hasContentCorrupt } from "./apiError.j
 import { isMldsaPublicKeyHex } from "./mldsaKey.js";
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
-const DISPUTE_API_PREFIX = (import.meta.env.VITE_DISPUTE_API_PREFIX as string | undefined) ?? "/v2";
+const DISPUTE_API_PREFIX = (import.meta.env.VITE_DISPUTE_API_PREFIX as string | undefined) ?? "/v1";
 
 export const apiEvents = new EventTarget();
 
