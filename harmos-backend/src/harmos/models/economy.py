@@ -25,6 +25,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from harmos.database import Base
 from harmos.lib.seal.mixin import SealedEntityMixin
+from typing import Optional
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -387,6 +388,7 @@ class HeraldDelivery(Base):
     status: Mapped[str] = mapped_column(String(16), index=True, default="PENDING")  # PENDING | DELIVERED | FAILED
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     latency_ms: Mapped[float] = mapped_column(Float, default=0.0)
+    response_code: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     last_error: Mapped[str | None] = mapped_column(String(256), nullable=True)
     dead_lettered: Mapped[bool] = mapped_column(Boolean, default=False)
     delivered_at: Mapped[str | None] = mapped_column(String(40), nullable=True)

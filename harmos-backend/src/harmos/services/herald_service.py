@@ -52,12 +52,47 @@ from harmos.models.economy import (
     HeraldTemplate,
     HeraldWebhook,
 )
+import hmac
+import time
+import httpx
+import hashlib
 
 logger = logging.getLogger("harmos.herald")
 
 CHANNELS = ("SYSTEM", "VERDICT", "CUSTODY", "AGORA", "SENTINEL", "OPS")
 SEVERITIES = ("INFO", "WARN", "CRITICAL")
 MAX_ATTEMPTS = 5  # failures beyond this dead-letter the delivery
+
+
+WEBHOOK_TIMEOUT_S = 5.0
+
+
+def _sign_webhook(secret: str, body: bytes) -> str:
+    """HMAC-SHA256 signature over the raw body."""
+    return hmac.new(secret.encode("utf-8"), body, hashlib.sha256).hexdigest()
+
+
+async def _send_webhook(url: str, secret: str, payload: dict) -> tuple[int, float, str]:
+    """POST payload to url with HMAC signature."""
+    body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    sig = _sign_webhook(secret, body)
+    headers = {
+        "Content-Type": "application/json",
+        "X-Harmos-Signature": f"sha256={sig}",
+        "User-Agent": "Harmos-Webhook/1.0",
+    }
+    started = time.perf_counter()
+    try:
+        async with httpx.AsyncClient(timeout=WEBHOOK_TIMEOUT_S) as client:
+            resp = await client.post(url, content=body, headers=headers)
+        latency = (time.perf_counter() - started) * 1000
+        if 200 <= resp.status_code < 300:
+            return resp.status_code, latency, ""
+        return resp.status_code, latency, f"HTTP {resp.status_code}: {resp.text[:200]}"
+    except Exception as exc:
+        latency = (time.perf_counter() - started) * 1000
+        return 0, latency, f"{type(exc).__name__}: {str(exc)[:200]}"
+
 FAILURE_FLOOR = 0.02  # 2% simulated failure floor keeps the retry path honest
 
 _TEMPLATE_VAR = re.compile(r"\{\{\s*(\w+)\s*\}\}")
@@ -452,10 +487,24 @@ async def delete_webhook(db: AsyncSession, hook: HeraldWebhook) -> None:
 
 async def test_webhook(db: AsyncSession, sub: HeraldSubscription) -> HeraldDelivery:
     """Fire a synthetic test broadcast at one subscription and track the delivery."""
-    latency = round(random.uniform(20.0, 120.0), 2)
+    hook = (await db.execute(
+        select(HeraldWebhook).where(
+            HeraldWebhook.tenant_id == sub.tenant_id,
+            HeraldWebhook.active.is_(True))
+    )).scalars().first()
+    if hook is None:
+        raise ValueError("no active webhook for tenant")
+
+    payload = {"event": "test", "sub_id": sub.sub_id, "ts": _now()}
+    status, latency, error = await _send_webhook(hook.url, hook.secret, payload)
+    ok = 200 <= status < 300
     delivery = HeraldDelivery(
-        delivery_id=_id("DLV"), broadcast_id="TEST", sub_id=sub.sub_id, tenant_id=sub.tenant_id,
-        status="DELIVERED", attempts=1, latency_ms=latency, delivered_at=_now(),
+        delivery_id=_id("DLV"), broadcast_id="TEST", sub_id=sub.sub_id,
+        tenant_id=sub.tenant_id,
+        status="DELIVERED" if ok else "FAILED",
+        attempts=1, latency_ms=latency, response_code=status,
+        last_error=error or None,
+        delivered_at=_now() if ok else None,
     )
     db.add(delivery)
     sub.deliveries_total += 1
@@ -506,10 +555,36 @@ async def retry_delivery(db: AsyncSession, delivery: HeraldDelivery) -> HeraldDe
         delivery.last_error = f"dead-lettered after {delivery.attempts} attempts"
         await db.flush()
         return delivery
-    delivery.latency_ms = round(random.uniform(15.0, 90.0), 2)
-    delivery.status = "DELIVERED"
-    delivery.last_error = None
-    delivery.delivered_at = _now()
+
+    sub = (await db.execute(
+        select(HeraldSubscription).where(HeraldSubscription.sub_id == delivery.sub_id)
+    )).scalars().first()
+    if sub is None:
+        delivery.last_error = "subscription not found"
+        await db.flush()
+        return delivery
+
+    hook = (await db.execute(
+        select(HeraldWebhook).where(
+            HeraldWebhook.tenant_id == sub.tenant_id,
+            HeraldWebhook.active.is_(True))
+    )).scalars().first()
+    if hook is None:
+        delivery.last_error = "no active webhook"
+        await db.flush()
+        return delivery
+
+    payload = {"event": "retry", "delivery_id": delivery.delivery_id, "ts": _now()}
+    status, latency, error = await _send_webhook(hook.url, hook.secret, payload)
+    ok = 200 <= status < 300
+    delivery.latency_ms = latency
+    delivery.response_code = status
+    if ok:
+        delivery.status = "DELIVERED"
+        delivery.last_error = None
+        delivery.delivered_at = _now()
+    else:
+        delivery.last_error = error or f"HTTP {status}"
     await db.flush()
     return delivery
 
