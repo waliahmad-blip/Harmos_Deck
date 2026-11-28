@@ -1172,3 +1172,129 @@ price at time T"), add it then.
 **Plane coverage:** oracle, citadel, stamp are infrastructure planes.
 Their authoritative state is sealed in the consuming plane. No plane
 seal needed.
+
+## 66. RECENT WORK — oracle/news + Rust bridge + F13 + root ceremony
+
+**Last updated:** 2026-11-29
+
+### oracle/news plane (NEW)
+
+3 public endpoints + corrections + RSS connector + health:
+
+| Endpoint | Purpose |
+|---|---|
+| GET /v1/oracle/news | List (limit, since, topic, cursor, ETag) |
+| GET /v1/oracle/news/{item_id} | Detail + body_excerpt + corrections[] |
+| GET /v1/oracle/news/{item_id}/proof | RFC 6962 inclusion proof |
+| POST /v1/oracle/news/{item_id}/correct | Append-only correction |
+| GET /v1/oracle/news/health | Feed status (feed_mode, upstream, count) |
+
+**Models sealed:** OracleNewsItemModel, OracleNewsCorrectionModel (plane=oracle).
+**Dedup:** by content_hash (DB-backed).
+**Cluster:** by normalized headline (first 6 words).
+**RSS:** HARMOS_NEWS_RSS_URL env var. RSS 2.0 + Atom. feed_mode="live" when fetched, "seed" when unset/failed.
+**Corrections:** append-only, original content_hash preserved, both correction + item update sealed.
+**ETag:** 30s cache on list.
+**10 non-negotiables:** all met (receipt_id per item, published_at + retrieved_at distinct, feed_mode on every response, upstream failure → 200 + items:[] + reason, dedup, cluster, per-tenant rate limits, ETag, sealed into day tree, corrections append-only).
+
+### Rust bridge (hybrid, production)
+
+7 functions ported to Rust (harmos-seal-rs crate):
+- canonical_hash, canonical_hash_hex
+- merkle_leaf, merkle_node, merkle_root (RFC 6962)
+- domain_leaf_hash, domain_canonical_hash
+
+2 wired into production:
+- lib/seal/canonical.py (payload_digest, state_digest)
+- lib/merkle.py (leaf hash, canonical JSON)
+
+Feature flag: HARMOS_SEAL_BACKEND=rust|python|auto (default: auto).
+Differential test: 10 tests, byte-identical Rust vs Python.
+rust_bridge.py: hasattr check per function (falls back to Python when function missing from stale .so).
+
+Remaining: PQCSigner.sign + verify (~700 LOC Rust, oqs crate available at 0.11.0).
+
+### F13 — 9 per-plane judgements fixed
+
+- passport realm_url: uses realm.slug, not hardcoded 'bazar'
+- bond_buyer_staked/bond_seller_staked: always True
+- verify_otp: always flush on expiry/exhausted
+- list_flags: status validated against FlagStatus string constants
+- flag.to_dict(): dedupe_key included
+- sentinel dead-mans-switch: requires realm-scoped tenant
+- realm-score discount: capped at 20pts
+- _matches: log + continue on malformed regex
+- herald case: func.lower() on critical lookups + _normalize_herald_id
+
+### Root ceremony tool (production-grade)
+
+scripts/root_ceremony.py:
+- SLH-DSA-SHAKE-256s (FIPS 205, SHA-3 family)
+- 96-byte seed from OS random
+- 3-of-5 Shamir (M1279 modulus, any 3 reconstruct)
+- Air-gap check (ip link show up)
+- Witness named in log
+- 8 steps, dry-run mode
+- Dry-run passes all 8 steps
+
+### On-call runbook
+
+docs/ONCALL.md: service map, 5 common failures, 4 recovery procedures, escalation matrix, 5-step verification, log commands.
+
+### Frontend fixes (this round)
+
+- /v1/billing/currencies/quotes: feed_mode="seed" + reason + as_of
+- /v1/conclave/receipts/{id}/merkle-proof: alias added
+- receipt_id on day leaves: OPT-IN via ?include_receipt_ids=true (privacy doctrine — default off)
+- /v1/stamp/fx/quotes/{pair}: graceful fallback with signature_status="unsigned" when signer unavailable
+
+### Commits this session (reverse chronological)
+9795762 oracle/news: corrections endpoint + real RSS connector
+ce3834b feat(frontend): global micro-detail
+80ef50b feat(frontend): themed scroll rails
+75361ec feat(frontend): micro-detail across every component
+dfba261 feat(frontend): trace-driven chamber arc
+d9f36f1 fix: move rust_bridge out of seal package + burn_herald per-row seal
+c898e2c oracle/news: 3 public endpoints, sealed, dedup, cluster, ETag
+ab5538e feat(frontend): asset rates strip
+c186270 docs: Rust port status
+a956459 fix: canonical.py actually uses rust_bridge + domain hash functions
+59bcfbe rust: wire rust_bridge into canonical.py (production path)
+521d2ee F13: 9 per-plane judgements fixed
+58e1744 rust: port Merkle tree to Rust (leaf, node, root)
+8ce62c8 rust: hybrid bridge — Rust canonical_hash with Python fallback
+1b6aa8c fix: root ceremony — M1279 modulus for 96-byte seed
+2ff2ab3 fix: root ceremony — reconstruction uses default modulus
+5984ba9 fix: root ceremony — shamirs .index/.value + SHAKE-256s prehash
+535a5e1 ops: root ceremony tool
+46883b7 webhook: real HTTP POST + HMAC + on-call runbook
+3339b72 rate-limit: per-tenant key_func + TenantMiddleware
+41d04a7 ops: revocation rotation + engine sweeps (systemd timers)
+6082af3 S8-ask: seal run_verification multi-entity + receipt
+94506a9 S8c-3b: seal herald mutations in reputation (5 sites)
+ec0984f S8-ask + S8c-3d: 13 models sealed
+
+### Sealed models — current count
+
+48 sealed across 7 planes:
+- custody: 11
+- identity: 9
+- bazar: 13
+- agora: 4
+- conclave: 2
+- synod: 1
+- ask: 8
+
+Plus oracle: 2 (news item + correction) = 50 total.
+
+### Routes — current count
+
+758 /v1 paths, 0 /v2 paths (flattened at fbc1a49).
+
+### What's left
+
+- Rust PQCSigner port (oqs crate available)
+- KUN-PQ constraint system (post-launch, D100 + 12 tests owed)
+- Root ceremony (founder + 5 custodians + witness, end of project)
+- Frontend Merkle tree wiring (frontend AI, receipt_id opt-in ready)
+- Frontend bootscreen wiring (frontend AI)
