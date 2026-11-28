@@ -139,10 +139,11 @@ def _split_seed(seed: bytes) -> list:
     """3-of-5 Shamir split. Returns list of share dicts.
 
     shamirs 4.0: share object has .index (x) and .value (y).
+    Uses default modulus (no explicit override — matches interpolate).
     """
     seed_int = int.from_bytes(seed, "big")
     shares = shamirs.shares(seed_int, quantity=SHARES_TOTAL,
-                            modulus=2**768, threshold=SHARES_THRESHOLD)
+                            threshold=SHARES_THRESHOLD)
     return [
         {"index": int(s.index), "x": int(s.index), "y": int(s.value)}
         for s in shares
@@ -150,9 +151,11 @@ def _split_seed(seed: bytes) -> list:
 
 
 def _reconstruct_seed(shares: list) -> bytes:
-    """Reconstruct seed from any 3 shares."""
-    shamir_shares = [shamirs.share(s["x"], s["y"], modulus=2**768)
-                     for s in shares]
+    """Reconstruct seed from any 3 shares.
+
+    Uses shamirs.share() with default modulus (matches split).
+    """
+    shamir_shares = [shamirs.share(s["x"], s["y"]) for s in shares]
     seed_int = shamirs.interpolate(shamir_shares)
     return seed_int.to_bytes(SEED_BYTES, "big")
 
