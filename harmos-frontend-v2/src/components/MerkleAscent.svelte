@@ -416,6 +416,7 @@
   let railEls = $state<HTMLDivElement[]>([]);
 
   let renderer: THREE.WebGLRenderer | null = null;
+  const onContextMenu = (e: Event): void => e.preventDefault();
   let scene: THREE.Scene | null = null;
   let camera: THREE.PerspectiveCamera | null = null;
   let resizeObserver: ResizeObserver | null = null;
@@ -1532,7 +1533,7 @@
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
     renderer.domElement.addEventListener("touchstart", onTouchStart, { passive: true });
     renderer.domElement.addEventListener("touchmove", onTouchMove, { passive: true });
-    renderer.domElement.addEventListener("contextmenu", (e) => e.preventDefault());
+    renderer.domElement.addEventListener("contextmenu", onContextMenu);
     window.addEventListener("keydown", onKeyDown);
 
     resizeObserver = new ResizeObserver(onResize);
@@ -1658,6 +1659,7 @@
       renderer.domElement.removeEventListener("wheel", onWheel);
       renderer.domElement.removeEventListener("touchstart", onTouchStart);
       renderer.domElement.removeEventListener("touchmove", onTouchMove);
+      renderer.domElement.removeEventListener("contextmenu", onContextMenu);
       scene?.traverse((o: THREE.Object3D) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose?.();

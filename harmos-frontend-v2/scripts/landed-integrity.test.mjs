@@ -315,3 +315,22 @@ test("a leaf click verifies the leaf hash, and never claims inclusion", () => {
   assert.ok(/LEAF HASH VERIFIED/.test(t) && /LEAF HASH MISMATCH/.test(t), "the result must be stated");
   assert.ok(!/leafCheck[\s\S]{0,200}inclusion proof/i.test(t), "a leaf hash check is not an inclusion proof");
 });
+
+test("component listeners are removable: no inline arrow handlers in components", () => {
+  for (const f of walk(SRC)) {
+    if (!/\.svelte$/.test(f)) continue;
+    const src = read(f);
+    const inline = src.match(/addEventListener\([^,]+,\s*\(/g) || [];
+    assert.equal(inline.length, 0,
+      `${f} attaches an inline arrow listener, which can never be removed`);
+  }
+});
+
+test("no listener removal passes a fresh arrow, which matches nothing", () => {
+  for (const f of walk(SRC)) {
+    if (!/\.(svelte|ts)$/.test(f)) continue;
+    const src = read(f);
+    const bad = src.match(/removeEventListener\([^,]+,\s*\(/g) || [];
+    assert.equal(bad.length, 0, `${f} removes a listener with a new arrow — the removal is a no-op`);
+  }
+});

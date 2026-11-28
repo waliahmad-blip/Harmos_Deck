@@ -39,6 +39,7 @@
   import ModuleDock from "../components/ModuleDock.svelte";
   import DeckWidgets from "../components/DeckWidgets.svelte";
   import ActiveOperations from "../components/ActiveOperations.svelte";
+  import LiveRatesStrip from "../components/LiveRatesStrip.svelte";
   import RailTelemetry from "../components/RailTelemetry.svelte";
   import VerdictFeed from "../components/VerdictFeed.svelte";
   import EconomyFlow from "../components/EconomyFlow.svelte";
@@ -100,13 +101,17 @@
 
   // ── §2 · OFFLINE BANNER — the deck says it before requests do ──────
   let offline = $state(false);
+  // Named handlers: removing a listener with a fresh arrow matches nothing and
+  // leaks the handler for the life of the page.
+  const goOnline = () => (offline = false);
+  const goOffline = () => (offline = true);
   $effect(() => {
     offline = typeof navigator !== "undefined" && !navigator.onLine;
-    window.addEventListener("online", () => (offline = false));
-    window.addEventListener("offline", () => (offline = true));
+    window.addEventListener("online", goOnline);
+    window.addEventListener("offline", goOffline);
     return () => {
-      window.removeEventListener("online", () => (offline = false));
-      window.removeEventListener("offline", () => (offline = true));
+      window.removeEventListener("online", goOnline);
+      window.removeEventListener("offline", goOffline);
     };
   });
   const uptime = $derived(sessionUptimeLabel());
@@ -180,6 +185,7 @@
       <ModuleDock />
       <DeckWidgets />
       <ActiveOperations />
+      <LiveRatesStrip />
     </div>
 
     <!-- RIGHT RAIL — the protocol stack -->
