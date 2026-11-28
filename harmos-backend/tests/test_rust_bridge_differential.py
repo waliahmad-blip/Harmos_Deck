@@ -76,3 +76,59 @@ def test_auto_backend_prefers_rust():
             assert info["active"] == "python"
     finally:
         del os.environ["HARMOS_SEAL_BACKEND"]
+
+def test_merkle_leaf_identical():
+    """RFC 6962 leaf hash: Rust and Python byte-identical."""
+    from harmos.lib.seal.rust_bridge import merkle_leaf
+    for data in [b"", b"test", b"a" * 1000, bytes(range(256))]:
+        rust_out = merkle_leaf(data)
+        python_out = hashlib.sha512(b"\x00" + data).hexdigest()
+        assert rust_out == python_out, f"leaf mismatch for {data[:20]!r}"
+
+
+def test_merkle_node_identical():
+    """RFC 6962 internal node: Rust and Python byte-identical."""
+    from harmos.lib.seal.rust_bridge import merkle_node
+    left = hashlib.sha512(b"left").hexdigest()
+    right = hashlib.sha512(b"right").hexdigest()
+    rust_out = merkle_node(left, right)
+    python_out = hashlib.sha512(
+        b"\x01" + bytes.fromhex(left) + bytes.fromhex(right)).hexdigest()
+    assert rust_out == python_out
+
+
+def test_merkle_root_identical():
+    """Merkle root: Rust and Python byte-identical, odd nodes promoted."""
+    from harmos.lib.seal.rust_bridge import merkle_root
+    # Test with 1, 2, 3, 4, 5, 7 leaves (odd cases)
+    for n in [1, 2, 3, 4, 5, 7]:
+        leaves = [hashlib.sha512(f"leaf{i}".encode()).hexdigest()
+                  for i in range(n)]
+        rust_out = merkle_root(leaves)
+        # Python reference
+        if not leaves:
+            python_out = hashlib.sha512(b"").hexdigest()
+        else:
+            level = [bytes.fromhex(h) for h in leaves]
+            while len(level) > 1:
+                nxt = []
+                i = 0
+                while i < len(level):
+                    if i + 1 < len(level):
+                        nxt.append(hashlib.sha512(
+                            b"\x01" + level[i] + level[i + 1]).digest())
+                        i += 2
+                    else:
+                        nxt.append(level[i])
+                        i += 1
+                level = nxt
+            python_out = level[0].hex()
+        assert rust_out == python_out, f"root mismatch for {n} leaves"
+
+
+def test_merkle_root_empty():
+    """Empty tree → SHA-512 of empty."""
+    from harmos.lib.seal.rust_bridge import merkle_root
+    rust_out = merkle_root([])
+    python_out = hashlib.sha512(b"").hexdigest()
+    assert rust_out == python_out

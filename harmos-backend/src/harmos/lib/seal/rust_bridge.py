@@ -79,3 +79,52 @@ def backend_info() -> dict:
             else "python"
         ),
     }
+
+def merkle_leaf(leaf_data: bytes) -> str:
+    """RFC 6962 leaf hash: SHA-512(0x00 || leaf_data)."""
+    backend = _backend()
+    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+        return hashlib.sha512(b"\x00" + leaf_data).hexdigest()
+    if backend == "rust" and not _RUST_AVAILABLE:
+        raise RuntimeError(
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+    return _RUST_MODULE.merkle_leaf(leaf_data)
+
+
+def merkle_node(left_hex: str, right_hex: str) -> str:
+    """RFC 6962 internal node: SHA-512(0x01 || left || right)."""
+    backend = _backend()
+    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+        return hashlib.sha512(
+            b"\x01" + bytes.fromhex(left_hex) + bytes.fromhex(right_hex)
+        ).hexdigest()
+    if backend == "rust" and not _RUST_AVAILABLE:
+        raise RuntimeError(
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+    return _RUST_MODULE.merkle_node(left_hex, right_hex)
+
+
+def merkle_root(leaf_hashes: list[str]) -> str:
+    """Build Merkle root. RFC 6962: odd nodes promoted, never duplicated."""
+    backend = _backend()
+    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+        if not leaf_hashes:
+            return hashlib.sha512(b"").hexdigest()
+        level = [bytes.fromhex(h) for h in leaf_hashes]
+        while len(level) > 1:
+            nxt = []
+            i = 0
+            while i < len(level):
+                if i + 1 < len(level):
+                    nxt.append(hashlib.sha512(
+                        b"\x01" + level[i] + level[i + 1]).digest())
+                    i += 2
+                else:
+                    nxt.append(level[i])
+                    i += 1
+            level = nxt
+        return level[0].hex()
+    if backend == "rust" and not _RUST_AVAILABLE:
+        raise RuntimeError(
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+    return _RUST_MODULE.merkle_root(leaf_hashes)
