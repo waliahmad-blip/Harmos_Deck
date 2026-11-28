@@ -334,3 +334,15 @@ test("no listener removal passes a fresh arrow, which matches nothing", () => {
     assert.equal(bad.length, 0, `${f} removes a listener with a new arrow — the removal is a no-op`);
   }
 });
+
+test("the chamber's arc, clock and anchor claim are all evidence-bound", () => {
+  const t = read(join(SRC, "components", "SovereignChamber.svelte"));
+  assert.ok(!/550 \+ i \* 420/.test(t), "the arc must not light on a fixed timer");
+  assert.ok(/WARD_TRACE_KEY/.test(t), "each ward must map to a trace key");
+  assert.ok(/traceKeys/.test(t), "wards light only from the served trace");
+  assert.ok(!/edictTime = new Date\(\)\.toISOString\(\)/.test(t),
+    "the seal card must not stamp the browser's clock");
+  assert.ok(/receipt\.sealed_at \?\? receipt\.created_at/.test(t), "issuer timestamp required");
+  assert.ok(!/anchored to Merkle ledger/.test(t), "commitment is not Bitcoin anchoring");
+  assert.ok(/Bitcoin anchor pending/.test(t), "pending anchoring must be stated");
+});

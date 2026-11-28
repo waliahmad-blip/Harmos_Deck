@@ -37,6 +37,9 @@
     { name: "ARBITER",    glyph: "⬡", color: "#4aeff7" },
   ];
 
+  // Which trace key evidences each ward. No key -> the ward is unreported.
+  const WARD_TRACE_KEY = ["worker", "red_team", "compliance", "reality", "arbiter"];
+
   type Light = "calm" | "reasoning" | "sealed" | "veto";
   interface Entry { id: number; kind: "cmd" | "sys" | "prop" | "obj" | "edict"; text: string; tone: string; }
 
@@ -104,10 +107,9 @@
     wardLit = [false,false,false,false,false]; wardProgress = 0; edictVisible = false;
     push("cmd", `operator@q-deck:~$ evaluate · ${sc.label}`);
 
-    WARDS.forEach((_, i) => later(() => {
-      wardLit = wardLit.map((v, j) => j <= i ? true : v);
-      wardProgress = (i + 1) / WARDS.length;
-    }, 550 + i * 420));
+    // The arc does not light on a timer. Five wards igniting on a fixed
+    // stagger would claim five deliberations while one request is in flight.
+    // It replays only the stages the trace actually records, after it lands.
 
     let r: Record<string, unknown>;
     try {
@@ -127,6 +129,17 @@
     const rid = String(receipt.receipt_id ?? "");
     const score = typeof receipt.confidence_score === "number" ? receipt.confidence_score : null;
 
+    // A ward with no trace entry stays dark and says so. Darkness is data.
+    const traceKeys = trace ? Object.keys(trace).map((k) => k.toLowerCase()) : [];
+    const reported = WARD_TRACE_KEY.map((k) => traceKeys.some((t) => t.includes(k)));
+    reported.forEach((on, i) => later(() => {
+      wardLit = wardLit.map((v, j) => (j === i ? on : v));
+      wardProgress = reported.slice(0, i + 1).filter(Boolean).length / WARDS.length;
+    }, 120 + i * 140));
+    if (traceKeys.length === 0) {
+      push("sys", "no trace served · the arc stays dark rather than inventing five deliberations", "amber");
+    }
+
     later(() => push("prop", `WORKER — ${sc.description}${score !== null ? ` · confidence ${score.toFixed(2)}` : ""}`), 2800);
     later(() => {
       if (trace && (trace.red_team || trace.compliance)) {
@@ -139,7 +152,13 @@
     later(() => {
       const paused = verdict === "PAUSED";
       edictVerdict = verdict; edictHash = rid ? rid : "——"; edictScheme = receipt.evidence_label === "MLDSA87" ? "ML-DSA-87" : "UNDECLARED";
-      edictTime = new Date().toISOString().slice(11, 19);
+      // A cryptographic card carries the issuer's timestamp. The browser's
+      // clock is not evidence of when anything was sealed.
+      const issuedAt = receipt.sealed_at ?? receipt.created_at ?? receipt.timestamp ?? null;
+      const issuedMs = typeof issuedAt === "number"
+        ? issuedAt * (issuedAt < 1e12 ? 1000 : 1)
+        : typeof issuedAt === "string" ? Date.parse(issuedAt) : NaN;
+      edictTime = Number.isFinite(issuedMs) ? new Date(issuedMs).toISOString().slice(11, 19) : "——";
       edictVisible = true;
       push("edict", `⬡ EDICT — ${verdict}${paused ? " · ROUTED TO HITL ESCROW" : receipt.evidence_label === "MLDSA87" ? " · ML-DSA-87 SEALED" : " · EVIDENCE NONE"}`, paused ? "amber" : "intel");
       if (paused) {
@@ -147,7 +166,10 @@
         push("sys", "⛔ VETO EDICT · AEGIS: the room holds amber · type “override --countersign”");
       } else {
         light = "sealed"; emitSeal(1);
-        push("sys", "✓ anchored to Merkle ledger · the realm blooms behind you");
+        const anchorBlock = (receipt.anchor as Record<string, unknown> | undefined)?.block_height;
+        push("sys", typeof anchorBlock === "number"
+          ? `✓ Bitcoin-anchored at block ${anchorBlock} · the realm blooms behind you`
+          : "✓ committed to the day tree · Bitcoin anchor pending · the realm blooms behind you");
       }
       busy = false;
     }, 4200);

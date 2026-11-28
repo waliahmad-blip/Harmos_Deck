@@ -40,6 +40,7 @@
   import DeckWidgets from "../components/DeckWidgets.svelte";
   import ActiveOperations from "../components/ActiveOperations.svelte";
   import LiveRatesStrip from "../components/LiveRatesStrip.svelte";
+  import SystemVitals from "../components/SystemVitals.svelte";
   import RailTelemetry from "../components/RailTelemetry.svelte";
   import VerdictFeed from "../components/VerdictFeed.svelte";
   import EconomyFlow from "../components/EconomyFlow.svelte";
@@ -186,6 +187,7 @@
       <DeckWidgets />
       <ActiveOperations />
       <LiveRatesStrip />
+      <SystemVitals />
     </div>
 
     <!-- RIGHT RAIL — the protocol stack -->
