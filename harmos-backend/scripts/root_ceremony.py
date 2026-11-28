@@ -41,6 +41,9 @@ except ImportError:
 SEED_BYTES = 96
 SHARES_TOTAL = 5
 SHARES_THRESHOLD = 3
+# M1279 = 2^1279 - 1 (Mersenne prime, 1279 bits > 768-bit seed)
+# Required because shamirs default modulus is smaller than 96-byte seed.
+MODULUS = 2**1279 - 1
 CEREMONY_LOG = Path.home() / ".config/harmos/root_ceremony_log.json"
 SHARES_DIR = Path.home() / ".config/harmos/root_shares"
 
@@ -139,11 +142,16 @@ def _split_seed(seed: bytes) -> list:
     """3-of-5 Shamir split. Returns list of share dicts.
 
     shamirs 4.0: share object has .index (x) and .value (y).
-    Uses default modulus (no explicit override — matches interpolate).
+    Uses M1279 modulus (2^1^ - 1) — required because 96-byte seed
+    (768 bits) exceeds shamirs default modulus.
     """
     seed_int = int.from_bytes(seed, "big")
+    if seed_int >= MODULUS:
+        raise ValueError(
+            f"seed ({seed_int.bit_length()} bits) >= modulus "
+            f"({MODULUS.bit_length()} bits)")
     shares = shamirs.shares(seed_int, quantity=SHARES_TOTAL,
-                            threshold=SHARES_THRESHOLD)
+                            threshold=SHARES_THRESHOLD, modulus=MODULUS)
     return [
         {"index": int(s.index), "x": int(s.index), "y": int(s.value)}
         for s in shares
@@ -153,10 +161,12 @@ def _split_seed(seed: bytes) -> list:
 def _reconstruct_seed(shares: list) -> bytes:
     """Reconstruct seed from any 3 shares.
 
-    Uses shamirs.share() with default modulus (matches split).
+    Uses M1279 modulus (matches split).
     """
-    shamir_shares = [shamirs.share(s["x"], s["y"]) for s in shares]
-    seed_int = shamirs.interpolate(shamir_shares)
+    shamir_shares = [
+        shamirs.share(s["x"], s["y"], modulus=MODULUS) for s in shares
+    ]
+    seed_int = shamirs.interpolate(shamir_shares, modulus=MODULUS)
     return seed_int.to_bytes(SEED_BYTES, "big")
 
 
