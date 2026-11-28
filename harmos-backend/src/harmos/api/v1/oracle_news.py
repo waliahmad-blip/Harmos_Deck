@@ -95,3 +95,10 @@ async def correct_news_item(
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     return correction
+
+@router.get("/health", summary="Feed health (public)")
+async def news_health(
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Feed health — feed_mode, upstream status, item count, last fetch."""
+    return await oracle_news_service.health(db)

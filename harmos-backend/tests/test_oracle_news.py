@@ -163,3 +163,15 @@ async def test_correction_sealed(db):
     )).scalars().all()
     assert len(events) >= 1
     assert events[0].event_type == "ORACLE_NEWS_CORRECTION_SEALED"
+
+@pytest.mark.asyncio
+async def test_health(db):
+    """Health endpoint reports feed_mode, item_count, upstream status."""
+    await oracle_news_service.fetch_and_seal(db, topic="health", limit=2)
+    h = await oracle_news_service.health(db)
+    assert h["feed_mode"] in ("live", "seed", "cached")
+    assert h["item_count"] >= 2
+    assert h["last_fetch_at"] is not None
+    assert h["last_fetch_iso"] is not None
+    assert "upstream_configured" in h
+    assert "as_of" in h

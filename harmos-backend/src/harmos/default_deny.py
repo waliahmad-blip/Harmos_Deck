@@ -46,6 +46,7 @@ PUBLIC_ROUTES = frozenset({
     # proven by /auth/glyph/verify matching unauthenticated.
     ("POST", "/marketplace/verify"),
     ("GET", "/oracle/news"),
+    ("GET", "/oracle/news/health"),
     ("GET", "/oracle/news/{item_id}"),
     ("GET", "/oracle/news/{item_id}/proof"),
     ("POST", "/oracle/news/{item_id}/correct"),

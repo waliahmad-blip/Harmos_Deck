@@ -6,7 +6,7 @@ import re
 import secrets
 import time
 from typing import Any, Dict, List, Optional
-from sqlalchemy import select, desc
+from sqlalchemy import select, desc, func
 from sqlalchemy.ext.asyncio import AsyncSession
 from harmos.lib.seal import ActorContext, SealWriter
 from harmos.lib.seal.guard import TARGETS_KEY
@@ -359,6 +359,32 @@ class OracleNewsService:
             return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
         except Exception:
             return time.time()
+
+
+    async def health(self, db: AsyncSession) -> Dict[str, Any]:
+        """Feed health — what the frontend needs to render LIVE vs SEED honestly."""
+        import os
+        total = int((await db.execute(
+            select(func.count(OracleNewsItemModel.id))
+        )).scalar_one())
+        latest = (await db.execute(
+            select(OracleNewsItemModel).order_by(
+                desc(OracleNewsItemModel.retrieved_at)).limit(1)
+        )).scalars().first()
+        rss_url = os.environ.get("HARMOS_NEWS_RSS_URL")
+        return {
+            "feed_mode": latest.feed_mode if latest else "seed",
+            "upstream_configured": bool(rss_url),
+            "upstream_url_masked": (
+                rss_url.split("//")[-1].split("/")[0] if rss_url else None),
+            "item_count": total,
+            "last_fetch_at": latest.retrieved_at if latest else None,
+            "last_fetch_iso": (
+                time.strftime("%Y-%m-%dT%H:%M:%SZ",
+                              time.gmtime(latest.retrieved_at))
+                if latest else None),
+            "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        }
 
 
 oracle_news_service = OracleNewsService()
