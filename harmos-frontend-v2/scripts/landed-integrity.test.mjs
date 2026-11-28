@@ -360,3 +360,12 @@ test("every component honours reduced motion and shows keyboard focus", () => {
     }
   }
 });
+
+test("global polish: hashes wrap, scroll rails are themed, receipts print", () => {
+  const css = read(join(SRC, "app.css"));
+  assert.ok(/scrollbar-color/.test(css), "scroll rails must be drawn from the palette");
+  assert.ok(/overflow-wrap: anywhere/.test(css), "a 128-hex digest must never clip its container");
+  assert.ok(/text-wrap: balance/.test(css), "headings break on sense");
+  assert.ok(/@media print/.test(css), "a receipt must survive paper");
+  assert.ok(/prefers-reduced-transparency/.test(css), "glass must be optional");
+});
