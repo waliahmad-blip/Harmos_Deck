@@ -128,3 +128,24 @@ def merkle_root(leaf_hashes: list[str]) -> str:
         raise RuntimeError(
             "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
     return _RUST_MODULE.merkle_root(leaf_hashes)
+
+def domain_leaf_hash(domain: bytes, data: bytes) -> str:
+    """Domain-separated SHA-512: SHA-512(domain || data)."""
+    backend = _backend()
+    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+        return hashlib.sha512(domain + data).hexdigest()
+    if backend == "rust" and not _RUST_AVAILABLE:
+        raise RuntimeError(
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+    return _RUST_MODULE.domain_leaf_hash(domain, data)
+
+
+def domain_canonical_hash(domain: bytes, data: bytes) -> str:
+    """Domain-separated SHA-512 for canonical JSON."""
+    backend = _backend()
+    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+        return hashlib.sha512(domain + data).hexdigest()
+    if backend == "rust" and not _RUST_AVAILABLE:
+        raise RuntimeError(
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+    return _RUST_MODULE.domain_canonical_hash(domain, data)

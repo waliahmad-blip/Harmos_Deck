@@ -75,12 +75,12 @@ def canonical_bytes(value: Any) -> bytes:
 
 def payload_digest(payload: Mapping[str, Any]) -> str:
     """SHA-512 over the canonical form of a normalized payload."""
-    return hashlib.sha512(canonical_bytes(normalize_value(dict(payload or {})))).hexdigest()
+    return _rust_canonical_hash(canonical_bytes(normalize_value(dict(payload or {}))))
 
 
 def state_digest(snapshot: Mapping[str, Any]) -> str:
     """SHA-512 over the canonical form of a normalized snapshot."""
-    return hashlib.sha512(canonical_bytes(normalize_snapshot(snapshot))).hexdigest()
+    return _rust_canonical_hash(canonical_bytes(normalize_snapshot(snapshot)))
 
 
 def require_str(value: Any, label: str, max_len: int) -> str:
