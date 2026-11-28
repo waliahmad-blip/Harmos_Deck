@@ -462,7 +462,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   function fmt(n: number) { return n.toLocaleString("en-US"); }
   function sparkPts(s: number[]): string {
     const max = Math.max(10, ...s);
-    return s.map((v, i) => `${(i / (s.length - 1)) * 100},${30 - (v / max) * 26}`).join(" ");
+    const span = Math.max(1, s.length - 1);
+    const scale = max > 0 ? max : 1;
+    return s.map((v, i) => `${(i / span) * 100},${30 - (v / scale) * 26}`).join(" ");
   }
   function sincePat(w: Watchdog): string {
     const s = Math.floor((Date.now() - w.lastPat) / 1000);
@@ -806,7 +808,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             <div class="sn-pool-stat">
               <span class="sn-dim mono">SLASHED / JAILED</span>
               <span class="sn-pool-val font-display" style="color:{ACCENT}">{fmt(slashedTotal)}</span>
-              <span class="sn-dim mono">{((slashedTotal / stakedTotal) * 100).toFixed(1)}% of pool</span>
+              <span class="sn-dim mono">{(stakedTotal > 0 ? (slashedTotal / stakedTotal) * 100 : 0).toFixed(1)}% of pool</span>
             </div>
             <div class="sn-pool-stat">
               <span class="sn-dim mono">IMMUNE METRIC</span>

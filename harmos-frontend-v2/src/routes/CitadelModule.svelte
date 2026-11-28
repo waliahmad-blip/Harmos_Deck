@@ -97,7 +97,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     rotateState = "ROTATING"; rotateLog = []; actionError = "";
     try {
       const res = await gateway.citadel.rotateKeys().catch((e) => { refusal = { label: "ROTATE KEYS", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; }) as Any;
-      rotateLog = Array.isArray(res.log) ? (res.log as string[]) : ["rotation sealed"];
+      rotateLog = Array.isArray(res.log) ? (res.log as string[]) : ["rotation recorded"];
       if (typeof res.epoch === "number") epoch = res.epoch;
       rotateState = "DONE";
     } catch (e) { rotateState = "IDLE"; refuse(e, "KEY ROTATION"); }
@@ -391,7 +391,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           <div class="op-cell">
             <input class="op-input mono" bind:value={extendVal} placeholder="measurement (hex)" />
             <button class="op-btn mono" onclick={runExtend}>EXTEND PCR[{selPcr}]</button>
-            {#if extendState === "DONE"}<div class="op-verdict ok mono">✓ extended · receipt sealed</div>{/if}
+            {#if extendState === "DONE"}<div class="op-verdict ok mono">✓ extended · receipt signed</div>{/if}
           </div>
           <div class="op-cell">
             <input class="op-input mono" bind:value={resetAuth} placeholder="authorization code" />

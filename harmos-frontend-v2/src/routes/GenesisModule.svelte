@@ -286,12 +286,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <div class="hx-empty mono">NO MANIFESTS SERVED</div>
     {/each}
           </div>
+          {#if manifests[selMan]}
           <div class="man-detail">
             <div class="md-head mono">{manifests[selMan].name} · exports</div>
             <div class="md-exports mono">{#each manifests[selMan].exports as e (e)}<span class="md-export">{e}</span>{/each}</div>
             <div class="md-meta mono">WASI: {manifests[selMan].wasi.length ? manifests[selMan].wasi.join(", ") : "none"} · memory {manifests[selMan].memLimit}</div>
             <button class="gen-btn mono" onclick={() => (dlState = "DONE")}>{dlState === "DONE" ? "HASH VERIFIED ✓" : "DOWNLOAD BYTECODE"}</button>
           </div>
+          {/if}
         </div>
       </section>
 

@@ -348,3 +348,33 @@ test("ProofCheck: a missing proof is not reported as a confirmed anchor", async 
     });
   });
 });
+
+const TT = "components/ThemeToggle.svelte";
+const themeSnap = () => JSON.stringify([
+  document.documentElement.getAttribute("data-theme"),
+  document.documentElement.className,
+  document.body.getAttribute("data-theme"),
+  document.body.className,
+]);
+
+test("ThemeToggle actually changes the document theme", async () => {
+  await withMount(TT, {}, async (el) => {
+    const btn = el.querySelector("button");
+    assert.ok(btn, "the toggle must render a control");
+    const before = themeSnap();
+    btn.click(); flushSync();
+    assert.notEqual(themeSnap(), before, "clicking must change the theme on the document");
+  });
+});
+
+test("ThemeToggle toggles back rather than sticking", async () => {
+  await withMount(TT, {}, async (el) => {
+    const btn = el.querySelector("button");
+    const start = themeSnap();
+    btn.click(); flushSync();
+    const flipped = themeSnap();
+    assert.notEqual(flipped, start);
+    btn.click(); flushSync();
+    assert.equal(themeSnap(), start, "a second click must restore the original theme");
+  });
+});

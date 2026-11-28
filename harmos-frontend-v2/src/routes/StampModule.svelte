@@ -120,7 +120,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="st-empty">
           <span class="st-cube" aria-hidden="true"><i></i><i></i><i></i></span>
           <p class="st-empty-title">No twins yet</p>
-          <p class="st-empty-sub">Register the first physical asset. Its binding is sealed with an ML-DSA-87 attestation and a PUF fingerprint.</p>
+          <p class="st-empty-sub">Register the first physical asset. Its binding is signed with an ML-DSA-87 attestation and a PUF fingerprint.</p>
         </div>
       {:else}
         <div class="st-list">

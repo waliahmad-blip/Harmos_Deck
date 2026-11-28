@@ -111,7 +111,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     anchorBusy = true; anchorMsg = "";
     try {
       await gateway.chronicle.anchor({ target_chain: anchorRail, epoch_index: anchorEpoch }).catch((e) => { refusal = { label: "ANCHOR", message: e instanceof Error ? e.message : "The gateway refused this request." }; throw e; });
-      anchorMsg = `ANCHOR SEALED TO ${anchorRail}`;
+      anchorMsg = `ANCHORED TO ${anchorRail}`;
       await loadAnchors();
     } catch (e) { anchorMsg = e instanceof Error ? e.message : "ANCHOR FAILED"; }
     finally { anchorBusy = false; }

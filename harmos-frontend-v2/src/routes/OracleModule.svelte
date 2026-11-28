@@ -48,7 +48,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     { node: "KEY PROBE", risk: 96, note: "keys:false → fields 9-11 quarantined" },
     { node: "TIER ROUTER", risk: 61, note: "routed to T2 sandbox · egress sealed" },
     { node: "ZERO-EGRESS GATE", risk: 4, note: "outbound socket count = 0 ✓" },
-    { node: "SEALED OUTPUT", risk: 12, note: "response wrapped · ML-DSA signed" },
+    { node: "SIGNED OUTPUT", risk: 12, note: "response wrapped · ML-DSA signed" },
   ];
   async function runRouteSim(): Promise<void> {
     if (routeRunning) return;
@@ -193,10 +193,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // circuit-board rendering: chips + right-angle traces with vias + current pulses
   const HUB_ID = 0;
-  const chipW = (n: KgNode) => Math.max(13, n.label.length * 2.0 + 5) * (n.id === HUB_ID ? 1.18 : 1);
-  const chipH = (n: KgNode) => (n.id === HUB_ID ? 9.5 : 7.5);
+  const chipW = (n: KgNode) => (n ? Math.max(13, n.label.length * 2.0 + 5) * (n.id === HUB_ID ? 1.18 : 1) : 0);
+  const chipH = (n: KgNode) => (n?.id === HUB_ID ? 9.5 : 7.5);
   const PIN_OFFSETS = [-0.25, 0, 0.25];
   function pcbTrace(a: KgNode, b: KgNode): { d: string; vias: { x: number; y: number }[] } {
+    // An empty graph yields undefined endpoints; geometry must degrade, not throw.
+    if (!a || !b) return { d: "", vias: [] };
     const mx = (a.x + b.x) / 2;
     return {
       d: `M${a.x},${a.y} H${mx} V${b.y} H${b.x}`,
@@ -616,11 +618,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
           </svg>
           <div class="kg-side">
             <div class="kg-picks mono">
-              <span>A: <b>{KG_NODES[kgA].label}</b></span><span>B: <b>{KG_NODES[kgB].label}</b></span>
+              <span>A: <b>{KG_NODES[kgA]?.label ?? "—"}</b></span><span>B: <b>{KG_NODES[kgB]?.label ?? "—"}</b></span>
             </div>
             <div class="kg-path mono">
               {#if kgPathEdges.length}
-                {KG_NODES[kgA].label}{#each [...kgPathEdges].reverse() as [ , b] (b)} → {KG_NODES[b].label}{/each}
+                {KG_NODES[kgA]?.label ?? "—"}{#each [...kgPathEdges].reverse() as [ , b] (b)} → {KG_NODES[b]?.label ?? "—"}{/each}
                 <span class="kg-len">· {kgPathEdges.length} hops</span>
               {:else}
                 no path in {hopDepth}-hop subgraph

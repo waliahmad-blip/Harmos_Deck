@@ -1220,7 +1220,17 @@
     const W = el.clientWidth || 960;
     const H = el.clientHeight || 680;
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    // A device with hardware acceleration disabled, a blocklisted GPU, or an
+    // exhausted context pool throws here. That must degrade to the existing
+    // fatal-error surface, never escape as an uncaught throw that kills the page.
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    } catch (e) {
+      fatalError = "WEBGL CONTEXT UNAVAILABLE — this browser or device cannot open a 3D context ("
+        + (e instanceof Error ? e.message : String(e))
+        + "). Enable hardware acceleration or use a WebGL-capable browser to view the ascent.";
+      return;
+    }
     renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     renderer.setSize(W, H);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

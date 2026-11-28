@@ -227,3 +227,11 @@ test("ProofCheck refuses sample-substituted proof data", () => {
   const t = read(join(SRC, "routes", "ProofCheck.svelte"));
   assert.ok(/prov\.source !== "live"/.test(t), "a non-live proof must never reach the chain");
 });
+
+test("the WebGL renderer is created inside a guarded block", () => {
+  const t = read(join(SRC, "components", "MerkleAscent.svelte"));
+  assert.ok(
+    /try\s*\{\s*renderer = new THREE\.WebGLRenderer/.test(t),
+    "WebGL context creation must be guarded so a device without it degrades instead of crashing the page",
+  );
+});
