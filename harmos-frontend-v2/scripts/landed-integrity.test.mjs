@@ -222,3 +222,8 @@ test("every API prefix the client uses is proxied to the gateway", () => {
   assert.ok(m, "dispute prefix default not found");
   assert.ok(proxied.has(m[1]), `client uses ${m[1]} but vite does not proxy it`);
 });
+
+test("ProofCheck refuses sample-substituted proof data", () => {
+  const t = read(join(SRC, "routes", "ProofCheck.svelte"));
+  assert.ok(/prov\.source !== "live"/.test(t), "a non-live proof must never reach the chain");
+});

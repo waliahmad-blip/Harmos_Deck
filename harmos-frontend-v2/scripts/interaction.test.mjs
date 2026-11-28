@@ -56,6 +56,16 @@ async function withMount(rel, props, fn) {
   try { await fn(target); } finally { unmount(comp); target.remove(); }
 }
 const settle = async () => { await new Promise((r) => setTimeout(r, 0)); flushSync(); };
+const settleUntil = async (pred, ms = 3000) => {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    await new Promise((r) => setTimeout(r, 10));
+    flushSync();
+    if (pred()) return true;
+  }
+  return false;
+};
+
 const AR = "components/ActionRefusal.svelte";
 const FS = "components/FeedStale.svelte";
 const VP = "components/VerifyPanel.svelte";
@@ -292,6 +302,49 @@ test("the seed cannot be escaped before it is acknowledged", async () => {
       win.dispatchEvent(new win.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       flushSync();
       assert.ok(el.textContent.includes(seed), "Escape must not discard the only copy of the seed");
+    });
+  });
+});
+
+const PC = "routes/ProofCheck.svelte";
+
+test("ProofCheck mounts the real verification form", async () => {
+  await withGateway(() => json(404, { detail: "no proof" }), async () => {
+    await withMount(PC, {}, async (el) => {
+      assert.ok(el.querySelector("input"), "receipt input must render");
+      assert.ok(el.querySelector("button[type=submit]"), "check button must render");
+      assert.match(el.textContent, /SOURCE/);
+    });
+  });
+});
+
+test("ProofCheck: a failed gateway renders could-not-check, never an absent receipt", async () => {
+  await withGateway(() => json(500, { detail: "proof service down" }), async () => {
+    await withMount(PC, {}, async (el) => {
+      const inp = el.querySelector("input");
+      inp.value = "R-1";
+      inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+      flushSync();
+      el.querySelector("button[type=submit]").click();
+      await settleUntil(() => !/Checking this receipt/i.test(el.querySelector(".status").textContent));
+      const status = el.querySelector(".status").textContent;
+      assert.match(status, /Could not check/i, "a failed fetch must not become a verdict");
+      assert.match(status, /Nothing has been decided/i);
+      assert.equal(el.querySelectorAll(".step").length, 0, "no chain step may be asserted");
+    });
+  });
+});
+
+test("ProofCheck: a missing proof is not reported as a confirmed anchor", async () => {
+  await withGateway(() => json(404, { detail: "no proof for this receipt" }), async () => {
+    await withMount(PC, {}, async (el) => {
+      const inp = el.querySelector("input");
+      inp.value = "R-none";
+      inp.dispatchEvent(new win.Event("input", { bubbles: true }));
+      flushSync();
+      el.querySelector("button[type=submit]").click();
+      await settle();
+      assert.doesNotMatch(el.textContent, /Locked into Bitcoin/i);
     });
   });
 });

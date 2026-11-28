@@ -6,10 +6,11 @@
   async function loadProof(receiptNumber: string): Promise<ProofPayload> {
     const prov = await loadReceiptProof(receiptNumber);
     const p = prov.value;
-    if (!p) {
-      // The adapter could not establish a proof. That is "could not check" —
-      // never a claim that the receipt does not exist. VerifyPanel renders the
-      // throw as unreachable, which is the honest state.
+    // The adapter substitutes a labelled SAMPLE proof when the backend fails.
+    // Sample data must never reach the chain: a Merkle path recomputed over a
+    // sample would render a confirmed Bitcoin anchor from a failed fetch.
+    // Anything not live is "could not check", never a verdict.
+    if (!p || prov.source !== "live") {
       throw new Error(prov.reason || "The proof service did not answer.");
     }
     return {
