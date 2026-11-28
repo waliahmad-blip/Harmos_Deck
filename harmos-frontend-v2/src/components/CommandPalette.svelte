@@ -387,6 +387,12 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .mono { font-variant-numeric: tabular-nums; }
 
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .cp-list {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
      CommandPalette — PHASE 5 SECTION MAP & INTEGRATION NOTES

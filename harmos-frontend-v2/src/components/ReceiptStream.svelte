@@ -116,4 +116,10 @@
   .r-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
   @media (prefers-reduced-motion: reduce) { .r-empty-orb { animation: none; } .r-row:hover { transform: none; } }
   .s-unreported { color: #9fb3c8; opacity: 0.85; }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .r-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>

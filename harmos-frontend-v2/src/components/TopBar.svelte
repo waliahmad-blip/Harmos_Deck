@@ -207,4 +207,6 @@ import ThemeToggle from "./ThemeToggle.svelte";
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 </style>

@@ -480,6 +480,8 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
      Cockpit — PHASE 5 SECTION MAP & INTEGRATION NOTES

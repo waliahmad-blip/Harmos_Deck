@@ -173,4 +173,10 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .card {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>

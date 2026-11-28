@@ -298,4 +298,10 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   code, .mono { font-variant-numeric: tabular-nums; }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .wc-card {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>

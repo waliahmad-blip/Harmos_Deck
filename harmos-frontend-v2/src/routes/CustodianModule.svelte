@@ -1281,4 +1281,10 @@ import FeedStale from "../components/FeedStale.svelte";
     .cu-sealretry .sr-dot { animation: none; }
     .cu-sr-retry:hover { transform: none; }
   }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .cu-ledger {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>

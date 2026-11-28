@@ -195,4 +195,10 @@
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  /* A scroll container announces itself: thin themed rail, not a system bar. */
+  .mm-snippet {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
+  }
 </style>

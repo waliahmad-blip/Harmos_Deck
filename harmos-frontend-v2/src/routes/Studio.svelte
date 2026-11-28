@@ -490,6 +490,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════
