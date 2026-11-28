@@ -367,14 +367,13 @@ test("ThemeToggle actually changes the document theme", async () => {
   });
 });
 
-test("ThemeToggle toggles back rather than sticking", async () => {
+test("ThemeToggle cycles three choices and returns to the first", async () => {
   await withMount(TT, {}, async (el) => {
     const btn = el.querySelector("button");
     const start = themeSnap();
-    btn.click(); flushSync();
-    const flipped = themeSnap();
-    assert.notEqual(flipped, start);
-    btn.click(); flushSync();
-    assert.equal(themeSnap(), start, "a second click must restore the original theme");
+    const seen = [start];
+    for (let i = 0; i < 3; i++) { btn.click(); flushSync(); seen.push(themeSnap()); }
+    assert.equal(new Set(seen.slice(0, 3)).size, 3, "System, Light and Dark must be distinct");
+    assert.equal(seen[3], start, "three presses must return to the original choice");
   });
 });
