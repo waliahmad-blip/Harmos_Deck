@@ -34,6 +34,7 @@ from harmos.api.v1.mcp import router as mcp_router
 from harmos.api.v1.bazar import router as bazar_router
 from harmos.api.v1.proxy import receipts_router, router as proxy_router
 from harmos.api.v1.ask import router as ask_router
+from harmos.api.v1.oracle_news import router as oracle_news_router
 
 api_router = APIRouter(prefix="/v1")
 
@@ -41,6 +42,7 @@ api_router.include_router(conclave_router, tags=["Conclave"])
 api_router.include_router(identity_sso_router, tags=["Identity"])
 api_router.include_router(synod_router, tags=["Synod"])
 api_router.include_router(oracle_router, tags=["Oracle"])
+api_router.include_router(oracle_news_router, tags=["Oracle News"])
 api_router.include_router(citadel_router, tags=["Citadel"])
 api_router.include_router(stamp_router, tags=["Stamp"])
 api_router.include_router(sentinel_router, tags=["Sentinel"])
