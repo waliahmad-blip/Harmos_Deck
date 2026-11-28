@@ -1137,3 +1137,38 @@ in handoff. If a future requirement demands seal-layer coverage (e.g.,
 
 **Plane coverage:** anchors are infrastructure, not a plane. They serve
 the trees/proof planes. No plane seal needed.
+
+## 64. ORACLE / CITADEL / STAMP — pure computation, no seal
+
+**Finding (2026-11-27):** All three services have zero model imports and
+zero DB writes. They are pure computation.
+
+| Service | LOC | Model imports | DB writes | What it does |
+|---|---|---|---|---|
+| oracle_service.py | 1,704 | 0 | 0 | Price feeds, FX rates, market data |
+| citadel_service.py | 2,218 | 0 | 0 | Key management, rotation, capability checks |
+| stamp_service.py | 1,641 | 0 | 0 | Tag verification, transfer, dispute |
+
+**Why no seal-layer leaves:**
+
+The seal doctrine: "every authoritative state is sealed." These services
+have no authoritative state — they compute and return. Their inputs
+(price feeds, key material) come from external sources; their outputs
+are consumed by callers who persist the result.
+
+**Where their state actually lives:**
+- **Oracle:** prices consumed by `agora_service` (sealed via AgoraQuote)
+  and `custodian_service` (sealed via CustodySettlement)
+- **Citadel:** keys consumed by `identity_service` (sealed via
+  IdentityApiKeyModel) and `bazar_auth` (sealed via BazarSignerModel)
+- **Stamp:** tags consumed by `bazar_deals` (sealed via BazarDealModel)
+  and `verdict_service` (sealed via VerdictRecord)
+
+**Decision:** no seal-layer leaves. Their state is sealed at the
+consumer. Document in handoff. If a future requirement demands
+seal-layer coverage for a specific computation (e.g., "prove the oracle
+price at time T"), add it then.
+
+**Plane coverage:** oracle, citadel, stamp are infrastructure planes.
+Their authoritative state is sealed in the consuming plane. No plane
+seal needed.
