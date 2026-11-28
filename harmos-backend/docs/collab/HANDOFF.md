@@ -1094,3 +1094,46 @@ Opened session (6): 97 IN PROGRESS (Neon head — password works, alembic 2 behi
 Packets: A mutation survivors (~1d) · B Tier 2 4 items (~2d) · C Tier 3 3 items (~1.5d) · D S7 complete (~2d) · E S8/S9 (~4-6d) · total ~11-13d
 
 ACVP note: Automated Cryptographic Validation Protocol, NIST IR 8423. tests/test_acvp_nist.py runs NIST-published vectors for ML-DSA-87 + SLH-DSA. "12 passed" = 12 test functions; "1737/1737" = vector count inside them.
+
+## 63. ANCHORS — sealed by OTS, not seal layer
+
+**Finding (2026-11-27):** `EpochAnchorModel` and `AnchorProofModel` are
+never instantiated in `src/harmos/`. They are written by
+`scripts/anchor_epoch.py` (raw SQL, not ORM).
+
+**Why they don't need seal-layer leaves:**
+
+The OTS (OpenTimestamps) proof IS the cryptographic anchor. Each
+`AnchorProofModel` row carries `proof_bytes` + `proof_sha256` — a
+Bitcoin-timestamped proof that the day's Merkle root existed at a
+specific block height. That is a stronger anchor than a seal-layer leaf:
+it is externally verifiable against the Bitcoin chain, not just against
+Harmos's own signing key.
+
+Adding seal-layer leaves on top would be redundant defense-in-depth.
+The doctrine "every authoritative state is sealed" applies to state
+that is only verifiable through Harmos. Anchors are verifiable through
+Bitcoin — a stronger external anchor.
+
+**What the seal layer would add (if we chose to):**
+- Tamper-evidence for the anchor row itself (proof_bytes not modified
+  after creation)
+- Chain continuity across anchor rows
+
+**What OTS already provides:**
+- Bitcoin-timestamped proof of existence
+- External verifiability (any party can verify against Bitcoin)
+- Immutability (Bitcoin chain is append-only)
+
+**Decision:** anchors are sealed by OTS. No seal-layer leaves. Document
+in handoff. If a future requirement demands seal-layer coverage (e.g.,
+"prove the anchor row wasn't modified after creation"), add it then.
+
+**Files:**
+- `scripts/anchor_epoch.py` — writes anchors via raw SQL
+- `src/harmos/models/anchors.py` — ORM models (read-only from API)
+- `src/harmos/services/trees_service.py:91` — reads anchors for proof paths
+- `src/harmos/services/proof_service.py:30` — lists anchor tables in ledger
+
+**Plane coverage:** anchors are infrastructure, not a plane. They serve
+the trees/proof planes. No plane seal needed.
