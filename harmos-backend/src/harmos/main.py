@@ -95,6 +95,28 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def tenant_middleware(request, call_next):
+    """Resolve tenant_id from JWT and set on request.state for rate limiting.
+
+    Runs before route handlers. Falls back to None for anonymous requests
+    (rate limiter uses IP in that case).
+    """
+    tenant_id = None
+    auth = request.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        try:
+            from harmos.deps import decode_token
+            payload = decode_token(auth[7:])
+            if payload:
+                tenant_id = payload.get("sub")
+        except Exception:
+            pass
+    request.state.tenant_id = tenant_id
+    return await call_next(request)
+
+
+
 # Strip HTTPBearer from genuinely public operations. FastAPI emits the
 # scheme because default-deny lives on the app. Route-level
 # openapi_extra={"security": []} does not override a parent-level
