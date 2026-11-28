@@ -166,3 +166,45 @@ test("an absent receipt never renders a confirmed anchor", async () => {
     assert.doesNotMatch(t.querySelector(".status").textContent, /Locked into Bitcoin/i);
   });
 });
+
+test("the staleness clock actually ticks", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  try {
+    await withMount(FS, { label: "ORDERS" }, (el) => {
+      assert.match(el.textContent, /00:00/);
+      t.mock.timers.tick(61_000); flushSync();
+      assert.match(el.textContent, /01:01/);
+    });
+  } finally { t.mock.timers.reset(); }
+});
+
+test("staleness escalates to deep at two minutes, not before", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  try {
+    await withMount(FS, { label: "ORDERS" }, (el) => {
+      t.mock.timers.tick(119_000); flushSync();
+      assert.ok(!el.querySelector(".fs").classList.contains("fs-deep"), "must not escalate early");
+      t.mock.timers.tick(1_000); flushSync();
+      assert.ok(el.querySelector(".fs").classList.contains("fs-deep"), "must escalate at 120s");
+    });
+  } finally { t.mock.timers.reset(); }
+});
+
+test("the retry cooldown counts down and unlocks at zero", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval", "setTimeout"] });
+  let calls = 0;
+  try {
+    await withMount(AR, { label: "X", message: "m", dismiss: () => {}, retry: () => { calls++; }, retryAfterS: 3 }, (el) => {
+      const b = () => el.querySelector(".ar-retry");
+      assert.ok(b().disabled);
+      assert.match(b().textContent, /3s/);
+      t.mock.timers.tick(2_000); flushSync();
+      assert.ok(b().disabled, "still cooling down at 1s remaining");
+      assert.match(b().textContent, /1s/);
+      t.mock.timers.tick(1_000); flushSync();
+      assert.ok(!b().disabled, "must unlock when the cooldown expires");
+      b().click(); flushSync();
+      assert.equal(calls, 1);
+    });
+  } finally { t.mock.timers.reset(); }
+});

@@ -17,7 +17,12 @@ export async function bundleComponent(file, outfile, srcRoot, generate = "client
     external: ["svelte", "svelte/*"],
     alias: { $lib: join(srcRoot, "lib") },
     logLevel: "silent",
-    define: { "import.meta.env.DEV": "false", "import.meta.env.PROD": "true", "import.meta.env.MODE": '"test"' },
+    define: {
+      "import.meta.env": JSON.stringify({
+        DEV: false, PROD: true, MODE: "test",
+        VITE_API_URL: "", VITE_DISPUTE_API_PREFIX: "/v2",
+      }),
+    },
     plugins: [{
       name: "harmos-svelte",
       setup(b) {
