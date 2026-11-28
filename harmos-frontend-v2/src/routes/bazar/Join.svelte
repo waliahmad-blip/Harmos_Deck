@@ -1033,4 +1033,7 @@
 
   /* Clear the bazar mobile mini bar (.sl-mini, fixed bottom 10px, <=900px). */
   @media (max-width: 900px) { .jn-launch { bottom: 62px; } }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

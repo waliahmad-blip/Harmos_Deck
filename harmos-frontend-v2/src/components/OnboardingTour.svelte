@@ -151,4 +151,26 @@
     transform: translate(-50%, -50%);
   }
   .grow { flex: 1; }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

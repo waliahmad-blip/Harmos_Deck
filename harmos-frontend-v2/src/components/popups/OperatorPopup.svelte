@@ -167,4 +167,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
     color: var(--proof); border: 1px solid rgba(74,239,247,0.3);
     border-radius: 3px; background: rgba(74,239,247,0.06);
   }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

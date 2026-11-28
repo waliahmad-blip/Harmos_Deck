@@ -83,4 +83,15 @@
   .evidence-seal[data-verification="unverified"] .seal-verify { color: var(--ink-faint); }
   .evidence-seal.invalid { border-color: var(--alert); color: var(--alert); }
   .seal-sub { color: var(--alert); }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>

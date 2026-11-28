@@ -183,4 +183,17 @@
   .np-err { margin: 0; font-size: 11px; color: var(--alert); }
   @media (max-width: 560px) { .np-full-hash { grid-template-columns: repeat(16, minmax(0, 1fr)); } }
   @media (prefers-reduced-motion: reduce) { .np-plate, .np-sheet, .np-full-hash span { transition: none; } }
+
+  button:focus-visible, [role="button"]:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
+
+  input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>

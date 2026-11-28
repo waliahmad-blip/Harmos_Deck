@@ -27,4 +27,18 @@
 <style>
   .theme-toggle { display: inline-flex; align-items: center; gap: 6px; }
   .theme-toggle span { font-size: 10px; letter-spacing: 0.12em; }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

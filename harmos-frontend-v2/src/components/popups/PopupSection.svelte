@@ -69,4 +69,7 @@
   .v.proof { color: var(--proof); } .v.alert { color: var(--alert); }
 
   .ps-body { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

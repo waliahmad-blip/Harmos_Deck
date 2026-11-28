@@ -531,6 +531,12 @@
     .focus { position: static; transform: none; width: 100%; max-height: none; background: #fff; }
     .result { border-color: #999; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
      FocusOverlay — SECTION MAP & INTEGRATION NOTES

@@ -1502,4 +1502,7 @@
     .star-halo { opacity: 0.34; }
     .star-edge { animation: none; stroke-dashoffset: 0; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

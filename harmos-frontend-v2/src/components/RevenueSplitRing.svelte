@@ -136,4 +136,7 @@
     .rsr-seg { transition: none; }
   }
   .rsr-sub { display: block; margin-top: 2px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 7px; letter-spacing: .13em; color: rgba(180, 196, 214, 0.66); }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

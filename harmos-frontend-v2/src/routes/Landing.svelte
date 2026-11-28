@@ -1067,4 +1067,10 @@
     .vf-rune.r2 { animation: none; }
     .vf-rune.r3 { animation: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

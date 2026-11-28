@@ -146,4 +146,12 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .vf-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
   @media (prefers-reduced-motion: reduce) { .vf-empty-orb { animation: none; } }
   [role="button"] { cursor: pointer; }
+
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

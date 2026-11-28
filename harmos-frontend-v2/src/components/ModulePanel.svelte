@@ -453,6 +453,9 @@
   @media (forced-colors: active) {
     .dot, .chip { border: 1px solid CanvasText; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

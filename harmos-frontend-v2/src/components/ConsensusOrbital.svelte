@@ -108,4 +108,7 @@
     .s-a { transform: rotate(240deg) translateX(38px) rotate(-240deg); }
     .veto-ring { animation: none; opacity: 0.6; }
   }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

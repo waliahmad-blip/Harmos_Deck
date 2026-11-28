@@ -784,4 +784,12 @@
     .wt-stat:hover, .wt-chip:hover, .wt-act:hover:not(:disabled), .wt-empty-btn:hover,
     .wt-gate-btn:hover, .wt-gate-alt:hover, .wt-gate-recheck:hover, .wt-refresh:hover:not(:disabled), .wt-back:hover { transform: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
+
+  input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>

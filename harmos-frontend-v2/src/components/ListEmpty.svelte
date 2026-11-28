@@ -114,4 +114,7 @@
     .le-orbit, .le-scan { animation: none; }
     .le-medal { animation: none; }
   }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

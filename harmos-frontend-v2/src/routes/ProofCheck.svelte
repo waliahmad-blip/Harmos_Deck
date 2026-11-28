@@ -64,4 +64,7 @@
     .pc-panel { padding: 14px; }
   }
   @media (prefers-reduced-motion: reduce) { .pc-head, .pc-panel { animation-duration: .001ms; } }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

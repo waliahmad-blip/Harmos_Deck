@@ -202,4 +202,12 @@
     .quick-orb { bottom: 16px; }
     .orb-menu { width: 200px; bottom: 58px; }
   }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

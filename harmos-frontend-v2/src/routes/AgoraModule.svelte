@@ -993,4 +993,15 @@ import FeedStale from "../components/FeedStale.svelte";
     .ag-sell { animation: none; }
     .m-loading { animation: none; }
   }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

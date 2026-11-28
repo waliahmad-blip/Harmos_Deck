@@ -129,4 +129,7 @@
     .fs-halo, .fs-age-deep { animation: none; }
     .fs-retry:hover { transform: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

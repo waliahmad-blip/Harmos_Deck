@@ -122,4 +122,18 @@
   .sb-x { flex: none; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 6px; width: 22px; height: 22px; cursor: pointer; }
   @media (max-width: 560px) { .sb-row { flex-wrap: wrap; } .sb-msg { white-space: normal; } }
   @media (prefers-reduced-motion: reduce) { .sb-row { transition: none; } }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

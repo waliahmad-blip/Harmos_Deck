@@ -231,4 +231,23 @@ import ActionRefusal from "./ActionRefusal.svelte";
   @media (max-width: 768px) { .w-frame { padding: 10px 12px; } }
   .w-frame[role="button"] { cursor: pointer; transition: border-color 0.25s var(--ease-beat), box-shadow 0.25s var(--ease-beat); }
   .w-frame[role="button"]:hover { border-color: var(--w-accent); box-shadow: 0 0 18px color-mix(in srgb, var(--w-accent) 22%, transparent); }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

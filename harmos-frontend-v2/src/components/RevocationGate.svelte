@@ -86,4 +86,7 @@
   .rg-facts span[data-ok="false"] { color: var(--amber); }
   @media (max-width: 560px) { .revocation-gate { flex-direction: column; } }
   @media (prefers-reduced-motion: reduce) { .revocation-gate, .rg-ring, .rg-scan, .rg-core { transition: none; } }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

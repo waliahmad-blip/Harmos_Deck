@@ -292,4 +292,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   @media (prefers-reduced-motion: reduce) {
     .thru-bar { animation: none; }
   }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

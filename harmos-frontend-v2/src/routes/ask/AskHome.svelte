@@ -1243,4 +1243,7 @@
   @media (prefers-reduced-motion: reduce) {
     .wtw-scrim, .wtw-panel { animation-duration: .001ms; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

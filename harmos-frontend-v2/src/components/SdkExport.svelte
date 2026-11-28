@@ -476,4 +476,7 @@
     .sx-launch, .sx-stat, .sx-tog, .sx-act, .sx-mini, .sx-x, .sx-sel, .sx-input, .sx-leaf, .sx-chev { transition: none; }
     .sx-launch:hover, .sx-stat:hover, .sx-tog:active, .sx-act:active:not(:disabled), .sx-mini:active, .sx-x:active { transform: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

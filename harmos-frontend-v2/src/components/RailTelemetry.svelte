@@ -165,4 +165,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   @media (max-width: 768px) {
     .rail-tel { min-height: auto; }
   }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

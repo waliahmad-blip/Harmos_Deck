@@ -185,4 +185,12 @@
   @media (prefers-reduced-motion: reduce) { .ef-none-orb { animation: none; } }
   [role="button"] { cursor: pointer; }
   .hud-sub { margin: 2px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 7px; letter-spacing: .13em; color: rgba(180, 196, 214, 0.66); }
+
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

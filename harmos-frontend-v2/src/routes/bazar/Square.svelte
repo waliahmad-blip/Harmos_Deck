@@ -633,4 +633,9 @@
   @keyframes nsr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   @media (max-width: 760px) { .nsr-hex { font-size: 8px; } .nsr-head { font-size: 7px; } .nw-seal-read { padding: 8px 9px; } }
   @media (prefers-reduced-motion: reduce) { .nw-seal-dot { animation: none; opacity: .9; } .nw-seal-read { animation: none; } .nw-seal, .nw-seal-caret, .nsr-copy, .nsr-close { transition: none; } .nw-seal:active, .nsr-copy:active, .nsr-close:active { transform: none; } }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>

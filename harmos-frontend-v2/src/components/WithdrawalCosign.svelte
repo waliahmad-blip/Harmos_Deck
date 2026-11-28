@@ -287,4 +287,15 @@
       linear-gradient(168deg, rgba(13, 21, 34, 0.96), rgba(4, 8, 14, 0.99));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 28px 80px rgba(0, 0, 0, 0.72);
   }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  code, .mono { font-variant-numeric: tabular-nums; }
 </style>

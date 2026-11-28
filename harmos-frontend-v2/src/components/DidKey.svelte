@@ -45,4 +45,18 @@
   .dk-pub { color: var(--ink); }
   .dk-copy { font: inherit; font-size: 7px; letter-spacing: 0.12em; color: var(--proof); background: transparent; border: 1px solid var(--proof); border-radius: 5px; padding: 3px 6px; cursor: pointer; }
   .did-key.none { color: var(--amber); border-color: var(--amber); border-style: dashed; font-size: 8px; letter-spacing: 0.14em; }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

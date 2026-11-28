@@ -165,4 +165,23 @@
   .db-body { color: #9fb3c8 !important; font-size: 9px; cursor: help; }
   .db-unverified { margin-top: 4px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: 0.12em; color: #fbbf24; }
   @media (max-width: 560px) { .db-panel { padding: 13px; } .db-kv { flex-direction: column; gap: 2px; } .db-kv b { text-align: left; } }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

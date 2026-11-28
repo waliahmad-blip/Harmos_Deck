@@ -701,6 +701,19 @@
     .ref-entry.flash { animation: none; border-color: var(--harmos); box-shadow: 0 0 0 1px rgba(0,229,255,0.5); }
   }
   @media print { .rail, .codex-head .btn-ghost { display: none; } }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
+
+  input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

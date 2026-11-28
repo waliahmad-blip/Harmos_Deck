@@ -254,4 +254,10 @@
     .mt-svg .halo, .mt-svg .dash, .mt-svg .hotpath, .mt-svg .tick { animation: none; }
     .mt-help:hover, .mt-next:hover { transform: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

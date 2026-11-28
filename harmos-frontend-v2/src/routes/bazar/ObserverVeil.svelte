@@ -129,4 +129,15 @@
     .ov-body { padding: 14px 14px 12px; }
     .ov-plane { font-size: 12.5px; }
   }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

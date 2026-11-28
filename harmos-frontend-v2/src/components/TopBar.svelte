@@ -199,4 +199,12 @@ import ThemeToggle from "./ThemeToggle.svelte";
   }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
   @media print { .topbar { background: #fff; position: static; } .controls, .spark-box { display: none; } }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

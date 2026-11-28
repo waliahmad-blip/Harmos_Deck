@@ -255,4 +255,14 @@
   .cpanel dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: 10px; }
   .cpanel dt { color: rgba(233, 229, 243, 0.38); letter-spacing: 0.1em; text-transform: uppercase; }
   .cpanel dd { margin: 0; color: rgba(233, 229, 243, 0.82); word-break: break-all; }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  button:hover:not(:disabled) { filter: brightness(1.09); }
+  button:active:not(:disabled) { filter: brightness(.96); }
+
+  input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>

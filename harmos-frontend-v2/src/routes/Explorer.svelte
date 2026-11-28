@@ -452,6 +452,16 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     animation: rail-vpip-in 0.45s cubic-bezier(0.3,1.3,0.5,1) both; }
   @keyframes rail-vpip-in { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.45); } 100% { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .rail-vpip { animation: none; } .rail-item { transition: none; } }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

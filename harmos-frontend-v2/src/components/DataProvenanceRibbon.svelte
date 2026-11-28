@@ -46,4 +46,18 @@
   .d-mock { background: var(--ink-faint); }
   @media (max-width: 767px) { .provenance-ribbon { display: none; } }
   @media print { .provenance-ribbon { display: none; } }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>

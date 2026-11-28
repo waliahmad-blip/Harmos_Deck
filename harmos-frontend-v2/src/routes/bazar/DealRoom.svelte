@@ -686,4 +686,17 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   .lt-evidence { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
   .lt-evnote { font-size: 8px; letter-spacing: 0.06em; color: var(--ink-faint); }
   .bz-legacy { display: inline-block; margin-top: 6px; padding: 4px 8px; border: 1px solid rgba(245,158,11,0.5); border-radius: 6px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
+
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 </style>

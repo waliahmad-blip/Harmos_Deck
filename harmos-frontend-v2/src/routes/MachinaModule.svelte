@@ -1109,4 +1109,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .mm-feed:hover { border-color: rgba(0,229,255,.45); }
   @media (max-width: 640px) { .mm-feeds { gap: 5px 8px; } .mm-feed { font-size: 6.5px; padding: 4px 8px; } }
   @media (prefers-reduced-motion: reduce) { .mm-feed { transition: none; } }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

@@ -478,4 +478,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     .cc-card, .cc-reset, .cc-pre, .cc-go, .cc-mini, .cc-toggle, .cc-leaf, .cc-input, .cc-sel, .cc-range::-webkit-slider-thumb { transition: none; }
     .cc-reset:active, .cc-pre:active, .cc-go:hover:not(:disabled), .cc-go:active:not(:disabled), .cc-mini:active, .cc-range::-webkit-slider-thumb:hover { transform: none; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

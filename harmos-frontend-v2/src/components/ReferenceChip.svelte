@@ -44,4 +44,15 @@
   .reference-chip[data-status="stale"] .ref-status { color: var(--amber); border-color: var(--amber); }
   .reference-chip[data-status="unavailable"] { opacity: 0.6; border-color: var(--line); }
   .reference-chip[data-status="unavailable"] .ref-status { color: var(--ink-faint); }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>

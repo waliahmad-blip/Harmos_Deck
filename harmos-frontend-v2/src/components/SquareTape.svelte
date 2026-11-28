@@ -222,4 +222,7 @@
     .st-sep { display: none; }
     .st-go { flex: 1; text-align: center; }
   }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 </style>

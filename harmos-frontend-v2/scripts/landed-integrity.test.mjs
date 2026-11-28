@@ -346,3 +346,17 @@ test("the chamber's arc, clock and anchor claim are all evidence-bound", () => {
   assert.ok(!/anchored to Merkle ledger/.test(t), "commitment is not Bitcoin anchoring");
   assert.ok(/Bitcoin anchor pending/.test(t), "pending anchoring must be stated");
 });
+
+test("every component honours reduced motion and shows keyboard focus", () => {
+  for (const f of walk(SRC)) {
+    if (!/\.svelte$/.test(f)) continue;
+    const src = read(f);
+    if (!/<style/.test(src)) continue;
+    if (/animation|transition|@keyframes/.test(src)) {
+      assert.ok(/prefers-reduced-motion/.test(src), `${f} animates without honouring reduced motion`);
+    }
+    if (/<button/.test(src)) {
+      assert.ok(/:focus-visible/.test(src), `${f} has buttons with no visible keyboard focus`);
+    }
+  }
+});

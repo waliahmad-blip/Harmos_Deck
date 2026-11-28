@@ -23,4 +23,26 @@
   .audio-toggle { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; font-size: 9px; letter-spacing: 0.12em; color: var(--ink-faint); background: rgba(5,7,12,0.6); border: 1px solid var(--line); border-radius: var(--r-sm); cursor: pointer; transition: color 0.15s, border-color 0.15s, box-shadow 0.15s; }
   .audio-toggle:hover { color: var(--ink-dim); border-color: var(--line-strong); }
   .audio-toggle.on { color: var(--proof); border-color: rgba(74,239,247,0.35); box-shadow: 0 0 10px rgba(74,239,247,0.12); }
+
+  /* Reduced motion: durations collapse rather than vanish, so animationend
+     still fires and nothing that waits on it hangs. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--acc, #00e5ff);
+    outline-offset: 2px;
+  }
+
+  /* A disabled control must read as unavailable, not as a quiet enabled one. */
+  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  .mono { font-variant-numeric: tabular-nums; }
 </style>
