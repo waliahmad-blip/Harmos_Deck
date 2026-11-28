@@ -322,6 +322,16 @@ class FXRateQuote:
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
 
+    @property
+    def signature(self) -> str:
+        """Alias for oracle_signature — DTO reads .signature."""
+        return self.oracle_signature
+
+    @property
+    def timestamp(self) -> float:
+        """Alias for quoted_at — DTO reads .timestamp."""
+        return self.quoted_at
+
 
 @dataclass
 class RateLockAgreement:
