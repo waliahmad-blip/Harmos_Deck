@@ -19,6 +19,9 @@
 - Clicking a day leaf recomputes its leaf hash locally (not an inclusion proof).
 - Tutorial overlay: 7 steps, inline SVG, keyboard nav, first-visit, `?` re-open.
 - `/v2` proxy removed; no hardcoded `/v2` in `src`.
+- Coverage hole closed: `ask/AnswerCard` and `ask/RepairBlock` are mounted with a
+  real card in the interaction suite, including the case where nothing is offered
+  and no correction may appear. No module is left unexercised.
 
 ## Not buildable from the public contract — needs backend fields first
 

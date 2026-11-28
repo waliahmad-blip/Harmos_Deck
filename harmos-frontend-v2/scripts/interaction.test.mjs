@@ -445,3 +445,94 @@ test("progress dots jump directly to a step", async () => {
     assert.match(el.querySelector(".mt-title").textContent, /checkpoint log/i);
   });
 });
+
+// ── the two prop-taking Ask components, mounted with a real card ──────────
+const REPAIR = {
+  offered: true, path: "template",
+  issue_line: 'The claim "Second claim." has no bound source.',
+  corrected_answer: "A narrower answer that holds.",
+  next_step: "Bind a source to the second claim.",
+  escalation_note: "", refusal_reason: "", repair_hash: "f".repeat(64),
+};
+const CARD = {
+  query_id: "q-test-1", question: "Does the claim hold?", answer: "The recorded answer.",
+  domain: "general", risk: "low", level: "l1", channel: "web",
+  verdict: { state: "check", trust: "medium", evidence_strength: "medium", freshness: "current",
+    risk: "low", reasons: ["one claim unbound"], explanation: "Partly supported.",
+    abstained: false, abstain_reason: "", escalation_note: "", repair_wanted: true },
+  claims: [
+    { claim_id: "c1", text: "First claim.", claim_type: "fact", support: "supported",
+      source_urls: ["https://example.test/a"], risk: "low" },
+    { claim_id: "c2", text: "Second claim.", claim_type: "fact", support: "unsupported",
+      source_urls: [], risk: "low" },
+  ],
+  evidence: [
+    { evidence_id: "e1", url: "https://example.test/a", title: "Source A", publisher: "Example",
+      tier: "t2", authority_score: 0.7, snippet: "a snippet", published_at: null,
+      retrieved_at: 1760000000, freshness: "current", stance: "supports" },
+  ],
+  evidence_available: true, evidence_unavailable_reason: "", repair: REPAIR,
+  receipt: { receipt_id: "R-test-1", merkle_root: "a".repeat(64), question_hash: "b".repeat(64),
+    answer_hash: "c".repeat(64), evidence_root: "d".repeat(64), prev_hash: "e".repeat(64),
+    created_at: 1760000000, is_public: false, visibility: "private" },
+  cache: { hit: false, scope: "", age_seconds: 0, age_label: "", expires_in_s: 0 },
+  model_legs: ["leg-a"], created_at: 1760000000, latency_ms: 120,
+};
+
+test("AnswerCard renders only what the card carries", async () => {
+  await withMount("routes/ask/AnswerCard.svelte", { card: CARD }, async (el) => {
+    await settle();
+    const text = el.textContent;
+    assert.match(text, /The recorded answer\./);
+    assert.match(text, /First claim\./);
+    assert.match(text, /Second claim\./);
+    assert.ok(!/\bNaN\b|\bundefined\b|\[object Object\]/.test(text), "no raw placeholders");
+  });
+});
+
+test("AnswerCard's action rail is present and survives a press", async () => {
+  await withMount("routes/ask/AnswerCard.svelte", { card: CARD }, async (el) => {
+    await settle();
+    const acts = el.querySelectorAll("button.act");
+    assert.ok(acts.length >= 4, "evidence, repair, share and copy must all be reachable");
+    acts[0].click(); flushSync();
+    await settle();
+    assert.match(el.textContent, /The recorded answer\./, "the card must survive the press");
+  });
+});
+
+test("RepairBlock collapsed states the issue and asks to expand", async () => {
+  const toggles = [];
+  await withMount("routes/ask/RepairBlock.svelte",
+    { repair: REPAIR, queryId: "q-test-1", expanded: false, onToggle: () => toggles.push(1) },
+    async (el) => {
+      await settle();
+      assert.match(el.textContent, /no bound source/);
+      assert.ok(!/A narrower answer that holds\./.test(el.textContent),
+        "collapsed must not show the correction");
+      el.querySelector(".repair-head").click(); flushSync();
+      assert.equal(toggles.length, 1, "the head must ask the parent to expand");
+    });
+});
+
+test("RepairBlock expanded shows the correction and its hash", async () => {
+  await withMount("routes/ask/RepairBlock.svelte",
+    { repair: REPAIR, queryId: "q-test-1", expanded: true, onToggle: () => {} },
+    async (el) => {
+      await settle();
+      assert.match(el.textContent, /A narrower answer that holds\./);
+      assert.match(el.textContent, /GUIDANCE TEMPLATE/, "the repair path must be named");
+    });
+});
+
+test("RepairBlock with nothing offered invents no correction", async () => {
+  const empty = { ...REPAIR, offered: false, path: "", corrected_answer: "", issue_line: "", repair_hash: "" };
+  await withMount("routes/ask/RepairBlock.svelte",
+    { repair: empty, queryId: "q-test-1", expanded: true, onToggle: () => {} },
+    async (el) => {
+      await settle();
+      const text = el.textContent;
+      assert.ok(!/A narrower answer that holds\./.test(text), "no correction may appear");
+      assert.ok(!/\bNaN\b|\bundefined\b|\[object Object\]/.test(text), "no raw placeholders");
+    });
+});
