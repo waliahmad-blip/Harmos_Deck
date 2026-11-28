@@ -289,7 +289,13 @@ class BazarRealmModel(Base, SealedEntityMixin):
         }
 
 
-class BazarRealmMemberModel(Base):
+class BazarRealmMemberModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_REALM_MEMBER"
+
+    def seal_object_id(self) -> str:
+        """Natural identity — PK is autoincrement id."""
+        return f"{self.realm_id}:{self.herald_id}"
     """Realm roster row — membership is per-realm, reputation is global.
 
     Removing a member revokes access to the realm only; the Herald passport
@@ -668,7 +674,13 @@ class BazarListingModel(Base, SealedEntityMixin):
         }
 
 
-class BazarListingPhotoModel(Base):
+class BazarListingPhotoModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_LISTING_PHOTO"
+
+    def seal_object_id(self) -> str:
+        """Natural identity — PK is autoincrement id."""
+        return f"{self.listing_id}:{self.position}"
     """A listing photo — R2 object with a sealed content hash.
 
     The hash is what the listing manifest seals; the R2 key is where the
@@ -1042,7 +1054,13 @@ class BazarPaymentProofModel(Base, SealedEntityMixin):
 # SECTION 6: FULFILMENT — PHYSICAL TRACKING + DIGITAL SEALED DELIVERY
 # ==============================================================================
 
-class BazarShipmentModel(Base):
+class BazarShipmentModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_SHIPMENT"
+
+    def seal_object_id(self) -> str:
+        """Natural identity — PK is autoincrement id."""
+        return self.shipment_id
     """Physical fulfilment — courier, tracking number, checkpoint timeline.
 
     ``checkpoints`` is the raw carrier timeline (AfterShip/17track post-pilot;
@@ -1100,7 +1118,13 @@ class BazarShipmentModel(Base):
         }
 
 
-class BazarDigitalDeliveryModel(Base):
+class BazarDigitalDeliveryModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_DIGITAL_DELIVERY"
+
+    def seal_object_id(self) -> str:
+        """Natural identity — PK is autoincrement id."""
+        return self.delivery_id
     """Digital fulfilment — the sealed delivery state of m10's violet panel.
 
     The artifact itself (file/link) is encrypted at rest in R2 with the
@@ -1319,7 +1343,13 @@ class BazarDisputeRulingModel(Base, SealedEntityMixin):
 # SECTION 8: REPUTATION STAKES + GROWTH SURFACES
 # ==============================================================================
 
-class BazarVouchModel(Base):
+class BazarVouchModel(Base, SealedEntityMixin):
+    __seal_plane__ = "bazar"
+    __seal_object_type__ = "BAZAR_VOUCH"
+
+    def seal_object_id(self) -> str:
+        """Natural identity — PK is autoincrement id."""
+        return self.vouch_id
     """A vouch — one Herald staking their Verdict on a newcomer's word.
 
     Economics (Phase-0 lock): vouchee's first 3 deals clean → voucher +1.

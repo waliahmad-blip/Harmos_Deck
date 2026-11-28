@@ -897,6 +897,10 @@ class ListingService:
             )
             s.add(photo)
             await s.flush()
+            await _seal_bazar(s, photo, "BAZAR_LISTING_PHOTO_ATTACHED",
+                              content_sha256=photo.content_sha256,
+                              position=photo.position,
+                              byte_size=photo.byte_size)
             listing.version = int(listing.version or 1) + 1
             listing.manifest_hash = listing.compute_manifest_hash(
                 await self._photo_hashes(s, listing_id))
@@ -1456,6 +1460,10 @@ class DealService:
             )
             s.add(shipment)
             await s.flush()
+            await _seal_bazar(s, shipment, "BAZAR_SHIPMENT_CREATED",
+                              courier=shipment.courier,
+                              tracking_no=shipment.tracking_no,
+                              deal_id=shipment.deal_id)
             on_time = (deal.ship_deadline_at is None
                        or utc_now() <= deal.ship_deadline_at)
             _ship_ts = utc_now()
@@ -1504,10 +1512,14 @@ class DealService:
                 .order_by(desc(BazarShipmentModel.created_at)).limit(1)
             )).scalar_one_or_none()
             if shipment is not None:
+                _arm(s, shipment)
                 shipment.add_checkpoint("destination", "delivered",
                                         source=source)
                 shipment.delivered_at = now
                 shipment.delivered_source = source
+                await _seal_bazar(s, shipment, "BAZAR_SHIPMENT_DELIVERED",
+                                  delivered_source=source,
+                                  delivered_at=now)
 
             _arm(s, deal)
             await ChainWriter.seal(
@@ -1563,6 +1575,10 @@ class DealService:
             )
             s.add(delivery)
             await s.flush()
+            await _seal_bazar(s, delivery, "BAZAR_DIGITAL_DELIVERY_CREATED",
+                              payload_kind=delivery.payload_kind,
+                              payload_sha256=delivery.payload_sha256,
+                              deal_id=delivery.deal_id)
 
             now = utc_now()
             _arm(s, deal)
@@ -1658,10 +1674,16 @@ class DealService:
                 select(BazarDigitalDeliveryModel)
                 .where(BazarDigitalDeliveryModel.deal_id == deal.deal_id)
             )).scalar_one_or_none()
-            if delivery is not None and actor_kind == "engine":
-                delivery.auto_completed = True
-            if delivery is not None and actor_kind == "herald":
-                delivery.confirmed_at = now
+            if delivery is not None:
+                _arm(s, delivery)
+                if actor_kind == "engine":
+                    delivery.auto_completed = True
+                if actor_kind == "herald":
+                    delivery.confirmed_at = now
+                await _seal_bazar(s, delivery, "BAZAR_DIGITAL_DELIVERY_COMPLETED",
+                                  actor_kind=actor_kind,
+                                  auto_completed=bool(delivery.auto_completed),
+                                  confirmed_at=delivery.confirmed_at or 0.0)
 
         listing = (await s.execute(
             select(BazarListingModel).where(

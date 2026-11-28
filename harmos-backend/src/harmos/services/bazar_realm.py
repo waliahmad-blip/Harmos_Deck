@@ -195,6 +195,18 @@ class RealmService:
                 realm_id=realm.realm_id, herald_id=owner.herald_id,
                 role=MemberRole.OWNER)
             s.add(member)
+            await s.flush()
+            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
+                              role=str(member.role),
+                              herald_id=member.herald_id)
+            await s.flush()
+            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
+                              role=str(member.role),
+                              herald_id=member.herald_id)
+            await s.flush()
+            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
+                              role=str(member.role),
+                              herald_id=member.herald_id)
 
             # A new realm owner's home square defaults to the one they made.
             if not owner.home_realm_id:

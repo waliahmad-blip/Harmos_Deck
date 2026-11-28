@@ -96,6 +96,12 @@ async def _seal_bazar(session, obj, event_type: str, **extra) -> None:
         payload[k] = v if isinstance(v, str) else str(v)
     await SealWriter(session).append(
         obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+
+
+def _arm(db, obj) -> None:
+    """Register a target for the guard without flushing."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
 logger = logging.getLogger("harmos.bazar.reputation")
 
 # ==============================================================================
@@ -267,6 +273,11 @@ class VouchService:
             )
             s.add(row)
             await s.flush()
+            await _seal_bazar(s, row, "BAZAR_VOUCH_STAKED",
+                              voucher_herald_id=row.voucher_herald_id,
+                              vouchee_herald_id=row.vouchee_herald_id,
+                              window_deals=row.window_deals,
+                              note_sha256=row.note_sha256 or "")
 
             voucher.vouches_given = int(voucher.vouches_given or 0) + 1
             vouchee.vouches_received = int(vouchee.vouches_received or 0) + 1
@@ -844,9 +855,13 @@ class ModerationService:
                     BazarVouchModel.status == VouchStatus.STAKED)
             )).scalars().all()
             for vouch in received:
+                _arm(s, vouch)
                 vouch.status = VouchStatus.RELEASED
                 vouch.resolved_at = utc_now()
                 vouch.outcome_delta = 0
+                await _seal_bazar(s, vouch, "BAZAR_VOUCH_RELEASED",
+                                  status=str(vouch.status),
+                                  reason="vouchee_suspended")
 
             await _seal_bazar(s, herald, "BAZAR_HERALD_SUSPENDED",
                               status=herald.status,
@@ -921,6 +936,9 @@ class ModerationService:
             member.is_active = False
             member.removed_at = utc_now()
             member.removed_reason = reason
+            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_REMOVED",
+                              removed_reason=reason,
+                              removed_by=removed_by)
             realm.member_count = max(0, int(realm.member_count or 0) - 1)
             await _seal_bazar(s, realm, "BAZAR_REALM_MEMBER_REMOVED",
                               member_count=realm.member_count,
