@@ -24,7 +24,6 @@ from harmos.lib.seal.exceptions import SignerUnavailableError
 from harmos.config import settings
 from harmos.database import Base, get_async_engine, get_sync_engine
 from harmos.api.v1.router import api_router
-from harmos.api.v2_router import v2_router
 from harmos.default_deny import default_deny
 from fastapi import Depends as _DefaultDenyDepends
 from harmos.api.v1.verify import router as verify_router
@@ -198,7 +197,6 @@ Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 # ── Mount API Router ─────────────────────────────────────
 app.include_router(api_router)
-app.include_router(v2_router)
 # Router #22 mounts OUTSIDE the api_router assembly, per EDIT(28) "register
 # verify router" (D32). Do not move it into api_router: that changes mount
 # topology and is recorded as deliberate in D32 item 4.
