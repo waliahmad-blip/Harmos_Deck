@@ -26,7 +26,7 @@ listed; a proof is requested with a receipt id the caller already holds.
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import sqlalchemy as sa
@@ -69,19 +69,24 @@ class _Day:
     epoch_day: int
     digests: list[str]          # normalised lowercase hex, sorted
     root: str
+    receipt_ids: list[str] = field(default_factory=list)
+    receipt_ids: list[str] = field(default_factory=list)
 
 
 async def _days(db: AsyncSession) -> list[_Day]:
     rows = (await db.execute(sa.text(
-        "SELECT receipt_hash, created_at FROM ask_receipts"))).all()
-    by_day: dict[int, list[str]] = {}
-    for receipt_hash, created_at in rows:
+        "SELECT receipt_id, receipt_hash, created_at FROM ask_receipts"))).all()
+    by_day: dict[int, list[tuple[str, str]]] = {}
+    for receipt_id, receipt_hash, created_at in rows:
         by_day.setdefault(epoch_day_of(created_at), []).append(
-            epoch.normalise_digest(receipt_hash).hex())
+            (receipt_id, epoch.normalise_digest(receipt_hash).hex()))
     days = []
     for day in sorted(by_day):
-        digests = sorted(by_day[day])
-        days.append(_Day(day, digests, epoch.epoch_root(digests)))
+        pairs = sorted(by_day[day], key=lambda x: x[1])
+        digests = [d for _, d in pairs]
+        receipt_ids = [r for r, _ in pairs]
+        days.append(_Day(day, digests, epoch.epoch_root(digests),
+                         receipt_ids=receipt_ids))
     return days
 
 
@@ -115,7 +120,7 @@ async def registry_tree(db: AsyncSession) -> dict[str, Any]:
                        "Section 9 item 10 and root authentication is D-19, both unruled")}
 
 
-async def trees(db: AsyncSession, epoch_day: int | None) -> dict[str, Any]:
+async def trees(db: AsyncSession, epoch_day: int | None, include_receipt_ids: bool = False) -> dict[str, Any]:
     days = await _days(db)
     known = {d.epoch_day: d for d in days}
     if epoch_day is None:
@@ -131,7 +136,8 @@ async def trees(db: AsyncSession, epoch_day: int | None) -> dict[str, Any]:
         day_tree = {"available": True, "epoch_day": epoch_day, "size": len(day.digests),
                     "root": day.root, "truncated": len(day.digests) > len(listed),
                     "leaves": [{"index": i, "digest": d,
-                                "leaf_hash": epoch.leaf_hash(bytes.fromhex(d)).hex()}
+                                "leaf_hash": epoch.leaf_hash(bytes.fromhex(d)).hex(),
+                                **({"receipt_id": day.receipt_ids[i] if i < len(day.receipt_ids) else None} if include_receipt_ids else {})}
                                for i, d in enumerate(listed)]}
     day_tree["anchor"] = await _anchor_for(db, epoch_day)
     return {"as_of": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

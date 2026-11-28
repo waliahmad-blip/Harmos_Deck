@@ -512,7 +512,12 @@ async def simulate_action_cost(action: str = Query(...), plan: str = Query("free
 
 @router.get("/billing/currencies/quotes")
 async def get_all_currency_quotes():
-    """Returns real-time sovereign oracle pricing for all supported fiat and crypto assets."""
+    """Returns sovereign oracle pricing for all supported fiat and crypto assets.
+
+    feed_mode: "seed" — these are seeded values, not a live feed.
+    A live upstream connector (CoinGecko/Binance) is a separate build.
+    Frontend must NOT call upstream directly (leaked key, bypasses seal).
+    """
     quotes = {
         asset.value: {
             "asset": asset.value,
@@ -521,7 +526,13 @@ async def get_all_currency_quotes():
         }
         for asset in PaymentAsset
     }
-    return {"quotes": quotes, "base_currency": "USD"}
+    return {
+        "quotes": quotes,
+        "base_currency": "USD",
+        "feed_mode": "seed",
+        "reason": "seeded values — live upstream connector not yet built",
+        "as_of": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+    }
 
 
 @router.post("/billing/currencies/quote")

@@ -555,6 +555,7 @@ async def batch_verify(body: BatchVerifyReceiptsRequest):
 
 
 @router.get("/receipts/{receipt_id}/merkle-proof", response_model=MerkleProofResponse)
+@router.get("/conclave/receipts/{receipt_id}/merkle-proof", response_model=MerkleProofResponse, include_in_schema=True)
 async def get_receipt_merkle_proof(
     receipt_id: str,
     db: AsyncSession = Depends(get_db),

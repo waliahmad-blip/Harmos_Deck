@@ -19,9 +19,11 @@ router = APIRouter(prefix="/trees", tags=["Trees"])
 async def get_trees(
     epoch_day: int | None = Query(None, ge=19700101, le=99991231,
                                   description="YYYYMMDD UTC; default the latest day with receipts"),
+    include_receipt_ids: bool = Query(False,
+                                      description="Include receipt_id per leaf (opt-in; default off for privacy)"),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    return await trees_service.trees(db, epoch_day)
+    return await trees_service.trees(db, epoch_day, include_receipt_ids=include_receipt_ids)
 
 
 @router.get("/proof/{receipt_id}", summary="Leaf to day root to checkpoint root to anchor")

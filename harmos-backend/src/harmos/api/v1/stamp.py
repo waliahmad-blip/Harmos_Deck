@@ -224,6 +224,7 @@ class FXQuoteResponseDTO(BaseModel):
     ttl_seconds: int
     pqc_signature: str
     quoted_at: str
+    signature_status: str = "signed"  # "signed" | "unsigned"
 
 
 class FXLockDetailDTO(BaseModel):
@@ -988,6 +989,8 @@ async def get_fx_quote(pair: str):
         )
 
     quote = oracle.get_rate(norm_pair)
+    sig = quote.signature or ""
+    sig_status = "unsigned" if sig.startswith("UNSIGNED:") else "signed"
     return FXQuoteResponseDTO(
         pair=quote.pair,
         bid=quote.bid,
@@ -995,8 +998,9 @@ async def get_fx_quote(pair: str):
         mid=quote.rate,
         rate=quote.rate,
         ttl_seconds=quote.ttl_seconds,
-        pqc_signature=quote.signature,
+        pqc_signature=sig,
         quoted_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(quote.timestamp)),
+        signature_status=sig_status,
     )
 
 

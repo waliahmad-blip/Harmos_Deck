@@ -132,20 +132,22 @@ def merkle_root(leaf_hashes: list[str]) -> str:
 def domain_leaf_hash(domain: bytes, data: bytes) -> str:
     """Domain-separated SHA-512: SHA-512(domain || data)."""
     backend = _backend()
-    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+    has_rust = _RUST_AVAILABLE and hasattr(_RUST_MODULE, "domain_leaf_hash")
+    if backend == "python" or (backend == "auto" and not has_rust):
         return hashlib.sha512(domain + data).hexdigest()
-    if backend == "rust" and not _RUST_AVAILABLE:
+    if backend == "rust" and not has_rust:
         raise RuntimeError(
-            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs.domain_leaf_hash missing")
     return _RUST_MODULE.domain_leaf_hash(domain, data)
 
 
 def domain_canonical_hash(domain: bytes, data: bytes) -> str:
     """Domain-separated SHA-512 for canonical JSON."""
     backend = _backend()
-    if backend == "python" or (backend == "auto" and not _RUST_AVAILABLE):
+    has_rust = _RUST_AVAILABLE and hasattr(_RUST_MODULE, "domain_canonical_hash")
+    if backend == "python" or (backend == "auto" and not has_rust):
         return hashlib.sha512(domain + data).hexdigest()
-    if backend == "rust" and not _RUST_AVAILABLE:
+    if backend == "rust" and not has_rust:
         raise RuntimeError(
-            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs not installed")
+            "HARMOS_SEAL_BACKEND=rust but harmos_seal_rs.domain_canonical_hash missing")
     return _RUST_MODULE.domain_canonical_hash(domain, data)

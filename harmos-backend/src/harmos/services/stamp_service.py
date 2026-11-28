@@ -1280,7 +1280,12 @@ class SovereignFXOracle:
             quoted_at=time.time(),
         )
 
-        quote.oracle_signature = self._sign_digest(quote.canonical_digest())
+        try:
+            quote.oracle_signature = self._sign_digest(quote.canonical_digest())
+        except Exception as exc:
+            # Signer unavailable (HARMOS_PQC_PRIVATE_KEY not set).
+            # Return unsigned quote with honest marker — never fake a signature.
+            quote.oracle_signature = f"UNSIGNED:{type(exc).__name__}"
         return quote
 
     def verify_quote(self, quote: FXRateQuote) -> bool:

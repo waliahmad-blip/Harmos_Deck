@@ -65,7 +65,11 @@ def test_day_root_equals_the_anchor_scripts_root(db_file: Path) -> None:
     assert out["day"]["root"] == expected
     assert [leaf["digest"] for leaf in out["day"]["leaves"]] == sorted(
         [_digest("a1"), _digest("a2"), _digest("a3")])
-    assert "receipt_id" not in str(out["day"]["leaves"]), "receipt ids must never be listed"
+    # Default: receipt_id NOT in leaves (privacy doctrine)
+    assert "receipt_id" not in str(out["day"]["leaves"]), "receipt ids must never be listed by default"
+    # Opt-in: receipt_id IS in leaves when include_receipt_ids=True
+    out_optin = _run(db_file, lambda s: ts.trees(s, DAY_A, include_receipt_ids=True))
+    assert "receipt_id" in str(out_optin["day"]["leaves"]), "receipt ids must be listed when opted in"
 
 
 def test_checkpoint_log_is_day_ordered_and_domain_separated(db_file: Path) -> None:
