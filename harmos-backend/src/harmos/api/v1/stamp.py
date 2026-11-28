@@ -982,7 +982,8 @@ async def get_fx_quote(pair: str):
     """Returns an authoritative, post-quantum signed FX rate quote with microsecond timestamping."""
     oracle = stamp_pipeline.fx_oracle
     norm_pair = pair.upper().replace("-", "/")
-    if norm_pair not in oracle.rates and not any(p.startswith(norm_pair) for p in oracle.rates):
+    if norm_pair not in oracle.BASE_RATES and not any(
+            p.startswith(norm_pair) for p in oracle.BASE_RATES):
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"FX currency pair '{pair}' not supported by sovereign oracle.",
