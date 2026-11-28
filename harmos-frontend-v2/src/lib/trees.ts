@@ -74,7 +74,7 @@ export interface ConsistencyPayload {
  */
 export async function loadConsistency(from: number, to: number): Promise<Prov<ConsistencyPayload>> {
   try {
-    const v = await api.request<ConsistencyPayload>(`/v1/trees/consistency?from=${from}&to=${to}`);
+    const v = await api.request<ConsistencyPayload>(`/v1/trees/consistency?from_size=${from}&to_size=${to}`);
     return live(v);
   } catch (err) {
     const why = err instanceof Error ? err.message : String(err);

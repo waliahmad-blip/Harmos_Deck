@@ -275,3 +275,17 @@ test("a consistency proof is never substituted with sample data", () => {
   assert.ok(!/SAMPLE/.test(m[0]), "a consistency proof cannot be fabricated");
   assert.ok(/unavailable/.test(m[0]), "failure must be unavailable");
 });
+
+test("consistency query params match the names the API requires", () => {
+  const t = read(join(SRC, "lib", "trees.ts"));
+  assert.ok(/consistency\?from_size=\$\{from\}&to_size=\$\{to\}/.test(t),
+    "the API rejects from/to with 422; it requires from_size/to_size");
+  const p = read(join(SRC, "components", "ConsistencyPanel.svelte"));
+  assert.ok(/from_size=/.test(p), "the panel must use the same param names");
+});
+
+test("only routes the API actually serves are called", () => {
+  const t = read(join(SRC, "lib", "trees.ts"));
+  assert.ok(!/\/v1\/conclave\/receipts/.test(t),
+    "OpenAPI publishes /v1/receipts/{id}/merkle-proof; the conclave-prefixed path is not served");
+});
