@@ -103,3 +103,63 @@ async def test_get_item(db):
 async def test_get_item_not_found(db):
     item = await oracle_news_service.get_item(db, "nws_nonexistent")
     assert item is None
+
+@pytest.mark.asyncio
+async def test_correct_item_append_only(db):
+    """Correction preserves original content_hash, updates item."""
+    result = await oracle_news_service.fetch_and_seal(db, topic="corr", limit=1)
+    item = result["items"][0]
+    original_hash = item.content_hash
+
+    correction = await oracle_news_service.correct_item(
+        db, item_id=item.item_id, reason="typo in headline",
+        new_headline="Corrected headline")
+
+    assert correction["original_content_hash"] == original_hash
+    assert correction["new_content_hash"] != original_hash
+    assert correction["reason"] == "typo in headline"
+
+    # Item updated
+    updated = await oracle_news_service.get_item(db, item.item_id)
+    assert updated["headline"] == "Corrected headline"
+    assert updated["content_hash"] == correction["new_content_hash"]
+    assert len(updated["corrections"]) == 1
+    assert updated["corrections"][0]["original_content_hash"] == original_hash
+
+
+@pytest.mark.asyncio
+async def test_correct_item_not_found(db):
+    with pytest.raises(ValueError, match="not found"):
+        await oracle_news_service.correct_item(
+            db, item_id="nws_nonexistent", reason="test")
+
+
+@pytest.mark.asyncio
+async def test_correct_item_identical_hash_rejected(db):
+    """Correction producing identical content_hash is rejected."""
+    result = await oracle_news_service.fetch_and_seal(db, topic="corr2", limit=1)
+    item = result["items"][0]
+    with pytest.raises(ValueError, match="identical content_hash"):
+        await oracle_news_service.correct_item(
+            db, item_id=item.item_id, reason="no change",
+            new_headline=item.headline, new_summary=item.summary)
+
+
+@pytest.mark.asyncio
+async def test_correction_sealed(db):
+    """Correction produces ORACLE_NEWS_CORRECTION_SEALED event."""
+    result = await oracle_news_service.fetch_and_seal(db, topic="corr3", limit=1)
+    item = result["items"][0]
+    correction = await oracle_news_service.correct_item(
+        db, item_id=item.item_id, reason="test",
+        new_headline="New headline")
+
+    events = (await db.execute(
+        select(SealEventModel).where(
+            SealEventModel.plane == "oracle",
+            SealEventModel.object_type == "ORACLE_NEWS_CORRECTION",
+            SealEventModel.object_id == correction["correction_id"],
+        )
+    )).scalars().all()
+    assert len(events) >= 1
+    assert events[0].event_type == "ORACLE_NEWS_CORRECTION_SEALED"

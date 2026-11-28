@@ -130,17 +130,7 @@ class OracleNewsService:
             "items": sealed,
         }
 
-    async def _fetch_upstream(
-        self, topic: str, limit: int,
-    ) -> tuple[List[Dict[str, Any]], str, Optional[str]]:
-        """Fetch from upstream. Returns (items, feed_mode, reason)."""
-        try:
-            import httpx
-            # Placeholder upstream — replace with real RSS/API
-            # For now: return seed with honest feed_mode
-            return self._seed_items(topic, limit), "seed", "no upstream configured"
-        except Exception as exc:
-            return [], "live", f"upstream failed: {type(exc).__name__}"
+
 
     def _seed_items(self, topic: str, limit: int) -> List[Dict[str, Any]]:
         """Seed items — honest feed_mode='seed'."""
@@ -208,6 +198,167 @@ class OracleNewsService:
         d["body_excerpt"] = row.body_excerpt
         d["corrections"] = [c.to_dict() for c in corrections]
         return d
+
+
+    async def correct_item(
+        self, db: AsyncSession, *, item_id: str, reason: str,
+        new_headline: Optional[str] = None,
+        new_summary: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Append-only correction. Original content_hash preserved in
+        correction row. Item updated, but history is never lost."""
+        item = (await db.execute(
+            select(OracleNewsItemModel).where(
+                OracleNewsItemModel.item_id == item_id)
+        )).scalars().first()
+        if item is None:
+            raise ValueError(f"item {item_id} not found")
+
+        original_hash = item.content_hash
+        final_headline = (new_headline or item.headline)[:512]
+        final_summary = (new_summary or item.summary)[:2000]
+        new_hash = _content_hash(final_headline, final_summary, item.url)
+
+        if new_hash == original_hash:
+            raise ValueError("correction produces identical content_hash")
+
+        correction_id = f"cor_{secrets.token_hex(8)}"
+        correction = OracleNewsCorrectionModel(
+            correction_id=correction_id,
+            item_id=item_id,
+            original_content_hash=original_hash,
+            new_content_hash=new_hash,
+            reason=reason[:2000],
+            corrected_at=time.time(),
+        )
+        db.add(correction)
+        await db.flush()
+        await _seal_oracle(db, correction, "ORACLE_NEWS_CORRECTION_SEALED",
+                           original_hash=original_hash,
+                           new_hash=new_hash,
+                           reason=reason[:200])
+
+        _arm(db, item)
+        item.headline = final_headline
+        item.summary = final_summary
+        item.content_hash = new_hash
+        await _seal_oracle(db, item, "ORACLE_NEWS_ITEM_CORRECTED",
+                           original_hash=original_hash,
+                           new_hash=new_hash,
+                           correction_id=correction_id)
+
+        return correction.to_dict()
+
+    async def _fetch_upstream(
+        self, topic: str, limit: int,
+    ) -> tuple[List[Dict[str, Any]], str, Optional[str]]:
+        """Fetch from upstream RSS. Returns (items, feed_mode, reason).
+
+        feed_mode:
+          - "live": RSS fetched + parsed successfully
+          - "seed": HARMOS_NEWS_RSS_URL not set, or fetch failed
+        """
+        import os
+        rss_url = os.environ.get("HARMOS_NEWS_RSS_URL")
+        if not rss_url:
+            return self._seed_items(topic, limit), "seed", \
+                "HARMOS_NEWS_RSS_URL not set — using seed items"
+
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.get(rss_url)
+            if resp.status_code != 200:
+                return [], "live", f"upstream HTTP {resp.status_code}"
+            items = self._parse_rss(resp.text, topic, limit)
+            if not items:
+                return [], "live", "upstream returned no items"
+            return items, "live", None
+        except Exception as exc:
+            return [], "live", f"upstream failed: {type(exc).__name__}: {str(exc)[:100]}"
+
+    def _parse_rss(
+        self, xml_text: str, topic: str, limit: int,
+    ) -> List[Dict[str, Any]]:
+        """Parse RSS 2.0 or Atom. Returns list of raw item dicts."""
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(xml_text)
+        except ET.ParseError:
+            return []
+
+        items = []
+        # RSS 2.0: <rss><channel><item>
+        for item in root.iter("item"):
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            desc = (item.findtext("description") or "").strip()
+            pub_date = (item.findtext("pubDate") or "").strip()
+            if not title or not link:
+                continue
+            items.append({
+                "headline": title[:512],
+                "summary": desc[:2000],
+                "url": link[:1024],
+                "publisher": self._extract_publisher(link),
+                "source_tier": "t3",
+                "published_at": self._parse_pubdate(pub_date),
+                "retrieved_at": time.time(),
+                "topic": topic,
+                "assets": [],
+                "stance": "neutral",
+            })
+            if len(items) >= limit:
+                break
+
+        # Atom: <feed><entry>
+        if not items:
+            for entry in root.iter("{http://www.w3.org/2005/Atom}entry"):
+                title = (entry.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
+                link_el = entry.find("{http://www.w3.org/2005/Atom}link")
+                link = link_el.get("href", "") if link_el is not None else ""
+                summary = (entry.findtext("{http://www.w3.org/2005/Atom}summary") or "").strip()
+                pub = (entry.findtext("{http://www.w3.org/2005/Atom}published") or "").strip()
+                if not title or not link:
+                    continue
+                items.append({
+                    "headline": title[:512],
+                    "summary": summary[:2000],
+                    "url": link[:1024],
+                    "publisher": self._extract_publisher(link),
+                    "source_tier": "t3",
+                    "published_at": self._parse_pubdate(pub),
+                    "retrieved_at": time.time(),
+                    "topic": topic,
+                    "assets": [],
+                    "stance": "neutral",
+                })
+                if len(items) >= limit:
+                    break
+
+        return items
+
+    def _extract_publisher(self, url: str) -> str:
+        from urllib.parse import urlparse
+        try:
+            host = urlparse(url).hostname or ""
+            return host.replace("www.", "")[:256] or "unknown"
+        except Exception:
+            return "unknown"
+
+    def _parse_pubdate(self, s: str) -> float:
+        if not s:
+            return time.time()
+        try:
+            from email.utils import parsedate_to_datetime
+            return parsedate_to_datetime(s).timestamp()
+        except Exception:
+            pass
+        try:
+            from datetime import datetime
+            return datetime.fromisoformat(s.replace("Z", "+00:00")).timestamp()
+        except Exception:
+            return time.time()
 
 
 oracle_news_service = OracleNewsService()

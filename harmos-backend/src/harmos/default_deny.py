@@ -48,6 +48,7 @@ PUBLIC_ROUTES = frozenset({
     ("GET", "/oracle/news"),
     ("GET", "/oracle/news/{item_id}"),
     ("GET", "/oracle/news/{item_id}/proof"),
+    ("POST", "/oracle/news/{item_id}/correct"),
     ("GET", "/trees"),
     ("GET", "/proof/summary"),
     ("GET", "/bazar/signers"),

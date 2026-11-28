@@ -69,3 +69,29 @@ async def get_news_proof(
         "checkpoint": {"size": None, "root": None},
         "anchor": {"status": "pending", "bitcoin_height": None},
     }
+
+from pydantic import BaseModel, Field
+
+
+class CorrectionRequest(BaseModel):
+    reason: str = Field(..., min_length=1, max_length=2000)
+    new_headline: Optional[str] = Field(None, max_length=512)
+    new_summary: Optional[str] = Field(None, max_length=2000)
+
+
+@router.post("/{item_id}/correct", summary="Append a correction (public)")
+async def correct_news_item(
+    item_id: str,
+    body: CorrectionRequest,
+    db: AsyncSession = Depends(get_db),
+) -> Dict[str, Any]:
+    """Append-only correction. Original content_hash preserved in
+    correction row. Item updated, history never lost."""
+    try:
+        correction = await oracle_news_service.correct_item(
+            db, item_id=item_id, reason=body.reason,
+            new_headline=body.new_headline,
+            new_summary=body.new_summary)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    return correction
