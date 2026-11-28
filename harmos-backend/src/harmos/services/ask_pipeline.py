@@ -2108,6 +2108,10 @@ class AskReceiptService:
                   f"|{row.signed_at:.6f}".encode())
             s.add(row)
             await s.flush()
+            await _seal_ask(s, row, "ASK_RECEIPT_SEALED",
+                            receipt_hash=row.receipt_hash,
+                            verdict_state=str(row.verdict_state),
+                            level_served=row.level_served)
             return row
 
     async def get_by_query(self, query_id: str,
@@ -2489,19 +2493,47 @@ class AskPipeline:
             if privacy_mode == PrivacyMode.ZERO:
                 query.wipe_text()
             s.add(query)
+            claim_objs = []
             for c in claims:
-                s.add(AskClaimModel(
+                claim = AskClaimModel(
                     query_id=query.query_id, idx=c["idx"], text=c["text"],
                     text_hash=c["text_hash"], claim_type=c["type"],
                     risk=c["risk"], support=c.get("support", ClaimSupport.UNKNOWN),
                     confidence=c.get("confidence", GradeLevel.UNKNOWN),
                     freshness=c.get("freshness", FreshnessState.UNKNOWN),
                     sources=c.get("sources", []),
-                    contradictions=c.get("contradictions", [])))
+                    contradictions=c.get("contradictions", []))
+                s.add(claim)
+                claim_objs.append(claim)
+            evidence_objs = []
             for row_kwargs in items_to_rows(bundle):
-                s.add(AskEvidenceModel(**row_kwargs))
+                ev = AskEvidenceModel(**row_kwargs)
+                s.add(ev)
+                evidence_objs.append(ev)
             s.add(verdict_row)
-            await s.flush()
+
+            # Seal every created object. First _seal_ask arms all dirty
+            # sealed entities; subsequent calls arm their specific object.
+            # Guard passes on each internal flush.
+            await _seal_ask(s, query, "ASK_QUERY_SEALED",
+                            status=str(query.status),
+                            level_served=query.level_served,
+                            domain=query.domain,
+                            risk=query.risk)
+            for claim in claim_objs:
+                await _seal_ask(s, claim, "ASK_CLAIM_EXTRACTED",
+                                idx=claim.idx,
+                                claim_type=str(claim.claim_type),
+                                text_hash=claim.text_hash)
+            for ev in evidence_objs:
+                await _seal_ask(s, ev, "ASK_EVIDENCE_ATTACHED",
+                                url_hash=ev.url_hash,
+                                tier=ev.tier,
+                                stance=str(ev.stance))
+            await _seal_ask(s, verdict_row, "ASK_VERDICT_RULED",
+                            state=str(verdict_row.state),
+                            trust=verdict_row.trust,
+                            evidence_strength=verdict_row.evidence_strength)
 
             receipt = await receipt_service.seal(
                 query=query, decision=decision,
