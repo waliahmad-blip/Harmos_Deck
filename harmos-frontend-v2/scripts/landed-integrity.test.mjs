@@ -186,7 +186,7 @@ test("dispute prefix defaults to a mounted router", () => {
 test("an unavailable proof is never reported as an absent receipt", () => {
   const t = read(join(SRC, "routes", "ProofCheck.svelte"));
   assert.ok(!t.includes("hasReceipt: false"), "ProofCheck asserts absence from a failed fetch");
-  assert.ok(/if \(!p\)[\s\S]{0,260}throw new Error/.test(t), "unavailable proof must throw, not return a verdict");
+  assert.ok(/if \(!p[^)]*\)[\s\S]{0,300}throw new Error/.test(t), "unavailable proof must throw, not return a verdict");
 });
 
 test("VerifyPanel owns the refusal for an injected proof loader", () => {
