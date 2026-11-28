@@ -14,6 +14,7 @@ except ImportError:
     from tests._seal_helpers import provision_seal_signer
 from harmos.lib.seal.models import SealEventModel
 from harmos.models.bazar import (
+    HeraldStatus,
     BazarHeraldModel, BazarRealmModel, BazarShipmentModel,
     BazarDigitalDeliveryModel, new_herald_id,
 )
@@ -50,12 +51,12 @@ async def _events(db, object_type, object_id):
     return [e.event_type for e in (await db.execute(q)).scalars().all()]
 
 
-async def _herald(db):
+async def _herald(db, verdict=50):
     h = BazarHeraldModel(
         herald_id=new_herald_id(),
         phone_e164=f"+1{secrets.randbelow(10**10):010d}",
         phone_sha256=secrets.token_hex(32),
-        display_name="t", verdict=50, tier=1, status="ACTIVE",
+        display_name="t", verdict=verdict, tier=1, status=HeraldStatus.ACTIVE,
         created_at=1700000000.0, updated_at=1700000000.0)
     db.add(h); await db.flush(); return h
 
@@ -142,7 +143,7 @@ async def test_digital_delivery_sealed(db):
 
 @pytest.mark.asyncio
 async def test_vouch_sealed(db):
-    voucher = await _herald(db)
+    voucher = await _herald(db, verdict=60)
     vouchee = await _herald(db)
     row = await reputation_service.vouch(
         voucher, vouchee.herald_id, note="trust", db=db)

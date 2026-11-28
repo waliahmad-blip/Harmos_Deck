@@ -454,6 +454,45 @@ _RATE_LIMITS: Final[Dict[str, Tuple[int, int]]] = {
 from harmos.lib.rate_window import STORE as _rate_store
 
 
+
+_SEAL_ACTOR = None
+
+
+def _get_seal_actor():
+    global _SEAL_ACTOR
+    if _SEAL_ACTOR is None:
+        from harmos.lib.seal import ActorContext
+        _SEAL_ACTOR = ActorContext(
+            actor_type="system",
+            actor_id="ask-pipeline",
+            actor_assertion_digest="0" * 128,
+        )
+    return _SEAL_ACTOR
+
+
+def _arm(db, obj) -> None:
+    """Register a target for the guard without flushing."""
+    from harmos.lib.seal.guard import TARGETS_KEY
+    db.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+
+
+async def _seal_ask(session, obj, event_type: str, **extra) -> None:
+    """Seal an ask transition. Caller owns the transaction."""
+    from harmos.lib.seal import SealWriter
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
+    session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
+    for instance in list(session.dirty):
+        if isinstance(instance, SealedEntityMixin):
+            session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
+    payload = {"object_id": obj.seal_object_id()}
+    for k, v in extra.items():
+        payload[k] = v if isinstance(v, str) else str(v)
+    await SealWriter(session).append(
+        obj, event_type=event_type, actor=_get_seal_actor(), payload=payload)
+
+
+
 async def check_rate_limit(auth: AskAuthContext) -> None:
     """Raises RateLimitedError with a human retry line. Anonymous callers
     get the funnel limit; heralds and keys get theirs. The error names the

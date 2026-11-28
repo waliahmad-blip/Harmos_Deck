@@ -901,6 +901,7 @@ class ListingService:
                               content_sha256=photo.content_sha256,
                               position=photo.position,
                               byte_size=photo.byte_size)
+            _arm(s, listing)
             listing.version = int(listing.version or 1) + 1
             listing.manifest_hash = listing.compute_manifest_hash(
                 await self._photo_hashes(s, listing_id))

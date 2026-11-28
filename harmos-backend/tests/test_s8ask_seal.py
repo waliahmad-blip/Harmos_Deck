@@ -112,8 +112,13 @@ async def test_receipt_sealed(db):
 @pytest.mark.asyncio
 async def test_feedback_sealed(db):
     q = await _make_query(db, "qry_f")
+    v = AskVerdictModel(
+        verdict_id="vrd_fb", query_id="qry_f", state="VERIFIED",
+        trust=80, evidence_strength=70, risk="low", freshness="fresh",
+        reasons=["ok"], created_at=1700000000.0)
+    db.add(v); await db.flush()
     f = AskFeedbackModel(
-        query_id="qry_f", verdict_id=None, herald_id="HLD-T",
+        query_id="qry_f", verdict_id="vrd_fb", herald_id="HLD-T",
         kind="helpful", note="good", created_at=1700000000.0)
     db.add(f); await db.flush()
     from harmos.services.ask_pipeline import _seal_ask
