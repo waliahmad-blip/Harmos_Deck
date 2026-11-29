@@ -5,6 +5,9 @@ is how a SHA-256/SHA-512 divergence hid in this repo undetected."""
 import hashlib, json, sys
 from pathlib import Path
 
+# Importing another repo's modules must not litter it with bytecode.
+sys.dont_write_bytecode = True
+
 BACKEND = Path(__file__).resolve().parents[2] / "harmos-backend" / "src"
 sys.path.insert(0, str(BACKEND))
 from harmos.lib import epoch  # noqa: E402
