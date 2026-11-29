@@ -59,6 +59,7 @@ struct HealthResponse {
     status: String,
     algorithm: String,
     fingerprint: String,
+    public_key_hex: String,
     public_key_len: usize,
     liboqs_version: String,
 }
@@ -74,6 +75,7 @@ async fn health(State(state): State<AppState>) -> impl IntoResponse {
         status: "ok".to_string(),
         algorithm: "ML-DSA-87".to_string(),
         fingerprint: fingerprint(&state.public_key),
+        public_key_hex: hex::encode(&*state.public_key),
         public_key_len: state.public_key.len(),
         liboqs_version: "0.13.0".to_string(),
     })
