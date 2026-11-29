@@ -729,12 +729,12 @@
 </div>
 
 <style>
-  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: #020406; overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
+  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: var(--bg-void); overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
   .module-page.ready .m-title { animation: title-in 0.6s ease both; }
   .m-glow { position: fixed; top: -15%; right: -5%; width: 45%; height: 55%; background: radial-gradient(ellipse, rgba(56,189,248,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #38bdf8, #7dd3fc 50%, #22c55e); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #38bdf8, #7dd3fc 50%, var(--ok)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(125,211,252,0.5); border: 1px solid rgba(56,189,248,0.16); background: rgba(56,189,248,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -743,9 +743,9 @@
   .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(56,189,248,0.12); color: #38bdf8; border: 1px solid rgba(56,189,248,0.25); }
-  .src-badge.live { background: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-badge.live { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.25); }
   .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(56,189,248,0.08); color: rgba(56,189,248,0.8); border: 1px solid rgba(56,189,248,0.2); white-space: nowrap; }
-  .src-chip.live { background: rgba(34,197,94,0.08); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-chip.live { background: rgba(34,197,94,0.08); color: var(--ok); border-color: rgba(34,197,94,0.25); }
 
   .mach-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .m-metric { padding: 14px 16px; border-radius: 10px; background: rgba(8,12,18,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 6px; }
@@ -787,7 +787,7 @@
   .hd-sev { font-size: 7px; letter-spacing: 0.1em; }
   .hd-s-info { color: #38bdf8; }
   .hd-s-warn { color: var(--aegis); }
-  .hd-s-critical { color: #ef4444; }
+  .hd-s-critical { color: var(--bad); }
   .hd-bchan { color: rgba(122,160,210,0.5); font-size: 7.5px; }
   .hd-btitle { color: rgba(220,230,245,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hd-bdlv { text-align: right; color: rgba(122,160,210,0.4); font-size: 7.5px; }
@@ -800,8 +800,8 @@
 
   .hd-drow { display: grid; grid-template-columns: 62px 70px 56px 1fr; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; }
   .hd-did { color: rgba(220,230,245,0.6); }
-  .hd-d-delivered { color: #22c55e; }
-  .hd-d-failed { color: #ef4444; }
+  .hd-d-delivered { color: var(--ok); }
+  .hd-d-failed { color: var(--bad); }
   .hd-d-pending { color: var(--aegis); }
   .hd-dlat { text-align: right; color: rgba(122,160,210,0.45); }
   .hd-datt { text-align: right; color: rgba(122,160,210,0.3); }
@@ -826,7 +826,7 @@
   .hd-prev { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: rgba(4,8,12,0.6); border: 1px dashed rgba(56,189,248,0.25); }
   .hd-pvt { font-size: 9px; color: #7dd3fc; letter-spacing: 0.04em; }
   .hd-pvb { font-size: 8px; color: rgba(168,200,240,0.6); line-height: 1.5; }
-  .hd-health { display: block; font-size: 7px; letter-spacing: 0.1em; color: #22c55e; padding: 0 10px 6px; }
+  .hd-health { display: block; font-size: 7px; letter-spacing: 0.1em; color: var(--ok); padding: 0 10px 6px; }
   .hd-wrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; }
   .hd-wlabel { color: rgba(220,230,245,0.75); white-space: nowrap; }
   .hd-wurl { color: rgba(122,160,210,0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -850,7 +850,7 @@
   }
   .her-err { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(245,158,11,0.5); border-radius: 8px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 9px; letter-spacing: 0.08em; }
   .her-dismiss { font: inherit; font-size: 7px; color: #fbbf24; background: transparent; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
-  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── honest empty state ── */
   .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;

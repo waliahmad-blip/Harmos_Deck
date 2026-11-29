@@ -724,7 +724,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </div>
 
 <style>
-  .fleet-page { min-height: 100vh; background: #020406; color: #e8ecf1; padding: 24px; position: relative; overflow-x: hidden; }
+  .fleet-page { min-height: 100vh; background: var(--bg-void); color: var(--ink-hi); padding: 24px; position: relative; overflow-x: hidden; }
   .f-glow { position: fixed; top: -20%; left: 30%; width: 60%; height: 60%; pointer-events: none; z-index: 0;
     background: radial-gradient(ellipse, rgba(34,197,94,0.05), transparent 70%); filter: blur(80px); }
   .fleet-page > * { position: relative; z-index: 1; }
@@ -738,7 +738,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-chip[data-tone="amber"] { color: var(--aegis); border-color: rgba(245,158,11,0.35); }
   .f-chip[data-tone="proof"] { color: var(--noorix); border-color: rgba(168,85,247,0.35); }
   .f-title { font-size: clamp(28px, 4vw, 44px); letter-spacing: 0.06em; margin: 0 0 6px;
-    background: linear-gradient(120deg, #22c55e, var(--harmos) 60%, var(--noorix)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: linear-gradient(120deg, var(--ok), var(--harmos) 60%, var(--noorix)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .f-desc { max-width: 640px; font-size: 11.5px; color: rgba(168,200,240,0.5); line-height: 1.7; margin: 0 0 10px; }
   .f-endpoints { display: flex; gap: 8px; flex-wrap: wrap; }
   .f-endpoints span { font-size: 8.5px; letter-spacing: 0.06em; color: rgba(34,197,94,0.7); border: 1px solid rgba(34,197,94,0.2); border-radius: 4px; padding: 3px 8px; }
@@ -803,7 +803,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   /* throughput */
   .f-tp { display: flex; align-items: flex-end; gap: 3px; height: 72px; padding-top: 4px; }
   .f-tp-bar { flex: 1; min-height: 6px; border-radius: 2px 2px 0 0; background: rgba(122,160,210,0.08); transition: height 0.5s ease, background 0.4s; }
-  .f-tp-bar.hot { background: linear-gradient(180deg, #22c55e, rgba(34,197,94,0.25)); box-shadow: 0 0 8px rgba(34,197,94,0.25); }
+  .f-tp-bar.hot { background: linear-gradient(180deg, var(--ok), rgba(34,197,94,0.25)); box-shadow: 0 0 8px rgba(34,197,94,0.25); }
   .f-tp-axis { display: flex; justify-content: space-between; font-size: 7px; letter-spacing: 0.12em; color: rgba(122,160,210,0.3); margin-top: 4px; }
 
   /* region distribution */
@@ -817,13 +817,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-btn:hover { background: color-mix(in srgb, var(--bc, #22c55e) 14%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--bc, #22c55e) 30%, transparent); }
   .f-btn-sm { padding: 4px 10px; font-size: 8px; }
   .f-toggle { background: rgba(0,0,0,0.25); border: 1px solid rgba(122,160,210,0.25); color: rgba(122,160,210,0.45); border-radius: 999px; padding: 3px 10px; font-size: 7.5px; letter-spacing: 0.16em; cursor: pointer; transition: all 0.25s; }
-  .f-toggle.on { border-color: #22c55e; color: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,0.25); }
+  .f-toggle.on { border-color: var(--ok); color: var(--ok); box-shadow: 0 0 10px rgba(34,197,94,0.25); }
 
   /* tasks */
   .f-task-tabs { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
   .f-task-tab { background: rgba(0,0,0,0.25); border: 1px solid rgba(122,160,210,0.12); color: rgba(122,160,210,0.4); border-radius: 999px; padding: 3px 10px; font-size: 7.5px; letter-spacing: 0.14em; cursor: pointer; transition: all 0.2s; font-family: 'JetBrains Mono', monospace; }
   .f-task-tab:hover { border-color: rgba(122,160,210,0.3); color: rgba(200,230,255,0.7); }
-  .f-task-tab.on { border-color: #22c55e; color: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.2); }
+  .f-task-tab.on { border-color: var(--ok); color: var(--ok); box-shadow: 0 0 8px rgba(34,197,94,0.2); }
   .f-tasklist { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
   .f-tasklist::-webkit-scrollbar { width: 3px; } .f-tasklist::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
   .f-task { background: rgba(0,0,0,0.22); border: 1px solid rgba(122,160,210,0.07); border-radius: 8px; padding: 7px 10px; }
@@ -833,12 +833,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-task-kind { color: rgba(168,200,240,0.55); }
   .f-task-status { margin-left: auto; }
   .f-task-status[data-s="queued"] { color: var(--aegis); } .f-task-status[data-s="running"] { color: var(--harmos); }
-  .f-task-status[data-s="done"] { color: #22c55e; } .f-task-status[data-s="failed"] { color: #ef4444; }
+  .f-task-status[data-s="done"] { color: var(--ok); } .f-task-status[data-s="failed"] { color: var(--bad); }
   .f-task-payload { font-size: 8.5px; color: rgba(168,200,240,0.45); margin: 3px 0 5px; }
   .f-task-bar { height: 3px; background: rgba(122,160,210,0.08); border-radius: 2px; overflow: hidden; }
   .f-task-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
-  .f-task-fill[data-s="running"] { background: linear-gradient(90deg, var(--harmos), #22c55e); }
-  .f-task-fill[data-s="done"] { background: #22c55e; } .f-task-fill[data-s="failed"] { background: #ef4444; }
+  .f-task-fill[data-s="running"] { background: linear-gradient(90deg, var(--harmos), var(--ok)); }
+  .f-task-fill[data-s="done"] { background: var(--ok); } .f-task-fill[data-s="failed"] { background: var(--bad); }
   .f-task-fill[data-s="queued"] { background: var(--aegis); }
   .f-task-assignee { font-size: 7.5px; color: rgba(168,85,247,0.8); }
 
@@ -853,10 +853,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-roster::-webkit-scrollbar { width: 3px; } .f-roster::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
   .f-agent { background: rgba(0,0,0,0.22); border: 1px solid rgba(122,160,210,0.08); border-radius: 8px; padding: 8px 10px; cursor: pointer; transition: all 0.2s; }
   .f-agent:hover { border-color: rgba(34,197,94,0.35); transform: translateY(-1px); }
-  .f-agent.sel { border-color: #22c55e; box-shadow: 0 0 14px rgba(34,197,94,0.15); }
+  .f-agent.sel { border-color: var(--ok); box-shadow: 0 0 14px rgba(34,197,94,0.15); }
   .f-agent.off { opacity: 0.45; }
   .f-agent-row1 { display: flex; gap: 8px; font-size: 9px; align-items: center; }
-  .f-agent-id { color: #22c55e; font-weight: 600; }
+  .f-agent-id { color: var(--ok); font-weight: 600; }
   .f-agent-role { color: rgba(168,200,240,0.55); font-size: 8px; }
   .f-agent-dot { width: 6px; height: 6px; border-radius: 50%; margin-left: auto; }
   .f-agent-row2 { display: flex; gap: 8px; font-size: 7.5px; margin: 3px 0; }
@@ -867,7 +867,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   @keyframes f-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .f-detail-head { display: flex; gap: 10px; font-size: 10px; align-items: center; margin-bottom: 8px; }
   .f-detail-close { margin-left: auto; cursor: pointer; color: rgba(122,160,210,0.4); padding: 0 4px; }
-  .f-detail-close:hover { color: #ef4444; }
+  .f-detail-close:hover { color: var(--bad); }
   .f-detail-grid { display: grid; grid-template-columns: auto 1fr auto 1fr; gap: 4px 12px; font-size: 8.5px; margin-bottom: 10px; }
   .f-detail-actions { display: flex; gap: 8px; }
 
@@ -878,11 +878,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-rollout[data-state="complete"] { border-color: rgba(34,197,94,0.35); }
   .f-ro-top { display: flex; gap: 10px; font-size: 8.5px; align-items: center; margin-bottom: 6px; }
   .f-ro-state { margin-left: auto; }
-  .f-ro-state[data-state="running"] { color: var(--harmos); } .f-ro-state[data-state="complete"] { color: #22c55e; }
-  .f-ro-state[data-state="rolled-back"] { color: #ef4444; } .f-ro-state[data-state="paused"] { color: var(--aegis); }
+  .f-ro-state[data-state="running"] { color: var(--harmos); } .f-ro-state[data-state="complete"] { color: var(--ok); }
+  .f-ro-state[data-state="rolled-back"] { color: var(--bad); } .f-ro-state[data-state="paused"] { color: var(--aegis); }
   .f-ro-stages { display: flex; gap: 3px; align-items: center; }
   .f-ro-stage { flex: 1; height: 4px; border-radius: 2px; background: rgba(122,160,210,0.1); transition: background 0.4s; }
-  .f-ro-stage.on { background: #22c55e; box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+  .f-ro-stage.on { background: var(--ok); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
   .f-ro-stage.cur { background: var(--harmos); animation: f-pulse 1.2s ease-in-out infinite; }
   @keyframes f-pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
   .f-ro-pct { font-size: 8px; color: rgba(168,200,240,0.6); margin-left: 8px; min-width: 34px; text-align: right; }
@@ -893,9 +893,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-journal::-webkit-scrollbar { width: 3px; } .f-journal::-webkit-scrollbar-thumb { background: rgba(122,160,210,0.12); }
   .f-j-line { display: flex; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgba(122,160,210,0.04); }
   .f-j-line span:last-child { color: rgba(200,225,245,0.65); }
-  .f-j-line[data-tone="ok"] span:last-child { color: #22c55e; }
+  .f-j-line[data-tone="ok"] span:last-child { color: var(--ok); }
   .f-j-line[data-tone="warn"] span:last-child { color: var(--aegis); }
-  .f-j-line[data-tone="err"] span:last-child { color: #ef4444; }
+  .f-j-line[data-tone="err"] span:last-child { color: var(--bad); }
   .f-journal-foot { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(122,160,210,0.06); font-size: 7px; letter-spacing: 0.08em; }
 
   @media (max-width: 1080px) {
@@ -917,7 +917,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     .f-ro-stage.cur { animation: none; }
     * { transition: none !important; }
   }
-  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── honest empty state ── */
   .hx-empty { display: flex; align-items: center; justify-content: center; gap: 7px;

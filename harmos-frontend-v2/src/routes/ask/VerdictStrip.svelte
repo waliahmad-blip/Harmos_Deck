@@ -897,14 +897,14 @@
   }
 
   .escalate-flag {
-    color: #fca5a5;
+    color: var(--bad-pale);
     border: 1px solid rgba(239, 68, 68, 0.48);
     background: rgba(239, 68, 68, 0.12);
     box-shadow: 0 0 12px rgba(239, 68, 68, 0.2);
   }
 
   .cache-flag {
-    color: #4ade80;
+    color: var(--ok-soft);
     border: 1px solid rgba(34, 197, 94, 0.44);
     background: rgba(34, 197, 94, 0.1);
   }
@@ -940,7 +940,7 @@
   .legend-btn:hover,
   .legend-btn:focus-visible {
     outline: none;
-    color: #67e8f9;
+    color: var(--acc-soft);
     border-color: var(--harmos);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.28);
     transform: translateY(-1px);
@@ -970,7 +970,7 @@
     left: 0;
     top: 0.1em;
     font-size: 9.5px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     opacity: 0.85;
   }
 
@@ -981,7 +981,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(6, 11, 18, 0.78);
     border: 1px solid rgba(103, 232, 249, 0.26);
     border-radius: 8px;
@@ -1022,7 +1022,7 @@
     font-size: 7.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #67e8f9;
+    color: var(--acc-soft);
   }
 
   /* ── illuminated LED-segment grade ladder capsules ── */
@@ -1108,10 +1108,10 @@
     font-weight: 700;
     letter-spacing: 0.08em;
     line-height: 1.55;
-    color: #fca5a5;
+    color: var(--bad-pale);
     padding: 13px 16px;
     border: 1px solid rgba(239, 68, 68, 0.46);
-    border-left: 3px solid #ef4444;
+    border-left: 3px solid var(--bad);
     border-radius: 12px;
     background:
       repeating-linear-gradient(
@@ -1127,7 +1127,7 @@
     content: "⚠ APPEAL OVERRIDE";
     font-size: 7.5px;
     letter-spacing: 0.2em;
-    color: #f87171;
+    color: var(--bad-soft);
   }
 
   @keyframes overturn-in {

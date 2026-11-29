@@ -97,7 +97,7 @@
     .r-scroll { max-height: 160px; }
   }
   /* ── provenance + empty state micro-detail ── */
-  .chip-live { color: #4ade80; border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
+  .chip-live { color: var(--ok-soft); border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
   .chip-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
   .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
   .r-row { display: flex; align-items: center; gap: 8px; padding: 3px 5px; margin: 0 -5px; border-radius: 5px;

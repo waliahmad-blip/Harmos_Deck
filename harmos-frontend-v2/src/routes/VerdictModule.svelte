@@ -987,7 +987,7 @@ import FeedStale from "../components/FeedStale.svelte";
 </div>
 
 <style>
-  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: #020406; overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
+  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: var(--bg-void); overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
   .module-page.ready .m-title { animation: title-in 0.6s ease both; }
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(251,113,133,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
@@ -1001,9 +1001,9 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(251,113,133,0.12); color: #fb7185; border: 1px solid rgba(251,113,133,0.25); }
-  .src-badge.live { background: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-badge.live { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.25); }
   .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(251,113,133,0.08); color: rgba(251,113,133,0.8); border: 1px solid rgba(251,113,133,0.2); white-space: nowrap; }
-  .src-chip.live { background: rgba(34,197,94,0.08); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-chip.live { background: rgba(34,197,94,0.08); color: var(--ok); border-color: rgba(34,197,94,0.25); }
 
   .mach-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .m-metric { padding: 14px 16px; border-radius: 10px; background: rgba(8,12,18,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 6px; }
@@ -1050,7 +1050,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-cat { color: rgba(122,160,210,0.35); font-size: 7.5px; letter-spacing: 0.1em; }
   .vd-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
   .vd-open, .vd-evidence { color: var(--aegis); }
-  .vd-ruled { color: #22c55e; }
+  .vd-ruled { color: var(--ok); }
   .vd-appealed { color: #fb7185; }
   .vd-closed { color: rgba(122,160,210,0.4); }
   .vd-claim { margin-top: 10px; padding: 10px 12px; border-left: 2px solid rgba(251,113,133,0.4); background: rgba(251,113,133,0.04); border-radius: 0 8px 8px 0; font-size: 9.5px; line-height: 1.6; color: rgba(168,200,240,0.7); }
@@ -1085,7 +1085,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-vops { display: flex; gap: 6px; padding-left: 4px; flex-wrap: wrap; }
   .vd-op { background: none; border: 1px solid rgba(122,160,210,0.16); border-radius: 4px; color: rgba(122,160,210,0.6); font-size: 6.5px; letter-spacing: 0.12em; padding: 2px 6px; cursor: pointer; font-family: 'JetBrains Mono', monospace; transition: all 0.15s ease; }
   .vd-op:hover { border-color: rgba(251,113,133,0.45); color: #fb7185; }
-  .vd-op-danger:hover { border-color: rgba(239,68,68,0.5); color: #ef4444; }
+  .vd-op-danger:hover { border-color: rgba(239,68,68,0.5); color: var(--bad); }
   .vd-chainaudit { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .vd-audit-res { font-size: 8px; letter-spacing: 0.1em; }
 
@@ -1109,7 +1109,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-tl-ts { text-align: right; color: rgba(122,160,210,0.3); font-size: 7px; }
 
   .vd-poolbar { display: flex; align-items: center; gap: 8px; }
-  .vd-pool-ok { font-size: 7px; color: #22c55e; letter-spacing: 0.1em; }
+  .vd-pool-ok { font-size: 7px; color: var(--ok); letter-spacing: 0.1em; }
   .vd-ev { grid-template-columns: 60px 90px 60px 1fr auto; }
   .vd-ev-ops { display: flex; gap: 5px; }
   .vd-sim { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; border: 1px dashed rgba(168,85,247,0.35); background: rgba(168,85,247,0.05); font-size: 8.5px; color: rgba(168,200,240,0.75); }
@@ -1154,12 +1154,12 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-empty { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 20px 16px; border: 1px dashed rgba(251,113,133,0.25); border-radius: 10px; color: rgba(251,113,133,0.7); font-size: 10px; letter-spacing: 0.06em; }
   .vd-empty-orb { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); box-shadow: 0 0 16px rgba(251,113,133,0.4); transition: box-shadow 0.4s ease, transform 0.4s ease; }
   .vd-empty:hover .vd-empty-orb { box-shadow: 0 0 24px rgba(251,113,133,0.7); transform: scale(1.1); }
-  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── fail-closed refusal ── */
   .hx-refusal { display:flex; align-items:flex-start; gap:8px; margin:8px 0 12px;
     padding:9px 12px; font-size:8.6px; letter-spacing:0.08em; line-height:1.5;
-    color:#fca5a5; border:1px solid rgba(239,68,68,0.32); border-left:2px solid #ef4444;
+    color:var(--bad-pale); border:1px solid rgba(239,68,68,0.32); border-left:2px solid var(--bad);
     border-radius:8px; background:linear-gradient(180deg, rgba(34,10,12,0.7), rgba(20,8,10,0.5));
     box-shadow:inset 0 0 16px rgba(239,68,68,0.07);
     animation:hx-ref-in 260ms cubic-bezier(0.22,1,0.36,1) both; }
@@ -1188,10 +1188,10 @@ import FeedStale from "../components/FeedStale.svelte";
     box-shadow: 0 0 7px currentColor; animation: vd-prov-breathe 2.4s ease-in-out infinite;
   }
   .vd-prov-live.ok  .vd-prov-dot { color: #10b981; }
-  .vd-prov-live.bad .vd-prov-dot { color: #ef4444; animation-duration: 1s; }
+  .vd-prov-live.bad .vd-prov-dot { color: var(--bad); animation-duration: 1s; }
   .vd-prov-v { font-size: 8.5px; letter-spacing: 0.12em; }
   .vd-prov-live.ok  .vd-prov-v { color: #10b981; }
-  .vd-prov-live.bad .vd-prov-v { color: #ef4444; }
+  .vd-prov-live.bad .vd-prov-v { color: var(--bad); }
   .vd-prov-note { margin: 0; font-size: 7.5px; letter-spacing: 0.08em; line-height: 1.6; color: rgba(122,160,210,0.4); }
   .vd-prov-fail {
     display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 5px;
@@ -1246,7 +1246,7 @@ import FeedStale from "../components/FeedStale.svelte";
     letter-spacing: .08em; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease; }
   .vd-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: #fde68a; }
   .vd-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
-  .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
+  .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: var(--viz-6); }
   .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
   .vd-sr-retry:focus-visible, .vd-sr-dismiss:focus-visible { outline: 2px solid var(--harmos); outline-offset: 2px; }
   @media (max-width: 620px) { .vd-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }

@@ -327,7 +327,7 @@
 
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }
-  .gate-root { position: fixed; inset: 0; background: #020406; display: flex; flex-direction: column; z-index: 200; }
+  .gate-root { position: fixed; inset: 0; background: var(--bg-void); display: flex; flex-direction: column; z-index: 200; }
   .scan-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, rgba(0,229,255,0.15), transparent); animation: scan-sweep 5s ease-in-out infinite; pointer-events: none; z-index: 60; }
   @keyframes scan-sweep { 0%,100%{transform:translateY(0);opacity:0} 50%{transform:translateY(100vh);opacity:1} }
   .quantum-field { position: fixed; top: -30%; left: 50%; width: 80%; height: 80%; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(0,229,255,0.02), transparent 70%); pointer-events: none; filter: blur(100px); z-index: 0; }
@@ -338,7 +338,7 @@
   .panel-header { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(122,160,210,0.08); flex-shrink: 0; margin-bottom: 6px; }
   .panel-title { font-size: 8px; letter-spacing: 0.25em; color: rgba(122,160,210,0.35); }
   .panel-count { font-size: 7px; letter-spacing: 0.12em; color: rgba(122,160,210,0.25); margin-left: auto; }
-  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: pulse-beat 1.5s ease-in-out infinite; }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: pulse-beat 1.5s ease-in-out infinite; }
   @keyframes pulse-beat { 0%,100%{opacity:1} 50%{opacity:0.3} }
 
   .panel-scroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 3px; }
@@ -362,7 +362,7 @@
 
   .trust-chain { display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 4px 0; }
   .tc-node { font-size: 7px; letter-spacing: 0.12em; text-align: center; padding: 4px; border: 1px solid rgba(122,160,210,0.1); border-radius: 4px; color: rgba(122,160,210,0.35); background: rgba(0,0,0,0.2); transition: all 0.3s; }
-  .tc-node.on { color: #22c55e; border-color: rgba(34,197,94,0.4); box-shadow: 0 0 10px rgba(34,197,94,0.15); }
+  .tc-node.on { color: var(--ok); border-color: rgba(34,197,94,0.4); box-shadow: 0 0 10px rgba(34,197,94,0.15); }
   .tc-arrow { text-align: center; font-size: 8px; color: rgba(122,160,210,0.2); }
 
   .gate-center { display: flex; align-items: center; justify-content: center; min-height: 0; }
@@ -391,8 +391,8 @@
 
   .gate-status { min-height: 14px; text-align: center; flex-shrink: 0; margin-top: 6px; }
   .status-text { font-size: 8px; letter-spacing: 0.15em; color: rgba(122,160,210,0.35); }
-  .status-text.ok { color: #22c55e; }
-  .status-text.err { color: #ef4444; }
+  .status-text.ok { color: var(--ok); }
+  .status-text.err { color: var(--bad); }
   .gate-attempts { font-size: 7px; letter-spacing: 0.1em; color: rgba(122,160,210,0.2); flex-shrink: 0; margin-top: 2px; }
 
   .shake { animation: shake-anim 0.5s ease; }
@@ -431,7 +431,7 @@
   .recap-slot { display: grid; place-items: center; width: 34px; height: 24px; border: 1px solid rgba(122,160,210,0.2); border-radius: 4px; font-size: 9px; letter-spacing: 0.1em; color: rgba(122,160,210,0.35); transition: all 0.25s ease; background: rgba(8,12,18,0.4); }
   .recap-slot.filled { color: var(--rc); border-color: var(--rc); box-shadow: 0 0 12px color-mix(in srgb, var(--rc) 45%, transparent), inset 0 0 8px color-mix(in srgb, var(--rc) 20%, transparent); text-shadow: 0 0 8px var(--rc); }
   .seal { font-size: 9px; letter-spacing: 0.16em; color: rgba(34,197,94,0); margin-left: 4px; transition: color 0.3s ease, text-shadow 0.3s ease; }
-  .seal.on { color: #22c55e; text-shadow: 0 0 10px rgba(34,197,94,0.6); }
+  .seal.on { color: var(--ok); text-shadow: 0 0 10px rgba(34,197,94,0.6); }
 
   @media (prefers-reduced-motion: reduce) {
     .vring::before, .portal-logo, .depart .portal-logo, .depart .vring::before, .portal-overlay.depart { animation: none; }

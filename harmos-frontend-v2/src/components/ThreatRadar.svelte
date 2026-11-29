@@ -75,7 +75,7 @@
   /* ── provenance + empty state micro-detail ── */
   .chip { font-family: 'JetBrains Mono', monospace; font-size: 7px; font-weight: 700; letter-spacing: 0.16em;
     padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
-  .chip-live { color: #4ade80; border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
+  .chip-live { color: var(--ok-soft); border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
   .chip-sim { color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
   .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
   .blip-list li { transition: transform 0.16s ease, opacity 0.16s ease; }

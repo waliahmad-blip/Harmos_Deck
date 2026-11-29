@@ -75,7 +75,7 @@
     width: 11px;
     height: 11px;
     flex-shrink: 0;
-    color: #c084fc;
+    color: var(--violet-soft);
     filter: drop-shadow(0 0 5px rgba(168, 85, 247, 0.7));
     transition: transform 0.25s ease;
   }

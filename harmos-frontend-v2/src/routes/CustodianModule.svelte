@@ -936,12 +936,12 @@ import FeedStale from "../components/FeedStale.svelte";
 </div>
 
 <style>
-  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: #020406; overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
+  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: var(--bg-void); overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
   .module-page.ready .m-title { animation: title-in 0.6s ease both; }
   .m-glow { position: fixed; bottom: -20%; right: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(16,185,129,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #10b981, #34d399 50%, #38bdf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #10b981, var(--ok-emerald) 50%, #38bdf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(52,211,153,0.5); border: 1px solid rgba(16,185,129,0.16); background: rgba(16,185,129,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -950,9 +950,9 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(16,185,129,0.12); color: #10b981; border: 1px solid rgba(16,185,129,0.25); }
-  .src-badge.live { background: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-badge.live { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.25); }
   .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(16,185,129,0.08); color: rgba(16,185,129,0.8); border: 1px solid rgba(16,185,129,0.2); white-space: nowrap; }
-  .src-chip.live { background: rgba(34,197,94,0.08); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-chip.live { background: rgba(34,197,94,0.08); color: var(--ok); border-color: rgba(34,197,94,0.25); }
 
   .mach-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
   .m-metric { padding: 14px 16px; border-radius: 10px; background: rgba(8,12,18,0.7); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 6px; }
@@ -992,14 +992,14 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-held { text-align: right; color: rgba(245,158,11,0.7); font-size: 8px; }
   .cu-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
   .cu-queued { color: var(--aegis); }
-  .cu-executed { color: #22c55e; }
-  .cu-active { color: #22c55e; }
-  .cu-frozen { color: #ef4444; }
+  .cu-executed { color: var(--ok); }
+  .cu-active { color: var(--ok); }
+  .cu-frozen { color: var(--bad); }
   .cu-closed, .cu-cancelled { color: rgba(122,160,210,0.4); }
   .cu-released, .cu-settled { color: #38bdf8; }
   .cu-scheduled { color: var(--aegis); }
   .cu-pendingcosign { color: var(--aegis); }
-  .cu-failed { color: #ef4444; }
+  .cu-failed { color: var(--bad); }
 
   .cu-form { display: flex; flex-direction: column; gap: 8px; }
   .cu-form-row { display: grid; grid-template-columns: 1fr 1fr 90px; gap: 8px; }
@@ -1027,7 +1027,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-settleform .cu-btn { flex: 0 0 auto; }
   .cu-feequote { font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.06em; flex: 1 1 auto; }
   .cu-cosignlog { margin: 8px 0; font-size: 7.5px; color: rgba(245,158,11,0.75); letter-spacing: 0.08em; }
-  .cu-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
+  .cu-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: var(--bad-pale); font-size: 9px; letter-spacing: 0.08em; }
   .cu-empty-state { display: flex; align-items: center; gap: 10px; padding: 18px 12px; border: 1px dashed rgba(122,160,210,0.2); border-radius: 8px; color: rgba(122,160,210,0.6); font-size: 9px; letter-spacing: 0.06em; }
   .cu-empty-orb { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(16,185,129,0.5); box-shadow: 0 0 12px rgba(16,185,129,0.3); transition: box-shadow 0.3s ease; }
   .cu-cosign-evidence { display: inline-flex; align-items: center; gap: 6px; color: var(--proof); font-size: 7px; letter-spacing: 0.1em; }
@@ -1047,7 +1047,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-lrow { display: grid; grid-template-columns: minmax(0, 84px) minmax(0, 64px) minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; align-items: center; }
   .cu-lrow > * { min-width: 0; }
   .cu-lkind { letter-spacing: 0.08em; font-size: 7.5px; }
-  .cu-k-fund { color: #22c55e; }
+  .cu-k-fund { color: var(--ok); }
   .cu-k-hold { color: var(--aegis); }
   .cu-k-release { color: #38bdf8; }
   .cu-k-settlein { color: #10b981; }
@@ -1074,12 +1074,12 @@ import FeedStale from "../components/FeedStale.svelte";
   @media (max-width: 480px) {
     .module-page { padding: 20px 14px; }
   }
-  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── reserved funds: available is never the raw balance ── */
   .cu-avail {
     display: inline-block;
-    color: #4ade80;
+    color: var(--ok-soft);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1.5px 6px;
@@ -1100,7 +1100,7 @@ import FeedStale from "../components/FeedStale.svelte";
     padding: 9px 12px;
     margin-bottom: 9px;
     border: 1px solid rgba(103, 232, 249, 0.22);
-    border-left: 2.5px solid #22c55e;
+    border-left: 2.5px solid var(--ok);
     border-radius: 10px;
     background:
       linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) 6px / 6px 1px no-repeat,
@@ -1138,7 +1138,7 @@ import FeedStale from "../components/FeedStale.svelte";
   }
 
   .cu-avail-free {
-    color: #4ade80;
+    color: var(--ok-soft);
     font-weight: 700;
     border-color: rgba(34, 197, 94, 0.42);
     background: rgba(34, 197, 94, 0.09);
@@ -1149,8 +1149,8 @@ import FeedStale from "../components/FeedStale.svelte";
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 7px #22c55e;
+    background: var(--ok);
+    box-shadow: 0 0 7px var(--ok);
   }
 
   .cu-settleform button:disabled {
@@ -1161,7 +1161,7 @@ import FeedStale from "../components/FeedStale.svelte";
   /* Milled-Obsidian Custodian Micro-Detailing */
 .cu-avail {
     display: inline-block;
-    color: #4ade80;
+    color: var(--ok-soft);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     padding: 1.5px 6px;
@@ -1182,7 +1182,7 @@ import FeedStale from "../components/FeedStale.svelte";
     padding: 9px 12px;
     margin-bottom: 9px;
     border: 1px solid rgba(103, 232, 249, 0.22);
-    border-left: 2.5px solid #22c55e;
+    border-left: 2.5px solid var(--ok);
     border-radius: 10px;
     background:
       linear-gradient(rgba(103, 232, 249, 0.5), rgba(103, 232, 249, 0.5)) calc(100% - 6px) 6px / 6px 1px no-repeat,
@@ -1209,13 +1209,13 @@ import FeedStale from "../components/FeedStale.svelte";
     background: var(--aegis); box-shadow: 0 0 6px var(--aegis);
   }
   .cu-avail-free {
-    color: #4ade80; font-weight: 700;
+    color: var(--ok-soft); font-weight: 700;
     border-color: rgba(34, 197, 94, 0.44);
     background: rgba(34, 197, 94, 0.1);
   }
   .cu-avail-free::before {
     content: ""; width: 5px; height: 5px; border-radius: 50%;
-    background: #22c55e; box-shadow: 0 0 7px #22c55e;
+    background: var(--ok); box-shadow: 0 0 7px var(--ok);
   }
 
 .cu-input {
@@ -1228,7 +1228,7 @@ import FeedStale from "../components/FeedStale.svelte";
   }
   .cu-input:focus {
     outline: none;
-    border-color: #22c55e;
+    border-color: var(--ok);
     box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.56), 0 0 0 2.5px rgba(34, 197, 94, 0.15);
   }
 
@@ -1272,7 +1272,7 @@ import FeedStale from "../components/FeedStale.svelte";
     letter-spacing: .08em; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease; }
   .cu-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: #fde68a; }
   .cu-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
-  .cu-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
+  .cu-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: var(--viz-6); }
   .cu-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
   .cu-sr-retry:focus-visible, .cu-sr-dismiss:focus-visible { outline: 2px solid var(--harmos); outline-offset: 2px; }
   @media (max-width: 620px) { .cu-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }

@@ -889,7 +889,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     max-width: 1560px;
     margin: 0 auto;
     padding: clamp(20px, 2.8vh, 30px) clamp(16px, 3vw, 32px) 68px;
-    color: #e8ecf1;
+    color: var(--ink-hi);
     z-index: 0;
   }
 
@@ -938,7 +938,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #ef4444, var(--aegis), var(--harmos), transparent);
+    background: linear-gradient(90deg, transparent, var(--bad), var(--aegis), var(--harmos), transparent);
     opacity: 0.85;
   }
 
@@ -986,7 +986,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   .sn-chip[data-tone="live"] {
-    color: #4ade80;
+    color: var(--ok-soft);
     border-color: rgba(34, 197, 94, 0.48);
     background: rgba(34, 197, 94, 0.09);
   }
@@ -998,7 +998,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   .sn-chip[data-tone="intel"] {
-    color: #67e8f9;
+    color: var(--acc-soft);
     border-color: rgba(0, 229, 255, 0.4);
     background: rgba(0, 229, 255, 0.07);
   }
@@ -1019,7 +1019,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-weight: 800;
     letter-spacing: 0.08em;
     line-height: 1.04;
-    background: linear-gradient(92deg, #fef2f2, #f87171 42%, #ef4444 75%, #fbbf24);
+    background: linear-gradient(92deg, #fef2f2, var(--bad-soft) 42%, var(--bad) 75%, #fbbf24);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1152,7 +1152,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-stat-label::before {
     content: "◈";
     font-size: 8px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     opacity: 0.8;
   }
 
@@ -1222,7 +1222,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #f1f5f9;
+    color: var(--ink-white);
     margin-bottom: 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid rgba(122, 160, 210, 0.12);
@@ -1237,7 +1237,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-panel-head > span:first-child::before {
     content: "◈";
     font-size: 9px;
-    color: #67e8f9;
+    color: var(--acc-soft);
   }
 
   .sn-panel-head .sn-dim {
@@ -1276,7 +1276,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-breaker.sn-open {
     border-color: rgba(239, 68, 68, 0.48);
-    border-left-color: #ef4444;
+    border-left-color: var(--bad);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -1298,7 +1298,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-brk-state {
@@ -1333,7 +1333,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-brk-trip {
     font-size: 7.5px;
-    color: #fca5a5;
+    color: var(--bad-pale);
     margin-top: 4px;
   }
 
@@ -1425,7 +1425,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-trustee.sn-notified {
     border-color: rgba(239, 68, 68, 0.48);
-    border-left-color: #ef4444;
+    border-left-color: var(--bad);
     background: rgba(239, 68, 68, 0.08);
   }
 
@@ -1438,7 +1438,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-weight: 700;
     border: 1px solid rgba(103, 232, 249, 0.3);
     border-radius: 50%;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(0, 229, 255, 0.07);
     flex-shrink: 0;
   }
@@ -1454,7 +1454,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9px;
     font-weight: 600;
     letter-spacing: 0.08em;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-trustee-info .sn-dim {
@@ -1506,7 +1506,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-hb-id {
     font-size: 8.5px;
     font-weight: 700;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-hb-lat {
@@ -1515,7 +1515,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   .sn-hb.sn-missed .sn-hb-lat {
-    color: #fca5a5;
+    color: var(--bad-pale);
   }
 
   .sn-hb-dot {
@@ -1637,12 +1637,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-q-filter:focus-visible {
     outline: none;
     border-color: rgba(239, 68, 68, 0.45);
-    color: #fca5a5;
+    color: var(--bad-pale);
   }
 
   .sn-q-filter.sn-on {
-    border-color: #ef4444;
-    color: #fca5a5;
+    border-color: var(--bad);
+    color: var(--bad-pale);
     background: rgba(239, 68, 68, 0.12);
     box-shadow: 0 0 12px rgba(239, 68, 68, 0.18);
   }
@@ -1697,7 +1697,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.05em;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-q-info .sn-dim {
@@ -1706,7 +1706,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-q-detail {
     font-size: 7.5px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     margin-top: 2px;
   }
 
@@ -1760,7 +1760,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.07em;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-wd-info .sn-dim {
@@ -1776,7 +1776,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-wd-fill {
     height: 100%;
-    background: linear-gradient(90deg, #22c55e, var(--aegis));
+    background: linear-gradient(90deg, var(--ok), var(--aegis));
     transition: width 0.6s linear;
   }
 
@@ -1826,7 +1826,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-sc-info .mono:first-child {
     font-size: 9px;
     font-weight: 700;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-sc-info .sn-dim {
@@ -1941,13 +1941,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-weight: 700;
     border: 1px solid rgba(103, 232, 249, 0.32);
     border-radius: 50%;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(0, 229, 255, 0.08);
   }
 
   .sn-rung-active .sn-rung-idx {
-    border-color: #ef4444;
-    color: #fca5a5;
+    border-color: var(--bad);
+    color: var(--bad-pale);
     background: rgba(239, 68, 68, 0.16);
   }
 
@@ -1961,7 +1961,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.14em;
-    color: #f1f5f9;
+    color: var(--ink-white);
   }
 
   .sn-rung-info .sn-dim {
@@ -2003,7 +2003,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     padding: 12px 14px;
     background: rgba(3, 6, 11, 0.8);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    color: #f1f5f9;
+    color: var(--ink-white);
     text-align: left;
     transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
   }
@@ -2011,7 +2011,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-iso:hover,
   .sn-iso:focus-visible {
     outline: none;
-    border-color: #ef4444;
+    border-color: var(--bad);
     background: rgba(239, 68, 68, 0.1);
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.18);
     transform: translateY(-1.5px);
@@ -2023,7 +2023,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-iso-icon {
     font-size: 15px;
-    color: #f87171;
+    color: var(--bad-soft);
     line-height: 1;
   }
 
@@ -2096,17 +2096,17 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     top: -1px;
   }
 
-  .sn-j-row[data-tone="info"] .sn-j-dot { background: #67e8f9; box-shadow: 0 0 6px rgba(103, 232, 249, 0.5); }
-  .sn-j-row[data-tone="ok"] .sn-j-dot { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.5); }
+  .sn-j-row[data-tone="info"] .sn-j-dot { background: var(--acc-soft); box-shadow: 0 0 6px rgba(103, 232, 249, 0.5); }
+  .sn-j-row[data-tone="ok"] .sn-j-dot { background: var(--ok); box-shadow: 0 0 6px rgba(34, 197, 94, 0.5); }
   .sn-j-row[data-tone="warn"] .sn-j-dot { background: var(--aegis); box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
-  .sn-j-row[data-tone="err"] .sn-j-dot { background: #ef4444; box-shadow: 0 0 7px rgba(239, 68, 68, 0.6); }
+  .sn-j-row[data-tone="err"] .sn-j-dot { background: var(--bad); box-shadow: 0 0 7px rgba(239, 68, 68, 0.6); }
 
   .sn-j-msg {
     color: #cbd5e1;
   }
 
   .sn-j-row[data-tone="err"] .sn-j-msg {
-    color: #fca5a5;
+    color: var(--bad-pale);
   }
 
   .m-loading {
@@ -2114,7 +2114,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     padding: 10px 14px;
     border: 1px solid rgba(103, 232, 249, 0.28);
     border-radius: 10px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     font-size: 9px;
     letter-spacing: 0.16em;
     background: linear-gradient(90deg, rgba(0, 229, 255, 0.06) 25%, rgba(0, 229, 255, 0.14) 50%, rgba(0, 229, 255, 0.06) 75%);
@@ -2261,21 +2261,21 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-dms-cfg-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
   .sn-dms-cfg-row label { font-size: 7.5px; letter-spacing: 0.14em; }
   .sn-input { background: rgba(2,4,6,0.7); border: 1px solid rgba(122,160,210,0.25); border-radius: 5px;
-    color: #e8ecf1; font-size: 10px; padding: 7px 10px; outline: none; min-width: 90px; caret-color: var(--aegis);
+    color: var(--ink-hi); font-size: 10px; padding: 7px 10px; outline: none; min-width: 90px; caret-color: var(--aegis);
     transition: border-color 0.18s ease, box-shadow 0.18s ease; }
   .sn-input:hover:not(:focus) { border-color: rgba(122,160,210,0.42); }
   .sn-input:focus { border-color: rgba(245,158,11,0.6); box-shadow: 0 0 0 2px rgba(245,158,11,0.12); }
   .sn-dms-cfg-msg { font-size: 8.5px; letter-spacing: 0.08em; padding: 7px 10px; border-radius: 5px; border: 1px solid; }
-  .sn-dms-cfg-msg[data-tone="ok"] { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.07); }
+  .sn-dms-cfg-msg[data-tone="ok"] { color: var(--ok); border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.07); }
   .sn-dms-cfg-msg[data-tone="warn"] { color: var(--aegis); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
-  .sn-dms-cfg-msg[data-tone="err"] { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.07); }
+  .sn-dms-cfg-msg[data-tone="err"] { color: var(--bad-pale); border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.07); }
   .sn-dms-cfg-note { font-size: 7.5px; line-height: 1.6; margin-top: 2px; }
   /* ── watchdog readout · micro-detail ───────────────────────────── */
   .sn-wd-state { font-size: 9.4px; letter-spacing: 0.04em; line-height: 1.35; }
-  .sn-wd-state[data-tone="seen"] { color: #67e8f9; }
+  .sn-wd-state[data-tone="seen"] { color: var(--acc-soft); }
   .sn-wd-state[data-tone="overdue"] { color: var(--aegis); }
-  .sn-wd-state[data-tone="tripped"] { color: #ef4444; font-weight: 700; }
-  .sn-wd-state[data-tone="unknown"] { color: #7aa0d2; font-style: italic; }
+  .sn-wd-state[data-tone="tripped"] { color: var(--bad); font-weight: 700; }
+  .sn-wd-state[data-tone="unknown"] { color: var(--viz-6); font-style: italic; }
   .sn-wd-neg { color: var(--aegis) !important; }
   .sn-wd-overdue { animation: sn-wd-ring 1.9s ease-in-out infinite; }
   @keyframes sn-wd-ring { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
@@ -2288,16 +2288,16 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     border-left: 2px solid rgba(122,160,210,0.4);
     transition: border-color 220ms ease, box-shadow 220ms ease;
   }
-  .sn-wd-ledger[data-tone="seen"] { border-left-color: #67e8f9; box-shadow: inset 0 0 14px rgba(103,232,249,0.06); }
+  .sn-wd-ledger[data-tone="seen"] { border-left-color: var(--acc-soft); box-shadow: inset 0 0 14px rgba(103,232,249,0.06); }
   .sn-wd-ledger[data-tone="overdue"] { border-left-color: var(--aegis); box-shadow: inset 0 0 14px rgba(245,158,11,0.08); }
-  .sn-wd-ledger[data-tone="tripped"] { border-left-color: #ef4444; box-shadow: inset 0 0 16px rgba(239,68,68,0.1); }
+  .sn-wd-ledger[data-tone="tripped"] { border-left-color: var(--bad); box-shadow: inset 0 0 16px rgba(239,68,68,0.1); }
   .sn-wd-ledger[data-tone="unknown"] { border-left-color: rgba(122,160,210,0.4); border-style: dashed; }
   .sn-wd-ledger:hover { border-color: rgba(122,160,210,0.3); }
 
-  .sn-wd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #7aa0d2; }
-  .sn-wd-ledger[data-tone="seen"] .sn-wd-dot { background: #67e8f9; box-shadow: 0 0 7px rgba(103,232,249,0.75); animation: sn-wd-breathe 2.4s ease-in-out infinite; }
+  .sn-wd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: var(--viz-6); }
+  .sn-wd-ledger[data-tone="seen"] .sn-wd-dot { background: var(--acc-soft); box-shadow: 0 0 7px rgba(103,232,249,0.75); animation: sn-wd-breathe 2.4s ease-in-out infinite; }
   .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { background: var(--aegis); box-shadow: 0 0 7px rgba(245,158,11,0.7); animation: sn-wd-blink 1.1s steps(1,end) infinite; }
-  .sn-wd-ledger[data-tone="tripped"] .sn-wd-dot { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.9); }
+  .sn-wd-ledger[data-tone="tripped"] .sn-wd-dot { background: var(--bad); box-shadow: 0 0 10px rgba(239,68,68,0.9); }
   .sn-wd-ledger[data-tone="unknown"] .sn-wd-dot { background: transparent; border: 1px dashed rgba(122,160,210,0.6); }
   @keyframes sn-wd-breathe { 0%,100% { opacity: 0.5; transform: scale(0.86); } 50% { opacity: 1; transform: scale(1.14); } }
   @keyframes sn-wd-blink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0.25; } }

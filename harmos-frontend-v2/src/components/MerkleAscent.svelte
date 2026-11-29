@@ -2088,7 +2088,7 @@
     font-weight: 600;
     letter-spacing: 0.24em;
     text-transform: uppercase;
-    color: #ab5df7;
+    color: var(--violet);
   }
   .dot {
     width: 6px;
@@ -2110,7 +2110,7 @@
     color: rgba(233, 229, 243, 0.22);
   }
   .canon {
-    color: #ab5df7;
+    color: var(--violet);
     font-weight: 600;
   }
   .stub {
@@ -2305,7 +2305,7 @@
   }
   .ht-4 {
     font-size: 8px;
-    color: #ab5df7;
+    color: var(--violet);
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 4px;
     margin-top: 4px;
@@ -2378,7 +2378,7 @@
     margin-right: 5px;
   }
   .canon-bg {
-    background: #ab5df7;
+    background: var(--violet);
   }
   .stub-bg {
     background: #858483;
@@ -2454,7 +2454,7 @@
     font-size: 9.5px;
     font-weight: 600;
     letter-spacing: 0.22em;
-    color: #ab5df7;
+    color: var(--violet);
   }
   .d-actions {
     display: flex;
@@ -2472,7 +2472,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid rgba(171, 93, 247, 0.45);
-    color: #ab5df7;
+    color: var(--violet);
   }
   .btn-sm.gold,
   .btn-copy {
@@ -2553,7 +2553,7 @@
   }
   .badge.canon {
     background: rgba(171, 93, 247, 0.2);
-    color: #ab5df7;
+    color: var(--violet);
   }
   .badge.stub {
     background: rgba(255, 255, 255, 0.1);
@@ -2598,7 +2598,7 @@
   }
   .controls-box input[type="range"] {
     width: 100%;
-    accent-color: #ab5df7;
+    accent-color: var(--violet);
     cursor: pointer;
   }
   .ladder ol {
@@ -2633,7 +2633,7 @@
     font-weight: 600;
   }
   .s-op .op {
-    color: #ab5df7;
+    color: var(--violet);
     letter-spacing: 0.14em;
   }
   .s-op .op.promote {

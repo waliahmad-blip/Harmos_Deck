@@ -71,7 +71,7 @@
     gap: 9px;
     font-size: 10px;
     letter-spacing: 0.18em;
-    color: #67e8f9;
+    color: var(--acc-soft);
     text-transform: uppercase;
   }
   .ov-dot {

@@ -59,8 +59,8 @@
       radial-gradient(circle at 50% 48%, transparent 230px, rgba(103, 232, 249, 0.055) 231px, transparent 232px),
       radial-gradient(circle at 50% 48%, transparent 330px, rgba(168, 85, 247, 0.045) 331px, transparent 332px),
       linear-gradient(rgba(103, 232, 249, 0.035), rgba(103, 232, 249, 0.035)) 50% 0 / 1px 100% no-repeat,
-      #020406;
-    color: #e8ecf1;
+      var(--bg-void);
+    color: var(--ink-hi);
     padding: clamp(20px, 4vh, 40px) 20px;
     overflow-x: hidden;
     z-index: 0;
@@ -189,7 +189,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.3em;
@@ -206,7 +206,7 @@
     font-size: clamp(24px, 4.4vw, 34px);
     letter-spacing: 0.04em;
     line-height: 1.08;
-    background: linear-gradient(92deg, #f8fafc, #67e8f9 48%, #c084fc);
+    background: linear-gradient(92deg, #f8fafc, var(--acc-soft) 48%, var(--violet-soft));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -235,7 +235,7 @@
   .wl-l::before {
     content: "◈";
     font-size: 8px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     opacity: 0.85;
   }
 
@@ -246,7 +246,7 @@
     border: 1px solid rgba(122, 160, 210, 0.24);
     box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.56);
     border-radius: 12px;
-    color: #f1f5f9;
+    color: var(--ink-white);
     padding: 13px 15px;
     font-size: 13px;
     outline: none;
@@ -280,7 +280,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     color: #031018;
-    background: linear-gradient(90deg, #a5f3fc, #67e8f9, var(--harmos));
+    background: linear-gradient(90deg, #a5f3fc, var(--acc-soft), var(--harmos));
     border: none;
     border-radius: 12px;
     padding: 14px 16px;
@@ -325,7 +325,7 @@
 
   .wl-btn.ghost {
     background: rgba(6, 11, 18, 0.86);
-    color: #67e8f9;
+    color: var(--acc-soft);
     border: 1px solid rgba(103, 232, 249, 0.42);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -349,9 +349,9 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    color: #fca5a5;
+    color: var(--bad-pale);
     border: 1px solid rgba(239, 68, 68, 0.46);
-    border-left: 3px solid #ef4444;
+    border-left: 3px solid var(--bad);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -370,7 +370,7 @@
     font-size: 7.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #f87171;
+    color: var(--bad-soft);
   }
 
   /* ── perforated security-hatched clearance credential ── */
@@ -428,7 +428,7 @@
     align-items: center;
     gap: 7px;
     align-self: flex-start;
-    color: #4ade80;
+    color: var(--ok-soft);
     background: rgba(34, 197, 94, 0.13);
     border: 1px solid rgba(34, 197, 94, 0.48);
     border-radius: 999px;
@@ -444,8 +444,8 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
     animation: wl-beacon 2s ease-in-out infinite;
   }
 
@@ -476,7 +476,7 @@
   }
 
   .wl-row:first-of-type .wl-v {
-    color: #67e8f9;
+    color: var(--acc-soft);
     border-color: rgba(103, 232, 249, 0.34);
     background: rgba(0, 229, 255, 0.08);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.14);
@@ -511,7 +511,7 @@
   .wl-back:hover,
   .wl-back:focus-visible {
     outline: none;
-    color: #67e8f9;
+    color: var(--acc-soft);
     border-color: rgba(103, 232, 249, 0.58);
     box-shadow: 0 0 18px rgba(0, 229, 255, 0.24);
     transform: translateY(-1px);

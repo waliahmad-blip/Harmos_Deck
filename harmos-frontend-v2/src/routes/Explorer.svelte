@@ -428,7 +428,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rail-chip { font-size: 9px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid rgba(0,229,255,0.4); border-radius: 6px; color: var(--harmos); }
   .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: var(--noorix); }
   .rail-gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: #e8ecf1; padding: 7px 10px; font-size: 11px; }
+  .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: var(--ink-hi); padding: 7px 10px; font-size: 11px; }
   .rail-msg { font-size: 10px; color: #78aaff; letter-spacing: 0.06em; }
   .rail-list { display: flex; flex-direction: column; gap: 10px; }
   .rail-item { border: 1px solid rgba(122,160,210,0.14); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
@@ -437,9 +437,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rail-time { font-size: 9px; color: #5f7ea3; margin-left: auto; }
   .rail-kv { display: flex; gap: 10px; font-size: 9px; align-items: baseline; }
   .rail-kv span { color: #5f7ea3; min-width: 92px; letter-spacing: 0.08em; }
-  .rail-kv code { color: #e8ecf1; word-break: break-all; }
-  .rail-verify { font-size: 10px; color: #fca5a5; letter-spacing: 0.06em; }
-  .rail-verify.ok { color: #22c55e; }
+  .rail-kv code { color: var(--ink-hi); word-break: break-all; }
+  .rail-verify { font-size: 10px; color: var(--bad-pale); letter-spacing: 0.06em; }
+  .rail-verify.ok { color: var(--ok); }
   /* ── anchor rail micro-detail: verification is visible, not implied ── */
   .rail-item { position: relative; transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease; }
   .rail-item[data-verified="1"] { border-color: rgba(34,197,94,0.42);
@@ -447,7 +447,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     box-shadow: inset 2px 0 0 rgba(34,197,94,0.75), 0 0 18px rgba(34,197,94,0.10); }
   .rail-item[data-verified="1"]::after { content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 1px;
     background: linear-gradient(90deg, transparent, rgba(34,197,94,0.8)); }
-  .rail-vpip { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; flex: none; align-self: center;
+  .rail-vpip { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; align-self: center;
     box-shadow: 0 0 8px rgba(34,197,94,0.85), 0 0 2px rgba(34,197,94,1);
     animation: rail-vpip-in 0.45s cubic-bezier(0.3,1.3,0.5,1) both; }
   @keyframes rail-vpip-in { 0% { opacity: 0; transform: scale(0.3); } 60% { opacity: 1; transform: scale(1.45); } 100% { opacity: 1; transform: scale(1); } }

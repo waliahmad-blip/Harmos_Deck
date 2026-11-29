@@ -1386,3 +1386,23 @@ p { text-wrap: pretty; }
 
 /* Native controls, caret and default scrollbars follow the deck, not the OS. */
 :root { color-scheme: dark; }
+
+/* ── semantic layer: the parallel palette, made addressable ──
+   Values are unchanged; these names let every card answer to a theme. */
+:root {
+  --ok: #22c55e; /* success / affirm */
+  --ok-soft: #4ade80; /* success, lower emphasis */
+  --ok-emerald: #34d399; /* success, teal lean */
+  --ok-mint: #6ee7b7; /* success, palest */
+  --bad: #ef4444; /* failure / veto */
+  --bad-soft: #f87171; /* failure, lower emphasis */
+  --bad-pale: #fca5a5; /* failure, text on dark */
+  --warn-soft: #fcd34d; /* caution, palest */
+  --acc-soft: #67e8f9; /* accent, light */
+  --violet: #ab5df7; /* sovereign / ritual */
+  --violet-soft: #c084fc; /* sovereign, light */
+  --steel: #7aa0d2; /* structural blue-grey */
+  --ink-hi: #e8ecf1; /* brightest text */
+  --ink-white: #f1f5f9; /* near-white text */
+  --bg-void: #020406; /* deepest ground */
+}

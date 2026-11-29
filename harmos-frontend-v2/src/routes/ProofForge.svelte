@@ -284,7 +284,7 @@
     display: flex;
     flex-direction: column;
     gap: clamp(16px, 2.4vh, 24px);
-    color: #e8ecf1;
+    color: var(--ink-hi);
     z-index: 0;
   }
 
@@ -372,7 +372,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--noorix), #c084fc, var(--harmos), transparent);
+    background: linear-gradient(90deg, transparent, var(--noorix), var(--violet-soft), var(--harmos), transparent);
     opacity: 0.85;
   }
 
@@ -383,7 +383,7 @@
     margin: 0 0 6px;
     font-size: 8.5px;
     letter-spacing: 0.3em;
-    color: #c084fc;
+    color: var(--violet-soft);
   }
 
   .forge-kicker::before {
@@ -397,7 +397,7 @@
     font-size: clamp(24px, 3.8vw, 42px);
     letter-spacing: 0.04em;
     line-height: 1.06;
-    background: linear-gradient(92deg, #f3e8ff, #c084fc 45%, #67e8f9);
+    background: linear-gradient(92deg, #f3e8ff, var(--violet-soft) 45%, var(--acc-soft));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -440,7 +440,7 @@
   .forge-nav a:focus-visible {
     outline: none;
     color: #f3e8ff;
-    border-color: #c084fc;
+    border-color: var(--violet-soft);
     box-shadow: 0 0 18px rgba(168, 85, 247, 0.28);
     transform: translateY(-1px);
   }
@@ -495,7 +495,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, var(--noorix), #c084fc, #67e8f9, transparent);
+    background: linear-gradient(90deg, transparent, var(--noorix), var(--violet-soft), var(--acc-soft), transparent);
     opacity: 0.85;
   }
 
@@ -543,7 +543,7 @@
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #c084fc;
+    color: var(--violet-soft);
   }
 
   .algo-chip {
@@ -567,8 +567,8 @@
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #c084fc;
-    box-shadow: 0 0 7px #c084fc;
+    background: var(--violet-soft);
+    box-shadow: 0 0 7px var(--violet-soft);
   }
 
   /* ── crucible input & telemetry ── */
@@ -585,7 +585,7 @@
   .input-label::before {
     content: "◈";
     font-size: 8.5px;
-    color: #c084fc;
+    color: var(--violet-soft);
   }
 
   .forge-input {
@@ -593,7 +593,7 @@
     box-sizing: border-box;
     font-size: 13.5px;
     line-height: 1.6;
-    color: #f1f5f9;
+    color: var(--ink-white);
     background: rgba(2, 4, 8, 0.86);
     border: 1px solid rgba(168, 85, 247, 0.26);
     box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.55);
@@ -607,7 +607,7 @@
   }
 
   .forge-input:focus {
-    border-color: #c084fc;
+    border-color: var(--violet-soft);
     box-shadow:
       inset 0 2px 12px rgba(0, 0, 0, 0.55),
       0 0 0 3px rgba(168, 85, 247, 0.14);
@@ -667,13 +667,13 @@
   }
 
   .meta-row [data-kat="pass"] {
-    color: #4ade80;
+    color: var(--ok-soft);
     border-color: rgba(34, 197, 94, 0.38);
     background: rgba(34, 197, 94, 0.09);
   }
 
   .meta-row [data-kat="fail"] {
-    color: #fca5a5;
+    color: var(--bad-pale);
     border-color: rgba(239, 68, 68, 0.4);
     background: rgba(239, 68, 68, 0.1);
   }
@@ -759,7 +759,7 @@
   }
 
   .digest-char:hover {
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(0, 229, 255, 0.18);
     border-color: rgba(0, 229, 255, 0.55);
   }
@@ -792,7 +792,7 @@
   .forge-btn:hover:not(:disabled),
   .forge-btn:focus-visible:not(:disabled) {
     outline: none;
-    border-color: #c084fc;
+    border-color: var(--violet-soft);
     background: rgba(168, 85, 247, 0.17);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.14),
@@ -811,7 +811,7 @@
 
   .forge-btn.primary {
     color: #090310;
-    background: linear-gradient(90deg, #e9d5ff, #c084fc, var(--noorix));
+    background: linear-gradient(90deg, #e9d5ff, var(--violet-soft), var(--noorix));
     border: none;
     box-shadow: 0 8px 26px rgba(168, 85, 247, 0.38);
   }
@@ -908,7 +908,7 @@
 
   .leaf-row.selected {
     border-color: rgba(192, 132, 252, 0.68);
-    border-left-color: #c084fc;
+    border-left-color: var(--violet-soft);
     background: linear-gradient(95deg, rgba(168, 85, 247, 0.16), rgba(6, 10, 18, 0.92));
     box-shadow: 0 0 20px rgba(168, 85, 247, 0.22);
   }
@@ -933,7 +933,7 @@
   .leaf-select:hover,
   .leaf-select:focus-visible {
     outline: none;
-    border-color: #c084fc;
+    border-color: var(--violet-soft);
     box-shadow: 0 0 12px rgba(168, 85, 247, 0.32);
     transform: translateY(-1px);
   }
@@ -968,7 +968,7 @@
   .leaf-remove:hover,
   .leaf-remove:focus-visible {
     outline: none;
-    color: #fca5a5;
+    color: var(--bad-pale);
     border-color: rgba(239, 68, 68, 0.52);
   }
 
@@ -1068,7 +1068,7 @@
 
   .lattice-level[data-root="true"] .lattice-node {
     color: #090310;
-    background: linear-gradient(90deg, #f3e8ff, #c084fc, var(--noorix));
+    background: linear-gradient(90deg, #f3e8ff, var(--violet-soft), var(--noorix));
     border: none;
     font-weight: 700;
     padding: 6px 13px;
@@ -1117,13 +1117,13 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #c084fc;
-    box-shadow: 0 0 8px #c084fc;
+    background: var(--violet-soft);
+    box-shadow: 0 0 8px var(--violet-soft);
   }
 
   .root-crown code {
     font-size: 10px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(2, 4, 8, 0.76);
     border: 1px solid rgba(103, 232, 249, 0.24);
     border-radius: 7px;
@@ -1229,11 +1229,11 @@
 
   .proof-result[data-result="idle"]::before {
     content: "◇ AWAITING PROOF SELECTION";
-    color: #fcd34d;
+    color: var(--warn-soft);
   }
 
   .proof-result[data-result="pass"] {
-    color: #4ade80;
+    color: var(--ok-soft);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -1242,7 +1242,7 @@
       ),
       rgba(34, 197, 94, 0.11);
     border: 1px solid rgba(34, 197, 94, 0.44);
-    border-left: 3px solid #22c55e;
+    border-left: 3px solid var(--ok);
     box-shadow: 0 0 22px rgba(34, 197, 94, 0.18);
   }
 
@@ -1252,7 +1252,7 @@
   }
 
   .proof-result[data-result="fail"] {
-    color: #fca5a5;
+    color: var(--bad-pale);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -1261,12 +1261,12 @@
       ),
       rgba(239, 68, 68, 0.12);
     border: 1px solid rgba(239, 68, 68, 0.46);
-    border-left: 3px solid #ef4444;
+    border-left: 3px solid var(--bad);
   }
 
   .proof-result[data-result="fail"]::before {
     content: "⚠ PROOF MISMATCH · TAMPER DETECTED";
-    color: #f87171;
+    color: var(--bad-soft);
   }
 
   /* ── toast ── */

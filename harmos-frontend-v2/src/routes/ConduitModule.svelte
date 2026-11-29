@@ -465,13 +465,13 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </div>
 
 <style>
-  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: #020406; overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
+  .module-page { position: relative; padding: 28px 24px; min-height: 100vh; background: var(--bg-void); overflow: hidden; display: flex; flex-direction: column; gap: 20px; }
   .module-page.ready .m-title { animation: title-in 0.6s ease both; }
   @keyframes title-in { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(168,85,247,0.07), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--noorix), #c084fc 50%, var(--harmos)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--noorix), var(--violet-soft) 50%, var(--harmos)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(192,132,252,0.5); border: 1px solid rgba(168,85,247,0.16); background: rgba(168,85,247,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -480,9 +480,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(245,158,11,0.12); color: var(--aegis); border: 1px solid rgba(245,158,11,0.25); }
-  .src-badge.live { background: rgba(34,197,94,0.12); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-badge.live { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.25); }
   .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(245,158,11,0.08); color: rgba(245,158,11,0.8); border: 1px solid rgba(245,158,11,0.2); white-space: nowrap; }
-  .src-chip.live { background: rgba(34,197,94,0.08); color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .src-chip.live { background: rgba(34,197,94,0.08); color: var(--ok); border-color: rgba(34,197,94,0.25); }
 
   .con-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
   .m-metric { padding: 14px 16px; border-radius: 10px; background: rgba(8, 12, 18, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(122,160,210,0.08); box-shadow: inset 0 0 30px rgba(0,0,0,0.3), 0 2px 8px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 6px; }
@@ -506,7 +506,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sp-sub { font-size: 10px; color: rgba(122,160,210,0.4); margin: 4px 0 0; letter-spacing: 0.02em; }
   .con-field { width: 100%; box-sizing: border-box; background: rgba(2,6,10,0.7); border: 1px solid rgba(168,85,247,0.2); border-radius: 7px; color: rgba(220,230,245,0.85); font-size: 9.5px; padding: 8px 10px; outline: none; min-width: 0; resize: vertical; }
   .con-field:focus { border-color: rgba(168,85,247,0.5); }
-  .con-btn { background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.35); color: #c084fc; font-size: 8px; letter-spacing: 0.12em; border-radius: 7px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
+  .con-btn { background: rgba(168,85,247,0.08); border: 1px solid rgba(168,85,247,0.35); color: var(--violet-soft); font-size: 8px; letter-spacing: 0.12em; border-radius: 7px; padding: 8px 14px; cursor: pointer; white-space: nowrap; }
   .con-btn:disabled { opacity: 0.45; cursor: default; }
   .con-btn.running { animation: live-blink 1s infinite; }
 
@@ -520,15 +520,15 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .viz-cap { font-size: 7.5px; color: rgba(168,200,240,0.55); letter-spacing: 0.1em; text-align: center; }
   .pf-link { stroke: rgba(168,85,247,0.25); stroke-width: 1; stroke-dasharray: 3 4; }
   .pf-node { fill: rgba(168,85,247,0.15); stroke: var(--noorix); stroke-width: 1; }
-  .pf-self { fill: rgba(168,85,247,0.35); stroke: #c084fc; stroke-width: 1.5; }
+  .pf-self { fill: rgba(168,85,247,0.35); stroke: var(--violet-soft); stroke-width: 1.5; }
   .pf-pkt { fill: var(--harmos); filter: drop-shadow(0 0 3px rgba(0,229,255,0.9)); }
   .pf-pkt.ret { fill: var(--noorix); }
   .bft-track { fill: none; stroke: rgba(122,160,210,0.18); stroke-width: 1; }
   .bft-val { fill: rgba(122,160,210,0.15); stroke: rgba(122,160,210,0.5); transition: fill 0.3s, stroke 0.3s; }
   .bft-val.proposer { fill: rgba(245,158,11,0.75); stroke: #fbbf24; }
   .bft-val.voting { fill: rgba(0,229,255,0.55); stroke: var(--harmos); }
-  .bft-val.committed { fill: rgba(34,197,94,0.65); stroke: #22c55e; }
-  .bft-phase { fill: #e8ecf1; font-size: 9px; letter-spacing: 0.14em; font-family: var(--font-mono, monospace); }
+  .bft-val.committed { fill: rgba(34,197,94,0.65); stroke: var(--ok); }
+  .bft-phase { fill: var(--ink-hi); font-size: 9px; letter-spacing: 0.14em; font-family: var(--font-mono, monospace); }
   .bft-round { fill: rgba(122,160,210,0.55); font-size: 7px; letter-spacing: 0.2em; font-family: var(--font-mono, monospace); }
   @media (max-width: 900px) { .viz-row { grid-template-columns: 1fr; } }
 
@@ -549,34 +549,34 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .pr-region { font-size: 6.5px; color: rgba(0,229,255,0.5); }
   .pr-lat { font-size: 7px; color: rgba(122,160,210,0.4); text-align: right; }
   .pr-x { background: none; border: none; color: rgba(239,68,68,0.5); cursor: pointer; font-size: 8px; }
-  .pr-x:hover { color: #ef4444; }
+  .pr-x:hover { color: var(--bad); }
   .register-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
 
   /* 04 noise */
   .noise-list { display: flex; flex-direction: column; gap: 5px; }
   .noise-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.2fr) 56px 44px; gap: 10px; align-items: center; padding: 8px 11px; border-radius: 8px; background: rgba(6,10,14,0.5); border-left: 2px solid rgba(34,197,94,0.5); min-width: 0; }
-  .ns-id { font-size: 8px; color: #22c55e; }
+  .ns-id { font-size: 8px; color: var(--ok); }
   .ns-pair { font-size: 9px; color: rgba(220,230,245,0.75); }
   .ns-cipher { font-size: 7px; color: rgba(168,85,247,0.65); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ns-age { font-size: 7.5px; color: rgba(122,160,210,0.4); text-align: right; }
-  .ns-x { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.3); color: #ef4444; font-size: 6.5px; letter-spacing: 0.1em; border-radius: 4px; padding: 3px 7px; cursor: pointer; }
+  .ns-x { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.3); color: var(--bad); font-size: 6.5px; letter-spacing: 0.1em; border-radius: 4px; padding: 3px 7px; cursor: pointer; }
   .noise-actions { display: flex; gap: 10px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
-  .noise-msg { font-size: 7.5px; color: #22c55e; }
+  .noise-msg { font-size: 7.5px; color: var(--ok); }
 
   /* 05 encrypt */
   .enc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .enc-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
   .enc-out { font-size: 8px; color: rgba(192,132,252,0.75); padding: 8px 10px; border-radius: 7px; background: rgba(2,6,10,0.6); border: 1px solid rgba(168,85,247,0.15); }
-  .enc-out.ok { color: #22c55e; border-color: rgba(34,197,94,0.25); }
+  .enc-out.ok { color: var(--ok); border-color: rgba(34,197,94,0.25); }
 
   /* 07/08 crdt */
   .crdt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .crdt-col { border-radius: 9px; background: rgba(4,8,14,0.55); border: 1px solid rgba(168,85,247,0.12); padding: 11px 13px; min-width: 0; }
   .cc-title { font-size: 7px; letter-spacing: 0.16em; color: rgba(122,160,210,0.4); margin-bottom: 6px; }
-  .cc-big { font-size: 24px; font-weight: 700; color: #c084fc; }
+  .cc-big { font-size: 24px; font-weight: 700; color: var(--violet-soft); }
   .cc-meta { font-size: 7.5px; color: rgba(122,160,210,0.4); margin-top: 2px; }
   .cc-reg { font-size: 9.5px; color: rgba(200,215,235,0.7); }
-  .cc-reg b { color: #22c55e; } .cc-reg span { color: rgba(122,160,210,0.4); font-size: 7.5px; }
+  .cc-reg b { color: var(--ok); } .cc-reg span { color: rgba(122,160,210,0.4); font-size: 7.5px; }
   .vc-row { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 8px; align-items: center; padding: 3px 0; }
   .vc-node { font-size: 8px; color: rgba(220,230,245,0.7); }
   .vc-track { display: flex; gap: 2px; height: 8px; }
@@ -594,20 +594,20 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .kb-track i { flex: 1; max-width: 14px; border-radius: 2px; background: linear-gradient(180deg, var(--noorix), rgba(168,85,247,0.25)); }
   .kb-n { font-size: 7px; color: rgba(122,160,210,0.4); text-align: right; }
   .kad-lookup { display: flex; flex-direction: column; gap: 7px; }
-  .kad-out { font-size: 8px; color: #22c55e; }
+  .kad-out { font-size: 8px; color: var(--ok); }
 
   /* 10 bft */
   .bft-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; }
   .bft-list { display: flex; flex-direction: column; gap: 5px; }
   .bft-row { display: grid; grid-template-columns: 58px 52px minmax(0, 1fr) 84px 84px; gap: 10px; align-items: center; padding: 8px 11px; border-radius: 8px; background: rgba(6,10,14,0.5); min-width: 0; }
   .bft-row.pending { border: 1px solid rgba(245,158,11,0.25); }
-  .br-id { font-size: 8px; color: #c084fc; }
+  .br-id { font-size: 8px; color: var(--violet-soft); }
   .br-view { font-size: 7.5px; color: rgba(122,160,210,0.45); }
   .br-prop { font-size: 8.5px; color: rgba(220,230,245,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .br-votes { display: flex; gap: 3px; }
   .br-votes i { width: 8px; height: 8px; border-radius: 50%; background: rgba(122,160,210,0.12); }
-  .br-votes i.on { background: #22c55e; box-shadow: 0 0 5px rgba(34,197,94,0.5); }
-  .br-status { font-size: 6.5px; letter-spacing: 0.1em; color: #22c55e; text-align: right; }
+  .br-votes i.on { background: var(--ok); box-shadow: 0 0 5px rgba(34,197,94,0.5); }
+  .br-status { font-size: 6.5px; letter-spacing: 0.1em; color: var(--ok); text-align: right; }
   .br-status.pending { color: var(--aegis); }
   .bft-val { border-radius: 9px; background: rgba(4,8,14,0.55); border: 1px solid rgba(168,85,247,0.12); padding: 11px 13px; }
   .val-chip { display: inline-block; font-size: 7.5px; color: rgba(0,229,255,0.7); background: rgba(0,229,255,0.05); border: 1px solid rgba(0,229,255,0.18); border-radius: 4px; padding: 3px 8px; margin: 2px 3px 2px 0; }
@@ -633,9 +633,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
   @media (max-width: 480px) { .con-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
   .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
-  .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: #fca5a5; font-size: 9px; letter-spacing: 0.08em; }
+  .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: var(--bad-pale); font-size: 9px; letter-spacing: 0.08em; }
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
-  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
+  .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── honest empty state ── */
   .hx-empty { display:flex; align-items:center; justify-content:center; gap:7px;

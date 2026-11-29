@@ -682,7 +682,7 @@
     transition: border-color 0.15s ease, color 0.15s ease; }
   .ha-chip:hover:not(:disabled) { border-color: var(--harmos); color: #d8f6ff; }
   .ha-chip:disabled { opacity: 0.45; cursor: default; }
-  .ha-consent { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122,160,210,0.3); border-radius: 8px; color: #7aa0d2; font-size: 9px; letter-spacing: 0.06em; }
+  .ha-consent { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122,160,210,0.3); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.06em; }
 
   /* reduced-motion guard */
   @media (prefers-reduced-motion: reduce) {

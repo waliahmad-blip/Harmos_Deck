@@ -591,7 +591,7 @@
   .drawer-title-block h2::before {
     content: "◈";
     font-size: 12px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     filter: drop-shadow(0 0 6px rgba(103, 232, 249, 0.6));
   }
 
@@ -622,7 +622,7 @@
   .drawer-close:hover,
   .drawer-close:focus-visible {
     outline: none;
-    color: #fca5a5;
+    color: var(--bad-pale);
     border-color: rgba(239, 68, 68, 0.52);
     box-shadow: 0 0 14px rgba(239, 68, 68, 0.2);
     transform: translateY(-1px);
@@ -693,7 +693,7 @@
 
   .rb-prism {
     fill: rgba(0, 229, 255, 0.1);
-    stroke: #67e8f9;
+    stroke: var(--acc-soft);
     stroke-width: 1.5;
     filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.45));
     opacity: 0;
@@ -747,14 +747,14 @@
   }
 
   .rb-blocked {
-    stroke: #f87171;
+    stroke: var(--bad-soft);
     stroke-width: 1.4;
     stroke-dasharray: 4 4;
     opacity: 0.55;
   }
 
   .rb-blocked-bar {
-    stroke: #ef4444;
+    stroke: var(--bad);
     stroke-width: 2;
   }
 
@@ -763,7 +763,7 @@
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    fill: #fca5a5;
+    fill: var(--bad-pale);
     opacity: 0.78;
   }
 
@@ -864,7 +864,7 @@
   }
 
   .f-chip.clear {
-    --fc: #f87171;
+    --fc: var(--bad-soft);
   }
 
   /* ── drawer scroll viewport ── */
@@ -984,7 +984,7 @@
   .inline-clear {
     font: inherit;
     font-weight: 600;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: none;
     border: none;
     cursor: pointer;
@@ -1162,7 +1162,7 @@
     font-size: 7.5px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #67e8f9;
+    color: var(--acc-soft);
     padding: 3px 8px;
     border-radius: 6px;
     border: 1px solid rgba(103, 232, 249, 0.25);
@@ -1201,7 +1201,7 @@
 
   .meta-url::before {
     content: "↗";
-    color: #67e8f9;
+    color: var(--acc-soft);
     opacity: 0.8;
   }
 
@@ -1246,7 +1246,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #4ade80;
+    color: var(--ok-soft);
   }
 
   .foot-label::before {
@@ -1254,8 +1254,8 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #22c55e;
-    box-shadow: 0 0 8px #22c55e;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
   }
 
   .foot-hash {
@@ -1263,7 +1263,7 @@
     align-items: center;
     gap: 6px;
     font-size: 10px;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(0, 229, 255, 0.08);
     border: 1px solid rgba(0, 229, 255, 0.22);
     padding: 4px 9px;
@@ -1288,7 +1288,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #67e8f9;
+    color: var(--acc-soft);
     background: rgba(8, 14, 24, 0.88);
     border: 1px solid rgba(103, 232, 249, 0.4);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);

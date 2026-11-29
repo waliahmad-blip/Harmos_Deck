@@ -417,7 +417,7 @@
     background: rgba(239, 68, 68, 0.12);
     border: 1px solid rgba(239, 68, 68, 0.4);
     border-radius: 8px;
-    color: #fca5a5;
+    color: var(--bad-pale);
     font-family: 'IBM Plex Mono', monospace;
     font-size: 12px;
     line-height: 1.6;
@@ -431,7 +431,7 @@
     background: rgba(239, 68, 68, 0.2);
     border: 1px solid rgba(239, 68, 68, 0.5);
     border-radius: 4px;
-    color: #fca5a5;
+    color: var(--bad-pale);
     font-family: inherit;
     font-size: 11px;
     cursor: pointer;
@@ -449,10 +449,10 @@
   .ce-head { display: flex; align-items: center; gap: 9px; letter-spacing: 0.1em; }
   .ce-head strong { font-weight: 600; color: #fecaca; }
   .ce-dot {
-    width: 6px; height: 6px; border-radius: 50%; background: #ef4444;
-    box-shadow: 0 0 9px #ef4444; animation: ce-pulse 1.4s ease-in-out infinite; flex: none;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--bad);
+    box-shadow: 0 0 9px var(--bad); animation: ce-pulse 1.4s ease-in-out infinite; flex: none;
   }
-  .ce-msg { color: #fca5a5; word-break: break-word; }
+  .ce-msg { color: var(--bad-pale); word-break: break-word; }
   .ce-lede { font-size: 11px; color: rgba(214, 226, 240, 0.72); letter-spacing: 0.03em; margin: 0 0 4px; }
   .ce-sub { font-size: 10.5px; color: rgba(252, 165, 165, 0.62); letter-spacing: 0.04em; }
   .cockpit-error button {
@@ -462,7 +462,7 @@
   .cockpit-error button:hover { border-color: rgba(239, 68, 68, 0.75); }
   .cockpit-error button:active { transform: translateY(1px); }
   .cockpit-error button:focus-visible {
-    outline: none; border-color: #fca5a5; box-shadow: 0 0 0 2px rgba(252, 165, 165, 0.28);
+    outline: none; border-color: var(--bad-pale); box-shadow: 0 0 0 2px rgba(252, 165, 165, 0.28);
   }
   @keyframes ce-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
   @keyframes ce-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
