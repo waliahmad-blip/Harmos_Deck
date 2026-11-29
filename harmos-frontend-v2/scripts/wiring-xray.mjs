@@ -39,13 +39,24 @@ const show = (title, rows, cap = 14) => {
 };
 
 // 1. DANGEROUS: frontend calls a path the backend does not serve
+// OpenAPI describes HTTP only. A @router.websocket route is absent from the
+// spec by design, and a bare prefix constant is not a route at all. Calling
+// either "broken" sends the next operator chasing nothing.
 const ghost = [];
+const upgrades = [];
+const prefixes = [];
+const usesSocket = (v) => v.where.some((w) => /new WebSocket/.test(text.get(w) || ""));
 for (const [k, v] of called) {
   if (served.has(k)) continue;
   if (v.where.every((w) => /api-contract|\.sample\./.test(w))) continue;
-  ghost.push(`${v.raw}   <- ${[...new Set(v.where)].slice(0, 2).join(", ")}`);
+  const row = `${v.raw}   <- ${[...new Set(v.where)].slice(0, 2).join(", ")}`;
+  if (/^\/(v[12]|api|healthz|metrics)$/.test(v.raw)) { prefixes.push(row); continue; }
+  if (/^\/v[12]\/ws\/[a-z-]+$/.test(v.raw) && usesSocket(v)) { upgrades.push(row); continue; }
+  ghost.push(row);
 }
 show("CALLED BUT NOT SERVED (broken wiring)", ghost);
+show("WEBSOCKET UPGRADES (absent from OpenAPI by design)", upgrades);
+show("PREFIX CONSTANTS (not routes)", prefixes);
 
 // 2. served but never mentioned anywhere in the frontend
 const unwired = [];
