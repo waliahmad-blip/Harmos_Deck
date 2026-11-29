@@ -1388,3 +1388,20 @@ custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
 **Until then:** Backend uses Python PQCSigner (0.16.0). Rust PQCSigner works in isolation (tested, committed at 4e33d4e) but not loaded in the same process as Python oqs.
 
 **Rust PQCSigner status:** Real ML-DSA-87 signing works. `sig_len=9254`, `verify=True`, context-binding verified. Committed at 4e33d4e. Ready for microservice extraction.
+
+## 69. ACVP FIX — ldconfig priority for liboqs 0.16.0
+
+**Problem:** Python oqs 0.16.0.2 loads `/usr/local/lib/liboqs.so.7` (0.13.0) instead of `/opt/liboqs-0.16/lib/liboqs.so` (0.16.0). ACVP fails with `undefined symbol: OQS_SIG_supports_ctx_str` (added in 0.14.0).
+
+**Root cause:** ldconfig cache has `/usr/local/lib` before `/opt/liboqs-0.16/lib`. Python oqs uses `ctypes.CDLL("liboqs.so")` which resolves via ldconfig, not LD_LIBRARY_PATH.
+
+**Fix:** `/etc/ld.so.conf.d/00-liboqs-016.conf` with `/opt/liboqs-0.16/lib`. `ldconfig` puts 0.16.0 first.
+
+**Rust microservice unaffected:** systemd unit has `LD_LIBRARY_PATH=/usr/local/lib` which takes precedence over ldconfig. Rust still gets 0.13.0.
+
+**Verification:**
+- Python oqs: loads 0.16.0, ACVP passes
+- Rust microservice: loads 0.13.0, sign/verify works
+- Both processes, separate liboqs versions, no conflict
+
+**If ldconfig priority doesn't work:** remove `/usr/local/lib/liboqs.so` symlink (keep `.so.7` for Rust). Python oqs finds `/opt/liboqs-0.16/lib/liboqs.so` (0.16.0).
