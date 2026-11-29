@@ -33,3 +33,24 @@ export function verdictFor(i: {
       detail: `Recomputed in this browser: leaf to a day root of ${i.day.size} leaves, then to a checkpoint root of ${i.checkpoint.size} days.` };
   return { kind: "bad", label: "TAMPERED", detail: i.day.reason || i.checkpoint.reason || "A recomputed root does not match the served root." };
 }
+
+/** What an anchor status actually means, without upgrading pending to committed. */
+export function anchorNote(status?: string, height?: number | null): string {
+  const s = String(status ?? "").toLowerCase();
+  if (!s) return "No anchor information was served.";
+  if (s === "pending") return "Anchor pending — nothing has been committed to an external ledger yet.";
+  if (s === "confirmed" || s === "anchored" || s === "committed")
+    return typeof height === "number" ? `Anchored at block ${height.toLocaleString()}.` : "Anchored; no block height was served.";
+  if (s === "failed" || s === "error") return "Anchor attempt failed.";
+  return `Anchor status: ${s}.`;
+}
+
+/** A recomputed leaf is only evidence under a stated domain. A difference is
+ *  reported as a difference, not as tampering, because the service may hash a
+ *  different preimage. */
+export type LeafCheck = "match" | "differs" | "uncomputable";
+export function leafCheckNote(c: LeafCheck, domain: string): string {
+  if (c === "match") return `Leaf hash recomputed from content_hash under ${domain} — matches.`;
+  if (c === "differs") return `Leaf hash recomputed under ${domain} does not match the served leaf_hash. The service may derive the leaf from a different preimage; this is a difference, not proof of tampering.`;
+  return "content_hash or leaf_hash was not served, so the leaf cannot be recomputed.";
+}

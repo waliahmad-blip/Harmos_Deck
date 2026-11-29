@@ -479,3 +479,17 @@ test("inclusion is recomputed locally or called incomplete, never asserted", () 
   assert.ok(/<ReceiptProof receiptId=\{selected\.receipt_id\}/.test(ex),
     "the proof must be reachable from the receipt itself");
 });
+
+test("the news proof states what it cannot do instead of implying a check", () => {
+  const np = read(join(SRC, "lib", "newsProof.ts"));
+  assert.ok(/cannot be recomputed in this browser/.test(np),
+    "a proof without an audit path must say inclusion is not recomputable");
+  assert.ok(/NEWS_LEAF_DOMAIN/.test(np), "the leaf domain must be named, not implied");
+  assert.ok(/inclusionPossible/.test(np), "possibility is computed from the served legs");
+  const ui = read(join(SRC, "components", "NewsFeed.svelte"));
+  assert.ok(/Nothing has been recomputed yet/.test(ui),
+    "an un-run proof must not look like a passed one");
+  assert.ok(/CHECK PROOF/.test(ui), "recomputation is an explicit action");
+  assert.ok(!/Inclusion proof served — \{proofKeys\}/.test(ui),
+    "the old field-count line must be gone");
+});

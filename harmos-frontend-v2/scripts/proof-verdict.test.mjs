@@ -45,3 +45,21 @@ test("a recomputed root that disagrees is TAMPERED", () => {
   assert.equal(v.label, "TAMPERED");
   assert.match(v.detail, /root differs/);
 });
+
+test("anchor status is never upgraded from pending to committed", async () => {
+  const { anchorNote, leafCheckNote } = await import("../src/lib/proofVerdict.ts");
+  assert.match(anchorNote("pending"), /nothing has been committed/);
+  assert.match(anchorNote("confirmed", 812345), /block 812,345/);
+  assert.match(anchorNote("confirmed", null), /no block height/);
+  assert.match(anchorNote(undefined), /No anchor information/);
+  assert.match(anchorNote("weird"), /Anchor status: weird/);
+});
+
+test("a leaf difference is a difference, not an accusation", async () => {
+  const { leafCheckNote } = await import("../src/lib/proofVerdict.ts");
+  assert.match(leafCheckNote("match", "d"), /matches/);
+  const diff = leafCheckNote("differs", "d");
+  assert.match(diff, /different preimage/);
+  assert.match(diff, /not proof of tampering/);
+  assert.match(leafCheckNote("uncomputable", "d"), /cannot be recomputed/);
+});

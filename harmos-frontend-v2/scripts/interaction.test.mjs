@@ -643,3 +643,11 @@ test("the receipt proof panel refuses to claim verification it has not done", as
       "a dead gateway must never yield VERIFIED HERE");
   });
 });
+
+test("the news feed never shows a proof verdict it has not computed", async () => {
+  await withMount("components/NewsFeed.svelte", {}, async (el) => {
+    await settle();
+    assert.ok(!el.querySelector(".nf-vpill"), "no verdict pill before a proof is checked");
+    assert.ok(!el.querySelector(".nf-vrun"), "no check action without an open item");
+  });
+});

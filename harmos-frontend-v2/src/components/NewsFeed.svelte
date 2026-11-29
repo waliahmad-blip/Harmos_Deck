@@ -4,6 +4,8 @@
   import { loadNews, loadNewsHealth, loadNewsItem, loadNewsProof, submitCorrection,
            feedTier, stanceTone, itemId, headline, publisher, ago,
            type NewsPayload, type NewsHealth, type NewsItem, type NewsCorrection } from "../lib/news";
+  import { verifyNewsProof, type NewsProofVerdict, type NewsProofShape } from "../lib/newsProof";
+  type NewsProofShapeLike = NewsProofShape;
   import type { Prov } from "../lib/provenance";
 
   let feed = $state<Prov<NewsPayload> | null>(null);
@@ -13,6 +15,8 @@
   let open = $state<string | null>(null);
   let detail = $state<NewsItem | null>(null);
   let proof = $state<Record<string, unknown> | null>(null);
+  let pv = $state<NewsProofVerdict | null>(null);
+  let proving = $state(false);
   let busy = $state(false);
   let more = $state(false);
   let announce = $state("");
@@ -27,7 +31,7 @@
   const h = $derived(health?.value ?? null);
   const tier = $derived(feedTier(h?.feed_mode ?? f?.feed_mode ?? ""));
   const corrections = $derived((detail?.corrections ?? []) as NewsCorrection[]);
-  const proofKeys = $derived(proof ? Object.keys(proof).length : 0);
+
 
   async function refresh(): Promise<void> {
     busy = true;
@@ -60,7 +64,16 @@
     detail = d.source === "live" ? d.value : (rows.find((r) => itemId(r) === id) ?? null);
     const pf = await loadNewsProof(id);
     proof = pf.source === "live" ? pf.value : null;
+    pv = null;
     announce = "Item opened.";
+  }
+
+  async function runProof(): Promise<void> {
+    if (!proof || proving) return;
+    proving = true;
+    pv = await verifyNewsProof(proof as NewsProofShapeLike, detail ?? undefined);
+    proving = false;
+    announce = `${pv.headline}. ${pv.detail}`;
   }
 
   async function correct(): Promise<void> {
@@ -156,14 +169,27 @@
       {#if detail.url}
         <a class="nf-link mono" href={detail.url} target="_blank" rel="noopener noreferrer">OPEN SOURCE ↗</a>
       {/if}
-      <p class="nf-proof mono">
-        {#if proof}
-          Inclusion proof served — {proofKeys} field{proofKeys === 1 ? "" : "s"}. Presence is reported;
-          recomputation against the day tree is not performed here.
+      <div class="nf-proofbox">
+        <div class="nf-proofhead">
+          <span class="nf-k mono">INCLUSION PROOF</span>
+          {#if pv}<span class="nf-vpill" class:warn={pv.headline !== "PATH SERVED"}>{pv.headline}</span>{/if}
+          <span class="nf-gap"></span>
+          {#if proof}
+            <button type="button" class="nf-vrun" onclick={runProof} disabled={proving}>
+              {proving ? "CHECKING…" : pv ? "RE-CHECK" : "CHECK PROOF"}
+            </button>
+          {/if}
+        </div>
+        {#if !proof}
+          <p class="nf-proof mono">No inclusion proof was served for this item.</p>
+        {:else if !pv}
+          <p class="nf-proof mono">A proof object was served. Nothing has been recomputed yet.</p>
         {:else}
-          No inclusion proof served for this item.
+          <p class="nf-proof mono" class:warnline={!pv.inclusionPossible}>{pv.detail}</p>
+          <p class="nf-proof mono" class:okline={pv.leaf === "match"} class:warnline={pv.leaf === "differs"}>{pv.leafNote}</p>
+          <p class="nf-proof mono">{pv.anchor}</p>
         {/if}
-      </p>
+      </div>
 
       {#if corrections.length}
         <ul class="nf-corrlist">
@@ -264,6 +290,21 @@
     text-decoration: none; border-bottom: 1px solid color-mix(in oklch, var(--acc-soft) 40%, transparent); margin-bottom: 8px; }
   .nf-link:hover { color: var(--ink); }
   .nf-proof { margin: 0 0 8px; font-size: 8.5px; line-height: 1.5; color: var(--ink-faint); }
+  .nf-proofbox { margin: 0 0 10px; padding: 9px 10px; border-radius: 8px;
+    border: 1px solid var(--line); background: color-mix(in oklch, var(--ink) 4%, transparent); }
+  .nf-proofhead { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; flex-wrap: wrap; }
+  .nf-vpill { font: 700 7px/1 var(--mono, monospace); letter-spacing: .14em; padding: 3px 7px;
+    border-radius: 999px; color: var(--ok); border: 1px solid color-mix(in oklch, var(--ok) 48%, transparent);
+    animation: nf-pop .3s cubic-bezier(.2,1.3,.4,1) both; }
+  .nf-vpill.warn { color: var(--warn-hi); border-color: color-mix(in oklch, var(--warn-hi) 48%, transparent); }
+  .nf-vrun { font: 700 7px/1 var(--mono, monospace); letter-spacing: .14em; padding: 5px 9px;
+    border-radius: 999px; cursor: pointer; color: var(--acc-soft); background: transparent;
+    border: 1px solid color-mix(in oklch, var(--acc-soft) 45%, transparent); transition: background .16s ease; }
+  .nf-vrun:hover:not(:disabled) { background: color-mix(in oklch, var(--acc-soft) 12%, transparent); }
+  .nf-vrun:disabled { opacity: .45; cursor: not-allowed; }
+  .nf-vrun:focus-visible { outline: 2px solid var(--acc-soft); outline-offset: 2px; }
+  .nf-proof.okline { color: var(--ok); }
+  .nf-proof.warnline { color: var(--warn-hi); }
   .nf-corrlist { list-style: none; margin: 0 0 9px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
   .nf-corrrow { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 6px 8px;
     border-radius: 6px; border-left: 2px solid var(--warn-hi); background: color-mix(in oklch, var(--warn-hi) 6%, transparent); }
@@ -293,8 +334,8 @@
   @keyframes nf-breathe { 0%,100% { opacity: .5; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
   @keyframes nf-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
   @media (prefers-reduced-motion: reduce) {
-    .nf-badge, .nf-badge.pulse, .nf-list li, .nf-orb, .nf-detail, .nf-sk span { animation: none; }
-    .nf-row, .nf-go, .nf-chev, .nf-more { transition: none; }
+    .nf-badge, .nf-badge.pulse, .nf-list li, .nf-orb, .nf-detail, .nf-sk span, .nf-vpill { animation: none; }
+    .nf-row, .nf-go, .nf-chev, .nf-more, .nf-vrun { transition: none; }
     .nf-row:hover, .nf-go:hover:not(:disabled), .nf-row:hover .nf-chev { transform: none; }
   }
 </style>
