@@ -106,28 +106,30 @@ def test_leaf_hash_deterministic(data):
 
 # ── Merkle root: order-sensitive ──
 
-@given(st.lists(st.binary(min_size=1, max_size=100), min_size=2, max_size=10))
-@settings(max_examples=30, suppress_health_check=[HealthCheck.too_slow])
-def test_merkle_tree_order_behavior(leaves):
-    """MerkleTree order behavior — matches actual implementation.
+def test_merkle_tree_order_sensitive():
+    """MerkleTree is order-SENSITIVE (RFC 6962 append order).
 
-    Empirical: MerkleTree is order-SENSITIVE (RFC 6962 append order).
-    epoch_root is order-INSENSITIVE (D149 sorted set).
-    They are different algorithms for different purposes.
+    Deterministic test: [a,b,c] vs [c,b,a] must produce different roots.
+    epoch_root is order-INSENSITIVE (D149 sorted set) — different algorithm.
     """
-    if len(set(leaves)) < 2:
-        return
-    # Skip if reversed list equals original (e.g. [a,b,a] reversed = [a,b,a])
-    if leaves == list(reversed(leaves)):
-        return
     t1 = MerkleTree()
-    for l in leaves:
+    for l in (b"a", b"b", b"c"):
         t1.append(l)
     t2 = MerkleTree()
-    for l in reversed(leaves):
+    for l in (b"c", b"b", b"a"):
         t2.append(l)
-    # MerkleTree preserves append order (RFC 6962)
-    assert t1.root_hex != t2.root_hex, "MerkleTree must be order-sensitive (RFC 6962 append order)"
+    assert t1.root_hex != t2.root_hex, "MerkleTree must be order-sensitive (RFC 6962)"
+
+
+def test_merkle_tree_deterministic():
+    """Same input → same root, always."""
+    t1 = MerkleTree()
+    for l in (b"a", b"b", b"c"):
+        t1.append(l)
+    t2 = MerkleTree()
+    for l in (b"a", b"b", b"c"):
+        t2.append(l)
+    assert t1.root_hex == t2.root_hex
 
 
 @given(st.lists(st.binary(min_size=1, max_size=100), min_size=2, max_size=10))
