@@ -134,3 +134,7 @@ import harmos.lib.rate_window  # noqa: F401 - registers rate_windows
 # writer that consumes it, so it must be imported here or create_all builds
 # every table except these three and every sealed write fails on a fresh DB.
 import harmos.lib.seal.models  # noqa: F401 - registers seal_streams/events/cutovers
+# Oracle news (S8-oracle plane)
+from harmos.models.oracle_news import (  # noqa: F401
+    OracleNewsItemModel, OracleNewsCorrectionModel,
+)

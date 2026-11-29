@@ -117,6 +117,9 @@ def test_merkle_tree_order_behavior(leaves):
     """
     if len(set(leaves)) < 2:
         return
+    # Skip if reversed list equals original (e.g. [a,b,a] reversed = [a,b,a])
+    if leaves == list(reversed(leaves)):
+        return
     t1 = MerkleTree()
     for l in leaves:
         t1.append(l)
