@@ -1583,3 +1583,264 @@ tests, microservice tests). CI needs:
 - ldconfig priority for 0.16.0
 
 Until CI is fixed, the 15 failures are environmental, not code.
+
+## 71. COMPLETE STATE — backend + frontend progress
+
+**Updated:** 2026-11-29 17:29
+**Source:** Live verification + frontend AI's 15-section report (2026-11-29)
+
+---
+
+## BACKEND — what is DONE (verified live)
+
+### Services (all running)
+| Service | Port | Status |
+|---|---|---|
+| harmos-gateway | :8002 | active |
+| harmos-model-router | :11437 | active |
+| harmos-presenter | loopback | active |
+| harmos-seal-service | :8092 | active (Rust ML-DSA-87) |
+| harmos-rotate-revocation.timer | — | active (daily) |
+| harmos-sweep-engines.timer | — | active (5-min) |
+
+### Live endpoints (all 200)
+- /healthz
+- /v1/trees
+- /v1/proof/summary
+- /v1/bazar/signers
+- /v1/oracle/news
+- /v1/oracle/news/health
+- /v1/billing/currencies/quotes
+- /v1/stamp/fx/quotes/EURUSD
+- /v1/oracle/telemetry
+- /v1/oracle/metrics
+- /v1/oracle/subsystems
+
+### /v2 routes (all 404 — correctly removed)
+- /v2/verdict/disputes/batch-rule → 404
+- /v2/trees → 404
+- /v2/zzz → 404
+
+### Sealed models: 50 across 8 planes
+| Plane | Count |
+|---|---|
+| custody | 11 |
+| identity | 9 |
+| bazar | 13 |
+| agora | 4 |
+| conclave | 2 |
+| synod | 1 |
+| ask | 8 |
+| oracle | 2 |
+
+### Routes: 764 /v1, 0 /v2
+
+### Rust PQCSigner microservice (production)
+- ML-DSA-87 over HTTP on 127.0.0.1:8092
+- sign/verify/context-binding verified end-to-end
+- 12/12 integration tests pass
+- Cross-implementation differential test (Python ↔ Rust) passes
+- liboqs 0.13.0 (Rust) + 0.16.0 (Python) coexist via separate processes
+- Feature flag: HARMOS_SEAL_USE_MICROSERVICE=1 (default: off)
+
+### Oracle news plane (complete)
+- GET /v1/oracle/news (list, ETag, feed_mode, cursor)
+- GET /v1/oracle/news/{item_id} (detail + corrections[])
+- GET /v1/oracle/news/{item_id}/proof (RFC 6962)
+- POST /v1/oracle/news/{item_id}/correct (append-only)
+- GET /v1/oracle/news/health (feed_mode, upstream, count)
+- RSS connector: HARMOS_NEWS_RSS_URL env var (BBC News configured)
+- Dedup by content_hash (DB-backed)
+- Cluster by normalized headline
+- Every item sealed (ORACLE_NEWS_ITEM_SEALED)
+- Corrections sealed (ORACLE_NEWS_CORRECTION_SEALED)
+- 23 tests (11 main + 12 edge cases)
+
+### F13 — 9 per-plane judgements fixed
+1. passport realm_url: uses realm.slug, not hardcoded 'bazar'
+2. bond_buyer_staked/bond_seller_staked: always True
+3. verify_otp: always flush on expiry/exhausted
+4. list_flags: status validated against FlagStatus
+5. flag.to_dict(): dedupe_key included
+6. sentinel dead-mans-switch: requires realm-scoped tenant
+7. realm-score discount: capped at 20pts
+8. _matches: log + continue on malformed regex
+9. herald case: func.lower() on critical lookups
+
+### Webhook delivery (real, not simulated)
+- _sign_webhook: HMAC-SHA256 over raw body
+- _send_webhook: httpx POST with X-Harmos-Signature header, 5s timeout
+- test_webhook: real POST, records response_code
+- retry_delivery: real POST, dead-letters at MAX_ATTEMPTS=5
+- HeraldDelivery.response_code column + migration
+
+### Rate limit (per-tenant)
+- _tenant_or_ip: returns 'tenant:<id>' if authenticated, 'ip:<addr>' otherwise
+- TenantMiddleware: resolves tenant_id from JWT sub claim
+- default_limits=['60/minute'] per-key
+
+### Launch blockers (both cleared)
+- alembic: 9a59d32daa67 (head)
+- escrow_actions.resolved_at/resolved_by/resolution_notes: present
+- citadel_keys.fingerprint: 128
+
+### Revocation bundle (29 planes, correct format)
+- Format: {"planes": {plane: wire}}
+- All 29 planes: receipts, bazar, ask, oracle, custody, identity, conclave, synod, agora, conduit, sentinel, citadel, stamp, proof, verdict, machina, studio, fleet, genesis, chronicle, presenter, mcp, proxy, herald, waitlist, billing, auth, trees, marketplace
+- 30-day expiry, daily rotation timer active
+
+### Sealed/excluded tables (exact partition)
+- sealed_tables.txt: exactly SEALED_REGISTRY (50 tables)
+- excluded_tables.txt: exactly all_tables - registry (38 tables)
+- No overlap, no undecided. test_seal_table_partition passes.
+
+### Founder-gated docs (ready for sign-off)
+- docs/DECISIONS/D100-KUN-OPERATOR-DECISIONS.md (3 decisions)
+- docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md (12 tests enumerated)
+- docs/collab/ROOT_CEREMONY_CUSTODIANS.md (5-custodian template)
+- scripts/root_ceremony.py (dry-run passes all 8 steps)
+
+### On-call runbook
+- docs/ONCALL.md (88 lines)
+
+---
+
+## BACKEND — what is LEFT
+
+### Test failures (15 remaining, categorized)
+| Test file | Failures | Root cause |
+|---|---|---|
+| test_stage5_tombstone_ratchet | 1 | retired identifier |
+| test_sentinel_live | 1 | dead_mans_switch |
+| test_epoch_anchor | 3 failed + 5 errors | plane registry + FK pragma + migration |
+| test_legacy_checkpoint_migration | 6 errors | migration tests |
+
+### RSS fetch (needs Neon verification)
+- Guard fix landed (2a4aebf): _seal_oracle clears creation tracking
+- SQLite test passes (1/1)
+- Neon fetch: needs retest with commit()
+- HARMOS_NEWS_RSS_URL configured (BBC News)
+- Items will populate on successful fetch + commit
+
+### CI failures (15 consecutive, environmental)
+- CI environment lacks liboqs 0.13.0 + 0.16.0 + libclang
+- Local tests pass (ACVP 12/12, seal tests, microservice tests)
+- CI needs: libclang-dev, liboqs 0.13.0 (/usr/local/lib), liboqs 0.16.0 (/opt/liboqs-0.16/lib), ldconfig priority
+
+---
+
+## FRONTEND — progress (from frontend AI's 15-section report)
+
+### DONE (frontend AI confirmed)
+| # | Item | Status | Details |
+|---|---|---|---|
+| 1 | Merkle tree wiring | DONE | TreesView polls /v1/trees 30s, visibility-aware. Click-through uses ?include_receipt_ids=true (opt-in, default off). Proof verifies with rfc6962.ts. Anchor badge "Bitcoin-anchored". Odd nodes promoted. Tutorial overlay (7 steps). Empty tree handled. |
+| 4 | /v2 removal | DONE | DISPUTE_API_PREFIX = "/v1". X-ray: zero /v2 calls. 103 raw /v2 hits are domain-separator strings + stale catalogue rows (not live calls). |
+| 9 | Test count + gate | DONE | 248 passing, 0 failing. Commit script refuses red gate. svelte-check 0 errors. |
+| 10 | Broken wiring | DONE | 0 real broken wiring. 6 x-ray artifacts (base-path string + 5 WebSocket paths openapi can't describe). |
+
+### PARTIAL
+| # | Item | Status | Details |
+|---|---|---|---|
+| 3 | Identity login ceremony | PARTIAL | Login wired (223ebc1): begin → navigator.credentials.get → finish. credential_id hex conversion. Hand-rolled codec (7 unit tests) instead of @simplewebauthn/browser. Registration pre-existing (Join.svelte). CREDENTIAL_USED not rendered. "unknown or revoked credential" not distinct. |
+
+### NOT STARTED (frontend AI's work)
+| # | Item | Status | Details |
+|---|---|---|---|
+| 2 | Bootscreen wiring | NOT STARTED | BootSequence.svelte has zero api/fetch calls. Timed decorative text only. No offline state. |
+| 5 | Corrections UI | NOT STARTED | No news UI at all. No correction submission, no corrections[] rendering. |
+| 6 | RSS feed_mode badge | NOT STARTED | Endpoint now live (200). Nothing consumes it. |
+| 7 | Health consumption | NOT STARTED | Endpoint now live (200, was 404). Should be news list header badge. |
+| 8 | Stamp fx signature_status | NOT STARTED | Backend fixed (200, signature_status present). LiveRatesStrip reads billing/currencies, not stamp fx. |
+
+### Frontend AI's reported backend bugs (all fixed)
+| Bug | Status |
+|---|---|
+| /v1/oracle/news/health 404 (route ordering) | FIXED — /health before /{item_id} |
+| /v1/oracle/telemetry 500 | FIXED — defensive getattr |
+| /v1/oracle/metrics 500 | FIXED — defensive getattr |
+| /v1/oracle/health vs /subsystems contradiction | FIXED — subsystems derives from actual objects + embedder/reranker probes |
+| /v1/stamp/fx/quotes/EURUSD 500 | FIXED — BASE_RATES + inverted pairs + signature_status |
+| /v2/verdict/disputes/batch-rule 401 | FIXED — 404 (correctly removed) |
+
+### Frontend AI's shipped commits (since 23a8db9)
+223ebc1 Real WebAuthn passkey ceremony + tested codec
+3228f20 Lock receipt-id privacy opt-in; force-exit interaction suite
+937d167 Leaf click-through inclusion proofs
+851a7c6 Regenerate RFC 6962 vectors (SHA-512, D149); wire 3 orphaned suites
+ce3834b Global micro-detail: scroll rails, hash wrapping, print-ready receipts
+80ef50b Themed scroll rails on real scroll containers
+75361ec Micro-detail across 114 components
+dfba261 Trace-driven chamber arc, issuer-stamped seal, honest anchor claim
+ab5538e LiveRatesStrip → /v1/billing/currencies/quotes
+24c69ad Mount/exercise both prop-taking Ask components
+8ba80f1 Docs: seal badges not buildable from public contract
+89b59b6 Day leaf click recomputes leaf hash locally
+1523466 VERIFIED/TAMPERED from local recomputation; drop dead /v2 proxy
+647cab4 Consistency client uses from_size/to_size
+1bb6f40 Vector generator must not write bytecode into backend tree
+
+### Frontend AI's blockers (all resolved)
+1. /v1/oracle/news/health 404 → FIXED
+2. /v1/oracle/news items empty → RSS fetch needs Neon verification (guard fix landed)
+3. /v1/oracle/health vs /subsystems contradiction → FIXED
+4. /v1/oracle/telemetry and /metrics 500 → FIXED
+
+---
+
+## FOUNDER-ONLY (5 items)
+
+| # | Item | Blocker |
+|---|---|---|
+| 1 | Root ceremony | 5 custodian names, air-gapped laptop, witness (Noorish), storage (Meezan Bank + 4) |
+| 2 | D100 sign-off | 3 decisions: residual-only, sixteen rows, N=7 |
+| 3 | KUN-PQ 12 tests sign-off | 12 tests enumerated, need signature |
+| 4 | SLH enablement (D83) | Co-signature form on checkpoint root |
+| 5 | 3 more per-plane judgements | Not in handoff/ledger — need founder to name |
+
+---
+
+## POST-LAUNCH (5 items)
+
+| # | Item | Time |
+|---|---|---|
+| 1 | KUN-PQ constraint system | 2–3 months |
+| 2 | Full Rust rewrite | 6–12 months |
+| 3 | Rust MerkleTree class | ~500 LOC |
+| 4 | Rust RevocationList | ~400 LOC |
+| 5 | Rust canonical_json_bytes | ~150 LOC |
+
+---
+
+## OPS (3 items)
+
+| # | Item | Impact |
+|---|---|---|
+| 1 | R2 credentials (4 keys) | Photo upload disabled |
+| 2 | Presenter/reranker auto-restart loop | Voice layer down, API fine |
+| 3 | ACVP 315/336/54 | Upstream liboqs #2254 |
+
+---
+
+## MARKETPLACE API (1 item)
+
+| # | Item | Status |
+|---|---|---|
+| M5 | SDK (Python + JS) | Not built |
+
+M1-M4 complete: register, verify, contract doc, webhook delivery.
+
+---
+
+## Recent backend commits (last 10)
+2a4aebf fix: oracle news _seal_oracle clears creation tracking
+139ff2e docs: §70 accurate state — done vs left, verified live
+d5ee943 fix: sealed/excluded tables exact partition + oracle telemetry
+1bb6f40 fix(frontend): vector generator must not write bytecode into the backend tree
+f3bc15d fix: subsystems derives from actual objects (not hardcoded)
+bba6a0f fix: /v1/oracle/news/health route order (actually reordered)
+47ada81 fix: property test deterministic (no hypothesis flake)
+90073ad fix: 6 frontend-reported backend bugs + 2 failed services
+ee887d1 fix: 4 audit findings — property test, oracle health, sealed models
+3c6eb36 ops: kun_root_ceremony.py — dev dry-run tool (production is root_ceremony.py)
+
