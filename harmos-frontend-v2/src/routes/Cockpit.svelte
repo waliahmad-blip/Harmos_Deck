@@ -41,6 +41,7 @@
   import ActiveOperations from "../components/ActiveOperations.svelte";
   import LiveRatesStrip from "../components/LiveRatesStrip.svelte";
   import SystemVitals from "../components/SystemVitals.svelte";
+  import FxQuote from "../components/FxQuote.svelte";
   import RailTelemetry from "../components/RailTelemetry.svelte";
   import VerdictFeed from "../components/VerdictFeed.svelte";
   import EconomyFlow from "../components/EconomyFlow.svelte";
@@ -188,6 +189,7 @@
       <ActiveOperations />
       <LiveRatesStrip />
       <SystemVitals />
+      <FxQuote />
     </div>
 
     <!-- RIGHT RAIL — the protocol stack -->
