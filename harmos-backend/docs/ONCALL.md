@@ -11,6 +11,7 @@
 | harmos-presenter.service | loopback | systemctl --user restart harmos-presenter |
 | harmos-reranker.service | :8091 | systemctl --user restart harmos-reranker |
 | cloudflared-harmos-gateway.service | — | systemctl restart cloudflared-harmos-gateway |
+| harmos-seal-service.service | :8092 | systemctl --user restart harmos-seal-service |
 
 Backend PID: `ss -tlnp | grep :8002`
 
@@ -35,7 +36,23 @@ Cause: receiver down, HMAC mismatch, or dead-lettered after 5 attempts.
 Check: `psql "$DATABASE_URL_SYNC" -c "SELECT delivery_id, status, attempts, response_code, last_error FROM herald_deliveries WHERE status='FAILED' LIMIT 10;"`
 Fix: retry via POST /v1/herald/deliveries/{id}/retry; receiver verifies X-Harmos-Signature: sha256=<hex>
 
-### 2e. Rate limit 429
+### 2e. Seal microservice down
+
+**Cause:** `harmos-seal-service.service` crashed or not started.
+
+**Check:**
+```bash
+systemctl --user status harmos-seal-service
+curl -s http://127.0.0.1:8092/health
+Fix:
+
+bash
+systemctl --user restart harmos-seal-service
+Impact: If HARMOS_SEAL_USE_MICROSERVICE=1, signing fails. Falls back to Python PQCSigner if flag off. Default: off.
+
+liboqs version: microservice uses 0.13.0 (/usr/local/lib). Python backend uses 0.16.0 (/opt/liboqs-0.16/lib). Separate processes, no conflict.
+
+2f. Rate limit 429
 Cause: per-tenant limit hit (60/min default).
 Fix: wait, or raise via tenant config.
 
