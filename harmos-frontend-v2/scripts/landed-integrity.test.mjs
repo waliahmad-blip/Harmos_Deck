@@ -369,3 +369,15 @@ test("global polish: hashes wrap, scroll rails are themed, receipts print", () =
   assert.ok(/@media print/.test(css), "a receipt must survive paper");
   assert.ok(/prefers-reduced-transparency/.test(css), "glass must be optional");
 });
+
+test("receipt ids stay opt-in: never the default, never persisted", () => {
+  const lib = read(join(SRC, "lib", "trees.ts"));
+  assert.ok(/includeReceiptIds = false/.test(lib), "the client must default to the id-free public tree");
+  assert.ok(/if \(includeReceiptIds\) params\.set\("include_receipt_ids", "true"\)/.test(lib),
+    "ids may only be requested on an explicit opt-in");
+  const view = read(join(SRC, "routes", "TreesView.svelte"));
+  assert.ok(/let revealIds = \$state\(false\)/.test(view), "every visit must start with ids hidden");
+  assert.ok(!/(localStorage|sessionStorage)[^\n]*revealIds/.test(view), "the opt-in must never be persisted");
+  assert.ok(!/revealIds[^\n]*(localStorage|sessionStorage)/.test(view), "the opt-in must never be persisted");
+  assert.ok(/proveLeaf/.test(view), "a revealed leaf must be able to walk its inclusion proof");
+});

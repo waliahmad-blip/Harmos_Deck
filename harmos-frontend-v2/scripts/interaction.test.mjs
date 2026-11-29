@@ -536,3 +536,17 @@ test("RepairBlock with nothing offered invents no correction", async () => {
       assert.ok(!/\bNaN\b|\bundefined\b|\[object Object\]/.test(text), "no raw placeholders");
     });
 });
+test("the tree view hides receipt ids on arrival and reveals them only on request", async () => {
+  await withMount("routes/TreesView.svelte", {}, async (el) => {
+    await settle();
+    const b = el.querySelector(".tr-reveal");
+    assert.ok(b, "the reveal control must exist");
+    assert.equal(b.getAttribute("aria-pressed"), "false", "ids must be hidden on arrival");
+    assert.match(el.textContent, /public tree carries hashes only/);
+    b.click(); flushSync(); await settle();
+    assert.equal(b.getAttribute("aria-pressed"), "true", "the toggle must report its state");
+    assert.match(el.textContent, /enumerate/, "the cost of revealing must be stated");
+    b.click(); flushSync(); await settle();
+    assert.equal(b.getAttribute("aria-pressed"), "false", "it must hide again");
+  });
+});

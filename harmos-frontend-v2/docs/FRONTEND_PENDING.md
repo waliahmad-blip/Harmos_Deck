@@ -50,7 +50,11 @@ without inventing evidence.
    was committed without review or a matching message.
 
 ## Blocked on the backend
-1. **`receipt_id` on day leaves** — required for click-through inclusion proofs.
+1. ~~`receipt_id` on day leaves~~ — RESOLVED. Served as an opt-in:
+   `GET /v1/trees?include_receipt_ids=true`. Wired in TreesView as an explicit
+   REVEAL RECEIPT IDS action, off by default and never persisted, so the public
+   artifact stays privacy-preserving. A revealed leaf walks its inclusion proof
+   through the same verifier the manual field uses.
 2. **Conclave-prefixed merkle-proof route** — confirm whether it is intended;
    the plain route is already wired.
 
