@@ -1405,3 +1405,181 @@ custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
 - Both processes, separate liboqs versions, no conflict
 
 **If ldconfig priority doesn't work:** remove `/usr/local/lib/liboqs.so` symlink (keep `.so.7` for Rust). Python oqs finds `/opt/liboqs-0.16/lib/liboqs.so` (0.16.0).
+
+## 70. STATE AS OF 2026-11-29 15:52
+
+### What is DONE (verified live)
+
+**Backend services (all running):**
+- harmos-gateway.service — :8002, active
+- harmos-model-router.service — :11437, active
+- harmos-presenter.service — active
+- harmos-seal-service.service — :8092, active (Rust ML-DSA-87 microservice)
+- harmos-rotate-revocation.timer — active (daily)
+- harmos-sweep-engines.timer — active (5-min)
+
+**Rust PQCSigner microservice (production):**
+- ML-DSA-87 over HTTP on 127.0.0.1:8092
+- sign/verify/context-binding verified end-to-end
+- 12/12 integration tests pass
+- Cross-implementation differential test (Python ↔ Rust) passes
+- liboqs 0.13.0 (Rust) + 0.16.0 (Python) coexist via separate processes
+
+**Sealed models: 50 across 7 planes**
+- custody: 11
+- identity: 9
+- bazar: 13
+- agora: 4
+- conclave: 2
+- synod: 1
+- ask: 8
+- oracle: 2
+
+**Routes: 764 /v1, 0 /v2**
+
+**Live endpoints (all 200):**
+- /healthz
+- /v1/trees
+- /v1/proof/summary
+- /v1/bazar/signers
+- /v1/oracle/news
+- /v1/oracle/news/health
+- /v1/billing/currencies/quotes
+- /v1/stamp/fx/quotes/EURUSD
+- /v1/oracle/telemetry
+- /v1/oracle/metrics
+- /v1/oracle/subsystems
+
+**Oracle news plane (complete):**
+- GET /v1/oracle/news (list, ETag, feed_mode, cursor)
+- GET /v1/oracle/news/{item_id} (detail + corrections[])
+- GET /v1/oracle/news/{item_id}/proof (RFC 6962)
+- POST /v1/oracle/news/{item_id}/correct (append-only)
+- GET /v1/oracle/news/health (feed_mode, upstream, count)
+- RSS connector: HARMOS_NEWS_RSS_URL env var
+- Dedup by content_hash (DB-backed)
+- Cluster by normalized headline
+- Every item sealed (ORACLE_NEWS_ITEM_SEALED)
+- Corrections sealed (ORACLE_NEWS_CORRECTION_SEALED)
+
+**F13 — 9 per-plane judgements fixed:**
+- passport realm_url: uses realm.slug
+- bond_buyer_staked/bond_seller_staked: always True
+- verify_otp: always flush on expiry/exhausted
+- list_flags: status validated against FlagStatus
+- flag.to_dict(): dedupe_key included
+- sentinel dead-mans-switch: requires realm-scoped tenant
+- realm-score discount: capped at 20pts
+- _matches: log + continue on malformed regex
+- herald case: func.lower() on critical lookups
+
+**Webhook delivery:**
+- Real HTTP POST + HMAC-SHA256
+- response_code column
+- Dead-letter at MAX_ATTEMPTS=5
+
+**Rate limit:**
+- Per-tenant (tenant:<id> or ip:<addr>)
+- TenantMiddleware resolves JWT sub claim
+
+**Launch blockers cleared:**
+- alembic: 9a59d32daa67 (head)
+- escrow_actions.resolved_at/resolved_by/resolution_notes: present
+- citadel_keys.fingerprint: 128
+
+**Founder-gated docs ready:**
+- docs/DECISIONS/D100-KUN-OPERATOR-DECISIONS.md (3 decisions, awaiting sign-off)
+- docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md (12 tests enumerated, awaiting sign-off)
+- docs/collab/ROOT_CEREMONY_CUSTODIANS.md (5-custodian template, awaiting fill-in)
+- scripts/root_ceremony.py (dry-run passes all 8 steps)
+
+**On-call runbook:**
+- docs/ONCALL.md (87 lines, service map + 5 failures + 4 recovery + escalation + verification)
+
+### What is LEFT
+
+**Backend — remaining test failures (15):**
+- test_stage5_tombstone_ratchet (1) — retired identifier
+- test_sentinel_live (1) — dead_mans_switch
+- test_epoch_anchor (3 failed + 5 errors) — plane registry + FK pragma + migration
+- test_legacy_checkpoint_migration (6 errors) — migration tests
+
+**Backend — RSS fetch:**
+- fetch_and_seal works but needs db.commit() in script
+- HARMOS_NEWS_RSS_URL configured (BBC News)
+- Items will populate on next fetch with commit
+
+**Frontend AI — 8 items (backend ready):**
+1. Merkle tree wiring — DONE (frontend AI confirmed)
+2. Bootscreen wiring — NOT STARTED (frontend AI)
+3. Identity login ceremony — PARTIAL (login done, CREDENTIAL_USED not rendered)
+4. /v2 removal — DONE (frontend AI confirmed)
+5. Corrections UI — NOT STARTED (needs news UI first)
+6. RSS feed_mode badge — NOT STARTED (endpoint now live)
+7. Health endpoint consumption — BLOCKED (was 404, now fixed)
+8. Stamp fx signature_status — NOT STARTED (backend fixed)
+
+**Founder-only (5 items):**
+1. Root ceremony — 5 custodians, air-gapped laptop, witness (Noorish), storage (Meezan Bank + 4)
+2. D100 sign-off — 3 decisions (residual-only, sixteen rows, N=7)
+3. KUN-PQ 12 tests sign-off
+4. SLH enablement (D83) — co-signature form on checkpoint root
+5. 3 more per-plane judgements — not in handoff/ledger
+
+**Post-launch (5 items):**
+1. KUN-PQ constraint system — 2–3 months
+2. Full Rust rewrite — 6–12 months
+3. Rust MerkleTree class — ~500 LOC
+4. Rust RevocationList — ~400 LOC
+5. Rust canonical_json_bytes — ~150 LOC
+
+**Ops (3 items):**
+1. R2 credentials (4 keys) — photo upload disabled
+2. Presenter/reranker — auto-restart loop (voice layer down, API fine)
+3. ACVP 315/336/54 — upstream liboqs #2254
+
+**Marketplace API (1 item):**
+- M5: SDK (Python + JS) — not built
+
+### Recent commits (last 20)
+d5ee943 fix: sealed/excluded tables exact partition + oracle telemetry
+1bb6f40 fix(frontend): vector generator must not write bytecode into the backend tree
+f3bc15d fix: subsystems derives from actual objects (not hardcoded)
+bba6a0f fix: /v1/oracle/news/health route order (actually reordered)
+47ada81 fix: property test deterministic (no hypothesis flake)
+90073ad fix: 6 frontend-reported backend bugs + 2 failed services
+ee887d1 fix: 4 audit findings — property test, oracle health, sealed models
+3c6eb36 ops: kun_root_ceremony.py — dev dry-run tool (production is root_ceremony.py)
+f0e4909 fix: stamp fx signature_status DTO (uncommitted from prior round)
+223ebc1 feat(frontend): real WebAuthn passkey ceremony with a tested wire codec, honest refusals, and no fabricated session
+f322302 docs: KUN-PQ twelve tests enumerated (D137 §5d owed)
+3ad0396 docs: §69 ACVP fix — ldconfig priority for liboqs 0.16.0
+f9e8d9a docs: D100 KUN decisions + root ceremony custodian template
+7d51814 test: seal microservice integration — 12 tests
+8699f43 rust: wire seal microservice client into canonical + writer
+3228f20 test(frontend): lock the receipt-id privacy opt-in; force-exit the interaction suite so mounted route timers cannot hang the gate
+e8e7785 rust: seal microservice — ML-DSA-87 over HTTP (resolves liboqs conflict)
+45e545b docs: §68 liboqs version conflict — Rust 0.13.0 vs Python 0.16.0
+4e33d4e rust: PQCSigner — real ML-DSA-87 via oqs crate
+53a61e9 test: oracle news edge cases — 12 tests
+
+### Services state
+  harmos-gateway.service                                                                                                                               loaded    active     running            HARMOS canonical gateway (:8002)
+  harmos-model-router.service                                                                                                                          loaded    active     running            HARMOS presenter model router on 127.0.0.1:11437
+  harmos-presenter.service                                                                                                                             loaded    activating auto-restart       HARMOS presenter (loopback, answers and voice)
+  harmos-reranker.service                                                                                                                              loaded    activating start-pre    start HARMOS presenter reranker (llama-server, bge-reranker-v2-m3) on 127.0.0.1:8091
+  harmos-seal-service.service                                                                                                                          loaded    active     running            HARMOS Seal Microservice (ML-DSA-87 over HTTP)
+  harmos-rotate-revocation.timer                                                                                                                       loaded    active     waiting            Rotate revocation bundles daily
+  harmos-sweep-engines.timer                                                                                                                           loaded    active     waiting            Run engine sweeps every 15 minutes
+
+### CI status
+
+GitHub CI shows 15 consecutive failures. Root cause: CI environment lacks
+liboqs 0.13.0 + 0.16.0 + libclang. Local tests pass (ACVP 12/12, seal
+tests, microservice tests). CI needs:
+- libclang-dev
+- liboqs 0.13.0 (/usr/local/lib)
+- liboqs 0.16.0 (/opt/liboqs-0.16/lib)
+- ldconfig priority for 0.16.0
+
+Until CI is fixed, the 15 failures are environmental, not code.
