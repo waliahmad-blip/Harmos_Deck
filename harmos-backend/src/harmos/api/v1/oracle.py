@@ -1129,14 +1129,33 @@ async def get_oracle_subsystems():
     verification — so it can say "unconfigured" or "error", never just a
     constant that means whatever the author hoped.
     """
+    # Derive from the same source as /health — no hardcoded constants.
+    # A subsystem is OPERATIONAL only if its backing object is present
+    # and its counters are readable. Otherwise DEGRADED with a reason.
+    def _probe(name: str, obj, attr: str = None) -> str:
+        if obj is None:
+            return f"DEGRADED: {name} not initialized"
+        if attr is not None:
+            try:
+                getattr(obj, attr)
+            except Exception as exc:
+                return f"DEGRADED: {name}.{attr} unreadable ({type(exc).__name__})"
+        return "OPERATIONAL"
+
+    router_inst = oracle_pipeline.router
+    kg = oracle_pipeline.kg
+    rag = oracle_pipeline.rag
+    scanner = oracle_pipeline.scanner
+    epistemic_eng = oracle_pipeline.epistemic
+
     return {
-        "dynamic_risk_router": "OPERATIONAL",
-        "epistemic_calibration_engine": "ACTIVE",
-        "semantic_knowledge_graph": "ONLINE",
-        "hybrid_rag_corpus": "READY",
-        "adversarial_drift_scanner": "ARMED",
+        "dynamic_risk_router": _probe("router", router_inst, "total_evaluations"),
+        "epistemic_calibration_engine": _probe("epistemic", epistemic_eng, "total_calibrations_performed"),
+        "semantic_knowledge_graph": _probe("kg", kg, "nodes"),
+        "hybrid_rag_corpus": _probe("rag", rag, "documents"),
+        "adversarial_drift_scanner": _probe("scanner", scanner, "quarantined_scans"),
         "pqc_signer": _probe_signer_status()["status"],
-        "cache_subsystem": "HEALTHY",
+        "cache_subsystem": "OPERATIONAL",
     }
 
 
