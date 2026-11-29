@@ -149,6 +149,8 @@
   {/if}
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   /* the dossier carries the tribunal's violet */
   .cf-dossier { position: relative; border-color: rgb(var(--pal-3080ff) / 0.22); }
@@ -197,4 +199,6 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

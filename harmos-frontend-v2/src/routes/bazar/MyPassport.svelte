@@ -343,6 +343,8 @@
   </div>
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   .pp-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .pp-grid { grid-template-columns: 1fr; } }
@@ -495,4 +497,6 @@
   code { font-variant-numeric: tabular-nums; }
 
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

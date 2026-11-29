@@ -278,6 +278,8 @@
   </div>
 </main>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   /* ═══ THE ACCESS VAULT — Flagship Sovereign Custody Stylesheet ═══ */
   .op-page {
@@ -1214,4 +1216,6 @@
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 
   input:focus-visible, textarea:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

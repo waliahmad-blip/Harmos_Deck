@@ -131,6 +131,8 @@
   {/if}
 </section>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   .db-panel { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 14px;
     border: 1px solid rgba(122,160,210,0.16); background: linear-gradient(165deg, rgba(13,21,34,0.6), rgba(5,9,15,0.9)); }
@@ -184,4 +186,6 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

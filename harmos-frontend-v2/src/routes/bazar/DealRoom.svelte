@@ -582,6 +582,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   </div>
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   .lt-price { font-size: 24px; font-weight: 600; color: var(--bz-gold-ink, rgb(var(--pal-e8e8e8))); }
 
@@ -705,4 +707,6 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>

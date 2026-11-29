@@ -165,6 +165,8 @@
   </div>
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if err}err{/if}</p>
 <style>
   .ht-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
   @media (max-width: 860px) { .ht-grid { grid-template-columns: 1fr; } }
@@ -255,4 +257,6 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 </style>
