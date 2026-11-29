@@ -137,5 +137,5 @@
 
   @media (prefers-reduced-motion: reduce) {
   }
-  .bt-legacy { display: inline-block; margin-top: 3px; padding: 2px 6px; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; background: rgba(245,158,11,0.08); color: #fbbf24; font-size: 8px; letter-spacing: 0.06em; }
+  .bt-legacy { display: inline-block; margin-top: 3px; padding: 2px 6px; border: 1px solid rgba(245,158,11,0.5); border-radius: 5px; background: rgba(245,158,11,0.08); color: var(--warn-hi); font-size: 8px; letter-spacing: 0.06em; }
 </style>

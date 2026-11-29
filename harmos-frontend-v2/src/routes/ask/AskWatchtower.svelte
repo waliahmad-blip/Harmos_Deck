@@ -553,7 +553,7 @@
   .wt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
   .wt-back { display: inline-flex; align-items: center; gap: 5px; font-size: 8px; letter-spacing: .18em;
     padding: 4px 9px 4px 6px; margin-bottom: 9px; border-radius: 999px; cursor: pointer;
-    background: rgba(8,14,24,.6); border: 1px solid var(--line); color: #93c5fd;
+    background: rgba(8,14,24,.6); border: 1px solid var(--line); color: var(--info-soft);
     transition: border-color .18s ease, color .18s ease, transform .14s ease; }
   .wt-back span { font-size: 12px; line-height: 1; }
   .wt-back:hover { border-color: var(--harmos); color: var(--acc-soft); transform: translateX(-2px); }
@@ -561,7 +561,7 @@
   .wt-kicker { display: block; font-size: 8px; letter-spacing: .24em; color: var(--ink-faint); margin-bottom: 7px; }
   .wt-h1 { margin: 0; font-family: Orbitron, sans-serif; font-weight: 800; font-size: 32px;
     letter-spacing: .03em; line-height: 1.02; color: var(--ink); }
-  .wt-h1 em { font-style: normal; background: linear-gradient(96deg, var(--acc-soft), #93c5fd 55%, var(--harmos));
+  .wt-h1 em { font-style: normal; background: linear-gradient(96deg, var(--acc-soft), var(--info-soft) 55%, var(--harmos));
     -webkit-background-clip: text; background-clip: text; color: transparent; }
   .wt-sub { margin: 8px 0 0; font-size: 12px; color: var(--ink-faint); letter-spacing: .02em; max-width: 52ch; line-height: 1.6; }
   .wt-head-right { display: flex; align-items: center; gap: 10px; }

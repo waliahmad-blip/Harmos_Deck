@@ -442,7 +442,7 @@
   }
   /* Print — the telemetry strip is evidence; it prints as a clean table */
   @media print {
-    .ticker { border: 1px solid #ccc; background: #fff; }
+    .ticker { border: 1px solid #ccc; background: var(--paper); }
     .ticker::before { display: none; }
     .ev, .inspector, .tag { color: #111; }
     .fchip, .pin, .i-copy, .i-close { display: none; }

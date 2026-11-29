@@ -1406,3 +1406,17 @@ p { text-wrap: pretty; }
   --ink-white: #f1f5f9; /* near-white text */
   --bg-void: #020406; /* deepest ground */
 }
+
+/* ── remaining families, named ── */
+:root {
+  --warn-hi: #fbbf24; /* caution, high chroma */
+  --warn-pale: #fde68a; /* caution, palest */
+  --gold: #d4a017; /* ceremonial gold */
+  --violet-pale: #f0e9ff; /* sovereign, near-white */
+  --rose: #fb7185; /* dissent, warm */
+  --info-soft: #93c5fd; /* information, light */
+  --sky: #38bdf8; /* information, saturated */
+  --violet-mid: #a78bfa; /* sovereign, mid */
+  --bg-abyss: #031018; /* ground, blue-black */
+  --paper: #ffffff; /* pure light */
+}

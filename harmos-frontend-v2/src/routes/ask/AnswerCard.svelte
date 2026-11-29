@@ -691,7 +691,7 @@
     border-left: 2.5px solid var(--amber);
     background: rgba(245, 158, 11, 0.08);
     border-radius: 0 11px 11px 0;
-    color: #fde68a;
+    color: var(--warn-pale);
     font-size: 13px;
     line-height: 1.55;
   }
@@ -702,7 +702,7 @@
     font-size: 7.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #fbbf24;
+    color: var(--warn-hi);
   }
 
   /* ── dark-seam banner ── */
@@ -764,7 +764,7 @@
     font-size: 9px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #031018;
+    color: var(--bg-abyss);
     background: var(--acc-soft);
     border-radius: 999px;
     padding: 2px 9px;
@@ -1011,7 +1011,7 @@
   .act-count {
     font-size: 8.5px;
     font-variant-numeric: tabular-nums;
-    color: #031018;
+    color: var(--bg-abyss);
     background: var(--acc-soft);
     border-radius: 999px;
     padding: 1px 6px;
@@ -1066,13 +1066,13 @@
   }
 
   .appeal-act {
-    color: #fbbf24;
+    color: var(--warn-hi);
     border-color: rgba(245, 158, 11, 0.36);
   }
 
   .appeal-act:hover:not(:disabled),
   .appeal-act:focus-visible:not(:disabled) {
-    color: #fde68a;
+    color: var(--warn-pale);
     border-color: var(--aegis);
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
   }
@@ -1177,7 +1177,7 @@
   }
 
   .seal-link[data-vis="unlisted"] {
-    color: #fbbf24;
+    color: var(--warn-hi);
     border-color: rgba(245, 158, 11, 0.45);
   }
 
@@ -1203,7 +1203,7 @@
   }
 
   .toast-line[data-tone="warn"] {
-    color: #fbbf24;
+    color: var(--warn-hi);
     background: rgba(245, 158, 11, 0.1);
     border-color: rgba(245, 158, 11, 0.32);
   }
@@ -1301,7 +1301,7 @@
   }
 
   .pop-note strong {
-    color: #fbbf24;
+    color: var(--warn-hi);
     font-weight: 600;
   }
 
@@ -1403,7 +1403,7 @@
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #031018;
+    color: var(--bg-abyss);
     background: linear-gradient(90deg, var(--acc-soft), var(--harmos));
     border: none;
     border-radius: 10px;
@@ -1472,7 +1472,7 @@
   }
 
   .appeal-submit {
-    color: #031018;
+    color: var(--bg-abyss);
     background: linear-gradient(90deg, var(--warn-soft), var(--aegis));
   }
 

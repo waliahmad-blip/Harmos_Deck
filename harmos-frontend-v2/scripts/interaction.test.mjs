@@ -571,3 +571,14 @@ test("the passkey panel degrades honestly and gates its action on a principal", 
     assert.equal(go.disabled, false, "a principal enables the action");
   });
 });
+
+test("the news feed shows its mode and refuses to invent items", async () => {
+  await withMount("components/NewsFeed.svelte", {}, async (el) => {
+    await settle();
+    const badge = el.querySelector(".nf-badge");
+    assert.ok(badge, "the feed mode must always be visible");
+    assert.ok(!/^LIVE$/.test(badge.textContent.trim()), "a sample feed must never claim to be live");
+    assert.match(el.textContent, /NO ITEMS|ORACLE/, "the feed renders a real state, not a blank");
+    assert.ok(!el.querySelector(".nf-go"), "no correction form without an open item");
+  });
+});

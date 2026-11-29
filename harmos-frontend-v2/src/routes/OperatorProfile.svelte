@@ -487,7 +487,7 @@
   }
 
   .btn-ghost.proof {
-    color: #031018;
+    color: var(--bg-abyss);
     background: linear-gradient(90deg, #a5f3fc, var(--acc-soft), var(--harmos));
     border: none;
     box-shadow:
@@ -512,7 +512,7 @@
   .btn-ghost.proof:hover:not(:disabled),
   .btn-ghost.proof:focus-visible:not(:disabled) {
     box-shadow: 0 10px 38px rgba(0, 229, 255, 0.52);
-    color: #031018;
+    color: var(--bg-abyss);
     filter: brightness(1.05);
   }
 
@@ -897,7 +897,7 @@
     font-size: 11px;
     font-weight: 700;
     text-align: center;
-    color: #fde68a;
+    color: var(--warn-pale);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -914,7 +914,7 @@
   }
 
   .op-codes span:hover {
-    border-color: #fbbf24;
+    border-color: var(--warn-hi);
     box-shadow: 0 0 14px rgba(245, 158, 11, 0.24);
     transform: translateY(-1px);
   }
@@ -944,7 +944,7 @@
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #fbbf24;
+    color: var(--warn-hi);
   }
 
   .op-rawkey code {
@@ -982,7 +982,7 @@
   .op-check:hover,
   .op-check:focus-within {
     border-color: rgba(245, 158, 11, 0.48);
-    color: #fde68a;
+    color: var(--warn-pale);
   }
 
   .op-check input {
@@ -1119,7 +1119,7 @@
     font-weight: 700;
     letter-spacing: 0.13em;
     line-height: 1.5;
-    color: #fde68a;
+    color: var(--warn-pale);
     border: 1px solid rgba(245, 158, 11, 0.52);
     border-left: 3px solid var(--aegis);
     background:
@@ -1138,7 +1138,7 @@
     content: "⚠ DEV CREDENTIAL PRESENT";
     font-size: 7.5px;
     letter-spacing: 0.2em;
-    color: #fbbf24;
+    color: var(--warn-hi);
   }
 
   /* ── active custody sessions ── */

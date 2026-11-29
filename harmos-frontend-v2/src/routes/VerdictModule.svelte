@@ -992,7 +992,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(251,113,133,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #fb7185, #fda4af 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--rose), #fda4af 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(251,140,160,0.5); border: 1px solid rgba(251,113,133,0.16); background: rgba(251,113,133,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -1000,7 +1000,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-footer { display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 16px; border-top: 1px solid rgba(122,160,210,0.06); font-size: 7px; letter-spacing: 0.14em; color: rgba(122,160,210,0.18); }
   .m-sep { color: rgba(122,160,210,0.1); }
   .mono { font-family: 'JetBrains Mono', monospace; }
-  .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(251,113,133,0.12); color: #fb7185; border: 1px solid rgba(251,113,133,0.25); }
+  .src-badge { font-style: normal; font-size: 6.5px; padding: 1px 5px; border-radius: 3px; background: rgba(251,113,133,0.12); color: var(--rose); border: 1px solid rgba(251,113,133,0.25); }
   .src-badge.live { background: rgba(34,197,94,0.12); color: var(--ok); border-color: rgba(34,197,94,0.25); }
   .src-chip { font-size: 6.5px; letter-spacing: 0.1em; padding: 3px 8px; border-radius: 4px; background: rgba(251,113,133,0.08); color: rgba(251,113,133,0.8); border: 1px solid rgba(251,113,133,0.2); white-space: nowrap; }
   .src-chip.live { background: rgba(34,197,94,0.08); color: var(--ok); border-color: rgba(34,197,94,0.25); }
@@ -1051,7 +1051,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
   .vd-open, .vd-evidence { color: var(--aegis); }
   .vd-ruled { color: var(--ok); }
-  .vd-appealed { color: #fb7185; }
+  .vd-appealed { color: var(--rose); }
   .vd-closed { color: rgba(122,160,210,0.4); }
   .vd-claim { margin-top: 10px; padding: 10px 12px; border-left: 2px solid rgba(251,113,133,0.4); background: rgba(251,113,133,0.04); border-radius: 0 8px 8px 0; font-size: 9.5px; line-height: 1.6; color: rgba(168,200,240,0.7); }
   .vd-claim-label { display: block; font-size: 7px; letter-spacing: 0.18em; color: rgba(251,113,133,0.6); margin-bottom: 4px; }
@@ -1076,7 +1076,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-vrow { display: flex; flex-direction: column; gap: 3px; padding: 9px 12px; border-radius: 8px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.07); cursor: pointer; text-align: left; color: inherit; transition: border-color 0.2s ease; }
   .vd-vrow:hover { border-color: rgba(168,85,247,0.35); }
   .vd-vid { font-size: 9px; color: rgba(220,230,245,0.8); }
-  .vd-vruling { font-size: 8px; letter-spacing: 0.1em; color: #fb7185; }
+  .vd-vruling { font-size: 8px; letter-spacing: 0.1em; color: var(--rose); }
   .vd-vhash { font-size: 7.5px; color: rgba(168,85,247,0.55); }
   .vd-prov { display: flex; flex-direction: column; gap: 8px; }
   .vd-prov-row { display: flex; justify-content: space-between; font-size: 8.5px; letter-spacing: 0.1em; color: rgba(122,160,210,0.6); }
@@ -1084,7 +1084,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-vrow-wrap { display: flex; flex-direction: column; gap: 3px; }
   .vd-vops { display: flex; gap: 6px; padding-left: 4px; flex-wrap: wrap; }
   .vd-op { background: none; border: 1px solid rgba(122,160,210,0.16); border-radius: 4px; color: rgba(122,160,210,0.6); font-size: 6.5px; letter-spacing: 0.12em; padding: 2px 6px; cursor: pointer; font-family: 'JetBrains Mono', monospace; transition: all 0.15s ease; }
-  .vd-op:hover { border-color: rgba(251,113,133,0.45); color: #fb7185; }
+  .vd-op:hover { border-color: rgba(251,113,133,0.45); color: var(--rose); }
   .vd-op-danger:hover { border-color: rgba(239,68,68,0.5); color: var(--bad); }
   .vd-chainaudit { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
   .vd-audit-res { font-size: 8px; letter-spacing: 0.1em; }
@@ -1122,7 +1122,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-prehits { display: flex; flex-direction: column; gap: 5px; }
   .vd-prehit { display: grid; grid-template-columns: 1fr auto auto auto; gap: 8px; align-items: center; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 7.5px; color: rgba(122,160,210,0.6); }
   .vd-pre-id { color: rgba(220,230,245,0.7); }
-  .vd-pre-ruling { color: #fb7185; font-size: 6.5px; letter-spacing: 0.08em; }
+  .vd-pre-ruling { color: var(--rose); font-size: 6.5px; letter-spacing: 0.08em; }
   .vd-pre-rel { color: rgba(168,85,247,0.7); }
   .vd-cites { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .vd-cites-label { font-size: 6.5px; letter-spacing: 0.18em; color: rgba(122,160,210,0.35); }
@@ -1197,7 +1197,7 @@ import FeedStale from "../components/FeedStale.svelte";
     display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 5px;
     border: 1px solid rgba(245,158,11,0.32); background: rgba(245,158,11,0.06);
   }
-  .vd-prov-fail-k { font-size: 8px; letter-spacing: 0.14em; color: #fbbf24; }
+  .vd-prov-fail-k { font-size: 8px; letter-spacing: 0.14em; color: var(--warn-hi); }
   .vd-prov-fail-s { font-size: 7.5px; letter-spacing: 0.06em; line-height: 1.55; color: rgba(251,191,36,0.62); }
   .vd-empty { padding: 10px 11px; border-left: 1px solid rgba(122,160,210,0.18); }
   .vd-op {
@@ -1206,7 +1206,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-op:hover { background: rgba(251,113,133,0.06); }
   .vd-op:active { transform: translateY(1px); }
   .vd-op:focus-visible {
-    outline: none; border-color: rgba(251,113,133,0.7); color: #fb7185;
+    outline: none; border-color: rgba(251,113,133,0.7); color: var(--rose);
     box-shadow: 0 0 0 2px rgba(251,113,133,0.22);
   }
   .vd-op-danger:focus-visible { border-color: rgba(239,68,68,0.75); box-shadow: 0 0 0 2px rgba(239,68,68,0.24); }
@@ -1236,15 +1236,15 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-sealretry { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
     margin: 8px 0; padding: 9px 12px; border-radius: 9px; font-size: 10.5px; letter-spacing: .06em;
     border: 1px solid rgba(251,191,36,.42); background: linear-gradient(90deg, rgba(251,191,36,.12), rgba(251,191,36,.04));
-    color: #fbbf24; animation: sr-in .24s ease; }
+    color: var(--warn-hi); animation: sr-in .24s ease; }
   @keyframes sr-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-  .vd-sealretry .sr-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; flex: none;
+  .vd-sealretry .sr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn-hi); flex: none;
     box-shadow: 0 0 8px rgba(251,191,36,.8); animation: sr-pulse 1.8s ease-in-out infinite; }
   @keyframes sr-pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
   .vd-sealretry .sr-text { flex: 1 1 260px; min-width: 0; line-height: 1.5; }
   .vd-sr-retry, .vd-sr-dismiss { padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 10px;
     letter-spacing: .08em; transition: background .16s ease, border-color .16s ease, color .16s ease, transform .12s ease; }
-  .vd-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: #fde68a; }
+  .vd-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: var(--warn-pale); }
   .vd-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
   .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: var(--viz-6); }
   .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }

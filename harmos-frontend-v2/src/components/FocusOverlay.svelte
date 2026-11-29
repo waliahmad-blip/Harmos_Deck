@@ -528,7 +528,7 @@
   }
   @media print {
     .backdrop, .acts, .r-actions { display: none; }
-    .focus { position: static; transform: none; width: 100%; max-height: none; background: #fff; }
+    .focus { position: static; transform: none; width: 100%; max-height: none; background: var(--paper); }
     .result { border-color: #999; }
   }
 

@@ -425,7 +425,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #93c5fd;
+    color: var(--info-soft);
     text-decoration: none;
     background: rgba(6, 10, 18, 0.85);
     border: 1px solid rgba(168, 85, 247, 0.3);
@@ -679,7 +679,7 @@
   }
 
   .meta-row [data-kat="pending"] {
-    color: #fbbf24;
+    color: var(--warn-hi);
     border-color: rgba(245, 158, 11, 0.38);
     background: rgba(245, 158, 11, 0.09);
   }
@@ -1059,7 +1059,7 @@
   }
 
   .lattice-node.promoted {
-    color: #fde68a;
+    color: var(--warn-pale);
     background: rgba(245, 158, 11, 0.13);
     border-color: rgba(245, 158, 11, 0.54);
     border-style: dashed;
@@ -1199,7 +1199,7 @@
   }
 
   .proof-steps .promote {
-    color: #fbbf24;
+    color: var(--warn-hi);
     font-style: italic;
   }
 
@@ -1222,7 +1222,7 @@
   }
 
   .proof-result[data-result="idle"] {
-    color: #fbbf24;
+    color: var(--warn-hi);
     background: rgba(245, 158, 11, 0.09);
     border: 1px solid rgba(245, 158, 11, 0.36);
   }

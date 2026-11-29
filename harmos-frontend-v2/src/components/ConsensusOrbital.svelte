@@ -59,7 +59,7 @@
   .seat-label {
     font-size: 8px;
     font-weight: 800;
-    color: #fff;
+    color: var(--paper);
     line-height: 1;
     pointer-events: none;
   }

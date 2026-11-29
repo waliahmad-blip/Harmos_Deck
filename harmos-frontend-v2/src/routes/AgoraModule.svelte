@@ -855,7 +855,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-lane-r { left: auto; right: 10px; }
   .ag-chip { position: absolute; padding: 3px 8px; border-radius: 5px; font-size: 8px; font-weight: 600; white-space: nowrap; }
   .ag-buy { left: 0; color: #052e12; background: var(--ok); box-shadow: 0 0 10px rgba(34,197,94,0.5); animation: ag-in-l 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
-  .ag-sell { right: 0; color: #3d0713; background: #fb7185; box-shadow: 0 0 10px rgba(251,113,133,0.5); animation: ag-in-r 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+  .ag-sell { right: 0; color: #3d0713; background: var(--rose); box-shadow: 0 0 10px rgba(251,113,133,0.5); animation: ag-in-r 2.6s cubic-bezier(0.3, 0.6, 0.4, 1) both; }
   @keyframes ag-in-l { 0% { transform: translateX(-60px); opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateX(calc(100% + 40px)); opacity: 0; } }
   @keyframes ag-in-r { 0% { transform: translateX(60px); opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateX(calc(-100% - 40px)); opacity: 0; } }
 
@@ -869,7 +869,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-bar-row-r { justify-content: flex-start; }
   .ag-bar { height: 12px; border-radius: 3px; min-width: 6px; transition: width 0.6s ease; }
   .ag-bar-buy { background: linear-gradient(90deg, rgba(34,197,94,0.25), var(--ok)); }
-  .ag-bar-sell { background: linear-gradient(90deg, #fb7185, rgba(251,113,133,0.25)); }
+  .ag-bar-sell { background: linear-gradient(90deg, var(--rose), rgba(251,113,133,0.25)); }
   .ag-bar-label { font-size: 7.5px; color: rgba(220,230,245,0.6); min-width: 30px; }
   .ag-empty { font-size: 7.5px; color: rgba(122,160,210,0.3); text-align: center; }
   .ag-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px solid rgba(122,160,210,0.07); font-size: 7.5px; letter-spacing: 0.16em; color: rgba(122,160,210,0.4); flex-wrap: wrap; gap: 6px; }
@@ -907,12 +907,12 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-ototal { text-align: right; color: #fdba74; }
   .ag-ostatus { font-size: 7px; letter-spacing: 0.08em; text-align: right; }
   .ag-s-placed { color: var(--aegis); }
-  .ag-s-accepted { color: #38bdf8; }
+  .ag-s-accepted { color: var(--sky); }
   .ag-s-completed { color: var(--ok); }
   .ag-s-cancelled { color: rgba(122,160,210,0.4); }
   .ag-s-disputed { color: var(--bad); }
   .ag-oactions { display: flex; gap: 6px; padding: 4px 10px 6px; flex-wrap: wrap; align-items: center; }
-  .ag-dlink { font-size: 7.5px; color: #fb7185; letter-spacing: 0.08em; }
+  .ag-dlink { font-size: 7.5px; color: var(--rose); letter-spacing: 0.08em; }
 
   /* ── Phase 3.1 extended panels ── */
   .ag-search-row { grid-template-columns: 1fr auto; }

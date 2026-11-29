@@ -281,7 +281,7 @@
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.18em;
-    color: #031018;
+    color: var(--bg-abyss);
     background: linear-gradient(90deg, #a5f3fc, var(--acc-soft), var(--harmos));
     border: none;
     border-radius: 12px;

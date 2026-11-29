@@ -891,7 +891,7 @@
   }
 
   .abstain-flag {
-    color: #fbbf24;
+    color: var(--warn-hi);
     border: 1px solid rgba(245, 158, 11, 0.44);
     background: rgba(245, 158, 11, 0.1);
   }
@@ -928,7 +928,7 @@
     border: 1px solid rgba(103, 232, 249, 0.32);
     background: rgba(6, 11, 18, 0.88);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    color: #93c5fd;
+    color: var(--info-soft);
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 700;

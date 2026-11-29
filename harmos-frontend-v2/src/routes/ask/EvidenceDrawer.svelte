@@ -860,7 +860,7 @@
   }
 
   .f-chip.stance-cycle {
-    --fc: #fbbf24;
+    --fc: var(--warn-hi);
   }
 
   .f-chip.clear {
@@ -943,7 +943,7 @@
     font-family: var(--font-mono);
     font-size: 9.5px;
     letter-spacing: 0.08em;
-    color: #fbbf24;
+    color: var(--warn-hi);
     border: 1px solid rgba(245, 158, 11, 0.36);
     background: rgba(245, 158, 11, 0.09);
     padding: 6px 11px;

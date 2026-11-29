@@ -2096,7 +2096,7 @@
     background: #6ee7a0;
   }
   .dot.warn {
-    background: #d4a017;
+    background: var(--gold);
   }
   .stats {
     display: flex;
@@ -2117,10 +2117,10 @@
     color: #858483;
   }
   .gold {
-    color: #d4a017;
+    color: var(--gold);
   }
   .ivory {
-    color: #f0e9ff;
+    color: var(--violet-pale);
   }
   .ok {
     color: #6ee7a0;
@@ -2147,7 +2147,7 @@
     color: rgba(233, 229, 243, 0.55);
   }
   .spec-bar b {
-    color: #f0e9ff;
+    color: var(--violet-pale);
     font-weight: 600;
   }
   .right-controls {
@@ -2168,7 +2168,7 @@
     font: inherit;
     font-size: 8.5px;
     letter-spacing: 0.14em;
-    color: #f0e9ff;
+    color: var(--violet-pale);
     background: transparent;
     border: none;
     outline: none;
@@ -2179,7 +2179,7 @@
     font: inherit;
     font-size: 8.5px;
     letter-spacing: 0.18em;
-    color: #d4a017;
+    color: var(--gold);
     background: rgba(212, 160, 23, 0.12);
     border: none;
     border-left: 1px solid rgba(171, 93, 247, 0.35);
@@ -2210,10 +2210,10 @@
   }
   .cam-bar button:hover {
     background: rgba(171, 93, 247, 0.2);
-    color: #f0e9ff;
+    color: var(--violet-pale);
   }
   .cam-bar button.gold {
-    color: #d4a017;
+    color: var(--gold);
   }
   .root-label {
     position: absolute;
@@ -2233,12 +2233,12 @@
     font-size: 8.5px;
     font-weight: 600;
     letter-spacing: 0.24em;
-    color: #d4a017;
+    color: var(--gold);
   }
   .rl-hex {
     font-size: 11px;
     font-weight: 600;
-    color: #f0e9ff;
+    color: var(--violet-pale);
     margin: 2px 0;
   }
   .rl-anchor {
@@ -2269,11 +2269,11 @@
     background: rgba(133, 132, 131, 0.38);
   }
   .rail.active {
-    color: #f0e9ff;
+    color: var(--violet-pale);
   }
   .rail.active::before {
     width: 20px;
-    background: #d4a017;
+    background: var(--gold);
   }
   .hover-tip {
     position: absolute;
@@ -2290,12 +2290,12 @@
   .ht-1 {
     font-size: 10px;
     font-weight: 600;
-    color: #f0e9ff;
+    color: var(--violet-pale);
   }
   .ht-2 {
     font-size: 8.5px;
     letter-spacing: 0.2em;
-    color: #d4a017;
+    color: var(--gold);
     margin-top: 2px;
   }
   .ht-3 {
@@ -2318,7 +2318,7 @@
     z-index: 40;
     background: rgba(2, 3, 4, 0.95);
     border: 1px solid rgba(212, 160, 23, 0.6);
-    color: #f0e9ff;
+    color: var(--violet-pale);
     padding: 6px 14px;
     font-size: 9.5px;
     letter-spacing: 0.16em;
@@ -2367,7 +2367,7 @@
     align-items: center;
   }
   .filter-btn.active {
-    color: #f0e9ff;
+    color: var(--violet-pale);
     border-color: rgba(171, 93, 247, 0.55);
     background: rgba(171, 93, 247, 0.15);
   }
@@ -2384,7 +2384,7 @@
     background: #858483;
   }
   .gold-bg {
-    background: #d4a017;
+    background: var(--gold);
   }
   .action-strip {
     pointer-events: auto;
@@ -2411,11 +2411,11 @@
   }
   .action-strip button.primary {
     background: rgba(171, 93, 247, 0.16);
-    color: #f0e9ff;
+    color: var(--violet-pale);
     font-weight: 600;
   }
   .action-strip button.gold {
-    color: #d4a017;
+    color: var(--gold);
     font-weight: 600;
   }
   .action-strip button:hover {
@@ -2477,7 +2477,7 @@
   .btn-sm.gold,
   .btn-copy {
     border-color: rgba(212, 160, 23, 0.45);
-    color: #d4a017;
+    color: var(--gold);
   }
   .btn-tamper {
     border-color: rgba(255, 93, 93, 0.5);
@@ -2502,7 +2502,7 @@
     margin: 10px 0;
   }
   .hex-val {
-    color: #f0e9ff;
+    color: var(--violet-pale);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -2538,7 +2538,7 @@
   .l-rcpt {
     font-size: 10.5px;
     font-weight: 600;
-    color: #f0e9ff;
+    color: var(--violet-pale);
     margin-top: 3px;
   }
   .idx-tag {
@@ -2564,7 +2564,7 @@
     padding: 6px 8px;
     background: rgba(212, 160, 23, 0.1);
     border: 1px solid rgba(212, 160, 23, 0.4);
-    color: #d4a017;
+    color: var(--gold);
     line-height: 1.5;
   }
   .controls-box {
@@ -2594,7 +2594,7 @@
   .ctrl-val {
     font-size: 8px;
     font-weight: 600;
-    color: #d4a017;
+    color: var(--gold);
   }
   .controls-box input[type="range"] {
     width: 100%;
@@ -2637,7 +2637,7 @@
     letter-spacing: 0.14em;
   }
   .s-op .op.promote {
-    color: #d4a017;
+    color: var(--gold);
   }
   .s-note,
   .s-tag {
@@ -2657,7 +2657,7 @@
     cursor: pointer;
   }
   .hash-copy:hover {
-    color: #f0e9ff;
+    color: var(--violet-pale);
     text-decoration: underline;
   }
   .s-exp {

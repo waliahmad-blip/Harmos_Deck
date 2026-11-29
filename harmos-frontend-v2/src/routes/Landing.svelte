@@ -610,7 +610,7 @@
   .l-top-right { display: flex; align-items: center; gap: 10px; }
   .conn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 7.5px; letter-spacing: 0.1em; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(8,12,18,0.68); color: rgba(168,200,240,0.75); }
   .conn-chip[data-tone="intel"] { border-color: rgba(0,229,255,0.34); color: var(--acc-soft); }
-  .conn-chip[data-tone="amber"] { border-color: rgba(245,158,11,0.34); color: #fbbf24; }
+  .conn-chip[data-tone="amber"] { border-color: rgba(245,158,11,0.34); color: var(--warn-hi); }
   .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--aegis); }
   .conn-dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); animation: blink 1.6s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: 0.4; } }
@@ -753,7 +753,7 @@
   .core-badge { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
   .core-code { font-size: 7px; letter-spacing: 0.16em; color: var(--ok-soft); }
   .core-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #f2f6fb; text-shadow: 0 0 16px rgba(34, 197, 94, 0.45); }
-  .core-state { font-size: 6.8px; letter-spacing: 0.14em; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; background: rgba(245, 158, 11, 0.08); margin-top: 2px; }
+  .core-state { font-size: 6.8px; letter-spacing: 0.14em; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.45); color: var(--warn-hi); background: rgba(245, 158, 11, 0.08); margin-top: 2px; }
   .core-sanctum.is-unlocked .core-state { border-color: rgba(34, 197, 94, 0.5); color: var(--ok-soft); background: rgba(34, 197, 94, 0.1); }
 
   /* Unified Post-Quantum Ledger Rail */
@@ -853,7 +853,7 @@
   .d-body { display: flex; flex-direction: column; gap: 7px; }
   .d-tag-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .d-access { font-size: 8px; letter-spacing: 0.24em; color: var(--ac); }
-  .d-lock { font-size: 7.5px; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.45); color: #fbbf24; background: rgba(245,158,11,0.08); }
+  .d-lock { font-size: 7.5px; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.45); color: var(--warn-hi); background: rgba(245,158,11,0.08); }
   .d-lock.open { border-color: rgba(34,197,94,0.45); color: var(--ok-soft); background: rgba(34,197,94,0.08); }
   .d-name { font-size: clamp(22px, 2.4vw, 30px); margin: 0; letter-spacing: 0.06em; color: #f4f8fc; text-shadow: 0 0 24px var(--ag); }
   .d-line { font-size: 12px; line-height: 1.6; color: #b4c1d1; margin: 0; }

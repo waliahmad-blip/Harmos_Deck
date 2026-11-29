@@ -789,7 +789,7 @@
 
   .bundle-badge { font-size: 7.5px; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(122, 160, 210, 0.2); color: rgba(148, 182, 226, 0.6); }
   .bundle-badge[data-state="ready"] { border-color: rgba(34, 197, 94, 0.45); color: var(--ok-soft); background: rgba(34, 197, 94, 0.08); }
-  .bundle-badge[data-state="noid"] { border-color: rgba(245, 158, 11, 0.45); color: #fbbf24; background: rgba(245, 158, 11, 0.08); }
+  .bundle-badge[data-state="noid"] { border-color: rgba(245, 158, 11, 0.45); color: var(--warn-hi); background: rgba(245, 158, 11, 0.08); }
   .bundle-badge[data-state="invalid"] { border-color: rgba(239, 68, 68, 0.45); color: var(--bad-pale); background: rgba(239, 68, 68, 0.08); }
 
   /* 3-Gate Pre-Flight Strip */
@@ -823,7 +823,7 @@
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.2em;
-    color: #031018;
+    color: var(--bg-abyss);
     background: linear-gradient(90deg, var(--acc-soft), var(--harmos));
     border: none;
     border-radius: 11px;

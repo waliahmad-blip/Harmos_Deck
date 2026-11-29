@@ -785,7 +785,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   /* map */
   .f-map-svg { width: 100%; display: block; border-radius: 6px; }
   .f-node:focus { outline: none; }
-  .f-node.sel circle:last-child { stroke: #fff; stroke-width: 0.6; }
+  .f-node.sel circle:last-child { stroke: var(--paper); stroke-width: 0.6; }
   .f-map-legend { display: flex; gap: 12px; margin-top: 8px; font-size: 7.5px; letter-spacing: 0.12em; color: rgba(122,160,210,0.4); flex-wrap: wrap; }
   .f-map-legend i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
 

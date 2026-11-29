@@ -384,7 +384,7 @@
 
   .orbit-border { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; z-index: 5; padding: 1.5px;
     background: conic-gradient(from 0deg, transparent 0%, var(--harmos) 12%, transparent 25%, transparent 50%, var(--noorix) 62%, transparent 75%, transparent 100%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    -webkit-mask: linear-gradient(var(--paper) 0 0) content-box, linear-gradient(var(--paper) 0 0); mask: linear-gradient(var(--paper) 0 0) content-box, linear-gradient(var(--paper) 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
     animation: orbit 8s linear infinite; opacity: 0.6; }
   @keyframes orbit { to { transform: rotate(360deg); } }
 

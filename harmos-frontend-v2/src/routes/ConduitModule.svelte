@@ -525,7 +525,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .pf-pkt.ret { fill: var(--noorix); }
   .bft-track { fill: none; stroke: rgba(122,160,210,0.18); stroke-width: 1; }
   .bft-val { fill: rgba(122,160,210,0.15); stroke: rgba(122,160,210,0.5); transition: fill 0.3s, stroke 0.3s; }
-  .bft-val.proposer { fill: rgba(245,158,11,0.75); stroke: #fbbf24; }
+  .bft-val.proposer { fill: rgba(245,158,11,0.75); stroke: var(--warn-hi); }
   .bft-val.voting { fill: rgba(0,229,255,0.55); stroke: var(--harmos); }
   .bft-val.committed { fill: rgba(34,197,94,0.65); stroke: var(--ok); }
   .bft-phase { fill: var(--ink-hi); font-size: 9px; letter-spacing: 0.14em; font-family: var(--font-mono, monospace); }
@@ -632,7 +632,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     .br-view, .br-status { display: none; }
   }
   @media (max-width: 480px) { .con-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
-  .enc-out.err { border-color: rgba(245,158,11,0.5); color: #fbbf24; }
+  .enc-out.err { border-color: rgba(245,158,11,0.5); color: var(--warn-hi); }
   .con-err { margin: 8px 0; padding: 9px 11px; border: 1px solid rgba(239,68,68,0.5); border-radius: 8px; background: rgba(239,68,68,0.08); color: var(--bad-pale); font-size: 9px; letter-spacing: 0.08em; }
   .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }

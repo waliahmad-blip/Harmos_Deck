@@ -992,7 +992,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   .sn-chip[data-tone="sim"] {
-    color: #fbbf24;
+    color: var(--warn-hi);
     border-color: rgba(245, 158, 11, 0.48);
     background: rgba(245, 158, 11, 0.09);
   }
@@ -1019,7 +1019,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-weight: 800;
     letter-spacing: 0.08em;
     line-height: 1.04;
-    background: linear-gradient(92deg, #fef2f2, var(--bad-soft) 42%, var(--bad) 75%, #fbbf24);
+    background: linear-gradient(92deg, #fef2f2, var(--bad-soft) 42%, var(--bad) 75%, var(--warn-hi));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;

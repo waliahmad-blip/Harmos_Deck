@@ -395,3 +395,17 @@ test("the passkey ceremony converts representations correctly and never fakes a 
   assert.ok(/Nothing is signed until you do/.test(ui), "the waiting state must say what it waits for");
   assert.ok(/Classical, not post-quantum/.test(ui), "the passkey must not be sold as a PQC primitive");
 });
+
+test("the news feed states its mode and renders corrections as hash transitions", () => {
+  const lib = read(join(SRC, "lib", "news.ts"));
+  assert.ok(/if \(m === "live"\)/.test(lib), "only a live feed may be called live");
+  assert.ok(/return \{ label: \(m \|\| "unknown"\)\.toUpperCase\(\), tier: "warn" \}/.test(lib),
+    "an unrecognised mode must never be presented as live");
+  assert.ok(/an identical hash is rejected/i.test(lib), "the server's identical-hash refusal must reach the operator");
+  const ui = read(join(SRC, "components", "NewsFeed.svelte"));
+  assert.ok(/Seed items are fixtures, not reported events/.test(ui), "seed data must be named as fixture");
+  assert.ok(/Nothing is invented to fill this space/.test(ui), "an empty feed stays empty");
+  assert.ok(/original_content_hash/.test(ui) && /new_content_hash/.test(ui),
+    "a correction is shown as a hash transition, not a silent edit");
+  assert.ok(/CORRECTED/.test(ui), "a corrected item is flagged in the list");
+});

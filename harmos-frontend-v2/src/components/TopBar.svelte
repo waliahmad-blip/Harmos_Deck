@@ -198,7 +198,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
     .badge { flex: none; }
   }
   @media (prefers-reduced-motion: reduce) { .spark-dot { animation: none; opacity: 0.8; } }
-  @media print { .topbar { background: #fff; position: static; } .controls, .spark-box { display: none; } }
+  @media print { .topbar { background: var(--paper); position: static; } .controls, .spark-box { display: none; } }
 
   button:focus-visible, a:focus-visible {
     outline: 2px solid var(--acc, #00e5ff);

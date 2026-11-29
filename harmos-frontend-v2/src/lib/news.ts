@@ -47,3 +47,32 @@ export function loadNewsItem(id: string): Promise<Prov<NewsItem>> {
   return withProvenance(() => api.request<NewsItem>(`/v1/oracle/news/${encodeURIComponent(id)}`),
     {} as NewsItem, SAMPLE.as_of, (v) => String(v.fetched_at ?? v.published_at ?? ""));
 }
+
+/** The item's inclusion proof, served separately from the item itself. */
+export function loadNewsProof(id: string): Promise<Prov<Record<string, unknown>>> {
+  return withProvenance(() => api.request<Record<string, unknown>>(`/v1/oracle/news/${encodeURIComponent(id)}/proof`),
+    {}, SAMPLE.as_of, () => "");
+}
+
+export type CorrectionResult =
+  | { ok: true; value: NewsCorrection }
+  | { ok: false; reason: string };
+
+/** A correction is a new content hash, not an edit in place. The server rejects
+ *  an identical hash; that refusal is surfaced, never swallowed. */
+export async function submitCorrection(
+  id: string, body: { reason: string; new_headline?: string; new_summary?: string },
+): Promise<CorrectionResult> {
+  if (!body.reason.trim()) return { ok: false, reason: "A correction needs a reason." };
+  if (!body.new_headline?.trim() && !body.new_summary?.trim())
+    return { ok: false, reason: "Change the headline or the summary — an identical hash is rejected." };
+  try {
+    const value = await api.request<NewsCorrection>(
+      `/v1/oracle/news/${encodeURIComponent(id)}/correct`,
+      { method: "POST", body: JSON.stringify(body) });
+    return { ok: true, value };
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    return { ok: false, reason: msg || "The correction was refused." };
+  }
+}
