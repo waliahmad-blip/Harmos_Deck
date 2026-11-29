@@ -45,6 +45,8 @@
           <div class="mc-bar-fill" style="background: {mod.accent}"></div>
         </div>
       </button>
+    {:else}
+      <p class="eg-empty mono">No module is available in this view.</p>
     {/each}
   </div>
 </div>
@@ -119,4 +121,8 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

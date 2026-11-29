@@ -267,6 +267,8 @@
                 <text class="rune-glyph" x="100" y={RUNE_Y[i] + 5}
                       text-anchor="middle">{runeGlyph(check.key)}</text>
               </g>
+            {:else}
+              <p class="eg-empty mono">No check has run. Verification is an explicit action, not an assumption.</p>
             {/each}
 
             <!-- the crack — carved only when an appeal overturned the
@@ -354,6 +356,8 @@
               {copiedKey === row.key ? "✓" : "⎘"}
             </button>
           </li>
+        {:else}
+          <p class="eg-empty mono">No hashes were served for this receipt.</p>
         {/each}
       </ul>
       {#if receipt.signature}
@@ -1149,4 +1153,8 @@
   code { font-variant-numeric: tabular-nums; }
 
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

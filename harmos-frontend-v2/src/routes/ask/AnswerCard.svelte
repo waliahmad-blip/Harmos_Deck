@@ -262,6 +262,8 @@
   <div class="answer" aria-label="Answer">
     {#each paragraphs as para, i}
       <p class="brief-line" style="--settle-i: {i}">{para}</p>
+    {:else}
+      <p class="eg-empty mono">No answer text was returned.</p>
     {/each}
     {#if verdict.escalation_note}
       <p class="escalation-note brief-line"
@@ -334,6 +336,8 @@
               {sf.label}
             </span>
           </li>
+        {:else}
+          <p class="eg-empty mono">No claim was extracted from this answer.</p>
         {/each}
       </ul>
     </section>
@@ -1505,4 +1509,8 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

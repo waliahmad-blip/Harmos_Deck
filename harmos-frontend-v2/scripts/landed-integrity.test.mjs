@@ -493,3 +493,22 @@ test("the news proof states what it cannot do instead of implying a check", () =
   assert.ok(!/Inclusion proof served — \{proofKeys\}/.test(ui),
     "the old field-count line must be gone");
 });
+
+test("a dynamic list explains its own emptiness rather than rendering a hole", () => {
+  const cases = [
+    ["components/RailTelemetry.svelte", "shown", "No telemetry matches"],
+    ["components/VerifyPanel.svelte", "chain", "No verification chain yet"],
+    ["components/FeedStale.svelte", "feeds", "No feed is being watched"],
+    ["components/popups/PopupSection.svelte", "rows", "Nothing to show"],
+    ["routes/ask/PublicReceipt.svelte", "checks", "No check has run"],
+    ["routes/bazar/RealmDashboard.svelte", "stakes", "No stake is recorded"],
+  ];
+  for (const [f, coll, copy] of cases) {
+    const s = read(join(SRC, f));
+    const i = s.search(new RegExp("\\{#each\\s+" + coll.replace(".", "\\.") + "\\b"));
+    assert.ok(i >= 0, `${f} must still iterate ${coll}`);
+    const tail = s.slice(i, i + 6000);
+    assert.ok(tail.includes("{:else}"), `${f}:${coll} needs an else branch`);
+    assert.ok(s.includes(copy), `${f} must explain the empty state in words`);
+  }
+});

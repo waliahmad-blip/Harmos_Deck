@@ -116,6 +116,8 @@
           <span class="sv-pole" aria-hidden="true"></span>
           <span class="sv-cap">{st.cap}</span>
         </div>
+      {:else}
+        <p class="eg-empty mono">No stake is recorded for this realm yet.</p>
       {/each}
     </div>
 
@@ -221,4 +223,8 @@
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

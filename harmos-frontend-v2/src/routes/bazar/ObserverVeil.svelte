@@ -55,6 +55,8 @@
         <ul>
           {#each sees as s (s)}
             <li>{s}</li>
+          {:else}
+            <p class="eg-empty mono">Nothing is visible from this vantage point yet.</p>
           {/each}
         </ul>
       </div>
@@ -140,4 +142,8 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

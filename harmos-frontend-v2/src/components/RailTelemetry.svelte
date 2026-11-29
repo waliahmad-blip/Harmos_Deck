@@ -142,6 +142,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
           class:alert={s.tone === "alert"}
         >{s.value}</span>
       </li>
+    {:else}
+      <p class="eg-empty mono">No telemetry matches the current filter.</p>
     {/each}
   </ul>
 
@@ -174,4 +176,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>

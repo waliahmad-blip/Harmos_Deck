@@ -46,6 +46,8 @@
       <div class="fs-chips">
         {#each feeds as f (f)}
           <span class="fs-chip mono">{f}</span>
+        {:else}
+          <p class="eg-empty mono">No feed is being watched.</p>
         {/each}
       </div>
     {/if}
@@ -132,4 +134,8 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .eg-empty { margin: 8px 0; padding: 10px 12px; border-radius: 8px;
+    border: 1px dashed var(--line); font-size: 9px; line-height: 1.55;
+    color: var(--ink-faint); text-align: center; }
 </style>
