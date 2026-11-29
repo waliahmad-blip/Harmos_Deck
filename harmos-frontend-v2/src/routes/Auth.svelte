@@ -24,6 +24,7 @@
   import { cockpit } from "../lib/cockpit.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
 
+  import PasskeySignIn from "../components/PasskeySignIn.svelte";
   type Mode = "login" | "mfa" | "success";
 
   let mode = $state<Mode>("login");
@@ -204,6 +205,9 @@
     </div>
   </div>
 </main>
+
+<PasskeySignIn />
+
 <style>
   .auth-page {
     min-height: 100vh;

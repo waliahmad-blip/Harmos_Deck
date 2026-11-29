@@ -381,3 +381,17 @@ test("receipt ids stay opt-in: never the default, never persisted", () => {
   assert.ok(!/revealIds[^\n]*(localStorage|sessionStorage)/.test(view), "the opt-in must never be persisted");
   assert.ok(/proveLeaf/.test(view), "a revealed leaf must be able to walk its inclusion proof");
 });
+
+test("the passkey ceremony converts representations correctly and never fakes a session", () => {
+  const lib = read(join(SRC, "lib", "passkey.ts"));
+  assert.ok(/credential_id: bytesToHex\(cred\.rawId\)/.test(lib),
+    "the backend looks credentials up by hex; base64url would fail opaquely");
+  assert.ok(/decodeRequestOptions/.test(lib) && /encodeAssertion/.test(lib), "both wire directions must be converted");
+  assert.ok(/originIsUsable/.test(lib), "an insecure origin must be named before the prompt fails");
+  assert.ok(/NotAllowedError/.test(lib) && /cancelled/.test(lib), "a dismissed prompt is not a silent failure");
+  assert.ok(/no live credential/i.test(lib), "the server's own refusal must be surfaced");
+  assert.ok(!/localStorage|sessionStorage/.test(lib), "a failed ceremony must leave no session behind");
+  const ui = read(join(SRC, "components", "PasskeySignIn.svelte"));
+  assert.ok(/Nothing is signed until you do/.test(ui), "the waiting state must say what it waits for");
+  assert.ok(/Classical, not post-quantum/.test(ui), "the passkey must not be sold as a PQC primitive");
+});

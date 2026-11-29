@@ -550,3 +550,24 @@ test("the tree view hides receipt ids on arrival and reveals them only on reques
     assert.equal(b.getAttribute("aria-pressed"), "false", "it must hide again");
   });
 });
+
+test("the passkey panel degrades honestly and gates its action on a principal", async () => {
+  await withMount("components/PasskeySignIn.svelte", {}, async (el) => {
+    await settle();
+    const block = el.querySelector(".pk-block");
+    if (block) {
+      assert.match(block.textContent, /WebAuthn|HTTPS|localhost/, "the refusal must name its cause");
+      assert.match(block.textContent, /Token sign-in remains available/, "an alternative must be offered");
+      assert.ok(!el.querySelector(".pk-go"), "no dead button when the ceremony cannot run");
+      return;
+    }
+    const go = el.querySelector(".pk-go");
+    const input = el.querySelector(".pk-input");
+    assert.ok(go && input, "the ceremony controls must exist");
+    assert.equal(go.disabled, true, "nothing can be signed without a principal");
+    input.value = "HRM-01";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    flushSync(); await settle();
+    assert.equal(go.disabled, false, "a principal enables the action");
+  });
+});
