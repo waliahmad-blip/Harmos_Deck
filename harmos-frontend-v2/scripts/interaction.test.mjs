@@ -613,3 +613,17 @@ test("consensus states its real fault tolerance rather than implying safety", as
     }
   });
 });
+
+test("a seal event card states its meaning and its evidence source", async () => {
+  await withMount("components/SealEvent.svelte", {
+    event: { event_type: "CREDENTIAL_USED", principal_id: "HRM-01",
+             credential_id: "a".repeat(64), source: "ceremony" },
+  }, async (el) => {
+    await settle();
+    assert.match(el.textContent, /CREDENTIAL USED/, "the event type is shown");
+    assert.match(el.textContent, /counter advanced/, "its meaning is explained");
+    assert.match(el.textContent, /Observed at the ceremony/, "the evidence source is stated");
+    assert.match(el.textContent, /HRM-01/, "the principal is identified");
+    assert.ok(el.querySelector(".se-id"), "identifiers are copyable");
+  });
+});

@@ -442,3 +442,15 @@ test("attestation and consensus never overstate what backs them", () => {
   const cm = read(join(SRC, "components", "ConsensusMesh.svelte"));
   assert.ok(/routing table is empty, not hidden/.test(cm), "an empty Kademlia table is stated plainly");
 });
+
+test("CREDENTIAL_USED is rendered, sourced honestly, and never browser-stamped", () => {
+  const pk = read(join(SRC, "components", "PasskeySignIn.svelte"));
+  assert.ok(/event_type: "CREDENTIAL_USED"/.test(pk), "the seal event must actually be rendered");
+  assert.ok(/source: "ceremony"/.test(pk), "an event seen at the ceremony is not a ledger read");
+  assert.ok(!/occurred_at: Date\.now\(\)/.test(pk), "the browser clock is not the issuer's timestamp");
+  assert.ok(/result\.detail\?\.credential_id/.test(pk), "the credential comes from the finish response");
+  const se = read(join(SRC, "components", "SealEvent.svelte"));
+  assert.ok(/no read endpoint/.test(se), "the missing ledger read must be stated, not hidden");
+  assert.ok(/counter advanced/.test(read(join(SRC, "lib", "sealEvents.ts"))),
+    "CREDENTIAL_USED must be explained as a counter advance");
+});

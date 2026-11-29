@@ -1,11 +1,20 @@
 <script lang="ts">
   // A real WebAuthn ceremony, with every refusal named. No spinner that lies
   // about progress: the three steps light only when each one actually happens.
+  import SealEvent from "./SealEvent.svelte";
   import { signInWithPasskey, passkeysSupported, originIsUsable, type PasskeyResult } from "../lib/passkey";
 
   let principal = $state("");
   let step = $state<"idle" | "challenge" | "touch" | "verify" | "done">("idle");
   let result = $state<PasskeyResult | null>(null);
+  // The seal event this ceremony caused. No timestamp is invented: the service
+  // stamps its own chain, and the browser clock is not evidence.
+  const seal = $derived(result?.ok ? {
+    event_type: "CREDENTIAL_USED",
+    principal_id: result.principalId,
+    credential_id: String(result.detail?.credential_id ?? "") || undefined,
+    source: "ceremony" as const,
+  } : null);
   let busy = $state(false);
 
   const supported = $derived(passkeysSupported());
@@ -85,6 +94,8 @@
       </p>
     {/if}
   {/if}
+
+  {#if seal}<SealEvent event={seal} />{/if}
 </section>
 
 <style>
