@@ -43,6 +43,8 @@
   import SystemVitals from "../components/SystemVitals.svelte";
   import FxQuote from "../components/FxQuote.svelte";
   import NewsFeed from "../components/NewsFeed.svelte";
+  import HardwareAttestation from "../components/HardwareAttestation.svelte";
+  import ConsensusMesh from "../components/ConsensusMesh.svelte";
   import RailTelemetry from "../components/RailTelemetry.svelte";
   import VerdictFeed from "../components/VerdictFeed.svelte";
   import EconomyFlow from "../components/EconomyFlow.svelte";
@@ -192,6 +194,8 @@
       <SystemVitals />
       <FxQuote />
       <NewsFeed />
+      <HardwareAttestation />
+      <ConsensusMesh />
     </div>
 
     <!-- RIGHT RAIL — the protocol stack -->

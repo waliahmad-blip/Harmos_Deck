@@ -430,3 +430,15 @@ test("a live region announces records, never DOM refs or sample buffers", () => 
     walk(join(SRC, dir));
   }
 });
+
+test("attestation and consensus never overstate what backs them", () => {
+  const ha = read(join(SRC, "components", "HardwareAttestation.svelte"));
+  assert.ok(/hardware_tpm_active === true/.test(ha), "hardware presence must be read, not assumed");
+  assert.ok(/No hardware TPM active/.test(ha), "a software PCR log must be labelled software");
+  assert.ok(/nothing in silicon vouches for it/.test(ha), "the consequence must be spelled out");
+  const mf = read(join(SRC, "lib", "meshFormat.ts"));
+  assert.ok(/Math\.floor\(\(n - 1\) \/ 3\)/.test(mf), "PBFT tolerance is floor((n-1)/3)");
+  assert.ok(/tolerates no Byzantine faults/.test(mf), "a lone validator must not be sold as fault tolerant");
+  const cm = read(join(SRC, "components", "ConsensusMesh.svelte"));
+  assert.ok(/routing table is empty, not hidden/.test(cm), "an empty Kademlia table is stated plainly");
+});

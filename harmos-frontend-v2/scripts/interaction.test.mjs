@@ -582,3 +582,34 @@ test("the news feed shows its mode and refuses to invent items", async () => {
     assert.ok(!el.querySelector(".nf-go"), "no correction form without an open item");
   });
 });
+
+test("hardware attestation refuses to present a sample as silicon", async () => {
+  await withMount("components/HardwareAttestation.svelte", {}, async (el) => {
+    await settle();
+    assert.match(el.textContent, /ROOT OF TRUST/, "the panel identifies itself");
+    const why = el.querySelector(".ha-why");
+    if (why) {
+      assert.ok(why.textContent.trim().length > 0, "an unavailable attestation says why");
+      assert.ok(!el.querySelector(".ha-regs"), "no PCR bank is drawn without live data");
+    } else {
+      const sim = el.querySelector(".ha-sim");
+      if (sim) assert.match(sim.textContent, /No hardware TPM active/, "a software PCR log is named as such");
+    }
+  });
+});
+
+test("consensus states its real fault tolerance rather than implying safety", async () => {
+  await withMount("components/ConsensusMesh.svelte", {}, async (el) => {
+    await settle();
+    assert.match(el.textContent, /CONSENSUS/, "the panel identifies itself");
+    const why = el.querySelector(".cm-why");
+    if (why) {
+      assert.ok(why.textContent.trim().length > 0, "an unavailable consensus says why");
+      assert.ok(!el.querySelector(".cm-claim"), "no tolerance claim without live validators");
+    } else {
+      const claim = el.querySelector(".cm-claim");
+      assert.ok(claim, "a live consensus must state its tolerance");
+      assert.match(claim.textContent, /tolerates|No validators/, "the claim is arithmetic, not reassurance");
+    }
+  });
+});
