@@ -397,11 +397,12 @@ test("the passkey ceremony converts representations correctly and never fakes a 
 });
 
 test("the news feed states its mode and renders corrections as hash transitions", () => {
-  const lib = read(join(SRC, "lib", "news.ts"));
+  const lib = read(join(SRC, "lib", "newsFormat.ts"));
   assert.ok(/if \(m === "live"\)/.test(lib), "only a live feed may be called live");
   assert.ok(/return \{ label: \(m \|\| "unknown"\)\.toUpperCase\(\), tier: "warn" \}/.test(lib),
     "an unrecognised mode must never be presented as live");
-  assert.ok(/an identical hash is rejected/i.test(lib), "the server's identical-hash refusal must reach the operator");
+  const apiLib = read(join(SRC, "lib", "news.ts"));
+  assert.ok(/an identical hash is rejected/i.test(apiLib), "the server's identical-hash refusal must reach the operator");
   const ui = read(join(SRC, "components", "NewsFeed.svelte"));
   assert.ok(/Seed items are fixtures, not reported events/.test(ui), "seed data must be named as fixture");
   assert.ok(/Nothing is invented to fill this space/.test(ui), "an empty feed stays empty");
