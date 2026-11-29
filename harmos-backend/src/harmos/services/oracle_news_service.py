@@ -30,12 +30,15 @@ def _arm(db, obj) -> None:
 async def _seal_oracle(session, obj, event_type: str, **extra) -> None:
     """Seal an oracle transition. Caller owns the transaction.
 
-    Arms the object for the guard (mutation check) AND clears creation
-    tracking (commit check). Without the creation clear, db.commit()
-    fires UnsealedMutationError even though the leaf exists.
+    Arms the object for the guard (mutation check) AND removes covered
+    objects from creation tracking (commit check). The guard's _unsealed
+    set accumulates new sealed objects at flush time and is never cleared
+    automatically — _before_commit raises if it's non-empty. After
+    SealWriter.append, the leaf exists, so any object in _unsealed whose
+    seal_key is in TARGETS is covered and must be discarded.
     """
     from harmos.lib.seal import SealWriter
-    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.guard import TARGETS_KEY, _unsealed
     from harmos.lib.seal.mixin import SealedEntityMixin
     session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
     for instance in list(session.dirty):
@@ -46,11 +49,11 @@ async def _seal_oracle(session, obj, event_type: str, **extra) -> None:
         payload[k] = v if isinstance(v, str) else str(v)
     await SealWriter(session).append(
         obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
-    # Clear creation tracking — the leaf exists, so the creation is sealed
-    if hasattr(session, "_new"):
-        for instance in list(session._new):
-            if isinstance(instance, SealedEntityMixin):
-                session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
+    # The leaf now exists — discard covered objects from creation tracking
+    targets = session.info.get(TARGETS_KEY, set())
+    unsealed = _unsealed(session)
+    covered = {o for o in unsealed if o.seal_key() in targets}
+    unsealed -= covered
 
 
 def _content_hash(headline: str, summary: str, url: str) -> str:
