@@ -148,6 +148,7 @@ import ThemeToggle from "./ThemeToggle.svelte";
   </div>
 </header>
 
+
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
@@ -209,4 +210,5 @@ import ThemeToggle from "./ThemeToggle.svelte";
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
 
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
 </style>

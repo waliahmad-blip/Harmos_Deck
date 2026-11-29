@@ -151,6 +151,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   </footer>
 </section>
 
+
 <style>
   .rail-tel { padding: 12px 14px; display: flex; flex-direction: column; }
   .rail-tel .stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -168,4 +169,5 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
 </style>

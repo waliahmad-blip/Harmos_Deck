@@ -154,6 +154,7 @@
   </footer>
 </div>
 
+
 <style>
   .eflow { padding: 12px 14px; display: flex; flex-direction: column; }
 
@@ -193,4 +194,5 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
 </style>

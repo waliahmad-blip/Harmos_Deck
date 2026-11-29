@@ -204,6 +204,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   </div>
 </div>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if loading}Loading…{:else}{#if twins.length}{twins.length} items loaded.{:else}No items.{/if}{/if}</p>
 <style>
   .stamp-page { min-height: 100vh; padding: 30px clamp(16px, 4vw, 48px) 80px; background: radial-gradient(800px 400px at 20% -10%, rgb(var(--pal-3080ff) / 0.08), transparent 60%), var(--bg-deep); color: var(--ink); }
   .st-header { margin-bottom: 24px; }
@@ -274,4 +276,6 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

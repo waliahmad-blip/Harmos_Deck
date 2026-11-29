@@ -202,6 +202,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   </div>
 </section>
 
+
 <style>
   .widgets { width: 100%; display: flex; flex-direction: column; gap: 6px; }
 
@@ -250,4 +251,5 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
 </style>

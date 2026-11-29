@@ -410,3 +410,23 @@ test("the news feed states its mode and renders corrections as hash transitions"
     "a correction is shown as a hash transition, not a silent edit");
   assert.ok(/CORRECTED/.test(ui), "a corrected item is flagged in the list");
 });
+
+test("a live region announces records, never DOM refs or sample buffers", () => {
+  const banned = ["railEls", "samples", "latencyHist", "blips"];
+  for (const dir of ["components", "routes"]) {
+    const walk = (d) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) { walk(p); continue; }
+        if (!p.endsWith(".svelte")) continue;
+        const s = read(p);
+        const m = s.match(/<p class="a11y-status"[^>]*>([\s\S]*?)<\/p>/);
+        if (!m) continue;
+        const v = m[1].match(/\{(\w+)\.length\}/);
+        assert.ok(!v || !banned.includes(v[1]),
+          `${p} announces ${v && v[1]}, which is not a record collection`);
+      }
+    };
+    walk(join(SRC, dir));
+  }
+});

@@ -2009,6 +2009,7 @@
   {/if}
 </div>
 
+
 <style>
   .q-asc {
     position: relative;
@@ -2717,4 +2718,5 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
+
 </style>

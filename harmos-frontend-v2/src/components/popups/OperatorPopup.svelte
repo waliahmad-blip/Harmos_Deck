@@ -160,6 +160,8 @@ import ActionRefusal from "../ActionRefusal.svelte";
   <PopupSection title="AUDIT LOG — LAST EVENTS" rows={showAudit} wide />
 </DeckPopup>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if identity.length}{identity.length} items loaded.{:else}No items.{/if}</p>
 <style>
   .perm-grid { display: flex; flex-wrap: wrap; gap: 5px; }
   .perm {
@@ -170,4 +172,6 @@ import ActionRefusal from "../ActionRefusal.svelte";
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

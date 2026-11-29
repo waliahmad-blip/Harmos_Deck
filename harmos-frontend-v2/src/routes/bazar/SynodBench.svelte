@@ -182,6 +182,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     and it is why a quorum of five means something.</p>
 </section>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if loading}Loading…{:else}{#if items.length}{items.length} items loaded.{:else}No items.{/if}{/if}</p>
 <style>
   .ot-panel { border-color: rgb(var(--pal-3080ff) / 0.18); }
   .ot-observer { display: flex; flex-direction: column; gap: 16px; }
@@ -236,4 +238,6 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

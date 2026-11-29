@@ -233,6 +233,8 @@
   </div>
 </div>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if cosigners.length}{cosigners.length} items loaded.{:else}No items.{/if}</p>
 <style>
   .wc-overlay { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 18px; }
   .wc-backdrop { position: absolute; inset: 0; border: none; background: rgb(var(--pal-000000) / 0.62); backdrop-filter: blur(6px); cursor: default; }
@@ -304,4 +306,6 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
