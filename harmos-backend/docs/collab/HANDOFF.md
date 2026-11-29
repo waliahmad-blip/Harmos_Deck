@@ -1844,3 +1844,83 @@ bba6a0f fix: /v1/oracle/news/health route order (actually reordered)
 ee887d1 fix: 4 audit findings — property test, oracle health, sealed models
 3c6eb36 ops: kun_root_ceremony.py — dev dry-run tool (production is root_ceremony.py)
 
+## 72. CROSS-VERIFICATION + GAPS CLOSED
+
+**Verified:** 2026-11-29 17:48
+
+### Every §71 claim re-verified live
+
+| Claim | Actual | Match |
+|---|---|---|
+| 6 services active | 6 active | YES |
+| 11 endpoints 200 | 11 x 200 | YES |
+| 3 /v2 routes 404 | 3 x 404 | YES |
+| 50 sealed models | 50 (8 planes) | YES |
+| 764 /v1 routes | 764 | YES |
+| Rust microservice :8092 | 200, ML-DSA-87 | YES |
+| News items non-empty | items: 3+ | YES |
+| alembic head | 9a59d32daa67 | YES |
+| escrow columns | all present | YES |
+| citadel fingerprint | 128 | YES |
+| Revocation 29 planes | 29 | YES |
+| sealed/excluded partition | 50/38, no overlap | YES |
+| F13 9/9 | 9/9 grep-verified | YES |
+| Webhook real | _sign + _send + response_code | YES |
+| Rate limit per-tenant | _tenant_or_ip + TenantMiddleware | YES |
+
+### Gaps closed (were missing from §71)
+
+1. **scripts/kun_root_ceremony.py** — dev dry-run tool (production is root_ceremony.py). Committed at 3c6eb36.
+2. **src/harmos/lib/seal/microservice_signer.py** — PQCSigner-compatible interface backed by Rust microservice. Now committed.
+3. **tests/test_cross_implementation.py** — Python-Rust differential test. Now committed.
+4. **harmos-seal-rs/** — Rust crate (lib.rs + service.rs + Cargo.toml). Now committed.
+5. **Guard _unsealed fix (9e92f25)** — _seal_oracle discards covered objects from _unsealed set. Root cause of RSS fetch failure: guard's _unsealed set accumulates new sealed objects at flush time, never cleared automatically. _before_commit raises if non-empty. SealWriter.append adds to TARGETS but not to removal from _unsealed. Fix: after append, discard covered objects. This is what made news items work.
+6. **Revocation bundle format** — top-level object with exactly one key 'planes', value is dict of plane-name to wire-dict. 29 planes. Prior format (plane: wire at top level) caused backend startup failure: 'bundle must be an object holding exactly planes'.
+7. **BBC News RSS** — HARMOS_NEWS_RSS_URL configured in pqc.env. feed_mode='seed' until live fetch runs against RSS.
+8. **dev/seal/ scripts** — check_seal_ast.py, commit.sh, cutover.py, gate1/2/3.sh, mutation_gate.sh, newplane.sh, preflight.sh, prune.sh, target.sh, verify_dump.sh. Existing dev tooling, not new.
+
+### Remaining test failures (verified count)
+
+| Test file | Failures |
+|---|---|
+| test_stage5_tombstone_ratchet | 1 |
+| test_sentinel_live | 1 |
+| test_epoch_anchor | 3 failed + 5 errors |
+| test_legacy_checkpoint_migration | 6 errors |
+| **Total** | **15** |
+
+### What is LEFT (final, complete)
+
+**Backend (2 items):**
+1. 15 test failures (categorized above)
+2. CI failures (environmental — missing liboqs + libclang in CI environment)
+
+**Frontend AI (6 items):**
+1. Bootscreen wiring (call /healthz, /v1/proof/summary, /v1/trees)
+2. Corrections UI (POST /v1/oracle/news/{id}/correct)
+3. RSS feed_mode badge (GET /v1/oracle/news/health)
+4. Health endpoint consumption
+5. Stamp fx signature_status render
+6. CREDENTIAL_USED render
+
+**Founder-only (5 items):**
+1. Root ceremony (5 custodians, air-gapped, witness Noorish, Meezan Bank + 4)
+2. D100 sign-off (residual-only, sixteen rows, N=7)
+3. KUN-PQ 12 tests sign-off
+4. SLH enablement (D83)
+5. 3 more per-plane judgements
+
+**Post-launch (5 items):**
+1. KUN-PQ constraint system (2-3 months)
+2. Full Rust rewrite (6-12 months)
+3. Rust MerkleTree class (~500 LOC)
+4. Rust RevocationList (~400 LOC)
+5. Rust canonical_json_bytes (~150 LOC)
+
+**Ops (3 items):**
+1. R2 credentials (4 keys)
+2. Presenter/reranker restart loop
+3. ACVP 315/336/54 (upstream liboqs #2254)
+
+**Marketplace (1 item):**
+1. SDK (Python + JS)
