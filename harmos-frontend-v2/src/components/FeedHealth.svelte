@@ -301,7 +301,7 @@
   .fh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
   .fh-head-l { display: flex; flex-direction: column; gap: 5px; }
   .fh-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .2em; color: rgba(103,232,249,.85); }
-  .fh-pulse { width: 5px; height: 5px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 8px rgba(0,229,255,.95); animation: fh-breathe 2s ease-in-out infinite; }
+  .fh-pulse { width: 5px; height: 5px; border-radius: 50%; background: var(--harmos); box-shadow: 0 0 8px rgba(0,229,255,.95); animation: fh-breathe 2s ease-in-out infinite; }
   .fh-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: #f2f7fc; }
   .fh-x { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 6px; cursor: pointer; font-size: 11px; color: rgba(200,222,248,.6); background: none; border: 1px solid rgba(122,160,210,.22); transition: color .16s ease, border-color .16s ease, background .16s ease, transform .12s ease; }
   .fh-x:hover { color: #fca5a5; border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.08); }
@@ -326,19 +326,19 @@
   .fh-selwrap { position: relative; }
   .fh-sel { width: 100%; appearance: none; padding: 9px 30px 9px 11px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 11.5px; color: #e8eef7; background: rgba(3,6,10,.88); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
   .fh-sel:hover { border-color: rgba(0,229,255,.45); }
-  .fh-sel:focus-visible { outline: none; border-color: #00e5ff; box-shadow: 0 0 0 2px rgba(0,229,255,.22); }
+  .fh-sel:focus-visible { outline: none; border-color: var(--harmos); box-shadow: 0 0 0 2px rgba(0,229,255,.22); }
   .fh-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-30%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid rgba(0,229,255,.75); pointer-events: none; }
   .fh-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px; background: linear-gradient(90deg, #34d399 0%, #fbbf24 55%, #f87171 100%); cursor: pointer; }
-  .fh-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #00e5ff; border: 2px solid rgba(2,8,14,.9); box-shadow: 0 0 9px rgba(0,229,255,.8); cursor: grab; transition: transform .14s ease, box-shadow .14s ease; }
+  .fh-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--harmos); border: 2px solid rgba(2,8,14,.9); box-shadow: 0 0 9px rgba(0,229,255,.8); cursor: grab; transition: transform .14s ease, box-shadow .14s ease; }
   .fh-range::-webkit-slider-thumb:hover { transform: scale(1.18); box-shadow: 0 0 15px rgba(0,229,255,1); }
-  .fh-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #00e5ff; border: 2px solid rgba(2,8,14,.9); cursor: grab; }
+  .fh-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--harmos); border: 2px solid rgba(2,8,14,.9); cursor: grab; }
   .fh-range:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(0,229,255,.28); }
   .fh-toggles { flex-direction: row; gap: 7px; align-items: flex-end; }
   .fh-tog { flex: 1; padding: 9px 8px; border-radius: 7px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .13em; color: rgba(168,200,240,.8); background: rgba(3,6,10,.7); border: 1px solid rgba(122,160,210,.24); transition: color .16s ease, border-color .16s ease, background .16s ease, transform .12s ease; }
   .fh-tog:hover { color: #67e8f9; border-color: rgba(0,229,255,.5); }
   .fh-tog:active { transform: translateY(1px); }
   .fh-tog:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(0,229,255,.32); }
-  .fh-tog.on { color: #04141a; background: linear-gradient(135deg, #67e8f9, #00e5ff); border-color: rgba(103,232,249,.8); font-weight: 600; }
+  .fh-tog.on { color: #04141a; background: linear-gradient(135deg, #67e8f9, var(--harmos)); border-color: rgba(103,232,249,.8); font-weight: 600; }
   .fh-acts { grid-column: 1 / -1; display: flex; gap: 7px; }
   .fh-act { flex: 1; padding: 9px 8px; border-radius: 7px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .14em; color: rgba(226,238,250,.9); background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.34); transition: background .16s ease, border-color .16s ease, transform .12s ease, color .16s ease; }
   .fh-act:hover { background: rgba(0,229,255,.2); border-color: rgba(0,229,255,.65); color: #e0fbff; }

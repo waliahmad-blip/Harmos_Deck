@@ -357,7 +357,7 @@
   .text-intel { color: #4ade80; }
 
   .spectral-text {
-    background: linear-gradient(92deg, #67e8f9, #00e5ff 35%, #c084fc 68%, #4ade80, #67e8f9);
+    background: linear-gradient(92deg, #67e8f9, var(--harmos) 35%, #c084fc 68%, #4ade80, #67e8f9);
     background-size: 220% 100%;
     -webkit-background-clip: text;
     background-clip: text;
@@ -405,7 +405,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #22c55e, #00e5ff, transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), #22c55e, var(--harmos), transparent);
     background-size: 200% 100%;
     opacity: 0.9;
     animation: op-beam 7s linear infinite;
@@ -486,7 +486,7 @@
 
   .btn-ghost.proof {
     color: #031018;
-    background: linear-gradient(90deg, #a5f3fc, #67e8f9, #00e5ff);
+    background: linear-gradient(90deg, #a5f3fc, #67e8f9, var(--harmos));
     border: none;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.48),
@@ -555,7 +555,7 @@
   }
 
   .field:focus {
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     box-shadow:
       inset 0 2px 10px rgba(0, 0, 0, 0.56),
       0 0 0 3px rgba(0, 229, 255, 0.14);
@@ -688,7 +688,7 @@
   .op-msg::before {
     content: "◈";
     font-size: 10px;
-    color: #00e5ff;
+    color: var(--harmos);
   }
 
   /* ── staggered modular custody sub-chambers ── */
@@ -737,7 +737,7 @@
   .op-title::before {
     content: "◈";
     font-size: 9.5px;
-    color: #00e5ff;
+    color: var(--harmos);
     filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.55));
   }
 
@@ -926,7 +926,7 @@
     padding: 16px 18px;
     border-radius: 14px;
     border: 1px solid rgba(245, 158, 11, 0.56);
-    border-left: 3px solid #f59e0b;
+    border-left: 3px solid var(--aegis);
     background:
       repeating-linear-gradient(
         -45deg,
@@ -984,7 +984,7 @@
   }
 
   .op-check input {
-    accent-color: #f59e0b;
+    accent-color: var(--aegis);
     width: 14px;
     height: 14px;
     cursor: pointer;
@@ -1017,7 +1017,7 @@
 
   .op-key:hover {
     border-color: rgba(103, 232, 249, 0.48);
-    border-left-color: #00e5ff;
+    border-left-color: var(--harmos);
     background: rgba(8, 14, 24, 0.92);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     transform: translateX(3px);
@@ -1052,7 +1052,7 @@
 
   .op-key-class.dev {
     color: #090400;
-    background: linear-gradient(90deg, #fcd34d, #f59e0b);
+    background: linear-gradient(90deg, #fcd34d, var(--aegis));
     border: none;
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
   }
@@ -1119,7 +1119,7 @@
     line-height: 1.5;
     color: #fde68a;
     border: 1px solid rgba(245, 158, 11, 0.52);
-    border-left: 3px solid #f59e0b;
+    border-left: 3px solid var(--aegis);
     background:
       repeating-linear-gradient(
         -45deg,

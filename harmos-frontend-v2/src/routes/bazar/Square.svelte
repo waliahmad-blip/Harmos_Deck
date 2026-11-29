@@ -615,7 +615,7 @@
   .nw-seal:active { transform: translateY(1px); }
   .nw-seal:focus-visible { outline: none; border-color: #fbbf24; box-shadow: 0 0 0 2px rgba(251,191,36,0.25); }
   .nw-seal.open { color: #fbbf24; border-color: rgba(251,191,36,0.55); }
-  .nw-seal-dot { width: 4px; height: 4px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 6px rgba(245,158,11,0.8); animation: nsr-breathe 2.6s ease-in-out infinite; flex: none; }
+  .nw-seal-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--aegis); box-shadow: 0 0 6px rgba(245,158,11,0.8); animation: nsr-breathe 2.6s ease-in-out infinite; flex: none; }
   .nw-seal-caret { width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4px solid currentColor; opacity: 0.55; transition: transform .22s ease, opacity .22s ease; flex: none; }
   .nw-seal.open .nw-seal-caret { transform: rotate(180deg); opacity: 1; }
   .nw-seal-read { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; padding: 9px 11px; border-radius: 6px; border: 1px solid rgba(251,191,36,0.28); border-left: 2px solid rgba(251,191,36,0.6); background: rgba(8,12,18,0.72); box-shadow: 0 6px 22px rgba(0,0,0,0.4); animation: nsr-in .24s cubic-bezier(.2,.7,.2,1) both; }

@@ -425,15 +425,15 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rail-section { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
   .rail-note { font-size: 9px; line-height: 1.6; max-width: 820px; }
   .rail-chips { display: flex; gap: 8px; flex-wrap: wrap; }
-  .rail-chip { font-size: 9px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid rgba(0,229,255,0.4); border-radius: 6px; color: #00e5ff; }
-  .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: #a855f7; }
+  .rail-chip { font-size: 9px; letter-spacing: 0.1em; padding: 4px 10px; border: 1px solid rgba(0,229,255,0.4); border-radius: 6px; color: var(--harmos); }
+  .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: var(--noorix); }
   .rail-gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: #e8ecf1; padding: 7px 10px; font-size: 11px; }
   .rail-msg { font-size: 10px; color: #78aaff; letter-spacing: 0.06em; }
   .rail-list { display: flex; flex-direction: column; gap: 10px; }
   .rail-item { border: 1px solid rgba(122,160,210,0.14); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .rail-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .rail-chain { font-size: 11px; letter-spacing: 0.12em; color: #00e5ff; }
+  .rail-chain { font-size: 11px; letter-spacing: 0.12em; color: var(--harmos); }
   .rail-time { font-size: 9px; color: #5f7ea3; margin-left: auto; }
   .rail-kv { display: flex; gap: 10px; font-size: 9px; align-items: baseline; }
   .rail-kv span { color: #5f7ea3; min-width: 92px; letter-spacing: 0.08em; }

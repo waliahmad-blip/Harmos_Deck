@@ -496,7 +496,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
     opacity: 0.85;
   }
 
@@ -941,7 +941,7 @@
   .legend-btn:focus-visible {
     outline: none;
     color: #67e8f9;
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.28);
     transform: translateY(-1px);
   }
@@ -994,7 +994,7 @@
   .reasons-toggle:focus-visible {
     outline: none;
     color: #a5f3fc;
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
   }
 
@@ -1009,7 +1009,7 @@
     color: #e2e8f0;
     padding: 13px 16px;
     border: 1px solid rgba(103, 232, 249, 0.2);
-    border-left: 2.5px solid #00e5ff;
+    border-left: 2.5px solid var(--harmos);
     background:
       linear-gradient(95deg, rgba(0, 229, 255, 0.08), rgba(0, 229, 255, 0.03) 65%, transparent),
       rgba(3, 6, 11, 0.72);

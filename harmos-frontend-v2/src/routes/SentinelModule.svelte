@@ -938,7 +938,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #ef4444, #f59e0b, #00e5ff, transparent);
+    background: linear-gradient(90deg, transparent, #ef4444, var(--aegis), var(--harmos), transparent);
     opacity: 0.85;
   }
 
@@ -1745,7 +1745,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-wd.sn-wd-overdue {
     border-color: rgba(245, 158, 11, 0.46);
-    border-left-color: #f59e0b;
+    border-left-color: var(--aegis);
     background: rgba(245, 158, 11, 0.06);
   }
 
@@ -1776,7 +1776,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-wd-fill {
     height: 100%;
-    background: linear-gradient(90deg, #22c55e, #f59e0b);
+    background: linear-gradient(90deg, #22c55e, var(--aegis));
     transition: width 0.6s linear;
   }
 
@@ -1812,7 +1812,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-sc-row.sn-sc-pending {
     border-color: rgba(245, 158, 11, 0.42);
-    border-left: 2.5px solid #f59e0b;
+    border-left: 2.5px solid var(--aegis);
   }
 
   .sn-sc-info {
@@ -2098,7 +2098,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-j-row[data-tone="info"] .sn-j-dot { background: #67e8f9; box-shadow: 0 0 6px rgba(103, 232, 249, 0.5); }
   .sn-j-row[data-tone="ok"] .sn-j-dot { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.5); }
-  .sn-j-row[data-tone="warn"] .sn-j-dot { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
+  .sn-j-row[data-tone="warn"] .sn-j-dot { background: var(--aegis); box-shadow: 0 0 6px rgba(245, 158, 11, 0.5); }
   .sn-j-row[data-tone="err"] .sn-j-dot { background: #ef4444; box-shadow: 0 0 7px rgba(239, 68, 68, 0.6); }
 
   .sn-j-msg {
@@ -2257,26 +2257,26 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
   /* ── dead-man configure (containment officer only) ── */
   .sn-dms-cfg { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(122,160,210,0.12); display: flex; flex-direction: column; gap: 9px; }
-  .sn-dms-cfg-head { font-size: 8.5px; letter-spacing: 0.2em; color: #f59e0b; }
+  .sn-dms-cfg-head { font-size: 8.5px; letter-spacing: 0.2em; color: var(--aegis); }
   .sn-dms-cfg-row { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
   .sn-dms-cfg-row label { font-size: 7.5px; letter-spacing: 0.14em; }
   .sn-input { background: rgba(2,4,6,0.7); border: 1px solid rgba(122,160,210,0.25); border-radius: 5px;
-    color: #e8ecf1; font-size: 10px; padding: 7px 10px; outline: none; min-width: 90px; caret-color: #f59e0b;
+    color: #e8ecf1; font-size: 10px; padding: 7px 10px; outline: none; min-width: 90px; caret-color: var(--aegis);
     transition: border-color 0.18s ease, box-shadow 0.18s ease; }
   .sn-input:hover:not(:focus) { border-color: rgba(122,160,210,0.42); }
   .sn-input:focus { border-color: rgba(245,158,11,0.6); box-shadow: 0 0 0 2px rgba(245,158,11,0.12); }
   .sn-dms-cfg-msg { font-size: 8.5px; letter-spacing: 0.08em; padding: 7px 10px; border-radius: 5px; border: 1px solid; }
   .sn-dms-cfg-msg[data-tone="ok"] { color: #22c55e; border-color: rgba(34,197,94,0.45); background: rgba(34,197,94,0.07); }
-  .sn-dms-cfg-msg[data-tone="warn"] { color: #f59e0b; border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
+  .sn-dms-cfg-msg[data-tone="warn"] { color: var(--aegis); border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.07); }
   .sn-dms-cfg-msg[data-tone="err"] { color: #fca5a5; border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.07); }
   .sn-dms-cfg-note { font-size: 7.5px; line-height: 1.6; margin-top: 2px; }
   /* ── watchdog readout · micro-detail ───────────────────────────── */
   .sn-wd-state { font-size: 9.4px; letter-spacing: 0.04em; line-height: 1.35; }
   .sn-wd-state[data-tone="seen"] { color: #67e8f9; }
-  .sn-wd-state[data-tone="overdue"] { color: #f59e0b; }
+  .sn-wd-state[data-tone="overdue"] { color: var(--aegis); }
   .sn-wd-state[data-tone="tripped"] { color: #ef4444; font-weight: 700; }
   .sn-wd-state[data-tone="unknown"] { color: #7aa0d2; font-style: italic; }
-  .sn-wd-neg { color: #f59e0b !important; }
+  .sn-wd-neg { color: var(--aegis) !important; }
   .sn-wd-overdue { animation: sn-wd-ring 1.9s ease-in-out infinite; }
   @keyframes sn-wd-ring { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
 
@@ -2289,14 +2289,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     transition: border-color 220ms ease, box-shadow 220ms ease;
   }
   .sn-wd-ledger[data-tone="seen"] { border-left-color: #67e8f9; box-shadow: inset 0 0 14px rgba(103,232,249,0.06); }
-  .sn-wd-ledger[data-tone="overdue"] { border-left-color: #f59e0b; box-shadow: inset 0 0 14px rgba(245,158,11,0.08); }
+  .sn-wd-ledger[data-tone="overdue"] { border-left-color: var(--aegis); box-shadow: inset 0 0 14px rgba(245,158,11,0.08); }
   .sn-wd-ledger[data-tone="tripped"] { border-left-color: #ef4444; box-shadow: inset 0 0 16px rgba(239,68,68,0.1); }
   .sn-wd-ledger[data-tone="unknown"] { border-left-color: rgba(122,160,210,0.4); border-style: dashed; }
   .sn-wd-ledger:hover { border-color: rgba(122,160,210,0.3); }
 
   .sn-wd-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; background: #7aa0d2; }
   .sn-wd-ledger[data-tone="seen"] .sn-wd-dot { background: #67e8f9; box-shadow: 0 0 7px rgba(103,232,249,0.75); animation: sn-wd-breathe 2.4s ease-in-out infinite; }
-  .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { background: #f59e0b; box-shadow: 0 0 7px rgba(245,158,11,0.7); animation: sn-wd-blink 1.1s steps(1,end) infinite; }
+  .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { background: var(--aegis); box-shadow: 0 0 7px rgba(245,158,11,0.7); animation: sn-wd-blink 1.1s steps(1,end) infinite; }
   .sn-wd-ledger[data-tone="tripped"] .sn-wd-dot { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.9); }
   .sn-wd-ledger[data-tone="unknown"] .sn-wd-dot { background: transparent; border: 1px dashed rgba(122,160,210,0.6); }
   @keyframes sn-wd-breathe { 0%,100% { opacity: 0.5; transform: scale(0.86); } 50% { opacity: 1; transform: scale(1.14); } }

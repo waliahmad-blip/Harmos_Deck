@@ -992,7 +992,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(251,113,133,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #fb7185, #fda4af 50%, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, #fb7185, #fda4af 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(251,140,160,0.5); border: 1px solid rgba(251,113,133,0.16); background: rgba(251,113,133,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -1049,7 +1049,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-parties { color: rgba(122,160,210,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .vd-cat { color: rgba(122,160,210,0.35); font-size: 7.5px; letter-spacing: 0.1em; }
   .vd-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
-  .vd-open, .vd-evidence { color: #f59e0b; }
+  .vd-open, .vd-evidence { color: var(--aegis); }
   .vd-ruled { color: #22c55e; }
   .vd-appealed { color: #fb7185; }
   .vd-closed { color: rgba(122,160,210,0.4); }
@@ -1059,7 +1059,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-evpool { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-height: 160px; overflow-y: auto; }
   .vd-ev { display: grid; grid-template-columns: 60px 90px 60px 1fr; gap: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8.5px; color: rgba(122,160,210,0.6); }
   .vd-ev-kind { color: rgba(220,230,245,0.6); }
-  .vd-ev-w { color: #f59e0b; }
+  .vd-ev-w { color: var(--aegis); }
   .vd-ev-hash { text-align: right; color: rgba(122,160,210,0.3); }
 
   .vd-form { display: flex; flex-direction: column; gap: 8px; }
@@ -1248,7 +1248,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
   .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
   .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
-  .vd-sr-retry:focus-visible, .vd-sr-dismiss:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  .vd-sr-retry:focus-visible, .vd-sr-dismiss:focus-visible { outline: 2px solid var(--harmos); outline-offset: 2px; }
   @media (max-width: 620px) { .vd-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }
   @media (prefers-reduced-motion: reduce) {
     .vd-sealretry { animation-duration: .001ms; }

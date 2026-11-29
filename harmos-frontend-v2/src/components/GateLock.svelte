@@ -355,7 +355,7 @@
 
   .boot-log { background: rgba(0,0,0,0.2); border: 1px solid rgba(122,160,210,0.05); border-radius: 4px; padding: 6px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; line-height: 1.7; color: rgba(168,200,240,0.5); }
   .log-line { display: flex; gap: 6px; transition: color 0.3s; }
-  .log-line.active { color: #00e5ff; }
+  .log-line.active { color: var(--harmos); }
   .log-line.done { color: rgba(34,197,94,0.7); }
   .log-time { color: rgba(122,160,210,0.25); flex-shrink: 0; }
   .spark-svg { width: 100%; height: 20px; }
@@ -369,7 +369,7 @@
   .gate-inner { width: 100%; height: 100%; max-height: 96vh; background: rgba(8, 12, 18, 0.45); backdrop-filter: blur(16px); border: 1px solid rgba(122,160,210,0.1); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; overflow-y: auto; position: relative; }
   .gate-inner::-webkit-scrollbar { width: 3px; }
   .gate-header { text-align: center; flex-shrink: 0; margin-bottom: 6px; }
-  .gate-id { font-size: 8px; letter-spacing: 0.3em; color: #00e5ff; display: block; margin-bottom: 3px; }
+  .gate-id { font-size: 8px; letter-spacing: 0.3em; color: var(--harmos); display: block; margin-bottom: 3px; }
   .gate-title { font-size: clamp(16px, 2.2vw, 24px); margin: 0 0 4px; letter-spacing: 0.05em; }
   .gate-sub { font-size: 9px; color: rgba(168,200,240,0.4); margin: 0; max-width: 280px; }
 
@@ -386,7 +386,7 @@
 
   .sequence-track { display: flex; gap: 8px; flex-shrink: 0; margin-top: 10px; }
   .seq-slot { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(122,160,210,0.1); background: rgba(0,0,0,0.2); display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
-  .seq-slot.filled { border-color: #00e5ff; box-shadow: 0 0 12px rgba(0,229,255,0.2); background: rgba(0,229,255,0.05); }
+  .seq-slot.filled { border-color: var(--harmos); box-shadow: 0 0 12px rgba(0,229,255,0.2); background: rgba(0,229,255,0.05); }
   .seq-placeholder { font-size: 12px; color: rgba(122,160,210,0.15); }
 
   .gate-status { min-height: 14px; text-align: center; flex-shrink: 0; margin-top: 6px; }
@@ -423,7 +423,7 @@
   @keyframes portal-pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
   .depart .portal-logo { animation: portal-depart 0.8s ease forwards; }
   @keyframes portal-depart { 35% { opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
-  .portal-text { font-size: 12px; letter-spacing: 0.3em; color: #00e5ff; text-shadow: 0 0 15px rgba(0,229,255,0.5); min-height: 16px; }
+  .portal-text { font-size: 12px; letter-spacing: 0.3em; color: var(--harmos); text-shadow: 0 0 15px rgba(0,229,255,0.5); min-height: 16px; }
   .depart .portal-text, .depart .recap-row { animation: fade-late 0.5s ease forwards; }
   @keyframes fade-late { to { opacity: 0; transform: translateY(-8px); } }
 

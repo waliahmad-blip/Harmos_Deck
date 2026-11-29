@@ -549,7 +549,7 @@
     bottom: 28px;
     left: 0;
     width: 1.5px;
-    background: linear-gradient(180deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
+    background: linear-gradient(180deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
     opacity: 0.88;
     pointer-events: none;
   }
@@ -1173,7 +1173,7 @@
 
   .snippet-toggle:hover {
     color: #a5f3fc;
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     background: rgba(0, 229, 255, 0.12);
   }
 
@@ -1302,7 +1302,7 @@
   .foot-copy:focus-visible {
     outline: none;
     box-shadow: 0 0 16px rgba(0, 229, 255, 0.26);
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     transform: translateY(-1px);
   }
 

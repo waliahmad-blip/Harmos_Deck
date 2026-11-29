@@ -883,7 +883,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-ltitle { color: rgba(220,230,245,0.85); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ag-lseller { color: rgba(122,160,210,0.5); }
   .ag-lcat { color: rgba(122,160,210,0.35); font-size: 7.5px; letter-spacing: 0.1em; }
-  .ag-lrating { color: #f59e0b; font-size: 8px; }
+  .ag-lrating { color: var(--aegis); font-size: 8px; }
   .ag-lprice { text-align: right; font-weight: 600; }
   .ag-lunit { font-size: 7px; opacity: 0.6; }
 
@@ -906,7 +906,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-oparties { color: rgba(122,160,210,0.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ag-ototal { text-align: right; color: #fdba74; }
   .ag-ostatus { font-size: 7px; letter-spacing: 0.08em; text-align: right; }
-  .ag-s-placed { color: #f59e0b; }
+  .ag-s-placed { color: var(--aegis); }
   .ag-s-accepted { color: #38bdf8; }
   .ag-s-completed { color: #22c55e; }
   .ag-s-cancelled { color: rgba(122,160,210,0.4); }
@@ -931,9 +931,9 @@ import FeedStale from "../components/FeedStale.svelte";
   .ag-tlat { color: rgba(122,160,210,0.45); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ag-ratehead { display: flex; justify-content: space-between; align-items: center; margin: 10px 0 8px; flex-wrap: wrap; gap: 6px; }
   .ag-dist { display: flex; gap: 8px; flex-wrap: wrap; }
-  .ag-dchip { font-size: 7.5px; color: #f59e0b; padding: 2px 7px; border-radius: 4px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+  .ag-dchip { font-size: 7.5px; color: var(--aegis); padding: 2px 7px; border-radius: 4px; background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
   .ag-rrow { display: grid; grid-template-columns: 34px 1fr auto; gap: 8px; align-items: start; padding: 7px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; }
-  .ag-rscore { color: #f59e0b; font-weight: 700; }
+  .ag-rscore { color: var(--aegis); font-weight: 700; }
   .ag-rbody { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
   .ag-rcomment { color: rgba(220,230,245,0.7); }
   .ag-rresp { color: rgba(122,160,210,0.45); font-size: 7.5px; }

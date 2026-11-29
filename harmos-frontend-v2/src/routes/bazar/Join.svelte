@@ -773,7 +773,7 @@
     display: inline-flex; align-items: center; gap: 10px;
     padding: 11px 18px 11px 13px; border-radius: 999px; cursor: pointer;
     font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; letter-spacing: .16em;
-    color: #0a0704; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+    color: #0a0704; background: linear-gradient(135deg, #fbbf24 0%, var(--aegis) 52%, #d97706 100%);
     border: 1px solid rgba(253, 230, 138, .7);
     box-shadow: 0 10px 30px rgba(217, 119, 6, .34), inset 0 1px 0 rgba(255, 255, 255, .35);
     transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s ease, filter .2s ease;
@@ -941,7 +941,7 @@
   .jn-blocked, .jn-rate { border-color: #fbbf24; border-top: 1px solid rgba(251,191,36,.25); border-right: 1px solid rgba(251,191,36,.25); border-bottom: 1px solid rgba(251,191,36,.25); }
   .jn-blocked .jn-refuse-k, .jn-rate .jn-refuse-k { color: #fcd34d; }
 
-  .jn-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 13px 16px; border-radius: 9px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .18em; font-weight: 600; color: #0a0704; background: linear-gradient(135deg, #fbbf24, #f59e0b 55%, #d97706); border: 1px solid rgba(253,230,138,.6); box-shadow: 0 8px 24px rgba(217,119,6,.3), inset 0 1px 0 rgba(255,255,255,.32); transition: transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease; }
+  .jn-go { display: inline-flex; align-items: center; justify-content: center; gap: 9px; width: 100%; padding: 13px 16px; border-radius: 9px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: .18em; font-weight: 600; color: #0a0704; background: linear-gradient(135deg, #fbbf24, var(--aegis) 55%, #d97706); border: 1px solid rgba(253,230,138,.6); box-shadow: 0 8px 24px rgba(217,119,6,.3), inset 0 1px 0 rgba(255,255,255,.32); transition: transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease, filter .18s ease; }
   .jn-go:hover:not(:disabled) { transform: translateY(-2px); filter: saturate(1.1); box-shadow: 0 14px 34px rgba(217,119,6,.42), inset 0 1px 0 rgba(255,255,255,.4); }
   .jn-go:active:not(:disabled) { transform: translateY(0); }
   .jn-go:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(251,191,36,.35), 0 8px 24px rgba(217,119,6,.3); }

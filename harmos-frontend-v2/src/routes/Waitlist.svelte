@@ -168,7 +168,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
     opacity: 0.88;
   }
 
@@ -259,7 +259,7 @@
   }
 
   .wl-input:focus {
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     box-shadow:
       inset 0 2px 10px rgba(0, 0, 0, 0.56),
       0 0 0 3px rgba(0, 229, 255, 0.14);
@@ -280,7 +280,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     color: #031018;
-    background: linear-gradient(90deg, #a5f3fc, #67e8f9, #00e5ff);
+    background: linear-gradient(90deg, #a5f3fc, #67e8f9, var(--harmos));
     border: none;
     border-radius: 12px;
     padding: 14px 16px;
@@ -338,7 +338,7 @@
 
   .wl-btn.ghost:hover:not(:disabled),
   .wl-btn.ghost:focus-visible:not(:disabled) {
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     background: rgba(0, 229, 255, 0.11);
     box-shadow: 0 0 22px rgba(0, 229, 255, 0.26);
     filter: none;

@@ -517,7 +517,7 @@
 
 <style>
   .vh {
-    --rc: #00e5ff;
+    --rc: var(--harmos);
     --rg: rgba(0, 229, 255, 0.36);
     position: relative;
     min-height: 100vh;
@@ -696,7 +696,7 @@
   .vh-intro { display: flex; flex-direction: column; gap: 7px; }
   .vh-kicker { font-size: 9.5px; letter-spacing: 0.32em; color: #67e8f9; }
   .vh-title { font-size: clamp(28px, 4vw, 48px); margin: 0; letter-spacing: 0.03em; line-height: 1.05; }
-  .vh-title-grad { background: linear-gradient(92deg, #67e8f9, #00e5ff, #a855f7); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .vh-title-grad { background: linear-gradient(92deg, #67e8f9, var(--harmos), var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .vh-sub { font-size: 13px; line-height: 1.6; color: #9aa7b8; margin: 0; max-width: 54ch; }
 
   .vh-card {
@@ -752,7 +752,7 @@
   .vh-input::placeholder, .vh-textarea::placeholder { color: rgba(122, 160, 210, 0.34); }
 
   .drop-shell { border-radius: 12px; transition: box-shadow 0.2s ease; }
-  .drop-shell.dragging { box-shadow: 0 0 0 2px #00e5ff, 0 0 24px rgba(0, 229, 255, 0.28); }
+  .drop-shell.dragging { box-shadow: 0 0 0 2px var(--harmos), 0 0 24px rgba(0, 229, 255, 0.28); }
 
   .clear-btn {
     position: absolute;
@@ -824,7 +824,7 @@
     font-weight: 700;
     letter-spacing: 0.2em;
     color: #031018;
-    background: linear-gradient(90deg, #67e8f9, #00e5ff);
+    background: linear-gradient(90deg, #67e8f9, var(--harmos));
     border: none;
     border-radius: 11px;
     padding: 14px 22px;

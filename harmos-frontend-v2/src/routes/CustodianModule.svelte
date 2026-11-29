@@ -991,14 +991,14 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-bal { text-align: right; font-weight: 600; }
   .cu-held { text-align: right; color: rgba(245,158,11,0.7); font-size: 8px; }
   .cu-status { font-size: 7px; letter-spacing: 0.1em; text-align: right; }
-  .cu-queued { color: #f59e0b; }
+  .cu-queued { color: var(--aegis); }
   .cu-executed { color: #22c55e; }
   .cu-active { color: #22c55e; }
   .cu-frozen { color: #ef4444; }
   .cu-closed, .cu-cancelled { color: rgba(122,160,210,0.4); }
   .cu-released, .cu-settled { color: #38bdf8; }
-  .cu-scheduled { color: #f59e0b; }
-  .cu-pendingcosign { color: #f59e0b; }
+  .cu-scheduled { color: var(--aegis); }
+  .cu-pendingcosign { color: var(--aegis); }
   .cu-failed { color: #ef4444; }
 
   .cu-form { display: flex; flex-direction: column; gap: 8px; }
@@ -1048,12 +1048,12 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-lrow > * { min-width: 0; }
   .cu-lkind { letter-spacing: 0.08em; font-size: 7.5px; }
   .cu-k-fund { color: #22c55e; }
-  .cu-k-hold { color: #f59e0b; }
+  .cu-k-hold { color: var(--aegis); }
   .cu-k-release { color: #38bdf8; }
   .cu-k-settlein { color: #10b981; }
   .cu-k-settleout { color: #fb7185; }
   .cu-k-fee { color: rgba(122,160,210,0.5); }
-  .cu-k-payout { color: #a855f7; }
+  .cu-k-payout { color: var(--noorix); }
   .cu-lamt { text-align: right; color: rgba(220,230,245,0.75); }
   .cu-lnote { color: rgba(122,160,210,0.45); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -1133,8 +1133,8 @@ import FeedStale from "../components/FeedStale.svelte";
     width: 5px;
     height: 5px;
     border-radius: 50%;
-    background: #f59e0b;
-    box-shadow: 0 0 6px #f59e0b;
+    background: var(--aegis);
+    box-shadow: 0 0 6px var(--aegis);
   }
 
   .cu-avail-free {
@@ -1206,7 +1206,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-avail-held { color: #fbbf24; border-color: rgba(245, 158, 11, 0.36); }
   .cu-avail-held::before {
     content: ""; width: 5px; height: 5px; border-radius: 50%;
-    background: #f59e0b; box-shadow: 0 0 6px #f59e0b;
+    background: var(--aegis); box-shadow: 0 0 6px var(--aegis);
   }
   .cu-avail-free {
     color: #4ade80; font-weight: 700;
@@ -1274,7 +1274,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .cu-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
   .cu-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: #7aa0d2; }
   .cu-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
-  .cu-sr-retry:focus-visible, .cu-sr-dismiss:focus-visible { outline: 2px solid #00e5ff; outline-offset: 2px; }
+  .cu-sr-retry:focus-visible, .cu-sr-dismiss:focus-visible { outline: 2px solid var(--harmos); outline-offset: 2px; }
   @media (max-width: 620px) { .cu-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }
   @media (prefers-reduced-motion: reduce) {
     .cu-sealretry { animation-duration: .001ms; }

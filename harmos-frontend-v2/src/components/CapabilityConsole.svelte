@@ -399,7 +399,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   .cc-pre:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(251,191,36,.35); }
   .cc-pre.on { color: #1a1204; background: linear-gradient(135deg, #fcd34d, #fbbf24); border-color: rgba(252,211,77,.85); font-weight: 700; }
 
-  .cc-go { padding: 11px 12px; border-radius: 8px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: .16em; font-weight: 700; color: #1a1204; background: linear-gradient(135deg, #fcd34d, #f59e0b); border: 1px solid rgba(252,211,77,.7); box-shadow: 0 5px 16px rgba(180,120,10,.28); transition: transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .16s ease, filter .16s ease; }
+  .cc-go { padding: 11px 12px; border-radius: 8px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 8.5px; letter-spacing: .16em; font-weight: 700; color: #1a1204; background: linear-gradient(135deg, #fcd34d, var(--aegis)); border: 1px solid rgba(252,211,77,.7); box-shadow: 0 5px 16px rgba(180,120,10,.28); transition: transform .16s cubic-bezier(.2,.7,.2,1), box-shadow .16s ease, filter .16s ease; }
   .cc-go:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 9px 24px rgba(180,120,10,.4); filter: brightness(1.06); }
   .cc-go:active:not(:disabled) { transform: translateY(0); }
   .cc-go:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(251,191,36,.36), 0 5px 16px rgba(180,120,10,.28); }

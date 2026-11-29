@@ -248,7 +248,7 @@
   .mseq-row.live .mseq-chip { color: rgb(var(--pal-33ff66)); box-shadow: 0 0 8px rgb(var(--pal-33ff66) / 0.35); }
   .mseq-row.live .mseq-val { color: rgb(var(--pal-eaf4ff)); }
   .mseq-row.wait .mseq-chip { color: rgb(var(--pal-78aaff)); animation: mseq-blink 1.1s ease-in-out infinite; }
-  .mseq-row.down .mseq-chip { color: #f59e0b; }
+  .mseq-row.down .mseq-chip { color: var(--aegis); }
   .mseq-row.none { opacity: 0.55; }
   .mseq-row { grid-template-columns: 22px 1fr 64px; grid-template-areas: "g n c" "g v s"; }
   .mseq-ago { grid-area: s; font-size: 8px; color: rgb(var(--pal-6f8fb8)); text-align: right; }
@@ -269,7 +269,7 @@
   .pulse-cell.live .pc-id { color: var(--m-color); text-shadow: 0 0 8px var(--m-color); }
   .pulse-cell.wait { border-color: rgb(var(--pal-78aaff) / 0.4); animation: mseq-blink 1.2s ease-in-out infinite; }
   .pulse-cell.down { border-style: solid; border-color: rgb(245 158 11 / 0.55); }
-  .pulse-cell.down .pc-id { color: #f59e0b; }
+  .pulse-cell.down .pc-id { color: var(--aegis); }
   .pulse-cell.sweep { transform: scale(1.07); background: color-mix(in srgb, var(--m-color) 14%, rgb(var(--pal-000000) / 0.25)); }
   .pulse-cell.sweep .pc-ring { border-color: var(--m-color); animation: pc-ping 0.94s var(--ease-out) 1 forwards; }
   .pulse-foot { margin-top: 6px; font-size: 7.5px; letter-spacing: 0.12em; color: rgb(var(--pal-6f8fb8)); text-align: center; }

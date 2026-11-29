@@ -562,7 +562,7 @@
 
 <style>
   .landing {
-    --ac: #f59e0b;
+    --ac: var(--aegis);
     --ag: rgba(245, 158, 11, 0.34);
     position: relative;
     min-height: 100vh;
@@ -605,13 +605,13 @@
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .brand-mark { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(0,229,255,0.45)); }
   .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; display: block; color: #f2f6fb; }
-  .spectral { background: linear-gradient(90deg, #00e5ff, #a855f7, #f59e0b); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .spectral { background: linear-gradient(90deg, var(--harmos), var(--noorix), var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .edition { font-size: 7.5px; letter-spacing: 0.24em; color: rgba(122,160,210,0.48); display: block; margin-top: 2px; }
   .l-top-right { display: flex; align-items: center; gap: 10px; }
   .conn-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 7.5px; letter-spacing: 0.1em; padding: 5px 10px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(8,12,18,0.68); color: rgba(168,200,240,0.75); }
   .conn-chip[data-tone="intel"] { border-color: rgba(0,229,255,0.34); color: #67e8f9; }
   .conn-chip[data-tone="amber"] { border-color: rgba(245,158,11,0.34); color: #fbbf24; }
-  .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: #f59e0b; }
+  .conn-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--aegis); }
   .conn-dot.live { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation: blink 1.6s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: 0.4; } }
   .utc { font-size: 8.5px; letter-spacing: 0.14em; color: rgba(148,182,226,0.6); padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.1); background: rgba(8,12,18,0.45); }
@@ -704,10 +704,10 @@
     box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.1, 1), border-color 0.3s ease, box-shadow 0.3s ease;
   }
-  .n-bazar  { left: 21.3%; top: 21.3%; --nc: #f59e0b; --ng: rgba(245,158,11,0.4); }
-  .n-ask    { left: 78.7%; top: 21.3%; --nc: #00e5ff; --ng: rgba(0,229,255,0.4); }
+  .n-bazar  { left: 21.3%; top: 21.3%; --nc: var(--aegis); --ng: rgba(245,158,11,0.4); }
+  .n-ask    { left: 78.7%; top: 21.3%; --nc: var(--harmos); --ng: rgba(0,229,255,0.4); }
   .n-verify { left: 78.7%; top: 78.7%; --nc: #67e8f9; --ng: rgba(103,232,249,0.4); }
-  .n-forge  { left: 21.3%; top: 78.7%; --nc: #a855f7; --ng: rgba(168,85,247,0.4); }
+  .n-forge  { left: 21.3%; top: 78.7%; --nc: var(--noorix); --ng: rgba(168,85,247,0.4); }
 
   .orbit-node:hover, .orbit-node:focus-visible, .orbit-node.is-active {
     outline: none;
@@ -783,7 +783,7 @@
   .hero-block { display: flex; flex-direction: column; gap: 8px; }
   .kicker { font-size: 9.5px; letter-spacing: 0.32em; color: #67e8f9; }
   .title { font-size: clamp(26px, 3.6vw, 46px); margin: 0; letter-spacing: 0.03em; line-height: 1.06; }
-  .title-accent { background: linear-gradient(92deg, #00e5ff, #a855f7, #f59e0b, #00e5ff); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
+  .title-accent { background: linear-gradient(92deg, var(--harmos), var(--noorix), var(--aegis), var(--harmos)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
   @keyframes sheen { to { background-position: 220% 0; } }
   .sub { font-size: 12.5px; line-height: 1.6; color: #9aa7b8; margin: 0; max-width: 54ch; }
 
@@ -912,7 +912,7 @@
   /* ── SVG Artifact Keyframes ──────────────────────────────── */
   .bz-coin { transform-origin: 60px 86px; animation: bz-spin 12s linear infinite; }
   .bz-orbit { transform-origin: 60px 78px; animation: bz-spin 8s linear infinite reverse; }
-  .bz-lantern { animation: bz-flicker 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px #f59e0b); }
+  .bz-lantern { animation: bz-flicker 2.4s ease-in-out infinite; filter: drop-shadow(0 0 8px var(--aegis)); }
   .bz-arch { stroke-dasharray: 320; stroke-dashoffset: 320; animation: bz-draw 1.6s ease forwards .1s; }
   @keyframes bz-spin { to { transform: rotate(360deg); } }
   @keyframes bz-flicker { 0%,100% { opacity: 0.9; } 45% { opacity: 0.5; } 70% { opacity: 1; } }
@@ -924,7 +924,7 @@
   .ak-iris.i3 { animation: ak-pulse 2.6s ease-in-out infinite .6s; }
   .ak-sweep { transform-origin: 60px 60px; animation: ak-spin 4s linear infinite; }
   .ak-rays { animation: ak-rays 3s ease-in-out infinite; }
-  .ak-star { transform-origin: 60px 60px; animation: ak-star 2.6s ease-in-out infinite; filter: drop-shadow(0 0 6px #00e5ff); }
+  .ak-star { transform-origin: 60px 60px; animation: ak-star 2.6s ease-in-out infinite; filter: drop-shadow(0 0 6px var(--harmos)); }
   @keyframes ak-pulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.12); opacity: 1; } }
   @keyframes ak-spin { to { transform: rotate(360deg); } }
   @keyframes ak-rays { 0%,100% { opacity: 0.3; } 50% { opacity: 0.9; } }
@@ -938,7 +938,7 @@
   @keyframes vf-scan { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.85; } 85% { opacity: 0.85; } 100% { transform: translateY(124px); opacity: 0; } }
   @keyframes vf-ignite { 0%,20% { opacity: 0.2; } 35%,80% { opacity: 1; } 100% { opacity: 0.2; } }
 
-  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 5px #a855f7); }
+  .fg-node { animation: fg-pulse 2.2s ease-in-out infinite; filter: drop-shadow(0 0 5px var(--noorix)); }
   .fg-node.n1 { animation-delay: .2s; } .fg-node.n2 { animation-delay: .4s; } .fg-node.n3 { animation-delay: .6s; }
   .fg-node.n4 { animation-delay: .8s; } .fg-node.n5 { animation-delay: 1s; } .fg-node.n6 { animation-delay: 1.2s; }
   .fg-glow { animation: fg-glow 2s ease-in-out infinite; }

@@ -565,7 +565,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #00e5ff, #a855f7, #f59e0b, transparent);
+    background: linear-gradient(90deg, transparent, var(--harmos), var(--noorix), var(--aegis), transparent);
     opacity: 0.85;
   }
 
@@ -647,7 +647,7 @@
       linear-gradient(180deg, rgba(0, 229, 255, 0.03), transparent 45%),
       rgba(3, 6, 11, 0.74);
     border: 1px solid rgba(122, 160, 210, 0.14);
-    border-left: 2.5px solid #00e5ff;
+    border-left: 2.5px solid var(--harmos);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   }
 
@@ -1073,7 +1073,7 @@
   .appeal-act:hover:not(:disabled),
   .appeal-act:focus-visible:not(:disabled) {
     color: #fde68a;
-    border-color: #f59e0b;
+    border-color: var(--aegis);
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.2);
   }
 
@@ -1167,7 +1167,7 @@
   .seal-link:focus-visible:not(:disabled) {
     outline: none;
     box-shadow: 0 0 16px rgba(0, 229, 255, 0.24);
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     transform: translateY(-1px);
   }
 
@@ -1332,7 +1332,7 @@
   }
 
   .vis-opt.on {
-    border-color: #00e5ff;
+    border-color: var(--harmos);
     background: rgba(0, 229, 255, 0.1);
   }
 
@@ -1365,9 +1365,9 @@
   }
 
   .vis-opt.on .vis-opt-label::before {
-    border-color: #00e5ff;
-    background: #00e5ff;
-    box-shadow: 0 0 8px #00e5ff;
+    border-color: var(--harmos);
+    background: var(--harmos);
+    box-shadow: 0 0 8px var(--harmos);
   }
 
   .vis-opt-note {
@@ -1404,7 +1404,7 @@
     font-weight: 700;
     letter-spacing: 0.16em;
     color: #031018;
-    background: linear-gradient(90deg, #67e8f9, #00e5ff);
+    background: linear-gradient(90deg, #67e8f9, var(--harmos));
     border: none;
     border-radius: 10px;
     padding: 11px 15px;
@@ -1473,7 +1473,7 @@
 
   .appeal-submit {
     color: #031018;
-    background: linear-gradient(90deg, #fcd34d, #f59e0b);
+    background: linear-gradient(90deg, #fcd34d, var(--aegis));
   }
 
   .appeal-submit:hover:not(:disabled),

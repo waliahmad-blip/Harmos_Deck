@@ -34,14 +34,14 @@
     display: flex; align-items: center; gap: 11px; margin: 8px 0 12px;
     padding: 10px 13px; border-radius: 9px;
     background: linear-gradient(180deg, rgba(30,22,6,0.72), rgba(18,14,6,0.55));
-    border: 1px solid rgba(245,158,11,0.3); border-left: 2px solid #f59e0b;
+    border: 1px solid rgba(245,158,11,0.3); border-left: 2px solid var(--aegis);
     box-shadow: inset 0 0 18px rgba(245,158,11,0.06);
     animation: sig-in 320ms cubic-bezier(0.22,1,0.36,1) both;
   }
   @keyframes sig-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
   .sig-lock {
     display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0;
-    border-radius: 7px; color: #f59e0b;
+    border-radius: 7px; color: var(--aegis);
     background: radial-gradient(circle at 50% 40%, rgba(245,158,11,0.18), transparent 70%);
     border: 1px solid rgba(245,158,11,0.28);
     animation: sig-breathe 2.8s ease-in-out infinite;
@@ -53,7 +53,7 @@
   .sig-n { font-size: 7.4px; letter-spacing: 0.1em; color: rgba(122,160,210,0.55); font-style: italic; }
   .sig-btn {
     flex-shrink: 0; font-size: 8.6px; letter-spacing: 0.18em; cursor: pointer;
-    padding: 6px 12px; border-radius: 6px; color: #0b0f16; background: #f59e0b;
+    padding: 6px 12px; border-radius: 6px; color: #0b0f16; background: var(--aegis);
     border: 1px solid #fbbf24; transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
   }
   .sig-btn:hover { background: #fbbf24; transform: translateY(-1px); box-shadow: 0 4px 14px rgba(245,158,11,0.28); }

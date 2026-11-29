@@ -76,7 +76,7 @@
   }
   .ov-dot {
     width: 7px; height: 7px; border-radius: 50%;
-    background: #f59e0b;
+    background: var(--aegis);
     box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
     animation: ov-pulse 1.6s ease-in-out infinite;
   }
@@ -89,7 +89,7 @@
     font-size: 10px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: #e6edf4;
+    color: var(--ink);
     background: rgba(0, 229, 255, 0.08);
     border: 1px solid rgba(0, 229, 255, 0.35);
     border-radius: 6px;

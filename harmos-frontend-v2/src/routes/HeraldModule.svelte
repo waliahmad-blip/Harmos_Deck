@@ -786,7 +786,7 @@
   .hd-brow { display: grid; grid-template-columns: 60px 70px 1fr auto auto; gap: 8px; align-items: center; padding: 8px 12px; border-radius: 7px; background: rgba(4,8,12,0.5); border: 1px solid rgba(122,160,210,0.07); font-size: 8.5px; }
   .hd-sev { font-size: 7px; letter-spacing: 0.1em; }
   .hd-s-info { color: #38bdf8; }
-  .hd-s-warn { color: #f59e0b; }
+  .hd-s-warn { color: var(--aegis); }
   .hd-s-critical { color: #ef4444; }
   .hd-bchan { color: rgba(122,160,210,0.5); font-size: 7.5px; }
   .hd-btitle { color: rgba(220,230,245,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -802,14 +802,14 @@
   .hd-did { color: rgba(220,230,245,0.6); }
   .hd-d-delivered { color: #22c55e; }
   .hd-d-failed { color: #ef4444; }
-  .hd-d-pending { color: #f59e0b; }
+  .hd-d-pending { color: var(--aegis); }
   .hd-dlat { text-align: right; color: rgba(122,160,210,0.45); }
   .hd-datt { text-align: right; color: rgba(122,160,210,0.3); }
 
   .hd-digest { display: flex; flex-direction: column; gap: 5px; }
   .hd-grow { display: grid; grid-template-columns: 70px 30px 1fr; gap: 8px; padding: 7px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; align-items: center; }
   .hd-gchan { color: #38bdf8; letter-spacing: 0.1em; font-size: 7.5px; }
-  .hd-gcount { color: #f59e0b; text-align: right; }
+  .hd-gcount { color: var(--aegis); text-align: right; }
   .hd-glatest { color: rgba(122,160,210,0.5); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* ── Phase 3.1 extended panels ── */
@@ -821,7 +821,7 @@
   .hd-pre { margin: 0; font-size: 7.5px; line-height: 1.5; color: rgba(168,220,252,0.7); white-space: pre-wrap; word-break: break-all; max-height: 140px; overflow-y: auto; }
   .hd-trow { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; }
   .hd-tname { color: rgba(220,230,245,0.75); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hd-tvars { color: #f59e0b; font-size: 7.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hd-tvars { color: var(--aegis); font-size: 7.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hd-tuses { color: rgba(122,160,210,0.4); text-align: right; }
   .hd-prev { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: rgba(4,8,12,0.6); border: 1px dashed rgba(56,189,248,0.25); }
   .hd-pvt { font-size: 9px; color: #7dd3fc; letter-spacing: 0.04em; }

@@ -372,7 +372,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #a855f7, #c084fc, #00e5ff, transparent);
+    background: linear-gradient(90deg, transparent, var(--noorix), #c084fc, var(--harmos), transparent);
     opacity: 0.85;
   }
 
@@ -495,7 +495,7 @@
     left: 24px;
     right: 24px;
     height: 1.5px;
-    background: linear-gradient(90deg, transparent, #a855f7, #c084fc, #67e8f9, transparent);
+    background: linear-gradient(90deg, transparent, var(--noorix), #c084fc, #67e8f9, transparent);
     opacity: 0.85;
   }
 
@@ -811,7 +811,7 @@
 
   .forge-btn.primary {
     color: #090310;
-    background: linear-gradient(90deg, #e9d5ff, #c084fc, #a855f7);
+    background: linear-gradient(90deg, #e9d5ff, #c084fc, var(--noorix));
     border: none;
     box-shadow: 0 8px 26px rgba(168, 85, 247, 0.38);
   }
@@ -1068,7 +1068,7 @@
 
   .lattice-level[data-root="true"] .lattice-node {
     color: #090310;
-    background: linear-gradient(90deg, #f3e8ff, #c084fc, #a855f7);
+    background: linear-gradient(90deg, #f3e8ff, #c084fc, var(--noorix));
     border: none;
     font-weight: 700;
     padding: 6px 13px;
