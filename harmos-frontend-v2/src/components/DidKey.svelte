@@ -38,6 +38,8 @@
   <div class="did-key none mono">NO VERIFIED IDENTITY KEY REGISTERED</div>
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if copied}Identifier copied.{/if}</p>
 <style>
   .did-key { display: grid; gap: 6px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; background: var(--bg-card); }
   .dk-label { font-size: 8px; letter-spacing: 0.16em; color: var(--proof); }
@@ -59,4 +61,6 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

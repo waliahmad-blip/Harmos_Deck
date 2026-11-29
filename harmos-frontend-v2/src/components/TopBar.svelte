@@ -149,6 +149,8 @@ import ThemeToggle from "./ThemeToggle.svelte";
 </header>
 
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if offline}Connection lost.{/if}</p>
 <style>
   .topbar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 50;
@@ -211,4 +213,6 @@ import ThemeToggle from "./ThemeToggle.svelte";
 
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

@@ -152,6 +152,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
 </section>
 
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if refusal}{refusal.label}: {refusal.message}{/if}Telemetry source: {level}.</p>
 <style>
   .rail-tel { padding: 12px 14px; display: flex; flex-direction: column; }
   .rail-tel .stats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
@@ -170,4 +172,6 @@ import ActionRefusal from "./ActionRefusal.svelte";
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
 
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

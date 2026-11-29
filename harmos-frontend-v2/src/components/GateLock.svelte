@@ -326,6 +326,8 @@
 </div>
 
 
+
+<p class="a11y-status" role="status" aria-live="polite">{statusMsg}</p>
 <style>
   :global(body) { margin: 0; padding: 0; overflow: hidden; }
   .gate-root { position: fixed; inset: 0; background: var(--bg-void); display: flex; flex-direction: column; z-index: 200; }
@@ -481,4 +483,6 @@
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
 
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

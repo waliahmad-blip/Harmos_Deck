@@ -526,6 +526,8 @@
   </div>
 </main>
 
+
+<p class="a11y-status" role="status" aria-live="polite">Reading {active}.</p>
 <style>
   .codex { min-height: 100vh; padding: 24px; position: relative; z-index: 10; }
   .codex-wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
@@ -716,6 +718,8 @@
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 
   a:hover { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 
 <!-- ═════════════════════════════════════════════════════════════════════

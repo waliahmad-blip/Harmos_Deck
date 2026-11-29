@@ -74,6 +74,8 @@
   {/if}
 </section>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if feed}Vitals source: {feed.source}.{#if feed.reason} {feed.reason}{/if}{/if}</p>
 <style>
   .sv { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
     background: color-mix(in oklch, var(--ink) 3%, transparent); }
@@ -124,4 +126,6 @@
   @media (prefers-reduced-motion: reduce) {
     .sv-unit, .sv-rung, .sv-bar > i, .sv-unit[data-tier="bad"] .sv-dot { animation: none; }
   }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

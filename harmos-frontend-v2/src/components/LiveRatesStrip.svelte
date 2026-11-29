@@ -68,6 +68,8 @@
   {/if}
 </section>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if feed}Rates source: {feed.source}.{#if feed.reason} {feed.reason}{/if}{/if}</p>
 <style>
   .lr { border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px;
     background: color-mix(in oklch, var(--ink) 3%, transparent); }
@@ -100,4 +102,6 @@
   @keyframes lr-beat { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
   @media (max-width: 620px) { .lr-grid { grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); } .lr-rate { font-size: 12px; } }
   @media (prefers-reduced-motion: reduce) { .lr-tile, .lr-pulse { animation: none; } .lr-tile:hover { transform: none; } }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

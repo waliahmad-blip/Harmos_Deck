@@ -251,6 +251,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
 {#if expanded === "economy"}<MachineEconomyPopup onclose={closePopup} />{/if}
 {#if expanded === "channels"}<ChannelsPopup onclose={closePopup} />{/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if refusal}{refusal.label}: {refusal.message}{/if}</p>
 <style>
   .deck {
     display: grid;
@@ -345,6 +347,8 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
 <!-- ═════════════════════════════════════════════════════════════════════
      SystemDeck — SECTION MAP & INTEGRATION NOTES

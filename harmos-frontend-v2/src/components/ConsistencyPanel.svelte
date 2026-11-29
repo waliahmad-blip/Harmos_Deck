@@ -236,6 +236,8 @@
   {/if}
 </section>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if detail}{detail}{/if}</p>
 <style>
   .cpanel { margin: 18px 20px; padding: 16px 18px; background: rgba(2, 3, 4, 0.85); border: 1px solid rgba(171, 93, 247, 0.34); border-radius: 2px; color: #e9e5f3; font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
   .cpanel header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 12px; }
@@ -265,4 +267,6 @@
   button:active:not(:disabled) { filter: brightness(.96); }
 
   input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

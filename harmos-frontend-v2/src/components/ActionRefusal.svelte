@@ -123,6 +123,8 @@
   </div>
 </div>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if copied}Root copied.{/if}{#if total}{total} actions refused.{/if}</p>
 <style>
   .ar {
     --ar-a: var(--pal-ef4444);
@@ -226,4 +228,6 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

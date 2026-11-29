@@ -232,6 +232,8 @@
   {/if}
 </div>
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if p}Proof source: {p.source}.{#if p.reason} {p.reason}{/if}{/if}</p>
 <style>
   .pp { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; color: var(--ink); padding-right: 2px; }
   .pp-head { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
@@ -348,4 +350,6 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

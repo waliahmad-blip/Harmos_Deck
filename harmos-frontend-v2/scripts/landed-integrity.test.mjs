@@ -454,3 +454,14 @@ test("CREDENTIAL_USED is rendered, sourced honestly, and never browser-stamped",
   assert.ok(/counter advanced/.test(read(join(SRC, "lib", "sealEvents.ts"))),
     "CREDENTIAL_USED must be explained as a counter advance");
 });
+
+test("data-source levels are announced, never left visual-only", () => {
+  for (const [f, v] of [["components/RailTelemetry.svelte", "level"],
+                        ["components/EconomyFlow.svelte", "level"],
+                        ["components/DeckWidgets.svelte", "radarLevel"]]) {
+    const s = read(join(SRC, f));
+    const m = s.match(/<p class="a11y-status"[^>]*>([\s\S]*?)<\/p>/);
+    assert.ok(m, `${f} must announce its state`);
+    assert.ok(m[1].includes(`{${v}}`), `${f} must announce ${v}, not just colour it`);
+  }
+});

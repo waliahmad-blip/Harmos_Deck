@@ -145,6 +145,8 @@
   </div>
 {/if}
 
+
+<p class="a11y-status" role="status" aria-live="polite">{#if open}Tutorial step {step + 1}.{/if}</p>
 <style>
   .mt-help { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 30px; height: 30px;
     border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; cursor: pointer;
@@ -266,4 +268,6 @@
     scrollbar-width: thin;
     scrollbar-color: color-mix(in oklch, var(--ink) 24%, transparent) transparent;
   }
+
+  .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
