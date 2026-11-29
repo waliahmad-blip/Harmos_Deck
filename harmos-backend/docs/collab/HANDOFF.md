@@ -1367,3 +1367,24 @@ custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
 - Frontend bootscreen wiring (frontend AI)
 - Frontend identity login ceremony (frontend AI)
 - Frontend /v2 removal verification (frontend AI)
+
+## 68. LIBOQS VERSION CONFLICT — Rust 0.13.0 vs Python 0.16.0
+
+**Problem:** Two liboqs versions needed, cannot coexist in one process.
+
+| Consumer | liboqs version | Path | Why |
+|---|---|---|---|
+| Rust oqs crate 0.11.0 | 0.13.0 | `/usr/local/lib` | `oqs-sys 0.11.0+liboqs-0.13.0` pins 0.13.0 |
+| Python oqs 0.16.0.2 | 0.16.0 | `/opt/liboqs-0.16/lib` | Needs `OQS_SIG_supports_ctx_str` (added 0.14+) |
+
+**Symptom:** ACVP tests fail with `AttributeError: undefined symbol: OQS_SIG_supports_ctx_str` when Python oqs finds system 0.13.0 first.
+
+**Fix (current):** `LD_LIBRARY_PATH=/opt/liboqs-0.16/lib` for Python processes (backend, ACVP tests). Rust PQCSigner tested in isolation with `LD_LIBRARY_PATH=/usr/local/lib`.
+
+**Systemd override:** `~/.config/systemd/user/harmos-gateway.service.d/oqs.conf` sets `LD_LIBRARY_PATH=/opt/liboqs-0.16/lib`.
+
+**Production architecture (next):** Rust PQCSigner becomes a separate microservice. Python backend calls it via HTTP. Each process has its own liboqs version. No conflict.
+
+**Until then:** Backend uses Python PQCSigner (0.16.0). Rust PQCSigner works in isolation (tested, committed at 4e33d4e) but not loaded in the same process as Python oqs.
+
+**Rust PQCSigner status:** Real ML-DSA-87 signing works. `sig_len=9254`, `verify=True`, context-binding verified. Committed at 4e33d4e. Ready for microservice extraction.
