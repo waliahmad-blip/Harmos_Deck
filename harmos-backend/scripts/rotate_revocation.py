@@ -18,6 +18,14 @@ def main() -> int:
     bundle = json.loads(BUNDLE_PATH.read_text())
     seed = os.environ.get("HARMOS_GENESIS_SEED")
     if not seed:
+        # Load from pqc.env
+        env_path = Path.home() / ".config/harmos/pqc.env"
+        if env_path.exists():
+            for line in env_path.read_text().splitlines():
+                if line.startswith("HARMOS_PQC_PRIVATE_KEY="):
+                    seed = line.split("=", 1)[1].strip().strip("'\"")
+                    break
+    if not seed:
         print("FATAL: HARMOS_GENESIS_SEED not set")
         return 1
     genesis = PQCSigner(seed)
