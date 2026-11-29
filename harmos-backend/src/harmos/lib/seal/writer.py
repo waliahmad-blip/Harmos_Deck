@@ -32,6 +32,7 @@ from harmos.lib.seal.exceptions import (
 from harmos.lib.seal.guard import TARGETS_KEY
 from harmos.lib.seal.mixin import SealedEntityMixin
 from harmos.lib.seal.models import SealEventModel, SealStreamModel
+from harmos.lib import seal_microservice_client as _ms
 
 __all__ = ["ActorContext", "CausalRef", "SealWriter"]
 

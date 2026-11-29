@@ -77,3 +77,10 @@ def health() -> Optional[dict]:
         return None
     except Exception:
         return None
+
+def enabled() -> bool:
+    """Feature flag: HARMOS_SEAL_USE_MICROSERVICE=1 enables microservice.
+
+    Default: off (Python PQCSigner). Set to 1 to use Rust microservice.
+    """
+    return os.environ.get("HARMOS_SEAL_USE_MICROSERVICE", "0") == "1"

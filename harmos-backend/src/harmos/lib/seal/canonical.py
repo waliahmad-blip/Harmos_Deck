@@ -29,6 +29,7 @@ from harmos.lib.merkle import canonical_json_bytes
 
 from harmos.lib.seal.exceptions import CanonicalizationError, SealPayloadError
 from harmos.lib.rust_bridge import canonical_hash as _rust_canonical_hash
+from harmos.lib import seal_microservice_client as _ms
 
 __all__ = [
     "MINOR_SCALE", "NONE_MARKER",
