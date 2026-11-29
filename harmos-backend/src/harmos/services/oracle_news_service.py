@@ -28,6 +28,15 @@ def _arm(db, obj) -> None:
 
 
 async def _seal_oracle(session, obj, event_type: str, **extra) -> None:
+    """Seal an oracle transition. Caller owns the transaction.
+
+    Arms the object for the guard (mutation check) AND clears creation
+    tracking (commit check). Without the creation clear, db.commit()
+    fires UnsealedMutationError even though the leaf exists.
+    """
+    from harmos.lib.seal import SealWriter
+    from harmos.lib.seal.guard import TARGETS_KEY
+    from harmos.lib.seal.mixin import SealedEntityMixin
     session.info.setdefault(TARGETS_KEY, set()).add(obj.seal_key())
     for instance in list(session.dirty):
         if isinstance(instance, SealedEntityMixin):
@@ -37,6 +46,11 @@ async def _seal_oracle(session, obj, event_type: str, **extra) -> None:
         payload[k] = v if isinstance(v, str) else str(v)
     await SealWriter(session).append(
         obj, event_type=event_type, actor=_SEAL_ACTOR, payload=payload)
+    # Clear creation tracking — the leaf exists, so the creation is sealed
+    if hasattr(session, "_new"):
+        for instance in list(session._new):
+            if isinstance(instance, SealedEntityMixin):
+                session.info.setdefault(TARGETS_KEY, set()).add(instance.seal_key())
 
 
 def _content_hash(headline: str, summary: str, url: str) -> str:
