@@ -929,13 +929,37 @@ async def get_oracle_telemetry():
     scanner = oracle_pipeline.scanner
     epistemic_eng = oracle_pipeline.epistemic
 
+    def _safe(obj, attr, default=0):
+        if obj is None:
+            return default
+        try:
+            v = getattr(obj, attr)
+            return v if v is not None else default
+        except Exception:
+            return default
+
+    def _safe_len(obj, attr):
+        if obj is None:
+            return 0
+        try:
+            return len(getattr(obj, attr))
+        except Exception:
+            return 0
+
+    tier_dist = {}
+    if router_inst is not None:
+        try:
+            tier_dist = {f"tier_{k}": v for k, v in router_inst.tier_distribution.items()}
+        except Exception:
+            tier_dist = {}
+
     return OracleTelemetryResponseDTO(
-        queries_total=router_inst.total_evaluations,
-        tier_distribution={f"tier_{k}": v for k, v in router_inst.tier_distribution.items()},
-        knowledge_graph_nodes=len(kg.nodes),
-        rag_documents_indexed=len(rag.documents),
-        epistemic_calibrations=epistemic_eng.total_calibrations_performed,
-        injections_blocked=scanner.quarantined_scans,
+        queries_total=_safe(router_inst, "total_evaluations"),
+        tier_distribution=tier_dist,
+        knowledge_graph_nodes=_safe_len(kg, "nodes"),
+        rag_documents_indexed=_safe_len(rag, "documents"),
+        epistemic_calibrations=_safe(epistemic_eng, "total_calibrations_performed"),
+        injections_blocked=_safe(scanner, "quarantined_scans"),
     )
 
 
@@ -949,11 +973,33 @@ async def get_oracle_prometheus_metrics():
     kg = oracle_pipeline.kg
     rag = oracle_pipeline.rag
     scanner = oracle_pipeline.scanner
-    t_tot = router_inst.total_evaluations
-    t4 = router_inst.tier_distribution.get(4, 0)
-    injections = scanner.quarantined_scans
-    kg_nodes = len(kg.nodes)
-    rag_docs = len(rag.documents)
+    def _safe(obj, attr, default=0):
+        if obj is None:
+            return default
+        try:
+            v = getattr(obj, attr)
+            return v if v is not None else default
+        except Exception:
+            return default
+
+    def _safe_len(obj, attr):
+        if obj is None:
+            return 0
+        try:
+            return len(getattr(obj, attr))
+        except Exception:
+            return 0
+
+    t_tot = _safe(router_inst, "total_evaluations")
+    t4 = 0
+    if router_inst is not None:
+        try:
+            t4 = router_inst.tier_distribution.get(4, 0)
+        except Exception:
+            t4 = 0
+    injections = _safe(scanner, "quarantined_scans")
+    kg_nodes = _safe_len(kg, "nodes")
+    rag_docs = _safe_len(rag, "documents")
 
     lines = [
         "# HELP harmos_oracle_queries_total Total risk queries routed through Oracle engine",
@@ -1148,6 +1194,19 @@ async def get_oracle_subsystems():
     scanner = oracle_pipeline.scanner
     epistemic_eng = oracle_pipeline.epistemic
 
+    # Probe embedder + reranker (same source as /health)
+    def _probe_http(url: str, name: str) -> str:
+        try:
+            import httpx
+            r = httpx.get(url, timeout=1.0)
+            return "OPERATIONAL" if r.status_code == 200 else f"DEGRADED: {name} HTTP {r.status_code}"
+        except Exception as exc:
+            return f"DEGRADED: {name} unreachable ({type(exc).__name__})"
+
+    import os
+    embedder_url = os.environ.get("HARMOS_EMBEDDER_URL", "http://127.0.0.1:11434")
+    reranker_url = os.environ.get("HARMOS_RERANKER_URL", "http://127.0.0.1:8091")
+
     return {
         "dynamic_risk_router": _probe("router", router_inst, "total_evaluations"),
         "epistemic_calibration_engine": _probe("epistemic", epistemic_eng, "total_calibrations_performed"),
@@ -1156,6 +1215,8 @@ async def get_oracle_subsystems():
         "adversarial_drift_scanner": _probe("scanner", scanner, "quarantined_scans"),
         "pqc_signer": _probe_signer_status()["status"],
         "cache_subsystem": "OPERATIONAL",
+        "embedder": _probe_http(embedder_url, "embedder"),
+        "reranker": _probe_http(reranker_url, "reranker"),
     }
 
 
