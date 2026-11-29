@@ -7,6 +7,7 @@
   // sealed receipt is here — this is the audit trail made visual.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
+  import ReceiptProof from "../components/ReceiptProof.svelte";
   import { onMount } from "svelte";
   import { declaredKeyClass } from "../lib/evidence";
   import SignInGate from "../components/SignInGate.svelte";
@@ -184,6 +185,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- ── §2 DETAIL + PROOF PANEL ────────────────────────────────────── -->
       <section class="detail-col">
         {#if selected}
+          <ReceiptProof receiptId={selected.receipt_id} />
           <div class="detail-card hud-panel hud-in">
             <h2 class="micro">RECEIPT DETAIL</h2>
             <div class="detail-grid mono">

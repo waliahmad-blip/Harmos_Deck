@@ -627,3 +627,19 @@ test("a seal event card states its meaning and its evidence source", async () =>
     assert.ok(el.querySelector(".se-id"), "identifiers are copyable");
   });
 });
+
+test("the receipt proof panel refuses to claim verification it has not done", async () => {
+  await withMount("components/ReceiptProof.svelte", { receiptId: "rcp_test" }, async (el) => {
+    await settle();
+    assert.match(el.textContent, /INCLUSION PROOF/, "the panel identifies itself");
+    assert.ok(!el.querySelector(".rp-pill"), "no verdict before the operator asks for one");
+    const run = el.querySelector(".rp-run");
+    assert.ok(run, "verification is an explicit action");
+    run.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+    await settle(); await settle();
+    const pill = el.querySelector(".rp-pill");
+    assert.ok(pill, "a verdict appears after running");
+    assert.ok(!/VERIFIED HERE/.test(pill.textContent),
+      "a dead gateway must never yield VERIFIED HERE");
+  });
+});

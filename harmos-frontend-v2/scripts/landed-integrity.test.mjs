@@ -465,3 +465,17 @@ test("data-source levels are announced, never left visual-only", () => {
     assert.ok(m[1].includes(`{${v}}`), `${f} must announce ${v}, not just colour it`);
   }
 });
+
+test("inclusion is recomputed locally or called incomplete, never asserted", () => {
+  const v = read(join(SRC, "lib", "proofVerdict.ts"));
+  assert.ok(/INCOMPLETE/.test(v) && /cannot be recomputed/.test(v),
+    "a proof without its audit path must be called incomplete");
+  assert.ok(/VERIFIED HERE/.test(v), "the only success label claims local recomputation");
+  const rp = read(join(SRC, "lib", "receiptProof.ts"));
+  assert.ok(/walkPath/.test(rp), "the audit path must actually be walked");
+  assert.ok(/leafHash/.test(rp), "the leaf hash must be recomputed");
+  assert.ok(/conclave\/receipts/.test(rp), "the conclave alias is wired as a fallback");
+  const ex = read(join(SRC, "routes", "Explorer.svelte"));
+  assert.ok(/<ReceiptProof receiptId=\{selected\.receipt_id\}/.test(ex),
+    "the proof must be reachable from the receipt itself");
+});
