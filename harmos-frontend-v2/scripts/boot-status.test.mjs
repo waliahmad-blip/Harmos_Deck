@@ -1,0 +1,14 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { feedBadge, treeBadge, signerBadge, revocationBadge } from "../src/lib/bootStatus.ts";
+test("seed is never live", () => { assert.equal(feedBadge("seed").tone, "warn"); assert.notEqual(feedBadge("seed").label, "LIVE"); });
+test("live is ok", () => { assert.equal(feedBadge("live").tone, "ok"); });
+test("unknown mode stays warn", () => { assert.equal(feedBadge("weird").tone, "warn"); });
+test("empty tree is not anchored", () => { assert.equal(treeBadge(null, 0).label, "NO LEAVES YET"); });
+test("tree with root counts leaves", () => { assert.equal(treeBadge("ab", 3).label, "3 LEAVES"); });
+test("singular leaf", () => { assert.equal(treeBadge("ab", 1).label, "1 LEAF"); });
+test("no signers is warn", () => { assert.equal(signerBadge([]).tone, "warn"); });
+test("signers counted", () => { assert.equal(signerBadge([{}, {}]).label, "2 ACTIVE"); });
+test("revocation unavailable is warn", () => { assert.equal(revocationBadge(null).tone, "warn"); });
+test("revocation planes counted", () => { assert.equal(revocationBadge({ planes: { ask: {}, bazar: {} } }).label, "2 PLANES"); });
+test("every badge announces", () => { for (const b of [feedBadge("live"), treeBadge(null,0), signerBadge([]), revocationBadge(null)]) assert.ok(b.announce.length>0); });

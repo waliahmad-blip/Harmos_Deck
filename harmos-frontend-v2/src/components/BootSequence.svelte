@@ -6,6 +6,7 @@
   import { liveStats, moduleHealth, moduleAuth, primaryTrendLabel, startModuleStats, statHistory } from "../lib/moduleStats.svelte";
   import { bootCard } from "../lib/bootState";
   import ProofPanel from "./ProofPanel.svelte";
+  import BootStatusPanel from "./BootStatusPanel.svelte";
 
   // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
   // system. Operational status lives on each module's own screen, not here.
@@ -212,6 +213,7 @@
     <!-- RIGHT: the PROOF panel — measured values with provenance, not a ticker -->
     <aside class="boot-panel boot-right" aria-label="Proof">
       <ProofPanel />
+      <BootStatusPanel />
     </aside>
   </div>
   <footer class="boot-footer mono">Harmos Q-DECK v3.0.0</footer>
