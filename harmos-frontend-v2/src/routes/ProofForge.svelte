@@ -397,7 +397,7 @@
     font-size: clamp(24px, 3.8vw, 42px);
     letter-spacing: 0.04em;
     line-height: 1.06;
-    background: linear-gradient(92deg, #f3e8ff, var(--violet-soft) 45%, var(--acc-soft));
+    background: linear-gradient(92deg, var(--sc-violet-95), var(--violet-soft) 45%, var(--acc-soft));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -407,7 +407,7 @@
     margin: 7px 0 0;
     font-size: 13px;
     line-height: 1.58;
-    color: #9aa7b8;
+    color: var(--sc-slate-66);
     max-width: 60ch;
   }
 
@@ -439,7 +439,7 @@
   .forge-nav a:hover,
   .forge-nav a:focus-visible {
     outline: none;
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
     border-color: var(--violet-soft);
     box-shadow: 0 0 18px rgba(168, 85, 247, 0.28);
     transform: translateY(-1px);
@@ -534,7 +534,7 @@
     margin: 0;
     font-size: 16px;
     letter-spacing: 0.07em;
-    color: #f8fafc;
+    color: var(--sc-azure-98);
     text-shadow: 0 0 20px rgba(168, 85, 247, 0.38);
   }
 
@@ -553,7 +553,7 @@
     font-size: 8px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #e9d5ff;
+    color: var(--sc-violet-92);
     border: 1px solid rgba(192, 132, 252, 0.44);
     background: rgba(168, 85, 247, 0.13);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
@@ -746,7 +746,7 @@
     text-align: center;
     padding: 2px 0;
     border-radius: 3px;
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
     background: rgba(168, 85, 247, 0.065);
     border: 1px solid rgba(168, 85, 247, 0.12);
     text-shadow: 0 0 8px rgba(192, 132, 252, 0.55);
@@ -777,7 +777,7 @@
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #d8b4fe;
+    color: var(--sc-violet-85);
     background: rgba(168, 85, 247, 0.09);
     border: 1px solid rgba(168, 85, 247, 0.44);
     box-shadow:
@@ -810,8 +810,8 @@
   }
 
   .forge-btn.primary {
-    color: #090310;
-    background: linear-gradient(90deg, #e9d5ff, var(--violet-soft), var(--noorix));
+    color: var(--sc-violet-4);
+    background: linear-gradient(90deg, var(--sc-violet-92), var(--violet-soft), var(--noorix));
     border: none;
     box-shadow: 0 8px 26px rgba(168, 85, 247, 0.38);
   }
@@ -860,7 +860,7 @@
     border: 1px solid rgba(192, 132, 252, 0.36);
     background: radial-gradient(circle, rgba(168, 85, 247, 0.18), rgba(4, 6, 12, 0.94));
     font-size: 32px;
-    color: #e9d5ff;
+    color: var(--sc-violet-92);
     filter: drop-shadow(0 0 14px rgba(168, 85, 247, 0.45));
   }
 
@@ -877,7 +877,7 @@
     margin: 0;
     font-size: 13px;
     line-height: 1.62;
-    color: #9aa7b8;
+    color: var(--sc-slate-66);
     max-width: 40ch;
   }
 
@@ -919,7 +919,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.12em;
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
     background: rgba(168, 85, 247, 0.15);
     border: 1px solid rgba(192, 132, 252, 0.38);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -944,7 +944,7 @@
 
   .leaf-text {
     font-size: 12px;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -953,7 +953,7 @@
   .leaf-remove {
     font: inherit;
     font-size: 13px;
-    color: #8aa8cf;
+    color: var(--sc-azure-68);
     background: rgba(6, 11, 18, 0.84);
     border: 1px solid rgba(122, 160, 210, 0.22);
     border-radius: 7px;
@@ -1039,7 +1039,7 @@
   .lattice-node {
     font-size: 9px;
     letter-spacing: 0.05em;
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
     background: rgba(168, 85, 247, 0.15);
     border: 1px solid rgba(192, 132, 252, 0.42);
     border-radius: 8px;
@@ -1053,7 +1053,7 @@
   }
 
   .lattice-node:hover {
-    border-color: #e9d5ff;
+    border-color: var(--sc-violet-92);
     box-shadow: 0 0 18px rgba(192, 132, 252, 0.4);
     transform: translateY(-1px);
   }
@@ -1067,8 +1067,8 @@
   }
 
   .lattice-level[data-root="true"] .lattice-node {
-    color: #090310;
-    background: linear-gradient(90deg, #f3e8ff, var(--violet-soft), var(--noorix));
+    color: var(--sc-violet-4);
+    background: linear-gradient(90deg, var(--sc-violet-95), var(--violet-soft), var(--noorix));
     border: none;
     font-weight: 700;
     padding: 6px 13px;
@@ -1109,7 +1109,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.24em;
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
   }
 
   .root-crown > span::before {
@@ -1165,7 +1165,7 @@
     padding-left: 34px;
     font-size: 10px;
     line-height: 1.52;
-    color: #b4c2d4;
+    color: var(--sc-azure-77);
   }
 
   .proof-steps li::before {
@@ -1181,7 +1181,7 @@
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.08em;
-    color: #e9d5ff;
+    color: var(--sc-violet-92);
     background: rgba(168, 85, 247, 0.16);
     border: 1px solid rgba(192, 132, 252, 0.36);
   }
@@ -1189,7 +1189,7 @@
   .proof-steps code {
     display: block;
     font-size: 9px;
-    color: #d8b4fe;
+    color: var(--sc-violet-85);
     background: rgba(168, 85, 247, 0.08);
     border: 1px solid rgba(168, 85, 247, 0.22);
     border-radius: 6px;
@@ -1248,7 +1248,7 @@
 
   .proof-result[data-result="pass"]::before {
     content: "◈ INCLUSION VERIFIED · ROOT MATCH";
-    color: #86efac;
+    color: var(--sc-mint-73);
   }
 
   .proof-result[data-result="fail"] {
@@ -1278,7 +1278,7 @@
     z-index: 50;
     background: rgba(5, 8, 15, 0.96);
     border: 1px solid rgba(192, 132, 252, 0.64);
-    color: #f3e8ff;
+    color: var(--sc-violet-95);
     padding: 11px 18px;
     border-radius: 999px;
     font-size: 8.5px;

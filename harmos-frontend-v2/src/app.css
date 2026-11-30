@@ -1421,6 +1421,23 @@ p { text-wrap: pretty; }
   --paper: #ffffff; /* pure light */
 }
 
+
+/* ── SEMANTIC COLOUR SCALE ─────────────────────────────────────────
+   Named values for the slate/violet/azure/mint scale already in use.
+   Identical rendering; themes may now override these centrally. */
+:root {
+  --sc-violet-95: #f3e8ff;
+  --sc-slate-66: #9aa7b8;
+  --sc-azure-98: #f8fafc;
+  --sc-violet-92: #e9d5ff;
+  --sc-violet-85: #d8b4fe;
+  --sc-violet-4: #090310;
+  --sc-azure-84: #cbd5e1;
+  --sc-azure-68: #8aa8cf;
+  --sc-azure-77: #b4c2d4;
+  --sc-mint-73: #86efac;
+}
+
 /* ── GLOBAL INTERACTION POLISH ─────────────────────────────────────────
    Tactile press feedback for every control that does not define its own.
    Component-scoped :active rules keep precedence; this fills the gaps. */
