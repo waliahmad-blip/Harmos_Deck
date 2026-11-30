@@ -25,6 +25,7 @@
   import { link, setProvenance } from "../lib/live.svelte";
 
   import PasskeySignIn from "../components/PasskeySignIn.svelte";
+  import IdentityEventLedger from "../components/IdentityEventLedger.svelte";
   type Mode = "login" | "mfa" | "success";
 
   let mode = $state<Mode>("login");
@@ -207,6 +208,7 @@
 </main>
 
 <PasskeySignIn />
+<IdentityEventLedger />
 
 <style>
   .auth-page {
