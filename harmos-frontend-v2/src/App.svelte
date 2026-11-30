@@ -72,7 +72,7 @@
   import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
-  import { skipBoot } from "./lib/deepLink";
+  import { skipBoot, publicFunnel } from "./lib/deepLink";
   import { checkTrust } from "./lib/trustGate";
 
   // Observer mode = the deck is open to the eyes, closed to the hands.
@@ -114,6 +114,9 @@
    */
   function observerIntercept(e: MouseEvent): void {
     if (!isObserver) return;
+    // Public funnels (enrolment / ask / verify) are anonymous first-class:
+    // their actions are not observer-locked (LANE 2).
+    if (publicFunnel(route.path)) return;
     const t = e.target;
     if (!(t instanceof Element)) return;
     // [data-tour-ui] — the onboarding tour's own controls (NEXT/BACK/EXIT,

@@ -12,3 +12,15 @@ test("every declared route deep-links past boot", () => {
 test("trusted sovereign always skips boot", () => {
   assert.equal(skipBoot("/", true), true);
 });
+import { publicFunnel } from "../src/lib/deepLink.ts";
+test("enrolment is a public funnel (anonymous can submit)", () => {
+  assert.equal(publicFunnel("/bazar/join"), true);
+});
+test("ask and verify stay public", () => {
+  assert.equal(publicFunnel("/ask"), true);
+  assert.equal(publicFunnel("/verify/r1"), true);
+});
+test("funds/action routes stay observer-locked", () => {
+  for (const p of ["/cockpit","/custodian","/sentinel","/bazar/realm/x/console","/"])
+    assert.equal(publicFunnel(p), false, p);
+});

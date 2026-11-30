@@ -6,3 +6,12 @@ export function skipBoot(path: string, trusted: boolean): boolean {
   const p = (path ?? "").trim();
   return p !== "" && p !== "/";
 }
+
+// Public funnels are anonymous first-class: no observer lock on their actions.
+// Enrolment creates an identity (not a funds action), so it joins /ask and
+// /verify as a public door (LANE 2 doctrine).
+export function publicFunnel(path: string): boolean {
+  const p = (path ?? "").trim();
+  return p === "/bazar/join" || p === "/ask" || p.startsWith("/ask/")
+    || p === "/verify" || p.startsWith("/verify/");
+}
