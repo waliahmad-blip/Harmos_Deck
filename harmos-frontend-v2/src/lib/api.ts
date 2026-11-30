@@ -212,6 +212,9 @@ class HarmosApiClient {
   }
 
   async request<T>(path: string, options: RequestInit = {}): Promise<T> {
+    // A live verification deck must never read a cached refusal: a stale 401
+    // would otherwise replay forever against a gateway that now answers 201.
+    options = { cache: "no-store", ...options };
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
       ...((options.headers as Record<string, string>) || {}),
