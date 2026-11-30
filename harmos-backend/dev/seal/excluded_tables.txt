@@ -11,9 +11,11 @@ bazar_sessions
 bazar_signers
 bazar_widgets
 chronicle_audit_events
+citadel_keys
 custody_policy_history
 epoch_anchors
 execution_receipts
+genesis_epoch
 herald_broadcasts
 herald_deliveries
 herald_subscriptions

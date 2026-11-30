@@ -85,9 +85,22 @@ class SealWriter:
         from harmos.lib.revocation import RevocationError
         from harmos.lib.revocation_store import RevocationStoreError
         try:
-            return await ChainWriter._resolve_signer(self.session, realm_id)
+            row, signer = await ChainWriter._resolve_signer(self.session, realm_id)
         except (BazarEventSealError, RevocationStoreError, RevocationError) as exc:
             raise SignerUnavailableError(str(exc)) from exc
+
+        # The registry row is the trust anchor; the signer is the capability.
+        # When the flag is on, the capability is the Rust microservice. Both
+        # expose the same interface, so nothing downstream changes.
+        if _ms.enabled():
+            from harmos.lib.seal.microservice_signer import (
+                MicroserviceSigner, MicroserviceSignerError,
+            )
+            try:
+                signer = MicroserviceSigner()
+            except MicroserviceSignerError as exc:
+                raise SignerUnavailableError(str(exc)) from exc
+        return row, signer
 
     async def _check_refs(self, refs: Sequence[CausalRef]) -> None:
         for ref in refs:

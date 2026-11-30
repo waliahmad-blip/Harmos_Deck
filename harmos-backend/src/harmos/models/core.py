@@ -11,6 +11,8 @@ Timestamps are stored as ISO strings because every call site passes str(...).
 """
 from __future__ import annotations
 
+from typing import Optional
+
 from sqlalchemy import JSON, Boolean, Float, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -156,3 +158,39 @@ class MockERPVendor(Base):
     vendor_name: Mapped[str] = mapped_column(String(128))
     authorized_iban: Mapped[str] = mapped_column(String(128))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class GenesisEpochModel(Base):
+    """Epoch 0 — the genesis key fingerprint and algorithm.
+
+    Read by main.py at startup to log the root. Written once, by the
+    ceremony, never updated.
+    """
+
+    __tablename__ = "genesis_epoch"
+
+    epoch: Mapped[int] = mapped_column(Integer, primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(16))
+    algorithm: Mapped[str] = mapped_column(String(32))
+    public_key_hex: Mapped[str] = mapped_column(Text)
+    recorded_at: Mapped[str] = mapped_column(String(32))
+    receipts_at_genesis: Mapped[int] = mapped_column(Integer)
+    note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
+class CitadelKeyModel(Base):
+    """A signing key in the registry — active or retired.
+
+    Read by lib/merkle.py by raw SQL. The columns are exactly what migration
+    0007 declares; lib/merkle.py:3353 asserts that parity.
+    """
+
+    __tablename__ = "citadel_keys"
+
+    key_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    fingerprint: Mapped[str] = mapped_column(String(128), index=True)
+    public_key_hex: Mapped[str] = mapped_column(Text)
+    algorithm: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[float] = mapped_column(Float)
+    retired_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, index=True)

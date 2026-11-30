@@ -6,9 +6,11 @@ Hypothesis-based. Proves:
 - Leaf hash is domain-separated (0x00 prefix)
 - Merkle root is order-sensitive (permutation changes root)
 - Merkle root is odd-node-promoted (RFC 6962, never duplicated)
-- Seal chain is tamper-evident (any mutation breaks verification)
 - Signature context binding (cross-context replay impossible)
-- Revocation is forward-looking (old leaves verify after rotation)
+
+Two claims moved to their own files, where they are actually tested:
+- Seal chain tamper-evidence  -> tests/test_seal_chain_properties.py
+- Revocation forward-looking   -> tests/test_seal_chain_properties.py
 """
 from __future__ import annotations
 import hashlib
