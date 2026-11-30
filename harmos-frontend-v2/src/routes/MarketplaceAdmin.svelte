@@ -62,6 +62,8 @@
       const s = statusOf(e);
       if (s === 409) { slugTaken = true; regError = "SLUG TAKEN — choose another; your other fields are kept."; }
       else if (s === 503) { retry = { seconds: retrySecs(e), run: () => void register() }; }
+      else if (s === 401 || s === 403) { regError = "REGISTRATION DEMANDED SIGN-IN — this console requires an operator credential; nothing was created."; }
+      else if (s === 422) { regError = "VALIDATION REFUSED — " + msg(e, "check slug, name and realm type."); }
       else { regError = "REGISTRATION REFUSED — " + msg(e, "the realm was not created."); }
     }
     registering = false;
