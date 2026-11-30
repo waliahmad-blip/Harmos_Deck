@@ -31,7 +31,7 @@
 // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
 // ═════════════════════════════════════════════════════════════════════
 
-import { gateway } from "./api";
+import { gateway, api } from "./api";
 import { link, latency, scalar, setProvenance } from "./live.svelte";
 import type { Stat } from "./mock";
 
@@ -68,6 +68,9 @@ export interface ModuleHealth {
 }
 
 export const moduleHealth = $state<Record<string, ModuleHealth>>({});
+
+/** True when a module's pull answered 401 — a sign-in requirement, never an outage. */
+export const moduleAuth = $state<Record<string, boolean>>({});
 
 const BREAKER_TRIP = 3;      // consecutive fails before tripping
 const BREAKER_COOLDOWN = 3;  // cycles to skip once tripped (~45s)
@@ -355,6 +358,20 @@ const PULLS: Record<string, Pull[]> = {
       return stats;
     },
   ],
+  studio: [
+    async () => {
+      const d = await api.request<Record<string, unknown>>("/v1/genesis/compiler/templates");
+      const list = (d.templates ?? d.data ?? []) as unknown[];
+      return [{ label: "CONTRACT TEMPLATES", value: `${Array.isArray(list) ? list.length : 0} AVAILABLE`, tone: "proof" as const }];
+    },
+  ],
+  machina: [
+    async () => {
+      const d = await api.request<Record<string, unknown>>("/v1/machina/passports");
+      const list = (d.passports ?? d.items ?? []) as unknown[];
+      return [{ label: "AGENT PASSPORTS", value: `${Array.isArray(list) ? list.length : 0} ISSUED`, tone: "intel" as const }];
+    },
+  ],
 };
 
 // ── §3b · DERIVED HELPERS — convenience reads for cards + overlays ─────
@@ -403,18 +420,26 @@ async function runCycle(): Promise<void> {
     for (const [mod, pulls] of Object.entries(PULLS)) {
       if (!breakerAllows(mod)) continue;
       let anyOk = false;
+      let sawAuth = false;
       for (const p of pulls) {
         try {
           const stats = await p();
           land(mod, stats);
           anyOk = true;
-        } catch {
-          // Single endpoint failed — other pulls for this module still
-          // run; only a FULL module failure advances the breaker.
+        } catch (e) {
+          // A 401 is a sign-in requirement, not a dead route — it must
+          // never advance the breaker into a false DOWN/OFFLINE.
+          if ((e as { status?: number }).status === 401) sawAuth = true;
         }
         await sleep(PACE_MS);
       }
-      if (!anyOk) {
+      if (anyOk) {
+        moduleAuth[mod] = false;
+      } else if (sawAuth) {
+        moduleAuth[mod] = true;
+        setProvenance(`module-${mod}`, "sim");
+      } else {
+        moduleAuth[mod] = false;
         recordFail(mod);
         setProvenance(`module-${mod}`, link.gatewayUp ? "sim" : "mock");
       }

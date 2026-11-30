@@ -3,7 +3,8 @@
   import { onMount } from "svelte";
   import { gate } from "../lib/gateState.svelte";
   import { link, startLive } from "../lib/live.svelte";
-  import { liveStats, moduleHealth, primaryTrendLabel, startModuleStats, statHistory } from "../lib/moduleStats.svelte";
+  import { liveStats, moduleHealth, moduleAuth, primaryTrendLabel, startModuleStats, statHistory } from "../lib/moduleStats.svelte";
+  import { bootCard } from "../lib/bootState";
   import ProofPanel from "./ProofPanel.svelte";
 
   // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
@@ -28,17 +29,17 @@
     {id:"G",name:"Genesis",key:"genesis",role:"ISSUANCE",color:pal("f59e0b")},
     {id:"C",name:"Citadel",key:"citadel",role:"KEY VAULT",color:pal("00e5ff")},
     {id:"D",name:"Conduit",key:"conduit",role:"SECURE CHANNELS",color:pal("a855f7")},
-    {id:"M",name:"Machina",key:null,role:"IDENTITY & SETTLEMENT",color:pal("f59e0b")},
+    {id:"M",name:"Machina",key:"machina",role:"IDENTITY & SETTLEMENT",color:pal("f59e0b")},
     {id:"T",name:"Stamp",key:"stamp",role:"CARGO SEALING",color:pal("00e5ff")},
-    {id:"F",name:"Fleet",key:null,role:"AGENT CONTROLS",color:pal("a855f7")},
+    {id:"F",name:"Fleet",key:"realm",role:"AGENT CONTROLS",color:pal("a855f7")},
     {id:"N",name:"Sentinel",key:"sentinel",role:"MONITORING",color:pal("ef4444")},
     {id:"V",name:"Verdict",key:"verdict",role:"DISPUTES",color:pal("00e5ff")},
     {id:"U",name:"Custodian",key:"custodian",role:"ESCROW",color:pal("f59e0b")},
     {id:"H",name:"Herald",key:"herald",role:"PUBLIC PROOFS",color:pal("a855f7")},
     {id:"A",name:"Agora",key:"agora",role:"MARKETPLACE",color:pal("22c55e")},
-    {id:"◈",name:"Cockpit",key:null,role:"OPERATIONS",color:pal("00e5ff")},
-    {id:"⌘",name:"Studio",key:null,role:"CONTRACT BUILDER",color:pal("f59e0b")},
-    {id:"❖",name:"Explorer",key:null,role:"RECEIPT LEDGER",color:pal("22c55e")},
+    {id:"◈",name:"Cockpit",key:"core",role:"OPERATIONS",color:pal("00e5ff")},
+    {id:"⌘",name:"Studio",key:"studio",role:"CONTRACT BUILDER",color:pal("f59e0b")},
+    {id:"❖",name:"Explorer",key:"conclave",role:"RECEIPT LEDGER",color:pal("22c55e")},
   ]);
 
   let ready = $state(false);
@@ -62,18 +63,21 @@
   }
   function modState(key: string | null): ModState {
     const none = { pts: "", ago: "" };
-    if (!key) return { kind: "none", label: "AWAITING FEED", detail: "STANDBY", ...none };
-    const first = liveStats[key]?.[0];
-    const lastOk = moduleHealth[key]?.lastOk ?? 0;
-    const ago = lastOk ? `${Math.max(0, Math.round((now - lastOk) / 1000))}s ago` : "";
-    if (first) {
+    const first = key ? liveStats[key]?.[0] : undefined;
+    const base = bootCard(key, {
+      hasStat: !!first,
+      tripped: !!moduleHealth[key ?? ""]?.tripped,
+      authRequired: !!moduleAuth[key ?? ""],
+      gatewayUp: link.gatewayUp,
+    });
+    if (base.kind === "live" && first && key) {
       const label = primaryTrendLabel(key);
       const series = label ? (statHistory[key]?.[label] ?? []) : [];
+      const lastOk = moduleHealth[key]?.lastOk ?? 0;
+      const ago = lastOk ? `${Math.max(0, Math.round((now - lastOk) / 1000))}s ago` : "";
       return { kind: "live", label: "LIVE", detail: `${first.label} ${first.value}`, pts: sparkPts(series), ago };
     }
-    if (moduleHealth[key]?.tripped) return { kind: "down", label: "DOWN", detail: "RECONNECTING", ...none };
-    if (!link.gatewayUp) return { kind: "down", label: "OFFLINE", detail: "OFFLINE (GATEWAY UNREACHABLE)", ...none };
-    return { kind: "wait", label: "READING", detail: "CONNECTING...", ...none };
+    return { ...base, ...none };
   }
   const liveCount = $derived(MODULES.filter((m) => modState(m.key).kind === "live").length);
 
