@@ -72,6 +72,7 @@
   import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
   import { route } from "./lib/router.svelte";
+  import { skipBoot } from "./lib/deepLink";
   import { checkTrust } from "./lib/trustGate";
 
   // Observer mode = the deck is open to the eyes, closed to the hands.
@@ -99,6 +100,9 @@
     // mode entirely; the deck opens directly, exactly as GateLock left it.
     if (await checkTrust()) {
       gate.unlocked = true;
+      gate.phase = "deck";
+    } else if (skipBoot(route.path, false)) {
+      // Deep link: any declared #/route opens directly on its screen.
       gate.phase = "deck";
     }
   });
