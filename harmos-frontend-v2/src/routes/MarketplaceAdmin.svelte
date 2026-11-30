@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, onDestroy } from "svelte";
   import { api } from "../lib/api";
 
   type RealmType = "P2P" | "B2B" | "B2C" | "C2C" | "B2B2C";
@@ -94,6 +95,12 @@
     }
   }
   function closeSeed() { if (seedStored) seedOpen = false; }
+  // mk-countdown: 503 retryAfterS ticks live; interval cleared on destroy.
+  let countdownTimer: ReturnType<typeof setInterval> | undefined;
+  onMount(() => {
+    countdownTimer = setInterval(() => { if (retry && retry.seconds > 0) retry.seconds -= 1; }, 1000);
+  });
+  onDestroy(() => { if (countdownTimer) clearInterval(countdownTimer); });
 </script>
 
 <section class="mk" style="--mk-accent: {accent}">
@@ -105,7 +112,7 @@
   </header>
 
   {#if retry}
-    <div class="mk-retry mono" role="alert">
+    <div class="mk-retry mono" role="alert" aria-live="assertive">
       <span class="mk-retry-dot" aria-hidden="true"></span>
       <span class="mk-retry-text">SEAL SIGNER UNAVAILABLE — REGISTRATION WAS REFUSED, NOT COMMITTED · RETRY ({retry.seconds}s)</span>
       <button type="button" class="mk-retry-btn mono" onclick={() => { const r = retry; retry = null; r?.run(); }}>RETRY</button>
@@ -140,10 +147,11 @@
           <input type="color" class="mk-color" bind:value={accent} aria-label="Custom accent" />
         </div>
       </div>
-      {#if regError}<div class="mk-err mono" role="alert">{regError}</div>{/if}
+      {#if regError}<div class="mk-err mono" role="alert" aria-live="assertive">{regError}</div>{/if}
       <button type="submit" class="mk-cta mono" disabled={!canRegister}>
         {registering ? "REGISTERING…" : "REGISTER REALM"}
       </button>
+      {#if registering}<div class="mk-load" aria-hidden="true"></div>{/if}
       <p class="mk-note">The signing seed is shown once. Harmos stores only the public key.</p>
     </form>
 
@@ -161,13 +169,14 @@
       <label class="mk-field"><span class="mk-label mono">CONTEXT</span>
         <input class="mk-input mono" bind:value={vCtx} spellcheck="false" />
       </label>
-      {#if vError}<div class="mk-err mono" role="alert">{vError}</div>{/if}
+      {#if vError}<div class="mk-err mono" role="alert" aria-live="assertive">{vError}</div>{/if}
       <button type="submit" class="mk-cta mk-cta-v mono" disabled={!canVerify}>
         {verifying ? "VERIFYING…" : "VERIFY SIGNATURE"}
       </button>
 
+      {#if verifying}<div class="mk-load mk-load-v" aria-hidden="true"></div>{/if}
       {#if vRes}
-        <div class="mk-verdict mono" class:mk-ok={vRes.verified} class:mk-no={!vRes.verified} role="status">
+        <div class="mk-verdict mono" class:mk-ok={vRes.verified} class:mk-no={!vRes.verified} role="status" aria-live="polite">
           <div class="mk-verdict-head">{vRes.verified ? "SIGNATURE VALID" : reasonCopy(vRes)}</div>
           <div class="mk-verdict-sub">{vRes.verified ? "Verified under the registered key." : "Checked against the registered public key below."}</div>
           <div class="mk-kv"><span>REALM</span><b>{vRes.realm_id || "—"}</b></div>
@@ -259,7 +268,7 @@
     transition: transform .12s ease, border-color .16s ease, color .16s ease, background .16s ease; }
   .mk-seg-btn:hover { transform: translateY(-1px); border-color: rgb(var(--pal-ffffff) / 0.3); color: rgb(var(--pal-ffffff)); }
   .mk-seg-btn:focus-visible { outline: 2px solid var(--mk-accent); outline-offset: 2px; }
-  .mk-on { color: #04121a; background: var(--mk-accent); border-color: var(--mk-accent); font-weight: 700; }
+  .mk-on { color: rgb(var(--pal-000000) / 0.85); background: var(--mk-accent); border-color: var(--mk-accent); font-weight: 700; }
   .mk-swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .mk-swatch { width: 26px; height: 26px; border-radius: 50%; cursor: pointer; background: var(--sw);
     border: 2px solid transparent; box-shadow: 0 0 0 1px rgb(var(--pal-ffffff) / 0.16); transition: transform .12s ease, box-shadow .16s ease; }
@@ -269,7 +278,7 @@
   .mk-color { width: 30px; height: 30px; padding: 0; border: 1px solid rgb(var(--pal-ffffff) / 0.2); border-radius: var(--r-md, 4px); background: none; cursor: pointer; }
   .mk-err { padding: 9px 12px; font-size: 10.5px; letter-spacing: .06em; color: rgb(var(--pal-ff4d5e)); border-radius: var(--r-md, 4px);
     border: 1px solid rgb(var(--pal-ef4444) / 0.4); background: rgb(var(--pal-ef4444) / 0.1); }
-  .mk-cta { margin-top: 2px; padding: 12px 16px; font-size: 12px; font-weight: 700; letter-spacing: .14em; cursor: pointer; color: #04121a;
+  .mk-cta { margin-top: 2px; padding: 12px 16px; font-size: 12px; font-weight: 700; letter-spacing: .14em; cursor: pointer; color: rgb(var(--pal-000000) / 0.85);
     background: linear-gradient(92deg, var(--mk-accent), color-mix(in srgb, var(--mk-accent) 60%, rgb(var(--pal-ffffff))));
     border: none; border-radius: var(--r-md, 4px); transition: transform .12s ease, filter .16s ease, box-shadow .16s ease;
     box-shadow: 0 8px 24px color-mix(in srgb, var(--mk-accent) 30%, transparent); }
@@ -321,13 +330,13 @@
   .mk-seed-box { position: relative; display: flex; align-items: center; gap: 10px; padding: 13px; border-radius: var(--r-md, 4px);
     border: 1px solid rgb(var(--pal-f59e0b) / 0.4); background: rgb(var(--pal-000000) / 0.4); }
   .mk-seed-hex { flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; word-break: break-all; color: rgb(var(--pal-ffffff) / 0.95); }
-  .mk-seed-copy { flex: none; padding: 9px 13px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; cursor: pointer; color: #1a1206;
+  .mk-seed-copy { flex: none; padding: 9px 13px; font-size: 10.5px; font-weight: 700; letter-spacing: .1em; cursor: pointer; color: rgb(var(--pal-000000) / 0.85);
     background: rgb(var(--pal-ffb000)); border: none; border-radius: var(--r-sm, 3px); transition: transform .12s ease, filter .14s ease; }
   .mk-seed-copy:hover { transform: translateY(-1px); filter: brightness(1.08); }
   .mk-seed-copy:focus-visible { outline: 2px solid rgb(var(--pal-ffffff)); outline-offset: 2px; }
   .mk-seed-confirm { position: relative; display: flex; align-items: center; gap: 10px; margin: 16px 0 14px; font-size: 12.5px; cursor: pointer; color: rgb(var(--pal-ffffff) / 0.9); }
   .mk-seed-confirm input { width: 17px; height: 17px; accent-color: rgb(var(--pal-ffb000)); cursor: pointer; }
-  .mk-seed-done { position: relative; width: 100%; padding: 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; cursor: pointer; color: #04121a;
+  .mk-seed-done { position: relative; width: 100%; padding: 12px; font-size: 12px; font-weight: 700; letter-spacing: .14em; cursor: pointer; color: rgb(var(--pal-000000) / 0.85);
     background: linear-gradient(92deg, rgb(var(--pal-00bb7f)), rgb(var(--pal-22c55e))); border: none; border-radius: var(--r-md, 4px); transition: transform .12s ease, filter .14s ease; }
   .mk-seed-done:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.07); }
   .mk-seed-done:disabled { opacity: .4; cursor: not-allowed; }
@@ -352,4 +361,9 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   code, .mono { font-variant-numeric: tabular-nums; }
+.mk-load { height: 3px; border-radius: 2px; overflow: hidden; background: rgb(var(--pal-ffffff) / 0.08); position: relative; }
+.mk-load::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--mk-accent), transparent); animation: mk-scan 1.1s linear infinite; }
+.mk-load-v::after { background: linear-gradient(90deg, transparent, rgb(var(--pal-a855f7)), transparent); }
+@keyframes mk-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .mk-load::after { animation: none; } }
 </style>
