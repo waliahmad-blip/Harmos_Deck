@@ -40,7 +40,12 @@ def test_require_realm_tenant_refuses_without_realm(monkeypatch) -> None:
     with pytest.raises(HTTPException) as exc:
         asyncio.run(require_realm_tenant(tenant))
     assert exc.value.status_code == 403
-    assert "owns a realm" in exc.value.detail
+    # detail is a structured dict since F8a: a client reads reason_code,
+    # never string-matches the human text.
+    assert isinstance(exc.value.detail, dict), (
+        f"detail must be a dict, got {type(exc.value.detail).__name__}")
+    assert exc.value.detail["reason_code"] == "realm_ownership_required"
+    assert "owns a realm" in exc.value.detail["detail"]
 
 
 def test_require_realm_tenant_attaches_resolved_realm(monkeypatch) -> None:
@@ -82,3 +87,26 @@ def test_resolver_returns_none_for_empty_tenant() -> None:
     from harmos.services.bazar_realm import primary_realm_for_tenant
 
     assert asyncio.run(primary_realm_for_tenant("")) is None
+
+def test_the_two_403s_are_distinguishable() -> None:
+    """A client must tell realm-ownership from containment-override without
+    string-matching. Both carry a distinct reason_code."""
+    from harmos.deps import require_realm_tenant
+    from harmos.api.v1.sentinel import _require_containment_override
+
+    # Realm ownership: a tenant with no realm.
+    with pytest.raises(HTTPException) as realm_exc:
+        asyncio.run(require_realm_tenant(
+            {"tenant_id": "nobody@example.com", "role": "Operator Tier"}))
+    realm_code = realm_exc.value.detail["reason_code"]
+
+    # Containment override: a role without the permission.
+    with pytest.raises(HTTPException) as contain_exc:
+        _require_containment_override(
+            {"tenant_id": "x@example.com", "role": "Operator Tier"})
+    contain_code = contain_exc.value.detail["reason_code"]
+
+    assert realm_code == "realm_ownership_required"
+    assert contain_code == "containment_override_required"
+    assert realm_code != contain_code, "the two 403s must be distinguishable"
+

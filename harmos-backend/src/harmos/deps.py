@@ -133,7 +133,10 @@ async def require_realm_tenant(
     if not realm_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="this route requires a tenant that owns a realm",
+            detail={
+                "reason_code": "realm_ownership_required",
+                "detail": "this route requires a tenant that owns a realm",
+            },
         )
     return {**tenant, "realm_id": realm_id}
 

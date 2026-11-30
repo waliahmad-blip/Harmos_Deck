@@ -728,7 +728,10 @@ def _require_containment_override(tenant: dict) -> None:
     if not role or not check_permission(role, "containment_override"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="containment_override permission required for dead man's switch controls.",
+            detail={
+                "reason_code": "containment_override_required",
+                "detail": "containment_override permission required for dead man's switch controls.",
+            },
         )
 
 

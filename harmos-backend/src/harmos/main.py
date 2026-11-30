@@ -34,11 +34,23 @@ log = structlog.get_logger()
 
 
 def _log_genesis() -> None:
-    """Boot-time master fingerprint. A missing row must not stop the gateway."""
+    """Boot-time master fingerprint. A missing row must not stop the gateway.
+
+    Reads through the ORM model, not raw SQL, so a column rename breaks at
+    import rather than at boot. The sync engine is used because this runs
+    before the async engine is guaranteed to be up, and the function's whole
+    job is one read and one log line.
+    """
     try:
-        conn = sqlite3.connect(f"file:{settings.SQLITE_PATH}?mode=ro", uri=True)
-        row = conn.execute("select fingerprint, algorithm from genesis_epoch where epoch = 0").fetchone()
-        conn.close()
+        from sqlalchemy import select
+        from harmos.database import get_sync_engine
+        from harmos.models.core import GenesisEpochModel
+
+        with get_sync_engine().connect() as conn:
+            row = conn.execute(
+                select(GenesisEpochModel.fingerprint, GenesisEpochModel.algorithm)
+                .where(GenesisEpochModel.epoch == 0)
+            ).first()
     except Exception as exc:
         log.warning("harmos.genesis.unreadable", error=type(exc).__name__)
         return

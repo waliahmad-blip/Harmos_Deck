@@ -113,7 +113,13 @@ def _checkpoint(days: list[_Day]) -> dict[str, Any]:
 
 
 async def registry_tree(db: AsyncSession) -> dict[str, Any]:
-    keys = (await db.execute(sa.text("SELECT COUNT(*) FROM citadel_keys"))).scalar_one()
+    # Through the ORM model, not raw SQL: a column rename breaks at import.
+    from sqlalchemy import func, select
+    from harmos.models.core import CitadelKeyModel
+
+    keys = (await db.execute(
+        select(func.count()).select_from(CitadelKeyModel)
+    )).scalar_one()
     return {"available": False, "size": None, "root": None,
             "keys_registered": int(keys),
             "reason": ("wire v1 defines no registry tree; the leaf encoding is wire v2 "

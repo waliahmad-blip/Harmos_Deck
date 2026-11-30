@@ -1032,10 +1032,16 @@ async def get_my_permissions(tenant: dict = Depends(require_auth)) -> Dict[str, 
     role = tenant.get("role", "Operator Tier")
     effective_perms = sorted(list(get_effective_permissions(role)))
 
+    # Ownership is a fact from the database, not an inference from a role.
+    # The frontend renders containment controls only when this is true.
+    from harmos.services.bazar_realm import primary_realm_for_tenant
+    _owned_realm = await primary_realm_for_tenant(tenant.get("tenant_id", ""))
+
     return {
         "tenant_id": tenant["tenant_id"],
         "role": role,
         "effective_permissions": effective_perms,
+        "is_owner": _owned_realm is not None,
         "clearance": tenant.get("clearance", "CONFIDENTIAL"),
     }
 
