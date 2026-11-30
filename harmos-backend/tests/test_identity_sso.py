@@ -54,18 +54,22 @@ def engine(tmp_path):
 
 @pytest_asyncio.fixture()
 async def db(engine):
+    """A session on a scratch engine, with a bazar-only revocation list.
+
+    Saves and restores BOTH the process-wide STORE and the signer-seed env
+    var. Without the restore, every later test that reads STORE.get("receipts")
+    or resolves a signer sees this file's state — the store and the env are
+    process-wide, and a test that mutates them must put them back.
+    """
     maker = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     seed = secrets.token_hex(32)
     signer = PQCSigner(seed)
     genesis = PQCSigner(secrets.token_hex(32))
-    os.environ[ChainWriter.SIGNER_SEED_ENV] = seed
     now = utc_now()
     key_class = declared_key_class()
     lst = RevocationList.issue(
         genesis, key_class=key_class, plane="bazar", sequence=1,
         issued_at=int(now), expires_at=int(now) + 3600, entries=[])
-    STORE.reset_for_tests()
-    STORE.install({"bazar": lst}, genesis_public_key_hex=genesis.public_key_hex)
     body = {
         "envelope_version": BAZAR_EVENT_VERSION, "algorithm_id": BAZAR_EVENT_ALGORITHM,
         "digest_algorithm": BAZAR_EVENT_DIGEST, "key_class": key_class,
@@ -74,6 +78,17 @@ async def db(engine):
         "valid_from": str(now - 60), "valid_until": str(now + 3600),
     }
     signed = sign_delegation(genesis, body)
+
+    # ── save ──
+    _saved_lists = dict(STORE._lists)
+    _saved_genesis = STORE._genesis_public_key_hex
+    _saved_seed = os.environ.get(ChainWriter.SIGNER_SEED_ENV)
+
+    # ── install this file's state ──
+    os.environ[ChainWriter.SIGNER_SEED_ENV] = seed
+    STORE.reset_for_tests()
+    STORE.install({"bazar": lst}, genesis_public_key_hex=genesis.public_key_hex)
+
     async with maker() as session:
         session.add(BazarSignerModel(
             key_id=signer.fingerprint, public_key_hex=signer.public_key_hex,
@@ -84,7 +99,16 @@ async def db(engine):
         await session.commit()
     async with maker() as session:
         yield session
+
+    # ── restore (no trailing reset — that would wipe what we just installed) ──
     STORE.reset_for_tests()
+    if _saved_lists:
+        STORE.install(_saved_lists, genesis_public_key_hex=_saved_genesis)
+    if _saved_seed is None:
+        os.environ.pop(ChainWriter.SIGNER_SEED_ENV, None)
+    else:
+        os.environ[ChainWriter.SIGNER_SEED_ENV] = _saved_seed
+
 
 
 @pytest.mark.asyncio

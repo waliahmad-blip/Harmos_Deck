@@ -49,7 +49,12 @@ BAZAR_EVENT_CONTEXT: Final[bytes] = b"HARMOS-SIG-V2:bazar:deal-event"
 BAZAR_EVENT_DOMAIN: Final[bytes] = b"HARMOS-BAZAR-EVENT/v1-sha512\x00"
 BAZAR_DELEGATION_CONTEXT: Final[bytes] = b"HARMOS-SIG-V2:bazar:signer-delegation"
 BAZAR_DELEGATION_DOMAIN: Final[bytes] = b"HARMOS-BAZAR-DELEGATION/v1-sha512\x00"
-STATE_SCHEMA_VERSION: Final[int] = 1
+# 2 since 2026-11-29: bazar_realms gained owner_tenant_id, which the
+# mapper-generated snapshot now covers. Events signed before that date carry 1
+# and verify against their own stored value; the verifier reads the version off
+# the event, never off this constant. Bumping it is how a reader tells which
+# shape was signed.
+STATE_SCHEMA_VERSION: Final[int] = 2
 MINOR_SCALE: Final[int] = 1_000_000
 
 _REQUIRED_EVENT_FIELDS: Final[frozenset[str]] = frozenset({

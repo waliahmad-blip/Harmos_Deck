@@ -10,7 +10,7 @@ Three artefacts disagreed about how many planes HARMOS has: README.md said
 fourteen, BootSequence.svelte said sixteen, and the mounted API serves 32
 ``/v1/`` prefixes. None of those numbers was computed. This module is the
 registry that every public number derives from. At this revision
-``plane_count()`` is 18, so the README and the boot screen are both wrong
+``plane_count()`` is 19, so the README and the boot screen are both wrong
 until they read it from here.
 
 Rules
@@ -193,6 +193,15 @@ PLANES: tuple[Plane, ...] = (
             "The router was not inspected to confirm which this prefix serves."
         ),
     ),
+    # identity.py + identity_sso.py: nine sealed tables.
+    Plane(
+        key="identity",
+        name="IDENTITY",
+        role="Tenants, sessions, API keys, SSO principals and audit events.",
+        accent="#00B8D4",
+        has_route=False,
+        status="CURRENT",
+    ),
     # No router, model or table was inspected for this prefix.
     Plane(
         key="machina",
@@ -313,6 +322,8 @@ SURFACES: frozenset[str] = frozenset({
     "fleet",
     # Publishes service and verification metadata. Owns no table.
     "manifest",
+    # External marketplace integrators (M1 register, M2 verify).
+    "marketplace",
     # Voice and text assistant. Serves public-text answers and text-to-speech
     # through an allowlist (Constraint C4). It is an interface over the planes,
     # not a product plane.

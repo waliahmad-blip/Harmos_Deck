@@ -1806,6 +1806,28 @@ def _engine_factory_called(func: ast.expr) -> str | None:
     return None
 
 
+# Engine construction outside harmos.database, each with its reason. The gate's
+# subject is the application database: a bare create_engine there loses the FK
+# pragma silently. These three build an engine for something else.
+_ENGINE_SITES_ALLOWED: dict[str, str] = {
+    "src/harmos/cli/verify.py": (
+        "Opens a dump file or an arbitrary --db URL, not the application database."
+    ),
+    "scripts/sweep_engines.py": (
+        "Cron sweep. Resolves HARMOS_DB_URL from pqc.env after import, so it cannot "
+        "use the settings-bound factory. Targets Postgres, where FK is always on."
+    ),
+    "scripts/kun_root_ceremony.py": (
+        "Founder-only ceremony tool. Same reason: URL resolved at run time."
+    ),
+    "scripts/reseal_realms_v2.py": (
+        "Re-seal tool. Resolves HARMOS_DB_URL at run time and normalizes a bare "
+        "sqlite:// to sqlite+aiosqlite:// itself, so it cannot use the "
+        "settings-bound factory."
+    ),
+}
+
+
 def test_no_module_builds_an_engine_outside_database() -> None:
     """A bare create_engine anywhere else silently loses the foreign key pragma."""
     factory = _BACKEND_ROOT / "src" / "harmos" / "database.py"
@@ -1831,7 +1853,13 @@ def test_no_module_builds_an_engine_outside_database() -> None:
                 f"{path.relative_to(_BACKEND_ROOT)}:{node.lineno}" for node in calls
             )
     assert scanned > 0
-    assert offenders == []
+    unexpected = [o for o in offenders if o.split(":", 1)[0] not in _ENGINE_SITES_ALLOWED]
+    assert not unexpected, (
+        "engine construction outside harmos.database:\n  " + "\n  ".join(unexpected)
+    )
+    seen = {o.split(":", 1)[0] for o in offenders}
+    stale = sorted(set(_ENGINE_SITES_ALLOWED) - seen)
+    assert not stale, f"allowlist entries that no longer build an engine: {stale}"
 
 # ---------------------------------------------------------------------------
 # Stage 4 — the threat model is executable, not a document
@@ -1843,7 +1871,23 @@ def test_no_module_builds_an_engine_outside_database() -> None:
 
 # Move this whenever a migration is added; the test asserts the fresh
 # chain stamps exactly this head.
-_MIGRATION_HEAD = "b41d7c2e5a93"
+def _migration_head() -> str:
+    """The chain's head, read from the scripts rather than typed.
+
+    A hardcoded head goes stale the moment a migration lands, and the failure it
+    produces (a stamp mismatch) looks like a broken chain when the chain is fine.
+    """
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    config = Config()
+    config.set_main_option("script_location", str(_BACKEND_ROOT / "migrations"))
+    head = ScriptDirectory.from_config(config).get_current_head()
+    assert head, "the migration chain has no head"
+    return head
+
+
+_MIGRATION_HEAD = _migration_head()
 
 
 def test_fresh_migration_chain_builds_and_stamps_head(migrated_database: Path) -> None:

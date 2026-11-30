@@ -65,8 +65,34 @@ async def lifespan(app: FastAPI):
     # Phase 4 Track A — hydrate the identity plane (users/sessions/API keys)
     # from the database, then make sure the seeded admin account is durable.
     await identity_store.hydrate()
+    # Genesis signer FIRST. ChainWriter._resolve_signer refuses to seal
+    # without an ACTIVE delegated signer matching HARMOS_BAZAR_SIGNER_SEED,
+    # and ensure_admin seals the admin row. Signer, then admin, then realm.
+    import logging as _logging
+    _seed_log = _logging.getLogger("harmos.genesis.seed")
+    from harmos.database import AsyncSessionLocal
+    from harmos.services.genesis_seed import (
+        ensure_genesis_signer, seed_genesis_realm,
+    )
+    try:
+        async with AsyncSessionLocal() as _signer_db:
+            await ensure_genesis_signer(_signer_db)
+    except Exception as _exc:  # noqa: BLE001
+        _seed_log.critical(
+            "genesis signer seed failed: %s: %s", type(_exc).__name__, _exc)
+
     from harmos.api.v1.auth import ADMIN_EMAIL
     await identity_store.ensure_admin(ADMIN_EMAIL)
+
+    # Genesis realm SECOND. A fresh database has no realm, so every route
+    # that defaults to GENESIS_REALM_ID has nothing to point at. Idempotent:
+    # an existing realm is left untouched.
+    try:
+        async with AsyncSessionLocal() as _seed_db:
+            await seed_genesis_realm(_seed_db)
+    except Exception as _exc:  # noqa: BLE001
+        _seed_log.critical(
+            "genesis realm seed failed: %s: %s", type(_exc).__name__, _exc)
     _log_genesis()
     from harmos.api.v1.waitlist import hydrate_waitlist_from_db
     await hydrate_waitlist_from_db()

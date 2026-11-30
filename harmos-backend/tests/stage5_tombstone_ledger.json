@@ -17,6 +17,13 @@
       "reason": "T29 records the retired hand-rolled BN254/Poseidon/R1CS tree from packages/crypto_core, deleted under ADR-2026-11-17. The row is the control that keeps it retired.",
       "wave": "RETIRED_ROW"
     },
+    "docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md": {
+      "counts": {
+        "kzg": 1
+      },
+      "reason": "Records the KZG->FRI supersession in the KUN-PQ design: the retired commitment scheme is named to document what replaced it.",
+      "wave": "HISTORY"
+    },
     "docs/WIRE_FORMAT.md": {
       "counts": {
         "bn254": 1,
@@ -26,6 +33,14 @@
       },
       "reason": "Line 412 is the retired proof-system row: it states that ezkl-halo2-kzg-bn254 is refused. The row is the control, not a capability claim.",
       "wave": "RETIRED_ROW"
+    },
+    "docs/collab/HANDOFF.md": {
+      "counts": {
+        "bn254": 2,
+        "kzg": 2
+      },
+      "reason": "Records the KZG/BN254->FRI supersession in the KUN design and the Rust seal decision: the retired scheme is named to document the replacement.",
+      "wave": "HISTORY"
     },
     "scripts/check_import_boundary.py": {
       "counts": {

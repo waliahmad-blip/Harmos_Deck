@@ -44,14 +44,45 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _url_is_async(url: str) -> bool:
+    """True when the URL names an asyncio driver (asyncpg, aiosqlite)."""
+    from sqlalchemy.engine import make_url
+    try:
+        return bool(make_url(url).get_dialect().is_async)
+    except Exception:
+        return False
+
+
+def run_sync_migrations() -> None:
+    """Synchronous path: sqlite scratch databases and psycopg URLs."""
+    from sqlalchemy import create_engine
+    url = config.get_main_option("sqlalchemy.url")
+    engine = create_engine(url, poolclass=pool.NullPool)
+    try:
+        with engine.connect() as connection:
+            do_run_migrations(connection)
+    finally:
+        engine.dispose()
+
+
 def run_migrations_online() -> None:
-    """Run migrations via async engine when HARMOS_DB_URL is async."""
+    """Async engine for an async URL; sync engine for a sync URL.
+
+    The async path reads HARMOS_DB_URL raw: dburl.as_sync rewrites
+    +asyncpg to +psycopg, which fails Neon SNI on the same password.
+    A sqlite:// URL — every test scratch database — is sync, and
+    create_async_engine refuses it: 'pysqlite' is not async.
+    """
     import asyncio
     connectable = config.attributes.get("connection", None)
-    if connectable is None:
+    if connectable is not None:
+        do_run_migrations(connectable)
+        return
+    raw = os.environ.get("HARMOS_DB_URL") or config.get_main_option("sqlalchemy.url")
+    if _url_is_async(raw):
         asyncio.run(run_async_migrations())
     else:
-        do_run_migrations(connectable)
+        run_sync_migrations()
 
 
 async def run_async_migrations() -> None:

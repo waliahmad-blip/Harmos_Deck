@@ -261,13 +261,20 @@ class IdentityStore:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentityUserModel, account.tenant_id)
                 before = row.seal_state_snapshot() if row is not None else None
-                merged = await db.merge(user_to_row(account, row))
-                await SealWriter(db).append(
-                    merged, event_type="USER_UPSERTED", actor=_SEAL_ACTOR,
-                    payload={"tenant_id": account.tenant_id,
-                             "role": account.role, "plan": account.plan},
-                    old_state=before,
-                )
+                # user_to_row mutates the row in place. merge() would
+                # autoflush and _before_flush would see a dirty sealed row
+                # with no leaf staged yet. no_autoflush defers the flush
+                # until after the seal exists.
+                with db.no_autoflush:
+                    merged = await db.merge(user_to_row(account, row))
+                    await SealWriter(db).append(
+                        merged, event_type="USER_UPSERTED", actor=_SEAL_ACTOR,
+                        payload={"tenant_id": account.tenant_id,
+                                 "role": account.role, "plan": account.plan},
+                        old_state=before,
+                    )
+                    from harmos.lib.seal.guard import _unsealed
+                    _unsealed(db).discard(merged)
                 await db.commit()
             return True
         except Exception as exc:
@@ -354,13 +361,16 @@ class IdentityStore:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentitySessionModel, sess.session_id)
                 before = row.seal_state_snapshot() if row is not None else None
-                merged = await db.merge(session_to_row(sess, row))
-                await SealWriter(db).append(
-                    merged, event_type="SESSION_UPSERTED", actor=_SEAL_ACTOR,
-                    payload={"session_id": sess.session_id,
-                             "tenant_id": sess.tenant_id},
-                    old_state=before,
-                )
+                with db.no_autoflush:
+                    merged = await db.merge(session_to_row(sess, row))
+                    await SealWriter(db).append(
+                        merged, event_type="SESSION_UPSERTED", actor=_SEAL_ACTOR,
+                        payload={"session_id": sess.session_id,
+                                 "tenant_id": sess.tenant_id},
+                        old_state=before,
+                    )
+                    from harmos.lib.seal.guard import _unsealed
+                    _unsealed(db).discard(merged)
                 await db.commit()
             return True
         except Exception as exc:
@@ -447,12 +457,15 @@ class IdentityStore:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentityApiKeyModel, meta.key_hash)
                 before = row.seal_state_snapshot() if row is not None else None
-                merged = await db.merge(api_key_to_row(meta, row))
-                await SealWriter(db).append(
-                    merged, event_type="API_KEY_UPSERTED", actor=_SEAL_ACTOR,
-                    payload={"key_id": meta.key_id, "key_hash": meta.key_hash},
-                    old_state=before,
-                )
+                with db.no_autoflush:
+                    merged = await db.merge(api_key_to_row(meta, row))
+                    await SealWriter(db).append(
+                        merged, event_type="API_KEY_UPSERTED", actor=_SEAL_ACTOR,
+                        payload={"key_id": meta.key_id, "key_hash": meta.key_hash},
+                        old_state=before,
+                    )
+                    from harmos.lib.seal.guard import _unsealed
+                    _unsealed(db).discard(merged)
                 await db.commit()
             return True
         except Exception as exc:
@@ -574,7 +587,26 @@ class IdentityStore:
             async with AsyncSessionLocal() as db:
                 row = await db.get(IdentityUserModel, email)
                 if row is None:
-                    db.add(user_to_row(account))
+                    # A creation on a sealed model must carry a leaf. Without
+                    # this the guard fires at commit and the admin is never
+                    # durable — the failure is logged and swallowed, so a fresh
+                    # database silently has no admin.
+                    created = user_to_row(account)
+                    db.add(created)
+                    await db.flush()
+                    await SealWriter(db).append(
+                        created, event_type="USER_UPSERTED", actor=_SEAL_ACTOR,
+                        payload={"tenant_id": account.tenant_id,
+                                 "role": account.role, "plan": account.plan,
+                                 "source": "ensure_admin"},
+                    )
+                    # The guard's _before_commit checks UNSEALED_KEY.
+                    # SealWriter.append adds to TARGETS but does not remove
+                    # from UNSEALED, so a creation sealed here must be
+                    # discarded explicitly or commit fires
+                    # UnsealedMutationError and the admin is never durable.
+                    from harmos.lib.seal.guard import _unsealed
+                    _unsealed(db).discard(created)
                     await db.commit()
                     logger.info("[IDENTITY] Admin account persisted to DB.")
             return True

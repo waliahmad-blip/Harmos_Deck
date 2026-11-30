@@ -1816,8 +1816,12 @@ def containment_operator():
     always clears the override, so no later test inherits it.
     """
     async def _as_containment_officer() -> dict:
+        # Realm-scoped: the dead-mans-switch routes require a tenant that owns a
+        # realm (sentinel.py:787). A containment officer without one is refused,
+        # which is the doctrine; the fixture must model the officer it claims to be.
         return {"tenant_id": "sentinel-suite-officer",
-                "role": "Executive Administrator", "plan": "enterprise"}
+                "role": "Executive Administrator", "plan": "enterprise",
+                "realm_id": "rlm_bazar_genesis"}
 
     app.dependency_overrides[get_current_tenant] = _as_containment_officer
     try:

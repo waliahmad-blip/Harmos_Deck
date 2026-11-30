@@ -71,8 +71,17 @@ async def db(tmp_path):
 
 @pytest.fixture()
 def egress_ok(monkeypatch):
+    """A successful egress. _send_webhook does a real HTTP POST to
+    https://example.test/hook, which fails without network. Mocking it is
+    what makes 'DELIVERED' mean 'the dispatcher succeeded', not 'the
+    internet was up'."""
     monkeypatch.setattr(herald_service.random, "random", lambda: 1.0)
     monkeypatch.setattr(herald_service.random, "uniform", lambda a, b: 5.0)
+
+    async def _fake_send(url, secret, payload):
+        return (200, 5.0, "")
+
+    monkeypatch.setattr(herald_service, "_send_webhook", _fake_send)
 
 
 @pytest.fixture()
@@ -554,7 +563,7 @@ class TestDeliveries:
             await retry_delivery(db, d)
 
     @pytest.mark.asyncio
-    async def test_retry_succeeds_below_cap(self, db, egress_ok):
+    async def test_retry_succeeds_below_cap(self, db, egress_ok, sub, hook):
         d = await _delivery(db, attempts=1)
         out = await retry_delivery(db, d)
         assert out.attempts == 2
@@ -621,7 +630,7 @@ class TestDeliveries:
         assert (await delivery_detail(db, d))["retryable"] is False
 
     @pytest.mark.asyncio
-    async def test_test_webhook_records_delivery(self, db, egress_ok):
+    async def test_test_webhook_records_delivery(self, db, egress_ok, hook):
         s = await _sub(db, "SUB-1")
         d = await _run_test_webhook(db, s)
         assert d.status == "DELIVERED"

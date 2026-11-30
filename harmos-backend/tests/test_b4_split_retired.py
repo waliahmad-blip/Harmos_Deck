@@ -7,6 +7,8 @@ The retirement itself lives in 0015; nothing after it may re-add a column.
 
 from __future__ import annotations
 
+import pathlib
+
 import ast
 import re
 from pathlib import Path
@@ -20,7 +22,25 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _VERSIONS = _BACKEND_ROOT / "migrations" / "versions"
 # The current alembic head. MOVE THIS whenever a migration is added —
 # the test asserts exactly one head and that it equals this.
-_HEAD = "b41d7c2e5a93"
+def _migration_head() -> str:
+    """The chain's head, read from the scripts rather than typed.
+
+    A hardcoded head goes stale the moment a migration lands, and the failure
+    it produces (a stamp mismatch) looks like a broken chain when the chain is
+    fine.
+    """
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    config = Config()
+    config.set_main_option("script_location", str(root / "migrations"))
+    head = ScriptDirectory.from_config(config).get_current_head()
+    assert head, "the migration chain has no head"
+    return head
+
+
+_HEAD = _migration_head()
 _RETIRE_REVISION = 15
 _RETIRED_COLUMNS = ("split_owner_pct", "split_treasury_pct", "split_network_pct")
 _RETIRED_FIELDS = (

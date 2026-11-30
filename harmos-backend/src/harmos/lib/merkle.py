@@ -2131,6 +2131,20 @@ class PQCSigner:
         )
 
     @staticmethod
+    @staticmethod
+    def verify_static(
+        data: bytes, signature_hex: str, public_key_hex: str,
+        context: bytes = b"",
+    ) -> bool:
+        """Alias for verify_signature_static — the name MicroserviceSigner uses.
+
+        Both implementations expose the same interface so a caller can swap
+        one for the other without branching. The body delegates; there is one
+        verification path, not two.
+        """
+        return PQCSigner.verify_message(
+            data, signature_hex, public_key_hex, context=context)
+
     def verify_signature_static(
         digest: bytes | str,
         sig: bytes | str,

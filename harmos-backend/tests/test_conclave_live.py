@@ -84,6 +84,25 @@ class TestConclaveLiveDeep(unittest.TestCase):
         )
         cls.api_headers = {"X-Harmos-API-Key": r.json()["api_key"]}
 
+    @classmethod
+    def tearDownClass(cls):
+        """Remove the dependency override this class installed.
+
+        `app` is a module-level singleton. setUpClass replaces get_db with a
+        mock session and nothing removed it, so every later test file in the
+        same process received a mock instead of a real session. The funnel's
+        begin_registration then called db.add() on a coroutine and raised
+        AttributeError: 'coroutine' object has no attribute 'add'.
+
+        A dependency override is process-wide state. A class that installs one
+        must remove it, or it poisons every test that runs after it.
+        """
+        app.dependency_overrides.pop(get_db, None)
+        try:
+            cls.client.close()
+        except Exception:
+            pass
+
     def setUp(self):
         """Create fresh isolated instances for agent unit tests."""
         self.worker = WorkerAgent()

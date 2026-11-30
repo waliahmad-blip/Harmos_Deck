@@ -94,14 +94,15 @@ async fn sign(
             .map_err(|e| (StatusCode::BAD_REQUEST, format!("context_hex: {}", e)))?
     };
 
-    let mut msg = Vec::with_capacity(ctx.len() + data.len());
-    msg.extend_from_slice(&ctx);
-    msg.extend_from_slice(&data);
-
     let sk = state.sig.secret_key_from_bytes(&state.secret_key)
         .ok_or((StatusCode::INTERNAL_SERVER_ERROR, "invalid sk".to_string()))?;
-    let signature = state.sig.sign(&msg, &sk)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("sign: {:?}", e)))?;
+    let signature = if ctx.is_empty() {
+        state.sig.sign(&data, &sk)
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("sign: {:?}", e)))?
+    } else {
+        state.sig.sign_with_ctx_str(&data, &ctx, &sk)
+            .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, format!("sign_with_ctx_str: {:?}", e)))?
+    };
 
     Ok(Json(SignResponse {
         signature_hex: hex::encode(signature.into_vec()),
@@ -128,25 +129,24 @@ async fn verify(
             .map_err(|e| (StatusCode::BAD_REQUEST, format!("context_hex: {}", e)))?
     };
 
-    let mut msg = Vec::with_capacity(ctx.len() + data.len());
-    msg.extend_from_slice(&ctx);
-    msg.extend_from_slice(&data);
-
     let signature = state.sig.signature_from_bytes(&sig_bytes)
-        .ok_or((StatusCode::BAD_REQUEST, "invalid signature".to_string()))?;
+        .ok_or((StatusCode::BAD_REQUEST, "invalid signature bytes".to_string()))?;
     let public_key = state.sig.public_key_from_bytes(&pk_bytes)
-        .ok_or((StatusCode::BAD_REQUEST, "invalid public key".to_string()))?;
+        .ok_or((StatusCode::BAD_REQUEST, "invalid public key bytes".to_string()))?;
 
-    match state.sig.verify(&msg, &signature, &public_key) {
-        Ok(_) => Ok(Json(VerifyResponse {
-            verified: true,
-            reason: String::new(),
-        })),
-        Err(_) => Ok(Json(VerifyResponse {
-            verified: false,
-            reason: "signature mismatch".to_string(),
-        })),
-    }
+    // liboqs applies the FIPS 204 §5.2 encoding when the context API is used.
+    // Manual prepending produced a different byte string and every
+    // cross-implementation signature failed.
+    let result = if ctx.is_empty() {
+        state.sig.verify(&data, &signature, &public_key)
+    } else {
+        state.sig.verify_with_ctx_str(&data, &signature, &ctx, &public_key)
+    };
+
+    Ok(Json(VerifyResponse {
+        verified: result.is_ok(),
+        reason: if result.is_ok() { String::new() } else { "signature mismatch".to_string() },
+    }))
 }
 
 #[tokio::main]

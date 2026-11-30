@@ -166,6 +166,7 @@ class RealmService:
     async def create_realm(self, owner: BazarHeraldModel, slug: str,
                            name: str, tagline: Optional[str],
                            realm_type: str, accent: str,
+                           owner_tenant_id: Optional[str] = None,
                            db: Optional[AsyncSession] = None
                            ) -> Dict[str, Any]:
         """Spin up a realm. The creator becomes owner (role=owner member
@@ -185,7 +186,12 @@ class RealmService:
             realm = BazarRealmModel(
                 slug=slug, name=name.strip(), tagline=(tagline or None),
                 realm_type=realm_type, status=RealmStatus.ACTIVE,
-                owner_herald_id=owner.herald_id, accent=accent,
+                owner_herald_id=owner.herald_id,
+                # The login account that owns this realm. Distinct from the
+                # trading identity above: a herald is a phone, a tenant is an
+                # email, and realm-scoped routes resolve through this column.
+                owner_tenant_id=owner_tenant_id,
+                accent=accent,
                 member_count=1, activated_at=utc_now(),
             )
             s.add(realm)
@@ -195,14 +201,6 @@ class RealmService:
                 realm_id=realm.realm_id, herald_id=owner.herald_id,
                 role=MemberRole.OWNER)
             s.add(member)
-            await s.flush()
-            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
-                              role=str(member.role),
-                              herald_id=member.herald_id)
-            await s.flush()
-            await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
-                              role=str(member.role),
-                              herald_id=member.herald_id)
             await s.flush()
             await _seal_bazar(s, member, "BAZAR_REALM_MEMBER_JOINED",
                               role=str(member.role),
@@ -218,11 +216,14 @@ class RealmService:
 
             await _seal_bazar(s, realm, "BAZAR_REALM_CREATED",
                               slug=slug, name=realm.name,
-                              realm_type=realm.realm_type)
+                              realm_type=realm.realm_type,
+                              owner_tenant_id=owner_tenant_id or "")
             if owned:
                 await s.flush()
             logger.info("realm created: %s (%s) by %s",
                         realm.realm_id, slug, owner.herald_id)
+            if owner_tenant_id:
+                invalidate_realm_owner_cache(owner_tenant_id)
             return realm.to_dict()
 
     async def update_rules(self, slug: str, owner: BazarHeraldModel,
@@ -881,3 +882,62 @@ __all__ = [
     "realm_service", "dashboard_service", "prefs_service",
     "telemetry_service", "sentinel_service", "link_preview_service",
 ]
+
+# ==============================================================================
+# REALM OWNERSHIP RESOLUTION
+# ==============================================================================
+# A login account (identity_users.tenant_id, an email) may own a realm
+# (bazar_realms.owner_tenant_id). The two identity systems — email for login,
+# phone for trading — share no column, so ownership is the explicit edge.
+#
+# Cached for 60 seconds because every realm-scoped request asks. Invalidated
+# explicitly whenever a realm is created or its owner changes; a stale cache
+# would grant or deny access on a fact that is no longer true.
+#
+# Fail-closed: a database error resolves to None, which the dependency turns
+# into 403. An unreadable ownership table must never mean "allow".
+
+_REALM_OWNER_TTL_SECONDS: float = 60.0
+_realm_owner_cache: dict[str, tuple[float, Optional[str]]] = {}
+
+
+def invalidate_realm_owner_cache(tenant_id: Optional[str] = None) -> None:
+    """Drop one tenant's cached realm, or the whole cache."""
+    if tenant_id is None:
+        _realm_owner_cache.clear()
+    else:
+        _realm_owner_cache.pop(tenant_id, None)
+
+
+async def primary_realm_for_tenant(
+    tenant_id: str, db: Optional[AsyncSession] = None
+) -> Optional[str]:
+    """The realm this login account owns, or None.
+
+    One indexed query, bounded staleness. Returns the oldest realm when a
+    tenant owns several, so the answer is deterministic rather than whichever
+    row the planner happened to return first.
+    """
+    if not tenant_id:
+        return None
+
+    now = time.monotonic()
+    cached = _realm_owner_cache.get(tenant_id)
+    if cached is not None and (now - cached[0]) < _REALM_OWNER_TTL_SECONDS:
+        return cached[1]
+
+    try:
+        async with _OwnedSession(db) as (s, _):
+            realm_id = (await s.execute(
+                select(BazarRealmModel.realm_id)
+                .where(BazarRealmModel.owner_tenant_id == tenant_id)
+                .order_by(BazarRealmModel.created_at.asc())
+                .limit(1)
+            )).scalar_one_or_none()
+    except Exception as exc:  # noqa: BLE001 — fail closed, never 500
+        logger.warning("realm owner lookup failed for %s: %s", tenant_id, exc)
+        return None
+
+    _realm_owner_cache[tenant_id] = (now, realm_id)
+    return realm_id
+

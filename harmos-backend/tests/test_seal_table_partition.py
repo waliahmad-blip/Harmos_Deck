@@ -13,6 +13,14 @@ from harmos.database import Base
 from harmos.lib.seal import SEALED_REGISTRY
 
 SEALED_FILE = pathlib.Path("dev/seal/sealed_tables.txt")
+
+# Tables declared into Base.metadata and SEALED_REGISTRY by other test files,
+# not by the application. test_seal_guard defines seal_dummy and
+# test_cli_verify defines cli_dummy at module level; __init_subclass__
+# registers both at import time, before any fixture runs. They are test
+# artifacts, not application tables, so the partition is over the application
+# tables only.
+_TEST_ARTIFACT_TABLES = frozenset({"cli_dummy", "seal_dummy"})
 EXCLUDED_FILE = pathlib.Path("dev/seal/excluded_tables.txt")
 
 
@@ -22,7 +30,7 @@ def _read(path: pathlib.Path) -> set[str]:
 
 
 def test_every_table_is_sealed_or_excluded():
-    all_tables = set(Base.metadata.tables)
+    all_tables = set(Base.metadata.tables) - _TEST_ARTIFACT_TABLES
     listed = _read(SEALED_FILE) | _read(EXCLUDED_FILE)
     assert all_tables - listed == set(), f"undecided tables: {sorted(all_tables - listed)}"
     assert listed - all_tables == set(), f"listed but absent: {sorted(listed - all_tables)}"
@@ -34,4 +42,23 @@ def test_the_two_lists_do_not_overlap():
 
 
 def test_sealed_list_matches_the_registry():
-    assert _read(SEALED_FILE) == {m.__tablename__ for m in SEALED_REGISTRY}
+    registry = {m.__tablename__ for m in SEALED_REGISTRY} - _TEST_ARTIFACT_TABLES
+    assert _read(SEALED_FILE) == registry
+
+def test_no_undocumented_test_artifact_tables() -> None:
+    """A new test file that declares a dummy table must be named here.
+
+    The partition is over application tables. A test that adds a table to
+    Base.metadata is an artifact, and an undocumented one would silently
+    shrink the partition. This control fails when a third appears.
+    """
+    import harmos.models  # noqa: F401 — populate the registry
+    from harmos.lib.seal import SEALED_REGISTRY
+
+    seen = {t for t in Base.metadata.tables if t.endswith("_dummy")}
+    seen |= {m.__tablename__ for m in SEALED_REGISTRY if m.__tablename__.endswith("_dummy")}
+    undocumented = sorted(seen - _TEST_ARTIFACT_TABLES)
+    assert not undocumented, (
+        "undocumented test-artifact tables: " + ", ".join(undocumented)
+        + " — add them to _TEST_ARTIFACT_TABLES with a reason")
+

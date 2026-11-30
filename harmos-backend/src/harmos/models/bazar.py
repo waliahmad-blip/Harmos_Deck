@@ -220,7 +220,12 @@ class BazarRealmModel(Base, SealedEntityMixin):
     status: Mapped[str] = mapped_column(String(16), default=RealmStatus.DRAFT, index=True)
 
     # ── Ownership ───────────────────────────────────────────────────────
+    # owner_herald_id is the trading identity (phone). owner_tenant_id is the
+    # login account (email, identity_users.tenant_id). A realm has exactly one
+    # owner; a tenant may own several realms. Both are real and both are sealed.
     owner_herald_id: Mapped[str] = mapped_column(String(32), index=True)
+    owner_tenant_id: Mapped[Optional[str]] = mapped_column(
+        String(256), nullable=True, index=True)
 
     # ── Branding (accent from the triad; protocol glyphs stay cyan) ─────
     accent: Mapped[str] = mapped_column(String(8), default="#00E5FF")
@@ -273,6 +278,7 @@ class BazarRealmModel(Base, SealedEntityMixin):
             "tagline": self.tagline,
             "realm_type": self.realm_type,
             "status": self.status,
+            "owner_tenant_id": self.owner_tenant_id,
             "accent": self.accent,
             "public_url": self.public_url,
             "inspection_hours": self.inspection_hours,

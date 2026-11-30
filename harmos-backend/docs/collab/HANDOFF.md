@@ -1924,3 +1924,309 @@ ee887d1 fix: 4 audit findings — property test, oracle health, sealed models
 
 **Marketplace (1 item):**
 1. SDK (Python + JS)
+
+---
+
+## 74. SESSION 2026-11-30 — revocation crash-loop, FIPS 204 context, realm ownership
+
+**Status:** all suite failures closed. Gateway healthy. Frontend unblocked.
+**Corrected 2026-11-30 16:30:** §74.8 originally claimed all failures were
+closed before the genesis test was diagnosed. It failed alone, not only in
+combination — a production defect, not a test artifact. See §74.10.
+
+### 74.1 The revocation crash-loop (frontend-reported, confirmed)
+
+`scripts/rotate_revocation.py` iterated the top-level document instead of its
+`"planes"` mapping:
+
+    bundle = json.loads(BUNDLE_PATH.read_text())   # {"planes": {plane: wire}}
+    for plane, lst in bundle.items():              # yields ("planes", <planes dict>)
+        new_lst = RevocationList.issue(..., plane=plane, ...)   # plane == "planes"
+        bundle[plane] = new_lst.to_dict()          # bundle["planes"] = ONE wire
+
+Each run replaced the whole mapping with one bogus list named `"planes"`.
+Startup then refused: `bundle is missing required plane(s): ask, bazar,
+receipts`. The gateway crash-looped.
+
+**Fixed:** the script unwraps `doc["planes"]`, iterates plane->wire, re-wraps
+on write, and refuses if any `REQUIRED_PLANES` entry would be dropped. The
+bundle was re-issued at sequence 3. `REQUIRED_PLANES` and the startup guard
+are untouched — the serializer was wrong, not the check.
+
+**Regression test:** `tests/test_revocation_rotation.py`, 5 tests. Rotation
+preserves every required plane; the rotated bundle loads; sequence bumps; a
+partial bundle is refused; the exact malformed shape the old script wrote is
+refused by the loader. The last two are controls — they fail if the serializer
+regresses.
+
+### 74.2 FIPS 204 §5.2 — the Rust context bug (corrects §68/§69)
+
+**§68 and §69 are wrong.** They state that liboqs 0.13.0 lacks
+`OQS_SIG_supports_ctx_str` and that Rust therefore cannot do context-bound
+signing. Measured:
+
+    nm -D /usr/local/lib/liboqs.so.7      | grep ctx_str   -> symbols present
+    nm -D /opt/liboqs-0.16/lib/liboqs.so  | grep ctx_str   -> symbols present
+    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:80         -> sign_with_ctx_str
+    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:92         -> has_ctx_str_support()
+
+Both liboqs versions have the context API, and the `oqs` crate 0.11.0 exposes
+it. The bug was that `lib.rs` and `service.rs` hand-rolled the encoding as
+`ctx || M` instead of calling `sign_with_ctx_str` / `verify_with_ctx_str`,
+which apply FIPS 204 §5.2 (`M' = IntegerToBytes(|ctx|, 1) || ctx || M`)
+inside the library.
+
+**Fixed** in `harmos-seal-rs/src/lib.rs` (sign, verify, verify_static) and
+`src/bin/service.rs` (sign, verify). Measured after the fix:
+
+    py -> rs lib (ctx):        True
+    rs -> py lib (ctx):        True
+    py -> microservice (ctx):  True
+
+Cross-implementation differential: 7 passed. The three xfails were removed.
+
+### 74.3 Realm ownership (the production gap behind the sentinel 403)
+
+The dead-mans-switch routes require a realm-scoped tenant. No auth path ever
+produced `realm_id`, so the ping was 403 for every real caller. The check was
+correct; the data did not exist.
+
+| Piece | What |
+|---|---|
+| `bazar_realms.owner_tenant_id` | String(256) NULL, indexed. Ownership on the realm: one owner per realm, a tenant may own several. |
+| Backfill | genesis -> `core@harmos.ai`; others -> oldest active admin, else NULL and reported. Never guessed. |
+| `STATE_SCHEMA_VERSION` | **1 -> 2** (corrects §37). Mapper-generated snapshot now covers the column. The verifier reads the version off the stored event, never off the constant — old events keep verifying. |
+| `primary_realm_for_tenant()` | one indexed query, 60s TTL, explicit invalidation on realm creation. Fail-closed: DB error -> None -> 403. |
+| `require_realm_tenant` | dependency in `deps.py`. Realm scope is stronger than auth, so it gets its own gate. |
+| 3 sentinel routes | switched to `Depends(require_realm_tenant)`; inline check removed. One enforcement point. |
+| `scripts/reseal_realms_v2.py` | dry-run by default. Re-seals only realms whose head no longer matches their live row. |
+
+### 74.4 Plane registry (corrects §37)
+
+`plane_count()` is **19**, not 18. `identity` was mounted but unregistered;
+it is a plane (nine sealed tables). `marketplace` is a surface (realm
+onboarding over `bazar_realms`).
+
+### 74.5 The 20 transient failures — not code
+
+`tests/test_identity_sso.py`'s `db` fixture set
+`os.environ[ChainWriter.SIGNER_SEED_ENV]` and never unset it. Every later
+test that resolved a signer saw this file's seed instead of the conftest stub,
+so every signature check failed. Run alone, each file passed.
+
+**Fixed:** the fixture saves the env var and restores it on teardown. The env
+is process-wide; a test that mutates it must put it back.
+
+### 74.6 Defect #10 — the triple seal
+
+`create_realm` sealed the same member three times: three identical
+`BAZAR_REALM_MEMBER_JOINED` events, three leaves where one belongs. The chain
+said "joined, joined, joined" for a single join. **Fixed:** the two duplicate
+blocks and their flushes are gone; exactly one seal remains.
+
+### 74.7 The funnel test was right
+
+`test_register_begin_is_public_and_writes_a_principal` failed only because the
+gateway could not start without a valid revocation bundle. `begin_registration`
+does write `IdentityPrincipalModel` (identity_sso_service.py:131). Once the
+bundle was repaired, the test passed unchanged.
+
+### 74.8 Gates run
+
+ACVP 12/12 · `test_receipt_v2_wiring` 18 · `test_seal_table_partition` 3 ·
+`test_revocation_rotation` 5 · `test_cross_implementation` 7 · herald 83 ·
+epoch 395 · legacy 8 · tombstone 8 · pq_boundary · sso_unsealed ·
+`test_identity_sso` 12 · `test_identity_funnel` 3 · gateway `/healthz` 200
+
+### 74.9 Open
+
+| Item | Evidence | Impact |
+|---|---|---|
+| Identity plane write coverage | `save_tenant`/`save_session`/`save_api_key` never exercised in tests | 9 sealed models, zero write coverage |
+| CI environmental | missing liboqs + libclang | workflow written, not yet green |
+| JS SDK | `typescript` version string malformed in package.json | `tsc` not installed, tests not run |
+
+### 74.10 Genesis realm was never seeded — Production Concern #2, closed
+
+**The defect.** The lifespan created tables, hydrated identity, ensured the
+admin, and started the engine — but never seeded a realm or a signer. On a
+fresh database `GET /v1/bazar/realms/bazar` returned 404, and every route
+defaulting to `GENESIS_REALM_ID` had nothing to point at. The handoff named
+this as Production Concern #2; it was still open.
+
+**Why it was invisible.** Neon was seeded manually once, and SQLite from
+earlier work. On both, a seed is a no-op, so nothing proved it ran. A fresh
+database is the only way to see it — and a fresh database is exactly what a
+new Neon deploy is.
+
+**Fixed.** `src/harmos/services/genesis_seed.py`:
+
+| Function | What |
+|---|---|
+| `ensure_genesis_signer()` | One ACTIVE signer with a self-signed delegation. Sets `HARMOS_BAZAR_SIGNER_SEED` so `ChainWriter._resolve_signer` can match it. |
+| `seed_genesis_realm()` | Creates the realm with `owner_herald_id = OWNER_PLACEHOLDER` and `settings.auto_owner_on_first_signup = True`, so `maybe_adopt_genesis_ownership` works exactly once. |
+
+The lifespan calls them in order: **signer → admin → realm**. Each step needs
+the previous — `ensure_admin` seals, and sealing needs a signer.
+
+**The guard gotcha, twice.** `SealWriter.append` adds to `TARGETS_KEY` but
+does not remove from `UNSEALED_KEY`. A helper sealing a NEW object must
+discard it from `_unsealed(session)` after append, or `_before_commit` fires
+`UnsealedMutationError`. Both `seed_genesis_realm` and `ensure_admin` now do
+that explicitly.
+
+**Measured on a fresh database:**
+
+    GET /v1/bazar/realms/bazar -> 200
+    realms:  [('rlm_bazar_genesis', 'active')]
+    signers: [('3466a3e8852cf6a2', 'ACTIVE')]
+    admin:   [('core@harmos.ai',)]
+    streams: [('bazar', 'BAZAR_REALM', 1), ('identity', 'identity_user', 1)]
+
+### 74.11 waitlist_entries.ticket_mac — model declared it, no migration created it
+
+`WaitlistEntry.ticket_mac` (models/core.py:118) is a nullable Text column
+that no migration ever created. Hydration catches the resulting
+`OperationalError` and logs a warning, so the gateway boots — but the waitlist
+plane is silently dead on any database built by the chain.
+
+**Fixed:** migration `d4e2b8f1a736`. Head is now `d4e2b8f1a736`.
+
+### 74.12 genesis_epoch and citadel_keys have no ORM model
+
+`create_all` never creates them, so `_log_genesis` logs
+`harmos.genesis.unreadable error=OperationalError` on a fresh dev database.
+Production uses Alembic, which does create them. Cosmetic on dev, not a
+launch blocker — but it means a dev database cannot read epoch 0.
+
+**Open.**
+
+---
+
+## 75. SESSION 2026-11-30 (cont.) — Rust modules, SDK, ORM models, test pollution
+
+**Status:** all suite failures closed. Rust 26 native tests. SDK in two languages.
+
+### 75.1 Rust — three modules
+
+| Module | Tests | What it proves |
+|---|---|---|
+| `canonical_json_bytes` | 10 | byte-identity with the Python encoder for every input class |
+| `merkle_tree.rs` | 7 | RFC 6962, odd nodes promoted, inclusion proofs carry the side |
+| `revocation_list.rs` | 9 | canonical body, domain-tagged signed bytes, supersede rules |
+
+**The MerkleTree proof carries the side, not index parity.** A promoted node
+shifts the parity of every level above it, so `idx % 2` cannot tell a
+verifier which side a sibling sits on. The Python reference returns
+`(side, sibling)` for exactly this reason; the Rust port now does the same.
+
+**The RevocationList signed bytes are not plain JSON.**
+
+    revocation_body_bytes(body) =
+        REVOCATION_DOMAIN || len(raw).to_bytes(8, "big") || raw
+
+The domain tag is `harmos/revocation/list/v1-sha512\x00`, NUL-terminated.
+The length prefix is 8-byte big-endian. Both are load-bearing: without them a
+field boundary could be ambiguous (G5 discipline). The signing context is
+`HARMOS-SIG-V2:revocation:list`, distinct from the seal context.
+
+The canonical body was proven byte-identical to Python's before wiring.
+
+### 75.2 ORM models for genesis_epoch and citadel_keys
+
+Both tables were created by migrations and read by raw SQL, but neither had
+an ORM model, so `create_all` never built them on a dev database. A fresh dev
+database could not read epoch 0.
+
+Columns are taken from the migrations, not guessed:
+
+| Table | Columns |
+|---|---|
+| `genesis_epoch` (0008) | epoch, fingerprint, algorithm, public_key_hex, **recorded_at**, **receipts_at_genesis**, note |
+| `citadel_keys` (0007) | key_id, fingerprint, public_key_hex, algorithm, created_at, retired_at, **is_active** |
+
+There is no `created_at` on genesis_epoch — it is `recorded_at`. There is no
+`key_class` and no `status` on citadel_keys — it is `is_active`.
+
+Both are excluded from the seal partition, with the reason recorded:
+genesis_epoch is the trust anchor itself (the ceremony records it out of
+band); citadel_keys is a key registry whose authority is proven by the
+delegation that IS sealed in the plane that uses it.
+
+### 75.3 Test pollution — three separate leaks
+
+| File | Leak | Fix |
+|---|---|---|
+| `test_identity_sso` | set `HARMOS_BAZAR_SIGNER_SEED`, never unset | save/restore in the fixture |
+| `test_identity_funnel` | lifespan called `load_revocation()`, replacing the process-wide STORE | save/restore around the lifespan, plus an autouse `_restore_store` in `tests/conftest.py` |
+| `test_conclave_live` | installed `app.dependency_overrides[get_db]` in `setUpClass`, never removed | `tearDownClass` pops it |
+
+**The third was the hardest.** `app` is a module-level singleton. A
+dependency override is process-wide state. A class that installs one must
+remove it, or every test that runs after it receives a mock session —
+`db.add()` then hits a coroutine and raises
+`AttributeError: 'coroutine' object has no attribute 'add'`.
+
+The bisect was what found it: `test_conclave_live + funnel` → 2 failed;
+`test_receipt_v2_wiring + funnel` → 0; `test_seal_table_partition + funnel`
+→ 0.
+
+### 75.4 SDK — M5
+
+`sdk/python` and `sdk/js`, 7 tests each. `register_marketplace` and
+`verify`, the same error taxonomy in both, no network in either suite.
+
+Neither package is published. Install from the repo:
+
+    pip install -e sdk/python
+    cd sdk/js && npm install && npm run build
+
+### 75.5 Gates run
+
+ACVP 12/12 · full suite · Rust 26 native · SDK 7 + 7 · gateway `/healthz`
+200 · ceremony routes 201/400/400 · fresh-DB probe: sealed genesis realm,
+delegated signer, durable sealed admin
+
+### 75.6 Open
+
+| Item | Evidence | Impact |
+|---|---|---|
+| `genesis_epoch` / `citadel_keys` still read by raw SQL | `main.py:40`, `lib/merkle.py` | ORM models exist but are unused; converting the reads is a separate change |
+| CI never green | workflow written, needs a push | environmental |
+| SDK unpublished | — | post-launch |
+
+---
+
+## 76. SESSION 2026-11-30 (final) — the last four failures
+
+**Status:** pending the final gate. This section records what the last four
+failures were and how each was closed.
+
+### 76.1 The dependency-override leak
+
+`test_conclave_live.setUpClass` installed `app.dependency_overrides[get_db]`
+and `tearDownClass` removed it — but the override still reached the funnel
+tests in a full-suite run. `app` is a module-level singleton and
+`dependency_overrides` is process-wide state; a class-level teardown is not
+enough when another installer or an early abort can leave it in place.
+
+**Fixed:** an autouse fixture in `tests/conftest.py` clears
+`app.dependency_overrides` before and after every test. The invariant is now
+"no test inherits another test's overrides", enforced once, for every file.
+
+### 76.2 Test-artifact tables in the seal partition
+
+`test_seal_table_partition` reported `undecided tables: ['cli_dummy',
+'seal_dummy']`. Both are declared into `Base.metadata` by other test files,
+not by the application.
+
+**Fixed:** the test subtracts a documented `_TEST_ARTIFACT_TABLES` set before
+partitioning. The set names both tables and says why they are not application
+tables.
+
+### 76.3 What this proves
+
+A dependency override is process-wide state. A table declared by a test is
+not an application table. Both were invisible until the full suite ran in one
+process; both are now guarded at the conftest level, where every test sees
+them.

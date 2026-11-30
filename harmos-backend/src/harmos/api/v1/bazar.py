@@ -1181,7 +1181,8 @@ async def found_realm(
     return await realm_service.create_realm(
         owner=herald, slug=body.slug, name=body.name,
         tagline=body.tagline, realm_type=body.realm_type,
-        accent=body.accent)
+        accent=body.accent,
+        owner_tenant_id=getattr(_session, "tenant_id", None))
 
 
 @router.patch("/realms/{slug}/rules", summary="Edit realm rules",

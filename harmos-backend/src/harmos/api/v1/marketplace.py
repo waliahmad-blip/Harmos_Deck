@@ -63,7 +63,9 @@ async def register_marketplace(
     realm_result = await realm_service.create_realm(
         herald, slug=body.slug, name=body.name,
         tagline=body.tagline, realm_type=body.realm_type,
-        accent=body.accent, db=db,
+        accent=body.accent,
+        owner_tenant_id=getattr(_session, "tenant_id", None),
+        db=db,
     )
     if isinstance(realm_result, dict):
         realm_id = realm_result.get("realm_id")

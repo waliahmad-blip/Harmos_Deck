@@ -1,4 +1,7 @@
 use pyo3::prelude::*;
+
+pub mod merkle_tree;
+pub mod revocation_list;
 use pyo3::types::PyBytes;
 use sha2::{Digest, Sha512};
 use oqs::sig::{Sig, Algorithm};
@@ -125,31 +128,32 @@ impl PQCSigner {
     /// Context is prepended to data (FIPS 204 §5.2).
     #[pyo3(signature = (data, context=None))]
     fn sign(&self, data: &[u8], context: Option<&[u8]>) -> PyResult<String> {
-        let ctx = context.unwrap_or(b"");
-        let mut msg = Vec::with_capacity(ctx.len() + data.len());
-        msg.extend_from_slice(ctx);
-        msg.extend_from_slice(data);
-
+        // liboqs does the FIPS 204 §5.2 encoding internally when the context
+        // API is used. Manual prepending produced a different byte string and
+        // every cross-implementation signature failed. Use the native API.
         let secret_key = self.sig.secret_key_from_bytes(&self.secret_key)
             .ok_or_else(|| pyo3::exceptions::PyValueError::new_err(
                 "invalid secret key bytes"))?;
-        let signature = self.sig.sign(&msg, &secret_key)
-            .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(
-                format!("sign failed: {:?}", e)))?;
+        let signature = match context {
+            Some(ctx) if !ctx.is_empty() => {
+                self.sig.sign_with_ctx_str(data, ctx, &secret_key)
+                    .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(
+                        format!("sign_with_ctx_str failed: {:?}", e)))?
+            }
+            _ => {
+                self.sig.sign(data, &secret_key)
+                    .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(
+                        format!("sign failed: {:?}", e)))?
+            }
+        };
         Ok(hex::encode(signature.into_vec()))
     }
 
     /// Verify signature with context binding.
     #[pyo3(signature = (data, signature_hex, context=None))]
     fn verify(&self, data: &[u8], signature_hex: &str, context: Option<&[u8]>) -> PyResult<bool> {
-        let ctx = context.unwrap_or(b"");
-        let mut msg = Vec::with_capacity(ctx.len() + data.len());
-        msg.extend_from_slice(ctx);
-        msg.extend_from_slice(data);
-
         let sig_bytes = hex::decode(signature_hex)
             .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
-
         let signature = self.sig.signature_from_bytes(&sig_bytes)
             .ok_or_else(|| pyo3::exceptions::PyValueError::new_err(
                 "invalid signature bytes"))?;
@@ -157,10 +161,13 @@ impl PQCSigner {
             .ok_or_else(|| pyo3::exceptions::PyValueError::new_err(
                 "invalid public key bytes"))?;
 
-        match self.sig.verify(&msg, &signature, &public_key) {
-            Ok(_) => Ok(true),
-            Err(_) => Ok(false),
-        }
+        let result = match context {
+            Some(ctx) if !ctx.is_empty() => {
+                self.sig.verify_with_ctx_str(data, &signature, ctx, &public_key)
+            }
+            _ => self.sig.verify(data, &signature, &public_key),
+        };
+        Ok(result.is_ok())
     }
 
     /// Static verify — verify with explicit public key.
@@ -172,11 +179,6 @@ impl PQCSigner {
         let sig = Sig::new(Algorithm::MlDsa87)
             .map_err(|e| pyo3::exceptions::PyRuntimeError::new_err(
                 format!("ML-DSA-87 init failed: {:?}", e)))?;
-
-        let ctx = context.unwrap_or(b"");
-        let mut msg = Vec::with_capacity(ctx.len() + data.len());
-        msg.extend_from_slice(ctx);
-        msg.extend_from_slice(data);
 
         let sig_bytes = hex::decode(signature_hex)
             .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
@@ -190,10 +192,13 @@ impl PQCSigner {
             .ok_or_else(|| pyo3::exceptions::PyValueError::new_err(
                 "invalid public key bytes"))?;
 
-        match sig.verify(&msg, &signature, &public_key) {
-            Ok(_) => Ok(true),
-            Err(_) => Ok(false),
-        }
+        let result = match context {
+            Some(ctx) if !ctx.is_empty() => {
+                sig.verify_with_ctx_str(data, &signature, ctx, &public_key)
+            }
+            _ => sig.verify(data, &signature, &public_key),
+        };
+        Ok(result.is_ok())
     }
 
     #[getter]
@@ -223,6 +228,250 @@ fn harmos_seal_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(merkle_root, m)?)?;
     m.add_function(wrap_pyfunction!(domain_leaf_hash, m)?)?;
     m.add_function(wrap_pyfunction!(domain_canonical_hash, m)?)?;
+    m.add_function(wrap_pyfunction!(canonical_json_bytes, m)?)?;
     m.add_class::<PQCSigner>()?;
     Ok(())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// canonical_json_bytes — the seal layer's one byte representation
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Contract, inherited from the Python implementation and not negotiable:
+//   - object keys emitted in sorted order
+//   - separators compact: "," and ":" with no whitespace
+//   - strings escape to ASCII (\uXXXX for anything >= 0x7f)
+//   - booleans REFUSED (platform repr drift)
+//   - floats REFUSED (their repr is platform history)
+//   - None becomes the literal null
+//   - unknown types REFUSED
+//
+// The differential test proves byte-identity against the Python path for
+// every input class. A mismatch names the input, so a divergence is found
+// here rather than in a signed receipt.
+
+use pyo3::exceptions::PyValueError;
+use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
+
+fn escape_ascii(s: &str, out: &mut Vec<u8>) {
+    out.push(b'"');
+    for ch in s.chars() {
+        match ch {
+            '"' => out.extend_from_slice(b"\\\""),
+            '\\' => out.extend_from_slice(b"\\\\"),
+            '\n' => out.extend_from_slice(b"\\n"),
+            '\r' => out.extend_from_slice(b"\\r"),
+            '\t' => out.extend_from_slice(b"\\t"),
+            '\u{08}' => out.extend_from_slice(b"\\b"),
+            '\u{0c}' => out.extend_from_slice(b"\\f"),
+            c if (c as u32) < 0x20 => {
+                out.extend_from_slice(format!("\\u{:04x}", c as u32).as_bytes())
+            }
+            c if (c as u32) < 0x7f => out.push(c as u8),
+            c => {
+                let cp = c as u32;
+                if cp <= 0xFFFF {
+                    out.extend_from_slice(format!("\\u{:04x}", cp).as_bytes())
+                } else {
+                    let v = cp - 0x10000;
+                    let hi = 0xD800 + (v >> 10);
+                    let lo = 0xDC00 + (v & 0x3FF);
+                    out.extend_from_slice(format!("\\u{:04x}\\u{:04x}", hi, lo).as_bytes())
+                }
+            }
+        }
+    }
+    out.push(b'"');
+}
+
+fn encode_value(obj: &Bound<'_, PyAny>, out: &mut Vec<u8>) -> PyResult<()> {
+    if obj.is_none() {
+        out.extend_from_slice(b"null");
+        return Ok(());
+    }
+    if obj.is_instance_of::<PyBool>() {
+        return Err(PyValueError::new_err(
+            "booleans are outside the canonical receipt vocabulary",
+        ));
+    }
+    if let Ok(s) = obj.downcast::<PyString>() {
+        escape_ascii(&s.to_string_lossy(), out);
+        return Ok(());
+    }
+    if obj.is_instance_of::<PyFloat>() {
+        return Err(PyValueError::new_err(
+            "floats have no canonical JSON encoding",
+        ));
+    }
+    if let Ok(i) = obj.downcast::<PyInt>() {
+        out.extend_from_slice(i.to_string().as_bytes());
+        return Ok(());
+    }
+    if let Ok(l) = obj.downcast::<PyList>() {
+        out.push(b'[');
+        for (idx, item) in l.iter().enumerate() {
+            if idx > 0 { out.push(b','); }
+            encode_value(&item, out)?;
+        }
+        out.push(b']');
+        return Ok(());
+    }
+    if let Ok(t) = obj.downcast::<PyTuple>() {
+        out.push(b'[');
+        for (idx, item) in t.iter().enumerate() {
+            if idx > 0 { out.push(b','); }
+            encode_value(&item, out)?;
+        }
+        out.push(b']');
+        return Ok(());
+    }
+    if let Ok(d) = obj.downcast::<PyDict>() {
+        let mut keys: Vec<String> = Vec::with_capacity(d.len());
+        for (k, _v) in d.iter() {
+            let ks = k.downcast::<PyString>().map_err(|_| {
+                PyValueError::new_err("mapping keys must be str")
+            })?;
+            keys.push(ks.to_string_lossy().to_string());
+        }
+        keys.sort();
+        out.push(b'{');
+        for (idx, key) in keys.iter().enumerate() {
+            if idx > 0 { out.push(b','); }
+            escape_ascii(key, out);
+            out.push(b':');
+            let v = d.get_item(key.as_str())?
+                .ok_or_else(|| PyValueError::new_err("object key vanished mid-encode"))?;
+            encode_value(&v, out)?;
+        }
+        out.push(b'}');
+        return Ok(());
+    }
+    Err(PyValueError::new_err(format!(
+        "{} has no canonical JSON encoding",
+        obj.get_type().name()?.to_string_lossy()
+    )))
+}
+
+fn encode_canonical(value: &Bound<'_, PyAny>) -> PyResult<Vec<u8>> {
+    let mut out: Vec<u8> = Vec::with_capacity(256);
+    encode_value(value, &mut out)?;
+    Ok(out)
+}
+
+#[pyfunction]
+fn canonical_json_bytes(value: &Bound<'_, PyAny>) -> PyResult<Vec<u8>> {
+    encode_canonical(value)
+}
+
+#[cfg(test)]
+mod canonical_json_tests {
+    use std::sync::Once;
+
+    static INIT: Once = Once::new();
+
+    fn init() {
+        INIT.call_once(|| {
+            pyo3::prepare_freethreaded_python();
+        });
+    }
+
+    use super::encode_canonical;
+    use pyo3::prelude::*;
+    use pyo3::types::{PyDict, PyList, PyString};
+
+    #[test]
+    fn null_encodes() {
+        Python::with_gil(|py| {
+            assert_eq!(encode_canonical(py.None().bind(py)).unwrap(), b"null");
+        });
+    }
+
+    #[test]
+    fn int_encodes() {
+        Python::with_gil(|py| {
+            let v: i64 = 123;
+            let obj = v.into_py(py);
+            assert_eq!(encode_canonical(obj.bind(py)).unwrap(), b"123");
+        });
+    }
+
+    #[test]
+    fn string_ascii() {
+        Python::with_gil(|py| {
+            let v = PyString::new_bound(py, "abc");
+            assert_eq!(encode_canonical(v.as_any()).unwrap(), b"\"abc\"");
+        });
+    }
+
+    #[test]
+    fn string_unicode_escaped() {
+        Python::with_gil(|py| {
+            let v = PyString::new_bound(py, "\u{00e9}");
+            assert_eq!(encode_canonical(v.as_any()).unwrap(), b"\"\\u00e9\"");
+        });
+    }
+
+    #[test]
+    fn string_emoji_surrogate_pair() {
+        Python::with_gil(|py| {
+            let v = PyString::new_bound(py, "\u{1f510}");
+            assert_eq!(
+                encode_canonical(v.as_any()).unwrap(),
+                b"\"\\ud83d\\udd10\""
+            );
+        });
+    }
+
+    #[test]
+    fn list_encodes() {
+        Python::with_gil(|py| {
+            let l = PyList::new_bound(py, [1i64, 2, 3]);
+            assert_eq!(encode_canonical(l.as_any()).unwrap(), b"[1,2,3]");
+        });
+    }
+
+    #[test]
+    fn dict_sorted() {
+        Python::with_gil(|py| {
+            let d = PyDict::new_bound(py);
+            d.set_item("b", 1i64).unwrap();
+            d.set_item("a", 2i64).unwrap();
+            assert_eq!(
+                encode_canonical(d.as_any()).unwrap(),
+                b"{\"a\":2,\"b\":1}"
+            );
+        });
+    }
+
+    #[test]
+    fn bool_refused() {
+        Python::with_gil(|py| {
+            let v: bool = true;
+            let obj = v.into_py(py);
+            assert!(encode_canonical(obj.bind(py)).is_err());
+        });
+    }
+
+    #[test]
+    fn float_refused() {
+        Python::with_gil(|py| {
+            let v: f64 = 1.5;
+            let obj = v.into_py(py);
+            assert!(encode_canonical(obj.bind(py)).is_err());
+        });
+    }
+
+    #[test]
+    fn nested_roundtrip() {
+        Python::with_gil(|py| {
+            let d = PyDict::new_bound(py);
+            let inner = PyDict::new_bound(py);
+            inner.set_item("y", 1i64).unwrap();
+            d.set_item("x", inner).unwrap();
+            assert_eq!(
+                encode_canonical(d.as_any()).unwrap(),
+                b"{\"x\":{\"y\":1}}"
+            );
+        });
+    }
 }

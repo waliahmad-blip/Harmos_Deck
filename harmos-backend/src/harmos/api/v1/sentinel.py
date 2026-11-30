@@ -23,7 +23,7 @@ from pydantic import BaseModel, Field
 
 from harmos.config import settings
 from harmos.core.security import check_permission
-from harmos.deps import get_current_tenant, require_auth
+from harmos.deps import get_current_tenant, require_auth, require_realm_tenant
 from harmos.lib.merkle import KeyNotConfiguredError, PQCSigner
 
 # Nonce replay protection: seen nonces with timestamps
@@ -777,18 +777,14 @@ async def query_watchdog_status(
 
 @router.post("/sentinel/dead-mans-switch/ping")
 async def ping_dead_mans_switch(
-    tenant: dict = Depends(get_current_tenant),
+    tenant: dict = Depends(require_realm_tenant),
 ) -> Dict[str, Any]:
     """
     Pets the hardware Dead Man's Switch by emitting a pulse to prevent automated panic trip.
     """
     _require_containment_override(tenant)
-    # Realm check: tenant must own a realm (not just any tenant)
-    realm_id = tenant.get("realm_id")
-    if not realm_id:
-        raise HTTPException(
-            status_code=403,
-            detail="dead-mans-switch requires a realm-scoped tenant")
+    # Realm scope is guaranteed by require_realm_tenant, which attaches
+    # realm_id to the tenant dict or refuses with 403 before this body runs.
     pulse = sentinel_pipeline.emit_heartbeat()
     dms = sentinel_pipeline.dead_mans_switch
     tripped, status_data = dms.evaluate_switch()
@@ -805,7 +801,7 @@ async def ping_dead_mans_switch(
 
 @router.post("/sentinel/dead-mans-switch/rearm")
 async def rearm_dead_mans_switch(
-    tenant: dict = Depends(get_current_tenant),
+    tenant: dict = Depends(require_realm_tenant),
 ) -> Dict[str, Any]:
     """Clear a tripped latch. The only way out of a trip, because a pulse no
     longer clears it. Requires containment_override and is recorded."""
@@ -825,7 +821,7 @@ async def rearm_dead_mans_switch(
 @router.post("/sentinel/dead-mans-switch/configure")
 async def configure_dead_mans_switch(
     body: DMSConfigureRequest,
-    tenant: dict = Depends(get_current_tenant),
+    tenant: dict = Depends(require_realm_tenant),
 ) -> Dict[str, Any]:
     """
     Reconfigures the Dead Man's Switch silence timeout. Requires containment_override

@@ -9,8 +9,33 @@ local src so the mutants copy wins.
 
 No-op for normal runs: _here.name is the repo directory, not "mutants".
 """
+import os
 import sys
 from pathlib import Path
+
+# Tests run against SQLite. The production .env has USE_SQLITE=false
+# (Neon), but the suite needs a disposable database and the funnel
+# tests read settings.SQLITE_PATH directly.
+os.environ.setdefault("USE_SQLITE", "true")
+os.environ.setdefault("SQLITE_PATH", "/tmp/harmos_test.db")
+
+# The gateway refuses to start without a signed revocation bundle. The real
+# bundle lives in ~/.config/harmos/ and is produced by the rotation timer.
+# Point the test session at it rather than synthesising one — the bundle is
+# signed by the real Genesis key, so the startup path is exercised for real.
+from pathlib import Path as _P
+_rev_bundle = _P.home() / ".config" / "harmos" / "revocation_bundle.json"
+if _rev_bundle.exists():
+    os.environ.setdefault("HARMOS_REVOCATION_LIST_PATH", str(_rev_bundle))
+    _pqc_env = _P.home() / ".config" / "harmos" / "pqc.env"
+    if _pqc_env.exists():
+        for _line in _pqc_env.read_text().splitlines():
+            if _line.startswith("HARMOS_REVOCATION_GENESIS_PUBKEY="):
+                os.environ.setdefault(
+                    "HARMOS_REVOCATION_GENESIS_PUBKEY",
+                    _line.split("=", 1)[1].strip().strip("'\""),
+                )
+                break
 
 _here = Path(__file__).resolve().parent
 _src = _here / "src"
@@ -93,7 +118,7 @@ def _stub_signer_resolver():
 # Default off; on only for files that PROVE the guard fires or check that
 # sealed paths emit leaves.
 
-_SEAL_MODULE_PREFIXES = ("test_s5_", "test_s6_", "test_s7_", "test_s8", "test_seal_")
+_SEAL_MODULE_PREFIXES = ("test_s5_", "test_s6_", "test_s7_", "test_s8", "test_seal_", "test_identity_")
 _SEAL_DIR_MARKERS = ("/properties/", "/integration/")
 
 

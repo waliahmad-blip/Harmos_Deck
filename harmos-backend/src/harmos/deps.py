@@ -111,6 +111,33 @@ def require_role(required_permission: str):
     return dependency
 
 
+async def require_realm_tenant(
+    tenant: dict = Depends(get_current_tenant),
+) -> dict:
+    """A tenant that owns a realm. Realm scope is stronger than authentication.
+
+    Authentication answers "who are you"; this answers "what do you own". A
+    route that mutates realm-scoped state needs both, so the check lives in a
+    dependency rather than being repeated inline at each route — one place to
+    audit, one place to change.
+
+    The tenant dict is returned with ``realm_id`` attached, so a route reads it
+    from the same object it already receives.
+    """
+    if tenant.get("realm_id"):
+        return tenant
+
+    from harmos.services.bazar_realm import primary_realm_for_tenant
+
+    realm_id = await primary_realm_for_tenant(tenant["tenant_id"])
+    if not realm_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="this route requires a tenant that owns a realm",
+        )
+    return {**tenant, "realm_id": realm_id}
+
+
 async def require_auth(
     request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_scheme),
