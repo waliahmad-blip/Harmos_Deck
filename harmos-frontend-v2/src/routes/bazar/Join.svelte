@@ -350,6 +350,7 @@
     digits = Array.from({ length: CODE_LEN }, () => "");
   }
 
+  let passName = $state("");
   async function enrollPasskey(): Promise<void> {
     if (passState === "working") return;
     if (typeof window === "undefined" || !window.PublicKeyCredential || !navigator.credentials) {
@@ -360,7 +361,7 @@
     passState = "working";
     passNote = "";
     const begin = await call<Record<string, unknown>>("/v1/identity/register/begin", {
-      display_name: herald?.display_name ?? "Herald",
+      display_name: passName.trim() || herald?.display_name || "Herald",
     });
     if (!begin.ok || !begin.data) {
       passState = "refused";
@@ -754,6 +755,9 @@
                   <span class="jn-evid-v" class:unknown={evidenceClass === ""}>{evidenceClass || "UNVERIFIED"}</span>
                 </div>
               {/if}
+              <label class="jn-lab" for="jn-pass-name">DISPLAY NAME</label>
+              <input id="jn-pass-name" class="jn-input" type="text" bind:value={passName} placeholder="Noor" maxlength="64" autocomplete="nickname" />
+              <p class="dn-hint">The name shown on your passport and receipts. Any name — not an email, not verified.</p>
               <button type="button" class="jn-pass-go" disabled={passState === "working" || passState === "linked"} onclick={() => void enrollPasskey()}>
                 {passState === "working" ? "AWAITING AUTHENTICATOR" : passState === "linked" ? "PASSKEY BOUND" : "BIND A PASSKEY"}
               </button>
