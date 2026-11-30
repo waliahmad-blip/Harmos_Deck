@@ -1040,4 +1040,6 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.jn-input:focus-visible { outline: none; border-color: rgba(251,191,36,.6); box-shadow: 0 0 0 3px rgba(251,191,36,.15); }
+@media (prefers-reduced-motion: reduce) { .jn-input { transition: none; } }
 </style>

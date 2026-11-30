@@ -12,3 +12,7 @@ test("display-name field explains itself", () => {
   assert.match(j, /passport and receipts/);
   assert.match(j, /not an email, not verified/);
 });
+test("field has focus ring + reduced-motion guard", () => {
+  assert.match(j, /\.jn-input:focus-visible/);
+  assert.match(j, /prefers-reduced-motion/);
+});
