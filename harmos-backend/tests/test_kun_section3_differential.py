@@ -110,14 +110,43 @@ def test_coefficients_are_real_for_hermitian() -> None:
 # ── The spectrum ────────────────────────────────────────────────────────
 
 def test_spectrum_of_mixed_state_is_four_quarters() -> None:
-    """The spectrum of I/4 is {0.25, 0.25, 0.25, 0.25}."""
+    """The spectrum of I/4 is {0.25, 0.25, 0.25, 0.25}.
+
+    A quadruple root is ill-conditioned: numpy.roots uses the companion
+    matrix, which loses ~4 digits on repeated roots. The error is ~3.5e-5,
+    expected, not a bug. The tolerance is 1e-4 for that reason.
+
+    The circuit does NOT compute roots. It supplies lambda as a witness and
+    constrains it by the characteristic polynomial. The residual check below
+    is what the circuit actually does.
+    """
     d = 4
     p = power_sums(_mixed_state(d), d)
     c = char_poly_from_newton(p, d)
     roots = spectrum_from_char_poly(c, d)
     for r in roots:
-        assert abs(r.real - 0.25) < 1e-6, f"root {r} is not 0.25"
-        assert abs(r.imag) < 1e-6, f"root {r} has imaginary part"
+        assert abs(r.real - 0.25) < 1e-4, f"root {r} is not 0.25 (tol 1e-4)"
+        assert abs(r.imag) < 1e-4, f"root {r} has imaginary part"
+
+
+def test_spectrum_roots_satisfy_the_polynomial() -> None:
+    """Every root, plugged back into the polynomial, gives ~0.
+
+    This is the check the circuit performs: it does not compute the root, it
+    verifies that the supplied lambda satisfies the characteristic equation.
+    """
+    d = 4
+    p = power_sums(_mixed_state(d), d)
+    c = char_poly_from_newton(p, d)
+    roots = spectrum_from_char_poly(c, d)
+
+    for r in roots:
+        # Evaluate lambda^d + c_1 lambda^{d-1} + ... + c_d at lambda = r.
+        acc = complex(1.0, 0.0)
+        for ck in c:
+            acc = acc * r + ck
+        assert abs(acc) < 1e-6, (
+            f"root {r} does not satisfy the polynomial: residual {acc}")
 
 
 def test_spectrum_of_pure_state_is_one_and_zeros() -> None:

@@ -37,6 +37,7 @@ dependencies = [
     "bcrypt==4.0.1",
     "pycryptodomex>=3.20,<4",
     "liboqs-python>=0.16.0,<0.17",
+    "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
