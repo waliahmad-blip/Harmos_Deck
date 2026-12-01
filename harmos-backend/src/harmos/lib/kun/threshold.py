@@ -183,3 +183,50 @@ if __name__ == "__main__":
     print(f"term 6 (entropy):  {abs(t6):.6f}  (pure state, S = 0)")
     print(f"term 9 (universe): {t9:.6f}  (Omega = 2^64)")
     print(f"sum:               {t1 + t5 + t6 + t9:.6f}")
+
+# ── Density matrix validation ────────────────────────────────────────────
+
+def validate_density_matrix(rho, tol: float = 1e-9):
+    """Check that rho is a valid density matrix.
+
+    Three conditions:
+      1. Hermitian: rho[i][j] == conj(rho[j][i])
+      2. Trace = 1
+      3. Non-negative eigenvalues
+
+    Returns (ok, failures). A failure names the reason. Tests 6, 7, 8 use
+    this: a negative eigenvalue, a trace not 1, or a non-Hermitian matrix
+    must all be refused.
+    """
+    failures = []
+    d = len(rho)
+
+    # 1. Square
+    for row in rho:
+        if len(row) != d:
+            failures.append("not square")
+            return False, failures
+
+    # 2. Hermitian
+    for i in range(d):
+        for j in range(d):
+            if abs(rho[i][j] - rho[j][i].conjugate()) > tol:
+                failures.append(f"not Hermitian at ({i},{j})")
+
+    # 3. Trace = 1
+    tr = sum(rho[i][i] for i in range(d))
+    if abs(tr - 1.0) > tol:
+        failures.append(f"trace = {tr}, expected 1")
+
+    # 4. Non-negative eigenvalues
+    try:
+        import numpy as np
+        eigvals = np.linalg.eigvalsh(np.array(rho))
+        for i, lam in enumerate(eigvals):
+            if lam < -tol:
+                failures.append(f"eigenvalue {i} = {lam} is negative")
+    except ImportError:
+        failures.append("numpy not available for eigenvalue check")
+
+    return len(failures) == 0, failures
+
