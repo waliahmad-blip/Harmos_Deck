@@ -34,7 +34,7 @@ except ImportError:
     sys.exit(1)
 
 
-FRONTEND = "http://127.0.0.1:5173"
+FRONTEND = "http://127.0.0.1:3001"
 BACKEND = "http://127.0.0.1:8002"
 
 # Each check: (name, kind, target, expectation)
@@ -87,6 +87,8 @@ def check_page(page, path: str, expect_text: str, shot_dir: Path | None) -> tupl
 
 
 def main() -> int:
+    global FRONTEND, BACKEND
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--screenshot", type=str, default=None,
                     help="directory for full-page screenshots")
@@ -94,7 +96,6 @@ def main() -> int:
     ap.add_argument("--backend", type=str, default=BACKEND)
     args = ap.parse_args()
 
-    global FRONTEND, BACKEND
     FRONTEND = args.frontend
     BACKEND = args.backend
     shot_dir = Path(args.screenshot) if args.screenshot else None
