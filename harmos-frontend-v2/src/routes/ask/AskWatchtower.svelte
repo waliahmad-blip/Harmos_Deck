@@ -593,7 +593,7 @@
   .wt-gate-body { margin: 0; font-size: 12px; color: var(--ink-faint); max-width: 52ch; line-height: 1.7; }
   .wt-gate-doors { display: flex; gap: 9px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
   .wt-gate-btn { font-size: 9px; letter-spacing: .18em; padding: 10px 20px; border-radius: 9px; cursor: pointer;
-    background: var(--amber); border: 1px solid var(--amber); color: #0b1220; font-weight: 600;
+    background: var(--amber); border: 1px solid var(--amber); color: var(--sc-azure-8); font-weight: 600;
     transition: filter .18s ease, transform .12s ease, box-shadow .18s ease; }
   .wt-gate-btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(251,191,36,.22); }
   .wt-gate-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
