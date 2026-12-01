@@ -121,7 +121,7 @@
   .pk-go:disabled { opacity: .45; cursor: not-allowed; filter: none; }
   .pk-go { flex: none; padding: 9px 16px; border-radius: 7px; cursor: pointer;
     font: 700 9px/1 var(--mono, monospace); letter-spacing: .18em;
-    color: #04121a; background: linear-gradient(135deg, var(--acc, #00e5ff), var(--proof));
+    color: var(--sc-azure-6-2); background: linear-gradient(135deg, var(--acc, #00e5ff), var(--proof));
     border: 0; transition: filter .15s ease, transform .15s ease; }
   .pk-go:hover:not(:disabled) { transform: translateY(-1px); }
   .pk-steps { list-style: none; display: flex; gap: 7px; margin: 12px 0 0; padding: 0; flex-wrap: wrap; }
