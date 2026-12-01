@@ -118,5 +118,126 @@ fn operator_nnz(n: usize, params_json: &str) -> PyResult<usize> {
 fn harmos_kun_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(operator_entries_json, m)?)?;
     m.add_function(wrap_pyfunction!(operator_nnz, m)?)?;
+    m.add_function(wrap_pyfunction!(power_sums_json, m)?)?;
+    m.add_function(wrap_pyfunction!(newton_coefficients_json, m)?)?;
+    m.add_function(wrap_pyfunction!(eigenpair_residual_json, m)?)?;
+    m.add_function(wrap_pyfunction!(range_check_json, m)?)?;
+    m.add_function(wrap_pyfunction!(prove_reduction_json, m)?)?;
+    m.add_function(wrap_pyfunction!(sos_verify_json, m)?)?;
     Ok(())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// Sections 2-6 — the pyo3 bridge
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// JSON in, JSON out. The Python differential test compares without a shared
+// struct definition. Every function returns a sorted, deterministic result.
+
+/// Section 2: power sums p_k = Tr(ρ^k).
+#[pyfunction]
+fn power_sums_json(rho_json: &str, d: usize) -> PyResult<String> {
+    use crate::leverrier::power_sums;
+
+    let rho: Vec<Vec<(f64, f64)>> = serde_json::from_str(rho_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("rho: {}", e)))?;
+
+    let sums = power_sums(&rho, d);
+    let out: Vec<(f64, f64)> = sums;
+    Ok(serde_json::to_string(&out).unwrap())
+}
+
+/// Section 3: Newton's identities → characteristic polynomial.
+#[pyfunction]
+fn newton_coefficients_json(power_sums_json: &str, d: usize) -> PyResult<String> {
+    use crate::newton::char_poly_from_newton;
+
+    let p: Vec<(f64, f64)> = serde_json::from_str(power_sums_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("power_sums: {}", e)))?;
+
+    let coeffs = char_poly_from_newton(&p, d);
+    let out: Vec<(f64, f64)> = coeffs;
+    Ok(serde_json::to_string(&out).unwrap())
+}
+
+/// Section 4: eigenpair residual Mv − λv.
+#[pyfunction]
+fn eigenpair_residual_json(
+    m_json: &str,
+    v_json: &str,
+    lam_re: f64,
+    lam_im: f64,
+) -> PyResult<String> {
+    use crate::eigenpair::eigenpair_residual;
+
+    let m: Vec<Vec<(f64, f64)>> = serde_json::from_str(m_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("m: {}", e)))?;
+    let v: Vec<(f64, f64)> = serde_json::from_str(v_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("v: {}", e)))?;
+
+    let r = eigenpair_residual(&m, &v, (lam_re, lam_im));
+    let out: Vec<(f64, f64)> = r;
+    Ok(serde_json::to_string(&out).unwrap())
+}
+
+/// Section 5: range check. Returns (ok, limbs).
+#[pyfunction]
+fn range_check_json(value: u64, max_bits: u32) -> PyResult<String> {
+    use crate::range::range_check;
+
+    let (ok, limbs) = range_check(value, max_bits);
+    let out = serde_json::json!({ "ok": ok, "limbs": limbs });
+    Ok(out.to_string())
+}
+
+/// Section 5: reduction proof. Returns (quotient, remainder).
+#[pyfunction]
+fn prove_reduction_json(product: u64, modulus: u64) -> PyResult<String> {
+    use crate::range::prove_reduction;
+
+    let (q, r) = prove_reduction(product, modulus);
+    let out = serde_json::json!({ "quotient": q, "remainder": r });
+    Ok(out.to_string())
+}
+
+/// Section 6: SOS verification. Returns (ok, reason).
+#[pyfunction]
+fn sos_verify_json(
+    tau_json: &str,
+    squares_json: &str,
+    multipliers_json: &str,
+) -> PyResult<String> {
+    use crate::sos::{verify_certificate, Poly};
+
+    #[derive(serde::Deserialize)]
+    struct PolyWire {
+        n_vars: usize,
+        terms: Vec<(Vec<u32>, u32)>,
+    }
+
+    fn to_poly(w: &PolyWire) -> Poly {
+        let mut p = Poly::zero(w.n_vars);
+        for (mono, coeff) in &w.terms {
+            p.terms.insert(mono.clone(), *coeff);
+        }
+        p
+    }
+
+    let tau_w: PolyWire = serde_json::from_str(tau_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("tau: {}", e)))?;
+    let squares_w: Vec<PolyWire> = serde_json::from_str(squares_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("squares: {}", e)))?;
+    let mults_w: Vec<(PolyWire, PolyWire)> = serde_json::from_str(multipliers_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("multipliers: {}", e)))?;
+
+    let tau = to_poly(&tau_w);
+    let squares: Vec<Poly> = squares_w.iter().map(to_poly).collect();
+    let multipliers: Vec<(Poly, Poly)> = mults_w
+        .iter()
+        .map(|(g, h)| (to_poly(g), to_poly(h)))
+        .collect();
+
+    let (ok, reason) = verify_certificate(&tau, &squares, &multipliers);
+    let out = serde_json::json!({ "ok": ok, "reason": reason });
+    Ok(out.to_string())
 }

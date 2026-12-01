@@ -9,6 +9,12 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings, strategies as st
 
+try:
+    import harmos_kun_rs
+    _RUST = True
+except ImportError:
+    _RUST = False
+
 from harmos.lib.kun.section2_leverrier import (
     leverrier_faddeev,
     power_sums,
@@ -166,3 +172,19 @@ def test_spectrum_of_pure_state_is_one_and_zeros() -> None:
 def test_newton_refuses_wrong_count() -> None:
     with pytest.raises(ValueError):
         newton_identities([1.0 + 0j, 0.5 + 0j], 4)
+
+# ── The real differential: Python vs Rust ────────────────────────────────
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_newton_coefficients_match_rust() -> None:
+    """Python and Rust give the same characteristic polynomial."""
+    import json
+    d = 4
+    p = power_sums(_mixed_state(d), d)
+    py = char_poly_from_newton(p, d)
+    p_json = json.dumps([(z.real, z.imag) for z in p])
+    rs_json = harmos_kun_rs.newton_coefficients_json(p_json, d)
+    rs = json.loads(rs_json)
+    for i, (a, b) in enumerate(zip(py, rs), 1):
+        assert abs(a.real - b[0]) < 1e-12, f"c_{i}.re: {a.real} vs {b[0]}"
+        assert abs(a.imag - b[1]) < 1e-12, f"c_{i}.im: {a.imag} vs {b[1]}"

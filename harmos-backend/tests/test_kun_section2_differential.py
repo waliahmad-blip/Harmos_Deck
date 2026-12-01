@@ -9,6 +9,12 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings, strategies as st
 
+try:
+    import harmos_kun_rs
+    _RUST = True
+except ImportError:
+    _RUST = False
+
 from harmos.lib.kun.section2_leverrier import (
     leverrier_faddeev,
     power_sums,
@@ -126,3 +132,18 @@ def test_char_poly_of_mixed_state_is_exact() -> None:
         assert abs(got.imag) < 1e-12, (
             f"c_{i}.imag = {got.imag}, expected 0")
 
+# ── The real differential: Python vs Rust ────────────────────────────────
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_power_sums_match_rust() -> None:
+    """Python and Rust give the same power sums."""
+    import json
+    d = 4
+    rho = _mixed_state(d)
+    py = power_sums(rho, d)
+    rho_json = json.dumps([[(z.real, z.imag) for z in row] for row in rho])
+    rs_json = harmos_kun_rs.power_sums_json(rho_json, d)
+    rs = json.loads(rs_json)
+    for i, (a, b) in enumerate(zip(py, rs), 1):
+        assert abs(a.real - b[0]) < 1e-12, f"p_{i}.re: {a.real} vs {b[0]}"
+        assert abs(a.imag - b[1]) < 1e-12, f"p_{i}.im: {a.imag} vs {b[1]}"

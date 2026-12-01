@@ -9,6 +9,12 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings, strategies as st
 
+try:
+    import harmos_kun_rs
+    _RUST = True
+except ImportError:
+    _RUST = False
+
 from harmos.lib.kun.section1_operator import KOALABEAR_P
 from harmos.lib.kun.section5_range import (
     LIMB_BITS,
@@ -118,3 +124,27 @@ def test_check_all_in_range_rejects_invalid() -> None:
     assert not ok
     assert len(failures) == 1
     assert "2^31" in failures[0]
+
+# ── The real differential: Python vs Rust ────────────────────────────────
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_range_check_matches_rust() -> None:
+    """Python and Rust agree on what fits."""
+    import json
+    for value in [0, 1, 12345, 2**31 - 1, 2**31]:
+        py_ok, _ = range_check(value)
+        rs_json = harmos_kun_rs.range_check_json(value, 31)
+        rs = json.loads(rs_json)
+        assert py_ok == rs["ok"], f"value {value}: py={py_ok} rs={rs['ok']}"
+
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_reduction_matches_rust() -> None:
+    """Python and Rust agree on the reduction."""
+    import json
+    product = 1_000_000 * 1_000_000
+    py_q, py_r = prove_reduction(product)
+    rs_json = harmos_kun_rs.prove_reduction_json(product, KOALABEAR_P)
+    rs = json.loads(rs_json)
+    assert py_q == rs["quotient"], f"quotient: {py_q} vs {rs['quotient']}"
+    assert py_r == rs["remainder"], f"remainder: {py_r} vs {rs['remainder']}"

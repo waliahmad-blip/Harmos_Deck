@@ -9,6 +9,12 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings, strategies as st
 
+try:
+    import harmos_kun_rs
+    _RUST = True
+except ImportError:
+    _RUST = False
+
 from harmos.lib.kun.section6_sos import (
     Poly,
     expand_sos,
@@ -158,3 +164,30 @@ def test_expansion_is_deterministic(c: int) -> None:
     a = expand_sos([s], [])
     b = expand_sos([s], [])
     assert a.terms == b.terms
+
+# ── The real differential: Python vs Rust ────────────────────────────────
+
+def _poly_to_wire(p: Poly) -> dict:
+    return {
+        "n_vars": p.n_vars,
+        "terms": [[list(mono), coeff] for mono, coeff in p.terms.items()],
+    }
+
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_sos_verify_matches_rust() -> None:
+    """Python and Rust agree on the SOS verification."""
+    import json
+    x0 = Poly.variable(N_VARS, 0)
+    x1 = Poly.variable(N_VARS, 1)
+    s = x0.add(x1)
+    tau = s.mul(s)
+
+    py_ok, _ = verify_certificate(tau, [s], [])
+    rs_json = harmos_kun_rs.sos_verify_json(
+        json.dumps(_poly_to_wire(tau)),
+        json.dumps([_poly_to_wire(s)]),
+        json.dumps([]),
+    )
+    rs = json.loads(rs_json)
+    assert py_ok == rs["ok"], f"py={py_ok} rs={rs['ok']}"

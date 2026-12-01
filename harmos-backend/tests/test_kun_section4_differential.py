@@ -9,6 +9,12 @@ from __future__ import annotations
 import pytest
 from hypothesis import given, settings, strategies as st
 
+try:
+    import harmos_kun_rs
+    _RUST = True
+except ImportError:
+    _RUST = False
+
 from harmos.lib.kun.section4_eigenpair import (
     eigenpair_residual,
     eigenpair_residual_norm,
@@ -127,3 +133,22 @@ def test_residual_is_deterministic() -> None:
 def test_matvec_refuses_wrong_dimension() -> None:
     with pytest.raises(ValueError):
         matvec(_diagonal(4), _basis(3, 0))
+
+# ── The real differential: Python vs Rust ────────────────────────────────
+
+@pytest.mark.skipif(not _RUST, reason="harmos_kun_rs not installed")
+def test_eigenpair_residual_matches_rust() -> None:
+    """Python and Rust give the same residual."""
+    import json
+    d = 4
+    m = _diagonal(d)
+    v = _basis(d, 2)
+    lam = complex(3.0, 0.0)
+    py = eigenpair_residual(m, v, lam)
+    m_json = json.dumps([[(z.real, z.imag) for z in row] for row in m])
+    v_json = json.dumps([(z.real, z.imag) for z in v])
+    rs_json = harmos_kun_rs.eigenpair_residual_json(m_json, v_json, lam.real, lam.imag)
+    rs = json.loads(rs_json)
+    for i, (a, b) in enumerate(zip(py, rs), 1):
+        assert abs(a.real - b[0]) < 1e-12, f"r_{i}.re: {a.real} vs {b[0]}"
+        assert abs(a.imag - b[1]) < 1e-12, f"r_{i}.im: {a.imag} vs {b[1]}"
