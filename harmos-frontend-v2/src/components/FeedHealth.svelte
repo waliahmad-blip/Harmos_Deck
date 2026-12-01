@@ -302,7 +302,7 @@
   .fh-head-l { display: flex; flex-direction: column; gap: 5px; }
   .fh-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .2em; color: rgba(103,232,249,.85); }
   .fh-pulse { width: 5px; height: 5px; border-radius: 50%; background: var(--harmos); box-shadow: 0 0 8px rgba(0,229,255,.95); animation: fh-breathe 2s ease-in-out infinite; }
-  .fh-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: #f2f7fc; }
+  .fh-title { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--sc-azure-97-5); }
   .fh-x { width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 6px; cursor: pointer; font-size: 11px; color: rgba(200,222,248,.6); background: none; border: 1px solid rgba(122,160,210,.22); transition: color .16s ease, border-color .16s ease, background .16s ease, transform .12s ease; }
   .fh-x:hover { color: var(--bad-pale); border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.08); }
   .fh-x:active { transform: translateY(1px); }
@@ -316,7 +316,7 @@
   .fh-tcell.fh-ok { border-color: rgba(52,211,153,.34); } .fh-tcell.fh-ok b { color: var(--ok-mint); }
   .fh-tcell.fh-stale { border-color: rgba(251,191,36,.34); } .fh-tcell.fh-stale b { color: var(--warn-soft); }
   .fh-tcell.fh-down { border-color: rgba(248,113,113,.36); } .fh-tcell.fh-down b { color: var(--bad-pale); }
-  .fh-tcell.fh-virgin { border-color: rgba(167,139,250,.34); } .fh-tcell.fh-virgin b { color: #c4b5fd; }
+  .fh-tcell.fh-virgin { border-color: rgba(167,139,250,.34); } .fh-tcell.fh-virgin b { color: var(--sc-violet-85-2); }
 
   .fh-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 12px 20px; margin: 0 20px; border-radius: 10px; border: 1px solid rgba(0,229,255,.2); border-left: 2px solid rgba(0,229,255,.55); background: linear-gradient(152deg, rgba(0,229,255,.06), rgba(6,11,18,.7)); }
   .fh-ctl { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -324,7 +324,7 @@
   .fh-lab { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 7px; letter-spacing: .17em; color: rgba(122,160,210,.72); }
   .fh-lab b { color: var(--acc-soft); font-size: 10px; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
   .fh-selwrap { position: relative; }
-  .fh-sel { width: 100%; appearance: none; padding: 9px 30px 9px 11px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 11.5px; color: #e8eef7; background: rgba(3,6,10,.88); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
+  .fh-sel { width: 100%; appearance: none; padding: 9px 30px 9px 11px; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 11.5px; color: var(--sc-azure-94); background: rgba(3,6,10,.88); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
   .fh-sel:hover { border-color: rgba(0,229,255,.45); }
   .fh-sel:focus-visible { outline: none; border-color: var(--harmos); box-shadow: 0 0 0 2px rgba(0,229,255,.22); }
   .fh-caret { position: absolute; right: 12px; top: 50%; transform: translateY(-30%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid rgba(0,229,255,.75); pointer-events: none; }
@@ -338,14 +338,14 @@
   .fh-tog:hover { color: var(--acc-soft); border-color: rgba(0,229,255,.5); }
   .fh-tog:active { transform: translateY(1px); }
   .fh-tog:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(0,229,255,.32); }
-  .fh-tog.on { color: #04141a; background: linear-gradient(135deg, var(--acc-soft), var(--harmos)); border-color: rgba(103,232,249,.8); font-weight: 600; }
+  .fh-tog.on { color: var(--sc-azure-6); background: linear-gradient(135deg, var(--acc-soft), var(--harmos)); border-color: rgba(103,232,249,.8); font-weight: 600; }
   .fh-acts { grid-column: 1 / -1; display: flex; gap: 7px; }
   .fh-act { flex: 1; padding: 9px 8px; border-radius: 7px; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 7.5px; letter-spacing: .14em; color: rgba(226,238,250,.9); background: rgba(0,229,255,.1); border: 1px solid rgba(0,229,255,.34); transition: background .16s ease, border-color .16s ease, transform .12s ease, color .16s ease; }
-  .fh-act:hover { background: rgba(0,229,255,.2); border-color: rgba(0,229,255,.65); color: #e0fbff; }
+  .fh-act:hover { background: rgba(0,229,255,.2); border-color: rgba(0,229,255,.65); color: var(--sc-azure-94-2); }
   .fh-act:active { transform: translateY(1px); }
   .fh-act:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(0,229,255,.35); }
   .fh-danger { background: rgba(248,113,113,.1); border-color: rgba(248,113,113,.36); color: rgba(252,165,165,.92); }
-  .fh-danger:hover { background: rgba(248,113,113,.2); border-color: rgba(248,113,113,.7); color: #fecaca; }
+  .fh-danger:hover { background: rgba(248,113,113,.2); border-color: rgba(248,113,113,.7); color: var(--sc-tone-89-2); }
 
   .fh-flash { margin: 10px 20px 0; padding: 8px 11px; border-radius: 7px; border-left: 2px solid var(--ok-emerald); background: rgba(52,211,153,.09); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .06em; color: rgba(167,243,208,.95); animation: fh-slide .2s ease both; }
 
@@ -378,7 +378,7 @@
   .fh-row.fh-down .fh-row-pill { color: var(--bad-pale); border-color: rgba(248,113,113,.55); background: rgba(248,113,113,.12); }
   .fh-row.fh-virgin { border-left-color: var(--violet-mid); }
   .fh-row.fh-virgin .fh-row-dot { background: var(--violet-mid); box-shadow: 0 0 8px rgba(167,139,250,.85); }
-  .fh-row.fh-virgin .fh-row-pill { color: #c4b5fd; border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.1); }
+  .fh-row.fh-virgin .fh-row-pill { color: var(--sc-violet-85-2); border-color: rgba(167,139,250,.5); background: rgba(167,139,250,.1); }
 
   .fh-empty { padding: 22px 14px; text-align: center; border-radius: 9px; border: 1px dashed rgba(0,229,255,.28); background: rgba(0,229,255,.04); }
   .fh-empty-k { display: block; font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .2em; color: rgba(103,232,249,.85); margin-bottom: 6px; }
