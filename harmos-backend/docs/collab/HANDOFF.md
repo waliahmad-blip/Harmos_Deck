@@ -2438,3 +2438,58 @@ signature.
 
 Each stage must pass the twelve tests before the next. The ladder is climbed
 one rung at a time.
+
+---
+
+## 81. THE TWELVE TESTS SIGNED — KUN-PQ has its acceptance gate
+
+**Signed:** 2026-12-01, Wali Ahmad.
+
+### 81.1 What was signed
+
+The twelve tests, enumerated in `docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md`:
+
+| # | Test | Expect |
+|---|---|---|
+| 1 | Golden vector, **N=7**, residual 10^-12 | accept |
+| 2 | Perturb one ψ cell by 1 ulp | reject |
+| 3 | Set ⟨φ\|ψ⟩ = 1+ε | reject |
+| 4 | Pure state (ρ=\|ψ⟩⟨ψ\|) | terms 5, 6 constant — assert they still evaluate |
+| 5 | Ω = 1 | ln Ω = 0 |
+| 6 | Negative λ_i | reject |
+| 7 | λ_i not summing to 1 | reject |
+| 8 | Non-Hermitian ρ | reject |
+| 9 | τ too small | reject |
+| 10 | All 16 parameters varied ±10% | no panic, only residual change |
+| 11 | SHA-512 inside the FRI commitment layers | 64-byte digests |
+| 12 | No SRS anywhere; transparent setup | zero SRS artifacts |
+
+**Test 1 changed from N=4 to N=7.** N=4 was the old production N. N=7 is
+the floor now. N=4 is kept as the smallest sub-case so the circuit can be
+checked by hand before it is checked at scale.
+
+### 81.2 The residual doctrine
+
+Test 1 says "residual 10^-12". That is the honest floor, not the goal. The
+founder's ruling: *"we will go with our maximum towards 0 by any means or
+near to it."* The circuit drives toward zero. τ = 10^-12 is where the
+arithmetic stops being able to tell the difference, not where the work stops.
+
+### 81.3 The N doctrine
+
+Test 1 uses N=7, the production floor. N=8, 9, 10+ follow, each gated by
+these twelve tests. The ladder is climbed one rung at a time.
+
+### 81.4 What this unblocks
+
+D137 §5d said: *"The twelve-test gate is referenced and NEVER ENUMERATED."*
+They are enumerated and signed. KUN-PQ rung 7 has its acceptance gate.
+
+**Next:** the Golden Age method. The founder is fetching it from another AI
+via a prompt that asks seven questions — al-Khwarizmi's algorithm,
+Ibn al-Haytham's controlled variation, al-Biruni's error bound, al-Kashi's
+per-step bounds, Khayyam's rank, Thabit's interval provenance, al-Karaji's
+sums of powers — and the one that matters most: how to drive the residual
+toward zero and prove it converged rather than stopped.
+
+When that answer arrives, the circuit is built against it.
