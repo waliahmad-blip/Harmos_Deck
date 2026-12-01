@@ -49,14 +49,16 @@ CHECKS = [
     ("stamp_fx", "http", "/v1/stamp/fx/quotes/EURUSD", 200),
     ("identity_events", "http", "/v1/identity/events?limit=5", 401),
     ("auth_permissions", "http", "/v1/auth/permissions", 401),
-    ("marketplace_verify", "http", "/v1/marketplace/verify", 422),
+    ("marketplace_verify", "post", "/v1/marketplace/verify", 422),
 ]
 
 
-def probe_http(path: str, expect: int) -> tuple[bool, str]:
+def probe_http(path: str, expect: int, method: str = "GET") -> tuple[bool, str]:
     url = BACKEND + path
+    body = b"{}" if method == "POST" else None
+    headers = {"Content-Type": "application/json"} if method == "POST" else {}
     try:
-        req = urllib.request.Request(url, method="GET")
+        req = urllib.request.Request(url, data=body, method=method, headers=headers)
         with urllib.request.urlopen(req, timeout=8) as r:
             code = r.status
     except urllib.error.HTTPError as e:
@@ -64,7 +66,7 @@ def probe_http(path: str, expect: int) -> tuple[bool, str]:
     except Exception as e:
         return False, f"{url} unreachable: {type(e).__name__}"
     ok = code == expect
-    return ok, f"{url} -> {code} (expected {expect})"
+    return ok, f"{method} {url} -> {code} (expected {expect})"
 
 
 def check_page(page, path: str, expect_text: str, shot_dir: Path | None) -> tuple[bool, str]:
@@ -102,11 +104,19 @@ def main() -> int:
 
     failures: list[str] = []
 
+    print("=== PORT FREEZE ===")
+    ok, msg = assert_frontend_port()
+    print(f"  {'OK  ' if ok else 'FAIL'} {msg}")
+    if not ok:
+        failures.append(f"port_freeze: {msg}")
+
+    print()
     print("=== BACKEND PROBES ===")
     for name, kind, path, expect in CHECKS:
-        if kind != "http":
+        if kind not in ("http", "post"):
             continue
-        ok, msg = probe_http(path, expect)
+        method = "POST" if kind == "post" else "GET"
+        ok, msg = probe_http(path, expect, method)
         print(f"  {'OK  ' if ok else 'FAIL'} {name}: {msg}")
         if not ok:
             failures.append(f"{name}: {msg}")
@@ -151,3 +161,33 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+def assert_frontend_port() -> tuple[bool, str]:
+    """Only one frontend may serve. This asserts it is the one we expect.
+
+    Four frontend directories exist on this machine. Only one is served:
+    /data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2 on port 3001. The
+    others are stale copies. If a second frontend starts on another port,
+    this check fails and names it.
+    """
+    import subprocess
+    try:
+        out = subprocess.check_output(["ss", "-tlnp"], text=True, timeout=5)
+    except Exception as e:
+        return False, f"ss failed: {type(e).__name__}"
+
+    frontend_ports = []
+    for line in out.splitlines():
+        if ":3001 " in line:
+            frontend_ports.append(3001)
+        elif ":5173 " in line:
+            frontend_ports.append(5173)
+        elif ":4173 " in line:
+            frontend_ports.append(4173)
+
+    if frontend_ports == [3001]:
+        return True, "only 3001 is serving the frontend"
+    if not frontend_ports:
+        return False, "no frontend is serving — expected 3001"
+    return False, f"multiple frontend ports: {frontend_ports} — expected only 3001"
+
