@@ -433,14 +433,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .rail-chip.epoch { border-color: rgba(168,85,247,0.5); color: var(--noorix); }
   .rail-gen { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .rail-gen .field { background: rgba(2,4,6,0.6); border: 1px solid rgba(122,160,210,0.2); border-radius: 7px; color: var(--ink-hi); padding: 7px 10px; font-size: 11px; }
-  .rail-msg { font-size: 10px; color: #78aaff; letter-spacing: 0.06em; }
+  .rail-msg { font-size: 10px; color: var(--sc-azure-74); letter-spacing: 0.06em; }
   .rail-list { display: flex; flex-direction: column; gap: 10px; }
   .rail-item { border: 1px solid rgba(122,160,210,0.14); border-radius: 9px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
   .rail-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .rail-chain { font-size: 11px; letter-spacing: 0.12em; color: var(--harmos); }
-  .rail-time { font-size: 9px; color: #5f7ea3; margin-left: auto; }
+  .rail-time { font-size: 9px; color: var(--sc-azure-51); margin-left: auto; }
   .rail-kv { display: flex; gap: 10px; font-size: 9px; align-items: baseline; }
-  .rail-kv span { color: #5f7ea3; min-width: 92px; letter-spacing: 0.08em; }
+  .rail-kv span { color: var(--sc-azure-51); min-width: 92px; letter-spacing: 0.08em; }
   .rail-kv code { color: var(--ink-hi); word-break: break-all; }
   .rail-verify { font-size: 10px; color: var(--bad-pale); letter-spacing: 0.06em; }
   .rail-verify.ok { color: var(--ok); }
