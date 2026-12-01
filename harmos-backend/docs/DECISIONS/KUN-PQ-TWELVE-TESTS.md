@@ -1,6 +1,6 @@
 # KUN-PQ — THE TWELVE TESTS (D137 §5d)
 
-**Status:** ENUMERATED — awaiting founder confirmation
+**Status:** SIGNED — 2026-12-01, Wali Ahmad
 **Authority:** D137 §5d, D120 §5, PQ-VERIFICATION.md §5
 **Blocks:** KUN-PQ implementation claim
 **Last updated:** 2026-11-29
@@ -130,13 +130,36 @@ soundness" (PQ-VERIFICATION.md §3).
 
 ## Sign-off
 
-**Founder:** ___________________________  **Date:** ___________
+**Founder:** Wali Ahmad  **Date:** 2026-12-01
 
-- [ ] Ten from founder's brief confirmed (PQ-VERIFICATION.md §5)
-- [ ] Two KUN-PQ v2 additions confirmed (SHA-512, no SRS)
-- [ ] Test 1 uses N=4 (test case), production N=7 (D100-3)
-- [ ] Test 10 varies 16 parameters ±10%
-- [ ] Test 11 verifies SHA-512 in FRI layers
-- [ ] Test 12 verifies no SRS + transparent setup
+- [x] Ten from founder's brief confirmed (PQ-VERIFICATION.md §5)
+- [x] Two KUN-PQ v2 additions confirmed (SHA-512, no SRS)
+- [x] Test 1 uses **N=7** as the gate; N=4 kept as the smallest sub-case
+- [x] Test 10 varies 16 parameters ±10%
+- [x] Test 11 verifies SHA-512 in FRI layers
+- [x] Test 12 verifies no SRS + transparent setup
 
 **Notes:**
+
+The twelve are the bar until we succeed. They bind KUN-PQ and are not
+negotiable. A failing test is published as failing; that is the programme
+working, not the programme failing.
+
+**The residual doctrine, recorded:**
+
+Test 1 says "residual 10^-12". That is the honest floor, not the goal. The
+founder's ruling: *"we will go with our maximum towards 0 by any means or
+near to it."* The circuit drives toward zero. τ = 10^-12 is where the
+arithmetic stops being able to tell the difference, not where the work stops.
+
+**The N doctrine, recorded:**
+
+Test 1 uses N=7, the production floor. N=4 is kept as the smallest sub-case
+so the circuit can be checked by hand before it is checked at scale. N=8, 9,
+10+ follow, each gated by these twelve tests. The ladder is climbed one rung
+at a time.
+
+**What this unblocks:**
+
+D137 §5d said: *"The twelve-test gate is referenced and NEVER ENUMERATED."*
+They are enumerated and signed. KUN-PQ rung 7 has its acceptance gate.
