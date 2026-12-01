@@ -556,7 +556,7 @@
   .vh-back { font: inherit; font-size: 9.5px; letter-spacing: 0.18em; color: var(--viz-6); background: rgba(8,13,22,0.65); border: 1px solid rgba(122,160,210,0.28); border-radius: 999px; padding: 6px 14px; cursor: pointer; transition: border-color 0.2s, color 0.2s, box-shadow 0.2s; }
   .vh-back:hover { border-color: rgba(103,232,249,0.55); color: var(--acc-soft); box-shadow: 0 0 16px rgba(103,232,249,0.18); }
   .vh-brand-wrap { text-align: center; }
-  .vh-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; display: block; color: #f2f6fb; }
+  .vh-brand { font-size: 15px; font-weight: 700; letter-spacing: 0.09em; display: block; color: var(--sc-azure-97); }
   .vh-accent { color: var(--acc-soft); }
   .vh-subbrand { font-size: 7px; letter-spacing: 0.24em; color: rgba(122,160,210,0.48); display: block; margin-top: 2px; }
   .vh-tag { font-size: 8px; letter-spacing: 0.2em; color: var(--ok-soft); border: 1px solid rgba(34,197,94,0.32); background: rgba(34,197,94,0.06); border-radius: 999px; padding: 4px 11px; }
@@ -651,7 +651,7 @@
   .rb-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 7px; letter-spacing: 0.14em; }
   .rb-num { color: var(--bc); font-weight: 700; }
   .rb-prim { color: rgba(148, 182, 226, 0.52); }
-  .rb-name { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #f4f8fc; }
+  .rb-name { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--sc-azure-97-4); }
 
   .rune-readout {
     display: flex;
@@ -663,7 +663,7 @@
     border: 1px solid color-mix(in srgb, var(--rc) 28%, rgba(122, 160, 210, 0.12));
   }
   .rr-bar { display: flex; justify-content: space-between; font-size: 7.5px; letter-spacing: 0.18em; color: var(--rc); }
-  .rr-desc { font-size: 11.5px; line-height: 1.55; color: #b7c4d4; margin: 0; }
+  .rr-desc { font-size: 11.5px; line-height: 1.55; color: var(--sc-azure-77-2); margin: 0; }
   .rr-fault { font-size: 8px; letter-spacing: 0.08em; color: rgba(252, 165, 165, 0.8); margin: 2px 0 0; }
 
   /* Live SHA-512 fingerprint footer bar */
@@ -697,7 +697,7 @@
   .vh-kicker { font-size: 9.5px; letter-spacing: 0.32em; color: var(--acc-soft); }
   .vh-title { font-size: clamp(28px, 4vw, 48px); margin: 0; letter-spacing: 0.03em; line-height: 1.05; }
   .vh-title-grad { background: linear-gradient(92deg, var(--acc-soft), var(--harmos), var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-  .vh-sub { font-size: 13px; line-height: 1.6; color: #9aa7b8; margin: 0; max-width: 54ch; }
+  .vh-sub { font-size: 13px; line-height: 1.6; color: var(--sc-slate-66); margin: 0; max-width: 54ch; }
 
   .vh-card {
     --mx: 50%;
@@ -724,8 +724,8 @@
   .bracket.br { bottom: 8px; right: 8px; border-width: 0 1.5px 1.5px 0; border-radius: 0 0 3px 0; }
 
   .vh-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px; border-radius: 12px; background: rgba(2, 4, 8, 0.65); border: 1px solid rgba(122, 160, 210, 0.12); }
-  .vh-tab { font: inherit; font-size: 8.5px; letter-spacing: 0.14em; color: #7f8ea1; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 9px 10px; cursor: pointer; transition: all 0.2s ease; }
-  .vh-tab:hover { color: #cfe2f7; }
+  .vh-tab { font: inherit; font-size: 8.5px; letter-spacing: 0.14em; color: var(--sc-slate-56); background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 9px 10px; cursor: pointer; transition: all 0.2s ease; }
+  .vh-tab:hover { color: var(--sc-azure-89); }
   .vh-tab.on { color: var(--acc-soft); border-color: rgba(103, 232, 249, 0.45); background: rgba(103, 232, 249, 0.1); box-shadow: 0 0 16px rgba(103, 232, 249, 0.14); }
 
   .field-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -737,7 +737,7 @@
     width: 100%;
     font: inherit;
     font-size: 13.5px;
-    color: #f2f6fb;
+    color: var(--sc-azure-97);
     background: rgba(2, 4, 7, 0.78);
     border: 1px solid rgba(122, 160, 210, 0.22);
     border-radius: 11px;
@@ -762,7 +762,7 @@
     border-radius: 6px;
     border: 1px solid rgba(122, 160, 210, 0.2);
     background: rgba(12, 18, 28, 0.8);
-    color: #9aa7b8;
+    color: var(--sc-slate-66);
     cursor: pointer;
     display: grid;
     place-items: center;
@@ -813,7 +813,7 @@
   }
   .pf-cell.lit {
     border-color: rgba(103, 232, 249, 0.4);
-    color: #cfe8f8;
+    color: var(--sc-azure-89-2);
   }
   .pf-cell.lit .pf-v { color: var(--ok-soft); }
 
