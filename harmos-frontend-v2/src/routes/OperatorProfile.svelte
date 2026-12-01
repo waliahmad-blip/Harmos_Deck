@@ -353,7 +353,7 @@
 
   .mono { font-family: 'JetBrains Mono', monospace; }
   .font-display { font-family: 'Orbitron', sans-serif; }
-  .text-dim { color: #9aa7b8; }
+  .text-dim { color: var(--sc-slate-66); }
   .text-faint { color: rgba(148, 182, 226, 0.56); }
   .text-proof { color: var(--acc-soft); }
   .text-intel { color: var(--ok-soft); }
@@ -440,7 +440,7 @@
     margin: 0;
     font-size: clamp(22px, 3.5vw, 32px);
     letter-spacing: 0.05em;
-    color: #f8fafc;
+    color: var(--sc-azure-98);
   }
 
   /* ── keycap-beveled triggers & recessed fields ── */
@@ -452,7 +452,7 @@
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: #a8bdd4;
+    color: var(--sc-azure-75);
     background: rgba(6, 11, 18, 0.86);
     border: 1px solid rgba(122, 160, 210, 0.28);
     box-shadow:
@@ -488,7 +488,7 @@
 
   .btn-ghost.proof {
     color: var(--bg-abyss);
-    background: linear-gradient(90deg, #a5f3fc, var(--acc-soft), var(--harmos));
+    background: linear-gradient(90deg, var(--sc-azure-82), var(--acc-soft), var(--harmos));
     border: none;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.48),
@@ -524,7 +524,7 @@
 
   .btn-ghost.op-danger:hover:not(:disabled),
   .btn-ghost.op-danger:focus-visible:not(:disabled) {
-    color: #fecaca;
+    color: var(--sc-tone-89-2);
     border-color: rgba(239, 68, 68, 0.74);
     background: rgba(239, 68, 68, 0.15);
     box-shadow: 0 0 18px rgba(239, 68, 68, 0.26);
@@ -767,7 +767,7 @@
   }
 
   .op-kv b {
-    color: #f8fafc;
+    color: var(--sc-azure-98);
     font-weight: 600;
     text-align: right;
     word-break: break-all;
@@ -816,7 +816,7 @@
     border-radius: 999px;
     border: 1px solid rgba(122, 160, 210, 0.28);
     background: rgba(4, 8, 14, 0.8);
-    color: #9fb3c8;
+    color: var(--sc-azure-70);
   }
 
   .op-badge::before {
@@ -845,7 +845,7 @@
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #f0f9ff;
+    color: var(--sc-azure-97-3);
     text-align: center;
     padding: 25px 16px 16px;
     border-radius: 13px;
@@ -949,7 +949,7 @@
 
   .op-rawkey code {
     font-size: 11px;
-    color: #fef3c7;
+    color: var(--sc-tone-89);
     background: rgba(2, 4, 8, 0.82);
     border: 1px solid rgba(245, 158, 11, 0.3);
     border-radius: 8px;
@@ -969,7 +969,7 @@
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #b4c2d4;
+    color: var(--sc-azure-77);
     padding: 8px 12px;
     border-radius: 10px;
     border: 1px solid rgba(122, 160, 210, 0.22);
@@ -1053,7 +1053,7 @@
   }
 
   .op-key-class.dev {
-    color: #090400;
+    color: var(--sc-tone-2);
     background: linear-gradient(90deg, var(--warn-soft), var(--aegis));
     border: none;
     box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
@@ -1154,7 +1154,7 @@
     background: rgba(5, 9, 16, 0.82);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045);
     font-size: 10.5px;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
     transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, transform 0.18s ease;
   }
 
