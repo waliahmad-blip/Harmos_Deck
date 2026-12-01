@@ -4,7 +4,9 @@
 //! adjacent to the certificate. The fix: the prover exhibits, offline, a
 //! sum-of-squares decomposition
 //!
-//!     τ − R̃ = Σₖ sₖ(w)^2 + Σⱼ gⱼ(w)·hⱼ(w)
+//! ```text
+//! tau - R = sum_k s_k(w)^2 + sum_j g_j(w) * h_j(w)
+//! ```
 //!
 //! valid on the constraint variety. The circuit verifies only the expansion.
 //!
