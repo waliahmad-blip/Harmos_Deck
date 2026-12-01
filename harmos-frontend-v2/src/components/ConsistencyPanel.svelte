@@ -239,21 +239,21 @@
 
 <p class="a11y-status" role="status" aria-live="polite">{#if detail}{detail}{/if}</p>
 <style>
-  .cpanel { margin: 18px 20px; padding: 16px 18px; background: rgba(2, 3, 4, 0.85); border: 1px solid rgba(171, 93, 247, 0.34); border-radius: 2px; color: #e9e5f3; font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cpanel { margin: 18px 20px; padding: 16px 18px; background: rgba(2, 3, 4, 0.85); border: 1px solid rgba(171, 93, 247, 0.34); border-radius: 2px; color: var(--sc-violet-93); font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
   .cpanel header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 12px; }
   .cpanel h3 { margin: 0; font-size: 11px; letter-spacing: 0.24em; color: rgba(171, 93, 247, 0.9); }
   .cpanel .sub { font-size: 9px; letter-spacing: 0.12em; color: rgba(233, 229, 243, 0.4); }
   .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 12px; }
   .row label { font-size: 10px; letter-spacing: 0.1em; color: rgba(233, 229, 243, 0.55); display: inline-flex; gap: 6px; align-items: center; }
-  .row input { width: 84px; padding: 5px 7px; font: inherit; font-size: 11px; color: #f3edff; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(133, 132, 131, 0.4); border-radius: 1px; }
+  .row input { width: 84px; padding: 5px 7px; font: inherit; font-size: 11px; color: var(--sc-violet-96-2); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(133, 132, 131, 0.4); border-radius: 1px; }
   .row button { padding: 6px 12px; font: inherit; font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(171, 93, 247, 0.95); background: rgba(171, 93, 247, 0.08); border: 1px solid rgba(171, 93, 247, 0.4); border-radius: 1px; cursor: pointer; }
   .row button:disabled { opacity: 0.5; cursor: wait; }
   .row .max { font-size: 9px; color: rgba(233, 229, 243, 0.4); }
   .cpanel p { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.08em; line-height: 1.6; }
   .empty { color: rgba(233, 229, 243, 0.45); }
-  .ok { color: #6ee7a0; }
-  .warn { color: #ffb454; }
-  .bad { color: #ff5d5d; }
+  .ok { color: var(--sc-mint-67); }
+  .warn { color: var(--sc-tone-66); }
+  .bad { color: var(--sc-tone-68); }
   .cpanel dl { display: grid; grid-template-columns: 96px 1fr; gap: 4px 10px; margin: 0; font-size: 10px; }
   .cpanel dt { color: rgba(233, 229, 243, 0.38); letter-spacing: 0.1em; text-transform: uppercase; }
   .cpanel dd { margin: 0; color: rgba(233, 229, 243, 0.82); word-break: break-all; }
