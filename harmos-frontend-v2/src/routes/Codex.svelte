@@ -597,7 +597,7 @@
   .flow-pulse { position: absolute; top: 16px; left: 30px; width: 6px; height: 6px; border-radius: 50%; background: var(--harmos); box-shadow: 0 0 10px var(--harmos); animation: codex-travel 4s linear infinite; }
   @keyframes codex-travel { from { left: 30px; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { left: calc(100% - 36px); opacity: 0; } }
   .fnode { position: relative; z-index: 1; text-align: center; width: 92px; }
-  .fnode .glyph { width: 38px; height: 38px; margin: 0 auto 6px; border-radius: 9px; border: 1px solid rgba(0,229,255,0.35); background: #04080c; display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--harmos); }
+  .fnode .glyph { width: 38px; height: 38px; margin: 0 auto 6px; border-radius: 9px; border: 1px solid rgba(0,229,255,0.35); background: var(--sc-azure-3-4); display: flex; align-items: center; justify-content: center; font-size: 15px; color: var(--harmos); }
   .fnode.v .glyph { border-color: rgba(168,85,247,0.45); color: var(--noorix); }
   .fnode.a .glyph { border-color: rgba(245,158,11,0.45); color: var(--amber); }
   .fnode.g .glyph { border-color: rgba(61,240,138,0.45); color: var(--intel); }
