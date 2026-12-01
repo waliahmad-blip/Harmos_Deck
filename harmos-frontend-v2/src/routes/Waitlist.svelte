@@ -208,14 +208,14 @@
     font-size: clamp(24px, 4.4vw, 34px);
     letter-spacing: 0.04em;
     line-height: 1.08;
-    background: linear-gradient(92deg, #f8fafc, var(--acc-soft) 48%, var(--violet-soft));
+    background: linear-gradient(92deg, var(--sc-azure-98), var(--acc-soft) 48%, var(--violet-soft));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
 
   .wl-sub {
-    color: #9aa7b8;
+    color: var(--sc-slate-66);
     font-size: 13px;
     line-height: 1.6;
     margin: 0 0 10px;
@@ -282,7 +282,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     color: var(--bg-abyss);
-    background: linear-gradient(90deg, #a5f3fc, var(--acc-soft), var(--harmos));
+    background: linear-gradient(90deg, var(--sc-azure-82), var(--acc-soft), var(--harmos));
     border: none;
     border-radius: 12px;
     padding: 14px 16px;
@@ -417,7 +417,7 @@
     width: 15px;
     height: 15px;
     border-radius: 50%;
-    background: #03060b;
+    background: var(--sc-azure-3-2);
     border: 1px dashed rgba(103, 232, 249, 0.48);
     transform: translateY(-50%);
   }
@@ -465,7 +465,7 @@
   }
 
   .wl-v {
-    color: #f8fafc;
+    color: var(--sc-azure-98);
     font-size: 11px;
     font-weight: 700;
     text-align: right;
@@ -497,7 +497,7 @@
   .wl-back {
     align-self: flex-start;
     margin-top: 14px;
-    color: #8aa8cf;
+    color: var(--sc-azure-68);
     font-size: 8.5px;
     font-weight: 700;
     letter-spacing: 0.18em;
