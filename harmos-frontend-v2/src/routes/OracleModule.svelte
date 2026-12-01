@@ -1051,7 +1051,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .pcb-grid line { stroke: rgba(120,170,255,0.05); stroke-width: 0.3; }
   .pcb-trace { fill: none; stroke: rgba(168,85,247,0.26); stroke-width: 0.6; }
   .pcb-trace.onpath { stroke: var(--aegis); stroke-width: 1; stroke-dasharray: 2.4 1.6; animation: dash-flow 6s linear infinite; }
-  .pcb-via { fill: #223048; stroke: rgba(120,170,255,0.5); stroke-width: 0.25; }
+  .pcb-via { fill: var(--sc-azure-21); stroke: rgba(120,170,255,0.5); stroke-width: 0.25; }
   .pcb-pulse { fill: var(--aegis); filter: drop-shadow(0 0 1.2px rgba(245,158,11,0.9)); }
   .pcb-chip-g { cursor: pointer; }
   .pcb-chip-g:focus { outline: none; }
@@ -1060,7 +1060,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .pcb-chip-g:hover .pcb-chip { stroke: var(--violet-soft); }
   .pcb-chip-g.sel .pcb-chip { stroke: var(--aegis); stroke-width: 0.8; filter: drop-shadow(0 0 2px rgba(245,158,11,0.7)); }
   .pcb-chip-g.hub .pcb-chip { stroke-width: 0.8; }
-  .pcb-pin { fill: #223048; }
+  .pcb-pin { fill: var(--sc-azure-21); }
   .pcb-lbl { fill: rgba(220,232,245,0.85); font-size: 3.1px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; letter-spacing: 0.02em; }
   .pcb-sub { fill: rgba(122,160,210,0.5); font-size: 2.2px; font-family: 'JetBrains Mono', monospace; text-anchor: middle; }
   .kg-side { display: flex; flex-direction: column; gap: 8px; justify-content: center; min-width: 0; }
