@@ -604,7 +604,7 @@
   .l-top { width: 100%; max-width: 1320px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(122,160,210,0.1); }
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .brand-mark { width: 36px; height: 36px; filter: drop-shadow(0 0 10px rgba(0,229,255,0.45)); }
-  .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; display: block; color: #f2f6fb; }
+  .wordmark { font-size: 15px; font-weight: 700; letter-spacing: 0.08em; display: block; color: var(--sc-azure-97); }
   .spectral { background: linear-gradient(90deg, var(--harmos), var(--noorix), var(--aegis)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .edition { font-size: 7.5px; letter-spacing: 0.24em; color: rgba(122,160,210,0.48); display: block; margin-top: 2px; }
   .l-top-right { display: flex; align-items: center; gap: 10px; }
@@ -720,7 +720,7 @@
   .mini-pulse { animation: mini-breathe 2.4s ease-in-out infinite; }
   @keyframes mini-breathe { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
   .node-code { font-size: 7px; letter-spacing: 0.16em; color: var(--nc); }
-  .node-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: #f4f8fc; }
+  .node-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--sc-azure-97-4); }
   .node-sub { font-size: 6.5px; letter-spacing: 0.16em; color: rgba(148, 182, 226, 0.55); }
 
   /* Gimbaled Sovereign Core at Center (05 Q-DECK) */
@@ -752,7 +752,7 @@
   .core-ring-2 { animation: qd-spin 26s linear infinite reverse; }
   .core-badge { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
   .core-code { font-size: 7px; letter-spacing: 0.16em; color: var(--ok-soft); }
-  .core-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: #f2f6fb; text-shadow: 0 0 16px rgba(34, 197, 94, 0.45); }
+  .core-title { font-size: 14px; font-weight: 700; letter-spacing: 0.08em; color: var(--sc-azure-97); text-shadow: 0 0 16px rgba(34, 197, 94, 0.45); }
   .core-state { font-size: 6.8px; letter-spacing: 0.14em; padding: 2px 7px; border-radius: 999px; border: 1px solid rgba(245, 158, 11, 0.45); color: var(--warn-hi); background: rgba(245, 158, 11, 0.08); margin-top: 2px; }
   .core-sanctum.is-unlocked .core-state { border-color: rgba(34, 197, 94, 0.5); color: var(--ok-soft); background: rgba(34, 197, 94, 0.1); }
 
@@ -785,7 +785,7 @@
   .title { font-size: clamp(26px, 3.6vw, 46px); margin: 0; letter-spacing: 0.03em; line-height: 1.06; }
   .title-accent { background: linear-gradient(92deg, var(--harmos), var(--noorix), var(--aegis), var(--harmos)); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sheen 7s linear infinite; }
   @keyframes sheen { to { background-position: 220% 0; } }
-  .sub { font-size: 12.5px; line-height: 1.6; color: #9aa7b8; margin: 0; max-width: 54ch; }
+  .sub { font-size: 12.5px; line-height: 1.6; color: var(--sc-slate-66); margin: 0; max-width: 54ch; }
 
   /* Projection Dossier Card */
   .dossier {
@@ -855,8 +855,8 @@
   .d-access { font-size: 8px; letter-spacing: 0.24em; color: var(--ac); }
   .d-lock { font-size: 7.5px; letter-spacing: 0.14em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(245,158,11,0.45); color: var(--warn-hi); background: rgba(245,158,11,0.08); }
   .d-lock.open { border-color: rgba(34,197,94,0.45); color: var(--ok-soft); background: rgba(34,197,94,0.08); }
-  .d-name { font-size: clamp(22px, 2.4vw, 30px); margin: 0; letter-spacing: 0.06em; color: #f4f8fc; text-shadow: 0 0 24px var(--ag); }
-  .d-line { font-size: 12px; line-height: 1.6; color: #b4c1d1; margin: 0; }
+  .d-name { font-size: clamp(22px, 2.4vw, 30px); margin: 0; letter-spacing: 0.06em; color: var(--sc-azure-97-4); text-shadow: 0 0 24px var(--ag); }
+  .d-line { font-size: 12px; line-height: 1.6; color: var(--sc-azure-76); margin: 0; }
   .d-spec { align-self: flex-start; font-size: 7.5px; letter-spacing: 0.16em; padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(122,160,210,0.16); background: rgba(4,8,14,0.6); color: rgba(168,200,240,0.72); margin-top: 2px; }
 
   .d-cta {
@@ -870,7 +870,7 @@
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #03060a;
+    color: var(--sc-azure-3);
     background: var(--ac);
     border: none;
     box-shadow: 0 8px 26px var(--ag);
@@ -902,7 +902,7 @@
   .st-pill:hover, .st-pill:focus-visible, .st-pill.active {
     outline: none;
     border-color: var(--sc);
-    color: #f4f8fc;
+    color: var(--sc-azure-97-4);
     transform: translateY(-2px);
     box-shadow: 0 6px 18px color-mix(in srgb, var(--sc) 24%, transparent);
   }
