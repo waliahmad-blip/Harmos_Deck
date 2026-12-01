@@ -2375,3 +2375,66 @@ ceremony.**
 - [ ] Set `HARMOS_ENV=prod` and `HARMOS_KEY_CLASS=PROD`
 - [ ] Restart the gateway, confirm it starts
 - [ ] Run the recovery drill: reconstruct from share_2, verify the public key
+
+---
+
+## 80. D100 SIGNED — KUN is a circuit, not a specification
+
+**Signed:** 2026-12-01, Wali Ahmad.
+
+### 80.1 The three decisions
+
+| # | Decision | Signed | Why |
+|---|---|---|---|
+| D100-1 | **residual-only** | yes | Scalars enter the threshold, not the operator. Term 9's 10^36 factor becomes one comparison, not 2^12 row operations. |
+| D100-2 | **sixteen rows** | yes | 8 sites × 2 components. One row per cell the kick touches. With one row, a perturbation in cell 13 slips through and test 2 fails. |
+| D100-3 | **N=7 floor, escalating** | yes | N=7 is the floor. N=8, 9, 10+ follow, each gated by the twelve tests. No upper bound in the charter. |
+
+### 80.2 The founder's ruling, recorded verbatim
+
+> "the logic i have given for kun is something beyond your data learning.
+> you need to listen to me and do as i say without breaking my existing code.
+> we will start at N7. and we will go beyond N=8 and even further higher.
+> there is no harm in it and keep in mind for this invention of my own..
+> you need not to follow the worldly numbers and maths and logic (but only
+> for KUN) and will drive the knowledge from muslim quantum scientists
+> exists in the world... and if u need to get any info any knowledge...
+> you will give me a prompt for another ai and i will get u its logic...
+> and we will go with our maximum towards 0 by any means or near to it but
+> we will try for it with the knowledge i have told u"
+
+### 80.3 Three doctrines
+
+**1. KUN does not follow worldly maths.** Every other rung of PQ-100 uses a
+standard. Rung 7 is the founder's own invention. Its method layer is the
+Golden Age's — the E-series already adopted. The maths is the universe's own
+arithmetic. Ibn Rushd: truth does not contradict truth.
+
+**2. The residual target is zero.** Not "small enough". The circuit drives
+toward 0 by any means, and near to it when exact is impossible. τ is the
+honest floor, not the goal.
+
+**3. N has no upper bound in the charter.** N=7 is the floor. N=8, 9, 10+
+follow, each gated by the twelve tests. The 2^12 row budget is a budget, not
+a doctrine.
+
+### 80.4 What this unblocks
+
+D100 §5 said: *"UNTIL THESE ARE ANSWERED, KUN IS A SPECIFICATION AND NOT A
+CIRCUIT."* They are answered. KUN-PQ rung 7 can be built.
+
+**Next:** the twelve tests (D137 §5d) become the acceptance gate. They are
+enumerated in `docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md`, awaiting the same
+signature.
+
+### 80.5 The escalation ladder
+
+| Stage | N | Rows (approx) | Gate |
+|---|---|---|---|
+| v1 | 7 | ~1,000 | the twelve tests pass |
+| v2 | 8 | ~1,400 | v1 green |
+| v3 | 9 | ~1,900 | v2 green |
+| v4+ | 10, 11, … | grows | each stage green before the next |
+
+Each stage must pass the twelve tests before the next. The ladder is climbed
+one rung at a time.
