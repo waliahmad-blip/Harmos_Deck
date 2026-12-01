@@ -103,7 +103,7 @@
   .rsr-hero { display: flex; align-items: center; gap: 42px; flex-wrap: wrap; }
   .rsr-ringwrap { position: relative; width: 300px; height: 300px; flex: none; }
   .rsr-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .rsr-gross { font-size: 30px; font-weight: 800; color: #eaf4ff; }
+  .rsr-gross { font-size: 30px; font-weight: 800; color: var(--sc-azure-96); }
   .rsr-gross span { font-size: 13px; color: rgba(122,160,210,0.55); }
   .rsr-per { font-size: 8px; letter-spacing: 0.2em; color: rgba(122,160,210,0.5); margin-top: 5px; }
   .rsr-legend { flex: 1; min-width: 260px; display: flex; flex-direction: column; gap: 12px; }
@@ -114,7 +114,7 @@
   .rsr-tx { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
   .rsr-lbl { font-size: 9px; letter-spacing: 0.16em; color: rgba(143,180,221,0.9); }
   .rsr-desc { font-size: 11px; color: rgba(125,156,196,0.85); line-height: 1.45; }
-  .rsr-amt { font-size: 11px; color: #cfe3f5; flex: none; }
+  .rsr-amt { font-size: 11px; color: var(--sc-azure-89-3); flex: none; }
 
   /* compact rail echo */
   .rsr-compact { display: flex; align-items: center; gap: 10px; padding: 6px 2px 2px; }
