@@ -725,7 +725,7 @@
   }
 
   .needle-hub {
-    fill: #f8fafc;
+    fill: var(--sc-azure-98);
     stroke: rgba(0, 229, 255, 0.75);
     stroke-width: 1.5;
     filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.5));
@@ -860,12 +860,12 @@
     font-family: var(--font-mono);
     font-size: 10.5px;
     letter-spacing: 0.06em;
-    color: #9aa9bc;
+    color: var(--sc-slate-67);
   }
 
   .readout-simple {
     font-size: 13px;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
     line-height: 1.52;
   }
 
@@ -961,7 +961,7 @@
     padding-left: 16px;
     font-size: 12.5px;
     line-height: 1.58;
-    color: #b8c6d8;
+    color: var(--sc-azure-78);
   }
 
   .rail-reasons li::before {
@@ -993,7 +993,7 @@
   .reasons-toggle:hover,
   .reasons-toggle:focus-visible {
     outline: none;
-    color: #a5f3fc;
+    color: var(--sc-azure-82);
     border-color: var(--harmos);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.18);
   }
@@ -1006,7 +1006,7 @@
     font-family: var(--font-body);
     font-size: 13.5px;
     line-height: 1.65;
-    color: #e2e8f0;
+    color: var(--sc-azure-91);
     padding: 13px 16px;
     border: 1px solid rgba(103, 232, 249, 0.2);
     border-left: 2.5px solid var(--harmos);
