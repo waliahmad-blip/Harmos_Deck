@@ -903,7 +903,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .heat-legend { display: inline-flex; gap: 10px; }
   .heat-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
   .heat-svg { width: 100%; height: 132px; display: block; }
-  .heat-mid { stroke: #eaf4ff; stroke-width: 0.12; stroke-dasharray: 0.9 0.6; opacity: 0.85; }
+  .heat-mid { stroke: var(--sc-azure-96); stroke-width: 0.12; stroke-dasharray: 0.9 0.6; opacity: 0.85; }
   .heat-flash { fill: var(--paper); animation: heatflash 1.1s ease-out forwards; }
   @keyframes heatflash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
   .heat-foot { display: flex; justify-content: space-between; font-size: 8px; letter-spacing: 0.12em; color: var(--ink-faint); margin-top: 4px; }
@@ -1021,7 +1021,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
   @media (max-width: 480px) { .mach-strip { grid-template-columns: 1fr; } .m-title { font-size: 18px; } }
   .mach-err { margin: 8px 0; padding: 8px 10px; border: 1px solid rgba(239,68,68,0.5); border-radius: 7px; background: rgba(239,68,68,0.08); color: var(--bad-pale); font-size: 8px; letter-spacing: 0.06em; }
-  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: #5f7ea3; font-size: 10px; letter-spacing: 0.1em; text-align: center; }
+  .m-empty { padding: 14px; border: 1px dashed rgba(122,160,210,0.25); border-radius: 8px; color: var(--sc-azure-51); font-size: 10px; letter-spacing: 0.1em; text-align: center; }
   .m-loading { margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(122,160,210,0.2); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.14em; background: linear-gradient(90deg, rgba(122,160,210,0.05) 25%, rgba(122,160,210,0.12) 50%, rgba(122,160,210,0.05) 75%); background-size: 200% 100%; animation: m-load-shimmer 1.2s linear infinite; }
   @keyframes m-load-shimmer { to { background-position: -200% 0; } }
   /* ── honest empty state ── */
@@ -1050,24 +1050,24 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .br-idrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .br-lab { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 7.5px; letter-spacing: .16em; color: rgba(122,160,210,.72); }
   .br-lab b { color: var(--info-soft); font-size: 10px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-  .br-input { flex: 1; min-width: 160px; padding: 9px 11px; border-radius: 7px; font-size: 11.5px; letter-spacing: .06em; color: #e8eef7; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
+  .br-input { flex: 1; min-width: 160px; padding: 9px 11px; border-radius: 7px; font-size: 11.5px; letter-spacing: .06em; color: var(--sc-azure-94); background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); transition: border-color .18s ease, box-shadow .18s ease; }
   .br-input:hover { border-color: rgba(96,165,250,.45); }
-  .br-input:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,.22); }
+  .br-input:focus { outline: none; border-color: var(--sc-azure-68-2); box-shadow: 0 0 0 2px rgba(96,165,250,.22); }
   .br-input.ok { border-color: rgba(52,211,153,.55); color: var(--ok-mint); }
   .br-tele { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px 14px; }
   .br-tool { display: flex; flex-direction: column; gap: 5px; }
   .br-range { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; border-radius: 3px; background: linear-gradient(90deg, rgba(96,165,250,.65), rgba(167,139,250,.5)); cursor: pointer; }
-  .br-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #60a5fa; border: 2px solid rgba(4,10,20,.85); box-shadow: 0 0 8px rgba(96,165,250,.7); cursor: grab; transition: transform .14s ease, box-shadow .14s ease; }
+  .br-range::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--sc-azure-68-2); border: 2px solid rgba(4,10,20,.85); box-shadow: 0 0 8px rgba(96,165,250,.7); cursor: grab; transition: transform .14s ease, box-shadow .14s ease; }
   .br-range::-webkit-slider-thumb:hover { transform: scale(1.18); box-shadow: 0 0 14px rgba(96,165,250,.95); }
-  .br-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #60a5fa; border: 2px solid rgba(4,10,20,.85); cursor: grab; }
+  .br-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--sc-azure-68-2); border: 2px solid rgba(4,10,20,.85); cursor: grab; }
   .br-range:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(96,165,250,.3); }
   .br-step { display: flex; align-items: stretch; gap: 5px; }
   .br-stepbtn { width: 26px; flex: none; border-radius: 6px; cursor: pointer; font-size: 13px; line-height: 1; color: rgba(200,222,248,.85); background: rgba(96,165,250,.1); border: 1px solid rgba(96,165,250,.3); transition: background .14s ease, transform .1s ease, color .14s ease; }
-  .br-stepbtn:hover { background: rgba(96,165,250,.22); color: #dbeafe; }
+  .br-stepbtn:hover { background: rgba(96,165,250,.22); color: var(--sc-azure-93); }
   .br-stepbtn:active { transform: translateY(1px); }
   .br-stepbtn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(96,165,250,.4); }
-  .br-num { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 6px; font-size: 11px; color: #e8eef7; background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); font-variant-numeric: tabular-nums; }
-  .br-num:focus { outline: none; border-color: #60a5fa; box-shadow: 0 0 0 2px rgba(96,165,250,.2); }
+  .br-num { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 6px; font-size: 11px; color: var(--sc-azure-94); background: rgba(3,6,10,.85); border: 1px solid rgba(122,160,210,.24); font-variant-numeric: tabular-nums; }
+  .br-num:focus { outline: none; border-color: var(--sc-azure-68-2); box-shadow: 0 0 0 2px rgba(96,165,250,.2); }
   .br-acts { display: flex; gap: 7px; }
   .br-refuse { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(248,113,113,.32); border-left: 2px solid var(--bad-soft); background: rgba(248,113,113,.07); animation: brIn .2s ease both; }
   .br-refuse-k { display: block; font-size: 7.5px; letter-spacing: .18em; color: var(--bad-pale); margin-bottom: 3px; }
