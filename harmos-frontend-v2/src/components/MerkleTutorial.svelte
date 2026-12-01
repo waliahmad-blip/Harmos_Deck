@@ -231,7 +231,7 @@
     padding: 8px 14px; border-radius: 8px; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease; }
   .mt-back, .mt-skip { color: var(--ink-dim, #8fa3b8); background: transparent; border: 1px solid rgba(255,255,255,.12); }
   .mt-back:hover, .mt-skip:hover { color: var(--ink, #e8f0f8); border-color: rgba(255,255,255,.26); }
-  .mt-next { color: #05080c; background: var(--amber, #ffb020); border: 1px solid transparent; }
+  .mt-next { color: var(--sc-azure-3-3); background: var(--amber, #ffb020); border: 1px solid transparent; }
   .mt-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px var(--amber-glow, rgba(255,176,32,.35)); }
   .mt-next:focus-visible, .mt-back:focus-visible, .mt-skip:focus-visible, .mt-x:focus-visible {
     outline: 2px solid var(--amber, #ffb020); outline-offset: 2px; }
