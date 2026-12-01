@@ -24,6 +24,7 @@ pub mod leverrier;
 pub mod newton;
 pub mod eigenpair;
 pub mod range;
+pub mod sos;
 pub mod sparse;
 
 use operator::OperatorParams;
