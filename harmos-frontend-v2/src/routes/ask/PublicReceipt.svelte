@@ -486,7 +486,7 @@
     width: 26px;
     height: 44px;
     border-radius: 3px;
-    background: linear-gradient(160deg, #161d26, #04060a);
+    background: linear-gradient(160deg, var(--sc-azure-12), var(--sc-azure-3-5));
     border: 1px solid var(--line-strong);
     animation: slab-breathe 1.6s ease-in-out infinite;
   }
@@ -704,7 +704,7 @@
      delete; the stone records the correction. */
   .crack {
     fill: none;
-    stroke: #020304;
+    stroke: var(--sc-azure-1);
     stroke-width: 3.4;
     stroke-linejoin: round;
     stroke-dasharray: 100;
