@@ -108,7 +108,11 @@ def leverrier_faddeev(rho: Matrix, d: int) -> List[Complex]:
     if len(rho) != d:
         raise ValueError(f"rho must be {d}×{d}")
 
-    I: Matrix = [[1j if i == j else 0j for j in range(d)] for i in range(d)]
+    # The identity matrix is 1 + 0i on the diagonal, not 1j. 1j is the
+    # imaginary unit; using it makes the identity i·I, and every coefficient
+    # comes out imaginary. The Rust side uses (1.0, 0.0) and is correct.
+    I: Matrix = [[complex(1.0, 0.0) if i == j else complex(0.0, 0.0)
+                  for j in range(d)] for i in range(d)]
     M = I
     coeffs: List[Complex] = []
 

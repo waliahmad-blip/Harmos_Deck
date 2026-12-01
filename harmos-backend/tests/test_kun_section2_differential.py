@@ -97,3 +97,32 @@ def test_leverrier_count_is_d(d: int) -> None:
 def test_leverrier_refuses_wrong_dimension() -> None:
     with pytest.raises(ValueError):
         leverrier_faddeev(_mixed_state(4), 3)
+
+def test_identity_is_real_not_imaginary() -> None:
+    """The identity matrix is 1 + 0i, not 1j.
+
+    A previous version used 1j (the imaginary unit) on the diagonal, making
+    the identity i·I. Every Leverrier–Faddeev coefficient came out imaginary
+    and the real part was 0. This test pins the real part of c_1 to -1, which
+    is only true when the identity is real.
+    """
+    c = leverrier_faddeev(_mixed_state(4), 4)
+    assert abs(c[0].real - (-1.0)) < 1e-12, (
+        f"c_1.real = {c[0].real}, expected -1.0 — the identity may be imaginary")
+    assert abs(c[0].imag) < 1e-12, (
+        f"c_1.imag = {c[0].imag}, expected 0 — the identity may be imaginary")
+
+
+def test_char_poly_of_mixed_state_is_exact() -> None:
+    """The characteristic polynomial of I/4 is (λ - 0.25)^4.
+
+    Coefficients: -1, 0.375, -0.0625, 0.00390625. All real.
+    """
+    c = leverrier_faddeev(_mixed_state(4), 4)
+    expected = [-1.0, 0.375, -0.0625, 0.00390625]
+    for i, (got, want) in enumerate(zip(c, expected), 1):
+        assert abs(got.real - want) < 1e-12, (
+            f"c_{i}.real = {got.real}, expected {want}")
+        assert abs(got.imag) < 1e-12, (
+            f"c_{i}.imag = {got.imag}, expected 0")
+
