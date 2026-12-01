@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { reasonOf, refusalCopy } from "../lib/dmsAccess";
   // ═══════════════════════════════════════════════════════════════════════
   // SENTINEL MODULE — IMMUNE SYSTEM CONSOLE
   // The watcher that never sleeps: circuit breakers across every subsystem,
@@ -203,6 +204,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   // Dead-man controls require containment_override. Hidden when the signed-in
   // role lacks it; a 403 while visible is reported, never swallowed.
   let canContain = $state(false);
+  let isOwner = $state(false);
   let permsChecked = $state(false);
   let dmsTimeout = $state("60");
   let dmsAuthorizedBy = $state("");
@@ -335,7 +337,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const p = (await api.request<Record<string, unknown>>("/v1/auth/permissions")) as Record<string, unknown>;
       const list = (p.effective_permissions ?? []) as unknown[];
       canContain = Array.isArray(list) && list.includes("containment_override");
-    } catch { canContain = false; }
+      isOwner = p.is_owner === true;
+    } catch { canContain = false; isOwner = false; }
     finally { permsChecked = true; }
   }
 
@@ -358,7 +361,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       const msg = e instanceof Error ? e.message : String(e);
       if (/403/.test(msg)) {
         dmsCfgTone = "err";
-        dmsCfgMsg = canContain ? "invalid authorization token" : "Requires containment officer permission";
+        dmsCfgMsg = canContain ? "invalid authorization token" : (refusalCopy(reasonOf(e)).headline + " — " + refusalCopy(reasonOf(e)).detail);
       } else if (/503/.test(msg)) {
         dmsCfgTone = "warn"; dmsCfgMsg = "reconfiguration disabled: secret not set";
       } else if (/422/.test(msg)) {
@@ -369,7 +372,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   function dmsRefusal(e: unknown, what: string): void {
     const msg = e instanceof Error ? e.message : String(e);
-    if (/403/.test(msg)) log("err", "Requires containment officer permission");
+    if (/403/.test(msg)) log("err", "Containment controls require a realm-owning tenant and the containment_override permission");
     else log("err", `${what} refused — ${msg}`);
   }
 
@@ -590,7 +593,10 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
               <text x="60" y="71" text-anchor="middle" fill={pulseColor} font-size="4.7" font-weight="700" letter-spacing="0.05em" font-family="JetBrains Mono">
                 {pulseLabel}</text>
             </svg>
-            {#if permsChecked && canContain}
+            {#if permsChecked && canContain && !isOwner}
+          <p class="mono" style="font-size:.68rem;opacity:.8;color:var(--amber)">CONTAINMENT CONTROLS REQUIRE A TENANT THAT OWNS A REALM.</p>
+        {/if}
+        {#if permsChecked && canContain && isOwner}
               <button class="sn-btn mono sn-dms-checkin" style="--bc:#22c55e" disabled={dmsBusy} onclick={checkIn} type="button">{dmsBusy ? "PINGING…" : "✓ I'M ALIVE"}</button>
             {/if}
           </div>
@@ -635,7 +641,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </div>
           </div>
         </div>
-        {#if permsChecked && canContain}
+        {#if permsChecked && canContain && isOwner}
           <div class="sn-dms-cfg">
             <div class="sn-dms-cfg-head mono">CONFIGURE · CONTAINMENT OFFICER</div>
             <div class="sn-dms-cfg-row">
