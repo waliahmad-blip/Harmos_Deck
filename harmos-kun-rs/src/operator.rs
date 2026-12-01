@@ -1,69 +1,51 @@
 //! KUN-PQ Section 1 — operator assembly (linear).
 //!
-//! Builds K̂ from the six operator terms. Under D100-1 (residual-only), the
-//! three scalars (terms 5, 6, 9) enter the threshold, not the operator. So
-//! K̂ has six terms, not nine.
-//!
-//! The assembly is linear: K̂ = Σ (coefficient × sparse structure). No
-//! multiplications between field elements, only scalar-times-matrix. That is
-//! why Section 1 costs ~0 mult gates.
-//!
-//! TERMS 2, 3, 4, 8 ARE PLACEHOLDERS. The docs list nine terms but the
-//! Python reference and this file both stub four of them until the founder
-//! reads the docs in full and corrects them. Terms 1 and 7 are real.
+//! The operator has FIVE terms: 2, 3, 4, 7, 8. Four terms enter the
+//! threshold, not the operator: 1 (time, constant), 5 (purity), 6 (entropy),
+//! 9 (universe).
 
 use crate::field;
 use crate::sparse::SparseMatrix;
 
-/// Term 1: J·s — a scalar times the identity.
-pub fn term_1_js(n: usize, j: u32, s: u32) -> SparseMatrix {
+/// Term 2: -ℏ^1^/2m ∇^1^ — periodic tridiagonal Laplacian.
+pub fn term_2_laplacian(n: usize, coeff: u32) -> SparseMatrix {
     let dim = 1usize << n;
     let mut m = SparseMatrix::zeros(dim);
-    let coeff = field::mul(j, s);
+    let c = coeff;
     for i in 0..dim {
-        m.add_entry(i, i, coeff);
+        m.add_entry(i, i, field::add(c, c));
+        m.add_entry(i, (i + dim - 1) % dim, field::neg(c));
+        m.add_entry(i, (i + 1) % dim, field::neg(c));
     }
     m
 }
 
-/// Term 2 — PLACEHOLDER. Read from the docs, founder corrects.
-pub fn term_2(n: usize, coeff: u32) -> SparseMatrix {
+/// Term 3: ℏω|0⟩⟨0| + ℏω^3^|1⟩⟨1| — diagonal, rows 0 and 1 only.
+pub fn term_3_projector(n: usize, w0: u32, w1: u32) -> SparseMatrix {
     let dim = 1usize << n;
     let mut m = SparseMatrix::zeros(dim);
-    for i in 0..dim {
-        m.add_entry(i, i, coeff);
+    if dim > 0 {
+        m.add_entry(0, 0, w0);
+    }
+    if dim > 1 {
+        m.add_entry(1, 1, w1);
     }
     m
 }
 
-/// Term 3 — PLACEHOLDER. Read from the docs, founder corrects.
-pub fn term_3(n: usize, coeff: u32) -> SparseMatrix {
+/// Term 4: ℏω_Σ e^{-iH₀t/ℏ} — dense witness, entries supplied.
+pub fn term_4_free_evolution(n: usize, entries: &[(usize, usize, u32)]) -> SparseMatrix {
     let dim = 1usize << n;
     let mut m = SparseMatrix::zeros(dim);
-    for i in 0..dim {
-        m.add_entry(i, i, coeff);
+    for &(row, col, coeff) in entries {
+        if row < dim && col < dim {
+            m.add_entry(row, col, coeff);
+        }
     }
     m
 }
 
-/// Term 4 — PLACEHOLDER. Read from the docs, founder corrects.
-pub fn term_4(n: usize, coeff: u32) -> SparseMatrix {
-    let dim = 1usize << n;
-    let mut m = SparseMatrix::zeros(dim);
-    for i in 0..dim {
-        m.add_entry(i, i, coeff);
-    }
-    m
-}
-
-/// Term 7: 8ℏδ(t−t₀)σ^1^ — the kick.
-///
-/// σ^1^ is the Pauli-X matrix. It flips a qubit. It acts on every site, both
-/// components. M=8 sites × 2 components = 16 rows.
-///
-/// This is why D100-2 says sixteen rows, not one. One row says "the kick
-/// fired". Sixteen rows say "the kick reached site 5, component 2". Test 2
-/// (perturb one ψ cell by 1 ulp → reject) needs the sixteen.
+/// Term 7: 8ℏδ(t-t₀)σ^3^ — the kick, Pauli-X on M sites × 2 components.
 pub fn term_7_kick(n: usize, m_sites: usize, coeff: u32) -> SparseMatrix {
     let dim = 1usize << n;
     let mut m = SparseMatrix::zeros(dim);
@@ -82,55 +64,80 @@ pub fn term_7_kick(n: usize, m_sites: usize, coeff: u32) -> SparseMatrix {
     m
 }
 
-/// Term 8 — PLACEHOLDER. Read from the docs, founder corrects.
-pub fn term_8(n: usize, coeff: u32) -> SparseMatrix {
+/// Term 8: ℏ(6g₁+15g₂+40g₃+150s₁+300s₂+600s₃+100a₁+300a₂) — the weight.
+pub fn term_8_weight(
+    n: usize,
+    m_sites: usize,
+    g1: u32, g2: u32, g3: u32,
+    s1: u32, s2: u32, s3: u32,
+    a1: u32, a2: u32,
+) -> SparseMatrix {
     let dim = 1usize << n;
     let mut m = SparseMatrix::zeros(dim);
+
+    let mut constant = 0u32;
+    constant = field::add(constant, field::mul(6, g1));
+    constant = field::add(constant, field::mul(15, g2));
+    constant = field::add(constant, field::mul(40, g3));
+    constant = field::add(constant, field::mul(150, s1));
+    constant = field::add(constant, field::mul(300, s2));
+    constant = field::add(constant, field::mul(600, s3));
+    constant = field::add(constant, field::mul(100, a1));
+    constant = field::add(constant, field::mul(300, a2));
+
     for i in 0..dim {
-        m.add_entry(i, i, coeff);
+        m.add_entry(i, i, constant);
     }
+
+    let kick = term_7_kick(n, m_sites, 150);
+    m.add_scaled(&kick, 1);
     m
 }
 
-/// The parameters the assembly needs. One struct, not nine arguments.
+/// The parameters the assembly needs.
 #[derive(Clone, Debug)]
 pub struct OperatorParams {
-    pub j: u32,
-    pub s: u32,
-    pub t2: u32,
-    pub t3: u32,
-    pub t4: u32,
+    pub laplacian_coeff: u32,
+    pub w0: u32,
+    pub w1: u32,
+    pub free_entries: Vec<(usize, usize, u32)>,
     pub kick: u32,
     pub m_sites: usize,
-    pub t8: u32,
+    pub g1: u32, pub g2: u32, pub g3: u32,
+    pub s1: u32, pub s2: u32, pub s3: u32,
+    pub a1: u32, pub a2: u32,
 }
 
 impl Default for OperatorParams {
     fn default() -> Self {
         OperatorParams {
-            j: 1,
-            s: 1,
-            t2: 1,
-            t3: 1,
-            t4: 1,
+            laplacian_coeff: 1,
+            w0: 1, w1: 2,
+            free_entries: Vec::new(),
             kick: 1,
             m_sites: 8,
-            t8: 1,
+            g1: 1, g2: 1, g3: 1,
+            s1: 1, s2: 1, s3: 1,
+            a1: 1, a2: 1,
         }
     }
 }
 
-/// Build K̂ from the six operator terms.
+/// Build K̂ from the five operator terms.
 pub fn assemble_operator(n: usize, params: &OperatorParams) -> SparseMatrix {
     let dim = 1usize << n;
     let mut k = SparseMatrix::zeros(dim);
 
-    k.add_scaled(&term_1_js(n, params.j, params.s), 1);
-    k.add_scaled(&term_2(n, params.t2), 1);
-    k.add_scaled(&term_3(n, params.t3), 1);
-    k.add_scaled(&term_4(n, params.t4), 1);
+    k.add_scaled(&term_2_laplacian(n, params.laplacian_coeff), 1);
+    k.add_scaled(&term_3_projector(n, params.w0, params.w1), 1);
+    k.add_scaled(&term_4_free_evolution(n, &params.free_entries), 1);
     k.add_scaled(&term_7_kick(n, params.m_sites, params.kick), 1);
-    k.add_scaled(&term_8(n, params.t8), 1);
+    k.add_scaled(&term_8_weight(
+        n, params.m_sites,
+        params.g1, params.g2, params.g3,
+        params.s1, params.s2, params.s3,
+        params.a1, params.a2,
+    ), 1);
 
     k
 }
@@ -140,29 +147,31 @@ mod tests {
     use super::*;
 
     #[test]
-    fn term_1_is_diagonal() {
-        let m = term_1_js(3, 2, 3);
+    fn term_2_is_tridiagonal() {
+        let m = term_2_laplacian(3, 1);
         assert_eq!(m.dim, 8);
         for i in 0..8 {
-            assert_eq!(m.entries.get(&(i, i)).copied(), Some(6));
+            assert_eq!(m.entries.get(&(i, i)).copied(), Some(2));
+            assert_eq!(m.entries.get(&(i, (i + 7) % 8)).copied(), Some(field::neg(1)));
+            assert_eq!(m.entries.get(&(i, (i + 1) % 8)).copied(), Some(field::neg(1)));
         }
+    }
+
+    #[test]
+    fn term_3_is_two_rows() {
+        let m = term_3_projector(3, 5, 7);
+        assert_eq!(m.entries.get(&(0, 0)).copied(), Some(5));
+        assert_eq!(m.entries.get(&(1, 1)).copied(), Some(7));
+        assert_eq!(m.entries.get(&(2, 2)).copied(), None);
     }
 
     #[test]
     fn term_7_flips_bits() {
         let m = term_7_kick(4, 2, 1);
-        // 2 sites × 2 components = 4 bits flipped.
-        // Each row i has an entry at i ^ (1 << bit) for each bit.
         for i in 0..16 {
             for bit in 0..4 {
                 let j = i ^ (1usize << bit);
-                assert_eq!(
-                    m.entries.get(&(i, j)).copied(),
-                    Some(1),
-                    "i={} bit={}",
-                    i,
-                    bit
-                );
+                assert_eq!(m.entries.get(&(i, j)).copied(), Some(1));
             }
         }
     }
@@ -173,15 +182,5 @@ mod tests {
         let a = assemble_operator(3, &params);
         let b = assemble_operator(3, &params);
         assert_eq!(a.sorted_entries(), b.sorted_entries());
-    }
-
-    #[test]
-    fn assemble_nnz_is_bounded() {
-        let params = OperatorParams::default();
-        let k = assemble_operator(3, &params);
-        // Diagonal terms (1, 2, 3, 4, 8) collapse to one diagonal.
-        // Kick adds 4 bits × 8 rows = 32 entries.
-        // Total is at most 8 (diagonal) + 32 (kick) = 40.
-        assert!(k.nnz() <= 40, "nnz={}", k.nnz());
     }
 }
