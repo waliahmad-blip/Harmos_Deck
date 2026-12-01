@@ -51,7 +51,7 @@
     border: 1px solid rgba(168, 85, 247, 0.4);
     border-left: none;
     background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(168, 85, 247, 0.06));
-    color: #e9d5ff;
+    color: var(--sc-violet-92);
     font-family: 'JetBrains Mono', monospace;
     font-size: 9.5px;
     letter-spacing: 0.24em;
