@@ -793,7 +793,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .f-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
   .f-form-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .f-lbl { font-size: 7.5px; letter-spacing: 0.14em; color: rgba(122,160,210,0.4); }
-  .f-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(122,160,210,0.15); border-radius: 6px; color: #d7e6f5; font-size: 10px; padding: 7px 10px; outline: none; transition: border-color 0.2s; }
+  .f-input { background: rgba(0,0,0,0.3); border: 1px solid rgba(122,160,210,0.15); border-radius: 6px; color: var(--sc-azure-90); font-size: 10px; padding: 7px 10px; outline: none; transition: border-color 0.2s; }
   .f-input:focus { border-color: rgba(34,197,94,0.5); }
   .f-grow { flex: 1; min-width: 140px; }
   .f-num { width: 62px; }
