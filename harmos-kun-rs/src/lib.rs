@@ -22,6 +22,7 @@ pub mod scaling;
 pub mod threshold;
 pub mod leverrier;
 pub mod newton;
+pub mod eigenpair;
 pub mod sparse;
 
 use operator::OperatorParams;
