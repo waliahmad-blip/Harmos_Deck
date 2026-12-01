@@ -99,7 +99,7 @@
   /* ── provenance + empty state micro-detail ── */
   .chip-live { color: var(--ok-soft); border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
   .chip-sim { color: var(--warn-hi); border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
-  .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
+  .chip-mock { color: var(--sc-azure-70); border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
   .r-row { display: flex; align-items: center; gap: 8px; padding: 3px 5px; margin: 0 -5px; border-radius: 5px;
     transition: background 0.16s ease, transform 0.16s ease; }
   .r-row:hover { background: rgba(103,232,249,0.06); transform: translateX(-2px); }
@@ -115,7 +115,7 @@
   .r-empty-t { font-size: 9px; letter-spacing: 0.2em; color: rgba(232,236,241,0.6); }
   .r-empty-s { font-size: 8px; letter-spacing: 0.08em; color: rgba(122,160,210,0.5); }
   @media (prefers-reduced-motion: reduce) { .r-empty-orb { animation: none; } .r-row:hover { transform: none; } }
-  .s-unreported { color: #9fb3c8; opacity: 0.85; }
+  .s-unreported { color: var(--sc-azure-70); opacity: 0.85; }
 
   /* A scroll container announces itself: thin themed rail, not a system bar. */
   .r-scroll {
