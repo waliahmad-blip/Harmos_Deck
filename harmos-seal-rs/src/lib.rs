@@ -229,6 +229,8 @@ fn harmos_seal_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(domain_leaf_hash, m)?)?;
     m.add_function(wrap_pyfunction!(domain_canonical_hash, m)?)?;
     m.add_function(wrap_pyfunction!(canonical_json_bytes, m)?)?;
+    m.add_function(wrap_pyfunction!(revocation_body_digest, m)?)?;
+    m.add_function(wrap_pyfunction!(revocation_signed_bytes, m)?)?;
     m.add_class::<PQCSigner>()?;
     Ok(())
 }
@@ -474,4 +476,80 @@ mod canonical_json_tests {
             );
         });
     }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RevocationList — the two functions Python needs
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Python owns the signing (PQCSigner). Rust owns the canonical bytes and the
+// digest, so the two implementations can be compared without either signing.
+// A differential test proves byte-identity; the signature follows from it.
+
+#[pyfunction]
+fn revocation_body_digest(
+    schema_version: &str,
+    algorithm: &str,
+    digest_algorithm: &str,
+    key_class: &str,
+    plane: &str,
+    sequence: i64,
+    issued_at: i64,
+    expires_at: i64,
+    entries_json: &str,
+) -> PyResult<String> {
+    use crate::revocation_list::{RevocationEntry, RevocationList};
+
+    let entries: Vec<RevocationEntry> = serde_json::from_str(entries_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(
+            format!("entries_json: {}", e)))?;
+
+    let list = RevocationList {
+        schema_version: schema_version.to_string(),
+        algorithm: algorithm.to_string(),
+        digest_algorithm: digest_algorithm.to_string(),
+        key_class: key_class.to_string(),
+        plane: plane.to_string(),
+        sequence,
+        issued_at,
+        expires_at,
+        entries,
+        genesis_public_key_hex: String::new(),
+        signature_hex: String::new(),
+    };
+    Ok(list.body_digest_hex())
+}
+
+#[pyfunction]
+fn revocation_signed_bytes(
+    schema_version: &str,
+    algorithm: &str,
+    digest_algorithm: &str,
+    key_class: &str,
+    plane: &str,
+    sequence: i64,
+    issued_at: i64,
+    expires_at: i64,
+    entries_json: &str,
+) -> PyResult<Vec<u8>> {
+    use crate::revocation_list::{RevocationEntry, RevocationList};
+
+    let entries: Vec<RevocationEntry> = serde_json::from_str(entries_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(
+            format!("entries_json: {}", e)))?;
+
+    let list = RevocationList {
+        schema_version: schema_version.to_string(),
+        algorithm: algorithm.to_string(),
+        digest_algorithm: digest_algorithm.to_string(),
+        key_class: key_class.to_string(),
+        plane: plane.to_string(),
+        sequence,
+        issued_at,
+        expires_at,
+        entries,
+        genesis_public_key_hex: String::new(),
+        signature_hex: String::new(),
+    };
+    Ok(list.signed_bytes())
 }

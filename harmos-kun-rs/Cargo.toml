@@ -1,0 +1,32 @@
+[package]
+name = "harmos_kun_rs"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "harmos_kun_rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "kun-diff"
+path = "src/bin/kun_diff.rs"
+
+[dependencies]
+pyo3 = { version = "0.22" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# plonky3 is added when Section 5 (FRI) is drawn. Until then the field
+# arithmetic is hand-written: one prime, one reduction, auditable in a
+# single file. The prover swaps to plonky3's SIMD KoalaBear when the
+# circuit is real; the differential test proves the two agree.
+# plonky3 = { version = "0.2", features = ["koala-bear"] }
+
+[features]
+default = ["extension-module"]
+extension-module = ["pyo3/extension-module"]
+test-harness = ["pyo3/auto-initialize"]
+
+[profile.release]
+lto = true
+codegen-units = 1

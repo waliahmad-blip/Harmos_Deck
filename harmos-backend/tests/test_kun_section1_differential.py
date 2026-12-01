@@ -44,11 +44,15 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def _params_json(j, s, t2, t3, t4, kick, m_sites, t8) -> str:
-    return json.dumps({
-        "j": j, "s": s, "t2": t2, "t3": t3, "t4": t4,
-        "kick": kick, "m_sites": m_sites, "t8": t8,
-    })
+def _params_json(**kw) -> str:
+    base = {
+        "laplacian_coeff": 1, "w0": 1, "w1": 2, "free_entries": [],
+        "kick": 1, "m_sites": 8,
+        "g1": 1, "g2": 1, "g3": 1, "s1": 1, "s2": 1, "s3": 1,
+        "a1": 1, "a2": 1,
+    }
+    base.update(kw)
+    return json.dumps(base)
 
 
 def _python_entries(n, params) -> list[tuple[int, int, int]]:
@@ -63,13 +67,7 @@ def _python_entries(n, params) -> list[tuple[int, int, int]]:
 
 def _rust_entries(n, params) -> list[tuple[int, int, int]]:
     """The Rust prover, as the same sorted list."""
-    out = harmos_kun_rs.operator_entries_json(
-        n,
-        _params_json(
-            params["J"], params["s"], params["t2"], params["t3"],
-            params["t4"], params["kick"], params["M"], params["t8"],
-        ),
-    )
+    out = harmos_kun_rs.operator_entries_json(n, _params_json(**params))
     d = json.loads(out)
     return [(int(r), int(c), int(v)) for r, c, v in d["entries"]]
 
@@ -99,8 +97,10 @@ def test_reduction_matches(x: int) -> None:
 def test_operator_entries_identical(n: int) -> None:
     """Same n, same params → same entries, byte for byte."""
     params = {
-        "J": 1, "s": 1, "t2": 1, "t3": 1, "t4": 1,
-        "kick": 1, "M": 8, "t8": 1,
+        "laplacian_coeff": 1, "w0": 1, "w1": 2, "free_entries": [],
+        "kick": 1, "m_sites": 8,
+        "g1": 1, "g2": 1, "g3": 1, "s1": 1, "s2": 1, "s3": 1,
+        "a1": 1, "a2": 1,
     }
     py = _python_entries(n, params)
     rs = _rust_entries(n, params)
@@ -111,20 +111,19 @@ def test_operator_entries_identical(n: int) -> None:
     )
 
 
-@given(
-    j=st.integers(min_value=0, max_value=100),
-    s=st.integers(min_value=0, max_value=100),
-)
+@given(coeff=st.integers(min_value=0, max_value=100))
 @settings(max_examples=20, deadline=None)
-def test_term_1_coefficients_match(j: int, s: int) -> None:
-    """Term 1's coefficient is J·s in both implementations."""
+def test_term_2_laplacian_matches(coeff: int) -> None:
+    """Term 2's Laplacian is tridiagonal in both implementations."""
     params = {
-        "J": j, "s": s, "t2": 0, "t3": 0, "t4": 0,
-        "kick": 0, "M": 8, "t8": 0,
+        "laplacian_coeff": coeff, "w0": 0, "w1": 0, "free_entries": [],
+        "kick": 0, "m_sites": 8,
+        "g1": 0, "g2": 0, "g3": 0, "s1": 0, "s2": 0, "s3": 0,
+        "a1": 0, "a2": 0,
     }
     py = _python_entries(3, params)
     rs = _rust_entries(3, params)
-    assert py == rs, f"j={j} s={s}: {py[:3]} vs {rs[:3]}"
+    assert py == rs, f"coeff={coeff}: {py[:3]} vs {rs[:3]}"
 
 
 @given(m_sites=st.integers(min_value=1, max_value=8))
@@ -133,7 +132,7 @@ def test_kick_bit_count_matches(m_sites: int) -> None:
     """The kick touches m_sites × 2 bits in both implementations."""
     params = {
         "J": 0, "s": 0, "t2": 0, "t3": 0, "t4": 0,
-        "kick": 1, "M": m_sites, "t8": 0,
+        "kick": 1, "m_sites": m_sites,
     }
     py = _python_entries(5, params)
     rs = _rust_entries(5, params)
@@ -143,8 +142,10 @@ def test_kick_bit_count_matches(m_sites: int) -> None:
 def test_nnz_matches() -> None:
     """The non-zero count agrees, which is the cost of the operator."""
     params = {
-        "J": 1, "s": 1, "t2": 1, "t3": 1, "t4": 1,
-        "kick": 1, "M": 8, "t8": 1,
+        "laplacian_coeff": 1, "w0": 1, "w1": 2, "free_entries": [],
+        "kick": 1, "m_sites": 8,
+        "g1": 1, "g2": 1, "g3": 1, "s1": 1, "s2": 1, "s3": 1,
+        "a1": 1, "a2": 1,
     }
     for n in range(1, 6):
         py = _python_entries(n, params)
@@ -155,8 +156,10 @@ def test_nnz_matches() -> None:
 def test_n7_is_the_floor() -> None:
     """n=7 assembles in both implementations. The floor, not the ceiling."""
     params = {
-        "J": 1, "s": 1, "t2": 1, "t3": 1, "t4": 1,
-        "kick": 1, "M": 8, "t8": 1,
+        "laplacian_coeff": 1, "w0": 1, "w1": 2, "free_entries": [],
+        "kick": 1, "m_sites": 8,
+        "g1": 1, "g2": 1, "g3": 1, "s1": 1, "s2": 1, "s3": 1,
+        "a1": 1, "a2": 1,
     }
     py = _python_entries(7, params)
     rs = _rust_entries(7, params)

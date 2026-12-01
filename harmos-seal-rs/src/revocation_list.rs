@@ -37,7 +37,7 @@ pub const REVOCATION_DOMAIN: &[u8] = b"harmos/revocation/list/v1-sha512\x00";
 /// The signing context. Distinct from the seal context.
 pub const REVOCATION_CONTEXT: &[u8] = b"HARMOS-SIG-V2:revocation:list";
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub struct RevocationEntry {
     pub public_key_hex: String,
     pub revoked_at: i64,
