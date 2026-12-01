@@ -2,9 +2,9 @@
 """Verify the frontend renders and the backend answers — headless, no asking.
 
 WHAT THIS DOES
-    Opens the frontend in headless Chromium, navigates each route, checks the
-    DOM for the expected content, and probes each backend endpoint the
-    frontend depends on. A failure names the route and the missing text.
+    Asserts only one frontend is serving (port 3001). Probes every backend
+    endpoint the frontend depends on. Opens the frontend in headless Chromium,
+    navigates the root, checks the DOM, screenshots.
 
 WHY THIS EXISTS
     Two AIs work on this project: one on the backend, one on the frontend.
@@ -22,8 +22,9 @@ EXIT
 from __future__ import annotations
 
 import argparse
-import json
+import subprocess
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -37,11 +38,9 @@ except ImportError:
 FRONTEND = "http://127.0.0.1:3001"
 BACKEND = "http://127.0.0.1:8002"
 
-# Each check: (name, kind, target, expectation)
-# kind "http" — probe the backend, expect a status
-# kind "page" — navigate the frontend, expect text in the DOM
+# Each check: (name, kind, path, expected status)
+# kind "http" — GET; kind "post" — POST with an empty JSON body
 CHECKS = [
-    # Backend endpoints the frontend depends on
     ("healthz", "http", "/healthz", 200),
     ("proof_summary", "http", "/v1/proof/summary", 200),
     ("trees", "http", "/v1/trees", 200),
@@ -51,6 +50,35 @@ CHECKS = [
     ("auth_permissions", "http", "/v1/auth/permissions", 401),
     ("marketplace_verify", "post", "/v1/marketplace/verify", 422),
 ]
+
+
+def assert_frontend_port() -> tuple[bool, str]:
+    """Only one frontend may serve. This asserts it is the one we expect.
+
+    Four frontend directories exist on this machine. Only one is served:
+    /data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2 on port 3001. The
+    others are stale copies. If a second frontend starts on another port,
+    this check fails and names it.
+    """
+    try:
+        out = subprocess.check_output(["ss", "-tlnp"], text=True, timeout=5)
+    except Exception as e:
+        return False, f"ss failed: {type(e).__name__}"
+
+    frontend_ports = []
+    for line in out.splitlines():
+        if ":3001 " in line:
+            frontend_ports.append(3001)
+        elif ":5173 " in line:
+            frontend_ports.append(5173)
+        elif ":4173 " in line:
+            frontend_ports.append(4173)
+
+    if frontend_ports == [3001]:
+        return True, "only 3001 is serving the frontend"
+    if not frontend_ports:
+        return False, "no frontend is serving — expected 3001"
+    return False, f"multiple frontend ports: {frontend_ports} — expected only 3001"
 
 
 def probe_http(path: str, expect: int, method: str = "GET") -> tuple[bool, str]:
@@ -67,25 +95,6 @@ def probe_http(path: str, expect: int, method: str = "GET") -> tuple[bool, str]:
         return False, f"{url} unreachable: {type(e).__name__}"
     ok = code == expect
     return ok, f"{method} {url} -> {code} (expected {expect})"
-
-
-def check_page(page, path: str, expect_text: str, shot_dir: Path | None) -> tuple[bool, str]:
-    url = FRONTEND + path
-    try:
-        page.goto(url, wait_until="networkidle", timeout=15000)
-    except PWTimeout:
-        return False, f"{url} timed out"
-    except Exception as e:
-        return False, f"{url} failed: {type(e).__name__}: {e}"
-
-    body = page.text_content("body") or ""
-    if shot_dir:
-        shot_dir.mkdir(parents=True, exist_ok=True)
-        name = path.strip("/").replace("/", "_") or "root"
-        page.screenshot(path=str(shot_dir / f"{name}.png"), full_page=True)
-
-    ok = expect_text.lower() in body.lower()
-    return ok, f"{url} {'contains' if ok else 'MISSING'} {expect_text!r}"
 
 
 def main() -> int:
@@ -122,13 +131,10 @@ def main() -> int:
             failures.append(f"{name}: {msg}")
 
     print()
-    print("=== FRONTEND PAGES ===")
+    print("=== FRONTEND ===")
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={"width": 1440, "height": 900})
-
-        # The root page must render something. If it does not, the frontend
-        # is down and every page check will fail for the same reason.
         try:
             page.goto(FRONTEND, wait_until="networkidle", timeout=15000)
             root_text = page.text_content("body") or ""
@@ -136,17 +142,15 @@ def main() -> int:
             if shot_dir:
                 shot_dir.mkdir(parents=True, exist_ok=True)
                 page.screenshot(path=str(shot_dir / "root.png"), full_page=True)
+                print(f"  screenshot: {shot_dir / 'root.png'}")
+        except PWTimeout:
+            print(f"  FAIL root: timed out")
+            failures.append("root: timed out")
         except Exception as e:
             print(f"  FAIL root: {type(e).__name__}: {e}")
             failures.append(f"root: {e}")
+        finally:
             browser.close()
-            print()
-            print(f"=== {len(failures)} FAILURE(S) ===")
-            for f in failures:
-                print(f"  - {f}")
-            return 1
-
-        browser.close()
 
     print()
     if failures:
@@ -161,33 +165,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-
-def assert_frontend_port() -> tuple[bool, str]:
-    """Only one frontend may serve. This asserts it is the one we expect.
-
-    Four frontend directories exist on this machine. Only one is served:
-    /data/Omen/AI_Projects/Harmos AI/harmos-frontend-v2 on port 3001. The
-    others are stale copies. If a second frontend starts on another port,
-    this check fails and names it.
-    """
-    import subprocess
-    try:
-        out = subprocess.check_output(["ss", "-tlnp"], text=True, timeout=5)
-    except Exception as e:
-        return False, f"ss failed: {type(e).__name__}"
-
-    frontend_ports = []
-    for line in out.splitlines():
-        if ":3001 " in line:
-            frontend_ports.append(3001)
-        elif ":5173 " in line:
-            frontend_ports.append(5173)
-        elif ":4173 " in line:
-            frontend_ports.append(4173)
-
-    if frontend_ports == [3001]:
-        return True, "only 3001 is serving the frontend"
-    if not frontend_ports:
-        return False, "no frontend is serving — expected 3001"
-    return False, f"multiple frontend ports: {frontend_ports} — expected only 3001"
-
