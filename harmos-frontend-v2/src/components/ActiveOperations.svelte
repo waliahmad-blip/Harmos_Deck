@@ -287,7 +287,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
     .hud-head { flex-wrap: wrap; row-gap: 6px; }
     .titles { flex: 1 1 100%; }
   }
-  .thru-head { display: flex; justify-content: space-between; align-items: center; font-size: 8px; letter-spacing: 0.14em; color: #5f7ea3; margin-bottom: 4px; }
+  .thru-head { display: flex; justify-content: space-between; align-items: center; font-size: 8px; letter-spacing: 0.14em; color: var(--sc-azure-51); margin-bottom: 4px; }
   .thru-sim { color: var(--warn-hi); border: 1px solid rgba(245,158,11,0.5); border-radius: 4px; padding: 1px 6px; }
 
   /* reduced-motion guard */
