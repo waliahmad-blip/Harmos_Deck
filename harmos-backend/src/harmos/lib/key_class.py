@@ -55,5 +55,23 @@ def assert_root_allowed(key_class: str, env: str | None = None) -> None:
 
 
 def enforce_at_startup() -> None:
-    """Called once at process start. Fails before the first request is served."""
-    assert_root_allowed(declared_key_class())
+    """Called once at process start. Fails before the first request is served.
+
+    Two gates:
+      1. The key class must be allowed for this environment (A10).
+      2. HARMOS_ENV=prod refuses a DEV-class key. A production build must
+         never claim a chain rooted in a session seed. This is the forcing
+         function that makes the root ceremony mandatory before launch.
+    """
+    key_class = declared_key_class()
+    assert_root_allowed(key_class)
+
+    env = os.environ.get("HARMOS_ENV", "development").strip().lower()
+    if env == "prod" and key_class == "DEV":
+        raise DevKeyInProductionError(
+            "HARMOS_ENV=prod but the signing key is DEV-class. "
+            "The genesis root is a session seed, not a ceremony root. "
+            "Run scripts/root_ceremony.py on an air-gapped machine, "
+            "install the resulting seed, then restart. "
+            "See docs/collab/ROOT_CEREMONY_CUSTODIANS.md."
+        )

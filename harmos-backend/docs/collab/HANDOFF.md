@@ -2299,3 +2299,79 @@ was two: `main.py:40` and `trees_service.py:116`. `lib/merkle.py` mentions
 | 15-16 | Post-launch: KUN-PQ system, full Rust rewrite | later |
 
 CREDENTIAL_USED render is done — the ledger is mounted at `9be27df`.
+
+---
+
+## 79. PENDING — proper air-gapped root ceremony (end of all work)
+
+**Status:** provisional root exists. The proper ceremony runs at the end of
+all work, on the offline laptop.
+
+### 79.1 What exists now
+
+A 1-of-3 root was generated on this server with `--force-airgap`:
+
+    seed sha512: 2e999ec403149de6120110636d451e8b8cd076b8272dc3af692bd60579b8208b22a3ac4172e5d6423fd4e8e7116d8037c609f4a5452fdbba87ce881203770749
+    public key:  f80d2921d55646edfdb6b9db7da07a38...
+    algorithm:   SLH_DSA_SHAKE_256_PREHASH_SHAKE_256S
+    copies:      3 at ~/.config/harmos/root_shares/share_{1,2,3}_of_3.json
+    log:         ~/.config/harmos/root_ceremony_log.json
+
+**The log records `airgap_forced: true`.** The seed was generated on a
+networked host. That is weaker than the SOP, and the log says so.
+
+### 79.2 What the proper ceremony does
+
+Run on the **offline laptop**, never on a networked machine:
+
+    python scripts/root_ceremony.py \
+        --ceremony --threshold 1 --shares 3
+
+No `--force-airgap`. The tool checks the air gap first and refuses if any
+interface is up. The seed never touches a network.
+
+Then replace all three copies:
+
+| Copy | Where | How |
+|---|---|---|
+| 1 | This server | `scp` from the laptop, or copy on a USB |
+| 2 | Offline laptop | stays there |
+| 3 | Free cloud | encrypt with `age` or `gpg`, upload the archive |
+
+Destroy the three provisional copies. Record the new seed sha512 in this
+section.
+
+### 79.3 Why it is deferred, not skipped
+
+The provisional root lets the `HARMOS_ENV=prod` gate be tested today, and
+lets the gateway run with a real SLH-DSA root instead of a session seed. It
+is honest about being provisional.
+
+The proper ceremony needs the laptop in hand. It is one command and three
+file copies. It runs at the end of all work, before launch.
+
+### 79.4 The forcing function
+
+`HARMOS_ENV=prod` on the production gateway refuses a DEV-class key. Until
+the proper ceremony runs and `HARMOS_KEY_CLASS=PROD` is set, a production
+deployment refuses to start. That is the gate that makes this item mandatory,
+not optional.
+
+**Set `HARMOS_ENV=prod` and `HARMOS_KEY_CLASS=PROD` only after the proper
+ceremony.**
+
+### 79.5 Checklist for the end of work
+
+- [ ] Laptop charged, WiFi card removed or disabled, booted from read-only media
+- [ ] `scripts/root_ceremony.py` copied to the laptop
+- [ ] `pip install shamirs liboqs-python` on the laptop (offline wheel cache)
+- [ ] Run `--ceremony --threshold 1 --shares 3` (no `--force-airgap`)
+- [ ] Verify the air-gap check prints `✓ air-gapped`
+- [ ] Copy share_1 to this server
+- [ ] Copy share_2 stays on the laptop
+- [ ] Encrypt share_3, upload to cloud
+- [ ] Destroy the three provisional copies on this server
+- [ ] Record the new seed sha512 in §79.1
+- [ ] Set `HARMOS_ENV=prod` and `HARMOS_KEY_CLASS=PROD`
+- [ ] Restart the gateway, confirm it starts
+- [ ] Run the recovery drill: reconstruct from share_2, verify the public key

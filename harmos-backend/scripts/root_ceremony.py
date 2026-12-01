@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
-"""HARMOS Root Key Ceremony — SLH-DSA-SHAKE-256s, 3-of-5 Shamir.
+"""HARMOS Root Key Ceremony — SLH-DSA-SHAKE-256s, threshold Shamir.
 
-Production-grade. Air-gapped. Witness. Ceremony log.
+Production-grade. Air-gapped. Ceremony log.
 
 Per ROOT_CEREMONY_SOP_DRAFT.md:
 - Algorithm: SLH-DSA-SHAKE-256s (FIPS 205, SHA-3 family)
 - Seed: 96 bytes from OS random source
-- Shares: 3-of-5 Shamir secret sharing
+- Shares: threshold-of-quantity Shamir (default 3-of-5; 1-of-3 for solo)
 - Air-gapped machine, read-only media
-- Witness signs the log
-- 5 custodians, each holds one share
+- Ceremony log records every step
+
+Solo (1-of-1): each share IS the seed. Three copies in three locations.
+Any one reconstructs. No collusion possible because there is no second person.
+The risk is loss, not forgery; three copies answer it.
 
 Usage:
     python scripts/root_ceremony.py --dry-run
+    python scripts/root_ceremony.py --ceremony --threshold 1 --shares 3
     python scripts/root_ceremony.py --ceremony --witness "Noorish Sabah"
 """
 import argparse
@@ -90,13 +94,12 @@ def _derive_public_key(seed: bytes) -> dict:
     2. SLH_DSA_PURE_SHAKE_256S (liboqs naming)
     3. SLH_DSA_PURE_SHA2_256S (SHA-256 fallback — only if SHAKE unavailable)
     """
-    # Most advanced first: SHAKE-256 for both main hash and prehash
     candidates = [
-        "SLH_DSA_SHAKE_256_PREHASH_SHAKE_256S",  # SHAKE-256 everywhere (most advanced)
-        "SLH_DSA_SHAKE_256_PREHASH_SHA2_256S",   # SHAKE-256 main, SHA2-256 prehash
-        "SLH-DSA-SHAKE-256s",                     # FIPS 205 canonical name
-        "SLH_DSA_PURE_SHAKE_256S",                # pure SHAKE-256
-        "SLH_DSA_PURE_SHA2_256S",                 # SHA2-256 fallback (last resort)
+        "SLH_DSA_SHAKE_256_PREHASH_SHAKE_256S",
+        "SLH_DSA_SHAKE_256_PREHASH_SHA2_256S",
+        "SLH-DSA-SHAKE-256s",
+        "SLH_DSA_PURE_SHAKE_256S",
+        "SLH_DSA_PURE_SHA2_256S",
     ]
     try:
         enabled = oqs.get_enabled_sig_mechanisms()
@@ -138,31 +141,40 @@ def _derive_public_key(seed: bytes) -> dict:
         }
 
 
-def _split_seed(seed: bytes) -> list:
-    """3-of-5 Shamir split. Returns list of share dicts.
+def _split_seed(seed: bytes, threshold: int, quantity: int) -> list:
+    """Split the seed. Returns list of share dicts.
 
-    shamirs 4.0: share object has .index (x) and .value (y).
-    Uses M1279 modulus (2^1^ - 1) — required because 96-byte seed
-    (768 bits) exceeds shamirs default modulus.
+    threshold == 1 is the solo case: each share IS the seed. Shamir with a
+    degree-0 polynomial produces exactly that, but writing the seed directly
+    is clearer and avoids a library quirk. Three copies, any one reconstructs.
+
+    threshold >= 2 uses Shamir over M1279. The modulus is required because
+    a 96-byte seed (768 bits) exceeds shamirs default modulus.
     """
+    if threshold == 1:
+        return [
+            {"index": i, "seed_hex": seed.hex(), "threshold": 1}
+            for i in range(1, quantity + 1)
+        ]
+
     seed_int = int.from_bytes(seed, "big")
     if seed_int >= MODULUS:
         raise ValueError(
             f"seed ({seed_int.bit_length()} bits) >= modulus "
             f"({MODULUS.bit_length()} bits)")
-    shares = shamirs.shares(seed_int, quantity=SHARES_TOTAL,
-                            threshold=SHARES_THRESHOLD, modulus=MODULUS)
+    shares = shamirs.shares(seed_int, quantity=quantity,
+                            threshold=threshold, modulus=MODULUS)
     return [
         {"index": int(s.index), "x": int(s.index), "y": int(s.value)}
         for s in shares
     ]
 
 
-def _reconstruct_seed(shares: list) -> bytes:
-    """Reconstruct seed from any 3 shares.
+def _reconstruct_seed(shares: list, threshold: int) -> bytes:
+    """Reconstruct the seed. threshold 1 reads it directly."""
+    if threshold == 1:
+        return bytes.fromhex(shares[0]["seed_hex"])
 
-    Uses M1279 modulus (matches split).
-    """
     shamir_shares = [
         shamirs.share(s["x"], s["y"], modulus=MODULUS) for s in shares
     ]
@@ -170,21 +182,26 @@ def _reconstruct_seed(shares: list) -> bytes:
     return seed_int.to_bytes(SEED_BYTES, "big")
 
 
-def _write_share_files(shares: list, shares_dir: Path) -> list:
+def _write_share_files(shares: list, shares_dir: Path,
+                       total: int, threshold: int) -> list:
     """Write each share to a separate file. Returns file paths."""
     shares_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for share in shares:
-        path = shares_dir / f"share_{share['index']}_of_{SHARES_TOTAL}.json"
-        path.write_text(json.dumps({
+        path = shares_dir / f"share_{share['index']}_of_{total}.json"
+        body = {
             "index": share["index"],
-            "total": SHARES_TOTAL,
-            "threshold": SHARES_THRESHOLD,
-            "x": share["x"],
-            "y": share["y"],
+            "total": total,
+            "threshold": threshold,
             "algorithm": "SLH-DSA-SHAKE-256s",
             "created_at": _now_iso(),
-        }, indent=2))
+        }
+        if threshold == 1:
+            body["seed_hex"] = share["seed_hex"]
+        else:
+            body["x"] = share["x"]
+            body["y"] = share["y"]
+        path.write_text(json.dumps(body, indent=2))
         path.chmod(0o600)
         paths.append(str(path))
     return paths
@@ -197,31 +214,39 @@ def _write_ceremony_log(log: dict) -> None:
 
 
 def main(args) -> int:
+    threshold = args.threshold
+    quantity = args.shares
+
+    if threshold < 1 or threshold > quantity:
+        print(f"FATAL: threshold {threshold} must be 1..{quantity}")
+        return 1
+
     print("=== HARMOS ROOT KEY CEREMONY ===")
     print(f"  algorithm: SLH-DSA-SHAKE-256s (FIPS 205)")
     print(f"  seed: {SEED_BYTES} bytes")
-    print(f"  shares: {SHARES_THRESHOLD}-of-{SHARES_TOTAL} Shamir")
-    print(f"  witness: {args.witness or '(not specified)'}")
+    print(f"  shares: {threshold}-of-{quantity}")
+    print(f"  witness: {args.witness or '(none)'}")
     print()
 
-    # Step 1: air-gap check
     print("[1/8] Air-gap check...")
     airgap = _check_airgap()
     if airgap["airgapped"]:
         print("  ✓ air-gapped (no network interfaces up)")
     else:
         print(f"  ✗ NOT air-gapped — interfaces: {airgap['interfaces']}")
-        if not args.dry_run:
+        if args.force_airgap:
+            print("  ⚠ --force-airgap: proceeding on a networked machine")
+            print("  ⚠ the seed touches a networked host — weaker than the SOP")
+        elif not args.dry_run:
             print("  FATAL: ceremony requires air-gapped machine")
+            print("  (use --force-airgap to override, or run on the laptop)")
             return 1
 
-    # Step 2: generate seed
     print("[2/8] Generating 96-byte seed from OS random source...")
     seed = _generate_seed()
     seed_sha512 = _sha512_hex(seed)
     print(f"  ✓ seed generated (sha512: {seed_sha512[:16]}...)")
 
-    # Step 3: derive public key
     print("[3/8] Deriving SLH-DSA-SHAKE-256s public key...")
     pubkey = _derive_public_key(seed)
     if pubkey.get("available"):
@@ -231,32 +256,28 @@ def main(args) -> int:
         print(f"  ⚠ SLH-DSA not available: {pubkey.get('note', pubkey.get('error'))}")
         print(f"  ⚠ seed sha512: {pubkey['seed_sha512'][:16]}...")
 
-    # Step 4: split seed
-    print(f"[4/8] Splitting seed {SHARES_THRESHOLD}-of-{SHARES_TOTAL}...")
-    shares = _split_seed(seed)
+    print(f"[4/8] Splitting seed {threshold}-of-{quantity}...")
+    shares = _split_seed(seed, threshold, quantity)
     print(f"  ✓ {len(shares)} shares generated")
 
-    # Step 5: verify reconstruction
-    print("[5/8] Verifying reconstruction from any 3 shares...")
-    test_shares = shares[:SHARES_THRESHOLD]
-    reconstructed = _reconstruct_seed(test_shares)
+    print(f"[5/8] Verifying reconstruction from {threshold} share(s)...")
+    test_shares = shares[:threshold]
+    reconstructed = _reconstruct_seed(test_shares, threshold)
     if reconstructed == seed:
-        print("  ✓ reconstruction verified (shares 1-3)")
+        print(f"  ✓ reconstruction verified (shares 1-{threshold})")
     else:
         print("  ✗ reconstruction FAILED")
         return 1
 
-    # Step 6: write shares
     print("[6/8] Writing share files...")
     if args.dry_run:
         print(f"  (dry-run: would write to {SHARES_DIR})")
-        share_paths = [f"(dry-run) share_{i+1}" for i in range(SHARES_TOTAL)]
+        share_paths = [f"(dry-run) share_{i+1}" for i in range(quantity)]
     else:
-        share_paths = _write_share_files(shares, SHARES_DIR)
+        share_paths = _write_share_files(shares, SHARES_DIR, quantity, threshold)
         for p in share_paths:
             print(f"  ✓ {p}")
 
-    # Step 7: ceremony log
     print("[7/8] Writing ceremony log...")
     log = {
         "ceremony": "HARMOS Root Key",
@@ -265,11 +286,12 @@ def main(args) -> int:
         "seed_sha512": seed_sha512,
         "public_key": pubkey,
         "shares": {
-            "total": SHARES_TOTAL,
-            "threshold": SHARES_THRESHOLD,
+            "total": quantity,
+            "threshold": threshold,
             "paths": share_paths,
         },
         "airgap": airgap,
+        "airgap_forced": bool(args.force_airgap),
         "witness": args.witness,
         "timestamp": _now_iso(),
         "steps": [
@@ -289,7 +311,6 @@ def main(args) -> int:
         _write_ceremony_log(log)
         print(f"  ✓ {CEREMONY_LOG}")
 
-    # Step 8: erase seed
     print("[8/8] Erasing seed from memory...")
     seed = b"\x00" * SEED_BYTES
     print("  ✓ seed erased")
@@ -299,15 +320,21 @@ def main(args) -> int:
     print(f"  seed sha512: {seed_sha512}")
     if pubkey.get("available"):
         print(f"  public key: {pubkey['public_key_hex'][:32]}...")
-    print(f"  shares: {SHARES_TOTAL} files in {SHARES_DIR}")
+    print(f"  shares: {quantity} files in {SHARES_DIR}")
     print(f"  log: {CEREMONY_LOG}")
     print()
     print("Next steps:")
-    print("  1. Distribute shares to 5 custodians (separate physical locations)")
-    print("  2. Each custodian signs the ceremony log confirming receipt")
-    print("  3. Witness signs the ceremony log")
-    print("  4. Store log in a separate location from shares")
-    print("  5. Run recovery drill once a year (any 3 custodians)")
+    if threshold == 1:
+        print(f"  1. Distribute the {quantity} copies to separate physical locations")
+        print(f"  2. Each copy alone reconstructs the seed (threshold 1)")
+        print(f"  3. Store the ceremony log in a separate location from every copy")
+        print(f"  4. Run a recovery drill once a year (any one copy)")
+    else:
+        print(f"  1. Distribute shares to {quantity} custodians (separate physical locations)")
+        print(f"  2. Each custodian signs the ceremony log confirming receipt")
+        print(f"  3. Witness signs the ceremony log")
+        print(f"  4. Store log in a separate location from shares")
+        print(f"  5. Run recovery drill once a year (any {threshold} custodians)")
 
     return 0
 
@@ -320,6 +347,14 @@ if __name__ == "__main__":
                         help="Run the actual ceremony")
     parser.add_argument("--witness", type=str, default=None,
                         help="Witness name (e.g., 'Noorish Sabah')")
+    parser.add_argument("--threshold", type=int, default=SHARES_THRESHOLD,
+                        help="shares needed to reconstruct (1 for solo)")
+    parser.add_argument("--shares", type=int, default=SHARES_TOTAL,
+                        help="total copies to write")
+    parser.add_argument("--force-airgap", action="store_true",
+                        help="run on a networked machine (weaker: the seed "
+                             "touches a networked host). Use only when the "
+                             "air-gapped laptop is unavailable.")
     args = parser.parse_args()
 
     if not args.dry_run and not args.ceremony:

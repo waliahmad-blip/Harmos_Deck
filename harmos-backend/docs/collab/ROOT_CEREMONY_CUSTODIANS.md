@@ -1,140 +1,100 @@
-# ROOT CEREMONY — CUSTODIAN ROSTER + STORAGE
+# HARMOS — Root Ceremony Custodians
 
-**Status:** TEMPLATE — awaiting founder fill-in
-**Authority:** ROOT_CEREMONY_SOP_DRAFT.md
-**Blocks:** Root ceremony execution (founder-only, end of project)
-**Last updated:** 2026-11-29
-
----
-
-## The 5 custodians (3-of-5 Shamir)
-
-Any 3 reconstruct the root seed. 2 can be lost. 3 must collude to compromise.
-
-| # | Name | Role | Contact | City/Country | Share receipt signed |
-|---|---|---|---|---|---|
-| 1 | _________________ | _________________ | _________________ | _________________ | [ ] |
-| 2 | _________________ | _________________ | _________________ | _________________ | [ ] |
-| 3 | _________________ | _________________ | _________________ | _________________ | [ ] |
-| 4 | _________________ | _________________ | _________________ | _________________ | [ ] |
-| 5 | _________________ | _________________ | _________________ | _________________ | [ ] |
-
-**Witness (not a custodian):** Noorish Sabah (co-founder) — confirmed.
-
-**Ceremony lead:** _________________ (runs the steps, keeps the log)
+**Custodian:** Wali Ahmad (sole)
+**Scheme:** 1-of-1 — any one copy reconstructs the root
+**Copies:** 3 (this server, offline laptop, free cloud)
+**Witness:** none
+**Rotation:** annual, 1 January, Pakistan Standard Time (UTC+5)
+**Air-gapped machine:** the offline laptop
 
 ---
 
-## Geographic distribution
+## Why 1-of-1
 
-Custodians must be in **separate physical locations**. No two in the same
-building. Ideally separate cities.
+Solo founder. The root must be reconstructable by Wali alone, and by no one
+else. 1-of-1 means exactly that: one person, one share, no collusion possible
+because there is no second person.
 
-| # | City | Country | Distance from #1 |
+The risk with 1-of-1 is **loss**, not forgery. Three physical copies in three
+locations answer it: lose two, still have one.
+
+3-of-5 is the end state if the team grows. The ceremony can be re-run and the
+root rotated. It is not the launch requirement.
+
+---
+
+## The three copies
+
+| # | Location | Medium | Access |
 |---|---|---|---|
-| 1 | _________________ | _________________ | — |
-| 2 | _________________ | _________________ | _________________ |
-| 3 | _________________ | _________________ | _________________ |
-| 4 | _________________ | _________________ | _________________ |
-| 5 | _________________ | _________________ | _________________ |
+| 1 | This server | `~/.config/harmos/root_shares/share_1_of_3.json` | root only, mode 0600 |
+| 2 | Offline laptop | USB or the laptop's disk, never networked | physical |
+| 3 | Free cloud | encrypted archive, password held only by Wali | account credentials |
+
+Each copy alone reconstructs the seed. No combination needed.
+
+**Copy 1 is on a networked machine.** That is a deliberate trade: the server
+is where the gateway runs, and a copy there means the root is available
+without fetching a USB. The file is mode 0600 and the seed is hex-encoded.
+The risk is a root-level compromise of the server; the offline laptop and the
+cloud copy survive it.
 
 ---
 
-## Storage locations (by role, not address)
+## The ceremony
 
-Each share goes to a separate physical location. Record by role, not
-address (addresses change; roles don't).
+Run on the **offline laptop**, never on a networked machine.
 
-| # | Location type | Role | Tamper-evident media |
-|---|---|---|---|
-| 1 | Home safe | Custodian 1 | Sealed envelope, signed across seal |
-| 2 | Office safe | Custodian 2 | Sealed envelope, signed across seal |
-| 3 | Bank deposit box | Custodian 3 | Sealed envelope, signed across seal |
-| 4 | Trusted family member (different city) | Custodian 4 | Sealed envelope, signed across seal |
-| 5 | Second property | Custodian 5 | Sealed envelope, signed across seal |
+    python scripts/root_ceremony.py \
+        --threshold 1 --shares 3 \
+        --witness "" \
+        --apply
 
-**Bank deposit box:** Meezan Bank (Islamic finance alignment) — confirmed.
-Requires: CNIC, proof of address, minimum balance (~PKR 25,000–50,000),
-annual fee (~PKR 5,000–15,000).
+The tool checks the air gap first. If any network interface is up, it refuses.
 
-**Backup bank:** HBL (largest, most branches).
+**Step 1 will fail on this server** — the server has a network interface. That
+is correct. The ceremony runs on the laptop.
 
 ---
 
-## Air-gapped machine
+## Annual rotation — 1 January, PKT
 
-**Recommended:** Dedicated laptop with no network hardware.
+Every 1 January, Pakistan Standard Time (UTC+5):
 
-**Alternative:** Founder's laptop, network disabled, boot from read-only USB.
+1. Reconstruct the current root from any one copy
+2. Sign the new year's Synod quorum keys
+3. Generate a new seed
+4. Write three new copies
+5. Destroy the three old copies
+6. Record the rotation in the ceremony log
 
-**Checklist before ceremony:**
-- [ ] WiFi disabled
-- [ ] Bluetooth disabled
-- [ ] Ethernet unplugged
-- [ ] `ip link show up` shows only `lo`
-- [ ] Boot from read-only USB (Ubuntu Live or similar)
-- [ ] Ceremony tool source hash verified against recorded value
-- [ ] Ceremony tool built from verified source
-
----
-
-## Ceremony log
-
-Every step written in the log: time (ISO 8601, UTC), step number, actor,
-witness initials, result. No secret values, only digests and public keys.
-
-**Log location:** `~/.config/harmos/root_ceremony_log.json` (chmod 600)
-
-**Log backup:** separate location from shares.
+**The log records UTC.** 1 January 09:00 PKT is 31 December 04:00 UTC — the
+log will show the previous UTC day. That is correct, not a bug.
 
 ---
 
-## Recovery drill
+## Recovery drill — same day
 
-Any 3 custodians can rebuild the seed on the air-gapped machine.
-Run a recovery drill **once a year**. Record the drill in the log.
-
-**Drill checklist:**
-- [ ] 3 custodians present
-- [ ] Air-gapped machine ready
-- [ ] Shares retrieved from 3 locations
-- [ ] Seed reconstructed
-- [ ] Public key matches ceremony log
-- [ ] Drill recorded in log
+After rotation, reconstruct from copy 2 (the offline laptop) and verify the
+public key matches the log. If it does not, the copy is corrupt and copy 3
+must be checked before the old copies are destroyed.
 
 ---
 
-## ML-DSA-87 operational key rotation
+## What is NOT here
 
-**Interval:** 90 days (quarterly), 30-day overlap for graceful rotation.
-
-**What rotates:** the signing key (ML-DSA-87), not the digest (SHA-512).
-
-**SHA-512 stays.** Every seal still uses SHA-512. New key signs new
-events. Old events verify under old key. Revocation list tracks which
-keys are valid when. Zero disturbance to existing seals.
-
-**Rotation procedure:**
-1. Generate new ML-DSA-87 keypair
-2. Sign new key with root (SLH-DSA-SHAKE-256s)
-3. Add new key to revocation list (valid from now)
-4. Old key: valid until +30 days, then revoked
-5. Re-issue delegations from new key
-6. Verify every existing seal still verifies
+- **No five custodians.** Solo.
+- **No witness.** Self-attested, with the ceremony log as the record.
+- **No 3-of-5.** That is the end state if the team grows; the ceremony can be
+  re-run and the root rotated.
 
 ---
 
-## Sign-off
+## The forcing function
 
-**Founder:** ___________________________  **Date:** ___________
+`HARMOS_ENV=prod` on the production gateway makes a DEV-rooted chain refuse
+to start. Until the ceremony runs, the genesis root is a session seed labelled
+DEV. Setting `HARMOS_ENV=prod` before the ceremony blocks launch — which is
+the point.
 
-- [ ] 5 custodians named
-- [ ] Geographic distribution confirmed
-- [ ] Storage locations confirmed
-- [ ] Air-gapped machine ready
-- [ ] Witness confirmed (Noorish Sabah)
-- [ ] Ceremony lead named
-- [ ] Recovery drill scheduled (annual)
-- [ ] ML-DSA-87 rotation interval: 90 days (recommended)
-
-**Notes:**
+Set it **after** the ceremony, not before.
