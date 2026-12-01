@@ -1,3 +1,4 @@
+import { askRefusalText, askReasonCode } from "./askRefusal";
 // ═════════════════════════════════════════════════════════════════════
 // ask.api.ts — HARMOS ASK · THE LANE 2 GATEWAY CLIENT
 // ─────────────────────────────────────────────────────────────────────
@@ -121,16 +122,18 @@ export type AskApiErrorCode =
 export class AskApiError extends Error {
   readonly code: AskApiErrorCode;
   readonly status: number;
+  readonly reasonCode: string;
   readonly detail: string;
   readonly retryAfterS: number;
 
   constructor(code: AskApiErrorCode, status: number, detail: string,
-              retryAfterS = 0) {
+              retryAfterS = 0, reasonCode: string = "") {
     super(detail || code);
     this.name = "AskApiError";
     this.code = code;
     this.status = status;
     this.detail = detail || code;
+    this.reasonCode = reasonCode;
     this.retryAfterS = retryAfterS;
   }
 
@@ -579,7 +582,7 @@ export class AskApiClient {
         res.headers.get("retry-after") ?? 0) || 0;
       throw new AskApiError(
         codeFromStatus(status), status,
-        err.detail || res.statusText || `HTTP ${status}`, retry);
+        askRefusalText(err.detail, res.statusText || `HTTP ${status}`), retry, askReasonCode(err.detail));
     }
 
     // The dev-server SPA fallback returns 200 text/html — refuse it
