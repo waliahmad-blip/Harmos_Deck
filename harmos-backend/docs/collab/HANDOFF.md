@@ -2642,3 +2642,90 @@ determinantal explosion.
 5. Does the Method of Ascending Certificate match how the residual is driven?
 
 **Nothing after Section 1 is real until question 1 is answered.**
+
+---
+
+## 85. ADVISOR VERDICT ADOPTED — six changes to KUN-PQ
+
+**Adopted:** 2026-12-01. All six. Architecture doc rewritten as v2.
+
+### 85.1 The six changes
+
+| # | Change | What it fixes |
+|---|---|---|
+| 1 | Field: keep KoalaBear + degree-4 at ~124 bits | no field gives flat 128 without leaving the audited ecosystem |
+| 2 | Scaling: nondimensionalize by the dominant term | τ was a number without a unit; term 9 was a 10^3^ summand |
+| 3 | Method: SOS certificate, not descent history | convergence proven as algebra, not witnessed as history |
+| 4 | Section 2: Leverrier–Faddeev on ρ only | half the 2,400 mult gates were redundant |
+| 5 | Tests: add 13 (scale-swap poison) and 14 (cross-field) | the unique failure mode was untested |
+| 6 | d vs N: freeze d = 4, escalate N only | N = 11 would mean a 2048×2048 eigendecomposition |
+
+### 85.2 The two places the plan undermined itself
+
+**Scaling without normalization.** v1's per-term bounds declared a scale but
+never normalized. A residual threshold of τ = 10^-12 attached to an operator
+whose ninth term outweighs the rest by ~10^36 means τ is a number without a
+unit. The fix: declare a master scale S = (ℏ/t_P)·ln Ω_ref, divide every
+term by it, and the residual becomes a pure number. Term 9 becomes the
+denominator, not a summand.
+
+**Method certifying a process.** v1's five-phase method proved "I descended
+step by step" — a history. The Golden Age logic implies a theorem. The fix:
+the prover exhibits, offline, a sum-of-squares decomposition
+τ − R̃ = Σₖ sₖ(w)^2 + Σⱼ gⱼ(w)·hⱼ(w) valid on the constraint variety. The
+circuit verifies only the expansion. Descent stays off-circuit as a search
+heuristic. What enters the proof is an identity, not a trajectory.
+
+### 85.3 The three findings
+
+**Section 2 half redundant.** Half A of Section 4 (characteristic root via
+Horner) exists only to justify λ. But Half B (‖Mv − λv‖ ≤ τ) already forces λ
+to behave like an eigenvalue whenever M is Hermitian. Retain
+Leverrier–Faddeev once, on ρ, because the entropy term needs the spectrum.
+Drop the separate spectral argument for M. Saves ~half the 2,400 mult gates.
+
+**The unique failure mode untested.** Silent misnormalization had no test.
+Test 13 constructs a witness that passes eight terms perfectly and is wrong on
+term 9 by slightly less than τ read in the wrong scale. The corrected circuit
+rejects; the buggy one accepts. Test 14 recomputes the golden-vector residual
+in Mersenne31 and requires bit-agreement — Thabit's provenance rule as an
+executable check.
+
+**d coupled to N.** The real ceiling is ρ's dimension, not the row count.
+Faddeev cost grows as d⁴. At N = 11 with d coupled, that is a 2048×2048
+eigendecomposition in-circuit. The fix: declare d an independent charter
+parameter, freeze it at 4, escalate N only for terms that consume N.
+
+### 85.4 The one cost accepted
+
+Prover-side SOS search is NP-hard. Possibly days per operator revision. The
+trade: circuit gets cheaper, prover gets slower. For a circuit growing from
+2^12 to 2^16 rows, cheaper circuit wins.
+
+### 85.5 What changed in the build order
+
+Nondimensionalization now comes **before** Section 2. Building Section 2 on
+unnormalized terms means rebuilding it after. The order is:
+
+1. Section 1 (done)
+2. **Founder corrects terms 2, 3, 4, 8**
+3. **Nondimensionalization layer** (new)
+4. Threshold layer (terms 1, 5, 6, 9)
+5. Section 2 (ρ only)
+6. Section 3
+7. Section 4 (Half B only)
+8. Section 5
+9. Section 6 (SOS verify)
+10. Offline prover search
+11. The fourteen tests
+
+### 85.6 The open questions
+
+| # | Question | Why it blocks |
+|---|---|---|
+| 1 | What are terms 2, 3, 4, 8? | Section 1 is placeholders until answered |
+| 2 | Is d = 4 correct, or is the physics strictly two-level (d = 2)? | the Faddeev cost is d⁴ |
+| 3 | What is Ω_ref, the committed reference record size? | the master scale S depends on it |
+| 4 | Does the SOS certificate's degree stay under 8? | the circuit cost is 300–800 gates at degree 8 |
+
+**Nothing after Section 1 is real until question 1 is answered.**

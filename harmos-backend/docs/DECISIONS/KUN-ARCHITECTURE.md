@@ -1,8 +1,9 @@
-# KUN-PQ — THE COMPLETE ARCHITECTURE
+# KUN-PQ — THE COMPLETE ARCHITECTURE (v2)
 
 **Status:** MAP — every piece, every dependency, every open question.
 **Authority:** the founder. This document is a record, not law.
-**Last updated:** 2026-12-01
+**Version:** v2, 2026-12-01. Advisor-reviewed; six changes adopted.
+**Supersedes:** v1 (593b54b).
 
 ---
 
@@ -12,9 +13,10 @@ KUN-PQ is rung 7 of PQ-100 — the only rung that is the founder's own
 invention. Every other rung uses a standard. This one is the equation the
 founder wrote, and the circuit that proves it.
 
-It has nine terms, six R1CS sections, twelve acceptance tests, five method
-phases, and seven Golden Age techniques. Built piece by piece without a map,
-a piece gets forgotten. This is the map.
+It has nine terms, six R1CS sections, fourteen acceptance tests, one
+nondimensionalization layer, one sum-of-squares certificate, and seven
+Golden Age techniques. Built piece by piece without a map, a piece gets
+forgotten. This is the map.
 
 **Nothing is built after this without a line in it.**
 
@@ -22,27 +24,30 @@ a piece gets forgotten. This is the map.
 
 ## 1. The nine terms
 
-The KUN operator has nine terms. Under D100-1 (residual-only), three are
-scalars that enter the threshold, not the operator. So the operator has six
-terms, and the threshold has three.
+Under D100-1 (residual-only), four terms enter the threshold, not the
+operator. So the operator has five terms, and the threshold has four.
 
 | # | Term | Type | Status | Where |
 |---|---|---|---|---|
-| 1 | `J·s` | operator | **REAL** | `section1_operator.py:term_1_js` |
-| 2 | *(read from docs)* | operator | **PLACEHOLDER** | `section1_operator.py:term_2` |
-| 3 | *(read from docs)* | operator | **PLACEHOLDER** | `section1_operator.py:term_3` |
-| 4 | *(read from docs)* | operator | **PLACEHOLDER** | `section1_operator.py:term_4` |
-| 5 | `ℏω_ρ Tr(ρ^1^)` | **scalar** | threshold | `scaling.py` |
-| 6 | `ℏω_S S(ρ)` | **scalar** | threshold | `scaling.py` |
-| 7 | `8ℏδ(t−t₀)σ^1^` | operator | **REAL** | `section1_operator.py:term_7_kick` |
-| 8 | *(read from docs)* | operator | **PLACEHOLDER** | `section1_operator.py:term_8` |
-| 9 | `(ℏ/t_P) ln Ω` | **scalar** | threshold | `scaling.py` |
+| 1 | `iℏ ∂/∂t` — time; t frozen, constant ℏ | **threshold** | constant | `threshold.py` |
+| 2 | `-ℏ^1^/2m ∇^1^` — Laplacian, 3-point stencil | operator | **BUILD** | `section1_operator.py:term_2` |
+| 3 | `ℏω\|0⟩⟨0\| + ℏω^2^\|1⟩⟨1\|` — two-level projector | operator | **BUILD** | `section1_operator.py:term_3` |
+| 4 | `ℏω_Σ e^{-iH₀t/ℏ}` — free-evolution, precomputed | operator | **BUILD** | `section1_operator.py:term_4` |
+| 5 | `ℏω_ρ Tr(ρ^1^)` — purity | **threshold** | scalar | `threshold.py` |
+| 6 | `ℏω_S S(ρ) = -ℏω_S Σᵢ λᵢ ln λᵢ` — entropy | **threshold** | scalar | `threshold.py` |
+| 7 | `8ℏδ(t-t₀)σ^2^` — the kick | operator | **REAL** | `section1_operator.py:term_7_kick` |
+| 8 | `ℏ(6g₁+15g₂+40g₃+150s₁+300s₂+600s₃+100a₁+300a₂)` — weight | operator | **BUILD** | `section1_operator.py:term_8` |
+| 9 | `(ℏ/t_P) ln Ω` — universe | **threshold** | scalar | `threshold.py` + `scaling.py` |
 
-**The founder corrects terms 2, 3, 4, 8.** Until then they are diagonal
-placeholders — structurally valid, mathematically wrong.
+**Correction from v1:** term 1 is `iℏ ∂/∂t`, not `J·s`. `J·s` was a
+dimensional-analysis note about term 1, not the term itself. With t frozen,
+term 1 is a constant and enters the threshold.
 
-**Term 9 is ~10^36 × every other term.** No field holds it. The scaling
-layer (§5) is mandatory.
+**Correction from v1:** term 5 is `Tr(ρ^1^)`, not `Tr(ρ^2^)`. The D100 doc
+has a typo; the handoff is correct.
+
+**Term 9 is the master scale.** Under nondimensionalization (§4), term 9
+becomes the denominator, not a summand. It stops being a 10^36 monster.
 
 ---
 
@@ -51,19 +56,29 @@ layer (§5) is mandatory.
 | Section | What | Mult gates (n=7) | Depends on | Status |
 |---|---|---|---|---|
 | **1** | Operator assembly (linear) | ~0 | the nine terms | **DONE** (placeholders) |
-| **2** | Power sums via Leverrier–Faddeev | ~2,400 | Section 1 | **NEXT** |
+| **2** | Power sums via Leverrier–Faddeev **on ρ only** | ~1,200 | Section 1 | **NEXT** |
 | **3** | Newton identities | ~36 | Section 2 | not started |
-| **4** | Root + eigenpair residual | ~144 | Sections 1, 3 | not started |
+| **4** | Eigenpair residual **only** (Half B) | ~144 | Sections 1, 3 | not started |
 | **5** | Fixed-point range discipline | dominating | the field, the scaling | not started |
-| **6** | Convergence certificates | ~few dozen | Sections 4, 5, the method | not started |
+| **6** | SOS certificate verification | ~300–800 | Sections 4, 5 | not started |
 
-**Section 2 is next.** It computes the power sums `p_k = Tr(K̂^k)` via the
-Leverrier–Faddeev recursion. At n=7 that is ~2,400 mult gates — the largest
-single section. It is the al-Karaji trade: linear accumulation replacing
-determinantal explosion.
+**Advisor finding adopted:** Section 2 is half redundant. Half A of Section 4
+(characteristic root via Horner over e₁…eₙ) exists only to justify λ. But
+Half B (‖Mv − λv‖ ≤ τ per-coordinate) already forces λ to behave like an
+eigenvalue whenever M is Hermitian — and term 3's projector structure plus
+test 8 (non-Hermitian ρ rejected) keeps everything in the Hermitian world.
 
-**Section 5 is the dominating cost.** It is field-dependent. KoalaBear is
-31-bit, so range checks are limbs, not lookups. The scaling layer lives here.
+**The asymmetric cut:** retain Leverrier–Faddeev **once, on ρ**, because the
+entropy term (term 6) genuinely needs the spectrum {λᵢ} and tests 6–7 enforce
+trace and positivity on exactly those eigenvalues. Drop the separate spectral
+argument for M entirely.
+
+**What this saves:** roughly half the 2,400 mult gates, and it shrinks the
+n⁴ blowup ahead of the N-escalation — precisely where it hurts most.
+
+**Section 6 changed.** It was "convergence certificates" (a few dozen gates).
+It is now "SOS certificate verification" (300–800 gates). The trade: the
+descent apparatus leaves the circuit, the algebraic identity enters it.
 
 ---
 
@@ -77,6 +92,11 @@ determinantal explosion.
 | Setup | transparent, no SRS | FRI-class. The property that makes KUN-PQ "the only rung with unconditional soundness". |
 | Runner-up | Mersenne31 | Switch only if Circle STARK arithmetization is adopted. |
 
+**Advisor verdict adopted:** keep KoalaBear + degree-4 at ~124 bits. No field
+delivers a flat 128 without exiting the audited ecosystem, and a documented
+124 with Biruni-honest composite accounting is sounder than an undocumented
+128.
+
 **What depends on the field:** the challenge-space cap (a Fiat–Shamir error
 can never drop below inverse-extension-field-size), and the range-check cost
 in Section 5.
@@ -86,65 +106,108 @@ FRI structure, not in the prime.
 
 ---
 
-## 4. The scaling layer
+## 4. The scaling layer — NONDIMENSIONALIZATION
 
-**The problem:** term 9 is `(ℏ/t_P) ln Ω` — roughly 10^36 × every other
-term. Under residual-only, it enters the threshold. The residual
-`‖K̂ψ − τψ‖` is then ~10^36,^ dominated by τ.
+**Advisor finding adopted.** v1's per-term bounds declared a scale but never
+normalized. A residual threshold of τ = 10^-12 attached to an operator whose
+ninth term outweighs the rest by ~10^36 means τ is a number without a unit,
+and the whole convergence story inherits that ambiguity.
 
-**No field holds 10^36.** KoalaBear max ~2×10^9. Goldilocks max ~1.8×10^19.
-A 128-bit field holds it but forfeits every optimized library.
+**The fix: renormalize the operator once, off-circuit.**
 
-**The fix is al-Kashi's move, not a different field.** Bound each of the nine
-terms separately, divide by an explicit scale, combine honestly. The residual
-is computed in fixed-point with a declared scale. Term 9's 10^36 becomes a
-scale multiplier, not a field element.
+Declare a master scale:
 
-**This is mandatory regardless of field.** Goldilocks does not solve it. A
-128-bit field does not solve it. Only explicit scaling does.
+    S = (ℏ/t_P) · ln Ω_ref
+
+where Ω_ref is a committed reference record size. Rewrite all nine terms as
+dimensionless ratios τᵢ/S with an explicitly committed divisor. The residual
+R̃ is then a pure number, τ = 10^-12 means something invariant under unit
+drift, and term 9 stops being a 10^36 monster because it becomes the
+denominator, not a summand.
+
+**What this changes:**
+
+| v1 | v2 |
+|---|---|
+| per-term bounds + explicit divisor | nondimensionalization by the dominant term |
+| τ = 10^-12, unit ambiguous | τ = 10^-12, dimensionless, invariant |
+| term 9 is a 10^36 summand | term 9 is the denominator |
+| residual is ~10^36 | residual is O(1) |
 
 **Where it lives:** `scaling.py` (Python) and `scaling.rs` (Rust). Section 5
-consumes it.
+consumes it. Every term is divided before it enters the circuit.
+
+**This is mandatory regardless of field.** Goldilocks does not solve it. A
+128-bit field does not solve it. Only explicit nondimensionalization does.
 
 ---
 
-## 5. The Method of Ascending Certificate
+## 5. The method — SUM-OF-SQUARES CERTIFICATE
 
-Five phases, each from a Golden Age scholar. This is how the residual is
-driven toward zero — not "small enough", toward zero.
+**Advisor finding adopted.** v1's five-phase method put an optimizer's
+trajectory adjacent to the certificate (descent lemmas, running intervals,
+per-step increments) when the Golden Age logic implies something stronger:
+convergence should be proven **statically**, as an exhibited algebraic
+identity, not demonstrated dynamically by replaying a descent.
 
-| Phase | Scholar | What | Where |
-|---|---|---|---|
-| 1 | Al-Biruni + Al-Kashi | Establish the floor. `R_floor = ε_trunc + ε_accum + ε_quant + ε_blind`, derived symbolically before run #1. | `method.py:establish_floor` |
-| 2 | Ibn al-Haytham | Choose the descent axes. Rank the 16 parameters by decoupled sensitivity. One equivalence class per step. | `method.py:choose_axes` |
-| 3 | Al-Khwarizmi | Descend with verifiable increments. Every update emits a descent certificate. The descent lemma IS the muqabala. | `method.py:descend` |
-| 4 | Al-Kashi | Bound each step's quality. Running interval `[R_lo, R_hi]`. Convergence requires `R_hi` shrinking monotonically. | `method.py:bound_step` |
-| 5 | Thabit + Khayyam + Al-Karaji | Certify arrival. Stationarity + provenance + optimality gap, emitted jointly as one ZK proof. | `method.py:certify` |
+**The fix: replace Phases 2–4 with a single static certificate.**
 
-**The distinction that matters:** a stopped iterate satisfies `R ≈ small`
-today. A converged iterate proves stationarity, provenance, and optimality
-gap. That statement is a theorem, not a stopwatch reading.
+The prover exhibits, offline, a sum-of-squares decomposition:
+
+    τ − R̃ = Σₖ sₖ(w)^2 + Σⱼ gⱼ(w)·hⱼ(w)
+
+valid on the constraint variety, where hⱼ are the circuit relations. The
+circuit verifies only the expansion of the identity: squares, products,
+coefficient-matching, perhaps 300–800 mult gates depending on the
+certificate's degree.
+
+**Descent stays entirely off-circuit as a prover heuristic for finding sₖ.**
+What enters the proof is a theorem — "the residual cannot exceed τ, here is
+the squared witness of that fact" — which converges by construction, not by
+iteration. That is exactly the distinction between proving it converged and
+proving it stopped.
+
+**The five phases, now purely the prover's offline search strategy:**
+
+| Phase | Scholar | What it does now |
+|---|---|---|
+| 1 | Al-Biruni + Al-Kashi | Establish the floor. `R_floor` derived symbolically. Still in the proof as the τ. |
+| 2 | Ibn al-Haytham | Choose the descent axes. **Offline only** — ranks the monomials worth including in the SOS search. |
+| 3 | Al-Khwarizmi | Descend with verifiable increments. **Offline only** — the prover's search loop. |
+| 4 | Al-Kashi | Bound each step's quality. **Offline only** — the prover's stopping criterion. |
+| 5 | Thabit + Khayyam + Al-Karaji | Certify arrival. **In the proof** — the SOS identity is the certificate. |
+
+**What this costs:** prover-side SOS search is NP-hard in general. The
+engineer pays real offline time — possibly days per operator revision, helped
+by the Ibn al-Haytham sensitivity ranking to prioritize the monomials worth
+including. But circuit cost *drops*: Sections 2–4's trajectory baggage and
+the gap-certificate machinery compress into one verification, and every
+microsecond of search difficulty is absorbed off-chain where FRI does not
+care.
 
 ---
 
 ## 6. The seven Golden Age techniques
 
-| # | Scholar | Technique | Where it lands |
+| # | Scholar | Technique | Where it lands now |
 |---|---|---|---|
-| 1 | Al-Khwarizmi | al-jabr wa'l-muqabala — every step locally checkable | R1CS discipline: each gate closes on its own inputs. The residual between rows is the muqabala residue, passed explicitly. |
-| 2 | Ibn al-Haytham | controlled variation, one parameter at a time | `method.py:choose_axes` — rank by sensitivity, vary the stiffest independent axis first. |
-| 3 | Al-Biruni | error bound computed BEFORE trust | `method.py:establish_floor` — `R_floor` derived symbolically. |
-| 4 | Al-Kashi | per-step interval bounds | `scaling.py` + `method.py:bound_step` — bound each term separately, prove cancellation. |
-| 5 | Omar Khayyam | the rank test | `section4_eigenpair.py` — Jacobian rank over sampled witnesses. Nullspace = forgery surface. |
-| 6 | Thabit ibn Qurra | interval provenance | `method.py:certify` — every constant derived or attacked-out. |
-| 7 | Al-Karaji | sums of powers replacing determinants | `section2_leverrier.py` + `section3_newton.py` — Newton's identities, O(n²) not O(n³). |
+| 1 | Al-Khwarizmi | al-jabr wa'l-muqabala — every step locally checkable | R1CS discipline: each gate closes on its own inputs. **Offline** as the prover's search loop. |
+| 2 | Ibn al-Haytham | controlled variation, one parameter at a time | **Offline** — ranks the monomials for the SOS search. |
+| 3 | Al-Biruni | error bound computed BEFORE trust | **In the proof** — `R_floor` is the τ. |
+| 4 | Al-Kashi | per-step interval bounds | **Offline** — the prover's stopping criterion. |
+| 5 | Omar Khayyam | the rank test | **In the proof** — Jacobian rank over sampled witnesses. Nullspace = forgery surface. |
+| 6 | Thabit ibn Qurra | interval provenance | **In the proof** — every constant derived or attacked-out. |
+| 7 | Al-Karaji | sums of powers replacing determinants | **In the proof** — Newton's identities, O(n²) not O(n³). |
+
+**The split:** techniques 1, 2, 4 are the prover's offline search. Techniques
+3, 5, 6, 7 are in the proof. The method-bearers' demand that the final object
+be an identity, not a history, is what moved 1, 2, 4 out.
 
 ---
 
-## 7. The twelve tests
+## 7. The fourteen tests
 
-The acceptance gate. Enumerated in `KUN-PQ-TWELVE-TESTS.md`, signed
-2026-12-01.
+The acceptance gate. Twelve signed 2026-12-01; two added by the advisor.
 
 | # | Test | Expect | Where |
 |---|---|---|---|
@@ -160,9 +223,20 @@ The acceptance gate. Enumerated in `KUN-PQ-TWELVE-TESTS.md`, signed
 | 10 | All 16 parameters varied ±10% | no panic, only residual change | `test_kun_twelve.py` |
 | 11 | SHA-512 inside FRI commitment layers | 64-byte digests | `test_kun_twelve.py` |
 | 12 | No SRS anywhere; transparent setup | zero SRS artifacts | `test_kun_twelve.py` |
+| **13** | **Scale-swap poison** | **reject** | `test_kun_thirteen.py` |
+| **14** | **Cross-field agreement (M31)** | **bit-identical scaled residual** | `test_kun_fourteen.py` |
 
-**Test 1 uses N=7**, the production floor. N=4 is kept as the smallest
-sub-case so the circuit can be checked by hand before it is checked at scale.
+**Test 13 — the scale-swap poison.** The plan's unique failure mode is silent
+misnormalization, and none of the twelve tests attack it. Construct a witness
+that passes eight terms perfectly and is wrong on term 9 by *slightly less
+than τ read in the wrong scale*. The corrected circuit must reject; the buggy
+one accepts.
+
+**Test 14 — cross-field agreement.** Recompute the golden-vector residual in
+a second field (Mersenne31 serves nicely) and require bit-agreement on the
+scaled residual. This is Thabit's provenance rule turned into an executable
+check, and it will catch every limb-width and rounding-convention drift
+before N-escalation bakes them in.
 
 ---
 
@@ -174,16 +248,14 @@ src/harmos/lib/kun/
 ├── field.py # KoalaBear arithmetic TODO
 ├── sparse.py # SparseMatrix TODO
 ├── section1_operator.py # operator assembly DONE (placeholders)
-├── section2_leverrier.py # power sums NEXT
+├── section2_leverrier.py # power sums on ρ only NEXT
 ├── section3_newton.py # Newton identities TODO
-├── section4_eigenpair.py # root + eigenpair residual TODO
+├── section4_eigenpair.py # eigenpair residual only TODO
 ├── section5_range.py # fixed-point range TODO
-├── section6_certificates.py # convergence certificates TODO
-├── scaling.py # term 9's 10^36 scaling TODO
-└── method.py # the 5-phase method TODO
-
-**Note:** `field.py` and `sparse.py` are currently inside
-`section1_operator.py`. They move out when Section 2 needs them.
+├── section6_sos.py # SOS certificate verify TODO
+├── scaling.py # nondimensionalization TODO
+├── threshold.py # terms 1, 5, 6, 9 TODO
+└── method.py # offline prover search TODO
 
 ### Rust — the prover
 harmos-kun-rs/
@@ -193,13 +265,14 @@ harmos-kun-rs/
 │ ├── field.rs # KoalaBear DONE
 │ ├── sparse.rs # SparseMatrix DONE
 │ ├── operator.rs # Section 1 DONE (placeholders)
-│ ├── leverrier.rs # Section 2 NEXT
+│ ├── leverrier.rs # Section 2 (ρ only) NEXT
 │ ├── newton.rs # Section 3 TODO
-│ ├── eigenpair.rs # Section 4 TODO
+│ ├── eigenpair.rs # Section 4 (Half B only) TODO
 │ ├── range.rs # Section 5 TODO
-│ ├── certificates.rs # Section 6 TODO
-│ ├── scaling.rs # term 9 scaling TODO
-│ ├── method.rs # 5-phase method TODO
+│ ├── sos.rs # Section 6 TODO
+│ ├── scaling.rs # nondimensionalization TODO
+│ ├── threshold.rs # terms 1, 5, 6, 9 TODO
+│ ├── method.rs # offline prover search TODO
 │ └── bin/
 │ └── kun_diff.rs # CLI DONE
 └── tests/
@@ -214,8 +287,11 @@ tests/
 ├── test_kun_section5_differential.py # TODO
 ├── test_kun_section6_differential.py # TODO
 ├── test_kun_scaling.py # TODO
+├── test_kun_threshold.py # TODO
 ├── test_kun_method.py # TODO
-└── test_kun_twelve.py # TODO — the acceptance gate
+├── test_kun_twelve.py # TODO — tests 1-12
+├── test_kun_thirteen.py # TODO — scale-swap poison
+└── test_kun_fourteen.py # TODO — cross-field agreement
 
 ---
 
@@ -228,17 +304,22 @@ started until the previous one is green in both languages.
 |---|---|---|
 | 1 | Section 1 — operator assembly | **DONE** — 7 differential tests pass |
 | 2 | **Founder corrects terms 2, 3, 4, 8** | the placeholders become real |
-| 3 | Section 2 — Leverrier–Faddeev | differential test, n=1..7 |
-| 4 | Section 3 — Newton identities | differential test, n=1..7 |
-| 5 | Section 4 — eigenpair residual | differential test, n=1..7 |
-| 6 | Scaling layer | term 9's 10^36 handled |
-| 7 | Section 5 — range discipline | differential test, field-dependent |
-| 8 | Section 6 — convergence certificates | differential test |
-| 9 | The Method of Ascending Certificate | 5 phases, each tested |
-| 10 | The twelve tests | the acceptance gate |
+| 3 | **Nondimensionalization layer** | every term divided by S; residual is O(1) |
+| 4 | Threshold layer (terms 1, 5, 6, 9) | the four scalars enter τ |
+| 5 | Section 2 — Leverrier–Faddeev on ρ only | differential test, n=1..7 |
+| 6 | Section 3 — Newton identities | differential test, n=1..7 |
+| 7 | Section 4 — eigenpair residual only | differential test, n=1..7 |
+| 8 | Section 5 — range discipline | differential test, field-dependent |
+| 9 | Section 6 — SOS certificate verify | differential test |
+| 10 | The offline prover search | finds the SOS certificate |
+| 11 | The fourteen tests | the acceptance gate |
 
 **Step 2 is the founder's.** Nothing after it is real until the terms are
 corrected.
+
+**Step 3 is new.** Nondimensionalization comes before Section 2 because it
+changes every term. Building Section 2 on unnormalized terms means rebuilding
+it after.
 
 ---
 
@@ -262,20 +343,38 @@ implementation.
 
 ---
 
-## 11. The N escalation ladder
+## 11. The N escalation ladder — and the d freeze
 
-| Stage | N | Rows (approx) | Gate |
-|---|---|---|---|
-| v1 | **7** | ~1,000 | the twelve tests pass |
-| v2 | **8** | ~1,400 | v1 green |
-| v3 | **9** | ~1,900 | v2 green |
-| v4+ | **10, 11, …** | grows | each stage green before the next |
+**Advisor finding adopted.** The real ceiling is ρ's dimension, not the row
+count. Row estimates grow gently (1,000 → 1,900), but the Faddeev cost grows
+as d⁴ in the density matrix's dimension d, and d is quietly coupled to N
+through the Hilbert space unless severed.
 
-**No upper bound in the charter.** The 2^12 row budget is a budget, not a
-doctrine. If a higher N needs more rows, the budget moves.
+**The severance:** declare d an independent charter parameter. Escalate N only
+for terms that consume N (kinetic stencil, kick localization). Pin d
+permanently.
 
-**Each stage must pass the twelve tests before the next.** The ladder is
-climbed one rung at a time.
+**The d decision:** **d = 4.** The two-level projector in term 3 suggests
+d = 2, but d = 4 covers the projector with room and costs 16× less than
+d = 8. If the physics is strictly two-level, d = 2 is correct and halves the
+Faddeev cost again. **Recommendation: start at d = 4, reduce to d = 2 if the
+physics is strictly two-level.**
+
+**The N ladder:**
+
+| Stage | N | d | Rows (approx) | Gate |
+|---|---|---|---|---|
+| v1 | **7** | **4** | ~1,000 | the fourteen tests pass |
+| v2 | **8** | **4** | ~1,400 | v1 green |
+| v3 | **9** | **4** | ~1,900 | v2 green |
+| v4+ | **10, 11, …** | **4** | grows | each stage green before the next |
+
+**d never grows.** N grows fearlessly; d is frozen deliberately. Without the
+severance, N = 11 means a 2048×2048 eigendecomposition in-circuit, and no
+amount of KoalaBear AVX-512 saves it.
+
+**No upper bound on N in the charter.** The 2^12 row budget is a budget, not
+a doctrine. If a higher N needs more rows, the budget moves.
 
 ---
 
@@ -283,15 +382,17 @@ climbed one rung at a time.
 
 | Piece | Status | What makes it real |
 |---|---|---|
-| Term 1 (`J·s`) | **REAL** | — |
+| Term 1 (`iℏ ∂/∂t`) | **threshold** | constant, enters τ |
 | Term 7 (the kick) | **REAL** | — |
 | Terms 2, 3, 4, 8 | **PLACEHOLDER** | the founder reads the docs and corrects them |
+| Terms 5, 6, 9 | **threshold** | scalars, enter τ |
 | Section 1 | **REAL** (with placeholders) | the terms corrected |
 | Sections 2–6 | **NOT STARTED** | built in order |
 | The field | **DECIDED** | KoalaBear, degree-4, SHA-512 oracle |
-| The scaling layer | **NOT STARTED** | term 9's 10^36 handled |
-| The method | **NOT STARTED** | 5 phases, each tested |
-| The twelve tests | **SIGNED, NOT BUILT** | the circuit exists to run them |
+| The scaling layer | **DECIDED, NOT BUILT** | nondimensionalization by S |
+| The method | **DECIDED, NOT BUILT** | SOS certificate |
+| The fourteen tests | **SIGNED, NOT BUILT** | the circuit exists to run them |
+| d | **DECIDED** | d = 4, frozen |
 
 ---
 
@@ -300,10 +401,9 @@ climbed one rung at a time.
 | # | Question | Why it blocks |
 |---|---|---|
 | 1 | What are terms 2, 3, 4, 8? | Section 1 is placeholders until answered |
-| 2 | Is the operator six terms or nine? | residual-only moves the scalars out — confirm |
-| 3 | Does the scaling layer's declared scale match your equation? | term 9's 10^36 needs an explicit scale |
-| 4 | Is KoalaBear the field, or does your equation need a different one? | Section 5 is field-dependent |
-| 5 | Does the Method of Ascending Certificate match how you drive the residual? | the 5 phases are the other AI's reading |
+| 2 | Is d = 4 correct, or is the physics strictly two-level (d = 2)? | the Faddeev cost is d⁴ |
+| 3 | What is Ω_ref, the committed reference record size? | the master scale S depends on it |
+| 4 | Does the SOS certificate's degree stay under 8? | the circuit cost is 300–800 gates at degree 8 |
 
 **Nothing after Section 1 is real until question 1 is answered.**
 
@@ -311,6 +411,43 @@ climbed one rung at a time.
 
 ## 14. The one-line summary
 
-KUN-PQ is nine terms, six sections, twelve tests, five phases, seven
-techniques, one field, one scaling layer, and one founder. The map is here.
-Nothing is built without a line in it.
+KUN-PQ is nine terms, six sections, fourteen tests, one nondimensionalization
+layer, one SOS certificate, seven techniques, one field, one frozen d, and one
+founder. The map is here. Nothing is built without a line in it.
+
+---
+
+## 15. The advisor verdict — six changes adopted
+
+**Reviewed:** 2026-12-01. **Adopted:** all six.
+
+| # | Change | What it fixes |
+|---|---|---|
+| 1 | **Field: keep KoalaBear + degree-4 at ~124 bits** | no field gives flat 128 without leaving the audited ecosystem |
+| 2 | **Scaling: nondimensionalize by the dominant term** | τ was a number without a unit; term 9 was a 10^36 summand |
+| 3 | **Method: SOS certificate, not descent history** | convergence proven as algebra, not witnessed as history |
+| 4 | **Section 2: Leverrier–Faddeev on ρ only** | half the 2,400 mult gates were redundant |
+| 5 | **Tests: add 13 (scale-swap poison) and 14 (cross-field)** | the unique failure mode was untested |
+| 6 | **d vs N: freeze d = 4, escalate N only** | N = 11 would mean a 2048×2048 eigendecomposition |
+
+**The advisor's own words, recorded:**
+
+> "The skeleton is right — transparent FRI over KoalaBear, Leverrier–Faddeev
+> plus Newton identities, the twelve gates, honest floors — but there is a
+> better plan hiding inside your own document, and it fixes the two places
+> where the current plan quietly undermines itself."
+
+**What the advisor found that the plan missed:**
+
+1. **Scaling without normalization.** Per-term bounds declared a scale but
+   never normalized. τ was unitless in name only.
+2. **Method certifying a process.** The five-phase method proved "I descended
+   step by step" — a history. The Golden Age logic implies a theorem.
+3. **Section 2 half redundant.** Half A of Section 4 exists only to justify
+   λ, but Half B already forces it.
+4. **The unique failure mode untested.** Silent misnormalization had no test.
+5. **d coupled to N.** The real ceiling is ρ's dimension, not the row count.
+
+**The one cost accepted:** prover-side SOS search is NP-hard. Possibly days
+per operator revision. The trade: circuit gets cheaper, prover gets slower.
+For a circuit growing from 2^12 to 2^16 rows, cheaper circuit wins.
