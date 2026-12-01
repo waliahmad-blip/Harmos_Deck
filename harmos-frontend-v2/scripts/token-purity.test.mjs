@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const css = readFileSync(new URL("../src/app.css", import.meta.url), "utf8");
-const MIGRATED = ["src/routes/ProofForge.svelte", "src/routes/ask/AskHome.svelte", "src/components/SdkExport.svelte", "src/routes/bazar/Join.svelte", "src/components/MerkleAscent.svelte", "src/routes/AgoraModule.svelte"];
+const MIGRATED = ["src/routes/ProofForge.svelte", "src/routes/ask/AskHome.svelte", "src/components/SdkExport.svelte", "src/routes/bazar/Join.svelte", "src/components/MerkleAscent.svelte", "src/routes/AgoraModule.svelte", "src/components/CapabilityConsole.svelte"];
 for (const rel of MIGRATED) {
   const s = readFileSync(new URL("../" + rel, import.meta.url), "utf8");
   const a = s.indexOf("<style>"), b = s.indexOf("</style>", a);
