@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { route } from "../../lib/router.svelte";
   import { onMount, onDestroy } from "svelte";
   import { setBazarSession, subscribeBazarSession, type BazarHerald } from "../../lib/bazarSession";
   import { COUNTRIES, flagOf, nameOf, searchCountries, matchDial } from "../../lib/countries";
@@ -205,6 +206,10 @@
   function closePanel(): void {
     open = false;
   }
+
+  // A #/bazar/join deep link opens admission directly. Without this the path
+  // falls through BazarApp's parser to the Square with the panel shut.
+  onMount(() => { if (route.path === "/bazar/join") openPanel(); });
 
   function onKey(e: KeyboardEvent): void {
     if (e.key === "Escape" && open) closePanel();
