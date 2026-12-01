@@ -295,7 +295,7 @@
       </div>
       <span class="chip chip-{level}" title="Data source: {level}">{level}</span>
       {#if FULL_SCREEN.has(mod.id)}
-        <button class="btn-ghost btn-sm" onclick={() => { const id = mod.id; close(); go("/" + id); }}>
+        <button data-nav class="btn-ghost btn-sm" onclick={() => { const id = mod.id; close(); go("/" + id); }}>
           OPEN FULL SCREEN →
         </button>
       {/if}

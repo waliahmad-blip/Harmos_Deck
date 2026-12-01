@@ -194,8 +194,8 @@
         <h2 class="font-display text-intel">ACCESS GRANTED</h2>
         <p class="mono text-dim">ROLE: <b class="text-proof">{role}</b> · PLAN: <b class="text-intel">{plan}</b></p>
         <div class="auth-actions">
-          <button class="btn-ghost proof btn-sm" type="button" onclick={() => go("/cockpit")}>ENTER Q-DECK</button>
-          <button class="btn-ghost btn-sm" type="button" onclick={() => go("/profile")}>MANAGE ACCESS</button>
+          <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/cockpit")}>ENTER Q-DECK</button>
+          <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/profile")}>MANAGE ACCESS</button>
         </div>
       </div>
     {/if}

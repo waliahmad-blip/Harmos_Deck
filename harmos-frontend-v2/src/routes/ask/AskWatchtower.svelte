@@ -246,7 +246,7 @@
 
   <header class="wt-head">
     <div class="wt-title">
-      <button class="wt-back mono" type="button" onclick={() => go("/ask")}>
+      <button data-nav class="wt-back mono" type="button" onclick={() => go("/ask")}>
         <span aria-hidden="true">‹</span> ASK
       </button>
       <span class="wt-kicker mono">STANDING LEDGERS</span>
@@ -280,7 +280,7 @@
         principal and does not open this ledger.
       </p>
       <div class="wt-gate-doors">
-        <button class="wt-gate-btn mono" type="button" onclick={() => go("/bazar")}>
+        <button data-nav class="wt-gate-btn mono" type="button" onclick={() => go("/bazar")}>
           SIGN IN AT THE BAZAR
         </button>
         <button class="wt-gate-alt mono" type="button" onclick={() => { keyOpen = !keyOpen; keyError = ""; }}>
@@ -402,7 +402,7 @@
               : "Clear the filter or search to see the rest of your watches."}
           </p>
           {#if watchCount === 0}
-            <button class="wt-empty-btn mono" type="button" onclick={() => go("/ask")}>ASK A QUESTION</button>
+            <button data-nav class="wt-empty-btn mono" type="button" onclick={() => go("/ask")}>ASK A QUESTION</button>
           {:else}
             <button class="wt-empty-btn mono" type="button" onclick={() => { watchFilter = "all"; search = ""; }}>CLEAR FILTERS</button>
           {/if}
@@ -483,7 +483,7 @@
             : "Clear the filter or search to see the rest of your appeals."}
         </p>
         {#if appealCount === 0}
-          <button class="wt-empty-btn mono" type="button" onclick={() => go("/ask")}>OPEN THE ORACLE</button>
+          <button data-nav class="wt-empty-btn mono" type="button" onclick={() => go("/ask")}>OPEN THE ORACLE</button>
         {:else}
           <button class="wt-empty-btn mono" type="button" onclick={() => { appealFilter = "all"; search = ""; }}>CLEAR FILTERS</button>
         {/if}

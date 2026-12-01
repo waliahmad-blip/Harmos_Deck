@@ -76,7 +76,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   });
 </script>
 
-<div class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onCardKey(e, "/synod")} aria-label="Verdict feed: latest Synod rulings, open Synod" title="Open Synod">
+<div data-nav class="hud-panel vfeed sweep card-lift rail-fill" style="--sweep-delay:3s" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onCardKey(e, "/synod")} aria-label="Verdict feed: latest Synod rulings, open Synod" title="Open Synod">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <header class="hud-head">
     <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>

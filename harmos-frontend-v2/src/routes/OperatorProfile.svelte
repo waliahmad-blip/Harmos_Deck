@@ -152,7 +152,7 @@
   <div class="op-card hud-panel hud-in spectral-border wipe-in">
     <div class="op-head">
       <h1 class="font-display">MANAGE <span class="spectral-text">ACCESS</span></h1>
-      <button class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
+      <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
     </div>
 
     {#if expired}
@@ -160,7 +160,7 @@
         <span class="op-exp-icon">⚠</span>
         <h2 class="font-display">SESSION EXPIRED</h2>
         <p class="mono text-dim">The bearer was refused (401) and cleared. This surface fails closed — re-authenticate to continue.</p>
-        <button class="btn-ghost proof btn-sm" type="button" onclick={() => go("/auth")}>RE-AUTHENTICATE</button>
+        <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/auth")}>RE-AUTHENTICATE</button>
       </div>
     {:else if loading}
       <div class="op-loading mono">LOADING ACCESS PROFILE…</div>

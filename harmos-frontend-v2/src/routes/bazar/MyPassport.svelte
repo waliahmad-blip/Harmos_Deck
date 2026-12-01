@@ -321,7 +321,7 @@
           <div class="pp-signals">
             {#each signals as s (s.notification_id)}
               {@const meta = SIGNAL_META[s.status] ?? { label: s.status.toUpperCase(), color: "var(--dim)" }}
-              <button class="pp-signal" onclick={() => s.deal_id && go(`/bazar/deal/${s.deal_id}`)}>
+              <button data-nav class="pp-signal" onclick={() => s.deal_id && go(`/bazar/deal/${s.deal_id}`)}>
                 <div class="pp-signal-top">
                   <span class="pp-signal-status" style="color:{meta.color}">{meta.label}</span>
                   {#if s.receipt?.echo}<span class="pp-signal-echo">ECHO · DEV SENDER</span>{/if}

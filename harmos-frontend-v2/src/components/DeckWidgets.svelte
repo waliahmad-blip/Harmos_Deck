@@ -151,7 +151,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
   <div class="w-strip">
     <!-- THREAT RADAR — original sweep animation, live sentinel feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--proof)" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--proof)" role="button" tabindex="0" onclick={() => go("/sentinel")} onkeydown={(e) => onWidgetKey(e, "/sentinel")} aria-label="Threat radar — open Sentinel" title="Open Sentinel">
         <div class="w-top">
           <ThreatRadar {blips} />
         </div>
@@ -166,7 +166,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
     <!-- CONSENSUS ORBITAL — original orbiting seats, live synod state -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--noorix)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--noorix)" role="button" tabindex="0" onclick={() => go("/synod")} onkeydown={(e) => onWidgetKey(e, "/synod")} aria-label="Consensus orbital — open Synod" title="Open Synod">
         <header class="hud-head">
           <span class="dot breathe" style="background:var(--noorix); box-shadow:0 0 8px var(--noorix)"></span>
           <div class="titles">
@@ -188,7 +188,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
 
     <!-- RECEIPT STREAM — original scroll cadence, live receipt feed -->
     <div class="w-cell">
-      <div class="w-frame hud-panel card-lift" style="--w-accent:var(--intel)" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
+      <div data-nav class="w-frame hud-panel card-lift" style="--w-accent:var(--intel)" role="button" tabindex="0" onclick={() => go("/verdict")} onkeydown={(e) => onWidgetKey(e, "/verdict")} aria-label="Receipt stream — open Verdict" title="Open Verdict">
         <div class="w-top">
           <ReceiptStream receipts={receipts} level={receiptLevel} />
         </div>

@@ -28,7 +28,7 @@
   </div>
   <div class="grid-body">
     {#each modules as mod, i}
-      <button 
+      <button data-nav 
         class="mod-card" 
         style="--card-accent: {mod.accent}; animation-delay: {i * 0.06}s"
         onclick={() => go("/" + mod.id)}
