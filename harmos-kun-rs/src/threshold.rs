@@ -50,6 +50,9 @@ pub fn term_6_entropy(lambdas: &[f64], omega_s: f64, hbar: f64) -> f64 {
 /// set bit i, add i·ln(2). The sum is exact for integer Ω.
 pub fn term_9_universe(omega: u64, hbar: f64, t_planck: f64) -> f64 {
     assert!(omega >= 1, "omega must be >= 1");
+    // u64 max is 2^64 - 1, so every u64 is allowed. The loop covers all
+    // 64 bits. Ω = 2^64 is not representable in u64; the Python side
+    // allows it, and the differential test uses 2^63 to stay in range.
     let mut ln_omega = 0.0;
     for i in 0..64 {
         if omega & (1u64 << i) != 0 {

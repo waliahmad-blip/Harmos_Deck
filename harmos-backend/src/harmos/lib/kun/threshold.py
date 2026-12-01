@@ -105,11 +105,13 @@ def term_9_universe(omega: int, hbar: float, t_planck: float) -> float:
     """
     if omega < 1:
         raise ValueError(f"omega must be >= 1, got {omega}")
-    if omega.bit_length() > 64:
-        raise ValueError(f"omega must fit in 64 bits, got {omega.bit_length()}")
+    # Ω may be up to 2^64 inclusive. 2^64 has bit_length 65, so the check
+    # is on the value, not the bit length. The loop covers bit 64.
+    if omega > 2**64:
+        raise ValueError(f"omega must be <= 2^64, got {omega}")
 
     ln_omega = 0.0
-    for i in range(64):
+    for i in range(65):
         if omega & (1 << i):
             ln_omega += i * math.log(2)
 
@@ -174,10 +176,10 @@ if __name__ == "__main__":
     t1 = term_1_time(1.0)
     t5 = term_5_purity(rho_pure, 1.0, 1.0)
     t6 = term_6_entropy(lambdas_pure, 1.0, 1.0)
-    t9 = term_9_universe(2**64, 1.0, 1.0)
+    t9 = term_9_universe(2**64, 1.0, 1.0)  # the maximum
 
     print(f"term 1 (time):     {t1:.6f}")
     print(f"term 5 (purity):   {t5:.6f}  (pure state, Tr(rho^2) = 1)")
-    print(f"term 6 (entropy):  {t6:.6f}  (pure state, S = 0)")
+    print(f"term 6 (entropy):  {abs(t6):.6f}  (pure state, S = 0)")
     print(f"term 9 (universe): {t9:.6f}  (Omega = 2^64)")
     print(f"sum:               {t1 + t5 + t6 + t9:.6f}")
