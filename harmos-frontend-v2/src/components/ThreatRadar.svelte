@@ -77,7 +77,7 @@
     padding: 2px 7px; border-radius: 999px; text-transform: uppercase; }
   .chip-live { color: var(--ok-soft); border: 1px solid rgba(34,197,94,0.5); background: rgba(34,197,94,0.10); }
   .chip-sim { color: var(--warn-hi); border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.10); }
-  .chip-mock { color: #9fb3c8; border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
+  .chip-mock { color: var(--sc-azure-70); border: 1px solid rgba(122,160,210,0.35); background: rgba(122,160,210,0.08); }
   .blip-list li { transition: transform 0.16s ease, opacity 0.16s ease; }
   .blip-list li:hover { transform: translateX(-2px); }
   .b-none { display: flex; align-items: center; gap: 8px; font-size: 8px; letter-spacing: 0.16em;
