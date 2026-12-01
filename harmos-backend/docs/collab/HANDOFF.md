@@ -2230,3 +2230,72 @@ A dependency override is process-wide state. A table declared by a test is
 not an application table. Both were invisible until the full suite ran in one
 process; both are now guarded at the conftest level, where every test sees
 them.
+
+---
+
+## 78. SESSION 2026-12-01 (cont.) — F8 closed, and the detail-shape change
+
+**Status:** F8a and F8b landed. The two 403s are machine-readable. The
+permissions response carries ownership.
+
+### 78.1 F8a — the two 403s are distinguishable
+
+`require_realm_tenant` and `_require_containment_override` both raised 403
+with a human string in `detail` and nothing else. A client could not tell
+them apart without string-matching, which the frontend AI correctly refused
+to do.
+
+Both now carry a structured detail:
+
+    {"reason_code": "realm_ownership_required",
+     "detail": "this route requires a tenant that owns a realm"}
+
+    {"reason_code": "containment_override_required",
+     "detail": "containment_override permission required for dead man's switch controls."}
+
+The HTTP status stays 403. The human string stays. Only the shape gains a
+code. A control asserts the two codes differ, so a client can branch on them.
+
+**This is a breaking change for any client that read `detail` as a string.**
+The frontend was checked: it reads `detail.reason_code` and `detail.detail`,
+never string-matches. No regression.
+
+### 78.2 F8b — is_owner on /v1/auth/permissions
+
+SentinelModule.svelte fetches `GET /v1/auth/permissions` (line 335) and reads
+`p.effective_permissions` to decide whether to render containment controls. It
+does **not** fetch `/v1/sentinel/realms`, so `is_owner` on `realm_summaries`
+would never reach the browser.
+
+The permissions response now carries `is_owner: bool`, resolved through
+`primary_realm_for_tenant` — the same check `require_realm_tenant` uses. One
+indexed query, cached 60s. Ownership is a fact from the database, not an
+inference from a role string.
+
+### 78.3 Item 8 — both raw-SQL reads through the ORM
+
+`main.py:_log_genesis` read `genesis_epoch` by raw sqlite3.
+`trees_service.py` read `citadel_keys` by raw SQL. Both tables now have ORM
+models, so both reads go through the mapper. A column rename now breaks at
+import, not at boot.
+
+`_log_genesis` stays synchronous and uses the sync engine: its whole job is
+one read and one log line, and making it async would touch the lifespan's boot
+order for no gain.
+
+**Correction to §77.3.** That section listed item 8 as one raw-SQL site. It
+was two: `main.py:40` and `trees_service.py:116`. `lib/merkle.py` mentions
+`citadel_keys` only in docstrings and a self-test that asserts migration
+0007's columns — no SQL read.
+
+### 78.4 What is left
+
+| # | Item | Owner |
+|---|---|---|
+| 1 | CI push — workflow written, never green | needs a push |
+| 2-6 | Founder: root ceremony, D100, KUN-PQ 12, SLH D83, 3 judgements | founder |
+| 7-9 | Ops: R2 creds, presenter loop, ACVP upstream | ops |
+| 10-14 | Frontend: bootscreen, corrections, feed_mode, health, stamp fx | frontend AI |
+| 15-16 | Post-launch: KUN-PQ system, full Rust rewrite | later |
+
+CREDENTIAL_USED render is done — the ledger is mounted at `9be27df`.
