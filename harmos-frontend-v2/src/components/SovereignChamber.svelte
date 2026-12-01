@@ -486,7 +486,7 @@
     padding: 12px 14px; border: 1px solid rgba(122,160,210,0.10); border-radius: 8px;
     background: rgba(3, 5, 7, 0.65); scrollbar-width: thin; z-index: 7; }
   .ln { white-space: pre-wrap; word-break: break-word; text-shadow: 0 0 6px rgba(0,0,0,0.6); }
-  .k-cmd { color: #7ee2a8; }
+  .k-cmd { color: var(--sc-mint-69); }
   .k-sys { color: var(--ink-dim); }
   .k-prop { color: var(--proof); }
   .k-obj { color: var(--ink-dim); }
@@ -510,7 +510,7 @@
 
   .ch-term { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px;
     border: 1px solid rgba(122,160,210,0.14); background: rgba(3,5,7,0.6); }
-  .term-prompt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #7ee2a8; white-space: nowrap; }
+  .term-prompt { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--sc-mint-69); white-space: nowrap; }
   .term-input { flex: 1; background: none; border: none; outline: none;
     font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink);
     caret-color: var(--harmos); }
