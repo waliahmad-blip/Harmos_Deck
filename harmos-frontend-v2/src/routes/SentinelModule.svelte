@@ -1014,7 +1014,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   .sn-chip[data-tone="proof"] {
-    color: #d8b4fe;
+    color: var(--sc-violet-85);
     border-color: rgba(168, 85, 247, 0.4);
     background: rgba(168, 85, 247, 0.08);
   }
@@ -1029,7 +1029,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     font-weight: 800;
     letter-spacing: 0.08em;
     line-height: 1.04;
-    background: linear-gradient(92deg, #fef2f2, var(--bad-soft) 42%, var(--bad) 75%, var(--warn-hi));
+    background: linear-gradient(92deg, var(--sc-tone-97), var(--bad-soft) 42%, var(--bad) 75%, var(--warn-hi));
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1039,7 +1039,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-desc {
     max-width: 72ch;
-    color: #9aa7b8;
+    color: var(--sc-slate-66);
     font-size: 12.5px;
     line-height: 1.6;
     margin: 0 0 14px;
@@ -1089,7 +1089,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     outline: none;
     background: var(--bc, #ef4444);
     border-color: var(--bc, #ef4444);
-    color: #03060a;
+    color: var(--sc-azure-3);
     box-shadow: 0 0 18px color-mix(in srgb, var(--bc, #ef4444) 42%, transparent);
     transform: translateY(-1px);
   }
@@ -1846,7 +1846,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-sc-stake {
     font-size: 9.5px;
     font-weight: 700;
-    color: #d8b4fe;
+    color: var(--sc-violet-85);
     padding: 3px 8px;
     border-radius: 6px;
     border: 1px solid rgba(168, 85, 247, 0.3);
@@ -1896,7 +1896,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-pool-val {
     font-size: 21px;
     font-weight: 700;
-    color: #f8fafc;
+    color: var(--sc-azure-98);
   }
 
   .sn-pool-spark {
@@ -2112,7 +2112,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   .sn-j-row[data-tone="err"] .sn-j-dot { background: var(--bad); box-shadow: 0 0 7px rgba(239, 68, 68, 0.6); }
 
   .sn-j-msg {
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
   }
 
   .sn-j-row[data-tone="err"] .sn-j-msg {
@@ -2160,7 +2160,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     .sn-running, .sn-armed, .m-loading { animation: none; }
     .sn-mx-cell:hover { transform: none; }
   }
-  .sn-dms-readout .sn-num { font-variant-numeric: tabular-nums; color: #c4d0de; }
+  .sn-dms-readout .sn-num { font-variant-numeric: tabular-nums; color: var(--sc-azure-82-2); }
 
   /* ── micro-detailing v2: optical reticles, live beacons & silence-ratio meter ── */
   .sn-chip[data-tone="live"],
@@ -2314,7 +2314,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   .sn-wd-cell { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .sn-wd-cell .sn-dim { font-size: 7px; letter-spacing: 0.16em; opacity: 0.75; }
-  .sn-wd-cell .sn-num { font-size: 10px; font-variant-numeric: tabular-nums; color: #c4d0de; }
+  .sn-wd-cell .sn-num { font-size: 10px; font-variant-numeric: tabular-nums; color: var(--sc-azure-82-2); }
   .sn-wd-sep { width: 1px; height: 18px; background: linear-gradient(180deg, transparent, rgba(122,160,210,0.26), transparent); flex-shrink: 0; }
   @media (prefers-reduced-motion: reduce) {
     .sn-wd-overdue, .sn-wd-ledger[data-tone="seen"] .sn-wd-dot, .sn-wd-ledger[data-tone="overdue"] .sn-wd-dot { animation: none; }
