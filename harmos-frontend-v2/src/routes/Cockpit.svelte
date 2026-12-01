@@ -453,7 +453,7 @@
     animation: ce-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   .ce-head { display: flex; align-items: center; gap: 9px; letter-spacing: 0.1em; }
-  .ce-head strong { font-weight: 600; color: #fecaca; }
+  .ce-head strong { font-weight: 600; color: var(--sc-tone-89-2); }
   .ce-dot {
     width: 6px; height: 6px; border-radius: 50%; background: var(--bad);
     box-shadow: 0 0 9px var(--bad); animation: ce-pulse 1.4s ease-in-out infinite; flex: none;
