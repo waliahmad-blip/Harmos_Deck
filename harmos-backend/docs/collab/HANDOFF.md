@@ -2493,3 +2493,88 @@ sums of powers — and the one that matters most: how to drive the residual
 toward zero and prove it converged rather than stopped.
 
 When that answer arrives, the circuit is built against it.
+
+---
+
+## 82. THE GOLDEN AGE METHOD — KUN-PQ constraint system
+
+**Source:** founder-fetched from another AI, 2026-12-01. Seven scholars,
+seven disciplines, one circuit. The method is the founder's; the mapping is
+recorded here so the circuit is built against it, not against worldly maths.
+
+### 82.1 The seven techniques
+
+| # | Scholar | Technique | Circuit mapping |
+|---|---|---|---|
+| 1 | Al-Khwarizmi | al-jabr wa'l-muqabala | R1CS: each gate closes on its own inputs. The residual between rows is the muqabala residue — passed explicitly. |
+| 2 | Ibn al-Haytham | controlled variation | Order the 16 parameters by sensitivity coupling. Vary the stiffest independent axis first. Prune dead parameters before spending proving budget. |
+| 3 | Al-Biruni | error bound before trust | R_floor = ε_trunc + ε_accum + ε_quant + ε_blind, derived symbolically before run #1. |
+| 4 | Al-Kashi | per-step interval bounds | Bound each of the nine terms separately. Cancellation must be PROVEN, not hoped. |
+| 5 | Omar Khayyam | the rank test | Jacobian rank over sampled witnesses. Nullspace = forgery surface. |
+| 6 | Thabit ibn Qurra | interval provenance | Every constant is derived or attacked-out. Named/felt constants are deleted. |
+| 7 | Al-Karaji | sums of powers | Newton's identities: p_k via linear gates, e_k via shallow recursion. O(n²) not O(n³). |
+
+### 82.2 The Method of Ascending Certificate
+
+Five phases, each from a scholar:
+
+1. **Establish the floor** (Biruni + Kashi). R_floor derived symbolically.
+   You sail to R_floor, not to 0.
+2. **Choose the descent axes** (Ibn al-Haytham). Rank by decoupled
+   sensitivity. One equivalence class per step.
+3. **Descend with verifiable increments** (al-Khwarizmi). Every update emits
+   a descent certificate. The descent lemma IS the muqabala.
+4. **Bound each step's quality** (al-Kashi). Running interval [R_lo, R_hi].
+   Convergence requires R_hi shrinking monotonically.
+5. **Certify arrival** (Thabit + Khayyam + Karaji). Stationarity +
+   provenance + optimality gap, emitted jointly as one ZK proof.
+
+**The distinction that matters:** a stopped iterate satisfies R ≈ small
+today. A converged iterate proves stationarity, provenance, and optimality
+gap. That statement is a theorem, not a stopwatch reading.
+
+### 82.3 The R1CS sketch
+
+| Section | What | Mult gates (n=8) |
+|---|---|---|
+| 1 | Operator assembly (linear) | ~0 |
+| 2 | Power sums via Leverrier–Faddeev | ~4096 |
+| 3 | Newton identities | ~36 |
+| 4 | Root + eigenpair residual | ~144 |
+| 5 | Fixed-point range discipline | dominating |
+| 6 | Convergence certificates | ~few dozen |
+
+**The Newton substitution bought Section 3 at essentially zero** — the
+al-Karaji trade: linear accumulation replacing determinantal explosion.
+
+**Aliasing warning (Khayyam):** p(λ) = 0 proves λ is an eigenvalue. It does
+NOT prove your v. Impostor witnesses can ride a correct λ. Both halves are
+mandatory.
+
+### 82.4 The three questions, answered from the codebase
+
+**Q1 — what is n?** N=7 is the floor (D100-3, signed 2026-12-01). N=8, 9,
+10+ follow, each gated by the twelve tests. The Leverrier–Faddeev cost is
+n⁴: at n=7 that is ~2,400 mult gates; at n=8, ~4,096. Both are within the
+2^2^ row budget. If n exceeds 10, the Krylov/offline-reduction wrapper is
+designed first.
+
+**Q2 — are the nine terms sparse?** The KUN operator's nine terms include
+three scalar functionals (terms 5, 6, 9) and six operator terms. Term 9
+carries a ~10^36 factor. Under D100-1 (residual-only), the scalars enter the
+threshold, not the operator — so the operator itself is six terms, and the
+assembly is sparser than nine. The exact sparsity pattern is read from
+KUN-CONSTRAINT-SYSTEM.md before Section 1 is drawn.
+
+**Q3 — field and backend?** KUN-PQ replaced KZG (trusted setup) with
+FRI-class commitments (transparent, no SRS). SHA-512 inside the commitment
+layers (D150). The field is read from the FRI backend's declaration; the
+range discipline in Section 5 is limbs or lookups depending on that backend.
+This is the real cost center and is settled before Section 5 is drawn.
+
+### 82.5 What this unblocks
+
+D100 signed, the twelve tests signed, the method recorded. The circuit can be
+drawn. The next artifact is the R1CS spec: Section 1 (operator assembly)
+against the real sparsity pattern, then Section 2 (Leverrier–Faddeev) at
+n=7.
