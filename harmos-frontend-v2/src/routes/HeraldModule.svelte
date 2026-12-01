@@ -734,7 +734,7 @@
   .m-glow { position: fixed; top: -15%; right: -5%; width: 45%; height: 55%; background: radial-gradient(ellipse, rgba(56,189,248,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--sky), #7dd3fc 50%, var(--ok)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--sky), var(--sc-azure-74-2) 50%, var(--ok)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(125,211,252,0.5); border: 1px solid rgba(56,189,248,0.16); background: rgba(56,189,248,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -824,7 +824,7 @@
   .hd-tvars { color: var(--aegis); font-size: 7.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hd-tuses { color: rgba(122,160,210,0.4); text-align: right; }
   .hd-prev { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: rgba(4,8,12,0.6); border: 1px dashed rgba(56,189,248,0.25); }
-  .hd-pvt { font-size: 9px; color: #7dd3fc; letter-spacing: 0.04em; }
+  .hd-pvt { font-size: 9px; color: var(--sc-azure-74-2); letter-spacing: 0.04em; }
   .hd-pvb { font-size: 8px; color: rgba(168,200,240,0.6); line-height: 1.5; }
   .hd-health { display: block; font-size: 7px; letter-spacing: 0.1em; color: var(--ok); padding: 0 10px 6px; }
   .hd-wrow { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 6px; background: rgba(4,8,12,0.4); font-size: 8px; }
