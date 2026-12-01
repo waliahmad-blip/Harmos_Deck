@@ -1,6 +1,7 @@
 <script lang="ts">
   import { api } from "../lib/api";
   import { auth } from "../lib/live.svelte";
+  import { go } from "../lib/router.svelte";
 
   // A 401 is a sign-in requirement, never an outage and never a licence to
   // show sample data. This gate renders until credentials are present.
@@ -8,7 +9,7 @@
   const reason = $derived(auth.required
     ? `protected route returned 401${auth.lastPath ? ` · ${auth.lastPath}` : ""}`
     : "no session credentials in this browser");
-  function goSignIn(): void { window.location.hash = "#/auth"; }
+  function goSignIn(): void { go("/auth"); }
 </script>
 
 {#if needsSignIn}
