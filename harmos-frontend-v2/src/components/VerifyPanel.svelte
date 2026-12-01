@@ -204,7 +204,7 @@
   .verify-panel button {
     padding: 9px 18px; cursor: pointer; font-family: var(--font-mono);
     font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-    color: #04121a; background: linear-gradient(92deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-7aa0d2)));
+    color: var(--sc-azure-6-2); background: linear-gradient(92deg, rgb(var(--pal-00e5ff)), rgb(var(--pal-7aa0d2)));
     border: none; border-radius: var(--r-sm, 3px);
     transition: transform .12s ease, filter .16s ease, box-shadow .16s ease;
     box-shadow: 0 6px 18px rgb(var(--pal-00e5ff) / 0.26);
