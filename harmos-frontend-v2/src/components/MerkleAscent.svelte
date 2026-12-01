@@ -2020,8 +2020,8 @@
     min-height: 680px;
     overflow: hidden;
     isolation: isolate;
-    background: #020304;
-    color: #e9e5f3;
+    background: var(--sc-azure-1);
+    color: var(--sc-violet-93);
     font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-variant-numeric: tabular-nums;
     user-select: none;
@@ -2096,7 +2096,7 @@
   .dot {
     width: 6px;
     height: 6px;
-    background: #6ee7a0;
+    background: var(--sc-mint-67);
   }
   .dot.warn {
     background: var(--gold);
@@ -2117,7 +2117,7 @@
     font-weight: 600;
   }
   .stub {
-    color: #858483;
+    color: var(--sc-slate-52);
   }
   .gold {
     color: var(--gold);
@@ -2126,11 +2126,11 @@
     color: var(--violet-pale);
   }
   .ok {
-    color: #6ee7a0;
+    color: var(--sc-mint-67);
     font-weight: 600;
   }
   .bad {
-    color: #ff5d5d;
+    color: var(--sc-tone-68);
     font-weight: 600;
   }
   .hint {
@@ -2384,7 +2384,7 @@
     background: var(--violet);
   }
   .stub-bg {
-    background: #858483;
+    background: var(--sc-slate-52);
   }
   .gold-bg {
     background: var(--gold);
@@ -2485,13 +2485,13 @@
   .btn-tamper {
     border-color: rgba(255, 93, 93, 0.5);
     background: rgba(255, 93, 93, 0.15);
-    color: #ff5d5d;
+    color: var(--sc-tone-68);
     font-weight: 600;
   }
   .btn-restore {
     border-color: rgba(110, 231, 160, 0.5);
     background: rgba(110, 231, 160, 0.15);
-    color: #6ee7a0;
+    color: var(--sc-mint-67);
     font-weight: 600;
   }
   .hex-box {
@@ -2560,7 +2560,7 @@
   }
   .badge.stub {
     background: rgba(255, 255, 255, 0.1);
-    color: #858483;
+    color: var(--sc-slate-52);
   }
   .l-stubnote {
     margin-top: 8px;
@@ -2670,11 +2670,11 @@
     gap: 6px;
   }
   .s-exp b {
-    color: #6ee7a0;
+    color: var(--sc-mint-67);
   }
   li.bad .s-exp b,
   .l-root.bad b {
-    color: #ff5d5d;
+    color: var(--sc-tone-68);
   }
   .l-root {
     border: 1px solid rgba(255, 255, 255, 0.15);
@@ -2699,10 +2699,10 @@
     line-height: 1.5;
   }
   .l-verdict.ok {
-    color: #6ee7a0;
+    color: var(--sc-mint-67);
   }
   .l-verdict.bad {
-    color: #ff5d5d;
+    color: var(--sc-tone-68);
   }
 
   button:focus-visible, [role="button"]:focus-visible {
