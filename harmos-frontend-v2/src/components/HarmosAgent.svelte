@@ -634,9 +634,9 @@
   .ha-orb-core i:nth-child(2) { animation-delay: 0.15s; } .ha-orb-core i:nth-child(3) { animation-delay: 0.3s; } .ha-orb-core i:nth-child(4) { animation-delay: 0.45s; }
   .ha-orb-core .ha-stop { width: 9px; height: 9px; border-radius: 2px; background: rgb(var(--pal-020406)); }
   .ha-mic .ha-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(var(--pal-00e5ff) / 0.45); opacity: 0; pointer-events: none; }
-  .ha-mic.rec { border-color: #ff5e7e; transform: scale(calc(1 + var(--lvl) * 0.14)); transition: transform 0.08s linear; }
+  .ha-mic.rec { border-color: var(--sc-tone-68-2); transform: scale(calc(1 + var(--lvl) * 0.14)); transition: transform 0.08s linear; }
   .ha-mic.rec .ha-orb-core { animation-duration: 1.6s; }
-  .ha-mic.rec .ha-ring { border-color: #ff5e7e; animation: ha-ripple 1.8s ease-out infinite; }
+  .ha-mic.rec .ha-ring { border-color: var(--sc-tone-68-2); animation: ha-ripple 1.8s ease-out infinite; }
   .ha-mic.rec .ha-ring.r2 { animation-delay: 0.9s; }
   @keyframes ha-ripple { 0% { transform: scale(1); opacity: 0.85; } 100% { transform: scale(2.2); opacity: 0; } }
   .ha-wave { flex: 1; height: 36px; min-width: 0; display: flex; align-items: center; gap: 3px; }
@@ -678,9 +678,9 @@
   /* added from the Q-DECK design, rules not present in this file before */
   .ha-chips { display: flex; gap: 8px; padding: 0 20px 12px; flex-wrap: wrap; justify-content: center; }
   .ha-chip { font-size: 10px; letter-spacing: 0.06em; padding: 8px 14px; border-radius: 5px; cursor: pointer;
-    border: 1px solid rgba(120,170,255,0.28); color: #9fc6ef; background: rgba(10,18,30,0.6);
+    border: 1px solid rgba(120,170,255,0.28); color: var(--sc-azure-78-2); background: rgba(10,18,30,0.6);
     transition: border-color 0.15s ease, color 0.15s ease; }
-  .ha-chip:hover:not(:disabled) { border-color: var(--harmos); color: #d8f6ff; }
+  .ha-chip:hover:not(:disabled) { border-color: var(--harmos); color: var(--sc-azure-92); }
   .ha-chip:disabled { opacity: 0.45; cursor: default; }
   .ha-consent { margin: 6px 0; padding: 8px 10px; border: 1px solid rgba(122,160,210,0.3); border-radius: 8px; color: var(--viz-6); font-size: 9px; letter-spacing: 0.06em; }
 
