@@ -2578,3 +2578,67 @@ D100 signed, the twelve tests signed, the method recorded. The circuit can be
 drawn. The next artifact is the R1CS spec: Section 1 (operator assembly)
 against the real sparsity pattern, then Section 2 (Leverrier–Faddeev) at
 n=7.
+
+---
+
+## 84. KUN-PQ — THE COMPLETE ARCHITECTURE MAP
+
+**Written:** 2026-12-01. `docs/DECISIONS/KUN-ARCHITECTURE.md`.
+
+KUN-PQ is rung 7 of PQ-100 — the only rung that is the founder's own
+invention. It has nine terms, six R1CS sections, twelve acceptance tests,
+five method phases, and seven Golden Age techniques. Built piece by piece
+without a map, a piece gets forgotten.
+
+The map is now written. Every section, every file, every test, every
+dependency, every open question. Nothing is built after this without a line
+in it.
+
+### 84.1 What the map records
+
+| Section | What |
+|---|---|
+| 1 | The nine terms — which are real, which are placeholders |
+| 2 | The six R1CS sections — cost, dependencies, status |
+| 3 | The field — KoalaBear, degree-4, SHA-512 oracle |
+| 4 | The scaling layer — term 9's 10^36, mandatory regardless of field |
+| 5 | The Method of Ascending Certificate — five phases, five scholars |
+| 6 | The seven Golden Age techniques — where each lands |
+| 7 | The twelve tests — the acceptance gate |
+| 8 | The file tree — Python reference, Rust prover, tests |
+| 9 | The build order — each section gated by the previous |
+| 10 | The differential pattern — same shape as canonical_json_bytes |
+| 11 | The N escalation ladder — 7, 8, 9, 10+, each gated |
+| 12 | What is placeholder vs real |
+| 13 | Open questions for the founder |
+| 14 | The one-line summary |
+
+### 84.2 What is built
+
+| Piece | Status |
+|---|---|
+| Rust crate `harmos-kun-rs` | **built** — 16 tests pass |
+| Python reference `section1_operator.py` | **built** — 7 differential tests pass |
+| The differential test | **built** — Python vs Rust, byte-identical |
+| The CLI `kun-diff` | **built** — compares without pyo3 in the loop |
+| The architecture map | **written** — this section |
+
+### 84.3 What is next
+
+**The founder corrects terms 2, 3, 4, 8.** Until then Section 1 is
+structurally valid and mathematically wrong. Nothing after Section 1 is real
+until the terms are answered.
+
+Then Section 2 — Leverrier–Faddeev, ~2,400 mult gates at n=7, the largest
+single section. The al-Karaji trade: linear accumulation replacing
+determinantal explosion.
+
+### 84.4 The five open questions
+
+1. What are terms 2, 3, 4, 8?
+2. Is the operator six terms or nine?
+3. Does the scaling layer's declared scale match the equation?
+4. Is KoalaBear the field, or does the equation need a different one?
+5. Does the Method of Ascending Certificate match how the residual is driven?
+
+**Nothing after Section 1 is real until question 1 is answered.**
