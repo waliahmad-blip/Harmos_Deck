@@ -992,7 +992,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .m-glow { position: fixed; bottom: -20%; left: -10%; width: 40%; height: 60%; background: radial-gradient(ellipse, rgba(251,113,133,0.06), transparent 70%); pointer-events: none; z-index: 0; filter: blur(60px); }
   .m-header { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 10px; }
   .m-badge { align-self: flex-start; padding: 4px 12px; border-radius: 4px; border: 1px solid; font-size: 8px; letter-spacing: 0.22em; }
-  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--rose), #fda4af 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .m-title { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 4vw, 36px); font-weight: 700; letter-spacing: 0.06em; margin: 0; background: linear-gradient(90deg, var(--rose), var(--sc-tone-82) 50%, var(--noorix)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
   .m-desc { font-size: 12.5px; line-height: 1.7; color: rgba(168,200,240,0.6); max-width: 720px; margin: 0; }
   .m-endpoints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
   .m-endpoints span { font-size: 7.5px; letter-spacing: 0.06em; color: rgba(251,140,160,0.5); border: 1px solid rgba(251,113,133,0.16); background: rgba(251,113,133,0.05); border-radius: 4px; padding: 3px 8px; }
@@ -1149,8 +1149,8 @@ import FeedStale from "../components/FeedStale.svelte";
     .vd-form-row { grid-template-columns: 1fr 1fr; }
     .vd-w-in { grid-column: 1 / -1; }
   }
-  .vd-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(251,113,133,0.5); border-radius: 8px; background: rgba(251,113,133,0.08); color: #fda4af; font-size: 9px; letter-spacing: 0.08em; }
-  .vd-dismiss { font: inherit; font-size: 7px; letter-spacing: 0.12em; color: #fda4af; background: transparent; border: 1px solid rgba(251,113,133,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
+  .vd-actionerror { display: flex; align-items: center; gap: 10px; margin: 10px 0; padding: 10px 12px; border: 1px solid rgba(251,113,133,0.5); border-radius: 8px; background: rgba(251,113,133,0.08); color: var(--sc-tone-82); font-size: 9px; letter-spacing: 0.08em; }
+  .vd-dismiss { font: inherit; font-size: 7px; letter-spacing: 0.12em; color: var(--sc-tone-82); background: transparent; border: 1px solid rgba(251,113,133,0.5); border-radius: 5px; padding: 3px 7px; cursor: pointer; }
   .vd-empty { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 20px 16px; border: 1px dashed rgba(251,113,133,0.25); border-radius: 10px; color: rgba(251,113,133,0.7); font-size: 10px; letter-spacing: 0.06em; }
   .vd-empty-orb { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(251,113,133,0.6); box-shadow: 0 0 16px rgba(251,113,133,0.4); transition: box-shadow 0.4s ease, transform 0.4s ease; }
   .vd-empty:hover .vd-empty-orb { box-shadow: 0 0 24px rgba(251,113,133,0.7); transform: scale(1.1); }
@@ -1187,10 +1187,10 @@ import FeedStale from "../components/FeedStale.svelte";
     width: 5px; height: 5px; border-radius: 50%; background: currentColor;
     box-shadow: 0 0 7px currentColor; animation: vd-prov-breathe 2.4s ease-in-out infinite;
   }
-  .vd-prov-live.ok  .vd-prov-dot { color: #10b981; }
+  .vd-prov-live.ok  .vd-prov-dot { color: var(--sc-mint-39); }
   .vd-prov-live.bad .vd-prov-dot { color: var(--bad); animation-duration: 1s; }
   .vd-prov-v { font-size: 8.5px; letter-spacing: 0.12em; }
-  .vd-prov-live.ok  .vd-prov-v { color: #10b981; }
+  .vd-prov-live.ok  .vd-prov-v { color: var(--sc-mint-39); }
   .vd-prov-live.bad .vd-prov-v { color: var(--bad); }
   .vd-prov-note { margin: 0; font-size: 7.5px; letter-spacing: 0.08em; line-height: 1.6; color: rgba(122,160,210,0.4); }
   .vd-prov-fail {
@@ -1247,7 +1247,7 @@ import FeedStale from "../components/FeedStale.svelte";
   .vd-sr-retry { border: 1px solid rgba(251,191,36,.6); background: rgba(251,191,36,.16); color: var(--warn-pale); }
   .vd-sr-retry:hover { background: rgba(251,191,36,.3); transform: translateY(-1px); }
   .vd-sr-dismiss { border: 1px solid rgba(122,160,210,.3); background: transparent; color: var(--viz-6); }
-  .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: #b8d0f0; }
+  .vd-sr-dismiss:hover { border-color: rgba(122,160,210,.6); color: var(--sc-azure-83-2); }
   .vd-sr-retry:focus-visible, .vd-sr-dismiss:focus-visible { outline: 2px solid var(--harmos); outline-offset: 2px; }
   @media (max-width: 620px) { .vd-sealretry { font-size: 9.5px; gap: 7px; padding: 8px 10px; } }
   @media (prefers-reduced-motion: reduce) {
