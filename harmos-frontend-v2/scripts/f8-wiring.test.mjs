@@ -13,3 +13,9 @@ test("RATCHET: no handler blames containment when it may be ownership", () => {
   assert.match(m, /reasonOf\(e\)/);
 });
 test("an officer without a realm is told why", () => { assert.match(m, /REQUIRE A TENANT THAT OWNS A REALM/); });
+test("the shared ping/re-arm refusal names the real cause first", () => {
+  const body = m.slice(m.indexOf("function dmsRefusal"), m.indexOf("function dmsRefusal") + 700);
+  assert.match(body, /const rc = reasonOf\(e\);/);
+  assert.match(body, /if \(rc\)/);
+  assert.match(body, /status === 403/);
+});

@@ -371,8 +371,12 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   }
 
   function dmsRefusal(e: unknown, what: string): void {
+    // Name the actual cause from the structured code before falling back.
+    const rc = reasonOf(e);
+    if (rc) { const cp = refusalCopy(rc); log("err", `${cp.headline} — ${cp.detail}`); return; }
+    const status = (e as { status?: number }).status;
     const msg = e instanceof Error ? e.message : String(e);
-    if (/403/.test(msg)) log("err", "Containment controls require a realm-owning tenant and the containment_override permission");
+    if (status === 403 || /403/.test(msg)) log("err", "Containment controls require a realm-owning tenant and the containment_override permission");
     else log("err", `${what} refused — ${msg}`);
   }
 
