@@ -93,7 +93,24 @@ def test_threshold_rounds_to_zero_at_this_scale() -> None:
     assert t == 0, f"τ should round to 0 at this scale, got {t}"
 
 
-def test_scale_is_around_10_43() -> None:
-    """The master scale is ~10^43 with ℏ = t_P = 1 and Ω_ref = 2^64."""
+def test_scale_is_the_formula() -> None:
+    """S = (ℏ/t_P) · ln Ω_ref. With ℏ = t_P = 1 and Ω_ref = 2^64, that is
+    64 · ln(2) ≈ 44.36. The formula is the assertion, not a magic range.
+
+    With real physical values (ℏ = 1.054571817e-34 J·s, t_P = 5.391247e-44 s)
+    the scale is ~8.68e10 J. The formula is the same; only the inputs change.
+    """
     s = master_scale(1.0, 1.0, DEFAULT_OMEGA_REF)
-    assert 1e42 < s < 1e44, f"scale {s} is not in the expected range"
+    expected = 64 * math.log(2)
+    assert abs(s - expected) < 1e-9, f"scale {s} != {expected}"
+
+
+def test_scale_with_real_physical_values() -> None:
+    """The real physical scale is ~8.68e10 J, not 10^43.
+
+    ℏ = 1.054571817e-34 J·s, t_P = 5.391247e-44 s, Ω_ref = 2^64.
+    """
+    hbar = 1.054571817e-34
+    t_planck = 5.391247e-44
+    s = master_scale(hbar, t_planck, DEFAULT_OMEGA_REF)
+    assert 1e10 < s < 1e11, f"physical scale {s} is not in the expected range"

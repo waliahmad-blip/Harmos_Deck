@@ -19,11 +19,12 @@ WHAT THIS DOES
     normalize_threshold()— τ divided by S, the dimensionless threshold
 
 THE FIXED-POINT DIVISOR
-    S is a float around 10^43. A coefficient divided by S is around 10^-43.
-    Neither fits in KoalaBear (2^31). The divisor D = 2^32 maps the
-    normalized float to a field element: normalized = round(coeff / S * D).
-    The residual is then computed in this fixed-point representation, and τ
-    is scaled by the same D. The ratio is what matters, and the ratio is
+    S is a float. With ℏ = t_P = 1 and Ω_ref = 2^64, S = 64·ln(2) ≈ 44.36.
+    With real physical values (ℏ = 1.054571817e-34 J·s, t_P = 5.391247e-44 s)
+    S ≈ 8.68e10 J. A coefficient divided by S is small; the divisor
+    D = 2^32 maps it to a field element: normalized = round(coeff / S * D).
+    The residual is computed in this fixed-point representation, and τ is
+    scaled by the same D. The ratio is what matters, and the ratio is
     preserved.
 
 WHAT THIS DOES NOT DO
@@ -107,9 +108,11 @@ def normalize_operator(K: SparseMatrix, scale: float) -> SparseMatrix:
 def normalize_threshold(tau: float, scale: float) -> int:
     """τ divided by S, mapped to a field element. The dimensionless threshold.
 
-    τ = 10^-12 with S of 10^43 gives 10^-55, times D = 2^32 gives ~10^-46.
-    That rounds to 0 in the field — which is the honest floor. The arithmetic
-    cannot distinguish 10^-55 from 0. That is what R_floor means.
+    τ = 10^-12 with S = 44.36 gives 2.25e-14, times D = 2^3^ gives
+    ~9.68e-5. That rounds to 0 in the field — which is the honest floor. The
+    arithmetic cannot distinguish 9.68e-5 from 0 at this divisor. That is
+    what R_floor means: where the arithmetic stops being able to tell the
+    difference, not where the work stops.
     """
     return normalize_coeff(tau, scale)
 

@@ -5,10 +5,11 @@
 //! unit. The fix: declare a master scale S = (ℏ/t_P) · ln Ω_ref, divide
 //! every term by it, and the residual becomes a pure number.
 //!
-//! The fixed-point divisor D = 2^32 maps a normalized float (around 10^-43)
-//! to a field element. The residual is computed in this representation; τ is
-//! scaled by the same D. The ratio is what matters, and the ratio is
-//! preserved.
+//! The fixed-point divisor D = 2^32 maps a normalized float to a field
+//! element. With ℏ = t_P = 1 and Ω_ref = 2^64, S = 64·ln(2) ≈ 44.36. With
+//! real physical values S ≈ 8.68e10 J. The residual is computed in this
+//! representation; τ is scaled by the same D. The ratio is what matters, and
+//! the ratio is preserved.
 
 use crate::field;
 use crate::sparse::SparseMatrix;
@@ -101,8 +102,8 @@ mod tests {
     fn normalize_threshold_is_small() {
         let s = master_scale(1.0, 1.0, DEFAULT_OMEGA_REF);
         let t = normalize_threshold(1e-12, s);
-        // τ = 10^-12 with S of 10^43 gives 10^-55, times D = 2^2^ gives
-        // ~10^-46. That rounds to 0 in the field — the honest floor.
+        // τ = 10^-12 with S = 44.36 gives 2.25e-14, times D = 2^32 gives
+        // ~9.68e-5. That rounds to 0 in the field — the honest floor.
         assert_eq!(t, 0, "τ should round to 0 at this scale, got {}", t);
     }
 }
