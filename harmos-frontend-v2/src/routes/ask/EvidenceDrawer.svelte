@@ -587,7 +587,7 @@
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.22em;
-    color: #f8fafc;
+    color: var(--sc-azure-98);
   }
 
   .drawer-title-block h2::before {
@@ -613,7 +613,7 @@
     border: 1px solid rgba(122, 160, 210, 0.24);
     background: rgba(6, 11, 18, 0.85);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-    color: #8aa8cf;
+    color: var(--sc-azure-68);
     font-size: 18px;
     line-height: 1;
     cursor: pointer;
@@ -685,7 +685,7 @@
   }
 
   .rb-beam {
-    stroke: #f8fafc;
+    stroke: var(--sc-azure-98);
     stroke-width: 2;
     stroke-dasharray: 100;
     stroke-dashoffset: 100;
@@ -703,7 +703,7 @@
   }
 
   .rb-prism-edge {
-    stroke: #a5f3fc;
+    stroke: var(--sc-azure-82);
     stroke-width: 1;
     opacity: 0.52;
   }
@@ -937,7 +937,7 @@
     margin: 0;
     font-size: 13.5px;
     line-height: 1.62;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
     max-width: 38ch;
   }
 
@@ -975,7 +975,7 @@
 
   .filter-empty {
     font-size: 12.5px;
-    color: #9aa9bc;
+    color: var(--sc-slate-67);
     margin: 0;
     padding: 14px 16px;
     border-radius: 12px;
@@ -1106,7 +1106,7 @@
     font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.09em;
-    color: #e2e8f0;
+    color: var(--sc-azure-91);
   }
 
   .stance-chip {
@@ -1138,14 +1138,14 @@
     font-size: 13.5px;
     font-weight: 600;
     line-height: 1.46;
-    color: #f8fafc;
+    color: var(--sc-azure-98);
   }
 
   .snippet {
     margin: 0;
     font-size: 12px;
     line-height: 1.6;
-    color: #9aa9bc;
+    color: var(--sc-slate-67);
     display: -webkit-box;
     -webkit-line-clamp: 3;
     line-clamp: 3;
@@ -1174,7 +1174,7 @@
   }
 
   .snippet-toggle:hover {
-    color: #a5f3fc;
+    color: var(--sc-azure-82);
     border-color: var(--harmos);
     background: rgba(0, 229, 255, 0.12);
   }
