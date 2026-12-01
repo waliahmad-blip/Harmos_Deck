@@ -720,7 +720,7 @@
     background: rgba(245, 158, 11, 0.07);
     font-size: 12.5px;
     line-height: 1.58;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
   }
 
   .dark-banner em {
@@ -922,7 +922,7 @@
     flex: 1;
     font-size: 13px;
     line-height: 1.58;
-    color: #cbd5e1;
+    color: var(--sc-azure-84);
   }
 
   .claim-chip {
@@ -979,7 +979,7 @@
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.15em;
-    color: #b4c2d4;
+    color: var(--sc-azure-77);
     background: rgba(4, 8, 14, 0.82);
     border: 1px solid rgba(122, 160, 210, 0.2);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
@@ -1039,7 +1039,7 @@
     border: 1px solid rgba(122, 160, 210, 0.2);
     background: rgba(4, 8, 14, 0.82);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-    color: #9aa9bc;
+    color: var(--sc-slate-67);
     font-size: 14px;
     cursor: pointer;
     transition: border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
@@ -1283,7 +1283,7 @@
     border-radius: 8px;
     border: 1px solid rgba(122, 160, 210, 0.22);
     background: rgba(6, 11, 18, 0.8);
-    color: #8aa8cf;
+    color: var(--sc-azure-68);
     font-size: 17px;
     line-height: 1;
     cursor: pointer;
@@ -1301,7 +1301,7 @@
     margin: 0;
     font-size: 12.5px;
     line-height: 1.58;
-    color: #b4c2d4;
+    color: var(--sc-azure-77);
   }
 
   .pop-note strong {
@@ -1377,7 +1377,7 @@
   .vis-opt-note {
     font-size: 11.5px;
     line-height: 1.45;
-    color: #96a5b8;
+    color: var(--sc-slate-65);
     padding-left: 13px;
   }
 
@@ -1429,7 +1429,7 @@
   }
 
   .pop-act.ghost {
-    color: #9aa9bc;
+    color: var(--sc-slate-67);
     background: rgba(6, 11, 18, 0.8);
     border: 1px solid rgba(122, 160, 210, 0.22);
     box-shadow: none;
