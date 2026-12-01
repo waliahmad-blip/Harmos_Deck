@@ -18,6 +18,7 @@ use pyo3::prelude::*;
 
 pub mod field;
 pub mod operator;
+pub mod scaling;
 pub mod sparse;
 
 use operator::OperatorParams;
