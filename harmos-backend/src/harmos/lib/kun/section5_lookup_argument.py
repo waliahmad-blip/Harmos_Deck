@@ -145,7 +145,7 @@ def witness_assignment(
     for j, f in enumerate(fseq):
         p = z * Fraction(f)
         w[f"p_{j}"] = float(p)
-        z = (z * Fraction(int(beta) + f)) / Fraction(int(beta) + j)
+        z = (z * (Fraction(beta) + f)) / (Fraction(beta) + j)
         w[f"z_{j + 1}"] = float(z)
 
     w["z_last"] = float(z)
