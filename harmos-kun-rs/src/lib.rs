@@ -366,3 +366,5 @@ pub mod zk_blinding;
 pub mod sha256;
 
 pub mod fri;
+
+pub mod cross_field;
