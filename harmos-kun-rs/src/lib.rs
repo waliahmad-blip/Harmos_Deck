@@ -354,3 +354,5 @@ pub mod section2_spectral_verify_r1cs;
 pub mod section3_newton_r1cs;
 
 pub mod section4_eigenpair_r1cs;
+
+pub mod section5_range_r1cs;
