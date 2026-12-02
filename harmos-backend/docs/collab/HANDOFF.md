@@ -1967,8 +1967,8 @@ signing. Measured:
 
     nm -D /usr/local/lib/liboqs.so.7      | grep ctx_str   -> symbols present
     nm -D /opt/liboqs-0.16/lib/liboqs.so  | grep ctx_str   -> symbols present
-    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:80         -> sign_with_ctx_str
-    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:92         -> has_ctx_str_support()
+    ~/.cargo/registry/.../oqs-0.11.0/src/lib.rs (sig.rs merged into lib.rs):80         -> sign_with_ctx_str
+    ~/.cargo/registry/.../oqs-0.11.0/src/lib.rs (sig.rs merged into lib.rs):92         -> has_ctx_str_support()
 
 Both liboqs versions have the context API, and the `oqs` crate 0.11.0 exposes
 it. The bug was that `lib.rs` and `service.rs` hand-rolled the encoding as
