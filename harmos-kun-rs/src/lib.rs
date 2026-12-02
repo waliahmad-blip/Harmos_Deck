@@ -346,3 +346,11 @@ fn r1cs_power_sums_check(
         }).to_string()),
     }
 }
+
+pub mod section2_power_sums_r1cs;
+
+pub mod section2_spectral_verify_r1cs;
+
+pub mod section3_newton_r1cs;
+
+pub mod section4_eigenpair_r1cs;
