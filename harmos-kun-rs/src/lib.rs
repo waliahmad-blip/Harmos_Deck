@@ -25,6 +25,7 @@ pub mod newton;
 pub mod eigenpair;
 pub mod range;
 pub mod sos;
+pub mod r1cs;
 pub mod sparse;
 
 use operator::OperatorParams;
@@ -124,6 +125,7 @@ fn harmos_kun_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(range_check_json, m)?)?;
     m.add_function(wrap_pyfunction!(prove_reduction_json, m)?)?;
     m.add_function(wrap_pyfunction!(sos_verify_json, m)?)?;
+    m.add_function(wrap_pyfunction!(r1cs_matmul_cell_check, m)?)?;
     Ok(())
 }
 
@@ -240,4 +242,40 @@ fn sos_verify_json(
     let (ok, reason) = verify_certificate(&tau, &squares, &multipliers);
     let out = serde_json::json!({ "ok": ok, "reason": reason });
     Ok(out.to_string())
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// R1CS — the bridge
+// ═══════════════════════════════════════════════════════════════════════════
+
+#[pyfunction]
+fn r1cs_matmul_cell_check(
+    a_json: &str,
+    b_json: &str,
+    products_json: &str,
+    sum_value: u32,
+) -> PyResult<bool> {
+    use crate::r1cs::{matmul_cell, R1CS, WitnessBuilder};
+
+    let a: Vec<u32> = serde_json::from_str(a_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("a: {}", e)))?;
+    let b: Vec<u32> = serde_json::from_str(b_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("b: {}", e)))?;
+    let products: Vec<u32> = serde_json::from_str(products_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("products: {}", e)))?;
+
+    let mut w = WitnessBuilder::new();
+    let a_vars = w.alloc_many(&a);
+    let b_vars = w.alloc_many(&b);
+    let mut r = R1CS::new();
+    let c = matmul_cell(&mut r, &mut w, &a_vars, &b_vars, 2, 0, 0, "matmul");
+
+    // Set the intermediate products and the sum.
+    for (i, p) in products.iter().enumerate() {
+        // Index 0 is the constant 1, so products start at 1 + len(a) + len(b).
+        w.values[1 + a_vars.len() + b_vars.len() + i] = *p;
+    }
+    w.values[c as usize] = sum_value;
+
+    Ok(r.check(&w.values).is_ok())
 }

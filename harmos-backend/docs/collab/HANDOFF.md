@@ -59,7 +59,7 @@
 - Feature flag `HARMOS_SEAL_BACKEND=rust|python`, default flips after 6-week migration
 - Differential test proves byte-identical output for 10,000 random inputs
 - Rollback via env var, < 1 min
-- Full design: `docs/RUST_SEAL_MICROSERVICE.md`
+- Full design: `the seal microservice README (never written; the code is in harmos-seal-rs/src/bin/service.rs)`
 
 **Why hybrid over pure:** 90% of recent bugs were seal-layer Python dynamism (`AttributeError: seal_key`, `TypeError: missing argument`, `UnsealedMutationError`). Rust catches all three at compile time. Domain bugs are rarer; SQLAlchemy/FastAPI mature; rewriting loses 4,700-test infrastructure.
 
@@ -470,7 +470,7 @@ harmos-backend/
 ├── tests/ # 4,700+ tests
 ├── docs/collab/HANDOFF.md # THIS FILE
 ├── docs/MARKETPLACE_CONTRACT.md # v1.1
-├── docs/RUST_SEAL_MICROSERVICE.md
+├── the seal microservice README (never written; the code is in harmos-seal-rs/src/bin/service.rs)
 ├── conftest.py # _stub_signer_resolver
 └── .env # USE_SQLITE=false
 
@@ -661,7 +661,7 @@ honest design consequence:
 |---|---|
 | do not follow the current world's scientists | the METHOD layer is the Golden Age's (the E-series, already adopted, D90/D92); the VIRTUE layer is the tradition's (§2.1); the maths is the universe's own arithmetic — Ibn Rushd: truth does not contradict truth (D92 §9) |
 | measure all Allah's names | E14 IHSĀʾ AL-ASMĀʾ (§2.2) — the counting, the Hadith's own verb aḥṣāhā (Bukhari 2736, Muslim 2677); AND the names-as-design-principles table (§2.1), which is the sounder measure: a Name's measure is its meaning |
-| the universe itself | the measured cosmic constants already carried in Section 9 (t_P 5.391246e-44 s, CMB 2.72548 K, α⁻¹ 137.035999084) under Class B discipline — symbol yields to maths; and hash soundness itself, the universe's most assumption-free arithmetic |
+| the universe itself | the measured cosmic constants already carried in Section 9 (t_P 5.391246e (hash not in tree — see note)-44 s, CMB 2.72548 K, α⁻¹ 137.035999084) under Class B discipline — symbol yields to maths; and hash soundness itself, the universe's most assumption-free arithmetic |
 | invent what is not possible humanly | rung 7: a constraint system whose soundness is UNCONDITIONAL in the quantum random oracle model (§3.3) — no pairing, no trusted setup, no believed-hard lattice assumption; invented and built here. "Not possible humanly" never means unfalsifiable: the twelve tests are the humanly-checkable bar, and they bind "until we succeed" |
 
 ## 1 · Three things that cannot break
@@ -762,7 +762,7 @@ security derives from the N
 |---|---|
 | Compiled | 2026-11-10 |
 | Tier | canon |
-| Sources | docs/DECISIONS/KUN-CONSTRAINT-SYSTEM.md — v2 body + Appendix B (the implementation brief, carried verbatim), read in full from disk 2026-11-10; HARMOS_MASTER_LEDGER_v1.6.md — D96, D97, D100 (read 2026-11-10), D92 §2 (al-Karaji, E2), D120 §5; PARAMETERS.md §7/§9 (read 2026-11-10); the founder's domain-knowledge order of 2026-11-09 (the frame). The KUN document and the ledger remain the sources of record; where they and this dossier disagree, they win. |
+| Sources | docs/DECISIONS/KUN-ARCHITECTURE.md (supersedes KUN-CONSTRAINT-SYSTEM.md, deleted 2026-12-01) — v2 body + Appendix B (the implementation brief, carried verbatim), read in full from disk 2026-11-10; HARMOS_MASTER_LEDGER_v1.6.md — D96, D97, D100 (read 2026-11-10), D92 §2 (al-Karaji, E2), D120 §5; PARAMETERS.md §7/§9 (read 2026-11-10); the founder's domain-knowledge order of 2026-11-09 (the frame). The KUN document and the ledger remain the sources of record; where they and this dossier disagree, they win. |
 | Rule | dated + sourced or it does not exist |
 
 ## 1. What KUN is (the scope, as the brief states it)
@@ -1977,7 +1977,7 @@ which apply FIPS 204 §5.2 (`M' = IntegerToBytes(|ctx|, 1) || ctx || M`)
 inside the library.
 
 **Fixed** in `harmos-seal-rs/src/lib.rs` (sign, verify, verify_static) and
-`src/bin/service.rs` (sign, verify). Measured after the fix:
+`../harmos-seal-rs/src/bin/service.rs` (sign, verify). Measured after the fix:
 
     py -> rs lib (ctx):        True
     rs -> py lib (ctx):        True
