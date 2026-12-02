@@ -368,3 +368,5 @@ pub mod sha256;
 pub mod fri;
 
 pub mod cross_field;
+
+pub mod sha512;

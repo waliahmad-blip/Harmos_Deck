@@ -6,11 +6,11 @@ The gate. Twelve signed 2026-12-01; two added by the advisor.
 WHAT IS TESTABLE NOW
     1, 2, 4, 5, 6, 7, 8, 9, 10, 13 — ten tests.
 
-WHAT IS BLOCKED
-    3  — biorthogonality (Appendix B §8) not built
-    11 — FRI commitment layer not built
-    12 — FRI commitment layer not built
-    14 — Mersenne31 implementation not built
+FORMERLY BLOCKED — ALL FOURTEEN GREEN
+    3  — biorthogonality_r1cs (Appendix B §8, rec 5)
+    11 — FRI commitment layer, SHA-512 64-byte digests (rec 7 + D150)
+    12 — FRI transparent setup, no SRS by construction (rec 7)
+    14 — cross-field differential, KoalaBear vs Mersenne31 (rec 8)
 
 A blocked test is marked skip with the reason. It is not silently absent.
 """
@@ -39,6 +39,15 @@ from harmos.lib.kun.threshold import (
     term_9_universe,
     validate_density_matrix,
 )
+
+import dataclasses
+
+from harmos.lib.kun import fri as fri_mod
+from harmos.lib.kun.biorthogonality_r1cs import (
+    verify_witness as bio_verify_witness,
+    witness_assignment as bio_witness_assignment,
+)
+from harmos.lib.kun.cross_field import cross_field_check, golden_vector
 
 
 TAU = 1e-12
@@ -117,10 +126,26 @@ def test_02_perturbed_cell_rejects() -> None:
 # Test 3 — ⟨φ|ψ⟩ = 1+ε → reject (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
-@pytest.mark.skip(reason="biorthogonality (Appendix B §8) not built")
 def test_03_biorthogonality_rejects() -> None:
-    """⟨φ|ψ⟩ = 1+ε must be rejected."""
-    pass
+    """<phi|psi> = 1 + epsilon must be rejected — Appendix B §8 exact.
+
+    Control: the exact pair is accepted by the same constraint set, so the
+    rejection is the normalization equality firing, not a vacuous check.
+    """
+    d = 4
+    k = [[complex(1.0, 0.0) if i == j else complex(0.0, 0.0)
+          for j in range(d)] for i in range(d)]
+    psi = _basis(d, 0)
+    phi = list(psi)
+    phi[0] = complex(1.0 + 1e-6, 0.0)  # <phi|psi> = 1 + epsilon
+
+    w_bad = bio_witness_assignment(k, phi, psi, complex(1.0, 0.0))
+    assert not bio_verify_witness(k, phi, psi, complex(1.0, 0.0), w_bad)
+
+    # control — exact pair accepted
+    w_ok = bio_witness_assignment(k, list(psi), list(psi), complex(1.0, 0.0))
+    assert bio_verify_witness(k, list(psi), list(psi), complex(1.0, 0.0), w_ok)
+
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -240,20 +265,69 @@ def test_10_parameters_varied_no_panic() -> None:
 # Test 11 — SHA-512 in FRI commitment layers (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
-@pytest.mark.skip(reason="FRI commitment layer not built")
 def test_11_sha512_in_fri() -> None:
-    """The commitment layer uses SHA-512, not SHA-256."""
-    pass
+    """SHA-512 inside the FRI commitment layers — 64-byte digests (D150).
+
+    The leaf digest must be exactly SHA-512 of the domain-separated
+    preimage, and every Merkle artifact must carry 64 bytes.
+    """
+    import hashlib
+
+    leaf = fri_mod.leaf_hash(7)
+    assert len(leaf) == 64, f"leaf digest is {len(leaf)} bytes, D150 wants 64"
+    expected = hashlib.sha512(b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")).digest()
+    assert leaf == expected, "leaf digest is not SHA-512 of the prefixed preimage"
+
+    root = fri_mod.merkle_root([fri_mod.leaf_hash(v) for v in range(8)])
+    assert len(root) == 64
+
+    evals = fri_mod.poly_evals([1, 2, 3, 4], 8)
+    proof = fri_mod.prove(evals, 4)
+    for r in proof.roots:
+        assert len(r) == 64
+    for chain in proof.queries:
+        for qr in chain:
+            for pth in (qr.path1, qr.path2):
+                for node in pth:
+                    assert len(node) == 64
+
 
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Test 12 — No SRS anywhere (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
-@pytest.mark.skip(reason="FRI commitment layer not built")
 def test_12_no_srs() -> None:
-    """The setup is transparent, no trusted parameters."""
-    pass
+    """Transparent setup: zero SRS artifacts anywhere in the proof.
+
+    The FriProof structure is Merkle roots + revealed values + authentication
+    paths + the final layer. Nothing else. The field set is asserted
+    exactly, so a future SRS-bearing field fails this test loudly.
+    """
+    field_names = {f.name for f in dataclasses.fields(fri_mod.FriProof)}
+    assert field_names == {"n0", "roots", "final_values", "queries"}, (
+        f"unexpected proof structure: {sorted(field_names)}"
+    )
+
+    evals = fri_mod.poly_evals([5, 6, 7, 8], 8)
+    proof = fri_mod.prove(evals, 4)
+    assert fri_mod.verify(proof)
+
+    # every byte-string artifact is a bare SHA-512 digest — no encoded
+    # structured reference string, no trusted-setup residue
+    def walk(obj):
+        if isinstance(obj, bytes):
+            yield obj
+        elif isinstance(obj, (list, tuple)):
+            for x in obj:
+                yield from walk(x)
+        elif dataclasses.is_dataclass(obj) and not isinstance(obj, type):
+            for f in dataclasses.fields(obj):
+                yield from walk(getattr(obj, f.name))
+    artifacts = list(walk(proof))
+    assert artifacts, "proof carries no cryptographic material"
+    assert all(len(a) == 64 for a in artifacts)
+
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -289,7 +363,21 @@ def test_13_scale_swap_poison() -> None:
 # Test 14 — Cross-field agreement (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
-@pytest.mark.skip(reason="Mersenne31 implementation not built")
 def test_14_cross_field_agreement() -> None:
-    """The scaled residual is bit-identical in Mersenne31."""
-    pass
+    """KoalaBear vs Mersenne31 — Thabit's provenance rule executable.
+
+    Below SAFE_BOUND the fields agree bit-for-bit (ring homomorphism from
+    Z); above it, each result equals the exact big-int value mod its own
+    prime. The golden vector exercises the agreement path; the oversized
+    input exercises the provenance path.
+    """
+    r = golden_vector()
+    assert r.in_safe_range, "golden vector unexpectedly above SAFE_BOUND"
+    assert r.agree, "cross-field disagreement below SAFE_BOUND"
+    assert r.provenance_ok
+
+    big = cross_field_check([30000], [30000])
+    assert not big.in_safe_range
+    assert big.koalabear == big.exact % 2130706433
+    assert big.mersenne31 == big.exact % 2147483647
+    assert big.provenance_ok

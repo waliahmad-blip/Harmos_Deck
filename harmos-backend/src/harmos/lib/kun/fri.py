@@ -6,7 +6,7 @@ Field p = 3*2^30 + 1 (2-adicity 30), generator 5. Folding:
 
 alpha_i is Fiat-Shamir-derived from round i's Merkle root; query indices
 are FS-derived from all roots + the final layer, so proofs are fully
-deterministic. Merkle nodes are SHA-256 with domain-separated prefixes.
+deterministic. Merkle nodes are SHA-512 with domain-separated prefixes (D150: 64-byte digests).
 Byte-identical to the Rust implementation (harmos-kun-rs::fri) — the
 differential test compares complete transcripts. See docs/FRI.md.
 """
@@ -65,7 +65,7 @@ def domain(size: int) -> list[int]:
 
 # ---------- merkle ----------
 def _sha(b: bytes) -> bytes:
-    return hashlib.sha256(b).digest()
+    return hashlib.sha512(b).digest()
 
 
 def leaf_hash(v: int) -> bytes:

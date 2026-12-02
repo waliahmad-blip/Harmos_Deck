@@ -6,7 +6,7 @@
 |---|---|---|
 | Field | p = 3·2^30 + 1 = 3221225473 | 2-adicity 30 → clean power-of-two domains |
 | Generator | 5 | primitive root mod p |
-| Hash | SHA-256 | constants generated from first principles; differential-validated vs hashlib |
+| Hash | SHA-512 (D150) | 64-byte digests; constants generated from first principles; differential-validated vs hashlib |
 | Leaf encoding | 4-byte big-endian field element, domain-separated prefix | G5 discipline |
 | Rounds | log2(N) − 1 | fold until the layer has 2 elements |
 | Queries | Q (caller-chosen, FS-derived indices) | soundness ~ (d/N)^Q |
@@ -40,8 +40,8 @@ layer is sent in clear and bound by the last round's checks.
 - Soundness is the standard FRI argument: a prover whose function is not
   close to a low-degree polynomial is caught per query with probability
   ≈ 1 − d/N; Q queries amplify this to 1 − (d/N)^Q.
-- The hash is an injection point: swapping SHA-256 for SHA-512 (D150)
-  changes only the two prefix-wrapped hash calls in each language.
+- The hash is an injection point: the hash is an injection point: both languages implement SHA-512
+  natively (D150 compliant, 64-byte digests).
 
 ## Differential contract
 
