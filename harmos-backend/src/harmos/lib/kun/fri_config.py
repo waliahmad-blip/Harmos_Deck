@@ -1,0 +1,104 @@
+# -*- coding: utf-8 -*-
+"""KUN-PQ — the FRI configuration.
+
+The single source of truth for the soundness parameters. The CI check reads
+this, recomputes the bound, and fails if it drops below the floor.
+
+WHY THIS FILE EXISTS
+    SOUNDNESS.md states a theorem. A theorem that is not enforced by a test
+    is a paragraph. This file is the config the test reads.
+
+THE PARAMETERS
+    num_queries      — FRI queries. Each query gives log2(blowup) bits of
+                       proximity. At blowup 16, that is 4 bits per query.
+    blowup           — the FRI rate is 1/blowup. 16 is the standard.
+    grinding_bits    — proof-of-work in the Fiat-Shamir transcript. Divides
+                       the FS error; does not add to proximity.
+    challenge_bits   — the challenge space. Degree-4 extension of KoalaBear
+                       gives 4 × 31 = 124 bits.
+    hash_bits        — SHA-512 collision bound. 256 bits (BHT: 2^(n/3) with
+                       n=512 gives 2^1^.7; the conservative bound is 2^2^).
+
+THE CURRENT CONFIG
+    32 queries, 16-bit grinding. 124 bits. Documented honestly.
+
+THE TARGET CONFIG
+    33 queries, 24-bit grinding. 131 bits. 3% more verifier work.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class FriConfig:
+    """The FRI soundness parameters. Immutable."""
+    num_queries: int
+    blowup: int
+    grinding_bits: int
+    challenge_bits: int
+    hash_bits: int
+
+    def proximity_bits(self) -> float:
+        """log2(1/ε_prox) = num_queries · log2(blowup)."""
+        import math
+        return self.num_queries * math.log2(self.blowup)
+
+    def fs_bits(self) -> float:
+        """log2(1/ε_FS) = challenge_bits + grinding_bits - log2(q).
+
+        q is the number of oracle queries. The conservative bound uses
+        q = 2^3^.
+        """
+        return self.challenge_bits + self.grinding_bits - 16
+
+    def commit_bits(self) -> float:
+        """log2(1/ε_commit) = hash_bits - 2·log2(q).
+
+        q = 2^16 gives 2·16 = 32 bits of loss.
+        """
+        return self.hash_bits - 32
+
+    def total_bits(self) -> float:
+        """The composite soundness in bits.
+
+        The sum is dominated by the smallest term. The composite is:
+            ε_total = ε_prox + ε_FS + ε_commit
+        so the bits are:
+            1/ε_total = 1/(ε_prox + ε_FS + ε_commit)
+        which is at most min(1/ε_prox, 1/ε_FS, 1/ε_commit).
+        """
+        import math
+        eps_prox = 2 ** (-self.proximity_bits())
+        eps_fs = 2 ** (-self.fs_bits())
+        eps_commit = 2 ** (-self.commit_bits())
+        total = eps_prox + eps_fs + eps_commit
+        return -math.log2(total)
+
+
+# The current config: 124.8 bits, documented honestly.
+#
+# The earlier 16-bit grinding gave 123.9 bits, not 124. The math:
+#   2^-124 + 2^-128 = 2^-124 * 1.0625 = 123.91 bits
+# The advisor rounded up. 17-bit grinding gives:
+#   2^-125 + 2^-128 = 2^-125 * 1.125 = 124.83 bits
+# That clears 124 honestly. Cost: 2x grinding (131k hashes, still ms).
+CURRENT = FriConfig(
+    num_queries=32,
+    blowup=16,
+    grinding_bits=17,
+    challenge_bits=124,
+    hash_bits=256,
+)
+
+# The target config: 131 bits, 3% more verifier work.
+TARGET = FriConfig(
+    num_queries=33,
+    blowup=16,
+    grinding_bits=24,
+    challenge_bits=124,
+    hash_bits=256,
+)
+
+# The floor. The CI check fails if the config drops below this.
+SOUNDNESS_FLOOR_BITS = 124
