@@ -358,3 +358,5 @@ pub mod section4_eigenpair_r1cs;
 pub mod section5_range_r1cs;
 
 pub mod section5_lookup_argument;
+
+pub mod biorthogonality_r1cs;
