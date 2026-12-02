@@ -661,7 +661,7 @@ honest design consequence:
 |---|---|
 | do not follow the current world's scientists | the METHOD layer is the Golden Age's (the E-series, already adopted, D90/D92); the VIRTUE layer is the tradition's (§2.1); the maths is the universe's own arithmetic — Ibn Rushd: truth does not contradict truth (D92 §9) |
 | measure all Allah's names | E14 IHSĀʾ AL-ASMĀʾ (§2.2) — the counting, the Hadith's own verb aḥṣāhā (Bukhari 2736, Muslim 2677); AND the names-as-design-principles table (§2.1), which is the sounder measure: a Name's measure is its meaning |
-| the universe itself | the measured cosmic constants already carried in Section 9 (t_P 5.5.391246e-44 (Planck time, not a hash)-44 s, CMB 2.72548 K, α⁻¹ 137.035999084) under Class B discipline — symbol yields to maths; and hash soundness itself, the universe's most assumption-free arithmetic |
+| the universe itself | the measured cosmic constants already carried in Section 9 (t_P 5.391246e-44 (Planck time, not a hash)-44 s, CMB 2.72548 K, α⁻¹ 137.035999084) under Class B discipline — symbol yields to maths; and hash soundness itself, the universe's most assumption-free arithmetic |
 | invent what is not possible humanly | rung 7: a constraint system whose soundness is UNCONDITIONAL in the quantum random oracle model (§3.3) — no pairing, no trusted setup, no believed-hard lattice assumption; invented and built here. "Not possible humanly" never means unfalsifiable: the twelve tests are the humanly-checkable bar, and they bind "until we succeed" |
 
 ## 1 · Three things that cannot break
@@ -1967,8 +1967,8 @@ signing. Measured:
 
     nm -D /usr/local/lib/liboqs.so.7      | grep ctx_str   -> symbols present
     nm -D /opt/liboqs-0.16/lib/liboqs.so  | grep ctx_str   -> symbols present
-    ~/.cargo/registry/.../oqs-0.11.0/src/lib.rs (sig.rs merged into lib.rs):80         -> sign_with_ctx_str
-    ~/.cargo/registry/.../oqs-0.11.0/src/lib.rs (sig.rs merged into lib.rs):92         -> has_ctx_str_support()
+    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:80         -> sign_with_ctx_str
+    ~/.cargo/registry/.../oqs-0.11.0/src/sig.rs:92         -> has_ctx_str_support()
 
 Both liboqs versions have the context API, and the `oqs` crate 0.11.0 exposes
 it. The bug was that `lib.rs` and `service.rs` hand-rolled the encoding as
