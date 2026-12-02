@@ -187,3 +187,63 @@ if __name__ == "__main__":
         print("wrong witness: ACCEPTED (bug)")
     except AssertionError as e:
         print(f"wrong witness: REFUSED — {e}")
+
+
+# ── Section 2 R1CS — purity ──────────────────────────────────────────────
+
+def purity_constraints(r1cs, witness, rho_re, rho_im, d):
+    """Add constraints for Tr(ρ^1^) = Σ_{i,j} (re_ij² + im_ij²).
+
+    The purity term (term 5) is ℏω_ρ Tr(ρ^1^). For each entry, re² and im²
+    are separate multiplications; the sum is linear.
+
+    Returns the purity variable index.
+    """
+    re_vars = [[0] * d for _ in range(d)]
+    im_vars = [[0] * d for _ in range(d)]
+    for i in range(d):
+        for j in range(d):
+            re_vars[i][j] = witness.alloc(rho_re[i][j])
+            im_vars[i][j] = witness.alloc(rho_im[i][j])
+
+    sq_vars = []
+    for i in range(d):
+        for j in range(d):
+            re = rho_re[i][j]
+            im = rho_im[i][j]
+
+            re_sq = witness.alloc(kb_reduce(re * re))
+            r1cs.add_constraint(
+                LinearCombination.constant(re_vars[i][j]),
+                LinearCombination.constant(re_vars[i][j]),
+                LinearCombination.constant(re_sq),
+                f"purity_re_sq_{i}_{j}",
+            )
+
+            im_sq = witness.alloc(kb_reduce(im * im))
+            r1cs.add_constraint(
+                LinearCombination.constant(im_vars[i][j]),
+                LinearCombination.constant(im_vars[i][j]),
+                LinearCombination.constant(im_sq),
+                f"purity_im_sq_{i}_{j}",
+            )
+
+            sq_vars.append(re_sq)
+            sq_vars.append(im_sq)
+
+    purity = 0
+    for i in range(d):
+        for j in range(d):
+            purity = kb_reduce(purity + kb_reduce(rho_re[i][j] ** 2 + rho_im[i][j] ** 2))
+    purity_var = witness.alloc(purity)
+
+    sum_lc = LinearCombination()
+    for v in sq_vars:
+        sum_lc.add_term(v, 1)
+    one_lc = LinearCombination()
+    one_lc.add_term(0, 1)
+    c_lc = LinearCombination()
+    c_lc.add_term(purity_var, 1)
+    r1cs.add_constraint(sum_lc, one_lc, c_lc, "purity_sum")
+
+    return purity_var

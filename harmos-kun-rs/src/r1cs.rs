@@ -295,3 +295,76 @@ mod tests {
         assert!(r.check(&w.values).is_ok());
     }
 }
+
+// ── Section 2 R1CS — purity ──────────────────────────────────────────────
+
+/// Add constraints for Tr(ρ^1^) = Σ_{i,j} (re_ij² + im_ij²).
+pub fn purity_constraints(
+    r1cs: &mut R1CS,
+    witness: &mut WitnessBuilder,
+    rho_re: &[Vec<u32>],
+    rho_im: &[Vec<u32>],
+    d: usize,
+) -> u32 {
+    let mut re_vars = vec![vec![0u32; d]; d];
+    let mut im_vars = vec![vec![0u32; d]; d];
+    for i in 0..d {
+        for j in 0..d {
+            re_vars[i][j] = witness.alloc(rho_re[i][j]);
+            im_vars[i][j] = witness.alloc(rho_im[i][j]);
+        }
+    }
+
+    let mut sq_vars = Vec::new();
+    for i in 0..d {
+        for j in 0..d {
+            let re = rho_re[i][j];
+            let im = rho_im[i][j];
+
+            let re_sq = witness.alloc(field::mul(re, re));
+            r1cs.add_constraint(
+                LinearCombination::constant(re_vars[i][j]),
+                LinearCombination::constant(re_vars[i][j]),
+                LinearCombination::constant(re_sq),
+                &format!("purity_re_sq_{}_{}", i, j),
+            );
+
+            let im_sq = witness.alloc(field::mul(im, im));
+            r1cs.add_constraint(
+                LinearCombination::constant(im_vars[i][j]),
+                LinearCombination::constant(im_vars[i][j]),
+                LinearCombination::constant(im_sq),
+                &format!("purity_im_sq_{}_{}", i, j),
+            );
+
+            sq_vars.push(re_sq);
+            sq_vars.push(im_sq);
+        }
+    }
+
+    let mut purity = 0u32;
+    for i in 0..d {
+        for j in 0..d {
+            purity = field::add(
+                purity,
+                field::add(
+                    field::mul(rho_re[i][j], rho_re[i][j]),
+                    field::mul(rho_im[i][j], rho_im[i][j]),
+                ),
+            );
+        }
+    }
+    let purity_var = witness.alloc(purity);
+
+    let mut sum_lc = LinearCombination::new();
+    for &v in &sq_vars {
+        sum_lc.add_term(v, 1);
+    }
+    let mut one_lc = LinearCombination::new();
+    one_lc.add_term(0, 1);
+    let mut c_lc = LinearCombination::new();
+    c_lc.add_term(purity_var, 1);
+    r1cs.add_constraint(sum_lc, one_lc, c_lc, "purity_sum");
+
+    purity_var
+}
