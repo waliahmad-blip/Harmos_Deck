@@ -1,0 +1,439 @@
+//! KUN — FRI commitment layer (rec 7).
+//!
+//! Field: p = 3*2^30 + 1 (2-adicity 30), generator 5. Domains are
+//! multiplicative subgroups of size 2^k. Folding:
+//!
+//!     f_{i+1}(x^2) = (f_i(x) + f_i(-x))/2 + alpha_i (f_i(x) - f_i(-x))/(2x)
+//!
+//! with alpha_i derived by Fiat-Shamir from round i's Merkle root. Query
+//! indices are FS-derived from all roots + the final layer, so proofs are
+//! fully deterministic. Merkle nodes are SHA-256 with domain-separated
+//! leaf/node prefixes. See docs/FRI.md for the honest boundary.
+
+use crate::sha256::sha256;
+
+pub const FP: u64 = 3_221_225_473;
+pub const GEN: u64 = 5;
+const LEAF_PREFIX: &[u8] = b"HARMOS-FRI-LEAF\x00";
+const NODE_PREFIX: &[u8] = b"HARMOS-FRI-NODE\x00";
+const ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-ALPHA";
+const QUERY_PREFIX: &[u8] = b"HARMOS-FRI-QUERY";
+
+// ---------- field ----------
+pub fn fp_add(a: u64, b: u64) -> u64 {
+    let s = a + b;
+    if s >= FP { s - FP } else { s }
+}
+pub fn fp_sub(a: u64, b: u64) -> u64 {
+    if a >= b { a - b } else { a + FP - b }
+}
+pub fn fp_mul(a: u64, b: u64) -> u64 {
+    (((a as u128) * (b as u128)) % (FP as u128)) as u64
+}
+pub fn fp_pow(mut base: u64, mut exp: u64) -> u64 {
+    let mut acc = 1u64;
+    while exp > 0 {
+        if exp & 1 == 1 {
+            acc = fp_mul(acc, base);
+        }
+        base = fp_mul(base, base);
+        exp >>= 1;
+    }
+    acc
+}
+pub fn fp_inv(a: u64) -> u64 {
+    fp_pow(a, FP - 2)
+}
+pub fn fp_from_bytes(b: &[u8]) -> u64 {
+    let mut v = 0u64;
+    for &byte in b {
+        v = (v * 256 + byte as u64) % FP;
+    }
+    v
+}
+
+pub fn domain(size: usize) -> Vec<u64> {
+    assert!(size.is_power_of_two() && size >= 2, "domain size must be a power of two >= 2");
+    let omega = fp_pow(GEN, (FP - 1) / size as u64);
+    (0..size).scan(1u64, |st, _| {
+        let v = *st;
+        *st = fp_mul(*st, omega);
+        Some(v)
+    }).collect()
+}
+
+// ---------- merkle ----------
+pub fn leaf_hash(v: u64) -> [u8; 32] {
+    let mut buf = LEAF_PREFIX.to_vec();
+    buf.extend_from_slice(&(v as u32).to_be_bytes());
+    sha256(&buf)
+}
+fn node_hash(l: &[u8; 32], r: &[u8; 32]) -> [u8; 32] {
+    let mut buf = NODE_PREFIX.to_vec();
+    buf.extend_from_slice(l);
+    buf.extend_from_slice(r);
+    sha256(&buf)
+}
+pub fn merkle_root(leaves: &[[u8; 32]]) -> [u8; 32] {
+    let mut level: Vec<[u8; 32]> = leaves.to_vec();
+    while level.len() > 1 {
+        let mut nxt = Vec::with_capacity(level.len() / 2);
+        for pair in level.chunks(2) {
+            nxt.push(node_hash(&pair[0], &pair[1]));
+        }
+        level = nxt;
+    }
+    level[0]
+}
+pub fn merkle_path(leaves: &[[u8; 32]], index: usize) -> Vec<[u8; 32]> {
+    let mut path = Vec::new();
+    let mut level: Vec<[u8; 32]> = leaves.to_vec();
+    let mut i = index;
+    while level.len() > 1 {
+        path.push(level[i ^ 1]);
+        let mut nxt = Vec::with_capacity(level.len() / 2);
+        for pair in level.chunks(2) {
+            nxt.push(node_hash(&pair[0], &pair[1]));
+        }
+        level = nxt;
+        i /= 2;
+    }
+    path
+}
+pub fn merkle_verify(
+    root: &[u8; 32],
+    leaf: &[u8; 32],
+    index: usize,
+    path: &[[u8; 32]],
+    count: usize,
+) -> bool {
+    if count < 2 || !count.is_power_of_two() || index >= count {
+        return false;
+    }
+    if path.len() != count.trailing_zeros() as usize {
+        return false;
+    }
+    let mut h = *leaf;
+    let mut i = index;
+    for sib in path {
+        h = if i % 2 == 0 { node_hash(&h, sib) } else { node_hash(sib, &h) };
+        i /= 2;
+    }
+    h == *root
+}
+
+// ---------- proof types ----------
+#[derive(Debug, Clone, PartialEq)]
+pub struct QueryRound {
+    pub idx: usize,
+    pub idx2: usize,
+    pub v1: u64,
+    pub v2: u64,
+    pub path1: Vec<[u8; 32]>,
+    pub path2: Vec<[u8; 32]>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct FriProof {
+    pub n0: usize,
+    pub roots: Vec<[u8; 32]>,
+    pub final_values: [u64; 2],
+    pub queries: Vec<Vec<QueryRound>>,
+}
+
+// ---------- fiat-shamir ----------
+fn be4(v: usize) -> [u8; 4] {
+    (v as u32).to_be_bytes()
+}
+fn fs_alpha(round: usize, root: &[u8; 32]) -> u64 {
+    let mut buf = ALPHA_PREFIX.to_vec();
+    buf.extend_from_slice(&be4(round));
+    buf.extend_from_slice(root);
+    fp_from_bytes(&sha256(&buf))
+}
+fn query_seed(roots: &[[u8; 32]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 32] {
+    let mut buf = QUERY_PREFIX.to_vec();
+    for r in roots {
+        buf.extend_from_slice(r);
+    }
+    buf.extend_from_slice(&(finals[0] as u32).to_be_bytes());
+    buf.extend_from_slice(&(finals[1] as u32).to_be_bytes());
+    buf.extend_from_slice(&be4(n0));
+    buf.extend_from_slice(&be4(q));
+    sha256(&buf)
+}
+fn query_index(seed: &[u8; 32], t: usize, n0: usize) -> usize {
+    let mut buf = seed.to_vec();
+    buf.extend_from_slice(&be4(t));
+    (fp_from_bytes(&sha256(&buf)) as usize) % n0
+}
+
+// ---------- fold ----------
+fn fold(v1: u64, v2: u64, x: u64, alpha: u64) -> u64 {
+    let inv2 = fp_inv(2);
+    let s = fp_add(v1, v2);
+    let d = fp_sub(v1, v2);
+    let inv2x = fp_inv(fp_mul(2, x));
+    fp_add(fp_mul(s, inv2), fp_mul(alpha, fp_mul(d, inv2x)))
+}
+
+// ---------- prover ----------
+pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
+    let n0 = evals.len();
+    if n0 < 2 || !n0.is_power_of_two() {
+        return Err(format!("eval count must be a power of two >= 2; got {n0}"));
+    }
+    if num_queries < 1 {
+        return Err(format!("num_queries must be >= 1; got {num_queries}"));
+    }
+    for v in evals {
+        if *v >= FP {
+            return Err(format!("evaluation {v} outside field"));
+        }
+    }
+
+    // fold rounds, keeping every layer and its committed leaves
+    let mut roots: Vec<[u8; 32]> = Vec::new();
+    let mut leaves_per_round: Vec<Vec<[u8; 32]>> = Vec::new();
+    let mut layers: Vec<Vec<u64>> = Vec::new();
+    let mut cur: Vec<u64> = evals.to_vec();
+
+    while cur.len() > 2 {
+        let leaves: Vec<[u8; 32]> = cur.iter().map(|v| leaf_hash(*v)).collect();
+        let root = merkle_root(&leaves);
+        let round = roots.len();
+        let alpha = fs_alpha(round, &root);
+        let half = cur.len() / 2;
+        let dom = domain(cur.len());
+        let mut nxt = vec![0u64; half];
+        for j in 0..half {
+            nxt[j] = fold(cur[j], cur[j + half], dom[j], alpha);
+        }
+        roots.push(root);
+        leaves_per_round.push(leaves);
+        layers.push(cur.clone());
+        cur = nxt;
+    }
+    let final_values = [cur[0], cur[1]];
+
+    // fiat-shamir query indices
+    let seed = query_seed(&roots, &final_values, n0, num_queries);
+    let mut queries: Vec<Vec<QueryRound>> = Vec::with_capacity(num_queries);
+    for t in 0..num_queries {
+        let mut j = query_index(&seed, t, n0);
+        let mut chain: Vec<QueryRound> = Vec::with_capacity(roots.len());
+        for (i, leaves) in leaves_per_round.iter().enumerate() {
+            let ni = n0 >> i;
+            let half = ni / 2;
+            let idx2 = (j + half) % ni;
+            chain.push(QueryRound {
+                idx: j,
+                idx2,
+                v1: layers[i][j],
+                v2: layers[i][idx2],
+                path1: merkle_path(leaves, j),
+                path2: merkle_path(leaves, idx2),
+            });
+            j %= half;
+        }
+        queries.push(chain);
+    }
+
+    Ok(FriProof { n0, roots, final_values, queries })
+}
+
+// ---------- verifier ----------
+pub fn verify(proof: &FriProof) -> Result<bool, String> {
+    let n0 = proof.n0;
+    if n0 < 2 || !n0.is_power_of_two() {
+        return Err(format!("n0 must be a power of two >= 2; got {n0}"));
+    }
+    let rounds = n0.trailing_zeros() as usize - 1;
+    if proof.roots.len() != rounds {
+        return Ok(false);
+    }
+    if proof.queries.is_empty() {
+        return Ok(false);
+    }
+    let q = proof.queries.len();
+    for v in proof.final_values {
+        if v >= FP {
+            return Ok(false);
+        }
+    }
+
+    if rounds == 0 {
+        // n0 = 2: no folding rounds, no queries — field-range only.
+        return Ok(proof.final_values.iter().all(|v| *v < FP));
+    }
+
+    // query indices must match the FS derivation
+    let seed = query_seed(&proof.roots, &proof.final_values, n0, q);
+    for (t, chain) in proof.queries.iter().enumerate() {
+        if chain.len() != rounds {
+            return Ok(false);
+        }
+        if chain[0].idx != query_index(&seed, t, n0) {
+            return Ok(false);
+        }
+    }
+
+    for chain in &proof.queries {
+        for (i, qr) in chain.iter().enumerate() {
+            let ni = n0 >> i;
+            let half = ni / 2;
+            if qr.idx >= ni || qr.idx2 != (qr.idx + half) % ni {
+                return Ok(false);
+            }
+            if qr.v1 >= FP || qr.v2 >= FP {
+                return Ok(false);
+            }
+            if !merkle_verify(
+                &proof.roots[i],
+                &leaf_hash(qr.v1),
+                qr.idx,
+                &qr.path1,
+                ni,
+            ) {
+                return Ok(false);
+            }
+            if !merkle_verify(
+                &proof.roots[i],
+                &leaf_hash(qr.v2),
+                qr.idx2,
+                &qr.path2,
+                ni,
+            ) {
+                return Ok(false);
+            }
+            let x = domain(ni)[qr.idx % half];
+            let alpha = fs_alpha(i, &proof.roots[i]);
+            // Orientation: restore (low, high) pair order — see Python twin.
+            let (first, second) = if qr.idx < half {
+                (qr.v1, qr.v2)
+            } else {
+                (qr.v2, qr.v1)
+            };
+            let predicted = fold(first, second, x, alpha);
+            if i + 1 < chain.len() {
+                let nxt_qr = &chain[i + 1];
+                if nxt_qr.idx != qr.idx % half {
+                    return Ok(false);
+                }
+                if nxt_qr.v1 != predicted {
+                    return Ok(false);
+                }
+            } else {
+                if proof.final_values[qr.idx % half] != predicted {
+                    return Ok(false);
+                }
+            }
+        }
+    }
+    Ok(true)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn poly_evals(coeffs: &[u64], n: usize) -> Vec<u64> {
+        let dom = domain(n);
+        dom.iter()
+            .map(|x| {
+                let mut acc = 0u64;
+                for c in coeffs.iter().rev() {
+                    acc = fp_add(fp_mul(acc, *x), *c);
+                }
+                acc
+            })
+            .collect()
+    }
+
+    #[test]
+    fn sha256_via_fri_dep() {
+        assert!(!sha256(b"abc").is_empty());
+    }
+
+    #[test]
+    fn domain_generator_order() {
+        let n = 16;
+        let dom = domain(n);
+        assert_eq!(dom[0], 1);
+        assert_eq!(dom[n / 2], FP - 1); // omega^{N/2} = -1
+        let omega = dom[1];
+        assert_eq!(fp_pow(omega, n as u64), 1);
+    }
+
+    #[test]
+    fn merkle_tamper_detected() {
+        let leaves: Vec<[u8; 32]> = (0u64..8).map(leaf_hash).collect();
+        let root = merkle_root(&leaves);
+        let path = merkle_path(&leaves, 3);
+        assert!(merkle_verify(&root, &leaves[3], 3, &path, 8));
+        let forged = leaf_hash(999);
+        assert!(!merkle_verify(&root, &forged, 3, &path, 8));
+    }
+
+    #[test]
+    fn fri_accepts_valid_proof() {
+        let evals = poly_evals(&[1, 2, 3, 4, 5, 6, 7, 8], 16);
+        let proof = prove(&evals, 8).unwrap();
+        assert!(verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn fri_deterministic() {
+        let evals = poly_evals(&[3, 1, 4, 1, 5, 9, 2, 6], 16);
+        let p1 = prove(&evals, 8).unwrap();
+        let p2 = prove(&evals, 8).unwrap();
+        assert_eq!(p1, p2);
+    }
+
+    #[test]
+    fn fri_tampered_query_value_rejected() {
+        let evals = poly_evals(&[1, 2, 3, 4, 5, 6, 7, 8], 16);
+        let mut proof = prove(&evals, 8).unwrap();
+        proof.queries[0][0].v1 = (proof.queries[0][0].v1 + 1) % FP;
+        assert!(!verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn fri_tampered_final_rejected() {
+        let evals = poly_evals(&[1, 2, 3, 4, 5, 6, 7, 8], 16);
+        let mut proof = prove(&evals, 8).unwrap();
+        proof.final_values[0] = (proof.final_values[0] + 1) % FP;
+        assert!(!verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn fri_tampered_root_rejected() {
+        let evals = poly_evals(&[1, 2, 3, 4, 5, 6, 7, 8], 16);
+        let mut proof = prove(&evals, 8).unwrap();
+        proof.roots[0][0] ^= 0xff;
+        assert!(!verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn fri_n2_trivial() {
+        let proof = prove(&[7u64, 42], 4).unwrap();
+        assert!(proof.roots.is_empty());
+        assert_eq!(proof.final_values, [7, 42]);
+        assert!(verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn fri_bad_params_rejected() {
+        assert!(prove(&[1, 2, 3], 4).is_err()); // not a power of two
+        assert!(prove(&[1, 2], 0).is_err()); // no queries
+        assert!(prove(&[FP, 2], 4).is_err()); // value outside field
+    }
+
+    #[test]
+    fn fri_larger_domain() {
+        let coeffs: Vec<u64> = (1u64..=64).collect();
+        let evals = poly_evals(&coeffs, 256);
+        let proof = prove(&evals, 16).unwrap();
+        assert!(verify(&proof).unwrap());
+    }
+}

@@ -362,3 +362,7 @@ pub mod section5_lookup_argument;
 pub mod biorthogonality_r1cs;
 
 pub mod zk_blinding;
+
+pub mod sha256;
+
+pub mod fri;
