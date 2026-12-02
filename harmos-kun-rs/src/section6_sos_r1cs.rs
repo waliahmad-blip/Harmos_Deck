@@ -22,7 +22,7 @@ pub struct LinearConstraint {
     pub constant: i64,
 }
 
-fn check_shape(s: usize, p: usize) -> Result<(), String> {
+fn check_shape(s: usize, _p: usize) -> Result<(), String> {
     if s < 1 {
         return Err(format!("S must be >= 1; got {s}"));
     }

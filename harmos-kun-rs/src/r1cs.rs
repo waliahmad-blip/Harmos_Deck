@@ -149,8 +149,8 @@ pub fn matmul_cell(
     a_vars: &[u32],
     b_vars: &[u32],
     k: usize,
-    i: usize,
-    j: usize,
+    _i: usize,
+    _j: usize,
     label: &str,
 ) -> u32 {
     assert_eq!(a_vars.len(), k, "a_vars must have k entries");

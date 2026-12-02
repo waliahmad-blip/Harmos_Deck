@@ -15,7 +15,6 @@
 //!     limbs (32 bits) and the product of two limbs (32 bits). 8-bit limbs
 //!     would need 4 limbs per value; 16-bit needs 2.
 
-use crate::field;
 
 /// 16-bit limbs. A 31-bit value needs 2 limbs.
 pub const LIMB_BITS: u32 = 16;

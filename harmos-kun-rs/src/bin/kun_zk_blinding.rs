@@ -1,6 +1,4 @@
-use harmos_kun_rs::zk_blinding::{
-    derive_challenge, reconstruct, split_seeded, split_vector_seeded,
-};
+use harmos_kun_rs::zk_blinding::{derive_challenge, reconstruct, split_seeded};
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();

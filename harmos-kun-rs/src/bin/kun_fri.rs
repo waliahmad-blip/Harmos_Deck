@@ -23,7 +23,7 @@ fn main() {
     let n0: usize = args[2].parse().expect("N");
     let q: usize = args[3].parse().expect("Q");
 
-    let (extra, eval_args) = match mode.as_str() {
+    let (extra, _eval_args) = match mode.as_str() {
         "tamperq" => (3, 4),
         "tamperf" => (2, 4),
         _ => (0, 2),

@@ -11,7 +11,7 @@
 //!     Ω is a public input. ln Ω is computed from 64 precomputed constants
 //!     — one per bit — because a 2^3^ lookup table cannot index 2^64.
 
-use crate::scaling::{master_scale, normalize_coeff, DEFAULT_OMEGA_REF};
+use crate::scaling::{master_scale, normalize_coeff};
 
 /// Term 1: iℏ ∂/∂t with t frozen is a constant ℏ.
 pub fn term_1_time(hbar: f64) -> f64 {
