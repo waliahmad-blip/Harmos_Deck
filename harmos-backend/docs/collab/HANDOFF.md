@@ -2942,3 +2942,79 @@ with d multiplications. At d=7 that is 686 multiplications.
 **KUN tests:** 145 passed, 4 skipped in 1.69s
 **Rust native:** test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 **Last commit:** e743c15 feat: R1CS for Section 2 — purity, Python and Rust agree
+
+---
+
+## 88. THE THREE COUNCILS AND THE d FINDING — the ledger catches up
+
+**Written:** 2026-12-02 14:50
+
+The blueprint recorded two things the ledger did not. This section closes the gap.
+
+### 88.1 The three councils — Harmos, Noorix, Aegis
+
+The synod plane runs a three-council deliberation on every proposed action.
+The three names are real code, not marketing.
+
+| Name | Role | Code |
+|---|---|---|
+| **Harmos** | the synthesis | `SYNTHESIS` in `synod_service.py` |
+| **Noorix (The Intelligence)** | adversarial intelligence, strategic exposure, behavioral semantics | `ANTITHESIS`, `NOORIX = "noorix"` in `core/llm.py` |
+| **Aegis (The Watcher)** | constitutional invariants, **unconditional veto authority** | `IMMUTABLE_REDLINE`, `AEGIS_CONSTITUTIONAL_VETO` |
+
+**Aegis's veto overrides any 2-of-3 quorum.** That is the design. Two councils
+can agree, and Aegis can still say no. The constitution is not a vote; it is a
+redline.
+
+**Noorix is also the local inference gateway.** `config.py:103` names
+`noorix-embed:latest` (BGE-M3, 1024-dim). `config.py:119` says *"noorix-gateway,
+local weights only. This is the ONLY permitted inference."* The client is real:
+`oracle_semantic.py:236` calls `Embedder(settings.ORACLE_EMBED_BASE,
+settings.ORACLE_EMBED_MODEL, ...)`. The backend calls the gateway.
+
+**One inconsistency, named:** `api/v1/agent.py:46` uses `bge-m3:latest`, not
+`noorix-embed:latest`. Two model names for the same model. Not a bug, worth
+reconciling.
+
+**The 22 legions, 10 chambers, 305 agents.** Each seat has a name and a model.
+ward-1 The Contract Reader (`noorix:latest`), ward-3 The Logistician
+(`aegis:latest`), ward-8 The Skeptic (`aegis-deep`).
+
+**No separate Aegis project.** `ls -d /data/Omen/AI_Projects/*aegis*` returns
+nothing. Aegis is a role, not a service. No files needed.
+
+**Noorix has a separate project.** `/data/Omen/AI_Projects/noorix-gateway`
+exists. The backend calls it over HTTP. The gateway's files are not in the
+backend; the client is.
+
+### 88.2 The d finding — d = N, not d = 2, not d = 4
+
+The KLEIN bound (0 <= S(rho) <= ln N) proves rho is an N×N density matrix. The
+entropy ceiling is ln N. At N=7 the ceiling is ln 7 = 1.9459.
+
+**d = N, always.** The earlier d=4 was wrong. The d=2 fast path is a test
+utility only, not reachable from the general circuit.
+
+**v1: cap N=7.** The Faddeev cost is N^4 = 2,401 mults, within the 2^12 budget.
+**v2: verified spectral decomposition (Option D).** The prover computes the
+spectral decomposition off-circuit. The circuit verifies rho U = U Lambda,
+U^dag U = I, lambda_i >= 0, sum lambda_i = 1. That is O(N^3), not O(N^4).
+
+**Do NOT put Lanczos in the circuit.** Lanczos is a prover-side algorithm. A
+fixed iteration count does not guarantee all eigenvalues were found. You would
+end up proving that Lanczos converged — harder than proving the answer.
+
+### 88.3 The blueprint and the ledger now agree
+
+| Claim | Blueprint | Ledger |
+|---|---|---|
+| 124.83 bits | yes | yes |
+| KoalaBear | yes | yes |
+| d = N | yes | **now yes** |
+| R1CS | yes | yes |
+| KUN | yes | yes |
+| Aegis | yes | **now yes** |
+| Noorix | yes | **now yes** |
+
+**The ledger is the record. The blueprint is the map. Both now say the same
+thing.**

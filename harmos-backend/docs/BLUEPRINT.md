@@ -52,7 +52,7 @@ That is the claim. It is not "we survived." It is "the proof is the product, and
 
 ### The KUN equation — the only rung that is ours
 
-PQ-100 is a seven-rung ladder. Six rungs use standards: ML-DSA, SLH-DSA, SHA-512, SHAKE256, FRI, R1CS. **Rung 7 is the founder's own equation** — the KUN operator, nine terms, proved by a six-section R1CS and a sum-of-squares certificate. No standard defines it. No other system has it. It is the rung that makes Harmos not just post-quantum, but *ours*.
+PQ-100 is a seven-rung ladder. Six rungs use standards: ML-DSA, SLH-DSA, SHA-512, SHAKE256, FRI, R1CS. **Rung 7 is the founder's own equation** — the KUN operator, the nine terms, proved by a six-section R1CS and a sum-of-squares certificate. No standard defines it. No other system has it. It is the rung that makes Harmos not just post-quantum, but *ours*.
 
 ### The one classical piece, and when it closes
 
@@ -274,6 +274,10 @@ The synod plane has 305 agents in 22 legions across 10 chambers. Each seat has a
 `config.py`: `ORACLE_EMBED_MODEL: str = "noorix-embed:latest"` — BGE-M3, 1024-dim. The comment says: *"noorix-gateway, local weights only. This is the ONLY permitted inference."*
 
 **Noorix is also the local inference gateway.** The embedding model, the LLM, the semantic search — all run through noorix-gateway with local weights. No external API. No data leaves the machine.
+
+**The client is real.** `oracle_semantic.py:236`: `Embedder(settings.ORACLE_EMBED_BASE, settings.ORACLE_EMBED_MODEL, ...)`. `ORACLE_EMBED_BASE` is the gateway URL, `ORACLE_EMBED_MODEL` is `noorix-embed:latest`. The backend calls the gateway.
+
+**One inconsistency, named:** `api/v1/agent.py:46` uses `bge-m3:latest`, not `noorix-embed:latest`. Two model names for the same model. Not a bug, but worth reconciling.
 
 ### What the blueprint says now
 
