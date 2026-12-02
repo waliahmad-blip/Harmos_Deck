@@ -28,6 +28,11 @@ fn cadd(a: Complex, b: Complex) -> Complex {
     (a.0 + b.0, a.1 + b.1)
 }
 
+#[inline]
+fn csub(a: Complex, b: Complex) -> Complex {
+    (a.0 - b.0, a.1 - b.1)
+}
+
 /// Complex matrix multiply. The cost is d³ complex mults.
 pub fn matmul(a: &Matrix, b: &Matrix) -> Matrix {
     let d = a.len();
@@ -151,4 +156,120 @@ mod tests {
         let c = leverrier_faddeev(&pure_state(4), 4);
         assert!((c[0].0 - (-1.0)).abs() < 1e-12);
     }
+}
+
+// ── Direct purity (O(N²), no eigenvalues) ────────────────────────────────
+
+/// Tr(ρ^1^) = Σ_{i,j} |ρ_ij|^1^ for Hermitian ρ. O(N²), no eigenvalues.
+pub fn purity_direct(rho: &Matrix) -> f64 {
+    let n = rho.len();
+    let mut total = 0.0;
+    for i in 0..n {
+        for j in 0..n {
+            total += cabs(rho[i][j]).powi(2);
+        }
+    }
+    total
+}
+
+// ── Verified spectral decomposition (Option D, v2) ───────────────────────
+
+/// Verify that ρ = U Λ U†, where Λ = diag(λ^1^,...,λₙ).
+///
+/// The prover computes the spectral decomposition off-circuit. The circuit
+/// verifies:
+///   1. ρ U = U Λ       (eigenpair equation)
+///   2. U† U = I        (unitarity)
+///   3. λᵢ ≥ 0          (non-negative)
+///   4. Σ λᵢ = 1        (trace)
+///
+/// ANY valid decomposition is accepted. Eigenvectors are not unique,
+/// especially under degeneracy.
+pub fn verify_spectral_decomposition(
+    rho: &Matrix,
+    u: &Matrix,
+    lambdas: &[f64],
+    tol: f64,
+) -> (bool, Vec<String>) {
+    let n = rho.len();
+    let mut failures = Vec::new();
+
+    if u.len() != n || u.iter().any(|row| row.len() != n) {
+        return (false, vec![format!("U must be {}×{}", n, n)]);
+    }
+    if lambdas.len() != n {
+        return (false, vec![format!("lambdas must have {} entries", n)]);
+    }
+
+    // 1. ρ U = U Λ
+    let rho_u = matmul(rho, u);
+    for i in 0..n {
+        for j in 0..n {
+            let expected = cmul_scalar(u[i][j], lambdas[j]);
+            if cabs(csub(rho_u[i][j], expected)) > tol {
+                failures.push(format!("ρU ≠ UΛ at ({},{})", i, j));
+            }
+        }
+    }
+
+    // 2. U† U = I
+    let mut u_dag = vec![vec![(0.0, 0.0); n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            u_dag[i][j] = cconj(u[j][i]);
+        }
+    }
+    let u_dag_u = matmul(&u_dag, u);
+    for i in 0..n {
+        for j in 0..n {
+            let expected = if i == j { (1.0, 0.0) } else { (0.0, 0.0) };
+            if cabs(csub(u_dag_u[i][j], expected)) > tol {
+                failures.push(format!("U†U ≠ I at ({},{})", i, j));
+            }
+        }
+    }
+
+    // 3. λᵢ ≥ 0
+    for (i, &lam) in lambdas.iter().enumerate() {
+        if lam < -tol {
+            failures.push(format!("λ_{} = {} is negative", i, lam));
+        }
+    }
+
+    // 4. Σ λᵢ = 1
+    let total: f64 = lambdas.iter().sum();
+    if (total - 1.0).abs() > tol {
+        failures.push(format!("Σλᵢ = {}, expected 1", total));
+    }
+
+    (failures.is_empty(), failures)
+}
+
+/// S(ρ) = -Σ λᵢ ln λᵢ, with the convention 0 ln 0 = 0.
+pub fn entropy_from_spectrum(lambdas: &[f64]) -> f64 {
+    let mut total = 0.0;
+    for &lam in lambdas {
+        assert!(lam >= 0.0, "eigenvalue must be >= 0, got {}", lam);
+        if lam > 0.0 {
+            total += lam * lam.ln();
+        }
+    }
+    -total
+}
+
+// ── Complex helpers (added for spectral verify) ──────────────────────
+
+#[inline]
+fn cabs(a: Complex) -> f64 {
+    (a.0 * a.0 + a.1 * a.1).sqrt()
+}
+
+#[inline]
+fn cconj(a: Complex) -> Complex {
+    (a.0, -a.1)
+}
+
+#[inline]
+fn cmul_scalar(a: Complex, s: f64) -> Complex {
+    (a.0 * s, a.1 * s)
 }

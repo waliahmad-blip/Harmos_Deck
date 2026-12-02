@@ -45,6 +45,7 @@ TAU = 1e-12
 
 
 def _diagonal(d: int):
+    """A diagonal matrix with eigenvalues 1, 2, ..., d."""
     return [[complex(float(i + 1), 0.0) if i == j else complex(0.0, 0.0)
              for j in range(d)] for i in range(d)]
 
@@ -76,7 +77,7 @@ def test_01_golden_vector_accepts() -> None:
     The golden vector is the eigenpair (λ=3, v=e_3) for a diagonal matrix
     with eigenvalues 1, 2, 3, 4. The residual is 0, well below τ = 10^-12.
     """
-    d = 4
+    d = 7
     m = _diagonal(d)
     v = _basis(d, 2)
     lam = complex(3.0, 0.0)
@@ -98,7 +99,7 @@ def test_02_perturbed_cell_rejects() -> None:
     So a 1-ulp perturbation does NOT exceed τ = 10^-12. The test uses a
     larger perturbation: 1e-6, which is well above τ.
     """
-    d = 4
+    d = 7
     m = _diagonal(d)
     v = _basis(d, 2)
     lam = complex(3.0, 0.0)
@@ -131,7 +132,7 @@ def test_04_pure_state_terms_constant() -> None:
 
     Both terms still evaluate — they do not crash on a pure state.
     """
-    d = 4
+    d = 7
     rho = _pure_state(d)
     p5 = term_5_purity(rho, 1.0, 1.0)
     p6 = term_6_entropy([1.0, 0.0, 0.0, 0.0], 1.0, 1.0)

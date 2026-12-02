@@ -1,36 +1,44 @@
 # -*- coding: utf-8 -*-
-"""KUN-PQ Section 2 — power sums via Leverrier–Faddeev, on ρ only.
+"""KUN-PQ Section 2 — power sums, purity, and verified spectral decomposition.
 
-WHY ρ ONLY
-    The advisor found Section 2 was half redundant. Half A of Section 4
-    (characteristic root via Horner) exists only to justify λ. But Half B
-    (‖Mv − λv‖ ≤ τ) already forces λ to behave like an eigenvalue whenever M
-    is Hermitian. Term 3's projector structure plus test 8 (non-Hermitian ρ
-    rejected) keeps everything in the Hermitian world.
+THE DIMENSION IS N
+    The KLEIN bound (0 <= S(rho) <= ln N) proves rho is an N×N density
+    matrix. The entropy ceiling is ln N, so rho is N-dimensional. Not 2×2,
+    not 4×4.
 
-    So Leverrier–Faddeev runs ONCE, on ρ, because the entropy term (term 6)
-    genuinely needs the spectrum {λᵢ}. The separate spectral argument for M
-    is dropped.
+    v1: cap N=7. The Faddeev cost is N^4 = 2,401 mults, within the 2^12
+    budget. v2: verified spectral decomposition, O(N^3), not O(N^4).
 
-WHAT THIS COMPUTES
-    The power sums p_k = Tr(ρ^k) for k = 1..d. These feed Newton's
-    identities (Section 3), which give the elementary symmetric polynomials
-    e_k, which give the characteristic polynomial, which gives the spectrum.
+WHAT THIS MODULE PROVIDES
+    power_sums(rho, d)              — p_k = Tr(rho^k), d must equal len(rho)
+    leverrier_faddeev(rho, d)       — characteristic polynomial, O(d^4)
+    purity_direct(rho)              — Tr(rho^2) = sum |rho_ij|^2, O(N^2)
+    verify_spectral_decomposition() — Option D: verify rho = U Lambda U^dag
+    entropy_from_spectrum(lambdas)  — S(rho) = -sum lambda_i ln lambda_i
 
-WHY d IS FROZEN
-    d is the density matrix dimension, not the lattice size N. The Faddeev
-    cost grows as d⁴. At d = 4, the matrix is 4×4 and the cost is ~192 mult
-    gates. At d coupled to N = 11, it would be 2048×2048 and impossible.
+THE d=2 FAST PATH
+    power_sums_d2 and leverrier_faddeev_d2 are TEST UTILITIES ONLY. They are
+    valid exclusively for explicit 2×2 unit tests. They are NOT reachable
+    from the general circuit.
 
-    d = 4 is the charter decision. N grows; d does not.
+WHY VERIFIED SPECTRAL DECOMPOSITION, NOT LANCZOS
+    Lanczos is a prover-side algorithm. A fixed iteration count does not
+    guarantee all eigenvalues were found; convergence depends on spectral
+    gaps; full reorthogonalization adds cost. You would end up proving that
+    Lanczos converged — harder than proving the answer.
 
-THE COMPLEX ENCODING
-    Every complex quantity is a pair (re, im). There is no sqrt(-1) in the
-    field. Complex multiplication is four real multiplications, two
-    additions, one gate. Conjugation (re, -im) is free.
+    Option D: the prover computes the spectral decomposition off-circuit
+    (LAPACK, ARPACK, Lanczos). The circuit verifies rho U = U Lambda,
+    U^dag U = I, lambda_i >= 0, sum lambda_i = 1. Together these imply
+    rho = U Lambda U^dag, so the supplied lambdas really are the eigenvalues.
+
+    ANY valid decomposition is accepted. Eigenvectors are not unique,
+    especially under degeneracy. The spectrum is what determines purity and
+    entropy, not the basis.
 """
 from __future__ import annotations
 
+import math
 from typing import List, Sequence, Tuple
 
 Complex = complex
@@ -40,7 +48,7 @@ Matrix = List[List[Complex]]
 # ── Matrix helpers ────────────────────────────────────────────────────────
 
 def matmul(A: Matrix, B: Matrix) -> Matrix:
-    """Complex matrix multiply. The cost is d³ complex mults."""
+    """Complex matrix multiply. The cost is d^3 complex mults."""
     d = len(A)
     C: Matrix = [[0j] * d for _ in range(d)]
     for i in range(d):
@@ -60,13 +68,14 @@ def trace(A: Matrix) -> Complex:
 # ── The power sums ────────────────────────────────────────────────────────
 
 def power_sums(rho: Matrix, d: int) -> List[Complex]:
-    """p_k = Tr(ρ^k) for k = 1..d.
+    """p_k = Tr(rho^k) for k = 1..d.
 
-    The first power sum is Tr(ρ), which is 1 for a density matrix. The
-    second is Tr(ρ^1^), which is purity. The rest feed Newton's identities.
+    d MUST equal len(rho). The density matrix is N×N, not 2×2 and not 4×4.
+    The KLEIN bound (0 <= S(rho) <= ln N) proves it: the entropy ceiling is
+    ln N, so rho is N-dimensional.
 
-    The cost is (d-1) matrix multiplications, each d³ complex mults. At
-    d = 4 that is 3 × 64 = 192 complex mults, or 768 real mults.
+    The cost is (d-1) matrix multiplications, each d^3 complex mults. At
+    d = 7 that is 6 × 343 = 2,058 complex mults.
     """
     if len(rho) != d:
         raise ValueError(f"rho must be {d}×{d}, got {len(rho)}×{len(rho[0])}")
@@ -80,11 +89,7 @@ def power_sums(rho: Matrix, d: int) -> List[Complex]:
 
 
 def power_sums_real(rho: Matrix, d: int) -> List[Tuple[float, float]]:
-    """The power sums as (re, im) pairs, for the Rust differential.
-
-    The circuit works in (re, im) pairs. This is the same computation,
-    returned in the shape the prover uses.
-    """
+    """The power sums as (re, im) pairs, for the Rust differential."""
     sums = power_sums(rho, d)
     return [(z.real, z.imag) for z in sums]
 
@@ -94,23 +99,18 @@ def power_sums_real(rho: Matrix, d: int) -> List[Tuple[float, float]]:
 def leverrier_faddeev(rho: Matrix, d: int) -> List[Complex]:
     """The characteristic polynomial coefficients c_1..c_d.
 
+    d MUST equal len(rho). See power_sums for why.
+
     Leverrier–Faddeev:
         M_0 = I
-        c_k = -(1/k) Tr(ρ · M_{k-1})
-        M_k = ρ · M_{k-1} + c_k · I
+        c_k = -(1/k) Tr(rho · M_{k-1})
+        M_k = rho · M_{k-1} + c_k · I
 
-    The characteristic polynomial is λ^d + c_1 λ^{d-1} + ... + c_d.
-
-    This is the O(d⁴) path. The power sums + Newton (Section 3) is the
-    O(d³) path. Both give the same coefficients; the differential test
-    proves it.
+    The characteristic polynomial is lambda^d + c_1 lambda^{d-1} + ... + c_d.
     """
     if len(rho) != d:
         raise ValueError(f"rho must be {d}×{d}")
 
-    # The identity matrix is 1 + 0i on the diagonal, not 1j. 1j is the
-    # imaginary unit; using it makes the identity i·I, and every coefficient
-    # comes out imaginary. The Rust side uses (1.0, 0.0) and is correct.
     I: Matrix = [[complex(1.0, 0.0) if i == j else complex(0.0, 0.0)
                   for j in range(d)] for i in range(d)]
     M = I
@@ -120,38 +120,159 @@ def leverrier_faddeev(rho: Matrix, d: int) -> List[Complex]:
         rho_M = matmul(rho, M)
         c_k = -trace(rho_M) / k
         coeffs.append(c_k)
-        # M_k = ρ · M_{k-1} + c_k · I
         M = [[rho_M[i][j] + (c_k if i == j else 0j) for j in range(d)]
              for i in range(d)]
 
     return coeffs
 
 
+# ── Direct purity (O(N^2), no eigenvalues) ───────────────────────────────
+
+def purity_direct(rho: Matrix) -> float:
+    """Tr(rho^2) = sum_{i,j} |rho_ij|^1^ for Hermitian rho.
+
+    O(N^2), no eigenvalues, no spectral computation. This is the correct way
+    to compute purity. The advisor: "Immediately compute purity directly,
+    rather than obtaining it from a spectral computation."
+
+    For a pure state, Tr(rho^2) = 1. For the maximally mixed state, 1/N.
+    """
+    n = len(rho)
+    total = 0.0
+    for i in range(n):
+        for j in range(n):
+            total += abs(rho[i][j]) ** 2
+    return total
+
+
+# ── Verified spectral decomposition (Option D, v2) ───────────────────────
+
+def verify_spectral_decomposition(
+    rho: Matrix,
+    U: Matrix,
+    lambdas: Sequence[float],
+    tol: float = 1e-9,
+) -> Tuple[bool, List[str]]:
+    """Verify that rho = U Lambda U^dag, where Lambda = diag(lambda_1,...,lambda_n).
+
+    The prover computes the spectral decomposition off-circuit. The circuit
+    verifies:
+
+      1. rho U = U Lambda       (eigenpair equation)
+      2. U^dag U = I            (unitarity)
+      3. lambda_i >= 0          (non-negative)
+      4. sum lambda_i = 1       (trace)
+
+    Together these imply rho = U Lambda U^dag, so the supplied lambdas really
+    are the eigenvalues, and S(rho) = -sum lambda_i ln lambda_i is correct.
+
+    ANY valid decomposition is accepted. Eigenvectors are not unique,
+    especially under degeneracy. The spectrum is what determines purity and
+    entropy, not the basis.
+
+    Returns (ok, failures). A failure names the reason.
+    """
+    n = len(rho)
+    failures: List[str] = []
+
+    if len(U) != n or any(len(row) != n for row in U):
+        return False, [f"U must be {n}×{n}, got {len(U)}×{len(U[0]) if U else 0}"]
+    if len(lambdas) != n:
+        return False, [f"lambdas must have {n} entries, got {len(lambdas)}"]
+
+    # 1. rho U = U Lambda
+    rho_U = matmul(rho, U)
+    U_Lambda = [[U[i][j] * lambdas[j] for j in range(n)] for i in range(n)]
+    for i in range(n):
+        for j in range(n):
+            if abs(rho_U[i][j] - U_Lambda[i][j]) > tol:
+                failures.append(
+                    f"rho U != U Lambda at ({i},{j}): "
+                    f"{rho_U[i][j]} vs {U_Lambda[i][j]}")
+
+    # 2. U^dag U = I
+    U_dag = [[U[j][i].conjugate() for j in range(n)] for i in range(n)]
+    U_dag_U = matmul(U_dag, U)
+    for i in range(n):
+        for j in range(n):
+            expected = 1.0 if i == j else 0.0
+            if abs(U_dag_U[i][j] - expected) > tol:
+                failures.append(
+                    f"U^dag U != I at ({i},{j}): {U_dag_U[i][j]} vs {expected}")
+
+    # 3. lambda_i >= 0
+    for i, lam in enumerate(lambdas):
+        if lam < -tol:
+            failures.append(f"lambda_{i} = {lam} is negative")
+
+    # 4. sum lambda_i = 1
+    total = sum(lambdas)
+    if abs(total - 1.0) > tol:
+        failures.append(f"sum lambda_i = {total}, expected 1")
+
+    return len(failures) == 0, failures
+
+
+def entropy_from_spectrum(lambdas: Sequence[float]) -> float:
+    """S(rho) = -sum lambda_i ln lambda_i, with the convention 0 ln 0 = 0.
+
+    The convention is explicit: a zero eigenvalue contributes 0, not NaN.
+    The advisor warned: "the derivative of x ln x contains ln x + 1, so naive
+    fixed-point error propagation can become unbounded near lambda=0." The
+    convention handles the value; the error bound is Section 5's job.
+    """
+    total = 0.0
+    for lam in lambdas:
+        if lam < 0:
+            raise ValueError(f"eigenvalue must be >= 0, got {lam}")
+        if lam > 0:
+            total += lam * math.log(lam)
+    return -total
+
+
+# ── The d=2 fast path — TEST UTILITY ONLY ───────────────────────────────
+
+def power_sums_d2(rho: Matrix) -> List[Complex]:
+    """TEST UTILITY ONLY — p_1 = Tr(rho), p_2 = Tr(rho^2) for a 2×2 matrix.
+
+    NOT reachable from the general circuit. The density matrix is N×N, not
+    2×2. This function exists only for explicit 2×2 unit tests.
+    """
+    if len(rho) != 2 or len(rho[0]) != 2:
+        raise ValueError(f"rho must be 2×2, got {len(rho)}×{len(rho[0])}")
+
+    p1 = rho[0][0] + rho[1][1]
+    p2 = (rho[0][0] * rho[0][0]
+          + 2 * rho[0][1] * rho[1][0]
+          + rho[1][1] * rho[1][1])
+    return [p1, p2]
+
+
+def leverrier_faddeev_d2(rho: Matrix) -> List[Complex]:
+    """TEST UTILITY ONLY — the characteristic polynomial for a 2×2 matrix.
+
+    NOT reachable from the general circuit. See power_sums_d2.
+    """
+    if len(rho) != 2 or len(rho[0]) != 2:
+        raise ValueError(f"rho must be 2×2, got {len(rho)}×{len(rho[0])}")
+
+    c1 = -(rho[0][0] + rho[1][1])
+    c2 = rho[0][0] * rho[1][1] - rho[0][1] * rho[1][0]
+    return [c1, c2]
+
+
 if __name__ == "__main__":
-    # A pure state: ρ = |0><0|. Spectrum {1, 0, 0, 0}.
-    rho_pure: Matrix = [
-        [1.0 + 0j, 0.0 + 0j, 0.0 + 0j, 0.0 + 0j],
-        [0.0 + 0j, 0.0 + 0j, 0.0 + 0j, 0.0 + 0j],
-        [0.0 + 0j, 0.0 + 0j, 0.0 + 0j, 0.0 + 0j],
-        [0.0 + 0j, 0.0 + 0j, 0.0 + 0j, 0.0 + 0j],
-    ]
-    d = 4
-    p = power_sums(rho_pure, d)
-    print(f"pure state power sums: {[f'{z.real:.4f}' for z in p]}")
-    print(f"  p_1 = Tr(ρ) = {p[0].real:.4f}  (should be 1)")
-    print(f"  p_2 = Tr(ρ^1^) = {p[1].real:.4f}  (should be 1, purity)")
+    n = 7
+    rho = [[complex(1.0 / n if i == j else 0.0, 0.0) for j in range(n)]
+           for i in range(n)]
+    print(f"N={n} purity: {purity_direct(rho):.6f}  (expected {1.0/n:.6f})")
 
-    # A maximally mixed state: ρ = I/4. Spectrum {0.25, 0.25, 0.25, 0.25}.
-    rho_mixed: Matrix = [
-        [0.25 + 0j if i == j else 0.0 + 0j for j in range(d)]
-        for i in range(d)
-    ]
-    p = power_sums(rho_mixed, d)
-    print(f"mixed state power sums: {[f'{z.real:.4f}' for z in p]}")
-    print(f"  p_1 = Tr(ρ) = {p[0].real:.4f}  (should be 1)")
-    print(f"  p_2 = Tr(ρ^1^) = {p[1].real:.4f}  (should be 0.25, purity)")
-
-    # The Leverrier–Faddeev coefficients.
-    c = leverrier_faddeev(rho_mixed, d)
-    print(f"mixed state char poly coeffs: {[f'{z.real:.4f}' for z in c]}")
-    print(f"  c_1 = -Tr(ρ) = {c[0].real:.4f}  (should be -1)")
+    U = [[complex(1.0 if i == j else 0.0, 0.0) for j in range(n)]
+         for i in range(n)]
+    lambdas = [1.0 / n] * n
+    ok, failures = verify_spectral_decomposition(rho, U, lambdas)
+    print(f"N={n} spectral verify: {ok}")
+    if not ok:
+        for f in failures[:3]:
+            print(f"  {f}")
+    print(f"N={n} entropy: {entropy_from_spectrum(lambdas):.6f}  (expected {math.log(n):.6f})")

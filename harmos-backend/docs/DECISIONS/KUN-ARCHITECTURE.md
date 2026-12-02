@@ -354,24 +354,38 @@ through the Hilbert space unless severed.
 for terms that consume N (kinetic stencil, kick localization). Pin d
 permanently.
 
-**The d decision:** **d = 4.** The two-level projector in term 3 suggests
-d = 2, but d = 4 covers the projector with room and costs 16× less than
-d = 8. If the physics is strictly two-level, d = 2 is correct and halves the
-Faddeev cost again. **Recommendation: start at d = 4, reduce to d = 2 if the
-physics is strictly two-level.**
+**The d decision: d = N.** The KLEIN bound (0 ≤ S(ρ) ≤ ln N) proves it:
+the entropy ceiling is ln N, so ρ is an N×N density matrix. Not 2×2, not
+4×4. The earlier d=4 was wrong; the d=2 fast path is a test utility only.
+
+**v1: cap N = 7.** The Faddeev cost is N⁴ = 2,401 mults at N=7, within the
+2^2^ budget. N=8 is 4,096, at the edge. N=11 is 14,641, over budget.
+
+**v2: verified spectral decomposition (Option D).** The prover computes the
+spectral decomposition off-circuit (LAPACK, ARPACK, Lanczos). The circuit
+verifies ρU = UΛ, U†U = I, λᵢ ≥ 0, Σλᵢ = 1. That is O(N³), not O(N⁴), and
+it proves the result, not the search.
+
+**Do NOT put Lanczos in the circuit.** Lanczos is a prover-side algorithm.
+A fixed iteration count does not guarantee all eigenvalues were found;
+convergence depends on spectral gaps; full reorthogonalization adds cost.
+You would end up proving that Lanczos converged — harder than proving the
+answer. That repeats the mistake corrected elsewhere: proving the search
+rather than proving the result.
 
 **The N ladder:**
 
-| Stage | N | d | Rows (approx) | Gate |
+| Stage | N | d | Faddeev mults | Gate |
 |---|---|---|---|---|
-| v1 | **7** | **4** | ~1,000 | the fourteen tests pass |
-| v2 | **8** | **4** | ~1,400 | v1 green |
-| v3 | **9** | **4** | ~1,900 | v2 green |
-| v4+ | **10, 11, …** | **4** | grows | each stage green before the next |
+| v1 | **7** | **7** | 2,401 | the fourteen tests pass |
+| v2 | **8** | **8** | 4,096 | v1 green, spectral verify |
+| v3 | **9** | **9** | 6,561 | v2 green, spectral verify |
+| v4+ | **10, 11, …** | **N** | N⁴ | each stage green before the next |
 
-**d never grows.** N grows fearlessly; d is frozen deliberately. Without the
-severance, N = 11 means a 2048×2048 eigendecomposition in-circuit, and no
-amount of KoalaBear AVX-512 saves it.
+**d = N, always.** The density matrix is N×N. The v2 spectral verification
+is O(N³), not O(N⁴), so the ladder extends further. But the row budget is
+still a budget: N=11 at N⁴ is 14,641 mults, over the 2^12 budget. The
+spectral verification at N³ is 2,662, within budget.
 
 **No upper bound on N in the charter.** The 2^12 row budget is a budget, not
 a doctrine. If a higher N needs more rows, the budget moves.
@@ -401,7 +415,7 @@ a doctrine. If a higher N needs more rows, the budget moves.
 | # | Question | Why it blocks |
 |---|---|---|
 | 1 | What are terms 2, 3, 4, 8? | Section 1 is placeholders until answered |
-| 2 | Is d = 4 correct, or is the physics strictly two-level (d = 2)? | the Faddeev cost is d⁴ |
+| 2 | ~~Is d = 4 correct?~~ **Resolved: d = N.** The KLEIN bound proves it. | — |
 | 3 | What is Ω_ref, the committed reference record size? | the master scale S depends on it |
 | 4 | Does the SOS certificate's degree stay under 8? | the circuit cost is 300–800 gates at degree 8 |
 

@@ -58,17 +58,15 @@ def term_5_purity(rho: Sequence[Sequence[complex]], omega_rho: float,
                   hbar: float) -> float:
     """ℏω_ρ Tr(ρ^1^) — the purity term.
 
-    For a Hermitian density matrix, Tr(ρ^1^) = Σ_{i,j} |ρ_{ij}|^1^. The sum
-    of squares is one complex-mul per entry, which is why the docs say
-    "sum of squares, one complex-mul per entry".
+    Computed directly: Tr(ρ^1^) = Σ_{i,j} |ρ_{ij}|^1^ for Hermitian ρ.
+    O(N²), no eigenvalues, no spectral computation. The advisor:
+    "Immediately compute purity directly, rather than obtaining it from a
+    spectral computation."
 
-    A pure state gives Tr(ρ^1^) = 1. The maximally mixed state gives 1/d.
+    A pure state gives Tr(ρ^1^) = 1. The maximally mixed state gives 1/N.
     """
-    total = 0.0
-    for row in rho:
-        for entry in row:
-            total += abs(entry) ** 2
-    return hbar * omega_rho * total
+    from harmos.lib.kun.section2_leverrier import purity_direct
+    return hbar * omega_rho * purity_direct(rho)
 
 
 # ── Term 6: entropy ───────────────────────────────────────────────────────
