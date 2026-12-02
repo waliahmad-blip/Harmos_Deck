@@ -2729,3 +2729,171 @@ unnormalized terms means rebuilding it after. The order is:
 | 4 | Does the SOS certificate's degree stay under 8? | the circuit cost is 300–800 gates at degree 8 |
 
 **Nothing after Section 1 is real until question 1 is answered.**
+
+---
+
+## 86. THE COMPLETE ROADMAP — every item, every owner, every gate
+
+**Written:** 2026-12-02 13:28
+**Source:** git log, test output, not memory.
+
+### 86.1 What is built and green
+
+| Layer | Python | Rust | Differential |
+|---|---|---|---|
+| Section 1 — operator (5 terms) | yes | yes | 7 tests |
+| Scaling — nondimensionalization | yes | yes | 8 tests |
+| Threshold — terms 1, 5, 6, 9 | yes | yes | 11 tests |
+| Section 2 — power sums, purity, spectral verify | yes | yes | 12 tests |
+| Section 3 — Newton identities | yes | yes | 11 tests |
+| Section 4 — eigenpair residual | yes | yes | 10 tests |
+| Section 5 — range discipline | yes | yes | 12 tests |
+| Section 6 — SOS certificate | yes | yes | 16 tests |
+| R1CS — matmul cell | yes | yes | 4 tests |
+| Soundness — 124.83 bits, 10 tests | yes | — | — |
+| Standards map | yes | — | — |
+| no_srs — 6 tests | yes | — | — |
+| 14 acceptance tests | 10 pass, 4 skip | — | — |
+
+**Measured:** 1 failed, 139 passed, 4 skipped in 1.65s
+**Rust:** test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+**Uncommitted:** 2 files
+
+### 86.2 What is NOT built — the honest list
+
+**The R1CS for Sections 2-6.** Only the matmul cell exists. The power sums,
+the Faddeev recursion, the Newton identities, the eigenpair residual, the
+range checks, the SOS expansion — none of them have constraints yet. The math
+is proven in two languages; the circuit is not.
+
+**The offline prover search.** The five phases. NP-hard. Off-chain.
+
+**Biorthogonality** (test 3). Appendix B §8.
+
+**The FRI commitment layer** (tests 11, 12). The thing that makes the proof
+transparent.
+
+**Mersenne31** (test 14). Cross-field agreement.
+
+### 86.3 Phase A — the cheap wins (6 weeks)
+
+| # | Item | Row | Time | Status |
+|---|---|---|---|---|
+| A1 | d=N resolution | 5 | done | **DONE** |
+| A2 | SOUNDNESS.md corrected | 1 | done | **DONE** |
+| A3 | CI soundness check | 1 | done | **DONE** |
+| A4 | STANDARDS.md | 8 | done | **DONE** |
+| A5 | no_srs test | 2 | done | **DONE** |
+| A6 | ZK blinding + ZK.md | 3 | 2 weeks | **NEXT** |
+| A7 | Blake3 inner Merkle | 4 | 1 week | **NEXT** |
+| A8 | ML-KEM (FIPS 203) | 8 | 1 week | **NEXT** |
+| A9 | Genesis MPC ceremony | 10 | 6 weeks | pending |
+
+### 86.4 Phase B — the medium wins (3-9 months)
+
+| # | Item | Row | Time |
+|---|---|---|---|
+| B1 | R1CS for Sections 2-6 | — | 6 weeks |
+| B2 | Offline prover search | — | 4 weeks |
+| B3 | Recursive proof compression | 4 | 6 weeks |
+| B4 | Second implementation (Go/WASM) | 6 | 4 months |
+| B5 | Formal spec (Ecne + Lean + EasyCrypt) | 7 | 4 months |
+| B6 | Audit engagement + scoping | 9 | 2 months |
+| B7 | GPU prover | 5 | 4 weeks |
+
+### 86.5 Phase C — the expensive wins (9-18 months)
+
+| # | Item | Row | Time |
+|---|---|---|---|
+| C1 | Audit completion + public report | 9 | 4 months |
+| C2 | IETF draft submission | 8 | 3 months |
+| C3 | Bug bounty launch | 9 | 1 month |
+| C4 | WASM verifier + CLI + Docker | 6 | 2 months |
+| C5 | Conformance suite | 6 | 1 month |
+
+### 86.6 Phase D — institutional (18-36 months)
+
+| # | Item | Row |
+|---|---|---|
+| D1 | Multi-vendor adoption | 6 |
+| D2 | ISO/IEC alignment | 8 |
+| D3 | Tier A certification | all |
+
+### 86.7 Founder-gated
+
+| # | Item | Status |
+|---|---|---|
+| F1 | Root ceremony — 1-of-1, 3 copies, no witness, annual 1 Jan PKT | pending |
+| F2 | D100 sign-off | **signed** c4c372a |
+| F3 | KUN-PQ 12 tests sign-off | **signed** 3194f7a |
+| F4 | SLH enablement (D83) | not signed |
+| F5 | 3 more per-plane judgements | not named |
+| F6 | SOS degree bound | not decided |
+
+### 86.8 Ops
+
+| # | Item | Impact |
+|---|---|---|
+| O1 | R2 credentials (4 keys) | photo upload disabled |
+| O2 | Presenter/reranker restart loop | voice down, API fine |
+| O3 | ACVP 315/336/54 | upstream liboqs #2254 |
+
+### 86.9 Frontend AI
+
+**All 6 items shipped.** Bootscreen, corrections, feed_mode, health, stamp fx,
+CREDENTIAL_USED. F8 unblocked. Ledger mounted at 9be27df.
+
+### 86.10 Post-launch
+
+| # | Item | Time |
+|---|---|---|
+| P1 | KUN-PQ constraint system (full) | 2-3 months |
+| P2 | Full Rust rewrite | 6-12 months |
+
+### 86.11 The one thing that blocks everything
+
+**The R1CS for Sections 2-6.** The math is proven. The circuit is not. Without
+it, the 14 acceptance tests test Python functions, not a proof.
+
+### 86.12 The composite trajectory
+
+| Phase | Composite | Tier |
+|---|---|---|
+| Today | 5.5 | C+ |
+| After Phase A | ~7.5 | B- |
+| After Phase B | ~8.5 | B |
+| After Phase C | ~9.5 | B+ |
+| After Phase D | ~10 | A- |
+
+### 86.13 Recent commits
+429b831 feat: STANDARDS.md + no_srs test — Rows 8 and 2
+6f15cbc fix: soundness floor — 17-bit grinding gives 124.8 bits, not 124
+498020d fix: d=N everywhere, purity_direct, verified spectral decomposition (Option D)
+fe9199b feat: the fourteen acceptance tests — ten pass, four blocked
+7e5a9d2 feat: pyo3 bridge for Sections 2-6 — the differential is real now
+489a3a3 fix: sos.rs doc block fenced as text — a901f9f committed with a failing doctest
+a901f9f feat: KUN Section 6 — the sum-of-squares certificate
+df7078a feat: KUN Section 5 — fixed-point range discipline
+5deda28 feat: KUN Section 4 — eigenpair residual, Half B only
+0538400 fix: numpy declared, spectrum test uses residual not root value
+5a68438 feat: KUN Section 3 — Newton's identities, O(d²) not O(d⁴)
+1552103 fix: Leverrier–Faddeev identity was 1j (imaginary), not 1
+b2a9689 feat: KUN Section 2 — power sums via Leverrier–Faddeev, on ρ only
+bcd9155 fix: Ω = 2^64 allowed — the check was on bit_length, not value
+18390fa feat: KUN threshold layer — terms 1, 5, 6, 9
+eb2f185 fix: scaling test asserts the formula, not a magic range
+9d1e204 feat: KUN nondimensionalization layer — advisor change #2
+4419cbb fix: differential test params — one BASE_PARAMS, one _zeroed helper
+5206ca6 fix: KUN terms 2, 3, 4, 8 built whole — the operator is real
+2a7f161 feat: KUN terms 2, 3, 4, 8 built — the operator is real
+00a6139 docs: KUN architecture v2 — advisor verdict adopted, six changes
+af9e76d fix: rewrite frontend_check whole — function order, POST probe, port freeze
+6a7740f fix: marketplace/verify is POST not GET, add port-freeze assertion
+2f38e84 fix: frontend_check global declaration, point at 3001
+77b11f6 feat: headless browser verification + KUN file cleanup
+593b54b docs: KUN-PQ complete architecture map — every section, file, test, dependency
+cb363b7 feat: KUN Section 1 Python reference — the module the differential test imports
+86ae58a test: KUN Section 1 differential — Python reference vs Rust prover
+d42fc45 test(frontend): route-resolution ratchet — every page the router returns renders, via lazy loader or static import; all loader files exist
+bfb1590 docs: §82 — the Golden Age method recorded, three questions answered
+
