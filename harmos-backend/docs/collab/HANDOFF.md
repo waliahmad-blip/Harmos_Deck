@@ -2897,3 +2897,48 @@ cb363b7 feat: KUN Section 1 Python reference — the module the differential tes
 d42fc45 test(frontend): route-resolution ratchet — every page the router returns renders, via lazy loader or static import; all loader files exist
 bfb1590 docs: §82 — the Golden Age method recorded, three questions answered
 
+---
+
+## 87. R1CS for Section 2 — purity
+
+**Written:** 2026-12-02 14:02
+
+### 87.1 What was built
+
+The R1CS for Section 2's purity term. Tr(ρ^1^) = Σ_{i,j} (re_ij² + im_ij²).
+The purity term (term 5) is ℏω_ρ Tr(ρ^1^).
+
+For each entry, re² and im² are separate multiplications; the sum is linear.
+The cost is 2d² multiplications. At d=7 that is 98 constraints.
+
+### 87.2 What it proves
+
+A witness satisfies the purity constraint if and only if the purity value
+equals Σ|ρ_ij|^1^. The circuit does not compute the purity; it verifies it.
+
+### 87.3 The differential
+
+Python and Rust agree on every case:
+
+| Case | Purity | Constraints |
+|---|---|---|
+| Pure state (1, 0, 0, 0) | 1 | 2·4+1 = 9 |
+| Identity (1, 0, 0, 1) | 2 | 9 |
+| Complex (1+i, 1-i) | 4 | 9 |
+| Zero | 0 | 9 |
+| d=3 identity | 3 | 2·9+1 = 19 |
+
+### 87.4 What is next
+
+The R1CS for Section 2's power sums p_3 = Tr(ρ^2^). That is d² matmul cells,
+each with d multiplications. At d=7 that is 49 cells × 7 = 343
+multiplications.
+
+Then the spectral verify: ρU = UΛ, U†U = I. That is 2d² matmul cells, each
+with d multiplications. At d=7 that is 686 multiplications.
+
+### 87.5 The measured state
+
+**KUN tests:** 145 passed, 4 skipped in 1.69s
+**Rust native:** test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+**Last commit:** e743c15 feat: R1CS for Section 2 — purity, Python and Rust agree
