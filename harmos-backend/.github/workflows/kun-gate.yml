@@ -1,0 +1,82 @@
+# KUN R1CS gate — standalone, no liboqs/libclang required.
+#
+# The seal-layer CI (test-acvp etc.) needs liboqs 0.13.0 + 0.16.0 + libclang
+# and is tracked separately. This workflow gates ONLY the KUN circuit work:
+# pure Python + pure Rust, green on any GitHub runner.
+#
+# Gates:
+#   - All KUN R1CS test files (Sections 2-5, biorthogonality, lookup
+#     argument, cross-field, ZK blinding, FRI, count ratchet, properties,
+#     differential backfill)
+#   - Full Rust lib test suite (harmos-kun-rs)
+#   - The differential: Rust CLI binaries built in the SAME job as pytest,
+#     so Python-vs-Rust agreement is proven on every push
+
+name: kun-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  kun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            harmos-kun-rs/target
+          key: kun-cargo-${{ runner.os }}-${{ hashFiles('harmos-kun-rs/Cargo.lock') }}
+          restore-keys: kun-cargo-${{ runner.os }}-
+
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest hypothesis
+
+      - name: Rust native tests
+        working-directory: harmos-kun-rs
+        run: cargo test --lib --quiet
+
+      - name: Build differential CLIs
+        working-directory: harmos-kun-rs
+        run: cargo build --quiet --bins
+
+      - name: KUN Python suite (includes differentials)
+        run: |
+          python -m pytest \
+            tests/test_kun_section2_power_sums_r1cs.py \
+            tests/test_kun_section2_spectral_verify_r1cs.py \
+            tests/test_kun_section3_newton_r1cs.py \
+            tests/test_kun_section4_eigenpair_r1cs.py \
+            tests/test_kun_section5_range_r1cs.py \
+            tests/test_kun_section5_lookup_argument.py \
+            tests/test_kun_r1cs_differential_s2_s4.py \
+            tests/test_kun_r1cs_count_ratchet.py \
+            tests/test_kun_r1cs_properties.py \
+            tests/test_kun_biorthogonality_r1cs.py \
+            tests/test_kun_zk_blinding.py \
+            tests/test_kun_fri.py \
+            tests/test_kun_cross_field.py \
+            -v
+
+      - name: Gate summary
+        if: always()
+        run: echo "KUN gate complete"
