@@ -127,6 +127,7 @@ fn harmos_kun_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(sos_verify_json, m)?)?;
     m.add_function(wrap_pyfunction!(r1cs_matmul_cell_check, m)?)?;
     m.add_function(wrap_pyfunction!(r1cs_purity_check, m)?)?;
+    m.add_function(wrap_pyfunction!(r1cs_power_sums_check, m)?)?;
     Ok(())
 }
 
@@ -304,6 +305,40 @@ fn r1cs_purity_check(
             "purity": w.values[purity_var as usize],
             "constraints": r.num_constraints(),
         }).to_string()),
+        Err(e) => Ok(serde_json::json!({
+            "ok": false,
+            "error": e,
+            "constraints": r.num_constraints(),
+        }).to_string()),
+    }
+}
+
+#[pyfunction]
+fn r1cs_power_sums_check(
+    rho_re_json: &str,
+    rho_im_json: &str,
+    d: usize,
+) -> PyResult<String> {
+    use crate::r1cs::{power_sums_constraints, R1CS, WitnessBuilder};
+
+    let rho_re: Vec<Vec<u32>> = serde_json::from_str(rho_re_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("rho_re: {}", e)))?;
+    let rho_im: Vec<Vec<u32>> = serde_json::from_str(rho_im_json)
+        .map_err(|e| pyo3::exceptions::PyValueError::new_err(format!("rho_im: {}", e)))?;
+
+    let mut w = WitnessBuilder::new();
+    let mut r = R1CS::new();
+    let p_vars = power_sums_constraints(&mut r, &mut w, &rho_re, &rho_im, d);
+
+    match r.check(&w.values) {
+        Ok(()) => {
+            let p_vals: Vec<u32> = p_vars.iter().map(|&v| w.values[v as usize]).collect();
+            Ok(serde_json::json!({
+                "ok": true,
+                "power_sums": p_vals,
+                "constraints": r.num_constraints(),
+            }).to_string())
+        }
         Err(e) => Ok(serde_json::json!({
             "ok": false,
             "error": e,

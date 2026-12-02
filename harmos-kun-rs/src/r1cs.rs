@@ -368,3 +368,180 @@ pub fn purity_constraints(
 
     purity_var
 }
+
+
+// ── Section 2 R1CS — power sums ──────────────────────────────────────────
+
+pub fn complex_matmul_cell(
+    r1cs: &mut R1CS,
+    witness: &mut WitnessBuilder,
+    a_re_vars: &[u32], a_im_vars: &[u32],
+    a_re_vals: &[u32], a_im_vals: &[u32],
+    b_re_vars: &[u32], b_im_vars: &[u32],
+    b_re_vals: &[u32], b_im_vals: &[u32],
+    k: usize,
+    label: &str,
+) -> (u32, u32) {
+    let mut rr = Vec::with_capacity(k);
+    let mut ii = Vec::with_capacity(k);
+    let mut ri = Vec::with_capacity(k);
+    let mut ir = Vec::with_capacity(k);
+
+    for idx in 0..k {
+        let rr_v = witness.alloc(0);
+        r1cs.add_constraint(
+            LinearCombination::constant(a_re_vars[idx]),
+            LinearCombination::constant(b_re_vars[idx]),
+            LinearCombination::constant(rr_v),
+            &format!("{}_rr_{}", label, idx),
+        );
+        witness.values[rr_v as usize] = field::mul(a_re_vals[idx], b_re_vals[idx]);
+        rr.push(rr_v);
+
+        let ii_v = witness.alloc(0);
+        r1cs.add_constraint(
+            LinearCombination::constant(a_im_vars[idx]),
+            LinearCombination::constant(b_im_vars[idx]),
+            LinearCombination::constant(ii_v),
+            &format!("{}_ii_{}", label, idx),
+        );
+        witness.values[ii_v as usize] = field::mul(a_im_vals[idx], b_im_vals[idx]);
+        ii.push(ii_v);
+
+        let ri_v = witness.alloc(0);
+        r1cs.add_constraint(
+            LinearCombination::constant(a_re_vars[idx]),
+            LinearCombination::constant(b_im_vars[idx]),
+            LinearCombination::constant(ri_v),
+            &format!("{}_ri_{}", label, idx),
+        );
+        witness.values[ri_v as usize] = field::mul(a_re_vals[idx], b_im_vals[idx]);
+        ri.push(ri_v);
+
+        let ir_v = witness.alloc(0);
+        r1cs.add_constraint(
+            LinearCombination::constant(a_im_vars[idx]),
+            LinearCombination::constant(b_re_vars[idx]),
+            LinearCombination::constant(ir_v),
+            &format!("{}_ir_{}", label, idx),
+        );
+        witness.values[ir_v as usize] = field::mul(a_im_vals[idx], b_re_vals[idx]);
+        ir.push(ir_v);
+    }
+
+    let c_re = witness.alloc(0);
+    let mut sum_lc = LinearCombination::new();
+    for &v in &rr {
+        sum_lc.add_term(v, 1);
+    }
+    for &v in &ii {
+        sum_lc.add_term(v, (field::P - 1) as u32);
+    }
+    let mut c_lc = LinearCombination::new();
+    c_lc.add_term(c_re, 1);
+    r1cs.add_constraint(sum_lc, LinearCombination::constant(0), c_lc, &format!("{}_c_re", label));
+    let mut c_re_val = 0u32;
+    for idx in 0..k {
+        c_re_val = field::add(c_re_val, field::sub(field::mul(a_re_vals[idx], b_re_vals[idx]), field::mul(a_im_vals[idx], b_im_vals[idx])));
+    }
+    witness.values[c_re as usize] = c_re_val;
+
+    let c_im = witness.alloc(0);
+    let mut sum_lc = LinearCombination::new();
+    for &v in &ri {
+        sum_lc.add_term(v, 1);
+    }
+    for &v in &ir {
+        sum_lc.add_term(v, 1);
+    }
+    let mut c_lc = LinearCombination::new();
+    c_lc.add_term(c_im, 1);
+    r1cs.add_constraint(sum_lc, LinearCombination::constant(0), c_lc, &format!("{}_c_im", label));
+    let mut c_im_val = 0u32;
+    for idx in 0..k {
+        c_im_val = field::add(c_im_val, field::add(field::mul(a_re_vals[idx], b_im_vals[idx]), field::mul(a_im_vals[idx], b_re_vals[idx])));
+    }
+    witness.values[c_im as usize] = c_im_val;
+
+    (c_re, c_im)
+}
+
+pub fn power_sums_constraints(
+    r1cs: &mut R1CS,
+    witness: &mut WitnessBuilder,
+    rho_re: &[Vec<u32>],
+    rho_im: &[Vec<u32>],
+    d: usize,
+) -> Vec<u32> {
+    let mut re_vars = vec![vec![0u32; d]; d];
+    let mut im_vars = vec![vec![0u32; d]; d];
+    for i in 0..d {
+        for j in 0..d {
+            re_vars[i][j] = witness.alloc(rho_re[i][j]);
+            im_vars[i][j] = witness.alloc(rho_im[i][j]);
+        }
+    }
+
+    let mut p1 = 0u32;
+    for i in 0..d {
+        p1 = field::add(p1, rho_re[i][i]);
+    }
+    let mut p_vars = vec![witness.alloc(p1)];
+
+    let mut cur_re = re_vars.clone();
+    let mut cur_im = im_vars.clone();
+    let mut cur_re_val: Vec<Vec<u32>> = rho_re.to_vec();
+    let mut cur_im_val: Vec<Vec<u32>> = rho_im.to_vec();
+
+    for k in 2..=d {
+        let mut next_re = vec![vec![0u32; d]; d];
+        let mut next_im = vec![vec![0u32; d]; d];
+        let mut next_re_val = vec![vec![0u32; d]; d];
+        let mut next_im_val = vec![vec![0u32; d]; d];
+
+        for i in 0..d {
+            for j in 0..d {
+                let a_re: Vec<u32> = (0..d).map(|l| cur_re[i][l]).collect();
+                let a_im: Vec<u32> = (0..d).map(|l| cur_im[i][l]).collect();
+                let a_re_val: Vec<u32> = (0..d).map(|l| cur_re_val[i][l]).collect();
+                let a_im_val: Vec<u32> = (0..d).map(|l| cur_im_val[i][l]).collect();
+                let b_re: Vec<u32> = (0..d).map(|l| re_vars[l][j]).collect();
+                let b_im: Vec<u32> = (0..d).map(|l| im_vars[l][j]).collect();
+                let b_re_val: Vec<u32> = (0..d).map(|l| rho_re[l][j]).collect();
+                let b_im_val: Vec<u32> = (0..d).map(|l| rho_im[l][j]).collect();
+
+                let (c_re, c_im) = complex_matmul_cell(
+                    r1cs, witness,
+                    &a_re, &a_im, &a_re_val, &a_im_val,
+                    &b_re, &b_im, &b_re_val, &b_im_val,
+                    d, &format!("pow_{}_{}_{}", k, i, j),
+                );
+                next_re[i][j] = c_re;
+                next_im[i][j] = c_im;
+                next_re_val[i][j] = witness.values[c_re as usize];
+                next_im_val[i][j] = witness.values[c_im as usize];
+            }
+        }
+
+        let mut pk_val = 0u32;
+        for i in 0..d {
+            pk_val = field::add(pk_val, next_re_val[i][i]);
+        }
+        p_vars.push(witness.alloc(pk_val));
+
+        let mut sum_lc = LinearCombination::new();
+        for i in 0..d {
+            sum_lc.add_term(next_re[i][i], 1);
+        }
+        let mut c_lc = LinearCombination::new();
+        c_lc.add_term(p_vars[p_vars.len() - 1], 1);
+        r1cs.add_constraint(sum_lc, LinearCombination::constant(0), c_lc, &format!("pow_{}_trace", k));
+
+        cur_re = next_re;
+        cur_im = next_im;
+        cur_re_val = next_re_val;
+        cur_im_val = next_im_val;
+    }
+
+    p_vars
+}

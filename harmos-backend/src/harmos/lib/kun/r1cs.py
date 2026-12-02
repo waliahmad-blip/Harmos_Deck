@@ -247,3 +247,138 @@ def purity_constraints(r1cs, witness, rho_re, rho_im, d):
     r1cs.add_constraint(sum_lc, one_lc, c_lc, "purity_sum")
 
     return purity_var
+
+
+# ── Section 2 R1CS — power sums ──────────────────────────────────────────
+
+def complex_matmul_cell(r1cs, witness, a_re_vars, a_im_vars, a_re_vals, a_im_vals,
+                        b_re_vars, b_im_vars, b_re_vals, b_im_vals, k, label):
+    """Add constraints for C = A·B where A, B are complex.
+
+    Returns (c_re_var, c_im_var). Sets the witness values.
+    """
+    rr = [witness.alloc(0) for _ in range(k)]
+    ii = [witness.alloc(0) for _ in range(k)]
+    ri = [witness.alloc(0) for _ in range(k)]
+    ir = [witness.alloc(0) for _ in range(k)]
+
+    for idx in range(k):
+        r1cs.add_constraint(
+            LinearCombination.constant(a_re_vars[idx]),
+            LinearCombination.constant(b_re_vars[idx]),
+            LinearCombination.constant(rr[idx]),
+            f"{label}_rr_{idx}",
+        )
+        witness.values[rr[idx]] = kb_reduce(a_re_vals[idx] * b_re_vals[idx])
+
+        r1cs.add_constraint(
+            LinearCombination.constant(a_im_vars[idx]),
+            LinearCombination.constant(b_im_vars[idx]),
+            LinearCombination.constant(ii[idx]),
+            f"{label}_ii_{idx}",
+        )
+        witness.values[ii[idx]] = kb_reduce(a_im_vals[idx] * b_im_vals[idx])
+
+        r1cs.add_constraint(
+            LinearCombination.constant(a_re_vars[idx]),
+            LinearCombination.constant(b_im_vars[idx]),
+            LinearCombination.constant(ri[idx]),
+            f"{label}_ri_{idx}",
+        )
+        witness.values[ri[idx]] = kb_reduce(a_re_vals[idx] * b_im_vals[idx])
+
+        r1cs.add_constraint(
+            LinearCombination.constant(a_im_vars[idx]),
+            LinearCombination.constant(b_re_vars[idx]),
+            LinearCombination.constant(ir[idx]),
+            f"{label}_ir_{idx}",
+        )
+        witness.values[ir[idx]] = kb_reduce(a_im_vals[idx] * b_re_vals[idx])
+
+    c_re = witness.alloc(0)
+    sum_lc = LinearCombination()
+    for v in rr:
+        sum_lc.add_term(v, 1)
+    for v in ii:
+        sum_lc.add_term(v, -1)
+    c_lc = LinearCombination()
+    c_lc.add_term(c_re, 1)
+    r1cs.add_constraint(sum_lc, LinearCombination.constant(0), c_lc, f"{label}_c_re")
+    c_re_val = sum(a_re_vals[idx] * b_re_vals[idx] - a_im_vals[idx] * b_im_vals[idx] for idx in range(k))
+    witness.values[c_re] = kb_reduce(c_re_val)
+
+    c_im = witness.alloc(0)
+    sum_lc = LinearCombination()
+    for v in ri:
+        sum_lc.add_term(v, 1)
+    for v in ir:
+        sum_lc.add_term(v, 1)
+    c_lc = LinearCombination()
+    c_lc.add_term(c_im, 1)
+    r1cs.add_constraint(sum_lc, LinearCombination.constant(0), c_lc, f"{label}_c_im")
+    c_im_val = sum(a_re_vals[idx] * b_im_vals[idx] + a_im_vals[idx] * b_re_vals[idx] for idx in range(k))
+    witness.values[c_im] = kb_reduce(c_im_val)
+
+    return c_re, c_im
+
+
+def power_sums_constraints(r1cs, witness, rho_re, rho_im, d):
+    """Add constraints for p_k = Tr(ρ^k) for k = 1..d.
+
+    Returns a list of d power sum variable indices.
+    """
+    re_vars = [[witness.alloc(rho_re[i][j]) for j in range(d)] for i in range(d)]
+    im_vars = [[witness.alloc(rho_im[i][j]) for j in range(d)] for i in range(d)]
+
+    p1 = sum(rho_re[i][i] for i in range(d))
+    p_vars = [witness.alloc(kb_reduce(p1))]
+
+    cur_re = re_vars
+    cur_im = im_vars
+    cur_re_val = [[rho_re[i][j] for j in range(d)] for i in range(d)]
+    cur_im_val = [[rho_im[i][j] for j in range(d)] for i in range(d)]
+
+    for k in range(2, d + 1):
+        next_re = [[0]*d for _ in range(d)]
+        next_im = [[0]*d for _ in range(d)]
+        next_re_val = [[0]*d for _ in range(d)]
+        next_im_val = [[0]*d for _ in range(d)]
+
+        for i in range(d):
+            for j in range(d):
+                a_re = [cur_re[i][l] for l in range(d)]
+                a_im = [cur_im[i][l] for l in range(d)]
+                a_re_val = [cur_re_val[i][l] for l in range(d)]
+                a_im_val = [cur_im_val[i][l] for l in range(d)]
+                b_re = [re_vars[l][j] for l in range(d)]
+                b_im = [im_vars[l][j] for l in range(d)]
+                b_re_val = [rho_re[l][j] for l in range(d)]
+                b_im_val = [rho_im[l][j] for l in range(d)]
+
+                c_re, c_im = complex_matmul_cell(
+                    r1cs, witness,
+                    a_re, a_im, a_re_val, a_im_val,
+                    b_re, b_im, b_re_val, b_im_val,
+                    d, f"pow_{k}_{i}_{j}",
+                )
+                next_re[i][j] = c_re
+                next_im[i][j] = c_im
+                next_re_val[i][j] = witness.values[c_re]
+                next_im_val[i][j] = witness.values[c_im]
+
+        pk_val = sum(next_re_val[i][i] for i in range(d))
+        p_vars.append(witness.alloc(kb_reduce(pk_val)))
+
+        sum_lc = LinearCombination()
+        for i in range(d):
+            sum_lc.add_term(next_re[i][i], 1)
+        c_lc = LinearCombination()
+        c_lc.add_term(p_vars[-1], 1)
+        r1cs.add_constraint(sum_lc, LinearCombination.constant(0), c_lc, f"pow_{k}_trace")
+
+        cur_re = next_re
+        cur_im = next_im
+        cur_re_val = next_re_val
+        cur_im_val = next_im_val
+
+    return p_vars
