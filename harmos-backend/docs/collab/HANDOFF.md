@@ -3942,3 +3942,4 @@ must appear in K1's scope, measured against Poseidon2 in the design phase.
 
 **§62 remainder:** cross-cutting 43–50 · coverage debt 54–58 · audit 59–65 · cleanup 66–73 · process 83/84 · awaiting 85–93 · blocked 94–96 · opened 100–102
 
+**§91.3 RESOLVED (2026-12-03):** neither `bge-m3` nor `noorix-embed` appears in `src/harmos/`; the naming doctrine (§92.1) removed both.
