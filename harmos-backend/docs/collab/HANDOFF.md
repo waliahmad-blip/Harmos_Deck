@@ -3870,3 +3870,75 @@ b715285 test(seal): ratchet rewritten — registry resolution, AST write detecti
 behaviour. **PL8** is a one-line default change. **P1** unblocks CI and is the
 founder's call. KUN's K1 is the next large build.
 
+## 100. STAGE AUDIT — WHAT THE 20-ITEM LIST OMITTED (2026-12-03)
+
+The 20-item list is a curated subset. §62 carries 78 items across named
+stages. This section records what the subset dropped.
+
+### 100.1 The missed stage: S9
+
+§62 names S9 as a stage with four items. The 20-item list carries none.
+
+| # | Item | Status |
+|---|---|---|
+| 37 | remaining services | PARTIAL |
+| 39 | TTL alerts | PENDING — no alerting on revocation/bundle expiry |
+| 40 | lint_rawsql | PENDING — `dev/seal/lint_rawsql.sh` exists, wired to nothing |
+| 41 | sealed_tables | DONE via PL7 (§95) |
+
+### 100.2 Other §62 items absent from the 20-item list
+
+| Group | Items | Status |
+|---|---|---|
+| S6 | proof + stamp | PENDING in §62; §96.4 documents both as consumer-sealed (proof 109 LOC no models, stamp dataclass). Documentation inconsistency: the stage says PENDING, the evidence says nothing to seal. |
+| Cross-cutting | 43–50 | PENDING except 44/45 PARTIAL (`check_seal_ast`, per-plane verifier) |
+| Coverage debt | 54–58 | PENDING — bazar_notify, verdict_service, bazar_integrations, agora re-read, bazar_court/bazar_auth |
+| Audit | 59–65 | PENDING except 64 DONE (secrets rotation 2026-11-27) |
+| Cleanup | 66–73 | 66–69 IN PROGRESS, 70–73 PENDING decisions |
+| Process | 83/84 | PENDING |
+| Awaiting verdict | 85–93 | AWAITING |
+| Blocked | 94–96 | ACVP upstream liboqs #2254 |
+| Opened | 100–102 | PENDING |
+
+### 100.3 Phase B item B6 — audit scoping
+
+§86.4 lists B6 "Audit engagement + scoping" (2 months) as a Phase B item,
+distinct from C1 "Audit completion + public report" (Phase C). The 20-item
+list folds audit into K5 (C1–C3). Scoping is a prerequisite, not the same
+task: it defines the audit boundary before the engagement starts.
+
+### 100.4 A7 — Blake3 inner Merkle
+
+§86.3 lists A7 as NEXT. §90.4 records the founder ruling: Blake3 for the
+inner circuit, work deferred to K1/post-launch. §91 finding 2 confirms it is
+tracked in KUN-STANDARDS.md §Gap 2. Not missed — deferred by ruling — but it
+must appear in K1's scope, measured against Poseidon2 in the design phase.
+
+### 100.5 Stale rows in the 20-item list
+
+| Item | Claim | Live |
+|---|---|---|
+| PL8 | `oracle.py:1208` defaults to dead `:8091` | `src/harmos/services/oracle.py` does not exist; `HARMOS_RERANKER_URL` and `8091` are absent from `src/`. The file moved or split. PL8 needs re-scoping against the current tree. |
+| P1 | ~48 unpushed commits | **193** unpushed (`23a2835..f17d3e7`) |
+| §91.3 | `agent.py` uses `bge-m3` vs `config.py` `noorix-embed` | neither string appears in `src/harmos/`. Resolved or moved. |
+| PL6 | SDK built/tested | `sdk/python` dist **not built**; `sdk/js` dist built. Both at 0.1.0. |
+
+### 100.6 Verified live
+
+- sealed models: 50
+- routes: 765 `/v1`, 0 `/v2`, 769 total
+- ACVP: 12/12 passed
+- ratchets: 43 passed
+- presenter: active; reranker: inactive (disabled per §93.1 — correct, not a fault)
+- zero TODO/FIXME/stub in `src/`
+
+### 100.7 Corrected queue
+
+**Platform:** PL4 (R2 keys) · PL5 (ACVP upstream) · PL6 (SDK publish; python dist unbuilt) · PL8 (re-scope — target file gone) · PL9 (RSS scheduler) · **S9-39** (TTL alerts) · **S9-40** (wire lint_rawsql)
+
+**KUN:** K1 (Nova folding; **A7 Blake3 in scope**) · K2 · K3 · K4 · K5 (C1–C3) · K6 · K7 · **B6** (audit scoping)
+
+**Founder-held:** P1 (**193** commits) · P2 · P3 · F1 · F4 · F5 · A9
+
+**§62 remainder:** cross-cutting 43–50 · coverage debt 54–58 · audit 59–65 · cleanup 66–73 · process 83/84 · awaiting 85–93 · blocked 94–96 · opened 100–102
+
