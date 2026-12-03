@@ -37,9 +37,9 @@
     "docs/collab/HANDOFF.md": {
       "counts": {
         "bn254": 2,
-        "kzg": 2
+        "kzg": 3
       },
-      "reason": "Records the KZG/BN254->FRI supersession in the KUN design and the Rust seal decision: the retired scheme is named to document the replacement.",
+      "reason": "HISTORY - the handoff's KUN sections (61b, 85) name kzg/bn254 to record what the FRI-based commitment layer replaced; historical record of the retirement decision, not live usage.",
       "wave": "HISTORY"
     },
     "scripts/check_import_boundary.py": {
@@ -104,6 +104,14 @@
       },
       "reason": "zkml_status is a live column and the honesty text states that no prover exists. Both remain until Stage 8 drops the column.",
       "wave": "LIVE_FIELD"
+    },
+    "tests/test_kun_no_srs.py": {
+      "counts": {
+        "groth16": 3,
+        "kzg": 7
+      },
+      "reason": "HISTORY - the no-SRS test asserts the ABSENCE of groth16/kzg/trusted-setup artifacts from the proof structure; it must name the retired identifiers to forbid them, the same self-referential shape as the ratchet file itself.",
+      "wave": "HISTORY"
     },
     "tests/test_stage5_tombstone_ratchet.py": {
       "counts": {
