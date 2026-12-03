@@ -26,7 +26,7 @@ impl Statement {
         for v in [self.t, self.f, self.r] {
             o.extend_from_slice(&(v as u32).to_be_bytes());
         }
-        o.extend_from_slice(&self.rho.to_be_bytes());
+        o.extend_from_slice(&(self.rho as u128).to_be_bytes());
         for a in &self.alphas {
             o.extend_from_slice(&(*a as u32).to_le_bytes());
         }
