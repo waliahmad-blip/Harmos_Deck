@@ -3416,3 +3416,50 @@ frontend, SDKs, or OpenAPI-promoted docstrings.
   was already dead — ask the Founder before disposing identifiers.
 - Smoke scripts must not contain placeholder hacks; they die mid-run and mask results.
 - `cargo fix` on `#[cfg(test)]` modules strips test-only imports (from B3 hygiene).
+
+## 93. PL2 — PRESENTER/RERANKER RESTART LOOPS CLOSED (2026-12-03)
+
+**Both crash-loops dead. The last dead-Ollama dependency chain severed.**
+
+### 93.1 Reranker (loop counter was 1,972)
+
+- Root cause: `ExecStartPre` sha256 check failed — model file/checksum
+  absent from ~/.local/share/harmos/models/.
+- Resolution: **service disabled** (founder option A) — cosine-via-embed
+  replaced it functionally (§92). Unit file kept as a record.
+- Consumers rewired: oracle.py upstreams tuple → embed-only; the
+  HARMOS_RERANKER_URL site retires with the next oracle pass.
+
+### 93.2 Presenter (died in ~2s on HTTP 502)
+
+- Root cause chain: presenter → model-router :11437 → dead Ollama →
+  `GenerateError: cannot read 'noorix-judge:latest' context`.
+- Resolution (founder option C): repointed to llama-swap :8088 directly.
+  - `presenter.env` (the real value source — EnvironmentFile outranks
+    drop-ins): GATEWAY_BASE_URL=:8088, CHAT_MODEL=glimmer,
+    INTENT_MODEL=bolt, EMBED_MODEL=embed. Backup: presenter.env.bak_pl2.
+  - `discover_context_tokens` rewritten: Ollama /api/show → llama-swap
+    /v1/models, with a **load-then-read fallback** — llama-swap attaches
+    context metadata only to LOADED models (measured), so an unloaded
+    model gets a 1-token chat to force the load, then re-read. Doctrine
+    kept: never guess a context (the 8,192-overflow lesson).
+- guards.py: glimmer added to the model allowlist.
+
+### 93.3 Verified live
+
+- presenter: active (running), 0 GenerateErrors since restart,
+  /health → 200 {"status":"ok"} on :8300
+- glimmer: loaded, context_length 8192 (read from the live payload)
+- reranker: inactive/disabled, journal silent
+- Commits: harmos-presenter e8b7dc5 + 9985b65; backend bc48e8b lineage
+
+### 93.4 Notes
+
+- noorix-judge is not on the llama-swap roster; glimmer (30B) is the
+  judge-class stand-in (founder-approved). memphis (27B) serves the
+  agent mesh — heavy presenter chat contends with agent runs.
+- Presenter is env-pure by design (Settings has no defaults) — all
+  values live in ~/.config/harmos/presenter.env.
+- Traps banked: systemd EnvironmentFile outranks drop-in Environment=
+  (drop-in was inert decoration); a project whose root IS the package
+  cannot be smoke-imported standalone — the service restart is the judge.
