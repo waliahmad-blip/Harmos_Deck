@@ -4039,3 +4039,47 @@ startup line, not a fixed sleep.
 - gateway: active, `/healthz` 200, reranker reports cosine-via-embed
 - zero TODO/FIXME/stub in `src/`
 
+## 102. PL10 CLOSED — EMBEDDER PROBE WAS POINTED AT THE DEAD PORT (2026-12-03)
+
+### 102.1 The defect
+
+`api/v1/oracle.py` probed the embedder at a hardcoded default:
+
+    embedder_url = os.environ.get("HARMOS_EMBEDDER_URL", "http://127.0.0.1:11434")
+
+`:11434` is the retired Ollama port. llama-swap listens on `:8088`, and
+`settings.ORACLE_EMBED_BASE` already said so. The embedder was healthy the
+whole time; the probe was looking at the wrong door and reporting DEGRADED.
+
+**Fixed:** the default is now `settings.ORACLE_EMBED_BASE`. `HARMOS_EMBEDDER_URL`
+still wins when set — the default is not a lock.
+
+### 102.2 Same bug class as PL8
+
+PL8 retired the reranker default (`:8091` → empty). PL10 retired the embedder
+default (`:11434` → settings). Both were hardcoded ports that outlived the
+service behind them. **Rule:** a probe default must come from settings, never
+from a literal.
+
+### 102.3 Contract tests — extended, not duplicated
+
+`tests/test_oracle_reranker_retired.py` now owns both upstream probe defaults
+(§97 doctrine: one owner). Two tests added:
+`test_embedder_probe_defaults_to_settings` (fails if `11434` appears in the
+probe result) and `test_embedder_probe_honours_env_override` (the env var
+still wins).
+
+### 102.4 Restart discipline
+
+The gateway takes ~8s to reach "Application startup complete". §101.1 recorded
+a curl at +3s returning connection-refused. This block polls `/healthz` up to
+40s instead of sleeping a fixed interval. **Rule:** wait for readiness, never
+for a duration.
+
+### 102.5 Verified live
+
+- `/healthz` 200, `/v1/oracle/subsystems` 200, `/v1/oracle/news/health` 200
+- embedder probe no longer references `:11434`
+- reranker still reports `OPERATIONAL (cosine-via-embed)`
+- ratchets green
+
