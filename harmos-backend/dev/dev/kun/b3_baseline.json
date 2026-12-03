@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-03T11:07:18Z",
+  "generated_at": "2026-12-03T11:12:11Z",
   "module": "harmos.lib.kun.fri",
   "mode": "PROFILED",
   "rust_binaries": [],
@@ -20,7 +20,7 @@
     "    field path2: list[bytes]",
     "def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False, match_args=True, kw_only=False, slots=False, weakref_slot=False)",
     "def domain(size: 'int') -> 'list[int]'",
-    "def field(*, default=<dataclasses._MISSING_TYPE object at 0x715a339199d0>, default_factory=<dataclasses._MISSING_TYPE object at 0x715a339199d0>, init=True, repr=True, hash=None, compare=True, metadata=None, kw_only=<dataclasses._MISSING_TYPE object at 0x715a339199d0>)",
+    "def field(*, default=<dataclasses._MISSING_TYPE object at 0x769ab2b15a60>, default_factory=<dataclasses._MISSING_TYPE object at 0x769ab2b15a60>, init=True, repr=True, hash=None, compare=True, metadata=None, kw_only=<dataclasses._MISSING_TYPE object at 0x769ab2b15a60>)",
     "def fp_add(a: 'int', b: 'int') -> 'int'",
     "def fp_from_bytes(b: 'bytes') -> 'int'",
     "def fp_inv(a: 'int') -> 'int'",
@@ -42,7 +42,7 @@
       "candidate": "prove",
       "how": "synthesized",
       "ok": true,
-      "ms": 0.3
+      "ms": 0.309
     }
   ],
   "proof": {
@@ -86,5 +86,11 @@
   "verify_attempt": {
     "entry": null,
     "ok": false
+  },
+  "pin": {
+    "ran_at": "2026-12-03T11:12:11Z",
+    "pool": [],
+    "configs_found": [],
+    "log": []
   }
 }
