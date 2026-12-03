@@ -378,3 +378,5 @@ pub mod batched;
 pub mod batched_r1cs;
 
 pub mod recursion;
+
+pub mod accumulate;
