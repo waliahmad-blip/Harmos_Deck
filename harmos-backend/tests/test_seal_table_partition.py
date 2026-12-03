@@ -63,9 +63,6 @@ def test_no_undocumented_test_artifact_tables() -> None:
     Base.metadata is an artifact, and an undocumented one would silently
     shrink the partition. This control fails when a third appears.
     """
-    import harmos.models  # noqa: F401 — populate the registry
-    from harmos.lib.seal import SEALED_REGISTRY
-
     seen = {t for t in Base.metadata.tables if t.endswith("_dummy")}
     seen |= {m.__tablename__ for m in SEALED_REGISTRY if m.__tablename__.endswith("_dummy")}
     undocumented = sorted(seen - _TEST_ARTIFACT_TABLES)
@@ -82,10 +79,6 @@ def test_all_model_modules_are_walked() -> None:
     invisible to test_every_table_is_sealed_or_excluded. This control fails
     when the walked set and the on-disk set diverge.
     """
-    import pathlib
-
-    import harmos.models
-
     models_dir = pathlib.Path(harmos.models.__file__).parent
     on_disk = {p.stem for p in models_dir.glob("*.py") if p.stem != "__init__"}
     walked = {
