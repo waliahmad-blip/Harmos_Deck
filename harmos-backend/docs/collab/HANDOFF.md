@@ -3530,10 +3530,17 @@ the reason inline. Seal when conduit membership registration lands.
 
 ### 96.3 Ratchet
 
-`test_excluded_tables_have_no_writer.py` fails if any excluded table gains a
-model import plus a write call in a service. Proven red by injecting a writer
-into `conduit_service.py`, green after revert. The exclusion cannot go stale
-silently.
+`test_excluded_tables_have_no_writer.py` resolves each excluded table's class
+via `Base.registry.mappers` and fails if any non-model module imports that
+class AND calls `.add`/`.add_all`/`.merge`/`.delete`. Proven red by a probe
+file (`services/_ratchet_probe.py`) importing `ConduitMembershipModel` and
+calling `db.add`; green after removal. `test_ratchet_resolves_every_excluded_table`
+fails if any excluded table has no mapped class, so a skip cannot hide a table.
+
+**Correction:** the first version of this ratchet zipped regex hits per file,
+resolved almost no classes, and skipped all 41 cases — it asserted nothing.
+The "red" proof was 41 collection errors from a module-level import, not an
+assertion failure. Both are fixed here.
 
 ### 96.4 The six unsealed planes — not gaps
 
