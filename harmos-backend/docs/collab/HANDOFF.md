@@ -3158,3 +3158,27 @@ assembled matrix. 39 tests across the four milestones.
 - Locate SOUNDNESS.md / STANDARDS.md (claimed DONE in §86.1, not in
   docs/ — verify path before rebuilding)
 - Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
+
+### 89.12 B2-M5 — ZK blinding integrated into the prover path
+
+blinded_prover.py: the rec-6 layer meets the Section 6 circuit.
+
+- Public statement (tau, r_tilde, delta) vs private witness (s_k, g_j,
+  h_j, t_sq, t_pr) — the split follows the circuit's own semantics
+- Linear constraints verified SHARE-WISE, exactly, zero leakage
+  (splitting is closed under linearity; the balance equation — the
+  load-bearing soundness constraint — is verified this way)
+- Mult gates opened Fiat-Shamir-style; the SELECTION is challenge-bound
+  so the prover cannot cherry-pick gates that pass (anti-cherry-picking
+  test: dropped and phantom gate sets both rejected)
+- Modes: "full" (exact soundness) and "sampled" (privacy for unopened
+  gates, probabilistic soundness) — trade-off documented, not hidden
+- published_view(): share1 + commitment + opened indices — info-
+  theoretic privacy for an observer; share2 stays with the prover
+  (two-operator model, §26)
+- Invalid witnesses refused BEFORE blinding; FIELD_BOUND guard
+- Trap banked: four_square's lexicographic search is O(isqrt(delta)) —
+  never call it on astronomically large deltas in tests; build the
+  witness directly via witness_assignment
+- 18 tests: happy paths, seven tamper detections, privacy, descent
+  integration, refusal edges
