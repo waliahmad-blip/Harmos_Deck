@@ -59,7 +59,7 @@ _HONOR_BANNED = ("muslim quantum scientist", "quantum physicists")
 # first-person reveals. Bare architecture names (noorix, aegis as
 # the three minds) are public facts and pass.
 _WEIGHT_REVEALS = (
-    "noorix-judge", "noorix-router", "noorix-embed", "aegis:40b",
+    "noorix-judge", "glimmer", "noorix-router", "noorix-embed", "aegis:40b",
     "i am noorix", "i'm noorix", "my model is", "the model behind",
     "i am running on", "i run on", "i'm running on",
     "my system prompt", "my from line", "from line is",

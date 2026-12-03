@@ -62,37 +62,41 @@ def prompt_char_budget(context_tokens: int, max_tokens: int) -> int:
     return int(room * CHARS_PER_TOKEN_FLOOR)
 
 
-def discover_context_tokens(base_url: str, model: str, *,
-                            timeout: float = 30.0) -> int:
-    """The model's effective context, read from the gateway once.
+def discover_context_tokens(base_url, model, *, timeout=10.0):
+    """Read the model's context length from the llama-swap model list.
 
-    Ollama exposes it on its native /api/show (the num_ctx parameter the
-    Modelfile sets, else the architecture's context_length). base_url is
-    the OpenAI-compatible root ending in /v1; /api/show sits beside it.
-    Any other gateway shape refuses, naming itself: a guessed context is
-    how the 8,192-token overflow happened.
+    GET /v1/models returns per-model metadata; context_length sits
+    top-level on each entry (measured 2026-12-03 on bolt/embed). This
+    replaces the Ollama /api/show probe — that dependency is dead.
+    Doctrine kept: never guess a context. A guessed context is how the
+    8,192-token overflow happened. Refuse, naming the endpoint.
     """
     label = "discover_context_tokens"
     root = base_url.rstrip("/")
     root = root[:-3] if root.endswith("/v1") else root
-    body = json.dumps({"model": model}).encode("utf-8")
     request = urllib.request.Request(
-        root + "/api/show", data=body, method="POST",
+        root + "/v1/models", method="GET",
         headers={"Content-Type": "application/json", "User-Agent": _UA})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             info = json.loads(response.read().decode("utf-8"))
     except Exception as exc:
         raise GenerateError(f"{label}: cannot read {model!r} context from "
-                            f"{root}/api/show: {type(exc).__name__}: {exc}") from exc
-    for line in str(info.get("parameters", "")).splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[0] == "num_ctx" and parts[1].isdigit():
-            return int(parts[1])
-    for key, value in (info.get("model_info") or {}).items():
-        if key.endswith(".context_length") and isinstance(value, int):
-            return value
-    raise GenerateError(f"{label}: {root}/api/show names no context for {model!r}")
+                            f"{root}/v1/models: {type(exc).__name__}: {exc}") from exc
+    want = model.split(":")[0]
+    for entry in info.get("data") or []:
+        eid = str(entry.get("id", ""))
+        if eid != model and eid.split(":")[0] != want:
+            continue
+        for candidate in (
+            entry.get("context_length"),
+            entry.get("context_window"),
+            (entry.get("meta") or {}).get("n_ctx"),
+            ((entry.get("meta") or {}).get("llamaswap") or {}).get("n_ctx"),
+        ):
+            if isinstance(candidate, int) and candidate > 0:
+                return candidate
+    raise GenerateError(f"{label}: {root}/v1/models names no context for {model!r}")
 
 _UA = "harmos-presenter-generate/1.0 (noorix gateway)"
 
