@@ -3784,3 +3784,89 @@ patch is next; the test source is printed in the run log.
 - Duplicate basename: resolved
 - PL7: CLOSED
 
+## 99. SESSION CLOSE — PL7 DONE, PL3 DONE, REMAINING WORK (2026-12-03)
+
+### 99.1 Closed this session
+
+| Item | Evidence |
+|---|---|
+| **PL3** Neon RSS retest | live BBC fetch, 20 items sealed (`ORACLE_NEWS_ITEM` ×25 streams, 25 events), committed to Neon, `GET /v1/oracle/news` returns `feed_mode: live` |
+| **PL7** sealed-model census | 50 models / 8 planes, exact match to ledger and `sealed_tables.txt`, 0 drift both directions (§95) |
+| **PL7** partition blind spot | gate now walks every `harmos.models` submodule; `test_all_model_modules_are_walked` fails on divergence (§96.1) |
+| **PL7** `conduit_membership` | excluded with inline reason; marked `not-yet-authoritative` (§96.2) |
+| **PL7** writer ratchet | folded into the partition gate, scoped to marked tables only; proven red-then-green (§96.3) |
+| **§97** no-duplication doctrine | standing, binding on every future AI; inventory table names the single owner of each decision |
+| **§98** all failures fixed | 2 shadowing dupes renamed, duplicate basename reverted (benign), 2 ledger budgets corrected, stale boolean/float test now asserts the real contract |
+
+**Verified:** 52 ratchet/partition/differential tests green · 451 tests collect in the two shadowing files · handoff 69 sections, no duplicates · retired-identifier budget exactly 4/4.
+
+### 99.2 New gap found during PL3 — RSS ingest has no scheduler
+
+`OracleNewsService.fetch_and_seal` requires `STORE.install()` in-process. Nothing
+schedules it: no systemd timer, no cron, no lifespan hook. RSS populates only on
+manual invocation. The endpoint serves `feed_mode: live` today because the manual
+run committed 20 items; it will drift back to stale as BBC publishes.
+
+**Fix needed:** a systemd timer (or lifespan task) that calls `fetch_and_seal`
+on an interval, with the revocation bundle loaded first. Not yet built.
+
+### 99.3 Authoritative remaining work
+
+**Platform lane**
+
+| # | Item | Blocker |
+|---|---|---|
+| PL4 | R2 credentials (4 keys) — photo upload disabled | founder input |
+| PL5 | ACVP 315/336/54 | upstream liboqs #2254, monitor |
+| PL6 | SDK publish (Python + JS) — built/tested, unpublished | founder call; naming sweep first |
+| PL8 | `oracle.py:1208` `HARMOS_RERANKER_URL` still defaults to dead `:8091` | small, retire to cosine-via-embed |
+| PL9 | **RSS ingest scheduler** (§99.2) | new, unbuilt |
+
+**KUN lane**
+
+| # | Item | Est. |
+|---|---|---|
+| K1 | Nova-style verifier folding — design appendix first; ruling B: Blake3 measured against Poseidon2 in design | 4–6 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
+| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
+| K4 | B7 GPU prover | 4 wks |
+| K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
+| K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
+| K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
+
+**Founder-held / gated**
+
+| # | Item | Waiting on |
+|---|---|---|
+| P1 | **PUSH ~58 local commits** (`862f9e2` → `0d2bc4d` plus the prior ~48) | founder's word |
+| P2 | First GitHub Actions run green | follows P1 |
+| P3 | Record CI status here | follows P2 |
+| F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
+| F4 | SLH enablement (D83) | founder signature |
+| F5 | Three per-plane judgements | founder naming |
+| A9 | Genesis MPC ceremony | 6 wks, gated |
+
+**Deferred by design**
+
+- `conduit_membership` sealing — when conduit membership registration lands
+- `verdict_*` tables excluded while `VerdictRecord` seals under `custody` — plane-label mismatch, documented, not a defect
+- 6 planes with zero sealed models (citadel, conduit, proof, sentinel, stamp, verdict) — dataclass services, state sealed at the consumer (§64, §96.4)
+
+### 99.4 Commits this session
+d2bc4d fix: strip my retired-id mentions (budget 4), cross-engine test uses accepted surface
+3bf7ec8 fix: reword §98.2 (drop 5th retired-id mention), boolean test asserts real contract
+6108a72 fix: revert canonical rename (benign dup), pq wave A8-MLKEM; §98 truth
+6b4e875 fix: pq ledger x25519_sole, cross-engine import, pycache; §98 PL7 close
+978539e test: fix shadowing dupes, duplicate basename, 2 ratchet ledgers; §97 no-duplication doctrine
+afc617b test(seal): remove redundant imports in partition gate
+19c1c9f test(seal): fold writer ratchet into partition gate, scope to not-yet-authoritative, delete duplicate
+b715285 test(seal): ratchet rewritten — registry resolution, AST write detection, proven red-then-green
+49c60ba test(seal): close partition blind spot, exclude conduit_membership, add writer ratchet, §96
+862f9e2 docs(handoff): §95 PL7 sealed-model census reconciled — 50/50, partition clean
+
+### 99.5 Queue head
+
+**PL9** (RSS scheduler) is the only unbuilt platform item that affects live
+behaviour. **PL8** is a one-line default change. **P1** unblocks CI and is the
+founder's call. KUN's K1 is the next large build.
+
