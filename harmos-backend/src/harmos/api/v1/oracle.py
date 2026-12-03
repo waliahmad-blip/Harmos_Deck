@@ -1053,7 +1053,7 @@ async def get_oracle_health():
         "dynamic_risk_router": f"evaluations={oracle_pipeline.router.total_evaluations}",
         "adversarial_drift_scanner": f"scans={oracle_pipeline.scanner.total_scans}",
     }
-    upstreams = (settings.ORACLE_EMBED_BASE, settings.ORACLE_RERANK_BASE)
+    upstreams = tuple(u for u in (settings.ORACLE_EMBED_BASE, settings.ORACLE_RERANK_BASE) if u)
     loopback = all(urlsplit(u).hostname in ("127.0.0.1", "::1", "localhost") for u in upstreams)
     healthy = semantic["status"] == "ok" and signer_probe["status"] == "operational"
     return OracleHealthResponse(
@@ -1205,7 +1205,7 @@ async def get_oracle_subsystems():
 
     import os
     embedder_url = os.environ.get("HARMOS_EMBEDDER_URL", "http://127.0.0.1:11434")
-    reranker_url = os.environ.get("HARMOS_RERANKER_URL", "http://127.0.0.1:8091")
+    reranker_url = os.environ.get("HARMOS_RERANKER_URL", "")
 
     return {
         "dynamic_risk_router": _probe("router", router_inst, "total_evaluations"),
@@ -1216,7 +1216,8 @@ async def get_oracle_subsystems():
         "pqc_signer": _probe_signer_status()["status"],
         "cache_subsystem": "OPERATIONAL",
         "embedder": _probe_http(embedder_url, "embedder"),
-        "reranker": _probe_http(reranker_url, "reranker"),
+        "reranker": (_probe_http(reranker_url, "reranker") if reranker_url
+                     else "OPERATIONAL (cosine-via-embed)"),
     }
 
 

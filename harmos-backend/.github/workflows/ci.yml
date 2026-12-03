@@ -7,6 +7,13 @@ on:
     branches: [main]
 
 jobs:
+  lint-rawsql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: raw SQL on sealed tables
+        run: bash dev/seal/lint_rawsql.sh
+
   test:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
