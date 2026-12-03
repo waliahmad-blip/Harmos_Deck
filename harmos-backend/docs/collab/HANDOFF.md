@@ -3485,7 +3485,7 @@ Supersedes the remaining-work lists in §90.6 and the checkpoint reports
 - PL4 R2 credentials (4 keys) — founder input
 - PL5 ACVP 315/336/54 — upstream liboqs #2254, monitor
 - PL6 SDK publish (PyPI/npm) — founder call; naming sweep of SDK docs first
-- PL7 sealed-model count drift (58 vs 50) — reconcile
+- PL7 sealed-model count drift — **CLOSED** (§95)
 - oracle.py:1208 HARMOS_RERANKER_URL site — retire (cosine-via-embed)
 
 **KUN:**
@@ -3505,3 +3505,107 @@ judgements · A9 Genesis MPC
   + PL2 closed (both restart loops dead, Ollama chain severed)
 - Rust 214/214, 0 warnings · platform suites green · presenter serving :8300
 - Commits this session: ~25 (0dc78c5 → this section)
+
+## 95. PL7 — SEALED-MODEL CENSUS RECONCILED (2026-12-03)
+
+**Authoritative count:** 50 sealed models across 8 planes.
+**Ledger claim (§89.7):** 50 across 8 planes.
+**Delta:** +0.
+
+### 95.1 Per-plane breakdown (live SEALED_REGISTRY, models imported)
+
+| Plane | Ledger | Live | Delta |
+|---|---|---|---|
+| agora | 4 | 4 |  |
+| ask | 8 | 8 |  |
+| bazar | 13 | 13 |  |
+| conclave | 2 | 2 |  |
+| custody | 11 | 11 |  |
+| identity | 9 | 9 |  |
+| oracle | 2 | 2 |  |
+| synod | 1 | 1 |  |
+| **TOTAL** | **50** | **50** | **+0** |
+
+### 95.2 Cross-check against dev/seal/sealed_tables.txt
+
+- sealed_tables.txt: **50** tables
+- SEALED_REGISTRY __tablename__ set: **50** tables
+- in registry, not in file: none
+- in file, not in registry: none
+
+### 95.3 Per-plane model list (live)
+
+**agora** (4):
+- `AgoraListing` (harmos.models.economy)
+- `AgoraOrder` (harmos.models.economy)
+- `AgoraQuote` (harmos.models.economy)
+- `AgoraRating` (harmos.models.economy)
+
+**ask** (8):
+- `AskAppealModel` (harmos.models.ask)
+- `AskClaimModel` (harmos.models.ask)
+- `AskEvidenceModel` (harmos.models.ask)
+- `AskFeedbackModel` (harmos.models.ask)
+- `AskQueryModel` (harmos.models.ask)
+- `AskReceiptModel` (harmos.models.ask)
+- `AskVerdictModel` (harmos.models.ask)
+- `AskWatchModel` (harmos.models.ask)
+
+**bazar** (13):
+- `BazarDealModel` (harmos.models.bazar)
+- `BazarDigitalDeliveryModel` (harmos.models.bazar)
+- `BazarDisputeModel` (harmos.models.bazar)
+- `BazarDisputeRulingModel` (harmos.models.bazar)
+- `BazarHeraldModel` (harmos.models.bazar)
+- `BazarListingModel` (harmos.models.bazar)
+- `BazarListingPhotoModel` (harmos.models.bazar)
+- `BazarModerationFlagModel` (harmos.models.bazar)
+- `BazarPaymentProofModel` (harmos.models.bazar)
+- `BazarRealmMemberModel` (harmos.models.bazar)
+- `BazarRealmModel` (harmos.models.bazar)
+- `BazarShipmentModel` (harmos.models.bazar)
+- `BazarVouchModel` (harmos.models.bazar)
+
+**conclave** (2):
+- `EscrowAction` (harmos.models.core)
+- `EscrowCosignature` (harmos.models.core)
+
+**custody** (11):
+- `CustodyCosigner` (harmos.models.economy)
+- `CustodyHold` (harmos.models.economy)
+- `CustodyLedgerEntry` (harmos.models.economy)
+- `CustodyPayout` (harmos.models.economy)
+- `CustodySettlement` (harmos.models.economy)
+- `CustodyWallet` (harmos.models.economy)
+- `DisputeCase` (harmos.models.economy)
+- `EvidencePacket` (harmos.models.economy)
+- `VerdictRecord` (harmos.models.economy)
+- `WithdrawalPolicy` (harmos.models.economy)
+- `WithdrawalRequest` (harmos.models.economy)
+
+**identity** (9):
+- `IdentityApiKeyModel` (harmos.models.identity)
+- `IdentityAuditEventModel` (harmos.models.identity)
+- `IdentityAuthAssertionModel` (harmos.models.identity)
+- `IdentityCapabilityModel` (harmos.models.identity_sso)
+- `IdentityCredentialModel` (harmos.models.identity_sso)
+- `IdentityLoginAttemptModel` (harmos.models.identity)
+- `IdentityPrincipalModel` (harmos.models.identity_sso)
+- `IdentitySessionModel` (harmos.models.identity)
+- `IdentityUserModel` (harmos.models.identity)
+
+**oracle** (2):
+- `OracleNewsCorrectionModel` (harmos.models.oracle_news)
+- `OracleNewsItemModel` (harmos.models.oracle_news)
+
+**synod** (1):
+- `SynodTranscriptModel` (harmos.models.sovereign)
+
+### 95.4 Disposition
+
+The ledger's per-plane counts match the live registry exactly. §94.2's PL7 is CLOSED.
+
+**Method note:** `SEALED_REGISTRY` is a set populated at model-import time.
+A census that imports only `harmos.lib.seal.mixin` reads empty. The census
+must import `harmos.models` and walk its submodules first, or read
+`dev/seal/sealed_tables.txt` as the ground truth. Both agree here.
