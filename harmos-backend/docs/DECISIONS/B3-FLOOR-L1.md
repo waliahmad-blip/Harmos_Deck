@@ -41,3 +41,13 @@ Recursion (M4+) proves verifier compliance; it adds no strength to the
 original statement beyond what FRI already proved. The compression ratio
 is measured against the flat baseline each test run, never quoted from a
 projection.
+
+## Derived-q accounting (L0-2, 2026-12-03)
+
+- q is no longer a magic number: q = ceil(target_bits / 30), with
+  30 = floor(log2(P)) the CONSERVATIVE per-query margin (1/P ~= 2^-30.98;
+  claiming 31 bits would overstate).
+- DEFAULT_TARGET_BITS = 240 -> q = 8, byte-identical to every previously
+  pinned wire and differential vector. Explicit q overrides always win.
+- Raising the target is now an arithmetic decision: target 300 -> q = 10,
+  and the floor appendix recomputes mechanically, never by hand-wave.

@@ -17,6 +17,23 @@ import hashlib
 from dataclasses import dataclass
 
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
+
+# Soundness accounting as arithmetic (L0-2): each queried position gives a
+# forgery probability of 1/P ~= 2^-30.98; we conservatively claim 30 bits
+# per query (claiming 31 would overstate). q = ceil(target_bits / 30).
+BITS_PER_QUERY = 30
+DEFAULT_TARGET_BITS = 240  # -> derived q = 8, byte-identical to the pinned wire
+
+
+def derived_q(target_bits: int = DEFAULT_TARGET_BITS) -> int:
+    """Minimum query count reaching target_bits of fold-check forgery margin.
+
+    Conservative: bits_per_query = floor(log2(P)) = 30. Override always wins
+    when an explicit q is passed to batched_prove.
+    """
+    if target_bits < 1:
+        raise ValueError("target_bits must be >= 1")
+    return -(-target_bits // BITS_PER_QUERY)  # ceil division, integer-exact
 TAG_LEAF0 = b"kun/batch/leaf0/v1\x00"
 TAG_LEAFK = b"kun/batch/leafk/v1\x00"
 SIDE_L, SIDE_R, SIDE_P = 0, 1, 2
@@ -203,9 +220,12 @@ def batched_prove(
     traces: list[list[int]],
     n0: int = 256,
     final_size: int = 16,
-    q: int = 8,
+    q: int | None = None,
     fold_factor: int = 2,
+    target_bits: int = DEFAULT_TARGET_BITS,
 ) -> BatchedProof:
+    if q is None:
+        q = derived_q(target_bits)
     T = len(traces)
     f = fold_factor
     if T == 0:

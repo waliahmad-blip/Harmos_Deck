@@ -3,6 +3,18 @@
 
 pub const P: u64 = 2_130_706_433;
 
+/// Conservative bits per queried position: floor(log2(P)) = 30.
+pub const BITS_PER_QUERY: usize = 30;
+/// Default soundness target -> derived q = 8 (byte-identical to pinned wire).
+pub const DEFAULT_TARGET_BITS: usize = 240;
+
+/// Minimum query count reaching `target_bits` of fold-check forgery margin.
+/// Mirror of harmos.lib.kun.batched.derived_q — integer-exact ceil division.
+pub fn derived_q(target_bits: usize) -> usize {
+    assert!(target_bits >= 1, "target_bits must be >= 1");
+    (target_bits + BITS_PER_QUERY - 1) / BITS_PER_QUERY
+}
+
 const TAG_LEAF0: &[u8] = b"kun/batch/leaf0/v1\x00";
 const TAG_LEAFK: &[u8] = b"kun/batch/leafk/v1\x00";
 const SIDE_L: u8 = 0;
@@ -553,6 +565,15 @@ mod tests {
                     .collect()
             })
             .collect()
+    }
+
+    #[test]
+    fn derived_q_matches_python_mirror() {
+        assert_eq!(derived_q(240), 8);
+        assert_eq!(derived_q(1), 1);
+        assert_eq!(derived_q(30), 1);
+        assert_eq!(derived_q(31), 2);
+        assert_eq!(derived_q(300), 10);
     }
 
     #[test]
