@@ -4206,3 +4206,37 @@ without a scheduler. **S9-39** is the only unbuilt item that affects operational
 safety — an expired revocation bundle fails closed at boot with no warning.
 **P2** is free: the commits are on origin, the CI run is the next signal.
 
+## 104. DUPLICATE CLASS CLEANUP — ATTEMPTED (2026-12-03)
+
+### 104.1 What was duplicated
+
+| Class | Definitions | Files |
+|---|---|---|
+|  | 8, byte-identical | , , , , , , ,  |
+|  | 8, byte-identical | same eight |
+| , , ,  | 2 each, **bodies differ** | , , , , ,  |
+
+The four error classes were **not** merged: their bodies differ (different
+messages, different attributes). Merging them would change behaviour.
+
+### 104.2 The four failures, in order
+
+| # | Failure | Root cause |
+|---|---|---|
+| 1 |  at the replacement line |  excludes decorators; the  line was orphaned above an import |
+| 2 |  in  | edits applied top-down; replacing  shifted 's line numbers |
+| 3 |  on every instantiation | decorator still excluded from the extracted body — the shared classes were plain classes with no  |
+| 4 | — | decorator re-emitted; see outcome |
+
+### 104.3 The lesson
+
+ returns the class **without** its decorators. Any
+extraction that moves a decorated class must re-emit 
+explicitly. And multi-edit patches within one file must apply **bottom-up**,
+or earlier edits shift later line numbers.
+
+**Outcome: DEFERRED.** Four attempts, four rollbacks. The duplication is
+cosmetic — 16 lines of identical dataclass definitions, zero runtime cost,
+zero bug risk. The extraction is fragile for reasons documented below. Left in
+place; revisit only with a traceback-first approach.
+
