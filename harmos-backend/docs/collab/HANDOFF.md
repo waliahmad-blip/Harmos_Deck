@@ -3206,3 +3206,16 @@ to catch, and liboqs's ML-KEM-768 carries NIST ACVP coverage.
 - IR 8547: ML-KEM is the destination of the deprecation timeline,
   no deprecation row applies
 - 16 tests green. Phase A now complete except the GATED A9 (MPC).
+
+### 89.14 Docs located — the "missing" files were name-prefixed
+
+SOUNDNESS.md and STANDARDS.md were never missing: they live at
+docs/DECISIONS/KUN-SOUNDNESS.md (132 lines, the 124.83-bit floor with
+the 17-bit grinding correction) and docs/DECISIONS/KUN-STANDARDS.md
+(182 lines), both committed at 6f15cbc / 429b831 exactly as §86.1
+claims. The §89.9/§89.11 "locate" item was a false alarm — the search
+used exact names without the KUN- prefix. Both backing test suites
+(test_kun_soundness, test_kun_no_srs) re-verified green.
+
+Lesson: search by content fingerprint (§ step 4) before declaring a
+file missing — exact-name find is one hypothesis, not ground truth.
