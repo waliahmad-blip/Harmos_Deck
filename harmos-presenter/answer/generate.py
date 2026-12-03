@@ -62,27 +62,13 @@ def prompt_char_budget(context_tokens: int, max_tokens: int) -> int:
     return int(room * CHARS_PER_TOKEN_FLOOR)
 
 
-def discover_context_tokens(base_url, model, *, timeout=10.0):
-    """Read the model's context length from the llama-swap model list.
+def _context_from_models_payload(info, model):
+    """Extract the context length for `model` from a /v1/models payload.
 
-    GET /v1/models returns per-model metadata; context_length sits
-    top-level on each entry (measured 2026-12-03 on bolt/embed). This
-    replaces the Ollama /api/show probe — that dependency is dead.
-    Doctrine kept: never guess a context. A guessed context is how the
-    8,192-token overflow happened. Refuse, naming the endpoint.
+    Returns the int, or None — llama-swap attaches context metadata only
+    to LOADED models (measured 2026-12-03: bolt/embed loaded carry
+    context_length; glimmer unloaded carries none).
     """
-    label = "discover_context_tokens"
-    root = base_url.rstrip("/")
-    root = root[:-3] if root.endswith("/v1") else root
-    request = urllib.request.Request(
-        root + "/v1/models", method="GET",
-        headers={"Content-Type": "application/json", "User-Agent": _UA})
-    try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            info = json.loads(response.read().decode("utf-8"))
-    except Exception as exc:
-        raise GenerateError(f"{label}: cannot read {model!r} context from "
-                            f"{root}/v1/models: {type(exc).__name__}: {exc}") from exc
     want = model.split(":")[0]
     for entry in info.get("data") or []:
         eid = str(entry.get("id", ""))
@@ -96,7 +82,57 @@ def discover_context_tokens(base_url, model, *, timeout=10.0):
         ):
             if isinstance(candidate, int) and candidate > 0:
                 return candidate
-    raise GenerateError(f"{label}: {root}/v1/models names no context for {model!r}")
+    return None
+
+
+def discover_context_tokens(base_url, model, *, timeout=10.0):
+    """Read the model's context length from llama-swap's model list.
+
+    If the model is unloaded, its entry carries no context metadata —
+    so this forces the load with a 1-token chat (what any real request
+    does anyway), re-fetches, and reads. Doctrine kept: never guess a
+    context. A guessed context is how the 8,192-token overflow happened.
+    """
+    label = "discover_context_tokens"
+    root = base_url.rstrip("/")
+    root = root[:-3] if root.endswith("/v1") else root
+
+    def _fetch():
+        request = urllib.request.Request(
+            root + "/v1/models", method="GET",
+            headers={"Content-Type": "application/json", "User-Agent": _UA})
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except Exception as exc:
+            raise GenerateError(f"{label}: cannot read {model!r} from "
+                                f"{root}/v1/models: {type(exc).__name__}: {exc}") from exc
+
+    info = _fetch()
+    found = _context_from_models_payload(info, model)
+    if found:
+        return found
+
+    # Unloaded model: force the load with a minimal chat, then re-read.
+    load_req = urllib.request.Request(
+        root + "/v1/chat/completions",
+        data=json.dumps({"model": model,
+                         "messages": [{"role": "user", "content": "hi"}],
+                         "max_tokens": 1}).encode("utf-8"),
+        method="POST",
+        headers={"Content-Type": "application/json", "User-Agent": _UA})
+    try:
+        with urllib.request.urlopen(load_req, timeout=120.0) as response:
+            response.read()
+    except Exception as exc:
+        raise GenerateError(f"{label}: cannot load {model!r} for context "
+                            f"discovery: {type(exc).__name__}: {exc}") from exc
+    info = _fetch()
+    found = _context_from_models_payload(info, model)
+    if found:
+        return found
+    raise GenerateError(f"{label}: {root}/v1/models names no context for {model!r} "
+                        f"even after a forced load")
 
 _UA = "harmos-presenter-generate/1.0 (noorix gateway)"
 
