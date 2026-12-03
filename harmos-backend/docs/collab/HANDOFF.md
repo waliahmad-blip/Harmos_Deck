@@ -3659,3 +3659,35 @@ The ledger's per-plane counts match the live registry exactly. §94.2's PL7 is C
 A census that imports only `harmos.lib.seal.mixin` reads empty. The census
 must import `harmos.models` and walk its submodules first, or read
 `dev/seal/sealed_tables.txt` as the ground truth. Both agree here.
+
+## 97. NO-DUPLICATION DOCTRINE (STANDING — BINDING ON EVERY FUTURE AI)
+
+**Before creating any file, test, helper, ratchet, or doc section, search for an existing owner. If one exists, extend it. Never create a second.**
+
+### 97.1 The rule
+
+1. **Search first.** `grep -rn '<concept>' tests/ src/ dev/ docs/` before writing. A ratchet, a partition, a ledger, a helper — each has exactly one owner in this project.
+2. **One owner per decision.** The sealed/excluded partition lives in `tests/test_seal_table_partition.py`. The KUN constraint counts live in `tests/test_kun_r1cs_count_ratchet.py`. The PQ boundary lives in `tests/test_pq_boundary_ratchet.py`. The tombstone allowlist lives in `tests/test_stage5_tombstone_ratchet.py`. The route auth surface lives in `tests/test_route_auth_ratchet.py`. Adding a second file for any of these is a defect.
+3. **Extend, do not fork.** A new invariant goes into the existing gate as a new test function, scoped to what it actually asserts. A new table disposition goes into `dev/seal/excluded_tables.txt` with a marker, not into a new file.
+4. **Sample the data before asserting.** An invariant written without checking the data it governs is a guess. "Excluded ⇒ no writer" was false for 31 of 41 tables. One query would have shown it.
+5. **Prove red before green.** A control that has never failed has never been tested. A "red" run that is a collection error is not a red run.
+
+### 97.2 The inventory (as of 2026-12-03)
+
+| Decision | Owner | Do not create |
+|---|---|---|
+| Sealed/excluded partition | `tests/test_seal_table_partition.py` | a second partition test |
+| Not-yet-authoritative writer check | same file, `test_not_yet_authoritative_tables_have_no_writer` | a separate ratchet file |
+| KUN constraint counts | `tests/test_kun_r1cs_count_ratchet.py` | a second count file |
+| KUN B3 extension counts | `tests/test_kun_ratchet_b3_extension.py` | — |
+| PQ boundary (sub-PQ sites) | `tests/test_pq_boundary_ratchet.py` | a second boundary file |
+| Route auth surface | `tests/test_route_auth_ratchet.py` | — |
+| Retired identifiers | `tests/test_stage5_tombstone_ratchet.py` | — |
+| Seal table lists | `dev/seal/sealed_tables.txt`, `dev/seal/excluded_tables.txt` | a third list |
+
+### 97.3 The failure this doctrine prevents
+
+On 2026-12-03 a second ratchet file (`tests/test_excluded_tables_have_no_writer.py`) was created for a decision the partition gate already owned. It was wrong twice: it duplicated ownership, and its blanket rule was false for 31 of 41 excluded tables. It was deleted in `19c1c9f`; the control was folded into the existing gate in the same commit. Net-zero, but two commits and one red suite were spent on a file that should never have existed.
+
+**The cost of duplication is not the file. It is the second owner, the divergent rule, and the audit that has to reconcile them.**
+

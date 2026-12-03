@@ -37,10 +37,13 @@
     "docs/collab/HANDOFF.md": {
       "counts": {
         "bn254": 2,
-        "kzg": 3
+        "kzg": 4
       },
       "reason": "HISTORY - the handoff's KUN sections (61b, 85) name kzg/bn254 to record what the FRI-based commitment layer replaced; historical record of the retirement decision, not live usage.",
-      "wave": "HISTORY"
+      "wave": "HISTORY",
+      "notes": {
+        "kzg": "Historical KUN design record (\u00a761, \u00a761c, \u00a784, \u00a785, \u00a789.7). The handoff grew; the budget of 3 was stale. Bumped to 4 with justification. A NEW kzg mention still fails."
+      }
     },
     "scripts/check_import_boundary.py": {
       "counts": {

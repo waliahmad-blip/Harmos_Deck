@@ -178,9 +178,10 @@ def test_merkle_tree_empty():
 
 # ── MerkleTree: append + root ──
 
+# renamed from test_merkle_tree_deterministic: was shadowing the definition at line 126
 @given(st.lists(st.binary(min_size=1, max_size=100), min_size=1, max_size=20))
 @settings(max_examples=30, suppress_health_check=[HealthCheck.too_slow])
-def test_merkle_tree_deterministic(leaves):
+def test_merkle_tree_deterministic_second(leaves):
     """MerkleTree.append + root is deterministic."""
     t1 = MerkleTree()
     for leaf in leaves:

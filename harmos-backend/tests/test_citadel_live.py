@@ -1757,8 +1757,9 @@ def test_kem_rejects_wrong_length_public_keys(bad_length: int) -> None:
 
 
 
+# renamed from test_kem_rejects_wrong_length_ciphertexts: was shadowing the definition at line 1744
 @pytest.mark.parametrize("bad_length", [0, 1, 1567, 1569])
-def test_kem_rejects_wrong_length_ciphertexts(bad_length: int) -> None:
+def test_kem_rejects_wrong_length_ciphertexts_second(bad_length: int) -> None:
     with pytest.raises(KeyMaterialError, match="ciphertexts are 1568"):
         MLKEM1024Engine.decapsulate(b"\x55" * bad_length, b"\x00" * 64)
 
