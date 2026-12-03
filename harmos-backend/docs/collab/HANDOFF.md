@@ -3122,3 +3122,39 @@ This session was 100% KUN. The platform was VERIFIED, not modified:
 5. Locate SOUNDNESS.md / STANDARDS.md (§86.1 claims DONE; not in docs/ —
    likely another path; verify before rebuilding)
 6. Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
+
+### 89.10 B2 — the offline prover: FUNCTIONALLY COMPLETE (2026-12-03)
+
+Four milestones, each committed and green:
+
+| M | What | Key lesson |
+|---|---|---|
+| M1 | Certificate finder (sos_prover.py): scalar = Lagrange four-square; polynomial = root-pairing | Gram-matrix approach ABANDONED — the minimum-norm particular solution of the underdetermined coefficient system need not be the PSD completion (x^4+6x^2+1 was refused despite being certifiable). Root-pairing is classically COMPLETE for univariate (PSD <=> SOS): double roots -> (x-r)^2, conjugate pairs -> (x-a)^2+b^2,^ Brahmagupta chains everything into exactly TWO squares |
+| M2 | Descent driver (descent_driver.py): five phases as executable skeleton | PER-AXIS adaptive steps — the Rayleigh residual is phase-invariant so ~half the axes are flat; a global step collapsed on them (0.51->0.34 crawl). Grow 1.6/shrink 0.5 per axis; axis exhaustion = honest stall |
+| M3 | Real-operator residual (kun_residual.py, kun_problem.py) | Interval floor DERIVED (al-Biruni): backward-error bound gamma*(||K||_F+|E|)*||psi||, gamma=1e-13. Manifold: 2d real params, unit-sphere re-projection, exterior-penalty barrier (counted in DescentStats) |
+| M4 | Founder's operator in the chain (kun_operator_adapter.py) | Params DISCOVERED from the module's own AST (__main__ dict lifted via ast.literal_eval) + KeyError-probe fallback; default_params SELF-VALIDATES (must assemble). SCALE NORMALIZATION: ||K||_F ~8.5e9 from KoalaBear integers made absolute tau meaningless — normalized by Frobenius (Rayleigh/eigenvectors are scale-invariant; residual now measures RELATIVE error; raw norm kept for provenance) |
+
+**The full arc, tested end to end:** assemble_operator(n, params) ->
+densify -> ResidualEvaluator -> eigenvector manifold -> drive (al-Kashi
+monotone intervals) -> M1 certificate -> Section 6 circuit. Arrival
+independently checked against numpy eigendecomposition of the SAME
+assembled matrix. 39 tests across the four milestones.
+
+**Traps banked this stretch:**
+- np.isfinite on complex directly — .view(dtype=float) fails on
+  non-contiguous columns (eigh's V[:, i])
+- _load helpers MUST reuse sys.modules — dual module instances make
+  isinstance across them always False
+- Regex param-discovery is fragile; AST lifting of the module's own
+  example config + KeyError probing is self-validating
+- An "unused import" may be used inside #[cfg(test)] — the non-test
+  build will not catch its removal
+
+### 89.11 KUN prover track — what remains
+
+- ZK blinding wired into the prover path (layer exists, ~1wk)
+- A8 — ML-KEM (FIPS 203), ~1wk
+- B3 — recursive proof compression, ~6wks
+- Locate SOUNDNESS.md / STANDARDS.md (claimed DONE in §86.1, not in
+  docs/ — verify path before rebuilding)
+- Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
