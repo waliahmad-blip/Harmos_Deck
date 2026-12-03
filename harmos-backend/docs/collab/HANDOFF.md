@@ -3219,3 +3219,52 @@ used exact names without the KUN- prefix. Both backing test suites
 
 Lesson: search by content fingerprint (§ step 4) before declaring a
 file missing — exact-name find is one hypothesis, not ground truth.
+
+### 89.15 SUPERSEDES §89.9 and §89.11 — the true remaining list
+
+§89.9 and §89.11 were written mid-session and are now STALE: every item
+they list as pending has since landed. The authoritative remaining list:
+
+**DONE since those sections were written:**
+- B2-M2 descent driver (41028b7)
+- B2-M3 real-operator residual (ef796ca)
+- B2-M4 founder's operator in the chain (f66f6a2)
+- B2-M5 ZK blinding integrated (88577f1, §89.12)
+- A8 ML-KEM-768 (b071075, §89.13)
+- SOUNDNESS/STANDARDS located (853946b, §89.14)
+
+**UNGATED KUN — exactly one item remains:**
+| Item | Est. |
+|---|---|
+| B3 — recursive proof compression | ~6 wks |
+
+**Founder-gated:** F1 root ceremony · F4 SLH (D83) · F5 three
+per-plane judgements · A9 Genesis MPC · PUSH (25+ local commits held).
+
+**Post-launch:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1-C3
+(GATED) · C4/C5 · D1-D3.
+
+**Platform (parked, verified 4,902/0):** O1 R2 creds · O2 presenter
+loop · O3 ACVP upstream · M5 SDK unpublished · Neon RSS retest ·
+sealed-model count drift (58 vs 50) · KUN-STANDARDS.md Gap-1 closure
+note owed (A8 closed it; the doc predates the fix).
+
+### 89.16 Trap bank addition — per-axis adaptive steps
+
+The B2-M2 descent driver's step-size policy is load-bearing and was
+missing from §89.10's trap list:
+
+- The Rayleigh residual is INVARIANT to the phase of psi, so roughly
+  half the parameter axes are flat directions.
+- A single GLOBAL step size collapses on them: every flat-axis visit
+  fails both directions and halves the global step, starving the
+  productive axes (observed: residual crawled 0.51 -> 0.34 over 2000
+  steps).
+- The fix is per-axis adaptive state: success -> grow THIS axis's step
+  (x1.6, capped at 8x initial); double failure -> shrink THIS axis's
+  step (x0.5, floored at 1e-12). Flat axes starve themselves to the
+  floor and stop consuming budget; productive axes keep large steps.
+- An axis at the floor is skipped; when EVERY axis is exhausted the
+  driver stops honestly — a stall is reported, never papered over.
+- DescentResult.axis_steps_final exposes the per-axis state for
+  diagnosis.
