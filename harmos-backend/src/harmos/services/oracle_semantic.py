@@ -103,20 +103,35 @@ class Embedder:
 
 
 def rerank(query: str, documents: list[str], top_n: int) -> list[tuple[int, float]]:
-    """Cross-encoder scores, best first: [(document index, score)]."""
-    base = settings.ORACLE_RERANK_BASE.rstrip("/")
-    try:
-        resp = httpx.post(f"{base}/rerank", timeout=60.0,
-                          json={"model": settings.ORACLE_RERANK_MODEL, "query": query,
-                                "documents": documents, "top_n": top_n})
-        resp.raise_for_status()
-        results = resp.json()["results"]
-    except Exception as exc:
-        raise SemanticUnavailable(f"reranker at {base} failed: {type(exc).__name__}: "
-                                  f"{str(exc)[:160]}") from exc
-    ranked = sorted(((int(r["index"]), float(r["relevance_score"])) for r in results),
-                    key=lambda pair: (-pair[1], pair[0]))
-    return ranked[:top_n]
+    """Rank documents against the query by cosine of Noorix embed vectors.
+
+    No dedicated rerank route exists on llama-swap (measured 2026-12-03):
+    query + documents go to /v1/embeddings in ONE batch call, then score by
+    cosine. Failure is loud — an unreachable embedder raises.
+    """
+    if not documents or top_n <= 0:
+        return []
+    base = settings.ORACLE_EMBED_BASE.rstrip("/")
+    resp = httpx.post(
+        f"{base}/v1/embeddings",
+        timeout=60.0,
+        json={"model": settings.ORACLE_EMBED_MODEL, "input": [query, *documents]},
+    )
+    resp.raise_for_status()
+    vectors = [item["embedding"] for item in resp.json()["data"]]
+    if len(vectors) != len(documents) + 1:
+        raise RuntimeError(
+            f"embedder returned {len(vectors)} vectors for {len(documents) + 1} inputs"
+        )
+    qvec = vectors[0]
+    qnorm = math.sqrt(sum(x * x for x in qvec))
+    scored: list[tuple[int, float]] = []
+    for i, dvec in enumerate(vectors[1:]):
+        dnorm = math.sqrt(sum(x * x for x in dvec))
+        dot = sum(a * b for a, b in zip(qvec, dvec))
+        scored.append((i, dot / (qnorm * dnorm) if qnorm and dnorm else 0.0))
+    scored.sort(key=lambda t: t[1], reverse=True)
+    return scored[:top_n]
 
 
 _SCHEMA = """

@@ -43,8 +43,17 @@ router = APIRouter()
 
 # Single Noorix inference endpoint (llama-swap, OpenAI shape, loopback).
 NOORIX_GATEWAY_BASE: str = os.getenv("HARMOS_AGENT_NOORIX_GATEWAY", "http://127.0.0.1:8088")
-AGENT_MODEL: str = os.getenv("HARMOS_AGENT_MODEL", "harmos:latest")
-EMBED_MODEL: str = os.getenv("HARMOS_AGENT_EMBED", "noorix-embed:latest")  # naming doctrine: Noorix names only
+NOORIX_AUTH_HEADER: str = os.getenv("HARMOS_AGENT_NOORIX_AUTH", "")
+
+
+def _noorix_headers() -> dict[str, str]:
+    """Auth header for the Noorix endpoint — empty until the gateway
+    re-enables HMAC/admin security (config change, not code)."""
+    return {"Authorization": f"Bearer {NOORIX_AUTH_HEADER}"} if NOORIX_AUTH_HEADER else {}
+
+
+AGENT_MODEL: str = os.getenv("HARMOS_AGENT_MODEL", "bolt")
+EMBED_MODEL: str = os.getenv("HARMOS_AGENT_EMBED", "embed")  # naming doctrine: Noorix names only
 AGENT_INDEX: str = os.getenv("HARMOS_AGENT_INDEX", "/var/lib/harmos/agent-index.json")
 
 MAX_HISTORY: int = 8
@@ -158,20 +167,17 @@ def _cosine(a: List[float], b: List[float]) -> float:
 
 
 async def _embed(text: str, client: httpx.AsyncClient) -> Optional[List[float]]:
-    # num_gpu: 0 — the embedder runs on CPU; query-time embeds are ~200ms
-    # there and never queue behind the hot reasoning models for VRAM
-    r = await client.post(f"{NOORIX_GATEWAY_BASE}/api/embed",
-                          json={"model": EMBED_MODEL, "input": text, "options": {"num_gpu": 0}}, timeout=30.0)
-    if r.status_code == 200:
-        embs = r.json().get("embeddings")
-        return embs[0] if embs else None
-    if r.status_code != 404:
-        return None
-    r = await client.post(f"{NOORIX_GATEWAY_BASE}/api/embeddings",
-                          json={"model": EMBED_MODEL, "prompt": text, "options": {"num_gpu": 0}}, timeout=30.0)
+    # Noorix embed (Qwen3 Embedding 4B) via llama-swap, OpenAI shape.
+    # 2048-token context ceiling on the embed model — callers chunk upstream.
+    r = await client.post(
+        f"{NOORIX_GATEWAY_BASE}/v1/embeddings",
+        json={"model": EMBED_MODEL, "input": text},
+        timeout=30.0,
+    )
     if r.status_code != 200:
         return None
-    return r.json().get("embedding")
+    data = r.json().get("data") or []
+    return data[0]["embedding"] if data else None
 
 
 async def _retrieve(query: str, client: httpx.AsyncClient) -> str:
@@ -224,18 +230,13 @@ class ChatRequest(BaseModel):
 async def agent_health() -> JSONResponse:
     model_up = False
     try:
-        async with httpx.AsyncClient() as client:
-            r = await client.get(f"{NOORIX_GATEWAY_BASE}/api/tags", timeout=4.0)
+        async with httpx.AsyncClient(headers=_noorix_headers()) as client:
+            r = await client.get(f"{NOORIX_GATEWAY_BASE}/v1/models", timeout=4.0)
             if r.status_code == 200:
-                names = [m.get("name", "") for m in r.json().get("models", [])]
-                # EXACT name:tag match (phase 19). The old prefix match
-                # reported a deleted model as reachable, because a sibling
-                # tag sharing the family name satisfied it. the local inference gateway
-                # normalises a bare name to ":latest", so normalise ours
-                # the same way before comparing. A missing tag now reads
-                # OFFLINE
-                want = AGENT_MODEL if ":" in AGENT_MODEL else f"{AGENT_MODEL}:latest"
-                model_up = want in names
+                # llama-swap: {"data": [{"id": "bolt", "name": "<display>"}, ...]}
+                # match the functional id, never the display name
+                ids = [m.get("id", "") for m in r.json().get("data", [])]
+                model_up = AGENT_MODEL in ids
     except Exception:
         model_up = False
     state = "live" if (model_up and _index_chunks) else ("degraded" if model_up else "offline")
@@ -258,7 +259,7 @@ async def agent_chat(req: ChatRequest, request: Request):
 
     async def stream() -> AsyncGenerator[str, None]:
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(headers=_noorix_headers()) as client:
                 context = await _retrieve(req.message, client)
                 messages = [{"role": "system", "content": _compose_system(context)}]
                 # history is bounded by a character budget too — an 8-message
@@ -283,7 +284,7 @@ async def agent_chat(req: ChatRequest, request: Request):
                 # the raised num_predict gives the answer room after reasoning.
                 for payload in ({**base, "think": False}, base):
                     async with client.stream(
-                        "POST", f"{NOORIX_GATEWAY_BASE}/api/chat", json=payload,
+                        "POST", f"{NOORIX_GATEWAY_BASE}/v1/chat/completions", json=payload,
                         timeout=httpx.Timeout(120.0, connect=8.0),
                     ) as r:
                         if r.status_code != 200:
@@ -297,18 +298,26 @@ async def agent_chat(req: ChatRequest, request: Request):
                             detail = body.decode("utf-8", "replace")[:160]
                             yield f"data: {json.dumps({'error': f'model rejected {r.status_code}: {detail}'})}\n\n"
                             return
+                        # llama-swap streams OpenAI SSE: "data: {json}" lines
+                        # terminated by "data: [DONE]". Bare lines are SSE
+                        # comments/keepalives — skipped, not parsed.
                         async for line in r.aiter_lines():
-                            if not line:
+                            if not line or not line.startswith("data:"):
                                 continue
+                            payload = line[len("data:"):].strip()
+                            if payload == "[DONE]":
+                                break
                             try:
-                                obj = json.loads(line)
+                                obj = json.loads(payload)
                             except json.JSONDecodeError:
                                 continue
-                            delta = (obj.get("message") or {}).get("content", "")
+                            choices = obj.get("choices") or []
+                            if not choices:
+                                continue
+                            delta = (choices[0].get("delta") or {}).get("content", "") or \
+                                    (choices[0].get("message") or {}).get("content", "")
                             if delta:
                                 yield f"data: {json.dumps({'delta': delta})}\n\n"
-                            if obj.get("done"):
-                                break
                         break
             yield 'data: {"done": true}\n\n'
         except Exception as exc:

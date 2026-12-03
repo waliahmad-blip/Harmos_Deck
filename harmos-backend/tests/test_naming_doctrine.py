@@ -51,11 +51,15 @@ def test_public_surfaces_disclose_only_noorix_names():
     assert not violations, "naming doctrine violations:\n" + "\n".join(violations)
 
 
-def test_backend_agent_default_is_noorix():
+def test_backend_agent_defaults_are_functional_noorix_tags():
     agent = BACKEND / "src" / "harmos" / "api" / "v1" / "agent.py"
     text = agent.read_text()
-    assert '"noorix-embed:latest"' in text, "agent.py default must be noorix-embed"
-    assert '"bge-m3:latest"' not in text, "stale bge-m3 default still present"
+    # post-wiring: functional llama-swap tags (resolved from GET /v1/models),
+    # brand doctrine enforced on SURFACES by the surfaces test above
+    assert '"embed"' in text, "embed tag default missing"
+    assert '"bolt"' in text, "bolt chat default missing"
+    assert "bge-m3" not in text.lower(), "stale bge-m3 string present"
+    assert "ollama" not in text.lower(), "stale ollama string present"
 
 
 def test_noorix_is_the_disclosed_brand():
