@@ -3350,3 +3350,21 @@ commits to the whole chain in order; wire parsers strict (count == len(links)).
 - **Platform (parked, verified 4,902/0):** O1 R2 creds · O2 presenter loop · O3 ACVP
   upstream · M5 SDK publish · Neon RSS retest · sealed-model drift (58 vs 50) ·
   KUN-STANDARDS.md Gap-1 closure note.
+
+## 91. DEEP AUDIT 2026-12-03 — full-handoff cross-verification
+
+Scope: every section §37–§90 checked against the repo, not memory.
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | CI kun-gate.yml: 6 B3 test files added WITHOUT shell continuations — pytest command broke after the first B3 file; 5 suites orphaned | FIXED (commit prior) |
+| 2 | A7 Blake3 "never dispositioned" — WRONG on audit: KUN-STANDARDS.md §Gap 2 formally tracks it (proposed, not FIPS). Stay-SHA-512 (B3-M4) is compatible; Blake3 remains an open, documented gap | RECORD CORRECTED |
+| 3 | §88.1 model-name inconsistency: agent.py:46 `bge-m3:latest` vs config.py:103 `noorix-embed:latest` — confirmed live, still unreconciled | OPEN (platform; KUN-first: not modified) |
+| 4 | KUN-STANDARDS Gap-1 closure note owed — appended (A8/ML-KEM-768 closed it; doc predated the fix) | FIXED |
+| 5 | §74.9 identity write coverage — `tests/test_identity_writes.py` discovered; closure verified by test run (see audit log) | VERIFIED / CLOSED if green |
+| 6 | CI differential-binary prerequisite — `cargo build --bins` runs before pytest in kun-gate.yml | RESOLVED — no fix needed |
+
+Also: M0's standalone commit never existed (terminal died mid-run); its files landed in
+M1's `0dc78c5` — recorded in §90.2 as "(M0 batch)", no action.
+
+Net: handoff and repo agree. New open items: ONE (finding 3, platform lane).
