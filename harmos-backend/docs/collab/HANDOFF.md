@@ -3368,3 +3368,51 @@ Also: M0's standalone commit never existed (terminal died mid-run); its files la
 M1's `0dc78c5` — recorded in §90.2 as "(M0 batch)", no action.
 
 Net: handoff and repo agree. New open items: ONE (finding 3, platform lane).
+
+## 92. PL1 — NOORIX NAMING DOCTRINE + TRANSPORT WIRING (closed 2026-12-03)
+
+**Founder doctrine (standing):** only Noorix names are disclosed on any
+user-visible surface. Third-party model names must not leak to the
+frontend, SDKs, or OpenAPI-promoted docstrings.
+
+### 92.1 Naming (commits 488b8e7, 88577f1-lineage)
+
+- CI gate: `tests/test_naming_doctrine.py` — scans frontend/src, both SDKs,
+  backend `api/` + `schemas/` for `bge-m3`, `bge-reranker`, `llama-server`,
+  `llama.cpp`, `ollama`. A leak fails the ship.
+- Fixed: agent.py default tag, oracle.py ×5 docstrings (+ honest 2560-dim),
+  bazar.py docstring, agent.py prose (5 lines), stream comment.
+- Internal runtime identifiers keep technical values (config.py model tags,
+  service internals) — engineer-facing, not user-facing.
+
+### 92.2 Transport wiring (measured, live-proven)
+
+| Fact | Value |
+|---|---|
+| Inference endpoint | llama-swap `http://127.0.0.1:8088` (OpenAI shape, no auth) |
+| Env var (single) | `HARMOS_AGENT_NOORIX_GATEWAY` — zero Ollama traces, no legacy shim |
+| Embed | `POST /v1/embeddings`, tag `embed` = Qwen3 Embedding 4B, **2560-dim measured** |
+| Chat | `POST /v1/chat/completions`, default tag **bolt** (E4B router; memphis 27B serves the agent mesh — heavy chat contends) |
+| Stream | OpenAI SSE: `data: {choices[0].delta.content}`, `data: [DONE]` |
+| Rerank | **No rerank route/model exists** — cosine-via-embed, one batch call, query embedded once |
+| `ORACLE_EMBED_DIM` | 1024 → **2560** (config.py:104) |
+| `ORACLE_EMBED_BASE` | → `http://127.0.0.1:8088` (was the dead :11434) |
+| `ORACLE_RERANK_BASE` | RETIRED (no consumers) |
+| Auth | `HARMOS_AGENT_NOORIX_AUTH` optional header, empty default — gateway security restore = config, not code |
+| Limits | embed ctx 2048 tok; ≤2 concurrent calls; shared queue with the 305-agent mesh; model load evicts resident |
+| Purge | option A approved: derived embedding index rebuilds at 2560 (purge tool: `scripts/purge_oracle_embeddings.py`) |
+
+### 92.3 Live smoke scoreboard (all four legs, real :8088)
+
+- embed: 2560 dims ✅ · health: `live`/bolt/72 docs ✅ · chat stream: 1 delta "ok" ✅ ·
+  rerank: lattice 0.597 > gardening 0.362, semantic ordering correct ✅
+- Gates: naming 3/3 · agent 25/25 · imports clean
+
+### 92.4 Traps banked this lane
+
+- Never copy match patterns from a lowercased scan — normalize at the site.
+- A patch block that prints success without an on-disk read-back assertion lies.
+- Wrong assumptions cost runs: "legacy compat" env shim built for a service that
+  was already dead — ask the Founder before disposing identifiers.
+- Smoke scripts must not contain placeholder hacks; they die mid-run and mask results.
+- `cargo fix` on `#[cfg(test)]` modules strips test-only imports (from B3 hygiene).

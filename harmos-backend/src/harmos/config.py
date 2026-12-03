@@ -100,8 +100,10 @@ class Settings(BaseSettings):
     # ── ORACLE semantic retrieval (ledger D158 §6) ──
     # BGE-M3 embeddings and the bge-reranker-v2-m3 runtime, both loopback.
     ORACLE_EMBED_BASE: str = "http://127.0.0.1:8088"
-    ORACLE_EMBED_MODEL: str = "embed"     # BGE-M3, 1024-dim
+    ORACLE_EMBED_MODEL: str = "embed"     # Noorix embed (Qwen3 Embedding 4B, 2560-dim measured 2026-12-03)
     ORACLE_EMBED_DIM: int = 2560
+    # RETIRED 2026-12-03: no rerank route exists on llama-swap; cosine-via-embed
+    # replaced it (oracle_semantic.rerank). Kept only for env compat.
     ORACLE_RERANK_BASE: str = "http://127.0.0.1:8091/v1"
     ORACLE_RERANK_MODEL: str = "bge-reranker-v2-m3"
     ORACLE_RAG_STORE: str = str(ROOT_DIR / "oracle_rag.sqlite")
