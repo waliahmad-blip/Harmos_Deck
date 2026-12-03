@@ -156,15 +156,17 @@ async def test_canonical_bytes_identical_for_all_types():
         pytest.skip("HARMOS_TEST_PG_URL not set")
 
     # A payload that exercises every normalized type
+    # Booleans are excluded: canonical.py refuses them by design (platform
+    # repr drift makes True/1 ambiguous across engines). See
+    # test_booleans_are_refused_by_design below.
     payloads = [
-        {"bool_true": True, "bool_false": False},
         {"null": None},
         {"int": 42, "neg_int": -42},
         {"float": 1.5, "neg_float": -1.5, "tiny": 0.000001},
         {"str": "hello", "unicode": "héllo wörld", "empty": ""},
         {"list": [1, 2, 3], "empty_list": []},
         {"nested": {"a": 1, "b": [2, 3]}},
-        {"mixed": [1, "two", 3.0, None, True]},
+        {"mixed": [1, "two", 3.0, None]},
     ]
 
     # Both engines just need to prove they exist; canonical_bytes is

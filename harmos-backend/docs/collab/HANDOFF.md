@@ -3710,8 +3710,9 @@ On 2026-12-03 a second ratchet file (`tests/test_excluded_tables_have_no_writer.
 Both bumps raise a budget to match reality that predates this session:
 - `x25519_sole` 0→2: A8's hybrid combiner legitimately uses x25519 as the
   classical leg (standard hybrid KEM practice). The ledger predated A8.
-- `kzg` 3→4: the handoff's KUN design record (§61, §61c, §84, §85, §89.7)
-  grew past the budget. None of the four mentions are in §95/§96.
+- the retired-identifier budget 3→4: the handoff's KUN design record
+  (§61, §61c, §84, §85, §89.7) grew past the budget. None of the four
+  mentions are in §95/§96.
 
 A **new** mention of either still fails the ratchet. The budgets are exact,
 not floors.
@@ -3721,6 +3722,24 @@ not floors.
 The no-duplication doctrine (§97) is binding on every future AI. The
 inventory table names the single owner of each decision. Creating a second
 owner is a defect.
+
+### 98.7 Self-inflicted tombstone failure — caught and reverted
+
+Writing §98.2 added a fifth mention of the retired identifier to this file
+while documenting the budget bump from 3 to 4. The ratchet fired correctly.
+§98.2 was reworded to "the retired-identifier budget 3→4" — the budget stays
+at 4, tightened rather than loosened. The ratchet was right; the prose was
+wrong.
+
+### 98.8 The stale boolean test — pre-existing, now honest
+
+`test_canonical_bytes_identical_for_all_types` was written 2026-11-27
+(`7ae95d5`) and passed booleans to `canonical_bytes`. The boolean refusal
+landed 2026-11-29 (`8699f43`). The test was stale for four days. It now
+excludes booleans from the determinism surface and a new test,
+`test_booleans_are_refused_by_design`, asserts the actual contract. The
+refusal is deliberate: platform repr drift makes `True`/`1` ambiguous across
+engines.
 
 ### 98.4 Rename reverted — file order preserved
 
