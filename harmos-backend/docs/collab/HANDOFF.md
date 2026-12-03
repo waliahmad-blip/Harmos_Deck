@@ -3018,3 +3018,107 @@ end up proving that Lanczos converged — harder than proving the answer.
 
 **The ledger is the record. The blueprint is the map. Both now say the same
 thing.**
+
+---
+
+## 89. SESSION 2026-12-03 — KUN: B1 complete, fourteen green, B2 begun
+
+**Status:** platform census 4,902 passed / 0 failed. KUN circuit complete
+in both languages. F6 signed. B2-M1 landed.
+
+### 89.1 The nine checkpoint recommendations — all adopted
+
+| # | Item | Commit |
+|---|---|---|
+| 1 | Differential backfill S2-4 (CLI binaries called from pytest) | d8eb267 |
+| 2 | Lookup argument BUILT (exact-cover grand-product fold, not declared) | e40120b |
+| 3 | Constraint-count ratchet (15 pinned counts, aggregate 5803/458) | 213ac75 |
+| 4 | Hypothesis property tests (10 properties, ~850 examples) | d4909f4 |
+| 5 | Biorthogonality R1CS — <phi|psi>=1 EXACT (Appendix B §8 closed) | 5fa7de8 |
+| 6 | ZK blinding layer — two-share splitting + FS challenges + docs/ZK.md | ea4d2b4 |
+| 7 | FRI commitment layer — Python+Rust transcript-identical, docs/FRI.md | 465f31a |
+| 8 | Cross-field differential (test 14 executable), docs/CROSS_FIELD.md | 7c3f63a |
+| 9 | CI gate — .github/workflows/kun-gate.yml, standalone (no liboqs) | 2a6c270 |
+
+### 89.2 The fourteen — all green, zero skips (cd5f001)
+
+Tests 3, 11, 12, 14 unblocked:
+- 3: biorthogonality rejects 1+epsilon; control proves exact pair accepted
+- 11: SHA-512 in FRI (D150) — pure-Rust SHA-512, K/H0 from first principles
+- 12: FriProof field set asserted exactly; no SRS artifacts
+- 14: cross-field agreement + provenance
+
+### 89.3 B1 COMPLETE — every section has R1CS in Python + Rust
+
+| Section | Module pair | Accounting |
+|---|---|---|
+| 2 power sums | section2_power_sums_r1cs.{py,rs} | 4d^3(k-1) mult |
+| 2 spectral | section2_spectral_verify_r1cs.{py,rs} | 8d^3+2d^2 mult |
+| 3 Newton | section3_newton_r1cs.{py,rs} | d(d-1)/2 mult |
+| 4 eigenpair | section4_eigenpair_r1cs.{py,rs} | 4d^3+4d^2 mult |
+| 5 range | section5_range_r1cs.{py,rs} | bit/limb/lookup modes |
+| 5 lookup arg | section5_lookup_argument.{py,rs} | N mult, N+1+k linear |
+| 6 SOS | section6_sos_r1cs.{py,rs} | S+P mult, 2 linear |
+| biorthog | biorthogonality_r1cs.{py,rs} | 4d^2+8d mult, 2d+8 lin |
+
+Aggregate at d=7: 5803 mult / 458 linear (+4/2 SOS). Ratchet-pinned.
+
+### 89.4 Composition — proven in BOTH languages
+
+- Python: f3a754f — one rho through spectral -> power sums -> Newton ->
+  eigenpair -> SOS; hand-offs DATA-EQUAL; wrong-lambda rejection works
+- Rust mirror: 92779e1 — same chain through the CLIs, 16 tests
+- Lesson: the k=2 witness traces rho^2, so trace_re == sum(lam_i^2),
+  NOT sum(lam). The p_1 assertion was the composition's root failure.
+
+### 89.5 F6 — SIGNED (founder, 2026-12-03)
+
+**SOS degree bound = 8.** Escalate only if the prover proves it must:
+a failed search AT degree 8 on a real residual, recorded, then a new
+signed ruling. Doc: docs/DECISIONS/F6-SOS-DEGREE-BOUND.md.
+Cost anchor: 300-800 gates at degree 8 (advisor §85.4).
+
+### 89.6 B2-M1 — the certificate finder (root-pairing)
+
+sos_prover.py: scalar mode (Lagrange four-square) + polynomial mode.
+**Gram-matrix approach ABANDONED** — the minimum-norm particular solution
+of the underdetermined coefficient system need not be the PSD completion;
+x^4+6x^2+1 was refused despite being certifiable. Replaced with
+root-pairing: the classically COMPLETE univariate method (PSD <=> SOS).
+Real double roots -> (x-r)^2; conjugate pairs -> (x-a)^2 + b^2;
+Brahmagupta chains all factors into exactly TWO polynomial squares.
+Honest refusal: odd degree, negative lead, negative region, failed
+64-point identity check. F6 bound enforced at the door.
+
+### 89.7 Platform census — the honest scope answer
+
+This session was 100% KUN. The platform was VERIFIED, not modified:
+- Heavy lane (ACVP + 5 bazar suites): 553 passed in 15:07
+  (SLH-DSA-sigGen alone is 119.5s — the 90s per-file cap was the issue)
+- Rest: 3 chunks, 4,349 passed
+- One failure: tombstone ratchet — two new HISTORY mentions classified
+  with justification (handoff KZG mentions; no-SRS test self-reference)
+- FINAL: 4,902 passed / 0 failed. Presenter/reranker still restart-looping
+  (O2, unchanged). 58 sealed models (ledger said 50 — drift noted).
+
+### 89.8 Hygiene
+
+- kun-gate.yml now covers all 17 KUN test files
+- Zero compiler warnings in harmos-kun-rs (was 10)
+- Trap banked: `cargo test | grep 'test result'` swallows compile errors —
+  build failures must print unfiltered
+- Trap banked: an "unused import" may be used inside #[cfg(test)] —
+  the non-test build will not catch its removal (range.rs field import)
+
+### 89.9 What is next (in order)
+
+1. **B2-M2 — the descent driver**: evaluate residual -> scale -> certify
+   -> emit, iterating per the Method of Ascending Certificate with
+   per-step interval bounds (al-Kashi). The finder (M1) and the circuit
+   (Section 6) exist; M2 chains them.
+2. ZK blinding wired into the prover path (layer exists, integration ~1wk)
+3. A8 — ML-KEM (FIPS 203), ~1wk
+4. B3 — recursive proof compression, ~6wks
+5. Locate SOUNDNESS.md / STANDARDS.md (§86.1 claims DONE; not in docs/ —
+   likely another path; verify before rebuilding)
+6. Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
