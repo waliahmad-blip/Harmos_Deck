@@ -24,21 +24,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-@dataclass(frozen=True)
-class MulConstraint:
-    """One R1CS multiplication: out == a * b."""
-
-    out: str
-    a: str
-    b: str
+from harmos.lib.kun.r1cs_types import MulConstraint  # noqa: F401 — re-export (§104)
 
 
-@dataclass(frozen=True)
-class LinearConstraint:
-    """One R1CS linear relation: sum(coeff * var) == constant."""
-
-    terms: tuple[tuple[str, float], ...]
-    constant: float
+from harmos.lib.kun.r1cs_types import LinearConstraint  # noqa: F401 — re-export (§104)
 
 
 def _check_n(n_bits: int) -> None:
