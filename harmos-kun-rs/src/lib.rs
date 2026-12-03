@@ -372,3 +372,5 @@ pub mod cross_field;
 pub mod sha512;
 
 pub mod section6_sos_r1cs;
+
+pub mod batched;
