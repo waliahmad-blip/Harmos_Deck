@@ -3268,3 +3268,85 @@ missing from §89.10's trap list:
   driver stops honestly — a stall is reported, never papered over.
 - DescentResult.axis_steps_final exposes the per-axis state for
   diagnosis.
+
+## 90. SESSION 2026-12-03 (cont.) — B3 CLOSED: recursive proof compression chapter
+
+**Status:** B3 complete, M0–M6 all landed, measured, committed. Ungated KUN scope: DONE.
+**Commits:** `0dc78c5` (M1) → `50f0d76` (hygiene). All local, none pushed.
+
+### 90.1 Results (all measured, never projected)
+
+| Scheme | Bytes | vs flat |
+|---|---|---|
+| flat: T=4 separate single-trace proofs, f=2 | 50,048 | 1.00x |
+| batched f=2 | 12,704 | 3.94x |
+| **batched f=4 (ADOPTED)** | **6,464** | **7.74x** |
+| f=4 + 8 inner certificates (full disclosure) | 11,472 | 4.36x |
+| f=4 + accumulator (tip + 8 links) | 7,048 | 7.10x |
+
+Floor: **124.83 bits preserved** at every stage (B3-FLOOR-L1.md, B3-M5-COMPOSED-FLOOR.md).
+Baseline: `dev/kun/b3_baseline.json` (PROFILED — FriProof 5,208B est, queries = 95.9%).
+
+### 90.2 Milestones
+
+| M | Deliverable | Commit |
+|---|---|---|
+| M0 | profiler + B3-RECURSION-DESIGN.md | (M0 batch) |
+| M1 | entry-point pinned, PROFILED baseline, analyzer + projections | 0dc78c5 |
+| M2 | L1 batched FRI, Py+Rust differential, floor appendix | 7449c53 |
+| M3 | fold-factor measured — f=4 adopted (49.1% smaller), decision doc | e98d563 |
+| M4 | fold-chain R1CS, counts pinned, real-proof witnesses, inner-hash ruling | 7ceed26 |
+| M5 | one-level recursion scaffold, FS-bound statements, composed floor | b5876ed |
+| M6 | chained certificate accumulator + final report | fe2b5c2 |
+| — | hygiene: zero warnings, cargo-fix damage repaired | 50f0d76 |
+
+### 90.3 New files
+
+- `src/harmos/lib/kun/{batched,batched_r1cs,recursion,accumulate}.py`
+- `harmos-kun-rs/src/{batched,batched_r1cs,recursion,accumulate}.rs` (mirrors, byte-identical wires)
+- `harmos-kun-rs/src/bin/kun_{batched_diff,b3r1cs_diff,recur_diff,accum_diff}.rs`
+- `tests/test_kun_b3_{profile,analyze,batched,r1cs,recursion,accumulate}.py` — 45 B3 tests
+- `dev/kun/{profile_fri_proof,pin_fri_entrypoint,b3_analyze,b3_m3_measure,b3_final_report}.py`
+- `docs/DECISIONS/B3-{RECURSION-DESIGN,BASELINE,FLOOR-L1,M3-DECISION,M4-INNER-HASH,M5-COMPOSED-FLOOR,M6-ACCUMULATION,FINAL-REPORT}.md`
+
+Rust lib: 193 → **213 tests**, zero warnings. Key contracts: KoalaBear P=2130706433;
+rho bound to root₀ pre-challenge; alphas FS-derived from roots; statement hash binds
+outer roots + final values; accumulator link_i = H(DOMAIN ‖ link_{i−1} ‖ stmt_i), tip
+commits to the whole chain in order; wire parsers strict (count == len(links)).
+
+### 90.4 Decisions & honest boundaries (standing)
+
+- F6 degree 8 signed · D100 residual-only/sixteen rows/N=7 · fourteen tests 14/14 ·
+  stay-SHA-512 inner hash (rec 1 offered, not adopted; Poseidon2 rec 2 open post-launch).
+- Recursion proves verifier compliance; adds no strength beyond the outer FRI.
+- Accumulator aggregates/orders; does NOT fold verifier work — Nova-style folding is
+  the post-launch payoff.
+- Adopted compression is batched f=4 only; certificates restate the witness (binding +
+  auditability, not bytes).
+
+### 90.5 Trap bank additions (paid for in failures — do not repeat)
+
+- `pub(crate)` is invisible to `src/bin/*` CLIs — they are separate crates; promote to `pub`.
+- Wire writers/readers need roundtrip tests in BOTH languages — the differential only
+  exercises one direction (rho 8B vs 16B cost a run).
+- `usize % u64` needs an explicit cast (`% (P as usize)`).
+- Hand-count constraint pins must be machine-recounted before committing — the (4,2,4)
+  pin was wrong, the code was right.
+- `|| true` on `cargo test` hides silent failures — always grep `test result` visibly.
+- `cargo fix` is NOT safe on `#[cfg(test)]` modules whose imports are test-only — it
+  strips them and can mangle expressions (E0422/E0425/E0658). Run cargo fix and the
+  full test suite in the SAME block, never separate turns.
+- Dev scripts under `dev/kun/` resolve BACKEND with `parents[2]`, not `parents[1]`
+  (cost two runs before it stuck).
+- Wrap every block in `bash <<'SH'` — bare `set -euo pipefail` killed the Founder's
+  terminal once this session (§5 rule re-learned the hard way).
+
+### 90.6 Current state & what remains
+
+- **Ungated KUN: NONE.** Post-launch only: B4 Go/WASM (4mo) · B5 formal spec (4mo) ·
+  B7 GPU prover (4wks) · Nova-style verifier folding · C1–C3 (GATED) · C4/C5 · D1–D3.
+- **GATED (founder):** F1 root ceremony · F4 SLH (D83) · F5 three per-plane judgements ·
+  A9 Genesis MPC · **PUSH (~40 local commits incl. kun-gate.yml + all of B3)**.
+- **Platform (parked, verified 4,902/0):** O1 R2 creds · O2 presenter loop · O3 ACVP
+  upstream · M5 SDK publish · Neon RSS retest · sealed-model drift (58 vs 50) ·
+  KUN-STANDARDS.md Gap-1 closure note.
