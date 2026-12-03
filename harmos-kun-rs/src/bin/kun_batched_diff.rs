@@ -12,12 +12,13 @@ fn main() {
         .map(|x| x.parse().expect("uint"))
         .collect();
     let (t, n0, final_size, q) = (header[0], header[1], header[2], header[3]);
+    let fold = if header.len() > 4 { header[4] } else { 2 };
     let mut traces = Vec::new();
     for _ in 0..t {
         let line = lines.next().expect("trace line");
         traces.push(line.split(',').map(|x| x.trim().parse().expect("elem")).collect());
     }
-    let pr = prove(&traces, n0, final_size, q);
+    let pr = prove(&traces, n0, final_size, q, fold);
     let hexs: String = serialize(&pr).iter().map(|b| format!("{:02x}", b)).collect();
     println!("{}", hexs);
 }

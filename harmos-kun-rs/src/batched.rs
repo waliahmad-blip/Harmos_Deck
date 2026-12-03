@@ -1,5 +1,5 @@
-//! B3-M2 — L1 multi-trace batched FRI. Mirror of harmos.lib.kun.batched.
-//! Byte-identical serialization; differential via kun_batched_diff CLI.
+//! B3-M2/M3 — L1 multi-trace batched FRI with configurable fold factor.
+//! Mirror of harmos.lib.kun.batched — byte-identical serialization (wire v2).
 
 pub const P: u64 = 2_130_706_433;
 
@@ -9,8 +9,6 @@ const SIDE_L: u8 = 0;
 const SIDE_R: u8 = 1;
 const SIDE_P: u8 = 2;
 
-// Self-contained SHA-512 (reconciliation with the crate's first-principles
-// sha512 is a follow-up; this keeps the module dependency-free).
 const K512: [u64; 80] = [
     0x428a2f98d728ae22, 0x7137449123ef65cd, 0xb5c0fbcfec4d3b2f, 0xe9b5dba58189dbbc,
     0x3956c25bf348b538, 0x59f111f1b605d019, 0x923f82a4af194f9b, 0xab1c5ed5da6d8118,
@@ -134,55 +132,77 @@ fn merkle_levels(leaves: &[[u8; 64]]) -> Vec<Vec<[u8; 64]>> {
         let mut nxt = Vec::with_capacity((cur.len() + 1) / 2);
         let mut i = 0;
         while i + 1 < cur.len() {
-            nxt.push(h(&[&cur[i], &cur[i + 1]]));
+            nxt.push(h(&[&cur[i][..], &cur[i + 1][..]]));
             i += 2;
         }
         if cur.len() % 2 == 1 {
-            nxt.push(cur[cur.len() - 1]); // promotion, never duplicated
+            nxt.push(cur[cur.len() - 1]);
         }
         levels.push(nxt);
     }
     levels
 }
 
-fn auth_path(stack: &[Vec<[u8; 64]>], mut idx: usize) -> Vec<(u8, [u8; 64])> {
+fn range_path(stack: &[Vec<[u8; 64]>], base: usize, span: usize) -> Vec<(u8, [u8; 64])> {
+    assert!(span.is_power_of_two() && span >= 1, "span must be power of two");
+    assert!(base % span == 0, "base must be aligned to span");
+    let level = span.trailing_zeros() as usize;
+    let mut pos = base >> level;
     let mut entries = Vec::new();
-    for cur in stack {
+    for cur in stack.iter().skip(level) {
         if cur.len() == 1 {
             break;
         }
-        if idx % 2 == 0 {
-            if idx + 1 < cur.len() {
-                entries.push((SIDE_R, cur[idx + 1]));
+        if pos % 2 == 0 {
+            if pos + 1 < cur.len() {
+                entries.push((SIDE_R, cur[pos + 1]));
             } else {
-                entries.push((SIDE_P, cur[idx]));
+                entries.push((SIDE_P, cur[pos]));
             }
         } else {
-            entries.push((SIDE_L, cur[idx - 1]));
+            entries.push((SIDE_L, cur[pos - 1]));
         }
-        idx /= 2;
+        pos >>= 1;
     }
     entries
 }
 
-fn verify_path(leaf: [u8; 64], entries: &[(u8, [u8; 64])], root: &[u8; 64]) -> bool {
-    let mut cur = leaf;
+fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64]) -> bool {
+    let mut cur: Vec<[u8; 64]> = subtree.to_vec();
+    while cur.len() > 1 {
+        let mut nxt = Vec::with_capacity((cur.len() + 1) / 2);
+        let mut i = 0;
+        while i + 1 < cur.len() {
+            nxt.push(h(&[&cur[i][..], &cur[i + 1][..]]));
+            i += 2;
+        }
+        if cur.len() % 2 == 1 {
+            nxt.push(cur[cur.len() - 1]);
+        }
+        cur = nxt;
+    }
+    let mut node = cur[0];
     for (side, sib) in entries {
-        cur = match *side {
-            SIDE_L => h(&[&sib[..], &cur[..]]),
-            SIDE_R => h(&[&cur[..], &sib[..]]),
-            _ => cur,
+        node = match *side {
+            SIDE_L => h(&[&sib[..], &node[..]]),
+            SIDE_R => h(&[&node[..], &sib[..]]),
+            _ => node,
         };
     }
-    cur == *root
+    node == *root
 }
 
-fn fold(vals: &[u64], alpha: u64) -> Vec<u64> {
-    assert!(vals.len() % 2 == 0, "fold requires even-length level");
-    let inv = (1 + P - alpha % P) % P;
-    vals.chunks(2)
-        .map(|c| {
-            ((c[0] as u128 * inv as u128 + c[1] as u128 * alpha as u128) % P as u128) as u64
+fn fold(vals: &[u64], alpha: u64, f: usize) -> Vec<u64> {
+    assert!(vals.len() % f == 0, "fold requires level length divisible by f");
+    vals.chunks(f)
+        .map(|g| {
+            let mut acc: u128 = 0;
+            let mut apow: u128 = 1;
+            for v in g {
+                acc = (acc + apow * *v as u128) % P as u128;
+                apow = apow * alpha as u128 % P as u128;
+            }
+            acc as u64
         })
         .collect()
 }
@@ -210,16 +230,14 @@ fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
 
 #[derive(Clone, Debug)]
 pub struct LevelQuery {
-    pub a: u64,
-    pub b: u64,
+    pub values: Vec<u64>,
     pub path: Vec<(u8, [u8; 64])>,
 }
 
 #[derive(Clone, Debug)]
 pub struct QueryProof {
     pub idx0: usize,
-    pub payload_a: Vec<u64>,
-    pub payload_b: Vec<u64>,
+    pub group0: Vec<Vec<u64>>,
     pub path0: Vec<(u8, [u8; 64])>,
     pub levels: Vec<LevelQuery>,
 }
@@ -230,6 +248,7 @@ pub struct BatchedProof {
     pub n0: usize,
     pub final_size: usize,
     pub q: usize,
+    pub fold_factor: usize,
     pub root0: [u8; 64],
     pub rho: u64,
     pub round_roots: Vec<[u8; 64]>,
@@ -237,11 +256,28 @@ pub struct BatchedProof {
     pub queries: Vec<QueryProof>,
 }
 
-pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize) -> BatchedProof {
+fn decompose(n0: usize, final_size: usize, f: usize) -> usize {
+    assert!(f >= 2 && f.is_power_of_two(), "fold must be power of two >= 2");
+    assert!(
+        n0.is_power_of_two() && final_size.is_power_of_two() && n0 > final_size,
+        "bad domain"
+    );
+    let mut x = n0 / final_size;
+    let mut r = 0usize;
+    while x > 1 {
+        assert!(x % f == 0, "n0/final_size must be a power of fold factor");
+        x /= f;
+        r += 1;
+    }
+    assert!(x == 1 && r >= 1, "domain does not decompose");
+    r
+}
+
+pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_factor: usize) -> BatchedProof {
     let t_count = traces.len();
+    let f = fold_factor;
     assert!(t_count > 0, "no traces");
-    assert!(n0.is_power_of_two() && n0 > final_size, "bad domain");
-    assert!(final_size.is_power_of_two(), "bad final size");
+    let r = decompose(n0, final_size, f);
     for tr in traces {
         assert_eq!(tr.len(), n0, "trace length mismatch");
         for v in tr {
@@ -274,14 +310,13 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize) -> Bat
             &roots.last().unwrap()[..],
             &k.to_be_bytes()[..],
         ]);
-        let nxt = fold(val_levels.last().unwrap(), alpha);
+        let nxt = fold(val_levels.last().unwrap(), alpha, f);
         let leaves: Vec<[u8; 64]> = nxt.iter().map(|v| leafk(*v)).collect();
         let stk = merkle_levels(&leaves);
         roots.push(stk.last().unwrap()[0]);
         val_levels.push(nxt);
         stacks.push(stk);
     }
-    let r = roots.len() - 1;
     let final_values = val_levels.last().unwrap().clone();
     let mut transcript = Vec::new();
     for rt in &roots {
@@ -293,25 +328,24 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize) -> Bat
     let mut queries = Vec::new();
     for &idx0 in &query_indices(n0, q, &transcript) {
         let mut i = idx0;
-        let base = i & !1usize;
-        let payload_a: Vec<u64> = traces.iter().map(|tr| tr[base]).collect();
-        let payload_b: Vec<u64> = traces.iter().map(|tr| tr[base + 1]).collect();
-        let path0 = auth_path(&stacks[0], base);
+        let base0 = (i / f) * f;
+        let group0: Vec<Vec<u64>> = (0..f)
+            .map(|j| traces.iter().map(|tr| tr[base0 + j]).collect())
+            .collect();
+        let path0 = range_path(&stacks[0], base0, f);
         let mut lqs = Vec::new();
         for k in 1..r {
-            i >>= 1;
-            let base_k = i & !1;
+            i /= f;
+            let base_k = (i / f) * f;
             let vl = &val_levels[k];
             lqs.push(LevelQuery {
-                a: vl[base_k],
-                b: vl[base_k + 1],
-                path: auth_path(&stacks[k], base_k),
+                values: vl[base_k..base_k + f].to_vec(),
+                path: range_path(&stacks[k], base_k, f),
             });
         }
         queries.push(QueryProof {
             idx0,
-            payload_a,
-            payload_b,
+            group0,
             path0,
             levels: lqs,
         });
@@ -321,6 +355,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize) -> Bat
         n0,
         final_size,
         q,
+        fold_factor: f,
         root0,
         rho,
         round_roots: roots[1..].to_vec(),
@@ -330,7 +365,11 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize) -> Bat
 }
 
 pub fn verify(pr: &BatchedProof) -> bool {
+    let f = pr.fold_factor;
     let t_count = pr.trace_count;
+    if f < 2 || !f.is_power_of_two() {
+        return false;
+    }
     if pr.final_values.len() != pr.final_size {
         return false;
     }
@@ -341,6 +380,19 @@ pub fn verify(pr: &BatchedProof) -> bool {
         return false;
     }
     let r = pr.round_roots.len();
+    if r == 0 {
+        return false;
+    }
+    let mut expect_n0 = pr.final_size;
+    for _ in 0..r {
+        expect_n0 = match expect_n0.checked_mul(f) {
+            Some(v) => v,
+            None => return false,
+        };
+    }
+    if expect_n0 != pr.n0 {
+        return false;
+    }
     if pr.rho != challenge(&[b"kun/batch/rho".as_slice(), &pr.root0[..]]) {
         return false;
     }
@@ -363,74 +415,67 @@ pub fn verify(pr: &BatchedProof) -> bool {
         if qp.idx0 >= pr.n0 {
             return false;
         }
-        if qp.payload_a.len() != t_count || qp.payload_b.len() != t_count {
+        if qp.group0.len() != f || qp.group0.iter().any(|g| g.len() != t_count) {
+            return false;
+        }
+        if qp.group0.iter().flatten().any(|v| *v >= P) {
             return false;
         }
         if qp.levels.len() + 1 != r {
             return false;
         }
-        if qp
-            .payload_a
-            .iter()
-            .chain(qp.payload_b.iter())
-            .any(|v| *v >= P)
-        {
+        let combined: Vec<u64> = (0..f)
+            .map(|j| {
+                let mut acc: u128 = 0;
+                let mut rpow: u128 = 1;
+                for v in &qp.group0[j] {
+                    acc = (acc + rpow * *v as u128) % P as u128;
+                    rpow = rpow * pr.rho as u128 % P as u128;
+                }
+                acc as u64
+            })
+            .collect();
+        let leaves0: Vec<[u8; 64]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
+        if !verify_range(&leaves0, &qp.path0, &roots[0]) {
             return false;
         }
-        let la = leaf0(&qp.payload_a);
-        let lb = leaf0(&qp.payload_b);
-        if qp.path0.is_empty() || qp.path0[0] != (SIDE_R, lb) {
-            return false;
-        }
-        if !verify_path(la, &qp.path0, &roots[0]) {
-            return false;
-        }
-        let comb = |payload: &Vec<u64>| -> u64 {
-            let mut acc: u128 = 0;
-            let mut rpow: u128 = 1;
-            for v in payload {
-                acc = (acc + rpow * *v as u128) % P as u128;
-                rpow = rpow * pr.rho as u128 % P as u128;
-            }
-            acc as u64
-        };
-        let mut a = comb(&qp.payload_a);
-        let mut b = comb(&qp.payload_b);
         let mut i = qp.idx0;
         for k in 0..r {
-            if k >= 1 {
+            let vals: Vec<u64> = if k == 0 {
+                combined.clone()
+            } else {
                 let lq = &qp.levels[k - 1];
-                if lq.a >= P || lq.b >= P {
+                if lq.values.len() != f {
                     return false;
                 }
-                if lq.path.is_empty() || lq.path[0] != (SIDE_R, leafk(lq.b)) {
+                if lq.values.iter().any(|v| *v >= P) {
                     return false;
                 }
-                if !verify_path(leafk(lq.a), &lq.path, &roots[k]) {
+                let leaves: Vec<[u8; 64]> = lq.values.iter().map(|v| leafk(*v)).collect();
+                if !verify_range(&leaves, &lq.path, &roots[k]) {
                     return false;
                 }
-                a = lq.a;
-                b = lq.b;
+                lq.values.clone()
+            };
+            let mut expected: u128 = 0;
+            let mut apow: u128 = 1;
+            for v in &vals {
+                expected = (expected + apow * *v as u128) % P as u128;
+                apow = apow * alphas[k] as u128 % P as u128;
             }
-            let expected = ((a as u128 * ((1 + P - alphas[k]) as u128)
-                + b as u128 * alphas[k] as u128)
-                % P as u128) as u64;
-            i >>= 1;
-            let val = if k + 1 < r {
-                let nxt = &qp.levels[k];
-                if i % 2 == 0 {
-                    nxt.a
-                } else {
-                    nxt.b
+            i /= f;
+            if k + 1 < r {
+                let nxt = &qp.levels[k].values;
+                if expected != nxt[i % f] as u128 {
+                    return false;
                 }
             } else {
                 if i >= pr.final_size {
                     return false;
                 }
-                pr.final_values[i]
-            };
-            if expected != val {
-                return false;
+                if expected != pr.final_values[i] as u128 {
+                    return false;
+                }
             }
         }
     }
@@ -443,6 +488,7 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
     o.extend_from_slice(&(pr.n0 as u32).to_be_bytes());
     o.extend_from_slice(&(pr.final_size as u32).to_be_bytes());
     o.extend_from_slice(&(pr.q as u32).to_be_bytes());
+    o.extend_from_slice(&(pr.fold_factor as u32).to_be_bytes());
     o.extend_from_slice(&pr.root0);
     o.extend_from_slice(&(pr.rho as u128).to_be_bytes());
     o.extend_from_slice(&(pr.round_roots.len() as u32).to_be_bytes());
@@ -456,9 +502,10 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
     o.extend_from_slice(&(pr.queries.len() as u32).to_be_bytes());
     for qp in &pr.queries {
         o.extend_from_slice(&(qp.idx0 as u32).to_be_bytes());
-        for payload in [&qp.payload_a, &qp.payload_b] {
-            o.extend_from_slice(&(payload.len() as u32).to_be_bytes());
-            for v in payload {
+        o.extend_from_slice(&(qp.group0.len() as u32).to_be_bytes());
+        for g in &qp.group0 {
+            o.extend_from_slice(&(g.len() as u32).to_be_bytes());
+            for v in g {
                 o.extend_from_slice(&enc(*v));
             }
         }
@@ -469,8 +516,10 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
         }
         o.extend_from_slice(&(qp.levels.len() as u32).to_be_bytes());
         for lq in &qp.levels {
-            o.extend_from_slice(&enc(lq.a));
-            o.extend_from_slice(&enc(lq.b));
+            o.extend_from_slice(&(lq.values.len() as u32).to_be_bytes());
+            for v in &lq.values {
+                o.extend_from_slice(&enc(*v));
+            }
             o.extend_from_slice(&(lq.path.len() as u32).to_be_bytes());
             for (side, sib) in &lq.path {
                 o.push(*side);
@@ -507,22 +556,35 @@ mod tests {
     }
 
     #[test]
-    fn roundtrip_verifies() {
-        let pr = prove(&sample_traces(), 256, 16, 8);
+    fn roundtrip_fold2() {
+        let pr = prove(&sample_traces(), 256, 16, 8, 2);
+        assert!(verify(&pr));
+    }
+
+    #[test]
+    fn roundtrip_fold4() {
+        let pr = prove(&sample_traces(), 256, 16, 8, 4);
         assert!(verify(&pr));
     }
 
     #[test]
     fn tampered_final_rejected() {
-        let mut pr = prove(&sample_traces(), 256, 16, 8);
+        let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
         pr.final_values[0] ^= 1;
         assert!(!verify(&pr));
     }
 
     #[test]
-    fn tampered_payload_rejected() {
-        let mut pr = prove(&sample_traces(), 256, 16, 8);
-        pr.queries[0].payload_a[0] ^= 1;
+    fn tampered_group_rejected() {
+        let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
+        pr.queries[0].group0[0][0] ^= 1;
+        assert!(!verify(&pr));
+    }
+
+    #[test]
+    fn tampered_level_values_rejected() {
+        let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
+        pr.queries[0].levels[0].values[0] ^= 1;
         assert!(!verify(&pr));
     }
 }

@@ -1,10 +1,15 @@
-"""B3-M2 — L1 multi-trace batched FRI (docs/DECISIONS/B3-RECURSION-DESIGN.md §4 L1).
+"""B3-M2/M3 — L1 multi-trace batched FRI with configurable fold factor.
 
 T trace evaluation vectors share ONE Merkle tree (per-domain-point
 multi-value leaves), ONE folding chain, ONE query set. The combining
 challenge rho is transcript-derived (FS over the level-0 root), so the
 scheme is seedless and anti-cherry-picking carries over from §89.12.
-Mirror module: harmos-kun-rs/src/batched.rs — byte-identical serialization.
+
+B3-M3: fold_factor is now a parameter (power of two, >= 2). Folded-level
+query groups are authenticated with RANGE paths — the f contiguous leaves
+are folded to a subtree root by the verifier, then walked up with
+log2(N_k) - log2(f) siblings. Mirror: harmos-kun-rs/src/batched.rs —
+byte-identical serialization (wire v2: fold_factor is an explicit field).
 """
 from __future__ import annotations
 
@@ -71,15 +76,65 @@ def _verify_path(leaf: bytes, entries: list[tuple[int, bytes]], root: bytes) -> 
             cur = _h(sib, cur)
         elif side == SIDE_R:
             cur = _h(cur, sib)
-        # SIDE_P: promotion — node carries unchanged
     return cur == root
 
 
-def _fold(vals: list[int], alpha: int) -> list[int]:
-    if len(vals) % 2:
-        raise ValueError("fold requires even-length level")
-    inv = (1 - alpha) % P
-    return [(vals[i] * inv + vals[i + 1] * alpha) % P for i in range(0, len(vals), 2)]
+def _range_path(stack: list[list[bytes]], base: int, span: int) -> list[tuple[int, bytes]]:
+    """Auth path for the aligned perfect subtree [base, base+span) of the leaf level.
+
+    span must be a power of two and base must be a multiple of span. The
+    verifier folds the span leaves to the subtree root itself, so the path
+    starts at level log2(span) — log2(N)-log2(span) entries instead of log2(N).
+    """
+    if span < 1 or span & (span - 1):
+        raise ValueError("span must be a power of two")
+    if base % span:
+        raise ValueError("base must be aligned to span")
+    level = span.bit_length() - 1
+    pos = base >> level
+    entries: list[tuple[int, bytes]] = []
+    for cur in stack[level:]:
+        if len(cur) == 1:
+            break
+        if pos % 2 == 0:
+            if pos + 1 < len(cur):
+                entries.append((SIDE_R, cur[pos + 1]))
+            else:
+                entries.append((SIDE_P, cur[pos]))
+        else:
+            entries.append((SIDE_L, cur[pos - 1]))
+        pos >>= 1
+    return entries
+
+
+def _verify_range(subtree: list[bytes], entries: list[tuple[int, bytes]], root: bytes) -> bool:
+    """Fold the subtree leaves to their root, then walk the entries up."""
+    cur = list(subtree)
+    while len(cur) > 1:
+        nxt = [_h(cur[i], cur[i + 1]) for i in range(0, len(cur) - 1, 2)]
+        if len(cur) % 2 == 1:
+            nxt.append(cur[-1])
+        cur = nxt
+    node = cur[0]
+    for side, sib in entries:
+        if side == SIDE_L:
+            node = _h(sib, node)
+        elif side == SIDE_R:
+            node = _h(node, sib)
+    return node == root
+
+
+def _fold(vals: list[int], alpha: int, f: int) -> list[int]:
+    if len(vals) % f:
+        raise ValueError("fold requires level length divisible by fold factor")
+    out: list[int] = []
+    for i in range(0, len(vals), f):
+        acc, apow = 0, 1
+        for j in range(f):
+            acc = (acc + apow * vals[i + j]) % P
+            apow = apow * alpha % P
+        out.append(acc)
+    return out
 
 
 def _query_indices(n0: int, q: int, transcript: bytes) -> list[int]:
@@ -101,16 +156,14 @@ def _query_indices(n0: int, q: int, transcript: bytes) -> list[int]:
 
 @dataclass
 class LevelQuery:
-    a: int
-    b: int
+    values: list[int]
     path: list[tuple[int, bytes]]
 
 
 @dataclass
 class QueryProof:
     idx0: int
-    payload_a: list[int]
-    payload_b: list[int]
+    group0: list[list[int]]
     path0: list[tuple[int, bytes]]
     levels: list[LevelQuery]
 
@@ -121,6 +174,7 @@ class BatchedProof:
     n0: int
     final_size: int
     q: int
+    fold_factor: int
     root0: bytes
     rho: int
     round_roots: list[bytes]
@@ -128,12 +182,35 @@ class BatchedProof:
     queries: list[QueryProof]
 
 
-def batched_prove(traces: list[list[int]], n0: int = 256, final_size: int = 16, q: int = 8) -> BatchedProof:
+def _decompose(n0: int, final_size: int, f: int) -> int:
+    """Return the round count r with n0 == final_size * f**r, r >= 1."""
+    if f < 2 or f & (f - 1):
+        raise ValueError("fold_factor must be a power of two >= 2")
+    if n0 & (n0 - 1) or final_size & (final_size - 1) or n0 <= final_size:
+        raise ValueError("domain sizes must be powers of two with n0 > final_size")
+    x, r = n0 // final_size, 0
+    while x > 1:
+        if x % f:
+            raise ValueError("n0/final_size must be a power of fold_factor")
+        x //= f
+        r += 1
+    if x != 1 or r < 1:
+        raise ValueError("domain does not decompose under fold_factor")
+    return r
+
+
+def batched_prove(
+    traces: list[list[int]],
+    n0: int = 256,
+    final_size: int = 16,
+    q: int = 8,
+    fold_factor: int = 2,
+) -> BatchedProof:
     T = len(traces)
+    f = fold_factor
     if T == 0:
         raise ValueError("no traces")
-    if n0 & (n0 - 1) or n0 <= final_size or final_size & (final_size - 1):
-        raise ValueError("domain sizes must be powers of two with n0 > final_size")
+    r = _decompose(n0, final_size, f)
     for tr in traces:
         if len(tr) != n0:
             raise ValueError("trace length mismatch")
@@ -152,36 +229,35 @@ def batched_prove(traces: list[list[int]], n0: int = 256, final_size: int = 16, 
     while len(val_levels[-1]) > final_size:
         k = len(roots) - 1
         alpha = _challenge(b"kun/batch/alpha", roots[-1], k.to_bytes(4, "big"))
-        nxt = _fold(val_levels[-1], alpha)
+        nxt = _fold(val_levels[-1], alpha, f)
         stk = merkle_levels([_leafk(v) for v in nxt])
         roots.append(stk[-1][0])
         val_levels.append(nxt)
         stacks.append(stk)
-    r = len(roots) - 1
     final_values = list(val_levels[-1])
     transcript = b"".join(roots) + b"".join(_enc(v) for v in final_values)
-    queries = []
+    queries: list[QueryProof] = []
     for idx0 in _query_indices(n0, q, transcript):
         i = idx0
-        base = i & ~1
-        payload_a = [traces[t][base] for t in range(T)]
-        payload_b = [traces[t][base + 1] for t in range(T)]
-        path0 = _auth_path(stacks[0], base)
-        lqs = []
+        base0 = (i // f) * f
+        group0 = [[traces[t][base0 + j] for t in range(T)] for j in range(f)]
+        path0 = _range_path(stacks[0], base0, f)
+        lqs: list[LevelQuery] = []
         for k in range(1, r):
-            i >>= 1
-            base_k = i & ~1
+            i //= f
+            base_k = (i // f) * f
             lqs.append(LevelQuery(
-                val_levels[k][base_k],
-                val_levels[k][base_k + 1],
-                _auth_path(stacks[k], base_k),
+                values=list(val_levels[k][base_k:base_k + f]),
+                path=_range_path(stacks[k], base_k, f),
             ))
-        queries.append(QueryProof(idx0, payload_a, payload_b, path0, lqs))
-    return BatchedProof(T, n0, final_size, q, root0, rho, roots[1:], final_values, queries)
+        queries.append(QueryProof(idx0, group0, path0, lqs))
+    return BatchedProof(T, n0, final_size, q, f, root0, rho, roots[1:], final_values, queries)
 
 
 def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
-    T = pr.trace_count
+    T, f = pr.trace_count, pr.fold_factor
+    if f < 2 or f & (f - 1):
+        return False, "fold_factor"
     if len(pr.final_values) != pr.final_size:
         return False, "final_size"
     if any(not (0 <= v < P) for v in pr.final_values):
@@ -189,6 +265,13 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     if len(pr.queries) != pr.q:
         return False, "query_count"
     r = len(pr.round_roots)
+    if r == 0:
+        return False, "no_rounds"
+    expect_n0 = pr.final_size
+    for _ in range(r):
+        expect_n0 *= f
+    if expect_n0 != pr.n0:
+        return False, "domain_shape"
     if _challenge(b"kun/batch/rho", pr.root0) != pr.rho:
         return False, "rho"
     roots = [pr.root0, *pr.round_roots]
@@ -199,49 +282,48 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     for qp in pr.queries:
         if not (0 <= qp.idx0 < pr.n0):
             return False, "idx_range"
-        if len(qp.payload_a) != T or len(qp.payload_b) != T:
-            return False, "payload_len"
+        if len(qp.group0) != f or any(len(g) != T for g in qp.group0):
+            return False, "group0_shape"
+        if any(not (0 <= v < P) for g in qp.group0 for v in g):
+            return False, "group0_range"
         if len(qp.levels) + 1 != r:
             return False, "levels_len"
-        if any(not (0 <= v < P) for v in qp.payload_a + qp.payload_b):
-            return False, "payload_range"
-        base0 = qp.idx0 & ~1
-        la, lb = _leaf0(qp.payload_a), _leaf0(qp.payload_b)
-        if not qp.path0 or qp.path0[0] != (SIDE_R, lb):
-            return False, "sibling0"
-        if not _verify_path(la, qp.path0, pr.root0):
-            return False, "path0"
-
-        def comb(payload: list[int]) -> int:
+        combined = []
+        for j in range(f):
             acc, rpow = 0, 1
-            for v in payload:
+            for v in qp.group0[j]:
                 acc = (acc + rpow * v) % P
                 rpow = rpow * pr.rho % P
-            return acc
-
-        a, b = comb(qp.payload_a), comb(qp.payload_b)
+            combined.append(acc)
+        leaves0 = [_leaf0(qp.group0[j]) for j in range(f)]
+        if not _verify_range(leaves0, qp.path0, pr.root0):
+            return False, "path0"
         i = qp.idx0
         for k in range(r):
-            if k >= 1:
+            if k == 0:
+                vals = combined
+            else:
                 lq = qp.levels[k - 1]
-                if not (0 <= lq.a < P) or not (0 <= lq.b < P):
+                if len(lq.values) != f:
+                    return False, f"level_len{k}"
+                if any(not (0 <= v < P) for v in lq.values):
                     return False, f"level_range{k}"
-                if not lq.path or lq.path[0] != (SIDE_R, _leafk(lq.b)):
-                    return False, f"sibling{k}"
-                if not _verify_path(_leafk(lq.a), lq.path, roots[k]):
+                if not _verify_range([_leafk(v) for v in lq.values], lq.path, roots[k]):
                     return False, f"path{k}"
-                a, b = lq.a, lq.b
-            expected = (a * ((1 - alphas[k]) % P) + b * alphas[k]) % P
-            i >>= 1
+                vals = lq.values
+            expected, apow = 0, 1
+            for v in vals:
+                expected = (expected + apow * v) % P
+                apow = apow * alphas[k] % P
+            i //= f
             if k + 1 < r:
-                nxt = qp.levels[k]
-                val = nxt.a if i % 2 == 0 else nxt.b
+                if expected != qp.levels[k].values[i % f]:
+                    return False, f"fold{k}"
             else:
                 if i >= pr.final_size:
                     return False, "final_idx"
-                val = pr.final_values[i]
-            if expected != val:
-                return False, f"fold{k}"
+                if expected != pr.final_values[i]:
+                    return False, "fold_final"
     return True, "ok"
 
 
@@ -251,6 +333,7 @@ def serialize(pr: BatchedProof) -> bytes:
     out += pr.n0.to_bytes(4, "big")
     out += pr.final_size.to_bytes(4, "big")
     out += pr.q.to_bytes(4, "big")
+    out += pr.fold_factor.to_bytes(4, "big")
     out += pr.root0
     out += pr.rho.to_bytes(16, "big")
     out += len(pr.round_roots).to_bytes(4, "big")
@@ -262,17 +345,18 @@ def serialize(pr: BatchedProof) -> bytes:
     out += len(pr.queries).to_bytes(4, "big")
     for qp in pr.queries:
         out += qp.idx0.to_bytes(4, "big")
-        for payload in (qp.payload_a, qp.payload_b):
-            out += len(payload).to_bytes(4, "big")
-            out += b"".join(_enc(v) for v in payload)
+        out += len(qp.group0).to_bytes(4, "big")
+        for g in qp.group0:
+            out += len(g).to_bytes(4, "big")
+            out += b"".join(_enc(v) for v in g)
         out += len(qp.path0).to_bytes(4, "big")
         for side, sib in qp.path0:
             out += side.to_bytes(1, "big")
             out += sib
         out += len(qp.levels).to_bytes(4, "big")
         for lq in qp.levels:
-            out += _enc(lq.a)
-            out += _enc(lq.b)
+            out += len(lq.values).to_bytes(4, "big")
+            out += b"".join(_enc(v) for v in lq.values)
             out += len(lq.path).to_bytes(4, "big")
             for side, sib in lq.path:
                 out += side.to_bytes(1, "big")
