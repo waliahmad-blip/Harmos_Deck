@@ -38,6 +38,5 @@ system_fleet_state
 verdict_citations
 verdict_timeline
 waitlist_entries
-
-# declared by migration, zero writers; seal when conduit membership registration lands
+# not-yet-authoritative: declared by migration, zero writers; seal when conduit membership registration lands
 conduit_membership

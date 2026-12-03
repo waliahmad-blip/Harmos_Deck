@@ -3528,19 +3528,21 @@ by migration, never populated. Sealing now would produce a seal helper with no
 call site and no guard-ON test. Excluded in `dev/seal/excluded_tables.txt` with
 the reason inline. Seal when conduit membership registration lands.
 
-### 96.3 Ratchet
+### 96.3 Ratchet — folded into the existing gate
 
-`test_excluded_tables_have_no_writer.py` resolves each excluded table's class
-via `Base.registry.mappers` and fails if any non-model module imports that
-class AND calls `.add`/`.add_all`/`.merge`/`.delete`. Proven red by a probe
-file (`services/_ratchet_probe.py`) importing `ConduitMembershipModel` and
-calling `db.add`; green after removal. `test_ratchet_resolves_every_excluded_table`
-fails if any excluded table has no mapped class, so a skip cannot hide a table.
+The project already owns the sealed/excluded decision in
+`tests/test_seal_table_partition.py`. A separate ratchet file was written
+first and was wrong twice: it duplicated ownership, and its blanket rule
+"excluded ⇒ no writer" is false — 31 excluded tables are legitimately
+written (seal layer, telemetry, caches, ephemeral UX). It was deleted.
 
-**Correction:** the first version of this ratchet zipped regex hits per file,
-resolved almost no classes, and skipped all 41 cases — it asserted nothing.
-The "red" proof was 41 collection errors from a module-level import, not an
-assertion failure. Both are fixed here.
+The control now lives in the partition gate, scoped to tables marked
+`# not-yet-authoritative: <reason>` in `excluded_tables.txt`. Such a table is
+excluded on the promise that nothing writes it; the gate fails the moment a
+non-model module imports its class and calls `.add`/`.add_all`/`.merge`/
+`.delete`. Proven red by a probe file importing `ConduitMembershipModel` and
+calling `db.add`; green after removal. `conduit_membership` is the only table
+carrying the marker today.
 
 ### 96.4 The six unsealed planes — not gaps
 
