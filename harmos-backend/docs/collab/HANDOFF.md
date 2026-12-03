@@ -3463,3 +3463,45 @@ frontend, SDKs, or OpenAPI-promoted docstrings.
 - Traps banked: systemd EnvironmentFile outranks drop-in Environment=
   (drop-in was inert decoration); a project whose root IS the package
   cannot be smoke-imported standalone — the service restart is the judge.
+
+## 94. SESSION CROSS-CHECK (2026-12-03, post-PL2) — gaps found, record corrected
+
+Supersedes the remaining-work lists in §90.6 and the checkpoint reports
+(those were mid-session snapshots; this is the authoritative close).
+
+### 94.1 Findings
+
+| # | Finding | Disposition |
+|---|---|---|
+| 1 | **Naming-doctrine gate not in CI** — test_naming_doctrine.py ran locally only; a brand leak would pass GitHub Actions | FIXED this section (added to kun-gate.yml) |
+| 2 | §90.6 remaining list stale (L0 + PL1/PL2 since closed) | SUPERSEDED by §94.2 |
+| 3 | §92.2 said ORACLE_RERANK_BASE "no consumers" — imprecise: oracle.py:1208 (HARMOS_RERANKER_URL) still points at :8091 | OPEN, carried in §94.2 (retire with next oracle pass) |
+| 4 | Checkpoint cadence: PL1+PL2 exceeded 10 files/tasks without a formal checkpoint report | Recorded; compensated by §92–§94 chapter records |
+
+### 94.2 Authoritative remaining work (post-PL2)
+
+**Platform lane:**
+- PL3 Neon RSS retest (one command, guard fix 2a4aebf in place) — NEXT
+- PL4 R2 credentials (4 keys) — founder input
+- PL5 ACVP 315/336/54 — upstream liboqs #2254, monitor
+- PL6 SDK publish (PyPI/npm) — founder call; naming sweep of SDK docs first
+- PL7 sealed-model count drift (58 vs 50) — reconcile
+- oracle.py:1208 HARMOS_RERANKER_URL site — retire (cosine-via-embed)
+
+**KUN:**
+- K1 Nova-style verifier folding — design appendix first (floor §5 discipline);
+  inner hash per founder ruling B (Blake3, measured against Poseidon2 in design)
+- PUSH ~48 local commits — FOUNDER-HELD (incl. kun-gate.yml now covering the naming gate)
+
+**Founder-gated:** F1 root ceremony · F4 SLH (D83) · F5 three per-plane
+judgements · A9 Genesis MPC
+
+**Post-launch:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1–C3 (GATED) · C4/C5 · D1–D3
+
+### 94.3 Session totals (2026-12-03)
+
+- B3 closed (M0–M6) + L0 closed (ratchet, derived q, ruling B) + deep audit
+  (6 findings) + PL1 closed (naming doctrine + Noorix transport, live-proven)
+  + PL2 closed (both restart loops dead, Ollama chain severed)
+- Rust 214/214, 0 warnings · platform suites green · presenter serving :8300
+- Commits this session: ~25 (0dc78c5 → this section)

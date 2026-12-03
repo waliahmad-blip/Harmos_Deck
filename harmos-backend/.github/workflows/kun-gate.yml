@@ -85,6 +85,7 @@ jobs:
             tests/test_kun_b3_r1cs.py \
             tests/test_kun_b3_recursion.py \
             tests/test_kun_b3_accumulate.py \
+            tests/test_naming_doctrine.py \
             -v
 
       - name: Gate summary
