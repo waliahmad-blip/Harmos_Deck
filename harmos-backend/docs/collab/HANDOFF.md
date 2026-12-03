@@ -3182,3 +3182,27 @@ blinded_prover.py: the rec-6 layer meets the Section 6 circuit.
   witness directly via witness_assignment
 - 18 tests: happy paths, seven tamper detections, privacy, descent
   integration, refusal edges
+
+### 89.13 A8 — ML-KEM-768 (FIPS 203) landed
+
+mlkem.py: the R5 transport rung's KEM, wrapping liboqs-python (the
+project's ACVP-validated dependency — same trust base as ML-DSA-87).
+Hand-rolling FIPS 203 rejected deliberately: NTT/compression/FO
+subtleties are exactly the bug class the differential machinery exists
+to catch, and liboqs's ML-KEM-768 carries NIST ACVP coverage.
+
+- FIPS 203 sizes asserted on EVERY operation: ek 1184 / dk 2400 /
+  ct 1088 / ss 32 (the R1 receipt discipline)
+- Semantics pinned by tests: encapsulation randomized (two calls,
+  two secrets), keypairs unique, implicit rejection deterministic
+  (corrupted ct -> different 32-byte secret, NEVER an exception)
+- Hybrid combiner for R5: domain-separated SHA-512 squeeze with
+  length prefixes (G5) and an algorithm tag binding the classical leg's
+  identity; the classical primitive is pluggable and CBOM-recorded
+- Wrapper <-> raw-oqs interop tested; hybrid handshake end-to-end
+- API notes: liboqs-python decapsulation is decap_secret (not
+  decipher_secret) and REQUIRES secret_key at construction — a bare
+  KeyEncapsulation(alg) cannot decapsulate
+- IR 8547: ML-KEM is the destination of the deprecation timeline,
+  no deprecation row applies
+- 16 tests green. Phase A now complete except the GATED A9 (MPC).
