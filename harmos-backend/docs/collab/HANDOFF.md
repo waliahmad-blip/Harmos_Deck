@@ -4099,3 +4099,110 @@ the live surface reports healthy, not when the code compiles.
 - reranker: `OPERATIONAL (cosine-via-embed)`
 - ratchets green, naming doctrine green
 
+## 103. PL10 CLOSED — VERIFIED LIVE, AND THE COMPLETE REMAINING LIST (2026-12-03)
+
+### 103.1 What actually closed
+
+Two defects, not one. The first fix was incomplete and the live check caught it.
+
+| # | Defect | Fix | Commit |
+|---|---|---|---|
+| 1 | embedder probe defaulted to `:11434` (retired Ollama) | default is `settings.ORACLE_EMBED_BASE` (`:8088`) | `1aa4f2e` |
+| 2 | probe hit `/`, which llama-swap answers with **302 → ui/** | probe hits `{base}/v1/models` (200 only when serving) | `2794e6d` |
+
+**Verified live:** `embedder: OPERATIONAL`, `reranker: OPERATIONAL (cosine-via-embed)`,
+`/healthz` 200, `/v1/oracle/news/health` 200, `/v1/proof/summary` 200.
+
+**Contract tests:** 7 in `tests/test_oracle_reranker_retired.py` — one owner for
+both upstream probe defaults (§97). The path test monkeypatches `httpx.get` and
+asserts every probe URL ends in `/models`.
+
+### 103.2 The lesson, recorded plainly
+
+§102.5 claimed "verified live" after the port fix, before the live check ran.
+The embedder was still DEGRADED (HTTP 302). A fix is verified when the live
+surface reports healthy — not when the code compiles, not when the unit tests
+pass. §102.5 was corrected in `cd06c3e`.
+
+**Rule:** every probe default comes from settings, never a literal. Every probe
+targets a liveness endpoint, never a root that may redirect.
+
+### 103.3 Remaining work — complete and current
+
+**Platform**
+
+| # | Item | Files / Blocker |
+|---|---|---|
+| PL4 | R2 credentials (4 keys) — photo upload disabled | founder input |
+| PL5 | ACVP 315/336/54 | upstream liboqs #2254 |
+| PL6 | SDK publish (PyPI + npm) — both dists built | founder call; naming sweep first |
+| PL9 | **RSS ingest scheduler** — nothing calls `fetch_and_seal` | `services/oracle_news_service.py` + new systemd timer; must load the revocation bundle first |
+| S9-37 | remaining services | PARTIAL |
+| S9-39 | TTL alerts — nothing alerts on revocation/bundle expiry | `lib/revocation_store.py` |
+
+**KUN**
+
+| # | Item | Est. |
+|---|---|---|
+| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | 4–6 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
+| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
+| K4 | B7 GPU prover | 4 wks |
+| K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
+| K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
+| K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
+| B6 | audit scoping (distinct from C1 completion) | 2 mo |
+
+**Founder-held**
+
+| # | Item | Waiting on |
+|---|---|---|
+| P2 | First GitHub Actions run green — **unblocked, all commits on origin** | watch the run |
+| P3 | Record CI status here | follows P2 |
+| F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
+| F4 | SLH enablement (D83) | signature |
+| F5 | Three per-plane judgements | naming |
+| A9 | Genesis MPC ceremony | 6 wks, gated |
+
+**§62 remainder (still open)**
+
+| Group | Items |
+|---|---|
+| Cross-cutting | 43–50 (44/45 PARTIAL) |
+| Coverage debt | 54–58 — **three files do not exist**: `tests/test_bazar_notify.py`, `tests/test_verdict_service.py`, `tests/test_bazar_integrations.py` |
+| Audit | 59–65 (64 DONE) |
+| Cleanup | 66–73 |
+| Process | 83/84 |
+| Awaiting verdict | 85–93 |
+| Blocked | 94–96 (ACVP upstream) |
+| Opened | 100–102 |
+
+**Pre-existing duplication (found in the sync audit, not created here)**
+
+| Finding | Files | Note |
+|---|---|---|
+| `LinearConstraint`, `MulConstraint` | 8 KUN section modules each | one shared `r1cs_types.py` would do |
+| `HeraldBurnedError`, `HeraldNotFoundError`, `ListingNotFoundError`, `C3Error` | 2 services each | belong in a shared exceptions module |
+| 9 same-name/different-shape classes | 2 files each | naming smell, not duplication |
+
+**Deferred by design:** `conduit_membership` sealing (§96.2) · `verdict_*` label
+mismatch (§96.4) · 6 consumer-sealed planes (§64).
+
+### 103.4 Verified state
+
+- sealed models: 50 across 8 planes
+- routes: 765 `/v1`, 0 `/v2`
+- ACVP: 12/12
+- ratchets: partition 6, tombstone 8, pq 6, route-auth 6, KUN counts 14+3
+- oracle contract: 7
+- gateway: active, embedder OPERATIONAL, reranker OPERATIONAL (cosine-via-embed)
+- zero TODO/FIXME/stub in `src/`
+- HEAD = origin, 0 unpushed, 0 dirty
+
+### 103.5 Queue head
+
+**PL9** is the only unbuilt item that changes live behaviour — RSS goes stale
+without a scheduler. **S9-39** is the only unbuilt item that affects operational
+safety — an expired revocation bundle fails closed at boot with no warning.
+**P2** is free: the commits are on origin, the CI run is the next signal.
+
