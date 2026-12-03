@@ -3920,7 +3920,7 @@ must appear in K1's scope, measured against Poseidon2 in the design phase.
 |---|---|---|
 | PL8 | `oracle.py:1208` defaults to dead `:8091` | `src/harmos/services/oracle.py` does not exist; `HARMOS_RERANKER_URL` and `8091` are absent from `src/`. The file moved or split. PL8 needs re-scoping against the current tree. |
 | P1 | ~48 unpushed commits | **193** unpushed (`23a2835..f17d3e7`) |
-| §91.3 | `agent.py` uses `bge-m3` vs `config.py` `noorix-embed` | neither string appears in `src/harmos/`. Resolved or moved. |
+| §91.3 | `agent.py` uses `bge-m3` vs `config.py` `noorix-embed` | **RESOLVED** — neither string appears in `src/harmos/`; the naming doctrine (§92.1) removed both. Closed. |
 | PL6 | SDK built/tested | `sdk/python` dist **not built**; `sdk/js` dist built. Both at 0.1.0. |
 
 ### 100.6 Verified live
