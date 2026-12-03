@@ -4,8 +4,8 @@
 //! link_0 = H(DOMAIN || 0^64 || stmt_0); link_i = H(DOMAIN || link_{i-1} || stmt_i).
 //! The tip commits to the entire chain in order; statement tampers cascade.
 
-use crate::batched::{h, P};
-use crate::recursion::{verify_inner, Certificate, Statement};
+use crate::batched::h;
+use crate::recursion::{verify_inner, Certificate};
 
 pub const CHAIN_DOMAIN: &[u8] = b"kun/accum/link/v1\x00";
 
@@ -84,7 +84,7 @@ pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
         return false;
     }
     let expect = chain_links(certs);
-    for (i, (got, want)) in acc.links.iter().zip(expect.iter()).enumerate() {
+    for (_i, (got, want)) in acc.links.iter().zip(expect.iter()).enumerate() {
         if got != want {
             return false;
         }
@@ -99,8 +99,10 @@ pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
+    use super::{accumulate, chain_links, verify_accumulated, Accumulator};
+    use crate::batched::{h, P};
     use crate::batched_r1cs::{make_layout, synth_witness_with_alphas};
+    use crate::recursion::{Certificate, Statement};
 
     fn fs_alphas(roots: &[[u8; 64]], r: usize) -> Vec<u64> {
         (0..r)
@@ -119,8 +121,13 @@ mod tests {
 
     fn fixture_cert(seed: u8) -> Certificate {
         let (t, f, r) = (4usize, 4usize, 2usize);
+        let seed_bytes: &[u8] = &[seed, 0u8];
         let roots: Vec<[u8; 64]> = (0..=r)
-            .map(|k| h(&[b"acc-root".as_slice(), &[seed, k as u8][..].as_slice()]))
+            .map(|k| {
+                let mut kb = seed_bytes.to_vec();
+                kb.push(k as u8);
+                h(&[b"acc-root".as_slice(), &kb])
+            })
             .collect();
         let alphas = fs_alphas(&roots, r);
         let (_lay, w) = synth_witness_with_alphas(t, f, r, &alphas);
@@ -130,7 +137,7 @@ mod tests {
                 (0..t)
                     .map(|tt| w[l.base_pt + tt * f + j] as u128)
                     .sum::<u128>()
-                    % P as u128
+                    % (P as u128)
             })
             .map(|x| x as u64)
             .collect();
@@ -166,7 +173,6 @@ mod tests {
         let acc = accumulate(&certs);
         let mut broken = certs.clone();
         broken[1].stmt.cb[0] = (broken[1].stmt.cb[0] + 1) % P;
-        // link1 diverges AND every later link inherits the divergence
         let expect_good = chain_links(&certs);
         let expect_bad = chain_links(&broken);
         assert_ne!(expect_bad[1], expect_good[1]);
@@ -205,7 +211,7 @@ mod tests {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
         let acc = accumulate(&certs);
         let bytes = acc.serialize();
-        let back = parse(&bytes).expect("parse");
+        let back = super::parse(&bytes).expect("parse");
         assert_eq!(back, acc);
         assert_eq!(back.serialize(), bytes);
     }
@@ -216,6 +222,6 @@ mod tests {
         let mut acc = accumulate(&certs);
         acc.count = 5;
         let bad = acc.serialize();
-        assert!(parse(&bad).is_none());
+        assert!(super::parse(&bad).is_none());
     }
 }
