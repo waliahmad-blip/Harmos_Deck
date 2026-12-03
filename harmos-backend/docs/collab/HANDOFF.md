@@ -3943,3 +3943,99 @@ must appear in K1's scope, measured against Poseidon2 in the design phase.
 **§62 remainder:** cross-cutting 43–50 · coverage debt 54–58 · audit 59–65 · cleanup 66–73 · process 83/84 · awaiting 85–93 · blocked 94–96 · opened 100–102
 
 **§91.3 RESOLVED (2026-12-03):** neither `bge-m3` nor `noorix-embed` appears in `src/harmos/`; the naming doctrine (§92.1) removed both.
+
+## 101. PRODUCTION CLOSE — PL8, S9-40, PL6 DIST, PUSH (2026-12-03)
+
+### 101.1 Closed this block
+
+| Item | What landed | Verified |
+|---|---|---|
+| **PL8** | `ORACLE_RERANK_BASE` default `""`; `upstreams` filters empties; `reranker` reports `OPERATIONAL (cosine-via-embed)` when unset, probes when set | 4 contract tests + live `/v1/oracle/subsystems` |
+| **S9-40** | `lint_rawsql` job added to `.github/workflows/ci.yml`; script runs clean locally | `rawsql: clean`, CI jobs `['lint-rawsql', 'test']` |
+| **PL6 (partial)** | `sdk/python` wheel + sdist built (`harmos_sdk-0.1.0`) | `dist/` populated; publish still founder call |
+| **§91.3** | model-name inconsistency resolved — neither string in `src/` | grep clean |
+
+**Gateway note:** the restart took 8s to reach "Application startup complete"
+(23:54:08 → 23:54:16). A curl at 23:54:11 returned connection-refused. Not a
+fault — `NRestarts=0`, `ExecMainStatus=0`. Verification must wait for the
+startup line, not a fixed sleep.
+
+### 101.2 Remaining work — complete
+
+**Platform**
+
+| # | Item | Files / Blocker |
+|---|---|---|
+| PL4 | R2 credentials (4 keys) — photo upload disabled | founder input |
+| PL5 | ACVP 315/336/54 | upstream liboqs #2254 |
+| PL6 | SDK publish (PyPI + npm) | founder call; naming sweep first |
+| PL9 | **RSS ingest scheduler** — nothing calls `fetch_and_seal` | new: systemd timer or lifespan task; must load the revocation bundle first |
+| S9-37 | remaining services | PARTIAL |
+| S9-39 | TTL alerts — nothing alerts on revocation/bundle expiry | new |
+
+**KUN**
+
+| # | Item | Est. |
+|---|---|---|
+| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | 4–6 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
+| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
+| K4 | B7 GPU prover | 4 wks |
+| K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
+| K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
+| K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
+| B6 | audit scoping (distinct from C1 completion) | 2 mo |
+
+**Founder-held**
+
+| # | Item | Waiting on |
+|---|---|---|
+| P1 | PUSH | **executed this block** |
+| P2 | First GitHub Actions run green | follows P1 |
+| P3 | Record CI status here | follows P2 |
+| F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
+| F4 | SLH enablement (D83) | signature |
+| F5 | Three per-plane judgements | naming |
+| A9 | Genesis MPC ceremony | 6 wks, gated |
+
+**§62 remainder (still open)**
+
+| Group | Items |
+|---|---|
+| Cross-cutting | 43–50 (44/45 PARTIAL) |
+| Coverage debt | 54–58 — `bazar_notify`, `verdict_service`, `bazar_integrations` have **no dedicated test file**; agora/court/auth covered |
+| Audit | 59–65 (64 DONE) |
+| Cleanup | 66–73 |
+| Process | 83/84 |
+| Awaiting verdict | 85–93 |
+| Blocked | 94–96 (ACVP upstream) |
+| Opened | 100–102 |
+
+**Deferred by design**
+
+- `conduit_membership` sealing — when registration lands (§96.2)
+- `verdict_*` excluded while `VerdictRecord` seals under `custody` — label mismatch, documented (§96.4)
+- 6 planes with zero sealed models — consumer-sealed (§64, §96.4)
+
+### 101.3 Files needing work
+
+| Path | Item |
+|---|---|
+| `src/harmos/services/oracle_news_service.py` | PL9 — needs a scheduler caller |
+| `~/.config/systemd/user/harmos-*.timer` | PL9 — new timer unit |
+| `src/harmos/lib/revocation_store.py` | S9-39 — expiry alerting hook |
+| `tests/test_bazar_notify.py` | coverage debt 54 — does not exist |
+| `tests/test_verdict_service.py` | coverage debt 55 — does not exist |
+| `tests/test_bazar_integrations.py` | coverage debt 56 — does not exist |
+| `sdk/python`, `sdk/js` | PL6 — publish |
+| `harmos-kun-rs/`, `src/harmos/lib/kun/` | K1 — Nova folding |
+
+### 101.4 Verified state
+
+- sealed models: 50 across 8 planes
+- routes: 765 `/v1`, 0 `/v2`
+- ACVP: 12/12
+- ratchets: partition 6, tombstone 8, pq 6, route-auth 6, KUN counts 14+3
+- gateway: active, `/healthz` 200, reranker reports cosine-via-embed
+- zero TODO/FIXME/stub in `src/`
+
