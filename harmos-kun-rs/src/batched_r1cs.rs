@@ -159,12 +159,16 @@ pub fn structural_fingerprint(t: usize, f: usize, r: usize) -> [u8; 64] {
 
 /// Deterministic satisfying witness (mirrors Python synth_witness).
 pub fn synth_witness(t: usize, f: usize, r: usize) -> (Layout, Vec<u64>) {
+    let alphas: Vec<u64> = (0..r).map(|k| ((k * 101 + 5) % (P as usize)) as u64).collect();
+    synth_witness_with_alphas(t, f, r, &alphas)
+}
+
+pub fn synth_witness_with_alphas(t: usize, f: usize, r: usize, alphas: &[u64]) -> (Layout, Vec<u64>) {
     let l = make_layout(t, f, r);
     let mut w = vec![0u64; l.n_vars];
     w[l.idx_one] = 1;
     let rho = ((t * 31 + 7) % (P as usize)) as u64;
     w[l.idx_rho] = rho;
-    let alphas: Vec<u64> = (0..r).map(|k| ((k * 101 + 5) % (P as usize)) as u64).collect();
     for k in 0..r {
         w[l.base_alpha + k] = alphas[k];
     }
