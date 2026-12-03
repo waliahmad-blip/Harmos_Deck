@@ -2,7 +2,7 @@
 """Harmos API v1 — HARMOS Agent Router (ASK HARMOS)
 
 Public visitor-facing agent uplink. Streams answers from the LOCAL model
-running on Harmos-owned hardware (Ollama) with retrieval over the project
+running on Harmos-owned hardware (the local inference gateway) with retrieval over the project
 docs. No cloud LLM is ever contacted — the "sovereign" claim stays true
 on the wire, not just in the copy.
 
@@ -41,9 +41,10 @@ router = APIRouter()
 # CONFIG (env-driven; sane defaults for a single-host deployment)
 # ==============================================================================
 
-OLLAMA_BASE: str = os.getenv("HARMOS_AGENT_OLLAMA", "http://127.0.0.1:11434")
+# Single Noorix inference endpoint (llama-swap, OpenAI shape, loopback).
+NOORIX_GATEWAY_BASE: str = os.getenv("HARMOS_AGENT_NOORIX_GATEWAY", "http://127.0.0.1:8088")
 AGENT_MODEL: str = os.getenv("HARMOS_AGENT_MODEL", "harmos:latest")
-EMBED_MODEL: str = os.getenv("HARMOS_AGENT_EMBED", "bge-m3:latest")
+EMBED_MODEL: str = os.getenv("HARMOS_AGENT_EMBED", "noorix-embed:latest")  # naming doctrine: Noorix names only
 AGENT_INDEX: str = os.getenv("HARMOS_AGENT_INDEX", "/var/lib/harmos/agent-index.json")
 
 MAX_HISTORY: int = 8
@@ -99,7 +100,7 @@ SYSTEM_PROMPT = _load_system_prompt()
 # must fit the model's context window with room for history + the reply.
 # 22000 chars ≈ 6.3k tokens, leaving ~1.8k tokens of headroom under an
 # 8192-token window (noorix) for the question, template overhead and the
-# 640-token reply. An over-long prompt is not a stylistic issue: Ollama
+# 640-token reply. An over-long prompt is not a stylistic issue: the local inference gateway
 # answers with HTTP 400 and the visitor sees an empty stream.
 MAX_PROMPT_CHARS: int = int(os.getenv("HARMOS_AGENT_MAX_PROMPT_CHARS", "22000"))
 MAX_HISTORY_CHARS: int = 6000
@@ -108,7 +109,7 @@ MAX_HISTORY_CHARS: int = 6000
 def _compose_system(context: str) -> str:
     """System prompt sized to the model window. The retrieved context is the
     variable part, so it shrinks first; the persona file is only tail-trimmed
-    as a logged last resort — a 400 from Ollama surfaces as an empty answer,
+    as a logged last resort — a 400 from the local inference gateway surfaces as an empty answer,
     which is worse than a shortened context block."""
     out = SYSTEM_PROMPT.replace("{context}", context)
     if len(out) <= MAX_PROMPT_CHARS:
@@ -159,14 +160,14 @@ def _cosine(a: List[float], b: List[float]) -> float:
 async def _embed(text: str, client: httpx.AsyncClient) -> Optional[List[float]]:
     # num_gpu: 0 — the embedder runs on CPU; query-time embeds are ~200ms
     # there and never queue behind the hot reasoning models for VRAM
-    r = await client.post(f"{OLLAMA_BASE}/api/embed",
+    r = await client.post(f"{NOORIX_GATEWAY_BASE}/api/embed",
                           json={"model": EMBED_MODEL, "input": text, "options": {"num_gpu": 0}}, timeout=30.0)
     if r.status_code == 200:
         embs = r.json().get("embeddings")
         return embs[0] if embs else None
     if r.status_code != 404:
         return None
-    r = await client.post(f"{OLLAMA_BASE}/api/embeddings",
+    r = await client.post(f"{NOORIX_GATEWAY_BASE}/api/embeddings",
                           json={"model": EMBED_MODEL, "prompt": text, "options": {"num_gpu": 0}}, timeout=30.0)
     if r.status_code != 200:
         return None
@@ -224,12 +225,12 @@ async def agent_health() -> JSONResponse:
     model_up = False
     try:
         async with httpx.AsyncClient() as client:
-            r = await client.get(f"{OLLAMA_BASE}/api/tags", timeout=4.0)
+            r = await client.get(f"{NOORIX_GATEWAY_BASE}/api/tags", timeout=4.0)
             if r.status_code == 200:
                 names = [m.get("name", "") for m in r.json().get("models", [])]
                 # EXACT name:tag match (phase 19). The old prefix match
                 # reported a deleted model as reachable, because a sibling
-                # tag sharing the family name satisfied it. Ollama
+                # tag sharing the family name satisfied it. the local inference gateway
                 # normalises a bare name to ":latest", so normalise ours
                 # the same way before comparing. A missing tag now reads
                 # OFFLINE
@@ -278,16 +279,16 @@ async def agent_chat(req: ChatRequest, request: Request):
                 # Thinking models (qwen3.x family) stream reasoning in a
                 # separate `thinking` field with `content` empty — only content
                 # is relayed below, so ask for content-only first. If this
-                # Ollama/model rejects the flag, retry once letting it think;
+                # The gateway/model rejects the flag, retry once letting it think;
                 # the raised num_predict gives the answer room after reasoning.
                 for payload in ({**base, "think": False}, base):
                     async with client.stream(
-                        "POST", f"{OLLAMA_BASE}/api/chat", json=payload,
+                        "POST", f"{NOORIX_GATEWAY_BASE}/api/chat", json=payload,
                         timeout=httpx.Timeout(120.0, connect=8.0),
                     ) as r:
                         if r.status_code != 200:
                             body = (await r.aread())[:300]
-                            logger.warning("ollama chat rejected (%s): %s", r.status_code, body)
+                            logger.warning("the local inference gateway chat rejected (%s): %s", r.status_code, body)
                             if r.status_code == 400 and b"think" in body.lower() and payload is not base:
                                 continue
                             # HONESTY SEAM (phase 19): never stream an empty

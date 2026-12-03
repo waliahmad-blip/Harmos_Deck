@@ -5,8 +5,8 @@ Ledger D158 §6 (2026-11-15). Replaces the 128-dim feature hashing
 that ORACLE's "dense" retrieval used, and the in-memory dict that lost every
 indexed document on restart.
 
-  Embeddings   BGE-M3 (Ollama tag noorix-embed:latest, 1024-dim, measured
-               2026-11-15: `ollama show` bert 566.70M, embedding length 1024)
+  Embeddings   Noorix embed (Qwen3 Embedding 4B via llama-swap, 2560-dim,
+               measured 2026-12-03 from a live /v1/embeddings response)
                through the OpenAI-compatible POST {base}/embeddings.
   Index        a dedicated SQLite file (ORACLE_RAG_STORE). Each document keeps
                its text, metadata and float32 vector; an FTS5 table gives BM25.
@@ -16,8 +16,8 @@ indexed document on restart.
   Search       exact cosine over every stored vector plus FTS5 BM25, fused by
                reciprocal rank (k=60). Exact, not approximate: the index is
                scanned in full on every query (latency measured in tests/bench).
-  Rerank       bge-reranker-v2-m3 via POST {ORACLE_RERANK_BASE}/rerank (the
-               llama.cpp runtime, harmos-reranker.service).
+  Rerank       cosine scoring over Noorix embed vectors (no dedicated rerank
+               route exists on llama-swap; measured 2026-12-03).
 
 Why not the running pgvector container: it is another project's database
 (ourchemistry_postgres). HARMOS data and credentials do not go into it.

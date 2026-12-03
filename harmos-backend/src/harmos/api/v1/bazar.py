@@ -631,7 +631,7 @@ async def polish_listing(
 ) -> Dict[str, Any]:
     """The Facebook-group paste flow (Groups API is gone — this is the
     honest replacement). The seller pastes the raw post; the local agent
-    model (HARMOS_AGENT_OLLAMA / HARMOS_AGENT_MODEL, read at call time)
+    model (HARMOS_AGENT_NOORIX_GATEWAY / HARMOS_AGENT_MODEL, read at call time)
     returns a strict-JSON draft; the seller reviews and edits it in the
     form before anything is published. Rate-limited 12 drafts/herald/hour.
     Offline model → 503 saying so; garbage answer → 502 saying so. The

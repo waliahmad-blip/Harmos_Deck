@@ -822,7 +822,7 @@ async def get_drift_heuristics():
 
 @router.post("/oracle/search")
 async def oracle_search(body: OracleKnowledgeSearchRequest):
-    """Semantic search: BGE-M3 exact cosine + FTS5 BM25, RRF, then the cross-encoder."""
+    """Semantic search: Noorix embed exact cosine + FTS5 BM25, RRF, ranked by embed cosine."""
     try:
         results = await run_in_threadpool(oracle_semantic.get_index().search,
                                           body.query, body.top_k)
@@ -836,7 +836,7 @@ async def oracle_search(body: OracleKnowledgeSearchRequest):
     summary="Index Sovereign Document into Hybrid RAG Corpus",
 )
 async def index_rag_document(body: RAGIndexDocumentRequest):
-    """Index a document: a BGE-M3 vector and FTS5 terms, persisted (D158 §6).
+    """Index a document: a Noorix embed vector and FTS5 terms, persisted (D158 §6).
 
     Before 2026-11-15 this called .to_dict() on add_document's None return,
     so every index request failed with a 500.
@@ -894,7 +894,7 @@ async def delete_rag_document(doc_id: str):
 )
 async def rerank_candidate_chunks(body: RAGRerankRequest):
     """Fuses semantic dense embeddings with BM25 keyword matching for optimal recall."""
-    """Score each chunk against the query with the bge-reranker-v2-m3 cross-encoder.
+    """Score each chunk against the query with the Noorix reranker cross-encoder.
 
     Before 2026-11-15 this fused feature-hashed "cosine" with word overlap.
     """
@@ -1086,12 +1086,12 @@ async def get_oracle_audit_trail(limit: int = Query(50, ge=1, le=500)):
 
 @router.post(
     "/oracle/vector/embed",
-    summary="BGE-M3 semantic embedding (1024-dim, unit norm)",
+    summary="Noorix embed semantic embedding (2560-dim, unit norm)",
 )
 async def generate_vector_embedding(
     text: str = Query(..., description="Input text to embed into semantic vector space"),
 ):
-    """A BGE-M3 vector for text (D158 §6; was 128-dim feature hashing)."""
+    """A Noorix embed vector for text (D158 §6; was 128-dim feature hashing)."""
     try:
         (vec,) = await run_in_threadpool(oracle_semantic.get_index().embedder.embed, [text])
     except oracle_semantic.SemanticUnavailable as exc:
@@ -1115,7 +1115,7 @@ async def compute_vector_similarity(
     text_a: str = Query(..., description="First text string"),
     text_b: str = Query(..., description="Second text string"),
 ):
-    """Cosine similarity and L2 distance between two texts' BGE-M3 vectors."""
+    """Cosine similarity and L2 distance between two texts' Noorix embed vectors."""
     try:
         v1, v2 = (list(v) for v in await run_in_threadpool(
             oracle_semantic.get_index().embedder.embed, [text_a, text_b]))

@@ -101,7 +101,7 @@ class Settings(BaseSettings):
     # BGE-M3 embeddings and the bge-reranker-v2-m3 runtime, both loopback.
     ORACLE_EMBED_BASE: str = "http://127.0.0.1:11434/v1"
     ORACLE_EMBED_MODEL: str = "noorix-embed:latest"     # BGE-M3, 1024-dim
-    ORACLE_EMBED_DIM: int = 1024
+    ORACLE_EMBED_DIM: int = 2560
     ORACLE_RERANK_BASE: str = "http://127.0.0.1:8091/v1"
     ORACLE_RERANK_MODEL: str = "bge-reranker-v2-m3"
     ORACLE_RAG_STORE: str = str(ROOT_DIR / "oracle_rag.sqlite")
