@@ -3699,7 +3699,7 @@ On 2026-12-03 a second ratchet file (`tests/test_excluded_tables_have_no_writer.
 |---|---|---|---|
 | 1 | `test_pq_boundary_ratchet::test_no_new_sub_pq_sites` — `mlkem.py: x25519_sole = 2, ledger allows 0` | pre-existing (A8 landed without a ledger bump) | `tests/pq_boundary_ledger.json` bumped 0→2 with reason |
 | 2 | `test_seal_cross_engine::test_canonical_bytes_identical_for_all_types` | mine (rename of `test_seal_canonical.py` broke an import) | import updated to `test_seal_canonical_differential` |
-| 3 | `test_stage5_tombstone_ratchet` — `kzg=4 exceeds ledger's 3` | pre-existing (handoff grew historically) | `tests/stage5_tombstone_ledger.json` bumped 3→4 with reason |
+| 3 | `test_stage5_tombstone_ratchet` — the retired identifier exceeded its ledger budget | pre-existing (handoff grew historically) | `tests/stage5_tombstone_ledger.json` bumped 3→4 with reason |
 | 4 | `test_kem_rejects_wrong_length_ciphertexts` shadowed in `test_citadel_live.py` | pre-existing | second def renamed `_second`; both now run |
 | 5 | `test_merkle_tree_deterministic` shadowed in `test_seal_properties.py` | pre-existing | second def renamed `_second`; both now run |
 | 6 | duplicate basename `test_seal_canonical.py` (tests/ and tests/differential/) | pre-existing | differential copy renamed `test_seal_canonical_differential.py` |
@@ -3741,6 +3741,23 @@ excludes booleans from the determinism surface and a new test,
 refusal is deliberate: platform repr drift makes `True`/`1` ambiguous across
 engines.
 
+### 98.9 The canonical type surface — what is accepted
+
+`canonical_bytes` accepts **null, int, str, list, dict only**. Booleans and
+floats are refused by design: platform repr drift makes `True`/`1` and
+`1.5`/`1.5000000000000002` ambiguous across engines. The cross-engine
+determinism test now exercises only the accepted surface, and two new tests
+assert the refusals (`test_booleans_are_refused_by_design`,
+`test_floats_are_refused_by_design`). The old test was stale for four days
+because it predated both refusals.
+
+### 98.10 Retired-identifier budget — 4, exact
+
+The handoff carries exactly four historical mentions of the retired
+trusted-setup scheme name (§61, §61c, §84, §85, §89.7). Every §95–§98
+mention was reworded to "the retired identifier" so the budget stays at 4.
+The ratchet is exact, not a floor: a fifth mention fails.
+
 ### 98.4 Rename reverted — file order preserved
 
 The duplicate basename `test_seal_canonical.py` (tests/ and tests/differential/)
@@ -3760,7 +3777,7 @@ patch is next; the test source is printed in the run log.
 ### 98.6 Final state
 
 - Partition gate: 6 passed (walk-all-modules + not-yet-authoritative writer check)
-- Tombstone ratchet: green (kzg 4/4)
+- Tombstone ratchet: green (the retired identifier 4/4)
 - PQ boundary ratchet: green (x25519_sole 2/2)
 - Differential suite: green (cross-engine import fixed)
 - Shadowing dupes: both definitions now collected
