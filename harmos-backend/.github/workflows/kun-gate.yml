@@ -79,6 +79,12 @@ jobs:
             tests/test_kun_circuit_composition.py \
             tests/test_kun_circuit_composition_rust.py \
             tests/test_kun_fourteen.py \
+            tests/test_kun_b3_profile.py
+            tests/test_kun_b3_analyze.py
+            tests/test_kun_b3_batched.py
+            tests/test_kun_b3_r1cs.py
+            tests/test_kun_b3_recursion.py
+            tests/test_kun_b3_accumulate.py
             -v
 
       - name: Gate summary
