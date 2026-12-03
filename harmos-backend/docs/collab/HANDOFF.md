@@ -3506,6 +3506,47 @@ judgements · A9 Genesis MPC
 - Rust 214/214, 0 warnings · platform suites green · presenter serving :8300
 - Commits this session: ~25 (0dc78c5 → this section)
 
+## 96. PL7 — PARTITION BLIND SPOT CLOSED + DISPOSITION (2026-12-03)
+
+### 96.1 The blind spot
+
+`test_seal_table_partition.py` imported only `harmos.models` (the package
+`__init__`) and read `Base.metadata`. A model module omitted from `__init__`
+was invisible to the gate, so its tables were never checked. The gate passed
+4/4 while `conduit_membership` sat undecided. Fixed: the test now walks every
+`harmos.models` submodule via `pkgutil.walk_packages` before reading metadata,
+and `test_all_model_modules_are_walked` fails if the walked set diverges from
+the on-disk `.py` set.
+
+### 96.2 conduit_membership — excluded, with reason
+
+8 columns, PK `node_id`, `public_key_hex` (2592-byte ML-DSA-87), unique
+`public_key_digest` String(128), `certificate_signature_hex` String(9254),
+monotonic `sequence`, `status`. Authoritative identity state by the exclusion
+rule. **Zero writers** — no service imports it, no `.add()` anywhere; declared
+by migration, never populated. Sealing now would produce a seal helper with no
+call site and no guard-ON test. Excluded in `dev/seal/excluded_tables.txt` with
+the reason inline. Seal when conduit membership registration lands.
+
+### 96.3 Ratchet
+
+`test_excluded_tables_have_no_writer.py` fails if any excluded table gains a
+model import plus a write call in a service. Proven red by injecting a writer
+into `conduit_service.py`, green after revert. The exclusion cannot go stale
+silently.
+
+### 96.4 The six unsealed planes — not gaps
+
+Evidence: conduit/sentinel/citadel/stamp are dataclass services (0 model
+imports, 0 write calls, state sealed at the consumer per §64); proof is 109 LOC
+with no models; verdict's five tables are excluded while `VerdictRecord` seals
+under `custody` (same consumer pattern, plane-label mismatch only).
+
+### 96.5 Partition state
+
+91 mapped tables = 50 sealed + 41 excluded. Overlap none. Undecided none.
+Phantom none.
+
 ## 95. PL7 — SEALED-MODEL CENSUS RECONCILED (2026-12-03)
 
 **Authoritative count:** 50 sealed models across 8 planes.
