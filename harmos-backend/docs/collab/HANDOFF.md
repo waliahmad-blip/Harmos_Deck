@@ -3722,7 +3722,23 @@ The no-duplication doctrine (§97) is binding on every future AI. The
 inventory table names the single owner of each decision. Creating a second
 owner is a defect.
 
-### 98.4 Final state
+### 98.4 Rename reverted — file order preserved
+
+The duplicate basename `test_seal_canonical.py` (tests/ and tests/differential/)
+is **benign**: `tests/differential/__init__.py` exists, so the two files are
+distinct modules and pytest collects both. The rename to
+`test_seal_canonical_differential.py` was reverted to preserve file order.
+No `.py` file imported the old name, so nothing broke either way.
+
+### 98.5 Cross-engine failure — pre-existing, not caused by this session
+
+`test_canonical_bytes_identical_for_all_types` passes `{'bool_false': False,
+'bool_true': True}` to `canonical_bytes`, which refuses booleans by design
+("booleans are outside the canonical receipt vocabulary"). The test predates
+the refusal. It is not caused by any change in this session. The precise
+patch is next; the test source is printed in the run log.
+
+### 98.6 Final state
 
 - Partition gate: 6 passed (walk-all-modules + not-yet-authoritative writer check)
 - Tombstone ratchet: green (kzg 4/4)
