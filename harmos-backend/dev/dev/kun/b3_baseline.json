@@ -1,0 +1,90 @@
+{
+  "generated_at": "2026-12-03T11:07:18Z",
+  "module": "harmos.lib.kun.fri",
+  "mode": "PROFILED",
+  "rust_binaries": [],
+  "census": [
+    "FP = 3221225473",
+    "class FriProof",
+    "    field n0: int",
+    "    field roots: list[bytes]",
+    "    field final_values: list[int]",
+    "    field queries: list[list[QueryRound]]",
+    "GEN = 5",
+    "class QueryRound",
+    "    field idx: int",
+    "    field idx2: int",
+    "    field v1: int",
+    "    field v2: int",
+    "    field path1: list[bytes]",
+    "    field path2: list[bytes]",
+    "def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False, unsafe_hash=False, frozen=False, match_args=True, kw_only=False, slots=False, weakref_slot=False)",
+    "def domain(size: 'int') -> 'list[int]'",
+    "def field(*, default=<dataclasses._MISSING_TYPE object at 0x715a339199d0>, default_factory=<dataclasses._MISSING_TYPE object at 0x715a339199d0>, init=True, repr=True, hash=None, compare=True, metadata=None, kw_only=<dataclasses._MISSING_TYPE object at 0x715a339199d0>)",
+    "def fp_add(a: 'int', b: 'int') -> 'int'",
+    "def fp_from_bytes(b: 'bytes') -> 'int'",
+    "def fp_inv(a: 'int') -> 'int'",
+    "def fp_mul(a: 'int', b: 'int') -> 'int'",
+    "def fp_pow(base: 'int', exp: 'int') -> 'int'",
+    "def fp_sub(a: 'int', b: 'int') -> 'int'",
+    "def fs_alpha(round: 'int', root: 'bytes') -> 'int'",
+    "def leaf_hash(v: 'int') -> 'bytes'",
+    "def merkle_path(leaves: 'list[bytes]', index: 'int') -> 'list[bytes]'",
+    "def merkle_root(leaves: 'list[bytes]') -> 'bytes'",
+    "def merkle_verify(root: 'bytes', leaf: 'bytes', index: 'int', path: 'list[bytes]', count: 'int') -> 'bool'",
+    "def poly_evals(coeffs: 'list[int]', n: 'int') -> 'list[int]'",
+    "def prove(evals: 'list[int]', num_queries: 'int') -> 'FriProof'",
+    "def verify(proof: 'FriProof') -> 'bool'"
+  ],
+  "harvested_literal_calls": 0,
+  "attempt_log": [
+    {
+      "candidate": "prove",
+      "how": "synthesized",
+      "ok": true,
+      "ms": 0.3
+    }
+  ],
+  "proof": {
+    "type": "FriProof",
+    "total_bytes_estimated": 5208,
+    "note": "ints counted at 8B (conservative; KoalaBear fits 4B)",
+    "components": [
+      {
+        "component": "queries",
+        "bytes": 4992,
+        "pct": 95.9
+      },
+      {
+        "component": "roots",
+        "bytes": 192,
+        "pct": 3.7
+      },
+      {
+        "component": "final_values",
+        "bytes": 16,
+        "pct": 0.3
+      },
+      {
+        "component": "n0",
+        "bytes": 8,
+        "pct": 0.2
+      }
+    ],
+    "structure": {
+      "leaf_kinds": {
+        "int": 51,
+        "seq[3]": 13,
+        "bytes": 75,
+        "seq[2]": 9,
+        "seq[4]": 9
+      },
+      "max_depth": 5,
+      "byte_leaves": 75
+    }
+  },
+  "verify_attempt": {
+    "entry": null,
+    "ok": false
+  }
+}
