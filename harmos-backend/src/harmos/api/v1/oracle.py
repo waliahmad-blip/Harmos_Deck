@@ -1198,7 +1198,16 @@ async def get_oracle_subsystems():
     def _probe_http(url: str, name: str) -> str:
         try:
             import httpx
-            r = httpx.get(url, timeout=1.0)
+            # Probe the OpenAI-compatible models endpoint, not the root:
+            # llama-swap answers / with a 302 redirect, which is not liveness.
+            base = url.rstrip("/")
+            if base.endswith("/v1/models"):
+                probe = base
+            elif base.endswith("/v1"):
+                probe = f"{base}/models"
+            else:
+                probe = f"{base}/v1/models"
+            r = httpx.get(probe, timeout=1.0)
             return "OPERATIONAL" if r.status_code == 200 else f"DEGRADED: {name} HTTP {r.status_code}"
         except Exception as exc:
             return f"DEGRADED: {name} unreachable ({type(exc).__name__})"

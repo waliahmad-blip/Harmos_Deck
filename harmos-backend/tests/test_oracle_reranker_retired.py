@@ -89,3 +89,40 @@ def test_embedder_probe_honours_env_override(monkeypatch: pytest.MonkeyPatch) ->
     assert r.status_code == 200, r.text
     body = r.json()
     assert "DEGRADED" in body["embedder"] or "OPERATIONAL" in body["embedder"]
+
+
+def test_embedder_probe_hits_models_endpoint(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The probe must hit the models endpoint, not the root.
+
+    llama-swap answers / with a 302 redirect. A probe that treats 302 as
+    DEGRADED reports a healthy embedder as broken. The models endpoint is
+    the canonical liveness check for an OpenAI-compatible service.
+    """
+    monkeypatch.delenv("HARMOS_EMBEDDER_URL", raising=False)
+    monkeypatch.delenv("HARMOS_RERANKER_URL", raising=False)
+
+    probed: list[str] = []
+
+    class _Resp:
+        status_code = 200
+
+    def _fake_get(url, **kwargs):
+        probed.append(url)
+        return _Resp()
+
+    import httpx
+
+    monkeypatch.setattr(httpx, "get", _fake_get)
+
+    from fastapi.testclient import TestClient
+
+    from harmos.main import app
+
+    client = TestClient(app)
+    r = client.get("/v1/oracle/subsystems")
+    assert r.status_code == 200, r.text
+    assert probed, "no HTTP probe was made"
+    assert all(u.endswith("/v1/models") or u.endswith("/models") for u in probed), (
+        f"probe did not target the models endpoint: {probed}")
+    body = r.json()
+    assert body["embedder"] == "OPERATIONAL", body["embedder"]
