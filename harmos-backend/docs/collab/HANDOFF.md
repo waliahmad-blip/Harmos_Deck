@@ -4076,10 +4076,26 @@ a curl at +3s returning connection-refused. This block polls `/healthz` up to
 40s instead of sleeping a fixed interval. **Rule:** wait for readiness, never
 for a duration.
 
-### 102.5 Verified live
+### 102.5 The second defect — right port, wrong path
+
+The port fix alone was not enough. The live check returned
+`embedder: DEGRADED: embedder HTTP 302`. llama-swap answers `/` with a 302
+redirect; the probe treated any non-200 as DEGRADED. The embedder was healthy
+and still reported broken.
+
+**Fixed:** `_probe_http` now probes the OpenAI-compatible models endpoint
+(`{base}/v1/models`, or `{base}/models` when the base already ends in `/v1`).
+That endpoint returns 200 only when the service is actually serving. A 302 on
+the root is not liveness.
+
+**Lesson recorded:** §102.5 originally claimed "verified live" after the port
+fix, before the live check ran. The claim was wrong. A fix is verified when
+the live surface reports healthy, not when the code compiles.
+
+### 102.6 Verified live (after the path fix)
 
 - `/healthz` 200, `/v1/oracle/subsystems` 200, `/v1/oracle/news/health` 200
-- embedder probe no longer references `:11434`
-- reranker still reports `OPERATIONAL (cosine-via-embed)`
-- ratchets green
+- embedder: `OPERATIONAL`
+- reranker: `OPERATIONAL (cosine-via-embed)`
+- ratchets green, naming doctrine green
 
