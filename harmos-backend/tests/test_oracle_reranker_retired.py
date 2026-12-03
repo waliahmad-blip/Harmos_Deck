@@ -1,9 +1,13 @@
 # -*- coding: utf-8 -*-
-"""The reranker is retired: cosine-via-embed replaced it (2026-12-03).
+"""Oracle upstream probe defaults — one owner for both upstreams.
 
-ORACLE_RERANK_BASE defaults to empty. The health surface reports
-"OPERATIONAL (cosine-via-embed)" when unset, and probes the URL when set.
-This is the contract; a non-empty default would probe a dead port.
+Reranker (2026-12-03): ORACLE_RERANK_BASE defaults to empty. The health
+surface reports "OPERATIONAL (cosine-via-embed)" when unset, and probes the
+URL when set. A non-empty default would probe a dead port.
+
+Embedder (2026-12-03): the probe must default to settings.ORACLE_EMBED_BASE
+(:8088, llama-swap), not the retired Ollama port :11434. A stale default
+reports DEGRADED while the embedder is healthy.
 """
 from __future__ import annotations
 
@@ -51,3 +55,37 @@ def test_reranker_probes_when_set(monkeypatch: pytest.MonkeyPatch) -> None:
     body = r.json()
     assert "cosine-via-embed" not in body["reranker"], body["reranker"]
     assert "DEGRADED" in body["reranker"] or "OPERATIONAL" in body["reranker"]
+
+
+def test_embedder_probe_defaults_to_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The embedder probe must default to settings.ORACLE_EMBED_BASE.
+
+    A hardcoded :11434 default (the retired Ollama port) reports DEGRADED
+    while llama-swap on :8088 is healthy.
+    """
+    monkeypatch.delenv("HARMOS_EMBEDDER_URL", raising=False)
+    from fastapi.testclient import TestClient
+
+    from harmos.main import app
+
+    client = TestClient(app)
+    r = client.get("/v1/oracle/subsystems")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "embedder" in body
+    assert "11434" not in body["embedder"], (
+        f"embedder probe still targets the retired Ollama port: {body['embedder']}")
+
+
+def test_embedder_probe_honours_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    """HARMOS_EMBEDDER_URL still wins when set — the default is not a lock."""
+    monkeypatch.setenv("HARMOS_EMBEDDER_URL", "http://127.0.0.1:9")
+    from fastapi.testclient import TestClient
+
+    from harmos.main import app
+
+    client = TestClient(app)
+    r = client.get("/v1/oracle/subsystems")
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert "DEGRADED" in body["embedder"] or "OPERATIONAL" in body["embedder"]

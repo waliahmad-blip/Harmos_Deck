@@ -1204,7 +1204,7 @@ async def get_oracle_subsystems():
             return f"DEGRADED: {name} unreachable ({type(exc).__name__})"
 
     import os
-    embedder_url = os.environ.get("HARMOS_EMBEDDER_URL", "http://127.0.0.1:11434")
+    embedder_url = os.environ.get("HARMOS_EMBEDDER_URL", settings.ORACLE_EMBED_BASE)
     reranker_url = os.environ.get("HARMOS_RERANKER_URL", "")
 
     return {
