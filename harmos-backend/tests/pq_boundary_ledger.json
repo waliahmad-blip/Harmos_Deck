@@ -62,6 +62,12 @@
       },
       "reason": "Outbound webhook HMAC-SHA256 to customer endpoints \u2014 receiver-interop format (Stripe/GitHub convention), not an evidence object. Two sites: _sign_webhook (the real dispatcher) and test_webhook_endpoint (the simulated test fire, which computes the same signature the dispatcher will). Our internal delivery record is ML-DSA-87-signed. B-wave: sign timestamp.body with replay window, per-endpoint secrets with rotation overlap, opt-in HMAC-SHA512/ML-DSA-87 second header.",
       "wave": "PROTOCOL_MANDATED"
+    },
+    "src/harmos/lib/kun/mlkem.py": {
+      "counts": {
+        "x25519_sole": 2
+      },
+      "reason": "A8 (ML-KEM-768, FIPS 203) hybrid combiner: the classical leg is pluggable and defaults to x25519; two sites (docstring + default arg). Ledger predated A8; corrected here."
     }
   }
 }
