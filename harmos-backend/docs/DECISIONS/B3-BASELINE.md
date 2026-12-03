@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Generated | 2026-12-03T11:12:11Z |
+| Generated | 2026-12-03T11:14:29Z |
 | Source | `dev/kun/b3_baseline.json` |
 | Mode | PROFILED |
 

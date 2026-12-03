@@ -25,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 for p in (str(BACKEND / "dev" / "kun"), str(BACKEND / "src")):
     if p not in sys.path:
         sys.path.insert(0, p)

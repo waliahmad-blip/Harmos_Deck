@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 BASELINE_PATH = BACKEND / "dev" / "kun" / "b3_baseline.json"
 REPORT_PATH = BACKEND / "docs" / "DECISIONS" / "B3-BASELINE.md"
 

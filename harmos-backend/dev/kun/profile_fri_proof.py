@@ -19,7 +19,7 @@ import sys
 import time
 from pathlib import Path
 
-BACKEND = Path(__file__).resolve().parents[1]
+BACKEND = Path(__file__).resolve().parents[2]
 RUST_TARGET = BACKEND.parent / "harmos-kun-rs" / "target" / "debug"
 BASELINE_PATH = BACKEND / "dev" / "kun" / "b3_baseline.json"
 KOALABEAR = 2130706433  # 2**31 - 2**24 + 1, prime (trap bank)
