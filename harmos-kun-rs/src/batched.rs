@@ -32,7 +32,7 @@ const K512: [u64; 80] = [
     0x4cc5d4becb3e42b6, 0x597f299cfc657e2a, 0x5fcb6fab3ad6faec, 0x6c44198c4a475817,
 ];
 
-fn sha512(msg: &[u8]) -> [u8; 64] {
+pub fn sha512(msg: &[u8]) -> [u8; 64] {
     const H0: [u64; 8] = [
         0x6a09e667f3bcc908, 0xbb67ae8584caa73b, 0x3c6ef372fe94f82b, 0xa54ff53a5f1d36f1,
         0x510e527fade682d1, 0x9b05688c2b3e6c1f, 0x1f83d9abfb41bd6b, 0x5be0cd19137e2179,
@@ -91,7 +91,7 @@ fn sha512(msg: &[u8]) -> [u8; 64] {
     out
 }
 
-fn h(parts: &[&[u8]]) -> [u8; 64] {
+pub fn h(parts: &[&[u8]]) -> [u8; 64] {
     let mut buf = Vec::new();
     for p in parts {
         buf.extend_from_slice(p);

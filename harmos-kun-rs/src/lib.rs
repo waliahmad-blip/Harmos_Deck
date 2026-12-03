@@ -374,3 +374,5 @@ pub mod sha512;
 pub mod section6_sos_r1cs;
 
 pub mod batched;
+
+pub mod batched_r1cs;
