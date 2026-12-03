@@ -3317,7 +3317,7 @@ commits to the whole chain in order; wire parsers strict (count == len(links)).
 ### 90.4 Decisions & honest boundaries (standing)
 
 - F6 degree 8 signed · D100 residual-only/sixteen rows/N=7 · fourteen tests 14/14 ·
-  stay-SHA-512 inner hash (rec 1 offered, not adopted; Poseidon2 rec 2 open post-launch).
+  inner-hash FOUNDER RULING (2026-12-03): **B — Blake3 for the inner circuit, work deferred to K1/post-launch**; outer layer stays SHA-512 (D150); Poseidon2 to be measured against Blake3 in K1's design phase.
 - Recursion proves verifier compliance; adds no strength beyond the outer FRI.
 - Accumulator aggregates/orders; does NOT fold verifier work — Nova-style folding is
   the post-launch payoff.

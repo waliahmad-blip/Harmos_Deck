@@ -32,3 +32,18 @@ The M4 circuit proves fold-consistency of the claimed values. It does not
 yet prove those values are bound to the committed roots — that binding is
 exactly the recursion M5 composes, and its floor appendix (union bound
 per design §5) is a hard gate before M5 merges.
+
+## FOUNDER RULING (2026-12-03)
+
+**Option B adopted: Blake3 for the recursive verifier's inner circuit.**
+- The OUTER committed layer stays SHA-512 (D150) — untouched, audited.
+- The INNER circuit adopts Blake3 (~5-10x fewer gates than SHA-512
+  in-circuit) — the WORK lands in K1 (Nova-style verifier folding,
+  post-launch), not now.
+- Discipline: the change obeys test-14 cross-field differential and
+  requires its own composed-floor appendix before K1 merges it.
+- Poseidon2-over-KoalaBear remains a post-launch alternative to be
+  MEASURED against Blake3 during K1's design phase — the more advanced
+  option wins on measured gate counts, not preference.
+- Until K1 ships, every committed artifact stays SHA-512; this ruling
+  changes the design destination, not today's wire.
