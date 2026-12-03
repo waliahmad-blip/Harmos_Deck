@@ -180,3 +180,11 @@ it.
 
 **Nothing in the proof layer is bespoke.** Every component cites a standard
 or a paper.
+
+## Gap-1 closure note (CLOSED 2026-12-03)
+
+Gap 1 (transport KEM) is closed by A8 — ML-KEM-768 (FIPS 203) via
+liboqs-python, commit b071075: sizes asserted on every operation
+(ek 1184 / dk 2400 / ct 1088 / ss 32), implicit rejection pinned,
+R5 hybrid combiner domain-separated. This doc predates the fix;
+this note is the record. (HANDOFF §89.13, §89.15.)
