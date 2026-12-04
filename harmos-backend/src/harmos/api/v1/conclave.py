@@ -33,7 +33,7 @@ from harmos.schemas.conclave import (
     ConclaveStressTestRequest,
     ConclaveStressTestResponse,
     ConclaveTelemetryResponse,
-    EscrowListResponse,
+    SynodEscrowListResponse,
     EscrowResponse,
     EvaluateRequest,
     EvaluateResponse,
@@ -63,6 +63,7 @@ from harmos.services.conclave_service import (
     verify_receipt_static,
 )
 from harmos.services.fee_engine import fee_engine
+from harmos.api.v1.synod import SynodEscrowListResponse
 
 logger = logging.getLogger("harmos.api.v1.conclave")
 
@@ -728,7 +729,7 @@ async def get_agent_attestation_summary(
     )
 
 
-@router.get("/escrow/pending", response_model=EscrowListResponse)
+@router.get("/escrow/pending", response_model=SynodEscrowListResponse)
 async def pending_escrow(
     limit: int = Query(50, ge=1, le=200),
     db: AsyncSession = Depends(get_db),
@@ -783,7 +784,7 @@ async def pending_escrow(
                     )
                 )
 
-    return EscrowListResponse(count=len(escrows), pending_actions=escrows)
+    return SynodEscrowListResponse(count=len(escrows), pending_actions=escrows)
 
 
 @router.post("/conclave/escrow/{escrow_id}/resolve", response_model=ResolveEscrowResponse)

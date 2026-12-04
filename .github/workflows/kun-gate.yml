@@ -35,6 +35,7 @@ jobs:
       HARMOS_VERIFY_CACHE_TTL_SECONDS: "300"
       HARMOS_VERIFY_MAX_STATEMENT_BYTES: "1048576"
       HARMOS_VERIFY_RATE_LIMIT_CONSERVATION: "60/minute"
+      SECRET_KEY: ci-only-not-a-secret
     steps:
       - uses: actions/checkout@v4
 

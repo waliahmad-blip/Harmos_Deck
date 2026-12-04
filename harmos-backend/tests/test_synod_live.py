@@ -16,6 +16,7 @@ sys.path.insert(0, r"C:\Harmos AI\harmos-backend\src")
 
 from harmos.main import app
 from harmos.services.synod_service import (
+from harmos.services.conclave_service import ConclaveServiceFindingDetail
     synod_pipeline,
     debate_engine,
     SynodVote,
@@ -30,7 +31,7 @@ from harmos.services.synod_service import (
     ConstitutionalInvariantVerifier,
     SynodPipeline,
     SynodTranscript,
-    FindingDetail,
+    ConclaveServiceFindingDetail,
     AgentEvaluationResult,
     DebateTranscript,
     ConstitutionalViolation,

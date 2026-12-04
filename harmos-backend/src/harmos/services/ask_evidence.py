@@ -36,6 +36,7 @@ from harmos.models.ask import (
     utc_now, evidence_merkle_root,
 )
 from harmos.services.ask_verdict import AskEvidenceError
+from harmos.services.bazar_auth import BazarAuthDevEchoSender
 
 
 
@@ -448,7 +449,7 @@ class DevEchoSearch:
     marks itself dev, so local pipeline work exercises every degradation
     path without a key. REFUSES to run outside development — fake
     evidence in production is a lie the system refuses to tell. Same
-    doctrine as DevEchoSender, word for word on purpose."""
+    doctrine as BazarAuthDevEchoSender, word for word on purpose."""
 
     async def search(self, query: str, count: int = 8) -> List[Dict[str, Any]]:
         if settings.ENV != "development":

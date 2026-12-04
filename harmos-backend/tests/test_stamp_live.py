@@ -25,6 +25,7 @@ sys.path.insert(0, r"C:\Harmos AI\harmos-backend\src")
 
 from harmos.main import app
 from harmos.services.stamp_service import (
+from harmos.services.citadel_service import CitadelServicePUFChallengeResponse
     stamp_pipeline,
     AssetType,
     TwinStatus,
@@ -32,7 +33,7 @@ from harmos.services.stamp_service import (
     EscrowRole,
     PUFTamperStatus,
     ImpedanceVector,
-    PUFChallengeResponse,
+    CitadelServicePUFChallengeResponse,
     AssetDisclosureItem,
     HardwarePUFTagEngine,
     DigitalTwinRegistry,

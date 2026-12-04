@@ -104,7 +104,7 @@ class EscrowResponse(BaseModel):
     parameters: Optional[Dict[str, Any]] = None
 
 
-class EscrowListResponse(BaseModel):
+class SynodEscrowListResponse(BaseModel):
     count: int
     pending_actions: List[EscrowResponse] = Field(default_factory=list)
 

@@ -258,7 +258,7 @@ class FeedbackIn(BaseModel):
     note: str = Field(default="", max_length=500)
 
 
-class AppealIn(BaseModel):
+class BazarAppealIn(BaseModel):
     reason: str = Field(..., min_length=10, max_length=2000)
 
 
@@ -413,7 +413,7 @@ async def post_feedback(
 @ask_route
 async def post_appeal(
     query_id: str,
-    body: AppealIn,
+    body: BazarAppealIn,
     auth: AskAuthContext = Depends(ask_auth_required),
 ) -> Dict[str, Any]:
     """"I disagree" — formalized. Appeals need a passport: accountable

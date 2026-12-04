@@ -87,12 +87,11 @@ jobs:
           sudo ldconfig
           echo '--- ldconfig cache ---'
           ldconfig -p | grep liboqs || { echo 'FATAL: liboqs not in ldconfig cache'; exit 1; }
-    # Python oqs resolves CDLL("liboqs.so") via ldconfig. If the 0.13.0
-    # build produced a .so in /usr/local/lib, remove the bare symlink so
-    # only 0.16.0 is found. Keep .so.7 for the Rust crate.
-    sudo rm -f /usr/local/lib/liboqs.so
-    sudo ldconfig
-    ldconfig -p | grep liboqs
+          # Python oqs resolves CDLL("liboqs.so") via ldconfig. Remove the
+          # bare symlink so only 0.16.0 is found. Keep .so.7 for Rust.
+          sudo rm -f /usr/local/lib/liboqs.so
+          sudo ldconfig
+          ldconfig -p | grep liboqs
       - name: Python dependencies
         run: |
           python -m pip install --upgrade pip

@@ -31,7 +31,7 @@ class AttestationBacking(StrEnum):
     EXTERNAL_RECORDED = "EXTERNAL_RECORDED"
 
 
-class AnchorStatus(StrEnum):
+class AnchorsOtsAnchorStatus(StrEnum):
     UNANCHORED = "UNANCHORED"
     OTS_PENDING = "OTS_PENDING"
     OTS_BITCOIN_CONFIRMED = "OTS_BITCOIN_CONFIRMED"

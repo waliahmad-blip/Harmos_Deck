@@ -115,7 +115,7 @@ class ImpedanceVector:
 
 
 @dataclass
-class PUFChallengeResponse:
+class CitadelServicePUFChallengeResponse:
     challenge_hex: str
     response_hex: str
     helper_data_hex: str
@@ -481,7 +481,7 @@ class HardwarePUFTagEngine:
         challenge_hex: str,
         impedance: ImpedanceVector,
         temperature_c: float = 25.0,
-    ) -> PUFChallengeResponse:
+    ) -> CitadelServicePUFChallengeResponse:
         """
         Simulates hardware silicon SRAM / Arbiter PUF evaluation.
         The response is physically bound to silicon process variations and current impedance state.
@@ -501,7 +501,7 @@ class HardwarePUFTagEngine:
 
         helper_hex = hashlib.sha512(f"FUZZY_HELPER::{tag_id}::{quantized_r}".encode()).hexdigest()[:32]
 
-        return PUFChallengeResponse(
+        return CitadelServicePUFChallengeResponse(
             challenge_hex=challenge_hex,
             response_hex=resp_hex,
             helper_data_hex=helper_hex,
@@ -512,7 +512,7 @@ class HardwarePUFTagEngine:
     def verify_reading(
         self,
         certificate_id: str,
-        challenge_resp: PUFChallengeResponse,
+        challenge_resp: CitadelServicePUFChallengeResponse,
     ) -> Tuple[bool, str, Dict[str, Any]]:
         """
         Verifies a live reading against the enrolled PUF binding certificate:
@@ -1485,7 +1485,7 @@ class HarmosStampPipeline:
     def verify_puf_hardware(
         self,
         certificate_id: str,
-        challenge_resp: PUFChallengeResponse,
+        challenge_resp: CitadelServicePUFChallengeResponse,
     ) -> Tuple[bool, str, Dict[str, Any]]:
         return self.puf_engine.verify_reading(certificate_id, challenge_resp)
 

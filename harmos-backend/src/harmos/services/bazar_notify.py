@@ -435,7 +435,7 @@ class NoticeReceipt(dict):
     """A delivery receipt: {channel, mode, provider_id?, echo?, at}."""
 
 
-class DevEchoSender:
+class BazarAuthDevEchoSender:
     """Pilot sender: logs the body, receipts the echo. The pipeline is
     real — prefs, quiet hours, retry, the outbox chain — only the last
     mile is simulated, and the receipt says so."""
@@ -529,7 +529,7 @@ def build_notice_sender() -> Any:
         return WhatsAppNoticeSender(
             token=creds["token"], phone_id=creds["phone_id"],
             template=template, lang=creds.get("lang", "en_US"))
-    return DevEchoSender()
+    return BazarAuthDevEchoSender()
 
 
 # ==============================================================================

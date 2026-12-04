@@ -18,7 +18,7 @@ Truth doctrine (Phase-24 lock): no verdict is ever invented. Every verdict
 row is derived from persisted claims + persisted evidence; every receipt
 recomputes from those rows. If the search seam is dark, the verdict is
 UNKNOWN with the reason on its face — the system refuses to bluff, exactly
-the DevEchoSender doctrine from the bazar plane.
+the BazarAuthDevEchoSender doctrine from the bazar plane.
 
 Cache doctrine (Phase-24 lock): the query cache is a cost moat, not a
 truth source. Only GLOBAL-scope, low-risk, non-personal queries may be
@@ -90,6 +90,7 @@ def new_public_id(prefix: str) -> str:
 
 # The leaf formula lives in one place; re-exported for existing importers.
 from harmos.lib.leaf import merkle_leaf, sha512_hex  # noqa: F401
+from harmos.services.bazar_auth import BazarAuthDevEchoSender
 
 
 # ==============================================================================

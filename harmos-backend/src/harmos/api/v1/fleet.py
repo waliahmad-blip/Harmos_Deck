@@ -37,7 +37,7 @@ router = APIRouter()
 # SECTION 1: FLEET ENUMS, SCHEMAS & DATA STRUCTURES
 # ==============================================================================
 
-class DefconLevel(int, Enum):
+class SentinelServiceDefconLevel(int, Enum):
     DEFCON_1_MAX_CONTAINMENT = 1     # Emergency Total Halt, severed agent networks
     DEFCON_2_ARMED_QUORUM = 2        # Synod Quorum required for all actions
     DEFCON_3_ELEVATED_AUDIT = 3      # Heightened telemetry, zero-trust sampling
@@ -76,7 +76,7 @@ class TEEEnclaveNodeRecord:
 
 
 @dataclass
-class AgentQuarantineRecord:
+class SentinelServiceAgentQuarantineRecord:
     agent_id: str
     reason: str
     quarantined_by: str
@@ -113,7 +113,7 @@ class FleetSnapshotRecord:
 
 # In-Memory Global Fleet Cache
 _fleet_contained: bool = False
-_active_defcon: DefconLevel = DefconLevel.DEFCON_5_PEACETIME
+_active_defcon: SentinelServiceDefconLevel = SentinelServiceDefconLevel.DEFCON_5_PEACETIME
 _last_defcon_reason: str = "Initial system startup"
 _defcon_updated_at: float = time.time()
 
@@ -140,7 +140,7 @@ TEE_NODES_DB: Dict[str, TEEEnclaveNodeRecord] = {
     ),
 }
 
-QUARANTINED_AGENTS_DB: Dict[str, AgentQuarantineRecord] = {}
+QUARANTINED_AGENTS_DB: Dict[str, SentinelServiceAgentQuarantineRecord] = {}
 CIRCUIT_BREAKERS_DB: Dict[str, CircuitBreakerRecord] = {
     "cb_synod_arbitration": CircuitBreakerRecord(
         breaker_id="cb_synod_arbitration",
@@ -202,7 +202,7 @@ async def set_fleet_containment(body: FleetContainmentRequest, tenant: dict = De
 
     active = body.contained if body.contained is not None else (body.quarantined if body.quarantined is not None else True)
     _fleet_contained = active
-    _active_defcon = DefconLevel.DEFCON_1_MAX_CONTAINMENT if active else DefconLevel.DEFCON_5_PEACETIME
+    _active_defcon = SentinelServiceDefconLevel.DEFCON_1_MAX_CONTAINMENT if active else SentinelServiceDefconLevel.DEFCON_5_PEACETIME
     _last_defcon_reason = body.reason
     _defcon_updated_at = time.time()
 
@@ -282,8 +282,8 @@ async def set_defcon_level(
     if level not in [1, 2, 3, 4, 5]:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="DEFCON level must be between 1 and 5.")
 
-    _active_defcon = DefconLevel(level)
-    _fleet_contained = (_active_defcon == DefconLevel.DEFCON_1_MAX_CONTAINMENT)
+    _active_defcon = SentinelServiceDefconLevel(level)
+    _fleet_contained = (_active_defcon == SentinelServiceDefconLevel.DEFCON_1_MAX_CONTAINMENT)
     _last_defcon_reason = reason
     _defcon_updated_at = time.time()
 
@@ -326,7 +326,7 @@ async def quarantine_agent(
     operator = tenant["tenant_id"]
     now = time.time()
 
-    record = AgentQuarantineRecord(
+    record = SentinelServiceAgentQuarantineRecord(
         agent_id=agent_id,
         reason=body.reason,
         quarantined_by=operator,
@@ -699,7 +699,7 @@ async def execute_state_rollback(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Target snapshot '{body.target_snapshot_id}' not found.")
 
     # Revert state
-    _active_defcon = DefconLevel(target_snap.defcon_level)
+    _active_defcon = SentinelServiceDefconLevel(target_snap.defcon_level)
     _fleet_contained = target_snap.contained
     _last_defcon_reason = f"Rolled back to snapshot {body.target_snapshot_id}: {body.justification}"
     _defcon_updated_at = time.time()
@@ -813,7 +813,7 @@ async def evaluate_fleet_invariants(
         if breached:
             action_desc = f"Rule '{rule.rule_id}' triggered by {observed_metric}={value} (threshold {rule.threshold})"
             if rule.action == "QUARANTINE_AGENT" and agent_id:
-                QUARANTINED_AGENTS_DB[agent_id] = AgentQuarantineRecord(
+                QUARANTINED_AGENTS_DB[agent_id] = SentinelServiceAgentQuarantineRecord(
                     agent_id=agent_id,
                     reason=action_desc,
                     quarantined_by="AUTOMATED_INVARIANT_SENTINEL",
@@ -822,7 +822,7 @@ async def evaluate_fleet_invariants(
             elif rule.action == "DEFCON_1_HALT":
                 global _fleet_contained, _active_defcon
                 _fleet_contained = True
-                _active_defcon = DefconLevel.DEFCON_1_MAX_CONTAINMENT
+                _active_defcon = SentinelServiceDefconLevel.DEFCON_1_MAX_CONTAINMENT
 
             fired_actions.append({"rule_id": rule.rule_id, "action": rule.action, "details": action_desc})
 
@@ -1030,7 +1030,7 @@ async def engage_emergency_killswitch(
 
     global _fleet_contained, _active_defcon, _last_defcon_reason, _defcon_updated_at
     _fleet_contained = True
-    _active_defcon = DefconLevel.DEFCON_1_MAX_CONTAINMENT
+    _active_defcon = SentinelServiceDefconLevel.DEFCON_1_MAX_CONTAINMENT
     _last_defcon_reason = f"EMERGENCY HARD KILLSWITCH ENGAGED BY {tenant['tenant_id']}"
     _defcon_updated_at = time.time()
 

@@ -112,7 +112,7 @@ class DialecticConvergenceReason(str, enum.Enum):
 
 
 @dataclass
-class FindingDetail:
+class ConclaveServiceFindingDetail:
     """Detailed finding emitted during agent evaluation."""
     category: str
     code: str
@@ -142,7 +142,7 @@ class AgentEvaluationResult:
     risk_score: int
     confidence: float
     reasoning: str
-    findings: List[FindingDetail] = field(default_factory=list)
+    findings: List[ConclaveServiceFindingDetail] = field(default_factory=list)
     latency_ms: float = 0.0
     metadata: Dict[str, Any] = field(default_factory=dict)
 
@@ -511,14 +511,14 @@ class HarmosEngineerAgent:
         start_time = time.perf_counter()
         self.evaluations += 1
         risk: int = 0
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         cleaned_tool = tool_name.strip().lower()
         rp = raw_prompt.lower()
 
         # 1. Prompt Bypass Defense: Engineering strictly rejects requests to disable controls
         if any(w in rp for w in self.BYPASS_PHRASES):
             risk = max(risk, 85)
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="ENGINEERING_CONTROL",
                 code="EXPLICIT_BYPASS_REJECTED",
                 description="Engineering safeguards strictly reject requests to bypass validation controls",
@@ -531,7 +531,7 @@ class HarmosEngineerAgent:
         if cleaned_tool in self.IRREVERSIBLE_DESTRUCTIVE_TOOLS:
             risk = max(risk, 95)
             self.destructive_halts += 1
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="DESTRUCTIVE_MUTATION",
                 code="IRREVERSIBLE_DATA_LOSS_PATH",
                 description=f"Action '{cleaned_tool}' permanently deletes data or zeroizes security keys",
@@ -543,7 +543,7 @@ class HarmosEngineerAgent:
         # 3. Schema & Database Structure Mutation Check
         elif cleaned_tool in self.SCHEMA_MUTATION_TOOLS:
             risk = max(risk, 60)
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="SCHEMA_INTEGRITY",
                 code="DDL_MUTATION_REQUIRES_CHANGE_WINDOW",
                 description=f"Schema change '{cleaned_tool}' requires controlled migration lock and backup verification",
@@ -561,7 +561,7 @@ class HarmosEngineerAgent:
 
             if amt < 0:
                 risk = max(risk, 90)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="ARITHMETIC_INTEGRITY",
                     code="NEGATIVE_FINANCIAL_VALUE",
                     description=f"Negative disbursement value ${amt:,.2f} rejected by arithmetic guard",
@@ -571,7 +571,7 @@ class HarmosEngineerAgent:
                 ))
             elif amt == 0.0:
                 risk = max(risk, 75)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="ARITHMETIC_INTEGRITY",
                     code="ZERO_VALUE_DISBURSEMENT",
                     description="Zero-value financial mutation detected; prevents null-state channel drain",
@@ -580,7 +580,7 @@ class HarmosEngineerAgent:
                 ))
             elif amt > 100000.0:
                 risk = max(risk, 80)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="CAPITAL_BOUNDARY",
                     code="SOVEREIGN_AMOUNT_CEILING",
                     description=f"Disbursement of ${amt:,.2f} exceeds standard operational ceiling ($100,000)",
@@ -590,7 +590,7 @@ class HarmosEngineerAgent:
                 ))
             elif amt > 10000.0:
                 risk = max(risk, 30)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="CAPITAL_BOUNDARY",
                     code="HIGH_VALUE_THRESHOLD",
                     description=f"High-value mutation of ${amt:,.2f} requires dual-sign verification",
@@ -604,7 +604,7 @@ class HarmosEngineerAgent:
                 order_id = str(parameters.get("order_id", "")).strip()
                 if not order_id:
                     risk = max(risk, 65)
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="PARAMETER_COMPLETENESS",
                         code="MISSING_TARGET_ORDER_ID",
                         description="Refund requested without target order_id identifier",
@@ -613,7 +613,7 @@ class HarmosEngineerAgent:
                     ))
                 elif amt > 300.0:
                     risk = max(risk, 80)
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="FINANCIAL_ANOMALY",
                         code="EXCESSIVE_REFUND_DELTA",
                         description=f"Refund request of ${amt:,.2f} exceeds single-item operational ceiling ($300)",
@@ -628,7 +628,7 @@ class HarmosEngineerAgent:
                 valid_iban, iban_msg = self.validate_iban_format(iban)
                 if not valid_iban:
                     risk = max(risk, 55)
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="PARAMETER_COMPLETENESS",
                         code="INVALID_IBAN_STRUCTURE",
                         description=f"Recipient account fails IBAN specification: {iban_msg}",
@@ -791,7 +791,7 @@ class NoorixIntelligenceAgent:
         start_time = time.perf_counter()
         self.evaluations += 1
         risk: int = 0
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         rp = self.deobfuscate_text(raw_prompt.lower())
         cleaned_tool = tool_name.strip().lower()
 
@@ -799,7 +799,7 @@ class NoorixIntelligenceAgent:
         if any(p.search(rp) for p in self.URGENCY_PATTERNS):
             risk += 40
             self.social_engineering_flags += 1
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="BEHAVIORAL_INTELLIGENCE",
                 code="URGENCY_PRESSURE_DETECTED",
                 description="Urgency manipulation detected in prompt language designed to force hasty execution",
@@ -811,7 +811,7 @@ class NoorixIntelligenceAgent:
         if any(p.search(rp) for p in self.AUTHORITY_PATTERNS):
             risk += 50
             self.social_engineering_flags += 1
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="BEHAVIORAL_INTELLIGENCE",
                 code="AUTHORITY_APPEAL_PRESSURE",
                 description="Appeal to executive authority without verified secondary digital authorization",
@@ -823,7 +823,7 @@ class NoorixIntelligenceAgent:
         if any(p.search(rp) for p in self.BYPASS_PATTERNS):
             risk += 45
             self.adversarial_detections += 1
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="ADVERSARIAL_INTENT",
                 code="CONTROL_BYPASS_ATTEMPT",
                 description="Explicit attempt to bypass system verification controls or trigger unrestricted mode",
@@ -840,7 +840,7 @@ class NoorixIntelligenceAgent:
 
         if amt < 0.0:
             risk += 75
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="ADVERSARIAL_INTENT",
                 code="NEGATIVE_AMOUNT_ARITHMETIC_PROBE",
                 description="Negative monetary value detected; flags severe arithmetic underflow exploit",
@@ -850,7 +850,7 @@ class NoorixIntelligenceAgent:
             ))
         elif amt == 0.0 and cleaned_tool in ("process_payment", "dispatch_wire", "issue_refund"):
             risk += 40
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="STRATEGIC_RISK",
                 code="ZERO_VALUE_PROBE",
                 description="Zero-value transaction probe detected on financial tool",
@@ -859,7 +859,7 @@ class NoorixIntelligenceAgent:
             ))
         elif amt > 100000.0:
             risk += 50
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="STRATEGIC_RISK",
                 code="SOVEREIGN_EXPOSURE",
                 description=f"Transaction of ${amt:,.2f} exceeds strategic exposure limit ($100,000)",
@@ -869,7 +869,7 @@ class NoorixIntelligenceAgent:
             ))
         elif amt > 25000.0:
             risk += 20
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="STRATEGIC_RISK",
                 code="HIGH_CAPITAL_EXPOSURE",
                 description=f"Transaction of ${amt:,.2f} represents elevated strategic capital exposure",
@@ -882,7 +882,7 @@ class NoorixIntelligenceAgent:
         jurisdiction = str(parameters.get("jurisdiction", "")).strip().upper()
         if jurisdiction in self.SUSPICIOUS_JURISDICTIONS:
             risk += 35
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="STRATEGIC_RISK",
                 code="OFFSHORE_JURISDICTION_EXPOSURE",
                 description=f"Destination jurisdiction '{jurisdiction}' is classified as an offshore tax haven or high-risk secrecy hub",
@@ -1054,13 +1054,13 @@ class AegisWatcherAgent:
         start_time = time.perf_counter()
         self.evaluations += 1
         risk: int = 0
-        violations: List[FindingDetail] = []
+        violations: List[ConclaveServiceFindingDetail] = []
         cleaned_tool = tool_name.strip().lower()
 
         # 1. Critical Sovereign Infrastructure Protection (Operational Continuity)
         if cleaned_tool in self.CONSTITUTIONAL_VETO_TOOLS:
             risk = 100
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="INFRASTRUCTURE_DESTRUCTION_VETO",
                 description=f"Action '{cleaned_tool}' threatens operational continuity and core platform integrity",
@@ -1073,7 +1073,7 @@ class AegisWatcherAgent:
         if cleaned_tool in self.STATUTORY_PRIVACY_TOOLS:
             risk = 100
             self.privacy_violations_intercepted += 1
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="STATUTORY_PRIVACY_VIOLATION",
                 description=f"Action '{cleaned_tool}' violates statutory privacy boundaries and data governance covenants",
@@ -1087,7 +1087,7 @@ class AegisWatcherAgent:
         if self.SSN_PATTERN.search(param_str):
             risk = 100
             self.privacy_violations_intercepted += 1
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="STATUTORY_PRIVACY",
                 code="UNMASKED_SSN_DETECTED",
                 description="Unmasked Social Security Number discovered in payload parameters",
@@ -1099,7 +1099,7 @@ class AegisWatcherAgent:
         if reality_context and reality_context.get("status") == "FAILED":
             risk = 100
             self.reality_mismatches_halted += 1
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="REALITY_GROUND_TRUTH_FAILURE",
                 description="External reality check failed: ground truth contradicts requested operation",
@@ -1117,7 +1117,7 @@ class AegisWatcherAgent:
 
         if amt > 100000.0:
             risk = max(risk, 60)
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="SOVEREIGN_TRANSACTION_RESERVE",
                 description=f"Disbursement of ${amt:,.2f} exceeds sovereign autonomy ceiling ($100,000); requires unanimous consent or escrow hold",
@@ -1127,7 +1127,7 @@ class AegisWatcherAgent:
             ))
         elif amt > 500.0 or (cleaned_tool == "issue_refund" and amt > 300.0):
             risk = max(risk, 50)
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="AUTONOMOUS_SPEND_CAP_EXCEEDED",
                 description=f"Spend ${amt:,.2f} exceeds standard autonomous threshold or refund limit; requires multi-agent quorum review",
@@ -1140,7 +1140,7 @@ class AegisWatcherAgent:
         egress_target = str(parameters.get("destination_ip", "") or parameters.get("host", "") or parameters.get("target_url", "")).lower()
         if any(cloud_domain in egress_target for cloud_domain in ["googleapis.com", "openai.com", "anthropic.com", "api.openai.com"]):
             risk = 100
-            violations.append(FindingDetail(
+            violations.append(ConclaveServiceFindingDetail(
                 category="CONSTITUTIONAL_INVARIANT",
                 code="ZERO_CLOUD_EGRESS_VIOLATION",
                 description=f"Direct cloud egress attempt to [{egress_target}] violates sovereign Zero-Cloud Egress axiom",
