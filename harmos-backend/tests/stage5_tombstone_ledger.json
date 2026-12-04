@@ -116,6 +116,15 @@
       },
       "reason": "\u00a73.4.2 names the rejected ZKML stacks once each \u2014 the table's purpose is to record which stacks were assessed and why they were rejected. The retired tokens appear only in that table, never as adopted infrastructure.",
       "wave": "RETIRED_ROW"
+    },
+    "docs/STACK-STRENGTH.md": {
+      "counts": {
+        "ezkl": 1,
+        "bn254": 1,
+        "halo2": 1
+      },
+      "wave": "RETIRED_ROW",
+      "reason": "\u00a72.1 and \u00a74.1 compare Harmos against the world's deployments and ZKML stacks. The rejected systems are named once each in the comparison table \u2014 the table's purpose is to record which systems were assessed and why. The retired tokens appear only in those tables, never as adopted infrastructure."
     }
   }
 }
