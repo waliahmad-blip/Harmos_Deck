@@ -4245,3 +4245,60 @@ them, so every existing import keeps working and `A is B` is true across
 modules. KUN count ratchet 14/14, differential + property suites 111
 passed, ratchets 20 passed.
 
+## 105. PL9 CLOSED — RSS INGEST SCHEDULED (2026-12-04)
+
+### 105.1 What landed
+
+| Piece | Path |
+|---|---|
+| Ingest script | `scripts/fetch_news.py` — env gate, store self-install, fetch_and_seal + commit, summary |
+| Contract tests | `tests/test_fetch_news_script.py` — 5 tests: compile, env refusal (names every missing key), env acceptance, short-key refusal, missing-bundle refusal |
+| systemd service | `~/.config/systemd/user/harmos-news-fetch.service` (oneshot, EnvironmentFile=%h/.config/harmos/pqc.env) |
+| systemd timer | `~/.config/systemd/user/harmos-news-fetch.timer` — every 30 min, Persistent, RandomizedDelaySec=120 |
+
+### 105.2 The design decision that makes it work
+
+A standalone process is not the gateway: `fetch_and_seal` resolves a signer
+through the revocation STORE, which only the gateway lifespan loads. The
+script performs the gateway's exact boot sequence itself —
+`load_bundle_file` + `STORE.install` — before touching the database. This is
+the PL3 recipe, packaged.
+
+### 105.3 Behaviour contract
+
+- Exit 0 on success, **including `feed_mode="seed"`** — upstream RSS failure
+  is a graceful fallback by doctrine, not an error.
+- Exit 1 on configuration gaps; the refusal names every missing key.
+- Exit 2 on seal/runtime failure, with traceback.
+- Idempotent: the service dedups by `content_hash`, so a re-run inserts
+  nothing new.
+- The unit's EnvironmentFile is the gateway's own `pqc.env` — one source of
+  truth, no duplicated secrets.
+
+### 105.4 Two unit-file defects, caught and fixed
+
+| # | Defect | Root cause | Fix |
+|---|---|---|---|
+| 1 | `EnvironmentFile=EnvironmentFile=...` | collector grabbed the full line and prepended the key again | strip any existing prefix before re-adding once |
+| 2 | path fused with ExecStart on one line | `printf '%s'` ate the trailing newline, so `${VAR}ExecStart=` concatenated | write the known EnvironmentFile literally in a heredoc — newline guaranteed |
+
+Lesson: when assembling unit files in shell, never concatenate variable-held
+lines with following directives — `printf '%s'` strips the final newline and
+the next directive fuses onto the line. Write known values literally, or use
+`printf '%s\n'`.
+
+### 105.5 Verified
+
+- script tests 5/5 · ratchets + naming green
+- live run (direct): exit 0 — fetched=16, items_total=41, items_live=36, seal_events=41
+- systemd trigger: Result=success, ExecMainStatus=0
+- timer active, next trigger scheduled
+- endpoint 200 with `feed_mode: live`
+
+### 105.6 Remaining work
+
+Unchanged from §103.3 minus PL9: PL4 (founder keys), PL5 (upstream), PL6
+(founder call), S9-37 (scoping), S9-39 (TTL alerts — now the only unbuilt
+platform item affecting operational safety), K1–K7, B6, P2/P3, F1/F4/F5/A9,
+§62 groups, the 9 same-name classes, and the 4 deferred-by-design items.
+
