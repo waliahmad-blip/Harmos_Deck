@@ -15,7 +15,5 @@ logs/
 .pytest_cache/
 .ruff_cache/
 
-# Local NIST ACVP vectors until the runner is wired.
-tests/vectors/acvp/
 mutants/
 .mutmut-cache
