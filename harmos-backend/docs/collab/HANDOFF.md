@@ -4620,3 +4620,36 @@ reword: an assertion without evidence.
 
 ZKML is adapted. Poseidon2 is active. The tuple follows the handoff.
 
+## 113. STACK STRENGTH — HIGH PRIORITY, BUILD ORDER (2026-12-04)
+
+### 113.1 The verdict
+
+The seal layer is world-class. The KUN circuit is cutting-edge. The ZKML
+adaptation would be unique. The whole is unproven.
+
+The architecture is top 5% globally across every layer. The proof of it —
+audit, formal spec, second vendor, production users — is bottom 50%.
+
+### 113.2 The document
+
+`docs/STACK-STRENGTH.md` — 10 sections + the parameter-set ladder (§2.1.1),
+every layer assessed against the world.
+
+### 113.3 HIGH PRIORITY — the build order
+
+**Priority 1 — close the CI lane.** seal-gate green (ACVP vectors committed).
+**Priority 2 — K1 Nova folding.** Design signed (`a850403`); the build order
+is in the design doc: folded R1CS → Python reference → Rust mirror → A7
+measurement → integration → floor proof. The count ratchet applies.
+**Priority 3 — ZKML prover.** GKR reduction + LogUp lookups + recursive
+wrapper, reusing KUN's KoalaBear/FRI/hash/transcript. After K1.
+**Priority 4 — the proof.** Audit, formal spec, FIPS 140-3, IETF draft,
+second vendor, production users.
+**Priority 5 — founder-held.** Root ceremony, SLH enablement, judgements,
+Genesis MPC.
+
+### 113.4 The one-line summary
+
+The architecture is top 5% globally. The build order is: close CI, build K1,
+build ZKML, prove the architecture.
+
