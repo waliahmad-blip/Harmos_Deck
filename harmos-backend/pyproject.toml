@@ -38,6 +38,7 @@ dependencies = [
     "pycryptodomex>=3.20,<4",
     "liboqs-python>=0.16.0,<0.17",
     "numpy>=1.26",
+    "webauthn>=2.0,<4",
 ]
 
 [project.optional-dependencies]
