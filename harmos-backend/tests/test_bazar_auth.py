@@ -29,7 +29,7 @@ from harmos.services.bazar_auth import (
     GENESIS_REALM_ID, OTP_LENGTH, OTP_MAX_ATTEMPTS,
     OTP_MAX_PER_IP_PER_HOUR, OTP_MAX_PER_PHONE_PER_HOUR,
     OTP_RESEND_COOLDOWN_SECONDS, OTP_TTL_SECONDS, OWNER_PLACEHOLDER,
-    SESSION_TTL_DAYS, AuthService, BazarAuthError, DevEchoSender,
+    SESSION_TTL_DAYS, AuthService, BazarAuthError, BazarAuthDevEchoSender,
     HeraldBurnedError, HeraldService, HeraldSuspendedError,
     InvalidPhoneError, OfacBlockedError, OtpDeliveryError,
     OtpExhaustedError, OtpExpiredError, OtpMismatchError, OtpNotFoundError,
@@ -926,4 +926,4 @@ class TestVocabulary:
 
     def test_dev_sender_satisfies_protocol(self):
         from harmos.services.bazar_auth import OtpSender
-        assert isinstance(DevEchoSender(), OtpSender)
+        assert isinstance(BazarAuthDevEchoSender(), OtpSender)

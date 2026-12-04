@@ -43,7 +43,7 @@ from harmos.services.citadel_service import (
     MLKEMUnavailableError,
     PhysicalUnclonableFunction,
     PolicyViolationError,
-    PUFChallengeResponse,
+    CitadelServicePUFChallengeResponse,
     PUFUnavailableError,
     QuoteVerificationError,
     ReedSolomonPUFExtractor,
@@ -1120,7 +1120,7 @@ def test_puf_enroll_resets_the_crp_counter(puf: PhysicalUnclonableFunction) -> N
 def test_puf_issue_challenge_returns_single_use_nonce(puf: PhysicalUnclonableFunction) -> None:
     puf.enroll(bytes(15))
     challenge = puf.issue_challenge()
-    assert isinstance(challenge, PUFChallengeResponse)
+    assert isinstance(challenge, CitadelServicePUFChallengeResponse)
     assert len(challenge.challenge_nonce) == 32
     assert is_hex(challenge.challenge_nonce)
     assert puf._crps_evaluated == 1
@@ -1236,12 +1236,12 @@ def test_puf_small_key_geometries_rejected() -> None:
 
 
 def test_puf_challenge_expiry_is_honoured() -> None:
-    expired = PUFChallengeResponse(
+    expired = CitadelServicePUFChallengeResponse(
         challenge_nonce="00" * 16, issued_at=100.0, expires_at=101.0
     )
     assert expired.is_expired(now=102.0) is True
     assert expired.is_expired(now=100.5) is False
-    fresh = PUFChallengeResponse(
+    fresh = CitadelServicePUFChallengeResponse(
         challenge_nonce="11" * 16, issued_at=100.0, expires_at=time.time() + 3600
     )
     assert fresh.is_expired() is False
@@ -2433,7 +2433,7 @@ def test_tcg_event_log_repr_truncates_the_digest() -> None:
 
 
 def test_puf_challenge_repr_truncates_the_nonce() -> None:
-    challenge = PUFChallengeResponse(
+    challenge = CitadelServicePUFChallengeResponse(
         challenge_nonce="7" * 32, issued_at=1.0, expires_at=2.0
     )
     text = repr(challenge)
@@ -2526,7 +2526,7 @@ def test_mlkem_ciphertext_to_dict_shape() -> None:
 
 
 def test_puf_challenge_to_dict_shape() -> None:
-    payload = PUFChallengeResponse("ab" * 16, 1.0, 2.0).to_dict()
+    payload = CitadelServicePUFChallengeResponse("ab" * 16, 1.0, 2.0).to_dict()
     assert payload["challenge_nonce"] == "ab" * 16
     assert payload["issued_at"] == 1.0
     assert payload["expires_at"] == 2.0

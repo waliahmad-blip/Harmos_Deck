@@ -1603,7 +1603,7 @@ class MerklePathWalker:
 
 
 @dataclass
-class AnchorRecord:
+class MerkleAnchorRecord:
     """The daily fingerprint a receipt's day rolls up into."""
     day: str                     # UTC "YYYY-MM-DD"
     daily_root: str
@@ -1670,7 +1670,7 @@ class DailyAnchorLedger:
 
     async def anchor_for(self, resolved: ResolvedReceipt,
                          db: Optional[AsyncSession] = None
-                         ) -> Optional[AnchorRecord]:
+                         ) -> Optional[MerkleAnchorRecord]:
         """Roll up the receipt's UTC day into its daily fingerprint."""
         day = self.day_of(resolved.signed_at)
         start_dt = datetime.strptime(day, "%Y-%m-%d").replace(
@@ -1686,7 +1686,7 @@ class DailyAnchorLedger:
             )).scalars().all()
         if not rows:
             return None
-        return AnchorRecord(
+        return MerkleAnchorRecord(
             day=day,
             daily_root=self.compute_daily_root(day, list(rows)),
             block_height=None,
@@ -1694,7 +1694,7 @@ class DailyAnchorLedger:
             source="PENDING_EXTERNAL_ANCHOR")
 
     @staticmethod
-    def require(record: Optional[AnchorRecord]) -> AnchorRecord:
+    def require(record: Optional[MerkleAnchorRecord]) -> MerkleAnchorRecord:
         """Strict anchor gate: raises while no outside chain has answered."""
         if record is None or record.block_height is None:
             raise AnchorMissingError(
@@ -1754,7 +1754,7 @@ class VerdictAssembler:
         return VerifySealVerdict.COMPROMISED.value
 
     def assemble(self, resolved: ResolvedReceipt, *, chain_intact: bool,
-                 anchor: Optional[AnchorRecord],
+                 anchor: Optional[MerkleAnchorRecord],
                  appeal_note: str = "",
                  answering_fingerprint: Optional[str] = None,
                  revocation_list: Any = None,
@@ -3360,7 +3360,7 @@ __all__: List[str] = [
     "MerklePathWalk",
     "MerklePathWalker",
     "merkle_path_walker",
-    "AnchorRecord",
+    "MerkleAnchorRecord",
     "DailyAnchorLedger",
     "daily_anchor_ledger",
     "VerdictAssembler",

@@ -46,7 +46,7 @@ from opentimestamps.core.serialize import (
 from opentimestamps.core.timestamp import DetachedTimestampFile, Timestamp
 
 __all__ = [
-    "AnchorStatus",
+    "AnchorsOtsAnchorStatus",
     "AnchorsOtsError",
     "BitcoinRpc",
     "CalendarVerdict",
@@ -148,7 +148,7 @@ class Submission:
 
 
 @dataclass
-class AnchorStatus:
+class AnchorsOtsAnchorStatus:
     """Whether a proof has reached Bitcoin, as confirmed by a node."""
 
     complete: bool
@@ -560,7 +560,7 @@ def _iter_attestations(timestamp: Timestamp) -> Iterator[TimeAttestation]:
             stack.extend(cast(Iterable[Timestamp], children()))
 
 
-def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> AnchorStatus:
+def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> AnchorsOtsAnchorStatus:
     """Report whether a proof has reached a Bitcoin block, as a node sees it.
 
     Raises ``MalformedProof`` when the bytes are not an OpenTimestamps proof. An
@@ -586,13 +586,13 @@ def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> Anchor
                 heights.add(height)
 
     if not heights:
-        return AnchorStatus(complete=False, block_height=None, pending=pending)
+        return AnchorsOtsAnchorStatus(complete=False, block_height=None, pending=pending)
 
     node = rpc if rpc.timeout == timeout else replace(rpc, timeout=timeout)
     try:
         tip = node.call("getblockcount", [])
     except Exception as exc:  # an unreachable node must never become a claim
-        return AnchorStatus(
+        return AnchorsOtsAnchorStatus(
             complete=False,
             block_height=None,
             pending=pending,
@@ -600,7 +600,7 @@ def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> Anchor
         )
 
     if isinstance(tip, bool) or not isinstance(tip, int):
-        return AnchorStatus(
+        return AnchorsOtsAnchorStatus(
             complete=False,
             block_height=None,
             pending=pending,
@@ -609,7 +609,7 @@ def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> Anchor
 
     confirmed = sorted(height for height in heights if height <= tip)
     if not confirmed:
-        return AnchorStatus(
+        return AnchorsOtsAnchorStatus(
             complete=False,
             block_height=None,
             pending=pending,
@@ -619,6 +619,6 @@ def verify_proof(proof: bytes, rpc: BitcoinRpc, timeout: float = 10.0) -> Anchor
             ),
         )
 
-    return AnchorStatus(
+    return AnchorsOtsAnchorStatus(
         complete=True, block_height=confirmed[-1], pending=pending
     )

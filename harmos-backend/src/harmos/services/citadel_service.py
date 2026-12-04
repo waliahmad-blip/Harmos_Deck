@@ -65,7 +65,7 @@ __all__ = [
     "MLKEMUnavailableError",
     "KeyMaterialError",
     "TCGEventLogEntry",
-    "PUFChallengeResponse",
+    "CitadelServicePUFChallengeResponse",
     "MLKEMCiphertext",
     "SealedDataEnvelope",
     "AttestationQuote",
@@ -223,7 +223,7 @@ class TCGEventLogEntry:
 
 
 @dataclass
-class PUFChallengeResponse:
+class CitadelServicePUFChallengeResponse:
     """A single-use challenge nonce issued to a PUF interrogator, with expiry."""
 
     challenge_nonce: str
@@ -244,7 +244,7 @@ class PUFChallengeResponse:
 
     def __repr__(self) -> str:
         return (
-            f"PUFChallengeResponse(nonce={self.challenge_nonce[:16]}..., "
+            f"CitadelServicePUFChallengeResponse(nonce={self.challenge_nonce[:16]}..., "
             f"expires_at={self.expires_at:.3f})"
         )
 
@@ -986,7 +986,7 @@ class PhysicalUnclonableFunction:
         self.enrollment_timestamp: float = 0.0
         self._reference_key: Optional[bytearray] = None
         self._reference_digest: Optional[str] = None
-        self._issued_challenges: Dict[str, PUFChallengeResponse] = {}
+        self._issued_challenges: Dict[str, CitadelServicePUFChallengeResponse] = {}
         self._crps_evaluated: int = 0
 
     @property
@@ -1029,10 +1029,10 @@ class PhysicalUnclonableFunction:
         material = self.puf_id.encode("utf-8") + self.helper_data
         return hashlib.sha512(material).hexdigest()
 
-    def issue_challenge(self, ttl_seconds: float = 30.0) -> PUFChallengeResponse:
+    def issue_challenge(self, ttl_seconds: float = 30.0) -> CitadelServicePUFChallengeResponse:
         """Issues a single-use challenge nonce with an expiry window."""
         nonce = secrets.token_hex(16)
-        challenge = PUFChallengeResponse(
+        challenge = CitadelServicePUFChallengeResponse(
             challenge_nonce=nonce,
             issued_at=time.time(),
             expires_at=time.time() + ttl_seconds,

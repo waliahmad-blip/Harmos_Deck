@@ -12,7 +12,7 @@ THE TWO SEAMS
 ─────────────
 1. OTP DELIVERY — `bazar_auth.OtpService` accepts any object implementing
    the `OtpSender` protocol (`send_code(phone_e164, code, **meta)`).
-   · DevEchoSender (bazar_auth): returns the code in the API response.
+   · BazarAuthDevEchoSender (bazar_auth): returns the code in the API response.
      Only legal when ENV=development.
    · WhatsAppCloudSender (this module): Meta WhatsApp Cloud API.
      Activated by env: WHATSAPP_TOKEN + WHATSAPP_PHONE_ID (+ optional
@@ -50,7 +50,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 
-from harmos.services.bazar_auth import DevEchoSender, OtpDeliveryError
+from harmos.services.bazar_auth import BazarAuthDevEchoSender, OtpDeliveryError
 
 logger = logging.getLogger("harmos.bazar.integrations")
 
@@ -267,7 +267,7 @@ class WhatsAppCloudSender:
     async def send_code(self, phone_e164: str, code: str,
                         ttl_seconds: int = 300, **meta: Any) -> Optional[str]:
         """Deliver the OTP. Returns the provider message id (wamid) — the
-        OtpSender protocol's contract, the same shape DevEchoSender
+        OtpSender protocol's contract, the same shape BazarAuthDevEchoSender
         returns, so the service can store it straight onto the challenge
         row; the full receipt stays in the logs. Raises
         WhatsAppDeliveryError with Meta's error context on rejection.
@@ -496,7 +496,7 @@ _UPLOAD_MODE = _env("BAZAR_UPLOAD_MODE") or "auto"  # auto | r2 | dev
 
 def build_otp_sender():
     """The single decision point for OTP delivery.
-    auto: WhatsApp if credentials exist, else DevEchoSender (which itself
+    auto: WhatsApp if credentials exist, else BazarAuthDevEchoSender (which itself
           refuses outside ENV=development — the safety net is downstream).
     whatsapp: force live; missing credentials raise IntegrationConfigError.
     dev: force echo (useful in staging with live creds present)."""
@@ -516,7 +516,7 @@ def build_otp_sender():
                 ("WHATSAPP_TOKEN", "WHATSAPP_PHONE_ID"),
                 "build_otp_sender: dev echo refused in production — "
                 "configure live credentials")
-        return DevEchoSender()
+        return BazarAuthDevEchoSender()
     raise IntegrationConfigError((f"unknown BAZAR_OTP_MODE={mode}",),
                                  "build_otp_sender")
 

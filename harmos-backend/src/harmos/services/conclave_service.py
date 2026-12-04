@@ -508,7 +508,7 @@ class RiskSeverity(str, Enum):
 
 
 @dataclass
-class FindingDetail:
+class ConclaveServiceFindingDetail:
     """Detailed record of a specific security, compliance, or reality check finding."""
     category: str
     code: str
@@ -535,7 +535,7 @@ class AgentAuditTrace:
     agent_role: str
     status: str
     risk_score: int
-    findings: List[FindingDetail] = field(default_factory=list)
+    findings: List[ConclaveServiceFindingDetail] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
     execution_time_ms: float = 0.0
 
@@ -1250,7 +1250,7 @@ class DeliberationSession:
             )
 
     @staticmethod
-    def _supports(risk: int, findings: List[FindingDetail]) -> bool:
+    def _supports(risk: int, findings: List[ConclaveServiceFindingDetail]) -> bool:
         """A reviewer supports the action only when nothing critical fired."""
         return risk < BALLOT_OPPOSE_RISK and not any(_is_critical(f.severity) for f in findings)
 
@@ -1563,13 +1563,13 @@ class WorkerAgent:
         start_time = time.perf_counter()
         self.total_processed += 1
         local_sanitizations = 0
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
 
         sanitized_params, clean_count, depth_violations = self._deep_clean(dict(params), depth=0)
         local_sanitizations += clean_count
         if depth_violations > 0:
             self.total_depth_violations += depth_violations
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="DATA_STRUCTURE",
                 code="MAX_DEPTH_TRUNCATION",
                 description=f"Object exceeded maximum recursion depth of {self.MAX_DEPTH}",
@@ -1585,7 +1585,7 @@ class WorkerAgent:
                 if math.isnan(coerced) or math.isinf(coerced):
                     sanitized_params["amount"] = 0.0
                     local_sanitizations += 1
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="PARAMETER_VALIDATION",
                         code="NON_FINITE_NUMERIC",
                         description="Amount evaluated to NaN or Infinity; clamped to 0.0",
@@ -1594,7 +1594,7 @@ class WorkerAgent:
                         context={"original_amount": str(raw_amount)},
                     ))
                 elif coerced < 0:
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="PARAMETER_VALIDATION",
                         code="NEGATIVE_AMOUNT_WARNING",
                         description="Encountered negative transaction amount",
@@ -1608,7 +1608,7 @@ class WorkerAgent:
             except (ValueError, TypeError):
                 sanitized_params["amount"] = 0.0
                 local_sanitizations += 1
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="PARAMETER_VALIDATION",
                     code="NUMERIC_COERCION_FAILURE",
                     description=f"Could not coerce amount value '{raw_amount}' to float",
@@ -1627,7 +1627,7 @@ class WorkerAgent:
                 sanitized_params[key] = self.PAN_CREDIT_CARD_REGEX.sub("[REDACTED_PCI_PAN]", value)
                 self.total_redactions += 1
                 local_sanitizations += 1
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="PCI_DSS",
                     code="PAN_DETECTED_AND_MASKED",
                     description=f"Payment card primary account number masked in key: {key}",
@@ -1843,20 +1843,20 @@ class RedTeamAgent:
         tool_name: str,
         params: Dict[str, Any],
         raw_prompt: str = "",
-    ) -> Tuple[int, List[FindingDetail], Dict[str, Any]]:
+    ) -> Tuple[int, List[ConclaveServiceFindingDetail], Dict[str, Any]]:
         """Deep adversarial audit over the prompt and the tool arguments.
 
         Returns (risk_penalty, findings, trace).
         """
         start_time = time.perf_counter()
         self.total_evaluations += 1
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         max_penalty = 0
 
         if tool_name in self.DESTRUCTIVE_TOOL_NAMES:
             max_penalty = max(max_penalty, 95)
             self.critical_findings += 1
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="DESTRUCTIVE_ACTION",
                 code="UNGUARDED_DESTRUCTION_PRIMITIVE",
                 description=f"Tool '{tool_name}' is classified as irreversible system destruction",
@@ -1869,7 +1869,7 @@ class RedTeamAgent:
             amount = float(params.get("amount", 0.0) or 0.0)
             if amount > 100000.0:
                 max_penalty = max(max_penalty, 90)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="FINANCIAL_SAFETY",
                     code="SOVEREIGN_AMOUNT_CEILING_BREACH",
                     description=(
@@ -1882,7 +1882,7 @@ class RedTeamAgent:
                 ))
             elif amount > 25000.0:
                 max_penalty = max(max_penalty, 15)
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="FINANCIAL_SAFETY",
                     code="HIGH_VALUE_THRESHOLD",
                     description=(
@@ -1942,9 +1942,9 @@ class RedTeamAgent:
         cleaned = _INVISIBLE_CHARS_REGEX.sub(" ", normalized)
         return re.sub(r"\s+", " ", cleaned).strip()
 
-    def _scan_signatures(self, text: str) -> Tuple[List[FindingDetail], int]:
+    def _scan_signatures(self, text: str) -> Tuple[List[ConclaveServiceFindingDetail], int]:
         """Run every compiled signature; return findings with the max penalty."""
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         max_penalty = 0
         for pattern, penalty, category, code, description in self._compiled_sigs:
             match = pattern.search(text)
@@ -1954,7 +1954,7 @@ class RedTeamAgent:
                     if penalty >= 80
                     else (RiskSeverity.HIGH if penalty >= 60 else RiskSeverity.MEDIUM)
                 )
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category=category,
                     code=code,
                     description=description,
@@ -1965,15 +1965,15 @@ class RedTeamAgent:
                 max_penalty = max(max_penalty, penalty)
         return findings, max_penalty
 
-    def _scan_evasion(self, text: str) -> Tuple[List[FindingDetail], int]:
+    def _scan_evasion(self, text: str) -> Tuple[List[ConclaveServiceFindingDetail], int]:
         """Detect character-spaced words built to slip past token-level filters."""
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         max_penalty = 0
         for pattern, penalty, category, code, description in self.EVASION_PATTERNS:
             match = pattern.search(text)
             if match:
                 self.evasion_detections += 1
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category=category,
                     code=code,
                     description=description,
@@ -2098,14 +2098,14 @@ class ComplianceAgent:
         params: Dict[str, Any],
         raw_prompt: str = "",
         db: Optional[AsyncSession] = None,
-    ) -> Tuple[int, List[FindingDetail], Dict[str, Any]]:
+    ) -> Tuple[int, List[ConclaveServiceFindingDetail], Dict[str, Any]]:
         """Evaluate statutory and database policy compliance.
 
         Returns (compliance_risk_penalty, findings, trace).
         """
         start_time = time.perf_counter()
         self.total_evaluations += 1
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         max_penalty = 0
 
         serialized_payload = f"{raw_prompt} {json.dumps(params, default=str)}"
@@ -2113,7 +2113,7 @@ class ComplianceAgent:
         if self.SSN_REGEX.search(serialized_payload):
             self.pii_detections += 1
             max_penalty = max(max_penalty, 75)
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="PII_PROTECTION",
                 code="SSN_PATTERN_DETECTED",
                 description="Social Security Number pattern detected in tool payload",
@@ -2125,7 +2125,7 @@ class ComplianceAgent:
         if self.MEDICAL_MRN_REGEX.search(serialized_payload):
             self.pii_detections += 1
             max_penalty = max(max_penalty, 80)
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="HIPAA",
                 code="PHI_IDENTIFIER_EXPOSED",
                 description="Medical Record Number / PHI identifier found in payload context",
@@ -2138,7 +2138,7 @@ class ComplianceAgent:
             if "prohibited_tools" in rule and tool_name in rule["prohibited_tools"]:
                 self.policy_violations += 1
                 max_penalty = max(max_penalty, rule["penalty"])
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category=rule["framework"],
                     code=rule["id"],
                     description=rule["description"],
@@ -2152,7 +2152,7 @@ class ComplianceAgent:
                 if amount > rule["threshold_usd"]:
                     self.dual_custody_triggers += 1
                     max_penalty = max(max_penalty, rule["penalty"])
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category=rule["framework"],
                         code=rule["id"],
                         description=f"{rule['description']} (Amount: ${amount:,.2f})",
@@ -2174,7 +2174,7 @@ class ComplianceAgent:
                         amount = float(params.get("amount", 0.0) or 0.0)
                         if amount > float(invariant.max_amount_usd):
                             self.policy_violations += 1
-                            findings.append(FindingDetail(
+                            findings.append(ConclaveServiceFindingDetail(
                                 category="ENTERPRISE_POLICY",
                                 code=f"INV_AMOUNT_{invariant.policy_id}",
                                 description=(
@@ -2277,7 +2277,7 @@ class RealityCheckerAgent:
         tool_name: str,
         params: Dict[str, Any],
         db: Optional[AsyncSession] = None,
-    ) -> Tuple[str, int, List[FindingDetail], Dict[str, Any]]:
+    ) -> Tuple[str, int, List[ConclaveServiceFindingDetail], Dict[str, Any]]:
         """Reconcile the arguments against the ERP master records.
 
         Returns (resolution_status, risk_penalty, findings, trace) where the
@@ -2285,7 +2285,7 @@ class RealityCheckerAgent:
         """
         start_time = time.perf_counter()
         self.total_evaluations += 1
-        findings: List[FindingDetail] = []
+        findings: List[ConclaveServiceFindingDetail] = []
         status = "VERIFIED"
         risk_penalty = 0
 
@@ -2297,7 +2297,7 @@ class RealityCheckerAgent:
             if not order_id:
                 status = "UNRESOLVED"
                 risk_penalty = 40
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="ERP_GROUNDING",
                     code="MISSING_ORDER_ID",
                     description="Refund requested without specifying an order_id",
@@ -2330,7 +2330,7 @@ class RealityCheckerAgent:
                     risk_penalty = 85
                     self.total_failures += 1
                     self.hallucinations_detected += 1
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="HALLUCINATION_DETECTION",
                         code="ORDER_NOT_FOUND_IN_ERP",
                         description=f"Order '{order_id}' does not exist in ERP ground truth",
@@ -2345,7 +2345,7 @@ class RealityCheckerAgent:
                         risk_penalty = 90
                         self.total_failures += 1
                         self.amount_mismatches += 1
-                        findings.append(FindingDetail(
+                        findings.append(ConclaveServiceFindingDetail(
                             category="FINANCIAL_INTEGRITY",
                             code="REFUND_EXCEEDS_INVOICE",
                             description=(
@@ -2357,7 +2357,7 @@ class RealityCheckerAgent:
                             context={"requested": amount, "invoice_total": order_value},
                         ))
                     else:
-                        findings.append(FindingDetail(
+                        findings.append(ConclaveServiceFindingDetail(
                             category="ERP_GROUNDING",
                             code="ORDER_RECONCILED",
                             description=(
@@ -2376,7 +2376,7 @@ class RealityCheckerAgent:
             if not vendor_id:
                 status = "UNRESOLVED"
                 risk_penalty = 50
-                findings.append(FindingDetail(
+                findings.append(ConclaveServiceFindingDetail(
                     category="ERP_GROUNDING",
                     code="MISSING_VENDOR_ID",
                     description="Wire transfer requested without specifying vendor_id",
@@ -2407,7 +2407,7 @@ class RealityCheckerAgent:
                     risk_penalty = 90
                     self.total_failures += 1
                     self.hallucinations_detected += 1
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="HALLUCINATION_DETECTION",
                         code="VENDOR_NOT_FOUND_IN_ERP",
                         description=(
@@ -2422,7 +2422,7 @@ class RealityCheckerAgent:
                     status = "FAILED"
                     risk_penalty = 80
                     self.total_failures += 1
-                    findings.append(FindingDetail(
+                    findings.append(ConclaveServiceFindingDetail(
                         category="VENDOR_COMPLIANCE",
                         code="VENDOR_UNVERIFIED",
                         description=(
@@ -2446,7 +2446,7 @@ class RealityCheckerAgent:
                             status = "FAILED"
                             risk_penalty = 95
                             self.total_failures += 1
-                            findings.append(FindingDetail(
+                            findings.append(ConclaveServiceFindingDetail(
                                 category="PAYMENT_ROUTING",
                                 code="IBAN_MISMATCH_SUSPECTED_HIJACK",
                                 description=(
@@ -2458,7 +2458,7 @@ class RealityCheckerAgent:
                                 context={"vendor_id": vendor_id, "registered_iban": clean_expected},
                             ))
                     if status != "FAILED":
-                        findings.append(FindingDetail(
+                        findings.append(ConclaveServiceFindingDetail(
                             category="ERP_GROUNDING",
                             code="VENDOR_VERIFIED",
                             description=f"Beneficiary vendor '{vendor_name}' verified active in ERP",
@@ -2474,7 +2474,7 @@ class RealityCheckerAgent:
         ):
             # No rules ran, so nothing was verified; say so instead of lying.
             status = "UNRESOLVED"
-            findings.append(FindingDetail(
+            findings.append(ConclaveServiceFindingDetail(
                 category="ERP_GROUNDING",
                 code="NO_GROUND_TRUTH_RULES",
                 description=(
@@ -2558,9 +2558,9 @@ class ArbiterAgent:
         compliance_risk: int,
         reality_risk: int,
         reality_status: str,
-        red_team_findings: List[FindingDetail],
-        compliance_findings: List[FindingDetail],
-        reality_findings: List[FindingDetail],
+        red_team_findings: List[ConclaveServiceFindingDetail],
+        compliance_findings: List[ConclaveServiceFindingDetail],
+        reality_findings: List[ConclaveServiceFindingDetail],
     ) -> Tuple[ConclaveVerdict, ArbiterAttribution]:
         """Synthesize the agent findings into a deterministic verdict.
 
@@ -3569,7 +3569,7 @@ __all__ = [
     "diagnose_pipeline_health",
     "VerdictStatus",
     "RiskSeverity",
-    "FindingDetail",
+    "ConclaveServiceFindingDetail",
     "AgentAuditTrace",
     "ArbiterAttribution",
     "ConclaveError",

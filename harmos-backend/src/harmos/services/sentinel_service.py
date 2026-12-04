@@ -280,7 +280,7 @@ class PolicyViolationError(SentinelError):
 
 # Enums.
 
-class DefconLevel(str, enum.Enum):
+class SentinelServiceDefconLevel(str, enum.Enum):
     """Five-state threat ladder, from routine to total containment."""
     DEFCON_5_NORMAL = "DEFCON_5_NORMAL"
     DEFCON_4_GUARDED = "DEFCON_4_GUARDED"
@@ -382,12 +382,12 @@ DEESCALATION_ROLES: Final[frozenset[str]] = frozenset(
     {"SECURITY_OFFICER", "CONCLAVE_MASTER", "SYNOD_SOVEREIGN", "SENTINEL_ADMIN"}
 )
 
-DEFCON_NUMERIC: Final[dict[DefconLevel, int]] = {
-    DefconLevel.DEFCON_1_CONTAINMENT: 1,
-    DefconLevel.DEFCON_2_HIGH: 2,
-    DefconLevel.DEFCON_3_ELEVATED: 3,
-    DefconLevel.DEFCON_4_GUARDED: 4,
-    DefconLevel.DEFCON_5_NORMAL: 5,
+DEFCON_NUMERIC: Final[dict[SentinelServiceDefconLevel, int]] = {
+    SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT: 1,
+    SentinelServiceDefconLevel.DEFCON_2_HIGH: 2,
+    SentinelServiceDefconLevel.DEFCON_3_ELEVATED: 3,
+    SentinelServiceDefconLevel.DEFCON_4_GUARDED: 4,
+    SentinelServiceDefconLevel.DEFCON_5_NORMAL: 5,
 }
 
 SEVERITY_WEIGHTS: Final[dict[AnomalySeverity, float]] = {
@@ -493,7 +493,7 @@ def _fingerprint_text(value: Any) -> str:
     return str(value)
 
 
-def defcon_numeric(level: DefconLevel) -> int:
+def defcon_numeric(level: SentinelServiceDefconLevel) -> int:
     """The numeral in the name: DEFCON_1 -> 1, DEFCON_5 -> 5."""
     return DEFCON_NUMERIC.get(level, 5)
 
@@ -796,7 +796,7 @@ class ByzantineViolationEvent:
 
 
 @dataclass
-class AgentQuarantineRecord:
+class SentinelServiceAgentQuarantineRecord:
     """Reputation and isolation state for one sovereign agent."""
     agent_id: str
     status: AgentQuarantineStatus
@@ -994,7 +994,7 @@ class EmergencyContainmentReceipt:
     triggered_at: str
     triggered_by: str
     reason: str
-    defcon_level: DefconLevel
+    defcon_level: SentinelServiceDefconLevel
     actions_actuated: list[ContainmentAction]
     nodes_isolated: list[str]
     session_keys_zeroized: bool
@@ -1524,17 +1524,17 @@ class CircuitBreaker:
                 score += event.weight * math.exp(-self._decay_lambda * age)
         return score
 
-    def recommend_defcon(self, critical_count: int, decayed_score: float) -> DefconLevel:
+    def recommend_defcon(self, critical_count: int, decayed_score: float) -> SentinelServiceDefconLevel:
         """Pure threshold mapping; DEFCON 1 here means 'trip', the controller owns the level."""
         if critical_count >= self.failure_threshold or decayed_score >= SCORE_TRIP_THRESHOLD:
-            return DefconLevel.DEFCON_1_CONTAINMENT
+            return SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT
         if critical_count >= 2 or decayed_score >= SCORE_DEFCON_2:
-            return DefconLevel.DEFCON_2_HIGH
+            return SentinelServiceDefconLevel.DEFCON_2_HIGH
         if critical_count >= 1 or decayed_score >= SCORE_DEFCON_3:
-            return DefconLevel.DEFCON_3_ELEVATED
+            return SentinelServiceDefconLevel.DEFCON_3_ELEVATED
         if decayed_score > SCORE_DEFCON_4:
-            return DefconLevel.DEFCON_4_GUARDED
-        return DefconLevel.DEFCON_5_NORMAL
+            return SentinelServiceDefconLevel.DEFCON_4_GUARDED
+        return SentinelServiceDefconLevel.DEFCON_5_NORMAL
 
 
     @property
@@ -1876,7 +1876,7 @@ class ContainmentController:
     >>> import os
     >>> saved = os.environ.pop("HARMOS_PQC_PRIVATE_KEY", None)
     >>> try:
-    ...     controller.apply_defcon(DefconLevel.DEFCON_3_ELEVATED, reason="doctest drill")
+    ...     controller.apply_defcon(SentinelServiceDefconLevel.DEFCON_3_ELEVATED, reason="doctest drill")
     ... except KeyNotConfiguredError:
     ...     print("no key, no transition")
     ... finally:
@@ -1895,7 +1895,7 @@ class ContainmentController:
         citadel_zeroize_fn: Callable[[], bool] | None = None,
         conduit_sever_fn: Callable[[], int] | None = None,
     ) -> None:
-        self.defcon: DefconLevel = DefconLevel.DEFCON_5_NORMAL
+        self.defcon: SentinelServiceDefconLevel = SentinelServiceDefconLevel.DEFCON_5_NORMAL
         self.zeroized: bool = False
         self.is_fleet_contained: bool = False
         self.contained_nodes: set[str] = set()
@@ -1946,7 +1946,7 @@ class ContainmentController:
 
     def apply_defcon(
         self,
-        level: DefconLevel,
+        level: SentinelServiceDefconLevel,
         reason: str,
         triggered_by: str = "AUTONOMOUS_SENTINEL",
         role: str = "SENTINEL_AUTONOMOUS",
@@ -1960,8 +1960,8 @@ class ContainmentController:
         and a second signed artefact — the containment receipt.
         """
         self._assert_not_zeroized()
-        if not isinstance(level, DefconLevel):
-            raise PolicyViolationError(f"{level!r} is not a DefconLevel")
+        if not isinstance(level, SentinelServiceDefconLevel):
+            raise PolicyViolationError(f"{level!r} is not a SentinelServiceDefconLevel")
         previous = self.defcon
         if level is previous:
             return {"status": "UNCHANGED", "defcon": previous.value}
@@ -1969,7 +1969,7 @@ class ContainmentController:
         de_escalating = defcon_numeric(level) > defcon_numeric(previous)
         role_name = role.upper()
         if de_escalating:
-            if previous is DefconLevel.DEFCON_1_CONTAINMENT and role_name not in DEESCALATION_ROLES:
+            if previous is SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT and role_name not in DEESCALATION_ROLES:
                 raise ContainmentActiveError(
                     f"leaving DEFCON 1 requires one of: {', '.join(sorted(DEESCALATION_ROLES))}",
                     details={"requested_role": role_name},
@@ -2011,7 +2011,7 @@ class ContainmentController:
         )
 
         receipt: EmergencyContainmentReceipt | None = None
-        if level is DefconLevel.DEFCON_1_CONTAINMENT:
+        if level is SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT:
             receipt = self._actuate(reason, triggered_by, compromised_nodes)
         else:
             self.is_fleet_contained = False
@@ -2046,7 +2046,7 @@ class ContainmentController:
             triggered_at=_utc_now_iso(),
             triggered_by=triggered_by,
             reason=reason,
-            defcon_level=DefconLevel.DEFCON_1_CONTAINMENT,
+            defcon_level=SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT,
             actions_actuated=[
                 ContainmentAction.TOTAL_CONTAINMENT,
                 ContainmentAction.ZEROIZE_MEMORY,
@@ -2087,7 +2087,7 @@ class ContainmentController:
     ) -> dict[str, Any]:
         """Full DEFCON 1 actuation: transition proof plus containment receipt."""
         return self.apply_defcon(
-            DefconLevel.DEFCON_1_CONTAINMENT,
+            SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT,
             reason,
             triggered_by=triggered_by,
             compromised_nodes=compromised_nodes,
@@ -2101,7 +2101,7 @@ class ContainmentController:
     ) -> dict[str, Any]:
         """Return to DEFCON 5 under governance and stand the containment down."""
         result = self.apply_defcon(
-            DefconLevel.DEFCON_5_NORMAL,
+            SentinelServiceDefconLevel.DEFCON_5_NORMAL,
             reason,
             triggered_by=authorized_by,
             role=role,
@@ -2120,7 +2120,7 @@ class ContainmentController:
         """
         self._assert_not_zeroized()
         result = self.apply_defcon(
-            DefconLevel.DEFCON_1_CONTAINMENT,
+            SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT,
             f"zeroize: {reason}",
             triggered_by="SENTINEL_ZEROIZE",
         )
@@ -2498,12 +2498,12 @@ class ByzantineQuarantineManager:
                 f"quarantine_duration_seconds must be positive, got {quarantine_duration_seconds}"
             )
         self.quarantine_duration_seconds = quarantine_duration_seconds
-        self.registry: dict[str, AgentQuarantineRecord] = {}
+        self.registry: dict[str, SentinelServiceAgentQuarantineRecord] = {}
         self.event_log: list[dict[str, Any]] = []
 
-    def _ensure_agent(self, agent_id: str) -> AgentQuarantineRecord:
+    def _ensure_agent(self, agent_id: str) -> SentinelServiceAgentQuarantineRecord:
         if agent_id not in self.registry:
-            self.registry[agent_id] = AgentQuarantineRecord(
+            self.registry[agent_id] = SentinelServiceAgentQuarantineRecord(
                 agent_id=agent_id,
                 status=AgentQuarantineStatus.HEALTHY,
                 reputation_score=100.0,
@@ -2519,7 +2519,7 @@ class ByzantineQuarantineManager:
         reason: str,
         severity: AnomalySeverity = AnomalySeverity.HIGH,
         category: AnomalyCategory = AnomalyCategory.BYZANTINE_DISSENT,
-    ) -> AgentQuarantineRecord:
+    ) -> SentinelServiceAgentQuarantineRecord:
         """Degrade reputation and escalate isolation one rung at a time."""
         record = self._ensure_agent(agent_id)
         penalty = REPUTATION_PENALTIES.get(severity, 15.0)
@@ -2645,7 +2645,7 @@ class ByzantineQuarantineManager:
         agent_id: str,
         authorized_by: str,
         role: str = "SECURITY_OFFICER",
-    ) -> AgentQuarantineRecord:
+    ) -> SentinelServiceAgentQuarantineRecord:
         """Governance pardon: restore an agent without a challenge round-trip.
 
         Only DEESCALATION_ROLES may do this, and expelled agents are beyond
@@ -2996,7 +2996,7 @@ class HarmosSentinelPipeline:
     def _handle_breaker_trip(self, reason: str, triggered_by: str) -> None:
         """The breaker tripped; drive DEFCON 1 and its actuation under proof."""
         self.containment.apply_defcon(
-            DefconLevel.DEFCON_1_CONTAINMENT,
+            SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT,
             reason,
             triggered_by=triggered_by,
         )
@@ -3014,7 +3014,7 @@ class HarmosSentinelPipeline:
     def assert_operational(self, operation: str = "operation") -> None:
         """Refuse normal work while the breaker is open, containment is up, or keys are gone."""
         self.circuit_breaker.assert_closed(operation)
-        if self.containment.defcon is DefconLevel.DEFCON_1_CONTAINMENT:
+        if self.containment.defcon is SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT:
             raise ContainmentActiveError(
                 f"{operation} refused: DEFCON 1 containment is active",
                 details={"enforcement_mode": ContainmentController.ENFORCEMENT_MODE},
@@ -3117,7 +3117,7 @@ class HarmosSentinelPipeline:
 
     def apply_defcon(
         self,
-        level: DefconLevel,
+        level: SentinelServiceDefconLevel,
         reason: str,
         triggered_by: str = "AUTONOMOUS_SENTINEL",
         role: str = "SENTINEL_AUTONOMOUS",
@@ -3266,7 +3266,7 @@ def classify_stale_epochs(
 __all__: Final = (
     "AnomalyCategory",
     "AnomalySeverity",
-    "AgentQuarantineRecord",
+    "SentinelServiceAgentQuarantineRecord",
     "AgentQuarantineStatus",
     "BreakerOpenError",
     "BreakerState",
@@ -3281,7 +3281,7 @@ __all__: Final = (
     "ContainmentProof",
     "DeadMansSwitchEngine",
     "DeadMansSwitchStatus",
-    "DefconLevel",
+    "SentinelServiceDefconLevel",
     "EmergencyContainmentReceipt",
     "EnclaveMemoryWatchdog",
     "HalfOpenProof",

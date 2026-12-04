@@ -136,7 +136,7 @@ from harmos.models.bazar import (
     BazarHeraldModel, BazarSessionModel, BazarSignerModel, utc_now)
 from harmos.schemas.bazar import (
     SCHEMA_REGISTRY,
-    AppealIn,
+    BazarAppealIn,
     BrandingUpdateIn,
     DealMessageIn,
     DealOpenIn,
@@ -1133,7 +1133,7 @@ async def dispute_room(
 @bazar_route
 async def appeal_dispute(
     dispute_id: str,
-    body: AppealIn,
+    body: BazarAppealIn,
     auth: Tuple[BazarHeraldModel, BazarSessionModel] = Depends(require_herald),
 ) -> Dict[str, Any]:
     """One appeal per ruling, inside the window, party-only. Tier-2 is

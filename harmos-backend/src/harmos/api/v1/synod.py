@@ -200,7 +200,7 @@ class EscrowHoldItem(BaseModel):
     resolution_notes: Optional[str] = None
 
 
-class EscrowListResponse(BaseModel):
+class SynodEscrowListResponse(BaseModel):
     total: int
     pending_holds: List[EscrowHoldItem] = Field(default_factory=list)
 
@@ -982,7 +982,7 @@ async def simulate_quorum_voting(body: QuorumSimulationRequest) -> QuorumSimulat
     "/synod/escrow/pending",
     summary="List Deliberations Held in Dual-Custody Escrow",
 )
-async def list_pending_escrow_holds() -> EscrowListResponse:
+async def list_pending_escrow_holds() -> SynodEscrowListResponse:
     """Lists all actions routed to human-in-the-loop dual custody escrow due to council deadlock."""
     holds = [
         EscrowHoldItem(
@@ -1001,7 +1001,7 @@ async def list_pending_escrow_holds() -> EscrowListResponse:
         for e in _synod_escrow_registry.values()
         if e.get("status") in ("PENDING", "PENDING_REVIEW")
     ]
-    return EscrowListResponse(total=len(holds), pending_holds=holds)
+    return SynodEscrowListResponse(total=len(holds), pending_holds=holds)
 
 
 @router.post(

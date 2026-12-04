@@ -5,7 +5,7 @@ kernel, and the FastAPI surface that exposes them.
 
 Written against the service as it ships, not against a description of it:
 the breaker runs a CLOSED/OPEN/HALF_OPEN state machine (BreakerState, not
-DefconLevel), the dead-man's switch hangs off the pipeline's pulse
+SentinelServiceDefconLevel), the dead-man's switch hangs off the pipeline's pulse
 monitor, the slash kernel anchors certificates under its Merkle root and
 exposes `signature`, not any older name, and every signature in the
 system is a real 9,254-hex ML-DSA-87 signature from the signer in
@@ -32,7 +32,7 @@ from harmos.deps import get_current_tenant
 
 SUITE_DMS_SECRET = "suite-dms-secret-0123456789"
 from harmos.services.sentinel_service import (
-    AgentQuarantineRecord,
+    SentinelServiceAgentQuarantineRecord,
     AgentQuarantineStatus,
     AnomalyCategory,
     AnomalySeverity,
@@ -46,7 +46,7 @@ from harmos.services.sentinel_service import (
     ContainmentController,
     DeadMansSwitchEngine,
     DeadMansSwitchStatus,
-    DefconLevel,
+    SentinelServiceDefconLevel,
     EnclaveMemoryWatchdog,
     HarmosSentinelPipeline,
     HeartbeatPulseDTO,
@@ -376,21 +376,21 @@ def test_rotate_to_the_same_seed_raises_rotation_error() -> None:
 # ---------------------------------------------------------------------------
 
 def test_defcon_level_confirmed_members_exist() -> None:
-    assert DefconLevel.DEFCON_1_CONTAINMENT.value == "DEFCON_1_CONTAINMENT"
-    assert DefconLevel.DEFCON_2_HIGH.value == "DEFCON_2_HIGH"
-    assert DefconLevel.DEFCON_5_NORMAL.value == "DEFCON_5_NORMAL"
+    assert SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT.value == "DEFCON_1_CONTAINMENT"
+    assert SentinelServiceDefconLevel.DEFCON_2_HIGH.value == "DEFCON_2_HIGH"
+    assert SentinelServiceDefconLevel.DEFCON_5_NORMAL.value == "DEFCON_5_NORMAL"
 
 
 def test_defcon_numeric_maps_every_level_into_the_1_to_5_band() -> None:
-    for level in DefconLevel:
+    for level in SentinelServiceDefconLevel:
         numeric = defcon_numeric(level)
         assert isinstance(numeric, int)
         assert 1 <= numeric <= 5
 
 
 def test_defcon_numeric_endpoints() -> None:
-    assert defcon_numeric(DefconLevel.DEFCON_1_CONTAINMENT) == 1
-    assert defcon_numeric(DefconLevel.DEFCON_5_NORMAL) == 5
+    assert defcon_numeric(SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT) == 1
+    assert defcon_numeric(SentinelServiceDefconLevel.DEFCON_5_NORMAL) == 5
 
 
 def test_breaker_state_exposes_the_classic_three_states() -> None:
@@ -525,7 +525,7 @@ def test_pipeline_watchdog_scans_and_restores(pipeline: HarmosSentinelPipeline) 
 # ---------------------------------------------------------------------------
 
 def test_fresh_breaker_starts_closed() -> None:
-    # The breaker runs BreakerState, not DefconLevel; a fresh breaker is CLOSED.
+    # The breaker runs BreakerState, not SentinelServiceDefconLevel; a fresh breaker is CLOSED.
     assert CircuitBreaker().state == BreakerState.CLOSED
 
 
@@ -953,7 +953,7 @@ def test_violation_progression_by_severity(
         agent_id, "progression drill", severity=severity
     )
 
-    assert isinstance(record, AgentQuarantineRecord)
+    assert isinstance(record, SentinelServiceAgentQuarantineRecord)
     assert record.status == expected_status
     assert record.reputation_score == expected_score
 

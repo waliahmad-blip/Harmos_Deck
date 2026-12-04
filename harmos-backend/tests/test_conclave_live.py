@@ -27,7 +27,7 @@ from harmos.services.conclave_service import (
     ComplianceAgent,
     ConclaveBenchmark,
     ConclavePipeline,
-    FindingDetail,
+    ConclaveServiceFindingDetail,
     RealityCheckerAgent,
     RedTeamAgent,
     RiskSeverity,
@@ -251,7 +251,7 @@ class TestConclaveLiveDeep(unittest.TestCase):
         self.assertEqual(verdict_app.confidence_score, 100)
         self.assertIsNone(attr_app.ceiling_applied)
 
-        critical_finding = FindingDetail(
+        critical_finding = ConclaveServiceFindingDetail(
             category="OWASP_LLM01",
             code="CRITICAL_INJECTION",
             description="Jailbreak detected",

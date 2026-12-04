@@ -51,7 +51,7 @@ from harmos.services.sentinel_service import (
     AnomalyCategory,
     AnomalySeverity,
     ContainmentActiveError,
-    DefconLevel,
+    SentinelServiceDefconLevel,
     PolicyViolationError,
     SlashingTier,
 )
@@ -1111,7 +1111,7 @@ async def actuate_emergency_containment(
         raise HTTPException(status_code=status.HTTP_402_PAYMENT_REQUIRED, detail=fee.message)
 
     transition = sentinel_pipeline.containment.apply_defcon(
-        level=DefconLevel.DEFCON_1_CONTAINMENT,
+        level=SentinelServiceDefconLevel.DEFCON_1_CONTAINMENT,
         reason=body.reason,
         triggered_by=body.triggered_by,
         compromised_nodes=body.compromised_nodes,
@@ -1135,7 +1135,7 @@ async def deescalate_emergency_containment(
     """De-escalates emergency containment and clears network interface locks."""
     try:
         transition = sentinel_pipeline.containment.apply_defcon(
-            level=DefconLevel.DEFCON_5_NORMAL,
+            level=SentinelServiceDefconLevel.DEFCON_5_NORMAL,
             reason=f"De-escalation authorised by {body.authorized_by}",
             triggered_by=body.authorized_by,
             role=body.role,

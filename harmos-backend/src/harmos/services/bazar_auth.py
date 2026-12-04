@@ -26,7 +26,7 @@ Doctrine:
     - The raw OTP is never stored, never logged, never echoed outside the
       WhatsApp channel. Only its salted digest persists.
     - The OTP sender is an injectable seam. Until Drop 3 wires the real
-      Meta Cloud API client, the DevEchoSender is the only implementation
+      Meta Cloud API client, the BazarAuthDevEchoSender is the only implementation
       and it REFUSES to run outside ENV=development — we never fake
       delivery in production.
     - OFAC exclusion is a hard boundary at phone-prefix level. A blocked
@@ -310,7 +310,7 @@ class OtpSender(Protocol):
         ...
 
 
-class DevEchoSender:
+class BazarAuthDevEchoSender:
     """Development-only sender: logs the masked number, returns a synthetic
     message id. REFUSES to run outside development — fake delivery in
     production is a lie the system refuses to tell. In dev, the code is
@@ -372,7 +372,7 @@ class OtpService:
     """
 
     def __init__(self, sender: Optional[OtpSender] = None) -> None:
-        self._sender: OtpSender = sender or DevEchoSender()
+        self._sender: OtpSender = sender or BazarAuthDevEchoSender()
 
     # ── Internal rate-limit probes ──────────────────────────────────────
 
@@ -483,7 +483,7 @@ class OtpService:
             "delivery": "sent" if message_id else "unconfirmed",
         }
         if settings.ENV == "development" and isinstance(
-                self._sender, DevEchoSender):
+                self._sender, BazarAuthDevEchoSender):
             result["dev_code"] = code  # dev-only testing seam
         return result
 
@@ -1072,7 +1072,7 @@ __all__ = [
     "HeraldSuspendedError", "HeraldBurnedError", "SessionRevokedError",
     "SessionExpiredError",
     # Machinery
-    "PhoneNormalizer", "OtpSender", "DevEchoSender",
+    "PhoneNormalizer", "OtpSender", "BazarAuthDevEchoSender",
     "OtpService", "HeraldService", "SessionService", "AuthService",
     # Constants other planes legitimately read
     "GENESIS_REALM_ID", "OWNER_PLACEHOLDER", "SESSION_TTL_DAYS",

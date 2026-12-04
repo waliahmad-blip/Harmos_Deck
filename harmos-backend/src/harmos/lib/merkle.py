@@ -1775,14 +1775,14 @@ def sign_batch_manifest(batch: MerkleBatch, signer: PQCSigner) -> SignedBatchMan
 # ==============================================================================
 # ANCHOR RECORDS AND THE VERIFICATION POLICY
 #
-# The anchoring worker only ever sees the 64-byte batch root. AnchorRecord is
+# The anchoring worker only ever sees the 64-byte batch root. MerkleAnchorRecord is
 # the full statement it stores: the root, the batch identity, the receipt
 # count and the signature over the root under the anchor context. Ledger 6.4
 # is enforced by VerificationPolicy before any cryptographic work happens.
 # ==============================================================================
 
 @dataclass(frozen=True)
-class AnchorRecord:
+class MerkleAnchorRecord:
     """A signed statement that one batch root is ready to be anchored."""
 
     batch_id: str
@@ -1861,7 +1861,7 @@ class AnchorRecord:
         }
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> AnchorRecord:
+    def from_dict(cls, data: Mapping[str, Any]) -> MerkleAnchorRecord:
         try:
             return cls(
                 batch_id=str(data["batch_id"]),
@@ -1885,11 +1885,11 @@ def anchor_batch(
     batch: MerkleBatch,
     signer: PQCSigner,
     created_at: int | None = None,
-) -> AnchorRecord:
+) -> MerkleAnchorRecord:
     """Sign a batch root under the anchor context and wrap it in a record."""
     root = batch.root()
     signature_hex = signer.sign(root, ANCHOR_CONTEXT)
-    record = AnchorRecord(
+    record = MerkleAnchorRecord(
         batch_id=batch.batch_id,
         epoch_day=batch.epoch_day,
         count=len(batch),
@@ -1961,7 +1961,7 @@ class VerificationPolicy:
 
     def check_anchor(
         self,
-        record: AnchorRecord,
+        record: MerkleAnchorRecord,
         now: int | None = None,
     ) -> tuple[bool, list[str]]:
         reasons: list[str] = []
@@ -1984,7 +1984,7 @@ class VerificationPolicy:
 
 
 def verify_anchor_record(
-    record: AnchorRecord,
+    record: MerkleAnchorRecord,
     policy: VerificationPolicy | None = None,
     now: int | None = None,
 ) -> tuple[bool, list[str]]:
@@ -3268,7 +3268,7 @@ def check_anchor_record() -> str:
     foreign = _probe_signer()
     _expect(not record.verify(foreign.public_key_bytes), "foreign key accepted an anchor")
     bare = signer.sign(batch.root())
-    contextless = AnchorRecord(
+    contextless = MerkleAnchorRecord(
         batch_id=batch.batch_id,
         epoch_day=batch.epoch_day,
         count=len(batch),
@@ -3285,13 +3285,13 @@ def check_anchor_record() -> str:
     _expect(not ok and any("receipts" in reason for reason in reasons), "undersized batch accepted")
     ok, reasons = verify_anchor_record(record, VerificationPolicy(max_age_seconds=10), now=2000)
     _expect(not ok and any("stale" in reason for reason in reasons), "stale anchor accepted")
-    restored = AnchorRecord.from_dict(record.to_dict())
+    restored = MerkleAnchorRecord.from_dict(record.to_dict())
     _expect(restored == record, "wire roundtrip changed the anchor record")
     _expect(restored.verify(), "wire-restored anchor rejected")
     missing = dict(record.to_dict())
     missing.pop("signature")
     try:
-        AnchorRecord.from_dict(missing)
+        MerkleAnchorRecord.from_dict(missing)
     except AnchorRecordError:
         pass
     else:
@@ -3300,7 +3300,7 @@ def check_anchor_record() -> str:
         stripped = dict(record.to_dict())
         stripped.pop(required)
         try:
-            AnchorRecord.from_dict(stripped)
+            MerkleAnchorRecord.from_dict(stripped)
         except AnchorRecordError:
             continue
         raise AssertionError(f"anchor without {required} parsed")
@@ -3664,7 +3664,7 @@ __all__: typing.Final = (
     "SignedBatchManifest",
     "sign_batch_manifest",
     "anchor_batch",
-    "AnchorRecord",
+    "MerkleAnchorRecord",
     "verify_anchor_record",
     "EpochClock",
     "EpochPolicy",

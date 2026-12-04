@@ -701,7 +701,7 @@ class RulingOut(BaseModel):
     created_at: float
 
 
-class AppealIn(BaseModel):
+class BazarAppealIn(BaseModel):
     """POST /v1/bazar/disputes/{id}/appeal — fresh ward draw, once."""
     grounds: str = Field(..., min_length=20, max_length=4000)
 
@@ -1132,7 +1132,7 @@ SCHEMA_REGISTRY: Dict[str, Dict[str, Optional[str]]] = {
     "GET    /v1/bazar/deals/{deal_id}/evidence":    {"in": None,                  "out": "EvidencePackOut"},
     "POST   /v1/bazar/deals/{deal_id}/dispute":     {"in": "DisputeOpenIn",       "out": "DisputeOut"},
     "GET    /v1/bazar/disputes/{dispute_id}":       {"in": None,                  "out": "DisputeOut"},
-    "POST   /v1/bazar/disputes/{dispute_id}/appeal":{"in": "AppealIn",            "out": "DisputeOut"},
+    "POST   /v1/bazar/disputes/{dispute_id}/appeal":{"in": "BazarAppealIn",            "out": "DisputeOut"},
     "GET    /v1/bazar/realms/{slug}":               {"in": None,                  "out": "RealmOut"},
     "POST   /v1/bazar/realms":                      {"in": "RealmCreateIn",       "out": "RealmOut"},
     "PATCH  /v1/bazar/realms/{slug}/rules":         {"in": "RealmRulesIn",        "out": "RealmOut"},
