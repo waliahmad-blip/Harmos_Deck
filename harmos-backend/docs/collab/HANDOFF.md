@@ -4653,3 +4653,22 @@ Genesis MPC.
 The architecture is top 5% globally. The build order is: close CI, build K1,
 build ZKML, prove the architecture.
 
+### 113.5 Collateral-deletion forensics
+
+The deck purge glob (`*deck*`) matched 6 files beyond the pitch deck:
+
+| File | Tracked? | Outcome |
+|---|---|---|
+| `docs/collab/QDECK-CONCLAVE.md` | yes | **RESTORED** from `5a919e3^` |
+| `harmos-presenter/battery/prove_load_deck.py` | yes | **RESTORED** from `5a919e3^` |
+| `harmos-presenter/corpus/ingest/load_deck.py` | yes | **RESTORED** from `5a919e3^` |
+| `docs/collab/audit-2026-11-15/battery-logs/prove_load_deck.log` | **no** | **LOST** — never committed |
+| `docs/collab/audit-2026-11-15/battery-logs-rerun/prove_load_deck.log` | **no** | **LOST** — never committed |
+
+The two lost files are audit battery logs from 2026-11-15 — diagnostic
+output, not source. The loss is recorded honestly.
+
+**The lesson (§44 addition):** before any bulk delete, run `git ls-files`
+on the glob's matches. Untracked files have no git object to restore —
+`unlink()` on them is permanent.
+
