@@ -4311,3 +4311,52 @@ Unchanged from §103.3 minus PL9: PL4 (founder keys), PL5 (upstream), PL6
 platform item affecting operational safety), K1–K7, B6, P2/P3, F1/F4/F5/A9,
 §62 groups, the 9 same-name classes, and the 4 deferred-by-design items.
 
+## 106. S9-39 CLOSED — REVOCATION TTL ALERTING (2026-12-04)
+
+### 106.1 What landed
+
+| Piece | Path |
+|---|---|
+| Classification + pure status | `src/harmos/lib/revocation_store.py` — `EXPIRY_WARNING_DAYS=7`, `EXPIRY_CRITICAL_DAYS=3`, `classify_expiry()`, `expiry_states()` |
+| Store surface | `RevocationStore.expiry_status()` — per-plane `sequence/expires_at/days_left/state`, `soonest`, `worst_state`; honest `initialized: False` shape when the store is empty |
+| Public route | `GET /v1/verify/revocation-status` in `api/v1/verify.py` — timings and sequence numbers only, no keys/entries/signatures |
+| Tests | `tests/test_revocation_ttl.py` — 8 tests: bucket boundaries, soonest/worst math, expired dominance, uninitialized shapes (store + route), route payload |
+
+### 106.2 Design decisions
+
+- **Sibling route, not a response change.** `/verify/revocation-list` keeps its
+  contract; the status surface is additive. No frontend change required
+  (additive public GET; nothing consumes it yet).
+- **Single source for thresholds.** The load-path warning now uses
+  `EXPIRY_WARNING_DAYS` — behaviour identical (≤7 days), one constant.
+- **Lock-consistent.** `expiry_status()` snapshots `self._lists` under
+  `self._lock`, matching `get()` and `bundle_document()`.
+- **Duck-typed pure function.** `expiry_states` reads only
+  `.plane/.sequence/.expires_at`, so tests need no signer and no real lists.
+- **States:** `expired` (<0) → `critical` (≤3) → `warning` (≤7) → `ok`;
+  `worst_state` ranks expired first so a monitor alerts on one field.
+
+### 106.3 Two patch failures, caught by fail-fast guards
+
+| # | Failure | Root cause | Lesson |
+|---|---|---|---|
+| 1 | `lists attribute: NOT FOUND` | the constructor initializes `self._lists = {}`, not `= lists`; `install()` assigns `dict(lists)` later | discover attributes from the real initializer, not the assignment you expect |
+| 2 | `revocation-list GET route not found` | `ast.unparse` emits **single quotes**; the matcher searched for double quotes | quote-agnostic matching on unparsed AST fragments |
+
+### 106.4 Verified
+
+- TTL tests 8/8 · route-auth ratchet · receipt wiring · revocation rotation ·
+  partition · tombstone · naming — all green
+- Live: `/v1/verify/revocation-status` 200, `initialized: true`, 3 planes,
+  soonest expiry surfaced with days_left
+- Sibling `/revocation-list` untouched
+
+### 106.5 Remaining work
+
+Unchanged from §105.6 minus S9-39: PL4 (founder keys), PL5 (upstream), PL6
+(founder call), S9-37 (scoping), K1–K7, B6, P2/P3, F1/F4/F5/A9, §62 groups,
+the 9 same-name classes, and the 4 deferred-by-design items. **Every unbuilt
+platform item that changes live behaviour or operational safety is now
+built** — what remains in the platform lane is founder input (PL4/PL6),
+upstream (PL5), and scoping (S9-37).
+
