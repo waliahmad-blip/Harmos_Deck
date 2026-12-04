@@ -77,6 +77,9 @@ jobs:
       USE_SQLITE: "true"
       SQLITE_PATH: /tmp/ci.db
       SECRET_KEY: ci-only-not-a-secret
+      HARMOS_ALLOW_LIVE_DB: "1"
+      HARMOS_LIVE_DB_CONFIRM: ci.db
+      HARMOS_ALLOW_DESTRUCTIVE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
