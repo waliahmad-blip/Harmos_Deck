@@ -1,4 +1,4 @@
-# KUN R1CS gate — standalone, no liboqs/libclang required.
+# KUN R1CS gate — builds liboqs for the import chain (conftest imports harmos.main).
 #
 # The seal-layer CI (test-acvp etc.) needs liboqs 0.13.0 + 0.16.0 + libclang
 # and is tracked separately. This workflow gates ONLY the KUN circuit work:
@@ -29,6 +29,12 @@ jobs:
   kun:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HARMOS_PQC_PRIVATE_KEY: "abababababababababababababababababababababababababababababababab"
+      HARMOS_VERIFY_CACHE_MAX_ENTRIES: "1000"
+      HARMOS_VERIFY_CACHE_TTL_SECONDS: "300"
+      HARMOS_VERIFY_MAX_STATEMENT_BYTES: "1048576"
+      HARMOS_VERIFY_RATE_LIMIT_CONSERVATION: "60/minute"
     steps:
       - uses: actions/checkout@v4
 
@@ -50,11 +56,53 @@ jobs:
           key: kun-cargo-${{ runner.os }}-${{ hashFiles('harmos-kun-rs/Cargo.lock') }}
           restore-keys: kun-cargo-${{ runner.os }}-
 
+      - name: System dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake ninja-build libclang-dev pkg-config \
+            libssl-dev git
+
+      - name: Build liboqs 0.13.0 (Rust)
+        run: |
+          git clone --depth 1 --branch 0.13.0 \
+            https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs-013
+          cmake -S /tmp/liboqs-013 -B /tmp/liboqs-013/build -G Ninja \
+            -DCMAKE_INSTALL_PREFIX=/usr/local \
+            -DOQS_BUILD_ONLY_LIB=ON \
+            -DOQS_USE_OPENSSL=OFF
+          cmake --build /tmp/liboqs-013/build --parallel
+          sudo cmake --install /tmp/liboqs-013/build
+
+      - name: Build liboqs 0.16.0 (Python)
+        run: |
+          git clone --depth 1 --branch 0.16.0 \
+            https://github.com/open-quantum-safe/liboqs.git /tmp/liboqs-016
+          cmake -S /tmp/liboqs-016 -B /tmp/liboqs-016/build -G Ninja \
+            -DCMAKE_INSTALL_PREFIX=/opt/liboqs-0.16 \
+            -DOQS_BUILD_ONLY_LIB=ON \
+            -DOQS_USE_OPENSSL=OFF
+          cmake --build /tmp/liboqs-016/build --parallel
+          sudo cmake --install /tmp/liboqs-016/build
+
+      - name: ldconfig priority for 0.16
+        run: |
+          LIBDIR="$(dirname "$(find /opt/liboqs-0.16 -name 'liboqs.so*' 2>/dev/null | head -1)")"
+          echo "liboqs 0.16 libdir: ${LIBDIR}"
+          if [ -z "${LIBDIR}" ] || [ "${LIBDIR}" = "/" ]; then
+            echo "FATAL: liboqs 0.16 shared library not found under /opt/liboqs-0.16"
+            find /opt/liboqs-0.16 -maxdepth 3 -name "*.so*" | head
+            exit 1
+          fi
+          echo "${LIBDIR}" | sudo tee /etc/ld.so.conf.d/00-liboqs-016.conf
+          sudo ldconfig
+          ldconfig -p | grep liboqs
+
       - name: Install Python deps
         run: |
           python -m pip install --upgrade pip
-          pip install pytest hypothesis
-
+          pip install pytest hypothesis numpy
+          pip install -e .
       - name: Rust native tests
         working-directory: harmos-kun-rs
         run: cargo test --lib --quiet
