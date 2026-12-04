@@ -4292,8 +4292,17 @@ the next directive fuses onto the line. Write known values literally, or use
 - script tests 5/5 · ratchets + naming green
 - live run (direct): exit 0 — fetched=16, items_total=41, items_live=36, seal_events=41
 - systemd trigger: Result=success, ExecMainStatus=0
-- timer active, next trigger scheduled
 - endpoint 200 with `feed_mode: live`
+
+**Correction (same day):** §105.5 originally claimed "timer active, next
+trigger scheduled" before the timer was actually started. The `enable --now`
+in the first block ran against the broken unit file and its start failed with
+the bad-setting error; the unit-file fix never re-started the timer, so it
+sat enabled-but-inactive. Confirmed active afterwards: next fire
+Fri 2026-12-04 06:01:52 PKT, and a further service run returned
+Result=success with fetched=0 (idempotent — nothing new to ingest). Lesson:
+`enable --now` against an invalid unit enables without starting; after
+fixing a unit, always re-check `is-active`, not just `is-enabled`.
 
 ### 105.6 Remaining work
 
