@@ -66,11 +66,27 @@ jobs:
           cmake -S /tmp/liboqs-016 -B /tmp/liboqs-016/build -G Ninja \
             -DCMAKE_INSTALL_PREFIX=/opt/liboqs-0.16 \
             -DOQS_BUILD_ONLY_LIB=ON \
+  -DBUILD_SHARED_LIBS=ON \
             -DOQS_USE_OPENSSL=OFF
           cmake --build /tmp/liboqs-016/build --parallel
           sudo cmake --install /tmp/liboqs-016/build
 
-      # ldconfig priority: Python oqs resolves via ldconfig, not LD_LIBRARY_PATH.
+      - name: ldconfig priority for 0.16
+        run: |
+          echo '--- searching for liboqs 0.16 ---'
+          find /opt/liboqs-0.16 -maxdepth 4 \$$ -name 'liboqs.so*' -o -name '*.so*' \$$ 2>/dev/null | head -20
+          SO="$(find /opt/liboqs-0.16 -name 'liboqs.so*' 2>/dev/null | head -1)"
+          if [ -z "${SO}" ]; then
+            echo 'FATAL: no liboqs.so* under /opt/liboqs-0.16'
+            find /opt/liboqs-0.16 -maxdepth 4 2>/dev/null | head -40
+            exit 1
+          fi
+          LIBDIR="$(dirname "${SO}")"
+          echo "liboqs 0.16 libdir: ${LIBDIR}"
+          echo "${LIBDIR}" | sudo tee /etc/ld.so.conf.d/00-liboqs-016.conf
+          sudo ldconfig
+          echo '--- ldconfig cache ---'
+          ldconfig -p | grep liboqs || { echo 'FATAL: liboqs not in ldconfig cache'; exit 1; }
       - name: ldconfig priority for 0.16
         run: |
           LIBDIR="$(dirname "$(find /opt/liboqs-0.16 -name 'liboqs.so*' 2>/dev/null | head -1)")"
