@@ -40,6 +40,34 @@ That is the honest one-paragraph answer. The cryptographic architecture is stron
 - **FIPS 140-3 validation.** Apple's and Google's cryptographic modules are validated. liboqs is not — the module validation is a candidate (CBOM §8, standard 26).
 - **Operational maturity.** Years of production hardening vs a system that has never faced adversarial load.
 
+### 2.1.1 The ML-DSA parameter-set ladder — where Harmos stands
+
+| Parameter set | NIST security level | Classical security | Quantum security (Grover) | Signature size | Public key size | Who uses it |
+|---|---|---|---|---|---|---|
+| **ML-DSA-44** | Category 2 | ~2^112 | ~2^64 | 2,420 bytes | 1,312 bytes | lighter deployments, IoT, constrained devices |
+| **ML-DSA-65** | Category 3 | ~2^128 | ~2^96 | 3,309 bytes | 1,952 bytes | Apple iMessage PQ3, Cloudflare, Signal |
+| **ML-DSA-87** | Category 5 | ~2^192 | ~2^128 | **4,627 bytes** | **2,592 bytes** | **Harmos — the maximum standardized set** |
+
+**The plain-language version:**
+
+> Harmos signs every state transition with ML-DSA-87 — the strongest
+> standardized post-quantum signature parameter set that exists (NIST
+> Category 5, the maximum). The industry's strongest mainstream deployments —
+> including Apple's iMessage PQ3 and Cloudflare's TLS — use ML-DSA-65
+> (Category 3), which is secure but carries a smaller margin. Harmos pays a
+> 40% larger signature to buy a categorically higher margin: an attacker
+> needs ~2^1^ classical / ~2^128 quantum operations against Harmos versus
+> ~2^128 classical / ~2^96 quantum against Category 3 deployments. On top of
+> that, Harmos roots the entire chain with SLH-DSA (FIPS 205) — a hash-based
+> signature that survives even if the lattice mathematics behind ML-DSA is
+> ever broken. Two independent signature families, the strongest parameter
+> set of each, on every sealed state transition.
+
+**The size cost, stated honestly:** Category 5 signatures are 40% larger
+than Category 3 (4,627 vs 3,309 bytes) and public keys are 33% larger
+(2,592 vs 1,952 bytes). Harmos pays that cost on every sealed event because
+the margin is the product.
+
 ### 2.2 The honest score
 
 | Dimension | Harmos | World leader | Verdict |
