@@ -60,6 +60,61 @@ REVOCATION_GENESIS_ENV: Final[str] = "HARMOS_REVOCATION_GENESIS_PUBKEY"
 #: every verification on that plane to 'unchecked'.
 REQUIRED_PLANES: Final[frozenset[str]] = frozenset({"receipts", "ask", "bazar"})
 
+# Revocation bundle expiry alerting (S9-39). The bundle fails closed at
+# boot when expired; these thresholds warn before that happens.
+EXPIRY_WARNING_DAYS: Final[int] = 7
+EXPIRY_CRITICAL_DAYS: Final[int] = 3
+
+_EXPIRY_RANK: Final[dict[str, int]] = {
+    "expired": 0, "critical": 1, "warning": 2, "ok": 3, "uninitialized": 4,
+}
+
+
+def classify_expiry(days_left: int) -> str:
+    """Bucket days-until-expiry into an alert state."""
+    if days_left < 0:
+        return "expired"
+    if days_left <= EXPIRY_CRITICAL_DAYS:
+        return "critical"
+    if days_left <= EXPIRY_WARNING_DAYS:
+        return "warning"
+    return "ok"
+
+
+def expiry_states(lists, now: int) -> dict:
+    """Per-plane expiry status over a mapping of plane -> RevocationList.
+
+    Pure: reads only .plane, .sequence, .expires_at. Duck-typed so tests
+    can pass lightweight doubles.
+"""
+    planes: dict[str, dict] = {}
+    for plane in sorted(lists):
+        lst = lists[plane]
+        expires_at = int(lst.expires_at)
+        days_left = (expires_at - int(now)) // 86400
+        planes[plane] = {
+            "sequence": int(lst.sequence),
+            "expires_at": expires_at,
+            "days_left": days_left,
+            "state": classify_expiry(days_left),
+        }
+    soonest = min(planes.items(), key=lambda kv: kv[1]["expires_at"]) \
+        if planes else None
+    worst = min((v["state"] for v in planes.values()),
+                key=lambda s: _EXPIRY_RANK.get(s, 99)) \
+        if planes else "uninitialized"
+    return {
+        "initialized": True,
+        "generated_at": int(now),
+        "warning_days": EXPIRY_WARNING_DAYS,
+        "critical_days": EXPIRY_CRITICAL_DAYS,
+        "planes": planes,
+        "soonest": ({"plane": soonest[0], **soonest[1]} if soonest else None),
+        "worst_state": worst,
+    }
+
+
+
 
 class RevocationStoreError(RuntimeError):
     """The revocation store cannot serve a trustworthy list. Fail closed."""
@@ -141,6 +196,29 @@ class RevocationStore:
             "planes": planes,
         }
 
+    def expiry_status(self, *, now: int | None = None) -> dict:
+        """Per-plane bundle expiry for operational monitoring (S9-39).
+
+        An expired bundle fails closed at boot; this is the early-warning
+        surface. Timings and sequence numbers only — no keys, no entries.
+        Takes the store lock, consistent with get() and bundle_document().
+        """
+        import time as _time
+        effective_now = int(now) if now is not None else int(_time.time())
+        with self._lock:
+            lists = dict(self._lists)
+        if not lists:
+            return {
+                "initialized": False,
+                "generated_at": effective_now,
+                "warning_days": EXPIRY_WARNING_DAYS,
+                "critical_days": EXPIRY_CRITICAL_DAYS,
+                "planes": {},
+                "soonest": None,
+                "worst_state": "uninitialized",
+            }
+        return expiry_states(lists, effective_now)
+
     def reset_for_tests(self) -> None:
         """Drop all state. Tests only — never called by application code."""
         with self._lock:
@@ -210,7 +288,7 @@ def load_from_env() -> None:
         days_left = (lst.expires_at - now) // 86400
         log.info("revocation bundle loaded: plane=%s sequence=%d expires_in_days=%d",
                  plane, lst.sequence, days_left)
-        if days_left <= 7:
+        if days_left <= EXPIRY_WARNING_DAYS:
             log.warning(
                 "revocation bundle for plane %s expires in %d day(s) — re-issue with "
                 "scripts/issue_revocation_bundle.py --sequence %d --previous %s "

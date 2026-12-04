@@ -1635,6 +1635,21 @@ async def get_revocation_list() -> JSONResponse:
         )
     return JSONResponse(status_code=200, content=document)
 
+@router.get(
+    "/revocation-status",
+    summary="Revocation bundle expiry status (operational)",
+)
+async def revocation_status() -> dict:
+    """Per-plane revocation bundle expiry for operational monitoring.
+
+    Public by design: timings and sequence numbers only — no keys, no
+    entries, no signatures. An expired bundle fails closed at boot;
+    this surface warns before that happens (S9-39).
+    """
+    from harmos.lib.revocation_store import STORE
+
+    return STORE.expiry_status()
+
 
 @router.post(
     CONSERVATION_ROUTE,
