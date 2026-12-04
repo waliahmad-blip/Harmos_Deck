@@ -233,7 +233,7 @@ The core is built. The seed funds independent proof and commercial scale.
 HARMOS.AI
 A Court · A Notary · An Escrow · A Receipt
 
-[Live Verification Endpoint URL] · [Founder Contact Email]
+Live verification: /v1/trees · /v1/verify/revocation-status · /v1/proof/summary (public hostname provisioning in progress) · wali.ahmad@harmos.ai
 
 ---
 

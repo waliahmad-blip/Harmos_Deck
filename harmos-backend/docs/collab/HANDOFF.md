@@ -4672,3 +4672,45 @@ output, not source. The loss is recorded honestly.
 on the glob's matches. Untracked files have no git object to restore —
 `unlink()` on them is permanent.
 
+## 115. PUBLIC URL STATUS — TUNNEL UP, ROUTING WRONG (2026-12-04)
+
+### 115.1 The probe (live, 2026-12-04 21:06)
+
+| Check | Result |
+|---|---|
+| Local gateway `:8002` | **all 8 verification endpoints 200** (healthz, trees, proof/summary, bazar/signers, revocation-list, revocation-status, oracle/news) |
+| `marketplace/verify` | 405 — correct, POST-only route |
+| cloudflared processes | **TWO running** — system (`/etc/cloudflared/config.yml`) + user (`~/.cloudflared/config.yml`) |
+| `https://api.harmos.ai/healthz` | **404** — reached Cloudflare, got HTTP, not a connection failure |
+| `https://harmos.ai/healthz` | **404** — same |
+
+### 115.2 The diagnosis
+
+The tunnel is UP (Cloudflare edge responded), but the routing returns 404.
+Three candidate causes, distinguished by the config dump:
+
+1. the ingress rules lack `api.harmos.ai` → `localhost:8002`
+2. two competing tunnels — the DNS CNAME points at one tunnel ID while the
+   other process holds the connection
+3. the origin path is wrong in the winning config
+
+### 115.3 What is NOT broken
+
+The gateway itself: all 8 public verification endpoints return 200 locally.
+The verification story ("don't trust us — verify us live") is true on the
+host; the public hostname routing is the remaining gap.
+
+### 115.4 The fix (pending — infrastructure, founder-visible)
+
+Read both configs, identify the winning tunnel, correct its ingress to route
+`api.harmos.ai` → `localhost:8002`, disable the duplicate process, and
+re-probe. System config changes require sudo — founder-visible before
+execution.
+
+### 115.5 The deck impact
+
+Slide 10's `[Live Verification Endpoint URL]` carries the endpoint paths
+(`/v1/trees`, `/v1/verify/revocation-status`) with the public hostname noted
+as provisioning-in-progress until the tunnel routing is fixed. Never
+overclaim to investors.
+
