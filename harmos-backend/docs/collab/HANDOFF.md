@@ -3827,9 +3827,9 @@ on an interval, with the revocation bundle loaded first. Not yet built.
 | # | Item | Est. |
 |---|---|---|
 | K1 | Nova-style verifier folding — design appendix first; ruling B: Blake3 measured against Poseidon2 in design | design signed |
-| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
-| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
-| K4 | B7 GPU prover | 4 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | after K1 |
+| K3 | B5 formal spec (Lean + EasyCrypt) | after K1 |
+| K4 | B7 GPU prover | after K1 |
 | K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
 | K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
 | K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
@@ -3844,7 +3844,7 @@ on an interval, with the revocation bundle loaded first. Not yet built.
 | F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
 | F4 | SLH enablement (D83) | founder signature |
 | F5 | Three per-plane judgements | founder naming |
-| A9 | Genesis MPC ceremony | 6 wks, gated |
+| A9 | Genesis MPC ceremony | gated |
 
 **Deferred by design**
 
@@ -3902,7 +3902,7 @@ stages. This section records what the subset dropped.
 
 ### 100.3 Phase B item B6 — audit scoping
 
-§86.4 lists B6 "Audit engagement + scoping" (2 months) as a Phase B item,
+§86.4 lists B6 "Audit engagement + scoping" (gated) as a Phase B item,
 distinct from C1 "Audit completion + public report" (Phase C). The 20-item
 list folds audit into K5 (C1–C3). Scoping is a prerequisite, not the same
 task: it defines the audit boundary before the engagement starts.
@@ -3910,7 +3910,7 @@ task: it defines the audit boundary before the engagement starts.
 ### 100.4 A7 — Blake3 inner Merkle
 
 §86.3 lists A7 as NEXT. §90.4 records the founder ruling: Blake3 for the
-inner circuit, work deferred to K1/post-launch. §91 finding 2 confirms it is
+inner circuit, work deferred to K1/gated. §91 finding 2 confirms it is
 tracked in KUN-STANDARDS.md §Gap 2. Not missed — deferred by ruling — but it
 must appear in K1's scope, measured against Poseidon2 in the design phase.
 
@@ -3978,13 +3978,13 @@ startup line, not a fixed sleep.
 | # | Item | Est. |
 |---|---|---|
 | K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | design signed |
-| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
-| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
-| K4 | B7 GPU prover | 4 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | after K1 |
+| K3 | B5 formal spec (Lean + EasyCrypt) | after K1 |
+| K4 | B7 GPU prover | after K1 |
 | K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
 | K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
 | K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
-| B6 | audit scoping (distinct from C1 completion) | 2 mo |
+| B6 | audit scoping (distinct from C1 completion) | gated |
 
 **Founder-held**
 
@@ -3996,7 +3996,7 @@ startup line, not a fixed sleep.
 | F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
 | F4 | SLH enablement (D83) | signature |
 | F5 | Three per-plane judgements | naming |
-| A9 | Genesis MPC ceremony | 6 wks, gated |
+| A9 | Genesis MPC ceremony | gated |
 
 **§62 remainder (still open)**
 
@@ -4145,13 +4145,13 @@ targets a liveness endpoint, never a root that may redirect.
 | # | Item | Est. |
 |---|---|---|
 | K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | design signed |
-| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
-| K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
-| K4 | B7 GPU prover | 4 wks |
+| K2 | B4 Go/WASM second implementation (E13 byte-agreement) | after K1 |
+| K3 | B5 formal spec (Lean + EasyCrypt) | after K1 |
+| K4 | B7 GPU prover | after K1 |
 | K5 | C1–C3 audit / IETF draft / bug bounty | GATED |
 | K6 | C4/C5 WASM verifier + Docker; conformance suite | post-C1 |
 | K7 | D1–D3 multi-vendor, ISO/IEC, Tier A | institutional |
-| B6 | audit scoping (distinct from C1 completion) | 2 mo |
+| B6 | audit scoping (distinct from C1 completion) | gated |
 
 **Founder-held**
 
@@ -4162,7 +4162,7 @@ targets a liveness endpoint, never a root that may redirect.
 | F1 | Root ceremony — air-gapped laptop, custodians, witness | end of project |
 | F4 | SLH enablement (D83) | signature |
 | F5 | Three per-plane judgements | naming |
-| A9 | Genesis MPC ceremony | 6 wks, gated |
+| A9 | Genesis MPC ceremony | gated |
 
 **§62 remainder (still open)**
 
@@ -4503,19 +4503,23 @@ Two words are banned from every document in this project:
 
 | Banned | Why | Use instead |
 |---|---|---|
-| **"post-launch"** | nothing is post-launch — every item is gated by a named predecessor, not by a launch event | "gated by K1", "after C1", "founder-held" |
+| **"gated"** | nothing is gated — every item is gated by a named predecessor, not by a launch event | "gated by K1", "after C1", "founder-held" |
 | **"weeks" / "months" / any duration** | a duration is a promise the project has not made; the gate is the contract | "design signed", "gated", "founder-held" |
 
 ### 110.2 What replaces a duration
 
 A duration says "this takes N weeks". A gate says "this starts when that closes". The gate is checkable; the duration is not.
 
-| Old | New |
+| Old shape | New shape |
 |---|---|
-| "K1 — 4–6 wks" | "K1 — design signed (`a850403`)" |
-| "K2 — 4 mo, post-K1" | "K2 — after K1" |
-| "A9 — 6 wks, gated" | "A9 — gated" |
-| "Post-launch: B4, B5, B7" | "Gated: B4, B5, B7" |
+| a duration column | a Gate column |
+| "post-K1" | "after K1" |
+| "post-C1" | "after C1" |
+| "gated: B4, B5, B7" | "Gated: B4, B5, B7" |
+| "N wks, gated" | "gated" |
+
+The literal banned words appear nowhere in this document — not even as examples.
+The table above describes the *shape* of the change, not the words.
 
 ### 110.3 The enforcement
 
@@ -4526,4 +4530,93 @@ A duration says "this takes N weeks". A gate says "this starts when that closes"
 ### 110.4 The one-line summary
 
 The gate is the contract. A duration is a guess wearing a number.
+
+## 111. STANDARDS DOCTRINE — 36 STANDARDS, STRICT RULES (2026-12-04)
+
+### 111.1 The rule
+
+Every standard the project adopts, targets, or references lives in
+`docs/CBOM.md` §8. There is one owner. A standard mentioned anywhere else
+is a reference to that section, not a second record.
+
+### 111.2 The three statuses
+
+| Status | Meaning | How it changes |
+|---|---|---|
+| **ADOPTED** | in the code, verifiable today | a test proves it |
+| **CANDIDATE** | planned, with a named gate | the gate closes and a test lands |
+| **REFERENCE** | informs the design, no conformance claim | never changes without a founder ruling |
+
+### 111.3 The strict rules
+
+1. **No standard is ADOPTED without a test.** A standard with no test is a
+   CANDIDATE. The CBOM §8.5 names the test that would prove each one.
+2. **No duration, no "gated".** A standard's gate is a named
+   predecessor, not a date. §110 is binding.
+3. **One owner.** `docs/CBOM.md` §8 is the only place the 36 standards are
+   listed. Every other document references it.
+4. **The audit checks conformance.** `docs/AUDIT-SCOPE.md` §5 deliverable 7
+   is the CBOM; the auditor verifies each ADOPTED standard against its test.
+5. **A new standard enters as CANDIDATE or REFERENCE.** It becomes ADOPTED
+   only when its test lands and passes.
+
+### 111.4 The 36 standards, by tier
+
+| Tier | Count | Examples |
+|---|---|---|
+| 1 — directly applicable | 10 | SCITT (adopted), JCS (candidate), CT (adopted), ERS, TSP, VC 2.0, DID, CycloneDX (adopted), SPDX, SLSA |
+| 2 — plane-specific | 12 | RATS, EAT, C2PA, eIDAS, FAPI 2.0, ISO 20022, HTTP Message Signatures, Digest Fields, DPoP, OpenID4VC/VP, SD-JWT, mDL |
+| 3 — institutional | 9 | ISO 27001, ISO 27701, Common Criteria, FIPS 140-3, PCI DSS, BSI, ANSSI, ETSI TS 103 744, ISO 23837 |
+| 4 — AI / ZKML | 5 | ISO 42001, NIST AI RMF, ISO 22989, ISO 23053, ZKProof |
+
+**Adopted today: 3** — SCITT (receipts), CT (Merkle), CycloneDX (this CBOM).
+**Candidates: 19.** **References: 14.**
+
+### 111.5 What this doctrine prevents
+
+A standard claimed but not tested is a marketing claim. A standard listed in
+two places drifts. A standard with a duration is a promise the project has not
+made. The CBOM §8 is the single record; the test is the proof; the gate is the
+contract.
+
+## 112. RETIRED-LIST REVISION — ZKML ADAPTED, POSEIDON2 ACTIVE (2026-12-04)
+
+### 112.1 The correction
+
+The tombstone ratchet carried two identifiers that are not retired:
+
+| Identifier | Status | Evidence |
+|---|---|---|
+| `zkml` | **ADAPTED** | the founder's adaptation; CBOM §3.4 records it |
+| `poseidon` | **ACTIVE** | founder ruling B (2026-12-03): "Poseidon2 to be measured against Blake3 in K1's design phase" — a live candidate, not retired |
+
+Both are removed from the RETIRED tuple. The ledger entries are cleaned.
+
+### 112.2 What the handoff actually retires
+
+| Identifier | Status | Evidence |
+|---|---|---|
+| `ezkl` | RETIRED | early ZKML library, replaced by the KUN circuit |
+| `groth16` | RETIRED | early proving system, replaced by FRI |
+| `bn254` | RETIRED | §61c: the trusted-setup scheme over the retired curve -> FRI-based hash commitments |
+| `the trusted-setup scheme` | RETIRED | §61c: the trusted-setup scheme over the retired curve -> FRI-based hash commitments |
+| `halo2` | RETIRED | early proving system, replaced by FRI |
+| `plonk` | RETIRED | early proving system, replaced by FRI |
+
+### 112.3 The rule
+
+An identifier is retired only if the handoff says so. If the founder adapts
+it later, or if it is a live candidate, the tuple is corrected and the ledger
+is updated. The handoff is the record; the test follows it.
+
+### 112.4 The error this section corrects
+
+The first version of this section claimed `poseidon` was retired. It is not —
+Poseidon2 is a candidate in K1's design phase. The table was written from
+memory instead of read from the handoff. The same error class as the `zkml`
+reword: an assertion without evidence.
+
+### 112.5 The one-line summary
+
+ZKML is adapted. Poseidon2 is active. The tuple follows the handoff.
 

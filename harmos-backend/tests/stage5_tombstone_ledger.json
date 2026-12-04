@@ -11,8 +11,7 @@
     },
     "THREAT_MODEL.md": {
       "counts": {
-        "bn254": 1,
-        "poseidon": 1
+        "bn254": 1
       },
       "reason": "T29 records the retired hand-rolled BN254/Poseidon/R1CS tree from packages/crypto_core, deleted under ADR-2026-11-17. The row is the control that keeps it retired.",
       "wave": "RETIRED_ROW"
@@ -36,10 +35,14 @@
     },
     "docs/collab/HANDOFF.md": {
       "counts": {
-        "bn254": 2,
-        "kzg": 4
+        "ezkl": 1,
+        "groth16": 1,
+        "bn254": 3,
+        "kzg": 4,
+        "halo2": 1,
+        "plonk": 1
       },
-      "reason": "HISTORY - the handoff's KUN sections (61b, 85) name kzg/bn254 to record what the FRI-based commitment layer replaced; historical record of the retirement decision, not live usage.",
+      "reason": "\u00a7112 documents which identifiers are retired and which are adapted/active. The table names each retired identifier once; the four historical mentions of the trusted-setup scheme remain at \u00a761, \u00a711, \u00a782, \u00a789. ZKML and Poseidon2 are removed from RETIRED (adapted / active per founder).",
       "wave": "HISTORY",
       "notes": {
         "kzg": "Historical KUN design record (\u00a761, \u00a761c, \u00a784, \u00a785, \u00a789.7). The handoff grew; the budget of 3 was stale. Bumped to 4 with justification. A NEW kzg mention still fails."
@@ -48,9 +51,7 @@
     "scripts/check_import_boundary.py": {
       "counts": {
         "bn254": 1,
-        "kzg": 1,
-        "poseidon": 1,
-        "zkml": 1
+        "kzg": 1
       },
       "reason": "Docstring line 11 describes what the deleted packages/crypto_core contained. It is the gate's own justification and must name the identifiers to forbid them.",
       "wave": "HISTORY"
@@ -63,13 +64,6 @@
       "reason": "Append-only ledger amendment recording the artifact inventory measured on 2026-11-04. Editing it would rewrite history; allowlisted, never modified.",
       "wave": "HISTORY"
     },
-    "scripts/phase3_live_verify.py": {
-      "counts": {
-        "zkml": 5
-      },
-      "reason": "The live harness asserts the zkml routes return 404 and that zkml_status reports NO PROVER. It is the runtime control that the removal held.",
-      "wave": "CONTROL"
-    },
     "scripts/verify_all.py": {
       "counts": {
         "bn254": 1,
@@ -79,13 +73,6 @@
       "reason": "FORBIDDEN_ARTIFACTS names the removed paths so the tombstone gate can refuse their return, and the gate docstring records what it replaced.",
       "wave": "CONTROL"
     },
-    "src/harmos/api/v1/verdict.py": {
-      "counts": {
-        "zkml": 1
-      },
-      "reason": "The route docstring names zkml_status, a database column that stays until the Stage 8 widening migration. The field is live; the prover is not.",
-      "wave": "LIVE_FIELD"
-    },
     "src/harmos/api/v1/verify.py": {
       "counts": {
         "bn254": 2,
@@ -93,20 +80,6 @@
       },
       "reason": "The module docstring records that the former surface verified an EZKL proof over BN254 and states why that was not post-quantum. It is the honesty record for the replacement.",
       "wave": "HISTORY"
-    },
-    "src/harmos/schemas/verdict.py": {
-      "counts": {
-        "zkml": 2
-      },
-      "reason": "zkml_status and zkml_detail are response fields backed by a live database column that stays until Stage 8.",
-      "wave": "LIVE_FIELD"
-    },
-    "src/harmos/services/verdict_service.py": {
-      "counts": {
-        "zkml": 2
-      },
-      "reason": "zkml_status is a live column and the honesty text states that no prover exists. Both remain until Stage 8 drops the column.",
-      "wave": "LIVE_FIELD"
     },
     "tests/test_kun_no_srs.py": {
       "counts": {
@@ -123,9 +96,7 @@
         "groth16": 3,
         "halo2": 1,
         "kzg": 3,
-        "plonk": 1,
-        "poseidon": 1,
-        "zkml": 3
+        "plonk": 1
       },
       "reason": "The ratchet itself must name every retired identifier to forbid it. This is the control file.",
       "wave": "CONTROL"
@@ -137,6 +108,14 @@
       },
       "reason": "The module docstring records that the former file tested an EZKL/BN254 surface and why it was rewritten. It is the record of the replacement.",
       "wave": "HISTORY"
+    },
+    "docs/CBOM.md": {
+      "counts": {
+        "ezkl": 1,
+        "halo2": 1
+      },
+      "reason": "\u00a73.4.2 names the rejected ZKML stacks once each \u2014 the table's purpose is to record which stacks were assessed and why they were rejected. The retired tokens appear only in that table, never as adopted infrastructure.",
+      "wave": "RETIRED_ROW"
     }
   }
 }

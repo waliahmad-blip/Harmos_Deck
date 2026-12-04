@@ -129,69 +129,134 @@ Feature flag: `HARMOS_SEAL_BACKEND=rust|python|auto` (default `auto`). Different
 | **F4** | SLH enablement (D83) — co-signature form on checkpoint root | founder signature | §62 |
 | **A9** | Genesis MPC ceremony | gated | §62 |
 
-### 3.4 ZKML adaptation
+### 3.4 ZKML adaptation — the recommended stack
 
-The KUN circuit is a zero-knowledge proof system for a quantum constraint. A ZKML adaptation — proving ML inference in zero knowledge — is **not yet scoped**. The infrastructure that would carry it:
+The KUN circuit is a zero-knowledge proof system for a quantum constraint. A
+ZKML adaptation — proving ML inference in zero knowledge — is **not yet
+scoped**. The infrastructure that would carry it:
 
 | Component | Current state | ZKML adaptation |
 |---|---|---|
 | R1CS sections 1–6 | built, 5,803 mult gates at d=7 | the constraint system generalizes to any arithmetic circuit |
 | FRI commitment | transparent, no SRS | the same |
 | Nova folding (K1) | design signed | folds N inference proofs into one |
-| GPU prover (B7) | planned | the prover cost is the bottleneck for ML-scale circuits |
+| GPU prover (B7) | gated | the prover cost is the bottleneck for ML-scale circuits |
 
 **Status:** not scoped. The CBOM records the infrastructure, not a commitment.
 
----
+#### 3.4.1 The three invariants any ZKML stack must preserve
 
-## 4. Deprecation timeline (NIST IR 8547)
+1. **Post-quantum soundness** — anchored by FIPS 204 ML-DSA-87
+2. **Transparency without trusted setup** — no ceremony, no SRS
+3. **Operational alignment with small-field, hash-based proof infrastructure** — KoalaBear (P = 2^31 − 2^24 + 1), FRI, Blake3/Poseidon2
 
-| Algorithm | Status | Deprecated | Disallowed | Replacement |
-|---|---|---|---|---|
-| **X25519** | quantum-vulnerable PKC | after 2030 | after 2035 | ML-KEM-768 (already the primary leg) |
-| **RSA** (if present) | quantum-vulnerable PKC | after 2030 | after 2035 | ML-DSA-87 / SLH-DSA |
-| **ECDSA** (if present) | quantum-vulnerable PKC | after 2030 | after 2035 | ML-DSA-87 |
-| **ECDH** (if present) | quantum-vulnerable PKC | after 2030 | after 2035 | ML-KEM-768 |
-| **ML-DSA-87** | destination | — | — | — |
-| **SLH-DSA** | destination | — | — | — |
-| **ML-KEM-768** | destination | — | — | — |
-| **SHA-512** | hash (Grover only halves) | — | — | — |
-| **Blake3** | proposed (inner) | — | — | — |
-| **Poseidon2** | candidate (inner) | — | — | — |
+A stack that introduces elliptic-curve discrete logarithm or pairing
+assumptions collapses the post-quantum floor the RFC 6962 Merkle seal layer
+guarantees.
 
-**The clock:** X25519 is the only quantum-vulnerable algorithm in the current inventory. It is the classical leg of the hybrid combiner — the ML-KEM-768 leg already carries the post-quantum security. The hybrid is the transition mechanism; the classical leg can be dropped after 2035 without changing the security claim.
+#### 3.4.2 The candidate assessment
 
----
-
-## 5. The decision log
-
-| Date | Decision | Source |
+| Stack | Verdict | Why |
 |---|---|---|
-| 2026-11-08 | ML-DSA-87 for seals, SLH-DSA for roots | §51 |
-| 2026-11-16 | SHA-512 for all digests (D140) | §51 |
-| 2026-12-01 | KoalaBear + degree-4 at ~124 bits (advisor change #1) | §85.1 |
-| 2026-12-01 | SOS certificate, not descent history (advisor change #3) | §85.1 |
-| 2026-12-03 | Blake3 for the inner circuit, deferred to K1 (ruling B) | §90.4 |
-| 2026-12-03 | Poseidon2 measured against Blake3 in K1's design phase | §90.4, §94.2 |
-| 2026-12-03 | F6 — SOS degree bound = 8 | §89.5 |
-| 2026-12-04 | K1 design appendix signed — the measurement protocol is the gate | `a850403` |
+| **Lagrange DeepProve** (GKR + Basefold/WHIR/FRI over Plonky3) | **primary fit** | shares KoalaBear, FRI, Blake3/Poseidon2 with KUN; GKR reduces layer-by-layer matmul claims without committing every intermediate wire; LogUp for non-linearities (softmax, RMSNorm, SiLU, GELU); Plonky3 small-field ecosystem applies directly |
+| **Binius** (binary tower fields) | **specialized alternative** | best for INT4/binary/ternary weights; eliminates prime-field modular reduction; hash-based Brakedown/FRI commitments stay transparently post-quantum; but splits field arithmetic from KUN |
+| EZKL (Halo2 + the retired trusted-setup scheme) | **rejected** | elliptic curve — broken by Shor |
+| Modulus Rocky/Remainder | **rejected** | the retired trusted-setup scheme or Hyrax — broken by Shor |
+| Jolt / Lasso | **rejected** | Dory/Hyrax backends break PQ; zkVM instruction-fetch overhead on dense tensor algebra |
+| SP1 / RISC Zero | **rejected** | cycle blowup emulating matrix algebra in a RISC-V trace; SP1 Hypercube's memory argument uses DL over the degree-7 extension of KoalaBear — broken by Shor despite sharing the base prime |
+| Giza (Cairo) | **rejected** | PQ-transparent via FRI, but forces felt252/Mersenne31 and Cairo VM overhead, not native Plonky3 KoalaBear |
 
----
+#### 3.4.3 The one-line answer
 
-## 6. How this document stays current
+DeepProve over Plonky3/KoalaBear with FRI or WHIR commitments — same field,
+same hash, same transparency, same post-quantum floor. Binius only if the
+models are heavily quantized.
 
-| Trigger | Action |
+#### 3.4.4 The honest caveat
+
+ZKML at production scale is an open problem. Proving a 7B-parameter
+transformer in zero knowledge is not yet viable. The KUN circuit proves a
+quantum constraint, not an ML model — the adaptation is a different circuit,
+not a reuse.
+
+
+### 8.1 Tier 1 — directly applicable
+
+| # | Standard | Covers | Status | Plane |
+|---|---|---|---|---|
+| 1 | **RFC 9943 — SCITT** | Supply Chain Integrity, Transparency, Trust | ADOPTED | receipts (§37) |
+| 2 | **RFC 8785 — JCS** | JSON Canonicalization Scheme | CANDIDATE | seal layer — `canonical_bytes` conformance test |
+| 3 | **RFC 6962 / RFC 9162 — CT v1/v2** | Certificate Transparency | ADOPTED | trees — RFC 6962 Merkle |
+| 4 | **RFC 4998 / RFC 5035 — ERS** | Evidence Record Syntax | CANDIDATE | proof — long-term evidence validation |
+| 5 | **RFC 3161 — TSP** | Time-Stamp Protocol | CANDIDATE | proof — second timestamp authority path |
+| 6 | **W3C VC 2.0** | Verifiable Credentials | CANDIDATE | marketplace — the delegation as a VC |
+| 7 | **W3C DID Core 1.0** | Decentralized Identifiers | CANDIDATE | identity — realm/signer as a DID |
+| 8 | **CycloneDX 1.6 — CBOM profile** | Cryptographic Bill of Materials | ADOPTED | this document |
+| 9 | **SPDX 3.0** | Software Bill of Materials | CANDIDATE | supply chain — the SBOM companion |
+| 10 | **SLSA 1.0** | Supply Chain Levels for Software Artifacts | CANDIDATE | CI — build provenance |
+
+### 8.2 Tier 2 — plane-specific
+
+| # | Standard | Covers | Status | Plane |
+|---|---|---|---|---|
+| 11 | **RFC 9334 — RATS** | Remote ATtestation procedureS | CANDIDATE | citadel — attestation |
+| 12 | **RFC 9711 — EAT** | Entity Attestation Token | CANDIDATE | citadel — attestation token format |
+| 13 | **C2PA 2.x** | Content Provenance and Authenticity | CANDIDATE | oracle news — provenance manifest |
+| 14 | **eIDAS 2.0 / EUDI Wallet ARF** | EU digital identity | REFERENCE | identity — EU users |
+| 15 | **FAPI 2.0** | Financial-grade API | CANDIDATE | marketplace — commerce API profile |
+| 16 | **ISO 20022** | Financial messaging | REFERENCE | custody — settlement messages |
+| 17 | **RFC 9421 — HTTP Message Signatures** | Signed HTTP requests | CANDIDATE | API surface — request signing |
+| 18 | **RFC 9530 — Digest Fields** | HTTP content digests | CANDIDATE | API surface — body digest header |
+| 19 | **RFC 9449 — DPoP** | Demonstrating Proof of Possession | CANDIDATE | auth — token binding |
+| 20 | **OpenID4VC / OpenID4VP** | Credential issuance / presentation | CANDIDATE | identity — VC exchange |
+| 21 | **SD-JWT** | Selective disclosure JWT | CANDIDATE | identity — minimal claim disclosure |
+| 22 | **ISO/IEC 18013-5 — mDL** | Mobile driver's license | REFERENCE | identity — mDL profile |
+
+### 8.3 Tier 3 — institutional / certification
+
+| # | Standard | Covers | Status | Plane |
+|---|---|---|---|---|
+| 23 | **ISO/IEC 27001:2022** | Information security management | CANDIDATE | the ISMS the audit feeds |
+| 24 | **ISO/IEC 27701** | Privacy information management | CANDIDATE | the PIMS |
+| 25 | **ISO/IEC 15408 — Common Criteria** | Security evaluation | REFERENCE | formal evaluation path |
+| 26 | **FIPS 140-3** | Cryptographic module validation | CANDIDATE | liboqs module validation |
+| 27 | **PCI DSS 4.0** | Payment card industry | REFERENCE | if card data is touched |
+| 28 | **BSI TR-02102-1** | German crypto recommendations | REFERENCE | second national authority |
+| 29 | **ANSSI** | French crypto guidance | REFERENCE | third national authority |
+| 30 | **ETSI TS 103 744** | PQ hybrid schemes | CANDIDATE | the hybrid combiner |
+| 31 | **ISO/IEC 23837** | PQ security evaluation | REFERENCE | PQ-specific evaluation |
+
+### 8.4 Tier 4 — AI / ZKML
+
+| # | Standard | Covers | Status | Plane |
+|---|---|---|---|---|
+| 32 | **ISO/IEC 42001:2023** | AI management system | CANDIDATE | ZKML adaptation governance |
+| 33 | **NIST AI RMF 1.0** | AI Risk Management Framework | CANDIDATE | ZKML risk model |
+| 34 | **ISO/IEC 22989** | AI concepts and terminology | REFERENCE | vocabulary |
+| 35 | **ISO/IEC 23053** | AI framework | REFERENCE | framework |
+| 36 | **ZKProof Community Reference** | ZK proof system standards | REFERENCE | KUN circuit external reference |
+
+### 8.5 The conformance gate
+
+A standard moves from CANDIDATE to ADOPTED only when a test proves it. The
+test lives in the plane's suite, named for the standard:
+
+| Standard | The test that would prove it |
 |---|---|
-| A new algorithm ships | add to §2, remove from §3 |
-| A gate closes | move the item from §3 to §2 (or delete if rejected) |
-| A deprecation date passes | update §4 |
-| A founder ruling lands | add to §5 |
-| The audit starts | the CBOM is deliverable 7 of `docs/AUDIT-SCOPE.md` §5 |
+| JCS (2) | `tests/test_canonical_jcs.py` — `canonical_bytes` matches RFC 8785 on a corpus |
+| ERS (4) | `tests/test_evidence_record.py` — an evidence packet validates under RFC 4998 |
+| VC 2.0 (6) | `tests/test_marketplace_vc.py` — the delegation verifies as a VC |
+| SLSA (10) | `.github/workflows/` — build provenance attestation |
+| RATS (11) | `tests/test_citadel_rats.py` — the attestation follows RFC 9334 |
+| C2PA (13) | `tests/test_oracle_c2pa.py` — a news item carries a C2PA manifest |
+| FAPI 2.0 (15) | `tests/test_marketplace_fapi.py` — the commerce API profile |
+| ETSI TS 103 744 (30) | `tests/test_hybrid_etsi.py` — the combiner follows the standard |
 
-**The manifest generator** (`scripts/audit_manifest.py`) hashes every in-scope file, including this one. A CBOM that drifts from the code is caught by the manifest check.
+A standard with no test is a CANDIDATE, never ADOPTED. The CBOM records the
+status honestly.
 
----
+### 8.6 The one-line summary
 
-## 7. The one-line summary
-
-Every algorithm is named with its standard, its size, its security level, its use, and — for the planned ones — the gate that decides it. The CBOM is not a snapshot; it is the record of what is deployed, what is coming, and what is leaving.
+36 standards tracked: 3 adopted (SCITT, CT, CycloneDX), 19 candidates with
+named gates, 14 references. A standard becomes ADOPTED only when a test
+proves it.

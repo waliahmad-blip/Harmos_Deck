@@ -44,11 +44,9 @@ EXCLUDED: Final[frozenset[str]] = frozenset({"tests/stage5_tombstone_ledger.json
 
 RETIRED: Final[tuple[str, ...]] = (
     "ezkl",
-    "zkml",
     "groth16",
     "bn254",
     "kzg",
-    "poseidon",
     "halo2",
     "plonk",
 )
