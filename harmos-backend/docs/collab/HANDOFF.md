@@ -4360,3 +4360,83 @@ platform item that changes live behaviour or operational safety is now
 built** — what remains in the platform lane is founder input (PL4/PL6),
 upstream (PL5), and scoping (S9-37).
 
+## 107. P2/P3 CLOSED — CI GREEN, THE FULL REPAIR TRAIL (2026-12-04)
+
+### 107.1 The verdict
+
+**Run `47251689559` for commit `48cdd8b`: all seven jobs green** — lint,
+typecheck, audit, test, docker, migrations, postgres. First fully green run
+in the repository's history (every prior run back to 2026-11-29 was red).
+
+### 107.2 The repair trail — five root causes, five fixes
+
+| # | Symptom | Root cause | Fix | Commit |
+|---|---|---|---|---|
+| 1 | lint red | 4× ruff F821: `ModerationError` (defined in `bazar_reputation.py:809`, never imported in `bazar_flags.py`), `List` ×2 and `_IDENTITY_EVENTS` (referenced at `identity_sso.py:176/183/197`, defined nowhere) | `ModerationError` imported from its real home; `List` added to the existing typing import; `_IDENTITY_EVENTS` defined as a frozenset harvested from the 20 event types `identity_sso_service.py` and `identity_service.py` actually write | `bfa22be` |
+| 2 | migrations red | the migration guard demanded `HARMOS_ALLOW_LIVE_DB=1` + `HARMOS_LIVE_DB_CONFIRM` + `HARMOS_ALLOW_DESTRUCTIVE=1`; the migrations job never had them (the postgres job did — a job-scoped check initially matched the wrong job) | the three env vars added to the migrations job, verified from parsed YAML, not string search | `07f51ff` |
+| 3 | postgres red (round 1) | `ModuleNotFoundError: No module named 'webauthn'` — `identity_sso_service` imports it at module level, `harmos.main` imports that service, so every test died at setup when conftest imported the app | `webauthn>=2.0,<4` declared in `[project].dependencies` (it was in the local venv but never declared), `uv lock` refreshed, `--no-dev` export verified before push | `ae7ac79` |
+| 4 | postgres red (round 2) | `synod_service.py:2140` constructs `PQCSigner()` at module import; the signer refuses to build without `HARMOS_PQC_PRIVATE_KEY` | CI-only dev seed (`ab`×32) on the postgres/test/migrations jobs — signs throwaway test data on ephemeral runners; the real seed stays in `pqc.env` on the gateway host, never in the repo | `a51aa46` |
+| 5 | postgres red (round 3) | `VerifyRouterSettings` fails closed without four `HARMOS_VERIFY_*` knobs — by design ("a defaulted security-adjacent knob is a knob nobody verified"); 241 test errors, all this one cause | the four vars declared explicitly on the postgres/test jobs (`1000` / `300` / `1048576` / `60/minute`) — CI states its knobs rather than inheriting silent defaults, exactly the discipline the class demands | `48cdd8b` |
+
+Also fixed en route: the root workflow's test command referenced two phantom
+files (`test_phase3_live.py`, `test_phase4a_live.py`) that do not exist —
+pytest exit 4, masked by `continue-on-error`. Removed.
+
+### 107.3 The structural discovery — backend workflows have never run
+
+GitHub reads `.github/workflows/` from the **repository root only**. The
+backend's own workflows (`harmos-backend/.github/workflows/kun-gate.yml` and
+the liboqs/ACVP test gate) have **never been registered** — every run in the
+history is the root `ci.yml`. The `lint-rawsql` job added in S9-40 lives in
+the backend copy and is likewise invisible.
+
+**Remaining CI item:** register the backend workflows at the root —
+`kun-gate.yml` moved up with `working-directory: harmos-backend`, the
+`lint-rawsql` job merged into the root `ci.yml`, and the liboqs/ACVP gate as
+its own root workflow so it can fail loudly without masking the fast gates.
+
+### 107.4 Lessons for the next AI
+
+1. **`gh run list` prints IDs in scientific notation** when templated
+   carelessly — slicing a 10-digit prefix from an 11-digit ID yields HTTP 404
+   on every subsequent API call. Use the default format or `--jq` with the
+   full `databaseId`.
+2. **Job-scoped env checks must parse the YAML**, not grep the file — the
+   first migrations fix matched `HARMOS_ALLOW_LIVE_DB` in the postgres job
+   and concluded wrongly.
+3. **`ast.unparse` emits single quotes** — quote-agnostic matching on
+   unparsed fragments.
+4. **`printf '%s'` eats the trailing newline** — a values file read with
+   `while IFS= read -r` silently drops the last line (which is how
+   `HARMOS_VERIFY_RATE_LIMIT_CONSERVATION` went missing for one round).
+5. **`continue-on-error` masks dishonest greens** — the `test` job was "green"
+   for a week while every test errored at setup. A green job with a 17s
+   runtime for a 4,900-test suite deserves suspicion.
+6. **The Node 20 deprecation warnings are informational** — Node20 removal is
+   2026-09-23; `checkout@v4`/`setup-python@v5` are forced to Node24
+   automatically. No action required.
+
+### 107.5 What was NOT touched
+
+- **Neon production DB** — every CI migration ran against `/tmp/ci.db` on
+  ephemeral runners; local repros used disposable temp files.
+- **Local `harmos.db`** — never migrated locally during this work.
+- **Git history** — six ordinary commits, no force-push, no amend, no rebase.
+- **Secrets** — the CI seed and settings values are throwaway; production
+  secrets remain in `pqc.env` on the gateway host, never in the repo.
+
+### 107.6 The board after P2/P3
+
+| Lane | Open |
+|---|---|
+| Platform | 4 — PL4 (founder keys) · PL5 (upstream liboqs #2254) · PL6 (founder publish call) · S9-37 (scoping) |
+| CI | 1 — register backend workflows at root (§107.3) |
+| Founder-held | 4 — F1 root ceremony · F4 SLH (D83) · F5 three judgements · A9 Genesis MPC |
+| KUN | 8 — K1 Nova folding next (A7 Blake3 in scope) |
+| §62 groups | 8 — coverage debt 54–56 (three absent test files) |
+| Duplication | 1 — the 9 same-name/different-shape classes (rename, not merge) |
+
+**Deferred by design:** the 4 differing error classes (§104.1) ·
+`conduit_membership` sealing (§96.2) · `verdict_*` label mismatch (§96.4) ·
+6 consumer-sealed planes (§64).
+
