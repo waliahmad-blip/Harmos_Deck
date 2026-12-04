@@ -111,15 +111,15 @@ Feature flag: `HARMOS_SEAL_BACKEND=rust|python|auto` (default `auto`). Different
 
 ### 3.2 The KUN build (K1–K7)
 
-| # | Item | Gate | Est. | Source |
-|---|---|---|---|---|
-| **K1** | Nova-style verifier folding — O(links) → O(1) | design doc signed (`a850403`) | 4–6 wks | §94.2 |
-| **K2** | B4 — Go/WASM second implementation (E13 byte-agreement) | post-K1 | 4 mo | §86.4 |
-| **K3** | B5 — formal spec (Lean + EasyCrypt) | post-K1 | 4 mo | §86.4 |
-| **K4** | B7 — GPU prover | post-K1 | 4 wks | §86.4 |
-| **K5** | C1–C3 — audit / IETF draft / bug bounty | **GATED** | — | §86.5 |
-| **K6** | C4/C5 — WASM verifier + Docker; conformance suite | post-C1 | — | §86.5 |
-| **K7** | D1–D3 — multi-vendor, ISO/IEC, Tier A | institutional | — | §86.6 |
+| # | Item | Gate | Source |
+|---|---|---|---|
+| **K1** | Nova-style verifier folding — O(links) → O(1) | design doc signed (`a850403`) | §94.2 |
+| **K2** | B4 — Go/WASM second implementation (E13 byte-agreement) | after K1 | §86.4 |
+| **K3** | B5 — formal spec (Lean + EasyCrypt) | after K1 | §86.4 |
+| **K4** | B7 — GPU prover | after K1 | §86.4 |
+| **K5** | C1–C3 — audit / IETF draft / bug bounty | **GATED** | §86.5 |
+| **K6** | C4/C5 — WASM verifier + Docker; conformance suite | after C1 | §86.5 |
+| **K7** | D1–D3 — multi-vendor, ISO/IEC, Tier A | institutional | §86.6 |
 
 ### 3.3 The PQC build (founder-held)
 
@@ -127,7 +127,7 @@ Feature flag: `HARMOS_SEAL_BACKEND=rust|python|auto` (default `auto`). Different
 |---|---|---|---|
 | **F1** | KUN-PQ root ceremony — SLH-DSA-SHA2-256s, 3-of-5 Shamir, air-gapped | end of project | §61 |
 | **F4** | SLH enablement (D83) — co-signature form on checkpoint root | founder signature | §62 |
-| **A9** | Genesis MPC ceremony | 6 wks, gated | §62 |
+| **A9** | Genesis MPC ceremony | gated | §62 |
 
 ### 3.4 ZKML adaptation
 

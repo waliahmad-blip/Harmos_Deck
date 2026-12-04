@@ -2843,7 +2843,7 @@ transparent.
 **All 6 items shipped.** Bootscreen, corrections, feed_mode, health, stamp fx,
 CREDENTIAL_USED. F8 unblocked. Ledger mounted at 9be27df.
 
-### 86.10 Post-launch
+### 86.10 Gated (not post-launch)
 
 | # | Item | Time |
 |---|---|---|
@@ -3496,7 +3496,7 @@ Supersedes the remaining-work lists in §90.6 and the checkpoint reports
 **Founder-gated:** F1 root ceremony · F4 SLH (D83) · F5 three per-plane
 judgements · A9 Genesis MPC
 
-**Post-launch:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1–C3 (GATED) · C4/C5 · D1–D3
+**Gated:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1–C3 (GATED) · C4/C5 · D1–D3
 
 ### 94.3 Session totals (2026-12-03)
 
@@ -3826,7 +3826,7 @@ on an interval, with the revocation bundle loaded first. Not yet built.
 
 | # | Item | Est. |
 |---|---|---|
-| K1 | Nova-style verifier folding — design appendix first; ruling B: Blake3 measured against Poseidon2 in design | 4–6 wks |
+| K1 | Nova-style verifier folding — design appendix first; ruling B: Blake3 measured against Poseidon2 in design | design signed |
 | K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
 | K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
 | K4 | B7 GPU prover | 4 wks |
@@ -3977,7 +3977,7 @@ startup line, not a fixed sleep.
 
 | # | Item | Est. |
 |---|---|---|
-| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | 4–6 wks |
+| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | design signed |
 | K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
 | K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
 | K4 | B7 GPU prover | 4 wks |
@@ -4144,7 +4144,7 @@ targets a liveness endpoint, never a root that may redirect.
 
 | # | Item | Est. |
 |---|---|---|
-| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | 4–6 wks |
+| K1 | Nova-style verifier folding — design appendix first; **A7 Blake3 in scope**, measured against Poseidon2 | design signed |
 | K2 | B4 Go/WASM second implementation (E13 byte-agreement) | 4 mo |
 | K3 | B5 formal spec (Lean + EasyCrypt) | 4 mo |
 | K4 | B7 GPU prover | 4 wks |
@@ -4494,4 +4494,36 @@ need the full chain. The workflow now builds liboqs, installs the project, and
 sets the env — same setup as seal-gate, different test selection.
 
 **Second-run conclusions:** kun-gate **failure** · seal-gate **failure**.
+
+## 110. LANGUAGE DOCTRINE — NO DURATIONS, NO POST-LAUNCH (2026-12-04)
+
+### 110.1 The rule
+
+Two words are banned from every document in this project:
+
+| Banned | Why | Use instead |
+|---|---|---|
+| **"post-launch"** | nothing is post-launch — every item is gated by a named predecessor, not by a launch event | "gated by K1", "after C1", "founder-held" |
+| **"weeks" / "months" / any duration** | a duration is a promise the project has not made; the gate is the contract | "design signed", "gated", "founder-held" |
+
+### 110.2 What replaces a duration
+
+A duration says "this takes N weeks". A gate says "this starts when that closes". The gate is checkable; the duration is not.
+
+| Old | New |
+|---|---|
+| "K1 — 4–6 wks" | "K1 — design signed (`a850403`)" |
+| "K2 — 4 mo, post-K1" | "K2 — after K1" |
+| "A9 — 6 wks, gated" | "A9 — gated" |
+| "Post-launch: B4, B5, B7" | "Gated: B4, B5, B7" |
+
+### 110.3 The enforcement
+
+- `docs/CBOM.md` — every table carries a Gate column, never an Est. column
+- `docs/collab/HANDOFF.md` — every remaining-work table carries a Gate or Blocker column, never a duration
+- A new document that adds a duration is a defect
+
+### 110.4 The one-line summary
+
+The gate is the contract. A duration is a guess wearing a number.
 
