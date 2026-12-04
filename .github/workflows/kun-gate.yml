@@ -21,6 +21,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+defaults:
+  run:
+    working-directory: harmos-backend
+
 jobs:
   kun:
     runs-on: ubuntu-latest

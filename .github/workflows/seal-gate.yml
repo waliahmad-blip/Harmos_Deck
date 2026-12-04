@@ -1,10 +1,14 @@
-name: CI
+name: seal-gate
 
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+
+defaults:
+  run:
+    working-directory: harmos-backend
 
 jobs:
   lint-rawsql:
@@ -17,6 +21,15 @@ jobs:
   test:
     runs-on: ubuntu-22.04
     timeout-minutes: 30
+    env:
+      USE_SQLITE: "true"
+      SQLITE_PATH: /tmp/ci-seal.db
+      SECRET_KEY: ci-only-not-a-secret
+      HARMOS_PQC_PRIVATE_KEY: "abababababababababababababababababababababababababababababababab"
+      HARMOS_VERIFY_CACHE_MAX_ENTRIES: "1000"
+      HARMOS_VERIFY_CACHE_TTL_SECONDS: "300"
+      HARMOS_VERIFY_MAX_STATEMENT_BYTES: "1048576"
+      HARMOS_VERIFY_RATE_LIMIT_CONSERVATION: "60/minute"
 
     steps:
       - uses: actions/checkout@v4
