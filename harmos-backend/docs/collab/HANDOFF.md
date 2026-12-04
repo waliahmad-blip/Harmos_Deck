@@ -4440,3 +4440,41 @@ its own root workflow so it can fail loudly without masking the fast gates.
 `conduit_membership` sealing (§96.2) · `verdict_*` label mismatch (§96.4) ·
 6 consumer-sealed planes (§64).
 
+## 108. WORKFLOWS REGISTERED AT ROOT — FIRST-EVER ENFORCEMENT (2026-12-04)
+
+### 108.1 What changed
+
+GitHub reads `.github/workflows/` from the repository root only. The backend's
+workflows were invisible to it — every run in history was the root `ci.yml`.
+This section's commit registered them:
+
+| Workflow | From | To | Change |
+|---|---|---|---|
+| `kun-gate.yml` | `harmos-backend/.github/workflows/` | root | `defaults.run.working-directory: harmos-backend` added |
+| backend `ci.yml` | `harmos-backend/.github/workflows/` | root `seal-gate.yml` | renamed `seal-gate`, defaults added, test-job env added (CI dev seed + the four `HARMOS_VERIFY_*` knobs + sqlite) |
+
+The backend `.github/workflows/` directory is now empty (moved, not copied —
+§97: one owner). `lint-rawsql` rides inside `seal-gate.yml` and now enforces
+on every push, superseding the S9-40 registration claim.
+
+### 108.2 First-run results
+
+| Workflow | Conclusion |
+|---|---|
+| kun-gate | **failure** |
+| seal-gate | **failure** |
+
+### 108.3 Honesty note on the root `test` job
+
+The root `ci.yml` test job carries `continue-on-error: true` (Stage 0
+baseline, per the file's own comments) and does NOT build liboqs — its green
+is fast but partial. `seal-gate.yml` is the enforcing gate: it builds both
+liboqs versions, runs the ACVP gate, and runs the full suite. From this
+commit, a push is not honestly green until BOTH root `ci.yml` and
+`seal-gate.yml` (and `kun-gate.yml`) are green.
+
+### 108.4 Board
+
+Unchanged from §107.6 minus the CI lane item — the CI lane is now
+**registered**; its remaining work is keeping the three workflows green.
+
