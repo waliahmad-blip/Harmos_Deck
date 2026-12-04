@@ -4714,3 +4714,122 @@ Slide 10's `[Live Verification Endpoint URL]` carries the endpoint paths
 as provisioning-in-progress until the tunnel routing is fixed. Never
 overclaim to investors.
 
+---
+
+## 116. PL11 closed, P1 root-caused, ci.yml made honest
+
+### 116.1 PL11 — the tunnel is fixed
+
+The 404 was not a gateway fault. Three cloudflared connectors shared tunnel
+`964a2b3c-f496-493d-bb5e-49652d284469` with three different configs: the
+systemd service ran `--token-file` against a dashboard config carrying only
+`noorix.harmos.ai`, and two orphan root processes ran local configs that were
+catch-all 404. Cloudflare load-balanced across all three, so the hostname
+returned 404 from every edge location.
+
+Resolution: the unit now runs `--config /etc/cloudflared/config.yml`; that
+file carries exactly one public hostname, `api.harmos.ai` -> `localhost:8002`,
+plus the catch-all 404. The two duplicate units
+(`cloudflared-harmos-gateway.service`, `cloudflared-harmos.service`) are
+stopped and disabled. One connector remains. `https://api.harmos.ai/healthz`
+returns 200.
+
+Consequence to record: this tunnel is now locally managed. Dashboard edits to
+its ingress no longer take effect. The local config is the source of truth.
+
+`noorix-gateway.service` (:8100) and `llama-swap.service` were not touched.
+
+### 116.2 The revocation "regression" was a bad sweep
+
+`/v1/revocation-list` and `/v1/revocation-status` do not exist. The routes are
+`/v1/verify/revocation-list` and `/v1/verify/revocation-status`, mounted
+deliberately outside `api_router` (main.py:241, D32 — do not move them into
+`api_router`). Both return 200 locally and publicly. §115.3's "8/8" claim was
+correct; the sweep paths were wrong.
+
+### 116.3 P1 — seal-gate was red on a syntax error, not a test failure
+
+Two committed test files carried a stray `from ... import ...` line spliced
+into the middle of a parenthesized import block — patch damage from `6ba54f6`
+("commit rename fixes (12 files)"). Both names were already imported correctly
+inside the block. `pytest` aborted collection with exit 2.
+
+- `tests/test_stamp_live.py:28` — stray `CitadelServicePUFChallengeResponse`
+  import removed; the mangled `_party()` expression on line 17 restored to
+  `PQCSigner((bytes([seed_byte]) * 32).hex())`.
+- `tests/test_synod_live.py:19` — stray `ConclaveServiceFindingDetail` import
+  removed.
+
+30 tests now collect; ruff clean.
+
+### 116.4 The schema gap behind the two remaining failures
+
+`test_synod_live` tests 12 and 13 failed with `no such table:
+synod_transcripts`. The app creates its schema in the lifespan
+(`main.py:76`), but `TestClient(app)` without a context manager never fires
+lifespan. The SQLite file persists between runs, so the gap only surfaces on a
+fresh file or a solo run.
+
+Fix: a session-scoped autouse fixture in `tests/conftest.py` creates the
+schema once, from `Base.metadata`, at the configured `SQLITE_PATH`. One owner
+for the schema. Per-file `create_all` calls remain legal and become no-ops.
+
+### 116.5 ci.yml was masking the suite
+
+The full-suite step in `ci.yml` carried `continue-on-error: true`. A red
+suite could not fail the workflow. That is the dishonest-green trap recorded
+in the traps list, and it is why "ci.yml GREEN" and a red seal-gate could
+coexist. The flag is removed; the full-suite step is now a real gate.
+
+### 116.6 Standing state after this section
+
+- PL11: closed.
+- P1: root-caused and repaired; seal-gate verdict pending on the next push.
+- Revocation endpoints: confirmed at `/v1/verify/revocation-*`.
+- `ci.yml`: full-suite step is honest.
+- Noorix services: untouched.
+
+---
+
+## 117. P1 CLOSED — the last failure, the shadowed import, the record corrections
+
+### 117.1 The last suite failure — a shadowed import, not a schema bug
+
+`test_conclave_live.test_13` died building `SynodEscrowListResponse` with
+`total: Field required`. conclave.py imports the correct schema from
+`harmos.schemas.conclave` (line 36), then shadows it with
+`from harmos.api.v1.synod import SynodEscrowListResponse` (line 66) — the
+synod-local variant requires `total`. Shadow removed; `schemas/conclave.py`
+is the one owner (§97). Full suite green locally.
+
+### 117.2 Record corrections (stale-row rule — newer evidence wins)
+
+- The K1 design doc lives at `docs/DECISIONS/K1-NOVA-FOLDING-DESIGN.md`,
+  not `docs/K1-NOVA-FOLDING-DESIGN.md`. Verified byte-identical to signed
+  commit a850403 by blob diff.
+- `harmos-kun-rs/` is a sibling of harmos-backend at the git root
+  (`/data/Omen/AI_Projects/Harmos AI/harmos-kun-rs`), not inside the
+  backend tree. 29 Rust modules incl. fri.rs, accumulate.rs, recursion.rs.
+- ci.yml's full-suite step named `test_phase3_live.py test_phase4a_live.py`;
+  both files are absent from the tree. Invocation corrected to `pytest tests/`.
+- ci.yml's full-suite `continue-on-error: true` removed — the gate is real.
+- The public revocation endpoints are `/v1/verify/revocation-list` and
+  `/v1/verify/revocation-status` (verify_router mounts outside api_router,
+  D32). Sweeps using `/v1/revocation-*` are wrong, not the gateway.
+
+### 117.3 STACK-STRENGTH.md audited against the tree
+
+All 16 implemented KUN methods have code and passing tests. Four claims are
+design-only and correctly labelled in the doc: Nova folding, Poseidon2,
+circuit-side Blake3, GKR/ZKML. The doc is honest; no inflation found.
+
+### 117.4 K1-prereq state
+
+- blake3 1.0.11 installed into .venv, smoke-tested.
+- Rust toolchain present (cargo 1.99.1).
+- Field reality: FRI runs over FP = 3·2^30+1; KoalaBear
+  (2130706433) exists in cross_field.py and recursion.py/accumulate.py P.
+  The prereq implements both hashes over KoalaBear per the amended §113.4
+  build order; the FRI field question is settled at integration review.
+- No transcript module exists; Fiat–Shamir is per-module SHA-512. The
+  prereq adds `transcript.py` as the single transcript owner.

@@ -14,7 +14,7 @@ from harmos.services.stamp_service import _CTX_ESCROW
 
 def _party(seed_byte: int) -> PQCSigner:
     """Deterministic real ML-DSA-87 party key for tests."""
-    return PQCSigner(bytes([seed_byte]) * 32 .hex() if False else (bytes([seed_byte]) * 32).hex())
+    return PQCSigner((bytes([seed_byte]) * 32).hex())
 
 
 def _party_sig(signer: PQCSigner, digest: str) -> str:
@@ -25,7 +25,6 @@ sys.path.insert(0, r"C:\Harmos AI\harmos-backend\src")
 
 from harmos.main import app
 from harmos.services.stamp_service import (
-from harmos.services.citadel_service import CitadelServicePUFChallengeResponse
     stamp_pipeline,
     AssetType,
     TwinStatus,

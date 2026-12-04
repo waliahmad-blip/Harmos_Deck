@@ -105,3 +105,48 @@ def _clear_dependency_overrides():
     yield
     _app.dependency_overrides.clear()
 
+# ─────────────────────────────────────────────────────────────────────────────
+# Session schema bootstrap
+# ─────────────────────────────────────────────────────────────────────────────
+# Live suites drive the real app through TestClient. The app's lifespan runs
+# Base.metadata.create_all, but TestClient(app) without a context manager
+# never fires lifespan — so a suite run in isolation sees an empty database
+# and fails with "no such table". The SQLite file persists between runs,
+# which is why the gap only surfaces on a fresh file or a solo run.
+# One owner for the schema: this fixture. Per-file create_all stays legal
+# (it is a no-op once the tables exist).
+
+@pytest.fixture(scope="session", autouse=True)
+def _bootstrap_schema():
+    import asyncio
+    import os
+
+    import harmos.models  # noqa: F401  populates Base.metadata
+    from harmos.models.sovereign import SynodTranscriptModel
+
+    Base = next(b for b in SynodTranscriptModel.__bases__ if hasattr(b, "metadata"))
+
+    try:
+        from harmos.config import settings as _s
+        use_sqlite = bool(getattr(_s, "USE_SQLITE", True))
+        path = getattr(_s, "SQLITE_PATH", None)
+    except Exception:
+        use_sqlite = os.environ.get("USE_SQLITE", "true").lower() == "true"
+        path = None
+
+    if not use_sqlite:
+        yield
+        return
+
+    path = path or os.environ.get("SQLITE_PATH", "/tmp/harmos_test.db")
+
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    async def _create():
+        engine = create_async_engine(f"sqlite+aiosqlite:///{path}")
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        await engine.dispose()
+
+    asyncio.run(_create())
+    yield

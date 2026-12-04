@@ -63,7 +63,6 @@ from harmos.services.conclave_service import (
     verify_receipt_static,
 )
 from harmos.services.fee_engine import fee_engine
-from harmos.api.v1.synod import SynodEscrowListResponse
 
 logger = logging.getLogger("harmos.api.v1.conclave")
 
