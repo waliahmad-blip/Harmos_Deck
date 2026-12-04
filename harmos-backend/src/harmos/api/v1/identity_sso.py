@@ -11,7 +11,7 @@ from harmos.lib.seal.models import SealEventModel
 from harmos.models.identity_sso import IdentityCredentialModel
 from fastapi import Query
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
@@ -19,6 +19,33 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from harmos.deps import get_db, require_auth
 from harmos.services import identity_sso_service as sso
+
+# Every event type the identity plane seals (harvested from
+# identity_sso_service.py and identity_service.py). The /events filter
+# validates against this vocabulary — an unknown type is a 422, not a
+# silent empty result.
+_IDENTITY_EVENTS = frozenset({
+    "API_KEY_DELETED",
+    "API_KEY_EXPIRED",
+    "API_KEY_TOUCHED",
+    "API_KEY_UPSERTED",
+    "AUDIT_EVENT",
+    "CAPABILITY_CONSUMED",
+    "CAPABILITY_MINTED",
+    "CHALLENGE_CONSUMED",
+    "CHALLENGE_ISSUED",
+    "CREDENTIAL_ENROLLED",
+    "CREDENTIAL_USED",
+    "LOGIN_ATTEMPT",
+    "LOGIN_RECORDED",
+    "PRINCIPAL_CREATED",
+    "SESSION_EXPIRED",
+    "SESSION_REVOKED",
+    "SESSION_TOUCHED",
+    "SESSION_UPSERTED",
+    "USER_DELETED",
+    "USER_UPSERTED",
+})
 
 router = APIRouter(prefix="/identity", tags=["Identity"])
 

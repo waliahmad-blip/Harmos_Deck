@@ -95,6 +95,7 @@ from harmos.models.bazar import (
     utc_now,
 )
 from harmos.services.bazar_auth import _OwnedSession
+from harmos.services.bazar_reputation import ModerationError
 from harmos.services.bazar_realm import (
     FlagNotFoundError,
     NotSentinelError,
