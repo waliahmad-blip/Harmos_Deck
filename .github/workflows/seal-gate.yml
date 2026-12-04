@@ -102,8 +102,15 @@ jobs:
         run: |
           python - <<'PY'
           import oqs
-          print("python oqs:", oqs.__version__)
+          # liboqs-python does not expose __version__; probe the real API.
+          version = getattr(oqs, "oqs_python_version", None)
+          if callable(version):
+              print("python oqs:", version())
+          else:
+              print("python oqs: (no version probe; module loaded)")
           assert hasattr(oqs, "Signature"), "oqs module shape unexpected"
+          assert hasattr(oqs, "KeyEncapsulation"), "oqs module missing KeyEncapsulation"
+          print("oqs module shape: OK")
           PY
 
       - name: ACVP gate
