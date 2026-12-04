@@ -69,6 +69,13 @@
       },
       "reason": "A8 (ML-KEM-768, FIPS 203) hybrid combiner: the classical leg is pluggable and defaults to x25519; two sites (docstring + default arg). Ledger predated A8; corrected here.",
       "wave": "A8-MLKEM"
+    },
+    "scripts/audit_manifest.py": {
+      "counts": {
+        "hashlib.sha256": 1
+      },
+      "reason": "B6 audit manifest generator: SHA-256 hashes each in-scope file for the audit boundary manifest. This is file-integrity hashing for the audit tool, not a cryptographic primitive in the seal path \u2014 the seal layer uses SHA-512 exclusively. Recorded with founder review.",
+      "wave": "B6-AUDIT"
     }
   }
 }
