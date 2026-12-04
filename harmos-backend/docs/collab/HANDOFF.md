@@ -4478,3 +4478,20 @@ commit, a push is not honestly green until BOTH root `ci.yml` and
 Unchanged from §107.6 minus the CI lane item — the CI lane is now
 **registered**; its remaining work is keeping the three workflows green.
 
+### 108.6 Second correction — kun-gate needs the full import chain
+
+The first fix (install the project) was necessary but not sufficient. The
+kun-gate job's tests import `tests/conftest.py`, whose autouse fixture imports
+`harmos.main` — the full app. That chain needs:
+
+1. `sqlalchemy` and the rest of the project deps → `pip install -e .`
+2. `oqs` (liboqs shared library) → build liboqs 0.13.0 + 0.16.0
+3. `HARMOS_PQC_PRIVATE_KEY` → `synod_service.py:2140` constructs `PQCSigner()` at import
+4. the four `HARMOS_VERIFY_*` knobs → `verify.py:489` constructs `VerifyRouterSettings` at import
+
+The "standalone, no liboqs required" header was aspirational; the tests do
+need the full chain. The workflow now builds liboqs, installs the project, and
+sets the env — same setup as seal-gate, different test selection.
+
+**Second-run conclusions:** kun-gate **failure** · seal-gate **failure**.
+
