@@ -100,6 +100,10 @@ jobs:
       SQLITE_PATH: /tmp/ci.db
       SECRET_KEY: ci-only-not-a-secret
       HARMOS_PQC_PRIVATE_KEY: "abababababababababababababababababababababababababababababababab"
+      HARMOS_VERIFY_CACHE_MAX_ENTRIES: "1000"
+      HARMOS_VERIFY_CACHE_TTL_SECONDS: "300"
+      HARMOS_VERIFY_MAX_STATEMENT_BYTES: "1048576"
+      HARMOS_VERIFY_RATE_LIMIT_CONSERVATION: "60/minute"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -139,6 +143,10 @@ jobs:
       SECRET_KEY: ci-only-not-a-secret
       HARMOS_TEST_PG_URL: postgresql+psycopg://harmos:ci-only-not-a-secret@localhost:5432/harmos_test?sslmode=disable
       HARMOS_PQC_PRIVATE_KEY: "abababababababababababababababababababababababababababababababab"
+      HARMOS_VERIFY_CACHE_MAX_ENTRIES: "1000"
+      HARMOS_VERIFY_CACHE_TTL_SECONDS: "300"
+      HARMOS_VERIFY_MAX_STATEMENT_BYTES: "1048576"
+      HARMOS_VERIFY_RATE_LIMIT_CONSERVATION: "60/minute"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
