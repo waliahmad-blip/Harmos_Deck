@@ -253,6 +253,7 @@ fn harmos_seal_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
 // here rather than in a signed receipt.
 
 use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::PyRuntimeError;
 use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
 
 fn escape_ascii(s: &str, out: &mut Vec<u8>) {
@@ -286,24 +287,44 @@ fn escape_ascii(s: &str, out: &mut Vec<u8>) {
     out.push(b'"');
 }
 
+/// Raise the SAME exception class Python raises (CanonicalJsonError),
+/// not a plain ValueError. A caller doing `except CanonicalJsonError`
+/// must catch both implementations' refusals — otherwise the seal
+/// layer's error handling silently differs between Python and Rust.
+fn canonical_error(obj: &Bound<'_, PyAny>, msg: &str) -> PyErr {
+    // pyo3 0.22: Python::import_bound, not Python::import.
+    // The fallback is PyRuntimeError, NOT PyValueError — CanonicalJsonError
+    // is a SUBCLASS of ValueError, so falling back to the parent would make
+    // `except CanonicalJsonError` miss the error again (the exact bug this
+    // helper exists to fix).
+    let py = obj.py();
+    match py
+        .import_bound("harmos.lib.merkle")
+        .and_then(|m| m.getattr("CanonicalJsonError"))
+        .and_then(|cls| cls.call1((msg,)))
+    {
+        Ok(exc) => PyErr::from_value_bound(exc),
+        Err(e) => PyRuntimeError::new_err(format!(
+            "CanonicalJsonError unavailable ({}); original: {}",
+            e, msg
+        )),
+    }
+}
+
 fn encode_value(obj: &Bound<'_, PyAny>, out: &mut Vec<u8>) -> PyResult<()> {
     if obj.is_none() {
         out.extend_from_slice(b"null");
         return Ok(());
     }
     if obj.is_instance_of::<PyBool>() {
-        return Err(PyValueError::new_err(
-            "booleans are outside the canonical receipt vocabulary",
-        ));
+        return Err(canonical_error(obj, "booleans are outside the canonical receipt vocabulary"));
     }
     if let Ok(s) = obj.downcast::<PyString>() {
         escape_ascii(&s.to_string_lossy(), out);
         return Ok(());
     }
     if obj.is_instance_of::<PyFloat>() {
-        return Err(PyValueError::new_err(
-            "floats have no canonical JSON encoding",
-        ));
+        return Err(canonical_error(obj, "float has no canonical JSON encoding"));
     }
     if let Ok(i) = obj.downcast::<PyInt>() {
         out.extend_from_slice(i.to_string().as_bytes());
@@ -331,7 +352,7 @@ fn encode_value(obj: &Bound<'_, PyAny>, out: &mut Vec<u8>) -> PyResult<()> {
         let mut keys: Vec<String> = Vec::with_capacity(d.len());
         for (k, _v) in d.iter() {
             let ks = k.downcast::<PyString>().map_err(|_| {
-                PyValueError::new_err("mapping keys must be str")
+                canonical_error(obj, "mapping keys must be str")
             })?;
             keys.push(ks.to_string_lossy().to_string());
         }
@@ -342,16 +363,17 @@ fn encode_value(obj: &Bound<'_, PyAny>, out: &mut Vec<u8>) -> PyResult<()> {
             escape_ascii(key, out);
             out.push(b':');
             let v = d.get_item(key.as_str())?
-                .ok_or_else(|| PyValueError::new_err("object key vanished mid-encode"))?;
+                .ok_or_else(|| canonical_error(obj, "object key vanished mid-encode"))?;
             encode_value(&v, out)?;
         }
         out.push(b'}');
         return Ok(());
     }
-    Err(PyValueError::new_err(format!(
-        "{} has no canonical JSON encoding",
-        obj.get_type().name()?.to_string_lossy()
-    )))
+    let type_name = obj.get_type().name()?.to_string_lossy().to_string();
+    Err(canonical_error(
+        obj,
+        &format!("{} has no canonical JSON encoding", type_name),
+    ))
 }
 
 fn encode_canonical(value: &Bound<'_, PyAny>) -> PyResult<Vec<u8>> {
