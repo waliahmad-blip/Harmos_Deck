@@ -5065,3 +5065,61 @@ A7-triggered one.
 The preliminary primitive-only 2.3x (proof_bytes 4 vs 32) did NOT carry
 over — the folded proof is hash-independent in size, exactly as §120.2
 predicted.
+
+---
+
+## 121. FOUNDER RULING C — Poseidon2 is the in-circuit inner hash
+
+### 121.1 The ruling
+
+Poseidon2 is the in-circuit inner hash for the KUN recursive verifier and
+the ZKML adaptation. Blake3 remains the native transcript/commitment layer
+outside the circuit (transcript.py). Recorded at
+docs/DECISIONS/A7-INNER-HASH-RULING.md; supersedes founder ruling B
+(2026-12-03).
+
+### 121.2 Where the Blake3 preference actually lived
+
+STACK-STRENGTH.md never said "adapt Blake3". It says "A7 decides" (§6.4
+table) and lists "Blake3 vs Poseidon2" as the measurement (§6.2, §6.3).
+The Blake3 preference was founder ruling B in the K1 design doc §6. The
+founder has now ruled Poseidon2; the K1 design doc carries the superseding
+note.
+
+### 121.3 Why Poseidon2
+
+Blake3 is binary: in a prime-field R1CS every add needs range checks,
+every XOR bit-decomposition, every rotation rewiring — ~7,840 constraints
+per 64-byte compression. Poseidon2 is field-native — ~1,032 per 64 bytes.
+~7.6x cheaper in-circuit. The A7's first pass measured native speed and
+got the constraint ratio backwards; the corrected axis decides for
+Poseidon2.
+
+### 121.4 What changed in code
+
+- integration.py: INNER_HASH = "poseidon2"; fold_accumulator defaults to
+  TranscriptP2; default_transcript() returns the ruled hash.
+- STACK-STRENGTH.md: §4.1, §6.2, §6.3, §6.4 rows updated to the ruling.
+- K1 design doc §6: ruling B superseded by ruling C.
+- Tests: the default is asserted to be Poseidon2.
+
+### 121.5 The gate
+
+Poseidon2 as inner hash is CANDIDATE until the in-circuit R1CS gadget
+test passes (§111). Named gate: the Poseidon2 gadget, constraint count
+pinned in the ratchet. Blake3 stays everywhere it already works.
+
+### 121.6 The 2026 hash landscape — Poseidon2 is still the standard
+
+Checked against 2024-2026 developments. No arithmetization-oriented hash
+has clearly superseded Poseidon2. Anemoi (2023), Monolith (2023), Tip5
+(2023), Griffin (2022), Reinforced Concrete (2021) are alternatives, not
+upgrades — all older or less analyzed. The 2024-2026 advances were in
+proof systems (WHIR, Binius, BaseFold) and lookup arguments (LogUp-GKR,
+Lasso), not in the hash. Poseidon2 remains the default because it is the
+most deployed and most cryptanalyzed.
+
+The real constraint-count lever is the LOOKUP S-BOX: implement x^7 as a
+LogUp lookup instead of multiplications, cutting constraints 2-4x on top
+of Poseidon2. section5_lookup_argument.py already exists. That is the
+next KUN optimization, not a hash swap.

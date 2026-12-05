@@ -55,6 +55,8 @@ Before any code: state the floor. The folded proof must preserve **124.83 bits**
 
 Founder ruling B (2026-12-03): Blake3 for the inner circuit, work deferred to K1's design phase; Poseidon2 to be measured against Blake3.
 
+**Superseded 2026-12-05 (founder ruling C):** Poseidon2 is the in-circuit inner hash; Blake3 remains the native transcript/commitment layer. See docs/DECISIONS/A7-INNER-HASH-RULING.md.
+
 **What gets measured:**
 
 | Axis | Unit | Corpus |

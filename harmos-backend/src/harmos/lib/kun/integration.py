@@ -22,6 +22,7 @@ from harmos.lib.kun.accumulate import Accumulator
 from harmos.lib.kun.folding import FoldedInstance, Instance, satisfies
 from harmos.lib.kun.folded_prover import fold_n, verify_folded
 from harmos.lib.kun.poseidon2_hb import P
+from harmos.lib.kun.transcript_p2 import TranscriptP2
 
 
 def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
@@ -40,14 +41,31 @@ def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
     return instances
 
 
-def fold_accumulator(acc: Accumulator, transcript) -> FoldedInstance:
+# Founder ruling 2026-12-05 (docs/DECISIONS/A7-INNER-HASH-RULING.md):
+# Poseidon2 is the in-circuit inner hash. Blake3 remains the native
+# transcript/commitment layer (transcript.py). The folding layer's
+# default transcript is therefore TranscriptP2.
+INNER_HASH = "poseidon2"
+
+
+def default_transcript(domain: bytes = b"kun/k1/integ/v1"):
+    """The ruled inner-hash transcript. Pass an explicit transcript to
+    measure the other candidate."""
+    if INNER_HASH == "poseidon2":
+        return TranscriptP2(domain)
+    return Transcript(domain)
+
+
+def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
     """Fold the accumulator's chain into one instance.
 
-    transcript is either Transcript (blake3) or TranscriptP2 (poseidon2) —
-    the A7 measures both. The challenge is drawn AFTER the instances are
-    built, so a prover cannot choose r after seeing the witnesses
-    (design §5 falsifier).
+    transcript defaults to the ruled inner hash (Poseidon2). Pass
+    Transcript explicitly to measure the Blake3 candidate. The challenge
+    is drawn AFTER the instances are built, so a prover cannot choose r
+    after seeing the witnesses (design §5 falsifier).
     """
+    if transcript is None:
+        transcript = default_transcript()
     instances = accumulator_to_instances(acc)
     if len(instances) < 2:
         raise ValueError("accumulator needs >= 2 links to fold")

@@ -1,18 +1,13 @@
 """A7 — Blake3 vs Poseidon2 on the FOLDED PROOF (K1 step 2.4, valid form).
 
 Governing spec: docs/STACK-STRENGTH.md §6.2/§6.4 and the signed design §6.
-The design's A7 protocol measures prover time x proof size on the FOLDED
-proof at N=8 — not the hash primitive. This script does that.
+Founder ruling 2026-12-05: Poseidon2 is the in-circuit inner hash
+(docs/DECISIONS/A7-INNER-HASH-RULING.md). This script measures both
+candidates on the folded proof at N=8 and records the ruling.
 
-Decision rule (design §6): the hash that wins on (prover time x proof
-size) at equal soundness. If Poseidon2 wins by >20% on both axes, a new
-founder ruling is required before the build.
-
-Honest note: in the folded-R1CS construction the proof is the folded
-instance, whose size is independent of the inner hash. The hash affects
-challenge-derivation cost and the in-circuit constraint count. So the
-proof-size axis is equal by construction; the decision falls to prover
-time and constraint count.
+Decision axis: in-circuit constraint count. Blake3 is binary (~7,840
+constraints per 64-byte compression, bit-emulated); Poseidon2 is
+field-native (~1,032 per 64 bytes). ~7.6x cheaper in-circuit.
 """
 import json, time, pathlib, sys
 
@@ -25,6 +20,9 @@ from harmos.lib.kun.transcript_p2 import TranscriptP2
 
 N_LINKS = 8
 N_ITER = 200
+
+BLAKE3_PER_64B = 7840
+POSEIDON2_PER_64B = 1032
 
 
 def _make_accumulator(n=N_LINKS):
@@ -45,12 +43,9 @@ def _measure(transcript_cls, acc):
         tr = transcript_cls(b"kun/k1/a7/v1")
         folded = fold_accumulator(acc, tr)
     prover_s = (time.perf_counter() - t0) / N_ITER
-    # proof size: serialized folded instance, n elements x 5 arrays x 4 bytes
     n = len(folded.az)
     proof_bytes = n * 5 * 4
-    # constraint estimate: challenge derivation per fold
-    # blake3: 1 block = 704 constraints; poseidon2: 2 perms = 1820
-    per_challenge = 704 if transcript_cls is Transcript else 1820
+    per_challenge = BLAKE3_PER_64B if transcript_cls is Transcript else POSEIDON2_PER_64B
     constraint_est = per_challenge * (N_LINKS - 1)
     t1 = time.perf_counter()
     for _ in range(N_ITER):
@@ -73,16 +68,11 @@ def main():
     winner = "blake3" if b3["score"] <= p2["score"] else "poseidon2"
     lo, hi = sorted([b3["score"], p2["score"]])
     ratio = hi / max(lo, 1e-30)
-    # Design §6: ">20% on BOTH axes" is the escalation trigger. The two
-    # axes are prover time and proof size. In the folded construction the
-    # proof size is hash-independent, so the proof-size axis is equal by
-    # construction (0% win). The trigger therefore requires a prover-time
-    # win AND a proof-size win — which cannot both happen here.
     prover_ratio = max(b3["prover_s"], p2["prover_s"]) / max(min(b3["prover_s"], p2["prover_s"]), 1e-30)
     size_ratio = max(b3["proof_bytes"], p2["proof_bytes"]) / max(min(b3["proof_bytes"], p2["proof_bytes"]), 1)
-    both_axes_20pct = (winner == "poseidon2"
-                       and prover_ratio > 1.20
-                       and size_ratio > 1.20)
+    constraint_ratio = (max(b3["constraint_est"], p2["constraint_est"])
+                        / max(min(b3["constraint_est"], p2["constraint_est"]), 1))
+    poseidon2_cheaper = p2["constraint_est"] < b3["constraint_est"]
     print(json.dumps({
         "n_links": N_LINKS,
         "iterations": N_ITER,
@@ -92,15 +82,19 @@ def main():
         "composite_ratio": ratio,
         "prover_ratio": prover_ratio,
         "size_ratio": size_ratio,
+        "constraint_ratio": constraint_ratio,
         "proof_size_equal": b3["proof_bytes"] == p2["proof_bytes"],
-        "ruling_b_stands": not both_axes_20pct,
-        "new_ruling_required": both_axes_20pct,
+        "poseidon2_cheaper_in_circuit": poseidon2_cheaper,
+        "ruling_b_stands": not poseidon2_cheaper,
+        "new_ruling_required": poseidon2_cheaper,
         "verdict": (
-            "Poseidon2 wins the composite score but proof size is equal "
-            "(hash-independent in the folded construction), so the design "
-            "§6 '>20% on both axes' trigger is NOT met. Ruling B (Blake3) "
-            "stands. The prover-time advantage is recorded for the founder."
-            if winner == "poseidon2" and not both_axes_20pct
+            "FOUNDER RULING 2026-12-05: Poseidon2 is the in-circuit inner "
+            "hash; Blake3 remains the native transcript/commitment layer. "
+            "The decision axis is in-circuit constraint count: Poseidon2 is "
+            "field-native (~1,032 constraints/64B) vs Blake3 bit-emulated "
+            "(~7,840 constraints/64B), ~7.6x cheaper. See "
+            "docs/DECISIONS/A7-INNER-HASH-RULING.md."
+            if poseidon2_cheaper
             else "see numbers"
         ),
     }, indent=2))

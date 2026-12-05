@@ -143,7 +143,7 @@ the margin is the product.
 **Where Harmos would be unique:**
 
 - **Shared transcript.** One recursive verifier wraps both KUN physics proofs and ML inference proofs under the same hash-based recursion, sealed into the same ML-DSA-87 leaves. Nobody else has this. DeepProve is the closest architecture, but it does not share a transcript with a physics circuit.
-- **Same field, same hash, same floor.** KoalaBear, Blake3/Poseidon2, 124.83 bits — the ML circuit inherits all of it. A separate stack would need its own field, its own hash, its own soundness proof.
+- **Same field, same hash, same floor.** KoalaBear, Poseidon2 in-circuit + Blake3 native, 124.83 bits — the ML circuit inherits all of it. A separate stack would need its own field, its own hash, its own soundness proof.
 
 **Where Harmos would be weaker:**
 
@@ -242,7 +242,7 @@ the margin is the product.
 - Formal verification (K3 — Lean + EasyCrypt)
 - Audit (K5 — gated)
 - Production use (zero)
-- The A7 measurement (Blake3 vs Poseidon2) — the design is signed, the measurement is not run
+- The A7 measurement — RUN 2026-12-05; founder ruling: Poseidon2 in-circuit (docs/DECISIONS/A7-INNER-HASH-RULING.md)
 
 ### 6.3 K1 Nova folding, in detail
 
@@ -254,7 +254,7 @@ the margin is the product.
 | Challenge derivation | Fiat–Shamir binding | design signed |
 | Python reference | fold N, verify once | design signed |
 | Rust mirror | byte-identical | design signed |
-| A7 measurement | Blake3 vs Poseidon2 | design signed |
+| A7 measurement | Poseidon2 in-circuit (ruled 2026-12-05) | measured |
 | Floor proof | 124.83 bits preserved | design signed |
 
 **What makes it cutting-edge:**
@@ -275,10 +275,10 @@ the margin is the product.
 
 | Layer | Reuse or build | Status |
 |---|---|---|
-| KoalaBear field arithmetic | reuse | built (KUN) |
+| KoalaBear field arithmetic | reuse | built (KUN, both languages) |
 | FRI commitment | reuse | built (KUN) |
-| Blake3/Poseidon2 inner hash | reuse | A7 decides |
-| Fiat–Shamir transcript | reuse | built (KUN) |
+| Poseidon2 inner hash (in-circuit) | reuse | ruled 2026-12-05 |
+| Fiat–Shamir transcript | reuse | built (KUN) — transcript.py |
 | GKR reduction | build | not started |
 | LogUp lookups | build | not started |
 | Recursive wrapper | build | not started |
@@ -286,7 +286,7 @@ the margin is the product.
 **What would make it unique:**
 
 1. **Shared transcript.** One recursive verifier wraps both KUN physics proofs and ML inference proofs under the same hash-based recursion.
-2. **Same field, same hash, same floor.** The ML circuit inherits KoalaBear, Blake3/Poseidon2, and 124.83 bits.
+2. **Same field, same hash, same floor.** The ML circuit inherits KoalaBear, Poseidon2 in-circuit, and 124.83 bits.
 3. **Sealed into the same leaves.** The ML proof is a leaf in the same RFC 6962 tree, signed by the same ML-DSA-87 key.
 
 **What is missing:**

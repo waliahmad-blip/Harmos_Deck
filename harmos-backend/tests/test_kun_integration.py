@@ -76,3 +76,17 @@ def test_transcript_p2_interface_parity():
     assert a.challenge_field() != b.challenge_field()
     f1, f2 = a.fork(b"L"), a.fork(b"R")
     assert f1.challenge_field() != f2.challenge_field()
+
+
+def test_default_inner_hash_is_poseidon2():
+    """Founder ruling 2026-12-05: Poseidon2 in-circuit."""
+    from harmos.lib.kun.integration import INNER_HASH, default_transcript
+    from harmos.lib.kun.transcript_p2 import TranscriptP2
+    assert INNER_HASH == "poseidon2"
+    assert isinstance(default_transcript(), TranscriptP2)
+
+
+def test_fold_accumulator_default_uses_poseidon2():
+    acc = _acc(8)
+    folded = fold_accumulator(acc)          # no transcript -> ruled default
+    assert verify_folded_accumulator(folded, acc)
