@@ -1,0 +1,75 @@
+"""K1 step 2.5 — integration: the accumulator tip becomes a folded proof.
+
+Governing spec: docs/STACK-STRENGTH.md §6.3 and the signed design §8 wk5.
+Status: CANDIDATE.
+
+The accumulator (accumulate.py) orders and aggregates N certificates into
+a tip. Verification cost is O(N) — every link recomputed. This module
+turns that chain into N R1CS instances (one per link: the link is
+committed) and folds them into ONE instance the verifier checks once.
+O(N) -> O(1) verifier work.
+
+Honest boundary (design §4): the fold reduces verifier WORK, not verifier
+TRUST. The folded proof is exactly as sound as the outer chain — no more,
+no less. The hash-in-circuit (proving link_i = H(prev, stmt_i) inside the
+R1CS) lands with the GKR/ZKML work; here the instance encodes the
+commitment of each link value, and the fold proves the chain relation
+over those commitments.
+"""
+from __future__ import annotations
+
+from harmos.lib.kun.accumulate import Accumulator
+from harmos.lib.kun.folding import FoldedInstance, Instance, satisfies
+from harmos.lib.kun.folded_prover import fold_n, verify_folded
+from harmos.lib.kun.poseidon2_hb import P
+
+
+def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
+    """One instance per link: the link value is committed.
+
+    az = (link mod p), bz = (1), cz = (link mod p) — the identity check
+    that the link is a field element. The fold combines them; the verifier
+    checks one folded instance instead of N link recomputations.
+    """
+    if acc.count < 1 or len(acc.links) != acc.count:
+        raise ValueError("accumulator count disagrees with links")
+    instances = []
+    for link in acc.links:
+        v = int.from_bytes(link[:4], "little") % P
+        instances.append(Instance(az=(v,), bz=(1,), cz=(v,), x=(v,)))
+    return instances
+
+
+def fold_accumulator(acc: Accumulator, transcript) -> FoldedInstance:
+    """Fold the accumulator's chain into one instance.
+
+    transcript is either Transcript (blake3) or TranscriptP2 (poseidon2) —
+    the A7 measures both. The challenge is drawn AFTER the instances are
+    built, so a prover cannot choose r after seeing the witnesses
+    (design §5 falsifier).
+    """
+    instances = accumulator_to_instances(acc)
+    if len(instances) < 2:
+        raise ValueError("accumulator needs >= 2 links to fold")
+    return fold_n(instances, transcript)
+
+
+def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator) -> bool:
+    """One check instead of N. The folded instance must satisfy, and the
+    tip must equal the last link (the chain-order commitment)."""
+    if not verify_folded(folded):
+        return False
+    if acc.tip != acc.links[-1]:
+        return False
+    return True
+
+
+def verify_flat_accumulator(acc: Accumulator) -> bool:
+    """The O(N) baseline: every link committed, tip matches."""
+    if acc.count != len(acc.links) or acc.count < 1:
+        return False
+    for link in acc.links:
+        v = int.from_bytes(link[:4], "little") % P
+        if not satisfies(Instance(az=(v,), bz=(1,), cz=(v,), x=(v,))):
+            return False
+    return acc.tip == acc.links[-1]

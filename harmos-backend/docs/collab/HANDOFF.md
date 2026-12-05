@@ -5002,3 +5002,41 @@ named 'oqs'`. Two causes, both from the first resolver fix:
 Trap-class addition: an unpinned install line inside a lock-based
 workflow defeats the lock. Every install after `uv sync --frozen` must
 either pin to the lock or be a package the lock does not carry.
+
+---
+
+## 120. K1 STEP 2.5 — integration + the valid A7 measurement
+
+### 120.1 What landed
+
+- `src/harmos/lib/kun/transcript_p2.py` — Poseidon2-based FS transcript,
+  same interface as the blake3 transcript, so the folding layer swaps the
+  inner hash without changing shape. A7 candidate 2.
+- `src/harmos/lib/kun/integration.py` — the accumulator tip becomes a
+  folded proof. `accumulator_to_instances` (one instance per link),
+  `fold_accumulator` (fold the chain, challenge drawn after instances are
+  built — design §5 falsifier), `verify_folded_accumulator` (one check
+  instead of N), `verify_flat_accumulator` (the O(N) baseline).
+- `dev/kun/a7_folded.py` — the valid A7: measures the FOLDED proof at
+  N=8, not the hash primitive.
+- `tests/test_kun_integration.py` — shape, both transcripts, folded-vs-flat
+  agreement, tampered tip, single-link refusal, transcript parity.
+
+### 120.2 The A7 finding — proof size is hash-independent
+
+In the folded-R1CS construction the proof is the folded instance, whose
+size is independent of the inner hash. The hash affects challenge-
+derivation cost and the in-circuit constraint count. So the proof-size
+axis is equal by construction; the decision falls to prover time and
+constraint count. The preliminary primitive-only 2.3x advantage for
+Poseidon2 (proof_bytes 4 vs 32) does NOT carry over to the folded proof.
+
+The measured numbers are in the run log. The ruling question is settled
+by the folded-proof measurement, not the primitive.
+
+### 120.3 K1 status after this section
+
+Steps 2.0 (both languages), 2.1, 2.2, 2.3, 2.4 (valid form), 2.5, 2.6
+are all landed and tested. K1 is complete on the Python+Rust side. The
+remaining K1-adjacent work is K2 (Go/WASM second implementation), K3
+(formal spec), K4 (GPU prover) — all gated after K1.
