@@ -4883,3 +4883,18 @@ importorskip-gated for environments without the blake3 package.
   log; fix lands after the definition and callers are read (§44). The
   local suite is green (5598, §117); the CI-side failure analysis is
   its own entry.
+
+### 118.4 The seal-gate 138-failure root cause — resolver drift, pinned shut
+
+The failed run (47407887954) failed 138 tests with one identical TypeError
+from FastAPI's own native telemetry (`_asgi.py:332` in fastapi 0.165.1).
+Chain: seal-gate installed with `pip install -e .` (fresh resolution);
+pyproject allows `fastapi>=0.115,<1`; CI drew 0.165.1 + otel 1.45.3. The
+lock, ci.yml, and the local venv all sit at 0.162.0 + otel 1.45.2, where
+the passing `_asgi.py:151` path lives.
+
+Fix: the gate now installs via `uv sync --frozen` — the lock is the tested
+set; upgrades are deliberate, not ambient. The package itself is installed
+with `--no-deps` so the editable install cannot re-resolve and drag
+fastapi back to 0.165.1. `hypothesis` is not in the lock; the explicit
+`uv pip install` line supplies it.

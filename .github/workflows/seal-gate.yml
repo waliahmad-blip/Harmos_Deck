@@ -92,11 +92,21 @@ jobs:
           sudo rm -f /usr/local/lib/liboqs.so
           sudo ldconfig
           ldconfig -p | grep liboqs
-      - name: Python dependencies
+      # Install from the frozen lock — parity with ci.yml and the local
+      # venv. Fresh `pip install -e .` resolution drifted fastapi
+      # 0.162.0 -> 0.165.1 (otel pairing broke in _asgi.py) and burned a
+      # gate with 138 identical TypeErrors. The lock is the tested set;
+      # upgrades happen deliberately, not ambiently.
+      - name: Python dependencies (uv sync --frozen)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]" || pip install -e .
-          pip install pytest pytest-asyncio hypothesis
+          python -m pip install uv==0.12.23
+          uv sync --frozen --no-dev
+          uv pip install --python .venv/bin/python pytest pytest-asyncio hypothesis
+          # --no-deps: the package itself only. A bare `-e .` re-resolves
+          # dependencies and can drag fastapi back to 0.165.1 — the exact
+          # drift this step exists to prevent.
+          uv pip install --python .venv/bin/python --no-deps -e .
 
       - name: Verify liboqs versions
         run: |
