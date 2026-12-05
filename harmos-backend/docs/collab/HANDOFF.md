@@ -4833,3 +4833,53 @@ circuit-side Blake3, GKR/ZKML. The doc is honest; no inflation found.
   build order; the FRI field question is settled at integration review.
 - No transcript module exists; Fiat–Shamir is per-module SHA-512. The
   prereq adds `transcript.py` as the single transcript owner.
+
+---
+
+## 118. K1-PREREQ LANDED — the cipher layer (step 2.0 complete, Python side)
+
+### 118.1 What landed
+
+Three modules in `src/harmos/lib/kun/`, all CANDIDATE per STACK-STRENGTH
+§6.2/§6.4 (ADOPTED requires the Rust differential + A7):
+
+- `blake3_reference.py` — pure-Python BLAKE3. Compress state is 16 words
+  (cv + IV[0:4] + counter_lo/hi + block_len + flags); IV[4:8] is not in
+  the state. Chunk index — not byte offset — feeds the counter. KEYED
+  rides every compression's flags word. Certified against the installed
+  blake3 binding: exhaustive 0..4352 boundary sweep, 300-random soak,
+  60 keyed cases, all exact.
+- `poseidon2_hb.py` — Poseidon2 structure over KoalaBear (p = 2^31 -
+  2^24 + 1), width 8, 4+4 external + 22 partial rounds, s-box x^7
+  (gcd(7, p-1) = 1 verified), external circulant [2,1..], internal
+  diagonal-plus-total. Round constants derived deterministically from the
+  certified Blake3 per (variant, round, lane) — provenance in the
+  docstring, no borrowed paper constants. hash_elems is a duplex sponge:
+  2 domain capacity lanes + 6 rate lanes = 8, 0x1 end-pad.
+- `transcript.py` — the Fiat-Shamir owner the record lacked. absorb/
+  challenge/fork/field-challenge; byte-exact wire spec written for the
+  Rust mirror; statement-bound-before-challenge by construction.
+
+`tests/test_kun_k1prereq.py` pins the session KATs: blake3 empty + tag
+anchors, hash_pair 0x6966937a, hash_elems 0x76fc8bae, the transcript
+integration sample 590134861, plus property tests (padding, spread,
+statelessness, binding, forks). The binding differential is
+importorskip-gated for environments without the blake3 package.
+
+### 118.2 Staging bugs the battery caught (trap-class additions)
+
+- list slice-assignment extends: `state[RATE:] = block` grew a width-8
+  state to 10 lanes. Permutation state is rebuilt, never slice-assigned.
+- sponge width arithmetic: capacity(2) + rate(6) must equal T(8); the
+  final module asserts it in three places.
+- module constants must precede their first consumer at import time.
+
+### 118.3 Pending from step 2.0
+
+- Rust twins: blake3.rs + poseidon2_hb.rs + transcript.rs in
+  harmos-kun-rs (house style: sha512.rs precedent — hand-rolled, no
+  crates), kun_hash_diff.rs CLI, differential test.
+- The get_logger CI failure: forensics run recorded in this session's
+  log; fix lands after the definition and callers are read (§44). The
+  local suite is green (5598, §117); the CI-side failure analysis is
+  its own entry.
