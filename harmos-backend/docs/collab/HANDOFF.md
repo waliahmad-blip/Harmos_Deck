@@ -5123,3 +5123,40 @@ The real constraint-count lever is the LOOKUP S-BOX: implement x^7 as a
 LogUp lookup instead of multiplications, cutting constraints 2-4x on top
 of Poseidon2. section5_lookup_argument.py already exists. That is the
 next KUN optimization, not a hash swap.
+
+---
+
+## 122. THE LOOKUP S-BOX — measured, and it does not win for KoalaBear
+
+### 122.1 What was built
+
+`src/harmos/lib/kun/lookup_sbox.py` — a lookup-based x^7 S-box over
+KoalaBear, with a 16-bit limb decomposition and the binomial expansion.
+`tests/test_kun_lookup_sbox.py` — differential against pow(x,7,P) and
+the constraint-count pins.
+
+### 122.2 The honest finding
+
+The lookup S-box is NOT cheaper for Poseidon2 over KoalaBear:
+
+    mult baseline (x^2, x^4, x^7):  12 constraints
+    lookup (16 lookups + 8 mults):  64 constraints
+    ratio: 5.3x WORSE
+
+The 31-bit field forces a 16-bit limb decomposition whose binomial
+expansion costs 16 lookups + 8 mults. The lookup win in the literature
+requires a lookup-friendly S-box (Anemoi's Flystel) or a smaller field
+(BabyBear with 8-bit chunks). For Poseidon2 over KoalaBear, the 3-mult
+baseline stands.
+
+### 122.3 What this means
+
+§121.6's "2-4x on top of Poseidon2" was optimistic. The real number is
+5.3x worse. The lookup S-box is recorded as measured-and-rejected for
+this field. The next lever is GKR for the permutation (the ZKML plan's
+own architecture), not a lookup S-box.
+
+### 122.4 The differential
+
+lookup_sbox_full(x) == pow(x, 7, P) for every sampled x (200 random +
+boundary cases). The lookup S-box is CORRECT; it is simply not cheaper.
