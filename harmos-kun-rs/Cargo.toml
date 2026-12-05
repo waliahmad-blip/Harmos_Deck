@@ -30,3 +30,11 @@ test-harness = ["pyo3/auto-initialize"]
 [profile.release]
 lto = true
 codegen-units = 1
+
+[[bin]]
+name = "kun_hash_diff"
+path = "src/bin/kun_hash_diff.rs"
+
+[[bin]]
+name = "kun_fold_diff"
+path = "src/bin/kun_fold_diff.rs"

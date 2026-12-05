@@ -17,6 +17,11 @@
 use pyo3::prelude::*;
 
 pub mod field;
+pub mod folded_prover;
+pub mod folding;
+pub mod transcript;
+pub mod poseidon2_hb;
+pub mod blake3;
 pub mod operator;
 pub mod scaling;
 pub mod threshold;

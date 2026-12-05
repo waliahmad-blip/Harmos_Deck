@@ -126,3 +126,20 @@ def test_ratchet_total_linear_at_d7():
     )
     assert total == 100 + 197 + 7 + 154
     assert total == 458
+
+
+# ---------- K1 step 2.0: cipher-layer structural invariants ----------
+def test_ratchet_blake3_structure():
+    from harmos.lib.kun.blake3_reference import IV, MSG_PERM, CHUNK
+    assert len(IV) == 8
+    assert len(MSG_PERM) == 16
+    assert CHUNK == 1024
+
+
+def test_ratchet_poseidon2_structure():
+    from harmos.lib.kun.poseidon2_hb import T, RF_EXT, RP_INT, SBOX_EXP, P
+    assert T == 8
+    assert RF_EXT == 8
+    assert RP_INT == 22
+    assert SBOX_EXP == 7
+    assert P == 2130706433

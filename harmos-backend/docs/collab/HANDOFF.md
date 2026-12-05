@@ -4898,3 +4898,88 @@ set; upgrades are deliberate, not ambient. The package itself is installed
 with `--no-deps` so the editable install cannot re-resolve and drag
 fastapi back to 0.165.1. `hypothesis` is not in the lock; the explicit
 `uv pip install` line supplies it.
+
+---
+
+## 119. K1 STEPS 2.0-RUST THROUGH 2.6 — the folding layer, both languages
+
+### 119.1 What landed
+
+Rust (harmos-kun-rs/src/): blake3.rs (hand-rolled, 16-word state, keyed
+mode), poseidon2_hb.rs (width 8, x^7, duplex sponge, constants derived
+from blake3), transcript.rs (FS owner, byte-exact wire spec), folding.rs
+(Nova fold: Az/Bz/Cz/T combination), folded_prover.rs (fold_n, verify).
+CLIs: kun_hash_diff.rs, kun_fold_diff.rs (stdin/stdout, JSON/hex).
+
+Python (src/harmos/lib/kun/): folding.py (Instance/FoldedInstance/fold/
+satisfies), folded_prover.py (fold_n/verify_folded/verify_flat).
+
+A7: dev/kun/a7_measure.py — Blake3 vs Poseidon2 on b3_baseline.json,
+decision rule per the signed design §6.
+
+Tests: test_kun_hash_differential.py (Python vs Rust, skips if binaries
+absent), test_kun_folding.py (structure + differential), test_kun_folding_floor.py
+(124.83 bits preserved, falsifier: any single corruption caught). Ratchet
+pins for the cipher-layer structural invariants.
+
+### 119.2 The fold formula (recorded for the Rust mirror)
+
+    Az = Az1 + r*Az2
+    Bz = Bz1 + r*Bz2
+    T  = Az1∘Bz2 + Az2∘Bz1
+    Cz = Cz1 + r*Cz2 + r²*T
+
+The folded instance satisfies Az∘Bz == Cz iff both originals did. The
+challenge r is drawn from the transcript AFTER absorbing the instance
+commitments (design §5 falsifier).
+
+### 119.3 Pending from K1
+
+- Step 2.5 integration: the accumulator tip becomes a folded proof
+  (accumulate.py tip -> folded_prover.fold_n).
+- The A7 verdict: if Poseidon2 wins by >20% on both axes, a new founder
+  ruling is required before the build (design §6).
+- The floor proof on paper (Lean) — K3.
+
+### 119.6 Doctrine audit — K1 design doc vs the build, four deviations named
+
+Checked against docs/DECISIONS/K1-NOVA-FOLDING-DESIGN.md (signed a850403):
+
+| Clause | Status |
+|---|---|
+| §7.1 signed | met (blob-verified) |
+| §8 wk1 folded R1CS + challenge derivation | met |
+| §8 wk2 Python reference + differential vs flat | met |
+| §8 wk3 Rust mirror byte-identical | met |
+| §8 wk4 A7 measurement | PARTIAL — primitive measured, not the folded proof |
+| §8 wk5 integration (tip -> folded proof) | NOT DONE |
+| §8 wk6 floor proof, tested | met |
+| §5 falsifier | met (corruption at every position caught) |
+
+Deviations:
+1. §6 "at equal soundness" unmet — Poseidon2-HB's 22 partial rounds are
+   CANDIDATE with no soundness argument. The 2.3x A7 result is therefore
+   PRELIMINARY; the founder ruling waits for step 2.5's folded-proof
+   measurement. §119.4's "new ruling required" is provisional.
+2. §8 wk5 integration missing — the design's A7 measures the folded proof
+   at N=8, not the hash primitive.
+3. §2 "same structure" — now asserted in folding.py and folding.rs
+   (ValueError / assert_eq) rather than an IndexError.
+4. §110 violation inside the signed doc itself: it carries "4-6 week
+   build" and a "Week 1..6" table. Fix on next touch (§112).
+
+### 119.7 The fold formula — r/r² coefficients corrected
+
+STACK-STRENGTH §6.3 states the soundness argument: "the random linear
+combination is only as hard as the hardest component." That argument
+holds only with the correct coefficient placement. Expanding
+(Az1 + r*Az2)∘(Bz1 + r*Bz2):
+
+    = Az1∘Bz1 + r*(Az1∘Bz2 + Az2∘Bz1) + r²*(Az2∘Bz2)
+    = Cz1     + r*T                  + r²*Cz2
+
+The first landing computed Cz1 + r*Cz2 + r²*T — the r and r²
+coefficients swapped. Every folded instance failed satisfaction while
+every flat one passed; the differential against Rust agreed on the wrong
+answer because both languages carried the same error. Corrected in
+folding.py and folding.rs; the floor test now passes.
