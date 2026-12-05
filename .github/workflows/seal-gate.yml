@@ -138,13 +138,20 @@ jobs:
       - name: Build Rust differential CLIs
         run: |
           cd ../harmos-kun-rs
-          cargo build --release
+          # DEBUG profile: the b3 differential tests assert
+          # target/debug/<cli> specifically (test_kun_b3_*.py), and the
+          # composition tests check debug before release. Release built
+          # in run 47522027671 left the debug paths empty — 5 failures.
+          cargo build
           cd ../harmos-backend
 
       # Generate a signed revocation bundle — the gateway refuses to start
       # without one, and CI has no rotation timer.
       - name: Generate revocation bundle
-        run: .venv/bin/python dev/ci/gen_revocation_bundle.py
+        run: |
+          .venv/bin/python dev/ci/gen_revocation_bundle.py
+          echo "HARMOS_REVOCATION_LIST_PATH=/tmp/harmos-ci-bundle/revocation_bundle.json" >> $GITHUB_ENV
+          echo "HARMOS_REVOCATION_GENESIS_PUBKEY=$(grep -oP '(?<==).*' /tmp/harmos-ci-bundle/pqc.env)" >> $GITHUB_ENV
 
       - name: ACVP gate
         run: .venv/bin/python -m pytest tests/test_acvp_nist.py -q -p no:warnings

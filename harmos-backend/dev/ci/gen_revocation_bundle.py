@@ -1,12 +1,21 @@
-"""Generate a signed revocation bundle for CI.
+"""Generate a signed revocation bundle for CI — the exact wire format.
 
-The gateway refuses to start without a verified, fresh, signed bundle.
-Locally the rotation timer produces one; CI has no timer, so this script
-synthesizes one using the same code path as the conftest's g3_bundle
-fixture. Writes to ~/.config/harmos/revocation_bundle.json and pqc.env.
+ROOT CAUSE (run 47522027671, census §3): the first landing wrote
+{genesis_public_key_hex, key_class, planes} — but the store's loader
+requires an object holding EXACTLY 'planes'
+(RevocationStoreError: bundle must be an object holding exactly 'planes').
+The genesis pubkey travels in pqc.env (HARMOS_REVOCATION_GENESIS_PUBKEY),
+NOT in the bundle file. Each plane is serialized with RevocationList's
+own serializer — the same code path the rotation timer uses — so the
+format cannot drift from production.
 """
 from __future__ import annotations
-import os, pathlib, secrets, sys, time
+
+import json
+import pathlib
+import secrets
+import sys
+import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 
@@ -16,9 +25,31 @@ from harmos.lib.revocation import RevocationList
 from harmos.lib.revocation_store import REQUIRED_PLANES
 
 
+def _serialize(lst: RevocationList) -> dict:
+    """Use the store's own serialization; refuse to guess."""
+    for name in ("to_dict", "serialize", "as_dict"):
+        fn = getattr(lst, name, None)
+        if callable(fn):
+            out = fn()
+            if isinstance(out, dict):
+                return out
+            if isinstance(out, str):
+                return json.loads(out)
+    raise RuntimeError(
+        "RevocationList has no known serializer — inspect the class and "
+        "extend this function; do NOT hand-roll the format")
+
+
 def main() -> int:
-    home = pathlib.Path.home()
-    cfg = home / ".config" / "harmos"
+    # Output dir parametrized. The first landing wrote straight into
+    # ~/.config/harmos/ and CLOBBERED the production bundle with a
+    # sequence-1 DEV list — the lifespan's supersede check then refused
+    # it (1 <= 1). CI passes the target explicitly; a dev box never
+    # runs this against production state.
+    import os
+    out_dir = pathlib.Path(
+        os.environ.get("HARMOS_CI_BUNDLE_DIR", "/tmp/harmos-ci-bundle"))
+    cfg = out_dir
     cfg.mkdir(parents=True, exist_ok=True)
 
     genesis = PQCSigner(secrets.token_hex(32))
@@ -26,36 +57,29 @@ def main() -> int:
     key_class = declared_key_class()
     bundle = {
         plane: RevocationList.issue(
-            genesis, key_class=key_class, plane=plane, sequence=1,
+            genesis, key_class=key_class, plane=plane, sequence=1_000_000,  # supersede anything the conftest installs
             issued_at=now, expires_at=now + 86400, entries=[])
         for plane in sorted(REQUIRED_PLANES)
     }
 
-    # The store's install() serializes the bundle; write it the same way
-    # the rotation timer does.
+    # Sanity: the store must accept what we are about to write.
     from harmos.lib.revocation_store import STORE
     STORE.reset_for_tests()
     STORE.install(bundle, genesis_public_key_hex=genesis.public_key_hex)
 
-    # Write the bundle file the conftest looks for
+    # EXACTLY 'planes' — nothing else at the top level.
+    payload = {"planes": {p: _serialize(lst) for p, lst in bundle.items()}}
     bundle_path = cfg / "revocation_bundle.json"
-    import json
-    payload = {
-        "genesis_public_key_hex": genesis.public_key_hex,
-        "key_class": key_class,
-        "planes": {p: lst.to_dict() for p, lst in bundle.items()},
-    }
     bundle_path.write_text(json.dumps(payload, indent=2))
     bundle_path.chmod(0o600)
 
-    # Write pqc.env with the genesis pubkey
     env_path = cfg / "pqc.env"
-    env_path.write_text(f"HARMOS_REVOCATION_GENESIS_PUBKEY={genesis.public_key_hex}\n")
+    env_path.write_text(
+        f"HARMOS_REVOCATION_GENESIS_PUBKEY={genesis.public_key_hex}\n")
     env_path.chmod(0o600)
 
-    print(f"wrote {bundle_path}")
+    print(f"wrote {bundle_path} (top-level keys: {list(payload)})")
     print(f"wrote {env_path}")
-    print(f"genesis pubkey: {genesis.public_key_hex[:32]}...")
     return 0
 
 

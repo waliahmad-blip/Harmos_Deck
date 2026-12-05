@@ -56,6 +56,11 @@ def test_rotation_preserves_every_required_plane(tmp_path, genesis, monkeypatch)
     bundle = _write_bundle(tmp_path / "bundle.json", genesis, ttl=3600)
     monkeypatch.setattr(rot, "BUNDLE_PATH", bundle)
     monkeypatch.setattr(rot, "PQCSigner", lambda seed=None: genesis)
+        # The script hard-requires the seed env before touching the
+    # The script hard-requires the seed env before touching the
+    # signer; without this main() returns 1 with
+    # "FATAL: HARMOS_GENESIS_SEED not set".
+    monkeypatch.setenv("HARMOS_GENESIS_SEED", "ab" * 32)
 
     assert rot.main() == 0
 
@@ -71,6 +76,11 @@ def test_rotated_bundle_loads(tmp_path, genesis, monkeypatch):
     bundle = _write_bundle(tmp_path / "bundle.json", genesis, ttl=3600)
     monkeypatch.setattr(rot, "BUNDLE_PATH", bundle)
     monkeypatch.setattr(rot, "PQCSigner", lambda seed=None: genesis)
+        # The script hard-requires the seed env before touching the
+    # The script hard-requires the seed env before touching the
+    # signer; without this main() returns 1 with
+    # "FATAL: HARMOS_GENESIS_SEED not set".
+    monkeypatch.setenv("HARMOS_GENESIS_SEED", "ab" * 32)
 
     assert rot.main() == 0
 
@@ -87,6 +97,11 @@ def test_rotation_bumps_sequence(tmp_path, genesis, monkeypatch):
     bundle = _write_bundle(tmp_path / "bundle.json", genesis, ttl=3600)
     monkeypatch.setattr(rot, "BUNDLE_PATH", bundle)
     monkeypatch.setattr(rot, "PQCSigner", lambda seed=None: genesis)
+        # The script hard-requires the seed env before touching the
+    # The script hard-requires the seed env before touching the
+    # signer; without this main() returns 1 with
+    # "FATAL: HARMOS_GENESIS_SEED not set".
+    monkeypatch.setenv("HARMOS_GENESIS_SEED", "ab" * 32)
 
     assert rot.main() == 0
 
@@ -103,6 +118,11 @@ def test_rotation_refuses_when_a_required_plane_is_missing(tmp_path, genesis, mo
     bundle = _write_bundle(tmp_path / "bundle.json", genesis, planes=partial, ttl=3600)
     monkeypatch.setattr(rot, "BUNDLE_PATH", bundle)
     monkeypatch.setattr(rot, "PQCSigner", lambda seed=None: genesis)
+        # The script hard-requires the seed env before touching the
+    # The script hard-requires the seed env before touching the
+    # signer; without this main() returns 1 with
+    # "FATAL: HARMOS_GENESIS_SEED not set".
+    monkeypatch.setenv("HARMOS_GENESIS_SEED", "ab" * 32)
 
     assert rot.main() == 1, "rotation must refuse a bundle missing a required plane"
 

@@ -5431,3 +5431,47 @@ Trap-class addition: in a product sumcheck, the round polynomial degree
 is the SUM of the factor degrees. Interpolating linearly silently drops
 every cross-term — and the bug hides because round 0's endpoint check
 still passes.
+
+---
+
+## 129. SEAL-GATE CENSUS — 19 to 8, one root cause left
+
+### 129.1 The trend
+
+Run 47522027671: 8 failed, 5587 passed, 85 skipped, 5 errors in 14:55.
+Down from 19 failed + 137 errors. Every environmental fix landed: lock
+install, venv interpreter, pinned pytest, 60-min timeout, ACVP green
+(12 passed in 4:17), lint-rawsql green.
+
+### 129.2 The one root cause
+
+The CI revocation bundle generator wrote the wrong shape:
+{genesis_public_key_hex, key_class, planes}. The loader requires an
+object holding EXACTLY 'planes' — the genesis pubkey travels in pqc.env.
+One malformed file produced all three failure groups:
+
+  - test_identity_funnel (5 errors): conftest points
+    HARMOS_REVOCATION_LIST_PATH at the malformed bundle; the gateway
+    refuses to start.
+  - test_revocation_rotation (3 failures): the rotation script loads the
+    malformed bundle and returns 1.
+  - Locally reproduced: rotation rc=1, identity rc=1 with the bad bundle;
+    both green after the rewrite.
+
+Fix: the generator now writes exactly {planes: ...}, serializes each
+plane with RevocationList's own serializer (no hand-rolled format), and
+sanity-checks via STORE.install before writing.
+
+### 129.3 The Rust profile
+
+The b3 differential tests assert target/debug/<cli>; step 10 built
+--release, leaving the debug paths empty (5 failures). CI now builds
+the debug profile, which the composition tests also prefer.
+
+### 129.4 Trap-class additions
+
+  - A generator must emit the CONSUMER's exact wire shape — validate by
+    round-tripping through the consumer's own loader before writing.
+  - A CI build step must match the profile the tests assert (debug vs
+    release); a _rust_bin helper that checks both does not help tests
+    that hardcode one.
