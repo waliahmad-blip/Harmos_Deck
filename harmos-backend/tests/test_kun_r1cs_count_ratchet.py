@@ -152,3 +152,13 @@ def test_ratchet_logup_structure():
     assert TABLE_SIZE == 10 * 4096 + 1
     assert FRAC_BITS == 12
     assert DEFAULT_ROUNDS == 2
+
+
+# ---------- P3 milestone 3: sumcheck engine structural invariants ----------
+def test_ratchet_sumcheck_engine():
+    from harmos.lib.kun.ml.sumcheck import DEGREE, EVALS_PER_ROUND
+    from harmos.lib.kun.blake3_reference import (
+        DERIVE_KEY_CONTEXT, DERIVE_KEY_MATERIAL, KEYED)
+    assert DEGREE == 3
+    assert EVALS_PER_ROUND == 4
+    assert KEYED == 16 and DERIVE_KEY_CONTEXT == 32 and DERIVE_KEY_MATERIAL == 64
