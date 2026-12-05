@@ -5253,3 +5253,97 @@ both Python and Go.
 The cipher layer (blake3, poseidon2, transcript) and the folding layer
 now have three implementations each: Python, Rust, Go. Byte-identical
 across all three. K2 is complete.
+
+---
+
+## 126. K3 — the formal spec (Lean 4 + EasyCrypt)
+
+### 126.1 What landed
+
+`formal/lean/` — a Lean 4 project proving the fold's completeness and
+soundness over the KoalaBear field. `formal/easycrypt/` — the folding
+soundness game and the Fiat-Shamir transcript. `formal/README.md` — the
+proof map. `formal/check.sh` — the check script. `.github/workflows/formal.yml`
+— CI. `tests/test_kun_formal_bridge.py` — the Python side of the bridge.
+
+### 126.2 What is proven (Lean)
+
+| Theorem | Statement |
+|---|---|
+| `P_prime` | 2130706433 is prime |
+| `F_card` | \|F\| = P |
+| `fold_completeness` | both originals satisfy => folded satisfies for every r |
+| `fold_soundness` | i1 satisfies + folded satisfies at r ≠ 0 => i2 satisfies |
+| `badChallenges_eq_singleton` | the only bad challenge is r = 0 |
+| `badChallenges_card_le_one` | at most 1 bad challenge |
+| `fold_chain_error` | over N-1 folds (N ≤ 8), error < 2^-28 |
+
+The soundness theorem is the key result: the fold's soundness error per
+step is exactly 1/|F| = 1/2130706433 ≈ 2^-31, not degree/|F|. The
+polynomial r²*(az2*bz2 - cz2) has a double root at 0, so the only bad
+challenge is r = 0. This is stronger than the generic Schwartz-Zippel
+bound and is what makes the 124.83-bit floor survive folding.
+
+### 126.3 What is assumed
+
+- BLAKE3 collision resistance — computational, not a theorem.
+- Fiat-Shamir in the random oracle model — standard.
+- FRI soundness (124.83 bits) — the outer proof's claim, not re-proven.
+
+### 126.4 The bridge
+
+`formal/lean/Harmos/Kun/Bridge.lean` asserts the same test vectors as
+`tests/test_kun_formal_bridge.py`. Both are checked independently.
+
+### 126.5 K3 status
+
+The core algebraic theorems are proven. The remaining K3 work is the
+FRI soundness formalization (the 124.83-bit derivation) and the
+transcript binding proof (currently an axiom). Both are gated on the
+audit (K5).
+
+---
+
+## 127. K4 — CUDA acceleration for the FRI hot paths
+
+### 127.1 The recon (measured, not assumed)
+
+Hardware: 2x RTX 3090 (24GB), Ryzen 9 9950X, nvcc present.
+
+| Component | Time | Share of FRI prove |
+|---|---|---|
+| FRI prove (1024 evals) | 22.26 ms | 100% |
+| FRI fold rounds | ~18 ms | ~80% |
+| Merkle tree (1024 leaves) | ~4 ms | ~18% |
+| fold_accumulator (N=8) | 0.43 ms | 2% |
+
+The fold is NOT the GPU target. The FRI fold rounds are — 80% of prove
+time, embarrassingly parallel (512 independent pairs per round). Merkle
+is the second target. The accumulator fold is 2% — irrelevant.
+
+### 127.2 What landed
+
+`harmos-kun-cuda/` — CUDA kernels for the FRI fold round (field
+arithmetic over FP = 3*2^30+1) and the Merkle tree (SHA-512 leaf
+hashing + parallel tree reduction). pybind11 bindings. Python wrapper
+`cuda_fri.py` with CPU fallback. Differential test proves GPU output ==
+CPU output byte-for-byte.
+
+### 127.3 The differential
+
+fold_round (sizes 16..1024), leaf_hash (256 values), merkle_root (sizes
+16..1024) — all byte-identical to the CPU implementation. The E13
+discipline applied to GPU: the kernel must produce the same bytes as
+the reference, not "close enough".
+
+### 127.4 The benchmark
+
+The speedup numbers are in the run log. The fold round and Merkle tree
+are the two accelerated surfaces; the full FRI prove integration lands
+with the next step.
+
+### 127.5 K4 status
+
+The hot-path kernels are built and proven correct. The remaining K4 work
+is the full FRI prove integration (query generation, proof serialization
+on GPU) and the Poseidon2 batch kernel for large circuits.
