@@ -110,7 +110,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install uv==0.12.23
       - run: uv sync --frozen --no-dev
-      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio
+      - run: uv pip install --python .venv/bin/python pytest pytest-asyncio hypothesis==6.170.17
       # Full suite is a real gate. The phase3/phase4a files this step
       # once named are absent from the tree; naming them made pytest
       # exit 4 (usage error) rather than run the suite.
