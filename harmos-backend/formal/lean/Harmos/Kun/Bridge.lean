@@ -29,10 +29,14 @@ example : (fold testI1 testI2 12345).az 1 = (2 + 12345 * 3 : F) := by rfl
 example : (fold testI1 testI2 12345).az 2 = (3 + 12345 * 4 : F) := by rfl
 example : (fold testI1 testI2 12345).az 3 = (4 + 12345 * 5 : F) := by rfl
 
-/-- The folded instance satisfies (completeness on the test vector). -/
-example : satisfiesF (fold testI1 testI2 12345) :=
-  fold_completeness testI1 testI2 12345
-    (by intro k; fin_cases k <;> simp [testI1])
-    (by intro k; fin_cases k <;> simp [testI2])
+/-- The folded instance satisfies (completeness on the test vector).
+
+    `native_decide` on the whole `∀ k : Fin 4` cannot synthesize
+    `Decidable (satisfiesF ...)` — the instance chain does not close over
+    the structure projection. `intro k; fin_cases k` reduces to four
+    concrete `ZMod P` equalities, each of which `native_decide` closes. -/
+example : satisfiesF (fold testI1 testI2 12345) := by
+  intro k
+  fin_cases k <;> native_decide
 
 end Harmos.Kun

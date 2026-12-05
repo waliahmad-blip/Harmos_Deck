@@ -2,12 +2,7 @@ import Harmos.Kun.R1CS
 
 namespace Harmos.Kun
 
-/-- The Nova fold (STACK-STRENGTH §6.3):
-    Az = Az1 + r*Az2
-    Bz = Bz1 + r*Bz2
-    T  = Az1∘Bz2 + Az2∘Bz1
-    Cz = Cz1 + r*T + r²*Cz2
-    x  = x1 + r*x2 -/
+/-- The Nova fold (STACK-STRENGTH §6.3). -/
 def fold {n m : ℕ} (i1 i2 : Instance n m) (r : F) : FoldedInstance n m :=
   { az := fun k => i1.az k + r * i2.az k
     bz := fun k => i1.bz k + r * i2.bz k
@@ -23,19 +18,30 @@ theorem fold_completeness {n m : ℕ} (i1 i2 : Instance n m) (r : F)
   intro k
   show (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k) =
        i1.cz k + r * (i1.az k * i2.bz k + i2.az k * i1.bz k) + r ^ 2 * i2.cz k
-  rw [h1 k, h2 k]
-  ring
+  calc (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k)
+      = i1.az k * i1.bz k
+        + r * (i1.az k * i2.bz k + i2.az k * i1.bz k)
+        + r ^ 2 * (i2.az k * i2.bz k) := by ring
+    _ = i1.cz k
+        + r * (i1.az k * i2.bz k + i2.az k * i1.bz k)
+        + r ^ 2 * i2.cz k := by rw [h1 k, h2 k]
 
 /-- Soundness: if the first original satisfies and the folded instance
-    satisfies at a nonzero challenge, the second original satisfies. -/
+    satisfies at a nonzero challenge, the second original satisfies.
+
+    `change ... at hk` forces the definitional unfolding of the structure
+    literal — `simp only [fold]` does not reduce projections of literals. -/
 theorem fold_soundness {n m : ℕ} (i1 i2 : Instance n m) (r : F)
     (h1 : satisfies i1) (hfold : satisfiesF (fold i1 i2 r)) (hr : r ≠ 0) :
     satisfies i2 := by
   intro k
-  have hk : (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k) =
-            i1.cz k + r * (i1.az k * i2.bz k + i2.az k * i1.bz k) + r ^ 2 * i2.cz k := hfold k
-  have expand : (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k) =
-                i1.az k * i1.bz k + r * (i1.az k * i2.bz k + i2.az k * i1.bz k) + r ^ 2 * (i2.az k * i2.bz k) := by ring
+  have hk := hfold k
+  change (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k) =
+         i1.cz k + r * (i1.az k * i2.bz k + i2.az k * i1.bz k) + r ^ 2 * i2.cz k at hk
+  have expand : (i1.az k + r * i2.az k) * (i1.bz k + r * i2.bz k)
+      = i1.az k * i1.bz k
+        + r * (i1.az k * i2.bz k + i2.az k * i1.bz k)
+        + r ^ 2 * (i2.az k * i2.bz k) := by ring
   rw [expand, h1 k] at hk
   have h : r ^ 2 * (i2.az k * i2.bz k) = r ^ 2 * i2.cz k := by
     linear_combination hk
