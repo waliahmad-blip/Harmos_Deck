@@ -75,8 +75,8 @@ Proprietary post-quantum proof architecture built to bind identity, authority, c
 
 01. KUN-PQ PROOF CONSTRUCTION
 * Architecture: Founder-invented 9-term KUN operator compiled via 6-section R1CS into algebraic constraints.
-* Transparent & Zero-Knowledge: FRI commitments (transparent setup, no SRS), SOS convergence certificate constraining iterative proofs, and zero-knowledge blinding for confidential values.
-* Performance & Soundness: 124.83-bit documented soundness; 7.74x measured recursive proof compression with soundness floor preserved, verified across two independent implementations.
+* Transparent & Zero-Knowledge: FRI commitments (transparent setup, no SRS), SOS certificate proving a verified finite trajectory; the convergence theorem (contraction + encoding) is stated separately, and zero-knowledge blinding for confidential values.
+* Performance & Soundness: 131-bit documented soundness (33 queries, 24-bit grinding; ledger at docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md); 7.74x measured recursive proof compression, floor now 131 bits, verified across three independent implementations (Python + Rust + Go).
 * Deterministic Dual-Core: Executable end-to-end (operator assembly → descent → convergence certificate → circuit verification) across Python + Rust, verified byte-identical by automated differential testing on every commit.
 
 02. CRYPTOGRAPHIC DIVERSITY & HARDENED CORE
@@ -95,7 +95,7 @@ Proprietary post-quantum proof architecture built to bind identity, authority, c
 04. OFFLINE, PUBLIC-FIELD VERIFICATION (LIVE TODAY)
 Anyone can verify today without server access or secrets: transaction signatures against registered public keys, receipts against Merkle inclusion proofs, and publicly queryable key revocation status + expiry horizons. Daily commitments are timestamped via Bitcoin/OpenTimestamps and additional chains (existence evidence, not proof of creation time).
 
-Footer: Engineering status is founder-reported. ACVP vector testing is not NIST certification; third-party cryptanalysis and external audit are funded milestones of this round. Parameter-set comparisons are against publicly documented deployments (Apple, Cloudflare, Signal) as of Dec 2026.
+Footer: Engineering status is founder-reported. ACVP vector testing is not NIST certification; third-party cryptanalysis and external audit are funded milestones of this round. Parameter-set comparisons are against publicly documented deployments (Apple, Cloudflare, Signal) as of Dec 2026. Soundness comparisons are against Jolt (~128 bits) and Binius (~128 bits) — neither publishes a derivation.
 
 ---
 
