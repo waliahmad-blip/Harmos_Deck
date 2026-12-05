@@ -5347,3 +5347,87 @@ with the next step.
 The hot-path kernels are built and proven correct. The remaining K4 work
 is the full FRI prove integration (query generation, proof serialization
 on GPU) and the Poseidon2 batch kernel for large circuits.
+
+---
+
+## 128. P3 MILESTONE 1 — GKR matmul sumcheck + exp table + softmax, end to end
+
+### 128.1 What landed
+
+`src/harmos/lib/kun/ml/` — the ZKML package:
+
+- `gkr_matmul.py` — the sumcheck protocol for a matmul-row claim over
+  KoalaBear. Multilinear extension evaluation, round polynomials, the
+  verifier at O(n) field ops + two MLE evaluations. The claim is bound
+  to the transcript before any challenge (design §5 falsifier).
+  Per-claim soundness error <= 17/2^1^ ~ 2^-26.7 at n <= 16.
+- `exp_table.py` — fixed-point exp over KoalaBear: 40,961-entry
+  exp(-x) table at 12 fraction bits, domain [0, 10]. Max abs error
+  < 1 fixed-point ulp, asserted. This is the nonlinearity primitive
+  all four ML ops (softmax, RMSNorm, SiLU, GELU) reduce to.
+- `softmax_circuit.py` — the first end-to-end ML claim: max-shift,
+  table lookup, sum, committed-inverse division. Claim bound to the
+  shared transcript; the verifier recomputes from the committed
+  witnesses and checks the binding.
+
+`tests/test_kun_ml_p3.py` — 12 tests: MLE vs brute force, honest
+sumcheck verifies at n in {2,4,6}, false claims and tampered round
+polys rejected, table accuracy, softmax vs floating-point reference,
+tampered-sum rejection, and the shared-transcript interleaving test
+that exercises the §4.1 uniqueness claim.
+
+### 128.2 The measured scale number
+
+One transformer block (d_model=768, seq=128) is ~931M mults ~ 3.7B
+constraints. A 7B model (~32 blocks) is ~119B constraints. That is the
+number behind STACK-STRENGTH §4.1's "not viable today" — measured, not
+asserted. The viable P3 target is single layers and small models.
+
+### 128.3 P3 remaining
+
+1. GKR layer composition — prove all 2^m outputs of a matmul with one
+   protocol (the single-claim core is done).
+2. LogUp membership proofs for the table reads (the table and witness
+   exist; the grand-product argument wiring is next).
+3. RMSNorm/SiLU/GELU on top of the same table.
+4. The recursive wrapper — one verifier for physics + ML proofs.
+
+### 128.4 Two semantic fixes from the first run
+
+1. gkr_matmul: n is the VARIABLE COUNT — x has 2^n entries. The first
+   landing used n = len(x), conflating table length with variable count.
+   Derived as len(x).bit_length() - 1 in both prover and verifier.
+2. softmax: the fixed-point quotient is (e_i * SCALE) // s with a PLAIN
+   integer sum. The first landing used the field inverse
+   (e_i * s^{-1} mod P), which computes a field element, not the
+   fixed-point quotient — and wrapping the sum mod P destroyed the ratio
+   semantics entirely. The field-inverse form belongs in-circuit; the
+   fixed-point reference divides honestly.
+
+Trap-class additions: (a) never conflate a table's length with its
+variable count — 2^n entries means n = log2(len); (b) fixed-point and
+field-element semantics do not mix — a modular inverse is not a
+fixed-point division.
+
+### 128.5 The sumcheck degree bug — round polynomials are degree 2
+
+The first working sumcheck interpolated the round polynomial linearly
+(g2 = (g1-g0)*r + g0). Wrong: W~ and x~ are each degree 1 in the round
+variable, so their product carries the cross-term w0*x1 + w1*x0 and the
+round polynomial is DEGREE 2. Round 0's endpoint check passes either way
+(g0+g1 = the total sum), but the reduction poisons every later round —
+exactly what test_sumcheck_honest_prover_verifies caught at round 1.
+
+Corrected protocol: g2 is the true quadratic evaluation (sum of the
+pointwise products of the two degree-1 interpolants at r); the verifier
+takes g(r) as the new claim WITHOUT re-deriving it, and the final
+W~(r)*x~(r) check is what catches a lying round. Per-claim soundness
+error <= 2n/|F| (degree 2, n rounds) — <= 2^-26 at n=16 over KoalaBear.
+
+Demonstrated: honest prover verifies; a lying g(r) at round 1 is
+rejected; a lying final round is rejected by the MLE check.
+
+Trap-class addition: in a product sumcheck, the round polynomial degree
+is the SUM of the factor degrees. Interpolating linearly silently drops
+every cross-term — and the bug hides because round 0's endpoint check
+still passes.
