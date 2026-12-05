@@ -5521,3 +5521,110 @@ STACK-STRENGTH §9.7 corrected: 1-of-1 today (three physical copies),
 
 K5 is unblocked in substance. The engagement can start when the founder
 answers the three F1 questions and the two code gaps close.
+
+---
+
+## 131. P3 MILESTONE 2 — LogUp membership for the exp table
+
+### 131.1 What landed
+
+`src/harmos/lib/kun/ml/logup_membership.py` — the batched membership
+protocol: pairs encode as idx + gamma*out under a transcript-drawn
+gamma; the prover commits the leftover quotient BEFORE beta is drawn
+(the soundness-critical order); the verifier checks the grand-product
+identity A(beta) == B(beta) * L. Two independent rounds.
+
+`softmax_circuit.verify_softmax_claim_with_logup` — the milestone-2
+verification path: arithmetic checks + membership proof, appended (the
+milestone-1 direct check is untouched and remains the differential
+oracle).
+
+`tests/test_kun_ml_logup.py` — 12 tests: honest verifies (1 and 2
+rounds), forged output/index rejected, tampered leftover rejected,
+round-count mismatch rejected, out-of-range rejected, empty rejected,
+duplicate indices (multiplicity) verify, softmax wiring verifies and
+rejects tampering.
+
+### 131.2 The soundness argument (recorded)
+
+A lying pair survives only if the transcript's beta is a root of
+A(x) - L*B'(x) — degree <= N in x (N = 40,961). Escape <= N/|F| ~=
+1.9e-5 per round; two rounds ~= 3.7e-10 ~= 2^-31.4. The commit order
+(pairs -> gamma -> L -> beta) is what bounds the prover: L cannot be
+tuned to beta it has not seen.
+
+### 131.3 The honest boundary
+
+The milestone-2 verifier computes A from the PUBLIC table: O(N) work —
+the same order as direct checking. The protocol machinery is the
+deliverable; the verifier-efficiency win (sumcheck over a COMMITTED
+table, O(log N)) is milestone 3. Stated plainly: with a public table,
+direct checking is complete — this protocol is the scale path, proven
+correct before it is needed.
+
+### 131.4 K5 gap 4 status
+
+The exp-table membership proof — the last code-side auditor question —
+is now built and tested. K5's remaining opens are the transcript
+binding axiom (K3 deep work) and the founder's F1 answers.
+
+### 131.5 The transcript swap
+
+The first m2 landing ran LogUp on TranscriptP2 and the tapes diverged at
+gamma. Fix: the protocol runs on the CERTIFIED blake3 Transcript —
+doctrine-aligned (ruling C: Blake3 is the native transcript layer;
+Poseidon2 is the in-circuit hash). The verifier now ALSO recomputes the
+leftover in beta-form from the committed gamma, so a lying pair shifts
+both B and the skipped-set — two coupled checks, not one.
+
+---
+
+## 132. P1 CLOSED + the official-vector doctrine
+
+### 132.1 P1 CLOSED
+
+seal-gate run 47536503672 on 69fbe59: SUCCESS, both jobs. Nine
+environmental defects fixed across the session; the deciding push was
+the first ever gated on a full-suite CI simulation (5,670 green under
+runner conditions). The CI lane is done.
+
+### 132.2 Official vectors — what exists, per primitive (the doctrine)
+
+| Primitive | Official catalog | Our status |
+|---|---|---|
+| ML-DSA-87 / ML-KEM / SHA | NIST ACVP | DONE — 1,737/1,737 green (seal-gate ACVP step) |
+| BLAKE3 | official vectors (BLAKE3 team) | partial — our sweep/soak is self-derived; the official vector file should be added as a KAT |
+| Poseidon2 | NONE exists (not a NIST algorithm) | self-derived KATs + the three-language differential IS the cross-validation; docs must state this plainly |
+| FRI / folding / LogUp | none (research-grade) | differentials + Lean proofs are the evidence |
+
+Rule: never imply NIST coverage for a non-NIST construction. The
+auditor reads the claim, then asks for the catalog.
+
+### 131.6 Two roots from the first green-leaning run
+
+1. Multiplicity: a duplicate index decremented the consumed-set twice,
+   skipping a table entry from the leftover more times than it exists —
+   A = B*L failed by exactly one factor. Fix: pairs are DEDUPLICATED in
+   both prove and verify (an identical repeated pair is the same claim
+   stated twice); the duplicate-indices test proves the dedupe path.
+2. Wiring: the prover side forked the tape (transcript.fork) while the
+   verifier continued on the main tape — fork state != continuation, so
+   the gammas diverged. Fix: one tape continuation, prove then verify
+   replaying the identical absorb/draw sequence.
+
+Diagnostic lesson (repeat of §119.7's shape): when prover and verifier
+disagree on a challenge, diff the ABSORB SEQUENCE first — the bug is
+almost always an asymmetry in what each side fed the tape, not in the
+arithmetic after it.
+
+### 131.6 amendment — the wiring's third form
+
+The single-continuation wiring STILL diverged: verify_membership replays
+the table-fingerprint and pair absorbs after prove_membership already
+fed them — a double absorb on one tape. The standalone tests never hit
+this because each side runs on its own fresh tape. Final form: TWO
+forks with the SAME label from the same tape point — identical starting
+states, prove consumes one, verify the other, and the fork point keeps
+the membership proof bound to the claim payload. Rule refined: prove
+and verify each need their OWN tape from an IDENTICAL starting state;
+a shared sequential tape double-feeds every replayed absorb.

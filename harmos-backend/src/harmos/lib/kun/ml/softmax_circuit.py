@@ -109,3 +109,38 @@ def verify_softmax_claim(xs: list[float], claim: dict,
     payload += b"".join(y.to_bytes(8, "little") for y in claim["ys_fp"])
     transcript.absorb(b"ml/softmax/claim", payload)
     return True, "ok"
+
+
+def verify_softmax_claim_with_logup(xs: list[float], claim: dict,
+                                    transcript: TranscriptP2,
+                                    rounds: int = 2) -> tuple[bool, str]:
+    """Milestone-2 verification: the arithmetic checks from
+    verify_softmax_claim, plus a LogUp membership proof binding the
+    committed (index, output) pairs to the exp table — the verifier's
+    table re-read is replaced by the grand-product identity.
+
+    The SAME transcript instance must be used in the same order as
+    softmax_claim: claim payload first, then the membership protocol.
+    """
+    ok, why = verify_softmax_claim(xs, claim, transcript)
+    if not ok:
+        return False, "arithmetic: " + why
+    from harmos.lib.kun.ml.logup_membership import (
+        prove_membership, verify_membership)
+    wit = claim["witnesses"]
+    # TWO forks, SAME label, from the same tape point: identical starting
+    # states. Prove consumes one, verify the other — exactly the
+    # standalone-test pattern (separate tapes, one continuation each),
+    # while the fork point binds the membership proof to the claim
+    # payload already on the main tape. (The single-continuation form
+    # double-absorbed table-fp + pairs — verify_membership replays them
+    # after prove_membership already fed them — and the gammas diverged.)
+    prover_tape = transcript.fork(b"logup")
+    verifier_tape = transcript.fork(b"logup")
+    pr = prove_membership(wit["indices"], wit["exps"], prover_tape,
+                          rounds=rounds)
+    ok, why = verify_membership(pr, wit["indices"], wit["exps"],
+                                verifier_tape, rounds=rounds)
+    if not ok:
+        return False, "logup: " + why
+    return True, "ok"

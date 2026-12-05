@@ -143,3 +143,12 @@ def test_ratchet_poseidon2_structure():
     assert RP_INT == 22
     assert SBOX_EXP == 7
     assert P == 2130706433
+
+
+# ---------- P3 milestone 2: LogUp membership structural invariants ----------
+def test_ratchet_logup_structure():
+    from harmos.lib.kun.ml.exp_table import TABLE_SIZE, FRAC_BITS
+    from harmos.lib.kun.ml.logup_membership import DEFAULT_ROUNDS
+    assert TABLE_SIZE == 10 * 4096 + 1
+    assert FRAC_BITS == 12
+    assert DEFAULT_ROUNDS == 2
