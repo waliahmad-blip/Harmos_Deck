@@ -428,7 +428,7 @@ Every trust surface is named, with the exact file path and what the audit verifi
 |---|---|
 | Algorithm | SLH-DSA-SHAKE-256s (FIPS 205) |
 | Seed | 96 bytes from OS random |
-| Shares | 3-of-5 Shamir |
+| Shares | 1-of-1 today (three physical copies); 3-of-5 at the F1 ceremony |
 | Air-gap | airgap_forced: true — honest about being provisional |
 | Witness | none yet |
 | Proper ceremony | end of project, offline laptop |

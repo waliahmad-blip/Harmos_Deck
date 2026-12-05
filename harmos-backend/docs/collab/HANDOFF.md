@@ -5475,3 +5475,49 @@ the debug profile, which the composition tests also prefer.
   - A CI build step must match the profile the tests assert (debug vs
     release); a _rust_bin helper that checks both does not help tests
     that hardcode one.
+
+---
+
+## 130. THE PUSH GATE HOLDS + K5 PROMOTION
+
+### 130.1 The first pre-verified push
+
+Commit 69fbe59 reached main only after the FULL suite (5,670 passed,
+23 skipped, 1 xfailed, 2 xpassed, 30:29) ran green in CI simulation:
+production config stashed, env set solely by the workflow's own steps,
+bundle generated exactly as the runner will. The 15-red-email era ends
+structurally: no commit reaches main without the simulation gate.
+
+The rotation-test indentation defect (IndentionError at line 62) was
+caught by the simulation at zero email cost — py_compile is now a
+standing step before any simulation.
+
+### 130.2 K5 promotion — four documents land
+
+- docs/THREAT-MODEL.md — assets, trust boundaries, ranked surfaces,
+  adversaries, the claim/do-not-claim split, open audit items.
+- docs/DISCLOSURE-PACK.md — repo map, every crypto claim paired with
+  its proof artifact, known limitations, reproduction instructions.
+- docs/CVE-JUSTIFICATIONS.md — ecdsa unused (transitive, zero grep
+  hits), python-jose restricted at the decode site (security.py:1941
+  passes algorithms= explicitly, verified), pytest finding documented
+  LOW. The standing rule: an ignored advisory is a documented decision
+  with an owner and a review date.
+- docs/F1-CEREMONY-DESIGN.md — the air-gapped protocol, entropy mixing,
+  share verification, witnessed logging, destruction, two-root supersede
+  rotation, mandatory recovery drill. Founder questions at the end.
+
+STACK-STRENGTH §9.7 corrected: 1-of-1 today (three physical copies),
+3-of-5 at the ceremony — the custodians doc is authoritative.
+
+### 130.3 K5 readiness after this section
+
+  1. THREAT-MODEL.md            LANDED
+  2. Disclosure pack            LANDED
+  3. Transcript binding axiom   open — K3 follow-up
+  4. exp-table membership       designed (/tmp/p3_m2_design.md) — build next
+  5. CVE justifications         LANDED
+  6. F1 ceremony design         LANDED (founder questions pending)
+
+K5 is unblocked in substance. The engagement can start when the founder
+answers the three F1 questions and the two code gaps close.
