@@ -431,6 +431,44 @@ class PQCSignerError(Exception):
     """Base for failures in key handling, signing and key registries."""
 
 
+
+class SLHSigner:
+    """SLH-DSA-SHAKE-256s signer — the hash-based second family (FIPS 205).
+
+    Signs the ROOT, not every event. The root ceremony produces one SLH
+    signature over the genesis public key; the revocation bundle carries
+    it. If the lattice mathematics behind ML-DSA is ever broken, the root
+    remains attributable.
+
+    Decision D83 (F4) — signed 2026-12-05.
+    """
+
+    ALGORITHM = "SLH_DSA_PURE_SHAKE_256S"  # oqs mechanism name (underscores, uppercase)
+
+    def __init__(self, seed_hex: str):
+        import oqs
+        # SLH-DSA-SHAKE-256s secret key is 128 bytes (SK.seed || SK.prf
+        # || PK.seed || PK.root = 32+32+32+32). The seed must be 256 hex
+        # chars, not 64 — the ML-DSA length does not apply here.
+        if not isinstance(seed_hex, str) or len(seed_hex) != 256:
+            raise ValueError("seed must be 256 hex chars (128 bytes)")
+        self._seed = bytes.fromhex(seed_hex)
+        self._sig = oqs.Signature(self.ALGORITHM, secret_key=self._seed)
+        self.public_key = self._sig.generate_keypair()
+        self.public_key_hex = self.public_key.hex()
+
+    def sign(self, message: bytes) -> bytes:
+        return self._sig.sign(message)
+
+    def verify(self, message: bytes, signature: bytes) -> bool:
+        import oqs
+        with oqs.Signature(self.ALGORITHM) as v:
+            return v.verify(message, signature, self.public_key)
+
+    def fingerprint(self) -> str:
+        import hashlib
+        return hashlib.sha512(self.public_key).hexdigest()[:32]
+
 class MissingKeyError(PQCSignerError):
     """No signing seed was supplied and the environment has none."""
 

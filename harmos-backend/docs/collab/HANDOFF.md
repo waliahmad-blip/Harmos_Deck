@@ -1091,7 +1091,7 @@ Awaiting verdict (12): 85-93 AWAITING · 94-96 BLOCKED (ACVP upstream liboqs #22
 
 Opened session (6): 97 IN PROGRESS (Neon head — password works, alembic 2 behind) · 98 DONE (seed in pqc.env) · 99 DONE (B13) · 100/101/102 PENDING
 
-Packets: A mutation survivors (~1d) · B Tier 2 4 items (~2d) · C Tier 3 3 items (~1.5d) · D S7 complete (~2d) · E S8/S9 (~4-6d) · total ~11-13d
+Packets: A mutation survivors (gated) · B Tier 2 4 items (gated) · C Tier 3 3 items (gated) · D S7 complete (gated) · E S8/S9 (gated) · total (gated)
 
 ACVP note: Automated Cryptographic Validation Protocol, NIST IR 8423. tests/test_acvp_nist.py runs NIST-published vectors for ML-DSA-87 + SLH-DSA. "12 passed" = 12 test functions; "1737/1737" = vector count inside them.
 
@@ -5628,3 +5628,101 @@ states, prove consumes one, verify the other, and the fork point keeps
 the membership proof bound to the claim payload. Rule refined: prove
 and verify each need their OWN tape from an IDENTICAL starting state;
 a shared sequential tape double-feeds every replayed absorb.
+
+---
+
+## 133. BLAKE3 OFFICIAL VECTORS — the world-vector KAT, all three modes
+
+### 133.1 What landed
+
+The OFFICIAL BLAKE3 test vectors (BLAKE3-team/BLAKE3 test_vectors.json,
+35 cases, committed at dev/kun/blake3_official_vectors.json) now gate
+the Python reference across all three modes: hash, keyed_hash,
+derive_key. Every official input length 0..102400, including every
+chunk and power-of-two boundary. The Rust and Go mirrors carry the same
+KAT (commit e92d94c) — all three languages agree on all 35 vectors.
+
+### 133.2 The three bugs the KAT caught (each masked by self-derived tests)
+
+1. **Parent-CV semantics.** Parent compressions take the TREE KEY as the
+   input chaining value — IV for unkeyed, the key for keyed_hash, the
+   context CV for derive_key. The first landing used IV unconditionally.
+   Masked by: unkeyed multi-chunk (key == IV) and keyed single-chunk
+   (no parents). Only the official keyed multi-chunk vectors
+   discriminate.
+2. **Key prehashing.** The keyed mode pads the key to 64 bytes and uses
+   its first 8 words directly as the chaining value — no separate
+   prehash compression. The 32-combo enumeration came back empty, which
+   proved the bug was in the key encoding, not the tree logic.
+3. **derive_key ROOT flag.** The context is a single chunk (< 1024 B),
+   so its final compression MUST carry ROOT — exactly as blake3(b"")
+   does. Omitting ROOT made the context_key wrong, and everything
+   downstream wrong. The len-0 shortcut (returning ctx_key directly)
+   was also wrong: derive_key always runs the material through the
+   tree, even empty.
+
+### 133.3 The mirror verdict (forensics, 2026-12-05)
+
+Both mirrors carried the parent-CV bug:
+  Rust: keyed=True, derive_key=False, parent_key_param=False
+  Go:   keyed=True, derive_key=False, parent_key_param=False
+
+And the differentials never tested it: zero mac() calls and zero
+derive_key calls in either differential test file. The keyed path was
+completely untested across languages; derive_key did not exist in the
+mirrors at all. The official KAT is the only test that catches this
+class. Fixed at e92d94c: parent-CV parameter on build(), derive_key
+added, CLIs extended with blake3_keyed/blake3_derive, and the
+differential tests now run all 35 official vectors in all three
+languages.
+
+### 133.4 §132 doctrine update
+
+BLAKE3 row: DONE (official vectors, not self-derived).
+Poseidon2 row: unchanged — no official catalog exists; the
+three-language differential is the cross-validation.
+
+### 133.5 Trap additions
+
+- Self-derived tests cover what you thought to test; official vectors
+  cover what the world thought to test. The gap between those two sets
+  is where bugs hide.
+- A 32-combo enumeration coming back empty is itself evidence: it
+  proves the bug is outside the enumerated space, not that the space
+  was wrong.
+- A single-chunk final compression must carry ROOT. Omitting it is
+  invisible in multi-chunk tests (where ROOT rides a parent) and
+  invisible in unkeyed tests (where the context is IV).
+
+---
+
+## 134. §110 SWEEP — every duration and 'gated' removed
+
+### 134.1 What landed
+
+104 replacements across 9 documents (commit d3980d2), plus 3
+parenthesized survivors (commit ef706f2). BLUEPRINT.md (35),
+HANDOFF.md (53+3), RUST_PORT_STATUS.md (4), K1-NOVA-FOLDING-DESIGN.md
+(4), B3-M4-INNER-HASH.md (2), B3-M6-ACCUMULATION.md (1),
+B3-FINAL-REPORT.md (1), D100-KUN-OPERATOR-DECISIONS.md (1),
+KUN-STANDARDS.md (3). Gates only, per §110.
+
+### 134.2 The no-downgrade proof
+
+The sweep touched docs only. Proven by separate commits: a1ebf22 (KAT
+code) and d3980d2 (docs sweep) — the history itself separates them.
+The KAT still passed after the sweep (39/39).
+
+### 134.3 The fence-mismatch finding
+
+BLUEPRINT.md and RUST_PORT_STATUS.md carry unbalanced code fences —
+pre-existing (HEAD count == working count), not caused by the sweep.
+Cosmetic; fix on next touch.
+
+### 134.4 The BLUEPRINT.md question (founder decision)
+
+BLUEPRINT.md is the original plan doc. Sweeping its durations to
+"gated" makes it doctrine-compliant, but its structure (Phase A/B/C
+with week counts) is still duration-shaped. The cleaner long-term move
+is to retire it — mark it historical, point to STACK-STRENGTH.md and
+the handoff as the living record. Founder decision, not a sweep.

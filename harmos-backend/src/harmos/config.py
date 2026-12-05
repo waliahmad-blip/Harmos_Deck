@@ -189,6 +189,14 @@ class Settings(BaseSettings):
     # Synod pipeline signs at import; without this the app cannot boot.
     HARMOS_PQC_PRIVATE_KEY: str = ""
 
+    # Cloudflare R2 — photo/media storage (PL4). Secrets in .env.
+    R2_ACCOUNT_ID: str = ""
+    R2_ACCESS_KEY_ID: str = ""
+    R2_SECRET_ACCESS_KEY: str = ""
+    R2_BUCKET_NAME: str = "harmos-photos"
+    R2_ENDPOINT: str = ""
+
+
 
 settings = Settings()
 

@@ -225,7 +225,7 @@ Footer: Proposed terms and management plan. Engineering status is founder-report
 The core is built. The seed funds independent proof and commercial scale.
 
 * BUILT TODAY
-  1 provisional patent · 2 packaged SDKs · Dual-implementation KUN-PQ core (Python + Rust) under CI · 1,737 NIST ACVP vectors validated · Live public verification endpoints · ML-DSA-87 (Category 5) with SLH-DSA second family.
+  1 provisional patent · 2 packaged SDKs · Triple-implementation KUN-PQ core (Python + Rust + Go) under CI · 1,737 NIST ACVP vectors validated · Live public verification endpoints · ML-DSA-87 (Category 5) with SLH-DSA second family (F4 signed 2026-12-05).
 
 * NEXT 24 MONTHS
   External cryptographic & security audit · Sovereign & enterprise design partners · Live production transaction volume · Commercial launch Jan 1, 2027.
