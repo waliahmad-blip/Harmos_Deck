@@ -5187,3 +5187,35 @@ P1 closes on the first run that (a) installs from the lock, (b) sees oqs
 via .venv/bin/python, and (c) is not killed by the timeout. (a) and (b)
 landed at 239e8d8; (c) lands here. The next run is the first honest
 verdict.
+
+---
+
+## 124. K2 — the Go second implementation (E13 byte-agreement)
+
+### 124.1 What landed
+
+`harmos-kun-go/` — a third implementation of the cipher layer (BLAKE3,
+Poseidon2 over KoalaBear, FS transcript), byte-identical to the Python
+reference and the Rust mirror. `tests/test_kun_go_differential.py` proves
+the agreement; it skips if the Go binary is not built.
+
+### 124.2 Why three implementations
+
+Two implementations can share a bug — the fold-formula r/r2 swap (§119.7)
+proved it: Python and Rust agreed on the wrong answer because both carried
+the same error. A third implementation written from the spec, not from the
+other two, is the strongest evidence that the spec is unambiguous.
+
+### 124.3 The differential
+
+blake3 (5 cases incl. chunk boundaries), poseidon2 pair (4), poseidon2
+elems (4), transcript (1) — all byte-identical. The Go code mirrors the
+Python exactly: 16-word compress state, chunk index not byte offset,
+KEYED on every compression, 2 capacity + 6 rate sponge, the same wire
+spec for the transcript.
+
+### 124.4 The build
+
+`cd harmos-kun-go && go build -o kun_hash_diff .` — no external
+dependencies, standard library only. The binary is not committed; the
+test skips when absent (same pattern as the Rust CLIs).
