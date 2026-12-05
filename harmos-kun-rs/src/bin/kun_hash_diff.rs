@@ -1,5 +1,5 @@
 use std::io::Read;
-use harmos_kun_rs::blake3::blake3;
+use harmos_kun_rs::blake3::{blake3, derive_key, mac};
 use harmos_kun_rs::poseidon2_hb::{hash_pair, hash_elems};
 use harmos_kun_rs::transcript::Transcript;
 
@@ -16,6 +16,18 @@ fn main() {
     let input = input.trim();
     if let Some(hex) = input.strip_prefix("blake3:") {
         println!("{}", hex_encode(&blake3(&hex_decode(hex))));
+    } else if let Some(rest) = input.strip_prefix("blake3_keyed:") {
+        let parts: Vec<&str> = rest.splitn(2, ':').collect();
+        let key_bytes = hex_decode(parts[0]);
+        let mut key = [0u8; 32];
+        key.copy_from_slice(&key_bytes);
+        let data = hex_decode(parts[1]);
+        println!("{}", hex_encode(&mac(&key, &data)));
+    } else if let Some(rest) = input.strip_prefix("blake3_derive:") {
+        let parts: Vec<&str> = rest.splitn(2, ':').collect();
+        let ctx = hex_decode(parts[0]);
+        let data = hex_decode(parts[1]);
+        println!("{}", hex_encode(&derive_key(&ctx, &data)));
     } else if let Some(rest) = input.strip_prefix("poseidon2:") {
         let parts: Vec<&str> = rest.split(',').collect();
         let a: u32 = parts[0].parse().unwrap();

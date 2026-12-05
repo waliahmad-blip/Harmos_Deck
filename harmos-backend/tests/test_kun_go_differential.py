@@ -7,7 +7,7 @@ from __future__ import annotations
 import os, pathlib, secrets, subprocess
 import pytest
 
-from harmos.lib.kun.blake3_reference import blake3
+from harmos.lib.kun.blake3_reference import blake3, derive_key, mac
 from harmos.lib.kun.poseidon2_hb import hash_pair, hash_elems, P
 from harmos.lib.kun.transcript import Transcript
 
@@ -56,3 +56,33 @@ def test_transcript_go_differential():
     t = Transcript(domain); t.absorb(label, msg)
     payload = f"transcript:{domain.hex()}:{label.hex()}:{msg.hex()}:32"
     assert _run(payload) == t.challenge(32).hex()
+
+
+@pytest.mark.skipif(GO_BIN is None, reason="Go binary not built")
+def test_blake3_keyed_go_official_vectors():
+    import json
+    vec = _ROOT / "dev" / "kun" / "blake3_official_vectors.json"
+    if not vec.exists():
+        pytest.skip("official vectors absent")
+    d = json.loads(vec.read_text())
+    key = d["key"].encode("ascii")
+    for case in d["cases"]:
+        inp = bytes(i % 251 for i in range(case["input_len"]))
+        payload = f"blake3_keyed:{key.hex()}:{inp.hex()}"
+        assert _run(payload) == mac(key, inp).hex(), (
+            f"keyed input_len={case['input_len']}")
+
+
+@pytest.mark.skipif(GO_BIN is None, reason="Go binary not built")
+def test_blake3_derive_go_official_vectors():
+    import json
+    vec = _ROOT / "dev" / "kun" / "blake3_official_vectors.json"
+    if not vec.exists():
+        pytest.skip("official vectors absent")
+    d = json.loads(vec.read_text())
+    context = d["context_string"].encode("ascii")
+    for case in d["cases"]:
+        inp = bytes(i % 251 for i in range(case["input_len"]))
+        payload = f"blake3_derive:{context.hex()}:{inp.hex()}"
+        assert _run(payload) == derive_key(context, inp).hex(), (
+            f"derive input_len={case['input_len']}")

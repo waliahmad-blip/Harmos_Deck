@@ -8,7 +8,7 @@ from __future__ import annotations
 import os, pathlib, secrets, subprocess
 import pytest
 
-from harmos.lib.kun.blake3_reference import blake3, mac
+from harmos.lib.kun.blake3_reference import blake3, derive_key, mac
 from harmos.lib.kun.poseidon2_hb import hash_pair, hash_elems
 from harmos.lib.kun.transcript import Transcript
 
@@ -64,3 +64,35 @@ def test_transcript_differential():
 
 
 from harmos.lib.kun.poseidon2_hb import P
+
+
+@pytest.mark.skipif(HASH_BIN is None, reason="kun_hash_diff not built")
+def test_blake3_keyed_official_vectors():
+    """The official keyed vectors — the only test that catches the
+    parent-CV bug (unkeyed multi-chunk masks it: key == IV)."""
+    import json
+    vec = _ROOT / "dev" / "kun" / "blake3_official_vectors.json"
+    if not vec.exists():
+        pytest.skip("official vectors absent")
+    d = json.loads(vec.read_text())
+    key = d["key"].encode("ascii")
+    for case in d["cases"]:
+        inp = bytes(i % 251 for i in range(case["input_len"]))
+        payload = f"blake3_keyed:{key.hex()}:{inp.hex()}"
+        assert _run(HASH_BIN, payload) == mac(key, inp).hex(), (
+            f"keyed input_len={case['input_len']}")
+
+
+@pytest.mark.skipif(HASH_BIN is None, reason="kun_hash_diff not built")
+def test_blake3_derive_official_vectors():
+    import json
+    vec = _ROOT / "dev" / "kun" / "blake3_official_vectors.json"
+    if not vec.exists():
+        pytest.skip("official vectors absent")
+    d = json.loads(vec.read_text())
+    context = d["context_string"].encode("ascii")
+    for case in d["cases"]:
+        inp = bytes(i % 251 for i in range(case["input_len"]))
+        payload = f"blake3_derive:{context.hex()}:{inp.hex()}"
+        assert _run(HASH_BIN, payload) == derive_key(context, inp).hex(), (
+            f"derive input_len={case['input_len']}")

@@ -31,8 +31,23 @@ const (
 	parent     = 4
 	root       = 8
 	keyed      = 16
+	deriveKeyContext  = 32
+	deriveKeyMaterial = 64
 	chunkSize  = 1024
 )
+
+// Poseidon2 over KoalaBear — the in-circuit hash (ruling C).
+const (
+	p        = 2130706433
+	t        = 8
+	rfExt    = 8
+	rpInt    = 22
+	sboxExp  = 7
+	domainLo = 0x4B3A1
+	domainHi = 0x5C2B9
+)
+
+var diag = [8]uint32{2, 3, 5, 7, 11, 13, 17, 19}
 
 func rotr(x uint32, n int) uint32 { return bits.RotateLeft32(x, -n) }
 
@@ -96,7 +111,8 @@ func words(blk []byte) [16]uint32 {
 	return w
 }
 
-func chunkCV(initCV [8]uint32, chunk []byte, counter uint64, isRoot bool) [8]uint32 {
+func chunkCV(initCV [8]uint32, chunk []byte, counter uint64, isRoot bool,
+	extra uint32) [8]uint32 {
 	cv := initCV
 	nb := (len(chunk) + 63) / 64
 	if nb < 1 {
@@ -109,7 +125,7 @@ func chunkCV(initCV [8]uint32, chunk []byte, counter uint64, isRoot bool) [8]uin
 			end = len(chunk)
 		}
 		blk := chunk[start:end]
-		var flags uint32
+		flags := extra
 		if i == 0 {
 			flags |= chunkStart
 		}
@@ -125,50 +141,60 @@ func chunkCV(initCV [8]uint32, chunk []byte, counter uint64, isRoot bool) [8]uin
 	return cv
 }
 
-func build(cvs [][8]uint32, lo, hi int, isRoot bool) [8]uint32 {
+// PARENT-CV SEMANTICS (the latent bug, fixed 2026-12-05): parent
+// compressions take the TREE KEY as the input chaining value — IV for
+// unkeyed, the key for keyed_hash, the context CV for derive_key.
+func build(cvs [][8]uint32, lo, hi int, isRoot bool, extra uint32,
+	parentKey [8]uint32) [8]uint32 {
 	n := hi - lo
 	if n == 1 {
 		return cvs[lo]
 	}
 	k := 1 << (bits.Len(uint(n-1)) - 1)
-	l := build(cvs, lo, lo+k, false)
-	r := build(cvs, lo+k, hi, false)
+	l := build(cvs, lo, lo+k, false, extra, parentKey)
+	r := build(cvs, lo+k, hi, false, extra, parentKey)
 	var block [16]uint32
 	copy(block[:8], l[:])
 	copy(block[8:], r[:])
-	flags := uint32(parent)
+	flags := uint32(parent) | extra
 	if isRoot {
 		flags |= root
 	}
-	out := compress(iv, block, 0, 64, flags)
+	out := compress(parentKey, block, 0, 64, flags)
 	var cv [8]uint32
 	copy(cv[:], out[:8])
 	return cv
 }
 
-func blake3(data []byte) [32]byte {
+func tree(data []byte, chunkInit [8]uint32, extra uint32,
+	parentKey [8]uint32) [8]uint32 {
 	n := len(data)
-	var cv [8]uint32
 	if n == 0 {
-		out := compress(iv, [16]uint32{}, 0, 0, chunkStart|chunkEnd|root)
+		out := compress(chunkInit, [16]uint32{}, 0, 0,
+			chunkStart|chunkEnd|root|extra)
+		var cv [8]uint32
 		copy(cv[:], out[:8])
-	} else if n <= chunkSize {
-		cv = chunkCV(iv, data, 0, true)
-	} else {
-		var chunks [][]byte
-		for i := 0; i < n; i += chunkSize {
-			end := i + chunkSize
-			if end > n {
-				end = n
-			}
-			chunks = append(chunks, data[i:end])
-		}
-		cvs := make([][8]uint32, len(chunks))
-		for i, ch := range chunks {
-			cvs[i] = chunkCV(iv, ch, uint64(i), false)
-		}
-		cv = build(cvs, 0, len(cvs), true)
+		return cv
 	}
+	if n <= chunkSize {
+		return chunkCV(chunkInit, data, 0, true, extra)
+	}
+	var chunks [][]byte
+	for i := 0; i < n; i += chunkSize {
+		e := i + chunkSize
+		if e > n {
+			e = n
+		}
+		chunks = append(chunks, data[i:e])
+	}
+	cvs := make([][8]uint32, len(chunks))
+	for i, ch := range chunks {
+		cvs[i] = chunkCV(chunkInit, ch, uint64(i), false, extra)
+	}
+	return build(cvs, 0, len(cvs), true, extra, parentKey)
+}
+
+func pack(cv [8]uint32) [32]byte {
 	var out [32]byte
 	for i := 0; i < 8; i++ {
 		binary.LittleEndian.PutUint32(out[i*4:], cv[i])
@@ -176,18 +202,35 @@ func blake3(data []byte) [32]byte {
 	return out
 }
 
-// ---------- Poseidon2 over KoalaBear ----------
-const (
-	p        = 2130706433
-	t        = 8
-	rfExt    = 8
-	rpInt    = 22
-	sboxExp  = 7
-	domainLo = 0x4B3A1
-	domainHi = 0x5C2B9
-)
+func blake3(data []byte) [32]byte {
+	return pack(tree(data, iv, 0, iv))
+}
 
-var diag = [8]uint32{2, 3, 5, 7, 11, 13, 17, 19}
+func mac(key []byte, data []byte) [32]byte {
+	if len(key) != 32 {
+		panic("key must be 32 bytes")
+	}
+	var padded [64]byte
+	copy(padded[:], key)
+	w := words(padded[:])
+	var keyCV [8]uint32
+	copy(keyCV[:], w[:8])
+	return pack(tree(data, keyCV, keyed, keyCV))
+}
+
+func deriveKey(context, material []byte) [32]byte {
+	if len(context) < 1 || len(context) > 64 {
+		panic("context must be 1..64 bytes")
+	}
+	var padded [64]byte
+	copy(padded[:], context)
+	w := words(padded[:])
+	out := compress(iv, w, 0, uint32(len(context)),
+		deriveKeyContext|chunkStart|chunkEnd|root)
+	var ctxKey [8]uint32
+	copy(ctxKey[:], out[:8])
+	return pack(tree(material, ctxKey, deriveKeyMaterial, ctxKey))
+}
 
 func variant() []byte {
 	return []byte(fmt.Sprintf("t%d-rf%d-rp%d-x%d", t, rfExt, rpInt, sboxExp))
@@ -355,6 +398,36 @@ func main() {
 			os.Exit(1)
 		}
 		h := blake3(data)
+		fmt.Println(hex.EncodeToString(h[:]))
+	case strings.HasPrefix(input, "blake3_keyed:"):
+		rest := strings.TrimPrefix(input, "blake3_keyed:")
+		parts := strings.SplitN(rest, ":", 2)
+		key, err := hex.DecodeString(parts[0])
+		if err != nil || len(key) != 32 {
+			fmt.Fprintln(os.Stderr, "bad key hex")
+			os.Exit(1)
+		}
+		data, err := hex.DecodeString(parts[1])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "bad data hex")
+			os.Exit(1)
+		}
+		h := mac(key, data)
+		fmt.Println(hex.EncodeToString(h[:]))
+	case strings.HasPrefix(input, "blake3_derive:"):
+		rest := strings.TrimPrefix(input, "blake3_derive:")
+		parts := strings.SplitN(rest, ":", 2)
+		ctx, err := hex.DecodeString(parts[0])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "bad context hex")
+			os.Exit(1)
+		}
+		data, err := hex.DecodeString(parts[1])
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "bad data hex")
+			os.Exit(1)
+		}
+		h := deriveKey(ctx, data)
 		fmt.Println(hex.EncodeToString(h[:]))
 	case strings.HasPrefix(input, "poseidon2:"):
 		parts := strings.Split(strings.TrimPrefix(input, "poseidon2:"), ",")
