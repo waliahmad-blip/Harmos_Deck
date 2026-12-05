@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Harmos — restore drill. Backs up, restores into a temp DB, compares counts.
+# Harmos — restore drill. Python's sqlite3 module.
 set -euo pipefail
 BK="/data/Omen/AI_Projects/Harmos AI/harmos-backend"
+PY="$BK/.venv/bin/python"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
@@ -13,18 +14,29 @@ if [ -z "$LATEST" ]; then
 fi
 echo "backup: $LATEST"
 
-# restore into temp
 cp "$LATEST" "$TMP/restored.db"
 
-# compare row counts on a few tables
-for t in seal_events seal_streams epoch_anchors anchor_proofs; do
-  A=$(sqlite3 "$BK/harmos.db" "SELECT COUNT(*) FROM $t" 2>/dev/null || echo "n/a")
-  B=$(sqlite3 "$TMP/restored.db" "SELECT COUNT(*) FROM $t" 2>/dev/null || echo "n/a")
-  if [ "$A" = "$B" ]; then
-    echo "  $t: $A = $B ✓"
-  else
-    echo "  $t: $A != $B ✗"
-    exit 1
-  fi
-done
+"$PY" - "$BK/harmos.db" "$TMP/restored.db" <<'PY'
+import sqlite3, sys
+src = sqlite3.connect(sys.argv[1])
+dst = sqlite3.connect(sys.argv[2])
+tables = ["seal_events", "seal_streams", "epoch_anchors", "anchor_proofs"]
+bad = 0
+for t in tables:
+    try:
+        a = src.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+    except Exception:
+        a = "n/a"
+    try:
+        b = dst.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+    except Exception:
+        b = "n/a"
+    if a == b:
+        print(f"  {t}: {a} = {b} OK")
+    else:
+        print(f"  {t}: {a} != {b} FAIL")
+        bad += 1
+src.close(); dst.close()
+sys.exit(1 if bad else 0)
+PY
 echo "restore drill: PASS"
