@@ -95,7 +95,7 @@ Proprietary post-quantum proof architecture built to bind identity, authority, c
 04. OFFLINE, PUBLIC-FIELD VERIFICATION (LIVE TODAY)
 Anyone can verify today without server access or secrets: transaction signatures against registered public keys, receipts against Merkle inclusion proofs, and publicly queryable key revocation status + expiry horizons. Daily commitments are timestamped via Bitcoin/OpenTimestamps and additional chains (existence evidence, not proof of creation time).
 
-Footer: Engineering status is founder-reported. ACVP vector testing is not NIST certification; third-party cryptanalysis and external audit are funded milestones of this round. Parameter-set comparisons are against publicly documented deployments (Apple, Cloudflare, Signal) as of Dec 2026. Soundness comparisons are against Jolt (~128 bits) and Binius (~128 bits) — neither publishes a derivation. Soundness comparisons are against Jolt (~128 bits) and Binius (~128 bits) — neither publishes a derivation.
+Footer: Engineering status is founder-reported. ACVP vector testing is not NIST certification; third-party cryptanalysis and external audit are funded milestones of this round. Parameter-set comparisons are against publicly documented deployments (Apple, Cloudflare, Signal) as of Dec 2026. Soundness comparisons are against Jolt (~128 bits) and Binius (~128 bits) — neither publishes a derivation.
 
 ---
 
