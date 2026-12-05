@@ -420,10 +420,10 @@ compliant today.
 **Three gaps, named:**
 
 1. **ML-KEM missing** (FIPS 203). The proof layer is PQ; the transport layer
-   is not. Fix: add ML-KEM-1024, 1 week.
+   is not. Fix: add ML-KEM-1024, gated.
 2. **Blake3 not FIPS.** Faster than SHA-512 in-circuit, but a sovereign
-   buyer may mandate FIPS. Fix: `CommitmentHash` trait, two impls, 1 week.
-3. **No IETF draft.** Fix: submit the spec, 3 months.
+   buyer may mandate FIPS. Fix: `CommitmentHash` trait, two impls, gated.
+3. **No IETF draft.** Fix: submit the spec, gated.
 
 ---
 
@@ -551,7 +551,7 @@ docs/
 
 ## PART XI — THE ROADMAP
 
-### Phase A — the cheap wins (6 weeks)
+### Phase A — the cheap wins (gated)
 
 | # | Item | Row | Time | Status |
 |---|---|---|---|---|
@@ -560,34 +560,34 @@ docs/
 | A3 | CI soundness check | 1 | done | **done** |
 | A4 | STANDARDS.md | 8 | done | **done** |
 | A5 | no_srs test | 2 | done | **done** |
-| A6 | ZK blinding + ZK.md | 3 | 2 weeks | **next** |
-| A7 | Blake3 inner Merkle | 4 | 1 week | **next** |
-| A8 | ML-KEM (FIPS 203) | 8 | 1 week | **next** |
-| A9 | Genesis MPC ceremony | 10 | 6 weeks | pending |
+| A6 | ZK blinding + ZK.md | 3 | gated | **next** |
+| A7 | Blake3 inner Merkle | 4 | gated | **next** |
+| A8 | ML-KEM (FIPS 203) | 8 | gated | **next** |
+| A9 | Genesis MPC ceremony | 10 | gated | pending |
 
-### Phase B — the medium wins (3–9 months)
-
-| # | Item | Row | Time |
-|---|---|---|---|
-| B1 | R1CS for Sections 2–6 | — | 6 weeks |
-| B2 | Offline prover search | — | 4 weeks |
-| B3 | Recursive proof compression | 4 | 6 weeks |
-| B4 | Second implementation (Go/WASM) | 6 | 4 months |
-| B5 | Formal spec (Ecne + Lean + EasyCrypt) | 7 | 4 months |
-| B6 | Audit engagement + scoping | 9 | 2 months |
-| B7 | GPU prover | 5 | 4 weeks |
-
-### Phase C — the expensive wins (9–18 months)
+### Phase B — the medium wins (gated)
 
 | # | Item | Row | Time |
 |---|---|---|---|
-| C1 | Audit completion + public report | 9 | 4 months |
-| C2 | IETF draft submission | 8 | 3 months |
-| C3 | Bug bounty launch | 9 | 1 month |
-| C4 | WASM verifier + CLI + Docker | 6 | 2 months |
-| C5 | Conformance suite | 6 | 1 month |
+| B1 | R1CS for Sections 2–6 | — | gated |
+| B2 | Offline prover search | — | gated |
+| B3 | Recursive proof compression | 4 | gated |
+| B4 | Second implementation (Go/WASM) | 6 | gated |
+| B5 | Formal spec (Ecne + Lean + EasyCrypt) | 7 | gated |
+| B6 | Audit engagement + scoping | 9 | gated |
+| B7 | GPU prover | 5 | gated |
 
-### Phase D — institutional (18–36 months)
+### Phase C — the expensive wins (gated)
+
+| # | Item | Row | Time |
+|---|---|---|---|
+| C1 | Audit completion + public report | 9 | gated |
+| C2 | IETF draft submission | 8 | gated |
+| C3 | Bug bounty launch | 9 | gated |
+| C4 | WASM verifier + CLI + Docker | 6 | gated |
+| C5 | Conformance suite | 6 | gated |
+
+### Phase D — institutional (gated)
 
 | # | Item | Row |
 |---|---|---|
@@ -638,12 +638,12 @@ two 403s. The frontend reads both.
 
 ---
 
-## PART XV — POST-LAUNCH
+## PART XV — GATED
 
 | # | Item | Time |
 |---|---|---|
-| P1 | KUN-PQ constraint system (full) | 2–3 months |
-| P2 | Full Rust rewrite | 6–12 months |
+| P1 | KUN-PQ constraint system (full) | gated |
+| P2 | Full Rust rewrite | gated |
 
 ---
 
@@ -673,7 +673,7 @@ Without them:
 | After Phase C | ~9.5 | B+ |
 | After Phase D | ~10 | A− |
 
-**10/10 across the board is a 24–36 month program, not a weekend.** And
+**10/10 across the board is a 24–gated program, not a weekend.** And
 "10/10" is relative — Tier A systems (NIST standards) have decades of
 institutional backing. So 10/10 here means "10/10 for a Tier B system,"
 which is Tier A-adjacent. That is the right target.
@@ -990,10 +990,10 @@ NIST IR 8547	the deprecation timeline. RSA/ECC deprecated 2030, disallowed 2035.
 CNSA 2.0	the NSA suite. ML-KEM, ML-DSA, SLH-DSA, SHA-384/512.
 The phases
 Term	What it means
-Phase A	the cheap wins. 6 weeks. d=N, soundness, standards, no_srs.
-Phase B	the medium wins. 3-9 months. R1CS, second impl, formal spec, audit.
-Phase C	the expensive wins. 9-18 months. Audit report, IETF, bounty, WASM.
-Phase D	institutional. 18-36 months. Adoption, ISO, Tier A.
+Phase A	the cheap wins. gated. d=N, soundness, standards, no_srs.
+Phase B	the medium wins. gated. R1CS, second impl, formal spec, audit.
+Phase C	the expensive wins. gated. Audit report, IETF, bounty, WASM.
+Phase D	institutional. gated. Adoption, ISO, Tier A.
 The composite	5.5 today. 7.5 after A. 8.5 after B. 9.5 after C. 10 after D.
 The one thing that blocks everything
 The R1CS for Sections 2-6. The math is proven. 145 differential tests, 68 Rust native. But the circuit is two cells: the matmul and the purity. Sections 2-6 have no constraints. Without them, the 14 acceptance tests test Python functions, not a proof.
@@ -1156,10 +1156,10 @@ Every term, every equation, every constant, every method — in easy words.
 
 | Term | What it means |
 |---|---|
-| Phase A | the cheap wins. 6 weeks. d=N, soundness, standards, no_srs. |
-| Phase B | the medium wins. 3-9 months. R1CS, second impl, formal spec, audit. |
-| Phase C | the expensive wins. 9-18 months. Audit report, IETF, bounty, WASM. |
-| Phase D | institutional. 18-36 months. Adoption, ISO, Tier A. |
+| Phase A | the cheap wins. gated. d=N, soundness, standards, no_srs. |
+| Phase B | the medium wins. gated. R1CS, second impl, formal spec, audit. |
+| Phase C | the expensive wins. gated. Audit report, IETF, bounty, WASM. |
+| Phase D | institutional. gated. Adoption, ISO, Tier A. |
 | The composite | 5.5 today. 7.5 after A. 8.5 after B. 9.5 after C. 10 after D. |
 
 ### The one thing that blocks everything

@@ -31,7 +31,7 @@
   composed floor), not bytes.
 - The accumulator object is tiny (tip + links); it aggregates and orders
   the chain but does NOT fold verifier work. Verifier-work compression —
-  the actual recursion payoff — is the post-launch accumulation ladder
+  the actual recursion payoff — is the gated accumulation ladder
   (Nova-style folding, design §8).
 - Serialized sizes here are exact wire bytes; the M1 profiler's object
   walk counted ints at 8B and is retained only as the baseline artifact.

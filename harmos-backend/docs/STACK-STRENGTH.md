@@ -266,7 +266,7 @@ the margin is the product.
 **What is missing:**
 
 - The build (design signed, code not written)
-- The A7 measurement (Blake3 vs Poseidon2)
+- The A7 measurement — RUN 2026-12-05; Poseidon2 in-circuit (ruled)
 - The floor proof on paper (the argument is prose, not Lean)
 
 ### 6.4 The ZKML adaptation, in detail

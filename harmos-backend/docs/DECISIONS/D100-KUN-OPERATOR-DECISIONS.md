@@ -152,7 +152,7 @@ one rung at a time, and the charter says so.
 3. The E-series (E1, E3, E5, E7, E12, E13, E14) run against the constraints.
 4. KUN-PQ rung 7 of PQ-100 can be built.
 
-**Timeline:** 2–3 months of focused work after sign-off.
+**Timeline:** gated of focused work after sign-off.
 
 ---
 

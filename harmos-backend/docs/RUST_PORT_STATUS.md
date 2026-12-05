@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-11-28
 **Decision:** Hybrid. Rust for hot path (hash + sign + verify), Python for domain.
-**Full rewrite:** Post-launch, not now.
+**Full rewrite:** Gated, not now.
 
 ---
 
@@ -38,7 +38,7 @@
 | `RevocationList` (issue, verify) | ~200 | ~400 | Low |
 | `canonical_json_bytes` | ~50 | ~150 | Low (already fast) |
 
-**Total remaining:** ~1,950 LOC Rust. ~4-6 weeks of focused work.
+**Total remaining:** ~1,950 LOC Rust. ~gated of focused work.
 
 ---
 
@@ -53,9 +53,9 @@
 **What Rust doesn't fix:**
 - Domain logic bugs (bazar court, agora math) — rare, Python is fine
 - SQLAlchemy/FastAPI maturity — rewriting loses 4,700-test infrastructure
-- 6 weeks of sealed, tested, committed code
+- gated of sealed, tested, committed code
 
-**Verdict:** Hybrid gets 90% of the safety benefit for 5% of the cost. Full rewrite post-launch if justified.
+**Verdict:** Hybrid gets 90% of the safety benefit for 5% of the cost. Full rewrite gated if justified.
 
 ---
 

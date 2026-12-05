@@ -39,10 +39,10 @@ per design §5) is a hard gate before M5 merges.
 - The OUTER committed layer stays SHA-512 (D150) — untouched, audited.
 - The INNER circuit adopts Blake3 (~5-10x fewer gates than SHA-512
   in-circuit) — the WORK lands in K1 (Nova-style verifier folding,
-  post-launch), not now.
+  gated), not now.
 - Discipline: the change obeys test-14 cross-field differential and
   requires its own composed-floor appendix before K1 merges it.
-- Poseidon2-over-KoalaBear remains a post-launch alternative to be
+- Poseidon2-over-KoalaBear remains a gated alternative to be
   MEASURED against Blake3 during K1's design phase — the more advanced
   option wins on measured gate counts, not preference.
 - Until K1 ships, every committed artifact stays SHA-512; this ruling

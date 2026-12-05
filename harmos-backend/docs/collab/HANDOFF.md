@@ -25,7 +25,7 @@
 
 ## The two-path protocol (official)
 
-### Path to 8.5/10 — production-grade claim (~6 weeks)
+### Path to 8.5/10 — production-grade claim (~gated)
 
 | Item | Weight | Status |
 |---|---|---|
@@ -36,7 +36,7 @@
 | Docs (architecture + runbook) | +0.2 | Contract docs done, architecture/runbook pending |
 | Frontend marketplace screen | +0.1 | Pending |
 
-### Path to 9.5/10 — audit-defensible (~12 more weeks)
+### Path to 9.5/10 — audit-defensible (gated)
 
 | Item | Weight | Status |
 |---|---|---|
@@ -63,7 +63,7 @@
 
 **Why hybrid over pure:** 90% of recent bugs were seal-layer Python dynamism (`AttributeError: seal_key`, `TypeError: missing argument`, `UnsealedMutationError`). Rust catches all three at compile time. Domain bugs are rarer; SQLAlchemy/FastAPI mature; rewriting loses 4,700-test infrastructure.
 
-**Why not now:** S8c-2 is one function change from green. Rewriting today throws away 6 weeks of sealed, tested, committed code.
+**Why not now:** S8c-2 is one function change from green. Rewriting today throws away gated of sealed, tested, committed code.
 
 ---
 
@@ -240,7 +240,7 @@ Neon password visible in chat — rotate at end-of-project per Boss.
 - Mutation gate 0/0 on that plane's seal helpers
 - Guard-ON test proving every transition fires
 
-**Do not start Rust before S9 closes.** Hybrid is the answer. 6 weeks post-S9, not 6 months now.
+**Do not start Rust before S9 closes.** Hybrid is the answer. gated post-S9, not gated now.
 
 ---
 
@@ -1294,7 +1294,7 @@ Plus oracle: 2 (news item + correction) = 50 total.
 ### What's left
 
 - Rust PQCSigner port (oqs crate available)
-- KUN-PQ constraint system (post-launch, D100 + 12 tests owed)
+- KUN-PQ constraint system (gated, D100 + 12 tests owed)
 - Root ceremony (founder + 5 custodians + witness, end of project)
 - Frontend Merkle tree wiring (frontend AI, receipt_id opt-in ready)
 - Frontend bootscreen wiring (frontend AI)
@@ -1361,7 +1361,7 @@ custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
 
 - Rust PQCSigner (running)
 - Property tests (running)
-- KUN-PQ constraint system (post-launch, founder-gated)
+- KUN-PQ constraint system (gated, founder-gated)
 - Root ceremony (founder + 5 custodians + witness)
 - Frontend Merkle tree wiring (frontend AI)
 - Frontend bootscreen wiring (frontend AI)
@@ -1526,9 +1526,9 @@ custody 11, identity 9, bazar 13, agora 4, conclave 2, synod 1, ask 8, oracle 2.
 4. SLH enablement (D83) — co-signature form on checkpoint root
 5. 3 more per-plane judgements — not in handoff/ledger
 
-**Post-launch (5 items):**
-1. KUN-PQ constraint system — 2–3 months
-2. Full Rust rewrite — 6–12 months
+**Gated (5 items):**
+1. KUN-PQ constraint system — gated
+2. Full Rust rewrite — gated
 3. Rust MerkleTree class — ~500 LOC
 4. Rust RevocationList — ~400 LOC
 5. Rust canonical_json_bytes — ~150 LOC
@@ -1800,12 +1800,12 @@ ab5538e LiveRatesStrip → /v1/billing/currencies/quotes
 
 ---
 
-## POST-LAUNCH (5 items)
+## GATED (5 items)
 
 | # | Item | Time |
 |---|---|---|
-| 1 | KUN-PQ constraint system | 2–3 months |
-| 2 | Full Rust rewrite | 6–12 months |
+| 1 | KUN-PQ constraint system | gated |
+| 2 | Full Rust rewrite | gated |
 | 3 | Rust MerkleTree class | ~500 LOC |
 | 4 | Rust RevocationList | ~400 LOC |
 | 5 | Rust canonical_json_bytes | ~150 LOC |
@@ -1910,9 +1910,9 @@ ee887d1 fix: 4 audit findings — property test, oracle health, sealed models
 4. SLH enablement (D83)
 5. 3 more per-plane judgements
 
-**Post-launch (5 items):**
-1. KUN-PQ constraint system (2-3 months)
-2. Full Rust rewrite (6-12 months)
+**Gated (5 items):**
+1. KUN-PQ constraint system (gated)
+2. Full Rust rewrite (gated)
 3. Rust MerkleTree class (~500 LOC)
 4. Rust RevocationList (~400 LOC)
 5. Rust canonical_json_bytes (~150 LOC)
@@ -2193,7 +2193,7 @@ delegated signer, durable sealed admin
 |---|---|---|
 | `genesis_epoch` / `citadel_keys` still read by raw SQL | `main.py:40`, `lib/merkle.py` | ORM models exist but are unused; converting the reads is a separate change |
 | CI never green | workflow written, needs a push | environmental |
-| SDK unpublished | — | post-launch |
+| SDK unpublished | — | gated |
 
 ---
 
@@ -2296,7 +2296,7 @@ was two: `main.py:40` and `trees_service.py:116`. `lib/merkle.py` mentions
 | 2-6 | Founder: root ceremony, D100, KUN-PQ 12, SLH D83, 3 judgements | founder |
 | 7-9 | Ops: R2 creds, presenter loop, ACVP upstream | ops |
 | 10-14 | Frontend: bootscreen, corrections, feed_mode, health, stamp fx | frontend AI |
-| 15-16 | Post-launch: KUN-PQ system, full Rust rewrite | later |
+| 15-16 | Gated: KUN-PQ system, full Rust rewrite | later |
 
 CREDENTIAL_USED render is done — the ledger is mounted at `9be27df`.
 
@@ -2775,7 +2775,7 @@ transparent.
 
 **Mersenne31** (test 14). Cross-field agreement.
 
-### 86.3 Phase A — the cheap wins (6 weeks)
+### 86.3 Phase A — the cheap wins (gated)
 
 | # | Item | Row | Time | Status |
 |---|---|---|---|---|
@@ -2784,34 +2784,34 @@ transparent.
 | A3 | CI soundness check | 1 | done | **DONE** |
 | A4 | STANDARDS.md | 8 | done | **DONE** |
 | A5 | no_srs test | 2 | done | **DONE** |
-| A6 | ZK blinding + ZK.md | 3 | 2 weeks | **NEXT** |
-| A7 | Blake3 inner Merkle | 4 | 1 week | **NEXT** |
-| A8 | ML-KEM (FIPS 203) | 8 | 1 week | **NEXT** |
-| A9 | Genesis MPC ceremony | 10 | 6 weeks | pending |
+| A6 | ZK blinding + ZK.md | 3 | gated | **NEXT** |
+| A7 | Blake3 inner Merkle | 4 | gated | **NEXT** |
+| A8 | ML-KEM (FIPS 203) | 8 | gated | **NEXT** |
+| A9 | Genesis MPC ceremony | 10 | gated | pending |
 
-### 86.4 Phase B — the medium wins (3-9 months)
-
-| # | Item | Row | Time |
-|---|---|---|---|
-| B1 | R1CS for Sections 2-6 | — | 6 weeks |
-| B2 | Offline prover search | — | 4 weeks |
-| B3 | Recursive proof compression | 4 | 6 weeks |
-| B4 | Second implementation (Go/WASM) | 6 | 4 months |
-| B5 | Formal spec (Ecne + Lean + EasyCrypt) | 7 | 4 months |
-| B6 | Audit engagement + scoping | 9 | 2 months |
-| B7 | GPU prover | 5 | 4 weeks |
-
-### 86.5 Phase C — the expensive wins (9-18 months)
+### 86.4 Phase B — the medium wins (gated)
 
 | # | Item | Row | Time |
 |---|---|---|---|
-| C1 | Audit completion + public report | 9 | 4 months |
-| C2 | IETF draft submission | 8 | 3 months |
-| C3 | Bug bounty launch | 9 | 1 month |
-| C4 | WASM verifier + CLI + Docker | 6 | 2 months |
-| C5 | Conformance suite | 6 | 1 month |
+| B1 | R1CS for Sections 2-6 | — | gated |
+| B2 | Offline prover search | — | gated |
+| B3 | Recursive proof compression | 4 | gated |
+| B4 | Second implementation (Go/WASM) | 6 | gated |
+| B5 | Formal spec (Ecne + Lean + EasyCrypt) | 7 | gated |
+| B6 | Audit engagement + scoping | 9 | gated |
+| B7 | GPU prover | 5 | gated |
 
-### 86.6 Phase D — institutional (18-36 months)
+### 86.5 Phase C — the expensive wins (gated)
+
+| # | Item | Row | Time |
+|---|---|---|---|
+| C1 | Audit completion + public report | 9 | gated |
+| C2 | IETF draft submission | 8 | gated |
+| C3 | Bug bounty launch | 9 | gated |
+| C4 | WASM verifier + CLI + Docker | 6 | gated |
+| C5 | Conformance suite | 6 | gated |
+
+### 86.6 Phase D — institutional (gated)
 
 | # | Item | Row |
 |---|---|---|
@@ -2843,12 +2843,12 @@ transparent.
 **All 6 items shipped.** Bootscreen, corrections, feed_mode, health, stamp fx,
 CREDENTIAL_USED. F8 unblocked. Ledger mounted at 9be27df.
 
-### 86.10 Gated (not post-launch)
+### 86.10 Gated (not gated)
 
 | # | Item | Time |
 |---|---|---|
-| P1 | KUN-PQ constraint system (full) | 2-3 months |
-| P2 | Full Rust rewrite | 6-12 months |
+| P1 | KUN-PQ constraint system (full) | gated |
+| P2 | Full Rust rewrite | gated |
 
 ### 86.11 The one thing that blocks everything
 
@@ -3116,9 +3116,9 @@ This session was 100% KUN. The platform was VERIFIED, not modified:
    -> emit, iterating per the Method of Ascending Certificate with
    per-step interval bounds (al-Kashi). The finder (M1) and the circuit
    (Section 6) exist; M2 chains them.
-2. ZK blinding wired into the prover path (layer exists, integration ~1wk)
-3. A8 — ML-KEM (FIPS 203), ~1wk
-4. B3 — recursive proof compression, ~6wks
+2. ZK blinding wired into the prover path (layer exists, integration gated)
+3. A8 — ML-KEM (FIPS 203), gated
+4. B3 — recursive proof compression, gated
 5. Locate SOUNDNESS.md / STANDARDS.md (§86.1 claims DONE; not in docs/ —
    likely another path; verify before rebuilding)
 6. Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
@@ -3152,9 +3152,9 @@ assembled matrix. 39 tests across the four milestones.
 
 ### 89.11 KUN prover track — what remains
 
-- ZK blinding wired into the prover path (layer exists, ~1wk)
-- A8 — ML-KEM (FIPS 203), ~1wk
-- B3 — recursive proof compression, ~6wks
+- ZK blinding wired into the prover path (layer exists, gated)
+- A8 — ML-KEM (FIPS 203), gated
+- B3 — recursive proof compression, gated
 - Locate SOUNDNESS.md / STANDARDS.md (claimed DONE in §86.1, not in
   docs/ — verify path before rebuilding)
 - Held: push (founder), B4/B5/B7, A9 MPC, F1 root ceremony, F4 SLH, F5
@@ -3236,12 +3236,12 @@ they list as pending has since landed. The authoritative remaining list:
 **UNGATED KUN — exactly one item remains:**
 | Item | Est. |
 |---|---|
-| B3 — recursive proof compression | ~6 wks |
+| B3 — recursive proof compression | ~gated |
 
 **Founder-gated:** F1 root ceremony · F4 SLH (D83) · F5 three
 per-plane judgements · A9 Genesis MPC · PUSH (25+ local commits held).
 
-**Post-launch:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1-C3
+**Gated:** B4 Go/WASM · B5 formal spec · B7 GPU prover · C1-C3
 (GATED) · C4/C5 · D1-D3.
 
 **Platform (parked, verified 4,902/0):** O1 R2 creds · O2 presenter
@@ -3317,10 +3317,10 @@ commits to the whole chain in order; wire parsers strict (count == len(links)).
 ### 90.4 Decisions & honest boundaries (standing)
 
 - F6 degree 8 signed · D100 residual-only/sixteen rows/N=7 · fourteen tests 14/14 ·
-  inner-hash FOUNDER RULING (2026-12-03): **B — Blake3 for the inner circuit, work deferred to K1/post-launch**; outer layer stays SHA-512 (D150); Poseidon2 to be measured against Blake3 in K1's design phase.
+  inner-hash FOUNDER RULING (2026-12-03): **B — Blake3 for the inner circuit, work deferred to K1/gated**; outer layer stays SHA-512 (D150); Poseidon2 to be measured against Blake3 in K1's design phase.
 - Recursion proves verifier compliance; adds no strength beyond the outer FRI.
 - Accumulator aggregates/orders; does NOT fold verifier work — Nova-style folding is
-  the post-launch payoff.
+  the gated payoff.
 - Adopted compression is batched f=4 only; certificates restate the witness (binding +
   auditability, not bytes).
 
@@ -3343,7 +3343,7 @@ commits to the whole chain in order; wire parsers strict (count == len(links)).
 
 ### 90.6 Current state & what remains
 
-- **Ungated KUN: NONE.** Post-launch only: B4 Go/WASM (4mo) · B5 formal spec (4mo) ·
+- **Ungated KUN: NONE.** Gated only: B4 Go/WASM (4mo) · B5 formal spec (4mo) ·
   B7 GPU prover (4wks) · Nova-style verifier folding · C1–C3 (GATED) · C4/C5 · D1–D3.
 - **GATED (founder):** F1 root ceremony · F4 SLH (D83) · F5 three per-plane judgements ·
   A9 Genesis MPC · **PUSH (~40 local commits incl. kun-gate.yml + all of B3)**.
@@ -4495,7 +4495,7 @@ sets the env — same setup as seal-gate, different test selection.
 
 **Second-run conclusions:** kun-gate **failure** · seal-gate **failure**.
 
-## 110. LANGUAGE DOCTRINE — NO DURATIONS, NO POST-LAUNCH (2026-12-04)
+## 110. LANGUAGE DOCTRINE — NO DURATIONS, NO GATED (2026-12-04)
 
 ### 110.1 The rule
 
@@ -4965,7 +4965,7 @@ Deviations:
    at N=8, not the hash primitive.
 3. §2 "same structure" — now asserted in folding.py and folding.rs
    (ValueError / assert_eq) rather than an IndexError.
-4. §110 violation inside the signed doc itself: it carries "4-6 week
+4. §110 violation inside the signed doc itself: it carries "4-gated
    build" and a "Week 1..6" table. Fix on next touch (§112).
 
 ### 119.7 The fold formula — r/r² coefficients corrected

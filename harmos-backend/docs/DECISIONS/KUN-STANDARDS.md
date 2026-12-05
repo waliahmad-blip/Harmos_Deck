@@ -139,7 +139,7 @@ sound.
 **The fix:** add ML-KEM-1024 to the transport layer. One library
 (`liboqs` already has it), one config change. **Not a proof-layer change.**
 
-**Timeline:** Phase A, 1 week.
+**Timeline:** Phase A, gated.
 
 ### Gap 2 — Blake3 is not FIPS
 
@@ -153,7 +153,7 @@ inner Merkle tree would fail that mandate.
 fast) and `Sha512` (outer, FIPS). The buyer chooses. **Not a proof-layer
 change.**
 
-**Timeline:** Phase A, 1 week.
+**Timeline:** Phase A, gated.
 
 ### Gap 3 — no IETF draft
 
@@ -166,7 +166,7 @@ KUN-PQ has no IETF draft.
 **The fix:** submit the spec as an IETF draft. The process is slow; the
 draft itself is the artifact.
 
-**Timeline:** Phase C, 3 months.
+**Timeline:** Phase C, gated.
 
 ---
 

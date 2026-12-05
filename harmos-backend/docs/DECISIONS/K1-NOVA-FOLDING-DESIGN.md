@@ -1,6 +1,6 @@
 # K1 — NOVA-STYLE VERIFIER FOLDING: DESIGN APPENDIX
 
-**Status:** DESIGN — the gate before the 4–6 week build. No code lands until this is reviewed and signed.
+**Status:** DESIGN — the gate before the 4–gated build. No code lands until this is reviewed and signed.
 **Authority:** §90.4 (honest boundary), founder ruling B (2026-12-03, A7 inner hash), floor §5 discipline.
 **Predecessor:** B3 (recursive proof compression) closed at §90 — batched f=4, 7.74× compression, floor 124.83 bits preserved at every stage.
 
@@ -39,7 +39,7 @@ The key property: the folded instance is **smaller than the sum of its parts** �
 
 Recursion proves verifier compliance; it adds no strength beyond the outer FRI. Folding reduces verifier **work**, not verifier **trust**. A folded proof is exactly as sound as the outer FRI — no more, no less.
 
-The accumulator aggregates and orders; it does NOT fold verifier work. Nova-style folding is the post-launch payoff — this document is the design for that payoff, not a claim it has landed.
+The accumulator aggregates and orders; it does NOT fold verifier work. Nova-style folding is the gated payoff — this document is the design for that payoff, not a claim it has landed.
 
 ## 5. Floor §5 discipline — the soundness statement
 
@@ -79,7 +79,7 @@ Founder ruling B (2026-12-03): Blake3 for the inner circuit, work deferred to K1
 4. The honest boundary accepted in writing (§90.4)
 5. The build plan below approved
 
-## 8. The build plan (4–6 weeks)
+## 8. The build plan (gated)
 
 | Week | Deliverable |
 |---|---|
@@ -95,7 +95,7 @@ Founder ruling B (2026-12-03): Blake3 for the inner circuit, work deferred to K1
 - That folding has landed (it has not — this is the design)
 - That folding raises soundness (it does not — it preserves the floor)
 - That Blake3 is chosen (it is measured, not assumed)
-- That the 4–6 week estimate is certain (it is the plan, not the promise)
+- That the 4–gated estimate is certain (it is the plan, not the promise)
 
 ## 10. The one-line summary
 

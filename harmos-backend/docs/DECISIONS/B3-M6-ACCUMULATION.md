@@ -28,6 +28,6 @@
 
 Verifier work is O(links) certificate checks. The chain aggregates and
 orders; it does NOT fold verifier work. Nova-style folding of the
-verifier is the post-launch ladder (design §8). The floor is unchanged:
+verifier is the gated ladder (design §8). The floor is unchanged:
 the chain adds hash-collision terms only, dominated by the existing
 SHA-512 terms in B3-M5-COMPOSED-FLOOR.md.
