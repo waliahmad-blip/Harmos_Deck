@@ -102,7 +102,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install uv==0.12.23
           uv sync --frozen --no-dev
-          uv pip install --python .venv/bin/python pytest pytest-asyncio hypothesis
+          # Test tools pinned to the LOCK versions. A bare
+          # `uv pip install pytest` re-resolves to pytest 9.x and drifts
+          # (caught in run 47504519727: pytest 9.2.0 / pytest-asyncio
+          # 1.5.0 installed against a lock that froze 8.4.2 / 0.26.0).
+          uv pip install --python .venv/bin/python \
+            "pytest==8.4.2" "pytest-asyncio==0.26.0" hypothesis
           # --no-deps: the package itself only. A bare `-e .` re-resolves
           # dependencies and can drag fastapi back to 0.165.1 — the exact
           # drift this step exists to prevent.
@@ -110,7 +115,10 @@ jobs:
 
       - name: Verify liboqs versions
         run: |
-          python - <<'PY'
+          # .venv/bin/python: uv sync installs into .venv; the bare
+          # `python` is the system interpreter and cannot see oqs
+          # (run 47504519727: ModuleNotFoundError: No module named 'oqs').
+          .venv/bin/python - <<'PY'
           import oqs
           # liboqs-python does not expose __version__; probe the real API.
           version = getattr(oqs, "oqs_python_version", None)
@@ -124,7 +132,7 @@ jobs:
           PY
 
       - name: ACVP gate
-        run: pytest tests/test_acvp_nist.py -q -p no:warnings
+        run: .venv/bin/python -m pytest tests/test_acvp_nist.py -q -p no:warnings
 
       - name: Full suite
-        run: pytest tests/ -q -p no:warnings --tb=short
+        run: .venv/bin/python -m pytest tests/ -q -p no:warnings --tb=short

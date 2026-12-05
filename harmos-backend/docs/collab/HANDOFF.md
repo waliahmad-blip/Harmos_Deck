@@ -4983,3 +4983,22 @@ coefficients swapped. Every folded instance failed satisfaction while
 every flat one passed; the differential against Rust agreed on the wrong
 answer because both languages carried the same error. Corrected in
 folding.py and folding.rs; the floor test now passes.
+
+### 119.8 Seal-gate resolver fix, second pass — venv interpreter + pinned tools
+
+Run 47504519727 failed at step 9 with `ModuleNotFoundError: No module
+named 'oqs'`. Two causes, both from the first resolver fix:
+
+1. `uv sync` installs into `.venv/`; the verify/ACVP/suite steps ran
+   bare `python` (the system interpreter), which cannot see the venv.
+   The old `pip install -e .` had landed in system python, masking this.
+   Fix: every downstream step uses `.venv/bin/python`.
+2. The explicit `uv pip install pytest pytest-asyncio hypothesis`
+   re-resolved to pytest 9.2.0 / pytest-asyncio 1.5.0 against a lock
+   that froze 8.4.2 / 0.26.0 — the same drift class as the fastapi
+   0.162.0->0.165.1 injury. Fix: test tools pinned to the lock versions;
+   only hypothesis (absent from the lock) floats.
+
+Trap-class addition: an unpinned install line inside a lock-based
+workflow defeats the lock. Every install after `uv sync --frozen` must
+either pin to the lock or be a package the lock does not carry.
