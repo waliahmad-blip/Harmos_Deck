@@ -5160,3 +5160,30 @@ own architecture), not a lookup S-box.
 
 lookup_sbox_full(x) == pow(x, 7, P) for every sampled x (200 random +
 boundary cases). The lookup S-box is CORRECT; it is simply not cheaper.
+
+---
+
+## 123. THE SEAL-GATE TIMEOUT — 30 minutes cannot hold a 30:34 suite
+
+### 123.1 The finding
+
+Run 47508726224 completed as `cancelled` at 30m16s. The job's
+`timeout-minutes: 30` is shorter than the suite it runs: the full suite
+takes 30:34 locally (1834s, §117), and the liboqs builds + ACVP gate add
+~10 minutes on top. Every run that gets past the install step is
+guaranteed to be killed.
+
+This is why P1 has not closed: the earlier failures (12m35s, 12m53s) died
+at step 9 before reaching the suite; the runs that survive step 9 hit the
+wall.
+
+### 123.2 The fix
+
+`timeout-minutes: 30` -> `60`. The suite plus builds fits comfortably.
+
+### 123.3 What this means for P1
+
+P1 closes on the first run that (a) installs from the lock, (b) sees oqs
+via .venv/bin/python, and (c) is not killed by the timeout. (a) and (b)
+landed at 239e8d8; (c) lands here. The next run is the first honest
+verdict.
