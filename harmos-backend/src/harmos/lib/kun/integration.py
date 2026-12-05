@@ -23,6 +23,7 @@ from harmos.lib.kun.folding import FoldedInstance, Instance, satisfies
 from harmos.lib.kun.folded_prover import fold_n, verify_folded
 from harmos.lib.kun.poseidon2_hb import P
 from harmos.lib.kun.transcript_p2 import TranscriptP2
+from harmos.lib.kun.transcript import Transcript
 
 
 def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
