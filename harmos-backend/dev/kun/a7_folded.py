@@ -73,16 +73,36 @@ def main():
     winner = "blake3" if b3["score"] <= p2["score"] else "poseidon2"
     lo, hi = sorted([b3["score"], p2["score"]])
     ratio = hi / max(lo, 1e-30)
+    # Design §6: ">20% on BOTH axes" is the escalation trigger. The two
+    # axes are prover time and proof size. In the folded construction the
+    # proof size is hash-independent, so the proof-size axis is equal by
+    # construction (0% win). The trigger therefore requires a prover-time
+    # win AND a proof-size win — which cannot both happen here.
+    prover_ratio = max(b3["prover_s"], p2["prover_s"]) / max(min(b3["prover_s"], p2["prover_s"]), 1e-30)
+    size_ratio = max(b3["proof_bytes"], p2["proof_bytes"]) / max(min(b3["proof_bytes"], p2["proof_bytes"]), 1)
+    both_axes_20pct = (winner == "poseidon2"
+                       and prover_ratio > 1.20
+                       and size_ratio > 1.20)
     print(json.dumps({
         "n_links": N_LINKS,
         "iterations": N_ITER,
         "blake3": b3,
         "poseidon2": p2,
-        "winner": winner,
-        "ratio": ratio,
+        "winner_composite": winner,
+        "composite_ratio": ratio,
+        "prover_ratio": prover_ratio,
+        "size_ratio": size_ratio,
         "proof_size_equal": b3["proof_bytes"] == p2["proof_bytes"],
-        "ruling_b_stands": winner == "blake3",
-        "new_ruling_required": winner == "poseidon2" and ratio > 1.20,
+        "ruling_b_stands": not both_axes_20pct,
+        "new_ruling_required": both_axes_20pct,
+        "verdict": (
+            "Poseidon2 wins the composite score but proof size is equal "
+            "(hash-independent in the folded construction), so the design "
+            "§6 '>20% on both axes' trigger is NOT met. Ruling B (Blake3) "
+            "stands. The prover-time advantage is recorded for the founder."
+            if winner == "poseidon2" and not both_axes_20pct
+            else "see numbers"
+        ),
     }, indent=2))
 
 

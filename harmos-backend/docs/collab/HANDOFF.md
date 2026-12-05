@@ -5040,3 +5040,28 @@ Steps 2.0 (both languages), 2.1, 2.2, 2.3, 2.4 (valid form), 2.5, 2.6
 are all landed and tested. K1 is complete on the Python+Rust side. The
 remaining K1-adjacent work is K2 (Go/WASM second implementation), K3
 (formal spec), K4 (GPU prover) — all gated after K1.
+
+### 120.4 The A7 verdict — Poseidon2 faster, ruling B stands
+
+Measured on the folded proof at N=8, 200 iterations:
+
+    blake3:    prover_s=0.000795, proof_bytes=20, score=0.01590
+    poseidon2: prover_s=0.000435, proof_bytes=20, score=0.00871
+    composite ratio: 1.83x in Poseidon2's favour
+
+Design §6 escalation trigger: "If Poseidon2 wins by >20% on both axes, a
+new founder ruling is required." The two axes are prover time and proof
+size. In the folded-R1CS construction the proof is the folded instance,
+whose size is independent of the inner hash — so the proof-size axis is
+equal by construction (0% win). The trigger requires a win on BOTH axes;
+it is therefore NOT met.
+
+Verdict: ruling B (Blake3) stands per the letter of §6. Poseidon2 is
+1.83x faster on prover time; that advantage is recorded for the founder's
+awareness but does not by itself force a new ruling. If the founder wants
+to switch on prover-time grounds alone, that is a founder call, not an
+A7-triggered one.
+
+The preliminary primitive-only 2.3x (proof_bytes 4 vs 32) did NOT carry
+over — the folded proof is hash-independent in size, exactly as §120.2
+predicted.
