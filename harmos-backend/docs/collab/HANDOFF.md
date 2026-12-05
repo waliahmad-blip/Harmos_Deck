@@ -3343,8 +3343,8 @@ commits to the whole chain in order; wire parsers strict (count == len(links)).
 
 ### 90.6 Current state & what remains
 
-- **Ungated KUN: NONE.** Gated only: B4 Go/WASM (4mo) · B5 formal spec (4mo) ·
-  B7 GPU prover (4wks) · Nova-style verifier folding · C1–C3 (GATED) · C4/C5 · D1–D3.
+- **Ungated KUN: NONE.** Gated only: B4 Go/WASM (gated) · B5 formal spec (gated) ·
+  B7 GPU prover (gated) · Nova-style verifier folding · C1–C3 (GATED) · C4/C5 · D1–D3.
 - **GATED (founder):** F1 root ceremony · F4 SLH (D83) · F5 three per-plane judgements ·
   A9 Genesis MPC · **PUSH (~40 local commits incl. kun-gate.yml + all of B3)**.
 - **Platform (parked, verified 4,902/0):** O1 R2 creds · O2 presenter loop · O3 ACVP
