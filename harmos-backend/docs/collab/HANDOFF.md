@@ -5219,3 +5219,37 @@ spec for the transcript.
 `cd harmos-kun-go && go build -o kun_hash_diff .` — no external
 dependencies, standard library only. The binary is not committed; the
 test skips when absent (same pattern as the Rust CLIs).
+
+---
+
+## 125. K2 COMPLETION — the Go folding layer, three-way agreement
+
+### 125.1 What landed
+
+`harmos-kun-go/folding.go` — the fold formula in Go, mirroring
+harmos.lib.kun.folding exactly. The CLI gains a `fold:` command
+(JSON in, JSON out). `tests/test_kun_go_fold_differential.py` proves
+byte-identical output against Python.
+
+### 125.2 Why this layer specifically
+
+The fold formula is where the r/r2 swap lived (§119.7). Python and Rust
+agreed on the WRONG answer because both carried the same error — the
+differential passed while the math was wrong. That is the exact failure
+mode E13 exists to catch. A third implementation written from the spec,
+not from the other two, is the only proof the spec is unambiguous.
+
+The Go code carries the correct formula with the §6.3 citation in the
+comment: Cz = Cz1 + r*T + r²*Cz2.
+
+### 125.3 The differential
+
+20 random instance pairs, byte-identical on az/bz/cz/t and on the
+satisfies verdict. The falsifier: a corrupted instance is rejected by
+both Python and Go.
+
+### 125.4 K2 status
+
+The cipher layer (blake3, poseidon2, transcript) and the folding layer
+now have three implementations each: Python, Rust, Go. Byte-identical
+across all three. K2 is complete.

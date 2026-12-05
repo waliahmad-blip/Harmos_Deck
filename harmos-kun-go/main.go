@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"encoding/binary"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"math/bits"
 	"os"
@@ -377,6 +378,28 @@ func main() {
 		tr := newTranscript(domain)
 		tr.absorb(label, msg)
 		fmt.Println(hex.EncodeToString(tr.challenge(n)))
+	case strings.HasPrefix(input, "fold:"):
+		var payload struct {
+			I1 Instance `json:"i1"`
+			I2 Instance `json:"i2"`
+			R  uint32   `json:"r"`
+		}
+		if err := json.Unmarshal([]byte(strings.TrimPrefix(input, "fold:")), &payload); err != nil {
+			fmt.Fprintln(os.Stderr, "bad json:", err)
+			os.Exit(1)
+		}
+		acc := fromInstance(payload.I1)
+		folded, err := fold(acc, payload.I2, payload.R)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		out := map[string]interface{}{
+			"az": folded.Az, "bz": folded.Bz, "cz": folded.Cz,
+			"x": folded.X, "t": folded.T, "satisfies": satisfies(folded),
+		}
+		b, _ := json.Marshal(out)
+		fmt.Println(string(b))
 	default:
 		fmt.Fprintln(os.Stderr, "unknown command")
 		os.Exit(1)
