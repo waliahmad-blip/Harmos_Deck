@@ -63,7 +63,11 @@ def main() -> int:
     bundle = {
         plane: RevocationList.issue(
             genesis, key_class=key_class, plane=plane, sequence=1_000_000,  # supersede anything the conftest installs
-            issued_at=now, expires_at=now + 86400, entries=[])
+            issued_at=now,
+            # TTL from env (default 30 days). The timer rotates daily;
+            # a 30-day TTL gives 29 days of margin if a rotation fails.
+            expires_at=now + int(os.environ.get("HARMOS_BUNDLE_TTL_DAYS", "30")) * 86400,
+            entries=[])
         for plane in sorted(REQUIRED_PLANES)
     }
 
