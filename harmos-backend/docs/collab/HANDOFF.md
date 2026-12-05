@@ -5726,3 +5726,23 @@ BLUEPRINT.md is the original plan doc. Sweeping its durations to
 with week counts) is still duration-shaped. The cleaner long-term move
 is to retire it — mark it historical, point to STACK-STRENGTH.md and
 the handoff as the living record. Founder decision, not a sweep.
+
+## CI-FIX (2026-12-05) — hypothesis, billing block, repo root, three traps
+
+- ci.yml:113 installs hypothesis==6.170.17 (pinned; not in uv.lock). The 24 collection errors on aeaa51e were all ModuleNotFoundError: hypothesis. The postgres job's line 156 is untouched — its two files do not import hypothesis and passed green.
+- seal-gate.yml:113 already installed hypothesis, unpinned. That is why seal-gate was green while ci.yml was red: the fix existed in one workflow and never reached the other. seal-gate should eventually take the same pin.
+- CI VERDICT BLOCKED ON BILLING. cc0387f's runs (CI 47582826675, kun-gate 47582826763, seal-gate 47582826694) all failed in 2s: "The job was not started because recent account payments have failed or your spending limit needs to be increased." Every job, every workflow. Not a code failure. Founder action: GitHub Settings -> Billing & plans. Until resolved, no CI verdict is obtainable and every push shows the same 2s X.
+- The push gate was satisfied by the local simulation: 5784 passed, 23 skipped, 1 xfailed, 2 xpassed in 1839.28s (30:39), run with the workflow's own 8 env vars and .env stashed. That is the gate's literal requirement.
+- The 842s "collection anomaly" is explained, not a defect: collection is import-bound (the whole app graph loads through conftest). The full suite at 1839s matches §117's recorded 30:34.
+- 2 xpassed: two xfail markers are stale. With strict=False they do not fail the run. Cleanup item, not a gate.
+- ci.yml's test job is a weaker gate than seal-gate's — no HARMOS_REVOCATION_* env, no ACVP gate, no liboqs build — and the suite is green anyway. The bundle is not needed for the suite; seal-gate's extra steps are belt-and-braces.
+- The real handoff's last commit before this one was 0754ea3, behind HEAD. It drifted. Update it at every milestone, not only when a block remembers to.
+
+### Traps (each was paid for)
+
+- `>>` CREATES the file. The handoff lives at harmos-backend/docs/collab/HANDOFF.md; a heredoc append run from the repo root created a stray 11-line docs/collab/HANDOFF.md that cc0387f committed. Assert the target exists before appending, and remember the handoff path is relative to harmos-backend/, not the repo root.
+- ALL JOBS X IN 2s = billing, not code. Read the annotation before root-causing a test failure that never ran.
+- A CI simulation that stashes .env must export the workflow's own env: block, or conftest dies on SECRET_KEY before any test runs.
+- `set -euo pipefail` pasted into an interactive shell closes the terminal on first failure. Verification blocks go through a script file.
+- `find /data/Omen/AI_Projects` floods with noorix-gateway's vendored Rust crates. Scope find to the target tree.
+- The repo root is "/data/Omen/AI_Projects/Harmos AI/", not harmos-backend/. The backend is a subdirectory; pathspec-relative `git ls-files` from the subdirectory silently matches nothing outside it.
