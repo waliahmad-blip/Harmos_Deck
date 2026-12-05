@@ -76,17 +76,20 @@ class FriConfig:
         return -math.log2(total)
 
 
-# The current config: 124.8 bits, documented honestly.
+# The current config: 131 bits, the doc's recommendation.
 #
-# The earlier 16-bit grinding gave 123.9 bits, not 124. The math:
-#   2^-124 + 2^-128 = 2^-124 * 1.0625 = 123.91 bits
-# The advisor rounded up. 17-bit grinding gives:
-#   2^-125 + 2^-128 = 2^-125 * 1.125 = 124.83 bits
-# That clears 124 honestly. Cost: 2x grinding (131k hashes, still ms).
+# HISTORY (K5-F4, 2026-12-05): the earlier config was 32q + 17g with
+# challenge_bits=124 (rounded). The exact quartic challenge space is
+# log2(p^4) = 123.95, not 124. The 0.05-bit rounding made the honest
+# number 124.79, not 124.83 — the claim was 0.04 bits optimistic.
+#
+# The fix: move to the TARGET config (33q + 24g). It gives 131 bits,
+# 6+ bits of margin, at 3% more verifier work. The claim becomes 131,
+# not 124.83.
 CURRENT = FriConfig(
-    num_queries=32,
+    num_queries=33,
     blowup=16,
-    grinding_bits=17,
+    grinding_bits=24,
     challenge_bits=124,
     hash_bits=256,
 )

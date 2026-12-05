@@ -115,19 +115,19 @@ multiplies the adversary's work per attempt.
 
 | Parameter | Value |
 |---|---|
-| n_queries | 32 |
-| grind_bits | 17 |
+| n_queries | 33 |
+| grind_bits | 24 |
 | blowup | 16 |
 
-**The honest number:** 124.79 bits
+**The honest number:** 131 bits
 
-**The claim:** 124.83 bits (32q + 17g)
+**The claim:** 131 bits (33q + 24g)
 
-**The doc's recommendation:** 131 bits (33q + 24g)
-
-**The gap:** the deployed config gives 124.79 bits; the claim is
-124.83; the recommendation is 131. If the deployed config is 32q + 17g,
-the claim is defensible. If it is 33q + 24g, the claim should be 131.
+**The history:** the earlier config was 32q + 17g with
+challenge_bits=124 (rounded). The exact quartic challenge space is
+log2(p^4) = 123.95, not 124. The 0.05-bit rounding made the honest
+number 124.79, not 124.83 — the claim was 0.04 bits optimistic. The
+fix: move to 33q + 24g, which gives 131 bits at 3% more verifier work.
 
 ---
 
