@@ -134,6 +134,18 @@ jobs:
           print("oqs module shape: OK")
           PY
 
+      # Build the Rust differential CLIs — the KUN tests invoke them.
+      - name: Build Rust differential CLIs
+        run: |
+          cd ../harmos-kun-rs
+          cargo build --release
+          cd ../harmos-backend
+
+      # Generate a signed revocation bundle — the gateway refuses to start
+      # without one, and CI has no rotation timer.
+      - name: Generate revocation bundle
+        run: .venv/bin/python dev/ci/gen_revocation_bundle.py
+
       - name: ACVP gate
         run: .venv/bin/python -m pytest tests/test_acvp_nist.py -q -p no:warnings
 

@@ -35,16 +35,24 @@ def available() -> bool:
 
 
 def fold_round(evals: list[int], domain: list[int], alpha: int) -> list[int]:
-    """One FRI fold round. GPU when available, CPU otherwise."""
+    """One FRI fold round. GPU when available, CPU otherwise.
+
+    The GPU kernel takes inv2x = 1/(2*domain[i]) precomputed on the host.
+    The first landing passed the raw domain and exponentiated per thread —
+    62 modular inverses per thread, which made the GPU 3x SLOWER than the
+    CPU at 1024 elements. Precomputing here removes all of it.
+    """
     lib = _load()
     if lib is None:
         half = len(evals) // 2
         return [fri._fold(evals[i], evals[i + half], domain[i], alpha)
                 for i in range(half)]
     import numpy as np
+    half = len(evals) // 2
+    inv2x = [fri.fp_inv(fri.fp_mul(2, domain[i])) for i in range(half)]
     e = np.array(evals, dtype=np.uint32)
-    d = np.array(domain, dtype=np.uint32)
-    out = lib.fold_round(e, d, alpha)
+    ix = np.array(inv2x, dtype=np.uint32)
+    out = lib.fold_round(e, ix, alpha)
     return out.tolist()
 
 

@@ -1,4 +1,4 @@
-"""K4 benchmark — honest: refuses to claim GPU numbers when CUDA is absent."""
+"""K4 benchmark — honest, multi-size, refuses to claim GPU numbers when absent."""
 import time, secrets, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "src"))
 from harmos.lib.kun import fri, cuda_fri
@@ -14,17 +14,21 @@ def bench(label, fn, n=20):
     print(f"  {label:<40} {dt*1e3:9.3f} ms")
     return dt
 
-print("── FRI fold round (1024 evals) ──")
-evals = [secrets.randbelow(fri.FP) for _ in range(1024)]
-dom = fri.domain(1024)
-alpha = secrets.randbelow(fri.FP)
-cpu = bench("CPU", lambda: [fri._fold(evals[i], evals[i+512], dom[i], alpha) for i in range(512)])
-gpu = bench("GPU", lambda: cuda_fri.fold_round(evals, dom, alpha))
-print(f"  speedup: {cpu/gpu:.1f}x")
+print("── FRI fold round — scaling ──")
+for size in (1024, 4096, 16384, 65536):
+    evals = [secrets.randbelow(fri.FP) for _ in range(size)]
+    dom = fri.domain(size)
+    alpha = secrets.randbelow(fri.FP)
+    half = size // 2
+    cpu = bench(f"CPU size={size}", lambda: [fri._fold(evals[i], evals[i+half], dom[i], alpha) for i in range(half)], n=10)
+    gpu = bench(f"GPU size={size}", lambda: cuda_fri.fold_round(evals, dom, alpha), n=10)
+    print(f"  speedup: {cpu/gpu:.2f}x")
+    print()
 
-print()
-print("── Merkle root (1024 leaves) ──")
-leaves = [fri.leaf_hash(secrets.randbelow(fri.FP)) for _ in range(1024)]
-cpu = bench("CPU", lambda: fri.merkle_root(leaves))
-gpu = bench("GPU", lambda: cuda_fri.merkle_root(leaves))
-print(f"  speedup: {cpu/gpu:.1f}x")
+print("── Merkle root — scaling ──")
+for size in (1024, 4096, 16384):
+    leaves = [fri.leaf_hash(secrets.randbelow(fri.FP)) for _ in range(size)]
+    cpu = bench(f"CPU size={size}", lambda: fri.merkle_root(leaves), n=10)
+    gpu = bench(f"GPU size={size}", lambda: cuda_fri.merkle_root(leaves), n=10)
+    print(f"  speedup: {cpu/gpu:.2f}x")
+    print()
