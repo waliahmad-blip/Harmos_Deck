@@ -25,7 +25,7 @@ class OracleNewsItemModel(Base, SealedEntityMixin):
     author: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     published_at: Mapped[float] = mapped_column(Float, index=True)
     retrieved_at: Mapped[float] = mapped_column(Float)
-    topic: Mapped[str] = mapped_column(String(64), index=True)
+    topic: Mapped[str] = mapped_column(String(128), index=True)
     assets: Mapped[list] = mapped_column(JSON, default=list)
     stance: Mapped[str] = mapped_column(String(16), default="neutral")
     content_hash: Mapped[str] = mapped_column(String(128), index=True)

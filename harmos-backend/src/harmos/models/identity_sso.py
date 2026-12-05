@@ -41,7 +41,7 @@ class IdentityPrincipalModel(Base, SealedEntityMixin):
     __seal_plane__ = "identity"
     __seal_object_type__ = "identity_principal"
 
-    principal_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    principal_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     phone_e164: Mapped[Optional[str]] = mapped_column(String(32), unique=True, nullable=True)
     email: Mapped[Optional[str]] = mapped_column(String(256), unique=True, nullable=True)
     display_name: Mapped[str] = mapped_column(String(128), default="")
@@ -68,11 +68,11 @@ class IdentityCredentialModel(Base, SealedEntityMixin):
     __seal_object_type__ = "identity_credential"
 
     credential_id: Mapped[str] = mapped_column(String(256), primary_key=True)
-    principal_id: Mapped[str] = mapped_column(String(64), index=True)
+    principal_id: Mapped[str] = mapped_column(String(128), index=True)
     public_key: Mapped[str] = mapped_column(Text)
     sign_count: Mapped[int] = mapped_column(Integer, default=0)
-    transports: Mapped[str] = mapped_column(String(64), default="")
-    aaguid: Mapped[str] = mapped_column(String(64), default="")
+    transports: Mapped[str] = mapped_column(String(128), default="")
+    aaguid: Mapped[str] = mapped_column(String(128), default="")
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)
     last_used_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     revoked_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
@@ -102,15 +102,15 @@ class IdentityCapabilityModel(Base, SealedEntityMixin):
     __seal_plane__ = "identity"
     __seal_object_type__ = "identity_capability"
 
-    capability_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    capability_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     realm_id: Mapped[str] = mapped_column(String(128), index=True)
     purpose: Mapped[str] = mapped_column(String(16), index=True)
-    nonce: Mapped[str] = mapped_column(String(64), unique=True)
-    issued_by: Mapped[str] = mapped_column(String(64), default="")
+    nonce: Mapped[str] = mapped_column(String(128), unique=True)
+    issued_by: Mapped[str] = mapped_column(String(128), default="")
     envelope_json: Mapped[str] = mapped_column(Text, default="")
     expires_at: Mapped[float] = mapped_column(Float)
     consumed_at: Mapped[Optional[float]] = mapped_column(Float, nullable=True, index=True)
-    consumed_by: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    consumed_by: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     evidence_class: Mapped[str] = mapped_column(
         String(24), default="SOVEREIGN_PQ", index=True)
     created_at: Mapped[float] = mapped_column(Float, default=utc_now)

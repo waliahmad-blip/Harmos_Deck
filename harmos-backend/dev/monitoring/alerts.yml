@@ -1,0 +1,40 @@
+# Harmos — Prometheus alert rules (rung 2: observability)
+# Wire into prometheus.yml: rule_files: ["/path/to/alerts.yml"]
+groups:
+  - name: harmos
+    rules:
+      - alert: HarmosGatewayDown
+        expr: up{job="harmos-gateway"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Harmos gateway is down"
+          description: "api.harmos.ai/healthz has been unreachable for 2 minutes."
+
+      - alert: HarmosRevocationExpiringSoon
+        expr: harmos_revocation_expiry_days < 7
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Revocation bundle expires in {{ $value }} days"
+          description: "Re-issue with scripts/issue_revocation_bundle.py before expiry."
+
+      - alert: HarmosSealFailureRate
+        expr: rate(harmos_seal_failures_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Seal failure rate above 10%"
+          description: "Check the gateway logs for UnsealedMutationError or SignerUnavailableError."
+
+      - alert: HarmosDatabaseErrors
+        expr: rate(harmos_db_errors_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Database error rate above 5%"
+          description: "Check the DB connection and the migration state."

@@ -52,7 +52,12 @@ def main() -> int:
     cfg = out_dir
     cfg.mkdir(parents=True, exist_ok=True)
 
-    genesis = PQCSigner(secrets.token_hex(32))
+    # Accept a fixed seed from env (the rotation timer needs the SAME
+    # genesis key across runs). Fall back to random for CI.
+    seed = os.environ.get("HARMOS_GENESIS_SEED", "").strip()
+    if not seed:
+        seed = secrets.token_hex(32)
+    genesis = PQCSigner(seed)
     now = int(time.time())
     key_class = declared_key_class()
     bundle = {

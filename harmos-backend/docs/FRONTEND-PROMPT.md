@@ -66,3 +66,35 @@ domain tags. **No Merkle gap.**
 >
 > **Do not** change the Merkle prefix, the hash function, or the
 > digest length. They are byte-identical to the backend and verified.
+
+## 6. The 18 unused backend routes
+
+The backend serves these; the frontend does not call them. Each is a
+real feature the UI is missing.
+
+| Route | What it does | Priority |
+|---|---|---|
+| `/v1/conclave/escrow/{escrow_id}/cosign` | co-sign an escrow action | HIGH |
+| `/v1/conclave/escrow/{escrow_id}/delegate` | delegate an escrow action | HIGH |
+| `/v1/conclave/escrow/{escrow_id}/resolve` | resolve an escrow action | HIGH |
+| `/v1/conclave/receipts/{receipt_id}/export` | export a receipt | MEDIUM |
+| `/v1/conclave/receipts/{receipt_id}/merkle-proof` | fetch a Merkle proof | HIGH |
+| `/v1/identity/capabilities/{capability_id}` | read a capability | MEDIUM |
+| `/v1/identity/capabilities/{capability_id}/consume` | consume a capability | MEDIUM |
+| `/v1/identity/events` | identity event log | LOW |
+| `/v1/oracle/news` | news list | HIGH |
+| `/v1/oracle/news/{item_id}` | news item | HIGH |
+| `/v1/oracle/news/{item_id}/correct` | submit a correction | MEDIUM |
+| `/v1/oracle/news/{item_id}/proof` | news proof | MEDIUM |
+| `/v1/oracle/news/health` | news health | LOW |
+| `/v1/sentinel/circuit-breaker/status` | circuit breaker state | MEDIUM |
+| `/v1/sentinel/dead-mans-switch/watchdog` | dead man's switch | MEDIUM |
+| `/v1/sentinel/quarantine` | quarantine list | MEDIUM |
+| `/v1/stamp/status` | stamp plane status | LOW |
+| `/v1/stamp/twins` | digital twins | MEDIUM |
+
+**The prompt addition:** "Add UI for the 18 routes in §6. The HIGH
+priority ones are the conclave escrow lifecycle (cosign/delegate/resolve),
+the Merkle proof fetch, and the oracle news plane. The MEDIUM ones are
+the identity capabilities, the sentinel circuit breaker, and the stamp
+twins."

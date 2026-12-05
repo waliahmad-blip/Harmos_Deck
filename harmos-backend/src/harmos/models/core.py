@@ -187,7 +187,7 @@ class CitadelKeyModel(Base):
 
     __tablename__ = "citadel_keys"
 
-    key_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    key_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     fingerprint: Mapped[str] = mapped_column(String(128), index=True)
     public_key_hex: Mapped[str] = mapped_column(Text)
     algorithm: Mapped[str] = mapped_column(String(32))

@@ -455,7 +455,7 @@ class IdentityAuthAssertionModel(Base, SealedEntityMixin):
     assertion_id: Mapped[str] = mapped_column(String(128), primary_key=True)
     tenant_id: Mapped[str] = mapped_column(String(256), index=True)
     assertion_digest: Mapped[str] = mapped_column(String(128), index=True)
-    source: Mapped[str] = mapped_column(String(64), default="")
+    source: Mapped[str] = mapped_column(String(128), default="")
     issued_at: Mapped[float] = mapped_column(Float, default=utc_now)
     expires_at: Mapped[float] = mapped_column(Float, default=0.0)
     consumed: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
