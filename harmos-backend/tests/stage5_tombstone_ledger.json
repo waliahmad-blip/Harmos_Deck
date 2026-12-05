@@ -56,14 +56,6 @@
       "reason": "Docstring line 11 describes what the deleted packages/crypto_core contained. It is the gate's own justification and must name the identifiers to forbid them.",
       "wave": "HISTORY"
     },
-    "scripts/ledger_amend_2026_11_04.py": {
-      "counts": {
-        "ezkl": 8,
-        "kzg": 1
-      },
-      "reason": "Append-only ledger amendment recording the artifact inventory measured on 2026-11-04. Editing it would rewrite history; allowlisted, never modified.",
-      "wave": "HISTORY"
-    },
     "scripts/verify_all.py": {
       "counts": {
         "bn254": 1,
