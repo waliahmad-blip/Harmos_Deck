@@ -6087,3 +6087,26 @@ the full KUN operator statement, general pair-valued composition, FRI,
 or deployed soundness. The legacy Section 2, Newton, and transcript pins
 remain open. The next gate is to specify the intended arithmetic and
 public outputs for the general Section 2-to-3 seam before extending it.
+
+### K6 I300: restricted operator-provenance reference
+
+The `kun-operator-rho23-field-v1` experiment recomputes the existing
+Section 1 five-term field operator from canonical public parameters and
+compares the result to a public two-dimensional operator matrix. It then
+checks the separate public rho matrix and its Section 2 power sums and
+Section 3 elementary coefficients using the existing nonrecursive I300
+research slice. The first trace constraint is supplied by that slice, not
+by the unchanged legacy builder.
+
+The operator matrix and rho are distinct public values. This experiment
+does not assert an operator transition, bind rho to an execution, or
+include the four threshold terms. Tests explicitly show that different
+valid rho statements can accompany the same operator. The relation uses
+a full witness and is not succinct, zero knowledge, FRI, or a deployed
+verifier. Its conditional residual root bound is not a full KUN soundness
+bound.
+
+The local pair-algebra probe also found nonzero operands whose product is
+zero under the formal relation i*i = -1 over KoalaBear. This concerns that
+pair algebra, not the separately constructed degree-11 field. The existing
+K5 Section 2, Newton, and transcript pins remain open.
