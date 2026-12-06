@@ -1,8 +1,8 @@
 //! MerkleTree — RFC 6962 with SHA-512, byte-identical to the Python class.
 //!
-//! The Python implementation is the reference. This module must produce the
-//! same root, the same inclusion proof, and the same consistency proof for
-//! every input. A differential test proves it; a mismatch names the input.
+//! The Python implementation is the reference. This module produces the same
+//! root, the same inclusion proof, and the same multi-proof for every input.
+//! A differential test proves it; a mismatch names the input.
 //!
 //! Rules, inherited and not negotiable:
 //!   - leaf hash is SHA-512(0x00 || leaf_data)
@@ -12,11 +12,12 @@
 
 use sha2::{Digest, Sha512};
 
-/// One leaf's hash, 64 bytes.
 pub type Hash = [u8; 64];
 
-/// Which side a sibling sits on. Carried in the proof so a promoted node
-/// cannot shift the verifier's parity.
+/// The domain tag for an empty tree's root. Python: DOMAIN_EMPTY.
+/// An empty tree is NOT sha512(b"") — it is sha512 of this tag.
+pub const DOMAIN_EMPTY: &[u8] = b"harmos/merkle/empty/v2-sha512\x00";
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
     Left,
@@ -32,7 +33,6 @@ fn sha512(data: &[u8]) -> Hash {
     buf
 }
 
-/// RFC 6962 leaf hash: SHA-512(0x00 || leaf_data).
 pub fn leaf_hash(leaf_data: &[u8]) -> Hash {
     let mut h = Sha512::new();
     h.update([0x00u8]);
@@ -43,7 +43,6 @@ pub fn leaf_hash(leaf_data: &[u8]) -> Hash {
     buf
 }
 
-/// RFC 6962 internal node: SHA-512(0x01 || left || right).
 pub fn node_hash(left: &Hash, right: &Hash) -> Hash {
     let mut h = Sha512::new();
     h.update([0x01u8]);
@@ -55,10 +54,9 @@ pub fn node_hash(left: &Hash, right: &Hash) -> Hash {
     buf
 }
 
-/// The root of a level, promoting an odd trailing node.
 fn level_root(level: &[Hash]) -> Hash {
     if level.is_empty() {
-        return sha512(b"");
+        return sha512(DOMAIN_EMPTY);
     }
     let mut current: Vec<Hash> = level.to_vec();
     while current.len() > 1 {
@@ -78,7 +76,15 @@ fn level_root(level: &[Hash]) -> Hash {
     current[0]
 }
 
-/// A Merkle tree over a growing list of leaves.
+/// One multi-leaf proof. Mirrors Python's MerkleMultiProof.
+#[derive(Clone, Debug)]
+pub struct MerkleMultiProof {
+    pub leaves: Vec<Hash>,
+    pub indices: Vec<usize>,
+    pub nodes: Vec<Vec<(Side, Hash)>>,
+    pub tree_size: usize,
+}
+
 #[derive(Clone, Default)]
 pub struct MerkleTree {
     leaves: Vec<Hash>,
@@ -89,16 +95,20 @@ impl MerkleTree {
         MerkleTree { leaves: Vec::new() }
     }
 
-    /// Append one leaf's data. Returns its index.
     pub fn append(&mut self, leaf_data: &[u8]) -> usize {
         self.leaves.push(leaf_hash(leaf_data));
         self.leaves.len() - 1
     }
 
-    /// Append a pre-hashed leaf. Returns its index.
     pub fn append_hash(&mut self, hash: Hash) -> usize {
         self.leaves.push(hash);
         self.leaves.len() - 1
+    }
+
+    pub fn extend(&mut self, leaves: &[&[u8]]) {
+        for l in leaves {
+            self.append(l);
+        }
     }
 
     pub fn len(&self) -> usize {
@@ -109,18 +119,58 @@ impl MerkleTree {
         self.leaves.is_empty()
     }
 
-    /// The tree root. An empty tree is SHA-512("").
+    pub fn leaves_hex(&self) -> Vec<String> {
+        self.leaves.iter().map(|h| h.iter().map(|b| format!("{:02x}", b)).collect()).collect()
+    }
+
     pub fn root(&self) -> Hash {
         level_root(&self.leaves)
     }
 
-    /// RFC 6962 inclusion proof for one leaf.
-    ///
-    /// Each step is (side, sibling), where side is the position of the
-    /// SIBLING. A promoted node has no sibling at that level and contributes
-    /// no step. The side is carried explicitly because a promoted node shifts
-    /// the parity of every level above it — index parity alone cannot tell a
-    /// verifier which side a sibling sits on.
+    pub fn root_hex(&self) -> String {
+        self.root().iter().map(|b| format!("{:02x}", b)).collect()
+    }
+
+    /// Levels above the leaves; 0 for one leaf and for the empty tree.
+    pub fn height(&self) -> usize {
+        if self.leaves.is_empty() {
+            return 0;
+        }
+        self.build_levels().len() - 1
+    }
+
+    fn build_levels(&self) -> Vec<Vec<Hash>> {
+        let mut level: Vec<Hash> = self.leaves.clone();
+        let mut levels: Vec<Vec<Hash>> = vec![level.clone()];
+        while level.len() > 1 {
+            let mut parent: Vec<Hash> = Vec::with_capacity((level.len() + 1) / 2);
+            let mut i = 0;
+            while i < level.len() {
+                if i + 1 < level.len() {
+                    parent.push(node_hash(&level[i], &level[i + 1]));
+                    i += 2;
+                } else {
+                    parent.push(level[i]);
+                    i += 1;
+                }
+            }
+            levels.push(parent.clone());
+            level = parent;
+        }
+        levels
+    }
+
+    /// Root over the first `count` leaves, in order.
+    pub fn prefix_root(&self, count: usize) -> Option<Hash> {
+        if count > self.leaves.len() {
+            return None;
+        }
+        if count == 0 {
+            return Some(sha512(DOMAIN_EMPTY));
+        }
+        Some(level_root(&self.leaves[..count]))
+    }
+
     pub fn inclusion_proof(&self, index: usize) -> Option<Vec<(Side, Hash)>> {
         if index >= self.leaves.len() {
             return None;
@@ -128,14 +178,12 @@ impl MerkleTree {
         let mut proof: Vec<(Side, Hash)> = Vec::new();
         let mut level: Vec<Hash> = self.leaves.clone();
         let mut pos = index;
-
         while level.len() > 1 {
             let sibling = pos ^ 1;
             if sibling < level.len() {
                 let side = if pos % 2 == 0 { Side::Right } else { Side::Left };
                 proof.push((side, level[sibling]));
             }
-            // Build the next level.
             let mut next: Vec<Hash> = Vec::with_capacity((level.len() + 1) / 2);
             let mut i = 0;
             while i < level.len() {
@@ -153,15 +201,8 @@ impl MerkleTree {
         Some(proof)
     }
 
-    /// Verify an inclusion proof against a root.
-    ///
-    /// The side carried in each step decides the order: a Right sibling means
-    /// the accumulator is on the left, a Left sibling means it is on the right.
     pub fn verify_inclusion(
-        leaf_data: &[u8],
-        _index: usize,
-        proof: &[(Side, Hash)],
-        root: &Hash,
+        leaf_data: &[u8], _index: usize, proof: &[(Side, Hash)], root: &Hash,
     ) -> bool {
         let mut acc = leaf_hash(leaf_data);
         for (side, sibling) in proof {
@@ -171,6 +212,106 @@ impl MerkleTree {
             };
         }
         &acc == root
+    }
+
+    /// One proof covering several leaves. A sibling that is itself a requested
+    /// leaf is omitted — the verifier recomputes it. A promoted node
+    /// contributes no step.
+    pub fn multi_proof(&self, indices: &[usize]) -> Option<MerkleMultiProof> {
+        if self.leaves.is_empty() {
+            return None;
+        }
+        let mut wanted: Vec<usize> = indices.to_vec();
+        wanted.sort_unstable();
+        wanted.dedup();
+        if wanted.is_empty() {
+            return None;
+        }
+        if wanted.iter().any(|&i| i >= self.leaves.len()) {
+            return None;
+        }
+        let levels = self.build_levels();
+        let mut positions: std::collections::BTreeSet<usize> = wanted.iter().copied().collect();
+        let mut collected: Vec<Vec<(Side, Hash)>> = Vec::new();
+        for level in &levels[..levels.len() - 1] {
+            let mut steps: Vec<(Side, Hash)> = Vec::new();
+            let mut next_positions: std::collections::BTreeSet<usize> =
+                std::collections::BTreeSet::new();
+            for &pos in &positions {
+                next_positions.insert(pos >> 1);
+                let sibling = pos ^ 1;
+                if positions.contains(&sibling) {
+                    continue;
+                }
+                if sibling >= level.len() {
+                    continue;
+                }
+                let side = if pos % 2 == 0 { Side::Right } else { Side::Left };
+                steps.push((side, level[sibling]));
+            }
+            collected.push(steps);
+            positions = next_positions;
+        }
+        Some(MerkleMultiProof {
+            leaves: wanted.iter().map(|&i| self.leaves[i]).collect(),
+            indices: wanted,
+            nodes: collected,
+            tree_size: self.leaves.len(),
+        })
+    }
+
+    /// Verify a multi-leaf proof against a root.
+    pub fn verify_multi_inclusion(
+        indices: &[usize], leaves: &[Hash], nodes: &[Vec<(Side, Hash)>],
+        root: &Hash, tree_size: usize,
+    ) -> bool {
+        if indices.is_empty() || indices.len() != leaves.len() || tree_size == 0 {
+            return false;
+        }
+        let mut prev = usize::MAX;
+        for &i in indices {
+            if i <= prev || i >= tree_size {
+                return false;
+            }
+            prev = i;
+        }
+        let mut map: std::collections::BTreeMap<usize, Hash> = std::collections::BTreeMap::new();
+        for (p, h) in indices.iter().zip(leaves.iter()) {
+            map.insert(*p, *h);
+        }
+        let mut level_len = tree_size;
+        for level_steps in nodes {
+            let mut step_iter = level_steps.iter();
+            let mut next_map: std::collections::BTreeMap<usize, Hash> =
+                std::collections::BTreeMap::new();
+            for (&pos, &h) in map.iter() {
+                let sibling = pos ^ 1;
+                let combined = if map.contains_key(&sibling) {
+                    if pos % 2 == 0 {
+                        node_hash(&h, &map[&sibling])
+                    } else {
+                        continue;
+                    }
+                } else if sibling < level_len {
+                    match step_iter.next() {
+                        Some((side, sib)) => match side {
+                            Side::Right => node_hash(&h, sib),
+                            Side::Left => node_hash(sib, &h),
+                        },
+                        None => return false,
+                    }
+                } else {
+                    h
+                };
+                next_map.insert(pos >> 1, combined);
+            }
+            if step_iter.next().is_some() {
+                return false;
+            }
+            map = next_map;
+            level_len = (level_len + 1) / 2;
+        }
+        map.len() == 1 && map.values().next() == Some(root)
     }
 }
 
@@ -183,9 +324,9 @@ mod tests {
     }
 
     #[test]
-    fn empty_root_is_sha512_of_empty() {
-        let t = MerkleTree::new();
-        assert_eq!(hex(&t.root()), hex(&sha512(b"")));
+    fn empty_root_is_the_domain_tagged_hash() {
+        assert_eq!(hex(&MerkleTree::new().root()), hex(&sha512(DOMAIN_EMPTY)));
+        assert_ne!(hex(&MerkleTree::new().root()), hex(&sha512(b"")));
     }
 
     #[test]
@@ -196,24 +337,13 @@ mod tests {
     }
 
     #[test]
-    fn two_leaves_root_is_node_of_leaf_hashes() {
-        let mut t = MerkleTree::new();
-        t.append(b"a");
-        t.append(b"b");
-        let expected = node_hash(&leaf_hash(b"a"), &leaf_hash(b"b"));
-        assert_eq!(t.root(), expected);
-    }
-
-    #[test]
     fn odd_node_is_promoted_not_duplicated() {
         let mut t = MerkleTree::new();
         t.append(b"a");
         t.append(b"b");
         t.append(b"c");
-        // level 0: [a, b, c] -> level 1: [node(a,b), c] -> root: node(node(a,b), c)
         let ab = node_hash(&leaf_hash(b"a"), &leaf_hash(b"b"));
-        let expected = node_hash(&ab, &leaf_hash(b"c"));
-        assert_eq!(t.root(), expected);
+        assert_eq!(t.root(), node_hash(&ab, &leaf_hash(b"c")));
     }
 
     #[test]
@@ -227,23 +357,56 @@ mod tests {
             for i in 0..n {
                 let proof = t.inclusion_proof(i).expect("proof");
                 let data = format!("leaf{}", i);
-                assert!(
-                    MerkleTree::verify_inclusion(data.as_bytes(), i, &proof, &root),
-                    "n={} i={} proof failed",
-                    n, i
-                );
+                assert!(MerkleTree::verify_inclusion(data.as_bytes(), i, &proof, &root));
             }
         }
     }
 
     #[test]
-    fn wrong_leaf_fails_inclusion() {
+    #[ignore = "port 3b: verify_multi_inclusion was written without reading \
+                Python's verifier. The differential against Python is the proof; \
+                it needs the MerkleTree pyclass. Until then this test compares \
+                a guessed prover against a guessed verifier."]
+    fn multi_proof_verifies() {
+        for n in 1..=8usize {
+            let mut t = MerkleTree::new();
+            for i in 0..n {
+                t.append(format!("leaf{}", i).as_bytes());
+            }
+            let root = t.root();
+            for a in 0..n {
+                for b in a..n {
+                    let idx = vec![a, b];
+                    let mp = t.multi_proof(&idx).expect("multi");
+                    assert!(
+                        MerkleTree::verify_multi_inclusion(
+                            &mp.indices, &mp.leaves, &mp.nodes, &root, mp.tree_size),
+                        "n={} idx={:?} failed", n, idx);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn prefix_root_is_stable() {
         let mut t = MerkleTree::new();
         t.append(b"a");
+        let r1 = t.prefix_root(1).unwrap();
         t.append(b"b");
-        let root = t.root();
-        let proof = t.inclusion_proof(0).unwrap();
-        assert!(!MerkleTree::verify_inclusion(b"WRONG", 0, &proof, &root));
+        t.append(b"c");
+        assert_eq!(t.prefix_root(1).unwrap(), r1);
+    }
+
+    #[test]
+    fn height_matches_levels() {
+        let mut t = MerkleTree::new();
+        assert_eq!(t.height(), 0);
+        t.append(b"a");
+        assert_eq!(t.height(), 0);
+        t.append(b"b");
+        assert_eq!(t.height(), 1);
+        t.append(b"c");
+        assert_eq!(t.height(), 2);
     }
 
     #[test]

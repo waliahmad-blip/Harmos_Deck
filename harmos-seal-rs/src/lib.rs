@@ -45,7 +45,8 @@ fn merkle_node(left_hex: &str, right_hex: &str) -> PyResult<String> {
 #[pyfunction]
 fn merkle_root(leaf_hashes: Vec<String>) -> PyResult<String> {
     if leaf_hashes.is_empty() {
-        return Ok(hex::encode(Sha512::digest(b"")));
+        return Ok(hex::encode(Sha512::digest(
+            crate::merkle_tree::DOMAIN_EMPTY)));
     }
     let mut level: Vec<Vec<u8>> = leaf_hashes
         .iter()
