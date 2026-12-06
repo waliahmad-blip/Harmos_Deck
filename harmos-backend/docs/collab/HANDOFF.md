@@ -5772,3 +5772,31 @@ the handoff as the living record. Founder decision, not a sweep.
 - A string-replace patch must include the exact indentation. #[pyo3(...)] at column 0 never matches "    #[pyo3(...)]" at column 4.
 - An insert-before-anchor patch is not idempotent — re-running it duplicates the line, and two #[pyo3] attributes on one fn is a parse error.
 - Option<PyRef<'_, T>> is an OPTIONAL argument in pyo3 0.22, so required params after it are ambiguous. #[pyo3(signature = (...))] makes it required. Without it the #[pymethods] macro bails and every #[getter] reports "cannot find attribute".
+
+## MERKLE DOMAIN TAGS + THE INTEGRATION TEST (2026-12-06)
+
+- Python's leaf_hash is sha512(DOMAIN_LEAF || data) and node_hash is
+  sha512(DOMAIN_NODE || left || right). The Rust used RFC 6962's 0x00/0x01
+  prefixes, so every leaf hash and every internal node diverged from Python.
+- Fixed: DOMAIN_LEAF and DOMAIN_NODE added, leaf_hash and node_hash use them,
+  and lib.rs's merkle_leaf / merkle_node / merkle_root now delegate to
+  merkle_tree instead of reimplementing the hash inline.
+- The rust_bridge differential had the same bug in its own reference: it
+  computed python_out as sha512(0x00 || data), sha512(0x01 || left || right),
+  and sha512(b""). Rewritten to use the real functions.
+- The integration test (tests/test_project_integration.py) covers the seams:
+  key generation, canonical JSON both sides, merkle every operation,
+  revocation every path, check_receipt_key every outcome, the full
+  sign->seal->merkle->revoke->verify path, tamper at every layer, and
+  cross-implementation for every hash.
+
+### Traps
+- A hash function's prefix is not a detail. RFC 6962 says 0x00/0x01; HARMOS
+  says NUL-terminated domain strings.
+- MerkleTree.root is a PROPERTY, not a method.
+- A test that uses the function under test as its own oracle proves nothing.
+- A test that REIMPLEMENTS the reference (sha512(0x00 || data)) instead of
+  calling it is the same bug in a different place. The rust_bridge test did
+  exactly that.
+- The tombstone ratchet catches retired identifiers in DOCS too. A new doc
+  that mentions a retired acronym (kzg) fails the suite. Reword or regen.
