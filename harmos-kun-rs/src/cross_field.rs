@@ -1,6 +1,6 @@
 //! KUN — cross-field differential (test 14): Thabit's provenance rule.
 //!
-//! KoalaBear (2^1^ − 2^20 + 1) and Mersenne31 (2^31 − 1), one division-free
+//! KoalaBear (2^31 − 2^24 + 1) and Mersenne31 (2^31 − 1), one division-free
 //! golden kernel. Below SAFE_BOUND the fields must agree bit-for-bit; above
 //! it, each result must equal the exact value mod its own prime. The exact
 //! anchor uses i128 (products of 31-bit squares fit comfortably).

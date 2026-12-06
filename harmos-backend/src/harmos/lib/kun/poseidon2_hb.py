@@ -7,7 +7,7 @@ security write-up fixing round counts.
 STRUCTURE (Poseidon2, Grassi–Khovratovich–Roy):
   - linear-first: external cheap rounds, then partial rounds, then external
   - S-box x^7 — gcd(7, p-1) = 1 verified on this exact prime
-    (p = 2^31 - 2^1^ + 1; 2-adicity 24; session facts block 2026-12-04)
+    (p = 2^31 - 2^24 + 1; 2-adicity 24; session facts block 2026-12-04)
   - external layer: circulant C with first row [2,1,...,1]:
         out[i] = 2*x[i] + SUM_{j!=i} x[j]  (= total + x[i])
   - internal layer: diagonal-plus-total: out[i] = d[i]*x[i] + (total - x[i]),

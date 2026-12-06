@@ -1,6 +1,6 @@
 //! KUN-PQ Section 5 — fixed-point range discipline.
 //!
-//! KoalaBear is 2^31 − 2^2^ + 1 ≈ 2.13e9. Any value larger wraps silently.
+//! KoalaBear is 2^31 − 2^24 + 1 ≈ 2.13e9. Any value larger wraps silently.
 //! A product of two 31-bit values is 62 bits — it fits in the intermediate,
 //! but the result must be reduced. If the circuit does not prove the
 //! reduction happened correctly, a value can wrap and the proof accepts a

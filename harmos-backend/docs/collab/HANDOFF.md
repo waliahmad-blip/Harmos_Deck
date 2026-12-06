@@ -5892,11 +5892,27 @@ The visible Python S-box uses exponent seven over the base field. The
 extension-valued absorption path through the recursive verifier still needs
 a source-level trace and an independently reviewed security argument.
 
-Observed field-formula comments were corrected where their exact source text
-matched. The strength document states that the current estimator is not an
+The preceding research commit did not correct the four flagged field-formula comments. The strength document states that the current estimator is not an
 end-to-end proof. The separate degree-11 research prototype selects and checks
 a polynomial, implements experimental arithmetic and canonical coefficient
 encoding, and includes an illustrative integer budget calculator. It is not
 connected to the deployed verifier and does not establish FRI, commitment,
 Fiat-Shamir, recursion, or quantum security. Targeted Python tests, Rust
 library tests, and the documentation ratchet are required before commit.
+
+### Independent I300 checks and K5 comment follow-up
+
+The source-checked follow-up matched 4 of four flagged field-formula
+comments against the actual field constant. Any unmatched comments remain
+open for manual inspection. This corrects the earlier handoff wording: the
+preceding research commit corrected none of those comments.
+
+An independently written polynomial arithmetic test checks the selected
+degree-11 candidate and compares the implementation's irreducibility checker
+with brute-force factor searches over small fields. This is additional
+verification, not an external audit or an end-to-end soundness proof.
+The recursive extension-valued absorption path remains open.
+
+Working preference: briefly congratulate verified noteworthy milestones,
+without claiming unverified novelty or security. Keep the terminal open so
+the results remain visible.
