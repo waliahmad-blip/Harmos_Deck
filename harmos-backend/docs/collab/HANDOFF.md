@@ -6165,3 +6165,20 @@ the verified test and commit output in the same milestone commit. Do not
 mark an attempted or unreviewed result as complete. Preserve the advisor's
 wording and marker identifiers, update this handoff, and run the
 documentation ratchet before committing any documentation change.
+
+### K5 transcript collision through the integration factory
+
+A local probe called the existing integration transcript factory with the
+same domain and a nonempty four-byte label. The distinct messages
+`00000000` and `0100007f` produced the same transcript state. Their
+subsequent byte challenge, field challenge after a common continuation,
+and fork challenge also matched.
+
+A strict expected-failure test now records this concrete factory path.
+The original transcript collision pin remains separate. Both pins must be
+removed in the same commit that fixes their tested behavior. This local
+factory result does not establish deployed reachability or a proof forgery.
+
+The next transcript gate is to map the affected proof formats and native
+and recursive callers, then specify a versioned correction and deliberate
+legacy compatibility before changing the existing default.

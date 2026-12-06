@@ -176,3 +176,27 @@ def test_k5_distinct_bytes_produce_distinct_challenges():
     second.absorb(label, right)
 
     assert first.challenge(16) != second.challenge(16)
+
+
+# This pin uses one concrete nonempty-label collision through the actual
+# integration factory. It does not assert that all distinct inputs must
+# produce distinct finite-length challenges.
+
+
+@_pytest_k5.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The integration transcript factory maps this distinct byte pair to one state",
+)
+def test_k5_integration_factory_binds_known_nonempty_label_pair():
+    from harmos.lib.kun.integration import default_transcript
+
+    domain = b"harmos/k5/integration-factory-probe/v1"
+    first = default_transcript(domain)
+    second = default_transcript(domain)
+    first.absorb(b"edge", bytes(4))
+    second.absorb(b"edge", P.to_bytes(4, "little"))
+    first.absorb(b"continuation", b"same-following-message")
+    second.absorb(b"continuation", b"same-following-message")
+
+    assert first.challenge(16) != second.challenge(16)
