@@ -6040,3 +6040,25 @@ relevant witness wires, trace the actual integration path, and add
 cross-section negative tests. Remove each strict pin in the same commit
 that fixes its tested behavior. The existing transcript collision pin
 remains separate and open.
+
+### K6 I300: bound Section 2 power-sum experiment
+
+The separate nonrecursive KUN-I300-EXP power-sum experiment wraps the
+existing Section 2 field builder and adds a first-trace constraint in the
+research profile. It checks the public matrix coordinates and every
+returned power-sum wire before evaluating the fixed residual polynomial
+at a fresh degree-11 challenge. Independent pair-arithmetic tests compute
+the real-coordinate traces of matrix powers for dimensions one through
+three.
+
+This experiment uses a formal pair algebra over KoalaBear. It does not
+enforce Hermiticity or establish a real-number interpretation. The
+verifier receives the full witness and computes every residual; it is not
+succinct or zero knowledge. Its single-check root bound is conditional on
+the field and sampling assumptions and is not a six-section or FRI bound.
+
+The legacy Section 2 builder was not changed, and its strict binding pin
+remains open. The separate Newton input-binding pins and the transcript
+collision pin also remain open. The next I300 gate is to specify and
+implement a field-compatible Section 3 relation with explicit binding to
+these outputs, without treating the floating-point helper as a field proof.
