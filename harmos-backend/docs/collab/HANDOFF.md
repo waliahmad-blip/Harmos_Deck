@@ -6150,3 +6150,18 @@ The helpers' deployed reachability and any surrounding verifier binding
 remain open. The Section 2 first-power-sum pin, two Newton input pins, and
 the transcript collision pin remain open. The I300 research slices are
 unchanged and do not establish full-protocol soundness.
+
+### Advisor review inline progress markers
+
+The advisor review now carries short colored and bold status markers next
+to its tasks. The original advisor wording and heading text are preserved;
+removing the generated markers reproduces the baseline review exactly.
+The markers distinguish completed evidence, partial work, open work, and
+continuing rules. They reflect the last verified milestone, including the
+Section 4 Python and Rust input-binding correction.
+
+For every later K5 or K6 milestone, update the relevant review markers from
+the verified test and commit output in the same milestone commit. Do not
+mark an attempted or unreviewed result as complete. Preserve the advisor's
+wording and marker identifiers, update this handoff, and run the
+documentation ratchet before committing any documentation change.

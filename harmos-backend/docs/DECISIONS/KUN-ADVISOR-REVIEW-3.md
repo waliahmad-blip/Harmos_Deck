@@ -12,22 +12,23 @@
 # KUN-PQ consolidated advisor review
 
 **Suggested file:** `docs/DECISIONS/KUN-ADVISOR-REVIEW-FINAL.md`<br>
-**Decision:** Keep KoalaBear for the current trace. Audit the existing hash instance. Develop a separate high-security verifier profile rather than changing the parameters of the deployed verifier in place.<br>
-**Security status:** No end-to-end bit-strength figure is established by the supplied evidence. The code, Lean proofs, EasyCrypt game, and benchmarks were described but were not independently inspected for this review.
+**Decision:** <!-- HARMOS-STATUS:decision --><span style="color:#b77900"><strong>🟡 PARTIAL — Architecture retained; separate verifier incomplete</strong></span><!-- /HARMOS-STATUS:decision --> Keep KoalaBear for the current trace. Audit the existing hash instance. Develop a separate high-security verifier profile rather than changing the parameters of the deployed verifier in place.<br>
+**Security status:** <!-- HARMOS-STATUS:security-status --><span style="color:#16803c"><strong>🟢 DONE — No end-to-end strength established</strong></span><!-- /HARMOS-STATUS:security-status --> No end-to-end bit-strength figure is established by the supplied evidence. The code, Lean proofs, EasyCrypt game, and benchmarks were described but were not independently inspected for this review.
 
 ## 1. What to keep, what to change, and what to check first
 
 | Layer | Decision |
 |---|---|
-| KUN nine-term operator | Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
-| Six-section R1CS | Keep as the reference implementation. Prove that every satisfying witness denotes a valid KUN execution, not just that valid executions produce witnesses. |
-| KoalaBear base field | Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
-| Challenge field | Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
-| Poseidon2 | Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” |
-| FRI | Keep as the baseline. Specify the R1CS-to-polynomial reduction, Merkle commitment, opening protocol, folding schedule, and proximity theorem. FRI alone does not commit an R1CS. |
-| BLAKE3, grinding, recursion | Inventory what each actually binds. Do not carry their present security estimates into a new profile by inheritance. |
+| KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 PARTIAL — Operator retained; complete accepting statement open</strong></span><!-- /HARMOS-STATUS:operator --> Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
+| Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#b77900"><strong>🟡 PARTIAL — Reference exists; witness-to-execution proof open</strong></span><!-- /HARMOS-STATUS:r1cs --> Keep as the reference implementation. Prove that every satisfying witness denotes a valid KUN execution, not just that valid executions produce witnesses. |
+| KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained</strong></span><!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
+| Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 research exists; full verifier parameter open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
+| Poseidon2 | <!-- HARMOS-STATUS:poseidon --><span style="color:#b77900"><strong>🟡 PARTIAL — Source inspected; exact instance and mode review open</strong></span><!-- /HARMOS-STATUS:poseidon --> Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” |
+| FRI | <!-- HARMOS-STATUS:fri-baseline --><span style="color:#b77900"><strong>🟡 PARTIAL — Standalone module inspected; bridge and theorem open</strong></span><!-- /HARMOS-STATUS:fri-baseline --> Keep as the baseline. Specify the R1CS-to-polynomial reduction, Merkle commitment, opening protocol, folding schedule, and proximity theorem. FRI alone does not commit an R1CS. |
+| BLAKE3, grinding, recursion | <!-- HARMOS-STATUS:hash-grinding-recursion --><span style="color:#c53030"><strong>🔴 OPEN — Complete binding inventory and reductions open</strong></span><!-- /HARMOS-STATUS:hash-grinding-recursion --> Inventory what each actually binds. Do not carry their present security estimates into a new profile by inheritance. |
 
 ### First code check: what does “Poseidon2 over the extension” mean?
+<!-- HARMOS-STATUS:poseidon-trace --><span style="color:#b77900"><strong>🟡 PARTIAL — Base source inspected; native and recursive extension trace open</strong></span><!-- /HARMOS-STATUS:poseidon-trace -->
 
 The KoalaBear prime is $$p=2^{31}-2^{24}+1=2{,}130{,}706{,}433$$, not $$2^{31}-2^1+1$$. Published Poseidon material and the SP1 Hypercube specification both identify the former as KoalaBear.^1^ ^2^
 
@@ -42,7 +43,7 @@ There is a real performance reason to consider Poseidon2: a published comparison
 
 ## 2. What was actually impossible about 300 bits?
 
-**The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
+<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟢 DONE — Estimator arithmetic independently checked</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
 
 The estimator assigns a fixed error term of $$2^{-224}$$. Therefore its composite is strictly below 224 bits for every finite choice of queries and grinding. At the reported settings its arithmetic gives
 $$
@@ -59,13 +60,14 @@ That is just below 131 **in the estimator**. It is not a proof of 131-bit securi
 | `hash_bits = 256` because SHA-512 has a 256-bit classical collision work factor | A work factor is not a failure probability. Also, the described native hash is BLAKE3 and the recursive hash is Poseidon2. A SHA-512 estimate cannot be transferred to them. |
 | A 7.74× smaller recursive proof preserves the floor | Compression is a size measurement. Floor preservation requires a verifier-equivalence and composition argument at the supported recursion depth. |
 
-The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.
+<!-- HARMOS-STATUS:historical-soundness --><span style="color:#c53030"><strong>🔴 OPEN — Versions, security games, and assumptions not reconciled</strong></span><!-- /HARMOS-STATUS:historical-soundness --> The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.
 
 ### Correct composition rule
+<!-- HARMOS-STATUS:composition --><span style="color:#b77900"><strong>🟡 PARTIAL — Provisional ledger exists; actual event coverage and reductions open</strong></span><!-- /HARMOS-STATUS:composition -->
 
 Use a **union bound** when false acceptance implies that at least one of several bad events occurred. Use a **product** for repetitions only when passing each repetition has a proved bound conditional on passing the preceding ones. Then apply the actual commitment and Fiat–Shamir reductions. Fiat–Shamir can transform a previous error term; it is not necessarily a third independent event to add at the end.
 
-There are three quantities to publish separately:
+<!-- HARMOS-STATUS:three-quantities --><span style="color:#c53030"><strong>🔴 OPEN — Interactive, noninteractive, and work claims not established</strong></span><!-- /HARMOS-STATUS:three-quantities --> There are three quantities to publish separately:
 
 - Interactive statistical soundness for a false statement.
 - Noninteractive forgery probability as a function of the adversary’s resources.
@@ -76,12 +78,14 @@ There are three quantities to publish separately:
 ## 3. A concrete path from today to 300 and beyond
 
 ### Step A — Give the two targets different names
+<!-- HARMOS-STATUS:targets --><span style="color:#b77900"><strong>🟡 PARTIAL — Targets named; neither complete target established</strong></span><!-- /HARMOS-STATUS:targets -->
 
 Use **KUN-I300** for the research goal “interactive false acceptance at most $$2^{-300}$$, under stated size limits and an ideal committed-oracle model.” Use **KUN-Q300** for the distinct research goal “approximately $$2^{300}$$ quantum work for constant-probability noninteractive forgery, under named assumptions and a stated resource model.”
 
-Build **I300 first**. It isolates the algebraic and FRI questions without pretending the hash and Fiat–Shamir questions are solved. Passing I300 is a milestone toward Q300, not a certificate for it.
+<!-- HARMOS-STATUS:i300-first --><span style="color:#b77900"><strong>🟡 PARTIAL — I300 prototypes built; complete verifier and argument open</strong></span><!-- /HARMOS-STATUS:i300-first --> Build **I300 first**. It isolates the algebraic and FRI questions without pretending the hash and Fiat–Shamir questions are solved. Passing I300 is a milestone toward Q300, not a certificate for it.
 
 ### Step B — Size algebraic challenges from the actual degree
+<!-- HARMOS-STATUS:degree-sizing --><span style="color:#b77900"><strong>🟡 PARTIAL — Illustrative degree-11 checks exist; actual degrees and ledger open</strong></span><!-- /HARMOS-STATUS:degree-sizing -->
 
 For a test whose proved error is $$d/p^k$$, an allocation of $$2^{-s}$$ requires
 $$
@@ -100,9 +104,10 @@ Here is an **exact worked planning example**. Suppose there are at most eight in
 
 This supplies a concrete first experiment: **prototype degree 11 for the I300 algebraic check**, then replace the illustrative degree and event count with the real ledger. Degree 10 has about 309.89 bits of challenge space; it is **not** enough for the illustrated 16-bit degree loss and three-bit allocation margin. Conversely, degree 11 is not a universal requirement if a different theorem or independent repetition gives a better bound.
 
-For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
+<!-- HARMOS-STATUS:candidate-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 prototype tested; external review and protocol use open</strong></span><!-- /HARMOS-STATUS:candidate-field --> For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
 
 ### Step C — Choose FRI queries from a theorem, not from blowup
+<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🔴 OPEN — Applicable theorem and actual query count not selected</strong></span><!-- /HARMOS-STATUS:fri-theorem -->
 
 Record the evaluation-domain size, trace and masked degrees, rate, fold arities, terminal degree, challenge fields, query sampling, and exact theorem. If the theorem gives a query-dependent term $$a^q$$, the count for an allocation $$2^{-s}$$ is
 $$
@@ -110,7 +115,7 @@ q=\left\lceil\frac{s}{-\log_2a}\right\rceil.
 $$
 If an additive term already exceeds the budget, **no query count fixes it**. Change the parameter responsible for that term.
 
-For continuity with earlier work, retain these as **estimator regression tests only**:
+<!-- HARMOS-STATUS:old-model --><span style="color:#b77900"><strong>🟡 PARTIAL — Planning code exists; every exact row not verified</strong></span><!-- /HARMOS-STATUS:old-model --> For continuity with earlier work, retain these as **estimator regression tests only**:
 
 | Old-model setting | Old-model result |
 |---|---:|
@@ -119,9 +124,10 @@ For continuity with earlier work, retain these as **estimator regression tests o
 | 51 queries, 93 grinding bits | 200.830 bits |
 | Any queries or grinding, commitment term unchanged | Below 224 bits |
 
-Do not deploy 93-bit grinding. It asks the honest prover for an expected $$2^{93}$$ classical nonce trials without an end-to-end theorem establishing the benefit.
+<!-- HARMOS-STATUS:grinding-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Do not deploy this setting</strong></span><!-- /HARMOS-STATUS:grinding-rule --> Do not deploy 93-bit grinding. It asks the honest prover for an expected $$2^{93}$$ classical nonce trials without an end-to-end theorem establishing the benefit.
 
 ### Step D — Replace the binding bottleneck in the Q300 research profile
+<!-- HARMOS-STATUS:q300-binding --><span style="color:#c53030"><strong>🔴 OPEN — Reviewed Q300 commitment and quantum argument open</strong></span><!-- /HARMOS-STATUS:q300-binding -->
 
 Where the proof needs **arbitrary collision resistance** of an ideal $$n$$-bit digest, generic constant-success collision finding costs on the order of $$2^{n/2}$$ classical queries or $$2^{n/3}$$ quantum queries in the standard quantum query model. Thus the following are **width screens**, not security certifications:
 
@@ -135,17 +141,18 @@ Where the proof needs **arbitrary collision resistance** of an ideal $$n$$-bit d
 
 This does **not** mean a collision automatically forges KUN. It means a proof relying on generic 300-bit quantum collision hardness cannot obtain that assumption from a 256- or 512-bit digest. If a tighter reduction only needs a weaker property, write that reduction rather than claiming collision resistance you do not have.
 
-**Concrete K6-Q300 experiment:** implement a nonrecursive benchmark with **1,024-bit Merkle digests** and an explicitly specified, separately reviewed wide-state hash candidate. This clears the *output-width* screen for 300, not the internal-capacity, cryptanalysis, or quantum-reduction screens. If encoding a digest as KoalaBear elements, even 29 elements have less than 900 bits of support; 30 clear that numerical threshold. Merely emitting more elements from a narrow hash does not create more security. Nor does concatenating existing roots without a combiner argument.
+<!-- HARMOS-STATUS:wide-digest --><span style="color:#c53030"><strong>🔴 OPEN — Wide-digest benchmark and reviewed candidate open</strong></span><!-- /HARMOS-STATUS:wide-digest --> **Concrete K6-Q300 experiment:** implement a nonrecursive benchmark with **1,024-bit Merkle digests** and an explicitly specified, separately reviewed wide-state hash candidate. This clears the *output-width* screen for 300, not the internal-capacity, cryptanalysis, or quantum-reduction screens. If encoding a digest as KoalaBear elements, even 29 elements have less than 900 bits of support; 30 clear that numerical threshold. Merely emitting more elements from a narrow hash does not create more security. Nor does concatenating existing roots without a combiner argument.
 
-Do not pick a production Q300 hash on the available evidence. None of the supplied sources establishes that KUN’s Poseidon2 mode, BLAKE3 configuration, or a proposed replacement provides the required concrete quantum binding. **This is an open dependency, not a parameter to fill with “1024.”**
+<!-- HARMOS-STATUS:q300-hash-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Independent commitment review required</strong></span><!-- /HARMOS-STATUS:q300-hash-rule --> Do not pick a production Q300 hash on the available evidence. None of the supplied sources establishes that KUN’s Poseidon2 mode, BLAKE3 configuration, or a proposed replacement provides the required concrete quantum binding. **This is an open dependency, not a parameter to fill with “1024.”**
 
 ### Step E — Prove the noninteractive and recursive transformations
+<!-- HARMOS-STATUS:noninteractive --><span style="color:#c53030"><strong>🔴 OPEN — Exact transcript and quantum reduction open</strong></span><!-- /HARMOS-STATUS:noninteractive -->
 
 Specify what is absorbed before every challenge: protocol and parameter identifiers, statement, commitments, previous messages, lengths, and recursion context. Identify where nonce search occurs. Obtain a concrete quantum random-oracle-model argument for that exact protocol, including the adversary’s query budget and any commitment properties the theorem requires.
 
 Then redo the budget **backward** from Q300. For example, if a particular forgery route is equivalent to quantum search over independently testable transcripts with favorable density $$2^{-s}$$, generic search takes order $$2^{s/2}$$ queries. In that model, $$s=300$$ does not deliver 300 quantum work bits. This is **not** a universal instruction to double every FRI parameter; it illustrates why the quantum reduction must set the interactive target, rather than the other way around.
 
-Only then add recursion. A stronger outer hash does not repair an inner proof that the recursive verifier already accepts incorrectly. Bind the full parameter profile at every layer, enforce the supported depth, and prove that the recursive verifier checks the same statement as the reference verifier.
+<!-- HARMOS-STATUS:recursion-gate --><span style="color:#6b46c1"><strong>🟣 RULE — Gate on nonrecursive statement, equivalence, and composition</strong></span><!-- /HARMOS-STATUS:recursion-gate --> Only then add recursion. A stronger outer hash does not repair an inner proof that the recursive verifier already accepts incorrectly. Bind the full parameter profile at every layer, enforce the supported depth, and prove that the recursive verifier checks the same statement as the reference verifier.
 
 **Beyond 300:** repeat this process with the next target. Independent fresh interactive repetitions can reduce an error $$\epsilon<1$$ to $$\epsilon^r$$ when the conditional repetition bound holds. That explains why there is no universal 300-bit statistical ceiling from KoalaBear. It does **not** give unbounded security to a fixed deployed hash or fixed noninteractive verifier.
 
@@ -155,27 +162,29 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 
 | Profile | Purpose |
 |---|---|
-| `KUN-REF` | Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
-| `KUN-I300-EXP` | Same operator semantics; explicit extension field, polynomial reduction, FRI parameters, and interactive error ledger. Start nonrecursive. |
-| `KUN-Q300-EXP` | Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
+| `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#c53030"><strong>🔴 OPEN — Complete freeze and equivalence not verified</strong></span><!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
+| `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 PARTIAL — Restricted full-witness slices only</strong></span><!-- /HARMOS-STATUS:i300-profile --> Same operator semantics; explicit extension field, polynomial reduction, FRI parameters, and interactive error ledger. Start nonrecursive. |
+| `KUN-Q300-EXP` | <!-- HARMOS-STATUS:q300-profile --><span style="color:#c53030"><strong>🔴 OPEN — Separate full profile and quantum analysis open</strong></span><!-- /HARMOS-STATUS:q300-profile --> Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
 
-**What to benchmark:** run 33, 38, and 51 queries on identical traces, initially holding grinding at 24 bits and timing it separately. Record serialized bytes, extension elements opened, distinct sibling digests, field operations, verifier hash calls, prover time, verifier time, and peak memory. Repeat for the candidate extension and wide digest. A Merkle multiproof shares nodes, so “five more queries” is not an exact byte delta. No credible exact time or size delta follows from the supplied settings alone.
+<!-- HARMOS-STATUS:benchmarks --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline only; representative metrics open</strong></span><!-- /HARMOS-STATUS:benchmarks --> **What to benchmark:** run 33, 38, and 51 queries on identical traces, initially holding grinding at 24 bits and timing it separately. Record serialized bytes, extension elements opened, distinct sibling digests, field operations, verifier hash calls, prover time, verifier time, and peak memory. Repeat for the candidate extension and wide digest. A Merkle multiproof shares nodes, so “five more queries” is not an exact byte delta. No credible exact time or size delta follows from the supplied settings alone.
 
 **Other K6/K7 candidates:**
 
-- **DEEP-FRI / transition AIR:** a useful explicit reference design if the main computation is naturally a sequence of state transitions. Do not rewrite the frontend before measuring the six-section R1CS baseline.
-- **WHIR, STIR, BaseFold:** compare at equal justified security, with ZK and the same application statement. Select on measured proof size and prover/verifier cost, not on novelty.
-- **LogUp:** test for repeated range checks or fixed nonlinear tables. This may help enforce the integer semantics that the convergence argument actually needs.
-- **Sumcheck:** useful to batch polynomial checks. It does not turn a field identity into a real inequality.
-- **GKR:** consider only if large, regular matrix computations dominate measured cost.
-- **Larger base field:** justified if the base-domain limit or encoding cost becomes binding. KoalaBear supports radix-two multiplicative domains up to $$2^{24}$$ in the base field; a larger challenge extension alone does not enlarge a domain that is still constructed there.
+- <!-- HARMOS-STATUS:deep-fri --><span style="color:#c53030"><strong>🔴 OPEN — Candidate comparison open</strong></span><!-- /HARMOS-STATUS:deep-fri --> **DEEP-FRI / transition AIR:** a useful explicit reference design if the main computation is naturally a sequence of state transitions. Do not rewrite the frontend before measuring the six-section R1CS baseline.
+- <!-- HARMOS-STATUS:alternatives --><span style="color:#c53030"><strong>🔴 OPEN — Equal-security comparison open</strong></span><!-- /HARMOS-STATUS:alternatives --> **WHIR, STIR, BaseFold:** compare at equal justified security, with ZK and the same application statement. Select on measured proof size and prover/verifier cost, not on novelty.
+- <!-- HARMOS-STATUS:logup --><span style="color:#b77900"><strong>🟡 PARTIAL — Project code exists; this use remains unverified</strong></span><!-- /HARMOS-STATUS:logup --> **LogUp:** test for repeated range checks or fixed nonlinear tables. This may help enforce the integer semantics that the convergence argument actually needs.
+- <!-- HARMOS-STATUS:sumcheck --><span style="color:#b77900"><strong>🟡 PARTIAL — Project code exists; actual batching benefit open</strong></span><!-- /HARMOS-STATUS:sumcheck --> **Sumcheck:** useful to batch polynomial checks. It does not turn a field identity into a real inequality.
+- <!-- HARMOS-STATUS:gkr --><span style="color:#b77900"><strong>🟡 PARTIAL — Related code exists; measured need open</strong></span><!-- /HARMOS-STATUS:gkr --> **GKR:** consider only if large, regular matrix computations dominate measured cost.
+- <!-- HARMOS-STATUS:larger-field --><span style="color:#6b46c1"><strong>🟣 RULE — Consider only on measured domain or encoding need</strong></span><!-- /HARMOS-STATUS:larger-field --> **Larger base field:** justified if the base-domain limit or encoding cost becomes binding. KoalaBear supports radix-two multiplicative domains up to $$2^{24}$$ in the base field; a larger challenge extension alone does not enlarge a domain that is still constructed there.
 - **Pairing-based polynomial commitments:** not the route to the stated quantum objective. Its discrete-log assumptions are the wrong foundation for that target.
 
 ## 5. What the system proves: the unresolved convergence finding
+<!-- HARMOS-STATUS:convergence --><span style="color:#c53030"><strong>🔴 OPEN — Actual convergence and certified output bound open</strong></span><!-- /HARMOS-STATUS:convergence -->
 
 A valid finite trajectory is not the same as convergence. Also, soundness is about **false statements**; if the encoded statement is weaker than the deck’s claim, flawless cryptography can faithfully prove the wrong thing.
 
 ### Route A: contraction and an actionable residual bound
+<!-- HARMOS-STATUS:contraction --><span style="color:#c53030"><strong>🔴 OPEN — Domain, contraction, encoding, and rounding proof open</strong></span><!-- /HARMOS-STATUS:contraction -->
 
 For a nonempty closed invariant domain $$D$$, a positive-definite matrix $$P$$, and $$0\le q<1$$, prove over the reals that
 $$
@@ -192,14 +201,16 @@ For an affine operator $$T(x)=Ax+b$$, the contraction check in this metric reduc
 **Missing bridge:** finite fields are not ordered. A field SOS identity alone does not establish nonnegativity over the reals. Specify the rational or fixed-point encoding, range bounds, no-wrap argument, and rounding. Per-step rounding error $$\eta$$ generally yields an asymptotic error bound $$\eta/(1-q)$$, not exact convergence of the rounded sequence.
 
 ### Route B: ordered enclosures when contraction fails
+<!-- HARMOS-STATUS:ordered-enclosures --><span style="color:#c53030"><strong>🔴 OPEN — Actual operating-box experiment and proof open</strong></span><!-- /HARMOS-STATUS:ordered-enclosures -->
 
 On a closed bounded real box $$[L,U]$$, prove that $$T$$ is continuous, preserves componentwise order, and satisfies $$L\le T(L)$$ and $$T(U)\le U$$. Iterating the endpoints then gives increasing lower bounds and decreasing upper bounds. If the fixed point is unique, both sequences converge to it and trap every trajectory started in the box. Alternatively, prove that the widths tend to zero.
 
 Even without a uniqueness theorem, a certified box of maximum width $$\delta$$ places its midpoint within $$\delta/2$$ of every fixed point it encloses in maximum norm. For rounded implementations, certify outward-rounded bounds.
 
-This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. **First experiment:** test order preservation and the two endpoint inequalities for the actual nine-term KUN operator on one proposed operating box. Do this before adding circuit columns.
+This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. <!-- HARMOS-STATUS:first-box --><span style="color:#c53030"><strong>🔴 OPEN — Actual-box experiment not reported complete</strong></span><!-- /HARMOS-STATUS:first-box --> **First experiment:** test order preservation and the two endpoint inequalities for the actual nine-term KUN operator on one proposed operating box. Do this before adding circuit columns.
 
 ## 6. Historical findings: Andalusia, Ibn ʿArabī, and the useful inference for KUN
+<!-- HARMOS-STATUS:historical --><span style="color:#b77900"><strong>🟡 PARTIAL — Review recorded; separate record not verified</strong></span><!-- /HARMOS-STATUS:historical -->
 
 This is a historical and methodological section, **not a cryptographic security assumption**. No evidence reviewed here establishes that a medieval Andalusian scholar practiced quantum mechanics. Abdus Salam’s modern work on electroweak unification is an example of actual quantum field theory; it is a different historical inquiry. This review is not a census of scientists classified by religion.
 
@@ -216,15 +227,15 @@ This is a historical and methodological section, **not a cryptographic security 
 
 **The passage closest to KUN:** in the Ṣāliḥ chapter of *Fuṣūṣ al-ḥikam*, Ibn ʿArabī analyzes the command *kun* (“Be!”) through a threefold relation, distinguishing the divine side of the command from the response of what is addressed. Compare three distinct observations: *kun* has two written letters; their ordinary abjad values, 20 and 50, total 70; and the passage develops a threefold interpretation. These are answers to different questions. The arithmetic alone does not establish that 70 was the author’s intended meaning. For further primary reading, consult chapters 2 and 198 of *al-Futūḥāt al-Makkiyya* on letters and cosmological themes; William Chittick’s *The Self-Disclosure of God* is a scholarly companion.
 
-**Methodology to carry forward:** give every recursive node the same precise meaning: “this node certifies a segment of the named operator under the named arithmetic, domain, and error semantics.” Leaves certify transitions. Parents check matching boundary states, matching semantics, and lengths that add. A decreasing length measure terminates at leaves. Prove by induction that a valid root denotes the stated trajectory. Then separately bound the probability of accepting an invalid tree. This is a constructive use of the whole-and-parts analogy, not a claim that a proof becomes trustworthy by referring to itself.
+<!-- HARMOS-STATUS:recursive-method --><span style="color:#c53030"><strong>🔴 OPEN — Node semantics and induction proof open</strong></span><!-- /HARMOS-STATUS:recursive-method --> **Methodology to carry forward:** give every recursive node the same precise meaning: “this node certifies a segment of the named operator under the named arithmetic, domain, and error semantics.” Leaves certify transitions. Parents check matching boundary states, matching semantics, and lengths that add. A decreasing length measure terminates at leaves. Prove by induction that a valid root denotes the stated trajectory. Then separately bound the probability of accepting an invalid tree. This is a constructive use of the whole-and-parts analogy, not a claim that a proof becomes trustworthy by referring to itself.
 
 ## 7. Audit handoff and deck wording
 
-**K5 — do now:** correct the field specification; resolve the Poseidon2 base/extension ambiguity; inventory every hash role, digest width, capacity, and encoding; verify cross-section state binding; account for ZK masking degrees; reconcile the two historical soundness calculations; identify exactly what the Lean fold proof and EasyCrypt transcript game assume; run the 33/38/51-query benchmarks. Include negative tests for mismatched operator identifiers, endpoints, encodings, and verifier profiles.
+**K5 — do now:** <!-- HARMOS-STATUS:k5-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Comments corrected; FRI field bridge open</strong></span><!-- /HARMOS-STATUS:k5-field --> correct the field specification; <!-- HARMOS-STATUS:k5-extension --><span style="color:#c53030"><strong>🔴 OPEN — Native and recursive trace open</strong></span><!-- /HARMOS-STATUS:k5-extension --> resolve the Poseidon2 base/extension ambiguity; <!-- HARMOS-STATUS:k5-hashes --><span style="color:#c53030"><strong>🔴 OPEN — Complete inventory and independent review open</strong></span><!-- /HARMOS-STATUS:k5-hashes --> inventory every hash role, digest width, capacity, and encoding; <!-- HARMOS-STATUS:k5-binding --><span style="color:#b77900"><strong>🟡 PARTIAL — Section 4 input binding fixed; full composition open</strong></span><!-- /HARMOS-STATUS:k5-binding --> verify cross-section state binding; <!-- HARMOS-STATUS:k5-masking --><span style="color:#c53030"><strong>🔴 OPEN — Actual masking degrees and theorem accounting open</strong></span><!-- /HARMOS-STATUS:k5-masking --> account for ZK masking degrees; <!-- HARMOS-STATUS:k5-reconcile --><span style="color:#c53030"><strong>🔴 OPEN — Historical verifier versions and games open</strong></span><!-- /HARMOS-STATUS:k5-reconcile --> reconcile the two historical soundness calculations; <!-- HARMOS-STATUS:k5-formal --><span style="color:#c53030"><strong>🔴 OPEN — Formal assumptions not yet reconciled</strong></span><!-- /HARMOS-STATUS:k5-formal --> identify exactly what the Lean fold proof and EasyCrypt transcript game assume; <!-- HARMOS-STATUS:k5-benchmark --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline done; representative metrics open</strong></span><!-- /HARMOS-STATUS:k5-benchmark --> run the 33/38/51-query benchmarks. <!-- HARMOS-STATUS:k5-negatives --><span style="color:#b77900"><strong>🟡 PARTIAL — Restricted tests exist; complete verifier coverage open</strong></span><!-- /HARMOS-STATUS:k5-negatives --> Include negative tests for mismatched operator identifiers, endpoints, encodings, and verifier profiles.
 
-**K6 — research:** prototype the degree-11 algebraic check under the stated I300 example; select the FRI theorem and derive the actual query count; benchmark a wide-digest nonrecursive profile; compare alternative polynomial protocols at equal security; test the two convergence routes. Do not approve Q300 without an independently reviewed commitment and transcript argument.
+**K6 — research:** <!-- HARMOS-STATUS:k6-degree --><span style="color:#b77900"><strong>🟡 PARTIAL — Prototype tested; actual full-protocol check open</strong></span><!-- /HARMOS-STATUS:k6-degree --> prototype the degree-11 algebraic check under the stated I300 example; <!-- HARMOS-STATUS:k6-fri --><span style="color:#c53030"><strong>🔴 OPEN — Theorem and derived queries open</strong></span><!-- /HARMOS-STATUS:k6-fri --> select the FRI theorem and derive the actual query count; <!-- HARMOS-STATUS:k6-wide --><span style="color:#c53030"><strong>🔴 OPEN — Wide-digest benchmark open</strong></span><!-- /HARMOS-STATUS:k6-wide --> benchmark a wide-digest nonrecursive profile; <!-- HARMOS-STATUS:k6-compare --><span style="color:#c53030"><strong>🔴 OPEN — Equal-security comparison open</strong></span><!-- /HARMOS-STATUS:k6-compare --> compare alternative polynomial protocols at equal security; <!-- HARMOS-STATUS:k6-convergence --><span style="color:#c53030"><strong>🔴 OPEN — Actual operator experiments open</strong></span><!-- /HARMOS-STATUS:k6-convergence --> test the two convergence routes. Do not approve Q300 without an independently reviewed commitment and transcript argument.
 
-**What goes in `STACK-STRENGTH` today:**
+<!-- HARMOS-STATUS:deck --><span style="color:#b77900"><strong>🟡 PARTIAL — Claim boundary recorded; exact wording and deck not verified</strong></span><!-- /HARMOS-STATUS:deck --> **What goes in `STACK-STRENGTH` today:**
 
 > KUN-PQ uses transparent proof techniques over KoalaBear. The current estimator has a mathematical supremum of 224 bits, but it does not establish the deployed verifier’s end-to-end soundness. A separate 300-bit interactive research profile is proposed. No 300-bit classical or quantum forgery-resistance claim has been established.
 
@@ -234,7 +245,7 @@ This is a historical and methodological section, **not a cryptographic security 
 
 ## What to do with it
 
-1. Any parameter change becomes a K5 task with the exact numbers.
-2. Any structural change (different proximity test, different field) becomes a K6 candidate.
-3. The honest ceiling goes into STACK-STRENGTH.md and the deck.
-4. If the advisor turns to Ibn Arabi, record that separately — it is a different kind of answer.
+1. <!-- HARMOS-STATUS:parameter-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Record exact parameters in K5</strong></span><!-- /HARMOS-STATUS:parameter-rule --> Any parameter change becomes a K5 task with the exact numbers.
+2. <!-- HARMOS-STATUS:structure-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Treat structural changes as K6 candidates</strong></span><!-- /HARMOS-STATUS:structure-rule --> Any structural change (different proximity test, different field) becomes a K6 candidate.
+3. <!-- HARMOS-STATUS:ceiling-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Strength note partial; deck not verified</strong></span><!-- /HARMOS-STATUS:ceiling-rule --> The honest ceiling goes into STACK-STRENGTH.md and the deck.
+4. <!-- HARMOS-STATUS:history-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Review contains it; separate record not verified</strong></span><!-- /HARMOS-STATUS:history-rule --> If the advisor turns to Ibn Arabi, record that separately — it is a different kind of answer.
