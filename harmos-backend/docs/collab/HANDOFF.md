@@ -6182,3 +6182,19 @@ factory result does not establish deployed reachability or a proof forgery.
 The next transcript gate is to map the affected proof formats and native
 and recursive callers, then specify a versioned correction and deliberate
 legacy compatibility before changing the existing default.
+
+### K5 folded accumulator binding probe
+
+A local probe constructed two actual `Accumulator` objects with synthetic
+links. Their first links and first generated instances differed, while
+their final links and tips matched. A fold produced from the first object
+was accepted by the local folded verifier with either object. The flat
+helper also accepted the second structural claim.
+
+A strict expected-failure test records the desired accumulator-binding
+behavior. Remove that pin in the same commit that fixes its tested
+behavior. The synthetic links have not been established as valid chains;
+this local result does not establish deployed reachability or a proof
+forgery. Proof-format identifiers and native and recursive verifier
+bindings remain to be traced before changing transcript compatibility.
+The two existing transcript collision pins remain open.
