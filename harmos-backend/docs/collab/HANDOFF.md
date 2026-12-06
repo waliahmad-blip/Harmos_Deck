@@ -6018,3 +6018,25 @@ six sections, then justify the corresponding polynomial reduction and its
 degree bounds. K5 remains a separate audit; this slice changes neither the
 existing verifier nor its transcript pin. Local gates for this slice are
 the targeted Python suite, Rust library suite, and documentation ratchet.
+
+### K5 binding probes needed by the I300 statement
+
+Local probes examined the existing Section 2 field constraint builder and
+the separate Newton witness verifier. For a two-dimensional example, the
+first returned power-sum wire had no constraint reference; changing that
+wire left every generated constraint satisfied. In a separate Newton
+example, changing the supplied power sums or coefficients while retaining
+the original assignment did not make `verify_witness` reject.
+
+Three strict expected-failure tests pin the desired binding behavior.
+The tests concern these local helpers and do not establish deployed
+reachability or a proof forgery. The Section 2 builder uses KoalaBear;
+the inspected Newton helper uses floating-point assignments and tolerance.
+A field-compatible six-section composition and its encoding are not
+established by these probes.
+
+Before using these values in KUN-I300-EXP, bind each public value to the
+relevant witness wires, trace the actual integration path, and add
+cross-section negative tests. Remove each strict pin in the same commit
+that fixes its tested behavior. The existing transcript collision pin
+remains separate and open.
