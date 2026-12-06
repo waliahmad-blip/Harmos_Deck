@@ -5754,3 +5754,21 @@ the handoff as the living record. Founder decision, not a sweep.
 - The full suite is NON-IDEMPOTENT across runs: a fixed SQLITE_PATH (/tmp/ci.db) carries state from one run into the next. The 2 failures on the first full run (test_identity_funnel, test_synod_live) did not reproduce in isolation, in pairs, or on the -x rerun. rm -f /tmp/ci.db before a full-suite gate run.
 - Port 2b remains: the RevocationList pyclass (from_dict, assert_fresh, assert_supersedes, is_revoked). Draft in /tmp/revocation_pyclass_draft.rs (222 lines), differential additions in /tmp/port2b_differential_additions.py (12 cases), apply plan in /tmp/port2b_apply_plan.md. The class gate is the first fix: Python calls assert_root_allowed at revocation.py:426, before the previous-is-None early return; the applied Rust has no gate.
 - Open: seal-gate runs `cargo build` in harmos-kun-rs, never `cargo test` in harmos-seal-rs. The 31 Rust tests are local-only.
+
+## PORT 2b + KUN PIN + SEAL-GATE + JCS RUST HALF (2026-12-06)
+
+- Port 2b: the RevocationList pyclass. from_dict, assert_fresh, assert_supersedes, is_revoked, body_digest_hex, signed_bytes, four getters. Differential runs BOTH implementations: 42 passed. cargo test: 31 passed. The class gate (Python's assert_root_allowed at revocation.py:426) is now delegated, so DevKeyInProductionError propagates unchanged. Two bite points: from_dict and RevocationStore.install.
+- KUN P7 counterexample: d=4, gen=743934 fails verify_witness at tol=1e-9 and passes at 1e-8. Numerical precision in the power-sums witness, not a logic bug. Pinned as xfail(strict=True) so it is visible in every run; the fix flips it to xpass and fails the suite. The stored Hypothesis example database is gitignored and was moved aside.
+- seal-gate now runs `cargo test --no-default-features --features test-harness` in harmos-seal-rs, after the liboqs 0.13 build and before 0.16. The 31 Rust tests were local-only; the differential proves Python<->Rust agreement but cannot prove either side is internally right. UNVERIFIED IN CI: billing is blocked, so the step has never run there. Locally 31 passed.
+- The JCS gate now covers both implementations: 64 tests (33 Python + 31 Rust, 4 xfailed). The Rust escape_ascii is held to the same RFC 8785 corpus, not just the differential's 67 cases. The combined escape vector was verified byte-identical before the file was written.
+- Port 2c remains: category H (check_receipt_key + RevocationDecision). RevocationDecision is a frozen dataclass with checked/clear/reason and to_dict; verify_integrity reads all three fields, so a tuple would not match. UNCHECKED is not the only construction site — conclave.py:508 builds one directly, so the pyclass needs #[new]. Draft in /tmp/revocation_decision_draft.rs.
+- Port 3 (MerkleTree) not started. Ports 4-5 gated behind the audit.
+
+### Traps (each was paid for)
+
+- The Hypothesis example database persists between runs and can turn a green suite red with no code change. A stored counterexample is replayed on every run until the database is cleared. Clearing it makes the suite green but hides the failure — pin the counterexample as xfail(strict=True) instead.
+- A Hypothesis patch uses @example(...) but the test file may not import it. Reproduce a counterexample by calling the functions directly, not by applying the patch.
+- `git diff` in a script opens a pager and blocks — the (END) is less waiting for a keypress. Export GIT_PAGER=cat at the top of every script that runs git.
+- A string-replace patch must include the exact indentation. #[pyo3(...)] at column 0 never matches "    #[pyo3(...)]" at column 4.
+- An insert-before-anchor patch is not idempotent — re-running it duplicates the line, and two #[pyo3] attributes on one fn is a parse error.
+- Option<PyRef<'_, T>> is an OPTIONAL argument in pyo3 0.22, so required params after it are ambiguous. #[pyo3(signature = (...))] makes it required. Without it the #[pymethods] macro bails and every #[getter] reports "cannot find attribute".
