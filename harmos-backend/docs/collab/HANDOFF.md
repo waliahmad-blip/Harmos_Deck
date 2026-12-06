@@ -5800,3 +5800,21 @@ the handoff as the living record. Founder decision, not a sweep.
   exactly that.
 - The tombstone ratchet catches retired identifiers in DOCS too. A new doc
   that mentions a retired acronym (kzg) fails the suite. Reword or regen.
+
+## CORRECTION (2026-12-06) — the integration-test claim
+
+The section above says "The integration test (tests/test_project_integration.py)
+covers the seams". At the time that section was written, the file was
+uncommitted and RED — three tests failed with AttributeError because they
+called MerkleTree.verify_inclusion, which is the Rust API, not the Python one.
+
+The Python verification API is tree.prove(index).verify(root). The file is now
+committed and green. The claim is true as of this commit, not as of the one
+above it.
+
+### Trap
+- The Rust and Python Merkle APIs are not the same shape. Rust has
+  MerkleTree::verify_inclusion as a static method; Python has
+  tree.prove(index).verify(root) and the module-level verify_merkle_proof.
+  A test written against one and run against the other fails with
+  AttributeError. Read the API before writing the assertion.
