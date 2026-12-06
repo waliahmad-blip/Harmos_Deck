@@ -6062,3 +6062,28 @@ remains open. The separate Newton input-binding pins and the transcript
 collision pin also remain open. The next I300 gate is to specify and
 implement a field-compatible Section 3 relation with explicit binding to
 these outputs, without treating the floating-point helper as a field proof.
+
+### K6 I300: restricted Section 2-to-3 composition
+
+A local counterexample shows that real-coordinate traces of a general
+pair-valued matrix cannot simply be treated as scalar Newton power sums:
+for the diagonal matrix with entries i and zero, projected traces give a
+different second scalar Newton coefficient from the real coordinate of
+the determinant.
+
+The separate `kun-section23-base-field-v1` experiment therefore restricts
+its public matrix to KoalaBear entries with zero imaginary coordinates.
+It binds the Section 2 power-sum witness to those entries, checks the
+elementary coefficients using Newton identities over the same base field,
+and fixes both sets of residuals before drawing one fresh degree-11
+challenge. Independent tests calculate traces by matrix multiplication and
+elementary coefficients from principal minors for dimensions one through
+three.
+
+This is a full-witness reference experiment, not a succinct or
+zero-knowledge proof. Its root bound depends on the field and sampling
+assumptions and covers only this restricted relation. It does not establish
+the full KUN operator statement, general pair-valued composition, FRI,
+or deployed soundness. The legacy Section 2, Newton, and transcript pins
+remain open. The next gate is to specify the intended arithmetic and
+public outputs for the general Section 2-to-3 seam before extending it.
