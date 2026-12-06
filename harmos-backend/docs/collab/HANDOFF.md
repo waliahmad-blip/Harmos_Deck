@@ -5994,3 +5994,27 @@ K5 confirmed that the standalone FRI constant and KoalaBear constant differ.
 The actual integration or bridge remains to be established. The configured
 131-bit calculation remains a real calculation; its applicability to the
 complete verifier remains an open proof obligation.
+
+### K6 I300: bounded Section 2 field relation
+
+The nonrecursive KUN-I300-EXP experiment uses the existing Section 2
+purity constraint builder. The `kun-section2-purity-field-v1` relation
+binds the profile and relation identifiers, the constant wire, the two
+public matrices, and the claimed output. The verifier receives the full
+witness, computes every constraint residual, and then draws a fresh
+degree-11 challenge. This is a reference check, not a succinct or
+zero-knowledge proof.
+
+For dimensions one through eight, two square rows per cell and one sum
+row yield a residual polynomial of degree at most 128. For a false claim,
+a publicly bound witness leaves a nonzero residual. Under a fresh uniform
+challenge, the single-check false-acceptance bound for this relation is
+128 divided by the eleventh power of the KoalaBear prime. This does not
+establish a bound for the six-section statement, the polynomial reduction,
+FRI, or the deployed verifier. The full-protocol ledger remains open.
+
+Next I300 gate: specify the public statement and shared wires across all
+six sections, then justify the corresponding polynomial reduction and its
+degree bounds. K5 remains a separate audit; this slice changes neither the
+existing verifier nor its transcript pin. Local gates for this slice are
+the targeted Python suite, Rust library suite, and documentation ratchet.
