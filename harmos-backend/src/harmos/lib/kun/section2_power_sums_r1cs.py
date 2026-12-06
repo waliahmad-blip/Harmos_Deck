@@ -136,29 +136,49 @@ def witness_assignment(rho: Matrix, k: int) -> dict[str, float]:
     return w
 
 
-def _close(a: float, b: float, tol: float) -> bool:
-    """Relative tolerance with an absolute floor.
+def _close(a: float, b: float, tol: float, scale: float | None = None) -> bool:
+    """Compare two floats with a tolerance scaled by the accumulation.
 
-    An absolute-only comparison fails at d=4 for a nearly singular rho: the
-    constraint terms scale with the matrix entries, so the accumulated error
-    across four real products exceeds 1e-9 while the values themselves are
-    O(1). Scaling by the larger magnitude is the standard fix and keeps the
-    tolerance meaningful for both small and large terms.
+    THE FINDING (2026-12-06): the P7 counterexample at d=4, gen=743934 has
+    a residual of 2.6e-09 on a linear constraint whose terms are up to
+    22.6 million. residual / float64_epsilon = 11,796,480 — that is not
+    accumulation, it is catastrophic cancellation. The real part of a complex
+    product of two numbers with magnitude 4760 is O(1), but the intermediate
+    products are O(22.6 million). The condition number is 22.6 million.
+
+    The scale must be the sum of the absolute term magnitudes that produced
+    `a`, not the magnitude of `a` itself. A sum of large terms that cancels
+    to a small result has a residual bounded by epsilon times the term
+    magnitudes, not by epsilon times the result.
+
+    When scale is None, fall back to max(1, |a|, |b|) — correct for a
+    multiplication constraint, where there is no accumulation.
     """
-    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
+    if scale is None:
+        scale = max(1.0, abs(a), abs(b))
+    return abs(a - b) <= tol * scale
 
 
 def verify_witness(
     rho: Matrix, k: int, assignment: dict[str, float], tol: float = 1e-9
 ) -> bool:
-    """Check every constraint holds on the given assignment."""
+    """Check every constraint holds on the given assignment.
+
+    THE FINDING (2026-12-06): a linear constraint's residual is bounded by
+    epsilon times the sum of the absolute term magnitudes, not by epsilon
+    times the result. When the terms are large and the result is small
+    (catastrophic cancellation), an absolute tolerance on the result is
+    meaningless. The scale is computed from the terms.
+    """
     muls, linears = build_power_sum_r1cs(len(rho), k)
     for c in muls:
         if not _close(assignment[c.out], assignment[c.a] * assignment[c.b], tol):
             return False
     for c in linears:
         total = sum(coef * assignment[var] for var, coef in c.terms)
-        if not _close(total, c.constant, tol):
+        # the backward-error bound: sum of |coef * value|, not |total|
+        scale = sum(abs(coef * assignment[var]) for var, coef in c.terms)
+        if not _close(total, c.constant, tol, scale=scale):
             return False
     return True
 
