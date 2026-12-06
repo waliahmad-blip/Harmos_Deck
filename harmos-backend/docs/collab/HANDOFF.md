@@ -5974,3 +5974,23 @@ The K5 source inventory found
 in API or service source. Static references do not establish live
 reachability or a proof forgery. The existing transcript collision and
 strict expected-failure pin remain open. No deployed verifier was changed.
+
+### Actions budget and K5 field audit
+
+The founder reported that included Actions usage was exhausted and the
+overage budget is zero. Local gates remain available. No spending limit or
+branch-protection setting was changed.
+
+PR-only supersession concurrency was added to 3 workflow files;
+0 already had the same setting and
+0 with other existing concurrency were left unchanged.
+The parsed triggers and jobs were preserved. Push and dispatch runs receive
+unique groups, so this change does not cancel main-branch runs. It saves
+work only when a newer run supersedes an earlier pull-request run; it does
+not reduce the cost of a single direct push. This locally checked
+workflow-only commit uses a skip instruction for its push.
+
+K5 confirmed that the standalone FRI constant and KoalaBear constant differ.
+The actual integration or bridge remains to be established. The configured
+131-bit calculation remains a real calculation; its applicability to the
+complete verifier remains an open proof obligation.
