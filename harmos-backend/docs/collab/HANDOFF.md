@@ -5818,3 +5818,30 @@ above it.
   tree.prove(index).verify(root) and the module-level verify_merkle_proof.
   A test written against one and run against the other fails with
   AttributeError. Read the API before writing the assertion.
+
+## THE FULL SUITE IS GREEN (2026-12-06)
+
+- The Merkle domain-tag fix (88b3d9c): leaf_hash and node_hash use
+  DOMAIN_LEAF and DOMAIN_NODE, not RFC 6962's 0x00/0x01. lib.rs's three
+  functions delegate to merkle_tree instead of reimplementing the hash.
+- The rust_bridge differential had the same bug in its own reference: it
+  computed python_out as sha512(0x00 || data). Rewritten to use the real
+  functions.
+- The integration test (f813a4f): 76 tests, every seam. Key generation,
+  canonical JSON both sides, merkle every operation, revocation every path,
+  check_receipt_key every outcome, the full sign->seal->merkle->revoke->verify
+  path, tamper at every layer, cross-implementation for every hash.
+- The tombstone ledger now carries the new test file's identifiers. Every
+  entry reviewed: each is a live API name, not a retired concept.
+
+### Traps
+- The Rust and Python Merkle APIs are not the same shape. Rust has
+  MerkleTree::verify_inclusion as a static method; Python has
+  tree.prove(index).verify(root) and the module-level verify_merkle_proof.
+  A test written against one and run against the other fails with
+  AttributeError.
+- The tombstone ratchet catches retired identifiers in DOCS and TESTS, not
+  only source. Every new file that names a retired concept fails the suite
+  until the ledger carries it.
+- A test that REIMPLEMENTS the reference (sha512(0x00 || data)) instead of
+  calling it is the same bug in a different place.
