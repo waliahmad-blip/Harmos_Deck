@@ -5960,3 +5960,17 @@ demonstrates that distinct polynomials can agree at a challenge. This is
 not a transcript, commitment, FRI theorem, deployed verifier, or established
 end-to-end security claim. The targeted Python tests and documentation
 ratchet are required before this milestone commit.
+
+### I300 provisional error ledger
+
+A separate exact-arithmetic research ledger now distinguishes supplied
+numerical bounds from missing bounds, missing references, and event-coverage
+assumptions. Its actual-protocol categories remain open and cannot produce
+a complete soundness claim. The eight-event calculation is illustrative
+only; no FRI theorem or event decomposition has been established.
+
+The K5 source inventory found
+0 candidate references
+in API or service source. Static references do not establish live
+reachability or a proof forgery. The existing transcript collision and
+strict expected-failure pin remain open. No deployed verifier was changed.
