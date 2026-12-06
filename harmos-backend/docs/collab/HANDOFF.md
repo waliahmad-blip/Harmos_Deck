@@ -5943,3 +5943,20 @@ chunks, with canonical decoding and round-trip tests. It is not wired into
 the existing transcript or verifier. Injective byte packing alone does not
 establish hash collision resistance, transcript security, domain separation,
 or verifier equivalence. A versioned protocol design and review remain open.
+
+### K5 and K6 separated: algebraic experiment
+
+K5 remains open: the existing Poseidon2 byte-transcript collision is not
+fixed, and its strict expected-failure pin remains. A static source inventory
+identified 5 candidate files and
+10 absorb call expressions in files
+mentioning that transcript. Static references do not establish live
+reachability or a proof forgery.
+
+K6 now has a separate research experiment that evaluates base-field
+polynomials at degree-11 extension elements, computes the actual difference
+degree, and tests that all challenge coefficients are consumed. It also
+demonstrates that distinct polynomials can agree at a challenge. This is
+not a transcript, commitment, FRI theorem, deployed verifier, or established
+end-to-end security claim. The targeted Python tests and documentation
+ratchet are required before this milestone commit.
