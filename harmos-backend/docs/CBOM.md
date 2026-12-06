@@ -185,7 +185,7 @@ not a reuse.
 | # | Standard | Covers | Status | Plane |
 |---|---|---|---|---|
 | 1 | **RFC 9943 — SCITT** | Supply Chain Integrity, Transparency, Trust | ADOPTED | receipts (§37) |
-| 2 | **RFC 8785 — JCS** | JSON Canonicalization Scheme | CANDIDATE | seal layer — `canonical_bytes` conformance test |
+| 2 | **RFC 8785 — JCS** | JSON Canonicalization Scheme | CANDIDATE | seal layer — `tests/test_canonical_jcs.py` measures the profile; 4 divergences pinned (non-ASCII escaping, floats, booleans, UTF-16 key order) |
 | 3 | **RFC 6962 / RFC 9162 — CT v1/v2** | Certificate Transparency | ADOPTED | trees — RFC 6962 Merkle |
 | 4 | **RFC 4998 / RFC 5035 — ERS** | Evidence Record Syntax | CANDIDATE | proof — long-term evidence validation |
 | 5 | **RFC 3161 — TSP** | Time-Stamp Protocol | CANDIDATE | proof — second timestamp authority path |
@@ -243,7 +243,7 @@ test lives in the plane's suite, named for the standard:
 
 | Standard | The test that would prove it |
 |---|---|
-| JCS (2) | `tests/test_canonical_jcs.py` — `canonical_bytes` matches RFC 8785 on a corpus |
+| JCS (2) | `tests/test_canonical_jcs.py` — the HARMOS profile measured against RFC 8785; 4 divergences pinned as strict xfails |
 | ERS (4) | `tests/test_evidence_record.py` — an evidence packet validates under RFC 4998 |
 | VC 2.0 (6) | `tests/test_marketplace_vc.py` — the delegation verifies as a VC |
 | SLSA (10) | `.github/workflows/` — build provenance attestation |
