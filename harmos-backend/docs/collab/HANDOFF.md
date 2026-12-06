@@ -5845,3 +5845,26 @@ above it.
   until the ledger carries it.
 - A test that REIMPLEMENTS the reference (sha512(0x00 || data)) instead of
   calling it is the same bug in a different place.
+
+## NUMERICAL AND TEST FINDINGS (2026-12-06) — read before writing a test
+
+**The full record is at `docs/DECISIONS/NUMERICAL-AND-TEST-FINDINGS.md`.**
+Twenty findings, each cost a debugging cycle. The three that matter most:
+
+1. **Catastrophic cancellation in KUN witness verification.** The P7
+   counterexample's residual is 2.6e-09 on a constraint whose terms are up
+   to 22.6 million. residual / float64_epsilon = 11,796,480. That is a
+   condition number, not accumulation. The tolerance must scale with the
+   term magnitudes, not the result. `_close` now takes a `scale` parameter;
+   `verify_witness` computes it from the terms.
+
+2. **The xfail(strict=True) trap.** A fix that makes the test pass turns
+   the suite RED. The pin must be removed in the SAME commit as the fix.
+
+3. **Commit messages written from intent, not from test runs.** Three
+   overstatements this session: 29f0ec2, f6a880b, 2c65e37. The pasted
+   output is the only proof.
+
+**Noorix is a separate project.** It routes models for Harmos and nothing
+else. A noorix crash-loop is not a Harmos gateway failure. The gateway is
+healthy: active 17h, NRestarts=0, :8002 → 200, api.harmos.ai → 200.
