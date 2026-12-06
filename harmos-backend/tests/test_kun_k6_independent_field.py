@@ -253,3 +253,46 @@ def test_k5_byte_element_encoding_exhaustive_two_bytes():
         for high in range(256):
             encoded = _bytes_to_elems(bytes((low, high)))
             assert encoded == [2, 0, 0, 0, low + (high << 8)]
+
+
+def test_k5_standalone_fri_characteristic_obstruction():
+    from harmos.lib.kun.fri import FP, fp_add, fp_mul
+    from harmos.lib.kun.section1_operator import KOALABEAR_P
+
+    assert P == KOALABEAR_P == 2_130_706_433
+    assert FP == 3_221_225_473
+    assert FP > P
+
+    # The same canonical integers represent p - 1 and 1 in both fields.
+    # Their sum is zero in KoalaBear but p, which is nonzero, in standalone FRI.
+    minus_one = (P - 1,) + (0,) * (N - 1)
+    one = (1,) + (0,) * (N - 1)
+    assert FIELD["add"](minus_one, one) == (0,) * N
+    assert fp_add(P - 1, 1) == P
+    assert P % FP != 0
+
+    # The direct integer mapping also fails to preserve this multiplication.
+    assert ((P - 1) * (P - 1)) % P == 1
+    assert fp_mul(P - 1, P - 1) != 1
+
+
+def test_k6_row_domain_and_standalone_fri_domain_are_distinct_examples():
+    from harmos.lib.kun.fri import domain
+
+    reduction = run_path(
+        str(Path(__file__).resolve().parents[1] / "dev/kun/k6_i300_r1cs_reduction.py")
+    )
+    statement = reduction["_POWER"]["PowerSumStatement"](
+        ((1, 2), (3, 4)),
+        ((0, 0), (0, 0)),
+        (5, 29),
+    )
+    witness = reduction["_POWER"]["honest_witness"](statement)
+    _, _, _, vanishing = reduction["constraint_polynomials"](statement, witness)
+
+    # The bounded row-interpolation domain contains zero. This particular
+    # standalone FRI multiplicative-domain example does not.
+    assert vanishing[0] == 0
+    fri_domain = domain(64)
+    assert len(fri_domain) == 64
+    assert 0 not in fri_domain

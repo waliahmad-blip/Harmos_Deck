@@ -6375,3 +6375,26 @@ The interpolation points are not automatically an FRI evaluation domain.
 No committed oracle, complete KUN statement, FRI theorem, query count,
 Fiat-Shamir reduction, recursion, or end-to-end I300 claim is established.
 The K5 failure register and open strict pins remain unchanged.
+
+### K5 field characteristics and the I300 reduction boundary
+
+The actual KoalaBear base modulus and standalone FRI modulus are distinct.
+A unital field homomorphism from the KoalaBear field into the standalone
+FRI field cannot exist: mapping one to one would map the source
+characteristic times one to zero, while that integer is nonzero modulo the
+larger FRI modulus.
+
+Tests exercise the actual arithmetic helpers: the same canonical integers
+for KoalaBear minus one and one add to zero in KoalaBear but to a nonzero
+value in standalone FRI. Their multiplication also differs under the
+direct integer interpretation. This rules out treating the two fields as
+the same arithmetic; it does not rule out a separately specified and
+verified cross-field gadget.
+
+The bounded Section 2 interpolation example includes zero in its row
+domain, while the tested standalone FRI multiplicative domain does not.
+A protocol may use distinct interpolation and evaluation domains, so this
+example does not by itself rule out a reduction. The applicable domain
+construction, degree and rate accounting, field bridge or matching FRI,
+and theorem remain open. Existing strict expected-failure pins remain
+unchanged.
