@@ -5916,3 +5916,14 @@ The recursive extension-valued absorption path remains open.
 Working preference: briefly congratulate verified noteworthy milestones,
 without claiming unverified novelty or security. Keep the terminal open so
 the results remain visible.
+
+### K5 transcript probe and expanded field checks
+
+The actual Poseidon2 transcript, hash, permutation, and available recursive
+source were captured for source-level inspection. A bounded local probe found distinct byte inputs that produced matching transcript challenges. A strict expected-failure test records the desired distinct-output property. Investigate the actual encoding and protocol use before drawing a security conclusion; remove the pin in the same commit as any fix.
+
+The degree-11 implementation's irreducibility checker is additionally
+compared with independent brute-force factor searches on 425 small-field
+polynomials. These checks do not replace an external audit or establish
+end-to-end soundness. The extension-valued recursive absorption path and
+the roles of each hash remain to be resolved.

@@ -144,3 +144,35 @@ def test_multiplication_against_independent_polynomial_reduction():
         expected = tuple(expected + [0] * (N - len(expected)))
 
         assert FIELD["multiply"](left, right) == expected
+
+def test_additional_exhaustive_small_field_cases():
+    check = FIELD["is_irreducible"]
+
+    for prime, degree in ((2, 5), (3, 5), (5, 2), (5, 3)):
+        for coefficients in product(range(prime), repeat=degree):
+            polynomial = list(coefficients) + [1]
+            assert check(polynomial, prime) == brute_irreducible(
+                polynomial, prime
+            )
+
+import pytest as _pytest_k5
+
+
+@_pytest_k5.mark.xfail(
+    strict=True,
+    reason="Observed distinct byte inputs with matching transcript challenges",
+)
+def test_k5_distinct_bytes_produce_distinct_challenges():
+    from harmos.lib.kun.transcript_p2 import TranscriptP2
+
+    domain = bytes.fromhex("6861726d6f732f6b352f6c6f63616c2d627974652d70726f62652f7631")
+    label = bytes.fromhex("")
+    left = bytes.fromhex("00000000")
+    right = bytes.fromhex("0100007f")
+
+    first = TranscriptP2(domain)
+    second = TranscriptP2(domain)
+    first.absorb(label, left)
+    second.absorb(label, right)
+
+    assert first.challenge(16) != second.challenge(16)
