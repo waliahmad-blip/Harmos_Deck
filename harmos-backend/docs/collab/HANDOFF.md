@@ -5746,3 +5746,11 @@ the handoff as the living record. Founder decision, not a sweep.
 - `set -euo pipefail` pasted into an interactive shell closes the terminal on first failure. Verification blocks go through a script file.
 - `find /data/Omen/AI_Projects` floods with noorix-gateway's vendored Rust crates. Scope find to the target tree.
 - The repo root is "/data/Omen/AI_Projects/Harmos AI/", not harmos-backend/. The backend is a subdirectory; pathspec-relative `git ls-files` from the subdirectory silently matches nothing outside it.
+
+## PORT 2a + JCS GATE (2026-12-05)
+
+- Port 2a: RevocationList canonical bytes + validation. 21 divergences found, all 21 closed. 27/27 differential, 31/31 cargo test.
+- The JCS gate: tests/test_canonical_jcs.py — 33 passed, 4 xfailed. RFC 8785 stays CANDIDATE: HARMOS is a canonical JSON profile, not a JCS implementation. Four divergences pinned as strict xfails (non-ASCII escaping, floats, booleans, UTF-16 key order). Each flips to xpass and fails the suite if fixed silently.
+- The full suite is NON-IDEMPOTENT across runs: a fixed SQLITE_PATH (/tmp/ci.db) carries state from one run into the next. The 2 failures on the first full run (test_identity_funnel, test_synod_live) did not reproduce in isolation, in pairs, or on the -x rerun. rm -f /tmp/ci.db before a full-suite gate run.
+- Port 2b remains: the RevocationList pyclass (from_dict, assert_fresh, assert_supersedes, is_revoked). Draft in /tmp/revocation_pyclass_draft.rs (222 lines), differential additions in /tmp/port2b_differential_additions.py (12 cases), apply plan in /tmp/port2b_apply_plan.md. The class gate is the first fix: Python calls assert_root_allowed at revocation.py:426, before the previous-is-None early return; the applied Rust has no gate.
+- Open: seal-gate runs `cargo build` in harmos-kun-rs, never `cargo test` in harmos-seal-rs. The 31 Rust tests are local-only.
