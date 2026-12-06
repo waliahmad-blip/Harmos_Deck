@@ -151,6 +151,20 @@ def test_p7_power_sums_witness_random_hermitian(d, gen):
     assert ps.verify_witness(rho, 2, w, tol=1e-9)
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="Hypothesis counterexample 2026-12-06: d=4, gen=743934 fails "
+           "verify_witness at tol=1e-9. Pinned so the failure is visible, "
+           "not hidden by a cleared example database. When the numerical "
+           "bug is fixed this flips to xpass and fails the suite.",
+)
+def test_p7_known_counterexample_d4_gen743934():
+    d, gen = 4, 743934
+    rho = _hermitian_psd(d, gen)
+    w = ps.witness_assignment(rho, 2)
+    assert ps.verify_witness(rho, 2, w, tol=1e-9)
+
+
 # ---------- P8: spectral witness for random diagonal rho ----------
 @given(dims, st.integers(min_value=0, max_value=2**32 - 1))
 @settings(max_examples=30, deadline=None)
