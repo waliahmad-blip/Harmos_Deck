@@ -6130,3 +6130,23 @@ The transcript source separately shows rate-lane overwrite between absorb
 blocks and output of all state lanes when the maximum byte challenge is
 requested. These are mode-review questions; they are not, by themselves,
 a proof forgery. The byte-input collision pin remains open.
+
+### K5 Section 4 supplied-input binding correction
+
+The Python and Rust Section 4 helpers now compare the supplied matrix,
+vectors, eigenvalues, and squared threshold to the corresponding public
+assignment values before checking constraints. The comparison is exact;
+the existing tolerance remains for constraint arithmetic. Both helpers
+reject nonfinite or negative tolerance and squared threshold values and
+reject mismatched input dimensions.
+
+The four Section 4 strict expected-failure cases are removed in the same
+commit as this correction. Python and Rust tests cover matching inputs,
+changed inputs, small changes within the arithmetic tolerance, missing
+public assignment values, and nonfinite values. This changes acceptance
+of previously mismatched inputs; it does not change proof serialization.
+
+The helpers' deployed reachability and any surrounding verifier binding
+remain open. The Section 2 first-power-sum pin, two Newton input pins, and
+the transcript collision pin remain open. The I300 research slices are
+unchanged and do not establish full-protocol soundness.

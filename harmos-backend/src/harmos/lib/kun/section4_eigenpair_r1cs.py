@@ -185,6 +185,46 @@ def verify_witness(
     """Check every constraint and every range check on the assignment."""
     d = len(m)
     muls, linears = build_eigenpair_r1cs(d)
+    import math
+
+    try:
+        if (
+            not math.isfinite(tol)
+            or tol < 0
+            or not math.isfinite(tau_sq)
+            or tau_sq < 0
+            or len(v) != d
+            or len(lam) != d
+            or any(len(row) != d for row in m)
+            or any(len(row) != d for row in v)
+        ):
+            return False
+
+        def bound(name, expected):
+            actual = assignment.get(name)
+            return (
+                actual is not None
+                and math.isfinite(expected)
+                and math.isfinite(actual)
+                and actual == expected
+            )
+
+        if not bound("tau_sq", tau_sq):
+            return False
+        for i in range(d):
+            if not bound(f"lam_{i}", lam[i]):
+                return False
+            for j in range(d):
+                if (
+                    not bound(f"m_{i}_{j}_re", m[i][j].real)
+                    or not bound(f"m_{i}_{j}_im", m[i][j].imag)
+                    or not bound(f"v_{i}_{j}_re", v[i][j].real)
+                    or not bound(f"v_{i}_{j}_im", v[i][j].imag)
+                ):
+                    return False
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        return False
+
     for c in muls:
         if not _close(assignment[c.out], assignment[c.a] * assignment[c.b], tol):
             return False

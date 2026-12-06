@@ -183,6 +183,43 @@ pub fn verify_witness(
 ) -> Result<bool, String> {
     let d = m.len();
     let r1cs = build(d)?;
+    if !tol.is_finite()
+        || tol < 0.0
+        || !tau_sq.is_finite()
+        || tau_sq < 0.0
+        || v.len() != d
+        || lam.len() != d
+        || m.iter().any(|row| row.len() != d)
+        || v.iter().any(|row| row.len() != d)
+    {
+        return Ok(false);
+    }
+
+    let bound = |name: String, expected: f64| -> bool {
+        expected.is_finite()
+            && assignment
+                .get(&name)
+                .map_or(false, |actual| actual.is_finite() && *actual == expected)
+    };
+
+    if !bound("tau_sq".to_string(), tau_sq) {
+        return Ok(false);
+    }
+    for i in 0..d {
+        if !bound(format!("lam_{}", i), lam[i]) {
+            return Ok(false);
+        }
+        for j in 0..d {
+            if !bound(format!("m_{}_{}_re", i, j), m[i][j].0)
+                || !bound(format!("m_{}_{}_im", i, j), m[i][j].1)
+                || !bound(format!("v_{}_{}_re", i, j), v[i][j].0)
+                || !bound(format!("v_{}_{}_im", i, j), v[i][j].1)
+            {
+                return Ok(false);
+            }
+        }
+    }
+
     for c in &r1cs.muls {
         let a = *assignment.get(&c.a).ok_or_else(|| format!("missing {}", c.a))?;
         let b = *assignment.get(&c.b).ok_or_else(|| format!("missing {}", c.b))?;
@@ -342,5 +379,50 @@ mod tests {
         let (m2, _) = constraint_counts(4).unwrap();
         assert_eq!(m1, 4 * 8 + 4 * 4);
         assert_eq!(m2, 4 * 64 + 4 * 16);
+    }
+}
+
+#[cfg(test)]
+mod section4_public_input_binding_tests {
+    use super::{verify_witness, witness_assignment};
+
+    #[test]
+    fn rejects_changed_public_inputs_and_invalid_values() {
+        let m = vec![
+            vec![(1.0, 0.0), (0.0, 0.0)],
+            vec![(0.0, 0.0), (1.0, 0.0)],
+        ];
+        let v = m.clone();
+        let lam = vec![1.0, 1.0];
+        let witness = witness_assignment(&m, &v, &lam, 0.0).unwrap();
+        let tol = 1e-9;
+
+        assert!(verify_witness(&m, &v, &lam, 0.0, &witness, tol).unwrap());
+
+        let mut changed_m = m.clone();
+        changed_m[0][0].0 = 2.0;
+        assert!(!verify_witness(&changed_m, &v, &lam, 0.0, &witness, tol).unwrap());
+
+        let mut close_m = m.clone();
+        close_m[0][0].0 += 5e-10;
+        assert!(!verify_witness(&close_m, &v, &lam, 0.0, &witness, tol).unwrap());
+
+        let mut changed_v = v.clone();
+        changed_v[0][0].0 = 2.0;
+        assert!(!verify_witness(&m, &changed_v, &lam, 0.0, &witness, tol).unwrap());
+
+        let changed_lam = vec![2.0, 1.0];
+        assert!(!verify_witness(&m, &v, &changed_lam, 0.0, &witness, tol).unwrap());
+        assert!(!verify_witness(&m, &v, &lam, -1.0, &witness, tol).unwrap());
+        assert!(!verify_witness(&m, &v, &lam, 1e-12, &witness, tol).unwrap());
+
+        let mut missing = witness.clone();
+        missing.remove("m_0_0_re");
+        assert!(!verify_witness(&m, &v, &lam, 0.0, &missing, tol).unwrap());
+
+        let mut nonfinite = witness.clone();
+        nonfinite.insert("lam_0".to_string(), f64::NAN);
+        assert!(!verify_witness(&m, &v, &lam, 0.0, &nonfinite, tol).unwrap());
+        assert!(!verify_witness(&m, &v, &lam, 0.0, &witness, f64::NAN).unwrap());
     }
 }

@@ -93,11 +93,6 @@ def _section4_example():
     "changed",
     ("matrix", "vectors", "eigenvalues", "negative_tau_sq"),
 )
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Section 4 verification does not bind supplied inputs to the assignment",
-)
 def test_section4_must_bind_supplied_inputs(changed):
     section4, matrix, vectors, eigenvalues, tau_sq, assignment = _section4_example()
 
@@ -114,4 +109,41 @@ def test_section4_must_bind_supplied_inputs(changed):
 
     assert not section4.verify_witness(
         matrix, vectors, eigenvalues, tau_sq, assignment
+    )
+
+
+@pytest.mark.parametrize(
+    "changed",
+    (
+        "matrix_within_tolerance",
+        "threshold_within_tolerance",
+        "missing_public_wire",
+        "nonfinite_public_wire",
+        "nonfinite_tolerance",
+        "wrong_vector_shape",
+    ),
+)
+def test_section4_exact_binding_and_invalid_inputs(changed):
+    section4, matrix, vectors, eigenvalues, tau_sq, assignment = _section4_example()
+    tol = 1e-9
+
+    if changed == "matrix_within_tolerance":
+        matrix[0][0] += 5e-10
+    elif changed == "threshold_within_tolerance":
+        tau_sq = 1e-12
+    elif changed == "missing_public_wire":
+        assignment = dict(assignment)
+        del assignment["m_0_0_re"]
+    elif changed == "nonfinite_public_wire":
+        assignment = dict(assignment)
+        assignment["lam_0"] = float("nan")
+    elif changed == "nonfinite_tolerance":
+        tol = float("nan")
+    elif changed == "wrong_vector_shape":
+        vectors = [[1 + 0j]]
+    else:
+        raise RuntimeError("unknown Section 4 boundary case")
+
+    assert not section4.verify_witness(
+        matrix, vectors, eigenvalues, tau_sq, assignment, tol
     )
