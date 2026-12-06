@@ -2,7 +2,6 @@ use pyo3::prelude::*;
 
 pub mod merkle_tree;
 pub mod revocation_list;
-use pyo3::types::PyBytes;
 use sha2::{Digest, Sha512};
 use oqs::sig::{Sig, Algorithm};
 
@@ -252,11 +251,10 @@ fn harmos_seal_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
 // every input class. A mismatch names the input, so a divergence is found
 // here rather than in a signed receipt.
 
-use pyo3::exceptions::PyValueError;
 use pyo3::exceptions::PyRuntimeError;
 use pyo3::types::{PyBool, PyDict, PyFloat, PyInt, PyList, PyString, PyTuple};
 
-fn escape_ascii(s: &str, out: &mut Vec<u8>) {
+pub(crate) fn escape_ascii(s: &str, out: &mut Vec<u8>) {
     out.push(b'"');
     for ch in s.chars() {
         match ch {
@@ -508,8 +506,25 @@ mod canonical_json_tests {
 // digest, so the two implementations can be compared without either signing.
 // A differential test proves byte-identity; the signature follows from it.
 
+fn revocation_error(py: Python<'_>, msg: &str) -> PyErr {
+    // Raise the SAME class Python raises (RevocationError). The fallback is
+    // PyRuntimeError, NOT PyValueError — RevocationError is a SUBCLASS of
+    // ValueError, so a parent fallback would make `except RevocationError`
+    // miss the error (the port-1 trap, repeated).
+    match py
+        .import_bound("harmos.lib.revocation")
+        .and_then(|m| m.getattr("RevocationError"))
+        .and_then(|cls| cls.call1((msg,)))
+    {
+        Ok(exc) => PyErr::from_value_bound(exc),
+        Err(e) => PyRuntimeError::new_err(format!(
+            "RevocationError unavailable ({}); original: {}", e, msg)),
+    }
+}
+
 #[pyfunction]
 fn revocation_body_digest(
+    py: Python<'_>,
     schema_version: &str,
     algorithm: &str,
     digest_algorithm: &str,
@@ -520,30 +535,16 @@ fn revocation_body_digest(
     expires_at: i64,
     entries_json: &str,
 ) -> PyResult<String> {
-    use crate::revocation_list::{RevocationEntry, RevocationList};
-
-    let entries: Vec<RevocationEntry> = serde_json::from_str(entries_json)
-        .map_err(|e| pyo3::exceptions::PyValueError::new_err(
-            format!("entries_json: {}", e)))?;
-
-    let list = RevocationList {
-        schema_version: schema_version.to_string(),
-        algorithm: algorithm.to_string(),
-        digest_algorithm: digest_algorithm.to_string(),
-        key_class: key_class.to_string(),
-        plane: plane.to_string(),
-        sequence,
-        issued_at,
-        expires_at,
-        entries,
-        genesis_public_key_hex: String::new(),
-        signature_hex: String::new(),
-    };
+    let list = crate::revocation_list::build_validated(
+        schema_version, algorithm, digest_algorithm, key_class, plane,
+        sequence, issued_at, expires_at, entries_json,
+    ).map_err(|e| revocation_error(py, &e))?;
     Ok(list.body_digest_hex())
 }
 
 #[pyfunction]
 fn revocation_signed_bytes(
+    py: Python<'_>,
     schema_version: &str,
     algorithm: &str,
     digest_algorithm: &str,
@@ -554,24 +555,9 @@ fn revocation_signed_bytes(
     expires_at: i64,
     entries_json: &str,
 ) -> PyResult<Vec<u8>> {
-    use crate::revocation_list::{RevocationEntry, RevocationList};
-
-    let entries: Vec<RevocationEntry> = serde_json::from_str(entries_json)
-        .map_err(|e| pyo3::exceptions::PyValueError::new_err(
-            format!("entries_json: {}", e)))?;
-
-    let list = RevocationList {
-        schema_version: schema_version.to_string(),
-        algorithm: algorithm.to_string(),
-        digest_algorithm: digest_algorithm.to_string(),
-        key_class: key_class.to_string(),
-        plane: plane.to_string(),
-        sequence,
-        issued_at,
-        expires_at,
-        entries,
-        genesis_public_key_hex: String::new(),
-        signature_hex: String::new(),
-    };
+    let list = crate::revocation_list::build_validated(
+        schema_version, algorithm, digest_algorithm, key_class, plane,
+        sequence, issued_at, expires_at, entries_json,
+    ).map_err(|e| revocation_error(py, &e))?;
     Ok(list.signed_bytes())
 }
