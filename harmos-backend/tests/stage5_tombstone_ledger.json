@@ -38,7 +38,7 @@
         "ezkl": 1,
         "groth16": 1,
         "bn254": 3,
-        "kzg": 4,
+        "kzg": 5,
         "halo2": 1,
         "plonk": 1
       },
