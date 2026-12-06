@@ -5927,3 +5927,19 @@ compared with independent brute-force factor searches on 425 small-field
 polynomials. These checks do not replace an external audit or establish
 end-to-end soundness. The extension-valued recursive absorption path and
 the roles of each hash remain to be resolved.
+
+### K5 byte-binding follow-up and research packer
+
+The previously observed collision in the Poseidon2 byte transcript remains
+open; its strict expected-failure pin remains in place. A bounded follow-up
+compared 192 byte pairs and observed
+48 matching challenge pairs, including
+36 with nonempty labels.
+These observations do not by themselves demonstrate a proof forgery or
+establish which deployed protocol paths are affected.
+
+A separate research-only byte packer uses a length prefix and three-byte
+chunks, with canonical decoding and round-trip tests. It is not wired into
+the existing transcript or verifier. Injective byte packing alone does not
+establish hash collision resistance, transcript security, domain separation,
+or verifier equivalence. A versioned protocol design and review remain open.
