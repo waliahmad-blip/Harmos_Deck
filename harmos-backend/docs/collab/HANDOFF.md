@@ -6355,3 +6355,23 @@ relation and does not establish the complete KUN statement or an I300
 soundness claim. The actual FRI theorem, query count, masking degrees, and
 full error ledger remain open. Existing K5 expected-failure pins are not
 removed by this research milestone.
+
+### K6 I300: conditional Section 2 quotient-check bound
+
+For the bounded full-witness Section 2 quotient experiment, a violated
+source row makes the quotient-identity polynomial nonzero. With `m` source
+rows and the permitted quotient degree, that polynomial has degree at most
+`2*m - 2`. Conditional on the degree-11 construction being a field and a
+fresh uniform challenge drawn after the witness and quotient are fixed,
+the finite-field root bound gives `(2*m - 2) / p**11` for this one check.
+
+The existing ledger now exposes this bounded example while keeping FRI
+proximity, other interactive events, and event coverage explicitly missing.
+Tests compare the identity against actual Section 2 rows and independently
+exhaust a small-field, two-row example. The partial ledger does not produce
+a complete union bound or a cryptographic-proof claim.
+
+The interpolation points are not automatically an FRI evaluation domain.
+No committed oracle, complete KUN statement, FRI theorem, query count,
+Fiat-Shamir reduction, recursion, or end-to-end I300 claim is established.
+The K5 failure register and open strict pins remain unchanged.

@@ -184,3 +184,22 @@ def verify(statement, witness, quotient):
     left = _FIELD["add"](_FIELD["multiply"](a_at, b_at), negative_c)
     right = _FIELD["multiply"](z_at, q_at)
     return left == right
+
+def conditional_row_error_bound(statement):
+    """Root bound for fixed inputs with at least one violated source row.
+
+    If the degree-11 construction is a field and the challenge is fresh
+    and uniform after the witness and permitted quotient are fixed, the
+    nonzero quotient-identity polynomial has degree at most 2*m - 2.
+    This does not establish event coverage or a complete protocol bound.
+    """
+    from fractions import Fraction
+
+    dimension = _POWER["_dimension"](statement)
+    if dimension is None or not 1 <= dimension <= MAX_DIMENSION:
+        raise ValueError("invalid or unsupported Section 2 statement")
+    system, _, _, _ = _POWER["_compile"](statement, dimension)
+    count = system.num_constraints()
+    if count < 1 or count >= P:
+        raise RuntimeError("unexpected Section 2 constraint count")
+    return Fraction(2 * count - 2, P**DEGREE)

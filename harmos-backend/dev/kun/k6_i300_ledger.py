@@ -133,6 +133,44 @@ def illustrative_ledger():
     )
 
 
+def bounded_section2_reduction_ledger():
+    """Report one conditional research term with remaining events missing."""
+    from pathlib import Path
+    from runpy import run_path
+
+    reduction = run_path(str(Path(__file__).with_name("k6_i300_r1cs_reduction.py")))
+    statement = reduction["_POWER"]["PowerSumStatement"](
+        ((1, 2), (3, 4)),
+        ((0, 0), (0, 0)),
+        (5, 29),
+    )
+    bound = reduction["conditional_row_error_bound"](statement)
+    events = [
+        {
+            "name": "section2_quotient_identity",
+            "numerator": bound.numerator,
+            "denominator": bound.denominator,
+            "reference": (
+                "conditional nonzero-polynomial root bound; field, fresh "
+                "sampling, and protocol coverage remain review obligations"
+            ),
+        },
+        {
+            "name": "fri_proximity",
+            "numerator": None,
+            "denominator": None,
+            "reference": None,
+        },
+        {
+            "name": "other_interactive_events",
+            "numerator": None,
+            "denominator": None,
+            "reference": None,
+        },
+    ]
+    return assess_interactive_budget(300, events)
+
+
 def research_report():
     return {
         "status": "provisional research arithmetic; not a security proof",
