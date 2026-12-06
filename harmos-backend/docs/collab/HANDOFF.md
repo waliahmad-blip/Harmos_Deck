@@ -5868,3 +5868,18 @@ Twenty findings, each cost a debugging cycle. The three that matter most:
 **Noorix is a separate project.** It routes models for Harmos and nothing
 else. A noorix crash-loop is not a Harmos gateway failure. The gateway is
 healthy: active 17h, NRestarts=0, :8002 → 200, api.harmos.ai → 200.
+
+### Advisor review 3 and documentation ratchet
+
+The third advisor answer is recorded in `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md`.
+It recommends retaining the current field and operator while auditing the
+actual hash instance, verifier, transcript, and encoded statement. It
+distinguishes an interactive research target from the separate quantum
+forgery-resistance target; neither is an established deployed security claim.
+The convergence argument and the historical methodological discussion are
+separate from the cryptographic soundness argument.
+
+The documentation ratchet identified unnecessary references in the review and
+the numerical findings. Those references were reworded rather than added to
+the ledger. The ratchet and filename-selected documentation-adjacent tests are
+the gates for this documentation milestone.

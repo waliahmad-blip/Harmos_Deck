@@ -1,0 +1,240 @@
+# KUN Advisor Review #3 — The Maximum Soundness Ceiling
+
+**Date:** 2026-12-06
+**Prompt sent:** docs/ADVISOR-PROOF-PROMPT.md (144 lines, the ceiling + Ibn Arabi path)
+**Advisor:** (name / model / firm)
+**Status:** answer received
+
+---
+
+## THE ANSWER
+
+# KUN-PQ consolidated advisor review
+
+**Suggested file:** `docs/DECISIONS/KUN-ADVISOR-REVIEW-FINAL.md`<br>
+**Decision:** Keep KoalaBear for the current trace. Audit the existing hash instance. Develop a separate high-security verifier profile rather than changing the parameters of the deployed verifier in place.<br>
+**Security status:** No end-to-end bit-strength figure is established by the supplied evidence. The code, Lean proofs, EasyCrypt game, and benchmarks were described but were not independently inspected for this review.
+
+## 1. What to keep, what to change, and what to check first
+
+| Layer | Decision |
+|---|---|
+| KUN nine-term operator | Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
+| Six-section R1CS | Keep as the reference implementation. Prove that every satisfying witness denotes a valid KUN execution, not just that valid executions produce witnesses. |
+| KoalaBear base field | Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
+| Challenge field | Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
+| Poseidon2 | Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” |
+| FRI | Keep as the baseline. Specify the R1CS-to-polynomial reduction, Merkle commitment, opening protocol, folding schedule, and proximity theorem. FRI alone does not commit an R1CS. |
+| BLAKE3, grinding, recursion | Inventory what each actually binds. Do not carry their present security estimates into a new profile by inheritance. |
+
+### First code check: what does “Poseidon2 over the extension” mean?
+
+The KoalaBear prime is $$p=2^{31}-2^{24}+1=2{,}130{,}706{,}433$$, not $$2^{31}-2^1+1$$. Published Poseidon material and the SP1 Hypercube specification both identify the former as KoalaBear.^1^ ^2^
+
+There are two cases:
+
+1. **Base-field Poseidon2, extension-field challenges.** An extension element is encoded as an ordered tuple of four base-field coefficients. A permutation defined over the base field absorbs those coefficients. This is a coherent design. Specify the basis, coefficient order, length encoding, and domain tags.
+2. **Poseidon2 permutation operating directly on extension elements.** This is a different instance. In particular, if the base-field S-box is $$x\mapsto x^3$$, do **not** transplant it unchanged into the quartic extension and call it the same permutation. KoalaBear satisfies $$p\equiv2\pmod3$$, so cubing permutes the base field. But $$3\mid(p^4-1)$$, so cubing does **not** permute the quartic extension. A construction requiring a permutation S-box fails that prerequisite.
+
+This is a conditional finding, not a claim about what KUN’s code does. **K5 action:** trace one extension-valued absorption through the native and recursive verifiers. Record the type on which the S-box actually runs. A matching Python/Rust/Go output does not answer that question if all three implement the same specification.
+
+There is a real performance reason to consider Poseidon2: a published comparison reports lower prover time per absorbed byte than the evaluated SHA-256, BLAKE3, and Keccak implementations in one KoalaBear AIR backend.^3^ There is also a reason not to copy parameters blindly: published analysis identifies matrix- and mode-dependent weaknesses in some Poseidon2-family configurations.^4^ Neither result establishes the performance or security of KUN’s particular instance. SP1’s documented width-16 instance is a deployment reference, not a 300-bit endorsement.^2^
+
+## 2. What was actually impossible about 300 bits?
+
+**The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
+
+The estimator assigns a fixed error term of $$2^{-224}$$. Therefore its composite is strictly below 224 bits for every finite choice of queries and grinding. At the reported settings its arithmetic gives
+$$
+-\log_2(2^{-132}+2^{-132}+2^{-224})
+=131-\log_2(1+2^{-93}).
+$$
+That is just below 131 **in the estimator**. It is not a proof of 131-bit security.
+
+| Current assumption | Why it cannot support the claim |
+|---|---|
+| 33 queries at blowup 16 give 132 proximity bits | Code rate is not automatically the per-query probability of accepting a false proof. The applicable FRI theorem must supply the bound, including its additive errors. |
+| A quartic challenge supplies 124 bits | Its actual support is $$4\log_2p\approx123.955$$ bits. A test bounded by $$d/p^4$$ loses another $$\log_2d$$ bits. Later FRI queries do not erase that separate term. |
+| Grinding adds bits to Fiat–Shamir soundness | A nonce has a work cost. Its security benefit depends on transcript order, what can be retried, the adversary’s budget, and the classical or quantum reduction. |
+| `hash_bits = 256` because SHA-512 has a 256-bit classical collision work factor | A work factor is not a failure probability. Also, the described native hash is BLAKE3 and the recursive hash is Poseidon2. A SHA-512 estimate cannot be transferred to them. |
+| A 7.74× smaller recursive proof preserves the floor | Compression is a size measurement. Floor preservation requires a verifier-equivalence and composition argument at the supported recursion depth. |
+
+The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.
+
+### Correct composition rule
+
+Use a **union bound** when false acceptance implies that at least one of several bad events occurred. Use a **product** for repetitions only when passing each repetition has a proved bound conditional on passing the preceding ones. Then apply the actual commitment and Fiat–Shamir reductions. Fiat–Shamir can transform a previous error term; it is not necessarily a third independent event to add at the end.
+
+There are three quantities to publish separately:
+
+- Interactive statistical soundness for a false statement.
+- Noninteractive forgery probability as a function of the adversary’s resources.
+- Estimated classical or quantum work for a specified success probability.
+
+“300 bits” means different things in these three lines. A test with error $$2^{-300}$$ does not, by itself, establish $$2^{300}$$ quantum work to forge.
+
+## 3. A concrete path from today to 300 and beyond
+
+### Step A — Give the two targets different names
+
+Use **KUN-I300** for the research goal “interactive false acceptance at most $$2^{-300}$$, under stated size limits and an ideal committed-oracle model.” Use **KUN-Q300** for the distinct research goal “approximately $$2^{300}$$ quantum work for constant-probability noninteractive forgery, under named assumptions and a stated resource model.”
+
+Build **I300 first**. It isolates the algebraic and FRI questions without pretending the hash and Fiat–Shamir questions are solved. Passing I300 is a milestone toward Q300, not a certificate for it.
+
+### Step B — Size algebraic challenges from the actual degree
+
+For a test whose proved error is $$d/p^k$$, an allocation of $$2^{-s}$$ requires
+$$
+k\ge\left\lceil\frac{s+\log_2 d}{\log_2p}\right\rceil.
+$$
+
+Here is an **exact worked planning example**. Suppose there are at most eight interactive error terms, each allocated $$2^{-(t+3)}$$, and the degree of the test in this row is at most $$2^{16}$$. The minimum extension degrees for **this test** are:
+
+| Interactive target $$t$$ | Allocation for this term | Minimum extension degree $$k$$ |
+|---:|---:|---:|
+| 150 | $$2^{-153}$$ | 6 |
+| 200 | $$2^{-203}$$ | 8 |
+| 300 | $$2^{-303}$$ | **11** |
+| 384 | $$2^{-387}$$ | **14** |
+| 512 | $$2^{-515}$$ | **18** |
+
+This supplies a concrete first experiment: **prototype degree 11 for the I300 algebraic check**, then replace the illustrative degree and event count with the real ledger. Degree 10 has about 309.89 bits of challenge space; it is **not** enough for the illustrated 16-bit degree loss and three-bit allocation margin. Conversely, degree 11 is not a universal requirement if a different theorem or independent repetition gives a better bound.
+
+For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
+
+### Step C — Choose FRI queries from a theorem, not from blowup
+
+Record the evaluation-domain size, trace and masked degrees, rate, fold arities, terminal degree, challenge fields, query sampling, and exact theorem. If the theorem gives a query-dependent term $$a^q$$, the count for an allocation $$2^{-s}$$ is
+$$
+q=\left\lceil\frac{s}{-\log_2a}\right\rceil.
+$$
+If an additive term already exceeds the budget, **no query count fixes it**. Change the parameter responsible for that term.
+
+For continuity with earlier work, retain these as **estimator regression tests only**:
+
+| Old-model setting | Old-model result |
+|---|---:|
+| 38 queries, 42 grinding bits | 149.678 bits, not 150 |
+| 38 queries, 43 grinding bits | 150.415 bits |
+| 51 queries, 93 grinding bits | 200.830 bits |
+| Any queries or grinding, commitment term unchanged | Below 224 bits |
+
+Do not deploy 93-bit grinding. It asks the honest prover for an expected $$2^{93}$$ classical nonce trials without an end-to-end theorem establishing the benefit.
+
+### Step D — Replace the binding bottleneck in the Q300 research profile
+
+Where the proof needs **arbitrary collision resistance** of an ideal $$n$$-bit digest, generic constant-success collision finding costs on the order of $$2^{n/2}$$ classical queries or $$2^{n/3}$$ quantum queries in the standard quantum query model. Thus the following are **width screens**, not security certifications:
+
+| Desired collision work exponent | Minimum ideal digest width, classical | Minimum ideal digest width, quantum |
+|---:|---:|---:|
+| 150 | 300 bits | 450 bits |
+| 200 | 400 bits | 600 bits |
+| 300 | 600 bits | **900 bits** |
+| 384 | 768 bits | **1,152 bits** |
+| 512 | 1,024 bits | **1,536 bits** |
+
+This does **not** mean a collision automatically forges KUN. It means a proof relying on generic 300-bit quantum collision hardness cannot obtain that assumption from a 256- or 512-bit digest. If a tighter reduction only needs a weaker property, write that reduction rather than claiming collision resistance you do not have.
+
+**Concrete K6-Q300 experiment:** implement a nonrecursive benchmark with **1,024-bit Merkle digests** and an explicitly specified, separately reviewed wide-state hash candidate. This clears the *output-width* screen for 300, not the internal-capacity, cryptanalysis, or quantum-reduction screens. If encoding a digest as KoalaBear elements, even 29 elements have less than 900 bits of support; 30 clear that numerical threshold. Merely emitting more elements from a narrow hash does not create more security. Nor does concatenating existing roots without a combiner argument.
+
+Do not pick a production Q300 hash on the available evidence. None of the supplied sources establishes that KUN’s Poseidon2 mode, BLAKE3 configuration, or a proposed replacement provides the required concrete quantum binding. **This is an open dependency, not a parameter to fill with “1024.”**
+
+### Step E — Prove the noninteractive and recursive transformations
+
+Specify what is absorbed before every challenge: protocol and parameter identifiers, statement, commitments, previous messages, lengths, and recursion context. Identify where nonce search occurs. Obtain a concrete quantum random-oracle-model argument for that exact protocol, including the adversary’s query budget and any commitment properties the theorem requires.
+
+Then redo the budget **backward** from Q300. For example, if a particular forgery route is equivalent to quantum search over independently testable transcripts with favorable density $$2^{-s}$$, generic search takes order $$2^{s/2}$$ queries. In that model, $$s=300$$ does not deliver 300 quantum work bits. This is **not** a universal instruction to double every FRI parameter; it illustrates why the quantum reduction must set the interactive target, rather than the other way around.
+
+Only then add recursion. A stronger outer hash does not repair an inner proof that the recursive verifier already accepts incorrectly. Bind the full parameter profile at every layer, enforce the supported depth, and prove that the recursive verifier checks the same statement as the reference verifier.
+
+**Beyond 300:** repeat this process with the next target. Independent fresh interactive repetitions can reduce an error $$\epsilon<1$$ to $$\epsilon^r$$ when the conditional repetition bound holds. That explains why there is no universal 300-bit statistical ceiling from KoalaBear. It does **not** give unbounded security to a fixed deployed hash or fixed noninteractive verifier.
+
+## 4. What “merge with existing KUN” should mean
+
+Keep a common operator specification and fixtures, with distinct verifier identifiers:
+
+| Profile | Purpose |
+|---|---|
+| `KUN-REF` | Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
+| `KUN-I300-EXP` | Same operator semantics; explicit extension field, polynomial reduction, FRI parameters, and interactive error ledger. Start nonrecursive. |
+| `KUN-Q300-EXP` | Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
+
+**What to benchmark:** run 33, 38, and 51 queries on identical traces, initially holding grinding at 24 bits and timing it separately. Record serialized bytes, extension elements opened, distinct sibling digests, field operations, verifier hash calls, prover time, verifier time, and peak memory. Repeat for the candidate extension and wide digest. A Merkle multiproof shares nodes, so “five more queries” is not an exact byte delta. No credible exact time or size delta follows from the supplied settings alone.
+
+**Other K6/K7 candidates:**
+
+- **DEEP-FRI / transition AIR:** a useful explicit reference design if the main computation is naturally a sequence of state transitions. Do not rewrite the frontend before measuring the six-section R1CS baseline.
+- **WHIR, STIR, BaseFold:** compare at equal justified security, with ZK and the same application statement. Select on measured proof size and prover/verifier cost, not on novelty.
+- **LogUp:** test for repeated range checks or fixed nonlinear tables. This may help enforce the integer semantics that the convergence argument actually needs.
+- **Sumcheck:** useful to batch polynomial checks. It does not turn a field identity into a real inequality.
+- **GKR:** consider only if large, regular matrix computations dominate measured cost.
+- **Larger base field:** justified if the base-domain limit or encoding cost becomes binding. KoalaBear supports radix-two multiplicative domains up to $$2^{24}$$ in the base field; a larger challenge extension alone does not enlarge a domain that is still constructed there.
+- **Pairing-based polynomial commitments:** not the route to the stated quantum objective. Its discrete-log assumptions are the wrong foundation for that target.
+
+## 5. What the system proves: the unresolved convergence finding
+
+A valid finite trajectory is not the same as convergence. Also, soundness is about **false statements**; if the encoded statement is weaker than the deck’s claim, flawless cryptography can faithfully prove the wrong thing.
+
+### Route A: contraction and an actionable residual bound
+
+For a nonempty closed invariant domain $$D$$, a positive-definite matrix $$P$$, and $$0\le q<1$$, prove over the reals that
+$$
+T(D)\subseteq D,\qquad
+\|T(x)-T(y)\|_P\le q\|x-y\|_P
+\quad\text{for all }x,y\in D.
+$$
+There is then a unique fixed point $$x^\ast$$, and any certified output $$x\in D$$ satisfies
+$$
+\|x-x^\ast\|_P\le\frac{\|x-T(x)\|_P}{1-q}.
+$$
+For an affine operator $$T(x)=Ax+b$$, the contraction check in this metric reduces to $$A^\top PA\preceq q^2P$$. For a polynomial operator on a constrained domain, an SOS certificate can establish the inequality using explicit domain multipliers. Verify invariance separately.
+
+**Missing bridge:** finite fields are not ordered. A field SOS identity alone does not establish nonnegativity over the reals. Specify the rational or fixed-point encoding, range bounds, no-wrap argument, and rounding. Per-step rounding error $$\eta$$ generally yields an asymptotic error bound $$\eta/(1-q)$$, not exact convergence of the rounded sequence.
+
+### Route B: ordered enclosures when contraction fails
+
+On a closed bounded real box $$[L,U]$$, prove that $$T$$ is continuous, preserves componentwise order, and satisfies $$L\le T(L)$$ and $$T(U)\le U$$. Iterating the endpoints then gives increasing lower bounds and decreasing upper bounds. If the fixed point is unique, both sequences converge to it and trap every trajectory started in the box. Alternatively, prove that the widths tend to zero.
+
+Even without a uniqueness theorem, a certified box of maximum width $$\delta$$ places its midpoint within $$\delta/2$$ of every fixed point it encloses in maximum norm. For rounded implementations, certify outward-rounded bounds.
+
+This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. **First experiment:** test order preservation and the two endpoint inequalities for the actual nine-term KUN operator on one proposed operating box. Do this before adding circuit columns.
+
+## 6. Historical findings: Andalusia, Ibn ʿArabī, and the useful inference for KUN
+
+This is a historical and methodological section, **not a cryptographic security assumption**. No evidence reviewed here establishes that a medieval Andalusian scholar practiced quantum mechanics. Abdus Salam’s modern work on electroweak unification is an example of actual quantum field theory; it is a different historical inquiry. This review is not a census of scientists classified by religion.
+
+| Scholar | Finding worth retaining |
+|---|---|
+| Ibn Masarra, Córdoba | An early lead for Andalusian thought about letters. The *Book of the Properties of Letters* is attributed to him; attribution and interpretation should be distinguished from mathematical proof. |
+| Ibn Muʿādh al-Jayyānī, Jaén | His *Book of Unknown Arcs of a Sphere* treats which quantities suffice to determine unknown parts of spherical triangles: an actual mathematical inference problem. |
+| Al-Zarqālī, Toledo | His universal astrolabe addressed how an instrument could remain usable across latitudes by accounting for the change of setting. |
+| Al-Muʾtaman ibn Hūd, Zaragoza | His *Kitāb al-Istikmāl* contains the triangle concurrence result now called Ceva’s theorem. This is the strongest mathematical analogy here: a global geometric fact is equivalent, **under specified hypotheses**, to one short identity. |
+| Ibn ʿArabī, Murcia and Seville, later the Islamic East | His writings explicitly relate letters, speech, number, and creation. His mature work should not all be attributed geographically to Iberia. |
+| Al-Qalaṣādī, born in Baza | His use of abbreviated letters in algebra is evidence of computational symbolism. It should not be conflated with every mystical use of letters. |
+
+**What *ʿilm ladunnī* means here.** The term identifies knowledge by its understood **source**, divine bestowal; Qurʾān 18:65 is the usual point of reference. *ʿIlm al-ʿadad* identifies number as a **subject**. *ʿIlm al-ḥurūf* concerns letters, and *ḥisāb al-jummal* is numerical reckoning with letter values. An insight about numbers may be understood as divinely bestowed without the terms being synonyms.
+
+**The passage closest to KUN:** in the Ṣāliḥ chapter of *Fuṣūṣ al-ḥikam*, Ibn ʿArabī analyzes the command *kun* (“Be!”) through a threefold relation, distinguishing the divine side of the command from the response of what is addressed. Compare three distinct observations: *kun* has two written letters; their ordinary abjad values, 20 and 50, total 70; and the passage develops a threefold interpretation. These are answers to different questions. The arithmetic alone does not establish that 70 was the author’s intended meaning. For further primary reading, consult chapters 2 and 198 of *al-Futūḥāt al-Makkiyya* on letters and cosmological themes; William Chittick’s *The Self-Disclosure of God* is a scholarly companion.
+
+**Methodology to carry forward:** give every recursive node the same precise meaning: “this node certifies a segment of the named operator under the named arithmetic, domain, and error semantics.” Leaves certify transitions. Parents check matching boundary states, matching semantics, and lengths that add. A decreasing length measure terminates at leaves. Prove by induction that a valid root denotes the stated trajectory. Then separately bound the probability of accepting an invalid tree. This is a constructive use of the whole-and-parts analogy, not a claim that a proof becomes trustworthy by referring to itself.
+
+## 7. Audit handoff and deck wording
+
+**K5 — do now:** correct the field specification; resolve the Poseidon2 base/extension ambiguity; inventory every hash role, digest width, capacity, and encoding; verify cross-section state binding; account for ZK masking degrees; reconcile the two historical soundness calculations; identify exactly what the Lean fold proof and EasyCrypt transcript game assume; run the 33/38/51-query benchmarks. Include negative tests for mismatched operator identifiers, endpoints, encodings, and verifier profiles.
+
+**K6 — research:** prototype the degree-11 algebraic check under the stated I300 example; select the FRI theorem and derive the actual query count; benchmark a wide-digest nonrecursive profile; compare alternative polynomial protocols at equal security; test the two convergence routes. Do not approve Q300 without an independently reviewed commitment and transcript argument.
+
+**What goes in `STACK-STRENGTH` today:**
+
+> KUN-PQ uses transparent proof techniques over KoalaBear. The current estimator has a mathematical supremum of 224 bits, but it does not establish the deployed verifier’s end-to-end soundness. A separate 300-bit interactive research profile is proposed. No 300-bit classical or quantum forgery-resistance claim has been established.
+
+**Bottom line:** keep the fast field. Audit the hash you actually execute. Build the 300-bit statistical argument in a nonrecursive reference verifier. Treat 300-bit quantum forgery resistance as a second, harder deliverable. The best near-term improvement to KUN itself is a proof that returns a certified error bound for the operator’s output: that changes what a user can know, not merely the number on a slide.
+
+---
+
+## What to do with it
+
+1. Any parameter change becomes a K5 task with the exact numbers.
+2. Any structural change (different proximity test, different field) becomes a K6 candidate.
+3. The honest ceiling goes into STACK-STRENGTH.md and the deck.
+4. If the advisor turns to Ibn Arabi, record that separately — it is a different kind of answer.

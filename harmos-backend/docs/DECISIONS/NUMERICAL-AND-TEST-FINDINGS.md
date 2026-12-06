@@ -90,8 +90,8 @@ is not a Harmos gateway failure.
 identifiers. It catches them in **documentation** and **test files**, not
 only source.
 
-**What happened:** a new advisor prompt mentioned `kzg` once. The ratchet
-counted it. A new handoff section mentioned `kzg` as the example of a
+**What happened:** a new advisor prompt mentioned a retired identifier once. The ratchet
+counted it. A new handoff section mentioned a retired identifier as the example of a
 retired acronym. The ratchet counted that too.
 
 **The rule:** every new file that names a retired identifier fails the
