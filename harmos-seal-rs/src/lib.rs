@@ -231,6 +231,7 @@ fn harmos_seal_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(revocation_body_digest, m)?)?;
     m.add_function(wrap_pyfunction!(revocation_signed_bytes, m)?)?;
     m.add_class::<PQCSigner>()?;
+    m.add_class::<revocation_list::PyRevocationList>()?;
     Ok(())
 }
 
@@ -506,7 +507,7 @@ mod canonical_json_tests {
 // digest, so the two implementations can be compared without either signing.
 // A differential test proves byte-identity; the signature follows from it.
 
-fn revocation_error(py: Python<'_>, msg: &str) -> PyErr {
+pub(crate) fn revocation_error(py: Python<'_>, msg: &str) -> PyErr {
     // Raise the SAME class Python raises (RevocationError). The fallback is
     // PyRuntimeError, NOT PyValueError — RevocationError is a SUBCLASS of
     // ValueError, so a parent fallback would make `except RevocationError`

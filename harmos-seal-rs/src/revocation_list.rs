@@ -363,6 +363,241 @@ pub fn build_validated(
     })
 }
 
+
+// ── signature verification (oqs, ML-DSA-87) ──
+
+fn verify_ml_dsa_87(
+    data: &[u8], signature_hex: &str, public_key_hex: &str, context: &[u8],
+) -> Result<bool, String> {
+    use oqs::sig::{Algorithm, Sig};
+    let sig = Sig::new(Algorithm::MlDsa87)
+        .map_err(|e| format!("ML-DSA-87 init failed: {:?}", e))?;
+    let sig_bytes = hex::decode(signature_hex).map_err(|e| e.to_string())?;
+    let pk_bytes = hex::decode(public_key_hex).map_err(|e| e.to_string())?;
+    let signature = sig.signature_from_bytes(&sig_bytes).ok_or("invalid signature bytes")?;
+    let public_key = sig.public_key_from_bytes(&pk_bytes).ok_or("invalid public key bytes")?;
+    Ok(sig.verify_with_ctx_str(data, &signature, context, &public_key).is_ok())
+}
+
+// ── pyclass — mirrors the Python API ──
+//
+// pyo3 0.22.6. Bound<'_, PyDict>, PyRef<'_, T> for an optional pyclass
+// argument, PyBytes::new_bound. Option<&PyRevocationList> is NOT valid.
+//
+// The class gate delegates to Python's own assert_root_allowed so the
+// environment check is identical and DevKeyInProductionError propagates
+// unchanged — exactly as Python's from_dict lets it.
+
+use pyo3::prelude::*;
+use pyo3::types::{PyBool, PyBytes, PyDict, PyList, PyString, PyType};
+
+use crate::revocation_error;
+
+#[pyclass(name = "RevocationList")]
+#[derive(Clone)]
+pub struct PyRevocationList {
+    inner: RevocationList,
+}
+
+fn dict_get<'py>(
+    data: &Bound<'py, PyDict>, name: &str, py: Python<'py>,
+) -> PyResult<Bound<'py, PyAny>> {
+    data.get_item(name)?.ok_or_else(|| {
+        revocation_error(py, "revocation list fields do not match the schema exactly")
+    })
+}
+
+fn entry_get<'py>(
+    d: &Bound<'py, PyDict>, name: &str, py: Python<'py>,
+) -> PyResult<Bound<'py, PyAny>> {
+    d.get_item(name)?.ok_or_else(|| revocation_error(py, "entry field missing"))
+}
+
+fn extract_int(obj: &Bound<'_, PyAny>, label: &str, py: Python<'_>) -> PyResult<i64> {
+    if obj.is_instance_of::<PyBool>() {
+        return Err(revocation_error(py, &format!("{} must be an integer", label)));
+    }
+    obj.extract::<i64>()
+        .map_err(|_| revocation_error(py, &format!("{} must be an integer", label)))
+}
+
+fn extract_str(obj: &Bound<'_, PyAny>, label: &str, py: Python<'_>) -> PyResult<String> {
+    obj.downcast::<PyString>()
+        .map(|s| s.to_string_lossy().to_string())
+        .map_err(|_| revocation_error(py, &format!("{} must be a string", label)))
+}
+
+fn assert_root_allowed_py(py: Python<'_>, key_class: &str) -> PyResult<()> {
+    py.import_bound("harmos.lib.key_class")?
+        .getattr("assert_root_allowed")?
+        .call1((key_class,))?;
+    Ok(())
+}
+
+#[pymethods]
+impl PyRevocationList {
+    #[classmethod]
+    fn from_dict(
+        _cls: &Bound<'_, PyType>,
+        data: &Bound<'_, PyDict>,
+        trusted_genesis_public_key_hex: &str,
+    ) -> PyResult<Self> {
+        let py = data.py();
+        let expected = [
+            "schema_version", "algorithm", "digest_algorithm", "key_class",
+            "plane", "sequence", "issued_at", "expires_at", "entries",
+            "genesis_public_key_hex", "signature",
+        ];
+        let mut keys: Vec<String> = Vec::with_capacity(data.len());
+        for (k, _v) in data.iter() {
+            let ks = k.downcast::<PyString>().map_err(|_| revocation_error(
+                py, "revocation list fields do not match the schema exactly"))?;
+            keys.push(ks.to_string_lossy().to_string());
+        }
+        keys.sort();
+        let mut want: Vec<&str> = expected.to_vec();
+        want.sort();
+        if keys != want {
+            return Err(revocation_error(py, "revocation list fields do not match the schema exactly"));
+        }
+
+        let schema_version = extract_str(&dict_get(data, "schema_version", py)?, "schema_version", py)?;
+        let algorithm = extract_str(&dict_get(data, "algorithm", py)?, "algorithm", py)?;
+        let digest_algorithm = extract_str(&dict_get(data, "digest_algorithm", py)?, "digest_algorithm", py)?;
+        let key_class = extract_str(&dict_get(data, "key_class", py)?, "key_class", py)?;
+        let plane = extract_str(&dict_get(data, "plane", py)?, "plane", py)?;
+        let sequence = extract_int(&dict_get(data, "sequence", py)?, "sequence", py)?;
+        let issued_at = extract_int(&dict_get(data, "issued_at", py)?, "issued_at", py)?;
+        let expires_at = extract_int(&dict_get(data, "expires_at", py)?, "expires_at", py)?;
+        let carried = extract_str(&dict_get(data, "genesis_public_key_hex", py)?, "genesis_public_key_hex", py)?;
+        let signature = extract_str(&dict_get(data, "signature", py)?, "signature", py)?;
+
+        let entries_obj = dict_get(data, "entries", py)?;
+        let entries_list = entries_obj.downcast::<PyList>()
+            .map_err(|_| revocation_error(py, "entries must be a list"))?;
+        let mut entries: Vec<RevocationEntry> = Vec::with_capacity(entries_list.len());
+        for item in entries_list.iter() {
+            let d = item.downcast::<PyDict>().map_err(|_| revocation_error(
+                py, "entry must hold exactly public_key_hex, revoked_at, reason, reinstated"))?;
+            let mut ekeys: Vec<String> = Vec::with_capacity(d.len());
+            for (k, _v) in d.iter() {
+                let ks = k.downcast::<PyString>().map_err(|_| revocation_error(
+                    py, "entry must hold exactly public_key_hex, revoked_at, reason, reinstated"))?;
+                ekeys.push(ks.to_string_lossy().to_string());
+            }
+            ekeys.sort();
+            let mut ewant = vec!["public_key_hex", "revoked_at", "reason", "reinstated"];
+            ewant.sort();
+            if ekeys != ewant {
+                return Err(revocation_error(
+                    py, "entry must hold exactly public_key_hex, revoked_at, reason, reinstated"));
+            }
+            let reinstated = entry_get(&d, "reinstated", py)?.extract::<bool>()
+                .map_err(|_| revocation_error(py, "entry reinstated must be a boolean"))?;
+            entries.push(RevocationEntry {
+                public_key_hex: extract_str(&entry_get(&d, "public_key_hex", py)?, "entry public_key_hex", py)?,
+                revoked_at: extract_int(&entry_get(&d, "revoked_at", py)?, "entry revoked_at", py)?,
+                reason: extract_str(&entry_get(&d, "reason", py)?, "entry reason", py)?,
+                reinstated,
+            });
+        }
+
+        let ordered = validate_body(
+            &schema_version, &algorithm, &digest_algorithm, &key_class, &plane,
+            sequence, issued_at, expires_at, &entries,
+        ).map_err(|e| revocation_error(py, &e))?;
+
+        assert_root_allowed_py(py, &key_class)?;
+
+        require_hex(trusted_genesis_public_key_hex, PUBLIC_KEY_HEX_LEN, "trusted genesis public key")
+            .map_err(|e| revocation_error(py, &e))?;
+        require_hex(&carried, PUBLIC_KEY_HEX_LEN, "genesis_public_key_hex")
+            .map_err(|e| revocation_error(py, &e))?;
+        if carried != trusted_genesis_public_key_hex {
+            return Err(revocation_error(py, "list genesis key does not match the pinned trust root"));
+        }
+        require_hex(&signature, SIGNATURE_HEX_LEN, "signature")
+            .map_err(|e| revocation_error(py, &e))?;
+
+        let list = RevocationList {
+            schema_version, algorithm, digest_algorithm, key_class, plane,
+            sequence, issued_at, expires_at, entries: ordered,
+            genesis_public_key_hex: carried, signature_hex: signature,
+        };
+
+        let ok = verify_ml_dsa_87(
+            &list.signed_bytes(), &list.signature_hex,
+            &list.genesis_public_key_hex, REVOCATION_CONTEXT,
+        ).map_err(|e| revocation_error(py, &e))?;
+        if !ok {
+            return Err(revocation_error(py, "Genesis signature over the revocation list does not verify"));
+        }
+
+        Ok(PyRevocationList { inner: list })
+    }
+
+    #[pyo3(signature = (now=None))]
+    fn assert_fresh(&self, py: Python<'_>, now: Option<i64>) -> PyResult<()> {
+        let n = match now {
+            Some(v) => v,
+            None => std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs() as i64)
+                .unwrap_or(0),
+        };
+        if n < 0 {
+            return Err(revocation_error(py, "now must be >= 0"));
+        }
+        self.inner.assert_fresh(n).map_err(|e| revocation_error(py, &e))
+    }
+
+    #[pyo3(signature = (previous, expected_key_class, expected_plane))]
+    fn assert_supersedes(
+        &self, py: Python<'_>,
+        previous: Option<PyRef<'_, PyRevocationList>>,
+        expected_key_class: &str, expected_plane: &str,
+    ) -> PyResult<()> {
+        if self.inner.key_class != expected_key_class {
+            return Err(revocation_error(py, &format!(
+                "list key_class {} does not match the pinned {}",
+                self.inner.key_class, expected_key_class)));
+        }
+        if self.inner.plane != expected_plane {
+            return Err(revocation_error(py, &format!(
+                "list plane {} does not match the pinned {}",
+                self.inner.plane, expected_plane)));
+        }
+        assert_root_allowed_py(py, &self.inner.key_class)?;
+        let prev = previous.as_ref().map(|p| &p.inner);
+        self.inner.assert_supersedes(prev, expected_key_class, expected_plane)
+            .map_err(|e| revocation_error(py, &e))
+    }
+
+    fn is_revoked(&self, py: Python<'_>, public_key_hex: &str) -> PyResult<bool> {
+        self.inner.is_revoked(public_key_hex).map_err(|e| revocation_error(py, &e))
+    }
+
+    fn body_digest_hex(&self) -> String {
+        self.inner.body_digest_hex()
+    }
+
+    fn signed_bytes<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        PyBytes::new_bound(py, &self.inner.signed_bytes())
+    }
+
+    #[getter]
+    fn sequence(&self) -> i64 { self.inner.sequence }
+
+    #[getter]
+    fn plane(&self) -> String { self.inner.plane.clone() }
+
+    #[getter]
+    fn key_class(&self) -> String { self.inner.key_class.clone() }
+
+    #[getter]
+    fn expires_at(&self) -> i64 { self.inner.expires_at }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
