@@ -1,5 +1,13 @@
 # HARMOS — STACK STRENGTH ASSESSMENT
 
+<!-- KUN advisor review 3 security boundary -->
+> **KUN security status:** The current estimator is a model, not a proof of
+> deployed end-to-end soundness. Its numerical estimates must not be presented
+> as independently established verifier security. A 300-bit interactive
+> profile and a separate quantum-forgery-resistance profile are research
+> targets; neither claim has been established.
+
+
 **Status:** HONEST ASSESSMENT — not a sales document.
 **Purpose:** where the stack stands against the world, layer by layer, with the weaknesses named.
 **Authority:** §51 (PQC architecture), §84–§85 (KUN), §90 (B3), §94.2 (K1), §109 (CI), §111 (standards), §112 (retired list).
