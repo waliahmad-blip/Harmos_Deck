@@ -145,6 +145,31 @@ def verify_witness(
 ) -> bool:
     """Check every constraint holds on the given assignment."""
     muls, linears = build_newton_r1cs(len(p))
+    import math
+
+    try:
+        if not math.isfinite(tol) or tol < 0 or len(e) != len(p):
+            return False
+
+        for i in range(len(p)):
+            expected_p = float(p[i])
+            expected_e = float(e[i])
+            actual_p = assignment.get(f"p_{i + 1}")
+            actual_e = assignment.get(f"e_{i + 1}")
+            if (
+                actual_p is None
+                or actual_e is None
+                or not math.isfinite(expected_p)
+                or not math.isfinite(expected_e)
+                or not math.isfinite(actual_p)
+                or not math.isfinite(actual_e)
+                or actual_p != expected_p
+                or actual_e != expected_e
+            ):
+                return False
+    except (AttributeError, TypeError, ValueError, OverflowError):
+        return False
+
     for c in muls:
         if not _close(assignment[c.out], assignment[c.a] * assignment[c.b], tol):
             return False

@@ -6213,3 +6213,22 @@ The changed object has not been established as a valid chain. Deployed
 reachability, proof-format compatibility, and a complete chain-binding
 argument remain open. Remove the strict pin in the same commit that fixes
 its tested behavior. The transcript collision pins also remain open.
+
+### K5 Python Newton supplied-input correction
+
+The Python Newton witness verifier now binds the supplied power sums and
+elementary coefficients to the corresponding assignment values. The
+comparison is exact after conversion to the helper's floating-point input
+representation; the existing tolerance remains for constraint arithmetic.
+Mismatched lengths, missing public assignment values, nonfinite values, and
+invalid tolerance are rejected.
+
+The two Python Newton strict expected-failure pins are removed in the same
+commit as the correction. This changes acceptance of mismatched helper
+inputs and does not change proof serialization. The Rust Newton counterpart
+was captured for review but was not changed or behaviorally compared in
+this milestone; cross-language parity remains open.
+
+The legacy Section 2 first-power-sum pin, folded-accumulator binding pin,
+and two transcript collision pins remain open. No deployed reachability or
+end-to-end security claim is established by this helper correction.

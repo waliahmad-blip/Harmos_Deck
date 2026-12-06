@@ -50,22 +50,12 @@ def test_section2_first_power_sum_must_be_bound_to_input_trace():
     assert not _satisfies(system, witness)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Newton verification accepts changed supplied power sums",
-)
 def test_newton_must_bind_supplied_power_sums():
     power_sums, coefficients, assignment = _newton_example()
     changed = [2.0, power_sums[1]]
     assert not newton.verify_witness(changed, coefficients, assignment)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="Newton verification accepts changed supplied coefficients",
-)
 def test_newton_must_bind_supplied_coefficients():
     power_sums, coefficients, assignment = _newton_example()
     changed = [7.0, 8.0]
@@ -147,3 +137,47 @@ def test_section4_exact_binding_and_invalid_inputs(changed):
     assert not section4.verify_witness(
         matrix, vectors, eigenvalues, tau_sq, assignment, tol
     )
+
+@pytest.mark.parametrize(
+    "changed",
+    (
+        "power_sum_within_tolerance",
+        "coefficient_within_tolerance",
+        "missing_power_sum",
+        "missing_coefficient",
+        "nonfinite_power_sum",
+        "nonfinite_coefficient",
+        "nonfinite_tolerance",
+        "negative_tolerance",
+        "wrong_coefficient_length",
+    ),
+)
+def test_newton_exact_binding_and_invalid_inputs(changed):
+    power_sums, coefficients, assignment = _newton_example()
+    power_sums = list(power_sums)
+    coefficients = list(coefficients)
+    assignment = dict(assignment)
+    tol = 1e-9
+
+    if changed == "power_sum_within_tolerance":
+        power_sums[0] += 5e-10
+    elif changed == "coefficient_within_tolerance":
+        coefficients[0] += 5e-10
+    elif changed == "missing_power_sum":
+        del assignment["p_1"]
+    elif changed == "missing_coefficient":
+        del assignment["e_1"]
+    elif changed == "nonfinite_power_sum":
+        assignment["p_1"] = float("nan")
+    elif changed == "nonfinite_coefficient":
+        coefficients[0] = float("inf")
+    elif changed == "nonfinite_tolerance":
+        tol = float("nan")
+    elif changed == "negative_tolerance":
+        tol = -1.0
+    elif changed == "wrong_coefficient_length":
+        coefficients.pop()
+    else:
+        raise RuntimeError("unknown Newton boundary case")
+
+    assert not newton.verify_witness(power_sums, coefficients, assignment, tol)
