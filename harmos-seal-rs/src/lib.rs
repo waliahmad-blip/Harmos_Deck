@@ -23,10 +23,7 @@ fn canonical_hash_hex(hex_data: &str) -> PyResult<String> {
 
 #[pyfunction]
 fn merkle_leaf(leaf_data: &[u8]) -> String {
-    let mut hasher = Sha512::new();
-    hasher.update([0x00u8]);
-    hasher.update(leaf_data);
-    hex::encode(hasher.finalize())
+    hex::encode(crate::merkle_tree::leaf_hash(leaf_data))
 }
 
 #[pyfunction]
@@ -35,11 +32,15 @@ fn merkle_node(left_hex: &str, right_hex: &str) -> PyResult<String> {
         .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
     let right = hex::decode(right_hex)
         .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
-    let mut hasher = Sha512::new();
-    hasher.update([0x01u8]);
-    hasher.update(&left);
-    hasher.update(&right);
-    Ok(hex::encode(hasher.finalize()))
+    let mut l = [0u8; 64];
+    let mut r = [0u8; 64];
+    if left.len() != 64 || right.len() != 64 {
+        return Err(pyo3::exceptions::PyValueError::new_err(
+            "merkle_node needs two 64-byte hashes"));
+    }
+    l.copy_from_slice(&left);
+    r.copy_from_slice(&right);
+    Ok(hex::encode(crate::merkle_tree::node_hash(&l, &r)))
 }
 
 #[pyfunction]
@@ -48,25 +49,27 @@ fn merkle_root(leaf_hashes: Vec<String>) -> PyResult<String> {
         return Ok(hex::encode(Sha512::digest(
             crate::merkle_tree::DOMAIN_EMPTY)));
     }
-    let mut level: Vec<Vec<u8>> = leaf_hashes
-        .iter()
-        .map(|h| hex::decode(h)
-            .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string())))
-        .collect::<PyResult<Vec<_>>>()?;
-
+    let mut level: Vec<[u8; 64]> = Vec::with_capacity(leaf_hashes.len());
+    for h in &leaf_hashes {
+        let raw = hex::decode(h)
+            .map_err(|e| pyo3::exceptions::PyValueError::new_err(e.to_string()))?;
+        if raw.len() != 64 {
+            return Err(pyo3::exceptions::PyValueError::new_err(
+                "merkle_root needs 64-byte leaf hashes"));
+        }
+        let mut buf = [0u8; 64];
+        buf.copy_from_slice(&raw);
+        level.push(buf);
+    }
     while level.len() > 1 {
-        let mut next: Vec<Vec<u8>> = Vec::with_capacity((level.len() + 1) / 2);
+        let mut next: Vec<[u8; 64]> = Vec::with_capacity((level.len() + 1) / 2);
         let mut i = 0;
         while i < level.len() {
             if i + 1 < level.len() {
-                let mut hasher = Sha512::new();
-                hasher.update([0x01u8]);
-                hasher.update(&level[i]);
-                hasher.update(&level[i + 1]);
-                next.push(hasher.finalize().to_vec());
+                next.push(crate::merkle_tree::node_hash(&level[i], &level[i + 1]));
                 i += 2;
             } else {
-                next.push(level[i].clone());
+                next.push(level[i]);
                 i += 1;
             }
         }

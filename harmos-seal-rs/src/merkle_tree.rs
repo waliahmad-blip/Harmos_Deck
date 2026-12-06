@@ -5,10 +5,16 @@
 //! A differential test proves it; a mismatch names the input.
 //!
 //! Rules, inherited and not negotiable:
-//!   - leaf hash is SHA-512(0x00 || leaf_data)
-//!   - internal node is SHA-512(0x01 || left || right)
+//!   - leaf hash is SHA-512(DOMAIN_LEAF || leaf_data)
+//!   - internal node is SHA-512(DOMAIN_NODE || left || right)
 //!   - an odd node at any level is PROMOTED, never duplicated
-//!   - an empty tree has root SHA-512("")
+//!   - an empty tree has root SHA-512(DOMAIN_EMPTY)
+//!
+//! The domain tags are NOT RFC 6962's 0x00/0x01 prefixes. Python uses
+//! NUL-terminated domain strings so a leaf hash can never collide with a
+//! node hash or an empty root. The Rust used 0x00/0x01 and diverged on
+//! every leaf and every internal node — invisible until a differential
+//! tested them.
 
 use sha2::{Digest, Sha512};
 
@@ -17,6 +23,15 @@ pub type Hash = [u8; 64];
 /// The domain tag for an empty tree's root. Python: DOMAIN_EMPTY.
 /// An empty tree is NOT sha512(b"") — it is sha512 of this tag.
 pub const DOMAIN_EMPTY: &[u8] = b"harmos/merkle/empty/v2-sha512\x00";
+
+/// The domain tag for a leaf hash. Python: DOMAIN_LEAF.
+/// A leaf is NOT sha512(0x00 || data) — it is sha512 of this tag || data.
+pub const DOMAIN_LEAF: &[u8] = b"harmos/merkle/leaf/v2-sha512\x00";
+
+/// The domain tag for an internal node. Python: DOMAIN_NODE.
+/// A node is NOT sha512(0x01 || left || right) — it is sha512 of this tag
+/// || left || right.
+pub const DOMAIN_NODE: &[u8] = b"harmos/merkle/node/v2-sha512\x00";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Side {
@@ -35,7 +50,7 @@ fn sha512(data: &[u8]) -> Hash {
 
 pub fn leaf_hash(leaf_data: &[u8]) -> Hash {
     let mut h = Sha512::new();
-    h.update([0x00u8]);
+    h.update(DOMAIN_LEAF);
     h.update(leaf_data);
     let out = h.finalize();
     let mut buf = [0u8; 64];
@@ -45,7 +60,7 @@ pub fn leaf_hash(leaf_data: &[u8]) -> Hash {
 
 pub fn node_hash(left: &Hash, right: &Hash) -> Hash {
     let mut h = Sha512::new();
-    h.update([0x01u8]);
+    h.update(DOMAIN_NODE);
     h.update(left);
     h.update(right);
     let out = h.finalize();

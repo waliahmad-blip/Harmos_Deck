@@ -78,57 +78,57 @@ def test_auto_backend_prefers_rust():
         del os.environ["HARMOS_SEAL_BACKEND"]
 
 def test_merkle_leaf_identical():
-    """RFC 6962 leaf hash: Rust and Python byte-identical."""
+    """Domain-tagged leaf hash: Rust and Python byte-identical.
+
+    The Python reference is harmos.lib.merkle.leaf_hash, NOT a hand-rolled
+    sha512(0x00 || data). HARMOS uses NUL-terminated domain tags, not RFC
+    6962's 0x00/0x01 prefixes. This test previously reimplemented the old
+    prefix and compared the correct Rust against it.
+    """
     from harmos.lib.rust_bridge import merkle_leaf
+    from harmos.lib.merkle import leaf_hash
     for data in [b"", b"test", b"a" * 1000, bytes(range(256))]:
         rust_out = merkle_leaf(data)
-        python_out = hashlib.sha512(b"\x00" + data).hexdigest()
+        python_out = leaf_hash(data).hex()
         assert rust_out == python_out, f"leaf mismatch for {data[:20]!r}"
 
 
 def test_merkle_node_identical():
-    """RFC 6962 internal node: Rust and Python byte-identical."""
+    """Domain-tagged internal node: Rust and Python byte-identical.
+
+    The Python reference is harmos.lib.merkle.node_hash, NOT a hand-rolled
+    sha512(0x01 || left || right).
+    """
     from harmos.lib.rust_bridge import merkle_node
-    left = hashlib.sha512(b"left").hexdigest()
-    right = hashlib.sha512(b"right").hexdigest()
-    rust_out = merkle_node(left, right)
-    python_out = hashlib.sha512(
-        b"\x01" + bytes.fromhex(left) + bytes.fromhex(right)).hexdigest()
+    from harmos.lib.merkle import leaf_hash, node_hash
+    left = leaf_hash(b"left")
+    right = leaf_hash(b"right")
+    rust_out = merkle_node(left.hex(), right.hex())
+    python_out = node_hash(left, right).hex()
     assert rust_out == python_out
 
 
 def test_merkle_root_identical():
-    """Merkle root: Rust and Python byte-identical, odd nodes promoted."""
+    """Merkle root: Rust and Python byte-identical, odd nodes promoted.
+
+    The Python reference is harmos.lib.merkle.MerkleTree, NOT a hand-rolled
+    loop with sha512(0x01 || left || right).
+    """
     from harmos.lib.rust_bridge import merkle_root
-    # Test with 1, 2, 3, 4, 5, 7 leaves (odd cases)
+    from harmos.lib.merkle import MerkleTree, leaf_hash
     for n in [1, 2, 3, 4, 5, 7]:
-        leaves = [hashlib.sha512(f"leaf{i}".encode()).hexdigest()
-                  for i in range(n)]
-        rust_out = merkle_root(leaves)
-        # Python reference
-        if not leaves:
-            python_out = hashlib.sha512(b"").hexdigest()
-        else:
-            level = [bytes.fromhex(h) for h in leaves]
-            while len(level) > 1:
-                nxt = []
-                i = 0
-                while i < len(level):
-                    if i + 1 < len(level):
-                        nxt.append(hashlib.sha512(
-                            b"\x01" + level[i] + level[i + 1]).digest())
-                        i += 2
-                    else:
-                        nxt.append(level[i])
-                        i += 1
-                level = nxt
-            python_out = level[0].hex()
-        assert rust_out == python_out, f"root mismatch for {n} leaves"
+        leaves = [f"leaf{i}".encode() for i in range(n)]
+        t = MerkleTree()
+        for l in leaves:
+            t.append(l)
+        hashes = [leaf_hash(l).hex() for l in leaves]
+        rust_out = merkle_root(hashes)
+        assert rust_out == t.root.hex(), f"root mismatch for {n} leaves"
 
 
 def test_merkle_root_empty():
-    """Empty tree → SHA-512 of empty."""
+    """Empty tree → sha512(DOMAIN_EMPTY), not sha512(b"")."""
     from harmos.lib.rust_bridge import merkle_root
+    from harmos.lib.merkle import EMPTY_ROOT
     rust_out = merkle_root([])
-    python_out = hashlib.sha512(b"").hexdigest()
-    assert rust_out == python_out
+    assert rust_out == EMPTY_ROOT.hex()

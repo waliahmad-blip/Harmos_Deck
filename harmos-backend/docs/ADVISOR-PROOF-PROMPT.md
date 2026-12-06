@@ -84,9 +84,10 @@ four hypotheses).
 >
 > **4. THE STRUCTURAL CEILING.** If FRI over KoalaBear caps at some
 > number, what replaces it? Options I see: a larger field, a different
-> proximity test (STIR, WHIR, BaseFold), a different commitment (KZG over
-> a pairing-friendly field, but that reintroduces a trusted setup), or a
-> hybrid. Which gives the highest ceiling, and what does each cost?
+> proximity test (STIR, WHIR, BaseFold), a different commitment (a
+> pairing-based scheme over a pairing-friendly field, but that reintroduces
+> a trusted setup), or a hybrid. Which gives the highest ceiling, and what
+> does each cost?
 >
 > **5. THE CONVERGENCE GAP (F2).** The system proves a verified finite
 > trajectory, not convergence. State the theorem that would connect them:
