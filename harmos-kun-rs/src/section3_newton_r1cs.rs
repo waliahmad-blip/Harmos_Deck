@@ -160,6 +160,26 @@ pub fn verify_witness(
     tol: f64,
 ) -> Result<bool, String> {
     let r1cs = build(p.len())?;
+    if !tol.is_finite() || tol < 0.0 || e.len() != p.len() {
+        return Ok(false);
+    }
+
+    for i in 0..p.len() {
+        if !p[i].is_finite() || !e[i].is_finite() {
+            return Ok(false);
+        }
+        let p_key = format!("p_{}", i + 1);
+        let e_key = format!("e_{}", i + 1);
+        match (assignment.get(&p_key), assignment.get(&e_key)) {
+            (Some(actual_p), Some(actual_e))
+                if actual_p.is_finite()
+                    && actual_e.is_finite()
+                    && *actual_p == p[i]
+                    && *actual_e == e[i] => {}
+            _ => return Ok(false),
+        }
+    }
+
     for c in &r1cs.muls {
         let a = *assignment.get(&c.a).ok_or_else(|| format!("missing {}", c.a))?;
         let b = *assignment.get(&c.b).ok_or_else(|| format!("missing {}", c.b))?;
@@ -174,7 +194,6 @@ pub fn verify_witness(
         }
         if !close(total, c.constant, tol) { return Ok(false); }
     }
-    let _ = e;
     Ok(true)
 }
 
@@ -272,5 +291,56 @@ mod tests {
         let p = [1.0, 0.5];
         let e = [1.0];
         assert!(witness_assignment(&p, Some(&e)).is_err());
+    }
+}
+
+#[cfg(test)]
+mod k5_newton_input_binding_tests {
+    use super::verify_witness;
+    use std::collections::HashMap;
+
+    fn fixture() -> HashMap<String, f64> {
+        let mut witness = HashMap::new();
+        witness.insert("p_1".to_string(), 1.0);
+        witness.insert("p_2".to_string(), 1.0);
+        witness.insert("e_1".to_string(), 1.0);
+        witness.insert("e_2".to_string(), 0.0);
+        witness.insert("t_2_1".to_string(), 1.0);
+        witness
+    }
+
+    #[test]
+    fn binds_public_inputs_exactly_and_rejects_invalid_values() {
+        let p = [1.0, 1.0];
+        let e = [1.0, 0.0];
+        let witness = fixture();
+        let tol = 1e-9;
+
+        assert_eq!(verify_witness(&p, &e, &witness, tol), Ok(true));
+        assert_eq!(verify_witness(&[2.0, 1.0], &e, &witness, tol), Ok(false));
+        assert_eq!(verify_witness(&p, &[7.0, 8.0], &witness, tol), Ok(false));
+        assert_eq!(
+            verify_witness(&[1.0 + 5e-10, 1.0], &e, &witness, tol),
+            Ok(false)
+        );
+        assert_eq!(
+            verify_witness(&p, &[1.0 + 5e-10, 0.0], &witness, tol),
+            Ok(false)
+        );
+        assert_eq!(verify_witness(&p, &[1.0], &witness, tol), Ok(false));
+        assert_eq!(verify_witness(&[f64::NAN, 1.0], &e, &witness, tol), Ok(false));
+        assert_eq!(verify_witness(&p, &[f64::INFINITY, 0.0], &witness, tol), Ok(false));
+        assert_eq!(verify_witness(&p, &e, &witness, f64::NAN), Ok(false));
+        assert_eq!(verify_witness(&p, &e, &witness, -1.0), Ok(false));
+
+        let mut missing = witness.clone();
+        missing.remove("p_1");
+        assert_eq!(verify_witness(&p, &e, &missing, tol), Ok(false));
+
+        let mut nonfinite = witness.clone();
+        nonfinite.insert("e_1".to_string(), f64::NAN);
+        assert_eq!(verify_witness(&p, &e, &nonfinite, tol), Ok(false));
+
+        assert!(verify_witness(&[], &[], &witness, tol).is_err());
     }
 }

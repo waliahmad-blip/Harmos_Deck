@@ -6232,3 +6232,21 @@ this milestone; cross-language parity remains open.
 The legacy Section 2 first-power-sum pin, folded-accumulator binding pin,
 and two transcript collision pins remain open. No deployed reachability or
 end-to-end security claim is established by this helper correction.
+
+### K5 Rust Newton supplied-input correction
+
+The Rust Newton witness verifier now checks that supplied power sums and
+elementary coefficients exactly match their public assignment values.
+It rejects mismatched lengths, missing or nonfinite public values, and
+nonfinite or negative tolerance before checking the constraint rows.
+The zero-dimension error behavior remains governed by the existing builder.
+
+Rust tests exercise the same categories as the Python correction: honest
+inputs, changed inputs, small differences within the arithmetic tolerance,
+missing public values, nonfinite values, and invalid tolerance. These are
+matching local fixtures, not a completed cross-language differential proof.
+
+This intentionally rejects mismatched inputs that the old helper could
+accept and does not change proof serialization. Deployed reachability and
+complete verifier binding remain open. The Section 2 first-power-sum,
+folded-accumulator, and two transcript collision pins remain open.
