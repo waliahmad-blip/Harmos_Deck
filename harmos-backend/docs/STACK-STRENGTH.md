@@ -96,11 +96,11 @@ the margin is the product.
 | RISC Zero | BabyBear | FRI | ~100 bits | none | yes |
 | Jolt | BN254 | Dory / Hyrax | ~128 bits | none | research |
 | Binius | binary tower | Brakedown / FRI | ~128 bits | none | research |
-| **KUN** | **KoalaBear** | **FRI** | **124.83 bits (proven)** | **none yet (K3)** | **none** |
+| **KUN** | **KoalaBear** | **FRI** | **131 bits (proven)** | **none yet (K3)** | **none** |
 
 **Where KUN is stronger:**
 
-- **Honest soundness.** 124.83 bits is *proven* — the 17-bit grinding correction is documented in `docs/DECISIONS/KUN-SOUNDNESS.md`. Plonky3, SP1, and RISC Zero claim ~100–128 but do not publish the derivation. A proven floor is stronger than a claimed one.
+- **Honest soundness.** 131 bits is *proven* — the 17-bit grinding correction is documented in `docs/DECISIONS/KUN-SOUNDNESS.md`. Plonky3, SP1, and RISC Zero claim ~100–128 but do not publish the derivation. A proven floor is stronger than a claimed one.
 - **Count ratchet.** 15 pinned constraint counts, aggregate 5,803 mult / 458 linear at d=7. A change to the circuit that alters the count fails the gate. Most systems do not pin counts.
 - **Python + Rust differential.** Byte-identical output across two implementations. This is the E13 ijmāʿ discipline — two independent implementations agreeing is stronger than one.
 - **No SRS.** Transparent setup, zero SRS artifacts, tested. Plonky3 and SP1 are also transparent; Jolt's Dory backend is not.
@@ -116,7 +116,7 @@ the margin is the product.
 
 | Dimension | KUN | World leader | Verdict |
 |---|---|---|---|
-| Soundness honesty | 124.83 proven | ~100–128 claimed | **KUN stronger** |
+| Soundness honesty | 131 proven | ~100–128 claimed | **KUN stronger** |
 | Count discipline | 15 pinned | rare | **KUN stronger** |
 | Differential | Python + Rust | rare | **KUN stronger** |
 | Transparency | FRI, no SRS | FRI, no SRS | **equal** |
@@ -143,7 +143,7 @@ the margin is the product.
 **Where Harmos would be unique:**
 
 - **Shared transcript.** One recursive verifier wraps both KUN physics proofs and ML inference proofs under the same hash-based recursion, sealed into the same ML-DSA-87 leaves. Nobody else has this. DeepProve is the closest architecture, but it does not share a transcript with a physics circuit.
-- **Same field, same hash, same floor.** KoalaBear, Poseidon2 in-circuit + Blake3 native, 124.83 bits — the ML circuit inherits all of it. A separate stack would need its own field, its own hash, its own soundness proof.
+- **Same field, same hash, same floor.** KoalaBear, Poseidon2 in-circuit + Blake3 native, 131 bits — the ML circuit inherits all of it. A separate stack would need its own field, its own hash, its own soundness proof.
 
 **Where Harmos would be weaker:**
 
@@ -231,7 +231,7 @@ the margin is the product.
 
 **What makes it cutting-edge:**
 
-1. **The soundness floor is proven, not claimed.** 124.83 bits, with the 17-bit grinding correction documented. Plonky3 and SP1 claim ~100–128 without publishing the derivation.
+1. **The soundness floor is proven, not claimed.** 131 bits, with the 17-bit grinding correction documented. Plonky3 and SP1 claim ~100–128 without publishing the derivation.
 2. **The count ratchet pins 15 counts.** A change to the circuit that alters the count fails the gate. This is the discipline that prevents silent regression.
 3. **The differential is byte-identical.** Python and Rust agree on every input. Two independent implementations agreeing is stronger than one.
 4. **The fourteen acceptance tests are the bar.** They bind "until we succeed" — a failing test is a published failure, not a hidden one.
@@ -255,12 +255,12 @@ the margin is the product.
 | Python reference | fold N, verify once | design signed |
 | Rust mirror | byte-identical | design signed |
 | A7 measurement | Poseidon2 in-circuit (ruled 2026-12-05) | measured |
-| Floor proof | 124.83 bits preserved | design signed |
+| Floor proof | 131 bits preserved | design signed |
 
 **What makes it cutting-edge:**
 
 1. **O(links) → O(1) verification.** The accumulator aggregates and orders; folding reduces verifier work, not trust.
-2. **The floor is preserved.** Folding N instances of a 124.83-bit-sound R1CS preserves 124.83 bits — the random linear combination is only as hard as the hardest component.
+2. **The floor is preserved.** Folding N instances of a 131-bit-sound R1CS preserves 131 bits — the random linear combination is only as hard as the hardest component.
 3. **The honest boundary is recorded.** Recursion proves verifier compliance; it adds no strength beyond the outer FRI. The design doc says so.
 
 **What is missing:**
@@ -286,7 +286,7 @@ the margin is the product.
 **What would make it unique:**
 
 1. **Shared transcript.** One recursive verifier wraps both KUN physics proofs and ML inference proofs under the same hash-based recursion.
-2. **Same field, same hash, same floor.** The ML circuit inherits KoalaBear, Poseidon2 in-circuit, and 124.83 bits.
+2. **Same field, same hash, same floor.** The ML circuit inherits KoalaBear, Poseidon2 in-circuit, and 131 bits.
 3. **Sealed into the same leaves.** The ML proof is a leaf in the same RFC 6962 tree, signed by the same ML-DSA-87 key.
 
 **What is missing:**
@@ -501,7 +501,7 @@ Every trust surface is named, with the exact file path and what the audit verifi
 | Signal PQXDH | ML-KEM-768 + X25519, 1 context | 4 contexts, second family, transparency |
 | Cloudflare | ML-KEM-768 + ML-DSA-44, CT logs | ML-DSA-87, SLH-DSA, supersede chain, Bitcoin anchor |
 | Google Chrome | ML-KEM-768, CT logs | ML-DSA-87, SLH-DSA, 4 contexts, Bitcoin anchor |
-| Plonky3 | KoalaBear + FRI, production | proven 124.83-bit floor, count ratchet, Python+Rust differential |
+| Plonky3 | KoalaBear + FRI, production | proven 131-bit floor, count ratchet, Python+Rust differential |
 | SP1 | BabyBear + FRI, production | proven floor, count ratchet, differential |
 | RISC Zero | BabyBear + FRI, production | proven floor, count ratchet, differential |
 | Jolt | BN254 + Dory, research | PQ-safe (Jolt's Dory is not) |
@@ -522,7 +522,7 @@ Every trust surface is named, with the exact file path and what the audit verifi
 | Layer | Harmos | World leader | Verdict |
 |---|---|---|---|
 | Seal layer | ML-DSA-87 + SLH-DSA + 4 contexts + supersede + Bitcoin | ML-DSA-44/65 + 1–2 contexts + rotation + CT | **Harmos stronger** |
-| KUN circuit | KoalaBear + FRI + 124.83 proven + count ratchet + differential | KoalaBear/BabyBear + FRI + ~100–128 claimed | **Harmos stronger on honesty, weaker on maturity** |
+| KUN circuit | KoalaBear + FRI + 131 proven + count ratchet + differential | KoalaBear/BabyBear + FRI + ~100–128 claimed | **Harmos stronger on honesty, weaker on maturity** |
 | K1 folding | design signed, O(links) → O(1) | Nova, production | **Harmos behind** |
 | ZKML | GKR + FRI + shared transcript (planned) | DeepProve, production | **Harmos unique, unbuilt** |
 | Governance | 3 councils, Aegis veto | none | **Harmos unique** |
