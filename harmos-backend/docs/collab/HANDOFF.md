@@ -6198,3 +6198,18 @@ this local result does not establish deployed reachability or a proof
 forgery. Proof-format identifiers and native and recursive verifier
 bindings remain to be traced before changing transcript compatibility.
 The two existing transcript collision pins remain open.
+
+### K5 folded binding: generated accumulator fixture
+
+The existing folded-accumulator regression now starts from the repository's
+generated eight-link accumulator fixture rather than two independently
+constructed synthetic objects. The probe copied that accumulator, changed
+its first link, preserved its final link and tip, and confirmed that the
+first generated field instance changed. The same fold was accepted for
+both the original and changed objects.
+
+This strengthens the existing strict pin; it does not fix the verifier.
+The changed object has not been established as a valid chain. Deployed
+reachability, proof-format compatibility, and a complete chain-binding
+argument remain open. Remove the strict pin in the same commit that fixes
+its tested behavior. The transcript collision pins also remain open.

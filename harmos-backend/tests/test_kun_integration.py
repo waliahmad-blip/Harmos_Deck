@@ -96,37 +96,9 @@ def test_fold_accumulator_default_uses_poseidon2():
 # claim it is asked to verify. The links below are synthetic; this test
 # does not claim that they form valid cryptographic chains.
 
-import inspect as _k5_inspect
 import pytest as _k5_pytest
 
 
-def _k5_structural_accumulator(first, last):
-    from harmos.lib.kun.accumulate import Accumulator
-
-    values = {"count": 2, "links": [first, last], "tip": last}
-    kwargs = {}
-    for name, parameter in _k5_inspect.signature(Accumulator).parameters.items():
-        if parameter.kind in (
-            _k5_inspect.Parameter.VAR_POSITIONAL,
-            _k5_inspect.Parameter.VAR_KEYWORD,
-        ):
-            continue
-        if name in values:
-            if parameter.kind is _k5_inspect.Parameter.POSITIONAL_ONLY:
-                raise RuntimeError("unsupported accumulator constructor")
-            kwargs[name] = values[name]
-        elif parameter.default is _k5_inspect.Parameter.empty:
-            raise RuntimeError("unrecognized accumulator constructor")
-
-    claim = Accumulator(**kwargs)
-    if (
-        type(claim) is not Accumulator
-        or claim.count != 2
-        or list(claim.links) != values["links"]
-        or claim.tip != last
-    ):
-        raise RuntimeError("accumulator regression fixture is no longer valid")
-    return claim
 
 
 @_k5_pytest.mark.xfail(
@@ -135,20 +107,28 @@ def _k5_structural_accumulator(first, last):
     reason="A folded result is accepted for a changed accumulator with the same tip",
 )
 def test_k5_folded_result_must_bind_supplied_accumulator():
-    from harmos.lib.kun.integration import (
-        accumulator_to_instances,
-        fold_accumulator,
-        verify_folded_accumulator,
-    )
+    from copy import deepcopy
 
-    last = b"\x03" + bytes(63)
-    original = _k5_structural_accumulator(b"\x01" + bytes(63), last)
-    changed = _k5_structural_accumulator(b"\x02" + bytes(63), last)
+    original = _acc(8)
+    if (
+        original.count != 8
+        or len(original.links) != original.count
+        or original.tip != original.links[-1]
+        or not isinstance(original.links[0], bytes)
+        or len(original.links[0]) < 4
+    ):
+        raise RuntimeError("generated accumulator fixture is no longer valid")
+
+    changed = deepcopy(original)
+    first = changed.links[0]
+    changed.links[0] = bytes([first[0] ^ 1]) + first[1:]
+    if changed.links[0] == original.links[0] or changed.tip != original.tip:
+        raise RuntimeError("first-link mutation was not constructed")
     if accumulator_to_instances(original)[0].x == accumulator_to_instances(changed)[0].x:
-        raise RuntimeError("regression fixtures no longer produce different instances")
+        raise RuntimeError("first-link mutation did not change its field instance")
 
     folded = fold_accumulator(original)
     if not verify_folded_accumulator(folded, original):
-        raise RuntimeError("honest folded fixture is no longer accepted")
+        raise RuntimeError("generated folded fixture is no longer accepted")
 
     assert not verify_folded_accumulator(folded, changed)
