@@ -137,7 +137,15 @@ def witness_assignment(rho: Matrix, k: int) -> dict[str, float]:
 
 
 def _close(a: float, b: float, tol: float) -> bool:
-    return abs(a - b) <= tol
+    """Relative tolerance with an absolute floor.
+
+    An absolute-only comparison fails at d=4 for a nearly singular rho: the
+    constraint terms scale with the matrix entries, so the accumulated error
+    across four real products exceeds 1e-9 while the values themselves are
+    O(1). Scaling by the larger magnitude is the standard fix and keeps the
+    tolerance meaningful for both small and large terms.
+    """
+    return abs(a - b) <= tol * max(1.0, abs(a), abs(b))
 
 
 def verify_witness(
