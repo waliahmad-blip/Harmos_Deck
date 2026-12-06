@@ -6110,3 +6110,23 @@ The local pair-algebra probe also found nonzero operands whose product is
 zero under the formal relation i*i = -1 over KoalaBear. This concerns that
 pair algebra, not the separately constructed degree-11 field. The existing
 K5 Section 2, Newton, and transcript pins remain open.
+
+### K5 Section 4 supplied-input binding probe
+
+A local two-dimensional probe built a valid Section 4 eigenpair assignment.
+The existing Python `verify_witness` also accepted the unchanged assignment
+when the supplied matrix, vectors, eigenvalues, or supplied squared
+threshold were changed individually. The threshold case used a negative
+supplied value. Four strict expected-failure cases pin the desired
+rejection behavior in the existing binding-test owner.
+
+This demonstrates behavior of the local helper only. A surrounding
+verifier may bind these values; its actual use and deployed reachability
+remain open. The Rust source was captured for inspection but has not been
+behaviorally compared by this milestone. Remove the corresponding strict
+pins in the same commit that fixes their tested behavior.
+
+The transcript source separately shows rate-lane overwrite between absorb
+blocks and output of all state lanes when the maximum byte challenge is
+requested. These are mode-review questions; they are not, by themselves,
+a proof forgery. The byte-input collision pin remains open.

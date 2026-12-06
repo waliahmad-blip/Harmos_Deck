@@ -70,3 +70,48 @@ def test_newton_must_bind_supplied_coefficients():
     power_sums, coefficients, assignment = _newton_example()
     changed = [7.0, 8.0]
     assert not newton.verify_witness(power_sums, changed, assignment)
+
+
+# Section 4 checks its assignment, but supplied public inputs must also
+# be bound to that assignment. These are local-helper regression pins.
+
+
+def _section4_example():
+    from harmos.lib.kun import section4_eigenpair_r1cs as section4
+
+    matrix = [[1 + 0j, 0j], [0j, 1 + 0j]]
+    vectors = [[1 + 0j, 0j], [0j, 1 + 0j]]
+    eigenvalues = [1.0, 1.0]
+    tau_sq = 0.0
+    assignment = section4.witness_assignment(matrix, vectors, eigenvalues, tau_sq)
+    if not section4.verify_witness(matrix, vectors, eigenvalues, tau_sq, assignment):
+        raise RuntimeError("Section 4 regression fixture is no longer valid")
+    return section4, matrix, vectors, eigenvalues, tau_sq, assignment
+
+
+@pytest.mark.parametrize(
+    "changed",
+    ("matrix", "vectors", "eigenvalues", "negative_tau_sq"),
+)
+@pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Section 4 verification does not bind supplied inputs to the assignment",
+)
+def test_section4_must_bind_supplied_inputs(changed):
+    section4, matrix, vectors, eigenvalues, tau_sq, assignment = _section4_example()
+
+    if changed == "matrix":
+        matrix = [[2 + 0j, 0j], [0j, 1 + 0j]]
+    elif changed == "vectors":
+        vectors = [[2 + 0j, 0j], [0j, 1 + 0j]]
+    elif changed == "eigenvalues":
+        eigenvalues = [2.0, 1.0]
+    elif changed == "negative_tau_sq":
+        tau_sq = -1.0
+    else:
+        raise RuntimeError("unknown Section 4 regression case")
+
+    assert not section4.verify_witness(
+        matrix, vectors, eigenvalues, tau_sq, assignment
+    )
