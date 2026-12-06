@@ -61,6 +61,26 @@ jobs:
           cmake --build /tmp/liboqs-013/build --parallel
           sudo cmake --install /tmp/liboqs-013/build
 
+      # The 31 Rust unit tests. The differential proves Python<->Rust
+      # agreement; it cannot prove either side is internally right. These
+      # tests pin the domain tag, the 8-byte length prefix, the escaping,
+      # the strict >= expiry boundary, and the one-way revocation check.
+      #
+      # test-harness enables pyo3/auto-initialize, mutually exclusive with
+      # extension-module (see Cargo.toml) — hence --no-default-features.
+      # auto-initialize links against libpython; PYO3_PYTHON pins the
+      # setup-python interpreter so the link is deterministic.
+      #
+      # UNVERIFIED IN CI: billing is blocked, so this step has never run
+      # there. Locally: 31 passed. If it fails on linking, the fallback is
+      # to drop PYO3_PYTHON or use `cargo build --tests` as a weaker gate.
+      - name: Rust unit tests (harmos-seal-rs)
+        env:
+          PYO3_PYTHON: python3
+        run: |
+          cd ../harmos-seal-rs
+          cargo test --no-default-features --features test-harness
+
       # liboqs 0.16.0 — Python oqs 0.16.0.2 needs OQS_SIG_supports_ctx_str.
       - name: Build liboqs 0.16.0 (Python)
         run: |
