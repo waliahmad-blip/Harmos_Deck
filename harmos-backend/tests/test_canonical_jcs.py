@@ -258,3 +258,60 @@ def test_non_string_keys_are_refused():
     """Object keys must be strings — RFC 8785 §3.2.3 and the profile agree."""
     with pytest.raises(CanonicalJsonError):
         canonical_json_bytes({1: "a"})
+
+# ═══════════════════════════════════════════════════════════════════════════
+# The Rust half — the same corpus through the second implementation.
+#
+# The Python half above proves the encoder matches RFC 8785 on the subset.
+# This half proves the Rust encoder matches Python on the SAME corpus, so a
+# divergence between the two implementations cannot hide behind a corpus the
+# differential does not cover. The Rust escape_ascii is a separate
+# implementation; this is where it is held to the same vectors.
+#
+# The combined RFC 8785 escape vector was verified byte-identical before
+# this file was written (2026-12-05): both sides emit the same bytes.
+# ═══════════════════════════════════════════════════════════════════════════
+
+try:
+    import harmos_seal_rs
+    HAS_RUST = True
+except ImportError:
+    HAS_RUST = False
+
+rust = pytest.mark.skipif(not HAS_RUST, reason="harmos_seal_rs not built")
+
+JCS_CORPUS = [
+    None, 0, 1, -1, 42, 10**18, -(10**18),
+    "", "plain", "café", "€", "\U0001f510",
+    "\u20ac$\u000f\u000aA'\u0042\u0022\u005c\\\"\\/",
+    [], [1, 2, 3], [1, [2, [3]]],
+    {}, {"a": 1}, {"a": {"b": [1, 2]}},
+    {"b": 1, "a": 2, "A": 3, "0": 4, "_": 5},
+    {"z": [1, 2, {"y": None}], "a": "x"},
+]
+
+@rust
+@pytest.mark.parametrize("value", JCS_CORPUS, ids=lambda v: repr(v)[:30])
+def test_rust_matches_python_on_the_jcs_corpus(value):
+    assert bytes(harmos_seal_rs.canonical_json_bytes(value)) == canonical_json_bytes(value)
+
+@rust
+@pytest.mark.parametrize("value", [True, False, 1.5, 0.0, -0.0, 1e30,
+                                   float("inf"), float("nan")],
+                         ids=["true", "false", "1.5", "0.0", "-0.0", "1e30", "inf", "nan"])
+def test_rust_refuses_what_python_refuses(value):
+    with pytest.raises(CanonicalJsonError):
+        canonical_json_bytes(value)
+    with pytest.raises(CanonicalJsonError):
+        harmos_seal_rs.canonical_json_bytes(value)
+
+@rust
+def test_rust_refuses_unknown_types():
+    for value in (object(), b"bytes", {1, 2}, complex(1, 2)):
+        with pytest.raises(CanonicalJsonError):
+            harmos_seal_rs.canonical_json_bytes(value)
+
+@rust
+def test_rust_output_is_ascii():
+    for value in ("café", "€", "\U0001f510", {"k": "v"}, [1, 2, 3], None):
+        bytes(harmos_seal_rs.canonical_json_bytes(value)).decode("ascii")
