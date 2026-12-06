@@ -6337,3 +6337,21 @@ Warnings and research gates still requiring review:
 - The Rust library gate reported an unused import in `accumulate.rs`.
 - I300 remains research: the complete statement, reduction, FRI theorem,
   actual error ledger, and independent review remain open.
+
+### K6 I300: bounded Section 2 R1CS quotient reduction
+
+A separate nonrecursive research experiment interpolates the actual
+Section 2 power-sum constraint rows over a bounded base-field domain.
+It constructs the domain vanishing polynomial and checks the quotient
+identity at a degree-11 extension-field challenge. Tests compare the
+interpolated values with every source row, check an honest quotient, and
+exercise a changed public power sum, a changed quotient, malformed
+quotients, unsupported dimensions, and sampler failure.
+
+The experiment receives the complete witness and reconstructs every row.
+It has no committed oracle, succinct proof, FRI theorem, zero-knowledge
+argument, or deployed verifier. It covers only the restricted Section 2
+relation and does not establish the complete KUN statement or an I300
+soundness claim. The actual FRI theorem, query count, masking degrees, and
+full error ledger remain open. Existing K5 expected-failure pins are not
+removed by this research milestone.
