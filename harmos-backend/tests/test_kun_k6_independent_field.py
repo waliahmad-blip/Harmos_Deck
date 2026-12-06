@@ -158,10 +158,6 @@ def test_additional_exhaustive_small_field_cases():
 import pytest as _pytest_k5
 
 
-@_pytest_k5.mark.xfail(
-    strict=True,
-    reason="Observed distinct byte inputs with matching transcript challenges",
-)
 def test_k5_distinct_bytes_produce_distinct_challenges():
     from harmos.lib.kun.transcript_p2 import TranscriptP2
 
@@ -183,11 +179,6 @@ def test_k5_distinct_bytes_produce_distinct_challenges():
 # produce distinct finite-length challenges.
 
 
-@_pytest_k5.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The integration transcript factory maps this distinct byte pair to one state",
-)
 def test_k5_integration_factory_binds_known_nonempty_label_pair():
     from harmos.lib.kun.integration import default_transcript
 
@@ -200,3 +191,65 @@ def test_k5_integration_factory_binds_known_nonempty_label_pair():
     second.absorb(b"continuation", b"same-following-message")
 
     assert first.challenge(16) != second.challenge(16)
+
+def test_k5_byte_element_encoding_vectors():
+    from harmos.lib.kun.transcript_p2 import P as transcript_p
+    from harmos.lib.kun.transcript_p2 import _bytes_to_elems
+
+    vectors = (
+        (b"", [0, 0, 0, 0]),
+        (bytes.fromhex("00"), [1, 0, 0, 0, 0]),
+        (bytes.fromhex("0000"), [2, 0, 0, 0, 0]),
+        (bytes.fromhex("ffffff"), [3, 0, 0, 0, (1 << 24) - 1]),
+        (bytes(4), [4, 0, 0, 0, 0, 0]),
+        (transcript_p.to_bytes(4, "little"), [4, 0, 0, 0, 1, 127]),
+    )
+    for data, expected in vectors:
+        assert _bytes_to_elems(data) == expected
+        assert all(0 <= element < transcript_p for element in expected)
+
+
+def test_k5_byte_element_encoding_round_trips_bounded_corpus():
+    from harmos.lib.kun.transcript_p2 import P as transcript_p
+    from harmos.lib.kun.transcript_p2 import _bytes_to_elems
+
+    samples = (
+        b"",
+        bytes.fromhex("00"),
+        bytes.fromhex("0000"),
+        bytes.fromhex("000000"),
+        bytes(4),
+        transcript_p.to_bytes(4, "little"),
+        bytes(range(64)),
+        bytes(65536),
+    )
+    encodings = []
+    for data in samples:
+        elements = _bytes_to_elems(data)
+        assert all(0 <= element < transcript_p for element in elements)
+        length = sum(elements[i] << (16 * i) for i in range(4))
+        assert length == len(data)
+        reconstructed = b"".join(
+            element.to_bytes(3, "little") for element in elements[4:]
+        )[:length]
+        assert reconstructed == data
+        encodings.append(tuple(elements))
+    assert len(set(encodings)) == len(encodings)
+    assert _bytes_to_elems(bytes(65536))[:4] == [0, 1, 0, 0]
+
+
+def test_k5_byte_element_encoding_rejects_non_bytes():
+    from harmos.lib.kun.transcript_p2 import _bytes_to_elems
+
+    with _pytest_k5.raises(TypeError):
+        _bytes_to_elems("not bytes")
+
+
+
+def test_k5_byte_element_encoding_exhaustive_two_bytes():
+    from harmos.lib.kun.transcript_p2 import _bytes_to_elems
+
+    for low in range(256):
+        for high in range(256):
+            encoded = _bytes_to_elems(bytes((low, high)))
+            assert encoded == [2, 0, 0, 0, low + (high << 8)]

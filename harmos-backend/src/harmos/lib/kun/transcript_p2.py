@@ -5,8 +5,8 @@ Same interface as transcript.Transcript (absorb/challenge/challenge_field/
 fork) so the folding layer can swap the inner hash without changing shape.
 
 State is 8 field elements (the Poseidon2 width). Absorb maps bytes into
-field elements in 4-byte chunks, then permutes. Challenge draws from the
-permuted state. This is a legitimate sponge transcript; the A7 measures
+field elements using a length and three-byte chunks, then permutes. Challenge draws from the
+permuted state. The transcript mode remains a candidate; the A7 measures
 whether it beats the blake3 transcript on the folded proof.
 
 Status: CANDIDATE — A7 decides.
@@ -19,10 +19,17 @@ _TAG = b"HARMOS-TRANSCRIPT-P2-V1\x00"
 
 
 def _bytes_to_elems(b: bytes) -> list[int]:
-    out = []
-    for i in range(0, len(b), 4):
-        chunk = b[i:i + 4]
-        out.append(int.from_bytes(chunk, "little") % P)
+    """Pack bytes injectively using a 64-bit length and three-byte chunks."""
+    if not isinstance(b, (bytes, bytearray, memoryview)):
+        raise TypeError("transcript input must be bytes-like")
+    data = bytes(b)
+    length = len(data)
+    if length >= 1 << 64:
+        raise ValueError("transcript input is too long")
+
+    out = [(length >> shift) & 0xFFFF for shift in (0, 16, 32, 48)]
+    for index in range(0, length, 3):
+        out.append(int.from_bytes(data[index:index + 3], "little"))
     return out
 
 

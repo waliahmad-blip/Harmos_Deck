@@ -6250,3 +6250,90 @@ This intentionally rejects mismatched inputs that the old helper could
 accept and does not change proof serialization. Deployed reachability and
 complete verifier binding remain open. The Section 2 first-power-sum,
 folded-accumulator, and two transcript collision pins remain open.
+
+### K5 transcript byte encoding corrected in place
+
+The existing `TranscriptP2` byte-to-field conversion now prefixes a
+64-bit byte length as four 16-bit limbs and packs data in three-byte
+little-endian chunks. These chunks fit canonically below the base-field
+modulus. The two strict expected-failure markers for the concrete
+byte-collision cases are removed in this same commit, and those cases
+remain as ordinary regression tests.
+
+Per the founder's instruction, the existing class name and transcript tag
+are retained; there is no parallel transcript version in this milestone.
+Challenge outputs change. Old and corrected builds carrying the same tag
+must not be mixed; the founder reported no existing proofs to migrate.
+The exact source revision is necessary to reproduce the behavior.
+
+This corrects the known non-injective byte-to-field reduction. It does not
+prove that distinct inputs always yield distinct finite challenges, approve
+the transcript mode, bind the folded verifier to its statement, or
+establish end-to-end soundness. The rate-lane overwrite, challenge-output
+behavior, native and recursive integration, and independent hash review
+remain open. The folded-accumulator and Section 2 first-power-sum pins
+remain open.
+
+### KUN failure register and final remediation gate
+
+This handoff section is the index for KUN failures and open verification
+gates. The advisor review carries concise task markers. Detailed historical
+numerical findings remain in
+`docs/DECISIONS/NUMERICAL-AND-TEST-FINDINGS.md` and earlier handoff
+sections; those owners are not replaced by this index.
+
+Working rule: record each later project-owned failure, expected failure,
+unexpected pass, warning, or failed gate with its evidence and status.
+Record a correction only after its required gates pass. Review applicable
+open items at the final remediation gate before a security claim or
+deployment decision. Historical reconstruction from tracked records remains
+open; this index does not claim that unrecorded events are known.
+
+Open K5 items:
+- The legacy Section 2 first-power-sum wire is not bound to the input trace
+  in the pinned local example.
+- The folded-accumulator verifier accepts the pinned changed-accumulator
+  example with the same tip. Deployment reachability remains open.
+- The transcript rate-lane overwrite, challenge-output behavior, native and
+  recursive handling, and exact mode review remain open.
+- The standalone FRI field differs from KoalaBear; the integration or
+  bridge, configured query enforcement, and actual statement and degree
+  bounds remain to be established.
+- Cross-section binding, masking degrees, transcript order, grinding,
+  historical soundness reconciliation, and formal assumptions remain open.
+
+Transcript milestone record:
+- The previous byte-to-field conversion had two pinned concrete collision
+  cases. The in-place candidate retains the existing class name and tag.
+- The first candidate gate failed because generated test literals were
+  backslash text rather than the intended byte values. The literals were
+  converted using parsed syntax and explicit byte construction, and an
+  exhaustive two-byte encoding check was added. The targeted, Rust, and
+  documentation gates are required for this commit.
+- A subsequent recovery preflight stopped on a historical commit hash that
+  was not available under the supplied identifier. Historical references
+  are now discovered by subject; unavailable or ambiguous matches remain
+  unverified rather than blocking the current test correction.
+- The founder reported no existing proofs to migrate. Old and corrected
+  builds with the retained tag must not be mixed. Passing these tests does
+  not establish transcript-mode or end-to-end security.
+
+Historical correction references discovered on the verified baseline:
+- Hash known-answer vectors: recorded correction `a1ebf22b374e`.
+- Hash mirrors: recorded correction `e92d94c1ca71`.
+- Sumcheck degree correction: recorded correction `a3f7686b47a2`.
+- Lookup transcript correction: recorded correction `c91ba450f419`.
+- Section 4 input binding: recorded correction `1cfe4c6741f0`.
+- Python Newton input binding: recorded correction `c60f786bd4ec`.
+- Rust Newton input binding: recorded correction `d48aad2438bc`.
+
+Warnings and research gates still requiring review:
+- The last full suite was reported with one tombstone failure and included
+  skips, expected failures, and unexpected passes. The tombstone correction
+  passed its dedicated ratchet separately; the full suite has not been
+  rerun since that correction.
+- The targeted Python run reported 32 warnings, including project-owned
+  schema deprecations and third-party or test-configuration warnings.
+- The Rust library gate reported an unused import in `accumulate.rs`.
+- I300 remains research: the complete statement, reduction, FRI theorem,
+  actual error ledger, and independent review remain open.
