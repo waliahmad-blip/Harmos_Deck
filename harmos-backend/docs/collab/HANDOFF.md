@@ -6515,3 +6515,18 @@ end-to-end security claim. The next gate is to specify and enforce the
 actual shared values and arithmetic across all six sections, then match a
 specific published theorem and its exact hypotheses to that protocol.
 The K5 failure register and existing strict pins remain open.
+
+### K6 I300: strict residual boundary evidence
+
+D100 states a strict residual acceptance condition and separately records
+zero as the residual target. A local eight-dimensional Section 4
+floating-point example used lambda and threshold both equal to one, with
+every squared residual equal to the squared threshold. The helper accepted
+the assignment at zero tolerance.
+
+A strict expected-failure test records the desired strict-boundary behavior.
+This is a local helper and specification-boundary finding, not a complete
+KUN proof or established deployed forgery. The complete relation must
+reconcile the target, threshold, squared encoding, range checks, and exact
+arithmetic. The FRI theorem and query count remain open. Remove this pin
+in the same commit that fixes its tested behavior.

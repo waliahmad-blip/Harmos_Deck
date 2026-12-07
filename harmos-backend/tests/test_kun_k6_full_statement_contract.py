@@ -56,3 +56,31 @@ def test_kun_k6_ledger_does_not_claim_complete_protocol_soundness():
     assert result["numerical_target_met"] is None
     assert not result["coverage_reference_supplied"]
     assert not result["cryptographic_proof_established"]
+
+import pytest as _statement_pytest
+
+
+@_statement_pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The local Section 4 helper accepts equality at the strict D100 boundary",
+)
+def test_kun_d100_strict_residual_boundary_is_rejected():
+    from harmos.lib.kun import section4_eigenpair_r1cs as section4
+
+    dimension = 8
+    matrix = [
+        [complex(2 if i == j else 0, 0) for j in range(dimension)]
+        for i in range(dimension)
+    ]
+    vectors = [
+        [complex(1 if i == j else 0, 0) for j in range(dimension)]
+        for i in range(dimension)
+    ]
+    eigenvalues = [1.0] * dimension
+    tau_squared = 1.0
+    assignment = section4.witness_assignment(matrix, vectors, eigenvalues, tau_squared)
+
+    assert not section4.verify_witness(
+        matrix, vectors, eigenvalues, tau_squared, assignment, tol=0.0
+    )

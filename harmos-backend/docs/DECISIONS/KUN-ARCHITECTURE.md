@@ -518,3 +518,11 @@ this contract.
 
 **Claim boundary:** No end-to-end I300 or Q300 strength is established by
 these source interfaces, documentation checks, or research prototypes.
+
+**Boundary finding:** D100 describes a strict residual acceptance
+condition. In a local Section 4 floating-point helper example with
+lambda and the threshold both equal to one, the squared residual equals
+the squared threshold and the helper accepts at zero tolerance. This
+helper alone must not be credited with the strict D100 condition until the
+complete statement and boundary semantics are reconciled. This is not a
+claim about deployed reachability or a complete proof forgery.
