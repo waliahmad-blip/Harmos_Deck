@@ -7222,6 +7222,14 @@ WINNER=F1_sum_ONE_c
 
 ### Failure register addition - 2026-12-07
 
+- DECORATOR-REMOVAL BUG (1c6e40f, repaired in the follow-up commit): the paren-balanced remover matched only the decorator's closing ')'
+  line, orphaning '@pytest.mark.xfail(' and its kwargs - the test
+  file stopped parsing (collection error) and 1c6e40f landed with a
+  broken file. The gate was not run between the removal and the
+  commit - a process lapse; the repair commit closes it.
+
+### Failure register addition - 2026-12-07
+
 - ENV-MERGE FIDELITY RISK (v8-v10, fixed v11): the line-by-line regex   merge of the env file cannot expand variable references; the   bash-sourced merge (source && env) is the permanent method, gated by   a config-import smoke test before any pytest subprocess.
 
 ### Failure register addition - 2026-12-07
