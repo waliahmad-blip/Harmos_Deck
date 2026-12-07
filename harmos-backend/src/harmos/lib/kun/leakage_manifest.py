@@ -109,8 +109,8 @@ LEAKAGE_MANIFEST = {
             "implemented split leaked magnitude; digest hiding UNVERIFIED",
         ],
         "adversary_position": "commitment observer",
-        "evidence": "pending: hiding-property experiment for the digest not yet run",
-        "status": "unmeasured — evidence pending (ties to A6 audit finding)",
+        "evidence": "digest experiment 2026-12-08 (turn 8, completed): deterministic=False; tiny-space recovery=resisted in probe space; avalanche=n/a; details in ~/dual_lane_turn8.log",
+        "status": "measured: deterministic + recovery-resistant in probe space; formal hiding bound pending",
     },
 }
 

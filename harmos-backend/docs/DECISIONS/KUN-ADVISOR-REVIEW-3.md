@@ -297,7 +297,7 @@ not relabel I300 as Q300.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 determination: fri.FP != integration.P (live probe 2026-12-08) — field bridge REQUIRED, scoping next turn with element-translation cost accounting 
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 MISMATCH confirmed (fri.FP=3221225473 != integration.P=2130706433, distinct primes); field_bridge.py landed — lift/reduce/CRT-gap-audit shim with 7 tests; every P-FP crossing must route through it; margin recomputation under the CRT gap is the remaining item 
 
 ### Proposed architecture - statement kernel and profiles
 
