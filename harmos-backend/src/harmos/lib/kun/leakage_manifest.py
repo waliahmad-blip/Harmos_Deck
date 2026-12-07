@@ -61,8 +61,8 @@ LEAKAGE_MANIFEST = {
             "vector-level correlations UNMEASURED — componentwise independence assumed, not proven",
         ],
         "adversary_position": "share-0 recipient",
-        "evidence": "pending: vector-correlation distinguisher experiment not yet run",
-        "status": "unmeasured — evidence pending (vector correlation)",
+        "evidence": "vector-correlation distinguisher 2026-12-08: componentwise marginals at chance (0.5-band across 2^8/2^16/2^32); aggregate classifier from shares alone within noise; cross-component share Pearson ~0 — numbers in ~/dual_lane_turn6.log",
+        "status": "measured: no vector-level leak above noise (modbound); componentwise inheritance confirmed",
     },
     "zk_blinding.reconstruct_vector": {
         "primitive": "reconstruct_vector",

@@ -297,7 +297,7 @@ not relabel I300 as Q300.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 determination evidence rendered: fri_config parameters + field-usage scan + live arithmetic probe recorded in ~/dual_lane_turn3.log; bridge requirement or matching-field confirmation tracked from the probe verdict 
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 determination: fri.FP != integration.P (live probe 2026-12-08) — field bridge REQUIRED, scoping next turn with element-translation cost accounting 
 
 ### Proposed architecture - statement kernel and profiles
 
