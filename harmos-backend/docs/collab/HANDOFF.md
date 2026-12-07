@@ -6441,3 +6441,26 @@ or FRI proximity theorem. It does not establish a full KUN statement or
 I300 soundness. The applicable theorem, query count, committed-oracle
 construction, masking degrees, and complete error ledger remain open.
 The K5 failure register and existing strict pins remain unchanged.
+
+### KUN local test-environment recovery
+
+The temporary local CI environment was missing, blocking the normal KUN
+gate. A scratch import checker then rejected a valid named import and was
+corrected. The first reconstructed environment omitted four required
+verification-resource settings, causing documentation-ratchet setup errors.
+A later numeric-only discovery also failed to recognize a non-numeric
+literal setting. An interrupted shell paste and a read-only inspector that
+was created but not executed were operational failures, not KUN test
+results.
+
+The recovery checks the generated environment inside a read-only,
+network-isolated sandbox. Any missing verification-resource settings are
+taken only from unambiguous literal values in tracked workflow
+configuration; a candidate ratchet must pass before the temporary
+environment is replaced. The targeted Python, Rust library, and final
+documentation gates are required before this record is committed.
+
+This restores a local test gate, not a full CI service or an I300 security
+claim. The Section 2 first-power-sum and folded-accumulator pins remain
+open. The FRI theorem, derived query count, commitments, complete KUN
+statement, and end-to-end soundness remain open.
