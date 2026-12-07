@@ -332,6 +332,12 @@ def power_sums_constraints(r1cs, witness, rho_re, rho_im, d):
 
     p1 = sum(rho_re[i][i] for i in range(d))
     p_vars = [witness.alloc(kb_reduce(p1))]
+    sum_lc1 = LinearCombination()
+    for i in range(d):
+        sum_lc1.add_term(re_vars[i][i], 1)
+    c_lc1 = LinearCombination()
+    c_lc1.add_term(p_vars[0], 1)
+    r1cs.add_constraint(sum_lc1, LinearCombination.constant(0), c_lc1, "pow_1_trace")
 
     cur_re = re_vars
     cur_im = im_vars

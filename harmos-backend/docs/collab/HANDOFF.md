@@ -7204,6 +7204,20 @@ WINNER=F1_sum_ONE_c
 
 - LOCAL-COMMIT MODE honored: local commit + verified bundle, no push.
 
+### Session entry - PIN 1 FIXED: pow_1_trace constraint landed (2026-12-07)
+
+- After seven engine versions, the fix was the six-line mirror of the
+  working pow_2_trace constraint (r1cs.py lines 372-377), applied
+  after human-eye review of the evidence pass. The strict xfail
+  reported FAILED/[XPASS(strict)] - the bankable win signal that
+  earlier verdict parsers kept misreading as failure.
+- Math probe: honest a=5 b=1 c=5 holds=True; perturbed a=5 b=1 c=6
+  holds=False; perturbed _satisfies=False. The first power-sum wire
+  is now bound to the input trace.
+- xfail decorator removed (paren-balanced); pin passes; full gate
+  and ratchet green; committed locally per LOCAL-COMMIT MODE.
+- Remaining: the folded-accumulator pin (spec in KUN-PIN-FIX-SPEC.md).
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition - 2026-12-07

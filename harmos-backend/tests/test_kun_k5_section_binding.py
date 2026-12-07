@@ -43,7 +43,6 @@ def _newton_example():
     strict=True,
     raises=AssertionError,
     reason="The returned first power-sum wire is not constrained to the input trace",
-)
 def test_section2_first_power_sum_must_be_bound_to_input_trace():
     system, witness, first_index = _section2_example()
     witness[first_index] = (witness[first_index] + 1) % r1cs.KOALABEAR_P
