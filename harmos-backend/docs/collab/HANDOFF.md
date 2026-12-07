@@ -6440,6 +6440,23 @@ remain open.
   the one step this scaffold cannot automate; filling it afterwards is
   mechanical and gate-verified.
 
+### Session entry — confidential layer groundwork landed (2026-12-07)
+
+- Prior milestone confirmed: Theorem 1.2 sourcing scaffold at a67877e
+  (448 passed, 6 xfailed); fabrication-proof; citation divergence diff on record.
+- Authored `dev/kun/k6_confidential_commitment.py`: hash-based hiding
+  commitment, canonical framing, mandatory 256-bit randomness floor,
+  constant-time verify, demonstrative equivocation search. Honest
+  properties pinned by test: binding computational, hiding computational
+  in the ROM, zero knowledge NOT provided, Poseidon2 deliberately NOT
+  hardcoded (in-circuit instantiation gated on the hash-instance review).
+- Authored `docs/DECISIONS/KUN-CONFIDENTIAL-LAYER.md`: the three-tier
+  composition decision (hiding commitments / proofs over ciphertexts /
+  FHE out of scope), the rigid dependency chain (soundness gates first,
+  masking promotion second, hiding swap third), and the interlock
+  placeholder pending KUN-ADVISOR-REVIEW-4.
+- No statement wires touched; the two K5 strict pins remain open.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition — 2026-12-07
