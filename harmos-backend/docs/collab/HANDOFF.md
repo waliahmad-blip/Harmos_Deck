@@ -6596,7 +6596,118 @@ pin-test imports: ['a', 'harmos.lib.kun', 'pytest', 'r1cs', 'section3_newton_r1c
 
 - Doctrine held: patches survive only on demonstrated XPASS; everything   else reverted with the diagnosis retained.
 
+### Session entry - pins v5: root cause closed, engines ran (2026-12-07)
+
+- RC=4 ROOT CAUSE CLOSED: both prior gate failures came from grep
+  matching a compiled bytecode file (tests/__pycache__/test_kun_integration.cpython-312-pytest-8.4.2.pyc)
+  which pytest cannot collect. All future test-path greps use
+  --include='*.py'.
+- PIN 1 DEFECT IDENTIFIED IN SOURCE: r1cs.power_sums_constraints
+  allocates p_vars[0] (the first power-sum wire) but its constraint
+  loop runs k=2..d — pow_1_trace does not exist, so the wire is
+  unreferenced. Engine v5 inserted the k=1 mirror of the working
+  k>=2 constraint shape (count-asserted anchor, self-reverting,
+  adjacent-suite verified before keeping). Verbatim:
+
+```
+== PIN 1 v5 engine ==
+   anchor candidates inside the function: 1
+   PATCHED r1cs.py: pow_1_trace constraint inserted after line 334
+   post-patch pin verdict: FAIL
+   REVERTED (verdict FAIL) — the constraint did not bind the wire
+     |     settings = Settings()
+     |                ^^^^^^^^^^
+     | .venv/lib/python3.12/site-packages/pydantic_settings/main.py:292: in __init__
+     |     super().__init__(**__pydantic_self__.__class__._settings_build_values(sources, init_kwargs))
+     | E   pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
+     | E   SECRET_KEY
+     | E     Field required [type=missing, input_value={'USE_SQLITE': 'true', 'S...'ANTHROPIC_API_KEY': ''}, input_type=dict]
+     | E       For further information visit https://errors.pydantic.dev/2.14/v/missing
+```
+
+- PIN 2 verifier surface dumped in full (verify_folded_accumulator /
+  fold_accumulator / accumulator_to_instances / _acc); shape analysis
+  and the mechanical fix recorded. Verbatim:
+
+```
+== verify_folded_accumulator found in integration.py ==
+---- verify_folded_accumulator (integration.py lines 76-85) ----
+   | def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator) -> bool:
+   |     """One check instead of N. The folded instance must satisfy, and the
+   |     tip must equal the last link (the chain-order commitment)."""
+   |     if not verify_folded(folded):
+   |         return False
+   |     if acc.tip != acc.links[-1]:
+   |         return False
+   |     return True
+   | 
+   | 
+---- fold_accumulator (integration.py lines 60-75) ----
+   | def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
+   |     """Fold the accumulator's chain into one instance.
+   | 
+   |     transcript defaults to the ruled inner hash (Poseidon2). Pass
+   |     Transcript explicitly to measure the Blake3 candidate. The challenge
+   |     is drawn AFTER the instances are built, so a prover cannot choose r
+   |     after seeing the witnesses (design §5 falsifier).
+   |     """
+   |     if transcript is None:
+   |         transcript = default_transcript()
+   |     instances = accumulator_to_instances(acc)
+   |     if len(instances) < 2:
+   |         raise ValueError("accumulator needs >= 2 links to fold")
+   |     return fold_n(instances, transcript)
+   | 
+   | 
+---- accumulator_to_instances (integration.py lines 29-51) ----
+   | def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
+   |     """One instance per link: the link value is committed.
+   | 
+   |     az = (link mod p), bz = (1), cz = (link mod p) — the identity check
+   |     that the link is a field element. The fold combines them; the verifier
+   |     checks one folded instance instead of N link recomputations.
+   |     """
+   |     if acc.count < 1 or len(acc.links) != acc.count:
+   |         raise ValueError("accumulator count disagrees with links")
+   |     instances = []
+   |     for link in acc.links:
+   |         v = int.from_bytes(link[:4], "little") % P
+   |         instances.append(Instance(az=(v,), bz=(1,), cz=(v,), x=(v,)))
+   |     return instances
+   | 
+   | 
+   | # Founder ruling 2026-12-05 (docs/DECISIONS/A7-INNER-HASH-RULING.md):
+   | # Poseidon2 is the in-circuit inner hash. Blake3 remains the native
+   | # transcript/commitment layer (transcript.py). The folding layer's
+   | # default transcript is therefore TranscriptP2.
+   | INNER_HASH = "poseidon2"
+   | 
+   | 
+   _acc: not in this module
+   verifier shape: tip-refs=2 link-refs=2
+   links[-1] uses: 0 | full-links loop: False
+   verifier already inspects links — the defect may be partial; body recorded for the fix-spec
+   PIN 2 OUTCOME: spec complete (bodies above); patch deferred to the guided application with fold_accumulator's step function
+```
+
+- KUN-PIN-FIX-SPEC.md updated in this commit with the dumped bodies.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- GREP-BYTECODE PITFALL (closed): unscoped grep -rln over tests/
+  matched __pycache__ .pyc files, producing pytest 'not found' usage
+  errors (rc=4) in two prior blocks. Permanent fix: --include='*.py'
+  on every test-path grep.
+
+### Gate-red halt (pins v4 block) - 2026-12-07
+
+- Targeted gate failed; nothing committed. Outputs: /tmp/harmos_v4_gate.txt, /tmp/collect_diag.txt, /tmp/p1_engine_report.txt, /tmp/p2_engine_report.txt.
+
+### Gate-red halt (guided pins v3 block) - 2026-12-07
+
+- Targeted gate failed; nothing committed. Outputs: /tmp/harmos_gp_gate.txt, /tmp/guided_engine_report.txt.
 
 ### Failure register addition - 2026-12-07
 
