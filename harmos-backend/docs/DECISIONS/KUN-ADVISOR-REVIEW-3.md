@@ -22,13 +22,13 @@
 | KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 PARTIAL — Operator retained; complete statement authored; lambda-spectrum binding demonstrated and enforced as a research R1CS row; deployed-verifier enforcement open</strong></span><!-- /HARMOS-STATUS:operator --> Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
 | Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#b77900"><strong>🟡 PARTIAL — Reference exists; witness-to-execution proof open</strong></span><!-- /HARMOS-STATUS:r1cs --> Keep as the reference implementation. Prove that every satisfying witness denotes a valid KUN execution, not just that valid executions produce witnesses. |
 | KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained</strong></span><!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
-| Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 research exists; full verifier parameter open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
+| Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#b77900"><strong>🟡 PARTIAL - CORRECTED: degree-11 challenge has about 340.88 bits of support (quartic-era 124 withdrawn); sampling-vs-arithmetic distinction pinned; verifier parameter still open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
 | Poseidon2 | <!-- HARMOS-STATUS:poseidon --><span style="color:#b77900"><strong>🟡 PARTIAL — Source inspected; exact instance and mode review open</strong></span><!-- /HARMOS-STATUS:poseidon --> Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” |
 | FRI | <!-- HARMOS-STATUS:fri-baseline --><span style="color:#b77900"><strong>🟡 PARTIAL — Extension-layer opening prototype tested; theorem open</strong></span><!-- /HARMOS-STATUS:fri-baseline --> Keep as the baseline. Specify the R1CS-to-polynomial reduction, Merkle commitment, opening protocol, folding schedule, and proximity theorem. FRI alone does not commit an R1CS. |
 | BLAKE3, grinding, recursion | <!-- HARMOS-STATUS:hash-grinding-recursion --><span style="color:#c53030"><strong>🔴 OPEN — Complete binding inventory and reductions open</strong></span><!-- /HARMOS-STATUS:hash-grinding-recursion --> Inventory what each actually binds. Do not carry their present security estimates into a new profile by inheritance. |
 
 ### First code check: what does “Poseidon2 over the extension” mean?
-<!-- HARMOS-STATUS:poseidon-trace --><span style="color:#b77900"><strong>🟡 PARTIAL — Base source inspected; native and recursive extension trace open</strong></span><!-- /HARMOS-STATUS:poseidon-trace -->
+<!-- HARMOS-STATUS:poseidon-trace --><span style="color:#b77900"><strong>🟡 PARTIAL - CORRECTED: quartic cubing objection narrowed (bijective on base and deg-11, not quartic); base-lane absorption settles S-box arithmetic if confirmed; instance/mode review still open</strong></span><!-- /HARMOS-STATUS:poseidon-trace -->
 
 The KoalaBear prime is $$p=2^{31}-2^{24}+1=2{,}130{,}706{,}433$$, not $$2^{31}-2^1+1$$. Published Poseidon material and the SP1 Hypercube specification both identify the former as KoalaBear.^1^ ^2^
 
@@ -43,7 +43,7 @@ There is a real performance reason to consider Poseidon2: a published comparison
 
 ## 2. What was actually impossible about 300 bits?
 
-<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟢 DONE — Estimator arithmetic independently checked</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
+<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟡 PARTIAL - Arithmetic independently checked; 224 clarified as the OLD ESTIMATOR's ceiling, not a KUN ceiling; 900-bit is a Q300-design width screen, not universal</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
 
 The estimator assigns a fixed error term of $$2^{-224}$$. Therefore its composite is strictly below 224 bits for every finite choice of queries and grinding. At the reported settings its arithmetic gives
 $$
@@ -249,3 +249,142 @@ This is a historical and methodological section, **not a cryptographic security 
 2. <!-- HARMOS-STATUS:structure-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Treat structural changes as K6 candidates</strong></span><!-- /HARMOS-STATUS:structure-rule --> Any structural change (different proximity test, different field) becomes a K6 candidate.
 3. <!-- HARMOS-STATUS:ceiling-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Strength note partial; deck not verified</strong></span><!-- /HARMOS-STATUS:ceiling-rule --> The honest ceiling goes into STACK-STRENGTH.md and the deck.
 4. <!-- HARMOS-STATUS:history-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Review contains it; separate record not verified</strong></span><!-- /HARMOS-STATUS:history-rule --> If the advisor turns to Ibn Arabi, record that separately — it is a different kind of answer.
+
+
+---
+
+## Advisory correction - post-quantum reassessment (2026-12-07)
+
+**Status:** <!-- HARMOS-STATUS:pq-reassessment --><span style="color:#b77900"><strong>PARTIAL - Correction recorded; PQ viability affirmed for the design; decisive FRI-field check open</strong></span><!-- /HARMOS-STATUS:pq-reassessment -->
+
+Advisor's corrected verdict: KUN can be built as a post-quantum proof
+system while retaining the nine-term equation, KoalaBear arithmetic, and
+transparent FRI architecture. Three claims are distinct: a viable
+post-quantum design (credible candidate - this architecture), a deployed
+verifier with a post-quantum soundness argument (separate evidence), and
+300-bit quantum forgery resistance (separate evidence). Describe KUN
+today as "a transparent proof engine designed for post-quantum
+soundness, with a separate 300-bit interactive research profile." Do
+not relabel I300 as Q300.
+
+### Revised assessments
+
+- KUN equation: defines what is proved, not what makes a false proof
+  hard to forge. A post-quantum protocol can protect the relation
+  without changing the equation.
+- Degree-11 research profile: a uniform challenge in the degree-11
+  KoalaBear extension has about 340.88 bits of support, not 124.
+  Performing section 3 arithmetic in that extension and sampling a
+  verifier challenge uniformly from it are different facts; credit
+  340.88 only to checks that do the latter.
+- Poseidon2 instance: the quartic cubing concern is not a blanket
+  objection. Cubing is bijective on KoalaBear and on its degree-11
+  extension (neither multiplicative group order divisible by three);
+  it is not bijective on the quartic extension. If the hash permutes
+  base-field lanes and absorbs extension elements as coefficient
+  tuples, the quartic objection does not apply. This settles the S-box
+  arithmetic question - not the security of the full instance and mode.
+- The 224-bit figure: a ceiling on the old estimator, not on KUN. The
+  900-bit digest figure was a width screen for a design specifically
+  requiring 300 bits of generic quantum collision resistance - not a
+  universal minimum digest width.
+- Confidential layer: absence of ZK does not prevent post-quantum
+  soundness; it prevents a witness-privacy claim. A proof can resist
+  quantum forgery while revealing its witness. The properties must not
+  be graded together.
+
+**I300 positive result:** <!-- HARMOS-STATUS:i300-headroom --><span style="color:#b77900"><strong>PARTIAL - Per-check headroom identified (d/p^11, d<=2^16 gives about 2^-324.88); end-to-end number open</strong></span><!-- /HARMOS-STATUS:i300-headroom --> A check with proved error bound d/p^11, uniform degree-11 challenge sampling, and d <= 2^16 has error at most about 2^-324.88 - enough headroom for a 300-bit interactive error budget for that term. Not an end-to-end number.
+
+### The decisive check
+
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>OPEN - Does the accepting verifier's FRI proof bind the exact KoalaBear computation it accepts? Untraced</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
+
+### Proposed architecture - statement kernel and profiles
+
+Logical boundaries, not six mandatory proof passes. KUN accepts a proof
+only when it verifies the exact computation, under the exact security
+profile, the caller requested. A stronger hash cannot fix a proof about
+the wrong computation; an experimental-profile proof must not pass as a
+production proof.
+
+<!-- HARMOS-STATUS:statement-kernel --><span style="color:#c53030"><strong>OPEN - Named statement identifiers not implemented; each distinct claim needs its own ID</strong></span><!-- /HARMOS-STATUS:statement-kernel -->
+
+Statements: kun-exact-eigenpair-v1 (bound matrix and a NONZERO vector
+satisfy Mv=lambda v exactly); kun-bounded-residual-v1 (stated residual
+threshold; spec says whether tau bounds the norm or squared norm);
+kun-trajectory-v1 (named operator, specified steps, bound input to
+bound output); kun-convergence-v1 (reserved until an explicit
+real-domain theorem connects the certificate to convergence).
+
+KUN-specific note: for the 2x2 construction v=(b, lambda-a), one
+residual coordinate vanishes by construction and the other is the
+negative characteristic polynomial at lambda. If the spectrum check
+enforces that polynomial, the residual check is not an independent
+approximate-eigenpair test - fine for an EXACT statement provided the
+vector is nonzero; a different product from checking a separately
+supplied approximate vector. Preserve both by naming them honestly.
+
+<!-- HARMOS-STATUS:profile-registry --><span style="color:#c53030"><strong>OPEN - Profile registry and caller-side authorization not implemented; the proof never authorizes its own profile</strong></span><!-- /HARMOS-STATUS:profile-registry -->
+
+Profiles: KUN-REF (reproducible correctness baseline; independent
+verifiers agree on statement and proof bytes incl. rejection cases; no
+numerical claim). KUN-I300-EXP (total false-acceptance <= 2^-300 for
+bounded sizes under the exact oracle protocol). KUN-PQ-v1 (reviewed
+argument for the actual noninteractive verifier against a quantum
+adversary: named assumptions, resource bounds, parameters,
+implementation correspondence; need not claim Q300). KUN-Q300-EXP
+(stated quantum work at stated forgery probability; I300 does not
+auto-pass). KUN-CONF-EXP (masked-profile soundness plus full-view ZK
+argument; ciphertext and key-policy gates if enabled).
+
+API shape: verify(expected_statement_id, expected_public_inputs,
+caller_accepted_profiles, proof_bytes) -> verified_claim or reject.
+The proof may IDENTIFY its profile; it never AUTHORIZES it.
+
+<!-- HARMOS-STATUS:conf-key-custody --><span style="color:#b77900"><strong>PARTIAL - Hiding-commitment prototype landed (bca82c3); two-capability split and key hierarchy open</strong></span><!-- /HARMOS-STATUS:conf-key-custody -->
+
+Two capabilities, not one ambiguous feature: (1) hidden-input proof -
+hiding input commitment plus witness masking under a reviewed ZK
+construction; (2) authenticated-ciphertext proof - authorized tenant
+key opens the registered key commitment, AEAD (start with
+ChaCha20-Poly1305, not an original Poseidon cipher) of the plaintext
+reproduces ciphertext AND tag, and the same plaintext satisfies KUN.
+Key hierarchy: tenant keys -> authenticated tenant key registry ->
+policy-accepted checkpoint. F1 may authorize registry policy or sign
+checkpoints. RULE: do not make the founder-held F1 key the ancestor of
+every tenant decryption key - losing an authorization root and losing
+historical plaintext must be different failure events. Keep masks and
+salts separate from public transcript challenges; masking-induced
+degree or opening changes reopen the affected soundness checks for the
+confidential profile; an unmasked I300 sign-off is not copied into it.
+
+Recursion last on the trust path: the flat verifier remains the
+authority on what one proof means. A recursive node binds the exact
+inner verifier and profile, operator/arithmetic/statement/parameter
+identifiers, start/end state and segment length with boundary
+agreement, and any privacy relation the root claims. Valid children
+composing into the claimed computation, and the recursive verifier
+faithfully checking them, are two separate facts. Compression is a
+performance result, not a security multiplier.
+
+<!-- HARMOS-STATUS:verifier-path-manifest --><span style="color:#c53030"><strong>OPEN - First-commit deliverable: the verifier-path manifest for one real proof. Not started</strong></span><!-- /HARMOS-STATUS:verifier-path-manifest -->
+
+Build order: (1) verifier-path manifest for one real proof - statement
+ID to six-section constraints to polynomial reduction to actual FRI
+field to challenge sampler to verdict; Python and Rust independently
+reproduce the path; the manifest identifies whether the differing FRI
+field is on it; no assumed step. (2) one canonical statement, all six
+sections bound end to end; changing a bound matrix, scalar, threshold,
+or prior-section state invalidates the claim; zero-vector and
+threshold-equality fixtures have explicit verdicts. (3A) executable
+I300 parameter ledger tied to a specific FRI theorem; refuses to emit
+a bit figure while any constant, query count, challenge field, or
+degree bound is unresolved. (3B, simultaneous) masked-oracle prototype,
+public-leakage manifest, tenant-key registration fixture; a privacy
+test catches deliberately reused masks even when honest proofs verify.
+(4) nonrecursive post-quantum candidate with frozen transcript bytes.
+(5) confidential and recursive release candidates, separately
+versioned, each passing its own gates. Strongest recommendation: the
+first commit - one inspectable path from "this is my KUN equation" to
+"this verifier accepts exactly this claim," then attach the
+post-quantum argument to that path.

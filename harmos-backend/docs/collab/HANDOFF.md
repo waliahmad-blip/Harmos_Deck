@@ -6475,7 +6475,41 @@ remain open.
   states no numeric degrees anywhere (0 of 28 sites), so the ledger's "1"
   is uncorroborated by source.
 
+### Session entry - PQ integration verified and A6 audit corrected (2026-12-07)
+
+- PQ reassessment VERIFIED landed in KUN-ADVISOR-REVIEW-3.md: 7 new markers
+  exactly once, 18 distinctive advisor phrases present, 3 corrected markers
+  flagged, HTML comments balanced, 4 section headers present. The earlier
+  '138 markers' figure was open+close comment pairs; unique count 69.
+- docs/ZK.md read (71 lines) - the A6 design doc the code references.
+- Authored docs/DECISIONS/KUN-A6-BLINDING-AUDIT.md with two doc-vs-code
+  divergences: (1) ledger challenge-sequence row says KoalaBear blinding
+  challenges; code uses SHA-512 over 2^251 integers (SHA-512 = third hash
+  instance for the K5 inventory); (2) ZK.md's mod-bound split would be
+  perfect secrecy, but the implemented randint(0,v) split leaks the
+  magnitude bound - the code docstring's perfect-secrecy claim is
+  inaccurate for the implemented variant; distinguisher experiment owed.
+- A6 is integrated (blinded_prover.py, rec-6) and tested (two test files +
+  Rust differential); accepting-path status joins the fri-field-binding
+  queue.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- AUDIT MISREAD CORRECTED: the earlier claim that the ledger's degree-1
+  masking entry lacked in-source corroboration misread the challenge-
+  sequence table's Degree column (challenge polynomial degree, not a
+  masking polynomial degree). Superseded by the A6 audit's Finding 1
+  (challenge-domain mismatch: KoalaBear row vs SHA-512/2^251 code).
+- DOC-VS-CODE DIVERGENCE (A6 secrecy): docs/ZK.md documents a mod-bound
+  split with information-theoretic perfect secrecy; the implemented
+  randint(0,v) split leaks the magnitude bound (v >= s1). The code
+  docstring claims perfect secrecy inaccurately. Distinguisher
+  experiment required; soundness tests cannot catch this class.
+- HASH INVENTORY GAP: SHA-512 (A6 Fiat-Shamir) is a third hash instance
+  beyond BLAKE3 and Poseidon2 and was absent from every prior inventory
+  discussion.
 
 ### Failure register addition — 2026-12-07
 
