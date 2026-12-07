@@ -7250,6 +7250,15 @@ WINNER=F1_sum_ONE_c
   string verification must use `grep -a` (binary-safe).
 - PROBE TYPE BUG (fixed): r1cs_power_sums_check returns a JSON
   string, not a dict; probes must json.loads before .get().
+### Session entry - advisor markers synced to completed state (2026-12-07)
+
+- k5-binding caption now records PIN 1 CLOSED in both implementations
+  (Python 1c6e40f, Rust 7338aa5, differentials green).
+- i300-profile caption records the D100 amendments (lambda/tau
+  separation + Term 9 founder-intended).
+- Full marker census re-run with a tolerant matcher (the earlier
+  census crashed on a marker line lacking a recognized emoji).
+
 ## KUN failure register and final remediation gate
 
 ### Gate-red halt (dependents, detached run) - 2026-12-07
