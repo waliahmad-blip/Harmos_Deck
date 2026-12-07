@@ -35,6 +35,83 @@ LEAKAGE_MANIFEST = {
         "evidence": "distinguisher Monte Carlo 2026-12-07; regression test enforces chance",
         "status": "perfect-secrecy split; opt-in via split_mode",
     },
+    "zk_blinding.Share": {
+        "primitive": "Share (share container)",
+        "reveals": [
+            "whatever value the producing split placed in it — leakage inherits "
+            "from the split mode that created it (a6: magnitude band; modbound: none beyond bound)",
+        ],
+        "adversary_position": "any holder of the share object",
+        "evidence": "structural: container adds no independent disclosure",
+        "status": "container; leakage inherited from producing primitive",
+    },
+    "zk_blinding.reconstruct": {
+        "primitive": "reconstruct (share combination)",
+        "reveals": [
+            "the reconstructed secret — BY DESIGN, to the party holding the shares",
+        ],
+        "adversary_position": "share-holders (intended recipients)",
+        "evidence": "structural: reconstruction is the intended disclosure path",
+        "status": "by-design disclosure to legitimate share-holders",
+    },
+    "zk_blinding.split_vector": {
+        "primitive": "split_vector (componentwise split)",
+        "reveals": [
+            "per-component leakage identical to the underlying split mode; "
+            "vector-level correlations UNMEASURED — componentwise independence assumed, not proven",
+        ],
+        "adversary_position": "share-0 recipient",
+        "evidence": "pending: vector-correlation distinguisher experiment not yet run",
+        "status": "unmeasured — evidence pending (vector correlation)",
+    },
+    "zk_blinding.reconstruct_vector": {
+        "primitive": "reconstruct_vector",
+        "reveals": [
+            "the reconstructed vector — BY DESIGN, to share-holders",
+        ],
+        "adversary_position": "share-holders (intended recipients)",
+        "evidence": "structural: reconstruction is the intended disclosure path",
+        "status": "by-design disclosure to legitimate share-holders",
+    },
+    "zk_blinding.derive_challenge": {
+        "primitive": "derive_challenge (deterministic derivation)",
+        "reveals": [
+            "nothing about the secret IF all inputs are public — dependency on "
+            "input publicity UNVERIFIED in code",
+        ],
+        "adversary_position": "any observer of the derivation",
+        "evidence": "pending: input-publicity audit not yet performed",
+        "status": "unmeasured — evidence pending (input publicity)",
+    },
+    "zk_blinding.derive_challenge_stream": {
+        "primitive": "derive_challenge_stream",
+        "reveals": [
+            "streamed variant of derive_challenge; same publicity dependency",
+        ],
+        "adversary_position": "any observer of the derivation",
+        "evidence": "pending: input-publicity audit not yet performed",
+        "status": "unmeasured — evidence pending (input publicity)",
+    },
+    "zk_blinding.blind_open_gate": {
+        "primitive": "blind_open_gate",
+        "reveals": [
+            "UNKNOWN — no leakage experiment exists for this primitive",
+        ],
+        "adversary_position": "unspecified pending experiment",
+        "evidence": "pending: no distinguisher or analysis run yet",
+        "status": "unmeasured — evidence pending (priority: gating logic unaudited)",
+    },
+    "zk_blinding.commitment_digest": {
+        "primitive": "commitment_digest",
+        "reveals": [
+            "hiding property depends on the underlying commitment construction — "
+            "A6 audit finding on record: design doc claims perfect secrecy while "
+            "implemented split leaked magnitude; digest hiding UNVERIFIED",
+        ],
+        "adversary_position": "commitment observer",
+        "evidence": "pending: hiding-property experiment for the digest not yet run",
+        "status": "unmeasured — evidence pending (ties to A6 audit finding)",
+    },
 }
 
 
@@ -46,3 +123,27 @@ def validate_coverage(public_api_names):
     """Every public name in the confidential surface must appear in the manifest."""
     missing = [n for n in public_api_names if n not in LEAKAGE_MANIFEST]
     return missing
+
+def enforce_coverage():
+    """Validate manifest coverage against the live zk_blinding public API.
+    Considers only names DEFINED in zk_blinding (its own __module__), so
+    imported helpers (dataclass, Sequence) never false-positive. Returns the
+    list of uncovered public names; empty list = full coverage. Wired into
+    tests so manifest drift fails the gate."""
+    import importlib
+    Z = importlib.import_module("harmos.lib.kun.zk_blinding")
+    public = []
+    for nm, obj in vars(Z).items():
+        if nm.startswith("_"):
+            continue
+        if getattr(obj, "__module__", None) != Z.__name__:
+            continue
+        if not (callable(obj) or isinstance(obj, type)):
+            continue
+        if any(k == f"zk_blinding.{nm}" or k.startswith(f"zk_blinding.{nm}[")
+               for k in LEAKAGE_MANIFEST):
+            continue
+        public.append(nm)
+    return public
+
+

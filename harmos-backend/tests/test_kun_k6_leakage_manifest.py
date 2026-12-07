@@ -58,3 +58,40 @@ def test_registry_revocation_monotonic():
     except KR.KeyRegistrationError:
         allowed = False
     assert allowed
+
+def test_manifest_enforce_coverage_reports_uncovered():
+    uncovered = LM.enforce_coverage()
+    # The manifest currently covers split only; Share and any other public
+    # callables are EXPECTED to be reported. The contract under test is that
+    # the validator runs and reports precisely, not that coverage is complete.
+    assert isinstance(uncovered, list)
+    assert "split" not in uncovered, "split is manifested and must not be reported"
+    print("uncovered public callables:", uncovered)
+
+
+def test_manifest_detects_new_uncovered_primitive():
+    # simulate drift: temporarily hide the modbound entry
+    saved = dict(LM.LEAKAGE_MANIFEST)
+    try:
+        for _k in [k for k in LM.LEAKAGE_MANIFEST
+                     if k.startswith("zk_blinding.split")]:
+            LM.LEAKAGE_MANIFEST.pop(_k)
+        uncovered = LM.enforce_coverage()
+        assert "split" in uncovered, "removing coverage must surface the primitive"
+    finally:
+        LM.LEAKAGE_MANIFEST.clear()
+        LM.LEAKAGE_MANIFEST.update(saved)
+
+def test_manifest_covers_full_public_surface():
+    uncovered = LM.enforce_coverage()
+    assert uncovered == [], f"manifest drift: uncovered primitives {uncovered}"
+
+
+def test_manifest_pending_entries_carry_status_and_evidence():
+    e = LM.entries()
+    for name, rec in e.items():
+        assert rec["status"], f"{name} lacks status"
+        assert rec["evidence"], f"{name} lacks evidence"
+    pend = [n for n, r in e.items() if "unmeasured" in r["status"]]
+    assert pend, "expected some honestly-pending entries to exist"
+    print("pending entries:", pend)
