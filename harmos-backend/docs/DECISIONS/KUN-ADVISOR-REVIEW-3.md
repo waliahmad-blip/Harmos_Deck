@@ -85,7 +85,7 @@ Use **KUN-I300** for the research goal “interactive false acceptance at most $
 <!-- HARMOS-STATUS:i300-first --><span style="color:#b77900"><strong>🟡 PARTIAL — I300 prototypes built; complete verifier and argument open</strong></span><!-- /HARMOS-STATUS:i300-first --> Build **I300 first**. It isolates the algebraic and FRI questions without pretending the hash and Fiat–Shamir questions are solved. Passing I300 is a milestone toward Q300, not a certificate for it.
 
 ### Step B — Size algebraic challenges from the actual degree
-<!-- HARMOS-STATUS:degree-sizing --><span style="color:#b77900"><strong>🟡 PARTIAL — Illustrative degree-11 checks exist; actual degrees and ledger open</strong></span><!-- /HARMOS-STATUS:degree-sizing -->
+<!-- HARMOS-STATUS:degree-sizing --><span style="color:#b77900"><strong>🟡 PARTIAL — Illustrative degree-11 checks exist; provenance-preserving parameter extractor authored; actual degrees still open</strong></span><!-- /HARMOS-STATUS:degree-sizing -->
 
 For a test whose proved error is $$d/p^k$$, an allocation of $$2^{-s}$$ requires
 $$

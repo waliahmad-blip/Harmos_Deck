@@ -6301,7 +6301,33 @@ remain open.
 - Theorem constants remain UNSOURCED by design: Ben-Sasson et al., ICALP 2018,
   Theorem 1.2 is a lead only; sourcing its exact statement is a named obligation.
 
+### Session entry — protocol parameter extraction (2026-12-07)
+
+- Prior milestone confirmed: FRI theorem hypothesis ledger authored and published
+  at 75b9542 (celebrated; fri-theorem advisor marker advanced to PARTIAL).
+- Authored `dev/kun/k6_i300_extract_parameters.py`: provenance-preserving
+  scanner over the KUN source (confident named-identifier patterns vs
+  candidate literals), emitting `dev/kun/k6_i300_parameters.json`.
+- Authored `dev/kun/k6_i300_parameters.py`: the registry loading the JSON,
+  mapping extractor keys onto the FRI ledger's parameter names, enforcing
+  that EXTRACTED implies file:line provenance, and keeping CONTESTED and
+  OPEN parameters honest.
+- Authored `tests/test_kun_k6_i300_parameters.py`: contract tests pinning
+  provenance discipline, the extracted/contested/open distinction, and
+  that a rate value is never presented as a soundness ratio.
+- Overlaps K5 item 6 (degree and statement binding): whatever the extractor
+  confidently fixes feeds both the FRI ledger and that audit item.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- PROCESS GAP (closed): the 75b9542 session's Phase 5 pytest verdict was again
+  outside the pasted window (paste began at Phase 10). Recovered from the
+  retained log /tmp/harmos_fri_run.log in the following session's Phase 0.
+  Mitigation deployed: every subsequent block prints a GATE VERDICT RECAP
+  (grepped from the tee'd log) immediately before the commit phase, so the
+  verdict is always inside a tail paste.
 
 ### Failure register addition — 2026-12-07
 
