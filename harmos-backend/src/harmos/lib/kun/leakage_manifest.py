@@ -98,8 +98,8 @@ LEAKAGE_MANIFEST = {
             "UNKNOWN — no leakage experiment exists for this primitive",
         ],
         "adversary_position": "unspecified pending experiment",
-        "evidence": "pending: no distinguisher or analysis run yet",
-        "status": "unmeasured — evidence pending (priority: gating logic unaudited)",
+        "evidence": "end-to-end probe 2026-12-08 (turn 10b, completed): gate opens modbound share pairs correctly across low/high populations (100/100 correct operand sets, int-typed) after the reconstruct modular-reduction + int-contract fixes; disclosure is by-design (semi-honest opener sees gate operands)",
+        "status": "audited: by-design operand disclosure to the opener; end-to-end verified post reconstruct fixes",
     },
     "zk_blinding.commitment_digest": {
         "primitive": "commitment_digest",

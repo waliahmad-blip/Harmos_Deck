@@ -297,7 +297,7 @@ not relabel I300 as Q300.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 MISMATCH confirmed (fri.FP=3221225473 != integration.P=2130706433, distinct primes); field_bridge.py landed — lift/reduce/CRT-gap-audit shim with 7 tests; every P-FP crossing must route through it; margin recomputation under the CRT gap is the remaining item 
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 MISMATCH confirmed; field_bridge.py landed (7 tests); CRT margin under union-bound accounting (proximity 132 + FS 132 = 264, deduction ~19.7) leaves ~244 ≥ 124 floor — bridge sound at CURRENT config; the narrower FS-only reading dips below floor and is flagged OPEN for advisor interpretation (remediation if adopted: grinding 24→37); external/I300 field question still gated on paper text 
 
 ### Proposed architecture - statement kernel and profiles
 
