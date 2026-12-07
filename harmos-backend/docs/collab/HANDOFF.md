@@ -6420,6 +6420,26 @@ remain open.
   composed-path provenance. Remaining open: projection justification, K
   adequacy vs the real fixed-point range, tau/M provenance bindings.
 
+### Session entry — Theorem 1.2 sourcing scaffold authored (2026-12-07)
+
+- Prior milestone confirmed: Section 4 acceptance path composed end to end at
+  af4c629 (433 passed, 6 xfailed); zero-target executable.
+- Citation divergence diff run: the repo's two paraphrases (KUN-SOUNDNESS.md
+  and KUN-SOUNDNESS-LEDGER.md) were compared on table rows, ICALP/Theorem
+  mentions, rate, and convention — result recorded in the run log.
+- Authored `dev/kun/k6_i300_theorem12.py`: the transcription scaffold where
+  every theorem constant is structurally REQUIRED to carry locator provenance
+  (set_constant enforces it), the blank state is fully unsourced, the
+  sourcing checklist enumerates the exact pass (authors, verbatim text,
+  every constant, hypotheses, instantiation separation, query-count
+  reconciliation), and gate_can_close() is False until complete.
+- Authored `tests/test_kun_k6_i300_theorem12.py`: fabrication-impossibility
+  pins, immutability, partial-fill gate behaviour, and a cross-check that
+  the FRI ledger's per_query_ratio_a is still honestly unfixed.
+- FOUNDER ACTION ITEM: obtaining the paper text (open-access or library) is
+  the one step this scaffold cannot automate; filling it afterwards is
+  mechanical and gate-verified.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition — 2026-12-07
