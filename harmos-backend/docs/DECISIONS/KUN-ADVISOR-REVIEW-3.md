@@ -43,7 +43,7 @@ There is a real performance reason to consider Poseidon2: a published comparison
 
 ## 2. What was actually impossible about 300 bits?
 
-<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟡 PARTIAL - Arithmetic independently checked; 224 clarified as the OLD ESTIMATOR's ceiling, not a KUN ceiling; 900-bit is a Q300-design width screen, not universal</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
+<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟡 PARTIAL - CORRECTED: arithmetic independently checked; 224 clarified as the OLD ESTIMATOR's ceiling, not a KUN ceiling; 900-bit is a Q300-design width screen, not universal</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
 
 The estimator assigns a fixed error term of $$2^{-224}$$. Therefore its composite is strictly below 224 bits for every finite choice of queries and grinding. At the reported settings its arithmetic gives
 $$

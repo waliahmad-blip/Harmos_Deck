@@ -6493,7 +6493,20 @@ remain open.
   Rust differential); accepting-path status joins the fri-field-binding
   queue.
 
+### Session entry - 4f317f0 remediation completed (2026-12-07)
+
+- PQ integration VERIFIED end to end: 69 unique markers, every opening comment exactly once, open/close paired 1:1, 18 advisor phrases present, all 3 corrected markers flagged, comments balanced. Final verdict line in the run log.
+- Ratchet debt on 4f317f0 CLEARED: env-sourced rerun passed (8 passed).
+- Estimator caption aligned to carry the CORRECTED flag (the earlier verifier failure was a caption/check inconsistency, not a doc defect).
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- PROCESS VIOLATION (4f317f0, remediated): the commit landed before a passing ratchet - the docs-only block never sourced the env and the halt was not armed. Debt cleared by env-sourced rerun (8 passed); halt-arming now required in EVERY committing block.
+- VERIFIER BUG: raw marker regex counts include closing comments, so well-formed markers count twice; opening-comment counting is the correct invariant.
+- SELF-INCONSISTENT CHECK: the verifier demanded a literal CORRECTED flag the estimator caption never carried; caption aligned rather than check relaxed, keeping the flag meaningful.
+- TEMPLATE BUG: a literal brace-n variable inside a .format template raised KeyError and silently skipped the handoff write in the prior block; brace-safe concatenation used thereafter.
 
 ### Failure register addition - 2026-12-07
 
