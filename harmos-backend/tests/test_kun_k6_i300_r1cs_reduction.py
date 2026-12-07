@@ -245,3 +245,207 @@ def test_partial_ledger_cannot_claim_complete_soundness():
     assert not result["coverage_reference_supplied"]
     assert not result["metadata_ready_for_review"]
     assert not result["cryptographic_proof_established"]
+
+
+@pytest.mark.parametrize("log_size", [0, 1, 2, 8, 24])
+def test_isolated_roots_have_exact_requested_order(log_size):
+    root = M["koalabear_subgroup_root"](log_size)
+    order = 1 << log_size
+    assert pow(root, order, P) == 1
+    if log_size:
+        assert pow(root, order // 2, P) != 1
+    else:
+        assert root == 1
+
+
+def test_isolated_roots_are_nested_by_squaring():
+    for log_size in range(24):
+        larger = M["koalabear_subgroup_root"](log_size + 1)
+        smaller = M["koalabear_subgroup_root"](log_size)
+        assert larger * larger % P == smaller
+
+
+def test_isolated_coset_squares_to_the_next_nested_coset():
+    points = M["koalabear_coset_points"](4, 5)
+    squared = {point * point % P for point in points}
+    expected = set(M["koalabear_coset_points"](3, 25))
+    assert squared == expected
+
+
+def test_isolated_domain_is_bounded_distinct_and_disjoint_from_rows():
+    statement = example()
+    domain = M["candidate_evaluation_domain"](statement)
+    points = domain["points"]
+    size = 1 << domain["log_size"]
+    inverse_offset = pow(domain["offset"], -1, P)
+
+    assert len(points) == size
+    assert len(set(points)) == size
+    assert size > domain["identity_degree_bound"]
+    assert set(points).isdisjoint(range(domain["row_count"]))
+    assert all(0 < point < P for point in points)
+    assert all(pow(point * inverse_offset % P, size, P) == 1 for point in points)
+    assert domain == M["candidate_evaluation_domain"](statement)
+
+
+def test_isolated_honest_identity_on_candidate_coset():
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+    domain = M["candidate_evaluation_domain"](statement)
+    values = M["evaluate_identity_on_points"](
+        statement, witness, quotient, domain["points"]
+    )
+    assert len(values) == len(domain["points"])
+    assert all(value == 0 for value in values)
+
+
+def test_isolated_violated_row_is_detectable_on_candidate_coset():
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    _, _, indices, _ = M["_POWER"]["_compile"](statement, 2)
+    changed = list(witness)
+    changed[indices[0]] = (changed[indices[0]] + 1) % P
+    changed = tuple(changed)
+    false_claim = replace(
+        statement,
+        power_sums=((statement.power_sums[0] + 1) % P, statement.power_sums[1]),
+    )
+    residuals = M["_POWER"]["_residuals"](false_claim, changed)
+    assert residuals is not None and any(residuals)
+
+    domain = M["candidate_evaluation_domain"](false_claim)
+    values = M["evaluate_identity_on_points"](
+        false_claim, changed, (0,), domain["points"]
+    )
+    assert any(values)
+
+
+@pytest.mark.parametrize("value", [-1, 25, True, 1.0])
+def test_isolated_root_rejects_invalid_logarithms(value):
+    with pytest.raises(ValueError, match="subgroup logarithm"):
+        M["koalabear_subgroup_root"](value)
+
+
+def test_isolated_domain_rejects_invalid_sizes_offsets_and_points():
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+
+    for log_size, offset in ((0, 1), (13, 1), (1, 0), (1, P), (True, 1)):
+        with pytest.raises(ValueError):
+            M["koalabear_coset_points"](log_size, offset)
+    for points in ((), (1, 1), (P,), (True,)):
+        with pytest.raises(ValueError, match="points"):
+            M["evaluate_identity_on_points"](statement, witness, quotient, points)
+    for attempts in (0, 4097, True):
+        with pytest.raises(ValueError, match="search limit"):
+            M["candidate_evaluation_domain"](statement, attempts)
+
+
+def _fold_test_embed(value):
+    return (value % P,) + (0,) * (N - 1)
+
+
+def _fold_test_base_evaluate(coefficients, point):
+    value = 0
+    for coefficient in reversed(coefficients):
+        value = (value * point + coefficient) % P
+    return value
+
+
+@pytest.mark.parametrize("coefficient_index", range(N))
+def test_scratch_fold_consumes_every_challenge_coefficient(coefficient_index):
+    coefficients = (3, 2, 1, 4)
+    points = M["koalabear_coset_points"](3, 5)
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(coefficients, point))
+        for point in points
+    )
+    alpha = tuple(int(index == coefficient_index) for index in range(N))
+    next_points, next_values = M["fold_coset_layer"](points, values, alpha)
+
+    for point, value in zip(next_points, next_values):
+        even = (3 + point) % P
+        odd = (2 + 4 * point) % P
+        expected = tuple(
+            ((even if index == 0 else 0) + (odd if index == coefficient_index else 0)) % P
+            for index in range(N)
+        )
+        assert value == expected
+
+
+def test_scratch_fold_matches_actual_section2_quotient_even_odd_split():
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+    domain = M["candidate_evaluation_domain"](statement)
+    points = domain["points"]
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(quotient, point))
+        for point in points
+    )
+    alpha = tuple(range(N))
+    next_points, next_values = M["fold_coset_layer"](points, values, alpha)
+
+    for point, value in zip(next_points, next_values):
+        even = _fold_test_base_evaluate(quotient[::2], point)
+        odd = _fold_test_base_evaluate(quotient[1::2], point)
+        expected = tuple(
+            ((even if index == 0 else 0) + alpha[index] * odd) % P
+            for index in range(N)
+        )
+        assert value == expected
+
+
+def test_scratch_two_rounds_preserve_extension_valued_inputs():
+    coefficients = (3, 2, 1, 4)
+    points = M["koalabear_coset_points"](3, 5)
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(coefficients, point))
+        for point in points
+    )
+    alpha_one = (0, 1) + (0,) * (N - 2)
+    alpha_two = (0, 0, 1) + (0,) * (N - 3)
+    points_one, values_one = M["fold_coset_layer"](points, values, alpha_one)
+    points_two, values_two = M["fold_coset_layer"](points_one, values_one, alpha_two)
+
+    expected = (3, 2, 1, 4) + (0,) * (N - 4)
+    assert len(points_two) == 2
+    assert all(value == expected for value in values_two)
+
+
+def test_scratch_fold_rejects_malformed_inputs():
+    points = M["koalabear_coset_points"](3, 5)
+    values = tuple(_fold_test_embed(index) for index in range(len(points)))
+    alpha = (1,) + (0,) * (N - 1)
+
+    bad_points = (
+        (),
+        points[:3],
+        (0,) + points[1:],
+        (points[1], points[0]) + points[2:],
+    )
+    for candidate in bad_points:
+        with pytest.raises(ValueError):
+            M["fold_coset_layer"](candidate, values, alpha)
+
+    bad_values = (
+        (),
+        values[:-1],
+        list(values),
+        ((P,) + (0,) * (N - 1),) + values[1:],
+    )
+    for candidate in bad_values:
+        with pytest.raises(ValueError):
+            M["fold_coset_layer"](points, candidate, alpha)
+
+    bad_challenges = (
+        (),
+        (0,) * (N - 1),
+        (P,) + (0,) * (N - 1),
+        (True,) + (0,) * (N - 1),
+    )
+    for candidate in bad_challenges:
+        with pytest.raises(ValueError):
+            M["fold_coset_layer"](points, values, candidate)

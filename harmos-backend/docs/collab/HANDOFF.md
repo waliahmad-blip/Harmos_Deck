@@ -6398,3 +6398,29 @@ example does not by itself rule out a reduction. The applicable domain
 construction, degree and rate accounting, field bridge or matching FRI,
 and theorem remain open. Existing strict expected-failure pins remain
 unchanged.
+
+### K6 I300: bounded domain and extension-valued folding
+
+The bounded Section 2 research reduction now includes nested power-of-two
+KoalaBear roots, a disjoint multiplicative-coset search, and an
+extension-valued algebraic folding round. Tests cover root order, nested
+squaring, domain distinctness, honest and violated quotient identities,
+all challenge coefficients, the actual Section 2 quotient, two folding
+rounds, and malformed inputs.
+
+The isolated scratch workspace reported 40 passing tests before promotion.
+The normal project Python, Rust, and documentation gates are required for
+this commit. This is not a commitment scheme, FRI query protocol,
+proximity theorem, or end-to-end I300 soundness claim.
+
+The normal domain milestone previously stopped because the temporary CI
+environment file was missing. An isolated scratch import check then
+incorrectly rejected a valid named import; that checker was corrected.
+The first reconstructed test environment omitted four required verification
+resource settings, causing documentation-ratchet setup errors. The local
+environment correction uses explicitly discovered test or CI values and
+must pass the actual ratchet before this commit.
+
+The standalone FRI field bridge, FRI theorem and query count, complete
+KUN statement, folded binding, transcript mode review, and recorded K5
+pins remain open.

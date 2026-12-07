@@ -203,3 +203,182 @@ def conditional_row_error_bound(statement):
     if count < 1 or count >= P:
         raise RuntimeError("unexpected Section 2 constraint count")
     return Fraction(2 * count - 2, P**DEGREE)
+
+
+# Scratch research limits, not selected FRI parameters.
+KOALABEAR_TWO_ADICITY = 24
+MAX_EVALUATION_LOG_SIZE = 12
+MAX_COSET_SHIFT_ATTEMPTS = 4096
+
+
+def _maximum_two_adic_root():
+    """Find an element of exact order 2**24 using a bounded search."""
+    order = 1 << KOALABEAR_TWO_ADICITY
+    if (P - 1) % order or (P - 1) % (order << 1) == 0:
+        raise RuntimeError("unexpected KoalaBear two-adicity")
+    exponent = (P - 1) // order
+    for candidate in range(2, 257):
+        root = pow(candidate, exponent, P)
+        if pow(root, order, P) == 1 and pow(root, order // 2, P) != 1:
+            return root
+    raise RuntimeError("no maximum-order root found in the bounded search")
+
+
+def koalabear_subgroup_root(log_size):
+    """Return nested power-of-two roots derived from one maximum-order root."""
+    if type(log_size) is not int or not 0 <= log_size <= KOALABEAR_TWO_ADICITY:
+        raise ValueError("unsupported subgroup logarithm")
+    if log_size == 0:
+        return 1
+    root = _maximum_two_adic_root()
+    result = pow(root, 1 << (KOALABEAR_TWO_ADICITY - log_size), P)
+    order = 1 << log_size
+    if pow(result, order, P) != 1 or pow(result, order // 2, P) == 1:
+        raise RuntimeError("derived root does not have the requested order")
+    return result
+
+
+def koalabear_coset_points(log_size, offset):
+    """Return a bounded nonzero multiplicative coset."""
+    if type(log_size) is not int or not 1 <= log_size <= MAX_EVALUATION_LOG_SIZE:
+        raise ValueError("unsupported evaluation-domain logarithm")
+    if type(offset) is not int or not 1 <= offset < P:
+        raise ValueError("coset offset must be a canonical nonzero field element")
+
+    size = 1 << log_size
+    root = koalabear_subgroup_root(log_size)
+    points = []
+    value = offset
+    for _ in range(size):
+        points.append(value)
+        value = value * root % P
+    if value != offset or len(set(points)) != size:
+        raise RuntimeError("candidate coset did not have the requested order")
+    return tuple(points)
+
+
+def candidate_evaluation_domain(statement, max_shift_attempts=256):
+    """Choose a bounded coset disjoint from the current row domain.
+
+    The size exceeds the quotient-identity degree bound. This is not a
+    selected FRI rate, a proximity theorem, or a query-count derivation.
+    """
+    dimension = _POWER["_dimension"](statement)
+    if dimension is None or not 1 <= dimension <= MAX_DIMENSION:
+        raise ValueError("invalid or unsupported Section 2 statement")
+    if (
+        type(max_shift_attempts) is not int
+        or not 1 <= max_shift_attempts <= MAX_COSET_SHIFT_ATTEMPTS
+    ):
+        raise ValueError("invalid coset-shift search limit")
+
+    system, _, _, _ = _POWER["_compile"](statement, dimension)
+    row_count = system.num_constraints()
+    if row_count < 1 or row_count >= P:
+        raise RuntimeError("unexpected Section 2 constraint count")
+
+    degree_bound = 2 * row_count - 2
+    required_size = max(2, degree_bound + 1)
+    log_size = (required_size - 1).bit_length()
+    if log_size > MAX_EVALUATION_LOG_SIZE:
+        raise ValueError("required domain exceeds the research size limit")
+
+    row_domain = set(range(row_count))
+    stop = min(P, row_count + max_shift_attempts)
+    for offset in range(row_count, stop):
+        points = koalabear_coset_points(log_size, offset)
+        if row_domain.isdisjoint(points):
+            return {
+                "row_count": row_count,
+                "identity_degree_bound": degree_bound,
+                "log_size": log_size,
+                "offset": offset,
+                "points": points,
+            }
+    raise ValueError("no disjoint coset found within the search limit")
+
+
+def evaluate_identity_on_points(statement, witness, quotient, points):
+    """Evaluate the bounded quotient identity on supplied base-field points."""
+    prepared = _prepare(statement, witness)
+    if prepared is None:
+        raise ValueError("invalid or unsupported Section 2 statement or witness")
+    a, b, c, vanishing, _, count = prepared
+    if not _valid_quotient(quotient, count):
+        raise ValueError("invalid quotient")
+    if (
+        type(points) is not tuple
+        or not 1 <= len(points) <= (1 << MAX_EVALUATION_LOG_SIZE)
+        or any(type(point) is not int or not 0 <= point < P for point in points)
+        or len(set(points)) != len(points)
+    ):
+        raise ValueError("points must be distinct canonical base-field elements")
+
+    return tuple(
+        (
+            _evaluate(a, point) * _evaluate(b, point)
+            - _evaluate(c, point)
+            - _evaluate(vanishing, point) * _evaluate(quotient, point)
+        ) % P
+        for point in points
+    )
+
+
+def _canonical_extension_element(value):
+    return (
+        type(value) is tuple
+        and len(value) == DEGREE
+        and all(type(coefficient) is int and 0 <= coefficient < P for coefficient in value)
+    )
+
+
+def _scale_extension(value, scalar):
+    return tuple(coefficient * scalar % P for coefficient in value)
+
+
+def fold_coset_layer(points, values, alpha):
+    """Fold one canonical coset layer using a degree-11 field challenge.
+
+    This is an algebra experiment. It has no commitment, query protocol,
+    Fiat-Shamir transcript, FRI theorem, or end-to-end security claim.
+    """
+    if (
+        type(points) is not tuple
+        or len(points) < 2
+        or len(points) > (1 << MAX_EVALUATION_LOG_SIZE)
+        or len(points) & (len(points) - 1)
+        or any(type(point) is not int or not 0 < point < P for point in points)
+        or len(set(points)) != len(points)
+    ):
+        raise ValueError("invalid coset points")
+    if type(values) is not tuple or len(values) != len(points):
+        raise ValueError("invalid coset values")
+    if not all(_canonical_extension_element(value) for value in values):
+        raise ValueError("coset values must be canonical extension elements")
+    if not _canonical_extension_element(alpha):
+        raise ValueError("challenge must be a canonical extension element")
+
+    log_size = len(points).bit_length() - 1
+    if points != koalabear_coset_points(log_size, points[0]):
+        raise ValueError("coset points are not in the canonical research order")
+
+    half = len(points) // 2
+    inverse_two = pow(2, -1, P)
+    next_points = []
+    next_values = []
+    for index in range(half):
+        x = points[index]
+        if points[index + half] != (-x) % P:
+            raise RuntimeError("coset pair is not x and minus x")
+        left = values[index]
+        right = values[index + half]
+        negative_right = tuple((-coefficient) % P for coefficient in right)
+        even = _scale_extension(_FIELD["add"](left, right), inverse_two)
+        odd_scale = inverse_two * pow(x, -1, P) % P
+        odd = _scale_extension(_FIELD["add"](left, negative_right), odd_scale)
+        next_points.append(x * x % P)
+        next_values.append(_FIELD["add"](even, _FIELD["multiply"](alpha, odd)))
+
+    if len(set(next_points)) != half:
+        raise RuntimeError("squared coset points are not distinct")
+    return tuple(next_points), tuple(next_values)
