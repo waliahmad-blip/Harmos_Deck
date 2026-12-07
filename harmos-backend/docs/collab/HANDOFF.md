@@ -7277,6 +7277,10 @@ WINNER=F1_sum_ONE_c
 - 2026-12-07 — Turn-2 probe correction on record: the recursive-path probe (turn 2) built BOTH fixtures from identical deterministic parameters, so 'cross-verification rejected: False' reflected equal inputs, not a verifier hole. Corrected probe (distinct salts) this turn yields the authoritative verdict (see RECURSIVE_PATH_VERDICT in ~/dual_lane_turn3.log). Lesson: probe fixtures must assert their own distinctness before conclusions are drawn.
 - 2026-12-07 — FRI field-binding determination evidence rendered this turn (fri_config dump + field-usage scan + live arithmetic probe); verdict feeds the fri-field-binding caption in the same commit.
 - 2026-12-07 — Lane A masking-degree accounting groundwork: SPLIT_BOUND bit-length recorded (in-circuit promotion cost driver); masking surface mapped for the ZK-promotion decision pending Review-4 Q3.
+
+- 2026-12-07 — Turn-2 probe correction on record: the recursive-path probe (turn 2) built BOTH fixtures from identical deterministic parameters, so 'cross-verification rejected: False' reflected equal inputs, not a verifier hole. Corrected probe (distinct salts) this turn yields the authoritative verdict (see RECURSIVE_PATH_VERDICT in ~/dual_lane_turn3.log). Lesson: probe fixtures must assert their own distinctness before conclusions are drawn.
+- 2026-12-07 — FRI field-binding determination evidence rendered this turn (fri_config dump + field-usage scan + live arithmetic probe); verdict feeds the fri-field-binding caption in the same commit.
+- 2026-12-07 — Lane A masking-degree accounting groundwork: SPLIT_BOUND bit-length recorded (in-circuit promotion cost driver); masking surface mapped for the ZK-promotion decision pending Review-4 Q3.
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
