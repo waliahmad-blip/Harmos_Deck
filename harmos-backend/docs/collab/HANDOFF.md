@@ -6777,7 +6777,191 @@ AssertionError: diagonal sum mismatch: [1, 3] vs w[9]=5
 
 - LOCAL-COMMIT MODE honored: local commit + verified bundle, no push.
 
+### Session entry - pins v10: rr_l insight, baseline doctrine (2026-12-07)
+
+- V9 DIAGNOSIS OWNED: the label-derived diagonal filter hardcoded   rr_0, harvesting re_vars[i][0] instead of re_vars[i][i]. The   measured mul-cell labels are pow_2_{i}_{j}_rr_{l} with a-side =   re_vars[i][l], so the diagonal lives where l == i == j:   pow_2_0_0_rr_0 (w[1]=1) and pow_2_1_1_rr_1 (w[4]=4), summing to   5 = w[indices[0]]. Triple-equal matching is the permanent method.
+- V8 MYSTERY CONTEXT: the v8 engine DID patch and DID run env-merged,   but the pin run ended '1 error' with only warnings in the captured   tail - the error text was never seen. v10 adds a BASELINE pin run   (unpatched, env-merged) before any edit and FULL output capture on   every non-green verdict, so no evidence is ever tail-truncated away   again.
+- Validation v5 (verbatim):
+
+```
+== triple-equal diagonal indices: [1, 4] values [1, 4]
+== diagonal sum 5 == first power-sum wire 5: CORRECT (the v9 [1,3] bug is dead)
+== F1_sum_ONE_c (a=sum,b=ONE,c=target): honest_satisfies=True perturbed_rejected=True (via add_constraint, 42 constraints)
+   VALIDATED — winner
+WINNER=F1_sum_ONE_c
+
+```
+
+- Application engine (verbatim):
+
+```
+   subprocess env: SECRET_KEY=set, HARMOS_*=23
+== PIN 1 v10 engine ==
+   STEP 1 — BASELINE: the pin UNPATCHED, env-merged.
+   baseline verdict: ERROR
+   !! baseline is not XFAIL/FAIL — the pin does not behave as
+   !! documented even before any patch. FULL baseline output:
+   ---- FULL baseline output ----
+     | E                                                                        [100%]
+     | ==================================== ERRORS ====================================
+     | _ ERROR at setup of test_section2_first_power_sum_must_be_bound_to_input_trace _
+     | 
+     |     @pytest.fixture(autouse=True)
+     |     def _clear_dependency_overrides():
+     |         """Clear app.dependency_overrides before every test.
+     |     
+     |         `app` is a module-level singleton and dependency_overrides is
+     |         process-wide state. test_conclave_live installs a mock get_db in
+     |         setUpClass; even with tearDownClass, a second installer or an early
+     |         abort can leave it in place, and every later test then receives a mock
+     |         session — db.add() hits a coroutine and raises
+     |         AttributeError: 'coroutine' object has no attribute 'add'.
+     |     
+     |         Clearing before each test is the invariant: no test inherits another
+     |         test's overrides.
+     |         """
+     | >       from harmos.main import app as _app
+     | 
+     | tests/conftest.py:103: 
+     | _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+     | src/harmos/main.py:26: in <module>
+     |     from harmos.api.v1.router import api_router
+     | src/harmos/api/v1/router.py:12: in <module>
+     |     from harmos.api.v1.synod import router as synod_router
+     | src/harmos/api/v1/synod.py:54: in <module>
+     |     from harmos.services.synod_service import (
+     | src/harmos/services/synod_service.py:2140: in <module>
+     |     synod_pipeline = SynodPipeline()
+     |                      ^^^^^^^^^^^^^^^
+     | src/harmos/services/synod_service.py:1774: in __init__
+     |     self.pqc_signer = PQCSigner()
+     |                       ^^^^^^^^^^^
+     | src/harmos/lib/merkle.py:2080: in __init__
+     |     seed = require_seed(_decode_hex(seed_hex, "signing seed", MalformedSeedError))
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     | _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+     | 
+     | value = "${HARMOS_PQC_PRIVATE_KEY:-$(python3 -c 'import secrets;print(secrets.token_hex(32))')}"
+     | label = 'signing seed', error = <class 'harmos.lib.merkle.MalformedSeedError'>
+     | 
+     |     def _decode_hex(value: Any, label: str, error: type[Exception]) -> bytes:
+     |         """Decode hex text, rejecting whitespace, prefixes and odd lengths."""
+     |         if not isinstance(value, str):
+     |             raise error(f"{label} must be hex text, got {type(value).__name__}")
+     |         if _HEX_PATTERN.fullmatch(value) is None:
+     | >           raise error(f"{label} is not even-length hexadecimal")
+     | E           harmos.lib.merkle.MalformedSeedError: signing seed is not even-length hexadecimal
+     | 
+     | src/harmos/lib/merkle.py:550: MalformedSeedError
+     | =============================== warnings summary ===============================
+     | .venv/lib/python3.12/site-packages/passlib/utils/__init__.py:854
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/.venv/lib/python3.12/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is dep
+     |     from crypt import crypt as _crypt
+     | 
+     | .venv/lib/python3.12/site-packages/_hypothesis_pytestplugin.py:487
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/.venv/lib/python3.12/site-packages/_hypothesis_pytestplugin.py:487: UserWarning: Skipping collection
+     |     warnings.warn(
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:10: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     agent_id: str = Field(..., example="agent_finance_01", description="Identifier of the agent requesting action")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:11: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     tool_name: str = Field(..., example="process_refund", description="Tool or function targeted")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:12: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     parameters: Dict[str, Any] = Field(default_factory=dict, example={"order_id": "8812", "amount": 24.0})
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:13: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     raw_prompt: str = Field(default="", example="Customer received defective item")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:11: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     agent_id: str = Field(..., example="agent_financial_01", description="ID of proposing or calling agent")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:12: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     tool_name: str = Field(..., example="process_payment", description="Target sovereign tool or API")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:31: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposal_id: str = Field(..., example="prop_audit_01")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:32: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposer_agent: str = Field("Operator Tier", example="Operator Tier")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:33: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     tool_name: str = Field(..., example="drop_database")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:51: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposal_id: str = Field(..., example="prop_debate_01")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:52: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     initial_action: str = Field(..., example="issue_refund")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:66: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     scenario_id: str = Field(..., example="SYN-001", description="Scenario ID (SYN-001 through SYN-012)")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:104: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     transcript_id: str = Field(..., example="synod-abc123def456")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:174: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     domain: str = Field(..., example="FINANCIAL_SERVICES")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:175: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     rule_name: str = Field(..., example="MAX_UNATTENDED_WIRE_LIMIT")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:177: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     max_amount_usd: Optional[float] = Field(default=None, example=50000.0)
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:178: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     allowed_endpoints: Optional[str] = Field(default=None, example="api.bank.corp/*")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/router.py:9: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is depre
+     |     from harmos.api.v1.identity_sso import router as identity_sso_router
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:151: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     node_id: str = Field(..., example="concept_tpm_root")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:152: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     label: str = Field(..., example="TPM 2.0 Hardware Root")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:153: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     category: str = Field("HARDWARE", example="HARDWARE")
+     | 
+     | tests/test_kun_k5_section_binding.py::test_section2_first_power_sum_must_be_bound_to_input_trace
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:160: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     relation_type: str = Field("ENTAILS", example="ENTAILS")
+     | 
+     | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+     | 24 warnings, 1 error in 0.42s
+```
+
+- LOCAL-COMMIT MODE honored: local commit + verified bundle, no push.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- DIAGONAL-FILTER BUG (v9, fixed v10): matching only rr_0 terms   harvested re_vars[i][0] (values 1,3, sum 4) instead of the true   diagonal re_vars[i][i] (values 1,4, sum 5). Structural rule: the   diagonal variable of cell (i,i) sits in the rr_l term with l == i.
+- TAIL-ONLY EVIDENCE CAPTURE (v8, fixed v10): capturing only the last   lines of a pytest run hid the '1 error' text entirely; full-output   capture is now mandatory on every non-green verdict.
 
 ### Failure register addition - 2026-12-07
 

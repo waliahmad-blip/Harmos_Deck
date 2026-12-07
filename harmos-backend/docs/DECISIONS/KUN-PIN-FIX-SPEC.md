@@ -410,3 +410,16 @@ Traceback (most recent call last):
 AssertionError: diagonal sum mismatch: [1, 3] vs w[9]=5
 
 ```
+
+## Addendum v10 - the rr_l insight (2026-12-07)
+
+Mul-cell labels are pow_2_{i}_{j}_rr_{l} with a-side = re_vars[i][l] (measured: pow_2_1_1_rr_0 a-value 3 = re_vars[1][0]). The diagonal variable re_vars[i][i] lives in the term with l == i == j. Structural derivation must match all three groups equal:
+
+```
+== triple-equal diagonal indices: [1, 4] values [1, 4]
+== diagonal sum 5 == first power-sum wire 5: CORRECT (the v9 [1,3] bug is dead)
+== F1_sum_ONE_c (a=sum,b=ONE,c=target): honest_satisfies=True perturbed_rejected=True (via add_constraint, 42 constraints)
+   VALIDATED — winner
+WINNER=F1_sum_ONE_c
+
+```
