@@ -80,6 +80,11 @@ def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator) -> bool:
         return False
     if acc.tip != acc.links[-1]:
         return False
+    # K5 pin: the folded instance must derive from the SUPPLIED
+    # accumulator's chain, not merely share its tip.
+    expected = fold_accumulator(acc)
+    if vars(folded) != vars(expected):
+        return False
     return True
 
 

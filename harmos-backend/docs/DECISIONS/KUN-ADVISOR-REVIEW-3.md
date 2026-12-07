@@ -297,7 +297,7 @@ not relabel I300 as Q300.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🔴 OPEN - Does the accepting verifier's FRI proof bind the exact KoalaBear computation it accepts? Untraced</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 PARTIAL — Manifest renders the evidence-backed FRI field finding; final determination and any needed field bridge still open</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
 
 ### Proposed architecture - statement kernel and profiles
 
@@ -367,7 +367,7 @@ composing into the claimed computation, and the recursive verifier
 faithfully checking them, are two separate facts. Compression is a
 performance result, not a security multiplier.
 
-<!-- HARMOS-STATUS:verifier-path-manifest --><span style="color:#c53030"><strong>🔴 OPEN - First-commit deliverable: the verifier-path manifest for one real proof. Not started</strong></span><!-- /HARMOS-STATUS:verifier-path-manifest -->
+<!-- HARMOS-STATUS:verifier-path-manifest --><span style="color:#c53030"><strong>🟡 PARTIAL — LANDED (fe77a27): runtime-discovering manifest walks the actual verifier path with file:line provenance; full Python/Rust joint reproduction of the path still open</strong></span><!-- /HARMOS-STATUS:verifier-path-manifest -->
 
 Build order: (1) verifier-path manifest for one real proof - statement
 ID to six-section constraints to polynomial reduction to actual FRI
