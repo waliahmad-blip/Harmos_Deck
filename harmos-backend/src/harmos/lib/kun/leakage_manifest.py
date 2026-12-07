@@ -109,8 +109,8 @@ LEAKAGE_MANIFEST = {
             "implemented split leaked magnitude; digest hiding UNVERIFIED",
         ],
         "adversary_position": "commitment observer",
-        "evidence": "digest experiment 2026-12-08 (turn 8, completed): deterministic=False; tiny-space recovery=resisted in probe space; avalanche=n/a; details in ~/dual_lane_turn8.log",
-        "status": "measured: deterministic + recovery-resistant in probe space; formal hiding bound pending",
+        "evidence": "source audit + probe 2026-12-08 (turn 9): HMAC(challenge) over share index/value pairs — docstring states NOT a hiding commitment; deterministic per (shares, challenge); challenge-keyed (transplant-resistant); share-tamper detected; share-space enumeration infeasible (251-bit)",
+        "status": "audited: binding record, NOT a hiding commitment — hiding inherited from the shares themselves; challenge-keyed and tamper-binding verified",
     },
 }
 
