@@ -182,7 +182,7 @@ SECTION_4 = SectionSpec(
         _wire("s4.threshold", WireKind.SUPPLIED, 4, "koalabear",
               BindingStatus.BOUND, "Section 4 input binding fix"),
         _wire("s4.residual_norm", WireKind.DERIVED, 4, "koalabear",
-              BindingStatus.BOUND, "residual computation inside the checked relation"),
+              BindingStatus.BOUND, "residual-composition R1CS row in k6_i300_residual_r1cs (research scope; comparison gadget and provenance bindings open)"),
     ),
     obligations=("confirm the complete verifier (not the local one) enforces the same bindings",),
 )

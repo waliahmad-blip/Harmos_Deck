@@ -63,7 +63,7 @@ That is just below 131 **in the estimator**. It is not a proof of 131-bit securi
 <!-- HARMOS-STATUS:historical-soundness --><span style="color:#c53030"><strong>🔴 OPEN — Versions, security games, and assumptions not reconciled</strong></span><!-- /HARMOS-STATUS:historical-soundness --> The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.
 
 ### Correct composition rule
-<!-- HARMOS-STATUS:composition --><span style="color:#b77900"><strong>🟡 PARTIAL — Bounded row term added; FRI and event coverage open</strong></span><!-- /HARMOS-STATUS:composition -->
+<!-- HARMOS-STATUS:composition --><span style="color:#b77900"><strong>🟡 PARTIAL — Bounded row term added; residual/norm computation enforced as a research R1CS row; comparison gadget, FRI, and event coverage open</strong></span><!-- /HARMOS-STATUS:composition -->
 
 Use a **union bound** when false acceptance implies that at least one of several bad events occurred. Use a **product** for repetitions only when passing each repetition has a proved bound conditional on passing the preceding ones. Then apply the actual commitment and Fiat–Shamir reductions. Fiat–Shamir can transform a previous error term; it is not necessarily a third independent event to add at the end.
 

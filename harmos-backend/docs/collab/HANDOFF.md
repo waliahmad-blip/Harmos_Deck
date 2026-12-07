@@ -6376,7 +6376,39 @@ remain open.
   in the same commit; the two K5 strict pins untouched (guarded by test).
 - Missed k6-fri caption repaired (multi-marker line handling).
 
+### Session entry — Section 4 residual composition landed (2026-12-07)
+
+- Authored `dev/kun/k6_i300_residual_r1cs.py`: twelve constraints computing
+  r_i = (Mv)_i - lam*v_i and sigma = r0^2 + r1^2 over the degree-11 extension,
+  tau_sq as a supplied passthrough. Differential agreement, tamper rejection,
+  zero target honoured (eigenvector witnesses satisfy with tau_sq = 0).
+- Eigenvector construction corrected and pinned: v = (b, lam - a) from the
+  first row of (M - lam I)v = 0; the second row vanishes by the
+  characteristic equation. The originally authored v = (1, lam) was wrong
+  (caught by the gate before commit); the helper refuses the degenerate
+  corner (b=0, lam=a, non-scalar M) rather than returning a wrong vector.
+- FOUR obligations declared open: comparison gadget (non-strict, equality-
+  accepting), tau_sq -> threshold_sum provenance, M -> intended-operator
+  provenance, extension-magnitude ordering. Out-of-circuit non-strict
+  comparison ships as reference behaviour.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- BLOCK-AUTHORED MATH ERROR CAUGHT BY GATE (residual block, 2 failures plus
+  demo/replication asserts, no red commit landed): the authored eigenvector
+  v = (1, lam) is NOT an eigenvector of the companion form [[0,-det],[1,tr]]
+  — M*(1,lam) = (-det*lam, 1+tr*lam) equals lam*(1,lam) only if det = -1.
+  Correct construction: v = (b, lam - a). Consequences: true-eigenvector
+  sigma was nonzero and the wrong-lambda inflation test failed. The circuit
+  itself was correct throughout. Fixed with an eigenvector_for helper that
+  also refuses the degenerate corner honestly; two new pins lock the
+  eigen-equation and the structural wrong-lambda guarantee.
+
+### Gate-red halt (residual composition block) - 2026-12-07
+
+- The residual-composition targeted gate failed; per the halt-before-commit rule nothing was committed. Full pytest output retained at /tmp/harmos_resid_gate.txt for the next diagnosis.
 
 ### Failure register addition — 2026-12-07
 
