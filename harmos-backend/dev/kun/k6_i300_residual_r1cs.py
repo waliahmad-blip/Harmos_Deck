@@ -250,8 +250,9 @@ def accepts_non_strict(sigma: ExtElement, tau_sq: ExtElement) -> bool:
 
 
 OPEN_OBLIGATIONS: Tuple[str, ...] = (
-    "comparison gadget: enforce sigma <= tau_sq in-circuit via bit "
-    "decomposition / range checks; must accept equality (non-strict)",
+    "comparison gadget: ENFORCED by k6_i300_compare_gadget (K=24, "
+    "equality-accepting, wraparound-proof); wiring composed in "
+    "k6_i300_section4_composed",
     "tau_sq provenance: bind the supplied squared threshold to "
     "threshold_sum (threshold.py) inside the circuit",
     "M provenance: bind the supplied 2x2 matrix to the intended KUN "

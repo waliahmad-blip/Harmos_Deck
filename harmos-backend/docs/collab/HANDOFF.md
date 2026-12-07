@@ -6407,6 +6407,19 @@ remain open.
   figure (~131) is unchanged by design; the estimator caps at 224; I300's
   own number awaits its two named gates.
 
+### Session entry — Section 4 acceptance path composed end to end (2026-12-07)
+
+- Prior milestone confirmed: comparison gadget landed at a649282 (423 passed,
+  6 xfailed) after two gate-caught bookkeeping rounds; zero red commits.
+- Authored `dev/kun/k6_i300_section4_composed.py`: the three-stage acceptance
+  path (residual row -> honest projection -> comparison gadget) with a fully
+  auditable verdict trace; zero_target_check makes the zero residual target
+  EXECUTABLE (a true eigenvector is accepted with tau = 0).
+- Obligation ledger refreshed: residual obligation 1 annotated ENFORCED by
+  the gadget (pinned substrings preserved); s4 statement note gains the
+  composed-path provenance. Remaining open: projection justification, K
+  adequacy vs the real fixed-point range, tau/M provenance bindings.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition — 2026-12-07
