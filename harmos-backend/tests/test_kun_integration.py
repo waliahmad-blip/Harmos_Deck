@@ -38,28 +38,28 @@ def test_accumulator_to_instances_shape():
 def test_fold_accumulator_blake3_verifies():
     acc = _acc(8)
     folded = fold_accumulator(acc, Transcript(b"kun/k1/integ/v1"))
-    assert verify_folded_accumulator(folded, acc)
+    assert verify_folded_accumulator(folded, acc, Transcript(b"kun/k1/integ/v1"))
     assert verify_flat_accumulator(acc)
 
 
 def test_fold_accumulator_poseidon2_verifies():
     acc = _acc(8)
     folded = fold_accumulator(acc, TranscriptP2(b"kun/k1/integ/v1"))
-    assert verify_folded_accumulator(folded, acc)
+    assert verify_folded_accumulator(folded, acc, TranscriptP2(b"kun/k1/integ/v1"))
 
 
 def test_folded_agrees_with_flat():
     acc = _acc(8)
     for tr_cls in (Transcript, TranscriptP2):
         folded = fold_accumulator(acc, tr_cls(b"kun/k1/integ/v1"))
-        assert verify_folded_accumulator(folded, acc) == verify_flat_accumulator(acc)
+        assert verify_folded_accumulator(folded, acc, tr_cls(b"kun/k1/integ/v1")) == verify_flat_accumulator(acc)
 
 
 def test_tampered_tip_fails():
     acc = _acc(8)
     folded = fold_accumulator(acc, Transcript(b"kun/k1/integ/v1"))
     acc.tip = bytes(64)  # wrong tip
-    assert not verify_folded_accumulator(folded, acc)
+    assert not verify_folded_accumulator(folded, acc, Transcript(b"kun/k1/integ/v1"))
 
 
 def test_single_link_refused():
@@ -101,11 +101,6 @@ import pytest as _k5_pytest
 
 
 
-@_k5_pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="A folded result is accepted for a changed accumulator with the same tip",
-)
 def test_k5_folded_result_must_bind_supplied_accumulator():
     from copy import deepcopy
 

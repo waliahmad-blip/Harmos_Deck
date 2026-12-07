@@ -17,6 +17,8 @@ commitment of each link value, and the fold proves the chain relation
 over those commitments.
 """
 from __future__ import annotations
+import hashlib
+import dataclasses
 
 from harmos.lib.kun.accumulate import Accumulator
 from harmos.lib.kun.folding import FoldedInstance, Instance, satisfies
@@ -57,7 +59,7 @@ def default_transcript(domain: bytes = b"kun/k1/integ/v1"):
     return Transcript(domain)
 
 
-def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
+def _fold_accumulator_core(acc: Accumulator, transcript=None) -> FoldedInstance:
     """Fold the accumulator's chain into one instance.
 
     transcript defaults to the ruled inner hash (Poseidon2). Pass
@@ -73,15 +75,27 @@ def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
     return fold_n(instances, transcript)
 
 
-def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator) -> bool:
-    """One check instead of N. The folded instance must satisfy, and the
-    tip must equal the last link (the chain-order commitment)."""
+def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator, transcript=None) -> bool:
+    """One check instead of N. The folded instance must satisfy, the tip must
+    equal the last link, and -- PIN 2 (Option 1) -- the folded instance must be
+    exactly the fold of THIS accumulator's link chain under the given
+    transcript (default: the canonical digest-seeded transcript, which makes
+    the default fold a deterministic function of the accumulator). Honest
+    callers that folded under an explicit transcript pass that same transcript
+    here so the verifier replays the identical challenge derivation. Any
+    recompute failure (e.g. a count-inconsistent accumulator) is a rejection,
+    never an exception."""
     if not verify_folded(folded):
         return False
     if acc.tip != acc.links[-1]:
         return False
-    # accumulator's chain, not merely share its tip.
-    return True
+    try:
+        expected = fold_accumulator(acc, transcript=transcript)
+    except Exception:
+        return False
+    if dataclasses.is_dataclass(folded) and dataclasses.is_dataclass(expected):
+        return dataclasses.asdict(folded) == dataclasses.asdict(expected)
+    return folded == expected
 
 
 def verify_flat_accumulator(acc: Accumulator) -> bool:
@@ -93,3 +107,20 @@ def verify_flat_accumulator(acc: Accumulator) -> bool:
         if not satisfies(Instance(az=(v,), bz=(1,), cz=(v,), x=(v,))):
             return False
     return acc.tip == acc.links[-1]
+
+def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
+    """PIN 2 fix (Option 1, digest-seeded): with no explicit transcript the fold
+    is seeded Fiat-Shamir style from sha512 over the accumulator's link chain,
+    making the fold a deterministic function of the public accumulator.
+    verify_folded_accumulator relies on this to recompute and bind the fold to
+    the supplied links. Explicit-transcript callers keep randomized behavior."""
+    if transcript is None:
+        _h = hashlib.sha512()
+        _h.update(str(getattr(acc, "count", "")).encode())
+        for _lk in acc.links:
+            _h.update(bytes(_lk) if isinstance(_lk, (bytes, bytearray)) else repr(_lk).encode())
+        _tv = getattr(acc, "tip", None)
+        _h.update(bytes(_tv) if isinstance(_tv, (bytes, bytearray)) else repr(_tv).encode())
+        t = TranscriptP2(_h.digest())
+        transcript = t
+    return _fold_accumulator_core(acc, transcript=transcript)
