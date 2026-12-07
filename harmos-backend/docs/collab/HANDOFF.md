@@ -6365,7 +6365,38 @@ remain open.
   census; captions updated only where this session's commits advanced the work
   (operator, targets, i300-profile, k6-fri, k6-degree). Advisor wording preserved.
 
+### Session entry — Section 3 lambda R1CS row landed (2026-12-07)
+
+- The Section 3 characteristic equation is enforced as five R1CS constraints
+  over the degree-11 extension (lam^2, (a+d)*lam, a*d, b*c, linear combination)
+  with the constant-one convention; true eigenvalues satisfy, impostor lambdas
+  and tampered witnesses fail, circuit verdict agrees with the algebraic binding.
+- Statement wire s3.eigenvalue_lambda flipped UNBOUND -> BOUND with
+  research-scope provenance; statement tests and the binding test file updated
+  in the same commit; the two K5 strict pins untouched (guarded by test).
+- Missed k6-fri caption repaired (multi-marker line handling).
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- BLOCK-AUTHORED BUGS CAUGHT BY GATE (lambda R1CS block, 3 failures, no red
+  commit landed):
+  1. test_tampered_aux_cell_fails and test_constant_one_convention_enforced
+     used the lb fixture in their bodies without declaring it in their
+     signatures — NameError at runtime, truncated to '- ...' in the summary.
+     Fixed by adding lb to both signatures; module-level replication confirmed
+     the underlying logic was correct all along.
+  2. test_statement_wire_remains_unbound in the BINDING test file still pinned
+     UNBOUND after the wire flip — the flip updated the statement tests but
+     missed the binding file. Process lesson recorded: a wire-flip commit must
+     grep ALL test files for the old status string before the gate.
+  3. The R1CS demo used ext_neg without importing the alias — NameError at the
+     Phase 6 demo, after compile checks passed. Alias added.
+
+### Gate-red halt (lambda R1CS block) - 2026-12-07
+
+- The lambda-R1CS targeted gate failed; per the halt-before-commit rule nothing was committed. Full pytest output retained at /tmp/harmos_r1cs_gate.txt for the next diagnosis.
 
 ### Failure register addition — 2026-12-07
 

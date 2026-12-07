@@ -155,8 +155,9 @@ SECTION_3 = SectionSpec(
         _wire("s3.operator_M", WireKind.SUPPLIED, 3, "ext_deg11",
               BindingStatus.BOUND, "operator provenance recomputation in k6_i300_operator23"),
         _wire("s3.eigenvalue_lambda", WireKind.SUPPLIED, 3, "ext_deg11",
-              BindingStatus.UNBOUND,
-              "lambda must be constrained to the operator spectrum; open"),
+              BindingStatus.BOUND,
+              "characteristic-equation R1CS row in k6_i300_lambda_r1cs "
+              "(research scope; deployed-verifier enforcement is K5)"),
     ),
     obligations=(
         "bind lambda to the operator spectrum so the acceptance predicate is meaningful",

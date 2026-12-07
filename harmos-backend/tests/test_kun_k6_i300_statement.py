@@ -57,6 +57,11 @@ def test_wire_names_are_globally_unique(statement):
     assert len(names) == len(set(names)), "duplicate wire names in statement"
 
 
+def test_section3_lambda_wire_bound_via_r1cs(statement):
+    s3 = [s for s in statement.sections if s.index == 3][0]
+    wire = [w for w in s3.wires if w.name == "s3.eigenvalue_lambda"][0]
+    assert wire.binding_status.value == "bound"
+    assert "k6_i300_lambda_r1cs" in wire.note
 def test_wire_sections_match_their_container(statement):
     for s in statement.sections:
         for w in s.wires:
@@ -124,8 +129,11 @@ def test_section5_accumulator_pin_is_present(statement):
 
 def test_unbound_wires_are_enumerated_not_hidden(statement):
     names = {w.name for w in statement.unbound_wires()}
-    assert {"s3.eigenvalue_lambda", "s5.accumulator_tip",
-            "s6.fri_root", "s6.query_indices"} <= names
+    # s3.eigenvalue_lambda graduated to BOUND via the research R1CS row
+    # (k6_i300_lambda_r1cs); the remaining unbound wires stay listed.
+    assert {"s5.accumulator_tip", "s6.fri_root",
+            "s6.query_indices"} <= names
+    assert "s3.eigenvalue_lambda" not in names
 
 
 def test_every_nonbound_wire_carries_a_note(statement):

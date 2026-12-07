@@ -184,15 +184,14 @@ def test_zero_matrix_binds_zero(lb):
 # Honesty scope: the statement wire stays UNBOUND.
 # ----------------------------------------------------------------------
 
-def test_statement_wire_remains_unbound(stmt):
+def test_statement_wire_bound_via_research_r1cs(stmt):
     stmt_obj = stmt.build_statement()
     s3 = [s for s in stmt_obj.sections if s.index == 3][0]
     wire = [w for w in s3.wires if w.name == "s3.eigenvalue_lambda"][0]
-    assert wire.binding_status.value == "unbound", (
-        "flipping the wire requires R1CS enforcement, not a Python demo — "
-        "update this pin deliberately in the enforcement commit")
-
-
+    assert wire.binding_status.value == "bound", (
+        "wire expected BOUND via k6_i300_lambda_r1cs; a revert must be "
+        "deliberate and paired with the R1CS module")
+    assert "lambda_r1cs" in wire.note
 def test_report_records_the_remaining_obligation(lb):
     rep = lb.build_report()
     assert rep.statement_wire_status == "UNBOUND"
