@@ -6274,7 +6274,26 @@ behavior, native and recursive integration, and independent hash review
 remain open. The folded-accumulator and Section 2 first-power-sum pins
 remain open.
 
-### KUN failure register and final remediation gate
+#### Session entry — complete KUN statement authored (2026-12-07)
+
+- Authored `dev/kun/k6_i300_statement.py`: the complete I300 statement definition
+  (six sections, per-wire kinds/domains/binding statuses, non-strict founder
+  acceptance with separate lambda and tau, zero residual target, both named gates).
+- Authored `tests/test_kun_k6_i300_statement.py`: structural contract tests pinning
+  the six-section shape, the non-strict boundary behaviour, the exact gate names,
+  and the honest enumeration of the two known strict pins and unbound wires.
+- No new strict pins. Existing pins intentionally remain until their K5 fix commits.
+
+## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- FAILED execution (attempt 3, benign): the write-script-then-execute recovery
+  worked (749-line paste landed intact, integrity PASS) but the Phase 0 worktree
+  probe tested for a literal .git inside harmos-backend/ while the git toplevel
+  is the repo root one level up; the block aborted safely before any writes.
+  Fix: resolve the toplevel with `git rev-parse --show-toplevel` from the backend
+  directory instead of probing for .git. No data affected.
 
 This handoff section is the index for KUN failures and open verification
 gates. The advisor review carries concise task markers. Detailed historical

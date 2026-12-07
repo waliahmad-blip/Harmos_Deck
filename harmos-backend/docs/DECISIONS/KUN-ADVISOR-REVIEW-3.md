@@ -19,7 +19,7 @@
 
 | Layer | Decision |
 |---|---|
-| KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 PARTIAL — Operator retained; complete accepting statement open</strong></span><!-- /HARMOS-STATUS:operator --> Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
+| KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 PARTIAL — Operator retained; complete statement structure authored in dev/kun (gates open)</strong></span><!-- /HARMOS-STATUS:operator --> Keep it. Write down exactly what an accepting proof asserts about the operator, its inputs, and its output. |
 | Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#b77900"><strong>🟡 PARTIAL — Reference exists; witness-to-execution proof open</strong></span><!-- /HARMOS-STATUS:r1cs --> Keep as the reference implementation. Prove that every satisfying witness denotes a valid KUN execution, not just that valid executions produce witnesses. |
 | KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained</strong></span><!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
 | Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 research exists; full verifier parameter open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. |
@@ -107,7 +107,7 @@ This supplies a concrete first experiment: **prototype degree 11 for the I300 al
 <!-- HARMOS-STATUS:candidate-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 prototype tested; external review and protocol use open</strong></span><!-- /HARMOS-STATUS:candidate-field --> For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
 
 ### Step C — Choose FRI queries from a theorem, not from blowup
-<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🔴 OPEN — Applicable theorem and actual query count not selected</strong></span><!-- /HARMOS-STATUS:fri-theorem -->
+<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🔴 OPEN — Theorem lead cited (Ben-Sasson et al., ICALP 2018 Thm 1.2); hypotheses and query count open</strong></span><!-- /HARMOS-STATUS:fri-theorem -->
 
 Record the evaluation-domain size, trace and masked degrees, rate, fold arities, terminal degree, challenge fields, query sampling, and exact theorem. If the theorem gives a query-dependent term $$a^q$$, the count for an allocation $$2^{-s}$$ is
 $$
