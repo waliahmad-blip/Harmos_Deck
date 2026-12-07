@@ -6284,7 +6284,34 @@ remain open.
   and the honest enumeration of the two known strict pins and unbound wires.
 - No new strict pins. Existing pins intentionally remain until their K5 fix commits.
 
+### Session entry — FRI theorem hypothesis ledger authored (2026-12-07)
+
+- Prior milestone confirmed: complete I300 statement authored and published at
+  bf46fd7 (celebrated; six sections, non-strict founder acceptance, both gates).
+- Authored `dev/kun/k6_i300_fri_theorem.py`: the FRI theorem hypothesis ledger
+  (ten hypotheses, every theorem-facing row honestly OPEN), the ten protocol
+  parameters the theorem consumes (all currently unfixed, provenance recorded),
+  the advisor's query-count derivation q = ceil(s / -log2(a)), the additive-term
+  rule (AdditiveTermExceedsBudget — no query count fixes an exceeded budget),
+  and the per-term allocation convention (t+3).
+- Authored `tests/test_kun_k6_i300_fri_theorem.py`: contract tests pinning the
+  ledger honesty (no hypothesis verified without an artifact), the exact
+  query-count formula against the closed form, the additive-term rule, and that
+  KUN-I300-FRI-THEOREM-GATE cannot close while anything is open.
+- Theorem constants remain UNSOURCED by design: Ben-Sasson et al., ICALP 2018,
+  Theorem 1.2 is a lead only; sourcing its exact statement is a named obligation.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- UNCONFIRMED-THEN-RECOVERED: the bf46fd7 session's Phase 5 pytest verdict was
+  not included in the pasted output (paste began at Phase 10), so the new
+  statement tests' pass status was unconfirmed at commit time per the
+  never-assume-success rule. Recovery: the verdict was extracted from the
+  retained run log /tmp/harmos_stmt_run2.log in the following session's Phase 0.
+  Mitigation: future blocks print the pytest verdict as the LAST lines before
+  the commit phase so it cannot fall outside the pasted window.
 
 ### Failure register addition — 2026-12-07
 
