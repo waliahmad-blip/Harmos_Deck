@@ -341,7 +341,7 @@ API shape: verify(expected_statement_id, expected_public_inputs,
 caller_accepted_profiles, proof_bytes) -> verified_claim or reject.
 The proof may IDENTIFY its profile; it never AUTHORIZES it.
 
-<!-- HARMOS-STATUS:conf-key-custody --><span style="color:#b77900"><strong>🟡 Hiding-commitment prototype landed (bca82c3); mod-bound perfect-secrecy split landed behind split_mode flag (distinguisher-validated at chance; A6 default retained for tenant continuity); two-capability split and key hierarchy open 
+<!-- HARMOS-STATUS:conf-key-custody --><span style="color:#b77900"><strong>🟡 Hiding-commitment prototype landed (bca82c3); mod-bound split landed and now end-to-end interoperable (turn-10 reconstruct modular-reduction fix — modbound shares sum to v or v+2^1^ and MUST reduce); manifest fully evidenced; two-capability split and key hierarchy open 
 
 Two capabilities, not one ambiguous feature: (1) hidden-input proof -
 hiding input commitment plus witness masking under a reviewed ZK
