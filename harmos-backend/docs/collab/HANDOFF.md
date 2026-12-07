@@ -7218,6 +7218,13 @@ WINNER=F1_sum_ONE_c
   and ratchet green; committed locally per LOCAL-COMMIT MODE.
 - Remaining: the folded-accumulator pin (spec in KUN-PIN-FIX-SPEC.md).
 
+### Session entry - D100 amended per founder rulings; dependent tests reconciled (2026-12-07)
+
+- Amendment 1: lambda/tau separation, non-strict <=, zero target -
+  appended to D100 as a dated row; original rows preserved verbatim.
+- Amendment 2: Term 9 set-bit decomposition recorded as founder-intended.
+- Dependent tests from the pow_1_trace fix reconciled (detail in the gate output above); halt doctrine restored - no commit with red gates.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition - 2026-12-07

@@ -203,3 +203,29 @@ The founder's ruling, recorded verbatim:
 3. **N has no upper bound in the charter.** N=7 is the floor. N=8, 9, 10+
    follow, each gated by the twelve tests. The 2^12 row budget is a budget,
    not a doctrine; if a higher N needs more rows, the budget moves.
+
+---
+
+## Amendments
+
+### Amendment 1 — λ/τ separation and non-strict acceptance (2026-12-07)
+
+**Founder ruling (on record, this session):** λ (eigenvalue) and τ
+(residual threshold) are **two separate values**. The acceptance
+predicate is **non-strict**: ‖Mv − λv‖ ≤ τ. Zero remains the residual
+target. This supersedes the dual-τ notation and the strict `<`
+boundary wherever they appear in the rows above. The original rows are
+preserved verbatim above — this amendment does not rewrite them.
+Implementation: landed at commit 453596f (statement module, boundary
+tests) and enforced in the research R1CS (spectrum binding, residual
+row, comparison gadget — all equality-accepting). The strict-boundary
+pin was retired as superseded, per the failure register.
+
+### Amendment 2 — Term 9 set-bit decomposition is intentional (2026-12-07)
+
+**Founder ruling:** the set-bit decomposition in `term_9_universe`
+(sum of set-bit positions × ln 2) is **by design**, not a defect. It
+is exact for power-of-two Ω and is the intended scaling for the
+threshold term. Recorded so future audits treat it as specified
+behavior, not a bug. The probe at commit 93d6b94 documented the
+property; this amendment closes it as founder-intended.
