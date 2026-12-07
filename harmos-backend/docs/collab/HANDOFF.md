@@ -6499,7 +6499,34 @@ remain open.
 - Ratchet debt on 4f317f0 CLEARED: env-sourced rerun passed (8 passed).
 - Estimator caption aligned to carry the CORRECTED flag (the earlier verifier failure was a caption/check inconsistency, not a doc defect).
 
+### Session entry - verifier-path manifest landed (2026-12-07)
+
+- The advisor's first-commit deliverable is landed:
+  dev/kun/kun_verifier_path_manifest.py - a RUNTIME-DISCOVERING manifest
+  walking the actual verifier path (integration factory, six-section
+  R1CS, FRI + config, challenge samplers, blinded prover, Rust twin).
+- Gate-caught fix before commit: the provenance test failed on hops whose
+  definition line could not be located (async defs missed by the regex);
+  _loc is now async-def-aware and unlocatable symbols fall back to
+  module-level provenance with an honest detail note. The Rust twin's
+  absolute path is tolerated by the test.
+- Renders the two decisive advisor findings: the FRI field finding and
+  the blinded-prover accepting-path verdict. Markers
+  verifier-path-manifest and fri-field-binding advance.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- BLOCK-AUTHORED BUG CAUGHT BY GATE (manifest block, 1 failure, no red
+  commit landed): _loc's ^(def|class) regex missed async def symbols, so
+  discovered hops could carry empty file provenance. Fixed with an
+  async-aware regex plus a module-level provenance fallback that labels
+  itself honestly in the hop detail.
+
+### Gate-red halt (verifier-path manifest block) - 2026-12-07
+
+- Targeted gate failed; nothing committed. Output at /tmp/harmos_manifest_gate.txt.
 
 ### Failure register addition - 2026-12-07
 
