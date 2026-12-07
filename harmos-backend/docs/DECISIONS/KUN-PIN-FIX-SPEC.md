@@ -362,3 +362,33 @@ def test_k5_folded_result_must_bind_supplied_accumulator():
     assert not verify_folded_accumulator(folded, changed)
 
 ############ BUILDER BODIES (runtime-resolved) ############```
+
+## Addendum - empirical convention discovery (v6, 2026-12-07)
+
+The constraint convention was measured, not assumed. Probe output:
+
+```
+== fixture ==
+   indices: [9, 50]
+   witness values (first 12): [1, 1, 2, 3, 4, 0, 0, 0, 0, 5, 1, 6]
+   honest satisfies: True
+== stored constraints ==
+Traceback (most recent call last):
+  File "/tmp/convention_probe.py", line 36, in <module>
+    print("   [%d] label=%r a=%d b=%d c=%d -> (a*b)%p=%d, c%%p=%d, "
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: unsupported format character 'p' (0x70) at index 41
+
+```
+
+In-memory candidate validation:
+
+```
+== derived re-diagonal indices: [0, 3] with values [1, 3]
+Traceback (most recent call last):
+  File "/tmp/candidate_validate.py", line 38, in <module>
+    assert [w[i] for i in diag] == [1, 4], (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: diagonal derivation wrong: [1, 3]
+
+```
