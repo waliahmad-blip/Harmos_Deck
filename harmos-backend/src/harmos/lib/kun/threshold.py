@@ -93,13 +93,12 @@ def term_6_entropy(lambdas: Sequence[float], omega_S: float,
 # ── Term 9: the universe ──────────────────────────────────────────────────
 
 def term_9_universe(omega: int, hbar: float, t_planck: float) -> float:
-    """(ℏ/t_P) ln Ω — the universe's own term.
+    """Term 9 candidate using the current set-bit logarithm calculation.
 
-    Ω is a public input. ln Ω is computed from 64 precomputed constants —
-    one per bit — because a 2^14 lookup table cannot index 2^64. For each
-    set bit i, add i·ln(2). The sum is exact for integer Ω.
-
-    Ω = 1 gives ln Ω = 0, which is test 5.
+    The implementation sums i * ln(2) for each set bit i. For general
+    integers this is not ln(omega): omega=3 gives ln(2), not ln(3).
+    The mismatch is an open recorded failure. Floating-point logarithms
+    are approximations.
     """
     if omega < 1:
         raise ValueError(f"omega must be >= 1, got {omega}")

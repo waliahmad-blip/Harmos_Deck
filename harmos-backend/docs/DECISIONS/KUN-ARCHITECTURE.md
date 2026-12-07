@@ -530,3 +530,11 @@ operator and computed threshold in the complete statement.
 The eigenvalues used for the density-matrix entropy calculation and the
 operator eigenvalues must be named separately in the complete schema.
 Any relationship between them must be explicitly specified and proved.
+
+**Term 9 open finding:** The current floating-point implementation sums
+the positions of set bits multiplied by `ln(2)`. For general integer
+values this is not the natural logarithm of the integer. In the tested
+case, values two and three give the same contribution to the threshold.
+The complete statement must specify and constrain the intended logarithm
+approximation, domain, error, and fixed-point encoding before using this
+term in a soundness claim.

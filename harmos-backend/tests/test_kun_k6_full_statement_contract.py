@@ -89,3 +89,46 @@ def test_kun_d100_non_strict_residual_boundaries(
     assert section4.verify_witness(
         matrix, vectors, eigenvalues, tau_squared, assignment, tol=0.0
     ) is expected
+
+@_statement_pytest.mark.parametrize("omega", (3, 5, 6))
+@_statement_pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="Term 9 sums set-bit positions instead of the natural logarithm",
+)
+def test_kun_term9_matches_natural_log_for_nonpowers(omega):
+    import math
+
+    from harmos.lib.kun.threshold import term_9_universe
+
+    observed = term_9_universe(omega, 1.0, 1.0)
+    assert math.isclose(observed, math.log(omega), rel_tol=1e-12, abs_tol=1e-12)
+
+
+@_statement_pytest.mark.xfail(
+    strict=True,
+    raises=AssertionError,
+    reason="The local threshold gives equal values for omega two and three",
+)
+def test_kun_threshold_distinguishes_omega_two_and_three():
+    from harmos.lib.kun.threshold import threshold_sum
+
+    kwargs = {
+        "hbar": 1.0,
+        "omega_rho": 0.0,
+        "rho": ((1 + 0j,),),
+        "omega_S": 0.0,
+        "lambdas": (1.0,),
+        "t_planck": 1.0,
+    }
+    assert threshold_sum(omega=2, **kwargs) != threshold_sum(omega=3, **kwargs)
+
+
+@_statement_pytest.mark.parametrize("omega", (1, 2, 4, 8, 2**64))
+def test_kun_term9_matches_natural_log_for_power_of_two_examples(omega):
+    import math
+
+    from harmos.lib.kun.threshold import term_9_universe
+
+    observed = term_9_universe(omega, 1.0, 1.0)
+    assert math.isclose(observed, math.log(omega), rel_tol=1e-12, abs_tol=1e-12)

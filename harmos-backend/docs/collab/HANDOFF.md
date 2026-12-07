@@ -6549,3 +6549,24 @@ bind the supplied squared threshold to the computed threshold under the
 specified encoding, range, rounding, and no-wrap rules. The local
 floating-point helpers and these tests do not establish that binding,
 a FRI theorem, or end-to-end soundness.
+
+### K6 I300: Term 9 logarithm mismatch
+
+The complete-statement review found that the local floating-point Term 9
+implementation sums set-bit positions times `ln(2)`. For the tested
+non-power-of-two values, this differs from the intended natural logarithm.
+With the other tested threshold contributions fixed, values two and three
+produce the same threshold because the added low bit contributes zero.
+
+Three strict expected-failure cases record the intended logarithm behavior,
+and one records the resulting threshold distinction. Power-of-two examples
+remain ordinary tests. The implementation body is unchanged in this
+milestone; its docstring is corrected so it no longer claims exactness for
+general integers. Remove the corresponding pins in the same commit that
+fixes their tested behavior.
+
+This is a local implementation and statement-definition finding. It does
+not establish deployed reachability or a proof forgery. The complete KUN
+statement still needs an approved logarithm approximation, explicit error
+bound, encoding, range and no-wrap argument. The cited FRI theorem remains
+a lead until its original hypotheses are checked against that statement.
