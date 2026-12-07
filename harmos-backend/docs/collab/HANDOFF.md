@@ -7271,6 +7271,8 @@ WINNER=F1_sum_ONE_c
 - 2026-12-07 — P2 must_bind_supplied_accumulator: xfail markers stripped at landing (the binding now holds; xpass would otherwise poison strict-xfail gates).
 
 - 2026-12-07 — PIN 2 final resolution: the verifier cannot re-derive a fold it does not hold the transcript for, so the binding contract evolved honestly — verify_folded_accumulator(folded, acc, transcript=None): explicit-transcript callers pass the transcript they folded under (verifier replays the identical challenge derivation); the no-transcript path recomputes the canonical digest-seeded fold (sha512 over count+typed links+tip). Contract tests updated to pass their transcripts (blake3/poseidon2/agrees_with_flat/tampered_tip); strict xfail on the binding test stripped (it now genuinely passes). Recompute wrapped in try/except: inconsistent accumulators (count inflation) are rejections, not exceptions. Lane A landed same turn: split(v, rng, split_mode='a6'|'modbound'), SPLIT_BOUND=FIELD_BOUND (2^1^) derived from _check_bound, legacy path verbatim as _split_a6, 5 regression tests, modbound measured at chance (0.540).
+
+- 2026-12-07 — Lane B transcript-mode review (queue item 2) executed: full source dump of transcript.py / transcript_p2.py plus live probes — challenge-output bias (chi-square over 20k draws, 16 buckets), rate-lane overwrite (shared-object state drift vs fresh-transcript baseline, fork isolation), recursive path (independent fold independence + cross-verification rejection). Findings and probe numbers in ~/dual_lane_turn2.log; verdicts drive the k5-transcript-factory caption in the same commit.
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
