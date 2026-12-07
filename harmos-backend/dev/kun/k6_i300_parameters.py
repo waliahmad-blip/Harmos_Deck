@@ -26,11 +26,13 @@ PARAMETERS_JSON = Path(__file__).resolve().parent / "k6_i300_parameters.json"
 
 # Map extractor keys onto the FRI ledger's parameter names.
 KEY_TO_FRI_PARAMETER = {
+    # NOTE: sos_prover's DEGREE_BOUND=8 is the F6 SOS polynomial degree,
+    # NOT the FRI trace degree — mapping it here would launder one
+    # quantity into another. The trace degree stays OPEN until the K5
+    # degree-and-statement-binding item identifies the real value.
     "evaluation_domain_size": "evaluation_domain_size",
     "log2_evaluation_domain_size": "evaluation_domain_size",
     "rate_blowup": "rate",
-    "degree_bound": "trace_degree_bound",
-    "trace_length": "trace_degree_bound",
     "query_count": "query_count",
 }
 

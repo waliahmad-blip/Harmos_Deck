@@ -76,12 +76,15 @@ class FriParameter:
 # genuinely unfixed in-repo; provenance explains what is missing.
 # ---------------------------------------------------------------------------
 
+REPO_SOUNDNESS_DOC = "docs/DECISIONS/KUN-SOUNDNESS.md"
+
+
 PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
     FriParameter(
         name="evaluation_domain_size",
         value=None,
         provenance=(
-            "KoalaBear supports radix-two multiplicative domains up to 2^24 "
+            "KoalaBear supports radix-two multiplicative domains up to 2^1^ "
             "in the base field (advisor, larger-field RULE); the actual "
             "domain size for the complete statement is not fixed in-repo"
         ),
@@ -91,7 +94,8 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
         value=None,
         provenance=(
             "actual enforced degree unidentified — K5 open item "
-            "'degree and statement binding'"
+            "'degree and statement binding'; sos_prover's DEGREE_BOUND=8 "
+            "is the F6 SOS degree, a different quantity"
         ),
     ),
     FriParameter(
@@ -104,10 +108,22 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
     ),
     FriParameter(
         name="rate",
-        value=None,
+        value=16,
         provenance=(
-            "blowup 16 appears in the estimator regression settings, but the "
-            "rate the complete verifier enforces is not pinned in-repo"
+            "docs/DECISIONS/KUN-SOUNDNESS.md cites ICALP 2018 Theorem 1.2 "
+            "at rate rho = 1/16; corroborated in code by "
+            "src/harmos/lib/kun/fri_config.py ('At blowup 16, that is 4 "
+            "bits per query'); the citation is the repository's "
+            "paraphrase, NOT the sourced theorem text"
+        ),
+    ),
+    FriParameter(
+        name="proximity_error_convention",
+        value="blowup^-n_q",
+        provenance=(
+            "docs/DECISIONS/KUN-SOUNDNESS.md records eps_prox ~= "
+            "16^-n_q with 33 queries giving 2^-132; an in-repo convention "
+            "pending justification from the sourced theorem"
         ),
     ),
     FriParameter(
@@ -147,7 +163,9 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
             "the theorem's per-query false-acceptance ratio a — MUST come "
             "from the sourced theorem statement, never estimated from the "
             "code rate (advisor: 'Code rate is not automatically the "
-            "per-query probability of accepting a false proof')"
+            "per-query probability of accepting a false proof'). The repo "
+            "convention eps_prox ~= blowup^-n_q would imply a = 1/16, but "
+            "that implication is itself pending the sourced theorem"
         ),
     ),
     FriParameter(

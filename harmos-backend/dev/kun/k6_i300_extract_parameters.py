@@ -23,8 +23,12 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Dict, List, Optional
 
-BACKEND_ROOT = Path(__file__).resolve().parent.parent
+BACKEND_ROOT = Path(__file__).resolve().parents[2]  # dev/kun/file.py -> kun -> dev -> backend root
 KUN_SRC = BACKEND_ROOT / "src" / "harmos" / "lib" / "kun"
+DOC_SOURCES = (
+    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS.md",
+    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS-LEDGER.md",
+)
 OUTPUT_JSON = Path(__file__).resolve().parent / "k6_i300_parameters.json"
 
 
@@ -51,6 +55,9 @@ CONFIDENT_PATTERNS: List[tuple] = [
     (r'(?i)max_degree\s*=\s*(\d+)', "degree_bound"),
     (r'(?i)trace_length\s*=\s*(\d+)', "trace_length"),
     (r'(?i)log_domain\s*=\s*(\d+)', "log2_evaluation_domain_size"),
+    # doc-derived patterns: the soundness docs state these in plain text
+    (r'(?i)blowup\s*(\d+)', "rate_blowup"),
+    (r'\|\s*(\d+)\s*\|\s*\$?2\^', "query_count"),
 ]
 
 # Candidate patterns: suggestive literals that need human confirmation.
@@ -94,6 +101,9 @@ def scan_kun_source() -> List[Finding]:
     findings: List[Finding] = []
     if not KUN_SRC.is_dir():
         return findings
+    for doc in DOC_SOURCES:
+        if doc.exists():
+            findings.extend(_scan_file(doc))
     for path in sorted(KUN_SRC.rglob("*.py")):
         findings.extend(_scan_file(path))
     return findings

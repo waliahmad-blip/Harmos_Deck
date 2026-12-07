@@ -6332,7 +6332,43 @@ remain open.
 - Honesty boundary preserved: the citation is the repository's PARAPHRASE,
   not the sourced theorem text; theorem_constants_sourced_from_paper stays OPEN.
 
+### Session entry — repair round 2: extraction paths and citation wiring (2026-12-07)
+
+- VERDICT CONFIRMATIONS: marker-scoped recovery proved bf46fd7's gate was
+  285 passed / 6 xfailed and 75b9542's was 313 passed / 6 xfailed — both GREEN.
+  The only red commits remain 635f871 (1 failed) and 21a6cbf (6 failed).
+- TRUE root cause of the empty registry found: the extractor's BACKEND_ROOT
+  used parent.parent, but the module lives in dev/kun/, so every scan root
+  (KUN_SRC and DOC_SOURCES) resolved under dev/ and never existed. Fixed with
+  parents[2]; all roots verified before scanning.
+- Extractor now scans the soundness docs FIRST (doc provenance leads) and the
+  code corroboration in fri_config.py ('At blowup 16, that is 4 bits per
+  query') also lands. Expected: rate_blowup EXTRACTED=16, query_count
+  CONTESTED {32,33,40}, degree_bound found but deliberately UNMAPPED.
+- FRI module patched with the CORRECT anchor (PROTOCOL_PARAMETERS tuple):
+  rate fixed at 16 with dual provenance, proximity_error_convention added,
+  per_query_ratio_a annotated with the implied-but-unjustified 1/16.
+- Dishonest mapping removed: sos_prover's DEGREE_BOUND=8 (F6 SOS degree) is
+  NOT mapped onto the FRI trace degree; trace degree stays OPEN.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- ROOT CAUSE (635f871, corrected): the empty registry was caused by an
+  off-by-two BACKEND_ROOT in the extractor (parent.parent from dev/kun/
+  resolves to dev/, not the backend root), NOT by absent identifiers in the
+  Python source. The earlier register wording attributing it to unmatched
+  patterns is superseded by this entry.
+- WRONG-ANCHOR PATCH (21a6cbf, corrected): the citation patch anchored on
+  GATE_FRI_THEOREM in the FRI module, but that constant lives in the
+  statement module; both patch attempts therefore aborted. Fixed by anchoring
+  on the PROTOCOL_PARAMETERS tuple marker.
+- OVER-ESCAPED HEREDOC: the repair block's red-gate recorder searched for
+  literal backslash-n (double-escaped in a quoted heredoc) and crashed with
+  ValueError before writing. Fixed with real newlines; the halt itself worked.
+- GATE-RED HALT EXERCISED SUCCESSFULLY: the repair block went red (9 failed),
+  recorded the halt, and committed nothing — the rule worked as designed.
 
 ### Register clarification — 2026-12-07
 

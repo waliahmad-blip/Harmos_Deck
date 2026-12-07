@@ -140,3 +140,32 @@ def test_fixed_plus_open_equals_total(params):
     fixed = [p for p in params if p.is_fixed]
     open_ = [p for p in params if not p.is_fixed]
     assert len(fixed) + len(open_) == len(params)
+
+# ----------------------------------------------------------------------
+# Doc-derived extraction (KUN-SOUNDNESS.md discovery, repair of 635f871).
+# ----------------------------------------------------------------------
+
+def test_rate_extracted_from_soundness_doc(params):
+    rates = [p for p in params if p.extractor_key == "rate_blowup"]
+    assert rates, "rate_blowup missing from registry — doc scan inactive"
+    r = rates[0]
+    assert r.is_fixed, f"rate_blowup not extracted: {r.status}"
+    assert r.value == "16"
+    assert ("KUN-SOUNDNESS" in r.provenance
+            or "fri_config" in r.provenance), (
+        f"unexpected provenance: {r.provenance}")
+
+
+def test_query_count_contested_across_doc_table_rows(params):
+    qc = [p for p in params if p.extractor_key == "query_count"]
+    assert qc, "query_count missing from registry — doc scan inactive"
+    q = qc[0]
+    assert q.status == "contested", (
+        f"expected contested across 32/33/40 rows, got {q.status}")
+    assert len(q.distinct_values) >= 2
+    assert set(q.distinct_values) >= {"32", "33", "40"}
+
+
+def test_rate_in_registry_maps_to_fri_rate_parameter(params):
+    rates = [p for p in params if p.extractor_key == "rate_blowup"]
+    assert rates and rates[0].fri_name == "rate"
