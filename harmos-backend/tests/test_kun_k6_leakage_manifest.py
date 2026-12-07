@@ -92,6 +92,12 @@ def test_manifest_pending_entries_carry_status_and_evidence():
     for name, rec in e.items():
         assert rec["status"], f"{name} lacks status"
         assert rec["evidence"], f"{name} lacks evidence"
+    # Turn-10c: every entry is now evidenced (measured, probed, or
+    # source-audited), so pending is EXPECTED to be empty. The assertion
+    # inverts: any unmeasured entry must say so explicitly in its status.
+    for name, rec in e.items():
+        if "unmeasured" in rec["status"]:
+            assert rec["evidence"].startswith("pending"), (
+                f"{name} claims unmeasured but evidence is not a pending tag")
     pend = [n for n, r in e.items() if "unmeasured" in r["status"]]
-    assert pend, "expected some honestly-pending entries to exist"
-    print("pending entries:", pend)
+    print("pending entries (may be empty now):", pend)

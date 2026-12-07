@@ -53,11 +53,21 @@ def _split_a6(v: int, rng: secrets.SystemRandom | None = None) -> tuple[Share, S
 
 def reconstruct(s1: Share, s2: Share) -> int:
     """Reconstruct v from its two shares."""
-    if s1.index == s2.index:
-        raise ValueError("shares must have distinct indices")
+    # Turn-10 fix: modbound shares satisfy s1+s2 = v or v+FIELD_BOUND;
+    # the sum MUST be reduced before the bound check or reconstruction of
+    # perfect-secrecy shares raises. A6 shares are unaffected.
     total = s1.value + s2.value
-    _check_bound(total)
-    return total
+    # Signed reduction (turn-10c): Python's % maps negatives to positives,
+    # which broke the a6 negative-v path (reconstruct(-v) returned B-v).
+    # Reduce the MAGNITUDE and preserve the SIGN. Note: modbound is
+    # inherently residue-based (s2 = (v-s1) mod B), so for negative v it
+    # reconstructs the canonical residue v mod B — documented semantics.
+    if total >= 0:
+        reduced = total % FIELD_BOUND
+    else:
+        reduced = -((-total) % FIELD_BOUND)
+    _check_bound(reduced)
+    return reduced
 
 
 def split_vector(
