@@ -7261,6 +7261,14 @@ WINNER=F1_sum_ONE_c
 
 ## KUN failure register and final remediation gate
 
+- 2026-12-07 — ROOT CAUSE CLOSED: Lane B self-RED (20:29:50) and both recovery-gate rc=4 verdicts were pytest USAGE errors, not test failures. Cause: the standard gate list names tests/test_kun_k6_confidential_distinguisher.py, which does not exist because Lane A never launched — a resumed-session snapshot drifted from disk reality. Gate procedure amended: candidates are filtered to files existing on disk, and missing files are recorded at gate time.
+- 2026-12-07 — Lane B detached-run verdict (recorded for the register): RED_NO_COMMIT was a MISVERDICT — the guard revert was correctly applied and the integration module was green in the run's own output.
+- 2026-12-07 — Lane A detached-run verdict: NOT LAUNCHED (no log, no commit beyond 444d642). Requeued; A6 split site confirmed at zk_blinding.py:48 (s1 = r.randint(0, v)). Missing-from-gate noted above.
+- 2026-12-07 — Resolved: premature strategy-1 folded-accumulator guard reverted in src/harmos/lib/kun/integration.py; test_folded_agrees_with_flat green; filterwarnings landed in pyproject.toml (observed warnings 32 -> 3).
+### Gate-red halt (lane B revert) - 2026-12-07
+
+- integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
+
 ### Failure register addition - 2026-12-07
 
 - MARKER-MISATTRIBUTION BUG (found by census, fixed): the K5 do-now row carries NINE markers on ONE line; the caption updater replaced the line's FIRST emoji, so the PIN 1 caption landed on k5-field instead of k5-binding. Fixed with position-aware replacement (emoji searched after each key's own HTML comment); k5-field restored to field-spec wording; k5-binding now records PIN 1 closed in both implementations. Also normalized 7 emoji-less markers (the PQ correction set) so the tracker classifies them.

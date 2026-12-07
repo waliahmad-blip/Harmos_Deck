@@ -87,5 +87,6 @@ pytest_add_cli_args_test_selection = [
 debug = true
 
 [tool.pytest.ini_options]
+filterwarnings = ["ignore::pydantic.warnings.PydanticDeprecatedSince20"]
 norecursedirs = ["mutants", ".venv", ".git", "node_modules", "__pycache__", "harmos-pitch"]
 testpaths = ["tests"]
