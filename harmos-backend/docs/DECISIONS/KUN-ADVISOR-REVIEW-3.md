@@ -297,7 +297,7 @@ not relabel I300 as Q300.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 PARTIAL — Manifest renders the evidence-backed FRI field finding; final determination and any needed field bridge still open</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🟡 determination evidence rendered: fri_config parameters + field-usage scan + live arithmetic probe recorded in ~/dual_lane_turn3.log; bridge requirement or matching-field confirmation tracked from the probe verdict 
 
 ### Proposed architecture - statement kernel and profiles
 
