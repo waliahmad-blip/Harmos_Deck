@@ -449,3 +449,108 @@ def test_scratch_fold_rejects_malformed_inputs():
     for candidate in bad_challenges:
         with pytest.raises(ValueError):
             M["fold_coset_layer"](points, values, candidate)
+
+def _full_layer_fixture():
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+    domain = M["candidate_evaluation_domain"](statement)
+    points = domain["points"]
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(quotient, point))
+        for point in points
+    )
+    return statement, witness, quotient, points, values
+
+
+def _run_full_layer_reference(monkeypatch, alter_terminal=False):
+    statement, witness, quotient, points, values = _full_layer_fixture()
+    reference = M["FullLayerFoldingReference"](statement, witness, quotient)
+    draws = []
+
+    def draw():
+        # The complete current layer must already be fixed before sampling.
+        draws.append(len(reference._layers))
+        return tuple((len(draws) + index) % P for index in range(N))
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", draw)
+    for _ in range(1 + len(points).bit_length()):
+        alpha = reference.commit_layer(values)
+        if alpha is None:
+            break
+        points, values = M["fold_coset_layer"](points, values, alpha)
+        if alter_terminal and reference._degree_bound == 1:
+            if len(set(values)) != 1:
+                raise RuntimeError("honest terminal fixture is not constant")
+            values = tuple(
+                ((value[0] + 1) % P,) + value[1:] for value in values
+            )
+    else:
+        pytest.fail("reference did not reach a terminal layer")
+
+    assert draws == list(range(1, len(draws) + 1))
+    return reference
+
+
+def test_i300_full_layer_folding_reference_accepts_honest_quotient(monkeypatch):
+    reference = _run_full_layer_reference(monkeypatch)
+    assert reference.verify()
+    assert reference.verify()
+
+
+def test_i300_full_layer_folding_reference_rejects_changed_terminal(monkeypatch):
+    reference = _run_full_layer_reference(monkeypatch, alter_terminal=True)
+    # All terminal values were changed equally, so terminal constancy alone
+    # cannot detect this mismatch; the preceding fold must also be checked.
+    assert len(set(reference._layers[-1])) == 1
+    assert not reference.verify()
+    assert not reference.verify()
+
+
+def test_i300_full_layer_folding_reference_rejects_wrong_initial_layer(monkeypatch):
+    statement, witness, quotient, _, values = _full_layer_fixture()
+    reference = M["FullLayerFoldingReference"](statement, witness, quotient)
+    changed = (((values[0][0] + 1) % P,) + values[0][1:],) + values[1:]
+
+    def forbidden():
+        pytest.fail("wrong initial layer reached challenge sampling")
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", forbidden)
+    with pytest.raises(ValueError, match="initial layer"):
+        reference.commit_layer(changed)
+    assert not reference.verify()
+
+
+def test_i300_full_layer_folding_reference_rejects_invalid_quotient():
+    statement, witness, quotient, _, _ = _full_layer_fixture()
+    changed = ((quotient[0] + 1) % P,) + quotient[1:]
+    with pytest.raises(ValueError, match="quotient identity"):
+        M["FullLayerFoldingReference"](statement, witness, changed)
+
+
+def test_i300_full_layer_folding_reference_rejects_malformed_layer(monkeypatch):
+    statement, witness, quotient, _, values = _full_layer_fixture()
+    reference = M["FullLayerFoldingReference"](statement, witness, quotient)
+
+    def forbidden():
+        pytest.fail("malformed layer reached challenge sampling")
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", forbidden)
+    with pytest.raises(ValueError, match="layer"):
+        reference.commit_layer(list(values))
+    assert not reference.verify()
+
+
+def test_i300_full_layer_folding_reference_sampler_failure_closes_state(monkeypatch):
+    statement, witness, quotient, _, values = _full_layer_fixture()
+    reference = M["FullLayerFoldingReference"](statement, witness, quotient)
+
+    def unavailable():
+        raise RuntimeError("sampling exhausted")
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", unavailable)
+    with pytest.raises(RuntimeError, match="sampling failed"):
+        reference.commit_layer(values)
+    assert not reference.verify()
+    with pytest.raises(RuntimeError, match="closed"):
+        reference.commit_layer(values)

@@ -382,3 +382,105 @@ def fold_coset_layer(points, values, alpha):
     if len(set(next_points)) != half:
         raise RuntimeError("squared coset points are not distinct")
     return tuple(next_points), tuple(next_values)
+
+class FullLayerFoldingReference:
+    """Full-data reference for staged folding, not a committed-oracle proof.
+
+    The witness and quotient are checked before any challenge is drawn.
+    Each complete layer is fixed before its challenge. Verification reads
+    every layer and performs every fold; it is not succinct or zero knowledge.
+    """
+
+    def __init__(self, statement, witness, quotient):
+        prepared = _prepare(statement, witness)
+        if prepared is None:
+            raise ValueError("invalid or unsupported Section 2 statement or witness")
+        a, b, c, vanishing, _, count = prepared
+        if not _valid_quotient(quotient, count):
+            raise ValueError("invalid quotient")
+
+        numerator = _add(_multiply(a, b), _negative(c))
+        if numerator != _multiply(vanishing, quotient):
+            raise ValueError("quotient identity does not hold exactly")
+
+        domain = candidate_evaluation_domain(statement)
+        points = domain["points"]
+        bound = max(1, count - 1)
+        if bound >= len(points):
+            raise RuntimeError("coefficient bound must be smaller than the domain")
+
+        self._initial_points = points
+        self._next_points = points
+        self._degree_bound = bound
+        self._expected_first = tuple(
+            (_evaluate(quotient, point),) + (0,) * (DEGREE - 1)
+            for point in points
+        )
+        self._layers = []
+        self._alphas = []
+        self._terminal = False
+        self._failed = False
+        self._result = None
+
+    def commit_layer(self, values):
+        """Fix a complete layer and then draw its challenge when required."""
+        if self._failed or self._terminal:
+            raise RuntimeError("reference is closed")
+        if (
+            type(values) is not tuple
+            or len(values) != len(self._next_points)
+            or not all(_canonical_extension_element(value) for value in values)
+        ):
+            raise ValueError("layer must contain canonical extension elements")
+
+        if not self._layers and values != self._expected_first:
+            self._failed = True
+            raise ValueError("initial layer does not match the supplied quotient")
+
+        self._layers.append(values)
+        if self._degree_bound == 1:
+            self._terminal = True
+            return None
+
+        if len(self._next_points) < 2:
+            self._failed = True
+            raise RuntimeError("domain exhausted before reaching the terminal bound")
+        try:
+            alpha = _ALGEBRAIC["sample_challenge"]()
+        except Exception as error:
+            self._failed = True
+            raise RuntimeError("challenge sampling failed") from error
+        if not _canonical_extension_element(alpha):
+            self._failed = True
+            raise RuntimeError("challenge sampler returned a noncanonical element")
+
+        self._alphas.append(alpha)
+        half = len(self._next_points) // 2
+        self._next_points = tuple(
+            point * point % P for point in self._next_points[:half]
+        )
+        self._degree_bound = (self._degree_bound + 1) // 2
+        return alpha
+
+    def verify(self):
+        """Recompute every fold and check the complete terminal layer."""
+        if self._result is not None:
+            return self._result
+        if self._failed or not self._terminal:
+            return False
+
+        points = self._initial_points
+        for index, alpha in enumerate(self._alphas):
+            next_points, next_values = fold_coset_layer(
+                points, self._layers[index], alpha
+            )
+            if next_values != self._layers[index + 1]:
+                self._result = False
+                return False
+            points = next_points
+
+        terminal = self._layers[-1]
+        self._result = bool(terminal) and all(
+            value == terminal[0] for value in terminal
+        )
+        return self._result

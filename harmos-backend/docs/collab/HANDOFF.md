@@ -6424,3 +6424,20 @@ must pass the actual ratchet before this commit.
 The standalone FRI field bridge, FRI theorem and query count, complete
 KUN statement, folded binding, transcript mode review, and recorded K5
 pins remain open.
+
+### K6 I300: full-layer folding reference
+
+A bounded Section 2 research reference now checks the full quotient
+identity before accepting an initial evaluation layer. It fixes each
+complete layer before drawing the next degree-11 challenge, then
+recomputes every fold and checks the entire terminal layer. Tests cover
+the actual Section 2 quotient, challenge order, a changed constant
+terminal layer, invalid initial data, malformed layers, and sampler
+failure.
+
+This is a full-data reference, not an ideal commitment implementation,
+Merkle proof, query protocol, succinct verifier, zero-knowledge argument,
+or FRI proximity theorem. It does not establish a full KUN statement or
+I300 soundness. The applicable theorem, query count, committed-oracle
+construction, masking degrees, and complete error ledger remain open.
+The K5 failure register and existing strict pins remain unchanged.
