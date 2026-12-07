@@ -6351,7 +6351,34 @@ remain open.
 - Dishonest mapping removed: sos_prover's DEGREE_BOUND=8 (F6 SOS degree) is
   NOT mapped onto the FRI trace degree; trace degree stays OPEN.
 
+### Session entry — lambda binding landed and advisor markers swept (2026-12-07)
+
+- The Section 3 lambda-spectrum binding is landed: lambda in the spectrum of
+  the 2x2 operator M iff lambda^2 - tr(M)*lambda + det(M) = 0, exact over the
+  degree-11 KoalaBear extension (x^11 + x + 6), companion-matrix differential
+  tests, impostor rejection, exactness under matrix perturbation. The statement
+  wire s3.eigenvalue_lambda remains UNBOUND until the constraint is an R1CS row.
+- Founder-decision continuity reaffirmed: separate lambda/tau, non-strict
+  acceptance, zero residual target (on record since 453596f); the binding is
+  orthogonal to the tau boundary and consistent with it.
+- Full advisor-marker sweep performed: all markers printed with a status
+  census; captions updated only where this session's commits advanced the work
+  (operator, targets, i300-profile, k6-fri, k6-degree). Advisor wording preserved.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- BLOCK-AUTHORED BUG CAUGHT BY GATE (lambda block): companion_matrix emitted
+  [[0,-det],[1,-tr]] (bottom-right sign inverted), giving trace -tr and
+  characteristic polynomial lambda^2 + tr*lambda + det — wrong roots. Three
+  spectrum tests failed correctly and the halt-before-commit rule held the
+  commit (no red landing). Fixed to [[0,-det],[1,tr]] and verified against
+  trace/det/root assertions before the gate rerun.
+
+### Gate-red halt (lambda binding block) - 2026-12-07
+
+- The lambda-binding targeted gate failed; per the halt-before-commit rule nothing was committed. Full pytest output retained at /tmp/harmos_lambda_gate.txt for the next diagnosis.
 
 ### Failure register addition — 2026-12-07
 
