@@ -6480,3 +6480,23 @@ cryptographic commitment. This is not a Merkle opening protocol, a
 succinct verifier, a selected FRI theorem, a derived query count, or an
 end-to-end I300 soundness claim. The existing K5 failure register and
 strict pins remain open.
+
+### K6 I300: extension-layer Merkle opening experiment
+
+The bounded research reference now constructs SHA-512 Merkle trees over
+canonical degree-11 extension elements. Leaf frames include the layer,
+layer size, index, and canonical coefficient encoding; node frames use a
+separate domain and include the layer, size, and depth. Tests cover
+openings, altered roots and paths, incorrect indices and layer identifiers,
+noncanonical values, and a framing check.
+
+An in-process folding reference records each layer root before drawing its
+fold challenge and checks locally generated openings after query sampling.
+It retains complete trees and layers and does not define a serialized proof
+or an externally enforced commitment protocol.
+
+This is an unreviewed research experiment. A 64-byte digest is not the
+advisor's separate wide-digest Q300 experiment. No FRI theorem, derived
+query count, Fiat-Shamir reduction, independent hash review, or end-to-end
+I300 or Q300 security claim is established. Existing K5 pins and the
+failure register remain open.

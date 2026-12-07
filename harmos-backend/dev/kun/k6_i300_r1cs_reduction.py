@@ -563,3 +563,262 @@ class SampledFoldingReference(FullLayerFoldingReference):
 
         self._result = True
         return True
+
+from dataclasses import dataclass as _i300_dataclass
+import hashlib as _i300_hashlib
+import hmac as _i300_hmac
+
+_I300_MERKLE_LEAF = b"HARMOS-KUN-I300-MERKLE-LEAF\x00"
+_I300_MERKLE_NODE = b"HARMOS-KUN-I300-MERKLE-NODE\x00"
+_I300_MERKLE_DIGEST_BYTES = 64
+_I300_MERKLE_MAX_LAYER = 32
+
+
+def _i300_merkle_u32(value):
+    if type(value) is not int or not 0 <= value < (1 << 32):
+        raise ValueError("value must be a canonical unsigned 32-bit integer")
+    return value.to_bytes(4, "big")
+
+
+def _i300_merkle_leaf(layer, count, index, value):
+    if not _canonical_extension_element(value):
+        raise ValueError("leaf must be a canonical extension element")
+    frame = (
+        _I300_MERKLE_LEAF
+        + _i300_merkle_u32(layer)
+        + _i300_merkle_u32(count)
+        + _i300_merkle_u32(index)
+        + _FIELD["encode"](value)
+    )
+    return _i300_hashlib.sha512(frame).digest()
+
+
+def _i300_merkle_node(layer, count, depth, left, right):
+    if (
+        type(left) is not bytes
+        or type(right) is not bytes
+        or len(left) != _I300_MERKLE_DIGEST_BYTES
+        or len(right) != _I300_MERKLE_DIGEST_BYTES
+    ):
+        raise ValueError("Merkle child digests must be canonical bytes")
+    frame = (
+        _I300_MERKLE_NODE
+        + _i300_merkle_u32(layer)
+        + _i300_merkle_u32(count)
+        + _i300_merkle_u32(depth)
+        + left
+        + right
+    )
+    return _i300_hashlib.sha512(frame).digest()
+
+
+@_i300_dataclass(frozen=True, slots=True)
+class I300MerkleOpening:
+    value: tuple
+    path: tuple
+
+
+class I300MerkleLayer:
+    """Full in-memory layer tree for research; not a production commitment."""
+
+    def __init__(self, layer, values):
+        if type(layer) is not int or not 0 <= layer <= _I300_MERKLE_MAX_LAYER:
+            raise ValueError("invalid layer identifier")
+        if (
+            type(values) is not tuple
+            or not values
+            or len(values) > (1 << MAX_EVALUATION_LOG_SIZE)
+            or len(values) & (len(values) - 1)
+            or not all(_canonical_extension_element(value) for value in values)
+        ):
+            raise ValueError("layer values must be canonical and power-of-two sized")
+
+        count = len(values)
+        levels = [tuple(
+            _i300_merkle_leaf(layer, count, index, value)
+            for index, value in enumerate(values)
+        )]
+        depth = 0
+        while len(levels[-1]) > 1:
+            previous = levels[-1]
+            levels.append(tuple(
+                _i300_merkle_node(
+                    layer, count, depth, previous[index], previous[index + 1]
+                )
+                for index in range(0, len(previous), 2)
+            ))
+            depth += 1
+
+        self._layer = layer
+        self._values = values
+        self._levels = tuple(levels)
+
+    @property
+    def root(self):
+        return self._levels[-1][0]
+
+    @property
+    def count(self):
+        return len(self._values)
+
+    def open(self, index):
+        if type(index) is not int or not 0 <= index < self.count:
+            raise ValueError("opening index outside the layer")
+        position = index
+        path = []
+        for level in self._levels[:-1]:
+            path.append(level[position ^ 1])
+            position //= 2
+        return I300MerkleOpening(self._values[index], tuple(path))
+
+
+def verify_i300_merkle_opening(root, layer, count, index, opening):
+    """Verify against the caller-supplied root, layer, count, and index."""
+    if (
+        type(root) is not bytes
+        or len(root) != _I300_MERKLE_DIGEST_BYTES
+        or type(layer) is not int
+        or not 0 <= layer <= _I300_MERKLE_MAX_LAYER
+        or type(count) is not int
+        or not 1 <= count <= (1 << MAX_EVALUATION_LOG_SIZE)
+        or count & (count - 1)
+        or type(index) is not int
+        or not 0 <= index < count
+        or type(opening) is not I300MerkleOpening
+        or not _canonical_extension_element(opening.value)
+        or type(opening.path) is not tuple
+        or len(opening.path) != count.bit_length() - 1
+        or any(
+            type(sibling) is not bytes
+            or len(sibling) != _I300_MERKLE_DIGEST_BYTES
+            for sibling in opening.path
+        )
+    ):
+        return False
+
+    digest = _i300_merkle_leaf(layer, count, index, opening.value)
+    position = index
+    for depth, sibling in enumerate(opening.path):
+        if position & 1:
+            digest = _i300_merkle_node(layer, count, depth, sibling, digest)
+        else:
+            digest = _i300_merkle_node(layer, count, depth, digest, sibling)
+        position //= 2
+    return _i300_hmac.compare_digest(digest, root)
+
+
+class MerkleCommittedFoldingReference(SampledFoldingReference):
+    """In-process folding reference with locally recorded layer roots.
+
+    This is not a serialized proof protocol. Roots, full trees, and layers
+    are held locally; no end-to-end commitment or FRI theorem is claimed.
+    """
+
+    def __init__(self, statement, witness, quotient, query_count):
+        super().__init__(statement, witness, quotient, query_count)
+        self._trees = []
+        self._roots = []
+
+    def commit_layer(self, values):
+        if self._failed or self._terminal:
+            raise RuntimeError("reference is closed")
+        tree = I300MerkleLayer(len(self._trees), values)
+        self._trees.append(tree)
+        self._roots.append(tree.root)
+        try:
+            return super().commit_layer(values)
+        except Exception:
+            self._trees.pop()
+            self._roots.pop()
+            raise
+
+    def verify(self):
+        if self._result is not None:
+            return self._result
+        if (
+            self._failed
+            or not self._terminal
+            or len(self._trees) != len(self._alphas) + 1
+            or len(self._roots) != len(self._trees)
+        ):
+            return False
+
+        initial_size = len(self._initial_points)
+        queries = []
+        try:
+            for _ in range(self._query_count):
+                index = _i300_query_secrets.randbelow(initial_size)
+                if type(index) is not int or not 0 <= index < initial_size:
+                    self._failed = True
+                    return False
+                queries.append(index)
+        except Exception:
+            self._failed = True
+            return False
+        self._queries = tuple(queries)
+
+        terminal_tree = self._trees[-1]
+        terminal_value = None
+        for index in range(terminal_tree.count):
+            opening = terminal_tree.open(index)
+            if not verify_i300_merkle_opening(
+                self._roots[-1], len(self._trees) - 1,
+                terminal_tree.count, index, opening
+            ):
+                self._result = False
+                return False
+            if terminal_value is None:
+                terminal_value = opening.value
+            elif opening.value != terminal_value:
+                self._result = False
+                return False
+        if terminal_value is None:
+            self._result = False
+            return False
+
+        inverse_two = pow(2, -1, P)
+        for initial_index in self._queries:
+            points = self._initial_points
+            index = initial_index
+            for layer, alpha in enumerate(self._alphas):
+                tree = self._trees[layer]
+                next_tree = self._trees[layer + 1]
+                half = len(points) // 2
+                if half < 1 or tree.count != len(points) or next_tree.count != half:
+                    self._result = False
+                    return False
+
+                low = index % half
+                high = low + half
+                x = points[low]
+                if points[high] != (-x) % P:
+                    self._result = False
+                    return False
+
+                left = tree.open(low)
+                right = tree.open(high)
+                next_opening = next_tree.open(low)
+                if not (
+                    verify_i300_merkle_opening(self._roots[layer], layer, tree.count, low, left)
+                    and verify_i300_merkle_opening(self._roots[layer], layer, tree.count, high, right)
+                    and verify_i300_merkle_opening(
+                        self._roots[layer + 1], layer + 1, next_tree.count, low, next_opening
+                    )
+                ):
+                    self._result = False
+                    return False
+
+                negative_right = tuple((-coefficient) % P for coefficient in right.value)
+                even = _scale_extension(_FIELD["add"](left.value, right.value), inverse_two)
+                odd_scale = inverse_two * pow(x, -1, P) % P
+                odd = _scale_extension(_FIELD["add"](left.value, negative_right), odd_scale)
+                expected = _FIELD["add"](even, _FIELD["multiply"](alpha, odd))
+                if expected != next_opening.value:
+                    self._result = False
+                    return False
+
+                index = low
+                points = tuple(point * point % P for point in points[:half])
+
+        self._result = True
+        return True

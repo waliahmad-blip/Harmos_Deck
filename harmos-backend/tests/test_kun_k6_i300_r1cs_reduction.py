@@ -665,3 +665,120 @@ def test_i300_sampled_folding_reference_rejects_invalid_counts(query_count):
     statement, witness, quotient, _, _ = _full_layer_fixture()
     with pytest.raises(ValueError, match="query count"):
         M["SampledFoldingReference"](statement, witness, quotient, query_count)
+
+def _merkle_test_values(count):
+    return tuple(
+        tuple((index + coefficient) % P for coefficient in range(N))
+        for index in range(count)
+    )
+
+
+@pytest.mark.parametrize("count", [1, 2, 8, 128])
+def test_i300_merkle_layer_opens_canonical_elements(count):
+    values = _merkle_test_values(count)
+    tree = M["I300MerkleLayer"](3, values)
+    assert len(tree.root) == 64
+    assert tree.count == count
+    for index in sorted({0, count // 2, count - 1}):
+        opening = tree.open(index)
+        assert opening.value == values[index]
+        assert len(opening.path) == count.bit_length() - 1
+        assert M["verify_i300_merkle_opening"](tree.root, 3, count, index, opening)
+
+
+def test_i300_merkle_leaf_frame_matches_declared_encoding():
+    import hashlib
+
+    value = tuple(range(N))
+    tree = M["I300MerkleLayer"](2, (value,))
+    frame = (
+        b"HARMOS-KUN-I300-MERKLE-LEAF" + bytes(1)
+        + (2).to_bytes(4, "big")
+        + (1).to_bytes(4, "big")
+        + (0).to_bytes(4, "big")
+        + b"".join(coefficient.to_bytes(4, "little") for coefficient in value)
+    )
+    assert tree.root == hashlib.sha512(frame).digest()
+
+
+def test_i300_merkle_openings_reject_tampering_and_malformed_values():
+    tree = M["I300MerkleLayer"](2, _merkle_test_values(8))
+    opening = tree.open(3)
+    verify = M["verify_i300_merkle_opening"]
+    assert verify(tree.root, 2, 8, 3, opening)
+
+    changed_root = bytes([tree.root[0] ^ 1]) + tree.root[1:]
+    changed_sibling = bytes([opening.path[0][0] ^ 1]) + opening.path[0][1:]
+    changed_path = (changed_sibling,) + opening.path[1:]
+    changed_value = ((opening.value[0] + 1) % P,) + opening.value[1:]
+
+    assert not verify(changed_root, 2, 8, 3, opening)
+    assert not verify(tree.root, 1, 8, 3, opening)
+    assert not verify(tree.root, 2, 16, 3, opening)
+    assert not verify(tree.root, 2, 8, 2, opening)
+    assert not verify(tree.root, 2, 8, True, opening)
+    assert not verify(tree.root, 2, 8, 3, replace(opening, path=changed_path))
+    assert not verify(tree.root, 2, 8, 3, replace(opening, path=opening.path[:-1]))
+    assert not verify(tree.root, 2, 8, 3, replace(opening, value=changed_value))
+    assert not verify(tree.root, 2, 8, 3, replace(opening, value=(P,) + opening.value[1:]))
+
+
+def test_i300_merkle_layer_rejects_invalid_inputs():
+    values = _merkle_test_values(2)
+    for layer, candidate in (
+        (True, values),
+        (33, values),
+        (0, ()),
+        (0, values + values[:1]),
+        (0, ((P,) + (0,) * (N - 1),)),
+    ):
+        with pytest.raises(ValueError):
+            M["I300MerkleLayer"](layer, candidate)
+    tree = M["I300MerkleLayer"](0, values)
+    for index in (-1, 2, True):
+        with pytest.raises(ValueError):
+            tree.open(index)
+
+
+def test_i300_merkle_folding_reference_fixes_roots_before_challenges(monkeypatch):
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+    points = M["candidate_evaluation_domain"](statement)["points"]
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(quotient, point))
+        for point in points
+    )
+    reference = M["MerkleCommittedFoldingReference"](
+        statement, witness, quotient, 3
+    )
+    challenges = []
+
+    def draw_challenge():
+        assert len(reference._roots) == len(reference._layers)
+        assert reference._roots[-1] == reference._trees[-1].root
+        challenges.append(len(reference._roots))
+        return tuple((len(challenges) + index) % P for index in range(N))
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", draw_challenge)
+    for _ in range(1 + len(points).bit_length()):
+        alpha = reference.commit_layer(values)
+        if alpha is None:
+            break
+        points, values = M["fold_coset_layer"](points, values, alpha)
+    else:
+        pytest.fail("reference did not reach a terminal layer")
+
+    calls = []
+
+    def draw_index(limit):
+        assert reference._terminal
+        assert len(reference._roots) == len(reference._trees)
+        calls.append(limit)
+        return 0
+
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", draw_index)
+    assert reference.verify()
+    assert reference._queries == (0, 0, 0)
+    assert len(calls) == 3
+    assert challenges == list(range(1, len(challenges) + 1))
