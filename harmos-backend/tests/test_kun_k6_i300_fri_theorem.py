@@ -94,9 +94,29 @@ def test_per_query_ratio_is_not_estimated_from_rate(report):
     assert "code rate" in p.provenance or "rate" in p.provenance
 
 
-def test_all_theorem_parameters_currently_unfixed(report):
-    # Honest as of this commit: none of the theorem inputs is pinned.
-    assert len(report.unfixed_parameters()) == len(report.parameters)
+def test_rate_parameter_now_fixed_with_citation_provenance(report):
+    rate = [x for x in report.parameters if x.name == "rate"][0]
+    assert rate.is_fixed and str(rate.value) == "16"
+    assert "KUN-SOUNDNESS.md" in rate.provenance
+    assert "paraphrase" in rate.provenance
+
+
+def test_proximity_convention_parameter_present(report):
+    conv = [x for x in report.parameters
+            if x.name == "proximity_error_convention"][0]
+    assert conv.is_fixed
+    assert "blowup" in str(conv.value)
+
+
+def test_exactly_the_citation_derived_parameters_are_fixed(report):
+    fixed = {x.name for x in report.parameters if x.is_fixed}
+    assert fixed == {"rate", "proximity_error_convention"}
+
+
+def test_per_query_ratio_still_open_pending_sourced_theorem(report):
+    a = [x for x in report.parameters if x.name == "per_query_ratio_a"][0]
+    assert not a.is_fixed
+    assert "1/16" in a.provenance
 
 
 def test_challenge_field_row_references_the_candidate(report):
@@ -224,3 +244,29 @@ def test_summary_mentions_gate_and_open_counts(report):
     assert "KUN-I300-FRI-THEOREM-GATE" in s
     assert "open" in s
     assert "UNFIXED" in s
+
+# ----------------------------------------------------------------------
+# Citation-derived consistency (KUN-SOUNDNESS.md discovery).
+# ----------------------------------------------------------------------
+
+def test_query_count_matches_repo_soundness_table(fri):
+    """The repo table: 33 queries at blowup 16 give 2^-132. Under the
+    convention a = 1/16 the advisor formula reproduces it exactly."""
+    assert fri.query_count_for_allocation(132, 1.0 / 16.0) == 33
+    assert fri.query_count_for_allocation(128, 1.0 / 16.0) == 32
+    assert fri.query_count_for_allocation(160, 1.0 / 16.0) == 40
+
+
+def test_repo_soundness_doc_exists_and_cites_the_theorem():
+    doc = BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS.md"
+    assert doc.exists(), "citation provenance doc missing"
+    text = doc.read_text(encoding="utf-8")
+    assert "ICALP 2018" in text
+    assert "Theorem 1.2" in text
+    assert "1/16" in text
+
+
+def test_repo_citation_is_flagged_as_paraphrase(fri):
+    src = Path(fri.__file__).read_text(encoding="utf-8")
+    assert "paraphrase" in src
+    assert "REPO_SOUNDNESS_DOC" in src

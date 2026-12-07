@@ -6318,7 +6318,31 @@ remain open.
 - Overlaps K5 item 6 (degree and statement binding): whatever the extractor
   confidently fixes feeds both the FRI ledger and that audit item.
 
+### Session entry — FRI rate bound to the in-repo citation (2026-12-07)
+
+- Discovery: an essential-evidence recon run surfaced the in-repo FRI citation
+  at docs/DECISIONS/KUN-SOUNDNESS.md:23-37 — ICALP 2018 Theorem 1.2 at
+  rho = 1/16, convention eps_prox ~= 16^-n_q, table row 33 queries -> 2^-132.
+- Wired into the FRI ledger: `rate` flipped to fixed value 16 with file:line
+  citation provenance; new `proximity_error_convention` parameter recorded;
+  `per_query_ratio_a` annotated with the implied-but-unjustified a = 1/16;
+  REPO_SOUNDNESS_DOC constant added. Contract tests now pin the citation
+  provenance and reproduce the repo's 33/32/40-query table from the advisor
+  formula at a = 1/16.
+- Honesty boundary preserved: the citation is the repository's PARAPHRASE,
+  not the sourced theorem text; theorem_constants_sourced_from_paper stays OPEN.
+
 ## KUN failure register and final remediation gate
+
+### Register clarification — 2026-12-07
+
+- MISIDENTIFICATION RISK (closed): the verdict line '8 passed, 32 warnings'
+  pasted from an early-session log is the TOMBSTONE RATCHET, not a targeted
+  K5/K6 gate; both pasted logs (HEAD 453596f, timestamps 07:40/07:47) predate
+  bf46fd7 and 75b9542. The outstanding targeted-gate verdicts for the statement
+  and FRI test files were recovered from the retained run logs
+  (/tmp/harmos_stmt_run2.log, /tmp/harmos_fri_run.log) in the following
+  session's Phase 0 and are recorded there verbatim.
 
 ### Failure register addition — 2026-12-07
 
