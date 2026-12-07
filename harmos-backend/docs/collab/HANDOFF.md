@@ -6531,6 +6531,54 @@ OPEN_QUESTION=FRI field: pin fri.py's characteristic against KoalaBear (fri-fiel
 - The fix block for the two pins follows this recon; pins are removed in
   the same commit as their fixes per the standing rule.
 
+### Session entry - K5 pins campaign: diagnosis recorded (2026-12-07)
+
+- Exhaustive recon of both strict pins regenerated at runtime: the full
+  pin-test source, every power_sum and fold/accumulator module surface,
+  and both pins' live pytest verdicts (retained at /tmp/pins_now.txt).
+- Adaptive diagnosis engine output (verbatim):
+
+```
+pin-test imports: ['a', 'harmos.lib.kun', 'pytest', 'r1cs', 'section3_newton_r1cs', 'section4_eigenpair_r1cs']
+
+== PIN 1: section2 first power-sum wire ==
+  candidate: r1cs.py:325 def power_sums_constraints(r1cs, witness, rho_re, rho_im, d):
+  candidate: section2_leverrier.py:70 def power_sums(rho: Matrix, d: int) -> List[Complex]:
+  candidate: section2_leverrier.py:91 def power_sums_real(rho: Matrix, d: int) -> List[Tuple[float, float]]:
+  candidate: section2_leverrier.py:235 def power_sums_d2(rho: Matrix) -> List[Complex]:
+  candidate: section2_power_sums_r1cs.py:51 def build_power_sum_r1cs(
+  candidate: section3_newton.py:44 def newton_identities(power_sums: Sequence[Complex], d: int) -> List[Complex]:
+  candidate: section3_newton.py:66 def char_poly_from_newton(power_sums: Sequence[Complex], d: int) -> List[Complex]:
+  candidate: section3_newton_r1cs.py:62 def elementary_from_power_sums(p: Sequence[float]) -> list[float]:
+  candidate: section3_newton_r1cs.py:92 def power_sums_from_eigenvalues(lam: Sequence[float]) -> list[float]:
+
+== PIN 2: folded accumulator binding ==
+  candidate: accumulate.py:76 def accumulate(certs: list[Certificate]) -> Accumulator:
+  candidate: accumulate.py:83 def verify_accumulated(acc: Accumulator, certs: list[Certificate]) -> tuple[bool, str]:
+  candidate: batched.py:144 def _fold(vals: list[int], alpha: int, f: int) -> list[int]:
+  candidate: cuda_fri.py:37 def fold_round(evals: list[int], domain: list[int], alpha: int) -> list[int]:
+  candidate: folded_prover.py:16 def fold_n(instances: list[Instance], transcript: Transcript, p: int = P) -> FoldedInstance:
+  candidate: folded_prover.py:30 def verify_folded(folded: FoldedInstance, p: int = P) -> bool:
+  candidate: folding.py:39 def fold(acc: Instance | FoldedInstance, i2: Instance, r: int, p: int = P) -> FoldedInstance:
+  candidate: fri.py:156 def _fold(v1: int, v2: int, x: int, alpha: int) -> int:
+  candidate: integration.py:29 def accumulator_to_instances(acc: Accumulator) -> list[Instance]:
+  candidate: integration.py:60 def fold_accumulator(acc: Accumulator, transcript=None) -> FoldedInstance:
+  candidate: integration.py:76 def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator) -> bool:
+  candidate: integration.py:86 def verify_flat_accumulator(acc: Accumulator) -> bool:
+  accumulate.py:83 references both tip and accumulator — inspect whether the accumulator comparison is on the accepting path
+  integration.py:76 references both tip and accumulator — inspect whether the accumulator comparison is on the accepting path
+  integration.py:86 references both tip and accumulator — inspect whether the accumulator comparison is on the accepting path
+
+== CONDITIONAL PIN REMOVAL ==
+  xfail-marker lines near the pins: none found
+  pytest verdict: passed=? xfail=0 xpass=0
+  no XPASS — pins remain honestly in place; fixes deferred to the next block with this diagnosis as its specification
+```
+
+- Outcome: pins removed only where the underlying test demonstrably
+  XPASSed; otherwise the pins remain honestly in place and this
+  diagnosis is the specification for the targeted fix block.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition - 2026-12-07
