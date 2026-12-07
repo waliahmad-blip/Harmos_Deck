@@ -484,3 +484,82 @@ class FullLayerFoldingReference:
             value == terminal[0] for value in terminal
         )
         return self._result
+
+import secrets as _i300_query_secrets
+
+
+class SampledFoldingReference(FullLayerFoldingReference):
+    """Bounded in-process simulation of sampled folding checks.
+
+    Complete layers remain in memory. The query count is a trusted
+    experiment parameter, not a theorem-derived security parameter.
+    Python-private state is not a cryptographic commitment.
+    """
+
+    MAX_QUERIES = 64
+
+    def __init__(self, statement, witness, quotient, query_count):
+        if type(query_count) is not int or not 1 <= query_count <= self.MAX_QUERIES:
+            raise ValueError("invalid trusted query count")
+        super().__init__(statement, witness, quotient)
+        self._query_count = query_count
+        self._queries = None
+
+    def verify(self):
+        """Sample after the terminal layer, then check selected fold chains."""
+        if self._result is not None:
+            return self._result
+        if self._failed or not self._terminal:
+            return False
+
+        initial_size = len(self._initial_points)
+        queries = []
+        try:
+            for _ in range(self._query_count):
+                index = _i300_query_secrets.randbelow(initial_size)
+                if type(index) is not int or not 0 <= index < initial_size:
+                    self._failed = True
+                    return False
+                queries.append(index)
+        except Exception:
+            self._failed = True
+            return False
+        self._queries = tuple(queries)
+
+        terminal = self._layers[-1]
+        if not terminal or any(value != terminal[0] for value in terminal):
+            self._result = False
+            return False
+
+        inverse_two = pow(2, -1, P)
+        for initial_index in self._queries:
+            points = self._initial_points
+            index = initial_index
+            for round_index, alpha in enumerate(self._alphas):
+                half = len(points) // 2
+                if half < 1:
+                    self._result = False
+                    return False
+                low = index % half
+                x = points[low]
+                if points[low + half] != (-x) % P:
+                    self._result = False
+                    return False
+
+                layer = self._layers[round_index]
+                left = layer[low]
+                right = layer[low + half]
+                negative_right = tuple((-coefficient) % P for coefficient in right)
+                even = _scale_extension(_FIELD["add"](left, right), inverse_two)
+                odd_scale = inverse_two * pow(x, -1, P) % P
+                odd = _scale_extension(_FIELD["add"](left, negative_right), odd_scale)
+                expected = _FIELD["add"](even, _FIELD["multiply"](alpha, odd))
+
+                if expected != self._layers[round_index + 1][low]:
+                    self._result = False
+                    return False
+                index = low
+                points = tuple(point * point % P for point in points[:half])
+
+        self._result = True
+        return True

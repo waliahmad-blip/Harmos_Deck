@@ -554,3 +554,114 @@ def test_i300_full_layer_folding_reference_sampler_failure_closes_state(monkeypa
     assert not reference.verify()
     with pytest.raises(RuntimeError, match="closed"):
         reference.commit_layer(values)
+
+def _sampled_folding_fixture(query_count):
+    statement = example()
+    witness = M["_POWER"]["honest_witness"](statement)
+    quotient = M["honest_quotient"](statement, witness)
+    domain = M["candidate_evaluation_domain"](statement)
+    points = domain["points"]
+    values = tuple(
+        _fold_test_embed(_fold_test_base_evaluate(quotient, point))
+        for point in points
+    )
+    reference = M["SampledFoldingReference"](
+        statement, witness, quotient, query_count
+    )
+    return reference, points, values
+
+
+def _commit_sampled_layers(
+    reference, points, values, monkeypatch, change_terminal=False, change_second=False
+):
+    challenges = []
+
+    def draw_challenge():
+        challenges.append(len(reference._layers))
+        return tuple((len(challenges) + index) % P for index in range(N))
+
+    monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", draw_challenge)
+    for round_index in range(1 + len(points).bit_length()):
+        supplied = values
+        if change_second and round_index == 1:
+            supplied = (((values[0][0] + 1) % P,) + values[0][1:],) + values[1:]
+
+        alpha = reference.commit_layer(supplied)
+        if alpha is None:
+            break
+
+        # Continue the honest sequence even when the supplied second layer
+        # was altered, so the sampled transition itself must detect it.
+        points, values = M["fold_coset_layer"](points, values, alpha)
+        if change_terminal and reference._degree_bound == 1:
+            if len(set(values)) != 1:
+                raise RuntimeError("honest terminal fixture is not constant")
+            values = tuple(
+                ((value[0] + 1) % P,) + value[1:] for value in values
+            )
+    else:
+        pytest.fail("reference did not reach a terminal layer")
+    assert challenges == list(range(1, len(challenges) + 1))
+
+
+def test_i300_sampled_folding_reference_samples_after_terminal(monkeypatch):
+    reference, points, values = _sampled_folding_fixture(3)
+    _commit_sampled_layers(reference, points, values, monkeypatch)
+    draws = iter((0, len(reference._initial_points) - 1, 0))
+    calls = []
+
+    def draw_index(limit):
+        assert reference._terminal
+        assert len(reference._layers) == len(reference._alphas) + 1
+        calls.append(limit)
+        return next(draws)
+
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", draw_index)
+    assert reference.verify()
+    assert reference._queries == (0, len(reference._initial_points) - 1, 0)
+    assert calls == [len(reference._initial_points)] * 3
+    assert reference.verify()
+    assert len(calls) == 3
+
+
+def test_i300_sampled_folding_reference_rejects_changed_terminal(monkeypatch):
+    reference, points, values = _sampled_folding_fixture(3)
+    _commit_sampled_layers(
+        reference, points, values, monkeypatch, change_terminal=True
+    )
+    assert len(set(reference._layers[-1])) == 1
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", lambda limit: 0)
+    assert not reference.verify()
+
+
+def test_i300_sampled_folding_reference_checks_selected_transition(monkeypatch):
+    reference, points, values = _sampled_folding_fixture(1)
+    _commit_sampled_layers(
+        reference, points, values, monkeypatch, change_second=True
+    )
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", lambda limit: 0)
+    assert not reference.verify()
+
+
+def test_i300_sampled_folding_reference_does_not_query_early(monkeypatch):
+    reference, _, _ = _sampled_folding_fixture(3)
+
+    def forbidden(limit):
+        pytest.fail("query sampled before all layers were fixed")
+
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", forbidden)
+    assert not reference.verify()
+
+
+def test_i300_sampled_folding_reference_rejects_bad_query_source(monkeypatch):
+    reference, points, values = _sampled_folding_fixture(2)
+    _commit_sampled_layers(reference, points, values, monkeypatch)
+    monkeypatch.setattr(M["_i300_query_secrets"], "randbelow", lambda limit: limit)
+    assert not reference.verify()
+
+
+@pytest.mark.parametrize("query_count", [0, 65, True, 1.0])
+def test_i300_sampled_folding_reference_rejects_invalid_counts(query_count):
+    statement, witness, quotient, _, _ = _full_layer_fixture()
+    with pytest.raises(ValueError, match="query count"):
+        M["SampledFoldingReference"](statement, witness, quotient, query_count)

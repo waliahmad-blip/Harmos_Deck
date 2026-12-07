@@ -6464,3 +6464,19 @@ This restores a local test gate, not a full CI service or an I300 security
 claim. The Section 2 first-power-sum and folded-accumulator pins remain
 open. The FRI theorem, derived query count, commitments, complete KUN
 statement, and end-to-end soundness remain open.
+
+### K6 I300: sampled folding-check reference
+
+A bounded in-process research reference now draws query indices only after
+the terminal layer has been fixed and checks the selected fold chains.
+The query count is a trusted experiment parameter, not a theorem-derived
+security parameter. Tests cover low and high indices, repeated queries,
+challenge and query order, an altered constant terminal layer, a changed
+selected transition, early verification, and invalid query inputs.
+
+The reference stores complete layers and validates the quotient identity
+using the full witness before folding. Python-private state is not a
+cryptographic commitment. This is not a Merkle opening protocol, a
+succinct verifier, a selected FRI theorem, a derived query count, or an
+end-to-end I300 soundness claim. The existing K5 failure register and
+strict pins remain open.
