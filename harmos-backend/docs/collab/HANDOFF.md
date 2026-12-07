@@ -6731,7 +6731,17 @@ ValueError: unsupported format character 'p' (0x70) at index 41
 
 - KUN-PIN-FIX-SPEC.md updated in this commit with the discovered   convention and the validated form.
 
+### Session entry - LOCAL-COMMIT MODE established (2026-12-07)
+
+- FOUNDER DIRECTIVE: GitHub is budget-limited; all milestones now   COMMIT LOCALLY with no push until the founder lifts the ban.   (Technical note on the record: git pushes over HTTPS are free and   unmetered - the exhausted quota is GitHub Actions CI minutes, which   this project has not consumed since all gates run locally. The   directive is respected regardless.)
+- Durability replaces the remote: every local-commit milestone now   also creates a git bundle backup under ~/harmos-backups/ (home dir,   surviving /tmp wipes), verified with git bundle verify.
+- V6 outcome recovered from the committed record: the xfail count   remained 7 and the v6 diff was docs-only, so PIN 1 was NOT banked;   the engine verdicts above this entry in the v6 session entry are   the evidence. Derived next action: CANDIDATE-REJECTED-OR-NOT-APPLIED: read the recovered v6 verdicts; synthesize the next candidate from the probe evidence (the measured constraint convention)
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- PROCESS CHANGE (founder directive): push-based publication suspended;   local commit + bundle backup is the publication path until lifted.   The final remediation gate must re-verify all locally-committed   milestones against the remote when pushes resume.
 
 ### Failure register addition - 2026-12-07
 
