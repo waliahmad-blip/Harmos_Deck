@@ -6457,7 +6457,34 @@ remain open.
   placeholder pending KUN-ADVISOR-REVIEW-4.
 - No statement wires touched; the two K5 strict pins remain open.
 
+### Session entry — masking-degree accounting audit landed (2026-12-07)
+
+- Authored `dev/kun/k5_masking_audit.py` + tests: provenance-preserving
+  inventory of masking/blinding/randomness sites, cross-referenced against
+  the soundness docs, ZK-promotion obligations stated.
+- MAJOR DISCOVERY: `src/harmos/lib/kun/zk_blinding.py` EXISTS — an A6 ZK
+  blinding layer (two-share additive splitting, Fiat-Shamir-bound blinding
+  factors, blind_open_gate). Masking is NOT a from-scratch build; the A6
+  layer is the audit's primary subject going forward.
+- The soundness ledger (KUN-SOUNDNESS-LEDGER.md line 38) carries a masking
+  row claiming degree 1 over KoalaBear — the ONLY numeric degree claim for
+  masking in the repo; its provenance must be traced to the A6 design.
+- Caveats recorded in the register: the audit's accounting gap of 0 is the
+  coarse binary (docs mention masking => all 28 sites marked accounted),
+  an upper bound of good news, not per-site verification; and the CODE
+  states no numeric degrees anywhere (0 of 28 sites), so the ledger's "1"
+  is uncorroborated by source.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- MEASUREMENT CAVEAT (masking audit): accounting_gap=0 is the coarse
+  doc-mention binary, not per-site accounting; per-site verification is
+  the remaining work. DEGREE CORROBORATION GAP: 0 of 28 masking sites
+  state a numeric degree in code; the ledger's degree-1 claim for ZK
+  blinding (KUN-SOUNDNESS-LEDGER.md:38) has no in-source corroboration
+  and must be traced to the A6 design or re-derived.
 
 ### Failure register addition — 2026-12-07
 
