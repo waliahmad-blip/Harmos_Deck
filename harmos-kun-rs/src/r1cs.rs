@@ -487,6 +487,21 @@ pub fn power_sums_constraints(
         p1 = field::add(p1, rho_re[i][i]);
     }
     let mut p_vars = vec![witness.alloc(p1)];
+    // pow_1_trace: bind the first power-sum wire to the trace diagonal.
+    {
+        let mut sum_lc1 = LinearCombination::new();
+        for i in 0..d {
+            sum_lc1.add_term(re_vars[i][i], 1);
+        }
+        let mut c_lc1 = LinearCombination::new();
+        c_lc1.add_term(p_vars[0], 1);
+        r1cs.add_constraint(
+            sum_lc1,
+            LinearCombination::constant(0),
+            c_lc1,
+            "pow_1_trace",
+        );
+    }
 
     let mut cur_re = re_vars.clone();
     let mut cur_im = im_vars.clone();

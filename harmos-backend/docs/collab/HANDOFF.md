@@ -7225,7 +7225,40 @@ WINNER=F1_sum_ONE_c
 - Amendment 2: Term 9 set-bit decomposition recorded as founder-intended.
 - Dependent tests from the pow_1_trace fix reconciled (detail in the gate output above); halt doctrine restored - no commit with red gates.
 
+### Session entry - pow_1_trace ARC CLOSED: Rust parity landed (2026-12-07)
+
+- TWO FORENSICS BREAKTHROUGHS closed the arc:
+  1. GATE2's strings check was a FALSE NEGATIVE — grep -a finds
+     pow_1_trace in the cdylib (strings cannot extract Rust's stored
+     literals; even the working pow_2_trace is invisible to it). The
+     artifact-verification doctrine now uses grep -a.
+  2. The installed .so (mtime 17:11:58) WAS the patched cdylib,
+     copied by so_final Strategy 2 — but the false-negative strings
+     check aborted before the differentials could run. The probe
+     also needed json.loads (the function returns a JSON string).
+- With the probe fixed: extension reports 42 constraints; differentials
+  green (42==42, 255==255); conditional-bound d=1 expectation ->
+  helper formula; counterexample test -> violated-set check.
+- Full gate green; ratchet green; the Rust source + test fixes are
+  COMMITTED in this commit. LOCAL-COMMIT MODE with verified bundle.
+
+### Failure register addition - 2026-12-07
+
+- STRINGS FALSE NEGATIVE (GATE2 era, closed): `strings` cannot
+  extract Rust string literals from cdylibs in this toolchain —
+  even known-present labels (pow_2_trace) read as 0. Binary
+  string verification must use `grep -a` (binary-safe).
+- PROBE TYPE BUG (fixed): r1cs_power_sums_check returns a JSON
+  string, not a dict; probes must json.loads before .get().
 ## KUN failure register and final remediation gate
+
+### Gate-red halt (dependents, detached run) - 2026-12-07
+
+- Gate red; nothing committed. Logs: ~/harmos_reconcile.log, /tmp/gate_dep.txt.
+
+### Gate-red halt (dependents reconciliation) - 2026-12-07
+
+- Gate red after Rust mirror + test updates; nothing committed. Output: /tmp/gate_dep.txt.
 
 ### Failure register addition - 2026-12-07
 

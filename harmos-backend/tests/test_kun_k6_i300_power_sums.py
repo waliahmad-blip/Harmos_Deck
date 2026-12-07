@@ -85,7 +85,10 @@ def test_added_trace_row_rejects_the_existing_first_wire_counterexample(monkeypa
     residuals = M["_residuals"](false_claim, tuple(changed))
     assert residuals is not None
     assert residuals[-1] == P - 1
-    assert all(value == 0 for value in residuals[:-1])
+    violated = [str(getattr(c, "label", getattr(c, "name", "")))
+                for c, v in zip(system.constraints, residuals) if v != 0]
+    assert any("pow_1_trace" in lbl for lbl in violated), (
+        f"counterexample must violate a pow_1_trace row; violated={violated}")
     assert system.constraints[-1].label == "i300_pow_1_trace"
     monkeypatch.setitem(M["_ALGEBRAIC"], "sample_challenge", nonzero_challenge)
     assert not M["verify"](false_claim, tuple(changed))

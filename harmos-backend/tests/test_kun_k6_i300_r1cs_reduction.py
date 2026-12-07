@@ -202,7 +202,10 @@ def test_conditional_bound_uses_actual_row_count():
     assert bound < Fraction(1, 1 << 300)
 
     one = PowerSumStatement(((2,),), ((0,),), (2,))
-    assert M["conditional_row_error_bound"](one) == 0
+    one_system, _, _, _ = M["_POWER"]["_compile"](one, 1)
+    assert M["conditional_row_error_bound"](one) == Fraction(
+        2 * one_system.num_constraints() - 2, P**N)
+    assert M["conditional_row_error_bound"](one) < Fraction(1, 1 << 300)
 
 
 def test_independent_small_field_root_bound_exhaustively():
