@@ -6579,7 +6579,33 @@ pin-test imports: ['a', 'harmos.lib.kun', 'pytest', 'r1cs', 'section3_newton_r1c
   XPASSed; otherwise the pins remain honestly in place and this
   diagnosis is the specification for the targeted fix block.
 
+### Session entry - /tmp-wipe recovery and pins campaign v2 (2026-12-07)
+
+- ENVIRONMENT LOSS RECOVERED: /tmp was wiped (env file, safe-dir   artifacts, and all retained diagnosis logs lost; repo unaffected).   /tmp/harmos_ci_env.sh rebuilt per the documented recipe from tracked   sources (scripts/test_env.sh exports + workflow HARMOS_VERIFY_*   literals + observed pydantic essentials) with mode 0600, and VALIDATED   by the ratchet before any pin work.
+- PIN 2 LOCATED: the folded-accumulator pin does NOT live in   test_kun_k5_section_binding.py; its true file was found by grep and   both pin specs dumped in full (PIN 1's real body: perturb   witness[first_index], assert rejection).
+- Self-reverting fix engine v2 (verbatim):
+
+```
+== PIN 1: section2 first power-sum ==
+   _section2_example calls: []
+   PIN 1 OUTCOME: no confident single-anchor fix; spec retained
+== PIN 2: folded accumulator binding ==
+   pin2 body calls: []
+   PIN 2 OUTCOME: shape recorded; guard awaits the variable map
+```
+
+- Doctrine held: patches survive only on demonstrated XPASS; everything   else reverted with the diagnosis retained.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- ENVIRONMENT WIPE (recovered): /tmp/harmos_ci_env.sh and the   /tmp/harmos-kun-ci-restore safe-dir artifacts were lost with all   retained run logs. Rebuilt from tracked sources and validated via   the ratchet. Lesson: the env recipe's tracked-source derivation is   the recovery path and worked as designed.
+- PRIOR RED GATE (this session, remediated here): the pins-fix block   ran without the env (rc=4 collection error) and correctly halted;   its red-gate register entry rides along in this commit.
+
+### Gate-red halt (K5 pins fix block) - 2026-12-07
+
+- Targeted gate failed; nothing committed. Outputs: /tmp/harmos_pinsfix_gate.txt, /tmp/pins_fix_report.txt, /tmp/pins_spec_out.txt.
 
 ### Failure register addition - 2026-12-07
 
