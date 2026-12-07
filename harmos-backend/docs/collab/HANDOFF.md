@@ -7288,6 +7288,9 @@ WINNER=F1_sum_ONE_c
 
 - 2026-12-07 — Turn-4 fix-forward: manifest expansion v1 aborted on a double-closing-brace (slice offset kept the original '}' while the entries block also ended with one); v2 inserts relative to 'def entries()' and is ast-verified. Drift-test semantics bug fixed: removing one of two split entries left the primitive covered via the sibling — primitive-level removal now tested. Root causes recorded per the durable-abort-reason doctrine.
 - 2026-12-07 — Queue item 4 evidence: batched_verify ALREADY enforces query count (batched.py:285, 'len(pr.queries) != pr.q -> query_count'); fri_config documents CURRENT=32q/124bit vs TARGET=33q/131bit; fri.verify query-count behavior probed live (tampered-proof test) — verdict in ~/dual_lane_turn4b.log drives whether the complete-verifier enforcement point must be built or tightened.
+
+- 2026-12-07 — Turn-4 fix-forward: manifest expansion v1 aborted on a double-closing-brace (slice offset kept the original '}' while the entries block also ended with one); v2 inserts relative to 'def entries()' and is ast-verified. Drift-test semantics bug fixed: removing one of two split entries left the primitive covered via the sibling — primitive-level removal now tested. Root causes recorded per the durable-abort-reason doctrine.
+- 2026-12-07 — Queue item 4 evidence: batched_verify ALREADY enforces query count (batched.py:285, 'len(pr.queries) != pr.q -> query_count'); fri_config documents CURRENT=32q/124bit vs TARGET=33q/131bit; fri.verify query-count behavior probed live (tampered-proof test) — verdict in ~/dual_lane_turn4b.log drives whether the complete-verifier enforcement point must be built or tightened.
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
