@@ -6392,7 +6392,40 @@ remain open.
   provenance, extension-magnitude ordering. Out-of-circuit non-strict
   comparison ships as reference behaviour.
 
+### Session entry — comparison gadget landed (2026-12-07)
+
+- Landed `dev/kun/k6_i300_compare_gadget.py`: sigma <= tau_sq in-circuit via
+  single-sided bit decomposition, K = 24 sized by a pinned theorem
+  (2^(K+1) < p makes the wraparound alias impossible), equality-accepting
+  per the founder's non-strict decision. 3K+4 constraints, 4+3K variables.
+  Randomized differential (500 cases) and adversarial near-boundary sweep
+  (199 cases) agree with the reference comparison; end-to-end tests drive
+  the residual row's sigma through the honest base-field projection.
+- Closes obligation 1 of 4 from the residual row; three remain (projection
+  justification, K adequacy vs the real fixed-point range, deployment).
+- Soundness scoreboard recorded for the founder: the deployed estimator
+  figure (~131) is unchanged by design; the estimator caps at 224; I300's
+  own number awaits its two named gates.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition — 2026-12-07
+
+- BLOCK-AUTHORED BOOKKEEPING ERRORS CAUGHT BY GATE (comparison gadget, two
+  rounds, no red commit landed): (1) generator-vs-splat at three _lc call
+  sites (ValueError cascade, 14 failures); (2) constraint-count formula
+  3K+3 instead of 3K+4 (diff_definition forgotten) and two first-firing-
+  label expectations that ignored constraint order (tau_reconstruct and
+  diff_definition precede the labels the tests predicted). The gadget's
+  logic and security behaviour were correct throughout every round.
+
+### Gate-red halt (comparison gadget fix block) - 2026-12-07
+
+- The comparison-gadget fix block's targeted gate failed; per the halt-before-commit rule nothing was committed. Full pytest output retained at /tmp/harmos_cg2_gate.txt for the next diagnosis.
+
+### Gate-red halt (comparison gadget block) - 2026-12-07
+
+- The comparison-gadget targeted gate failed; per the halt-before-commit rule nothing was committed. Full pytest output retained at /tmp/harmos_cg_gate.txt for the next diagnosis.
 
 ### Failure register addition — 2026-12-07
 
