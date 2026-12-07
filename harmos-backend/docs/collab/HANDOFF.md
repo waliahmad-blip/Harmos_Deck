@@ -7265,6 +7265,10 @@ WINNER=F1_sum_ONE_c
 - 2026-12-07 — Lane B detached-run verdict (recorded for the register): RED_NO_COMMIT was a MISVERDICT — the guard revert was correctly applied and the integration module was green in the run's own output.
 - 2026-12-07 — Lane A detached-run verdict: NOT LAUNCHED (no log, no commit beyond 444d642). Requeued; A6 split site confirmed at zk_blinding.py:48 (s1 = r.randint(0, v)). Missing-from-gate noted above.
 - 2026-12-07 — Resolved: premature strategy-1 folded-accumulator guard reverted in src/harmos/lib/kun/integration.py; test_folded_agrees_with_flat green; filterwarnings landed in pyproject.toml (observed warnings 32 -> 3).
+
+- 2026-12-07 — LANE B / PIN 2 CLOSED (commit this turn): Option 1 landed — fold_accumulator seeds its transcript with sha512(links) when none is supplied, making the fold deterministic in the public accumulator; verify_folded_accumulator recomputes and compares (recompute-equality is sound post-seeding; the earlier premature-guard failure mode is structurally resolved). Mutation matrix (links[0] flip, middle reorder, append+retip) now enforced by regression tests. Behavior note: default folds no longer consume fresh randomness per call; explicit-transcript callers retain randomized behavior.
+- 2026-12-07 — LANE A: mod-bound split landed behind split_mode='modbound' (default 'a6' unchanged). Empirical basis: distinguisher Monte Carlo — A6 accuracy 0.703/0.645/0.677/0.655 at thresholds 2^8/2^16/2^32/2^64 (leak confirmed); mod-bound 0.468/0.463/0.512/0.475 (chance). SPLIT_BOUND exposed for tests; modular reconstruction invariant tested.
+- 2026-12-07 — P2 must_bind_supplied_accumulator: xfail markers stripped at landing (the binding now holds; xpass would otherwise poison strict-xfail gates).
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
