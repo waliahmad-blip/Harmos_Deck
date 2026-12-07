@@ -220,7 +220,7 @@ def prove(evals: list[int], num_queries: int) -> FriProof:
 
 
 # ---------- verifier ----------
-def verify(proof: FriProof) -> bool:
+def verify(proof: FriProof, min_queries: int | None = None) -> bool:
     n0 = proof.n0
     if n0 < 2 or n0 & (n0 - 1) != 0:
         return False
@@ -228,6 +228,12 @@ def verify(proof: FriProof) -> bool:
     if len(proof.roots) != rounds:
         return False
     if not proof.queries:
+        return False
+    # Queue item 4: query count is a soundness parameter (each query buys
+    # log2(blowup) proximity bits). Without a floor, a prover shrinks the
+    # proof and silently collapses the margin. Optional enforcement keeps
+    # legacy callers green; security-critical callers pass the config floor.
+    if min_queries is not None and len(proof.queries) < min_queries:
         return False
     q = len(proof.queries)
     for v in proof.final_values:
