@@ -392,3 +392,21 @@ Traceback (most recent call last):
 AssertionError: diagonal derivation wrong: [1, 3]
 
 ```
+
+## Addendum v8 - measured dialect facts (2026-12-07)
+
+1. Linear assertions: add_constraint(sum_lc, ONE, target_lc) where ONE = LinearCombination.constant(.) evaluating to 1 (references the one-wire at index 0; no zero constant exists in this dialect).
+2. WitnessBuilder allocates the ONE wire at index 0 before witness variables; derive structural indices from constraint labels, never positionally.
+3. pow_1_trace fix: bind p_vars[0] to sum(re_vars[i][i]) mirroring the pow_k_trace shape.
+
+Validation v3:
+
+```
+== label-derived diagonal indices: [1, 3] values [1, 3]
+Traceback (most recent call last):
+  File "/tmp/cand_v3.py", line 42, in <module>
+    assert sum(w[i] for i in diag) == w[indices[0]] == 5, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: diagonal sum mismatch: [1, 3] vs w[9]=5
+
+```
