@@ -7261,6 +7261,10 @@ WINNER=F1_sum_ONE_c
 
 ## KUN failure register and final remediation gate
 
+### Failure register addition - 2026-12-07
+
+- MARKER-MISATTRIBUTION BUG (found by census, fixed): the K5 do-now row carries NINE markers on ONE line; the caption updater replaced the line's FIRST emoji, so the PIN 1 caption landed on k5-field instead of k5-binding. Fixed with position-aware replacement (emoji searched after each key's own HTML comment); k5-field restored to field-spec wording; k5-binding now records PIN 1 closed in both implementations. Also normalized 7 emoji-less markers (the PQ correction set) so the tracker classifies them.
+
 ### Gate-red halt (dependents, detached run) - 2026-12-07
 
 - Gate red; nothing committed. Logs: ~/harmos_reconcile.log, /tmp/gate_dep.txt.

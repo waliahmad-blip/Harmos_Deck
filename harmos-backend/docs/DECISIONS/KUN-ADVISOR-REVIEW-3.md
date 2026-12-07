@@ -163,7 +163,7 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 | Profile | Purpose |
 |---|---|
 | `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#c53030"><strong>🔴 OPEN — Complete freeze and equivalence not verified</strong></span><!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
-| `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 PARTIAL — Non-strict lambda/tau recorded; Term 9 mismatch probed and recorded; complete I300 statement authored; lambda binding demonstrated algebraically</strong></span><!-- /HARMOS-STATUS:i300-profile --> Same operator semantics; explicit extension field, polynomial reduction, FRI parameters, and interactive error ledger. Start nonrecursive. |
+| `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 PARTIAL — Non-strict lambda/tau recorded AND amended into D100; Term 9 recorded as founder-intended; complete I300 statement authored; lambda/residual/comparison in research R1CS</strong></span><!-- /HARMOS-STATUS:i300-profile --> Same operator semantics; explicit extension field, polynomial reduction, FRI parameters, and interactive error ledger. Start nonrecursive. |
 | `KUN-Q300-EXP` | <!-- HARMOS-STATUS:q300-profile --><span style="color:#c53030"><strong>🔴 OPEN — Separate full profile and quantum analysis open</strong></span><!-- /HARMOS-STATUS:q300-profile --> Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
 
 <!-- HARMOS-STATUS:benchmarks --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline only; representative metrics open</strong></span><!-- /HARMOS-STATUS:benchmarks --> **What to benchmark:** run 33, 38, and 51 queries on identical traces, initially holding grinding at 24 bits and timing it separately. Record serialized bytes, extension elements opened, distinct sibling digests, field operations, verifier hash calls, prover time, verifier time, and peak memory. Repeat for the candidate extension and wide digest. A Merkle multiproof shares nodes, so “five more queries” is not an exact byte delta. No credible exact time or size delta follows from the supplied settings alone.
@@ -231,7 +231,7 @@ This is a historical and methodological section, **not a cryptographic security 
 
 ## 7. Audit handoff and deck wording
 
-**K5 — do now:** <!-- HARMOS-STATUS:k5-field --><span style="color:#b77900"><strong>🟡 PARTIAL - Python and Rust Newton fixed; PIN 1 FIXED (pow_1_trace constraint landed, xfail removed); folded-accumulator pin remains (spec committed)</strong></span><!-- /HARMOS-STATUS:k5-field --> correct the field specification; <!-- HARMOS-STATUS:k5-extension --><span style="color:#c53030"><strong>🔴 OPEN — Native and recursive trace open</strong></span><!-- /HARMOS-STATUS:k5-extension --> resolve the Poseidon2 base/extension ambiguity; <!-- HARMOS-STATUS:k5-hashes --><span style="color:#b77900"><strong>🟡 PARTIAL — Packing tests pass locally; mode and independent review open</strong></span><!-- /HARMOS-STATUS:k5-hashes --> inventory every hash role, digest width, capacity, and encoding; <!-- HARMOS-STATUS:k5-binding --><span style="color:#b77900"><strong>🟡 PARTIAL — Python and Rust Newton fixed; folded binding open</strong></span><!-- /HARMOS-STATUS:k5-binding --> verify cross-section state binding; <!-- HARMOS-STATUS:k5-masking --><span style="color:#c53030"><strong>🔴 OPEN — Actual masking degrees and theorem accounting open</strong></span><!-- /HARMOS-STATUS:k5-masking --> account for ZK masking degrees; <!-- HARMOS-STATUS:k5-reconcile --><span style="color:#c53030"><strong>🔴 OPEN — Historical verifier versions and games open</strong></span><!-- /HARMOS-STATUS:k5-reconcile --> reconcile the two historical soundness calculations; <!-- HARMOS-STATUS:k5-formal --><span style="color:#c53030"><strong>🔴 OPEN — Formal assumptions not yet reconciled</strong></span><!-- /HARMOS-STATUS:k5-formal --> identify exactly what the Lean fold proof and EasyCrypt transcript game assume; <!-- HARMOS-STATUS:k5-benchmark --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline done; representative metrics open</strong></span><!-- /HARMOS-STATUS:k5-benchmark --> run the 33/38/51-query benchmarks. <!-- HARMOS-STATUS:k5-negatives --><span style="color:#b77900"><strong>🟡 PARTIAL — Restricted tests exist; complete verifier coverage open</strong></span><!-- /HARMOS-STATUS:k5-negatives --> Include negative tests for mismatched operator identifiers, endpoints, encodings, and verifier profiles.
+**K5 — do now:** <!-- HARMOS-STATUS:k5-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Unital field embedding impossible; explicit bridge or matching FRI open (PIN 1 caption misattribution repaired)</strong></span><!-- /HARMOS-STATUS:k5-field --> correct the field specification; <!-- HARMOS-STATUS:k5-extension --><span style="color:#c53030"><strong>🔴 OPEN — Native and recursive trace open</strong></span><!-- /HARMOS-STATUS:k5-extension --> resolve the Poseidon2 base/extension ambiguity; <!-- HARMOS-STATUS:k5-hashes --><span style="color:#b77900"><strong>🟡 PARTIAL — Packing tests pass locally; mode and independent review open</strong></span><!-- /HARMOS-STATUS:k5-hashes --> inventory every hash role, digest width, capacity, and encoding; <!-- HARMOS-STATUS:k5-binding --><span style="color:#b77900"><strong>🟡 PARTIAL — PIN 1 CLOSED in both implementations (pow_1_trace: Python 1c6e40f, Rust 7338aa5, differentials 42==42/255==255, xfail removed); folded-accumulator pin remains (spec committed)</strong></span><!-- /HARMOS-STATUS:k5-binding --> verify cross-section state binding; <!-- HARMOS-STATUS:k5-masking --><span style="color:#c53030"><strong>🔴 OPEN — Actual masking degrees and theorem accounting open</strong></span><!-- /HARMOS-STATUS:k5-masking --> account for ZK masking degrees; <!-- HARMOS-STATUS:k5-reconcile --><span style="color:#c53030"><strong>🔴 OPEN — Historical verifier versions and games open</strong></span><!-- /HARMOS-STATUS:k5-reconcile --> reconcile the two historical soundness calculations; <!-- HARMOS-STATUS:k5-formal --><span style="color:#c53030"><strong>🔴 OPEN — Formal assumptions not yet reconciled</strong></span><!-- /HARMOS-STATUS:k5-formal --> identify exactly what the Lean fold proof and EasyCrypt transcript game assume; <!-- HARMOS-STATUS:k5-benchmark --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline done; representative metrics open</strong></span><!-- /HARMOS-STATUS:k5-benchmark --> run the 33/38/51-query benchmarks. <!-- HARMOS-STATUS:k5-negatives --><span style="color:#b77900"><strong>🟡 PARTIAL — Restricted tests exist; complete verifier coverage open</strong></span><!-- /HARMOS-STATUS:k5-negatives --> Include negative tests for mismatched operator identifiers, endpoints, encodings, and verifier profiles.
 
 **K6 — research:** <!-- HARMOS-STATUS:k6-degree --><span style="color:#b77900"><strong>🟡 PARTIAL — Hypothesis ledger authored; rate=16 fixed with doc+code provenance; theorem constants and query count open</strong></span><!-- /HARMOS-STATUS:k6-degree --> prototype the degree-11 algebraic check under the stated I300 example; <!-- HARMOS-STATUS:k6-fri --><span style="color:#c53030"><strong>🔴 OPEN — Theorem selection gate recorded; theorem and queries open</strong></span><!-- /HARMOS-STATUS:k6-fri --> select the FRI theorem and derive the actual query count; <!-- HARMOS-STATUS:k6-wide --><span style="color:#c53030"><strong>🔴 OPEN — Wide-digest benchmark open</strong></span><!-- /HARMOS-STATUS:k6-wide --> benchmark a wide-digest nonrecursive profile; <!-- HARMOS-STATUS:k6-compare --><span style="color:#c53030"><strong>🔴 OPEN — Equal-security comparison open</strong></span><!-- /HARMOS-STATUS:k6-compare --> compare alternative polynomial protocols at equal security; <!-- HARMOS-STATUS:k6-convergence --><span style="color:#c53030"><strong>🔴 OPEN — Actual operator experiments open</strong></span><!-- /HARMOS-STATUS:k6-convergence --> test the two convergence routes. Do not approve Q300 without an independently reviewed commitment and transcript argument.
 
@@ -255,7 +255,7 @@ This is a historical and methodological section, **not a cryptographic security 
 
 ## Advisory correction - post-quantum reassessment (2026-12-07)
 
-**Status:** <!-- HARMOS-STATUS:pq-reassessment --><span style="color:#b77900"><strong>PARTIAL - Correction recorded; PQ viability affirmed for the design; decisive FRI-field check open</strong></span><!-- /HARMOS-STATUS:pq-reassessment -->
+**Status:** <!-- HARMOS-STATUS:pq-reassessment --><span style="color:#b77900"><strong>🟡 PARTIAL - Correction recorded; PQ viability affirmed for the design; decisive FRI-field check open</strong></span><!-- /HARMOS-STATUS:pq-reassessment -->
 
 Advisor's corrected verdict: KUN can be built as a post-quantum proof
 system while retaining the nine-term equation, KoalaBear arithmetic, and
@@ -293,11 +293,11 @@ not relabel I300 as Q300.
   quantum forgery while revealing its witness. The properties must not
   be graded together.
 
-**I300 positive result:** <!-- HARMOS-STATUS:i300-headroom --><span style="color:#b77900"><strong>PARTIAL - Per-check headroom identified (d/p^11, d<=2^16 gives about 2^-324.88); end-to-end number open</strong></span><!-- /HARMOS-STATUS:i300-headroom --> A check with proved error bound d/p^11, uniform degree-11 challenge sampling, and d <= 2^16 has error at most about 2^-324.88 - enough headroom for a 300-bit interactive error budget for that term. Not an end-to-end number.
+**I300 positive result:** <!-- HARMOS-STATUS:i300-headroom --><span style="color:#b77900"><strong>🟡 PARTIAL - Per-check headroom identified (d/p^11, d<=2^16 gives about 2^-324.88); end-to-end number open</strong></span><!-- /HARMOS-STATUS:i300-headroom --> A check with proved error bound d/p^11, uniform degree-11 challenge sampling, and d <= 2^16 has error at most about 2^-324.88 - enough headroom for a 300-bit interactive error budget for that term. Not an end-to-end number.
 
 ### The decisive check
 
-<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>OPEN - Does the accepting verifier's FRI proof bind the exact KoalaBear computation it accepts? Untraced</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
+<!-- HARMOS-STATUS:fri-field-binding --><span style="color:#c53030"><strong>🔴 OPEN - Does the accepting verifier's FRI proof bind the exact KoalaBear computation it accepts? Untraced</strong></span><!-- /HARMOS-STATUS:fri-field-binding --> The highest-value question is not "Is KoalaBear post-quantum?" but "Does the verifier's FRI proof bind the exact KoalaBear computation the verifier accepts?" If the differing-characteristic FRI module is only a test harness, the mismatch may be irrelevant to the production claim. If it is on the accepting path, the verifier needs a FRI instantiation over the intended field or an explicitly checked encoding. Merely hashing the same statement identifier on both sides does not prove the computations agree. ML-DSA and SLH-DSA serve the post-quantum authentication role; they do not carry the soundness burden.
 
 ### Proposed architecture - statement kernel and profiles
 
@@ -307,7 +307,7 @@ profile, the caller requested. A stronger hash cannot fix a proof about
 the wrong computation; an experimental-profile proof must not pass as a
 production proof.
 
-<!-- HARMOS-STATUS:statement-kernel --><span style="color:#c53030"><strong>OPEN - Named statement identifiers not implemented; each distinct claim needs its own ID</strong></span><!-- /HARMOS-STATUS:statement-kernel -->
+<!-- HARMOS-STATUS:statement-kernel --><span style="color:#c53030"><strong>🔴 OPEN - Named statement identifiers not implemented; each distinct claim needs its own ID</strong></span><!-- /HARMOS-STATUS:statement-kernel -->
 
 Statements: kun-exact-eigenpair-v1 (bound matrix and a NONZERO vector
 satisfy Mv=lambda v exactly); kun-bounded-residual-v1 (stated residual
@@ -324,7 +324,7 @@ approximate-eigenpair test - fine for an EXACT statement provided the
 vector is nonzero; a different product from checking a separately
 supplied approximate vector. Preserve both by naming them honestly.
 
-<!-- HARMOS-STATUS:profile-registry --><span style="color:#c53030"><strong>OPEN - Profile registry and caller-side authorization not implemented; the proof never authorizes its own profile</strong></span><!-- /HARMOS-STATUS:profile-registry -->
+<!-- HARMOS-STATUS:profile-registry --><span style="color:#c53030"><strong>🔴 OPEN - Profile registry and caller-side authorization not implemented; the proof never authorizes its own profile</strong></span><!-- /HARMOS-STATUS:profile-registry -->
 
 Profiles: KUN-REF (reproducible correctness baseline; independent
 verifiers agree on statement and proof bytes incl. rejection cases; no
@@ -341,7 +341,7 @@ API shape: verify(expected_statement_id, expected_public_inputs,
 caller_accepted_profiles, proof_bytes) -> verified_claim or reject.
 The proof may IDENTIFY its profile; it never AUTHORIZES it.
 
-<!-- HARMOS-STATUS:conf-key-custody --><span style="color:#b77900"><strong>PARTIAL - Hiding-commitment prototype landed (bca82c3); two-capability split and key hierarchy open</strong></span><!-- /HARMOS-STATUS:conf-key-custody -->
+<!-- HARMOS-STATUS:conf-key-custody --><span style="color:#b77900"><strong>🟡 PARTIAL - Hiding-commitment prototype landed (bca82c3); two-capability split and key hierarchy open</strong></span><!-- /HARMOS-STATUS:conf-key-custody -->
 
 Two capabilities, not one ambiguous feature: (1) hidden-input proof -
 hiding input commitment plus witness masking under a reviewed ZK
@@ -367,7 +367,7 @@ composing into the claimed computation, and the recursive verifier
 faithfully checking them, are two separate facts. Compression is a
 performance result, not a security multiplier.
 
-<!-- HARMOS-STATUS:verifier-path-manifest --><span style="color:#c53030"><strong>OPEN - First-commit deliverable: the verifier-path manifest for one real proof. Not started</strong></span><!-- /HARMOS-STATUS:verifier-path-manifest -->
+<!-- HARMOS-STATUS:verifier-path-manifest --><span style="color:#c53030"><strong>🔴 OPEN - First-commit deliverable: the verifier-path manifest for one real proof. Not started</strong></span><!-- /HARMOS-STATUS:verifier-path-manifest -->
 
 Build order: (1) verifier-path manifest for one real proof - statement
 ID to six-section constraints to polynomial reduction to actual FRI
