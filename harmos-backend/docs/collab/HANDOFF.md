@@ -6500,3 +6500,18 @@ advisor's separate wide-digest Q300 experiment. No FRI theorem, derived
 query count, Fiat-Shamir reduction, independent hash review, or end-to-end
 I300 or Q300 security claim is established. Existing K5 pins and the
 failure register remain open.
+
+### K6 I300: complete-statement and FRI theorem gates
+
+The existing KUN architecture owner now records a candidate complete
+statement contract and named adoption gates. Its source-interface list is
+generated from the actual six-section Python modules. Tests check the
+candidate status, gate identifiers, source references and interfaces, and
+that the provisional protocol ledger does not claim complete soundness.
+
+This is not a completed full-statement predicate, witness-semantics proof,
+committed-oracle protocol, selected FRI theorem, query derivation, or
+end-to-end security claim. The next gate is to specify and enforce the
+actual shared values and arithmetic across all six sections, then match a
+specific published theorem and its exact hypotheses to that protocol.
+The K5 failure register and existing strict pins remain open.
