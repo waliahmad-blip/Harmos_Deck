@@ -423,3 +423,83 @@ Mul-cell labels are pow_2_{i}_{j}_rr_{l} with a-side = re_vars[i][l] (measured: 
 WINNER=F1_sum_ONE_c
 
 ```
+
+## Addendum v11 - live baseline and in-situ probe (2026-12-07)
+
+Engine v11 verbatim (baseline-first, bash-sourced env, in-situ probe on non-green):
+
+```
+   env: bash-merged artifact (99 vars), SECRET_KEY=set
+== PIN 1 v11 engine ==
+   STEP 1 — LIVE BASELINE (unpatched, env-merged):
+   baseline verdict: XFAIL
+   baseline confirmed — proceeding to patch.
+   STEP 2 — anchor candidates: 1
+   PATCHED r1cs.py: pow_1_trace inserted after line 334
+   STEP 3 — post-patch pin run:
+   post-patch pin verdict: XPASS
+   STEP 4 — adjacent suites before keeping:
+     | =========================== short test summary info ============================
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_pure_state_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_scaled_identity_d2 - assert 41...
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d3 - assert 254 == 255
+     | 4 failed, 10 passed, 1 xfailed, 32 warnings in 0.95s
+   REVERTED — adjacent suites regressed (XFAIL, rc=1). FULL output:
+   ---- FULL adjacent output (199 lines) ----
+     | FFF.F.........x                                                          [100%]
+     | =================================== FAILURES ===================================
+     | ______________________________ test_pure_state_d2 ______________________________
+     | 
+     |     def test_pure_state_d2() -> None:
+     |         rho_re = [[1, 0], [0, 0]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [1, 1]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [1, 1]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:40: AssertionError
+     | _______________________________ test_identity_d2 _______________________________
+     | 
+     |     def test_identity_d2() -> None:
+     |         rho_re = [[1, 0], [0, 1]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [2, 2]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [2, 2]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:52: AssertionError
+     | ___________________________ test_scaled_identity_d2 ____________________________
+     | 
+     |     def test_scaled_identity_d2() -> None:
+     |         rho_re = [[2, 0], [0, 2]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [4, 8]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [4, 8]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:64: AssertionError
+     | _______________________________ test_identity_d3 _______________________________
+     | 
+     |     def test_identity_d3() -> None:
+     |         d = 3
+     |         rho_re = [[1 if i == j else 0 for j in range(d)] for i in range(d)]
+     |         rho_im = [[0] * d for _ in range(d)]
+     |         py_p, py_c = _run_python(rho_re, rho_im, d)
+     |         asse
+```

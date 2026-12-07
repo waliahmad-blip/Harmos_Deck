@@ -6956,7 +6956,259 @@ WINNER=F1_sum_ONE_c
 
 - LOCAL-COMMIT MODE honored: local commit + verified bundle, no push.
 
+### Session entry - pins v11: bash-sourced env, live baseline, in-situ probe (2026-12-07)
+
+- ENV MERGE V2: the regex-parse merge could not expand ${VAR}   references in the rebuilt env file; v2 sources the file in bash and   parses `env` output (shell-exact), with a config-import smoke test   gating all pin work. Smoke:
+
+```
+   bash-sourced merge: OK
+   SECRET_KEY=set; HARMOS_*=23
+   config-import smoke: rc=0 True
+   merged env persisted: 99 vars -> /tmp/env_merged.txt
+```
+
+- LIVE BASELINE doctrine executed: the pin's standalone unpatched   behavior is now measured directly, ending the era of interpreting   second-hand verdicts.
+- Engine verbatim (with in-situ probe on any non-green verdict):
+
+```
+   env: bash-merged artifact (99 vars), SECRET_KEY=set
+== PIN 1 v11 engine ==
+   STEP 1 — LIVE BASELINE (unpatched, env-merged):
+   baseline verdict: XFAIL
+   baseline confirmed — proceeding to patch.
+   STEP 2 — anchor candidates: 1
+   PATCHED r1cs.py: pow_1_trace inserted after line 334
+   STEP 3 — post-patch pin run:
+   post-patch pin verdict: XPASS
+   STEP 4 — adjacent suites before keeping:
+     | =========================== short test summary info ============================
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_pure_state_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_scaled_identity_d2 - assert 41...
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d3 - assert 254 == 255
+     | 4 failed, 10 passed, 1 xfailed, 32 warnings in 0.95s
+   REVERTED — adjacent suites regressed (XFAIL, rc=1). FULL output:
+   ---- FULL adjacent output (199 lines) ----
+     | FFF.F.........x                                                          [100%]
+     | =================================== FAILURES ===================================
+     | ______________________________ test_pure_state_d2 ______________________________
+     | 
+     |     def test_pure_state_d2() -> None:
+     |         rho_re = [[1, 0], [0, 0]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [1, 1]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [1, 1]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:40: AssertionError
+     | _______________________________ test_identity_d2 _______________________________
+     | 
+     |     def test_identity_d2() -> None:
+     |         rho_re = [[1, 0], [0, 1]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [2, 2]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [2, 2]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:52: AssertionError
+     | ___________________________ test_scaled_identity_d2 ____________________________
+     | 
+     |     def test_scaled_identity_d2() -> None:
+     |         rho_re = [[2, 0], [0, 2]]
+     |         rho_im = [[0, 0], [0, 0]]
+     |         py_p, py_c = _run_python(rho_re, rho_im, 2)
+     |         assert py_p == [4, 8]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, 2)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [4, 8]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 41 == 42
+     | 
+     | tests/test_kun_r1cs_power_sums.py:64: AssertionError
+     | _______________________________ test_identity_d3 _______________________________
+     | 
+     |     def test_identity_d3() -> None:
+     |         d = 3
+     |         rho_re = [[1 if i == j else 0 for j in range(d)] for i in range(d)]
+     |         rho_im = [[0] * d for _ in range(d)]
+     |         py_p, py_c = _run_python(rho_re, rho_im, d)
+     |         assert py_p == [3, 3, 3]
+     |         if _RUST:
+     |             rs = _run_rust(rho_re, rho_im, d)
+     |             assert rs["ok"] is True
+     |             assert rs["power_sums"] == [3, 3, 3]
+     | >           assert rs["constraints"] == py_c
+     | E           assert 254 == 255
+     | 
+     | tests/test_kun_r1cs_power_sums.py:88: AssertionError
+     | =============================== warnings summary ===============================
+     | .venv/lib/python3.12/site-packages/passlib/utils/__init__.py:854
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/.venv/lib/python3.12/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is dep
+     |     from crypt import crypt as _crypt
+     | 
+     | .venv/lib/python3.12/site-packages/_hypothesis_pytestplugin.py:487
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/.venv/lib/python3.12/site-packages/_hypothesis_pytestplugin.py:487: UserWarning: Skipping collection
+     |     warnings.warn(
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:10: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     agent_id: str = Field(..., example="agent_finance_01", description="Identifier of the agent requesting action")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:11: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     tool_name: str = Field(..., example="process_refund", description="Tool or function targeted")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:12: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     parameters: Dict[str, Any] = Field(default_factory=dict, example={"order_id": "8812", "amount": 24.0})
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/conclave.py:13: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     raw_prompt: str = Field(default="", example="Customer received defective item")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:11: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     agent_id: str = Field(..., example="agent_financial_01", description="ID of proposing or calling agent")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:12: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     tool_name: str = Field(..., example="process_payment", description="Target sovereign tool or API")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:31: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposal_id: str = Field(..., example="prop_audit_01")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:32: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposer_agent: str = Field("Operator Tier", example="Operator Tier")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:33: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     tool_name: str = Field(..., example="drop_database")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:51: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     proposal_id: str = Field(..., example="prop_debate_01")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:52: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     initial_action: str = Field(..., example="issue_refund")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:66: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     scenario_id: str = Field(..., example="SYN-001", description="Scenario ID (SYN-001 through SYN-012)")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/schemas/synod.py:104: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     transcript_id: str = Field(..., example="synod-abc123def456")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:174: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     domain: str = Field(..., example="FINANCIAL_SERVICES")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:175: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     rule_name: str = Field(..., example="MAX_UNATTENDED_WIRE_LIMIT")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:177: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     max_amount_usd: Optional[float] = Field(default=None, example=50000.0)
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conclave.py:178: PydanticDeprecatedSince20: Using extra keyword arguments on `Fiel
+     |     allowed_endpoints: Optional[str] = Field(default=None, example="api.bank.corp/*")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/router.py:9: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is depre
+     |     from harmos.api.v1.identity_sso import router as identity_sso_router
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:151: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     node_id: str = Field(..., example="concept_tpm_root")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:152: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     label: str = Field(..., example="TPM 2.0 Hardware Root")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:153: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     category: str = Field("HARDWARE", example="HARDWARE")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/oracle.py:160: PydanticDeprecatedSince20: Using extra keyword arguments on `Field`
+     |     relation_type: str = Field("ENTAILS", example="ENTAILS")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/synod.py:175: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     tool_name: str = Field(..., example="process_payment")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/synod.py:177: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     raw_prompt: str = Field("", example="Standard refund")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/stamp.py:266: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     origin_country: str = Field(..., example="CH")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/stamp.py:267: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     destination_country: str = Field(..., example="SG")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/stamp.py:268: PydanticDeprecatedSince20: Using extra keyword arguments on `Field` 
+     |     hs_code: str = Field("8542.31.00", example="8542.31.00")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conduit.py:219: PydanticDeprecatedSince20: Using extra keyword arguments on `Field
+     |     key: str = Field(..., example="global_active_tunnels")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conduit.py:231: PydanticDeprecatedSince20: Using extra keyword arguments on `Field
+     |     key: str = Field(..., example="cluster_master_state")
+     | 
+     | tests/test_kun_r1cs_power_sums.py::test_pure_state_d2
+     |   /data/Omen/AI_Projects/Harmos AI/harmos-backend/src/harmos/api/v1/conduit.py:232: PydanticDeprecatedSince20: Using extra keyword arguments on `Field
+     |     value: str = Field(..., example="ACTIVE_ENCLAVE_NOMINAL")
+     | 
+     | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+     | =========================== short test summary info ============================
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_pure_state_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d2 - assert 41 == 42
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_scaled_identity_d2 - assert 41...
+     | FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d3 - assert 254 == 255
+     | 4 failed, 10 passed, 1 xfailed, 32 warnings in 0.95s
+     >> >           assert rs["constraints"] == py_c
+     >> E           assert 41 == 42
+     >> >           assert rs["constraints"] == py_c
+     >> E           assert 41 == 42
+     >> >           assert rs["constraints"] == py_c
+     >> E           assert 41 == 42
+     >> >           assert rs["constraints"] == py_c
+     >> E           assert 254 == 255
+     >> FAILED tests/test_kun_r1cs_power_sums.py::test_pure_state_d2 - assert 41 == 42
+     >> FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d2 - assert 41 == 42
+     >> FAILED tests/test_kun_r1cs_power_sums.py::test_scaled_identity_d2 - assert 41...
+     >> FAILED tests/test_kun_r1cs_power_sums.py::test_identity_d3 - assert 254 == 255
+```
+
+- LOCAL-COMMIT MODE honored: local commit + verified bundle, no push.
+
 ## KUN failure register and final remediation gate
+
+### Failure register addition - 2026-12-07
+
+- ENV-MERGE FIDELITY RISK (v8-v10, fixed v11): the line-by-line regex   merge of the env file cannot expand variable references; the   bash-sourced merge (source && env) is the permanent method, gated by   a config-import smoke test before any pytest subprocess.
 
 ### Failure register addition - 2026-12-07
 
