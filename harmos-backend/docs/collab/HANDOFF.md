@@ -6514,6 +6514,23 @@ remain open.
   the blinded-prover accepting-path verdict. Markers
   verifier-path-manifest and fri-field-binding advance.
 
+### Session entry - manifest findings recorded and K5 pins recon (2026-12-07)
+
+- The verifier-path manifest's DECISIVE FINDINGS, captured verbatim from
+  runtime discovery (fe77a27):
+
+```
+FRI_FIELD_FINDING=fri.py declares NO KoalaBear prime constant — the differing-characteristic question stands; constants: FP=3, GEN=5
+BLINDED_PROVER_FINDING=blinded prover NOT referenced from integration.py or recursion.py — likely OFF the accepting path (prover-side only); confirm via the Rust differential
+OPEN_QUESTION=FRI field: pin fri.py's characteristic against KoalaBear (fri-field-binding)
+```
+
+- Deep recon of the two K5 strict pins launched: both pins run and fail
+  by design (verbose output retained at /tmp/pins_verbose.txt); the pin
+  test sources and their implementation targets dumped for the fix block.
+- The fix block for the two pins follows this recon; pins are removed in
+  the same commit as their fixes per the standing rule.
+
 ## KUN failure register and final remediation gate
 
 ### Failure register addition - 2026-12-07
