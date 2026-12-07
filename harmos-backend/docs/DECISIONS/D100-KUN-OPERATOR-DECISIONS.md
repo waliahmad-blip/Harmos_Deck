@@ -37,13 +37,21 @@ scalars compose with a matrix?
 |---|---|---|
 | **A. Identity-multiplied** | `K̂ + s·Î` (s = scalar) | Scalar shifts every eigenvalue by s. Simple. But term 9 (~10^36 × every other term) dominates catastrophically. |
 | **B. Eigenvalue-shift** | `K̂` with eigenvalues `λ_i + s` | Same as A mathematically, but the shift is applied post-diagonalisation. Numerically more stable. |
-| **C. Residual-only** | `‖K̂ψ - τψ‖` where τ includes scalars | Scalars enter only the residual threshold, not the operator. Cleanest for the circuit. |
+| **C. Residual-only** | `‖K̂ψ - λψ‖ ≤ τ`, where τ includes scalars | Scalars enter only the residual threshold, not the operator. Cleanest for the circuit. |
 
 **Recommendation: C (residual-only).**
 
+**Founder clarification:** The eigenvalue `λ` and nonnegative residual
+threshold `τ` are distinct. The intended acceptance condition is
+`‖K̂ψ - λψ‖ ≤ τ`; zero remains the residual target. This supersedes the
+earlier same-symbol and strict-boundary wording. The complete proof must
+still establish the operator, threshold, encoding, and shared-wire bindings.
+
+
 **Why:**
-1. The circuit attests `residual < τ`. The residual is the only thing
-   that matters for soundness. Scalars in the threshold, not the operator.
+1. The intended acceptance bound is `residual ≤ τ`. The complete proof
+   must also bind the operator, public inputs, witness, and threshold.
+   Scalars enter only the threshold, not the operator.
 2. Term 9's 10^36 factor is catastrophic in f64 (D137 §5c). Putting it
    in the threshold means one comparison, not 2^12 row operations.
 3. Exact-arithmetic discipline (D137 §5c) is mandatory. Residual-only

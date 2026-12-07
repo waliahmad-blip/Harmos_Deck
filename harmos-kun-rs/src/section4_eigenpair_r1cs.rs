@@ -426,3 +426,41 @@ mod section4_public_input_binding_tests {
         assert!(!verify_witness(&m, &v, &lam, 0.0, &witness, f64::NAN).unwrap());
     }
 }
+
+#[cfg(test)]
+mod k6_non_strict_residual_decision_tests {
+    use super::{verify_witness, witness_assignment};
+
+    #[test]
+    fn checks_boundary_and_distinct_eigenvalue_and_threshold() {
+        let d = 8;
+        let mut vectors = vec![vec![(0.0, 0.0); d]; d];
+        for i in 0..d {
+            vectors[i][i] = (1.0, 0.0);
+        }
+
+        let cases = [
+            (2.0, 1.0, 1.0, true),
+            (1.5, 1.0, 1.0, true),
+            (3.0, 1.0, 1.0, false),
+            (1.0, 1.0, 0.0, true),
+            (2.0, 1.5, 0.25, true),
+        ];
+        for (diagonal, eigenvalue, tau_sq, expected) in cases {
+            let mut matrix = vec![vec![(0.0, 0.0); d]; d];
+            for i in 0..d {
+                matrix[i][i] = (diagonal, 0.0);
+            }
+            let eigenvalues = vec![eigenvalue; d];
+            let witness = witness_assignment(
+                &matrix, &vectors, &eigenvalues, tau_sq
+            ).unwrap();
+            assert_eq!(
+                verify_witness(
+                    &matrix, &vectors, &eigenvalues, tau_sq, &witness, 0.0
+                ).unwrap(),
+                expected
+            );
+        }
+    }
+}

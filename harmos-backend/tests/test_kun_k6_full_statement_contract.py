@@ -60,27 +60,32 @@ def test_kun_k6_ledger_does_not_claim_complete_protocol_soundness():
 import pytest as _statement_pytest
 
 
-@_statement_pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="The local Section 4 helper accepts equality at the strict D100 boundary",
+@_statement_pytest.mark.parametrize(
+    "diagonal,eigenvalue,tau_squared,expected",
+    (
+        (2.0, 1.0, 1.0, True),      # residual equals tau
+        (1.5, 1.0, 1.0, True),      # residual is below tau
+        (3.0, 1.0, 1.0, False),     # residual is above tau
+        (1.0, 1.0, 0.0, True),      # zero residual and zero bound
+        (2.0, 1.5, 0.25, True),     # lambda and tau are distinct
+    ),
 )
-def test_kun_d100_strict_residual_boundary_is_rejected():
+def test_kun_d100_non_strict_residual_boundaries(
+    diagonal, eigenvalue, tau_squared, expected
+):
     from harmos.lib.kun import section4_eigenpair_r1cs as section4
 
     dimension = 8
     matrix = [
-        [complex(2 if i == j else 0, 0) for j in range(dimension)]
+        [complex(diagonal if i == j else 0, 0) for j in range(dimension)]
         for i in range(dimension)
     ]
     vectors = [
         [complex(1 if i == j else 0, 0) for j in range(dimension)]
         for i in range(dimension)
     ]
-    eigenvalues = [1.0] * dimension
-    tau_squared = 1.0
+    eigenvalues = [eigenvalue] * dimension
     assignment = section4.witness_assignment(matrix, vectors, eigenvalues, tau_squared)
-
-    assert not section4.verify_witness(
+    assert section4.verify_witness(
         matrix, vectors, eigenvalues, tau_squared, assignment, tol=0.0
-    )
+    ) is expected

@@ -519,10 +519,14 @@ this contract.
 **Claim boundary:** No end-to-end I300 or Q300 strength is established by
 these source interfaces, documentation checks, or research prototypes.
 
-**Boundary finding:** D100 describes a strict residual acceptance
-condition. In a local Section 4 floating-point helper example with
-lambda and the threshold both equal to one, the squared residual equals
-the squared threshold and the helper accepts at zero tolerance. This
-helper alone must not be credited with the strict D100 condition until the
-complete statement and boundary semantics are reconciled. This is not a
-claim about deployed reachability or a complete proof forgery.
+**Founder clarification:** The intended residual acceptance condition is
+non-strict, with distinct eigenvalue and threshold values. The residual
+target remains zero. In exact real arithmetic, a nonnegative threshold
+permits comparison of squared residual and squared threshold. The local
+floating-point helper also applies an arithmetic tolerance; its supplied
+matrix and squared threshold still need to be bound to the intended
+operator and computed threshold in the complete statement.
+
+The eigenvalues used for the density-matrix entropy calculation and the
+operator eigenvalues must be named separately in the complete schema.
+Any relationship between them must be explicitly specified and proved.

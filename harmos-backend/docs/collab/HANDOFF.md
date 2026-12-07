@@ -6530,3 +6530,22 @@ KUN proof or established deployed forgery. The complete relation must
 reconcile the target, threshold, squared encoding, range checks, and exact
 arithmetic. The FRI theorem and query count remain open. Remove this pin
 in the same commit that fixes its tested behavior.
+
+### Founder clarification: non-strict residual acceptance
+
+The founder selected separate lambda and tau values and the intended
+acceptance condition `||Mv - lambda*v|| <= tau`. Zero remains the
+residual target. D100's earlier same-symbol and strict-boundary wording
+is clarified in its existing decision owner.
+
+The strict-boundary expected failure was superseded by this decision,
+not fixed as a code defect. It is replaced in the same commit by ordinary
+Python boundary tests. Rust tests exercise the same local cases, including
+a case where lambda and tau differ. These matching fixtures are not a
+completed cross-language differential proof.
+
+The complete KUN relation must still bind M to the intended operator and
+bind the supplied squared threshold to the computed threshold under the
+specified encoding, range, rounding, and no-wrap rules. The local
+floating-point helpers and these tests do not establish that binding,
+a FRI theorem, or end-to-end soundness.
