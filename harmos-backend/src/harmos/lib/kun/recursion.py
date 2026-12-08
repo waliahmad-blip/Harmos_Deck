@@ -176,3 +176,29 @@ def certificate_size_report(pr) -> dict:
         "certificates": len(certs),
         "per_certificate": inner // max(len(certs), 1),
     }
+
+def verify_degree_binding(cert) -> tuple[bool, str]:
+    """Item-5 fix (turn 15): the statement's degree/arity claims must be
+    self-consistent with its own structural parameters. Before this check
+    a statement could assert arbitrary list shapes; now the claim is BOUND
+    to the parameters that generate it. Returns (ok, reason)."""
+    s = cert.stmt
+    # T = trace width; f = fan-in/arithmetic arity; r = rounds
+    if s.T < 1 or s.f < 1 or s.r < 1:
+        return False, "nonpositive structural parameter"
+    # alphas: one per round (FS challenges per folding round)
+    if len(s.alphas) != s.r:
+        return False, f"alphas count {len(s.alphas)} != rounds {s.r}"
+    # cb: constraint coefficients, f per round
+    if len(s.cb) != s.f:
+        return False, f"cb count {len(s.cb)} != arity {s.f}"
+    # nv: new values per round, bounded by T
+    if len(s.nv) > s.T:
+        return False, f"nv count {len(s.nv)} exceeds trace width {s.T}"
+    # outer_roots: one commitment per round
+    if len(s.outer_roots) != s.r:
+        return False, f"outer_roots count {len(s.outer_roots)} != rounds {s.r}"
+    # final_values: at most T after the last fold
+    if len(s.final_values) > s.T:
+        return False, f"final_values count {len(s.final_values)} exceeds trace width {s.T}"
+    return True, "degree/arity binding consistent"

@@ -1,0 +1,50 @@
+"""Item-5 — degree/arity binding regression tests (turn 15).
+
+Before verify_degree_binding, a Statement could assert arbitrary list
+shapes (alphas/cb/outer_roots counts disconnected from T/f/r). These
+tests freeze the binding: forged or malformed statements are rejected
+with a reason, honest ones pass.
+"""
+from harmos.lib.kun.recursion import Certificate, Statement, verify_degree_binding
+
+
+def _stmt(**over):
+    base = dict(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
+                outer_roots=[b"\x01" * 64], final_values=[9])
+    base.update(over)
+    return Statement(**base)
+
+
+def test_honest_statement_binds():
+    ok, why = verify_degree_binding(Certificate(stmt=_stmt(), witness=[]))
+    assert ok, why
+
+
+def test_alphas_count_must_equal_rounds():
+    bad = _stmt(r=3, alphas=[1, 2])  # 3 rounds but 2 alphas
+    ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
+    assert not ok and "alphas" in why
+
+
+def test_cb_count_must_equal_arity():
+    bad = _stmt(cb=[1, 2, 3])  # f=2 but 3 coefficients
+    ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
+    assert not ok and "cb" in why
+
+
+def test_outer_roots_count_must_equal_rounds():
+    bad = _stmt(r=2, alphas=[1, 2], outer_roots=[b"\x01" * 64])
+    ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
+    assert not ok and "outer_roots" in why
+
+
+def test_nv_cannot_exceed_trace_width():
+    bad = _stmt(nv=[1, 2, 3, 4, 5])  # T=4 but 5 new values
+    ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
+    assert not ok and "nv" in why
+
+
+def test_nonpositive_parameters_rejected():
+    bad = _stmt(T=0)
+    ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
+    assert not ok and "nonpositive" in why
