@@ -1,0 +1,81 @@
+{
+ "REF_q33_fixed": {
+  "theorem": "FRI Theorem 3.3 (ECCC TR17-134 rev2 / ICALP 2018 eq. 8-10)",
+  "a_effective": 0.797363,
+  "target_bits": 128,
+  "fixed_term_bits": 9.4,
+  "min_queries_justified": 364,
+  "required_a_at_q": {
+   "33": 0.082816,
+   "76": 0.339027,
+   "152": 0.582261,
+   "404": 0.815884
+  },
+  "bits_at_fixed_q": 10.78,
+  "fixed_q_verdict": "q=33 delivers 10.78 query-term bits under this theorem"
+ },
+ "REF_q33_conjecture_labeled": {
+  "theorem": "Conjecture 3.4 at maximal distance (ECCC rev2)",
+  "a_effective": 0.0625,
+  "target_bits": 128,
+  "fixed_term_bits": 0.0,
+  "min_queries_justified": 32,
+  "required_a_at_q": {
+   "33": 0.067978,
+   "76": 0.311173,
+   "152": 0.557829,
+   "404": 0.802831
+  },
+  "bits_at_fixed_q": 132.0,
+  "fixed_q_verdict": "q=33 delivers 132.00 query-term bits under this theorem; REF publishes only this, no conjectural headline"
+ },
+ "I300_budget_fixed": {
+  "theorem": "FRI Theorem 3.3 (ECCC TR17-134 rev2 / ICALP 2018 eq. 8-10)",
+  "a_effective": 0.797363,
+  "target_bits": 300,
+  "fixed_term_bits": 9.4,
+  "min_queries_justified": 890,
+  "required_a_at_q": {
+   "33": 0.002234,
+   "76": 0.070625,
+   "152": 0.265753,
+   "404": 0.607389
+  }
+ },
+ "I300_budget_conjecture": {
+  "theorem": "Conjecture 3.4 at maximal distance (ECCC rev2)",
+  "a_effective": 0.0625,
+  "target_bits": 300,
+  "fixed_term_bits": 0.0,
+  "min_queries_justified": 75,
+  "required_a_at_q": {
+   "33": 0.001834,
+   "76": 0.064822,
+   "152": 0.254602,
+   "404": 0.597672
+  }
+ },
+ "advisor_requirement_table": [
+  {
+   "goal_bits": 128,
+   "a_required_at_33q": 0.067978,
+   "note": "REF theorem-ledger header row",
+   "q_if_a_1_16": 32,
+   "q_if_a_1_4": 64
+  },
+  {
+   "goal_bits": 300,
+   "a_required_at_33q": 0.001834,
+   "note": "granting even the optimistic a=1/16: 33 queries give 132, not 300",
+   "q_if_a_1_16": 75,
+   "q_if_a_1_4": 150
+  },
+  {
+   "goal_bits": 303,
+   "a_required_at_33q": 0.001722,
+   "note": "illustrative reservation for other terms",
+   "q_if_a_1_16": 76,
+   "q_if_a_1_4": 152
+  }
+ ]
+}
