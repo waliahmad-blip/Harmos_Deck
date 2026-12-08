@@ -1,6 +1,17 @@
 //! Seal-port draft 3b — regenerated (turn 12) after the /tmp wipe.
 //! Ports the batched-accumulator verification semantics to Rust.
 //! Draft status: scaffold; parity with batched.py is the acceptance gate.
+//! PARITY DELTA (turn 13, from batched.py source read):
+//!   - Python leaf hashing is DOMAIN-PREFIXED (HARMOS-FRI-LEAF/NODE prefixes
+//!     feed a real hash fn); this scaffold XOR-folds — NOT yet parity.
+//!   - Python _verify_path walks (sibling, direction) with ordered concat +
+//!     node-prefix hashing; scaffold's fold is a placeholder.
+//!   - Query-count enforcement (check_query_count) DOES mirror
+//!     batched.py:285 semantics (len != declared -> reject).
+//! Parity acceptance gate: replace the placeholder folds with the exact
+//! Python hash chain, then differential-test Rust vs Python on shared
+//! vectors. Until then this file is STRUCTURE-ONLY.
+
 use std::fmt;
 
 /// Domain-separated leaf/node hashing placeholder (parity-gated).
