@@ -156,18 +156,7 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
             "unverified in the complete verifier (33-query enforcement open)"
         ),
     ),
-    FriParameter(
-        name="per_query_ratio_a",
-        value=None,
-        provenance=(
-            "the theorem's per-query false-acceptance ratio a — MUST come "
-            "from the sourced theorem statement, never estimated from the "
-            "code rate (advisor: 'Code rate is not automatically the "
-            "per-query probability of accepting a false proof'). The repo "
-            "convention eps_prox ~= blowup^-n_q would imply a = 1/16, but "
-            "that implication is itself pending the sourced theorem"
-        ),
-    ),
+    FriParameter(name='per_query_ratio_a', value='a = 1 - min{delta^(0), (1 - 3*rho - 2^eta/sqrt(|L^(0)|))/4} (Theorem 3.3 eq. 8, ECCC TR17-134 rev2 / ICALP 2018 eq. 9)', provenance='SOURCED (turn 24b): Theorem 3.3 item 2 verbatim — docs/refs/fri_eccc2017_134_rev2_excerpts.md. CRITICAL FINDING: at rho=1/16 the cap delta_0-prime ~= 0.203, so a ~= 0.797 per chain — the repo paraphrase blowup^-n_q (a = 1/16) is NOT the proven theorem; 2^-132 at 33 queries corresponds to CONJECTURE 3.4 at maximal distance. Numeric table: dev/kun/k6_i300_fri_sourced_soundness.py'),
     FriParameter(
         name="additive_error_terms",
         value=None,

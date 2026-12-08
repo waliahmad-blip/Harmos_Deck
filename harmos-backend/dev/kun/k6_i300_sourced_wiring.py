@@ -72,10 +72,17 @@ def fri_proximity_bound() -> dict:
         "domain_condition": sv.get("domain_condition", ("", ""))[0],
         "base_provenance": "docs/refs/fri_icalp2018.txt Theorem 2 verbatim "
                            "(sourced, gate-closing transcription on record)",
-        "amplification": "per-query a^q decay: full version [10] "
-                         "(ECCC 2017/134, Theorem 1.2 in its numbering) — "
-                         "fetch/extraction status in ~/i300_push3.log",
-        "status": "base-sourced; numeric amplification pending [10]",
+        "amplification": "SOURCED (turn 24b, founder-scraped ECCC rev2): "
+                         "Theorem 3.3 eq. (8)-(10) — repetition parameter l gives "
+                         "acceptance <= (1-min{delta,(1-3rho-2^eta/sqrt(N))/4})^l; "
+                         "excerpts: docs/refs/fri_eccc2017_134_rev2_excerpts.md; "
+                         "numeric table: dev/kun/k6_i300_fri_sourced_soundness.py",
+        "status": "PROVEN bound sourced (Theorem 3.3): per-chain rejection >= "
+              "min{delta, (1-3rho-2^eta/sqrt(N))/4} ~= 0.203 at rho=1/16 -> "
+              "~2^-10.8 at 33 queries; the repo 132-bit convention is "
+              "CONJECTURE 3.4 at maximal distance, not the proven theorem; "
+              "paths: ~404 queries proven | conjecture ruling | modern "
+              "analyses (DEEP-FRI/Proximity-Gaps) as a new sourcing task",
     }
 
 

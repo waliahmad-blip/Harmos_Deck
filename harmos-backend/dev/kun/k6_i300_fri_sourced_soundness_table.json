@@ -1,0 +1,72 @@
+{
+ "base field, N=2^20 (domain cond. met)": {
+  "eta": 1,
+  "log2N": 20,
+  "log2F": 30.99,
+  "delta0_prime": 0.202637,
+  "per_chain_acceptance_a": 0.797363,
+  "per_chain_rejection": 0.202637,
+  "bits_at_33_queries": 10.78,
+  "commit_term_bits": 9.4,
+  "total_proven_bits": 8.93,
+  "domain_condition_N_over_F_lt_0.001": true,
+  "queries_needed_for_132_bits": 919,
+  "queries_needed_for_300_bits": 919
+ },
+ "base field, N=2^5^ (domain cond. VIOLATED)": {
+  "eta": 1,
+  "log2N": 24,
+  "log2F": 30.99,
+  "delta0_prime": 0.203003,
+  "per_chain_acceptance_a": 0.796997,
+  "per_chain_rejection": 0.203003,
+  "bits_at_33_queries": 10.8,
+  "commit_term_bits": 5.4,
+  "total_proven_bits": 5.37,
+  "domain_condition_N_over_F_lt_0.001": false,
+  "queries_needed_for_132_bits": 917,
+  "queries_needed_for_300_bits": 917
+ },
+ "degree-11 extension, N=2^20": {
+  "eta": 1,
+  "log2N": 20,
+  "log2F": 340.88,
+  "delta0_prime": 0.202637,
+  "per_chain_acceptance_a": 0.797363,
+  "per_chain_rejection": 0.202637,
+  "bits_at_33_queries": 10.78,
+  "commit_term_bits": 319.29,
+  "total_proven_bits": 10.78,
+  "domain_condition_N_over_F_lt_0.001": true,
+  "queries_needed_for_132_bits": 919,
+  "queries_needed_for_300_bits": 919
+ },
+ "degree-11 extension, N=2^24": {
+  "eta": 1,
+  "log2N": 24,
+  "log2F": 340.88,
+  "delta0_prime": 0.203003,
+  "per_chain_acceptance_a": 0.796997,
+  "per_chain_rejection": 0.203003,
+  "bits_at_33_queries": 10.8,
+  "commit_term_bits": 315.29,
+  "total_proven_bits": 10.8,
+  "domain_condition_N_over_F_lt_0.001": true,
+  "queries_needed_for_132_bits": 917,
+  "queries_needed_for_300_bits": 917
+ },
+ "ICALP instantiation eta=2, N=2^20, base": {
+  "eta": 2,
+  "log2N": 20,
+  "log2F": 30.99,
+  "delta0_prime": 0.202148,
+  "per_chain_acceptance_a": 0.797852,
+  "per_chain_rejection": 0.202148,
+  "bits_at_33_queries": 10.75,
+  "commit_term_bits": 9.4,
+  "total_proven_bits": 8.93,
+  "domain_condition_N_over_F_lt_0.001": true,
+  "queries_needed_for_132_bits": 921,
+  "queries_needed_for_300_bits": 921
+ }
+}

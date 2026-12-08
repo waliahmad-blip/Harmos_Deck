@@ -120,9 +120,12 @@ def test_report_renders(thm, blank):
     assert "checklist:" in text
 
 
-def test_cross_check_fri_ledger_ratio_still_open():
-    """The FRI ledger's per_query_ratio_a must STILL be unfixed — the
-    scaffold and the ledger agree that nothing is sourced yet."""
+def test_cross_check_fri_ledger_ratio_sourced():
+    """Doctrine evolved (turn 24b): the FRI ledger's per_query_ratio_a is
+    NOW SOURCED from Theorem 3.3 (ECCC rev2) — with the critical finding
+    that the proven per-chain ratio (~0.797 at rho=1/16) differs from the
+    repo's blowup^-n_q paraphrase. The test freezes the sourced state and
+    the finding's presence in the provenance."""
     spec = importlib.util.spec_from_file_location(
         "fricross", BACKEND_ROOT / "dev/kun/k6_i300_fri_theorem.py")
     fri = importlib.util.module_from_spec(spec)
@@ -130,7 +133,10 @@ def test_cross_check_fri_ledger_ratio_still_open():
     spec.loader.exec_module(fri)
     rep = fri.build_report()
     a = [x for x in rep.parameters if x.name == "per_query_ratio_a"][0]
-    assert not a.is_fixed
+    assert a.is_fixed, "per_query_ratio_a regressed to unsourced"
+    assert "Theorem 3.3" in a.value or "Theorem 3.3" in a.provenance
+    assert "0.797" in a.provenance or "0.203" in a.provenance, (
+        "the sourced finding (cap ~= 0.203 / a ~= 0.797) must stay on record")
 
 def test_sourced_reference_completes_gate(thm):
     # Turn-22d milestone frozen: the SOURCED reference transcription passes

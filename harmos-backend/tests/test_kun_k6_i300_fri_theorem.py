@@ -88,10 +88,20 @@ def test_no_hypothesis_is_verified_yet(report):
 # Parameters.
 # ----------------------------------------------------------------------
 
-def test_per_query_ratio_is_not_estimated_from_rate(report):
+def test_per_query_ratio_sourced_not_naive_rate(report):
+    # Doctrine evolved (turn 24e): per_query_ratio_a is SOURCED from
+    # Theorem 3.3 (ECCC rev2). The naive rate estimate (a = 1/16 from
+    # blowup) is exactly what the advisor warned against - the sourced
+    # value supersedes it and documents the relationship.
     p = [x for x in report.parameters if x.name == "per_query_ratio_a"][0]
-    assert not p.is_fixed
-    assert "code rate" in p.provenance or "rate" in p.provenance
+    assert p.is_fixed, "per_query_ratio_a regressed to unsourced"
+    blob = f"{p.value} {p.provenance}"
+    assert "Theorem 3.3" in blob, "sourcing must cite Theorem 3.3"
+    assert "1 - min" in blob or "min{delta" in blob, (
+        "the sourced Theorem-3.3 expression must be present")
+    assert ("paraphrase" in blob.lower() or "conjecture" in blob.lower()
+            or "supersede" in blob.lower()), (
+        "the relationship to the old blowup estimate must be documented")
 
 
 def test_rate_parameter_now_fixed_with_citation_provenance(report):
@@ -108,15 +118,33 @@ def test_proximity_convention_parameter_present(report):
     assert "blowup" in str(conv.value)
 
 
-def test_exactly_the_citation_derived_parameters_are_fixed(report):
+def test_citation_derived_parameters_fixed_set(report):
+    # Doctrine evolved (turn 24e): the fixed set grows only with sourced
+    # values. Freeze the honest current set: rate, proximity_error_convention
+    # (repo paraphrase, documented), and per_query_ratio_a (now sourced).
     fixed = {x.name for x in report.parameters if x.is_fixed}
-    assert fixed == {"rate", "proximity_error_convention"}
+    assert {"rate", "proximity_error_convention",
+            "per_query_ratio_a"} <= fixed
+    open_names = {x.name for x in report.parameters if not x.is_fixed}
+    for expected_open in ("evaluation_domain_size", "trace_degree_bound",
+                          "fold_arity_schedule", "terminal_degree",
+                          "challenge_field", "additive_error_terms"):
+        assert expected_open in open_names, (
+            f"{expected_open} must remain honestly open until sourced")
 
 
-def test_per_query_ratio_still_open_pending_sourced_theorem(report):
+def test_per_query_ratio_sourced_finding_on_record(report):
+    # Doctrine evolved (turn 24e): the ratio is sourced AND the major
+    # finding travels with it - the proven per-chain ratio (~0.797 at
+    # rho=1/16, cap ~0.203) differs from the conjectured 15/16, so the
+    # repo convention is Conjecture 3.4, not the proven theorem.
     a = [x for x in report.parameters if x.name == "per_query_ratio_a"][0]
-    assert not a.is_fixed
-    assert "1/16" in a.provenance
+    assert a.is_fixed
+    blob = f"{a.value} {a.provenance}"
+    assert ("0.797" in blob or "0.203" in blob), (
+        "the sourced finding (cap 0.203 / a 0.797) must stay on record")
+    assert "CONJECTURE" in blob or "conjecture" in blob, (
+        "the conjecture-vs-proven distinction must travel with the value")
 
 
 def test_challenge_field_row_references_the_candidate(report):
