@@ -18,6 +18,10 @@ from dataclasses import dataclass
 
 from harmos.lib.kun.statement_kernel import (
     StatementKernelError, validate_public_inputs, KNOWN_STATEMENTS,
+    # re-exported for callers: verify() takes expected_statement_id, so the
+    # registry is the natural API surface for the statement IDs (turn 31b —
+    # the tripwire's pr.EXACT_EIGENPAIR_V1 needs this to exist)
+    EXACT_EIGENPAIR_V1, BOUNDED_RESIDUAL_V1, TRAJECTORY_V1, CONVERGENCE_V1,
 )
 
 KUN_REF = "KUN-REF"
@@ -90,6 +94,33 @@ def verify(expected_statement_id: str, expected_public_inputs: dict,
             return Rejection(f"KUN-REF verifier: {why}")
         return VerifiedClaim(statement_id=expected_statement_id,
                              profile=KUN_REF, detail=why)
+    if proof_profile == KUN_I300_EXP:
+        # THE WIRING (turn 31): I300-EXP runs the K6 chain — the explicit
+        # evaluation-domain fold with terminal-constant enforcement — not
+        # REF's raw adjacent-pair chain. Statement linkage and the
+        # falsity-to-distance implication remain open and are carried in
+        # the claim detail (honest scope, per the advisor's ledger wording).
+        # Turn 31c: structural shape check instead of isinstance — immune
+        # to module-identity issues (a file-path double-load would create a
+        # second K6Proof class); verify_k6_proof itself validates every
+        # shape fail-closed, so the boundary stays strict.
+        from harmos.lib.kun.i300_exp_verifier import verify_k6_proof
+        _required = ("size_exp", "generator", "offset", "rounds",
+                     "alphas", "levels")
+        _missing = [a for a in _required if not hasattr(proof, a)]
+        if _missing:
+            return Rejection(
+                "KUN-I300-EXP proof must be K6Proof-shaped (the K6 chain "
+                f"format); missing attributes: {_missing} on "
+                f"{type(proof).__name__}")
+        ok, why = verify_k6_proof(proof)
+        if not ok:
+            return Rejection(f"KUN-I300-EXP K6 chain: {why}")
+        return VerifiedClaim(
+            statement_id=expected_statement_id, profile=KUN_I300_EXP,
+            detail=("K6 chain verified (fiber folds + terminal-constant "
+                    "enforcement); statement linkage and falsity-to-distance "
+                    "implication OPEN — no sourced FRI exponent credited yet"))
     return Rejection(
         f"profile {proof_profile!r} is registered but its verifier gate is "
         f"not yet implemented — explicit non-implementation, not a silent pass")

@@ -1,0 +1,13 @@
+{
+ "linked_chain_verify": true,
+ "terminal_constant": true,
+ "true_terminal_degree": 0,
+ "linearity": true,
+ "rho_fs_bound_to_root0": true,
+ "tamper_propagates": true,
+ "T": 4,
+ "n0": 256,
+ "root0_hex": "5c3f682fef8573bbc9373aa052b71721",
+ "rho": 123015123,
+ "meaning": "the K6 chain's input is constructed by the PRODUCTION commitment machinery (leaf0 packing, merkle_levels, _challenge rho) \u2014 the linkage row's closing evidence"
+}

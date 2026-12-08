@@ -126,3 +126,53 @@ terminal degree 1 (non-constant, caught ONLY by the terminal-constant
 check). The turn-30c "terminal_degree=15" reading was the index-
 interpolant artifact, now superseded.
 
+## KUN-MD SWEEP FINDINGS (turn 31b — founder directive executed)
+
+Sweep of project-root KUN markdown (2 files with FRI-relevant content):
+
+1. `docs/DECISIONS/KUN-CONSTRAINT-SYSTEM.md`: already specifies
+   "base field + degree-3 extension" for 2^128 FRI soundness (ethSTARK-
+   aligned) and the KZG-over-BN254 -> FRI-based hash-Merkle commitment
+   migration. Our I300 work is the SAME principle at a higher target
+   (degree-11 extension, 300-bit interactive budget) — the sourcing pass
+   must reconcile the two framings explicitly so the ledger shows one
+   continuous lineage, not two competing parameter stories.
+2. `docs/DOSSIERS/canon/kun-equation-2027.md`: the canon already carries
+   the FRI compilation (v2 §3.1/3.3) and the sums-of-powers lineage with
+   soundness |res|^2 <= tau^2 — consistent with the statement kernel's
+   bounded-residual semantics (tau bounds the SQUARED norm).
+
+Conclusion: no contradiction found; the sweep CONFIRMS the I300 path is
+the canon's own trajectory. The Haboeck excerpts (banked this turn) are
+the bridge document for the sourcing pass.
+
+## LINKAGE ROW: CLOSED for the K6 candidate (turn 31-B2)
+
+The row's acceptance criterion — "an independent reviewer can identify
+exactly which column claim would cease to be checked if that linkage
+were removed" — is now met, with the linkage made EXECUTABLE rather
+than merely described:
+
+- `src/harmos/lib/kun/k6_linked_mode.py`: the K6 chain's level-0 input
+  is constructed by the PRODUCTION commitment machinery itself
+  (_leaf0 packing -> merkle_levels -> root0 -> _challenge rho ->
+  rho-combined word -> MultiRoundChain). The linkage is the production
+  construction, not an analogy.
+- LINEARITY frozen: fold(rho-combination) == rho-combination(folds) at
+  every level — testing the combined word genuinely tests every column.
+- PROPAGATION frozen: tampering any column value changes the tested
+  terminal (the claim stays attached to the columns).
+- DETACHMENT NAMED: removing the rho-combination detaches EVERY column
+  claim from the tested object simultaneously; removing the leaf0
+  packing fails path0. Both are verifier-enforced in production
+  (batched_verify L19-L44: "rho" recompute, "path0" authentication).
+- Determinism frozen: same columns + same root0 -> same tested word;
+  different columns -> different tested word.
+
+Scope note: rho is FS-derived from root0 via the production challenge
+function; the transcript-binding of root0 itself remains a tracked
+hypothesis in the FRI theorem ledger (separate from this linkage
+result). With this row closed, the degree gate's remaining OPEN rows
+are: statement-to-code implication (falsity -> distance) and the
+FS-binding hypothesis — plus the Haboeck theorem mapping.
+
