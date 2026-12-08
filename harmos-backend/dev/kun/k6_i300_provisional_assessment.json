@@ -1,0 +1,44 @@
+{
+ "status": "provisional research arithmetic; not a security proof",
+ "target_bits": 300,
+ "categories": {
+  "algebraic_reduction": {
+   "category": "algebraic_reduction",
+   "per_check_bits": 324.88,
+   "expression": "d/p^11 with d <= 2^16, uniform degree-11 challenge sampling",
+   "provenance": "KUN degree-11 prototype + parameter extractor; challenge support 11*log2(p) ~= 340.88 bits (advisor i300-headroom)",
+   "status": "sourced-internal",
+   "union_over_events_bits": 323.3,
+   "event_count": 3,
+   "individually_meets_target": true
+  },
+  "fri_proximity": {
+   "category": "fri_proximity",
+   "base_constant_soundness": "delta",
+   "delta_0_lower_bound": "(1/4)*(1-3*rho) - 1/sqrt(N)",
+   "domain_condition": "N/|F| < 0.001 (Table 1 concrete instance); Theorem 2 requires rho*N > 16",
+   "base_provenance": "docs/refs/fri_icalp2018.txt Theorem 2 verbatim (sourced, gate-closing transcription on record)",
+   "amplification": "per-query a^q decay: full version [10] (ECCC 2017/134, Theorem 1.2 in its numbering) \u2014 fetch/extraction status in ~/i300_push3.log",
+   "status": "base-sourced; numeric amplification pending [10]"
+  },
+  "other_interactive_events": {
+   "category": "other_interactive_events",
+   "grinding_bits_deployed": 24,
+   "grinding_provenance": "fri_config CURRENT.grinding_bits; advisor grinding-rule (93 non-deployable) honored",
+   "fs_reduction": "formal transcript/retry argument OPEN (advisor noninteractive item); transcript-mode probes on record",
+   "status": "config-sourced; FS formal argument open"
+  }
+ },
+ "assembly": {
+  "sourced_numeric_terms": [
+   "algebraic_reduction"
+  ],
+  "provisional_algebraic_bits": 323.3,
+  "algebraic_alone_ge_target": true,
+  "remaining_gaps": [
+   "fri_proximity numeric amplification (full version [10], ECCC 2017/134 Theorem 1.2)",
+   "fiat_shamir formal reduction (advisor noninteractive item)"
+  ],
+  "gate_verdict": "I300 figure CANNOT be claimed end-to-end; the algebraic category is sourced and sufficient on its own; the two named gaps carry the remainder"
+ }
+}
