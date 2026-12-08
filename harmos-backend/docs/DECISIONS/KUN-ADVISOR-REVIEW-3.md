@@ -307,7 +307,7 @@ profile, the caller requested. A stronger hash cannot fix a proof about
 the wrong computation; an experimental-profile proof must not pass as a
 production proof.
 
-<!-- HARMOS-STATUS:statement-kernel --><span style="color:#c53030"><strong>🔴 OPEN - Named statement identifiers not implemented; each distinct claim needs its own ID</strong></span><!-- /HARMOS-STATUS:statement-kernel -->
+<!-- HARMOS-STATUS:statement-kernel --><span style="color:#c53030"><strong>🔴 LANDED (turn 19): statement_kernel.py — four advisor-authored IDs (exact-eigenpair, bounded-residual, trajectory, convergence-RESERVED); zero-vector and threshold-equality edges explicit and tested; end-to-end proof-pipeline binding is the remaining step 
 
 Statements: kun-exact-eigenpair-v1 (bound matrix and a NONZERO vector
 satisfy Mv=lambda v exactly); kun-bounded-residual-v1 (stated residual
@@ -324,7 +324,7 @@ approximate-eigenpair test - fine for an EXACT statement provided the
 vector is nonzero; a different product from checking a separately
 supplied approximate vector. Preserve both by naming them honestly.
 
-<!-- HARMOS-STATUS:profile-registry --><span style="color:#c53030"><strong>🔴 OPEN - Profile registry and caller-side authorization not implemented; the proof never authorizes its own profile</strong></span><!-- /HARMOS-STATUS:profile-registry -->
+<!-- HARMOS-STATUS:profile-registry --><span style="color:#c53030"><strong>🔴 LANDED (turn 19): profile_registry.py — five advisor profiles, verify(expected_id, inputs, caller_accepted, proof) API shape; identification-is-not-authorization enforced and tested; KUN-REF routes live, experimental profiles reject with explicit non-implementation; caller-side authorization complete 
 
 Profiles: KUN-REF (reproducible correctness baseline; independent
 verifiers agree on statement and proof bytes incl. rejection cases; no
