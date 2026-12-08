@@ -17,6 +17,7 @@ primary-source date; nothing here is labeled "current as of 2026".
 from __future__ import annotations
 
 import math
+import sys
 
 # Sourced constants (provenance in dev/kun/k6_i300_theorem12.py
 # SOURCED_VALUES + docs/refs/ excerpts; dates = paper publication dates).
@@ -116,3 +117,205 @@ def run_twice() -> dict:
 if __name__ == "__main__":
     import json
     print(json.dumps(run_twice(), indent=1))
+
+def i300_exp_query_count(target_bits: int = 300) -> dict:
+    """The KUN-I300-EXP query count, DERIVED not hardcoded (founder ruling
+    2026-12-08: the proven-theorem path at any cost). Re-derives from the
+    sourced Theorem 3.3 parameters on every call — if C1 sourcing later
+    strengthens the effective acceptance factor, this number drops by
+    itself. Conditional on the FRI theorem module's open hypotheses
+    (domain, degree, field consistency, fold scope, terminal, sampler,
+    oracle model) — tracked, not waived."""
+    fixed = THEOREM_3_3["fixed_term_bits_example_N20_base"]
+    r = assess(THEOREM_3_3, target_bits, q_fixed=None, fixed_term_bits=fixed)
+    r["founder_ruling"] = ("2026-12-08: proven-theorem path adopted 'at any "
+                           "cost' (docs/DECISIONS/"
+                           "KUN-FOUNDER-RULING-I300-QUERIES.md); the count is "
+                           "derived, re-derived on parameter change")
+    r["conditional_on"] = [
+        "evaluation domain pinned + subgroup structure",
+        "degree bounds = actual enforced degrees",
+        "cross-field consistency (P/FP bridge on the production path)",
+        "fold-arity schedule within theorem scope",
+        "terminal degree reached",
+        "challenge sampler unbiased over the full extension element",
+        "committed-oracle model stated with externally enforced roots",
+    ]
+    return r
+
+# Founder Amendment 1 (2026-12-08): the ADOPTED I300-EXP count — the
+# founder's margin above the derived minimum. The derived count remains
+# the FLOOR; if a parameter change raises the derived count above this,
+# a new founder ruling is required (margin must never silently invert).
+ADOPTED_I300_COUNT = 1000
+
+
+def i300_exp_adopted_count(target_bits: int = 300) -> dict:
+    """Adopted I300-EXP count with its governance chain and the Review-5/6
+    three-outcome semantics. Amendment 2: 1,000 is EXPERIMENTAL; the
+    certified minimum is UNDETERMINED while hypotheses are open — open
+    hypotheses take PRECEDENCE over cap arithmetic (Review-6 RULE)."""
+    derived = i300_exp_query_count(target_bits)
+    dmin = derived["min_queries_justified"]
+    open_n = _open_hypothesis_count()
+    if open_n > 0:
+        status = ("NOT_CERTIFIABLE (open hypotheses: benchmark may run; "
+                  "release claim may not — Review-6 precedence)")
+        outcome = "NOT_CERTIFIABLE"
+    elif dmin > ADOPTED_I300_COUNT:
+        status = ("MARGIN-INVERTED — derived minimum exceeds the adopted "
+                  "count; new founder ruling required")
+        outcome = "EXCEEDS_CAP"
+    else:
+        status = "WITHIN_CAP — adopted count covers the derived minimum"
+        outcome = "WITHIN_CAP"
+    return {
+        "adopted_count": ADOPTED_I300_COUNT,
+        "derived_minimum": dmin,
+        "margin_queries": ADOPTED_I300_COUNT - dmin,
+        "open_hypotheses": open_n,
+        "outcome": outcome,
+        "status": status,
+        "derived": derived,
+    }
+
+# ===========================================================================
+# v2 (Review-5 corrections, turn 27): probability composition before bits,
+# exact rationals, three-outcome guard, honest event naming, domain ints.
+# ===========================================================================
+
+from fractions import Fraction
+
+# EXACT parameters (unrounded, per Review-5 correction 1):
+#   eta=1, N=2^20, rho=1/16:
+#   cap c = (1 - 3/16 - 2/1024)/4 = (830/1024)/4 = 415/2048
+#   a = 1 - c = 1633/2048
+A_THEOREM_3_3_EXACT = Fraction(1633, 2048)
+DOMAIN_CARDINALITY_N = 2 ** 20          # integer, stored beside every eval
+COMMIT_PHASE_EVENT = ("FRI commit-phase algebraic error, eq. 8 term "
+                      "3*|L^(0)|/|F| — NOT SHA-512 Merkle collision resistance "
+                      "(Review-5 naming correction)")
+
+
+def commit_phase_fraction(log2_field: float) -> Fraction:
+    """3N/|F| as an exact-ish Fraction given log2(|F|). N is the integer
+    domain cardinality (Review-5 correction 3)."""
+    num = 3 * DOMAIN_CARDINALITY_N
+    den = int(round(2 ** log2_field))
+    return Fraction(num, den)
+
+
+def assess_v2(target_bits: int, log2_field: float,
+              a: Fraction = A_THEOREM_3_3_EXACT,
+              hypotheses_open: int | None = None) -> dict:
+    """Review-5 composition: epsilon_total <= epsilon_fixed + a^q.
+    Step 1: require epsilon_fixed < 2^-target (else NOT_CERTIFIABLE —
+    no query count fixes a dominating fixed term).
+    Step 2: solve a^q <= 2^-target - epsilon_fixed for the smallest q."""
+    target_frac = Fraction(1, 2 ** target_bits)
+    fixed_frac = commit_phase_fraction(log2_field)
+    base = {
+        "theorem": "FRI Theorem 3.3 (ECCC TR17-134 rev2 eq. 8-10)",
+        "target_bits": target_bits,
+        "domain_cardinality_N": DOMAIN_CARDINALITY_N,
+        "log2_field": round(log2_field, 3),
+        "a_exact": f"{a.numerator}/{a.denominator}",
+        "a_decimal": round(float(a), 9),
+        "bits_per_query": round(-math.log2(float(a)), 4),
+        "commit_phase_event": COMMIT_PHASE_EVENT,
+        "commit_phase_fraction": f"{fixed_frac.numerator}/{fixed_frac.denominator}",
+        "commit_phase_bits": round(-math.log2(float(fixed_frac)), 2)
+        if fixed_frac > 0 else None,
+        "hypotheses_open": hypotheses_open,
+    }
+    if fixed_frac >= target_frac:
+        base.update({
+            "outcome": "NOT_CERTIFIABLE",
+            "reason": ("commit-phase term alone (2^"
+                       f"{round(-math.log2(float(fixed_frac)), 2)}) already "
+                       f"exceeds the {target_bits}-bit budget — unreachable by "
+                       "increasing queries (Review-5 composition rule)"),
+        })
+        return base
+    if hypotheses_open is None:
+        hypotheses_open = _open_hypothesis_count()
+    slack = target_frac - fixed_frac
+    slack_bits = -math.log2(float(slack))
+    q_min = math.ceil(slack_bits / (-math.log2(float(a))))
+    # Review-6 correction 1: missing hypotheses take PRECEDENCE over cap
+    # arithmetic. EXCEEDS_CAP is reserved for a justified minimum above the
+    # founder's cap with all hypotheses closed.
+    if hypotheses_open > 0:
+        outcome = "NOT_CERTIFIABLE"
+    elif q_min > ADOPTED_I300_COUNT:
+        outcome = "EXCEEDS_CAP"
+    else:
+        outcome = "WITHIN_CAP"
+    base.update({
+        "outcome": outcome,
+        "open_hypotheses": hypotheses_open,
+        "slack_bits_after_fixed": round(slack_bits, 2),
+        "min_queries_justified": q_min,
+        "note": ("EXCEEDS_CAP: arithmetic certified, hypotheses open — "
+                 "benchmark may run; release claim may not (Review-5 D3)"
+                 if hypotheses_open else "fully certified"),
+    })
+    return base
+
+
+def advisor_corrected_table() -> list[dict]:
+    """Review-5 correction-1 table, recomputed with unrounded a:
+    33 -> 10.78; 890 -> 290.7; 919 -> 300.2; 1000 -> 326.6."""
+    a = float(A_THEOREM_3_3_EXACT)
+    out = []
+    for q in (33, 890, 919, 1000):
+        out.append({"queries": q,
+                    "query_term_bits": round(q * (-math.log2(a)), 2)})
+    return out
+
+class GraduationError(ValueError):
+    pass
+
+
+def graduate_bit_figure(figure: str, degree_gate_id: str | None,
+                        distance_implication_id: str | None) -> dict:
+    """Review-5 next-commit directive: NO bit figure graduates from
+    'theorem example' to 'KUN verifier bound' without BOTH a degree-gate
+    artifact ID and a distance-implication ID. Fail-closed."""
+    missing = []
+    if not degree_gate_id or not str(degree_gate_id).strip():
+        missing.append("degree-gate artifact ID (KUN-FRI-DEGREE-GATE)")
+    if not distance_implication_id or not str(distance_implication_id).strip():
+        missing.append("distance-implication ID (falsity -> distance leg)")
+    if missing:
+        raise GraduationError(
+            f"bit figure {figure!r} cannot graduate to a KUN verifier bound; "
+            f"missing: {', '.join(missing)}")
+    return {
+        "figure": figure,
+        "degree_gate_id": degree_gate_id,
+        "distance_implication_id": distance_implication_id,
+        "status": "graduated to KUN verifier bound (conditional on the "
+                  "artifact contents, which reviewers must check)",
+    }
+
+def _open_hypothesis_count() -> int:
+    """Live count of OPEN hypotheses from the FRI theorem module's ledger.
+    Case-insensitive on the enum (HypothesisStatus.OPEN has .name == "OPEN"
+    but .value == "open" — the turn-29 bug compared .name to lowercase)."""
+    import importlib.util
+    from pathlib import Path
+    p = Path(__file__).resolve().parent / "k6_i300_fri_theorem.py"
+    spec = importlib.util.spec_from_file_location("k6fri_guard", p)
+    M = importlib.util.module_from_spec(spec)
+    sys.modules["k6fri_guard"] = M
+    spec.loader.exec_module(M)
+    rep = M.build_report()
+    count = 0
+    for h in rep.ledger:
+        st = getattr(h, "status", None)
+        name = str(getattr(st, "name", "")).upper()
+        val = str(getattr(st, "value", "")).lower()
+        if name == "OPEN" or val == "open":
+            count += 1
+    return count

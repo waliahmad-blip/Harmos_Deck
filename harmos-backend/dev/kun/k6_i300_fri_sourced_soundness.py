@@ -54,3 +54,24 @@ def repo_convention_vs_proven(ell: int = 33) -> dict:
         "shortfall_bits": repo_bits - proven["bits_at_ell_queries"],
         "proven_queries_for_repo_bits": proven["queries_needed_for_target"],
     }
+
+def sourced_fri_soundness_256(ell: int = 1000) -> dict:
+    """Review-6 R3 correction: the 256-point benchmark fixture has its OWN
+    theorem parameters — it cannot inherit the N=2^20 row. At N=256,
+    eta=1, rho=1/16: cap = (1 - 3/16 - 2/16)/4 = 11/64, a = 53/64
+    (IF the required distance reaches that cap — conditional on the
+    falsity-to-distance leg)."""
+    cap = (1 - 3 / 16 - 2 / 16) / 4
+    a = 1 - cap
+    bits = ell * (-math.log2(a))
+    return {
+        "domain_points": 256,
+        "eta": 1,
+        "rho": "1/16",
+        "cap": cap,
+        "a": a,
+        "a_exact": "53/64",
+        "bits_at_ell_queries": round(bits, 2),
+        "conditional_on": "distance delta >= cap (falsity-to-distance leg open)",
+        "provenance": "Review-6 R3 correction; Theorem 3.3 cap formula at N=256",
+    }

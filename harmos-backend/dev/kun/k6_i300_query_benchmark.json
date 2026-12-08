@@ -1,0 +1,47 @@
+{
+ "sampler_semantics": {
+  "dedup": true,
+  "model": "without replacement (distinct indices, hash-counter driven)",
+  "hard_constraint": "q <= n0",
+  "review6_r3_answer": "the with-replacement (g/N)^q model does NOT match the sampler; the without-replacement model applies, and I300-EXP at 1000 queries REQUIRES n0 >= 1000"
+ },
+ "runs": {
+  "q33_n256": {
+   "declared_q": 33,
+   "actual_chains": 33,
+   "domain_points": 256,
+   "distinct_initial_indices": 33,
+   "verify_ok": true,
+   "verify_why": "ok",
+   "serialized_bytes": 28626,
+   "distinct_opened_nodes": 62,
+   "verifier_hash_calls": 2153,
+   "verifier_time_s": 0.0008,
+   "prover_time_s": 0.0057,
+   "peak_prover_mem_mb": 0.22
+  },
+  "q1000_n1024": {
+   "declared_q": 1000,
+   "actual_chains": 1000,
+   "domain_points": 1024,
+   "distinct_initial_indices": 1000,
+   "verify_ok": true,
+   "verify_why": "ok",
+   "serialized_bytes": 681639,
+   "distinct_opened_nodes": 496,
+   "verifier_hash_calls": 61351,
+   "verifier_time_s": 0.0376,
+   "prover_time_s": 0.0855,
+   "peak_prover_mem_mb": 4.73
+  }
+ },
+ "ratios_1000_over_33_cross_domain": {
+  "serialized_bytes": 23.81,
+  "distinct_opened_nodes": 8.0,
+  "verifier_hash_calls": 28.5,
+  "verifier_time_s": 47.0,
+  "prover_time_s": 15.0,
+  "peak_prover_mem_mb": 21.5
+ },
+ "cross_domain_caveat": "the two runs use different domain sizes (256 vs 1024) because the sampler dedupes and q <= n0; ratios are indicative, not a controlled comparison. Deployment-sized same-domain repeat queued (advisor D3)."
+}

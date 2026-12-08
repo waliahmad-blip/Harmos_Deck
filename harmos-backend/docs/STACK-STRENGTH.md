@@ -548,3 +548,19 @@ Every trust surface is named, with the exact file path and what the audit verifi
 **The complete verdict:** the architecture is top 5% globally across every layer. The proof of it — audit, formal spec, second vendor, production users — is bottom 50%. The assembly is unique; the delivery is unproven.
 
 **The one-line summary:** Harmos has assembled a stack nobody else has, and proven none of it to a third party. The architecture is the claim; the audit is the proof.
+
+## FRI query-count disclosure (Advisor Review-5 D4, 2026-12-08 — approved wording)
+
+> **KUN-REF uses 33 queries. Its deployed end-to-end soundness has not yet
+> been certified.** The former 132-bit query estimate used the code rate as
+> an acceptance factor; it is not established by the sourced FRI theorem.
+> An illustrative evaluation of that theorem's query term gives approximately
+> 10.8 bits at 33 queries **if** the stated domain, distance, and protocol
+> hypotheses hold. Applicability to KUN's column-folding verifier and its
+> enforced degree remains open. KUN-I300-EXP uses 1,000 queries as a research
+> setting, not as a 300-bit certification.
+
+Technical detail (conjecture, exact arithmetic, locators) lives in
+`dev/kun/k6_i300_fri_sourced_soundness.py` and
+`docs/refs/fri_eccc2017_134_rev2_excerpts.md`.
+
