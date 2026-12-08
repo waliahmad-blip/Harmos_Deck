@@ -48,3 +48,24 @@ def test_nonpositive_parameters_rejected():
     bad = _stmt(T=0)
     ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
     assert not ok and "nonpositive" in why
+
+def test_verify_inner_rejects_forged_statement_shape():
+    # End-to-end: the wired check fires inside verify_inner itself.
+    from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
+    bad = Statement(T=4, f=2, r=3, rho=1, alphas=[1], cb=[6, 7], nv=[8],
+                    outer_roots=[b"\x01" * 64], final_values=[9])
+    ok, why = verify_inner(Certificate(stmt=bad, witness=[]))
+    assert not ok and "degree binding" in why
+
+
+def test_verify_inner_still_accepts_honest_fixture_shape():
+    # The integration-test fixture shape (T=4, f=2, r=1, 1 alpha, 2 cb,
+    # 1 nv, 1 root, 1 final) must remain acceptable — wiring must not
+    # break honest callers.
+    from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
+    good = Statement(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
+                     outer_roots=[b"\x01" * 64], final_values=[9])
+    ok, why = verify_inner(Certificate(stmt=good, witness=[]))
+    # verify_inner may reject for OTHER reasons (empty witness etc.) but
+    # never for degree binding:
+    assert "degree binding" not in why or ok, why

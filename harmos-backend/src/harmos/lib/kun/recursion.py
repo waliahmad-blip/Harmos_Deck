@@ -128,6 +128,11 @@ def prove_inner(pr, qp) -> Certificate:
 
 def verify_inner(cert: Certificate) -> tuple[bool, str]:
     s = cert.stmt
+    # Item-5 wiring (turn 16): the statement's arity/round claims are
+    # BOUND before any other check — a forged shape is rejected here.
+    db_ok, db_why = verify_degree_binding(cert)
+    if not db_ok:
+        return False, f"degree binding: {db_why}"
     if s.T < 1 or s.f < 2 or s.f & (s.f - 1) or s.r < 1:
         return False, "shape"
     if len(s.alphas) != s.r or len(s.cb) != s.f or len(s.nv) != s.r:

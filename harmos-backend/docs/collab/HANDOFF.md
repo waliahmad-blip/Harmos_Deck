@@ -7329,6 +7329,8 @@ WINNER=F1_sum_ONE_c
 - 2026-12-08 — Turn 15: Lane B landed verify_degree_binding (the item-5 fix): structural arity binding (alphas==rounds, cb==arity, outer_roots==rounds, nv/final_values<=trace width) with 6 regression tests covering forged-shape rejections; wiring into verify_inner deliberately deferred to a following turn so the check lands green standalone first. Lane A: batched.py's hash callables resolved by AST-scan of its source; vectors regenerated with the real hash fn (counts in ~/dual_lane_turn15.log).
 
 - 2026-12-08 — Turn-15c: the outer_roots test failure was a FIXTURE bug, not a check bug — the r=2 case inherited the 1-element alphas default, so the alphas rejection fired first (traceback: why='alphas count 1 != rounds 2'). Fixture now supplies 2 alphas; the outer_roots rejection fires as intended. Lesson: when a multi-condition validator rejects early, the failing test's fixture must satisfy every EARLIER condition before it can exercise the condition under test.
+
+- 2026-12-08 — Turn 16: Lane B WIRED verify_degree_binding into verify_inner as the first check (forged shapes now rejected end-to-end with 'degree binding:' prefix); wiring tests prove both rejection and honest-fixture compatibility. Lane A: seal_port_3b_parity.rs generated with Python-computed leaf0/leafk sha512 vectors embedded — the Rust placeholder folds now face the real gate; cargo verdict in ~/dual_lane_turn16.log.
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
