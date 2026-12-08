@@ -72,3 +72,57 @@ Additionally recorded: the verifier's per-level check is value-consistency
 authentication. No representation-changing equation is enforced anywhere
 on the accepting path — consistent with the R1 addendum's C1-stop verdict.
 
+## K6 MULTI-ROUND ARTIFACT (turn 30) — the gate's first full-chain evidence
+
+`src/harmos/lib/kun/k6_low_degree_fixture.py` now implements the FULL
+256->128->64->32->16 chain (MultiRoundChain) with a verifier-side
+`verify_chain` that (a) recomputes EVERY fold from the previous level's
+fiber pairs and (b) ENFORCES THE TERMINAL-CONSTANT CLAIM — the check the
+terminal answer above showed REF lacks.
+
+Measured at the k_0 = 16 boundary (the advisor's "fixtures at k_i-1 and
+k_i"):
+- degree 15 (last honest): 15 -> 7 -> 3 -> 1 -> 0 — terminal CONSTANT,
+  chain accepted.
+- degree 16 (first violator): 16 -> 8 -> 4 -> 2 -> 1 — terminal LINEAR;
+  the fold chain is SELF-CONSISTENT without the terminal check, and the
+  terminal-constant enforcement is the SOLE check that rejects it.
+
+That asymmetry is the demonstration the advisor asked for: fold
+consistency alone never enforces a degree claim; the terminal-constancy
+check does. K6's terminal row: ENFORCED (in the candidate). REF's
+terminal row: STILL OPEN (batched_verify has no such check).
+
+Remaining gate rows (unchanged): column-to-first-fold linkage,
+statement-to-code implication (falsity -> distance), independent
+small-domain oracle cross-checks at k_i-1/k_i (partially delivered —
+this fixture IS the full-opening reference mode for the tiny domain).
+
+## DEGREE-COUNTER CORRECTION (turn 30c)
+
+The finite-difference degree counter had an off-by-one (increment before
+the zero-check), reporting constants as degree 1 and linears as degree 2.
+Fixed: constant=0, linear=1, quadratic=2 (verified). Impact on the record:
+the push-8 raw-fold fixture's printed degrees shift down by one (the
+P(X)=X raw output is degree 1, not 2) — the raw-vs-standard EQUATION-MATCH
+evidence (the decisive finding) is unchanged. The multi-round k-boundary
+numbers in this file were computed with the corrected counter.
+
+## DEGREE-MEASUREMENT TOOL NOTE (turn 30d)
+
+Two degree counters now exist in the K6 fixture module, and the
+distinction matters:
+- `poly_degree_of_sequence` (finite differences): valid ONLY for
+  consecutive-integer evaluation domains. On coset domains it measures
+  the INDEX-interpolant degree — inflated (a degree-1 word on a 16-point
+  coset measured 15 in the turn-30c run).
+- `poly_degree_on_domain` (Lagrange interpolation over the actual
+  points): the honest tool for coset domains, and the measurement the
+  independent small-domain oracle row requires.
+
+Corrected k-boundary numbers (domain-interpolated): degree-15 folds to
+true terminal degree 0 (constant, accepted); degree-16 folds to true
+terminal degree 1 (non-constant, caught ONLY by the terminal-constant
+check). The turn-30c "terminal_degree=15" reading was the index-
+interpolant artifact, now superseded.
+

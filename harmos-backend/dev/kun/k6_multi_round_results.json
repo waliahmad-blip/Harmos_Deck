@@ -1,0 +1,34 @@
+{
+ "geometry": [
+  256,
+  128,
+  64,
+  32,
+  16
+ ],
+ "alphas": [
+  123456789,
+  987654321,
+  555555557,
+  999999937
+ ],
+ "fixtures": {
+  "P_constant": {
+   "verify": true,
+   "true_terminal_degree": 0
+  },
+  "degree15_honest": {
+   "verify": true,
+   "true_terminal_degree": 0,
+   "terminal_all_equal": true
+  },
+  "degree16_violator": {
+   "true_terminal_degree": 1,
+   "fold_consistent_without_terminal_check": true,
+   "verify_with_terminal_check": false,
+   "rejection_reason": "terminal_not_constant"
+  }
+ },
+ "degree_tool": "poly_degree_on_domain (interpolation over actual coset points)",
+ "VERDICT": "MULTI_ROUND_VERIFIED: 4-round chain 256->16; degree-15 folds to true-degree-0 terminal (accepted); degree-16 folds to true-degree-1 terminal (rejected by the terminal-constant check \u2014 the check REF lacks)"
+}
