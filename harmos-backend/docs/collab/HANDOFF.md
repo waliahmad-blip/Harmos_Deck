@@ -7335,6 +7335,8 @@ WINNER=F1_sum_ONE_c
 - 2026-12-08 — Turn-16b: TWO post-landing catches. (1) SEMANTIC CONFLICT: verify_degree_binding demanded outer_roots == r while verify_inner's own pre-existing roots_len check demands r+1 — the turn-15 rule would have rejected honest protocol certificates (latent, since the gate list lacked recursion-heavy tests). Aligned to r+1 (protocol truth read from verify_inner itself); fixtures updated; a real-shape statement verified binding. Lesson: a new check must be reconciled against EVERY pre-existing check in the same function before wiring. (2) Rust parity file: f-string brace escaping produced |{ x }| instead of |x| — cargo rc=101; fixed via sed; cargo verdict in ~/dual_lane_turn16b.log.
 
 - 2026-12-08 — Turn 17: Rust parity regenerated from the VERBATIM Python construction (_enc width/signedness read from source, not assumed — the turn-16 vectors guessed 8-byte big-endian without checking _enc). Cargo verdict in ~/dual_lane_turn17.log; if green, the 3b parity gate passes honestly for the leaf layer. Lane B: item-6 (cross-section state binding) surface scan opened.
+
+- 2026-12-08 — Turn-17b: ROOT CAUSE of the parity divergence found and fixed: _enc is 4-byte LITTLE-endian; both prior Rust attempts used 8-byte BIG-endian (and the turn-17 'read from source' regex still printed width=8 — regex matched a stale/different source, lesson: verify the extracted value against the printed source in the same run). Golden-rule check added: an independent Python reimplementation of the hash rule must equal B._leaf0/_leafk before vectors are generated. Cargo verdict in ~/dual_lane_turn17b.log.
 ### Gate-red halt (lane B revert) - 2026-12-07
 
 - integration.py still red after guard removal; nothing committed. Log: ~/lane_b_soundness.log.
