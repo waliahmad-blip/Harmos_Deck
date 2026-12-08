@@ -107,7 +107,7 @@ This supplies a concrete first experiment: **prototype degree 11 for the I300 al
 <!-- HARMOS-STATUS:candidate-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 prototype tested; external review and protocol use open</strong></span><!-- /HARMOS-STATUS:candidate-field --> For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
 
 ### Step C — Choose FRI queries from a theorem, not from blowup
-<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🟡 PARTIAL — Ledger authored; rate=16 fixed with doc+code provenance; transcription scaffold authored (fabrication-proof); paper text still to be sourced</strong></span><!-- /HARMOS-STATUS:fri-theorem -->
+<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🟡 PAPER SOURCED (turn 20): ICALP 2018 article 14 confirmed via Dagstuhl metadata (founder-fetched); abstract-level soundness shape verbatim (min{δ(1-o(1)), δ}, 2·log N queries); PDF text extracted to docs/refs/; theorem-region constants mapped into the ledger scaffold — bit figures unblock on the founder's constant ruling 
 
 Record the evaluation-domain size, trace and masked degrees, rate, fold arities, terminal degree, challenge fields, query sampling, and exact theorem. If the theorem gives a query-dependent term $$a^q$$, the count for an allocation $$2^{-s}$$ is
 $$

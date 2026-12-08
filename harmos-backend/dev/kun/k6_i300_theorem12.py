@@ -32,6 +32,12 @@ CITATION = (
 
 
 @dataclass(frozen=True)
+# SOURCED (metadata abstract, verbatim): rejection probability for
+# delta-far words is min{delta*(1-o(1)), delta_0}; delta_0 "depends
+# mainly on the code rate". Query complexity 2*log N; prover < 6N;
+# verifier <= 21*log N. Exact o(1) term and delta_0 definition:
+# see docs/refs/fri_icalp2018.txt (theorem region in the turn log).
+
 class TheoremConstant:
     """One constant of the theorem. None value = not yet sourced."""
     name: str
