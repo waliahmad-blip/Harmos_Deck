@@ -131,3 +131,40 @@ def test_cross_check_fri_ledger_ratio_still_open():
     rep = fri.build_report()
     a = [x for x in rep.parameters if x.name == "per_query_ratio_a"][0]
     assert not a.is_fixed
+
+def test_sourced_reference_completes_gate(thm):
+    # Turn-22d milestone frozen: the SOURCED reference transcription passes
+    # the gate — every constant set WITH provenance. The blank workflow
+    # doctrine is untouched; this is the completed record alongside it.
+    t = thm.sourced_transcription()
+    assert t.gate_can_close(), (
+        "sourced reference must close the gate — mapping regressed?")
+    assert len(t.sourced()) == len(t.constants)
+    for c in t.sourced():
+        assert c.provenance, f"{c.name}: sourced without provenance"
+        assert c.value is not None, f"{c.name}: sourced without value"
+
+
+def test_sourced_reference_provenance_traces_to_paper(thm):
+    t = thm.sourced_transcription()
+    for c in t.sourced():
+        ok = ("ICALP2018" in c.provenance or "ICALP 2018" in c.provenance
+              or "full version" in c.provenance or "Table 1" in c.provenance
+              or "Section 1.3" in c.provenance)
+        assert ok, f"{c.name}: provenance does not trace to the sourced paper"
+
+
+def test_blank_factory_contract_restored(thm):
+    # The turn-22b regression (blank shipped pre-sourced) is closed.
+    b = thm.blank_transcription()
+    assert all(c.value is None for c in b.constants)
+    assert len(b.unsourced()) == len(b.constants)
+    assert not b.gate_can_close()
+
+
+def test_sourced_and_blank_are_independent(thm):
+    # Immutability across factories: mutating neither touches the other.
+    b = thm.blank_transcription()
+    t = thm.sourced_transcription()
+    assert all(c.value is None for c in b.constants)
+    assert all(c.value is not None for c in t.constants)

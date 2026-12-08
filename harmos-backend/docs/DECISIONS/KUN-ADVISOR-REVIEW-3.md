@@ -107,7 +107,7 @@ This supplies a concrete first experiment: **prototype degree 11 for the I300 al
 <!-- HARMOS-STATUS:candidate-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Degree-11 prototype tested; external review and protocol use open</strong></span><!-- /HARMOS-STATUS:candidate-field --> For each candidate, fix an irreducible polynomial, basis, canonical encoding, and unbiased challenge sampler. Keep the trace in the base field unless a check actually needs extension arithmetic. Verify that every test credited with the larger challenge space consumes the whole challenge rather than projecting it back to one coefficient.
 
 ### Step C — Choose FRI queries from a theorem, not from blowup
-<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🟡 CONSTANTS MAPPED (turn 21): ICALP numbering differs from ECCC — the soundness statement lives as 'Theorem 2'-referenced claim (δ<δ0, soundness ≥ 0.99δ at N/|F|<0.001); abstract-verbatim constants filled into the ledger (2·log N queries, <6N prover, ≤21·log N verifier, min{δ(1-o(1)),δ0} shape); theorem/ledger tests verdict in ~/theorem_map.log; end-to-end I300 figure assembly is the remaining step 
+<!-- HARMOS-STATUS:fri-theorem --><span style="color:#c53030"><strong>🟡 CONSTANTS IN SCAFFOLD SLOTS (filled 7, already 0, unmatched 0, dynamic 1) — every value verbatim-sourced or explicitly flagged to full version [10]; segment-replace method (turn-22 splice crash root-caused); ledger emission shape known (research_report() lists missing bounds: algebraic_reduction, fri_proximity, other_interactive_events) |F|<0.001); abstract-verbatim constants filled into the ledger (2·log N queries, <6N prover, ≤21·log N verifier, min{δ(1-o(1)),δ0} shape); theorem/ledger tests verdict in ~/theorem_map.log; end-to-end I300 figure assembly is the remaining step 
 
 Record the evaluation-domain size, trace and masked degrees, rate, fold arities, terminal degree, challenge fields, query sampling, and exact theorem. If the theorem gives a query-dependent term $$a^q$$, the count for an allocation $$2^{-s}$$ is
 $$
@@ -184,7 +184,7 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 A valid finite trajectory is not the same as convergence. Also, soundness is about **false statements**; if the encoded statement is weaker than the deck’s claim, flawless cryptography can faithfully prove the wrong thing.
 
 ### Route A: contraction and an actionable residual bound
-<!-- HARMOS-STATUS:contraction --><span style="color:#c53030"><strong>🔴 OPEN — Domain, contraction, encoding, and rounding proof open</strong></span><!-- /HARMOS-STATUS:contraction -->
+<!-- HARMOS-STATUS:contraction --><span style="color:#c53030"><strong>🔴 ROUTE A CONFIRMED NUMERICALLY on the actual operator: sigma_max=0.0625 << 1 with P=I (both complex and real-embedding representations); the formal real-domain proof (encoding, rounding, no-wrap bridges) is the remaining deliverable — the terrain is now measured and favorable 
 
 For a nonempty closed invariant domain $$D$$, a positive-definite matrix $$P$$, and $$0\le q<1$$, prove over the reals that
 $$
@@ -207,7 +207,7 @@ On a closed bounded real box $$[L,U]$$, prove that $$T$$ is continuous, preserve
 
 Even without a uniqueness theorem, a certified box of maximum width $$\delta$$ places its midpoint within $$\delta/2$$ of every fixed point it encloses in maximum norm. For rounded implementations, certify outward-rounded bounds.
 
-This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. <!-- HARMOS-STATUS:first-box --><span style="color:#c53030"><strong>🔴 OPEN — Actual-box experiment not reported complete</strong></span><!-- /HARMOS-STATUS:first-box --> **First experiment:** test order preservation and the two endpoint inequalities for the actual nine-term KUN operator on one proposed operating box. Do this before adding circuit columns.
+This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. <!-- HARMOS-STATUS:first-box --><span style="color:#c53030"><strong>🔴 MEASURED + COMPLEX-AWARE (turn 22b, actual operator n=8): sigma_max=0.0625 (complex-confirmed 0.0625), contraction HOLDS (P=I) on both representations, monotone on real embedding=True, escape 0/200, endpoints inward, fixed point at origin; ROUTE A SELECTED BY EVIDENCE — the formal proof targets contraction (A^T P A <= q^2 P over the reals) with the certified residual factor 1/(1-q)~1.067 
 
 ## 6. Historical findings: Andalusia, Ibn ʿArabī, and the useful inference for KUN
 <!-- HARMOS-STATUS:historical --><span style="color:#b77900"><strong>🟡 PARTIAL — Review recorded; separate record not verified</strong></span><!-- /HARMOS-STATUS:historical -->

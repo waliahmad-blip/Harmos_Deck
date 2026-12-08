@@ -1,0 +1,27 @@
+{
+ "n": 256,
+ "matrix_attr": "dense",
+ "sign_census": {
+  "pos": 2560,
+  "neg": 0,
+  "zero": 62976
+ },
+ "order_preserving_global": true,
+ "sigma_max": 0.062500079786072,
+ "spectral_radius": 0.06250007978607189,
+ "route_a_contraction_P_I": true,
+ "certified_residual_factor": 1.066666757445494,
+ "box_escape_fraction": 0.0,
+ "endpoint_U_upper_violation": -0.937499920155606,
+ "endpoint_L_lower_violation": -0.937499920155606,
+ "fixed_point_norm": 0.0,
+ "complex_aware_refinement": {
+  "sigma_max_complex": 0.062500079786072,
+  "hermitian_measured": true,
+  "real_embedding_dim": 512,
+  "order_preserving_real_embedding": true,
+  "negative_entries_real_embedding": 0,
+  "sigma_max_real_embedding": 0.062500079786072,
+  "route_a_contracts_real_embedding": true
+ }
+}
