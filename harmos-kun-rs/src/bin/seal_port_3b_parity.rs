@@ -51,6 +51,6 @@ mod parity_tests {
     }
 
     fn hex(b: &[u8]) -> String {
-        b.iter().map(|{ x }| format!("{:02x}", x)).collect()
+        b.iter().map(|x| format!("{:02x}", x)).collect()
     }
 }

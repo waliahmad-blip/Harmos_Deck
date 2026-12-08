@@ -200,9 +200,11 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     # nv: new values per round, bounded by T
     if len(s.nv) > s.T:
         return False, f"nv count {len(s.nv)} exceeds trace width {s.T}"
-    # outer_roots: one commitment per round
-    if len(s.outer_roots) != s.r:
-        return False, f"outer_roots count {len(s.outer_roots)} != rounds {s.r}"
+    # outer_roots: r+1 commitments (verify_inner's own roots_len rule —
+    # turn-16b alignment; the turn-15 r-only reading conflicted with the
+    # real protocol and would have rejected honest certificates)
+    if len(s.outer_roots) != s.r + 1:
+        return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
     # final_values: at most T after the last fold
     if len(s.final_values) > s.T:
         return False, f"final_values count {len(s.final_values)} exceeds trace width {s.T}"

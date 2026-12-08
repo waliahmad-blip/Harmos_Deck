@@ -10,7 +10,7 @@ from harmos.lib.kun.recursion import Certificate, Statement, verify_degree_bindi
 
 def _stmt(**over):
     base = dict(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
-                outer_roots=[b"\x01" * 64], final_values=[9])
+                outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
     base.update(over)
     return Statement(**base)
 
@@ -33,7 +33,7 @@ def test_cb_count_must_equal_arity():
 
 
 def test_outer_roots_count_must_equal_rounds():
-    bad = _stmt(r=2, alphas=[1, 2], outer_roots=[b"\x01" * 64])
+    bad = _stmt(r=2, alphas=[1, 2], outer_roots=[b"\x01" * 64, b"\x02" * 64])
     ok, why = verify_degree_binding(Certificate(stmt=bad, witness=[]))
     assert not ok and "outer_roots" in why
 
@@ -64,7 +64,7 @@ def test_verify_inner_still_accepts_honest_fixture_shape():
     # break honest callers.
     from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
     good = Statement(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
-                     outer_roots=[b"\x01" * 64], final_values=[9])
+                     outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
     ok, why = verify_inner(Certificate(stmt=good, witness=[]))
     # verify_inner may reject for OTHER reasons (empty witness etc.) but
     # never for degree binding:
