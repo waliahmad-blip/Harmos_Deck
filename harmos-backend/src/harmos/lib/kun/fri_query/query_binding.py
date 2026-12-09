@@ -72,7 +72,15 @@ def generate_query_indices(
         # Generate index within domain bounds
         index = int.from_bytes(seed_bytes[:8], byteorder='big') % domain_size
         
-        # Generate placeholder values for demonstration
+        # Scaffold responses (Link-7 scope, provenance pinned 2026-12-09):
+        # layer_indices above are genuinely seed-bound (FS domain reduction);
+        # the path/leaf digests below are DETERMINISTIC STAND-INS derived
+        # from the query index -- NOT commitments. Real Merkle openings are
+        # authenticated by merkle_auth (Link 8) and enforced by
+        # tests/test_kun_fri_query_binding.py + test_kun_fri_query_enforcement.py.
+        # These stand-ins exist so amplification counting and index binding
+        # are exercisable end-to-end without a live tree; wiring them to
+        # authentic openings is a pending Link-7<->8 integration ruling.
         layer_indices = [index // (2 ** j) for j in range(folding_steps)]
         merkle_paths = [hashlib.sha256(f"path_{i}_{j}".encode()).digest() 
                        for j in range(folding_steps)]

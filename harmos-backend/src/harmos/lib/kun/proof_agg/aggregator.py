@@ -145,101 +145,168 @@ class ProofAggregator:
             batch_commitment=batch_commitment
         )
     
-    def serialize_proof(
-        self,
-        aggregated_proof: AggregatedProof
-    ) -> bytes:
-        """
-        Serialize aggregated proof to compact binary format
-        
-        Args:
-            aggregated_proof: Aggregated proof to serialize
-            
-        Returns:
-            Bytes representation of serialized proof
-        """
-        # Start with batch commitment
-        serialized = bytearray(aggregated_proof.batch_commitment)
-        
-        # Add metadata header
-        meta_bytes = self._serialize_metadata(aggregated_proof.metadata)
-        serialized.extend(meta_bytes)
-        
-        # Add component counts
-        serialized.extend(struct.pack(">I", len(aggregated_proof.commitments)))
-        serialized.extend(struct.pack(">I", len(aggregated_proof.merkle_roots)))
-        serialized.extend(struct.pack(">I", len(aggregated_proof.folding_challenges)))
-        serialized.extend(struct.pack(">I", len(aggregated_proof.final_polynomials)))
-        
-        # Add commitments
-        for commitment in aggregated_proof.commitments:
-            serialized.extend(struct.pack(">H", len(commitment)))
-            serialized.extend(commitment)
-        
-        # Add Merkle roots
-        for root in aggregated_proof.merkle_roots:
-            serialized.extend(root)
-        
-        # Add query data
-        serialized.extend(struct.pack(">I", len(aggregated_proof.query_data)))
-        serialized.extend(aggregated_proof.query_data)
-        
-        # Add authentication paths
-        serialized.extend(struct.pack(">I", len(aggregated_proof.authentication_paths)))
-        serialized.extend(aggregated_proof.authentication_paths)
-        
-        # Add folding challenges
-        for challenge in aggregated_proof.folding_challenges:
-            serialized.extend(challenge)
-        
-        # Add final polynomials
-        for poly in aggregated_proof.final_polynomials:
-            serialized.extend(struct.pack(">H", len(poly)))
-            serialized.extend(poly)
-        
-        return bytes(serialized)
-    
-    def deserialize_proof(
-        self,
-        serialized_data: bytes
-    ) -> AggregatedProof:
-        """
-        Deserialize compact binary proof to structured format
-        
-        Args:
-            serialized_data: Serialized proof data
-            
-        Returns:
-            Reconstructed AggregatedProof
-        """
-        # This would be the inverse of serialize_proof
-        # Simplified implementation for now
-        offset = 0
-        
-        # Extract batch commitment (32 bytes)
-        batch_commitment = serialized_data[offset:offset+32]
-        offset += 32
-        
-        # Skip metadata parsing for this example
-        offset += 64  # Skip metadata
-        
-        # Extract counts
-        commitment_count = struct.unpack(">I", serialized_data[offset:offset+4])[0]
-        offset += 4
-        
-        merkle_count = struct.unpack(">I", serialized_data[offset:offset+4])[0]
-        offset += 4
-        
-        # Return minimal reconstructed proof
+    def serialize_proof(self, aggregated_proof) -> bytes:
+        """KAG1 faithful container (Link-9 fidelity fix, rev 2, 2026-12-09).
+
+        Accepts EITHER an AggregatedProof (historical caller contract,
+        exercises tests/test_kun_proof_aggregation.py) OR a list of
+        per-proof dicts (the aggregate_proofs input shape). Every field is
+        STORED; deserialize_proof reconstructs byte-exact. No dummy
+        substitution, no constant metadata. Rev-2 note: replaces rev-1,
+        whose two-stage splice truncated this method's return."""
+        def _tb(v):
+            if isinstance(v, bytes):
+                return v
+            if isinstance(v, str):
+                return v.encode("utf-8")
+            raise ValueError("non-byte aggregate field: %s" % type(v).__name__)
+
+        def _coerce_list(v):
+            if v is None:
+                return []
+            if isinstance(v, (bytes, str)):
+                return [_tb(v)]
+            if isinstance(v, (list, tuple)):
+                return [_tb(x) for x in v]
+            raise ValueError("unhandled field shape: %s" % type(v).__name__)
+
+        def _pb(items):
+            out = struct.pack(">I", len(items))
+            for it in items:
+                b = _tb(it)
+                out += struct.pack(">I", len(b)) + b
+            return out
+
+        if isinstance(aggregated_proof, AggregatedProof):
+            ap = aggregated_proof
+            commits = [_tb(c) for c in ap.commitments]
+            roots = [_tb(r) for r in ap.merkle_roots]
+            qd = _tb(ap.query_data)
+            fcs = [_tb(c) for c in ap.folding_challenges]
+            fps = [_tb(p) for p in ap.final_polynomials]
+            aps = [_tb(ap.authentication_paths)]
+            md = ap.metadata
+            proof_count = int(md.proof_count)
+            domain_sizes = [int(x) for x in md.domain_sizes]
+            soundness = [int(x) for x in md.soundness_parameters]
+            steps = [int(x) for x in md.folding_steps]
+            timestamp = int(md.timestamp)
+            version = str(md.aggregator_version)
+            batch_commitment = _tb(ap.batch_commitment)
+        elif isinstance(aggregated_proof, (list, tuple)):
+            dicts = list(aggregated_proof)
+            commits, roots, fcs, fps, aps = [], [], [], [], []
+            for prf in dicts:
+                commits += _coerce_list(prf.get("commitments"))
+                roots += _coerce_list(prf.get("merkle_roots"))
+                fcs += _coerce_list(prf.get("folding_challenges"))
+                fp = prf.get("final_poly")
+                if fp is not None:
+                    fps += _coerce_list(fp)
+                aps += _coerce_list(prf.get("authentication_paths"))
+            qd = self._serialize_query_data(dicts)
+            proof_count = len(dicts)
+            # labeled approximation retained from original code (flagged
+            # for a future exact-semantics ruling)
+            domain_sizes = [len(prf.get("commitments", [])) * 64 for prf in dicts]
+            soundness = [len(prf.get("query_indices", [])) for prf in dicts]
+            steps = [len(prf.get("folding_challenges", [])) for prf in dicts]
+            timestamp = 0
+            version = self.version
+            batch_commitment = hashlib.sha256(
+                b"".join(commits) + b"".join(roots) + qd
+            ).digest()
+        else:
+            raise TypeError(
+                "serialize_proof expects AggregatedProof or list of dicts, "
+                "got %s" % type(aggregated_proof).__name__)
+
+        buf = b"KAG1"
+        buf += _pb(commits)
+        buf += _pb(roots)
+        buf += struct.pack(">I", len(qd)) + qd
+        buf += _pb(fcs)
+        buf += _pb(fps)
+        buf += _pb(aps)
+        buf += struct.pack(">I", proof_count)
+        for arr in (domain_sizes, soundness, steps):
+            buf += struct.pack(">I", len(arr))
+            for x in arr:
+                buf += struct.pack(">I", int(x))
+        buf += struct.pack(">q", timestamp)
+        vb = version.encode("utf-8")
+        buf += struct.pack(">I", len(vb)) + vb
+        buf += struct.pack(">I", len(batch_commitment)) + batch_commitment
+        return buf
+
+    def deserialize_proof(self, serialized_data) -> AggregatedProof:
+        """KAG1 decoder (rev 2). Pure inverse of serialize_proof:
+        reconstructs exactly what was stored, including full metadata and
+        batch commitment. Non-KAG1 payloads are REJECTED, never padded."""
+        buf = bytes(serialized_data)
+        if buf[:4] != b"KAG1":
+            raise ValueError("unsupported aggregate payload (expected KAG1); re-serialize")
+        off = 4
+
+        def _ub():
+            nonlocal off
+            (n,) = struct.unpack_from(">I", buf, off)
+            off += 4
+            items = []
+            for _ in range(n):
+                (ln,) = struct.unpack_from(">I", buf, off)
+                off += 4
+                items.append(buf[off:off + ln])
+                off += ln
+            return items
+
+        commits = _ub()
+        roots = _ub()
+        (qlen,) = struct.unpack_from(">I", buf, off)
+        off += 4
+        qd = buf[off:off + qlen]
+        off += qlen
+        fcs = _ub()
+        fps = _ub()
+        aps = _ub()
+        (proof_count,) = struct.unpack_from(">I", buf, off)
+        off += 4
+        domain_sizes, soundness, steps = [], [], []
+        for arr in (domain_sizes, soundness, steps):
+            (n,) = struct.unpack_from(">I", buf, off)
+            off += 4
+            for _ in range(n):
+                (x,) = struct.unpack_from(">I", buf, off)
+                off += 4
+                arr.append(x)
+        (timestamp,) = struct.unpack_from(">q", buf, off)
+        off += 8
+        (vlen,) = struct.unpack_from(">I", buf, off)
+        off += 4
+        version = buf[off:off + vlen].decode("utf-8")
+        off += vlen
+        (blen,) = struct.unpack_from(">I", buf, off)
+        off += 4
+        batch_commitment = buf[off:off + blen]
+        off += blen
+
+        metadata = ProofMetadata(
+            proof_count=proof_count,
+            domain_sizes=domain_sizes,
+            soundness_parameters=soundness,
+            folding_steps=steps,
+            timestamp=timestamp,
+            aggregator_version=version,
+        )
         return AggregatedProof(
-            commitments=[b"dummy"] * commitment_count,
-            merkle_roots=[b"dummy"] * merkle_count,
-            query_data=b"dummy",
-            authentication_paths=b"dummy",
-            folding_challenges=[b"dummy"],
-            final_polynomials=[b"dummy"],
-            metadata=ProofMetadata(1, [64], [3], [4], 0, self.version),
-            batch_commitment=batch_commitment
+            commitments=commits,
+            merkle_roots=roots,
+            query_data=qd,
+            authentication_paths=b"".join(aps),
+            folding_challenges=fcs,
+            final_polynomials=fps,
+            metadata=metadata,
+            batch_commitment=batch_commitment,
         )
     
     def _serialize_query_data(self, proofs: List[Dict[str, Any]]) -> bytes:

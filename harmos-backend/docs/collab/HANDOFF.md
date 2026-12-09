@@ -7999,3 +7999,30 @@ Standing orders adopted after the incident:
 3. Named-file staging only; `git add -A` prohibited for cleanup commits.
 4. Parse + gate validation before any success banner.
 5. This AI supports the Links 1-9 codebase; it does not replace it with fiction.
+
+<!-- KUN-FIX-ROUNDTRIP-2026-12-09 -->
+## 2026-12-09 — Link-9 faithful KAG1 codec (rev 2) + Link-7 scaffold provenance
+
+- aggregator.py: serialize_proof/deserialize_proof replaced with a matched
+  KAG1 codec (rev 2). Deserialize reconstructs byte-exact content —
+  commitments, roots, query_data, auth paths, challenges, final polys,
+  FULL metadata (count/domains/soundness/steps/timestamp/version), and
+  batch commitment — instead of fabricating b"dummy" + constant metadata.
+  Legacy payloads rejected loudly. Dual contract honored: accepts both the
+  historical AggregatedProof object (test_kun_proof_aggregation.py) and
+  dict-lists (aggregate_proofs shape); object roundtrip test-added.
+- Rev-1 postmortem (process lesson recorded): rev-1's two-stage splice
+  used stale line numbers after the first replacement shifted the file,
+  truncating serialize's return and mangling the deserialize boundary —
+  parse-OK but semantically broken. Rev-2 uses ONE AST-located span
+  replacement; structurally immune. Earlier lesson stands: collection
+  errors are not RED; abort logic distinguishes them.
+- New tests (tests/test_kun_agg_roundtrip_fidelity.py): dict roundtrip,
+  OBJECT-contract roundtrip (metadata equality incl. timestamp/version),
+  determinism, legacy-payload rejection. TRUE red previously verified via
+  stash against pre-fix code (2 assertion failures).
+- query_binding.py: "placeholder for demonstration" replaced with precise
+  scaffold provenance (seed-bound indices genuine; path/leaf digests are
+  deterministic stand-ins; real openings enforced via merkle_auth +
+  enforcement tests). Behavior frozen — Link-7<->8 wiring pending ruling.
+- Affected gate: 87 passed, 3 warnings in 1.41s
