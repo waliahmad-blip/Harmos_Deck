@@ -8240,3 +8240,20 @@ Affected gate: 64 passed, 3 warnings in 1.31s
   formula-form/page-image check.
 
 Affected gate: 29 passed, 3 warnings in 1.14s
+
+<!-- KUN-WP2-RATE-ALPHA-2026-12-09 -->
+## 2026-12-09 — WP-2 rate/alpha tension CLOSED (sourced-theorem arc 3/3)
+
+- Terminal state: INTERNALLY CONSISTENT — recorded pairs mutually
+  consistent, linear in s, paper example reproduced. Withdrawn-typo
+  fact pinned exactly (2^-2 = 1/4).
+- Machine-readable record asserted at its ACTUAL schema (disposition
+  document: locator, honestly-marked grep-miss placeholders, alpha-
+  arithmetic lineage 1/4 + 0.250061, WITHDRAWN per Review-7 R2a) —
+  first attempt guessed a sweep-table schema and was corrected from
+  the file itself.
+- Residual honestly open: page-image confirmation (founder-browser/
+  advisor step; blocks no engineering milestone).
+- Closure record: docs/DECISIONS/KUN-RATE-ALPHA-TENSION.md.
+
+Affected gate: 11 passed, 3 warnings in 1.13s
