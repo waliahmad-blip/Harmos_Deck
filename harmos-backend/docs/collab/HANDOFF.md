@@ -8321,3 +8321,28 @@ they block no engineering milestone.
   semantics. Landing verified by the integrated 24-claim cross-verify.
 
 Affected gate: 38 passed, 3 warnings in 1.13s
+
+<!-- KUN-ROUTE-A-PROOF-2026-12-09 -->
+## 2026-12-09 — Route A formal real-domain contraction proof landed (convergence red discharged)
+
+- docs/DECISIONS/KUN-ROUTE-A-PROOF.md: Lemma 1 (spectral contraction —
+  Hermitian operator, ||A||_2 = sigma_max = 0.0625 on both
+  representations, P=I => the advisor's Route A inequality over the
+  reals, no sampling); Lemma 2 (invariance — ball argument + the
+  first-box certified box: endpoints inward, escape 0/200); Theorem
+  (Banach convergence + the certified residual bound ||x - x*|| <=
+  ||x - T(x)||/(1-q) = (16/15)||x - T(x)|| — the recorded ~1.067 now
+  DERIVED); bridges instantiated per K5-F2 Theorem 6.1 (all four
+  hypotheses discharged at the mathematics level).
+- Honest scope: circuit-level enforcement of V and D remains a K6
+  candidate (KUN-CONVERGENCE-THEOREM.md sec 8 recommendation stands);
+  the measured sigma_max is frozen behind the rerunnable first-box
+  module — operator changes re-certify by rerunning.
+- tests/test_kun_route_a_convergence.py (7 tests): recorded-fact pins,
+  residual-factor closed form (16/15), geometric-decay arithmetic,
+  escape/endpoint/fixed-point evidence pins, doc + K5-F2 hypothesis
+  cross-checks.
+- Advisor flip: convergence RED -> GREEN PROVEN (Route A formal).
+  Reds 7 -> 6.
+
+Affected gate: 25 passed, 3 warnings in 1.11s

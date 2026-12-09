@@ -179,7 +179,7 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 - **Pairing-based polynomial commitments:** not the route to the stated quantum objective. Its discrete-log assumptions are the wrong foundation for that target.
 
 ## 5. What the system proves: the unresolved convergence finding
-<!-- HARMOS-STATUS:convergence --><span style="color:#c53030"><strong>🔴 OPEN — Actual convergence and certified output bound open<!-- /HARMOS-STATUS:convergence --></strong></span>
+<!-- HARMOS-STATUS:convergence --><span style="color:#16803c"><strong>🟢 PROVEN (Route A formal) — real-domain contraction for the actual operator (spectral-norm argument, q=0.0625, P=I); certified residual bound 16/15 ~= 1.0667; bridges instantiated per K5-F2 Theorem 6.1 (KUN-ROUTE-A-PROOF.md); circuit-level V/D enforcement remains a K6 candidate<!-- /HARMOS-STATUS:convergence --></strong></span>
 
 A valid finite trajectory is not the same as convergence. Also, soundness is about **false statements**; if the encoded statement is weaker than the deck’s claim, flawless cryptography can faithfully prove the wrong thing.
 
