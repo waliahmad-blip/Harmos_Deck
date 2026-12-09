@@ -20,6 +20,8 @@ import hashlib
 from harmos.lib.kun.merkle_auth.path_verification import (
     AuthenticationPath,
     MerkleTreeProcessor,
+    TreePurpose,
+    compute_merkle_root_ds,
 )
 
 class QueryIndex(NamedTuple):
@@ -86,7 +88,13 @@ def generate_query_indices(
         # These stand-ins exist so amplification counting and index binding
         # are exercisable end-to-end without a live tree; wiring them to
         # verifier-side real walks landed 2026-12-09 (founder Option B ruling);
-# prover-side generation wiring (Option A) remains a pending ruling.
+# prover-side tree mode landed same day (founder Option A ruling) via
+# generate_bound_queries_with_trees / process_queries(layer_leaves=...).
+# THIS stand-in path is now TEST-ONLY SCAFFOLDING: production callers
+# must supply real layer data. Outstanding obligation: the batched/
+# recursion lineage does not yet feed layer data into Link 7 (recorded
+# in HANDOFF) — until then Link 7 stays a parallel scaffold, wired
+# honestly but not production-active.
         layer_indices = [index // (2 ** j) for j in range(folding_steps)]
         merkle_paths = [hashlib.sha256(f"path_{i}_{j}".encode()).digest() 
                        for j in range(folding_steps)]
@@ -115,6 +123,83 @@ def generate_query_indices(
         domain_size=domain_size,
         folding_steps=folding_steps
     )
+
+def generate_bound_queries_with_trees(
+    domain_size: int,
+    soundness_parameter: int,
+    folding_steps: int,
+    transcript_state: bytes,
+    layer_leaves: List[List[bytes]],
+) -> tuple:
+    """Tree mode (founder Option A ruling, 2026-12-09): REAL Merkle openings.
+
+    Builds one domain-separated Merkle tree per layer (Link-8 machinery,
+    8-A DS symmetry), publishes compute_merkle_root_ds roots, and fills
+    each QueryIndex with REAL leaf values and REAL authentication paths
+    at the FS-derived layer indices.
+
+    Contract:
+    - domain_size must be a power of two (layer_indices halving).
+    - layer_leaves[j] must hold exactly domain_size >> j leaves.
+    - Returns (query_batch, ds_roots, auth_paths); auth_paths[i][j] is
+      the AuthenticationPath for query i at layer j. Feed ds_roots as
+      merkle_roots and auth_paths to verify_query_consistency (REAL
+      mode). QueryIndex.merkle_paths carries the concatenated sibling
+      hash material per layer for transparency; the structured
+      AuthenticationPath objects are authoritative.
+
+    Prover obligation (recorded in HANDOFF 2026-12-09): until the
+    batched/recursion lineage supplies real layer data, tree mode is
+    exercised by tests and integration callers — Link 7 remains a
+    parallel scaffold, wired honestly but not production-active.
+    """
+    if domain_size < 2 or domain_size & (domain_size - 1):
+        raise ValueError("tree mode requires a power-of-two domain_size")
+    if len(layer_leaves) != folding_steps:
+        raise ValueError(
+            "need exactly folding_steps layers, got %d" % len(layer_leaves))
+
+    proc = MerkleTreeProcessor(TreePurpose.FRI_LAYER)
+    ds_roots = []
+    for j, layer in enumerate(layer_leaves):
+        expected = domain_size >> j
+        if len(layer) != expected:
+            raise ValueError(
+                "layer %d must have %d leaves, got %d"
+                % (j, expected, len(layer)))
+        ds_roots.append(
+            compute_merkle_root_ds(list(layer), TreePurpose.FRI_LAYER))
+
+    base = generate_query_indices(
+        domain_size, soundness_parameter, folding_steps, transcript_state)
+
+    queries = []
+    auth_paths = []
+    for q in base.queries:
+        leaves = []
+        path_material = []
+        per_query_paths = []
+        for j in range(folding_steps):
+            idx_j = q.layer_indices[j]
+            leaf = layer_leaves[j][idx_j]
+            ap = proc.generate_authentication_path(
+                idx_j, leaf, list(layer_leaves[j]), ds_roots[j])
+            leaves.append(leaf)
+            path_material.append(
+                b"".join(s.hash_value for s in ap.siblings))
+            per_query_paths.append(ap)
+        queries.append(q._replace(leaf_values=leaves,
+                                  merkle_paths=path_material))
+        auth_paths.append(per_query_paths)
+
+    batch = QueryBatch(
+        queries=queries,
+        soundness_parameter=soundness_parameter,
+        domain_size=domain_size,
+        folding_steps=folding_steps,
+    )
+    return batch, ds_roots, auth_paths
+
 
 def verify_query_consistency(
     query_batch: QueryBatch,
@@ -320,34 +405,72 @@ class FRIQueryProcessor:
         self,
         transcript_state: bytes,
         merkle_roots: List[bytes],
-        folding_challenges: List[bytes]
+        folding_challenges: List[bytes],
+        layer_leaves: Optional[List[List[bytes]]] = None,
     ) -> QueryVerificationResult:
         """
-        Process FRI queries with full binding and verification
-        
+        Process FRI queries with full binding and verification.
+
+        Tree mode (founder Option A ruling, 2026-12-09): pass
+        layer_leaves (per-layer leaf lists) to run REAL Merkle openings
+        against freshly built DS trees; the caller's published
+        merkle_roots must equal the computed DS roots or the result is
+        rejected with a named reason. Legacy stand-in mode (layer_leaves
+        omitted) is test-only scaffolding — see the provenance comment
+        in generate_query_indices.
+
         Args:
             transcript_state: Current Fiat-Shamir transcript state
-            merkle_roots: Root hashes for each FRI layer
+            merkle_roots: Published root hashes for each FRI layer
             folding_challenges: FRI folding challenges for consistency
-            
+            layer_leaves: Optional per-layer leaf data enabling tree mode
+
         Returns:
             QueryVerificationResult with complete validation results
         """
-        # Generate properly bound query indices
+        if layer_leaves is not None:
+            # Tree mode (Option A): real openings against real trees.
+            query_batch, ds_roots, auth_paths = (
+                generate_bound_queries_with_trees(
+                    domain_size=self.domain_size,
+                    soundness_parameter=self.soundness_parameter,
+                    folding_steps=self.folding_steps,
+                    transcript_state=transcript_state,
+                    layer_leaves=layer_leaves,
+                )
+            )
+            if list(merkle_roots) != list(ds_roots):
+                return QueryVerificationResult(
+                    is_valid=False,
+                    failed_indices=[],
+                    failure_reasons=[
+                        "published roots != DS roots of supplied layers"
+                    ],
+                    soundness_achieved=0.0,
+                )
+            return verify_query_consistency(
+                query_batch=query_batch,
+                merkle_roots=ds_roots,
+                folding_challenges=folding_challenges,
+                transcript_state=transcript_state,
+                auth_paths=auth_paths,
+            )
+
+        # Legacy stand-in mode (test-only scaffolding; see provenance
+        # comment in generate_query_indices).
         query_batch = generate_query_indices(
             domain_size=self.domain_size,
             soundness_parameter=self.soundness_parameter,
             folding_steps=self.folding_steps,
             transcript_state=transcript_state
         )
-        
+
         # Verify query consistency
         result = verify_query_consistency(
             query_batch=query_batch,
             merkle_roots=merkle_roots,
             folding_challenges=folding_challenges
         )
-        
         return result
 
 def get_fri_query_properties() -> dict:
