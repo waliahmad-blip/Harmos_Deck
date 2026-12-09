@@ -33,3 +33,12 @@ domain tags. **No Merkle gap.**
 ## 5. The prompt for the frontend AI
 
 See `docs/FRONTEND-PROMPT.md` (generated alongside this file).
+
+## Cross-reference: KUN I300 (2026-12-09)
+
+- I300-EXP verified-claim UI labeling (experimental badge, claim-detail
+  surfacing) — see FRONTEND-PROMPT.md "KUN I300 STATUS" section
+- Security-figure display gating: UI must not render bit-figure claims
+  until the soundness calculator certifies (STACK-STRENGTH.md wording)
+- (backend-side, for awareness) K6 chain has no Rust parity yet
+

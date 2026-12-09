@@ -98,3 +98,30 @@ priority ones are the conclave escrow lifecycle (cosign/delegate/resolve),
 the Merkle proof fetch, and the oracle news plane. The MEDIUM ones are
 the identity capabilities, the sentinel circuit breaker, and the stamp
 twins."
+
+---
+
+## KUN I300 STATUS (2026-12-09 — frontend-facing summary, from the deep audit)
+
+**What changed for the frontend: nothing in the API surface — but the
+labeling doctrine below is binding.**
+
+1. **KUN-I300-EXP is LIVE but EXPERIMENTAL.** The profile registry now
+   dispatches I300-EXP proofs to the new K6 chain verifier. Any UI showing
+   a verified I300-EXP proof MUST surface the claim's own detail string
+   ("EXPERIMENTAL RELATION — no I300 strength assertion") — do not
+   paraphrase it into a security badge.
+2. **KUN-REF is unchanged.** 33 queries, same behavior, no migration.
+   Existing REF-proof contracts are untouched (crossover-tested).
+3. **No new endpoints.** The wiring is internal to the verifier layer.
+   If I300 endpoints were planned, they remain gated behind certification.
+4. **UI copy doctrine — NO BIT FIGURES until certified.** No "300-bit
+   secure" badges, no security-number claims anywhere, until the soundness
+   calculator flips WITHIN_CAP (repo-enforced by the graduation rule).
+   The approved public wording lives in docs/STACK-STRENGTH.md ("deployed
+   end-to-end soundness has not yet been certified...") — that paragraph
+   IS the copy.
+5. **Known gap:** the K6 chain has no Rust twin yet (Lane B item) —
+   any frontend-adjacent Rust service touching KUN verification is still
+   REF-only.
+
