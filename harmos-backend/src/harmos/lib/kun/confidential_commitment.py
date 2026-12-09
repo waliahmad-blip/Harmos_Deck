@@ -1,3 +1,25 @@
+"""\
+Link 6: Confidential commitment processor\
+Implements deterministic SHA256-based commitment scheme with 256-bit randomness floor.\
+Provides domain separation, equivocation resistance, and explicit non-zero-knowledge.\
+Supports commitment generation, verification, and factory functions for secure pairing.\
+Maintains computational security model with strict pin enforcement.\n\
+\n\
+NOTE: _challenge uses sha256 while production uses the KUN transcript construction\n\
+(kb._challenge, SHA-512-based). This divergence exists for test isolation and will be\n\
+reconciled in a separate reviewed change.\n\
+"""
+"""\
+Link 6: Confidential commitment processor\
+Implements deterministic SHA256-based commitment scheme with 256-bit randomness floor.\
+Provides domain separation, equivocation resistance, and explicit non-zero-knowledge.\
+Supports commitment generation, verification, and factory functions for secure pairing.\
+Maintains computational security model with strict pin enforcement.\n\
+\n\
+NOTE: _challenge uses sha256 while production uses the KUN transcript construction\n\
+(kb._challenge, SHA-512-based). This divergence exists for test isolation and will be\n\
+reconciled in a separate reviewed change.\n\
+"""
 """
 Link 6: Confidential commitment processor
 Implements deterministic, domain-separated commitment scheme with
