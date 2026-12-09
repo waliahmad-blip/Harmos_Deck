@@ -277,3 +277,73 @@ frozen (dev/kun/k6_bci20_sweep_full_columns.json). Corrections:
 4. VerifiedClaim detail now identifies the EXPERIMENTAL relation and
    carries no I300 strength assertion (enforced in
    tests/test_kun_relation_to_oracle_gate.py).
+
+## LINK 1 ARTIFACT (turn 35) — statement -> identities -> reverse proof
+
+`src/harmos/lib/kun/relation_link1.py` delivers the advisor's Link-1
+requirements on the production relation (recursion.satisfy: rank-1
+constraints (lhs.w)*(rhs.w)==w[out]):
+
+1. IDENTITY ENUMERATION: per-constraint polynomial identities
+   (L(w)(X))*R(w)(X) - O(w)(X) == 0 on H.
+2. REVERSE PROOF, executable: identities holding on the trace domain
+   IMPLY a satisfying assignment — the witness is EXHIBITED, not just
+   claimed; violations NAME the failing constraint with lhs/rhs/claimed/
+   actual.
+3. MATRIX-WIRING NAMED: the coefficient vectors ARE the wiring —
+   demonstrated by the reorder-breaks-satisfaction witness pair (same
+   entry multiset {9,3}: [3,9,0] satisfies w0^2==w1, [9,3,0] does not).
+   Pointwise multiplication of columns carries no such selection; the
+   per-constraint coefficient check does.
+
+Scope: small-instance full-opening baseline. Link 2 (identities ->
+committed verifier checks: residual R_j = Z_H*Q_j with committed
+quotients, degree bounds, and the verifier equation — or documentation
+of KUN's actual reduction if it differs) is the next artifact.
+
+## LINK 2 ARTIFACT (turn 36) — identities -> committed verifier checks
+
+Per the advisor's allowance ("if KUN uses another reduction, document
+that one instead"), Link 2 has two halves:
+
+### Part (a) — KUN's ACTUAL reduction, documented (from source, verbatim)
+
+build_cs(T, f, r) generates the rank-1 constraint set over the Layout:
+  - rhopow chain: rhopow[0]=1; rhopow[t+1] = rhopow[t]*rho
+  - alpha-power chains per round: apow[k][j+1] = apow[k][j]*alpha_k
+  - combined partials: rhopow[t] * payload[t][j] = partial[t][j];
+    combined[j] = sum_t partial[t][j] (linear, via ONE)
+  - fold partials: apow[k][j] * vals[k][j] = pf[k][j];
+    fold[k] = sum_j pf[k][j] (linear)
+  - fold equality: fold[k] - nextval[k] = 0 (empty out-row)
+
+verify_inner check classification:
+  COMMITTED/Merkle-authenticated: outer_roots, degree binding,
+    alphas_fs (challenges RE-DERIVED from bound roots — FS binding is
+    ENFORCED here), cb_bind{j}, nv_bind{k}, rho_bind, alpha_bind{k}
+  FULL-OPENING (not yet succinct): satisfy(L2, cs, witness) — every
+    rank-1 constraint pointwise on the full witness; witness_range
+
+### Part (b) — THE BRIDGE: pointwise <=> polynomial-division equivalence
+
+relation_link2.py proves executably that for EVERY witness:
+  pointwise-zero on H  <=>  Z_H divides R  <=>  Z_H*Q == R identically
+where R(X) = c(X) - a(X)*b(X) is the constraint's residual polynomial.
+Three cases verified (all agreeing):
+  - VALID (gate fixture): R identically zero (a=X, b=X^2, c=X^3 — the
+    product is EXACT) -> Q = 0, degree 0 by convention
+  - INVALID: residual nonzero on 16/16 points -> not divisible
+  - GENERAL (random degree-15 columns): deg(R)=30, deg(Q)=14 — the
+    degree bound the committed quotient carries; this is exactly the
+    STARK construction (trace degree < N, product degree < 2N, quotient
+    absorbs the difference)
+
+### The succinct replacement (the design Link 2 licenses)
+
+Replace the full-opening satisfy() with: commit to the quotient Q
+(degree bound deg(R)-|H| per constraint class), and the verifier checks
+R == Z_H*Q at O(1) random points instead of |H| pointwise checks —
+the soundness of THAT check is what the sourced FRI/proximity theorems
+then carry. The composition across constraint classes (no
+double-charging, decoding ambiguity) is Link 4.
+

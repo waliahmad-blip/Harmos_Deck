@@ -1,0 +1,30 @@
+{
+ "valid": {
+  "pointwise_zero_on_H": true,
+  "Z_H_divides_R": true,
+  "quotient_degree": 0,
+  "expected_quotient_degree": 0,
+  "actual_degree_of_R": -1,
+  "quotient_roundtrip_ZH_times_Q_equals_R": true,
+  "equivalent": true
+ },
+ "invalid": {
+  "pointwise_zero_on_H": false,
+  "Z_H_divides_R": false,
+  "quotient_degree": 0,
+  "expected_quotient_degree": null,
+  "actual_degree_of_R": 0,
+  "quotient_roundtrip_ZH_times_Q_equals_R": false,
+  "equivalent": true
+ },
+ "general": {
+  "pointwise_zero_on_H": true,
+  "Z_H_divides_R": true,
+  "quotient_degree": 14,
+  "expected_quotient_degree": 14,
+  "actual_degree_of_R": 30,
+  "quotient_roundtrip_ZH_times_Q_equals_R": true,
+  "equivalent": true,
+  "case": "general (random degree-15 columns; deg(R)=30, deg(Q)=14)"
+ }
+}
