@@ -8292,3 +8292,32 @@ ITEM 3 (seal_port bins debt):
 
 Advisor/browser residuals remain honestly open (page-image checks);
 they block no engineering milestone.
+
+<!-- KUN-INDUCTION-PROOF-2026-12-09 -->
+## 2026-12-09 — Recursion induction proof + invalid-tree bound landed (advisor rule 5 satisfied)
+
+- docs/DECISIONS/KUN-RECURSION-INDUCTION.md: node semantics (leaf =
+  fold-chain R1CS satisfaction bound to the outer commitment chain;
+  parent = ordered SHA-512-chained conjunction); Theorem 1 (valid root
+  => stated trajectory, induction on chain position, suffix-length
+  decreasing measure); Theorem 2 (invalid-tree acceptance <= eps_outer
+  + (n+1)*2^-512 — deterministic satisfy contributes zero probability;
+  derives B3-M5-COMPOSED-FLOOR's union-bound claim). Machinery source
+  embedded via inspect.getsource — zero transcription.
+- Lengths-that-add: strictly-parsed count today; domain-range addition
+  recorded as the M6 obligation. Flat verifier remains authority.
+- tests/test_kun_recursion_induction.py (9 tests): executable induction
+  over REAL proofs — base case, inductive extension + prefix property,
+  ordered-conjunction replay, statement-tamper suffix propagation,
+  witness-tamper leaf-level catch (chain binds statements — the
+  designed separation, Theorem 2 Case B), order sensitivity,
+  deterministic leaf core, wire strictness, doc pins.
+- Advisor flips: recursive-method RED->GREEN PROVEN; 'remain
+  deliverables' phrases updated. Reds 8 -> 7.
+- Process note: first emission never executed (founder cross-verify
+  caught it); paste-corrupted retries replaced by 3-chunk delivery;
+  the gate then caught a wrong test assumption (witness tamper does
+  not move links — chain binds statements), corrected to the designed
+  semantics. Landing verified by the integrated 24-claim cross-verify.
+
+Affected gate: 38 passed, 3 warnings in 1.13s
