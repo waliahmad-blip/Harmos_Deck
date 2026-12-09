@@ -8257,3 +8257,38 @@ Affected gate: 29 passed, 3 warnings in 1.14s
 - Closure record: docs/DECISIONS/KUN-RATE-ALPHA-TENSION.md.
 
 Affected gate: 11 passed, 3 warnings in 1.13s
+
+<!-- KUN-CLOSEOUT-QUEUE-2026-12-09 -->
+## 2026-12-09 — Closeout queue executed: Link-7 activated (21900a7) + seal bins repaired (6a924a8)
+
+ITEMS 1+2 (fused — the pair-fold IS the activation's fold check):
+- Prover obligation DISCHARGED: real batched_prove val_levels flow
+  through Link-7 tree mode end-to-end. The chain is reproduced from
+  production machinery (rho/alpha FS derivations re-run; _fold chain
+  asserted == pr.final_values) and byte-encoded via production _enc.
+- Pair-opening fold check LANDED: QueryIndex.fold_groups carries the
+  f-ary child groups; verify_query_consistency GROUP-FOLD MODE enforces
+  fold_fn(group_j, j) == leaf_{j+1} — real FRI group semantics. The
+  previously-recorded scaffold design note is CLOSED for production
+  callers (fold_fn-supplied path).
+- fold_factor generalization: layer geometry index//f**j (f=4 world
+  tested 16->4->1 via production _fold); f=2 behavior unchanged.
+- Layer-validation pin updated to the v2 contract (divisibility + exact
+  layer sizes — stricter than power-of-two-only).
+- Activation gate: 151 passed, 3 warnings (activation gate, commit 21900a7)
+
+ITEM 3 (seal_port bins debt):
+- Mains added matching each bin's evident intent (self-checks:
+  honest-accept/tampered-reject for causal order; path/tamper/
+  query-count for 3b; golden-vector parity replay for 3b_parity).
+- Parity-gate catch recorded: the rewrite initially carried a
+  transcription-drifted vector (leaf0 [0,0,0,0]); the parity bin's own
+  DIVERGE verdict caught it. Permanent fix: the vector table is now
+  REGENERATED from first-hand computed Python truth and cross-checked
+  against the git-original golden constants — the transcription-drift
+  class is eliminated structurally.
+- Workspace cargo build green; all three binaries exit 0; bin unit
+  tests pass; differential 20/20 re-verified.
+
+Advisor/browser residuals remain honestly open (page-image checks);
+they block no engineering milestone.

@@ -432,3 +432,38 @@ Standing orders adopted after the incident:
 3. Named-file staging only; `git add -A` prohibited for cleanup commits.
 4. Parse + gate validation before any success banner.
 5. This AI supports the Links 1-9 codebase; it does not replace it with fiction.
+
+<!-- KUN-STATUS-UPDATE-2026-12-09-CLOSEOUT -->
+## 2026-12-09 — Status update: closeout queue executed (Link-7 activation, pair-fold, seal bins)
+
+Updates to the open-items ledger recorded earlier in this file
+(eps_C exponent / rate-alpha tension / challenge discipline were
+discharged in the sourced-theorem arc — WP-3 42d6b1d, WP-1 91dd796,
+WP-2 c7bbb36):
+
+1. **Prover obligation — DISCHARGED (ACTIVATED).** The batched/recursion
+   lineage now feeds Link-7: real batched_prove val_levels (reproduced
+   from production rho/alpha FS derivations and the _fold chain, byte-
+   encoded via production _enc) flow through tree mode end-to-end and
+   verify. Link-7 is no longer a parallel scaffold — it is wired to the
+   production prover lineage with the real fold semantics enforced.
+   (activation commit: 21900a7)
+
+2. **Pair-opening fold check — LANDED.** The single-leaf scaffold fold
+   limitation is closed for production callers: QueryIndex.fold_groups
+   carries the f-ary child groups and the GROUP-FOLD check enforces
+   fold_fn(group_j, j) == leaf_{j+1} using the production _fold via the
+   caller's closure. Tamper rejections name the group-fold check.
+   fold_factor generalization proven at f=4. (same commit)
+
+3. **seal_port bins debt — REPAIRED.** seal_port_2c/3b/3b_parity gained
+   mains matching their evident intent (self-check + golden-vector
+   parity replay, vectors regenerated from computed Python truth);
+   workspace cargo build green; all three binaries exit 0; differential
+   unaffected. (bins commit: 6a924a8)
+
+Still open (honest residuals, non-blocking):
+- eps_C exponent FORMULA vs paper page image (advisor/founder-browser).
+- rate/alpha page-image confirmation (advisor/founder-browser).
+- Poseidon2 instance/mode review before ANY challenge-role deployment
+  (doctrine: candidate-only; zero executable challenge roles today).
