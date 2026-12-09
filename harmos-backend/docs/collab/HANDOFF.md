@@ -8223,3 +8223,20 @@ Differential at landing: 20 passed, 3 warnings in 1.07s
   Poseidon2 posture.
 
 Affected gate: 64 passed, 3 warnings in 1.31s
+
+<!-- KUN-WP1-EPS-C-2026-12-09 -->
+## 2026-12-09 — WP-1 eps_C exponent confirmation landed (sourced-theorem arc 2/3)
+
+- Recorded BCI+20 calibration arithmetic pinned first-hand:
+  rho=1/16 <-> alpha_0=7/96 <-> 3.7776 bits/query; 76q=287.10;
+  deg-12/m=3 s=80 -> 302.21; m>=20 alpha=41/640 -> 301.2 (loose tol);
+  paper example alpha_0=0.250061 -> alpha^65=2^-129.98; 2^-2=1/4 exact.
+- Calibration anchor drift-frozen (sha256 slice pin on
+  tests/test_kun_i300_bci20.py).
+- eps_C=2^-137 (paper example) carried RECORDED-not-rederived; the
+  exponent-FORM cross-check against the page image remains
+  ADVISOR-FLAGGED — honestly open, not claimed paper-verified.
+- Status: CONFIRMED at engineering level; advisor item narrowed to the
+  formula-form/page-image check.
+
+Affected gate: 29 passed, 3 warnings in 1.14s
