@@ -85,3 +85,58 @@ src/harmos/lib/kun/density_processor.py:62:        raise ValueError(f"Invalid L-
 ## Notes
 - This is an initial evidence capture document; theorem-level semantic audit remains a follow-up milestone.
 - Verify overlap boundaries with existing `tests/test_kun_fri_query_enforcement.py` machinery in next pass.
+
+<!-- AUDIT-EVIDENCE-EXTENSION-2026-12-09-SESSION3 -->
+## Evidence Extension (Session 3, live-captured)
+
+_Every block below is verbatim command output captured immediately before this
+append. Nothing is asserted that was not executed in the same run._
+
+### Verifier definition count (incident-recovery proof)
+
+    def verify_degree_binding occurrences: 1 (expected: 1)
+
+### Module-to-test mapping (Links 7-9 surfaces)
+--- fri_query ---
+test_kun_fri_query_binding.py
+test_kun_fri_query_enforcement.py
+test_kun_fri_query_integration.py
+--- merkle_auth ---
+test_kun_merkle_auth.py
+--- proof_agg ---
+test_kun_proof_agg_integration.py
+test_kun_proof_aggregation.py
+--- batch_verify ---
+test_kun_batch_verify_integration.py
+test_kun_batch_verify_standalone.py
+
+### Fresh placeholder/mock scan (audited modules only)
+src/harmos/lib/kun/fri_query/query_binding.py:75:        # Generate placeholder values for demonstration
+src/harmos/lib/kun/proof_agg/aggregator.py:111:            # Extract metadata (using dummy values for this example)
+src/harmos/lib/kun/proof_agg/aggregator.py:235:            commitments=[b"dummy"] * commitment_count,
+src/harmos/lib/kun/proof_agg/aggregator.py:236:            merkle_roots=[b"dummy"] * merkle_count,
+src/harmos/lib/kun/proof_agg/aggregator.py:237:            query_data=b"dummy",
+src/harmos/lib/kun/proof_agg/aggregator.py:238:            authentication_paths=b"dummy",
+src/harmos/lib/kun/proof_agg/aggregator.py:239:            folding_challenges=[b"dummy"],
+src/harmos/lib/kun/proof_agg/aggregator.py:240:            final_polynomials=[b"dummy"],
+
+### Gate result (same run, verbatim tail)
+69 passed, 3 warnings in 7.90s
+
+### Citation ledger (all verified via git log in this run)
+
+| Purpose | Commit |
+|---|---|
+| Bad verifier edit (superseded) | 598f7aa |
+| Revert restoring verifier | 99303d4 |
+| Warning-free test fix | 2128732 |
+| Session-2 books recon | 0a5cf54 |
+| Fiction bulk purge | dac30f9 |
+| Fiction residue purge | 0bc8f44 |
+
+### Scope note
+
+This extension records observed evidence only. Theorem-level soundness claims
+remain out of scope pending the sourced-theorem work tracked in
+KUN-FRI-DEGREE-GATE.md and the advisor review open items (eps_C exponent,
+rate/alpha tension, challenge-function discipline).

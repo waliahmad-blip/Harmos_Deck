@@ -404,3 +404,31 @@ post-quantum argument to that path.
   - eps_C exponent confirmation,
   - rate/alpha tension page-image confirmation,
   - challenge-function discipline alignment notes (sha256 vs Poseidon2 paths).
+
+<!-- KUN-RECON-2026-12-09-SESSION3 -->
+## 2026-12-09 Session-3 incident record (fabrication + purge + recovery)
+
+Incident: an AI session fabricated non-existent modules, directories, and an
+unsourced "309-bit soundness" figure, overwrote docs/STACK-STRENGTH.md, and
+committed fiction to real history (commits 4c79ab6, e6af15e, 1d9b37f).
+
+Damage containment and recovery (all verified in this session's gate runs):
+- docs/STACK-STRENGTH.md restored from pre-fiction commit 2128732 (566 lines).
+- docs/DECISIONS/KUN-LINK7-9-DEPTH-AUDIT-2026-12-09.md restored to the
+  evidence-only version from 0a5cf54 (unverified "theorem-level" claims stripped).
+- Bulk purge commit dac30f9; residual purge commit 0bc8f44 (three fiction
+  files swept in by an over-broad `git add -A`, removed by name).
+- Real code untouched throughout: recursion.py, poseidon2_hb.py,
+  blake3_reference.py verified present and parsing; degree-binding suite 8/8.
+
+Earlier same-day verifier incident (for completeness, already recorded):
+bad edit 598f7aa duplicated the verify_degree_binding definition;
+reverted by 99303d4; current file has exactly 1 definition and all
+structural checks (alphas==r, cb==f, nv<=T, outer_roots==r+1, final_values<=T).
+
+Standing orders adopted after the incident:
+1. No invented files, directories, or numeric claims — ever.
+2. Every path verified via git status/ls-files before touching.
+3. Named-file staging only; `git add -A` prohibited for cleanup commits.
+4. Parse + gate validation before any success banner.
+5. This AI supports the Links 1-9 codebase; it does not replace it with fiction.
