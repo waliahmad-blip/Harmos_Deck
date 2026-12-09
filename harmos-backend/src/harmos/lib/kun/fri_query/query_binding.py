@@ -13,9 +13,14 @@ Soundness amplification achieved through:
 - Domain folding verification with challenge binding
 """
 
-from typing import NamedTuple, List, Tuple
+from typing import NamedTuple, List, Optional, Tuple
 from dataclasses import dataclass
 import hashlib
+
+from harmos.lib.kun.merkle_auth.path_verification import (
+    AuthenticationPath,
+    MerkleTreeProcessor,
+)
 
 class QueryIndex(NamedTuple):
     """Query index with binding to previous protocol steps"""
@@ -80,7 +85,8 @@ def generate_query_indices(
         # tests/test_kun_fri_query_binding.py + test_kun_fri_query_enforcement.py.
         # These stand-ins exist so amplification counting and index binding
         # are exercisable end-to-end without a live tree; wiring them to
-        # authentic openings is a pending Link-7<->8 integration ruling.
+        # verifier-side real walks landed 2026-12-09 (founder Option B ruling);
+# prover-side generation wiring (Option A) remains a pending ruling.
         layer_indices = [index // (2 ** j) for j in range(folding_steps)]
         merkle_paths = [hashlib.sha256(f"path_{i}_{j}".encode()).digest() 
                        for j in range(folding_steps)]
@@ -113,67 +119,132 @@ def generate_query_indices(
 def verify_query_consistency(
     query_batch: QueryBatch,
     merkle_roots: List[bytes],
-    folding_challenges: List[bytes]
+    folding_challenges: List[bytes],
+    transcript_state: Optional[bytes] = None,
+    auth_paths: Optional[List[List[AuthenticationPath]]] = None,
 ) -> QueryVerificationResult:
-    """
-    Verify query consistency across FRI layers with Merkle authentication
-    
-    Args:
-        query_batch: Batch of queries to verify
-        merkle_roots: Root hashes for each FRI layer
-        folding_challenges: FRI folding challenges for consistency checks
-    
-    Returns:
-        QueryVerificationResult with validation details
+    """Verify query consistency across FRI layers.
+
+    Two verification modes (Link-7<->8 honesty upgrade, 2026-12-09):
+
+    - REAL MODE (auth_paths supplied): every (query, layer) path is
+      verified with merkle_auth's full sibling-walk
+      (verify_authentication_path), the walked leaf must equal the
+      query's claimed leaf for that layer, and the path's root must
+      equal the published layer root. A genuine Merkle authentication.
+
+    - LEGACY MODE (auth_paths None): the original single-digest binding
+      check (sha256(path || leaf) == root) -- retained for pinned
+      callers; documented as a one-step commitment check, NOT a walk.
+
+    Challenge binding: when transcript_state is supplied the binding is
+    RECOMPUTED per the generation derivation and compared; otherwise the
+    legacy length sanity check applies (see _verify_challenge_binding).
     """
     failed_indices = []
     failure_reasons = []
     valid_count = 0
-    
+
     for idx, query in enumerate(query_batch.queries):
         try:
-            # Verify Merkle authentication paths for each layer
-            for layer_idx, (path, root) in enumerate(zip(query.merkle_paths, merkle_roots)):
-                # Simplified Merkle verification (real implementation would be more complex)
-                computed_root = hashlib.sha256(path + query.leaf_values[layer_idx]).digest()
-                if computed_root != root:
+            merkle_ok = True
+
+            if (auth_paths is not None
+                    and idx < len(auth_paths)
+                    and auth_paths[idx] is not None):
+                paths_for_query = auth_paths[idx]
+                if len(paths_for_query) != len(merkle_roots):
+                    merkle_ok = False
                     failed_indices.append(idx)
-                    failure_reasons.append(f"Layer {layer_idx} Merkle verification failed")
-                    break
-            else:
-                # Verify consistency with folding challenges
-                for fold_idx in range(len(folding_challenges) - 1):
-                    expected_next = _compute_folded_value(
-                        query.leaf_values[fold_idx],
-                        folding_challenges[fold_idx]
+                    failure_reasons.append(
+                        "auth path set incomplete: %d paths for %d layers"
+                        % (len(paths_for_query), len(merkle_roots))
                     )
-                    if expected_next != query.leaf_values[fold_idx + 1]:
-                        failed_indices.append(idx)
-                        failure_reasons.append(f"Folding consistency failed at layer {fold_idx}")
-                        break
                 else:
-                    # Verify challenge binding integrity
-                    if not _verify_challenge_binding(query.challenge_binding, query.index):
+                    for layer_idx, ap in enumerate(paths_for_query):
+                        processor = MerkleTreeProcessor(ap.purpose)
+                        res = processor.verify_authentication_path(ap)
+                        if not res.is_valid:
+                            merkle_ok = False
+                            failed_indices.append(idx)
+                            failure_reasons.append(
+                                "Layer %d real Merkle walk failed: %s"
+                                % (layer_idx, res.failure_reason)
+                            )
+                            break
+                        if ap.leaf_value != query.leaf_values[layer_idx]:
+                            merkle_ok = False
+                            failed_indices.append(idx)
+                            failure_reasons.append(
+                                "Layer %d walked leaf != claimed query leaf"
+                                % layer_idx
+                            )
+                            break
+                        if ap.root_commitment != merkle_roots[layer_idx]:
+                            merkle_ok = False
+                            failed_indices.append(idx)
+                            failure_reasons.append(
+                                "Layer %d path root != published layer root"
+                                % layer_idx
+                            )
+                            break
+            else:
+                # Legacy single-digest binding check (documented stand-in
+                # scheme; NOT a Merkle tree walk -- see docstring).
+                for layer_idx, (path, root) in enumerate(
+                        zip(query.merkle_paths, merkle_roots)):
+                    computed_root = hashlib.sha256(
+                        path + query.leaf_values[layer_idx]
+                    ).digest()
+                    if computed_root != root:
+                        merkle_ok = False
                         failed_indices.append(idx)
-                        failure_reasons.append("Challenge binding verification failed")
-                    else:
-                        valid_count += 1
-                        
+                        failure_reasons.append(
+                            "Layer %d Merkle verification failed" % layer_idx
+                        )
+                        break
+
+            if not merkle_ok:
+                continue
+
+            fold_ok = True
+            for fold_idx in range(len(folding_challenges) - 1):
+                expected_next = _compute_folded_value(
+                    query.leaf_values[fold_idx],
+                    folding_challenges[fold_idx]
+                )
+                if expected_next != query.leaf_values[fold_idx + 1]:
+                    fold_ok = False
+                    failed_indices.append(idx)
+                    failure_reasons.append(
+                        "Folding consistency failed at layer %d" % fold_idx
+                    )
+                    break
+            if not fold_ok:
+                continue
+
+            if _verify_challenge_binding(
+                    query.challenge_binding, query.index, transcript_state):
+                valid_count += 1
+            else:
+                failed_indices.append(idx)
+                failure_reasons.append("Challenge binding verification failed")
+
         except Exception as e:
             failed_indices.append(idx)
-            failure_reasons.append(f"Exception during verification: {str(e)}")
-    
-    # Calculate achieved soundness
+            failure_reasons.append("Exception during verification: %s" % str(e))
+
     total_queries = len(query_batch.queries)
     soundness_achieved = valid_count / total_queries if total_queries > 0 else 0.0
     is_valid = len(failed_indices) == 0 and valid_count >= query_batch.soundness_parameter * 0.8
-    
+
     return QueryVerificationResult(
         is_valid=is_valid,
         failed_indices=failed_indices,
         failure_reasons=failure_reasons,
         soundness_achieved=soundness_achieved
     )
+
 
 def _compute_folded_value(value: bytes, challenge: bytes) -> bytes:
     """Compute folded value based on FRI folding formula"""
@@ -184,10 +255,29 @@ def _compute_folded_value(value: bytes, challenge: bytes) -> bytes:
     folder.update(b"fold_operation")
     return folder.digest()
 
-def _verify_challenge_binding(binding: bytes, index: int) -> bool:
-    """Verify challenge binding integrity"""
-    # In a real implementation, this would verify the binding against actual transcript
-    return len(binding) == 32  # Basic sanity check
+def _verify_challenge_binding(
+    binding: bytes,
+    index: int,
+    transcript_state: Optional[bytes] = None,
+) -> bool:
+    """Verify challenge binding integrity.
+
+    REAL MODE (transcript_state given): recompute the Fiat-Shamir binding
+    exactly as generate_query_indices derives it --
+    sha256(transcript_state || b"query_binding" || index_le32) -- and
+    require byte equality. Tampered or replayed bindings fail.
+
+    LEGACY MODE (transcript_state None): length sanity only (32-byte
+    digest). Retained for pinned callers predating the Link-7<->8 honesty
+    upgrade; superseded wherever transcript_state is available."""
+    if transcript_state is None:
+        return len(binding) == 32  # legacy sanity check (documented)
+    recompute = hashlib.sha256()
+    recompute.update(transcript_state)
+    recompute.update(b"query_binding")
+    recompute.update(index.to_bytes(4, byteorder="big"))
+    return recompute.digest() == binding
+
 
 # Factory function for creating query processors
 def create_fri_query_processor(
