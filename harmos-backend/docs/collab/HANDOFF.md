@@ -8133,3 +8133,40 @@ completeness defect; the fix is semantics correction with evidence, not
 silent removal nor fixture distortion.
 
 Affected gate: /tmp/gate_tail.txt
+
+<!-- KUN-OPTION-A-PROVER-WIRING-2026-12-09 -->
+## 2026-12-09 — Link-7 prover-side tree mode landed (3418b83); prover obligation recorded
+
+Founder Option A ruling executed:
+
+- generate_bound_queries_with_trees: real per-layer DS Merkle trees,
+  real authentication paths at FS-derived indices, compute_merkle_root_ds
+  published roots (8-A interop). process_queries threads layer_leaves
+  end-to-end with published-root binding (mismatch named and rejected).
+- Stand-in generation demoted to TEST-ONLY SCAFFOLDING (provenance
+  comment in-code). All existing call sites and pins unaffected
+  (optional kwarg; length-only pins satisfied by tree mode).
+- Process notes: (1) first attempt aborted on a non-unique string
+  anchor; the guard fired correctly and the method was replaced via
+  AST-located whole-method splice. (2) a continuation block omitted
+  the env preamble and the suite failed on a pydantic 'missing'
+  validation (unset required env var) — the known environment
+  artifact, not a code defect; env sourcing is now a mandatory
+  prelude for EVERY pytest invocation in every block.
+
+PROVER OBLIGATION (open, tracked): the batched/recursion lineage does
+not yet feed real layer data into Link 7. Until it does, Link 7 is a
+parallel scaffold — wired honestly end-to-end (trees -> paths -> real
+walks -> FS binding), exercised by tests, but NOT production-active.
+Activation requires a founder ruling connecting batched fold outputs
+(val_levels) to Link-7 layer_leaves.
+
+Link-7 scaffold design note (recorded, not deferred silently): the
+folding-consistency check compares consecutive SINGLE opened leaves
+(leaf[j+1] == fold(leaf[j])); real FRI folds PAIRS of children. The
+check is only universally satisfiable by a fold merging both children.
+Test worlds construct pair-duplicated layers to satisfy it for any
+index. A pair-opening fold check is the honest strengthening candidate
+for a future ruling.
+
+Affected gate: /tmp/gate_tail.txt
