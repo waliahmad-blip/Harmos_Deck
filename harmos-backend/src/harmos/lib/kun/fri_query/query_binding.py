@@ -31,6 +31,7 @@ class QueryIndex(NamedTuple):
     merkle_paths: List[bytes]    # Authentication paths for each layer
     leaf_values: List[bytes]     # Leaf values being authenticated
     challenge_binding: bytes     # Fiat-Shamir binding to previous challenges
+    fold_groups: Optional[List[List[bytes]]] = None  # f-ary child groups per layer (tree mode; group[j] folds to leaf[j+1])
 
 class QueryBatch(NamedTuple):
     """Batch of query indices with collective soundness amplification"""
@@ -130,31 +131,43 @@ def generate_bound_queries_with_trees(
     folding_steps: int,
     transcript_state: bytes,
     layer_leaves: List[List[bytes]],
+    fold_factor: int = 2,
+    fold_fn=None,
 ) -> tuple:
-    """Tree mode (founder Option A ruling, 2026-12-09): REAL Merkle openings.
+    """Tree mode (founder Option A ruling, 2026-12-09; production
+    activation 2026-12-09): REAL Merkle openings + f-ary group fold.
 
     Builds one domain-separated Merkle tree per layer (Link-8 machinery,
     8-A DS symmetry), publishes compute_merkle_root_ds roots, and fills
-    each QueryIndex with REAL leaf values and REAL authentication paths
-    at the FS-derived layer indices.
+    each QueryIndex with REAL leaf values, REAL authentication paths,
+    and the f-ary CHILD GROUPS whose fold must equal the next layer's
+    leaf (pair/group-opening semantics — the honest strengthening of
+    the single-leaf scaffold check).
 
     Contract:
-    - domain_size must be a power of two (layer_indices halving).
-    - layer_leaves[j] must hold exactly domain_size >> j leaves.
-    - Returns (query_batch, ds_roots, auth_paths); auth_paths[i][j] is
-      the AuthenticationPath for query i at layer j. Feed ds_roots as
-      merkle_roots and auth_paths to verify_query_consistency (REAL
-      mode). QueryIndex.merkle_paths carries the concatenated sibling
-      hash material per layer for transparency; the structured
-      AuthenticationPath objects are authoritative.
+    - fold_factor f >= 2; domain_size divisible by f**j for every layer j.
+    - layer_leaves[j] must hold exactly domain_size // f**j leaves.
+    - fold_fn(group: List[bytes], layer_idx: int) -> bytes: the caller's
+      fold over byte-encoded groups (production adapters close over the
+      real _fold + per-round alphas). When supplied, verify_query_consistency
+      checks fold_fn(group_j, j) == leaf_{j+1} — production fold semantics.
+      When None, the scaffold single-leaf check applies (test-only).
+    - Returns (query_batch, ds_roots, auth_paths).
 
-    Prover obligation (recorded in HANDOFF 2026-12-09): until the
-    batched/recursion lineage supplies real layer data, tree mode is
-    exercised by tests and integration callers — Link 7 remains a
-    parallel scaffold, wired honestly but not production-active.
+    Prover obligation (HANDOFF 2026-12-09): ACTIVATED — the batched
+    lineage's val_levels feed layer_leaves via the _enc byte adapter
+    (see tests/test_kun_link7_production_activation.py for the
+    end-to-end real-proof wiring).
     """
-    if domain_size < 2 or domain_size & (domain_size - 1):
-        raise ValueError("tree mode requires a power-of-two domain_size")
+    if fold_factor < 2:
+        raise ValueError("fold_factor must be >= 2")
+    if domain_size < fold_factor:
+        raise ValueError("domain_size too small for fold_factor")
+    for j in range(folding_steps):
+        if domain_size % (fold_factor ** j):
+            raise ValueError(
+                "domain_size %d not divisible by %d**%d"
+                % (domain_size, fold_factor, j))
     if len(layer_leaves) != folding_steps:
         raise ValueError(
             "need exactly folding_steps layers, got %d" % len(layer_leaves))
@@ -162,7 +175,7 @@ def generate_bound_queries_with_trees(
     proc = MerkleTreeProcessor(TreePurpose.FRI_LAYER)
     ds_roots = []
     for j, layer in enumerate(layer_leaves):
-        expected = domain_size >> j
+        expected = domain_size // (fold_factor ** j)
         if len(layer) != expected:
             raise ValueError(
                 "layer %d must have %d leaves, got %d"
@@ -170,17 +183,31 @@ def generate_bound_queries_with_trees(
         ds_roots.append(
             compute_merkle_root_ds(list(layer), TreePurpose.FRI_LAYER))
 
-    base = generate_query_indices(
-        domain_size, soundness_parameter, folding_steps, transcript_state)
-
     queries = []
     auth_paths = []
-    for q in base.queries:
+    for i in range(soundness_parameter):
+        # FS index derivation — identical to generate_query_indices (pinned)
+        query_seed = hashlib.sha256()
+        query_seed.update(transcript_state)
+        query_seed.update(b"query_index_derivation")
+        query_seed.update(i.to_bytes(4, byteorder='big'))
+        seed_bytes = query_seed.digest()
+        index = int.from_bytes(seed_bytes[:8], byteorder='big') % domain_size
+
+        binding_hash = hashlib.sha256()
+        binding_hash.update(transcript_state)
+        binding_hash.update(b"query_binding")
+        binding_hash.update(index.to_bytes(4, byteorder='big'))
+        challenge_binding = binding_hash.digest()
+
+        layer_indices = [index // (fold_factor ** j)
+                         for j in range(folding_steps)]
+
         leaves = []
         path_material = []
         per_query_paths = []
         for j in range(folding_steps):
-            idx_j = q.layer_indices[j]
+            idx_j = layer_indices[j]
             leaf = layer_leaves[j][idx_j]
             ap = proc.generate_authentication_path(
                 idx_j, leaf, list(layer_leaves[j]), ds_roots[j])
@@ -188,8 +215,24 @@ def generate_bound_queries_with_trees(
             path_material.append(
                 b"".join(s.hash_value for s in ap.siblings))
             per_query_paths.append(ap)
-        queries.append(q._replace(leaf_values=leaves,
-                                  merkle_paths=path_material))
+
+        # f-ary child groups: group[j] = the fold_factor children at
+        # layer j parenting leaf_{j+1} (positions idx_{j+1}*f .. +f).
+        fold_groups = []
+        for j in range(folding_steps - 1):
+            idx_next = layer_indices[j + 1]
+            base = idx_next * fold_factor
+            fold_groups.append(
+                list(layer_leaves[j][base:base + fold_factor]))
+
+        queries.append(QueryIndex(
+            index=index,
+            layer_indices=layer_indices,
+            merkle_paths=path_material,
+            leaf_values=leaves,
+            challenge_binding=challenge_binding,
+            fold_groups=fold_groups,
+        ))
         auth_paths.append(per_query_paths)
 
     batch = QueryBatch(
@@ -207,24 +250,33 @@ def verify_query_consistency(
     folding_challenges: List[bytes],
     transcript_state: Optional[bytes] = None,
     auth_paths: Optional[List[List[AuthenticationPath]]] = None,
+    fold_fn=None,
 ) -> QueryVerificationResult:
     """Verify query consistency across FRI layers.
 
-    Two verification modes (Link-7<->8 honesty upgrade, 2026-12-09):
+    Modes (Link-7<->8 honesty upgrade 2026-12-09; production activation
+    2026-12-09):
 
     - REAL MODE (auth_paths supplied): every (query, layer) path is
-      verified with merkle_auth's full sibling-walk
-      (verify_authentication_path), the walked leaf must equal the
-      query's claimed leaf for that layer, and the path's root must
-      equal the published layer root. A genuine Merkle authentication.
+      verified with merkle_auth's full sibling-walk, the walked leaf
+      must equal the query's claimed leaf, and the path's root must
+      equal the published layer root.
 
-    - LEGACY MODE (auth_paths None): the original single-digest binding
-      check (sha256(path || leaf) == root) -- retained for pinned
-      callers; documented as a one-step commitment check, NOT a walk.
+    - GROUP-FOLD MODE (fold_fn supplied + queries carry fold_groups):
+      the folding check upgrades from the single-leaf scaffold fold to
+      the f-ary group semantics — fold_fn(group_j, j) must equal
+      leaf_{j+1}. This is the production fold shape (real FRI folds
+      groups of children, not single leaves). folding_challenges are
+      unused in this path (the fold_fn closure carries the per-round
+      challenges); they remain for the legacy path.
+
+    - LEGACY MODE (neither supplied): single-digest binding check +
+      scaffold single-leaf fold — retained for pinned callers,
+      documented as scaffold semantics.
 
     Challenge binding: when transcript_state is supplied the binding is
-    RECOMPUTED per the generation derivation and compared; otherwise the
-    legacy length sanity check applies (see _verify_challenge_binding).
+    RECOMPUTED per the generation derivation; otherwise the legacy
+    length sanity check applies.
     """
     failed_indices = []
     failure_reasons = []
@@ -293,18 +345,31 @@ def verify_query_consistency(
                 continue
 
             fold_ok = True
-            for fold_idx in range(len(folding_challenges) - 1):
-                expected_next = _compute_folded_value(
-                    query.leaf_values[fold_idx],
-                    folding_challenges[fold_idx]
-                )
-                if expected_next != query.leaf_values[fold_idx + 1]:
-                    fold_ok = False
-                    failed_indices.append(idx)
-                    failure_reasons.append(
-                        "Folding consistency failed at layer %d" % fold_idx
+            if fold_fn is not None and query.fold_groups is not None:
+                # GROUP-FOLD MODE: production f-ary semantics.
+                for fold_idx, group in enumerate(query.fold_groups):
+                    expected = fold_fn(group, fold_idx)
+                    if expected != query.leaf_values[fold_idx + 1]:
+                        fold_ok = False
+                        failed_indices.append(idx)
+                        failure_reasons.append(
+                            "Group fold failed at layer %d (f-ary)" % fold_idx
+                        )
+                        break
+            else:
+                # LEGACY single-leaf scaffold fold.
+                for fold_idx in range(len(folding_challenges) - 1):
+                    expected_next = _compute_folded_value(
+                        query.leaf_values[fold_idx],
+                        folding_challenges[fold_idx]
                     )
-                    break
+                    if expected_next != query.leaf_values[fold_idx + 1]:
+                        fold_ok = False
+                        failed_indices.append(idx)
+                        failure_reasons.append(
+                            "Folding consistency failed at layer %d" % fold_idx
+                        )
+                        break
             if not fold_ok:
                 continue
 
@@ -407,29 +472,24 @@ class FRIQueryProcessor:
         merkle_roots: List[bytes],
         folding_challenges: List[bytes],
         layer_leaves: Optional[List[List[bytes]]] = None,
+        fold_factor: int = 2,
+        fold_fn=None,
     ) -> QueryVerificationResult:
         """
         Process FRI queries with full binding and verification.
 
-        Tree mode (founder Option A ruling, 2026-12-09): pass
-        layer_leaves (per-layer leaf lists) to run REAL Merkle openings
-        against freshly built DS trees; the caller's published
-        merkle_roots must equal the computed DS roots or the result is
-        rejected with a named reason. Legacy stand-in mode (layer_leaves
-        omitted) is test-only scaffolding — see the provenance comment
-        in generate_query_indices.
-
-        Args:
-            transcript_state: Current Fiat-Shamir transcript state
-            merkle_roots: Published root hashes for each FRI layer
-            folding_challenges: FRI folding challenges for consistency
-            layer_leaves: Optional per-layer leaf data enabling tree mode
+        Tree mode (Option A; production activation): pass layer_leaves
+        (+ optionally fold_factor/fold_fn) to run REAL Merkle openings
+        and the f-ary group-fold check against freshly built DS trees;
+        the caller's published merkle_roots must equal the computed DS
+        roots or the result is rejected with a named reason. Legacy
+        stand-in mode (layer_leaves omitted) is test-only scaffolding.
 
         Returns:
             QueryVerificationResult with complete validation results
         """
         if layer_leaves is not None:
-            # Tree mode (Option A): real openings against real trees.
+            # Tree mode: real openings + production group fold.
             query_batch, ds_roots, auth_paths = (
                 generate_bound_queries_with_trees(
                     domain_size=self.domain_size,
@@ -437,6 +497,8 @@ class FRIQueryProcessor:
                     folding_steps=self.folding_steps,
                     transcript_state=transcript_state,
                     layer_leaves=layer_leaves,
+                    fold_factor=fold_factor,
+                    fold_fn=fold_fn,
                 )
             )
             if list(merkle_roots) != list(ds_roots):
@@ -454,6 +516,7 @@ class FRIQueryProcessor:
                 folding_challenges=folding_challenges,
                 transcript_state=transcript_state,
                 auth_paths=auth_paths,
+                fold_fn=fold_fn,
             )
 
         # Legacy stand-in mode (test-only scaffolding; see provenance

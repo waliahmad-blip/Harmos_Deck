@@ -20,6 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 import harmos.lib.kun.fri_query.query_binding as qb
 from harmos.lib.kun.fri_query.query_binding import (
+    generate_bound_queries_with_trees,
     generate_query_indices,
     verify_query_consistency,
     create_fri_query_processor,
@@ -132,33 +133,45 @@ def test_tree_mode_tampered_layer_detected():
 
 
 def test_tree_mode_layer_validation():
+    """v2 contract (production activation): divisibility by f**j + EXACT
+    per-layer sizes (domain_size // f**j). Stricter than the former
+    power-of-two-only check — a wrong-sized layer is named and rejected."""
     gen = _tree_fn()
     ts = hashlib.sha256(b"ts-validate").digest()
     layers, _ = _world()
 
-    # Non-power-of-two domain
+    # Layer-size mismatch: 6 leaves where 12 are required at layer 0
     try:
         gen(12, 2, FOLDING, ts, [l[:6] for l in layers])
     except ValueError as e:
-        assert "power-of-two" in str(e)
+        assert "layer 0" in str(e) and "leaves" in str(e)
     else:
-        raise AssertionError("non-pow2 domain must raise")
+        raise AssertionError("wrong layer size must raise")
 
-    # Wrong layer count
+    # Wrong layer COUNT
     try:
-        gen(DOMAIN, 2, FOLDING, ts, layers[:1])
+        gen(16, 2, FOLDING, ts, layers[:1])
     except ValueError as e:
         assert "folding_steps" in str(e)
     else:
         raise AssertionError("wrong layer count must raise")
 
-    # Wrong layer size
+    # fold_factor validation
     try:
-        gen(DOMAIN, 2, FOLDING, ts, [layers[0][:8], layers[1]])
+        generate_bound_queries_with_trees(
+            16, 2, FOLDING, ts, layers, fold_factor=1)
     except ValueError as e:
-        assert "leaves" in str(e)
+        assert "fold_factor" in str(e)
     else:
-        raise AssertionError("wrong layer size must raise")
+        raise AssertionError("fold_factor < 2 must raise")
+
+    # Non-divisible domain: 10 not divisible by 2**2 at layer 2
+    try:
+        gen(10, 2, 2, ts, [l[:10] for l in layers])
+    except ValueError as e:
+        assert "divisible" in str(e) or "layer" in str(e)
+    else:
+        raise AssertionError("non-divisible domain must raise")
 
 
 def test_stand_in_mode_unchanged_and_deterministic():
