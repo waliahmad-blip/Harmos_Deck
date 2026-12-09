@@ -202,6 +202,7 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
         return False, f"nv count {len(s.nv)} exceeds trace width {s.T}"
     # outer_roots: r+1 commitments (verify_inner's own roots_len rule —
     # turn-16b alignment; the turn-15 r-only reading conflicted with the
+def verify_degree_binding(cert) -> tuple[bool, str]:
     # real protocol and would have rejected honest certificates)
     if len(s.outer_roots) != s.r + 1:
         return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
