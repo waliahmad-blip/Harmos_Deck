@@ -102,3 +102,31 @@ mod tests {
         assert!(check_query_count(32, 33).is_err());
     }
 }
+
+fn main() {
+    // Self-check: honest path verifies; tampered leaf rejects; the
+    // query-count gate mirrors batched.py semantics both ways.
+    let leaf = b"seal-port-3b-demo-leaf";
+    let root = leaf_hash(leaf);
+    let sib = [0xABu8; 32];
+
+    let mut acc = leaf_hash(leaf);
+    for i in 0..32 {
+        acc[i] ^= sib[i];
+    }
+    acc[0] = acc[0].wrapping_add(1);
+
+    let honest = merkle_verify(acc, leaf, &[(sib, true)]);
+    let tampered_rejected = !merkle_verify(acc, b"other-leaf", &[(sib, true)]);
+    let qc_ok = check_query_count(33, 33).is_ok()
+        && check_query_count(32, 33).is_err();
+
+    println!(
+        "seal_port_3b self-check: path_ok={} tamper_rejected={} query_count_enforced={}",
+        honest, tampered_rejected, qc_ok
+    );
+    if honest && tampered_rejected && qc_ok {
+        std::process::exit(0);
+    }
+    std::process::exit(1);
+}

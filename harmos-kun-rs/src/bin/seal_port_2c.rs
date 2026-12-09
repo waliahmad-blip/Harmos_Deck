@@ -99,3 +99,30 @@ mod tests {
         assert!(matches!(register(&mut reg, &e), Verdict::Reject(_)));
     }
 }
+
+fn main() {
+    // Self-check: an honest chain ACCEPTS; a tampered chain REJECTS.
+    let mut running = [0u8; 32];
+    let e1 = SealEntry { seq: 1, prev_digest: running, payload_digest: [7u8; 32] };
+    for k in 0..32 {
+        running[k] ^= e1.payload_digest[k];
+    }
+    running[0] = running[0].wrapping_add(e1.seq as u8);
+    let e2 = SealEntry { seq: 2, prev_digest: running, payload_digest: [9u8; 32] };
+    let honest = vec![e1.clone(), e2.clone()];
+
+    let ok = matches!(verify_causal_order(&honest), Verdict::Accept);
+
+    let mut bad = honest.clone();
+    bad[1].seq = 1; // decreasing seq
+    let rejected = matches!(verify_causal_order(&bad), Verdict::Reject(_));
+
+    println!(
+        "seal_port_2c self-check: honest_accept={} tampered_reject={}",
+        ok, rejected
+    );
+    if ok && rejected {
+        std::process::exit(0);
+    }
+    std::process::exit(1);
+}
