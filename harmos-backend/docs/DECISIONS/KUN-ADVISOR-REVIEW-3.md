@@ -389,3 +389,18 @@ versioned, each passing its own gates. Strongest recommendation: the
 first commit - one inspectable path from "this is my KUN equation" to
 "this verifier accepts exactly this claim," then attach the
 post-quantum argument to that path.
+
+<!-- KUN-RECON-2026-12-09-SESSION2 -->
+## 2026-12-09 Advisor-marker sync (Links 7–9 and l-fix continuity)
+
+- Link 7 (`7a52058`): FRI query binding + amplification landed.
+- Link 8 (`518e8c0`): Merkle auth path verification landed.
+- Link 9 (`f89031f`): proof aggregation/serialization landed.
+- Continuity marker: Link-3 l-fix (`trace_count - 1`) remains authoritative and spec-pinned.
+- Verifier incident marker:
+  - temporary malformed edit in `recursion.py` (duplicate def insertion) was detected and rolled back.
+  - current status after rollback: verifier checks intact, degree-binding tests green.
+- Open advisor reconciliation items still pending:
+  - eps_C exponent confirmation,
+  - rate/alpha tension page-image confirmation,
+  - challenge-function discipline alignment notes (sha256 vs Poseidon2 paths).

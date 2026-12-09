@@ -7955,3 +7955,19 @@ not establish deployed reachability or a proof forgery. The complete KUN
 statement still needs an approved logarithm approximation, explicit error
 bound, encoding, range and no-wrap argument. The cited FRI theorem remains
 a lead until its original hypotheses are checked against that statement.
+
+<!-- KUN-RECON-2026-12-09-SESSION2 -->
+## 2026-12-09 Reconciliation (Links 7–9, l-fix, verifier incident)
+
+- Link 7 committed: `7a52058` — FRI query binding + soundness amplification.
+- Link 8 committed: `518e8c0` — Merkle authentication path verification.
+- Link 9 committed: `f89031f` — proof aggregation + serialization.
+- B3-M5 recursion scaffold commit present: `64b4490`.
+- Link-3 l-parameter correction remains pinned as **`l = trace_count - 1`** (explicitly not `domain_size - 1`).
+- Incident log: local bad edit introduced duplicate `verify_degree_binding` definition in `recursion.py` (commit `598f7aa`); corrected by revert commit `99303d4`.
+- Current verifier integrity status: degree-binding checks restored (`nv <= T`, `outer_roots == r+1`, `final_values <= T`), parse OK, guard tests green.
+- Env note: pydantic `SECRET_KEY` errors without env sourcing are environment artifacts, not protocol failures.
+
+Pending next arc:
+- Depth-audit Links 7–9 against theorem pins + existing `fri_query_enforcement` machinery.
+- Reconcile sha256-vs-Poseidon2 challenge discipline where applicable.

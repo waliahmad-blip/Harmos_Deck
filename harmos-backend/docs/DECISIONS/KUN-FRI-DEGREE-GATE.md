@@ -347,3 +347,19 @@ the soundness of THAT check is what the sourced FRI/proximity theorems
 then carry. The composition across constraint classes (no
 double-charging, decoding ambiguity) is Link 4.
 
+
+<!-- KUN-RECON-2026-12-09-SESSION2 -->
+## 2026-12-09 Degree-gate sync note (post Link-7/8/9)
+
+- Maintained position: **`l = trace_count - 1`** is the accepted binding in Link-3 lineage.
+- Explicit rejection remains: `l = domain_size - 1` (historical mismatch).
+- Degree-binding verifier checks expected in `verify_degree_binding`:
+  - `len(alphas) == r`
+  - `len(cb) == f`
+  - `len(nv) <= T`
+  - `len(outer_roots) == r + 1`
+  - `len(final_values) <= T`
+- Regression incident and recovery recorded:
+  - bad local mutation surfaced via failing degree-binding tests
+  - corrected by revert (`99303d4`)
+  - guard suite rerun successfully after restoration.
