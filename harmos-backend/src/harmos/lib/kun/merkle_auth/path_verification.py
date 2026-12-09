@@ -246,29 +246,44 @@ def get_merkle_auth_properties() -> dict:
         "verification_type": "sibling_node_authentication",
         "zero_knowledge": False,  # Paths reveal structural information
         "min_verification_steps": 1,
-        "max_tree_depth": 32  # For trees up to 2^32 leaves
+        "max_tree_depth": 32,  # For trees up to 2^1^ leaves
+        "odd_node_rule": "promote_last (aligned with batched/k6 production cluster)",
+        "plain_root_node_hash": "bare sha256(left||right) textbook (intentionally differs from production SHA512-prefixed and fri prefix-separated hashes)",  # For trees up to 2^32 leaves
     }
 
 # Utility functions for common operations
 def compute_merkle_root(leaves: List[bytes]) -> bytes:
-    """Compute Merkle root from list of leaf values"""
+    """Compute Merkle root from list of leaf values.
+
+    Convention (declared 2026-12-09, merkle-chain audit): bare textbook
+    node hash sha256(left || right) with odd-PROMOTION — an odd trailing
+    node is carried to the next level, never duplicated. This matches
+    the production cluster's structural rule (batched.merkle_levels /
+    k6_linked_mode.merkle_levels, which feed recursion.py outer_roots);
+    the node-hash recipe remains intentionally bare-textbook here and is
+    documented as different from the production SHA512-prefixed hash and
+    from fri's prefix-separated SHA256. Empty tree keeps its pinned
+    sentinel root."""
     if not leaves:
         return hashlib.sha256(b"empty_tree").digest()
-    
+
     current_level = list(leaves)
-    
+
     while len(current_level) > 1:
         next_level = []
-        for i in range(0, len(current_level), 2):
+        for i in range(0, len(current_level) - 1, 2):
             left = current_level[i]
-            right = current_level[i + 1] if i + 1 < len(current_level) else left
+            right = current_level[i + 1]
             hasher = hashlib.sha256()
             hasher.update(left)
             hasher.update(right)
             next_level.append(hasher.digest())
+        if len(current_level) % 2 == 1:
+            next_level.append(current_level[-1])  # promotion: carried, never duplicated
         current_level = next_level
-    
+
     return current_level[0]
+
 
 def compute_merkle_root_ds(leaves, purpose):
     """Compute a domain-separated Merkle root compatible with
