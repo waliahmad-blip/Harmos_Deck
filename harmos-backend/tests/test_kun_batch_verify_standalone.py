@@ -60,7 +60,8 @@ def test_batch_verification_standalone():
     assert hasattr(result, 'total_proofs')
     
     print("✅ Standalone batch verification test passed")
-    return True
+    assert result is not None, "batch verification result should not be None"
+    print("✅ Standalone batch verification test passed")
 
 if __name__ == "__main__":
     try:
