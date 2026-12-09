@@ -8026,3 +8026,34 @@ Standing orders adopted after the incident:
   deterministic stand-ins; real openings enforced via merkle_auth +
   enforcement tests). Behavior frozen — Link-7<->8 wiring pending ruling.
 - Affected gate: 87 passed, 3 warnings in 1.41s
+
+<!-- KUN-LINK8-SYMMETRY-OPTIONB-2026-12-09 -->
+## 2026-12-09 — Link-8 DS-symmetry fix (8-A) + Link-7 Option B landed
+
+Founder rulings executed in sequence:
+
+1. 8-A (71b31c8): merkle_auth generate_authentication_path built plain
+   levels while verify walked with domain separation — honest paths
+   NEVER verified (probe-proven; the existing 'honest' gate test passed
+   vacuously, asserting only structure). Fix: DS-consistent level
+   construction in generate + compute_merkle_root_ds for publishing
+   compatible roots; plain compute_merkle_root pins untouched. 5 new
+   symmetry tests (lazy-import guarded: feature-absent RED is
+   test-level, never a collection error).
+
+2. Option B (740895e): query_binding verifier-side honesty — REAL MODE
+   full sibling-walks via merkle_auth + FS binding recomputation;
+   LEGACY modes retained and documented for pinned callers; defaults
+   unchanged. 3 new tests; tamper rejections name the failing check.
+   Test-world note: toy fold preserves domain indexing, so all layers
+   index with the layer-0 position (real FRI halving is a prover-side
+   concern — exactly what Option A must supply).
+
+Process notes recorded: vacuous-pass hazard (a green suite whose honest
+test never asserted is_valid) — future audits should check that honest-
+path tests assert verification, not just API shape. Block-ordering
+lesson: books entries must be written AFTER the commits they cite, not
+staged before they exist.
+
+Open: Option A (prover-side generation wiring) awaits founder ruling.
+Affected gate: /tmp/gate_tail.txt
