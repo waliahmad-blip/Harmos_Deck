@@ -8097,3 +8097,39 @@ cuda_fri.py, recursion.py (production lineage byte-identical; gate
 includes its suites).
 
 Affected gate: /tmp/gate_tail.txt
+
+<!-- KUN-FINALVALUES-SEMANTICS-2026-12-09 -->
+## 2026-12-09 — final_values semantics corrected (58763a9); session-opening arc closed
+
+Resolution of the founder's session-opening item (inspect the uncommitted
+recursion.py modification, commit-vs-revert):
+
+- The uncommitted diff removed verify_degree_binding's
+  `len(final_values) > T` check. Interim ruling: revert (preserve status
+  quo, gather evidence). Evidence gathered:
+  1. final_values is the terminal folded DOMAIN level — final_size =
+     n0/f^r entries (prover construction; batched_verify's own equality
+     check; Statement docstring). T is the trace COUNT — unrelated.
+  2. The check (blame 2f73ec19, 2026-12-08) therefore rejected EVERY
+     honest certificate with final_size > T: all 8 real-proof tests in
+     b3_recursion/b3_accumulate failed ('count 16 exceeds trace width 4').
+  3. Synthetic degree-binding tests passed only by fixture coincidence
+     (final_values=[9], 1 <= 4).
+  4. Differential CLI divergence (verify=1 vs verify=0, equal lens) is
+     consistent with Python's bogus check rejecting while the Rust
+     replica accepts — confirmed by reading the test body: it derives
+     its expectation FROM Python's verify_inner, so the Rust side was
+     right all along.
+- Fix (R3, founder-ruled): bogus bound removed with evidence documented
+  in-code; count binding remains upstream (batched_verify final_size
+  equality + canonical serialization). Regression pin added: real-shaped
+  statement (16 final values, T=4) must pass degree binding.
+- Queued: R1-full strengthening — Statement carries final_size, equality
+  check in the recursive verifier, canonical-format change coordinated
+  with the Rust kun_recur_diff CLI.
+
+Lesson recorded: a soundness check that rejects honest proofs is a
+completeness defect; the fix is semantics correction with evidence, not
+silent removal nor fixture distortion.
+
+Affected gate: /tmp/gate_tail.txt
