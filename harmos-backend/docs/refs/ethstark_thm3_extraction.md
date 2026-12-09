@@ -80,3 +80,23 @@ FLAGGED FOR ADVISOR: either the example's stated rate is a typo (2^-4
 should read 2^-2, k+1 = 2^18) or its alpha line is. Our calibration
 proceeds at rho=1/4 (the alpha-consistent reading); our OWN sweep uses
 our actual rate rho=1/16 with the correctly-computed alpha_0 = 0.0625153.
+
+
+## WITHDRAWN (turn 34, per Review-7 R2a)
+
+The turn-33b "typo" finding is WITHDRAWN. 2^-2 and 1/4 are the same
+number; the request's superscripts were paste-mangled, making the
+comparison unreliable. The banked text's exact rate expression is now
+recorded machine-readably in ethstark_rate_record.json. Any residual
+tension between the example's stated rate and its alpha line is an
+internal tension in the source, resolvable only against the page image.
+
+
+## WITHDRAWN (turn 34, per Review-7 R2a)
+
+The turn-33b "typo" finding is WITHDRAWN. 2^-2 and 1/4 are the same
+number; the request's superscripts were paste-mangled, making the
+comparison unreliable. The banked text's exact rate expression is now
+recorded machine-readably in ethstark_rate_record.json. Any residual
+tension between the example's stated rate and its alpha line is an
+internal tension in the source, resolvable only against the page image.

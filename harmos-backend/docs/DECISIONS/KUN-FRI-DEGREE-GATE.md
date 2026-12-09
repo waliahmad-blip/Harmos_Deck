@@ -213,3 +213,67 @@ m=3 -> 3.776 bits/query):
 - ALL conditional on the open rows — NOT_CERTIFIABLE precedence enforced
   in the calculator's BCI+20 mode (live hypothesis count).
 
+
+
+## SWEEP CORRECTED (turn 34, per Review-7 R2b)
+
+Per-row fields (m, alpha, s, alpha^s, eps_C, eps_total) now printed and
+frozen (dev/kun/k6_bci20_sweep_full_columns.json). Corrections:
+- at alpha = 7/96 (m=3): 76 queries = 287.10 bits — CANNOT meet 300;
+  the m=3 rows need s=80 (302.21 bits)
+- the 76-query rows are the m>=20 rows (alpha = 41/640 -> 301.2 bits
+  at 76) — one alpha per row, no mixing in headlines
+- degree-11 caps at every m (unchanged); winners: deg-12/m=3 s=80,
+  deg-13..14/m>=20 s=76 — all conditional on the open rows
+
+
+## LABEL NARROWING (turn 34, per Review-7 disposition)
+
+1. "LINKAGE ROW: CLOSED" is narrowed to: **VALUE linkage closed** — the
+   tested word is provably the rho-combination of the committed columns.
+   Batching SOUNDNESS (proximity linkage: that proximity of one random
+   combination implies compatible low-degree explanations for all columns)
+   remains OPEN — the Haboeck sec-2/sec-3.3 correlated-agreement lemma is
+   the open theorem side.
+2. "4/4 mutations killed" applies to those four seeded mutants — not to
+   every adversarial proof. Mutation score is a floor on suite quality,
+   not a completeness claim.
+3. Notation: the batching challenge is renamed **batch_challenge** in the
+   ledger (it formerly shared the symbol rho with the code rate). The
+   production code identifier `rho` is unchanged — renaming it is a
+   separate, reviewed change.
+4. VerifiedClaim detail now identifies the EXPERIMENTAL relation and
+   carries no I300 strength assertion (enforced in
+   tests/test_kun_relation_to_oracle_gate.py).
+
+
+## SWEEP CORRECTED (turn 34, per Review-7 R2b)
+
+Per-row fields (m, alpha, s, alpha^s, eps_C, eps_total) now printed and
+frozen (dev/kun/k6_bci20_sweep_full_columns.json). Corrections:
+- at alpha = 7/96 (m=3): 76 queries = 287.10 bits — CANNOT meet 300;
+  the m=3 rows need s=80 (302.21 bits)
+- the 76-query rows are the m>=20 rows (alpha = 41/640 -> 301.2 bits
+  at 76) — one alpha per row, no mixing in headlines
+- degree-11 caps at every m (unchanged); winners: deg-12/m=3 s=80,
+  deg-13..14/m>=20 s=76 — all conditional on the open rows
+
+
+## LABEL NARROWING (turn 34, per Review-7 disposition)
+
+1. "LINKAGE ROW: CLOSED" is narrowed to: **VALUE linkage closed** — the
+   tested word is provably the rho-combination of the committed columns.
+   Batching SOUNDNESS (proximity linkage: that proximity of one random
+   combination implies compatible low-degree explanations for all columns)
+   remains OPEN — the Haboeck sec-2/sec-3.3 correlated-agreement lemma is
+   the open theorem side.
+2. "4/4 mutations killed" applies to those four seeded mutants — not to
+   every adversarial proof. Mutation score is a floor on suite quality,
+   not a completeness claim.
+3. Notation: the batching challenge is renamed **batch_challenge** in the
+   ledger (it formerly shared the symbol rho with the code rate). The
+   production code identifier `rho` is unchanged — renaming it is a
+   separate, reviewed change.
+4. VerifiedClaim detail now identifies the EXPERIMENTAL relation and
+   carries no I300 strength assertion (enforced in
+   tests/test_kun_relation_to_oracle_gate.py).

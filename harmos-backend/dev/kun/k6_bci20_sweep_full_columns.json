@@ -1,0 +1,134 @@
+[
+ {
+  "ext": 11,
+  "m": 3,
+  "alpha": 0.07291667,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 276.97,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 11,
+  "m": 20,
+  "alpha": 0.0640625,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 263.99,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 11,
+  "m": 2047,
+  "alpha": 0.06251527,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 218.86,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 12,
+  "m": 3,
+  "alpha": 0.07291667,
+  "s": 80,
+  "alpha_s_bits": 302.21,
+  "ec_bits": 307.96,
+  "total_bits": 302.18,
+  "meets": true,
+  "note": ""
+ },
+ {
+  "ext": 12,
+  "m": 20,
+  "alpha": 0.0640625,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 294.98,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 12,
+  "m": 2047,
+  "alpha": 0.06251527,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 249.85,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 13,
+  "m": 3,
+  "alpha": 0.07291667,
+  "s": 80,
+  "alpha_s_bits": 302.21,
+  "ec_bits": 338.95,
+  "total_bits": 302.21,
+  "meets": true,
+  "note": ""
+ },
+ {
+  "ext": 13,
+  "m": 20,
+  "alpha": 0.0640625,
+  "s": 76,
+  "alpha_s_bits": 301.29,
+  "ec_bits": 325.97,
+  "total_bits": 301.29,
+  "meets": true,
+  "note": ""
+ },
+ {
+  "ext": 13,
+  "m": 2047,
+  "alpha": 0.06251527,
+  "s": null,
+  "alpha_s_bits": null,
+  "ec_bits": 280.84,
+  "total_bits": null,
+  "meets": false,
+  "note": "commit term caps the budget"
+ },
+ {
+  "ext": 14,
+  "m": 3,
+  "alpha": 0.07291667,
+  "s": 80,
+  "alpha_s_bits": 302.21,
+  "ec_bits": 369.94,
+  "total_bits": 302.21,
+  "meets": true,
+  "note": ""
+ },
+ {
+  "ext": 14,
+  "m": 20,
+  "alpha": 0.0640625,
+  "s": 76,
+  "alpha_s_bits": 301.29,
+  "ec_bits": 356.96,
+  "total_bits": 301.29,
+  "meets": true,
+  "note": ""
+ },
+ {
+  "ext": 14,
+  "m": 2047,
+  "alpha": 0.06251527,
+  "s": 76,
+  "alpha_s_bits": 303.97,
+  "ec_bits": 311.83,
+  "total_bits": 303.97,
+  "meets": true,
+  "note": ""
+ }
+]

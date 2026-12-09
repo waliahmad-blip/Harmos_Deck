@@ -119,8 +119,10 @@ def verify(expected_statement_id: str, expected_public_inputs: dict,
         return VerifiedClaim(
             statement_id=expected_statement_id, profile=KUN_I300_EXP,
             detail=("K6 chain verified (fiber folds + terminal-constant "
-                    "enforcement); statement linkage and falsity-to-distance "
-                    "implication OPEN — no sourced FRI exponent credited yet"))
+                    "enforcement); EXPERIMENTAL RELATION — no I300 strength "
+                    "assertion; value linkage closed, batching soundness and "
+                    "the relation-to-oracle implication OPEN — no sourced FRI "
+                    "exponent credited yet"))
     return Rejection(
         f"profile {proof_profile!r} is registered but its verifier gate is "
         f"not yet implemented — explicit non-implementation, not a silent pass")

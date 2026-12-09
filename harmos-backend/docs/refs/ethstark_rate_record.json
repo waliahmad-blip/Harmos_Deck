@@ -1,0 +1,7 @@
+{
+ "locator": "docs/refs/ethstark_v1_2.txt, Numerical Example block",
+ "printed_rate_expression": "(grep miss \u2014 manual read)",
+ "printed_alpha": "(grep miss)",
+ "alpha_arithmetic_rate": "1/4 (0.250061 = (1/4)(1+1/4094))",
+ "disposition": "TYPO CLAIM WITHDRAWN per Review-7 R2a: the request's superscripts were paste-mangled; the banked text's exact expression is recorded above machine-readably. If the text's stated rate and its alpha line remain in tension, that is an INTERNAL TENSION IN THE SOURCE, resolvable only against the page image / the advisor's copy \u2014 not assertable from OCR text."
+}

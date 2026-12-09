@@ -1,0 +1,77 @@
+{
+ "valid_computation": {
+  "identity": "c(X) = a(X)*b(X) (holds on all of H)",
+  "low_degree_verdict": "pass",
+  "low_degree_details": [
+   {
+    "column": 0,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   },
+   {
+    "column": 1,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   },
+   {
+    "column": 2,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   }
+  ],
+  "relation_verdict": "pass",
+  "relation_identity": "c(X) = a(X)*b(X) holds on all of H",
+  "relation_summary": {
+   "violated_points": 0
+  },
+  "full_opening_reference": {
+   "reference_verdict": true,
+   "identity": "c(X) = a(X)*b(X) holds on all of H",
+   "mode": "full opening (all points, all constraints)"
+  }
+ },
+ "invalid_computation": {
+  "identity": "c(X) = a(X)*b(X) + 1 (VIOLATED on all of H)",
+  "low_degree_verdict": "pass",
+  "low_degree_details": [
+   {
+    "column": 0,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   },
+   {
+    "column": 1,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   },
+   {
+    "column": 2,
+    "chain_ok": true,
+    "why": "ok",
+    "true_terminal_degree": 0
+   }
+  ],
+  "relation_verdict": "reject",
+  "relation_identity": "c(X) = a(X)*b(X) VIOLATED: residual is a nonzero constant on 16/16 domain points",
+  "relation_summary": {
+   "violated_points": 16,
+   "residual_sample": [
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  "full_opening_reference": {
+   "reference_verdict": false,
+   "identity": "c(X) = a(X)*b(X) VIOLATED: residual is a nonzero constant on 16/16 domain points",
+   "mode": "full opening (all points, all constraints)"
+  }
+ },
+ "FINDING": "the invalid computation's columns are EXACT codewords: the low-degree verdict PASSES it (distance is zero \u2014 no low-degree test can detect it), and the RELATION check is the detector. This is the advisor's R1 point, demonstrated: statement soundness requires the relation-to-oracle gate, not more proximity strength."
+}
