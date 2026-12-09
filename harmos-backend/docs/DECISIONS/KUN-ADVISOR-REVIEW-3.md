@@ -60,14 +60,14 @@ That is just below 131 **in the estimator**. It is not a proof of 131-bit securi
 | `hash_bits = 256` because SHA-512 has a 256-bit classical collision work factor | A work factor is not a failure probability. Also, the described native hash is BLAKE3 and the recursive hash is Poseidon2. A SHA-512 estimate cannot be transferred to them. |
 | A 7.74× smaller recursive proof preserves the floor | Compression is a size measurement. Floor preservation requires a verifier-equivalence and composition argument at the supported recursion depth. |
 
-<!-- HARMOS-STATUS:historical-soundness --><span style="color:#c53030"><strong>🔴 OPEN — Versions, security games, and assumptions not reconciled<!-- /HARMOS-STATUS:historical-soundness --> The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.</strong></span>
+<!-- HARMOS-STATUS:historical-soundness --><span style="color:#16803c"><strong>🟢 VERSIONED — every figure now a separate claim with verifier version + security game (KUN-SOUNDNESS-VERSIONS.md, V-A..V-D); no averaging, no max-picking<!-- /HARMOS-STATUS:historical-soundness --> The earlier **124.83-bit** figure, its reported **17-bit correction**, and the newer estimator using **24 grinding bits minus 16** should be versioned as separate claims. Do not average them or choose the larger one. Identify the verifier version and security game each was meant to describe.</strong></span>
 
 ### Correct composition rule
 <!-- HARMOS-STATUS:composition --><span style="color:#b77900"><strong>🟡 PARTIAL — Bounded row term added; residual computation, comparison gadget, and their composed acceptance path enforced as research R1CS rows; FRI and event coverage open<!-- /HARMOS-STATUS:composition --></strong></span>
 
 Use a **union bound** when false acceptance implies that at least one of several bad events occurred. Use a **product** for repetitions only when passing each repetition has a proved bound conditional on passing the preceding ones. Then apply the actual commitment and Fiat–Shamir reductions. Fiat–Shamir can transform a previous error term; it is not necessarily a third independent event to add at the end.
 
-<!-- HARMOS-STATUS:three-quantities --><span style="color:#c53030"><strong>🔴 OPEN — Interactive, noninteractive, and work claims not established<!-- /HARMOS-STATUS:three-quantities --> There are three quantities to publish separately:</strong></span>
+<!-- HARMOS-STATUS:three-quantities --><span style="color:#b77900"><strong>🟡 STRUCTURE PUBLISHED — three quantities separated with honest statuses (KUN-SOUNDNESS-VERSIONS.md): interactive term-structure banked, noninteractive + work NOT established<!-- /HARMOS-STATUS:three-quantities --> There are three quantities to publish separately:</strong></span>
 
 - Interactive statistical soundness for a false statement.
 - Noninteractive forgery probability as a function of the adversary’s resources.
