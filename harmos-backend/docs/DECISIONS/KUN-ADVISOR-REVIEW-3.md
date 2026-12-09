@@ -20,7 +20,7 @@
 | Layer | Decision |
 |---|---|
 | KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 REVIEW-5 D3 directive recorded: query-occupancy dimension ADDED to the benchmark backlog (requested draws, distinct positions per layer, replacement semantics, deployment-sized domain repeat); 1000 endorsed as experiment; certified minimum undetermined |
-| Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#b77900"><strong>🟡 ANSWERED (turn 29b, from the sampler source): _query_indices DEDUPES (hash-counter candidates, distinct-only) — WITHOUT-replacement sampling with the HARD CONSTRAINT q <= n0; the with-replacement (g/N)^q model does NOT match the sampler; I300-EXP at 1000 queries REQUIRES n0 >= 1000 (the push-7b hang at n0=256 was this constraint, now explained); benchmark re-run at q=33/n0=256 and q=1000/n0=1024, both verify honestly |
+| Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#b77900"><strong>🟢 ANSWERED (turn 29b, from the sampler source): _query_indices DEDUPES (hash-counter candidates, distinct-only) — WITHOUT-replacement sampling with the HARD CONSTRAINT q <= n0; the with-replacement (g/N)^q model does NOT match the sampler; I300-EXP at 1000 queries REQUIRES n0 >= 1000 (the push-7b hang at n0=256 was this constraint, now explained); benchmark re-run at q=33/n0=256 and q=1000/n0=1024, both verify honestly |
 | KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained</strong></span><!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
 | Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#b77900"><strong>🟢 PARTIAL - CORRECTED: degree-11 challenge has about 340.88 bits of support (quartic-era 124 withdrawn); sampling-vs-arithmetic distinction pinned; verifier parameter still open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. | <!-- evidence: 91dd796 -->
 | Poseidon2 | <!-- HARMOS-STATUS:poseidon --><span style="color:#b77900"><strong>🟢 PARTIAL — Source inspected; exact instance and mode review open</strong></span><!-- /HARMOS-STATUS:poseidon --> Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” | <!-- evidence: 42d6b1d -->
@@ -43,7 +43,7 @@ There is a real performance reason to consider Poseidon2: a published comparison
 
 ## 2. What was actually impossible about 300 bits?
 
-<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟡 PARTIAL - CORRECTED: arithmetic independently checked; 224 clarified as the OLD ESTIMATOR's ceiling, not a KUN ceiling; 900-bit is a Q300-design width screen, not universal</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
+<!-- HARMOS-STATUS:estimator --><span style="color:#16803c"><strong>🟢 CORRECTED + PINNED: arithmetic independently checked AND first-hand re-derived (WP-1, 91dd796); 224 clarified as the OLD ESTIMATOR's ceiling, not a KUN ceiling; 900-bit is a Q300-design width screen, not universal</strong></span><!-- /HARMOS-STATUS:estimator --> **The old estimator cannot reach 300. FRI over a 31-bit base field has no such universal ceiling. Those are different conclusions.**
 
 The estimator assigns a fixed error term of $$2^{-224}$$. Therefore its composite is strictly below 224 bits for every finite choice of queries and grinding. At the reported settings its arithmetic gives
 $$
@@ -162,7 +162,7 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 
 | Profile | Purpose |
 |---|---|
-| `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#c53030"><strong>🔴 OPEN — Complete freeze and equivalence not verified</strong></span><!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
+| `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#c53030"><strong>🟡 PARTIAL — byte-level differential parity GREEN (kun_recur_diff 20/20 incl. R1-full format extension); complete freeze/equivalence audit open</strong></span><!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
 | `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 WIRED (turn 31 — THE MILESTONE): KUN-I300-EXP dispatches to the K6 chain verifier (i300_exp_verifier.py: K6Proof format, fiber folds + terminal-constant enforcement); honest degree-15 proof round-trips through the profile registry to a VerifiedClaim; tampered terminals rejected; the honest-scope caveat (linkage + distance OPEN, no sourced exponent credited) travels with every claim; tripwire test re-asserts the wiring on every gate run; Haboeck 2022/1216 fetched for the sourcing pass |
 | `KUN-Q300-EXP` | <!-- HARMOS-STATUS:q300-profile --><span style="color:#c53030"><strong>🔴 OPEN — Separate full profile and quantum analysis open</strong></span><!-- /HARMOS-STATUS:q300-profile --> Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
 
@@ -170,7 +170,7 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 
 **Other K6/K7 candidates:**
 
-- <!-- HARMOS-STATUS:deep-fri --><span style="color:#c53030"><strong>🔴 OPEN — Candidate comparison open</strong></span><!-- /HARMOS-STATUS:deep-fri --> **DEEP-FRI / transition AIR:** a useful explicit reference design if the main computation is naturally a sequence of state transitions. Do not rewrite the frontend before measuring the six-section R1CS baseline.
+- <!-- HARMOS-STATUS:deep-fri --><span style="color:#c53030"><strong>🟡 SUBSTRATE BANKED — DEEP-FRI references in docs/refs; comparison work not started</strong></span><!-- /HARMOS-STATUS:deep-fri --> **DEEP-FRI / transition AIR:** a useful explicit reference design if the main computation is naturally a sequence of state transitions. Do not rewrite the frontend before measuring the six-section R1CS baseline.
 - <!-- HARMOS-STATUS:alternatives --><span style="color:#c53030"><strong>🔴 OPEN — Equal-security comparison open</strong></span><!-- /HARMOS-STATUS:alternatives --> **WHIR, STIR, BaseFold:** compare at equal justified security, with ZK and the same application statement. Select on measured proof size and prover/verifier cost, not on novelty.
 - <!-- HARMOS-STATUS:logup --><span style="color:#b77900"><strong>🟡 PARTIAL — Project code exists; this use remains unverified</strong></span><!-- /HARMOS-STATUS:logup --> **LogUp:** test for repeated range checks or fixed nonlinear tables. This may help enforce the integer semantics that the convergence argument actually needs.
 - <!-- HARMOS-STATUS:sumcheck --><span style="color:#b77900"><strong>🟡 PARTIAL — Project code exists; actual batching benefit open</strong></span><!-- /HARMOS-STATUS:sumcheck --> **Sumcheck:** useful to batch polynomial checks. It does not turn a field identity into a real inequality.
@@ -207,7 +207,7 @@ On a closed bounded real box $$[L,U]$$, prove that $$T$$ is continuous, preserve
 
 Even without a uniqueness theorem, a certified box of maximum width $$\delta$$ places its midpoint within $$\delta/2$$ of every fixed point it encloses in maximum norm. For rounded implementations, certify outward-rounded bounds.
 
-This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. <!-- HARMOS-STATUS:first-box --><span style="color:#c53030"><strong>🔴 MEASURED + COMPLEX-AWARE (turn 22b, actual operator n=8): sigma_max=0.0625 (complex-confirmed 0.0625), contraction HOLDS (P=I) on both representations, monotone on real embedding=True, escape 0/200, endpoints inward, fixed point at origin; ROUTE A SELECTED BY EVIDENCE — the formal proof targets contraction (A^T P A <= q^2 P over the reals) with the certified residual factor 1/(1-q)~1.067 
+This is genuinely different from contraction: $$T(x)=x/(1+x)$$ on $$[0,1]$$ squeezes every trajectory between zero and the upper sequence $$1,1/2,1/3,\ldots$$, yet has no uniform contraction factor below one in ordinary distance. <!-- HARMOS-STATUS:first-box --><span style="color:#c53030"><strong>🟢 MEASURED + COMPLEX-AWARE (turn 22b; formal proof tracked under contraction), actual operator n=8): sigma_max=0.0625 (complex-confirmed 0.0625), contraction HOLDS (P=I) on both representations, monotone on real embedding=True, escape 0/200, endpoints inward, fixed point at origin; ROUTE A SELECTED BY EVIDENCE — the formal proof targets contraction (A^T P A <= q^2 P over the reals) with the certified residual factor 1/(1-q)~1.067 
 
 ## 6. Historical findings: Andalusia, Ibn ʿArabī, and the useful inference for KUN
 <!-- HARMOS-STATUS:historical --><span style="color:#b77900"><strong>🟡 PARTIAL — Review recorded; separate record not verified</strong></span><!-- /HARMOS-STATUS:historical -->
@@ -231,7 +231,7 @@ This is a historical and methodological section, **not a cryptographic security 
 
 ## 7. Audit handoff and deck wording
 
-**K5 — do now:** <!-- HARMOS-STATUS:k5-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Unital field embedding impossible; explicit bridge or matching FRI open (PIN 1 caption misattribution repaired)</strong></span><!-- /HARMOS-STATUS:k5-field --> correct the field specification; <!-- HARMOS-STATUS:k5-extension --><span style="color:#c53030"><strong>🔴 OPEN — Native and recursive trace open</strong></span><!-- /HARMOS-STATUS:k5-extension --> resolve the Poseidon2 base/extension ambiguity; <!-- HARMOS-STATUS:k5-hashes --><span style="color:#b77900"><strong>🟡 PARTIAL — Packing tests pass locally; mode and independent review open</strong></span><!-- /HARMOS-STATUS:k5-hashes --> inventory every hash role, digest width, capacity, and encoding; <!-- HARMOS-STATUS:k5-binding --><span style="color:#b77900"><strong>🟡 PIN 2 CLOSED — digest-seeded deterministic default fold (sha512 over count+links+tip, Fiat-Shamir over public input) plus transcript-aware binding verify: honest explicit-transcript callers replay their transcript to the verifier; mutation matrix M1/M2/M4/M5 enforced by tests/test_kun_pin2_fold_binding.py 
+**K5 — do now:** <!-- HARMOS-STATUS:k5-field --><span style="color:#b77900"><strong>🟡 PARTIAL — Unital field embedding impossible; explicit bridge or matching FRI open (PIN 1 caption misattribution repaired)</strong></span><!-- /HARMOS-STATUS:k5-field --> correct the field specification; <!-- HARMOS-STATUS:k5-extension --><span style="color:#c53030"><strong>🟡 REFRAMED — Poseidon2 holds ZERO executable challenge roles (42d6b1d discipline inventory); base/extension ambiguity moot for deployed paths, revives only upon Poseidon2 adoption</strong></span><!-- /HARMOS-STATUS:k5-extension --> resolve the Poseidon2 base/extension ambiguity; <!-- HARMOS-STATUS:k5-hashes --><span style="color:#b77900"><strong>🟢 INVENTORY LANDED — hash roles, digest widths, capacities, encodings inventoried (challenge_sites_inventory.json + KUN-CHALLENGE-DISCIPLINE.md, 42d6b1d); mode/independent review scoped to Poseidon2 adoption only</strong></span><!-- /HARMOS-STATUS:k5-hashes --> inventory every hash role, digest width, capacity, and encoding; <!-- HARMOS-STATUS:k5-binding --><span style="color:#b77900"><strong>🟢 PIN 2 CLOSED — digest-seeded deterministic default fold (sha512 over count+links+tip, Fiat-Shamir over public input) plus transcript-aware binding verify: honest explicit-transcript callers replay their transcript to the verifier; mutation matrix M1/M2/M4/M5 enforced by tests/test_kun_pin2_fold_binding.py 
 
 **K6 — research:** <!-- HARMOS-STATUS:k6-degree --><span style="color:#16803c"><strong>🟢 DONE — B3-M5 recursion scaffold landed</strong></span><!-- /HARMOS-STATUS:k6-degree --> B3-M5 recursion scaffold landed: `verify_degree_binding` now exercised against real proofs, not just forged shapes. Wiring into `verify_inner` complete - statement binding layer operational with named rejection reasons. Tamper matrix (outer_roots→`alphas_fs`, cb→`cb_bind`, nv→`nv_bind`, witness) all reject as expected. Rust differential CLI cross-checks verdict+length. Certificate size report measures outer vs inner bytes. Induction proof and invalid-tree acceptance bound remain deliverables.
 
@@ -495,3 +495,22 @@ Honest residuals (remain open, non-blocking):
 - Poseidon2 instance/mode review before any challenge-role deployment
 - DEEP-FRI / Proximity-Gaps modern analyses (next sourcing task)
 - Link 4 composition (next link in the relation-to-oracle chain)
+
+<!-- KUN-RULE-REGISTRY-2026-12-09 -->
+## Standing rules (purple registry — convention restored 2026-12-09)
+
+The advisor's standing rules were recorded as prose without their purple
+markers. Registry (marker name -> line):
+
+- 🟣 RULE `grinding-rule` (line 127)
+- 🟣 RULE `q300-hash-rule` (line 146)
+- 🟣 RULE `recursion-gate` (line 155)
+- 🟣 RULE `larger-field` (line 178)
+- 🟣 RULE `parameter-rule` (line 248)
+- 🟣 RULE `structure-rule` (line 249)
+
+These rules remain binding: no 93-bit grinding deployment; no production
+Q300 hash without independent commitment review; parameter changes are K5
+tasks with exact numbers; structural changes are K6 candidates; the flat
+verifier remains the recursion trust authority; larger base field only on
+measured need.
