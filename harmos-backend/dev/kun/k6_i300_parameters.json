@@ -135,6 +135,14 @@
         },
         {
           "confidence": "candidate",
+          "file": "src/harmos/lib/kun/proof_agg/aggregator.py",
+          "key": "power_of_two_literal",
+          "line": 133,
+          "snippet": "timestamp=int(hashlib.sha256(str(individual_proofs).encode()).hexdigest()[:8], 16) % (2**31),",
+          "value": "31"
+        },
+        {
+          "confidence": "candidate",
           "file": "src/harmos/lib/kun/scaling.py",
           "key": "power_of_two_literal",
           "line": 56,
@@ -370,5 +378,5 @@
       "value": null
     }
   },
-  "total_findings": 39
+  "total_findings": 40
 }
