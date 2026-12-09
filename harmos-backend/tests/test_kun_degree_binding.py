@@ -69,3 +69,17 @@ def test_verify_inner_still_accepts_honest_fixture_shape():
     # verify_inner may reject for OTHER reasons (empty witness etc.) but
     # never for degree binding:
     assert "degree binding" not in why or ok, why
+
+
+def test_real_shaped_final_values_pass_degree_binding():
+    """Regression pin (R3, 2026-12-09): final_values is the terminal
+    folded domain level (final_size = n0/f^r entries) and routinely
+    exceeds the trace count T. A real-shaped statement (T=4, f=4, r=2,
+    16 final values) must pass degree binding — the former `> T` check
+    rejected every such honest certificate."""
+    big = _stmt(T=4, f=4, r=2,
+                alphas=[5, 6], cb=[6, 7, 8, 9], nv=[8, 9],
+                outer_roots=[b"\x01" * 64] * 3,
+                final_values=list(range(16)))
+    ok, why = verify_degree_binding(Certificate(stmt=big, witness=[]))
+    assert ok, why

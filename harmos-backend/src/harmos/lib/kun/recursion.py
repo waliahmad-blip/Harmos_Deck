@@ -205,7 +205,14 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     # real protocol and would have rejected honest certificates)
     if len(s.outer_roots) != s.r + 1:
         return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
-    # final_values: at most T after the last fold
-    if len(s.final_values) > s.T:
-        return False, f"final_values count {len(s.final_values)} exceeds trace width {s.T}"
+    # final_values: the terminal folded DOMAIN level — final_size entries
+    # (final_size = n0/f^r), NOT bounded by T (trace count). The former
+    # `len(final_values) > T` check (2f73ec19, 2026-12-08) rested on a
+    # wrong assumption and rejected EVERY honest certificate whose
+    # final_size exceeds the trace width (session evidence 2026-12-09:
+    # 8 real-proof failures, T=4 vs final_size=16). Count binding lives
+    # upstream: batched_verify enforces len(final_values) == final_size,
+    # and canonical() serializes the values into the bound transcript.
+    # A statement-carried final_size with an equality check here is the
+    # planned R1-full strengthening (pending founder milestone).
     return True, "degree/arity binding consistent"
