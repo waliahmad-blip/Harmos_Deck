@@ -467,3 +467,31 @@ Still open (honest residuals, non-blocking):
 - rate/alpha page-image confirmation (advisor/founder-browser).
 - Poseidon2 instance/mode review before ANY challenge-role deployment
   (doctrine: candidate-only; zero executable challenge roles today).
+
+<!-- KUN-STATUS-UPDATE-2026-12-09-COLOR-FLIP -->
+## 2026-12-09 — Status color audit: session completions with evidence
+
+Full marker sweep executed (counts in the session tail). Items completed
+this session, each flipped on the strength of its evidence commit:
+
+| Item | Prior | Now | Evidence |
+|---|---|---|---|
+| Prover obligation (Link-7 activation) | open | GREEN | 21900a7 |
+| Pair-opening fold check | open | GREEN | 21900a7 |
+| seal_port bins debt | RED | GREEN | 6a924a8 |
+| eps_C exponent (engineering level) | YELLOW | GREEN eng-level; formula-form/page-image residual advisor-flagged | 91dd796 |
+| rate/alpha tension | YELLOW | GREEN internally consistent; page-image residual advisor-flagged | c7bbb36 |
+| Challenge discipline (sha256 vs Poseidon2) | RED | GREEN at inventory level; Poseidon2 stays candidate-only pending instance/mode review | 42d6b1d |
+| R1-full final_size equality (Rust-coordinated) | RED | GREEN | 5c36166 / 3f418cd |
+| Link-8 DS symmetry (honest paths verify) | RED | GREEN | 71b31c8 |
+| Link-7 real verification (Option B) | YELLOW | GREEN | 740895e |
+| Link-9 KAG1 codec (byte-exact roundtrip) | RED | GREEN | e0aff0f |
+| Merkle-chain convention matrix + tamper battery | RED | GREEN | de2fdab |
+| final_values semantics (R3) | RED | GREEN | 58763a9 |
+
+Honest residuals (remain open, non-blocking):
+- eps_C exponent FORMULA vs paper page image (advisor/founder-browser)
+- rate/alpha page-image confirmation (advisor/founder-browser)
+- Poseidon2 instance/mode review before any challenge-role deployment
+- DEEP-FRI / Proximity-Gaps modern analyses (next sourcing task)
+- Link 4 composition (next link in the relation-to-oracle chain)
