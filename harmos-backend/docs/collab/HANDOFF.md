@@ -8170,3 +8170,37 @@ index. A pair-opening fold check is the honest strengthening candidate
 for a future ruling.
 
 Affected gate: /tmp/gate_tail.txt
+
+<!-- KUN-R1-FULL-2026-12-09 -->
+## 2026-12-09 — R1-full landed (5c36166 + rust 3f418cd): statement-carried final_size, equality-bound
+
+Founder ruling executed via adopt-and-finish (interrupted in-tree start
+adopted, repaired, completed; one-writer rule honored by inspection):
+
+- Statement.final_size: leading canonical field; prove_inner sources it
+  from the real proof; verify_degree_binding enforces positivity +
+  EXACT equality — the recursive verifier now independently binds what
+  batched_verify binds upstream. Probe-verified on a real proof:
+  stmt.final_size == pr.final_size == 8, degree binding consistent.
+- Rust coordination: harmos-kun-rs struct/canonical/deserialize extended
+  to the same wire format (deserialize reads the leading final_size via
+  read_u32 with ? as usize); kun_recur_diff differential GREEN via
+  targeted build (--lib --bin kun_recur_diff). Monorepo note: backend
+  and harmos-kun-rs share one git repo — landed as two commits; git
+  pathspecs resolve from cwd, not repo root (v7 lesson).
+- PRE-EXISTING DEBT (recorded, untouched): seal_port_2c, seal_port_3b,
+  seal_port_3b_parity bins fail cargo build (missing main) — unrelated
+  to R1-full; repair is a separate founder-ruled item.
+- Adopted-test repairs recorded: certificate_from_real_proof -> the
+  real prove_inner API; missing-required-field raises TypeError at
+  construction (asserted via pytest.raises wrapping the constructor).
+- Repair chain on the adopted work: botched canonical fragment
+  restored, all serialization tuples upgraded, indentation repaired
+  (column-0 loop line caught by the parse/import/collection ladder).
+- k6_i300 positional Statement(...) calls disambiguated: different
+  class (k6 lineage), excluded by import-graph evidence.
+- Supersedes the R3 interim state (58763a9); the R3 evidence trail
+  remains the justification chain for why equality (not >T) is correct.
+
+Affected gate: 162 passed, 0 failed (explicit failed-count check).
+Differential at landing: 20 passed, 3 warnings in 1.07s
