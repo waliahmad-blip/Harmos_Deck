@@ -1,0 +1,45 @@
+{
+  "poseidon_challenge_cooccurrences": [],
+  "sites": {
+    "batched._challenge": {
+      "blake3": 0,
+      "mod_P": true,
+      "sha256": 0,
+      "sha512": 0,
+      "truncations": []
+    },
+    "merkle_auth.domain_separation": {
+      "blake3": 0,
+      "mod_P": false,
+      "sha256": 0,
+      "sha512": 0,
+      "truncations": []
+    },
+    "poseidon2_hb.module": {
+      "blake3": 5,
+      "challenge_mentions_lower": 0,
+      "sha256": 0
+    },
+    "query_binding.fs_recompute": {
+      "blake3": 0,
+      "mod_P": false,
+      "sha256": 2,
+      "sha512": 0,
+      "truncations": []
+    },
+    "zk_blinding.derive_challenge": {
+      "blake3": 0,
+      "mod_P": false,
+      "sha256": 0,
+      "sha512": 1,
+      "truncations": []
+    },
+    "zk_blinding.derive_challenge_stream": {
+      "blake3": 0,
+      "mod_P": false,
+      "sha256": 0,
+      "sha512": 0,
+      "truncations": []
+    }
+  }
+}

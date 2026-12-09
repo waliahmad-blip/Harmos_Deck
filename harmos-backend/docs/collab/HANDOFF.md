@@ -8204,3 +8204,22 @@ adopted, repaired, completed; one-writer rule honored by inspection):
 
 Affected gate: 162 passed, 0 failed (explicit failed-count check).
 Differential at landing: 20 passed, 3 warnings in 1.07s
+
+<!-- KUN-WP3-CHALLENGE-DISCIPLINE-2026-12-09 -->
+## 2026-12-09 — WP-3 challenge-function discipline landed (sourced-theorem arc 1/3)
+
+- Machine-readable inventory (docs/DECISIONS/challenge_sites_inventory.json)
+  + doctrine (docs/DECISIONS/KUN-CHALLENGE-DISCIPLINE.md): production FS
+  challenges are SHA-512 128-bit draws mod P (batched._challenge) — neither
+  sha256 nor Poseidon2. sha256 confined to scaffold/merkle roles; Poseidon2
+  holds ZERO executable challenge roles (co-occurrence scan committed).
+- Advisor open item answered at inventory level; Poseidon2 remains
+  candidate-only pending instance/mode review.
+- Entropy ceiling recorded: FS budget terms must assume <=128-bit draws.
+- Tests (tests/test_kun_challenge_discipline.py): inventory drift pin
+  (live re-scan == committed JSON), independent recompute of the
+  production derivation, determinism/domain-separation/range pins,
+  zk-stream determinism, scaffold FS recompute formula, merkle DS tags,
+  Poseidon2 posture.
+
+Affected gate: 64 passed, 3 warnings in 1.31s
