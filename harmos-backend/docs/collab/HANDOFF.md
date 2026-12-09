@@ -8057,3 +8057,43 @@ staged before they exist.
 
 Open: Option A (prover-side generation wiring) awaits founder ruling.
 Affected gate: /tmp/gate_tail.txt
+
+<!-- KUN-MERKLE-CHAIN-MATRIX-2026-12-09 -->
+## 2026-12-09 — Merkle-chain convention matrix (full-project audit landed, de2fdab)
+
+Declared conventions (executable matrix: tests/test_kun_merkle_chain_matrix.py):
+
+| Implementation | Node hash | Odd rule | Domain | Feeds |
+|---|---|---|---|---|
+| batched.merkle_levels | sha512(concat) (_h) | promote | any n | recursion.py outer_roots (PRODUCTION) |
+| k6_linked_mode.merkle_levels | == batched (byte-proven) | promote | any n | K6 chain |
+| fri.merkle_root | sha256(NODE_PREFIX+l+r) | pow2-only builders (raise on odd); ENFORCED in verify count checks | 2^k | FRI lineage; cuda_fri CPU-delegates (64-BYTE leaf contract, byte-pinned) |
+| merkle_auth DS tier | purpose/level DS | promote | any n | Link-7 real mode (Option B) |
+| merkle_auth plain utility | bare sha256(l||r) | promote (was duplicate — aligned) | any n | pinned utility |
+
+Interop rules: DS roots only verify DS paths (compute_merkle_root_ds);
+bare-textbook roots never interop with the SHA512-prefixed production
+hash — the difference is test-asserted, not assumed. fri rejects wrong
+counts/indices in verify by design; its builders are pow2-only (raise
+on odd — probe-verified this session). cuda_fri requires 64-byte
+leaves (reshape contract).
+
+Golden values captured at audit time:
+batched_n5 bb5875c98f5531fc343d1ddda0ed3cd27412e42efd6005c70b2f14d57c4636fe8224171e9547ca7a43cb8a6479ecc2c45dcb7cf886c526ca617a5a38c8be0a4a
+batched_n8 db5ae0ed375a917b706075b7b4fec4baf273838e865faf1111dabf5a84785ab4e881e0ee02636d00f6b90d0fb5f0934792a28f082af22c0cd137c9db0aca31ba
+cuda_n8_64B 1f9de0c4465e98bd3a68be7b9317e1a51a19b224759f2ec7b47bc279d3b7f8a721e8a696139666b1d1c8d134e1944cb4785a1b26c70f0653b4b416593d6c5b5b
+fri_n8_64B 1f9de0c4465e98bd3a68be7b9317e1a51a19b224759f2ec7b47bc279d3b7f8a721e8a696139666b1d1c8d134e1944cb4785a1b26c70f0653b4b416593d6c5b5b
+k6_n5 bb5875c98f5531fc343d1ddda0ed3cd27412e42efd6005c70b2f14d57c4636fe8224171e9547ca7a43cb8a6479ecc2c45dcb7cf886c526ca617a5a38c8be0a4a
+k6_n8 db5ae0ed375a917b706075b7b4fec4baf273838e865faf1111dabf5a84785ab4e881e0ee02636d00f6b90d0fb5f0934792a28f082af22c0cd137c9db0aca31ba
+ma_plain_n5 89f1064f6fd65022b23bff6a5bee53a53d7c7f7b7005aeff1654106901647a65
+ma_plain_n8 085f60a9f2a163e1b28cf14248288edb17f98ed6788eff7f71100ad506a99a7d
+
+Coverage closed: merkle_auth tamper battery (was ZERO tamper refs);
+vacuous-pass lesson from 8-A applied — honest paths assert verification,
+tamper rejections name the check.
+
+Untouched by ruling: batched.py, fri.py, k6_linked_mode.py,
+cuda_fri.py, recursion.py (production lineage byte-identical; gate
+includes its suites).
+
+Affected gate: /tmp/gate_tail.txt
