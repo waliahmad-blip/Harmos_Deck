@@ -17,6 +17,8 @@ primary-source date; nothing here is labeled "current as of 2026".
 from __future__ import annotations
 
 import math
+
+KOALABEAR_P = 2130706433  # KoalaBear prime
 import sys
 
 # Sourced constants (provenance in dev/kun/k6_i300_theorem12.py
@@ -319,3 +321,84 @@ def _open_hypothesis_count() -> int:
         if name == "OPEN" or val == "open":
             count += 1
     return count
+
+# ===========================================================================
+# BCI+20 mode (turn 33): the modern proven batched-FRI soundness bound,
+# sourced via ethSTARK v1.2 Theorem 3 (= [BCI+20, Thm 8.3]) — banked at
+# docs/refs/ethstark_thm3_extraction.md. alpha_0 = rho(1+1/2m) — ~4
+# bits/query at rho=1/16 (vs ~0.34 under the 2018 Thm 3.3 reading).
+# CALIBRATED against the paper's numerical example at rho=1/4 (the
+# alpha-consistent rate; the example's stated 2^-4 is a flagged
+# discrepancy). Commit-phase error carries (m+O(1))^7 factors — it CAPS
+# the degree-11 field; the sweep finds degree-12..14 combos meeting 300
+# bits at s=76..80. Conditional on the SAME open hypotheses —
+# NOT_CERTIFIABLE precedence unchanged (Review-6).
+# ===========================================================================
+
+THEOREM_BCI20 = {
+    "name": "BCI+20 Thm 8.3 (via ethSTARK v1.2 Thm 3)",
+    "primary_source_date": "2020 FOCS / 2023 J.ACM; ethSTARK doc 2023",
+    "form": "eps_C((m+O(1))^7 factors) + alpha_0^s, alpha_0=rho(1+1/2m)",
+    "calibration": "paper example reproduced at rho=1/4 (see extraction md)",
+}
+
+
+def bci20_commit_error(q_bits, n_bits, rho, m, rounds, power=7):
+    import math as _m
+    n = 2.0 ** n_bits
+    q = 2.0 ** q_bits
+    l_sum = 2 * rounds
+    t1 = 1.5 * ((m + 3.5) ** power / (3 * rho ** 1.5)) * (n * n / q)
+    t2 = (rho ** -0.5) * ((2 * m + 1) ** power) * (n + 1) / q * l_sum
+    return t1 + t2
+
+
+def assess_bci20(target_bits=300, n_bits=20, ext_degree=14, m=3,
+                 rounds=20, rho_num=1, rho_den=16, hypotheses_open=None):
+    import math as _m
+    rho = rho_num / rho_den
+    q_bits = ext_degree * _m.log2(KOALABEAR_P)
+    ec = bci20_commit_error(q_bits, n_bits, rho, m, rounds, power=7)
+    ec_bits = -_m.log2(ec) if ec > 0 else float("inf")
+    a0 = rho * (1 + 1.0 / (2 * m))
+    bpq = -_m.log2(a0)
+    out = {
+        "theorem": THEOREM_BCI20["name"],
+        "target_bits": target_bits, "ext_degree": ext_degree, "m": m,
+        "q_bits": round(q_bits, 2),
+        "alpha_0": round(a0, 8), "bits_per_query": round(bpq, 4),
+        "commit_phase_bits": round(ec_bits, 2),
+        "commit_phase_event": "BCI+20 commit-phase error eps_C — NOT SHA-512",
+    }
+    if hypotheses_open is None:
+        hypotheses_open = _open_hypothesis_count()
+    out["open_hypotheses"] = hypotheses_open
+    if ec >= 2 ** -target_bits:
+        out.update({"outcome": "NOT_CERTIFIABLE",
+                    "reason": (f"commit term 2^-{ec_bits:.0f} dominates at "
+                               f"ext degree {ext_degree} — widen the field")})
+        return out
+    slack = 2 ** -target_bits - ec
+    s_need = _m.ceil((-_m.log2(slack)) / bpq)
+    out["min_queries_justified"] = s_need
+    if hypotheses_open > 0:
+        out["outcome"] = "NOT_CERTIFIABLE"
+    elif s_need > ADOPTED_I300_COUNT:
+        out["outcome"] = "EXCEEDS_CAP"
+    else:
+        out["outcome"] = "WITHIN_CAP"
+    return out
+
+
+def bci20_sweep(target_bits=300, n_bits=20, rounds=20):
+    out = []
+    for deg in (11, 12, 13, 14, 15, 16):
+        for m in (3, 20, 2047):
+            r = assess_bci20(target_bits, n_bits, deg, m, rounds,
+                             hypotheses_open=0)
+            out.append({"ext_degree": deg, "m": m,
+                        "commit_bits": r["commit_phase_bits"],
+                        "s": r.get("min_queries_justified"),
+                        "meets": r["outcome"] != "NOT_CERTIFIABLE"
+                        or "dominates" not in r.get("reason", "")})
+    return out

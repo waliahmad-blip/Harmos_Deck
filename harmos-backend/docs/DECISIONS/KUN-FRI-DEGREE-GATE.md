@@ -176,3 +176,40 @@ result). With this row closed, the degree gate's remaining OPEN rows
 are: statement-to-code implication (falsity -> distance) and the
 FS-binding hypothesis — plus the Haboeck theorem mapping.
 
+## BCI+20 MAPPING TABLE (turn 33) — the sourced modern theorem vs the K6 chain
+
+Source: ethSTARK v1.2 Theorem 3 (= [BCI+20, Thm 8.3]), extracted verbatim
+at docs/refs/ethstark_thm3_extraction.md; CALIBRATED against the paper's
+numerical example at rho=1/4 (the alpha-consistent reading — the example's
+stated 2^-4 is a FLAGGED DISCREPANCY recorded in the extraction md: the
+paper's own alpha arithmetic 0.25006 = 2^-2.0006 and alpha_0^65 = 2^-129.98
+reproduce exactly at rho=1/4, and the doc's own suggested parameters use
+rho=1/4).
+
+| Theorem precondition | K6 chain status |
+|---|---|
+| V^(0) = RS[F, D^(0), k^(0)]; D^(0) a coset of a 2-smooth multiplicative group | MATCHED — CosetDomain: multiplicative coset, power-of-two size, non-unit offset |
+| Batched input: f^(0) = f_0 + sum x_i f_i (random linear combination, FS-bound) | MATCHED — linked mode: rho-combined word, rho = _challenge(b"kun/batch/rho", root0), production machinery |
+| COMMIT phase: per-round verifier challenge, prover commits the folded level | MATCHED structurally — per-round alphas (FIXED in the fixture; the FS binding of the alphas is the tracked hypothesis) |
+| Folding: l^(i)-to-1 maps | MATCHED — l=2 per round, fiber equation verified (P=1/X/X^2 fixtures + differential + 100% mutation score) |
+| QUERY phase: s invocations checking consistency | MATCHED (stronger) — verify_chain recomputes EVERY fold (full-opening reference); the s-query arithmetic applies to the sampled production shape |
+| Terminal: f^(r) in V^(r) assumed | MATCHED (stronger) — K6 terminal-constant check ENFORCES degree < 1 |
+| q >> n^2 | MATCHED at ext degree >= 12 (q ~ 2^409 vs n^2 = 2^1^) |
+| Correlated-agreement density < alpha_0 for false claims | OPEN — this IS the falsity->distance implication |
+| Challenges FS-bound to the transcript | OPEN — the FS-binding hypothesis |
+
+## THE HEADLINE (conditional on the two open rows)
+
+Calibrated BCI+20 bound at rho=1/16, n=2^20 (exact alpha_0 = 7/96 at
+m=3 -> 3.776 bits/query):
+- degree-11 CAPS at every m (commit term 2^-219..-277 dominates) — the
+  same composition-rule finding, now under the modern bound
+- WINNERS (recorded sweep): deg-12/m=3 s=80; deg-13/m=20 s=76;
+  deg-14/m=20 s=76; deg-14/m=2047 s=76; deg-15/16 all meet
+- THE MODERN THEOREM TRADES QUERY COUNT FOR FIELD WIDTH: ~76-80 queries
+  (vs 919 under the 2018 reading) at extension degree 12-14 (vs 11)
+- the founder's adopted 1000-query count has ~12x headroom on the query
+  axis; field width is the new knob (founder's call; ruling stands)
+- ALL conditional on the open rows — NOT_CERTIFIABLE precedence enforced
+  in the calculator's BCI+20 mode (live hypothesis count).
+
