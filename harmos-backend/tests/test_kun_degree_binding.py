@@ -9,7 +9,7 @@ from harmos.lib.kun.recursion import Certificate, Statement, verify_degree_bindi
 
 
 def _stmt(**over):
-    base = dict(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
+    base = dict(final_size=1, T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
                 outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
     base.update(over)
     return Statement(**base)
@@ -52,7 +52,7 @@ def test_nonpositive_parameters_rejected():
 def test_verify_inner_rejects_forged_statement_shape():
     # End-to-end: the wired check fires inside verify_inner itself.
     from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
-    bad = Statement(T=4, f=2, r=3, rho=1, alphas=[1], cb=[6, 7], nv=[8],
+    bad = Statement(final_size=1, T=4, f=2, r=3, rho=1, alphas=[1], cb=[6, 7], nv=[8],
                     outer_roots=[b"\x01" * 64], final_values=[9])
     ok, why = verify_inner(Certificate(stmt=bad, witness=[]))
     assert not ok and "degree binding" in why
@@ -63,7 +63,7 @@ def test_verify_inner_still_accepts_honest_fixture_shape():
     # 1 nv, 1 root, 1 final) must remain acceptable — wiring must not
     # break honest callers.
     from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
-    good = Statement(T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
+    good = Statement(final_size=1, T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
                      outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
     ok, why = verify_inner(Certificate(stmt=good, witness=[]))
     # verify_inner may reject for OTHER reasons (empty witness etc.) but
@@ -77,7 +77,7 @@ def test_real_shaped_final_values_pass_degree_binding():
     exceeds the trace count T. A real-shaped statement (T=4, f=4, r=2,
     16 final values) must pass degree binding — the former `> T` check
     rejected every such honest certificate."""
-    big = _stmt(T=4, f=4, r=2,
+    big = _stmt(final_size=16, T=4, f=4, r=2,
                 alphas=[5, 6], cb=[6, 7, 8, 9], nv=[8, 9],
                 outer_roots=[b"\x01" * 64] * 3,
                 final_values=list(range(16)))

@@ -19,6 +19,7 @@ def _acc(n=8):
     certs = []
     for i in range(n):
         stmt = Statement(
+            final_size=1,
             T=4, f=2, r=1, rho=i + 1,
             alphas=[i + 2], cb=[i + 3, i + 4], nv=[i + 5],
             outer_roots=[bytes([i]) * 64], final_values=[i + 6],

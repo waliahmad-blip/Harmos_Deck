@@ -38,6 +38,7 @@ def _enc(x: int) -> bytes:
 
 @dataclass
 class Statement:
+    final_size: int
     T: int
     f: int
     r: int
@@ -50,7 +51,7 @@ class Statement:
 
     def canonical(self) -> bytes:
         out = bytearray(TAG_STMT)
-        for v in (self.T, self.f, self.r):
+        for v in (self.final_size, self.T, self.f, self.r):
             out += v.to_bytes(4, "big")
         out += self.rho.to_bytes(16, "big")
         for a in self.alphas:
@@ -115,6 +116,7 @@ def prove_inner(pr, qp) -> Certificate:
     alphas = alphas_of(pr)
     L, w = witness_from_query(pr, qp, alphas)
     stmt = Statement(
+        final_size=pr.final_size,
         T=T, f=f, r=r,
         rho=pr.rho,
         alphas=alphas,
@@ -205,14 +207,15 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     # real protocol and would have rejected honest certificates)
     if len(s.outer_roots) != s.r + 1:
         return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
-    # final_values: the terminal folded DOMAIN level — final_size entries
-    # (final_size = n0/f^r), NOT bounded by T (trace count). The former
-    # `len(final_values) > T` check (2f73ec19, 2026-12-08) rested on a
-    # wrong assumption and rejected EVERY honest certificate whose
-    # final_size exceeds the trace width (session evidence 2026-12-09:
-    # 8 real-proof failures, T=4 vs final_size=16). Count binding lives
-    # upstream: batched_verify enforces len(final_values) == final_size,
-    # and canonical() serializes the values into the bound transcript.
-    # A statement-carried final_size with an equality check here is the
-    # planned R1-full strengthening (pending founder milestone).
+    # R1-full (founder ruling, 2026-12-09): final_size is carried on the
+    # statement and bound by EQUALITY — strictly stronger than the former
+    # >T bound (removed in R3 after it was proven to reject every honest
+    # certificate; see 58763a9) and than upstream-only binding. The
+    # prover side sets final_size = pr.final_size; batched_verify
+    # independently enforces the same equality on the BatchedProof.
+    if s.final_size < 1:
+        return False, "nonpositive final_size"
+    if len(s.final_values) != s.final_size:
+        return False, (
+            f"final_values count {len(s.final_values)} != final_size {s.final_size}")
     return True, "degree/arity binding consistent"
