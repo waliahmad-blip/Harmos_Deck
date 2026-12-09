@@ -9,6 +9,7 @@ pub const TAG_STMT: &[u8] = b"kun/recur/stmt/v1\x00";
 
 #[derive(Clone, Debug)]
 pub struct Statement {
+    pub final_size: usize,
     pub t: usize,
     pub f: usize,
     pub r: usize,
@@ -23,7 +24,7 @@ pub struct Statement {
 impl Statement {
     pub fn canonical(&self) -> Vec<u8> {
         let mut o = TAG_STMT.to_vec();
-        for v in [self.t, self.f, self.r] {
+        for v in [self.final_size, self.t, self.f, self.r] {
             o.extend_from_slice(&(v as u32).to_be_bytes());
         }
         o.extend_from_slice(&(self.rho as u128).to_be_bytes());
@@ -106,6 +107,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
         return None;
     }
     p += TAG_STMT.len();
+    let final_size = read_u32(o, &mut p)? as usize;
     let t = read_u32(o, &mut p)? as usize;
     let f = read_u32(o, &mut p)? as usize;
     let r = read_u32(o, &mut p)? as usize;
@@ -159,6 +161,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     }
     Some(Certificate {
         stmt: Statement {
+            final_size,
             t,
             f,
             r,
