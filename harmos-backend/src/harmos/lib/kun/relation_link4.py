@@ -176,7 +176,10 @@ def bind_sourced_bounds(fri_config) -> Dict[ClassKind, str]:
     The composed expression then carries REAL sourced numbers, not
     placeholders. FS remains inside the folding term (fri_config's
     epsilon_FS) — never a separate additive term (doctrine)."""
-    sz_batch_bits = 31  # KoalaBear |F| = 2^31; deg-1 identity, one eval
+    sz_batch_bits = 31  # KoalaBear |F| = 2^31; protocol-faithful bound:
+    # rho drawn ONCE per proof (FS over root0) => one SZ evaluation;
+    # multi-eval tightening requires protocol change (K6-B1/B2/B3).
+    # Full derivation: docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md
     return {
         ClassKind.STRUCTURAL: "0",
         ClassKind.BATCHING: "2^-%d" % sz_batch_bits,

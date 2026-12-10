@@ -8416,3 +8416,29 @@ Affected gate: 29 passed, 3 warnings in 1.20s
   (fri_config), never a separate additive term.
 
 Affected gate: 33 passed, 3 warnings in 1.18s
+
+<!-- KUN-BATCHING-SZ-DERIVATION-2026-12-09 -->
+## 2026-12-09 — Batching SZ derivation: 31 bits proven protocol-faithful (no inflation)
+
+- docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md: the batching class's
+  2^-31 bound is the PROTOCOL-FAITHFUL value — rho is drawn ONCE per
+  proof (FS over root0, verifier-re-derived and enforced), giving one
+  SZ evaluation; multi-evaluation tightening requires protocol change.
+- The counterintuitive degree fact recorded: higher identity degree
+  LOOSENS the per-eval SZ bound (deg/p) — 'tightening' by raising
+  degree is counterproductive (deg-4 at T=4: ~2^-29.3).
+- K6 lever table with recorded arithmetic: K6-B1 per-query rho re-draw
+  (33 evals => 1023-bit batching, composed ~131 folding-dominated),
+  K6-B2 wider challenge field (~2^-116), K6-B3 multiple identity
+  families. All PROTOCOL CHANGES, none claimed.
+- Composed bound honestly stated: ~31 bits, DOMINATED by the batching
+  term; the union bound forbids quoting the folding layer's 131 alone.
+  Version-cited per the versioning rule (V-B, interactive FS-oracle).
+- bind_sourced_bounds annotated with the derivation reference; 7
+  analysis-pin tests (bound-stability, rho-source pin, arithmetic
+  preview, degree-both-ways, levers-not-claimed, domination honesty,
+  version citation).
+- Directional finding for the end-to-end I300 assembly: the batching
+  term is the loosest link; K6-B1/B2/B3 are the levers.
+
+Affected gate: 43 passed, 3 warnings in 1.22s
