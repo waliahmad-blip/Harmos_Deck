@@ -33,3 +33,13 @@ and canonical; `verify_inner` hard-binds witness rho to
 `outer_roots[0]`, and Rust mirrors the same rules. See
 `docs/DECISIONS/KUN-M4-HARD-RHO-BINDING.md`.
 <!-- M4-HARD-RHO-BINDING-END -->
+
+<!-- M5-D3-WIRE-BEGIN -->
+## M5 addendum — final-root-only wire
+
+The batched wire now carries only `round_roots[-1]` in the round-root section.
+`r` is derived from `n0`, `final_size`, and `f`. `round_roots[0..r-2]` are no
+longer serialized or trusted by the verifier. The in-memory full list remains
+for local auxiliary consumers. See
+`docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md`.
+<!-- M5-D3-WIRE-END -->

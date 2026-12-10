@@ -91,3 +91,13 @@ enforced by the verifier:
 This document's pre-K6-B1 analysis remains correct as the statement that
 motivated the lever.
 <!-- K6B1-ENFORCEMENT-ADDENDUM-END -->
+
+<!-- M5-D3-WIRE-BEGIN -->
+## Addendum — M5 final-root-only wire
+
+M5 removes unbound `round_roots[0..r-2]` from the serialized BatchedProof and
+derives `r` from domain shape. This does not change the `q * 31` batching
+analysis; it removes unauthenticated commitment bytes from the wire and makes
+the verifier independent of `len(round_roots)`. See
+`docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md`.
+<!-- M5-D3-WIRE-END -->

@@ -333,6 +333,12 @@ def batched_prove(
 
 
 def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
+    """Verify a K6-B1/M5 BatchedProof.
+
+    M5: r is derived from (n0, final_size, f), never from len(round_roots).
+    The wire carries only the final root; the in-memory round_roots list is
+    retained for local auxiliary consumers but only its last entry is bound.
+    """
     T, f = pr.trace_count, pr.fold_factor
     if f < 2 or f & (f - 1):
         return False, "fold_factor"
@@ -349,24 +355,18 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
         if qp.idx0 in seen_idx:
             return False, "idx_duplicate"
         seen_idx.add(qp.idx0)
-    r = len(pr.round_roots)
-    if r == 0:
-        return False, "no_rounds"
-    expect_n0 = pr.final_size
-    for _ in range(r):
-        expect_n0 *= f
-    if expect_n0 != pr.n0:
+    try:
+        r = _decompose(pr.n0, pr.final_size, f)
+    except ValueError:
         return False, "domain_shape"
+    if len(pr.round_roots) < 1:
+        return False, "no_rounds"
+    final_root = pr.round_roots[-1]
     if _challenge(b"kun/batch/rho", pr.root0) != pr.rho:
         return False, "rho"
-    roots = [pr.root0, *pr.round_roots]
     fin_stack = merkle_levels([_leafk(v) for v in pr.final_values])
-    if fin_stack[-1][0] != roots[r]:
+    if fin_stack[-1][0] != final_root:
         return False, "final_root"
-    # K6-B1: global per-round alphas are dead. Every fold challenge now
-    # derives from the QUERY'S OWN committed chain root (alpha_qk below).
-    # round_roots[0..r-2] remain on the wire as outer commitment data;
-    # only roots[r] is bound, by the final_root check above.
     for qp in pr.queries:
         if not (0 <= qp.idx0 < pr.n0):
             return False, "idx_range"
@@ -376,7 +376,6 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             return False, "group0_range"
         if len(qp.levels) + 1 != r:
             return False, "levels_len"
-        # K6-B1: per-query challenge + chain validation
         rho_q = _challenge(b"kun/batch/rho", pr.root0,
                            qp.idx0.to_bytes(4, "big"))
         if len(qp.chain_roots) != r:
@@ -406,8 +405,6 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
                 if not _verify_range([_leafk(v) for v in lq.values], lq.path, qp.chain_roots[k]):
                     return False, f"path{k}"
                 vals = lq.values
-            # K6-B1: the fold challenge derives from THIS query's
-            # chain root — binding the fold to the query's own chain.
             alpha_qk = _challenge(b"kun/batch/alpha",
                                   qp.chain_roots[k], k.to_bytes(4, "big"))
             expected, apow = 0, 1
@@ -427,6 +424,13 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
 
 
 def serialize(pr: BatchedProof) -> bytes:
+    """Serialize the K6-B1/M5 wire.
+
+    M5: round_roots[0..r-2] are not written. The round-root section carries
+    exactly one final root for honest proofs, and zero roots for an empty
+    malformed proof. r itself is not on the wire; verifiers derive it from
+    n0, final_size, and fold_factor.
+    """
     out = bytearray()
     out += pr.trace_count.to_bytes(4, "big")
     out += pr.n0.to_bytes(4, "big")
@@ -435,15 +439,15 @@ def serialize(pr: BatchedProof) -> bytes:
     out += pr.fold_factor.to_bytes(4, "big")
     out += pr.root0
     out += pr.rho.to_bytes(16, "big")
-    # K6-B1: per-query chain roots on the wire
     out += len(pr.queries).to_bytes(4, "big")
     for qp in pr.queries:
         out += len(qp.chain_roots).to_bytes(4, "big")
         for cr in qp.chain_roots:
             out += cr
         out += qp.qfinal.to_bytes(16, "big")
-    out += len(pr.round_roots).to_bytes(4, "big")
-    for rt in pr.round_roots:
+    final_roots = pr.round_roots[-1:]
+    out += len(final_roots).to_bytes(4, "big")
+    for rt in final_roots:
         out += rt
     out += len(pr.final_values).to_bytes(4, "big")
     for v in pr.final_values:

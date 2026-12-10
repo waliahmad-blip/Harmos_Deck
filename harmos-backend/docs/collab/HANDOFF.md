@@ -8615,3 +8615,30 @@ unit gate green before commit.
 Next: M5 D3 `round_roots` wire redesign, then E1/E2/E3 I300 sourcing and
 end-to-end figure assembly. Q300 remains advisor-gated.
 <!-- KUN-M4C-RELAND-V2-END -->
+
+<!-- KUN-M5-D3-LAND-BEGIN -->
+## M5 landing — D3 final-root-only wire redesign
+
+Landed after M4C green commit `19a11af`.
+
+* BatchedProof wire carries only `round_roots[-1]`.
+* `r` is derived from `n0`, `final_size`, and `f`; no explicit r field.
+* Python/Rust verifiers no longer use `len(round_roots)` as the round count.
+* In-memory full `round_roots` remains for local auxiliary consumers; the wire
+  and verifier do not trust unbound entries.
+* Generated artifacts regenerated: `dev/kun/k6b1_expected.json` and
+  `dev/kun/k6_i300_parameters.json`.
+* New tests: `tests/test_kun_m5_final_root_wire.py`.
+* Docs: `KUN-M5-D3-WIRE-REDESIGN.md`, K6B1 hardening addendum, batching SZ
+  addendum, FRI verifier map, landing audit, and handoff.
+* Q300 remains advisor-gated.
+
+Standing rules unchanged: use `KUN-ADVISOR-REVIEW-3.md` as canonical logic
+source; one directly-pastable block per milestone; every block starts with the
+path it runs from; literal regions are reviewed before writes; all patches are
+staged and anchor-checked before any write; no red-gate handoff; no completion
+claim without the founder's pasted tail.
+
+Next: E1/E2 sourcing and E3 I300 figure assembly. Full object-level removal of
+the in-memory global round-root chain remains a later protocol redesign.
+<!-- KUN-M5-D3-LAND-END -->

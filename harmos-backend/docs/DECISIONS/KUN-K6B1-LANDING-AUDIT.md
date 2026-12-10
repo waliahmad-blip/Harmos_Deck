@@ -55,3 +55,13 @@ PREFLIGHT_HEAD: `911bd67`
 - M3D_FINAL: red and reverted; no commit; do not rerun.
 - WARNING_POLICY: pytest default warning capture retained; no warnings-as-error.
 <!-- POST_COMMIT_EVIDENCE_END -->
+
+<!-- M5-D3-LANDED -->
+## M5 D3 landed
+
+* final-root-only serialized BatchedProof wire;
+* r derived from n0/final_size/f, not len(round_roots);
+* Python/Rust serializers and verifiers lockstep;
+* `dev/kun/k6b1_expected.json` and `dev/kun/k6_i300_parameters.json` regenerated;
+* new wire battery: `tests/test_kun_m5_final_root_wire.py`.
+<!-- /M5-D3-LANDED -->

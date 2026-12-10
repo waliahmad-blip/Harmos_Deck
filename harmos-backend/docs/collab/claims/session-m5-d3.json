@@ -1,0 +1,20 @@
+{
+  "advisor_sha512": "c9cd97c995def098f30a43e703957631cd86f09f2341177a7bc3826c4f3f4915a6c5403eed2489c8d36fcacd1c3471745c4b2d8c94d8a2646647b0933e8a582c",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "19a11af",
+  "note": "M5 D3 final-root-only serialized BatchedProof wire; r derived from domain shape.",
+  "paths": [
+    "../harmos-kun-rs/src/batched.rs",
+    "docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md",
+    "docs/DECISIONS/KUN-FRI-VERIFIER-MAP.md",
+    "docs/DECISIONS/KUN-K6B1-LANDING-AUDIT.md",
+    "docs/DECISIONS/KUN-K6B1-VERIFIER-HARDENING.md",
+    "docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md",
+    "docs/collab/HANDOFF.md",
+    "src/harmos/lib/kun/batched.py",
+    "tests/test_kun_m5_final_root_wire.py"
+  ],
+  "released": true,
+  "session": "m5-d3-final-root-only-wire",
+  "started_utc": "2026-12-10T20:05:31Z"
+}

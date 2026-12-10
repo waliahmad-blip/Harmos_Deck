@@ -290,6 +290,31 @@ fn decompose(n0: usize, final_size: usize, f: usize) -> usize {
     r
 }
 
+fn checked_rounds(n0: usize, final_size: usize, f: usize) -> Option<usize> {
+    if f < 2 || !f.is_power_of_two() {
+        return None;
+    }
+    if n0 == 0 || final_size == 0 || !n0.is_power_of_two() || !final_size.is_power_of_two() || n0 <= final_size {
+        return None;
+    }
+    if n0 % final_size != 0 {
+        return None;
+    }
+    let mut x = n0 / final_size;
+    let mut r = 0usize;
+    while x > 1 {
+        if x % f != 0 {
+            return None;
+        }
+        x /= f;
+        r += 1;
+    }
+    if r == 0 {
+        return None;
+    }
+    Some(r)
+}
+
 pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_factor: usize) -> BatchedProof {
     let t_count = traces.len();
     let f = fold_factor;
@@ -450,27 +475,19 @@ pub fn verify(pr: &BatchedProof) -> bool {
             }
         }
     }
-    let r = pr.round_roots.len();
-    if r == 0 {
+    let r = match checked_rounds(pr.n0, pr.final_size, f) {
+        Some(v) => v,
+        None => return false,
+    };
+    if pr.round_roots.is_empty() {
         return false;
     }
-    let mut expect_n0 = pr.final_size;
-    for _ in 0..r {
-        expect_n0 = match expect_n0.checked_mul(f) {
-            Some(v) => v,
-            None => return false,
-        };
-    }
-    if expect_n0 != pr.n0 {
-        return false;
-    }
+    let final_root = pr.round_roots.last().unwrap();
     if pr.rho != challenge(&[b"kun/batch/rho".as_slice(), &pr.root0[..]]) {
         return false;
     }
-    let mut roots = vec![pr.root0];
-    roots.extend_from_slice(&pr.round_roots);
     let fin_leaves: Vec<[u8; 64]> = pr.final_values.iter().map(|v| leafk(*v)).collect();
-    if merkle_levels(&fin_leaves).last().unwrap()[0] != roots[r] {
+    if merkle_levels(&fin_leaves).last().unwrap()[0] != *final_root {
         return false;
     }
     for qp in &pr.queries {
@@ -509,7 +526,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
             })
             .collect();
         let leaves0: Vec<[u8; 64]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
-        if !verify_range(&leaves0, &qp.path0, &roots[0]) {
+        if !verify_range(&leaves0, &qp.path0, &pr.root0) {
             return false;
         }
         let mut i = qp.idx0;
@@ -577,8 +594,9 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
         }
         o.extend_from_slice(&(qp.qfinal as u128).to_be_bytes());
     }
-    o.extend_from_slice(&(pr.round_roots.len() as u32).to_be_bytes());
-    for rt in &pr.round_roots {
+    let final_roots: Vec<[u8; 64]> = pr.round_roots.last().copied().into_iter().collect();
+    o.extend_from_slice(&(final_roots.len() as u32).to_be_bytes());
+    for rt in &final_roots {
         o.extend_from_slice(rt);
     }
     o.extend_from_slice(&(pr.final_values.len() as u32).to_be_bytes());

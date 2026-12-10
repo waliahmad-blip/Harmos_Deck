@@ -45,3 +45,14 @@ every claim backed by file:line from the actual source read this turn.
 
 - Generated from source read + module load this turn; deterministic fixture path: batched prove -> batched_verify -> recursion.verify_inner.
 - Advisor directive: docs/DECISIONS/KUN-ADVISOR-REVIEW-3-ADDENDUM-FRI-PATH.md
+
+<!-- M5-D3-WIRE-BEGIN -->
+## M5 verifier-path note
+
+For a serialized BatchedProof, the round-root section contains only the final
+root. The verifier derives `r` from `n0 = final_size * f^r`, checks the final
+root against the Merkle root of `final_values`, and then verifies per-query
+fold chains against `qp.chain_roots`. Earlier global `round_roots[0..r-2]` are
+not part of the wire and are not trusted. See
+`docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md`.
+<!-- M5-D3-WIRE-END -->
