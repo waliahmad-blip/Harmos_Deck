@@ -8362,3 +8362,37 @@ Affected gate: 25 passed, 3 warnings in 1.11s
   substance.
 
 Affected gate: 16 passed, 3 warnings in 1.03s
+
+<!-- KUN-LINK4-COMPOSITION-2026-12-09 -->
+## 2026-12-09 — Link 4 landed: composition across constraint classes
+
+- src/harmos/lib/kun/relation_link4.py: mechanical partition of the
+  build_cs constraint set into classes (structural / batching / folding)
+  via a layout probe; per-class soundness mechanisms named; composed
+  acceptance (AND over class verdicts) with the composed bound under
+  the advisor's discipline — UNION BOUND across classes (alternative
+  bad events), PRODUCT only for proved-conditional repetitions
+  (encoded, not granted), FS never appended as a third additive term
+  (carried inside class terms — doctrine pinned at module level).
+- Structural class: deterministic identities, ZERO probabilistic
+  contribution to the false-acceptance bound.
+- Link-2 bridge explicitly referenced: pointwise-zero on H <=> Z_H | R
+  <=> R = Z_H*Q (committed quotient, deg(Q) = deg(R) - |H|) — Link 4
+  composes those per-class verdicts.
+- tests/test_kun_relation_link4.py (7 tests): partition covers every
+  real build_cs constraint exactly once; union-bound arithmetic;
+  product-form semantics; AND-composition; FS-doctrine pins (module
+  docstring + terms-count arity — exactly the class terms, no FS term);
+  Link-2 bridge tokens.
+- Honest scope: the class BOUND VALUES (2^-130/2^-131 shapes) are
+  placeholders for the sourced per-class theorems — the composition
+  MACHINERY and discipline are Link 4's deliverable; binding the
+  actual sourced numbers per class is the end-to-end I300 assembly.
+- Process notes: gate caught (1) doctrine queried from the wrong
+  docstring — module enriched with the Z_H bridge sentence; (2) a
+  brittle plus-count assertion — replaced with terms-count arity
+  (robust to bound strings containing '+'); (3) a paste-mangled
+  GATE_OUT capture line — repaired. All three caught by gates, none
+  landed broken.
+
+Affected gate: 29 passed, 3 warnings in 1.20s
