@@ -514,3 +514,20 @@ Q300 hash without independent commitment review; parameter changes are K5
 tasks with exact numbers; structural changes are K6 candidates; the flat
 verifier remains the recursion trust authority; larger base field only on
 measured need.
+
+<!-- KUN300-E1E2E3-BEGIN -->
+## KUN300 E1/E2/E3 evidence note
+
+M4 hard `rho_q` binding and M5 final-root-only wire have landed. These are
+K6/I300 engineering correctness changes; they do not flip any red advisor
+gate.
+
+E1/E2 source availability and E3 figure-assembly status are recorded in
+`docs/DECISIONS/KUN-E1-DEEP-FRI-PROXIMITY-GAPS.md`,
+`docs/DECISIONS/KUN-E2-HABOECK-FRI-SOURCING.md`, and
+`docs/DECISIONS/KUN-E3-I300-FIGURE-ASSEMBLY-STATUS.md`.
+
+NO_I300_END_TO_END_FIGURE_ESTABLISHED remains the active status. Q300 red
+gates remain open. Every future figure must cite verifier version and
+security game. Never average or max-pick across V-A/V-B/V-C/V-D.
+<!-- KUN300-E1E2E3-END -->

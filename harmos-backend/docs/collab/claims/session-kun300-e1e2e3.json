@@ -1,0 +1,31 @@
+{
+  "advisor_sha512": "c9cd97c995def098f30a43e703957631cd86f09f2341177a7bc3826c4f3f4915a6c5403eed2489c8d36fcacd1c3471745c4b2d8c94d8a2646647b0933e8a582c",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "d30e685",
+  "note": "E1/E2 source availability, E3 no-figure status, advisor suggested-file registry note, and version discipline.",
+  "paths": [
+    "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+    "docs/DECISIONS/KUN-ADVISOR-REVIEW-FINAL.md",
+    "docs/DECISIONS/KUN-E1-DEEP-FRI-PROXIMITY-GAPS.md",
+    "docs/DECISIONS/KUN-E2-HABOECK-FRI-SOURCING.md",
+    "docs/DECISIONS/KUN-E3-I300-FIGURE-ASSEMBLY-STATUS.md",
+    "docs/DECISIONS/KUN-FRI-VERIFIER-MAP.md",
+    "docs/DECISIONS/KUN-K6B1-LANDING-AUDIT.md",
+    "docs/DECISIONS/KUN-M4-HARD-RHO-BINDING.md",
+    "docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md",
+    "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
+    "docs/DECISIONS/KUN-SOUNDNESS-VERSIONS.md",
+    "docs/STACK-STRENGTH.md",
+    "docs/collab/HANDOFF.md"
+  ],
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "kun300-e1e2e3-evidence-final",
+  "started_utc": "2026-12-10T23:12:50Z"
+}

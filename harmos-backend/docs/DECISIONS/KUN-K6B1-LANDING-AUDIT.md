@@ -65,3 +65,13 @@ PREFLIGHT_HEAD: `911bd67`
 * `dev/kun/k6b1_expected.json` and `dev/kun/k6_i300_parameters.json` regenerated;
 * new wire battery: `tests/test_kun_m5_final_root_wire.py`.
 <!-- /M5-D3-LANDED -->
+
+<!-- E1E2E3-LANDED -->
+## E1/E2/E3 evidence landed
+
+* source availability and hashes recorded;
+* suggested advisor final-file reference resolved as a registry note;
+* E3 marked blocked with `NO_I300_END_TO_END_FIGURE_ESTABLISHED`;
+* Q300 red gates unchanged;
+* version discipline restated.
+<!-- /E1E2E3-LANDED -->

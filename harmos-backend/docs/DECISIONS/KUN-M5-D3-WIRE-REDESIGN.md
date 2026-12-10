@@ -53,3 +53,11 @@ warning capture.
 
 This does not close Q300 reds. Advisor tags `q300-binding`, `wide-digest`,
 `noninteractive`, `q300-profile`, and `alternatives` remain open.
+
+<!-- E1E2E3-AFTER-M5-BEGIN -->
+## E1/E2/E3 follow-up
+
+M5 is consumed by the KUN300 evidence path as a wire-truthfulness step.
+It does not discharge E1/E2 theorem sourcing and does not establish an
+end-to-end I300 figure.
+<!-- E1E2E3-AFTER-M5-END -->

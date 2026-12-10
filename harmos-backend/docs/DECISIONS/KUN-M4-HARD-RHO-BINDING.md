@@ -45,3 +45,11 @@ it does not disable warning capture. Warnings-as-errors is not enabled.
 This does not close Q300 reds. Advisor tags `q300-binding`, `wide-digest`,
 `noninteractive`, `q300-profile`, and `alternatives` remain open. This is an
 I300/K6 correctness hardening step, not a quantum reduction claim.
+
+<!-- E1E2E3-AFTER-M4-BEGIN -->
+## E1/E2/E3 follow-up
+
+M4 is consumed by the KUN300 evidence path as a K6 correctness hardening
+step. It does not discharge E1/E2 theorem sourcing and does not establish
+an end-to-end I300 figure.
+<!-- E1E2E3-AFTER-M4-END -->

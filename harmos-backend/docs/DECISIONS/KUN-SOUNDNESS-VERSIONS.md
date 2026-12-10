@@ -63,3 +63,13 @@ letter, verifier identity, and security game — or it does not exist.
 **Composition rule (binding):** these three are different products. A test
 with error 2^-300 does not establish 2^1^ quantum work. No row may borrow
 another row's number.
+
+<!-- E1E2E3-VERSION-DISCIPLINE-BEGIN -->
+## E1/E2/E3 version discipline
+
+E1/E2 sourcing records source availability, not a new soundness figure.
+E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+
+Every future figure must cite verifier version and security game. Never
+average or max-pick across V-A/V-B/V-C/V-D.
+<!-- E1E2E3-VERSION-DISCIPLINE-END -->

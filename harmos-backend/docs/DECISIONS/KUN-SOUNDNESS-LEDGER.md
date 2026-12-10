@@ -190,3 +190,12 @@ The ledger is complete: four terms, three theorems, one composition.
 The honest number is the deployed config's number. The claim should be
 the recommendation (131 bits), not the edge (124.83). The convergence
 theorem (K5-F2) and the transcript axiom remain open.
+
+<!-- E1E2E3-SOURCE-BOUND-NOTE-BEGIN -->
+## E1/E2 source-bound note
+
+DEEP-FRI, Proximity-Gaps, FRI, ethSTARK, and Haboeck source files are
+hashed in `KUN-E1-DEEP-FRI-PROXIMITY-GAPS.md` and
+`KUN-E2-HABOECK-FRI-SOURCING.md`. Their theorem mapping remains open.
+No numeric term in this ledger is changed by source availability alone.
+<!-- E1E2E3-SOURCE-BOUND-NOTE-END -->

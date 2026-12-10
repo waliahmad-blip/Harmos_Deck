@@ -564,3 +564,12 @@ Technical detail (conjecture, exact arithmetic, locators) lives in
 `dev/kun/k6_i300_fri_sourced_soundness.py` and
 `docs/refs/fri_eccc2017_134_rev2_excerpts.md`.
 
+
+<!-- E1E2E3-NO-FIGURE-BEGIN -->
+## E1/E2/E3 figure boundary
+
+M4/M5 improve K6 correctness and wire truthfulness. E1/E2 record source
+availability. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`. No new I300 bit-strength figure is
+published by these changes.
+<!-- E1E2E3-NO-FIGURE-END -->

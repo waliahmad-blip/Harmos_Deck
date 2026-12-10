@@ -56,3 +56,12 @@ fold chains against `qp.chain_roots`. Earlier global `round_roots[0..r-2]` are
 not part of the wire and are not trusted. See
 `docs/DECISIONS/KUN-M5-D3-WIRE-REDESIGN.md`.
 <!-- M5-D3-WIRE-END -->
+
+<!-- E1E2E3-VERIFIER-PATH-BEGIN -->
+## E1/E2/E3 verifier-path note
+
+After M5, the serialized BatchedProof wire carries only the final round
+root. E1/E2 sourcing must now map external FRI proximity theorems to the
+current verifier path and CURRENT parameters. E3 figure assembly remains
+blocked; no end-to-end I300 figure is established.
+<!-- E1E2E3-VERIFIER-PATH-END -->

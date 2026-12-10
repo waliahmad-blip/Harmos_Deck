@@ -8642,3 +8642,26 @@ claim without the founder's pasted tail.
 Next: E1/E2 sourcing and E3 I300 figure assembly. Full object-level removal of
 the in-memory global round-root chain remains a later protocol redesign.
 <!-- KUN-M5-D3-LAND-END -->
+
+<!-- KUN-E1E2E3-LAND-BEGIN -->
+## E1/E2/E3 evidence landing
+
+Landed after M5 green commit `d30e685`.
+
+* E1/E2 source-availability docs with exact repo source hashes.
+* E3 status doc: `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+* `docs/DECISIONS/KUN-ADVISOR-REVIEW-FINAL.md` registry note resolves the
+  advisor's suggested-file reference without declaring a final review.
+* Version discipline restated: every future figure must cite verifier
+  version and security game; never average or max-pick across
+  V-A/V-B/V-C/V-D.
+* Canonical advisor HTML spans were left color-correct; no red gate flipped.
+* Q300 remains advisor-gated.
+
+Gates: py_compile, cargo build/test, scoped pytest, deterministic unit gate
+excluding known live/external tests, and post-commit checks.
+
+Next: E1 theorem mapping and E2 theorem specification. E3 figure assembly
+remains blocked. Q300 remains gated by `q300-binding`, `wide-digest`,
+`noninteractive`, `q300-profile`, and `alternatives`.
+<!-- KUN-E1E2E3-LAND-END -->
