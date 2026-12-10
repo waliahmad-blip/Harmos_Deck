@@ -160,3 +160,25 @@ def composed_acceptance(
         bound_expression=expr,
         bound_terms=terms,
     )
+
+
+def bind_sourced_bounds(fri_config) -> Dict[ClassKind, str]:
+    """Bind REAL sourced bounds to each class (end-to-end I300 assembly
+    step, 2026-12-09). Sources:
+    - structural: 0 — deterministic identities (zero probabilistic mass).
+    - folding: the live fri_config total (epsilon_prox + epsilon_FS +
+      epsilon_commit, union-bound composed inside fri_config) — the V-B
+      ledger's three-term structure, computed from CURRENT parameters.
+    - batching: the Schwartz-Zippel bound on the rho-batching identity —
+      one degree-1 polynomial identity over KoalaBear: bad-event prob
+      <= deg/|F| <= 2^-31 per evaluation (the ledger's challenge-table
+      row 1). Conservative: one evaluation.
+    The composed expression then carries REAL sourced numbers, not
+    placeholders. FS remains inside the folding term (fri_config's
+    epsilon_FS) — never a separate additive term (doctrine)."""
+    sz_batch_bits = 31  # KoalaBear |F| = 2^31; deg-1 identity, one eval
+    return {
+        ClassKind.STRUCTURAL: "0",
+        ClassKind.BATCHING: "2^-%d" % sz_batch_bits,
+        ClassKind.FOLDING: "2^-%.2f" % fri_config.total_bits(),
+    }

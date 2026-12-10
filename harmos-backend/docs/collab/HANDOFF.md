@@ -8396,3 +8396,23 @@ Affected gate: 16 passed, 3 warnings in 1.03s
   landed broken.
 
 Affected gate: 29 passed, 3 warnings in 1.20s
+
+<!-- KUN-LINK4-SOURCED-BOUNDS-2026-12-09 -->
+## 2026-12-09 — Link 4 class bounds bound to SOURCED values (placeholders retired)
+
+- bind_sourced_bounds(fri_config): structural = 0 (deterministic);
+  folding = the LIVE fri_config.total_bits() (epsilon_prox + epsilon_FS
+  + epsilon_commit union-bound composed — the V-B ledger's three-term
+  structure, 131 bits at CURRENT); batching = Schwartz-Zippel on the
+  rho-batching identity (deg-1 over KoalaBear, 2^-31 per evaluation —
+  the ledger's challenge-table row 1).
+- The composed Link-4 expression now carries REAL sourced numbers; the
+  2^-130/2^-131 placeholders are retired (test-pinned).
+- Honest finding recorded: the batching SZ bound (31 bits) is the
+  LOOSEST term — the composed bound is dominated by it in raw
+  probability; tightening it (more evaluations / higher-degree
+  identity) is the identified lever for the end-to-end I300 assembly.
+- FS doctrine holds: epsilon_FS lives inside the folding term
+  (fri_config), never a separate additive term.
+
+Affected gate: 33 passed, 3 warnings in 1.18s
