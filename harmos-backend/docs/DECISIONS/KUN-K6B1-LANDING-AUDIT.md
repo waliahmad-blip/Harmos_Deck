@@ -38,3 +38,20 @@ PREFLIGHT_HEAD: `911bd67`
 - WARNING_POLICY: pytest warning capture remains enabled; warnings are
   displayed by default and can later be controlled with `filterwarnings`,
   `-W`, or `--max-warnings`.
+
+<!-- POST_COMMIT_EVIDENCE_BEGIN -->
+## Post-commit evidence
+
+- COMMIT_HEAD: `b2aea39`
+- STATUS_AFTER_COMMIT: `clean`
+- FULL_PYTEST: `6898 passed, 23 skipped, 9 xfailed, 2 xpassed`
+- SCOPED_PYTEST: `245 passed, 4 xfailed`
+- CARGO_BUILD: `GREEN`
+- CARGO_TEST: `GREEN`
+- POST_COMMIT_PYTEST: `103 passed`
+- POST_COMMIT_CARGO: `GREEN`
+- ADVISOR_RENDER: `GREEN`
+- ACTIVE_OLD_LEDGER_REFERENCES: `0`
+- M3D_FINAL: red and reverted; no commit; do not rerun.
+- WARNING_POLICY: pytest default warning capture retained; no warnings-as-error.
+<!-- POST_COMMIT_EVIDENCE_END -->

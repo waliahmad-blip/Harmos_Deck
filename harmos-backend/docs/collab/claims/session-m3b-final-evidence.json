@@ -1,14 +1,11 @@
 {
-  "head_before": "b2aea39",
-  "note": "Post-commit evidence and stale old-ledger filename cleanup after successful M3B landing.",
+  "head_before": "6f9642f",
+  "note": "Final surgical evidence and stale-ledger filename cleanup after M3B green landing and M3D red revert.",
   "paths": [
     "docs/DECISIONS/KUN-K6B1-LANDING-AUDIT.md",
-    "docs/collab/HANDOFF.md",
-    "docs/collab/claims/session-m3b-final-evidence.json",
-    "scripts/check_import_boundary.py",
-    "tests/test_pq_boundary_ratchet.py"
+    "docs/collab/claims/session-m3b-final-evidence.json"
   ],
   "released": true,
-  "session": "m3b-final-evidence",
-  "started_utc": "2026-12-10T16:40:08Z"
+  "session": "m3b-final-settle",
+  "started_utc": "2026-12-10T16:43:46Z"
 }
