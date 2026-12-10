@@ -349,6 +349,14 @@
         },
         {
           "confidence": "candidate",
+          "file": "src/harmos/lib/kun/recursion.py",
+          "key": "shift_literal",
+          "line": 281,
+          "snippet": "if not isinstance(s.idx0, int) or s.idx0 < 0 or s.idx0 >= (1 << 32):",
+          "value": "32"
+        },
+        {
+          "confidence": "candidate",
           "file": "src/harmos/lib/kun/transcript.py",
           "key": "shift_literal",
           "line": 50,
@@ -378,5 +386,5 @@
       "value": null
     }
   },
-  "total_findings": 40
+  "total_findings": 41
 }

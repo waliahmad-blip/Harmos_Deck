@@ -1,0 +1,21 @@
+{
+  "deterministic_unit_gate": "GREEN_EXCLUDING_KNOWN_LIVE_EXTERNAL",
+  "excluded_live_external": [
+    "tests/test_identity_funnel.py",
+    "tests/test_synod_live.py"
+  ],
+  "generated_artifact": "dev/kun/k6_i300_parameters.json",
+  "head_before": "2d291d4",
+  "note": "M4 hard rho_q binding reland after stale generated artifact restore; generated artifact handled explicitly.",
+  "paths": [
+    "../harmos-kun-rs/src/accumulate.rs",
+    "../harmos-kun-rs/src/batched_r1cs.rs",
+    "../harmos-kun-rs/src/recursion.rs",
+    "dev/kun/k6_i300_parameters.json",
+    "src/harmos/lib/kun/recursion.py",
+    "tests/test_kun_k6b1_hard_rho_binding.py"
+  ],
+  "released": true,
+  "session": "m4c-reland-v2",
+  "started_utc": "2026-12-10T19:47:18Z"
+}

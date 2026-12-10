@@ -120,44 +120,63 @@ mod tests {
     }
 
     fn fixture_cert(seed: u8) -> Certificate {
+        fn challenge(parts: &[&[u8]]) -> u64 {
+            let d = crate::batched::h(parts);
+            let mut b = [0u8; 16];
+            b.copy_from_slice(&d[..16]);
+            (u128::from_be_bytes(b) % (crate::batched::P as u128)) as u64
+        }
         let (t, f, r) = (4usize, 4usize, 2usize);
         let seed_bytes: &[u8] = &[seed, 0u8];
         let roots: Vec<[u8; 64]> = (0..=r)
             .map(|k| {
                 let mut kb = seed_bytes.to_vec();
                 kb.push(k as u8);
-                h(&[b"acc-root".as_slice(), &kb])
+                crate::batched::h(&[b"acc-root".as_slice(), &kb])
             })
             .collect();
-        let alphas = fs_alphas(&roots, r);
-        let (_lay, w) = synth_witness_with_alphas(t, f, r, &alphas);
-        let l = make_layout(t, f, r);
-        let cb: Vec<u64> = (0..f)
-            .map(|j| {
-                (0..t)
-                    .map(|tt| w[l.base_pt + tt * f + j] as u128)
-                    .sum::<u128>()
-                    % (P as u128)
-            })
-            .map(|x| x as u64)
-            .collect();
-        let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
+        let idx0: usize = 0;
+        let alphas: Vec<u64> = (0..r)
+            .map(|k| {
+                let k_be = (k as u32).to_be_bytes();
+                challenge(&[
+                    b"kun/batch/alpha".as_slice(),
+                    &chain_roots[k][..],
+                    &k_be[..],
+                ])
+            })
+            .collect();
+        let rho_outer = challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &roots[0][..],
+        ]);
+        let idx0_be = (idx0 as u32).to_be_bytes();
+        let rho_q = challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &chain_roots[0][..],
+            &idx0_be[..],
+        ]);
+        let (l, w0) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
+        let w = crate::batched_r1cs::rebuild_witness_with_rho(&l, w0, t, f, r, rho_q);
+        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j]).collect();
+        let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         Certificate {
             stmt: Statement {
                 final_size: 4,
                 t,
                 f,
                 r,
-                rho: w[l.idx_rho],
+                rho: rho_outer,
                 alphas,
                 cb,
                 nv,
                 outer_roots: roots,
                 final_values: (0..4)
-                    .map(|i| ((i * 5 + seed as usize + 1) % (P as usize)) as u64)
+                    .map(|i| ((i * 5 + seed as usize + 1) % (crate::batched::P as usize)) as u64)
                     .collect(),
                 chain_roots,
+                idx0,
             },
             witness: w,
         }

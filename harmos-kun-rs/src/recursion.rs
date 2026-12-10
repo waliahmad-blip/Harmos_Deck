@@ -7,6 +7,13 @@ use crate::batched_r1cs::{build_cs, satisfy};
 
 pub const TAG_STMT: &[u8] = b"kun/recur/stmt/v1\x00";
 
+fn fs_challenge(parts: &[&[u8]]) -> u64 {
+    let d = crate::batched::h(parts);
+    let mut b = [0u8; 16];
+    b.copy_from_slice(&d[..16]);
+    (u128::from_be_bytes(b) % (crate::batched::P as u128)) as u64
+}
+
 #[derive(Clone, Debug)]
 pub struct Statement {
     pub final_size: usize,
@@ -20,6 +27,7 @@ pub struct Statement {
     pub outer_roots: Vec<[u8; 64]>,
     pub final_values: Vec<u64>,
     pub chain_roots: Vec<[u8; 64]>,
+    pub idx0: usize,
 }
 
 impl Statement {
@@ -47,6 +55,7 @@ impl Statement {
         for rt in &self.chain_roots {
             o.extend_from_slice(rt);
         }
+        o.extend_from_slice(&(self.idx0 as u32).to_be_bytes());
         o
     }
 
@@ -147,10 +156,10 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     let (l_expect, _cs_expect) = build_cs(t, f, r);
     let wlen = l_expect.n_vars;
     let rem = o.len() - p;
-    if rem < 4 + wlen * 4 + r * 64 {
+    if rem < 4 + wlen * 4 + r * 64 + 4 {
         return None;
     }
-    let fin_words = (rem - 4 - wlen * 4 - r * 64) / 4;
+    let fin_words = (rem - 4 - wlen * 4 - r * 64 - 4) / 4;
     let mut final_values = Vec::new();
     for _ in 0..fin_words {
         final_values.push(enc4(read_u32le(o, &mut p)?));
@@ -159,6 +168,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     for _ in 0..r {
         chain_roots.push(read_root(o, &mut p)?);
     }
+    let idx0 = read_u32(o, &mut p)? as usize;
     let wlen_wire = read_u32(o, &mut p)? as usize;
     if wlen_wire != wlen {
         return None;
@@ -180,6 +190,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
             outer_roots,
             final_values,
             chain_roots,
+            idx0,
         },
         witness,
     })
@@ -203,6 +214,32 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if s.chain_roots[0] != s.outer_roots[0] {
         return false;
     }
+    if s.idx0 > u32::MAX as usize {
+        return false;
+    }
+    let mut expect_n0 = s.final_size;
+    for _ in 0..s.r {
+        expect_n0 = match expect_n0.checked_mul(s.f) {
+            Some(v) => v,
+            None => return false,
+        };
+    }
+    if s.idx0 >= expect_n0 {
+        return false;
+    }
+    let rho_outer = fs_challenge(&[
+        b"kun/batch/rho".as_slice(),
+        &s.outer_roots[0][..],
+    ]);
+    if s.rho != rho_outer {
+        return false;
+    }
+    let idx0_be = (s.idx0 as u32).to_be_bytes();
+    let rho_q = fs_challenge(&[
+        b"kun/batch/rho".as_slice(),
+        &s.chain_roots[0][..],
+        &idx0_be[..],
+    ]);
     if cert.witness.iter().any(|v| *v >= P) {
         return false;
     }
@@ -226,17 +263,14 @@ pub fn verify_inner(cert: &Certificate) -> bool {
         return false;
     }
     let t_len = l.base_ap - l.base_rp;
-    if cert.witness[l.idx_rho] != s.rho {
-        if t_len >= 2 {
-            if cert.witness[l.base_rp] != 1 {
-                return false;
-            }
-            if cert.witness[l.base_rp + 1] != cert.witness[l.idx_rho] {
-                return false;
-            }
-        } else {
-            return false;
-        }
+    if cert.witness[l.idx_rho] != rho_q {
+        return false;
+    }
+    if cert.witness[l.base_rp] != 1 {
+        return false;
+    }
+    if t_len >= 2 && cert.witness[l.base_rp + 1] != rho_q {
+        return false;
     }
     for k in 0..s.r {
         if cert.witness[l.base_alpha + k] != s.alphas[k] {
@@ -265,50 +299,54 @@ mod tests {
     use super::*;
 
     fn fixture() -> Certificate {
-        // deterministic satisfying witness via batched_r1cs synth + statement
         let (t, f, r) = (4usize, 4usize, 2usize);
         let roots: Vec<[u8; 64]> = (0..=r)
-            .map(|k| h(&[b"fixture-root".as_slice(), &(k as u32).to_be_bytes()]))
+            .map(|k| {
+                let seed = [0u8, k as u8];
+                crate::batched::h(&[b"fixture-root".as_slice(), &seed[..]])
+            })
             .collect();
+        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
+        let idx0: usize = 0;
         let alphas: Vec<u64> = (0..r)
             .map(|k| {
-                let d = h(&[
+                let k_be = (k as u32).to_be_bytes();
+                super::fs_challenge(&[
                     b"kun/batch/alpha".as_slice(),
-                    &roots[k][..],
-                    &(k as u32).to_be_bytes()[..],
-                ]);
-                let mut b = [0u8; 16];
-                b.copy_from_slice(&d[..16]);
-                (u128::from_be_bytes(b) % (P as u128)) as u64
+                    &chain_roots[k][..],
+                    &k_be[..],
+                ])
             })
             .collect();
-        let (l, _cs) = build_cs(t, f, r);
-        let (_lay, w) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
-        let cb: Vec<u64> = (0..f)
-            .map(|j| {
-                (0..t)
-                    .map(|tt| w[l.base_pt + tt * f + j] as u128)
-                    .sum::<u128>()
-                    % P as u128
-            })
-            .map(|x| x as u64)
-            .collect();
+        let rho_outer = super::fs_challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &roots[0][..],
+        ]);
+        let idx0_be = (idx0 as u32).to_be_bytes();
+        let rho_q = super::fs_challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &chain_roots[0][..],
+            &idx0_be[..],
+        ]);
+        let (l, w0) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
+        let w = crate::batched_r1cs::rebuild_witness_with_rho(&l, w0, t, f, r, rho_q);
+        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j]).collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         let fin: Vec<u64> = (0..4).map(|i| (i * 3 + 1) as u64).collect();
-        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         Certificate {
             stmt: Statement {
                 final_size: 4,
                 t,
                 f,
                 r,
-                rho: w[l.idx_rho],
+                rho: rho_outer,
                 alphas,
                 cb,
                 nv,
                 outer_roots: roots,
                 final_values: fin,
                 chain_roots,
+                idx0,
             },
             witness: w,
         }

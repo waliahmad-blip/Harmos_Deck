@@ -175,3 +175,13 @@ Both deliverables are now written (this document) and cited
 (tests/test_kun_recursion_induction.py; HANDOFF entry of this date).
 The flat verifier remains the authority; this proof binds the binding
 layer's semantics and bounds its own addition to the composed floor.
+
+<!-- M4-STATEMENT-IDX0-BEGIN -->
+## M4 note — statement idx0
+
+`Statement.canonical()` now appends `idx0_be32` after `chain_roots`. The
+induction proof is unchanged: chain links hash full statement canonical bytes,
+so the added field is bound by the same statement-hash recurrence. The
+witness-tamper separation still holds because witness edits do not alter
+statement hashes.
+<!-- M4-STATEMENT-IDX0-END -->

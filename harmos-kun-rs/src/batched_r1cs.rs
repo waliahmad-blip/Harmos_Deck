@@ -249,3 +249,47 @@ mod tests {
         assert!(!satisfy(&l, &cs, &w));
     }
 }
+
+pub fn rebuild_witness_with_rho(
+    l: &Layout,
+    mut w: Vec<u64>,
+    t: usize,
+    f: usize,
+    r: usize,
+    rho: u64,
+) -> Vec<u64> {
+    let p = crate::batched::P as u128;
+    w[l.idx_rho] = rho;
+    w[l.base_rp] = 1;
+    for tt in 1..t {
+        let prod = (w[l.base_rp + tt - 1] as u128 * rho as u128) % p;
+        w[l.base_rp + tt] = prod as u64;
+    }
+    for tt in 0..t {
+        for j in 0..f {
+            let prod = (w[l.base_rp + tt] as u128
+                * w[l.base_pl + tt * f + j] as u128) % p;
+            w[l.base_pt + tt * f + j] = prod as u64;
+        }
+    }
+    for j in 0..f {
+        let mut acc = 0u128;
+        for tt in 0..t {
+            acc += w[l.base_pt + tt * f + j] as u128;
+        }
+        w[l.base_cb + j] = (acc % p) as u64;
+        w[l.base_va + j] = w[l.base_cb + j];
+    }
+    for k in 0..r {
+        let mut acc = 0u128;
+        for j in 0..f {
+            let prod = (w[l.base_ap + k * f + j] as u128
+                * w[l.base_va + k * f + j] as u128) % p;
+            w[l.base_pf + k * f + j] = prod as u64;
+            acc += prod;
+        }
+        w[l.base_fd + k] = (acc % p) as u64;
+        w[l.base_nv + k] = w[l.base_fd + k];
+    }
+    w
+}

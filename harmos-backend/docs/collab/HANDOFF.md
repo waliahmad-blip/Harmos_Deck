@@ -8586,3 +8586,32 @@ blocker.
 Canonical logic source for all future protocol and soundness work remains
 `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md`.
 <!-- KUN-M3B-FINAL-EVIDENCE-END -->
+
+<!-- KUN-M4C-RELAND-V2-BEGIN -->
+## M4C reland V2 — hard K6-B1 rho_q binding
+
+Clean KUN300/I300 path resumed from `2d291d4` after M4B red/revert and the
+stale generated parameter artifact was restored.
+
+Landed:
+
+* `Statement` carries canonical `idx0` in Python and Rust.
+* `verify_inner` hard-binds witness rho to `FS("kun/batch/rho", chain_roots[0], idx0_be32)`.
+* Base rho is bound to `outer_roots[0]`; `chain_base` remains enforced.
+* `idx0` is range-checked in degree binding.
+* Rust deserialization and fixtures updated; `kun_recur_diff` parity pinned.
+* New tests: `tests/test_kun_k6b1_hard_rho_binding.py`.
+* `dev/kun/k6_i300_parameters.json` regenerated and committed with the source change.
+* Deterministic unit gate explicitly ignores the two known live/external tests
+  `tests/test_identity_funnel.py` and `tests/test_synod_live.py`, which require
+  `HARMOS_BAZAR_SIGNER_SEED`. This is recorded, not hidden.
+* Pytest default warning capture retained. Warnings are displayed by default
+  and are non-fatal unless warning filters or `--max-warnings` are configured.
+  `--disable-warnings` hides only the summary; no warnings-as-error policy.
+
+Gates: py_compile, cargo build, cargo test, scoped pytest, and deterministic
+unit gate green before commit.
+
+Next: M5 D3 `round_roots` wire redesign, then E1/E2/E3 I300 sourcing and
+end-to-end figure assembly. Q300 remains advisor-gated.
+<!-- KUN-M4C-RELAND-V2-END -->

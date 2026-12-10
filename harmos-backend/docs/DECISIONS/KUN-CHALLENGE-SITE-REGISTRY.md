@@ -106,3 +106,11 @@ python dev/kun/integrity_harness.py --touch src/harmos/lib/kun/batched.py --touc
 Reports land in `/tmp/kun_integrity/`. With `--registry
 dev/kun/challenge_registry.json` the declared-form gate activates; that file
 does not exist yet (it is M1's deliverable).
+
+<!-- M4-HARD-RHO-BINDING-BEGIN -->
+## M4 addendum
+
+The 3-argument `kun/batch/rho` challenge is now hard-bound by `verify_inner` to
+a statement-carried canonical `idx0`. The 2-argument base rho remains bound to
+`outer_roots[0]`. The former chain-consistency fallback is retired.
+<!-- M4-HARD-RHO-BINDING-END -->

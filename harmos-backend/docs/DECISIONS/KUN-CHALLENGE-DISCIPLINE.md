@@ -40,3 +40,13 @@ SHA-512-based 128-bit draw reduced mod P (table above). sha256 appears only
 in scaffold/merkle roles; Poseidon2 holds zero challenge roles. Alignment
 obligation discharged at the inventory level; any future Poseidon2 challenge
 role requires the advisor's instance/mode review first.
+
+<!-- M4-HARD-RHO-BINDING-BEGIN -->
+## M4 — hard per-query rho binding
+
+Production FS challenge sites remain SHA-512 128-bit draws mod P. The
+per-query batching challenge `rho_q` is now recomputed from
+`chain_roots[0]` and statement-carried `idx0_be32`; the base rho remains the
+2-argument derivation from `outer_roots[0]`. No Poseidon2 challenge role is
+introduced.
+<!-- M4-HARD-RHO-BINDING-END -->

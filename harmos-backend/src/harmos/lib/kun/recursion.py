@@ -53,6 +53,9 @@ class Statement:
     # first r roots are carried: every alpha derives from chain_roots[k]
     # for k < r, and the terminal root commits to a level never opened.
     chain_roots: list[bytes] = field(default_factory=list)
+    # K6-B1/M4: query index is statement-carried and canonical, so the
+    # verifier can recompute rho_q = FS(tag, chain_root0, idx0_be32).
+    idx0: int = 0
 
     def canonical(self) -> bytes:
         out = bytearray(TAG_STMT)
@@ -71,6 +74,7 @@ class Statement:
             out += _enc(v)
         for rt in self.chain_roots:
             out += rt
+        out += (int(self.idx0) & 0xFFFFFFFF).to_bytes(4, "big")
         return bytes(out)
 
     def hash(self) -> bytes:
@@ -183,14 +187,14 @@ def prove_inner(pr, qp):
         outer_roots=[pr.root0, *pr.round_roots],
         final_values=list(pr.final_values),
         chain_roots=list(qp.chain_roots[:r]),
+        idx0=int(qp.idx0),
     )
     return Certificate(stmt=stmt, witness=w)
 
 
 def verify_inner(cert: Certificate) -> tuple[bool, str]:
+    """Verify inner R1CS certificate with hard K6-B1 rho_q binding."""
     s = cert.stmt
-    # Item-5 wiring (turn 16): the statement's arity/round claims are
-    # BOUND before any other check — a forged shape is rejected here.
     db_ok, db_why = verify_degree_binding(cert)
     if not db_ok:
         return False, f"degree binding: {db_why}"
@@ -204,39 +208,42 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, "witness_range"
     if s.chain_roots[0] != s.outer_roots[0]:
         return False, "chain_base"
-    # K6-B1: alphas are the FS derivation of THIS QUERY'S committed chain
-    # roots. The former outer_roots reading rejected every honest
-    # certificate with 'alphas_fs'.
+
+    base_rho = kb._challenge(b"kun/batch/rho", s.outer_roots[0])
+    if s.rho != base_rho:
+        return False, "rho_outer"
+
+    idx0_be32 = int(s.idx0).to_bytes(4, "big")
+    rho_q = kb._challenge(
+        b"kun/batch/rho",
+        s.chain_roots[0],
+        idx0_be32,
+    )
+
     expect_alphas = [
         kb._challenge(b"kun/batch/alpha", s.chain_roots[k], k.to_bytes(4, "big"))
         for k in range(s.r)
     ]
     if expect_alphas != s.alphas:
         return False, "alphas_fs"
+
     L2, cs = build_cs(s.T, s.f, s.r)
     if len(cert.witness) != L2.n_vars:
         return False, "witness_len"
-    # witness rho/alphas must equal the statement's
-    # K6-B1: the witness rho variable carries the QUERY'S rho_q
-    # (FS(base-rho domain, idx0)); the statement's rho field is the BASE
-    # rho. Binding = chain consistency: rhopow[0]==1 and rhopow[1]==rho_q.
-    if cert.witness[L2.idx_rho] != s.rho:
-        if L2.T >= 2:
-            if cert.witness[L2.base_rp] != 1:
-                return False, "rho_bind"
-            if cert.witness[L2.base_rp + 1] != cert.witness[L2.idx_rho]:
-                return False, "rho_bind"
-        else:
-            return False, "rho_bind"
+    if cert.witness[L2.idx_rho] != rho_q:
+        return False, "rho_bind"
+    if cert.witness[L2.base_rp] != 1:
+        return False, "rho_bind"
+    if L2.T >= 2 and cert.witness[L2.base_rp + 1] != rho_q:
+        return False, "rho_bind"
+
     for k in range(s.r):
         if cert.witness[L2.base_alpha + k] != s.alphas[k]:
             return False, f"alpha_bind{k}"
-    # combined values must emerge from the witness payload
     for j in range(s.f):
         acc = sum(cert.witness[L2.base_pt + t * s.f + j] for t in range(s.T)) % P
         if acc != s.cb[j]:
             return False, f"cb_bind{j}"
-    # fold outputs must hit the statement targets
     for k in range(s.r):
         if cert.witness[L2.base_nv + k] != s.nv[k]:
             return False, f"nv_bind{k}"
@@ -257,36 +264,27 @@ def certificate_size_report(pr) -> dict:
     }
 
 def verify_degree_binding(cert) -> tuple[bool, str]:
-    """Item-5 fix (turn 15): the statement's degree/arity claims must be
-    self-consistent with its own structural parameters. Before this check
-    a statement could assert arbitrary list shapes; now the claim is BOUND
-    to the parameters that generate it. Returns (ok, reason)."""
+    """Degree/arity/query-index binding."""
     s = cert.stmt
-    # T = trace width; f = fan-in/arithmetic arity; r = rounds
     if s.T < 1 or s.f < 1 or s.r < 1:
         return False, "nonpositive structural parameter"
-    # alphas: one per round (FS challenges per folding round)
     if len(s.alphas) != s.r:
         return False, f"alphas count {len(s.alphas)} != rounds {s.r}"
-    # cb: constraint coefficients, f per round
     if len(s.cb) != s.f:
         return False, f"cb count {len(s.cb)} != arity {s.f}"
-    # nv: new values per round, bounded by T
     if len(s.nv) > s.T:
         return False, f"nv count {len(s.nv)} exceeds trace width {s.T}"
-    # outer_roots: r+1 commitments (verify_inner's own roots_len rule —
-    # turn-16b alignment; the turn-15 r-only reading conflicted with the
-    # real protocol and would have rejected honest certificates)
     if len(s.outer_roots) != s.r + 1:
         return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
     if len(s.chain_roots) != s.r:
         return False, f"chain_roots count {len(s.chain_roots)} != rounds {s.r}"
-    # R1-full (founder ruling, 2026-12-09): final_size is carried on the
-    # statement and bound by EQUALITY — strictly stronger than the former
-    # >T bound (removed in R3 after it was proven to reject every honest
-    # certificate; see 58763a9) and than upstream-only binding. The
-    # prover side sets final_size = pr.final_size; batched_verify
-    # independently enforces the same equality on the BatchedProof.
+    if not isinstance(s.idx0, int) or s.idx0 < 0 or s.idx0 >= (1 << 32):
+        return False, f"idx0 {s.idx0!r} outside uint32 range"
+    expect_n0 = s.final_size
+    for _ in range(s.r):
+        expect_n0 *= s.f
+    if s.idx0 >= expect_n0:
+        return False, f"idx0 {s.idx0} outside domain {expect_n0}"
     if s.final_size < 1:
         return False, "nonpositive final_size"
     if len(s.final_values) != s.final_size:

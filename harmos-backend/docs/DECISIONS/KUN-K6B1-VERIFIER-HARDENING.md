@@ -23,3 +23,13 @@ Hard rho_q binding to `idx0` is NOT landed in this milestone. `verify_inner`
 currently enforces chain consistency for the witness rho variable, not the
 full FS recomputation from a statement-carried `idx0`. That remains the next
 K6-B1 recursion hardening item.
+
+<!-- M4-HARD-RHO-BINDING-BEGIN -->
+## M4 addendum — hard rho_q binding
+
+The earlier honest-scope note is superseded: `idx0` is now statement-carried
+and canonical; `verify_inner` hard-binds witness rho to
+`FS("kun/batch/rho", chain_roots[0], idx0_be32)`, checks base rho against
+`outer_roots[0]`, and Rust mirrors the same rules. See
+`docs/DECISIONS/KUN-M4-HARD-RHO-BINDING.md`.
+<!-- M4-HARD-RHO-BINDING-END -->
