@@ -180,42 +180,113 @@ def synth_witness(T: int, f: int, r: int) -> tuple[Layout, list[int]]:
     return L, w
 
 
-def witness_from_query(pr, qp, alphas: list[int]) -> tuple[Layout, list[int]]:
-    """Witness derived from a REAL BatchedProof query (satisfying by construction)."""
-    T, f, r = pr.trace_count, pr.fold_factor, len(pr.round_roots)
+def witness_from_query(pr, qp, alphas=None):
+    """Build the K6-B1 witness for one query.
+
+    K6-B1 uses a per-query rho_q and a per-query committed fold chain.
+    The witness must therefore use qp.chain_roots for alpha derivation,
+    qp.levels for intermediate folded values, and qp.qfinal for the terminal
+    folded target. The optional alphas argument is retained for callers but is
+    not authoritative when qp.chain_roots is present.
+    """
+    from harmos.lib.kun import batched as _kb
+
+    P = _kb.P
+    T = pr.trace_count
+    f = pr.fold_factor
+    r = len(pr.round_roots)
     L = make_layout(T, f, r)
     w = [0] * L.n_vars
+
     w[L.idx_one] = 1
-    w[L.idx_rho] = pr.rho
+    rho_q = _kb._challenge(
+        b"kun/batch/rho",
+        pr.root0,
+        qp.idx0.to_bytes(4, "big"),
+    )
+    w[L.idx_rho] = rho_q
+
+    chain_roots = list(getattr(qp, "chain_roots", []) or [])
+    if len(chain_roots) >= r:
+        alphas_q = [
+            _kb._challenge(
+                b"kun/batch/alpha",
+                chain_roots[k],
+                k.to_bytes(4, "big"),
+            )
+            for k in range(r)
+        ]
+    elif alphas is not None and len(alphas) >= r:
+        alphas_q = [int(x) % P for x in alphas[:r]]
+    else:
+        roots = [pr.root0, *pr.round_roots]
+        alphas_q = [
+            _kb._challenge(
+                b"kun/batch/alpha",
+                roots[k],
+                k.to_bytes(4, "big"),
+            )
+            for k in range(r)
+        ]
+
     for k in range(r):
-        w[L.base_alpha + k] = alphas[k]
+        w[L.base_alpha + k] = alphas_q[k] % P
+
     w[L.base_rp] = 1
     for t in range(1, T):
-        w[L.base_rp + t] = w[L.base_rp + t - 1] * pr.rho % P
-    for j in range(f):
-        for t in range(T):
-            pv = qp.group0[j][t]
-            w[L.base_pl + t * f + j] = pv
-            w[L.base_pt + t * f + j] = w[L.base_rp + t] * pv % P
-        w[L.base_cb + j] = sum(w[L.base_pt + t * f + j] for t in range(T)) % P
-    i = qp.idx0
+        w[L.base_rp + t] = w[L.base_rp + t - 1] * rho_q % P
+
     for k in range(r):
         w[L.base_ap + k * f] = 1
         for j in range(1, f):
-            w[L.base_ap + k * f + j] = w[L.base_ap + k * f + j - 1] * alphas[k] % P
-        if k == 0:
-            vals = [w[L.base_cb + j] for j in range(f)]
-        else:
-            vals = list(qp.levels[k - 1].values)
+            w[L.base_ap + k * f + j] = (
+                w[L.base_ap + k * f + j - 1] * alphas_q[k] % P
+            )
+
+    for j in range(f):
+        if len(qp.group0[j]) != T:
+            raise ValueError("group0 row length mismatch")
+        for t in range(T):
+            pv = int(qp.group0[j][t]) % P
+            w[L.base_pl + t * f + j] = pv
+            w[L.base_pt + t * f + j] = w[L.base_rp + t] * pv % P
+
+    for j in range(f):
+        w[L.base_cb + j] = sum(
+            w[L.base_pt + t * f + j] for t in range(T)
+        ) % P
+
+    for j in range(f):
+        w[L.base_va + j] = w[L.base_cb + j]
+    for k in range(1, r):
+        if k - 1 >= len(qp.levels):
+            raise ValueError("missing K6-B1 intermediate level")
+        vals = qp.levels[k - 1].values
+        if len(vals) != f:
+            raise ValueError("level values length mismatch")
         for j in range(f):
-            w[L.base_va + k * f + j] = vals[j]
-            w[L.base_pf + k * f + j] = w[L.base_ap + k * f + j] * vals[j] % P
-        w[L.base_fd + k] = sum(w[L.base_pf + k * f + j] for j in range(f)) % P
+            w[L.base_va + k * f + j] = int(vals[j]) % P
+
+    for k in range(r):
+        for j in range(f):
+            w[L.base_pf + k * f + j] = (
+                w[L.base_ap + k * f + j] *
+                w[L.base_va + k * f + j] % P
+            )
+        w[L.base_fd + k] = sum(
+            w[L.base_pf + k * f + j] for j in range(f)
+        ) % P
+
+    i = qp.idx0
+    for k in range(r):
         i //= f
         if k + 1 < r:
-            w[L.base_nv + k] = qp.levels[k].values[i % f]
+            if k >= len(qp.levels):
+                raise ValueError("missing K6-B1 target level")
+            w[L.base_nv + k] = int(qp.levels[k].values[i % f]) % P
         else:
-            w[L.base_nv + k] = pr.final_values[i]
+            w[L.base_nv + k] = int(getattr(qp, "qfinal", 0)) % P
+
     return L, w
 
 

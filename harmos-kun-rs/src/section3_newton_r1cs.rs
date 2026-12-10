@@ -1,6 +1,6 @@
 //! KUN Section 3 — R1CS for Newton's identities.
 //!
-//!     k * e_k = sum_{i=1..k} (-1)^(i-1) * e_{k-i} * p_i,   e_0 = 1
+//! k * e_k = sum_{i=1..k} (-1)^(i-1) * e_{k-i} * p_i,   e_0 = 1
 //!
 //! The al-Karaji trade: linear accumulation, not a determinant. The only
 //! multiplications are the products e_{k-i} * p_i for i < k.

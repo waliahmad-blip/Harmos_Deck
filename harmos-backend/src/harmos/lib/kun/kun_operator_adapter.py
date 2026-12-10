@@ -11,7 +11,7 @@ threshold/scaling layers per the architecture). This module:
     2. falls back to KeyError probing — calling assemble_operator with
        a progressively filled dict and reading the missing key from
        each KeyError — when the AST path yields nothing,
-    3. provisions founder slots (D97: dt) LOUDLY if they ever appear,
+     3. no founder slots remain; D97 dt was traced as dead code and removed,
     4. densifies the SparseMatrix into a complex numpy array,
     5. hands it to ResidualEvaluator with the Hermitian guard relaxed
        per the MEASURED Hermiticity (term 4's free evolution makes K
@@ -64,13 +64,6 @@ SparseMatrix = _s1.SparseMatrix
 
 _kr = _load("kun_residual", "ResidualEvaluator")
 ResidualEvaluator = _kr.ResidualEvaluator
-
-#: D97 founder slots — provisionally filled, LOUDLY. If a key appears
-#: here, the adapter logs that its value is a placeholder awaiting the
-#: founder's signed ruling.
-FOUNDER_SLOT_DEFAULTS: dict[str, float] = {
-    "dt": 1.0,
-}
 
 _PARAM_TYPES: dict[str, object] = {
     "free_entries": [],          # term 4 iterates the list
@@ -172,21 +165,12 @@ def default_params(n: int) -> dict[str, object]:
     """Canonical smoke params: the assembler's own example configuration.
 
     Self-validating — the returned dict must assemble without KeyError.
-    Founder slots (D97 dt) are provisionally 1 and logged if present.
+    D97 dt is not an operator parameter and no founder slots remain.
     """
     example = _params_from_main_block()
     if example is None:
         example = _params_by_probe(n)
     params: dict[str, object] = dict(example)
-
-    for k in FOUNDER_SLOT_DEFAULTS:
-        if k in params:
-            logger.warning(
-                "F6/D97 founder slot: params[%r] provisionally %r — "
-                "awaiting signed ruling",
-                k, FOUNDER_SLOT_DEFAULTS[k],
-            )
-            params[k] = FOUNDER_SLOT_DEFAULTS[k]
 
     # self-validation: the dict must actually assemble
     try:
@@ -222,8 +206,6 @@ def sparse_to_dense(sm, n: int) -> np.ndarray:
         for key, v in entries.items():
             i, j = key
             M[i, j] = complex(v)
-        if dim := M.shape[0]:
-            _ = dim
         return M
 
     data = getattr(sm, "data", None) or getattr(sm, "cells", None)

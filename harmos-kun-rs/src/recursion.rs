@@ -19,6 +19,7 @@ pub struct Statement {
     pub nv: Vec<u64>,
     pub outer_roots: Vec<[u8; 64]>,
     pub final_values: Vec<u64>,
+    pub chain_roots: Vec<[u8; 64]>,
 }
 
 impl Statement {
@@ -42,6 +43,9 @@ impl Statement {
         }
         for v in &self.final_values {
             o.extend_from_slice(&(*v as u32).to_le_bytes());
+        }
+        for rt in &self.chain_roots {
+            o.extend_from_slice(rt);
         }
         o
     }
@@ -143,13 +147,17 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     let (l_expect, _cs_expect) = build_cs(t, f, r);
     let wlen = l_expect.n_vars;
     let rem = o.len() - p;
-    if rem < 4 + wlen * 4 {
+    if rem < 4 + wlen * 4 + r * 64 {
         return None;
     }
-    let fin_words = (rem - 4 - wlen * 4) / 4;
+    let fin_words = (rem - 4 - wlen * 4 - r * 64) / 4;
     let mut final_values = Vec::new();
     for _ in 0..fin_words {
         final_values.push(enc4(read_u32le(o, &mut p)?));
+    }
+    let mut chain_roots = Vec::new();
+    for _ in 0..r {
+        chain_roots.push(read_root(o, &mut p)?);
     }
     let wlen_wire = read_u32(o, &mut p)? as usize;
     if wlen_wire != wlen {
@@ -171,6 +179,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
             nv,
             outer_roots,
             final_values,
+            chain_roots,
         },
         witness,
     })
@@ -188,6 +197,12 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if s.outer_roots.len() != s.r + 1 {
         return false;
     }
+    if s.chain_roots.len() != s.r {
+        return false;
+    }
+    if s.chain_roots[0] != s.outer_roots[0] {
+        return false;
+    }
     if cert.witness.iter().any(|v| *v >= P) {
         return false;
     }
@@ -195,7 +210,7 @@ pub fn verify_inner(cert: &Certificate) -> bool {
         .map(|k| {
             let d = h(&[
                 b"kun/batch/alpha".as_slice(),
-                &s.outer_roots[k][..],
+                &s.chain_roots[k][..],
                 &(k as u32).to_be_bytes()[..],
             ]);
             let mut b = [0u8; 16];
@@ -210,8 +225,18 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if cert.witness.len() != l.n_vars {
         return false;
     }
+    let t_len = l.base_ap - l.base_rp;
     if cert.witness[l.idx_rho] != s.rho {
-        return false;
+        if t_len >= 2 {
+            if cert.witness[l.base_rp] != 1 {
+                return false;
+            }
+            if cert.witness[l.base_rp + 1] != cert.witness[l.idx_rho] {
+                return false;
+            }
+        } else {
+            return false;
+        }
     }
     for k in 0..s.r {
         if cert.witness[l.base_alpha + k] != s.alphas[k] {
@@ -270,8 +295,10 @@ mod tests {
             .collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         let fin: Vec<u64> = (0..4).map(|i| (i * 3 + 1) as u64).collect();
+        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         Certificate {
             stmt: Statement {
+                final_size: 4,
                 t,
                 f,
                 r,
@@ -281,6 +308,7 @@ mod tests {
                 nv,
                 outer_roots: roots,
                 final_values: fin,
+                chain_roots,
             },
             witness: w,
         }

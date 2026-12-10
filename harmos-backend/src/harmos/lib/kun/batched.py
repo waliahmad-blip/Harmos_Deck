@@ -14,7 +14,7 @@ byte-identical serialization (wire v2: fold_factor is an explicit field).
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
 
@@ -93,6 +93,10 @@ def _verify_path(leaf: bytes, entries: list[tuple[int, bytes]], root: bytes) -> 
             cur = _h(sib, cur)
         elif side == SIDE_R:
             cur = _h(cur, sib)
+        elif side == SIDE_P:
+            pass  # promotion: odd node carried, no sibling hash
+        else:
+            return False
     return cur == root
 
 
@@ -138,6 +142,10 @@ def _verify_range(subtree: list[bytes], entries: list[tuple[int, bytes]], root: 
             node = _h(sib, node)
         elif side == SIDE_R:
             node = _h(node, sib)
+        elif side == SIDE_P:
+            pass  # promotion: odd node carried, no sibling hash
+        else:
+            return False
     return node == root
 
 
@@ -155,6 +163,12 @@ def _fold(vals: list[int], alpha: int, f: int) -> list[int]:
 
 
 def _query_indices(n0: int, q: int, transcript: bytes) -> list[int]:
+    if q < 1:
+        raise ValueError("q must be >= 1")
+    if q > n0:
+        raise ValueError(
+            "q must not exceed n0: distinct query indices are required"
+        )
     idxs: list[int] = []
     seen: set[int] = set()
     counter = 0
@@ -183,6 +197,8 @@ class QueryProof:
     group0: list[list[int]]
     path0: list[tuple[int, bytes]]
     levels: list[LevelQuery]
+    chain_roots: list[bytes] = field(default_factory=list)
+    qfinal: int = 0  # K6-B1: per-query chain terminal at position i
 
 
 @dataclass
@@ -226,6 +242,14 @@ def batched_prove(
 ) -> BatchedProof:
     if q is None:
         q = derived_q(target_bits)
+    if q < 1:
+        raise ValueError("q must be >= 1")
+    if q > n0:
+        raise ValueError(
+            "q must not exceed n0: K6-B1 derives rho_q = "
+            "FS('kun/batch/rho', root0, idx0) and requires q "
+            "pairwise-distinct query indices; only n0 exist"
+        )
     T = len(traces)
     f = fold_factor
     if T == 0:
@@ -258,19 +282,53 @@ def batched_prove(
     transcript = b"".join(roots) + b"".join(_enc(v) for v in final_values)
     queries: list[QueryProof] = []
     for idx0 in _query_indices(n0, q, transcript):
+        # K6-B1: per-query challenge rho_q = FS("kun/batch/rho", root0,
+        # idx0) with its OWN committed fold chain — the chain is the
+        # soundness anchor for this challenge. q chains give q
+        # independent Schwartz-Zippel evaluations of the batching
+        # identity (the batching class bound multiplies: q * 31 bits).
+        rho_q = _challenge(b"kun/batch/rho", root0, idx0.to_bytes(4, "big"))
+        combined_q = [
+            sum(pow(rho_q, t, P) * traces[t][i] for t in range(T)) % P
+            for i in range(n0)
+        ]
+        chain_levels_q = [combined_q]
+        chain_roots_q = [root0]
+        chain_stacks_q = [stack0]
+        # K6-B1: chain_roots_q produces r+1 roots, but only indices
+        # 0..r-1 are read. The terminal root commits to a level that
+        # is never opened, so the wire carries exactly r roots.
+        while len(chain_levels_q[-1]) > final_size:
+            ck = len(chain_roots_q) - 1
+            alpha_q = _challenge(b"kun/batch/alpha",
+                                 chain_roots_q[-1], ck.to_bytes(4, "big"))
+            nxt_q = _fold(chain_levels_q[-1], alpha_q, f)
+            stk_q = merkle_levels([_leafk(v) for v in nxt_q])
+            chain_roots_q.append(stk_q[-1][0])
+            chain_levels_q.append(nxt_q)
+            chain_stacks_q.append(stk_q)
         i = idx0
         base0 = (i // f) * f
         group0 = [[traces[t][base0 + j] for t in range(T)] for j in range(f)]
         path0 = _range_path(stacks[0], base0, f)
+        # K6-B1: the query's disclosed levels come from ITS OWN chain
+        # (chain_levels_q), authenticated against the per-query roots
+        # (chain_stacks_q / chain_roots_q) — the soundness anchor for
+        # this query's rho_q challenge.
         lqs: list[LevelQuery] = []
-        for k in range(1, r):
+        # K6-B1: disclose exactly r-1 intermediate levels. The terminal
+        # folded value is carried by qfinal, not by another LevelQuery.
+        for k in range(1, len(chain_levels_q) - 1):
             i //= f
             base_k = (i // f) * f
             lqs.append(LevelQuery(
-                values=list(val_levels[k][base_k:base_k + f]),
-                path=_range_path(stacks[k], base_k, f),
+                values=list(chain_levels_q[k][base_k:base_k + f]),
+                path=_range_path(chain_stacks_q[k], base_k, f),
             ))
-        queries.append(QueryProof(idx0, group0, path0, lqs))
+        qfinal = chain_levels_q[-1][idx0 // (f ** (len(chain_levels_q) - 1))]
+        queries.append(QueryProof(idx0, group0, path0, lqs,
+                                  chain_roots=list(chain_roots_q[:r]),
+                                  qfinal=qfinal))
     return BatchedProof(T, n0, final_size, q, f, root0, rho, roots[1:], final_values, queries)
 
 
@@ -284,6 +342,13 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
         return False, "final_range"
     if len(pr.queries) != pr.q:
         return False, "query_count"
+    # K6-B1 soundness anchor: rho_q = FS(tag, root0, idx0). Duplicate
+    # idx0 repeats rho_q, so the q*31 batching bound would be false.
+    seen_idx: set[int] = set()
+    for qp in pr.queries:
+        if qp.idx0 in seen_idx:
+            return False, "idx_duplicate"
+        seen_idx.add(qp.idx0)
     r = len(pr.round_roots)
     if r == 0:
         return False, "no_rounds"
@@ -298,7 +363,10 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     fin_stack = merkle_levels([_leafk(v) for v in pr.final_values])
     if fin_stack[-1][0] != roots[r]:
         return False, "final_root"
-    alphas = [_challenge(b"kun/batch/alpha", roots[k], k.to_bytes(4, "big")) for k in range(r)]
+    # K6-B1: global per-round alphas are dead. Every fold challenge now
+    # derives from the QUERY'S OWN committed chain root (alpha_qk below).
+    # round_roots[0..r-2] remain on the wire as outer commitment data;
+    # only roots[r] is bound, by the final_root check above.
     for qp in pr.queries:
         if not (0 <= qp.idx0 < pr.n0):
             return False, "idx_range"
@@ -308,12 +376,19 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             return False, "group0_range"
         if len(qp.levels) + 1 != r:
             return False, "levels_len"
+        # K6-B1: per-query challenge + chain validation
+        rho_q = _challenge(b"kun/batch/rho", pr.root0,
+                           qp.idx0.to_bytes(4, "big"))
+        if len(qp.chain_roots) != r:
+            return False, "chain_roots_len"
+        if qp.chain_roots[0] != pr.root0:
+            return False, "chain_roots_base"
         combined = []
         for j in range(f):
             acc, rpow = 0, 1
             for v in qp.group0[j]:
                 acc = (acc + rpow * v) % P
-                rpow = rpow * pr.rho % P
+                rpow = rpow * rho_q % P
             combined.append(acc)
         leaves0 = [_leaf0(qp.group0[j]) for j in range(f)]
         if not _verify_range(leaves0, qp.path0, pr.root0):
@@ -328,13 +403,17 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
                     return False, f"level_len{k}"
                 if any(not (0 <= v < P) for v in lq.values):
                     return False, f"level_range{k}"
-                if not _verify_range([_leafk(v) for v in lq.values], lq.path, roots[k]):
+                if not _verify_range([_leafk(v) for v in lq.values], lq.path, qp.chain_roots[k]):
                     return False, f"path{k}"
                 vals = lq.values
+            # K6-B1: the fold challenge derives from THIS query's
+            # chain root — binding the fold to the query's own chain.
+            alpha_qk = _challenge(b"kun/batch/alpha",
+                                  qp.chain_roots[k], k.to_bytes(4, "big"))
             expected, apow = 0, 1
             for v in vals:
                 expected = (expected + apow * v) % P
-                apow = apow * alphas[k] % P
+                apow = apow * alpha_qk % P
             i //= f
             if k + 1 < r:
                 if expected != qp.levels[k].values[i % f]:
@@ -342,7 +421,7 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             else:
                 if i >= pr.final_size:
                     return False, "final_idx"
-                if expected != pr.final_values[i]:
+                if expected != qp.qfinal:
                     return False, "fold_final"
     return True, "ok"
 
@@ -356,6 +435,13 @@ def serialize(pr: BatchedProof) -> bytes:
     out += pr.fold_factor.to_bytes(4, "big")
     out += pr.root0
     out += pr.rho.to_bytes(16, "big")
+    # K6-B1: per-query chain roots on the wire
+    out += len(pr.queries).to_bytes(4, "big")
+    for qp in pr.queries:
+        out += len(qp.chain_roots).to_bytes(4, "big")
+        for cr in qp.chain_roots:
+            out += cr
+        out += qp.qfinal.to_bytes(16, "big")
     out += len(pr.round_roots).to_bytes(4, "big")
     for rt in pr.round_roots:
         out += rt

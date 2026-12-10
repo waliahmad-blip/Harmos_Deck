@@ -3,7 +3,7 @@
 //! Field: p = 3*2^30 + 1 (2-adicity 30), generator 5. Domains are
 //! multiplicative subgroups of size 2^k. Folding:
 //!
-//!     f_{i+1}(x^2) = (f_i(x) + f_i(-x))/2 + alpha_i (f_i(x) - f_i(-x))/(2x)
+//! f_{i+1}(x^2) = (f_i(x) + f_i(-x))/2 + alpha_i (f_i(x) - f_i(-x))/(2x)
 //!
 //! with alpha_i derived by Fiat-Shamir from round i's Merkle root. Query
 //! indices are FS-derived from all roots + the final layer, so proofs are

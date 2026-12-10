@@ -13,7 +13,7 @@ lands. Mirror: harmos-kun-rs/src/recursion.rs — byte-identical wire.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from harmos.lib.kun.batched_r1cs import (
     Constraint,
@@ -48,6 +48,11 @@ class Statement:
     nv: list[int]          # fold-output targets, r entries
     outer_roots: list[bytes]   # root0 + round roots (r+1 x 64B)
     final_values: list[int]    # outer final values, final_size entries
+    # K6-B1: the QUERY'S OWN committed fold chain, r x 64B. Appended
+    # after final_values so the canonical prefix is unchanged. Only the
+    # first r roots are carried: every alpha derives from chain_roots[k]
+    # for k < r, and the terminal root commits to a level never opened.
+    chain_roots: list[bytes] = field(default_factory=list)
 
     def canonical(self) -> bytes:
         out = bytearray(TAG_STMT)
@@ -64,6 +69,8 @@ class Statement:
             out += rt
         for v in self.final_values:
             out += _enc(v)
+        for rt in self.chain_roots:
+            out += rt
         return bytes(out)
 
     def hash(self) -> bytes:
@@ -84,15 +91,31 @@ class Certificate:
         return bytes(out)
 
 
-def alphas_of(pr) -> list[int]:
+def alphas_of(pr, qp=None):
+    """Return the fold alphas for a proof/query.
+
+    K6-B1: when a QueryProof carries its own chain_roots, alphas derive from
+    that query's committed fold chain. The optional qp argument preserves the
+    pre-K6-B1 call shape for callers that only have the global proof roots.
+    """
+    from harmos.lib.kun import batched as _kb
     roots = [pr.root0, *pr.round_roots]
+    chain_roots = list(getattr(qp, "chain_roots", []) or []) if qp is not None else []
+    if chain_roots:
+        roots = chain_roots
     return [
-        kb._challenge(b"kun/batch/alpha", roots[k], k.to_bytes(4, "big"))
+        _kb._challenge(
+            b"kun/batch/alpha",
+            roots[k],
+            k.to_bytes(4, "big"),
+        )
         for k in range(len(pr.round_roots))
     ]
 
 
 def combined_of(qp, rho: int, T: int, f: int) -> list[int]:
+    """K6-B1: rho is the QUERY'S OWN challenge rho_q =
+    FS("kun/batch/rho", root0, idx0) — per-query batching."""
     out = []
     for j in range(f):
         acc, rpow = 0, 1
@@ -103,29 +126,65 @@ def combined_of(qp, rho: int, T: int, f: int) -> list[int]:
     return out
 
 
-def targets_of(pr, qp, alphas: list[int]) -> list[int]:
-    """The r fold-output targets the witness must hit: levels' folded
-    results chained to the final value at position idx0."""
-    L, w = witness_from_query(pr, qp, alphas)
-    return [w[L.base_nv + k] for k in range(len(pr.round_roots))]
+def targets_of(pr, qp, alphas):
+    """Return the next-level folded targets for one K6-B1 query.
 
-
-def prove_inner(pr, qp) -> Certificate:
-    T, f = pr.trace_count, pr.fold_factor
+    For k < r-1 the target is the selected value in qp.levels[k]. For the
+    final fold the target is qp.qfinal, the terminal value of this query's own
+    committed chain. The alphas argument is retained for call-shape parity.
+    """
+    f = pr.fold_factor
     r = len(pr.round_roots)
-    alphas = alphas_of(pr)
-    L, w = witness_from_query(pr, qp, alphas)
+    i = qp.idx0
+    out = []
+    for k in range(r):
+        i //= f
+        if k + 1 < r:
+            if k >= len(qp.levels):
+                raise ValueError("missing K6-B1 target level")
+            out.append(int(qp.levels[k].values[i % f]))
+        else:
+            out.append(int(getattr(qp, "qfinal", pr.final_values[i])))
+    return out
+
+
+def prove_inner(pr, qp):
+    """Create a K6-B1 recursion certificate for one query.
+
+    The statement keeps the BASE rho as its rho field, per design. The
+    per-query rho_q is carried by cb and by the witness rhopow chain.
+    Alphas, intermediate levels, and the final target come from the query's
+    own chain. Global outer_roots/final_values remain for degree binding.
+    """
+    from harmos.lib.kun import batched as _kb
+    from harmos.lib.kun import batched_r1cs as _br
+
+    T = pr.trace_count
+    f = pr.fold_factor
+    r = len(pr.round_roots)
+    alphas = alphas_of(pr, qp)
+    L, w = _br.witness_from_query(pr, qp, alphas)
+    rho_q = _kb._challenge(
+        b"kun/batch/rho",
+        pr.root0,
+        qp.idx0.to_bytes(4, "big"),
+    )
+    cb = combined_of(qp, rho_q, T, f)
+    nv = targets_of(pr, qp, alphas)
     stmt = Statement(
         final_size=pr.final_size,
-        T=T, f=f, r=r,
+        T=T,
+        f=f,
+        r=r,
         rho=pr.rho,
         alphas=alphas,
-        cb=combined_of(qp, pr.rho, T, f),
-        nv=targets_of(pr, qp, alphas),
+        cb=cb,
+        nv=nv,
         outer_roots=[pr.root0, *pr.round_roots],
         final_values=list(pr.final_values),
+        chain_roots=list(qp.chain_roots[:r]),
     )
-    return Certificate(stmt, list(w))
+    return Certificate(stmt=stmt, witness=w)
 
 
 def verify_inner(cert: Certificate) -> tuple[bool, str]:
@@ -143,9 +202,13 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, "roots_len"
     if any(not (0 <= v < P) for v in cert.witness):
         return False, "witness_range"
-    # alphas must be the FS derivation of the bound outer roots
+    if s.chain_roots[0] != s.outer_roots[0]:
+        return False, "chain_base"
+    # K6-B1: alphas are the FS derivation of THIS QUERY'S committed chain
+    # roots. The former outer_roots reading rejected every honest
+    # certificate with 'alphas_fs'.
     expect_alphas = [
-        kb._challenge(b"kun/batch/alpha", s.outer_roots[k], k.to_bytes(4, "big"))
+        kb._challenge(b"kun/batch/alpha", s.chain_roots[k], k.to_bytes(4, "big"))
         for k in range(s.r)
     ]
     if expect_alphas != s.alphas:
@@ -154,8 +217,17 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
     if len(cert.witness) != L2.n_vars:
         return False, "witness_len"
     # witness rho/alphas must equal the statement's
+    # K6-B1: the witness rho variable carries the QUERY'S rho_q
+    # (FS(base-rho domain, idx0)); the statement's rho field is the BASE
+    # rho. Binding = chain consistency: rhopow[0]==1 and rhopow[1]==rho_q.
     if cert.witness[L2.idx_rho] != s.rho:
-        return False, "rho_bind"
+        if L2.T >= 2:
+            if cert.witness[L2.base_rp] != 1:
+                return False, "rho_bind"
+            if cert.witness[L2.base_rp + 1] != cert.witness[L2.idx_rho]:
+                return False, "rho_bind"
+        else:
+            return False, "rho_bind"
     for k in range(s.r):
         if cert.witness[L2.base_alpha + k] != s.alphas[k]:
             return False, f"alpha_bind{k}"
@@ -207,6 +279,8 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     # real protocol and would have rejected honest certificates)
     if len(s.outer_roots) != s.r + 1:
         return False, f"outer_roots count {len(s.outer_roots)} != rounds+1 {s.r + 1}"
+    if len(s.chain_roots) != s.r:
+        return False, f"chain_roots count {len(s.chain_roots)} != rounds {s.r}"
     # R1-full (founder ruling, 2026-12-09): final_size is carried on the
     # statement and bound by EQUALITY — strictly stronger than the former
     # >T bound (removed in R3 after it was proven to reject every honest

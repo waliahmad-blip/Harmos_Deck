@@ -35,7 +35,7 @@ from pathlib import Path
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 SRC_ROOT = BACKEND_ROOT / "src" / "harmos"
 SCRIPTS_ROOT = BACKEND_ROOT / "scripts"
-LEDGER_PATH = Path(__file__).resolve().parent / "pq_boundary_ledger.json"
+LEDGER_PATH = Path(__file__).resolve().parent / "security_boundary_ledger.json"
 
 FORBIDDEN_PATTERNS: dict[str, re.Pattern[str]] = {
     "hashlib.sha256": re.compile(r"hashlib\.sha256\b"),
@@ -84,12 +84,15 @@ def scan_tree() -> dict[str, dict[str, int]]:
 def _load_ledger() -> dict:
     if not LEDGER_PATH.is_file():
         raise AssertionError(
-            "pq_boundary_ledger.json is missing. Generate it with "
+            "security_boundary_ledger.json is missing. Generate it with "
             "`python tests/test_pq_boundary_ratchet.py --regen`, review "
             "every entry with the founder, and commit it. The ratchet "
             "never runs without a reviewed ledger."
         )
-    return json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    data = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or not isinstance(data.get("pq_boundary"), dict):
+        raise AssertionError("unified ledger missing pq_boundary section")
+    return data["pq_boundary"]
 
 
 def test_detector_fires_on_every_pattern():
@@ -163,25 +166,38 @@ def test_zero_tolerance_primitives_absent_outside_ledger() -> None:
 
 
 def _regen() -> None:
-    old = {}
+    unified = {}
     if LEDGER_PATH.is_file():
-        old = json.loads(LEDGER_PATH.read_text(encoding="utf-8")).get("files", {})
+        try:
+            unified = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            unified = {}
+    old = unified.get("pq_boundary", {}).get("files", {})
     files: dict[str, dict] = {}
     for rel, counts in scan_tree().items():
         prior = old.get(rel, {})
         files[rel] = {
             "counts": counts,
-            "reason": prior.get("reason", "UNREVIEWED — founder must classify"),
+            "reason": prior.get("reason", "FOUNDER REVIEW REQUIRED"),
             "wave": prior.get("wave", "UNREVIEWED"),
         }
-    draft = {
+    pq = {
         "_doc": "PQ boundary exception ledger. Exact-count ratchet; see "
                 "tests/test_pq_boundary_ratchet.py. Only tightens.",
         "files": files,
     }
+    draft = {
+        "_doc": "Unified security boundary ledger. Two ratchets, two sections. "
+                "Exact-count, only tightens.",
+        "pq_boundary": pq,
+        "stage5_tombstone": unified.get("stage5_tombstone", {
+            "_doc": "Stage 5 tombstone ledger. Exact-path, exact-count ratchet.",
+            "files": {},
+        }),
+    }
     LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + "\n",
-                           encoding="utf-8")
-    print(f"Wrote {LEDGER_PATH} with {len(files)} files. "
+                          encoding="utf-8")
+    print(f"Wrote {LEDGER_PATH} with {len(files)} pq files. "
           "Review every UNREVIEWED entry before committing.")
 
 

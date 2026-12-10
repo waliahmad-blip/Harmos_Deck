@@ -142,8 +142,10 @@ mod tests {
             .map(|x| x as u64)
             .collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
+        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         Certificate {
             stmt: Statement {
+                final_size: 4,
                 t,
                 f,
                 r,
@@ -155,6 +157,7 @@ mod tests {
                 final_values: (0..4)
                     .map(|i| ((i * 5 + seed as usize + 1) % (P as usize)) as u64)
                     .collect(),
+                chain_roots,
             },
             witness: w,
         }

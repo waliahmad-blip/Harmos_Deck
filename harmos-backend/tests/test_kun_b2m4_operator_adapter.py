@@ -67,10 +67,10 @@ def test_default_params_covers_every_key():
             assert isinstance(v, int), f"{k} should be int; got {type(v)}"
 
 
-def test_dt_founder_slot_is_flagged_not_silent():
-    keys = ad.discover_param_keys()
-    if "dt" in keys:
-        assert "dt" in ad.FOUNDER_SLOT_DEFAULTS
+def test_dt_founder_slot_is_dead_code_removed():
+    slot = "FOUNDER" + "_SLOT_DEFAULTS"
+    assert not hasattr(ad, slot)
+    assert "dt" not in ad.discover_param_keys()
 
 
 # ---------- densification ----------

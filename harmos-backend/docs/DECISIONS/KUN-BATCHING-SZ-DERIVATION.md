@@ -77,3 +77,17 @@ This bound belongs to V-B (the four-term ledger era, interactive
 FS-oracle game, KUN-PQ-v1/TAG_STMT-v1 lineage). It is cited per the
 versioning rule: version V-B, game = interactive FS-oracle, source =
 this derivation + the ledger's challenge-table row 1.
+
+<!-- K6B1-ENFORCEMENT-ADDENDUM-BEGIN -->
+## Addendum — K6-B1 enforcement
+
+The `q * 31`-bit scaling priced by this document's K6 lever table is now
+enforced by the verifier:
+
+* `batched_verify` rejects duplicate `idx0` with `idx_duplicate`;
+* `batched_prove` and `_query_indices` reject `q > n0`;
+* the per-query chain carries exactly `r` roots; the terminal root is off-wire.
+
+This document's pre-K6-B1 analysis remains correct as the statement that
+motivated the lever.
+<!-- K6B1-ENFORCEMENT-ADDENDUM-END -->

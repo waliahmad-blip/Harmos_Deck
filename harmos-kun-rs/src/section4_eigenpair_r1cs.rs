@@ -1,7 +1,7 @@
 //! KUN Section 4 — R1CS for the eigenpair residual (Half B only).
 //!
-//!     r_ij = sum_m M_im v_mj - lambda_j v_ij
-//!     ||r_j||^1^ = sum_i |r_ij|^2^ <= tau^2
+//! r_ij = sum_m M_im v_mj - lambda_j v_ij
+//! ||r_j||^1^ = sum_i |r_ij|^2^ <= tau^2
 //!
 //! The slack variable carries the gap: sum_i |r_ij|^1^ + slack_j = tau^2.
 //! Non-negativity of slack_j is the range check Section 5 owns.

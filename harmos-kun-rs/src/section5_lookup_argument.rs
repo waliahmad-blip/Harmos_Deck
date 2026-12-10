@@ -1,9 +1,9 @@
 //! KUN Section 5 — the lookup argument (exact-cover grand-product fold).
 //!
-//!     N = 2^limb_bits slots, table entry t_j = j.
-//!     Z_0 = 1
-//!     Z_{j+1} * (beta + j) = Z_j * (beta + f_j)
-//!     Z_N = 1
+//! N = 2^limb_bits slots, table entry t_j = j.
+//! Z_0 = 1
+//! Z_{j+1} * (beta + j) = Z_j * (beta + f_j)
+//! Z_N = 1
 //!
 //! f_j = limb_j for j < k (free linear tie), leftover table entries after.
 //! Z_N = 1 forces {f_j} = {0..N-1} whp, so every limb is in the table.

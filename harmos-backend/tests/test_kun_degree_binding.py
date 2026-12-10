@@ -12,6 +12,8 @@ def _stmt(**over):
     base = dict(final_size=1, T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
                 outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
     base.update(over)
+    if "chain_roots" not in over:
+        base["chain_roots"] = [bytes([3 + i]) * 64 for i in range(int(base["r"]))]
     return Statement(**base)
 
 
@@ -53,7 +55,7 @@ def test_verify_inner_rejects_forged_statement_shape():
     # End-to-end: the wired check fires inside verify_inner itself.
     from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
     bad = Statement(final_size=1, T=4, f=2, r=3, rho=1, alphas=[1], cb=[6, 7], nv=[8],
-                    outer_roots=[b"\x01" * 64], final_values=[9])
+                    outer_roots=[b"\x01" * 64], final_values=[9], chain_roots=[bytes([3]) * 64] * (3))
     ok, why = verify_inner(Certificate(stmt=bad, witness=[]))
     assert not ok and "degree binding" in why
 
@@ -64,7 +66,7 @@ def test_verify_inner_still_accepts_honest_fixture_shape():
     # break honest callers.
     from harmos.lib.kun.recursion import Certificate, Statement, verify_inner
     good = Statement(final_size=1, T=4, f=2, r=1, rho=1, alphas=[5], cb=[6, 7], nv=[8],
-                     outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9])
+                     outer_roots=[b"\x01" * 64, b"\x02" * 64], final_values=[9], chain_roots=[bytes([3]) * 64] * (1))
     ok, why = verify_inner(Certificate(stmt=good, witness=[]))
     # verify_inner may reject for OTHER reasons (empty witness etc.) but
     # never for degree binding:

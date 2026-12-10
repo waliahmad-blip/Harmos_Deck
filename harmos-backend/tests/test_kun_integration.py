@@ -22,8 +22,7 @@ def _acc(n=8):
             final_size=1,
             T=4, f=2, r=1, rho=i + 1,
             alphas=[i + 2], cb=[i + 3, i + 4], nv=[i + 5],
-            outer_roots=[bytes([i]) * 64], final_values=[i + 6],
-        )
+            outer_roots=[bytes([i]) * 64], final_values=[i + 6], chain_roots=[bytes([3]) * 64] * (1))
         certs.append(Certificate(stmt=stmt, witness=[]))
     return accumulate(certs)
 

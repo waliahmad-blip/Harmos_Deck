@@ -38,7 +38,7 @@ def test_statement_bound_to_outer_roots():
     cert = rc.prove_inner(pr, pr.queries[0])
     cert.stmt.outer_roots[0] = bytes(64)  # transplant attempt
     ok, reason = rc.verify_inner(cert)
-    assert not ok and reason == "alphas_fs"
+    assert not ok and reason == "chain_base"
 
 
 def test_tampered_witness_rejected():

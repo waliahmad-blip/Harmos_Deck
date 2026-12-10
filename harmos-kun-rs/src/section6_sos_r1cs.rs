@@ -1,6 +1,6 @@
 //! KUN Section 6 — R1CS for the SOS certificate (advisor change #3).
 //!
-//!     tau - R_tilde = sum_k s_k^2 + sum_j g_j * h_j
+//! tau - R_tilde = sum_k s_k^2 + sum_j g_j * h_j
 //!
 //! Accounting: S + P mult, 2 linear. The witness helper uses Lagrange's
 //! four-square theorem with an ascending lexicographic search identical

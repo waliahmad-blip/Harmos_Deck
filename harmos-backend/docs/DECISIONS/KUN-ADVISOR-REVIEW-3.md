@@ -19,13 +19,13 @@
 
 | Layer | Decision |
 |---|---|
-| KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 REVIEW-5 D3 directive recorded: query-occupancy dimension ADDED to the benchmark backlog (requested draws, distinct positions per layer, replacement semantics, deployment-sized domain repeat); 1000 endorsed as experiment; certified minimum undetermined |</strong></span>
-| Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#16803c"><strong>🟢 ANSWERED (turn 29b, from the sampler source): _query_indices DEDUPES (hash-counter candidates, distinct-only) — WITHOUT-replacement sampling with the HARD CONSTRAINT q <= n0; the with-replacement (g/N)^q model does NOT match the sampler; I300-EXP at 1000 queries REQUIRES n0 >= 1000 (the push-7b hang at n0=256 was this constraint, now explained); benchmark re-run at q=33/n0=256 and q=1000/n0=1024, both verify honestly |</strong></span>
-| KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained<!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |</strong></span>
-| Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#16803c"><strong>🟢 PARTIAL - CORRECTED: degree-11 challenge has about 340.88 bits of support (quartic-era 124 withdrawn); sampling-vs-arithmetic distinction pinned; verifier parameter still open<!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. | <!-- evidence: 91dd796 --></strong></span>
-| Poseidon2 | <!-- HARMOS-STATUS:poseidon --><span style="color:#16803c"><strong>🟢 PARTIAL — Source inspected; exact instance and mode review open<!-- /HARMOS-STATUS:poseidon --> Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” | <!-- evidence: 42d6b1d --></strong></span>
-| FRI | <!-- HARMOS-STATUS:fri-baseline --><span style="color:#16803c"><strong>🟢 DONE — B3-M5 recursion scaffold landed<!-- /HARMOS-STATUS:fri-baseline --> B3-M5 recursion scaffold landed: FRI proof binding to inner certificate now operational. `prove_inner`/`verify_inner` round-trip real fold-2 and fold-4 proofs; tamper matrix all reject. Statement binding to outer roots with named rejection reasons. Extension-layer opening prototype tested; theorem specification and full end-to-end argument remain deliverables. |</strong></span>
-| BLAKE3, grinding, recursion | <!-- HARMOS-STATUS:hash-grinding-recursion --><span style="color:#16803c"><strong>🟢 DONE — B3-M5 recursion scaffold landed<!-- /HARMOS-STATUS:hash-grinding-recursion --> B3-M5 recursion scaffold landed: `prove_inner`/`verify_inner` round-trip real fold-2 and fold-4 proofs; tamper matrix (outer_roots→`alphas_fs`, cb→`cb_bind`, nv→`nv_bind`, witness) all reject. Rust differential CLI (`kun_recur_diff`) cross-checks verdict+length. Certificate size report measures outer vs inner bytes. Statement binding to outer roots, combined values, and targets with named rejection reasons now operational. Induction proof and invalid-tree acceptance bound WRITTEN AND CITED (KUN-RECURSION-INDUCTION.md). |</strong></span>
+| KUN nine-term operator | <!-- HARMOS-STATUS:operator --><span style="color:#b77900"><strong>🟡 REVIEW-5 D3 directive recorded: query-occupancy dimension ADDED to the benchmark backlog (requested draws, distinct positions per layer, replacement semantics, deployment-sized domain repeat); 1000 endorsed as experiment; certified minimum undetermined </strong></span>|
+| Six-section R1CS | <!-- HARMOS-STATUS:r1cs --><span style="color:#16803c"><strong>🟢 ANSWERED (turn 29b, from the sampler source): _query_indices DEDUPES (hash-counter candidates, distinct-only) — WITHOUT-replacement sampling with the HARD CONSTRAINT q <= n0; the with-replacement (g/N)^q model does NOT match the sampler; I300-EXP at 1000 queries REQUIRES n0 >= 1000 (the push-7b hang at n0=256 was this constraint, now explained); benchmark re-run at q=33/n0=256 and q=1000/n0=1024, both verify honestly </strong></span>|
+| KoalaBear base field | <!-- HARMOS-STATUS:base-field --><span style="color:#16803c"><strong>🟢 DONE — KoalaBear retained</strong></span><!-- /HARMOS-STATUS:base-field --> Keep unless domain size, arithmetic cost, or real-number encoding gives a measured reason to move. |
+| Challenge field | <!-- HARMOS-STATUS:challenge-field --><span style="color:#16803c"><strong>🟢 PARTIAL - CORRECTED: degree-11 challenge has about 340.88 bits of support (quartic-era 124 withdrawn); sampling-vs-arithmetic distinction pinned; verifier parameter still open</strong></span><!-- /HARMOS-STATUS:challenge-field --> Make it an explicit verifier parameter. It need not be the field used to store trace cells or run the hash permutation. | <!-- evidence: 91dd796 -->
+| Poseidon2 | <!-- HARMOS-STATUS:poseidon --><span style="color:#16803c"><strong>🟢 PARTIAL — Source inspected; exact instance and mode review open</strong></span><!-- /HARMOS-STATUS:poseidon --> Keep provisionally as a candidate for cheap in-circuit hashing. Approve **an exact instance and mode**, not the name “Poseidon2.” | <!-- evidence: 42d6b1d -->
+| FRI | <!-- HARMOS-STATUS:fri-baseline --><span style="color:#16803c"><strong>🟢 DONE — B3-M5 recursion scaffold landed</strong></span><!-- /HARMOS-STATUS:fri-baseline --> B3-M5 recursion scaffold landed: FRI proof binding to inner certificate now operational. `prove_inner`/`verify_inner` round-trip real fold-2 and fold-4 proofs; tamper matrix all reject. Statement binding to outer roots with named rejection reasons. Extension-layer opening prototype tested; theorem specification and full end-to-end argument remain deliverables. |
+| BLAKE3, grinding, recursion | <!-- HARMOS-STATUS:hash-grinding-recursion --><span style="color:#16803c"><strong>🟢 DONE — B3-M5 recursion scaffold landed</strong></span><!-- /HARMOS-STATUS:hash-grinding-recursion --> B3-M5 recursion scaffold landed: `prove_inner`/`verify_inner` round-trip real fold-2 and fold-4 proofs; tamper matrix (outer_roots→`alphas_fs`, cb→`cb_bind`, nv→`nv_bind`, witness) all reject. Rust differential CLI (`kun_recur_diff`) cross-checks verdict+length. Certificate size report measures outer vs inner bytes. Statement binding to outer roots, combined values, and targets with named rejection reasons now operational. Induction proof and invalid-tree acceptance bound WRITTEN AND CITED (KUN-RECURSION-INDUCTION.md). |
 
 ### First code check: what does “Poseidon2 over the extension” mean?
 <!-- HARMOS-STATUS:poseidon-trace --><span style="color:#16803c"><strong>🟢 PARTIAL - CORRECTED: quartic cubing objection narrowed (bijective on base and deg-11, not quartic); base-lane absorption settles S-box arithmetic if confirmed; instance/mode review still open<!-- /HARMOS-STATUS:poseidon-trace --> <!-- evidence: 42d6b1d --></strong></span>
@@ -162,9 +162,9 @@ Keep a common operator specification and fixtures, with distinct verifier identi
 
 | Profile | Purpose |
 |---|---|
-| `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#b77900"><strong>🟡 PARTIAL — byte-level differential parity GREEN (kun_recur_diff 20/20 incl. R1-full format extension); complete freeze/equivalence audit open<!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |</strong></span>
-| `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 WIRED (turn 31 — THE MILESTONE): KUN-I300-EXP dispatches to the K6 chain verifier (i300_exp_verifier.py: K6Proof format, fiber folds + terminal-constant enforcement); honest degree-15 proof round-trips through the profile registry to a VerifiedClaim; tampered terminals rejected; the honest-scope caveat (linkage + distance OPEN, no sourced exponent credited) travels with every claim; tripwire test re-asserts the wiring on every gate run; Haboeck 2022/1216 fetched for the sourcing pass |</strong></span>
-| `KUN-Q300-EXP` | <!-- HARMOS-STATUS:q300-profile --><span style="color:#c53030"><strong>🔴 OPEN — Separate full profile and quantum analysis open<!-- /HARMOS-STATUS:q300-profile --> Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |</strong></span>
+| `KUN-REF` | <!-- HARMOS-STATUS:ref-profile --><span style="color:#b77900"><strong>🟡 PARTIAL — byte-level differential parity GREEN (kun_recur_diff 20/20 incl. R1-full format extension); complete freeze/equivalence audit open</strong></span><!-- /HARMOS-STATUS:ref-profile --> Freeze existing behavior. Reproduce the current byte-level differentials and the reported compression measurement. No new strength label. |
+| `KUN-I300-EXP` | <!-- HARMOS-STATUS:i300-profile --><span style="color:#b77900"><strong>🟡 WIRED (turn 31 — THE MILESTONE): KUN-I300-EXP dispatches to the K6 chain verifier (i300_exp_verifier.py: K6Proof format, fiber folds + terminal-constant enforcement); honest degree-15 proof round-trips through the profile registry to a VerifiedClaim; tampered terminals rejected; the honest-scope caveat (linkage + distance OPEN, no sourced exponent credited) travels with every claim; tripwire test re-asserts the wiring on every gate run; Haboeck 2022/1216 fetched for the sourcing pass </strong></span>|
+| `KUN-Q300-EXP` | <!-- HARMOS-STATUS:q300-profile --><span style="color:#c53030"><strong>🔴 OPEN — Separate full profile and quantum analysis open</strong></span><!-- /HARMOS-STATUS:q300-profile --> Separate commitment and transcript profile. Add quantum analysis and later recursion; never accept this identifier using `KUN-REF` parameters. |
 
 <!-- HARMOS-STATUS:benchmarks --><span style="color:#b77900"><strong>🟡 PARTIAL — Constant-trace baseline only; representative metrics open<!-- /HARMOS-STATUS:benchmarks --> **What to benchmark:** run 33, 38, and 51 queries on identical traces, initially holding grinding at 24 bits and timing it separately. Record serialized bytes, extension elements opened, distinct sibling digests, field operations, verifier hash calls, prover time, verifier time, and peak memory. Repeat for the candidate extension and wide digest. A Merkle multiproof shares nodes, so “five more queries” is not an exact byte delta. No credible exact time or size delta follows from the supplied settings alone.</strong></span>
 
@@ -249,7 +249,7 @@ This is a historical and methodological section, **not a cryptographic security 
 2. <!-- HARMOS-STATUS:structure-rule --><span style="color:#6b46c1"><strong>🟣 RULE — Treat structural changes as K6 candidates</strong></span><!-- /HARMOS-STATUS:structure-rule --> Any structural change (different proximity test, different field) becomes a K6 candidate.
 3. <!-- HARMOS-STATUS:ceiling-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Strength note partial; deck not verified<!-- /HARMOS-STATUS:ceiling-rule --> The honest ceiling goes into STACK-STRENGTH.md and the deck.</strong></span>
 4. <!-- HARMOS-STATUS:history-rule --><span style="color:#b77900"><strong>🟡 PARTIAL — Review contains it; separate record not verified<!-- /HARMOS-STATUS:history-rule --> If the advisor turns to Ibn Arabi, record that separately — it is a different kind of answer.</strong></span>
-5. 🟣 RULE — Recursion trust path: the flat verifier remains authority. B3-M5 tests the *binding*, not the *composition*. Do not mark recursion 🟢 until the induction proof (valid root ⇒ stated trajectory) and the invalid-tree bound are both written and cited.
+5. <span style="color:#6b46c1">🟣</span> RULE — Recursion trust path: the flat verifier remains authority. B3-M5 tests the *binding*, not the *composition*. Do not mark recursion <span style="color:#16803c">🟢</span> until the induction proof (valid root ⇒ stated trajectory) and the invalid-tree bound are both written and cited.
 
 
 ---
@@ -476,18 +476,18 @@ this session, each flipped on the strength of its evidence commit:
 
 | Item | Prior | Now | Evidence |
 |---|---|---|---|
-| Prover obligation (Link-7 activation) | open | 🟢 | 21900a7 |
-| Pair-opening fold check | open | 🟢 | 21900a7 |
-| seal_port bins debt | 🔴 | 🟢 | 6a924a8 |
-| eps_C exponent (engineering level) | 🟡 | 🟢 eng-level; formula-form/page-image residual advisor-flagged | 91dd796 |
-| rate/alpha tension | 🟡 | 🟢 internally consistent; page-image residual advisor-flagged | c7bbb36 |
-| Challenge discipline (sha256 vs Poseidon2) | 🔴 | 🟢 at inventory level; Poseidon2 stays candidate-only pending instance/mode review | 42d6b1d |
-| R1-full final_size equality (Rust-coordinated) | 🔴 | 🟢 | 5c36166 / 3f418cd |
-| Link-8 DS symmetry (honest paths verify) | 🔴 | 🟢 | 71b31c8 |
-| Link-7 real verification (Option B) | 🟡 | 🟢 | 740895e |
-| Link-9 KAG1 codec (byte-exact roundtrip) | 🔴 | 🟢 | e0aff0f |
-| Merkle-chain convention matrix + tamper battery | 🔴 | 🟢 | de2fdab |
-| final_values semantics (R3) | 🔴 | 🟢 | 58763a9 |
+| Prover obligation (Link-7 activation) | open | <span style="color:#16803c">🟢</span> | 21900a7 |
+| Pair-opening fold check | open | <span style="color:#16803c">🟢</span> | 21900a7 |
+| seal_port bins debt | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | 6a924a8 |
+| eps_C exponent (engineering level) | <span style="color:#b77900">🟡</span> | <span style="color:#16803c">🟢</span> eng-level; formula-form/page-image residual advisor-flagged | 91dd796 |
+| rate/alpha tension | <span style="color:#b77900">🟡</span> | <span style="color:#16803c">🟢</span> internally consistent; page-image residual advisor-flagged | c7bbb36 |
+| Challenge discipline (sha256 vs Poseidon2) | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> at inventory level; Poseidon2 stays candidate-only pending instance/mode review | 42d6b1d |
+| R1-full final_size equality (Rust-coordinated) | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | 5c36166 / 3f418cd |
+| Link-8 DS symmetry (honest paths verify) | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | 71b31c8 |
+| Link-7 real verification (Option B) | <span style="color:#b77900">🟡</span> | <span style="color:#16803c">🟢</span> | 740895e |
+| Link-9 KAG1 codec (byte-exact roundtrip) | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | e0aff0f |
+| Merkle-chain convention matrix + tamper battery | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | de2fdab |
+| final_values semantics (R3) | <span style="color:#c53030">🔴</span> | <span style="color:#16803c">🟢</span> | 58763a9 |
 
 Honest residuals (remain open, non-blocking):
 - eps_C exponent FORMULA vs paper page image (advisor/founder-browser)
@@ -502,12 +502,12 @@ Honest residuals (remain open, non-blocking):
 The advisor's standing rules were recorded as prose without their purple
 markers. Registry (marker name -> line):
 
-- 🟣 RULE `grinding-rule` (line 127)
-- 🟣 RULE `q300-hash-rule` (line 146)
-- 🟣 RULE `recursion-gate` (line 155)
-- 🟣 RULE `larger-field` (line 178)
-- 🟣 RULE `parameter-rule` (line 248)
-- 🟣 RULE `structure-rule` (line 249)
+- <span style="color:#6b46c1">🟣</span> RULE `grinding-rule` (line 127)
+- <span style="color:#6b46c1">🟣</span> RULE `q300-hash-rule` (line 146)
+- <span style="color:#6b46c1">🟣</span> RULE `recursion-gate` (line 155)
+- <span style="color:#6b46c1">🟣</span> RULE `larger-field` (line 178)
+- <span style="color:#6b46c1">🟣</span> RULE `parameter-rule` (line 248)
+- <span style="color:#6b46c1">🟣</span> RULE `structure-rule` (line 249)
 
 These rules remain binding: no 93-bit grinding deployment; no production
 Q300 hash without independent commitment review; parameter changes are K5

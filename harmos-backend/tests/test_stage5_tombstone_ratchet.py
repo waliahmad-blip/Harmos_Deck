@@ -34,13 +34,13 @@ from pathlib import Path
 from typing import Final
 
 BACKEND_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
-LEDGER_PATH: Final[Path] = Path(__file__).resolve().parent / "stage5_tombstone_ledger.json"
+LEDGER_PATH: Final[Path] = Path(__file__).resolve().parent / "security_boundary_ledger.json"
 
 SCAN_ROOTS: Final[tuple[str, ...]] = ("src", "scripts", "tests", "docs")
 SCAN_SUFFIXES: Final[tuple[str, ...]] = (".py", ".md", ".json", ".yaml", ".yml", ".toml")
 ROOT_GLOBS: Final[tuple[str, ...]] = ("*.md", "pyproject.toml")
 
-EXCLUDED: Final[frozenset[str]] = frozenset({"tests/stage5_tombstone_ledger.json"})
+EXCLUDED: Final[frozenset[str]] = frozenset({"tests/security_boundary_ledger.json"})
 
 RETIRED: Final[tuple[str, ...]] = (
     "ezkl",
@@ -123,9 +123,12 @@ def _load_ledger() -> dict:
         data = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
     except json.JSONDecodeError as error:
         raise AssertionError(f"{LEDGER_PATH.name} is not valid JSON: {error}") from error
-    if not isinstance(data, dict) or not isinstance(data.get("files"), dict):
-        raise AssertionError(f"{LEDGER_PATH.name} has no 'files' object")
-    return data
+    if not isinstance(data, dict) or not isinstance(data.get("stage5_tombstone"), dict):
+        raise AssertionError(f"{LEDGER_PATH.name} has no stage5_tombstone section")
+    section = data["stage5_tombstone"]
+    if not isinstance(section.get("files"), dict):
+        raise AssertionError(f"{LEDGER_PATH.name} has no stage5_tombstone.files object")
+    return section
 
 
 def test_every_retired_identifier_has_a_pattern():
@@ -223,38 +226,38 @@ def test_detection_is_case_insensitive() -> None:
 
 
 def _regen() -> None:
-    prior: dict[str, dict] = {}
+    unified = {}
     if LEDGER_PATH.is_file():
         try:
-            prior = json.loads(LEDGER_PATH.read_text(encoding="utf-8")).get("files", {})
-        except json.JSONDecodeError:
-            prior = {}
-
+            unified = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            unified = {}
+    prior = unified.get("stage5_tombstone", {}).get("files", {})
     actual = scan_tree()
     files: dict[str, dict] = {}
     for path, counts in sorted(actual.items()):
         previous = prior.get(path, {})
         files[path] = {
             "counts": counts,
-            "reason": previous.get("reason", "UNREVIEWED — founder must classify"),
+            "reason": previous.get("reason", "FOUNDER REVIEW REQUIRED"),
             "wave": previous.get("wave", "UNREVIEWED"),
         }
-
-    LEDGER_PATH.write_text(
-        json.dumps(
-            {
-                "_doc": (
-                    "Stage 5 tombstone ledger. Exact-path, exact-count ratchet; see "
-                    "tests/test_stage5_tombstone_ratchet.py. Only tightens."
-                ),
-                "files": files,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
+    st = {
+        "_doc": "Stage 5 tombstone ledger. Exact-path, exact-count ratchet; see "
+                "tests/test_stage5_tombstone_ratchet.py. Only tightens.",
+        "files": files,
+    }
+    draft = {
+        "_doc": "Unified security boundary ledger. Two ratchets, two sections. "
+                "Exact-count, only tightens.",
+        "pq_boundary": unified.get("pq_boundary", {
+            "_doc": "PQ boundary exception ledger. Exact-count ratchet.",
+            "files": {},
+        }),
+        "stage5_tombstone": st,
+    }
+    LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + "\n",
+                          encoding="utf-8")
     print(f"Wrote {LEDGER_PATH} with {len(files)} files.")
     print("Review every UNREVIEWED entry before committing.")
 

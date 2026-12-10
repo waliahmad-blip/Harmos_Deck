@@ -8442,3 +8442,114 @@ Affected gate: 33 passed, 3 warnings in 1.18s
   term is the loosest link; K6-B1/B2/B3 are the levers.
 
 Affected gate: 43 passed, 3 warnings in 1.22s
+
+<!-- KUN-FINDINGS-V1-BEGIN -->
+## Integrity harness + findings persistence (2026-12-10)
+
+Read-only audit session. **Nothing committed** — the tree is red (10 pytest
+failures, `cargo` not compiling) and M4 forbids a red-gate handoff.
+
+### New files (untracked, not in the K6-B1 patch set)
+
+| File | Purpose |
+|---|---|
+| `dev/kun/integrity_harness.py` | Fan-in graph, challenge-site registry, ownership. NOT under `tests/` so pytest never collects it. |
+| `docs/DECISIONS/KUN-INTEGRITY-HARNESS.md` | Harness spec, measured results, stated limitations. |
+| `docs/DECISIONS/KUN-CHALLENGE-SITE-REGISTRY.md` | Full 25-site registry; the `alphas_fs` defect located statically. |
+| `docs/DECISIONS/KUN-DT-FOUNDER-SLOT.md` | D97 resolved: `dt` is dead code. |
+| `docs/collab/claims/README.md` | M5 claim mechanism. |
+| `docs/collab/claims/session-k6b1-integrity.json` | This session's claim. |
+
+### Findings
+
+**D97 / `dt` is DEAD CODE.** `section1_operator.py` contains **zero**
+occurrences of `dt`; `assemble_operator` reads 13 keys and `dt` is not one;
+`_params_from_main_block()` returns exactly those 13. The
+`if k in params` guard in `default_params` is therefore always False — the
+LOUD warning never fires and `params["dt"]` is never set. `dt` belongs to
+**term 1 (time)**, which D100-1 excludes from the operator. It reaches no
+wire, no canonical, and is absent from `dev/kun/k6_first_box_results.json`,
+so it cannot affect the certified `sigma_max = 0.0625` or the residual bound
+`16/15`. Two real defects remain in the mechanism: it is typed
+`dict[str, float]` while `assemble_operator` takes `Dict[str, int]` (a
+latent type bug if ever activated), and
+`tests/test_kun_b2m4_operator_adapter.py:72-73` guards its assert behind
+`if "dt" in keys:`, which never runs. **Recommendation recorded, code NOT
+changed — needs a founder ruling.**
+
+**Challenge-site registry: 15 Python + 10 Rust sites, 2 tags, cross-role
+divergence CONFIRMED on `kun/batch/alpha`.** `recursion.py:199` and
+`recursion.rs:198` derive alphas from `s.outer_roots[k]` while every prover
+site uses `chain_roots`. Those are the exact lines the K6-B1 block patches.
+`kun/batch/rho` carries a 2-arg base / 3-arg per-query arity split under one
+tag — unambiguous (root0 is fixed 64 bytes) but a discipline item for
+`KUN-CHALLENGE-DISCIPLINE.md`.
+
+**PART B is a DETECTOR, not a gate.** It compares normalised text, so
+`roots[-1]` vs `roots[k]` reads as divergence despite being semantically
+equal. A hard gate needs a declared canonical form per tag per role — that is
+M1.
+
+**PART A works and already paid for itself.** Touching `batched.py` yields 12
+fan-in tests including `test_kun_b3_recursion.py` and
+`test_kun_recursion_induction.py` — the two files whose absence from the
+predecessor's gate let `alphas_fs` through. Stated limitation: 65 test files
+import no indexed module, so **fan-in is a floor, not a ceiling.**
+
+**PART C was noise in its first version** (whole-app scan produced
+`_validate_billing_payload` etc.). Now scoped to `src/harmos/lib/kun/`. No
+numbers published until the scoped run is read.
+
+### Mechanisms (founder-approved)
+
+| ID | Mechanism | Status |
+|---|---|---|
+| M1 | One derivation function per challenge tag; both sides import it | Approved; lands after K6-B1 |
+| M3 | Touch fan-in, not "affected tests" | Working |
+| M4 | No red-gate handoffs | Approved; rule, not code |
+| M5 | File claims checked by every preflight | Approved; PART D |
+
+### Standing working rules (founder mandate, 2026-12-10)
+
+1. **One directly-pastable block per milestone.** No `nano`, no manual file
+   editing — every block starts with the `cd` to the path it must run from
+   and is runnable as-is.
+2. **Every block names the path it runs from** in its first line.
+3. Production grade is the minimum: no TODOs, no placeholders, no truncation,
+   no code wrapping.
+4. Never claim completion without the founder's pasted tail.
+5. Compute the gate from the fan-in graph, never from a hand-written list.
+<!-- KUN-FINDINGS-V1-END -->
+
+<!-- KUN-M3B-LAND-BEGIN -->
+## M3B landing — K6-B1 hardening, unified ledger, cleanup, docs
+
+Green gates landed: Python compile, cargo build, cargo test, scoped pytest,
+and production pytest green modulo known live/external baseline tests.
+
+Landed:
+
+* duplicate `idx0` rejected; `q <= n0` enforced; chain_roots wire trimmed to `r`;
+* malformed Merkle side bytes rejected in Python and Rust;
+* recursion chain_base binding and Rust/Python rho fallback parity;
+* Rust doctest LaTeX de-indented; `cargo test` green;
+* unified `tests/security_boundary_ledger.json`; old split ledgers deleted;
+* D97 `dt` founder slot removed as dead code; vacuous test replaced;
+* advisor status spans fixed for table rendering; raw glyphs wrapped;
+* Lean build cache deleted after a corrected usage check;
+* safe ignored caches/backups deleted earlier in M0.
+
+Standing rules:
+
+1. Use `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md` as the canonical logic source
+   whenever protocol/soundness logic is needed.
+2. One directly-pastable block per milestone; every block starts with the path
+   it runs from.
+3. No file is changed before its literal region is reviewed.
+4. All patches are staged and anchor-checked before any write.
+5. No red-gate handoff.
+6. No completion claim without the founder's pasted tail.
+
+Remaining next: hard rho_q binding with statement-carried `idx0`, D3 wire
+redesign, aggregator metadata semantics, and the remaining advisor reds.
+<!-- KUN-M3B-LAND-END -->

@@ -1,9 +1,9 @@
 //! KUN Section 2 — R1CS for the verified spectral decomposition.
 //!
-//!     rho U = U Lambda
-//!     U^dag U = I
-//!     lambda_i >= 0
-//!     sum_i lambda_i = 1
+//! rho U = U Lambda
+//! U^dag U = I
+//! lambda_i >= 0
+//! sum_i lambda_i = 1
 //!
 //! Accounting: 8 d^3 + 2 d^2 multiplication constraints, 4 d^2 + 1 linear,
 //! 2 d^3 complex multiplications. At d=7: 2842 / 197 / 686.

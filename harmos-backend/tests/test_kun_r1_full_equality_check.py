@@ -35,6 +35,8 @@ def _stmt(**over):
         final_values=list(range(16)),
     )
     base.update(over)
+    if "chain_roots" not in over:
+        base["chain_roots"] = [bytes([3 + i]) * 64 for i in range(int(base["r"]))]
     return Statement(**base)
 
 
@@ -85,6 +87,5 @@ def test_synthetic_fixture_updated_to_include_final_size():
             cb=[6, 7],
             nv=[8],
             outer_roots=[b"\x01" * 64, b"\x02" * 64],
-            final_values=[9],
-        )
+            final_values=[9], chain_roots=[bytes([3]) * 64] * (1))
     assert "final_size" in str(exc.value)

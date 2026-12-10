@@ -198,7 +198,8 @@ fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64
         node = match *side {
             SIDE_L => h(&[&sib[..], &node[..]]),
             SIDE_R => h(&[&node[..], &sib[..]]),
-            _ => node,
+            SIDE_P => node,
+            _ => return false,
         };
     }
     node == *root
@@ -220,6 +221,8 @@ fn fold(vals: &[u64], alpha: u64, f: usize) -> Vec<u64> {
 }
 
 fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
+    assert!(q >= 1, "q must be >= 1");
+    assert!(q <= n0, "q must not exceed n0: distinct query indices required");
     let mut idxs = Vec::new();
     let mut seen = std::collections::HashSet::new();
     let mut counter: u32 = 0;
@@ -252,6 +255,8 @@ pub struct QueryProof {
     pub group0: Vec<Vec<u64>>,
     pub path0: Vec<(u8, [u8; 64])>,
     pub levels: Vec<LevelQuery>,
+    pub chain_roots: Vec<[u8; 64]>,
+    pub qfinal: u64,
 }
 
 #[derive(Clone, Debug)]
@@ -289,6 +294,11 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     let t_count = traces.len();
     let f = fold_factor;
     assert!(t_count > 0, "no traces");
+    assert!(q >= 1, "q must be >= 1");
+    assert!(
+        q <= n0,
+        "q must not exceed n0: K6-B1 requires q pairwise-distinct query indices"
+    );
     let r = decompose(n0, final_size, f);
     for tr in traces {
         assert_eq!(tr.len(), n0, "trace length mismatch");
@@ -339,27 +349,66 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     }
     let mut queries = Vec::new();
     for &idx0 in &query_indices(n0, q, &transcript) {
+        // K6-B1: per-query challenge rho_q + its OWN committed fold chain
+        let rho_q = challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &root0[..],
+            &(idx0 as u32).to_be_bytes()[..],
+        ]);
+        let mut combined_q = vec![0u64; n0];
+        for i in 0..n0 {
+            let mut acc: u128 = 0;
+            let mut rpow: u128 = 1;
+            for tr in traces {
+                acc = (acc + rpow * tr[i] as u128) % P as u128;
+                rpow = rpow * rho_q as u128 % P as u128;
+            }
+            combined_q[i] = acc as u64;
+        }
+        let mut chain_levels_q = vec![combined_q];
+        let mut chain_roots_q = vec![root0];
+        let mut chain_stacks_q = vec![stacks[0].clone()];
+        while chain_levels_q.last().unwrap().len() > final_size {
+            let ck = (chain_roots_q.len() - 1) as u32;
+            let alpha_q = challenge(&[
+                b"kun/batch/alpha".as_slice(),
+                &chain_roots_q.last().unwrap()[..],
+                &ck.to_be_bytes()[..],
+            ]);
+            let nxt_q = fold(chain_levels_q.last().unwrap(), alpha_q, f);
+            let leaves_q: Vec<[u8; 64]> = nxt_q.iter().map(|v| leafk(*v)).collect();
+            let stk_q = merkle_levels(&leaves_q);
+            chain_roots_q.push(stk_q.last().unwrap()[0]);
+            chain_levels_q.push(nxt_q);
+            chain_stacks_q.push(stk_q);
+        }
         let mut i = idx0;
         let base0 = (i / f) * f;
         let group0: Vec<Vec<u64>> = (0..f)
             .map(|j| traces.iter().map(|tr| tr[base0 + j]).collect())
             .collect();
         let path0 = range_path(&stacks[0], base0, f);
+        // K6-B1: the query's disclosed levels come from ITS OWN chain
         let mut lqs = Vec::new();
-        for k in 1..r {
+        let levels_to_disclose = chain_levels_q.len().saturating_sub(1);
+        for k in 1..levels_to_disclose {
             i /= f;
             let base_k = (i / f) * f;
-            let vl = &val_levels[k];
+            let vl = &chain_levels_q[k];
             lqs.push(LevelQuery {
                 values: vl[base_k..base_k + f].to_vec(),
-                path: range_path(&stacks[k], base_k, f),
+                path: range_path(&chain_stacks_q[k], base_k, f),
             });
         }
+        let exp_pow = (chain_levels_q.len() as u32) - 1;
+        let qfinal = chain_levels_q.last().unwrap()[idx0 / f.pow(exp_pow)];
         queries.push(QueryProof {
             idx0,
             group0,
             path0,
             levels: lqs,
+            chain_roots: chain_roots_q[..r].to_vec(),
+            qfinal,
         });
     }
     BatchedProof {
@@ -391,6 +440,16 @@ pub fn verify(pr: &BatchedProof) -> bool {
     if pr.queries.len() != pr.q {
         return false;
     }
+    // K6-B1 soundness anchor: duplicate idx0 implies duplicate rho_q.
+    {
+        let mut seen_idx: std::collections::HashSet<usize> =
+            std::collections::HashSet::new();
+        for qp in &pr.queries {
+            if !seen_idx.insert(qp.idx0) {
+                return false;
+            }
+        }
+    }
     let r = pr.round_roots.len();
     if r == 0 {
         return false;
@@ -414,15 +473,6 @@ pub fn verify(pr: &BatchedProof) -> bool {
     if merkle_levels(&fin_leaves).last().unwrap()[0] != roots[r] {
         return false;
     }
-    let alphas: Vec<u64> = (0..r as u32)
-        .map(|k| {
-            challenge(&[
-                b"kun/batch/alpha".as_slice(),
-                &roots[k as usize][..],
-                &k.to_be_bytes()[..],
-            ])
-        })
-        .collect();
     for qp in &pr.queries {
         if qp.idx0 >= pr.n0 {
             return false;
@@ -436,13 +486,24 @@ pub fn verify(pr: &BatchedProof) -> bool {
         if qp.levels.len() + 1 != r {
             return false;
         }
+        if qp.chain_roots.len() != r {
+            return false;
+        }
+        if qp.chain_roots[0] != pr.root0 {
+            return false;
+        }
+        let rho_q = challenge(&[
+            b"kun/batch/rho".as_slice(),
+            &pr.root0[..],
+            &(qp.idx0 as u32).to_be_bytes()[..],
+        ]);
         let combined: Vec<u64> = (0..f)
             .map(|j| {
                 let mut acc: u128 = 0;
                 let mut rpow: u128 = 1;
                 for v in &qp.group0[j] {
                     acc = (acc + rpow * *v as u128) % P as u128;
-                    rpow = rpow * pr.rho as u128 % P as u128;
+                    rpow = rpow * rho_q as u128 % P as u128;
                 }
                 acc as u64
             })
@@ -464,16 +525,21 @@ pub fn verify(pr: &BatchedProof) -> bool {
                     return false;
                 }
                 let leaves: Vec<[u8; 64]> = lq.values.iter().map(|v| leafk(*v)).collect();
-                if !verify_range(&leaves, &lq.path, &roots[k]) {
+                if !verify_range(&leaves, &lq.path, &qp.chain_roots[k]) {
                     return false;
                 }
                 lq.values.clone()
             };
+            let alpha_qk = challenge(&[
+                b"kun/batch/alpha".as_slice(),
+                &qp.chain_roots[k][..],
+                &(k as u32).to_be_bytes()[..],
+            ]);
             let mut expected: u128 = 0;
             let mut apow: u128 = 1;
             for v in &vals {
                 expected = (expected + apow * *v as u128) % P as u128;
-                apow = apow * alphas[k] as u128 % P as u128;
+                apow = apow * alpha_qk as u128 % P as u128;
             }
             i /= f;
             if k + 1 < r {
@@ -485,7 +551,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
                 if i >= pr.final_size {
                     return false;
                 }
-                if expected != pr.final_values[i] as u128 {
+                if expected != qp.qfinal as u128 {
                     return false;
                 }
             }
@@ -503,6 +569,14 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
     o.extend_from_slice(&(pr.fold_factor as u32).to_be_bytes());
     o.extend_from_slice(&pr.root0);
     o.extend_from_slice(&(pr.rho as u128).to_be_bytes());
+    o.extend_from_slice(&(pr.queries.len() as u32).to_be_bytes());
+    for qp in &pr.queries {
+        o.extend_from_slice(&(qp.chain_roots.len() as u32).to_be_bytes());
+        for cr in &qp.chain_roots {
+            o.extend_from_slice(cr);
+        }
+        o.extend_from_slice(&(qp.qfinal as u128).to_be_bytes());
+    }
     o.extend_from_slice(&(pr.round_roots.len() as u32).to_be_bytes());
     for rt in &pr.round_roots {
         o.extend_from_slice(rt);

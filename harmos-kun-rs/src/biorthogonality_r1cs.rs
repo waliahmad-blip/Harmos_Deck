@@ -5,8 +5,8 @@
 //! <phi|K|psi> = E_res <phi|psi> for a slightly wrong E_res. The constraint
 //! demands exact biorthogonality:
 //!
-//!     <phi|psi> = 1                    (equality, not a nonzero check)
-//!     <phi|K|psi> = E_res              (since <phi|psi> = 1)
+//! <phi|psi> = 1                    (equality, not a nonzero check)
+//! <phi|K|psi> = E_res              (since <phi|psi> = 1)
 //!
 //! Accounting: 4d^2 + 8d mult, 2d + 8 linear. At d=7: 252 / 22.
 

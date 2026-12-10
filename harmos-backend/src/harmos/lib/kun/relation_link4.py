@@ -45,7 +45,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Tuple, Optional
 
 
 class ClassKind(Enum):
@@ -162,24 +162,32 @@ def composed_acceptance(
     )
 
 
-def bind_sourced_bounds(fri_config) -> Dict[ClassKind, str]:
-    """Bind REAL sourced bounds to each class (end-to-end I300 assembly
-    step, 2026-12-09). Sources:
-    - structural: 0 — deterministic identities (zero probabilistic mass).
-    - folding: the live fri_config total (epsilon_prox + epsilon_FS +
-      epsilon_commit, union-bound composed inside fri_config) — the V-B
-      ledger's three-term structure, computed from CURRENT parameters.
-    - batching: the Schwartz-Zippel bound on the rho-batching identity —
-      one degree-1 polynomial identity over KoalaBear: bad-event prob
-      <= deg/|F| <= 2^-31 per evaluation (the ledger's challenge-table
-      row 1). Conservative: one evaluation.
-    The composed expression then carries REAL sourced numbers, not
-    placeholders. FS remains inside the folding term (fri_config's
-    epsilon_FS) — never a separate additive term (doctrine)."""
-    sz_batch_bits = 31  # KoalaBear |F| = 2^31; protocol-faithful bound:
-    # rho drawn ONCE per proof (FS over root0) => one SZ evaluation;
-    # multi-eval tightening requires protocol change (K6-B1/B2/B3).
-    # Full derivation: docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md
+def bind_sourced_bounds(fri_config, query_count: Optional[int] = None) -> Dict[ClassKind, str]:
+    """Bind sourced bounds to each constraint class.
+
+    K6-B1 supplies optional query_count. When omitted, the protocol-faithful
+    pre-K6-B1 value is preserved: one rho evaluation over KoalaBear gives the
+    conservative 31-bit Schwartz-Zippel batching bound. When supplied, q
+    independent per-query rho evaluations scale the batching bound to q * 31
+    bits. FS remains inside the folding term, never a third additive term.
+
+    SOURCING: the 31-bit figure is the Schwartz-Zippel bound on the
+    rho-batching identity -- one degree-1 polynomial identity over
+    KoalaBear, bad-event probability <= deg/|F| <= 2^-31 per evaluation.
+    It is the ledger's challenge-table row 1. Pre-K6-B1 rho was drawn
+    ONCE per proof (FS over root0), so exactly one SZ evaluation existed;
+    multi-evaluation tightening required a protocol change. Full
+    derivation: docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md
+
+    ENFORCEMENT: q-fold scaling is sound only because batched_verify now
+    rejects duplicate idx0 with reason 'idx_duplicate'. rho_q is
+    FS('kun/batch/rho', root0, idx0), so duplicate indices would repeat
+    the same evaluation and the q*31 figure would be false.
+    """
+    if query_count is not None and query_count < 1:
+        raise ValueError("query_count must be positive")
+    _k6b1_batching_bits = 31 if query_count is None else 31 * query_count
+    sz_batch_bits = _k6b1_batching_bits
     return {
         ClassKind.STRUCTURAL: "0",
         ClassKind.BATCHING: "2^-%d" % sz_batch_bits,

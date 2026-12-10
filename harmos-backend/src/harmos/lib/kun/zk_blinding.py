@@ -56,6 +56,14 @@ def reconstruct(s1: Share, s2: Share) -> int:
     # Turn-10 fix: modbound shares satisfy s1+s2 = v or v+FIELD_BOUND;
     # the sum MUST be reduced before the bound check or reconstruction of
     # perfect-secrecy shares raises. A6 shares are unaffected.
+    # Two shares from the same split always carry distinct indices (0 and 1).
+    # Combining two shares with the SAME index is a pairing error, not a
+    # reconstruction, and must be rejected rather than silently summed.
+    if s1.index == s2.index:
+        raise ValueError(
+            "reconstruct requires two shares with distinct indices; "
+            "both are %r" % (s1.index,)
+        )
     total = s1.value + s2.value
     # Signed reduction (turn-10c): Python's % maps negatives to positives,
     # which broke the a6 negative-v path (reconstruct(-v) returned B-v).

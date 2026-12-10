@@ -1,0 +1,30 @@
+{
+  "explicitly_not_owned": [
+    "../harmos-kun-rs/src/accumulate.rs",
+    "../harmos-kun-rs/src/batched.rs",
+    "../harmos-kun-rs/src/recursion.rs",
+    "dev/kun/k6b1_expected.json",
+    "docs/DECISIONS/KUN-BATCHING-SZ-DERIVATION.md",
+    "docs/DECISIONS/KUN-K6B1-LANDING-AUDIT.md",
+    "docs/DECISIONS/KUN-K6B1-VERIFIER-HARDENING.md",
+    "src/harmos/lib/kun/batched.py",
+    "src/harmos/lib/kun/batched_r1cs.py",
+    "src/harmos/lib/kun/recursion.py",
+    "src/harmos/lib/kun/relation_link4.py",
+    "tests/test_kun_b3_batched.py",
+    "tests/test_kun_k6b1_per_query_rho.py",
+    "tests/test_kun_k6b1_verifier_hardening.py"
+  ],
+  "note": "Read-only audit, integrity harness, and findings docs. Does NOT own any file the pending K6-B1 landing block patches.",
+  "paths": [
+    "dev/kun/integrity_harness.py",
+    "docs/DECISIONS/KUN-DT-FOUNDER-SLOT.md",
+    "docs/DECISIONS/KUN-CHALLENGE-SITE-REGISTRY.md",
+    "docs/DECISIONS/KUN-INTEGRITY-HARNESS.md",
+    "docs/collab/claims/README.md",
+    "docs/collab/claims/session-k6b1-integrity.json",
+    "docs/collab/HANDOFF.md"
+  ],
+  "session": "k6b1-integrity",
+  "started_utc": "2026-12-10T12:43:00Z"
+}
