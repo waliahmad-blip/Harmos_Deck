@@ -8346,3 +8346,19 @@ Affected gate: 38 passed, 3 warnings in 1.13s
   Reds 7 -> 6.
 
 Affected gate: 25 passed, 3 warnings in 1.11s
+
+<!-- KUN-ROUTE-B-SUPERSEDED-2026-12-09 -->
+## 2026-12-09 — ordered-enclosures (Route B) closed as superseded (founder ruling)
+
+- Founder ruling: Route B's enclosure result is SUPERSEDED by the proven
+  Route A (374aa25) — contraction is strictly stronger (unique fixed
+  point + geometric rate vs. enclosure widths), and the first-box
+  evidence (endpoints inward, escape 0/200) served both routes at
+  selection time. Route B recorded as a documented fallback should a
+  future operator variant lose the contraction property.
+- Advisor flip: ordered-enclosures RED -> GREEN SUPERSEDED. Reds 6 -> 5.
+- Honest note: this is a LEDGER closure by dominance, not new
+  mathematics — the Route A proof (KUN-ROUTE-A-PROOF.md) carries the
+  substance.
+
+Affected gate: 16 passed, 3 warnings in 1.03s

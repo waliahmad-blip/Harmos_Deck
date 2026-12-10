@@ -201,7 +201,7 @@ For an affine operator $$T(x)=Ax+b$$, the contraction check in this metric reduc
 **Missing bridge:** finite fields are not ordered. A field SOS identity alone does not establish nonnegativity over the reals. Specify the rational or fixed-point encoding, range bounds, no-wrap argument, and rounding. Per-step rounding error $$\eta$$ generally yields an asymptotic error bound $$\eta/(1-q)$$, not exact convergence of the rounded sequence.
 
 ### Route B: ordered enclosures when contraction fails
-<!-- HARMOS-STATUS:ordered-enclosures --><span style="color:#c53030"><strong>🔴 OPEN — Actual operating-box experiment and proof open<!-- /HARMOS-STATUS:ordered-enclosures --></strong></span>
+<!-- HARMOS-STATUS:ordered-enclosures --><span style="color:#16803c"><strong>🟢 SUPERSEDED (founder ruling 2026-12-09) — Route A PROVEN for the actual operator (KUN-ROUTE-A-PROOF.md: spectral contraction q=0.0625, certified residual 16/15, invariance via the certified box) and is STRICTLY STRONGER than the Route B enclosure: contraction gives the unique fixed point + geometric rate, which an enclosure does not. The first-box evidence served both routes (endpoints inward, escape 0/200 recorded); Route B remains a documented fallback should a future operator variant lose the contraction property<!-- /HARMOS-STATUS:ordered-enclosures --></strong></span>
 
 On a closed bounded real box $$[L,U]$$, prove that $$T$$ is continuous, preserves componentwise order, and satisfies $$L\le T(L)$$ and $$T(U)\le U$$. Iterating the endpoints then gives increasing lower bounds and decreasing upper bounds. If the fixed point is unique, both sequences converge to it and trap every trajectory started in the box. Alternatively, prove that the widths tend to zero.
 
