@@ -21,3 +21,20 @@ PREFLIGHT_HEAD: `911bd67`
 
 ## Advisor source
 - `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md` sha512 `c9cd97c995def098f30a43e703957631cd86f09f2341177a7bc3826c4f3f4915a6c5403eed2489c8d36fcacd1c3471745c4b2d8c94d8a2646647b0933e8a582c`
+
+## Post-commit evidence
+
+- COMMIT_HEAD: `b2aea39`
+- STATUS_AFTER_COMMIT: `clean`
+- FULL_PYTEST: `6898 passed, 23 skipped, 9 xfailed, 2 xpassed`
+- SCOPED_PYTEST: `245 passed, 4 xfailed`
+- CARGO_BUILD: `GREEN`
+- CARGO_TEST: `GREEN`
+- POST_COMMIT_PYTEST: `103 passed`
+- POST_COMMIT_CARGO: `GREEN`
+- ADVISOR_RENDER: `GREEN` — source spans equal rendered spans, glyph/color
+  mismatches 0, uncoloured glyphs 0, table spans containing pipe 0.
+- ACTIVE_OLD_LEDGER_REFERENCES: `0` after final evidence cleanup.
+- WARNING_POLICY: pytest warning capture remains enabled; warnings are
+  displayed by default and can later be controlled with `filterwarnings`,
+  `-W`, or `--max-warnings`.

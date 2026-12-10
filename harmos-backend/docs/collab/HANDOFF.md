@@ -8553,3 +8553,36 @@ Standing rules:
 Remaining next: hard rho_q binding with statement-carried `idx0`, D3 wire
 redesign, aggregator metadata semantics, and the remaining advisor reds.
 <!-- KUN-M3B-LAND-END -->
+
+<!-- KUN-M3B-FINAL-EVIDENCE-BEGIN -->
+## M3B final evidence — post-commit cross-check
+
+Final successful M3B tail received from the founder:
+
+- commit: `b2aea39`
+- status after commit: clean
+- full pytest: `6898 passed, 23 skipped, 9 xfailed, 2 xpassed`
+- scoped pytest: `245 passed, 4 xfailed`
+- `cargo build`: green
+- `cargo test`: green
+- post-commit pytest: `103 passed`
+- post-commit cargo: green
+- final marker: `M3B_COMPLETE_MARKER_8d2a`
+
+Earlier M3C and M3D red tails are stale and superseded. Their blocks must not be
+run against this clean tree.
+
+Pytest warnings in the final tails are non-fatal. Pytest captures and displays
+warnings by default; `-W`, `filterwarnings`, and `--max-warnings` can be used
+later if a warning ratchet is desired. Current warnings are third-party or
+deprecation warnings and did not affect the gate.
+
+Lean build cache was intentionally not deleted by M3B because the safety
+detector found text references containing `lean`. The references were prose or
+formalization documentation, not live `.lake/build` dependencies, but the
+conservative gate kept the cache. This remains a later cleanup option, not a
+blocker.
+
+Canonical logic source for all future protocol and soundness work remains
+`docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md`.
+<!-- KUN-M3B-FINAL-EVIDENCE-END -->

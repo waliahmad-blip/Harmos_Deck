@@ -3,7 +3,7 @@
 
 Scans every source file under src/harmos for sub-post-quantum primitives
 and compares the per-file counts against a frozen, founder-reviewed
-ledger (tests/pq_boundary_ledger.json). The contract is EXACT equality:
+ledger (tests/security_boundary_ledger.json). The contract is EXACT equality:
 
   - a count that GREW means a new sub-PQ site entered the tree  -> FAIL
   - a count that SHRANK means a conversion happened and the

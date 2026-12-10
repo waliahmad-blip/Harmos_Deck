@@ -59,7 +59,7 @@ matching. Entries are validated on every run: a malformed entry, an entry
 outside the scan roots, or an entry whose file no longer exists (stale) is exit
 2, because a stale exception is a re-entry hole. Allowlisted files are exempt
 from Invariant B only. Adding an entry is a reviewed change, held to the same
-standard as ``tests/pq_boundary_ledger.json``: a reason is mandatory, the list
+standard as ``tests/security_boundary_ledger.json``: a reason is mandatory, the list
 stays minimal, and it only shrinks without explicit sign-off.
 
 Scope and limits
