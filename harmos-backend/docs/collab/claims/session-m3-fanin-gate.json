@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "c8663003eb78dedec7dceac9fa29286a39e55393efbdbd266f9c3a6c14728d1a7154a43199e49e9dfc8d33889e7240b32a0e21ecdf86688b171115a32b7fe536",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "1b30a2e",
+  "note": "M3 fan-in graph hard gate tool, docs, tests, and computed-graph verification.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "m3-fanin-gate",
+  "started_utc": "2026-12-11T13:27:22Z"
+}

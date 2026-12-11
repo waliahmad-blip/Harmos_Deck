@@ -8736,7 +8736,7 @@ Q300 profile remains advisor-gated.
 <!-- KUN-M1-LAND-END -->
 
 
-<- KUN-Q300-FORMAL-PREP-LAND-BEGIN -->
+<!-- KUN-Q300-FORMAL-PREP-LAND-BEGIN -->
 ## Q300 formal prep landing
 
 Landed after M1 green commit `5d72e02`.
@@ -8758,4 +8758,30 @@ excluding known live/external tests, and post-commit checks.
 
 Next: A1/A3/A5/E1/E2 theorem work and advisor review. Q300 profile remains
 advisor-gated.
-<- KUN-Q300-FORMAL-PREP-LAND-END -->
+<!-- KUN-Q300-FORMAL-PREP-LAND-END -->
+
+
+<!-- KUN-M3-FANIN-GATE-LAND-BEGIN -->
+## M3 landing — fan-in graph hard gate
+
+Landed after Q300 formal prep commit.
+
+* `dev/kun/fanin_gate.py` computes affected tests from touched paths.
+* `tests/test_kun_fanin_gate.py` pins the gate.
+* The fan-in graph was printed and verified for a real touched source path.
+* No future landing block may use a hand-written scoped test list unless it
+  also prints and verifies the computed fan-in graph with `--check`.
+* Known live/external tests remain explicitly excluded from deterministic unit gates.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, fan-in CLI check, fan-in scoped pytest,
+quick pytest, deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: A1/A3/A5/E1/E2 theorem work and advisor review. Q300 profile remains
+advisor-gated.
+<!-- KUN-M3-FANIN-GATE-LAND-END -->

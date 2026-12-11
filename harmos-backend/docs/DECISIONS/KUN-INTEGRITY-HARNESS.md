@@ -82,3 +82,12 @@ python dev/kun/integrity_harness.py --claims docs/collab/claims/mine.json
 python dev/kun/integrity_harness.py --registry dev/kun/challenge_registry.json
 
 Reports: `/tmp/kun_integrity/integrity.{json,txt}`.
+
+
+<!-- M3-FANIN-GATE-BEGIN -->
+## M3 fan-in graph hard gate
+
+`dev/kun/fanin_gate.py` is now the hard gate for computing affected tests.
+The existing integrity harness remains the read-only inventory and ownership
+helper; the new tool is the enforceable scoped-test gate.
+<!-- M3-FANIN-GATE-END -->

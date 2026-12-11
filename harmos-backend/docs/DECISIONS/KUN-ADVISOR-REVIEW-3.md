@@ -560,7 +560,7 @@ average or max-pick across V-A/V-B/V-C/V-D.
 <!-- KUN300-Q300-CLOSEOUT-END -->
 
 
-<- Q300-FORMAL-PREP-LANDED -->
+<!-- Q300-FORMAL-PREP-LANDED -->
 ## Q300 formal prep landed
 
 The Q300 formal prep packet records A1/A3/A5/E3 research gates and the
@@ -568,4 +568,4 @@ evidence-to-green matrix. No production Q300 hash is selected. The reviewed
 wide-state hash candidate remains open. Q300 red gates remain open. No red
 gate is flipped. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
-<- /Q300-FORMAL-PREP-LANDED -->
+<!-- /Q300-FORMAL-PREP-LANDED -->
