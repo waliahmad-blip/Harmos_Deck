@@ -58,3 +58,11 @@ flip any red gate.
 The E1/E2 sourced theorem locator register is a research artifact. It does not
 declare a final advisor review and does not flip any red gate.
 <!-- /E1E2-THEOREM-LOCATOR-FINAL -->
+
+
+<!-- A1A4A5-PACKETS-FINAL -->
+## A1/A4/A5 evidence packet note
+
+The A1/A4/A5 evidence packets are not a final advisor review and do not flip
+any red gate.
+<!-- /A1A4A5-PACKETS-FINAL -->

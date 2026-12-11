@@ -66,3 +66,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- A1A4A5-E1E2-RELATION-BEGIN -->
+## A1/A4/A5 relation
+
+The A1/A4/A5 evidence packets do not change the E1/E2 sourced theorem locator
+register or the parameter-mapping status. Theorem applicability remains
+NOT ESTABLISHED.
+<!-- A1A4A5-E1E2-RELATION-END -->

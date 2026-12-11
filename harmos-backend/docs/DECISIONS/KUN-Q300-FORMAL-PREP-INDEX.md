@@ -64,3 +64,12 @@ The E1/E2 sourced theorem locator register and parameter-mapping status are
 now linked from the Q300 formal prep packet. They do not discharge E1, E2,
 E3, A1, A3, or A5. No end-to-end I300 figure is established.
 <!-- /E1E2-THEOREM-LOCATOR-FORMAL-PREP -->
+
+
+<!-- A1A4A5-PACKETS-FORMAL-PREP -->
+## A1/A4/A5 evidence packets landed
+
+The refreshed A1, A4, and A5 evidence packets are linked from the Q300 formal
+prep packet. They do not discharge A1, A4, A5, E1, E2, or E3. No end-to-end
+I300 figure is established.
+<!-- /A1A4A5-PACKETS-FORMAL-PREP -->

@@ -591,3 +591,14 @@ applicability, does not establish parameter mapping, and does not establish an
 end-to-end I300 figure. Q300 red gates remain open. No red gate is flipped.
 E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- E1E2-THEOREM-LOCATOR-END -->
+
+
+<!-- A1A4A5-PACKETS-LANDED -->
+## A1/A4/A5 evidence packet note
+
+The A1 commitment review, A4 Q300 profile gate, and A5 equal-security
+alternatives packets are research artifacts. No production Q300 hash is
+selected. The reviewed wide-state hash candidate remains open. Q300 red gates
+remain open. No red gate is flipped. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- /A1A4A5-PACKETS-LANDED -->

@@ -8841,3 +8841,29 @@ post-commit checks.
 Next: A1 Q300 commitment review, A5 sourced alternatives comparison, E1/E2
 theorem mapping, then E3 figure assembly. Q300 profile remains advisor-gated.
 <!-- KUN-E1E2-THEOREM-LOCATOR-LAND-END -->
+
+
+<!-- KUN-A1A4A5-PACKETS-LAND-BEGIN -->
+## A1/A4/A5 landing — evidence packets
+
+Landed after E1/E2 sourced theorem locator commit `42feb29`.
+
+* `KUN-Q300-A1-COMMITMENT-REVIEW-PACKET.md`.
+* `KUN-Q300-A4-PROFILE-GATE.md`.
+* `KUN-Q300-A5-EQUAL-SECURITY-PACKET.md`.
+* `dev/kun/a1_a4_a5_evidence_gates.json`.
+* `tests/test_kun_q300_a1_a4_a5_packets.py`.
+* M3 fan-in graph hard gate used with `--check`.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, M3 fan-in CLI check, fan-in scoped pytest,
+quick pytest, deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: A1 formal commitment review, A5 sourced alternatives comparison, E1/E2
+theorem mapping, then E3 figure assembly. Q300 profile remains advisor-gated.
+<!-- KUN-A1A4A5-PACKETS-LAND-END -->

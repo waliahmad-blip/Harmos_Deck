@@ -58,3 +58,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- A5-EQUAL-SECURITY-PACKET-LANDED -->
+## A5 equal-security packet landed
+
+The refreshed A5 equal-security alternatives packet records the sourcing and
+normalization axes for WHIR, STIR, and BaseFold. Equal-security comparison
+remains NOT ESTABLISHED.
+<!-- /A5-EQUAL-SECURITY-PACKET-LANDED -->

@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "fdcefbf4d5364797235f45141ecaa24fd098cae395a5ee1824d17a6167eb4c2ecbbc1e349e53026f378b57aef0b5afc8e27cc001fdbad0d1adcfa662edc68523",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "42feb29",
+  "note": "Refreshed A1/A4/A5 evidence packets from /tmp sidework with current source hashes.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "a1-a4-a5-evidence-packets",
+  "started_utc": "2026-12-11T17:20:36Z"
+}

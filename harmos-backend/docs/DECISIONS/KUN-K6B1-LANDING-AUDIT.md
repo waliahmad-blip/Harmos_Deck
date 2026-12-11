@@ -134,3 +134,16 @@ PREFLIGHT_HEAD: `911bd67`
 * no red gate flipped;
 * no end-to-end I300 figure established.
 <!-- /E1E2-LANDED -->
+
+
+<!-- A1A4A5-LANDED -->
+## A1/A4/A5 evidence packets landed
+
+* A1 commitment review packet;
+* A4 Q300 profile gate;
+* A5 equal-security alternatives packet;
+* machine-readable evidence gate JSON;
+* executable evidence-packet tests;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<!-- /A1A4A5-LANDED -->

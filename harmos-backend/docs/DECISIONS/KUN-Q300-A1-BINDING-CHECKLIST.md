@@ -50,3 +50,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- A1-COMMITMENT-PACKET-LANDED -->
+## A1 commitment review packet landed
+
+The refreshed A1 commitment review packet records evidence available from A2
+and the formal artifacts still required before any `q300-binding` flip.
+No production Q300 hash is selected. Q300 red gates remain open.
+<!-- /A1-COMMITMENT-PACKET-LANDED -->
