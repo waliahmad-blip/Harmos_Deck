@@ -1,0 +1,26 @@
+{
+  "advisor_sha512": "dab85e1c02fab3294d4f954ea20946f6edcfdc58cd2529e3dcc86770b0b694a159e9e6cf36203f3dae95a2950152b9e3f817702052c42928f9198cfca6f5e31d",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "5825ce2",
+  "note": "M1 shared challenge derivation reland with live challenge_sites_inventory regeneration and % P-preserving Python wrapper.",
+  "paths": [
+    "harmos-backend/src/harmos/lib/kun/challenge_sites.py",
+    "harmos-kun-rs/src/challenge_sites.rs",
+    "harmos-backend/dev/kun/challenge_registry.json",
+    "harmos-backend/docs/DECISIONS/KUN-M1-CHALLENGE-SITES.md",
+    "harmos-backend/tests/test_kun_challenge_sites.py",
+    "harmos-backend/docs/collab/claims/session-m1-shared-challenge.json",
+    "harmos-backend/docs/collab/challenge_sites_inventory.json",
+    "harmos-backend/dev/kun/k6_i300_parameters.json"
+  ],
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "m1-reland-v2",
+  "started_utc": "2026-12-11T09:52:50Z"
+}

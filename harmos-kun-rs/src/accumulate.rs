@@ -105,18 +105,7 @@ mod tests {
     use crate::recursion::{Certificate, Statement};
 
     fn fs_alphas(roots: &[[u8; 64]], r: usize) -> Vec<u64> {
-        (0..r)
-            .map(|k| {
-                let d = h(&[
-                    b"kun/batch/alpha".as_slice(),
-                    &roots[k][..],
-                    &(k as u32).to_be_bytes()[..],
-                ]);
-                let mut b = [0u8; 16];
-                b.copy_from_slice(&d[..16]);
-                (u128::from_be_bytes(b) % (P as u128)) as u64
-            })
-            .collect()
+        crate::challenge_sites::alphas(&roots[..r])
     }
 
     fn fixture_cert(seed: u8) -> Certificate {

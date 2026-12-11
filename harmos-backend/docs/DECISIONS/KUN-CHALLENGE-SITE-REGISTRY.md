@@ -114,3 +114,12 @@ The 3-argument `kun/batch/rho` challenge is now hard-bound by `verify_inner` to
 a statement-carried canonical `idx0`. The 2-argument base rho remains bound to
 `outer_roots[0]`. The former chain-consistency fallback is retired.
 <!-- M4-HARD-RHO-BINDING-END -->
+
+<!-- M1-SHARED-CHALLENGE-BEGIN -->
+## M1 addendum — shared derivation module landed
+
+Python and Rust production FS challenge draws now delegate to
+`challenge_sites` modules. The registry file is
+`dev/kun/challenge_registry.json`. The hard gate is
+`tests/test_kun_challenge_sites.py`. No Q300 red gate is flipped.
+<!-- M1-SHARED-CHALLENGE-END -->

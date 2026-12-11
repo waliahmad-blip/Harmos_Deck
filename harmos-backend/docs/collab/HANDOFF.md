@@ -8711,3 +8711,26 @@ excluding known live/external tests, and post-commit checks.
 Next: A1 Q300 commitment review, A3 formal FS reduction, and A5 sourced
 alternatives comparison. Q300 profile remains advisor-gated.
 <!-- KUN-Q300-CLOSEOUT-LAND-END -->
+
+<!-- KUN-M1-LAND-BEGIN -->
+## M1 landing — shared challenge derivation sites
+
+Landed after Q300 closeout commit `5825ce2`.
+
+* Python/Rust `challenge_sites` modules.
+* Python/Rust production wrappers delegate to canonical challenge derivation.
+* `dev/kun/challenge_registry.json` hard registry.
+* `docs/collab/challenge_sites_inventory.json` regenerated from live source.
+* New tests: `tests/test_kun_challenge_sites.py`.
+* Q300 red gates unchanged; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, scoped pytest including challenge
+discipline, deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: A1 Q300 commitment review, A3 formal FS reduction, A5 sourced
+alternatives comparison, E1/E2 theorem mapping, then E3 figure assembly.
+Q300 profile remains advisor-gated.
+<!-- KUN-M1-LAND-END -->

@@ -112,10 +112,7 @@ pub fn h(parts: &[&[u8]]) -> [u8; 64] {
 }
 
 fn challenge(parts: &[&[u8]]) -> u64 {
-    let d = h(parts);
-    let mut b = [0u8; 16];
-    b.copy_from_slice(&d[..16]);
-    (u128::from_be_bytes(b) % (P as u128)) as u64
+    crate::challenge_sites::challenge(parts)
 }
 
 fn enc(x: u64) -> [u8; 4] {

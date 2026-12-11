@@ -61,3 +61,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+<!-- M1-SHARED-CHALLENGE-LANDED -->
+## M1 shared challenge module landed
+
+The `M1` shared derivation module landed after the Q300 closeout dossier.
+This is an engineering correctness hardening step. It does not discharge A1,
+A3, A5, E1, E2, or E3. Q300 red gates remain open. No end-to-end I300 figure
+is established.
+<!-- /M1-SHARED-CHALLENGE-LANDED -->

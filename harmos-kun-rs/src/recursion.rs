@@ -8,10 +8,7 @@ use crate::batched_r1cs::{build_cs, satisfy};
 pub const TAG_STMT: &[u8] = b"kun/recur/stmt/v1\x00";
 
 fn fs_challenge(parts: &[&[u8]]) -> u64 {
-    let d = crate::batched::h(parts);
-    let mut b = [0u8; 16];
-    b.copy_from_slice(&d[..16]);
-    (u128::from_be_bytes(b) % (crate::batched::P as u128)) as u64
+    crate::challenge_sites::challenge(parts)
 }
 
 #[derive(Clone, Debug)]
@@ -243,18 +240,7 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if cert.witness.iter().any(|v| *v >= P) {
         return false;
     }
-    let expect_alphas: Vec<u64> = (0..s.r)
-        .map(|k| {
-            let d = h(&[
-                b"kun/batch/alpha".as_slice(),
-                &s.chain_roots[k][..],
-                &(k as u32).to_be_bytes()[..],
-            ]);
-            let mut b = [0u8; 16];
-            b.copy_from_slice(&d[..16]);
-            (u128::from_be_bytes(b) % (P as u128)) as u64
-        })
-        .collect();
+    let expect_alphas: Vec<u64> = crate::challenge_sites::alphas(&s.chain_roots);
     if expect_alphas != s.alphas {
         return false;
     }

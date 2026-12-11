@@ -67,3 +67,12 @@ It does not add a Poseidon2 challenge role and does not change production FS
 challenge discipline. Production FS challenge sites remain SHA-512 128-bit
 draws mod P.
 <!-- Q300-CLOSEOUT-CHALLENGE-END -->
+
+<!-- M1-SHARED-DERIVATION-BEGIN -->
+## M1 — shared derivation module landed
+
+Production FS challenge sites remain SHA-512 128-bit draws mod P. Python and
+Rust now delegate challenge derivation to `challenge_sites` modules, closing
+the structural root cause of duplicate named challenge derivations.
+No Poseidon2 challenge role is introduced. No Q300 red gate is flipped.
+<!-- M1-SHARED-DERIVATION-END -->

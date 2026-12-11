@@ -1,0 +1,29 @@
+{
+  "canonical_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "enforcement": {
+    "python_wrapper": "src/harmos/lib/kun/batched.py::_challenge delegates to challenge_sites.challenge and preserves % P",
+    "registry_test": "tests/test_kun_challenge_sites.py",
+    "rust_wrapper": "harmos-kun-rs/src/batched.rs::challenge delegates to challenge_sites::challenge"
+  },
+  "primitive": "SHA-512 128-bit draw mod P",
+  "schema": "kun/challenge-sites/v1",
+  "tags": {
+    "kun/batch/alpha": {
+      "python": "src/harmos/lib/kun/challenge_sites.py",
+      "roles": [
+        "alpha",
+        "alphas"
+      ],
+      "rust": "harmos-kun-rs/src/challenge_sites.rs"
+    },
+    "kun/batch/rho": {
+      "python": "src/harmos/lib/kun/challenge_sites.py",
+      "roles": [
+        "rho_base",
+        "rho_q"
+      ],
+      "rust": "harmos-kun-rs/src/challenge_sites.rs"
+    }
+  },
+  "version_discipline": "every future figure must cite verifier version and security game"
+}

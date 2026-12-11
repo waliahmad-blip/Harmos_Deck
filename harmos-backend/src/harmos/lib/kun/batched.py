@@ -44,7 +44,9 @@ def _h(*parts: bytes) -> bytes:
 
 
 def _challenge(*parts: bytes) -> int:
-    return int.from_bytes(_h(*parts)[:16], "big") % P
+    from harmos.lib.kun import challenge_sites
+    # SHA-512 128-bit draw mod P is implemented in challenge_sites.challenge.
+    return challenge_sites.challenge(*parts) % P
 
 
 def _enc(x: int) -> bytes:
