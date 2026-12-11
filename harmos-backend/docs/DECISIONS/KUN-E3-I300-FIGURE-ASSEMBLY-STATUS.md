@@ -71,3 +71,11 @@ The A2 benchmark does not discharge E1 theorem mapping, E2 theorem
 specification, or page-image residuals. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- A2-WIDE-DIGEST-NOTE-END -->
+
+<!-- Q300-CLOSEOUT-E3-BEGIN -->
+## Q300 closeout relation
+
+The Q300 closeout dossier does not discharge E1 theorem mapping, E2 theorem
+specification, or page-image residuals. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- Q300-CLOSEOUT-E3-END -->

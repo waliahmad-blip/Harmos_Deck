@@ -58,3 +58,11 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+<!-- Q300-CLOSEOUT-A2-BEGIN -->
+## Q300 closeout relation
+
+This benchmark is evidence for the wide-digest measurement row. It is not a
+production hash selection. The reviewed wide-state hash candidate remains open.
+Q300 red gates remain open. No red gate is flipped.
+<!-- Q300-CLOSEOUT-A2-END -->

@@ -25,3 +25,11 @@ No production Q300 hash is selected. The reviewed wide-state hash candidate rema
 The canonical advisor ledger's red gates are unchanged. E3 remains blocked;
 no end-to-end I300 figure is established.
 <!-- A2-WIDE-DIGEST-BENCHMARK-END -->
+
+<!-- Q300-CLOSEOUT-FINAL-BEGIN -->
+## Q300 closeout dossier note
+
+The Q300 closeout dossier records the remaining evidence gates. It does not
+declare a final advisor review, does not flip a red gate, and does not
+establish an end-to-end I300 or Q300 figure.
+<!-- Q300-CLOSEOUT-FINAL-END -->

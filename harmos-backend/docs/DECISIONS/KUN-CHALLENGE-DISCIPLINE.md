@@ -58,3 +58,12 @@ The A2 wide-digest benchmark is not a production challenge role and is not
 part of the KUN proof wire. No Poseidon2 challenge role is introduced by A2.
 Production FS challenge discipline remains SHA-512 128-bit draws mod P.
 <!-- A2-NO-CHALLENGE-ROLE-END -->
+
+<!-- Q300-CLOSEOUT-CHALLENGE-BEGIN -->
+## Q300 closeout challenge note
+
+The Q300 closeout dossier records challenge sites and FS research questions.
+It does not add a Poseidon2 challenge role and does not change production FS
+challenge discipline. Production FS challenge sites remain SHA-512 128-bit
+draws mod P.
+<!-- Q300-CLOSEOUT-CHALLENGE-END -->

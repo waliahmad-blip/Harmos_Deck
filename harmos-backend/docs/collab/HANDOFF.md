@@ -8689,3 +8689,25 @@ post-commit checks.
 Next: Q300 reviewed-candidate work remains advisor-gated. E1 theorem
 mapping and E2 theorem specification remain research tasks.
 <!-- KUN-A2-LAND-END -->
+
+<!-- KUN-Q300-CLOSEOUT-LAND-BEGIN -->
+## Q300 closeout dossier landing
+
+Landed after A2 green commit `dcc9ce9`.
+
+* Q300 closeout plan with evidence-to-green matrix.
+* A3 noninteractive transcript / FS reduction research map.
+* A5 WHIR / STIR / BaseFold equal-security comparison plan.
+* New tests: `tests/test_kun_q300_closeout_docs.py`.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, scoped pytest, deterministic unit gate
+excluding known live/external tests, and post-commit checks.
+
+Next: A1 Q300 commitment review, A3 formal FS reduction, and A5 sourced
+alternatives comparison. Q300 profile remains advisor-gated.
+<!-- KUN-Q300-CLOSEOUT-LAND-END -->

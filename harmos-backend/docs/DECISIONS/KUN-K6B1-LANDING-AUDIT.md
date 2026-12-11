@@ -86,3 +86,14 @@ PREFLIGHT_HEAD: `911bd67`
 * no production hash selection;
 * E3 no-figure status unchanged.
 <!-- /A2-LANDED -->
+
+<!-- Q300-CLOSEOUT-LANDED -->
+## Q300 closeout dossier landed
+
+* evidence-to-green matrix for all Q300 red gates;
+* exact transcript and challenge-site research surface;
+* WHIR / STIR / BaseFold equal-security comparison plan;
+* executable closeout-doc tests;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<!-- /Q300-CLOSEOUT-LANDED -->

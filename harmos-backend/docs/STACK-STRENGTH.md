@@ -581,3 +581,10 @@ A2 is a benchmark artifact. It does not publish a new I300 bit-strength
 figure, does not establish a Q300 profile, and does not change the honest
 stack-strength ceiling.
 <!-- A2-NO-FIGURE-END -->
+
+<!-- Q300-CLOSEOUT-NO-FIGURE-BEGIN -->
+## Q300 closeout figure boundary
+
+The Q300 closeout dossier does not publish a new I300 or Q300 bit-strength
+figure and does not change the honest stack-strength ceiling.
+<!-- Q300-CLOSEOUT-NO-FIGURE-END -->

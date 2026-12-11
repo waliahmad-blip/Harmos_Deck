@@ -545,3 +545,16 @@ E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 Every future figure must cite verifier version and security game. Never
 average or max-pick across V-A/V-B/V-C/V-D.
 <!-- KUN300-A2-WIDE-DIGEST-END -->
+
+<!-- KUN300-Q300-CLOSEOUT-BEGIN -->
+## KUN300 Q300 closeout dossier note
+
+A2 landed a 1,024-bit wide-digest benchmark, but no production Q300 hash is
+selected and no red gate is flipped. The Q300 closeout dossier records the
+evidence-to-green matrix, exact transcript research surface, and alternatives
+research plan.
+
+E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+Every future figure must cite verifier version and security game. Never
+average or max-pick across V-A/V-B/V-C/V-D.
+<!-- KUN300-Q300-CLOSEOUT-END -->

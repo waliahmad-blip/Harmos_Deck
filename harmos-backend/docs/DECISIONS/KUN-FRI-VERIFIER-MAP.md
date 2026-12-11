@@ -73,3 +73,10 @@ The A2 wide-digest benchmark does not alter the production verifier path.
 The serialized BatchedProof wire still carries only the final round root
 after M5, and r is still derived from domain shape.
 <!-- A2-VERIFIER-PATH-NOTE-END -->
+
+<!-- Q300-CLOSEOUT-VERIFIER-BEGIN -->
+## Q300 closeout verifier-path note
+
+The Q300 closeout dossier does not alter the production verifier path.
+The M5 final-root-only serialized BatchedProof wire remains authoritative.
+<!-- Q300-CLOSEOUT-VERIFIER-END -->

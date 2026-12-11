@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "67beba7fdbce3efd1c253341b0d439923a5f7c85f0d18bdaea77558992ac702f60da8eb2d7ab4ec47b91d476f2d70dbe432fe41ee03dfd953e5496178227e12d",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "dcc9ce9",
+  "note": "Q300 closeout plan, transcript research map, alternatives plan, and evidence-to-green matrix with exact phrases and normalized tests.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "q300-closeout-final",
+  "started_utc": "2026-12-11T01:05:19Z"
+}
