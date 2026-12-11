@@ -1,0 +1,70 @@
+{
+  "canonical_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "challenge_order": [
+    {
+      "inputs": [
+        "root0"
+      ],
+      "role": "rho_base",
+      "tag": "kun/batch/rho"
+    },
+    {
+      "inputs": [
+        "root0",
+        "idx0_be32"
+      ],
+      "role": "rho_q",
+      "tag": "kun/batch/rho"
+    },
+    {
+      "inputs": [
+        "chain_roots[k]",
+        "k_be32"
+      ],
+      "role": "alpha_k",
+      "tag": "kun/batch/alpha"
+    }
+  ],
+  "derived_not_on_wire": {
+    "r": "derived from n0, final_size, and fold_factor by decomposition"
+  },
+  "exact_serialized_fields": [
+    "trace_count",
+    "n0",
+    "final_size",
+    "q",
+    "fold_factor",
+    "root0",
+    "rho",
+    "query_chain_section_length",
+    "query.chain_roots.length",
+    "query.chain_roots",
+    "query.qfinal",
+    "final_root_section_length",
+    "final_root",
+    "final_values.length",
+    "final_values",
+    "query_detail_section_length",
+    "query.idx0",
+    "query.group0",
+    "query.path0",
+    "query.levels"
+  ],
+  "m3_hard_gate": "every future landing block must call dev/kun/fanin_gate.py with --check",
+  "no_average_rule": "never average or max-pick across V-A/V-B/V-C/V-D",
+  "no_figure_marker": "NO_I300_END_TO_END_FIGURE_ESTABLISHED",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "schema": "kun/noninteractive-transcript/v1",
+  "statement_canonical_tail": [
+    "chain_roots",
+    "idx0_be32"
+  ],
+  "status": "SPECIFICATION_ONLY_NOT_ESTABLISHED",
+  "version_rule": "every future figure must cite verifier version and security game"
+}

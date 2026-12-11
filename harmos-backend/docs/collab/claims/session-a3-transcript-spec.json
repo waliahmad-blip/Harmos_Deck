@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "8b5783acb262caee2a18c611cd31525850b9041364edcd4391e4b805a2bbae60b344e4f7f8f584d84ae81f0757b3be206ac26dd67f9b665b5492723011897ffc",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "4b186d2",
+  "note": "A3 exact transcript specification and FS reduction applicability register; no figure, no red flip.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "a3-exact-transcript-spec",
+  "started_utc": "2026-12-11T15:37:57Z"
+}

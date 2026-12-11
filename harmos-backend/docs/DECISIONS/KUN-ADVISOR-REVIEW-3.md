@@ -569,3 +569,14 @@ wide-state hash candidate remains open. Q300 red gates remain open. No red
 gate is flipped. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- /Q300-FORMAL-PREP-LANDED -->
+
+
+<!-- A3-EXACT-TRANSCRIPT-BEGIN -->
+## A3 exact transcript specification note
+
+The A3 exact transcript specification and FS reduction applicability register
+are recorded as research artifacts. They do not prove a CMS19-style theorem,
+do not establish a noninteractive forgery probability, and do not establish
+quantum work. Q300 red gates remain open. No red gate is flipped.
+E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- A3-EXACT-TRANSCRIPT-END -->

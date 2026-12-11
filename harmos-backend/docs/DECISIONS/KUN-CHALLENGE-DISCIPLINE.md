@@ -76,3 +76,13 @@ Rust now delegate challenge derivation to `challenge_sites` modules, closing
 the structural root cause of duplicate named challenge derivations.
 No Poseidon2 challenge role is introduced. No Q300 red gate is flipped.
 <!-- M1-SHARED-DERIVATION-END -->
+
+
+<!-- A3-CHALLENGE-ORDER-BEGIN -->
+## A3 challenge-order note
+
+The A3 exact transcript specification records the production FS challenge
+order and the shared `challenge_sites` derivation roles. No Poseidon2
+challenge role is introduced. Production FS challenge discipline remains
+SHA-512 128-bit draws mod P.
+<!-- A3-CHALLENGE-ORDER-END -->

@@ -46,3 +46,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- A3-EXACT-TRANSCRIPT-LANDED -->
+## A3 exact transcript landed
+
+The exact transcript specification and FS reduction applicability register
+are now linked from the Q300 formal prep packet. They do not discharge A3,
+A1, A5, E1, E2, or E3. No end-to-end I300 figure is established.
+<!-- /A3-EXACT-TRANSCRIPT-LANDED -->

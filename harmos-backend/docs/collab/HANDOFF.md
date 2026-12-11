@@ -8785,3 +8785,30 @@ post-commit checks.
 Next: A1/A3/A5/E1/E2 theorem work and advisor review. Q300 profile remains
 advisor-gated.
 <!-- KUN-M3-FANIN-GATE-LAND-END -->
+
+
+<!-- KUN-A3-TRANSCRIPT-LAND-BEGIN -->
+## A3 landing — exact transcript specification
+
+Landed after M3 fan-in graph hard gate commit `4b186d2`.
+
+* Exact M5 serialized transcript order.
+* Machine-readable `dev/kun/transcript_order.json`.
+* FS reduction applicability register with explicit NOT ESTABLISHED cells.
+* New tests: `tests/test_kun_noninteractive_transcript.py`.
+* M3 fan-in graph hard gate used with `--check` for scoped test selection.
+* No noninteractive forgery probability is established.
+* No quantum work figure is established.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, M3 fan-in CLI check, fan-in scoped pytest,
+quick pytest, deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: A1 Q300 commitment review, A5 sourced alternatives comparison, E1/E2
+theorem mapping, then E3 figure assembly. Q300 profile remains advisor-gated.
+<!-- KUN-A3-TRANSCRIPT-LAND-END -->

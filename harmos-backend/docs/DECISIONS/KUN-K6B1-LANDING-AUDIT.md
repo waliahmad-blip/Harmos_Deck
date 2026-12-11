@@ -99,7 +99,7 @@ PREFLIGHT_HEAD: `911bd67`
 <!-- /Q300-CLOSEOUT-LANDED -->
 
 
-<- Q300-FORMAL-PREP-LANDED-AUDIT -->
+<!-- Q300-FORMAL-PREP-LANDED-AUDIT -->
 ## Q300 formal prep landed
 
 * A1 Q300 binding checklist;
@@ -109,4 +109,16 @@ PREFLIGHT_HEAD: `911bd67`
 * evidence-to-green master matrix;
 * no red gate flipped;
 * no end-to-end I300 figure established.
-<- /Q300-FORMAL-PREP-LANDED-AUDIT -->
+<!-- /Q300-FORMAL-PREP-LANDED-AUDIT -->
+
+
+<!-- A3-LANDED -->
+## A3 exact transcript specification landed
+
+* exact M5 serialized transcript order recorded;
+* challenge order and domain tags recorded;
+* FS reduction applicability register recorded as NOT ESTABLISHED;
+* machine-readable transcript_order.json added;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<!-- /A3-LANDED -->

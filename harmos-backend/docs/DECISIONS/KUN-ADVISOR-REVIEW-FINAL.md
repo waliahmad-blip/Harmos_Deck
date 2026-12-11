@@ -35,10 +35,18 @@ establish an end-to-end I300 or Q300 figure.
 <!-- Q300-CLOSEOUT-FINAL-END -->
 
 
-<- Q300-FORMAL-PREP-FINAL -->
+<!-- Q300-FORMAL-PREP-FINAL -->
 ## Q300 formal prep note
 
 The Q300 formal prep packet is a research artifact. It does not declare a
 final advisor review, does not flip a red gate, and does not establish an
 end-to-end I300 or Q300 figure.
-<- /Q300-FORMAL-PREP-FINAL -->
+<!-- /Q300-FORMAL-PREP-FINAL -->
+
+
+<!-- A3-EXACT-TRANSCRIPT-FINAL -->
+## A3 exact transcript note
+
+The A3 transcript specification is not a final advisor review and does not
+flip any red gate.
+<!-- /A3-EXACT-TRANSCRIPT-FINAL -->
