@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "4948363ee245f9403c85a1fa9886ae3387e389d33b6ea08d1b0588b91a9eabf2566412a4e8b0244db61ebf9bf1e4ee43a8a39948eadf268c2535c8c410a4b6d2",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "a47965c",
+  "note": "Corrected M6 ProofMetadata truthful semantics after old block crashed in stage helper.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "m6-metadata-truthful-resume",
+  "started_utc": "2026-12-11T18:36:27Z"
+}

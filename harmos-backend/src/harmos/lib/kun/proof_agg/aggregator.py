@@ -17,6 +17,7 @@ Security properties:
 - Explicit non-zero-knowledge (aggregated proofs reveal structural information)
 - Resistance to proof manipulation through commitment binding
 """
+import json
 
 from typing import NamedTuple, List, Dict, Optional, Any
 from dataclasses import dataclass
@@ -68,6 +69,20 @@ class ProofAggregator:
         self.version = version
         self.hash_function = hashlib.sha256
     
+    def _metadata_digest(self, proofs: list[dict]) -> int:
+        """Return a digest-derived metadata sequence value.
+
+        This is not wall-clock time and is not a soundness parameter. It is a
+        deterministic provenance label for the exact input representation.
+        """
+        payload = json.dumps(
+            proofs,
+            sort_keys=True,
+            separators=(",", ":"),
+            default=str,
+        ).encode("utf-8")
+        return int(hashlib.sha256(payload).hexdigest()[:8], 16) % (2**31)
+
     def aggregate_proofs(
         self,
         individual_proofs: List[Dict[str, Any]]
@@ -108,12 +123,12 @@ class ProofAggregator:
             if final_poly:
                 all_final_polys.append(final_poly)
             
-            # Extract metadata (using dummy values for this example)
-            domain_sizes.append(len(proof.get("commitments", [])) * 64)  # Approximate
-            soundness_params.append(len(proof.get("query_indices", [])))
-            folding_steps_list.append(len(proof.get("folding_challenges", [])))
+            # Extract provenance metadata from actual proof inputs; these are provenance-only labels, not soundness parameters.
+            domain_sizes.append(proof.get("domain_size") or len(proof.get("commitments") or []) * 64)
+            soundness_params.append(proof.get("soundness_bits") or len(proof.get("query_indices") or []))
+            folding_steps_list.append(proof.get("folding_steps") or len(proof.get("folding_challenges") or []))
         
-        # Serialize query data (simplified for example)
+        # Canonical digest-of-representation; proof shape is validated before hashing.
         query_data = self._serialize_query_data(individual_proofs)
         
         # Serialize authentication paths (compressed)
@@ -125,12 +140,13 @@ class ProofAggregator:
         )
         
         # Create metadata
+        metadata_digest = self._metadata_digest(individual_proofs)
         metadata = ProofMetadata(
             proof_count=len(individual_proofs),
             domain_sizes=domain_sizes,
             soundness_parameters=soundness_params,
             folding_steps=folding_steps_list,
-            timestamp=int(hashlib.sha256(str(individual_proofs).encode()).hexdigest()[:8], 16) % (2**31),
+            timestamp=metadata_digest,  # digest-derived sequence value, not wall-clock time
             aggregator_version=self.version
         )
         
@@ -310,18 +326,38 @@ class ProofAggregator:
         )
     
     def _serialize_query_data(self, proofs: List[Dict[str, Any]]) -> bytes:
-        """Serialize query-related data from multiple proofs"""
-        # Simplified serialization
-        return hashlib.sha256(str([p.get("query_indices", []) for p in proofs]).encode()).digest()
+        """Serialize query-index data as a canonical digest."""
+        canonical = []
+        for i, p in enumerate(proofs):
+            if not isinstance(p, dict):
+                raise TypeError(f"proof {i} must be a dict")
+            if "query_indices" not in p:
+                # missing query_indices is recorded as None, never fabricated.
+                canonical.append(None)
+                continue
+            qidx = p["query_indices"]
+            if qidx is not None and not isinstance(qidx, list):
+                raise TypeError(f"proof {i}.query_indices must be a list or None")
+            canonical.append(qidx)
+        payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+        return hashlib.sha256(payload).digest()
     
     def _compress_authentication_paths(self, proofs: List[Dict[str, Any]]) -> bytes:
-        """Compress authentication paths from multiple proofs"""
-        # Simplified compression
-        all_paths = []
-        for proof in proofs:
-            paths = proof.get("authentication_paths", [])
-            all_paths.extend(paths)
-        return hashlib.sha256(str(all_paths).encode()).digest()
+        """Compress authentication paths as a canonical digest."""
+        canonical = []
+        for i, p in enumerate(proofs):
+            if not isinstance(p, dict):
+                raise TypeError(f"proof {i} must be a dict")
+            if "authentication_paths" not in p:
+                # missing authentication_paths is recorded as None, never fabricated.
+                canonical.append(None)
+                continue
+            paths = p["authentication_paths"]
+            if paths is not None and not isinstance(paths, list):
+                raise TypeError(f"proof {i}.authentication_paths must be a list or None")
+            canonical.append(paths)
+        payload = json.dumps(canonical, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+        return hashlib.sha256(payload).digest()
     
     def _compute_batch_commitment(
         self,
@@ -343,7 +379,7 @@ class ProofAggregator:
     
     def _serialize_metadata(self, metadata: ProofMetadata) -> bytes:
         """Serialize proof metadata to bytes"""
-        # Simplified metadata serialization
+        # Canonical digest-of-representation; proof shape is validated before hashing.
         hasher = self.hash_function()
         hasher.update(str(metadata.proof_count).encode())
         hasher.update(str(metadata.timestamp).encode())

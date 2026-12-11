@@ -66,3 +66,11 @@ declare a final advisor review and does not flip any red gate.
 The A1/A4/A5 evidence packets are not a final advisor review and do not flip
 any red gate.
 <!-- /A1A4A5-PACKETS-FINAL -->
+
+
+<!-- M6-METADATA-FINAL -->
+## M6 metadata note
+
+The M6 ProofMetadata truthfulness change is an engineering honesty fix. It is
+not a final advisor review and does not flip any red gate.
+<!-- /M6-METADATA-FINAL -->

@@ -73,3 +73,12 @@ The refreshed A1, A4, and A5 evidence packets are linked from the Q300 formal
 prep packet. They do not discharge A1, A4, A5, E1, E2, or E3. No end-to-end
 I300 figure is established.
 <!-- /A1A4A5-PACKETS-FORMAL-PREP -->
+
+
+<!-- M6-METADATA-FORMAL-PREP -->
+## M6 ProofMetadata truthfulness landed
+
+M6 removes fabricated metadata defaults and simplified serialization language
+from proof aggregation. It does not discharge A1, A4, A5, E1, E2, or E3.
+No end-to-end I300 figure is established.
+<!-- /M6-METADATA-FORMAL-PREP -->

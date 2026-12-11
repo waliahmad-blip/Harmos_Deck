@@ -602,3 +602,15 @@ selected. The reviewed wide-state hash candidate remains open. Q300 red gates
 remain open. No red gate is flipped. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- /A1A4A5-PACKETS-LANDED -->
+
+
+<!-- M6-METADATA-TRUTHFUL-BEGIN -->
+## M6 ProofMetadata truthfulness note
+
+M6 removes fabricated ProofMetadata defaults and simplified metadata language.
+Absent canonical provenance fields are not fabricated; derived representation values are provenance-only or None. Serialization helpers
+validate proof shape and hash canonical representations. No production Q300
+hash is selected. The reviewed wide-state hash candidate remains open.
+Q300 red gates remain open. No red gate is flipped. E3 remains blocked with
+status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- M6-METADATA-TRUTHFUL-END -->

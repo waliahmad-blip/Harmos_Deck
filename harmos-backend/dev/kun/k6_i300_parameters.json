@@ -137,8 +137,8 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/proof_agg/aggregator.py",
           "key": "power_of_two_literal",
-          "line": 133,
-          "snippet": "timestamp=int(hashlib.sha256(str(individual_proofs).encode()).hexdigest()[:8], 16) % (2**31),",
+          "line": 84,
+          "snippet": "return int(hashlib.sha256(payload).hexdigest()[:8], 16) % (2**31)",
           "value": "31"
         },
         {

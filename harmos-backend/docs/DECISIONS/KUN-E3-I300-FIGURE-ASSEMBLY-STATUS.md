@@ -115,3 +115,12 @@ The A1/A4/A5 evidence packets do not discharge E1 theorem mapping, E2 theorem
 specification, or page-image residuals. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- A1A4A5-E3-RELATION-END -->
+
+
+<!-- M6-E3-RELATION-BEGIN -->
+## M6 metadata relation
+
+M6 ProofMetadata truthfulness does not discharge E1 theorem mapping, E2
+theorem specification, or page-image residuals. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- M6-E3-RELATION-END -->

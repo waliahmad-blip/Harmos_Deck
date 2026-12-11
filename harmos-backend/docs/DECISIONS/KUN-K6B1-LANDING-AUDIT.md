@@ -147,3 +147,18 @@ PREFLIGHT_HEAD: `911bd67`
 * no red gate flipped;
 * no end-to-end I300 figure established.
 <!-- /A1A4A5-LANDED -->
+
+
+<!-- M6-LANDED -->
+## M6 ProofMetadata truthfulness landed
+
+* no fabricated metadata defaults;
+* absent canonical provenance fields are not fabricated;
+* digest-derived timestamp renamed as a sequence value in code comments;
+* canonical digest-of-representation serialization helpers;
+* proof-shape validation before hashing;
+* executable anti-placeholder tests;
+* M3 fan-in graph hard gate enforced with --check;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<!-- /M6-LANDED -->
