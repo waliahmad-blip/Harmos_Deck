@@ -50,3 +50,11 @@ end-to-end I300 or Q300 figure.
 The A3 transcript specification is not a final advisor review and does not
 flip any red gate.
 <!-- /A3-EXACT-TRANSCRIPT-FINAL -->
+
+
+<!-- E1E2-THEOREM-LOCATOR-FINAL -->
+## E1/E2 sourced theorem locator note
+
+The E1/E2 sourced theorem locator register is a research artifact. It does not
+declare a final advisor review and does not flip any red gate.
+<!-- /E1E2-THEOREM-LOCATOR-FINAL -->

@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "2ac348379d35a7e197f142836b3bd10dd4d352da6c69d5bb0b4558b37937480bb56550004d6457fe8fa7aee6cd4c05c96d9a9b7764c3938c64cc083d839417e1",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "db0c199",
+  "note": "E1/E2 sourced theorem locator register and parameter-mapping status; no theorem applicability and no figure.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "e1e2-sourced-theorem-locator",
+  "started_utc": "2026-12-11T16:28:44Z"
+}

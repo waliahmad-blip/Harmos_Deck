@@ -122,3 +122,15 @@ PREFLIGHT_HEAD: `911bd67`
 * no red gate flipped;
 * no end-to-end I300 figure established.
 <!-- /A3-LANDED -->
+
+
+<!-- E1E2-LANDED -->
+## E1/E2 sourced theorem locator landed
+
+* source hashes for FRI, DEEP-FRI, Proximity-Gaps, ethSTARK, and Haboeck refs;
+* machine-readable theorem locator register;
+* explicit NOT ESTABLISHED parameter-mapping status;
+* executable source-hash tests;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<!-- /E1E2-LANDED -->

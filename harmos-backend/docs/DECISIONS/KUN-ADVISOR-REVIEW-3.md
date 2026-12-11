@@ -580,3 +580,14 @@ do not establish a noninteractive forgery probability, and do not establish
 quantum work. Q300 red gates remain open. No red gate is flipped.
 E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- A3-EXACT-TRANSCRIPT-END -->
+
+
+<!-- E1E2-THEOREM-LOCATOR-BEGIN -->
+## E1/E2 sourced theorem locator note
+
+The E1/E2 sourced theorem locator register records source hashes and theorem
+locator status from committed `docs/refs` files. It does not prove theorem
+applicability, does not establish parameter mapping, and does not establish an
+end-to-end I300 figure. Q300 red gates remain open. No red gate is flipped.
+E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- E1E2-THEOREM-LOCATOR-END -->

@@ -55,3 +55,12 @@ The exact transcript specification and FS reduction applicability register
 are now linked from the Q300 formal prep packet. They do not discharge A3,
 A1, A5, E1, E2, or E3. No end-to-end I300 figure is established.
 <!-- /A3-EXACT-TRANSCRIPT-LANDED -->
+
+
+<!-- E1E2-THEOREM-LOCATOR-FORMAL-PREP -->
+## E1/E2 sourced theorem locator landed
+
+The E1/E2 sourced theorem locator register and parameter-mapping status are
+now linked from the Q300 formal prep packet. They do not discharge E1, E2,
+E3, A1, A3, or A5. No end-to-end I300 figure is established.
+<!-- /E1E2-THEOREM-LOCATOR-FORMAL-PREP -->

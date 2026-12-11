@@ -8812,3 +8812,32 @@ post-commit checks.
 Next: A1 Q300 commitment review, A5 sourced alternatives comparison, E1/E2
 theorem mapping, then E3 figure assembly. Q300 profile remains advisor-gated.
 <!-- KUN-A3-TRANSCRIPT-LAND-END -->
+
+
+<!-- KUN-E1E2-THEOREM-LOCATOR-LAND-BEGIN -->
+## E1/E2 landing — sourced theorem locator register
+
+Landed after A3 exact transcript specification commit `db0c199`.
+
+* `KUN-E1-E2-THEOREM-LOCATOR-REGISTER.md`.
+* `dev/kun/e1_e2_theorem_locator.json`.
+* `KUN-E1-E2-PARAMETER-MAPPING-STATUS.md`.
+* `tests/test_kun_e1_e2_theorem_locator.py`.
+* M3 fan-in graph hard gate used with `--check`.
+* Theorem applicability to CURRENT FRI parameters remains NOT ESTABLISHED.
+* E2 exact theorem specification and page-image residuals remain NOT ESTABLISHED.
+* No noninteractive forgery probability is established.
+* No quantum work figure is established.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, M3 fan-in CLI check, fan-in scoped pytest,
+quick pytest, deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: A1 Q300 commitment review, A5 sourced alternatives comparison, E1/E2
+theorem mapping, then E3 figure assembly. Q300 profile remains advisor-gated.
+<!-- KUN-E1E2-THEOREM-LOCATOR-LAND-END -->

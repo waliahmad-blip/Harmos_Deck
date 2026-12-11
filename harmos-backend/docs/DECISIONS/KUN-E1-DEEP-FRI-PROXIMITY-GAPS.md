@@ -161,3 +161,13 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- E1-THEOREM-LOCATOR-BEGIN -->
+## E1 sourced theorem locator addendum
+
+The E1 source hashes and theorem locator table now live in
+`KUN-E1-E2-THEOREM-LOCATOR-REGISTER.md` and
+`dev/kun/e1_e2_theorem_locator.json`. Theorem applicability to CURRENT FRI
+parameters remains NOT ESTABLISHED.
+<!-- E1-THEOREM-LOCATOR-END -->

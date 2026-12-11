@@ -97,3 +97,12 @@ The A3 exact transcript specification does not discharge E1 theorem mapping,
 E2 theorem specification, or page-image residuals. E3 remains blocked with
 status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- A3-E3-RELATION-END -->
+
+
+<!-- E1E2-E3-RELATION-BEGIN -->
+## E1/E2 sourced theorem locator relation
+
+The E1/E2 sourced theorem locator register does not discharge E1 theorem
+mapping, E2 theorem specification, or page-image residuals. E3 remains
+blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- E1E2-E3-RELATION-END -->

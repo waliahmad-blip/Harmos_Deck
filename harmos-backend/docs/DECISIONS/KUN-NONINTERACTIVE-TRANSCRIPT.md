@@ -109,3 +109,12 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+
+<!-- E1E2-A3-RELATION-BEGIN -->
+## E1/E2 sourced theorem locator relation
+
+The E1/E2 sourced theorem locator register does not alter the exact A3
+transcript specification or the FS reduction applicability register.
+No noninteractive forgery probability is established.
+<!-- E1E2-A3-RELATION-END -->
