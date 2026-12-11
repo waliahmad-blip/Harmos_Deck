@@ -1,0 +1,23 @@
+{
+  "advisor_sha512": "67beba7fdbce3efd1c253341b0d439923a5f7c85f0d18bdaea77558992ac702f60da8eb2d7ab4ec47b91d476f2d70dbe432fe41ee03dfd953e5496178227e12d",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "85f0224",
+  "note": "A2 nonrecursive 1,024-bit Merkle digest benchmark in Python and Rust; no production hash selection.",
+  "paths": [
+    "harmos-backend/dev/kun/kun_wide_digest_benchmark.py",
+    "harmos-kun-rs/src/bin/kun_wide_digest_benchmark.rs",
+    "harmos-backend/docs/DECISIONS/KUN-Q300-WIDE-DIGEST-BENCHMARK.md",
+    "harmos-backend/tests/test_kun_a2_wide_digest_benchmark.py",
+    "harmos-backend/docs/collab/claims/session-a2-wide-digest.json"
+  ],
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "a2-wide-digest-bash-final",
+  "started_utc": "2026-12-11T00:18:40Z"
+}

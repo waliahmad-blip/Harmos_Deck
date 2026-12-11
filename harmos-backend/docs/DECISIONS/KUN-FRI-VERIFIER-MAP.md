@@ -65,3 +65,11 @@ root. E1/E2 sourcing must now map external FRI proximity theorems to the
 current verifier path and CURRENT parameters. E3 figure assembly remains
 blocked; no end-to-end I300 figure is established.
 <!-- E1E2E3-VERIFIER-PATH-END -->
+
+<!-- A2-VERIFIER-PATH-NOTE-BEGIN -->
+## A2 verifier-path note
+
+The A2 wide-digest benchmark does not alter the production verifier path.
+The serialized BatchedProof wire still carries only the final round root
+after M5, and r is still derived from domain shape.
+<!-- A2-VERIFIER-PATH-NOTE-END -->

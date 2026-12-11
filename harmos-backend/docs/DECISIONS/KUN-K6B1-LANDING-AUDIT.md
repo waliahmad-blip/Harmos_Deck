@@ -75,3 +75,14 @@ PREFLIGHT_HEAD: `911bd67`
 * Q300 red gates unchanged;
 * version discipline restated.
 <!-- /E1E2E3-LANDED -->
+
+<!-- A2-LANDED -->
+## A2 wide-digest benchmark landed
+
+* Python/Rust nonrecursive 1,024-bit Merkle benchmark;
+* root parity and CLI shape tests;
+* benchmark smoke evidence in /tmp;
+* Q300 red gates unchanged;
+* no production hash selection;
+* E3 no-figure status unchanged.
+<!-- /A2-LANDED -->

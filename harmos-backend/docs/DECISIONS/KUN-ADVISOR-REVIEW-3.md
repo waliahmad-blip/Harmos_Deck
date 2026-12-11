@@ -531,3 +531,17 @@ NO_I300_END_TO_END_FIGURE_ESTABLISHED remains the active status. Q300 red
 gates remain open. Every future figure must cite verifier version and
 security game. Never average or max-pick across V-A/V-B/V-C/V-D.
 <!-- KUN300-E1E2E3-END -->
+
+<!-- KUN300-A2-WIDE-DIGEST-BEGIN -->
+## KUN300 A2 wide-digest benchmark note
+
+A nonrecursive 1,024-bit Merkle digest benchmark has landed in Python and
+Rust with byte-identical roots. This is a measurement artifact only.
+
+No production Q300 hash is selected. The reviewed wide-state hash candidate
+remains open. Q300 red gates remain open. No red gate is flipped.
+
+E3 remains blocked with status `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+Every future figure must cite verifier version and security game. Never
+average or max-pick across V-A/V-B/V-C/V-D.
+<!-- KUN300-A2-WIDE-DIGEST-END -->

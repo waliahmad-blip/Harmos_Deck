@@ -63,3 +63,11 @@ Q300 remains advisor-gated by:
 - `noninteractive`
 - `q300-profile`
 - `alternatives`
+
+<!-- A2-WIDE-DIGEST-NOTE-BEGIN -->
+## A2 wide-digest benchmark note
+
+The A2 benchmark does not discharge E1 theorem mapping, E2 theorem
+specification, or page-image residuals. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<!-- A2-WIDE-DIGEST-NOTE-END -->

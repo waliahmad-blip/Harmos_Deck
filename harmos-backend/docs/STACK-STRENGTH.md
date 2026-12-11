@@ -573,3 +573,11 @@ availability. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`. No new I300 bit-strength figure is
 published by these changes.
 <!-- E1E2E3-NO-FIGURE-END -->
+
+<!-- A2-NO-FIGURE-BEGIN -->
+## A2 figure boundary
+
+A2 is a benchmark artifact. It does not publish a new I300 bit-strength
+figure, does not establish a Q300 profile, and does not change the honest
+stack-strength ceiling.
+<!-- A2-NO-FIGURE-END -->

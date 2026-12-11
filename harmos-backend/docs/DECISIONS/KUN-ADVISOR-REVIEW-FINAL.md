@@ -16,3 +16,12 @@ changed here, and no red gate is flipped. The current KUN300 path is:
 
 Every future figure must cite verifier version and security game. Never
 average or max-pick across V-A/V-B/V-C/V-D.
+
+<!-- A2-WIDE-DIGEST-BENCHMARK-BEGIN -->
+## A2 wide-digest benchmark note
+
+A2 landed a Python/Rust 1,024-bit Merkle digest benchmark with root parity.
+No production Q300 hash is selected. The reviewed wide-state hash candidate remains open.
+The canonical advisor ledger's red gates are unchanged. E3 remains blocked;
+no end-to-end I300 figure is established.
+<!-- A2-WIDE-DIGEST-BENCHMARK-END -->

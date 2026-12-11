@@ -8665,3 +8665,27 @@ Next: E1 theorem mapping and E2 theorem specification. E3 figure assembly
 remains blocked. Q300 remains gated by `q300-binding`, `wide-digest`,
 `noninteractive`, `q300-profile`, and `alternatives`.
 <!-- KUN-E1E2E3-LAND-END -->
+
+<!-- KUN-A2-LAND-BEGIN -->
+## A2 landing — wide-digest benchmark
+
+Landed after E1/E2/E3 evidence commit `85f0224`.
+
+* Python/Rust nonrecursive 1,024-bit Merkle digest benchmark.
+* Byte-identical Python/Rust roots for power-of-two and odd leaf counts.
+* Python and Rust benchmark CLIs with JSON-shaped timing output.
+* New tests: `tests/test_kun_a2_wide_digest_benchmark.py`.
+* Decision doc: `docs/DECISIONS/KUN-Q300-WIDE-DIGEST-BENCHMARK.md`.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, benchmark smoke, scoped pytest,
+deterministic unit gate excluding known live/external tests, and
+post-commit checks.
+
+Next: Q300 reviewed-candidate work remains advisor-gated. E1 theorem
+mapping and E2 theorem specification remain research tasks.
+<!-- KUN-A2-LAND-END -->
