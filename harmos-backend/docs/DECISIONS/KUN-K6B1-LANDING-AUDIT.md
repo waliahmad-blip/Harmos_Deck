@@ -97,3 +97,16 @@ PREFLIGHT_HEAD: `911bd67`
 * no red gate flipped;
 * no end-to-end I300 figure established.
 <!-- /Q300-CLOSEOUT-LANDED -->
+
+
+<- Q300-FORMAL-PREP-LANDED-AUDIT -->
+## Q300 formal prep landed
+
+* A1 Q300 binding checklist;
+* A3 FS reduction applicability matrix;
+* A5 alternatives sourcing pipeline;
+* E3 figure assembly gate;
+* evidence-to-green master matrix;
+* no red gate flipped;
+* no end-to-end I300 figure established.
+<- /Q300-FORMAL-PREP-LANDED-AUDIT -->

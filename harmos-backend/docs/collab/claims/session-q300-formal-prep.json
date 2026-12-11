@@ -1,0 +1,16 @@
+{
+  "advisor_sha512": "dab85e1c02fab3294d4f954ea20946f6edcfdc58cd2529e3dcc86770b0b694a159e9e6cf36203f3dae95a2950152b9e3f817702052c42928f9198cfca6f5e31d",
+  "canonical_logic_source": "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
+  "head_before": "5d72e02",
+  "note": "Land Q300 formal prep packet generated in /tmp after M1 green commit.",
+  "q300_red_gates": [
+    "q300-binding",
+    "wide-digest",
+    "noninteractive",
+    "q300-profile",
+    "alternatives"
+  ],
+  "released": true,
+  "session": "q300-formal-prep-land",
+  "started_utc": "2026-12-11T10:43:29Z"
+}

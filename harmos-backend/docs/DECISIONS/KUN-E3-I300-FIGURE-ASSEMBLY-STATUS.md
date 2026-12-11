@@ -79,3 +79,12 @@ The Q300 closeout dossier does not discharge E1 theorem mapping, E2 theorem
 specification, or page-image residuals. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- Q300-CLOSEOUT-E3-END -->
+
+
+<- Q300-FORMAL-PREP-E3 -->
+## Formal prep relation
+
+The Q300 formal prep packet does not discharge E1 theorem mapping, E2 theorem
+specification, or page-image residuals. E3 remains blocked with status
+`NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
+<- /Q300-FORMAL-PREP-E3 -->

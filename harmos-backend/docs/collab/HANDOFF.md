@@ -8734,3 +8734,28 @@ Next: A1 Q300 commitment review, A3 formal FS reduction, A5 sourced
 alternatives comparison, E1/E2 theorem mapping, then E3 figure assembly.
 Q300 profile remains advisor-gated.
 <!-- KUN-M1-LAND-END -->
+
+
+<- KUN-Q300-FORMAL-PREP-LAND-BEGIN -->
+## Q300 formal prep landing
+
+Landed after M1 green commit `5d72e02`.
+
+* A1 Q300 binding checklist.
+* A3 noninteractive FS reduction applicability matrix.
+* A5 alternatives sourcing pipeline.
+* E3 I300 figure assembly gate.
+* Evidence-to-green master matrix.
+* New tests: `tests/test_kun_q300_formal_prep_docs.py`.
+* No production Q300 hash is selected.
+* The reviewed wide-state hash candidate remains open.
+* Q300 red gates remain open; no red gate flipped.
+* E3 remains blocked; no end-to-end I300 figure is established.
+* Pytest warnings remain non-fatal by default.
+
+Gates: py_compile, cargo build/test, scoped pytest, deterministic unit gate
+excluding known live/external tests, and post-commit checks.
+
+Next: A1/A3/A5/E1/E2 theorem work and advisor review. Q300 profile remains
+advisor-gated.
+<- KUN-Q300-FORMAL-PREP-LAND-END -->

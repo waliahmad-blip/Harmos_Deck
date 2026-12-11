@@ -33,3 +33,12 @@ The Q300 closeout dossier records the remaining evidence gates. It does not
 declare a final advisor review, does not flip a red gate, and does not
 establish an end-to-end I300 or Q300 figure.
 <!-- Q300-CLOSEOUT-FINAL-END -->
+
+
+<- Q300-FORMAL-PREP-FINAL -->
+## Q300 formal prep note
+
+The Q300 formal prep packet is a research artifact. It does not declare a
+final advisor review, does not flip a red gate, and does not establish an
+end-to-end I300 or Q300 figure.
+<- /Q300-FORMAL-PREP-FINAL -->

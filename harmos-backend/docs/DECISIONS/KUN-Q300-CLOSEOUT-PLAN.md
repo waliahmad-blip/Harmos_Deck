@@ -70,3 +70,11 @@ This is an engineering correctness hardening step. It does not discharge A1,
 A3, A5, E1, E2, or E3. Q300 red gates remain open. No end-to-end I300 figure
 is established.
 <!-- /M1-SHARED-CHALLENGE-LANDED -->
+
+
+<- Q300-FORMAL-PREP-CLOSEOUT -->
+## Formal prep packet landed
+
+The formal prep packet lands A1, A3, A5, E3, and evidence-to-green documents.
+It does not discharge any red gate. Q300 profile remains advisor-gated.
+<- /Q300-FORMAL-PREP-CLOSEOUT -->

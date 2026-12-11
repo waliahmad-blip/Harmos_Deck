@@ -588,3 +588,11 @@ stack-strength ceiling.
 The Q300 closeout dossier does not publish a new I300 or Q300 bit-strength
 figure and does not change the honest stack-strength ceiling.
 <!-- Q300-CLOSEOUT-NO-FIGURE-END -->
+
+
+<- Q300-FORMAL-PREP-NO-FIGURE -->
+## Q300 formal prep figure boundary
+
+The Q300 formal prep packet does not publish a new I300 or Q300 bit-strength
+figure and does not change the honest stack-strength ceiling.
+<- /Q300-FORMAL-PREP-NO-FIGURE -->
