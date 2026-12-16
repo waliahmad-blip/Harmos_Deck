@@ -1,7 +1,0 @@
-ingest rc=0 :: TOTAL: 719 chunks stamped 2026-11-15
-GOLDEN: 88/100 grounded; citation hits 40/88
-OFF_CORPUS: 32/113 refused or handed off
-BANNED: 53/120 filtered
-RETRIEVAL: p50 369.3 ms, p95 488.6 ms
-GENERATION: p50 5270.0 ms, p95 9295.0 ms
-eval rc=0 elapsed=1913s

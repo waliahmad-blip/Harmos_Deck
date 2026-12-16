@@ -41,7 +41,7 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subproce
 
 def battery() -> dict:
     scripts, passed = [], 0
-    ledger = REPO / "HARMOS_MASTER_LEDGER_v1.6.md"
+    ledger = REPO / "docs/BLUEPRINT.md"
     for path in sorted(BATTERY.glob("prove_*.py")):
         if path.name == "prove_dossier.py":
             continue
