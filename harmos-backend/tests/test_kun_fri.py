@@ -221,3 +221,229 @@ def test_differential_tamper_final(n, q):
         queries=proof.queries,
     )
     assert not fri.verify(tampered)
+
+
+# ---------- persistent full-proof and adversarial differential ----------
+import copy as _copy
+import dataclasses as _dataclasses
+import json as _json
+import random as _random
+
+
+def _proof_dict(proof):
+    return {
+        "n0": proof.n0,
+        "roots": [r.hex() for r in proof.roots],
+        "final_values": list(proof.final_values),
+        "queries": [[
+            {
+                "idx": r.idx,
+                "idx2": r.idx2,
+                "v1": r.v1,
+                "v2": r.v2,
+                "path1": [x.hex() for x in r.path1],
+                "path2": [x.hex() for x in r.path2],
+            }
+            for r in query
+        ] for query in proof.queries],
+        "accept": fri.verify(proof),
+    }
+
+
+def _first_diff(a, b, path="$"):
+    if type(a) is not type(b):
+        return f"{path}: Rust type {type(a)} != Python type {type(b)}"
+    if isinstance(a, dict):
+        if a.keys() != b.keys():
+            return f"{path}: dictionary keys differ"
+        for key in a:
+            diff = _first_diff(a[key], b[key], f"{path}.{key}")
+            if diff:
+                return diff
+        return None
+    if isinstance(a, list):
+        if len(a) != len(b):
+            return f"{path}: Rust length {len(a)} != Python length {len(b)}"
+        for i, (x, y) in enumerate(zip(a, b)):
+            diff = _first_diff(x, y, f"{path}[{i}]")
+            if diff:
+                return diff
+        return None
+    if a != b:
+        return f"{path}: Rust={a!r} Python={b!r}"
+    return None
+
+
+FULL_DIFF_CASES = [(2, 4), (4, 4)] + DIFF_CASES
+
+
+@needs_rust
+@pytest.mark.parametrize("n,q", FULL_DIFF_CASES)
+def test_full_proof_object_differential(n, q):
+    evals = fri.poly_evals(list(range(1, n + 1)), n)
+    rust = _json.loads(_run("full", n, q, *evals))
+    python = _proof_dict(fri.prove(evals, q))
+    diff = _first_diff(rust, python)
+    assert diff is None, f"N={n} Q={q}: {diff}"
+
+
+@needs_rust
+def test_seeded_full_proof_differential():
+    cases = int(os.getenv("KUN_FRI_RANDOM_CASES", "128"))
+    seed = int(os.getenv("KUN_FRI_SEED", "20261217"))
+    if cases < 1:
+        raise ValueError("KUN_FRI_RANDOM_CASES must be >= 1")
+
+    rng = _random.Random(seed)
+    sizes = (2, 4, 8, 16, 32, 64, 128, 256)
+
+    for case_index in range(cases):
+        n = rng.choice(sizes)
+        q = rng.randint(1, 32)
+        coeffs = [
+            rng.randrange(fri.FP)
+            for _ in range(rng.randint(1, n))
+        ]
+        evals = fri.poly_evals(coeffs, n)
+        rust = _json.loads(_run("full", n, q, *evals))
+        python = _proof_dict(fri.prove(evals, q))
+        diff = _first_diff(rust, python)
+        assert diff is None, (
+            f"seed={seed} case={case_index} N={n} Q={q} "
+            f"coeffs={coeffs!r}: {diff}"
+        )
+
+    print(f"SEEDED_FULL_PROOF_PARITY=PASS CASES={cases} SEED={seed}")
+
+
+def _flip_first_byte(value):
+    return bytes([value[0] ^ 1]) + value[1:]
+
+
+def _python_mutation(proof, mutation):
+    p = _copy.deepcopy(proof)
+
+    if mutation == "root-byte":
+        p.roots[0] = _flip_first_byte(p.roots[0])
+    elif mutation == "final-value":
+        p.final_values[0] = (p.final_values[0] + 1) % fri.FP
+    elif mutation == "final-noncanonical":
+        p.final_values[0] = fri.FP
+    elif mutation == "query-index":
+        qr = p.queries[0][0]
+        p.queries[0][0] = _dataclasses.replace(
+            qr, idx=(qr.idx + 1) % p.n0
+        )
+    elif mutation == "query-pair":
+        qr = p.queries[0][0]
+        p.queries[0][0] = _dataclasses.replace(
+            qr, idx2=(qr.idx2 + 1) % p.n0
+        )
+    elif mutation == "query-v1":
+        qr = p.queries[0][0]
+        p.queries[0][0] = _dataclasses.replace(
+            qr, v1=(qr.v1 + 1) % fri.FP
+        )
+    elif mutation == "query-v2":
+        qr = p.queries[0][0]
+        p.queries[0][0] = _dataclasses.replace(
+            qr, v2=(qr.v2 + 1) % fri.FP
+        )
+    elif mutation == "query-v1-noncanonical":
+        p.queries[0][0] = _dataclasses.replace(
+            p.queries[0][0], v1=fri.FP
+        )
+    elif mutation == "path1-byte":
+        p.queries[0][0].path1[0] = _flip_first_byte(
+            p.queries[0][0].path1[0]
+        )
+    elif mutation == "path2-byte":
+        p.queries[0][0].path2[0] = _flip_first_byte(
+            p.queries[0][0].path2[0]
+        )
+    elif mutation == "path1-truncate":
+        p.queries[0][0].path1.pop()
+    elif mutation == "path2-truncate":
+        p.queries[0][0].path2.pop()
+    elif mutation == "path1-extend":
+        p.queries[0][0].path1.append(bytes(64))
+    elif mutation == "path2-extend":
+        p.queries[0][0].path2.append(bytes(64))
+    elif mutation == "drop-query":
+        p.queries.pop(0)
+    elif mutation == "duplicate-query":
+        p.queries.append(_copy.deepcopy(p.queries[0]))
+    elif mutation == "drop-round":
+        p.queries[0].pop(0)
+    elif mutation == "duplicate-round":
+        p.queries[0].append(_copy.deepcopy(p.queries[0][0]))
+    elif mutation == "empty-queries":
+        p.queries.clear()
+    elif mutation == "drop-root":
+        p.roots.pop(0)
+    elif mutation == "duplicate-root":
+        p.roots.append(p.roots[0])
+    elif mutation == "n0-double":
+        p = _dataclasses.replace(p, n0=p.n0 * 2)
+    elif mutation == "n0-half":
+        p = _dataclasses.replace(p, n0=p.n0 // 2)
+    elif mutation == "n0-invalid":
+        p = _dataclasses.replace(p, n0=3)
+    else:
+        raise ValueError(f"unknown mutation: {mutation}")
+
+    return p
+
+
+MUTATIONS = (
+    "root-byte",
+    "final-value",
+    "final-noncanonical",
+    "query-index",
+    "query-pair",
+    "query-v1",
+    "query-v2",
+    "query-v1-noncanonical",
+    "path1-byte",
+    "path2-byte",
+    "path1-truncate",
+    "path2-truncate",
+    "path1-extend",
+    "path2-extend",
+    "drop-query",
+    "duplicate-query",
+    "drop-round",
+    "duplicate-round",
+    "empty-queries",
+    "drop-root",
+    "duplicate-root",
+    "n0-double",
+    "n0-half",
+    "n0-invalid",
+)
+
+
+@needs_rust
+@pytest.mark.parametrize("n,q", [(16, 8), (64, 16)])
+@pytest.mark.parametrize("mutation", MUTATIONS)
+def test_differential_malformed_proofs(n, q, mutation):
+    evals = fri.poly_evals(list(range(1, n + 1)), n)
+    proof = fri.prove(evals, q)
+    mutated = _python_mutation(proof, mutation)
+
+    rust = _run("mutate", n, q, mutation, *evals)
+    assert rust == "0", f"Rust accepted {mutation} at N={n}"
+
+    try:
+        accepted = fri.verify(mutated)
+    except Exception:
+        accepted = False
+    assert not accepted, f"Python accepted {mutation} at N={n}"
+
+
+@pytest.mark.parametrize("final_values", [[], [1], [1, 2, 3]])
+def test_python_final_arity_rejected(final_values):
+    evals = fri.poly_evals(list(range(1, 17)), 16)
+    proof = fri.prove(evals, 8)
+    malformed = _dataclasses.replace(proof, final_values=final_values)
+    assert not fri.verify(malformed)

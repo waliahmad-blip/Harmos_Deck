@@ -6,9 +6,10 @@ Field p = 3*2^30 + 1 (2-adicity 30), generator 5. Folding:
 
 alpha_i is Fiat-Shamir-derived from round i's Merkle root; query indices
 are FS-derived from all roots + the final layer, so proofs are fully
-deterministic. Merkle nodes are SHA-512 with domain-separated prefixes (D150: 64-byte digests).
-Byte-identical to the Rust implementation (harmos-kun-rs::fri) — the
-differential test compares complete transcripts. See docs/FRI.md.
+deterministic. Merkle leaves and nodes use domain-separated SHA-512
+(D150: 64-byte digests). Python and Rust use matching field, transcript,
+Merkle, folding and query derivations.
+Protocol notes: harmos-backend/docs/FRI.md.
 """
 
 from __future__ import annotations
@@ -223,6 +224,8 @@ def prove(evals: list[int], num_queries: int) -> FriProof:
 def verify(proof: FriProof, min_queries: int | None = None) -> bool:
     n0 = proof.n0
     if n0 < 2 or n0 & (n0 - 1) != 0:
+        return False
+    if len(proof.final_values) != 2:
         return False
     rounds = n0.bit_length() - 2
     if len(proof.roots) != rounds:

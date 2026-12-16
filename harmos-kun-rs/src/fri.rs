@@ -7,8 +7,9 @@
 //!
 //! with alpha_i derived by Fiat-Shamir from round i's Merkle root. Query
 //! indices are FS-derived from all roots + the final layer, so proofs are
-//! fully deterministic. Merkle nodes are SHA-256 with domain-separated
-//! leaf/node prefixes. See docs/FRI.md for the honest boundary.
+//! fully deterministic. Merkle leaves and nodes are SHA-512 with
+//! domain-separated leaf/node prefixes.
+//! Protocol notes: harmos-backend/docs/FRI.md.
 
 use crate::sha512::sha512;
 

@@ -262,7 +262,7 @@ def compute_merkle_root(leaves: List[bytes]) -> bytes:
     k6_linked_mode.merkle_levels, which feed recursion.py outer_roots);
     the node-hash recipe remains intentionally bare-textbook here and is
     documented as different from the production SHA512-prefixed hash and
-    from fri's prefix-separated SHA256. Empty tree keeps its pinned
+    from fri's prefix-separated SHA-512. Empty tree keeps its pinned
     sentinel root."""
     if not leaves:
         return hashlib.sha256(b"empty_tree").digest()
