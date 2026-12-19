@@ -33,3 +33,19 @@ def alpha(chain_root: bytes, k: int) -> int:
 
 def alphas(chain_roots: list[bytes]) -> list[int]:
     return [alpha(chain_roots[k], k) for k in range(len(chain_roots))]
+
+
+TAG_ALPHA_EXT = b"kun/batch/alpha/v2"
+
+
+def alpha_ext(chain_root: bytes, k: int) -> tuple[int, int, int, int]:
+    """B2: folding challenge as an F_{p^4} element (~124 bits of challenge space).
+
+    One SHA-512 digest split into four 16-byte draws, each reduced mod P.
+    Domain tag v2 separates from the legacy base-field alpha draws.
+    """
+    d = hashlib.sha512(TAG_ALPHA_EXT + chain_root + int(k).to_bytes(4, "big")).digest()
+    return (int.from_bytes(d[0:16], "big") % P,
+            int.from_bytes(d[16:32], "big") % P,
+            int.from_bytes(d[32:48], "big") % P,
+            int.from_bytes(d[48:64], "big") % P)
