@@ -16,6 +16,8 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 
+from harmos.lib.kun import ext_field as _ef
+
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
 
 # Soundness accounting as arithmetic (L0-2): each queried position gives a
@@ -43,9 +45,16 @@ def _h(*parts: bytes) -> bytes:
     return hashlib.sha512(b"".join(parts)).digest()
 
 
-def _challenge(*parts: bytes) -> int:
+def _challenge(*parts: bytes):
+    """B2 dispatch: the alpha tag yields an F_{p^4} element (~124-bit space);
+    every other tag keeps the legacy base-field SHA-512 draw mod P.
+
+    Alpha call shape is unchanged: _challenge(b"kun/batch/alpha", root, k_be4)
+    returns a 4-tuple (c0, c1, c2, c3) instead of an int.
+    """
     from harmos.lib.kun import challenge_sites
-    # SHA-512 128-bit draw mod P is implemented in challenge_sites.challenge.
+    if parts and parts[0] == b"kun/batch/alpha":
+        return challenge_sites.alpha_ext(parts[1], int.from_bytes(parts[2], "big"))
     return challenge_sites.challenge(*parts) % P
 
 
@@ -151,16 +160,28 @@ def _verify_range(subtree: list[bytes], entries: list[tuple[int, bytes]], root: 
     return node == root
 
 
-def _fold(vals: list[int], alpha: int, f: int) -> list[int]:
+def _fold(vals: list[int], alpha, f: int) -> list[int]:
+    """B2: fold in F_{p^4} with the extension challenge alpha.
+
+    alpha may be an F_{p^4} 4-tuple (production path) or a plain int
+    (legacy test callers); ints are embedded as (v, 0, 0, 0). Each
+    base-field value v is embedded the same way. The folded extension
+    element is projected to its first coefficient; that scalar is what
+    the next level's Merkle leaf commits to, so wire and tree layouts
+    stay base-field while the challenge space is ~2^124.
+    """
     if len(vals) % f:
         raise ValueError("fold requires level length divisible by fold factor")
+    if isinstance(alpha, int):
+        alpha = (alpha, 0, 0, 0)
     out: list[int] = []
     for i in range(0, len(vals), f):
-        acc, apow = 0, 1
+        acc = _ef.ZERO
+        apow = _ef.ONE
         for j in range(f):
-            acc = (acc + apow * vals[i + j]) % P
-            apow = apow * alpha % P
-        out.append(acc)
+            acc = _ef.add(acc, _ef.mul(apow, (vals[i + j], 0, 0, 0)))
+            apow = _ef.mul(apow, alpha)
+        out.append(acc[0])
     return out
 
 
@@ -409,10 +430,12 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
                 vals = lq.values
             alpha_qk = _challenge(b"kun/batch/alpha",
                                   qp.chain_roots[k], k.to_bytes(4, "big"))
-            expected, apow = 0, 1
+            expected = _ef.ZERO
+            apow = _ef.ONE
             for v in vals:
-                expected = (expected + apow * v) % P
-                apow = apow * alpha_qk % P
+                expected = _ef.add(expected, _ef.mul(apow, (v, 0, 0, 0)))
+                apow = _ef.mul(apow, alpha_qk)
+            expected = expected[0]
             i //= f
             if k + 1 < r:
                 if expected != qp.levels[k].values[i % f]:
