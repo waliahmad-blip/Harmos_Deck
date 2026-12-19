@@ -3,7 +3,7 @@
 **Status:** the ledger the advisor demanded (K5-F3). Every term named,
 every theorem cited, every composition step justified.
 **Authority:** the founder. This document is the record.
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-20 (B2 ext-alpha deployed)
 
 ---
 
@@ -199,3 +199,28 @@ hashed in `KUN-E1-DEEP-FRI-PROXIMITY-GAPS.md` and
 `KUN-E2-HABOECK-FRI-SOURCING.md`. Their theorem mapping remains open.
 No numeric term in this ledger is changed by source availability alone.
 <!-- E1E2E3-SOURCE-BOUND-NOTE-END -->
+
+<!-- B2-DEPLOYED-NOTE-BEGIN -->
+## B2 deployment reconciliation (2026-12-20)
+
+This ledger described the quartic-extension challenge as if deployed.
+Until B2 (iter1-5, 2026-12-20) the batched pipeline's fold challenge was
+actually a BASE-FIELD draw (tag kun/batch/alpha, 2^31 space, grindable in
+seconds). B2 made the ledger real:
+
+- Fold challenge alpha: F_{p^4} over KoalaBear, one SHA-512 split into
+  four 16-byte draws mod P, tag kun/batch/alpha/v2. Space 2^123.95.
+- rho / rho_q: UNCHANGED base-field draws (tag kun/batch/rho). The rho
+  batching term is still 30 bits per queried position; BITS_PER_QUERY=30
+  and the derived q are untouched.
+- Honest end-to-end for the deployed batched pipeline:
+      min(FRI proximity 2^-132 @ 33q/blowup16 [conjectured],
+          challenge term ~2^124,
+          Merkle ~2^256)  =  ~124 bits.
+  The bottleneck is the challenge term, not proximity.
+- The 131-bit claim above (33q + 24g) applies to the FRI layer's own
+  challenge sequence; the batched fold-chain layer's rho term caps the
+  composed number at ~124 until ext-rho lands (noted follow-up).
+- "31 bits per query" language is dead for the fold term. It survives
+  only as the rho term's conservative 30-bit accounting.
+<!-- B2-DEPLOYED-NOTE-END -->
