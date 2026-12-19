@@ -356,15 +356,17 @@ def batched_prove(
         queries.append(QueryProof(idx0, group0, path0, lqs,
                                   chain_roots=list(chain_roots_q[:r]),
                                   qfinal=qfinal))
-    return BatchedProof(T, n0, final_size, q, f, root0, rho, roots[1:], final_values, queries)
+    return BatchedProof(T, n0, final_size, q, f, root0, rho, roots[-1:], final_values, queries)
 
 
 def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     """Verify a K6-B1/M5 BatchedProof.
 
-    M5: r is derived from (n0, final_size, f), never from len(round_roots).
-    The wire carries only the final root; the in-memory round_roots list is
-    retained for local auxiliary consumers but only its last entry is bound.
+    M5/D3: r is derived from (n0, final_size, f), never from len(round_roots).
+    D3: the in-memory round_roots list carries exactly the final root; the
+    verifier requires len(round_roots) == 1 and binds that single root. The
+    intermediate global roots are reconstructable by re-folding the global
+    combined level (see link7), so carrying them was redundant.
     """
     T, f = pr.trace_count, pr.fold_factor
     if f < 2 or f & (f - 1):
@@ -386,8 +388,8 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
         r = _decompose(pr.n0, pr.final_size, f)
     except ValueError:
         return False, "domain_shape"
-    if len(pr.round_roots) < 1:
-        return False, "no_rounds"
+    if len(pr.round_roots) != 1:
+        return False, "round_roots_len"
     final_root = pr.round_roots[-1]
     if _challenge(b"kun/batch/rho", pr.root0) != pr.rho:
         return False, "rho"

@@ -55,7 +55,7 @@ def test_wire_carries_only_final_root():
     count = int.from_bytes(blob[off:off + 4], "big")
     assert count == 1, count
     assert blob[off + 4:off + 68] == pr.round_roots[-1]
-    assert len(pr.round_roots) >= 2, "fixture must have unbound in-memory roots"
+    assert len(pr.round_roots) == 1, "D3: in-memory round_roots is exactly the final root"
 
 def test_final_root_only_object_still_verifies():
     pr = _proof(n0=256, final_size=16, q=8, fold=2)
@@ -64,15 +64,16 @@ def test_final_root_only_object_still_verifies():
     bad.round_roots = [bad.round_roots[-1]]
     _assert_honest(bad)
 
-def test_unbound_round_roots_are_accepted():
+def test_single_root_object_is_the_carried_form():
+    # D3: the honest object already carries exactly one root; duplicating
+    # it trips the strict length check, zeroing it trips final_root.
     pr = _proof(n0=256, final_size=16, q=8, fold=2)
     _assert_honest(pr)
-    r = len(pr.round_roots)
-    assert r >= 3
-    for k in range(r - 1):
-        bad = copy.deepcopy(pr)
-        bad.round_roots[k] = bytes(64)
-        _assert_honest(bad)
+    assert len(pr.round_roots) == 1
+    two = copy.deepcopy(pr)
+    two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
+    ok, why = kb.batched_verify(two)
+    assert not ok and why == "round_roots_len", (ok, why)
 
 def test_final_root_tamper_is_rejected():
     pr = _proof(n0=256, final_size=16, q=8, fold=2)
@@ -88,7 +89,7 @@ def test_empty_round_roots_rejected():
     bad = copy.deepcopy(pr)
     bad.round_roots = []
     ok, why = kb.batched_verify(bad)
-    assert not ok and why == "no_rounds", (ok, why)
+    assert not ok and why == "round_roots_len", (ok, why)
 
 def test_rust_batched_diff_matches_final_root_only_wire():
     assert RUST_BIN.exists(), f"build missing: {RUST_BIN}"

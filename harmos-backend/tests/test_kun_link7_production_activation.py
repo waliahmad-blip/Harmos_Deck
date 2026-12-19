@@ -37,23 +37,42 @@ def _real_world():
     pr = kb.batched_prove(traces=TRACES, n0=N0, final_size=FINAL_SIZE,
                           q=4, fold_factor=F)
     T = pr.trace_count
-    roots_all = [pr.root0] + list(pr.round_roots)
+    r = len(pr.queries[0].chain_roots)
 
-    # Production derivations, re-run from source semantics:
+    # Production derivations, re-run from source semantics. D3: the proof
+    # carries only the final root, so intermediate global roots are
+    # reconstructed by re-folding the global combined level.
     rho = _challenge(b"kun/batch/rho", pr.root0)
     assert rho == pr.rho, "rho derivation drifted"
-    alphas = [_challenge(b"kun/batch/alpha", roots_all[k],
-                         k.to_bytes(4, "big"))
-              for k in range(len(pr.round_roots))]
-
     combined = [sum(pow(rho, t, kb.P) * TRACES[t][i] for t in range(T)) % kb.P
                 for i in range(N0)]
     levels = [combined]
-    for a in alphas:
+    alphas = []
+    roots_all = [pr.root0]
+    for k in range(r):
+        a = _challenge(b"kun/batch/alpha", roots_all[-1], k.to_bytes(4, "big"))
+        alphas.append(a)
         levels.append(_fold(levels[-1], a, F))
+        stk = kb.merkle_levels([kb._leafk(v) for v in levels[-1]])
+        roots_all.append(stk[-1][0])
+    assert roots_all[-1] == pr.round_roots[-1], "final root drifted"
     # The production chain must land exactly on the proof's final values
     assert levels[-1] == list(pr.final_values), (
         "val_levels chain reproduction drifted from the real proof")
+    # D3: per-query chain reproduction (rho_q) binds each query's qfinal
+    for qp in pr.queries:
+        rho_q = _challenge(b"kun/batch/rho", pr.root0, qp.idx0.to_bytes(4, "big"))
+        cq = [sum(pow(rho_q, t, kb.P) * TRACES[t][i] for t in range(T)) % kb.P
+              for i in range(N0)]
+        cr = [pr.root0]
+        lvl = cq
+        for k in range(r):
+            a = _challenge(b"kun/batch/alpha", cr[-1], k.to_bytes(4, "big"))
+            lvl = _fold(lvl, a, F)
+            stk = kb.merkle_levels([kb._leafk(v) for v in lvl])
+            cr.append(stk[-1][0])
+        assert cr[:r] == qp.chain_roots, "per-query chain roots drifted"
+        assert lvl[qp.idx0 // (F ** r)] == qp.qfinal, "qfinal drifted"
 
     layer_leaves = [[_enc(v) for v in lvl] for lvl in levels]
 
@@ -66,7 +85,7 @@ def _real_world():
 
 def test_production_val_levels_chain_reproduces():
     pr, levels, _, _, _ = _real_world()
-    assert len(levels) == len(pr.round_roots) + 1
+    assert len(levels) == len(pr.queries[0].chain_roots) + 1
     assert levels[-1] == list(pr.final_values)
 
 

@@ -12,10 +12,11 @@ RUST_BIN = BACKEND.parent / "harmos-kun-rs" / "target" / "debug" / "kun_b3r1cs_d
 
 
 def _alphas(pr):
-    roots = [pr.root0, *pr.round_roots]
+    r = len(pr.queries[0].chain_roots)
+    roots = [pr.root0] + [pr.root0] * (r - 1)
     return [
         kb._challenge(b"kun/batch/alpha", roots[k], k.to_bytes(4, "big"))
-        for k in range(len(pr.round_roots))
+        for k in range(r)
     ]
 
 
@@ -37,7 +38,7 @@ def test_real_proof_witness_satisfies_fold4():
     alphas = _alphas(pr)
     for qp in pr.queries:
         L, w = br.witness_from_query(pr, qp, alphas)
-        _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.round_roots))
+        _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.queries[0].chain_roots))
         assert br.satisfy(L, cs, w), f"query idx0={qp.idx0} unsatisfied"
 
 
@@ -48,7 +49,7 @@ def test_real_proof_witness_satisfies_fold2():
     )
     alphas = _alphas(pr)
     L, w = br.witness_from_query(pr, pr.queries[0], alphas)
-    _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.round_roots))
+    _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.queries[0].chain_roots))
     assert br.satisfy(L, cs, w)
 
 
@@ -59,7 +60,7 @@ def test_tampered_nextval_rejected():
     )
     alphas = _alphas(pr)
     L, w = br.witness_from_query(pr, pr.queries[0], alphas)
-    _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.round_roots))
+    _L2, cs = br.build_cs(pr.trace_count, pr.fold_factor, len(pr.queries[0].chain_roots))
     w[L.base_nv] ^= 1
     assert not br.satisfy(L, cs, w)
 

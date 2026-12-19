@@ -294,7 +294,8 @@ def witness_from_query(pr, qp, alphas=None):
     P = _kb.P
     T = pr.trace_count
     f = pr.fold_factor
-    r = len(pr.round_roots)
+    chain_roots_pre = list(getattr(qp, "chain_roots", []) or [])
+    r = len(chain_roots_pre) if chain_roots_pre else len(pr.round_roots)
     L = make_layout(T, f, r)
     w = [0] * L.n_vars
 

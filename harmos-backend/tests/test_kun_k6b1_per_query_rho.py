@@ -192,7 +192,7 @@ def test_honest_verifies_all_recorded_cases():
 def test_levels_count_is_r_minus_one(case_name):
     case = _load_expected()["cases"][case_name]
     pr = _proof_for_case(case)
-    r = len(pr.round_roots)
+    r = len(pr.queries[0].chain_roots)
     for qp in pr.queries:
         assert len(qp.levels) == r - 1
         assert len(qp.chain_roots) == r
@@ -407,21 +407,19 @@ def test_struct_prefix_matches_serializer_header():
 
 
 def test_round_roots_binding_profile_is_pinned():
-    """round_roots[r-1] is bound (final_root). round_roots[0..r-2] are NOT
-    read by any check and are retained only as the outer commitment chain.
-    This pins the profile so a future change cannot silently alter it."""
+    """D3: round_roots carries exactly the final root and it is bound.
+    A second root trips round_roots_len. This pins the profile so a future
+    change cannot silently alter it."""
     import copy as _c
     case = _load_expected()["cases"]["f2"]
     pr = _proof_for_case(case)
     _assert_honest(pr)
-    r = len(pr.round_roots)
-    assert r >= 2, "need r >= 2 to exercise the profile"
+    assert len(pr.round_roots) == 1
     last = _c.deepcopy(pr)
-    last.round_roots[r - 1] = bytes(64)
+    last.round_roots[0] = bytes(64)
     ok, why = kb.batched_verify(last)
     assert not ok and why == "final_root", (ok, why)
-    for k in range(r - 1):
-        bad = _c.deepcopy(pr)
-        bad.round_roots[k] = bytes(64)
-        ok, why = kb.batched_verify(bad)
-        assert ok, "round_roots[%d] is documented unbound; got (%r, %r)" % (k, ok, why)
+    two = _c.deepcopy(pr)
+    two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
+    ok, why = kb.batched_verify(two)
+    assert not ok and why == "round_roots_len", (ok, why)

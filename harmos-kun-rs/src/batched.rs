@@ -451,7 +451,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         fold_factor: f,
         root0,
         rho,
-        round_roots: roots[1..].to_vec(),
+        round_roots: vec![*roots.last().unwrap()],
         final_values,
         queries,
     }
@@ -486,7 +486,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
         Some(v) => v,
         None => return false,
     };
-    if pr.round_roots.is_empty() {
+    if pr.round_roots.len() != 1 {
         return false;
     }
     let final_root = pr.round_roots.last().unwrap();

@@ -67,7 +67,7 @@ def test_q_equal_to_n0_allowed():
 def test_chain_roots_length_is_r(n0, fs, q, f):
     pr = _proof(n0=n0, final_size=fs, q=q, fold=f)
     _assert_honest(pr)
-    r = len(pr.round_roots)
+    r = len(pr.queries[0].chain_roots)
     for qp in pr.queries:
         assert len(qp.chain_roots) == r
 
@@ -79,7 +79,7 @@ def test_chain_roots_wire_section_has_r_roots():
     nq = int.from_bytes(blob[off:off + 4], "big")
     off += 4
     assert nq == len(pr.queries)
-    r = len(pr.round_roots)
+    r = len(pr.queries[0].chain_roots)
     for qp in pr.queries:
         ncr = int.from_bytes(blob[off:off + 4], "big")
         off += 4
@@ -101,19 +101,18 @@ def test_malformed_side_rejected(side):
     assert not ok, "side=%d must be rejected" % side
 
 def test_round_roots_binding_profile_is_pinned():
+    # D3: round_roots carries exactly the final root; it is bound.
     pr = _proof(n0=256, final_size=16, q=8, fold=2)
     _assert_honest(pr)
-    r = len(pr.round_roots)
-    assert r >= 2
+    assert len(pr.round_roots) == 1
     last = copy.deepcopy(pr)
-    last.round_roots[r - 1] = bytes(64)
+    last.round_roots[0] = bytes(64)
     ok, why = kb.batched_verify(last)
     assert not ok and why == "final_root", (ok, why)
-    for k in range(r - 1):
-        bad = copy.deepcopy(pr)
-        bad.round_roots[k] = bytes(64)
-        ok, why = kb.batched_verify(bad)
-        assert ok, "round_roots[%d] is documented unbound: %r" % (k, why)
+    two = copy.deepcopy(pr)
+    two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
+    ok, why = kb.batched_verify(two)
+    assert not ok and why == "round_roots_len", (ok, why)
 
 def test_recursion_honest_certificates_verify():
     pr = _proof(n0=64, final_size=8, q=3, fold=2)

@@ -103,14 +103,17 @@ def alphas_of(pr, qp=None):
     pre-K6-B1 call shape for callers that only have the global proof roots.
     """
     from harmos.lib.kun import batched as _kb
-    roots = [pr.root0, *pr.round_roots]
     chain_roots = list(getattr(qp, "chain_roots", []) or []) if qp is not None else []
     if chain_roots:
         roots = chain_roots
+        r = len(chain_roots)
+    else:
+        roots = [pr.root0, *pr.round_roots]
+        r = len(pr.round_roots)
     from harmos.lib.kun import challenge_sites as _cs
     return [
         _cs.alpha_ext(roots[k], k)
-        for k in range(len(pr.round_roots))
+        for k in range(r)
     ]
 
 
@@ -135,7 +138,7 @@ def targets_of(pr, qp, alphas):
     committed chain. The alphas argument is retained for call-shape parity.
     """
     f = pr.fold_factor
-    r = len(pr.round_roots)
+    r = len(qp.chain_roots)
     i = qp.idx0
     out = []
     for k in range(r):
@@ -162,7 +165,7 @@ def prove_inner(pr, qp):
 
     T = pr.trace_count
     f = pr.fold_factor
-    r = len(pr.round_roots)
+    r = len(qp.chain_roots)
     alphas = alphas_of(pr, qp)
     alphas_flat = [c for a in alphas for c in a]
     L, w = _br.witness_from_query(pr, qp, alphas)
@@ -182,7 +185,7 @@ def prove_inner(pr, qp):
         alphas=alphas_flat,
         cb=cb,
         nv=nv,
-        outer_roots=[pr.root0, *pr.round_roots],
+        outer_roots=[*qp.chain_roots, pr.round_roots[-1]],
         final_values=list(pr.final_values),
         chain_roots=list(qp.chain_roots[:r]),
         idx0=int(qp.idx0),
