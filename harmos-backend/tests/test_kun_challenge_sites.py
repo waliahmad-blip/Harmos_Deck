@@ -81,11 +81,11 @@ def test_python_challenge_sites_match_batched_wrapper():
     assert cs.rho_q(root0, idx0) == kb._challenge(
         b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
     )
-    assert cs.alpha(chain_root, 3) == kb._challenge(
+    assert cs.alpha_ext(chain_root, 3) == kb._challenge(
         b"kun/batch/alpha", chain_root, (3).to_bytes(4, "big")
     )
     roots = [bytes([31 + k]) * 64 for k in range(4)]
-    assert cs.alphas(roots) == [
+    assert [cs.alpha_ext(roots[k], k) for k in range(4)] == [
         kb._challenge(b"kun/batch/alpha", roots[k], k.to_bytes(4, "big"))
         for k in range(4)
     ]

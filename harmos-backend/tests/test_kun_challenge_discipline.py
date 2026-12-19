@@ -105,7 +105,7 @@ def test_poseidon_has_zero_executable_challenge_roles():
 def test_batched_challenge_independent_recompute():
     # First-hand formula (audited): sha512(concat(parts))[:16] as BE int, mod P
     for parts in [(b"a", b"b"), (b"kun/batch/rho", b"\x00" * 64),
-                  (b"kun/batch/alpha", b"\x01" * 64, b"\x02" * 4)]:
+                  (b"kun/batch/alpha/v2", b"\x01" * 64, b"\x02" * 4)]:
         expect = int.from_bytes(hashlib.sha512(b"".join(parts)).digest()[:16], "big") % kb.P
         got = kb._challenge(*parts)
         assert got == expect, "production challenge derivation drifted"

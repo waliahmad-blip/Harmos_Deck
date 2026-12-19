@@ -107,12 +107,9 @@ def alphas_of(pr, qp=None):
     chain_roots = list(getattr(qp, "chain_roots", []) or []) if qp is not None else []
     if chain_roots:
         roots = chain_roots
+    from harmos.lib.kun import challenge_sites as _cs
     return [
-        _kb._challenge(
-            b"kun/batch/alpha",
-            roots[k],
-            k.to_bytes(4, "big"),
-        )
+        _cs.alpha_ext(roots[k], k)
         for k in range(len(pr.round_roots))
     ]
 
@@ -167,6 +164,7 @@ def prove_inner(pr, qp):
     f = pr.fold_factor
     r = len(pr.round_roots)
     alphas = alphas_of(pr, qp)
+    alphas_flat = [c for a in alphas for c in a]
     L, w = _br.witness_from_query(pr, qp, alphas)
     rho_q = _kb._challenge(
         b"kun/batch/rho",
@@ -181,7 +179,7 @@ def prove_inner(pr, qp):
         f=f,
         r=r,
         rho=pr.rho,
-        alphas=alphas,
+        alphas=alphas_flat,
         cb=cb,
         nv=nv,
         outer_roots=[pr.root0, *pr.round_roots],
@@ -200,7 +198,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, f"degree binding: {db_why}"
     if s.T < 1 or s.f < 2 or s.f & (s.f - 1) or s.r < 1:
         return False, "shape"
-    if len(s.alphas) != s.r or len(s.cb) != s.f or len(s.nv) != s.r:
+    if len(s.alphas) != 4 * s.r or len(s.cb) != s.f or len(s.nv) != s.r:
         return False, "stmt_lens"
     if len(s.outer_roots) != s.r + 1:
         return False, "roots_len"
@@ -220,10 +218,8 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         idx0_be32,
     )
 
-    expect_alphas = [
-        kb._challenge(b"kun/batch/alpha", s.chain_roots[k], k.to_bytes(4, "big"))
-        for k in range(s.r)
-    ]
+    from harmos.lib.kun import challenge_sites as _cs
+    expect_alphas = [c for k in range(s.r) for c in _cs.alpha_ext(s.chain_roots[k], k)]
     if expect_alphas != s.alphas:
         return False, "alphas_fs"
 
@@ -238,8 +234,9 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, "rho_bind"
 
     for k in range(s.r):
-        if cert.witness[L2.base_alpha + k] != s.alphas[k]:
-            return False, f"alpha_bind{k}"
+        for cc in range(4):
+            if cert.witness[L2.base_alpha + 4 * k + cc] != s.alphas[4 * k + cc]:
+                return False, f"alpha_bind{k}_{cc}"
     for j in range(s.f):
         acc = sum(cert.witness[L2.base_pt + t * s.f + j] for t in range(s.T)) % P
         if acc != s.cb[j]:
@@ -268,8 +265,8 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     s = cert.stmt
     if s.T < 1 or s.f < 1 or s.r < 1:
         return False, "nonpositive structural parameter"
-    if len(s.alphas) != s.r:
-        return False, f"alphas count {len(s.alphas)} != rounds {s.r}"
+    if len(s.alphas) != 4 * s.r:
+        return False, f"alphas count {len(s.alphas)} != 4*rounds {4 * s.r}"
     if len(s.cb) != s.f:
         return False, f"cb count {len(s.cb)} != arity {s.f}"
     if len(s.nv) > s.T:
