@@ -224,3 +224,24 @@ seconds). B2 made the ledger real:
 - "31 bits per query" language is dead for the fold term. It survives
   only as the rho term's conservative 30-bit accounting.
 <!-- B2-DEPLOYED-NOTE-END -->
+
+<!-- MOD-BIAS-DERIVATION-BEGIN -->
+## Challenge-draw mod-bias derivation (E, 2026-12-20)
+
+Every KUN challenge draw is a full 128-bit SHA-512 truncation reduced mod P:
+
+- Base draws (rho, rho_q): `sha512(concat)[:16]` as big-endian integer, mod P.
+- Ext draws (alpha_ext): one SHA-512 digest split into four independent
+  16-byte draws, each mod P. No draw consumes fewer than 128 input bits.
+
+Bias: a uniform 128-bit integer reduced mod P has relative bias at most
+P / 2^128. With P = 2^31 - 2^24 + 1:
+
+    P / 2^128 < 2^31 / 2^128 = 2^-97
+
+So each draw's distribution deviates from uniform by less than 2^-97 in
+relative terms — 67 bits below the 30-bit rho term, 27 bits below the
+~124-bit ext-alpha term. The bias does not appear in any ledger term.
+
+Pinned by tests/test_kun_soundness.py::test_challenge_draws_are_full_128_bit.
+<!-- MOD-BIAS-DERIVATION-END -->

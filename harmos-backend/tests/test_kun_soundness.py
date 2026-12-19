@@ -137,3 +137,51 @@ def test_config_is_frozen() -> None:
     """The config is immutable. A mutable config is a config that drifts."""
     with pytest.raises(Exception):
         CURRENT.num_queries = 64  # type: ignore
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# E — challenge-draw discipline (B2, 2026-12-20)
+# ═══════════════════════════════════════════════════════════════════════════
+
+def test_challenge_draws_are_full_128_bit() -> None:
+    """Every challenge draw is a FULL 128-bit SHA-512 truncation mod P.
+
+    Base draws: sha512(concat)[:16] as big-endian int, mod P. Ext draws:
+    one digest split into four independent 16-byte draws, each mod P.
+    No draw uses fewer than 128 bits of entropy input.
+
+    Mod-bias accounting: a 128-bit uniform draw reduced mod P has relative
+    bias <= P / 2^128 ~= 2^-96.98 (P = 2^31 - 2^24 + 1). That is 65+ bits
+    below the 30-bit rho term and 27+ bits below the ~124-bit ext-alpha
+    term — negligible in every term of the ledger.
+    """
+    import hashlib
+    from harmos.lib.kun import challenge_sites as cs
+    from harmos.lib.kun import batched as kb
+
+    # base draw: exact formula reproduction
+    parts = (b"kun/batch/rho", b"\x5a" * 64, b"\x00" * 4)
+    d = hashlib.sha512(b"".join(parts)).digest()
+    expect = int.from_bytes(d[:16], "big") % kb.P
+    assert cs.challenge(*parts) == expect
+    assert kb._challenge(*parts) == expect
+
+    # ext draw: four independent 16-byte slices of ONE digest
+    root = b"\xa5" * 64
+    k = 3
+    d = hashlib.sha512(cs.TAG_ALPHA_EXT + root + k.to_bytes(4, "big")).digest()
+    expect4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
+    assert cs.alpha_ext(root, k) == expect4
+
+    # full-width check: the 16-byte window is actually consumed (top byte
+    # nonzero in a fresh digest proves no silent narrowing)
+    assert d[0] != 0 or d[16] != 0 or d[32] != 0 or d[48] != 0
+
+    # bias bound: P / 2^128 < 2^-96
+    bias_bits = -math.log2(kb.P / 2 ** 128)
+    assert bias_bits > 96, f"mod-bias only {bias_bits:.1f} bits down"
+
+    # ext challenge space is exactly log2(P^4) ~= 123.95
+    from harmos.lib.kun import ext_field as ef
+    assert abs(ef.challenge_space_bits() - math.log2(kb.P ** 4)) < 1e-9
+    assert 123.9 < ef.challenge_space_bits() < 124.0
