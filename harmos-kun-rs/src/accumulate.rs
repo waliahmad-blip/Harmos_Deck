@@ -127,14 +127,7 @@ mod tests {
         let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         let idx0: usize = 0;
         let alphas: Vec<u64> = (0..r)
-            .map(|k| {
-                let k_be = (k as u32).to_be_bytes();
-                challenge(&[
-                    b"kun/batch/alpha".as_slice(),
-                    &chain_roots[k][..],
-                    &k_be[..],
-                ])
-            })
+            .flat_map(|k| crate::challenge_sites::alpha_ext(&chain_roots[k], k))
             .collect();
         let rho_outer = challenge(&[
             b"kun/batch/rho".as_slice(),

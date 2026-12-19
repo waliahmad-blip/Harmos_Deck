@@ -20,9 +20,13 @@ from harmos.lib.kun import ext_field as _ef
 
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
 
-# Soundness accounting as arithmetic (L0-2): each queried position gives a
-# forgery probability of 1/P ~= 2^-30.98; we conservatively claim 30 bits
-# per query (claiming 31 would overstate). q = ceil(target_bits / 30).
+# Soundness accounting as arithmetic (L0-2): the rho-combination draw is a
+# base-field SHA-512 draw mod P, so each queried position gives a forgery
+# probability of 1/P ~= 2^-30.98; we conservatively claim 30 bits per query
+# (claiming 31 would overstate). q = ceil(target_bits / 30). B2: the folding
+# challenge alpha is an F_{p^4} element (~2^124 space, tag kun/batch/alpha/v2),
+# so the fold-check term is no longer the 30-bit bottleneck; the rho term is.
+# BITS_PER_QUERY stays 30 — q derivation and wire are unchanged.
 BITS_PER_QUERY = 30
 DEFAULT_TARGET_BITS = 240  # -> derived q = 8, byte-identical to the pinned wire
 

@@ -129,7 +129,7 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     p += 16;
     let rho = (u128::from_be_bytes(rb) % (P as u128)) as u64;
     let mut alphas = Vec::new();
-    for _ in 0..r {
+    for _ in 0..4 * r {
         alphas.push(enc4(read_u32le(o, &mut p)?));
     }
     let mut cb = Vec::new();
@@ -199,7 +199,7 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if s.t < 1 || s.f < 2 || !s.f.is_power_of_two() || s.r < 1 {
         return false;
     }
-    if s.alphas.len() != s.r || s.cb.len() != s.f || s.nv.len() != s.r {
+    if s.alphas.len() != 4 * s.r || s.cb.len() != s.f || s.nv.len() != s.r {
         return false;
     }
     if s.outer_roots.len() != s.r + 1 {
@@ -259,8 +259,10 @@ pub fn verify_inner(cert: &Certificate) -> bool {
         return false;
     }
     for k in 0..s.r {
-        if cert.witness[l.base_alpha + k] != s.alphas[k] {
-            return false;
+        for cc in 0..4 {
+            if cert.witness[l.base_alpha + 4 * k + cc] != s.alphas[4 * k + cc] {
+                return false;
+            }
         }
     }
     for j in 0..s.f {
@@ -295,14 +297,7 @@ mod tests {
         let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         let idx0: usize = 0;
         let alphas: Vec<u64> = (0..r)
-            .map(|k| {
-                let k_be = (k as u32).to_be_bytes();
-                super::fs_challenge(&[
-                    b"kun/batch/alpha".as_slice(),
-                    &chain_roots[k][..],
-                    &k_be[..],
-                ])
-            })
+            .flat_map(|k| crate::challenge_sites::alpha_ext(&chain_roots[k], k))
             .collect();
         let rho_outer = super::fs_challenge(&[
             b"kun/batch/rho".as_slice(),

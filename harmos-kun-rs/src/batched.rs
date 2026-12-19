@@ -202,17 +202,35 @@ fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64
     node == *root
 }
 
-fn fold(vals: &[u64], alpha: u64, f: usize) -> Vec<u64> {
+pub(crate) fn ext_mul(a: [u64; 4], b: [u64; 4]) -> [u64; 4] {
+    let p = P as u128;
+    let mut d = [0u128; 7];
+    for i in 0..4 {
+        for j in 0..4 {
+            d[i + j] = (d[i + j] + a[i] as u128 * b[j] as u128) % p;
+        }
+    }
+    [
+        ((d[0] + 5 * d[4]) % p) as u64,
+        ((d[1] + d[4] + 5 * d[5]) % p) as u64,
+        ((d[2] + d[5] + 5 * d[6]) % p) as u64,
+        ((d[3] + d[6]) % p) as u64,
+    ]
+}
+
+fn fold(vals: &[u64], alpha: [u64; 4], f: usize) -> Vec<u64> {
     assert!(vals.len() % f == 0, "fold requires level length divisible by f");
     vals.chunks(f)
         .map(|g| {
-            let mut acc: u128 = 0;
-            let mut apow: u128 = 1;
+            let mut acc = [0u64; 4];
+            let mut apow = [1u64, 0, 0, 0];
             for v in g {
-                acc = (acc + apow * *v as u128) % P as u128;
-                apow = apow * alpha as u128 % P as u128;
+                for i in 0..4 {
+                    acc[i] = (acc[i] + (apow[i] as u128 * *v as u128 % P as u128) as u64) % P;
+                }
+                apow = ext_mul(apow, alpha);
             }
-            acc as u64
+            acc[0]
         })
         .collect()
 }
@@ -349,11 +367,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     let mut stacks = vec![stack0];
     while val_levels.last().unwrap().len() > final_size {
         let k = (roots.len() - 1) as u32;
-        let alpha = challenge(&[
-            b"kun/batch/alpha".as_slice(),
-            &roots.last().unwrap()[..],
-            &k.to_be_bytes()[..],
-        ]);
+        let alpha = crate::challenge_sites::alpha_ext(roots.last().unwrap(), k as usize);
         let nxt = fold(val_levels.last().unwrap(), alpha, f);
         let leaves: Vec<[u8; 64]> = nxt.iter().map(|v| leafk(*v)).collect();
         let stk = merkle_levels(&leaves);
@@ -392,11 +406,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         let mut chain_stacks_q = vec![stacks[0].clone()];
         while chain_levels_q.last().unwrap().len() > final_size {
             let ck = (chain_roots_q.len() - 1) as u32;
-            let alpha_q = challenge(&[
-                b"kun/batch/alpha".as_slice(),
-                &chain_roots_q.last().unwrap()[..],
-                &ck.to_be_bytes()[..],
-            ]);
+            let alpha_q = crate::challenge_sites::alpha_ext(chain_roots_q.last().unwrap(), ck as usize);
             let nxt_q = fold(chain_levels_q.last().unwrap(), alpha_q, f);
             let leaves_q: Vec<[u8; 64]> = nxt_q.iter().map(|v| leafk(*v)).collect();
             let stk_q = merkle_levels(&leaves_q);
@@ -544,28 +554,26 @@ pub fn verify(pr: &BatchedProof) -> bool {
                 }
                 lq.values.clone()
             };
-            let alpha_qk = challenge(&[
-                b"kun/batch/alpha".as_slice(),
-                &qp.chain_roots[k][..],
-                &(k as u32).to_be_bytes()[..],
-            ]);
-            let mut expected: u128 = 0;
-            let mut apow: u128 = 1;
+            let alpha_qk = crate::challenge_sites::alpha_ext(&qp.chain_roots[k], k);
+            let mut expected = [0u64; 4];
+            let mut apow = [1u64, 0, 0, 0];
             for v in &vals {
-                expected = (expected + apow * *v as u128) % P as u128;
-                apow = apow * alpha_qk as u128 % P as u128;
+                for i in 0..4 {
+                    expected[i] = (expected[i] + (apow[i] as u128 * *v as u128 % P as u128) as u64) % P;
+                }
+                apow = ext_mul(apow, alpha_qk);
             }
             i /= f;
             if k + 1 < r {
                 let nxt = &qp.levels[k].values;
-                if expected != nxt[i % f] as u128 {
+                if expected[0] != nxt[i % f] as u64 {
                     return false;
                 }
             } else {
                 if i >= pr.final_size {
                     return false;
                 }
-                if expected != qp.qfinal as u128 {
+                if expected[0] != qp.qfinal as u64 {
                     return false;
                 }
             }

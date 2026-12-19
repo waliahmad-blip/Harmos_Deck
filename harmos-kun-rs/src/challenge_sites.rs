@@ -31,6 +31,27 @@ pub fn alpha(chain_root: &[u8; 64], k: usize) -> u64 {
     challenge(&[TAG_ALPHA, &chain_root[..], &k_be[..]])
 }
 
+pub const TAG_ALPHA_EXT: &[u8] = b"kun/batch/alpha/v2";
+
+/// B2: folding challenge as an F_{p^4} element (~124-bit challenge space).
+/// One SHA-512 digest split into four 16-byte draws, each reduced mod P.
+/// Domain tag v2 separates from the legacy base-field alpha draws.
+pub fn alpha_ext(chain_root: &[u8; 64], k: usize) -> [u64; 4] {
+    let d = h(&[TAG_ALPHA_EXT, &chain_root[..], &(k as u32).to_be_bytes()]);
+    let mut out = [0u64; 4];
+    for c in 0..4 {
+        let mut b = [0u8; 16];
+        b.copy_from_slice(&d[c * 16..c * 16 + 16]);
+        out[c] = (u128::from_be_bytes(b) % (P as u128)) as u64;
+    }
+    out
+}
+
+/// Flat 4r coefficients: alpha_ext(root_k, k) for each round, concatenated.
 pub fn alphas(chain_roots: &[[u8; 64]]) -> Vec<u64> {
-    (0..chain_roots.len()).map(|k| alpha(&chain_roots[k], k)).collect()
+    let mut out = Vec::with_capacity(4 * chain_roots.len());
+    for (k, cr) in chain_roots.iter().enumerate() {
+        out.extend_from_slice(&alpha_ext(cr, k));
+    }
+    out
 }

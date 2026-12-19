@@ -770,3 +770,29 @@ any red gate.
 The M6 ProofMetadata truthfulness change is an engineering honesty fix. It is
 not a final advisor review and does not flip any red gate.
 <!-- /M6-METADATA-FINAL -->
+
+<!-- B2-EXT-FIELD-CHALLENGES-BEGIN -->
+## B2 — Extension-field folding challenges (landed 2026-12-20, iter1-5)
+
+- Folding challenge alpha is now an F_{p^4} element over KoalaBear
+  (x^4 - x - 5, irreducible, Rabin-verified at import), derived as one
+  SHA-512 digest split into four 16-byte draws mod P, tag kun/batch/alpha/v2.
+  Challenge space ~2^123.95 (was 2^31, grindable in seconds).
+- rho/rho_q unchanged: base-field draws, tag kun/batch/rho. The rho term is
+  now the 30-bit-per-query bottleneck; the fold-check term is ~124 bits.
+- Honest end-to-end: min(FRI proximity 132 bits @ 33q/blowup16 conjectured,
+  challenge term ~124, Merkle ~256) = ~124 bits. The "31 bits per query"
+  language is dead for the fold term.
+- R1CS arithmetization: apow chain in F_{p^4} via schoolbook ext-mul,
+  16 aux vars/step, reduction x^4 = x + 5; fold partials linear in va
+  (embedded (v,0,0,0)); committed output fd[k][0] = nv[k]. Counts repinned:
+  (4,4,2) -> 147/47/194, (4,2,4) -> 107/55/162, ratchet aggregate 6057/560.
+- Recursion statement wire: alphas flattened to 4r ints; verify_inner
+  expects 4r; alpha_bind checks 4 coefficients per round.
+- Rust mirror landed same day: challenge_sites::alpha_ext, ext fold in
+  batched.rs, batched_r1cs.rs ext layout, recursion flattened alphas.
+  All 6 differential tests green.
+- Wire format unchanged (alphas are FS-derived, never serialized).
+- Residual: ext-rho is a noted follow-up; grind target remains the
+  committed 512-bit root0.
+<!-- B2-EXT-FIELD-CHALLENGES-END -->
