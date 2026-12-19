@@ -91,7 +91,8 @@ def test_end_to_end_real_proof_through_link7():
 
 def test_end_to_end_via_processor():
     pr, levels, layer_leaves, alphas, fold_fn = _real_world()
-    ts = kb._challenge(b"kun/batch/alpha", pr.root0, b"\x00" * 4).to_bytes(16, "big")
+    _a0 = kb._challenge(b"kun/batch/alpha", pr.root0, b"\x00" * 4)
+    ts = b"".join(int(c).to_bytes(16, "big") for c in _a0)
     folding_steps = len(levels)
     ds_roots = [compute_merkle_root_ds(list(l), TreePurpose.FRI_LAYER)
                 for l in layer_leaves]

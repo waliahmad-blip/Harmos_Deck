@@ -3,14 +3,14 @@
     "f2": {
       "chain_section_end_offset": 1164,
       "final_values": [
-        1127942169,
-        318290263,
-        1639344790,
-        829692884,
-        20040978,
-        1341095505,
-        531443599,
-        1852498126
+        2080160966,
+        1349003558,
+        617846150,
+        2017395175,
+        1286237767,
+        555080359,
+        1954629384,
+        1223471976
       ],
       "params": {
         "final_size": 8,
@@ -23,301 +23,301 @@
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "eaaa06e03aabf1ef975cc50be82696b2d90fb9168ebd7e9f1df7e48a2f9c08d72daaf8928021af2315d82a252dcba13971a9add1ded5227cdb64d0f550602657",
-            "496e07c1e4c6898877b6200a40d15cdc71158390796b6758f7061c482220b64d94f7fd26dce35d1ab60b91bafa0ee373275287b6a72212c27b7318899a295e6f"
+            "ec7b3cb8c39024f67a4bcc18c1a3febf6cdba85daea56989c5c253163780daa991c12d6d3a230b36a0c2cf60ef1c1ff194acc3bfb63e4ad7bc9c3928269b6516",
+            "c2b521e52056db922051d02225dc551afe2ce3aa0f83c7396cdbe67ce7d7b7f03d2342aa9bdaf622f67df7a835c00ed4fdbe248722c199b20c5fb57538c50fd6"
           ],
-          "idx0": 59,
+          "idx0": 61,
           "levels": [
             {
               "path": [
                 [
-                  1,
-                  "1a26178d0e7703c0a255e292c15e6f3b354f9d4e256ddfbcf9affbc6e96d7674ea80628a85ecda5f24a66e36a831d4b94cb1ecf3e20ff3e54be9537f15f73f3f"
+                  0,
+                  "6e66563e30ecbd58f70e746f50233c4f9c911c9225b828530a7489b2f1f192d1ebbec0e652ed762b883c59c14d89d06d1334d0aebcdce436bb079ccf426833a4"
                 ],
                 [
                   0,
-                  "4143e6bc3dc9318f3788ec9fe75ac0ce559b7a8c6f3a79042fc9ffa3edc651b7b4a46f11604e2366c02104f653b2e81a666055e998cc65a519ff11af51df0d12"
+                  "8b3038680d54fd302174a61209bb5ae0b372b9ac12e63450572c425eaa3964bda0d9b4178bb5b8f100e8f4ded5e7ab7ddb38ac80e477fb08993c0a3b1ccbf7e4"
                 ],
                 [
                   0,
-                  "11c67fb19989e8a83f10a84603acd83e0e4ac9b80f18b120ba12babf47260e3dd06e64e1ddbf765789c543bfba3690b0a7ef28afde139f8f4faa51334136f148"
+                  "09b3b8782935f5cffe213d39bc7d6416c648fa6939bbfd10c10510ada4e350438a092dfe66cd5f1a977cd438fb4c773ef3950cf747af94f58ca6b3647ab2240a"
                 ],
                 [
                   0,
-                  "0e76723a54dbe936aad685aca475fd3176ffe5b7f4e8ed51f95891d7946abed675510ba669612630795c65559fca050c500ddebe6defee373a87a4eba5120462"
+                  "b68153107de10934834998c8d142e9469d2fe6ff5e288fb3dbe0b167df084685f21ae6bf8ddc987f6a4ae343c99234b697d7b51a8c2d287a8dfee15dc2ce5b87"
                 ]
               ],
               "values": [
-                659545515,
-                938604532
+                1203812086,
+                571835315
               ]
             },
             {
               "path": [
                 [
                   0,
-                  "3a51d8f6978f4bc598b10c031dcbac8f98cf53792a7ba5dfa8d0ae0eb84bfc6cc5372b12fddf2efbdc331a540f138b595669df7b8d74b606a5f833c607be9242"
+                  "3fa65a9581c81ad597b6b3a8cc4be372ba0863c5170b031f45378c6eee816fdbd98a55b22c98f8cec70e26f11a3a5fa63a324de67eb971348507dac2cc829bd8"
                 ],
                 [
                   0,
-                  "915723db045d44329c008a7a0d6de513ac649dbf6c8e4bf4a868db1a6b0ac980d786e98b17afd715833cf42b4fae526f219491882945695675697ee9f49b3608"
+                  "190039f7b320b63a7bf41f24ecc41bccf302ac790f9552d84bbe1a528ad6749d5ae13f3a67f25d7c65a3be8bda39f7a36945b148f4e383c77e596f0f7c714148"
                 ],
                 [
                   0,
-                  "df35d7698dcd5701fc12493bcc14dbb7eff9cef1cdfa920a376688676aac99ea3c421520c7c77a1505ef40a6787b722a2a972759cdbe1b7920a04dc489de158c"
+                  "4c0818b5a2287e3ba7186104776b743a37e8d85eb781aab544d097bfb3bff90fc59a97b78e4dea9bef8bab2a13b37edf88a50187b06af22b486b08805282bb5f"
                 ]
               ],
               "values": [
-                1730752046,
-                581741070
+                173483747,
+                1010088448
               ]
             }
           ],
-          "qfinal": 381097233,
-          "rho_q": 1345902376
+          "qfinal": 641266921,
+          "rho_q": 8362298
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "641e1b7dc1dc58efdbb8e968243766723bc78e611cb00cb7edd1292336ef0b7787c770644da8ba9aba3c40a37a9b4eb0395224e62890bbafd599dc1d270664c8",
-            "78a599b08ff4bbefdbdd77e05eef337d71b5879b00dd80914bb8732b72c319cce304ca69b643f2ef27270400ef810fcb64bb4f74c504cdf93adb23c84fcae7f9"
+            "b0f76ff7775b4f6476aa4deb2c5e49dece5b3ad268b8a3f9993c3d76d487884b1a92da49b066a17faf0d8fd84d255e7f163742fc58ebb3e66dd391a1c3d62153",
+            "083c4efd3dacae31a389ceba8f119d8a0d9de9fe528934415cac673f48c1712f7b4d1ada85d6a0b90b5c33ead0acb19e640942ccd47f0464dc512966593ec455"
           ],
-          "idx0": 8,
+          "idx0": 54,
           "levels": [
             {
               "path": [
                 [
+                  0,
+                  "0617e519efaaa6ad1b421746f52280d1c7c53263cda0fee7a95fcea659209359b7a45ea29c4dc51b3f9ef11fc1e8adc50d2d6df8e08a9ccd0a5cf832a9479093"
+                ],
+                [
                   1,
-                  "dfbd904ab67f358b7e77968b5ae45e9ae7c86b78c71bf85ebe81f10c4cf244dbc959ab3cffeeb2f1e94e386f1ed7e42445a98d2dbbff714e2b4a2fe43700bd56"
+                  "5134e084d1ca7069d90406898796a81aabeb904e6d59895dea0179bded20a119ad8462a3aefa64f492c79df4ae79e8a1a8dd17ded68ee6ad7cc98aa2a98162f4"
                 ],
                 [
                   0,
-                  "44593332fdd4e5a86161d33687847b54c25adde1978362d5c2770d47d1f845d754dcfc7f955cd272f08ebc5e82bb0af923d6000a1ca371e8529184b2c5f5b3fa"
+                  "13a8510f8cf10c1d09e362661536cd617969a4babe9080a383a4ce3e0794c3d6f89a50c46a7936d0c4414f917ac7695b13831ffe5e0eebc6a707813a2f9989c9"
                 ],
                 [
-                  1,
-                  "080d685c9241e22e79a3efd95c3f6d2b8cd61c9637151f703b6bf1a577924d1546444bbb95cc62a555e72e69558bb28591c338683b3a4b301aa4fbcb82791fe8"
-                ],
-                [
-                  1,
-                  "d55e6e0fa79bf87a2620f4703e4e956e414683b5271ddb06bd69c2a3222421156f8320f4a67e18faa24b3b14e459a2cdba4d44c83b378b1a7c722f9b8d808220"
+                  0,
+                  "2477890fcf9c498aac3bdef7a5a0ff921bcb0b1985bbf2bed8d059c431c17236ecd10efa0247bf843ccf79b3c757cc26dcc60e9f45efbc76def8e5ae436f7abc"
                 ]
               ],
               "values": [
-                1710839919,
-                100915350
+                639640863,
+                942645260
               ]
             },
             {
               "path": [
                 [
+                  1,
+                  "91bfc7d49edbac3ad44f5016d9f7945634a21beb36dd01bfabd24c5971a29dc8b5c020d601d334cbea9e703dd30402f3b7065132a28fcf5b06b644bac5b3f5c1"
+                ],
+                [
                   0,
-                  "4d549a7a0a8f164cecb3b9cc71c6909ed6baa70aa7e7308cd104a288c0d0319dbd3a94d6ed58f11cca38f2bb777d76a07c23bbb377f3110efa929b1574dba473"
+                  "da919c7c7f067772de8146a013adf67ec5316730da471956596826357a965e5eb8d61d5a68d3c1ccea1ec1634c9d50efa8617bc24022bde3ee62a7fdf83ea484"
                 ],
                 [
-                  1,
-                  "4cc2459fdc205dd2c2bc7bb55ed3c5c448b5bec100466658be68bde3d77a5037b24ae803050ace30f4cdd5638d963e02f6f8277f9dd8dd6a2af5a0c4081a1a25"
-                ],
-                [
-                  1,
-                  "f39386d252b6242e08acb200d74778ed6e44faad0b40ad979f728f29848df4e41dd5293924eaaf7da8a5e5abfcaaaadcd517658a8f6bff6ba26bccaea59cefdb"
+                  0,
+                  "d4e3909849d2ef32d556f087d30924ce78fb3723dd87397c01d3e9c5eb6f3dc20453513c77891375bba179136fd1dbedeff3ceb84fac1028a838eb5ac0e984d0"
                 ]
               ],
               "values": [
-                1159442105,
-                1522174233
+                1823355607,
+                1837052555
               ]
             }
           ],
-          "qfinal": 311625577,
-          "rho_q": 19091065
+          "qfinal": 626332311,
+          "rho_q": 257432541
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "5e9c94ac1c6dd6a864b60977f0e3ea6c2de4924fe002a161c27ffc74a67a282216d7a81822f73ad41e94a75ca69736893bfc45e987d2a4841354411c644accbd",
-            "7f9e1b65c77c483718c536348e98452933afab32e71595b8b7edaad834f3f056852e305eaa90cff2ceda20c89b914dac6990316636e8af446121c689d9a8160e"
+            "ef54e80bcde57b8e96d38aadd369f16ad71a1310c23c7af8d54cd873aceab9538a2181a3f8fa063b20d62b0f2d3316f00eddcd8b38c1dd3ca63ca0211059fb70",
+            "93ec300e26023bbbd77f4a1f6aee98eec0acdceb2b5056b9e539da1b8d999c4ab3865df68625d56f772dde1411eeb8dea20a03187470275f4fec41c1368d418c"
           ],
-          "idx0": 9,
+          "idx0": 5,
           "levels": [
             {
               "path": [
                 [
-                  1,
-                  "02f6050f2c768d816cf12f828d8d8bedbfcd5d4d747dac31c394a9c35193805ccbf93c169b3642f788ebcd441e86788994320bc6f6a3c66209b62ed5d494543f"
-                ],
-                [
                   0,
-                  "5efd584b2d818a9aa54fe312844e8aab4524cfdaf05be19074d98e2f2d5a983e48e36af4041a4302dc94c90e7c1aca718459decee80c000e765f6a17427981ca"
+                  "63b83be3a5d12ca98f032f74730504c3f9ae669c66ae60859f6dd3d6ad068e8b5f323fdc967c466cd8cd51bc00f68c2566401f6cd5d16158d2c0e1bfe179e0d7"
                 ],
                 [
                   1,
-                  "2fe5fcb2cd45f5c269ff9357ff4a92991c8c8b42797213a66916d5b607821520e0250679a9f62373b9d3f442da4c030e469b5eadc741653d242dd6c55cb37853"
+                  "f7cf6efa325afc320550c7d97d54ffff1c869bef214587b0b566a16be9246e3b1640c098d28ca33c0467e558f0974684c92f1d15346df0647335198f294ea3eb"
                 ],
                 [
                   1,
-                  "1a2a4727547bd8b8a7970fc440661bacba63e6642c0f3eec5b7d25e02d54db7eb8ae4f8025dda8bcde8fae7a7bdb9c1b1c0c75cb7af4cf1ddb5b2059ac104a21"
+                  "d004070a6085d7e9ce4e349ee653f67a8ca3670542476ce12ac834f99e61e60211c3421b21626b4906ca7b40a6bf1ae0cde7c335dcb7ee24186262683649132d"
+                ],
+                [
+                  1,
+                  "e45f5085c4a7a9f0b1df7cebf7dae834f020ed36c544f3e80843120762cd108b1ae379b7ba8d296ff65cff8afd9083b16db46d6007f43d73bcc6a4be373aa2db"
                 ]
               ],
               "values": [
-                1182781606,
-                1664190461
+                157023467,
+                201323926
               ]
             },
             {
               "path": [
                 [
-                  0,
-                  "c706f2a2cde36c355164040f067a04248102a740b95815b8a9a4e4e86b52356f60990642de8a2042c46df9af3d65d81d6b57cab24034cbb6c54784d299bb8cb9"
+                  1,
+                  "d5bedb62fe896695d35452704a3bb99322926655c238fb7312b11070afffc1e91e263fa89fe2996cbe19b80940679ebb5a5d6a6cba8192958a9b3149634111e2"
                 ],
                 [
                   1,
-                  "6975977793983f920d1e72d3e2f50edfb5937e107f80acb1a4c9997203e1947f57f48973a725ae45db164de12ce2df5c2adba5eba827ee8752cd84836a434bb7"
+                  "c9a35c476b65753b3a3e0d205f754eb42ed31b9e901d6b50e3f5fce7129d1144f7e619f0a411c15221bb789238810a1354d3afc0e81e86fbf98faa19db053507"
                 ],
                 [
                   1,
-                  "7598032221d138a4a975f6f61e4ca1397fbf9fc8e31332ee31ac8b641361433dbb7b51726687e641add01b25fa30247d5eb122dc8e763171fea5b2890ae6cc37"
+                  "792cf9c16437c9762734635139b1be0a69eb842d585afabccda3e46fb1f1d33e0476c61c7aa309ba4cc9ac12decb9bba234b93ae3869670b8c3430a953d17efb"
                 ]
               ],
               "values": [
-                1322008987,
-                1253306193
+                474546374,
+                1105338215
               ]
             }
           ],
-          "qfinal": 1067420011,
-          "rho_q": 786034677
+          "qfinal": 571689786,
+          "rho_q": 1639911260
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "b8560bf910d8c4d4a0a2a36f13eb11e29a03b7432eb00a83f5627563d114cf9b3205108fbe762b3073ecb84c40d08df21bfb138d7472077b473c62ed7b9d8e9b",
-            "f029552b135efbb59f94c8fba9ac3bccfc9a5712931a4b69412f005792b80e1a1e0aacdf3e0a67559e781672a8b80f84c83648174df426a7eecf8afd5d9452f5"
+            "05bf21f42a2e2333509affd977039e1ca4105ce7f82a05cfb19ce3400cfa808f523a2699a9ddaefd7fa6db94bd9bf7b765efbec954fb909df70707e39d3db196",
+            "71f4c7bba735993f6ff07dd301a03a6afbe11156294a7dfdd2ac917e84ad565458fb01d3b82d1682ed48510df990c27ff56053675557a8e79930dbc5bd494d16"
           ],
-          "idx0": 0,
+          "idx0": 45,
           "levels": [
             {
               "path": [
                 [
-                  1,
-                  "c1a9396be63bf9e1739dbb718a0ba8619ce10a34d762ef47492630bccfc7b36cab8a2024c3bb39dbbc8f6dba0014f4867bc529653b6012db9384f9156068b54a"
+                  0,
+                  "ee2663ddb17736a51eb15ae2dda5ae45894941464a3242dafa5afaacf153d35c09d488c1458321ed16694868d693cbd1f413d35d5f24022316106d8690331484"
+                ],
+                [
+                  0,
+                  "5380b5c18ea524c3b153cd4cf093a9227b0f45a719d98b3fca12de7afa9f76c2923f2b53098118f667518d33fc517200cf03062aa80cf51bcf80ccab8cf45cca"
                 ],
                 [
                   1,
-                  "4f4549dc831d1366507d480f783feca29a3b496dfe798c326526697c7ddf7537b91f7b2475f33c057b81c44113b5f75102e3730de76df8329f729c9ccb01984c"
+                  "80dfec5ebf748358a29b6c52640feaa161667ee43a65cddb9aee26592942ea4b049d1db578ec6a7095b42902ee25a228c46841c851fe9400bbe92196c6edc839"
                 ],
                 [
-                  1,
-                  "f490e729826fb4c6f99d5765067f37f3580e68dcfa1a815b9aa560600829f7ff7e9b4495ffcb86479a01528d167cda738e93aaf4d743d97764c2c8e93cc5cad0"
-                ],
-                [
-                  1,
-                  "41dad2ad0bcdce686e536cac57346a18da58571502262b7efd55c79e61004b8d2627fc9990d1d3fd82fdd78ba05f6cd0584ac0822f9c318050e21c9c0914ca37"
+                  0,
+                  "e5cec3ebd82d3d337a36933b06ad55210631bb8645ca7f7986f3bd85bcd8b35e3d4c2b9312d35657bcad8780e6f69322bfbe6394cd20638aab092aeb69c8d655"
                 ]
               ],
               "values": [
-                840606780,
-                1244828172
+                1038541050,
+                147524480
               ]
             },
             {
               "path": [
                 [
-                  1,
-                  "c93fbd61ea6b56f6907aab1d9cacff1709a17288308d1ebff26625acc36a4e3fe95c47bd7eab854bff1b645ebbc7d80f8939ce0e7468ed063a861c1fa30a43bd"
+                  0,
+                  "b160e0368c3cc3c634dcd007bf3aa97954d6c39eeca723fa47f930dce069d6c558635c4b8193461db23e68f654de38bcb6e9b88f46bed5d48d79dc65648b14c3"
                 ],
                 [
                   1,
-                  "d541c5395b7a92146b0f96d0aa4c7f75503b72b067bd0fe8ffbe3df2f567da4e2a2ad1565edc1e281b92c624e911d9c0651b65c8b109dd70dfa441c63f0b7dbc"
+                  "a0b835e741db4cc3feaf4c6d85be520b0dfdf3625c40e3b13b288b4ca15011ef0d9a88834514b2c2b64e434431c7b6a08d6ad675a0740896483a4c3b82e79404"
                 ],
                 [
-                  1,
-                  "575ac3143a51b87b28abc2e5f651e68e2e1cc39bd28e477f2e3b38d9975a56bc2c04d9e1fc0159531b753f29e3fd896ffe1d3b8588bcf8f0b74b976cc5192e31"
+                  0,
+                  "9dd98e8584d3a6e22e27be906ddfc5cb9d2ab2dfd71443df7c58e3507015c31f5774c4757b44f4c0bc8896a038f7bfa6b96e1dafe123b046056e67c3cd45ddc6"
                 ]
               ],
               "values": [
-                1637981274,
-                939943820
+                971466485,
+                534264896
               ]
             }
           ],
-          "qfinal": 1570004872,
-          "rho_q": 280209925
+          "qfinal": 1979175811,
+          "rho_q": 314989826
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "82c901b6aa24701392dc3fab87ae15124ae241b04ad0682878b4b4b47b1fa075aba88de7ba38a711f6f1a43b5f7742f817191fb51041f916d62844acf0740c06",
-            "246181e9149abe658a8cec28fdb257c797d24f3d3f888bf8b6b202bc7347d54ec33acd2320fba8139da060c2e64912fa1c7d5736bb9a918d8c30372766c143ef"
+            "700d0f03b7e2e00537d8d0af182138f095e1d336d8c4ec683ffd71c162c1e0c6e5d924bf6716aa0e6e50133e56aab3264d91a833fb3334ab96b0593e0ae410a2",
+            "9dc1f7c7490328a00afdb1483b2c9a670c2c54979affae341d16baf2be7d6b0967f579fe079c14ce11a20fdd0e77a3924acb0116b2ab76c6acca0c903cf205c6"
           ],
-          "idx0": 62,
+          "idx0": 58,
           "levels": [
             {
               "path": [
                 [
-                  0,
-                  "1b2e77c7eb4a226c7c337ee206c67c392381652af179954ce18db7d48d6e01adba86fda3eb9aa09fe32aa1de7c4422e787267094a5adab59fdd2e293c5819cef"
+                  1,
+                  "c4c43a19a72ea9945486018401c7da789407b30ab79cfd235634bf0f59a28ac82dd03b6fd6e0415fc961d71636750b98b82cfda54948acbba0804373a3ea771d"
                 ],
                 [
                   0,
-                  "a074e00f3d57e96c9760b775528a892b812960a5d77d3f97b9f866948fcbb6467be978ce033de30877ec17e5ca846338b1f61896717e1eba570f341adfaf80ef"
+                  "608df7036ec10a5f1b0fa43f17d27a728a3105bb5de1ced07cde3182a591455f856ca46b9ac9f0f6e0fb9c8c661386b24899c32670754364766d91807ffa7c14"
                 ],
                 [
                   0,
-                  "155de03ecc684aa1123d0f6c35ddaf4a7e62751b080ad2119db87baaa5846498c55b9c88d545cac45572ea9b95f72155766d54493f716766220c5ff79945b0b0"
+                  "52c208ad659d1f258f47a9c801280ad7c31e369880699b0b22f9ada8602e9fe300b754884cc8729e99409067af80112fd89d4ef850a0b1013aaab904b34e678d"
                 ],
                 [
                   0,
-                  "0725670b702d15c7b7218703651f5ac10e40ead22d36005ccf08ecacc70b62e5960373e430ffa2d0e8426cafc621aa728cdda39548207562c79e34d73af1c88b"
+                  "8f59b26e89130649923674397dee290877b2c8537d679868c35b495a423b563879e0a7cf9979f6d0ad97a9bd4c8f9e0c83d4964c0810f8e1c39b0df622f9b761"
                 ]
               ],
               "values": [
-                1757653965,
-                920259275
+                1745867060,
+                1050950503
               ]
             },
             {
               "path": [
                 [
                   0,
-                  "5bb50eff1fc5cb7bf9dd51d1bef5657a395a644179e9fa0fd71811f3ce8bde6749946860cb56420b251458a8aff43546aaac9f9acbbb43e8564665af531ad3b9"
+                  "1aed9596c862a41d5f7b63c8adeca2d759e070e8fac579cf2b65183e6cf33aa1386194b25ebcdb1db42a38fbc43eaf20d49551f2361a797c1d15b4101101348d"
                 ],
                 [
                   0,
-                  "bd68db565816dbb252f51588976ec24039c572fb280196fe1a681d9557a9fe6efb725ac35ee7bd23d5ea87aa3dc62bbf8f6b3ee305bea0678cab459396ceaed9"
+                  "1466211a3649d8c2e120249928d318c319b9f649f572d0198a4c521aeddf9461e205373680ed42cd3a8a7dd21b38c0517108703f89e1143bccda7f52c0778857"
                 ],
                 [
                   0,
-                  "acdbd11457dac1d7faa9b2ec4a08c76355a4674f97a89f005463d4fbf041d7bbef92409dca67ad47453a18f3780b9755e674826ab543dbf6d189377c76cf24f6"
+                  "0d06afab06a5193e8fdb77264e8cc80b613652de2ff5089b593869a9d8d3da679c0ff09c139efd4dba561a0a68bb1e3339b826955c077804e6d7319f22bf64d3"
                 ]
               ],
               "values": [
-                1100808806,
-                743959281
+                25778789,
+                825846344
               ]
             }
           ],
-          "qfinal": 33382405,
-          "rho_q": 652838843
+          "qfinal": 80357837,
+          "rho_q": 1134188036
         }
       ],
       "rho": 1684780704,
       "root0": "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
       "round_roots": [
-        "e700e2373d65b776f93df3a80ace2450875b99bd8157c22d00241fcc963c135354b7e576c69ee825a9e32fae10e0af01c8c89f28d0124da21b8aff36ba44aafa",
-        "cac0a9d4ce43cf969878369d4d5f9f9cf939b83183d99dea9780c0559ddf96012ed4416f7bcd0ff5d558322f592f4558dbb6149cc1876a0980f33fccd6846b56",
-        "dadf8fd7c877af27f0e0be090beab135294b4fe6fe5dabc2afb2da776b47f6884750a5ab11f716acb4502d37c071511d3743683d7c8776c0084b49c8a3074ca4"
+        "cd497b13edf0abd197dce54149c820f84ee89eb72dc42f2250f06060f115d5e295badc0409b7b8c5e36b71ad76eec42e0040f8ae68f5fc438eba96d737786f61",
+        "4565b6a15895a32517ebd7c26f514a62c1d1b2e0535f134769b397ea8f2975471629744a178605f0b978d5773fc8ee06d8a0057febf81dfaae40d352918ff424",
+        "04165e759e564c74ca4883c50a4977f6a5875a8d3e819648d7b7ab1d3e2f1f9cd726a383f7f2c23a6879b7d353486b9ccab2b81128405e84f0fc514fb0e1b50b"
       ],
       "serialize_len": 5612,
-      "serialize_sha512": "559fb0a3cf5fc79bb6e65c3351e109e62f4c13810271556fffa3fe67f0e89e65ae8e9d460f0ae3f4dd6457ae40dc90b83afb9aecbd409cd095ac80f235f6e4a1"
+      "serialize_sha512": "52f2d47ad7c2a223f603067920c3ca70f6540d79f6c94f430fc2d516b962123aff5515f3a3cf3f693d19d3d10ae22f1ebdc592030aff615c01f64324a4335f3b"
     },
     "f4": {
       "chain_section_end_offset": 844,
       "final_values": [
-        1307690442,
-        1961267875,
-        484138875,
-        1137716308
+        705702423,
+        365514762,
+        25327101,
+        1815845873
       ],
       "params": {
         "final_size": 4,
@@ -330,123 +330,65 @@
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "0da9c23a5f451bcf55854da42a18e1001ea0834dfa979882f95ad65457b9049df085f3f51779c14737323b657c3a311cdc91756ba9ca000cf5b37034a7894393"
+            "f80a56717519ccfef151aea8dcbe3574ced5026cfbab00995b6190c86285eb720d8e7b4d968b8e7772c2dd32692d4588bce19a17d222aef6308e0a68df69a926"
           ],
-          "idx0": 18,
+          "idx0": 28,
           "levels": [
             {
               "path": [
                 [
                   0,
-                  "07fd388226d38fccd6b185a3a95938479171675135bf9a8e1e44aca08c4a9af474f148012204ed63d1cc4ebe6ec99a0bbfae013982bdcef962d0932956a55946"
+                  "656df8cf73b73bf6b9fa59756d00f0a8d7aaa3c5fe2976638aeb037864ffcdaa73a8423e1cecc878b8a17d40a5184d90549e0ee41eda5eae2c41f444fbee6632"
                 ],
                 [
                   1,
-                  "dfb07c3f7b379321bdf13419bf2bea96d992d2efa235f5b08868cbb906ca9fcd7c6c95ddb4e75ece0ce29b4c43d90720c31a1ea854d119d405414885b639c1c2"
+                  "0d58f108052a4dc5d55f12bb55b12b4da17784abda4978e36733b64c199b96186345515c7e699d46ed1bb4c745258bb571318865c0f191d029167d717fa41f15"
                 ]
               ],
               "values": [
-                1948313666,
-                754527727,
-                1691448221,
-                497662282
+                1325419990,
+                284614,
+                805855671,
+                1611426728
               ]
             }
           ],
-          "qfinal": 1573860344,
-          "rho_q": 1800832820
+          "qfinal": 1546802546,
+          "rho_q": 801561089
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "e7bbde4d4003464bb5eb75d3773bfa89f5666144436a807bbc1cd8b911c6fd0fb94f9a9bf3f1eccda6e1b01ce6c72eb60eedf53259a6d700c7d89bd169c79fa7"
+            "ee1ebeaec3f2191f91fbb5a200f5e961ea14249f4d148137dce3bf240d22f5184e06902353ed42750936fa995061401fb772a5111541a149f0b8b0431e5622ff"
           ],
-          "idx0": 1,
-          "levels": [
-            {
-              "path": [
-                [
-                  1,
-                  "be01102bf92c365ab10e73a2c104f8c19902cde2f5baebc2b76e7c12fed2a66c3626e94c35305860a9877751df736ad1b8d435a1d155e94e761a804795379e39"
-                ],
-                [
-                  1,
-                  "deb40ccd5a38abaf439bd47a471c23d947eadac11991397c751eb06ad4e21e7c4950c9392e4fd2f58953da8ec98fb7f5a66b469379bd325f9c2269c852128282"
-                ]
-              ],
-              "values": [
-                1722958203,
-                1829089709,
-                1935221215,
-                2041352721
-              ]
-            }
-          ],
-          "qfinal": 146552588,
-          "rho_q": 1632348240
-        },
-        {
-          "chain_roots": [
-            "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "42204db4fabd5783105636b61ff219f07eaa341cb6f8a0c0757db73c7991111fe738b3b1dc36c51e110fd38b8cf04b6c0302bad19ba4bf2d731815762bcda9b9"
-          ],
-          "idx0": 44,
-          "levels": [
-            {
-              "path": [
-                [
-                  1,
-                  "af885ea9137d30c47a8fcd394e62f52cb59b1229d2ac642ea671186b2c7a7bc04c107690c6d0e25f8d885ac76b2061fecc176db1b7ab5c3eca37c36f99770555"
-                ],
-                [
-                  0,
-                  "b952f8f938a49c79d3d069b549641807054419a21d2de7cb45b837e546f6e0f3796f61e910e28a8e6ace13d2b9fb8aa24730580f42f4f87bad53c1b46970d238"
-                ]
-              ],
-              "values": [
-                638036764,
-                1911953342,
-                1055163487,
-                198373632
-              ]
-            }
-          ],
-          "qfinal": 593344900,
-          "rho_q": 471183566
-        },
-        {
-          "chain_roots": [
-            "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "678086caf9becf08b986b49e99c225b0a7bc3a325bd6ed6af0ced778d7333c45782dcf7b81f2601464ae4b69da57e98b17f0c26f69baa90d351fdcf7f98528d6"
-          ],
-          "idx0": 20,
+          "idx0": 31,
           "levels": [
             {
               "path": [
                 [
                   0,
-                  "85455fcad8f5925e89a37f5dab9fd0909ae76d93023675f7642cd61ff59cf15d29cdaf0cbf58aaedad4010514e9308ad97ee70909b54c377d679647cdf4b0488"
+                  "645638ae1b6725b8a1143773815529082b73109f95508a9fc8401ad07a7d37cab3f6f821037226d7d73b6de2f60e7680727ae526e83b5e44bf4b20c25aa3ad6e"
                 ],
                 [
                   1,
-                  "895021a605e10d0b08ba8332fa974d37641fa201d32d10d321e2f5cef9a0da9b38315fd94262034d376639b021925379b6705b2accb07a0620c997987283ed35"
+                  "518a53d563c0d8e9eb386392c94a2607dbb9c18645b69a85ad245a35567067b9d37cf2165b30cc9ff51826af2be1fb954fb523156c3c4dd562770b5c310a48f8"
                 ]
               ],
               "values": [
-                1933962035,
-                183549601,
-                563843600,
-                944137599
+                1918397371,
+                769096314,
+                1750501690,
+                601200633
               ]
             }
           ],
-          "qfinal": 927325843,
-          "rho_q": 1091160170
+          "qfinal": 1357725173,
+          "rho_q": 1891904616
         },
         {
           "chain_roots": [
             "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
-            "794ba98da55e4614d5421ebc40da228375582d025227001942dc5274ec4c1652b4374182ff2794a50faa46a75123e04c4b60093632305d3e41cc8b74d12e5d58"
+            "25e80dbd5496d93ba3374e957e072c5e2028977c1426de81dcf21354dc7bf8e6b158634555a26f904a89fb290720abbaf2029dd50531bace63e21d9dec346ae5"
           ],
           "idx0": 4,
           "levels": [
@@ -454,33 +396,91 @@
               "path": [
                 [
                   1,
-                  "a66d96e84ee2078cdc69bc8165b5c1e9f52bc09698ff38734b79d4de04ada00cdb894ab6a12b4d1f350abd4f73c00e3601f4d5a969c2a402565d085a40892b94"
+                  "720ac2209bf30fe5a639b3e75e80b0df5377dbe4f03f721d4eeaf442659179883e83d94d09bc72697834d89f4ee8db4781323a76ff3627f7a7c3b1cc5787c085"
                 ],
                 [
                   1,
-                  "05abf276b65ba4844ba73f25c176e48944d4a320ddb8066080a2c99d45d32636862c5083d38bb45b73ebca0f18a65875abfa4641402f1aa23348e8d183a34fc3"
+                  "e96f304621992ffd4ed5e64ac7064457e46e44c9c13ad25f7c94cffc5af5629917b961c6ad71cb53ce7981cd7793d244731fca017d9d1d6c9fae74c08817de8a"
                 ]
               ],
               "values": [
-                674018313,
-                1051816684,
-                1429615055,
-                1807413426
+                713284755,
+                494957649,
+                276630543,
+                58303437
               ]
             }
           ],
-          "qfinal": 1860281301,
+          "qfinal": 1501013217,
           "rho_q": 2097719545
+        },
+        {
+          "chain_roots": [
+            "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
+            "3e93a063944389fecbf0e6cb14c7f0417c0ba0b9e7022897acaf2f00416f4081e1def7dc2de1ba5074209b4e4da9e4ec02a542410af3b44044e116f4481058ec"
+          ],
+          "idx0": 46,
+          "levels": [
+            {
+              "path": [
+                [
+                  1,
+                  "ca4d20654b8d30bce553b5ae69273083880856c435e0e4f8de296bb5a4bb019d27f0485b31a43be9556c57d396c020b41ae88932773adb4ab8342f7b1a0037fd"
+                ],
+                [
+                  0,
+                  "b2a460d2d620ba2c047b9fae0464d4e298e9079996da3bc8ffe87dde177abb36a849f9006573cc8ff9f0146448ceb142486027f333be04bf1cc07b84ed3c663d"
+                ]
+              ],
+              "values": [
+                1724594679,
+                725692752,
+                1857497258,
+                858595331
+              ]
+            }
+          ],
+          "qfinal": 1498568342,
+          "rho_q": 1015415106
+        },
+        {
+          "chain_roots": [
+            "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
+            "7accfbcfbbffa3c2f34c871e95d11fdcf9d3437a0b9d1168a941be2d4f4f85e383d8e57e9ef71d970cefd350bbcbfbc2c5b3bb03295bc1cb571f37c5b153d45a"
+          ],
+          "idx0": 50,
+          "levels": [
+            {
+              "path": [
+                [
+                  0,
+                  "0c7d5e7345bea6aea41fc4e4408534b4960805874ef91a3e16a625a682a6beeee6893be0462a41b26fabf36f457dd8d8e26068df456af9ead4dd61beccc709e2"
+                ],
+                [
+                  0,
+                  "458779a2c63ce4690dd1e3ce43ced36c60401bb986647b31147a7677e7cfa7ca35fd0bbdac1b0b1c71b2dcd3250d4a9df4c534530ce63eda73fc2f1cf096683d"
+                ]
+              ],
+              "values": [
+                798100103,
+                1485237185,
+                41667834,
+                728804916
+              ]
+            }
+          ],
+          "qfinal": 1049565013,
+          "rho_q": 315832014
         }
       ],
       "rho": 1684780704,
       "root0": "903c845d7d6383e0e661319488b3b7718eafb68fb9a2dd9f0ecb91b94ff1800b39293f1e86cdd2ce03da2d673e620005cc23007d430aacf55d2dcb4de24dbf80",
       "round_roots": [
-        "27641f0598ecce20b9278e53e85a98f0e1d195f3741dc308f35ec82b0ec5ca6890aabca153903ce5f79d4db51aeccc61bef7ad44b416b74c35992d955343d32f",
-        "d0a0ef2bd379e2bb61a5644cb3e1b03da7fd772894ee66b74b5d20152447d1b1b1b1627f9e4b461c594fb9908b7d36b47d35b5803cb4bee8006ff698a4da656f"
+        "7712005055baafd0316a563799c8ee09b2dc61e2e777cbfa2631af82e1d08dfbc36dfce4a7a4716f354131a9590be29e8284831f6f251609133a7143aeb05427",
+        "ebf1ff05273bc4739b3f28fc62d0405453a261f5183738cce869654ba1c01b2f26896f9dd2321111ad1990c3e243672e0777fc2438f4492e2aecbf68d883e9ff"
       ],
       "serialize_len": 3486,
-      "serialize_sha512": "b2a24564814630e2893a1327bc2fbb0340fbe08f49500f9a78c78086865ad406ddceeb6be1cd4efc547ddf63cf30ba32a863188fe00dff2fed32a658e9b8fc0f"
+      "serialize_sha512": "b4d35f481d7da3f4f420b584ecf9717b1c1d9ca4c2e135435089bf2ae5c590d901b1c313fe3bb3af8f2665f9bb8f352169e7fd5466df16c8bb442a9782b57cd1"
     }
   },
   "field_modulus": 2130706433,
