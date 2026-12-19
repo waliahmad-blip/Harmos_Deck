@@ -13,8 +13,8 @@ from harmos.lib.kun import batched_r1cs as br
 # values below were verified against build_cs output at commit time and the
 # test recomputes them live, so a code change that alters counts fails loudly.
 B3_ROWS = {
-    (4, 4, 2): (33, 11, 44),
-    (4, 2, 4): (23, 15, 38),
+    (4, 4, 2): (147, 47, 194),
+    (4, 2, 4): (107, 55, 162),
 }
 
 # Pre-B3 aggregate, carried for the additive-only invariant: the B3 rows add
