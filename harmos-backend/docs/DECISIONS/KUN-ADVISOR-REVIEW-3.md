@@ -1016,3 +1016,13 @@ and_wrappers_delegate repinned to v3 source strings in lockstep. Figure
 unchanged: end-to-end ~132 bits (eps_prox=2^-132 sole bottleneck),
 challenge space F_{p^11}=340.8755. NO_I300_END_TO_END_FIGURE_ESTABLISHED
 stands. Q300 red gates remain open.
+
+Clarification (post-a06705a): the fri-field-binding line above (evidence
+c7bbb36) records the PRE-R2 accounting — "proximity 132 + FS 132 = 264"
+was correct under the retired challenge_bits=124. Post-R2 (FriConfig
+challenge_bits=340, F_{p^11} deployed): eps_FS = 2^-348, negligible
+against eps_prox = 2^-132; the union bound 1/(2^-132 + 2^-348 + 2^-224)
+= 132.0 bits (total_bits()), not 264-deduction arithmetic. The CRT margin
+test was repinned in lockstep (110accf). The red Q300 gates and orange
+I300 PARTIAL markers are current and correct: R2 landed, R3-R5 not
+started, E3 figure not advisor-established.
