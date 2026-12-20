@@ -244,11 +244,11 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, "rho_bind"
 
     for k in range(s.r):
-        for cc in range(4):
-            if cert.witness[L2.base_alpha + 4 * k + cc] != s.alphas[4 * k + cc]:
+        for cc in range(11):
+            if cert.witness[L2.base_alpha + 11 * k + cc] != s.alphas[11 * k + cc]:
                 return False, f"alpha_bind{k}_{cc}"
     for j in range(s.f):
-        acc = sum(cert.witness[L2.base_pt + (t * s.f + j) * 4] for t in range(s.T)) % P
+        acc = sum(cert.witness[L2.base_pt + (t * s.f + j) * 11] for t in range(s.T)) % P
         if acc != s.cb[j]:
             return False, f"cb_bind{j}"
     for k in range(s.r):
