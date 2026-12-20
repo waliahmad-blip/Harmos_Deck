@@ -47,25 +47,33 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "advisor_query_count_literal",
-          "line": 26,
-          "snippet": "33 queries, 24-bit grinding. 131 bits. 3% more verifier work.",
-          "value": "33"
+          "line": 24,
+          "snippet": "51 queries, 24-bit grinding. 204 bits. R3 deployed.",
+          "value": "51"
         },
         {
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "advisor_query_count_literal",
-          "line": 90,
-          "snippet": "num_queries=33,",
-          "value": "33"
+          "line": 27,
+          "snippet": "51 queries, 24-bit grinding. 204 bits. 55% more verifier work than 33q.",
+          "value": "51"
         },
         {
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "advisor_query_count_literal",
-          "line": 99,
-          "snippet": "num_queries=33,",
-          "value": "33"
+          "line": 110,
+          "snippet": "num_queries=51,",
+          "value": "51"
+        },
+        {
+          "confidence": "candidate",
+          "file": "src/harmos/lib/kun/fri_config.py",
+          "key": "advisor_query_count_literal",
+          "line": 119,
+          "snippet": "num_queries=51,",
+          "value": "51"
         }
       ],
       "confident_findings": [],
@@ -122,6 +130,14 @@
           "file": "src/harmos/lib/kun/ext_field.py",
           "key": "power_of_two_literal",
           "line": 18,
+          "snippet": "P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1",
+          "value": "31"
+        },
+        {
+          "confidence": "candidate",
+          "file": "src/harmos/lib/kun/ext_field11.py",
+          "key": "power_of_two_literal",
+          "line": 31,
           "snippet": "P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1",
           "value": "31"
         },
@@ -242,23 +258,24 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "query_count",
-          "line": 90,
-          "snippet": "num_queries=33,",
-          "value": "33"
+          "line": 110,
+          "snippet": "num_queries=51,",
+          "value": "51"
         },
         {
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "query_count",
-          "line": 99,
-          "snippet": "num_queries=33,",
-          "value": "33"
+          "line": 119,
+          "snippet": "num_queries=51,",
+          "value": "51"
         }
       ],
       "distinct_confident_values": [
         "32",
         "33",
-        "40"
+        "40",
+        "51"
       ],
       "status": "contested",
       "value": null
@@ -310,7 +327,7 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "rate_blowup",
-          "line": 91,
+          "line": 111,
           "snippet": "blowup=16,",
           "value": "16"
         },
@@ -318,7 +335,7 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "rate_blowup",
-          "line": 100,
+          "line": 120,
           "snippet": "blowup=16,",
           "value": "16"
         }
@@ -351,7 +368,7 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/recursion.py",
           "key": "shift_literal",
-          "line": 291,
+          "line": 288,
           "snippet": "if not isinstance(s.idx0, int) or s.idx0 < 0 or s.idx0 >= (1 << 32):",
           "value": "32"
         },
@@ -386,5 +403,5 @@
       "value": null
     }
   },
-  "total_findings": 41
+  "total_findings": 43
 }
