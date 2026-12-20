@@ -1026,3 +1026,14 @@ against eps_prox = 2^-132; the union bound 1/(2^-132 + 2^-348 + 2^-224)
 test was repinned in lockstep (110accf). The red Q300 gates and orange
 I300 PARTIAL markers are current and correct: R2 landed, R3-R5 not
 started, E3 figure not advisor-established.
+
+Fan-in closure (post-fanin-test): tests/test_kun_b3_r1cs_fanin.py added,
+9/9 green. Direct fan-in on batched_r1cs.synth_witness closes the R2
+layout blind spot: base_alpha=12 pinned, rho/alpha index ranges proven
+disjoint (stride 11), witness satisfaction on both ground-truth shapes
+(4,4,2) counts (1353,200,1553) n_vars=2860 and (4,2,4) counts
+(1023,202,1225) n_vars=1498, tamper negatives on rho and alpha coeffs,
+structural fingerprint e0e7ce3d...0d739 locked. The rho/alpha collision
+class (alpha base formerly at idx_rho+5 overlapping rho[4..10]) now has
+a direct tripwire independent of the k6b1 battery. Figure unchanged:
+end-to-end ~132 bits, eps_prox=2^-132 sole bottleneck.
