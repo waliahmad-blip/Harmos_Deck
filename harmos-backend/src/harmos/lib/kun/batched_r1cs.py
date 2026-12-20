@@ -82,15 +82,17 @@ def _red(x: int) -> int:
 
 def _ext_reduce(d):
     """Reduce degree sums d[0..20] mod x^11 + x^10 + 4. Returns 11 coeffs.
-    x^11 = -x^10 - 4; iterative: x^deg = -x^(deg-1) - 4*x^(deg-11) for deg>=11."""
-    out = list(d[:11])
-    for deg in range(11, 21):
-        coeff = d[deg]
+    x^11 = -x^10 - 4; fold high degrees DOWN: x^deg = -x^(deg-1) - 4*x^(deg-11)
+    processed deg 20..11 so x^(deg-1) folds further when deg-1 >= 11."""
+    work = list(d[:21])
+    for deg in range(20, 10, -1):
+        coeff = work[deg]
         if coeff == 0:
             continue
-        out[deg - 1] = (out[deg - 1] - coeff) % P
-        out[deg - 11] = (out[deg - 11] - 4 * coeff) % P
-    return tuple(out[:11])
+        work[deg] = 0
+        work[deg - 1] = (work[deg - 1] - coeff) % P
+        work[deg - 11] = (work[deg - 11] - 4 * coeff) % P
+    return tuple(work[:11])
 
 
 def _fill_extmul_step(w, L, k, j, apow, alpha):
@@ -229,42 +231,42 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
                             row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) - 1
                 row = {idx: v % P for idx, v in row.items() if v % P != 0}
                 add(row, dict(ONE), {L.base_ap + (k * f + j) * 11 + kk: 1})
-    # R1: combined[j] partials in F_{p^4}: rhopow[t][c] * payload[t][j]
-    # = partial[t][j][c] (payload embedded (v,0,0,0), so partial[c] = rp[c]*v).
+    # R2: combined[j] partials in F_{p^11}: rhopow[t][c] * payload[t][j]
+    # = partial[t][j][c] (payload embedded (v,0,...,0), so partial[c] = rp[c]*v).
     # combined[j][c] = sum_t partial[t][j][c]; committed cb[j] = coeff 0.
     for j in range(f):
         for t in range(T):
-            for cc in range(4):
+            for cc in range(11):
                 add(
-                    {L.base_rp + t * 4 + cc: 1},
+                    {L.base_rp + t * 11 + cc: 1},
                     {L.base_pl + t * f + j: 1},
-                    {L.base_pt + (t * f + j) * 4 + cc: 1},
+                    {L.base_pt + (t * f + j) * 11 + cc: 1},
                 )
-        for cc in range(4):
+        for cc in range(11):
             add(
-                {L.base_pt + (t * f + j) * 4 + cc: 1 for t in range(T)},
+                {L.base_pt + (t * f + j) * 11 + cc: 1 for t in range(T)},
                 dict(ONE),
-                {L.base_cb + j * 4 + cc: 1},
+                {L.base_cb + j * 11 + cc: 1},
             )
-    # fold partials: apow[k][j][c] * va[k][j] = pf[k][j][c]  (va embedded (v,0,0,0))
+    # fold partials: apow[k][j][c] * va[k][j] = pf[k][j][c]  (va embedded (v,0,...,0))
     for k in range(r):
         for j in range(f):
-            for cc in range(4):
+            for cc in range(11):
                 add(
-                    {L.base_ap + (k * f + j) * 4 + cc: 1},
+                    {L.base_ap + (k * f + j) * 11 + cc: 1},
                     {L.base_va + k * f + j: 1},
-                    {L.base_pf + (k * f + j) * 4 + cc: 1},
+                    {L.base_pf + (k * f + j) * 11 + cc: 1},
                 )
         # fd[k][c] = sum_j pf[k][j][c]  (linear, coefficient-wise)
-        for cc in range(4):
+        for cc in range(11):
             add(
-                {L.base_pf + (k * f + j) * 4 + cc: 1 for j in range(f)},
+                {L.base_pf + (k * f + j) * 11 + cc: 1 for j in range(f)},
                 dict(ONE),
-                {L.base_fd + k * 4 + cc: 1},
+                {L.base_fd + k * 11 + cc: 1},
             )
         # committed output: fd[k][0] = nv[k]
         add(
-            {L.base_fd + k * 4: 1, L.base_nv + k: P - 1},
+            {L.base_fd + k * 11: 1, L.base_nv + k: P - 1},
             dict(ONE),
             {},
         )
@@ -296,16 +298,17 @@ def synth_witness(T: int, f: int, r: int) -> tuple[Layout, list[int]]:
     L = make_layout(T, f, r)
     w = [0] * L.n_vars
     w[L.idx_one] = 1
-    rho = ((T * 31 + 7) % P, (T * 13 + 11) % P, (T * 5 + 3) % P, (T * 17 + 1) % P)
-    for cc in range(4):
+    # R2: rho and alphas are F_{p^11} 11-tuples.
+    rho = tuple(((T * 31 + 7) + cc * (T * 13 + 11)) % P for cc in range(11))
+    for cc in range(11):
         w[L.idx_rho + cc] = rho[cc]
-    alphas = [tuple((k * 101 + off) % P for off in (5, 105, 205, 305)) for k in range(r)]
+    alphas = [tuple((k * 101 + 5 + cc * 100) % P for cc in range(11)) for k in range(r)]
     for k in range(r):
-        for cc in range(4):
-            w[L.base_alpha + 4 * k + cc] = alphas[k][cc]
-    rp_chain = [(1, 0, 0, 0)]
+        for cc in range(11):
+            w[L.base_alpha + 11 * k + cc] = alphas[k][cc]
+    rp_chain = [(1,) + (0,) * 10]
     w[L.base_rp] = 1
-    for cc in range(1, 4):
+    for cc in range(1, 11):
         w[L.base_rp + cc] = 0
     for t in range(1, T):
         rp_chain.append(_fill_rho_extmul_step(w, L, t, rp_chain[t - 1], rho))
@@ -313,30 +316,30 @@ def synth_witness(T: int, f: int, r: int) -> tuple[Layout, list[int]]:
     for t in range(T):
         for j in range(f):
             w[L.base_pl + t * f + j] = payload[t][j]
-            for cc in range(4):
-                w[L.base_pt + (t * f + j) * 4 + cc] = rp_chain[t][cc] * payload[t][j] % P
+            for cc in range(11):
+                w[L.base_pt + (t * f + j) * 11 + cc] = rp_chain[t][cc] * payload[t][j] % P
     for j in range(f):
-        for cc in range(4):
-            w[L.base_cb + j * 4 + cc] = sum(
-                w[L.base_pt + (t * f + j) * 4 + cc] for t in range(T)
+        for cc in range(11):
+            w[L.base_cb + j * 11 + cc] = sum(
+                w[L.base_pt + (t * f + j) * 11 + cc] for t in range(T)
             ) % P
     for k in range(r):
-        apow_chain = [(1, 0, 0, 0)]
-        w[L.base_ap + (k * f + 0) * 4] = 1
+        apow_chain = [(1,) + (0,) * 10]
+        w[L.base_ap + (k * f + 0) * 11] = 1
         for j in range(1, f):
             apow_chain.append(_fill_extmul_step(w, L, k, j, apow_chain[j - 1], alphas[k]))
         for j in range(f):
             va_val = (k * 17 + j * 5 + 3) % P
             w[L.base_va + k * f + j] = va_val
             aj = apow_chain[j]
-            for cc in range(4):
-                w[L.base_pf + (k * f + j) * 4 + cc] = aj[cc] * va_val % P
-        fd = [0, 0, 0, 0]
+            for cc in range(11):
+                w[L.base_pf + (k * f + j) * 11 + cc] = aj[cc] * va_val % P
+        fd = [0] * 11
         for j in range(f):
-            for cc in range(4):
-                fd[cc] = (fd[cc] + w[L.base_pf + (k * f + j) * 4 + cc]) % P
-        for cc in range(4):
-            w[L.base_fd + k * 4 + cc] = fd[cc]
+            for cc in range(11):
+                fd[cc] = (fd[cc] + w[L.base_pf + (k * f + j) * 11 + cc]) % P
+        for cc in range(11):
+            w[L.base_fd + k * 11 + cc] = fd[cc]
         w[L.base_nv + k] = fd[0]
     return L, w
 
@@ -369,14 +372,14 @@ def witness_from_query(pr, qp, alphas=None):
         qp.idx0.to_bytes(4, "big"),
     )
     if isinstance(rho_q, int):
-        rho_q = (rho_q, 0, 0, 0)
-    for cc in range(4):
+        rho_q = (rho_q,) + (0,) * 10
+    for cc in range(11):
         w[L.idx_rho + cc] = rho_q[cc] % P
 
     chain_roots = list(getattr(qp, "chain_roots", []) or [])
     if len(chain_roots) >= r:
         alphas_q = [
-            _cs.alpha_ext(chain_roots[k], k)
+            _cs.alpha_ext11(chain_roots[k], k)
             for k in range(r)
         ]
     elif alphas is not None and len(alphas) >= r:
@@ -385,28 +388,28 @@ def witness_from_query(pr, qp, alphas=None):
             if isinstance(x, (tuple, list)):
                 alphas_q.append(tuple(int(v) % P for v in x))
             else:
-                alphas_q.append((int(x) % P, 0, 0, 0))
+                alphas_q.append((int(x) % P,) + (0,) * 10)
     else:
         roots = [pr.root0, *pr.round_roots]
         alphas_q = [
-            _cs.alpha_ext(roots[k], k)
+            _cs.alpha_ext11(roots[k], k)
             for k in range(r)
         ]
 
     for k in range(r):
-        for cc in range(4):
-            w[L.base_alpha + 4 * k + cc] = alphas_q[k][cc] % P
+        for cc in range(11):
+            w[L.base_alpha + 11 * k + cc] = alphas_q[k][cc] % P
 
-    rp_chain = [(1, 0, 0, 0)]
+    rp_chain = [(1,) + (0,) * 10]
     w[L.base_rp] = 1
-    for cc in range(1, 4):
+    for cc in range(1, 11):
         w[L.base_rp + cc] = 0
     for t in range(1, T):
         rp_chain.append(_fill_rho_extmul_step(w, L, t, rp_chain[t - 1], rho_q))
 
     for k in range(r):
-        apow_chain = [(1, 0, 0, 0)]
-        w[L.base_ap + (k * f + 0) * 4] = 1
+        apow_chain = [(1,) + (0,) * 10]
+        w[L.base_ap + (k * f + 0) * 11] = 1
         for j in range(1, f):
             apow_chain.append(_fill_extmul_step(w, L, k, j, apow_chain[j - 1], alphas_q[k]))
 
@@ -416,17 +419,17 @@ def witness_from_query(pr, qp, alphas=None):
         for t in range(T):
             pv = int(qp.group0[j][t]) % P
             w[L.base_pl + t * f + j] = pv
-            for cc in range(4):
-                w[L.base_pt + (t * f + j) * 4 + cc] = rp_chain[t][cc] * pv % P
+            for cc in range(11):
+                w[L.base_pt + (t * f + j) * 11 + cc] = rp_chain[t][cc] * pv % P
 
     for j in range(f):
-        for cc in range(4):
-            w[L.base_cb + j * 4 + cc] = sum(
-                w[L.base_pt + (t * f + j) * 4 + cc] for t in range(T)
+        for cc in range(11):
+            w[L.base_cb + j * 11 + cc] = sum(
+                w[L.base_pt + (t * f + j) * 11 + cc] for t in range(T)
             ) % P
 
     for j in range(f):
-        w[L.base_va + j] = w[L.base_cb + j * 4]
+        w[L.base_va + j] = w[L.base_cb + j * 11]
     for k in range(1, r):
         if k - 1 >= len(qp.levels):
             raise ValueError("missing K6-B1 intermediate level")
@@ -437,21 +440,21 @@ def witness_from_query(pr, qp, alphas=None):
             w[L.base_va + k * f + j] = int(vals[j]) % P
 
     for k in range(r):
-        apow_chain = [(1, 0, 0, 0)]
-        w[L.base_ap + (k * f + 0) * 4] = 1
+        apow_chain = [(1,) + (0,) * 10]
+        w[L.base_ap + (k * f + 0) * 11] = 1
         for j in range(1, f):
             apow_chain.append(_fill_extmul_step(w, L, k, j, apow_chain[j - 1], alphas_q[k]))
         for j in range(f):
             va_val = w[L.base_va + k * f + j]
             aj = apow_chain[j]
-            for cc in range(4):
-                w[L.base_pf + (k * f + j) * 4 + cc] = aj[cc] * va_val % P
-        fd = [0, 0, 0, 0]
+            for cc in range(11):
+                w[L.base_pf + (k * f + j) * 11 + cc] = aj[cc] * va_val % P
+        fd = [0] * 11
         for j in range(f):
-            for cc in range(4):
-                fd[cc] = (fd[cc] + w[L.base_pf + (k * f + j) * 4 + cc]) % P
-        for cc in range(4):
-            w[L.base_fd + k * 4 + cc] = fd[cc]
+            for cc in range(11):
+                fd[cc] = (fd[cc] + w[L.base_pf + (k * f + j) * 11 + cc]) % P
+        for cc in range(11):
+            w[L.base_fd + k * 11 + cc] = fd[cc]
         w[L.base_nv + k] = fd[0]
 
     i = qp.idx0
