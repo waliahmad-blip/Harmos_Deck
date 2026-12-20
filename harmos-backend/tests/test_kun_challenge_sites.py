@@ -77,10 +77,18 @@ def test_python_challenge_sites_match_batched_wrapper():
     chain_root = bytes([23]) * 64
     idx0 = 7
     assert cs.P == kb.P
-    assert cs.rho_base(root0) == kb._challenge(b"kun/batch/rho", root0)[0]
-    assert cs.rho_q(root0, idx0) == kb._challenge(
-        b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
-    )[0]
+    # R2: the dispatcher routes rho to the v3 F_{p^11} draw, so coeff-0
+    # of the dispatcher output is the ext draw's coeff-0, NOT the legacy
+    # base-field draw. The base functions still exist (additive) and are
+    # pinned against their own derivation below.
+    import hashlib
+    base_rho = int.from_bytes(hashlib.sha512(b"kun/batch/rho" + root0).digest()[:16], "big") % cs.P
+    assert cs.rho_base(root0) == base_rho
+    base_rho_q = int.from_bytes(hashlib.sha512(b"kun/batch/rho" + root0 + idx0.to_bytes(4, "big")).digest()[:16], "big") % cs.P
+    assert cs.rho_q(root0, idx0) == base_rho_q
+    # dispatcher coeff-0 equals the v3 ext draw coeff-0
+    assert kb._challenge(b"kun/batch/rho", root0)[0] == cs.rho_base_ext11(root0)[0]
+    assert kb._challenge(b"kun/batch/rho", root0, idx0.to_bytes(4, "big"))[0] == cs.rho_q_ext11(root0, idx0)[0]
     # R2: the dispatcher routes rho/alpha to the v3 F_{p^11} draws
     # (11-tuples). The v2 F_{p^4} functions still exist (additive) but
     # are no longer what the dispatcher returns.
