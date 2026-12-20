@@ -104,11 +104,18 @@ def test_poseidon_has_zero_executable_challenge_roles():
 
 def test_batched_challenge_independent_recompute():
     # First-hand formula (audited): sha512(concat(parts))[:16] as BE int, mod P
-    for parts in [(b"a", b"b"), (b"kun/batch/rho", b"\x00" * 64),
+    for parts in [(b"a", b"b"),
                   (b"kun/batch/alpha/v2", b"\x01" * 64, b"\x02" * 4)]:
         expect = int.from_bytes(hashlib.sha512(b"".join(parts)).digest()[:16], "big") % kb.P
         got = kb._challenge(*parts)
         assert got == expect, "production challenge derivation drifted"
+    # R1: the rho tag yields the F_{p^4} ext draw (tag kun/batch/rho/v2),
+    # one sha512 split 4x16 bytes mod P -- mirroring alpha_ext exactly.
+    from harmos.lib.kun import challenge_sites as cs
+    parts = (b"kun/batch/rho", b"\x00" * 64)
+    d = hashlib.sha512(cs.TAG_RHO_EXT + b"\x00" * 64).digest()
+    expect4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
+    assert kb._challenge(*parts) == expect4, "rho ext derivation drifted"
 
 
 def test_batched_challenge_deterministic_domain_separated_in_range():

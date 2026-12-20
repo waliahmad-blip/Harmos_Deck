@@ -796,3 +796,38 @@ not a final advisor review and does not flip any red gate.
 - Residual: ext-rho is a noted follow-up; grind target remains the
   committed 512-bit root0.
 <!-- B2-EXT-FIELD-CHALLENGES-END -->
+
+<!-- R1-EXT-RHO-BEGIN -->
+R1 EXT-RHO LANDED (this session). rho and rho_q are now F_{p^4} draws:
+tag b"kun/batch/rho/v2", one sha512 split 4x16 bytes mod P, mirroring
+alpha_ext exactly. Wire is coeff-0 projection: pr.rho stores rho_ext[0]
+(int); serialization byte-identical in SHAPE (rho 16B BE, cb f entries).
+rho VALUES changed, so dev/kun/k6b1_expected.json regenerated (rho=1686558285
+both cases, f2 wire_len=5612, f4 wire_len=3486, q=5 both).
+
+R1CS layout (Python AND Rust mirror): idx_one=0, idx_rho=1 (4 coeffs,
+vars 1-4), base_alpha=5, base_rp=alpha+4r (4 coeffs/step), base_ap=rp+4T,
+base_pl=ap+r*f*4, base_pt=pl+T*f*4, base_cb=pt+T*f*4, base_va=cb+f*4,
+base_pf=va+r*f, base_fd=pf+r*f*4, base_nv=fd+r, base_aux=nv+r,
+base_raux=aux+16*r*(f-1), n_vars=raux+16*T*(f-1).
+
+build_cs: ext rhopow chain (4 coeffs at base_rp+4t, 16 aux at
+base_raux+16(t-1)), degree-sum reductions c0..c3 with EXT_C=5 (x^4=x+5),
+pt 4-coeff partials, cb j*4+cc sums. synth_witness rho tuple
+((T*31+7),(T*13+11),(T*5+3),(T*17+1) mod P), rho write-back into idx_rho
+region, rp_chain via fill_rho_extmul_step, pt/cb 4-coeff.
+
+COUNTS REPINNED (verified live): (T,f,r)=(4,4,2) -> (240, 74, 314);
+(4,2,4) -> (176, 76, 252). Ratchet aggregate: 5803+416=6219 mult,
+458+150=608 lin. Python asserts + Rust counts_pinned_4_4_2 repinned.
+
+SOUNDNESS: rho term 30 -> ~124 bits (F_{p^4} challenge_space_bits=123.95).
+BITS_PER_QUERY stays 30 (q-derivation floor only). Bottleneck is now the
+challenge term itself. Ladder: R1 (landed) -> R2 F_{p^11} (~340.88 bits)
+-> R3 queries 33->51+ -> R4 wide digest 1024-bit -> R5 DEEP-FRI/Proximity-Gaps.
+
+VERIFICATION: cargo test --lib 218/218 green. 6 Python differentials green
+(b3_batched fold2/fold4, b3_r1cs, b3_recursion, hard_rho_binding,
+m5_final_root_wire). Full fan-in 32 files. NO_I300_END_TO_END_FIGURE_ESTABLISHED
+remains. No red gate flipped. Q300 5 red gates remain OPEN.
+<!-- R1-EXT-RHO-END -->

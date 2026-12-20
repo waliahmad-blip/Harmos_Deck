@@ -20,13 +20,15 @@ from harmos.lib.kun import ext_field as _ef
 
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
 
-# Soundness accounting as arithmetic (L0-2): the rho-combination draw is a
-# base-field SHA-512 draw mod P, so each queried position gives a forgery
-# probability of 1/P ~= 2^-30.98; we conservatively claim 30 bits per query
-# (claiming 31 would overstate). q = ceil(target_bits / 30). B2: the folding
-# challenge alpha is an F_{p^4} element (~2^124 space, tag kun/batch/alpha/v2),
-# so the fold-check term is no longer the 30-bit bottleneck; the rho term is.
-# BITS_PER_QUERY stays 30 — q derivation and wire are unchanged.
+# Soundness accounting as arithmetic (L0-2): R1 — the rho-combination draw
+# is now an F_{p^4} element (~2^124 space, tag kun/batch/rho/v2), mirroring
+# B2's alpha_ext. Each queried position gives a forgery probability of
+# ~1/P^4 ~= 2^-123.95; the conservative 30-bit accounting below is retained
+# ONLY as a q-derivation floor (q = ceil(target_bits / 30) is unchanged, so
+# the wire and query count stay byte-identical). The fold-check term and the
+# rho term are both ~124 bits now; the end-to-end bottleneck is the challenge
+# term itself, not the per-query base-field legacy. Wire: rho serializes as
+# coefficient 0 (16B BE), byte-identical shape to the pre-R1 wire.
 BITS_PER_QUERY = 30
 DEFAULT_TARGET_BITS = 240  # -> derived q = 8, byte-identical to the pinned wire
 
@@ -59,8 +61,11 @@ def _challenge(*parts: bytes):
     from harmos.lib.kun import challenge_sites
     if parts and parts[0] == b"kun/batch/alpha":
         return challenge_sites.alpha_ext(parts[1], int.from_bytes(parts[2], "big"))
+    if parts and parts[0] == b"kun/batch/rho":
+        if len(parts) == 2:
+            return challenge_sites.rho_base_ext(parts[1])
+        return challenge_sites.rho_q_ext(parts[1], int.from_bytes(parts[2], "big"))
     return challenge_sites.challenge(*parts) % P
-
 
 def _enc(x: int) -> bytes:
     return x.to_bytes(4, "little")
@@ -189,6 +194,25 @@ def _fold(vals: list[int], alpha, f: int) -> list[int]:
     return out
 
 
+def _combine_ext(rho, payload: list[int]) -> int:
+    """R1: rho-combine a payload group in F_{p^4} and project to coeff 0.
+
+    rho is an F_{p^4} 4-tuple (production path) or a plain int (legacy
+    callers); ints embed as (v,0,0,0). Each payload value embeds the same
+    way. The combined extension element is projected to its first
+    coefficient — the scalar the Merkle leaf commits to — so wire and tree
+    layouts stay base-field while the challenge space is ~2^124.
+    """
+    if isinstance(rho, int):
+        rho = (rho, 0, 0, 0)
+    acc = _ef.ZERO
+    rpow = _ef.ONE
+    for v in payload:
+        acc = _ef.add(acc, _ef.mul(rpow, (v, 0, 0, 0)))
+        rpow = _ef.mul(rpow, rho)
+    return acc[0]
+
+
 def _query_indices(n0: int, q: int, transcript: bytes) -> list[int]:
     if q < 1:
         raise ValueError("q must be >= 1")
@@ -289,9 +313,9 @@ def batched_prove(
             raise ValueError("element out of field")
     stack0 = merkle_levels([_leaf0([traces[t][i] for t in range(T)]) for i in range(n0)])
     root0 = stack0[-1][0]
-    rho = _challenge(b"kun/batch/rho", root0)
+    rho = _challenge(b"kun/batch/rho", root0)  # R1: F_{p^4} 4-tuple
     combined = [
-        sum(pow(rho, t, P) * traces[t][i] for t in range(T)) % P
+        _combine_ext(rho, [traces[t][i] for t in range(T)])
         for i in range(n0)
     ]
     val_levels = [combined]
@@ -314,9 +338,9 @@ def batched_prove(
         # soundness anchor for this challenge. q chains give q
         # independent Schwartz-Zippel evaluations of the batching
         # identity (the batching class bound multiplies: q * 31 bits).
-        rho_q = _challenge(b"kun/batch/rho", root0, idx0.to_bytes(4, "big"))
+        rho_q = _challenge(b"kun/batch/rho", root0, idx0.to_bytes(4, "big"))  # R1: ext
         combined_q = [
-            sum(pow(rho_q, t, P) * traces[t][i] for t in range(T)) % P
+            _combine_ext(rho_q, [traces[t][i] for t in range(T)])
             for i in range(n0)
         ]
         chain_levels_q = [combined_q]
@@ -356,8 +380,7 @@ def batched_prove(
         queries.append(QueryProof(idx0, group0, path0, lqs,
                                   chain_roots=list(chain_roots_q[:r]),
                                   qfinal=qfinal))
-    return BatchedProof(T, n0, final_size, q, f, root0, rho, roots[-1:], final_values, queries)
-
+    return BatchedProof(T, n0, final_size, q, f, root0, rho[0], roots[-1:], final_values, queries)
 
 def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     """Verify a K6-B1/M5 BatchedProof.
@@ -391,7 +414,8 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
     if len(pr.round_roots) != 1:
         return False, "round_roots_len"
     final_root = pr.round_roots[-1]
-    if _challenge(b"kun/batch/rho", pr.root0) != pr.rho:
+    rho_ext = _challenge(b"kun/batch/rho", pr.root0)
+    if rho_ext[0] != pr.rho:
         return False, "rho"
     fin_stack = merkle_levels([_leafk(v) for v in pr.final_values])
     if fin_stack[-1][0] != final_root:
@@ -413,11 +437,7 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             return False, "chain_roots_base"
         combined = []
         for j in range(f):
-            acc, rpow = 0, 1
-            for v in qp.group0[j]:
-                acc = (acc + rpow * v) % P
-                rpow = rpow * rho_q % P
-            combined.append(acc)
+            combined.append(_combine_ext(rho_q, qp.group0[j]))
         leaves0 = [_leaf0(qp.group0[j]) for j in range(f)]
         if not _verify_range(leaves0, qp.path0, pr.root0):
             return False, "path0"

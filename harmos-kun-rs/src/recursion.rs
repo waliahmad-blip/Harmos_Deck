@@ -224,19 +224,11 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if s.idx0 >= expect_n0 {
         return false;
     }
-    let rho_outer = fs_challenge(&[
-        b"kun/batch/rho".as_slice(),
-        &s.outer_roots[0][..],
-    ]);
-    if s.rho != rho_outer {
+    let rho_outer = crate::challenge_sites::rho_base_ext(&s.outer_roots[0]);
+    let rho_q = crate::challenge_sites::rho_q_ext(&s.chain_roots[0], s.idx0);
+    if s.rho != rho_outer[0] {
         return false;
     }
-    let idx0_be = (s.idx0 as u32).to_be_bytes();
-    let rho_q = fs_challenge(&[
-        b"kun/batch/rho".as_slice(),
-        &s.chain_roots[0][..],
-        &idx0_be[..],
-    ]);
     if cert.witness.iter().any(|v| *v >= P) {
         return false;
     }
@@ -248,14 +240,16 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     if cert.witness.len() != l.n_vars {
         return false;
     }
-    let t_len = l.base_ap - l.base_rp;
-    if cert.witness[l.idx_rho] != rho_q {
-        return false;
+    let t_len = (l.base_ap - l.base_rp) / 4;
+    for cc in 0..4 {
+        if cert.witness[l.idx_rho + cc] != rho_q[cc] % P {
+            return false;
+        }
     }
     if cert.witness[l.base_rp] != 1 {
         return false;
     }
-    if t_len >= 2 && cert.witness[l.base_rp + 1] != rho_q {
+    if t_len >= 2 && cert.witness[l.base_rp + 4] != rho_q[0] % P {
         return false;
     }
     for k in 0..s.r {
@@ -267,7 +261,7 @@ pub fn verify_inner(cert: &Certificate) -> bool {
     }
     for j in 0..s.f {
         let acc: u128 = (0..s.t)
-            .map(|tt| cert.witness[l.base_pt + tt * s.f + j] as u128)
+            .map(|tt| cert.witness[l.base_pt + (tt * s.f + j) * 4] as u128)
             .sum::<u128>()
             % P as u128;
         if acc != s.cb[j] as u128 {
@@ -299,19 +293,11 @@ mod tests {
         let alphas: Vec<u64> = (0..r)
             .flat_map(|k| crate::challenge_sites::alpha_ext(&chain_roots[k], k))
             .collect();
-        let rho_outer = super::fs_challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &roots[0][..],
-        ]);
-        let idx0_be = (idx0 as u32).to_be_bytes();
-        let rho_q = super::fs_challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &chain_roots[0][..],
-            &idx0_be[..],
-        ]);
+        let rho_outer = crate::challenge_sites::rho_base_ext(&roots[0]);
+        let rho_q = crate::challenge_sites::rho_q_ext(&chain_roots[0], idx0);
         let (l, w0) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
         let w = crate::batched_r1cs::rebuild_witness_with_rho(&l, w0, t, f, r, rho_q);
-        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j]).collect();
+        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j * 4]).collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         let fin: Vec<u64> = (0..4).map(|i| (i * 3 + 1) as u64).collect();
         Certificate {
@@ -320,7 +306,7 @@ mod tests {
                 t,
                 f,
                 r,
-                rho: rho_outer,
+                rho: rho_outer[0],
                 alphas,
                 cb,
                 nv,

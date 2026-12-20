@@ -39,9 +39,10 @@ def test_honest_certificate_with_hard_rho_q_verifies():
         cert.stmt.chain_roots[0],
         cert.stmt.idx0.to_bytes(4, "big"),
     )
-    assert cert.stmt.rho == base_rho
-    assert cert.witness[L.idx_rho] == rho_q
-    assert rho_q != base_rho
+    assert cert.stmt.rho == base_rho[0]
+    for cc in range(4):
+        assert cert.witness[L.idx_rho + cc] == rho_q[cc]
+    assert rho_q[0] != base_rho[0]
 
 def test_statement_canonical_tail_carries_idx0():
     _, cert = _cert()
@@ -78,7 +79,7 @@ def test_witness_rho_cannot_be_set_to_base_rho():
         cert.stmt.chain_roots[0],
         cert.stmt.idx0.to_bytes(4, "big"),
     )
-    assert rho_q != cert.stmt.rho
+    assert rho_q[0] != cert.stmt.rho
     bad = copy.deepcopy(cert)
     bad.witness[L.idx_rho] = cert.stmt.rho
     ok, why = rc.verify_inner(bad)

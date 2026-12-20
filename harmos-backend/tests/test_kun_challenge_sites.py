@@ -77,8 +77,12 @@ def test_python_challenge_sites_match_batched_wrapper():
     chain_root = bytes([23]) * 64
     idx0 = 7
     assert cs.P == kb.P
-    assert cs.rho_base(root0) == kb._challenge(b"kun/batch/rho", root0)
+    assert cs.rho_base(root0) == kb._challenge(b"kun/batch/rho", root0)[0]
     assert cs.rho_q(root0, idx0) == kb._challenge(
+        b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
+    )[0]
+    assert cs.rho_base_ext(root0) == kb._challenge(b"kun/batch/rho", root0)
+    assert cs.rho_q_ext(root0, idx0) == kb._challenge(
         b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
     )
     assert cs.alpha_ext(chain_root, 3) == kb._challenge(

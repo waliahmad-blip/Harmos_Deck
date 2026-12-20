@@ -117,16 +117,23 @@ def alphas_of(pr, qp=None):
     ]
 
 
-def combined_of(qp, rho: int, T: int, f: int) -> list[int]:
+def combined_of(qp, rho, T: int, f: int) -> list[int]:
     """K6-B1: rho is the QUERY'S OWN challenge rho_q =
-    FS("kun/batch/rho", root0, idx0) — per-query batching."""
+    FS("kun/batch/rho", root0, idx0) — per-query batching.
+    R1: rho is an F_{p^4} 4-tuple (or a legacy int, embedded (v,0,0,0));
+    the combination runs in the extension and projects to coefficient 0."""
+    if isinstance(rho, int):
+        rho = (rho, 0, 0, 0)
     out = []
     for j in range(f):
-        acc, rpow = 0, 1
+        acc = (0, 0, 0, 0)
+        rpow = (1, 0, 0, 0)
         for t in range(T):
-            acc = (acc + rpow * qp.group0[j][t]) % P
-            rpow = rpow * rho % P
-        out.append(acc)
+            v = qp.group0[j][t]
+            acc = ((acc[0] + rpow[0] * v) % P, (acc[1] + rpow[1] * v) % P,
+                   (acc[2] + rpow[2] * v) % P, (acc[3] + rpow[3] * v) % P)
+            rpow = kb._ef.mul(rpow, rho)
+        out.append(acc[0])
     return out
 
 
@@ -211,7 +218,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, "chain_base"
 
     base_rho = kb._challenge(b"kun/batch/rho", s.outer_roots[0])
-    if s.rho != base_rho:
+    if s.rho != base_rho[0]:
         return False, "rho_outer"
 
     idx0_be32 = int(s.idx0).to_bytes(4, "big")
@@ -229,11 +236,14 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
     L2, cs = build_cs(s.T, s.f, s.r)
     if len(cert.witness) != L2.n_vars:
         return False, "witness_len"
-    if cert.witness[L2.idx_rho] != rho_q:
-        return False, "rho_bind"
+    if isinstance(rho_q, int):
+        rho_q = (rho_q, 0, 0, 0)
+    for cc in range(4):
+        if cert.witness[L2.idx_rho + cc] != rho_q[cc] % P:
+            return False, "rho_bind"
     if cert.witness[L2.base_rp] != 1:
         return False, "rho_bind"
-    if L2.T >= 2 and cert.witness[L2.base_rp + 1] != rho_q:
+    if L2.T >= 2 and cert.witness[L2.base_rp + 4] != rho_q[0] % P:
         return False, "rho_bind"
 
     for k in range(s.r):
@@ -241,7 +251,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
             if cert.witness[L2.base_alpha + 4 * k + cc] != s.alphas[4 * k + cc]:
                 return False, f"alpha_bind{k}_{cc}"
     for j in range(s.f):
-        acc = sum(cert.witness[L2.base_pt + t * s.f + j] for t in range(s.T)) % P
+        acc = sum(cert.witness[L2.base_pt + (t * s.f + j) * 4] for t in range(s.T)) % P
         if acc != s.cb[j]:
             return False, f"cb_bind{j}"
     for k in range(s.r):

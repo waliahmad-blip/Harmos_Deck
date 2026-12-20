@@ -52,6 +52,7 @@ class Layout:
     base_fd: int
     base_nv: int
     base_aux: int
+    base_raux: int
     n_vars: int
 
 
@@ -60,18 +61,19 @@ def make_layout(T: int, f: int, r: int) -> Layout:
         raise ValueError("bad shape")
     one = 0
     rho = 1
-    alpha = 2
+    alpha = 5
     rp = alpha + 4 * r
-    ap = rp + T
+    ap = rp + 4 * T
     pl = ap + r * f * 4
-    pt = pl + T * f
-    cb = pt + T * f
-    va = cb + f
+    pt = pl + T * f * 4
+    cb = pt + T * f * 4
+    va = cb + f * 4
     pf = va + r * f
     fd = pf + r * f * 4
     nv = fd + r * 4
     aux = nv + r
-    return Layout(T, f, r, one, rho, alpha, rp, ap, pl, pt, cb, va, pf, fd, nv, aux, aux + 16 * r * (f - 1))
+    raux = aux + 16 * r * (f - 1)
+    return Layout(T, f, r, one, rho, alpha, rp, ap, pl, pt, cb, va, pf, fd, nv, aux, raux, raux + 16 * T * (f - 1))
 
 
 def _red(x: int) -> int:
@@ -114,6 +116,29 @@ def _fill_extmul_step(w, L, k, j, apow, alpha):
     return c
 
 
+def _fill_rho_extmul_step(w, L, t, rp, rho):
+    """Fill 16 raux products and the 4 output coeffs for rhopow[t] = rhopow[t-1] * rho.
+
+    Aux slot for product s_ij = rp[i]*rho[jj] is
+    base_raux + 16*(t-1) + i*4 + jj. Writes w in place, returns the 4-tuple.
+    """
+    off = L.base_raux + 16 * (t - 1)
+    s = [0] * 16
+    for i in range(4):
+        for jj in range(4):
+            s[i * 4 + jj] = rp[i] * rho[jj] % P
+            w[off + i * 4 + jj] = s[i * 4 + jj]
+    d = [0] * 7
+    for i in range(4):
+        for jj in range(4):
+            d[i + jj] = (d[i + jj] + s[i * 4 + jj]) % P
+    c = _ext_reduce(d)
+    base = L.base_rp + t * 4
+    for cc in range(4):
+        w[base + cc] = c[cc]
+    return c
+
+
 def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
     L = make_layout(T, f, r)
     cs: list[Constraint] = []
@@ -126,11 +151,44 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
         ))
 
     ONE = {L.idx_one: 1}
-    # rhopow[0] = 1
+    # R1: rhopow chain is an F_{p^4} chain. rhopow[t] occupies 4 vars at
+    # base_rp + 4*t; idx_rho holds the 4 rho coefficients.
+    # rhopow[0] = (1,0,0,0)
     add(dict(ONE), dict(ONE), {L.base_rp: 1})
-    # rhopow[t+1] = rhopow[t] * rho
+    for cc in range(1, 4):
+        add({}, dict(ONE), {L.base_rp + cc: 1})
+    # rhopow[t+1] = rhopow[t] * rho (schoolbook ext-mul, 16 aux in raux)
     for t in range(1, T):
-        add({L.base_rp + t - 1: 1}, {L.idx_rho: 1}, {L.base_rp + t: 1})
+        roff = L.base_raux + 16 * (t - 1)
+        for i in range(4):
+            for jj in range(4):
+                add(
+                    {L.base_rp + (t - 1) * 4 + i: 1},
+                    {L.idx_rho + jj: 1},
+                    {roff + i * 4 + jj: 1},
+                )
+        add(
+            {roff + 0: 1, roff + 7: EXT_C, roff + 10: EXT_C, roff + 13: EXT_C},
+            dict(ONE),
+            {L.base_rp + t * 4 + 0: 1},
+        )
+        add(
+            {roff + 1: 1, roff + 4: 1, roff + 7: 1, roff + 10: 1, roff + 13: 1,
+             roff + 11: EXT_C, roff + 14: EXT_C},
+            dict(ONE),
+            {L.base_rp + t * 4 + 1: 1},
+        )
+        add(
+            {roff + 2: 1, roff + 5: 1, roff + 8: 1, roff + 11: 1, roff + 14: 1,
+             roff + 15: EXT_C},
+            dict(ONE),
+            {L.base_rp + t * 4 + 2: 1},
+        )
+        add(
+            {roff + 3: 1, roff + 6: 1, roff + 9: 1, roff + 12: 1, roff + 15: 1},
+            dict(ONE),
+            {L.base_rp + t * 4 + 3: 1},
+        )
     for k in range(r):
         ak0 = L.base_alpha + 4 * k
         # apow[k][0] = (1,0,0,0)
@@ -177,20 +235,23 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
                 dict(ONE),
                 {L.base_ap + (k * f + j) * 4 + 3: 1},
             )
-    # combined[j] partials: rhopow[t] * payload[t][j] = partial[t][j]
+    # R1: combined[j] partials in F_{p^4}: rhopow[t][c] * payload[t][j]
+    # = partial[t][j][c] (payload embedded (v,0,0,0), so partial[c] = rp[c]*v).
+    # combined[j][c] = sum_t partial[t][j][c]; committed cb[j] = coeff 0.
     for j in range(f):
         for t in range(T):
+            for cc in range(4):
+                add(
+                    {L.base_rp + t * 4 + cc: 1},
+                    {L.base_pl + t * f + j: 1},
+                    {L.base_pt + (t * f + j) * 4 + cc: 1},
+                )
+        for cc in range(4):
             add(
-                {L.base_rp + t: 1},
-                {L.base_pl + t * f + j: 1},
-                {L.base_pt + t * f + j: 1},
+                {L.base_pt + (t * f + j) * 4 + cc: 1 for t in range(T)},
+                dict(ONE),
+                {L.base_cb + j * 4 + cc: 1},
             )
-        # combined[j] = sum_t partial[t][j]  (linear)
-        add(
-            {L.base_pt + t * f + j: 1 for t in range(T)},
-            dict(ONE),
-            {L.base_cb + j: 1},
-        )
     # fold partials: apow[k][j][c] * va[k][j] = pf[k][j][c]  (va embedded (v,0,0,0))
     for k in range(r):
         for j in range(f):
@@ -241,22 +302,30 @@ def synth_witness(T: int, f: int, r: int) -> tuple[Layout, list[int]]:
     L = make_layout(T, f, r)
     w = [0] * L.n_vars
     w[L.idx_one] = 1
-    rho = (T * 31 + 7) % P
-    w[L.idx_rho] = rho
+    rho = ((T * 31 + 7) % P, (T * 13 + 11) % P, (T * 5 + 3) % P, (T * 17 + 1) % P)
+    for cc in range(4):
+        w[L.idx_rho + cc] = rho[cc]
     alphas = [tuple((k * 101 + off) % P for off in (5, 105, 205, 305)) for k in range(r)]
     for k in range(r):
         for cc in range(4):
             w[L.base_alpha + 4 * k + cc] = alphas[k][cc]
+    rp_chain = [(1, 0, 0, 0)]
     w[L.base_rp] = 1
+    for cc in range(1, 4):
+        w[L.base_rp + cc] = 0
     for t in range(1, T):
-        w[L.base_rp + t] = w[L.base_rp + t - 1] * rho % P
+        rp_chain.append(_fill_rho_extmul_step(w, L, t, rp_chain[t - 1], rho))
     payload = [[(t * 7 + j * 13 + 1) % P for j in range(f)] for t in range(T)]
     for t in range(T):
         for j in range(f):
             w[L.base_pl + t * f + j] = payload[t][j]
-            w[L.base_pt + t * f + j] = w[L.base_rp + t] * payload[t][j] % P
+            for cc in range(4):
+                w[L.base_pt + (t * f + j) * 4 + cc] = rp_chain[t][cc] * payload[t][j] % P
     for j in range(f):
-        w[L.base_cb + j] = sum(w[L.base_pt + t * f + j] for t in range(T)) % P
+        for cc in range(4):
+            w[L.base_cb + j * 4 + cc] = sum(
+                w[L.base_pt + (t * f + j) * 4 + cc] for t in range(T)
+            ) % P
     for k in range(r):
         apow_chain = [(1, 0, 0, 0)]
         w[L.base_ap + (k * f + 0) * 4] = 1
@@ -305,7 +374,10 @@ def witness_from_query(pr, qp, alphas=None):
         pr.root0,
         qp.idx0.to_bytes(4, "big"),
     )
-    w[L.idx_rho] = rho_q
+    if isinstance(rho_q, int):
+        rho_q = (rho_q, 0, 0, 0)
+    for cc in range(4):
+        w[L.idx_rho + cc] = rho_q[cc] % P
 
     chain_roots = list(getattr(qp, "chain_roots", []) or [])
     if len(chain_roots) >= r:
@@ -331,9 +403,12 @@ def witness_from_query(pr, qp, alphas=None):
         for cc in range(4):
             w[L.base_alpha + 4 * k + cc] = alphas_q[k][cc] % P
 
+    rp_chain = [(1, 0, 0, 0)]
     w[L.base_rp] = 1
+    for cc in range(1, 4):
+        w[L.base_rp + cc] = 0
     for t in range(1, T):
-        w[L.base_rp + t] = w[L.base_rp + t - 1] * rho_q % P
+        rp_chain.append(_fill_rho_extmul_step(w, L, t, rp_chain[t - 1], rho_q))
 
     for k in range(r):
         apow_chain = [(1, 0, 0, 0)]
@@ -347,15 +422,17 @@ def witness_from_query(pr, qp, alphas=None):
         for t in range(T):
             pv = int(qp.group0[j][t]) % P
             w[L.base_pl + t * f + j] = pv
-            w[L.base_pt + t * f + j] = w[L.base_rp + t] * pv % P
+            for cc in range(4):
+                w[L.base_pt + (t * f + j) * 4 + cc] = rp_chain[t][cc] * pv % P
 
     for j in range(f):
-        w[L.base_cb + j] = sum(
-            w[L.base_pt + t * f + j] for t in range(T)
-        ) % P
+        for cc in range(4):
+            w[L.base_cb + j * 4 + cc] = sum(
+                w[L.base_pt + (t * f + j) * 4 + cc] for t in range(T)
+            ) % P
 
     for j in range(f):
-        w[L.base_va + j] = w[L.base_cb + j]
+        w[L.base_va + j] = w[L.base_cb + j * 4]
     for k in range(1, r):
         if k - 1 >= len(qp.levels):
             raise ValueError("missing K6-B1 intermediate level")

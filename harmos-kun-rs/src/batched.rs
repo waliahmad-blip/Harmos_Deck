@@ -351,16 +351,19 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         .collect();
     let stack0 = merkle_levels(&leaves0);
     let root0 = stack0.last().unwrap()[0];
-    let rho = challenge(&[b"kun/batch/rho".as_slice(), &root0[..]]);
+    let rho = crate::challenge_sites::rho_base_ext(&root0);
     let mut combined = vec![0u64; n0];
     for i in 0..n0 {
-        let mut acc: u128 = 0;
-        let mut rpow: u128 = 1;
+        let mut acc = [0u64; 4];
+        let mut rpow = [1u64, 0, 0, 0];
         for tr in traces {
-            acc = (acc + rpow * tr[i] as u128) % P as u128;
-            rpow = rpow * rho as u128 % P as u128;
+            let m = ext_mul(rpow, [tr[i], 0, 0, 0]);
+            for c in 0..4 {
+                acc[c] = (acc[c] + m[c]) % P;
+            }
+            rpow = ext_mul(rpow, rho);
         }
-        combined[i] = acc as u64;
+        combined[i] = acc[0];
     }
     let mut val_levels = vec![combined];
     let mut roots = vec![root0];
@@ -386,20 +389,19 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     let mut queries = Vec::new();
     for &idx0 in &query_indices(n0, q, &transcript) {
         // K6-B1: per-query challenge rho_q + its OWN committed fold chain
-        let rho_q = challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &root0[..],
-            &(idx0 as u32).to_be_bytes()[..],
-        ]);
+        let rho_q = crate::challenge_sites::rho_q_ext(&root0, idx0);
         let mut combined_q = vec![0u64; n0];
         for i in 0..n0 {
-            let mut acc: u128 = 0;
-            let mut rpow: u128 = 1;
+            let mut acc = [0u64; 4];
+            let mut rpow = [1u64, 0, 0, 0];
             for tr in traces {
-                acc = (acc + rpow * tr[i] as u128) % P as u128;
-                rpow = rpow * rho_q as u128 % P as u128;
+                let m = ext_mul(rpow, [tr[i], 0, 0, 0]);
+                for c in 0..4 {
+                    acc[c] = (acc[c] + m[c]) % P;
+                }
+                rpow = ext_mul(rpow, rho_q);
             }
-            combined_q[i] = acc as u64;
+            combined_q[i] = acc[0];
         }
         let mut chain_levels_q = vec![combined_q];
         let mut chain_roots_q = vec![root0];
@@ -450,7 +452,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         q,
         fold_factor: f,
         root0,
-        rho,
+        rho: rho[0],
         round_roots: vec![*roots.last().unwrap()],
         final_values,
         queries,
@@ -490,7 +492,8 @@ pub fn verify(pr: &BatchedProof) -> bool {
         return false;
     }
     let final_root = pr.round_roots.last().unwrap();
-    if pr.rho != challenge(&[b"kun/batch/rho".as_slice(), &pr.root0[..]]) {
+    let rho_ext = crate::challenge_sites::rho_base_ext(&pr.root0);
+    if pr.rho != rho_ext[0] {
         return false;
     }
     let fin_leaves: Vec<[u8; 64]> = pr.final_values.iter().map(|v| leafk(*v)).collect();
@@ -516,20 +519,19 @@ pub fn verify(pr: &BatchedProof) -> bool {
         if qp.chain_roots[0] != pr.root0 {
             return false;
         }
-        let rho_q = challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &pr.root0[..],
-            &(qp.idx0 as u32).to_be_bytes()[..],
-        ]);
+        let rho_q = crate::challenge_sites::rho_q_ext(&pr.root0, qp.idx0);
         let combined: Vec<u64> = (0..f)
             .map(|j| {
-                let mut acc: u128 = 0;
-                let mut rpow: u128 = 1;
+                let mut acc = [0u64; 4];
+                let mut rpow = [1u64, 0, 0, 0];
                 for v in &qp.group0[j] {
-                    acc = (acc + rpow * *v as u128) % P as u128;
-                    rpow = rpow * rho_q as u128 % P as u128;
+                    let m = ext_mul(rpow, [*v, 0, 0, 0]);
+                    for c in 0..4 {
+                        acc[c] = (acc[c] + m[c]) % P;
+                    }
+                    rpow = ext_mul(rpow, rho_q);
                 }
-                acc as u64
+                acc[0]
             })
             .collect();
         let leaves0: Vec<[u8; 64]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();

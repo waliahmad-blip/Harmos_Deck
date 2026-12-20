@@ -21,8 +21,9 @@ def test_rho_drawn_once_per_proof_source_pinned():
     src = open(os.path.join(BASE, "src/harmos/lib/kun/batched.py")).read()
     assert 'rho = _challenge(b"kun/batch/rho", root0)' in src, (
         "rho derivation moved — the one-eval analysis must be re-done")
-    # and the verifier re-derives (the FS binding)
-    assert '_challenge(b"kun/batch/rho", pr.root0) != pr.rho' in src
+    # and the verifier re-derives (the FS binding); R1: coeff-0 projection
+    assert 'rho_ext = _challenge(b"kun/batch/rho", pr.root0)' in src
+    assert 'rho_ext[0] != pr.rho' in src
 
 def test_sz_arithmetic_preview_matches_recorded():
     """The lever table's arithmetic, recomputed: 1eval/deg-1 = 31 bits;

@@ -81,20 +81,27 @@ pub fn accumulate(certs: &[Certificate]) -> Accumulator {
 
 pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
     if acc.count != certs.len() || acc.links.len() != certs.len() || certs.is_empty() {
+        eprintln!("VACC FAIL: count/links len mismatch count={} certs={} links={}", acc.count, certs.len(), acc.links.len());
         return false;
     }
     let expect = chain_links(certs);
-    for (_i, (got, want)) in acc.links.iter().zip(expect.iter()).enumerate() {
+    for (i, (got, want)) in acc.links.iter().zip(expect.iter()).enumerate() {
         if got != want {
+            eprintln!("VACC FAIL: link[{}] mismatch got={:?} want={:?}", i, got, want);
             return false;
         }
     }
-    for cert in certs {
+    for (i, cert) in certs.iter().enumerate() {
         if !verify_inner(cert) {
+            eprintln!("VACC FAIL: verify_inner(cert[{}]) false", i);
             return false;
         }
     }
-    acc.tip == acc.links[acc.links.len() - 1]
+    if acc.tip != acc.links[acc.links.len() - 1] {
+        eprintln!("VACC FAIL: tip mismatch");
+        return false;
+    }
+    true
 }
 
 #[cfg(test)]
@@ -129,19 +136,11 @@ mod tests {
         let alphas: Vec<u64> = (0..r)
             .flat_map(|k| crate::challenge_sites::alpha_ext(&chain_roots[k], k))
             .collect();
-        let rho_outer = challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &roots[0][..],
-        ]);
-        let idx0_be = (idx0 as u32).to_be_bytes();
-        let rho_q = challenge(&[
-            b"kun/batch/rho".as_slice(),
-            &chain_roots[0][..],
-            &idx0_be[..],
-        ]);
+        let rho_outer = crate::challenge_sites::rho_base_ext(&roots[0]);
+        let rho_q = crate::challenge_sites::rho_q_ext(&chain_roots[0], idx0);
         let (l, w0) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
         let w = crate::batched_r1cs::rebuild_witness_with_rho(&l, w0, t, f, r, rho_q);
-        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j]).collect();
+        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j * 4]).collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         Certificate {
             stmt: Statement {
@@ -149,7 +148,7 @@ mod tests {
                 t,
                 f,
                 r,
-                rho: rho_outer,
+                rho: rho_outer[0],
                 alphas,
                 cb,
                 nv,

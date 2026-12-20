@@ -17,13 +17,40 @@ pub fn challenge(parts: &[&[u8]]) -> u64 {
     (u128::from_be_bytes(b) % (P as u128)) as u64
 }
 
+pub const TAG_RHO_EXT: &[u8] = b"kun/batch/rho/v2";
+
 pub fn rho_base(root0: &[u8; 64]) -> u64 {
-    challenge(&[TAG_RHO, &root0[..]])
+    rho_base_ext(root0)[0]
 }
 
 pub fn rho_q(root0: &[u8; 64], idx0: usize) -> u64 {
-    let idx0_be = (idx0 as u32).to_be_bytes();
-    challenge(&[TAG_RHO, &root0[..], &idx0_be[..]])
+    rho_q_ext(root0, idx0)[0]
+}
+
+/// R1: global batching challenge as an F_{p^4} element (~124-bit space).
+/// One SHA-512 digest split into four 16-byte draws, each reduced mod P.
+/// Domain tag v2 separates from the legacy base-field rho draws.
+pub fn rho_base_ext(root0: &[u8; 64]) -> [u64; 4] {
+    let d = h(&[TAG_RHO_EXT, &root0[..]]);
+    let mut out = [0u64; 4];
+    for c in 0..4 {
+        let mut b = [0u8; 16];
+        b.copy_from_slice(&d[c * 16..c * 16 + 16]);
+        out[c] = (u128::from_be_bytes(b) % (P as u128)) as u64;
+    }
+    out
+}
+
+/// R1: per-query batching challenge rho_q as an F_{p^4} element.
+pub fn rho_q_ext(root0: &[u8; 64], idx0: usize) -> [u64; 4] {
+    let d = h(&[TAG_RHO_EXT, &root0[..], &(idx0 as u32).to_be_bytes()]);
+    let mut out = [0u64; 4];
+    for c in 0..4 {
+        let mut b = [0u8; 16];
+        b.copy_from_slice(&d[c * 16..c * 16 + 16]);
+        out[c] = (u128::from_be_bytes(b) % (P as u128)) as u64;
+    }
+    out
 }
 
 pub fn alpha(chain_root: &[u8; 64], k: usize) -> u64 {

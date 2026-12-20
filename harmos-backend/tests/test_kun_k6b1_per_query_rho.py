@@ -109,7 +109,7 @@ def _recompute_query_chain(case, pr, qp):
         qp.idx0.to_bytes(4, "big"),
     )
     combined_q = [
-        sum(pow(rho_q, t, kb.P) * traces[t][i] for t in range(len(traces))) % kb.P
+        kb._combine_ext(rho_q, [traces[t][i] for t in range(len(traces))])
         for i in range(n0)
     ]
     leaves0 = [
@@ -203,7 +203,8 @@ def test_levels_count_is_r_minus_one(case_name):
 def test_global_rho_is_recomputed_from_root0(case_name):
     case = _load_expected()["cases"][case_name]
     pr = _proof_for_case(case)
-    assert pr.rho == kb._challenge(b"kun/batch/rho", pr.root0)
+    rho_ext = kb._challenge(b"kun/batch/rho", pr.root0)
+    assert pr.rho == rho_ext[0]
     assert pr.rho == case["rho"]
 
 
@@ -218,8 +219,8 @@ def test_rho_q_matches_recorded_data(case_name):
             qp.idx0.to_bytes(4, "big"),
         )
         assert qp.idx0 == rec["idx0"]
-        assert rho_q == rec["rho_q"]
-        assert rho_q != pr.rho
+        assert rho_q[0] == rec["rho_q"]
+        assert rho_q[0] != pr.rho
 
 
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
@@ -251,11 +252,11 @@ def test_recomputed_chain_matches_proof(case_name):
     pr = _proof_for_case(case)
     for qp in pr.queries:
         chain = _recompute_query_chain(case, pr, qp)
-        assert chain["rho_q"] == kb._challenge(
+        assert chain["rho_q"][0] == kb._challenge(
             b"kun/batch/rho",
             pr.root0,
             qp.idx0.to_bytes(4, "big"),
-        )
+        )[0]
         assert [x.hex() for x in chain["chain_roots"]] == [x.hex() for x in qp.chain_roots]
         assert chain["qfinal"] == qp.qfinal
         assert len(chain["levels"]) == len(qp.levels)

@@ -12,6 +12,7 @@ import hashlib
 P = 2130706433
 
 TAG_RHO = b"kun/batch/rho"
+TAG_RHO_EXT = b"kun/batch/rho/v2"
 TAG_ALPHA = b"kun/batch/alpha"
 TAG_STMT = b"kun/recur/stmt/v1\x00"
 
@@ -23,10 +24,33 @@ def challenge(*parts: bytes) -> int:
     return int.from_bytes(_h(*parts)[:16], "big") % P
 
 def rho_base(root0: bytes) -> int:
-    return challenge(TAG_RHO, root0)
+    """R1: coeff-0 projection of the F_{p^4} rho draw (tag kun/batch/rho/v2)."""
+    return rho_base_ext(root0)[0]
 
 def rho_q(root0: bytes, idx0: int) -> int:
-    return challenge(TAG_RHO, root0, int(idx0).to_bytes(4, "big"))
+    """R1: coeff-0 projection of the F_{p^4} rho_q draw."""
+    return rho_q_ext(root0, idx0)[0]
+
+def rho_base_ext(root0: bytes) -> tuple[int, int, int, int]:
+    """R1: global batching challenge as an F_{p^4} element (~124-bit space).
+
+    One SHA-512 digest split into four 16-byte draws, each reduced mod P.
+    Domain tag v2 separates from the legacy base-field rho draws. The wire
+    carries coefficient 0 only (16B BE), exactly like the alpha projection.
+    """
+    d = hashlib.sha512(TAG_RHO_EXT + root0).digest()
+    return (int.from_bytes(d[0:16], "big") % P,
+            int.from_bytes(d[16:32], "big") % P,
+            int.from_bytes(d[32:48], "big") % P,
+            int.from_bytes(d[48:64], "big") % P)
+
+def rho_q_ext(root0: bytes, idx0: int) -> tuple[int, int, int, int]:
+    """R1: per-query batching challenge rho_q as an F_{p^4} element."""
+    d = hashlib.sha512(TAG_RHO_EXT + root0 + int(idx0).to_bytes(4, "big")).digest()
+    return (int.from_bytes(d[0:16], "big") % P,
+            int.from_bytes(d[16:32], "big") % P,
+            int.from_bytes(d[32:48], "big") % P,
+            int.from_bytes(d[48:64], "big") % P)
 
 def alpha(chain_root: bytes, k: int) -> int:
     return challenge(TAG_ALPHA, chain_root, int(k).to_bytes(4, "big"))

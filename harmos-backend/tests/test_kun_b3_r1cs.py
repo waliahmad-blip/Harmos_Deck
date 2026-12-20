@@ -22,12 +22,12 @@ def _alphas(pr):
 
 def test_counts_pinned_4_4_2():
     _L, cs = br.build_cs(4, 4, 2)
-    assert br.counts(cs) == (147, 47, 194)
+    assert br.counts(cs) == (240, 74, 314)
 
 
 def test_counts_pinned_4_2_4():
     _L, cs = br.build_cs(4, 2, 4)
-    assert br.counts(cs) == (107, 55, 162)
+    assert br.counts(cs) == (176, 76, 252)
 
 
 def test_real_proof_witness_satisfies_fold4():

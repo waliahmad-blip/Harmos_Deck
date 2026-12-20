@@ -151,20 +151,26 @@ def test_challenge_draws_are_full_128_bit() -> None:
     No draw uses fewer than 128 bits of entropy input.
 
     Mod-bias accounting: a 128-bit uniform draw reduced mod P has relative
-    bias <= P / 2^128 ~= 2^-96.98 (P = 2^31 - 2^24 + 1). That is 65+ bits
-    below the 30-bit rho term and 27+ bits below the ~124-bit ext-alpha
-    term — negligible in every term of the ledger.
+    bias <= P / 2^128 ~= 2^-96.98 (P = 2^31 - 2^24 + 1). That is ~97 bits
+    below the full 128-bit draw width and negligible against the ~124-bit
+    ext-rho and ext-alpha terms — negligible in every term of the ledger.
     """
     import hashlib
     from harmos.lib.kun import challenge_sites as cs
     from harmos.lib.kun import batched as kb
 
-    # base draw: exact formula reproduction
+    # base draw: exact formula reproduction (generic site)
     parts = (b"kun/batch/rho", b"\x5a" * 64, b"\x00" * 4)
     d = hashlib.sha512(b"".join(parts)).digest()
     expect = int.from_bytes(d[:16], "big") % kb.P
     assert cs.challenge(*parts) == expect
-    assert kb._challenge(*parts) == expect
+
+    # R1: rho draws are ext (F_{p^4}) via TAG_RHO_EXT, one digest split 4x16
+    root_r = b"\x5a" * 64
+    d = hashlib.sha512(cs.TAG_RHO_EXT + root_r + b"\x00" * 4).digest()
+    expect_rho4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
+    assert kb._challenge(b"kun/batch/rho", root_r, b"\x00" * 4) == expect_rho4
+    assert cs.rho_q_ext(root_r, 0) == expect_rho4
 
     # ext draw: four independent 16-byte slices of ONE digest
     root = b"\xa5" * 64

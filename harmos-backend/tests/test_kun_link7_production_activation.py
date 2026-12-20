@@ -43,8 +43,8 @@ def _real_world():
     # carries only the final root, so intermediate global roots are
     # reconstructed by re-folding the global combined level.
     rho = _challenge(b"kun/batch/rho", pr.root0)
-    assert rho == pr.rho, "rho derivation drifted"
-    combined = [sum(pow(rho, t, kb.P) * TRACES[t][i] for t in range(T)) % kb.P
+    assert rho[0] == pr.rho, "rho derivation drifted"
+    combined = [kb._combine_ext(rho, [TRACES[t][i] for t in range(T)])
                 for i in range(N0)]
     levels = [combined]
     alphas = []
@@ -62,7 +62,7 @@ def _real_world():
     # D3: per-query chain reproduction (rho_q) binds each query's qfinal
     for qp in pr.queries:
         rho_q = _challenge(b"kun/batch/rho", pr.root0, qp.idx0.to_bytes(4, "big"))
-        cq = [sum(pow(rho_q, t, kb.P) * TRACES[t][i] for t in range(T)) % kb.P
+        cq = [kb._combine_ext(rho_q, [TRACES[t][i] for t in range(T)])
               for i in range(N0)]
         cr = [pr.root0]
         lvl = cq
@@ -91,7 +91,7 @@ def test_production_val_levels_chain_reproduces():
 
 def test_end_to_end_real_proof_through_link7():
     pr, levels, layer_leaves, alphas, fold_fn = _real_world()
-    ts = kb._challenge(b"kun/batch/rho", pr.root0).to_bytes(16, "big")
+    ts = kb._challenge(b"kun/batch/rho", pr.root0)[0].to_bytes(16, "big")
     folding_steps = len(levels)
 
     batch, ds_roots, auth_paths = generate_bound_queries_with_trees(
@@ -127,7 +127,7 @@ def test_end_to_end_via_processor():
 
 def test_group_fold_tamper_rejected():
     pr, levels, layer_leaves, alphas, fold_fn = _real_world()
-    ts = kb._challenge(b"kun/batch/rho", pr.root0).to_bytes(16, "big")
+    ts = kb._challenge(b"kun/batch/rho", pr.root0)[0].to_bytes(16, "big")
     folding_steps = len(levels)
 
     batch, ds_roots, auth_paths = generate_bound_queries_with_trees(

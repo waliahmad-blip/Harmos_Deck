@@ -12,14 +12,16 @@ from harmos.lib.kun import batched_r1cs as br
 # Additive rows: (T, f, r) -> (mult, lin, total). Machine-recounted; the
 # values below were verified against build_cs output at commit time and the
 # test recomputes them live, so a code change that alters counts fails loudly.
+# R1 ext-rho repin: rho chain is now F_{p^4} (4 coeffs/step, 16-aux ext-mul),
+# pt/cb regions are 4-coeff -- counts grew from (147,47,194)/(107,55,162).
 B3_ROWS = {
-    (4, 4, 2): (147, 47, 194),
-    (4, 2, 4): (107, 55, 162),
+    (4, 4, 2): (240, 74, 314),
+    (4, 2, 4): (176, 76, 252),
 }
 
 # Pre-B3 aggregate, carried for the additive-only invariant: the B3 rows add
-# 254 mult / 102 linear on top of 5803/458 -> new aggregate 6057/560 at d=7
-# (B2 ext-alpha layout: 4 coeffs/round, 16-aux schoolbook ext-mul per step).
+# 416 mult / 150 linear on top of 5803/458 -> new aggregate 6219/608 at d=7
+# (R1 ext-rho layout: 4-coeff rho chain + 4-coeff pt/cb, 16-aux ext-mul per step).
 PRE_B3_MULT = 5803
 PRE_B3_LIN = 458
 
@@ -34,7 +36,7 @@ def test_b3_rows_match_machine_recount():
 def test_b3_aggregate_is_additive_over_pre_b3():
     mult = sum(v[0] for v in B3_ROWS.values())
     lin = sum(v[1] for v in B3_ROWS.values())
-    assert (PRE_B3_MULT + mult, PRE_B3_LIN + lin) == (6057, 560)
+    assert (PRE_B3_MULT + mult, PRE_B3_LIN + lin) == (6219, 608)
 
 
 def test_no_existing_pin_mutated():
