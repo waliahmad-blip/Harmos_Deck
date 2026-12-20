@@ -13,7 +13,7 @@ fn main() {
     let (quad, lin, total) = counts(&cs);
     let (_lay, w) = synth_witness(t, f, r);
     let sat = satisfy(&l, &cs, &w);
-    let fp = harmos_kun_rs::batched::h(&[&canonical_bytes(&cs)]);
+    let fp = harmos_kun_rs::batched_r1cs::structural_fingerprint(t, f, r);
     let hexs: String = fp.iter().map(|b| format!("{:02x}", b)).collect();
     println!("quad={} lin={} total={} sat={} hash={}", quad, lin, total, sat as u8, hexs);
 }

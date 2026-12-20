@@ -13,6 +13,28 @@
 
 use crate::sha512::sha512;
 
+const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
+const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
+
+/// R4: 1024-bit domain-separated digest. Two SHA-512 calls with distinct
+/// internal domains. Collision resistance stays ~2^256 (SHA-512 birthday
+/// on the first component binds); roots are 1024 bits.
+fn wide_sha(b: &[u8]) -> [u8; 128] {
+    let mut buf = Vec::with_capacity(WIDE_A.len() + b.len());
+    buf.extend_from_slice(WIDE_A);
+    buf.extend_from_slice(b);
+    let a = sha512(&buf);
+    let mut buf2 = Vec::with_capacity(WIDE_B.len() + b.len() + 64);
+    buf2.extend_from_slice(WIDE_B);
+    buf2.extend_from_slice(b);
+    buf2.extend_from_slice(&a);
+    let c = sha512(&buf2);
+    let mut out = [0u8; 128];
+    out[..64].copy_from_slice(&a);
+    out[64..].copy_from_slice(&c);
+    out
+}
+
 pub const FP: u64 = 3_221_225_473;
 pub const GEN: u64 = 5;
 const LEAF_PREFIX: &[u8] = b"HARMOS-FRI-LEAF\x00";
@@ -64,19 +86,21 @@ pub fn domain(size: usize) -> Vec<u64> {
 }
 
 // ---------- merkle ----------
-pub fn leaf_hash(v: u64) -> [u8; 64] {
-    let mut buf = LEAF_PREFIX.to_vec();
-    buf.extend_from_slice(&(v as u32).to_be_bytes());
-    sha512(&buf)
+pub fn leaf_hash(v: u64) -> [u8; 128] {
+    let mut buf = Vec::with_capacity(LEAF_PREFIX.len() + 8);
+    buf.extend_from_slice(LEAF_PREFIX);
+    buf.extend_from_slice(&v.to_be_bytes());
+    wide_sha(&buf)
 }
-fn node_hash(l: &[u8; 64], r: &[u8; 64]) -> [u8; 64] {
-    let mut buf = NODE_PREFIX.to_vec();
+fn node_hash(l: &[u8; 128], r: &[u8; 128]) -> [u8; 128] {
+    let mut buf = Vec::with_capacity(NODE_PREFIX.len() + 256);
+    buf.extend_from_slice(NODE_PREFIX);
     buf.extend_from_slice(l);
     buf.extend_from_slice(r);
-    sha512(&buf)
+    wide_sha(&buf)
 }
-pub fn merkle_root(leaves: &[[u8; 64]]) -> [u8; 64] {
-    let mut level: Vec<[u8; 64]> = leaves.to_vec();
+pub fn merkle_root(leaves: &[[u8; 128]]) -> [u8; 128] {
+    let mut level: Vec<[u8; 128]> = leaves.to_vec();
     while level.len() > 1 {
         let mut nxt = Vec::with_capacity(level.len() / 2);
         for pair in level.chunks(2) {
@@ -86,9 +110,9 @@ pub fn merkle_root(leaves: &[[u8; 64]]) -> [u8; 64] {
     }
     level[0]
 }
-pub fn merkle_path(leaves: &[[u8; 64]], index: usize) -> Vec<[u8; 64]> {
+pub fn merkle_path(leaves: &[[u8; 128]], index: usize) -> Vec<[u8; 128]> {
     let mut path = Vec::new();
-    let mut level: Vec<[u8; 64]> = leaves.to_vec();
+    let mut level: Vec<[u8; 128]> = leaves.to_vec();
     let mut i = index;
     while level.len() > 1 {
         path.push(level[i ^ 1]);
@@ -102,10 +126,10 @@ pub fn merkle_path(leaves: &[[u8; 64]], index: usize) -> Vec<[u8; 64]> {
     path
 }
 pub fn merkle_verify(
-    root: &[u8; 64],
-    leaf: &[u8; 64],
+    root: &[u8; 128],
+    leaf: &[u8; 128],
     index: usize,
-    path: &[[u8; 64]],
+    path: &[[u8; 128]],
     count: usize,
 ) -> bool {
     if count < 2 || !count.is_power_of_two() || index >= count {
@@ -130,14 +154,14 @@ pub struct QueryRound {
     pub idx2: usize,
     pub v1: u64,
     pub v2: u64,
-    pub path1: Vec<[u8; 64]>,
-    pub path2: Vec<[u8; 64]>,
+    pub path1: Vec<[u8; 128]>,
+    pub path2: Vec<[u8; 128]>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FriProof {
     pub n0: usize,
-    pub roots: Vec<[u8; 64]>,
+    pub roots: Vec<[u8; 128]>,
     pub final_values: [u64; 2],
     pub queries: Vec<Vec<QueryRound>>,
 }
@@ -146,13 +170,13 @@ pub struct FriProof {
 fn be4(v: usize) -> [u8; 4] {
     (v as u32).to_be_bytes()
 }
-fn fs_alpha(round: usize, root: &[u8; 64]) -> u64 {
+fn fs_alpha(round: usize, root: &[u8; 128]) -> u64 {
     let mut buf = ALPHA_PREFIX.to_vec();
     buf.extend_from_slice(&be4(round));
     buf.extend_from_slice(root);
     fp_from_bytes(&sha512(&buf))
 }
-fn query_seed(roots: &[[u8; 64]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 64] {
+fn query_seed(roots: &[[u8; 128]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 64] {
     let mut buf = QUERY_PREFIX.to_vec();
     for r in roots {
         buf.extend_from_slice(r);
@@ -194,13 +218,13 @@ pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
     }
 
     // fold rounds, keeping every layer and its committed leaves
-    let mut roots: Vec<[u8; 64]> = Vec::new();
-    let mut leaves_per_round: Vec<Vec<[u8; 64]>> = Vec::new();
+    let mut roots: Vec<[u8; 128]> = Vec::new();
+    let mut leaves_per_round: Vec<Vec<[u8; 128]>> = Vec::new();
     let mut layers: Vec<Vec<u64>> = Vec::new();
     let mut cur: Vec<u64> = evals.to_vec();
 
     while cur.len() > 2 {
-        let leaves: Vec<[u8; 64]> = cur.iter().map(|v| leaf_hash(*v)).collect();
+        let leaves: Vec<[u8; 128]> = cur.iter().map(|v| leaf_hash(*v)).collect();
         let root = merkle_root(&leaves);
         let round = roots.len();
         let alpha = fs_alpha(round, &root);
@@ -368,7 +392,7 @@ mod tests {
 
     #[test]
     fn merkle_tamper_detected() {
-        let leaves: Vec<[u8; 64]> = (0u64..8).map(leaf_hash).collect();
+        let leaves: Vec<[u8; 128]> = (0u64..8).map(leaf_hash).collect();
         let root = merkle_root(&leaves);
         let path = merkle_path(&leaves, 3);
         assert!(merkle_verify(&root, &leaves[3], 3, &path, 8));

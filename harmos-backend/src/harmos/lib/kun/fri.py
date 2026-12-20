@@ -7,7 +7,7 @@ Field p = 3*2^30 + 1 (2-adicity 30), generator 5. Folding:
 alpha_i is Fiat-Shamir-derived from round i's Merkle root; query indices
 are FS-derived from all roots + the final layer, so proofs are fully
 deterministic. Merkle leaves and nodes use domain-separated SHA-512
-(D150: 64-byte digests). Python and Rust use matching field, transcript,
+(R4: 1024-bit wide digests, two-call SHA-512 construction). Python and Rust use matching field, transcript,
 Merkle, folding and query derivations.
 Protocol notes: harmos-backend/docs/FRI.md.
 """
@@ -65,8 +65,17 @@ def domain(size: int) -> list[int]:
 
 
 # ---------- merkle ----------
+_WIDE_A = b"KUN-FRI-WIDE-A-V1"
+_WIDE_B = b"KUN-FRI-WIDE-B-V1"
+
 def _sha(b: bytes) -> bytes:
-    return hashlib.sha512(b).digest()
+    """R4: 1024-bit domain-separated digest. Two SHA-512 calls with
+    distinct internal domains; collision resistance stays ~2^256 (SHA-512
+    birthday on the first component binds), but roots are 1024 bits and
+    leaf/node separation is doubled (external prefix + internal A/B)."""
+    a = hashlib.sha512(_WIDE_A + b).digest()
+    c = hashlib.sha512(_WIDE_B + b + a).digest()
+    return a + c
 
 
 def leaf_hash(v: int) -> bytes:

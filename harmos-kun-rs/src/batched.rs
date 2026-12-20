@@ -81,10 +81,30 @@ pub fn sha512(msg: &[u8]) -> [u8; 64] {
     out
 }
 
-pub fn h(parts: &[&[u8]]) -> [u8; 64] {
+const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
+const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
+
+/// R4: 1024-bit domain-separated digest, two SHA-512 calls.
+pub fn wide_sha(b: &[u8]) -> [u8; 128] {
+    let mut buf = Vec::with_capacity(WIDE_A.len() + b.len());
+    buf.extend_from_slice(WIDE_A);
+    buf.extend_from_slice(b);
+    let a = sha512(&buf);
+    let mut buf2 = Vec::with_capacity(WIDE_B.len() + b.len() + 64);
+    buf2.extend_from_slice(WIDE_B);
+    buf2.extend_from_slice(b);
+    buf2.extend_from_slice(&a);
+    let c = sha512(&buf2);
+    let mut out = [0u8; 128];
+    out[..64].copy_from_slice(&a);
+    out[64..].copy_from_slice(&c);
+    out
+}
+
+pub fn h(parts: &[&[u8]]) -> [u8; 128] {
     let mut buf = Vec::new();
     for p in parts { buf.extend_from_slice(p); }
-    sha512(&buf)
+    wide_sha(&buf)
 }
 
 fn enc(x: u64) -> [u8; 4] {
@@ -92,19 +112,19 @@ fn enc(x: u64) -> [u8; 4] {
     (x as u32).to_le_bytes()
 }
 
-fn leaf0(payload: &[u64]) -> [u8; 64] {
+fn leaf0(payload: &[u64]) -> [u8; 128] {
     let mut buf = TAG_LEAF0.to_vec();
     for v in payload { buf.extend_from_slice(&enc(*v)); }
-    sha512(&buf)
+    wide_sha(&buf)
 }
 
-fn leafk(v: u64) -> [u8; 64] {
+fn leafk(v: u64) -> [u8; 128] {
     let mut buf = TAG_LEAFK.to_vec();
     buf.extend_from_slice(&enc(v));
-    sha512(&buf)
+    wide_sha(&buf)
 }
 
-fn merkle_levels(leaves: &[[u8; 64]]) -> Vec<Vec<[u8; 64]>> {
+fn merkle_levels(leaves: &[[u8; 128]]) -> Vec<Vec<[u8; 128]>> {
     let mut levels = vec![leaves.to_vec()];
     while levels.last().unwrap().len() > 1 {
         let cur = levels.last().unwrap();
@@ -120,7 +140,7 @@ fn merkle_levels(leaves: &[[u8; 64]]) -> Vec<Vec<[u8; 64]>> {
     levels
 }
 
-fn range_path(stack: &[Vec<[u8; 64]>], base: usize, span: usize) -> Vec<(u8, [u8; 64])> {
+fn range_path(stack: &[Vec<[u8; 128]>], base: usize, span: usize) -> Vec<(u8, [u8; 128])> {
     assert!(span.is_power_of_two() && span >= 1, "span must be power of two");
     assert!(base % span == 0, "base must be aligned to span");
     let level = span.trailing_zeros() as usize;
@@ -139,8 +159,8 @@ fn range_path(stack: &[Vec<[u8; 64]>], base: usize, span: usize) -> Vec<(u8, [u8
     entries
 }
 
-fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64]) -> bool {
-    let mut cur: Vec<[u8; 64]> = subtree.to_vec();
+fn verify_range(subtree: &[[u8; 128]], entries: &[(u8, [u8; 128])], root: &[u8; 128]) -> bool {
+    let mut cur: Vec<[u8; 128]> = subtree.to_vec();
     while cur.len() > 1 {
         let mut nxt = Vec::with_capacity((cur.len() + 1) / 2);
         let mut i = 0;
@@ -236,15 +256,15 @@ fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
 }
 
 #[derive(Clone, Debug)]
-pub struct LevelQuery { pub values: Vec<u64>, pub path: Vec<(u8, [u8; 64])> }
+pub struct LevelQuery { pub values: Vec<u64>, pub path: Vec<(u8, [u8; 128])> }
 
 #[derive(Clone, Debug)]
 pub struct QueryProof {
     pub idx0: usize,
     pub group0: Vec<Vec<u64>>,
-    pub path0: Vec<(u8, [u8; 64])>,
+    pub path0: Vec<(u8, [u8; 128])>,
     pub levels: Vec<LevelQuery>,
-    pub chain_roots: Vec<[u8; 64]>,
+    pub chain_roots: Vec<[u8; 128]>,
     pub qfinal: u64,
 }
 
@@ -255,9 +275,9 @@ pub struct BatchedProof {
     pub final_size: usize,
     pub q: usize,
     pub fold_factor: usize,
-    pub root0: [u8; 64],
+    pub root0: [u8; 128],
     pub rho: u64,
-    pub round_roots: Vec<[u8; 64]>,
+    pub round_roots: Vec<[u8; 128]>,
     pub final_values: Vec<u64>,
     pub queries: Vec<QueryProof>,
 }
@@ -300,7 +320,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         assert_eq!(tr.len(), n0, "trace length mismatch");
         for v in tr { assert!(*v < P, "element out of field"); }
     }
-    let leaves0: Vec<[u8; 64]> = (0..n0)
+    let leaves0: Vec<[u8; 128]> = (0..n0)
         .map(|i| leaf0(&traces.iter().map(|tr| tr[i]).collect::<Vec<_>>()))
         .collect();
     let stack0 = merkle_levels(&leaves0);
@@ -318,7 +338,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         let k = (roots.len() - 1) as u32;
         let alpha = crate::challenge_sites_v3::alpha_ext11(roots.last().unwrap(), k as usize);
         let nxt = fold(val_levels.last().unwrap(), alpha, f);
-        let leaves: Vec<[u8; 64]> = nxt.iter().map(|v| leafk(*v)).collect();
+        let leaves: Vec<[u8; 128]> = nxt.iter().map(|v| leafk(*v)).collect();
         let stk = merkle_levels(&leaves);
         roots.push(stk.last().unwrap()[0]);
         val_levels.push(nxt);
@@ -343,7 +363,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
             let ck = (chain_roots_q.len() - 1) as u32;
             let alpha_q = crate::challenge_sites_v3::alpha_ext11(chain_roots_q.last().unwrap(), ck as usize);
             let nxt_q = fold(chain_levels_q.last().unwrap(), alpha_q, f);
-            let leaves_q: Vec<[u8; 64]> = nxt_q.iter().map(|v| leafk(*v)).collect();
+            let leaves_q: Vec<[u8; 128]> = nxt_q.iter().map(|v| leafk(*v)).collect();
             let stk_q = merkle_levels(&leaves_q);
             chain_roots_q.push(stk_q.last().unwrap()[0]);
             chain_levels_q.push(nxt_q);
@@ -395,7 +415,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
     let final_root = pr.round_roots.last().unwrap();
     let rho_ext = crate::challenge_sites_v3::rho_base_ext11(&pr.root0);
     if pr.rho != rho_ext[0] { return false; }
-    let fin_leaves: Vec<[u8; 64]> = pr.final_values.iter().map(|v| leafk(*v)).collect();
+    let fin_leaves: Vec<[u8; 128]> = pr.final_values.iter().map(|v| leafk(*v)).collect();
     if merkle_levels(&fin_leaves).last().unwrap()[0] != *final_root { return false; }
     for qp in &pr.queries {
         if qp.idx0 >= pr.n0 { return false; }
@@ -406,7 +426,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
         if qp.chain_roots[0] != pr.root0 { return false; }
         let rho_q = crate::challenge_sites_v3::rho_q_ext11(&pr.root0, qp.idx0);
         let combined: Vec<u64> = (0..f).map(|j| combine_ext11(rho_q, &qp.group0[j])).collect();
-        let leaves0: Vec<[u8; 64]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
+        let leaves0: Vec<[u8; 128]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
         if !verify_range(&leaves0, &qp.path0, &pr.root0) { return false; }
         let mut i = qp.idx0;
         for k in 0..r {
@@ -416,7 +436,7 @@ pub fn verify(pr: &BatchedProof) -> bool {
                 let lq = &qp.levels[k - 1];
                 if lq.values.len() != f { return false; }
                 if lq.values.iter().any(|v| *v >= P) { return false; }
-                let leaves: Vec<[u8; 64]> = lq.values.iter().map(|v| leafk(*v)).collect();
+                let leaves: Vec<[u8; 128]> = lq.values.iter().map(|v| leafk(*v)).collect();
                 if !verify_range(&leaves, &lq.path, &qp.chain_roots[k]) { return false; }
                 lq.values.clone()
             };
@@ -455,7 +475,7 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
         for cr in &qp.chain_roots { o.extend_from_slice(cr); }
         o.extend_from_slice(&(qp.qfinal as u128).to_be_bytes());
     }
-    let final_roots: Vec<[u8; 64]> = pr.round_roots.last().copied().into_iter().collect();
+    let final_roots: Vec<[u8; 128]> = pr.round_roots.last().copied().into_iter().collect();
     o.extend_from_slice(&(final_roots.len() as u32).to_be_bytes());
     for rt in &final_roots { o.extend_from_slice(rt); }
     o.extend_from_slice(&(pr.final_values.len() as u32).to_be_bytes());
@@ -484,6 +504,25 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
+const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
+
+pub fn wide_sha(b: &[u8]) -> [u8; 128] {
+    let mut buf = Vec::with_capacity(WIDE_A.len() + b.len());
+    buf.extend_from_slice(WIDE_A);
+    buf.extend_from_slice(b);
+    let a = sha512(&buf);
+    let mut buf2 = Vec::with_capacity(WIDE_B.len() + b.len() + 64);
+    buf2.extend_from_slice(WIDE_B);
+    buf2.extend_from_slice(b);
+    buf2.extend_from_slice(&a);
+    let c = sha512(&buf2);
+    let mut out = [0u8; 128];
+    out[..64].copy_from_slice(&a);
+    out[64..].copy_from_slice(&c);
+    out
+}
     #[test]
     fn sha512_known_vector() {
         let d = sha512(b"abc");

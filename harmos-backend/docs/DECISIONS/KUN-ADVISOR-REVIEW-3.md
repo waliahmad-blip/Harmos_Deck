@@ -1051,3 +1051,27 @@ fri_query_enforcement, soundness, b3_r1cs, b3_r1cs_fanin, k6b1,
 link4, challenge_sites). End-to-end figure moves ~132 -> ~204 pending
 E3 doc update and advisor review; NO_I300_END_TO_END_FIGURE_ESTABLISHED
 stands. Verifier work +55% (51/33 queries).
+
+R4 landed (post-9a3242f): Merkle commitment swapped from 64-byte
+SHA-512 to 1024-bit wide digest (two SHA-512 calls, domains
+KUN-FRI-WIDE-A-V1 / KUN-FRI-WIDE-B-V1) in both fri.py/fri.rs (raw
+FRI layer) and batched.py/batched.rs (batched layer). Roots are now
+128 bytes; wire grew 15176 -> 27720 hex chars for the (4,256,16,8,4)
+differential. Rust mirror patched across batched.rs, fri.rs,
+challenge_sites_v3.rs (root params 128, ext11_draw flattened to match
+Python's sha512(tag||parts||byte(c)) exactly), batched_r1cs.rs
+(fingerprint uses plain sha512, diff bin calls structural_fingerprint),
+recursion.rs (read_root 128), accumulate.rs (parse/chain_links 128),
+kun_wide_digest_benchmark.rs (plain sha512, not double-wrapped h()).
+k6b1 artifact regenerated from the live prover: wide roots, full
+11-tuple rho_q scalarized to coeff-0, qfinal scalar int, link4 section
+repinned to R3 (51q, FOLDING 2^-204.00, BATCHING 2^-1581 at 51q).
+Test _wire_prefix chain-root reads repinned 64 -> 128. Byte-parity
+PROVEN: WIRE_IDENTICAL=True at 27720 chars. KUN battery green, Rust
+lib green. The figure stays ~204 bits (eps_prox=2^-204 sole
+bottleneck); R4 does not move the end-to-end figure — it structurally
+strengthens the commitment (1024-bit roots, doubled leaf/node domain
+separation) and lifts the eps_commit ceiling from 2^-224 toward
+2^-992, clearing headroom for R5 (DEEP-FRI). Collision resistance
+stays ~2^256 (SHA-512 birthday on the first wide-digest component
+binds). NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.

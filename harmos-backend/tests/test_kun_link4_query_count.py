@@ -55,7 +55,7 @@ def test_artifact_has_link4_section():
     assert "base_batching_bits" in data["link4"]
     assert "bounds_no_query_count" in data["link4"]
     assert "bounds_query_count_1" in data["link4"]
-    assert "bounds_query_count_33" in data["link4"]
+    assert "bounds_query_count_51" in data["link4"]
 
 
 def test_default_signature_is_backwards_compatible():
@@ -91,7 +91,7 @@ def test_nonpositive_query_count_rejected(q):
 def test_non_batching_classes_unchanged_by_query_count():
     cfg = _config()
     default = bind_sourced_bounds(cfg)
-    scaled = bind_sourced_bounds(cfg, query_count=33)
+    scaled = bind_sourced_bounds(cfg, query_count=51)
     batch_key = _batching_key(default)
     for key in default:
         if key == batch_key:
@@ -104,10 +104,10 @@ def test_generated_artifact_bounds_match_live_computation():
     data = _load_expected()["link4"]
     live_default = bind_sourced_bounds(cfg)
     live_1 = bind_sourced_bounds(cfg, query_count=1)
-    live_33 = bind_sourced_bounds(cfg, query_count=33)
+    live_51 = bind_sourced_bounds(cfg, query_count=51)
     assert _batching_bits(live_default) == int(data["base_batching_bits"])
     assert _batching_bits(live_1) == int(data["bounds_query_count_1_bits"])
-    assert _batching_bits(live_33) == int(data["bounds_query_count_33_bits"])
+    assert _batching_bits(live_51) == int(data["bounds_query_count_51_bits"])
 
 
 def test_classkind_batch_member_exists():

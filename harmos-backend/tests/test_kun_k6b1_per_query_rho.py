@@ -71,8 +71,8 @@ def _wire_prefix(wire):
     final_size, off = _u32(wire, off)
     q, off = _u32(wire, off)
     fold_factor, off = _u32(wire, off)
-    root0 = wire[off:off + 64]
-    off += 64
+    root0 = wire[off:off + 128]
+    off += 128
     rho = int.from_bytes(wire[off:off + 16], "big")
     off += 16
     query_count, off = _u32(wire, off)
@@ -81,8 +81,8 @@ def _wire_prefix(wire):
         roots_count, off = _u32(wire, off)
         roots = []
         for _ in range(roots_count):
-            roots.append(wire[off:off + 64])
-            off += 64
+            roots.append(wire[off:off + 128])
+            off += 128
         qfinal = int.from_bytes(wire[off:off + 16], "big")
         off += 16
         chain_records.append({"roots": roots, "qfinal": qfinal})

@@ -5,7 +5,7 @@
 //! Layout: idx_one=0, idx_rho=1 (11 coeffs at slots 1..11), base_alpha=12,
 //! stride 11 everywhere, ext-mul aux 121 vars/step, RED-table reduction
 //! x^deg = -x^(deg-1) - 4*x^(deg-11) (UNSHIFTED). Committed output fd[k][0]=nv[k].
-use crate::batched::{h, P, BatchedProof, QueryProof};
+use crate::batched::{h, P, BatchedProof, QueryProof, sha512};
 
 pub(crate) type Row = Vec<(usize, u64)>;
 pub(crate) type Constraint = (Row, Row, Row);
@@ -228,7 +228,10 @@ pub fn canonical_bytes(cs: &[Constraint]) -> Vec<u8> {
 
 pub fn structural_fingerprint(t: usize, f: usize, r: usize) -> [u8; 64] {
     let (_l, cs) = build_cs(t, f, r);
-    h(&[&canonical_bytes(&cs)])
+    // Python's fingerprint: sha512 of the canonical constraint bytes.
+    // Must use plain sha512, NOT wide_sha (R4 changed h() to wide_sha).
+    let canonical = canonical_bytes(&cs);
+    sha512(&canonical)
 }
 
 fn fill_extmul_step(w: &mut Vec<u64>, l: &Layout, k: usize, j: usize, apow: [u64; 11], alpha: [u64; 11]) -> [u64; 11] {
@@ -349,7 +352,7 @@ pub fn synth_witness_with_alphas(t: usize, f: usize, r: usize, alphas: &[u64]) -
 pub fn witness_from_query(pr: &BatchedProof, qp: &QueryProof, alphas: Option<&[u64]>) -> (Layout, Vec<u64>) {
     let t = pr.trace_count;
     let f = pr.fold_factor;
-    let chain_roots_pre: Vec<[u8; 64]> = qp.chain_roots.clone();
+    let chain_roots_pre: Vec<[u8; 128]> = qp.chain_roots.clone();
     let r = if !chain_roots_pre.is_empty() { chain_roots_pre.len() } else { pr.round_roots.len() };
     let l = make_layout(t, f, r);
     let mut w = vec![0u64; l.n_vars];
@@ -362,11 +365,11 @@ pub fn witness_from_query(pr: &BatchedProof, qp: &QueryProof, alphas: Option<&[u
         if al.len() >= r {
             (0..r).map(|k| { let mut a = [0u64; 11]; a[0] = al[k]; a }).collect()
         } else {
-            let roots: Vec<[u8; 64]> = std::iter::once(pr.root0).chain(pr.round_roots.iter().copied()).collect();
+            let roots: Vec<[u8; 128]> = std::iter::once(pr.root0).chain(pr.round_roots.iter().copied()).collect();
             (0..r).map(|k| crate::challenge_sites_v3::alpha_ext11(&roots[k], k)).collect()
         }
     } else {
-        let roots: Vec<[u8; 64]> = std::iter::once(pr.root0).chain(pr.round_roots.iter().copied()).collect();
+        let roots: Vec<[u8; 128]> = std::iter::once(pr.root0).chain(pr.round_roots.iter().copied()).collect();
         (0..r).map(|k| crate::challenge_sites_v3::alpha_ext11(&roots[k], k)).collect()
     };
     for k in 0..r {

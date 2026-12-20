@@ -1,4 +1,4 @@
-use harmos_kun_rs::batched::h;
+use harmos_kun_rs::batched::{h, sha512};
 use std::time::Instant;
 
 const DIGEST_BITS: usize = 1024;
@@ -7,8 +7,17 @@ const WIDE_DOMAIN_B: &[u8] = b"KUN-WIDE-DIGEST-B-V1";
 const WIDE_LEAF_DOMAIN: &[u8] = b"KUN-WIDE-LEAF-V1";
 
 fn wide_digest(msg: &[u8]) -> [u8; 128] {
-    let a = h(&[WIDE_DOMAIN_A, msg]);
-    let b = h(&[WIDE_DOMAIN_B, msg, &a[..]]);
+    // Mirror Python: sha512(A||msg) || sha512(B||msg||a). Plain sha512,
+    // NOT h() (which is wide_sha since R4 and would double-wrap).
+    let mut buf1 = Vec::with_capacity(WIDE_DOMAIN_A.len() + msg.len());
+    buf1.extend_from_slice(WIDE_DOMAIN_A);
+    buf1.extend_from_slice(msg);
+    let a = sha512(&buf1);
+    let mut buf2 = Vec::with_capacity(WIDE_DOMAIN_B.len() + msg.len() + 64);
+    buf2.extend_from_slice(WIDE_DOMAIN_B);
+    buf2.extend_from_slice(msg);
+    buf2.extend_from_slice(&a);
+    let b = sha512(&buf2);
     let mut out = [0u8; 128];
     out[..64].copy_from_slice(&a);
     out[64..].copy_from_slice(&b);

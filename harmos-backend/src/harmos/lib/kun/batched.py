@@ -48,7 +48,9 @@ SIDE_L, SIDE_R, SIDE_P = 0, 1, 2
 
 
 def _h(*parts: bytes) -> bytes:
-    return hashlib.sha512(b"".join(parts)).digest()
+    a = hashlib.sha512(b"KUN-FRI-WIDE-A-V1" + b"".join(parts)).digest()
+    c = hashlib.sha512(b"KUN-FRI-WIDE-B-V1" + b"".join(parts) + a).digest()
+    return a + c
 
 
 def _challenge(*parts: bytes):

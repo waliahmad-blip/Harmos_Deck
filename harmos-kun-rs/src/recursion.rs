@@ -14,8 +14,8 @@ fn fs_challenge(parts: &[&[u8]]) -> u64 { crate::challenge_sites::challenge(part
 pub struct Statement {
     pub final_size: usize, pub t: usize, pub f: usize, pub r: usize,
     pub rho: u64, pub alphas: Vec<u64>, pub cb: Vec<u64>, pub nv: Vec<u64>,
-    pub outer_roots: Vec<[u8; 64]>, pub final_values: Vec<u64>,
-    pub chain_roots: Vec<[u8; 64]>, pub idx0: usize,
+    pub outer_roots: Vec<[u8; 128]>, pub final_values: Vec<u64>,
+    pub chain_roots: Vec<[u8; 128]>, pub idx0: usize,
 }
 
 impl Statement {
@@ -32,7 +32,7 @@ impl Statement {
         o.extend_from_slice(&(self.idx0 as u32).to_be_bytes());
         o
     }
-    pub fn hash(&self) -> [u8; 64] { h(&[&self.canonical()]) }
+    pub fn hash(&self) -> [u8; 128] { h(&[&self.canonical()]) }
 }
 
 #[derive(Clone, Debug)]
@@ -58,11 +58,11 @@ fn read_u32le(o: &[u8], pos: &mut usize) -> Option<u64> {
     let v = u32::from_le_bytes(o[*pos..*pos + 4].try_into().unwrap()) as u64;
     *pos += 4; Some(v)
 }
-fn read_root(o: &[u8], pos: &mut usize) -> Option<[u8; 64]> {
-    if *pos + 64 > o.len() { return None; }
-    let mut a = [0u8; 64];
-    a.copy_from_slice(&o[*pos..*pos + 64]);
-    *pos += 64; Some(a)
+fn read_root(o: &[u8], pos: &mut usize) -> Option<[u8; 128]> {
+    if *pos + 128 > o.len() { return None; }
+    let mut a = [0u8; 128];
+    a.copy_from_slice(&o[*pos..*pos + 128]);
+    *pos += 128; Some(a)
 }
 
 pub fn deserialize(o: &[u8]) -> Option<Certificate> {
@@ -89,8 +89,8 @@ pub fn deserialize(o: &[u8]) -> Option<Certificate> {
     let (l_expect, _cs_expect) = build_cs(t, f, r);
     let wlen = l_expect.n_vars;
     let rem = o.len() - p;
-    if rem < 4 + wlen * 4 + r * 64 + 4 { return None; }
-    let fin_words = (rem - 4 - wlen * 4 - r * 64 - 4) / 4;
+    if rem < 4 + wlen * 4 + r * 128 + 4 { return None; }
+    let fin_words = (rem - 4 - wlen * 4 - r * 128 - 4) / 4;
     let mut final_values = Vec::new();
     for _ in 0..fin_words { final_values.push(enc4(read_u32le(o, &mut p)?)); }
     let mut chain_roots = Vec::new();
@@ -162,13 +162,13 @@ mod tests {
     use super::*;
     fn fixture() -> Certificate {
         let (t, f, r) = (4usize, 4usize, 2usize);
-        let roots: Vec<[u8; 64]> = (0..=r)
+        let roots: Vec<[u8; 128]> = (0..=r)
             .map(|k| {
                 let seed = [0u8, k as u8];
                 crate::batched::h(&[b"fixture-root".as_slice(), &seed[..]])
             })
             .collect();
-        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
+        let chain_roots: Vec<[u8; 128]> = roots[..r].to_vec();
         let idx0: usize = 0;
         let alphas: Vec<u64> = crate::challenge_sites_v3::alphas_ext11(&chain_roots);
         let rho_outer = crate::challenge_sites_v3::rho_base_ext11(&roots[0]);

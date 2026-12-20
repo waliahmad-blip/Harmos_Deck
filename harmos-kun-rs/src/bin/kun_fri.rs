@@ -7,12 +7,12 @@ fn parse_evals(args: &[String]) -> Result<Vec<u64>, String> {
         .collect()
 }
 
-fn hex64(v: &[u8; 64]) -> String {
+fn hex128(v: &[u8; 128]) -> String {
     v.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn proof_json(proof: &FriProof) -> Value {
-    let roots = proof.roots.iter().map(hex64).collect::<Vec<_>>();
+    let roots = proof.roots.iter().map(hex128).collect::<Vec<_>>();
     let queries: Vec<Vec<Value>> = proof
         .queries
         .iter()
@@ -25,8 +25,8 @@ fn proof_json(proof: &FriProof) -> Value {
                         "idx2": r.idx2,
                         "v1": r.v1,
                         "v2": r.v2,
-                        "path1": r.path1.iter().map(hex64).collect::<Vec<_>>(),
-                        "path2": r.path2.iter().map(hex64).collect::<Vec<_>>()
+                        "path1": r.path1.iter().map(hex128).collect::<Vec<_>>(),
+                        "path2": r.path2.iter().map(hex128).collect::<Vec<_>>()
                     })
                 })
                 .collect()
@@ -74,8 +74,8 @@ fn apply_mutation(proof: &mut FriProof, mutation: &str) -> Result<(), String> {
         "path2-truncate" => {
             proof.queries[0][0].path2.pop();
         }
-        "path1-extend" => proof.queries[0][0].path1.push([0u8; 64]),
-        "path2-extend" => proof.queries[0][0].path2.push([0u8; 64]),
+        "path1-extend" => proof.queries[0][0].path1.push([0u8; 128]),
+        "path2-extend" => proof.queries[0][0].path2.push([0u8; 128]),
         "drop-query" => {
             proof.queries.remove(0);
         }
@@ -157,7 +157,7 @@ fn main() {
 
     match mode.as_str() {
         "roots" => {
-            let roots_hex: Vec<String> = proof.roots.iter().map(hex64).collect();
+            let roots_hex: Vec<String> = proof.roots.iter().map(hex128).collect();
             let idxs: Vec<String> = proof.queries.iter().map(|c| c[0].idx.to_string()).collect();
             println!(
                 "{} | {} | {}",

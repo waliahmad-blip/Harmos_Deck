@@ -10,7 +10,7 @@ use crate::recursion::{verify_inner, Certificate};
 pub const CHAIN_DOMAIN: &[u8] = b"kun/accum/link/v1\x00";
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Accumulator { pub tip: [u8; 64], pub links: Vec<[u8; 64]>, pub count: usize }
+pub struct Accumulator { pub tip: [u8; 128], pub links: Vec<[u8; 128]>, pub count: usize }
 
 impl Accumulator {
     pub fn serialize(&self) -> Vec<u8> {
@@ -24,28 +24,28 @@ impl Accumulator {
 }
 
 pub fn parse(o: &[u8]) -> Option<Accumulator> {
-    if o.len() < 68 { return None; }
-    let mut tip = [0u8; 64];
-    tip.copy_from_slice(&o[..64]);
-    let mut p = 64usize;
+    if o.len() < 132 { return None; }
+    let mut tip = [0u8; 128];
+    tip.copy_from_slice(&o[..128]);
+    let mut p = 128usize;
     let n = u32::from_be_bytes(o[p..p + 4].try_into().ok()?) as usize;
     p += 4;
-    if n < 1 || o.len() < p + n * 64 + 4 { return None; }
+    if n < 1 || o.len() < p + n * 128 + 4 { return None; }
     let mut links = Vec::with_capacity(n);
     for i in 0..n {
-        let mut lk = [0u8; 64];
-        lk.copy_from_slice(&o[p + i * 64..p + (i + 1) * 64]);
+        let mut lk = [0u8; 128];
+        lk.copy_from_slice(&o[p + i * 128..p + (i + 1) * 128]);
         links.push(lk);
     }
-    p += n * 64;
+    p += n * 128;
     let count = u32::from_be_bytes(o[p..p + 4].try_into().ok()?) as usize;
     if count != n { return None; }
     Some(Accumulator { tip, links, count })
 }
 
-pub fn chain_links(certs: &[Certificate]) -> Vec<[u8; 64]> {
-    let mut links: Vec<[u8; 64]> = Vec::with_capacity(certs.len());
-    let mut prev = [0u8; 64];
+pub fn chain_links(certs: &[Certificate]) -> Vec<[u8; 128]> {
+    let mut links: Vec<[u8; 128]> = Vec::with_capacity(certs.len());
+    let mut prev = [0u8; 128];
     for cert in certs {
         let sh = cert.stmt.hash();
         let lk = h(&[CHAIN_DOMAIN, &prev[..], &sh[..]]);
@@ -96,14 +96,14 @@ mod tests {
     fn fixture_cert(seed: u8) -> Certificate {
         let (t, f, r) = (4usize, 4usize, 2usize);
         let seed_bytes: &[u8] = &[seed, 0u8];
-        let roots: Vec<[u8; 64]> = (0..=r)
+        let roots: Vec<[u8; 128]> = (0..=r)
             .map(|k| {
                 let mut kb = seed_bytes.to_vec();
                 kb.push(k as u8);
                 crate::batched::h(&[b"acc-root".as_slice(), &kb])
             })
             .collect();
-        let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
+        let chain_roots: Vec<[u8; 128]> = roots[..r].to_vec();
         let idx0: usize = 0;
         let alphas: Vec<u64> = crate::challenge_sites_v3::alphas_ext11(&chain_roots);
         let rho_outer = crate::challenge_sites_v3::rho_base_ext11(&roots[0]);
@@ -160,7 +160,7 @@ mod tests {
     fn tampered_tip_rejected() {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
         let mut acc = accumulate(&certs);
-        acc.tip = [1u8; 64];
+        acc.tip = [1u8; 128];
         assert!(!verify_accumulated(&acc, &certs));
     }
     #[test]
