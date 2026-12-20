@@ -1037,3 +1037,17 @@ structural fingerprint e0e7ce3d...0d739 locked. The rho/alpha collision
 class (alpha base formerly at idx_rho+5 overlapping rho[4..10]) now has
 a direct tripwire independent of the k6b1 battery. Figure unchanged:
 end-to-end ~132 bits, eps_prox=2^-132 sole bottleneck.
+
+R3 landed (post-dd7e6ef): FriConfig num_queries repinned 33 -> 51
+(CURRENT and TARGET). eps_prox = 51 * log2(16) = 204 bits (was 132);
+eps_FS = 2^-348 and eps_commit = 2^-224 unchanged; union bound
+1/(2^-204 + 2^-348 + 2^-224) = 204.0 (total_bits()). eps_prox remains
+the binding term; ceiling before R4 wide digest is ~56q where eps_prox
+meets eps_commit at 224. Stale "131 bits" doc comments in fri_config.py
+fixed (K5-F4 history block retains 131 as historical record). No Rust
+lockstep needed: num_queries is a runtime argument in harmos-kun-rs,
+no FriConfig mirror. KUN battery 112/112 green (crt_margin,
+fri_query_enforcement, soundness, b3_r1cs, b3_r1cs_fanin, k6b1,
+link4, challenge_sites). End-to-end figure moves ~132 -> ~204 pending
+E3 doc update and advisor review; NO_I300_END_TO_END_FIGURE_ESTABLISHED
+stands. Verifier work +55% (51/33 queries).

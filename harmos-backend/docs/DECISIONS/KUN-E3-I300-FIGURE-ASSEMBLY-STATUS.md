@@ -250,3 +250,20 @@ union bound -> ~132.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
 changed.
 <!-- KUN-E3-FIGURE-R2-UPDATE-END -->
+
+## R3 UPDATE (KUN-E3-FIGURE-R3-UPDATE)
+
+FriConfig num_queries 33 -> 51 landed. Figure hierarchy now:
+- Pre-R1 end-to-end: ~31 bits (rho SZ term).
+- Post-R1: ~124 bits (F_{p^4} challenge bottleneck).
+- Post-R2: ~132 bits (eps_prox=2^-132 sole bottleneck).
+- Post-R3: ~204 bits (eps_prox=2^-204, 51q * log2(16); eps_FS=2^-348,
+  eps_commit=2^-224 negligible). total_bits() = 204.0.
+
+Bottleneck accounting: eps_prox still binds alone. R4 (wide digest,
+1024-bit) lifts eps_commit; the prox/commit crossover is ~56q at
+blowup 16. R5 (DEEP-FRI sampling) attacks the 0.8125 headroom factor
+directly. I300-EXP proven Thm 3.3 at 33q = 76.11 bits stays a separate
+column (founder ruling); the 51q deployment does not change the
+experimental proven bound, only the conjectured/construction figure.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands pending advisor review.

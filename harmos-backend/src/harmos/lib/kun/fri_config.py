@@ -21,10 +21,10 @@ THE PARAMETERS
                        n=512 gives 2^1^.7; the conservative bound is 2^2^).
 
 THE CURRENT CONFIG
-    32 queries, 16-bit grinding. 124 bits. Documented honestly.
+    51 queries, 24-bit grinding. 204 bits. R3 deployed.
 
 THE TARGET CONFIG
-    33 queries, 24-bit grinding. 131 bits. 3% more verifier work.
+    51 queries, 24-bit grinding. 204 bits. 55% more verifier work than 33q.
 """
 from __future__ import annotations
 
@@ -77,7 +77,7 @@ class FriConfig:
         return -math.log2(total)
 
 
-# The current config: 131 bits, the doc's recommendation.
+# The current config: 204 bits (R3: 51 queries, eps_prox=2^-204).
 #
 # HISTORY (K5-F4, 2026-12-05): the earlier config was 32q + 17g with
 # challenge_bits=124 (rounded). The exact quartic challenge space is
@@ -98,17 +98,25 @@ class FriConfig:
 # union bound 1/(2^-132 + 2^-348 + 2^-224) = 132.0. eps_prox is the
 # binding term either way; the 1-bit move is the union-bound rounding
 # becoming honest, not a soundness change.
+#
+# R3 (2026-12-21): num_queries repinned 33 -> 51. eps_prox = 51 * log2(16)
+# = 204 bits (was 132). eps_FS = 2^-348 (unchanged, negligible). eps_commit
+# = 2^-224 (unchanged). Union bound 1/(2^-204 + 2^-348 + 2^-224) = 204.0.
+# eps_prox remains the binding term. The ceiling before R4 (wide digest)
+# is ~56q where eps_prox meets eps_commit at 224 bits. Verifier work grows
+# ~55% (51/33); prover work grows proportionally. The challenge-space war
+# (R2) is won; R3 takes the proximity ground.
 CURRENT = FriConfig(
-    num_queries=33,
+    num_queries=51,
     blowup=16,
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
     hash_bits=256,
 )
 
-# The target config: 131 bits, 3% more verifier work.
+# The target config: 204 bits (R3: 51 queries).
 TARGET = FriConfig(
-    num_queries=33,
+    num_queries=51,
     blowup=16,
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
