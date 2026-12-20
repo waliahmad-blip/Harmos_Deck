@@ -29,7 +29,7 @@ linkage result.
 from __future__ import annotations
 
 from harmos.lib.kun.batched import _leaf0, merkle_levels, _challenge
-from harmos.lib.kun.ext_field import mul as _ext_mul
+from harmos.lib.kun.ext_field11 import mul as _ext_mul
 from harmos.lib.kun.k6_low_degree_fixture import (
     KOALABEAR_P, MultiRoundChain, DEFAULT_ALPHAS,
 )
@@ -52,15 +52,14 @@ def build_linked_chain(columns: list[list[int]], generator: int, offset: int,
     # 4: the combined word — what production's verifier re-derives per query
     T = len(columns)
     if isinstance(rho, int):
-        rho = (rho, 0, 0, 0)
+        rho = (rho,) + (0,) * 10
     combined = []
     for i in range(n0):
-        acc = (0, 0, 0, 0)
-        rpow = (1, 0, 0, 0)
+        acc = (0,) * 11
+        rpow = (1,) + (0,) * 10
         for t in range(T):
             v = columns[t][i]
-            acc = ((acc[0] + rpow[0] * v) % p, (acc[1] + rpow[1] * v) % p,
-                   (acc[2] + rpow[2] * v) % p, (acc[3] + rpow[3] * v) % p)
+            acc = tuple((acc[i2] + rpow[i2] * v) % p for i2 in range(11))
             rpow = _ext_mul(rpow, rho)
         combined.append(acc[0])
     # the K6 chain consumes it
@@ -85,12 +84,11 @@ def fold_commutes_with_combination(columns: list[list[int]], generator: int,
                for c in columns]
     for lvl in range(len(levels)):
         for idx in range(len(levels[lvl])):
-            acc = (0, 0, 0, 0)
-            rpow = (1, 0, 0, 0)
+            acc = (0,) * 11
+            rpow = (1,) + (0,) * 10
             for t in range(T):
                 v = per_col[t][lvl][idx]
-                acc = ((acc[0] + rpow[0] * v) % p, (acc[1] + rpow[1] * v) % p,
-                       (acc[2] + rpow[2] * v) % p, (acc[3] + rpow[3] * v) % p)
+                acc = tuple((acc[i2] + rpow[i2] * v) % p for i2 in range(11))
                 rpow = _ext_mul(rpow, rho)
             expect = acc[0]
             if expect != levels[lvl][idx]:

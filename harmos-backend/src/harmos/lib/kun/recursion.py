@@ -112,7 +112,7 @@ def alphas_of(pr, qp=None):
         r = len(pr.round_roots)
     from harmos.lib.kun import challenge_sites as _cs
     return [
-        _cs.alpha_ext(roots[k], k)
+        _cs.alpha_ext11(roots[k], k)
         for k in range(r)
     ]
 
@@ -120,23 +120,20 @@ def alphas_of(pr, qp=None):
 def combined_of(qp, rho, T: int, f: int) -> list[int]:
     """K6-B1: rho is the QUERY'S OWN challenge rho_q =
     FS("kun/batch/rho", root0, idx0) — per-query batching.
-    R1: rho is an F_{p^4} 4-tuple (or a legacy int, embedded (v,0,0,0));
+    R2: rho is an F_{p^11} 11-tuple (or a legacy int, embedded (v,0,...,0));
     the combination runs in the extension and projects to coefficient 0."""
     if isinstance(rho, int):
-        rho = (rho, 0, 0, 0)
+        rho = (rho,) + (0,) * 10
     out = []
     for j in range(f):
-        acc = (0, 0, 0, 0)
-        rpow = (1, 0, 0, 0)
+        acc = (0,) * 11
+        rpow = (1,) + (0,) * 10
         for t in range(T):
             v = qp.group0[j][t]
-            acc = ((acc[0] + rpow[0] * v) % P, (acc[1] + rpow[1] * v) % P,
-                   (acc[2] + rpow[2] * v) % P, (acc[3] + rpow[3] * v) % P)
+            acc = tuple((acc[i] + rpow[i] * v) % P for i in range(11))
             rpow = kb._ef.mul(rpow, rho)
         out.append(acc[0])
     return out
-
-
 def targets_of(pr, qp, alphas):
     """Return the next-level folded targets for one K6-B1 query.
 
