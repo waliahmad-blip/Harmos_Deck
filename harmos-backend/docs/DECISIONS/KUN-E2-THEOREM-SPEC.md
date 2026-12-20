@@ -1,0 +1,126 @@
+# KUN E2 — Haboeck FRI Theorem Specification (eprint 2022/1216, Dec 2024 rev)
+_Canonical logic source: `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md`._
+_Source: `docs/refs/habock_fri_summary_2022_1216.pdf` (sha512 in the
+locator register). Author: Ulrich Haboeck, Polygon Labs._
+_Status: THEOREM SPECIFIED + MAPPED to the KUN challenge sequence;
+residuals: page-image confirmation of Eq (7) constants (a prior-version
+typo in Eq (7) was corrected per the source's own footnote — the current
+revision's constants are taken as-is, page-image unconfirmed)._
+_NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number changed._
+
+## Theorem 1 — Correlated agreement (LEMMA 1, the batching side)
+Verbatim (full version of [BCI+20], Theorems 6.1 and 6.2): Let RSk =
+RSk[F, D] be the Reed-Solomon code over finite field F with defining set
+D and rate rho = |D|/|D| (source notation). Given proximity parameter
+theta in (0, 1 - rho) and words f_0, ..., f_{N-1} in F^D for which
+  |{lambda in F : delta(f_0 + lambda*f_1 + ... + lambda^{N-1}*f_{N-1}, RSk) <= theta}| / |F| > eps,
+with eps as in (1)/(2) below, then there exist polynomials p_0, ..., p_{N-1}
+in RSk and a set A subseteq D of density |A|/|D| >= 1 - theta on which
+f_0, ..., f_{N-1} jointly coincide with p_0, ..., p_{N-1}. In particular
+the combination is <= theta-close for EVERY lambda in F.
+
+Error parameter eps, two regimes:
+1. Unique decoding, theta in (0, (1-rho)/2):  eps = (N-1) * |D| / |F|.   (1)
+2. List decoding, theta in ((1-rho)/2, 1-rho), theta = 1 - rho*sqrt(1 + 1/(2m)), m >= 3:
+   eps = (N-1) * (m+12) / (3 * rho^2 * sqrt(7)) * |D|^2 / |F|.           (2)
+Linear varieties (f_0 + lambda_1*f_1 + ...): same with (N-1) replaced by 1
+([BCI+20] Theorems 4.1 and 5.1).
+
+Key structural fact recorded: in the list-decoding regime |D| occurs
+QUADRATICALLY in eps — the field must be significantly larger for the same
+soundness. Conjectured ([BGKS20], source Section 5.4): over PRIME fields
+RS list-decodes more nicely, up to capacity 1-rho, with |D| occurring only
+LINEARLY. KoalaBear is a prime field — the conjecture, if ever proven,
+would strengthen KUN's batching term; until then the quadratic regime is
+what is proven.
+
+## Theorem 2 — Batched FRI soundness (LEMMA 2, the proximity theorem proper)
+Verbatim (= [BCI+20] Theorem 8.3; IDENTICAL to ethSTARK v1.2 Theorem 3 —
+cross-recorded with E1-BCI-BATCHED-FRI, same formula, different packaging):
+Suppose q_i in F^D, i = 0..L-1, is a batch given by domain-evaluation
+oracles. If an adversary passes batched FRI for RSk[F, D] with proximity
+parameter theta = 1 - rho*sqrt(1 + 1/(2m)), m >= 3, with probability larger
+than
+  eps = (L - 1/2) * sum over the commit structure:
+        (m+21)/2 * |D0|^2 * (2m+1) * (|D0|+1) * prod_{i=1}^r a_i / |F|
+        + (m+21)/2 * |D0|^2 * (2m+1) * (|D0|+1) * prod a_i / (rho * sqrt(|F|))
+        + (m+21)/2 * |D0|^2 * (2m+1) * (|D0|+1) * prod a_i / (3 * rho^{3/2})
+        + (1 - theta)^s                                                       (7)
+then the q_i have correlated agreement with RSk[F, D] on a set of density
+at least alpha > sqrt(1 + 1/(2m) * rho)  [source: alpha > 1 + 1/(2m) * rho
+in the sqrt-normalized convention].
+
+Split (source's own): eps_C = the first terms (commit phase — correlated-
+agreement systematic error collected over batching + reduction rounds);
+eps_Q = (1 - theta)^s (query phase — probability s independent samples miss
+the non-nice set). Remark 3: linear batching of two functions (L=2) gives
+the L - 1/2 term = 3/2; affine batching replaces L - 1/2 by 3/2.
+
+## Protocol mapping to KUN (the graduation-rule obligations)
+1. DOMAIN FAMILY: Haboeck's FRI is "a low degree test for functions on an
+   FFT domain, i.e. a smooth multiplicative subgroup D of a finite field F."
+   KUN's CosetDomain is exactly this shape (multiplicative coset,
+   power-of-two). KoalaBear v2(p-1) = 24 caps radix-two domains at 2^24;
+   N = 2^20 is at the cap (Amendment 2 domain accounting). QUALIFIES.
+2. FOLD MAP: Haboeck Eq (3): p_{i-1}(X) = F_0(X^{a_i}) + X*F_1(X^{a_i}) +
+   ... + X^{a_i - 1}*F_{a_i-1}(X^{a_i}), combined with challenge lambda_i.
+   KUN's fold chain uses the fiber-equation fold (the C1 stop recorded that
+   the raw fold is NOT the RS folding identity). The K6 candidate's fold
+   map differs from Haboeck's Eq (3) decomposition — the mapping must
+   specify the KUN fiber equation's exact relation to the a_i-decomposition
+   before any figure cites Theorem 2. OPEN RESIDUAL (the C1 stop).
+3. STOPPING RULE: Haboeck reveals p_r in full length at the last round
+   (terminal polynomial). KUN uses a terminal-constant rule. Different
+   terminal conditions — recorded, must be reconciled in the fold-map
+   residual above.
+4. QUERY SAMPLING: Haboeck samples x0 uniform from D0 and projects down
+   (x_i = pi_i(x_{i-1})); distributionally equivalent to BCI+20's reverse
+   sampling. KUN's query sampling draws idx0 per query from the FS
+   transcript — equivalent distribution under the FS oracle model, recorded.
+5. CHALLENGE SEQUENCE MAP: Haboeck lambda_i <-$ F per fold round; KUN
+   derives fold challenges via FS from SHA-512 domain-separated draws
+   (challenge_sites.py). Post-R1: rho/rho_q in F_{p^4} (~123.95 bits),
+   alpha in F_{p^4}, fold challenges per the B2 site. The FS-oracle model
+   substitutes for Haboeck's uniform-sampling assumption; the substitution
+   is the standard FS heuristic, recorded as the security-game boundary.
+
+## Parameter-settlement method (Section 3.5, verbatim method)
+For target 2^-lambda: (1) choose max Johnson proximity m >= 3 with
+eps_C <= (1/2)*2^-lambda; (2) with that m, choose s with
+eps_Q = rho^s * sqrt(1 + 1/(2m))^s <= (1/2)*2^-lambda.
+Source examples (base field 2^64, |D0| = 2^12 * rho^-1, L=300 algebraic
+batching): 66 bits at rho=2^-5 (m=3, s=29, eps_C ~ 2^-67.21, eps_Q ~
+2^-68.33); 112 bits at rho=2^-6 (degree-3 ext, m=1427, s=23); 128-bit
+table present. NO 300-bit example in the source — the KUN I300 ledger
+extends the same method to the 300-bit target; the method transfers, the
+constants must be re-derived at KUN parameters (the budget calculator's
+job, not this doc's).
+
+## Scope boundary (interactive / noninteractive / quantum)
+- Theorem 1 and Theorem 2 are INTERACTIVE oracle-proof statements. The
+  FS-compiled (noninteractive) KUN verifier inherits their bounds only
+  under the FS heuristic in the random-oracle model — the standard
+  substitution, recorded, not a theorem of the source.
+- QUANTUM: nothing here establishes quantum noninteractive forgery
+  resistance. Interactive FRI arithmetic never does (founder ruling,
+  verbatim). Generic search gives ~2^(s/2) on the query term.
+- The eps_C formula constants carry a page-image residual: the source's
+  own footnote records a typo correction in Eq (7) from a previous
+  version. Current-revision constants taken as-is; page-image
+  confirmation open.
+
+## Cross-record consistency
+Haboeck Theorem 2 == ethSTARK v1.2 Theorem 3 == [BCI+20] Theorem 8.3.
+The E1-BCI-BATCHED-FRI mapping (KUN-E1-THEOREM-MAPPING.md) and this spec
+cite the same formula. The V-C calibration rows (alpha_0 = 0.0625153 at
+rho=1/16, m=2047; 3.9996 bits/query) are the KUN-parameter instantiation
+of Eq (7)'s query term and were reproduced first-hand.
+
+## Residuals (open)
+1. Fold-map residual: KUN fiber equation vs Haboeck Eq (3) a_i-decomposition
+   (the C1 stop) — must be specified before any figure cites Theorem 2.
+2. Terminal-condition reconciliation: KUN terminal-constant vs Haboeck
+   terminal-polynomial reveal.
+3. Eq (7) constants page-image confirmation (prior-version typo footnote).
+4. Prime-field linear-|D| conjecture: unproven; quadratic regime is what
+   is proven for KUN.

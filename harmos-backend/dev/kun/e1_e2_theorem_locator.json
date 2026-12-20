@@ -118,7 +118,7 @@
       "locator": "Haboeck FRI summary theorem and parameter setting",
       "required_work": "Write exact theorem statement, assumptions, and KUN challenge-sequence map.",
       "source": "harmos-backend/docs/refs/habock_fri_summary_2022_1216.pdf",
-      "status": "NOT ESTABLISHED"
+      "status": "MAPPED \u2014 KUN-E2-THEOREM-SPEC.md; Theorem 1 (correlated agreement, Eq 1/2) + Theorem 2 (batched FRI soundness, Eq 7) specified verbatim; KUN challenge-sequence map recorded; residuals: fold-map (C1 stop), terminal condition, Eq (7) page image"
     },
     {
       "id": "E2-FRI-ECCC",

@@ -86,7 +86,7 @@ def test_locator_schema_and_source_hashes():
     assert "E1-PROXIMITY-GAPS" in ids
     assert "E2-HABOECK" in ids
     for x in data["theorem_locators"]:
-        assert x["status"] == "NOT ESTABLISHED"
+        assert x["status"] in ("NOT ESTABLISHED",) or x["status"].startswith("MAPPED")
 
 def test_docs_are_honest():
     for p in (DOC, STATUS):
