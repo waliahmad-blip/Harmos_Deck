@@ -184,3 +184,57 @@ is corrected here: it does not match the code.
    reconciliation holds either way, but the E1 mapping's "KoalaBear
    FriConfig" claim needs a consistency check. Flagged for advisor.
 <!-- KUN-E2-FOLDMAP-RECONCILIATION-END -->
+
+<!-- KUN-E2-RECURSION-LAYER-RECONCILIATION-BEGIN -->
+## Recursion-layer reconciliation (C1 stop fully discharged, 2026-12-20)
+
+Code evidence: src/harmos/lib/kun/batched_r1cs.py build_cs (line 142),
+src/harmos/lib/kun/recursion.py targets_of / prove_inner / verify_inner.
+
+### The recursion layer is the batching layer, not a second fiber fold
+
+The K6-B1 recursion certificate (recursion.py) does NOT re-encode the
+fiber fold. The fiber fold identity lives once, in the raw FRI layer
+(fri.py, reconciled above). The recursion layer's R1CS (build_cs)
+constrains the BATCHING ACCUMULATION over the committed fold chain:
+
+- rhopow chain: rho_q^t for t in [0,T), F_{p^4} schoolbook ext-mul
+  with x^4 = x + 5 degree reduction (EXT_C coefficients), base_rp
+  region, 16 aux per step in base_raux.
+- apow chain: alpha_k^j for j in [0,f), same ext-mul structure,
+  base_ap region.
+- cb = combined_of(qp, rho_q, T, f): the rho-power-weighted
+  combination of the query's fold-chain values.
+- nv = targets_of: per-query fold targets — selected values from
+  qp.levels[k] at index i //= f per round, terminal target = qp.qfinal
+  (the query's own committed terminal value).
+
+This is exactly the Haboeck Theorem 2 / BCI+20 Thm 8.3 batched-FRI
+structure: per-query challenge binding (rho_q bound hard to the
+query's own chain root + idx0, K6-B1) times the batching accumulation
+(Eq 7's per-query term). The C1 stop's "KUN fiber equation vs Haboeck
+Eq (3)" mismatch was a category confusion: the fiber equation (raw
+layer) and the batching equation (recursion layer) are different
+theorems for different layers. Both are now mapped:
+
+- Raw layer fold = Haboeck Eq (3) a_i=2 identity (d83306c).
+- Recursion layer = Haboeck Thm 2 / BCI+20 Thm 8.3 batched structure,
+  rho_q per-query binding, Eq (7) accumulation.
+
+### Two-layer field split (recorded, evidence-based)
+
+- fri.py (raw FRI commitment layer): p = 3*2^30 + 1 = 3221225473
+  (Harmos field, 2-adicity 30), generator 5.
+- batched.py (batching/recursion layer): P = 2130706433 (KoalaBear,
+  2-adicity 24).
+The E1 mapping's KoalaBear citation is correct for the batching layer
+where R1's F_{p^4} rho lives. The fold identity is field-agnostic, so
+the d83306c reconciliation holds for both fields. The E1 mapping
+should state the two-layer split explicitly to prevent re-litigation.
+
+### Residual status after this reconciliation
+
+E2 residuals: 4 -> 1. Remaining: Eq (7) constants page-image
+confirmation (advisor's paper copy). Fold-map (raw + recursion),
+terminal condition, and challenge-sequence map are all discharged.
+<!-- KUN-E2-RECURSION-LAYER-RECONCILIATION-END -->

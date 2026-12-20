@@ -922,3 +922,19 @@ not KoalaBear — E1 mapping's FriConfig field claim needs a
 consistency check. No ledger number changed.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
 <!-- /KUN-E2-FOLDMAP-RECONCILIATION-LEDGER -->
+
+<!-- KUN-E2-RECURSION-RECONCILIATION-LEDGER -->
+Recursion-layer reconciliation landed 2026-12-20: the K6-B1 recursion
+certificate is the batching layer, not a second fiber fold. build_cs
+constrains the rho_q-power accumulation (F_{p^4} schoolbook ext-mul,
+x^4=x+5) and per-query fold targets (targets_of, terminal=qfinal) —
+exactly the Haboeck Thm 2 / BCI+20 Thm 8.3 batched-FRI structure with
+Eq (7) accumulation and K6-B1 hard rho_q binding. The C1 stop's
+fiber-vs-Eq(3) mismatch was a category confusion (raw-layer fold vs
+recursion-layer batching); both layers now mapped. Two-layer field
+split recorded: fri.py raw layer on p=3*2^30+1 (Harmos), batched.py
+on KoalaBear; E1's KoalaBear citation correct for the batching layer.
+E2 residuals 4 -> 1 (only Eq (7) page-image confirmation remains,
+needs advisor's paper copy). No ledger number changed.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+<!-- /KUN-E2-RECURSION-RECONCILIATION-LEDGER -->
