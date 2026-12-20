@@ -76,8 +76,8 @@ IN_SCOPE: dict[str, tuple[str, tuple[str, ...]]] = {
         "tests/test_kun_r1cs_count_ratchet.py",
         "tests/test_kun_no_srs.py",
         "tests/test_kun_cross_field.py",
-        "docs/DECISIONS/KUN-SOUNDNESS.md",
-        "docs/DECISIONS/KUN-STANDARDS.md",
+        "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
+        "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md",
     )),
     "kun_circuit_rust": ("repo", (
         "harmos-kun-rs/src/**/*.rs",
