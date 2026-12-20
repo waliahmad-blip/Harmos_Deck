@@ -81,15 +81,18 @@ def test_python_challenge_sites_match_batched_wrapper():
     assert cs.rho_q(root0, idx0) == kb._challenge(
         b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
     )[0]
-    assert cs.rho_base_ext(root0) == kb._challenge(b"kun/batch/rho", root0)
-    assert cs.rho_q_ext(root0, idx0) == kb._challenge(
+    # R2: the dispatcher routes rho/alpha to the v3 F_{p^11} draws
+    # (11-tuples). The v2 F_{p^4} functions still exist (additive) but
+    # are no longer what the dispatcher returns.
+    assert cs.rho_base_ext11(root0) == kb._challenge(b"kun/batch/rho", root0)
+    assert cs.rho_q_ext11(root0, idx0) == kb._challenge(
         b"kun/batch/rho", root0, idx0.to_bytes(4, "big")
     )
-    assert cs.alpha_ext(chain_root, 3) == kb._challenge(
+    assert cs.alpha_ext11(chain_root, 3) == kb._challenge(
         b"kun/batch/alpha", chain_root, (3).to_bytes(4, "big")
     )
     roots = [bytes([31 + k]) * 64 for k in range(4)]
-    assert [cs.alpha_ext(roots[k], k) for k in range(4)] == [
+    assert [cs.alpha_ext11(roots[k], k) for k in range(4)] == [
         kb._challenge(b"kun/batch/alpha", roots[k], k.to_bytes(4, "big"))
         for k in range(4)
     ]
