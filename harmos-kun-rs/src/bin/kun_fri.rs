@@ -121,6 +121,19 @@ fn main() {
     let mode = args[1].clone();
     let n0: usize = args[2].parse().expect("N");
     let q: usize = args[3].parse().expect("Q");
+    if mode == "deeproots" {
+        // R5 deep parity vector: deeproots <N> <Q> <S> <evals...>
+        // prints "roots_csv | term_values_sp | idxs_csv"
+        let s: usize = args[4].parse().expect("S");
+        let evals: Vec<u64> = args[5..].iter().map(|a| a.parse().expect("eval")).collect();
+        let proof = harmos_kun_rs::fri::prove_deep(&evals, q, s).expect("prove_deep");
+        let roots: Vec<String> = proof.roots.iter()
+            .map(|r| r.iter().map(|b| format!("{:02x}", b)).collect()).collect();
+        let finals: Vec<String> = proof.term_values.iter().map(|v| v.to_string()).collect();
+        let idxs: Vec<String> = proof.queries.iter().map(|c| c[0].idx.to_string()).collect();
+        println!("{} | {} | {}", roots.join(","), finals.join(" "), idxs.join(","));
+        return;
+    }
     let extra = match mode.as_str() {
         "tamperq" => 3,
         "tamperf" => 2,

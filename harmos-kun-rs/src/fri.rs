@@ -439,19 +439,20 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProo
     let mut cur: Vec<u64> = lde;
     while cur.len() > s {
         let i = roots.len();
-        let leaves: Vec<[u8; 128]> = cur.iter().map(|v| leaf_hash(*v)).collect();
-        let root = merkle_root(&leaves);
-        let alpha = if i == 1 {
-            fp_from_bytes(&wide_sha(&[DEEP_ALPHA_PREFIX.clone(), &be4(0), &roots[0]].concat()))
-        } else {
-            fs_alpha(i, &roots[i - 1])
-        };
+        // Python oracle (prove_deep): roots pre-seeded with root0 (the LDE
+        // column), i starts at 1, DEEP_ALPHA branch is dead. Fold round uses
+        // fs_alpha(i, roots[i-1]). Each round's root commits the FOLD RESULT
+        // (nxt), not the pre-fold column -- hashing cur would re-commit the
+        // LDE as root1 and duplicate root0.
+        let alpha = fs_alpha(i, &roots[i - 1]);
         let half = cur.len() / 2;
         let dom = domain(cur.len());
         let mut nxt = vec![0u64; half];
         for j in 0..half {
             nxt[j] = fold(cur[j], cur[j + half], dom[j], alpha);
         }
+        let leaves: Vec<[u8; 128]> = nxt.iter().map(|v| leaf_hash(*v)).collect();
+        let root = merkle_root(&leaves);
         roots.push(root);
         leaves_per_round.push(leaves);
         layers.push(cur.clone());

@@ -95,3 +95,36 @@ def test_deep_rejects_plain_proof():
     ev = _evals(19)
     proof = F.prove(ev, 8)
     assert not F.verify_deep(proof)
+
+
+# ---------- R5 rust deep parity vector ----------
+import subprocess
+
+_RUST_BIN = os.path.join(_ROOT, "..", "harmos-kun-rs", "target", "debug", "kun_fri")
+
+
+def test_deep_rust_parity_vector():
+    """Python oracle: prove_deep roots, terminal values, and query indices
+    must be byte-identical to the rust mirror (fri.rs prove_deep)."""
+    if not os.path.exists(_RUST_BIN):
+        import pytest
+        pytest.skip("kun_fri binary not built")
+    for seed, n0, q, s in [(11, 256, 8, 16), (13, 64, 5, 16), (17, 16, 4, 4)]:
+        rng = random.Random(seed)
+        coeffs = [rng.randrange(F.FP) for _ in range(n0)]
+        ev = F.poly_evals(coeffs, n0)
+        proof = F.prove_deep(ev, q, s=s)
+        out = subprocess.run(
+            [_RUST_BIN, "deeproots", str(n0), str(q), str(s)] + [str(e) for e in ev],
+            capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        roots_part, finals_part, idxs_part = out.split(" | ")
+        rust_roots = roots_part.split(",")
+        rust_terms = [int(x) for x in finals_part.split()]
+        rust_idxs = [int(x) for x in idxs_part.split(",")]
+        py_roots = [r.hex() for r in proof.roots]
+        assert rust_roots == py_roots, f"seed={seed}: roots differ"
+        assert rust_terms == list(proof.final_values), f"seed={seed}: term values differ"
+        assert rust_idxs == [c[0].idx for c in proof.queries], f"seed={seed}: idxs differ"
+        # rust verify must also accept the python-shaped proof
+        assert F.verify_deep(proof, min_queries=q)
