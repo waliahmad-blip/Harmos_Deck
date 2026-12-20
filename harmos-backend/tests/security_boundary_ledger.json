@@ -142,15 +142,6 @@
   "stage5_tombstone": {
     "_doc": "Stage 5 tombstone ledger. Exact-path, exact-count ratchet; see tests/test_stage5_tombstone_ratchet.py. Only tightens.",
     "files": {
-      "README.md": {
-        "classification": "reviewed-current-tree-v5",
-        "counts": {
-          "ezkl": 1,
-          "kzg": 1
-        },
-        "reason": "Line 113 records that the KZG SRS and every EZKL artifact were removed in Stage 5. Append-only record of the removal; no live claim.",
-        "wave": "HISTORY"
-      },
       "THREAT_MODEL.md": {
         "classification": "reviewed-current-tree-v5",
         "counts": {
@@ -177,14 +168,6 @@
         "reason": "Decision record naming the retired BN254/KZG commitment schemes once each, to document what the FRI degree gate replaced. The retired tokens appear only as historical record, never as adopted infrastructure.",
         "wave": "HISTORY"
       },
-      "docs/DECISIONS/KUN-PQ-TWELVE-TESTS.md": {
-        "classification": "reviewed-current-tree-v5",
-        "counts": {
-          "kzg": 1
-        },
-        "reason": "Records the KZG->FRI supersession in the KUN-PQ design: the retired commitment scheme is named to document what replaced it.",
-        "wave": "HISTORY"
-      },
       "docs/STACK-STRENGTH.md": {
         "classification": "reviewed-current-tree-v5",
         "counts": {
@@ -205,22 +188,6 @@
         },
         "reason": "Line 412 is the retired proof-system row: it states that ezkl-halo2-kzg-bn254 is refused. The row is the control, not a capability claim.",
         "wave": "RETIRED_ROW"
-      },
-      "docs/collab/HANDOFF.md": {
-        "classification": "reviewed-current-tree-v5",
-        "counts": {
-          "bn254": 3,
-          "ezkl": 1,
-          "groth16": 1,
-          "halo2": 1,
-          "kzg": 5,
-          "plonk": 1
-        },
-        "notes": {
-          "kzg": "Historical KUN design record (\u00a761, \u00a761c, \u00a784, \u00a785, \u00a789.7). The handoff grew; the budget of 3 was stale. Bumped to 4 with justification. A NEW kzg mention still fails."
-        },
-        "reason": "\u00a7112 documents which identifiers are retired and which are adapted/active. The table names each retired identifier once; the four historical mentions of the trusted-setup scheme remain at \u00a761, \u00a711, \u00a782, \u00a789. ZKML and Poseidon2 are removed from RETIRED (adapted / active per founder).",
-        "wave": "HISTORY"
       },
       "scripts/check_import_boundary.py": {
         "classification": "reviewed-current-tree-v5",
