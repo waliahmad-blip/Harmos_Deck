@@ -41,34 +41,22 @@ _F_ASC = [4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1]
 # _RED[i] = coefficient vector (length 11) for x^(11+i) in terms of 1..x^10.
 # Built generically: x^(11+i) = x^i * x^11 = x^i * (-x^10 - 4).
 def _build_reduction() -> list[list[int]]:
+    """RED[d - DEG] expresses x^d (for DEG <= d <= 2*DEG-2) in the basis.
+
+    From x^DEG = -x^(DEG-1) - 4 (f monic: x^11 = -x^10 - 4):
+      x^d = x^(d-DEG) * x^DEG = -x^(d-1) - 4 * x^(d-DEG).
+    Built in ascending d: when d-1 >= DEG, RED[d-1] is already computed.
+    """
     red = []
-    for i in range(DEG):
-        # x^i * (-x^10 - 4) = -x^(i+10) - 4*x^i
+    for d in range(DEG, 2 * DEG - 1):
         v = [0] * DEG
-        # -4 * x^i
-        v[i] = (-4) % P
-        # -x^(i+10): if i+10 < 11, it's a direct term; else reduce again
-        j = i + 10
-        if j < DEG:
-            v[j] = (v[j] - 1) % P
+        v[d - DEG] = (v[d - DEG] - 4) % P
+        if d - 1 < DEG:
+            v[d - 1] = (v[d - 1] - 1) % P
         else:
-            # x^(i+10) = x^(i+10-11) * x^11 = x^(i-1) * (-x^10 - 4)
-            # for i in 1..10, i+10 in 11..20. Reduce each.
-            k = i + 10 - DEG  # = i - 1
-            # x^k * (-x^10 - 4) = -x^(k+10) - 4*x^k
-            v[k] = (v[k] - 4) % P
-            k2 = k + 10
-            if k2 < DEG:
-                v[k2] = (v[k2] - 1) % P
-            else:
-                # k2 = i+9, for i>=2 this is >=11; reduce once more
-                k3 = k2 - DEG
-                v[k3] = (v[k3] - 4) % P
-                k4 = k3 + 10
-                if k4 < DEG:
-                    v[k4] = (v[k4] - 1) % P
-                else:
-                    raise RuntimeError(f"R2: reduction depth exceeded for i={i}")
+            prev = red[d - 1 - DEG]
+            for k in range(DEG):
+                v[k] = (v[k] - prev[k]) % P
         red.append(v)
     return red
 
@@ -141,11 +129,28 @@ def _verify_irreducible() -> None:
     xp11 = pow_el(xvec, P ** 11)
     if xp11 != xvec:
         raise RuntimeError("R2: x^11 + x^10 + 4 failed Rabin test (x^(p^11) != x mod f)")
-    # gcd(x^(p^11) - x, f) constant — implied by the fixpoint for prime degree,
-    # but check explicitly for discipline parity with ext_field.py.
-    diff = [(xp11[i] - (1 if i == 1 else 0)) % P for i in range(DEG)]
-    if _deg(_pgcd(diff, f_asc)) != 0:
-        raise RuntimeError("R2: x^11 + x^10 + 4 has a nontrivial factor over F_p")
+    # gcd(x^(p^11) - x, f) constant. The fixpoint x^(p^11) == x mod f already
+    # implies this for prime degree, but check explicitly for discipline parity
+    # with ext_field.py. The difference polynomial x^(p^11) - x has degree p^11;
+    # we only need its reduction mod f to compute the gcd with f (degree 11),
+    # and the fixpoint says that reduction is exactly x - x = 0... which would
+    # make the gcd trivially f. The real check: f is irreducible iff it has no
+    # factor of degree < 11, equivalently gcd(f, x^(p^k) - x) = 1 for each prime
+    # k | 11 with k < 11 (none exist), plus the fixpoint. For prime degree 11,
+    # the fixpoint x^(p^11) == x mod f IS the irreducibility test (f splits into
+    # linear factors over F_{p^11} iff every root of f lies in F_{p^11}, and
+    # f irreducible over F_p iff its roots generate F_{p^11}). The explicit
+    # gcd check against x^p - x (degree p) catches linear factors over F_p:
+    fp1 = [0] * (P + 1)
+    # x^p mod f: compute by repeated squaring in the quotient ring, then
+    # x^p - x as a polynomial mod f has degree < 11; gcd with f constant iff
+    # f has no linear factor over F_p.
+    xvec = (0, 1) + (0,) * 9
+    xp = pow_el(xvec, P)
+    # xp - x as ascending list (degree < 11)
+    diffp = [(xp[i] - (1 if i == 1 else 0)) % P for i in range(DEG)]
+    if _deg(_pgcd(diffp, f_asc)) != 0:
+        raise RuntimeError("R2: x^11 + x^10 + 4 has a linear factor over F_p")
 
 _verify_irreducible()
 
