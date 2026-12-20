@@ -7,40 +7,16 @@
           "confidence": "candidate",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
-          "line": 32,
-          "snippet": "| 33 | $2^{-132}$ |",
+          "line": 58,
+          "snippet": "| 33 | 2^-132 |",
           "value": "33"
         },
         {
           "confidence": "candidate",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
-          "line": 86,
-          "snippet": "| **33 queries, 24-bit grind** | $2^{-132}$ | $2^{-132}$ | $\\approx 2^{-131}$ | **+3%** |",
-          "value": "33"
-        },
-        {
-          "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
-          "key": "advisor_query_count_literal",
-          "line": 90,
-          "snippet": "**Recommendation: 33 queries + 24-bit grinding.** 131 bits, comfortably",
-          "value": "33"
-        },
-        {
-          "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
-          "key": "advisor_query_count_literal",
-          "line": 110,
-          "snippet": "**To reach 128 flat: 33 queries + 24-bit grinding.** 3% more verifier work,",
-          "value": "33"
-        },
-        {
-          "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
-          "key": "advisor_query_count_literal",
-          "line": 121,
-          "snippet": "and fails the build if it drops below 124 bits. When the config moves to 33",
+          "line": 118,
+          "snippet": "| n_queries | 33 |",
           "value": "33"
         },
         {
@@ -127,10 +103,26 @@
         },
         {
           "confidence": "candidate",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
+          "key": "power_of_two_literal",
+          "line": 183,
+          "snippet": "python -c \"import math; p=2**31-2**24+1; print(math.log2(p**4))\"",
+          "value": "31"
+        },
+        {
+          "confidence": "candidate",
           "file": "src/harmos/lib/kun/batched.py",
           "key": "power_of_two_literal",
-          "line": 19,
+          "line": 21,
           "snippet": "P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime \u2014 trap bank)",
+          "value": "31"
+        },
+        {
+          "confidence": "candidate",
+          "file": "src/harmos/lib/kun/ext_field.py",
+          "key": "power_of_two_literal",
+          "line": 18,
+          "snippet": "P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1",
           "value": "31"
         },
         {
@@ -202,24 +194,24 @@
           "confidence": "confident",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
-          "line": 31,
-          "snippet": "| 32 | $2^{-128}$ |",
+          "line": 57,
+          "snippet": "| 32 | 2^-128 |",
           "value": "32"
         },
         {
           "confidence": "confident",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
-          "line": 32,
-          "snippet": "| 33 | $2^{-132}$ |",
+          "line": 58,
+          "snippet": "| 33 | 2^-132 |",
           "value": "33"
         },
         {
           "confidence": "confident",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
-          "line": 33,
-          "snippet": "| 40 | $2^{-160}$ |",
+          "line": 59,
+          "snippet": "| 40 | 2^-160 |",
           "value": "40"
         },
         {
@@ -278,16 +270,16 @@
           "confidence": "confident",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "rate_blowup",
-          "line": 25,
-          "snippet": "FRI proximity error at blowup 16 and $n_q$ queries:",
+          "line": 53,
+          "snippet": "At blowup 16 and n_q queries:",
           "value": "16"
         },
         {
           "confidence": "confident",
           "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "rate_blowup",
-          "line": 72,
-          "snippet": "blowup 16 reaches 128 flat.\" That is false. More queries reduce",
+          "line": 217,
+          "snippet": "min(FRI proximity 2^-132 @ 33q/blowup16 [conjectured],",
           "value": "16"
         },
         {
@@ -296,6 +288,14 @@
           "key": "rate_blowup",
           "line": 53,
           "snippet": "At blowup 16 and n_q queries:",
+          "value": "16"
+        },
+        {
+          "confidence": "confident",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
+          "key": "rate_blowup",
+          "line": 217,
+          "snippet": "min(FRI proximity 2^-132 @ 33q/blowup16 [conjectured],",
           "value": "16"
         },
         {
@@ -351,7 +351,7 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/recursion.py",
           "key": "shift_literal",
-          "line": 281,
+          "line": 291,
           "snippet": "if not isinstance(s.idx0, int) or s.idx0 < 0 or s.idx0 >= (1 << 32):",
           "value": "32"
         },
