@@ -167,18 +167,21 @@ def test_challenge_draws_are_full_128_bit() -> None:
 
     # R2: rho draws are ext (F_{p^11}) via TAG_RHO_EXT11, counter-based
     # sha512 expansion, 11 independent draws, each sha512(tag||parts||byte(c))
+    # v3 draw preimage: tag || root || idx0_be4 || byte(c), first 16 bytes
+    # BE mod P. The dispatcher strips the tag before calling rho_q_ext11,
+    # so parts here are (root, idx0_be4) — no tag string inside.
     root_r = b"\x5a" * 64
-    parts_r = (b"kun/batch/rho", root_r, b"\x00" * 4)
+    parts_r = (root_r, (0).to_bytes(4, "big"))
     expect_rho11 = tuple(
         int.from_bytes(hashlib.sha512(cs.TAG_RHO_EXT11 + b"".join(parts_r) + bytes([c])).digest()[:16], "big") % kb.P
         for c in range(11))
     assert kb._challenge(b"kun/batch/rho", root_r, b"\x00" * 4) == expect_rho11
     assert cs.rho_q_ext11(root_r, 0) == expect_rho11
 
-    # ext draw: 11 counter-expanded draws for alpha
+    # ext draw: 11 counter-expanded draws for alpha; parts = (root, k_be4)
     root = b"\xa5" * 64
     k = 3
-    parts_a = (b"kun/batch/alpha", root, k.to_bytes(4, "big"))
+    parts_a = (root, k.to_bytes(4, "big"))
     expect11 = tuple(
         int.from_bytes(hashlib.sha512(cs.TAG_ALPHA_EXT11 + b"".join(parts_a) + bytes([c])).digest()[:16], "big") % kb.P
         for c in range(11))
