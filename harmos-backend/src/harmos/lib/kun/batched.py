@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 
-from harmos.lib.kun import ext_field as _ef
+from harmos.lib.kun import ext_field11 as _ef
 
 P = 2130706433  # KoalaBear: 2**31 - 2**24 + 1 (prime — trap bank)
 
@@ -52,21 +52,19 @@ def _h(*parts: bytes) -> bytes:
 
 
 def _challenge(*parts: bytes):
-    """B2 dispatch: the alpha tag yields an F_{p^4} element (~124-bit space);
-    every other tag keeps the legacy base-field SHA-512 draw mod P.
-
-    Alpha call shape is unchanged: _challenge(b"kun/batch/alpha", root, k_be4)
-    returns a 4-tuple (c0, c1, c2, c3) instead of an int.
+    """R2 dispatch: the alpha/rho tags yield F_{p^11} elements (~340.88-bit
+    space); every other tag keeps the legacy base-field SHA-512 draw mod P.
+    Call shape unchanged: _challenge(b"kun/batch/alpha", root, k_be4)
+    returns an 11-tuple instead of an int.
     """
     from harmos.lib.kun import challenge_sites
     if parts and parts[0] == b"kun/batch/alpha":
-        return challenge_sites.alpha_ext(parts[1], int.from_bytes(parts[2], "big"))
+        return challenge_sites.alpha_ext11(parts[1], int.from_bytes(parts[2], "big"))
     if parts and parts[0] == b"kun/batch/rho":
         if len(parts) == 2:
-            return challenge_sites.rho_base_ext(parts[1])
-        return challenge_sites.rho_q_ext(parts[1], int.from_bytes(parts[2], "big"))
+            return challenge_sites.rho_base_ext11(parts[1])
+        return challenge_sites.rho_q_ext11(parts[1], int.from_bytes(parts[2], "big"))
     return challenge_sites.challenge(*parts) % P
-
 def _enc(x: int) -> bytes:
     return x.to_bytes(4, "little")
 
@@ -188,31 +186,28 @@ def _fold(vals: list[int], alpha, f: int) -> list[int]:
         acc = _ef.ZERO
         apow = _ef.ONE
         for j in range(f):
-            acc = _ef.add(acc, _ef.mul(apow, (vals[i + j], 0, 0, 0)))
+            acc = _ef.add(acc, _ef.mul(apow, (vals[i + j],) + (0,) * 10))
             apow = _ef.mul(apow, alpha)
         out.append(acc[0])
     return out
 
 
 def _combine_ext(rho, payload: list[int]) -> int:
-    """R1: rho-combine a payload group in F_{p^4} and project to coeff 0.
-
-    rho is an F_{p^4} 4-tuple (production path) or a plain int (legacy
-    callers); ints embed as (v,0,0,0). Each payload value embeds the same
+    """R2: rho-combine a payload group in F_{p^11} and project to coeff 0.
+    rho is an F_{p^11} 11-tuple (production path) or a plain int (legacy
+    callers); ints embed as (v,0,...,0). Each payload value embeds the same
     way. The combined extension element is projected to its first
     coefficient — the scalar the Merkle leaf commits to — so wire and tree
-    layouts stay base-field while the challenge space is ~2^124.
+    layouts stay base-field while the challenge space is ~2^340.88.
     """
     if isinstance(rho, int):
-        rho = (rho, 0, 0, 0)
+        rho = (rho,) + (0,) * 10
     acc = _ef.ZERO
     rpow = _ef.ONE
     for v in payload:
-        acc = _ef.add(acc, _ef.mul(rpow, (v, 0, 0, 0)))
+        acc = _ef.add(acc, _ef.mul(rpow, (v,) + (0,) * 10))
         rpow = _ef.mul(rpow, rho)
     return acc[0]
-
-
 def _query_indices(n0: int, q: int, transcript: bytes) -> list[int]:
     if q < 1:
         raise ValueError("q must be >= 1")
