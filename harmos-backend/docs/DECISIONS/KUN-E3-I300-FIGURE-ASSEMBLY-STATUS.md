@@ -166,3 +166,44 @@ Composed: ε_total = ε_batching + ε_folding ≈ 2^-131.00 (union bound).
 
 **NO_I300_END_TO_END_FIGURE_ESTABLISHED stands** until the advisor signs off on the Eq (7) page image and reviews the final figure. The ~131-bit figure above is the draft; it is not yet the established figure.
 <!-- KUN-E3-FIGURE-DRAFT-END -->
+
+<!-- KUN-E3-FIGURE-CORRECTION-BEGIN -->
+## Figure correction (2026-12-20, post-draft audit)
+
+The draft above states "~131 bits end-to-end." That conflates two
+different figures. Corrected framing, per the pitch's own min-of-terms
+discipline (commit 15d7c85):
+
+- **End-to-end: ~124 bits.** Min-of-terms under V-D, interactive
+  FS-oracle game. The bottleneck is the challenge term itself:
+  post-R1 rho is an F_{p^4} draw (log2(p^4) = 123.95 bits), and the
+  challenge term caps end-to-end below the FRI layer. Pre-R1 the
+  end-to-end figure was ~31 bits (rho batching term: one
+  Schwartz-Zippel evaluation over KoalaBear, 30.99 bits, ledger used
+  30). R1 moved the bottleneck from rho (30) to the challenge term
+  (123.95); the end-to-end figure moved ~31 -> ~124.
+
+- **FRI layer: 131 bits.** The four-term ledger composition
+  (eps_prox = 2^-132, eps_FS = 2^-132, eps_commit = 2^-224, union
+  bound -> 2^-131). The 24-bit grinding is what lifts the FS term
+  above the raw 123.95 challenge space. This is the FRI-layer figure,
+  not the end-to-end figure.
+
+- **Link-4 class composition: 131 bits** (structural 0, batching
+  2^-1023, folding 2^-131, union bound). Same FRI-layer figure,
+  composed across constraint classes.
+
+The 131.00 computed live in the draft is the FRI-layer/ledger figure.
+The end-to-end figure is ~124 bits (challenge-term bottleneck). Both
+cite V-D + interactive FS-oracle game + FriConfig CURRENT. Never
+average or max-pick across V-A/V-B/V-C/V-D.
+
+Rounding caveat inherited from the ledger history: challenge_bits=124
+is rounded from the exact log2(p^4) = 123.95. The K5-F4 history
+documents that this rounding made a past claim 0.04 bits optimistic.
+The end-to-end ~124 figure inherits the rounded config; R2 (F_{p^11}
+challenges, ~340.88-bit challenge space) will recompute with the exact
+extension space and kill the challenge-term bottleneck.
+
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number changed.
+<!-- KUN-E3-FIGURE-CORRECTION-END -->

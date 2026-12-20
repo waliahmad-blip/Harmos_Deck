@@ -954,3 +954,16 @@ density handoff), FS transcript-order argument, advisor review of
 final figure. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands until
 advisor sign-off. No ledger number changed.
 <!-- /KUN-E3-FIGURE-DRAFT-LEDGER -->
+
+<!-- KUN-E3-FIGURE-CORRECTION-LEDGER -->
+E3 figure draft correction landed 2026-12-20: the draft's "~131 bits
+end-to-end" conflated the FRI-layer figure with the end-to-end figure.
+Corrected: end-to-end ~124 bits (min-of-terms, V-D, challenge-term
+bottleneck, post-R1 F_{p^4} rho at 123.95 bits); FRI layer 131 bits
+(four-term ledger, grinding lifts FS above raw challenge space).
+Pre-R1 end-to-end was ~31 bits (rho SZ term, 30.99). R1 moved the
+bottleneck rho(30) -> challenge(123.95), end-to-end ~31 -> ~124.
+Rounding caveat: challenge_bits=124 rounded from 123.95, inherited
+from ledger config; R2 (F_{p^11}, ~340.88 bits) recomputes exact.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number changed.
+<!-- /KUN-E3-FIGURE-CORRECTION-LEDGER -->
