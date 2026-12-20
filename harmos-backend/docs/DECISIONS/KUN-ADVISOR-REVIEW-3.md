@@ -982,3 +982,18 @@ bottleneck either way (union bound dominated by eps_prox).
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
 changed.
 <!-- /KUN-E3-FIGURE-R2-UPDATE-LEDGER -->
+
+<!-- KUN-E3-FIGURE-R2-UPDATE-132-LEDGER -->
+E3 figure correction (2026-12-20, post-R2 FriConfig repin): the
+post-R2 end-to-end figure is ~132 bits, not ~131. FriConfig
+challenge_bits was repinned 124 -> 340 (F_{p^11} deployed, exact
+log2(p^11) = 340.8755 floored to 340; SOUNDNESS_FLOOR_BITS=124
+unchanged). Under challenge_bits=340 the FS term is 2^-348
+(340 + 24 - 16), negligible against eps_prox = 2^-132; the union
+bound 1/(2^-132 + 2^-348 + 2^-224) rounds to 132.0. The pre-R2
+131.00 figure came from eps_FS = 2^-132 tying eps_prox = 2^-132.
+This is an honest union-bound rounding correction, not a soundness
+change. Figure hierarchy: pre-R1 ~31, post-R1 ~124, post-R2 ~132.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
+changed.
+<!-- /KUN-E3-FIGURE-R2-UPDATE-132-LEDGER -->

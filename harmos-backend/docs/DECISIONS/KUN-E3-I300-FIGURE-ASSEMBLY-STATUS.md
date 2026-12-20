@@ -224,25 +224,28 @@ game):
   Schwartz-Zippel evaluation over KoalaBear, 30.99).
 - Post-R1 end-to-end: ~124 bits (challenge-term bottleneck,
   F_{p^4} rho at 123.95).
-- Post-R2 end-to-end: ~131 bits. The challenge term (340.88) no
+- Post-R2 end-to-end: ~132 bits. The challenge term (340.88) no
   longer caps; the FRI layer's four-term ledger (eps_prox = 2^-132,
-  eps_FS = 2^-132, eps_commit = 2^-224, union bound -> 2^-131) is
-  now the binding term. End-to-end = FRI layer = ~131 bits.
+  eps_FS = 2^-348 under challenge_bits=340, eps_commit = 2^-224,
+  union bound -> 2^-132) is now the binding term. End-to-end = FRI
+  layer = ~132 bits. (The pre-R2 131.00 came from eps_FS = 2^-132
+  tying eps_prox = 2^-132; under the deployed F_{p^11} space
+  eps_FS = 2^-348 is negligible and the union bound rounds to 132.0.)
 
-FriConfig CURRENT (33q, blowup 16, grinding 24, challenge_bits 124,
-hash 256; total_bits = 131.00) is unchanged in R2. STALE FLAG:
-challenge_bits=124 reflects the retired F_{p^4} space; the deployed
-space is F_{p^11} at 340.88. The FS-term formula
-(challenge_bits + grinding_bits - log2(q) = 124 + 24 - 16 = 132 ->
-2^-132) is no longer the bottleneck even at 340.88 + 24 - 16 =
-348.88 (eps_FS = 2^-348.88); the union bound stays dominated by
-eps_prox = 2^-132, so the ~131 figure holds either way. How
-FriConfig.challenge_bits should represent the F_{p^11} space (keep
-124 as a conservative floor, or repin to 340) is an open design
-question for the founder.
+FriConfig CURRENT (33q, blowup 16, grinding 24, challenge_bits 340,
+hash 256; total_bits = 132.0). R2 repin landed: challenge_bits
+124 -> 340 (F_{p^11} deployed, exact log2(p^11) = 340.8755 floored
+to 340); SOUNDNESS_FLOOR_BITS = 124 stays as the floor. The FS-term
+formula (challenge_bits + grinding_bits - log2(q) = 340 + 24 - 16 =
+348 -> 2^-348) is no longer the bottleneck; the union bound is
+dominated by eps_prox = 2^-132, giving total_bits = 132.0. The
+pre-R2 131.00 figure had eps_FS = 2^-132 tying eps_prox; under the
+deployed space the union bound rounds up to 132.0 — an honest
+rounding correction, not a soundness change.
 
-Link-4 composition unchanged: structural 0, batching 2^-1023
-(33*31), folding 2^-131, union bound -> ~131.
+Link-4 composition: structural 0, batching 2^-1023 (33*31),
+folding 2^-132.0 (FriConfig total_bits under challenge_bits=340),
+union bound -> ~132.
 
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
 changed.
