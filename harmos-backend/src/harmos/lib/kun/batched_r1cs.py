@@ -61,7 +61,9 @@ def make_layout(T: int, f: int, r: int) -> Layout:
         raise ValueError("bad shape")
     one = 0
     rho = 1
-    alpha = 5
+    # R2: rho is an 11-coeff F_{p^11} element at slots 1..11; alpha must
+    # start at rho + 11 = 12 (the old alpha=5 overlapped rho[4..10]).
+    alpha = rho + 11
     rp = alpha + 11 * r
     ap = rp + 11 * T
     pl = ap + r * f * 11

@@ -22,12 +22,14 @@ def _alphas(pr):
 
 def test_counts_pinned_4_4_2():
     _L, cs = br.build_cs(4, 4, 2)
-    assert br.counts(cs) == (240, 74, 314)
+    # R2: F_{p^11} repin — pt/cb/pf/fd stride 11, rhopow/apow 11-coeff
+    # generic reduction rows, layout alpha=rho+11=12 (no rho/alpha overlap).
+    assert br.counts(cs) == (1353, 200, 1553)
 
 
 def test_counts_pinned_4_2_4():
     _L, cs = br.build_cs(4, 2, 4)
-    assert br.counts(cs) == (176, 76, 252)
+    assert br.counts(cs) == (1023, 202, 1225)
 
 
 def test_real_proof_witness_satisfies_fold4():
