@@ -286,7 +286,7 @@ def test_query_count_matches_repo_soundness_table(fri):
 
 
 def test_repo_soundness_doc_exists_and_cites_the_theorem():
-    doc = BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS.md"
+    doc = BACKEND_ROOT / "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md"
     assert doc.exists(), "citation provenance doc missing"
     text = doc.read_text(encoding="utf-8")
     assert "ICALP 2018" in text

@@ -8,7 +8,7 @@ from pathlib import Path
 from runpy import run_path
 
 BACKEND = Path(__file__).resolve().parents[1]
-ARCHITECTURE = BACKEND / "docs/DECISIONS/KUN-ARCHITECTURE.md"
+ARCHITECTURE = BACKEND / "docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md"
 
 INTERFACES = {
     "src/harmos/lib/kun/section1_operator.py": {"assemble_operator"},

@@ -43,9 +43,9 @@ record the computed fan-in graph it used.
 
 | ID | Source | Locator | Status |
 |---|---|---|---|
-| `E1-DEEP-FRI` | `harmos-backend/docs/refs/2019-336.pdf` | `DEEP-FRI soundness-bound statement` | `NOT ESTABLISHED` |
-| `E1-PROXIMITY-GAPS` | `harmos-backend/docs/refs/2020-654.pdf` | `Proximity-Gaps theorem statement` | `NOT ESTABLISHED` |
-| `E1-BCI-BATCHED-FRI` | `harmos-backend/docs/refs/ethstark_thm3_extraction.md` | `ethSTARK Theorem 3 / batched FRI soundness extraction` | `NOT ESTABLISHED` |
+| `E1-DEEP-FRI` | `harmos-backend/docs/refs/2019-336.pdf` | `DEEP-FRI soundness-bound statement` | `MAPPED — KUN-E1-THEOREM-MAPPING.md; DEEP sampling not implemented in KUN fold path; headroom 1-3*sqrt(rho) recorded` |
+| `E1-PROXIMITY-GAPS` | `harmos-backend/docs/refs/2020-654.pdf` | `Proximity-Gaps theorem statement` | `MAPPED — KUN-E1-THEOREM-MAPPING.md; Thm 1.2/1.4 + Cor 1.3 at rho=1/16 Johnson regime; eps_J exponent residual open` |
+| `E1-BCI-BATCHED-FRI` | `harmos-backend/docs/refs/ethstark_thm3_extraction.md` | `ethSTARK Theorem 3 / batched FRI soundness extraction` | `MAPPED — KUN-E1-THEOREM-MAPPING.md; V-C rows reproduced first-hand; eps_C formula-form page-image residual open` |
 | `E2-HABOECK` | `harmos-backend/docs/refs/habock_fri_summary_2022_1216.pdf` | `Haboeck FRI summary theorem and parameter setting` | `NOT ESTABLISHED` |
 | `E2-FRI-ECCC` | `harmos-backend/docs/refs/fri_eccc2017_134_rev2_excerpts.md` | `FRI ECCC theorem numbering and provenance excerpts` | `NOT ESTABLISHED` |
 

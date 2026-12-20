@@ -831,3 +831,79 @@ VERIFICATION: cargo test --lib 218/218 green. 6 Python differentials green
 m5_final_root_wire). Full fan-in 32 files. NO_I300_END_TO_END_FIGURE_ESTABLISHED
 remains. No red gate flipped. Q300 5 red gates remain OPEN.
 <!-- R1-EXT-RHO-END -->
+
+<!-- KUN-ARCH-CANDIDATE-RESTORED-BEGIN -->
+## CANDIDATE: KUN-I300 complete statement and theorem gates
+
+**Status:** CANDIDATE. This section is a binding-obligation contract, not
+an implemented complete verifier or a soundness proof.
+
+**Adoption gate: KUN-I300-STATEMENT-GATE.** Specify one canonical public
+statement containing the profile and operator identifiers, operator
+parameters, public inputs, public outputs, arithmetic and encoding,
+domain, size limits, and claimed endpoints. Define the private witness
+and every required equality between sections. Prove that every satisfying
+witness denotes a valid execution of that exact statement, and add
+negative tests for changed identifiers, parameters, inputs, outputs,
+endpoints, encodings, and shared values.
+
+The current Section 1 assembly has five matrix terms; the other four terms
+are assigned to the threshold under the existing operator decision.
+The complete relation must bind both parts. The research operator matrix
+and the research `rho` are currently independent; their intended
+relationship must be specified and enforced rather than assumed.
+
+The following source interfaces are evidence of existing components, not
+proof that they compose into the complete relation:
+
+- **Section 1:** `src/harmos/lib/kun/section1_operator.py` — `assemble_operator(n: int, params: Dict[str, int])`.
+- **Section 2:** `src/harmos/lib/kun/r1cs.py` — `purity_constraints(r1cs, witness, rho_re, rho_im, d)`; `power_sums_constraints(r1cs, witness, rho_re, rho_im, d)`.
+- **Section 3:** `src/harmos/lib/kun/section3_newton_r1cs.py` — `build_newton_r1cs(d: int)`; `verify_witness(p: Sequence[float], e: Sequence[float], assignment: dict[str, float], tol: float=1e-09)`.
+- **Section 4:** `src/harmos/lib/kun/section4_eigenpair_r1cs.py` — `build_eigenpair_r1cs(d: int)`; `verify_witness(m: Matrix, v: Matrix, lam: Sequence[float], tau_sq: float, assignment: dict[str, float], tol: float=1e-09)`.
+- **Section 5:** `src/harmos/lib/kun/section5_range_r1cs.py` — `build_range_r1cs(n_bits: int)`; `verify_witness(value: int, n_bits: int, assignment: dict[str, int], tol: float=0.0)`.
+- **Section 6:** `src/harmos/lib/kun/section6_sos_r1cs.py` — `build_sos_r1cs(s: int, p: int)`; `verify_witness(s: int, p: int, assignment: dict[str, int])`.
+
+The Section 2 through Section 6 helpers do not all use the same arithmetic
+representation. The gate must specify the field or fixed-point meaning of
+each input, coefficient, witness value, range, rounding operation, and
+no-wrap condition. An SOS identity in a finite field does not by itself
+establish a real inequality.
+
+**Selection gate: KUN-I300-FRI-THEOREM-GATE.** Identify a specific
+published proximity theorem and its exact hypotheses. Match it to the
+declared oracle statement, field, evaluation domain, degree and masking
+bounds, rate, folding schedule, terminal condition, challenge fields,
+query sampling, and opening protocol. Record every query-dependent and
+additive term, derive the query count from the allocated error, and
+independently review that the implementation enforces the hypotheses.
+
+The present Section 2 quotient, sampled-fold, and Merkle-opening code are
+bounded full-data research experiments. The standalone FRI module uses a
+different field. No cross-field gadget, applicable FRI theorem, complete
+event coverage, or complete interactive soundness bound is established by
+this contract.
+
+**Claim boundary:** No end-to-end I300 or Q300 strength is established by
+these source interfaces, documentation checks, or research prototypes.
+
+**Founder clarification:** The intended residual acceptance condition is
+non-strict, with distinct eigenvalue and threshold values. The residual
+target remains zero. In exact real arithmetic, a nonnegative threshold
+permits comparison of squared residual and squared threshold. The local
+floating-point helper also applies an arithmetic tolerance; its supplied
+matrix and squared threshold still need to be bound to the intended
+operator and computed threshold in the complete statement.
+
+The eigenvalues used for the density-matrix entropy calculation and the
+operator eigenvalues must be named separately in the complete schema.
+Any relationship between them must be explicitly specified and proved.
+
+**Term 9 open finding:** The current floating-point implementation sums
+the positions of set bits multiplied by `ln(2)`. For general integer
+values this is not the natural logarithm of the integer. In the tested
+case, values two and three give the same contribution to the threshold.
+The complete statement must specify and constrain the intended logarithm
+approximation, domain, error, and fixed-point encoding before using this
+term in a soundness claim.
+
+<!-- KUN-ARCH-CANDIDATE-RESTORED-END -->

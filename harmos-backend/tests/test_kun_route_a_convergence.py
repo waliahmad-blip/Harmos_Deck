@@ -59,7 +59,7 @@ def test_proof_doc_carries_the_theorems():
     assert "no-wrap" in doc.lower()
 
 def test_bridges_instantiated_against_k5f2():
-    k5 = open(os.path.join(BASE, "docs/DECISIONS/KUN-CONVERGENCE-THEOREM.md")).read()
+    k5 = open(os.path.join(BASE, "docs/DECISIONS/KUN-ROUTE-A-PROOF.md")).read()
     # Theorem 6.1's four hypotheses must exist in the K5-F2 doc
     for h in ("SOS", "contraction", "rounding", "no-wrap"):
         assert h.lower() in k5.lower(), "K5-F2 hypothesis missing: %s" % h
