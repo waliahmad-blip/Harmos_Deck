@@ -5,7 +5,7 @@
       "candidate_findings": [
         {
           "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
           "line": 32,
           "snippet": "| 33 | $2^{-132}$ |",
@@ -13,7 +13,7 @@
         },
         {
           "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
           "line": 86,
           "snippet": "| **33 queries, 24-bit grind** | $2^{-132}$ | $2^{-132}$ | $\\approx 2^{-131}$ | **+3%** |",
@@ -21,7 +21,7 @@
         },
         {
           "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
           "line": 90,
           "snippet": "**Recommendation: 33 queries + 24-bit grinding.** 131 bits, comfortably",
@@ -29,7 +29,7 @@
         },
         {
           "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
           "line": 110,
           "snippet": "**To reach 128 flat: 33 queries + 24-bit grinding.** 3% more verifier work,",
@@ -37,7 +37,7 @@
         },
         {
           "confidence": "candidate",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "advisor_query_count_literal",
           "line": 121,
           "snippet": "and fails the build if it drops below 124 bits. When the config moves to 33",
@@ -200,7 +200,7 @@
       "confident_findings": [
         {
           "confidence": "confident",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
           "line": 31,
           "snippet": "| 32 | $2^{-128}$ |",
@@ -208,7 +208,7 @@
         },
         {
           "confidence": "confident",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
           "line": 32,
           "snippet": "| 33 | $2^{-132}$ |",
@@ -216,7 +216,7 @@
         },
         {
           "confidence": "confident",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "query_count",
           "line": 33,
           "snippet": "| 40 | $2^{-160}$ |",
@@ -276,7 +276,7 @@
       "confident_findings": [
         {
           "confidence": "confident",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "rate_blowup",
           "line": 25,
           "snippet": "FRI proximity error at blowup 16 and $n_q$ queries:",
@@ -284,7 +284,7 @@
         },
         {
           "confidence": "confident",
-          "file": "docs/DECISIONS/KUN-SOUNDNESS.md",
+          "file": "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md",
           "key": "rate_blowup",
           "line": 72,
           "snippet": "blowup 16 reaches 128 flat.\" That is false. More queries reduce",

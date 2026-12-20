@@ -26,7 +26,7 @@ from typing import Dict, List, Optional
 BACKEND_ROOT = Path(__file__).resolve().parents[2]  # dev/kun/file.py -> kun -> dev -> backend root
 KUN_SRC = BACKEND_ROOT / "src" / "harmos" / "lib" / "kun"
 DOC_SOURCES = (
-    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS.md",
+    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS-LEDGER.md",
     BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS-LEDGER.md",
 )
 OUTPUT_JSON = Path(__file__).resolve().parent / "k6_i300_parameters.json"

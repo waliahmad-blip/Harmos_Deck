@@ -108,7 +108,7 @@ the margin is the product.
 
 **Where KUN is stronger:**
 
-- **Honest soundness.** 131 bits is *proven* — the 17-bit grinding correction is documented in `docs/DECISIONS/KUN-SOUNDNESS.md`. Plonky3, SP1, and RISC Zero claim ~100–128 but do not publish the derivation. A proven floor is stronger than a claimed one.
+- **Honest soundness.** 131 bits is *proven* — the 17-bit grinding correction is documented in `docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md`. Plonky3, SP1, and RISC Zero claim ~100–128 but do not publish the derivation. A proven floor is stronger than a claimed one.
 - **Count ratchet.** 15 pinned constraint counts, aggregate 5,803 mult / 458 linear at d=7. A change to the circuit that alters the count fails the gate. Most systems do not pin counts.
 - **Python + Rust differential.** Byte-identical output across two implementations. This is the E13 ijmāʿ discipline — two independent implementations agreeing is stronger than one.
 - **No SRS.** Transparent setup, zero SRS artifacts, tested. Plonky3 and SP1 are also transparent; Jolt's Dory backend is not.

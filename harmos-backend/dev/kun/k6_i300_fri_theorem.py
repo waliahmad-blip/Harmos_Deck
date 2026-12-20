@@ -76,7 +76,7 @@ class FriParameter:
 # genuinely unfixed in-repo; provenance explains what is missing.
 # ---------------------------------------------------------------------------
 
-REPO_SOUNDNESS_DOC = "docs/DECISIONS/KUN-SOUNDNESS.md"
+REPO_SOUNDNESS_DOC = "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md"
 
 
 PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
@@ -110,7 +110,7 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
         name="rate",
         value=16,
         provenance=(
-            "docs/DECISIONS/KUN-SOUNDNESS.md cites ICALP 2018 Theorem 1.2 "
+            "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md cites ICALP 2018 Theorem 1.2 "
             "at rate rho = 1/16; corroborated in code by "
             "src/harmos/lib/kun/fri_config.py ('At blowup 16, that is 4 "
             "bits per query'); the citation is the repository's "
@@ -121,7 +121,7 @@ PROTOCOL_PARAMETERS: Tuple[FriParameter, ...] = (
         name="proximity_error_convention",
         value="blowup^-n_q",
         provenance=(
-            "docs/DECISIONS/KUN-SOUNDNESS.md records eps_prox ~= "
+            "docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md records eps_prox ~= "
             "16^-n_q with 33 queries giving 2^-132; an in-repo convention "
             "pending justification from the sourced theorem"
         ),

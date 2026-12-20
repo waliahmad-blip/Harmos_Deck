@@ -107,7 +107,7 @@ def test_per_query_ratio_sourced_not_naive_rate(report):
 def test_rate_parameter_now_fixed_with_citation_provenance(report):
     rate = [x for x in report.parameters if x.name == "rate"][0]
     assert rate.is_fixed and str(rate.value) == "16"
-    assert "KUN-SOUNDNESS.md" in rate.provenance
+    assert "KUN-SOUNDNESS-LEDGER.md" in rate.provenance
     assert "paraphrase" in rate.provenance
 
 

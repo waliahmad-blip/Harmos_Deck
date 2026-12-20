@@ -27,7 +27,7 @@ from typing import Dict, List, Tuple
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 KUN_SRC = BACKEND_ROOT / "src" / "harmos" / "lib" / "kun"
 SOUNDNESS_DOCS = (
-    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS.md",
+    BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS-LEDGER.md",
     BACKEND_ROOT / "docs" / "DECISIONS" / "KUN-SOUNDNESS-LEDGER.md",
 )
 

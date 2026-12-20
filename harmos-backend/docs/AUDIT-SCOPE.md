@@ -70,8 +70,8 @@ The audit verifies the first line. It documents the second.
 | Rust mirror | `harmos-kun-rs/src/*.rs` | byte-identical to Python |
 | The fourteen | `tests/test_kun_fourteen.py` | the acceptance gate |
 | Count ratchet | `tests/test_kun_r1cs_count_ratchet.py` | 15 pinned counts, aggregate 5803/458 |
-| Soundness | `docs/DECISIONS/KUN-SOUNDNESS.md` | 124.83 bits, 17-bit grinding |
-| Standards | `docs/DECISIONS/KUN-STANDARDS.md` | Blake3 proposed (inner), SHA-512 outer (D150) |
+| Soundness | `docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md` | 124.83 bits, 17-bit grinding |
+| Standards | `docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md` | Blake3 proposed (inner), SHA-512 outer (D150) |
 | No-SRS | `tests/test_kun_no_srs.py` | transparent setup, zero SRS artifacts |
 | Cross-field | `tests/test_kun_cross_field.py` | Mersenne31 agreement |
 

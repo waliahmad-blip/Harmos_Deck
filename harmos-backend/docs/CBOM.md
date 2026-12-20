@@ -58,7 +58,7 @@ The hybrid combiner is domain-separated SHA-512 with length prefixes (G5) and an
 |---|---|---|
 | **Field** | KoalaBear, P = 2,130,706,433 | §84.3, §85.1 |
 | **Extension degree** | 4 | §85.1 |
-| **Soundness floor** | 124.83 bits (17-bit grinding) | `docs/DECISIONS/KUN-SOUNDNESS.md` |
+| **Soundness floor** | 124.83 bits (17-bit grinding) | `docs/DECISIONS/KUN-SOUNDNESS-LEDGER.md` |
 | **Commitment** | FRI — transparent, no SRS | §89.7, `tests/test_kun_no_srs.py` |
 | **Inner hash** | **Blake3 (proposed)** — measured against Poseidon2 in K1 | §90.4, §94.2 |
 | **Outer hash** | SHA-512 (D150) | §90.4 |

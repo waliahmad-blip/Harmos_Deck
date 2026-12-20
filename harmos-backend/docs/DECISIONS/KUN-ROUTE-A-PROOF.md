@@ -72,7 +72,7 @@ in the books at Route-A selection time — now derived, not estimated.
 
 ## 5. The bridges (K5-F2 Theorem 6.1 hypotheses, instantiated)
 
-Theorem 6.1 of KUN-CONVERGENCE-THEOREM.md requires four hypotheses for
+Theorem 6.1 of KUN-ROUTE-A-PROOF.md (formerly KUN-CONVERGENCE-THEOREM.md) requires four hypotheses for
 the field iteration to track the real iteration and converge:
 
 1. **Field SOS certificate** — the circuit's deliverable (verified
@@ -99,7 +99,7 @@ converge to x* at rate q.
   certified residual bound (16/15); invariance of the certified domain;
   the bridges instantiated so Theorem 6.1's hypotheses are all
   discharged at the mathematics level.
-- NOT PROVEN HERE (K6 candidate, per KUN-CONVERGENCE-THEOREM.md sec 8):
+- NOT PROVEN HERE (K6 candidate, per KUN-ROUTE-A-PROOF.md (formerly KUN-CONVERGENCE-THEOREM.md) sec 8):
   CIRCUIT-LEVEL enforcement of the contraction and domain constraints
   (encoding V and D as R1CS rows). The circuit today proves the verified
   finite trajectory + SOS + range checks; the convergence theorem

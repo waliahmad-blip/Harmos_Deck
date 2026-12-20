@@ -487,10 +487,10 @@ docs/
 ├── RUST_PORT_STATUS.md # the Rust port
 ├── DECISIONS/
 │ ├── D100-KUN-OPERATOR-DECISIONS.md # signed
-│ ├── KUN-ARCHITECTURE.md # the map
+│ ├── KUN-ADVISOR-REVIEW-3.md # the map
 │ ├── KUN-PQ-TWELVE-TESTS.md # signed
-│ ├── KUN-SOUNDNESS.md # the theorem
-│ └── KUN-STANDARDS.md # the standards map
+│ ├── KUN-SOUNDNESS-LEDGER.md # the theorem
+│ └── KUN-ADVISOR-REVIEW-3.md # the standards map
 └── collab/
 ├── HANDOFF.md # the ledger, 2,944 lines
 └── ROOT_CEREMONY_CUSTODIANS.md # the ceremony
