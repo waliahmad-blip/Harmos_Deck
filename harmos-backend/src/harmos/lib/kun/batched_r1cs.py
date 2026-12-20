@@ -117,13 +117,9 @@ def _red_table():
             low = red[deg - 11]
             v = [0] * 11
             for cc in range(11):
-                # -prev contributes to coeff cc (x^cc term of -x^(deg-1))
-                val = -prev[cc]
-                # -4*shift1(low): low[j] is coeff of x^j in x^(deg-11),
-                # becomes coeff of x^(j+1) in x^deg
-                if cc >= 1:
-                    val -= 4 * low[cc - 1]
-                v[cc] = val % P
+                # x^deg = -x^(deg-1) - 4*x^(deg-11): both terms are UNSHIFTED
+                # (x^(deg-11) is not multiplied by x), so no degree shift.
+                v[cc] = (-prev[cc] - 4 * low[cc]) % P
             red.append(tuple(v))
     return red
 
