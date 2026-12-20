@@ -17,10 +17,11 @@ def test_folding_bound_is_the_live_fri_config_total():
     b = bind_sourced_bounds(CURRENT)
     expected = "2^-%.2f" % CURRENT.total_bits()
     assert b[ClassKind.FOLDING] == expected
-    # CURRENT is the R2 config: challenge_bits=340 (F_{p^11}), total 132.0
-    # (eps_prox=2^-132 binding; eps_FS=2^-348 negligible; union bound
-    # rounds to 132.0 — the pre-R2 131.00 had eps_FS=2^-132 tying eps_prox)
-    assert abs(CURRENT.total_bits() - 132.0) < 0.01, CURRENT.total_bits()
+    # CURRENT is the R3 config: 51 queries, challenge_bits=340 (F_{p^11}),
+    # total 204.0 (eps_prox=51*4=2^-204 binding; eps_FS=2^-348 negligible;
+    # eps_commit=2^-224 negligible; union bound rounds to 204.0 — the
+    # pre-R3 132.0 had eps_prox=2^-132 binding alone at 33 queries)
+    assert abs(CURRENT.total_bits() - 204.0) < 0.01, CURRENT.total_bits()
 
 def test_batching_bound_is_schwartz_zippel_koalabear():
     b = bind_sourced_bounds(CURRENT)
@@ -42,7 +43,7 @@ def test_no_placeholder_strings_remain():
             "placeholder survived in %s: %r" % (kind, val))
 
 def test_total_dominated_by_folding_term():
-    """132 bits (folding) vs 31 bits (batching): the composed bound is
+    """204 bits (folding) vs 31 bits (batching): the composed bound is
     dominated by the batching term in raw probability — the honest
     reading is that the batching SZ bound is the loosest link; recorded
     so the end-to-end assembly knows which term to tighten."""
