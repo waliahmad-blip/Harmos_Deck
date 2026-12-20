@@ -472,7 +472,7 @@
   },
   "link4": {
     "base_query_count": 33,
-    "base_batching_bits": 1023,
+    "base_batching_bits": 31,
     "bounds_no_query_count": {
       "STRUCTURAL": "0",
       "BATCHING": "2^-31",

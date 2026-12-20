@@ -171,7 +171,7 @@ def _fold(vals: list[int], alpha, f: int) -> list[int]:
     """B2: fold in F_{p^4} with the extension challenge alpha.
 
     alpha may be an F_{p^4} 4-tuple (production path) or a plain int
-    (legacy test callers); ints are embedded as (v, 0, 0, 0). Each
+    (legacy test callers); ints are embedded as (v,) + (0,) * 10. Each
     base-field value v is embedded the same way. The folded extension
     element is projected to its first coefficient; that scalar is what
     the next level's Merkle leaf commits to, so wire and tree layouts
@@ -454,7 +454,7 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             expected = _ef.ZERO
             apow = _ef.ONE
             for v in vals:
-                expected = _ef.add(expected, _ef.mul(apow, (v, 0, 0, 0)))
+                expected = _ef.add(expected, _ef.mul(apow, (v,) + (0,) * 10))
                 apow = _ef.mul(apow, alpha_qk)
             expected = expected[0]
             i //= f
