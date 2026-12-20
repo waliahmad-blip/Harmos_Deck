@@ -28,7 +28,7 @@ import hashlib
 from dataclasses import dataclass
 
 P = 2130706433
-EXT_C = 5  # x^4 = x + 5 in F_P[x]/(x^4 - x - 5)
+EXT_C = 4  # x^11 = -x^10 - 4 in F_P[x]/(x^11 + x^10 + 4)
 
 Row = dict[int, int]
 Constraint = tuple[Row, Row, Row]
@@ -62,18 +62,18 @@ def make_layout(T: int, f: int, r: int) -> Layout:
     one = 0
     rho = 1
     alpha = 5
-    rp = alpha + 4 * r
-    ap = rp + 4 * T
-    pl = ap + r * f * 4
-    pt = pl + T * f * 4
-    cb = pt + T * f * 4
-    va = cb + f * 4
+    rp = alpha + 11 * r
+    ap = rp + 11 * T
+    pl = ap + r * f * 11
+    pt = pl + T * f * 11
+    cb = pt + T * f * 11
+    va = cb + f * 11
     pf = va + r * f
-    fd = pf + r * f * 4
-    nv = fd + r * 4
+    fd = pf + r * f * 11
+    nv = fd + r * 11
     aux = nv + r
-    raux = aux + 16 * r * (f - 1)
-    return Layout(T, f, r, one, rho, alpha, rp, ap, pl, pt, cb, va, pf, fd, nv, aux, raux, raux + 16 * T * (f - 1))
+    raux = aux + 121 * r * (f - 1)
+    return Layout(T, f, r, one, rho, alpha, rp, ap, pl, pt, cb, va, pf, fd, nv, aux, raux, raux + 121 * T * (f - 1))
 
 
 def _red(x: int) -> int:
@@ -81,14 +81,16 @@ def _red(x: int) -> int:
 
 
 def _ext_reduce(d):
-    """Reduce degree sums d[0..6] mod x^4 - x - 5. Returns 4 coeffs."""
-    d0, d1, d2, d3, d4, d5, d6 = d
-    return (
-        (d0 + EXT_C * d4) % P,
-        (d1 + d4 + EXT_C * d5) % P,
-        (d2 + d5 + EXT_C * d6) % P,
-        (d3 + d6) % P,
-    )
+    """Reduce degree sums d[0..20] mod x^11 + x^10 + 4. Returns 11 coeffs.
+    x^11 = -x^10 - 4; iterative: x^deg = -x^(deg-1) - 4*x^(deg-11) for deg>=11."""
+    out = list(d[:11])
+    for deg in range(11, 21):
+        coeff = d[deg]
+        if coeff == 0:
+            continue
+        out[deg - 1] = (out[deg - 1] - coeff) % P
+        out[deg - 11] = (out[deg - 11] - 4 * coeff) % P
+    return tuple(out[:11])
 
 
 def _fill_extmul_step(w, L, k, j, apow, alpha):
@@ -99,19 +101,19 @@ def _fill_extmul_step(w, L, k, j, apow, alpha):
     base_aux + 16*(k*(f-1) + (j-1)) + i*4 + jj.
     """
     f = L.f
-    off = L.base_aux + 16 * (k * (f - 1) + (j - 1))
-    s = [0] * 16
-    for i in range(4):
-        for jj in range(4):
-            s[i * 4 + jj] = apow[i] * alpha[jj] % P
-            w[off + i * 4 + jj] = s[i * 4 + jj]
-    d = [0] * 7
-    for i in range(4):
-        for jj in range(4):
-            d[i + jj] = (d[i + jj] + s[i * 4 + jj]) % P
+    off = L.base_aux + 121 * (k * (f - 1) + (j - 1))
+    s = [0] * 121
+    for i in range(11):
+        for jj in range(11):
+            s[i * 11 + jj] = apow[i] * alpha[jj] % P
+            w[off + i * 11 + jj] = s[i * 11 + jj]
+    d = [0] * 21
+    for i in range(11):
+        for jj in range(11):
+            d[i + jj] = (d[i + jj] + s[i * 11 + jj]) % P
     c = _ext_reduce(d)
-    base = L.base_ap + (k * f + j) * 4
-    for cc in range(4):
+    base = L.base_ap + (k * f + j) * 11
+    for cc in range(11):
         w[base + cc] = c[cc]
     return c
 
@@ -122,19 +124,19 @@ def _fill_rho_extmul_step(w, L, t, rp, rho):
     Aux slot for product s_ij = rp[i]*rho[jj] is
     base_raux + 16*(t-1) + i*4 + jj. Writes w in place, returns the 4-tuple.
     """
-    off = L.base_raux + 16 * (t - 1)
-    s = [0] * 16
-    for i in range(4):
-        for jj in range(4):
-            s[i * 4 + jj] = rp[i] * rho[jj] % P
-            w[off + i * 4 + jj] = s[i * 4 + jj]
-    d = [0] * 7
-    for i in range(4):
-        for jj in range(4):
-            d[i + jj] = (d[i + jj] + s[i * 4 + jj]) % P
+    off = L.base_raux + 121 * (t - 1)
+    s = [0] * 121
+    for i in range(11):
+        for jj in range(11):
+            s[i * 11 + jj] = rp[i] * rho[jj] % P
+            w[off + i * 11 + jj] = s[i * 11 + jj]
+    d = [0] * 21
+    for i in range(11):
+        for jj in range(11):
+            d[i + jj] = (d[i + jj] + s[i * 11 + jj]) % P
     c = _ext_reduce(d)
-    base = L.base_rp + t * 4
-    for cc in range(4):
+    base = L.base_rp + t * 11
+    for cc in range(11):
         w[base + cc] = c[cc]
     return c
 
@@ -151,90 +153,82 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
         ))
 
     ONE = {L.idx_one: 1}
-    # R1: rhopow chain is an F_{p^4} chain. rhopow[t] occupies 4 vars at
-    # base_rp + 4*t; idx_rho holds the 4 rho coefficients.
-    # rhopow[0] = (1,0,0,0)
+    # R2: rhopow chain is an F_{p^11} chain. rhopow[t] occupies 11 vars at
+    # base_rp + 11*t; idx_rho holds the 11 rho coefficients.
+    # rhopow[0] = (1,0,...,0)
     add(dict(ONE), dict(ONE), {L.base_rp: 1})
-    for cc in range(1, 4):
+    for cc in range(1, 11):
         add({}, dict(ONE), {L.base_rp + cc: 1})
-    # rhopow[t+1] = rhopow[t] * rho (schoolbook ext-mul, 16 aux in raux)
+    # rhopow[t+1] = rhopow[t] * rho (schoolbook ext-mul, 121 aux in raux)
+    # Degree sums d[deg] = sum_{i+jj=deg} s[i*11+jj], deg in [0,20].
+    # Reduce mod x^11 + x^10 + 4: x^deg = -x^(deg-1) - 4*x^(deg-11) for deg>=11.
+    # Output coeff c[k] = d[k] - sum_{deg>=11, deg-1=k} d[deg] - 4*sum_{deg>=11, deg-11=k} d[deg].
     for t in range(1, T):
-        roff = L.base_raux + 16 * (t - 1)
-        for i in range(4):
-            for jj in range(4):
+        roff = L.base_raux + 121 * (t - 1)
+        for i in range(11):
+            for jj in range(11):
                 add(
-                    {L.base_rp + (t - 1) * 4 + i: 1},
+                    {L.base_rp + (t - 1) * 11 + i: 1},
                     {L.idx_rho + jj: 1},
-                    {roff + i * 4 + jj: 1},
+                    {roff + i * 11 + jj: 1},
                 )
-        add(
-            {roff + 0: 1, roff + 7: EXT_C, roff + 10: EXT_C, roff + 13: EXT_C},
-            dict(ONE),
-            {L.base_rp + t * 4 + 0: 1},
-        )
-        add(
-            {roff + 1: 1, roff + 4: 1, roff + 7: 1, roff + 10: 1, roff + 13: 1,
-             roff + 11: EXT_C, roff + 14: EXT_C},
-            dict(ONE),
-            {L.base_rp + t * 4 + 1: 1},
-        )
-        add(
-            {roff + 2: 1, roff + 5: 1, roff + 8: 1, roff + 11: 1, roff + 14: 1,
-             roff + 15: EXT_C},
-            dict(ONE),
-            {L.base_rp + t * 4 + 2: 1},
-        )
-        add(
-            {roff + 3: 1, roff + 6: 1, roff + 9: 1, roff + 12: 1, roff + 15: 1},
-            dict(ONE),
-            {L.base_rp + t * 4 + 3: 1},
-        )
+        # Build the 11 output rows. Each output coeff k gets:
+        #   + d[k] (direct, deg=k < 11)
+        #   - d[k+1] (from x^(k+1) = -x^k - 4*x^k, deg=k+1 >= 11 means k>=10)
+        #   - 4*d[k+11] (from x^(k+11) = -x^(k+10) - 4*x^k, deg=k+11 >= 11 always)
+        # For k in [0,10]: deg=k+11 in [11,21], always >= 11, so -4*d[k+11] applies.
+        # deg=k+1 >= 11 only when k >= 10, so -d[k+1] applies only for k=10 (deg=11).
+        for k in range(11):
+            row = {}
+            # direct d[k]
+            for i in range(11):
+                for jj in range(11):
+                    if i + jj == k:
+                        row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) + 1
+            # -4 * d[k+11] (deg = k+11 >= 11 always)
+            for i in range(11):
+                for jj in range(11):
+                    if i + jj == k + 11:
+                        row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) - 4
+            # -d[k+1] only if k+1 >= 11, i.e. k = 10
+            if k + 1 >= 11:
+                for i in range(11):
+                    for jj in range(11):
+                        if i + jj == k + 1:
+                            row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) - 1
+            # normalize: remove zeros
+            row = {idx: v % P for idx, v in row.items() if v % P != 0}
+            add(row, dict(ONE), {L.base_rp + t * 11 + k: 1})
     for k in range(r):
-        ak0 = L.base_alpha + 4 * k
-        # apow[k][0] = (1,0,0,0)
-        add(dict(ONE), dict(ONE), {L.base_ap + (k * f + 0) * 4: 1})
-        for cc in range(1, 4):
-            add({}, dict(ONE), {L.base_ap + (k * f + 0) * 4 + cc: 1})
-        # apow[k][j] = apow[k][j-1] * alpha_k  (schoolbook ext-mul, 16 aux)
+        ak0 = L.base_alpha + 11 * k
+        # apow[k][0] = (1,0,...,0)
+        add(dict(ONE), dict(ONE), {L.base_ap + (k * f + 0) * 11: 1})
+        for cc in range(1, 11):
+            add({}, dict(ONE), {L.base_ap + (k * f + 0) * 11 + cc: 1})
+        # apow[k][j] = apow[k][j-1] * alpha_k  (schoolbook ext-mul, 121 aux)
         for j in range(1, f):
-            aoff = L.base_aux + 16 * (k * (f - 1) + (j - 1))
-            for i in range(4):
-                for jj in range(4):
+            aoff = L.base_aux + 121 * (k * (f - 1) + (j - 1))
+            for i in range(11):
+                for jj in range(11):
                     add(
-                        {L.base_ap + (k * f + (j - 1)) * 4 + i: 1},
+                        {L.base_ap + (k * f + (j - 1)) * 11 + i: 1},
                         {ak0 + jj: 1},
-                        {aoff + i * 4 + jj: 1},
+                        {aoff + i * 11 + jj: 1},
                     )
-            # Degree sums of s[i][jj] = apow[i]*alpha[jj] (deg i+jj):
-            # deg0: s0 | deg1: s1,s4 | deg2: s2,s5,s8 | deg3: s3,s6,s9,s12
-            # deg4: s7,s10,s13 | deg5: s11,s14 | deg6: s15
-            # Reduce mod x^4 = x + 5: x^4=x+5, x^5=x^2+5x, x^6=x^3+5x^2.
-            # c0 = s0 + 5*(s7+s10+s13)
-            add(
-                {aoff + 0: 1, aoff + 7: EXT_C, aoff + 10: EXT_C, aoff + 13: EXT_C},
-                dict(ONE),
-                {L.base_ap + (k * f + j) * 4 + 0: 1},
-            )
-            # c1 = (s1+s4) + (s7+s10+s13) + 5*(s11+s14)
-            add(
-                {aoff + 1: 1, aoff + 4: 1, aoff + 7: 1, aoff + 10: 1, aoff + 13: 1,
-                 aoff + 11: EXT_C, aoff + 14: EXT_C},
-                dict(ONE),
-                {L.base_ap + (k * f + j) * 4 + 1: 1},
-            )
-            # c2 = (s2+s5+s8) + (s11+s14) + 5*s15
-            add(
-                {aoff + 2: 1, aoff + 5: 1, aoff + 8: 1, aoff + 11: 1, aoff + 14: 1,
-                 aoff + 15: EXT_C},
-                dict(ONE),
-                {L.base_ap + (k * f + j) * 4 + 2: 1},
-            )
-            # c3 = (s3+s6+s9+s12) + s15
-            add(
-                {aoff + 3: 1, aoff + 6: 1, aoff + 9: 1, aoff + 12: 1, aoff + 15: 1},
-                dict(ONE),
-                {L.base_ap + (k * f + j) * 4 + 3: 1},
-            )
+            # Degree sums d[deg] = sum_{i+jj=deg} s[i*11+jj], deg in [0,20].
+            # Reduce mod x^11 + x^10 + 4: x^deg = -x^(deg-1) - 4*x^(deg-11).
+            for kk in range(11):
+                row = {}
+                for i in range(11):
+                    for jj in range(11):
+                        if i + jj == kk:
+                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) + 1
+                        if i + jj == kk + 11:
+                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) - 4
+                        if kk + 1 >= 11 and i + jj == kk + 1:
+                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) - 1
+                row = {idx: v % P for idx, v in row.items() if v % P != 0}
+                add(row, dict(ONE), {L.base_ap + (k * f + j) * 11 + kk: 1})
     # R1: combined[j] partials in F_{p^4}: rhopow[t][c] * payload[t][j]
     # = partial[t][j][c] (payload embedded (v,0,0,0), so partial[c] = rp[c]*v).
     # combined[j][c] = sum_t partial[t][j][c]; committed cb[j] = coeff 0.
