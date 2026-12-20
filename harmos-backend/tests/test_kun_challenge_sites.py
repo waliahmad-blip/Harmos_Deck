@@ -82,10 +82,13 @@ def test_python_challenge_sites_match_batched_wrapper():
     # base-field draw. The base functions still exist (additive) and are
     # pinned against their own derivation below.
     import hashlib
-    base_rho = int.from_bytes(hashlib.sha512(b"kun/batch/rho" + root0).digest()[:16], "big") % cs.P
-    assert cs.rho_base(root0) == base_rho
-    base_rho_q = int.from_bytes(hashlib.sha512(b"kun/batch/rho" + root0 + idx0.to_bytes(4, "big")).digest()[:16], "big") % cs.P
-    assert cs.rho_q(root0, idx0) == base_rho_q
+    # rho_base/rho_q are the coeff-0 projections of the v2 F_{p^4} draws
+    # (tag kun/batch/rho/v2): one sha512 digest split into four 16-byte
+    # draws, coeff-0 = first 16 bytes BE mod P.
+    d_rho = hashlib.sha512(cs.TAG_RHO_EXT + root0).digest()
+    assert cs.rho_base(root0) == int.from_bytes(d_rho[0:16], "big") % cs.P
+    d_rho_q = hashlib.sha512(cs.TAG_RHO_EXT + root0 + idx0.to_bytes(4, "big")).digest()
+    assert cs.rho_q(root0, idx0) == int.from_bytes(d_rho_q[0:16], "big") % cs.P
     # dispatcher coeff-0 equals the v3 ext draw coeff-0
     assert kb._challenge(b"kun/batch/rho", root0)[0] == cs.rho_base_ext11(root0)[0]
     assert kb._challenge(b"kun/batch/rho", root0, idx0.to_bytes(4, "big"))[0] == cs.rho_q_ext11(root0, idx0)[0]
