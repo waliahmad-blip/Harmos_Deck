@@ -14,8 +14,9 @@ THE PARAMETERS
     blowup           — the FRI rate is 1/blowup. 16 is the standard.
     grinding_bits    — proof-of-work in the Fiat-Shamir transcript. Divides
                        the FS error; does not add to proximity.
-    challenge_bits   — the challenge space. Degree-4 extension of KoalaBear
-                       gives 4 × 31 = 124 bits.
+    challenge_bits   — the challenge space. R2: F_{p^11} over KoalaBear
+                       (f = x^11 + x^10 + 4), log2(p^11) = 340.8755 bits,
+                       floored to 340. F_{p^4} (4 × 31 = 124) retired.
     hash_bits        — SHA-512 collision bound. 256 bits (BHT: 2^(n/3) with
                        n=512 gives 2^1^.7; the conservative bound is 2^2^).
 
@@ -86,11 +87,19 @@ class FriConfig:
 # The fix: move to the TARGET config (33q + 24g). It gives 131 bits,
 # 6+ bits of margin, at 3% more verifier work. The claim becomes 131,
 # not 124.83.
+#
+# R2 (2026-12-20): challenge_bits repinned 124 -> 340. The deployed
+# challenge space is F_{p^11} (ext_field11.py, f = x^11 + x^10 + 4),
+# exact log2(p^11) = 340.8755, floored to 340. The config reflects what
+# is DEPLOYED, not a conservative floor; SOUNDNESS_FLOOR_BITS=124 stays
+# as the floor. The composite figure is unaffected: eps_prox = 2^-132
+# dominates the union bound under both the 124 and 340 readings
+# (fs_bits 132 -> 348, still above eps_prox).
 CURRENT = FriConfig(
     num_queries=33,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=124,
+    challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
     hash_bits=256,
 )
 
@@ -99,7 +108,7 @@ TARGET = FriConfig(
     num_queries=33,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=124,
+    challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
     hash_bits=256,
 )
 
