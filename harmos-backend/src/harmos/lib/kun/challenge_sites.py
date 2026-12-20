@@ -73,3 +73,35 @@ def alpha_ext(chain_root: bytes, k: int) -> tuple[int, int, int, int]:
             int.from_bytes(d[16:32], "big") % P,
             int.from_bytes(d[32:48], "big") % P,
             int.from_bytes(d[48:64], "big") % P)
+
+# ---- R2: F_{p^11} draws (tag v3) ----
+TAG_RHO_EXT11 = b"kun/batch/rho/v3"
+TAG_ALPHA_EXT11 = b"kun/batch/alpha/v3"
+_EXT11_DEG = 11
+
+def _ext11_draw(tag: bytes, *parts: bytes) -> tuple[int, ...]:
+    """R2: F_{p^11} draw. Counter-based sha512 expansion: 11 independent
+    128-bit draws, each tag||parts||byte(c), first 16 bytes BE mod P.
+    11 does not divide p-1, so no binomial shortcut; general ext element."""
+    coeffs = []
+    for c in range(_EXT11_DEG):
+        d = hashlib.sha512(tag + b"".join(parts) + bytes([c])).digest()
+        coeffs.append(int.from_bytes(d[0:16], "big") % P)
+    return tuple(coeffs)
+
+def rho_base_ext11(root0: bytes) -> tuple[int, ...]:
+    """R2: global batching challenge as F_{p^11} element (~340.88-bit space)."""
+    return _ext11_draw(TAG_RHO_EXT11, root0)
+
+def rho_q_ext11(root0: bytes, idx0: int) -> tuple[int, ...]:
+    """R2: per-query batching challenge rho_q as F_{p^11} element."""
+    return _ext11_draw(TAG_RHO_EXT11, root0, int(idx0).to_bytes(4, "big"))
+
+def alpha_ext11(chain_root: bytes, k: int) -> tuple[int, ...]:
+    """R2: folding challenge as F_{p^11} element (~340.88 bits)."""
+    return _ext11_draw(TAG_ALPHA_EXT11, chain_root, int(k).to_bytes(4, "big"))
+
+def challenge_space_bits_ext11() -> float:
+    import math
+    return math.log2(P ** 11)
+

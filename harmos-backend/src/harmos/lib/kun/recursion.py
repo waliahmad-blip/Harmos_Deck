@@ -208,7 +208,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
         return False, f"degree binding: {db_why}"
     if s.T < 1 or s.f < 2 or s.f & (s.f - 1) or s.r < 1:
         return False, "shape"
-    if len(s.alphas) != 4 * s.r or len(s.cb) != s.f or len(s.nv) != s.r:
+    if len(s.alphas) != 11 * s.r or len(s.cb) != s.f or len(s.nv) != s.r:
         return False, "stmt_lens"
     if len(s.outer_roots) != s.r + 1:
         return False, "roots_len"
@@ -229,7 +229,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
     )
 
     from harmos.lib.kun import challenge_sites as _cs
-    expect_alphas = [c for k in range(s.r) for c in _cs.alpha_ext(s.chain_roots[k], k)]
+    expect_alphas = [c for k in range(s.r) for c in _cs.alpha_ext11(s.chain_roots[k], k)]
     if expect_alphas != s.alphas:
         return False, "alphas_fs"
 
@@ -237,13 +237,13 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
     if len(cert.witness) != L2.n_vars:
         return False, "witness_len"
     if isinstance(rho_q, int):
-        rho_q = (rho_q, 0, 0, 0)
-    for cc in range(4):
+        rho_q = (rho_q,) + (0,) * 10
+    for cc in range(11):
         if cert.witness[L2.idx_rho + cc] != rho_q[cc] % P:
             return False, "rho_bind"
     if cert.witness[L2.base_rp] != 1:
         return False, "rho_bind"
-    if L2.T >= 2 and cert.witness[L2.base_rp + 4] != rho_q[0] % P:
+    if L2.T >= 2 and cert.witness[L2.base_rp + 11] != rho_q[0] % P:
         return False, "rho_bind"
 
     for k in range(s.r):
@@ -278,7 +278,7 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     s = cert.stmt
     if s.T < 1 or s.f < 1 or s.r < 1:
         return False, "nonpositive structural parameter"
-    if len(s.alphas) != 4 * s.r:
+    if len(s.alphas) != 11 * s.r:
         return False, f"alphas count {len(s.alphas)} != 4*rounds {4 * s.r}"
     if len(s.cb) != s.f:
         return False, f"cb count {len(s.cb)} != arity {s.f}"
