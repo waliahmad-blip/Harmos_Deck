@@ -97,6 +97,40 @@ def _ext_reduce(d):
     return tuple(work[:11])
 
 
+def _red_table():
+    """RED[deg] = 11 coefficients of x^deg mod (x^11 + x^10 + 4), deg 0..20.
+
+    x^deg for deg < 11 is the unit vector e_deg. For deg >= 11:
+    x^deg = x^(deg-11) * x^11 = x^(deg-11) * (-x^10 - 4)
+          = -x^(deg-1) - 4 * x^(deg-11).
+    So RED[deg] = -RED[deg-1] - 4 * shift1(RED[deg-11]), where shift1 raises
+    every coefficient by one degree.
+    """
+    red = []
+    for deg in range(21):
+        if deg < 11:
+            v = [0] * 11
+            v[deg] = 1
+            red.append(tuple(v))
+        else:
+            prev = red[deg - 1]
+            low = red[deg - 11]
+            v = [0] * 11
+            for cc in range(11):
+                # -prev contributes to coeff cc (x^cc term of -x^(deg-1))
+                val = -prev[cc]
+                # -4*shift1(low): low[j] is coeff of x^j in x^(deg-11),
+                # becomes coeff of x^(j+1) in x^deg
+                if cc >= 1:
+                    val -= 4 * low[cc - 1]
+                v[cc] = val % P
+            red.append(tuple(v))
+    return red
+
+
+_RED = _red_table()
+
+
 def _fill_extmul_step(w, L, k, j, apow, alpha):
     """Fill 16 aux products and the 4 output coeffs for apow[k][j] = apow[k][j-1] * alpha_k.
 
@@ -176,31 +210,20 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
                     {L.idx_rho + jj: 1},
                     {roff + i * 11 + jj: 1},
                 )
-        # Build the 11 output rows. Each output coeff k gets:
-        #   + d[k] (direct, deg=k < 11)
-        #   - d[k+1] (from x^(k+1) = -x^k - 4*x^k, deg=k+1 >= 11 means k>=10)
-        #   - 4*d[k+11] (from x^(k+11) = -x^(k+10) - 4*x^k, deg=k+11 >= 11 always)
-        # For k in [0,10]: deg=k+11 in [11,21], always >= 11, so -4*d[k+11] applies.
-        # deg=k+1 >= 11 only when k >= 10, so -d[k+1] applies only for k=10 (deg=11).
+        # Build the 11 output rows from the RED table: output coeff k of the
+        # product is sum_deg RED[deg][k] * d[deg], where d[deg] = sum of aux
+        # s[i*11+jj] over i+jj == deg. RED[deg][k] is the coeff of x^k in
+        # x^deg mod (x^11 + x^10 + 4).
         for k in range(11):
             row = {}
-            # direct d[k]
-            for i in range(11):
-                for jj in range(11):
-                    if i + jj == k:
-                        row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) + 1
-            # -4 * d[k+11] (deg = k+11 >= 11 always)
-            for i in range(11):
-                for jj in range(11):
-                    if i + jj == k + 11:
-                        row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) - 4
-            # -d[k+1] only if k+1 >= 11, i.e. k = 10
-            if k + 1 >= 11:
+            for deg in range(21):
+                coef = _RED[deg][k]
+                if coef == 0:
+                    continue
                 for i in range(11):
                     for jj in range(11):
-                        if i + jj == k + 1:
-                            row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) - 1
-            # normalize: remove zeros
+                        if i + jj == deg:
+                            row[roff + i * 11 + jj] = row.get(roff + i * 11 + jj, 0) + coef
             row = {idx: v % P for idx, v in row.items() if v % P != 0}
             add(row, dict(ONE), {L.base_rp + t * 11 + k: 1})
     for k in range(r):
@@ -220,17 +243,17 @@ def build_cs(T: int, f: int, r: int) -> tuple[Layout, list[Constraint]]:
                         {aoff + i * 11 + jj: 1},
                     )
             # Degree sums d[deg] = sum_{i+jj=deg} s[i*11+jj], deg in [0,20].
-            # Reduce mod x^11 + x^10 + 4: x^deg = -x^(deg-1) - 4*x^(deg-11).
+            # Output coeff kk = sum_deg RED[deg][kk] * d[deg] (RED table).
             for kk in range(11):
                 row = {}
-                for i in range(11):
-                    for jj in range(11):
-                        if i + jj == kk:
-                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) + 1
-                        if i + jj == kk + 11:
-                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) - 4
-                        if kk + 1 >= 11 and i + jj == kk + 1:
-                            row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) - 1
+                for deg in range(21):
+                    coef = _RED[deg][kk]
+                    if coef == 0:
+                        continue
+                    for i in range(11):
+                        for jj in range(11):
+                            if i + jj == deg:
+                                row[aoff + i * 11 + jj] = row.get(aoff + i * 11 + jj, 0) + coef
                 row = {idx: v % P for idx, v in row.items() if v % P != 0}
                 add(row, dict(ONE), {L.base_ap + (k * f + j) * 11 + kk: 1})
     # R2: combined[j] partials in F_{p^11}: rhopow[t][c] * payload[t][j]
