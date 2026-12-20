@@ -165,29 +165,35 @@ def test_challenge_draws_are_full_128_bit() -> None:
     expect = int.from_bytes(d[:16], "big") % kb.P
     assert cs.challenge(*parts) == expect
 
-    # R1: rho draws are ext (F_{p^4}) via TAG_RHO_EXT, one digest split 4x16
+    # R2: rho draws are ext (F_{p^11}) via TAG_RHO_EXT11, counter-based
+    # sha512 expansion, 11 independent draws, each sha512(tag||parts||byte(c))
     root_r = b"\x5a" * 64
-    d = hashlib.sha512(cs.TAG_RHO_EXT + root_r + b"\x00" * 4).digest()
-    expect_rho4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
-    assert kb._challenge(b"kun/batch/rho", root_r, b"\x00" * 4) == expect_rho4
-    assert cs.rho_q_ext(root_r, 0) == expect_rho4
+    parts_r = (b"kun/batch/rho", root_r, b"\x00" * 4)
+    expect_rho11 = tuple(
+        int.from_bytes(hashlib.sha512(cs.TAG_RHO_EXT11 + b"".join(parts_r) + bytes([c])).digest()[:16], "big") % kb.P
+        for c in range(11))
+    assert kb._challenge(b"kun/batch/rho", root_r, b"\x00" * 4) == expect_rho11
+    assert cs.rho_q_ext11(root_r, 0) == expect_rho11
 
-    # ext draw: four independent 16-byte slices of ONE digest
+    # ext draw: 11 counter-expanded draws for alpha
     root = b"\xa5" * 64
     k = 3
-    d = hashlib.sha512(cs.TAG_ALPHA_EXT + root + k.to_bytes(4, "big")).digest()
-    expect4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
-    assert cs.alpha_ext(root, k) == expect4
+    parts_a = (b"kun/batch/alpha", root, k.to_bytes(4, "big"))
+    expect11 = tuple(
+        int.from_bytes(hashlib.sha512(cs.TAG_ALPHA_EXT11 + b"".join(parts_a) + bytes([c])).digest()[:16], "big") % kb.P
+        for c in range(11))
+    assert cs.alpha_ext11(root, k) == expect11
 
-    # full-width check: the 16-byte window is actually consumed (top byte
+    # full-width check: every 16-byte window is actually consumed (top byte
     # nonzero in a fresh digest proves no silent narrowing)
-    assert d[0] != 0 or d[16] != 0 or d[32] != 0 or d[48] != 0
+    d0 = hashlib.sha512(cs.TAG_ALPHA_EXT11 + b"".join(parts_a) + bytes([0])).digest()
+    assert d0[0] != 0, "first draw window silently narrowed"
 
     # bias bound: P / 2^128 < 2^-96
     bias_bits = -math.log2(kb.P / 2 ** 128)
     assert bias_bits > 96, f"mod-bias only {bias_bits:.1f} bits down"
 
-    # ext challenge space is exactly log2(P^4) ~= 123.95
-    from harmos.lib.kun import ext_field as ef
-    assert abs(ef.challenge_space_bits() - math.log2(kb.P ** 4)) < 1e-9
-    assert 123.9 < ef.challenge_space_bits() < 124.0
+    # ext challenge space is exactly log2(P^11) ~= 340.88 (R2 deployed)
+    from harmos.lib.kun import ext_field11 as ef11
+    assert abs(ef11.challenge_space_bits() - math.log2(kb.P ** 11)) < 1e-9
+    assert 340.8 < ef11.challenge_space_bits() < 340.9

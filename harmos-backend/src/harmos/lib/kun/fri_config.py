@@ -92,9 +92,12 @@ class FriConfig:
 # challenge space is F_{p^11} (ext_field11.py, f = x^11 + x^10 + 4),
 # exact log2(p^11) = 340.8755, floored to 340. The config reflects what
 # is DEPLOYED, not a conservative floor; SOUNDNESS_FLOOR_BITS=124 stays
-# as the floor. The composite figure is unaffected: eps_prox = 2^-132
-# dominates the union bound under both the 124 and 340 readings
-# (fs_bits 132 -> 348, still above eps_prox).
+# as the floor. The composite figure moves 131.00 -> 132.0: under the
+# old 124, eps_FS = 2^-132 tied eps_prox = 2^-132 and the union bound
+# rounded to 131.00; under 340, eps_FS = 2^-348 is negligible and the
+# union bound 1/(2^-132 + 2^-348 + 2^-224) = 132.0. eps_prox is the
+# binding term either way; the 1-bit move is the union-bound rounding
+# becoming honest, not a soundness change.
 CURRENT = FriConfig(
     num_queries=33,
     blowup=16,
