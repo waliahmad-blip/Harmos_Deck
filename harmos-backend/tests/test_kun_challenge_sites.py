@@ -116,13 +116,16 @@ def test_python_batched_wrapper_delegates():
 def test_rust_module_registered_and_wrappers_delegate():
     lib = _read(RUST / "src/lib.rs")
     assert "pub mod challenge_sites;" in lib
+    assert "pub mod challenge_sites_v3;" in lib
     batched = _read(RUST / "src/batched.rs")
-    assert "crate::challenge_sites::challenge(parts)" in batched
+    assert "crate::challenge_sites_v3::rho_base_ext11" in batched
+    assert "crate::challenge_sites_v3::alpha_ext11" in batched
+    assert "crate::challenge_sites_v3::rho_q_ext11" in batched
     recursion = _read(RUST / "src/recursion.rs")
-    assert "crate::challenge_sites::challenge(parts)" in recursion
-    assert "crate::challenge_sites::alphas(&s.chain_roots)" in recursion
+    assert "crate::challenge_sites_v3::alphas_ext11(&s.chain_roots)" in recursion
+    assert "crate::challenge_sites_v3::rho_base_ext11" in recursion
     accumulate = _read(RUST / "src/accumulate.rs")
-    assert "crate::challenge_sites::alphas(&roots[..r])" in accumulate
+    assert "crate::challenge_sites_v3::alphas_ext11(&chain_roots)" in accumulate
 
 def test_m1_doc_is_honest():
     txt = _norm(_read(M1_DOC))

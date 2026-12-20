@@ -1,15 +1,12 @@
+// harmos-kun-rs/src/batched.rs
 //! B3-M2/M3 — L1 multi-trace batched FRI with configurable fold factor.
 //! Mirror of harmos.lib.kun.batched — byte-identical serialization (wire v2).
-
+//! R2: rho/alpha are F_{p^11} 11-tuples (tag v3); fold + combine run in the
+//! extension and project to coeff 0, so the wire stays base-field.
 pub const P: u64 = 2_130_706_433;
-
-/// Conservative bits per queried position: floor(log2(P)) = 30.
 pub const BITS_PER_QUERY: usize = 30;
-/// Default soundness target -> derived q = 8 (byte-identical to pinned wire).
 pub const DEFAULT_TARGET_BITS: usize = 240;
 
-/// Minimum query count reaching `target_bits` of fold-check forgery margin.
-/// Mirror of harmos.lib.kun.batched.derived_q — integer-exact ceil division.
 pub fn derived_q(target_bits: usize) -> usize {
     assert!(target_bits >= 1, "target_bits must be >= 1");
     (target_bits + BITS_PER_QUERY - 1) / BITS_PER_QUERY
@@ -54,65 +51,40 @@ pub fn sha512(msg: &[u8]) -> [u8; 64] {
     let bitlen = (msg.len() as u128) * 8;
     let mut data = msg.to_vec();
     data.push(0x80);
-    while data.len() % 128 != 112 {
-        data.push(0);
-    }
+    while data.len() % 128 != 112 { data.push(0); }
     data.extend_from_slice(&bitlen.to_be_bytes());
     for block in data.chunks(128) {
         let mut w = [0u64; 80];
-        for i in 0..16 {
-            w[i] = u64::from_be_bytes(block[i * 8..i * 8 + 8].try_into().unwrap());
-        }
+        for i in 0..16 { w[i] = u64::from_be_bytes(block[i * 8..i * 8 + 8].try_into().unwrap()); }
         for i in 16..80 {
             let s0 = rotr(w[i - 15], 1) ^ rotr(w[i - 15], 8) ^ (w[i - 15] >> 7);
             let s1 = rotr(w[i - 2], 19) ^ rotr(w[i - 2], 61) ^ (w[i - 2] >> 6);
-            w[i] = w[i - 16]
-                .wrapping_add(s0)
-                .wrapping_add(w[i - 7])
-                .wrapping_add(s1);
+            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
         }
         let mut v = h;
         for i in 0..80 {
             let s1f = rotr(v[4], 14) ^ rotr(v[4], 18) ^ rotr(v[4], 41);
             let ch = (v[4] & v[5]) ^ ((!v[4]) & v[6]);
-            let t1 = v[7]
-                .wrapping_add(s1f)
-                .wrapping_add(ch)
-                .wrapping_add(K512[i])
-                .wrapping_add(w[i]);
+            let t1 = v[7].wrapping_add(s1f).wrapping_add(ch).wrapping_add(K512[i]).wrapping_add(w[i]);
             let s0f = rotr(v[0], 28) ^ rotr(v[0], 34) ^ rotr(v[0], 39);
             let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
             let t2 = s0f.wrapping_add(maj);
-            v[7] = v[6];
-            v[6] = v[5];
-            v[5] = v[4];
+            v[7] = v[6]; v[6] = v[5]; v[5] = v[4];
             v[4] = v[3].wrapping_add(t1);
-            v[3] = v[2];
-            v[2] = v[1];
-            v[1] = v[0];
+            v[3] = v[2]; v[2] = v[1]; v[1] = v[0];
             v[0] = t1.wrapping_add(t2);
         }
-        for i in 0..8 {
-            h[i] = h[i].wrapping_add(v[i]);
-        }
+        for i in 0..8 { h[i] = h[i].wrapping_add(v[i]); }
     }
     let mut out = [0u8; 64];
-    for i in 0..8 {
-        out[i * 8..i * 8 + 8].copy_from_slice(&h[i].to_be_bytes());
-    }
+    for i in 0..8 { out[i * 8..i * 8 + 8].copy_from_slice(&h[i].to_be_bytes()); }
     out
 }
 
 pub fn h(parts: &[&[u8]]) -> [u8; 64] {
     let mut buf = Vec::new();
-    for p in parts {
-        buf.extend_from_slice(p);
-    }
+    for p in parts { buf.extend_from_slice(p); }
     sha512(&buf)
-}
-
-fn challenge(parts: &[&[u8]]) -> u64 {
-    crate::challenge_sites::challenge(parts)
 }
 
 fn enc(x: u64) -> [u8; 4] {
@@ -122,9 +94,7 @@ fn enc(x: u64) -> [u8; 4] {
 
 fn leaf0(payload: &[u64]) -> [u8; 64] {
     let mut buf = TAG_LEAF0.to_vec();
-    for v in payload {
-        buf.extend_from_slice(&enc(*v));
-    }
+    for v in payload { buf.extend_from_slice(&enc(*v)); }
     sha512(&buf)
 }
 
@@ -144,9 +114,7 @@ fn merkle_levels(leaves: &[[u8; 64]]) -> Vec<Vec<[u8; 64]>> {
             nxt.push(h(&[&cur[i][..], &cur[i + 1][..]]));
             i += 2;
         }
-        if cur.len() % 2 == 1 {
-            nxt.push(cur[cur.len() - 1]);
-        }
+        if cur.len() % 2 == 1 { nxt.push(cur[cur.len() - 1]); }
         levels.push(nxt);
     }
     levels
@@ -159,15 +127,10 @@ fn range_path(stack: &[Vec<[u8; 64]>], base: usize, span: usize) -> Vec<(u8, [u8
     let mut pos = base >> level;
     let mut entries = Vec::new();
     for cur in stack.iter().skip(level) {
-        if cur.len() == 1 {
-            break;
-        }
+        if cur.len() == 1 { break; }
         if pos % 2 == 0 {
-            if pos + 1 < cur.len() {
-                entries.push((SIDE_R, cur[pos + 1]));
-            } else {
-                entries.push((SIDE_P, cur[pos]));
-            }
+            if pos + 1 < cur.len() { entries.push((SIDE_R, cur[pos + 1])); }
+            else { entries.push((SIDE_P, cur[pos])); }
         } else {
             entries.push((SIDE_L, cur[pos - 1]));
         }
@@ -185,9 +148,7 @@ fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64
             nxt.push(h(&[&cur[i][..], &cur[i + 1][..]]));
             i += 2;
         }
-        if cur.len() % 2 == 1 {
-            nxt.push(cur[cur.len() - 1]);
-        }
+        if cur.len() % 2 == 1 { nxt.push(cur[cur.len() - 1]); }
         cur = nxt;
     }
     let mut node = cur[0];
@@ -202,37 +163,55 @@ fn verify_range(subtree: &[[u8; 64]], entries: &[(u8, [u8; 64])], root: &[u8; 64
     node == *root
 }
 
-pub(crate) fn ext_mul(a: [u64; 4], b: [u64; 4]) -> [u64; 4] {
+pub(crate) fn ext_mul11(a: [u64; 11], b: [u64; 11]) -> [u64; 11] {
     let p = P as u128;
-    let mut d = [0u128; 7];
-    for i in 0..4 {
-        for j in 0..4 {
-            d[i + j] = (d[i + j] + a[i] as u128 * b[j] as u128) % p;
-        }
+    let mut d = [0u128; 21];
+    for i in 0..11 {
+        for j in 0..11 { d[i + j] = (d[i + j] + a[i] as u128 * b[j] as u128) % p; }
     }
-    [
-        ((d[0] + 5 * d[4]) % p) as u64,
-        ((d[1] + d[4] + 5 * d[5]) % p) as u64,
-        ((d[2] + d[5] + 5 * d[6]) % p) as u64,
-        ((d[3] + d[6]) % p) as u64,
-    ]
+    let mut c = [0u64; 21];
+    for i in 0..21 { c[i] = (d[i] % p) as u64; }
+    let mut deg = 20i64;
+    while deg >= 11 {
+        let coeff = c[deg as usize];
+        if coeff != 0 {
+            c[deg as usize] = 0;
+            c[(deg - 1) as usize] = (c[(deg - 1) as usize] + P - coeff) % P;
+            let sub = (4 * coeff) % P;
+            c[(deg - 11) as usize] = (c[(deg - 11) as usize] + P - sub) % P;
+        }
+        deg -= 1;
+    }
+    let mut out = [0u64; 11];
+    for i in 0..11 { out[i] = c[i]; }
+    out
 }
 
-fn fold(vals: &[u64], alpha: [u64; 4], f: usize) -> Vec<u64> {
+fn fold(vals: &[u64], alpha: [u64; 11], f: usize) -> Vec<u64> {
     assert!(vals.len() % f == 0, "fold requires level length divisible by f");
     vals.chunks(f)
         .map(|g| {
-            let mut acc = [0u64; 4];
-            let mut apow = [1u64, 0, 0, 0];
+            let mut acc = [0u64; 11];
+            let mut apow = [1u64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
             for v in g {
-                for i in 0..4 {
-                    acc[i] = (acc[i] + (apow[i] as u128 * *v as u128 % P as u128) as u64) % P;
-                }
-                apow = ext_mul(apow, alpha);
+                let m = ext_mul11(apow, [*v, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+                for i in 0..11 { acc[i] = (acc[i] + m[i]) % P; }
+                apow = ext_mul11(apow, alpha);
             }
             acc[0]
         })
         .collect()
+}
+
+fn combine_ext11(rho: [u64; 11], payload: &[u64]) -> u64 {
+    let mut acc = [0u64; 11];
+    let mut rpow = [1u64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for v in payload {
+        let m = ext_mul11(rpow, [*v, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+        for i in 0..11 { acc[i] = (acc[i] + m[i]) % P; }
+        rpow = ext_mul11(rpow, rho);
+    }
+    acc[0]
 }
 
 fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
@@ -248,9 +227,7 @@ fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
             let v = (u32::from_be_bytes([dg[i], dg[i + 1], dg[i + 2], dg[i + 3]]) as usize) % n0;
             if seen.insert(v) {
                 idxs.push(v);
-                if idxs.len() == q {
-                    break;
-                }
+                if idxs.len() == q { break; }
             }
         }
         counter += 1;
@@ -259,10 +236,7 @@ fn query_indices(n0: usize, q: usize, transcript: &[u8]) -> Vec<usize> {
 }
 
 #[derive(Clone, Debug)]
-pub struct LevelQuery {
-    pub values: Vec<u64>,
-    pub path: Vec<(u8, [u8; 64])>,
-}
+pub struct LevelQuery { pub values: Vec<u64>, pub path: Vec<(u8, [u8; 64])> }
 
 #[derive(Clone, Debug)]
 pub struct QueryProof {
@@ -290,43 +264,28 @@ pub struct BatchedProof {
 
 fn decompose(n0: usize, final_size: usize, f: usize) -> usize {
     assert!(f >= 2 && f.is_power_of_two(), "fold must be power of two >= 2");
-    assert!(
-        n0.is_power_of_two() && final_size.is_power_of_two() && n0 > final_size,
-        "bad domain"
-    );
+    assert!(n0.is_power_of_two() && final_size.is_power_of_two() && n0 > final_size, "bad domain");
     let mut x = n0 / final_size;
     let mut r = 0usize;
     while x > 1 {
         assert!(x % f == 0, "n0/final_size must be a power of fold factor");
-        x /= f;
-        r += 1;
+        x /= f; r += 1;
     }
     assert!(x == 1 && r >= 1, "domain does not decompose");
     r
 }
 
 fn checked_rounds(n0: usize, final_size: usize, f: usize) -> Option<usize> {
-    if f < 2 || !f.is_power_of_two() {
-        return None;
-    }
-    if n0 == 0 || final_size == 0 || !n0.is_power_of_two() || !final_size.is_power_of_two() || n0 <= final_size {
-        return None;
-    }
-    if n0 % final_size != 0 {
-        return None;
-    }
+    if f < 2 || !f.is_power_of_two() { return None; }
+    if n0 == 0 || final_size == 0 || !n0.is_power_of_two() || !final_size.is_power_of_two() || n0 <= final_size { return None; }
+    if n0 % final_size != 0 { return None; }
     let mut x = n0 / final_size;
     let mut r = 0usize;
     while x > 1 {
-        if x % f != 0 {
-            return None;
-        }
-        x /= f;
-        r += 1;
+        if x % f != 0 { return None; }
+        x /= f; r += 1;
     }
-    if r == 0 {
-        return None;
-    }
+    if r == 0 { return None; }
     Some(r)
 }
 
@@ -335,42 +294,29 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     let f = fold_factor;
     assert!(t_count > 0, "no traces");
     assert!(q >= 1, "q must be >= 1");
-    assert!(
-        q <= n0,
-        "q must not exceed n0: K6-B1 requires q pairwise-distinct query indices"
-    );
+    assert!(q <= n0, "q must not exceed n0: K6-B1 requires q pairwise-distinct query indices");
     let r = decompose(n0, final_size, f);
     for tr in traces {
         assert_eq!(tr.len(), n0, "trace length mismatch");
-        for v in tr {
-            assert!(*v < P, "element out of field");
-        }
+        for v in tr { assert!(*v < P, "element out of field"); }
     }
     let leaves0: Vec<[u8; 64]> = (0..n0)
         .map(|i| leaf0(&traces.iter().map(|tr| tr[i]).collect::<Vec<_>>()))
         .collect();
     let stack0 = merkle_levels(&leaves0);
     let root0 = stack0.last().unwrap()[0];
-    let rho = crate::challenge_sites::rho_base_ext(&root0);
+    let rho = crate::challenge_sites_v3::rho_base_ext11(&root0);
     let mut combined = vec![0u64; n0];
     for i in 0..n0 {
-        let mut acc = [0u64; 4];
-        let mut rpow = [1u64, 0, 0, 0];
-        for tr in traces {
-            let m = ext_mul(rpow, [tr[i], 0, 0, 0]);
-            for c in 0..4 {
-                acc[c] = (acc[c] + m[c]) % P;
-            }
-            rpow = ext_mul(rpow, rho);
-        }
-        combined[i] = acc[0];
+        let col: Vec<u64> = traces.iter().map(|tr| tr[i]).collect();
+        combined[i] = combine_ext11(rho, &col);
     }
     let mut val_levels = vec![combined];
     let mut roots = vec![root0];
     let mut stacks = vec![stack0];
     while val_levels.last().unwrap().len() > final_size {
         let k = (roots.len() - 1) as u32;
-        let alpha = crate::challenge_sites::alpha_ext(roots.last().unwrap(), k as usize);
+        let alpha = crate::challenge_sites_v3::alpha_ext11(roots.last().unwrap(), k as usize);
         let nxt = fold(val_levels.last().unwrap(), alpha, f);
         let leaves: Vec<[u8; 64]> = nxt.iter().map(|v| leafk(*v)).collect();
         let stk = merkle_levels(&leaves);
@@ -380,35 +326,22 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
     }
     let final_values = val_levels.last().unwrap().clone();
     let mut transcript = Vec::new();
-    for rt in &roots {
-        transcript.extend_from_slice(rt);
-    }
-    for v in &final_values {
-        transcript.extend_from_slice(&enc(*v));
-    }
+    for rt in &roots { transcript.extend_from_slice(rt); }
+    for v in &final_values { transcript.extend_from_slice(&enc(*v)); }
     let mut queries = Vec::new();
     for &idx0 in &query_indices(n0, q, &transcript) {
-        // K6-B1: per-query challenge rho_q + its OWN committed fold chain
-        let rho_q = crate::challenge_sites::rho_q_ext(&root0, idx0);
+        let rho_q = crate::challenge_sites_v3::rho_q_ext11(&root0, idx0);
         let mut combined_q = vec![0u64; n0];
         for i in 0..n0 {
-            let mut acc = [0u64; 4];
-            let mut rpow = [1u64, 0, 0, 0];
-            for tr in traces {
-                let m = ext_mul(rpow, [tr[i], 0, 0, 0]);
-                for c in 0..4 {
-                    acc[c] = (acc[c] + m[c]) % P;
-                }
-                rpow = ext_mul(rpow, rho_q);
-            }
-            combined_q[i] = acc[0];
+            let col: Vec<u64> = traces.iter().map(|tr| tr[i]).collect();
+            combined_q[i] = combine_ext11(rho_q, &col);
         }
         let mut chain_levels_q = vec![combined_q];
         let mut chain_roots_q = vec![root0];
         let mut chain_stacks_q = vec![stacks[0].clone()];
         while chain_levels_q.last().unwrap().len() > final_size {
             let ck = (chain_roots_q.len() - 1) as u32;
-            let alpha_q = crate::challenge_sites::alpha_ext(chain_roots_q.last().unwrap(), ck as usize);
+            let alpha_q = crate::challenge_sites_v3::alpha_ext11(chain_roots_q.last().unwrap(), ck as usize);
             let nxt_q = fold(chain_levels_q.last().unwrap(), alpha_q, f);
             let leaves_q: Vec<[u8; 64]> = nxt_q.iter().map(|v| leafk(*v)).collect();
             let stk_q = merkle_levels(&leaves_q);
@@ -422,7 +355,6 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
             .map(|j| traces.iter().map(|tr| tr[base0 + j]).collect())
             .collect();
         let path0 = range_path(&stacks[0], base0, f);
-        // K6-B1: the query's disclosed levels come from ITS OWN chain
         let mut lqs = Vec::new();
         let levels_to_disclose = chain_levels_q.len().saturating_sub(1);
         for k in 1..levels_to_disclose {
@@ -437,147 +369,71 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
         let exp_pow = (chain_levels_q.len() as u32) - 1;
         let qfinal = chain_levels_q.last().unwrap()[idx0 / f.pow(exp_pow)];
         queries.push(QueryProof {
-            idx0,
-            group0,
-            path0,
-            levels: lqs,
-            chain_roots: chain_roots_q[..r].to_vec(),
-            qfinal,
+            idx0, group0, path0, levels: lqs,
+            chain_roots: chain_roots_q[..r].to_vec(), qfinal,
         });
     }
     BatchedProof {
-        trace_count: t_count,
-        n0,
-        final_size,
-        q,
-        fold_factor: f,
-        root0,
-        rho: rho[0],
-        round_roots: vec![*roots.last().unwrap()],
-        final_values,
-        queries,
+        trace_count: t_count, n0, final_size, q, fold_factor: f, root0,
+        rho: rho[0], round_roots: vec![*roots.last().unwrap()], final_values, queries,
     }
 }
 
 pub fn verify(pr: &BatchedProof) -> bool {
     let f = pr.fold_factor;
     let t_count = pr.trace_count;
-    if f < 2 || !f.is_power_of_two() {
-        return false;
-    }
-    if pr.final_values.len() != pr.final_size {
-        return false;
-    }
-    if pr.final_values.iter().any(|v| *v >= P) {
-        return false;
-    }
-    if pr.queries.len() != pr.q {
-        return false;
-    }
-    // K6-B1 soundness anchor: duplicate idx0 implies duplicate rho_q.
+    if f < 2 || !f.is_power_of_two() { return false; }
+    if pr.final_values.len() != pr.final_size { return false; }
+    if pr.final_values.iter().any(|v| *v >= P) { return false; }
+    if pr.queries.len() != pr.q { return false; }
     {
-        let mut seen_idx: std::collections::HashSet<usize> =
-            std::collections::HashSet::new();
-        for qp in &pr.queries {
-            if !seen_idx.insert(qp.idx0) {
-                return false;
-            }
-        }
+        let mut seen_idx: std::collections::HashSet<usize> = std::collections::HashSet::new();
+        for qp in &pr.queries { if !seen_idx.insert(qp.idx0) { return false; } }
     }
-    let r = match checked_rounds(pr.n0, pr.final_size, f) {
-        Some(v) => v,
-        None => return false,
-    };
-    if pr.round_roots.len() != 1 {
-        return false;
-    }
+    let r = match checked_rounds(pr.n0, pr.final_size, f) { Some(v) => v, None => return false };
+    if pr.round_roots.len() != 1 { return false; }
     let final_root = pr.round_roots.last().unwrap();
-    let rho_ext = crate::challenge_sites::rho_base_ext(&pr.root0);
-    if pr.rho != rho_ext[0] {
-        return false;
-    }
+    let rho_ext = crate::challenge_sites_v3::rho_base_ext11(&pr.root0);
+    if pr.rho != rho_ext[0] { return false; }
     let fin_leaves: Vec<[u8; 64]> = pr.final_values.iter().map(|v| leafk(*v)).collect();
-    if merkle_levels(&fin_leaves).last().unwrap()[0] != *final_root {
-        return false;
-    }
+    if merkle_levels(&fin_leaves).last().unwrap()[0] != *final_root { return false; }
     for qp in &pr.queries {
-        if qp.idx0 >= pr.n0 {
-            return false;
-        }
-        if qp.group0.len() != f || qp.group0.iter().any(|g| g.len() != t_count) {
-            return false;
-        }
-        if qp.group0.iter().flatten().any(|v| *v >= P) {
-            return false;
-        }
-        if qp.levels.len() + 1 != r {
-            return false;
-        }
-        if qp.chain_roots.len() != r {
-            return false;
-        }
-        if qp.chain_roots[0] != pr.root0 {
-            return false;
-        }
-        let rho_q = crate::challenge_sites::rho_q_ext(&pr.root0, qp.idx0);
-        let combined: Vec<u64> = (0..f)
-            .map(|j| {
-                let mut acc = [0u64; 4];
-                let mut rpow = [1u64, 0, 0, 0];
-                for v in &qp.group0[j] {
-                    let m = ext_mul(rpow, [*v, 0, 0, 0]);
-                    for c in 0..4 {
-                        acc[c] = (acc[c] + m[c]) % P;
-                    }
-                    rpow = ext_mul(rpow, rho_q);
-                }
-                acc[0]
-            })
-            .collect();
+        if qp.idx0 >= pr.n0 { return false; }
+        if qp.group0.len() != f || qp.group0.iter().any(|g| g.len() != t_count) { return false; }
+        if qp.group0.iter().flatten().any(|v| *v >= P) { return false; }
+        if qp.levels.len() + 1 != r { return false; }
+        if qp.chain_roots.len() != r { return false; }
+        if qp.chain_roots[0] != pr.root0 { return false; }
+        let rho_q = crate::challenge_sites_v3::rho_q_ext11(&pr.root0, qp.idx0);
+        let combined: Vec<u64> = (0..f).map(|j| combine_ext11(rho_q, &qp.group0[j])).collect();
         let leaves0: Vec<[u8; 64]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
-        if !verify_range(&leaves0, &qp.path0, &pr.root0) {
-            return false;
-        }
+        if !verify_range(&leaves0, &qp.path0, &pr.root0) { return false; }
         let mut i = qp.idx0;
         for k in 0..r {
             let vals: Vec<u64> = if k == 0 {
                 combined.clone()
             } else {
                 let lq = &qp.levels[k - 1];
-                if lq.values.len() != f {
-                    return false;
-                }
-                if lq.values.iter().any(|v| *v >= P) {
-                    return false;
-                }
+                if lq.values.len() != f { return false; }
+                if lq.values.iter().any(|v| *v >= P) { return false; }
                 let leaves: Vec<[u8; 64]> = lq.values.iter().map(|v| leafk(*v)).collect();
-                if !verify_range(&leaves, &lq.path, &qp.chain_roots[k]) {
-                    return false;
-                }
+                if !verify_range(&leaves, &lq.path, &qp.chain_roots[k]) { return false; }
                 lq.values.clone()
             };
-            let alpha_qk = crate::challenge_sites::alpha_ext(&qp.chain_roots[k], k);
-            let mut expected = [0u64; 4];
-            let mut apow = [1u64, 0, 0, 0];
+            let alpha_qk = crate::challenge_sites_v3::alpha_ext11(&qp.chain_roots[k], k);
+            let mut expected = [0u64; 11];
+            let mut apow = [1u64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
             for v in &vals {
-                for i in 0..4 {
-                    expected[i] = (expected[i] + (apow[i] as u128 * *v as u128 % P as u128) as u64) % P;
-                }
-                apow = ext_mul(apow, alpha_qk);
+                let m = ext_mul11(apow, [*v, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+                for i in 0..11 { expected[i] = (expected[i] + m[i]) % P; }
+                apow = ext_mul11(apow, alpha_qk);
             }
             i /= f;
             if k + 1 < r {
-                let nxt = &qp.levels[k].values;
-                if expected[0] != nxt[i % f] as u64 {
-                    return false;
-                }
+                if expected[0] != qp.levels[k].values[i % f] as u64 { return false; }
             } else {
-                if i >= pr.final_size {
-                    return false;
-                }
-                if expected[0] != qp.qfinal as u64 {
-                    return false;
-                }
+                if i >= pr.final_size { return false; }
+                if expected[0] != qp.qfinal { return false; }
             }
         }
     }
@@ -596,46 +452,30 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
     o.extend_from_slice(&(pr.queries.len() as u32).to_be_bytes());
     for qp in &pr.queries {
         o.extend_from_slice(&(qp.chain_roots.len() as u32).to_be_bytes());
-        for cr in &qp.chain_roots {
-            o.extend_from_slice(cr);
-        }
+        for cr in &qp.chain_roots { o.extend_from_slice(cr); }
         o.extend_from_slice(&(qp.qfinal as u128).to_be_bytes());
     }
     let final_roots: Vec<[u8; 64]> = pr.round_roots.last().copied().into_iter().collect();
     o.extend_from_slice(&(final_roots.len() as u32).to_be_bytes());
-    for rt in &final_roots {
-        o.extend_from_slice(rt);
-    }
+    for rt in &final_roots { o.extend_from_slice(rt); }
     o.extend_from_slice(&(pr.final_values.len() as u32).to_be_bytes());
-    for v in &pr.final_values {
-        o.extend_from_slice(&enc(*v));
-    }
+    for v in &pr.final_values { o.extend_from_slice(&enc(*v)); }
     o.extend_from_slice(&(pr.queries.len() as u32).to_be_bytes());
     for qp in &pr.queries {
         o.extend_from_slice(&(qp.idx0 as u32).to_be_bytes());
         o.extend_from_slice(&(qp.group0.len() as u32).to_be_bytes());
         for g in &qp.group0 {
             o.extend_from_slice(&(g.len() as u32).to_be_bytes());
-            for v in g {
-                o.extend_from_slice(&enc(*v));
-            }
+            for v in g { o.extend_from_slice(&enc(*v)); }
         }
         o.extend_from_slice(&(qp.path0.len() as u32).to_be_bytes());
-        for (side, sib) in &qp.path0 {
-            o.push(*side);
-            o.extend_from_slice(sib);
-        }
+        for (side, sib) in &qp.path0 { o.push(*side); o.extend_from_slice(sib); }
         o.extend_from_slice(&(qp.levels.len() as u32).to_be_bytes());
         for lq in &qp.levels {
             o.extend_from_slice(&(lq.values.len() as u32).to_be_bytes());
-            for v in &lq.values {
-                o.extend_from_slice(&enc(*v));
-            }
+            for v in &lq.values { o.extend_from_slice(&enc(*v)); }
             o.extend_from_slice(&(lq.path.len() as u32).to_be_bytes());
-            for (side, sib) in &lq.path {
-                o.push(*side);
-                o.extend_from_slice(sib);
-            }
+            for (side, sib) in &lq.path { o.push(*side); o.extend_from_slice(sib); }
         }
     }
     o
@@ -644,28 +484,15 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
     #[test]
     fn sha512_known_vector() {
         let d = sha512(b"abc");
         let hex: String = d.iter().map(|b| format!("{:02x}", b)).collect();
-        assert_eq!(
-            hex,
-            "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a\
-             2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f"
-        );
+        assert_eq!(hex, "ddaf35a193617abacc417349ae20413112e6fa4e89a97ea20a9eeee64b55d39a2192992a274fc1a836ba3c23a3feebbd454d4423643ce80e2a9ac94fa54ca49f");
     }
-
     fn sample_traces() -> Vec<Vec<u64>> {
-        (0..4)
-            .map(|t| {
-                (0..256)
-                    .map(|i| ((i * 37 + t * 11) % P as usize) as u64)
-                    .collect()
-            })
-            .collect()
+        (0..4).map(|t| (0..256).map(|i| ((i * 37 + t * 11) % P as usize) as u64).collect()).collect()
     }
-
     #[test]
     fn derived_q_matches_python_mirror() {
         assert_eq!(derived_q(240), 8);
@@ -674,33 +501,28 @@ mod tests {
         assert_eq!(derived_q(31), 2);
         assert_eq!(derived_q(300), 10);
     }
-
     #[test]
     fn roundtrip_fold2() {
         let pr = prove(&sample_traces(), 256, 16, 8, 2);
         assert!(verify(&pr));
     }
-
     #[test]
     fn roundtrip_fold4() {
         let pr = prove(&sample_traces(), 256, 16, 8, 4);
         assert!(verify(&pr));
     }
-
     #[test]
     fn tampered_final_rejected() {
         let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
         pr.final_values[0] ^= 1;
         assert!(!verify(&pr));
     }
-
     #[test]
     fn tampered_group_rejected() {
         let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
         pr.queries[0].group0[0][0] ^= 1;
         assert!(!verify(&pr));
     }
-
     #[test]
     fn tampered_level_values_rejected() {
         let mut pr = prove(&sample_traces(), 256, 16, 8, 4);

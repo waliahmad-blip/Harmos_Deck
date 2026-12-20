@@ -379,6 +379,7 @@ pub mod sha512;
 pub mod section6_sos_r1cs;
 
 pub mod challenge_sites;
+pub mod challenge_sites_v3;
 
 pub mod batched;
 

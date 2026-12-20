@@ -1,47 +1,36 @@
+// harmos-kun-rs/src/accumulate.rs
 //! B3-M6 — chained certificate accumulation.
 //! Mirror of harmos.lib.kun.accumulate — byte-identical wire format.
-//!
 //! link_0 = H(DOMAIN || 0^64 || stmt_0); link_i = H(DOMAIN || link_{i-1} || stmt_i).
-//! The tip commits to the entire chain in order; statement tampers cascade.
-
+//! R2: fixtures use F_{p^11} alphas (alpha_ext11), rho_base_ext11/rho_q_ext11,
+//! cb stride 11.
 use crate::batched::h;
 use crate::recursion::{verify_inner, Certificate};
 
 pub const CHAIN_DOMAIN: &[u8] = b"kun/accum/link/v1\x00";
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct Accumulator {
-    pub tip: [u8; 64],
-    pub links: Vec<[u8; 64]>,
-    pub count: usize,
-}
+pub struct Accumulator { pub tip: [u8; 64], pub links: Vec<[u8; 64]>, pub count: usize }
 
 impl Accumulator {
     pub fn serialize(&self) -> Vec<u8> {
         let mut o = Vec::new();
         o.extend_from_slice(&self.tip);
         o.extend_from_slice(&(self.links.len() as u32).to_be_bytes());
-        for lk in &self.links {
-            o.extend_from_slice(lk);
-        }
+        for lk in &self.links { o.extend_from_slice(lk); }
         o.extend_from_slice(&(self.count as u32).to_be_bytes());
         o
     }
 }
 
-/// Strict wire parser: exact lengths, count == len(links), count >= 1.
 pub fn parse(o: &[u8]) -> Option<Accumulator> {
-    if o.len() < 68 {
-        return None;
-    }
+    if o.len() < 68 { return None; }
     let mut tip = [0u8; 64];
     tip.copy_from_slice(&o[..64]);
     let mut p = 64usize;
     let n = u32::from_be_bytes(o[p..p + 4].try_into().ok()?) as usize;
     p += 4;
-    if n < 1 || o.len() < p + n * 64 + 4 {
-        return None;
-    }
+    if n < 1 || o.len() < p + n * 64 + 4 { return None; }
     let mut links = Vec::with_capacity(n);
     for i in 0..n {
         let mut lk = [0u8; 64];
@@ -50,9 +39,7 @@ pub fn parse(o: &[u8]) -> Option<Accumulator> {
     }
     p += n * 64;
     let count = u32::from_be_bytes(o[p..p + 4].try_into().ok()?) as usize;
-    if count != n {
-        return None;
-    }
+    if count != n { return None; }
     Some(Accumulator { tip, links, count })
 }
 
@@ -72,11 +59,7 @@ pub fn accumulate(certs: &[Certificate]) -> Accumulator {
     assert!(!certs.is_empty(), "no certificates");
     let links = chain_links(certs);
     let tip = links[links.len() - 1];
-    Accumulator {
-        tip,
-        links,
-        count: certs.len(),
-    }
+    Accumulator { tip, links, count: certs.len() }
 }
 
 pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
@@ -107,21 +90,10 @@ pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::{accumulate, chain_links, verify_accumulated, Accumulator};
-    use crate::batched::{h, P};
-    use crate::batched_r1cs::{make_layout, synth_witness_with_alphas};
+    use crate::batched::P;
+    use crate::batched_r1cs::make_layout;
     use crate::recursion::{Certificate, Statement};
-
-    fn fs_alphas(roots: &[[u8; 64]], r: usize) -> Vec<u64> {
-        crate::challenge_sites::alphas(&roots[..r])
-    }
-
     fn fixture_cert(seed: u8) -> Certificate {
-        fn challenge(parts: &[&[u8]]) -> u64 {
-            let d = crate::batched::h(parts);
-            let mut b = [0u8; 16];
-            b.copy_from_slice(&d[..16]);
-            (u128::from_be_bytes(b) % (crate::batched::P as u128)) as u64
-        }
         let (t, f, r) = (4usize, 4usize, 2usize);
         let seed_bytes: &[u8] = &[seed, 0u8];
         let roots: Vec<[u8; 64]> = (0..=r)
@@ -133,43 +105,29 @@ mod tests {
             .collect();
         let chain_roots: Vec<[u8; 64]> = roots[..r].to_vec();
         let idx0: usize = 0;
-        let alphas: Vec<u64> = (0..r)
-            .flat_map(|k| crate::challenge_sites::alpha_ext(&chain_roots[k], k))
-            .collect();
-        let rho_outer = crate::challenge_sites::rho_base_ext(&roots[0]);
-        let rho_q = crate::challenge_sites::rho_q_ext(&chain_roots[0], idx0);
+        let alphas: Vec<u64> = crate::challenge_sites_v3::alphas_ext11(&chain_roots);
+        let rho_outer = crate::challenge_sites_v3::rho_base_ext11(&roots[0]);
+        let rho_q = crate::challenge_sites_v3::rho_q_ext11(&chain_roots[0], idx0);
         let (l, w0) = crate::batched_r1cs::synth_witness_with_alphas(t, f, r, &alphas);
         let w = crate::batched_r1cs::rebuild_witness_with_rho(&l, w0, t, f, r, rho_q);
-        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j * 4]).collect();
+        let cb: Vec<u64> = (0..f).map(|j| w[l.base_cb + j * 11]).collect();
         let nv: Vec<u64> = (0..r).map(|k| w[l.base_nv + k]).collect();
         Certificate {
             stmt: Statement {
-                final_size: 4,
-                t,
-                f,
-                r,
-                rho: rho_outer[0],
-                alphas,
-                cb,
-                nv,
+                final_size: 4, t, f, r, rho: rho_outer[0], alphas, cb, nv,
                 outer_roots: roots,
-                final_values: (0..4)
-                    .map(|i| ((i * 5 + seed as usize + 1) % (crate::batched::P as usize)) as u64)
-                    .collect(),
-                chain_roots,
-                idx0,
+                final_values: (0..4).map(|i| ((i * 5 + seed as usize + 1) % (crate::batched::P as usize)) as u64).collect(),
+                chain_roots, idx0,
             },
             witness: w,
         }
     }
-
     #[test]
     fn chain_roundtrip_verifies() {
         let certs: Vec<Certificate> = (0u8..4).map(fixture_cert).collect();
         let acc = accumulate(&certs);
         assert!(verify_accumulated(&acc, &certs));
     }
-
     #[test]
     fn statement_tamper_cascades_forward() {
         let certs: Vec<Certificate> = (0u8..4).map(fixture_cert).collect();
@@ -182,7 +140,6 @@ mod tests {
         assert_ne!(expect_bad[3], expect_good[3]);
         assert!(!verify_accumulated(&acc, &broken));
     }
-
     #[test]
     fn witness_tamper_fails_cert_check() {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
@@ -192,7 +149,6 @@ mod tests {
         broken[0].witness[l.base_nv] = (broken[0].witness[l.base_nv] + 1) % P;
         assert!(!verify_accumulated(&acc, &broken));
     }
-
     #[test]
     fn order_swap_rejected() {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
@@ -200,7 +156,6 @@ mod tests {
         let swapped: Vec<Certificate> = certs.iter().rev().cloned().collect();
         assert!(!verify_accumulated(&acc, &swapped));
     }
-
     #[test]
     fn tampered_tip_rejected() {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
@@ -208,7 +163,6 @@ mod tests {
         acc.tip = [1u8; 64];
         assert!(!verify_accumulated(&acc, &certs));
     }
-
     #[test]
     fn wire_parse_roundtrip() {
         let certs: Vec<Certificate> = (0u8..3).map(fixture_cert).collect();
@@ -218,7 +172,6 @@ mod tests {
         assert_eq!(back, acc);
         assert_eq!(back.serialize(), bytes);
     }
-
     #[test]
     fn parse_refuses_count_mismatch() {
         let certs: Vec<Certificate> = (0u8..2).map(fixture_cert).collect();
