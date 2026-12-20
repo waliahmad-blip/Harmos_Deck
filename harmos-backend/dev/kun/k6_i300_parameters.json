@@ -63,7 +63,7 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "advisor_query_count_literal",
-          "line": 110,
+          "line": 118,
           "snippet": "num_queries=51,",
           "value": "51"
         },
@@ -71,7 +71,7 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "advisor_query_count_literal",
-          "line": 119,
+          "line": 128,
           "snippet": "num_queries=51,",
           "value": "51"
         }
@@ -258,7 +258,7 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "query_count",
-          "line": 110,
+          "line": 118,
           "snippet": "num_queries=51,",
           "value": "51"
         },
@@ -266,7 +266,7 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "query_count",
-          "line": 119,
+          "line": 128,
           "snippet": "num_queries=51,",
           "value": "51"
         }
@@ -327,7 +327,7 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "rate_blowup",
-          "line": 111,
+          "line": 119,
           "snippet": "blowup=16,",
           "value": "16"
         },
@@ -335,8 +335,24 @@
           "confidence": "confident",
           "file": "src/harmos/lib/kun/fri_config.py",
           "key": "rate_blowup",
-          "line": 120,
+          "line": 123,
+          "snippet": "deep_blowup=16,  # R5: DEEP-QIR round-0, s=16",
+          "value": "16"
+        },
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/fri_config.py",
+          "key": "rate_blowup",
+          "line": 129,
           "snippet": "blowup=16,",
+          "value": "16"
+        },
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/fri_config.py",
+          "key": "rate_blowup",
+          "line": 133,
+          "snippet": "deep_blowup=16,  # R5: DEEP-QIR round-0, s=16",
           "value": "16"
         }
       ],
@@ -403,5 +419,5 @@
       "value": null
     }
   },
-  "total_findings": 43
+  "total_findings": 45
 }
