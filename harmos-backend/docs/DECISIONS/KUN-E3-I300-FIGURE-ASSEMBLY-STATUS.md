@@ -207,3 +207,43 @@ extension space and kill the challenge-term bottleneck.
 
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number changed.
 <!-- KUN-E3-FIGURE-CORRECTION-END -->
+
+<!-- KUN-E3-FIGURE-R2-UPDATE-BEGIN -->
+## Figure update: R2 landed (2026-12-20, F_{p^11} challenge space)
+
+R2 (commits 4c43838..e030750) deployed F_{p^11} challenges over
+KoalaBear (f(x) = x^11 + x^10 + 4; 11 does not divide p-1 = 2^24*127,
+so a general degree-11 polynomial is required - binomials x^11-c are
+always reducible because x^11 is a bijection on F_p). Challenge
+space: log2(p^11) = 11 * 30.9886 = 340.88 bits (exact 340.8755).
+
+Updated figure hierarchy (min-of-terms, V-D, interactive FS-oracle
+game):
+
+- Pre-R1 end-to-end: ~31 bits (rho batching term: one
+  Schwartz-Zippel evaluation over KoalaBear, 30.99).
+- Post-R1 end-to-end: ~124 bits (challenge-term bottleneck,
+  F_{p^4} rho at 123.95).
+- Post-R2 end-to-end: ~131 bits. The challenge term (340.88) no
+  longer caps; the FRI layer's four-term ledger (eps_prox = 2^-132,
+  eps_FS = 2^-132, eps_commit = 2^-224, union bound -> 2^-131) is
+  now the binding term. End-to-end = FRI layer = ~131 bits.
+
+FriConfig CURRENT (33q, blowup 16, grinding 24, challenge_bits 124,
+hash 256; total_bits = 131.00) is unchanged in R2. STALE FLAG:
+challenge_bits=124 reflects the retired F_{p^4} space; the deployed
+space is F_{p^11} at 340.88. The FS-term formula
+(challenge_bits + grinding_bits - log2(q) = 124 + 24 - 16 = 132 ->
+2^-132) is no longer the bottleneck even at 340.88 + 24 - 16 =
+348.88 (eps_FS = 2^-348.88); the union bound stays dominated by
+eps_prox = 2^-132, so the ~131 figure holds either way. How
+FriConfig.challenge_bits should represent the F_{p^11} space (keep
+124 as a conservative floor, or repin to 340) is an open design
+question for the founder.
+
+Link-4 composition unchanged: structural 0, batching 2^-1023
+(33*31), folding 2^-131, union bound -> ~131.
+
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
+changed.
+<!-- KUN-E3-FIGURE-R2-UPDATE-END -->

@@ -967,3 +967,18 @@ Rounding caveat: challenge_bits=124 rounded from 123.95, inherited
 from ledger config; R2 (F_{p^11}, ~340.88 bits) recomputes exact.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number changed.
 <!-- /KUN-E3-FIGURE-CORRECTION-LEDGER -->
+
+<!-- KUN-E3-FIGURE-R2-UPDATE-LEDGER -->
+E3 figure updated for R2 (2026-12-20): F_{p^11} challenge space
+landed (log2(p^11) = 340.88 bits, f = x^11 + x^10 + 4 over
+KoalaBear). Post-R2 end-to-end is ~131 bits: the challenge term no
+longer caps (340.88 > 131); the FRI layer's four-term ledger
+(eps_prox 2^-132, eps_FS 2^-132, eps_commit 2^-224, union bound) is
+now the binding term. Figure hierarchy: pre-R1 ~31, post-R1 ~124,
+post-R2 ~131. FriConfig CURRENT unchanged (33q/16/24/124/256,
+total_bits 131.00); challenge_bits=124 flagged stale vs the deployed
+F_{p^11} - repin is an open founder question. The FS term is not the
+bottleneck either way (union bound dominated by eps_prox).
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. No ledger number
+changed.
+<!-- /KUN-E3-FIGURE-R2-UPDATE-LEDGER -->
