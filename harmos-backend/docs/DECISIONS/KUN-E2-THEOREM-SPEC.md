@@ -124,3 +124,63 @@ of Eq (7)'s query term and were reproduced first-hand.
 3. Eq (7) constants page-image confirmation (prior-version typo footnote).
 4. Prime-field linear-|D| conjecture: unproven; quadratic regime is what
    is proven for KUN.
+
+<!-- KUN-E2-FOLDMAP-RECONCILIATION-BEGIN -->
+## Fold-map reconciliation (C1 stop discharged, 2026-12-20)
+
+Code evidence: src/harmos/lib/kun/fri.py (_fold, prove, verify, domain).
+
+### The fold IS the RS folding identity for a_i = 2
+
+KUN fold: _fold(v1, v2, x, alpha) = (v1+v2)/2 + alpha*(v1-v2)/(2x).
+
+Domain: domain(n) = <omega_n>, omega_n = g^((p-1)/n), the smooth
+multiplicative subgroup of order n. Pairing index j with j + n/2:
+dom[j + n/2] = omega^j * omega^(n/2) = -dom[j], since omega^(n/2)
+is the unique order-2 element of the subgroup (= -1 in odd
+characteristic). So each fold pair is exactly the fiber {x, -x}
+over y = x^2.
+
+Haboeck Eq (3) with a_i = 2: p(X) = F0(X^2) + X*F1(X^2), fold
+F'(Y) = F0(Y) + lambda*F1(Y). On the fiber over y:
+  f(x)  = F0(y) + x*F1(y)
+  f(-x) = F0(y) - x*F1(y)
+Solving: F0(y) = (f(x)+f(-x))/2, F1(y) = (f(x)-f(-x))/(2x).
+Therefore F'(y) = (f(x)+f(-x))/2 + lambda*(f(x)-f(-x))/(2x),
+which is verbatim KUN's _fold with lambda = alpha.
+
+Domain chain: omega_{i+1} = g^((p-1)/(n/2)) = omega_i^2, so
+D_{i+1} = <omega_i^2> = {x^2 : x in D_i} = pi(D_i) exactly.
+Reduction map pi: x -> x^2 matches Haboeck; ker(pi) = {+1,-1}
+= <tau> with tau = -1, matching the source's elaboration.
+
+Orientation: a query at idx >= half lands on -x; the code's swap
+restores (f(x), f(-x)) order so the difference term keeps its
+sign. The fold value is the same element of D_{i+1} either way.
+
+Challenge: KUN alpha = fs_alpha(i, root_i) (FS/SHA-512); Haboeck
+lambda <-$ F uniform. Equivalent distribution under the FS oracle
+model (already recorded, E2 spec item 5).
+
+### Terminal condition: full reveal, not terminal-constant
+
+The fold loop stops at len(cur) == 2. The final layer is 2
+evaluations on the order-2 domain, which uniquely interpolate the
+degree <= 1 terminal polynomial; the verifier checks each query's
+fold prediction against final_values[idx % 2]. This is Haboeck's
+terminal-polynomial reveal (p_r revealed in full), NOT a terminal
+constant. The earlier "terminal-constant rule" record in this spec
+is corrected here: it does not match the code.
+
+### Caveats (honest residuals)
+
+1. This reconciles the RAW FRI layer (fri.py). If the C1 stop
+   referred to the K6 recursion-layer fold (recursion.py
+   verify_inner), that fold needs the same treatment separately;
+   not checked in this reconciliation.
+2. Field flag: fri.py header states p = 3*2^30 + 1 (2-adicity 30,
+   generator 5) — the Harmos field, NOT KoalaBear (2^31 - 2^24 + 1,
+   2-adicity 24). The fold identity is field-agnostic so the
+   reconciliation holds either way, but the E1 mapping's "KoalaBear
+   FriConfig" claim needs a consistency check. Flagged for advisor.
+<!-- KUN-E2-FOLDMAP-RECONCILIATION-END -->

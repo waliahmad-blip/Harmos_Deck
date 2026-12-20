@@ -907,3 +907,18 @@ approximation, domain, error, and fixed-point encoding before using this
 term in a soundness claim.
 
 <!-- KUN-ARCH-CANDIDATE-RESTORED-END -->
+
+<!-- KUN-E2-FOLDMAP-RECONCILIATION-LEDGER -->
+Fold-map reconciliation landed 2026-12-20: KUN's raw FRI fold
+(fri.py _fold) is verbatim the Haboeck a_i=2 RS folding identity
+on the smooth subgroup — fiber {x,-x} over y=x^2, F0=(f(x)+f(-x))/2,
+F1=(f(x)-f(-x))/(2x), lambda=alpha. Domain chain D_{i+1}=<omega_i^2>
+= pi(D_i) exactly; ker(pi)={+-1}. Terminal is a full degree-1
+polynomial reveal (2 final values), not a terminal constant — the
+earlier record is corrected. C1 stop discharged for the raw FRI
+layer. Open: (a) recursion-layer fold (recursion.py) not yet given
+the same treatment; (b) fri.py runs on p=3*2^30+1 (Harmos field),
+not KoalaBear — E1 mapping's FriConfig field claim needs a
+consistency check. No ledger number changed.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+<!-- /KUN-E2-FOLDMAP-RECONCILIATION-LEDGER -->
