@@ -75,7 +75,8 @@ def test_chain_roots_wire_section_has_r_roots():
     pr = _proof()
     _assert_honest(pr)
     blob = kb.serialize(pr)
-    off = 100
+    # R4: 5*4 header + root0(128) + rho(16) = 164
+    off = 164
     nq = int.from_bytes(blob[off:off + 4], "big")
     off += 4
     assert nq == len(pr.queries)
@@ -85,8 +86,8 @@ def test_chain_roots_wire_section_has_r_roots():
         off += 4
         assert ncr == r
         for k in range(ncr):
-            assert blob[off:off + 64] == qp.chain_roots[k]
-            off += 64
+            assert blob[off:off + 128] == qp.chain_roots[k]
+            off += 128
         assert int.from_bytes(blob[off:off + 16], "big") == qp.qfinal
         off += 16
 

@@ -28,14 +28,15 @@ def _assert_honest(pr):
 
 def _round_root_offset(pr):
     blob = kb.serialize(pr)
-    off = 100
+    # R4 wire: 5*4 header + root0(128) + rho(16) = 164
+    off = 164
     nq = int.from_bytes(blob[off:off + 4], "big")
     off += 4
     assert nq == len(pr.queries)
     for _ in range(nq):
         ncr = int.from_bytes(blob[off:off + 4], "big")
         off += 4
-        off += ncr * 64
+        off += ncr * 128
         off += 16
     return blob, off
 
@@ -46,7 +47,7 @@ def test_honest_proofs_verify_with_final_root_only_wire(n0, fs, q, f):
     blob, off = _round_root_offset(pr)
     count = int.from_bytes(blob[off:off + 4], "big")
     assert count == 1
-    assert blob[off + 4:off + 68] == pr.round_roots[-1]
+    assert blob[off + 4:off + 132] == pr.round_roots[-1]
 
 def test_wire_carries_only_final_root():
     pr = _proof()
@@ -54,7 +55,7 @@ def test_wire_carries_only_final_root():
     blob, off = _round_root_offset(pr)
     count = int.from_bytes(blob[off:off + 4], "big")
     assert count == 1, count
-    assert blob[off + 4:off + 68] == pr.round_roots[-1]
+    assert blob[off + 4:off + 132] == pr.round_roots[-1]
     assert len(pr.round_roots) == 1, "D3: in-memory round_roots is exactly the final root"
 
 def test_final_root_only_object_still_verifies():

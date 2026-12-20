@@ -14,9 +14,12 @@ from harmos.lib.kun import batched_r1cs as br
 # test recomputes them live, so a code change that alters counts fails loudly.
 # R1 ext-rho repin: rho chain is now F_{p^4} (4 coeffs/step, 16-aux ext-mul),
 # pt/cb regions are 4-coeff -- counts grew from (147,47,194)/(107,55,162).
+# R2 ext-rho repin: stride-11 rho/alpha layout (F_{p^11}). Ground truth
+# from the fan-in test (test_kun_b3_r1cs_fanin): (4,4,2)=(1353,200,1553)
+# n_vars=2860, (4,2,4)=(1023,202,1225) n_vars=1498.
 B3_ROWS = {
-    (4, 4, 2): (240, 74, 314),
-    (4, 2, 4): (176, 76, 252),
+    (4, 4, 2): (1353, 200, 1553),
+    (4, 2, 4): (1023, 202, 1225),
 }
 
 # Pre-B3 aggregate, carried for the additive-only invariant: the B3 rows add
@@ -36,7 +39,7 @@ def test_b3_rows_match_machine_recount():
 def test_b3_aggregate_is_additive_over_pre_b3():
     mult = sum(v[0] for v in B3_ROWS.values())
     lin = sum(v[1] for v in B3_ROWS.values())
-    assert (PRE_B3_MULT + mult, PRE_B3_LIN + lin) == (6219, 608)
+    assert (PRE_B3_MULT + mult, PRE_B3_LIN + lin) == (8179, 860)
 
 
 def test_no_existing_pin_mutated():

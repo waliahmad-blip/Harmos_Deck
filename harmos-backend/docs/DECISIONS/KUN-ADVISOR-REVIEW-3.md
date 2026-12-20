@@ -1075,3 +1075,49 @@ separation) and lifts the eps_commit ceiling from 2^-224 toward
 2^-992, clearing headroom for R5 (DEEP-FRI). Collision resistance
 stays ~2^256 (SHA-512 birthday on the first wide-digest component
 binds). NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+
+<!-- KUN-R5-DEEPQIR-LANDING-BEGIN -->
+## R5 DEEP-QIR landing (2026-12-21, plain-text append)
+
+R5 lands DEEP-QIR round-0 on the raw FRI layer, both languages.
+Protocol: commit the LDE of the trace polynomial over the extended
+domain E (size s*n0, s=16), fold E down to the size-s column, sample
+query points z uniformly from E, reconstruct f (degree < n0) from
+deep_evals via Lagrange interpolation, and check every opening against
+f(z) AND the committed leaf. Terminal: f restricted to D_s, Merkle-
+committed as its own root. Fold-round alphas follow fs_alpha(j+1,
+roots[j]); DEEP_ALPHA is not used in the fold chain.
+
+Ledger effect: eps_prox = 51 * (log2(16) + log2(16)) = 2^-408 (was
+2^-204). eps_FS = 2^-348 (unchanged). eps_commit = 2^-224 now BINDS.
+Union bound 1/(2^-408 + 2^-348 + 2^-224) rounds to 224.0. The end-to
+figure moves ~204 -> ~224, commit-bound. FriConfig CURRENT/TARGET:
+deep_blowup=16.
+
+Honest tags: (1) the 408-bit proximity is DEEP-QIR-conjectured pending
+E1 theorem mapping -- same status class as the old "[conjectured]"
+132-era tag; (2) R4 (wide digest) remains structural hardening only,
+it did NOT move the figure; (3) NO_I300_END_TO_END_FIGURE_ESTABLISHED
+stands; (4) the 51q deployment does not change the experimental
+proven Thm 3.3 bound.
+
+Bugs fixed en route (run 4 caught them, all owned): raw-FRI Rust
+parity break (FS draws on 64-byte sha512 vs Python's 128-byte wide;
+query_seed/query_index now [u8;128]; leaf_hash 4-BE encoding matches
+Python oracle); _lagrange_coeffs paper-tiger (constant-1 output made
+every DEEP check vacuous); accumulate.py python-side R4 miss (links
+now 128-byte wide, matches accumulate.rs); deep fold alpha sequencing
+(fs_alpha(j+1, roots[j])). R2/R4 repin tail cleared: fourteen, m5,
+k6b1_verifier_hardening, cuda_fri reshape, degree_binding + r1
+stride-11 alphas, recursion.py 11*rounds error string, ratchet B3
+ground truth (1353,200,1553)/(1023,202,1225), challenge_discipline
+rho->v3 ext11 11-tuple, batched._fold int-embed 11-wide.
+
+Known red after R5: cuda GPU .so emits pre-R4 64-byte hashes (kernel
+source not in repo; CPU is wide; byte-match test stays red until the
+kernel rebuilds wide). identity_funnel/synod_live environmental
+(HARMOS_BAZAR_SIGNER_SEED absent from CI env).
+
+Verification: Python KUN battery green (deep 8/8, raw fri 81/81,
+full R5 set 120/120, repin rerun 174/174). Rust lib 219/219.
+<!-- KUN-R5-DEEPQIR-LANDING-END -->

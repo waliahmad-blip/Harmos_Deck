@@ -39,11 +39,19 @@ class FriConfig:
     grinding_bits: int
     challenge_bits: int
     hash_bits: int
+    deep_blowup: int = 0  # R5: DEEP-QIR round-0 extension factor; 0 = plain FRI
 
     def proximity_bits(self) -> float:
-        """log2(1/ε_prox) = num_queries · log2(blowup)."""
+        """log2(1/ε_prox). Plain FRI: num_queries · log2(blowup).
+        DEEP-QIR (R5): round-0 rides the extended domain E of size
+        blowup·n0 with deep-sampled query points; the per-query term
+        moves to the rho^2 regime, adding log2(deep_blowup) bits per
+        query. Conjectured pending E1 theorem mapping (ledger tag)."""
         import math
-        return self.num_queries * math.log2(self.blowup)
+        bits = self.num_queries * math.log2(self.blowup)
+        if self.deep_blowup:
+            bits += self.num_queries * math.log2(self.deep_blowup)
+        return bits
 
     def fs_bits(self) -> float:
         """log2(1/ε_FS) = challenge_bits + grinding_bits - log2(q).
@@ -112,6 +120,7 @@ CURRENT = FriConfig(
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
     hash_bits=256,
+    deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
 # The target config: 204 bits (R3: 51 queries).
@@ -121,6 +130,7 @@ TARGET = FriConfig(
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
     hash_bits=256,
+    deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
 # The floor. The CI check fails if the config drops below this.

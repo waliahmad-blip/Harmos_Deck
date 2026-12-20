@@ -276,7 +276,7 @@ def verify_degree_binding(cert) -> tuple[bool, str]:
     if s.T < 1 or s.f < 1 or s.r < 1:
         return False, "nonpositive structural parameter"
     if len(s.alphas) != 11 * s.r:
-        return False, f"alphas count {len(s.alphas)} != 4*rounds {4 * s.r}"
+        return False, f"alphas count {len(s.alphas)} != 11*rounds {11 * s.r}"
     if len(s.cb) != s.f:
         return False, f"cb count {len(s.cb)} != arity {s.f}"
     if len(s.nv) > s.T:

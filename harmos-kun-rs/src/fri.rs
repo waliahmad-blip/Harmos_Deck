@@ -87,9 +87,12 @@ pub fn domain(size: usize) -> Vec<u64> {
 
 // ---------- merkle ----------
 pub fn leaf_hash(v: u64) -> [u8; 128] {
-    let mut buf = Vec::with_capacity(LEAF_PREFIX.len() + 8);
+    // Python oracle (fri.py leaf_hash): 4-BE value encoding. The u64's
+    // high bytes are zero; truncating to 4 keeps the hashed byte string
+    // identical to the Python side (field elements < 2^32).
+    let mut buf = Vec::with_capacity(LEAF_PREFIX.len() + 4);
     buf.extend_from_slice(LEAF_PREFIX);
-    buf.extend_from_slice(&v.to_be_bytes());
+    buf.extend_from_slice(&(v as u32).to_be_bytes());
     wide_sha(&buf)
 }
 fn node_hash(l: &[u8; 128], r: &[u8; 128]) -> [u8; 128] {
@@ -164,6 +167,10 @@ pub struct FriProof {
     pub roots: Vec<[u8; 128]>,
     pub final_values: [u64; 2],
     pub queries: Vec<Vec<QueryRound>>,
+    // R5 DEEP-QIR: zero for plain proofs (byte-parity preserved).
+    pub deep_s: usize,
+    pub deep_evals: Vec<u64>,
+    pub term_values: Vec<u64>,
 }
 
 // ---------- fiat-shamir ----------
@@ -174,9 +181,9 @@ fn fs_alpha(round: usize, root: &[u8; 128]) -> u64 {
     let mut buf = ALPHA_PREFIX.to_vec();
     buf.extend_from_slice(&be4(round));
     buf.extend_from_slice(root);
-    fp_from_bytes(&sha512(&buf))
+    fp_from_bytes(&wide_sha(&buf))
 }
-fn query_seed(roots: &[[u8; 128]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 64] {
+fn query_seed(roots: &[[u8; 128]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 128] {
     let mut buf = QUERY_PREFIX.to_vec();
     for r in roots {
         buf.extend_from_slice(r);
@@ -185,12 +192,12 @@ fn query_seed(roots: &[[u8; 128]], finals: &[u64; 2], n0: usize, q: usize) -> [u
     buf.extend_from_slice(&(finals[1] as u32).to_be_bytes());
     buf.extend_from_slice(&be4(n0));
     buf.extend_from_slice(&be4(q));
-    sha512(&buf)
+    wide_sha(&buf)
 }
-fn query_index(seed: &[u8; 64], t: usize, n0: usize) -> usize {
+fn query_index(seed: &[u8; 128], t: usize, n0: usize) -> usize {
     let mut buf = seed.to_vec();
     buf.extend_from_slice(&be4(t));
-    (fp_from_bytes(&sha512(&buf)) as usize) % n0
+    (fp_from_bytes(&wide_sha(&buf)) as usize) % n0
 }
 
 // ---------- fold ----------
@@ -264,7 +271,7 @@ pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
         queries.push(chain);
     }
 
-    Ok(FriProof { n0, roots, final_values, queries })
+    Ok(FriProof { n0, roots, final_values, queries, deep_s: 0, deep_evals: vec![], term_values: vec![] })
 }
 
 // ---------- verifier ----------
@@ -352,6 +359,225 @@ pub fn verify(proof: &FriProof) -> Result<bool, String> {
                 if proof.final_values[qr.idx % half] != predicted {
                     return Ok(false);
                 }
+            }
+        }
+    }
+    Ok(true)
+}
+
+
+// ---------- R5: DEEP-QIR deep path (Python oracle: fri.py prove_deep/verify_deep) ----------
+const DEEP_ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-ALPHA";
+const DEEP_SEED_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-SEED";
+
+pub fn lagrange_coeffs(evals: &[u64], n: usize) -> Vec<u64> {
+    // Direct O(n^2) basis construction, mirrors Python _lagrange_coeffs.
+    let dom = domain(n);
+    let mut coeffs = vec![0u64; n];
+    for j in 0..n {
+        // numerator: prod_{k!=j} (x - w_k), ascending coeffs
+        let mut num = vec![1u64];
+        for k in 0..n {
+            if k == j { continue; }
+            let mut shifted = vec![0u64];
+            shifted.extend_from_slice(&num);
+            let wk = dom[k];
+            for i in 0..num.len() + 1 {
+                let a = shifted[i];
+                let b = if i < num.len() { fp_mul(wk, num[i]) } else { 0 };
+                shifted[i] = fp_sub(a, b);
+            }
+            num = shifted;
+        }
+        let mut denom = 1u64;
+        for k in 0..n {
+            if k != j {
+                denom = fp_mul(denom, fp_sub(dom[j], dom[k]));
+            }
+        }
+        let scale = fp_mul(evals[j], fp_inv(denom));
+        for (i, c) in num.iter().enumerate() {
+            coeffs[i] = fp_add(coeffs[i], fp_mul(*c, scale));
+        }
+    }
+    coeffs
+}
+
+pub fn horner(coeffs: &[u64], x: u64) -> u64 {
+    let mut acc = 0u64;
+    for c in coeffs.iter().rev() {
+        acc = fp_add(fp_mul(acc, x), *c);
+    }
+    acc
+}
+
+pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProof, String> {
+    let n0 = evals.len();
+    if n0 < 2 || !n0.is_power_of_two() {
+        return Err(format!("eval count must be a power of two >= 2; got {n0}"));
+    }
+    if s < 2 || !s.is_power_of_two() {
+        return Err(format!("deep blowup s must be a power of two >= 2; got {s}"));
+    }
+    if num_queries < 1 {
+        return Err("num_queries must be >= 1".into());
+    }
+    for v in evals {
+        if *v >= FP {
+            return Err(format!("evaluation {v} outside field"));
+        }
+    }
+    let m = s * n0;
+    let coeffs = lagrange_coeffs(evals, n0);
+    let dom_e = domain(m);
+    let lde: Vec<u64> = dom_e.iter().map(|w| horner(&coeffs, *w)).collect();
+    let leaves: Vec<[u8; 128]> = lde.iter().map(|v| leaf_hash(*v)).collect();
+    let root0 = merkle_root(&leaves);
+    let mut roots = vec![root0];
+    let mut leaves_per_round = vec![leaves];
+    let mut layers = vec![lde.clone()];
+    let mut cur: Vec<u64> = lde;
+    while cur.len() > s {
+        let i = roots.len();
+        let leaves: Vec<[u8; 128]> = cur.iter().map(|v| leaf_hash(*v)).collect();
+        let root = merkle_root(&leaves);
+        let alpha = if i == 1 {
+            fp_from_bytes(&wide_sha(&[DEEP_ALPHA_PREFIX.clone(), &be4(0), &roots[0]].concat()))
+        } else {
+            fs_alpha(i, &roots[i - 1])
+        };
+        let half = cur.len() / 2;
+        let dom = domain(cur.len());
+        let mut nxt = vec![0u64; half];
+        for j in 0..half {
+            nxt[j] = fold(cur[j], cur[j + half], dom[j], alpha);
+        }
+        roots.push(root);
+        leaves_per_round.push(leaves);
+        layers.push(cur.clone());
+        cur = nxt;
+    }
+    // DEEP terminal: f restricted to D_s, committed as its own root.
+    let dom_s = domain(s);
+    let term_values: Vec<u64> = dom_s.iter().map(|w| horner(&coeffs, *w)).collect();
+    let term_leaves: Vec<[u8; 128]> = term_values.iter().map(|v| leaf_hash(*v)).collect();
+    let term_root = merkle_root(&term_leaves);
+    roots.push(term_root);
+    let final_values = [term_values[0], term_values[1]];
+    let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
+    for r in &roots { seed_buf.extend_from_slice(r); }
+    for v in &term_values { seed_buf.extend_from_slice(&be4(*v as usize)); }
+    seed_buf.extend_from_slice(&be4(n0));
+    seed_buf.extend_from_slice(&be4(m));
+    seed_buf.extend_from_slice(&be4(num_queries));
+    let seed = wide_sha(&seed_buf);
+    let mut queries: Vec<Vec<QueryRound>> = Vec::with_capacity(num_queries);
+    for t in 0..num_queries {
+        let mut j = (fp_from_bytes(&wide_sha(&[seed.to_vec(), be4(t).to_vec()].concat())) as usize) % m;
+        let mut chain: Vec<QueryRound> = Vec::with_capacity(roots.len() - 1);
+        for (i, leaves) in leaves_per_round.iter().enumerate() {
+            let ni = m >> i;
+            let half = ni / 2;
+            let idx2 = (j + half) % ni;
+            chain.push(QueryRound {
+                idx: j,
+                idx2,
+                v1: layers[i][j],
+                v2: layers[i][idx2],
+                path1: merkle_path(leaves, j),
+                path2: merkle_path(leaves, idx2),
+            });
+            j %= half;
+        }
+        queries.push(chain);
+    }
+    Ok(FriProof {
+        n0, roots, final_values, queries,
+        deep_s: s,
+        deep_evals: evals.to_vec(),
+        term_values,
+    })
+}
+
+pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool, String> {
+    if proof.deep_s < 2 || !proof.deep_s.is_power_of_two() {
+        return Ok(false);
+    }
+    let s = proof.deep_s;
+    let n0 = proof.n0;
+    let m = s * n0;
+    if n0 < 2 || !n0.is_power_of_two() {
+        return Ok(false);
+    }
+    if proof.deep_evals.len() != n0 {
+        return Ok(false);
+    }
+    if proof.term_values.len() != s {
+        return Ok(false);
+    }
+    for v in &proof.deep_evals { if *v >= FP { return Ok(false); } }
+    for v in &proof.term_values { if *v >= FP { return Ok(false); } }
+    let fold_rounds = m.trailing_zeros() as usize - s.trailing_zeros() as usize + 1;
+    if proof.roots.len() != fold_rounds + 1 {
+        return Ok(false);
+    }
+    let q = proof.queries.len();
+    if q < 1 { return Ok(false); }
+    if let Some(mq) = min_queries { if q < mq { return Ok(false); } }
+    let coeffs = lagrange_coeffs(&proof.deep_evals, n0);
+    let dom_e = domain(m);
+    let dom_s = domain(s);
+    for k in 0..s {
+        if horner(&coeffs, dom_s[k]) != proof.term_values[k] {
+            return Ok(false);
+        }
+    }
+    let term_leaves: Vec<[u8; 128]> = proof.term_values.iter().map(|v| leaf_hash(*v)).collect();
+    if merkle_root(&term_leaves) != *proof.roots.last().unwrap() {
+        return Ok(false);
+    }
+    let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
+    for r in &proof.roots { seed_buf.extend_from_slice(r); }
+    for v in &proof.term_values { seed_buf.extend_from_slice(&be4(*v as usize)); }
+    seed_buf.extend_from_slice(&be4(n0));
+    seed_buf.extend_from_slice(&be4(m));
+    seed_buf.extend_from_slice(&be4(q));
+    let seed = wide_sha(&seed_buf);
+    for (t, chain) in proof.queries.iter().enumerate() {
+        let z = (fp_from_bytes(&wide_sha(&[seed.to_vec(), be4(t).to_vec()].concat())) as usize) % m;
+        if chain[0].idx != z { return Ok(false); }
+        if !merkle_verify(&proof.roots[0], &leaf_hash(chain[0].v1), z, &chain[0].path1, m) {
+            return Ok(false);
+        }
+        if chain[0].v1 != horner(&coeffs, dom_e[z]) { return Ok(false); }
+        if !merkle_verify(&proof.roots[0], &leaf_hash(chain[0].v2), chain[0].idx2, &chain[0].path2, m) {
+            return Ok(false);
+        }
+    }
+    for chain in &proof.queries {
+        if chain.len() != fold_rounds { return Ok(false); }
+        for (i, qr) in chain.iter().enumerate() {
+            let ni = m >> i;
+            let half = ni / 2;
+            if qr.idx >= ni || qr.idx2 != (qr.idx + half) % ni { return Ok(false); }
+            if qr.v1 >= FP || qr.v2 >= FP { return Ok(false); }
+            if i > 0 {
+                if !merkle_verify(&proof.roots[i], &leaf_hash(qr.v1), qr.idx, &qr.path1, ni) {
+                    return Ok(false);
+                }
+                if !merkle_verify(&proof.roots[i], &leaf_hash(qr.v2), qr.idx2, &qr.path2, ni) {
+                    return Ok(false);
+                }
+            }
+            let x = domain(ni)[qr.idx % half];
+            // Prover sequencing: fold round j uses fs_alpha(j+1, roots[j]).
+            let alpha = fs_alpha(i + 1, &proof.roots[i]);
+            let (first, second) = if qr.idx < half { (qr.v1, qr.v2) } else { (qr.v2, qr.v1) };
+            let predicted = fold(first, second, x, alpha);
+            if i + 1 < chain.len() {
+                let nxt_qr = &chain[i + 1];
+                if nxt_qr.idx != qr.idx % half { return Ok(false); }
+                if nxt_qr.v1 != predicted { return Ok(false); }
             }
         }
     }

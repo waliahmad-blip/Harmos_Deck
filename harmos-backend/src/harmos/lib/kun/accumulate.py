@@ -18,12 +18,18 @@ from dataclasses import dataclass
 from harmos.lib.kun.recursion import Certificate, verify_inner
 
 CHAIN_DOMAIN = b"kun/accum/link/v1\x00"
-ZERO_PREV = bytes(64)
+_WIDE_A = b"KUN-ACCUM-WIDE-A-V1"
+_WIDE_B = b"KUN-ACCUM-WIDE-B-V1"
+ZERO_PREV = bytes(128)  # R4: 128-byte links
 P = 2130706433
 
 
 def _h(*parts: bytes) -> bytes:
-    return hashlib.sha512(b"".join(parts)).digest()
+    """R4: 1024-bit domain-separated digest, mirrors fri.py _sha."""
+    msg = b"".join(parts)
+    a = hashlib.sha512(_WIDE_A + msg).digest()
+    c = hashlib.sha512(_WIDE_B + msg + a).digest()
+    return a + c
 
 
 @dataclass
@@ -44,19 +50,19 @@ class Accumulator:
 
 def parse(blob: bytes) -> Accumulator:
     """Strict wire parser: exact lengths, count == len(links), count >= 1."""
-    if len(blob) < 64 + 4:
+    if len(blob) < 128 + 4:
         raise ValueError("accumulator wire too short")
     off = 0
-    tip = blob[off:off + 64]
-    off += 64
+    tip = blob[off:off + 128]
+    off += 128
     n = int.from_bytes(blob[off:off + 4], "big")
     off += 4
-    if n < 1 or len(blob) < off + n * 64 + 4:
+    if n < 1 or len(blob) < off + n * 128 + 4:
         raise ValueError("accumulator wire length mismatch")
     links = []
     for i in range(n):
-        links.append(blob[off + i * 64:off + (i + 1) * 64])
-    off += n * 64
+        links.append(blob[off + i * 128:off + (i + 1) * 128])
+    off += n * 128
     count = int.from_bytes(blob[off:off + 4], "big")
     if count != n:
         raise ValueError("accumulator count field disagrees with link count")

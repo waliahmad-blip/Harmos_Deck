@@ -182,7 +182,7 @@ def _fold(vals: list[int], alpha, f: int) -> list[int]:
     if len(vals) % f:
         raise ValueError("fold requires level length divisible by fold factor")
     if isinstance(alpha, int):
-        alpha = (alpha, 0, 0, 0)
+        alpha = (alpha,) + (0,) * 10  # R2: F_{p^11} embed
     out: list[int] = []
     for i in range(0, len(vals), f):
         acc = _ef.ZERO

@@ -17,11 +17,12 @@ def test_folding_bound_is_the_live_fri_config_total():
     b = bind_sourced_bounds(CURRENT)
     expected = "2^-%.2f" % CURRENT.total_bits()
     assert b[ClassKind.FOLDING] == expected
-    # CURRENT is the R3 config: 51 queries, challenge_bits=340 (F_{p^11}),
-    # total 204.0 (eps_prox=51*4=2^-204 binding; eps_FS=2^-348 negligible;
-    # eps_commit=2^-224 negligible; union bound rounds to 204.0 — the
-    # pre-R3 132.0 had eps_prox=2^-132 binding alone at 33 queries)
-    assert abs(CURRENT.total_bits() - 204.0) < 0.01, CURRENT.total_bits()
+    # CURRENT is the R5 config: 51 queries, challenge_bits=340 (F_{p^11}),
+    # deep_blowup=16 (DEEP-QIR round-0). eps_prox=51*(4+4)=2^-408;
+    # eps_FS=2^-348; eps_commit=2^-224 now BINDS; union bound
+    # 1/(2^-408 + 2^-348 + 2^-224) rounds to 224.0. History: pre-R5 204.0
+    # had eps_prox=2^-204 binding alone (R3); pre-R3 132.0 at 33 queries.
+    assert abs(CURRENT.total_bits() - 224.0) < 0.01, CURRENT.total_bits()
 
 def test_batching_bound_is_schwartz_zippel_koalabear():
     b = bind_sourced_bounds(CURRENT)

@@ -54,8 +54,11 @@ def test_target_config_reaches_128() -> None:
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_proximity_bits() -> None:
-    """ε_prox = blowup^(-num_queries), so bits = num_queries · log2(blowup)."""
+    """ε_prox = blowup^(-num_queries) plain; R5 DEEP-QIR adds
+    deep_blowup bits per query (round-0 rides the extended domain)."""
     expected = CURRENT.num_queries * math.log2(CURRENT.blowup)
+    if CURRENT.deep_blowup:
+        expected += CURRENT.num_queries * math.log2(CURRENT.deep_blowup)
     assert abs(CURRENT.proximity_bits() - expected) < 1e-9
 
 

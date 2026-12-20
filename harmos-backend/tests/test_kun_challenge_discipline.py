@@ -109,13 +109,13 @@ def test_batched_challenge_independent_recompute():
         expect = int.from_bytes(hashlib.sha512(b"".join(parts)).digest()[:16], "big") % kb.P
         got = kb._challenge(*parts)
         assert got == expect, "production challenge derivation drifted"
-    # R1: the rho tag yields the F_{p^4} ext draw (tag kun/batch/rho/v2),
-    # one sha512 split 4x16 bytes mod P -- mirroring alpha_ext exactly.
+    # R2: the rho tag dispatches to the F_{p^11} ext draw (tag
+    # kun/batch/rho/v3, ext_field11), an 11-tuple -- mirroring alpha_ext11.
     from harmos.lib.kun import challenge_sites as cs
     parts = (b"kun/batch/rho", b"\x00" * 64)
-    d = hashlib.sha512(cs.TAG_RHO_EXT + b"\x00" * 64).digest()
-    expect4 = tuple(int.from_bytes(d[i * 16:(i + 1) * 16], "big") % kb.P for i in range(4))
-    assert kb._challenge(*parts) == expect4, "rho ext derivation drifted"
+    expect11 = cs.rho_base_ext11(b"\x00" * 64)
+    assert kb._challenge(*parts) == expect11, "rho ext derivation drifted"
+    assert len(expect11) == 11, "R2: rho ext draw is F_{p^11}, 11 coefficients"
 
 
 def test_batched_challenge_deterministic_domain_separated_in_range():

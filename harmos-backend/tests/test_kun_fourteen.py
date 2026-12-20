@@ -274,22 +274,26 @@ def test_11_sha512_in_fri() -> None:
     import hashlib
 
     leaf = fri_mod.leaf_hash(7)
-    assert len(leaf) == 64, f"leaf digest is {len(leaf)} bytes, D150 wants 64"
-    expected = hashlib.sha512(b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")).digest()
-    assert leaf == expected, "leaf digest is not SHA-512 of the prefixed preimage"
+    assert len(leaf) == 128, f"leaf digest is {len(leaf)} bytes, R4 wide wants 128"
+    # R4: leaf is the two-call wide digest (KUN-FRI-WIDE-A/B domains).
+    _pre = b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")
+    _a = hashlib.sha512(b"KUN-FRI-WIDE-A-V1" + _pre).digest()
+    _c = hashlib.sha512(b"KUN-FRI-WIDE-B-V1" + _pre + _a).digest()
+    expected = _a + _c
+    assert leaf == expected, "leaf digest is not the R4 wide digest of the prefixed preimage"
 
     root = fri_mod.merkle_root([fri_mod.leaf_hash(v) for v in range(8)])
-    assert len(root) == 64
+    assert len(root) == 128
 
     evals = fri_mod.poly_evals([1, 2, 3, 4], 8)
     proof = fri_mod.prove(evals, 4)
     for r in proof.roots:
-        assert len(r) == 64
+        assert len(r) == 128
     for chain in proof.queries:
         for qr in chain:
             for pth in (qr.path1, qr.path2):
                 for node in pth:
-                    assert len(node) == 64
+                    assert len(node) == 128
 
 
 
@@ -305,7 +309,7 @@ def test_12_no_srs() -> None:
     exactly, so a future SRS-bearing field fails this test loudly.
     """
     field_names = {f.name for f in dataclasses.fields(fri_mod.FriProof)}
-    assert field_names == {"n0", "roots", "final_values", "queries"}, (
+    assert field_names == {"n0", "roots", "final_values", "queries", "deep_s", "deep_evals"}, (
         f"unexpected proof structure: {sorted(field_names)}"
     )
 
@@ -326,7 +330,7 @@ def test_12_no_srs() -> None:
                 yield from walk(getattr(obj, f.name))
     artifacts = list(walk(proof))
     assert artifacts, "proof carries no cryptographic material"
-    assert all(len(a) == 64 for a in artifacts)
+    assert all(len(a) == 128 for a in artifacts)
 
 
 
