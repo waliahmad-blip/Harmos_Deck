@@ -124,3 +124,45 @@ M6 ProofMetadata truthfulness does not discharge E1 theorem mapping, E2
 theorem specification, or page-image residuals. E3 remains blocked with status
 `NO_I300_END_TO_END_FIGURE_ESTABLISHED`.
 <!-- M6-E3-RELATION-END -->
+
+<!-- KUN-E3-FIGURE-DRAFT-BEGIN -->
+## E3 figure draft (2026-12-20, computed live from FriConfig CURRENT + bind_sourced_bounds)
+
+**Verifier version:** V-D (R1-full verifier strengthening, per KUN-SOUNDNESS-VERSIONS.md).
+**Security game:** interactive, Fiat-Shamir oracle model.
+**FriConfig:** CURRENT — 33 queries, blowup 16, 24-bit grinding, 124-bit challenge space (quartic extension of KoalaBear, exact log2(p^4) = 123.95 rounded to 124), 256-bit hash (SHA-512).
+
+### Four-term ledger composition (KUN-SOUNDNESS-LEDGER.md)
+
+- ε_prox = 2^-132.00 (33 queries × log2(16) = 132 bits proximity)
+- ε_FS = 2^-132.00 (124 challenge bits + 24 grinding bits − 16 oracle-query loss)
+- ε_commit = 2^-224.00 (256 hash bits − 32 query loss)
+- Grinding divides the FS term (2^24 work per transcript attempt).
+
+Composed: ε_total = ε_prox + ε_FS + ε_commit ≈ 2^-131.00 (union bound, dominated by the smallest term).
+
+**End-to-end figure: ~131 bits** (V-D, interactive FS-oracle game, FriConfig CURRENT).
+
+### Link-4 class composition (relation_link4.py bind_sourced_bounds)
+
+- Structural: 0 (deterministic identities — rhopow/apow chains, caught-or-fail).
+- Batching: 2^-(31·q) = 2^-1023 (q=33 independent per-query rho evaluations, Schwartz-Zippel on the rho-batching identity, K6-B1 duplicate-idx0 rejection enforces the q-fold scaling).
+- Folding: 2^-131.00 (FriConfig total_bits, FS lives inside this term).
+
+Composed: ε_total = ε_batching + ε_folding ≈ 2^-131.00 (union bound).
+
+### Sourcing backbone (E1/E2 discharged)
+
+- Raw FRI fold = Haboeck Eq (3) a_i=2 identity (d83306c): fiber {x,−x} over y=x², F0=(f(x)+f(−x))/2, F1=(f(x)−f(−x))/(2x), λ=α. Domain chain D_{i+1}=⟨ω_i²⟩=π(D_i) exact. Terminal = full degree-1 polynomial reveal.
+- Recursion layer = Haboeck Thm 2 / BCI+20 Thm 8.3 batched-FRI structure (2b7e88f): build_cs rho_q-power accumulation (F_{p^4} schoolbook ext-mul, x⁴=x+5) + targets_of fold targets = Eq (7) batching term with K6-B1 hard rho_q binding.
+- Two-layer field split: fri.py raw layer on p=3·2^30+1 (Harmos), batched.py on KoalaBear. E1's KoalaBear citation correct for the batching layer.
+
+### Remaining residuals (E3 blocker list)
+
+1. Eq (7) constants page-image confirmation (advisor's paper copy — the only E2 residual).
+2. Link-3 execution: delta bookkeeping (fold-consistency + terminal-constancy → "accepted combined word is delta-close to SOME degree-<k codeword"), l·eps factor in ledger (present: l_sum), density handoff to Link-4.
+3. FS transcript-order argument (M5 order recorded, KUN-FS-REDUCTION-APPLICABILITY.md rows open).
+4. Advisor review of the final figure.
+
+**NO_I300_END_TO_END_FIGURE_ESTABLISHED stands** until the advisor signs off on the Eq (7) page image and reviews the final figure. The ~131-bit figure above is the draft; it is not yet the established figure.
+<!-- KUN-E3-FIGURE-DRAFT-END -->

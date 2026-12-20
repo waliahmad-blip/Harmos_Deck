@@ -938,3 +938,19 @@ E2 residuals 4 -> 1 (only Eq (7) page-image confirmation remains,
 needs advisor's paper copy). No ledger number changed.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
 <!-- /KUN-E2-RECURSION-RECONCILIATION-LEDGER -->
+
+<!-- KUN-E3-FIGURE-DRAFT-LEDGER -->
+E3 figure draft landed 2026-12-20: ~131 bits end-to-end (V-D verifier,
+interactive FS-oracle game, FriConfig CURRENT 33q/16x/24g/124cb).
+Four-term ledger composition: eps_prox=2^-132, eps_FS=2^-132,
+eps_commit=2^-224, composed ~2^-131 (union bound). Link-4 class
+composition: structural=0, batching=2^-1023 (q=33 SZ evaluations),
+folding=2^-131, composed ~2^-131. Sourcing backbone discharged:
+raw fold = Haboeck a_i=2 identity (d83306c), recursion layer =
+Haboeck Thm 2 / BCI+20 Thm 8.3 batched structure (2b7e88f), two-layer
+field split recorded. Remaining E3 residuals: Eq (7) page-image
+(advisor's paper copy), Link-3 execution (delta bookkeeping, l*eps,
+density handoff), FS transcript-order argument, advisor review of
+final figure. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands until
+advisor sign-off. No ledger number changed.
+<!-- /KUN-E3-FIGURE-DRAFT-LEDGER -->
