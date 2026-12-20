@@ -27,7 +27,7 @@
       ],
       "serialize_len": 5612,
       "serialize_sha512": "d7f3a9ee1478006fa251937d331f031954c9f8f5f70af1cd4f4c2eb2e405daef06fc88b40ca1c0fd07f44df1f7c339dbd1d7c94ea7e008f527d559437b5935af",
-      "chain_section_end_offset": 0,
+      "chain_section_end_offset": 1164,
       "queries": [
         {
           "idx0": 39,
@@ -332,7 +332,7 @@
       ],
       "serialize_len": 3486,
       "serialize_sha512": "02df60fbd519096b52fcc91997136d9fe26b93dfc81b0f6d70c83828c4f84bd9a28ccc004cd3970d9330cf03dcc6408b5b3f09049a3231dd9fb1e98475f4a458",
-      "chain_section_end_offset": 0,
+      "chain_section_end_offset": 844,
       "queries": [
         {
           "idx0": 1,
