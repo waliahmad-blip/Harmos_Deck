@@ -504,3 +504,77 @@ No row of S18 is a figure. Established number remains the Thm 3.3 floor:
 76.11 bits at 33 queries. Every rung of this ladder waits on the S15
 folding lemma (Break 3, FS alpha-uniformity/grinding) - the same gate at
 300 bits and at 20000.
+
+## S19 - Break 3: FS alpha-uniformity and the grinding factor (draft-only)
+
+Status: DRAFT. No figure moves. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+The proven Thm 3.3 floor (76.11 bits at 33 queries) is untouched.
+
+### S19.1 What Break 3 is
+S15.2 needs the fold challenges alpha_k uniform and independent of the
+committed vector. In verify_deep they are not drawn at random:
+  alpha_k = fp_from_bytes(_sha(ALPHA_PREFIX || roots[k-1] || k)) mod FP,
+and the query seed is _sha(DEEP_SEED_PREFIX || statement || all roots ||
+final_values || n0 || m || q). Both are deterministic functions of the
+commitment, so the SZ union bound of S15.3 step 2 does not apply to the
+deployed path without a random-oracle (or grinding) argument.
+
+### S19.2 The c-curve, full E (measured 2026-12-22, n0=16 s=16 m=256 N=4000)
+A committed column c = g + e with |supp e| = delta*m, one interactive query
+(the verifier opens z and z+m/2 and binds both to the interpolant):
+
+  delta  supp   reject    c_emp = reject/delta   1-(1-delta)^2
+  0.01      3   0.0217         2.18              0.0199
+  0.02      5   0.0345         1.73              0.0396
+  0.05     13   0.1052         2.11              0.0975
+  0.10     26   0.2005         2.01              0.1900
+  0.20     51   0.3365         1.68              0.3600
+  0.30     77   0.5060         1.69              0.5100
+  0.50    128   0.7492         1.50              0.7500
+
+Reading: reject = 1-(1-delta)^2 to sampling error, so c = 2. The fall of
+c_emp below 2 at large delta is the quadratic term, not a weaker constant.
+(One row, delta=0.20, is ~3 sigma low at N=4000; N=40000 recommended.)
+
+### S19.3 The E\D correction (S15.4 candidate checked)
+In the S15.1 model g agrees with f on D = every s-th element, so delta lives
+on E\D (fraction 1-1/s of E). A query hits D with probability 1/s and then
+both opened positions are in D (m/2 is a multiple of s), so detection is 0.
+With delta_eff = delta/(1-1/s) the per-query detection is
+  (1-1/s)*(2*delta_eff - delta_eff^2) = 2*delta - delta^2/(1-1/s),
+so c = 2 survives the correction at leading order; the correction is
+negative and O(delta^2). Support drawn from E\D only, N=20000:
+
+  delta  supp   reject    c_emp    pred 2d-d^2/(1-1/s)
+  0.01      3   0.0234    2.345            0.0199
+  0.02      5   0.0385    1.925            0.0396
+  0.05     13   0.0989    1.978            0.0973
+  0.10     26   0.1941    1.940            0.1893
+  0.20     51   0.3613    1.806            0.3573
+  0.30     77   0.5054    1.685            0.5040
+
+### S19.4 The FS lift (stated obligation, not proven)
+Model _sha as a random oracle. Conditioned on the committed roots the oracle
+output alpha_k is uniform on its range (mod the mod-FP bias of S15.4) and
+independent of values the adversary fixed before the call. For an adversary
+making at most Q_H oracle queries, a union bound over its attempts gives
+  Pr_FS[accept] <= Q_H * [ (1 - c*delta)^q  +  t*(s*n0)/|F| ].
+Q_H is the grinding factor. It is why "no 93-bit grinding" is a rule and not
+a preference: the bound is only as strong as 2^-T / Q_H.
+Consequences that follow and are not optional:
+  - any claimed T must state a Q_H bound; no Q_H is bounded anywhere in the
+    tree today;
+  - both terms must be <= 2^-(T + log2 Q_H). At Q_H = 2^93 that shifts the
+    S17 ladder: the query count grows by 93/0.32669 = 285 queries (300 bits:
+    919 -> 1204, n0 1024 -> 2048) and the field degree grows by 93/30.9887
+    = 3 degrees (300 bits: degree 11 -> 14, 300+93+log2(t*s*n0) = 410.3 bits).
+
+### S19.5 What is still not a theorem
+- The random-oracle model is a model: standard, public-hash, but an
+  assumption, not a proof about SHA-512.
+- The mod-FP bias of fp_from_bytes(_sha(...)) is unquantified (S15.4); the
+  unbiased extractor already exists for the query index
+  (_unbiased_query_index) and is the obvious route for the challenges.
+- Q_H is unbounded in-tree.
+- The batched-layer analogue (F_{p^11} challenges, Phase 1 full opening) has
+  the same shape with |F| = P^11; the degeneracy term becomes t*(s*n0)/P^11.
