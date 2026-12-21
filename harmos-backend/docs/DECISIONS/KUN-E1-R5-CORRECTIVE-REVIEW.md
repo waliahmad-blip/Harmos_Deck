@@ -299,3 +299,73 @@ Break 2 — the paired terminal check tests evenness, not constancy: take `f(x) 
 Break 3 — FS/adaptive: α_i are derived from previous roots. The SZ argument needs α uniform and independent of the committed vector, or a random-oracle argument with a grinding bound. The inspected raw/deep path has no verified grinding/nonce argument, so the interactive conditional result is not a deployed FS bound. The `+24` grinding credit and the `deep_blowup` figure remain unestablished.
 
 Conclusion: the fold chain does not add a proven Ω(δ) detection bound beyond the §12 round-0 analysis. The `deep_blowup` term, `51 * log2(16) = 204` additional config bits, stays refuted as a soundness claim; `204`, `224`, and `408` remain config arithmetic only. If pursued, the next proof obligation is a terminal constancy test that opens enough terminal positions to distinguish even nonconstant terminals, plus an FS α-uniformity/grinding argument.
+
+## 15. Phase 2 — folding/proximity lemma (formalization, draft-only)
+
+### 15.1 Setup
+
+Raw deep layer. `E = domain(s*n0)` over the Harmos field `FP = 3221225473`,
+`D` = every s-th element of `E`. `f` = committed LDE vector on `E` (Merkle,
+wide digest). `g` = unique polynomial of degree `< n0` with `g|_D = f|_D`.
+Fold chain: `t = log2(n0)` rounds of the Haboeck `a_i = 2` fold
+(`F0 = (f(x)+f(-x))/2`, `F1 = (f(x)-f(-x))/(2x)`, `lambda = alpha_k`),
+challenges `alpha_k = FS("HARMOS-FRI-DEEP-ALPHA", roots[k-1], k)` reduced
+`mod FP`. Terminal column `T` = final folded column, size `s`.
+
+### 15.2 Target statement (conditional — not yet proven)
+
+Let `delta = d(f, g|_E) / |E|`. Then:
+
+    Pr[verify_deep accepts a committed f with d(f, g|_E) >= delta*|E|]
+      <= (1 - c*delta)^q  +  t * (s*n0) / FP
+
+where `q` = query count, `c` is an absolute constant from the per-query
+interpolant binding, and the second term is the union bound over the `t`
+FS fold challenges for the terminal-constancy degeneracy (SZ: a nonzero
+polynomial of degree `<= s*n0` vanishes at a uniform `alpha in F_FP` with
+probability `<= s*n0 / FP`).
+
+### 15.3 Proof skeleton
+
+1. Linearity. Each fold round is linear in the committed vector; the
+   terminal column is `T = L(f)` for a fixed linear map `L` determined by
+   `(alpha_1..alpha_t)`. Terminal constancy is `s-1` linear conditions on
+   `f`.
+2. Degeneracy. For fixed non-constant `f`, the set of challenge tuples
+   making `T` constant is the zero set of a nonzero polynomial in
+   `(alpha_1..alpha_t)` of degree `<= t * s * n0` (each round multiplies
+   degree by at most the fold's rational-map degree). SZ over `F_FP^t`
+   gives `<= t * s * n0 / FP` per coordinate; union bound over rounds.
+   At `n0 = 256, s = 16, t = 8`: `8 * 4096 / 2^31.58 ~ 2^-18.6`.
+3. Per-query detection. Given the committed root, a query opens two
+   antipodal positions and binds both values to the interpolant of
+   `deep_evals` (section 4C/4A hardening). A forger whose `f` is
+   `delta`-far from `g|_E` is caught at a random position with
+   probability `>= c*delta` (this is the step that needs the actual
+   argument — see 15.4).
+4. Composition: accept requires surviving all `q` queries AND terminal
+   constancy AND the statement binding, giving the 15.2 bound.
+
+### 15.4 Open steps (the actual work)
+
+- Step 3 constant `c`: the interpolant binding catches a far vector at a
+  random antipodal pair with probability related to `delta`, but the
+  antipodal structure (both positions in `D` or both outside) means the
+  effective detection event is on `E \ D` positions only. Need the exact
+  relation between `delta` over `E` and detection probability over the
+  `s`-sparse query pattern. Candidate: delta_eff = delta * (1 - 1/s)
+  since a fraction 1/s of E positions are in D and always agree with g.
+- FS alpha-uniformity (Break 3): `fp_from_bytes(_sha(...)) mod FP` —
+  the mod-FP reduction has relative bias <= 1/floor(FP/m) per draw;
+  for the challenge alphabet FP itself the reduction is exact-uniform
+  only if the digest is reduced over a multiple of FP. Quantify the
+  bias or route challenges through the unbiased extractor.
+- The lemma as stated is for the raw deep layer. The batched layer
+  (KoalaBear, F_{p^11} challenges, Phase 1 full opening) needs the
+  analogous statement with FP replaced by P^11 — the degeneracy term
+  becomes t * s * n0 / P^11, astronomically smaller.
+
+### 15.5 Status
+
+DRAFT. No figure moves. `NO_I300_END_TO_END_FIGURE_ESTABLISHED` stands.
+The proven Thm 3.3 floor (76.11 bits at 33 queries) is untouched.
