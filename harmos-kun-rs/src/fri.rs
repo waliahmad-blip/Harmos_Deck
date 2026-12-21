@@ -174,6 +174,7 @@ pub struct FriProof {
     // R5 DEEP-QIR: zero for plain proofs (byte-parity preserved).
     pub deep_s: usize,
     pub deep_evals: Vec<u64>,
+    pub deep_statement: Vec<u8>,
     pub term_values: Vec<u64>,
 }
 
@@ -480,7 +481,7 @@ fn prove_impl(
         queries.push(chain);
     }
 
-    Ok(FriProof { n0, roots, final_values, queries, deep_s: 0, deep_evals: vec![], term_values: vec![] })
+    Ok(FriProof { n0, roots, final_values, queries, deep_s: 0, deep_evals: vec![], deep_statement: vec![], term_values: vec![] })
 }
 
 // ---------- verifier ----------
@@ -658,6 +659,15 @@ pub fn verify_configured(proof: &FriProof, config: RawFriConfig) -> Result<bool,
 // ---------- R5: DEEP-QIR deep path (Python oracle: fri.py prove_deep/verify_deep) ----------
 const DEEP_ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-ALPHA";
 const DEEP_SEED_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-SEED";
+const DEEP_STATEMENT_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-STATEMENT";
+
+pub fn deep_statement_commitment(evals: &[u64]) -> [u8; 128] {
+    let mut buf = DEEP_STATEMENT_PREFIX.to_vec();
+    for v in evals {
+        buf.extend_from_slice(&leaf_hash(*v));
+    }
+    wide_sha(&buf)
+}
 
 pub fn lagrange_coeffs(evals: &[u64], n: usize) -> Vec<u64> {
     // Direct O(n^2) basis construction, mirrors Python _lagrange_coeffs.
@@ -700,7 +710,7 @@ pub fn horner(coeffs: &[u64], x: u64) -> u64 {
     acc
 }
 
-pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProof, String> {
+pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: Option<&[u8]>) -> Result<FriProof, String> {
     let n0 = evals.len();
     if n0 < 2 || !n0.is_power_of_two() {
         return Err(format!("eval count must be a power of two >= 2; got {n0}"));
@@ -714,6 +724,14 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProo
     for v in evals {
         if *v >= FP {
             return Err(format!("evaluation {v} outside field"));
+        }
+    }
+    if let Some(root) = statement_root {
+        if root.len() != 128 {
+            return Err(format!("statement_root must be 128 bytes; got {}", root.len()));
+        }
+        if deep_statement_commitment(evals).as_slice() != root {
+            return Err("statement_root does not match deep_statement_commitment(evals)".into());
         }
     }
     let m = s * n0;
@@ -755,6 +773,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProo
     roots.push(term_root);
     let final_values = [term_values[0], term_values[1]];
     let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
+    if let Some(root) = statement_root { seed_buf.extend_from_slice(root); }
     for r in &roots { seed_buf.extend_from_slice(r); }
     for v in &term_values { seed_buf.extend_from_slice(&be4(*v as usize)); }
     seed_buf.extend_from_slice(&be4(n0));
@@ -785,11 +804,12 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProo
         n0, roots, final_values, queries,
         deep_s: s,
         deep_evals: evals.to_vec(),
+        deep_statement: statement_root.map(|r| r.to_vec()).unwrap_or_default(),
         term_values,
     })
 }
 
-pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool, String> {
+pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root: Option<&[u8]>) -> Result<bool, String> {
     if proof.deep_s < 2 || !proof.deep_s.is_power_of_two() {
         return Ok(false);
     }
@@ -807,6 +827,16 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool,
     }
     for v in &proof.deep_evals { if *v >= FP { return Ok(false); } }
     for v in &proof.term_values { if *v >= FP { return Ok(false); } }
+    if let Some(root) = statement_root {
+        if root.len() != 128 || proof.deep_statement != root {
+            return Ok(false);
+        }
+        if deep_statement_commitment(&proof.deep_evals).as_slice() != root {
+            return Ok(false);
+        }
+    } else if !proof.deep_statement.is_empty() {
+        return Ok(false);
+    }
     let fold_rounds = m.trailing_zeros() as usize - s.trailing_zeros() as usize + 1;
     if proof.roots.len() != fold_rounds + 1 {
         return Ok(false);
@@ -827,6 +857,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool,
         return Ok(false);
     }
     let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
+    if let Some(root) = statement_root { seed_buf.extend_from_slice(root); }
     for r in &proof.roots { seed_buf.extend_from_slice(r); }
     for v in &proof.term_values { seed_buf.extend_from_slice(&be4(*v as usize)); }
     seed_buf.extend_from_slice(&be4(n0));
@@ -1065,16 +1096,29 @@ mod tests {
     #[test]
     fn deep_roundtrip() {
         let evals = poly_evals(&[1, 2, 3, 5], 16);
-        let proof = prove_deep(&evals, 8, 2).unwrap();
-        assert!(verify_deep(&proof, None).unwrap());
+        let proof = prove_deep(&evals, 8, 2, None).unwrap();
+        assert!(verify_deep(&proof, None, None).unwrap());
     }
 
     #[test]
     fn deep_terminal_constancy_enforced() {
         let evals = poly_evals(&[1, 2, 3, 5], 16);
-        let mut proof = prove_deep(&evals, 1, 2).unwrap();
+        let mut proof = prove_deep(&evals, 1, 2, None).unwrap();
         let last = proof.queries[0].len() - 1;
         proof.queries[0][last].v2 = (proof.queries[0][last].v2 + 1) % FP;
-        assert!(!verify_deep(&proof, None).unwrap());
+        assert!(!verify_deep(&proof, None, None).unwrap());
+    }
+
+    #[test]
+    fn deep_statement_binding_roundtrip() {
+        let evals = poly_evals(&[1, 2, 3, 5], 16);
+        let root = deep_statement_commitment(&evals);
+        let proof = prove_deep(&evals, 8, 2, Some(&root)).unwrap();
+        assert!(verify_deep(&proof, None, Some(&root)).unwrap());
+        assert!(!verify_deep(&proof, None, None).unwrap());
+        let mut wrong = root;
+        wrong[0] ^= 1;
+        assert!(!verify_deep(&proof, None, Some(&wrong)).unwrap());
+        assert!(prove_deep(&evals, 8, 2, Some(&wrong)).is_err());
     }
 }

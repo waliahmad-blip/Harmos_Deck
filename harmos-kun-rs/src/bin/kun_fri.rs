@@ -130,7 +130,7 @@ fn main() {
         // prints "roots_csv | term_values_sp | idxs_csv"
         let s: usize = args[4].parse().expect("S");
         let evals: Vec<u64> = args[5..].iter().map(|a| a.parse().expect("eval")).collect();
-        let proof = harmos_kun_rs::fri::prove_deep(&evals, q, s).expect("prove_deep");
+        let proof = harmos_kun_rs::fri::prove_deep(&evals, q, s, None).expect("prove_deep");
         let roots: Vec<String> = proof.roots.iter()
             .map(|r| r.iter().map(|b| format!("{:02x}", b)).collect()).collect();
         let finals: Vec<String> = proof.term_values.iter().map(|v| v.to_string()).collect();

@@ -138,6 +138,7 @@ class FriProof:
     queries: list[list[QueryRound]]
     deep_s: int = 0
     deep_evals: tuple[int, ...] = ()
+    deep_statement: bytes = b""
 
 
 # ---------- fiat-shamir ----------
@@ -353,6 +354,7 @@ def poly_evals(coeffs: list[int], n: int) -> list[int]:
 # ---------- R5: DEEP-QIR deep path ----------
 DEEP_ALPHA_PREFIX = b"HARMOS-FRI-DEEP-ALPHA"
 DEEP_SEED_PREFIX = b"HARMOS-FRI-DEEP-SEED"
+DEEP_STATEMENT_PREFIX = b"HARMOS-FRI-DEEP-STATEMENT"
 
 
 def _lagrange_coeffs(evals: list[int], n: int) -> list[int]:
@@ -427,7 +429,12 @@ def verify_configured(proof: FriProof, config) -> bool:
     return verify(proof, config=config)
 
 
-def prove_deep(evals: list[int], num_queries: int, s: int = 16) -> FriProof:
+def deep_statement_commitment(evals) -> bytes:
+    """128-byte external statement commitment over base-domain evals."""
+    return _sha(DEEP_STATEMENT_PREFIX + b"".join(leaf_hash(int(v)) for v in evals))
+
+
+def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: bytes | None = None) -> FriProof:
     """DEEP-QIR: commit the LDE of the trace polynomial over the extended
     domain E (size s*n0), fold E down to a degree-<s column of size s, and
     sample query points z uniformly from E. The verifier reconstructs f
@@ -444,6 +451,11 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16) -> FriProof:
     for v in evals:
         if not 0 <= v < FP:
             raise ValueError(f"evaluation {v} outside field")
+    if statement_root is not None:
+        if len(statement_root) != 128:
+            raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
+        if deep_statement_commitment(evals) != statement_root:
+            raise ValueError("statement_root does not match deep_statement_commitment(evals)")
     m = s * n0
     coeffs = _lagrange_coeffs(evals, n0)
     dom_e = domain(m)
@@ -484,6 +496,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16) -> FriProof:
     final_values = term_vals
     seed = _sha(
         DEEP_SEED_PREFIX
+        + (statement_root or b"")
         + b"".join(roots)
         + b"".join(_be4(v) for v in final_values)
         + _be4(n0)
@@ -517,10 +530,11 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16) -> FriProof:
         queries=queries,
         deep_s=s,
         deep_evals=tuple(evals),
+        deep_statement=statement_root or b"",
     )
 
 
-def verify_deep(proof: FriProof, min_queries: int | None = None) -> bool:
+def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root: bytes | None = None) -> bool:
     if proof.deep_s < 2 or proof.deep_s & (proof.deep_s - 1) != 0:
         return False
     s = proof.deep_s
@@ -538,6 +552,13 @@ def verify_deep(proof: FriProof, min_queries: int | None = None) -> bool:
     for v in proof.final_values:
         if not 0 <= v < FP:
             return False
+    if statement_root is not None:
+        if len(statement_root) != 128 or proof.deep_statement != statement_root:
+            return False
+        if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
+            return False
+    elif proof.deep_statement:
+        return False
     # root-0 over E + (log2(m) - log2(s)) fold rounds down to the size-s column.
     fold_rounds = m.bit_length() - s.bit_length() + 1
     # fold_rounds E-roots + 1 terminal D_s root
@@ -564,6 +585,7 @@ def verify_deep(proof: FriProof, min_queries: int | None = None) -> bool:
         return False
     seed = _sha(
         DEEP_SEED_PREFIX
+        + (statement_root or b"")
         + b"".join(proof.roots)
         + b"".join(_be4(v) for v in proof.final_values)
         + _be4(n0)
