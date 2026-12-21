@@ -237,7 +237,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="terminal_condition_reaches_declared_terminal_degree",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_terminal_condition_reaches_declared_terminal_degree"),
             detail=(
                 "the fold must terminate at the declared terminal degree "
                 "for the theorem's induction to close"
