@@ -1,4 +1,4 @@
-use harmos_kun_rs::fri::{prove, verify, FriProof, FP};
+use harmos_kun_rs::fri::{prove, prove_configured, verify, verify_configured, FriProof, FP, RawFriConfig};
 use serde_json::{json, Value};
 
 fn parse_evals(args: &[String]) -> Result<Vec<u64>, String> {
@@ -11,7 +11,7 @@ fn hex128(v: &[u8; 128]) -> String {
     v.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn proof_json(proof: &FriProof) -> Value {
+fn proof_json_with_accept(proof: &FriProof, accept: bool) -> Value {
     let roots = proof.roots.iter().map(hex128).collect::<Vec<_>>();
     let queries: Vec<Vec<Value>> = proof
         .queries
@@ -38,8 +38,12 @@ fn proof_json(proof: &FriProof) -> Value {
         "roots": roots,
         "final_values": proof.final_values,
         "queries": queries,
-        "accept": verify(proof).unwrap_or(false)
+        "accept": accept
     })
+}
+
+fn proof_json(proof: &FriProof) -> Value {
+    proof_json_with_accept(proof, verify(proof).unwrap_or(false))
 }
 
 fn apply_mutation(proof: &mut FriProof, mutation: &str) -> Result<(), String> {
@@ -137,7 +141,9 @@ fn main() {
     let extra = match mode.as_str() {
         "tamperq" => 3,
         "tamperf" => 2,
+        "configured-mutate" => 3,
         "mutate" => 1,
+        "configured" => 2,
         _ => 0,
     };
 
@@ -160,6 +166,48 @@ fn main() {
         std::process::exit(2);
     }
 
+    if mode == "configured" || mode == "configured-mutate" {
+        let degree_bound: usize = params[0].parse().expect("D");
+        let blowup: usize = params[1].parse().expect("B");
+        let cfg = match RawFriConfig::new(n0, degree_bound, blowup, q) {
+            Ok(cfg) => cfg,
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(2);
+            }
+        };
+        let mut proof = match prove_configured(&evals, cfg) {
+            Ok(p) => p,
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
+            }
+        };
+        if mode == "configured" {
+            println!(
+                "{}",
+                serde_json::to_string(&proof_json_with_accept(
+                    &proof,
+                    verify_configured(&proof, cfg).unwrap_or(false)
+                ))
+                .expect("JSON serialization")
+            );
+            return;
+        }
+        if let Err(e) = apply_mutation(&mut proof, &params[2]) {
+            eprintln!("{e}");
+            std::process::exit(2);
+        }
+        println!(
+            "{}",
+            if verify_configured(&proof, cfg).unwrap_or(false) {
+                1
+            } else {
+                0
+            }
+        );
+        return;
+    }
     let mut proof = match prove(&evals, q) {
         Ok(p) => p,
         Err(e) => {
