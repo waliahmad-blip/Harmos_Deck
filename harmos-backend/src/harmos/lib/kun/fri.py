@@ -498,17 +498,23 @@ def verify_deep(proof: FriProof, min_queries: int | None = None) -> bool:
         + _be4(q)
     )
     for t, chain in enumerate(proof.queries):
+        if len(chain) != fold_rounds:
+            return False
         z = fp_from_bytes(_sha(seed + _be4(t))) % m
-        if chain[0].idx != z:
+        qr0 = chain[0]
+        if qr0.idx != z or qr0.idx2 != (z + m // 2) % m:
             return False
         # Round-0 leaf binding: opening must be the committed LDE leaf...
-        if not merkle_verify(proof.roots[0], leaf_hash(chain[0].v1), z, chain[0].path1, m):
+        if not merkle_verify(proof.roots[0], leaf_hash(qr0.v1), z, qr0.path1, m):
             return False
         # ...AND equal f(z) for the unique degree-<n0 polynomial consistent
         # with deep_evals. Both checks bind: leaf -> commit, f(z) -> DEEP.
-        if chain[0].v1 != _horner(coeffs, dom_e[z]):
+        if qr0.v1 != _horner(coeffs, dom_e[z]):
             return False
-        if not merkle_verify(proof.roots[0], leaf_hash(chain[0].v2), chain[0].idx2, chain[0].path2, m):
+        if not merkle_verify(proof.roots[0], leaf_hash(qr0.v2), qr0.idx2, qr0.path2, m):
+            return False
+        # The paired opening is bound to the same interpolant as well.
+        if qr0.v2 != _horner(coeffs, dom_e[qr0.idx2]):
             return False
     fold_rounds = m.bit_length() - s.bit_length() + 1
     for chain in proof.queries:

@@ -545,15 +545,19 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool,
     seed_buf.extend_from_slice(&be4(q));
     let seed = wide_sha(&seed_buf);
     for (t, chain) in proof.queries.iter().enumerate() {
+        if chain.len() != fold_rounds { return Ok(false); }
         let z = (fp_from_bytes(&wide_sha(&[seed.to_vec(), be4(t).to_vec()].concat())) as usize) % m;
-        if chain[0].idx != z { return Ok(false); }
-        if !merkle_verify(&proof.roots[0], &leaf_hash(chain[0].v1), z, &chain[0].path1, m) {
+        let qr0 = &chain[0];
+        let half0 = m / 2;
+        if qr0.idx != z || qr0.idx2 != (z + half0) % m { return Ok(false); }
+        if !merkle_verify(&proof.roots[0], &leaf_hash(qr0.v1), z, &qr0.path1, m) {
             return Ok(false);
         }
-        if chain[0].v1 != horner(&coeffs, dom_e[z]) { return Ok(false); }
-        if !merkle_verify(&proof.roots[0], &leaf_hash(chain[0].v2), chain[0].idx2, &chain[0].path2, m) {
+        if qr0.v1 != horner(&coeffs, dom_e[z]) { return Ok(false); }
+        if !merkle_verify(&proof.roots[0], &leaf_hash(qr0.v2), qr0.idx2, &qr0.path2, m) {
             return Ok(false);
         }
+        if qr0.v2 != horner(&coeffs, dom_e[qr0.idx2]) { return Ok(false); }
     }
     for chain in &proof.queries {
         if chain.len() != fold_rounds { return Ok(false); }
