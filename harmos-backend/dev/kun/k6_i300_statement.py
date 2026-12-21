@@ -220,7 +220,11 @@ SECTION_6 = SectionSpec(
     ),
     wires=(
         _wire("s6.fri_root", WireKind.COMMITTED, 6, "koalabear",
-              BindingStatus.UNBOUND, "root must be Fiat-Shamir bound to the transcript"),
+              BindingStatus.BOUND,
+              "Fiat-Shamir transcript binding: the query seed hashes every root "
+              "(DEEP_SEED_PREFIX + statement + roots + final_values + n0 + m + q); "
+              "root perturbation changes the seed --- "
+              "tests/test_kun_fri_hypothesis_closure.py::test_query_indices_transcript_bound"),
         _wire("s6.query_indices", WireKind.DERIVED, 6, "index",
               BindingStatus.UNBOUND, "33-query enforcement unverified in the complete verifier"),
         _wire("s6.merkle_openings", WireKind.DERIVED, 6, "koalabear",
