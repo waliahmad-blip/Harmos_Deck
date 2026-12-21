@@ -459,3 +459,48 @@ fail, bad_fz=16, seeds/alphas fixed point never converged 0/25) is the
 empirical confirmation that the S15 additive term is exactly the term doing
 the work. This ladder is what becomes available the day the S15 folding
 lemma (Break 3, FS alpha-uniformity/grinding) closes.
+
+## S18 - unbounded ladder: no ceiling, three costs (draft-only)
+
+S17 stops at 2000. It does not have to. Nothing in the construction
+saturates as T grows: q = ceil(T/0.32669) is linear, n0 = next power of
+two >= q, m = s*n0, t = log2(n0), and d = ceil((T + log2(t*m))/30.9887) is
+linear in T. Same tags as S17: config arithmetic, NOT ESTABLISHED.
+
+### S18.1 Extended ladder (s=16, base p=2130706433)
+
+  T      q       n0     m      t   deg   log2|F|    additive   d^2     wire      quantum
+  300    919     1024   2^14   10   11    340.88     2^-323    121     23 MB     ~2^150
+  500    1531    2048   2^15   11   17    526.81     2^-508    289     45 MB     ~2^250
+  1000   3061    4096   2^16   12   33    1022.63    2^-1003   1089    102 MB    ~2^500
+  2000   6122    8192   2^17   13   66    2045.25    2^-2025   4356    230 MB    ~2^1000
+  3000   9183    16384  2^18   14   98    3036.89    2^-3015   9604    388 MB    ~2^1500
+  4000   12244   16384  2^18   14   130   4028.53    2^-4007   16900   517 MB    ~2^2000
+  5000   15305   16384  2^18   14   163   5051.16    2^-5029   26569   647 MB    ~2^2500
+  10000  30610   32768  2^19   15   324   10040.33   2^-10017  104976  1.44 GB   ~2^5000
+  20000  61220   65536  2^20   16   647   20049.68   2^-20026  418609  3.2 GB    ~2^10000
+
+### S18.2 The three costs (and only three)
+1. Extension arithmetic: schoolbook d^2 base multiplications per field
+   multiply (121 at d=11; 9604 at d=98 = 79x; 104976 at d=324 = 868x).
+   Karatsuba d^1.585 is the obvious lever above ~2000 bits.
+2. Proof size, linear in q: roots are 128 B each (R4 wide digest); per
+   query chain 2 paths per round, path length log2(ni), 128 B per node;
+   fold_rounds = log2(m) - log2(s) + 1. Order 1.4 GB at 10000 bits is the
+   cost a user actually feels first.
+3. Two-adicity, the only arithmetic wall and far out. v2(p^d - 1) = 24 for
+   odd d and 24 + v2(d) for even d (LTE, p = 1 mod 4). The domain needs
+   L = log2(m) = log2(n0) + 4 <= v2. With odd d that caps log2(n0) <= 20,
+   i.e. T <= ~342,500 bits; past that pick even d with v2(d) >= L - 24,
+   so the ceiling never binds in practice.
+
+### S18.3 Quantum reading
+A T-bit classical forgery error is ~2^(T/2) quantum work (search halves
+the exponent). The quantum column above is the honest headline; the
+classical T is what S17's bound certifies.
+
+### S18.4 Gate unchanged
+No row of S18 is a figure. Established number remains the Thm 3.3 floor:
+76.11 bits at 33 queries. Every rung of this ladder waits on the S15
+folding lemma (Break 3, FS alpha-uniformity/grinding) - the same gate at
+300 bits and at 20000.
