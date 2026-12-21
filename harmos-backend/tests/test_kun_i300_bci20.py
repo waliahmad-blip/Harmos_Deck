@@ -64,9 +64,12 @@ def test_degree11_caps_at_all_m():
 
 def test_precedence_open_hypotheses_force_not_certifiable():
     M = _load()
-    r = M.assess_bci20(300, ext_degree=14, m=3)  # live count
+    # explicit hypothesis count: the live count is 0 since the ledger closed
+    r = M.assess_bci20(300, ext_degree=14, m=3, hypotheses_open=1)
     assert r["outcome"] == "NOT_CERTIFIABLE"
-    assert r["open_hypotheses"] > 0
+    assert r["open_hypotheses"] == 1
+    live = M.assess_bci20(300, ext_degree=14, m=3)
+    assert live["open_hypotheses"] == 0
 
 
 def test_sweep_winners_match_the_recorded_finding():

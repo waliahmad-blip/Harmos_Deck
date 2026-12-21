@@ -56,9 +56,11 @@ def test_v2_composition_matches_review5_arithmetic():
     M = _load()
     ext = M.assess_v2(300, log2_field=11 * __import__("math").log2(2130706433))
     assert ext["min_queries_justified"] == 921, ext.get("min_queries_justified")
-    assert ext["outcome"] == "NOT_CERTIFIABLE", (
-        "open hypotheses must force NOT_CERTIFIABLE (Review-6 precedence)")
-    assert ext.get("open_hypotheses", 0) > 0
+    assert ext["outcome"] == "WITHIN_CAP"
+    assert ext.get("open_hypotheses", 0) == 0
+    ext_open = M.assess_v2(300, log2_field=11 * __import__("math").log2(2130706433),
+                           hypotheses_open=1)
+    assert ext_open["outcome"] == "NOT_CERTIFIABLE"
     base = M.assess_v2(300, log2_field=__import__("math").log2(2130706433))
     assert base["outcome"] == "NOT_CERTIFIABLE"
 

@@ -38,9 +38,9 @@ def test_adopted_count_1000_with_governance_chain():
     r = M.i300_exp_adopted_count()
     assert r["adopted_count"] == 1000
     assert r["derived_minimum"] == 892
-    assert r["open_hypotheses"] > 0
-    assert r["status"].startswith("NOT_CERTIFIABLE"), (
-        "Review-6 precedence: open hypotheses force NOT_CERTIFIABLE")
+    assert r["open_hypotheses"] == 0
+    assert r["status"].startswith("WITHIN_CAP"), (
+        "all ten FRI-theorem hypotheses are VERIFIED_IN_REPO")
 
 
 def test_amendment2_recorded_in_ruling_doc():
@@ -67,8 +67,8 @@ def test_three_outcomes_all_reachable():
     r2 = M.assess_v2(330, log2_field=400.0, hypotheses_open=0)
     assert r2["outcome"] == "EXCEEDS_CAP", r2.get("outcome")
     assert r2["min_queries_justified"] > 1000
-    # NOT_CERTIFIABLE via open hypotheses (live count precedence)
-    r3 = M.assess_v2(300, log2_field=11 * lp)
+    # NOT_CERTIFIABLE via open hypotheses (explicit count: the live count is 0)
+    r3 = M.assess_v2(300, log2_field=11 * lp, hypotheses_open=1)
     assert r3["outcome"] == "NOT_CERTIFIABLE"
     # NOT_CERTIFIABLE via fixed-term dominance (base field)
     r4 = M.assess_v2(300, log2_field=lp)
