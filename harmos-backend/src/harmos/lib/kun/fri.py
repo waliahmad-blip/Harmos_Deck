@@ -620,11 +620,11 @@ def verify_deep(proof: FriProof, min_queries: int | None = None) -> bool:
                 if chain[i + 1].v1 != predicted:
                     return False
             else:
-                # last E-round folds to the size-s column; its values are
-                # the folded LDE, not final_values (which is f on D_s).
-                # The fold chain terminates at the size-s folded column;
-                # we verify the fold prediction is consistent with the
-                # next query round's v1 (already checked above) or, for
-                # the terminal round, that it equals the s-folded LDE col.
-                pass
+                # Terminal round: after log2(n0) folds the degree bound is
+                # < n0 / 2^log2(n0) = 1, so the size-s folded column is
+                # constant. The two openings must agree; this closes the
+                # previously discarded terminal fold. (final_values is f on
+                # D_s, a different object, and is bound separately above.)
+                if qr.v1 != qr.v2:
+                    return False
     return True

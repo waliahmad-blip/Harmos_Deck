@@ -744,7 +744,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize) -> Result<FriProo
         let root = merkle_root(&leaves);
         roots.push(root);
         leaves_per_round.push(leaves);
-        layers.push(cur.clone());
+        layers.push(nxt.clone());
         cur = nxt;
     }
     // DEEP terminal: f restricted to D_s, committed as its own root.
@@ -872,6 +872,11 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>) -> Result<bool,
                 let nxt_qr = &chain[i + 1];
                 if nxt_qr.idx != qr.idx % half { return Ok(false); }
                 if nxt_qr.v1 != predicted { return Ok(false); }
+            } else if qr.v1 != qr.v2 {
+                // Terminal round: after log2(n0) folds the degree bound is
+                // < 1, so the size-s folded column is constant. The two
+                // openings must agree (Python twin: verify_deep).
+                return Ok(false);
             }
         }
     }
@@ -1055,5 +1060,21 @@ mod tests {
         let first = unbiased_query_index(&seed, 0, 256);
         assert_eq!(first, unbiased_query_index(&seed, 0, 256));
         assert!(first < 256);
+    }
+
+    #[test]
+    fn deep_roundtrip() {
+        let evals = poly_evals(&[1, 2, 3, 5], 16);
+        let proof = prove_deep(&evals, 8, 2).unwrap();
+        assert!(verify_deep(&proof, None).unwrap());
+    }
+
+    #[test]
+    fn deep_terminal_constancy_enforced() {
+        let evals = poly_evals(&[1, 2, 3, 5], 16);
+        let mut proof = prove_deep(&evals, 1, 2).unwrap();
+        let last = proof.queries[0].len() - 1;
+        proof.queries[0][last].v2 = (proof.queries[0][last].v2 + 1) % FP;
+        assert!(!verify_deep(&proof, None).unwrap());
     }
 }
