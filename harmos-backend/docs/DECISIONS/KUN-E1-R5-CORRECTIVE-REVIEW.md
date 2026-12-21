@@ -934,3 +934,25 @@ founder-ruled a = 1633/2048 was a hair optimistic (its delta = 415/2048 =
 0.2026367 > delta_0).  Adopted: a = 817/1024, derived min 892, q(300) = 921
 (adopted count 1000 still covers it).
 Hypothesis #10 flipped to VERIFIED_IN_REPO.
+
+## S30 - all ten FRI-theorem hypotheses closed: WITHIN_CAP at 921 queries (R10)
+
+The hypothesis ledger (dev/kun/k6_i300_fri_theorem.py) now has
+VERIFIED_IN_REPO = 10, OPEN = 0, each with an enforcing artifact in
+tests/test_kun_fri_hypothesis_closure.py (plus integration).
+
+Reached ledger: dev/kun/k6_i300_budget_calculator.py
+  open_hypotheses = 0
+  derived_minimum = 892 (a = 817/1024, fixed term 9.40)
+  adopted_count   = 1000   margin = 108
+  outcome         = WITHIN_CAP
+  assess_v2(300, log2_field=11*log2(p)) -> WITHIN_CAP,
+      min_queries_justified = 921  (<= 1000 adopted)
+
+Statement wires: all BOUND (s5.accumulator_tip, s6.fri_root,
+s6.query_indices landed); two PINNED_OPEN remain (s1.power_sums[0],
+s5.accumulator).
+
+Caveats that still stand: the five Q300 red gates remain red; the
+statement gate stays open (pinned wires); advisor review of S26-S30 is
+the step that turns this into a published figure.

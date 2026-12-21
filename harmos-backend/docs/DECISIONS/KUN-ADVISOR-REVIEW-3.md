@@ -1209,3 +1209,10 @@ established number. No gate flipped.
 ## ADVISOR GATE RUN 2026-12-22 03:11 - 23/23 checks passed - draft sha256 049327b11f7ca8c68c2d3ff9ad3be985b98e62ef54d8b9c210ef24c742d1c8c3
 
 ## ADVISOR GATE RUN 2026-12-22 03:12 - 31/31 checks passed - draft sha256 049327b11f7ca8c68c2d3ff9ad3be985b98e62ef54d8b9c210ef24c742d1c8c3
+
+## ADVISOR LEDGER - R10: FRI theorem hypothesis ledger closed
+
+open_hypotheses 10 -> 0 (all VERIFIED_IN_REPO with enforcing artifacts).
+i300_exp_adopted_count(): WITHIN_CAP, derived_minimum 892, adopted 1000,
+margin 108. assess_v2(300, deg11): WITHIN_CAP, min_queries 921.
+Rate a = 817/1024 (delta_0 = 207/1024), bits/query 0.32581 (S29/R9).
