@@ -408,12 +408,14 @@ pub fn witness_from_query(pr: &BatchedProof, qp: &QueryProof, alphas: Option<&[u
         }
     }
     for j in 0..f { w[l.base_va + j] = w[l.base_cb + j * 11]; }
-    for k in 1..r {
+    for k in 1..r - 1 {
         assert!(k - 1 < qp.levels.len(), "missing K6-B1 intermediate level");
         let vals = &qp.levels[k - 1].values;
         assert_eq!(vals.len(), f, "level values length mismatch");
         for j in 0..f { w[l.base_va + k * f + j] = vals[j] % P; }
     }
+    // Phase 1: level r-1 is opened in full (last_level), not sampled.
+    for j in 0..f { w[l.base_va + (r - 1) * f + j] = qp.last_level[(qp.idx0 / f.pow(r as u32)) * f + j] % P; }
     for k in 0..r {
         let mut apow_chain: Vec<[u64; 11]> = Vec::with_capacity(f);
         apow_chain.push([1u64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -439,11 +441,13 @@ pub fn witness_from_query(pr: &BatchedProof, qp: &QueryProof, alphas: Option<&[u
     let mut i = qp.idx0;
     for k in 0..r {
         i /= f;
-        if k + 1 < r {
+        if k + 1 < r - 1 {
             assert!(k < qp.levels.len(), "missing K6-B1 target level");
             w[l.base_nv + k] = qp.levels[k].values[i % f] % P;
+        } else if k + 1 == r - 1 {
+            w[l.base_nv + k] = qp.last_level[i] % P;
         } else {
-            w[l.base_nv + k] = qp.qfinal % P;
+            w[l.base_nv + k] = qp.terminal_values[i] % P;
         }
     }
     (l, w)

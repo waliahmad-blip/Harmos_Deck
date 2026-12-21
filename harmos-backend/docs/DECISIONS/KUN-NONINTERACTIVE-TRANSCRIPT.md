@@ -38,7 +38,10 @@ order:
 9. for each query:
    - `chain_roots.length` as 4-byte big-endian integer;
    - `chain_roots` as exactly `r` roots of 128 bytes each (R4 wide digest);
-   - `qfinal` as 16-byte big-endian integer.
+   - `last_level.length` as 4-byte big-endian integer;
+   - `last_level` as `final_size * fold_factor` values of 16 bytes each (full level r-1);
+   - `terminal_values.length` as 4-byte big-endian integer;
+   - `terminal_values` as `final_size` values of 16 bytes each (full terminal, fold-checked).
 10. final-root section length as 4-byte big-endian integer.
 11. exactly one final root as 128 bytes for honest proofs (R4 wide digest).
 12. `final_values.length` as 4-byte big-endian integer.

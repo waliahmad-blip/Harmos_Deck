@@ -66,12 +66,12 @@ def test_tampered_level_values_rejected():
     assert reason
 
 
-def test_tampered_qfinal_rejected():
+def test_tampered_terminal_values_rejected():
     pr = _honest(2)
-    pr.queries[0].qfinal ^= 1
+    pr.queries[0].terminal_values[0] ^= 1
     ok, reason = kb.batched_verify(pr)
     assert not ok
-    assert reason == "fold_final"
+    assert reason == "fold_full_tail"
 
 
 def test_tampered_chain_roots_len_rejected():

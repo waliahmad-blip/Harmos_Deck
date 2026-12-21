@@ -451,7 +451,7 @@ def witness_from_query(pr, qp, alphas=None):
 
     for j in range(f):
         w[L.base_va + j] = w[L.base_cb + j * 11]
-    for k in range(1, r):
+    for k in range(1, r - 1):
         if k - 1 >= len(qp.levels):
             raise ValueError("missing K6-B1 intermediate level")
         vals = qp.levels[k - 1].values
@@ -459,6 +459,9 @@ def witness_from_query(pr, qp, alphas=None):
             raise ValueError("level values length mismatch")
         for j in range(f):
             w[L.base_va + k * f + j] = int(vals[j]) % P
+    # Phase 1: level r-1 is opened in full (last_level), not sampled.
+    for j in range(f):
+        w[L.base_va + (r - 1) * f + j] = int(qp.last_level[(qp.idx0 // (f ** r)) * f + j]) % P
 
     for k in range(r):
         apow_chain = [(1,) + (0,) * 10]
@@ -481,12 +484,14 @@ def witness_from_query(pr, qp, alphas=None):
     i = qp.idx0
     for k in range(r):
         i //= f
-        if k + 1 < r:
+        if k + 1 < r - 1:
             if k >= len(qp.levels):
                 raise ValueError("missing K6-B1 target level")
             w[L.base_nv + k] = int(qp.levels[k].values[i % f]) % P
+        elif k + 1 == r - 1:
+            w[L.base_nv + k] = int(qp.last_level[i]) % P
         else:
-            w[L.base_nv + k] = int(getattr(qp, "qfinal", 0)) % P
+            w[L.base_nv + k] = int(qp.terminal_values[i]) % P
 
     return L, w
 

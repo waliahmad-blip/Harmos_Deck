@@ -265,7 +265,8 @@ pub struct QueryProof {
     pub path0: Vec<(u8, [u8; 128])>,
     pub levels: Vec<LevelQuery>,
     pub chain_roots: Vec<[u8; 128]>,
-    pub qfinal: u64,
+    pub last_level: Vec<u64>,
+    pub terminal_values: Vec<u64>,
 }
 
 #[derive(Clone, Debug)]
@@ -376,7 +377,8 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
             .collect();
         let path0 = range_path(&stacks[0], base0, f);
         let mut lqs = Vec::new();
-        let levels_to_disclose = chain_levels_q.len().saturating_sub(1);
+        // Phase 1: sampled levels k = 1..r-2, then the FULL last two levels.
+        let levels_to_disclose = chain_levels_q.len().saturating_sub(2);
         for k in 1..levels_to_disclose {
             i /= f;
             let base_k = (i / f) * f;
@@ -386,11 +388,11 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize, fold_f
                 path: range_path(&chain_stacks_q[k], base_k, f),
             });
         }
-        let exp_pow = (chain_levels_q.len() as u32) - 1;
-        let qfinal = chain_levels_q.last().unwrap()[idx0 / f.pow(exp_pow)];
+        let last_level = chain_levels_q[chain_levels_q.len() - 2].clone();
+        let terminal_values = chain_levels_q.last().unwrap().clone();
         queries.push(QueryProof {
             idx0, group0, path0, levels: lqs,
-            chain_roots: chain_roots_q[..r].to_vec(), qfinal,
+            chain_roots: chain_roots_q[..r].to_vec(), last_level, terminal_values,
         });
     }
     BatchedProof {
@@ -421,15 +423,28 @@ pub fn verify(pr: &BatchedProof) -> bool {
         if qp.idx0 >= pr.n0 { return false; }
         if qp.group0.len() != f || qp.group0.iter().any(|g| g.len() != t_count) { return false; }
         if qp.group0.iter().flatten().any(|v| *v >= P) { return false; }
-        if qp.levels.len() + 1 != r { return false; }
+        if qp.levels.len() + 2 != r { return false; }
+        if qp.last_level.len() != pr.final_size * f { return false; }
+        if qp.terminal_values.len() != pr.final_size { return false; }
+        if qp.last_level.iter().any(|v| *v >= P) || qp.terminal_values.iter().any(|v| *v >= P) { return false; }
         if qp.chain_roots.len() != r { return false; }
         if qp.chain_roots[0] != pr.root0 { return false; }
         let rho_q = crate::challenge_sites_v3::rho_q_ext11(&pr.root0, qp.idx0);
         let combined: Vec<u64> = (0..f).map(|j| combine_ext11(rho_q, &qp.group0[j])).collect();
         let leaves0: Vec<[u8; 128]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
         if !verify_range(&leaves0, &qp.path0, &pr.root0) { return false; }
+        // Phase 1: full opening of the last two levels — root-check the
+        // FULL last level, then fold it fully and require equality with
+        // the FULL terminal (no terminal root is carried; the fold is
+        // the authentication).
+        {
+            let ll_leaves: Vec<[u8; 128]> = qp.last_level.iter().map(|v| leafk(*v)).collect();
+            if merkle_levels(&ll_leaves).last().unwrap()[0] != qp.chain_roots[r - 1] { return false; }
+            let alpha_last = crate::challenge_sites_v3::alpha_ext11(&qp.chain_roots[r - 1], r - 1);
+            if fold(&qp.last_level, alpha_last, f) != qp.terminal_values { return false; }
+        }
         let mut i = qp.idx0;
-        for k in 0..r {
+        for k in 0..r - 1 {
             let vals: Vec<u64> = if k == 0 {
                 combined.clone()
             } else {
@@ -449,11 +464,10 @@ pub fn verify(pr: &BatchedProof) -> bool {
                 apow = ext_mul11(apow, alpha_qk);
             }
             i /= f;
-            if k + 1 < r {
+            if k + 1 < r - 1 {
                 if expected[0] != qp.levels[k].values[i % f] as u64 { return false; }
-            } else {
-                if i >= pr.final_size { return false; }
-                if expected[0] != qp.qfinal { return false; }
+            } else if expected[0] != qp.last_level[i] {
+                return false;
             }
         }
     }
@@ -473,7 +487,10 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
     for qp in &pr.queries {
         o.extend_from_slice(&(qp.chain_roots.len() as u32).to_be_bytes());
         for cr in &qp.chain_roots { o.extend_from_slice(cr); }
-        o.extend_from_slice(&(qp.qfinal as u128).to_be_bytes());
+        o.extend_from_slice(&(qp.last_level.len() as u32).to_be_bytes());
+        for v in &qp.last_level { o.extend_from_slice(&enc(*v)); }
+        o.extend_from_slice(&(qp.terminal_values.len() as u32).to_be_bytes());
+        for v in &qp.terminal_values { o.extend_from_slice(&enc(*v)); }
     }
     let final_roots: Vec<[u8; 128]> = pr.round_roots.last().copied().into_iter().collect();
     o.extend_from_slice(&(final_roots.len() as u32).to_be_bytes());
@@ -565,7 +582,7 @@ pub fn wide_sha(b: &[u8]) -> [u8; 128] {
     #[test]
     fn tampered_level_values_rejected() {
         let mut pr = prove(&sample_traces(), 256, 16, 8, 4);
-        pr.queries[0].levels[0].values[0] ^= 1;
+        pr.queries[0].last_level[0] ^= 1;
         assert!(!verify(&pr));
     }
 }

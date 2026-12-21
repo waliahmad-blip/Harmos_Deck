@@ -246,7 +246,8 @@ class QueryProof:
     path0: list[tuple[int, bytes]]
     levels: list[LevelQuery]
     chain_roots: list[bytes] = field(default_factory=list)
-    qfinal: int = 0  # K6-B1: per-query chain terminal at position i
+    last_level: list[int] = field(default_factory=list)  # Phase 1: full level r-1
+    terminal_values: list[int] = field(default_factory=list)  # Phase 1: full terminal
 
 
 @dataclass
@@ -364,19 +365,20 @@ def batched_prove(
         # (chain_stacks_q / chain_roots_q) — the soundness anchor for
         # this query's rho_q challenge.
         lqs: list[LevelQuery] = []
-        # K6-B1: disclose exactly r-1 intermediate levels. The terminal
-        # folded value is carried by qfinal, not by another LevelQuery.
-        for k in range(1, len(chain_levels_q) - 1):
+        # Phase 1 full opening: sampled levels for k = 1..r-2, then the
+        # FULL last two levels (level r-1 and the terminal). The terminal
+        # is no longer a single sampled qfinal.
+        for k in range(1, len(chain_levels_q) - 2):
             i //= f
             base_k = (i // f) * f
             lqs.append(LevelQuery(
                 values=list(chain_levels_q[k][base_k:base_k + f]),
                 path=_range_path(chain_stacks_q[k], base_k, f),
             ))
-        qfinal = chain_levels_q[-1][idx0 // (f ** (len(chain_levels_q) - 1))]
         queries.append(QueryProof(idx0, group0, path0, lqs,
                                   chain_roots=list(chain_roots_q[:r]),
-                                  qfinal=qfinal))
+                                  last_level=list(chain_levels_q[-2]),
+                                  terminal_values=list(chain_levels_q[-1])))
     return BatchedProof(T, n0, final_size, q, f, root0, rho[0], roots[-1:], final_values, queries)
 
 def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
@@ -424,8 +426,14 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
             return False, "group0_shape"
         if any(not (0 <= v < P) for g in qp.group0 for v in g):
             return False, "group0_range"
-        if len(qp.levels) + 1 != r:
+        if len(qp.levels) + 2 != r:
             return False, "levels_len"
+        if len(qp.last_level) != pr.final_size * f:
+            return False, "last_level_len"
+        if len(qp.terminal_values) != pr.final_size:
+            return False, "terminal_len"
+        if any(not (0 <= v < P) for v in qp.last_level) or any(not (0 <= v < P) for v in qp.terminal_values):
+            return False, "tail_range"
         rho_q = _challenge(b"kun/batch/rho", pr.root0,
                            qp.idx0.to_bytes(4, "big"))
         if len(qp.chain_roots) != r:
@@ -438,8 +446,19 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
         leaves0 = [_leaf0(qp.group0[j]) for j in range(f)]
         if not _verify_range(leaves0, qp.path0, pr.root0):
             return False, "path0"
+        # Phase 1: full opening of the last two levels — root-check both
+        # full levels, then fold the FULL last level and require equality
+        # with the FULL terminal (not a single sampled qfinal).
+        if merkle_levels([_leafk(v) for v in qp.last_level])[-1][0] != qp.chain_roots[r - 1]:
+            return False, "last_level_root"
+        # No terminal root is carried (chain_roots has exactly r entries,
+        # levels 0..r-1); the terminal is authenticated by the full fold
+        # of the root-checked last_level.
+        alpha_last = _challenge(b"kun/batch/alpha", qp.chain_roots[r - 1], (r - 1).to_bytes(4, "big"))
+        if _fold(qp.last_level, alpha_last, f) != qp.terminal_values:
+            return False, "fold_full_tail"
         i = qp.idx0
-        for k in range(r):
+        for k in range(r - 1):
             if k == 0:
                 vals = combined
             else:
@@ -460,14 +479,11 @@ def batched_verify(pr: BatchedProof) -> tuple[bool, str]:
                 apow = _ef.mul(apow, alpha_qk)
             expected = expected[0]
             i //= f
-            if k + 1 < r:
+            if k + 1 < r - 1:
                 if expected != qp.levels[k].values[i % f]:
                     return False, f"fold{k}"
-            else:
-                if i >= pr.final_size:
-                    return False, "final_idx"
-                if expected != qp.qfinal:
-                    return False, "fold_final"
+            elif expected != qp.last_level[i]:
+                return False, "fold_last"
     return True, "ok"
 
 
@@ -492,7 +508,10 @@ def serialize(pr: BatchedProof) -> bytes:
         out += len(qp.chain_roots).to_bytes(4, "big")
         for cr in qp.chain_roots:
             out += cr
-        out += qp.qfinal.to_bytes(16, "big")
+        out += len(qp.last_level).to_bytes(4, "big")
+        out += b"".join(_enc(v) for v in qp.last_level)
+        out += len(qp.terminal_values).to_bytes(4, "big")
+        out += b"".join(_enc(v) for v in qp.terminal_values)
     final_roots = pr.round_roots[-1:]
     out += len(final_roots).to_bytes(4, "big")
     for rt in final_roots:

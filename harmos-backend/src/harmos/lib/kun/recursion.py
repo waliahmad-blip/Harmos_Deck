@@ -147,12 +147,14 @@ def targets_of(pr, qp, alphas):
     out = []
     for k in range(r):
         i //= f
-        if k + 1 < r:
+        if k + 1 < r - 1:
             if k >= len(qp.levels):
                 raise ValueError("missing K6-B1 target level")
             out.append(int(qp.levels[k].values[i % f]))
+        elif k + 1 == r - 1:
+            out.append(int(qp.last_level[i]))
         else:
-            out.append(int(getattr(qp, "qfinal", pr.final_values[i])))
+            out.append(int(qp.terminal_values[i]))
     return out
 
 
