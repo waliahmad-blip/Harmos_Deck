@@ -400,3 +400,62 @@ perturbation on B = last 64 positions and measures the resulting
 delta and acceptance. That number is the empirical detection
 threshold for the statement-bound layer and feeds section 15.2's
 constant c.
+
+## S17 - soundness target ladder 300 / 500 / 1000 / 2000 (draft-only)
+
+Status: planning arithmetic only. Nothing in S17 is an established figure.
+All of it is config arithmetic on the founder-ruled conservative per-query
+reading (a = 1633/2048 = 0.797363 -> -log2(a) = 0.32669 bits/query, the
+Thm 3.3 floor). No theorem is imported; the S15 folding lemma remains OPEN
+and is the gate on every row below.
+
+### S17.1 Query count
+q = ceil(T / 0.32669). The sampler dedupes without replacement with hard
+q <= n0, so n0 = next power of two >= q (s = 16 terminal, t = number of FS
+fold challenges = log2(n0)).
+
+  T=300   q=919   n0=1024   m=s*n0=2^14   t=10
+  T=500   q=1531  n0=2048   m=2^15         t=11
+  T=1000  q=3061  n0=4096   m=2^16         t=12
+  T=2000  q=6122  n0=8192   m=2^17         t=13
+
+### S17.2 The additive term is the wall
+S15 bound: Pr[accept] <= (1 - c*delta)^q + t*(s*n0)/|F|.
+The second term is field-size bound, not a query bound: keeping it under
+2^-T needs log2|F| >= T + log2(t*s*n0). Over the KoalaBear base
+p = 2130706433 (log2(p) = 30.9887):
+
+  T=300   need 317.32   deg 11   log2|F| 340.88    additive 2^-323.55
+  T=500   need 518.46   deg 17   log2|F| 526.81    additive 2^-508.35
+  T=1000  need 1019.58  deg 33   log2|F| 1022.63   additive 2^-1003.04
+  T=2000  need 2020.70  deg 66   log2|F| 2045.25   additive 2^-2024.55
+
+Consequences:
+- The current F_{p^11} (x^11 + x^10 + 4, 340.88 bits) is exactly sized for
+  the 300-bit target with ~23.5 bits of headroom, and cannot carry 500.
+- 500 needs degree 17; 1000 needs degree 33; 2000 needs degree 66. Each is
+  a new extension field, not a parameter turn.
+- The Harmos raw field FP = 3221225473 (31.585 bits) is NOT the
+  soundness-carrying field for any figure above ~10 bits: its own additive
+  term at n0=8192 is 2^(20.7-31.585) = 2^-10.9, and the base-field commit
+  term (~2^-9.4 at N=2^20) blows any large budget.
+- Two-adicity survives every rung: v2(p^d - 1) >= 24 (d=17,33 odd ->
+  v2(p-1)=24; d=66 even -> 24+1+v2(66)-1 = 25) >= log2(m) = 17.
+
+### S17.3 Quantum
+A T-bit classical forgery error gives ~2^(T/2) quantum work: 500 classical
+-> ~2^250, 1000 -> ~2^500, 2000 -> ~2^1000. For 300-bit QUANTUM the
+classical error must be ~600 bits (q=1837, n0=2048, deg 20, 619.77 bits).
+
+### S17.4 Cross-check flagged, not edited
+At S15's own parameters (n0=256, s=16, t=8) the formula t*(s*n0)/|F| gives
+2^-16.59, while the S15 text notes ~2^-18.6. Two bits. Not edited here
+(draft-only, advisor-gated); flagged for the S15 reconciliation pass.
+
+### S17.5 The gate
+No row of S17.1-S17.3 is a figure. The only established number remains the
+Thm 3.3 floor: 76.11 bits at 33 queries. S16's bisect (FOLDED_CONST first
+fail, bad_fz=16, seeds/alphas fixed point never converged 0/25) is the
+empirical confirmation that the S15 additive term is exactly the term doing
+the work. This ladder is what becomes available the day the S15 folding
+lemma (Break 3, FS alpha-uniformity/grinding) closes.
