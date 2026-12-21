@@ -369,3 +369,34 @@ probability `<= s*n0 / FP`).
 
 DRAFT. No figure moves. `NO_I300_END_TO_END_FIGURE_ESTABLISHED` stands.
 The proven Thm 3.3 floor (76.11 bits at 33 queries) is untouched.
+
+## 16. Empirical forgery measurement (2026-12-22, draft-only)
+
+### 16.1 Regime A: no statement binding — δ=1.000 forgery, 10/10 accepted
+
+Configuration: n0=16, s=16, m=256, q=8, TF=4 fold rounds.
+Forger: constant column c = [v]*256, forged deep_evals = [v]*16
+(a different polynomial entirely), terminal D_s root appended,
+openings c[z] = v = f_forged(z) for all queried positions, fold
+chain consistent by construction (constant folds to constant under
+any alpha).
+
+Result: verify_deep(proof, min_queries=8, statement_root=None)
+accepts 10/10 trials at delta = 1.000 — every E-position differs
+from the honest LDE. The legacy raw deep path has ZERO soundness
+against statement redefinition: the verifier binds deep_evals to
+nothing external, so the forger simply declares a different trace.
+
+Consequence: the section-4C statement binding (deep_statement_commitment)
+is MANDATORY for any I300 claim on the raw deep layer, not optional
+hardening. Without it, the effective soundness of verify_deep is
+zero against a chosen-statement forger.
+
+### 16.2 Regime B: statement pinned — forced nonzero perturbation (pending)
+
+The first Regime B run found the trivial d=0 solution (underdetermined
+constancy system on the B-support). Next experiment forces a nonzero
+perturbation on B = last 64 positions and measures the resulting
+delta and acceptance. That number is the empirical detection
+threshold for the statement-bound layer and feeds section 15.2's
+constant c.
