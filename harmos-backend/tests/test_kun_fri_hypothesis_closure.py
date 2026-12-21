@@ -59,3 +59,37 @@ def test_evaluation_domain_is_power_of_two():
         assert all(pow(x, n, HARMOS_FP) == g for x in dom)    # subgroup/coset
         assert all((dom[j + n // 2] + dom[j]) % HARMOS_FP == 0
                    for j in range(n // 2))                    # antipodal pairs
+
+
+def test_query_indices_transcript_bound():
+    """#7 query_indices_transcript_bound.
+
+    The verifier's query indices are the Fiat-Shamir seed applied with a
+    counter: the seed binds the statement, every root, the final values,
+    n0, m and q.  Recompute it independently and require equality.
+    """
+    rnd = random.Random(7)
+    n0, s = 64, 16
+    m = s * n0
+    evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
+    stmt = F.deep_statement_commitment(evals)
+    pr = F.prove_deep(evals, 8, s=s, statement_root=stmt)
+    assert F.verify_deep(pr, min_queries=8, statement_root=stmt) is True
+
+    q = len(pr.queries)
+
+    def seed_of(stmt_b, roots_b, finals, n0_, m_, q_):
+        return F._sha(F.DEEP_SEED_PREFIX + stmt_b + b"".join(roots_b)
+                      + b"".join(F._be4(v) for v in finals)
+                      + F._be4(n0_) + F._be4(m_) + F._be4(q_))
+
+    seed = seed_of(stmt, pr.roots, pr.final_values, n0, m, q)
+    zs = [F._unbiased_query_index(seed, t, m) for t in range(q)]
+    assert [ch[0].idx for ch in pr.queries] == zs          # indices ARE the seed
+
+    # the seed binds the statement and every root: perturbing either changes
+    # the seed (and hence the indices)
+    assert seed_of(b"\x00" * 128, pr.roots, pr.final_values, n0, m, q) != seed
+    roots_bad = list(pr.roots)
+    roots_bad[0] = bytes([roots_bad[0][0] ^ 1]) + roots_bad[0][1:]
+    assert seed_of(stmt, roots_bad, pr.final_values, n0, m, q) != seed

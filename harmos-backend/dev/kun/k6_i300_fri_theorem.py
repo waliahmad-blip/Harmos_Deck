@@ -270,7 +270,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="query_indices_transcript_bound",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_query_indices_transcript_bound"),
             detail=(
                 "query indices must be Fiat-Shamir-bound to the transcript "
                 "after all commitments; 33-query enforcement is unverified "
