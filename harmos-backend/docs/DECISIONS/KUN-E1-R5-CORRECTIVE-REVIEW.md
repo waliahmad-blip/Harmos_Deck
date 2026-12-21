@@ -215,13 +215,71 @@ This memo is a review draft, not an established soundness result.
 
 - DONE: section 4B verifier totality (f98ca3a).
 - DONE: section 6 item 2 config split (6fa5e89, b0e37fc, 4f910de).
-- STILL OPEN: section 4A terminal folded-LDE vs D_s design decision;
-  section 4C external statement binding for deep_evals (the configured
-  path enforces degree internally; verify_deep still reconstructs f
-  from prover-supplied deep_evals); section 4D direct analysis of the
-  modulo-m-over-E query distribution.
+- DONE: section 4A terminal folded-LDE vs D_s design decision
+  (784ff3e, terminal constancy check); section 4C external statement
+  binding for deep_evals (d629915, statement_root bound into the deep
+  seed and proof); section 4D direct analysis of the modulo-m-over-E
+  query distribution (section 12).
 - STILL OPEN: section 6 item 1 direct soundness analysis of the novel
   construction; item 4 repair-vs-experimental decision for R5;
   item 5 advisor review before any ledger or figure edit.
 - No ledger, figure, or gate changes have been made. This draft
   remains untracked and advisor-gated.
+
+11. Post-review landings (HEAD d629915)
+
+- 784ff3e: Section 4A terminal folded-column constancy enforced in
+  both languages; also fixes the Rust prove_deep layers bookkeeping
+  (proven by deep_roundtrip). Python 105 passed; Rust 230 passed.
+- d629915: Section 4C external statement binding. deep_evals is
+  bound to a caller-supplied 128-byte statement_root in the proof
+  and the deep seed; statement-carrying proofs reject without the
+  statement (downgrade protection). Python 108 passed; Rust 231
+  passed. Legacy unbound proofs unchanged.
+
+12. Section 4D: direct analysis of the query distribution
+
+Distribution (established by direct computation): prove_deep
+samples j = fp_from_bytes(_sha(seed + _be4(t))) % m, m = s*n0,
+E = domain(m). D = domain(n0) = <omega_m^s> is every s-th element
+of E, so Pr[w in D] = 1/s = 1/16. The query pair is antipodal:
+dom_e[(j + m//2) % m] = -dom_e[j]; both points are in D or both
+outside. There is no outside-D sampling and no local polynomial
+modification, so BGKS20's guarantee is not inherited. Reduction
+bias: FP = 1 (mod m) for every power-of-two m dividing 2^30, so
+residue 0 gets one extra preimage; relative bias <= 1/floor(FP/m),
+negligible at tested sizes, 33% at m = 2^30. The configured path
+uses the unbiased index; the deep path still uses fp_from_bytes % m.
+
+Round-0 bound (established as a combinatorial lemma; FS version
+needs a random-oracle argument): let delta be the distance of the
+committed LDE vector from degree-<n0 polynomials over E. The
+verifier checks LDE(w) = f(w) and LDE(-w) = f(-w), so per query
+Pr[accept] <= 1 - delta; over q independent queries <= (1-delta)^q.
+The antipodal pair buys at most a factor of 2 in the
+non-adversarial case (worst case the bad set is antipodally
+paired). Per-query detection is Theta(delta), not delta^2 and not
+log2(s) bits. The config's extra 51*log2(16) = 204 bits from
+deep_blowup has no basis in this distribution: refuted by direct
+analysis. The bound holds with or without statement_root (delta is
+the minimum over all f); Section 4C strengthens the semantics, not
+the proximity bound.
+
+Fold chain and terminal (established by inspection):
+fold-consistency checks plus Merkle bindings tie every layer to
+the LDE, so the terminal column is genuinely the fold of the
+committed LDE. Each fold halves the degree bound; after log2(n0)
+folds the bound is < 1, so an honest LDE gives a constant
+terminal column (Section 4A check).
+
+Conditional: that a delta-far LDE yields a terminal column
+Omega(delta)-far from constant requires the folding lemma for the
+Haboeck a_i = 2 fold over E with an s-terminal. The fiber fold was
+marked PROVEN in d83306c; that result must be confirmed to cover
+this exact fold/terminal shape before it is cited.
+
+Verdict: uniform-over-E (quantified bias), antipodal pairing,
+round-0 (1-delta)^q bound, fold-chain binding, and terminal
+constancy are established or inspection-established. The rho^2 /
+deep_blowup per-query term is refuted. Any R5 soundness figure
+remains UNESTABLISHED.
