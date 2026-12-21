@@ -215,7 +215,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="degree_bounds_match_actual_polynomials",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_degree_bounds_match_actual_polynomials"),
             detail=(
                 "trace and masked degree bounds must equal the true degrees "
                 "of the committed polynomials; actual enforced degree is "

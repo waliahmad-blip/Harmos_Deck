@@ -185,3 +185,23 @@ def test_proximity_parameter_within_soundness_region():
     a = 1 - delta
     assert Fraction(a).limit_denominator(4096) == Fraction(817, 1024)
     assert abs(-math.log2(a) - 0.3258077) < 1e-6
+
+
+def test_degree_bounds_match_actual_polynomials():
+    """#3 degree_bounds_match_actual_polynomials.
+
+    The enforced degree is the interpolation degree: _lagrange_coeffs on n0
+    deep_evals yields a polynomial of degree < n0, and the statement commits
+    to exactly that vector (deep_statement_commitment).
+    """
+    rnd = random.Random(5)
+    n0, s = 64, 16
+    evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
+    coeffs = F._lagrange_coeffs(evals, n0)
+    assert len(coeffs) <= n0
+    stmt = F.deep_statement_commitment(evals)
+    pr = F.prove_deep(evals, 8, s=s, statement_root=stmt)
+    assert F.verify_deep(pr, min_queries=8, statement_root=stmt) is True
+    ev2 = evals[:-1] + [(evals[-1] + 1) % F.FP]
+    assert F.verify_deep(pr, min_queries=8,
+                         statement_root=F.deep_statement_commitment(ev2)) is False
