@@ -1,0 +1,227 @@
+KUN E1/R5 CORRECTIVE REVIEW - NOVEL EXTENDED-DOMAIN CONSTRUCTION
+Status: REVIEW DRAFT; not advisor-approved
+Evidence base: git HEAD 4f910de (post-draft landings f98ca3a, 6fa5e89,
+b0e37fc, 4f910de) and the user-pasted recon/probe/test output.
+Scope: raw FRI layer and R5 deep path. No ledger, test, or gate edits.
+
+0. Framing and disposition
+
+This is a novel construction. This review does not require copying BGKS20
+DEEP-FRI or BKKKSS20. Published results are references only when their
+hypotheses are established. Novelty is not a soundness proof; non-applicability
+of a cited theorem is not itself an attack.
+
+- R5 remains experimental and quarantined.
+- The values 408 and ~224 are not citable as established soundness.
+- The value ~204 is not established for raw fri.py pending the challenge-domain
+  correction and direct proximity/FS analysis.
+- NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+- Ledger edits wait for advisor review and must preserve the 90-span pin.
+
+1. Implementation facts from the inspected code
+
+- Raw field: FP = 3221225473 = 3*2^30 + 1; log2(FP) =
+  31.584962501169 bits.
+- Raw FS values are produced by fp_from_bytes over the wide _sha digest and
+  reduced modulo FP. fs_alpha and query/deep index derivation use this path.
+- fri_config.CURRENT has num_queries=51, blowup=16, grinding_bits=24,
+  challenge_bits=340, hash_bits=256, deep_blowup=16.
+- The config arithmetic currently gives proximity_bits=408.0 and
+  total_bits=224.0. These are config calculations, not proof results.
+- The searched raw FRI path contains no grinding/nonce/proof-of-work
+  implementation. The search covered fri.py, fri_config.py, the DEEP tests,
+  soundness tests, and dev/kun. This is a scoped search result, not a claim
+  about every repository module.
+- prove_deep/verify_deep callers found in the searched tree are tests and the
+  Rust kun_fri binary; no production caller was found in that search.
+
+2. Challenge-domain correction
+
+The 340-bit challenge_bits value belongs to the KoalaBear batching layer's
+F_{p^11} challenge space, not to raw fri.py's Harmos field. Raw FS draws have
+at most log2(FP) = 31.584962501169 bits of challenge space per draw before
+any protocol-specific query loss.
+
+The config heuristic is fs_bits = challenge_bits + grinding_bits - 16.
+Substituting the raw field size into that same heuristic gives only a
+diagnostic:
+
+  with the unverified 24-bit grinding credit:
+    31.584962501169 + 24 - 16 = 39.584962501169 bits
+
+  without any grinding credit:
+    31.584962501169 - 16 = 15.584962501169 bits
+
+These are not established FS bounds. The fixed -16 loss and the +24 grinding
+credit must each be justified for the actual transcript and verifier. The
+honest raw-layer composite figure is therefore UNESTABLISHED; do not replace
+204 with 39.58 or 15.58 as though either were a proof.
+
+3. Published references: what they do and do not supply
+
+BGKS20 (docs/refs/2019-336.pdf):
+- Its DEEP method samples a point z outside the evaluation box D and asks for
+  the interpolant's value there.
+- Its DEEP-FRI description queries at z and -z, then forms a modified
+  polynomial f' = (f_tilde - U)/Z, where U interpolates the two answers and Z
+  has roots z and -z.
+- The inspected R5 code instead samples an index modulo m over E, with D a
+  subset of E in the structural probe. It does not implement that outside-D,
+  z/-z, local-modification sequence.
+- Therefore BGKS20 cannot be cited as a direct proof of this exact R5
+  construction or of a rho^2 per-query regime. A direct analysis of the new
+  construction is required; this is not a demand to copy the paper.
+
+BKKKSS20 (docs/refs/2020-654.pdf):
+- Theorem 1.2 states a proximity gap for affine spaces with respect to RS
+  codes, with separate unique-decoding and Johnson-regime error terms.
+- Theorem 1.4 states correlated agreement over lines; Remark 1.2 discusses
+  sampling from extension fields by replacing q with q'.
+- The extracted text does not supply a per-query log2(deep_blowup) bound for
+  R5. The PDF text extraction mangles some formulas; page-image confirmation
+  is required before quoting exact constants.
+
+FRI ICALP 2018 (docs/refs/fri_icalp2018.txt):
+- The local extraction contains Theorem 2 (Main) and Conjecture 3.
+- Conjecture 3 is explicitly a conjecture about the soundness limit, not a
+  proven bound.
+- The local file does not verify the mapping's Theorem 3.3/1.3 wording;
+  consult the full-version ECCC excerpt/page image before changing citations.
+
+ethSTARK/BCI+20 excerpt:
+- Theorem 3 is a batched-FRI soundness bound for the stated affine-space and
+  verifier hypotheses.
+- It does not automatically transfer to raw R5, and the recorded rate/alpha
+  page-image residual remains open.
+
+Consequence: deep_blowup=16 adding 51*log2(16) bits per query is an unproven
+design assumption in the current config, not a theorem consequence.
+
+4. Code findings requiring repair or an explicit design decision
+
+A. Terminal pass and round trace (fri.py:538-550)
+- The structural probe for (n0,s) = (4,2), (8,2), (16,4) reported
+  actual_folds = 2, 3, 4 and query_rounds = 3, 4, 5 respectively.
+- The prover chain contains the initial E column and every folded layer through
+  the size-s column. The last real fold is checked through the next query
+  round's v1 at lines 538-542.
+- The pass at line 550 is in an additional verifier iteration after that final
+  folded column; it does not check a further prover fold because no such column
+  exists.
+- Do not merely delete the pass. Decide whether the verifier should stop after
+  the real fold transitions and separately check final-column openings, or
+  whether the prover must commit an additional terminal column. If the folded
+  LDE terminal column and the D_s terminal column are intended to be linked,
+  add that explicit check and a tamper test.
+
+B. Verifier totality (fri.py:500-515)
+- verify_deep reads chain[0] before checking len(chain).
+- The probe with empty query chains raised IndexError: list index out of range.
+- Add an early empty-chain rejection and validate every chain length before
+  indexing. Add regression tests for empty and truncated chains.
+
+C. Statement binding
+- deep_evals is prover-supplied in FriProof and is used to reconstruct f.
+- No external public-input, trace-commitment, or statement binding for those
+  evals was found in the inspected interface.
+- The verifier can currently establish a statement about the supplied
+  deep_evals only; it does not by itself bind that statement to an external
+  trace. Define the API/statement binding before any production use.
+
+D. Query domain
+- The probe confirmed D subset E for the tested sizes.
+- Sampling modulo m over E is not outside-D sampling. Any soundness claim must
+  analyze this exact distribution rather than inherit BGKS20's guarantee.
+
+5. Documentation conflicts
+
+- The brief reports KUN-E1-THEOREM-MAPPING.md says MAPPED while the locator
+  JSON says NOT ESTABLISHED. Reconcile them after advisor review.
+- The mapping contains stale 33q, KoalaBear, and F_{p^4} parameters relative to
+  the current 51q/deep_blowup=16 configuration and the raw/batching field split.
+- The brief requests correction of the ECCC Thm 1.2 citation to ICALP Thm 2 /
+  ECCC Thm 1.3. The local ICALP extraction does not independently verify that
+  numbering; confirm against the full-version source before editing.
+- Do not change the advisor ledger in this step.
+
+6. Required next work
+
+1. Write a direct soundness analysis for the exact novel construction: define
+   the statement, domains, challenge distribution, query loss, proximity error,
+   terminal binding, and grinding.
+2. Separate raw-layer and batching-layer configurations and figures.
+3. Repair verifier totality and add empty-chain, truncated-chain, terminal-fold,
+   and statement-binding tamper tests.
+4. Decide whether to repair R5 into a directly analyzed construction or retain
+   only an explicitly experimental extended-domain round-0 implementation.
+5. Reconcile E1 documents and citations after advisor review; append to the
+   ledger only in its preserved 90-span format.
+
+7. Verification status
+
+Executed in the user's terminal and pasted into this chat: git state, structural
+probe, scoped searches, PDF text extraction, and arithmetic. Not executed by
+this chat: repository writes, test suite, advisor review, or page-image checks.
+This memo is a review draft, not an established soundness result.
+
+8. Post-draft landings (HEAD 4f910de)
+
+- f98ca3a: R5 deep-verifier hardening in both languages. Section 4B is
+  FIXED: chain-length validation before chain[0], round-0 idx2
+  validation, and qr0.v2 binding to the Lagrange interpolant.
+  Permanent Python regression tests added. Post-patch full suite:
+  7083 passed, 3 failed (known CUDA pre-R4 byte-match reds only).
+- 6fa5e89: raw-layer soundness reset (Python). New raw_config.py with
+  RawFriConfig (Harmos field, grinding_bits forced 0, proximity_bits()
+  returns None, total_bits() raises) and separate BatchingConfig
+  (KoalaBear F_{p^11}). prove_configured/verify_configured enforce
+  degree < degree_bound, blowup, exact query count, degree/blowup
+  transcript binding, and unbiased query indices. Focused: 101 passed;
+  fan-in gate ok:true, 43 paths, missing:[]. Legacy FriConfig and wire
+  format untouched.
+- b0e37fc: Rust parity for the reset (RawFriConfig, prove_configured,
+  verify_configured). cargo test --lib: 228 passed, 0 failed.
+- 4f910de: configured FRI differential. kun_fri configured /
+  configured-mutate modes; Python and Rust produce byte-identical
+  CURRENT_RAW proof objects (n0=256, degree<16, blowup=16, q=51);
+  drop-query rejected both sides; high-degree vector rejected by Rust.
+  Focused: 104 passed.
+
+9. E1 status reconciliation (three axes, not a contradiction)
+
+1. Theorem located / statement recorded: the markdown register
+   (KUN-E1-E2-THEOREM-LOCATOR-REGISTER.md) marks the E1 rows
+   MAPPED — KUN-E1-THEOREM-MAPPING.md. The locator JSON
+   (dev/kun/e1_e2_theorem_locator.json) marks all three E1 entries
+   NOT ESTABLISHED and its top-level status is
+   SOURCE_PRESENT_THEOREM_MAPPING_NOT_ESTABLISHED. These are
+   different status semantics: located-and-recorded vs.
+   applicability-established. The locator test pins the JSON
+   top-level status and accepts either NOT ESTABLISHED or a
+   MAPPED-prefixed per-entry status. Do not "fix" one artifact by
+   editing the other without advisor review.
+2. Applicability / parameter mapping: PARAMETER_MAPPING_NOT_
+   ESTABLISHED (KUN-E1-E2-PARAMETER-MAPPING-STATUS.md). The
+   mapping document's parameter table is stale: 33 queries,
+   KoalaBear field, F_{p^4} challenges. Current state is 51 queries,
+   F_{p^11} batching challenges, and a Harmos-field raw layer
+   separated by RawFriConfig/BatchingConfig. The raw-layer figure
+   is now UNESTABLISHED in code, not merely in prose.
+3. Figure: NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. 204, 224,
+   and 408 remain config arithmetic from the historical conflated
+   FriConfig, not established soundness results.
+
+10. Updated required work
+
+- DONE: section 4B verifier totality (f98ca3a).
+- DONE: section 6 item 2 config split (6fa5e89, b0e37fc, 4f910de).
+- STILL OPEN: section 4A terminal folded-LDE vs D_s design decision;
+  section 4C external statement binding for deep_evals (the configured
+  path enforces degree internally; verify_deep still reconstructs f
+  from prover-supplied deep_evals); section 4D direct analysis of the
+  modulo-m-over-E query distribution.
+- STILL OPEN: section 6 item 1 direct soundness analysis of the novel
+  construction; item 4 repair-vs-experimental decision for R5;
+  item 5 advisor review before any ledger or figure edit.
+- No ledger, figure, or gate changes have been made. This draft
+  remains untracked and advisor-gated.
