@@ -127,3 +127,12 @@ def test_k5_folded_result_must_bind_supplied_accumulator():
         raise RuntimeError("generated folded fixture is no longer accepted")
 
     assert not verify_folded_accumulator(folded, changed)
+
+
+def test_accumulator_tip_binds_external_commitment_root():
+    """s5.accumulator_tip: the tip must come from an externally enforced
+    commitment root, not from the accumulator object's own fields."""
+    acc = _acc(8)
+    folded = fold_accumulator(acc)
+    assert verify_folded_accumulator(folded, acc, external_tip=acc.tip) is True
+    assert verify_folded_accumulator(folded, acc, external_tip=bytes(128)) is False

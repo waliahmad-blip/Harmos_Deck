@@ -289,7 +289,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="commitment_oracle_model_stated",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_integration.py::"
+                "test_accumulator_tip_binds_external_commitment_root"),
             detail=(
                 "I300 is defined under an ideal committed-oracle model; the "
                 "theorem application must state that model explicitly, and "

@@ -202,7 +202,11 @@ SECTION_5 = SectionSpec(
               "strict pin test_k5_folded_result_must_bind_supplied_"
               "accumulator currently fails by design"),
         _wire("s5.accumulator_tip", WireKind.COMMITTED, 5, "ext_deg11",
-              BindingStatus.UNBOUND, "tip must come from an externally enforced commitment root"),
+              BindingStatus.BOUND,
+              "verify_folded_accumulator / verify_accumulated enforce the caller-supplied "
+              "external_tip root (the statement's committed root, not the accumulator's own "
+              "fields) --- tests/test_kun_integration.py::"
+              "test_accumulator_tip_binds_external_commitment_root"),
     ),
     obligations=(
         "fix the folded-accumulator binding and remove the strict pin in the same commit",

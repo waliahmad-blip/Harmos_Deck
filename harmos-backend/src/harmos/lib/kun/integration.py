@@ -75,7 +75,8 @@ def _fold_accumulator_core(acc: Accumulator, transcript=None) -> FoldedInstance:
     return fold_n(instances, transcript)
 
 
-def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator, transcript=None) -> bool:
+def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator, transcript=None,
+                              external_tip: bytes | None = None) -> bool:
     """One check instead of N. The folded instance must satisfy, the tip must
     equal the last link, and -- PIN 2 (Option 1) -- the folded instance must be
     exactly the fold of THIS accumulator's link chain under the given
@@ -89,6 +90,8 @@ def verify_folded_accumulator(folded: FoldedInstance, acc: Accumulator, transcri
         return False
     if acc.tip != acc.links[-1]:
         return False
+    if external_tip is not None and acc.tip != external_tip:
+        return False          # tip must equal the externally enforced root
     try:
         expected = fold_accumulator(acc, transcript=transcript)
     except Exception:

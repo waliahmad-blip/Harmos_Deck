@@ -131,9 +131,9 @@ def test_unbound_wires_are_enumerated_not_hidden(statement):
     names = {w.name for w in statement.unbound_wires()}
     # s3.eigenvalue_lambda graduated to BOUND via the research R1CS row
     # (k6_i300_lambda_r1cs); the remaining unbound wires stay listed.
-    assert {"s5.accumulator_tip"} <= names
-    assert "s6.fri_root" not in names    # bound: FS transcript binding (R7)
-    assert "s6.query_indices" not in names  # bound: query-count enforcement (R8)
+    assert "s5.accumulator_tip" not in names  # bound: external tip root (R8)
+    assert "s6.fri_root" not in names         # bound: FS transcript binding (R7)
+    assert "s6.query_indices" not in names    # bound: query-count enforcement (R8)
     assert "s3.eigenvalue_lambda" not in names
 
 

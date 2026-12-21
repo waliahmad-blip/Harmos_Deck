@@ -86,7 +86,8 @@ def accumulate(certs: list[Certificate]) -> Accumulator:
     return Accumulator(tip=links[-1], links=links, count=len(certs))
 
 
-def verify_accumulated(acc: Accumulator, certs: list[Certificate]) -> tuple[bool, str]:
+def verify_accumulated(acc: Accumulator, certs: list[Certificate],
+                       external_tip: bytes | None = None) -> tuple[bool, str]:
     if acc.count != len(certs) or len(acc.links) != len(certs):
         return False, "count"
     if not certs:
@@ -101,4 +102,6 @@ def verify_accumulated(acc: Accumulator, certs: list[Certificate]) -> tuple[bool
             return False, f"cert{i}:{reason}"
     if acc.tip != acc.links[-1]:
         return False, "tip"
+    if external_tip is not None and acc.tip != external_tip:
+        return False, "external_tip"
     return True, "ok"
