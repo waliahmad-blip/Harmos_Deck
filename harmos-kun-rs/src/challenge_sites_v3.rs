@@ -6,19 +6,42 @@ pub const TAG_RHO_EXT11: &[u8] = b"kun/batch/rho/v3";
 pub const TAG_ALPHA_EXT11: &[u8] = b"kun/batch/alpha/v3";
 pub const EXT11_DEG: usize = 11;
 
+const LIMIT_BE: [u8; 64] = [255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 170, 88, 205, 244];
+
+fn lt_be(a: &[u8; 64], b: &[u8; 64]) -> bool {
+    for i in 0..64 {
+        if a[i] != b[i] { return a[i] < b[i]; }
+    }
+    false
+}
+
+fn bytes_mod_p(d: &[u8; 64]) -> u64 {
+    let mut r: u128 = 0;
+    for &x in d.iter() {
+        r = (r * 256u128 + x as u128) % (P as u128);
+    }
+    r as u64
+}
+
 fn ext11_draw(tag: &[u8], parts: &[&[u8]]) -> [u64; EXT11_DEG] {
     let mut coeffs = [0u64; EXT11_DEG];
     for c in 0..EXT11_DEG {
-        // Flatten tag || parts || byte(c) into one buffer, matching
-        // Python's hashlib.sha512(tag + b"".join(parts) + bytes([c])).
-        let mut flat: Vec<u8> = Vec::with_capacity(tag.len() + 1);
-        flat.extend_from_slice(tag);
-        for p in parts { flat.extend_from_slice(p); }
-        flat.push(c as u8);
-        let d = sha512(&flat);
-        let mut b = [0u8; 16];
-        b.copy_from_slice(&d[0..16]);
-        coeffs[c] = (u128::from_be_bytes(b) % (P as u128)) as u64;
+        let mut attempt: u8 = 0;
+        loop {
+            let mut flat: Vec<u8> = Vec::with_capacity(tag.len() + 2);
+            flat.extend_from_slice(tag);
+            for p in parts { flat.extend_from_slice(p); }
+            flat.push(c as u8);
+            if attempt > 0 { flat.push(attempt); }
+            let dv = sha512(&flat);
+            let mut d = [0u8; 64];
+            d.copy_from_slice(&dv[..64]);
+            if lt_be(&d, &LIMIT_BE) {
+                coeffs[c] = bytes_mod_p(&d);
+                break;
+            }
+            attempt = attempt.wrapping_add(1);
+        }
     }
     coeffs
 }

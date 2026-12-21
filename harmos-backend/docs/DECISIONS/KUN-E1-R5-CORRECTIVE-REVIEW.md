@@ -901,3 +901,24 @@ rows of S25 that had been computed with the rounded 0.32669:
 
 All other rows (T = 300 .. 50000) are unchanged. n0 and degrees are unchanged
 (524288 / 3231 and 1048576 / 6458).
+
+## S28 - challenge sampler exact-uniform (R6 landing, draft-only note)
+
+Finding: challenge_sites._ext11_draw drew each F_{p^11} coefficient from
+the FIRST 16 BYTES of a SHA-512 digest reduced mod P: per-coefficient bias
+<= P/2^128 = 2^-97.01, TV over the 11 coordinates <= 2^-93.55. That is the
+"93-bit" cap - for any adversary Pr[accept] <= a^q + 2^-93.55, so no query
+count could certify more than ~93 bits in the batched layer.
+
+Landing (R6): _ext11_draw reduces the WHOLE 512-bit digest and rejects
+values at or above floor(2^512/P)*P (retry probability 2^-481) -> the draw
+is EXACTLY uniform over F_{p^11}. Same input layout (tag||parts||byte(c));
+only the reduction changed. Rust mirror challenge_sites_v3.rs patched with
+the same 512-bit + rejection logic; k6b1_expected.json regenerated.
+
+Evidence: cargo test --lib 234; b3_batched + challenge_sites +
+challenge_discipline 35; per_query_rho 53 after regeneration.
+Hypothesis #6 flipped to VERIFIED_IN_REPO.
+
+Status: DRAFT note. No figure moves: 76.11 bits @ 33q remains the only
+established number.

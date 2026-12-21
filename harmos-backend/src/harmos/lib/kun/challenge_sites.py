@@ -79,14 +79,31 @@ TAG_RHO_EXT11 = b"kun/batch/rho/v3"
 TAG_ALPHA_EXT11 = b"kun/batch/alpha/v3"
 _EXT11_DEG = 11
 
+_LIMIT_512 = ((1 << 512) // P) * P
+
+
 def _ext11_draw(tag: bytes, *parts: bytes) -> tuple[int, ...]:
-    """R2: F_{p^11} draw. Counter-based sha512 expansion: 11 independent
-    128-bit draws, each tag||parts||byte(c), first 16 bytes BE mod P.
-    11 does not divide p-1, so no binomial shortcut; general ext element."""
+    """R6: F_{p^11} draw — EXACTLY uniform (rejection sampling).
+
+    Same input layout as R2 (tag||parts||byte(c)); the digest is now reduced
+    over all 512 bits and redrawn only if it lies at or above
+    floor(2^512/P)*P (probability P/2^512 = 2^-481).  R2 took the first 16
+    bytes only, leaving a per-coefficient bias <= P/2^128 = 2^-97.01 and
+    TV <= 2^-93.55 over the 11 coordinates — the 93-bit cap on the batched
+    challenge space.
+    """
+    base = tag + b"".join(parts)
     coeffs = []
     for c in range(_EXT11_DEG):
-        d = hashlib.sha512(tag + b"".join(parts) + bytes([c])).digest()
-        coeffs.append(int.from_bytes(d[0:16], "big") % P)
+        attempt = 0
+        while True:
+            suffix = bytes([c]) if attempt == 0 else bytes([c, attempt])
+            d = hashlib.sha512(base + suffix).digest()
+            x = int.from_bytes(d, "big")
+            if x < _LIMIT_512:
+                coeffs.append(x % P)
+                break
+            attempt += 1
     return tuple(coeffs)
 
 def rho_base_ext11(root0: bytes) -> tuple[int, ...]:

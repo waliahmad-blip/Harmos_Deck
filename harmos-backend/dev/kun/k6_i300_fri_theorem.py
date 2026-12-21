@@ -255,7 +255,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="challenges_uniform_and_full_width",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_challenges_uniform_and_full_width"),
             detail=(
                 "the theorem requires uniform challenges; the advisor "
                 "additionally warns that a test credited with the larger "

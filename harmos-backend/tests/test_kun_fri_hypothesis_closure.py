@@ -93,3 +93,33 @@ def test_query_indices_transcript_bound():
     roots_bad = list(pr.roots)
     roots_bad[0] = bytes([roots_bad[0][0] ^ 1]) + roots_bad[0][1:]
     assert seed_of(stmt, roots_bad, pr.final_values, n0, m, q) != seed
+
+
+def test_challenges_uniform_and_full_width():
+    """#6 challenges_uniform_and_full_width.
+
+    The sampler is EXACTLY uniform over the full F_{p^11} element (512-bit
+    digest + rejection at floor(2^512/P)*P), and the WHOLE challenge is
+    consumed: perturbing any of the 11 coordinates changes the combined
+    value (no projection of the challenge itself to coeff 0).
+    """
+    import math
+    from harmos.lib.kun import challenge_sites as cs
+    from harmos.lib.kun import batched as kb
+
+    assert cs._LIMIT_512 == ((1 << 512) // cs.P) * cs.P
+    assert abs(cs.challenge_space_bits_ext11() - 11 * math.log2(cs.P)) < 1e-9
+
+    root = bytes(range(128))
+    rho = cs.rho_base_ext11(root)
+    assert len(rho) == 11
+    assert all(0 <= c < cs.P for c in rho)
+
+    base = kb._combine_ext(rho, [1, 2, 3, 4])
+    for j in range(1, 11):
+        r2 = list(rho)
+        r2[j] = (r2[j] + 1) % cs.P
+        assert kb._combine_ext(tuple(r2), [1, 2, 3, 4]) != base
+
+    assert cs.rho_base_ext11(root) == rho            # deterministic
+    assert cs.alpha_ext11(root, 0) != rho            # domain separated
