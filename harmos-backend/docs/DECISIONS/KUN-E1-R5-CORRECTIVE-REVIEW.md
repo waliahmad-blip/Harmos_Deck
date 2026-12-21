@@ -759,3 +759,37 @@ Two crossings to keep straight:
 
 Status: DRAFT. Arithmetic on an assumption (w). No figure moves: 76.11 bits
 @ 33 queries remains the only established number.
+
+## S25 - beyond 20000: 50000, 100000, 200000 and the two-adicity ceiling (draft-only)
+
+Same arithmetic as S18/S24 with w = 93 (S22.3), s = 16, base p = 2130706433.
+
+  T        q       n0       L  t   deg    log2|F|    element   layer     wire    2adic
+  20000    61505     65536  20 16    650    20142.6    2.5 KB    2.5 GB    3.2 GB  ok
+  50000   153335    262144  22 18   1618    50139.7    6.3 KB   25.3 GB    9.7 GB  ok
+ 100000   306386    524288  23 19   3231   100124.4   12.6 KB  101.0 GB   21.2 GB  ok
+ 200000   612486   1048576  24 20   6458   200124.9   25.2 KB  403.6 GB   46.1 GB  ok
+
+element = degree-d extension element (4 bytes per coefficient);
+layer = m * element = the working memory a prover must hold for one fold layer.
+
+### S25.1 The first wall is two-adicity, at T ~ 342466
+With odd d, v2(p^d - 1) = 24 (LTE, p = 1 mod 4), and the domain needs
+L = log2(m) = log2(n0) + 4 <= 24, so n0 <= 2^20 and q <= 1048576:
+  T_max(odd d) = 1048576 * 0.32669 - 93 = 342466 bits.
+Past that the degree must be even with v2(d) >= L - 24 (L=25 -> d%4==0,
+L=26 -> d%8==0, ...). So there is no ceiling, but 342466 is where the degree
+stops being a free choice.
+
+### S25.2 The second wall is prover memory, not arithmetic
+At 100000 bits one fold layer is 101 GB (m = 2^23 elements of 12.6 KB each)
+and the wire is 21.2 GB; at 200000 the layer is 404 GB. Levers: stream the
+fold (never hold two layers), Karatsuba/FFT for the extension multiply
+(d^2 = 10.4M base mults per multiply at d = 3231), aggregation/recursion to
+compress the wire (gated on the purple rules).
+
+### S25.3 Quantum reading
+T classical -> ~2^(T/2) quantum: 100000 -> 50000; 200000 -> 100000.
+
+Status: DRAFT. Arithmetic on an assumption (w). No figure moves: 76.11 bits
+@ 33 queries remains the only established number.
