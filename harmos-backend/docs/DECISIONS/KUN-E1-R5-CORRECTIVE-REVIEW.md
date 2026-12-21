@@ -283,3 +283,19 @@ round-0 (1-delta)^q bound, fold-chain binding, and terminal
 constancy are established or inspection-established. The rho^2 /
 deep_blowup per-query term is refuted. Any R5 soundness figure
 remains UNESTABLISHED.
+
+## 13. Folding-lemma δ-preservation — classification (draft-only)
+
+Status: first half conditional; paired-terminal detection refuted; FS version unestablished. No code, ledger, figure, or gate change. `d83306c` is not cited here as a proximity proof; it proves only the fold identity and the plain degree-1 terminal reconciliation.
+
+Lemma as attempted: an input vector over `E`, `|E| = m = s*n0`, at distance δ from degree `< n0` polynomials; after `log2(n0)` folds `_fold(v1, v2, x, α) = (v1+v2)/2 + α(v1-v2)/(2x)` over `D_{i+1} = ⟨ω_i²⟩`, the terminal column of size `s` is Ω(δ)-far from constant, and a paired query `(w, -w)` detects it with probability Ω(δ) per query.
+
+Correction to the first chat classification: the bad-pair halving count δ → δ/2 per fold, hence Ω(δ/n0), is only a crude bound and is not tight. Write `f(x) = Σ a_k x^k`. After `t = log2(n0)` folds, the terminal coefficient of `z^j` is `Σ_{r<n0} a_{j*n0 + r} * Π_{bit i(r)=1} α_i`, multilinear in α. If `deg f ≥ n0`, at least one `j ≥ 1` coefficient polynomial is nonzero. In the interactive model with α chosen uniformly after commitment, Schwartz–Zippel gives `Pr[terminal constant] ≤ t/FP`. A nonconstant degree `< s` terminal is at distance `≥ 1/s` from constant. So terminal nonconstancy/distance is conditional on uniform α after commitment; this does not by itself prove the deployed FS version.
+
+Break 1 — fixed α: for any α0, choose `H` of degree `n0/2` and `f(x) = H(x²) - (x/α0) H(x²)`. Then `deg f = n0+1`, `δ ≥ 1 - (n0+1)/m`, and the first fold with `α = α0` is identically `0`. Deterministic α-preservation is false.
+
+Break 2 — the paired terminal check tests evenness, not constancy: take `f(x) = x^(2*n0)`. Then `δ ≥ 1 - 2/s` (`7/8` at `s = 16`), the folds give terminal `T(z) = z²` independent of α, which is nonconstant and `7/8`-far from constant, yet `T(-z) = T(z)` for every pair, so the last-round `v1 == v2` check passes with probability `1`. The `d83306c` degree-1 reveal, a size-2 terminal, does not transfer to an `s`-terminal.
+
+Break 3 — FS/adaptive: α_i are derived from previous roots. The SZ argument needs α uniform and independent of the committed vector, or a random-oracle argument with a grinding bound. The inspected raw/deep path has no verified grinding/nonce argument, so the interactive conditional result is not a deployed FS bound. The `+24` grinding credit and the `deep_blowup` figure remain unestablished.
+
+Conclusion: the fold chain does not add a proven Ω(δ) detection bound beyond the §12 round-0 analysis. The `deep_blowup` term, `51 * log2(16) = 204` additional config bits, stays refuted as a soundness claim; `204`, `224`, and `408` remain config arithmetic only. If pursued, the next proof obligation is a terminal constancy test that opens enough terminal positions to distinguish even nonconstant terminals, plus an FS α-uniformity/grinding argument.
