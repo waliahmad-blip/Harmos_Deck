@@ -40,10 +40,17 @@ def registry():
 
 
 @pytest.fixture(scope="module")
-def raw(extractor):
-    # Regenerate deterministically before reading.
-    extractor.main()
-    return json.loads(JSON_PATH.read_text(encoding="utf-8"))
+def raw(extractor, tmp_path_factory):
+    # Regenerate deterministically into a TEMP path: a test must never
+    # rewrite the tracked dev/kun/k6_i300_parameters.json.
+    tmp = tmp_path_factory.mktemp("k6_i300") / "k6_i300_parameters.json"
+    old = extractor.OUTPUT_JSON
+    extractor.OUTPUT_JSON = tmp
+    try:
+        extractor.main()
+    finally:
+        extractor.OUTPUT_JSON = old
+    return json.loads(tmp.read_text(encoding="utf-8"))
 
 
 @pytest.fixture(scope="module")

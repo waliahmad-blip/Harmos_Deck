@@ -74,6 +74,14 @@
           "line": 128,
           "snippet": "num_queries=51,",
           "value": "51"
+        },
+        {
+          "confidence": "candidate",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "advisor_query_count_literal",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "51"
         }
       ],
       "confident_findings": [],
@@ -86,6 +94,14 @@
       "confident_findings": [
         {
           "confidence": "confident",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "degree_bound",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "16"
+        },
+        {
+          "confidence": "confident",
           "file": "src/harmos/lib/kun/sos_prover.py",
           "key": "degree_bound",
           "line": 57,
@@ -94,10 +110,37 @@
         }
       ],
       "distinct_confident_values": [
+        "16",
         "8"
       ],
+      "status": "contested",
+      "value": null
+    },
+    "evaluation_domain_size": {
+      "candidate_findings": [],
+      "confident_findings": [
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "evaluation_domain_size",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "256"
+        },
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "evaluation_domain_size",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "256"
+        }
+      ],
+      "distinct_confident_values": [
+        "256"
+      ],
       "status": "extracted",
-      "value": "8"
+      "value": "256"
     },
     "power_of_two_literal": {
       "candidate_findings": [
@@ -269,6 +312,14 @@
           "line": 128,
           "snippet": "num_queries=51,",
           "value": "51"
+        },
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "query_count",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "51"
         }
       ],
       "distinct_confident_values": [
@@ -354,6 +405,14 @@
           "line": 133,
           "snippet": "deep_blowup=16,  # R5: DEEP-QIR round-0, s=16",
           "value": "16"
+        },
+        {
+          "confidence": "confident",
+          "file": "src/harmos/lib/kun/raw_config.py",
+          "key": "rate_blowup",
+          "line": 118,
+          "snippet": "CURRENT_RAW = RawFriConfig(domain_size=256, degree_bound=16, blowup=16, num_queries=51)",
+          "value": "16"
         }
       ],
       "distinct_confident_values": [
@@ -384,7 +443,7 @@
           "confidence": "candidate",
           "file": "src/harmos/lib/kun/recursion.py",
           "key": "shift_literal",
-          "line": 288,
+          "line": 290,
           "snippet": "if not isinstance(s.idx0, int) or s.idx0 < 0 or s.idx0 >= (1 << 32):",
           "value": "32"
         },
@@ -419,5 +478,5 @@
       "value": null
     }
   },
-  "total_findings": 45
+  "total_findings": 51
 }
