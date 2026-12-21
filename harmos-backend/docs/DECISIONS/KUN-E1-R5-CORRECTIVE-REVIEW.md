@@ -647,3 +647,84 @@ S19.4's Q_H factor multiplies this bracket. S17/S18 are unchanged - the ladder
 uses the Thm 3.3 rate 0.32669 bits/query, not c.
 The uniform-support c = 2 stays in S19.2 as a true statement about a random
 forger; it is not the constant the lemma can use.
+
+## S22 - the FS lift and the grinding budget Q_H (draft-only)
+
+### S22.1 Statement (the FS lift - proof obligation, not a theorem)
+Model _sha(...) as a random oracle. Let A be a forger that makes at most Q_H
+oracle queries and outputs a deep proof. Then
+
+  Pr_FS[verify_deep accepts a committed f with d(f, g|E) >= delta*|E|]
+     <= Q_H * [ (1 - delta)^q  +  t*(s*n0)/|F| ]          (c = 1, S21)
+
+### S22.2 Proof sketch (standard FS, three lines)
+1. Every distinct commitment A can try needs its own fresh oracle query: the
+   alphas and the query seed are oracle outputs on inputs that include roots.
+   So A makes at most Q_H independent attempts.
+2. Conditioned on the commitment, the oracle outputs alpha_k and the seed are
+   uniform on their ranges (mod the 2^-992.42 bias of S20 and mod the RO
+   model itself), independent of values A fixed before the call.
+3. Union bound over the Q_H attempts: Q_H times the interactive per-attempt
+   success probability. That is S22.1.
+
+### S22.3 What Q_H must be, and what it costs
+Q_H is not bounded anywhere in the tree (S19.4). It is an ASSUMPTION.
+Everything below is arithmetic on an assumed w = log2(Q_H):
+
+  Pr_FS <= 2^-T  requires  (1 - delta)^q + t*(s*n0)/|F| <= 2^-(T + w)
+
+  - query term: q >= (T + w) / 0.32669            (+3.06*w queries)
+  - field term: log2|F| >= T + w + log2(t*s*n0)   (degree += ceil(w/30.9887))
+
+  w = 93  (the purple rule's ceiling):  q +285  (300 bits: 919 -> 1204,
+            n0 1024 -> 2048), degree +3 (300 bits: 11 -> 14)
+  w = 60:                               q +184,  degree +2
+  w = 128:                              q +392,  degree +5
+
+The finite Q_H is exactly why "no 93-bit grinding" is a rule: it is the
+budget beyond which the FS lift stops being free.
+
+### S22.4 What remains an assumption
+- the random-oracle model (standard, public hash, but a model);
+- w = log2 Q_H (no physical or implementation bound exists in-tree);
+- the interactive per-attempt bound (1-delta)^q + t*(s*n0)/|F| (S15.2, still
+  conditional on the S15.3 argument).
+
+## S23 - batched-layer analogue of the folding lemma (draft-only, statement only)
+
+The raw deep layer's lemma (S15.2 + S19 + S21) carries over to the batched
+layer with the field replaced:
+
+  raw deep  (verify_deep):   |F| = FP = 3221225473            31.585 bits
+  batched   (batched_verify):|F| = P^11, P = 2130706433      340.88 bits
+
+The Phase-1 contract (31cf2b9) is the batched analogue of the S14 full
+opening: per query the verifier opens the full level r-1 (last_level, size
+final_size*f) and the full terminal (terminal_values, size final_size),
+root-checking last_level against chain_roots[r-1] and fold-checking the FULL
+terminal under alpha_last = FS("kun/batch/alpha", chain_roots[r-1], r-1).
+
+  Pr[batched_verify accepts a committed column at distance delta]
+     <= (1 - delta)^q  +  t*(s'*n0')/P^11
+
+with t = fold rounds, s' = final_size, n0' = the claim domain. At n0=256,
+final_size=16, r=4: 4*16*256 / P^11 = 2^14 / 2^340.88 = 2^-326.9, i.e.
+astronomically below any figure we have on the ladder.
+
+Precondition: the r >= 2 domain restriction (batched.py _decompose, Rust
+batched.rs, landed in ec62c37). Level r-1 must be a _leafk level; level 0 is
+the trace level (_leaf0) and cannot be root-checked by the verifier.
+
+Sampling note: the batched sampler dedupes WITHOUT replacement, so the q
+query indices are dependent. The hypergeometric product
+  prod_{i=0}^{q-1} ((1-delta)*m - i)/(m - i)  <=  (1-delta)^q
+so (1-delta)^q remains a valid upper bound - no weakening, no correction.
+
+Open in the batched layer exactly as in the raw:
+- the FS lift and Q_H (S22), same shape with |F| = P^11;
+- the per-query constant after the Phase-1 delta_eff rescaling (stated here,
+  not derived);
+- the r >= 2 restriction must be written into the batched spec text.
+
+Status: DRAFTS. No figure moves. 76.11 bits @ 33 queries remains the only
+established number.
