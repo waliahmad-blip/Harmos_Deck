@@ -618,3 +618,32 @@ so |Pr[X=r] - 1/FP| <= 1/2^1024 and the relative bias is
 
 Status: DRAFT. No figure moves. 76.11 bits @ 33 queries remains the only
 established number.
+
+## S21 - the per-query detection constant is c = 1, not 2 (draft-only correction)
+
+S19.2 measured reject = 1-(1-delta)^2, i.e. c = 2. That is the average over
+UNIFORMLY RANDOM supports. The adversary chooses the support. The worst case
+is the antipodally paired support
+
+    S = B union (B + m/2),   |B| = delta*m/2,   |S| = delta*m,
+
+which lives entirely inside E\D (m/2 is a multiple of s). A query catching z
+in B also catches z+m/2 in B+m/2, so
+
+    Pr[reject at one query] = Pr[z in S] = |S|/m = delta   ->   c = 1.
+
+Measured (support drawn paired from E\D, N=20000):
+  delta   reject    c_emp
+  0.010   0.0065    0.650   (rounding: round(delta*m/2)=1 -> |S|/m = 0.0078)
+  0.050   0.0488    0.976
+  0.100   0.0988    0.988
+  0.200   0.1926    0.963
+  0.300   0.2766    0.922
+  0.500   0.4358    0.872   (finite-size collisions in B shrink |S| below delta*m)
+
+Consequence: the S15.2 lemma carries c = 1:
+    Pr[accept] <= (1 - delta)^q + t*(s*n0)/|F|
+S19.4's Q_H factor multiplies this bracket. S17/S18 are unchanged - the ladder
+uses the Thm 3.3 rate 0.32669 bits/query, not c.
+The uniform-support c = 2 stays in S19.2 as a true statement about a random
+forger; it is not the constant the lemma can use.
