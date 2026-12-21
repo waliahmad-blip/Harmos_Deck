@@ -1169,3 +1169,39 @@ wide-hash kernel stale vs the 1024-bit digest; kernel source not in repo).
 
 No soundness figure changed: 76.11 bits @ 33 queries remains the only
 established number. No gate flipped. No ledger figure edited.
+
+## LANDING - K4 CUDA wide-digest kernel rebuild (R4 1024-bit leaf/node)
+
+Date: 2026-12-22
+Touched:
+  harmos-kun-cuda/src/merkle.cu
+  harmos-kun-cuda/src/bindings.cpp
+  tests/test_kun_merkle_chain_matrix.py
+  (rebuilt objects bindings.o / fri_fold.o / merkle.o; .so is gitignored)
+
+The Dec 5 kernel predated R4: single SHA-512, 64-byte leaves. Rebuilt to
+match fri.py exactly:
+  _sha(b)          = SHA512(WIDE_A || b) || SHA512(WIDE_B || b || a)
+  leaf_hash(v)     = _sha(LEAF_PREFIX || be4(v))    -> 128 bytes
+  _node_hash(l, r) = _sha(NODE_PREFIX || l || r)    -> 128 bytes
+Wide domain literals are 17 bytes (KUN-FRI-WIDE-A-V1, KUN-FRI-WIDE-B-V1);
+a first draft copied 16 and was rejected by the smoke test (leaf_match
+False). Node input is 16+128+128 = 272 bytes and the second call is
+17+272+64 = 353, so the sha512 padding buffer was widened 256 -> 384 (the
+old 256 buffer would have overflowed). bindings: leaf_hash {n,64} ->
+{n,128}, merkle_root (64) -> (128).
+tests/test_kun_merkle_chain_matrix.py: the CUDA byte-match fixture builds
+R4 128-byte leaves (fri.leaf_hash(k)); test_fri_pow2_domain_enforced keeps
+its 64-byte leaves (untouched, legitimate).
+
+Evidence:
+  tests/test_kun_cuda_fri.py + tests/test_kun_merkle_chain_matrix.py:
+  15 passed (was 3 failed / 12 passed)
+  smoke: leaf_len 128, leaf_match True, root_match True
+  rebuild: nvcc 12.0, -arch=sm_86 (RTX 3090), EXT_SUFFIX .cpython-312
+Operator note: an earlier full-suite run (pid 4087641) segfaulted in GC
+because the .so was overwritten while mapped. That was operator error,
+not a code fault; a clean full-suite run follows.
+
+No soundness figure changed. 76.11 bits @ 33 queries remains the only
+established number. No gate flipped.

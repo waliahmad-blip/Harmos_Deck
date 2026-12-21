@@ -22,7 +22,7 @@ py::array_t<uint32_t> fold_round(py::array_t<uint32_t> evals,
 py::array_t<uint8_t> leaf_hash(py::array_t<uint32_t> values) {
     auto v = values.unchecked<1>();
     int n = v.shape(0);
-    auto out = py::array_t<uint8_t>({n, 64});
+    auto out = py::array_t<uint8_t>({n, 128});
     int rc = cuda_leaf_hash(v.data(0), out.mutable_data(0), n);
     if (rc != 0) throw std::runtime_error("leaf_hash failed: " + std::to_string(rc));
     return out;
@@ -31,7 +31,7 @@ py::array_t<uint8_t> leaf_hash(py::array_t<uint32_t> values) {
 py::array_t<uint8_t> merkle_root(py::array_t<uint8_t> leaves) {
     auto l = leaves.unchecked<2>();
     int n = l.shape(0);
-    auto out = py::array_t<uint8_t>(64);
+    auto out = py::array_t<uint8_t>(128);
     int rc = cuda_merkle_root(l.data(0, 0), n, out.mutable_data(0));
     if (rc != 0) throw std::runtime_error("merkle_root failed: " + std::to_string(rc));
     return out;

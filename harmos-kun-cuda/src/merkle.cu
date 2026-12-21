@@ -1,5 +1,8 @@
-// Merkle tree — SHA-512 leaf hashing + parallel tree reduction (K4).
-// The leaf/node prefixes match fri.py exactly (D150: 64-byte digests).
+// Merkle tree - R4 wide digest (1024-bit: two SHA-512 calls).
+// Byte-matches fri.py:
+//   _sha(b)         = SHA512(WIDE_A || b) || SHA512(WIDE_B || b || a)
+//   leaf_hash(v)    = _sha(LEAF_PREFIX || be4(v))       -> 128 bytes
+//   _node_hash(l, r)= _sha(NODE_PREFIX || l || r)       -> 128 bytes
 #include <cuda_runtime.h>
 #include <stdint.h>
 #include <string.h>
@@ -30,11 +33,9 @@ __constant__ uint64_t H0[8] = {
     0x6a09e667f3bcc908ULL,0xbb67ae8584caa73bULL,0x3c6ef372fe94f82bULL,0xa54ff53a5f1d36f1ULL,
     0x510e527fade682d1ULL,0x9b05688c2b3e6c1fULL,0x1f83d9abfb41bd6bULL,0x5be0cd19137e2179ULL,
 };
-
 __device__ __forceinline__ uint64_t rotr(uint64_t x, int n) {
     return (x >> n) | (x << (64 - n));
 }
-
 __device__ void sha512_compress(uint64_t* h, const uint8_t* block) {
     uint64_t w[80];
     for (int i = 0; i < 16; i++) {
@@ -58,11 +59,10 @@ __device__ void sha512_compress(uint64_t* h, const uint8_t* block) {
     }
     h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=d; h[4]+=e; h[5]+=f; h[6]+=g; h[7]+=hh;
 }
-
 __device__ void sha512(const uint8_t* msg, int len, uint8_t* out) {
     uint64_t h[8];
     for (int i = 0; i < 8; i++) h[i] = H0[i];
-    uint8_t buf[256];
+    uint8_t buf[384];
     int total = len + 1 + 16;
     int padded = ((total + 127) / 128) * 128;
     for (int i = 0; i < padded; i++) buf[i] = 0;
@@ -75,50 +75,58 @@ __device__ void sha512(const uint8_t* msg, int len, uint8_t* out) {
         for (int j = 0; j < 8; j++)
             out[i*8 + j] = (h[i] >> (56 - 8*j)) & 0xFF;
 }
-
+// out = a || c, a = SHA512(WIDE_A || b), c = SHA512(WIDE_B || b || a)
+__device__ void sha512_wide(const uint8_t* b, int blen, uint8_t* out) {
+    uint8_t tmp[384];
+    const char* wa = "KUN-FRI-WIDE-A-V1";
+    const char* wb = "KUN-FRI-WIDE-B-V1";
+    for (int j = 0; j < 17; j++) tmp[j] = (uint8_t)wa[j];
+    for (int j = 0; j < blen; j++) tmp[17 + j] = b[j];
+    sha512(tmp, 17 + blen, out);
+    for (int j = 0; j < 17; j++) tmp[j] = (uint8_t)wb[j];
+    for (int j = 0; j < 64; j++) tmp[17 + blen + j] = out[j];
+    sha512(tmp, 17 + blen + 64, out + 64);
+}
 __global__ void leaf_hash_kernel(const uint32_t* values, uint8_t* leaves, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
-    uint8_t buf[20];
+    uint8_t b[20];
     const char* prefix = "HARMOS-FRI-LEAF";
-    for (int j = 0; j < 16; j++) buf[j] = (uint8_t)prefix[j];
-    buf[16] = (values[i] >> 24) & 0xFF;
-    buf[17] = (values[i] >> 16) & 0xFF;
-    buf[18] = (values[i] >> 8) & 0xFF;
-    buf[19] = values[i] & 0xFF;
-    sha512(buf, 20, leaves + i*64);
+    for (int j = 0; j < 16; j++) b[j] = (uint8_t)prefix[j];
+    b[16] = (values[i] >> 24) & 0xFF;
+    b[17] = (values[i] >> 16) & 0xFF;
+    b[18] = (values[i] >> 8) & 0xFF;
+    b[19] = values[i] & 0xFF;
+    sha512_wide(b, 20, leaves + i * 128);
 }
-
 __global__ void node_hash_kernel(const uint8_t* level_in, uint8_t* level_out, int n) {
     int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n/2) return;
-    uint8_t buf[144];
+    uint8_t b[272];
     const char* prefix = "HARMOS-FRI-NODE";
-    for (int j = 0; j < 16; j++) buf[j] = (uint8_t)prefix[j];
-    for (int j = 0; j < 64; j++) buf[16 + j] = level_in[i*128 + j];
-    for (int j = 0; j < 64; j++) buf[80 + j] = level_in[i*128 + 64 + j];
-    sha512(buf, 144, level_out + i*64);
+    for (int j = 0; j < 16; j++) b[j] = (uint8_t)prefix[j];
+    for (int j = 0; j < 128; j++) b[16 + j] = level_in[i*256 + j];
+    for (int j = 0; j < 128; j++) b[144 + j] = level_in[i*256 + 128 + j];
+    sha512_wide(b, 272, level_out + i * 128);
 }
-
 extern "C" int cuda_leaf_hash(const uint32_t* values, uint8_t* leaves, int n) {
     uint32_t* d_v; uint8_t* d_l;
-    cudaMalloc(&d_v, n * sizeof(uint32_t));
-    cudaMalloc(&d_l, n * 64);
-    cudaMemcpy(d_v, values, n * sizeof(uint32_t), cudaMemcpyHostToDevice);
+    cudaMalloc(&d_v, (size_t)n * sizeof(uint32_t));
+    cudaMalloc(&d_l, (size_t)n * 128);
+    cudaMemcpy(d_v, values, (size_t)n * sizeof(uint32_t), cudaMemcpyHostToDevice);
     int threads = 256, blocks = (n + threads - 1) / threads;
     leaf_hash_kernel<<<blocks, threads>>>(d_v, d_l, n);
     cudaError_t err = cudaGetLastError();
     if (err != cudaSuccess) { cudaFree(d_v); cudaFree(d_l); return (int)err; }
-    cudaMemcpy(leaves, d_l, n * 64, cudaMemcpyDeviceToHost);
+    cudaMemcpy(leaves, d_l, (size_t)n * 128, cudaMemcpyDeviceToHost);
     cudaFree(d_v); cudaFree(d_l);
     return 0;
 }
-
 extern "C" int cuda_merkle_root(const uint8_t* leaves, int n, uint8_t* root) {
     uint8_t *d_a, *d_b;
-    cudaMalloc(&d_a, n * 64);
-    cudaMalloc(&d_b, n * 64);
-    cudaMemcpy(d_a, leaves, n * 64, cudaMemcpyHostToDevice);
+    cudaMalloc(&d_a, (size_t)n * 128);
+    cudaMalloc(&d_b, (size_t)n * 128);
+    cudaMemcpy(d_a, leaves, (size_t)n * 128, cudaMemcpyHostToDevice);
     int cur = n;
     uint8_t *in = d_a, *out = d_b;
     while (cur > 1) {
@@ -129,7 +137,7 @@ extern "C" int cuda_merkle_root(const uint8_t* leaves, int n, uint8_t* root) {
         uint8_t* tmp = in; in = out; out = tmp;
         cur /= 2;
     }
-    cudaMemcpy(root, in, 64, cudaMemcpyDeviceToHost);
+    cudaMemcpy(root, in, 128, cudaMemcpyDeviceToHost);
     cudaFree(d_a); cudaFree(d_b);
     return 0;
 }
