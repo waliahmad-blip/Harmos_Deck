@@ -24,20 +24,20 @@ def _load_calc():
     return M
 
 
-def test_derived_minimum_890_recomputed_live():
+def test_derived_minimum_892_recomputed_live():
     M = _load_calc()
     r = M.i300_exp_query_count()
     a = M.THEOREM_3_3["a_effective_at_rho_1_16"]
     budget = 300 - M.THEOREM_3_3["fixed_term_bits_example_N20_base"]
     expected = math.ceil(budget / (-math.log2(a)))
-    assert r["min_queries_justified"] == expected == 890
+    assert r["min_queries_justified"] == expected == 892
 
 
 def test_adopted_count_1000_with_governance_chain():
     M = _load_calc()
     r = M.i300_exp_adopted_count()
     assert r["adopted_count"] == 1000
-    assert r["derived_minimum"] == 890
+    assert r["derived_minimum"] == 892
     assert r["open_hypotheses"] > 0
     assert r["status"].startswith("NOT_CERTIFIABLE"), (
         "Review-6 precedence: open hypotheses force NOT_CERTIFIABLE")
@@ -62,7 +62,7 @@ def test_three_outcomes_all_reachable():
     lp = math.log2(2130706433)
     # WITHIN_CAP: no open hypotheses, count under the cap (extension field)
     r1 = M.assess_v2(300, log2_field=11 * lp, hypotheses_open=0)
-    assert r1["outcome"] == "WITHIN_CAP" and r1["min_queries_justified"] == 919
+    assert r1["outcome"] == "WITHIN_CAP" and r1["min_queries_justified"] == 921
     # EXCEEDS_CAP: wider field frees the budget; count exceeds the 1000 cap
     r2 = M.assess_v2(330, log2_field=400.0, hypotheses_open=0)
     assert r2["outcome"] == "EXCEEDS_CAP", r2.get("outcome")

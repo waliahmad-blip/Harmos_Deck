@@ -59,13 +59,13 @@ chk("A11 deep S14 folded constancy present",
     "any(v != proof.folded_values[0] for v in proof.folded_values)" in fri_src)
 
 # --- B: arithmetic ---
-rate = -math.log2(1633 / 2048)
-chk("B1 rate = 0.32669 bits/query", abs(rate - 0.32669) < 5e-6, "%.8f" % rate)
+rate = -math.log2(817 / 1024)
+chk("B1 rate = 0.32581 bits/query", abs(rate - 0.32580773) < 1e-6, "%.8f" % rate)
 bias = 1024 - math.log2(FP)
 chk("B2 mod-FP bias = 2^-992.42", abs(bias - 992.42) < 0.01, "%.2f" % bias)
-chk("B3 two-adicity T_max ~ 342466", abs(1048576 * rate - 93 - 342466) < 5)
+chk("B3 two-adicity T_max ~ 341541", abs(1048576 * rate - 93 - 341541) < 5)
 chk("B5 grinding shift +285 queries at w=93",
-    all((math.ceil((T + 93) / rate) - math.ceil(T / rate)) in (284, 285)
+    all((math.ceil((T + 93) / rate) - math.ceil(T / rate)) in (285, 286)
         for T in (300, 500, 1000, 10000, 100000)))
 chk("B6 bias threshold 992", abs(bias - 992.42) < 0.01)
 chk("B7 batched additive term 2^-326.9",
@@ -84,11 +84,17 @@ def ladder(T: int, w: int = 93, s: int = 16):
 
 
 ROWS = [
-    (300, 1203, 2048, 14), (500, 1816, 2048, 20), (1000, 3346, 4096, 36),
-    (2000, 6407, 8192, 69), (3000, 9468, 16384, 101), (5000, 15590, 16384, 166),
-    (10000, 30895, 32768, 327), (20000, 61505, 65536, 650),
-    (50000, 153335, 262144, 1618), (100000, 306385, 524288, 3231),
-    (200000, 612485, 1048576, 6458),
+    (300, 1207, 2048, 14),
+    (500, 1821, 2048, 20),
+    (1000, 3355, 4096, 36),
+    (2000, 6425, 8192, 69),
+    (3000, 9494, 16384, 101),
+    (5000, 15632, 16384, 166),
+    (10000, 30979, 32768, 327),
+    (20000, 61672, 65536, 650),
+    (50000, 153751, 262144, 1618),
+    (100000, 307215, 524288, 3231),
+    (200000, 614145, 1048576, 6458),
 ]
 for T, q0, n0_0, d0 in ROWS:
     q, n0, d = ladder(T)

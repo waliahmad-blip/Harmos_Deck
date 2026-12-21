@@ -922,3 +922,15 @@ Hypothesis #6 flipped to VERIFIED_IN_REPO.
 
 Status: DRAFT note. No figure moves: 76.11 bits @ 33q remains the only
 established number.
+
+## S29 - proximity parameter: delta_0 = 207/1024, a = 817/1024 (R9 correction)
+
+Theorem 3.3 Eq (9): accept probability <= (1 - min{delta, (1 - 3*rho -
+2^eta/sqrt(|L|))/4})^l.  With rho = 1/16, N = 2^20, eta = 2:
+delta_0 = 207/1024 = 0.2021484375, a = 1 - delta_0 = 817/1024 = 0.7978515625,
+bits/query = 0.32580773 (NOT 0.32669).
+The budget calculator had 2/1024 where the theorem has 2^eta = 4 -> the
+founder-ruled a = 1633/2048 was a hair optimistic (its delta = 415/2048 =
+0.2026367 > delta_0).  Adopted: a = 817/1024, derived min 892, q(300) = 921
+(adopted count 1000 still covers it).
+Hypothesis #10 flipped to VERIFIED_IN_REPO.

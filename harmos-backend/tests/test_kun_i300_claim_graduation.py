@@ -55,7 +55,7 @@ def test_v2_composition_matches_review5_arithmetic():
     # The conditional query minimum (919) is still reported separately.
     M = _load()
     ext = M.assess_v2(300, log2_field=11 * __import__("math").log2(2130706433))
-    assert ext["min_queries_justified"] == 919, ext.get("min_queries_justified")
+    assert ext["min_queries_justified"] == 921, ext.get("min_queries_justified")
     assert ext["outcome"] == "NOT_CERTIFIABLE", (
         "open hypotheses must force NOT_CERTIFIABLE (Review-6 precedence)")
     assert ext.get("open_hypotheses", 0) > 0
@@ -70,8 +70,8 @@ def test_advisor_correction_table_reproduced():
     rows = {r["queries"]: r["query_term_bits"]
             for r in M.advisor_corrected_table()}
     assert abs(rows[33] - 10.78) < 0.05
-    assert abs(rows[890] - 290.7) < 0.5
-    assert abs(rows[919] - 300.2) < 0.5
-    assert abs(rows[1000] - 326.6) < 0.5
+    assert abs(rows[892] - 290.6) < 0.5
+    assert abs(rows[921] - 300.1) < 0.5
+    assert abs(rows[1000] - 325.8) < 0.5
     # ordering sanity: the counts are monotonically increasing in bits
-    assert rows[33] < rows[890] < rows[919] < rows[1000]
+    assert rows[33] < rows[892] < rows[921] < rows[1000]

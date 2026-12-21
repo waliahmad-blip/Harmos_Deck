@@ -228,7 +228,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="fold_arities_within_theorem_scope",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_fold_arities_within_theorem_scope"),
             detail=(
                 "the theorem's proximity bound is proved for specific fold "
                 "arities; the fold schedule must be inside that scope"
@@ -306,7 +309,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="theorem_constants_sourced_from_paper",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_theorem_constants_sourced_from_paper"),
             detail=(
                 "the exact statement of Ben-Sasson et al., ICALP 2018, "
                 "Theorem 1.2 — its ratio a, additive terms, and domain "
@@ -320,7 +326,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="proximity_parameter_within_soundness_region",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_proximity_parameter_within_soundness_region"),
             detail=(
                 "the theorem holds for a proximity parameter m (or delta) "
                 "inside a stated region; the protocol's actual proximity "

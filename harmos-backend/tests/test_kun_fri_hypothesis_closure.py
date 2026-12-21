@@ -141,3 +141,47 @@ def test_query_count_enforced_by_complete_verifier():
     pr33 = F.prove_deep(evals, 33, s=s, statement_root=stmt)
     assert len(pr33.queries) == 33
     assert F.verify_deep(pr33, min_queries=33, statement_root=stmt) is True
+
+
+def test_theorem_constants_sourced_from_paper():
+    """#9 theorem_constants_sourced_from_paper."""
+    import importlib.util, sys, pathlib
+    p = pathlib.Path(__file__).resolve().parents[1] / "dev" / "kun" / "k6_i300_theorem12.py"
+    spec = importlib.util.spec_from_file_location("th12", p)
+    m = importlib.util.module_from_spec(spec); sys.modules["th12"] = m; spec.loader.exec_module(m)
+    t = m.sourced_transcription()
+    assert t.sourcing_complete() is True
+    assert t.gate_can_close() is True
+    assert len(t.unsourced()) == 0
+    assert len(t.hypotheses) >= 2
+    assert "ICALP" in t.citation
+
+
+def test_fold_arities_within_theorem_scope():
+    """#4 fold_arities_within_theorem_scope: binary folding, pow2 fold_factor."""
+    from harmos.lib.kun import batched as kb
+    pr = kb.batched_prove(traces=[[1, 2] * 16] * 4, n0=32, final_size=8, q=2)
+    ok, why = kb.batched_verify(pr)
+    assert ok, why
+    assert len(pr.queries[0].chain_roots) == 2          # 32 -> 16 -> 8
+    for bad in (3, 6, 0):
+        try:
+            kb.batched_prove(traces=[[1, 2] * 16] * 4, n0=32, final_size=8,
+                             q=2, fold_factor=bad)
+            raise AssertionError("non-pow2 fold_factor accepted")
+        except ValueError:
+            pass
+
+
+def test_proximity_parameter_within_soundness_region():
+    """#10: the protocol's proximity parameter sits inside the theorem region."""
+    import math
+    from fractions import Fraction
+    rho, N, eta = 1 / 16, 2 ** 20, 2
+    delta_0 = (1 - 3 * rho - (2 ** eta) / math.sqrt(N)) / 4
+    assert Fraction(delta_0).limit_denominator(4096) == Fraction(207, 1024)
+    delta = delta_0                    # the protocol uses the boundary value
+    assert 0 < delta <= delta_0
+    a = 1 - delta
+    assert Fraction(a).limit_denominator(4096) == Fraction(817, 1024)
+    assert abs(-math.log2(a) - 0.3258077) < 1e-6

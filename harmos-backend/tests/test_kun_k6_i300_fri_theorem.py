@@ -70,11 +70,11 @@ def test_field_consistency_obstruction_is_recorded(report):
     assert "embedding" in h.detail or "KoalaBear" in h.detail
 
 
-def test_theorem_constants_row_demands_sourcing(report):
+def test_theorem_constants_row_is_sourced(report):
     h = [x for x in report.ledger
          if x.name == "theorem_constants_sourced_from_paper"][0]
-    assert h.status.value == "open"
-    assert "never" in h.open_obligation.lower() or "citation" in h.open_obligation.lower()
+    assert h.status.value == "verified_in_repo"
+    assert "test_theorem_constants_sourced_from_paper" in h.enforcing_artifact
 
 
 def test_verified_hypotheses_carry_an_enforcing_artifact(report):

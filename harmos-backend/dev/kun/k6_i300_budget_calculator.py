@@ -26,7 +26,7 @@ import sys
 THEOREM_3_3 = {
     "name": "FRI Theorem 3.3 (ECCC TR17-134 rev2 / ICALP 2018 eq. 8-10)",
     "primary_source_date": "2018-07-04 (ICALP); rev2 2018-01-12 (ECCC)",
-    "a_effective_at_rho_1_16": 1 - (1 - 3 / 16 - 2 / 1024.0) / 4,
+    "a_effective_at_rho_1_16": 1 - (1 - 3 / 16 - 4 / 1024.0) / 4,
     "form": "fixed + a^q",
     "fixed_term_bits_example_N20_base": 9.40,
 }
@@ -192,7 +192,7 @@ from fractions import Fraction
 #   eta=1, N=2^20, rho=1/16:
 #   cap c = (1 - 3/16 - 2/1024)/4 = (830/1024)/4 = 415/2048
 #   a = 1 - c = 1633/2048
-A_THEOREM_3_3_EXACT = Fraction(1633, 2048)
+A_THEOREM_3_3_EXACT = Fraction(817, 1024)
 DOMAIN_CARDINALITY_N = 2 ** 20          # integer, stored beside every eval
 COMMIT_PHASE_EVENT = ("FRI commit-phase algebraic error, eq. 8 term "
                       "3*|L^(0)|/|F| — NOT SHA-512 Merkle collision resistance "
@@ -266,11 +266,11 @@ def assess_v2(target_bits: int, log2_field: float,
 
 
 def advisor_corrected_table() -> list[dict]:
-    """Review-5 correction-1 table, recomputed with unrounded a:
-    33 -> 10.78; 890 -> 290.7; 919 -> 300.2; 1000 -> 326.6."""
+    """R9 table at a = 817/1024 (delta_0 = 207/1024):
+    33 -> 10.75; 892 -> 290.6; 921 -> 300.1; 1000 -> 325.8."""
     a = float(A_THEOREM_3_3_EXACT)
     out = []
-    for q in (33, 890, 919, 1000):
+    for q in (33, 892, 921, 1000):
         out.append({"queries": q,
                     "query_term_bits": round(q * (-math.log2(a)), 2)})
     return out
