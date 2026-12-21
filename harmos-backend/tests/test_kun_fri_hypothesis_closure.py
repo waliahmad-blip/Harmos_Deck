@@ -123,3 +123,21 @@ def test_challenges_uniform_and_full_width():
 
     assert cs.rho_base_ext11(root) == rho            # deterministic
     assert cs.alpha_ext11(root, 0) != rho            # domain separated
+
+
+def test_query_count_enforced_by_complete_verifier():
+    """s6.query_indices: the verifier enforces the declared query count.
+
+    verify_deep enforces min_queries (a proof with fewer chains is rejected)
+    and a proof produced at the declared count passes at that count.
+    """
+    rnd = random.Random(3)
+    n0, s = 64, 16
+    evals = [rnd.randrange(1, F.FP) for _ in range(n0)]
+    stmt = F.deep_statement_commitment(evals)
+    pr8 = F.prove_deep(evals, 8, s=s, statement_root=stmt)
+    assert F.verify_deep(pr8, min_queries=8, statement_root=stmt) is True
+    assert F.verify_deep(pr8, min_queries=9, statement_root=stmt) is False
+    pr33 = F.prove_deep(evals, 33, s=s, statement_root=stmt)
+    assert len(pr33.queries) == 33
+    assert F.verify_deep(pr33, min_queries=33, statement_root=stmt) is True

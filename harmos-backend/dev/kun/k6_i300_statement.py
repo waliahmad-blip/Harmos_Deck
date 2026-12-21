@@ -226,7 +226,11 @@ SECTION_6 = SectionSpec(
               "root perturbation changes the seed --- "
               "tests/test_kun_fri_hypothesis_closure.py::test_query_indices_transcript_bound"),
         _wire("s6.query_indices", WireKind.DERIVED, 6, "index",
-              BindingStatus.UNBOUND, "33-query enforcement unverified in the complete verifier"),
+              BindingStatus.BOUND,
+              "verify_deep enforces min_queries and the counted chains; a "
+              "33-query proof passes at 33, an 8-query proof is rejected at 9 --- "
+              "tests/test_kun_fri_hypothesis_closure.py::"
+              "test_query_count_enforced_by_complete_verifier"),
         _wire("s6.merkle_openings", WireKind.DERIVED, 6, "koalabear",
               BindingStatus.BOUND, "extension-layer Merkle openings tested in research"),
     ),
