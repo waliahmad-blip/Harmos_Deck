@@ -185,7 +185,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
     return (
         Hypothesis(
             name="evaluation_domain_is_power_of_two",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_evaluation_domain_is_power_of_two"),
             detail=(
                 "the theorem's domain hypothesis (typically a power-of-two "
                 "multiplicative subgroup) must hold for the ACTUAL domain "
