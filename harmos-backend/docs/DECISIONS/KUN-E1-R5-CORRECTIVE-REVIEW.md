@@ -728,3 +728,34 @@ Open in the batched layer exactly as in the raw:
 
 Status: DRAFTS. No figure moves. 76.11 bits @ 33 queries remains the only
 established number.
+
+## S24 - the grinding-adjusted ladder (draft-only)
+
+S22.3: with an assumed grinding budget w = log2(Q_H), both terms of the bound
+must be <= 2^-(T + w). Applied to the S18 ladder at w = 93 (the purple rule's
+ceiling), side by side with the w = 0 rows:
+
+  T      q(w=93)   n0     t   deg   log2|F|    additive    wire      dq    ddeg
+  300     1203     2048   11   14    433.84    -415.38     35 MB    +284    +3
+  500     1816     2048   11   20    619.77    -601.31     53 MB    +285    +3
+  1000    3346     4096   12   36   1115.59   -1096.01    111 MB    +285    +3
+  2000    6407     8192   13   69   2138.22   -2117.52    241 MB    +285    +3
+  3000    9468    16384   14  101   3129.86   -3108.05    400 MB    +285    +3
+  5000   15590    16384   14  166   5144.12   -5122.31    659 MB    +285    +3
+ 10000   30895    32768   15  327  10133.30  -10110.39   1455 MB    +285    +3
+ 20000   61505    65536   16  650  20142.65  -20118.65   3212 MB    +285    +3
+
+The shift is a constant addend (w/0.32669 = 285 queries, ceil(w/30.9887) = 3
+degrees) independent of T, because grinding multiplies both terms by the same
+2^w. n0 moves only when the +285 crosses a power of two (300 bits: 1024 ->
+2048).
+
+Two crossings to keep straight:
+- S20's bias gate (2^-992.42) is NOT crossed by the w-shift: the additive term
+  remains far below the bias at every row up to T <= 992; at T >= 1000 the
+  challenge must go through the unbiased extractor (S20.2).
+- the additive term stays below the query term at every row, so the ladder's
+  binding constraint is still q, not |F|.
+
+Status: DRAFT. Arithmetic on an assumption (w). No figure moves: 76.11 bits
+@ 33 queries remains the only established number.
