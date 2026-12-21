@@ -199,9 +199,11 @@ SECTION_5 = SectionSpec(
         _wire("s5.fold_layers", WireKind.DERIVED, 5, "ext_deg11",
               BindingStatus.BOUND, "full-layer reference verified in k6_i300_r1cs_reduction"),
         _wire("s5.accumulator", WireKind.SUPPLIED, 5, "ext_deg11",
-              BindingStatus.PINNED_OPEN,
-              "strict pin test_k5_folded_result_must_bind_supplied_"
-              "accumulator currently fails by design"),
+              BindingStatus.BOUND,
+              "digest-seeded fold (PIN 2 fix) + external_tip root bind the folded "
+              "result to the supplied accumulator --- "
+              "tests/test_kun_integration.py::"
+              "test_k5_folded_result_must_bind_supplied_accumulator"),
         _wire("s5.accumulator_tip", WireKind.COMMITTED, 5, "ext_deg11",
               BindingStatus.BOUND,
               "verify_folded_accumulator / verify_accumulated enforce the caller-supplied "

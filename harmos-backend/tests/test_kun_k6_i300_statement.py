@@ -106,9 +106,9 @@ def test_zero_residual_accepts_with_any_positive_tau(statement):
     assert statement.acceptance.accepts(residual_norm=0.0, tau=1e-9) is True
 
 
-def test_exactly_one_known_strict_pin_is_recorded(statement):
+def test_no_strict_pins_remain(statement):
     pins = statement.open_pins()
-    assert len(pins) == 1, f"expected 1 pinned-open wire, got {[w.name for w in pins]}"
+    assert len(pins) == 0, f"expected no pinned-open wires, got {[w.name for w in pins]}"
 
 
 def test_section1_first_power_sum_is_bound(statement):
@@ -119,12 +119,11 @@ def test_section1_first_power_sum_is_bound(statement):
     assert "pow_1_trace" in wires[0].note
 
 
-def test_section5_accumulator_pin_is_present(statement):
-    pins = [w for w in statement.open_pins()
-            if w.section == 5 and "accumulator" in w.name
-            and w.name != "s5.accumulator_tip"]
-    assert len(pins) == 1
-    assert pins[0].binding_status.value == "pinned_open"
+def test_section5_accumulator_is_bound(statement):
+    wires = [w for sec in statement.sections for w in sec.wires
+             if w.name == "s5.accumulator"]
+    assert len(wires) == 1
+    assert wires[0].binding_status.value == "bound"
 
 
 def test_unbound_wires_are_enumerated_not_hidden(statement):
