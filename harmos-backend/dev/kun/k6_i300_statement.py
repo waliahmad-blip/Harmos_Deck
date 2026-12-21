@@ -111,9 +111,10 @@ SECTION_1 = SectionSpec(
         _wire("s1.input_trace", WireKind.SUPPLIED, 1, "koalabear",
               BindingStatus.BOUND, "bound by the Section 2 / Newton binding fixes"),
         _wire("s1.power_sums[0]", WireKind.DERIVED, 1, "koalabear",
-              BindingStatus.PINNED_OPEN,
-              "strict pin test_section2_first_power_sum_must_be_bound_to_"
-              "input_trace currently fails by design"),
+              BindingStatus.BOUND,
+              "pow_1_trace binds trace*1 = p1 (constant(0) is the one-wire, "
+              "witness[0] == 1) --- tests/test_kun_k5_section_binding.py::"
+              "test_section2_first_power_sum_must_be_bound_to_input_trace"),
         _wire("s1.power_sums[1:]", WireKind.DERIVED, 1, "koalabear",
               BindingStatus.BOUND, "non-first power sums bound via Newton identity work"),
     ),
