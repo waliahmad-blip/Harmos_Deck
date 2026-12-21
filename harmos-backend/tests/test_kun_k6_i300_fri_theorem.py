@@ -77,11 +77,20 @@ def test_theorem_constants_row_demands_sourcing(report):
     assert "never" in h.open_obligation.lower() or "citation" in h.open_obligation.lower()
 
 
-def test_no_hypothesis_is_verified_yet(report):
-    # Honest as of this commit: theorem-facing work is all open.
-    assert len(report.verified_hypotheses()) == 0, (
-        "a hypothesis claims in-repo verification — name the artifact "
-        "and update this pin deliberately")
+def test_verified_hypotheses_carry_an_enforcing_artifact(report):
+    # Replaces the pre-closure blanket freeze (was: no hypothesis verified).
+    # A row may be VERIFIED_IN_REPO only if its enforcing artifact exists
+    # in-repo AND the named test function is really there; every OPEN row
+    # must still carry its obligation.
+    for h in report.verified_hypotheses():
+        path_part, _, fn = h.enforcing_artifact.partition("::")
+        p = BACKEND_ROOT / path_part
+        assert p.exists(), f"missing artifact file for {h.name}: {path_part}"
+        assert fn and f"def {fn}(" in p.read_text(), (
+            f"missing test function for {h.name}: {h.enforcing_artifact}")
+    for h in report.ledger:
+        if str(getattr(h.status, "name", "")).upper() == "OPEN":
+            assert h.open_obligation.strip(), h.name
 
 
 # ----------------------------------------------------------------------
