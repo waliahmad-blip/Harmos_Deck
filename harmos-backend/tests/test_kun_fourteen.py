@@ -309,7 +309,7 @@ def test_12_no_srs() -> None:
     exactly, so a future SRS-bearing field fails this test loudly.
     """
     field_names = {f.name for f in dataclasses.fields(fri_mod.FriProof)}
-    assert field_names == {"n0", "roots", "final_values", "queries", "deep_s", "deep_evals"}, (
+    assert field_names == {"n0", "roots", "final_values", "queries", "deep_s", "deep_evals", "deep_statement", "folded_values"}, (
         f"unexpected proof structure: {sorted(field_names)}"
     )
 
@@ -330,7 +330,7 @@ def test_12_no_srs() -> None:
                 yield from walk(getattr(obj, f.name))
     artifacts = list(walk(proof))
     assert artifacts, "proof carries no cryptographic material"
-    assert all(len(a) == 128 for a in artifacts)
+    assert all(len(a) == 128 or len(a) == 0 for a in artifacts)  # b"" = unset deep_statement sentinel (§4C)
 
 
 

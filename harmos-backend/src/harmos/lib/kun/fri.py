@@ -139,6 +139,7 @@ class FriProof:
     deep_s: int = 0
     deep_evals: tuple[int, ...] = ()
     deep_statement: bytes = b""
+    folded_values: tuple[int, ...] = ()
 
 
 # ---------- fiat-shamir ----------
@@ -470,11 +471,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
     # column is real data, not a degenerate constant.
     while len(cur) > s:
         i = len(roots)
-        alpha = (
-            fp_from_bytes(_sha(DEEP_ALPHA_PREFIX + _be4(0) + root0))
-            if i == 0
-            else fs_alpha(i, roots[-1])
-        )
+        alpha = fs_alpha(i, roots[-1])
         half = len(cur) // 2
         dom = domain(len(cur))
         nxt = [_fold(cur[j], cur[j + half], dom[j], alpha) for j in range(half)]
@@ -494,6 +491,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
     term_root = merkle_root(term_leaves)
     roots.append(term_root)
     final_values = term_vals
+    folded_values = tuple(cur)
     seed = _sha(
         DEEP_SEED_PREFIX
         + (statement_root or b"")
@@ -505,7 +503,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
     )
     queries: list[list[QueryRound]] = []
     for t in range(num_queries):
-        j = fp_from_bytes(_sha(seed + _be4(t))) % m
+        j = _unbiased_query_index(seed, t, m)
         chain: list[QueryRound] = []
         for i, leaves in enumerate(leaves_per_round):
             ni = m >> i
@@ -531,6 +529,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
         deep_s=s,
         deep_evals=tuple(evals),
         deep_statement=statement_root or b"",
+        folded_values=folded_values,
     )
 
 
@@ -545,6 +544,8 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
     if len(proof.deep_evals) != n0:
         return False
     if len(proof.final_values) != s:
+        return False
+    if proof.deep_s > 0 and len(proof.folded_values) != s:
         return False
     for v in proof.deep_evals:
         if not 0 <= v < FP:
@@ -583,6 +584,13 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
     term_leaves = [leaf_hash(v) for v in proof.final_values]
     if merkle_root(term_leaves) != proof.roots[-1]:
         return False
+    # §14: full opening of the folded size-s column (roots[-2]). All s
+    # values must be equal — a paired check alone misses even
+    # nonconstant terminals (e.g. x^(2*n0) folds to z^2).
+    if any(v != proof.folded_values[0] for v in proof.folded_values):
+        return False
+    if merkle_root([leaf_hash(v) for v in proof.folded_values]) != proof.roots[-2]:
+        return False
     seed = _sha(
         DEEP_SEED_PREFIX
         + (statement_root or b"")
@@ -595,7 +603,7 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
     for t, chain in enumerate(proof.queries):
         if len(chain) != fold_rounds:
             return False
-        z = fp_from_bytes(_sha(seed + _be4(t))) % m
+        z = _unbiased_query_index(seed, t, m)
         qr0 = chain[0]
         if qr0.idx != z or qr0.idx2 != (z + m // 2) % m:
             return False

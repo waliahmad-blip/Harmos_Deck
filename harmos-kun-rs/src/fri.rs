@@ -176,6 +176,7 @@ pub struct FriProof {
     pub deep_evals: Vec<u64>,
     pub deep_statement: Vec<u8>,
     pub term_values: Vec<u64>,
+    pub folded_values: Vec<u64>,
 }
 
 // ---------- fiat-shamir ----------
@@ -481,7 +482,7 @@ fn prove_impl(
         queries.push(chain);
     }
 
-    Ok(FriProof { n0, roots, final_values, queries, deep_s: 0, deep_evals: vec![], deep_statement: vec![], term_values: vec![] })
+    Ok(FriProof { n0, roots, final_values, queries, deep_s: 0, deep_evals: vec![], deep_statement: vec![], term_values: vec![], folded_values: vec![] })
 }
 
 // ---------- verifier ----------
@@ -772,6 +773,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
     let term_root = merkle_root(&term_leaves);
     roots.push(term_root);
     let final_values = [term_values[0], term_values[1]];
+    let folded_values = cur.clone();
     let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
     if let Some(root) = statement_root { seed_buf.extend_from_slice(root); }
     for r in &roots { seed_buf.extend_from_slice(r); }
@@ -782,7 +784,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
     let seed = wide_sha(&seed_buf);
     let mut queries: Vec<Vec<QueryRound>> = Vec::with_capacity(num_queries);
     for t in 0..num_queries {
-        let mut j = (fp_from_bytes(&wide_sha(&[seed.to_vec(), be4(t).to_vec()].concat())) as usize) % m;
+        let mut j = unbiased_query_index(&seed, t, m);
         let mut chain: Vec<QueryRound> = Vec::with_capacity(roots.len() - 1);
         for (i, leaves) in leaves_per_round.iter().enumerate() {
             let ni = m >> i;
@@ -806,6 +808,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
         deep_evals: evals.to_vec(),
         deep_statement: statement_root.map(|r| r.to_vec()).unwrap_or_default(),
         term_values,
+        folded_values,
     })
 }
 
@@ -823,6 +826,9 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
         return Ok(false);
     }
     if proof.term_values.len() != s {
+        return Ok(false);
+    }
+    if proof.folded_values.len() != s {
         return Ok(false);
     }
     for v in &proof.deep_evals { if *v >= FP { return Ok(false); } }
@@ -856,6 +862,16 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
     if merkle_root(&term_leaves) != *proof.roots.last().unwrap() {
         return Ok(false);
     }
+    // §14: full opening of the folded size-s column (roots[-2]). All s
+    // values must be equal — a paired check alone misses even
+    // nonconstant terminals (e.g. x^(2*n0) folds to z^2).
+    if proof.folded_values.iter().any(|v| *v != proof.folded_values[0]) {
+        return Ok(false);
+    }
+    let folded_leaves: Vec<[u8; 128]> = proof.folded_values.iter().map(|v| leaf_hash(*v)).collect();
+    if merkle_root(&folded_leaves) != proof.roots[proof.roots.len() - 2] {
+        return Ok(false);
+    }
     let mut seed_buf = DEEP_SEED_PREFIX.to_vec();
     if let Some(root) = statement_root { seed_buf.extend_from_slice(root); }
     for r in &proof.roots { seed_buf.extend_from_slice(r); }
@@ -866,7 +882,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
     let seed = wide_sha(&seed_buf);
     for (t, chain) in proof.queries.iter().enumerate() {
         if chain.len() != fold_rounds { return Ok(false); }
-        let z = (fp_from_bytes(&wide_sha(&[seed.to_vec(), be4(t).to_vec()].concat())) as usize) % m;
+        let z = unbiased_query_index(&seed, t, m);
         let qr0 = &chain[0];
         let half0 = m / 2;
         if qr0.idx != z || qr0.idx2 != (z + half0) % m { return Ok(false); }
@@ -1121,4 +1137,31 @@ mod tests {
         assert!(!verify_deep(&proof, None, Some(&wrong)).unwrap());
         assert!(prove_deep(&evals, 8, 2, Some(&wrong)).is_err());
     }
+    #[test]
+    fn deep_folded_opening_carried_and_constant() {
+        let evals = poly_evals(&[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3], 16);
+        let proof = prove_deep(&evals, 2, 16, None).unwrap();
+        assert_eq!(proof.folded_values.len(), 16);
+        assert!(proof.folded_values.iter().all(|v| *v == proof.folded_values[0]));
+        assert!(verify_deep(&proof, None, None).unwrap());
+    }
+
+    #[test]
+    fn deep_folded_opening_rejects_nonconstant() {
+        let evals = poly_evals(&[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3], 16);
+        let mut proof = prove_deep(&evals, 2, 16, None).unwrap();
+        proof.folded_values[1] = (proof.folded_values[1] + 1) % FP;
+        assert!(!verify_deep(&proof, None, None).unwrap());
+    }
+
+    #[test]
+    fn deep_folded_opening_rejects_wrong_root() {
+        let evals = poly_evals(&[3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5, 8, 9, 7, 9, 3], 16);
+        let mut proof = prove_deep(&evals, 2, 16, None).unwrap();
+        for v in proof.folded_values.iter_mut() {
+            *v = (*v + 1) % FP;
+        }
+        assert!(!verify_deep(&proof, None, None).unwrap());
+    }
+
 }
