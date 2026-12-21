@@ -165,6 +165,25 @@ def _query_index(seed: bytes, t: int, n0: int) -> int:
 
 
 # ---------- fold ----------
+def _unbiased_query_index(seed: bytes, t: int, n0: int) -> int:
+    """Reduce the raw digest modulo n0 directly (no FP reduction)."""
+    return int.from_bytes(_sha(seed + _be4(t)), "big") % n0
+
+
+def _config_query_seed(roots, finals, n0, q, degree_bound, blowup) -> bytes:
+    """Transcript seed binding degree and blowup for configured proofs."""
+    return _sha(
+        QUERY_PREFIX
+        + b"".join(roots)
+        + _be4(finals[0])
+        + _be4(finals[1])
+        + _be4(n0)
+        + _be4(q)
+        + _be4(degree_bound)
+        + _be4(blowup)
+    )
+
+
 def _fold(v1: int, v2: int, x: int, alpha: int) -> int:
     inv2 = fp_inv(2)
     s = fp_add(v1, v2)
@@ -174,7 +193,7 @@ def _fold(v1: int, v2: int, x: int, alpha: int) -> int:
 
 
 # ---------- prover ----------
-def prove(evals: list[int], num_queries: int) -> FriProof:
+def prove(evals: list[int], num_queries: int, _seed_builder=None, _index_fn=None) -> FriProof:
     n0 = len(evals)
     if n0 < 2 or n0 & (n0 - 1) != 0:
         raise ValueError(f"eval count must be a power of two >= 2; got {n0}")
@@ -206,10 +225,13 @@ def prove(evals: list[int], num_queries: int) -> FriProof:
 
     final_values = [cur[0], cur[1]]
 
-    seed = _query_seed(roots, final_values, n0, num_queries)
+    if _seed_builder is not None:
+        seed = _seed_builder(roots, final_values, n0, num_queries)
+    else:
+        seed = _query_seed(roots, final_values, n0, num_queries)
     queries: list[list[QueryRound]] = []
     for t in range(num_queries):
-        j = _query_index(seed, t, n0)
+        j = _index_fn(seed, t, n0) if _index_fn is not None else _query_index(seed, t, n0)
         chain: list[QueryRound] = []
         for i, leaves in enumerate(leaves_per_round):
             ni = n0 >> i
@@ -232,8 +254,22 @@ def prove(evals: list[int], num_queries: int) -> FriProof:
 
 
 # ---------- verifier ----------
-def verify(proof: FriProof, min_queries: int | None = None) -> bool:
+def verify(proof: FriProof, min_queries: int | None = None, config=None) -> bool:
     n0 = proof.n0
+    if config is not None:
+        try:
+            if getattr(config, "domain_size", None) != n0:
+                return False
+            if getattr(config, "num_queries", None) is None or len(proof.queries) != config.num_queries:
+                return False
+            if getattr(config, "degree_bound", 0) <= 0 or getattr(config, "blowup", 0) <= 0:
+                return False
+            if n0 < config.blowup * config.degree_bound:
+                return False
+            if getattr(config, "grinding_bits", 0) != 0:
+                return False
+        except Exception:
+            return False
     if n0 < 2 or n0 & (n0 - 1) != 0:
         return False
     if len(proof.final_values) != 2:
@@ -259,11 +295,15 @@ def verify(proof: FriProof, min_queries: int | None = None) -> bool:
         # commitment. Field-range is the only check.
         return all(0 <= v < FP for v in proof.final_values)
 
-    seed = _query_seed(proof.roots, proof.final_values, n0, q)
+    if config is not None:
+        seed = _config_query_seed(proof.roots, proof.final_values, n0, q, config.degree_bound, config.blowup)
+    else:
+        seed = _query_seed(proof.roots, proof.final_values, n0, q)
     for t, chain in enumerate(proof.queries):
         if len(chain) != rounds:
             return False
-        if chain[0].idx != _query_index(seed, t, n0):
+        expected_idx = _unbiased_query_index(seed, t, n0) if config is not None else _query_index(seed, t, n0)
+        if chain[0].idx != expected_idx:
             return False
 
     for chain in proof.queries:
@@ -352,6 +392,39 @@ def _horner(coeffs: list[int], x: int) -> int:
     for c in reversed(coeffs):
         acc = fp_add(fp_mul(acc, x), c)
     return acc
+
+
+def prove_configured(evals: list[int], config) -> FriProof:
+    """Security-critical prover path: enforce degree, domain, blowup,
+    and query count from a RawFriConfig, and bind them into the
+    transcript. Grinding credit is rejected (not implemented)."""
+    if config is None:
+        raise ValueError("prove_configured requires a RawFriConfig")
+    if getattr(config, "grinding_bits", 0) != 0:
+        raise ValueError("raw grinding not implemented; grinding_bits must be 0")
+    if len(evals) != config.domain_size:
+        raise ValueError(f"eval count {len(evals)} != config domain_size {config.domain_size}")
+    if config.domain_size < config.blowup * config.degree_bound:
+        raise ValueError("domain_size < blowup * degree_bound")
+    coeffs = _lagrange_coeffs(list(evals), config.domain_size)
+    if any(c != 0 for c in coeffs[config.degree_bound:]):
+        raise ValueError("evaluations are not evaluations of a polynomial of degree < degree_bound")
+    return prove(
+        evals,
+        config.num_queries,
+        _seed_builder=lambda roots, finals, n0_, q_: _config_query_seed(
+            roots, finals, n0_, q_, config.degree_bound, config.blowup
+        ),
+        _index_fn=_unbiased_query_index,
+    )
+
+
+def verify_configured(proof: FriProof, config) -> bool:
+    """Security-critical verifier path: exact query count and config
+    binding required; no min_queries=None escape hatch."""
+    if config is None:
+        return False
+    return verify(proof, config=config)
 
 
 def prove_deep(evals: list[int], num_queries: int, s: int = 16) -> FriProof:
