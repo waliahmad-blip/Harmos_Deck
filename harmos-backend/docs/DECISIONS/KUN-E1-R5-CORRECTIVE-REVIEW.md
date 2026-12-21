@@ -889,3 +889,15 @@ the degree-3231 field), two are REVIEW (S26, the batched analogue), one is an
 ASSUMPTION (w). None is arithmetic.
 
 Status: closure checklist. Not a figure. No gate.
+
+## S25 erratum - two rows off by one (advisor gate catch, draft-only)
+
+The advisor gate (dev/kun/advisor_gate.py, check B4) recomputed the ladder
+from the exact rate -log2(1633/2048) = 0.32669092443830505 and caught two
+rows of S25 that had been computed with the rounded 0.32669:
+
+  T = 100000:  q 306386 -> 306385
+  T = 200000:  q 612486 -> 612485
+
+All other rows (T = 300 .. 50000) are unchanged. n0 and degrees are unchanged
+(524288 / 3231 and 1048576 / 6458).
