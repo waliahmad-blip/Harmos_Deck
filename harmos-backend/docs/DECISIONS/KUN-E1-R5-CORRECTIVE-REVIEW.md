@@ -793,3 +793,61 @@ T classical -> ~2^(T/2) quantum: 100000 -> 50000; 200000 -> 100000.
 
 Status: DRAFT. Arithmetic on an assumption (w). No figure moves: 76.11 bits
 @ 33 queries remains the only established number.
+
+## S26 - deep soundness: the interactive argument, written out (draft-only)
+
+Status: DRAFT for advisor review. This is S15.3 instantiated for the deployed
+verify_deep check set. Not a figure until reviewed; no gate, no number moves.
+
+Setting. Statement S = deep_evals (n0 values), pinned by
+deep_statement_commitment (S4C, mandatory per S16). g = interpolant of
+deep_evals (deg < n0) evaluated on E = domain(m), m = s*n0. The adversary
+commits a column f: E -> FP through root0 (Merkle, wide digest).
+supp(f) = {k in E : f[k] != g[k]}, delta = |supp|/m.
+
+Claim (interactive). If the verifier draws the fold challenges and the query
+indices uniformly at random AFTER the commitment, then
+
+    Pr[verify_deep accepts] <= (1 - delta)^q.
+
+Proof.
+1. verify_deep's round-0 checks are, for each t,
+     qr0.v1 == _horner(coeffs, dom_e[z_t])
+     qr0.v2 == _horner(coeffs, dom_e[z_t + m/2])
+   i.e. f[z_t] == g[z_t] and f[z_t + m/2] == g[z_t + m/2].
+   Acceptance therefore implies z_t not in supp and z_t + m/2 not in supp.
+2. Let A = supp union (supp + m/2) inside E. |A| >= |supp| = delta*m.
+3. z_t is unbiased-uniform on E, so Pr[z_t in A] = |A|/m >= delta.
+4. The z_t are independent, so Pr[all t avoid A] = (1 - |A|/m)^q <= (1-delta)^q.
+
+Remarks (all load-bearing).
+- The worst case is |A| = |supp|, achieved exactly by the antipodally paired
+  support (S21, c = 1, measured). The bound is TIGHT there: a paired support
+  of size delta*m is caught with probability exactly delta per query.
+- Under the deployed check set the S15.2 additive term t*(s*n0)/|FP| is not
+  needed: acceptance already implies all q equality checks pass against g.
+  The term is retained in S15.2 as a conservative over-estimate (it bounds a
+  weaker verifier that only checks folded-column constancy). Flagged for
+  advisor review; not deleted.
+- The statement binding is essential: without it (S16 Regime A) deep_evals is
+  not pinned and delta is not defined against a fixed g.
+- Rate. With 1 - delta = a = 1633/2048 (delta = 415/2048 = 0.20264),
+  -log2(1 - delta) = 0.32669 bits/query: the conservative founder-ruled rate of
+  S17/S18 is exactly this bound at that delta. The interactive claim DERIVES
+  the conservative rate instead of citing it.
+- FS. Deployed verify_deep draws no randomness: challenges come from _sha.
+  Replacing uniform draws by RO outputs and union-bounding over the
+  adversary's Q_H queries gives Q_H*(1 - delta)^q (S22); w = log2 Q_H remains
+  an assumption (S22.4).
+
+What this does and does not establish.
+- A proof for the INTERACTIVE verifier. The deployed verifier is the FS one;
+  the lift is the standard RO argument and the assumptions are the RO model
+  plus a finite Q_H.
+- It does not touch the Thm 3.3 floor (76.11 bits @ 33 queries), which stays
+  the only established number until this section is reviewed.
+- It does not by itself make 100000 bits a figure: with the lemma in hand the
+  parameter side is S25 (q = 306386, n0 = 524288, deg = 3231, layer 101 GB,
+  wire 21.2 GB).
+
+Status: DRAFT. No figure moves.
