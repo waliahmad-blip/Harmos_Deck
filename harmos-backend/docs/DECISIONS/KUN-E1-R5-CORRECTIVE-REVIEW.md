@@ -578,3 +578,43 @@ Consequences that follow and are not optional:
 - Q_H is unbounded in-tree.
 - The batched-layer analogue (F_{p^11} challenges, Phase 1 full opening) has
   the same shape with |F| = P^11; the degeneracy term becomes t*(s*n0)/P^11.
+
+## S20 - mod-FP challenge bias, quantified (draft-only)
+
+S19.5 left the mod-FP bias of fs_alpha unquantified. It is not zero; with
+the R4 wide digest it is 2^-992.42, which is below every rung up to 992 and
+above every rung past it.
+
+### S20.1 The computation
+fp_from_bytes(b) is a streaming reduction, v = (v*256 + byte) mod FP per
+byte (fri.py:50); it equals int.from_bytes(b, "big") mod FP.
+fs_alpha(round, root) = fp_from_bytes(_sha(ALPHA_PREFIX || be4(round) || root))
+(fri.py:150). _sha returns 128 bytes = 1024 bits (fri.py:71, a || c).
+For any residue r in [0, FP):
+  Pr[X = r] in { floor(2^1024/FP)/2^1024, ceil(2^1024/FP)/2^1024 }
+so |Pr[X=r] - 1/FP| <= 1/2^1024 and the relative bias is
+  <= FP/2^1024 = 2^(31.585 - 1024) = 2^-992.42   (2^1024 mod FP = 2568188054)
+
+### S20.2 What it buys, and what it does not
+- T <= 992: the bias is far below the S15.2 additive term t*(s*n0)/|F|
+  (at T=300 that term is 2^-323), so fs_alpha is uniform up to a term that
+  does not enter the figure.
+- T > 992 (the 1000 / 2000 / 3000 rungs of S17/S18): the bias is the LARGER
+  term, and S15.4's condition ("quantify the bias or route challenges
+  through the unbiased extractor") forces the second branch. The tool
+  exists: _unbiased_query_index already draws query indices by
+  hash-counter with a distinct-only filter. Routing fs_alpha through the
+  same extractor closes the bias by construction; that is a code landing
+  (Python + Rust mirror + differential bins + fanin) for the first rung
+  above 992, not a draft edit.
+- Ladder consequence: S17/S18 assumed the field degree carries the whole
+  target. True up to 992 bits; above it the digest/challenge construction
+  (not only the degree) must change.
+
+### S20.3 Remaining open items (unchanged)
+- Q_H (grinding budget) still unbounded in-tree (S19.4).
+- The random-oracle model is still a model (S19.5).
+- The batched-layer analogue (F_{p^11}) still not written (S19.5).
+
+Status: DRAFT. No figure moves. 76.11 bits @ 33 queries remains the only
+established number.
