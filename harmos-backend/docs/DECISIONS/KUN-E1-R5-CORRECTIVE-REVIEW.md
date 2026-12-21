@@ -851,3 +851,41 @@ What this does and does not establish.
   wire 21.2 GB).
 
 Status: DRAFT. No figure moves.
+
+## S27 - claim sheet for T = 100000 (draft-only; nothing here is established)
+
+Every item a reviewer needs to accept or reject a 100000-bit claim.
+
+THE BOUND (S26 + S22)
+  Pr[accept] <= Q_H * (1 - delta)^q,   delta = 415/2048,
+  -log2(1 - delta) = 0.32669 bits/query
+
+PARAMETERS (S25, w = 93)
+  q = 306386   n0 = 524288   m = 2^23 (L = 23)   t = 19
+  degree = 3231 over KoalaBear p (log2|F| = 100124.4)
+  delta = 415/2048 = 0.20264    rate 0.32669 bits/query
+
+CONDITIONS - STATUS
+  [x] statement binding mandatory (S16 Regime A; S4C)          landed
+  [x] worst case at delta is the antipodal pair (c = 1)        measured S21
+                                                               proven S26 steps 2-4
+  [x] rate derives from the bound at delta = 415/2048          S26 remark 4
+  [ ] unbiased challenge extractor (S20.2): bias 2^-992.42 is
+      ABOVE 2^-100000, so at T = 100000 the fold alphas MUST go
+      through the unbiased extractor                          code landing NOT done
+  [ ] Q_H bound: w = 93 is an ASSUMPTION (S22.4)               not done
+      (w enters q and the degree; see S24)
+  [ ] advisor review of S26 (the interactive proof)            not done
+  [ ] batched-layer analogue proof: S23 is a statement only    not done
+  [x] two-adicity: L = 23 <= 24 (odd d gives exactly 24)       ok
+  [ ] prover resources: layer 101 GB, wire 21.2 GB,
+      d^2 = 10.4M base mults per extension multiply           not built
+
+WHAT IS ESTABLISHED TODAY
+  Thm 3.3 floor: 76.11 bits at 33 queries. Nothing above it.
+
+Reading: two of the five open items are CODE (unbiased extractor at T > 992,
+the degree-3231 field), two are REVIEW (S26, the batched analogue), one is an
+ASSUMPTION (w). None is arithmetic.
+
+Status: closure checklist. Not a figure. No gate.
