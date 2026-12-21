@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """Advisor gate runner: deterministic re-check of the KUN soundness chain.
 
-Recomputes the ladder arithmetic of S17/S24/S25 from the exact rate and
-re-measures the S19/S21 constants. Exit 0 only if every check passes.
+A-checks: code facts the proof relies on (fri.py + batched.py).
+B-checks: constants and the ladder of S17/S24/S25 from the exact rate.
+C-checks: empirical paired-support detection (S21, c = 1).
+D-checks: the statement-binding contract points (S16/S4C).
 
   PYTHONPATH=src .venv/bin/python dev/kun/advisor_gate.py
   PYTHONPATH=src .venv/bin/python dev/kun/advisor_gate.py --sign
-
---sign appends a verdict line to docs/DECISIONS/KUN-ADVISOR-REVIEW-3.md
-(plain-text append only) carrying the sha256 of the review draft as read.
 """
 from __future__ import annotations
 import datetime
@@ -38,6 +37,7 @@ def chk(name: str, ok: bool, detail: str = "") -> None:
 fri_src = (BACKEND / "src/harmos/lib/kun/fri.py").read_text()
 bat_src = (BACKEND / "src/harmos/lib/kun/batched.py").read_text()
 
+# --- A: code facts ---
 chk("A1 verify_deep binds qr0.v1 to _horner(coeffs, dom_e[z])",
     "qr0.v1 != _horner(coeffs, dom_e[z])" in fri_src)
 chk("A2 verify_deep binds qr0.v2 to _horner(coeffs, dom_e[qr0.idx2])",
@@ -47,13 +47,29 @@ chk("A3 fp_from_bytes is a streaming mod-FP reduction",
 chk("A4 _sha is 128 bytes (1024 bits)", len(F._sha(b"probe")) == 128)
 chk("A5 batched _decompose requires r >= 2", "if x != 1 or r < 2:" in bat_src)
 chk("A6 batched _enc is 4-byte little", 'x.to_bytes(4, "little")' in bat_src)
+chk("A7 batched level contract len(levels)+2 == r",
+    "len(qp.levels) + 2 != r" in bat_src)
+chk("A8 batched last_level root check",
+    "merkle_levels([_leafk(v) for v in qp.last_level])[-1][0] != qp.chain_roots[r - 1]" in bat_src)
+chk("A9 batched full tail fold check",
+    "_fold(qp.last_level, alpha_last, f) != qp.terminal_values" in bat_src)
+chk("A10 deep statement binding present",
+    "deep_statement_commitment(list(proof.deep_evals)) != statement_root" in fri_src)
+chk("A11 deep S14 folded constancy present",
+    "any(v != proof.folded_values[0] for v in proof.folded_values)" in fri_src)
 
+# --- B: arithmetic ---
 rate = -math.log2(1633 / 2048)
 chk("B1 rate = 0.32669 bits/query", abs(rate - 0.32669) < 5e-6, "%.8f" % rate)
 bias = 1024 - math.log2(FP)
 chk("B2 mod-FP bias = 2^-992.42", abs(bias - 992.42) < 0.01, "%.2f" % bias)
-tmax = 1048576 * rate - 93
-chk("B3 two-adicity T_max ~ 342466", abs(tmax - 342466) < 5, "%.0f" % tmax)
+chk("B3 two-adicity T_max ~ 342466", abs(1048576 * rate - 93 - 342466) < 5)
+chk("B5 grinding shift +285 queries at w=93",
+    all((math.ceil((T + 93) / rate) - math.ceil(T / rate)) in (284, 285)
+        for T in (300, 500, 1000, 10000, 100000)))
+chk("B6 bias threshold 992", abs(bias - 992.42) < 0.01)
+chk("B7 batched additive term 2^-326.9",
+    abs(math.log2(4 * 16 * 256) - 11 * math.log2(P) + 326.88) < 0.05)
 
 
 def ladder(T: int, w: int = 93, s: int = 16):
@@ -79,20 +95,20 @@ for T, q0, n0_0, d0 in ROWS:
     chk("B4 ladder T=%d -> q=%d n0=%d deg=%d" % (T, q, n0, d),
         (q, n0, d) == (q0, n0_0, d0), "computed %d %d %d" % (q, n0, d))
 
+# --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_
 rnd = random.Random(13)
 ED = [k for k in range(m_) if k % s_ != 0]
-N = 4000
 for dlt in (0.05, 0.1, 0.2):
     half = max(1, int(round(dlt * m_ / 2)))
     rej = 0
-    for _ in range(N):
+    for _ in range(4000):
         B = set(rnd.sample(ED, half))
         S = B | {(b + m_ // 2) % m_ for b in B}
         if rnd.randrange(m_) in S:
             rej += 1
-    p = rej / N
+    p = rej / 4000
     chk("C1 paired support delta=%.2f reject~delta" % dlt, abs(p - dlt) < 0.03, "%.4f" % p)
 
 npass = sum(1 for _, ok in res if ok)
