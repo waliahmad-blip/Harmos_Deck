@@ -141,7 +141,6 @@ def _verify_irreducible() -> None:
     # linear factors over F_{p^11} iff every root of f lies in F_{p^11}, and
     # f irreducible over F_p iff its roots generate F_{p^11}). The explicit
     # gcd check against x^p - x (degree p) catches linear factors over F_p:
-    fp1 = [0] * (P + 1)
     # x^p mod f: compute by repeated squaring in the quotient ring, then
     # x^p - x as a polynomial mod f has degree < 11; gcd with f constant iff
     # f has no linear factor over F_p.

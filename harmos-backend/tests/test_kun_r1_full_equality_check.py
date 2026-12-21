@@ -61,8 +61,8 @@ def test_zero_final_size_rejected():
 def test_batched_proof_final_size_matches_statement():
     # Honest certificate: prover-derived final_size matches statement
     pr = kb.batched_prove(
-        traces=[[1, 2] * 8] * 4,
-        n0=16,
+        traces=[[1, 2] * 16] * 4,
+        n0=32,
         final_size=8,  # <-- matches prover's terminal domain size
         q=2,
     )

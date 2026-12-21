@@ -37,7 +37,10 @@ def _round_root_offset(pr):
         ncr = int.from_bytes(blob[off:off + 4], "big")
         off += 4
         off += ncr * 128
-        off += 16
+        nll = int.from_bytes(blob[off:off + 4], "big")
+        off += 4 + 4 * nll
+        ntv = int.from_bytes(blob[off:off + 4], "big")
+        off += 4 + 4 * ntv
     return blob, off
 
 @pytest.mark.parametrize("n0,fs,q,f", [(64, 8, 5, 2), (64, 4, 5, 4), (256, 16, 8, 2)])

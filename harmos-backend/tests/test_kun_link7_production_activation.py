@@ -66,13 +66,16 @@ def _real_world():
               for i in range(N0)]
         cr = [pr.root0]
         lvl = cq
+        prev = None
         for k in range(r):
+            prev = lvl
             a = _challenge(b"kun/batch/alpha", cr[-1], k.to_bytes(4, "big"))
             lvl = _fold(lvl, a, F)
             stk = kb.merkle_levels([kb._leafk(v) for v in lvl])
             cr.append(stk[-1][0])
         assert cr[:r] == qp.chain_roots, "per-query chain roots drifted"
-        assert lvl[qp.idx0 // (F ** r)] == qp.qfinal, "qfinal drifted"
+        assert prev == list(qp.last_level), "last_level drifted"
+        assert lvl == list(qp.terminal_values), "terminal tail drifted"
 
     layer_leaves = [[_enc(v) for v in lvl] for lvl in levels]
 

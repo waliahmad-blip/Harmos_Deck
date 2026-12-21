@@ -265,7 +265,12 @@ class BatchedProof:
 
 
 def _decompose(n0: int, final_size: int, f: int) -> int:
-    """Return the round count r with n0 == final_size * f**r, r >= 1."""
+    """Return the round count r with n0 == final_size * f**r, r >= 2.
+
+    Phase 1 root-authenticates level r-1 with _leafk leaves; level 0 is the
+    trace level (_leaf0 leaves) and cannot be root-checked, so r == 1 is
+    out of domain.
+    """
     if f < 2 or f & (f - 1):
         raise ValueError("fold_factor must be a power of two >= 2")
     if n0 & (n0 - 1) or final_size & (final_size - 1) or n0 <= final_size:
@@ -276,8 +281,8 @@ def _decompose(n0: int, final_size: int, f: int) -> int:
             raise ValueError("n0/final_size must be a power of fold_factor")
         x //= f
         r += 1
-    if x != 1 or r < 1:
-        raise ValueError("domain does not decompose under fold_factor")
+    if x != 1 or r < 2:
+        raise ValueError("domain does not decompose under fold_factor (r >= 2 required)")
     return r
 
 

@@ -83,9 +83,18 @@ def _wire_prefix(wire):
         for _ in range(roots_count):
             roots.append(wire[off:off + 128])
             off += 128
-        qfinal = int.from_bytes(wire[off:off + 16], "big")
-        off += 16
-        chain_records.append({"roots": roots, "qfinal": qfinal})
+        nll, off = _u32(wire, off)
+        last_level = []
+        for _ in range(nll):
+            last_level.append(int.from_bytes(wire[off:off + 4], "little"))
+            off += 4
+        ntv, off = _u32(wire, off)
+        terminal_values = []
+        for _ in range(ntv):
+            terminal_values.append(int.from_bytes(wire[off:off + 4], "little"))
+            off += 4
+        chain_records.append({"roots": roots, "last_level": last_level,
+                              "terminal_values": terminal_values})
     return {
         "trace_count": trace_count,
         "n0": n0,
@@ -138,7 +147,7 @@ def _recompute_query_chain(case, pr, qp):
 
     i = qp.idx0
     levels = []
-    for k in range(1, len(chain_levels) - 1):
+    for k in range(1, len(chain_levels) - 2):
         i //= fold
         base_k = (i // fold) * fold
         levels.append({
@@ -146,12 +155,12 @@ def _recompute_query_chain(case, pr, qp):
             "path": kb._range_path(chain_stacks[k], base_k, fold),
         })
 
-    qfinal = chain_levels[-1][qp.idx0 // (fold ** (len(chain_levels) - 1))]
     return {
         "rho_q": rho_q,
         "chain_roots": chain_roots[:len(chain_levels) - 1],
         "levels": levels,
-        "qfinal": qfinal,
+        "last_level": list(chain_levels[-2]),
+        "terminal_values": list(chain_levels[-1]),
     }
 
 
@@ -189,12 +198,12 @@ def test_honest_verifies_all_recorded_cases():
 
 
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
-def test_levels_count_is_r_minus_one(case_name):
+def test_levels_count_is_r_minus_two(case_name):
     case = _load_expected()["cases"][case_name]
     pr = _proof_for_case(case)
     r = len(pr.queries[0].chain_roots)
     for qp in pr.queries:
-        assert len(qp.levels) == r - 1
+        assert len(qp.levels) == r - 2
         assert len(qp.chain_roots) == r
         assert qp.chain_roots[0] == pr.root0
 
@@ -239,11 +248,12 @@ def test_chain_roots_match_recorded_data(case_name):
 
 
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
-def test_qfinal_matches_recorded_data(case_name):
+def test_tail_matches_recorded_data(case_name):
     case = _load_expected()["cases"][case_name]
     pr = _proof_for_case(case)
     for qp, rec in zip(pr.queries, case["queries"]):
-        assert qp.qfinal == rec["qfinal"]
+        assert qp.last_level == rec["last_level"]
+        assert qp.terminal_values == rec["terminal_values"]
 
 
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
@@ -258,7 +268,8 @@ def test_recomputed_chain_matches_proof(case_name):
             qp.idx0.to_bytes(4, "big"),
         )[0]
         assert [x.hex() for x in chain["chain_roots"]] == [x.hex() for x in qp.chain_roots]
-        assert chain["qfinal"] == qp.qfinal
+        assert chain["last_level"] == qp.last_level
+        assert chain["terminal_values"] == qp.terminal_values
         assert len(chain["levels"]) == len(qp.levels)
         for live, recomputed in zip(qp.levels, chain["levels"]):
             assert live.values == recomputed["values"]
@@ -302,7 +313,8 @@ def test_wire_chain_section_matches_recorded_layout(case_name):
     assert parsed["chain_section_end_offset"] == case["chain_section_end_offset"]
     for rec, qp in zip(parsed["chain_records"], pr.queries):
         assert [x.hex() for x in rec["roots"]] == [x.hex() for x in qp.chain_roots]
-        assert rec["qfinal"] == qp.qfinal
+        assert rec["last_level"] == qp.last_level
+        assert rec["terminal_values"] == qp.terminal_values
 
 
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
@@ -326,13 +338,14 @@ def test_many_deterministic_inputs_verify(salt):
             pr,
             qp,
         )
-        assert chain["qfinal"] == qp.qfinal
+        assert chain["last_level"] == qp.last_level
+        assert chain["terminal_values"] == qp.terminal_values
 
 
 @pytest.mark.parametrize("tamper", [
     "final_values",
     "rho",
-    "qfinal",
+    "last_level",
     "group0",
     "level_values",
     "chain_roots_pop",
@@ -349,8 +362,8 @@ def test_tamper_matrix_is_rejected(tamper):
         bad.final_values[0] ^= 1
     elif tamper == "rho":
         bad.rho ^= 1
-    elif tamper == "qfinal":
-        bad.queries[0].qfinal ^= 1
+    elif tamper == "last_level":
+        bad.queries[0].last_level[0] ^= 1
     elif tamper == "group0":
         bad.queries[0].group0[0][0] ^= 1
     elif tamper == "level_values":
@@ -371,14 +384,14 @@ def test_tamper_matrix_is_rejected(tamper):
     assert reason
 
 
-@pytest.mark.parametrize("field", ["qfinal", "chain_roots", "group0", "levels"])
+@pytest.mark.parametrize("field", ["last_level", "chain_roots", "group0", "levels"])
 def test_cross_query_partial_injection_is_rejected(field):
     case = _load_expected()["cases"]["f2"]
     pr = _proof_for_case(case)
     _assert_honest(pr)
     bad = copy.deepcopy(pr)
-    if field == "qfinal":
-        bad.queries[0].qfinal = pr.queries[1].qfinal
+    if field == "last_level":
+        bad.queries[0].last_level = list(pr.queries[1].last_level)
     elif field == "chain_roots":
         bad.queries[0].chain_roots = list(pr.queries[1].chain_roots)
     elif field == "group0":

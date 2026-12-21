@@ -59,9 +59,22 @@ def test_q_greater_than_n0_raises():
         kb._query_indices(8, 9, b"t")
 
 def test_q_equal_to_n0_allowed():
-    pr = kb.batched_prove(traces=_traces(n0=16), n0=16, final_size=8, q=16, fold_factor=2)
+    # Phase 1 needs r >= 2 (level r-1 must be a _leafk level): n0=32/fs=8/f=2 -> r=2
+    pr = kb.batched_prove(traces=_traces(n0=32), n0=32, final_size=8, q=32, fold_factor=2)
     _assert_honest(pr)
-    assert len({q.idx0 for q in pr.queries}) == 16
+    assert len({q.idx0 for q in pr.queries}) == 32
+
+
+def test_single_fold_domain_rejected():
+    with pytest.raises(ValueError):
+        kb.batched_prove(traces=_traces(n0=16), n0=16, final_size=8, q=5, fold_factor=2)
+    with pytest.raises(ValueError):
+        kb._decompose(16, 8, 2)
+    pr = _proof()
+    bad = copy.deepcopy(pr)
+    bad.n0 = 16
+    ok, why = kb.batched_verify(bad)
+    assert not ok and why == "domain_shape"
 
 @pytest.mark.parametrize("n0,fs,q,f", [(64, 8, 5, 2), (64, 4, 5, 4), (256, 16, 8, 2)])
 def test_chain_roots_length_is_r(n0, fs, q, f):
@@ -88,8 +101,18 @@ def test_chain_roots_wire_section_has_r_roots():
         for k in range(ncr):
             assert blob[off:off + 128] == qp.chain_roots[k]
             off += 128
-        assert int.from_bytes(blob[off:off + 16], "big") == qp.qfinal
-        off += 16
+        nll = int.from_bytes(blob[off:off + 4], "big")
+        off += 4
+        assert nll == len(qp.last_level) == pr.final_size * pr.fold_factor
+        for _k in range(nll):
+            assert int.from_bytes(blob[off:off + 4], "little") == qp.last_level[_k]
+            off += 4
+        ntv = int.from_bytes(blob[off:off + 4], "big")
+        off += 4
+        assert ntv == len(qp.terminal_values) == pr.final_size
+        for _k in range(ntv):
+            assert int.from_bytes(blob[off:off + 4], "little") == qp.terminal_values[_k]
+            off += 4
 
 @pytest.mark.parametrize("side", [2, 3, 7, 200, 255])
 def test_malformed_side_rejected(side):

@@ -1121,3 +1121,51 @@ kernel rebuilds wide). identity_funnel/synod_live environmental
 Verification: Python KUN battery green (deep 8/8, raw fri 81/81,
 full R5 set 120/120, repin rerun 174/174). Rust lib 219/219.
 <!-- KUN-R5-DEEPQIR-LANDING-END -->
+
+## LANDING - k6b1 Phase-1 fallout fix (no figure change)
+
+Date: 2026-12-22
+Touched:
+  src/harmos/lib/kun/ext_field11.py
+  src/harmos/lib/kun/batched.py
+  tests/test_kun_k6b1_per_query_rho.py
+  tests/test_kun_k6b1_verifier_hardening.py
+  tests/test_kun_link7_production_activation.py
+  tests/test_kun_m5_final_root_wire.py
+  tests/test_kun_r1_full_equality_check.py
+  dev/kun/gen_k6b1_expected.py (new)
+  dev/kun/k6b1_expected.json (regenerated)
+  ../harmos-kun-rs/src/batched.rs (mirror)
+
+1) ext_field11: removed the dead module-level fp1 = [0] * (P + 1)
+   (2.13e9-element list, 17 GB at import, never read again). Import peak
+   RSS 16,749,160 KB -> 17,040 KB. This was the OOM that killed the full
+   suite at 69% (52.9 GB anon-rss, pid 277771).
+2) batched _decompose now requires r >= 2 (mirrored in Rust
+   harmos-kun-rs/src/batched.rs decompose). Phase 1 root-authenticates
+   level r-1 with _leafk leaves; level 0 is the trace level (_leaf0) and
+   cannot be root-checked by the verifier, so r == 1 is out of domain.
+   batched_verify returns "domain_shape" for it.
+3) K6-B1 tests updated to the Phase-1 contract (qfinal deleted; last_level
+   and terminal_values opened in full; sampled levels k = 1..r-2):
+   per_query_rho (12 pairs), verifier_hardening (2 tests), link7 (2),
+   m5_final_root_wire offset walker (1), r1_full_equality fixture moved
+   r=1 -> r=2 (1). Tamper matrix and cross-query injection now target
+   last_level. No assertion weakened or removed.
+4) dev/kun/gen_k6b1_expected.py added: the artifact is now regenerated
+   from the live prover by an in-tree generator (none existed before).
+
+Evidence:
+  per_query_rho 53 passed (was hang / 52.9 GB OOM)
+  verifier_hardening 20 passed
+  link7 + m5_final_root_wire + r1_full_equality 20 passed
+  b3_batched + k6b1_hard_rho_binding + batched_full_tail 32 passed
+  hardening + link4_query_count 34 passed
+  cargo test --lib 234 passed; all diff bins rebuilt (02:26)
+  fanin_gate --check --json: ok true (34-file closure)
+
+Known remaining red in the closure: test_fri_cuda_cpu_byte_match (CUDA
+wide-hash kernel stale vs the 1024-bit digest; kernel source not in repo).
+
+No soundness figure changed: 76.11 bits @ 33 queries remains the only
+established number. No gate flipped. No ledger figure edited.

@@ -292,7 +292,7 @@ fn decompose(n0: usize, final_size: usize, f: usize) -> usize {
         assert!(x % f == 0, "n0/final_size must be a power of fold factor");
         x /= f; r += 1;
     }
-    assert!(x == 1 && r >= 1, "domain does not decompose");
+    assert!(x == 1 && r >= 2, "domain does not decompose (r >= 2 required)");
     r
 }
 
