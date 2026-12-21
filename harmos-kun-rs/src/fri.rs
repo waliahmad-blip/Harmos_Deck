@@ -37,6 +37,10 @@ fn wide_sha(b: &[u8]) -> [u8; 128] {
 
 pub const FP: u64 = 3_221_225_473;
 pub const GEN: u64 = 5;
+pub const HARMOS_TWO_ADICITY: usize = 30;
+pub const KOALABEAR_P: u64 = 2_130_706_433;
+pub const KOALABEAR_EXTENSION_DEGREE: usize = 11;
+pub const KOALABEAR_EXTENSION_POLYNOMIAL: &str = "x^11 + x^10 + 4";
 const LEAF_PREFIX: &[u8] = b"HARMOS-FRI-LEAF\x00";
 const NODE_PREFIX: &[u8] = b"HARMOS-FRI-NODE\x00";
 const ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-ALPHA";
@@ -200,6 +204,38 @@ fn query_index(seed: &[u8; 128], t: usize, n0: usize) -> usize {
     (fp_from_bytes(&wide_sha(&buf)) as usize) % n0
 }
 
+fn unbiased_query_index(seed: &[u8; 128], t: usize, n0: usize) -> usize {
+    let mut buf = seed.to_vec();
+    buf.extend_from_slice(&be4(t));
+    let digest = wide_sha(&buf);
+    let mut acc: u128 = 0;
+    for &byte in digest.iter() {
+        acc = (acc * 256 + byte as u128) % n0 as u128;
+    }
+    acc as usize
+}
+
+fn config_query_seed(
+    roots: &[[u8; 128]],
+    finals: &[u64; 2],
+    n0: usize,
+    q: usize,
+    degree_bound: usize,
+    blowup: usize,
+) -> [u8; 128] {
+    let mut buf = QUERY_PREFIX.to_vec();
+    for r in roots {
+        buf.extend_from_slice(r);
+    }
+    buf.extend_from_slice(&(finals[0] as u32).to_be_bytes());
+    buf.extend_from_slice(&(finals[1] as u32).to_be_bytes());
+    buf.extend_from_slice(&be4(n0));
+    buf.extend_from_slice(&be4(q));
+    buf.extend_from_slice(&be4(degree_bound));
+    buf.extend_from_slice(&be4(blowup));
+    wide_sha(&buf)
+}
+
 // ---------- fold ----------
 fn fold(v1: u64, v2: u64, x: u64, alpha: u64) -> u64 {
     let inv2 = fp_inv(2);
@@ -209,8 +245,181 @@ fn fold(v1: u64, v2: u64, x: u64, alpha: u64) -> u64 {
     fp_add(fp_mul(s, inv2), fp_mul(alpha, fp_mul(d, inv2x)))
 }
 
+// ---------- raw / batching configuration (Python oracle: raw_config.py) ----------
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RawFriConfig {
+    pub domain_size: usize,
+    pub degree_bound: usize,
+    pub blowup: usize,
+    pub num_queries: usize,
+    pub grinding_bits: usize,
+    pub hash_bits: usize,
+    pub field_prime: u64,
+    pub two_adicity: usize,
+    pub generator: u64,
+}
+
+impl RawFriConfig {
+    pub fn new(
+        domain_size: usize,
+        degree_bound: usize,
+        blowup: usize,
+        num_queries: usize,
+    ) -> Result<Self, String> {
+        let cfg = Self {
+            domain_size,
+            degree_bound,
+            blowup,
+            num_queries,
+            grinding_bits: 0,
+            hash_bits: 256,
+            field_prime: FP,
+            two_adicity: HARMOS_TWO_ADICITY,
+            generator: GEN,
+        };
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    pub fn validate(&self) -> Result<(), String> {
+        if self.field_prime != FP {
+            return Err("RawFriConfig is Harmos-field only".into());
+        }
+        if self.domain_size < 2 || !self.domain_size.is_power_of_two() {
+            return Err(format!(
+                "domain_size must be a power of two >= 2; got {}",
+                self.domain_size
+            ));
+        }
+        let max_domain = if self.two_adicity >= usize::BITS as usize {
+            usize::MAX
+        } else {
+            1usize << self.two_adicity
+        };
+        if self.domain_size > max_domain {
+            return Err("domain_size exceeds the Harmos-field two-adicity".into());
+        }
+        if self.degree_bound < 1 {
+            return Err(format!(
+                "degree_bound must be >= 1; got {}",
+                self.degree_bound
+            ));
+        }
+        if self.blowup < 1 || !self.blowup.is_power_of_two() {
+            return Err(format!(
+                "blowup must be a power of two >= 1; got {}",
+                self.blowup
+            ));
+        }
+        if self
+            .blowup
+            .checked_mul(self.degree_bound)
+            .map_or(true, |need| self.domain_size < need)
+        {
+            return Err(format!(
+                "domain_size {} < blowup*degree_bound {}*{}",
+                self.domain_size, self.blowup, self.degree_bound
+            ));
+        }
+        if self.num_queries < 1 {
+            return Err(format!(
+                "num_queries must be >= 1; got {}",
+                self.num_queries
+            ));
+        }
+        if self.grinding_bits != 0 {
+            return Err(
+                "raw grinding is not implemented in the raw path; grinding_bits must be 0".into(),
+            );
+        }
+        if self.hash_bits == 0 {
+            return Err(format!(
+                "hash_bits must be positive; got {}",
+                self.hash_bits
+            ));
+        }
+        Ok(())
+    }
+
+    pub fn challenge_alphabet_bits(&self) -> f64 {
+        (self.field_prime as f64).log2()
+    }
+
+    pub fn fs_bits(&self) -> f64 {
+        self.challenge_alphabet_bits()
+            + self.grinding_bits as f64
+            - (self.num_queries as f64).log2()
+    }
+
+    pub fn commit_bits(&self) -> f64 {
+        self.hash_bits as f64 - 2.0 * (self.num_queries as f64).log2()
+    }
+
+    pub fn proximity_bits(&self) -> Option<f64> {
+        None
+    }
+
+    pub fn total_bits(&self) -> Result<f64, String> {
+        Err("raw-layer figure UNESTABLISHED: proximity term not established".into())
+    }
+}
+
+pub const CURRENT_RAW: RawFriConfig = RawFriConfig {
+    domain_size: 256,
+    degree_bound: 16,
+    blowup: 16,
+    num_queries: 51,
+    grinding_bits: 0,
+    hash_bits: 256,
+    field_prime: FP,
+    two_adicity: HARMOS_TWO_ADICITY,
+    generator: GEN,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BatchingConfig {
+    pub field_prime: u64,
+    pub extension_degree: usize,
+    pub extension_polynomial: &'static str,
+}
+
+impl BatchingConfig {
+    pub fn validate(&self) -> Result<(), String> {
+        if self.field_prime != KOALABEAR_P {
+            return Err("BatchingConfig is KoalaBear only".into());
+        }
+        if self.extension_degree != KOALABEAR_EXTENSION_DEGREE {
+            return Err("BatchingConfig extension degree must be 11".into());
+        }
+        Ok(())
+    }
+
+    pub fn challenge_bits_exact(&self) -> f64 {
+        self.extension_degree as f64 * (self.field_prime as f64).log2()
+    }
+
+    pub fn challenge_bits_floor(&self) -> usize {
+        self.challenge_bits_exact().floor() as usize
+    }
+}
+
+pub const CURRENT_BATCHING: BatchingConfig = BatchingConfig {
+    field_prime: KOALABEAR_P,
+    extension_degree: KOALABEAR_EXTENSION_DEGREE,
+    extension_polynomial: KOALABEAR_EXTENSION_POLYNOMIAL,
+};
+
 // ---------- prover ----------
 pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
+    prove_impl(evals, num_queries, query_seed, query_index)
+}
+
+fn prove_impl(
+    evals: &[u64],
+    num_queries: usize,
+    seed_fn: impl Fn(&[[u8; 128]], &[u64; 2], usize, usize) -> [u8; 128],
+    index_fn: impl Fn(&[u8; 128], usize, usize) -> usize,
+) -> Result<FriProof, String> {
     let n0 = evals.len();
     if n0 < 2 || !n0.is_power_of_two() {
         return Err(format!("eval count must be a power of two >= 2; got {n0}"));
@@ -249,10 +458,10 @@ pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
     let final_values = [cur[0], cur[1]];
 
     // fiat-shamir query indices
-    let seed = query_seed(&roots, &final_values, n0, num_queries);
+    let seed = seed_fn(&roots, &final_values, n0, num_queries);
     let mut queries: Vec<Vec<QueryRound>> = Vec::with_capacity(num_queries);
     for t in 0..num_queries {
-        let mut j = query_index(&seed, t, n0);
+        let mut j = index_fn(&seed, t, n0);
         let mut chain: Vec<QueryRound> = Vec::with_capacity(roots.len());
         for (i, leaves) in leaves_per_round.iter().enumerate() {
             let ni = n0 >> i;
@@ -276,7 +485,29 @@ pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
 
 // ---------- verifier ----------
 pub fn verify(proof: &FriProof) -> Result<bool, String> {
+    verify_with_config(proof, None)
+}
+
+fn verify_with_config(proof: &FriProof, config: Option<RawFriConfig>) -> Result<bool, String> {
     let n0 = proof.n0;
+    if let Some(cfg) = config {
+        if cfg.validate().is_err() {
+            return Ok(false);
+        }
+        if cfg.domain_size != n0 || proof.queries.len() != cfg.num_queries {
+            return Ok(false);
+        }
+        if cfg.degree_bound == 0 || cfg.blowup == 0 || cfg.grinding_bits != 0 {
+            return Ok(false);
+        }
+        if cfg
+            .blowup
+            .checked_mul(cfg.degree_bound)
+            .map_or(true, |need| n0 < need)
+        {
+            return Ok(false);
+        }
+    }
     if n0 < 2 || !n0.is_power_of_two() {
         return Err(format!("n0 must be a power of two >= 2; got {n0}"));
     }
@@ -300,12 +531,28 @@ pub fn verify(proof: &FriProof) -> Result<bool, String> {
     }
 
     // query indices must match the FS derivation
-    let seed = query_seed(&proof.roots, &proof.final_values, n0, q);
+    let seed = if let Some(cfg) = config {
+        config_query_seed(
+            &proof.roots,
+            &proof.final_values,
+            n0,
+            q,
+            cfg.degree_bound,
+            cfg.blowup,
+        )
+    } else {
+        query_seed(&proof.roots, &proof.final_values, n0, q)
+    };
     for (t, chain) in proof.queries.iter().enumerate() {
         if chain.len() != rounds {
             return Ok(false);
         }
-        if chain[0].idx != query_index(&seed, t, n0) {
+        let expected_idx = if config.is_some() {
+            unbiased_query_index(&seed, t, n0)
+        } else {
+            query_index(&seed, t, n0)
+        };
+        if chain[0].idx != expected_idx {
             return Ok(false);
         }
     }
@@ -365,6 +612,48 @@ pub fn verify(proof: &FriProof) -> Result<bool, String> {
     Ok(true)
 }
 
+
+pub fn prove_configured(evals: &[u64], config: RawFriConfig) -> Result<FriProof, String> {
+    config.validate()?;
+    if config.grinding_bits != 0 {
+        return Err("raw grinding not implemented; grinding_bits must be 0".into());
+    }
+    if evals.len() != config.domain_size {
+        return Err(format!(
+            "eval count {} != config domain_size {}",
+            evals.len(),
+            config.domain_size
+        ));
+    }
+    if config
+        .blowup
+        .checked_mul(config.degree_bound)
+        .map_or(true, |need| config.domain_size < need)
+    {
+        return Err("domain_size < blowup * degree_bound".into());
+    }
+    let coeffs = lagrange_coeffs(evals, config.domain_size);
+    if coeffs[config.degree_bound..].iter().any(|c| *c != 0) {
+        return Err(
+            "evaluations are not evaluations of a polynomial of degree < degree_bound".into(),
+        );
+    }
+    prove_impl(
+        evals,
+        config.num_queries,
+        |roots, finals, n0, q| {
+            config_query_seed(roots, finals, n0, q, config.degree_bound, config.blowup)
+        },
+        unbiased_query_index,
+    )
+}
+
+pub fn verify_configured(proof: &FriProof, config: RawFriConfig) -> Result<bool, String> {
+    if config.validate().is_err() {
+        return Ok(false);
+    }
+    verify_with_config(proof, Some(config))
+}
 
 // ---------- R5: DEEP-QIR deep path (Python oracle: fri.py prove_deep/verify_deep) ----------
 const DEEP_ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-ALPHA";
@@ -691,5 +980,80 @@ mod tests {
         let evals = poly_evals(&coeffs, 256);
         let proof = prove(&evals, 16).unwrap();
         assert!(verify(&proof).unwrap());
+    }
+
+    #[test]
+    fn raw_config_rejects_grinding_credit() {
+        let cfg = RawFriConfig {
+            domain_size: 256,
+            degree_bound: 16,
+            blowup: 16,
+            num_queries: 51,
+            grinding_bits: 24,
+            hash_bits: 256,
+            field_prime: FP,
+            two_adicity: HARMOS_TWO_ADICITY,
+            generator: GEN,
+        };
+        assert!(cfg.validate().is_err());
+    }
+
+    #[test]
+    fn raw_config_rejects_domain_smaller_than_blowup_times_degree() {
+        assert!(RawFriConfig::new(128, 16, 16, 51).is_err());
+    }
+
+    #[test]
+    fn raw_config_challenge_alphabet_and_fs_arithmetic() {
+        assert!((CURRENT_RAW.challenge_alphabet_bits() - 31.584962501169027).abs() < 1e-12);
+        let expected_fs = 31.584962501169027 - (51f64).log2();
+        assert!((CURRENT_RAW.fs_bits() - expected_fs).abs() < 1e-12);
+        assert!(CURRENT_RAW.proximity_bits().is_none());
+        assert!(CURRENT_RAW.total_bits().is_err());
+    }
+
+    #[test]
+    fn batching_challenge_space_is_separate() {
+        assert!((CURRENT_BATCHING.challenge_bits_exact() - 340.875531561941898).abs() < 1e-9);
+        assert_eq!(CURRENT_BATCHING.challenge_bits_floor(), 340);
+        assert!(CURRENT_BATCHING.validate().is_ok());
+    }
+
+    #[test]
+    fn prove_configured_accepts_low_degree_and_verifies() {
+        let evals = poly_evals(&[1, 2, 3, 5], 256);
+        let proof = prove_configured(&evals, CURRENT_RAW).unwrap();
+        assert!(verify_configured(&proof, CURRENT_RAW).unwrap());
+    }
+
+    #[test]
+    fn prove_configured_rejects_high_degree_vector() {
+        let coeffs: Vec<u64> = (1..=64).collect();
+        let evals = poly_evals(&coeffs, 256);
+        assert!(prove_configured(&evals, CURRENT_RAW).is_err());
+    }
+
+    #[test]
+    fn verify_configured_rejects_query_count_mismatch() {
+        let evals = poly_evals(&[1, 2, 3, 5], 256);
+        let mut proof = prove_configured(&evals, CURRENT_RAW).unwrap();
+        proof.queries.pop();
+        assert!(!verify_configured(&proof, CURRENT_RAW).unwrap());
+    }
+
+    #[test]
+    fn verify_configured_rejects_wrong_domain_config() {
+        let evals = poly_evals(&[1, 2, 3, 5], 256);
+        let proof = prove_configured(&evals, CURRENT_RAW).unwrap();
+        let other = RawFriConfig::new(128, 8, 16, 51).unwrap();
+        assert!(!verify_configured(&proof, other).unwrap());
+    }
+
+    #[test]
+    fn unbiased_query_index_is_deterministic_and_in_range() {
+        let seed = wide_sha(b"test");
+        let first = unbiased_query_index(&seed, 0, 256);
+        assert_eq!(first, unbiased_query_index(&seed, 0, 256));
+        assert!(first < 256);
     }
 }
