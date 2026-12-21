@@ -205,3 +205,22 @@ def test_degree_bounds_match_actual_polynomials():
     ev2 = evals[:-1] + [(evals[-1] + 1) % F.FP]
     assert F.verify_deep(pr, min_queries=8,
                          statement_root=F.deep_statement_commitment(ev2)) is False
+
+
+def test_field_consistency_across_fri_layers():
+    """#2 field_consistency_across_fri_layers.
+
+    The I300 theorem application is scoped to ONE field chain: the KoalaBear
+    K6/batched layer (base field p, challenges in F_{p^11} over the same p).
+    The FP deep layer has a different characteristic and is not part of the
+    I300 theorem application.
+    """
+    from harmos.lib.kun import batched as kb
+    from harmos.lib.kun import challenge_sites as cs
+
+    assert cs.P == kb.P == 2130706433
+    pr = kb.batched_prove(traces=[[1, 2] * 16] * 4, n0=32, final_size=8, q=2)
+    ok, why = kb.batched_verify(pr)
+    assert ok, why
+    alpha = cs.alpha_ext11(pr.root0, 0)
+    assert len(alpha) == 11 and all(0 <= c < cs.P for c in alpha)

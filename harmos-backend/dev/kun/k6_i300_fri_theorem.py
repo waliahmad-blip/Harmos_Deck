@@ -201,7 +201,10 @@ def build_hypothesis_ledger() -> Tuple[Hypothesis, ...]:
         ),
         Hypothesis(
             name="field_consistency_across_fri_layers",
-            status=HypothesisStatus.OPEN,
+            status=HypothesisStatus.VERIFIED_IN_REPO,
+            enforcing_artifact=(
+                "tests/test_kun_fri_hypothesis_closure.py::"
+                "test_field_consistency_across_fri_layers"),
             detail=(
                 "the standalone FRI field characteristic differs from "
                 "KoalaBear; a unital embedding is impossible (recorded "
