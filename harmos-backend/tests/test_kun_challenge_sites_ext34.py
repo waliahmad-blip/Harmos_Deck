@@ -26,7 +26,9 @@ def test_rejection_limit_identity():
 
 
 def test_challenge_space_bits():
-    assert abs(cs.challenge_space_bits_ext34() - 34 * 30.99 * 1.0123) < 1.0
+    import math
+    assert abs(cs.challenge_space_bits_ext34() - 34 * math.log2(3221225473)) < 1e-9
+    assert abs(cs.challenge_space_bits_ext34() - 1073.888725039747) < 1e-6
 
 
 def test_record_on_disk_matches_live():
