@@ -242,6 +242,16 @@ chk("D16 HARMOS-W1536: capacity 1536, quantum collision 512, KAT matches live co
     % (_w1536.CAPACITY_BITS, _w1536.OUT_BYTES * 8,
        _wlive["quantum_collision_bits_bht"], _wrec["kat"] == _wlive["kat"]))
 
+from harmos.lib.kun import challenge_sites as _cs  # noqa: E402
+_d34 = _cs.rho_base_ext34(bytes(range(64)))
+_d34b = _cs.alpha_ext34(bytes(range(64)), 2)
+chk("D17 width-34 exact-uniform draw: 34 coeffs in F_FP, domain-separated, 1073.889-bit space",
+    len(_d34) == 34 and all(0 <= x < _cs._FP34 for x in _d34)
+    and _d34 != _d34b
+    and _cs.LIMIT_512_FP % _cs._FP34 == 0
+    and abs(_cs.challenge_space_bits_ext34() - 1073.888725039747) < 0.01,
+    "len=%d space_bits=%.3f" % (len(_d34), _cs.challenge_space_bits_ext34()))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

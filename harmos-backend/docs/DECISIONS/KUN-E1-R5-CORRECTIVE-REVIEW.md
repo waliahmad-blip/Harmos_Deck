@@ -1432,3 +1432,21 @@ one-parameter change.
 Not yet wired: fri.py / batched.py call sites still use the old _sha; the Rust
 mirror is pending. KAT committed; Python speed recorded in the record
 (dev/kun/wide_digest1536_record.json). Gate D16 recomputes the KAT live (46 -> 47).
+
+
+## S47 - Width-34 challenge draw on HARMOS-W1536 (additive; width-11 untouched)
+
+challenge_sites gains the 512-bit-QUANTUM width: _ext34_draw draws 34
+coefficients in F_FP, each from a 512-bit chunk of the HARMOS-W1536 sponge
+output, rejected unless below floor(2^512/FP)*FP and then reduced mod FP -- the
+same exact-uniform discipline as the R6 width-11 sampler. New tags
+kun/batch/rho/v4 and kun/batch/alpha/v4.
+
+  challenge space            = 1073.888725 bits (34 * log2(FP))
+  rejection probability      < 2^-480 (from the 512-bit chunk length)
+  rho_base_ext34 / rho_q_ext34 / alpha_ext34 exposed
+
+Additive only: the width-11 production path (rho_base_ext11, rho_q_ext11,
+alpha_ext11) is untouched. The swap of batched.py onto ext_field34 plus these
+draws, and fri.py onto wide_digest1536, is the next landing. Gate D17
+recomputes the draw live (47 -> 48 checks).

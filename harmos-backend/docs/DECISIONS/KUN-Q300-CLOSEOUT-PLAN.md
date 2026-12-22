@@ -190,3 +190,12 @@ Gate D15 recomputes both figures (46 checks).
 committed, Python reference speed recorded. Quantum collision 512, classical 768.
 Not yet wired into fri.py / batched.py; Rust mirror pending.
 Gate D16 recomputes the KAT live (47 checks).
+
+
+## Width-34 challenge draw landed (S47)
+
+_ext34_draw: 34 coefficients in F_FP from 512-bit chunks of HARMOS-W1536 with
+rejection at floor(2^512/FP)*FP; tags kun/batch/rho/v4 and kun/batch/alpha/v4;
+challenge space 1073.888725 bits. Additive: width-11 path untouched.
+Next: swap batched.py onto ext_field34 + these draws, fri.py onto wide_digest1536.
+Gate D17 recomputes the draw live (48 checks).

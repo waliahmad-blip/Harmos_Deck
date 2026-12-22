@@ -122,3 +122,54 @@ def challenge_space_bits_ext11() -> float:
     import math
     return math.log2(P ** 11)
 
+
+# ---------------------------------------------------------------------------
+# WIDTH-34 DRAW (S47) -- the 512-bit QUANTUM challenge width.
+
+from harmos.lib.kun.ext_field34 import FP as _FP34, DEG as _DEG34
+
+TAG_RHO_EXT34 = b"kun/batch/rho/v4"
+TAG_ALPHA_EXT34 = b"kun/batch/alpha/v4"
+LIMIT_512_FP = ((1 << 512) // _FP34) * _FP34
+
+
+def _ext34_draw(tag: bytes, *parts: bytes) -> tuple:
+    """Exact-uniform F_{FP^34} challenge via HARMOS-W1536 plus rejection.
+
+    Each coefficient comes from a 512-bit chunk of the 2048-bit sponge output
+    and is rejected unless it lies below floor(2^512/FP)*FP, then reduced mod
+    FP -- the same exact-uniform discipline as the width-11 sampler (R6), with
+    the wide sponge as the chunk source.
+    """
+    from harmos.lib.kun.wide_digest1536 import hash1536
+    coeffs = []
+    blk = 0
+    while len(coeffs) < _DEG34:
+        out = hash1536(b"".join(parts) + blk.to_bytes(4, "big"), tag)
+        for j in range(3):
+            v = int.from_bytes(out[64 * j:64 * j + 64], "big")
+            if v < LIMIT_512_FP:
+                coeffs.append(v % _FP34)
+                if len(coeffs) == _DEG34:
+                    break
+        blk += 1
+        if blk > 64:
+            raise RuntimeError("draw failed to fill 34 coefficients")
+    return tuple(coeffs)
+
+
+def rho_base_ext34(root0: bytes) -> tuple:
+    return _ext34_draw(TAG_RHO_EXT34, root0)
+
+
+def rho_q_ext34(root0: bytes, idx0: int) -> tuple:
+    return _ext34_draw(TAG_RHO_EXT34, root0, int(idx0).to_bytes(4, "big"))
+
+
+def alpha_ext34(chain_root: bytes, k: int) -> tuple:
+    return _ext34_draw(TAG_ALPHA_EXT34, chain_root, int(k).to_bytes(4, "big"))
+
+
+def challenge_space_bits_ext34() -> float:
+    import math
+    return math.log2(_FP34 ** _DEG34)
