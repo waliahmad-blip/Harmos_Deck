@@ -261,14 +261,20 @@ _lad_rec = json.loads((BACKEND / "dev" / "kun" / "k6_q512_ladder_record.json").r
 _lq, _ln0, _ld = _lad.ladder_v4(1024)
 _gq, _gn0, _gd = ladder(300)
 _l300 = _lad.ladder_v4(300)
-chk("D18 v4 ladder over FP at T=1024 (512-bit quantum) AND q/n0 cross-check at T=300",
-    (_lad_rec["rows"]["1024"]["q"], _lad_rec["rows"]["1024"]["n0"],
-     _lad_rec["rows"]["1024"]["deg"]) == (_lq, _ln0, _ld)
+_l600 = _lad.ladder_v4(600)
+_l300b = _lad.ladder_v4(300)
+_row = lambda _T: (_lad_rec["rows"][str(_T)]["q"], _lad_rec["rows"][str(_T)]["n0"],
+                   _lad_rec["rows"][str(_T)]["deg"])
+chk("D18 v4 ladder over FP, ALL THREE rows (300 / 600 = the Q300 figure / 1024) + gate cross-check",
+    _row(1024) == (_lq, _ln0, _ld)
+    and _row(600) == _l600
+    and _row(300) == _l300b
     and _lad_rec["rows"]["1024"]["quantum_bits"] == 512.0
+    and _lad_rec["rows"]["600"]["quantum_bits"] == 300.0
     and _lad.FP == 3221225473
     and (_l300[0], _l300[1]) == (_gq, _gn0)
     and abs(_lad.BITS_PER_QUERY - 0.32580773) < 1e-6,
-    "q=%s n0=%s deg=%s | T300 v4=%s gate=(%s,%s)" % (_lq, _ln0, _ld, _l300, _gq, _gn0))
+    "T1024=%s T600=%s T300=%s gate300=(%s,%s)" % (_row(1024), _row(600), _row(300), _gq, _gn0))
 
 from harmos.lib.kun import batched_v4 as _v4  # noqa: E402
 import copy as _copy  # noqa: E402
