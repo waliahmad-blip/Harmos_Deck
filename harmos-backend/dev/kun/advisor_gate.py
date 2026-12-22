@@ -23,6 +23,7 @@ from harmos.lib.kun import fri as F  # noqa: E402
 from harmos.lib.kun import batched as kb  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))
 from k6_i300_budget_calculator import assess_v2  # noqa: E402
+from harmos.lib.kun import profile_registry as pr  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -133,6 +134,22 @@ chk("D6 T=600 d=21 clears the ceiling: EXCEEDS_CAP at min_queries 1842",
     and _d600_21.get("min_queries_justified") == 1842,
     "%s q=%s" % (_d600_21.get("outcome"), _d600_21.get("min_queries_justified")))
 
+
+_cpb = float(_d319.get("commit_phase_bits"))
+chk("D7 registry ceiling constants match the calculator at d=11",
+    abs(pr.COMMIT_PHASE_CEILING_BITS_AT_D11 - _cpb) < 0.01
+    and abs(pr.QUANTUM_CEILING_BITS_AT_D11 - _cpb / 2.0) < 0.01
+    and pr.Q300_QUANTUM_TARGET_BITS == 300,
+    "registry %.3f/%.3f vs calc %.2f/%.2f"
+    % (pr.COMMIT_PHASE_CEILING_BITS_AT_D11, pr.QUANTUM_CEILING_BITS_AT_D11,
+       _cpb, _cpb / 2.0))
+_blk = pr.q300_allowlist_blocker()
+chk("D8 KUN-Q300-EXP allowlist empty AND the emptiness is justified",
+    pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP] == frozenset()
+    and _blk is not None
+    and pr.QUANTUM_CEILING_BITS_AT_D11 < pr.Q300_QUANTUM_TARGET_BITS,
+    "entries=%d blocker=%s"
+    % (len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk)))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

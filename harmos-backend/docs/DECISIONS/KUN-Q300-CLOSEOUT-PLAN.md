@@ -108,3 +108,14 @@ From d = 21 the ceiling is cleared: outcome flips NOT_CERTIFIABLE -> EXCEEDS_CAP
 min_queries_justified = 1842 (adopted cap is 1000). So the Q300 quantum target is gated
 by TWO things: the field degree (d >= 21) and the adopted query cap (1842 > 1000).
 D1-D6 in dev/kun/advisor_gate.py now pin all of it (31 -> 37 checks).
+
+
+## KUN-Q300-EXP allowlist status (S39) - empty for a measured reason
+
+Allowlist entry for KUN-Q300-EXP remains EMPTY and is now machine-checked: at
+F_{p^11} the certifiable quantum figure is ~159.645 bits (commit-phase 2^-319.29
+caps the classical figure at 319.29 bits), so a 300-named profile must not carry
+it. profile_registry.q300_allowlist_blocker() states the reason and a fail-closed
+import guard backs it; advisor gate D7/D8 recompute the constants (39 checks).
+Two founder decisions would lift this: raise the challenge field (d >= 21 clears
+the ceiling at 629.18 bits) and accept q_min = 1842 > adopted_count 1000.

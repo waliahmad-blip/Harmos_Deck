@@ -1188,3 +1188,32 @@ dev/kun/k6_i300_budget_calculator.py on every gate run, so the ceiling cannot si
 drift and no landing can claim a target above it at this field. Gate count 31 -> 37.
 Nothing here authorises raising d or the query cap; both are founder decisions with
 their own landings.
+
+
+## S39 - KUN-Q300-EXP allowlist stays EMPTY, and the emptiness is now checked
+
+The profile registry has always kept PROFILE_STATEMENT_ALLOWLIST[KUN-Q300-EXP]
+empty. S37/S38 turned that from a TODO into a measured boundary:
+
+- the commit-phase algebraic term 3*|L^(0)|/|F| = 2^-319.29 caps the classical
+  figure at ~319.29 bits at F_{p^11}, so the FS-lifted soundness error yields
+  about 2^159.6 quantum work under Grover;
+- KUN-Q300-EXP states a 300-bit quantum work claim, so allowlisting it now would
+  let a 300-named profile carry a 159.6-bit claim.
+
+Landed:
+- profile_registry.py: COMMIT_PHASE_CEILING_BITS_AT_D11 = 319.29,
+  QUANTUM_CEILING_BITS_AT_D11 = 159.645, Q300_QUANTUM_TARGET_BITS = 300 and
+  q300_allowlist_blocker(), which returns the measured reason string;
+- a FAIL-CLOSED module guard: if someone adds an allowlist entry for Q300 while
+  the ceiling is below target, the module refuses to import rather than carry a
+  contradictory scope;
+- tests/test_kun_q300_scope.py pins the constants, the blocker wording and the
+  untouched state of the other profiles;
+- dev/kun/advisor_gate.py D7/D8 (gate count 37 -> 39) recompute the registry
+  constants against the calculator on every run.
+
+Founder decisions needed before Q300 can be allowlisted (neither is authorised
+here): (i) raise the challenge field, d >= 21 clears the commit-phase ceiling at
+629.18 bits; (ii) accept the derived minimum q_min = 1842, which is above the
+adopted adopted_count = 1000.

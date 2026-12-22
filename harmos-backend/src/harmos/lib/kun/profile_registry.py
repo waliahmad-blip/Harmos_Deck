@@ -45,6 +45,46 @@ PROFILE_STATEMENT_ALLOWLIST = {
 }
 
 
+# ---------------------------------------------------------------------------
+# Q300 SCOPE RECORD (S37/S38): KUN-Q300-EXP is empty for a MEASURED reason.
+#
+# The commit-phase algebraic term 3*|L^(0)|/|F| is a FIXED soundness cost: no
+# query count shrinks it (Review-5 composition rule). At the current challenge
+# field F_{p^11} that term is 2^-319.29, so the classical figure is capped at
+# ~319.29 bits and the FS-lifted soundness error yields about 2^159.6 quantum
+# work under Grover. A profile named KUN-Q300-EXP must not be allowlisted while
+# the certifiable quantum figure is ~159.6 bits.
+#
+# Raising the ceiling is a FOUNDER DECISION, not a code change: from d = 21 the
+# commit-phase ceiling is cleared (629.18 bits) and the derived minimum is
+# q_min = 1842, above the founder-adopted adopted_count = 1000.
+# Pinned by dev/kun/advisor_gate.py D1-D8 and tests/test_kun_q300_scope.py.
+COMMIT_PHASE_CEILING_BITS_AT_D11 = 319.29
+QUANTUM_CEILING_BITS_AT_D11 = 159.645
+Q300_QUANTUM_TARGET_BITS = 300
+
+
+def q300_allowlist_blocker() -> "str | None":
+    """Why KUN-Q300-EXP cannot be allowlisted yet, or None when it can."""
+    if QUANTUM_CEILING_BITS_AT_D11 >= Q300_QUANTUM_TARGET_BITS:
+        return None
+    return (
+        "KUN-Q300-EXP states a 300-bit quantum work claim; the certifiable "
+        "quantum figure at the current F_{p^11} challenge field is about "
+        "%.3f bits (commit-phase 3*|L^(0)|/|F| = 2^-%.2f caps the classical "
+        "figure at %.2f bits -- S37/S38). Raising the field is a founder "
+        "decision: d >= 21 clears the commit-phase ceiling and the derived "
+        "minimum is q_min = 1842, above the adopted count 1000."
+        % (QUANTUM_CEILING_BITS_AT_D11, COMMIT_PHASE_CEILING_BITS_AT_D11,
+           COMMIT_PHASE_CEILING_BITS_AT_D11))
+
+
+# FAIL-CLOSED: an allowlist entry for Q300 while the ceiling is below target is
+# a contradiction, and this module refuses to load rather than carry it.
+if PROFILE_STATEMENT_ALLOWLIST[KUN_Q300_EXP] and q300_allowlist_blocker():
+    raise RuntimeError(q300_allowlist_blocker())
+
+
 @dataclass(frozen=True)
 class VerifiedClaim:
     statement_id: str
