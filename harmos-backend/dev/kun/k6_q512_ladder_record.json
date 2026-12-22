@@ -1,0 +1,26 @@
+{
+  "field": "Harmos FP = 3221225473",
+  "rate": "817/1024",
+  "w": 93,
+  "rows": {
+    "300": {
+      "q": 493,
+      "n0": 512,
+      "deg": 13,
+      "quantum_bits": 150.0
+    },
+    "600": {
+      "q": 869,
+      "n0": 1024,
+      "deg": 23,
+      "quantum_bits": 300.0
+    },
+    "1024": {
+      "q": 1401,
+      "n0": 2048,
+      "deg": 36,
+      "quantum_bits": 512.0
+    }
+  },
+  "figure_or_gate_change": "none"
+}

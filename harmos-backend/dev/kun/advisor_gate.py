@@ -252,6 +252,19 @@ chk("D17 width-34 exact-uniform draw: 34 coeffs in F_FP, domain-separated, 1073.
     and abs(_cs.challenge_space_bits_ext34() - 1073.888725039747) < 0.01,
     "len=%d space_bits=%.3f" % (len(_d34), _cs.challenge_space_bits_ext34()))
 
+import importlib.util as _ilu  # noqa: E402
+_lad_spec = _ilu.spec_from_file_location("lad_gate", str(BACKEND / "dev" / "kun" / "k6_q512_ladder.py"))
+_lad = _ilu.module_from_spec(_lad_spec)
+_lad_spec.loader.exec_module(_lad)
+_lad_rec = json.loads((BACKEND / "dev" / "kun" / "k6_q512_ladder_record.json").read_text(encoding="utf-8"))
+_lq, _ln0, _ld = _lad.ladder_v4(1024)
+chk("D18 v4 ladder over FP at T=1024 (512-bit quantum): q, n0, degree",
+    (_lad_rec["rows"]["1024"]["q"], _lad_rec["rows"]["1024"]["n0"],
+     _lad_rec["rows"]["1024"]["deg"]) == (_lq, _ln0, _ld)
+    and _lad_rec["rows"]["1024"]["quantum_bits"] == 512.0
+    and _lad.FP == 3221225473,
+    "q=%s n0=%s deg=%s" % (_lq, _ln0, _ld))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_
