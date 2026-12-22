@@ -1,0 +1,28 @@
+{
+  "sequence": [
+    "rho_base_ext34",
+    "alpha_ext34",
+    "alpha_ext34",
+    "alpha_ext34",
+    "rho_q_ext34",
+    "alpha_ext34",
+    "alpha_ext34",
+    "alpha_ext34",
+    "rho_q_ext34",
+    "alpha_ext34",
+    "alpha_ext34",
+    "alpha_ext34"
+  ],
+  "rounds": 3,
+  "checks": {
+    "first_draw_is_rho_base": true,
+    "rho_base_and_rho_q_use_two_args": true,
+    "global_alpha_chain_after_rho": true,
+    "rho_q_count_equals_q": true,
+    "every_rho_q_followed_by_its_own_alpha_chain": true,
+    "no_rho_base_after_the_first": true
+  },
+  "all_checks_pass": true,
+  "status": "IMPLEMENTATION premise checked by instrumentation; the FS transcript-order argument itself is still unwritten",
+  "figure_or_gate_change": "none"
+}
