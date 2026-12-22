@@ -269,6 +269,19 @@ chk("D18 v4 ladder over FP at T=1024 (512-bit quantum) AND q/n0 cross-check at T
     and abs(_lad.BITS_PER_QUERY - 0.32580773) < 1e-6,
     "q=%s n0=%s deg=%s | T300 v4=%s gate=(%s,%s)" % (_lq, _ln0, _ld, _l300, _gq, _gn0))
 
+from harmos.lib.kun import batched_v4 as _v4  # noqa: E402
+import copy as _copy  # noqa: E402
+_tr = [[(t + 1) * (i * i % 97) % _v4.P for i in range(64)] for t in range(2)]
+_pr4 = _v4.batched_prove_v4(_tr, n0=64, final_size=8, q=2, fold_factor=2)
+_ok4, _why4 = _v4.batched_verify_v4(_pr4)
+_bad4 = _copy.deepcopy(_pr4)
+_bad4.queries[0].terminal_values[0] = (_bad4.queries[0].terminal_values[0] + 1) % _v4.P
+_bok4, _bwhy4 = _v4.batched_verify_v4(_bad4)
+chk("D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtrip + tail tamper",
+    _ok4 is True and _why4 == "ok" and _bok4 is False and _bwhy4 == "fold_full_tail"
+    and len(_pr4.root0) == 192 and _v4.P == 3221225473,
+    "verify=%s/%s tamper=%s/%s root0_len=%d" % (_ok4, _why4, _bok4, _bwhy4, len(_pr4.root0)))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

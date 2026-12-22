@@ -1,0 +1,25 @@
+{
+  "instance": {
+    "T": 2,
+    "n0": 64,
+    "final_size": 8,
+    "q": 2,
+    "fold_factor": 2,
+    "rounds": 3
+  },
+  "honest_verify": {
+    "ok": true,
+    "why": "ok"
+  },
+  "rho_projection": 659271762,
+  "tamper": {
+    "terminal_flip": {
+      "ok": false,
+      "why": "fold_full_tail"
+    },
+    "last_level_flip": {
+      "ok": false,
+      "why": "last_level_root"
+    }
+  }
+}

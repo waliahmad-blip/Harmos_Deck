@@ -1465,5 +1465,5 @@ cross-checks ladder_v4(300) against the gate's own long-standing ladder(300)
 
 Corrected v4 ladder (FP, rate 817/1024, w = 93):
   T =  300 -> q 1207, n0 2048, deg 14
-  T =  600 -> q 2127, n0 4096, deg 23   (quantum 300)
+  T =  600 -> q 2128, n0 4096, deg 23   (quantum 300)
   T = 1024 -> q 3429, n0 4096, deg 36   (quantum 512)
