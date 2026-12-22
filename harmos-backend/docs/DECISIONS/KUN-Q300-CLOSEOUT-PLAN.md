@@ -210,3 +210,19 @@ bits = min(commit_phase 1052.30/2, HARMOS-W1536 1536/3); figure at T=600
 Lane 6 wired: GET /v1/kun/claim-status -> KunClaims.svelte, status verbatim.
 OPEN: adopted count >= 1842 (founder); NO_I300_END_TO_END_FIGURE_ESTABLISHED
 ruling (founder); proximity/delta argument (research); full-suite run (founder go).
+
+<!-- KUN-Q300-CLAIM-WITHDRAWN -->
+## 2026-12: the KUN-Q300-EXP claim is WITHDRAWN (measured reason)
+
+KUN-FL Stage 0 measured that the drawn F_{FP^34} challenge is consumed at
+coefficient 0 in batched_v4, so the effective field is FP: the commit-phase fixed
+term 3*|L^(0)|/|F| is 2^-10.0, `assess_v2` returns NOT_CERTIFIABLE at T=300/600/1024,
+and the measured quantum ceiling is 5.0 bits against a 300-bit claim.
+
+The claim is withdrawn through `profile_registry.WITHDRAWN_CLAIM_PROFILES`
+(certification). Authorization is deliberately retained: `verify()` still works for a
+caller that explicitly accepts the profile, so the v4 verifier stays exercised and D20
+is untouched. The import-time guard now refuses an UNWITHDRAWN contradiction, so the old
+silent bypass is closed. The claim returns when KUN-FL lifts the folded value type.
+Baseline: dev/kun/kun_field_lift_baseline.json.
+<!-- KUN-Q300-CLAIM-WITHDRAWN-END -->

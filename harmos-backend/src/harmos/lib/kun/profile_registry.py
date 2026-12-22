@@ -59,6 +59,10 @@ PROFILE_STATEMENT_ALLOWLIST = {
 # commit-phase ceiling is cleared (629.18 bits) and the derived minimum is
 # q_min = 1842, above the founder-adopted adopted_count = 1000.
 # Pinned by dev/kun/advisor_gate.py D1-D8 and tests/test_kun_q300_scope.py.
+# 2026-12 (KUN-FL Stage 0): the Q300 CLAIM is withdrawn on a MEASURED reason.
+# dev/kun/kun_field_lift_baseline.json records: consumed alphabet log2(FP) =
+# 31.585 bits, commit-phase 2^-10.0 at |F| = FP, quantum ceiling 5.0 bits.
+# The 512-bit ASSUMED ceiling below becomes real only after KUN-FL.
 COMMIT_PHASE_CEILING_BITS_AT_D11 = 319.29
 QUANTUM_CEILING_BITS_AT_D11 = 159.645
 Q300_QUANTUM_TARGET_BITS = 300
@@ -67,26 +71,43 @@ Q300_QUANTUM_TARGET_BITS = 300
 V4_COMMIT_PHASE_CEILING_BITS = 1052.30   # F_{FP^34}, S43
 V4_DIGEST_QUANTUM_BITS = 512.0            # HARMOS-W1536: 1536/3 (BHT)
 V4_QUANTUM_CEILING_BITS = 512.0           # min(1052.30/2, 512)
+# ASSUMED-FIELD numbers above are reachable only after KUN-FL. The MEASURED
+# field is |F| = FP, where the commit-phase term 3*|L^(0)|/|F| is 2^-10.0.
+V4_MEASURED_COMMIT_PHASE_BITS = 10.0
+V4_MEASURED_QUANTUM_CEILING_BITS = min(V4_MEASURED_COMMIT_PHASE_BITS / 2.0,
+                                       V4_DIGEST_QUANTUM_BITS)
+
+# AUTHORIZATION IS NOT CERTIFICATION. PROFILE_STATEMENT_ALLOWLIST stays as the
+# authorization list (verify() authorization is unchanged and the Q300 verifier
+# ability is retained). WITHDRAWN_CLAIM_PROFILES is the certification layer:
+# the claim board and the blocker must not present these profiles as certified.
+WITHDRAWN_CLAIM_PROFILES = frozenset({KUN_Q300_EXP})
 
 
 def q300_allowlist_blocker() -> "str | None":
-    """Why KUN-Q300-EXP cannot be allowlisted yet, or None when it can."""
-    if V4_QUANTUM_CEILING_BITS >= Q300_QUANTUM_TARGET_BITS:
+    """Why KUN-Q300-EXP cannot be CERTIFIED, or None when it can.
+
+    The MEASURED ceiling decides this, not the assumed one.
+    """
+    if V4_MEASURED_QUANTUM_CEILING_BITS >= Q300_QUANTUM_TARGET_BITS:
         return None
     return (
-        "KUN-Q300-EXP states a 300-bit quantum work claim; the certifiable "
-        "quantum figure at the current F_{p^11} challenge field is about "
-        "%.3f bits (commit-phase 3*|L^(0)|/|F| = 2^-%.2f caps the classical "
-        "figure at %.2f bits -- S37/S38). Raising the field is a founder "
-        "decision: d >= 21 clears the commit-phase ceiling and the derived "
-        "minimum is q_min = 1842, above the adopted count 1000."
-        % (QUANTUM_CEILING_BITS_AT_D11, COMMIT_PHASE_CEILING_BITS_AT_D11,
-           COMMIT_PHASE_CEILING_BITS_AT_D11))
+        "KUN-Q300-EXP states a 300-bit quantum work claim, but the MEASURED "
+        "quantum ceiling is %.1f bits: the commit-phase term 3*|L^(0)|/|F| is "
+        "2^-%.1f at the consumed field |F| = FP, because the drawn F_{FP^34} "
+        "challenge is consumed at coefficient 0 (KUN-FL Stage 0). The 512-bit "
+        "ASSUMED ceiling becomes real only after KUN-FL lifts the folded value "
+        "type."
+        % (V4_MEASURED_QUANTUM_CEILING_BITS, V4_MEASURED_COMMIT_PHASE_BITS))
 
 
-# FAIL-CLOSED: an allowlist entry for Q300 while the ceiling is below target is
-# a contradiction, and this module refuses to load rather than carry it.
-if PROFILE_STATEMENT_ALLOWLIST[KUN_Q300_EXP] and q300_allowlist_blocker():
+# FAIL-CLOSED: an allowlist entry for Q300 while the MEASURED ceiling is below
+# target is a contradiction UNLESS the claim is explicitly withdrawn. The guard
+# refuses to load rather than carry an unwithdrawn contradiction, so it can
+# never be bypassed silently again.
+if (PROFILE_STATEMENT_ALLOWLIST[KUN_Q300_EXP]
+        and q300_allowlist_blocker()
+        and KUN_Q300_EXP not in WITHDRAWN_CLAIM_PROFILES):
     raise RuntimeError(q300_allowlist_blocker())
 
 

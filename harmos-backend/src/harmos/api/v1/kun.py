@@ -24,7 +24,12 @@ def kun_claim_status() -> dict:
         elif not gate:
             status, reason = "NOT_CERTIFIABLE", "allowlisted but no verifier gate"
         else:
-            status, reason = "verified", "allowlisted and verifier-backed: " + gate
+            if name in pr.WITHDRAWN_CLAIM_PROFILES:
+                status, reason = ("NOT_CERTIFIABLE",
+                                  "claim withdrawn: " + (pr.q300_allowlist_blocker()
+                                                         or "measured ceiling below target"))
+            else:
+                status, reason = "verified", "allowlisted and verifier-backed: " + gate
         profiles.append({
             "profile": name,
             "status": status,
@@ -41,6 +46,8 @@ def kun_claim_status() -> dict:
             "v4_commit_phase_bits": pr.V4_COMMIT_PHASE_CEILING_BITS,
             "v4_digest_quantum_bits": pr.V4_DIGEST_QUANTUM_BITS,
             "v4_quantum_ceiling_bits": pr.V4_QUANTUM_CEILING_BITS,
+            "v4_measured_commit_phase_bits": pr.V4_MEASURED_COMMIT_PHASE_BITS,
+            "v4_measured_quantum_ceiling_bits": pr.V4_MEASURED_QUANTUM_CEILING_BITS,
             "q300_quantum_target_bits": pr.Q300_QUANTUM_TARGET_BITS,
         },
         "q300_allowlist_blocker": pr.q300_allowlist_blocker(),

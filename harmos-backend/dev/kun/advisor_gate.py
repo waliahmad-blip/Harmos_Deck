@@ -151,13 +151,17 @@ chk("D7 registry ceiling constants match the calculator at d=11",
     % (pr.COMMIT_PHASE_CEILING_BITS_AT_D11, pr.QUANTUM_CEILING_BITS_AT_D11,
        _cpb, _cpb / 2.0))
 _blk = pr.q300_allowlist_blocker()
-chk("D8 KUN-Q300-EXP allowlisted AND the v4 quantum ceiling covers the 300-bit claim",
-    len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]) > 0
-    and _blk is None
-    and pr.V4_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS,
-    "entries=%d blocker=%s v4_ceiling=%s"
-    % (len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
-       pr.V4_QUANTUM_CEILING_BITS))
+chk("D8 KUN-Q300-EXP claim WITHDRAWN on the MEASURED ceiling; verifier ability retained",
+    pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES
+    and len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]) > 0
+    and _blk is not None
+    and pr.V4_MEASURED_QUANTUM_CEILING_BITS < pr.Q300_QUANTUM_TARGET_BITS
+    and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 10.0) < 0.01
+    and pr.V4_DIGEST_QUANTUM_BITS == 512.0,
+    "withdrawn=%s entries=%d blocker=%s measured_ceiling=%s"
+    % (pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
+       len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
+       pr.V4_MEASURED_QUANTUM_CEILING_BITS))
 
 _l3 = _link3_record()
 chk("D9 link3 record: l = T-1, NOT domain-derived, delta NOT delivered",
@@ -312,14 +316,16 @@ chk("D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, 
 from harmos.api.v1.kun import kun_claim_status as _kcs  # noqa: E402
 _kst = _kcs()
 _krows = {r["profile"]: r for r in _kst["profiles"]}
-chk("D21 KUN claim-status endpoint agrees with the registry",
-    _krows[pr.KUN_Q300_EXP]["status"] == "verified"
-    and _krows[pr.KUN_CONF_EXP]["status"] == "NOT_CERTIFIABLE"
+chk("D21 KUN claim-status endpoint agrees with the registry (Q300 claim withdrawn)",
+    _krows[pr.KUN_Q300_EXP]["status"] == "NOT_CERTIFIABLE"
+    and "claim withdrawn" in _krows[pr.KUN_Q300_EXP]["reason"]
+    and _krows[pr.KUN_Q300_EXP]["verifier_gate"] == "batched_v4.batched_verify_v4"
     and _kst["ceilings"]["v4_quantum_ceiling_bits"] == pr.V4_QUANTUM_CEILING_BITS
-    and _kst["q300_allowlist_blocker"] is None,
-    "q300=%s conf=%s v4=%s"
-    % (_krows[pr.KUN_Q300_EXP]["status"], _krows[pr.KUN_CONF_EXP]["status"],
-       _kst["ceilings"]["v4_quantum_ceiling_bits"]))
+    and _kst["ceilings"]["v4_measured_quantum_ceiling_bits"] == pr.V4_MEASURED_QUANTUM_CEILING_BITS
+    and _kst["q300_allowlist_blocker"] is not None,
+    "q300=%s measured=%s"
+    % (_krows[pr.KUN_Q300_EXP]["status"],
+       _kst["ceilings"]["v4_measured_quantum_ceiling_bits"]))
 
 _wire_blob = _v4.serialize_v4(_pr4)
 _wire_back = _v4.deserialize_v4(_wire_blob)
