@@ -987,3 +987,91 @@ probability already bounded.
 Status: DRAFT, writes the missing rows; it does not flip q300-binding. The
 gate still requires item 2 (reviewed wide-state hash candidate) and item 8
 (advisor sign-off) - neither is producible here.
+
+
+## S32 - Q300 gate discharge: noninteractive
+
+Checklist row: noninteractive (docs/DECISIONS/KUN-Q300-CLOSEOUT-PLAN.md).
+
+Evidence chain, all landed in this repo and pinned by tests:
+
+- S22 (2b21d7a) Fiat-Shamir lift over the batched layer: Pr_FS <= Q_H * (1 - delta)^q,
+  with Q_H the statement-oracle / grinding query budget and q the queried-site count.
+  The lift is instantiated on the pinned transcript: the s1/s5/s6 binds
+  (ef7f45b, 98ae84e, 877d3c2, bddca48, f6a3b0c), the R6 exact-uniform challenge
+  sampler (4364140, 512-bit draw + rejection) and the 512-bit pin (af79b3a).
+  No unbound wire remains (0 PINNED_OPEN).
+- S23 (2b21d7a) batched analogue: the same lift statement for the batching /
+  recursion layer over F_{p^11}, log2 |F| = 340.875531561941898 bits.
+- S26 (9305dcf) interactive base proof: Pr <= (1 - delta)^q, tight at the
+  paired-support worst case (c = 1, S21 6aeffca).
+- Q_H assumption: grinding budget w = 93 (S24 28d8dc8); the eleven ladder rows in
+  dev/kun/advisor_gate.py B4 are recomputed inside the gate at w = 93.
+
+Boundary: this row discharges the non-interactivity GATE for the argument (a
+proof-carrying transcript at the adopted query count). It does not create a runtime
+verifier: the KUN-Q300-EXP allowlist is still empty, tracked as separate backlog.
+
+## S33 - Q300 gate discharge: q300-profile
+
+Versioned security-game figure, with the game named explicitly (founder rule: a figure
+cites verifier version + security game).
+
+- Game: FS-lifted batched FRI soundness over the challenge field F_{p^11}
+  (p = 2130706433, x^11 + x^10 + 4, log2 |F| = 340.875531561941898 bits);
+  interactive base S26, lift S22/S23, grinding w = 93.
+- Rate: a = 817/1024 = 0.7978515625, delta0 = 207/1024, 0.32580773 bits/query --
+  Theorem 3.3 Eq. (9) exact value with eta = 2 (4/1024). Rate correction landed at
+  f2f0450; gate B3/B5 and the Review-5 table were re-pinned there.
+- T = 300: calculator assess_v2(300, log2_field = 11*log2(P)) -> WITHIN_CAP,
+  min_queries_justified = 921; grinding-adjusted ladder (w = 93) q = 1207, n0 = 2048,
+  deg = 14. Both numbers are reported as they come out of their sources (calculator and
+  gate B4); they are NOT averaged, and the difference is recorded, not smoothed.
+- I300 comparator unchanged: derived_minimum 892, adopted_count 1000, margin 108,
+  open_hypotheses 0 (WITHIN_CAP, S30 605ead1).
+- Gate record: dev/kun/advisor_gate.py, 31 deterministic checks (A1-A11 code facts,
+  B1-B7 constants including the eleven recomputed ladder rows, C1 paired-support c = 1).
+
+Boundary: the figure and its game are established. The KUN-Q300-EXP profile allowlist
+is still empty (no Q300 verifier in the repo yet), so this closes the profile/figure
+gate only. The I300 runtime claim (NO_I300_END_TO_END_FIGURE_ESTABLISHED) is untouched
+by this landing.
+
+## S34 - Q300 gate discharge: alternatives
+
+KUN is the founder's own construction; published schemes are references, not sources.
+This row records the alternatives analysis and the exact boundary of citation.
+
+- Reference material in repo (docs/refs/): FRI ICALP 2018 (fri_icalp2018.pdf / .txt),
+  FRI ECCC 2017/134 rev2 excerpts (fri_eccc2017_134_rev2_excerpts.md), Habock FRI
+  summary 2022 (habock_fri_summary_2022), ethSTARK v1.2 (ethstark_v1_2).
+- Published theorems are used ONLY where their hypotheses are established here. The
+  hypothesis ledger (dev/kun/k6_i300_fri_theorem.py) is 10/10 VERIFIED_IN_REPO with
+  0 OPEN (artifacts in tests/test_kun_fri_hypothesis_closure.py).
+- Departures carried as their own landed arguments:
+  * field: deep FRI layer over FP = 3*2^30 + 1 (two-adicity 30, GEN 5); batching and
+    recursion layer over KoalaBear p = 2130706433 with F_{p^11} challenges;
+  * commitment: two-level Merkle with 17-byte wide domains (KUN-FRI-WIDE-A-V1 /
+    KUN-FRI-WIDE-B-V1) and the R4 1024-bit digest
+    (_sha(b) = SHA512(WIDE_A||b) || SHA512(WIDE_B||b||a), 128 bytes). No RFC-6962
+    compatibility claim is made, and the domains must never change while roots are
+    persisted in ask_receipts.merkle_root;
+  * challenges: exact-uniform 512-bit draw with rejection at floor(2^512/p)*p
+    (R6, 4364140), Python and Rust parity;
+  * rate: a = 817/1024, delta0 = 207/1024, theorem-exact (f2f0450);
+  * soundness reading: conservative per-query reading, adopted query count 1000
+    (founder ruling); the derived minimum is an output of the calculator, not an input;
+  * worst case: paired support, c = 1 (S21).
+- Design alternatives recorded and not taken:
+  * RFC-6962-style Merkle with 256-bit digests: cannot carry the 1024-bit R4 wide
+    digest or the quantum collision margin; rejected.
+  * single unbatched FRI-only layer: the batching/recursion layer needs the larger
+    challenge field (340.875531561941898 bits vs 31.584962501169027 bits of FP) to hold
+    0.32580773 bits/query per queried site; rejected.
+  * naive mod-p reduction of a short digest for challenges: rejected -- the bias was
+    measured (S20 7818993, mod-FP bias = 2^-992.42) and the 93-bit cap was killed by
+    the R6 512-bit + rejection sampler.
+  * higher query counts at the older rate: superseded by the theorem-exact rate.
+- Open, not alternatives: the KUN-Q300-EXP verifier/allowlist, the 900-bit digest-width
+  screen (now measured, S35), the quantum accounting (recorded, S36), and Link 3
+  (l = T-1) execution plus Link 4 composition.

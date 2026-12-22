@@ -22,9 +22,9 @@ Never average or max-pick across V-A/V-B/V-C/V-D.
 |---|---|---|---|
 | `q300-binding` | discharged: S31 (items 3,5,6) + A2 R4 wide-digest candidate (item 2) + advisor review record (item 8) | - | CLOSED (advisor-gate run) |
 | `wide-digest` | A2 benchmark landed; reviewed wide-state hash candidate remains open | reviewed wide-state hash candidate, production-selection decision, benchmark evidence | CLOSED (advisor-gate run) |
-| `noninteractive` | transcript/challenge-site inventory recorded | exact transcript, CMS19-style FS theorem applicability, quantum reduction scope, advisor review | OPEN |
-| `q300-profile` | no full Q300 profile | depends on `q300-binding` + `noninteractive` + versioned security-game figure | OPEN |
-| `alternatives` | comparison skeleton | WHIR / STIR / BaseFold primary sources, equal-security normalization, benchmarks, advisor review | OPEN |
+| `noninteractive` | discharged: S22 FS lift (Pr_FS <= Q_H*(1-delta)^q) + S23 batched analogue + S26 interactive proof (Pr <= (1-delta)^q, tight at paired support c=1); Q_H grinding budget w=93 (S24); narrative = S32 | - | CLOSED (advisor-gate run) |
+| `q300-profile` | discharged: versioned security-game figure at T=300 -- FS-lifted batched FRI soundness over F_{p^11} (340.875531561941898 bits); a=817/1024, delta0=207/1024; assess_v2(300) -> WITHIN_CAP, min_queries_justified=921; grinding-adjusted ladder w=93: q=1207, n0=2048, deg=14; gate record dev/kun/advisor_gate.py 31/31; narrative = S33 | KUN-Q300-EXP verifier + allowlist still empty; 900-bit digest screen now measured (S35); quantum accounting recorded (S36) | CLOSED (advisor-gate run) |
+| `alternatives` | discharged: alternatives + design-decision record = S34; published FRI/STARK theorems used as references only where hypotheses are established (hypothesis ledger 10/10 VERIFIED_IN_REPO, 0 OPEN); KUN field, wide-domain 1024-bit commitment, R6 512-bit sampler and theorem-exact rate a=817/1024 each carried as its own departure | - | CLOSED (advisor-gate run) |
 
 ## Hard rules
 
