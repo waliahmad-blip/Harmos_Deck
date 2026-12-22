@@ -390,3 +390,5 @@ pub mod recursion;
 pub mod accumulate;
 
 pub mod wide_digest1536;
+pub mod ext_field34;
+pub mod challenge_sites_ext34;
