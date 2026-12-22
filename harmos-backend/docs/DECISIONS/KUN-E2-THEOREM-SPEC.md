@@ -238,3 +238,31 @@ E2 residuals: 4 -> 1. Remaining: Eq (7) constants page-image
 confirmation (advisor's paper copy). Fold-map (raw + recursion),
 terminal condition, and challenge-sequence map are all discharged.
 <!-- KUN-E2-RECURSION-LAYER-RECONCILIATION-END -->
+
+<!-- E2-EQ7-CORRECTION-BEGIN -->
+## Eq (7) constants - CORRECTION from the primary source (E2 residual 1 discharged)
+
+The transcription above reads `(m+21)/2` and lists three separate terms. Reading
+the sources in-repo shows that is a glyph error: **`m + 1/2` carries a superscript
+`7`**, and the commit-phase term has a common prefactor and TWO field terms.
+
+Three sources, all in docs/refs (sha256s in dev/kun/kun_e2_eq7_sourcing.json):
+
+* BCI+20 (2020-654.pdf), Theorem 8.3:
+  numerator `(m + 1/2)^7 . |D(0)|^2 (2m+1)(|D(0)|+1) . prod l(i)` over `2 rho^{3/2} |F|`,
+  plus a second field term, plus `alpha^s` with `alpha = rho*sqrt(1 + 1/(2m))`.
+* ethSTARK v1.2, Theorem 3 / Eq. (10): same `(m + 1/2)^7` numerator, same two
+  field terms, plus `(rho*sqrt(1 + 1/(2m)))^s`.
+* Haboeck Theorem 2 / Eq. (7): `(L - 1/2) . (m + 1/2)^7/(3 rho^{3/2}) .
+  [ |D0|^2 (2m+1)(|D0|+1) prod a_i . (1/|F| + 1/(rho sqrt|F|)) ] + (1 - theta)^s`.
+  Its own footnote thanks Paul Gafni for a prior-version typo in Eq (7) - this is
+  the corrected revision.
+
+Why it matters: the **^7 exponent** is what makes eps_C large (BCI+20's own
+example uses (2^11)^7). A transcription without it understates the commit-phase
+term by seven powers of the proximity parameter's m.
+
+No figure is recomputed here. The budget calculator's `bci20_commit_error` is a
+separate engineering form (its t1/t2 already carry a power=7) and is flagged for a
+consistency review, not changed in this record.
+<!-- E2-EQ7-CORRECTION-END -->

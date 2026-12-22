@@ -1,0 +1,31 @@
+{
+  "question": "Eq (7) constants - page-image confirmation (E2 residual 1)",
+  "sources": {
+    "bci20": {
+      "file": "docs/refs/2020-654.pdf",
+      "sha256": "a66a5d0d43e53b6a1cb83cbe87ee86e9c8f5c65562c85b22fef1396603ffe47f",
+      "locator": "Theorem 8.3 (Batched FRI Soundness)"
+    },
+    "ethstark": {
+      "file": "docs/refs/ethstark_v1_2.txt",
+      "sha256": "5a46c5de46ac907a868218685f1925f453deac8cde084d79990fbb0d9f17204f",
+      "locator": "Theorem 3, Eq. (10)"
+    },
+    "haboeck": {
+      "file": "docs/refs/habock_fri_summary_2022_1216.pdf",
+      "sha256": "3bc965213fe269c0ea19a2fd9eeff904558e9c8445c9d95ad1a60d9dc6b2766f",
+      "locator": "Theorem 2, Eq. (7) - with the footnote crediting Paul Gafni for a prior-version typo"
+    }
+  },
+  "verbatim_fragments": {
+    "bci20": "(m + 1/2)^7 . |D(0)|^2 (2m + 1) . (|D(0)| + 1) . prod l(i)  over  2 rho^{3/2} |F| ; plus a second field term, plus alpha^s with alpha = rho sqrt(1 + 1/(2m))",
+    "ethstark": "(m + 1/2)^7 . n^2 (2m + 1) . (n + 1) . prod t_i  over  2 rho^{3/2} q ; plus (rho sqrt(1 + 1/(2m)))^s",
+    "haboeck": "eps = (L - 1/2) . (m + 1/2)^7 / (3 rho^{3/2}) . [ |D0|^2 (2m+1)(|D0|+1) prod a_i . (1/|F| + 1/(rho sqrt|F|)) ] + (1 - theta)^s"
+  },
+  "agreement": "all three sources put (m + 1/2)^7 on the commit-phase numerator, with TWO field terms and one query term",
+  "our_previous_transcription": "(m+21)/2 . |D0|^2 (2m+1)(|D0|+1) prod a_i - three separate terms",
+  "diagnosis": "pdftotext renders (m + 1/2) with a superscript 7; the glyph sequence was transcribed as 'm + 21' / 2 and the 7th power was lost",
+  "consequence": "the ^7 exponent is what makes eps_C large (BCI+20's own example uses (2^11)^7). A transcription without it understates the commit-phase term",
+  "status": "E2 residual 1 (Eq (7) page-image confirmation) DISCHARGED from the primary source in-repo; correction appended to KUN-E2-THEOREM-SPEC.md",
+  "figure_or_gate_change": "none - no figure is recomputed in this record; the budget calculator's bci20_commit_error is a separate engineering form and is flagged for review, not changed here"
+}
