@@ -10,7 +10,7 @@ Three artefacts disagreed about how many planes HARMOS has: README.md said
 fourteen, BootSequence.svelte said sixteen, and the mounted API serves 32
 ``/v1/`` prefixes. None of those numbers was computed. This module is the
 registry that every public number derives from. At this revision
-``plane_count()`` is 19, so the README and the boot screen are both wrong
+``plane_count()`` is 20, so the README and the boot screen are both wrong
 until they read it from here.
 
 Rules
@@ -203,6 +203,16 @@ PLANES: tuple[Plane, ...] = (
         status="CURRENT",
     ),
     # No router, model or table was inspected for this prefix.
+    # api/v1/kun.py: GET /v1/kun/claim-status -- profile registry verdicts.
+    Plane(
+        key="kun",
+        name="KUN",
+        role="Post-quantum proof profiles: claim status and verifier allowlist.",
+        accent="#B455E8",
+        has_route=False,
+        status="CURRENT",
+        note="GET /v1/kun/claim-status reports profile_registry verdicts verbatim; no proof verification is served over HTTP.",
+    ),
     Plane(
         key="machina",
         name="MACHINA",
