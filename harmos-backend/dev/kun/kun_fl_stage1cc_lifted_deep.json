@@ -1,0 +1,52 @@
+{
+  "marker": "KUN_FL_STAGE1CC_LIFTED_DEEP_MEASURED",
+  "stage": "KUN-FL Stage 1c-C",
+  "generated_utc": "2026-12-22T23:05:17Z",
+  "repo_head": "a705aa5d",
+  "module": "harmos.lib.kun.fri_lifted_deep",
+  "geometry": {
+    "mirrors": "fri.py prove_deep/verify_deep: E-fold chain m=s*n0 -> size-s column, terminal D_s root, FS seed over statement_root + roots + final_values + n0 + m + q",
+    "witness": "real codeword (poly_evals), n0=8, s=4, q=3"
+  },
+  "deep_checks_preserved": [
+    "statement re-derivation: qr0.v1 == f(z) AND committed LDE leaf",
+    "D_s terminal binding: final_values == horner(coeffs, dom_s) + terminal root",
+    "folded-column constancy (all s values equal, committed under roots[-2])",
+    "per-query terminal equality qr.v1 == qr.v2",
+    "statement_root binding (both directions) and FS index derivation"
+  ],
+  "measured": {
+    "round_trip_verifies": true,
+    "alpha_arity": 34,
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "openings_are_full_elements": true,
+    "folded_column_is_element_valued_and_constant": true,
+    "tamper_cases_rejected": [
+      "deep_evals",
+      "final_value",
+      "nonconstant_folded_column",
+      "root",
+      "mid_opening",
+      "round0_opening",
+      "terminal_pair",
+      "dropped_query",
+      "wrong_statement_root",
+      "bound_proof_without_root",
+      "unbound_proof_with_root",
+      "empty_root_as_malformed"
+    ],
+    "leaf_payload_bytes": 192,
+    "proof_size_estimate_n8_s4_q3": {
+      "value_bytes": 3264,
+      "path_bytes": 16128,
+      "total_bytes": 19392
+    }
+  },
+  "status": {
+    "wired_into_shipped_paths": false,
+    "shipped_fri_and_batched_v4_untouched": true,
+    "gate": "unchanged - A12/D26 still measure the shipped paths; D26 remains RED",
+    "next": "1c-D wire format; then Stage 2-A lifted batched v4 (the layer that binds the published end-to-end number)"
+  },
+  "figure_or_gate_change": "none - self-contained lifted deep path, no figure, no pin"
+}
