@@ -1,10 +1,11 @@
-//! kun_b4_lifted: component probe for the lifted batched v4 (Stage 2-B1).
-//! One request per stdin line, one response line each, in order:
+//! kun_b4_lifted: probe for the lifted batched v4 (Stage 2-B1 components + 2-B2 proof).
+//! One request per stdin line; response lines in order.
 //!   draw rho|alpha|rho_q <root_hex> [<k>]   -> 34 comma-separated coefficients
 //!   combine <rho_csv> <payload_csv>         -> 34 comma-separated coefficients
-//!   fold <f> <alpha_csv> <v;v;...>          -> ';'-joined csv elements (element order)
+//!   fold <f> <alpha_csv> <v;v;...>          -> ';'-joined csv elements
 //!   leaf0 <payload_csv>                     -> 192-byte hex
 //!   leafk <elem_csv>                        -> 192-byte hex
+//!   prove <n0> <final_size> <q> <f> <tr>;...-> "fp <hex>" then "verify <bool> <why>"
 //! A bare integer field is embedded into coefficient 0.
 
 use std::io::Read;
@@ -87,6 +88,24 @@ fn main() {
             }
             "leafk" => {
                 println!("{}", hex_encode(&B::leafk(&parse_v(p[1]))));
+            }
+            "prove" => {
+                let n0: usize = p[1].parse().expect("n0");
+                let final_size: usize = p[2].parse().expect("final_size");
+                let q: usize = p[3].parse().expect("q");
+                let f: usize = p[4].parse().expect("f");
+                let traces: Vec<Vec<u64>> = p[5].split(';').map(parse_u64s).collect();
+                match B::prove(&traces, n0, final_size, q, f) {
+                    Err(e) => {
+                        eprintln!("prove failed: {}", e);
+                        std::process::exit(3);
+                    }
+                    Ok(prf) => {
+                        println!("fp {}", hex_encode(&B::fingerprint(&prf)));
+                        let (ok, why) = B::verify(&prf);
+                        println!("verify {} {}", ok, why);
+                    }
+                }
             }
             other => {
                 eprintln!("unknown op {}", other);

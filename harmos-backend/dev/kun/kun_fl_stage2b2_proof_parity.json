@@ -1,0 +1,33 @@
+{
+  "marker": "KUN_FL_STAGE2B2_PROOF_PARITY_MEASURED",
+  "stage": "KUN-FL Stage 2-B2",
+  "generated_utc": "2026-12-22T23:17:13Z",
+  "repo_head": "d6401de6",
+  "covered": [
+    "whole-proof fingerprint equality (python oracle vs rust prover)",
+    "verifier verdict equality on the honest proof",
+    "component parity from 2-B1 re-run (draws, combine, fold, leaf0, leafk)"
+  ],
+  "fingerprint_covers": [
+    "root0, the FULL rho element, round roots, final values",
+    "per query: index, group0 payloads, level values, last level, terminal values"
+  ],
+  "measured": {
+    "python_round_trip": true,
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "element_arity_everywhere": 34,
+    "pytest_parity": "4 passed",
+    "cargo_tests": "5 passed",
+    "cargo_warnings": 0
+  },
+  "not_covered": [
+    "tamper-case parity across the process boundary (no proof transport yet); each language's own tamper tests cover rejection independently"
+  ],
+  "status": {
+    "wired_into_shipped_paths": false,
+    "shipped_rust_v4_untouched": true,
+    "gate": "unchanged - D26 still measures the SHIPPED batched_v4 and remains RED",
+    "next": "deep rust mirror of the lifted FRI/DEEP paths, then the flip with evidence"
+  },
+  "figure_or_gate_change": "none - parity only, no figure, no pin"
+}
