@@ -1450,3 +1450,20 @@ Additive only: the width-11 production path (rho_base_ext11, rho_q_ext11,
 alpha_ext11) is untouched. The swap of batched.py onto ext_field34 plus these
 draws, and fri.py onto wide_digest1536, is the next landing. Gate D17
 recomputes the draw live (47 -> 48 checks).
+
+
+## S48 - Correction: v4 ladder used the code rate as bits-per-query
+
+The v4 ladder committed in 0836d446 divided by the code rate a = 817/1024
+(0.79785) instead of the per-query soundness bits -log2(a) = 0.32580773, giving
+q = 1401 / n0 = 2048 at T = 1024. Correct values: q = 3429, n0 = 4096, deg = 36.
+
+Gate D18 could not catch it because D18 compared the record against the same
+ladder_v4 that produced it (consistency, not correctness). D18 now ALSO
+cross-checks ladder_v4(300) against the gate's own long-standing ladder(300)
+= (1207, 2048, 14) on q and n0, and asserts bits_per_query = 0.32580773 to 1e-6.
+
+Corrected v4 ladder (FP, rate 817/1024, w = 93):
+  T =  300 -> q 1207, n0 2048, deg 14
+  T =  600 -> q 2127, n0 4096, deg 23   (quantum 300)
+  T = 1024 -> q 3429, n0 4096, deg 36   (quantum 512)

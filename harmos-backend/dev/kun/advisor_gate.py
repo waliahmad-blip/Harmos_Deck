@@ -258,12 +258,16 @@ _lad = _ilu.module_from_spec(_lad_spec)
 _lad_spec.loader.exec_module(_lad)
 _lad_rec = json.loads((BACKEND / "dev" / "kun" / "k6_q512_ladder_record.json").read_text(encoding="utf-8"))
 _lq, _ln0, _ld = _lad.ladder_v4(1024)
-chk("D18 v4 ladder over FP at T=1024 (512-bit quantum): q, n0, degree",
+_gq, _gn0, _gd = ladder(300)
+_l300 = _lad.ladder_v4(300)
+chk("D18 v4 ladder over FP at T=1024 (512-bit quantum) AND q/n0 cross-check at T=300",
     (_lad_rec["rows"]["1024"]["q"], _lad_rec["rows"]["1024"]["n0"],
      _lad_rec["rows"]["1024"]["deg"]) == (_lq, _ln0, _ld)
     and _lad_rec["rows"]["1024"]["quantum_bits"] == 512.0
-    and _lad.FP == 3221225473,
-    "q=%s n0=%s deg=%s" % (_lq, _ln0, _ld))
+    and _lad.FP == 3221225473
+    and (_l300[0], _l300[1]) == (_gq, _gn0)
+    and abs(_lad.BITS_PER_QUERY - 0.32580773) < 1e-6,
+    "q=%s n0=%s deg=%s | T300 v4=%s gate=(%s,%s)" % (_lq, _ln0, _ld, _l300, _gq, _gn0))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

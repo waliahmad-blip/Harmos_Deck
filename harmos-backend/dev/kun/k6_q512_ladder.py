@@ -10,13 +10,15 @@ from __future__ import annotations
 import math
 
 FP = 3221225473
-RATE = 817 / 1024
+# a = 817/1024 is the CODE RATE; the per-query soundness is -log2(a).
+CODE_RATE = 817 / 1024
+BITS_PER_QUERY = -math.log2(CODE_RATE)
 W = 93
 S = 16
 
 
 def ladder_v4(T: int, w: int = W, s: int = S) -> tuple:
-    q = math.ceil((T + w) / RATE)
+    q = math.ceil((T + w) / BITS_PER_QUERY)
     n0 = 1
     while n0 < q:
         n0 <<= 1

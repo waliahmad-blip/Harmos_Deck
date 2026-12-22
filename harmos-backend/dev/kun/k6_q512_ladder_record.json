@@ -4,23 +4,37 @@
   "w": 93,
   "rows": {
     "300": {
-      "q": 493,
-      "n0": 512,
-      "deg": 13,
+      "q": 1207,
+      "n0": 2048,
+      "deg": 14,
       "quantum_bits": 150.0
     },
     "600": {
-      "q": 869,
-      "n0": 1024,
+      "q": 2128,
+      "n0": 4096,
       "deg": 23,
       "quantum_bits": 300.0
     },
     "1024": {
-      "q": 1401,
-      "n0": 2048,
+      "q": 3429,
+      "n0": 4096,
       "deg": 36,
       "quantum_bits": 512.0
     }
   },
-  "figure_or_gate_change": "none"
+  "figure_or_gate_change": "none",
+  "bits_per_query": 0.32580773,
+  "code_rate": "817/1024",
+  "cross_check": {
+    "gate_ladder_T300": [
+      1207,
+      2048,
+      14
+    ],
+    "v4_ladder_T300": [
+      1207,
+      2048,
+      14
+    ]
+  }
 }

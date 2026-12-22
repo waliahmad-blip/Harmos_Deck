@@ -29,3 +29,11 @@ def test_record_on_disk_matches_code():
     p = pathlib.Path(__file__).resolve().parents[1] / "dev" / "kun" / "k6_q512_ladder_record.json"
     disk = json.loads(p.read_text())
     assert disk["rows"] == _M.ladder_record()["rows"]
+
+
+def test_cross_check_against_gate_ladder():
+    # The gate ladder at T=300 (KoalaBear field) is (1207, 2048, 14).
+    # q and n0 depend only on the rate, so the v4 ladder MUST reproduce them.
+    q, n0, _ = _M.ladder_v4(300)
+    assert (q, n0) == (1207, 2048)
+    assert abs(_M.BITS_PER_QUERY - 0.32580773) < 1e-6
