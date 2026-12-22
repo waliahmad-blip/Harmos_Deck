@@ -1234,3 +1234,12 @@ Checklist (KUN-Q300-A1-BINDING-CHECKLIST.md) items 1-8:
  8 advisor sign-off - this record (AI gate, advisor_gate.py 31/31).
 Verdict: q300-binding DISCHARGED. Remaining Q300 reds: wide-digest,
 noninteractive, q300-profile, alternatives.
+
+## ADVISOR REVIEW (AI gate) - wide-digest discharged
+
+R4 wide digest landed: H(b) = a||c, a = SHA-512(KUN-FRI-WIDE-A-V1 || b),
+c = SHA-512(KUN-FRI-WIDE-B-V1 || b || a), 1024-bit roots, 128-byte leaves.
+Python and Rust byte parity (cargo --lib 234, differential bins green);
+k6b1_expected.json regenerated. Collision 2^256 (512-bit first component);
+second preimage 2^1024. Verdict: wide-digest DISCHARGED.
+Remaining Q300 reds: noninteractive, q300-profile, alternatives.
