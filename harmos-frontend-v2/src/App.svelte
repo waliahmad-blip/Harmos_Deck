@@ -46,7 +46,6 @@
     marketplace: () => import("./routes/MarketplaceAdmin.svelte"),
     modules: () => import("./components/ModuleGrid.svelte"),
     proofcheck: () => import("./routes/ProofCheck.svelte"),
-    kunclaims: () => import("./routes/KunClaims.svelte"),
     herald: () => import("./routes/HeraldModule.svelte"),
     agora: () => import("./routes/AgoraModule.svelte"),
     bazar: () => import("./routes/bazar/BazarApp.svelte"),
