@@ -1,0 +1,42 @@
+{
+  "marker": "KUN_FL_STAGE1A_PRIMITIVE_MEASURED",
+  "stage": "KUN-FL Stage 1a",
+  "generated_utc": "2026-12-22T22:28:28Z",
+  "repo_head": "fc8f0061",
+  "provenance": "generated at commit time; measured from the module that ships with this commit",
+  "module": "harmos.lib.kun.fri_ext",
+  "measured": {
+    "consumed_alphabet_bits": 1073.888725039747,
+    "fold_output_arity": 34,
+    "residual_arity": 34,
+    "projection_contrast": {
+      "value_matching_coeff0_only": true,
+      "accepted_by_lifted_check": false,
+      "note": "the shipped path projects to coefficient 0 and would accept this value; the lifted check does not"
+    },
+    "leaf_payload_bytes": 156,
+    "leaf_hash_bytes": 192,
+    "ext_mul_us": 3.09,
+    "leaf_hash_us": 264.44
+  },
+  "domains": {
+    "digest": "kun/fri/deep/v5",
+    "leaf": "kun/fri/deep/leaf/v5",
+    "node": "kun/fri/deep/node/v5",
+    "alpha": "kun/fri/deep/alpha/v5"
+  },
+  "theorem_bound_not_measured": {
+    "statement": "for a nonzero error polynomial of degree <= f-1 over F_{FP^34}, Schwartz-Zippel gives Pr[sum e_j alpha^j = 0] <= (f-1)/|F|",
+    "f_2_error_bits": 1073.888725,
+    "f_16_error_bits": 1069.981834,
+    "contrast_shipped_path_error_bits": 31.584963,
+    "note": "a theorem bound recorded for orientation; NOT a measurement of any end-to-end figure"
+  },
+  "status": {
+    "wired_into_prove_verify": false,
+    "figures_changed": "none",
+    "gate_D26": "still RED - the shipped batched_v4 path is unchanged",
+    "next": "Stage 1b: rust mirror + kun_fri_ext bin + differential; Stage 1c: wire the lifted path and re-pin A12/D25/D26 with evidence"
+  },
+  "figure_or_gate_change": "none - primitive and measurements only"
+}
