@@ -3,8 +3,8 @@
   "founder_ruling": true,
   "verifier_version": "V-D",
   "security_game": "interactive, Fiat-Shamir oracle model",
-  "end_to_end_bits": 204.0,
-  "bottleneck": "deep FRI eps_prox",
+  "end_to_end_bits": 224.0,
+  "bottleneck": "deep eps_commit (R4 digest)",
   "layers": {
     "deep_fri_current": {
       "config": {
@@ -16,12 +16,13 @@
         "digest": "R4 SHA-512 wide (128 B)"
       },
       "terms": {
-        "eps_prox": 204.0,
+        "eps_prox": 408.0,
         "eps_FS": 348,
         "eps_commit": 224
       },
-      "composed_bits": 204.0,
-      "bottleneck": "eps_prox"
+      "composed_bits": 224.0,
+      "bottleneck": "eps_commit (R4 digest, 256 collision bits)",
+      "note": "proximity_bits includes the DEEP-QIR term: num_queries*log2(blowup) + num_queries*log2(deep_blowup) = 51*4 + 51*4 = 408; the earlier 204 omitted it"
     },
     "batched_v4": {
       "config": {
@@ -39,10 +40,9 @@
     }
   },
   "levers": [
-    "raise deep num_queries (each query = +4 bits at blowup 16)",
-    "flip the deep digest from R4 (256 collision bits) to HARMOS-W1536 (768)"
+    "flip the deep digest R4 -> HARMOS-W1536 (eps_commit 224 -> 736); raising num_queries does nothing while commit is the bottleneck"
   ],
-  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. End-to-end is the weaker layer = deep FRI = 204.00 bits.",
+  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. End-to-end is the weaker layer = deep FRI = 204.00 bits. | CORRECTION 3: proximity_bits includes deep_blowup -> 408; the deep layer composes to CURRENT.total_bits() = 224.00 (commit-bound). Option (a) is unnecessary.",
   "figure_or_gate_change": "figure corrected to 204.00 bits; no gate number changes",
   "theorem_path_separate": {
     "assess_v2_T600_d34_adopted2128": {

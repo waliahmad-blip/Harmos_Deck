@@ -340,3 +340,19 @@ Levers to raise it, both concrete:
   2. flip the DEEP digest from R4 (256 collision bits) to HARMOS-W1536 (768) -
      fri.py, fri.rs, the CUDA kernel and the tests that pin len == 128.
 <!-- I300-FIGURE-CORRECTION-DEEP-LAYER-END -->
+
+<!-- I300-FIGURE-CORRECTION-DEEP-BLOWUP-BEGIN -->
+## CORRECTION 3 - the figure is 224.00 bits (prox includes deep_blowup)
+
+FriConfig.prox_bits() adds BOTH terms:
+    num_queries * log2(blowup) + num_queries * log2(deep_blowup)
+= 51 * 4 + 51 * 4 = 408 bits (not 204 - the deep_blowup term was omitted).
+
+So the deep layer composes to the code's own CURRENT.total_bits() = 224.00 bits,
+bottleneck eps_commit (R4 digest, 256 collision bits -> 224). The batched v4 layer
+composes to 736.00. End-to-end = 224.00 bits.
+
+Consequence: raising num_queries does NOT move the figure while eps_commit is the
+bottleneck. The one lever that raises it is flipping the deep digest from R4 to
+HARMOS-W1536 (eps_commit 224 -> 736).
+<!-- I300-FIGURE-CORRECTION-DEEP-BLOWUP-END -->

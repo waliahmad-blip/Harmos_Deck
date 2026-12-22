@@ -19,14 +19,14 @@ def test_marker_and_game():
     assert r["founder_ruling"] is True
 
 
-def test_deep_layer_is_the_bottleneck_at_204():
+def test_deep_layer_is_commit_bound_at_224():
     r = _rec()
     deep = r["layers"]["deep_fri_current"]
-    assert deep["terms"]["eps_prox"] == 204.0
+    assert deep["terms"]["eps_prox"] == 408.0
     assert deep["terms"]["eps_commit"] == 224.0
-    assert deep["composed_bits"] == 204.0
-    assert deep["bottleneck"] == "eps_prox"
-    assert r["end_to_end_bits"] == 204.0
+    assert deep["composed_bits"] == 224.0
+    assert "eps_commit" in deep["bottleneck"]
+    assert r["end_to_end_bits"] == 224.0
 
 
 def test_batched_v4_layer_composes_to_736():
@@ -54,4 +54,4 @@ def test_doc_carries_both_corrections():
     t = DOC.read_text(encoding="utf-8")
     assert "I300-FIGURE-CORRECTION-COMMIT-BITS" in t
     assert "I300-FIGURE-CORRECTION-DEEP-LAYER" in t
-    assert "204.00" in t
+    assert "224.00" in t
