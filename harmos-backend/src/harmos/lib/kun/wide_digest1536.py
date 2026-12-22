@@ -50,23 +50,35 @@ def _mk_rc(i):
 ROUND_CONSTANTS = tuple(_mk_rc(i) for i in range(ROUNDS))
 
 
+_LANE_PERM = tuple((j * 5 + 3) % LANES for j in range(LANES))
+
+
 def permute(s):
+    M = MASK
     for r in range(ROUNDS):
-        for g in range(8):
-            i = 4 * g
-            a, b, c, d = s[i], s[i + 1], s[i + 2], s[i + 3]
-            a = (a + b) & MASK
-            d = _rotl(d ^ a, 16)
-            c = (c + d) & MASK
-            b = _rotl(b ^ c, 12)
-            a = (a + b) & MASK
-            d = _rotl(d ^ a, 8)
-            c = (c + d) & MASK
-            b = _rotl(b ^ c, 7)
-            s[i], s[i + 1], s[i + 2], s[i + 3] = a, b, c, d
-        t = [s[(j * 5 + 3) % LANES] for j in range(LANES)]
-        t[0] ^= ROUND_CONSTANTS[r]
-        s[:] = t
+        for i in (0, 4, 8, 12, 16, 20, 24, 28):
+            a = s[i]
+            b = s[i + 1]
+            c = s[i + 2]
+            d = s[i + 3]
+            a = (a + b) & M
+            q = d ^ a
+            d = ((q << 16) | (q >> 48)) & M
+            c = (c + d) & M
+            q = b ^ c
+            b = ((q << 12) | (q >> 52)) & M
+            a = (a + b) & M
+            q = d ^ a
+            d = ((q << 8) | (q >> 56)) & M
+            c = (c + d) & M
+            q = b ^ c
+            b = ((q << 7) | (q >> 57)) & M
+            s[i] = a
+            s[i + 1] = b
+            s[i + 2] = c
+            s[i + 3] = d
+        s = [s[j] for j in _LANE_PERM]
+        s[0] ^= ROUND_CONSTANTS[r]
     return s
 
 
@@ -87,12 +99,12 @@ def hash1536(data: bytes, domain: bytes = b"") -> bytes:
         blk = padded[off:off + RATE_BYTES]
         for i in range(RATE_LANES):
             s[i] ^= int.from_bytes(blk[8 * i:8 * i + 8], "little")
-        permute(s)
+        s = permute(s)
     out = bytearray()
     for _ in range(OUT_BYTES // RATE_BYTES):
         for i in range(RATE_LANES):
             out += s[i].to_bytes(8, "little")
-        permute(s)
+        s = permute(s)
     return bytes(out[:OUT_BYTES])
 
 

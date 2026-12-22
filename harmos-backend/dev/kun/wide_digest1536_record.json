@@ -19,8 +19,8 @@
   "scope": "Python reference + KAT; not yet wired into fri.py / batched.py; Rust mirror pending",
   "speed_python": {
     "hashes_of_136_bytes": 200,
-    "seconds": 0.073,
-    "hashes_per_second": 2744.8,
-    "us_per_hash": 364.3
+    "seconds": 0.053,
+    "hashes_per_second": 3789.8,
+    "us_per_hash": 263.9
   }
 }
