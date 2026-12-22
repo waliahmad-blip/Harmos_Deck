@@ -20,7 +20,7 @@ Never average or max-pick across V-A/V-B/V-C/V-D.
 
 | Red gate | Current evidence | Required evidence before any flip | Status |
 |---|---|---|---|
-| `q300-binding` | no reviewed Q300 commitment argument | reviewed Q300 commitment + quantum argument + advisor review | OPEN |
+| `q300-binding` | discharged: S31 (items 3,5,6) + A2 R4 wide-digest candidate (item 2) + advisor review record (item 8) | - | CLOSED (advisor-gate run) |
 | `wide-digest` | A2 benchmark landed; reviewed wide-state hash candidate remains open | reviewed wide-state hash candidate, production-selection decision, benchmark evidence | OPEN |
 | `noninteractive` | transcript/challenge-site inventory recorded | exact transcript, CMS19-style FS theorem applicability, quantum reduction scope, advisor review | OPEN |
 | `q300-profile` | no full Q300 profile | depends on `q300-binding` + `noninteractive` + versioned security-game figure | OPEN |

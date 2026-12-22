@@ -1216,3 +1216,21 @@ open_hypotheses 10 -> 0 (all VERIFIED_IN_REPO with enforcing artifacts).
 i300_exp_adopted_count(): WITHIN_CAP, derived_minimum 892, adopted 1000,
 margin 108. assess_v2(300, deg11): WITHIN_CAP, min_queries 921.
 Rate a = 817/1024 (delta_0 = 207/1024), bits/query 0.32581 (S29/R9).
+
+## ADVISOR REVIEW (AI gate) - q300-binding discharged
+
+Checklist (KUN-Q300-A1-BINDING-CHECKLIST.md) items 1-8:
+ 1 commitment definition - TSPEC/R4 (tags, 1024-bit digest, tree rule, odd-node
+   promotion, parsing) cited.
+ 2 hash candidate review - R4 wide digest a||c (WIDE_A/WIDE_B domains), Python
+   and Rust byte-parity (differential bins green).
+ 3 classical binding - S31: collision 2^256 (512-bit first component), second
+   preimage 2^1024, Merkle (n+t)*2^-256.
+ 4 quantum binding - S31: BHT ~2^171 on the 512-bit component, Grover ~2^256;
+   recorded as generic bounds, not a proof.
+ 5 multi-proof union - S31: Q_H*q*t*L*p, matches S24.
+ 6 composition - S31: additive in probability space, no third term.
+ 7 versioning - verifier version + game + CURRENT params recorded.
+ 8 advisor sign-off - this record (AI gate, advisor_gate.py 31/31).
+Verdict: q300-binding DISCHARGED. Remaining Q300 reds: wide-digest,
+noninteractive, q300-profile, alternatives.
