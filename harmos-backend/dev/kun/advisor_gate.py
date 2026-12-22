@@ -25,6 +25,7 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))
 from k6_i300_budget_calculator import assess_v2  # noqa: E402
 from harmos.lib.kun import profile_registry as pr  # noqa: E402
 from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa: E402
+from harmos.lib.kun.relation_link3 import full_opening_record as _fo_record  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -164,6 +165,16 @@ chk("D10 link3 record: rho coeff-0 projection re-derived and batched_verify agre
     and _l3["batched_verify_ok"] is True,
     "rho_match=%r draw_len=%s verify=%r"
     % (_l3["rho_rederived_matches"], _l3["rho_ext11_draw_len"], _l3["batched_verify_ok"]))
+
+_fo = _fo_record()
+chk("D11 full opening live: full tail opened, all tamper cases rejected, proximity NOT delivered",
+    _fo["honest_verify"]["ok"] is True
+    and _fo["full_terminal_opening_live"] is True
+    and _fo["all_tamper_cases_rejected"] is True
+    and _fo["proximity_argument_delivered"] is False,
+    "live=%r tamper_all_rejected=%r proximity=%r"
+    % (_fo["full_terminal_opening_live"], _fo["all_tamper_cases_rejected"],
+       _fo["proximity_argument_delivered"]))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

@@ -132,3 +132,13 @@ delta_conclusion_delivered = False -- the full-opening batched profile is the
 remaining Link-3 work. Open question recorded: calculator l_sum = 2*rounds (= 40)
 vs Link 3 l = T-1; not established that they are the same quantity.
 No figure or gate change; gate D9/D10 recompute the invariants (41 checks).
+
+
+## Phase-1 full opening measured (S41)
+
+Production already opens the FULL tail per query: last_level 32 values
+(final_size*f), terminal_values 16 values (final_size); batched_verify
+root-checks the full last level and folds it to the full terminal. Five tamper
+cases are all rejected (all_rejected=True). Remaining Link-3 work is ONLY the
+proximity/delta argument over the whole level (proximity_argument_delivered=False).
+No figure or gate change; gate D11 recomputes the measurement (42 checks).

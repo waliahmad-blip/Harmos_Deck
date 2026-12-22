@@ -123,3 +123,91 @@ def link3_record(trace_count: int = 4, n0: int = 256, final_size: int = 16,
         "scope": "small-instance execution record; NO verdict, figure or gate "
                  "change; NO_I300_END_TO_END_FIGURE_ESTABLISHED stands",
     }
+
+
+def full_opening_record(trace_count: int = 4, n0: int = 256,
+                        final_size: int = 16, fold_factor: int = 2,
+                        q: int = 8) -> dict:
+    """Measure the Phase-1 full-opening tail on ONE real batched proof.
+
+    Link 3 needs (a) all final_size terminal values opened and (b) a proximity
+    argument over the whole level. This record measures (a) as production
+    executes it today (batched_prove/verify Phase 1: the FULL last two levels)
+    and shows the opening is LOAD-BEARING: five tamper cases must be rejected
+    by batched_verify. (b) is NOT delivered.
+    """
+    import copy
+    from harmos.lib.kun import batched as kb
+
+    traces = [[((t + 1) * ((i * i) % 97)) % kb.P for i in range(n0)]
+              for t in range(trace_count)]
+    pr = kb.batched_prove(traces, n0=n0, final_size=final_size, q=q,
+                          fold_factor=fold_factor)
+    ok_honest, why_honest = kb.batched_verify(pr)
+    r = kb._decompose(n0, final_size, fold_factor)
+    qp0 = pr.queries[0]
+    f = fold_factor
+    per_query = {
+        "rounds": r,
+        "group0_values": len(qp0.group0) * (len(qp0.group0[0]) if qp0.group0 else 0),
+        "sampled_levels": len(qp0.levels),
+        "sampled_level_values": len(qp0.levels) * f,
+        "last_level_values": len(qp0.last_level),
+        "terminal_values": len(qp0.terminal_values),
+        "expected_last_level_values": final_size * f,
+        "expected_terminal_values": final_size,
+    }
+    per_query["total_opened_values_per_query"] = (
+        per_query["group0_values"] + per_query["sampled_level_values"]
+        + per_query["last_level_values"] + per_query["terminal_values"])
+    per_query["total_opened_values_all_queries"] = (
+        per_query["total_opened_values_per_query"] * pr.q)
+
+    cases = {}
+
+    def _tamper(name, fn):
+        bad = copy.deepcopy(pr)
+        fn(bad)
+        try:
+            ok, why = kb.batched_verify(bad)
+        except Exception as exc:
+            ok, why = False, "raised: %r" % (exc,)
+        cases[name] = {"rejected": (not ok), "reason": str(why)}
+
+    _tamper("terminal_value_flip",
+            lambda p: p.queries[0].terminal_values.__setitem__(
+                0, (p.queries[0].terminal_values[0] + 1) % kb.P))
+    _tamper("last_level_value_flip",
+            lambda p: p.queries[0].last_level.__setitem__(
+                0, (p.queries[0].last_level[0] + 1) % kb.P))
+    _tamper("final_value_flip",
+            lambda p: p.final_values.__setitem__(0, (p.final_values[0] + 1) % kb.P))
+    _tamper("terminal_truncated", lambda p: p.queries[0].terminal_values.pop())
+    _tamper("last_level_truncated", lambda p: p.queries[0].last_level.pop())
+
+    all_rej = all(c["rejected"] for c in cases.values())
+    live = (ok_honest
+            and per_query["terminal_values"] == final_size
+            and per_query["last_level_values"] == final_size * f
+            and cases["terminal_value_flip"]["rejected"]
+            and cases["last_level_value_flip"]["rejected"])
+    return {
+        "instance": {"trace_count": trace_count, "n0": n0,
+                     "final_size": final_size, "fold_factor": f, "q": q,
+                     "rounds_decomposed": r},
+        "honest_verify": {"ok": ok_honest, "why": why_honest},
+        "full_terminal_opening_live": live,
+        "per_query_opening": per_query,
+        "tamper_cases": cases,
+        "all_tamper_cases_rejected": all_rej,
+        "proximity_argument_delivered": False,
+        "proximity_argument_reason": (
+            "the full terminal opening and the full last-level fold are "
+            "enforced, but the step to 'the accepted combined word is "
+            "delta-close to SOME degree-<k codeword' (proximity gaps / "
+            "correlated agreement over the whole level) is NOT delivered by "
+            "this record"),
+        "figure_or_gate_change": "none",
+        "scope": "measurement of the Phase-1 full-opening tail; NO verdict, "
+                 "figure or gate change; NO_I300_END_TO_END_FIGURE_ESTABLISHED stands",
+    }

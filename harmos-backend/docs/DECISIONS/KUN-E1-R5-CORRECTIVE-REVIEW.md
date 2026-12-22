@@ -1261,3 +1261,39 @@ argument, the shape of 985b571) is required.
 
 No verdict, figure or gate change. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
 Gate D9/D10 recompute the record invariants on every run (39 -> 41 checks).
+
+
+## S41 - Phase-1 full opening is LIVE and load-bearing; the proximity step is not
+
+The Link-3 prep doc lists two requirements: (a) all final_size terminal values
+opened, (b) a proximity argument over the whole level. Measuring production on one
+real proof (dev/kun/relation_link3_full_opening_record.json) shows (a) is already
+implemented and enforced by batched_verify, and (b) is the remaining work.
+
+What production opens per query today (T = 4, n0 = 256, final_size = 16,
+fold_factor = 2, q = 8, rounds = 4):
+  group0                               8 values
+  sampled levels k = 1..r-2 (2 levels)   4 values
+  last_level (FULL level r-1)          32 values  (expected final_size * f = 32)
+  terminal_values (FULL terminal)      16 values  (expected final_size = 16)
+  total per query                      60 values, 480 values across all 8 queries
+
+batched_verify does not sample the tail: it root-checks the FULL last level
+(last_level_root) and folds the FULL last level to compare against the FULL
+terminal (fold_full_tail).
+
+Tamper evidence -- every case is rejected by the production verifier:
+  terminal_value_flip     rejected=True reason=fold_full_tail
+  last_level_value_flip   rejected=True reason=last_level_root
+  final_value_flip        rejected=True reason=final_root
+  terminal_truncated      rejected=True reason=terminal_len
+  last_level_truncated    rejected=True reason=last_level_len
+All rejected: True
+
+NOT delivered: proximity_argument_delivered = False. The step from "the opened
+tail folds consistently" to "the accepted combined word is delta-close to SOME
+degree-<k codeword" is a proximity-gap / correlated-agreement argument over the
+whole level and is not established by this record.
+
+No verdict, figure or gate change. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+Gate D11 recomputes this measurement on every run (41 -> 42 checks).

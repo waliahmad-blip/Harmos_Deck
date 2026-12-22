@@ -1,0 +1,54 @@
+{
+  "instance": {
+    "trace_count": 4,
+    "n0": 256,
+    "final_size": 16,
+    "fold_factor": 2,
+    "q": 8,
+    "rounds_decomposed": 4
+  },
+  "honest_verify": {
+    "ok": true,
+    "why": "ok"
+  },
+  "full_terminal_opening_live": true,
+  "per_query_opening": {
+    "rounds": 4,
+    "group0_values": 8,
+    "sampled_levels": 2,
+    "sampled_level_values": 4,
+    "last_level_values": 32,
+    "terminal_values": 16,
+    "expected_last_level_values": 32,
+    "expected_terminal_values": 16,
+    "total_opened_values_per_query": 60,
+    "total_opened_values_all_queries": 480
+  },
+  "tamper_cases": {
+    "terminal_value_flip": {
+      "rejected": true,
+      "reason": "fold_full_tail"
+    },
+    "last_level_value_flip": {
+      "rejected": true,
+      "reason": "last_level_root"
+    },
+    "final_value_flip": {
+      "rejected": true,
+      "reason": "final_root"
+    },
+    "terminal_truncated": {
+      "rejected": true,
+      "reason": "terminal_len"
+    },
+    "last_level_truncated": {
+      "rejected": true,
+      "reason": "last_level_len"
+    }
+  },
+  "all_tamper_cases_rejected": true,
+  "proximity_argument_delivered": false,
+  "proximity_argument_reason": "the full terminal opening and the full last-level fold are enforced, but the step to 'the accepted combined word is delta-close to SOME degree-<k codeword' (proximity gaps / correlated agreement over the whole level) is NOT delivered by this record",
+  "figure_or_gate_change": "none",
+  "scope": "measurement of the Phase-1 full-opening tail; NO verdict, figure or gate change; NO_I300_END_TO_END_FIGURE_ESTABLISHED stands"
+}
