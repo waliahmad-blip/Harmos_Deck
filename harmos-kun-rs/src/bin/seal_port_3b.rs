@@ -107,7 +107,7 @@ fn main() {
     // Self-check: honest path verifies; tampered leaf rejects; the
     // query-count gate mirrors batched.py semantics both ways.
     let leaf = b"seal-port-3b-demo-leaf";
-    let root = leaf_hash(leaf);
+    let _root = leaf_hash(leaf);
     let sib = [0xABu8; 32];
 
     let mut acc = leaf_hash(leaf);
