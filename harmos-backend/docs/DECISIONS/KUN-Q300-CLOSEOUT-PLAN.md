@@ -78,3 +78,16 @@ is established.
 The formal prep packet lands A1, A3, A5, E3, and evidence-to-green documents.
 It does not discharge any red gate. Q300 profile remains advisor-gated.
 <- /Q300-FORMAL-PREP-CLOSEOUT -->
+
+
+## Digest-width screen + quantum accounting (S35/S36)
+
+- Screen verdict: R4 1024-bit digest PASSES the 900-bit / 300-bit quantum collision screen
+  (BHT 2^(n/3)): 341.3333 quantum collision bits, margin +41.3333 bits.
+  512-bit component = 170.6667 bits, 256-bit component = 85.3333 bits -- both FAIL.
+- Accounting: soundness at T = 300 gives ~2^150 quantum work under Grover, so the digest
+  is not the bottleneck; a 300-bit quantum figure needs T = 600 classical. The T = 600
+  ladder row is not yet tabulated in gate B4 and no query count is claimed for it.
+- Narrative: S35 and S36 of docs/DECISIONS/KUN-E1-R5-CORRECTIVE-REVIEW.md.
+- Still open: KUN-Q300-EXP verifier + allowlist (empty), Link 3 (l = T-1) execution,
+  Link 4 composition, T = 600 ladder row.

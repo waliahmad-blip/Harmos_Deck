@@ -1075,3 +1075,49 @@ This row records the alternatives analysis and the exact boundary of citation.
 - Open, not alternatives: the KUN-Q300-EXP verifier/allowlist, the 900-bit digest-width
   screen (now measured, S35), the quantum accounting (recorded, S36), and Link 3
   (l = T-1) execution plus Link 4 composition.
+
+
+## S35 - Q300 digest-width screen (900-bit) and quantum collision margin
+
+Screen question: is the committed digest wide enough for a 300-bit QUANTUM collision
+target? Generic quantum collision search (BHT) costs about 2^(n/3) hash evaluations, so
+300-bit quantum collision resistance requires n >= 900 bits at width n. BHT is taken as
+the worst case here on purpose (it needs O(2^(n/3)) quantum storage); we screen against
+it rather than rely on a memory assumption.
+
+Committed width (R4): _sha(b) = SHA512(WIDE_A||b) || SHA512(WIDE_B||b||a) = 128 bytes
+= 1024 bits, for leaves and internal nodes, with 17-byte wide domains
+(KUN-FRI-WIDE-A-V1 / KUN-FRI-WIDE-B-V1) and 16-byte leaf/node prefixes.
+
+  digest_width_bits              = 1024
+  required for 300-bit quantum   = 900   (3 * 300)
+  quantum collision strength     = 1024/3 = 341.3333 bits (BHT)
+  margin over the 300-bit target = +41.3333 bits
+  Grover preimage / class. coll. = 1024/2 = 512 bits
+  classical second preimage      = 1024 bits
+  verdict                        = PASS
+
+Narrower candidates are recorded as insufficient, not as alternatives: a 512-bit
+component gives 512/3 = 170.6667 quantum collision bits, a 256-bit component gives
+256/3 = 85.3333. Neither reaches 300. The R4 1024-bit digest is therefore the only
+width in the repo that passes this screen.
+
+## S36 - Quantum accounting for the soundness layer
+
+The soundness error of the FS-lifted argument at classical security T gives a quantum
+adversary a Grover speedup on the cheating search: work ~ 2^(T/2).
+
+  T = 300  (a = 817/1024, assess_v2 min_queries 921; ladder w=93: q = 1207,
+            n0 = 2048, deg = 14)
+    -> ~2^150 quantum work.
+
+So at T = 300 the binding/digest layer is NOT the bottleneck: 341.3333 quantum
+collision bits against 150 from the soundness error. A 300-bit QUANTUM figure needs
+T = 600 classical (2 * 300), and the T = 600 row is not yet tabulated in gate B4 --
+recorded here as the next item, explicitly NOT as a claimed figure. No query count is
+asserted for T = 600 until the calculator produces it.
+
+Also recorded: quantum search over the 340.875531562-bit challenge field (F_{p^11}) is
+~2^170.44 by Grover; the 512-bit sampler draw (R6, 4364140) with rejection at
+floor(2^512/p)*p is the entropy source, and it is uniform on F_p per coefficient. No
+entropy claim above the field size is made.
