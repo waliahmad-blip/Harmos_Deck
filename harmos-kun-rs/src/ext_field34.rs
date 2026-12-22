@@ -98,6 +98,7 @@ mod tests {
         expect[0] = FP - 2;
         expect[1] = FP - 1;
         assert_eq!(acc, expect);
+        assert_eq!(acc, KAT_X34);
     }
 
     #[test]

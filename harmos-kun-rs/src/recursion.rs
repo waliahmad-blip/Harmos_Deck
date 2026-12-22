@@ -8,6 +8,7 @@ use crate::batched_r1cs::{build_cs, satisfy};
 
 pub const TAG_STMT: &[u8] = b"kun/recur/stmt/v1\x00";
 
+#[allow(dead_code)]
 fn fs_challenge(parts: &[&[u8]]) -> u64 { crate::challenge_sites::challenge(parts) }
 
 #[derive(Clone, Debug)]

@@ -89,7 +89,7 @@ pub fn verify_accumulated(acc: &Accumulator, certs: &[Certificate]) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{accumulate, chain_links, verify_accumulated, Accumulator};
+    use super::{accumulate, chain_links, verify_accumulated};
     use crate::batched::P;
     use crate::batched_r1cs::make_layout;
     use crate::recursion::{Certificate, Statement};

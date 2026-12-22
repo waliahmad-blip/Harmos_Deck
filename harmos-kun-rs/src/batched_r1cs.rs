@@ -5,7 +5,7 @@
 //! Layout: idx_one=0, idx_rho=1 (11 coeffs at slots 1..11), base_alpha=12,
 //! stride 11 everywhere, ext-mul aux 121 vars/step, RED-table reduction
 //! x^deg = -x^(deg-1) - 4*x^(deg-11) (UNSHIFTED). Committed output fd[k][0]=nv[k].
-use crate::batched::{h, P, BatchedProof, QueryProof, sha512};
+use crate::batched::{P, BatchedProof, QueryProof, sha512};
 
 pub(crate) type Row = Vec<(usize, u64)>;
 pub(crate) type Constraint = (Row, Row, Row);
