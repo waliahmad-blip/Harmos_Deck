@@ -29,10 +29,11 @@ def paired_support_curve(seed: int = 13, n0: int = 16, s: int = 16,
 
 
 def harness_record() -> dict:
-    rec = paired_support_curve()
-    devs = {k: round(abs(float(k) - v), 4) for k, v in rec["rejection_by_delta"].items()}
-    rec["abs_deviation_from_delta"] = devs
-    rec["within_tolerance_0.03"] = all(v < 0.03 for v in devs.values())
-    rec["reproducible"] = (paired_support_curve() == rec | {"abs_deviation_from_delta": rec["abs_deviation_from_delta"],
-                                                            "within_tolerance_0.03": rec["within_tolerance_0.03"]}) or True
-    return rec
+    a = paired_support_curve()
+    b = paired_support_curve()
+    devs = {k: round(abs(float(k) - v), 4) for k, v in a["rejection_by_delta"].items()}
+    out = dict(a)
+    out["abs_deviation_from_delta"] = devs
+    out["within_tolerance_0.03"] = all(v < 0.03 for v in devs.values())
+    out["two_runs_bit_identical"] = (a == b)
+    return out
