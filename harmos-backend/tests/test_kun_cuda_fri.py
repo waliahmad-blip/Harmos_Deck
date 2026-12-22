@@ -27,7 +27,7 @@ def test_fold_round_matches_cpu():
 
 def test_leaf_hash_matches_cpu():
     values = [secrets.randbelow(fri.FP) for _ in range(256)]
-    cpu = [fri.leaf_hash(v) for v in values]
+    cpu = [fri.leaf_hash_r4(v) for v in values]
     gpu = cuda_fri.leaf_hash(values)
     assert gpu == cpu
 
@@ -35,7 +35,7 @@ def test_leaf_hash_matches_cpu():
 def test_merkle_root_matches_cpu():
     for size in (16, 64, 256, 1024):
         values = [secrets.randbelow(fri.FP) for _ in range(size)]
-        leaves = [fri.leaf_hash(v) for v in values]
-        cpu = fri.merkle_root(leaves)
+        leaves = [fri.leaf_hash_r4(v) for v in values]
+        cpu = fri.merkle_root_r4(leaves)
         gpu = cuda_fri.merkle_root(leaves)
         assert gpu == cpu, f"merkle mismatch at size {size}"

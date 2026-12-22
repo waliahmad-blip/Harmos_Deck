@@ -69,13 +69,26 @@ _WIDE_A = b"KUN-FRI-WIDE-A-V1"
 _WIDE_B = b"KUN-FRI-WIDE-B-V1"
 
 def _sha(b: bytes) -> bytes:
-    """R4: 1024-bit domain-separated digest. Two SHA-512 calls with
-    distinct internal domains; collision resistance stays ~2^256 (SHA-512
-    birthday on the first component binds), but roots are 1024 bits and
-    leaf/node separation is doubled (external prefix + internal A/B)."""
+    """Deep-layer digest: HARMOS-W1536 (192-byte roots, 768 classical collision
+    bits, 512 quantum under BHT). Domain-separated from the batched layer."""
+    from harmos.lib.kun.wide_digest1536 import hash1536
+    return hash1536(b, DEEP_DOMAIN)
+
+
+DEEP_DOMAIN = b"kun/fri/deep/v4"
+
+
+def _sha_r4(b: bytes) -> bytes:
+    """LEGACY R4 wide digest (two SHA-512 calls, 128 bytes, ~2^256 collision).
+    NOT used by the deep layer; kept ONLY as the parity reference for the CUDA
+    kernel, which still implements R4 (see tests/test_kun_cuda_fri.py)."""
     a = hashlib.sha512(_WIDE_A + b).digest()
     c = hashlib.sha512(_WIDE_B + b + a).digest()
     return a + c
+
+
+def leaf_hash_r4(v: int) -> bytes:
+    return _sha_r4(LEAF_PREFIX + v.to_bytes(4, "big"))
 
 
 def leaf_hash(v: int) -> bytes:
@@ -431,7 +444,7 @@ def verify_configured(proof: FriProof, config) -> bool:
 
 
 def deep_statement_commitment(evals) -> bytes:
-    """128-byte external statement commitment over base-domain evals."""
+    """192-byte external statement commitment over base-domain evals (HARMOS-W1536)."""
     return _sha(DEEP_STATEMENT_PREFIX + b"".join(leaf_hash(int(v)) for v in evals))
 
 
@@ -453,7 +466,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
         if not 0 <= v < FP:
             raise ValueError(f"evaluation {v} outside field")
     if statement_root is not None:
-        if len(statement_root) != 128:
+        if len(statement_root) != 192:
             raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
         if deep_statement_commitment(evals) != statement_root:
             raise ValueError("statement_root does not match deep_statement_commitment(evals)")
@@ -554,7 +567,7 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
         if not 0 <= v < FP:
             return False
     if statement_root is not None:
-        if len(statement_root) != 128 or proof.deep_statement != statement_root:
+        if len(statement_root) != 192 or proof.deep_statement != statement_root:
             return False
         if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
             return False
@@ -658,3 +671,15 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
                 if qr.v1 != qr.v2:
                     return False
     return True
+
+
+def merkle_root_r4(leaves):
+    """Legacy R4 tree root: runs merkle_root with _sha swapped to _sha_r4.
+    Used ONLY for the CUDA parity test (the CUDA kernel implements R4)."""
+    global _sha
+    orig = _sha
+    _sha = _sha_r4
+    try:
+        return merkle_root(leaves)
+    finally:
+        _sha = orig

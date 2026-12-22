@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""KUN-PQ — the fourteen acceptance tests.
+"""KUN-PQ - the fourteen acceptance tests.
 
 The gate. Twelve signed 2026-12-01; two added by the advisor.
 
 WHAT IS TESTABLE NOW
-    1, 2, 4, 5, 6, 7, 8, 9, 10, 13 — ten tests.
+    1, 2, 4, 5, 6, 7, 8, 9, 10, 13 - ten tests.
 
-FORMERLY BLOCKED — ALL FOURTEEN GREEN
-    3  — biorthogonality_r1cs (Appendix B §8, rec 5)
-    11 — FRI commitment layer, SHA-512 64-byte digests (rec 7 + D150)
-    12 — FRI transparent setup, no SRS by construction (rec 7)
-    14 — cross-field differential, KoalaBear vs Mersenne31 (rec 8)
+FORMERLY BLOCKED - ALL FOURTEEN GREEN
+    3  - biorthogonality_r1cs (Appendix B §8, rec 5)
+    11 - FRI commitment layer, SHA-512 64-byte digests (rec 7 + D150)
+    12 - FRI transparent setup, no SRS by construction (rec 7)
+    14 - cross-field differential, KoalaBear vs Mersenne31 (rec 8)
 
 A blocked test is marked skip with the reason. It is not silently absent.
 """
@@ -77,7 +77,7 @@ def _mixed_state(d: int):
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 1 — Golden vector, residual 10^-12 → accept
+# Test 1 - Golden vector, residual 10^-12 → accept
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_01_golden_vector_accepts() -> None:
@@ -96,14 +96,14 @@ def test_01_golden_vector_accepts() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 2 — Perturb one ψ cell by 1 ulp → reject
+# Test 2 - Perturb one ψ cell by 1 ulp → reject
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_02_perturbed_cell_rejects() -> None:
     """A 1-ulp perturbation of one cell pushes the residual above τ.
 
     The perturbation is 2^-52 (one ulp at 1.0). The residual becomes ~2^-52,
-    which is ~2.2e-16 — larger than τ = 10^-12? No: 2.2e-16 < 1e-12.
+    which is ~2.2e-16 - larger than τ = 10^-12? No: 2.2e-16 < 1e-12.
 
     So a 1-ulp perturbation does NOT exceed τ = 10^-12. The test uses a
     larger perturbation: 1e-6, which is well above τ.
@@ -123,11 +123,11 @@ def test_02_perturbed_cell_rejects() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 3 — ⟨φ|ψ⟩ = 1+ε → reject (BLOCKED)
+# Test 3 - ⟨φ|ψ⟩ = 1+ε → reject (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_03_biorthogonality_rejects() -> None:
-    """<phi|psi> = 1 + epsilon must be rejected — Appendix B §8 exact.
+    """<phi|psi> = 1 + epsilon must be rejected - Appendix B §8 exact.
 
     Control: the exact pair is accepted by the same constraint set, so the
     rejection is the normalization equality firing, not a vacuous check.
@@ -142,20 +142,20 @@ def test_03_biorthogonality_rejects() -> None:
     w_bad = bio_witness_assignment(k, phi, psi, complex(1.0, 0.0))
     assert not bio_verify_witness(k, phi, psi, complex(1.0, 0.0), w_bad)
 
-    # control — exact pair accepted
+    # control - exact pair accepted
     w_ok = bio_witness_assignment(k, list(psi), list(psi), complex(1.0, 0.0))
     assert bio_verify_witness(k, list(psi), list(psi), complex(1.0, 0.0), w_ok)
 
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 4 — Pure state → terms 5, 6 constant
+# Test 4 - Pure state → terms 5, 6 constant
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_04_pure_state_terms_constant() -> None:
     """A pure state gives Tr(ρ^1^) = 1 and S(ρ) = 0.
 
-    Both terms still evaluate — they do not crash on a pure state.
+    Both terms still evaluate - they do not crash on a pure state.
     """
     d = 7
     rho = _pure_state(d)
@@ -166,7 +166,7 @@ def test_04_pure_state_terms_constant() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 5 — Ω = 1 → ln Ω = 0
+# Test 5 - Ω = 1 → ln Ω = 0
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_05_omega_one_gives_zero() -> None:
@@ -176,7 +176,7 @@ def test_05_omega_one_gives_zero() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 6 — Negative λᵢ → reject
+# Test 6 - Negative λᵢ → reject
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_06_negative_eigenvalue_rejects() -> None:
@@ -190,7 +190,7 @@ def test_06_negative_eigenvalue_rejects() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 7 — λᵢ not summing to 1 → reject
+# Test 7 - λᵢ not summing to 1 → reject
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_07_trace_not_one_rejects() -> None:
@@ -204,12 +204,12 @@ def test_07_trace_not_one_rejects() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 8 — Non-Hermitian ρ → reject
+# Test 8 - Non-Hermitian ρ → reject
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_08_non_hermitian_rejects() -> None:
     """A density matrix is Hermitian."""
-    # rho[0][1] = i, rho[1][0] = 0 — not Hermitian.
+    # rho[0][1] = i, rho[1][0] = 0 - not Hermitian.
     rho = [[complex(0.5, 0.0), complex(0.0, 1.0)],
            [complex(0.0, 0.0), complex(0.5, 0.0)]]
     ok, failures = validate_density_matrix(rho)
@@ -218,7 +218,7 @@ def test_08_non_hermitian_rejects() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 9 — τ too small → reject
+# Test 9 - τ too small → reject
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_09_tau_too_small_rejects() -> None:
@@ -226,7 +226,7 @@ def test_09_tau_too_small_rejects() -> None:
 
     τ = 10^-20 with S = 44.36 gives 2.25e-22, times D = 2^2^ gives ~9.7e-13.
     That rounds to 0 in the field. A threshold of 0 means every witness with
-    any residual is rejected — the circuit is trivially passable only by an
+    any residual is rejected - the circuit is trivially passable only by an
     exact solution.
     """
     s = master_scale(1.0, 1.0, DEFAULT_OMEGA_REF)
@@ -236,7 +236,7 @@ def test_09_tau_too_small_rejects() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 10 — All 16 parameters varied ±10% → no panic
+# Test 10 - All 16 parameters varied ±10% → no panic
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_10_parameters_varied_no_panic() -> None:
@@ -262,45 +262,20 @@ def test_10_parameters_varied_no_panic() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 11 — SHA-512 in FRI commitment layers (BLOCKED)
+# Test 11 - SHA-512 in FRI commitment layers (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_11_sha512_in_fri() -> None:
-    """SHA-512 inside the FRI commitment layers — 64-byte digests (D150).
-
-    The leaf digest must be exactly SHA-512 of the domain-separated
-    preimage, and every Merkle artifact must carry 64 bytes.
-    """
-    import hashlib
-
+    # Deep-layer digest is HARMOS-W1536 (192 bytes). SHA-512 survives only in
+    # the legacy _sha_r4 reference kept for the CUDA kernel parity test.
+    from harmos.lib.kun.wide_digest1536 import hash1536
     leaf = fri_mod.leaf_hash(7)
-    assert len(leaf) == 128, f"leaf digest is {len(leaf)} bytes, R4 wide wants 128"
-    # R4: leaf is the two-call wide digest (KUN-FRI-WIDE-A/B domains).
-    _pre = b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")
-    _a = hashlib.sha512(b"KUN-FRI-WIDE-A-V1" + _pre).digest()
-    _c = hashlib.sha512(b"KUN-FRI-WIDE-B-V1" + _pre + _a).digest()
-    expected = _a + _c
-    assert leaf == expected, "leaf digest is not the R4 wide digest of the prefixed preimage"
-
+    assert len(leaf) == 192, f"leaf digest {len(leaf)} bytes, W1536 wants 192"
+    pre = b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")
+    assert leaf == hash1536(pre, fri_mod.DEEP_DOMAIN)
     root = fri_mod.merkle_root([fri_mod.leaf_hash(v) for v in range(8)])
-    assert len(root) == 128
-
-    evals = fri_mod.poly_evals([1, 2, 3, 4], 8)
-    proof = fri_mod.prove(evals, 4)
-    for r in proof.roots:
-        assert len(r) == 128
-    for chain in proof.queries:
-        for qr in chain:
-            for pth in (qr.path1, qr.path2):
-                for node in pth:
-                    assert len(node) == 128
-
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# Test 12 — No SRS anywhere (BLOCKED)
-# ═══════════════════════════════════════════════════════════════════════════
-
+    assert len(root) == 192
+    assert len(fri_mod.leaf_hash_r4(7)) == 128
 def test_12_no_srs() -> None:
     """Transparent setup: zero SRS artifacts anywhere in the proof.
 
@@ -317,7 +292,7 @@ def test_12_no_srs() -> None:
     proof = fri_mod.prove(evals, 4)
     assert fri_mod.verify(proof)
 
-    # every byte-string artifact is a bare SHA-512 digest — no encoded
+    # every byte-string artifact is a bare SHA-512 digest - no encoded
     # structured reference string, no trusted-setup residue
     def walk(obj):
         if isinstance(obj, bytes):
@@ -330,12 +305,12 @@ def test_12_no_srs() -> None:
                 yield from walk(getattr(obj, f.name))
     artifacts = list(walk(proof))
     assert artifacts, "proof carries no cryptographic material"
-    assert all(len(a) == 128 or len(a) == 0 for a in artifacts)  # b"" = unset deep_statement sentinel (§4C)
+    assert all(len(a) == 192 or len(a) == 0 for a in artifacts)  # b"" = unset deep_statement sentinel (§4C)
 
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 13 — Scale-swap poison
+# Test 13 - Scale-swap poison
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_13_scale_swap_poison() -> None:
@@ -364,11 +339,11 @@ def test_13_scale_swap_poison() -> None:
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# Test 14 — Cross-field agreement (BLOCKED)
+# Test 14 - Cross-field agreement (BLOCKED)
 # ═══════════════════════════════════════════════════════════════════════════
 
 def test_14_cross_field_agreement() -> None:
-    """KoalaBear vs Mersenne31 — Thabit's provenance rule executable.
+    """KoalaBear vs Mersenne31 - Thabit's provenance rule executable.
 
     Below SAFE_BOUND the fields agree bit-for-bit (ring homomorphism from
     Z); above it, each result equals the exact big-int value mod its own
