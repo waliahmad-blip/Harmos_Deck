@@ -199,3 +199,14 @@ rejection at floor(2^512/FP)*FP; tags kun/batch/rho/v4 and kun/batch/alpha/v4;
 challenge space 1073.888725 bits. Additive: width-11 path untouched.
 Next: swap batched.py onto ext_field34 + these draws, fri.py onto wide_digest1536.
 Gate D17 recomputes the draw live (48 checks).
+
+
+## STATUS AFTER THE 512-BIT QUANTUM PROGRAM (S50)
+
+KUN-I300: ledger closed, calculator WITHIN_CAP, 0 open pins, gate-signed.
+KUN-Q300: ALLOWLISTED with a live v4 verifier (batched_v4), ceiling 512 quantum
+bits = min(commit_phase 1052.30/2, HARMOS-W1536 1536/3); figure at T=600
+(q 2128, n0 4096, deg 23). v4 stack in Python and Rust with byte KAT parity.
+Lane 6 wired: GET /v1/kun/claim-status -> KunClaims.svelte, status verbatim.
+OPEN: adopted count >= 1842 (founder); NO_I300_END_TO_END_FIGURE_ESTABLISHED
+ruling (founder); proximity/delta argument (research); full-suite run (founder go).

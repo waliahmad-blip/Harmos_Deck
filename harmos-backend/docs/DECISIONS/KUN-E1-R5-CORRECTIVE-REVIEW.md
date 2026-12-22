@@ -1494,3 +1494,39 @@ Landed:
     still has none) so its real job is preserved, plus a new assertion that a
     bare Q300 proof is rejected on shape;
   - gate: D8 updated to the allowlisted state, D20 added (50 -> 51).
+
+
+## S50 - Board state after the 512-bit QUANTUM program
+
+Everything below is committed and machine-checked (gate 52/52).
+
+Closed for KUN I300 and KUN Q300:
+  - five closeout gates discharged (q300-binding, wide-digest, noninteractive,
+    q300-profile, alternatives), each advisor-gate signed;
+  - the commit-phase ceiling measured and enforced (D1-D6): 319.29 classical at
+    F_{p^11}, which is why the field had to grow;
+  - the founder's 512-bit QUANTUM ruling executed: exact-cardinality calculator,
+    degree-34 irreducible polynomial over the Harmos field FP = 3*2^30+1
+    (x^34 + x + 2, Frobenius certificate), ext_field34 in Python and Rust;
+  - HARMOS-W1536: 2048-bit ARX sponge, capacity 1536, output 1536, classical
+    collision 2^768 / quantum 512; Python 3789.8 h/s, Rust debug 60842.2 h/s,
+    Rust release 2070106.2 h/s (546.2x), KAT byte-identical across languages;
+  - width-34 exact-uniform challenge draw on the sponge, Python and Rust KAT;
+  - batched_v4 prover/verifier (Phase-1 full tail, tail tamper rejected) in
+    Python and Rust, Rust root0 KAT equal to Python;
+  - v4 ladder over FP: T=300 (1207/2048/14), T=600 (2128/4096/23),
+    T=1024 (3429/4096/36);
+  - KUN-Q300-EXP ALLOWLISTED with a live verifier gate (batched_v4), its claim
+    detail recording ceiling 512 = min(1052.30/2, 1536/3) and the open caveat
+    that the derived minimum 1842 exceeds the adopted count 1000;
+  - Link 3 execution record (l = T-1, NOT domain-derived; delta conclusion NOT
+    delivered), Phase-1 full opening measured live with five tamper rejections,
+    Link 3 -> Link 4 density handoff composed, Link-5 hop emitted;
+  - Lane 6: GET /v1/kun/claim-status computed from the registry, and a Svelte
+    view that renders row.status verbatim (no raw fetch, no local verdict).
+
+Open, and each one is a founder decision or research, not bookkeeping:
+  1. adopted query count: raise to >= 1842 to drop the caveat from the Q300 claim;
+  2. NO_I300_END_TO_END_FIGURE_ESTABLISHED: ruling to establish or leave standing;
+  3. the proximity/delta argument over the fully opened level (Link 3 sentence 2);
+  4. a full-suite run (source moved a long way since the last 7144-green run).
