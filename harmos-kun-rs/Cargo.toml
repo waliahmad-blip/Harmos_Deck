@@ -42,3 +42,7 @@ path = "src/bin/kun_fold_diff.rs"
 [[bin]]
 name = "kun_fri_ext"
 path = "src/bin/kun_fri_ext.rs"
+
+[[bin]]
+name = "kun_b4_lifted"
+path = "src/bin/kun_b4_lifted.rs"

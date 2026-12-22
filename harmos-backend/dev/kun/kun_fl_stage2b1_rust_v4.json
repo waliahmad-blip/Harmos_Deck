@@ -1,0 +1,33 @@
+{
+  "marker": "KUN_FL_STAGE2B1_RUST_V4_MEASURED",
+  "stage": "KUN-FL Stage 2-B1",
+  "generated_utc": "2026-12-22T23:14:36Z",
+  "repo_head": "f84fa909",
+  "module": "harmos_kun_rs::batched_v4_lifted",
+  "oracle": "harmos-backend/src/harmos/lib/kun/batched_v4_lifted.py (Stage 2-A)",
+  "covered": [
+    "v5 challenge draws (rho, alpha, rho_q) - byte-exact",
+    "lifted combine and lifted fold - byte-exact, full 34-coefficient output",
+    "leaf0 and leafk - byte-exact",
+    "rust unit tests: prove/verify round-trip, projected terminal value rejected, projected rho rejected, tampered group0 rejected, decompose shape guards"
+  ],
+  "not_yet": [
+    "whole-proof fingerprint parity (prove + verify verdict) -> Stage 2-B2"
+  ],
+  "measured": {
+    "draw_arity": 34,
+    "fold_output_arity": 34,
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "rust_emits_full_width_elements": true,
+    "pytest_component_parity": "2 passed",
+    "cargo_tests": "5 passed",
+    "cargo_warnings": 0
+  },
+  "status": {
+    "wired_into_shipped_paths": false,
+    "shipped_rust_v4_untouched": true,
+    "gate": "unchanged - D26 still measures the SHIPPED batched_v4 and remains RED",
+    "next": "2-B2 prove/verify fingerprint parity; then the flip with evidence"
+  },
+  "figure_or_gate_change": "none - rust mirror only, no figure, no pin"
+}
