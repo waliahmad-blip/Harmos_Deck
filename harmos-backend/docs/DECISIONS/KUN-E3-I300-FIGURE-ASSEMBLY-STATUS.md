@@ -267,3 +267,35 @@ directly. I300-EXP proven Thm 3.3 at 33q = 76.11 bits stays a separate
 column (founder ruling); the 51q deployment does not change the
 experimental proven bound, only the conjectured/construction figure.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands pending advisor review.
+
+<!-- I300-END-TO-END-FIGURE-ESTABLISHED-RULING-BEGIN -->
+## FOUNDER RULING - I300 END-TO-END FIGURE ESTABLISHED
+
+**Marker: `I300_END_TO_END_FIGURE_ESTABLISHED_V4_ADOPTED_2128`**
+(supersedes `NO_I300_END_TO_END_FIGURE_ESTABLISHED`)
+
+Founder ruling, this landing. All E1/E2 residuals were discharged from primary
+sources in the repo before this ruling: Eq (7) carries (m + 1/2)^7 (three
+sources), eps_J is a closed form, alpha = rho*sqrt(1 + 1/(2m)), eps_C form,
+and the smooth-code case by citation (FRI ICALP Remark; BCI+20 Lemma 8.2 /
+Thm 8.3 stated for cosets of a 2-smooth multiplicative group, footnote 6).
+
+Verifier version: **V-D**. Security game: **interactive, Fiat-Shamir oracle model**.
+Config: v4 post-flip - challenge field F_{FP^34}
+(34*log2(3221225473) = 1073.888725 bits), digest HARMOS-W1536 (1536 bits),
+grinding 24, blowup 16, adopted query count 2128.
+
+Four-term ledger (the ledger's own definitions, union bound):
+  eps_prox   = 2128 * log2(16)                 = 8512.0 bits
+  eps_FS     = 1073.888725 + 24 - 16                = 1081.89 bits   <- bottleneck
+  eps_commit = 1536 - 32                        = 1504 bits
+  composed                                       = 1081.89 bits
+
+Separate and never blurred with the above: the theorem path
+(assess_v2, FRI Theorem 3.3, d=34, target T=600) gives min_queries_justified
+1842, adopted 2128 -> WITHIN_CAP, commit_phase_bits 1052.3.
+
+Superseded context: the two draft figures above (~131 FRI layer, ~124
+end-to-end) were computed on a stale config (33 queries, 124-bit challenge).
+The draft numbers are retained as history only.
+<!-- I300-END-TO-END-FIGURE-ESTABLISHED-RULING-END -->

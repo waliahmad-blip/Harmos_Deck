@@ -1,0 +1,40 @@
+{
+  "marker": "I300_END_TO_END_FIGURE_ESTABLISHED_V4_ADOPTED_2128",
+  "supersedes": "NO_I300_END_TO_END_FIGURE_ESTABLISHED",
+  "founder_ruling": true,
+  "verifier_version": "V-D",
+  "security_game": "interactive, Fiat-Shamir oracle model",
+  "config": {
+    "challenge_field": "F_{FP^34}",
+    "FP": 3221225473,
+    "degree": 34,
+    "challenge_bits": 1073.888725,
+    "digest": "HARMOS-W1536",
+    "digest_bits": 1536,
+    "grinding_bits": 24,
+    "blowup": 16,
+    "adopted_query_count": 2128
+  },
+  "terms_bits": {
+    "eps_prox": 8512.0,
+    "eps_FS": 1081.89,
+    "eps_commit": 1504
+  },
+  "composed_bits": 1081.89,
+  "bottleneck": "eps_FS",
+  "theorem_path_separate": {
+    "assess_v2_T600_d34_adopted2128": {
+      "min_queries_justified": 1842,
+      "adopted": 2128,
+      "outcome": "WITHIN_CAP",
+      "commit_phase_bits": 1052.3
+    }
+  },
+  "evidence": [
+    "full suite 7185 passed / 0 failed at c265c6bf (the flip)",
+    "advisor gate 55/55",
+    "5/5 Q300 closeout gates closed",
+    "E1/E2 residuals discharged: 486ea909 (Eq 7), 442d102d (eps_J, alpha, eps_FS line), 51d750e5 (smooth-code citation), 9192f9a9 (Lemma 8.2 conservative delta)"
+  ],
+  "figure_or_gate_change": "the I300 end-to-end figure is established by founder ruling; no gate number changes"
+}
