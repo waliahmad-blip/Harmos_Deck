@@ -100,3 +100,11 @@ commit-phase algebraic term 3*|L^(0)|/|F| = 2^-319.29 caps the classical figure 
 bits, so T = 500 / 600 / 1000 all come back NOT_CERTIFIABLE regardless of query count.
 Quantum ceiling at the current field is therefore ~159.6 bits, not 300. no extension degree in the range 11..25 reaches a certifiable 600-bit target.
 Narrative: S37 of docs/DECISIONS/KUN-E1-R5-CORRECTIVE-REVIEW.md.
+
+
+## S38 correction to the d-sweep line above
+
+From d = 21 the ceiling is cleared: outcome flips NOT_CERTIFIABLE -> EXCEEDS_CAP with
+min_queries_justified = 1842 (adopted cap is 1000). So the Q300 quantum target is gated
+by TWO things: the field degree (d >= 21) and the adopted query cap (1842 > 1000).
+D1-D6 in dev/kun/advisor_gate.py now pin all of it (31 -> 37 checks).

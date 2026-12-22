@@ -1161,3 +1161,30 @@ are baked into batched.py, challenge_sites.py, the Rust mirror and the gate B-co
 (B7 pins the 326.88 additive term against exactly this field). Raising d needs its own
 landing with its own hypothesis re-check; nothing in this record authorises it, and no
 figure above the current field is claimed.
+
+
+## S38 - The ceiling as a gate check (D1-D6), and what the d-sweep actually says
+
+S37 read the d = 11..25 sweep as "no extension degree reaches WITHIN_CAP at T = 600".
+That is literally what the calculator printed, and on its own it is misleading: from
+d = 21 the commit-phase ceiling is CLEARED and the outcome flips to EXCEEDS_CAP, which
+is a different verdict from NOT_CERTIFIABLE -- arithmetic certified, but the derived
+query minimum sits above the founder-adopted adopted_count. Recording the distinction:
+
+  d = 11..20, T = 600 -> NOT_CERTIFIABLE   (commit-phase term < 600 bits)
+  d = 21..25, T = 600 -> EXCEEDS_CAP       (commit-phase term >= 600 bits; q_min = 1842)
+
+So the 300-bit QUANTUM target is gated by two independent things, not one:
+  (i)  the challenge-field degree: d >= 21 clears the commit-phase ceiling;
+  (ii) the adopted query cap: q_min = 1842 > adopted_count 1000.
+
+Exact classical ceiling at the current field (d = 11):
+  T = 319 -> WITHIN_CAP, min_queries_justified 987
+  T = 320 -> NOT_CERTIFIABLE
+  commit_phase_bits = 319.29
+
+D1-D6 in dev/kun/advisor_gate.py now recompute all of the above from
+dev/kun/k6_i300_budget_calculator.py on every gate run, so the ceiling cannot silently
+drift and no landing can claim a target above it at this field. Gate count 31 -> 37.
+Nothing here authorises raising d or the query cap; both are founder decisions with
+their own landings.

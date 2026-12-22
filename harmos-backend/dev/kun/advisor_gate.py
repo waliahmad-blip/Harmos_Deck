@@ -21,6 +21,8 @@ BACKEND = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(BACKEND / "src"))
 from harmos.lib.kun import fri as F  # noqa: E402
 from harmos.lib.kun import batched as kb  # noqa: E402
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))
+from k6_i300_budget_calculator import assess_v2  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -100,6 +102,37 @@ for T, q0, n0_0, d0 in ROWS:
     q, n0, d = ladder(T)
     chk("B4 ladder T=%d -> q=%d n0=%d deg=%d" % (T, q, n0, d),
         (q, n0, d) == (q0, n0_0, d0), "computed %d %d %d" % (q, n0, d))
+
+# --- D: commit-phase ceiling (S37/S38) ---
+# The commit-phase algebraic term 3*|L^(0)|/|F| is a FIXED cost: raising the query
+# count shrinks only the per-query term (Review-5 composition rule). These checks
+# pin the ceiling at the current challenge field and the extension degree needed
+# to clear it for a 600-bit classical (300-bit quantum) target.
+_d319 = assess_v2(319, log2_field=11 * math.log2(P))
+_d320 = assess_v2(320, log2_field=11 * math.log2(P))
+_d600 = assess_v2(600, log2_field=11 * math.log2(P))
+_d600_20 = assess_v2(600, log2_field=20 * math.log2(P))
+_d600_21 = assess_v2(600, log2_field=21 * math.log2(P))
+chk("D1 T=319 WITHIN_CAP at d=11 (classical ceiling is 319 bits)",
+    _d319.get("outcome") == "WITHIN_CAP" and _d319.get("min_queries_justified") == 987,
+    "%s q=%s" % (_d319.get("outcome"), _d319.get("min_queries_justified")))
+chk("D2 T=320 NOT_CERTIFIABLE at d=11 (commit-phase caps the figure)",
+    _d320.get("outcome") == "NOT_CERTIFIABLE",
+    str(_d320.get("outcome")))
+chk("D3 commit_phase_bits == 319.29 at d=11",
+    abs(float(_d319.get("commit_phase_bits")) - 319.29) < 0.02,
+    str(_d319.get("commit_phase_bits")))
+chk("D4 T=600 NOT_CERTIFIABLE at d=11 (300-bit quantum unreachable here)",
+    _d600.get("outcome") == "NOT_CERTIFIABLE",
+    str(_d600.get("outcome")))
+chk("D5 T=600 d=20 still NOT_CERTIFIABLE (598.19 commit-phase bits < 600)",
+    _d600_20.get("outcome") == "NOT_CERTIFIABLE",
+    str(_d600_20.get("outcome")))
+chk("D6 T=600 d=21 clears the ceiling: EXCEEDS_CAP at min_queries 1842",
+    _d600_21.get("outcome") == "EXCEEDS_CAP"
+    and _d600_21.get("min_queries_justified") == 1842,
+    "%s q=%s" % (_d600_21.get("outcome"), _d600_21.get("min_queries_justified")))
+
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
