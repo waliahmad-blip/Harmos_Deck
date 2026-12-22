@@ -69,5 +69,85 @@
     "idx0_be32"
   ],
   "status": "SPECIFICATION_ONLY_NOT_ESTABLISHED",
+  "v4": {
+    "challenge_order": [
+      {
+        "draw": "512-bit chunks of HARMOS-W1536, rejected above floor(2^512/FP)*FP, reduced mod FP",
+        "inputs": [
+          "root0"
+        ],
+        "role": "rho_base",
+        "tag": "kun/batch/rho/v4",
+        "width": 34
+      },
+      {
+        "inputs": [
+          "root0",
+          "idx0_be32"
+        ],
+        "role": "rho_q",
+        "tag": "kun/batch/rho/v4",
+        "width": 34
+      },
+      {
+        "inputs": [
+          "chain_roots[k]",
+          "k_be32"
+        ],
+        "role": "alpha_k",
+        "tag": "kun/batch/alpha/v4",
+        "width": 34
+      }
+    ],
+    "derived_not_on_wire": {
+      "r": "derived from n0, final_size and fold_factor by decomposition"
+    },
+    "digest": {
+      "capacity_bits": 1536,
+      "name": "HARMOS-W1536",
+      "output_bits": 1536,
+      "rate_bits": 512,
+      "root_bytes": 192,
+      "state_bits": 2048
+    },
+    "exact_serialized_fields": [
+      "trace_count",
+      "n0",
+      "final_size",
+      "q",
+      "fold_factor",
+      "root0(192B)",
+      "rho_u32_be",
+      "round_roots.length",
+      "round_roots(192B each)",
+      "final_values.length",
+      "final_values",
+      "queries.length",
+      "query.idx0",
+      "query.group0.length",
+      "query.group0[j].length",
+      "query.group0[j]",
+      "query.path0.length",
+      "query.path0{side_u8,sib_192B}",
+      "query.levels.length",
+      "query.levels[j].values",
+      "query.levels[j].path",
+      "query.chain_roots.length",
+      "query.chain_roots(192B each)",
+      "query.last_level.length",
+      "query.last_level",
+      "query.terminal_values.length",
+      "query.terminal_values"
+    ],
+    "field": {
+      "degree": 34,
+      "fp": 3221225473,
+      "log2_order": 1073.888725039747,
+      "modulus": "x^34 + x + 2",
+      "name": "F_{FP^34}"
+    },
+    "note": "v4 = 512-bit QUANTUM path: F_{FP^34} challenge field, width-34 exact-uniform draws on HARMOS-W1536, 192-byte roots. v3 block above is unchanged and still the production default until the flip landing.",
+    "wire_magic": "KUN-BATCH-V4\u0000"
+  },
   "version_rule": "every future figure must cite verifier version and security game"
 }
