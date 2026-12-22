@@ -11,7 +11,6 @@
 //! domain-separated leaf/node prefixes.
 //! Protocol notes: harmos-backend/docs/FRI.md.
 
-use crate::sha512::sha512;
 
 #[allow(dead_code)]
 const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
@@ -923,6 +922,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
 
 #[cfg(test)]
 mod tests {
+    use crate::sha512::sha512;
     use super::*;
 
     fn poly_evals(coeffs: &[u64], n: usize) -> Vec<u64> {

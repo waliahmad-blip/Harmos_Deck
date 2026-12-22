@@ -388,3 +388,16 @@ VOID pending the audit pass. The only path back up is KUN-FL: lift the VALUE typ
 F_{FP^34} (fold output, leaf hash over 34 coefficients, openings, verifier). Until then
 no greater figure may be published.
 <!-- I300-FIGURE-CORRECTION-COEFF0-END -->
+
+<!-- KUN-FL-STAGE0-BASELINE -->
+## KUN-FL Stage 0 - measured baseline
+
+Generated at commit time into `dev/kun/kun_field_lift_baseline.json`:
+
+    FriConfig CURRENT  eps_prox 408.00 | eps_FS 39.585 | eps_commit 736.00 -> 39.585 (eps_FS)
+    consumed alphabet  log2(FP) = 31.585 bits in BOTH layers (coefficient-0 projection)
+    theorem path       commit-phase 3*|L^(0)|/|F| = 2^-10.0 at |F| = FP -> NOT_CERTIFIABLE 300/600/1024
+
+The 512-bit quantum target requires KUN-FL: the folded VALUE type must live in F_{FP^34}.
+Gate D26 stays RED until the lift lands. Nothing here changes a figure or a pin.
+<!-- KUN-FL-STAGE0-BASELINE-END -->

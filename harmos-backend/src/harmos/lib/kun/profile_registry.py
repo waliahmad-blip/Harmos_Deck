@@ -199,7 +199,12 @@ def verify(expected_statement_id: str, expected_public_inputs: dict,
                     "1536 / 3); Q300 figure at T=600 (quantum 300): ladder q=2128, "
                     "n0=4096, deg=23 at w=93. Founder ruling: the adopted count is "
                     "2128, which covers both the derived minimum 1842 and the ladder "
-                    "q 2128"))
+                    "q 2128; MEASURED 2026-12: the drawn F_{FP^34} challenge is "
+                    "CONSUMED at coefficient 0 in batched_v4, so the effective "
+                    "alphabet is FP (31.585 bits) and the commit-phase term at "
+                    "|F|=FP is 2^-10.0 -> assess_v2 NOT_CERTIFIABLE; the 512-bit "
+                    "ceiling above is conditional on KUN-FL (value-type lift) and "
+                    "is NOT delivered today"))
     return Rejection(
         f"profile {proof_profile!r} is registered but its verifier gate is "
         f"not yet implemented — explicit non-implementation, not a silent pass")
