@@ -321,3 +321,22 @@ So the established I300 end-to-end figure is **736.00 bits**, not 1081.89. The e
 in the direction of inflating a claim; it is corrected here and in
 dev/kun/kun_i300_figure_established.json.
 <!-- I300-FIGURE-CORRECTION-COMMIT-BITS-END -->
+
+<!-- I300-FIGURE-CORRECTION-DEEP-LAYER-BEGIN -->
+## CORRECTION 2 - end-to-end is the WEAKER layer: 204.00 bits
+
+The 736.00 correction fixed the hash-bits convention but composed only the v4 batched
+layer. The stack has two layers and end-to-end is the minimum of them:
+
+  deep FRI (FriConfig CURRENT: 51 q, blowup 16, grinding 24, challenge 340, R4 digest)
+      eps_prox 204.00 | eps_FS 348.88 | eps_commit 224.00  ->  204.00  (eps_prox)
+  batched v4 (adopted 2128, challenge 1073.89, HARMOS-W1536)
+      eps_prox 8512.00 | eps_FS 1081.89 | eps_commit 736.00 -> 736.00 (eps_commit)
+
+  END-TO-END = min(204.00, 736.00) = 204.00 bits   (deep eps_prox)
+
+Levers to raise it, both concrete:
+  1. raise the DEEP num_queries (each query = +4 bits at blowup 16);
+  2. flip the DEEP digest from R4 (256 collision bits) to HARMOS-W1536 (768) -
+     fri.py, fri.rs, the CUDA kernel and the tests that pin len == 128.
+<!-- I300-FIGURE-CORRECTION-DEEP-LAYER-END -->
