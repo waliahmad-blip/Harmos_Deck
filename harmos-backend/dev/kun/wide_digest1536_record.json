@@ -28,5 +28,11 @@
     "hashes_per_second": 60842.2,
     "us_per_hash": 16.436,
     "speedup_vs_python": 16.1
+  },
+  "speed_rust_release": {
+    "hashes_of_136_bytes": 2000,
+    "hashes_per_second": 2070106.2,
+    "us_per_hash": 0.483,
+    "speedup_vs_python": 546.2
   }
 }
