@@ -91,3 +91,12 @@ It does not discharge any red gate. Q300 profile remains advisor-gated.
 - Narrative: S35 and S36 of docs/DECISIONS/KUN-E1-R5-CORRECTIVE-REVIEW.md.
 - Still open: KUN-Q300-EXP verifier + allowlist (empty), Link 3 (l = T-1) execution,
   Link 4 composition, T = 600 ladder row.
+
+
+## S37 correction to the quantum accounting note above
+
+The T = 600 ladder row is NOT the next item. Probing the calculator: at F_{p^11} the
+commit-phase algebraic term 3*|L^(0)|/|F| = 2^-319.29 caps the classical figure at ~319.29
+bits, so T = 500 / 600 / 1000 all come back NOT_CERTIFIABLE regardless of query count.
+Quantum ceiling at the current field is therefore ~159.6 bits, not 300. no extension degree in the range 11..25 reaches a certifiable 600-bit target.
+Narrative: S37 of docs/DECISIONS/KUN-E1-R5-CORRECTIVE-REVIEW.md.

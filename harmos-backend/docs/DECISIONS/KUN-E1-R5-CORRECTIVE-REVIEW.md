@@ -1121,3 +1121,43 @@ Also recorded: quantum search over the 340.875531562-bit challenge field (F_{p^1
 ~2^170.44 by Grover; the 512-bit sampler draw (R6, 4364140) with rejection at
 floor(2^512/p)*p is the entropy source, and it is uniform on F_p per coefficient. No
 entropy claim above the field size is made.
+
+
+## S37 - The commit-phase ceiling: T = 600 is NOT_CERTIFIABLE at F_{p^11}
+
+S36 recorded "a 300-bit QUANTUM figure needs T = 600 classical ... the T = 600 row is
+not yet tabulated in gate B4". Probing dev/kun/k6_i300_budget_calculator.py shows that
+framing was wrong: T = 600 is not a ladder row waiting to be tabulated, it is a
+challenge-field design change. This section corrects S36.
+
+assess_v2(target, log2_field = 11*log2(P)) at the current field:
+
+  T =   300 -> WITHIN_CAP       min_queries_justified 921   commit_phase_bits 319.29
+  T =   319 -> WITHIN_CAP
+  T =   320 -> NOT_CERTIFIABLE
+  T =   500 -> NOT_CERTIFIABLE
+  T =   600 -> NOT_CERTIFIABLE
+  T =  1000 -> NOT_CERTIFIABLE
+
+The calculator's reason string: the commit-phase algebraic term 3*|L^(0)|/|F| (about
+2^-319.29 at |L^(0)| = 2^20) already exceeds the target budget and is unreachable by
+increasing the query count (Review-5 composition rule). Queries shrink the per-query
+term; no query count shrinks the fixed commit-phase term.
+
+Consequence, stated exactly:
+  - the classical ceiling at d = 11 is the commit-phase term, ~319.29 bits;
+  - a 300-bit QUANTUM figure needs T = 600 classical, i.e. a commit-phase term of at
+    least 2^-600;
+  - the R4 1024-bit digest is NOT the limit here (341.3333 quantum collision bits, S35);
+    the limit is the challenge field of the batching layer;
+  - sweep over the extension degree d (log2|F| = d*log2(P)), T = 600:
+      no extension degree in the range 11..25 reaches a certifiable 600-bit target
+  - so the Q300 quantum target is gated on enlarging the challenge field, not on the
+    ladder and not on the hash.
+
+Next, explicitly NOT done here: raising d is a batching-layer design change. The
+F_{p^11} field, the x^11 + x^10 + 4 polynomial and the 340.875531561941898-bit constant
+are baked into batched.py, challenge_sites.py, the Rust mirror and the gate B-constants
+(B7 pins the 326.88 additive term against exactly this field). Raising d needs its own
+landing with its own hypothesis re-check; nothing in this record authorises it, and no
+figure above the current field is claimed.
