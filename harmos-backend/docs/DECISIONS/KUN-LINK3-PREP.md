@@ -47,3 +47,31 @@ implementation; (2) l*eps ledger factor (already present as l_sum
 in k6_i300_budget_calculator.py); (3) density handoff to the
 relation check = Link 4 composition. Advisor review required before
 any figure or gate change.
+
+<!-- LINK3-DELTA-MAPPING-BEGIN -->
+## Link 3 delta bookkeeping - the theorem and its l (BCI+20 Thm 1.5)
+
+Quote + sha256 in dev/kun/kun_link3_delta_mapping.json.
+
+BCI+20 Theorem 1.5 (correlated agreement for low-degree parameterized curves):
+for u = {f_0, ..., f_l} subset F^D, if delta in (0, 1-rho) and
+`Pr_{z in curve(u)}[ Delta(f, V) <= theta ] > l * eps`, then there exist D' subset D
+with |D'|/|D| >= 1-theta and polynomials p_0..p_l agreeing with f_0..f_l on D'.
+
+Mapping to Link 3:
+* the rho-combined word over T batched traces is the degree-(T-1) parameterized
+  curve h(z) = sum_{t<T} z^t f_t, so **l = T-1** - the same invariant
+  relation_link3 enforces as NOT domain-derived;
+* the **l*eps factor is the probability threshold** (Pr > l*eps, not Pr > eps);
+* eps is Theorem 1.2's parameter (eps_U = n/q; or the closed-form eps_J).
+
+This also settles the earlier open question: the calculator's `l_sum = 2*rounds`
+is NOT this l. l here is the curve degree; l_sum sits in the commit-phase
+approximation, where the exact Lemma 8.2 uses prod_i l^(i) (the product of fold
+ratios) - which is what bci20_commit_error_exact carries.
+
+Still missing, and stated as such: the implication from "the verifier accepts" to
+the theorem premise (Pr > l*eps). The full tail opening and per-query fold
+consistency are live and measured (febd14d4); the implication itself is not
+written, so delta_conclusion_delivered stays False.
+<!-- LINK3-DELTA-MAPPING-END -->
