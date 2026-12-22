@@ -1,0 +1,29 @@
+{
+  "question": "smooth-code transfer (ECCC TR17-134 rev2 Remarks 1.4/3.1) - proven or only asserted?",
+  "finding": "NOT a gap. The additive->multiplicative translation is the authors' own, and the 2-smooth multiplicative coset case is the stated setting of BCI+20.",
+  "sources": {
+    "bci20_published": {
+      "file": "docs/refs/10467091.pdf",
+      "sha256": "2616240eb19c5139b5b9102e02ab987aa1f25d24ff997df5d93648fb2cc2824c"
+    },
+    "fri_icalp2018": {
+      "file": "docs/refs/fri_icalp2018.pdf",
+      "sha256": "e244896fb6e7fcab7fe4de00e31a36003b941b6550e062fdb5ee66d78641498d"
+    },
+    "ethstark_v1_2_doc": {
+      "file": "docs/refs/2021-582.pdf",
+      "sha256": "23b1bd72be468c3b1781bfd76c075a843bb529e8dedc763629c67a080b4f0099"
+    }
+  },
+  "quotes": {
+    "bci20_footnote6": "6 The FRI protocol in [5] is stated for cosets of additive 2-smooth groups; Remark 3.1 in the online version of [5] translates the results to multiplicative groups (cf. Remark 1.4 and Section 2.1 there). Generalizing the results here to (i) additive groups, (ii) \ufffd -smooth groups for larger constant \ufffd and (iii) cosets of groups, is straightforward, using [5]; we omit these generalizations to simplify the exposition.",
+    "bci20_lemma_8_2": "Lemma 8.2 (batched FRI error bound). Let \ufffd (0) = RS[F, D (0) , \ufffd (0) ] where D (0) is a coset of a 2-smooth multiplicative group, and \ufffd (0) + 1 is a power of 2; set \ufffd = (\ufffd (0) + 1)/|D (0) |. (0) Let \ufffd \u2286 F D be a space of functions as deined in Eq. (8.3) whose correlated agreement density with \ufffd (0) is at",
+    "bci20_theorem_8_3": "D (0) that is a coset of 2-smooth group, i.e., for any D (0) that is a coset of a group (additive or multiplicative) of size 2\ufffd , for integer \ufffd. Henceforth we assume the group D (0) is multiplicative6 . The FRI protocol has two",
+    "fri_icalp_smooth_remark": "I Remark (FRI for \u201csmooth codes\u201d). We call a multiplicative group H \u2282 Fq smooth if its order (|H|) is 2k for k \u2208 N. The family of smooth RS codes of rate \u03c1 is the set of RS[Fq , H, \u03c1] codes in which H is a smooth multiplicative group. Theorem 2 holds also with respect to the family of smooth RS codes, with somewhat smaller constants than 6 and 21 for the prover and verifier arithmetic complexity (see full version of this paper [10]); see Section 2.1 for a high-level overview of the smooth case and full version of this paper [10] for more details on modifying the protocol to this case. The protocol can be further generalized to groups of order ck for constant c (perhaps with different arithmetic complexity constants), details",
+    "fri_icalp_applies_to": "analysis can be immediately applied to RS codes evaluated over smooth multiplicative groups (of order 2n ), as explained informally above (cf. Remark 1.1.3). In binary fields, the natural"
+  },
+  "extraction_note": "quotes are pulled by phrase (not line number) because pdftotext line numbering differs between modes; math-italic glyphs may render imperfectly but the words '2-smooth multiplicative group' are intact",
+  "conclusion": "smooth multiplicative case available: FRI ICALP Remark 'FRI for smooth codes' states Theorem 2 holds for smooth RS codes and that the analysis applies immediately to smooth multiplicative groups; BCI+20 states Lemma 8.2 and Theorem 8.3 for cosets of a 2-smooth multiplicative group and its footnote 6 records the additive->multiplicative translation.",
+  "residual_status": "smooth-code transfer residual DISCHARGED by citation - no founder ruling required",
+  "figure_or_gate_change": "none"
+}

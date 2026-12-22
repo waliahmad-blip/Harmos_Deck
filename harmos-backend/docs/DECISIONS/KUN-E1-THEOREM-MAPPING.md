@@ -145,3 +145,26 @@ Remarks 1.4/3.1) - a proof not in hand. Note the batching-layer theorems
 directly, so the transfer question attaches to the ECCC Theorem 1.3/3.3 path,
 not to the batched path.
 <!-- E1-PAGE-CORRECTIONS-END -->
+
+<!-- SMOOTH-CODE-RESIDUAL-DISCHARGED-BEGIN -->
+## Smooth-code transfer residual - DISCHARGED by citation (no hypothesis)
+
+Every quote + sha256 in dev/kun/kun_smooth_code_sourcing.json.
+
+* **FRI (ICALP 2018) Remark "FRI for smooth codes"**: "Theorem 2 holds also with
+  respect to the family of smooth RS codes" (full version referenced), and §2:
+  "the construction and analysis can be immediately applied to RS codes
+  evaluated over smooth multiplicative groups (of order 2^n)".
+* **BCI+20 (published, docs/refs/10467091.pdf)**: Lemma 8.2 and Theorem 8.3 are
+  stated for "a coset of a 2-smooth multiplicative group", and footnote 6
+  records the translation explicitly: "The FRI protocol in [5] is stated for
+  cosets of additive 2-smooth groups; Remark 3.1 in the online version of [5]
+  translates the results to ...".
+* **ethSTARK v1.2 documentation (docs/refs/2021-582.pdf)** is stated over
+  multiplicative groups ("2-smooth multiplicative group ... the protocol can
+  only be applied to AIR instances over such").
+
+So the additive->multiplicative step is the authors' own, and the multiplicative
+case is the stated setting of the batching-layer theorems. This residual is NOT a
+proof we lack - it was a source we had not opened. No founder ruling required.
+<!-- SMOOTH-CODE-RESIDUAL-DISCHARGED-END -->
