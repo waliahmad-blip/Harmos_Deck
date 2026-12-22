@@ -163,3 +163,13 @@ Certified irreducible candidate: x^34 + x + 2 over FP.
 Digest gap recorded: 512-bit quantum collision needs 1536 bits; R4 is 1024.
 Field swap and digest widening are the remaining landings; no figure claimed.
 Gate D13 recomputes the target arithmetic (44 checks).
+
+
+## ext_field34 landed (S44)
+
+Degree-34 extension field over the Harmos field FP = 3*2^30 + 1 with certified
+f(x) = x^34 + x + 2; axioms executed (commutativity, associativity,
+distributivity, a*inv(a)=1, x^34 = -(x+2)); log2 order 1073.889.
+Not yet wired into challenge_sites / batched.py / Rust mirror.
+Digest widening to >= 1536 bits still open (S43 item 4).
+Gate D14 recomputes the axioms (45 checks).

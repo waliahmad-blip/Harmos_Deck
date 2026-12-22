@@ -28,6 +28,7 @@ from harmos.lib.kun import profile_registry as pr  # noqa: E402
 from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa: E402
 from harmos.lib.kun.relation_link3 import full_opening_record as _fo_record  # noqa: E402
 from harmos.lib.kun.relation_link4 import link4_composition_record as _l4compose  # noqa: E402
+from harmos.lib.kun import ext_field34 as _ef34  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -208,6 +209,16 @@ chk("D13 512-bit QUANTUM (T=1024): d=34 minimal over FP, exactly expressible, di
     % (_r34["commit_phase_bits"], _r34["min_queries_justified"], _r33["outcome"],
        len(_cand["polynomial_ascending"]), all(_cand["certificate"].values()),
        _cand["digest_requirement"]["gap_bits"]))
+
+_ef34_rec = json.loads((BACKEND / "dev" / "kun" / "ext_field34_record.json").read_text(encoding="utf-8"))
+chk("D14 ext_field34: axioms hold, x^34 + x + 2, order = 34*log2(FP)",
+    _ef34.DEG == 34 and len(_ef34.MOD) == 35
+    and _ef34.MOD[0] == 2 and _ef34.MOD[1] == 1 and _ef34.MOD[34] == 1
+    and _ef34_rec["all_axioms_hold"] is True
+    and abs(_ef34_rec["log2_order"] - 34 * math.log2(3221225473)) < 0.01
+    and _ef34.FP == 3221225473,
+    "deg=%d modlen=%d axioms=%s order=%.3f"
+    % (_ef34.DEG, len(_ef34.MOD), _ef34_rec["all_axioms_hold"], _ef34_rec["log2_order"]))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

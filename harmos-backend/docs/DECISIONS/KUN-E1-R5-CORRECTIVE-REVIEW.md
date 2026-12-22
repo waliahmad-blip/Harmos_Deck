@@ -1363,3 +1363,24 @@ arithmetic below is reported as computed either way.
 No 512-bit figure is claimed here: field not swapped, digest not widened, query
 count not adopted. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. Gate D13
 recomputes the target arithmetic (43 -> 44 checks).
+
+
+## S44 - ext_field34: the 512-bit QUANTUM challenge field, arithmetic executed
+
+src/harmos/lib/kun/ext_field34.py implements the degree-34 extension field over
+the Harmos field FP = 3*2^30 + 1 with the certified irreducible polynomial
+f(x) = x^34 + x + 2 (S43). No KoalaBear, no Poseidon2, no cited FRI theorem:
+this is plain polynomial arithmetic.
+
+API mirrors ext_field11 (ZERO, ONE, add, sub, neg, scalar, mul, inv, DEG, MOD),
+so wiring it into challenge_sites and batched.py is a call-site change.
+
+Executed axioms (dev/kun/ext_field34_record.json): commutativity, associativity,
+distributivity, ONE identity, ZERO absorption, additive inverse, self-subtraction,
+a * inv(a) == 1 for three independent elements, scalar(FP - 1) == neg, and the
+explicit reduction x^34 == -(x + 2). Field order log2 = 34 * log2(FP) = 1073.889.
+
+NOT yet done: wiring into challenge_sites (width-34 exact-uniform draw),
+batched.py (_combine_ext / _challenge), the Rust mirror, gate B7 re-pin, and the
+commitment widening to >= 1536 bits (S43 item 4). Gate D14 recomputes the axioms
+and the order (44 -> 45 checks).
