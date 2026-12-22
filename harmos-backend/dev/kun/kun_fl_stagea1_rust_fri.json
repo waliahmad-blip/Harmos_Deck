@@ -1,0 +1,28 @@
+{
+  "marker": "KUN_FL_STAGEA1_RUST_FRI_MEASURED",
+  "stage": "KUN-FL Stage A1",
+  "generated_utc": "2026-12-22T23:23:55Z",
+  "repo_head": "8a6087d5",
+  "module": "harmos_kun_rs::fri_lifted",
+  "oracle": "harmos-backend/src/harmos/lib/kun/fri_lifted.py (Stage 1c-A)",
+  "covered": [
+    "component parity (draw / fold / leaf)",
+    "whole-proof fingerprint equality",
+    "verdict equality",
+    "4 rust unit tests incl. projected-final rejection and FS seed binding"
+  ],
+  "measured": {
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "element_arity": 34,
+    "cargo_warnings": 0,
+    "cargo_tests": "4 passed",
+    "pytest_parity": "3 passed"
+  },
+  "status": {
+    "installed_into_shipped_paths": false,
+    "purpose": "prerequisite for the deep install (L1/L2)",
+    "gate": "unchanged - D26 still measures the SHIPPED batched_v4 and remains RED",
+    "next": "A2 rust mirror of the lifted DEEP path, then L1+L2 deep install"
+  },
+  "figure_or_gate_change": "none - prerequisite only, no figure, no pin"
+}

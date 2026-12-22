@@ -395,3 +395,4 @@ pub mod challenge_sites_ext34;
 pub mod batched_v4;
 pub mod batched_v4_lifted;
 pub mod fri_ext;
+pub mod fri_lifted;
