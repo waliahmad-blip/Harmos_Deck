@@ -1,0 +1,25 @@
+{
+  "question": "re-derive the four-term I300 figure under the CURRENT FriConfig and under v4",
+  "term_definitions": "eps_prox = q*log2(blowup); eps_FS = challenge_bits + grinding - 16; eps_commit = hash_bits - 32; union bound in log domain (same definitions as the E3 draft)",
+  "draft_numbers_stale": "the E3 draft quotes 33 queries / 124-bit challenge / 256-bit hash -> ~131 FRI layer, ~124 end-to-end. CURRENT is 51 queries / 340-bit challenge; after the flip it is 1073.89-bit challenge + 1536-bit digest",
+  "v3_current": {
+    "eps_prox_bits": 204.0,
+    "eps_FS_bits": 348.88,
+    "eps_commit_bits": 224,
+    "composed_bits": 204.0,
+    "bottleneck": "eps_prox"
+  },
+  "v4_post_flip": {
+    "eps_prox_bits": 204.0,
+    "eps_FS_bits": 1081.89,
+    "eps_commit_bits": 1504,
+    "composed_bits": 204.0,
+    "bottleneck": "eps_prox"
+  },
+  "draft_numbers": {
+    "draft_fri_layer": 131.0,
+    "draft_end_to_end": 124.0
+  },
+  "status": "RE-DERIVATION ONLY - draft, not an established figure; the flag question is separate",
+  "figure_or_gate_change": "none"
+}
