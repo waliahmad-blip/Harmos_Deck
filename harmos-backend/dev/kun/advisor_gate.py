@@ -26,6 +26,7 @@ from k6_i300_budget_calculator import assess_v2  # noqa: E402
 from harmos.lib.kun import profile_registry as pr  # noqa: E402
 from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa: E402
 from harmos.lib.kun.relation_link3 import full_opening_record as _fo_record  # noqa: E402
+from harmos.lib.kun.relation_link4 import link4_composition_record as _l4compose  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -175,6 +176,21 @@ chk("D11 full opening live: full tail opened, all tamper cases rejected, proximi
     "live=%r tamper_all_rejected=%r proximity=%r"
     % (_fo["full_terminal_opening_live"], _fo["all_tamper_cases_rejected"],
        _fo["proximity_argument_delivered"]))
+
+_l4c = _l4compose()
+chk("D12 link4 composition: density handoff composed, l=T-1 held, Link-5 hop emitted",
+    _l4c.get("fri_config_found") is True
+    and _l4c["l_invariant_held"] is True
+    and _l4c["density_handoff_validated"] is True
+    and _l4c["handoff_ok"]["accepted"] is True
+    and _l4c["handoff_with_folding_failed"]["accepted"] is False
+    and _l4c["verifier_path_hop"]["source_module"] == "link4_density_processor",
+    "fri_cfg=%r l=%r validated=%r accepted=%r fail_rejected=%r hop=%r"
+    % (_l4c.get("fri_config_found"), _l4c.get("l_invariant_held"),
+       _l4c.get("density_handoff_validated"),
+       _l4c.get("handoff_ok", {}).get("accepted"),
+       not _l4c.get("handoff_with_folding_failed", {}).get("accepted", True),
+       _l4c.get("verifier_path_hop", {}).get("source_module")))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

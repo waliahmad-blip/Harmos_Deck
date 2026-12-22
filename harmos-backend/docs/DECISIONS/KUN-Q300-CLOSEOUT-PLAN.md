@@ -142,3 +142,13 @@ root-checks the full last level and folds it to the full terminal. Five tamper
 cases are all rejected (all_rejected=True). Remaining Link-3 work is ONLY the
 proximity/delta argument over the whole level (proximity_argument_delivered=False).
 No figure or gate change; gate D11 recomputes the measurement (42 checks).
+
+
+## Link 3 -> Link 4 composition landed (S42)
+
+link3_to_link4_handoff() is now the producer for verifier_path.add_hop_from_link4:
+Link-3 DensityHandoff (l = T-1 validated) + sourced class bounds from
+fri_config harmos.lib.kun.fri_config.CURRENT at q = 8 -> union-bound composed acceptance -> Link-5 hop
+density_aggregation (link4_density_processor -> verifier_path_manifest). Honest: accepted True; folding forced to fail:
+accepted False, failed ['folding']. Bound: eps_total <= 0 + 2^-248 + 2^-224.00   [union bound across classes; FS carried inside class terms].
+No figure or gate change; gate D12 recomputes it (43 checks).

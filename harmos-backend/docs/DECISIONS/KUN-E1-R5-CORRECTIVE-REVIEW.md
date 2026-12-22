@@ -1297,3 +1297,32 @@ whole level and is not established by this record.
 
 No verdict, figure or gate change. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
 Gate D11 recomputes this measurement on every run (41 -> 42 checks).
+
+
+## S42 - Link 3 -> Link 4 density handoff composed; Link-5 hop emitted
+
+The Link-4 composition machinery (classify_constraints, compose_class_bounds,
+composed_acceptance, bind_sourced_bounds) and the Link-3 density handoff
+(create_density_handoff / validate_density_handoff, l = T-1) both existed, but
+NOTHING connected them: the density handoff had no production caller and
+verifier_path.add_hop_from_link4 had no producer for its required
+'density_aggregation' key.
+
+Landed: link3_to_link4_handoff() is that producer. It validates l = T-1 from a
+real DensityHandoff, binds the sourced class bounds from the real fri_config
+(harmos.lib.kun.fri_config.CURRENT, total_bits = 224.00) and the proof's own query count q = 8, composes
+the acceptance under the union bound, and emits the dict Link 5 consumes.
+
+Executed (dev/kun/relation_link4_composition_record.json):
+  l invariant held across the handoff     = True
+  density handoff validated               = True
+  composed acceptance (honest)            = True
+  composed bound                          = eps_total <= 0 + 2^-248 + 2^-224.00   [union bound across classes; FS carried inside class terms]
+  class bounds (q = 8)                  = {'structural': '0', 'batching': '2^-248', 'folding': '2^-224.00'}
+  with the folding class forced to fail   = accepted False, failed classes ['folding']
+  Link-5 hop                              = density_aggregation link4_density_processor -> verifier_path_manifest; manifest hops 1
+
+Not claimed: this composes the per-class bounds as bind_sourced_bounds states
+them; it does not re-derive them. No figure or gate change.
+NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. Gate D12 recomputes the
+composition on every run (42 -> 43 checks).

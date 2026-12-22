@@ -193,3 +193,136 @@ def bind_sourced_bounds(fri_config, query_count: Optional[int] = None) -> Dict[C
         ClassKind.BATCHING: "2^-%d" % sz_batch_bits,
         ClassKind.FOLDING: "2^-%.2f" % fri_config.total_bits(),
     }
+
+
+def _find_fri_config():
+    """Locate a module-level FRI config object that carries a working total_bits()."""
+    import importlib
+    for modname in ("harmos.lib.kun.fri_config", "harmos.lib.kun.raw_config"):
+        try:
+            mod = importlib.import_module(modname)
+        except Exception:
+            continue
+        for n in dir(mod):
+            o = getattr(mod, n)
+            tb = getattr(o, "total_bits", None)
+            if callable(tb):
+                try:
+                    float(tb())
+                except Exception:
+                    continue
+                return modname, n, o
+    return None
+
+
+def link3_to_link4_handoff(trace_count: int, domain_size: int, density_target: float,
+                           commitment: bytes, fri_config, query_count=None,
+                           batching_accepted: bool = True,
+                           folding_accepted: bool = True) -> dict:
+    """Link 3 -> Link 4 density handoff composition.
+
+    PRODUCER for verifier_path.add_hop_from_link4, which expects a dict
+    carrying a 'density_aggregation' key. Validates the Link-3 l = T - 1
+    invariant, binds the sourced class bounds from the real fri_config and the
+    proof's own query count, then composes the acceptance under the union bound.
+    """
+    import hashlib
+    from harmos.lib.kun.density_processor import (
+        create_density_handoff, validate_density_handoff)
+    h = create_density_handoff(trace_count, domain_size, density_target, commitment)
+    validated = validate_density_handoff(h)
+    bounds = bind_sourced_bounds(fri_config, query_count=query_count)
+    verdicts = [
+        ClassVerdict(ClassKind.STRUCTURAL, True, [], "deterministic identity"),
+        ClassVerdict(ClassKind.BATCHING, bool(batching_accepted),
+                     [] if batching_accepted else [0],
+                     "" if batching_accepted else "batching class failed"),
+        ClassVerdict(ClassKind.FOLDING, bool(folding_accepted),
+                     [] if folding_accepted else [0],
+                     "" if folding_accepted else "folding class failed"),
+    ]
+    res = composed_acceptance(verdicts, bounds)
+    return {
+        "density_aggregation": {
+            "trace_count": h.trace_count,
+            "l_parameter": h.l_parameter,
+            "domain_size": h.domain_size,
+            "density_target": h.density_target,
+            "commitment_sha256": hashlib.sha256(h.commitment).hexdigest()[:32],
+            "l_is_T_minus_1": h.l_parameter == h.trace_count - 1,
+            "validated": validated,
+        },
+        "query_count": query_count,
+        "class_bounds": {k.value: v for k, v in bounds.items()},
+        "accepted": res.accepted,
+        "failed_classes": [k.value for k in res.failed_classes],
+        "bound_expression": res.bound_expression,
+        "bound_terms": [[k, t] for k, t in res.bound_terms],
+        "review_compliance": "LINK4_COMPOSED",
+    }
+
+
+def link4_composition_record(trace_count: int = 4, domain_size: int = 256,
+                             density_target: float = 0.5,
+                             query_count: int = 8) -> dict:
+    """Execute the Link 3 -> Link 4 handoff and the Link-5 verifier hop."""
+    from harmos.lib.kun import batched as kb
+    from harmos.lib.kun.verifier_path import VerifierPathManifest
+
+    traces = [[((t + 1) * ((i * i) % 97)) % kb.P for i in range(domain_size)]
+              for t in range(trace_count)]
+    pr = kb.batched_prove(traces, n0=domain_size, final_size=16,
+                          q=query_count, fold_factor=2)
+    ok_v, why_v = kb.batched_verify(pr)
+    found = _find_fri_config()
+    if found is None:
+        import importlib
+        cands = []
+        for modname in ("harmos.lib.kun.fri_config", "harmos.lib.kun.raw_config"):
+            try:
+                mod = importlib.import_module(modname)
+                cands.append("%s: %s" % (modname, [n for n in dir(mod)
+                                                  if not n.startswith("_")][:40]))
+            except Exception as exc:
+                cands.append("%s: import failed %r" % (modname, exc))
+        return {"fri_config_found": False, "fri_config_candidates": cands,
+                "figure_or_gate_change": "none"}
+    modname, attr, cfg = found
+    out = link3_to_link4_handoff(
+        trace_count=pr.trace_count, domain_size=pr.n0,
+        density_target=density_target, commitment=pr.root0,
+        fri_config=cfg, query_count=pr.q,
+        batching_accepted=ok_v, folding_accepted=ok_v)
+    out_fail = link3_to_link4_handoff(
+        trace_count=pr.trace_count, domain_size=pr.n0,
+        density_target=density_target, commitment=pr.root0,
+        fri_config=cfg, query_count=pr.q,
+        batching_accepted=True, folding_accepted=False)
+    man = VerifierPathManifest()
+    hop = man.add_hop_from_link4(out)
+    manifest = man.generate_manifest()
+    return {
+        "fri_config_found": True,
+        "fri_config_source": "%s.%s" % (modname, attr),
+        "fri_config_total_bits": float(cfg.total_bits()),
+        "instance": {"trace_count": pr.trace_count, "n0": pr.n0, "q": pr.q},
+        "batched_verify": {"ok": ok_v, "why": why_v},
+        "handoff_ok": out,
+        "handoff_with_folding_failed": {
+            "accepted": out_fail["accepted"],
+            "failed_classes": out_fail["failed_classes"],
+            "bound_expression": out_fail["bound_expression"],
+        },
+        "verifier_path_hop": {
+            "hop_type": hop.hop_type.value,
+            "source_module": hop.source_module,
+            "target_module": hop.target_module,
+            "manifest_hops": manifest["summary"]["total_hops"],
+        },
+        "l_invariant_held": out["density_aggregation"]["l_is_T_minus_1"],
+        "density_handoff_validated": out["density_aggregation"]["validated"],
+        "figure_or_gate_change": "none",
+        "scope": "Link 3 -> Link 4 density handoff composed and emitted to the "
+                 "Link-5 verifier path; NO figure or gate change; "
+                 "NO_I300_END_TO_END_FIGURE_ESTABLISHED stands",
+    }

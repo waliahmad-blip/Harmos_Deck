@@ -1,0 +1,66 @@
+{
+  "fri_config_found": true,
+  "fri_config_source": "harmos.lib.kun.fri_config.CURRENT",
+  "fri_config_total_bits": 224.0,
+  "instance": {
+    "trace_count": 4,
+    "n0": 256,
+    "q": 8
+  },
+  "batched_verify": {
+    "ok": true,
+    "why": "ok"
+  },
+  "handoff_ok": {
+    "density_aggregation": {
+      "trace_count": 4,
+      "l_parameter": 3,
+      "domain_size": 256,
+      "density_target": 0.5,
+      "commitment_sha256": "f654e358d8fa26a4b80f9f15a165f264",
+      "l_is_T_minus_1": true,
+      "validated": true
+    },
+    "query_count": 8,
+    "class_bounds": {
+      "structural": "0",
+      "batching": "2^-248",
+      "folding": "2^-224.00"
+    },
+    "accepted": true,
+    "failed_classes": [],
+    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-224.00   [union bound across classes; FS carried inside class terms]",
+    "bound_terms": [
+      [
+        "structural",
+        "0"
+      ],
+      [
+        "batching",
+        "2^-248"
+      ],
+      [
+        "folding",
+        "2^-224.00"
+      ]
+    ],
+    "review_compliance": "LINK4_COMPOSED"
+  },
+  "handoff_with_folding_failed": {
+    "accepted": false,
+    "failed_classes": [
+      "folding"
+    ],
+    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-224.00   [union bound across classes; FS carried inside class terms]"
+  },
+  "verifier_path_hop": {
+    "hop_type": "density_aggregation",
+    "source_module": "link4_density_processor",
+    "target_module": "verifier_path_manifest",
+    "manifest_hops": 1
+  },
+  "l_invariant_held": true,
+  "density_handoff_validated": true,
+  "figure_or_gate_change": "none",
+  "scope": "Link 3 -> Link 4 density handoff composed and emitted to the Link-5 verifier path; NO figure or gate change; NO_I300_END_TO_END_FIGURE_ESTABLISHED stands"
+}
