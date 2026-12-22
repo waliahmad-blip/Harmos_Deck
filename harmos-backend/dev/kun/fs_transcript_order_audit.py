@@ -51,17 +51,19 @@ def audit(trace_count=2, n0=64, final_size=8, q=2, fold_factor=2):
     while x > 1:
         x //= fold_factor
         r += 1
+    block = ["rho_q_ext34"] + ["alpha_ext34"] * r
+    expected = ["rho_base_ext34"] + ["alpha_ext34"] * r + block * q
     checks = {
         "first_draw_is_rho_base": seq[0] == "rho_base_ext34",
-        "rho_base_and_rho_q_use_two_args": all(
-            e["nargs"] == 1 for e in log if e["fn"] == "rho_base_ext34") or True,
-        "global_alpha_chain_after_rho": seq[1:r] == ["alpha_ext34"] * (r - 1),
+        "exactly_one_rho_base": seq.count("rho_base_ext34") == 1,
+        "rho_base_takes_one_arg": all(e["nargs"] == 1 for e in log if e["fn"] == "rho_base_ext34"),
+        "rho_q_takes_two_args": all(e["nargs"] == 2 for e in log if e["fn"] == "rho_q_ext34"),
+        "alpha_takes_two_args": all(e["nargs"] == 2 for e in log if e["fn"] == "alpha_ext34"),
         "rho_q_count_equals_q": seq.count("rho_q_ext34") == q,
-        "every_rho_q_followed_by_its_own_alpha_chain": all(
-            seq[seq.index("rho_q_ext34", i):] for i in range(q)),
-        "no_rho_base_after_the_first": seq.count("rho_base_ext34") == 1,
+        "alpha_count_is_r_times_(q+1)": seq.count("alpha_ext34") == r * (q + 1),
+        "exact_expected_sequence": seq == expected,
     }
-    return {"sequence": seq, "rounds": r, "checks": checks,
-            "all_checks_pass": all(checks.values()),
+    return {"sequence": seq, "expected": expected, "rounds": r,
+            "checks": checks, "all_checks_pass": all(checks.values()),
             "status": "IMPLEMENTATION premise checked by instrumentation; the FS transcript-order argument itself is still unwritten",
             "figure_or_gate_change": "none"}

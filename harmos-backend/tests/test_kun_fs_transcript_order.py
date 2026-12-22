@@ -14,6 +14,8 @@ def test_order_audit_passes():
     assert rec["sequence"][0] == "rho_base_ext34"
     assert rec["sequence"].count("rho_q_ext34") == 2
     assert rec["sequence"].count("rho_base_ext34") == 1
+    assert rec["sequence"] == rec["expected"], "sequence must match exactly"
+    assert rec["sequence"].count("alpha_ext34") == rec["rounds"] * 3
 
 
 def test_sequence_is_deterministic():
