@@ -12,6 +12,7 @@ D-checks: the statement-binding contract points (S16/S4C).
 from __future__ import annotations
 import datetime
 import hashlib
+import json
 import math
 import pathlib
 import random
@@ -191,6 +192,22 @@ chk("D12 link4 composition: density handoff composed, l=T-1 held, Link-5 hop emi
        _l4c.get("handoff_ok", {}).get("accepted"),
        not _l4c.get("handoff_with_folding_failed", {}).get("accepted", True),
        _l4c.get("verifier_path_hop", {}).get("source_module")))
+
+_cand = json.loads((BACKEND / "dev" / "kun" / "k6_q512_field_candidate.json").read_text(encoding="utf-8"))
+_FP = 3221225473
+_r34 = assess_v2(1024, log2_field=34 * math.log2(_FP), field_cardinality=_FP ** 34)
+_r33 = assess_v2(1024, log2_field=33 * math.log2(_FP), field_cardinality=_FP ** 33)
+chk("D13 512-bit QUANTUM (T=1024): d=34 minimal over FP, exactly expressible, digest gap recorded",
+    abs(float(_r34["commit_phase_bits"]) - 1052.30) < 0.05
+    and _r34["min_queries_justified"] == 3143
+    and _r33["outcome"] == "NOT_CERTIFIABLE"
+    and len(_cand["polynomial_ascending"]) == 35
+    and all(_cand["certificate"].values())
+    and _cand["digest_requirement"]["gap_bits"] == 512,
+    "d34 cpb=%s q=%s d33=%s polylen=%d cert=%s gap=%s"
+    % (_r34["commit_phase_bits"], _r34["min_queries_justified"], _r33["outcome"],
+       len(_cand["polynomial_ascending"]), all(_cand["certificate"].values()),
+       _cand["digest_requirement"]["gap_bits"]))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

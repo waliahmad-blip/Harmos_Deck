@@ -1,0 +1,89 @@
+{
+  "founder_ruling": "512-bit QUANTUM soundness; KoalaBear, Poseidon2 and cited FRI theorems must not be load-bearing for the KUN security claim",
+  "target_classical_bits": 1024,
+  "target_quantum_bits": 512,
+  "base_field": "Harmos FP = 3221225473 = 3*2^30 + 1 (two-adicity 30, GEN 5); KoalaBear NOT used",
+  "degree": 34,
+  "polynomial_ascending": [
+    2,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1
+  ],
+  "polynomial_expression": "x^34 + x + 2",
+  "certificate": {
+    "x^{p^34} == x mod f": true,
+    "gcd(x^{p^17} - x, f) == 1  (q=2)": true,
+    "gcd(x^{p^2} - x, f) == 1  (q=17)": true
+  },
+  "sweep_over_FP": {
+    "32": {
+      "log2_field": 1010.719,
+      "commit_phase_bits": 989.13,
+      "outcome": "NOT_CERTIFIABLE",
+      "min_queries_justified": null
+    },
+    "33": {
+      "log2_field": 1042.304,
+      "commit_phase_bits": 1020.72,
+      "outcome": "NOT_CERTIFIABLE",
+      "min_queries_justified": null
+    },
+    "34": {
+      "log2_field": 1073.889,
+      "commit_phase_bits": 1052.3,
+      "outcome": "EXCEEDS_CAP",
+      "min_queries_justified": 3143
+    },
+    "35": {
+      "log2_field": 1105.474,
+      "commit_phase_bits": 1083.89,
+      "outcome": "EXCEEDS_CAP",
+      "min_queries_justified": 3143
+    }
+  },
+  "min_degree_clearing_commit_phase": 34,
+  "derived_min_queries": 3143,
+  "adopted_count": 1000,
+  "adopted_count_sufficient": false,
+  "digest_requirement": {
+    "rule": "BHT quantum collision ~ 2^(n/3) => n >= 3*512 = 1536 bits",
+    "required_bits": 1536,
+    "r4_digest_bits": 1024,
+    "r4_quantum_collision_bits": 341.3333,
+    "gap_bits": 512
+  },
+  "status": "CANDIDATE ONLY -- not adopted; the production field swap and digest widening are separate landings",
+  "figure_or_gate_change": "none"
+}

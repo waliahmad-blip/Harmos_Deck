@@ -199,23 +199,36 @@ COMMIT_PHASE_EVENT = ("FRI commit-phase algebraic error, eq. 8 term "
                       "(Review-5 naming correction)")
 
 
-def commit_phase_fraction(log2_field: float) -> Fraction:
-    """3N/|F| as an exact-ish Fraction given log2(|F|). N is the integer
-    domain cardinality (Review-5 correction 3)."""
-    num = 3 * DOMAIN_CARDINALITY_N
-    den = int(round(2 ** log2_field))
-    return Fraction(num, den)
+def commit_phase_fraction(log2_field: float, field_cardinality: "int | None" = None) -> Fraction:
+    """FRI commit-phase algebraic error 3*|L^(0)|/|F| as an exact Fraction.
+
+    EXACT INTEGER PATH (added for the founder's 512-bit QUANTUM ruling):
+    pass field_cardinality = p**d. The float path 2**log2_field overflows for
+    log2|F| > ~1023, and a 512-bit quantum figure needs T = 1024 classical,
+    i.e. log2|F| > 1045.6. The float path is kept and now raises a clear error
+    instead of OverflowError.
+    """
+    if field_cardinality is not None:
+        den = int(field_cardinality)
+    else:
+        if log2_field > 1000.0:
+            raise ValueError(
+                "log2_field=%.3f exceeds the float-exponent path; pass "
+                "field_cardinality=p**d as an exact int" % log2_field)
+        den = int(round(2 ** log2_field))
+    return Fraction(3 * DOMAIN_CARDINALITY_N, den)
 
 
 def assess_v2(target_bits: int, log2_field: float,
               a: Fraction = A_THEOREM_3_3_EXACT,
-              hypotheses_open: int | None = None) -> dict:
+              hypotheses_open: int | None = None,
+    field_cardinality: int | None = None) -> dict:
     """Review-5 composition: epsilon_total <= epsilon_fixed + a^q.
     Step 1: require epsilon_fixed < 2^-target (else NOT_CERTIFIABLE —
     no query count fixes a dominating fixed term).
     Step 2: solve a^q <= 2^-target - epsilon_fixed for the smallest q."""
     target_frac = Fraction(1, 2 ** target_bits)
-    fixed_frac = commit_phase_fraction(log2_field)
+    fixed_frac = commit_phase_fraction(log2_field, field_cardinality=field_cardinality)
     base = {
         "theorem": "FRI Theorem 3.3 (ECCC TR17-134 rev2 eq. 8-10)",
         "target_bits": target_bits,
@@ -226,7 +239,7 @@ def assess_v2(target_bits: int, log2_field: float,
         "bits_per_query": round(-math.log2(float(a)), 4),
         "commit_phase_event": COMMIT_PHASE_EVENT,
         "commit_phase_fraction": f"{fixed_frac.numerator}/{fixed_frac.denominator}",
-        "commit_phase_bits": round(-math.log2(float(fixed_frac)), 2)
+        "commit_phase_bits": round((math.log2(fixed_frac.denominator) - math.log2(fixed_frac.numerator)), 2)
         if fixed_frac > 0 else None,
         "hypotheses_open": hypotheses_open,
     }
@@ -234,7 +247,7 @@ def assess_v2(target_bits: int, log2_field: float,
         base.update({
             "outcome": "NOT_CERTIFIABLE",
             "reason": ("commit-phase term alone (2^"
-                       f"{round(-math.log2(float(fixed_frac)), 2)}) already "
+                       f"{round((math.log2(fixed_frac.denominator) - math.log2(fixed_frac.numerator)), 2)}) already "
                        f"exceeds the {target_bits}-bit budget — unreachable by "
                        "increasing queries (Review-5 composition rule)"),
         })

@@ -1326,3 +1326,40 @@ Not claimed: this composes the per-class bounds as bind_sourced_bounds states
 them; it does not re-derive them. No figure or gate change.
 NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. Gate D12 recomputes the
 composition on every run (42 -> 43 checks).
+
+
+## S43 - Founder ruling: 512-bit QUANTUM soundness (T = 1024 classical)
+
+Founder ruling, recorded as the ruling: KUN targets 512-bit QUANTUM soundness and
+KoalaBear, Poseidon2 and any cited FRI theorem must not be load-bearing for the
+KUN security claim. The AI advisor has no authority over this decision; the
+arithmetic below is reported as computed either way.
+
+1. Target. Grover halves the work, so 512-bit quantum means T = 1024 classical.
+   The previous field capped the classical figure at 319.29 bits (S37/S38), so
+   the challenge field must grow. Base field: the Harmos field FP = 3*2^30 + 1
+   (KOALABEAR IS NOT USED).
+
+   Minimum degree with commit_phase_bits > 1024 over FP:
+     d = 33: log2|F| = 1042.304, commit_phase = 1020.72 -> NOT_CERTIFIABLE
+     d = 34: log2|F| = 1073.889, commit_phase = 1052.30 -> EXCEEDS_CAP, min_q 3143
+   Derived minimum query count 3143 > adopted_count 1000; the record says
+   adopted_count_sufficient = false.
+
+2. Calculator expressiveness. Two float overflows blocked the target and are
+   fixed with exact integer arithmetic (gate stayed 43/43, no existing number
+   moved): commit_phase_fraction now accepts field_cardinality = p**d, and
+   commit_phase_bits is computed from integer logs.
+
+3. Field constant. Degree-34 irreducible polynomial over FP, certified by the
+   Frobenius criterion (x^(p^34) == x mod f, gcd witnesses for q = 2 and 17):
+       f(x) = x^34 + x + 2      (dev/kun/k6_q512_field_candidate.json)
+   CANDIDATE ONLY. The production field swap is a separate landing.
+
+4. Commitment width. 512-bit quantum COLLISION resistance needs n >= 3*512 =
+   1536 bits under BHT. The R4 digest is 1024 bits = 341.33 quantum bits.
+   GAP = 512 bits; the digest must widen in the same program.
+
+No 512-bit figure is claimed here: field not swapped, digest not widened, query
+count not adopted. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands. Gate D13
+recomputes the target arithmetic (43 -> 44 checks).

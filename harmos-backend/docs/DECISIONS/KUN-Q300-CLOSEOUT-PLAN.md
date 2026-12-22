@@ -152,3 +152,14 @@ fri_config harmos.lib.kun.fri_config.CURRENT at q = 8 -> union-bound composed ac
 density_aggregation (link4_density_processor -> verifier_path_manifest). Honest: accepted True; folding forced to fail:
 accepted False, failed ['folding']. Bound: eps_total <= 0 + 2^-248 + 2^-224.00   [union bound across classes; FS carried inside class terms].
 No figure or gate change; gate D12 recomputes it (43 checks).
+
+
+## Founder ruling: 512-bit QUANTUM (S43)
+
+Target T = 1024 classical. Over the Harmos field FP (KoalaBear NOT used):
+d = 33 commit_phase 1020.72 NOT_CERTIFIABLE; d = 34 commit_phase 1052.30
+EXCEEDS_CAP with min_q = 3143 (adopted 1000 is NOT sufficient).
+Certified irreducible candidate: x^34 + x + 2 over FP.
+Digest gap recorded: 512-bit quantum collision needs 1536 bits; R4 is 1024.
+Field swap and digest widening are the remaining landings; no figure claimed.
+Gate D13 recomputes the target arithmetic (44 checks).
