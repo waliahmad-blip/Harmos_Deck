@@ -176,7 +176,7 @@ def test_challenge_draws_are_full_128_bit() -> None:
     root_r = b"\x5a" * 64
     parts_r = (root_r, (0).to_bytes(4, "big"))
     expect_rho11 = tuple(
-        int.from_bytes(hashlib.sha512(cs.TAG_RHO_EXT11 + b"".join(parts_r) + bytes([c])).digest()[:16], "big") % kb.P
+        int.from_bytes(hashlib.sha512(cs.TAG_RHO_EXT11 + b"".join(parts_r) + bytes([c])).digest(), "big") % kb.P
         for c in range(11))
     assert kb._challenge(b"kun/batch/rho", root_r, b"\x00" * 4) == expect_rho11
     assert cs.rho_q_ext11(root_r, 0) == expect_rho11
@@ -186,7 +186,7 @@ def test_challenge_draws_are_full_128_bit() -> None:
     k = 3
     parts_a = (root, k.to_bytes(4, "big"))
     expect11 = tuple(
-        int.from_bytes(hashlib.sha512(cs.TAG_ALPHA_EXT11 + b"".join(parts_a) + bytes([c])).digest()[:16], "big") % kb.P
+        int.from_bytes(hashlib.sha512(cs.TAG_ALPHA_EXT11 + b"".join(parts_a) + bytes([c])).digest(), "big") % kb.P
         for c in range(11))
     assert cs.alpha_ext11(root, k) == expect11
 
@@ -196,8 +196,8 @@ def test_challenge_draws_are_full_128_bit() -> None:
     assert d0[0] != 0, "first draw window silently narrowed"
 
     # bias bound: P / 2^128 < 2^-96
-    bias_bits = -math.log2(kb.P / 2 ** 128)
-    assert bias_bits > 96, f"mod-bias only {bias_bits:.1f} bits down"
+    bias_bits = -math.log2(kb.P / 2 ** 512)
+    assert bias_bits > 480, f"mod-bias only {bias_bits:.1f} bits down"
 
     # ext challenge space is exactly log2(P^11) ~= 340.88 (R2 deployed)
     from harmos.lib.kun import ext_field11 as ef11
