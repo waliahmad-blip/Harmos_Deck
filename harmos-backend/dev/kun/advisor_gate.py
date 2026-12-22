@@ -220,6 +220,16 @@ chk("D14 ext_field34: axioms hold, x^34 + x + 2, order = 34*log2(FP)",
     "deg=%d modlen=%d axioms=%s order=%.3f"
     % (_ef34.DEG, len(_ef34.MOD), _ef34_rec["all_axioms_hold"], _ef34_rec["log2_order"]))
 
+_dcap = json.loads((BACKEND / "dev" / "kun" / "k6_q512_digest_cap_record.json").read_text(encoding="utf-8"))
+chk("D15 digest construction cap: width-only 341.33 vs construction-qualified 170.67 quantum bits",
+    abs(_dcap["width_only_quantum_bits"] - 1024 / 3.0) < 0.01
+    and abs(_dcap["construction_qualified_quantum_bits"] - 512 / 3.0) < 0.01
+    and _dcap["required_for_target"]["output_bits"] == 1536
+    and _dcap["required_for_target"]["classical_collision_bits"] == 768,
+    "width=%.2f construction=%.2f required_out=%s"
+    % (_dcap["width_only_quantum_bits"], _dcap["construction_qualified_quantum_bits"],
+       _dcap["required_for_target"]["output_bits"]))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

@@ -1384,3 +1384,26 @@ NOT yet done: wiring into challenge_sites (width-34 exact-uniform draw),
 batched.py (_combine_ext / _challenge), the Rust mirror, gate B7 re-pin, and the
 commitment widening to >= 1536 bits (S43 item 4). Gate D14 recomputes the axioms
 and the order (44 -> 45 checks).
+
+
+## S45 - Digest construction cap: width alone cannot reach 512-bit quantum
+
+The width screen (S35) used generic bounds on an n-bit digest: classical
+collision n/2, quantum collision (BHT) n/3. Those bounds only hold if the
+CONSTRUCTION delivers n-bit collision resistance.
+
+The R4 digest is _sha(b) = SHA512(WIDE_A||b) || SHA512(WIDE_B||b||a): 1024 bits
+of output built from two SHA-512 calls, so its collision strength is bounded by
+ONE SHA-512 block = 2^256 classical (this is the S31 record). Therefore:
+
+  width-only quantum (generic n/3 on 1024 bits)      341.3333 bits
+  construction-qualified quantum (2^512/3 BHT)       170.6667 bits   <-- the real number
+  concatenating a third SHA-512 block (1536 bits)    still 170.6667 bits
+  required for 512-bit quantum collision              output 1536 bits AND
+                                                      genuine 768-bit classical collision
+
+So the 512-bit QUANTUM target cannot be met by widening the digest: the hash
+function itself must change to something with 1536-bit capacity (a sponge, not
+concatenated SHA-512). This is a founder decision; no hash is chosen here and no
+figure is claimed. Record: dev/kun/k6_q512_digest_cap_record.json. Gate D15
+recomputes both figures (45 -> 46 checks).

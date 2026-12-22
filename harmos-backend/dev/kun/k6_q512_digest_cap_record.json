@@ -1,0 +1,24 @@
+{
+  "r4_construction": "_sha(b) = SHA512(WIDE_A||b) || SHA512(WIDE_B||b||a); 1024-bit output, bounded by one SHA-512 block",
+  "r4_output_bits": 1024,
+  "r4_classical_collision_bits": 256,
+  "width_only_quantum_bits": 341.3333,
+  "width_only_classical_bits": 512.0,
+  "effective_bits_for_bht": 512,
+  "construction_qualified_quantum_bits": 170.6667,
+  "target_quantum_bits": 512,
+  "gap_bits": 341.3333,
+  "chained_sha512_1536_still": {
+    "output_bits": 1536,
+    "classical_collision_bits": 256,
+    "quantum_bits": 170.6667,
+    "note": "concatenating a third SHA-512 block does NOT help: the bottleneck is one SHA-512 block"
+  },
+  "required_for_target": {
+    "output_bits": 1536,
+    "classical_collision_bits": 768,
+    "note": "needs a hash with genuine 768-bit classical collision resistance (1536-bit capacity), not SHA-512 blocks"
+  },
+  "figure_or_gate_change": "none",
+  "scope": "digest-construction cap only; the hash choice is a founder decision"
+}

@@ -173,3 +173,12 @@ distributivity, a*inv(a)=1, x^34 = -(x+2)); log2 order 1073.889.
 Not yet wired into challenge_sites / batched.py / Rust mirror.
 Digest widening to >= 1536 bits still open (S43 item 4).
 Gate D14 recomputes the axioms (45 checks).
+
+
+## Digest construction cap (S45)
+
+Width-only quantum 341.3333 bits vs construction-qualified 170.6667 bits
+(SHA-512 blocks bound collision at 2^256). A third SHA-512 block does not help.
+512-bit quantum collision needs 1536-bit output AND 768-bit classical collision
+resistance: the hash must change, not just its width. Founder decision pending.
+Gate D15 recomputes both figures (46 checks).
