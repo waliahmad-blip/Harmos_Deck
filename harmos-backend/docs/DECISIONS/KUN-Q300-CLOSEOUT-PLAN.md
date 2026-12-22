@@ -119,3 +119,16 @@ it. profile_registry.q300_allowlist_blocker() states the reason and a fail-close
 import guard backs it; advisor gate D7/D8 recompute the constants (39 checks).
 Two founder decisions would lift this: raise the challenge field (d >= 21 clears
 the ceiling at 629.18 bits) and accept q_min = 1842 > adopted_count 1000.
+
+
+## Link 3 execution record (S40)
+
+dev/kun/relation_link3_record.json is produced by relation_link3.link3_record():
+T = 4, l = T-1 = 3, domain-derived value would be 255 (not used), rho coeff-0
+projection re-derived and matched = True, batched_verify = True.
+Preconditions: curve_structure STRUCTURAL, coefficient_distribution_fs_binding ENFORCED,
+field_size MEASURED, per_column_conclusions NOT_DELIVERED.
+delta_conclusion_delivered = False -- the full-opening batched profile is the
+remaining Link-3 work. Open question recorded: calculator l_sum = 2*rounds (= 40)
+vs Link 3 l = T-1; not established that they are the same quantity.
+No figure or gate change; gate D9/D10 recompute the invariants (41 checks).

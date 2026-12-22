@@ -24,6 +24,7 @@ from harmos.lib.kun import batched as kb  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))
 from k6_i300_budget_calculator import assess_v2  # noqa: E402
 from harmos.lib.kun import profile_registry as pr  # noqa: E402
+from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -150,6 +151,19 @@ chk("D8 KUN-Q300-EXP allowlist empty AND the emptiness is justified",
     and pr.QUANTUM_CEILING_BITS_AT_D11 < pr.Q300_QUANTUM_TARGET_BITS,
     "entries=%d blocker=%s"
     % (len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk)))
+
+_l3 = _link3_record()
+chk("D9 link3 record: l = T-1, NOT domain-derived, delta NOT delivered",
+    _l3["l_equals_T_minus_1"] is True
+    and _l3["l_is_domain_derived"] is False
+    and _l3["delta_conclusion_delivered"] is False,
+    "T=%s l=%s domain=%s" % (_l3["trace_count"], _l3["l_parameter"], _l3["domain_size"]))
+chk("D10 link3 record: rho coeff-0 projection re-derived and batched_verify agrees",
+    _l3["rho_rederived_matches"] is True
+    and _l3["rho_ext11_draw_len"] == 11
+    and _l3["batched_verify_ok"] is True,
+    "rho_match=%r draw_len=%s verify=%r"
+    % (_l3["rho_rederived_matches"], _l3["rho_ext11_draw_len"], _l3["batched_verify_ok"]))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

@@ -1,0 +1,47 @@
+{
+  "instance": {
+    "trace_count": 4,
+    "n0": 256,
+    "final_size": 16,
+    "fold_factor": 2,
+    "q": 8,
+    "rounds_decomposed": 4
+  },
+  "trace_count": 4,
+  "domain_size": 256,
+  "l_parameter": 3,
+  "l_equals_T_minus_1": true,
+  "domain_derived_l_would_be": 255,
+  "l_is_domain_derived": false,
+  "curve_degree": 3,
+  "rho_rederived_matches": true,
+  "rho_source": "batched.batched_prove: rho = _challenge(b'kun/batch/rho', root0)",
+  "rho_ext11_draw_len": 11,
+  "rho_projection": "pr.rho (int) is the coeff-0 projection of the F_{p^11} draw; batched_verify re-derives the full 11-tuple (batched.py:421)",
+  "batched_verify_ok": true,
+  "batched_verify_why": "ok",
+  "calculator_l_sum_at_bci20_defaults": 40,
+  "calculator_l_sum_source": "dev/kun/k6_i300_budget_calculator.py:350 l_sum = 2 * rounds (rounds default 20); the mapping l_sum <-> curve degree l = T-1 is NOT established by this record",
+  "preconditions": {
+    "curve_structure": {
+      "status": "STRUCTURAL",
+      "detail": "rho-combined word is a degree-(T-1) parameterized curve: T=4, l=3"
+    },
+    "coefficient_distribution_fs_binding": {
+      "status": "ENFORCED",
+      "detail": "rho coeff-0 projection re-derived from root0: matches=True; batched_verify=True"
+    },
+    "field_size": {
+      "status": "MEASURED",
+      "detail": "F_{p^11}, log2 = 340.875531561941898 bits"
+    },
+    "per_column_conclusions": {
+      "status": "NOT_DELIVERED",
+      "detail": "per-query sampled path only; the level-wide proximity conclusion needs the full-opening profile"
+    }
+  },
+  "delta_conclusion_delivered": false,
+  "delta_conclusion_reason": "a single sampled path per query cannot bound the global distance of the level; the full-opening batched profile (all final_size terminal values opened plus a whole-level proximity argument, the shape of 985b571) is required -- KUN-LINK3-PREP.md",
+  "figure_or_gate_change": "none",
+  "scope": "small-instance execution record; NO verdict, figure or gate change; NO_I300_END_TO_END_FIGURE_ESTABLISHED stands"
+}

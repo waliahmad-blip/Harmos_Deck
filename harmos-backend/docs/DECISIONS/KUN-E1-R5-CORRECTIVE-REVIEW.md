@@ -1217,3 +1217,47 @@ Founder decisions needed before Q300 can be allowlisted (neither is authorised
 here): (i) raise the challenge field, d >= 21 clears the commit-phase ceiling at
 629.18 bits; (ii) accept the derived minimum q_min = 1842, which is above the
 adopted adopted_count = 1000.
+
+
+## S40 - Link 3 execution record (mapping executed; delta conclusion NOT delivered)
+
+dev/kun/relation_link3_record.json is produced by
+harmos.lib.kun.relation_link3.link3_record(), mirroring link1_record() and the
+Link-2 record: one real batched_prove executed, not a hand-written table.
+
+Executed instance: trace_count T = 4, n0 = 256, final_size = 16,
+fold_factor = 2, q = 8, rounds_decomposed = 4.
+
+  l_parameter                    = 3        (T - 1)
+  domain-derived value would be  = 255      (n0 - 1) -- NOT used
+  l_is_domain_derived            = False
+  rho coeff-0 projection match   = True      (11-tuple draw, len 11)
+  batched_verify(pr)             = True
+
+The first run of this record reported rho_rederived_matches = false. Investigation
+showed pr.rho (int) is the coeff-0 PROJECTION of the F_{p^11} draw while
+_challenge(b"kun/batch/rho", root0) returns the full 11-tuple, and batched_verify
+re-derives that tuple at batched.py:421. The comparison is now projection-aware
+and batched_verify(pr) is executed as well. The earlier false was a type mismatch
+in this record, NOT a failure of the production binding -- and it was reported,
+not silenced.
+
+Thm 1.5 preconditions, each with its actual status:
+  curve_structure                        STRUCTURAL  (degree-(T-1) curve, l = T-1)
+  coefficient_distribution_fs_binding    ENFORCED       (rho projection + batched_verify)
+  field_size                             MEASURED    (F_{p^11}, 340.875531561941898 bits)
+  per_column_conclusions                 NOT_DELIVERED
+
+OPEN QUESTION, recorded not resolved: the Link-3 prep doc maps the l*eps factor
+onto the calculator's l_sum term. In dev/kun/k6_i300_budget_calculator.py:350 that
+term is l_sum = 2 * rounds (rounds default 20 -> 40), while Link 3's l is
+T - 1 = 3 here. Whether l_sum and l are the same quantity is NOT established by
+this record, and no claim is made that they are.
+
+delta_conclusion_delivered = False. Reason recorded in the JSON: a single sampled
+path per query cannot bound the global distance of the level; the full-opening
+batched profile (all final_size terminal values opened plus a whole-level proximity
+argument, the shape of 985b571) is required.
+
+No verdict, figure or gate change. NO_I300_END_TO_END_FIGURE_ESTABLISHED stands.
+Gate D9/D10 recompute the record invariants on every run (39 -> 41 checks).
