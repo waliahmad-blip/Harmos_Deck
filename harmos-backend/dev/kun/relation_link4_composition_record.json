@@ -17,7 +17,7 @@
       "l_parameter": 3,
       "domain_size": 256,
       "density_target": 0.5,
-      "commitment_sha256": "f654e358d8fa26a4b80f9f15a165f264",
+      "commitment_len": 128,
       "l_is_T_minus_1": true,
       "validated": true
     },

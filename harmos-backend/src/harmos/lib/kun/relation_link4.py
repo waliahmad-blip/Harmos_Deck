@@ -226,7 +226,6 @@ def link3_to_link4_handoff(trace_count: int, domain_size: int, density_target: f
     invariant, binds the sourced class bounds from the real fri_config and the
     proof's own query count, then composes the acceptance under the union bound.
     """
-    import hashlib
     from harmos.lib.kun.density_processor import (
         create_density_handoff, validate_density_handoff)
     h = create_density_handoff(trace_count, domain_size, density_target, commitment)
@@ -248,7 +247,7 @@ def link3_to_link4_handoff(trace_count: int, domain_size: int, density_target: f
             "l_parameter": h.l_parameter,
             "domain_size": h.domain_size,
             "density_target": h.density_target,
-            "commitment_sha256": hashlib.sha256(h.commitment).hexdigest()[:32],
+            "commitment_len": len(h.commitment),
             "l_is_T_minus_1": h.l_parameter == h.trace_count - 1,
             "validated": validated,
         },
