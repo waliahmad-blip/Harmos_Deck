@@ -1,0 +1,33 @@
+{
+  "marker": "KUN_FL_STAGEA2_RUST_DEEP_MEASURED",
+  "stage": "KUN-FL Stage A2",
+  "generated_utc": "2026-12-22T23:28:52Z",
+  "repo_head": "e5d2fb94",
+  "module": "harmos_kun_rs::fri_lifted_deep",
+  "oracle": "harmos-backend/src/harmos/lib/kun/fri_lifted_deep.py (Stage 1c-C)",
+  "covered": [
+    "statement commitment parity",
+    "whole-proof fingerprint equality (bound and unbound)",
+    "verdict equality",
+    "4 rust unit tests: round-trip, wrong statement root, projected terminal, nonconstant folded column"
+  ],
+  "reuses_proven_helpers": [
+    "crate::fri::domain",
+    "crate::fri::lagrange_coeffs",
+    "crate::fri::horner"
+  ],
+  "measured": {
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "element_arity": 34,
+    "cargo_warnings": 0,
+    "cargo_tests": "4 passed",
+    "pytest_parity": "4 passed"
+  },
+  "status": {
+    "installed_into_shipped_paths": false,
+    "purpose": "last prerequisite before the install",
+    "gate": "unchanged - D26 still measures the SHIPPED batched_v4 and remains RED",
+    "next": "L1+L2 deep install (python AND rust together, legacy aliases), then L3+L4 v4 install + wire v5, L5 gate re-pins, L6 publish"
+  },
+  "figure_or_gate_change": "none - prerequisite only, no figure, no pin"
+}

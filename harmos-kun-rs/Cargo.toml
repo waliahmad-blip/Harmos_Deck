@@ -50,3 +50,7 @@ path = "src/bin/kun_b4_lifted.rs"
 [[bin]]
 name = "kun_fri_lifted"
 path = "src/bin/kun_fri_lifted.rs"
+
+[[bin]]
+name = "kun_fri_lifted_deep"
+path = "src/bin/kun_fri_lifted_deep.rs"

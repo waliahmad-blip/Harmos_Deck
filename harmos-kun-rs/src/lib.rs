@@ -396,3 +396,4 @@ pub mod batched_v4;
 pub mod batched_v4_lifted;
 pub mod fri_ext;
 pub mod fri_lifted;
+pub mod fri_lifted_deep;
