@@ -51,7 +51,7 @@ def link3_record(trace_count: int = 4, n0: int = 256, final_size: int = 16,
 
     traces = [[((t + 1) * ((i * i) % 97)) % kb.P for i in range(n0)]
               for t in range(trace_count)]
-    pr = kb.batched_prove(traces, n0=n0, final_size=final_size, q=q,
+    pr = kb.batched_prove_v3(traces, n0=n0, final_size=final_size, q=q,
                           fold_factor=fold_factor)
     linkage = create_proximity_linkage(
         trace_count=pr.trace_count, domain_size=pr.n0,
@@ -65,7 +65,7 @@ def link3_record(trace_count: int = 4, n0: int = 256, final_size: int = 16,
     except Exception:
         rho_same = None
     try:
-        verify_ok, verify_why = kb.batched_verify(pr)
+        verify_ok, verify_why = kb.batched_verify_v3(pr)
     except Exception as exc:
         verify_ok, verify_why = False, "batched_verify raised: %r" % (exc,)
     rounds = kb._decompose(pr.n0, pr.final_size, pr.fold_factor)
@@ -141,9 +141,9 @@ def full_opening_record(trace_count: int = 4, n0: int = 256,
 
     traces = [[((t + 1) * ((i * i) % 97)) % kb.P for i in range(n0)]
               for t in range(trace_count)]
-    pr = kb.batched_prove(traces, n0=n0, final_size=final_size, q=q,
+    pr = kb.batched_prove_v3(traces, n0=n0, final_size=final_size, q=q,
                           fold_factor=fold_factor)
-    ok_honest, why_honest = kb.batched_verify(pr)
+    ok_honest, why_honest = kb.batched_verify_v3(pr)
     r = kb._decompose(n0, final_size, fold_factor)
     qp0 = pr.queries[0]
     f = fold_factor
@@ -169,7 +169,7 @@ def full_opening_record(trace_count: int = 4, n0: int = 256,
         bad = copy.deepcopy(pr)
         fn(bad)
         try:
-            ok, why = kb.batched_verify(bad)
+            ok, why = kb.batched_verify_v3(bad)
         except Exception as exc:
             ok, why = False, "raised: %r" % (exc,)
         cases[name] = {"rejected": (not ok), "reason": str(why)}

@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """B3-M6 — chained accumulator: real-proof chain, cascade, wire, differential, report pin."""
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ REPORT = BACKEND / "docs" / "DECISIONS" / "B3-FINAL-REPORT.md"
 
 
 def _proof(fold=4):
-    return kb.batched_prove(
+    return kb.batched_prove_v3(
         [[(i * 37 + tr * 11) % kb.P for i in range(256)] for tr in range(4)],
         fold_factor=fold,
     )

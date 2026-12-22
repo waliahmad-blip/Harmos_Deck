@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """M4 — hard K6-B1 rho_q binding tests."""
 from __future__ import annotations
 
@@ -18,13 +19,13 @@ def _traces(n0=64, seed=7, t=4):
              for i in range(n0)] for tr in range(t)]
 
 def _proof(n0=64, final_size=8, q=3, fold=2, seed=7):
-    return kb.batched_prove(traces=_traces(n0=n0, seed=seed),
+    return kb.batched_prove_v3(traces=_traces(n0=n0, seed=seed),
                             n0=n0, final_size=final_size, q=q,
                             fold_factor=fold)
 
 def _cert():
     pr = _proof()
-    assert kb.batched_verify(pr)[0]
+    assert kb.batched_verify_v3(pr)[0]
     return pr, rc.prove_inner(pr, pr.queries[0])
 
 def test_honest_certificate_with_hard_rho_q_verifies():

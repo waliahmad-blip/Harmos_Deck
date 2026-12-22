@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """K6-B1 verifier hardening battery (M3B landing)."""
 from __future__ import annotations
 
@@ -14,12 +15,12 @@ def _traces(n0=64, seed=1, t=4):
              for i in range(n0)] for tr in range(t)]
 
 def _proof(n0=64, final_size=8, q=5, fold=2, seed=1):
-    return kb.batched_prove(traces=_traces(n0=n0, seed=seed),
+    return kb.batched_prove_v3(traces=_traces(n0=n0, seed=seed),
                             n0=n0, final_size=final_size, q=q,
                             fold_factor=fold)
 
 def _assert_honest(pr):
-    ok, why = kb.batched_verify(pr)
+    ok, why = kb.batched_verify_v3(pr)
     assert ok, why
 
 def test_honest_proof_verifies_all_parameterizations():
@@ -32,7 +33,7 @@ def test_duplicate_idx0_rejected():
     _assert_honest(pr)
     bad = copy.deepcopy(pr)
     bad.queries[1] = copy.deepcopy(bad.queries[0])
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok and why == "idx_duplicate", (ok, why)
 
 def test_all_queries_identical_rejected():
@@ -42,7 +43,7 @@ def test_all_queries_identical_rejected():
     first = copy.deepcopy(bad.queries[0])
     for i in range(len(bad.queries)):
         bad.queries[i] = copy.deepcopy(first)
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok and why == "idx_duplicate", (ok, why)
 
 def test_prover_indices_are_distinct():
@@ -54,26 +55,26 @@ def test_prover_indices_are_distinct():
 
 def test_q_greater_than_n0_raises():
     with pytest.raises(ValueError):
-        kb.batched_prove(traces=_traces(n0=16), n0=16, final_size=8, q=17, fold_factor=2)
+        kb.batched_prove_v3(traces=_traces(n0=16), n0=16, final_size=8, q=17, fold_factor=2)
     with pytest.raises(ValueError):
         kb._query_indices(8, 9, b"t")
 
 def test_q_equal_to_n0_allowed():
     # Phase 1 needs r >= 2 (level r-1 must be a _leafk level): n0=32/fs=8/f=2 -> r=2
-    pr = kb.batched_prove(traces=_traces(n0=32), n0=32, final_size=8, q=32, fold_factor=2)
+    pr = kb.batched_prove_v3(traces=_traces(n0=32), n0=32, final_size=8, q=32, fold_factor=2)
     _assert_honest(pr)
     assert len({q.idx0 for q in pr.queries}) == 32
 
 
 def test_single_fold_domain_rejected():
     with pytest.raises(ValueError):
-        kb.batched_prove(traces=_traces(n0=16), n0=16, final_size=8, q=5, fold_factor=2)
+        kb.batched_prove_v3(traces=_traces(n0=16), n0=16, final_size=8, q=5, fold_factor=2)
     with pytest.raises(ValueError):
         kb._decompose(16, 8, 2)
     pr = _proof()
     bad = copy.deepcopy(pr)
     bad.n0 = 16
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok and why == "domain_shape"
 
 @pytest.mark.parametrize("n0,fs,q,f", [(64, 8, 5, 2), (64, 4, 5, 4), (256, 16, 8, 2)])
@@ -87,7 +88,7 @@ def test_chain_roots_length_is_r(n0, fs, q, f):
 def test_chain_roots_wire_section_has_r_roots():
     pr = _proof()
     _assert_honest(pr)
-    blob = kb.serialize(pr)
+    blob = kb.serialize_v3(pr)
     # R4: 5*4 header + root0(128) + rho(16) = 164
     off = 164
     nq = int.from_bytes(blob[off:off + 4], "big")
@@ -121,7 +122,7 @@ def test_malformed_side_rejected(side):
     bad = copy.deepcopy(pr)
     _, sib = bad.queries[0].path0[0]
     bad.queries[0].path0[0] = (side, sib)
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok, "side=%d must be rejected" % side
 
 def test_round_roots_binding_profile_is_pinned():
@@ -131,11 +132,11 @@ def test_round_roots_binding_profile_is_pinned():
     assert len(pr.round_roots) == 1
     last = copy.deepcopy(pr)
     last.round_roots[0] = bytes(64)
-    ok, why = kb.batched_verify(last)
+    ok, why = kb.batched_verify_v3(last)
     assert not ok and why == "final_root", (ok, why)
     two = copy.deepcopy(pr)
     two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
-    ok, why = kb.batched_verify(two)
+    ok, why = kb.batched_verify_v3(two)
     assert not ok and why == "round_roots_len", (ok, why)
 
 def test_recursion_honest_certificates_verify():

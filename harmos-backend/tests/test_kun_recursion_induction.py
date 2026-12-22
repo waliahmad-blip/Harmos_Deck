@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 #!/usr/bin/env python3
 """Executable induction checker for the B3-M5 chain (2026-12-09).
 Theorem 1 and Theorem 2 are proven in
@@ -17,7 +18,7 @@ F = 2
 TRACES = [[(t + 1) * (i * i + 7) % P for i in range(N0)] for t in range(4)]
 
 def _real_certs(n):
-    pr = kb.batched_prove(traces=TRACES, n0=N0, final_size=FINAL_SIZE, q=max(n, 2), fold_factor=F)
+    pr = kb.batched_prove_v3(traces=TRACES, n0=N0, final_size=FINAL_SIZE, q=max(n, 2), fold_factor=F)
     return pr, [prove_inner(pr, qp) for qp in pr.queries[:n]]
 
 def test_base_case_single_certificate():

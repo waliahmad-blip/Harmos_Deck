@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """M5 — D3 final-root-only wire battery."""
 from __future__ import annotations
 
@@ -18,16 +19,16 @@ def _traces(n0=64, seed=11, t=4):
              for i in range(n0)] for tr in range(t)]
 
 def _proof(n0=64, final_size=8, q=5, fold=2, seed=11):
-    return kb.batched_prove(traces=_traces(n0=n0, seed=seed),
+    return kb.batched_prove_v3(traces=_traces(n0=n0, seed=seed),
                             n0=n0, final_size=final_size, q=q,
                             fold_factor=fold)
 
 def _assert_honest(pr):
-    ok, why = kb.batched_verify(pr)
+    ok, why = kb.batched_verify_v3(pr)
     assert ok, why
 
 def _round_root_offset(pr):
-    blob = kb.serialize(pr)
+    blob = kb.serialize_v3(pr)
     # R4 wire: 5*4 header + root0(128) + rho(16) = 164
     off = 164
     nq = int.from_bytes(blob[off:off + 4], "big")
@@ -76,7 +77,7 @@ def test_single_root_object_is_the_carried_form():
     assert len(pr.round_roots) == 1
     two = copy.deepcopy(pr)
     two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
-    ok, why = kb.batched_verify(two)
+    ok, why = kb.batched_verify_v3(two)
     assert not ok and why == "round_roots_len", (ok, why)
 
 def test_final_root_tamper_is_rejected():
@@ -84,7 +85,7 @@ def test_final_root_tamper_is_rejected():
     _assert_honest(pr)
     bad = copy.deepcopy(pr)
     bad.round_roots[-1] = bytes(64)
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok and why == "final_root", (ok, why)
 
 def test_empty_round_roots_rejected():
@@ -92,7 +93,7 @@ def test_empty_round_roots_rejected():
     _assert_honest(pr)
     bad = copy.deepcopy(pr)
     bad.round_roots = []
-    ok, why = kb.batched_verify(bad)
+    ok, why = kb.batched_verify_v3(bad)
     assert not ok and why == "round_roots_len", (ok, why)
 
 def test_rust_batched_diff_matches_final_root_only_wire():
@@ -103,6 +104,6 @@ def test_rust_batched_diff_matches_final_root_only_wire():
     out = subprocess.run([str(RUST_BIN)], input=inp, capture_output=True,
                          text=True, timeout=180)
     assert out.returncode == 0, out.stderr
-    py = kb.batched_prove(traces, fold_factor=2)
+    py = kb.batched_prove_v3(traces, fold_factor=2)
     _assert_honest(py)
-    assert out.stdout.strip() == kb.serialize(py).hex()
+    assert out.stdout.strip() == kb.serialize_v3(py).hex()

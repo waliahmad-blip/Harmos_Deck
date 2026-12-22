@@ -270,9 +270,9 @@ def link4_composition_record(trace_count: int = 4, domain_size: int = 256,
 
     traces = [[((t + 1) * ((i * i) % 97)) % kb.P for i in range(domain_size)]
               for t in range(trace_count)]
-    pr = kb.batched_prove(traces, n0=domain_size, final_size=16,
+    pr = kb.batched_prove_v3(traces, n0=domain_size, final_size=16,
                           q=query_count, fold_factor=2)
-    ok_v, why_v = kb.batched_verify(pr)
+    ok_v, why_v = kb.batched_verify_v3(pr)
     found = _find_fri_config()
     if found is None:
         import importlib

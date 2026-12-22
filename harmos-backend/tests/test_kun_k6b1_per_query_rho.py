@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """K6-B1 per-query rho_q battery.
 
 The expected-data artifact is generated from the real production prover,
@@ -39,7 +40,7 @@ def _params(case):
 
 def _proof_for_case(case):
     n0, final_size, q, fold, salt = _params(case)
-    return kb.batched_prove(
+    return kb.batched_prove_v3(
         traces=_traces(n0=n0, salt=salt),
         n0=n0,
         final_size=final_size,
@@ -165,7 +166,7 @@ def _recompute_query_chain(case, pr, qp):
 
 
 def _assert_honest(pr):
-    ok, reason = kb.batched_verify(pr)
+    ok, reason = kb.batched_verify_v3(pr)
     assert ok, reason
 
 
@@ -186,8 +187,8 @@ def test_artifact_matches_live_proof_shape():
         assert pr.rho == case["rho"]
         assert [x.hex() for x in pr.round_roots] == case["round_roots"]
         assert pr.final_values == case["final_values"]
-        assert len(kb.serialize(pr)) == case["serialize_len"]
-        assert hashlib.sha512(kb.serialize(pr)).hexdigest() == case["serialize_sha512"]
+        assert len(kb.serialize_v3(pr)) == case["serialize_len"]
+        assert hashlib.sha512(kb.serialize_v3(pr)).hexdigest() == case["serialize_sha512"]
         assert len(pr.queries) == len(case["queries"])
 
 
@@ -300,7 +301,7 @@ def test_level_paths_verify_against_per_query_roots(case_name):
 def test_wire_chain_section_matches_recorded_layout(case_name):
     case = _load_expected()["cases"][case_name]
     pr = _proof_for_case(case)
-    wire = kb.serialize(pr)
+    wire = kb.serialize_v3(pr)
     parsed = _wire_prefix(wire)
     assert parsed["trace_count"] == pr.trace_count
     assert parsed["n0"] == pr.n0
@@ -320,8 +321,8 @@ def test_wire_chain_section_matches_recorded_layout(case_name):
 @pytest.mark.parametrize("case_name", ["f2", "f4"])
 def test_wire_determinism_matches_artifact(case_name):
     case = _load_expected()["cases"][case_name]
-    a = kb.serialize(_proof_for_case(case))
-    b = kb.serialize(_proof_for_case(case))
+    a = kb.serialize_v3(_proof_for_case(case))
+    b = kb.serialize_v3(_proof_for_case(case))
     assert a == b
     assert len(a) == case["serialize_len"]
     assert hashlib.sha512(a).hexdigest() == case["serialize_sha512"]
@@ -330,7 +331,7 @@ def test_wire_determinism_matches_artifact(case_name):
 @pytest.mark.parametrize("salt", list(range(12)))
 def test_many_deterministic_inputs_verify(salt):
     traces = _traces(n0=64, salt=salt)
-    pr = kb.batched_prove(traces=traces, n0=64, final_size=8, q=4, fold_factor=2)
+    pr = kb.batched_prove_v3(traces=traces, n0=64, final_size=8, q=4, fold_factor=2)
     _assert_honest(pr)
     for qp in pr.queries:
         chain = _recompute_query_chain(
@@ -379,7 +380,7 @@ def test_tamper_matrix_is_rejected(tamper):
         bad.queries[0].idx0 = (bad.queries[0].idx0 + 1) % bad.n0
     else:
         raise AssertionError(tamper)
-    ok, reason = kb.batched_verify(bad)
+    ok, reason = kb.batched_verify_v3(bad)
     assert not ok
     assert reason
 
@@ -398,7 +399,7 @@ def test_cross_query_partial_injection_is_rejected(field):
         bad.queries[0].group0 = copy.deepcopy(pr.queries[1].group0)
     elif field == "levels":
         bad.queries[0].levels = copy.deepcopy(pr.queries[1].levels)
-    ok, reason = kb.batched_verify(bad)
+    ok, reason = kb.batched_verify_v3(bad)
     assert not ok
     assert reason
 
@@ -415,7 +416,7 @@ def test_negative_controls_do_not_mutate_recorded_artifact():
 def test_struct_prefix_matches_serializer_header():
     case = _load_expected()["cases"]["f2"]
     pr = _proof_for_case(case)
-    wire = kb.serialize(pr)
+    wire = kb.serialize_v3(pr)
     fields = struct.unpack(">5I", wire[:20])
     assert fields == (pr.trace_count, pr.n0, pr.final_size, pr.q, pr.fold_factor)
 
@@ -431,9 +432,9 @@ def test_round_roots_binding_profile_is_pinned():
     assert len(pr.round_roots) == 1
     last = _c.deepcopy(pr)
     last.round_roots[0] = bytes(64)
-    ok, why = kb.batched_verify(last)
+    ok, why = kb.batched_verify_v3(last)
     assert not ok and why == "final_root", (ok, why)
     two = _c.deepcopy(pr)
     two.round_roots = [pr.round_roots[0], pr.round_roots[0]]
-    ok, why = kb.batched_verify(two)
+    ok, why = kb.batched_verify_v3(two)
     assert not ok and why == "round_roots_len", (ok, why)

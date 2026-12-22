@@ -263,7 +263,7 @@ def verify_inner(cert: Certificate) -> tuple[bool, str]:
 
 def certificate_size_report(pr) -> dict:
     certs = [prove_inner(pr, qp) for qp in pr.queries]
-    outer = len(kb.serialize(pr))
+    outer = len(kb.serialize_v3(pr))
     inner = sum(len(c.serialize()) for c in certs)
     return {
         "outer_proof_bytes": outer,

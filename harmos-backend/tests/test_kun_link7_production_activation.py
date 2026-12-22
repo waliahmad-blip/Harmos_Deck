@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 #!/usr/bin/env python3
 """Link-7 production activation tests (2026-12-09).
 
@@ -34,7 +35,7 @@ TRACES = [[(t + 1) * (i * i + 7) % kb.P for i in range(N0)] for t in range(4)]
 
 def _real_world():
     """Real proof + production val_levels chain + production fold_fn."""
-    pr = kb.batched_prove(traces=TRACES, n0=N0, final_size=FINAL_SIZE,
+    pr = kb.batched_prove_v3(traces=TRACES, n0=N0, final_size=FINAL_SIZE,
                           q=4, fold_factor=F)
     T = pr.trace_count
     r = len(pr.queries[0].chain_roots)

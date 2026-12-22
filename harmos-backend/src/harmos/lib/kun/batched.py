@@ -544,3 +544,49 @@ def serialize(pr: BatchedProof) -> bytes:
                 out += side.to_bytes(1, "big")
                 out += sib
     return bytes(out)
+
+
+
+
+# --- v3 legacy aliases (v3 downstream: recursion, accumulate, batched_r1cs, link7, v3 wire tests)
+batched_prove_v3 = batched_prove
+batched_verify_v3 = batched_verify
+serialize_v3 = serialize
+BatchedProofV3 = BatchedProof
+QueryProofV3 = QueryProof
+LevelQueryV3 = LevelQuery
+
+# ---------------------------------------------------------------------------
+# FLIP (founder ruling, S51): v4 is the production default.
+# The three entry points below dispatch to the 512-bit QUANTUM path:
+#   field   F_{FP^34} over the Harmos field (not KoalaBear)
+#   draws   width-34 exact-uniform on HARMOS-W1536
+#   digest  HARMOS-W1536, 192-byte roots
+# The v3 implementation above is retained for the legacy path and for the
+# tests that exercise its helpers directly (_challenge, _fold, _combine_ext,
+# merkle_levels, P, derived_q are NOT flipped here).
+# ---------------------------------------------------------------------------
+from harmos.lib.kun import batched_v4 as _v4  # noqa: E402
+
+FIELD = _v4.P
+
+
+def batched_prove(traces, n0=256, final_size=16, q=None, fold_factor=2,
+                  target_bits=DEFAULT_TARGET_BITS):
+    if q is None:
+        q = derived_q(target_bits)
+    return _v4.batched_prove_v4(traces, n0=n0, final_size=final_size, q=q,
+                                fold_factor=fold_factor)
+
+
+def batched_verify(pr):
+    return _v4.batched_verify_v4(pr)
+
+
+def serialize(pr):
+    return _v4.serialize_v4(pr)
+
+
+BatchedProof = _v4.BatchedProofV4
+QueryProof = _v4.QueryProof
+LevelQuery = _v4.LevelQuery

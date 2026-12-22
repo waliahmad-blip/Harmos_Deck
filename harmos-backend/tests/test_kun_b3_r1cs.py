@@ -1,3 +1,4 @@
+# v3 regression: pinned to the legacy batched API on purpose (the public API is v4).
 """B3-M4 — fold-chain R1CS: pinned counts, real-proof witness, tamper, differential."""
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ def test_counts_pinned_4_2_4():
 
 
 def test_real_proof_witness_satisfies_fold4():
-    pr = kb.batched_prove(
+    pr = kb.batched_prove_v3(
         [[(i * 37 + tr * 11) % kb.P for i in range(256)] for tr in range(4)],
         fold_factor=4,
     )
@@ -45,7 +46,7 @@ def test_real_proof_witness_satisfies_fold4():
 
 
 def test_real_proof_witness_satisfies_fold2():
-    pr = kb.batched_prove(
+    pr = kb.batched_prove_v3(
         [[(i * 37 + tr * 11) % kb.P for i in range(256)] for tr in range(4)],
         fold_factor=2,
     )
@@ -56,7 +57,7 @@ def test_real_proof_witness_satisfies_fold2():
 
 
 def test_tampered_nextval_rejected():
-    pr = kb.batched_prove(
+    pr = kb.batched_prove_v3(
         [[(i * 37 + tr * 11) % kb.P for i in range(256)] for tr in range(4)],
         fold_factor=4,
     )
