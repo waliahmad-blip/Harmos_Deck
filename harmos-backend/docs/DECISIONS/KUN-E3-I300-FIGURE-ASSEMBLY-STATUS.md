@@ -299,3 +299,25 @@ Superseded context: the two draft figures above (~131 FRI layer, ~124
 end-to-end) were computed on a stale config (33 queries, 124-bit challenge).
 The draft numbers are retained as history only.
 <!-- I300-END-TO-END-FIGURE-ESTABLISHED-RULING-END -->
+
+<!-- I300-FIGURE-CORRECTION-COMMIT-BITS-BEGIN -->
+## CORRECTION - the established figure is 736.00 bits, not 1081.89
+
+The earlier ruling block wrote eps_commit = 1536 - 32 = 1504 and composed 1081.89. That
+used the digest WIDTH (1536) where the four-term ledger uses the hash's COLLISION
+STRENGTH in bits - as the stale draft shows: "eps_commit = 2^-224.00 (256 hash bits -
+32 query loss)", with FriConfig(hash_bits=256).total_bits() == 224.
+
+  SHA-512            -> 256 collision bits -> eps_commit 224   (the draft's number)
+  HARMOS-W1536       -> 768 collision bits -> eps_commit 736   (this config)
+
+Corrected composition (v4, V-D, interactive FS-oracle game, adopted 2128):
+  eps_prox = 8512.00
+  eps_FS   = 1081.89
+  eps_commit = 736.00      <- bottleneck
+  composed   = 736.00 bits
+
+So the established I300 end-to-end figure is **736.00 bits**, not 1081.89. The error was
+in the direction of inflating a claim; it is corrected here and in
+dev/kun/kun_i300_figure_established.json.
+<!-- I300-FIGURE-CORRECTION-COMMIT-BITS-END -->

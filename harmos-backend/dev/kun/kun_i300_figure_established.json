@@ -13,15 +13,17 @@
     "digest_bits": 1536,
     "grinding_bits": 24,
     "blowup": 16,
-    "adopted_query_count": 2128
+    "adopted_query_count": 2128,
+    "digest_collision_bits_classical": 768,
+    "digest_width_bits": 1536
   },
   "terms_bits": {
     "eps_prox": 8512.0,
     "eps_FS": 1081.89,
-    "eps_commit": 1504
+    "eps_commit": 736
   },
-  "composed_bits": 1081.89,
-  "bottleneck": "eps_FS",
+  "composed_bits": 736.0,
+  "bottleneck": "eps_commit",
   "theorem_path_separate": {
     "assess_v2_T600_d34_adopted2128": {
       "min_queries_justified": 1842,
@@ -36,5 +38,6 @@
     "5/5 Q300 closeout gates closed",
     "E1/E2 residuals discharged: 486ea909 (Eq 7), 442d102d (eps_J, alpha, eps_FS line), 51d750e5 (smooth-code citation), 9192f9a9 (Lemma 8.2 conservative delta)"
   ],
-  "figure_or_gate_change": "the I300 end-to-end figure is established by founder ruling; no gate number changes"
+  "figure_or_gate_change": "the I300 end-to-end figure is established by founder ruling; no gate number changes",
+  "correction": "correction: eps_commit uses the ledger's hash-bits convention (collision strength), as in the stale draft's '256 hash bits - 32'. SHA-512 = 256 bits -> 224. HARMOS-W1536 classical collision = 768 bits -> 736. The earlier value 1504 wrongly used the 1536-bit output width. composed 1081.89 -> 736.00, bottleneck eps_commit"
 }

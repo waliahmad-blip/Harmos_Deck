@@ -15,9 +15,9 @@ def test_record_numbers():
     assert r["config"]["adopted_query_count"] == 2128
     assert r["terms_bits"]["eps_prox"] == 8512.0
     assert abs(r["terms_bits"]["eps_FS"] - 1081.89) < 0.01
-    assert r["terms_bits"]["eps_commit"] == 1504.0
-    assert abs(r["composed_bits"] - 1081.89) < 0.01
-    assert r["bottleneck"] == "eps_FS"
+    assert r["terms_bits"]["eps_commit"] == 736
+    assert abs(r["composed_bits"] - 736.0) < 0.01
+    assert r["bottleneck"] == "eps_commit"
 
 
 def test_theorem_path_is_kept_separate():
@@ -31,5 +31,5 @@ def test_doc_carries_the_ruling_and_the_marker():
     t = DOC.read_text(encoding="utf-8")
     assert "I300-END-TO-END-FIGURE-ESTABLISHED-RULING" in t
     assert "I300_END_TO_END_FIGURE_ESTABLISHED_V4_ADOPTED_2128" in t
-    assert "1081.89" in t
-    assert "1081.89" in t and "eps_FS" in t
+    assert "736.00" in t
+    assert "I300-FIGURE-CORRECTION-COMMIT-BITS" in t
