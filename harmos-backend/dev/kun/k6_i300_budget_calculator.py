@@ -368,6 +368,23 @@ def bci20_commit_error(q_bits, n_bits, rho, m, rounds, power=7):
     return t1 + t2
 
 
+def bci20_commit_error_exact(n_bits, q_bits, rho, m, rounds):
+    """BCI+20 Lemma 8.2 (page 39 of 10467091.pdf) verbatim:
+
+        eps_C = (m + 1/2)^7 * |D|^2 / (2 rho^{3/2} |F|)
+              + (2m + 1)(|D| + 1) * prod_i l^(i) / (sqrt(rho) |F|)
+
+    prod_i l^(i) is the product of the prover-message ratios |D^(i)|/|D^(i+1)|
+    (for a 2-to-1 fold chain over `rounds` rounds it is 2^rounds).
+    """
+    n = 2.0 ** n_bits
+    q = 2.0 ** q_bits
+    prod_l = 2.0 ** rounds
+    t1 = ((m + 0.5) ** 7) * (n * n) / (2.0 * (rho ** 1.5) * q)
+    t2 = (2 * m + 1) * (n + 1) * prod_l / ((rho ** 0.5) * q)
+    return t1 + t2
+
+
 def assess_bci20(target_bits=300, n_bits=20, ext_degree=14, m=3,
                  rounds=20, rho_num=1, rho_den=16, hypotheses_open=None):
     import math as _m

@@ -1,0 +1,49 @@
+{
+    "question": "does the calculator's bci20_commit_error equal BCI+20 Lemma 8.2?",
+    "lemma_8_2": "eps_C = (m+1/2)^7 |D|^2/(2 rho^{3/2}|F|) + (2m+1)(|D|+1) prod l^(i) /(sqrt(rho)|F|)",
+    "source": "docs/refs/10467091.pdf page 39 (checked against the paper's own numerical example < 2^-133)",
+    "comparison": {
+        "deg11_m3": {
+            "calc_bits": 276.97,
+            "lemma82_bits": 283.22,
+            "delta_bits": -6.25
+        },
+        "deg11_m2047": {
+            "calc_bits": 218.86,
+            "lemma82_bits": 218.88,
+            "delta_bits": -0.02
+        },
+        "deg12_m3": {
+            "calc_bits": 307.96,
+            "lemma82_bits": 314.21,
+            "delta_bits": -6.25
+        },
+        "deg12_m2047": {
+            "calc_bits": 249.85,
+            "lemma82_bits": 249.87,
+            "delta_bits": -0.02
+        },
+        "deg13_m3": {
+            "calc_bits": 338.95,
+            "lemma82_bits": 345.2,
+            "delta_bits": -6.25
+        },
+        "deg13_m2047": {
+            "calc_bits": 280.84,
+            "lemma82_bits": 280.86,
+            "delta_bits": -0.02
+        },
+        "deg14_m3": {
+            "calc_bits": 369.94,
+            "lemma82_bits": 376.19,
+            "delta_bits": -6.25
+        },
+        "deg14_m2047": {
+            "calc_bits": 311.83,
+            "lemma82_bits": 311.84,
+            "delta_bits": -0.02
+        }
+    },
+    "verdict": "NOT the same formula: the calculator uses (m+3.5)^7 and puts (2m+1)^7 in t2; it is conservative but it is not the theorem",
+    "figure_or_gate_change": "none - additive comparison only; the calculator default is not swapped here"
+}
