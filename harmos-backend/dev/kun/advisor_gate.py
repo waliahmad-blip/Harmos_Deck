@@ -329,6 +329,20 @@ chk("D22 v4 wire: round-trip verifies, roots 192 bytes, re-serialize is byte-ide
     and _v4.serialize_v4(_wire_back) == _wire_blob,
     "ok=%s len=%d root=%d" % (_wire_ok, len(_wire_blob), len(_wire_back.root0)))
 
+_bud = json.loads((BACKEND / "dev" / "kun" / "v4_resource_budget_record.json").read_text(encoding="utf-8"))
+chk("D23 v4 resource budget record: structure + sanity, Rust number cited not re-measured",
+    0 < _bud["python_unit_costs"]["ext_field34_mul_us"] < 20000
+    and 0 < _bud["python_unit_costs"]["hash1536_136B_us"] < 20000
+    and _bud["python_prove_verify"]["verify_ok"] is True
+    and _bud["wire_bytes_64_leaves"] > 1000
+    and _bud["rust_release_cited"]["hashes_per_second"] == 2070106.2,
+    "mul_us=%s hash_us=%s prove_ms=%s verify_ms=%s wire=%s"
+    % (_bud["python_unit_costs"]["ext_field34_mul_us"],
+       _bud["python_unit_costs"]["hash1536_136B_us"],
+       _bud["python_prove_verify"]["prove_ms"],
+       _bud["python_prove_verify"]["verify_ms"],
+       _bud["wire_bytes_64_leaves"]))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

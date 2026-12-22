@@ -1,0 +1,26 @@
+{
+  "instance_for_prove_verify": {
+    "T": 2,
+    "n0": 64,
+    "final_size": 8,
+    "q": 2
+  },
+  "python_unit_costs": {
+    "ext_field34_mul_us": 34.81,
+    "hash1536_136B_us": 289.19
+  },
+  "python_prove_verify": {
+    "prove_ms": 217.3,
+    "verify_ms": 70.5,
+    "verify_ok": true,
+    "verify_why": "ok"
+  },
+  "wire_bytes_64_leaves": 5419,
+  "rust_release_cited": {
+    "source": "dev/kun/wide_digest1536_record.json speed_rust_release",
+    "hashes_per_second": 2070106.2,
+    "us_per_hash": 0.483
+  },
+  "scaling_note": "work scales as O(n0) leaf hashes + O(q * r) chain work per proof; this record measures UNIT costs and one 64-leaf instance, not a ladder-sized run",
+  "figure_or_gate_change": "none"
+}
