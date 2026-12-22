@@ -1,0 +1,42 @@
+{
+  "marker": "KUN_FL_STAGE1CA_LIFTED_MEASURED",
+  "stage": "KUN-FL Stage 1c-A",
+  "generated_utc": "2026-12-22T22:59:22Z",
+  "repo_head": "b3da5e7a",
+  "module": "harmos.lib.kun.fri_lifted",
+  "geometry": {
+    "mirrors": "fri.py plain prove/verify (rounds fold while len(layer) > 2; j pairs with j+half; x = domain(ni)[idx % half]; FS seed binds roots + both final ELEMENTS + n0 + q)",
+    "witness": "real codeword (poly_evals over the domain), n0=16, q=4"
+  },
+  "measured": {
+    "round_trip_verifies": true,
+    "alpha_arity": 34,
+    "alpha_coefficients_in_field": true,
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "openings_are_full_elements": true,
+    "final_values_are_full_elements": true,
+    "honest_fold_differs_from_its_projection": true,
+    "tamper_cases_rejected": [
+      "value",
+      "path",
+      "root",
+      "final_value",
+      "index",
+      "dropped_query"
+    ],
+    "min_queries_enforced": true,
+    "leaf_payload_bytes": 136,
+    "proof_size_estimate_n16_q4": {
+      "value_bytes": 3264,
+      "path_bytes": 13824,
+      "total_bytes": 17088
+    }
+  },
+  "status": {
+    "wired_into_shipped_paths": false,
+    "shipped_fri_and_batched_v4_untouched": true,
+    "gate": "unchanged - A12/D26 still measure the shipped paths; D26 remains RED",
+    "next": "1c-B rust mirror + parity; 1c-C DEEP-QIR round-0/terminal + wire format"
+  },
+  "figure_or_gate_change": "none - self-contained lifted path, no figure, no pin"
+}
