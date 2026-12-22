@@ -522,8 +522,10 @@ pub fn serialize(pr: &BatchedProof) -> Vec<u8> {
 mod tests {
     use super::*;
 
+#[allow(dead_code)]
 const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
 const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
+#[allow(dead_code)]
 
 pub fn wide_sha(b: &[u8]) -> [u8; 128] {
     let mut buf = Vec::with_capacity(WIDE_A.len() + b.len());

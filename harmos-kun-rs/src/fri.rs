@@ -13,16 +13,13 @@
 
 use crate::sha512::sha512;
 
-#[allow(dead_code)]
-pub const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
-#[allow(dead_code)]
-pub const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
+const WIDE_A: &[u8] = b"KUN-FRI-WIDE-A-V1";
+const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
 
 /// R4: 1024-bit domain-separated digest. Two SHA-512 calls with distinct
 /// internal domains. Collision resistance stays ~2^256 (SHA-512 birthday
 /// on the first component binds); roots are 1024 bits.
-#[allow(dead_code)]
-pub fn wide_sha(b: &[u8]) -> [u8; 128] {
+fn wide_sha(b: &[u8]) -> [u8; 128] {
     let mut buf = Vec::with_capacity(WIDE_A.len() + b.len());
     buf.extend_from_slice(WIDE_A);
     buf.extend_from_slice(b);
