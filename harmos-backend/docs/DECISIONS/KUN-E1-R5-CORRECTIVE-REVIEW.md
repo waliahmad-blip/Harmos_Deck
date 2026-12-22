@@ -956,3 +956,34 @@ s5.accumulator).
 Caveats that still stand: the five Q300 red gates remain red; the
 statement gate stays open (pinned wires); advisor review of S26-S30 is
 the step that turns this into a published figure.
+
+## S31 - Q300 binding artifacts 3-6 (draft-only, conditional on the hash review)
+
+Item 3 (classical binding). The R4 wide digest is H(b) = a || c with
+a = SHA-512(WIDE_A || b), c = SHA-512(WIDE_B || b || a), 1024 bits.
+- Collision: a collision in H needs a collision in a (512 bits), so the
+  classical birthday bound is 2^256 (the second component does not raise it).
+- Second preimage: 2^1024 for the full digest, 2^512 on a.
+- Merkle binding: with n leaves and t openings, a binding failure requires a
+  collision in a on some path: <= (n + t) * 2^-256 for the wide tree. At the
+  2^20 domain that is 2^-236, above any 300-bit target ONLY if the tree size
+  stays <= 2^44 (n + t <= 2^44); the 300-bit target is not met by the generic
+  bound alone - this is the same 3N/|F| commit term of Theorem 3.3 and is
+  honest to record as such.
+Item 4 (quantum binding). Out of scope for a classical reduction: under a
+QROM the BHT collision bound on a 512-bit component is ~2^171 and the Grover
+preimage bound ~2^256 on a; these are the numbers a Q300 game must use, and
+they are NOT a proof - they are the generic bounds the reviewed hash
+candidate has to beat or accept.
+Item 5 (multi-proof union). Orders of magnitude: Q_H attempts (S22), q
+queries per proof, t fold rounds per link, L chain links -> the union-bound
+product is bounded by Q_H * q * t * L * (per-event prob), which is exactly
+the product already used in S24; no third term is introduced.
+Item 6 (composition). The commit term, the FRI proximity term and the FS lift
+combine additively in the probability space before the log, as in S15.2 and
+S22.1; the recursion/Link-4 class bounds enter only through the acceptance
+probability already bounded.
+
+Status: DRAFT, writes the missing rows; it does not flip q300-binding. The
+gate still requires item 2 (reviewed wide-state hash candidate) and item 8
+(advisor sign-off) - neither is producible here.
