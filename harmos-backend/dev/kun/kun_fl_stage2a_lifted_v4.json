@@ -1,0 +1,57 @@
+{
+  "marker": "KUN_FL_STAGE2A_LIFTED_V4_MEASURED",
+  "stage": "KUN-FL Stage 2-A",
+  "generated_utc": "2026-12-22T23:11:11Z",
+  "repo_head": "24d87452",
+  "module": "harmos.lib.kun.batched_v4_lifted",
+  "geometry": {
+    "mirrors": "batched_v4.py: main chain + per-query q-chain, range paths, fully opened tail, same rejection reasons",
+    "instance": "2 traces, n0=64, final_size=8, q=2, fold_factor=2 (r=3)"
+  },
+  "lifted_differences": [
+    "_combine and _fold return the FULL element, never acc[0]",
+    "rho is carried in the proof as a FULL element (shipped stores rho[0])",
+    "_leafk commits all 34 coefficients (136-byte payload, v5 tag)",
+    "every verifier comparison is element equality",
+    "v5 challenge tags (kun/batch/{alpha,rho}/v5) - no collision with shipped v4 draws"
+  ],
+  "measured": {
+    "round_trip_verifies": true,
+    "carried_rho_is_the_full_drawn_element": true,
+    "element_arity_everywhere": 34,
+    "consumed_alphabet_bits_in_this_path": 1073.888725039747,
+    "projection_rejected": [
+      "terminal_value",
+      "final_value",
+      "rho",
+      "level_value"
+    ],
+    "tamper_cases_rejected": [
+      "root0",
+      "group0_value",
+      "path0",
+      "last_level",
+      "terminal_coefficient",
+      "duplicate_index",
+      "query_count",
+      "final_size",
+      "non_element_opening"
+    ],
+    "proof_size_estimate_n64_fs8_q2": {
+      "value_bytes": 9248,
+      "path_bytes": 3456,
+      "total_bytes": 12704
+    }
+  },
+  "structure_note_inherited": {
+    "observation": "query indices are carried in the proof and checked for range and distinctness; the sampling derivation from the transcript is not re-derived by the verifier, exactly as in the shipped v4",
+    "action": "recorded, not changed by this stage"
+  },
+  "status": {
+    "wired_into_shipped_paths": false,
+    "shipped_batched_v4_untouched": true,
+    "gate": "unchanged - D26 still measures the SHIPPED batched_v4 and remains RED",
+    "next": "2-B rust mirror + parity; then the flip with evidence (D26 goes green only when the shipped v4 path is lifted)"
+  },
+  "figure_or_gate_change": "none - self-contained lifted batched path, no figure, no pin"
+}
