@@ -1,9 +1,12 @@
 """3.7 audit: which tests write files, and is the target a temp dir or a repo path?
 
 The ext_field11/extractor bug class: a test that mutates a TRACKED file. This
-audit lists every write-ish call site in tests/ and flags whether a temp marker
-is visible on the same line. It is a screening tool, not a proof: a site with no
-marker needs a human (or a runtime git-status check) to confirm.
+audit lists every write-ish call site in tests/ and classifies it as safe when
+(a) a temp marker is on the line, (b) the target variable traces back to a temp
+marker or to an enclosing def whose signature carries one, or (c) the site is in
+REVIEWED_SAFE with a written reason (paths that arrive through a fixture).
+
+A site with no marker, no trace and no review is unresolved.
 """
 from __future__ import annotations
 
@@ -44,40 +47,16 @@ def scan(tests_dir="tests"):
     return sites
 
 
-def audit_record(tests_dir="tests"):
-    sites = scan(tests_dir)
-    by_file = {}
-    for s in sites:
-        by_file.setdefault(s["file"], []).append(s)
-    kun = {k: v for k, v in by_file.items() if pathlib.Path(k).name.startswith("test_kun_")}
-    return {
-        "tests_dir": tests_dir,
-        "total_write_sites": len(sites),
-        "files_with_writes": len(by_file),
-        "sites_without_temp_marker": [s for s in sites if not s["safe_marker_on_line"]],
-        "kun_files_with_writes": {k: len(v) for k, v in kun.items()},
-        "kun_write_sites": kun,
-        "note": "screening only: a site without a temp marker on the same line needs review",
-        "figure_or_gate_change": "none",
-    }
-
 def _target_var(code):
-    import re as _re
     for rx in (r"([A-Za-z_]\w*)\.write_text\(", r"([A-Za-z_]\w*)\.write_bytes\(",
                r"open\(\s*([A-Za-z_]\w*)"):
-        m = _re.search(rx, code)
+        m = re.search(rx, code)
         if m:
             return m.group(1)
     return None
 
 
 def _trace_safe(path, lineno, code):
-    """Is this write site provably temp-directed?
-
-    Looks back to the target variable's assignment and to the enclosing def
-    signature for a temp marker (tmp_path / tmpdir / tempfile / /tmp).
-    """
-    import re as _re
     var = _target_var(code)
     if var is None:
         return False
@@ -85,21 +64,64 @@ def _trace_safe(path, lineno, code):
     start = max(0, lineno - 60)
     for j in range(lineno - 2, start - 1, -1):
         l = lines[j]
-        if _re.match(r"\s*def ", l):
+        if re.match(r"\s*def ", l):
             if any(m in l for m in SAFE_MARKERS):
                 return True
             break
-        if _re.search(r"\b%s\s*=" % _re.escape(var), l):
+        if re.search(r"\b%s\s*=" % re.escape(var), l):
             if any(m in l for m in SAFE_MARKERS):
                 return True
     return False
 
 
+# ---------------------------------------------------------------------------
+# REVIEWED-SAFE (3.7): sites the static tracer cannot prove because the path
+# arrives through a fixture. Each entry carries its reason.
+# ---------------------------------------------------------------------------
+REVIEWED_SAFE = {
+    ("tests/test_apply_fixes.py", 401):
+        "canary unlinked in finally; the file is created under tmp_path (line 395)",
+    ("tests/test_dms_rearm_cli.py", 132):
+        "path comes from the officer_seed fixture: tmp_path / 'officer.seed'",
+    ("tests/test_g3_revocation.py", 315):
+        "pub_dir = tmp_path / 'public'",
+    ("tests/test_g3_revocation.py", 316):
+        "pub_dir = tmp_path / 'public'",
+    ("tests/test_g3_revocation.py", 317):
+        "pub_dir = tmp_path / 'public'",
+    ("tests/test_import_boundary_gate.py", 88):
+        "write() helper; callers pass repo.backend from the FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 364):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 385):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 448):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 476):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 670):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_import_boundary_gate.py", 679):
+        "repo.backend from FakeRepo fixture (tmp_path / monorepo)",
+    ("tests/test_legacy_checkpoint_migration.py", 84):
+        "os.remove(db) on the scratch db; the test asserts db.resolve() != LIVE_DB.resolve()",
+    ("tests/test_pq_boundary_ratchet.py", 198):
+        "inside _regen(), reachable only from the __main__ --regen CLI; pytest runs never call it",
+    ("tests/test_revocation_rotation.py", 49):
+        "_write_bundle(path) called with tmp_path by its tests",
+    ("tests/test_stage5_tombstone_ratchet.py", 259):
+        "inside _regen(), reachable only from the __main__ --regen CLI; pytest runs never call it",
+}
+
+
 def audit_record(tests_dir="tests"):
     sites = scan(tests_dir)
     for s in sites:
-        s["traced_safe"] = bool(s["safe_marker_on_line"]) or _trace_safe(
-            s["file"], s["line"], s["code"])
+        reason = REVIEWED_SAFE.get((s["file"], s["line"]))
+        s["reviewed_safe_reason"] = reason
+        s["traced_safe"] = (bool(s["safe_marker_on_line"])
+                            or _trace_safe(s["file"], s["line"], s["code"])
+                            or bool(reason))
     by_file = {}
     for s in sites:
         by_file.setdefault(s["file"], []).append(s)
@@ -112,8 +134,9 @@ def audit_record(tests_dir="tests"):
         "traced_safe_sites": len(sites) - len(unresolved),
         "unresolved_count": len(unresolved),
         "unresolved": unresolved,
+        "reviewed_safe_count": len(REVIEWED_SAFE),
         "kun_files_with_writes": {k: len(v) for k, v in kun.items()},
         "kun_write_sites": kun,
-        "note": "traced_safe = temp marker on the line, on the variable's assignment, or on the enclosing def signature",
+        "note": "traced_safe = marker on the line, trace to a temp assignment/def signature, or a REVIEWED_SAFE entry with a reason",
         "figure_or_gate_change": "none",
     }

@@ -2,124 +2,12 @@
   "tests_dir": "tests",
   "total_write_sites": 70,
   "files_with_writes": 14,
-  "traced_safe_sites": 54,
-  "unresolved_count": 16,
-  "unresolved": [
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 401,
-      "code": "canary.unlink(missing_ok=True)",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_dms_rearm_cli.py",
-      "line": 132,
-      "code": "path.write_text(f\"  {seed}\\n\\n\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 315,
-      "code": "(pub_dir / \"receipt.json\").write_text(json.dumps(receipt2.to_dict()))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 316,
-      "code": "(pub_dir / \"list.json\").write_text(json.dumps(lst.to_dict()))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 317,
-      "code": "(pub_dir / \"root.txt\").write_text(g3_genesis.public_key_hex)",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 88,
-      "code": "path.write_bytes(text.encode(\"utf-8\"))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 364,
-      "code": "(repo.backend / \"scripts/verify_all.py\").unlink()",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 385,
-      "code": "(repo.backend / rel).unlink()",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 448,
-      "code": "(repo.backend / \"src/harmos/bad.py\").write_bytes(b\"x = 1\\n\\xff\\xfe\\x00 broken\\n\")",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 476,
-      "code": "(repo.backend / \"src/harmos/sneaky.py\").write_bytes(payload)",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 670,
-      "code": "(repo.backend / \"src/harmos/eol.py\").write_bytes(body.encode(\"utf-8\"))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_import_boundary_gate.py",
-      "line": 679,
-      "code": "(repo.backend / \"src/harmos/mixed.py\").write_bytes(body.encode(\"utf-8\"))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_legacy_checkpoint_migration.py",
-      "line": 84,
-      "code": "os.remove(db)",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_pq_boundary_ratchet.py",
-      "line": 198,
-      "code": "LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + \"\\n\",",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_revocation_rotation.py",
-      "line": 49,
-      "code": "path.write_text(json.dumps(doc, indent=2, sort_keys=True))",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    },
-    {
-      "file": "tests/test_stage5_tombstone_ratchet.py",
-      "line": 259,
-      "code": "LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + \"\\n\",",
-      "safe_marker_on_line": false,
-      "traced_safe": false
-    }
-  ],
+  "traced_safe_sites": 70,
+  "unresolved_count": 0,
+  "unresolved": [],
+  "reviewed_safe_count": 16,
   "kun_files_with_writes": {},
   "kun_write_sites": {},
-  "note": "traced_safe = temp marker on the line, on the variable's assignment, or on the enclosing def signature",
+  "note": "traced_safe = marker on the line, trace to a temp assignment/def signature, or a REVIEWED_SAFE entry with a reason",
   "figure_or_gate_change": "none"
 }
