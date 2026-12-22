@@ -17,12 +17,12 @@ def test_quantum_ceiling_is_below_the_q300_target():
     assert pr.Q300_QUANTUM_TARGET_BITS == 300
 
 
-def test_q300_allowlist_is_empty_and_the_blocker_names_the_reason():
-    assert pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP] == frozenset()
-    why = pr.q300_allowlist_blocker()
-    assert why is not None
-    assert "159.6" in why
-    assert "d >= 21" in why and "1842" in why
+def test_q300_is_allowlisted_and_the_v4_ceiling_covers_it():
+    assert pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]
+    assert pr.q300_allowlist_blocker() is None
+    assert pr.V4_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
+    assert pr.V4_DIGEST_QUANTUM_BITS == 512.0
+    assert abs(pr.V4_COMMIT_PHASE_CEILING_BITS - 1052.30) < 0.01
 
 
 def test_other_profiles_are_not_touched_by_this_record():

@@ -12,7 +12,7 @@ from harmos.lib.kun.statement_kernel import (
     EXACT_EIGENPAIR_V1, BOUNDED_RESIDUAL_V1, CONVERGENCE_V1,
 )
 from harmos.lib.kun.profile_registry import (
-    verify, KUN_REF, KUN_I300_EXP, KUN_Q300_EXP,
+    verify, KUN_REF, KUN_I300_EXP, KUN_Q300_EXP, KUN_CONF_EXP,
 )
 
 
@@ -73,10 +73,17 @@ def test_unregistered_profile_rejected_both_sides():
 
 
 def test_ref_profile_without_live_verifier_gate_is_explicit():
-    # KUN-Q300-EXP is registered but allowlists nothing yet: the rejection
+    # KUN-CONF-EXP is registered but allowlists nothing yet: the rejection
     # must NAME the non-implementation, never pass silently.
+    # KUN-Q300-EXP now HAS a live v4 verifier, so it is no longer the vehicle
+    # for this check; a bare Q300 proof must still be rejected on SHAPE.
     r = verify(EXACT_EIGENPAIR_V1, {"matrix": M, "eigenvalue": 2.0,
                                     "vector": (1.0, 0.0)},
-               caller_accepted_profiles=[KUN_Q300_EXP],
-               proof=_Proof(KUN_Q300_EXP))
+               caller_accepted_profiles=[KUN_CONF_EXP],
+               proof=_Proof(KUN_CONF_EXP))
     assert hasattr(r, "reason") and "allowlist" in r.reason
+    r2 = verify(EXACT_EIGENPAIR_V1, {"matrix": M, "eigenvalue": 2.0,
+                                     "vector": (1.0, 0.0)},
+                caller_accepted_profiles=[KUN_Q300_EXP],
+                proof=_Proof(KUN_Q300_EXP))
+    assert hasattr(r2, "reason") and "v4 batched proof" in r2.reason

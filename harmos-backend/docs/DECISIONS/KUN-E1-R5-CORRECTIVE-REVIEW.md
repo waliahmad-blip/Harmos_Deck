@@ -1467,3 +1467,30 @@ Corrected v4 ladder (FP, rate 817/1024, w = 93):
   T =  300 -> q 1207, n0 2048, deg 14
   T =  600 -> q 2128, n0 4096, deg 23   (quantum 300)
   T = 1024 -> q 3429, n0 4096, deg 36   (quantum 512)
+
+
+## S49 - KUN-Q300-EXP allowlisted, with a live v4 verifier
+
+The Q300 block was a MEASURED ceiling: 159.645 quantum bits at F_{p^11} (S43),
+which cannot carry a 300-bit claim. v4 changes that:
+
+  challenge field   F_{FP^34} over the Harmos field -> commit_phase 1052.30
+                    -> 526.15 quantum bits
+  digest            HARMOS-W1536 (1536-bit, capacity 1536) -> 512 quantum bits
+  ceiling           min(526.15, 512) = 512 bits  >=  300  -> allowlist justified
+  Q300 figure       T = 600 (quantum 300): ladder q = 2128, n0 = 4096, deg = 23 at w = 93
+
+Landed:
+  - profile_registry allowlists KUN-Q300-EXP (all known statements);
+  - verify() dispatches KUN-Q300-EXP to batched_v4.batched_verify_v4, with a
+    structural shape check first (a proof that merely names the profile is
+    rejected: "v4 batched proof");
+  - the claim detail states the game, the ceiling and the T=600 figure, and
+    records that the derived minimum 1842 exceeds the adopted count 1000 --
+    a founder decision, not waived;
+  - tests: a real v4 proof is accepted through verify(), a tampered one is
+    rejected with fold_full_tail, identification-is-not-authorization holds;
+  - the old "no live verifier" kernel test is repointed to KUN-CONF-EXP (which
+    still has none) so its real job is preserved, plus a new assertion that a
+    bare Q300 proof is rejected on shape;
+  - gate: D8 updated to the allowlisted state, D20 added (50 -> 51).

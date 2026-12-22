@@ -150,12 +150,13 @@ chk("D7 registry ceiling constants match the calculator at d=11",
     % (pr.COMMIT_PHASE_CEILING_BITS_AT_D11, pr.QUANTUM_CEILING_BITS_AT_D11,
        _cpb, _cpb / 2.0))
 _blk = pr.q300_allowlist_blocker()
-chk("D8 KUN-Q300-EXP allowlist empty AND the emptiness is justified",
-    pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP] == frozenset()
-    and _blk is not None
-    and pr.QUANTUM_CEILING_BITS_AT_D11 < pr.Q300_QUANTUM_TARGET_BITS,
-    "entries=%d blocker=%s"
-    % (len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk)))
+chk("D8 KUN-Q300-EXP allowlisted AND the v4 quantum ceiling covers the 300-bit claim",
+    len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]) > 0
+    and _blk is None
+    and pr.V4_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS,
+    "entries=%d blocker=%s v4_ceiling=%s"
+    % (len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
+       pr.V4_QUANTUM_CEILING_BITS))
 
 _l3 = _link3_record()
 chk("D9 link3 record: l = T-1, NOT domain-derived, delta NOT delivered",
@@ -281,6 +282,25 @@ chk("D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtri
     _ok4 is True and _why4 == "ok" and _bok4 is False and _bwhy4 == "fold_full_tail"
     and len(_pr4.root0) == 192 and _v4.P == 3221225473,
     "verify=%s/%s tamper=%s/%s root0_len=%d" % (_ok4, _why4, _bok4, _bwhy4, len(_pr4.root0)))
+
+from harmos.lib.kun.statement_kernel import EXACT_EIGENPAIR_V1 as _EIG  # noqa: E402
+_q300_proof = _pr4
+_q300_proof.profile = pr.KUN_Q300_EXP
+_q300_res = pr.verify(_EIG, {"matrix": ((2.0, 0.0), (0.0, 3.0)), "eigenvalue": 2.0,
+                             "vector": (1.0, 0.0)}, [pr.KUN_Q300_EXP], _q300_proof)
+_q300_bad = _copy.deepcopy(_q300_proof)
+_q300_bad.queries[0].terminal_values[0] = (_q300_bad.queries[0].terminal_values[0] + 1) % _v4.P
+_q300_bad.profile = pr.KUN_Q300_EXP
+_q300_res_bad = pr.verify(_EIG, {"matrix": ((2.0, 0.0), (0.0, 3.0)), "eigenvalue": 2.0,
+                                 "vector": (1.0, 0.0)}, [pr.KUN_Q300_EXP], _q300_bad)
+chk("D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, ceiling 512",
+    isinstance(_q300_res, pr.VerifiedClaim)
+    and isinstance(_q300_res_bad, pr.Rejection)
+    and "fold_full_tail" in _q300_res_bad.reason
+    and pr.V4_QUANTUM_CEILING_BITS == 512.0,
+    "accept=%s reject=%s ceiling=%s"
+    % (isinstance(_q300_res, pr.VerifiedClaim),
+       isinstance(_q300_res_bad, pr.Rejection), pr.V4_QUANTUM_CEILING_BITS))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

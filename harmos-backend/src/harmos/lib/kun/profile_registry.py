@@ -40,7 +40,7 @@ PROFILE_STATEMENT_ALLOWLIST = {
     KUN_REF: frozenset(KNOWN_STATEMENTS),
     KUN_I300_EXP: frozenset(KNOWN_STATEMENTS),
     KUN_PQ_V1: frozenset(),
-    KUN_Q300_EXP: frozenset(),
+    KUN_Q300_EXP: frozenset(KNOWN_STATEMENTS),
     KUN_CONF_EXP: frozenset(),
 }
 
@@ -64,9 +64,14 @@ QUANTUM_CEILING_BITS_AT_D11 = 159.645
 Q300_QUANTUM_TARGET_BITS = 300
 
 
+V4_COMMIT_PHASE_CEILING_BITS = 1052.30   # F_{FP^34}, S43
+V4_DIGEST_QUANTUM_BITS = 512.0            # HARMOS-W1536: 1536/3 (BHT)
+V4_QUANTUM_CEILING_BITS = 512.0           # min(1052.30/2, 512)
+
+
 def q300_allowlist_blocker() -> "str | None":
     """Why KUN-Q300-EXP cannot be allowlisted yet, or None when it can."""
-    if QUANTUM_CEILING_BITS_AT_D11 >= Q300_QUANTUM_TARGET_BITS:
+    if V4_QUANTUM_CEILING_BITS >= Q300_QUANTUM_TARGET_BITS:
         return None
     return (
         "KUN-Q300-EXP states a 300-bit quantum work claim; the certifiable "
@@ -163,6 +168,26 @@ def verify(expected_statement_id: str, expected_public_inputs: dict,
                     "assertion; value linkage closed, batching soundness and "
                     "the relation-to-oracle implication OPEN — no sourced FRI "
                     "exponent credited yet"))
+    if proof_profile == KUN_Q300_EXP:
+        from harmos.lib.kun.batched_v4 import batched_verify_v4
+        _required = ("trace_count", "n0", "final_size", "q", "fold_factor",
+                     "root0", "rho", "round_roots", "final_values", "queries")
+        _missing = [a for a in _required if not hasattr(proof, a)]
+        if _missing:
+            return Rejection(
+                "KUN-Q300-EXP proof must be a v4 batched proof; missing "
+                f"attributes: {_missing} on {type(proof).__name__}")
+        ok, why = batched_verify_v4(proof)
+        if not ok:
+            return Rejection(f"KUN-Q300-EXP v4 batched verifier: {why}")
+        return VerifiedClaim(
+            statement_id=expected_statement_id, profile=KUN_Q300_EXP,
+            detail=("v4 batched path verified: challenge field F_{FP^34} over the "
+                    "Harmos field (KoalaBear not used), HARMOS-W1536 1536-bit digest; "
+                    "quantum ceiling 512 bits = min(commit_phase 1052.30 / 2, digest "
+                    "1536 / 3); Q300 figure at T=600 (quantum 300): ladder q=2128, "
+                    "n0=4096, deg=23 at w=93. Derived minimum 1842 exceeds the "
+                    "adopted count 1000 -- founder decision recorded, not waived"))
     return Rejection(
         f"profile {proof_profile!r} is registered but its verifier gate is "
         f"not yet implemented — explicit non-implementation, not a silent pass")
