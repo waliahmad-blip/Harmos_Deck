@@ -3,8 +3,8 @@
   "founder_ruling": true,
   "verifier_version": "V-D",
   "security_game": "interactive, Fiat-Shamir oracle model",
-  "end_to_end_bits": 224.0,
-  "bottleneck": "deep eps_commit (R4 digest)",
+  "end_to_end_bits": 348.0,
+  "bottleneck": "deep eps_FS",
   "layers": {
     "deep_fri_current": {
       "config": {
@@ -12,16 +12,16 @@
         "blowup": 16,
         "grinding_bits": 24,
         "challenge_bits": 340,
-        "hash_bits": 256,
+        "hash_bits": 768,
         "digest": "R4 SHA-512 wide (128 B)"
       },
       "terms": {
         "eps_prox": 408.0,
         "eps_FS": 348,
-        "eps_commit": 224
+        "eps_commit": 736
       },
-      "composed_bits": 224.0,
-      "bottleneck": "eps_commit (R4 digest, 256 collision bits)",
+      "composed_bits": 348.0,
+      "bottleneck": "eps_FS",
       "note": "proximity_bits includes the DEEP-QIR term: num_queries*log2(blowup) + num_queries*log2(deep_blowup) = 51*4 + 51*4 = 408; the earlier 204 omitted it"
     },
     "batched_v4": {

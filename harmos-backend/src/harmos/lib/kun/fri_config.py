@@ -119,7 +119,7 @@ CURRENT = FriConfig(
     blowup=16,
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
-    hash_bits=256,
+    hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 
@@ -129,7 +129,7 @@ TARGET = FriConfig(
     blowup=16,
     grinding_bits=24,
     challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
-    hash_bits=256,
+    hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
 

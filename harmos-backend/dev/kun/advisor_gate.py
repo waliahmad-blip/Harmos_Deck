@@ -54,7 +54,7 @@ chk("A2 verify_deep binds qr0.v2 to _horner(coeffs, dom_e[qr0.idx2])",
     "qr0.v2 != _horner(coeffs, dom_e[qr0.idx2])" in fri_src)
 chk("A3 fp_from_bytes is a streaming mod-FP reduction",
     "v = (v * 256 + byte) % FP" in fri_src)
-chk("A4 _sha is 128 bytes (1024 bits)", len(F._sha(b"probe")) == 128)
+chk("A4 deep digest is HARMOS-W1536 (192 bytes); legacy _sha_r4 still 128", len(F._sha(b"x" * 64)) == 192 and len(F._sha_r4(b"x" * 64)) == 128, "sha=%d r4=%d" % (len(F._sha(b"x" * 64)), len(F._sha_r4(b"x" * 64))))
 chk("A5 batched _decompose requires r >= 2", "if x != 1 or r < 2:" in bat_src)
 chk("A6 batched _enc is 4-byte little", 'x.to_bytes(4, "little")' in bat_src)
 chk("A7 batched level contract len(levels)+2 == r",

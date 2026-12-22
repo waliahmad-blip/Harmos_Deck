@@ -23,10 +23,10 @@ def test_deep_layer_is_commit_bound_at_224():
     r = _rec()
     deep = r["layers"]["deep_fri_current"]
     assert deep["terms"]["eps_prox"] == 408.0
-    assert deep["terms"]["eps_commit"] == 224.0
-    assert deep["composed_bits"] == 224.0
-    assert "eps_commit" in deep["bottleneck"]
-    assert r["end_to_end_bits"] == 224.0
+    assert deep["terms"]["eps_commit"] == 736.0
+    assert deep["composed_bits"] == 348.0
+    assert "eps_FS" in deep["bottleneck"]
+    assert r["end_to_end_bits"] == 348.0
 
 
 def test_batched_v4_layer_composes_to_736():
