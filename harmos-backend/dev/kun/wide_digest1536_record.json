@@ -1,0 +1,26 @@
+{
+  "hash_id": "HARMOS-W1536-v1",
+  "state_bits": 2048,
+  "rate_bits": 512,
+  "capacity_bits": 1536,
+  "output_bits": 1536,
+  "rounds": 12,
+  "classical_collision_bits": 768,
+  "quantum_collision_bits_bht": 512,
+  "classical_preimage_bits": 1536,
+  "grover_preimage_bits": 768,
+  "target_quantum_bits": 512,
+  "meets_target": true,
+  "kat": {
+    "empty_domain_kat": "b8e73d9e3dc1111f42c5ced943e55523127f95447ec05c1306a86ca523b1a0289e30b202560246471036d93bee34f215deab33c2f2bbc6dd00056498d3514965de7d7c90791b70892244d8b154ee16ab5f6ba22ad1d25f42f737f042d08fe6945d0538780a0e31775d82a799f4254bdf177646c4616bc5ea5d2c450fdf5c3d94aed1e28aaad340717e5070d4c32c76b22036107d29db3d526f699b451c5434b000020473a69b540ef8ca66755b8c461164a24d410c61a8a2c09fe5b370715ea9",
+    "abc_domain_kat": "c2554602f6bbaad84647eabcd5a57ff83f28bc7a66b36eb5783e32df27bf5f3d99a262374b1a53c1cc344025a35eadd06231064fff89ae74f603c66f06257aa74365e4ca1f6160feb0a105d1eef025a4d09a9afd921fdf7873be210f1327f6b9f38d61456abef9210ed5d5c6ca0b8a3c5a546ee3419a80ba0abcc5bac972a28cf65cda6b0feee14912de25c587b224f7581afa3a454325060fd755fd85b1f16d562e74792e3c0a9ebfc28eaef177a1faf668b3d978a5263c98acf5af686c9fa0"
+  },
+  "figure_or_gate_change": "none",
+  "scope": "Python reference + KAT; not yet wired into fri.py / batched.py; Rust mirror pending",
+  "speed_python": {
+    "hashes_of_136_bytes": 200,
+    "seconds": 0.073,
+    "hashes_per_second": 2744.8,
+    "us_per_hash": 364.3
+  }
+}

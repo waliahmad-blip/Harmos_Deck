@@ -182,3 +182,11 @@ Width-only quantum 341.3333 bits vs construction-qualified 170.6667 bits
 512-bit quantum collision needs 1536-bit output AND 768-bit classical collision
 resistance: the hash must change, not just its width. Founder decision pending.
 Gate D15 recomputes both figures (46 checks).
+
+
+## HARMOS-W1536 landed (S46)
+
+2048-bit ARX sponge: rate 512 / capacity 1536 / output 1536, 12 rounds, KAT
+committed, Python reference speed recorded. Quantum collision 512, classical 768.
+Not yet wired into fri.py / batched.py; Rust mirror pending.
+Gate D16 recomputes the KAT live (47 checks).

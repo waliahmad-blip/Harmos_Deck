@@ -1407,3 +1407,28 @@ function itself must change to something with 1536-bit capacity (a sponge, not
 concatenated SHA-512). This is a founder decision; no hash is chosen here and no
 figure is claimed. Record: dev/kun/k6_q512_digest_cap_record.json. Gate D15
 recomputes both figures (45 -> 46 checks).
+
+
+## S46 - HARMOS-W1536: the 2048-bit sponge for the 512-bit QUANTUM commitment
+
+S45 showed the width alone cannot reach 512-bit quantum collision resistance:
+concatenated hashes do not add security (Joux multicollisions), and SHA-512
+blocks cap collision at 2^256. The requirement is a SINGLE sponge with capacity
+>= 1536 bits and output 1536 bits.
+
+Landed: src/harmos/lib/kun/wide_digest1536.py
+  state 32 x 64-bit lanes = 2048 bits; rate 512 bits (64 B); capacity 1536 bits;
+  output 1536 bits (192 B); 12 ARX rounds (8 quarter rounds + lane diffusion
+  (j*5+3) mod 32 + deterministic round constant, no hash-derived constants).
+  HASH_ID = HARMOS-W1536-v1, domain-separated, pad10*1.
+  classical collision 2^768; quantum collision (BHT) 2^512; preimage 2^1536
+  classical / 2^768 Grover. No SHA-512 bottleneck, no Poseidon2.
+
+Why ARX-2048 and not Keccak-f[1600] / c=1536: the 512-bit rate absorbs 64 bytes
+per permutation, so a 136-byte leaf costs 3 permutations instead of 18 for a
+64-bit rate. The interface is the same shape, so a NIST-permutation swap stays a
+one-parameter change.
+
+Not yet wired: fri.py / batched.py call sites still use the old _sha; the Rust
+mirror is pending. KAT committed; Python speed recorded in the record
+(dev/kun/wide_digest1536_record.json). Gate D16 recomputes the KAT live (46 -> 47).

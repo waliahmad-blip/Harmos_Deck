@@ -29,6 +29,7 @@ from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa:
 from harmos.lib.kun.relation_link3 import full_opening_record as _fo_record  # noqa: E402
 from harmos.lib.kun.relation_link4 import link4_composition_record as _l4compose  # noqa: E402
 from harmos.lib.kun import ext_field34 as _ef34  # noqa: E402
+from harmos.lib.kun import wide_digest1536 as _w1536  # noqa: E402
 
 DRAFT = BACKEND / "docs" / "DECISIONS" / "KUN-E1-R5-CORRECTIVE-REVIEW.md"
 LEDGER = BACKEND / "docs" / "DECISIONS" / "KUN-ADVISOR-REVIEW-3.md"
@@ -229,6 +230,17 @@ chk("D15 digest construction cap: width-only 341.33 vs construction-qualified 17
     "width=%.2f construction=%.2f required_out=%s"
     % (_dcap["width_only_quantum_bits"], _dcap["construction_qualified_quantum_bits"],
        _dcap["required_for_target"]["output_bits"]))
+
+_wrec = json.loads((BACKEND / "dev" / "kun" / "wide_digest1536_record.json").read_text(encoding="utf-8"))
+_wlive = _w1536.security_record()
+chk("D16 HARMOS-W1536: capacity 1536, quantum collision 512, KAT matches live code",
+    _w1536.CAPACITY_BITS == 1536 and _w1536.OUT_BYTES == 192
+    and _wlive["quantum_collision_bits_bht"] == 512
+    and _wlive["classical_collision_bits"] == 768
+    and _wrec["kat"] == _wlive["kat"],
+    "cap=%d out=%d q=%d kat_match=%s"
+    % (_w1536.CAPACITY_BITS, _w1536.OUT_BYTES * 8,
+       _wlive["quantum_collision_bits_bht"], _wrec["kat"] == _wlive["kat"]))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
