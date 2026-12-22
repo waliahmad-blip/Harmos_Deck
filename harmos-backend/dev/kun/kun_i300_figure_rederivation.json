@@ -20,6 +20,12 @@
     "draft_fri_layer": 131.0,
     "draft_end_to_end": 124.0
   },
-  "status": "RE-DERIVATION ONLY - draft, not an established figure; the flag question is separate",
-  "figure_or_gate_change": "none"
+  "status": "SUPERSEDED by CORRECTION 4 (coefficient-0 consumption); the eps_FS terms here used the 340 / 1073.889 labels and are void",
+  "figure_or_gate_change": "figure corrected downstream to 39.585; this draft's eps_FS numbers are void",
+  "consumed_alphabet_measurement": {
+    "deep_measured": "fri._fold(v1, v2, x, alpha_ext34) == base-field fold with alpha[0]",
+    "v4_measured": "batched_v4._fold(vals, alpha, f) == sum(vals[j]*c_j) mod FP, c_j = coeff0(alpha^j), c_0 == 1",
+    "consumed_alphabet_bits": 31.584962501169027,
+    "draw_space_bits": 1073.888725
+  }
 }

@@ -356,6 +356,34 @@ chk("D24 founder ruling: adopted 2128 makes T=600 WITHIN_CAP (min 1842); default
     % (_r600_def.get("outcome"), _r600_ad.get("outcome"),
        _r600_ad.get("min_queries_justified"), _ADOPTED_Q300))
 
+# --- A12/D25/D26: challenge CONSUMPTION, measured from the code path (2026-12) ---
+from harmos.lib.kun import fri_config as _kz_fc  # noqa: E402
+from harmos.lib.kun import challenge_sites as _kz_cs  # noqa: E402
+from harmos.lib.kun import batched_v4 as _kz_b4  # noqa: E402
+
+_kz_a = F.fs_alpha(0, b"\x00" * 32)
+chk("A12 deep challenge: FriConfig.challenge_bits == MEASURED consumed alphabet of fri.fs_alpha",
+    isinstance(_kz_a, int) and 0 <= _kz_a < FP
+    and abs(_kz_fc.CURRENT.challenge_bits - math.log2(FP)) < 1e-9
+    and abs(_kz_fc.TARGET.challenge_bits - math.log2(FP)) < 1e-9,
+    "drawn=%d log2(FP)=%.12f current=%s target=%s"
+    % (_kz_a, math.log2(FP), _kz_fc.CURRENT.challenge_bits, _kz_fc.TARGET.challenge_bits))
+
+_kz_alpha = _kz_cs.alpha_ext34(bytes(range(64)), 2)
+_kz_c1 = _kz_b4._fold([0, 1, 0, 0], _kz_alpha, 4)[0]
+_kz_fig = json.loads((BACKEND / "dev" / "kun" / "kun_i300_figure_established.json").read_text(encoding="utf-8"))
+chk("D25 v4 consumed alphabet is base-field (measured) and no quoted figure exceeds it",
+    0 <= _kz_c1 < FP and _kz_c1 == _kz_alpha[0]
+    and _kz_fig["layers"]["deep_fri_current"]["config"]["challenge_bits"] <= math.log2(FP) + 1e-6
+    and _kz_fig["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"] <= math.log2(FP) + 1e-6,
+    "c1=%d alpha0=%d log2(FP)=%.6f" % (_kz_c1, _kz_alpha[0], math.log2(FP)))
+
+_kz_out = _kz_b4._fold([0, 1, 0, 0], _kz_alpha, 4)
+chk("D26 v4 fold carries the FULL F_{FP^34} element (no coefficient-0 projection)",
+    isinstance(_kz_out[0], tuple) and len(_kz_out[0]) == 34,
+    "out[0] type=%s -> projection present, the 1073.889-bit alphabet is NOT delivered"
+    % type(_kz_out[0]).__name__)
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

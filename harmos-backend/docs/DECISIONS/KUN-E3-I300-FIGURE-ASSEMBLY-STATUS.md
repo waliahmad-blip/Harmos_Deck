@@ -356,3 +356,35 @@ Consequence: raising num_queries does NOT move the figure while eps_commit is th
 bottleneck. The one lever that raises it is flipping the deep digest from R4 to
 HARMOS-W1536 (eps_commit 224 -> 736).
 <!-- I300-FIGURE-CORRECTION-DEEP-BLOWUP-END -->
+
+<!-- I300-FIGURE-CORRECTION-COEFF0-BEGIN -->
+## CORRECTION 4 — the wide challenge is CONSUMED at coefficient 0: 39.585 bits
+
+Measured on the live code path, not read from a config label:
+
+    deep FRI     fri._fold(v1, v2, x, alpha_ext34) == base-field fold with alpha[0]
+    batched v4   batched_v4._fold(vals, alpha, f) == sum(vals[j]*c_j) mod FP,
+                 c_j = coeff0(alpha^j), and c_0 == 1
+    alpha_ext34  34 coefficients, each one < FP; coefficient 0 spans FP uniformly
+
+The drawn element really does live in F_{FP^34} (draw space 1073.889 bits), but every
+consumer keeps only coefficient 0 before the equation is checked. A single-index cheat
+therefore survives exactly when coeff0(alpha) == 0 — probability 1/FP = 2^-31.585,
+not 2^-1073.
+
+Corrected composition (FriConfig CURRENT, HARMOS-W1536 deep digest):
+
+    eps_prox   = 408.00
+    eps_FS     = 31.585 + 24 - 16 = 39.585   <- bottleneck
+    eps_commit = 736.00
+    composed   = 39.585 bits
+
+The 340 and 1073.889 values were labels copied into FriConfig, not measurements. The
+end-to-end figure is 39.585 bits and the soundness floor tests are RED ON PURPOSE.
+
+The calculator rows (T=600, min_queries_justified 1842, adopted 2128) are fed
+log2_field = 34*log2(FP) = 1073.889; the code consumes 31.585 bits, so those rows are
+VOID pending the audit pass. The only path back up is KUN-FL: lift the VALUE type to
+F_{FP^34} (fold output, leaf hash over 34 coefficients, openings, verifier). Until then
+no greater figure may be published.
+<!-- I300-FIGURE-CORRECTION-COEFF0-END -->

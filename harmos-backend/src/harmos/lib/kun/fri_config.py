@@ -37,7 +37,7 @@ class FriConfig:
     num_queries: int
     blowup: int
     grinding_bits: int
-    challenge_bits: int
+    challenge_bits: float
     hash_bits: int
     deep_blowup: int = 0  # R5: DEEP-QIR round-0 extension factor; 0 = plain FRI
 
@@ -85,6 +85,14 @@ class FriConfig:
         return -math.log2(total)
 
 
+# R4 (2026-12): challenge_bits repinned to the MEASURED consumed alphabet
+# log2(FP) = 31.584962501169027. Measured on the live code path, not read
+# from a label: fri._fold(v1, v2, x, alpha_ext34) == base-field fold with
+# alpha[0], and batched_v4._fold / _combine_ext project the accumulator to
+# coefficient 0. The 34-wide draw really lives in F_{FP^34} (draw space
+# 1073.889 bits) but only coefficient 0 reaches the checked equation.
+# eps_FS = 31.585 + 24 - 16 = 39.585 now BINDS; the floor tests are red on
+# purpose until the VALUE type is lifted to F_{FP^34} (KUN-FL).
 # The current config: 204 bits (R3: 51 queries, eps_prox=2^-204).
 #
 # HISTORY (K5-F4, 2026-12-05): the earlier config was 32q + 17g with
@@ -118,7 +126,7 @@ CURRENT = FriConfig(
     num_queries=51,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
+    challenge_bits=31.584962501169027,  # MEASURED 2026-12: the deep fold consumes a base-field element (fri._fold(ext alpha) == base-field fold with alpha[0]); 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels
     hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
@@ -128,7 +136,7 @@ TARGET = FriConfig(
     num_queries=51,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=340,  # R2: F_{p^11} deployed (exact log2(p^11) = 340.8755, floored to 340); F_{p^4} retired
+    challenge_bits=31.584962501169027,  # MEASURED 2026-12: the deep fold consumes a base-field element (fri._fold(ext alpha) == base-field fold with alpha[0]); 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels
     hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )

@@ -3,13 +3,13 @@
 Union-bound accounting (turn-11c): FRI soundness is the union bound of two
 independent error terms, both exposed by FriConfig:
     proximity = num_queries * log2(blowup) = 132
-    fs_margin = challenge_bits + grinding_bits - 16 = 348 (R2: challenge_bits=340, F_{p^11})
+    fs_margin = challenge_bits + grinding_bits - 16 = 39.585 (MEASURED consumed alphabet)
 The P/FP distinct-prime boundary deducts num_queries * log2(FP/P)
 (~19.7 bits) under the conservative every-queried-position-crosses
 model, leaving ~460.3 bits — above the 124-bit floor.
-The narrower FS-only reading (~328.3) clears the floor outright under
-the R2 F_{p^11} challenge space (340 bits); the pre-R2 F_{p^4} reading
-(~112.3) dipped below the floor and was flagged OPEN for the advisor.
+2026-12 correction: the challenge is CONSUMED at coefficient 0 in both
+layers (measured), so the FS-only reading sits BELOW the floor by a measured
+amount and is recorded here, not hidden.
 The historical remediation (grinding bump of ~12 bits) is quantified
 here so the decision has numbers, not vibes.
 
@@ -41,13 +41,13 @@ def test_union_bound_margin_survives_crt_deduction():
 def test_fs_only_shortfall_is_quantified_not_hidden():
     _, fs_margin, deduction = _margins()
     fs_only = fs_margin - deduction
-    # R2 repin: F_{p^11} challenge space (340 bits) lifts the FS-only
-    # reading above the floor. Pre-R2 (F_{p^4}, 124 bits) this was
-    # 100 <= fs_only < 124 with a quantified grinding-bump deficit.
-    assert 300 <= fs_only < 360, (
-        f"FS-only reading shifted unexpectedly: {fs_only:.1f}")
-    assert fs_only >= SOUNDNESS_FLOOR_BITS, (
-        f"FS-only reading {fs_only:.1f} below floor {SOUNDNESS_FLOOR_BITS}")
+    # 2026-12 correction: the consumed alphabet is FP (measured), so the
+    # FS-only reading is BELOW the floor. The shortfall is asserted, not hidden.
+    assert abs(fs_only - (CURRENT.fs_bits() - deduction)) < 1e-9
+    assert fs_only < SOUNDNESS_FLOOR_BITS, (
+        "FS-only reading %r unexpectedly cleared the floor" % fs_only)
+    assert SOUNDNESS_FLOOR_BITS - fs_only > 100, (
+        "shortfall should be large and quantified, got %r" % (SOUNDNESS_FLOOR_BITS - fs_only))
 
 
 def test_crt_gap_exists_and_matches_prime_difference():

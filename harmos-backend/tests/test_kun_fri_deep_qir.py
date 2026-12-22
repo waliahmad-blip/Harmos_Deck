@@ -1,6 +1,6 @@
 """R5 DEEP-QIR: extended-domain round-0 commitment, deep-sampled query
 points, Lagrange reconstruction check. Pins the 408-bit proximity term
-and the ~224 commit-bound composite."""
+and the FS-bound composite (39.585 bits after the coefficient-0 finding)."""
 import os
 import random
 import sys
@@ -88,7 +88,10 @@ def test_config_r5_terms():
     assert FC.CURRENT.deep_blowup == 16
     assert FC.CURRENT.proximity_bits() == 408.0
     total = FC.CURRENT.total_bits()
-    assert 223.9 <= total <= 224.0, f"total_bits={total}, expected ~224.0 commit-bound"
+    # 2026-12: the deep challenge is CONSUMED at base-field width (measured),
+    # so eps_FS = 31.584963 + 24 - 16 = 39.584963 binds; eps_commit is 736
+    # after the W1536 digest flip, not 224.
+    assert abs(total - 39.584962501169027) < 1e-6, f"total_bits={total}"
 
 
 def test_deep_rejects_plain_proof():

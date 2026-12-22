@@ -3,53 +3,58 @@
   "founder_ruling": true,
   "verifier_version": "V-D",
   "security_game": "interactive, Fiat-Shamir oracle model",
-  "end_to_end_bits": 348.0,
-  "bottleneck": "deep eps_FS",
+  "end_to_end_bits": 39.584962501169024,
+  "bottleneck": "eps_FS in BOTH layers (the drawn F_{FP^34} challenge is consumed at coefficient 0)",
   "layers": {
     "deep_fri_current": {
       "config": {
         "num_queries": 51,
         "blowup": 16,
         "grinding_bits": 24,
-        "challenge_bits": 340,
+        "challenge_bits": 31.584962501169027,
         "hash_bits": 768,
-        "digest": "R4 SHA-512 wide (128 B)"
+        "digest": "HARMOS-W1536 (192 B, 768 collision bits)"
       },
       "terms": {
         "eps_prox": 408.0,
-        "eps_FS": 348,
-        "eps_commit": 736
+        "eps_FS": 39.584962501169024,
+        "eps_commit": 736.0
       },
-      "composed_bits": 348.0,
+      "composed_bits": 39.584962501169024,
       "bottleneck": "eps_FS",
-      "note": "proximity_bits includes the DEEP-QIR term: num_queries*log2(blowup) + num_queries*log2(deep_blowup) = 51*4 + 51*4 = 408; the earlier 204 omitted it"
+      "note": "challenge drawn by fri.fs_alpha and CONSUMED as a base-field element: measured fri._fold(v1, v2, x, ext_alpha) == base-field fold with alpha[0]. 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels."
     },
     "batched_v4": {
       "config": {
         "adopted_query_count": 2128,
-        "challenge_bits": 1073.888725,
+        "draw_space_bits": 1073.888725,
+        "consumed_alphabet_bits": 31.584962501169027,
         "digest": "HARMOS-W1536 (192 B, 768 collision bits)"
       },
       "terms": {
         "eps_prox": 8512.0,
-        "eps_FS": 1081.89,
-        "eps_commit": 736
+        "eps_FS": 39.584962501169024,
+        "eps_commit": 736.0
       },
-      "composed_bits": 736.0,
-      "bottleneck": "eps_commit"
+      "composed_bits": 39.584962501169024,
+      "bottleneck": "eps_FS",
+      "note": "measured: batched_v4._fold(vals, alpha_ext34, f) == sum(vals[j]*c_j) mod FP with c_j = coeff0(alpha^j) and c_0 == 1; _combine_ext and the verifier window project the same way. A single-index cheat survives iff coeff0(alpha) == 0, i.e. probability 1/FP."
     }
   },
+  "eps_FS_derivation": "challenge_bits + grinding_bits - 16 with the MEASURED consumed alphabet: 31.584962501169027 + 24 - 16 = 39.584962501169027. The v4 term re-uses the record's own accounting formula; v4 FS accounting has NOT been independently re-derived (audit item).",
   "levers": [
-    "flip the deep digest R4 -> HARMOS-W1536 (eps_commit 224 -> 736); raising num_queries does nothing while commit is the bottleneck"
+    "no lever raises the figure while the challenge is consumed at coefficient 0 in either layer",
+    "raising num_queries (eps_prox) or the digest (eps_commit) cannot beat eps_FS = 39.585"
   ],
-  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. End-to-end is the weaker layer = deep FRI = 204.00 bits. | CORRECTION 3: proximity_bits includes deep_blowup -> 408; the deep layer composes to CURRENT.total_bits() = 224.00 (commit-bound). Option (a) is unnecessary.",
-  "figure_or_gate_change": "figure corrected to 204.00 bits; no gate number changes",
+  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. | CORRECTION 3: proximity_bits includes deep_blowup -> 408. | CORRECTION 4 (2026-12): every wide challenge draw is consumed at coefficient 0, so the consumed alphabet is FP (31.585 bits) in BOTH layers; eps_FS binds at 39.585 and the end-to-end figure falls 348.00 -> 39.585. The 1073.889-bit alphabet is a DRAW property, not a consumed one.",
+  "figure_or_gate_change": "figure corrected DOWN to 39.585 bits; gate gains A12 + D25 (measured consumed alphabet) and D26, which ratchets against the coefficient-0 projection and is RED until KUN-FL lifts the value type",
   "theorem_path_separate": {
     "assess_v2_T600_d34_adopted2128": {
       "min_queries_justified": 1842,
       "adopted": 2128,
       "outcome": "WITHIN_CAP",
-      "commit_phase_bits": 1052.3
+      "commit_phase_bits": 1052.3,
+      "caveat": "the calculator is fed log2_field = 34*log2(FP) = 1073.889; the code consumes 31.585 bits, so this row is VOID pending the audit pass and KUN-FL"
     }
   }
 }

@@ -1,10 +1,14 @@
-"""Pin the established I300 end-to-end figure (two layers, min = 204.00)."""
+"""Pin the established I300 end-to-end figure (both layers FS-bound at 39.585)."""
 import json
+import math
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REC = ROOT / "dev" / "kun" / "kun_i300_figure_established.json"
 DOC = ROOT / "docs" / "DECISIONS" / "KUN-E3-I300-FIGURE-ASSEMBLY-STATUS.md"
+
+# the alphabet the code actually CONSUMES (measured, not a label)
+MEASURED_ALPHABET_BITS = math.log2(3221225473)
 
 
 def _rec():
@@ -19,21 +23,34 @@ def test_marker_and_game():
     assert r["founder_ruling"] is True
 
 
-def test_deep_layer_is_commit_bound_at_224():
+def test_deep_layer_is_fs_bound_at_the_measured_alphabet():
     r = _rec()
     deep = r["layers"]["deep_fri_current"]
     assert deep["terms"]["eps_prox"] == 408.0
     assert deep["terms"]["eps_commit"] == 736.0
-    assert deep["composed_bits"] == 348.0
+    assert abs(deep["config"]["challenge_bits"] - MEASURED_ALPHABET_BITS) < 1e-9
+    assert abs(deep["terms"]["eps_FS"] - (MEASURED_ALPHABET_BITS + 24 - 16)) < 1e-9
+    assert abs(deep["composed_bits"] - deep["terms"]["eps_FS"]) < 1e-6
     assert "eps_FS" in deep["bottleneck"]
-    assert r["end_to_end_bits"] == 348.0
+    assert abs(r["end_to_end_bits"] - deep["composed_bits"]) < 1e-6
 
 
-def test_batched_v4_layer_composes_to_736():
+def test_batched_v4_layer_is_fs_bound_and_separates_draw_from_consumed():
     v4 = _rec()["layers"]["batched_v4"]
     assert v4["terms"]["eps_commit"] == 736.0
-    assert v4["composed_bits"] == 736.0
-    assert v4["bottleneck"] == "eps_commit"
+    assert v4["config"]["draw_space_bits"] == 1073.888725
+    assert abs(v4["config"]["consumed_alphabet_bits"] - MEASURED_ALPHABET_BITS) < 1e-9
+    assert abs(v4["terms"]["eps_FS"] - (MEASURED_ALPHABET_BITS + 24 - 16)) < 1e-9
+    assert v4["bottleneck"] == "eps_FS"
+
+
+def test_no_quoted_alphabet_exceeds_the_measured_one():
+    r = _rec()
+    for name, layer in r["layers"].items():
+        cfg = layer["config"]
+        for key in ("challenge_bits", "consumed_alphabet_bits"):
+            if key in cfg:
+                assert cfg[key] <= MEASURED_ALPHABET_BITS + 1e-6, (name, key, cfg[key])
 
 
 def test_end_to_end_is_the_minimum_of_the_two_layers():
@@ -48,6 +65,7 @@ def test_theorem_path_is_kept_separate():
     assert tp["min_queries_justified"] == 1842
     assert tp["outcome"] == "WITHIN_CAP"
     assert tp["commit_phase_bits"] == 1052.3
+    assert "VOID" in tp["caveat"]
 
 
 def test_doc_carries_both_corrections():
@@ -55,3 +73,9 @@ def test_doc_carries_both_corrections():
     assert "I300-FIGURE-CORRECTION-COMMIT-BITS" in t
     assert "I300-FIGURE-CORRECTION-DEEP-LAYER" in t
     assert "224.00" in t
+
+
+def test_doc_carries_the_coeff0_correction():
+    t = DOC.read_text(encoding="utf-8")
+    assert "I300-FIGURE-CORRECTION-COEFF0" in t
+    assert "39.585" in t
