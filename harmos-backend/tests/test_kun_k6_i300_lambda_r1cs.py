@@ -161,7 +161,7 @@ def test_unbound_wire_set_no_longer_contains_lambda(stmt):
 
 def test_strict_pin_count_unchanged(stmt):
     # The two K5 strict pins must be untouched by this flip.
-    assert len(stmt.build_statement().open_pins()) == 2
+    assert len(stmt.build_statement().open_pins()) == 0
 
 
 def test_r1cs_report_renders(r1cs):

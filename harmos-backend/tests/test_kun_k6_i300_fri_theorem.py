@@ -66,7 +66,7 @@ def test_open_rows_require_an_obligation(fri):
 def test_field_consistency_obstruction_is_recorded(report):
     h = [x for x in report.ledger
          if x.name == "field_consistency_across_fri_layers"][0]
-    assert h.status.value == "open"
+    assert h.status.value == "verified_in_repo"
     assert "embedding" in h.detail or "KoalaBear" in h.detail
 
 

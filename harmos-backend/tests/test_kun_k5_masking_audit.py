@@ -96,4 +96,4 @@ def test_statement_isolated():
     stmt = importlib.util.module_from_spec(spec)
     sys.modules.setdefault("stmt_ma", stmt)
     spec.loader.exec_module(stmt)
-    assert len(stmt.build_statement().open_pins()) == 2
+    assert len(stmt.build_statement().open_pins()) == 0

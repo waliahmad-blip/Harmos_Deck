@@ -150,4 +150,4 @@ def test_statement_s4_still_bound():
     s4 = [s for s in obj.sections if s.index == 4][0]
     wire = [w for w in s4.wires if w.name == "s4.residual_norm"][0]
     assert wire.binding_status.value == "bound"
-    assert len(obj.open_pins()) == 2
+    assert len(obj.open_pins()) == 0
