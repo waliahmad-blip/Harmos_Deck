@@ -23,3 +23,13 @@ def test_audit_tool_finds_the_known_writers():
     rec = _M.audit_record("tests")
     assert rec["total_write_sites"] > 0
     assert rec["files_with_writes"] > 0
+
+# Ratchet: the number of write sites the audit cannot prove temp-directed may
+# only go DOWN. Update this literal only together with a review of the sites.
+UNRESOLVED_RATCHET = 16
+
+
+def test_unresolved_write_sites_do_not_grow():
+    rec = _M.audit_record("tests")
+    assert rec["unresolved_count"] <= UNRESOLVED_RATCHET, (
+        "unresolved write sites grew: %d > %d" % (rec["unresolved_count"], UNRESOLVED_RATCHET))

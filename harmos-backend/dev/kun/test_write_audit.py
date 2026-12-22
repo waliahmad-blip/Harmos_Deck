@@ -60,3 +60,60 @@ def audit_record(tests_dir="tests"):
         "note": "screening only: a site without a temp marker on the same line needs review",
         "figure_or_gate_change": "none",
     }
+
+def _target_var(code):
+    import re as _re
+    for rx in (r"([A-Za-z_]\w*)\.write_text\(", r"([A-Za-z_]\w*)\.write_bytes\(",
+               r"open\(\s*([A-Za-z_]\w*)"):
+        m = _re.search(rx, code)
+        if m:
+            return m.group(1)
+    return None
+
+
+def _trace_safe(path, lineno, code):
+    """Is this write site provably temp-directed?
+
+    Looks back to the target variable's assignment and to the enclosing def
+    signature for a temp marker (tmp_path / tmpdir / tempfile / /tmp).
+    """
+    import re as _re
+    var = _target_var(code)
+    if var is None:
+        return False
+    lines = pathlib.Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    start = max(0, lineno - 60)
+    for j in range(lineno - 2, start - 1, -1):
+        l = lines[j]
+        if _re.match(r"\s*def ", l):
+            if any(m in l for m in SAFE_MARKERS):
+                return True
+            break
+        if _re.search(r"\b%s\s*=" % _re.escape(var), l):
+            if any(m in l for m in SAFE_MARKERS):
+                return True
+    return False
+
+
+def audit_record(tests_dir="tests"):
+    sites = scan(tests_dir)
+    for s in sites:
+        s["traced_safe"] = bool(s["safe_marker_on_line"]) or _trace_safe(
+            s["file"], s["line"], s["code"])
+    by_file = {}
+    for s in sites:
+        by_file.setdefault(s["file"], []).append(s)
+    kun = {k: v for k, v in by_file.items() if pathlib.Path(k).name.startswith("test_kun_")}
+    unresolved = [s for s in sites if not s["traced_safe"]]
+    return {
+        "tests_dir": tests_dir,
+        "total_write_sites": len(sites),
+        "files_with_writes": len(by_file),
+        "traced_safe_sites": len(sites) - len(unresolved),
+        "unresolved_count": len(unresolved),
+        "unresolved": unresolved,
+        "kun_files_with_writes": {k: len(v) for k, v in kun.items()},
+        "kun_write_sites": kun,
+        "note": "traced_safe = temp marker on the line, on the variable's assignment, or on the enclosing def signature",
+        "figure_or_gate_change": "none",
+    }

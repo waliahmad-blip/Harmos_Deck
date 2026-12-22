@@ -2,418 +2,124 @@
   "tests_dir": "tests",
   "total_write_sites": 70,
   "files_with_writes": 14,
-  "sites_without_temp_marker": [
-    {
-      "file": "tests/test_acvp_full.py",
-      "line": 53,
-      "code": "p.write_text(\"{not json\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_full.py",
-      "line": 55,
-      "code": "p.write_text(json.dumps({\"foo\": \"bar\"}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_full.py",
-      "line": 58,
-      "code": "p.write_text(json.dumps({\"testGroups\": \"not-a-list\"}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_full.py",
-      "line": 67,
-      "code": "p.write_text(json.dumps({\"testGroups\": []}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_harness.py",
-      "line": 19,
-      "code": "p.write_text(\"{not json\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_harness.py",
-      "line": 26,
-      "code": "p.write_text(json.dumps({\"foo\": \"bar\"}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_acvp_harness.py",
-      "line": 33,
-      "code": "p.write_text(json.dumps({\"testGroups\": []}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 65,
-      "code": "spec.write_text(json.dumps({\"fixes\": fixes}), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 105,
-      "code": "target.write_bytes(b\"a\\r\\nb\\r\\nc\\r\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 113,
-      "code": "target.write_bytes(b\"a\\nb\\nc\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 121,
-      "code": "target.write_bytes(b\"a\\r\\nb\\r\\nc\\r\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 130,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 141,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 151,
-      "code": "target.write_bytes(b\"START_END\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 166,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 184,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 208,
-      "code": "file_a.write_bytes(original_a)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 209,
-      "code": "file_b.write_bytes(original_b)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 229,
-      "code": "ok.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 247,
-      "code": "good.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 265,
-      "code": "target.write_bytes(b\"before\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 278,
-      "code": "target.write_bytes(b\"hello WORLD hello\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 296,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 307,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 318,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 328,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 339,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 349,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 359,
-      "code": "target.write_bytes(b\"ANCHOR_9f3a\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 375,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
+  "traced_safe_sites": 54,
+  "unresolved_count": 16,
+  "unresolved": [
     {
       "file": "tests/test_apply_fixes.py",
       "line": 401,
       "code": "canary.unlink(missing_ok=True)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 448,
-      "code": "real.write_text(\"SAFE\\n\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 499,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 516,
-      "code": "spec.write_text('{\"fixes\":[]}', encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 534,
-      "code": "spec.write_text(\"{\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 593,
-      "code": "target.write_bytes(original)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 603,
-      "code": "target.write_text(\"VALUE = 1\\n\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 611,
-      "code": "spec.write_text('{\"fixes\":[]}', encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_apply_fixes.py",
-      "line": 625,
-      "code": "spec.write_text(\"{}\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_audit_manifest.py",
-      "line": 69,
-      "code": "out.write_text(json.dumps(data))",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_audit_manifest.py",
-      "line": 81,
-      "code": "out.write_text(json.dumps(data))",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_audit_manifest.py",
-      "line": 93,
-      "code": "out.write_text(json.dumps(data))",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_dms_rearm_cli.py",
-      "line": 44,
-      "code": "path.write_text(seed + \"\\n\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_dms_rearm_cli.py",
       "line": 132,
       "code": "path.write_text(f\"  {seed}\\n\\n\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 253,
-      "code": "path.write_text(json.dumps(bundle), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 263,
-      "code": "path.write_text(json.dumps(bundle), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 273,
-      "code": "path.write_text(json.dumps(bundle), encoding=\"utf-8\")",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_g3_revocation.py",
       "line": 315,
       "code": "(pub_dir / \"receipt.json\").write_text(json.dumps(receipt2.to_dict()))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_g3_revocation.py",
       "line": 316,
       "code": "(pub_dir / \"list.json\").write_text(json.dumps(lst.to_dict()))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_g3_revocation.py",
       "line": 317,
       "code": "(pub_dir / \"root.txt\").write_text(g3_genesis.public_key_hex)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_g3_revocation.py",
-      "line": 345,
-      "code": "script_path.write_text(script)",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 88,
       "code": "path.write_bytes(text.encode(\"utf-8\"))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 364,
       "code": "(repo.backend / \"scripts/verify_all.py\").unlink()",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 385,
       "code": "(repo.backend / rel).unlink()",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 448,
       "code": "(repo.backend / \"src/harmos/bad.py\").write_bytes(b\"x = 1\\n\\xff\\xfe\\x00 broken\\n\")",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 476,
       "code": "(repo.backend / \"src/harmos/sneaky.py\").write_bytes(payload)",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 670,
       "code": "(repo.backend / \"src/harmos/eol.py\").write_bytes(body.encode(\"utf-8\"))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_import_boundary_gate.py",
       "line": 679,
       "code": "(repo.backend / \"src/harmos/mixed.py\").write_bytes(body.encode(\"utf-8\"))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_legacy_checkpoint_migration.py",
       "line": 84,
       "code": "os.remove(db)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_no_private_key_material.py",
-      "line": 95,
-      "code": "planted.write_bytes(b\"x\" * 8192 + PEM_MARKERS[0] + b\"\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_no_private_key_material.py",
-      "line": 101,
-      "code": "planted.write_bytes(OPENSSH_BINARY_MARKER + b\"\\x00\" * 64)",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_no_private_key_material.py",
-      "line": 107,
-      "code": "planted.write_bytes(b\"just some text, no key here\\n\")",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_no_private_key_material.py",
-      "line": 118,
-      "code": "planted.write_bytes(b\"\\x00\" * length)",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_pq_boundary_ratchet.py",
       "line": 198,
       "code": "LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + \"\\n\",",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_revocation_rotation.py",
       "line": 49,
       "code": "path.write_text(json.dumps(doc, indent=2, sort_keys=True))",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_revocation_rotation.py",
-      "line": 139,
-      "code": "bad.write_text(json.dumps({\"planes\": wire}))",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     },
     {
       "file": "tests/test_stage5_tombstone_ratchet.py",
       "line": 259,
       "code": "LEDGER_PATH.write_text(json.dumps(draft, indent=2, sort_keys=True) + \"\\n\",",
-      "safe_marker_on_line": false
-    },
-    {
-      "file": "tests/test_verify_full_dump.py",
-      "line": 20,
-      "code": "fake.write_text(\"not a database\", encoding=\"utf-8\")",
-      "safe_marker_on_line": false
+      "safe_marker_on_line": false,
+      "traced_safe": false
     }
   ],
   "kun_files_with_writes": {},
   "kun_write_sites": {},
-  "note": "screening only: a site without a temp marker on the same line needs review",
+  "note": "traced_safe = temp marker on the line, on the variable's assignment, or on the enclosing def signature",
   "figure_or_gate_change": "none"
-}\n
+}
