@@ -114,3 +114,34 @@ changed by this mapping.
 3. Smooth-code transfer hypothesis (Remark 1.4/3.1) — proof not in hand.
 4. eps_J O(1) exponent not pinned by paper text.
 5. E2 Haboeck theorem specification (separate doc, same residuals).
+
+<!-- E1-PAGE-CORRECTIONS-BEGIN -->
+## E1 page residuals - read from the PDFs (three corrections)
+
+Sources and sha256s in dev/kun/kun_e1_page_sourcing.json.
+
+1. **eps_J IS pinned.** BCI+20 Theorem 1.2, Eq (1.2), verbatim: for
+   delta in [ (1-rho)/2, 1-sqrt(rho) ) with eta := 1 - sqrt(rho) - delta,
+   `eps_J = (k+1)^2 / ( 2 * min(eta, sqrt(rho)/20)^2 * rho^{7/2} * q )`.
+   The (eta*rho)^{O(1)} appears only in the right-hand "= O(...)" restatement;
+   the defining formula is explicit. The earlier note "the eps_J constant's O(1)
+   exponent is not pinned by paper text" is WITHDRAWN.
+   Eq (1.1), unique-decoding regime: `eps_U = n/q`.
+
+2. **alpha carries a square root.** BCI+20 Thm 8.3 and ethSTARK Thm 3 give
+   `alpha = rho * sqrt(1 + 1/(2m))` (Haboeck: `alpha > sqrt(1+1/(2m))*rho`).
+   The recorded calibration alpha_0 = 0.0625153 at rho=1/16, m=2047 equals
+   rho*(1+1/(2m)) WITHOUT the sqrt. With it: 0.06250763, i.e. 3.99982 bits/query
+   instead of 3.9996 - 0.013 bits over 76 queries. Recorded, not rounded.
+
+3. **The eps_FRI line above is wrong** and is replaced by ethSTARK Eq (10) /
+   BCI+20 Thm 8.3 as corrected in KUN-E2-THEOREM-SPEC.md (E2-EQ7-CORRECTION):
+   commit-phase numerator `(m + 1/2)^7 * n^2 (2m+1)(n+1) * prod t_i` over
+   `2 rho^{3/2} q`, plus a second field term, plus `(rho*sqrt(1+1/(2m)))^s`.
+
+Residual after this: the **smooth-code transfer hypothesis** (ECCC TR17-134 rev2
+Remarks 1.4/3.1) - a proof not in hand. Note the batching-layer theorems
+(BCI+20 Thm 8.3 / Haboeck Thm 2) are stated for 2-smooth multiplicative cosets
+directly, so the transfer question attaches to the ECCC Theorem 1.3/3.3 path,
+not to the batched path.
+<!-- E1-PAGE-CORRECTIONS-END -->

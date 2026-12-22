@@ -1,0 +1,33 @@
+{
+  "question": "E1 page residuals: rate/alpha, eps_C formula-form, eps_J exponent",
+  "sources": {
+    "bci20": {
+      "file": "docs/refs/2020-654.pdf",
+      "sha256": "a66a5d0d43e53b6a1cb83cbe87ee86e9c8f5c65562c85b22fef1396603ffe47f"
+    },
+    "ethstark": {
+      "file": "docs/refs/ethstark_v1_2.txt",
+      "sha256": "5a46c5de46ac907a868218685f1925f453deac8cde084d79990fbb0d9f17204f"
+    },
+    "haboeck": {
+      "file": "docs/refs/habock_fri_summary_2022_1216.pdf",
+      "sha256": "3bc965213fe269c0ea19a2fd9eeff904558e9c8445c9d95ad1a60d9dc6b2766f"
+    }
+  },
+  "rate_alpha": {
+    "rate": "rho = (k+1)/n  (BCI+20 Sec. 1; Thm 8.3 adds rho = 2^-R for integer R)",
+    "alpha": "alpha = rho * sqrt(1 + 1/(2m))  (BCI+20 Thm 8.3; ethSTARK Thm 3 'Density: |S|/|D| >= rho*sqrt(1+1/(2m))'; Haboeck 'alpha > sqrt(1+1/(2m))*rho')",
+    "correction": "the recorded calibration alpha_0 = 0.0625153 at rho=1/16, m=2047 equals rho*(1+1/(2m)) WITHOUT the sqrt (0.06251527). With the sqrt: 0.06250763, -log2 = 3.99982 bits/query (recorded 3.9996). Difference 0.013 bits over 76 queries - recorded, not rounded away"
+  },
+  "eps_C_form": {
+    "statement": "eps_C carries (m + 1/2)^7 as a common prefactor over TWO field terms (E2 residual 1, discharged in commit 486ea909)",
+    "e1_line_was_wrong": "the E1-BCI-BATCHED-FRI entry recorded 'sum 1/t_i + (m+21)*n^2/(2^m) * (1+1/(2*rho)) * (n+1)/sqrt(rho*q) + n/(2*rho^{3/2}*q)' - that is not the theorem; ethSTARK Eq (10) is (m+1/2)^7 * n^2 (2m+1)(n+1) prod t_i / (2 rho^{3/2} q) + second field term + (rho sqrt(1+1/(2m)))^s"
+  },
+  "eps_J": {
+    "quote": "Johnson bound: for delta in [ (1-rho)/2 , 1-sqrt(rho) ), setting eta := 1 - sqrt(rho) - delta,  eps = eps_J(q,n,rho,delta) := (k+1)^2 / ( 2 * min(eta, sqrt(rho)/20)^2 * rho^{7/2} * q )   (Eq 1.2)",
+    "eps_U": "eps_U = n/q  (Eq 1.1, unique-decoding regime delta in (0, (1-rho)/2))",
+    "finding": "the exponent IS pinned - the defining formula is explicit ((k+1)^2, min(...)^2, rho^{7/2}, q). The (eta*rho)^{O(1)} appears only in the right-hand '= O(...)' restatement"
+  },
+  "residual_after_this": "only the smooth-code transfer hypothesis (ECCC TR17-134 rev2 Remark 1.4/3.1) remains - a proof not in hand, not a page image",
+  "figure_or_gate_change": "none"
+}
