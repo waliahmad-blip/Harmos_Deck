@@ -24,6 +24,7 @@ from harmos.lib.kun import fri as F  # noqa: E402
 from harmos.lib.kun import batched as kb  # noqa: E402
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))
 from k6_i300_budget_calculator import assess_v2  # noqa: E402
+from k6_i300_budget_calculator import ADOPTED_Q300_COUNT as _ADOPTED_Q300  # noqa: E402
 from harmos.lib.kun import profile_registry as pr  # noqa: E402
 from harmos.lib.kun.relation_link3 import link3_record as _link3_record  # noqa: E402
 from harmos.lib.kun.relation_link3 import full_opening_record as _fo_record  # noqa: E402
@@ -342,6 +343,18 @@ chk("D23 v4 resource budget record: structure + sanity, Rust number cited not re
        _bud["python_prove_verify"]["prove_ms"],
        _bud["python_prove_verify"]["verify_ms"],
        _bud["wire_bytes_64_leaves"]))
+
+_r600_def = assess_v2(600, log2_field=34 * math.log2(_FP), field_cardinality=_FP ** 34)
+_r600_ad = assess_v2(600, log2_field=34 * math.log2(_FP), field_cardinality=_FP ** 34,
+                     adopted=_ADOPTED_Q300)
+chk("D24 founder ruling: adopted 2128 makes T=600 WITHIN_CAP (min 1842); default cap untouched",
+    _r600_def.get("outcome") == "EXCEEDS_CAP"
+    and _r600_ad.get("outcome") == "WITHIN_CAP"
+    and _r600_ad.get("min_queries_justified") == 1842
+    and _ADOPTED_Q300 == 2128,
+    "default=%s adopted=%s min=%s cap=%s"
+    % (_r600_def.get("outcome"), _r600_ad.get("outcome"),
+       _r600_ad.get("min_queries_justified"), _ADOPTED_Q300))
 
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16

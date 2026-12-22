@@ -150,6 +150,7 @@ def i300_exp_query_count(target_bits: int = 300) -> dict:
 # the FLOOR; if a parameter change raises the derived count above this,
 # a new founder ruling is required (margin must never silently invert).
 ADOPTED_I300_COUNT = 1000
+ADOPTED_Q300_COUNT = 2128  # founder ruling: covers derived 1842 and ladder q 2128
 
 
 def i300_exp_adopted_count(target_bits: int = 300) -> dict:
@@ -222,7 +223,8 @@ def commit_phase_fraction(log2_field: float, field_cardinality: "int | None" = N
 def assess_v2(target_bits: int, log2_field: float,
               a: Fraction = A_THEOREM_3_3_EXACT,
               hypotheses_open: int | None = None,
-    field_cardinality: int | None = None) -> dict:
+    field_cardinality: int | None = None,
+    adopted: int | None = None) -> dict:
     """Review-5 composition: epsilon_total <= epsilon_fixed + a^q.
     Step 1: require epsilon_fixed < 2^-target (else NOT_CERTIFIABLE —
     no query count fixes a dominating fixed term).
@@ -262,7 +264,7 @@ def assess_v2(target_bits: int, log2_field: float,
     # founder's cap with all hypotheses closed.
     if hypotheses_open > 0:
         outcome = "NOT_CERTIFIABLE"
-    elif q_min > ADOPTED_I300_COUNT:
+    elif q_min > (ADOPTED_I300_COUNT if adopted is None else adopted):
         outcome = "EXCEEDS_CAP"
     else:
         outcome = "WITHIN_CAP"

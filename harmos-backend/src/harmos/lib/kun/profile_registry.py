@@ -197,8 +197,9 @@ def verify(expected_statement_id: str, expected_public_inputs: dict,
                     "Harmos field (KoalaBear not used), HARMOS-W1536 1536-bit digest; "
                     "quantum ceiling 512 bits = min(commit_phase 1052.30 / 2, digest "
                     "1536 / 3); Q300 figure at T=600 (quantum 300): ladder q=2128, "
-                    "n0=4096, deg=23 at w=93. Derived minimum 1842 exceeds the "
-                    "adopted count 1000 -- founder decision recorded, not waived"))
+                    "n0=4096, deg=23 at w=93. Founder ruling: the adopted count is "
+                    "2128, which covers both the derived minimum 1842 and the ladder "
+                    "q 2128"))
     return Rejection(
         f"profile {proof_profile!r} is registered but its verifier gate is "
         f"not yet implemented — explicit non-implementation, not a silent pass")
