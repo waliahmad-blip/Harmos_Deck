@@ -1,4 +1,4 @@
-use harmos_kun_rs::batched_r1cs::{build_cs, counts, canonical_bytes, satisfy, synth_witness};
+use harmos_kun_rs::batched_r1cs::{build_cs, counts, satisfy, synth_witness};
 use std::io::Read;
 
 fn main() {

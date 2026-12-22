@@ -1,4 +1,4 @@
-use harmos_kun_rs::batched::{h, sha512};
+use harmos_kun_rs::batched::sha512;
 use std::time::Instant;
 
 const DIGEST_BITS: usize = 1024;
