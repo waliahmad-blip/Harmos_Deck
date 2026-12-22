@@ -38,3 +38,7 @@ path = "src/bin/kun_hash_diff.rs"
 [[bin]]
 name = "kun_fold_diff"
 path = "src/bin/kun_fold_diff.rs"
+
+[[bin]]
+name = "kun_fri_ext"
+path = "src/bin/kun_fri_ext.rs"
