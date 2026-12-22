@@ -380,3 +380,109 @@ def batched_verify_v4(pr):
             elif expected != qp.last_level[i]:
                 return False, "fold_last"
     return True, "ok"
+
+
+# --- wire format v4 (S51): versioned, 192-byte roots ----------------------
+MAGIC_V4 = b"KUN-BATCH-V4\x00"
+ROOT_BYTES = 192
+
+
+def _w_u32(v):
+    return int(v).to_bytes(4, "big")
+
+
+def _w_vals(vs):
+    return _w_u32(len(vs)) + b"".join(_w_u32(v) for v in vs)
+
+
+def _w_path(entries):
+    out = _w_u32(len(entries))
+    for side, sib in entries:
+        out += bytes([side]) + sib
+    return out
+
+
+def serialize_v4(pr) -> bytes:
+    out = bytearray()
+    out += MAGIC_V4
+    for v in (pr.trace_count, pr.n0, pr.final_size, pr.q, pr.fold_factor):
+        out += _w_u32(v)
+    out += pr.root0
+    out += _w_u32(pr.rho)
+    out += _w_u32(len(pr.round_roots))
+    for r in pr.round_roots:
+        out += r
+    out += _w_vals(pr.final_values)
+    out += _w_u32(len(pr.queries))
+    for qp in pr.queries:
+        out += _w_u32(qp.idx0)
+        out += _w_u32(len(qp.group0))
+        for g in qp.group0:
+            out += _w_vals(g)
+        out += _w_path(qp.path0)
+        out += _w_u32(len(qp.levels))
+        for lq in qp.levels:
+            out += _w_vals(lq.values)
+            out += _w_path(lq.path)
+        out += _w_u32(len(qp.chain_roots))
+        for cr in qp.chain_roots:
+            out += cr
+        out += _w_vals(qp.last_level)
+        out += _w_vals(qp.terminal_values)
+    return bytes(out)
+
+
+class _R:
+    def __init__(self, b):
+        self.b = b
+        self.i = 0
+
+    def u32(self):
+        v = int.from_bytes(self.b[self.i:self.i + 4], "big")
+        self.i += 4
+        return v
+
+    def raw(self, n):
+        v = self.b[self.i:self.i + n]
+        self.i += n
+        return v
+
+    def vals(self):
+        return [self.u32() for _ in range(self.u32())]
+
+    def path(self):
+        n = self.u32()
+        return [(self.raw(1)[0], self.raw(ROOT_BYTES)) for _ in range(n)]
+
+    def roots(self):
+        return [self.raw(ROOT_BYTES) for _ in range(self.u32())]
+
+
+def deserialize_v4(data: bytes):
+    r = _R(data)
+    if r.raw(len(MAGIC_V4)) != MAGIC_V4:
+        raise ValueError("bad magic")
+    tc, n0, fs, q, f = r.u32(), r.u32(), r.u32(), r.u32(), r.u32()
+    root0 = r.raw(ROOT_BYTES)
+    rho = r.u32()
+    round_roots = r.roots()
+    final_values = r.vals()
+    queries = []
+    for _ in range(r.u32()):
+        idx0 = r.u32()
+        group0 = [r.vals() for _ in range(r.u32())]
+        path0 = r.path()
+        levels = []
+        for _ in range(r.u32()):
+            vals = r.vals()
+            pth = r.path()
+            levels.append(LevelQuery(values=vals, path=pth))
+        chain_roots = r.roots()
+        last_level = r.vals()
+        terminal_values = r.vals()
+        queries.append(QueryProof(idx0, group0, path0, levels, chain_roots,
+                                  last_level, terminal_values))
+    if r.i != len(data):
+        raise ValueError("trailing bytes")
+    return BatchedProofV4(tc, n0, fs, q, f, root0, rho, round_roots,
+                          final_values, queries)

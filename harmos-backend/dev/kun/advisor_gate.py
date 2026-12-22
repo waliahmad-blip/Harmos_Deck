@@ -314,6 +314,15 @@ chk("D21 KUN claim-status endpoint agrees with the registry",
     % (_krows[pr.KUN_Q300_EXP]["status"], _krows[pr.KUN_CONF_EXP]["status"],
        _kst["ceilings"]["v4_quantum_ceiling_bits"]))
 
+_wire_blob = _v4.serialize_v4(_pr4)
+_wire_back = _v4.deserialize_v4(_wire_blob)
+_wire_ok, _wire_why = _v4.batched_verify_v4(_wire_back)
+chk("D22 v4 wire: round-trip verifies, roots 192 bytes, re-serialize is byte-identical",
+    _wire_ok is True and _wire_why == "ok"
+    and _wire_back.root0 == _pr4.root0 and len(_wire_back.root0) == 192
+    and _v4.serialize_v4(_wire_back) == _wire_blob,
+    "ok=%s len=%d root=%d" % (_wire_ok, len(_wire_blob), len(_wire_back.root0)))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

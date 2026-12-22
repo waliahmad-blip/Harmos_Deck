@@ -1,0 +1,18 @@
+{
+  "wire_magic": "KUN-BATCH-V4\u0000",
+  "serialized_bytes": 5419,
+  "root_bytes": 192,
+  "kat_hex_len": 10838,
+  "kat_sha_in_record": "4b554e2d42415443482d5634000000000200000040000000080000000200000002650a3f6843c439bc88a6469704c31a01d161dd650ca6a89f0410bfbb63952e",
+  "verify_after_deserialize": {
+    "ok": true,
+    "why": "ok"
+  },
+  "tamper_after_deserialize": {
+    "ok": false,
+    "why": "fold_full_tail"
+  },
+  "truncation_rejected": true,
+  "kat_hex_full_file": "dev/kun/batched_v4_wire_kat.hex",
+  "figure_or_gate_change": "none"
+}
