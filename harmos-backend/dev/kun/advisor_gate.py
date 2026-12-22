@@ -302,6 +302,18 @@ chk("D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, 
     % (isinstance(_q300_res, pr.VerifiedClaim),
        isinstance(_q300_res_bad, pr.Rejection), pr.V4_QUANTUM_CEILING_BITS))
 
+from harmos.api.v1.kun import kun_claim_status as _kcs  # noqa: E402
+_kst = _kcs()
+_krows = {r["profile"]: r for r in _kst["profiles"]}
+chk("D21 KUN claim-status endpoint agrees with the registry",
+    _krows[pr.KUN_Q300_EXP]["status"] == "verified"
+    and _krows[pr.KUN_CONF_EXP]["status"] == "NOT_CERTIFIABLE"
+    and _kst["ceilings"]["v4_quantum_ceiling_bits"] == pr.V4_QUANTUM_CEILING_BITS
+    and _kst["q300_allowlist_blocker"] is None,
+    "q300=%s conf=%s v4=%s"
+    % (_krows[pr.KUN_Q300_EXP]["status"], _krows[pr.KUN_CONF_EXP]["status"],
+       _kst["ceilings"]["v4_quantum_ceiling_bits"]))
+
 # --- C: empirical paired support (S21) ---
 n0_, s_ = 16, 16
 m_ = s_ * n0_

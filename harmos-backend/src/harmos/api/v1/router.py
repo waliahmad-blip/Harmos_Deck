@@ -9,6 +9,7 @@ from harmos.api.v1.marketplace import router as marketplace_router
 from harmos.api.v1.identity_sso import router as identity_sso_router
 from harmos.api.v1.trees import router as trees_router
 from harmos.api.v1.proof import router as proof_router
+from harmos.api.v1.kun import router as kun_router
 from harmos.api.v1.synod import router as synod_router
 from harmos.api.v1.oracle import router as oracle_router
 from harmos.api.v1.citadel import router as citadel_router
@@ -57,6 +58,7 @@ api_router.include_router(waitlist_router, tags=["Waitlist"])
 api_router.include_router(ws_router, tags=["WebSocket"])
 api_router.include_router(billing_router, tags=["Billing"])
 api_router.include_router(verdict_router, tags=["Verdict"])
+api_router.include_router(kun_router, tags=["KUN"])
 api_router.include_router(custodian_router, tags=["Custodian"])
 api_router.include_router(herald_router, tags=["Herald"])
 api_router.include_router(agora_router, tags=["Agora"])

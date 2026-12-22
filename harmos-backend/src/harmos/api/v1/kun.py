@@ -1,0 +1,59 @@
+"""GET /v1/kun/claim-status -- the KUN claim board, straight from the registry.
+
+Every value is COMPUTED from harmos.lib.kun.profile_registry (allowlist, ceilings,
+blocker). Nothing is asserted here and no figure is invented. A UI must render
+this verbatim: a profile reads "verified" only when it is allowlisted AND has a
+live verifier gate; anything else reads "NOT_CERTIFIABLE" with the reason.
+"""
+from __future__ import annotations
+
+from fastapi import APIRouter
+
+from harmos.lib.kun import profile_registry as pr
+
+router = APIRouter(prefix="/kun", tags=["KUN"])
+
+
+def kun_claim_status() -> dict:
+    profiles = []
+    for name in sorted(pr.REGISTERED_PROFILES):
+        allow = pr.PROFILE_STATEMENT_ALLOWLIST.get(name, frozenset())
+        gate = pr.PROFILE_VERIFIER_GATE.get(name)
+        if not allow:
+            status, reason = "NOT_CERTIFIABLE", "profile allowlists no statements"
+        elif not gate:
+            status, reason = "NOT_CERTIFIABLE", "allowlisted but no verifier gate"
+        else:
+            status, reason = "verified", "allowlisted and verifier-backed: " + gate
+        profiles.append({
+            "profile": name,
+            "status": status,
+            "reason": reason,
+            "allowlisted_statements": sorted(allow),
+            "allowlist_size": len(allow),
+            "verifier_gate": gate,
+        })
+    return {
+        "profiles": profiles,
+        "ceilings": {
+            "d11_commit_phase_bits": pr.COMMIT_PHASE_CEILING_BITS_AT_D11,
+            "d11_quantum_bits": pr.QUANTUM_CEILING_BITS_AT_D11,
+            "v4_commit_phase_bits": pr.V4_COMMIT_PHASE_CEILING_BITS,
+            "v4_digest_quantum_bits": pr.V4_DIGEST_QUANTUM_BITS,
+            "v4_quantum_ceiling_bits": pr.V4_QUANTUM_CEILING_BITS,
+            "q300_quantum_target_bits": pr.Q300_QUANTUM_TARGET_BITS,
+        },
+        "q300_allowlist_blocker": pr.q300_allowlist_blocker(),
+        "labels": ["verified", "NOT_CERTIFIABLE", "draft"],
+        "disclaimer": (
+            "Status is computed by harmos.lib.kun.profile_registry. 'verified' means "
+            "allowlisted AND a live verifier gate exists for that profile -- it is not "
+            "a security figure. Figures are in the ceilings block and in the review "
+            "draft; any caveat recorded by the registry is reported here verbatim."
+        ),
+    }
+
+
+@router.get("/claim-status", summary="KUN claim status, computed from the registry")
+async def get_kun_claim_status() -> dict:
+    return kun_claim_status()

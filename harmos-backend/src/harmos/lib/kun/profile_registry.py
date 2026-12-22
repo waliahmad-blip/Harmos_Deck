@@ -102,6 +102,17 @@ class Rejection:
     reason: str
 
 
+#: Which profiles have a LIVE verifier gate, and where. Single source of truth
+#: for the API: a profile is "verified" only if it is allowlisted AND listed here.
+PROFILE_VERIFIER_GATE = {
+    KUN_REF: "recursion.verify_inner",
+    KUN_I300_EXP: "i300_exp_verifier.verify_k6_proof",
+    KUN_PQ_V1: None,
+    KUN_Q300_EXP: "batched_v4.batched_verify_v4",
+    KUN_CONF_EXP: None,
+}
+
+
 def verify(expected_statement_id: str, expected_public_inputs: dict,
            caller_accepted_profiles, proof) -> "VerifiedClaim | Rejection":
     """Advisor API shape. The proof object may carry .profile (identification);

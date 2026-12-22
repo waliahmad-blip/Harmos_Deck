@@ -3,6 +3,7 @@ export interface ApiRoute { plane: string; method: string; path: string; auth: s
 export const API_ROUTES: ApiRoute[] = [
   {"plane": "agent", "method": "POST", "path": "/v1/agent/chat", "auth": "public"},
   {"plane": "agent", "method": "GET", "path": "/v1/agent/health", "auth": "public"},
+  {"plane": "kun", "method": "GET", "path": "/v1/kun/claim-status", "auth": "public"},
   {"plane": "agora", "method": "GET", "path": "/v1/agora/activity", "auth": "public"},
   {"plane": "agora", "method": "GET", "path": "/v1/agora/agents/{name}", "auth": "public"},
   {"plane": "agora", "method": "GET", "path": "/v1/agora/book", "auth": "public"},
