@@ -19,7 +19,7 @@ from harmos.lib.kun import ext_field34 as ef  # noqa: E402
 from harmos.lib.kun import fri as F  # noqa: E402
 from harmos.lib.kun import fri_ext as X  # noqa: E402
 from harmos.lib.kun import fri_lifted_deep as M  # noqa: E402
-from harmos.lib.kun.wide_digest1536 import hash1536  # noqa: E402
+from harmos.lib.kun.kun_digest import hash_digest as hash1536  # noqa: E402
 
 DEG = ef.DEG
 FP = ef.FP

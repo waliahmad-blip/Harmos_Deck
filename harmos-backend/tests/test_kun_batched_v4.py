@@ -22,7 +22,7 @@ def test_roundtrip_verifies():
     pr = _proof()
     ok, why = V.batched_verify_v4(pr)
     assert ok is True and why == "ok"
-    assert len(pr.root0) == 192
+    assert len(pr.root0) == 256
     assert len(pr.queries) == Q
 
 

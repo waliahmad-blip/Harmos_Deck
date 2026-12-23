@@ -662,7 +662,7 @@ mod wire_v5_tests {
         assert_eq!(a, b, "serialize_v5 must be deterministic");
         assert_eq!(&a[..12], b"KUN-BATCH-V5");
         assert_eq!(a[12], 0u8, "MAGIC_V5 is NUL terminated");
-        let base = 13 + 20 + 192;
+        let base = 13 + 20 + crate::kun_digest::DIGEST_BYTES;
         assert_eq!(&a[base..base + 136], &encode_elem(&prf.rho)[..],
                    "rho must travel as a full 136-byte element");
         assert!(a.len() > base + 136);

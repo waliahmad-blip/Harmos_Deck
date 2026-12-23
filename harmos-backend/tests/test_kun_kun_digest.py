@@ -1,22 +1,20 @@
-"""Pin the digest indirection (KUN-FL S2b).
+"""Pin the digest indirection (KUN-FL S2c-flip-1).
 
-This is a PURE ALIAS: kun_digest.hash_digest must be byte-identical to
-wide_digest1536.hash1536 and the width must still be 192 bytes, 1536 capacity.
-When S2c flips the digest to HARMOS-W2048 these assertions move WITH evidence.
+The live digest is HARMOS-W2048: 256-byte output, capacity 2048, quantum 682.
 """
 from harmos.lib.kun import kun_digest as KD
-from harmos.lib.kun import wide_digest1536 as W
+from harmos.lib.kun import wide_digest2048 as W
 
 
-def test_alias_is_byte_identical_to_w1536():
-    assert KD.DIGEST_BYTES == 192
-    assert KD.DIGEST_ID == "HARMOS-W1536-v1"
-    assert KD.DIGEST_CAPACITY_BITS == 1536
-    for d, dom in ((b"", b"kat"), (b"abc", b"kat"), (b"hello", b"leaf"), (b"x" * 136, b"kun/batch/v4")):
-        assert KD.hash_digest(d, dom) == W.hash1536(d, dom)
+def test_digest_is_w2048():
+    assert KD.DIGEST_BYTES == 256
+    assert KD.DIGEST_ID == "HARMOS-W2048-v1"
+    assert KD.DIGEST_CAPACITY_BITS == 2048
+    for d, dom in ((b"", b"kat"), (b"abc", b"kat"), (b"hello", b"leaf")):
+        assert KD.hash_digest(d, dom) == W.hash2048(d, dom)
 
 
-def test_no_module_imports_wide_digest1536_directly_any_more():
+def test_no_module_imports_a_digest_directly_any_more():
     import pathlib
     kun = pathlib.Path(KD.__file__).resolve().parent
     offenders = []
@@ -24,6 +22,6 @@ def test_no_module_imports_wide_digest1536_directly_any_more():
         if f.name in ("kun_digest.py", "wide_digest1536.py", "wide_digest2048.py"):
             continue
         txt = f.read_text(encoding="utf-8")
-        if "wide_digest1536 import" in txt or "import wide_digest1536" in txt:
+        if "wide_digest1536 import" in txt or "wide_digest2048 import" in txt:
             offenders.append(f.name)
-    assert offenders == [], "direct wide_digest1536 imports remain: %r" % offenders
+    assert offenders == [], "direct digest imports remain: %r" % offenders

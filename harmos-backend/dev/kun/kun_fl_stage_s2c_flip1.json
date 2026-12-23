@@ -1,0 +1,25 @@
+{
+  "changed": [
+    "kun_digest.py",
+    "kun_digest.rs",
+    "challenge_sites_ext34.rs -> kun_digest + KAT_RHO/KAT_ALPHA regenerated",
+    "9 rust literal 192 -> DIGEST_BYTES",
+    "4 bin crates: [u8; 192] -> harmos_kun_rs::kun_digest::DIGEST_BYTES",
+    "KAT_ROOT0_HEX + KAT_HEX regenerated",
+    "every test hashing with hash1536 -> kun_digest (3 parity files)",
+    "width pins 192->256 in tests",
+    "gate A4/D19/D22 + new D16c"
+  ],
+  "digest": {
+    "bytes": 256,
+    "capacity_bits": 2048,
+    "classical_collision": 1024,
+    "id": "HARMOS-W2048-v1",
+    "quantum_bht": 682
+  },
+  "figure": "UNCHANGED at 736.0 (hash_bits still 768 = conservative); flip-2 raises it",
+  "head_before": "31c7f506 (KUN last touch)",
+  "not_claimed": "the 512-bit claim is still withdrawn",
+  "stage": "KUN-FL S2c-flip-1 - the digest swap to HARMOS-W2048",
+  "verification": "gate baseline 59/59, cargo build --bins, cargo test --lib, focused python, gate 60/60, 207-file sweep"
+}

@@ -718,7 +718,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
         }
     }
     if let Some(root) = statement_root {
-        if root.len() != 192 {
+        if root.len() != crate::kun_digest::DIGEST_BYTES {
             return Err(format!("statement_root must be 128 bytes; got {}", root.len()));
         }
         if deep_statement_commitment(evals).as_slice() != root {
@@ -824,7 +824,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
     for v in &proof.deep_evals { if *v >= FP { return Ok(false); } }
     for v in &proof.term_values { if *v >= FP { return Ok(false); } }
     if let Some(root) = statement_root {
-        if root.len() != 192 || proof.deep_statement != root {
+        if root.len() != crate::kun_digest::DIGEST_BYTES || proof.deep_statement != root {
             return Ok(false);
         }
         if deep_statement_commitment(&proof.deep_evals).as_slice() != root {

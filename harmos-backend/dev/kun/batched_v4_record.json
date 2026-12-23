@@ -1,26 +1,26 @@
 {
-  "instance": {
-    "T": 2,
-    "n0": 64,
-    "final_size": 8,
-    "q": 2,
-    "fold_factor": 2,
-    "rounds": 3
-  },
   "honest_verify": {
     "ok": true,
     "why": "ok"
   },
-  "root0_len": 192,
-  "rho_projection": 659271762,
+  "instance": {
+    "T": 2,
+    "final_size": 8,
+    "fold_factor": 2,
+    "n0": 64,
+    "q": 2,
+    "rounds": 3
+  },
+  "rho_projection": 1556073371,
+  "root0_len": 256,
   "tamper": {
-    "terminal_flip": {
-      "ok": false,
-      "why": "fold_full_tail"
-    },
     "last_level_flip": {
       "ok": false,
       "why": "last_level_root"
+    },
+    "terminal_flip": {
+      "ok": false,
+      "why": "fold_full_tail"
     }
   }
 }

@@ -8,7 +8,7 @@ def _traces(n0=64, T=2, P=3221225473):
 
 def test_public_api_is_v4():
     pr = B.batched_prove(_traces(), n0=64, final_size=8, q=2, fold_factor=2)
-    assert len(pr.root0) == 192, "the flipped public API must produce 192-byte HARMOS-W1536 roots"
+    assert len(pr.root0) == 256, "the flipped public API must produce 256-byte HARMOS-W2048 roots"
     ok, why = B.batched_verify(pr)
     assert ok is True and why == "ok"
 

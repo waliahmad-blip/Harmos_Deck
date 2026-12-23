@@ -268,13 +268,13 @@ def test_10_parameters_varied_no_panic() -> None:
 def test_11_sha512_in_fri() -> None:
     # Deep-layer digest is HARMOS-W1536 (192 bytes). SHA-512 survives only in
     # the legacy _sha_r4 reference kept for the CUDA kernel parity test.
-    from harmos.lib.kun.wide_digest1536 import hash1536
+    from harmos.lib.kun.kun_digest import hash_digest as hash1536
     leaf = fri_mod.leaf_hash(7)
-    assert len(leaf) == 192, f"leaf digest {len(leaf)} bytes, W1536 wants 192"
+    assert len(leaf) == 256, f"leaf digest {len(leaf)} bytes, W2048 wants 256"
     pre = b"HARMOS-FRI-LEAF\x00" + (7).to_bytes(4, "big")
     assert leaf == hash1536(pre, fri_mod.DEEP_DOMAIN)
     root = fri_mod.merkle_root([fri_mod.leaf_hash(v) for v in range(8)])
-    assert len(root) == 192
+    assert len(root) == 256
     assert len(fri_mod.leaf_hash_r4(7)) == 128
 def test_12_no_srs() -> None:
     """Transparent setup: zero SRS artifacts anywhere in the proof.
@@ -305,7 +305,7 @@ def test_12_no_srs() -> None:
                 yield from walk(getattr(obj, f.name))
     artifacts = list(walk(proof))
     assert artifacts, "proof carries no cryptographic material"
-    assert all(len(a) == 192 or len(a) == 0 for a in artifacts)  # b"" = unset deep_statement sentinel (§4C)
+    assert all(len(a) == 256 or len(a) == 0 for a in artifacts)  # b"" = unset deep_statement sentinel (§4C)
 
 
 

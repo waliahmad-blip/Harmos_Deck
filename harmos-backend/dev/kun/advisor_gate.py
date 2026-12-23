@@ -54,7 +54,7 @@ chk("A2 verify_deep binds qr0.v2 to _horner(coeffs, dom_e[qr0.idx2])",
     "qr0.v2 != _horner(coeffs, dom_e[qr0.idx2])" in fri_src)
 chk("A3 fp_from_bytes is a streaming mod-FP reduction",
     "v = (v * 256 + byte) % FP" in fri_src)
-chk("A4 deep digest is HARMOS-W1536 (192 bytes); legacy _sha_r4 still 128", len(F._sha(b"x" * 64)) == 192 and len(F._sha_r4(b"x" * 64)) == 128, "sha=%d r4=%d" % (len(F._sha(b"x" * 64)), len(F._sha_r4(b"x" * 64))))
+chk("A4 deep digest is HARMOS-W2048 (256 bytes); legacy _sha_r4 still 128", len(F._sha(b"x" * 64)) == 256 and len(F._sha_r4(b"x" * 64)) == 128, "sha=%d r4=%d" % (len(F._sha(b"x" * 64)), len(F._sha_r4(b"x" * 64))))
 chk("A5 batched _decompose requires r >= 2", "if x != 1 or r < 2:" in bat_src)
 chk("A6 batched _enc is 4-byte little", 'x.to_bytes(4, "little")' in bat_src)
 chk("A7 batched level contract len(levels)+2 == r",
@@ -264,6 +264,14 @@ chk("D16b HARMOS-W2048: capacity 2048, quantum collision 682 (+170 margin over t
        _w2048live["quantum_collision_bits_bht"], _w2048live["margin_bits"],
        _w2048live["lane_diffusion_order"], _w2048rec["kat"] == _w2048live["kat"]))
 
+from harmos.lib.kun import kun_digest as _kdg  # noqa: E402
+chk("D16c the LIVE digest is HARMOS-W2048: 256-byte output, capacity 2048, quantum 682",
+    _kdg.DIGEST_ID == "HARMOS-W2048-v1"
+    and _kdg.DIGEST_BYTES == 256
+    and _kdg.DIGEST_CAPACITY_BITS == 2048
+    and _kdg.hash_digest(b"abc", b"kat") == _w2048.hash2048(b"abc", b"kat"),
+    "id=%s bytes=%d cap=%d" % (_kdg.DIGEST_ID, _kdg.DIGEST_BYTES, _kdg.DIGEST_CAPACITY_BITS))
+
 from harmos.lib.kun import challenge_sites as _cs  # noqa: E402
 _d34 = _cs.rho_base_ext34(bytes(range(64)))
 _d34b = _cs.alpha_ext34(bytes(range(64)), 2)
@@ -316,7 +324,7 @@ _bad4.queries[0].terminal_values[0] = _kz_bump(_bad4.queries[0].terminal_values[
 _bok4, _bwhy4 = _v4.batched_verify_v4(_bad4)
 chk("D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtrip + tail tamper",
     _ok4 is True and _why4 == "ok" and _bok4 is False and _bwhy4 == "fold_full_tail"
-    and len(_pr4.root0) == 192 and _v4.P == 3221225473,
+    and len(_pr4.root0) == 256 and _v4.P == 3221225473,
     "verify=%s/%s tamper=%s/%s root0_len=%d" % (_ok4, _why4, _bok4, _bwhy4, len(_pr4.root0)))
 
 from harmos.lib.kun.statement_kernel import EXACT_EIGENPAIR_V1 as _EIG  # noqa: E402
@@ -355,9 +363,9 @@ chk("D21 KUN claim-status endpoint agrees with the registry (Q300 claim withdraw
 _wire_blob = _v4.serialize_v4(_pr4)
 _wire_back = _v4.deserialize_v4(_wire_blob)
 _wire_ok, _wire_why = _v4.batched_verify_v4(_wire_back)
-chk("D22 v4 wire: round-trip verifies, roots 192 bytes, re-serialize is byte-identical",
+chk("D22 v4 wire: round-trip verifies, roots 256 bytes, re-serialize is byte-identical",
     _wire_ok is True and _wire_why == "ok"
-    and _wire_back.root0 == _pr4.root0 and len(_wire_back.root0) == 192
+    and _wire_back.root0 == _pr4.root0 and len(_wire_back.root0) == 256
     and _v4.serialize_v4(_wire_back) == _wire_blob,
     "ok=%s len=%d root=%d" % (_wire_ok, len(_wire_blob), len(_wire_back.root0)))
 

@@ -142,4 +142,4 @@ def test_prove_binds_the_query_count_and_n0():
     p = _proof(n0=16, q=4)
     s1 = L.query_seed(p.roots, p.final_values, p.n0, 4)
     s2 = L.query_seed(p.roots, p.final_values, p.n0, 5)
-    assert s1 != s2 and len(s1) == 192
+    assert s1 != s2 and len(s1) == 256

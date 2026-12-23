@@ -40,7 +40,7 @@ def test_deep_roundtrip():
     # root-0 over E + log2(m/s) fold rounds + 1 terminal D_s root
     # = log2(m) - log2(s) + 2 roots
     assert len(proof.roots) == M.bit_length() - S.bit_length() + 2
-    assert all(len(r) == 192 for r in proof.roots)  # R4 wide digest intact
+    assert all(len(r) == 256 for r in proof.roots)  # R4 wide digest intact
     assert F.verify_deep(proof, min_queries=51)
 
 

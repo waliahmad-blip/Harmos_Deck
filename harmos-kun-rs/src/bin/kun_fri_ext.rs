@@ -75,7 +75,7 @@ fn main() {
             }
             "root" => {
                 let elems: Vec<ef::Elem> = parts[1].split(';').map(parse_v).collect();
-                let leaves: Vec<[u8; 192]> = elems.iter().map(|e| X::leaf_hash(e)).collect();
+                let leaves: Vec<[u8; harmos_kun_rs::kun_digest::DIGEST_BYTES]> = elems.iter().map(|e| X::leaf_hash(e)).collect();
                 println!("{}", hex_encode(&X::merkle_root(&leaves)));
             }
             other => {

@@ -42,13 +42,13 @@ fn main() {
                     eprintln!("eval count mismatch: {}", evals.len());
                     std::process::exit(4);
                 }
-                let sr_opt: Option<[u8; 192]> = if p.len() > 5 {
+                let sr_opt: Option<[u8; harmos_kun_rs::kun_digest::DIGEST_BYTES]> = if p.len() > 5 {
                     let raw = hex_decode(p[5]);
-                    if raw.len() != 192 {
-                        eprintln!("statement root must be 192 bytes");
+                    if raw.len() != harmos_kun_rs::kun_digest::DIGEST_BYTES {
+                        eprintln!("statement root must be 256 bytes");
                         std::process::exit(5);
                     }
-                    let mut arr = [0u8; 192];
+                    let mut arr = [0u8; harmos_kun_rs::kun_digest::DIGEST_BYTES];
                     arr.copy_from_slice(&raw);
                     Some(arr)
                 } else {

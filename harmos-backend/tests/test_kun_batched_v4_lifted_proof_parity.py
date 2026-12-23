@@ -17,7 +17,7 @@ for _p in (os.path.join(_ROOT, "src"), _ROOT):
 
 from harmos.lib.kun import batched_v4_lifted as B  # noqa: E402
 from harmos.lib.kun import ext_field34 as ef  # noqa: E402
-from harmos.lib.kun.wide_digest1536 import hash1536  # noqa: E402
+from harmos.lib.kun.kun_digest import hash_digest as hash1536  # noqa: E402
 
 DEG = ef.DEG
 _RUST_BIN = os.path.join(_ROOT, "..", "harmos-kun-rs", "target", "debug", "kun_b4_lifted")

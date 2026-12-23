@@ -1,24 +1,24 @@
 {
-  "tags": {
-    "rho": "kun/batch/rho/v4",
-    "alpha": "kun/batch/alpha/v4"
-  },
-  "fp": 3221225473,
-  "degree": 34,
-  "limit_512_fp": "13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433646386571657",
-  "rejection_probability_bits": -480.415,
-  "challenge_space_bits": 1073.888725,
-  "sample_rho_base_len": 34,
   "all_in_range": true,
+  "challenge_space_bits": 1073.888725,
+  "degree": 34,
   "deterministic": true,
   "domain_separated_rho_vs_alpha": true,
-  "index_separated": true,
-  "sample_rho_base_prefix": [
-    "0x2cbf3117",
-    "0x901bfe35",
-    "0x5a7d161d",
-    "0x21605b2c"
-  ],
   "figure_or_gate_change": "none",
-  "scope": "width-34 exact-uniform draw added; width-11 production path untouched until the swap landing"
+  "fp": 3221225473,
+  "index_separated": true,
+  "limit_512_fp": "13407807929942597099574024998205846127479365820592393377723561443721764030073546976801874298166903427690031858186486050853753882811946569946433646386571657",
+  "rejection_probability_bits": -480.415,
+  "sample_rho_base_len": 34,
+  "sample_rho_base_prefix": [
+    "0x3bd73c1c",
+    "0x734ac288",
+    "0x5d7234b8",
+    "0x910fb357"
+  ],
+  "scope": "width-34 exact-uniform draw added; width-11 production path untouched until the swap landing",
+  "tags": {
+    "alpha": "kun/batch/alpha/v4",
+    "rho": "kun/batch/rho/v4"
+  }
 }

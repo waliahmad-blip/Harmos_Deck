@@ -277,6 +277,6 @@ mod tests {
         let a = query_seed(&p.roots, &p.final_values, p.n0, 4);
         let b = query_seed(&p.roots, &p.final_values, p.n0, 5);
         assert_ne!(a, b);
-        assert_eq!(a.len(), 192);
+        assert_eq!(a.len(), crate::kun_digest::DIGEST_BYTES);
     }
 }

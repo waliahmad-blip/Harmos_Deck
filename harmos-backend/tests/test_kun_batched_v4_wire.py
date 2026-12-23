@@ -17,7 +17,7 @@ def test_roundtrip_verifies_and_keeps_roots():
     back = V.deserialize_v4(blob)
     ok, why = V.batched_verify_v4(back)
     assert ok is True and why == "ok"
-    assert back.root0 == pr.root0 and len(back.root0) == 192
+    assert back.root0 == pr.root0 and len(back.root0) == 256
     assert V.serialize_v4(back) == blob
 
 

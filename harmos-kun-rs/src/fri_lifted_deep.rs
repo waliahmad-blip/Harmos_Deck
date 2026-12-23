@@ -41,7 +41,7 @@ fn merkle_ok(root: &[u8; crate::kun_digest::DIGEST_BYTES], leaf: &[u8; crate::ku
 }
 
 pub fn deep_statement_commitment_ext(evals: &[u64]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
-    let mut d: Vec<u8> = Vec::with_capacity(DEEP_STATEMENT_PREFIX.len() + 192 * evals.len());
+    let mut d: Vec<u8> = Vec::with_capacity(DEEP_STATEMENT_PREFIX.len() + crate::kun_digest::DIGEST_BYTES * evals.len());
     d.extend_from_slice(DEEP_STATEMENT_PREFIX);
     for v in evals {
         d.extend_from_slice(&leaf(&X::embed(*v)));
@@ -115,8 +115,8 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
     }
     let mut stmt: Vec<u8> = Vec::new();
     if let Some(sr) = statement_root {
-        if sr.len() != 192 {
-            return Err("statement_root must be 192 bytes".into());
+        if sr.len() != crate::kun_digest::DIGEST_BYTES {
+            return Err(format!("statement_root must be {} bytes", crate::kun_digest::DIGEST_BYTES).into());
         }
         if deep_statement_commitment_ext(evals) != *sr {
             return Err("statement_root does not match the statement commitment".into());
@@ -214,7 +214,7 @@ pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
     }
     match statement_root {
         Some(sr) => {
-            if sr.len() != 192 || pr.deep_statement != sr.to_vec() {
+            if sr.len() != crate::kun_digest::DIGEST_BYTES || pr.deep_statement != sr.to_vec() {
                 return false;
             }
             if deep_statement_commitment_ext(&pr.deep_evals) != *sr {
