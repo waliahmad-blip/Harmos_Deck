@@ -152,7 +152,7 @@
           <div class="b-stage">
             <div class="logo-zone b{beat}">
               <span class="logo-core-dot" aria-hidden="true"></span>
-              <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
+              <img class="lg-base" src="/harmos-logo-clean.png" alt="Harmos"/>
             </div>
           </div>
           {#if beat===2}
@@ -298,8 +298,6 @@
     animation: boot-core-blue-pulse 2.4s ease-in-out infinite;
   }
   .lg-base { width: 250px; height: 250px; object-fit: contain; position: relative; z-index: 2; filter: none; box-shadow: none;
-    -webkit-mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
-    mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
     animation: logo-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
   @keyframes logo-rise { from { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
   @keyframes boot-core-blue-pulse {
