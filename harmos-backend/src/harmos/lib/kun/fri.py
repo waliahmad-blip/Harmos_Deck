@@ -209,6 +209,13 @@ def _fold(v1: int, v2: int, x: int, alpha: int) -> int:
 
 # ---------- prover ----------
 def prove(evals: list[int], num_queries: int, _seed_builder=None, _index_fn=None) -> FriProof:
+    from harmos.lib.kun import kun_fl_install as _inst
+    if _inst.ON:
+        if _seed_builder is not None or _index_fn is not None:
+            raise NotImplementedError(
+                "KUN-FL lifted path takes no custom seed builder / index fn; "
+                "use the base-field path with kun_fl_install.ON = False")
+        return _inst.prove_lifted(evals, num_queries)
     n0 = len(evals)
     if n0 < 2 or n0 & (n0 - 1) != 0:
         raise ValueError(f"eval count must be a power of two >= 2; got {n0}")
@@ -270,6 +277,13 @@ def prove(evals: list[int], num_queries: int, _seed_builder=None, _index_fn=None
 
 # ---------- verifier ----------
 def verify(proof: FriProof, min_queries: int | None = None, config=None) -> bool:
+    from harmos.lib.kun import kun_fl_install as _inst
+    if _inst.ON:
+        if config is not None:
+            raise NotImplementedError(
+                "KUN-FL lifted path does not implement the raw-config verifier; "
+                "use the base-field path with kun_fl_install.ON = False")
+        return _inst.verify_lifted(proof, min_queries)
     n0 = proof.n0
     if config is not None:
         try:
@@ -455,6 +469,9 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
     (degree < n0) from deep_evals, evaluates f(z), and checks the opening
     against it AND against the committed leaf. Round-0 proximity rides the
     extended-domain structure (rho^2 regime) instead of the plain fiber."""
+    from harmos.lib.kun import kun_fl_install as _inst
+    if _inst.ON:
+        return _inst.prove_deep_lifted(evals, num_queries, s, statement_root)
     n0 = len(evals)
     if n0 < 2 or n0 & (n0 - 1) != 0:
         raise ValueError(f"eval count must be a power of two >= 2; got {n0}")
@@ -547,6 +564,9 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
 
 
 def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root: bytes | None = None) -> bool:
+    from harmos.lib.kun import kun_fl_install as _inst
+    if _inst.ON:
+        return _inst.verify_deep_lifted(proof, min_queries, statement_root)
     if proof.deep_s < 2 or proof.deep_s & (proof.deep_s - 1) != 0:
         return False
     s = proof.deep_s

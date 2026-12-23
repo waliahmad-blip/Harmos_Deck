@@ -1,0 +1,26 @@
+{
+  "marker": "KUN_FL_STAGE_L1_INSTALL_SWITCH_MEASURED",
+  "stage": "KUN-FL install L1 (deep, default OFF)",
+  "generated_utc": "2026-12-23T00:03:11Z",
+  "repo_head": "c470cd78",
+  "switch": "harmos.lib.kun.kun_fl_install.ON (default False)",
+  "wired_entry_points": [
+    "fri.prove",
+    "fri.verify",
+    "fri.prove_deep",
+    "fri.verify_deep"
+  ],
+  "behaviour_change": "none - every function body is untouched; the guard is an early return",
+  "fail_closed": [
+    "verify(config=...) raises on the lifted path",
+    "prove(_seed_builder/_index_fn) raises on the lifted path"
+  ],
+  "verified": {
+    "switch_default_off": true,
+    "switch_tests": "6 passed",
+    "focused_regression": "132 passed in 1135.74 s (deep/plain sweep, L1 run)",
+    "gate": "57/58, FAIL set identical (only D26)"
+  },
+  "next": "L2: flip ON + pin sweep + re-point rust differentials + re-pin A12; then the same two-step for batched v4 with wire v5, then publish",
+  "figure_or_gate_change": "none - no figure, no pin moved"
+}
