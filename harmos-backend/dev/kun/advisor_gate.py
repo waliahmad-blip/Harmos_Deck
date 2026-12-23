@@ -367,13 +367,21 @@ from harmos.lib.kun import fri_config as _kz_fc  # noqa: E402
 from harmos.lib.kun import challenge_sites as _kz_cs  # noqa: E402
 from harmos.lib.kun import batched_v4 as _kz_b4  # noqa: E402
 
-_kz_a = F.fs_alpha(0, b"\x00" * 32)
-chk("A12 deep challenge: FriConfig.challenge_bits == MEASURED consumed alphabet of fri.fs_alpha",
-    isinstance(_kz_a, int) and 0 <= _kz_a < FP
-    and abs(_kz_fc.CURRENT.challenge_bits - math.log2(FP)) < 1e-9
-    and abs(_kz_fc.TARGET.challenge_bits - math.log2(FP)) < 1e-9,
-    "drawn=%d log2(FP)=%.12f current=%s target=%s"
-    % (_kz_a, math.log2(FP), _kz_fc.CURRENT.challenge_bits, _kz_fc.TARGET.challenge_bits))
+from harmos.lib.kun import fri_ext as _kz_fe  # noqa: E402
+_kz_a = _kz_fe.fs_alpha_ext34(0, b"\x00" * 32)
+_kz_a_bits = _kz_fe.consumed_alphabet_bits()
+_kz_a_deg = len(_kz_a) if isinstance(_kz_a, (tuple, list)) else -1
+_kz_a_flat = (_kz_a_deg == _kz_fe.DEG
+              and tuple(_kz_a) == (tuple(_kz_a)[0],) + (0,) * (_kz_fe.DEG - 1))
+chk("A12 deep challenge: FriConfig.challenge_bits == MEASURED consumed alphabet of the INSTALLED draw (fri_ext.fs_alpha_ext34)",
+    _kz_a_deg == _kz_fe.DEG
+    and all(isinstance(_c, int) and 0 <= _c < FP for _c in _kz_a)
+    and not _kz_a_flat
+    and abs(_kz_a_bits - 34 * math.log2(FP)) < 1e-9
+    and abs(_kz_fc.CURRENT.challenge_bits - _kz_a_bits) < 1e-9
+    and abs(_kz_fc.TARGET.challenge_bits - _kz_a_bits) < 1e-9,
+    "deg=%d flat=%s bits=%.12f current=%s target=%s"
+    % (_kz_a_deg, _kz_a_flat, _kz_a_bits, _kz_fc.CURRENT.challenge_bits, _kz_fc.TARGET.challenge_bits))
 
 _kz_alpha = _kz_cs.alpha_ext34(bytes(range(64)), 2)
 _kz_c1 = _kz_b4._fold([0, 1, 0, 0], _kz_alpha, 4)[0]

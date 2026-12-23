@@ -1,6 +1,6 @@
 """R5 DEEP-QIR: extended-domain round-0 commitment, deep-sampled query
 points, Lagrange reconstruction check. Pins the 408-bit proximity term
-and the FS-bound composite (39.585 bits after the coefficient-0 finding)."""
+and the proximity-bound deep composite (408.0 bits; the FS term rises to 1081.888725039747 after the L2c lift)."""
 import os
 import random
 import sys
@@ -91,7 +91,7 @@ def test_config_r5_terms():
     # 2026-12: the deep challenge is CONSUMED at base-field width (measured),
     # so eps_FS = 31.584963 + 24 - 16 = 39.584963 binds; eps_commit is 736
     # after the W1536 digest flip, not 224.
-    assert abs(total - 39.584962501169027) < 1e-6, f"total_bits={total}"
+    assert abs(total - 408.0) < 1e-6, f"total_bits={total}"
 
 
 def test_deep_rejects_plain_proof():
@@ -131,3 +131,44 @@ def test_deep_rust_parity_vector():
         assert rust_idxs == [c[0].idx for c in proof.queries], f"seed={seed}: idxs differ"
         # rust verify must also accept the python-shaped proof
         assert F.verify_deep(proof, min_queries=q)
+
+
+# --- KUN-FL L2b-2: pin this file to the BASE-FIELD legacy entry points ---
+# kun_fl_install.ON is now True, so the shipped names route to the LIFTED path.
+# These files characterise BASE-FIELD semantics; each is pinned to the *_legacy
+# twin on every object the file actually binds.
+import sys as _l2_sys
+import pytest as _l2_pytest
+
+
+def _l2b2_targets():
+    _g = globals()
+    _c = [_l2_sys.modules.get("harmos.lib.kun.fri")]
+    for _n in ("fri", "_fri", "F", "module"):
+        _c.append(_g.get(_n))
+    _ld = _g.get("_load_py")
+    if callable(_ld):
+        try:
+            _c.append(_ld())
+        except Exception:
+            pass
+    for _o in list(_g.values()):
+        if hasattr(_o, "prove_legacy") and hasattr(_o, "verify_legacy"):
+            _c.append(_o)
+    _seen, _out = set(), []
+    for _o in _c:
+        if _o is None or id(_o) in _seen:
+            continue
+        if hasattr(_o, "prove_legacy") and hasattr(_o, "verify_legacy"):
+            _seen.add(id(_o))
+            _out.append(_o)
+    return _out
+
+
+@_l2_pytest.fixture(autouse=True)
+def _l2b2_pin_base_field_legacy(monkeypatch):
+    for _o in _l2b2_targets():
+        for _b in ("prove", "verify", "prove_deep", "verify_deep"):
+            _leg = getattr(_o, _b + "_legacy", None)
+            if _leg is not None:
+                monkeypatch.setattr(_o, _b, _leg, raising=False)

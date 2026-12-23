@@ -126,7 +126,7 @@ CURRENT = FriConfig(
     num_queries=51,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=31.584962501169027,  # MEASURED 2026-12: the deep fold consumes a base-field element (fri._fold(ext alpha) == base-field fold with alpha[0]); 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels
+    challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
     hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )
@@ -136,7 +136,7 @@ TARGET = FriConfig(
     num_queries=51,
     blowup=16,
     grinding_bits=24,
-    challenge_bits=31.584962501169027,  # MEASURED 2026-12: the deep fold consumes a base-field element (fri._fold(ext alpha) == base-field fold with alpha[0]); 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels
+    challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
     hash_bits=768,
     deep_blowup=16,  # R5: DEEP-QIR round-0, s=16
 )

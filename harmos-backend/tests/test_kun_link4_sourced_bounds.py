@@ -20,9 +20,9 @@ def test_folding_bound_is_the_live_fri_config_total():
     # 2026-12 correction: CURRENT is 51 queries, challenge_bits=31.584963
     # (MEASURED consumed alphabet; 340 and 1073.889 were labels),
     # deep_blowup=16. eps_prox=2^-408, eps_commit=2^-736-path (768-bit digest
-    # -> 736), and eps_FS=2^-39.585 now BINDS: the union bound rounds to
-    # 39.585. History: 224.0 was commit-bound under the pre-flip R4 digest.
-    assert abs(CURRENT.total_bits() - 39.584962501169027) < 0.005, CURRENT.total_bits()
+    # -> 736). After the L2c challenge lift the binding term is proximity (408.0):
+    # the union bound rounds to 408.0. History: 224.0 was commit-bound under the pre-flip R4 digest.
+    assert abs(CURRENT.total_bits() - 408.0) < 0.005, CURRENT.total_bits()
 
 def test_batching_bound_is_schwartz_zippel_koalabear():
     b = bind_sourced_bounds(CURRENT)

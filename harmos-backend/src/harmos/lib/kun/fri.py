@@ -439,7 +439,8 @@ def prove_configured(evals: list[int], config) -> FriProof:
     coeffs = _lagrange_coeffs(list(evals), config.domain_size)
     if any(c != 0 for c in coeffs[config.degree_bound:]):
         raise ValueError("evaluations are not evaluations of a polynomial of degree < degree_bound")
-    return prove(
+    # KUN-FL L2c: the configured (raw-config) transcript stays BASE-FIELD.
+    return prove_legacy(
         evals,
         config.num_queries,
         _seed_builder=lambda roots, finals, n0_, q_: _config_query_seed(
@@ -454,7 +455,8 @@ def verify_configured(proof: FriProof, config) -> bool:
     binding required; no min_queries=None escape hatch."""
     if config is None:
         return False
-    return verify(proof, config=config)
+    # KUN-FL L2c: raw-config transcript stays base-field.
+    return verify_legacy(proof, config=config)
 
 
 def deep_statement_commitment(evals) -> bytes:

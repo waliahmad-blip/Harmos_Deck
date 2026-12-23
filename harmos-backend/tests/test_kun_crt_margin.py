@@ -7,9 +7,9 @@ independent error terms, both exposed by FriConfig:
 The P/FP distinct-prime boundary deducts num_queries * log2(FP/P)
 (~19.7 bits) under the conservative every-queried-position-crosses
 model, leaving ~460.3 bits — above the 124-bit floor.
-2026-12 correction: the challenge is CONSUMED at coefficient 0 in both
-layers (measured), so the FS-only reading sits BELOW the floor by a measured
-amount and is recorded here, not hidden.
+2026-12 L2c: the INSTALLED challenge is the full F_{FP^34} element (34 coefficients),
+so the FS-only reading now sits ABOVE the floor by a large measured margin,
+and that headroom is asserted here rather than hidden.
 The historical remediation (grinding bump of ~12 bits) is quantified
 here so the decision has numbers, not vibes.
 
@@ -41,13 +41,13 @@ def test_union_bound_margin_survives_crt_deduction():
 def test_fs_only_shortfall_is_quantified_not_hidden():
     _, fs_margin, deduction = _margins()
     fs_only = fs_margin - deduction
-    # 2026-12 correction: the consumed alphabet is FP (measured), so the
-    # FS-only reading is BELOW the floor. The shortfall is asserted, not hidden.
+    # 2026-12 L2c: the INSTALLED consumed alphabet is F_{FP^34} (measured), so
+    # the FS-only reading is ABOVE the floor. The headroom is asserted, not hidden.
     assert abs(fs_only - (CURRENT.fs_bits() - deduction)) < 1e-9
-    assert fs_only < SOUNDNESS_FLOOR_BITS, (
-        "FS-only reading %r unexpectedly cleared the floor" % fs_only)
-    assert SOUNDNESS_FLOOR_BITS - fs_only > 100, (
-        "shortfall should be large and quantified, got %r" % (SOUNDNESS_FLOOR_BITS - fs_only))
+    assert fs_only > SOUNDNESS_FLOOR_BITS, (
+        "FS-only reading %r did not clear the floor" % fs_only)
+    assert fs_only - SOUNDNESS_FLOOR_BITS > 100, (
+        "headroom should be large and quantified, got %r" % (fs_only - SOUNDNESS_FLOOR_BITS))
 
 
 def test_crt_gap_exists_and_matches_prime_difference():

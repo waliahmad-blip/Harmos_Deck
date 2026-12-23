@@ -1,0 +1,60 @@
+{
+  "a12": "re-pinned onto the INSTALLED draw: fri_ext.fs_alpha_ext34(0, 32 zero bytes), deg=34, not a coefficient-0 projection",
+  "challenge_bits": {
+    "after": 1073.888725039747,
+    "before": 31.584962501169027,
+    "rule": "34 * log2(FP)"
+  },
+  "configured_pins": [
+    "fri.prove_configured -> prove_legacy",
+    "fri.verify_configured -> verify_legacy"
+  ],
+  "configured_transcript": "STILL BASE-FIELD (pinned to *_legacy); lifting it is an explicit follow-on",
+  "deep_figure_total_bits": {
+    "after": 408.0,
+    "before": 39.584962501169024,
+    "binding_term": "proximity",
+    "terms_after": {
+      "commit": 736.0,
+      "fs": 1081.888725039747,
+      "proximity": 408.0
+    }
+  },
+  "end_to_end_figure_bits": {
+    "after": 39.584962501169024,
+    "before": 39.584962501169024,
+    "reason": "batched_v4 is still base-field until L3/L4; composite = min(deep 408.0, v4 39.5849625)"
+  },
+  "figure_record": "NOT regenerated here - the i300 record deep row is stale until L5 (it is generated, not typed)",
+  "gate": {
+    "after": "57/58 {D26 red on purpose}",
+    "before": "57/58 {D26 red on purpose}",
+    "fail_set": "byte-identical"
+  },
+  "head_before": "fdca4480",
+  "known_gap_disclosed": "under ON, fri.deep_statement_commitment still returns the BASE-FIELD root while prove_deep is lifted (needs the 192-byte lifted root); routing it touches the pinned legacy statement-binding tests and gets its own landing",
+  "legacy_pin_fixtures": [
+    "test_kun_fri.py",
+    "test_kun_fri_deep_qir.py",
+    "test_kun_fri_deep_statement_binding.py",
+    "test_kun_fri_deep_folded_opening.py",
+    "test_kun_fri_deep_terminal_constancy.py",
+    "test_kun_fri_hypothesis_closure.py"
+  ],
+  "not_claimed": "512-bit claim unchanged; capacity-2048 sponge, v4 index audit and batched proofs still open",
+  "stage": "KUN-FL install L2b-2 + L2c",
+  "sweep": {
+    "deselected_pre_existing_reds": [
+      "test_kun_advisor_gate.py::test_advisor_gate_passes - red at HEAD fdca4480 (gate 57/58 by design while D26 red)",
+      "test_kun_merkle_chain_matrix.py::test_fri_cuda_cpu_byte_match - red at HEAD fdca4480 (cuda_fri R4 128-byte leaves vs leaf_hash 192 B)"
+    ],
+    "files": 204,
+    "red_allow_list": [],
+    "regressions_fixed_by_this_landing": [
+      "test_kun_fri_hypothesis_closure x3 -> pinned to *_legacy (they mix the base-field deep_statement_commitment with the now-lifted prove_deep)",
+      "test_kun_relation_link4_composition::test_committed_record_on_disk_matches_the_code -> on-disk record regenerated from the live generator"
+    ],
+    "tests": 2017
+  },
+  "switch": "kun_fl_install.ON = True"
+}

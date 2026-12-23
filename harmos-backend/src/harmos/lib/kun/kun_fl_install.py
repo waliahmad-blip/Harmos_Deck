@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """KUN-FL install switch (stage L1).
-ON is FALSE: the shipped base-field implementations run unchanged. Setting ON to
+ON is TRUE (L2b-2): the shipped names route to the LIFTED path; the pre-install base-field behaviour stays reachable as *_legacy. Setting ON to
 True routes the shipped API through the lifted element-valued proofs built and
 parity-proven in Stages 1a-1c-C / A1-A2.
 The adapters return the SHIPPED dataclasses (FriProof / QueryRound) populated
@@ -11,7 +11,7 @@ silently ignored.
 """
 from harmos.lib.kun import fri_lifted as _L
 from harmos.lib.kun import fri_lifted_deep as _D
-ON = False
+ON = True
 def _shipped_round(qr, cls):
     return cls(idx=qr.idx, idx2=qr.idx2, v1=qr.v1, v2=qr.v2,
                path1=list(qr.path1), path2=list(qr.path2))
