@@ -20,7 +20,7 @@ const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
 /// R4: 1024-bit domain-separated digest. Two SHA-512 calls with distinct
 /// internal domains. Collision resistance stays ~2^256 (SHA-512 birthday
 /// on the first component binds); roots are 1024 bits.
-fn wide_sha(b: &[u8]) -> [u8; 192] {
+fn wide_sha(b: &[u8]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     crate::kun_digest::hash_digest(b, b"kun/fri/deep/v4")
 }
 
@@ -79,7 +79,7 @@ pub fn domain(size: usize) -> Vec<u64> {
 }
 
 // ---------- merkle ----------
-pub fn leaf_hash(v: u64) -> [u8; 192] {
+pub fn leaf_hash(v: u64) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     // Python oracle (fri.py leaf_hash): 4-BE value encoding. The u64's
     // high bytes are zero; truncating to 4 keeps the hashed byte string
     // identical to the Python side (field elements < 2^32).
@@ -88,15 +88,15 @@ pub fn leaf_hash(v: u64) -> [u8; 192] {
     buf.extend_from_slice(&(v as u32).to_be_bytes());
     wide_sha(&buf)
 }
-fn node_hash(l: &[u8; 192], r: &[u8; 192]) -> [u8; 192] {
+fn node_hash(l: &[u8; crate::kun_digest::DIGEST_BYTES], r: &[u8; crate::kun_digest::DIGEST_BYTES]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut buf = Vec::with_capacity(NODE_PREFIX.len() + 256);
     buf.extend_from_slice(NODE_PREFIX);
     buf.extend_from_slice(l);
     buf.extend_from_slice(r);
     wide_sha(&buf)
 }
-pub fn merkle_root(leaves: &[[u8; 192]]) -> [u8; 192] {
-    let mut level: Vec<[u8; 192]> = leaves.to_vec();
+pub fn merkle_root(leaves: &[[u8; crate::kun_digest::DIGEST_BYTES]]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
+    let mut level: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = leaves.to_vec();
     while level.len() > 1 {
         let mut nxt = Vec::with_capacity(level.len() / 2);
         for pair in level.chunks(2) {
@@ -106,9 +106,9 @@ pub fn merkle_root(leaves: &[[u8; 192]]) -> [u8; 192] {
     }
     level[0]
 }
-pub fn merkle_path(leaves: &[[u8; 192]], index: usize) -> Vec<[u8; 192]> {
+pub fn merkle_path(leaves: &[[u8; crate::kun_digest::DIGEST_BYTES]], index: usize) -> Vec<[u8; crate::kun_digest::DIGEST_BYTES]> {
     let mut path = Vec::new();
-    let mut level: Vec<[u8; 192]> = leaves.to_vec();
+    let mut level: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = leaves.to_vec();
     let mut i = index;
     while level.len() > 1 {
         path.push(level[i ^ 1]);
@@ -122,10 +122,10 @@ pub fn merkle_path(leaves: &[[u8; 192]], index: usize) -> Vec<[u8; 192]> {
     path
 }
 pub fn merkle_verify(
-    root: &[u8; 192],
-    leaf: &[u8; 192],
+    root: &[u8; crate::kun_digest::DIGEST_BYTES],
+    leaf: &[u8; crate::kun_digest::DIGEST_BYTES],
     index: usize,
-    path: &[[u8; 192]],
+    path: &[[u8; crate::kun_digest::DIGEST_BYTES]],
     count: usize,
 ) -> bool {
     if count < 2 || !count.is_power_of_two() || index >= count {
@@ -150,14 +150,14 @@ pub struct QueryRound {
     pub idx2: usize,
     pub v1: u64,
     pub v2: u64,
-    pub path1: Vec<[u8; 192]>,
-    pub path2: Vec<[u8; 192]>,
+    pub path1: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
+    pub path2: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FriProof {
     pub n0: usize,
-    pub roots: Vec<[u8; 192]>,
+    pub roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
     pub final_values: [u64; 2],
     pub queries: Vec<Vec<QueryRound>>,
     // R5 DEEP-QIR: zero for plain proofs (byte-parity preserved).
@@ -172,13 +172,13 @@ pub struct FriProof {
 fn be4(v: usize) -> [u8; 4] {
     (v as u32).to_be_bytes()
 }
-fn fs_alpha(round: usize, root: &[u8; 192]) -> u64 {
+fn fs_alpha(round: usize, root: &[u8; crate::kun_digest::DIGEST_BYTES]) -> u64 {
     let mut buf = ALPHA_PREFIX.to_vec();
     buf.extend_from_slice(&be4(round));
     buf.extend_from_slice(root);
     fp_from_bytes(&wide_sha(&buf))
 }
-fn query_seed(roots: &[[u8; 192]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; 192] {
+fn query_seed(roots: &[[u8; crate::kun_digest::DIGEST_BYTES]], finals: &[u64; 2], n0: usize, q: usize) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut buf = QUERY_PREFIX.to_vec();
     for r in roots {
         buf.extend_from_slice(r);
@@ -189,13 +189,13 @@ fn query_seed(roots: &[[u8; 192]], finals: &[u64; 2], n0: usize, q: usize) -> [u
     buf.extend_from_slice(&be4(q));
     wide_sha(&buf)
 }
-fn query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
+fn query_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, n0: usize) -> usize {
     let mut buf = seed.to_vec();
     buf.extend_from_slice(&be4(t));
     (fp_from_bytes(&wide_sha(&buf)) as usize) % n0
 }
 
-fn unbiased_query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
+fn unbiased_query_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, n0: usize) -> usize {
     let mut buf = seed.to_vec();
     buf.extend_from_slice(&be4(t));
     let digest = wide_sha(&buf);
@@ -207,13 +207,13 @@ fn unbiased_query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
 }
 
 fn config_query_seed(
-    roots: &[[u8; 192]],
+    roots: &[[u8; crate::kun_digest::DIGEST_BYTES]],
     finals: &[u64; 2],
     n0: usize,
     q: usize,
     degree_bound: usize,
     blowup: usize,
-) -> [u8; 192] {
+) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut buf = QUERY_PREFIX.to_vec();
     for r in roots {
         buf.extend_from_slice(r);
@@ -408,8 +408,8 @@ pub fn prove(evals: &[u64], num_queries: usize) -> Result<FriProof, String> {
 fn prove_impl(
     evals: &[u64],
     num_queries: usize,
-    seed_fn: impl Fn(&[[u8; 192]], &[u64; 2], usize, usize) -> [u8; 192],
-    index_fn: impl Fn(&[u8; 192], usize, usize) -> usize,
+    seed_fn: impl Fn(&[[u8; crate::kun_digest::DIGEST_BYTES]], &[u64; 2], usize, usize) -> [u8; crate::kun_digest::DIGEST_BYTES],
+    index_fn: impl Fn(&[u8; crate::kun_digest::DIGEST_BYTES], usize, usize) -> usize,
 ) -> Result<FriProof, String> {
     let n0 = evals.len();
     if n0 < 2 || !n0.is_power_of_two() {
@@ -425,13 +425,13 @@ fn prove_impl(
     }
 
     // fold rounds, keeping every layer and its committed leaves
-    let mut roots: Vec<[u8; 192]> = Vec::new();
-    let mut leaves_per_round: Vec<Vec<[u8; 192]>> = Vec::new();
+    let mut roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::new();
+    let mut leaves_per_round: Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>> = Vec::new();
     let mut layers: Vec<Vec<u64>> = Vec::new();
     let mut cur: Vec<u64> = evals.to_vec();
 
     while cur.len() > 2 {
-        let leaves: Vec<[u8; 192]> = cur.iter().map(|v| leaf_hash(*v)).collect();
+        let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = cur.iter().map(|v| leaf_hash(*v)).collect();
         let root = merkle_root(&leaves);
         let round = roots.len();
         let alpha = fs_alpha(round, &root);
@@ -652,7 +652,7 @@ const DEEP_ALPHA_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-ALPHA";
 const DEEP_SEED_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-SEED";
 const DEEP_STATEMENT_PREFIX: &[u8] = b"HARMOS-FRI-DEEP-STATEMENT";
 
-pub fn deep_statement_commitment(evals: &[u64]) -> [u8; 192] {
+pub fn deep_statement_commitment(evals: &[u64]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut buf = DEEP_STATEMENT_PREFIX.to_vec();
     for v in evals {
         buf.extend_from_slice(&leaf_hash(*v));
@@ -729,7 +729,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
     let coeffs = lagrange_coeffs(evals, n0);
     let dom_e = domain(m);
     let lde: Vec<u64> = dom_e.iter().map(|w| horner(&coeffs, *w)).collect();
-    let leaves: Vec<[u8; 192]> = lde.iter().map(|v| leaf_hash(*v)).collect();
+    let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = lde.iter().map(|v| leaf_hash(*v)).collect();
     let root0 = merkle_root(&leaves);
     let mut roots = vec![root0];
     let mut leaves_per_round = vec![leaves];
@@ -749,7 +749,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
         for j in 0..half {
             nxt[j] = fold(cur[j], cur[j + half], dom[j], alpha);
         }
-        let leaves: Vec<[u8; 192]> = nxt.iter().map(|v| leaf_hash(*v)).collect();
+        let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = nxt.iter().map(|v| leaf_hash(*v)).collect();
         let root = merkle_root(&leaves);
         roots.push(root);
         leaves_per_round.push(leaves);
@@ -759,7 +759,7 @@ pub fn prove_deep(evals: &[u64], num_queries: usize, s: usize, statement_root: O
     // DEEP terminal: f restricted to D_s, committed as its own root.
     let dom_s = domain(s);
     let term_values: Vec<u64> = dom_s.iter().map(|w| horner(&coeffs, *w)).collect();
-    let term_leaves: Vec<[u8; 192]> = term_values.iter().map(|v| leaf_hash(*v)).collect();
+    let term_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = term_values.iter().map(|v| leaf_hash(*v)).collect();
     let term_root = merkle_root(&term_leaves);
     roots.push(term_root);
     let final_values = [term_values[0], term_values[1]];
@@ -848,7 +848,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
             return Ok(false);
         }
     }
-    let term_leaves: Vec<[u8; 192]> = proof.term_values.iter().map(|v| leaf_hash(*v)).collect();
+    let term_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = proof.term_values.iter().map(|v| leaf_hash(*v)).collect();
     if merkle_root(&term_leaves) != *proof.roots.last().unwrap() {
         return Ok(false);
     }
@@ -858,7 +858,7 @@ pub fn verify_deep(proof: &FriProof, min_queries: Option<usize>, statement_root:
     if proof.folded_values.iter().any(|v| *v != proof.folded_values[0]) {
         return Ok(false);
     }
-    let folded_leaves: Vec<[u8; 192]> = proof.folded_values.iter().map(|v| leaf_hash(*v)).collect();
+    let folded_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = proof.folded_values.iter().map(|v| leaf_hash(*v)).collect();
     if merkle_root(&folded_leaves) != proof.roots[proof.roots.len() - 2] {
         return Ok(false);
     }
@@ -955,7 +955,7 @@ mod tests {
 
     #[test]
     fn merkle_tamper_detected() {
-        let leaves: Vec<[u8; 192]> = (0u64..8).map(leaf_hash).collect();
+        let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = (0u64..8).map(leaf_hash).collect();
         let root = merkle_root(&leaves);
         let path = merkle_path(&leaves, 3);
         assert!(merkle_verify(&root, &leaves[3], 3, &path, 8));

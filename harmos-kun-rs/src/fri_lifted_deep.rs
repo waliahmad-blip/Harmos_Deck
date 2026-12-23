@@ -25,11 +25,11 @@ fn bit_length(x: u64) -> u32 {
     64 - x.leading_zeros()
 }
 
-fn leaf(v: &ef::Elem) -> [u8; 192] {
+fn leaf(v: &ef::Elem) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     X::leaf_hash(v)
 }
 
-fn merkle_ok(root: &[u8; 192], leaf: &[u8; 192], index: usize, path: &[[u8; 192]],
+fn merkle_ok(root: &[u8; crate::kun_digest::DIGEST_BYTES], leaf: &[u8; crate::kun_digest::DIGEST_BYTES], index: usize, path: &[[u8; crate::kun_digest::DIGEST_BYTES]],
              count: usize) -> bool {
     if count < 2 || count & (count - 1) != 0 || index >= count {
         return false;
@@ -40,7 +40,7 @@ fn merkle_ok(root: &[u8; 192], leaf: &[u8; 192], index: usize, path: &[[u8; 192]
     L::merkle_verify(leaf, path, index, root)
 }
 
-pub fn deep_statement_commitment_ext(evals: &[u64]) -> [u8; 192] {
+pub fn deep_statement_commitment_ext(evals: &[u64]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::with_capacity(DEEP_STATEMENT_PREFIX.len() + 192 * evals.len());
     d.extend_from_slice(DEEP_STATEMENT_PREFIX);
     for v in evals {
@@ -49,8 +49,8 @@ pub fn deep_statement_commitment_ext(evals: &[u64]) -> [u8; 192] {
     hash_digest(&d, DIGEST_DOMAIN)
 }
 
-fn deep_seed(statement_root: &[u8], roots: &[[u8; 192]], finals: &[u64], n0: usize, m: usize,
-             q: usize) -> [u8; 192] {
+fn deep_seed(statement_root: &[u8], roots: &[[u8; crate::kun_digest::DIGEST_BYTES]], finals: &[u64], n0: usize, m: usize,
+             q: usize) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     d.extend_from_slice(DEEP_SEED_PREFIX);
     d.extend_from_slice(statement_root);
@@ -66,7 +66,7 @@ fn deep_seed(statement_root: &[u8], roots: &[[u8; 192]], finals: &[u64], n0: usi
     hash_digest(&d, DIGEST_DOMAIN)
 }
 
-fn deep_index(seed: &[u8; 192], t: usize, m: usize) -> usize {
+fn deep_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, m: usize) -> usize {
     let mut inp: Vec<u8> = seed.to_vec();
     inp.extend_from_slice(&be4(t));
     let dig = hash_digest(&inp, DIGEST_DOMAIN);
@@ -83,14 +83,14 @@ pub struct DeepQueryRound {
     pub idx2: usize,
     pub v1: ef::Elem,
     pub v2: ef::Elem,
-    pub path1: Vec<[u8; 192]>,
-    pub path2: Vec<[u8; 192]>,
+    pub path1: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
+    pub path2: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
 }
 
 pub struct DeepProofExt {
     pub n0: usize,
     pub deep_s: usize,
-    pub roots: Vec<[u8; 192]>,
+    pub roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
     pub final_values: Vec<u64>,
     pub queries: Vec<Vec<DeepQueryRound>>,
     pub deep_evals: Vec<u64>,
@@ -99,7 +99,7 @@ pub struct DeepProofExt {
 }
 
 pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
-                      statement_root: Option<&[u8; 192]>) -> Result<DeepProofExt, String> {
+                      statement_root: Option<&[u8; crate::kun_digest::DIGEST_BYTES]>) -> Result<DeepProofExt, String> {
     let n0 = evals.len();
     if n0 < 2 || n0 & (n0 - 1) != 0 {
         return Err("eval count must be a power of two >= 2".into());
@@ -131,9 +131,9 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
         .iter()
         .map(|w| X::embed(crate::fri::horner(&coeffs, *w)))
         .collect();
-    let leaves: Vec<[u8; 192]> = cur.iter().map(leaf).collect();
-    let mut roots: Vec<[u8; 192]> = vec![X::merkle_root(&leaves)];
-    let mut leaves_per_round: Vec<Vec<[u8; 192]>> = vec![leaves];
+    let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = cur.iter().map(leaf).collect();
+    let mut roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = vec![X::merkle_root(&leaves)];
+    let mut leaves_per_round: Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>> = vec![leaves];
     let mut layers: Vec<Vec<ef::Elem>> = vec![cur.clone()];
 
     while cur.len() > s {
@@ -144,7 +144,7 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
         let nxt: Vec<ef::Elem> = (0..half)
             .map(|j| X::fold_ext(&cur[j], &cur[j + half], dom[j], &alpha))
             .collect();
-        let lvs: Vec<[u8; 192]> = nxt.iter().map(leaf).collect();
+        let lvs: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = nxt.iter().map(leaf).collect();
         roots.push(X::merkle_root(&lvs));
         leaves_per_round.push(lvs);
         layers.push(nxt.clone());
@@ -153,7 +153,7 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
 
     let dom_s = crate::fri::domain(s);
     let final_values: Vec<u64> = dom_s.iter().map(|w| crate::fri::horner(&coeffs, *w)).collect();
-    let term_leaves: Vec<[u8; 192]> = final_values.iter().map(|v| leaf(&X::embed(*v))).collect();
+    let term_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = final_values.iter().map(|v| leaf(&X::embed(*v))).collect();
     roots.push(X::merkle_root(&term_leaves));
     let folded_values = cur;
 
@@ -193,7 +193,7 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
 }
 
 pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
-                       statement_root: Option<&[u8; 192]>) -> bool {
+                       statement_root: Option<&[u8; crate::kun_digest::DIGEST_BYTES]>) -> bool {
     let s = pr.deep_s;
     if s < 2 || s & (s - 1) != 0 {
         return false;
@@ -251,14 +251,14 @@ pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
             return false;
         }
     }
-    let term_leaves: Vec<[u8; 192]> = pr.final_values.iter().map(|v| leaf(&X::embed(*v))).collect();
+    let term_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = pr.final_values.iter().map(|v| leaf(&X::embed(*v))).collect();
     if X::merkle_root(&term_leaves) != pr.roots[pr.roots.len() - 1] {
         return false;
     }
     if pr.folded_values.iter().any(|v| *v != pr.folded_values[0]) {
         return false;
     }
-    let folded_leaves: Vec<[u8; 192]> = pr.folded_values.iter().map(leaf).collect();
+    let folded_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = pr.folded_values.iter().map(leaf).collect();
     if X::merkle_root(&folded_leaves) != pr.roots[pr.roots.len() - 2] {
         return false;
     }
@@ -332,7 +332,7 @@ pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
     true
 }
 
-pub fn fingerprint(pr: &DeepProofExt) -> [u8; 192] {
+pub fn fingerprint(pr: &DeepProofExt) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     d.extend_from_slice(&be4(pr.n0));
     d.extend_from_slice(&be4(pr.deep_s));

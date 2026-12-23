@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from harmos.lib.kun import ext_field34 as _ef
 from harmos.lib.kun import fri as _F
 from harmos.lib.kun import fri_ext as _X
-from harmos.lib.kun.kun_digest import hash_digest as _hash_digest
+from harmos.lib.kun.kun_digest import hash_digest as _hash_digest, DIGEST_BYTES
 
 FP = _ef.FP
 DEG = _ef.DEG
@@ -166,7 +166,7 @@ def verify_ext(proof: FriProofExt, min_queries: int | None = None) -> bool:
         return False
     if len(proof.final_values) != 2 or not all(_is_elem(e) for e in proof.final_values):
         return False
-    if any(len(r) != 192 for r in proof.roots):
+    if any(len(r) != DIGEST_BYTES for r in proof.roots):
         return False
 
     R = len(proof.roots)

@@ -17,6 +17,8 @@ from __future__ import annotations
 import hashlib
 from dataclasses import dataclass, field
 
+from harmos.lib.kun.kun_digest import DIGEST_BYTES  # KUN-FL S2c-pre: the digest width, one constant
+
 FP = 3_221_225_473  # 3 * 2^30 + 1
 GEN = 5
 LEAF_PREFIX = b"HARMOS-FRI-LEAF\x00"
@@ -485,7 +487,7 @@ def prove_deep(evals: list[int], num_queries: int, s: int = 16, statement_root: 
         if not 0 <= v < FP:
             raise ValueError(f"evaluation {v} outside field")
     if statement_root is not None:
-        if len(statement_root) != 192:
+        if len(statement_root) != DIGEST_BYTES:
             raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
         if deep_statement_commitment(evals) != statement_root:
             raise ValueError("statement_root does not match deep_statement_commitment(evals)")
@@ -589,7 +591,7 @@ def verify_deep(proof: FriProof, min_queries: int | None = None, statement_root:
         if not 0 <= v < FP:
             return False
     if statement_root is not None:
-        if len(statement_root) != 192 or proof.deep_statement != statement_root:
+        if len(statement_root) != DIGEST_BYTES or proof.deep_statement != statement_root:
             return False
         if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
             return False
@@ -872,7 +874,7 @@ def prove_deep_legacy(evals: list[int], num_queries: int, s: int = 16, statement
         if not 0 <= v < FP:
             raise ValueError(f"evaluation {v} outside field")
     if statement_root is not None:
-        if len(statement_root) != 192:
+        if len(statement_root) != DIGEST_BYTES:
             raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
         if deep_statement_commitment(evals) != statement_root:
             raise ValueError("statement_root does not match deep_statement_commitment(evals)")
@@ -973,7 +975,7 @@ def verify_deep_legacy(proof: FriProof, min_queries: int | None = None, statemen
         if not 0 <= v < FP:
             return False
     if statement_root is not None:
-        if len(statement_root) != 192 or proof.deep_statement != statement_root:
+        if len(statement_root) != DIGEST_BYTES or proof.deep_statement != statement_root:
             return False
         if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
             return False

@@ -23,7 +23,7 @@ pub const SIDE_L: u8 = 0;
 pub const SIDE_R: u8 = 1;
 pub const SIDE_P: u8 = 2;
 
-pub fn h(parts: &[&[u8]]) -> [u8; 192] {
+pub fn h(parts: &[&[u8]]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     for p in parts {
         d.extend_from_slice(p);
@@ -60,7 +60,7 @@ pub fn draw_rho(root0: &[u8], idx0: Option<u32>) -> ef::Elem {
     }
 }
 
-pub fn leaf0(payload: &[u64]) -> [u8; 192] {
+pub fn leaf0(payload: &[u64]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::with_capacity(TAG_LEAF0.len() + 4 * payload.len());
     d.extend_from_slice(TAG_LEAF0);
     for v in payload {
@@ -69,18 +69,18 @@ pub fn leaf0(payload: &[u64]) -> [u8; 192] {
     hash_digest(&d, HASH_DOMAIN)
 }
 
-pub fn leafk(v: &ef::Elem) -> [u8; 192] {
+pub fn leafk(v: &ef::Elem) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::with_capacity(TAG_LEAFK.len() + 4 * DEG);
     d.extend_from_slice(TAG_LEAFK);
     d.extend_from_slice(&encode_elem(v));
     hash_digest(&d, HASH_DOMAIN)
 }
 
-pub fn merkle_levels(leaves: Vec<[u8; 192]>) -> Vec<Vec<[u8; 192]>> {
-    let mut levels: Vec<Vec<[u8; 192]>> = vec![leaves];
+pub fn merkle_levels(leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>) -> Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>> {
+    let mut levels: Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>> = vec![leaves];
     while levels.last().map(|l| l.len()).unwrap_or(0) > 1 {
         let cur = levels.last().unwrap().clone();
-        let mut nxt: Vec<[u8; 192]> = Vec::with_capacity((cur.len() + 1) / 2);
+        let mut nxt: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::with_capacity((cur.len() + 1) / 2);
         let mut i = 0usize;
         while i + 1 < cur.len() {
             nxt.push(h(&[&cur[i], &cur[i + 1]]));
@@ -94,12 +94,12 @@ pub fn merkle_levels(leaves: Vec<[u8; 192]>) -> Vec<Vec<[u8; 192]>> {
     levels
 }
 
-pub fn range_path(stack: &[Vec<[u8; 192]>], base: usize, span: usize) -> Vec<(u8, [u8; 192])> {
+pub fn range_path(stack: &[Vec<[u8; crate::kun_digest::DIGEST_BYTES]>], base: usize, span: usize) -> Vec<(u8, [u8; crate::kun_digest::DIGEST_BYTES])> {
     assert!(span >= 1 && span & (span - 1) == 0, "span must be a power of two");
     assert!(base % span == 0, "base must be aligned to span");
     let level = (span as u64).trailing_zeros() as usize;
     let mut pos = base >> level;
-    let mut entries: Vec<(u8, [u8; 192])> = Vec::new();
+    let mut entries: Vec<(u8, [u8; crate::kun_digest::DIGEST_BYTES])> = Vec::new();
     for cur in stack.iter().skip(level) {
         if cur.len() == 1 {
             break;
@@ -118,10 +118,10 @@ pub fn range_path(stack: &[Vec<[u8; 192]>], base: usize, span: usize) -> Vec<(u8
     entries
 }
 
-pub fn verify_range(subtree: &[[u8; 192]], entries: &[(u8, [u8; 192])], root: &[u8; 192]) -> bool {
-    let mut cur: Vec<[u8; 192]> = subtree.to_vec();
+pub fn verify_range(subtree: &[[u8; crate::kun_digest::DIGEST_BYTES]], entries: &[(u8, [u8; crate::kun_digest::DIGEST_BYTES])], root: &[u8; crate::kun_digest::DIGEST_BYTES]) -> bool {
+    let mut cur: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = subtree.to_vec();
     while cur.len() > 1 {
-        let mut nxt: Vec<[u8; 192]> = Vec::with_capacity((cur.len() + 1) / 2);
+        let mut nxt: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::with_capacity((cur.len() + 1) / 2);
         let mut i = 0usize;
         while i + 1 < cur.len() {
             nxt.push(h(&[&cur[i], &cur[i + 1]]));
@@ -219,15 +219,15 @@ pub fn decompose(n0: usize, final_size: usize, f: usize) -> Result<usize, String
 
 pub struct LevelQuery {
     pub values: Vec<ef::Elem>,
-    pub path: Vec<(u8, [u8; 192])>,
+    pub path: Vec<(u8, [u8; crate::kun_digest::DIGEST_BYTES])>,
 }
 
 pub struct QueryProof {
     pub idx0: usize,
     pub group0: Vec<Vec<u64>>,
-    pub path0: Vec<(u8, [u8; 192])>,
+    pub path0: Vec<(u8, [u8; crate::kun_digest::DIGEST_BYTES])>,
     pub levels: Vec<LevelQuery>,
-    pub chain_roots: Vec<[u8; 192]>,
+    pub chain_roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
     pub last_level: Vec<ef::Elem>,
     pub terminal_values: Vec<ef::Elem>,
 }
@@ -238,9 +238,9 @@ pub struct BatchedProofLifted {
     pub final_size: usize,
     pub q: usize,
     pub fold_factor: usize,
-    pub root0: [u8; 192],
+    pub root0: [u8; crate::kun_digest::DIGEST_BYTES],
     pub rho: ef::Elem,
-    pub round_roots: Vec<[u8; 192]>,
+    pub round_roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
     pub final_values: Vec<ef::Elem>,
     pub queries: Vec<QueryProof>,
 }
@@ -268,7 +268,7 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize,
         }
     }
 
-    let leaves0: Vec<[u8; 192]> = (0..n0)
+    let leaves0: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = (0..n0)
         .map(|i| {
             let payload: Vec<u64> = (0..t).map(|ti| traces[ti][i]).collect();
             leaf0(&payload)
@@ -285,8 +285,8 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize,
         })
         .collect();
     let mut val_levels: Vec<Vec<ef::Elem>> = vec![combined];
-    let mut roots: Vec<[u8; 192]> = vec![root0];
-    let mut stacks: Vec<Vec<Vec<[u8; 192]>>> = vec![stack0.clone()];
+    let mut roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = vec![root0];
+    let mut stacks: Vec<Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>>> = vec![stack0.clone()];
 
     while val_levels.last().unwrap().len() > final_size {
         let k = roots.len() - 1;
@@ -317,8 +317,8 @@ pub fn prove(traces: &[Vec<u64>], n0: usize, final_size: usize, q: usize,
             })
             .collect();
         let mut chain_levels_q: Vec<Vec<ef::Elem>> = vec![combined_q];
-        let mut chain_roots_q: Vec<[u8; 192]> = vec![root0];
-        let mut chain_stacks_q: Vec<Vec<Vec<[u8; 192]>>> = vec![stack0.clone()];
+        let mut chain_roots_q: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = vec![root0];
+        let mut chain_stacks_q: Vec<Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>>> = vec![stack0.clone()];
 
         while chain_levels_q.last().unwrap().len() > final_size {
             let ck = chain_roots_q.len() - 1;
@@ -410,7 +410,7 @@ pub fn verify(pr: &BatchedProofLifted) -> (bool, String) {
     if draw_rho(&pr.root0, None) != pr.rho {
         return (false, "rho".into());
     }
-    let fin_leaves: Vec<[u8; 192]> = pr.final_values.iter().map(leafk).collect();
+    let fin_leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = pr.final_values.iter().map(leafk).collect();
     if merkle_levels(fin_leaves).last().unwrap()[0] != final_root {
         return (false, "final_root".into());
     }
@@ -444,11 +444,11 @@ pub fn verify(pr: &BatchedProofLifted) -> (bool, String) {
             return (false, "chain_roots_base".into());
         }
         let combined: Vec<ef::Elem> = (0..f).map(|j| combine(&rho_q, &qp.group0[j])).collect();
-        let leaves0: Vec<[u8; 192]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
+        let leaves0: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = (0..f).map(|j| leaf0(&qp.group0[j])).collect();
         if !verify_range(&leaves0, &qp.path0, &pr.root0) {
             return (false, "path0".into());
         }
-        let ll: Vec<[u8; 192]> = qp.last_level.iter().map(leafk).collect();
+        let ll: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = qp.last_level.iter().map(leafk).collect();
         if merkle_levels(ll).last().unwrap()[0] != qp.chain_roots[r - 1] {
             return (false, "last_level_root".into());
         }
@@ -468,7 +468,7 @@ pub fn verify(pr: &BatchedProofLifted) -> (bool, String) {
                 if !lq.values.iter().all(is_elem) {
                     return (false, format!("level_range{}", k));
                 }
-                let lv: Vec<[u8; 192]> = lq.values.iter().map(leafk).collect();
+                let lv: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = lq.values.iter().map(leafk).collect();
                 if !verify_range(&lv, &lq.path, &qp.chain_roots[k]) {
                     return (false, format!("path{}", k));
                 }
@@ -494,7 +494,7 @@ pub fn verify(pr: &BatchedProofLifted) -> (bool, String) {
     (true, "ok".into())
 }
 
-pub fn fingerprint(pr: &BatchedProofLifted) -> [u8; 192] {
+pub fn fingerprint(pr: &BatchedProofLifted) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     d.extend_from_slice(&pr.root0);
     d.extend_from_slice(&encode_elem(&pr.rho));

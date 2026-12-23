@@ -28,7 +28,7 @@ from harmos.lib.kun import ext_field34 as _ef
 from harmos.lib.kun import fri as _F
 from harmos.lib.kun import fri_ext as _X
 from harmos.lib.kun import fri_lifted as _L
-from harmos.lib.kun.kun_digest import hash_digest as _hash_digest
+from harmos.lib.kun.kun_digest import hash_digest as _hash_digest, DIGEST_BYTES
 
 FP = _ef.FP
 DEG = _ef.DEG
@@ -121,8 +121,8 @@ def prove_deep_ext(evals, num_queries: int, s: int = 16,
         if not 0 <= v < FP:
             raise ValueError("evaluation outside field")
     if statement_root is not None:
-        if len(statement_root) != 192:
-            raise ValueError("statement_root must be 192 bytes; got %d" % len(statement_root))
+        if len(statement_root) != DIGEST_BYTES:
+            raise ValueError("statement_root must be %d bytes; got %d" % (DIGEST_BYTES, len(statement_root)))
         if deep_statement_commitment_ext(evals) != statement_root:
             raise ValueError("statement_root does not match the statement commitment")
 
@@ -197,7 +197,7 @@ def verify_deep_ext(proof: DeepProofExt, min_queries: int | None = None,
         if not 0 <= v < FP:
             return False
     if statement_root is not None:
-        if len(statement_root) != 192 or proof.deep_statement != statement_root:
+        if len(statement_root) != DIGEST_BYTES or proof.deep_statement != statement_root:
             return False
         if deep_statement_commitment_ext(list(proof.deep_evals)) != statement_root:
             return False

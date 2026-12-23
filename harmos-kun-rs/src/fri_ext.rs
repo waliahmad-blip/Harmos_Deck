@@ -87,11 +87,11 @@ pub fn leaf_payload(v: &ef::Elem) -> Vec<u8> {
     out
 }
 
-pub fn leaf_hash(v: &ef::Elem) -> [u8; 192] {
+pub fn leaf_hash(v: &ef::Elem) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     crate::kun_digest::hash_digest(&leaf_payload(v), DIGEST_DOMAIN)
 }
 
-pub fn node_hash(left: &[u8; 192], right: &[u8; 192]) -> [u8; 192] {
+pub fn node_hash(left: &[u8; crate::kun_digest::DIGEST_BYTES], right: &[u8; crate::kun_digest::DIGEST_BYTES]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut buf = Vec::with_capacity(NODE_PREFIX.len() + 384);
     buf.extend_from_slice(NODE_PREFIX);
     buf.extend_from_slice(left);
@@ -99,10 +99,10 @@ pub fn node_hash(left: &[u8; 192], right: &[u8; 192]) -> [u8; 192] {
     crate::kun_digest::hash_digest(&buf, DIGEST_DOMAIN)
 }
 
-pub fn merkle_root(leaves: &[[u8; 192]]) -> [u8; 192] {
-    let mut level: Vec<[u8; 192]> = leaves.to_vec();
+pub fn merkle_root(leaves: &[[u8; crate::kun_digest::DIGEST_BYTES]]) -> [u8; crate::kun_digest::DIGEST_BYTES] {
+    let mut level: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = leaves.to_vec();
     while level.len() > 1 {
-        let mut next: Vec<[u8; 192]> = Vec::with_capacity(level.len() / 2);
+        let mut next: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::with_capacity(level.len() / 2);
         let mut i = 0usize;
         while i + 1 < level.len() {
             next.push(node_hash(&level[i], &level[i + 1]));

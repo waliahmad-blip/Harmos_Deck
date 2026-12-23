@@ -33,7 +33,7 @@ pub fn fs_alpha(round_index: usize, root: &[u8]) -> ef::Elem {
     X::fs_alpha_ext34(round_index as u32, root)
 }
 
-pub fn query_seed(roots: &[[u8; 192]], finals: &[ef::Elem], n0: usize, q: usize) -> [u8; 192] {
+pub fn query_seed(roots: &[[u8; crate::kun_digest::DIGEST_BYTES]], finals: &[ef::Elem], n0: usize, q: usize) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     d.extend_from_slice(QUERY_PREFIX);
     for r in roots {
@@ -46,7 +46,7 @@ pub fn query_seed(roots: &[[u8; 192]], finals: &[ef::Elem], n0: usize, q: usize)
     hash_digest(&d, DIGEST_DOMAIN)
 }
 
-pub fn query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
+pub fn query_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, n0: usize) -> usize {
     let mut inp: Vec<u8> = seed.to_vec();
     inp.extend_from_slice(&be4(t));
     let dig = hash_digest(&inp, DIGEST_DOMAIN);
@@ -58,13 +58,13 @@ pub fn query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
     r as usize
 }
 
-pub fn merkle_path(leaves: &[[u8; 192]], index: usize) -> Vec<[u8; 192]> {
-    let mut level: Vec<[u8; 192]> = leaves.to_vec();
-    let mut path: Vec<[u8; 192]> = Vec::new();
+pub fn merkle_path(leaves: &[[u8; crate::kun_digest::DIGEST_BYTES]], index: usize) -> Vec<[u8; crate::kun_digest::DIGEST_BYTES]> {
+    let mut level: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = leaves.to_vec();
+    let mut path: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::new();
     let mut i = index;
     while level.len() > 1 {
         path.push(level[i ^ 1]);
-        let mut nxt: Vec<[u8; 192]> = Vec::with_capacity(level.len() / 2);
+        let mut nxt: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::with_capacity(level.len() / 2);
         let mut k = 0usize;
         while k + 1 < level.len() {
             nxt.push(X::node_hash(&level[k], &level[k + 1]));
@@ -76,7 +76,7 @@ pub fn merkle_path(leaves: &[[u8; 192]], index: usize) -> Vec<[u8; 192]> {
     path
 }
 
-pub fn merkle_verify(leaf: &[u8; 192], path: &[[u8; 192]], index: usize, root: &[u8; 192]) -> bool {
+pub fn merkle_verify(leaf: &[u8; crate::kun_digest::DIGEST_BYTES], path: &[[u8; crate::kun_digest::DIGEST_BYTES]], index: usize, root: &[u8; crate::kun_digest::DIGEST_BYTES]) -> bool {
     let mut h = *leaf;
     let mut i = index;
     for sib in path {
@@ -91,13 +91,13 @@ pub struct QueryRoundExt {
     pub idx2: usize,
     pub v1: ef::Elem,
     pub v2: ef::Elem,
-    pub path1: Vec<[u8; 192]>,
-    pub path2: Vec<[u8; 192]>,
+    pub path1: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
+    pub path2: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
 }
 
 pub struct FriProofExt {
     pub n0: usize,
-    pub roots: Vec<[u8; 192]>,
+    pub roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]>,
     pub final_values: Vec<ef::Elem>,
     pub queries: Vec<Vec<QueryRoundExt>>,
 }
@@ -115,12 +115,12 @@ pub fn prove_ext(evals: &[u64], num_queries: usize) -> Result<FriProofExt, Strin
     }
 
     let mut cur: Vec<ef::Elem> = evals.iter().map(|v| X::embed(*v)).collect();
-    let mut roots: Vec<[u8; 192]> = Vec::new();
-    let mut leaves_per_round: Vec<Vec<[u8; 192]>> = Vec::new();
+    let mut roots: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::new();
+    let mut leaves_per_round: Vec<Vec<[u8; crate::kun_digest::DIGEST_BYTES]>> = Vec::new();
     let mut layers: Vec<Vec<ef::Elem>> = Vec::new();
 
     while cur.len() > 2 {
-        let leaves: Vec<[u8; 192]> = cur.iter().map(X::leaf_hash).collect();
+        let leaves: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = cur.iter().map(X::leaf_hash).collect();
         let root = X::merkle_root(&leaves);
         let alpha = fs_alpha(roots.len(), &root);
         let half = cur.len() / 2;
@@ -215,7 +215,7 @@ pub fn verify_ext(pr: &FriProofExt) -> bool {
     true
 }
 
-pub fn fingerprint(pr: &FriProofExt) -> [u8; 192] {
+pub fn fingerprint(pr: &FriProofExt) -> [u8; crate::kun_digest::DIGEST_BYTES] {
     let mut d: Vec<u8> = Vec::new();
     d.extend_from_slice(&be4(pr.n0));
     for rt in &pr.roots {

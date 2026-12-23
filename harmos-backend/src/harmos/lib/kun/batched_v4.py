@@ -17,7 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from harmos.lib.kun import ext_field34 as _ef
-from harmos.lib.kun.kun_digest import hash_digest
+from harmos.lib.kun.kun_digest import hash_digest, DIGEST_BYTES
 
 P = 3221225473  # the Harmos field FP; KoalaBear is NOT used here
 DEG = 34
@@ -396,7 +396,7 @@ def batched_verify_v4(pr):
 
 # --- wire format v4 (S51): versioned, 192-byte roots ----------------------
 MAGIC_V4 = b"KUN-BATCH-V4\x00"
-ROOT_BYTES = 192
+ROOT_BYTES = DIGEST_BYTES  # KUN-FL S2c-pre: one width constant (192 until the flip)
 
 
 def _w_u32(v):

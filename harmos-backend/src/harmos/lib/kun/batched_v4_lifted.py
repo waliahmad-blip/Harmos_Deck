@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 from harmos.lib.kun import challenge_sites as _cs
 from harmos.lib.kun import ext_field34 as _ef
-from harmos.lib.kun.kun_digest import hash_digest
+from harmos.lib.kun.kun_digest import hash_digest, DIGEST_BYTES
 
 P = _ef.FP
 DEG = _ef.DEG
@@ -458,7 +458,7 @@ def deserialize_v5(data: bytes):
     if r.raw(len(MAGIC_V5)) != MAGIC_V5:
         raise ValueError("bad magic")
     tc, n0, fs, q, f = r.u32(), r.u32(), r.u32(), r.u32(), r.u32()
-    root0 = r.raw(192)
+    root0 = r.raw(DIGEST_BYTES)
     rho = decode_elem(r.raw(ELEM_BYTES))
     round_roots = r.roots()
     final_values = [decode_elem(r.raw(ELEM_BYTES)) for _ in range(r.u32())]

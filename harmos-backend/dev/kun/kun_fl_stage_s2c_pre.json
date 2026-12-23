@@ -1,0 +1,21 @@
+{
+  "figure": "UNCHANGED at 736.0",
+  "head_at_run": "497b22e0",
+  "kun_last_touch_before": "174caf84",
+  "next": "S2c-pre-b (generators for the frozen vectors) -> S2c-flip (kun_digest -> W2048, hash_bits 1024, eps_commit 992)",
+  "not_claimed": "the 512-bit claim is still withdrawn",
+  "note": "frontend commits may sit on top; the preflight pins the last commit touching harmos-backend/harmos-kun-rs, not HEAD",
+  "python": {
+    "files": [
+      "fri.py (import + 4 statement_root checks)",
+      "fri_lifted.py (roots width)",
+      "fri_lifted_deep.py (2 checks + the message)",
+      "batched_v4.py (ROOT_BYTES)",
+      "batched_v4_lifted.py (r.raw)"
+    ],
+    "sites": 12
+  },
+  "rust": "every [u8; 192] occurrence -> [u8; crate::kun_digest::DIGEST_BYTES] (fully qualified, no import edits)",
+  "stage": "KUN-FL S2c-pre - the width constant sweep (NO-OP, values unchanged)",
+  "values": "UNCHANGED - DIGEST_BYTES is still 192 (HARMOS-W1536 is still the digest)"
+}
