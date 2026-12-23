@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // EditListing → THE AMENDMENT SLIP (screen 2.4A · #/bazar/sell/:id)
   // ─────────────────────────────────────────────────────────────────────
@@ -98,7 +99,7 @@
 <section class="bz-panel am-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">FILE AN AMENDMENT</h2>
+      <h2 class="bz-title">FILE AN AMENDMENT <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
       <p class="bz-sub">Every save re-seals the manifest — v{version} → v{version + 1}.
         Old versions stay provable forever.</p>
     </div>

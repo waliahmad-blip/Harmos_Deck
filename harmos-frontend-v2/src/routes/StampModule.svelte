@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   import { onMount } from "svelte";
   import { declaredKeyClass } from "../lib/evidence";
   import SignInGate from "../components/SignInGate.svelte";
@@ -98,7 +99,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" />{/if}
   <SignInGate />
   <header class="st-header">
-    <div class="st-badge mono">ATTESTATION</div>
+    <div class="st-badge mono">ATTESTATION <ProvChip source={loading ? "sim" : twinsLive ? "live" : "mock"} /></div>
     <h1 class="st-title font-display">Stamp</h1>
     <p class="st-desc">Bind physical shipments to tamper-evident tags and signed custody receipts. Digital twins of physical assets carry post-quantum ML-DSA-87 attestations and zero-custody multisig escrow.</p>
     <div class="st-status mono">

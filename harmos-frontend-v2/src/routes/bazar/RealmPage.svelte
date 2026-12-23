@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // RealmPage — 6.3A "The Territory Gate" (18/26 · #/bazar/realm/:slug)
@@ -37,6 +38,7 @@
   });
 </script>
 
+<div class="rp-prov-row"><ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></div>
 {#if loading}
   <div class="bz-empty">OPENING THE REALM…</div>
 {:else if err}

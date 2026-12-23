@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // AUTHORIZED SIGNERS — public delegated signer records from the gateway.
   // HONESTY: this client pins no Genesis root, so it can never claim the
   // delegation is verified. It shows the records and says the root is not
@@ -85,7 +86,7 @@
 <section class="db-panel" aria-label="Delegated signers">
   <header class="db-head">
     <div>
-      <h3 class="db-title">DELEGATED SIGNERS</h3>
+      <h3 class="db-title">DELEGATED SIGNERS <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h3>
       <span class="db-sub">GET /v1/bazar/signers · public · 60/min/IP</span>
     </div>
     <button class="db-btn" type="button" onclick={() => void load()} disabled={loading || limited}>

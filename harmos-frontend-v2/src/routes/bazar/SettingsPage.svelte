@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // SettingsPage — 5.4A "The Switchboard" (8/26 · #/bazar/settings)
   // Nine event lines run through a manual switchboard: a seated plug
@@ -87,7 +88,7 @@
 </script>
 
 <section class="bz-panel sw-panel">
-  <h2 class="bz-title">THE SWITCHBOARD</h2>
+  <h2 class="bz-title">THE SWITCHBOARD <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
   <p class="bz-sub">Deal events wake you over WhatsApp — once the dispatcher wires
     in (Drop 6) and the carrier keys land (Key Day). What you set here is stored
     now and honored the moment both exist.</p>

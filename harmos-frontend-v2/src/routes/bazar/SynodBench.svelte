@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // SynodBench → THE OCTAGON TABLE (screen 4.4A · #/bazar/synod)
@@ -95,7 +96,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 
 <section class="bz-panel ot-panel">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
-  <h2 class="bz-title">THE OCTAGON TABLE</h2>
+  <h2 class="bz-title">THE OCTAGON TABLE <ProvChip source={loading ? "sim" : refusal ? "mock" : "live"} /></h2>
   <p class="bz-sub">Eight seats. Blind ballots. Quorum of five. A seat's rim glows
     when its ballot lands — the vote itself stays sealed until the table's
     center seal breaks dark.</p>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // ProfileEdit — 5.3A "The Retouch Desk" (7/26 · #/bazar/me/edit)
   // Cosmetic edits only. The passport face lies on a retoucher's desk,
@@ -93,7 +94,7 @@
   <span class="rt-tape rt-tape-bl" aria-hidden="true"></span>
   <span class="rt-tape rt-tape-br" aria-hidden="true"></span>
 
-  <h2 class="bz-title">THE RETOUCH DESK</h2>
+  <h2 class="bz-title">THE RETOUCH DESK <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
   <p class="bz-sub">Cosmetics only. Your Verdict, tier, and sealed counts answer to
     the chain — not to this form.</p>
 

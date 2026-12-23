@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   // VERIFY — THE PROOF MONUMENT (v2). Architectural two-chamber public proof
   // entry: the 3D-faceted Obsidian Three-Rune Monolith (left) isolates
   // Signature, Chain Link and Evidence Root with live SHA-512 input
@@ -241,7 +242,7 @@
       <span class="vh-brand font-display">HARMOS <span class="vh-accent">VERIFY</span></span>
       <span class="vh-subbrand mono">PORTAL 03 · PROOF MONUMENT</span>
     </div>
-    <span class="vh-tag mono">PUBLIC · NO SIGNUP</span>
+    <span class="vh-tag mono"><ProvChip /> PUBLIC · NO SIGNUP</span>
   </header>
 
   <!-- ══ TWO-CHAMBER ARCHITECTURAL STAGE ══ -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // FoundRealm — 6.1A "The Charter Table" (17/26 · #/bazar/found)
   // Founding a realm is drafting a charter at the long table: each field
@@ -50,10 +51,10 @@
 
 <section class="bz-panel ct-panel">
   <div class="ct-charter">
-    <span class="ct-doccap">CHARTER OF FOUNDING · GENESIS ACT</span>
+    <span class="ct-doccap">CHARTER OF FOUNDING · GENESIS ACT <ProvChip source={err ? "mock" : undefined} /></span>
     <h2 class="bz-title">FOUND A REALM</h2>
     <p class="bz-sub">Your storefront, your rules, your tithe — inside Harmos law.
-      The genesis act seals onto the ledger the moment you found it.</p>
+      The genesis act seals onto the ledger the moment you found it. Empty form creates nothing.</p>
 
     <div class="ct-article" style="--i:0">
       <span class="ct-artnum">ARTICLE I</span>

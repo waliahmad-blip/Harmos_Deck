@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   import { pal } from "../../lib/palette.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // EnterGate — THE ADMISSION DESK (family 1A · screen #/bazar/enter)
@@ -142,7 +143,7 @@
       <circle class="eg-tick-core" cx="45.5" cy="12" r="3" fill={`${pal("00bb7f")}`}/>
     </svg>
     <div>
-      <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span></h2>
+      <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span> <ProvChip source={err ? "mock" : undefined} /></h2>
       <p class="bz-sub" style="margin-bottom:0">One phone number, one herald passport, one
         Verdict score that follows you across every realm. The code arrives over WhatsApp;
         the session lasts thirty days on this device.</p>

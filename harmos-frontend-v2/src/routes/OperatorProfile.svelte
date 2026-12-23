@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   // OperatorProfile — MANAGE ACCESS · the post-login identity surface.
   // TOTP 2FA setup/verify (RFC 6238, SHA1 possession factor = PROTOCOL_MANDATED),
   // API-key vault (PROD/DEV class badges, raw key shown once), active sessions,
@@ -151,7 +152,7 @@
 <main class="op-page" role="application" aria-label="Harmos operator access management">
   <div class="op-card hud-panel hud-in spectral-border wipe-in">
     <div class="op-head">
-      <h1 class="font-display">MANAGE <span class="spectral-text">ACCESS</span></h1>
+      <h1 class="font-display">MANAGE <span class="spectral-text">ACCESS</span> <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} /></h1>
       <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
     </div>
 

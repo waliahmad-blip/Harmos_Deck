@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   // WAITLIST — public early-access clearance. Honest enqueued ticket; no PQ-signature claim.
   import { api } from "../lib/api";
   let email = $state("");
@@ -21,7 +22,7 @@
 
 <div class="wl-page">
   <div class="wl-card">
-    <span class="wl-k mono">EARLY ACCESS</span>
+    <span class="wl-k mono">EARLY ACCESS <ProvChip source={busy ? "sim" : err ? "mock" : undefined} /></span>
     <h1 class="wl-title font-display">JOIN THE WAITLIST</h1>
     <p class="wl-sub">Request institutional onboarding and verified operator access. One clearance ticket per email.</p>
     {#if ticket}

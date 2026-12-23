@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // PublicReceipt — the verify page (Ask screen 5/6 · #/verify/:id)
   // ─────────────────────────────────────────────────────────────────────
@@ -187,7 +188,7 @@
   <header class="v-mast">
     <span class="v-mark" aria-hidden="true">◈</span>
     <h1>Harmos Receipt</h1>
-    <span class="v-sub">public verification — no account needed</span>
+    <span class="v-sub">public verification — no account needed <ProvChip source={loading ? "sim" : error ? "mock" : receipt ? "live" : "mock"} /></span>
   </header>
 
   {#if receipt}

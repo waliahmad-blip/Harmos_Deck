@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../../components/ProvChip.svelte";
   // ═════════════════════════════════════════════════════════════════════
   // RealmWidgets — 6.6A "The Medal Mint" (23/26 · #/bazar/realm/:slug/widgets)
   // Mint a badge key, carry the realm's sealed trust onto any website.
@@ -61,7 +62,7 @@
 <section class="bz-panel">
   <div class="bz-spread">
     <div>
-      <h2 class="bz-title">THE MEDAL MINT</h2>
+      <h2 class="bz-title">THE MEDAL MINT <ProvChip source={err ? "mock" : undefined} /></h2>
       <p class="bz-sub">Carry <b class="bz-gold-text">{slug}</b>'s sealed trust onto
         any site. The badge reads a public payload — sealed numbers, nothing else.</p>
     </div>

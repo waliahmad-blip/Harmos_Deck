@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   import VerifyPanel from "../components/VerifyPanel.svelte";
   import { loadProof as loadReceiptProof } from "../lib/trees";
   import type { ProofPayload } from "../lib/verifyCopy";
@@ -30,7 +31,7 @@
 
 <section class="pc">
   <header class="pc-head">
-    <span class="pc-eyebrow mono">INDEPENDENT CHECK</span>
+    <span class="pc-eyebrow mono">INDEPENDENT CHECK <ProvChip /></span>
     <h1 class="pc-title">Receipt proof</h1>
     <p class="pc-lede">
       Your browser recomputes the inclusion path itself. Steps this endpoint cannot supply stay
@@ -42,7 +43,7 @@
     <VerifyPanel {loadProof} />
   </div>
 
-  <p class="pc-src mono">SOURCE · GET /v1/trees/proof/&#123;receipt_id&#125;</p>
+  <p class="pc-src mono">SOURCE · GET /v1/trees/proof/&#123;receipt_id&#125; · Empty input shows no verdict; failed calls report an error.</p>
 </section>
 
 <style>

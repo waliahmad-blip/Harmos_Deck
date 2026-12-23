@@ -133,6 +133,9 @@ import ThemeToggle from "./ThemeToggle.svelte";
         <circle cx="17.8" cy="6.2" r="1.1" fill="currentColor" stroke="none"/>
       </svg>
     </button>
+    <a class="ctl mono" href="#/modules" title="Command Directory & menu table">DIRECTORY</a>
+    <a class="ctl mono" href="#/kun" title="KUN claim status registry">KUN</a>
+    <a class="ctl mono" href="#/auth" title="Operator sign-in">SIGN IN</a>
     <a class="ctl mono" href="#/codex" data-tour="codex" title="THE CODEX — operator's guide">? CODEX</a>
     <a class="ctl mono" href="#/">LANDING</a>
     <button class="ctl" aria-label="Toggle fullscreen" onclick={toggleFullscreen}>

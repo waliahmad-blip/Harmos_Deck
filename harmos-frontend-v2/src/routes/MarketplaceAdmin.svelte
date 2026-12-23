@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "../components/ProvChip.svelte";
   import { onMount, onDestroy } from "svelte";
   import { api } from "../lib/api";
 
@@ -108,7 +109,7 @@
 <section class="mk" style="--mk-accent: {accent}">
   <div class="mk-bg" aria-hidden="true"></div>
   <header class="mk-head">
-    <div class="mk-eyebrow mono">HARMOS · MARKETPLACE</div>
+    <div class="mk-eyebrow mono">HARMOS · MARKETPLACE <ProvChip /></div>
     <h1 class="mk-title">Realm signing console</h1>
     <p class="mk-lede">Register a realm, custody its signing seed, and verify any receipt independently. ML-DSA-87 · SHA-512 · context-bound signatures.</p>
   </header>
