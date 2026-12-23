@@ -147,7 +147,7 @@
     <section class="center-stage" onclick={()=>ready?(beat===BEATS.length-1?finish():next()):null} onkeydown={(e)=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();ready?(beat===BEATS.length-1?finish():next()):null;}}} role="button" tabindex="0">
       <div class="center-panel">
         <div class="corner c-tl"><i></i></div><div class="corner c-tr"><i></i></div><div class="corner c-bl"><i></i></div><div class="corner c-br"><i></i></div>
-        <div class="boot-vlabel mono">SEAL ASSEMBLY</div>
+        <div class="boot-vlabel mono">VERIFICATION CORE</div>
         <div class="boot-inner" onclick={(e)=>e.stopPropagation()} role="presentation">
           <div class="b-stage">
             <div class="logo-zone b{beat}">

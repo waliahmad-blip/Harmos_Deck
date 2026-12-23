@@ -246,6 +246,6 @@
    The official PNG ships with a baked black field. Screen blending
    turns black into pure transparency on our dark surfaces — only the
    lit mark remains, everywhere the logo appears.                  */
-.lg-base, .lg-refl, .g-logo, .brand-logo {
+.lg-base, .lg-refl, .g-logo, .brand-logo, .core-logo {
   mix-blend-mode: screen;
 }
