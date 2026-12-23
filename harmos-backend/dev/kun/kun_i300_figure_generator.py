@@ -38,6 +38,12 @@ def build():
     deep = rec["layers"]["deep_fri_current"]
     v4 = rec["layers"]["batched_v4"]
     deep["config"]["challenge_bits"] = float(cur.challenge_bits)
+    deep["config"]["num_queries"] = int(cur.num_queries)
+    deep["config"]["hash_bits"] = int(cur.hash_bits)
+    deep["config"]["digest"] = "HARMOS-W2048 (256 B, 1024 collision bits)"
+    v4["config"]["digest"] = "HARMOS-W2048 (256 B, 1024 collision bits)"
+    deep["terms"]["eps_commit"] = float(cur.commit_bits())
+    v4["terms"]["eps_commit"] = float(cur.commit_bits())
     deep["terms"]["eps_FS"] = float(cur.challenge_bits) + g - 16
     deep["terms"]["eps_prox"] = float(cur.proximity_bits())
     v4["config"]["consumed_alphabet_bits"] = lift_bits
@@ -76,11 +82,11 @@ def build():
 
 
 rec = build()
-assert abs(rec["end_to_end_bits"] - 736.0) < 1e-6, rec["end_to_end_bits"]
-assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_commit"
-assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 736.0) < 1e-6
+assert abs(rec["end_to_end_bits"] - 760.0) < 1e-6, rec["end_to_end_bits"]
+assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_prox"
+assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 760.0) < 1e-6
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_prox"] - 760.0) < 1e-6
-assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 736.0) < 1e-9
+assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 992.0) < 1e-6
 assert rec["layers"]["batched_v4"]["bottleneck"] == "eps_commit"
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_FS"] - 1081.888725039747) < 1e-6
 assert abs(rec["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"] - 1073.888725039747) < 1e-6

@@ -157,7 +157,7 @@ chk("D8 KUN-Q300-EXP claim WITHDRAWN on the PROOFS (numeric shortfall closed); v
     and _blk is not None
     and pr.V4_MEASURED_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
     and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 1052.3) < 0.01
-    and pr.V4_DIGEST_QUANTUM_BITS == 512.0,
+    and pr.V4_DIGEST_QUANTUM_BITS == 682.0,
     "withdrawn=%s entries=%d blocker=%s measured_ceiling=%s"
     % (pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
        len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]), bool(_blk),
@@ -337,11 +337,11 @@ _q300_bad.queries[0].terminal_values[0] = _kz_bump(_q300_bad.queries[0].terminal
 _q300_bad.profile = pr.KUN_Q300_EXP
 _q300_res_bad = pr.verify(_EIG, {"matrix": ((2.0, 0.0), (0.0, 3.0)), "eigenvalue": 2.0,
                                  "vector": (1.0, 0.0)}, [pr.KUN_Q300_EXP], _q300_bad)
-chk("D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, ceiling 512",
+chk("D20 KUN-Q300-EXP live verifier: real v4 proof accepted, tampered rejected, ceiling 526.15",
     isinstance(_q300_res, pr.VerifiedClaim)
     and isinstance(_q300_res_bad, pr.Rejection)
     and "fold_full_tail" in _q300_res_bad.reason
-    and pr.V4_QUANTUM_CEILING_BITS == 512.0,
+    and pr.V4_QUANTUM_CEILING_BITS == 526.15,
     "accept=%s reject=%s ceiling=%s"
     % (isinstance(_q300_res, pr.VerifiedClaim),
        isinstance(_q300_res_bad, pr.Rejection), pr.V4_QUANTUM_CEILING_BITS))

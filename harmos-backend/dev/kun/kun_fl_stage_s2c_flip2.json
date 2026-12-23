@@ -1,0 +1,38 @@
+{
+  "claim_surface": {
+    "V4_DIGEST_QUANTUM_BITS": {
+      "after": 682.0,
+      "before": 512.0
+    },
+    "V4_MEASURED_QUANTUM_CEILING_BITS": {
+      "after": 526.15,
+      "before": 526.15
+    },
+    "V4_QUANTUM_CEILING_BITS": {
+      "after": 526.15,
+      "before": 512.0
+    }
+  },
+  "config": {
+    "eps_commit": {
+      "after": 992,
+      "before": 736
+    },
+    "hash_bits": {
+      "after": 1024,
+      "before": 768
+    }
+  },
+  "figure": {
+    "after": 760.0,
+    "before": 760.0,
+    "note": "deep min(760, 1081.889, 992) = 760 (proximity binds); v4 = 992 (commit binds); end_to_end 736 -> 760"
+  },
+  "gate": {
+    "after": "60/60 (D8 682, D20 526.15)",
+    "before": "60/60"
+  },
+  "head_before": "a1ee5e3b",
+  "not_claimed": "the 512-bit claim is still withdrawn; next is L7 (q=130 -> 992)",
+  "stage": "KUN-FL S2c-flip-2 - the accounting: hash_bits 1024, eps_commit 992, figure 760"
+}

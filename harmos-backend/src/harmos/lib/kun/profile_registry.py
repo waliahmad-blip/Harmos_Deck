@@ -69,8 +69,8 @@ Q300_QUANTUM_TARGET_BITS = 300
 
 
 V4_COMMIT_PHASE_CEILING_BITS = 1052.30   # F_{FP^34}, S43
-V4_DIGEST_QUANTUM_BITS = 512.0            # HARMOS-W1536: 1536/3 (BHT)
-V4_QUANTUM_CEILING_BITS = 512.0           # min(1052.30/2, 512)
+V4_DIGEST_QUANTUM_BITS = 682.0            # HARMOS-W2048: 2048/3 (BHT); was 512.0 with W1536 (zero margin)
+V4_QUANTUM_CEILING_BITS = 526.15          # min(1052.30/2, 682) = the commit-phase cap; was 512.0 (capped by W1536)
 # ASSUMED-FIELD numbers above are reachable only after KUN-FL. The MEASURED
 # field is |F| = FP, where the commit-phase term 3*|L^(0)|/|F| is 2^-10.0.
 V4_MEASURED_COMMIT_PHASE_BITS = 1052.3  # KUN-FL L5: measured on the INSTALLED alphabet; 10.0 at |F| = FP, plus 33*log2(FP)
