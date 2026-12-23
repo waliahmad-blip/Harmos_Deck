@@ -786,7 +786,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "06",
         title: "APPEND-ONLY LEDGER",
-        what: "Every credit and debit, in order, forever.",
+        what: "Every credit and debit, in order, across the ledger history.",
         see: "Ledger rows append; nothing edits in place — that's the point.",
         act: "Read and export.",
         src: "GET /ledger/export",
@@ -913,7 +913,7 @@ export const REFERENCE: ModuleRef[] = [
     name: "CITADEL",
     route: "/citadel",
     thesis:
-      "The quantum-secure vault. TEE attestation, 24 PCR registers, ML-DSA-87 signatures, ML-KEM encapsulation, policy-sealed data, PUF identity, and NIST-audited entropy — every secret with a lifetime, every key with a death sentence.",
+      "The quantum-safe software key vault. ML-DSA-87 signatures, ML-KEM encapsulation, policy-sealed data, and NIST-audited entropy (hardware-backed custody and PUF binding IN BUILD) — every secret with a lifetime, every key with an expiry.",
     panels: [
       { num: "01 · 02", title: "ATTESTATION QUOTE · VERIFY", what: "Proof the enclave is genuine: a signed quote of the measured state, then verification of it.", see: "The quote renders with its claims; verify answers valid or invalid.", act: "Request a quote, then verify it.", src: "GET /v1/citadel/attestation · POST /v1/citadel/attestation/verify" },
       { num: "03 · 04 · 05", title: "PCR REGISTERS · DETAIL · EVENT LOG", what: "The 24 Platform Configuration Registers: the measured DNA of the machine.", see: "A grid of register slots; click one for its detail; the event log shows every extend.", act: "Click a slot to inspect it.", src: "GET /v1/citadel/pcr-registers · /pcr/{index} · /pcr/events" },
@@ -987,7 +987,7 @@ export const REFERENCE: ModuleRef[] = [
       { num: "01", title: "CERTIFICATE REGISTRY", what: "Every certificate the sovereign CA has issued: active, pending anchor, revoked.", see: "The registry filters by status and algorithm; each row carries issuer, serial, fingerprint, validity window and anchor state. The header tracks the merkle root and anchor queue.", act: "Filter and select a certificate.", src: "GET /v1/stamp/certificates · /certificates/{id}" },
       { num: "02", title: "ISSUE CERTIFICATE", what: "Mint a new post-quantum certificate.", see: "The form binds subject, algorithm and policy into a certificate; new issues enter the registry as PENDING ANCHOR until anchored.", act: "Issue a certificate.", src: "POST under the stamp routes · LIVE/SIM chip" },
       { num: "03", title: "CERTIFICATE REVOCATION LIST", what: "The CRL: revoked certificates, published.", see: "Revoked serials list; checking against the CRL is part of every verify.", act: "Read-only.", src: "GET /v1/stamp/crl" },
-      { num: "04", title: "KEY CEREMONY · HSM FLEET", what: "The root key's life: ceremonies, the HSM fleet holding key shares.", see: "Ceremony history with the fleet state; HSM nodes blink (s-hsm-blink) as they heartbeat.", act: "Read-only.", src: "Live · SIM" },
+      { num: "04", title: "KEY CEREMONY · KEY CUSTODY (IN BUILD)", what: "The root key's life: ceremonies and planned hardware-backed custody shares (IN BUILD; software keys today).", see: "Ceremony history with node state; custody nodes blink (s-hsm-blink) as they heartbeat.", act: "Read-only.", src: "Live · SIM" },
       { num: "05", title: "ALGORITHM DISTRIBUTION", what: "Which PQ algorithms the issued certificates actually use.", see: "Distribution across ML-DSA / SPHINCS+ and friends.", act: "Read-only.", src: "Derived from the registry" },
       { num: "06", title: "SOVEREIGN CA — SELF-SIGNED ROOT", what: "The trust anchor: a self-signed root, its fingerprint and policy, ceremonies on record.", see: "ROOT FP is the fingerprint to compare out-of-band; POLICY states what the CA will and won't sign.", act: "Read-only.", src: "Live · SIM" },
       { num: "07", title: "NOTARIZE DOCUMENT", what: "Anchor a document's hash into the Merkle tree: proof it existed, unchanged, at this time.", see: "Submit a hash; it queues for the next anchor block.", act: "Notarize a document hash.", src: "POST /v1/stamp/notarize" },

@@ -179,7 +179,7 @@
   <div class="bz-grid three bz-mt">
     <div class="pn-law"><b>BLIND BALLOTS</b><p>No ward sees another's vote before the seal — no anchoring, no herd.</p></div>
     <div class="pn-law"><b>QUORUM OF FIVE</b><p>Five of eight must agree to overturn. Anything less and the ruling stands.</p></div>
-    <div class="pn-law"><b>SEALED TRANSCRIPT</b><p>The deliberation hashes into the record — appeal math is auditable forever.</p></div>
+    <div class="pn-law"><b>SEALED TRANSCRIPT</b><p>The deliberation hashes into the record — appeal math stays auditable as long as the log is retained.</p></div>
   </div>
 </section>
 

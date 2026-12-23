@@ -75,7 +75,7 @@
     try {
       await gateway.bazar.realmArmFees(t, slug, { fee_pct: Number(feePct) });
       armed = true; armConfirm = false;
-      ok = `COVENANT ARMED — ${feePct}% per sealed deal, public forever.`;
+      ok = `GROUP FEE RULE SET — ${feePct}% per sealed deal, shown publicly.`;
     } catch (e) { err = errLine(e); } finally { busy = ""; }
   }
 </script>
@@ -97,7 +97,7 @@
   {:else if observer}
     <ObserverVeil
       plane="THE REALM STUDIO"
-      what="The owner's editor — the realm's law, its face, and the tithe covenant. Rules and branding re-seal on save; the covenant ARMS once, publicly, and stands forever."
+      what="The owner's editor — the group's rules, look, and deal fee. Rules and branding re-seal on save; the fee rule is set once and shown publicly."
       sees={[
         "The rules editor: the law every member of this realm trades under",
         "Branding: the realm's color and tagline, previewed before it seals",
@@ -147,7 +147,7 @@
     {#if armed}
       <div class="eb-dieface bz-mt" aria-live="polite">
         <span class="eb-dieface-num">{feePct}%</span>
-        <span class="eb-dieface-cap">PER SEALED DEAL · ARMED · PUBLIC FOREVER</span>
+        <span class="eb-dieface-cap">PER SEALED DEAL · SET · SHOWN PUBLICLY</span>
       </div>
     {:else if !armConfirm}
       <div class="bz-row" style="margin-top:8px">
@@ -159,7 +159,7 @@
         </button>
       </div>
       <p class="eb-warn">Arming is a one-way sealed act. The covenant shows on your
-        public realm page forever.</p>
+        public group page.</p>
     {:else}
       <div class="eb-anvil" class:eb-striking={busy === "arm"}>
         <div class="bz-err" style="margin:0">

@@ -31,7 +31,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let att = $state({ quote: "", pcrSummary: "PCR[0..23] bound", ts: "—", epoch: 0 });
   let attSrc = $state<Src>("SIM");
   let attVerifyState = $state<"IDLE" | "RUNNING" | "TRUSTED" | "FAILED">("IDLE");
-  const CERT_CHAIN = ["Harmos Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Enclave Signing Key · SEV-SNP"];
+  const CERT_CHAIN = ["Harmos Root CA · ML-DSA-87", "Citadel Platform Key · epoch 41", "Software Vault Key · hardware enclave IN BUILD"];
   async function verifyAttestation() {
     if (attVerifyState === "RUNNING") return;
     attVerifyState = "RUNNING"; actionError = "";
@@ -331,7 +331,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         <div class="att-quote">
           <div class="aq-row mono"><span class="aq-k">QUOTE</span><span class="aq-v">{att.quote.slice(0, 32)}…{att.quote.slice(-12)}</span></div>
           <div class="aq-row mono"><span class="aq-k">BINDING</span><span class="aq-v">{att.pcrSummary} · epoch {att.epoch}</span></div>
-          <div class="aq-row mono"><span class="aq-k">SIGNED</span><span class="aq-v">{att.ts} · SEV-SNP</span></div>
+          <div class="aq-row mono"><span class="aq-k">SIGNED</span><span class="aq-v">{att.ts} · SOFTWARE KEY (HARDWARE IN BUILD)</span></div>
         </div>
         <div class="att-actions">
           <button class="att-btn mono" class:running={attVerifyState === "RUNNING"} onclick={verifyAttestation} disabled={attVerifyState === "RUNNING"}>{attVerifyState === "RUNNING" ? "VERIFYING…" : "VERIFY QUOTE"}</button>
@@ -677,7 +677,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>CITADEL v3.1.0</span><span class="m-sep">|</span><span>33 PANELS · TEE BOUND</span><span class="m-sep">|</span><span>EPOCH {epoch} ACTIVE</span></div>
+  <div class="m-footer mono"><span>CITADEL v3.1.0</span><span class="m-sep">|</span><span>33 PANELS · SOFTWARE KEYS (HARDWARE IN BUILD)</span><span class="m-sep">|</span><span>EPOCH {epoch} ACTIVE</span></div>
   {/if}
 </div>
 

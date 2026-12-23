@@ -3,7 +3,7 @@
   // Codex — Harmos Q-DECK OPERATOR'S GUIDE · Phase 15
   // ─────────────────────────────────────────────────────────────────────
   // Two modes. THE GUIDE: seven chapters teach the whole deck — what
-  // Harmos is, how the conclave rules, how receipts prove, how to build
+  // Harmos is, how approvals work, how receipts prove, how to build
   // agents, what the Harmos agent is, what live/mock means, the keyboard
   // contract. THE REFERENCE: every numbered panel on every module page,
   // documented in four parts (what / see / do / provenance), searchable,
@@ -66,18 +66,18 @@
     { glyph: "⚖", name: "VERDICT",   route: "/verdict",   desc: "The Weighing. Watch the review vote deliberate and rule." },
     { glyph: "⌘", name: "STUDIO",    route: "/studio",    desc: "Build, test, deploy sovereign agents: live blueprint preview." },
     { glyph: "❖", name: "EXPLORER",  route: "/explorer",  desc: "The receipt ledger. Prove any action happened: or didn't." },
-    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "The tri-agent council: Harmos + Noorix + Aegis, 2-of-3 quorum." },
+    { glyph: "◬", name: "SYNOD",     route: "/synod",     desc: "Three-agent review: Harmos + Noorix + Aegis, two-of-three approval." },
     { glyph: "⌬", name: "MACHINA",   route: "/machina",   desc: "Economics. Tiers, settlement, the sovereign fund." },
     { glyph: "✦", name: "AGORA",     route: "/agora",     desc: "The marketplace. Orders, escrow, settlement flows." },
     { glyph: "⛨", name: "CUSTODIAN", route: "/custodian", desc: "Treasury & escrow custody. Wallets, holds, payout schedules." },
     { glyph: "◉", name: "ORACLE",    route: "/oracle",    desc: "Semantic intel. Risk router, drift detection, RAG: and the knowledge board: click any two chips to trace the shortest circuit between concepts." },
-    { glyph: "⎇", name: "GENESIS",   route: "/genesis",   desc: "Sandboxing. WASM sandboxes, syscall audits, fuel metering." },
+    { glyph: "⎇", name: "GENESIS",   route: "/genesis",   desc: "Process isolation today (WASM runtime IN BUILD), syscall audits, fuel metering." },
     { glyph: "▣", name: "CITADEL",   route: "/citadel",   desc: "Hardware enclave. Attestation, PCR registers, PQ key vault." },
-    { glyph: "⚠", name: "SENTINEL",  route: "/sentinel",  desc: "Threat defense. Watchdogs, circuit breakers, quarantine." },
+    { glyph: "⚠", name: "SENTINEL",  route: "/sentinel",  desc: "Safety monitoring. Alerts, automatic stops, and account holds." },
     { glyph: "≋", name: "CONDUIT",   route: "/conduit",   desc: "P2P mesh. Noise-encrypted peers, CRDT delta sync." },
     { glyph: "✧", name: "STAMP",     route: "/stamp",     desc: "Trust protocol. Digital twins, threshold escrow, manifests." },
     { glyph: "⛁", name: "FLEET",     route: "/fleet",     desc: "Fleet posture. Models, compute, capacity at a glance." },
-    { glyph: "✉", name: "HERALD",    route: "/herald",    desc: "Notification plane. Broadcasts, alerts, the message mesh." },
+    { glyph: "✉", name: "HERALD",    route: "/herald",    desc: "Public proofs and alerts. Published verification records and notices." },
   ];
 
   // ── §3 · CONCLAVE PIPELINE (the visual every chapter shares) ─────────
@@ -95,7 +95,7 @@
     { t: "T1", label: "LOW RISK",  desc: "Auto-approved by the review vote; no human in the loop.", cls: "intel" },
     { t: "T2", label: "MODERATE",  desc: "The review vote deliberates; may pause for review.", cls: "proof" },
     { t: "T3", label: "ELEVATED",  desc: "Always HITL escrow; 3-of-4 signatures to release.", cls: "amber" },
-    { t: "T4", label: "CRITICAL",  desc: "Synod veto armed; Aegis can stop the action outright.", cls: "alert" },
+    { t: "T4", label: "CRITICAL",  desc: "Review veto armed; Aegis can stop the action before it runs.", cls: "alert" },
   ];
 
   const KEYS = [
@@ -277,7 +277,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 01 · ORIENTATION</div>
             <h2 class="font-display">ONE DECK. <span class="spectral-text">SIXTEEN INSTRUMENTS.</span></h2>
-            <p class="chap-p">Harmos is a sovereign AI operating deck: every action an agent takes is deliberated by a five-agent conclave, sealed into a cryptographic receipt, and anchored into a tamper-evident ledger. This chapter is the map — pick an instrument to enter it.</p>
+            <p class="chap-p">Harmos is a verification deck for people (on Bazar) and AI agents (on Agora): sensitive actions are reviewed by the three-agent council (Harmos, Noorix, and Aegis), sealed into a signed receipt, and linked into a tamper-evident log. This chapter is the map — pick a tool to open it.</p>
           </section>
 
           <section class="flow hud-panel">
@@ -311,7 +311,7 @@
 
         {:else if active === "review vote"}
           <section class="chap hud-in">
-            <div class="chap-k mono">CHAPTER 02 · THE CONCLAVE</div>
+            <div class="chap-k mono">CHAPTER 02 · REVIEW & APPROVAL</div>
             <h2 class="font-display">FIVE AGENTS. <span class="spectral-text">ONE VERDICT.</span></h2>
             <p class="chap-p">No single model is ever trusted alone. Every proposed action travels the pipeline: the Worker normalizes it, the Red Team attacks it, Compliance checks it against law, the Reality Checker validates it against live ground truth, and the Arbiter computes a weighted mathematical consensus — the confidence score you see on every receipt.</p>
           </section>
@@ -333,9 +333,9 @@
             <h3 class="micro">VERDICT SEMANTICS</h3>
             <div class="fact-grid">
               <div class="fact"><span class="fact-h intel">APPROVED</span><p>The action executed. The receipt is proof it happened.</p></div>
-              <div class="fact"><span class="fact-h amber">PAUSED</span><p>The conclave held it. Human-in-the-loop escrow required.</p></div>
+              <div class="fact"><span class="fact-h amber">PAUSED</span><p>The review council held it until a person approves release in escrow.</p></div>
               <div class="fact"><span class="fact-h amber">ESCROW</span><p>3-of-4 threshold signatures needed to release.</p></div>
-              <div class="fact"><span class="fact-h alert">HALTED</span><p>The Synod vetoed. The action did NOT execute — and the refusal is receipted too.</p></div>
+              <div class="fact"><span class="fact-h alert">HALTED</span><p>Aegis vetoed it. The action did NOT run — and the refusal is recorded as a receipt too.</p></div>
             </div>
             <p class="chap-p">Watch a live deliberation: <a class="inline-link" href="#/verdict">ENTER THE WEIGHING →</a></p>
           </section>
@@ -361,7 +361,7 @@
           <section class="chap hud-in">
             <div class="chap-k mono">CHAPTER 04 · BUILDING AGENTS</div>
             <h2 class="font-display">FROM NAME TO <span class="spectral-text">SOVEREIGN AGENT.</span></h2>
-            <p class="chap-p">The Studio lifecycle: browse registered agents, create one with a name and purpose, watch the blueprint preview arm itself as you type, then EXECUTE — firing a real conclave deliberation that returns a real sealed verdict.</p>
+            <p class="chap-p">The Studio workflow: browse registered agents, create one with a name and purpose, check the live rule preview as you type, then run it to get a signed review decision.</p>
           </section>
           <section class="hud-panel chap-body">
             <h3 class="micro">THE FOUR TIERS — KNOW BEFORE YOU DEPLOY</h3>
@@ -435,7 +435,7 @@
             <h3 class="micro" style="margin-top:16px">LEVEL 2 · DATA-LINEAGE — RAG-CONTEXT HASHING </h3>
             <p class="chap-p">Retrieved context is hashed and bound into the answer's receipt before the model speaks. When an answer fails, the ledger proves forensically whether the model hallucinated — or the retrieval pipeline fed it poison. The blame game ends in math.</p>
             <h3 class="micro" style="margin-top:16px">LEVEL 3 · INFERENCE — zkML PROVENANCE </h3>
-            <p class="chap-p">Zero-knowledge proofs of inference bind an answer to the exact model and weights that produced it — FRI/STARK-style post-quantum-sound circuits over the forward pass. Which brain spoke stops being a claim and becomes a proof.</p>
+            <p class="chap-p">Verifiable inference checks aim to link an answer to the exact model and weights that produced it (IN BUILD). The shipped conservation proof checks arithmetic totals only and does not claim lattice hardness; ML-DSA-87 protects receipt signatures separately.</p>
             <p class="chap-p" style="margin-top:14px">Every level composes finalized post-quantum primitives. Proof beats promise.</p>
           </section>
         {/if}
@@ -578,7 +578,7 @@
   .chap h2 { font-size: 22px; letter-spacing: 0.1em; color: var(--ink); margin: 0; }
   .chap-p { font-size: 11px; color: var(--ink-dim); margin: 8px 0 0; line-height: 1.75; max-width: 720px; }
   .chap-body { padding: 18px; animation: codex-rise 0.4s var(--ease-out) 0.08s both; }
-  /* Chapter 08 — moat state chips: honest build state, in public, forever */
+  /* Chapter 08 — moat state chips: honest build state, shown in public */
   .moat-state { font-size: 7px; letter-spacing: 0.18em; padding: 2px 7px; border-radius: 4px; margin-left: 8px; vertical-align: 1px; }
   .ms-build { color: var(--intel); border: 1px solid rgba(74,239,247,0.35); }
   .ms-design { color: var(--ink-faint); border: 1px solid rgba(122,160,210,0.25); }

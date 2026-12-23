@@ -21,14 +21,14 @@ export interface ModuleDef {
 export const MODULES: readonly ModuleDef[] = [
   // ── LEFT RAIL ────────────────────────────────────────────────
   { id: "genesis",  name: "GENESIS",  subtitle: "AGENT STUDIO & SANDBOXING", rail: "left", color: "intel",
-    brief: "Spawn WASM sandboxes, deploy modules, audit syscalls and meter fuel for agent code.",
+    brief: "Run process-isolated environments (WASM runtime IN BUILD), audit syscalls and meter fuel for agent code.",
     hint: "Click FOCUS to open the sandbox console: spawn a sandbox or inspect the syscall allowlist." },
   { id: "oracle",   name: "ORACLE",   subtitle: "SEMANTIC INTEL · 4-TIER RISK ROUTER", rail: "left", color: "proof",
     brief: "Routes every signal through a 4-tier risk router; epistemic scan, drift detection, RAG search.",
     hint: "Watch the risk tier router update. Use FOCUS to run a route request against the live gateway.",
   },
   { id: "citadel",  name: "CITADEL",  subtitle: "HW ENCLAVE · PQ KEY VAULT", rail: "left", color: "proof",
-    brief: "Hardware-attested enclaves (SEV-SNP/TDX), PCR registers, post-quantum key vault, PUF challenge-response.",
+    brief: "Software key vault today (hardware attestation and confidential VM enclaves IN BUILD), PUF challenge-response (IN BUILD).",
     hint: "Green means attestation is fresh. FOCUS shows PCR registers and lets you rotate keys.",
   },
   { id: "core",     name: "CORE",     subtitle: "KERNEL · MLTA ENGINE", rail: "left", color: "intel",

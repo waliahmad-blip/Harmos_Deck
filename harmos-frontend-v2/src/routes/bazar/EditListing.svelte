@@ -103,7 +103,7 @@
 <p class="harmos-plain-sub" data-plain-subtitle="1">Update price, photos, or availability anytime.</p>
 
       <p class="bz-sub">Every save re-seals the manifest — v{version} → v{version + 1}.
-        Old versions stay provable forever.</p>
+        Old versions stay provable in the listing history.</p>
     </div>
     <!-- THE VERSION DIAL — clicks one notch per seal -->
     {#key dialTick}
@@ -120,7 +120,7 @@
   {:else if observer}
     <ObserverVeil
       plane="EDIT THE LISTING"
-      what="Every save re-seals the manifest — the version climbs, and old versions stay provable forever. Owners edit; the floor reads."
+      what="Every save re-seals the manifest — the version climbs, and old versions stay provable in the listing history. Owners edit; everyone else reads."
       sees={[
         "Your listing's current manifest, with its seal hash on top",
         "The edit form: title, description, price, category, type",

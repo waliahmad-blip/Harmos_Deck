@@ -69,7 +69,7 @@ export function bzSignOut(): void {
 }
 
 /** Fresh read — screens call this before an authed sweep so an expiry
-    mid-session degrades honestly instead of 401ing forever. */
+    mid-session degrades honestly instead of looping on 401s. */
 export function bzToken(): string | null {
   const s = readStored();
   bz.session = s;

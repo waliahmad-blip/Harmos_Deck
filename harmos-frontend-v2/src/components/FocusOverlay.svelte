@@ -581,7 +581,7 @@
        Clicking a chip promotes that result back to the live evidence
        card with its full raw JSON — the operator audits the whole
        session without re-firing a single action. Failures stay amber
-       forever: mistakes are evidence too.
+       in the log: mistakes are evidence too.
 
      EVIDENCE CARD CONTRACT (§2)
        text = human summary (OK / error message).

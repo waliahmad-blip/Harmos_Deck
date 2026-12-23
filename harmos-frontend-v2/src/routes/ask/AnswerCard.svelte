@@ -504,7 +504,7 @@
       </header>
       <p class="pop-note">
         Appeals go to a real docket. If the verdict is overturned, the
-        receipt carries the reversal forever — the chain never forgets
+        receipt carries the reversal in the log — the chain keeps the record
         a correction.
       </p>
       <textarea

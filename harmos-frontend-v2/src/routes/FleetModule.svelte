@@ -601,7 +601,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
             </div>
             <div class="f-detail-grid mono">
               <span class="f-dim">VERSION</span><span>{selected.version}</span>
-              <span class="f-dim">ATTESTATION</span><span style="color:{selected.attest ? '#22c55e' : '#ef4444'}">{selected.attest ? "TEE VALID" : "STALE"}</span>
+              <span class="f-dim">ATTESTATION</span><span style="color:{selected.attest ? '#22c55e' : '#ef4444'}">{selected.attest ? "KEY VERIFIED" : "STALE"}</span>
               <span class="f-dim">TASKS DONE</span><span>{fmt(selected.tasksDone)}</span>
               <span class="f-dim">ERROR RATE</span><span style="color:{selected.errRate > 15 ? '#ef4444' : '#22c55e'}">{selected.errRate}/1k</span>
               <span class="f-dim">BREAKER</span>
@@ -674,7 +674,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
                    onclick={() => selectAgent(a.id)} onkeydown={(e) => e.key === "Enter" && selectAgent(a.id)}>
                 <span class="f-att-id">{a.id.slice(3)}</span>
                 <span class="f-att-dot" style="background:{a.attest && a.status !== 'offline' ? '#22c55e' : '#ef4444'};box-shadow:0 0 5px {a.attest && a.status !== 'offline' ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)'}"></span>
-                <span class="f-att-lbl">{a.attest && a.status !== "offline" ? "TEE" : "STALE"}</span>
+                <span class="f-att-lbl">{a.attest && a.status !== "offline" ? "VERIFIED" : "STALE"}</span>
               </div>
             {:else}
       <div class="hx-empty mono">NO AGENTS SERVED</div>

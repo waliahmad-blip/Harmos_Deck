@@ -275,7 +275,7 @@
             {/each}
 
             <!-- the crack — carved only when an appeal overturned the
-                 verdict; the bleed pulses red, forever -->
+                 verdict; the bleed pulses red continuously -->
             {#if receipt.overturned}
               <path
                 class="crack"
@@ -703,7 +703,7 @@
   }
 
   /* the crack — the fissure draws itself down the slab, then the red
-     bleed follows into it and pulses, forever. The chain does not
+     bleed follows into it and pulses continuously. The chain does not
      delete; the stone records the correction. */
   .crack {
     fill: none;

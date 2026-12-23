@@ -208,7 +208,7 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
     <div class="db-anatomy-notes">
       <div class="db-note"><b>THE OUTCOME WORD</b><p>Buyer, seller, or split — colored so the bench reads it at arm's length.</p></div>
       <div class="db-note"><b>THE REASONING</b><p>Which chain links weighed: the payment proof, the shipping seal, the timings.</p></div>
-      <div class="db-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it — the ruling is checkable forever.</p></div>
+      <div class="db-note"><b>THE TRANSCRIPT HASH</b><p>The whole file, sealed. Anyone can recompute it — the ruling stays checkable in the log.</p></div>
     </div>
   </div>
 </section>

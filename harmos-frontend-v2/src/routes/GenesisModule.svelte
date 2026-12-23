@@ -449,7 +449,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     </div>
   </div>
 
-  <div class="m-footer mono"><span>GENESIS v3.0.2</span><span class="m-sep">|</span><span>23 PANELS · FUEL-METERED</span><span class="m-sep">|</span><span>SANDBOXED ALWAYS</span></div>
+  <div class="m-footer mono"><span>GENESIS v3.0.2</span><span class="m-sep">|</span><span>23 PANELS · FUEL-METERED</span><span class="m-sep">|</span><span>PROCESS-ISOLATED (WASM IN BUILD)</span></div>
 </div>
 
 <style>
