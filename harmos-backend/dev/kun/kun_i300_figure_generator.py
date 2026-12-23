@@ -12,6 +12,11 @@ import pathlib
 BACKEND = pathlib.Path("/data/Omen/AI_Projects/Harmos AI/harmos-backend")
 REC = BACKEND / "dev" / "kun" / "kun_i300_figure_established.json"
 
+CORR6 = ("CORRECTION 6 (R6 ladder): num_queries 51 -> 95. proximity 51*8=408 -> "
+         "95*8=760, so the deep binding term becomes the COMMIT term at 736.0: "
+         "end-to-end 408.0 -> 736.0. NOTE a TIE at exactly 736 (q=92) would cost "
+         "1 bit (-log2(2*2^-736) = 735.0), which is why 95 was chosen.")
+
 CORR5 = ("CORRECTION 5 (KUN-FL L3+L5): the installed deep and batched v4 folds "
          "consume the FULL F_{FP^34} element (no coefficient-0 projection), so the "
          "consumed alphabet is 34*log2(FP) = 1073.888725039747 in BOTH layers. "
@@ -34,6 +39,7 @@ def build():
     v4 = rec["layers"]["batched_v4"]
     deep["config"]["challenge_bits"] = float(cur.challenge_bits)
     deep["terms"]["eps_FS"] = float(cur.challenge_bits) + g - 16
+    deep["terms"]["eps_prox"] = float(cur.proximity_bits())
     v4["config"]["consumed_alphabet_bits"] = lift_bits
     v4["config"]["draw_space_bits"] = round(lift_bits, 6)
     v4["terms"]["eps_FS"] = lift_bits + g - 16
@@ -53,6 +59,9 @@ def build():
     corr = rec.get("corrections", "")
     if isinstance(corr, str) and "CORRECTION 5" not in corr:
         rec["corrections"] = (corr + " | " + CORR5) if corr else CORR5
+        corr = rec["corrections"]
+    if isinstance(corr, str) and "CORRECTION 6" not in corr:
+        rec["corrections"] = (corr + " | " + CORR6) if corr else CORR6
     rec["figure_or_gate_change"] = (
         "figure RAISED to the installed alphabet: deep 39.585 -> 408.0, "
         "batched_v4 39.585 -> 736.0, end-to-end 39.585 -> 408.0 (deep binds). "
@@ -67,9 +76,10 @@ def build():
 
 
 rec = build()
-assert abs(rec["end_to_end_bits"] - 408.0) < 1e-9, rec["end_to_end_bits"]
-assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_prox"
-assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 408.0) < 1e-9
+assert abs(rec["end_to_end_bits"] - 736.0) < 1e-6, rec["end_to_end_bits"]
+assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_commit"
+assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 736.0) < 1e-6
+assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_prox"] - 760.0) < 1e-6
 assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 736.0) < 1e-9
 assert rec["layers"]["batched_v4"]["bottleneck"] == "eps_commit"
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_FS"] - 1081.888725039747) < 1e-6

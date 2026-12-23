@@ -1,0 +1,32 @@
+{
+  "arithmetic": {
+    "binding_term": "eps_commit",
+    "eps_FS": 1081.888725039747,
+    "eps_commit": 736.0,
+    "proximity": "95 * 8 = 760.0",
+    "total_bits": 736.0,
+    "why_95_not_92": "a tie at 736 costs 1 bit: -log2(2 * 2^-736) = 735.0"
+  },
+  "change": {
+    "CURRENT.num_queries": [
+      51,
+      95
+    ],
+    "TARGET.num_queries": [
+      51,
+      95
+    ]
+  },
+  "cost": "proof ~1.9x bigger, prove/verify slower (resource budget to be re-measured)",
+  "head_before": "876d7521",
+  "not_claimed": "the 512-bit claim is still withdrawn; S2c (sponge) and the proofs are still open",
+  "published_figure": {
+    "after": 736.0,
+    "before": 408.0
+  },
+  "records_regenerated": [
+    "kun_i300_figure_established.json (generator)",
+    "relation_link4_composition_record.json (live generator)"
+  ],
+  "stage": "KUN-FL L6 - the 736 ladder (num_queries 51 -> 95)"
+}

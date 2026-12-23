@@ -123,7 +123,7 @@ class FriConfig:
 # ~55% (51/33); prover work grows proportionally. The challenge-space war
 # (R2) is won; R3 takes the proximity ground.
 CURRENT = FriConfig(
-    num_queries=51,
+    num_queries=95,
     blowup=16,
     grinding_bits=24,
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
@@ -133,7 +133,7 @@ CURRENT = FriConfig(
 
 # The target config: 204 bits (R3: 51 queries).
 TARGET = FriConfig(
-    num_queries=51,
+    num_queries=95,
     blowup=16,
     grinding_bits=24,
     challenge_bits=1073.888725039747,  # MEASURED 2026-12 (L2c): the INSTALLED deep fold consumes the full F_{FP^34} element (fri_lifted_deep / fri_ext); 31.585 was the pre-install base-field reading, 340 (batched F_{p^11}) was a label
