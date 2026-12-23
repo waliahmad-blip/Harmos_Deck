@@ -269,6 +269,8 @@
       {/if}
     </div>
   </header>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Track answers and get alerted when supporting facts change.</p>
+
 
   {#if !signedIn && mounted}
     <div class="wt-gate" role="alert">

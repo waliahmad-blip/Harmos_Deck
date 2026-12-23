@@ -294,6 +294,8 @@
         <h3>CHECKED CLAIMS</h3>
         <span class="claims-count">{card.claims.length}</span>
       </header>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Clear summary paired with confidence level and source links.</p>
+
 
       <!-- the constellation — every star is a claim, every edge is a
            support link. Unchecked stars flicker; contradicted burn. -->

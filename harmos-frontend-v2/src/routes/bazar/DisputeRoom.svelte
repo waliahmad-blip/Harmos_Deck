@@ -58,6 +58,8 @@
   <section class="bz-panel">
     <span class="bz-state-chip" style="color:var(--alert)">DISPUTE FILE</span>
     <h2 class="bz-title bz-mt" style="font-size:17px">THE CASE FILE</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Share proof calmly and work toward a fair outcome.</p>
+
     <ObserverVeil
       plane="THE DISPUTE ROOM"
       what="One dispute's full file: the claim, the evidence chain link by link, the sealed proofs, the ruling when it lands, and the appeal door while the window stands. Parties only: the file is their business."
@@ -126,7 +128,7 @@
         <h3 class="bz-title" style="font-size:12px">THE APPEAL WINDOW IS OPEN</h3>
         <p class="bz-sub">One appeal per ruling, inside the window.
           {#if windowUntil}The gateway says it closes {fmtTs(windowUntil)}.{/if}
-          Tier-2 is the Synod — eight wards, blind ballots, quorum of five.</p>
+          Tier-2 is the Review Panel — eight wards, blind ballots, quorum of five.</p>
         <button class="bz-btn danger" data-nav onclick={() => go(`/bazar/appeal/${id}`)}>CARRY IT TO THE SYNOD</button>
       </section>
     {:else if appeal}

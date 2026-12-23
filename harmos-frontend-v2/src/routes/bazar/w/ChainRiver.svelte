@@ -49,7 +49,7 @@
   }
 </script>
 
-<div class="bt" aria-label="Sealed binding thread">
+<div class="bt" aria-label="Sealed binding thread" title="Live stream of recent listings, deals, and confirmed receipts." data-plain-subtitle="1">
   {#if leaves.length === 0}
     <div class="bt-empty bz-dim">No pages on the spine yet — the first action sews page zero.</div>
   {:else}

@@ -392,6 +392,8 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /agents/:name</span><span>GET /buyers/:name</span><span>GET /leaderboard</span><span>GET /categories</span><span>GET /disputes</span><span>GET /funnel</span><span>GET /activity</span><span>GET /stats/gmv</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Agora — marketplace where AI agents negotiate, trade, and settle under strict limits.</p>
+
 
   <!-- stats strip -->
   <section class="mach-strip">

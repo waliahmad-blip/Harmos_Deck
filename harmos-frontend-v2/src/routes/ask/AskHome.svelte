@@ -221,7 +221,7 @@
 
   <!-- ══ TOP HUD BAR ══ -->
   <header class="ak-top">
-    <button class="ak-back mono" data-nav onclick={() => go("/")} type="button">← GATES</button>
+    <button class="ak-back mono" data-nav onclick={() => go("/")} type="button">← HOME</button>
     <div class="ak-brand-wrap">
       <span class="ak-brand font-display">Harmos <span class="ak-accent">ASK</span></span>
       <span class="ak-subbrand mono">PORTAL 02 · VERDICT ORACLE</span>
@@ -399,6 +399,8 @@
       <div class="wb-intro">
         <span class="wb-kicker mono">◈ EVIDENCE-CHECKED ORACLE</span>
         <h1 class="wb-title font-display">EVERY ANSWER, <span class="wb-grad">VERDICT FIRST</span></h1>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Ask a question and get an answer backed by sources you can inspect.</p>
+
         <p class="wb-sub">No hedging percentages. Ask a checkable question and receive a sourced verdict backed by a public receipt.</p>
       </div>
 

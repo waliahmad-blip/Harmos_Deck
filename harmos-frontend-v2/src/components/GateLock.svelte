@@ -135,7 +135,7 @@
   async function check() {
     attempts++;
     verifying = true;
-    statusMsg = "Verifying with the sovereign core…";
+    statusMsg = "Checking with the Harmos service…";
     const t = new Date().toLocaleTimeString([], { hour12: false });
     try {
       const r = await api.rawPublic("/v1/auth/glyph/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequence: entered, device_id: deviceId() }) });
@@ -161,7 +161,7 @@
     } catch {
       attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);
       shake = true; verifying = false;
-      statusMsg = "UPLINK LOST: the sovereign core did not answer.";
+      statusMsg = "Connection lost: the Harmos service did not answer.";
       setTimeout(() => { entered = []; shake = false; statusMsg = "Awaiting sovereign convergence..."; }, 1200);
     }
   }

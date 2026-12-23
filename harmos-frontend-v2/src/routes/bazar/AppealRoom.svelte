@@ -106,6 +106,8 @@
 <section class="bz-panel pn-panel" class:pn-folding={busy}>
   <span class="bz-state-chip" style="color:rgb(var(--pal-3080ff))">TIER-2 · THE SYNOD</span>
   <h2 class="bz-title bz-mt">THE PETITION</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Add new evidence and request a fresh review.</p>
+
   <p class="bz-sub">The tier-1 ruling stands unless five of eight wards overturn it
     on blind ballots. You get one appeal — spend it on the record, not on heat.</p>
 

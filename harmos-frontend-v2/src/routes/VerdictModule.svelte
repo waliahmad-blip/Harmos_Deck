@@ -573,6 +573,8 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /stats/*</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Rulings & Outcomes (Verdict) — recorded decisions on disputes with supporting evidence.</p>
+
 
   <!-- stats strip -->
   <section class="mach-strip">

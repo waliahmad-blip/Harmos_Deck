@@ -271,10 +271,10 @@
 
   <!-- ══ TOP TELEMETRY BAR ══ -->
   <header class="vh-top">
-    <button class="vh-back mono" data-nav onclick={() => go("/")} type="button">← GATES</button>
+    <button class="vh-back mono" data-nav onclick={() => go("/")} type="button">← HOME</button>
     <div class="vh-brand-wrap">
       <span class="vh-brand font-display">HARMOS <span class="vh-accent">VERIFY</span></span>
-      <span class="vh-subbrand mono">PORTAL 03 · PROOF MONUMENT</span>
+      <span class="vh-subbrand mono">PUBLIC RECEIPT CHECKER</span>
     </div>
     <span class="vh-tag mono" title={statusErr || revSummary || undefined}><ProvChip source={statusSource} title={statusErr || revSummary || undefined} /> {statusLoading ? "CHECKING…" : statusErr ? "PARTIAL / OFFLINE" : "PUBLIC · NO SIGNUP"}</span>
   </header>
@@ -423,8 +423,10 @@
     <!-- RIGHT CHAMBER: HERO THESIS & VERIFICATION INGRESS CONSOLE -->
     <section class="console-chamber" aria-label="Receipt Verification Entry">
       <div class="vh-intro">
-        <span class="vh-kicker mono">◈ SECRETLESS AUDIT CHAMBER</span>
+        <span class="vh-kicker mono">◈ NO ACCOUNT NEEDED</span>
         <h1 class="vh-title font-display">VERIFY A <span class="vh-title-grad">RECEIPT</span></h1>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Paste a receipt ID or proof file to check whether it has been altered since issue.</p>
+
         <p class="vh-sub">Upload or paste any Harmos receipt to verify its post-quantum signature locally. Three checks, reported separately, never one green blob.</p>
       </div>
 
@@ -437,18 +439,18 @@
         <div class="vh-tabs" role="tablist">
           <button class="vh-tab mono" class:on={mode === "id"} role="tab" aria-selected={mode === "id"}
                   onclick={() => { mode = "id"; err = ""; }} type="button">
-            01 // BY RECEIPT NUMBER
+            1. BY RECEIPT ID
           </button>
           <button class="vh-tab mono" class:on={mode === "bundle"} role="tab" aria-selected={mode === "bundle"}
                   onclick={() => { mode = "bundle"; err = ""; }} type="button">
-            02 // PASTE BUNDLE (JSON)
+            2. PASTE PROOF FILE (JSON)
           </button>
         </div>
 
         {#if mode === "id"}
           <div class="field-head">
             <label class="vh-label mono" for="vh-id">RECEIPT NUMBER</label>
-            <span class="field-hint mono">PRESS ENTER TO AUDIT</span>
+            <span class="field-hint mono">PRESS ENTER TO CHECK</span>
           </div>
           <div class="input-shell">
             <input id="vh-id" class="vh-input mono" type="text" bind:value={receiptId} onkeydown={onIdKey}
@@ -467,7 +469,7 @@
           </div>
         {:else}
           <div class="field-head">
-            <label class="vh-label mono" for="vh-bundle">PORTABLE RECEIPT BUNDLE (JSON)</label>
+            <label class="vh-label mono" for="vh-bundle">RECEIPT PROOF FILE (JSON)</label>
             <span class="bundle-badge mono" data-state={bundlePreview.state}>
               {#if bundlePreview.state === "ready"}
                 ◈ ID: {bundlePreview.id}
@@ -492,7 +494,7 @@
                       placeholder={'{\n  "receipt_id": "HRM-2026-000123",\n  ...\n}'} spellcheck="false"></textarea>
           </div>
           <div class="bundle-tools mono">
-            <span class="bt-hint">DROP .JSON FILE OR CTRL+ENTER</span>
+            <span class="bt-hint">DROP PROOF FILE OR PRESS CTRL+ENTER</span>
             <div class="bt-actions">
               {#if bundle.trim()}
                 <button type="button" class="mini-tool mono" onclick={formatBundleJson}>FORMAT JSON</button>
@@ -543,7 +545,7 @@
   <!-- ══ FOOTER ══ -->
   <footer class="vh-foot">
     <div class="foot-left mono">
-      <span class="vh-foot-line">SECRETLESS · VERIFIES FROM PUBLIC FIELDS ALONE</span>
+      <span class="vh-foot-line">NO ACCOUNT NEEDED · CHECKS PUBLIC DATA ONLY</span>
       <span class="foot-keys">RUNES [1–3]</span>
     </div>
     <button class="vh-waitlist mono" data-nav onclick={() => go("/waitlist")} type="button">JOIN THE WAITLIST →</button>

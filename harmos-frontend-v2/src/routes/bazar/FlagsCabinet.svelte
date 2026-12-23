@@ -68,6 +68,8 @@
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE FILING CABINET</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Listings flagged by community members for safety review.</p>
+
       <p class="bz-sub">{total} files — ward-layer observations, deduplicated, each
         resolved exactly once. Until a human acts, a flag is only a file.</p>
     </div>

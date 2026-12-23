@@ -28,7 +28,7 @@
     { plane?: string; what?: string; sees?: string[] } = $props();
 </script>
 
-<div class="ov" role="note" aria-label={`${plane} — observer view`}>
+<div class="ov" role="note" aria-label={`${plane} — observer view`} title="Browse openly — sign in whenever you are ready to message or trade." data-plain-subtitle="1">
   <div class="ov-rail" aria-hidden="true"></div>
   <div class="ov-body">
     <div class="ov-head">

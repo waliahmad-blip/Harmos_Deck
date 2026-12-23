@@ -185,6 +185,8 @@
   <div class="op-card hud-panel hud-in spectral-border wipe-in">
     <div class="op-head">
       <h1 class="font-display">MANAGE <span class="spectral-text">ACCESS</span> <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} /></h1>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Manage your permissions, active devices, API keys, password, and recent activity.</p>
+
       <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/cockpit")}>← Q-DECK</button>
     </div>
 

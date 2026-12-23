@@ -507,6 +507,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <button class="sn-btn mono" style="--bc:#00e5ff" onclick={ackCell} type="button">✓ ACK ANOMALY</button>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Safety Alerts (Sentinel) — spot unusual activity early and enforce automatic limits.</p>
+
   <SignInGate />
 
   <!-- ══ STAT STRIP ══ -->

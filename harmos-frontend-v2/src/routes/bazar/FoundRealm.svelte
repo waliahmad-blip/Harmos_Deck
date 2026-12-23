@@ -53,6 +53,8 @@
   <div class="ct-charter">
     <span class="ct-doccap">CHARTER OF FOUNDING · GENESIS ACT <ProvChip source={err ? "mock" : undefined} /></span>
     <h2 class="bz-title">FOUND A REALM</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Start a trusted trading circle in Bazar with your own rules.</p>
+
     <p class="bz-sub">Your storefront, your rules, your tithe — inside Harmos law.
       The genesis act seals onto the ledger the moment you found it. Empty form creates nothing.</p>
 

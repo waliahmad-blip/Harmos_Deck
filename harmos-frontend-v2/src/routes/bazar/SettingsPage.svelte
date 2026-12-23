@@ -89,6 +89,8 @@
 
 <section class="bz-panel sw-panel">
   <h2 class="bz-title">THE SWITCHBOARD <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Choose alerts, privacy controls, and display options.</p>
+
   <p class="bz-sub">Deal events wake you over WhatsApp — once the dispatcher wires
     in (Drop 6) and the carrier keys land (Key Day). What you set here is stored
     now and honored the moment both exist.</p>

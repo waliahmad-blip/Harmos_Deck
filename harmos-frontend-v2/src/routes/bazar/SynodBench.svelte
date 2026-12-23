@@ -97,6 +97,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
 <section class="bz-panel ot-panel">
   {#if refusal}<ActionRefusal label={refusal.label} message={refusal.message} dismiss={() => (refusal = null)} state="NOTHING CHANGED" compact />{/if}
   <h2 class="bz-title">THE OCTAGON TABLE <ProvChip source={loading ? "sim" : refusal ? "mock" : "live"} /></h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Review panel for weighing evidence and recording fair trade decisions.</p>
+
   <p class="bz-sub">Eight seats. Blind ballots. Quorum of five. A seat's rim glows
     when its ballot lands — the vote itself stays sealed until the table's
     center seal breaks dark.</p>

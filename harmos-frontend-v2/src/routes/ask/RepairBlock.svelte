@@ -157,7 +157,7 @@
   class:expanded
   class:offered
   aria-label="Repair"
->
+ title="Flagged issue with a recommended update or re-check." data-plain-subtitle="1">
   <!-- ── the correction loom — warp, shuttle, weft ────────────────── -->
   <div class="loom" aria-hidden="true">
     <svg class="loom-svg" viewBox="0 0 600 26"

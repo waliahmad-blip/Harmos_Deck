@@ -80,6 +80,8 @@
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE PIGEONHOLES</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Keep every offer, reply, and active trade with people in one place.</p>
+
       <p class="bz-sub">Every room where you are buyer or seller, filed as letters —
         buying left, selling right. Pull a letter to step inside: terms,
         proofs, the chain, the court door.</p>

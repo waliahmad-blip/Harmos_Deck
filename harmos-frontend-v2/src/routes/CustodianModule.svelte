@@ -518,6 +518,8 @@ import FeedStale from "../components/FeedStale.svelte";
       <span>GET /stats/flows</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Escrow & Co-Sign (Custodian) — hold funds safely until every required party approves release.</p>
+
 
   <!-- stats strip -->
   <section class="mach-strip">

@@ -116,12 +116,12 @@
 
   function refusalText(err: unknown): string {
     if (err instanceof PresenterRefusal) {
-      if (err.status === 429) return "RATE LIMITED: too many questions from this connection. Ask again in a minute.";
-      if (err.status === 503) return "SOVEREIGN CORE OFFLINE: the presenter is not reachable from the gateway. I refuse to fake an answer.";
+      if (err.status === 429) return "Too many questions right now. Please wait a minute and try again.";
+      if (err.status === 503) return "Harmos Assistant is offline right now because the service cannot be reached. No answer will be made up.";
       if (err.status === 400 || err.status === 413) return "That request could not be completed. Please try again in a moment.";
       return "Something went wrong while I was preparing that answer. Please ask again.";
     }
-    return "UPLINK LOST — the gateway did not answer. Nothing here is fabricated; when the presenter is reachable, this panel answers from it.";
+    return "Connection lost — the server did not answer. Nothing is fabricated here; try again once the assistant is back online.";
   }
 
   // The speech is prepared before the text is shown, so words and voice start together.
@@ -152,7 +152,7 @@
     if (record) msgs = [...msgs, { role: "u", text: q }];
     if (status !== "live") await probe();
     if (status !== "live") {
-      say("SOVEREIGN CORE OFFLINE: the presenter is not reachable from this gateway. I refuse to fake an answer.");
+      say("Harmos Assistant is offline right now because the service cannot be reached. No answer will be made up.");
       return;
     }
     busy = true;
@@ -161,7 +161,7 @@
     scrollDown();
     try {
       const data = await readReply(await gateway.presenter.ask({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: asName || askerName }));
-      const answer = String(data.answer ?? "").trim() || "…the core returned silence. Re-ask, or check presenter logs.";
+      const answer = String(data.answer ?? "").trim() || "No answer came back. Please rephrase your question or try again shortly.";
       if (asName) askerName = asName;
       if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
       else awaitingName = null;
@@ -392,13 +392,13 @@
 </button>
 
 {#if open}
-  <section class="ha-panel" aria-label="Ask Harmos — sovereign agent">
+  <section class="ha-panel" aria-label="Ask Harmos — AI assistant">
     <div class="ha-rings" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="ha-col">
       <header class="ha-head">
         <span class="ha-orb" class:listening={recording} style="--lvl:{level.toFixed(3)}" aria-hidden="true">H</span>
         <div class="ha-titles">
-          <h3>Harmos <b>· SOVEREIGN AI</b></h3>
+          <h3>Harmos <b>· AI ASSISTANT</b></h3>
           <span class="ha-sub mono">EIGHTEEN PLANES · ONE WITNESS</span>
         </div>
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
@@ -452,7 +452,7 @@
         </button>
         <button class="ha-send" type="button" disabled={busy || recording || !input.trim()} onclick={() => send()} aria-label="Send">➤</button>
       </div>
-      <div class="ha-src mono">ANSWERS FROM PROJECT DOCS ONLY · LOCAL WEIGHTS · SPOKEN VOICE VIA AN EXTERNAL SERVICE</div>
+      <div class="ha-src mono">ANSWERS FROM PROJECT DOCS · LOCAL MODEL · VOICE VIA EXTERNAL SERVICE</div>
     </div>
   </section>
 {/if}

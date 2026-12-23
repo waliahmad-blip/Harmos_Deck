@@ -265,6 +265,8 @@
         ×
       </button>
     </header>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Inspect every document, record, and timestamp behind an answer.</p>
+
 
     <!-- ── PRISM REFRACTION — one beam in, one ray per tier out ────
          The raw question is the white beam; the prism splits it into

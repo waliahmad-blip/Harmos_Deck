@@ -49,6 +49,8 @@
 {:else if observer}
   <section class="bz-panel">
     <h2 class="bz-title">BORDER FIRES</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Open issues needing resolution inside this community group.</p>
+
     <ObserverVeil
       plane="THE DISPUTE MONITOR"
       what="Pressure on the realm — seen, not ruled. The court rules; the owner watches and keeps the house honest."

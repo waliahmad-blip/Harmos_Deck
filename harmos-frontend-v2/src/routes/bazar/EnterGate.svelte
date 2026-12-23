@@ -144,7 +144,9 @@
     </svg>
     <div>
       <h2 class="bz-title">ENTER <span class="bz-gold-text">THE BAZAR</span> <ProvChip source={err ? "mock" : undefined} /></h2>
-      <p class="bz-sub" style="margin-bottom:0">One phone number, one herald passport, one
+<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in to Bazar to buy, sell, message, and protect your trades.</p>
+
+      <p class="bz-sub" style="margin-bottom:0">One phone number, one member card, one
         Verdict score that follows you across every realm. The code arrives over WhatsApp;
         the session lasts thirty days on this device.</p>
     </div>
@@ -231,7 +233,7 @@
         <line x1="11" y1="21" x2="17" y2="21" stroke="var(--dim)" stroke-width="1.3"/>
       </svg>
       <b>A PASSPORT</b>
-      <p>Your herald ID and Verdict score (born at 50) — masked to strangers, yours to show.</p>
+      <p>Your member ID and Verdict score (born at 50) — masked to strangers, yours to show.</p>
     </div>
     <div class="eg-law">
       <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true">

@@ -190,6 +190,8 @@
     <h1>Harmos Receipt</h1>
     <span class="v-sub">public verification — no account needed <ProvChip source={loading ? "sim" : error ? "mock" : receipt ? "live" : "mock"} /></span>
   </header>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">A clean, read-only link anyone can verify.</p>
+
 
   {#if receipt}
     <RevocationGate checked={revocationChecked} clear={revocationClear} reason={revocationReason} />

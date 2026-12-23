@@ -198,6 +198,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>POST /v1/genesis/sandboxes/spawn</span><span>GET /v1/genesis/sandboxes</span><span>GET /v1/genesis/syscalls/catalog</span><span>POST /v1/genesis/fuel/meter</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Test Sandboxes (Genesis) — try workflows safely before moving real funds or records.</p>
+
   <SignInGate />
 
   <section class="gen-strip" aria-label="engine stats">

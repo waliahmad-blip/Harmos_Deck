@@ -69,6 +69,8 @@
   <section class="bz-panel">
     <span class="bz-state-chip" style="color:var(--bz-gold)">OWNER CONSOLE</span>
     <h2 class="bz-title bz-mt" style="font-size:19px">THE REALM CONSOLE</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Latest listings, active deals, and member highlights.</p>
+
     <ObserverVeil
       plane="THE REALM CONSOLE"
       what="The owner chair of a realm: members, deals, treasury, open disputes: the realm's pulse, with the doors to the studio, the roster, and the public page."

@@ -24,7 +24,9 @@
   <div class="wl-card">
     <span class="wl-k mono">EARLY ACCESS <ProvChip source={busy ? "sim" : err ? "mock" : undefined} /></span>
     <h1 class="wl-title font-display">JOIN THE WAITLIST</h1>
-    <p class="wl-sub">Request institutional onboarding and verified operator access. One clearance ticket per email.</p>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Join the early-access queue or enter an invite code.</p>
+
+    <p class="wl-sub">Request early access or a verified account. One invite request per email.</p>
     {#if ticket}
       <div class="wl-ticket">
         <span class="wl-badge mono">ENQUEUED</span>
@@ -33,7 +35,7 @@
         <div class="wl-row"><span class="wl-l mono">PRIORITY</span><span class="wl-v mono">{ticket.priority_score}</span></div>
         <div class="wl-row"><span class="wl-l mono">REFERRAL</span><span class="wl-v mono">{ticket.referral_code}</span></div>
         <button class="wl-btn ghost mono" type="button" onclick={copyRef}>COPY REFERRAL CODE</button>
-        <p class="wl-note">Share your referral code to move up the queue. Your ticket is sealed server-side; keep the id.</p>
+        <p class="wl-note">Share your invite code to move up the queue. Keep your request ID for reference.</p>
       </div>
     {:else}
       <label class="wl-l mono" for="wl-email">EMAIL</label>

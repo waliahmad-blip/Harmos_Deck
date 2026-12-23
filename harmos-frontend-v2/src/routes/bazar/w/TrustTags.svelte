@@ -75,7 +75,7 @@
 
 {#if trust}
   <span class="hm" class:hm-compact={compact} role="list"
-        aria-label="Trust hallmarks from the ledger">
+        aria-label="Trust hallmarks from the ledger" title="Quick visual signs of verified identity and clean trade history." data-plain-subtitle="1">
     {#each shown as t (t.id)}
       <span class="hm-mark hm-{t.cls}" role="listitem" title={hintFor(t)}>
         <span class="hm-punch" aria-hidden="true">{t.glyph}</span>

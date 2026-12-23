@@ -60,13 +60,15 @@
 
 <section class="pc">
   <header class="pc-head">
-    <span class="pc-eyebrow mono">INDEPENDENT CHECK <ProvChip source={checkSource} title={checkErr || revLine || undefined} /></span>
+    <span class="pc-eyebrow mono">CHECK A RECEIPT <ProvChip source={checkSource} title={checkErr || revLine || undefined} /></span>
     <h1 class="pc-title">Receipt proof</h1>
     <p class="pc-lede">
       Your browser recomputes the inclusion path itself. Steps this endpoint cannot supply stay
       unestablished — they are never reported as passed.
     </p>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Instant signature and timestamp verification for a single receipt.</p>
+
 
   {#if checkBusy}<p class="pc-status mono" role="status">Fetching live proof…</p>{:else if checkErr}<p class="pc-status pc-err mono" role="alert">{checkErr}</p>{:else if revLine}<p class="pc-status mono">{revLine}</p>{/if}
 

@@ -67,6 +67,8 @@
       <span class="ds-chain right" aria-hidden="true"></span>
       <span class="bz-state-chip" style="color:var(--harmos)">DEAL INVITE · PUBLIC PREVIEW</span>
       <h2 class="bz-title bz-mt" style="font-size:19px">{preview.listing_title ?? preview.title ?? "A deal awaits"}</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Share a private link to invite a buyer or seller straight into this deal.</p>
+
       <div class="ds-price">{fmtMoney(preview.price, preview.currency)}</div>
       {#if preview.terms_notes || preview.notes}
         <p class="ds-notes">{preview.terms_notes ?? preview.notes}</p>

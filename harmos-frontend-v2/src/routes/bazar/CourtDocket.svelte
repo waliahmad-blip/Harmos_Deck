@@ -117,10 +117,12 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE DOCKET BOARD</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Open trade disputes waiting for reviewer attention.</p>
+
       <p class="bz-sub">Your disputes — as buyer, seller, or realm owner. The pilot
         has no global feed by design: the court's business is the parties' business.</p>
     </div>
-    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/synod")}>THE SYNOD BENCH</button>
+    <button class="bz-btn cyan" data-nav onclick={() => go("/bazar/synod")}>THE REVIEW PANEL</button>
   </div>
 
   <!-- THE DISPUTE FLOW — the plane's machinery, drawn. Static stations,

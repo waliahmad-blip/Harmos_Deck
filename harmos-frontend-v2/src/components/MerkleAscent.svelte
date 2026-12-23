@@ -1766,7 +1766,7 @@
       onclick={() => tree && inspectSubtree(tree.rootId)}
       onkeydown={(e) => e.key === "Enter" && tree && inspectSubtree(tree.rootId)}
     >
-      <div class="rl-title">SEAL ASSEMBLY &middot; MERKLE ROOT &middot; SHA-512</div>
+      <div class="rl-title">VERIFICATION CORE &middot; MERKLE ROOT &middot; SHA-512</div>
       <div class="rl-hex" title={tree.nodes[tree.rootId].hex}>{truncHex(tree.nodes[tree.rootId].hex, 18, 10)}</div>
       <div class="rl-anchor">
         tamper-evident only &mdash; anchoring comes from ML-DSA-87 checkpoint signature + external rail

@@ -89,6 +89,8 @@
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE MUSTER ROLL</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">People participating in this community group.</p>
+
       <p class="bz-sub">{total} souls under this realm's law. Access actions only —
         no hammer here touches a Verdict, a deal, or a ruling.</p>
     </div>

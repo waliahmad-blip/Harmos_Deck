@@ -223,13 +223,15 @@
 <section class="trees" aria-labelledby="trees-h">
   <SignInGate />
   <header class="tr-head">
-    <h1 id="trees-h" class="mono">THE RECEIPT TREES</h1>
+    <h1 id="trees-h" class="mono">RECEIPT LOG CHAINS</h1>
     <ProvChip source={treesChipSource} title={trees?.reason ?? (auxErr || undefined)} />
     {#if trees}
       <span class="tr-badge mono" data-source={trees.source} title={trees.reason ?? ""}>{badge(trees)}</span>
       <span class="tr-asof mono">as of {trees.asOf}</span>
     {/if}
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Trace any receipt back to its permanent log chain and spot unauthorized edits.</p>
+
   <div class="tr-aux mono" aria-live="polite">
     {#if auxLoading}
       <span>Checking live merkle, proof summary, and revocation status…</span>
@@ -246,7 +248,7 @@
       <span class="trs-beacon" aria-hidden="true"><span class="trs-dot"></span><span class="trs-halo"></span></span>
       <span class="trs-body">
         <span class="trs-head">
-          <strong class="trs-title mono">DEMONSTRATION</strong>
+          <strong class="trs-title mono">SAMPLE PREVIEW</strong>
           <span class="trs-pill mono">NOT A REAL RECEIPT</span>
         </span>
         <span class="trs-reason">{trees.reason} Nothing below is a real receipt or a real root.</span>

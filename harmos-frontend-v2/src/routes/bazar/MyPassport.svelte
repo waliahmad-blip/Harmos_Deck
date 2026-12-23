@@ -152,8 +152,10 @@
   <div class="pp-grid">
     <section class="bz-panel">
       <h2 class="bz-title">MY PASSPORT</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Your Bazar standing, completed trades, and verification badges.</p>
+
       <p class="bz-sub">The unmasked passport — Verdict score, seal quota, tier,
-        kept-word rate. It is yours; observers see the door, not the herald.</p>
+        kept-word rate. It is yours; observers see the door, not the member.</p>
       <ObserverVeil
         plane="MY PASSPORT"
         what="Your herald identity unmasked: the Verdict badge, seal quota, kept-word rate, home realm: plus the doors to edit, settings, and the deal inbox."

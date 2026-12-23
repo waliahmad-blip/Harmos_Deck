@@ -96,6 +96,8 @@
         <VerdictBadge score={passport.verdict_score ?? null} label="VERDICT" size={110} />
         <div>
           <h2 class="bz-title" style="font-size:18px">{passport.display_name ?? "A HERALD"}</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">See this person's standing and completed trade history before trading.</p>
+
           <p class="bz-sub" style="margin-bottom:6px">{passport.trade_focus ?? "Trade focus unstated"}</p>
           <span class="bz-chip">HERALD {id.slice(0, 10)}…</span>
           {#if passport.trust}

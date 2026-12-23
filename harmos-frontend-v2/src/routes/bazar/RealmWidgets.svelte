@@ -63,6 +63,8 @@
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE MEDAL MINT <ProvChip source={err ? "mock" : undefined} /></h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Quick stats and live status cards for this community.</p>
+
       <p class="bz-sub">Carry <b class="bz-gold-text">{slug}</b>'s sealed trust onto
         any site. The badge reads a public payload — sealed numbers, nothing else.</p>
     </div>

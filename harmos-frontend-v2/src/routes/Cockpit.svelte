@@ -237,6 +237,8 @@
     <div class="help-backdrop" onclick={() => (helpOpen = false)} aria-hidden="true"></div>
     <div class="help hud-panel" role="dialog" aria-modal="true" aria-label="Keyboard cheat sheet">
       <h3 class="font-display">DECK KEYBOARD</h3>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Live system health, active safeguards, and recent activity across Bazar (people) and Agora (AI agents).</p>
+
       <ul class="mono">
         {#each MODULES as m, i (m.id)}
           <li>{#if i < 10}<span class="kbd">{i === 9 ? 0 : i + 1}</span>{:else}<span class="kbd">⌘K</span>{/if} {m.name} <span class="h-hint">FOCUS</span></li>

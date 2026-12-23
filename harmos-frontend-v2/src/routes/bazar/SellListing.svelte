@@ -163,6 +163,8 @@
 <div class="sl-wrap">
   <section class="bz-panel sl-panel">
     <h2 class="bz-title">RAISE YOUR STALL <ProvChip source={err ? "mock" : undefined} /></h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Share photos, set a price, and reach buyers in Bazar.</p>
+
     <p class="bz-sub">Post it and it's live — the pilot has no draft shelf. The
       manifest seals at publish; every later edit bumps the version and re-seals.</p>
 

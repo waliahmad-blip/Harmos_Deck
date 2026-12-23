@@ -518,8 +518,10 @@
         {#if step === "phone"}
           <section class="jn-stage">
             <h2 class="jn-title">Take a seat on the Square</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verify your number once and create your Bazar member card.</p>
+
             <p class="jn-lede">
-              One number, one challenge, one Herald. Your identity stays masked on the board until a
+              One number, one challenge, one Member. Your identity stays masked on the board until a
               deal opens — the ledger carries your record, not your name.
             </p>
 
@@ -721,7 +723,7 @@
             {#if becameOwner}
               <div class="jn-banner jn-owner" role="status">
                 <span class="jn-banner-k">GENESIS OWNER</span>
-                <p class="jn-banner-b">You are the first human on this ledger. Realm ownership was adopted to your Herald.</p>
+                <p class="jn-banner-b">You are the first human on this ledger. Realm ownership was adopted to your Member.</p>
               </div>
             {:else if isNewHerald}
               <div class="jn-banner jn-new" role="status">
@@ -750,7 +752,7 @@
                 </span>
               </div>
               <p class="jn-pass-b">
-                A passkey binds a device to a principal. It is a classical WebAuthn assertion and carries
+                A passkey binds a device to a principal. It is a classical Passkey assertion and carries
                 no post-quantum claim. Your phone challenge remains the credential that opens a session.
               </p>
               {#if passNote}<p class="jn-pass-note" role="status">{passNote}</p>{/if}

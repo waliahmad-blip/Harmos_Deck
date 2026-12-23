@@ -92,6 +92,8 @@
               <span class="bz-dim" style="font-size:10px">{categoryLabel(listing.category ?? "other")}</span>
             </div>
             <h2 class="bz-title bz-mt" style="font-size:20px">{listing.title}</h2>
+<p class="harmos-plain-sub harmos-plain-sub--compact" data-plain-subtitle="1">Price, seller standing, and verification tags at a glance.</p>
+
             <div class="ht-price">{fmtMoney(listing.price, listing.currency)}</div>
             {#if listing.description}
               <p class="ht-desc">{listing.description}</p>

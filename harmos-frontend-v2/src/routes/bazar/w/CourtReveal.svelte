@@ -26,7 +26,7 @@
     : outcome === "split" ? "var(--intel)" : "var(--dim)");
 </script>
 
-<div class="sc" style="--oc:{tone}" role="article" aria-label="Court ruling">
+<div class="sc" style="--oc:{tone}" role="article" aria-label="Court ruling" title="Clear outcome showing how a trade dispute was resolved." data-plain-subtitle="1">
   <!-- the upper roller — fixed, gold-banded ends -->
   <div class="sc-roller" aria-hidden="true">
     <span class="sc-knob"></span><span class="sc-rod"></span><span class="sc-knob"></span>

@@ -416,6 +416,8 @@
       <div class="hero-block">
         <span class="kicker mono ghost" style="--gd:.05s">◈ CHOOSE YOUR THRESHOLD</span>
         <h1 class="title font-display ghost" style="--gd:.16s">FIVE SOVEREIGN <span class="title-accent">PORTALS</span></h1>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verify what happened, who signed it, and whether it still holds. People trade on Bazar; AI agents trade on Agora.</p>
+
         <p class="sub ghost" style="--gd:.28s">The court, notary, and escrow for the machine economy. One post-quantum ledger beneath every portal. Four are open to anyone; the command deck answers only to a verified key.</p>
       </div>
 

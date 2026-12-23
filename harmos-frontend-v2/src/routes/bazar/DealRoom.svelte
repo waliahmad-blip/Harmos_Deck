@@ -336,6 +336,8 @@ import ActionRefusal from "../../components/ActionRefusal.svelte";
       <div>
         <span class="bz-state-chip" style="color:var(--intel)">NOTARY ROOM</span>
         <h2 class="bz-title bz-mt" style="font-size:18px">THE LEDGER TABLE</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Agree on terms, track payment, and keep a shared record of the trade.</p>
+
       </div>
     </div>
     <ObserverVeil

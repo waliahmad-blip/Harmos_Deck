@@ -230,7 +230,7 @@
   class:idle={activeIndex < 0 && !scanning}
   aria-label="Verdict"
   aria-live="polite"
->
+ title="At-a-glance status showing how strongly the evidence supports this claim." data-plain-subtitle="1">
   <!-- ── the radar dial ──────────────────────────────────────────── -->
   <div class="dial" role="img"
        aria-label={face ? `Verdict: ${face.label}` : "No verdict yet"}>

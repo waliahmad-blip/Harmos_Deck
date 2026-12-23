@@ -188,6 +188,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <a class="btn-ghost btn-sm" href="#/codex?ch=studio">LEARN →</a>
       <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Design, test, and approve workflow rules before anything goes live.</p>
+
 
     {#if error}<div class="studio-error mono" role="alert">{error}</div>{/if}
 

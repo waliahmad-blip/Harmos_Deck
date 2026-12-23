@@ -228,6 +228,8 @@
       <span class="chip chip-{level}">{level}</span>
       <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Plain-English guide to every check, status badge, and technical term.</p>
+
 
     <div class="codex-grid">
       <!-- ── CHAPTER / MODULE RAIL ─────────────────────────────────── -->

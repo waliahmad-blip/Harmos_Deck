@@ -381,6 +381,8 @@
         <div class="auth-head">
           <span class="auth-eyebrow mono">SINGLE CANONICAL SIGN-IN</span>
           <h1 class="font-display">OPERATOR <span class="spectral-text">ACCESS</span></h1>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Sign in with your password, passkey, or 2-step code — or reset a forgotten password.</p>
+
           <p class="mono text-faint">
             Sign in with your verified credentials to receive a session token.
             Browsing the directory and public proofs stays open.

@@ -76,7 +76,7 @@
      ondragleave={() => (over = false)}
      ondrop={onDrop}
      onclick={() => fileInput?.click()}
-     onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") fileInput?.click(); }}>
+     onkeydown={(e) => { if (e.key === "Enter" || e.key === " ") fileInput?.click(); }} title="Drag and drop photos, receipts, or screenshots." data-plain-subtitle="1">
   <input bind:this={fileInput} type="file" {accept} class="np-file"
          onchange={(e) => {
            const f = (e.target as HTMLInputElement).files?.[0];

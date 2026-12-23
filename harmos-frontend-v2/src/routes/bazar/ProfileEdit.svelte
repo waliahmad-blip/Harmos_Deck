@@ -95,6 +95,8 @@
   <span class="rt-tape rt-tape-br" aria-hidden="true"></span>
 
   <h2 class="bz-title">THE RETOUCH DESK <ProvChip source={loading ? "sim" : err ? "mock" : "live"} /></h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Keep your display name, contact info, and bio up to date.</p>
+
   <p class="bz-sub">Cosmetics only. Your Verdict, tier, and sealed counts answer to
     the chain — not to this form.</p>
 

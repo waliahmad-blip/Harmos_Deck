@@ -352,6 +352,8 @@
       <span>GET /digest/:channel</span><span>GET /critical</span><span>GET /stats/latency</span><span>GET /stats/hourly</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Public Proofs (Herald) — published receipts anyone can check independently.</p>
+
 
   <!-- stats strip -->
   <section class="mach-strip">

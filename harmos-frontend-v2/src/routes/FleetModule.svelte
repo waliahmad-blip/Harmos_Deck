@@ -386,6 +386,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <button class="f-btn mono" style="--bc:#00e5ff" onclick={rebalance} type="button">⇄ REBALANCE FLEET</button>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Active Agents (Fleet) — monitor running AI agents, their status, and last check-in.</p>
+
 
   <!-- ══ STAT STRIP ══ -->
   <section class="f-stats">

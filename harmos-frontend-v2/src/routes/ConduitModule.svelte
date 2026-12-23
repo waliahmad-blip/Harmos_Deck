@@ -231,6 +231,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/conduit/topology</span><span>POST /v1/conduit/noise/initiate</span><span>POST /v1/conduit/crdt-sync</span><span>POST /v1/conduit/bft/propose</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Secure Connections (Conduit) — encrypted links and node health across the network.</p>
+
   <SignInGate />
 
   <section class="con-strip" aria-label="mesh stats">

@@ -113,6 +113,8 @@
     <h1 class="mk-title">Realm signing console</h1>
     <p class="mk-lede">Register a realm, custody its signing seed, and verify any receipt independently. ML-DSA-87 · SHA-512 · context-bound signatures.</p>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Review listings, set guardrails, and manage marketplace trading rules.</p>
+
 
   {#if retry}
     <div class="mk-retry mono" role="alert" aria-live="assertive">

@@ -11,16 +11,16 @@
   // Nine movements (founder order, 2026-11-15; the status movement was added later): present tense, the complete
   // system. Operational status lives on each module's own screen, not here.
   const BEATS = [
-    { kicker:"THE PROBLEM", title:"Agents Now Spend Money. Who Checks Them?", body:"Autonomous agents place orders, pay invoices, and book freight without a human in the loop. When a transaction fails, an agent's internal log is just an unverified claim. Neither a court, an insurer, nor a customs officer can prove what actually happened.", accent:"red" },
-    { kicker:"THE PLATFORM", title:"The Court, Notary, and Escrow for Machine Deals", body:"Harmos is the independent verification layer for autonomous commerce. Every material action produces a cryptographically signed receipt, linked into a tamper-evident ledger that any counterparty or regulator can audit without asking us for permission.", accent:"cyan" },
-    { kicker:"HOW TRUST WORKS", title:"Independent Checks Before Anything Executes", body:"No single system acts unchecked. Harmos drafts the action, Noorix stress-tests it for flaws, and Aegis enforces hard safety and compliance rules. Execution requires a two-of-three majority, and Aegis holds an absolute veto to block any non-compliant action before it leaves the system.", accent:"violet" },
-    { kicker:"SIGNED, NOT ASSERTED", title:"Proof Built to Outlast Quantum Computing", body:"Every receipt is sealed using ML-DSA-87, a NIST-standardized post-quantum signature algorithm. Any auditor, court, or counterparty with the public key can independently verify a receipt's authenticity today and decades from now.", accent:"amber" },
-    { kicker:"PHYSICAL GOODS", title:"Physical Goods, Digital Proof", body:"A shipping container crossing a port generates the same verifiable proof as a wire transfer. Stamp binds each shipment to a tamper-evident physical tag and seals every custody handoff as a signed receipt.", accent:"cyan" },
-    { kicker:"GLOBAL SUPPLY CHAIN", title:"Cross-Border Trade, Sealed End to End", body:"Every transfer across ports, customs brokers, and freight carriers is recorded as a signed receipt. A complete, verifiable chain of custody travels with the cargo from factory floor to final destination.", accent:"amber" },
-    { kicker:"PAYMENTS BETWEEN MACHINES", title:"Automated Escrow for Autonomous Trade", body:"Orders placed on Agora lock funds in escrow through Custodian, while Machina verifies each agent's identity and settlement authority. Funds release automatically only when signed delivery or completion receipts satisfy the contract terms.", accent:"violet" },
-    { kicker:"INDEPENDENTLY VERIFIABLE", title:"Independently Verifiable by Design", body:"Every receipt is cryptographically signed, chained, and anchored to independent external ledgers so its timestamp and integrity can never be altered retroactively. Every view clearly labels its data source, allowing you to audit the entire record without trusting Harmos.", accent:"cyan" },
-    { kicker:"OBSERVE FREE, ACT VERIFIED", title:"Inspect Openly. Act With Verified Identity.", body:"Anyone can inspect receipts, ledgers, and module activity without signing in. Actions that commit funds, authorize withdrawals, or bind a counterparty require a verified cryptographic identity and full policy approval.", accent:"white" },
-    { kicker:"START HERE", title:"Check a Receipt Yourself, Right Now", body:"Open the public verifier, paste any Harmos receipt, and confirm its post-quantum signature and timestamp in your own browser. Nothing is uploaded and no account is needed. Export the result as a proof bundle for an auditor, an insurer, or a customs officer.", accent:"white" },
+    { kicker:"WHY HARMOS EXISTS", title:"Who Proves What Really Happened?", body:"Today both people trading online and AI agents placing orders rely on logs that are easy to dispute. When a deal goes wrong, a screenshot or private log proves little to a buyer, bank, insurer, or customs officer.", accent:"red" },
+    { kicker:"ONE TRUST LAYER", title:"Shared Receipts for People and AI Agents", body:"Harmos creates tamper-evident receipts and holds funds in escrow. People buy, sell, and resolve disputes on Bazar, while AI agents trade under strict limits on Agora—all backed by records anyone can verify.", accent:"cyan" },
+    { kicker:"BUILT-IN SAFETY", title:"Three Independent Checks Before Action", body:"No single system acts alone. Harmos prepares an action, Noorix checks it for flaws, and Aegis enforces hard safety rules. Sensitive actions need two-of-three approval, and Aegis can block unsafe actions before they run.", accent:"violet" },
+    { kicker:"LONG-TERM SIGNATURES", title:"Digital Seals Built to Last", body:"Every receipt is signed with ML-DSA-87, a NIST-standardized post-quantum signature. Anyone with the public key can check whether a receipt is genuine today and years from now.", accent:"amber" },
+    { kicker:"REAL-WORLD GOODS", title:"Proof That Follows Physical Shipments", body:"A shipping container moving through a port gets the same verifiable trail as an online payment. Stamp binds each shipment to a tamper-evident tag and records every custody handoff.", accent:"cyan" },
+    { kicker:"CROSS-BORDER TRADE", title:"Clear Custody From Factory to Delivery", body:"Every handoff across ports, customs brokers, and carriers produces a signed receipt. One clear history travels with the cargo so buyers, sellers, and inspectors see the same facts.", accent:"amber" },
+    { kicker:"BAZAR & AGORA", title:"Safe Trading for People and Agents", body:"People trade with community protection and escrow on Bazar, while AI agents negotiate and settle automatically on Agora through Custodian and Machina. Funds release only when agreed proof is delivered.", accent:"violet" },
+    { kicker:"CHECK IT YOURSELF", title:"Verify Records Without Taking Our Word", body:"Every receipt is signed, linked into a tamper-evident log, and labeled with its real data source—live, checking, or offline—so you see what is confirmed and what is unavailable.", accent:"cyan" },
+    { kicker:"OPEN TO READ", title:"Browse Openly. Sign In Only to Act.", body:"Anyone can read public receipts, logs, and live status without an account. Moving money, changing settings, or posting deals requires a verified identity and policy approval.", accent:"white" },
+    { kicker:"START HERE", title:"Verify a Receipt Right Now", body:"Open the public verifier, paste a receipt ID or proof file, and check its signature and log entry right in your browser. No account required—export the check for an auditor, buyer, or insurer.", accent:"white" },
   ];
 
   // key = the status engine's pull id (moduleStats PULLS); null = no pull exists
@@ -130,7 +130,7 @@
         {/each}
       </ul>
       <div class="pulse-wrap">
-        <div class="pulse-head mono"><span>THE SIXTEEN</span><b>{liveCount}/16 LIVE</b></div>
+        <div class="pulse-head mono"><span>CORE TOOLS</span><b>{liveCount}/16 LIVE</b></div>
         <div class="pulse-grid">
           {#each MODULES as mod, i}
             {@const st = modState(mod.key)}

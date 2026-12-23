@@ -84,6 +84,8 @@
   <div class="bz-spread">
     <div>
       <h2 class="bz-title">THE ENGRAVER'S BENCH</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Update group rules, moderators, and posting guidelines.</p>
+
       <p class="bz-sub">The owner's editor for <b class="bz-gold-text">{slug}</b> —
         law, face, and tithe.</p>
     </div>

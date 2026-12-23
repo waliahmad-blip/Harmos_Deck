@@ -323,6 +323,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/synod/consensus-matrix</span><span>POST /v1/synod/deliberate</span><span>GET /v1/synod/transcripts</span><span>GET /v1/synod/merkle-root</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Rules & Approvals (Synod) — set policies and require group sign-off on sensitive actions.</p>
+
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
 

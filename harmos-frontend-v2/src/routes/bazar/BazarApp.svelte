@@ -182,7 +182,7 @@
   });
 </script>
 
-<div class="bz-floor">
+<div class="bz-floor" title="Bazar — the trusted marketplace for people buying and selling together." data-plain-subtitle="1">
   <SignInGate />
   <!-- THE TAPE — truths only; the gateway line is the one live number -->
   <div class="bz-tape" aria-hidden="true">

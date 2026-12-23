@@ -14,10 +14,10 @@
     ]);
     const day = (trees?.day ?? trees ?? {}) as Record<string, unknown>;
     cards = [
-      { key: "tree", title: "DAY TREE", badge: treeBadge(day.root, day.size), live: trees !== null },
-      { key: "signers", title: "SIGNERS", badge: signerBadge(signers?.signers), live: signers !== null },
+      { key: "tree", title: "DAILY LOG", badge: treeBadge(day.root, day.size), live: trees !== null },
+      { key: "signers", title: "TRUSTED SIGNERS", badge: signerBadge(signers?.signers), live: signers !== null },
       { key: "news", title: "NEWS FEED", badge: feedBadge(news?.feed_mode), live: news !== null },
-      { key: "rev", title: "REVOCATION", badge: revocationBadge(rev), live: rev !== null },
+      { key: "rev", title: "REVOKED KEYS", badge: revocationBadge(rev), live: rev !== null },
     ];
     loaded = true;
   }
@@ -28,7 +28,7 @@
   });
 </script>
 <section class="bsp" aria-label="System status">
-  <h3 class="bsp-head mono">SYSTEM STATUS</h3>
+  <h3 class="bsp-head mono">LIVE SYSTEM STATUS</h3>
   <div class="bsp-grid" role="status" aria-live="polite">
     {#if !loaded}
       {#each Array(4) as _, i (i)}<div class="bsp-card bsp-skel" style="--i:{i}"></div>{/each}

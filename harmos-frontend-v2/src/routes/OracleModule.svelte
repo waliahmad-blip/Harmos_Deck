@@ -426,6 +426,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>POST /v1/oracle/route</span><span>POST /v1/oracle/epistemic-score</span><span>POST /v1/oracle/kg/pagerank</span><span>POST /v1/oracle/drift-scan</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Verified Data Feeds (Oracle) — signed external prices, timestamps, and real-world facts.</p>
+
 
   <!-- 24 · TELEMETRY -->
   <section class="ora-telemetry" aria-label="telemetry">

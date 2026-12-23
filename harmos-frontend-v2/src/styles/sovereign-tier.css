@@ -249,3 +249,20 @@
 .lg-base, .lg-refl, .g-logo, .brand-logo, .core-logo {
   mix-blend-mode: screen;
 }
+
+/* Plain-English route subtitles (added in Step 39; theme-neutral, no hex literals) */
+.harmos-plain-sub {
+  margin: 6px 0 14px;
+  max-width: 72ch;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: inherit;
+  opacity: 0.78;
+}
+.harmos-plain-sub--compact {
+  margin: 4px 0 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}

@@ -107,6 +107,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>{twins.length} twins</span><span>{escrows.length} escrows</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Digital Seals (Stamp) — lock shipment details, documents, or photos with a timestamped seal.</p>
+
 
   <div class="st-grid">
     <section class="st-panel">

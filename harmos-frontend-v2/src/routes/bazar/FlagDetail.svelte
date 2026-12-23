@@ -74,6 +74,8 @@
   <section class="bz-panel">
     <span class="bz-state-chip" style="color:var(--alert)">MODERATION FILE</span>
     <h2 class="bz-title bz-mt" style="font-size:17px">THE FLAG FILE</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">See what was flagged, why, and take action.</p>
+
     <ObserverVeil
       plane="THE FLAG FILE"
       what="One file, and the one hammer. The full flag plus its resolution: acting resolves EXACTLY once, and the hammer routes to real access mechanics, never to a Verdict."

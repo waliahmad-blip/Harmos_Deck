@@ -181,24 +181,26 @@
   <header class="forge-head">
     <div>
       <p class="forge-kicker mono">PUBLIC CRYPTOGRAPHIC PRIMITIVE · NO ACCOUNT · NO SECRETS <ProvChip source={forgeSource} title={forgeErr || liveTreeInfo || undefined} /></p>
-      <h1 class="font-display">THE PROOF FORGE</h1>
+      <h1 class="font-display">CREATE & CHECK A PROOF</h1>
       <p class="forge-live mono" role="status">{forgeBusy ? "Checking live ledger status…" : forgeErr ? forgeErr : liveTreeInfo}</p>
       <p class="forge-sub">Generate exportable cryptographic proof bundles for auditors and customs. Every hex below is computed from the input you see, in your own browser.</p>
     </div>
     <nav class="forge-nav mono" aria-label="Proof Forge navigation">
-      <a href="#/cockpit" data-nav>RETURN TO DECK ▸</a>
+      <a href="#/cockpit" data-nav>BACK TO OVERVIEW ▸</a>
       <a href="#/ask" data-nav>ASK Harmos ▸</a>
     </nav>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Create a shareable, tamper-evident proof file right in your browser.</p>
+
 
   <section class="forge-grid">
     <article class="crucible glass" aria-labelledby="crucible-title">
       <div class="panel-head">
-        <h2 id="crucible-title" class="font-display">THE CRUCIBLE</h2>
+        <h2 id="crucible-title" class="font-display">CHECK TEXT OR FILE</h2>
         <span class="algo-chip mono">SHA-512 · FIPS 180-4</span>
       </div>
 
-      <label class="input-label mono" for="forge-input">INPUT BYTES</label>
+      <label class="input-label mono" for="forge-input">TEXT OR FILE DATA</label>
       <textarea
         id="forge-input"
         class="forge-input mono"
@@ -278,7 +280,7 @@
         {#if proof && selected !== null}
           <div class="proof-panel">
             <div class="panel-head">
-              <h3 class="mono">INCLUSION PROOF · LEAF {selected}</h3>
+              <h3 class="mono">LOG CHECK · LEAF {selected}</h3>
               <button class="forge-btn mono" type="button" onclick={runProof}>VERIFY LOCALLY</button>
             </div>
             <ol class="proof-steps mono">

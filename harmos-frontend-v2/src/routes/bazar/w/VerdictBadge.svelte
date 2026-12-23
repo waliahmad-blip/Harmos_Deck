@@ -38,7 +38,7 @@
 </script>
 
 <div class="emb" class:stamp style="--vc:{color}; --vs:{size}px" role="img"
-     aria-label={label || `Verdict ${score ?? "unknown"}`}>
+     aria-label={label || `Verdict ${score ?? "unknown"}`} title="At-a-glance reliability score built from completed trades." data-plain-subtitle="1">
   <!-- the blank: clipped corners like a cut brass plate -->
   <div class="emb-blank">
     <div class="emb-face">

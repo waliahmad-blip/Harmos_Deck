@@ -179,6 +179,8 @@
     <div class="bz-spread">
       <div>
         <h2 class="bz-title">THE SQUARE — QUOTE BOARD</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Discover listings from verified people in your Bazar community.</p>
+
         <p class="bz-sub">Every listing quoted on the board — sealed manifests, masked sellers,
           Verdict scores on the line. Browse freely; opening a deal room asks you to enter.</p>
       </div>

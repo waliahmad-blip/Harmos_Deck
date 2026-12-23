@@ -386,6 +386,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/machina/passports</span><span>POST /v1/machina/channels/open</span><span>GET /v1/machina/exchange/orderbook</span><span>POST /v1/machina/sla/negotiate</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Agent Accounts (Machina) — identities, spending limits, and penalty records for AI workers.</p>
+
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
 

@@ -315,6 +315,8 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <span>GET /v1/citadel/attestation</span><span>GET /v1/citadel/pcr-registers</span><span>POST /v1/citadel/sign</span><span>GET /v1/citadel/entropy/health</span>
     </div>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Key Vault & Device Trust (Citadel) — protect signing keys, check hardware, and lock compromised access.</p>
+
   <SignInGate />
   {#if !(auth.required || !api.hasToken())}
 

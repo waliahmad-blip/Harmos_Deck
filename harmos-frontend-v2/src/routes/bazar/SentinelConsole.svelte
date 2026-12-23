@@ -73,6 +73,8 @@
     <div class="bz-spread">
       <div>
         <h2 class="bz-title">THE WARDEN'S DESK</h2>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Scam alerts, flagged activity, and account protections for Bazar.</p>
+
         <p class="bz-sub">The ward layer watches every realm: flags, treasury
           drift, deal anomalies. The chair sees all of it; the floor sees
           that the chair exists.</p>

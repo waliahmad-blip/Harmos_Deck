@@ -113,12 +113,12 @@
     {/snippet}
 
     <section class="pp-list">
-      {@render card(0, "cyan", "RECEIPT LEDGER", s.ledger_counts, ledgerBody)}
+      {@render card(0, "cyan", "SAVED RECEIPTS", s.ledger_counts, ledgerBody)}
 
       {#snippet epochBody()}
         <p class="pp-big mono"><span use:decodeText={String(s.epoch_day.value)}>{s.epoch_day.value}</span></p>
       {/snippet}
-      {@render card(1, "violet", "EPOCH DAY", s.epoch_day, epochBody)}
+      {@render card(1, "violet", "BATCH DAY", s.epoch_day, epochBody)}
 
 
 
@@ -126,7 +126,7 @@
         <p class="pp-hash mono" title={s.roots.day.value?.root ?? ""}><span use:decodeText={short(s.roots.day.value?.root, 18)}>{short(s.roots.day.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.day.value?.size ?? 0} leaves</p>
       {/snippet}
-      {@render card(2, "violet", "DAY ROOT", s.roots.day, dayBody)}
+      {@render card(2, "violet", "DAILY CHECKSUM", s.roots.day, dayBody)}
 
 
 
@@ -134,7 +134,7 @@
         <p class="pp-hash mono" title={s.roots.checkpoint.value?.root ?? ""}><span use:decodeText={short(s.roots.checkpoint.value?.root, 18)}>{short(s.roots.checkpoint.value?.root, 18)}</span></p>
         <p class="pp-sum">{s.roots.checkpoint.value?.size ?? 0} days</p>
       {/snippet}
-      {@render card(3, "violet", "CHECKPOINT ROOT", s.roots.checkpoint, cpBody)}
+      {@render card(3, "violet", "CHECKPOINT", s.roots.checkpoint, cpBody)}
 
 
 
@@ -148,7 +148,7 @@
           <p class="pp-un">{s.roots.registry.reason ?? "unavailable"}</p>
         {/if}
       {/snippet}
-      {@render card(4, "amber", "REGISTRY ROOT", s.roots.registry, regBody)}
+      {@render card(4, "amber", "RECORD INDEX", s.roots.registry, regBody)}
 
 
 
@@ -158,7 +158,7 @@
           {sg?.algorithm ?? "ALGORITHM UNAVAILABLE"} self-test {sg?.selftest_verified ? "verified" : "not verified"}</p>
         <p class="pp-sum mono">key {short(sg?.fingerprint, 16)}</p>
       {/snippet}
-      {@render card(5, "emerald", "SIGNATURE", s.signature, sigBody)}
+      {@render card(5, "emerald", "DIGITAL SIGNATURE", s.signature, sigBody)}
 
       {#snippet latestBody()}
         {@const lr = s.latest_receipt.value}
@@ -180,7 +180,7 @@
         <div class="pp-meter"><span>dossiers pass</span><b>{b?.dossiers_pass}/{b?.dossiers_total}</b>
           <i style="--pct:{pct(b?.dossiers_pass ?? 0, b?.dossiers_total ?? 0)}"></i></div>
       {/snippet}
-      {@render card(7, "cyan", "BATTERY", s.battery, batteryBody)}
+      {@render card(7, "cyan", "SYSTEM CHECKS", s.battery, batteryBody)}
 
 
 
@@ -192,7 +192,7 @@
             <i style="--pct:{pct(u.passed, u.passed + u.failed)}"></i></div>
         {/if}
       {/snippet}
-      {@render card(8, "cyan", "BACKEND SUITE", s.suite, suiteBody)}
+      {@render card(8, "cyan", "SERVER TESTS", s.suite, suiteBody)}
 
 
 
@@ -200,7 +200,7 @@
         <p class="pp-big mono"><span use:countUp={s.model_fleet.value?.count ?? 0}>{s.model_fleet.value?.count ?? 0}</span><small> local models</small></p>
         <p class="pp-sum">serving the answer path on this node</p>
       {/snippet}
-      {@render card(9, "violet", "MODEL FLEET", s.model_fleet, fleetBody)}
+      {@render card(9, "violet", "AI MODELS", s.model_fleet, fleetBody)}
 
 
 
@@ -209,7 +209,7 @@
         <p class="pp-hash mono">HEAD {short(bd?.head, 9)} · {bd?.tracked_files} files</p>
         <p class="pp-sum">{bd?.t3_status} · Consensus threshold {bd?.c21_lift}</p>
       {/snippet}
-      {@render card(10, "amber", "BUILDER", s.builder, builderBody)}
+      {@render card(10, "amber", "BUILD INFO", s.builder, builderBody)}
 
 
 
@@ -221,7 +221,7 @@
         {/if}
         <p class="pp-sum">{w?.rulings_recorded_with_ledger_d_number ?? ""}</p>
       {/snippet}
-      {@render card(11, "amber", "WIRE V2", s.wire_v2, wireBody)}
+      {@render card(11, "amber", "FORMAT V2", s.wire_v2, wireBody)}
 
 
     </section>

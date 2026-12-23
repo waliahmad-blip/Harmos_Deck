@@ -93,6 +93,8 @@
       {limited ? `RETRY IN ${retryIn}s` : loading ? "LOADING…" : "REFRESH"}
     </button>
   </header>
+<p class="harmos-plain-sub" data-plain-subtitle="1">Give a helper limited access without sharing your password.</p>
+
 
   <div class="db-rootnote" role="note">
     <span class="db-dot" aria-hidden="true"></span>
