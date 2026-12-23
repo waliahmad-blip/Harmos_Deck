@@ -1,0 +1,18 @@
+{
+  "added": "dev/kun/gen_frozen_records.py (VERIFY default, --write to rewrite)",
+  "compare_rule": "key-by-key against what the live function owns; extra disk keys are preserved",
+  "derived_and_matched": [
+    "batched_v4_wire_kat.hex",
+    "batched_v4_record.json",
+    "relation_link3_record.json",
+    "k6_q512_ladder_record.json"
+  ],
+  "head_before": "c0d225a3",
+  "next": "S2c-flip = switch kun_digest to W2048 + run this with --write + gate re-pins + eps_commit 992",
+  "not_derived": [
+    "challenge_sites_ext34_record.json (sample_rho_base_prefix only)",
+    "v4_resource_budget_record.json (timings; deterministic fields only)"
+  ],
+  "stage": "KUN-FL S2c-pre-b - frozen-record GENERATORS (verify mode, W1536)",
+  "values": "UNCHANGED - nothing rewritten in this landing"
+}
