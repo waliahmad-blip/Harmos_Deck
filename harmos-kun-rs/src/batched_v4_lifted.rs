@@ -587,3 +587,94 @@ mod tests {
         );
     }
 }
+
+
+// --- KUN-FL L4: wire v5 for the LIFTED v4 proof (element-valued) ---
+// Mirror of Python batched_v4_lifted.serialize_v5. The u32 / vals / path
+// encodings are the SAME functions the base-field v4 wire uses
+// (crate::batched_v4::{w_u32, w_vals, w_path}); only rho and every
+// folded/terminal value change from a u32 to a full 136-byte F_{FP^34} element.
+pub const MAGIC_V5: &[u8] = b"KUN-BATCH-V5\0";
+
+fn w_elems(out: &mut Vec<u8>, vs: &[ef::Elem]) {
+    crate::batched_v4::w_u32(out, vs.len() as u32);
+    for v in vs.iter() {
+        out.extend_from_slice(&encode_elem(v));
+    }
+}
+
+pub fn serialize_v5(pr: &BatchedProofLifted) -> Vec<u8> {
+    use crate::batched_v4::{w_path, w_u32, w_vals};
+    let mut out: Vec<u8> = Vec::new();
+    out.extend_from_slice(MAGIC_V5);
+    w_u32(&mut out, pr.trace_count as u32);
+    w_u32(&mut out, pr.n0 as u32);
+    w_u32(&mut out, pr.final_size as u32);
+    w_u32(&mut out, pr.q as u32);
+    w_u32(&mut out, pr.fold_factor as u32);
+    out.extend_from_slice(&pr.root0);
+    out.extend_from_slice(&encode_elem(&pr.rho));
+    w_u32(&mut out, pr.round_roots.len() as u32);
+    for r in pr.round_roots.iter() {
+        out.extend_from_slice(r);
+    }
+    w_elems(&mut out, &pr.final_values);
+    w_u32(&mut out, pr.queries.len() as u32);
+    for qp in pr.queries.iter() {
+        w_u32(&mut out, qp.idx0 as u32);
+        w_u32(&mut out, qp.group0.len() as u32);
+        for g in qp.group0.iter() {
+            w_vals(&mut out, g);
+        }
+        let p0: Vec<(u8, Vec<u8>)> = qp.path0.iter().map(|(s, h)| (*s, h.to_vec())).collect();
+        w_path(&mut out, &p0);
+        w_u32(&mut out, qp.levels.len() as u32);
+        for lq in qp.levels.iter() {
+            w_elems(&mut out, &lq.values);
+            let lp: Vec<(u8, Vec<u8>)> = lq.path.iter().map(|(s, h)| (*s, h.to_vec())).collect();
+            w_path(&mut out, &lp);
+        }
+        w_u32(&mut out, qp.chain_roots.len() as u32);
+        for cr in qp.chain_roots.iter() {
+            out.extend_from_slice(cr);
+        }
+        w_elems(&mut out, &qp.last_level);
+        w_elems(&mut out, &qp.terminal_values);
+    }
+    out
+}
+
+#[cfg(test)]
+mod wire_v5_tests {
+    use super::*;
+
+    fn _t() -> Vec<Vec<u64>> {
+        (0..2u64)
+            .map(|t| (0..16u64).map(|i| ((t + 1) * (i * i % 97)) % P).collect())
+            .collect()
+    }
+
+    #[test]
+    fn wire_v5_magic_determinism_and_rho_element() {
+        let prf = prove(&_t(), 16, 4, 2, 2).expect("prove");
+        let a = serialize_v5(&prf);
+        let b = serialize_v5(&prf);
+        assert_eq!(a, b, "serialize_v5 must be deterministic");
+        assert_eq!(&a[..12], b"KUN-BATCH-V5");
+        assert_eq!(a[12], 0u8, "MAGIC_V5 is NUL terminated");
+        let base = 13 + 20 + 192;
+        assert_eq!(&a[base..base + 136], &encode_elem(&prf.rho)[..],
+                   "rho must travel as a full 136-byte element");
+        assert!(a.len() > base + 136);
+    }
+
+    #[test]
+    fn wire_v5_is_dominated_by_element_payload() {
+        let prf = prove(&_t(), 16, 4, 2, 2).expect("prove");
+        let wire = serialize_v5(&prf);
+        let (ok, why) = verify(&prf);
+        assert!(ok, "{}", why);
+        assert!(wire.len() > 136 * prf.final_values.len(),
+                "element payload must dominate the wire");
+    }
+}

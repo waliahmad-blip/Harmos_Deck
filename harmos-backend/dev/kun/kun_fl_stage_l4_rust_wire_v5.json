@@ -1,0 +1,31 @@
+{
+  "added": {
+    "harmos-kun-rs/Cargo.toml": "[[bin]] kun_b4_wire",
+    "harmos-kun-rs/src/batched_v4.rs": "w_u32 / w_vals / w_path made pub (no behaviour change) - REUSED, not re-derived",
+    "harmos-kun-rs/src/batched_v4_lifted.rs": "serialize_v5 + MAGIC_V5 + w_elems + 2 tests (wire_v5_tests)",
+    "harmos-kun-rs/src/bin/kun_b4_wire.rs": "new bin: prints wire <hex> for a lifted v4 proof",
+    "tests/test_kun_batched_v4_lifted_proof_parity.py": "test_wire_v5_byte_parity_python_vs_rust"
+  },
+  "figure_scope": {
+    "published_end_to_end": 39.584962501169024,
+    "python_deep": 408.0,
+    "python_end_to_end": 408.0,
+    "python_v4": 408.0,
+    "reason": "the published number waits for L5 (i300 record + doc + claim surface regenerated from the generators)",
+    "rust_shipped_prover": "no switch exists in the rust crate; the shipped-prover question is a separate landing",
+    "rust_wire": "v5 byte parity proven"
+  },
+  "head_before": "fb8626f6",
+  "known_gaps_disclosed": [
+    "under ON, fri.deep_statement_commitment still returns the base-field root while prove_deep is lifted",
+    "recursion.witness_from_query / batched_r1cs still index v4 values as base-field ints - recursion gating",
+    "relation_link3._tamper calls kb.batched_verify_v3, which does not exist in batched.py (pre-existing)",
+    "cuda_fri is R4-only (128-byte leaves) - the one deselected pre-existing red"
+  ],
+  "not_claimed": "512-bit claim unchanged; capacity-2048 sponge, v4 index audit and batched proofs still open",
+  "parity": {
+    "fingerprint": "unchanged, still matching",
+    "wire_v5": "python serialize_v5 == rust serialize_v5, byte identical on the same traces"
+  },
+  "stage": "KUN-FL install L4 - Rust wire v5 for the lifted batched v4 + python<->rust byte parity"
+}

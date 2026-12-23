@@ -89,3 +89,30 @@ def test_proof_carries_full_elements_and_the_python_side_agrees():
         assert all(len(e) == DEG for e in qp.terminal_values)
         assert all(len(e) == DEG for e in qp.last_level)
     assert pr.rho != B._embed(pr.rho[0])
+
+
+
+# --- KUN-FL L4: wire v5 byte parity (python serialize_v5 vs rust serialize_v5) ---
+_RUST_WIRE_BIN = os.path.join(_ROOT, "..", "harmos-kun-rs", "target", "debug", "kun_b4_wire")
+
+
+def _run_wire(lines):
+    assert os.path.exists(_RUST_WIRE_BIN), (
+        "rust wire bin missing: cargo build --bin kun_b4_wire (%s)" % _RUST_WIRE_BIN)
+    proc = subprocess.run([_RUST_WIRE_BIN], input="\n".join(lines) + "\n",
+                          capture_output=True, text=True, timeout=300)
+    assert proc.returncode == 0, "rust wire bin failed: %s" % proc.stderr
+    return [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
+
+
+def test_wire_v5_byte_parity_python_vs_rust():
+    traces = _traces()
+    pr = B.batched_prove_v4_lifted(traces, n0=64, final_size=8, q=2, fold_factor=2)
+    py_hex = B.serialize_v5(pr).hex()
+    line = "wire 64 8 2 2 %s" % ";".join(",".join(str(v) for v in tr) for tr in traces)
+    out = _run_wire([line])
+    assert len(out) == 2, "expected 2 response lines, got %r" % (out,)
+    assert out[0].startswith("wire "), out[0]
+    assert out[0][5:] == py_hex, "wire v5 byte drift between python and rust"
+    parts = out[1].split(" ")
+    assert parts[0] == "verify" and parts[1] == "true" and parts[2] == "ok", out[1]

@@ -442,18 +442,18 @@ mod tests {
 // --- wire format v4 (S51) -------------------------------------------------
 pub const MAGIC_V4: &[u8] = b"KUN-BATCH-V4\0";
 
-fn w_u32(out: &mut Vec<u8>, v: u32) {
+pub fn w_u32(out: &mut Vec<u8>, v: u32) {
     out.extend_from_slice(&v.to_be_bytes());
 }
 
-fn w_vals(out: &mut Vec<u8>, vs: &[u64]) {
+pub fn w_vals(out: &mut Vec<u8>, vs: &[u64]) {
     w_u32(out, vs.len() as u32);
     for v in vs {
         w_u32(out, *v as u32);
     }
 }
 
-fn w_path(out: &mut Vec<u8>, entries: &[(u8, Vec<u8>)]) {
+pub fn w_path(out: &mut Vec<u8>, entries: &[(u8, Vec<u8>)]) {
     w_u32(out, entries.len() as u32);
     for (side, sib) in entries {
         out.push(*side);
