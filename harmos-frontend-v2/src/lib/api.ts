@@ -1422,6 +1422,11 @@ export const gateway = {
     receiptVerify: (receiptId: string) =>
       api.requestAs<Baz>(`/v1/receipts/${encodeURIComponent(receiptId)}/verify`, null),
   },
+
+  // ── KUN claim status (public, read-only, registry-derived) ──────────
+  kun: {
+    claimStatus: () => api.requestAs<Baz>("/v1/kun/claim-status", null),
+  },
 };
 
 // ═════════════════════════════════════════════════════════════════════

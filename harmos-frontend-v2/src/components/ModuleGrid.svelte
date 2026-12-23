@@ -18,6 +18,7 @@
     { id: "cockpit", name: "Cockpit", role: "OPERATIONS", accent: "#10b981", icon: "⊞", desc: "Live agents, escrow balances and receipts" },
     { id: "studio", name: "Studio", role: "WORKFLOWS", accent: "#a855f7", icon: "⌘", desc: "Build verifiable workflows and contracts" },
     { id: "explorer", name: "Explorer", role: "RECEIPT LEDGER", accent: "#38bdf8", icon: "⌕", desc: "Search and audit every signed receipt" },
+    { id: "kun", name: "KUN Claims", role: "CLAIM STATUS", accent: "#fb7185", icon: "⟁", desc: "Registry-computed claim status and open gates" },
   ];
 </script>
 

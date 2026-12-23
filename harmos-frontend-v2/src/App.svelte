@@ -57,6 +57,7 @@
     forge: () => import("./routes/ProofForge.svelte"),
     waitlist: () => import("./routes/Waitlist.svelte"),
     watchtower: () => import("./routes/ask/AskWatchtower.svelte"),
+    kun: () => import("./routes/KunClaims.svelte"),
   };
   const loaded = new Map<string, Promise<{ default: Component<any> }>>();
   function screen(name: string): Promise<{ default: Component<any> }> {
@@ -193,6 +194,7 @@
       case "/waitlist": return "waitlist";
       case "/watchtower": return "watchtower";
       case "/profile":  return "profile";
+      case "/kun":      return "kun";
       default:          return "landing";
     }
   });

@@ -69,11 +69,12 @@
     { id: "custodian", name: "CUSTODIAN", icon: "⬡", accent: "var(--aegis)",   hasRoute: true },
     { id: "herald",    name: "HERALD",    icon: "⌁", accent: "var(--harmos)",  hasRoute: true },
     { id: "agora",     name: "AGORA",     icon: "⬢", accent: "var(--noorix)",  hasRoute: true },
+    { id: "kun",       name: "KUN",       icon: "⟁", accent: "var(--alert)",   hasRoute: true },
   ];
 
   // CHRONICLE has no dedicated route page either — the FocusOverlay owns
   // its deep surface (DAG explorer), same as CORE and REALM.
-  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora"]);
+  const ROUTE_SET = new Set(["synod", "oracle", "genesis", "citadel", "conduit", "machina", "stamp", "fleet", "sentinel", "verdict", "custodian", "herald", "agora", "kun"]);
 
   /** Honest per-item status: live pull landed / gateway up / offline. */
   function status(id: string): "live" | "sim" | "mock" {
