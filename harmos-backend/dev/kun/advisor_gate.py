@@ -285,9 +285,18 @@ from harmos.lib.kun import batched_v4 as _v4  # noqa: E402
 import copy as _copy  # noqa: E402
 _tr = [[(t + 1) * (i * i % 97) % _v4.P for i in range(64)] for t in range(2)]
 _pr4 = _v4.batched_prove_v4(_tr, n0=64, final_size=8, q=2, fold_factor=2)
+def _kz_bump(v):
+    """Tamper ONE COEFFICIENT of a terminal value. Works for a base-field int AND
+    for a full F_{FP^34} element: KUN-FL L3 lifted the v4 value type, so the
+    tamper bumps a coefficient instead of the whole value."""
+    if isinstance(v, (tuple, list)):
+        return ((v[0] + 1) % _v4.P,) + tuple(v[1:])
+    return (v + 1) % _v4.P
+
+
 _ok4, _why4 = _v4.batched_verify_v4(_pr4)
 _bad4 = _copy.deepcopy(_pr4)
-_bad4.queries[0].terminal_values[0] = (_bad4.queries[0].terminal_values[0] + 1) % _v4.P
+_bad4.queries[0].terminal_values[0] = _kz_bump(_bad4.queries[0].terminal_values[0])
 _bok4, _bwhy4 = _v4.batched_verify_v4(_bad4)
 chk("D19 v4 batched path (ext_field34 + width-34 draws + HARMOS-W1536): roundtrip + tail tamper",
     _ok4 is True and _why4 == "ok" and _bok4 is False and _bwhy4 == "fold_full_tail"
@@ -300,7 +309,7 @@ _q300_proof.profile = pr.KUN_Q300_EXP
 _q300_res = pr.verify(_EIG, {"matrix": ((2.0, 0.0), (0.0, 3.0)), "eigenvalue": 2.0,
                              "vector": (1.0, 0.0)}, [pr.KUN_Q300_EXP], _q300_proof)
 _q300_bad = _copy.deepcopy(_q300_proof)
-_q300_bad.queries[0].terminal_values[0] = (_q300_bad.queries[0].terminal_values[0] + 1) % _v4.P
+_q300_bad.queries[0].terminal_values[0] = _kz_bump(_q300_bad.queries[0].terminal_values[0])
 _q300_bad.profile = pr.KUN_Q300_EXP
 _q300_res_bad = pr.verify(_EIG, {"matrix": ((2.0, 0.0), (0.0, 3.0)), "eigenvalue": 2.0,
                                  "vector": (1.0, 0.0)}, [pr.KUN_Q300_EXP], _q300_bad)
@@ -386,11 +395,18 @@ chk("A12 deep challenge: FriConfig.challenge_bits == MEASURED consumed alphabet 
 _kz_alpha = _kz_cs.alpha_ext34(bytes(range(64)), 2)
 _kz_c1 = _kz_b4._fold([0, 1, 0, 0], _kz_alpha, 4)[0]
 _kz_fig = json.loads((BACKEND / "dev" / "kun" / "kun_i300_figure_established.json").read_text(encoding="utf-8"))
-chk("D25 v4 consumed alphabet is base-field (measured) and no quoted figure exceeds it",
-    0 <= _kz_c1 < FP and _kz_c1 == _kz_alpha[0]
-    and _kz_fig["layers"]["deep_fri_current"]["config"]["challenge_bits"] <= math.log2(FP) + 1e-6
-    and _kz_fig["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"] <= math.log2(FP) + 1e-6,
-    "c1=%d alpha0=%d log2(FP)=%.6f" % (_kz_c1, _kz_alpha[0], math.log2(FP)))
+_kz_v4_bits = _kz_fe.consumed_alphabet_bits()
+_kz_c1_deg = len(_kz_c1) if isinstance(_kz_c1, (tuple, list)) else -1
+chk("D25 v4 consumed alphabet is the INSTALLED F_{FP^34} element (measured) and no quoted figure exceeds it",
+    _kz_c1_deg == 34
+    and all(isinstance(_c, int) and 0 <= _c < FP for _c in _kz_c1)
+    and abs(_kz_v4_bits - 34 * math.log2(FP)) < 1e-9
+    and _kz_fig["layers"]["deep_fri_current"]["config"]["challenge_bits"] <= _kz_v4_bits + 1e-6
+    and _kz_fig["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"] <= _kz_v4_bits + 1e-6,
+    "deg=%d bits=%.12f quoted_deep=%s quoted_v4=%s"
+    % (_kz_c1_deg, _kz_v4_bits,
+       _kz_fig["layers"]["deep_fri_current"]["config"]["challenge_bits"],
+       _kz_fig["layers"]["batched_v4"]["config"]["consumed_alphabet_bits"]))
 
 _kz_out = _kz_b4._fold([0, 1, 0, 0], _kz_alpha, 4)
 chk("D26 v4 fold carries the FULL F_{FP^34} element (no coefficient-0 projection)",

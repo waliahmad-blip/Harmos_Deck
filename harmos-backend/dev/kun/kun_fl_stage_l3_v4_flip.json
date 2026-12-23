@@ -1,0 +1,76 @@
+{
+  "figure_scope": {
+    "published_end_to_end": 39.584962501169024,
+    "python_deep": 408.0,
+    "python_end_to_end": 408.0,
+    "python_v4": 408.0,
+    "reason": "the published number waits for L4 (Rust) and L5 (publish); the i300 record is regenerated at L5",
+    "rust_shipped": "STILL BASE-FIELD - L4 not landed"
+  },
+  "fs_transcript_order": {
+    "crash_fix": "empty log no longer raises IndexError; it fails the checks instead",
+    "labels": [
+      "rho_base",
+      "rho_q",
+      "alpha"
+    ],
+    "record": "dev/kun/fs_transcript_order_audit_record.json regenerated from the live tool",
+    "tool": "dev/kun/fs_transcript_order_audit.py now instruments challenge_sites._ext34_draw (the INSTALLED lifted draw path) and classifies by tag+arity"
+  },
+  "gate": {
+    "D25": "re-pinned onto the INSTALLED F_{FP^34} alphabet",
+    "D26": "GREEN - the check text was NOT edited",
+    "after": "58/58, fail set empty",
+    "before": "57/58 {D26 red}",
+    "tamper": "gate D19/D20 + test_kun_q300_verifier bump ONE COEFFICIENT; expected reason fold_full_tail unchanged"
+  },
+  "head_before": "55dce08c",
+  "installed": {
+    "adapters": [
+      "v4_prove_lifted",
+      "v4_verify_lifted",
+      "v4_fold_lifted",
+      "v4_combine_lifted",
+      "v4_serialize_v5",
+      "v4_deserialize_v5"
+    ],
+    "batched.py": "rebinds batched_prove/verify/serialize to _v4.* by module attribute lookup at call time, so the *_legacy pin on batched_v4 propagates to the batched.* surface",
+    "batched_v4 guards": [
+      "batched_prove_v4",
+      "batched_verify_v4",
+      "serialize_v4",
+      "deserialize_v4",
+      "_fold",
+      "_combine_ext"
+    ],
+    "legacy twins": [
+      "batched_prove_v4_legacy",
+      "batched_verify_v4_legacy",
+      "serialize_v4_legacy",
+      "deserialize_v4_legacy",
+      "_fold_legacy",
+      "_combine_ext_legacy"
+    ]
+  },
+  "known_gaps_disclosed": [
+    "under ON, fri.deep_statement_commitment still returns the base-field root while prove_deep is lifted",
+    "recursion.witness_from_query / batched_r1cs still index v4 values as base-field ints - recursion gating",
+    "relation_link3._tamper calls kb.batched_verify_v3, which does not exist in batched.py (pre-existing; the try/except turns the AttributeError into 'rejected')"
+  ],
+  "not_claimed": "512-bit claim unchanged; capacity-2048 sponge, v4 index audit and batched proofs still open",
+  "pins": [
+    "test_kun_batched_v4.py",
+    "test_kun_batched_v4_wire.py",
+    "test_kun_batched_v4_diff.py",
+    "test_kun_transcript_widths_v4.py",
+    "test_kun_batched_full_tail.py",
+    "test_kun_r1_full_equality_check.py"
+  ],
+  "stage": "KUN-FL install L3 - batched v4 flip (Python) + wire v5",
+  "wire": {
+    "magic": "KUN-BATCH-V5",
+    "reused": "batched_v4._w_u32 / _w_vals / _w_path / _R (not re-invented)",
+    "rho": "F_{FP^34} element (136 B)",
+    "values": "elements via encode_elem; group0 stays base-field u32"
+  }
+}

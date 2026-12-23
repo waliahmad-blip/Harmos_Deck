@@ -89,3 +89,48 @@ def test_synthetic_fixture_updated_to_include_final_size():
             outer_roots=[b"\x01" * 64, b"\x02" * 64],
             final_values=[9], chain_roots=[bytes([3]) * 64] * (1))
     assert "final_size" in str(exc.value)
+
+
+# --- KUN-FL L3: pin this file to the BASE-FIELD v4 entry points ---
+# kun_fl_install.ON is now True, so the shipped v4 names (and the batched.py
+# wrappers that delegate to them) route to the LIFTED path (element-valued
+# fold/combine, rho as an element, wire v5). This file characterises BASE-FIELD
+# v4 semantics, so it is pinned to the *_legacy twin.
+import sys as _v4_sys
+import pytest as _v4_pytest
+
+_V4_PINS = ("batched_prove_v4", "batched_verify_v4", "serialize_v4", "deserialize_v4",
+            "_fold", "_combine_ext")
+
+
+def _v4_targets():
+    _g = globals()
+    _c = [_v4_sys.modules.get("harmos.lib.kun.batched_v4")]
+    for _n in ("B", "_B", "B4", "V4", "batched_v4", "module"):
+        _c.append(_g.get(_n))
+    for _o in list(_g.values()):
+        if hasattr(_o, "serialize_v4_legacy") and hasattr(_o, "batched_prove_v4_legacy"):
+            _c.append(_o)
+    _seen, _out = set(), []
+    for _o in _c:
+        if _o is None or id(_o) in _seen:
+            continue
+        if hasattr(_o, "serialize_v4_legacy"):
+            _seen.add(id(_o))
+            _out.append(_o)
+    return _out
+
+
+@_v4_pytest.fixture(autouse=True)
+def _v4_pin_base_field_legacy(monkeypatch):
+    for _o in _v4_targets():
+        for _b in _V4_PINS:
+            _leg = getattr(_o, _b + "_legacy", None)
+            if _leg is not None:
+                monkeypatch.setattr(_o, _b, _leg, raising=False)
+
+
+# NOTE (KUN-FL L3): recursion.witness_from_query and batched_r1cs still index the
+# v4 values as base-field ints (int(qp.terminal_values[i])). Wiring the recursion
+# witness to the LIFTED element is the recursion-gating item, NOT an accident -
+# so this equality check runs against the base-field v4 prover until that lands.

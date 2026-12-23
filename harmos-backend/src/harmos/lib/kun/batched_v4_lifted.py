@@ -393,3 +393,91 @@ def proof_size(pr) -> dict:
             paths += sum(len(e[1]) for e in lq.path)
         paths += sum(len(e[1]) for e in qp.path0)
     return {"value_bytes": vals, "path_bytes": paths, "total_bytes": vals + paths}
+
+
+# --- KUN-FL L3: wire v5 for the LIFTED v4 proof (element-valued) ---
+# v4 wrote rho as one u32 and every value as a u32. v5 carries rho and every
+# folded/terminal value as a FULL F_{FP^34} element (34 coefficients through
+# encode_elem), while the base-field trace payload (group0) stays u32. The
+# u32 / root / path encodings are REUSED verbatim from batched_v4 so the two
+# wires agree on everything that did not change.
+MAGIC_V5 = b"KUN-BATCH-V5\x00"
+ELEM_BYTES = DEG * 4
+
+
+def decode_elem(b: bytes):
+    """Inverse of encode_elem, validated by round-trip (no endianness guess)."""
+    if len(b) != ELEM_BYTES:
+        raise ValueError("element must be %d bytes, got %d" % (ELEM_BYTES, len(b)))
+    for _order in ("big", "little"):
+        _v = tuple(int.from_bytes(b[4 * _i:4 * _i + 4], _order) for _i in range(DEG))
+        if encode_elem(_v) == b:
+            return _v
+    raise ValueError("element bytes do not round-trip through encode_elem")
+
+
+def _v5_elems(vs) -> bytes:
+    from harmos.lib.kun import batched_v4 as _B4
+    return _B4._w_u32(len(vs)) + b"".join(encode_elem(v) for v in vs)
+
+
+def serialize_v5(pr) -> bytes:
+    from harmos.lib.kun import batched_v4 as _B4
+    out = bytearray()
+    out += MAGIC_V5
+    for _v in (pr.trace_count, pr.n0, pr.final_size, pr.q, pr.fold_factor):
+        out += _B4._w_u32(_v)
+    out += bytes(pr.root0)
+    out += encode_elem(pr.rho)
+    out += _B4._w_u32(len(pr.round_roots))
+    for _r in pr.round_roots:
+        out += bytes(_r)
+    out += _v5_elems(pr.final_values)
+    out += _B4._w_u32(len(pr.queries))
+    for _qp in pr.queries:
+        out += _B4._w_u32(_qp.idx0)
+        out += _B4._w_u32(len(_qp.group0))
+        for _g in _qp.group0:
+            out += _B4._w_vals(_g)
+        out += _B4._w_path(_qp.path0)
+        out += _B4._w_u32(len(_qp.levels))
+        for _lq in _qp.levels:
+            out += _v5_elems(_lq.values)
+            out += _B4._w_path(_lq.path)
+        out += _B4._w_u32(len(_qp.chain_roots))
+        for _cr in _qp.chain_roots:
+            out += bytes(_cr)
+        out += _v5_elems(_qp.last_level)
+        out += _v5_elems(_qp.terminal_values)
+    return bytes(out)
+
+
+def deserialize_v5(data: bytes):
+    from harmos.lib.kun import batched_v4 as _B4
+    r = _B4._R(data)
+    if r.raw(len(MAGIC_V5)) != MAGIC_V5:
+        raise ValueError("bad magic")
+    tc, n0, fs, q, f = r.u32(), r.u32(), r.u32(), r.u32(), r.u32()
+    root0 = r.raw(192)
+    rho = decode_elem(r.raw(ELEM_BYTES))
+    round_roots = r.roots()
+    final_values = [decode_elem(r.raw(ELEM_BYTES)) for _ in range(r.u32())]
+    queries = []
+    for _ in range(r.u32()):
+        idx0 = r.u32()
+        group0 = [r.vals() for _ in range(r.u32())]
+        path0 = r.path()
+        levels = []
+        for _ in range(r.u32()):
+            vals = [decode_elem(r.raw(ELEM_BYTES)) for _ in range(r.u32())]
+            pth = r.path()
+            levels.append(LevelQuery(values=vals, path=pth))
+        chain_roots = r.roots()
+        last_level = [decode_elem(r.raw(ELEM_BYTES)) for _ in range(r.u32())]
+        terminal_values = [decode_elem(r.raw(ELEM_BYTES)) for _ in range(r.u32())]
+        queries.append(QueryProof(idx0, group0, path0, levels, chain_roots,
+                                  last_level, terminal_values))
+    if r.i != len(data):
+        raise ValueError("trailing bytes")
+    return BatchedProofV4Lifted(tc, n0, fs, q, f, root0, rho, round_roots,
+                                final_values, queries)

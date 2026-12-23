@@ -1,44 +1,46 @@
 {
-  "sequence": [
-    "rho_base_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "rho_q_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "rho_q_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34"
-  ],
-  "expected": [
-    "rho_base_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "rho_q_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "rho_q_ext34",
-    "alpha_ext34",
-    "alpha_ext34",
-    "alpha_ext34"
-  ],
-  "rounds": 3,
-  "checks": {
-    "first_draw_is_rho_base": true,
-    "exactly_one_rho_base": true,
-    "rho_base_takes_one_arg": true,
-    "rho_q_takes_two_args": true,
-    "alpha_takes_two_args": true,
-    "rho_q_count_equals_q": true,
-    "alpha_count_is_r_times_(q+1)": true,
-    "exact_expected_sequence": true
-  },
   "all_checks_pass": true,
-  "status": "IMPLEMENTATION premise checked by instrumentation; the FS transcript-order argument itself is still unwritten",
-  "figure_or_gate_change": "none"
+  "checks": {
+    "alpha_count_is_r_times_(q+1)": true,
+    "alpha_takes_two_args": true,
+    "exact_expected_sequence": true,
+    "exactly_one_rho_base": true,
+    "first_draw_is_rho_base": true,
+    "no_unknown_draws": true,
+    "rho_base_takes_one_arg": true,
+    "rho_q_count_equals_q": true,
+    "rho_q_takes_two_args": true
+  },
+  "expected": [
+    "rho_base",
+    "alpha",
+    "alpha",
+    "alpha",
+    "rho_q",
+    "alpha",
+    "alpha",
+    "alpha",
+    "rho_q",
+    "alpha",
+    "alpha",
+    "alpha"
+  ],
+  "figure_or_gate_change": "none",
+  "instrumented": "challenge_sites._ext34_draw (the INSTALLED lifted draw path)",
+  "rounds": 3,
+  "sequence": [
+    "rho_base",
+    "alpha",
+    "alpha",
+    "alpha",
+    "rho_q",
+    "alpha",
+    "alpha",
+    "alpha",
+    "rho_q",
+    "alpha",
+    "alpha",
+    "alpha"
+  ],
+  "status": "IMPLEMENTATION premise checked by instrumentation; the FS transcript-order argument itself is still unwritten"
 }

@@ -25,7 +25,10 @@ def test_q300_accepts_a_real_v4_proof():
 
 def test_q300_rejects_a_tampered_v4_proof():
     proof = _q300_proof()
-    proof.queries[0].terminal_values[0] = (proof.queries[0].terminal_values[0] + 1) % V.P
+    _v = proof.queries[0].terminal_values[0]
+    # KUN-FL L3: the v4 value type is the full F_{FP^34} element; bump ONE
+    # COEFFICIENT so the tamper stays a tamper and stays rejected.
+    proof.queries[0].terminal_values[0] = (((_v[0] + 1) % V.P,) + tuple(_v[1:])) if isinstance(_v, (tuple, list)) else ((_v + 1) % V.P)
     r = pr.verify(EXACT_EIGENPAIR_V1, PI, [pr.KUN_Q300_EXP], proof)
     assert isinstance(r, pr.Rejection)
     assert "fold_full_tail" in r.reason

@@ -56,3 +56,32 @@ def verify_deep_lifted(proof, min_queries=None, statement_root=None):
         folded_values=tuple(proof.folded_values),
     )
     return _D.verify_deep_ext(p, min_queries=min_queries, statement_root=statement_root)
+
+
+# --- KUN-FL L3: batched v4 adapters (the shipped v4 names route here when ON) ---
+from harmos.lib.kun import batched_v4_lifted as _B4L  # noqa: E402
+
+
+def v4_fold_lifted(vals, alpha, f):
+    return _B4L._fold(vals, alpha, f)
+
+
+def v4_combine_lifted(rho, payload):
+    return _B4L._combine(rho, payload)
+
+
+def v4_prove_lifted(traces, n0=64, final_size=8, q=2, fold_factor=2):
+    return _B4L.batched_prove_v4_lifted(traces, n0=n0, final_size=final_size,
+                                        q=q, fold_factor=fold_factor)
+
+
+def v4_verify_lifted(pr):
+    return _B4L.batched_verify_v4_lifted(pr)
+
+
+def v4_serialize_v5(pr):
+    return _B4L.serialize_v5(pr)
+
+
+def v4_deserialize_v5(data):
+    return _B4L.deserialize_v5(data)
