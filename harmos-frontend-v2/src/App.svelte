@@ -14,7 +14,6 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, type Component } from "svelte";
   import BootSequence from "./components/BootSequence.svelte";
-  import GateLock from "./components/GateLock.svelte";
   import LockOverlay from "./components/LockOverlay.svelte";
   import HarmosAgent from "./components/HarmosAgent.svelte";
   import AudioToggle from "./components/AudioToggle.svelte";
@@ -75,11 +74,8 @@
   import { api } from "./lib/api";
   import { route } from "./lib/router.svelte";
   import { skipBoot, publicFunnel } from "./lib/deepLink";
-  import { checkTrust } from "./lib/trustGate";
 
-  // Observer mode = the deck is open to the eyes, closed to the hands.
-  // Fails safe: ANY non-story phase while locked resolves to observer,
-  // never to open access.
+  // Real session flag synced to api.hasToken() and auth events (no glyph keypad).
   const isObserver = $derived(!gate.unlocked && gate.phase !== "story" && gate.phase !== "splash");
 
   // On a successful sovereign unlock, resume the exact control the visitor
@@ -97,16 +93,22 @@
   // /verify/:id stays public: a receipt must verify for anyone, anywhere.
   // Both render outside the deck shell, below.
 
-  onMount(async () => {
-    // Returning sovereign on a trusted device — skip story and observer
-    // mode entirely; the deck opens directly, exactly as GateLock left it.
-    if (await checkTrust()) {
-      gate.unlocked = true;
-      gate.phase = "deck";
-    } else if (skipBoot(route.path, false)) {
-      // Deep link: any declared #/route opens directly on its screen.
+  onMount(() => {
+    const syncAuth = () => {
+      gate.unlocked = api.hasToken();
+    };
+    syncAuth();
+    // Deep link or existing session skips the boot narrative cleanly.
+    if (gate.unlocked || skipBoot(route.path, false)) {
       gate.phase = "deck";
     }
+    const onAuth = () => syncAuth();
+    window.addEventListener("harmos-auth-ok", onAuth);
+    window.addEventListener("harmos-auth-required", onAuth);
+    return () => {
+      window.removeEventListener("harmos-auth-ok", onAuth);
+      window.removeEventListener("harmos-auth-required", onAuth);
+    };
   });
 
   /**
@@ -114,24 +116,10 @@
    * handlers fire. Navigation clicks pass; every other interactive click
    * is swallowed and answered with the sovereign lock overlay.
    */
-  function observerIntercept(e: MouseEvent): void {
-    if (!isObserver) return;
-    // Public funnels (enrolment / ask / verify) are anonymous first-class:
-    // their actions are not observer-locked (LANE 2).
+  function observerIntercept(_e: MouseEvent): void {
+    // Glyph keypad gate retired: browsing, search, filters, sign-in, and public
+    // tools stay interactive; protected backend calls enforce JWT auth directly.
     if (publicFunnel(route.path)) return;
-    const t = e.target;
-    if (!(t instanceof Element)) return;
-    // [data-tour-ui] — the onboarding tour's own controls (NEXT/BACK/EXIT,
-    // dim) pass so the tutorial can complete; every other interactive
-    // element still summons the lock, during AND after the tour.
-    if (t.closest('[data-nav], a[href^="#"], a[target="_blank"], [data-tour-ui]')) return;
-    const target = t.closest('button, a, input, select, textarea, summary, [role="button"]');
-    if (target) {
-      e.preventDefault();
-      e.stopPropagation();
-      gate.pendingClick = target as HTMLElement;
-      gate.lockOpen = true;
-    }
   }
 
   // Auto-heal stale tabs: a cached index.html can point at chunk hashes a
@@ -307,9 +295,9 @@
          gatekeeper never swallows its own VERIFY summon. -->
     <div class="observer-bar mono" role="status">
       <span class="ob-dot" aria-hidden="true"></span>
-      <span class="ob-text">OBSERVER MODE · tour freely · every action requires sovereign clearance</span>
-      <a class="ob-forge mono" href="#/forge">FORGE &#9656;</a>
-        <button class="ob-verify mono" onclick={() => (gate.lockOpen = true)} type="button">VERIFY &#9656;</button>
+      <span class="ob-text">READ-ONLY SESSION · browse freely · sign in for protected actions</span>
+      <a class="ob-forge mono" href="#/modules">DIRECTORY ▸</a>
+      <a class="ob-verify mono" href="#/auth">SIGN IN ▸</a>
     </div>
     {#if gate.lockOpen}
       <LockOverlay />

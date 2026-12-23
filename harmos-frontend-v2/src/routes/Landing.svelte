@@ -140,8 +140,7 @@
     return `SYNC #${String(n % 10000).padStart(4, "0")}`;
   });
 
-  function enter(id: string, operator = false): void {
-    if (operator && !gate.unlocked) { gate.lockOpen = true; return; }
+  function enter(id: string, _operator = false): void {
     go("/" + id);
   }
 
@@ -386,7 +385,7 @@
           <div class="core-badge">
             <span class="core-code mono">05 · [5] CORE</span>
             <span class="core-title font-display">Q-DECK</span>
-            <span class="core-state mono">{gate.unlocked ? "◈ UNLOCKED" : "◈ KEY LOCKED"}</span>
+            <span class="core-state mono">{gate.unlocked ? "◈ SESSION ACTIVE" : "◈ OPEN TO EXPLORE"}</span>
           </div>
         </button>
       </div>
@@ -497,7 +496,7 @@
               <div class="d-tag-row">
                 <span class="d-access mono">{activePortal.operator ? "OPERATOR SANCTUM" : "PUBLIC THRESHOLD"}</span>
                 {#if activePortal.operator}
-                  <span class="d-lock mono" class:open={gate.unlocked}>{gate.unlocked ? "◈ UNLOCKED" : "◈ SOVEREIGN LOCK"}</span>
+                  <span class="d-lock mono" class:open={gate.unlocked}>{gate.unlocked ? "◈ SESSION ACTIVE" : "◈ SIGN IN FOR ACTIONS"}</span>
                 {/if}
               </div>
               <h2 class="d-name font-display">{activePortal.name}</h2>
@@ -509,7 +508,7 @@
 
         <button type="button" class="d-cta mono"
                 onclick={() => enter(activePortal.id, activePortal.operator)}>
-          <span>{activePortal.operator && !gate.unlocked ? "UNLOCK TO ENTER" : activePortal.cta}</span>
+          <span>{activePortal.cta}</span>
           <i>→</i>
         </button>
       </article>

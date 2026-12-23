@@ -1,32 +1,59 @@
 <script lang="ts">
-  // ═════════════════════════════════════════════════════════════════════
-  // Auth — HARMOS Q-DECK OPERATOR GATEWAY · Phase 11
-  // ─────────────────────────────────────────────────────────────────────
-  // The identity surface. Operators and founders log in here to receive
-  // their JWT (role + plan). The page handles: login (operator/founder),
-  // MFA verification (if the gateway returns an MFA challenge), and a
-  // session establishment flow that writes the token to the api client.
-  //
-  // DATA SOURCES (LIVE — the gateway serves auth today)
-  //   POST /v1/auth/operator-login  → JWT + role + plan
-  //   POST /v1/auth/founder-login    → JWT + role + plan (elevated)
-  //
-  // A11Y CONTRACT
-  //   role=main with aria-label; labels bound to inputs; error announced
-  //   via aria-live; keyboard: TAB walks fields, Enter submits, ESC
-  //   returns to landing.
-  //
-  // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
-  // ═════════════════════════════════════════════════════════════════════
+  // Auth — Harmos Operator Gateway (canonical JWT + MFA + Passkey + Ledger).
+  // Adapts the orbital vault rings and 12 geometric glyphs from GateLock as
+  // live state-reactive graphics (no separate keypad gate or client bypass).
   import { onMount } from "svelte";
-  import { gateway, api } from "../lib/api";
+  import { api } from "../lib/api";
+  import { gate } from "../lib/gateState.svelte";
   import { go } from "../lib/router.svelte";
-  import { cockpit } from "../lib/cockpit.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
 
   import PasskeySignIn from "../components/PasskeySignIn.svelte";
   import IdentityEventLedger from "../components/IdentityEventLedger.svelte";
+
   type Mode = "login" | "mfa" | "success";
+
+  interface GlyphSpec {
+    id: number;
+    name: string;
+    shape:
+      | "cross"
+      | "diamond"
+      | "hexagon"
+      | "circle"
+      | "star"
+      | "triangle"
+      | "square"
+      | "ring"
+      | "bolt"
+      | "diamond2"
+      | "chevron"
+      | "eye";
+    rgb: string;
+  }
+
+  const GLYPHS: readonly GlyphSpec[] = [
+    { id: 0, name: "AETHER", shape: "cross", rgb: "0, 229, 255" },
+    { id: 1, name: "NEXUS", shape: "diamond", rgb: "168, 85, 247" },
+    { id: 2, name: "PRISM", shape: "hexagon", rgb: "245, 158, 11" },
+    { id: 3, name: "VORTEX", shape: "circle", rgb: "255, 77, 94" },
+    { id: 4, name: "SEED", shape: "star", rgb: "61, 240, 138" },
+    { id: 5, name: "CIPHER", shape: "triangle", rgb: "59, 130, 246" },
+    { id: 6, name: "SHARD", shape: "square", rgb: "236, 72, 153" },
+    { id: 7, name: "FLUX", shape: "ring", rgb: "249, 115, 22" },
+    { id: 8, name: "ZENITH", shape: "bolt", rgb: "20, 184, 166" },
+    { id: 9, name: "ECHO", shape: "diamond2", rgb: "139, 92, 246" },
+    { id: 10, name: "WRAITH", shape: "chevron", rgb: "6, 182, 212" },
+    { id: 11, name: "OMEGA", shape: "eye", rgb: "244, 63, 94" },
+  ];
+
+  const VAULT_STEPS = [
+    "Identity entered",
+    "Passphrase armed",
+    "Gateway handshake",
+    "MFA verified",
+    "Session sealed",
+  ];
 
   let mode = $state<Mode>("login");
   let email = $state("");
@@ -38,48 +65,88 @@
   let plan = $state("");
 
   const level = $derived(link.gatewayUp ? "live" : "mock");
-  $effect(() => { setProvenance("auth-page", level); });
+  $effect(() => {
+    setProvenance("auth-page", level);
+  });
 
-  // ── §1 · LOGIN — the two sovereign gates ─────────────────────────────
-  // Both gates post the same credential. The gateway's founder-login route
-  // delegates to the canonical login, so no separate elevation occurs here.
-  // the JWT goes to the api client (bearer) and the operator lands in
-  // the cockpit. MFA challenges (if the gateway returns one) flow to §2.
+  const emailReady = $derived(email.trim().includes("@") && email.trim().length >= 5);
+  const passReady = $derived(password.length >= 4);
+
+  const stage = $derived.by(() => {
+    if (mode === "success") return 5;
+    if (mode === "mfa") return 4;
+    if (busy) return 3;
+    if (passReady) return 2;
+    if (emailReady) return 1;
+    return 0;
+  });
+
+  const vaultState = $derived.by(() => {
+    if (mode === "success") return "sealed";
+    if (error) return "alert";
+    if (mode === "mfa") return "mfa";
+    if (busy) return "verifying";
+    if (emailReady || passReady) return "armed";
+    return "idle";
+  });
+
+  const litCount = $derived.by(() => {
+    if (mode === "success") return 12;
+    if (mode === "mfa") return 9;
+    if (busy) return 8;
+    if (emailReady && passReady) return 6;
+    if (emailReady) return 3;
+    return 1;
+  });
+
+  const stageLabel = $derived.by(() => {
+    if (mode === "success") return "SESSION SEALED";
+    if (error) return "AUTH REFUSED";
+    if (mode === "mfa") return "SECOND FACTOR";
+    if (busy) return "VERIFYING";
+    if (emailReady && passReady) return "READY TO SIGN";
+    if (emailReady) return "AWAITING PASSPHRASE";
+    return "AWAITING IDENTITY";
+  });
+
+  const tokenPresent = $derived(mode === "success" || api.hasToken());
 
   async function login(kind: "operator" | "founder"): Promise<void> {
     busy = true;
     error = "";
     try {
-      const res = kind === "operator"
-        ? await api.login(email, password)
-        : await (async () => {
-            // Founder login uses the same api class — the gateway route
-            // differs but the bearer contract is identical.
-            const r = await api.request<Record<string, unknown>>("/v1/auth/founder-login", {
-              method: "POST",
-              body: JSON.stringify({ email, password }),
-            }) as Record<string, unknown>;
-            const tok = typeof r.access_token === "string" ? r.access_token : "";
-            const role = typeof r.role === "string" ? r.role : "";
-            const plan = typeof r.plan === "string" ? r.plan : "";
-            // A privilege tier is issued by the gateway, never assumed here.
-            if (!tok || !role) throw new Error("login response carried no token or role: refusing to assume a tier");
-            return { access_token: tok, role, plan };
-          })();
+      const res =
+        kind === "operator"
+          ? await api.login(email, password)
+          : await (async () => {
+              const r = (await api.request<Record<string, unknown>>("/v1/auth/founder-login", {
+                method: "POST",
+                body: JSON.stringify({ email, password }),
+              })) as Record<string, unknown>;
+              const tok = typeof r.access_token === "string" ? r.access_token : "";
+              const rRole = typeof r.role === "string" ? r.role : "";
+              const rPlan = typeof r.plan === "string" ? r.plan : "";
+              if (!tok || !rRole) {
+                throw new Error("login response carried no token or role: refusing to assume a tier");
+              }
+              return { access_token: tok, role: rRole, plan: rPlan };
+            })();
 
-      api.setToken(res.access_token);
-      role = res.role;
-      plan = res.plan;
-
-      // MFA challenge detection: if the response includes an mfa_required
-      // flag or the token is absent, flow to the MFA step.
-      const mfaRequired = (res as unknown as Record<string, unknown>).mfa_required;
-      if (mfaRequired || !res.access_token) {
+      const mfaRequired = Boolean((res as unknown as Record<string, unknown>).mfa_required);
+      if (mfaRequired) {
+        api.clearToken();
+        gate.unlocked = false;
         mode = "mfa";
-        busy = false;
         return;
       }
+      if (!res.access_token || !res.role) {
+        throw new Error("login response carried no token or role: refusing to assume a tier");
+      }
 
+      api.setToken(res.access_token);
+      gate.unlocked = true;
+      role = res.role;
+      plan = res.plan;
       mode = "success";
     } catch (e) {
       error = e instanceof Error ? e.message : "AUTH FAILED — CHECK CREDENTIALS";
@@ -88,23 +155,24 @@
     }
   }
 
-  // ── §2 · MFA — the second key ────────────────────────────────────────
-  // When the gateway challenges for MFA, the 6-digit code form appears.
-  // This is the TOTP flow: the code validates against the operator's
-  // authenticator. On the running gateway this is SPEC — the form is
-  // real but honest about the gap.
-
   async function verifyMFA(): Promise<void> {
     busy = true;
     error = "";
     try {
-      // MFA verify route is LIVE — RFC 6238 TOTP against the operator authenticator.
       const r = await api.request<Record<string, unknown>>("/v1/auth/mfa/verify", {
         method: "POST",
         body: JSON.stringify({ email, code: mfaCode }),
       });
-      api.setToken(String(r.access_token ?? ""));
-      role = String(r.role ?? "OPERATOR");
+      const tok = typeof r.access_token === "string" ? r.access_token : "";
+      const rRole = typeof r.role === "string" ? r.role : "";
+      const rPlan = typeof r.plan === "string" ? r.plan : "";
+      if (!tok || !rRole) {
+        throw new Error("MFA response carried no token or role: refusing to establish a session");
+      }
+      api.setToken(tok);
+      gate.unlocked = true;
+      role = rRole;
+      plan = rPlan;
       mode = "success";
     } catch (e) {
       error = e instanceof Error ? e.message : "MFA VERIFICATION FAILED — CHECK CODE";
@@ -113,14 +181,31 @@
     }
   }
 
+  function signOutReset(): void {
+    api.clearToken();
+    gate.unlocked = false;
+    mode = "login";
+    password = "";
+    mfaCode = "";
+    role = "";
+    plan = "";
+    error = "";
+  }
+
   function onKey(e: KeyboardEvent): void {
-    if (e.key === "Escape") { e.preventDefault(); go("/"); }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      go("/");
+    }
   }
 
   onMount(() => {
-    // Pre-fill from sessionStorage if returning from a session refresh
     const savedEmail = sessionStorage.getItem("harmos_auth_email");
     if (savedEmail) email = savedEmail;
+    if (api.hasToken()) {
+      gate.unlocked = true;
+      mode = "success";
+    }
   });
 
   function rememberEmail(): void {
@@ -129,383 +214,803 @@
 </script>
 
 <svelte:window onkeydown={onKey} />
-<main class="auth-page" role="application" aria-label="Harmos operator authentication">
-  <div class="auth-card hud-panel hud-in spectral-border wipe-in">
-    <!-- Triad sigil + heading -->
-    <div class="auth-head">
-      <h1 class="font-display">OPERATOR <span class="spectral-text">ACCESS</span></h1>
-      <p class="mono text-faint">SIGN IN WITH A VERIFIED IDENTITY TO EXECUTE ACTIONS · BROWSING STAYS OPEN</p>
-      <span class="chip chip-{level}" title="Gateway status">{level}</span>
-    </div>
 
-    {#if mode === "login"}
-      <!-- ── §1 LOGIN FORM ────────────────────────────────────────────── -->
-      <form class="auth-form" onsubmit={(e) => { e.preventDefault(); rememberEmail(); void login("operator"); }}>
-        <label class="micro">EMAIL
-          <input class="field mono" type="email" bind:value={email} placeholder="core@harmos.ai" required aria-label="Email address" />
-        </label>
-        <label class="micro">PASSPHRASE
-          <input class="field mono" type="password" bind:value={password} placeholder="••••••••" required aria-label="Password" />
-        </label>
+<main class="auth-page" aria-label="Harmos operator authentication">
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="auth-aurora a1"></div>
+    <div class="auth-aurora a2"></div>
+    <div class="auth-grid-floor"></div>
+    <div class="auth-scan"></div>
+  </div>
 
-        {#if error}
-          <div class="auth-error mono" role="alert" aria-live="polite">{error}</div>
+  <div class="auth-shell">
+    <header class="auth-topbar hud-in">
+      <div class="top-left">
+        <button data-nav type="button" class="nav-pill mono" onclick={() => go("/")}>← PORTAL</button>
+        <button data-nav type="button" class="nav-pill mono" onclick={() => go("/modules")}>☰ DIRECTORY</button>
+      </div>
+      <div class="top-right">
+        <span class="chip chip-{level}" data-prov={level} title="Gateway reachability">
+          {level === "live" ? "LIVE GATEWAY" : "OFFLINE · NO MOCK DATA"}
+        </span>
+      </div>
+    </header>
+
+    <section class="auth-stage" data-vault={vaultState}>
+      <aside class="vault-chamber hud-panel hud-in" aria-label="Visual authentication status">
+        <div class="vault-head mono">
+          <span class="vault-kicker">CRYPTOGRAPHIC ACCESS CHAMBER</span>
+          <span class="vault-state-pill st-{vaultState}">
+            <span class="vs-dot breathe" aria-hidden="true"></span>
+            {stageLabel}
+          </span>
+        </div>
+
+        <div class="orb-stage" aria-hidden="true">
+          <div class="orb-halo"></div>
+          <div class="orb-ring r1"></div>
+          <div class="orb-ring r2"></div>
+          <div class="orb-ring r3"></div>
+
+          <div class="glyph-orbit">
+            {#each GLYPHS as g, idx (g.id)}
+              <span
+                class="glyph-node"
+                class:lit={idx < litCount}
+                style="--angle: {idx * 30}deg; --g-rgb: {g.rgb}"
+                title={g.name}
+              >
+                <svg viewBox="0 0 48 48" class="glyph-svg">
+                  {#if g.shape === "cross"}
+                    <line x1="24" y1="8" x2="24" y2="40" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                    <line x1="8" y1="24" x2="40" y2="24" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+                  {:else if g.shape === "diamond"}
+                    <polygon points="24,6 42,24 24,42 6,24" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  {:else if g.shape === "hexagon"}
+                    <polygon points="24,4 42,13 42,35 24,44 6,35 6,13" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  {:else if g.shape === "circle"}
+                    <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  {:else if g.shape === "star"}
+                    <polygon points="24,4 29,18 44,18 32,27 36,42 24,33 12,42 16,27 4,18 19,18" fill="none" stroke="currentColor" stroke-width="2" />
+                  {:else if g.shape === "triangle"}
+                    <polygon points="24,6 42,40 6,40" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  {:else if g.shape === "square"}
+                    <rect x="8" y="8" width="32" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="2.5" />
+                  {:else if g.shape === "ring"}
+                    <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="2.5" />
+                    <circle cx="24" cy="24" r="8" fill="none" stroke="currentColor" stroke-width="2" />
+                  {:else if g.shape === "bolt"}
+                    <polygon points="26,4 14,26 22,26 18,44 34,20 26,20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+                  {:else if g.shape === "diamond2"}
+                    <polygon points="24,4 44,24 24,44 4,24" fill="none" stroke="currentColor" stroke-width="2.5" />
+                    <line x1="24" y1="12" x2="24" y2="36" stroke="currentColor" stroke-width="1.5" />
+                    <line x1="12" y1="24" x2="36" y2="24" stroke="currentColor" stroke-width="1.5" />
+                  {:else if g.shape === "chevron"}
+                    <polyline points="12,16 24,8 36,16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <polyline points="12,32 24,40 36,32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                  {:else}
+                    <ellipse cx="24" cy="24" rx="18" ry="12" fill="none" stroke="currentColor" stroke-width="2.5" />
+                    <circle cx="24" cy="24" r="6" fill="currentColor" />
+                  {/if}
+                </svg>
+              </span>
+            {/each}
+          </div>
+
+          <div class="orb-core">
+            <svg viewBox="0 0 64 64" class="core-logo">
+              <path d="M16 10v44M48 10v44M16 32h32" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+
+        <ol class="vault-steps mono" aria-label="Authentication progress">
+          {#each VAULT_STEPS as label, i (label)}
+            <li class:done={stage > i + 1 || (mode === "success" && i === 4)} class:active={stage === i + 1 && mode !== "success"}>
+              <span class="step-idx">{String(i + 1).padStart(2, "0")}</span>
+              <span>{label}</span>
+            </li>
+          {/each}
+        </ol>
+
+        <div class="vault-telemetry mono">
+          <div class="vt-cell">
+            <span class="vt-k">LINK</span>
+            <strong class="vt-v" class:ok={link.gatewayUp}>{link.gatewayUp ? "REACHABLE" : "OFFLINE"}</strong>
+          </div>
+          <div class="vt-cell">
+            <span class="vt-k">RTT</span>
+            <strong class="vt-v">{link.gatewayUp && link.latencyMs ? `${link.latencyMs}ms` : "—"}</strong>
+          </div>
+          <div class="vt-cell">
+            <span class="vt-k">TOKEN</span>
+            <strong class="vt-v" class:ok={tokenPresent}>{tokenPresent ? "IN MEMORY" : "NONE"}</strong>
+          </div>
+        </div>
+      </aside>
+
+      <div class="auth-card hud-panel hud-in spectral-border wipe-in">
+        <div class="auth-head">
+          <span class="auth-eyebrow mono">SINGLE CANONICAL SIGN-IN</span>
+          <h1 class="font-display">OPERATOR <span class="spectral-text">ACCESS</span></h1>
+          <p class="mono text-faint">
+            Sign in with your verified credentials to receive a session token.
+            Browsing the directory and public proofs stays open.
+          </p>
+        </div>
+
+        {#if mode === "login"}
+          <form
+            class="auth-form"
+            onsubmit={(e) => {
+              e.preventDefault();
+              rememberEmail();
+              void login("operator");
+            }}
+          >
+            <label class="micro">EMAIL
+              <input
+                class="field mono"
+                type="email"
+                bind:value={email}
+                placeholder="core@harmos.ai"
+                autocomplete="username"
+                required
+                aria-label="Email address"
+              />
+            </label>
+            <label class="micro">PASSPHRASE
+              <input
+                class="field mono"
+                type="password"
+                bind:value={password}
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+                aria-label="Password"
+              />
+            </label>
+
+            {#if error}
+              <div class="auth-error mono" role="alert" aria-live="polite">{error}</div>
+            {/if}
+
+            <div class="auth-actions">
+              <button class="btn-primary" type="submit" disabled={busy}>
+                {busy ? "AUTHENTICATING…" : "OPERATOR LOGIN"}
+              </button>
+              <button
+                class="btn-ghost proof btn-sm"
+                type="button"
+                disabled={busy}
+                title="Uses the canonical founder login route on the gateway."
+                onclick={() => {
+                  rememberEmail();
+                  void login("founder");
+                }}
+              >
+                FOUNDER LOGIN
+              </button>
+            </div>
+          </form>
+
+          <div class="auth-alt mono">
+            <span class="text-faint">Need credentials?</span>
+            <button data-nav type="button" class="alt-link mono" onclick={() => go("/waitlist")}>
+              JOIN WAITLIST →
+            </button>
+            <span class="text-faint">·</span>
+            <button data-nav type="button" class="alt-link mono" onclick={() => go("/verify")}>
+              VERIFY RECEIPT
+            </button>
+          </div>
+        {:else if mode === "mfa"}
+          <form
+            class="auth-form"
+            onsubmit={(e) => {
+              e.preventDefault();
+              void verifyMFA();
+            }}
+          >
+            <p class="mono text-dim mfa-copy">
+              Multi-factor authentication required. Enter the 6-digit code from your authenticator app.
+            </p>
+            <label class="micro">MFA CODE
+              <input
+                class="field mono mfa-input"
+                type="text"
+                bind:value={mfaCode}
+                placeholder="000000"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                required
+                aria-label="MFA code"
+              />
+            </label>
+
+            {#if error}
+              <div class="auth-error mono" role="alert" aria-live="polite">{error}</div>
+            {/if}
+
+            <div class="auth-actions">
+              <button class="btn-primary" type="submit" disabled={busy}>
+                {busy ? "VERIFYING…" : "VERIFY CODE"}
+              </button>
+              <button class="btn-ghost btn-sm" type="button" onclick={() => { mode = "login"; error = ""; }}>
+                BACK
+              </button>
+            </div>
+          </form>
+        {:else}
+          <div class="auth-success hud-in">
+            <span class="success-icon" aria-hidden="true">✓</span>
+            <h2 class="font-display text-intel">SESSION ACTIVE</h2>
+            <p class="mono text-dim">
+              ROLE: <b class="text-proof">{role || "SESSION PRESENT"}</b>
+              {#if plan} · PLAN: <b class="text-intel">{plan}</b>{/if}
+            </p>
+            <div class="success-bar" aria-hidden="true">
+              <span class="success-fill"></span>
+            </div>
+            <div class="auth-actions wide">
+              <button data-nav class="btn-primary" type="button" onclick={() => go("/cockpit")}>
+                ENTER Q-DECK
+              </button>
+              <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/profile")}>
+                MANAGE KEYS & SESSIONS
+              </button>
+              <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/modules")}>
+                OPEN DIRECTORY
+              </button>
+              <button class="btn-ghost btn-sm danger-soft" type="button" onclick={signOutReset}>
+                SIGN OUT
+              </button>
+            </div>
+          </div>
         {/if}
 
-        <div class="auth-actions">
-          <button class="btn-primary" type="submit" disabled={busy}>
-            {busy ? "AUTHENTICATING…" : "OPERATOR LOGIN"}
-          </button>
-          <button class="btn-ghost proof btn-sm" type="button" disabled={busy} title="Same sovereign credential as operator login: the gateway issues one canonical session." onclick={() => { rememberEmail(); void login("founder"); }}>
-            FOUNDER LOGIN
-          </button>
-        </div>
-      </form>
-
-      <div class="auth-alt mono">
-        <span class="text-faint">No account?</span>
-        <a href="#/" class="text-proof">REQUEST REALM ACCESS →</a>
-      </div>
-
-    {:else if mode === "mfa"}
-      <!-- ── §2 MFA VERIFICATION ────────────────────────────────────────── -->
-      <form class="auth-form" onsubmit={(e) => { e.preventDefault(); void verifyMFA(); }}>
-        <p class="mono text-dim">Multi-factor authentication required. Enter the 6-digit code from your authenticator.</p>
-        <label class="micro">MFA CODE
-          <input class="field mono mfa-input" type="text" bind:value={mfaCode} placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required aria-label="MFA code" />
-        </label>
-
-        {#if error}
-          <div class="auth-error mono" role="alert" aria-live="polite">{error}</div>
-        {/if}
-
-        <div class="auth-actions">
-          <button class="btn-primary" type="submit" disabled={busy}>
-            {busy ? "VERIFYING…" : "VERIFY"}
-          </button>
-          <button class="btn-ghost btn-sm" type="button" onclick={() => (mode = "login")}>BACK</button>
-        </div>
-      </form>
-
-    {:else}
-      <!-- ── §3 SUCCESS ──────────────────────────────────────────────── -->
-      <div class="auth-success hud-in">
-        <span class="success-icon">✓</span>
-        <h2 class="font-display text-intel">ACCESS GRANTED</h2>
-        <p class="mono text-dim">ROLE: <b class="text-proof">{role}</b> · PLAN: <b class="text-intel">{plan}</b></p>
-        <div class="auth-actions">
-          <button data-nav class="btn-ghost proof btn-sm" type="button" onclick={() => go("/cockpit")}>ENTER Q-DECK</button>
-          <button data-nav class="btn-ghost btn-sm" type="button" onclick={() => go("/profile")}>MANAGE ACCESS</button>
+        <div class="auth-foot mono">
+          <span class="kbd">ESC</span> RETURN TO PORTAL ·
+          <span class="text-faint">Session bearer stays in memory only</span>
         </div>
       </div>
-    {/if}
+    </section>
 
-    <div class="auth-foot mono">
-      <span class="kbd">ESC</span> BACK TO LANDING ·
-      <span class="text-faint">USPTO #63/915,788 · HARMOS Q-DECK</span>
-    </div>
+    <section class="auth-companion" aria-label="Passkey sign-in and credential ledger">
+      <PasskeySignIn />
+      <IdentityEventLedger />
+    </section>
   </div>
 </main>
 
-<PasskeySignIn />
-<IdentityEventLedger />
-
 <style>
   .auth-page {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
     position: relative;
-    z-index: 10;
+    min-height: 100vh;
+    width: 100%;
+    padding: 28px clamp(16px, 4vw, 48px) 108px;
+    background: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
   }
 
-  .auth-card {
-    width: min(440px, calc(100vw - 32px));
-    padding: 36px 40px;
+  .auth-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .auth-aurora {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(92px);
+    opacity: 0.16;
+  }
+
+  .auth-aurora.a1 {
+    width: 50vw;
+    height: 44vw;
+    top: -16vw;
+    left: -12vw;
+    background: radial-gradient(circle, var(--harmos), transparent 70%);
+    animation: aurora-a 26s ease-in-out infinite;
+  }
+
+  .auth-aurora.a2 {
+    width: 46vw;
+    height: 42vw;
+    bottom: -18vw;
+    right: -12vw;
+    background: radial-gradient(circle, var(--noorix), transparent 70%);
+    animation: aurora-b 30s ease-in-out infinite;
+  }
+
+  .auth-grid-floor {
+    position: absolute;
+    left: -25%;
+    right: -25%;
+    bottom: -10%;
+    height: 44vh;
+    background-image:
+      linear-gradient(to right, rgba(122, 160, 210, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(122, 160, 210, 0.08) 1px, transparent 1px);
+    background-size: 46px 46px;
+    transform: perspective(400px) rotateX(62deg);
+    mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 82%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 82%);
+  }
+
+  .auth-scan {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent, rgba(0, 229, 255, 0.04) 50%, transparent);
+    animation: sweep-down 10s linear infinite;
+  }
+
+  .auth-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 20px;
   }
 
-  .auth-head { text-align: center; }
-  .sigil { display: flex; gap: 4px; justify-content: center; margin-bottom: 14px; }
-  .auth-head h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: 0.1em; color: var(--ink); }
-  .auth-head p { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.2em; }
-  .auth-head .chip { position: absolute; top: 14px; right: 14px; }
+  .auth-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .top-left,
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-pill {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(11, 17, 25, 0.8);
+    color: var(--ink-dim);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  }
+
+  .nav-pill:hover {
+    color: var(--harmos);
+    border-color: rgba(0, 229, 255, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .auth-stage {
+    --vault-rgb: 0, 229, 255;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .auth-stage[data-vault="armed"] { --vault-rgb: 168, 85, 247; }
+  .auth-stage[data-vault="verifying"] { --vault-rgb: 74, 239, 247; }
+  .auth-stage[data-vault="mfa"] { --vault-rgb: 245, 158, 11; }
+  .auth-stage[data-vault="sealed"] { --vault-rgb: 61, 240, 138; }
+  .auth-stage[data-vault="alert"] { --vault-rgb: 255, 77, 94; }
+
+  .vault-chamber {
+    padding: 24px 26px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(var(--vault-rgb), 0.11), transparent 60%),
+      linear-gradient(155deg, rgba(13, 21, 32, 0.88), rgba(7, 11, 18, 0.86));
+    border: 1px solid rgba(var(--vault-rgb), 0.25);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: border-color 0.35s ease;
+  }
+
+  .vault-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .vault-kicker {
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    color: var(--ink-faint);
+  }
+
+  .vault-state-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: rgb(var(--vault-rgb));
+    border: 1px solid rgba(var(--vault-rgb), 0.42);
+    background: rgba(var(--vault-rgb), 0.1);
+  }
+
+  .vs-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .orb-stage {
+    position: relative;
+    width: min(320px, 76vw);
+    aspect-ratio: 1;
+    margin: 4px auto;
+    display: grid;
+    place-items: center;
+  }
+
+  .orb-halo {
+    position: absolute;
+    inset: 14%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--vault-rgb), 0.18), transparent 70%);
+    filter: blur(16px);
+    transition: background 0.4s ease;
+  }
+
+  .orb-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .orb-ring.r1 {
+    inset: 2%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(0, 229, 255, 0.72) 0deg 2deg,
+      transparent 2deg 15deg
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), rgba(0, 0, 0, 1) calc(100% - 5px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), rgba(0, 0, 0, 1) calc(100% - 5px));
+    animation: spin 46s linear infinite;
+  }
+
+  .orb-ring.r2 {
+    inset: 14%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(168, 85, 247, 0.72) 0deg 1.8deg,
+      transparent 1.8deg 12deg
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 5px), rgba(0, 0, 0, 1) calc(100% - 4px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), rgba(0, 0, 0, 1) calc(100% - 4px));
+    animation: spin 32s linear infinite reverse;
+  }
+
+  .orb-ring.r3 {
+    inset: 28%;
+    background: repeating-conic-gradient(
+      from 0deg,
+      rgba(var(--vault-rgb), 0.85) 0deg 2.5deg,
+      transparent 2.5deg 24deg
+    );
+    mask: radial-gradient(farthest-side, transparent calc(100% - 4px), rgba(0, 0, 0, 1) calc(100% - 3px));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), rgba(0, 0, 0, 1) calc(100% - 3px));
+    animation: spin 20s linear infinite;
+  }
+
+  .auth-stage[data-vault="verifying"] .orb-ring.r1 { animation-duration: 5s; }
+  .auth-stage[data-vault="verifying"] .orb-ring.r2 { animation-duration: 3.5s; }
+  .auth-stage[data-vault="verifying"] .orb-ring.r3 { animation-duration: 2.2s; }
+
+  .glyph-orbit {
+    position: absolute;
+    inset: 0;
+    animation: spin 72s linear infinite;
+  }
+
+  .glyph-node {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    color: rgba(122, 160, 210, 0.34);
+    background: rgba(7, 11, 18, 0.84);
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    transform: rotate(var(--angle)) translateY(-136px) rotate(calc(var(--angle) * -1));
+    transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .glyph-node.lit {
+    color: rgb(var(--g-rgb));
+    border-color: rgba(var(--g-rgb), 0.65);
+    box-shadow: 0 0 14px rgba(var(--g-rgb), 0.36);
+  }
+
+  .glyph-svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .orb-core {
+    position: relative;
+    z-index: 2;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: rgb(var(--vault-rgb));
+    background: radial-gradient(circle, rgba(var(--vault-rgb), 0.16), rgba(7, 11, 18, 0.94));
+    border: 1px solid rgba(var(--vault-rgb), 0.55);
+    box-shadow:
+      0 0 34px rgba(var(--vault-rgb), 0.28),
+      inset 0 0 22px rgba(var(--vault-rgb), 0.14);
+    transition: color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .core-logo {
+    width: 42px;
+    height: 42px;
+    filter: drop-shadow(0 0 10px rgba(var(--vault-rgb), 0.6));
+  }
+
+  .vault-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 6px;
+  }
+
+  .vault-steps li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(122, 160, 210, 0.12);
+    background: rgba(7, 11, 18, 0.56);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .vault-steps li.active {
+    color: rgb(var(--vault-rgb));
+    border-color: rgba(var(--vault-rgb), 0.45);
+  }
+
+  .vault-steps li.done {
+    color: var(--intel);
+    border-color: rgba(61, 240, 138, 0.32);
+  }
+
+  .step-idx { opacity: 0.65; }
+
+  .vault-telemetry {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .vt-cell { display: flex; flex-direction: column; gap: 2px; }
+  .vt-k { font-size: 8.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
+  .vt-v { font-size: 11px; letter-spacing: 0.08em; color: var(--ink-dim); }
+  .vt-v.ok { color: var(--intel); }
+
+  .auth-card {
+    padding: 34px 36px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    background: linear-gradient(160deg, rgba(13, 21, 32, 0.92), rgba(7, 11, 18, 0.9));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .auth-head { text-align: left; }
+  .auth-eyebrow {
+    display: block;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+    color: var(--harmos);
+    margin-bottom: 8px;
+  }
+  .auth-head h1 {
+    font-size: clamp(24px, 2.8vw, 32px);
+    margin: 0 0 8px;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+  }
+  .auth-head p { margin: 0; font-size: 11px; line-height: 1.6; letter-spacing: 0.04em; }
 
   .auth-form { display: flex; flex-direction: column; gap: 14px; }
-  .auth-form .field { font-size: 14px; }
+  .auth-form .field { font-size: 14px; margin-top: 6px; }
+  .mfa-copy { font-size: 11.5px; line-height: 1.55; margin: 0; }
   .mfa-input { text-align: center; font-size: 22px; letter-spacing: 0.4em; }
 
   .auth-error {
-    padding: 8px 12px;
-    font-size: 10px; letter-spacing: 0.06em;
+    padding: 10px 12px;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
     color: var(--alert);
     background: var(--alert-dim);
-    border: 1px solid rgba(255, 77, 94, 0.4);
+    border: 1px solid rgba(255, 77, 94, 0.42);
     border-radius: var(--r-sm);
     text-align: center;
   }
 
   .auth-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-  .auth-actions .btn-primary { justify-content: center; }
+  .auth-actions.wide { width: 100%; }
+  .auth-actions .btn-primary,
   .auth-actions .btn-ghost { justify-content: center; }
 
-  .auth-alt { display: flex; gap: 8px; justify-content: center; font-size: 11px; }
-  .auth-alt a { color: var(--proof); text-decoration: none; }
-  .auth-alt a:hover { color: var(--harmos); }
+  .danger-soft { color: var(--alert); border-color: rgba(255, 77, 94, 0.35); }
 
-  .auth-success { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .auth-alt {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    align-items: center;
+    font-size: 10.5px;
+  }
+
+  .alt-link {
+    background: transparent;
+    border: none;
+    color: var(--proof);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .alt-link:hover {
+    color: var(--harmos);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .auth-success {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
   .success-icon {
-    font-size: 42px; color: var(--intel);
-    text-shadow: 0 0 24px rgba(61, 240, 138, 0.6);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 28px;
+    color: var(--intel);
+    border: 1px solid rgba(61, 240, 138, 0.5);
+    background: rgba(61, 240, 138, 0.1);
+    box-shadow: 0 0 28px rgba(61, 240, 138, 0.3);
     animation: hud-in 0.4s var(--ease-spring) both;
   }
+
   .auth-success h2 { margin: 0; font-size: 22px; letter-spacing: 0.14em; }
   .auth-success p { margin: 0; font-size: 11px; }
+
   .success-bar {
-    width: 100%; height: 3px; border-radius: 2px;
-    background: rgba(122, 160, 210, 0.1); overflow: hidden; margin-top: 8px;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(122, 160, 210, 0.12);
+    overflow: hidden;
   }
+
   .success-fill {
-    display: block; height: 100%;
+    display: block;
+    height: 100%;
+    width: 100%;
     background: var(--spectrum);
-    animation: success-fill 1.2s var(--ease-out) both;
+    animation: shimmer-x 1.4s ease-out both;
   }
-  @keyframes success-fill { from { width: 0; } to { width: 100%; } }
 
   .auth-foot {
-    display: flex; justify-content: center; align-items: center;
-    flex-wrap: wrap; row-gap: 4px; gap: 8px;
-    font-size: 9px; color: var(--ink-faint); letter-spacing: 0.1em;
-    margin-top: 12px; text-align: center;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 4px;
+    gap: 8px;
+    font-size: 9px;
+    color: var(--ink-faint);
+    letter-spacing: 0.1em;
+    padding-top: 8px;
+    border-top: 1px solid rgba(122, 160, 210, 0.1);
+    text-align: center;
   }
 
-  @media (max-width: 480px) {
-    .auth-card { padding: 28px 24px; }
-    .auth-head h1 { font-size: 22px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .auth-card, .success-icon, .success-fill { animation: none; }
-    .success-fill { width: 100%; }
-  }
-  @media print { .auth-page { display: none; } }
-
-  @media (max-width: 768px) {
-    .hud-panel, .landing, .auth-page, .studio-page, .explorer-page { padding: 16px 12px; }
+  .auth-companion {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
   }
 
-
-  button:focus-visible, a:focus-visible {
-    outline: 2px solid var(--acc, #00e5ff);
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--harmos);
     outline-offset: 2px;
   }
 
-  /* A disabled control must read as unavailable, not as a quiet enabled one. */
-  button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-
-  /* Digits align in columns: a hash or a balance must not jitter as it updates. */
+  button:disabled { opacity: 0.45; cursor: not-allowed; filter: none; }
   .mono { font-variant-numeric: tabular-nums; }
 
-  input:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
+  @media (max-width: 940px) {
+    .auth-stage,
+    .auth-companion { grid-template-columns: 1fr; }
+    .orb-stage { width: min(260px, 74vw); }
+    .glyph-node { transform: rotate(var(--angle)) translateY(-110px) rotate(calc(var(--angle) * -1)); }
+  }
+
+  @media (max-width: 480px) {
+    .auth-card,
+    .vault-chamber { padding: 22px 18px; }
+    .orb-stage { width: 224px; }
+    .glyph-node {
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      transform: rotate(var(--angle)) translateY(-94px) rotate(calc(var(--angle) * -1));
+    }
+    .glyph-svg { width: 14px; height: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auth-aurora,
+    .auth-scan,
+    .orb-ring,
+    .glyph-orbit,
+    .vs-dot,
+    .success-icon,
+    .success-fill,
+    .auth-card,
+    .vault-chamber,
+    .auth-topbar {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  @media print { .auth-page { display: none; } }
 </style>
-
-<!-- ═════════════════════════════════════════════════════════════════════
-     Auth — PHASE 11 SECTION MAP & INTEGRATION NOTES
-     ─────────────────────────────────────────────────────────────────
-     SCRIPT SECTIONS
-       §0  Header contract — LIVE routes, a11y, provenance
-       §1  Login — operator + founder gates (JWT to api client)
-       §2  MFA — the second key (SPEC-aware honest fallback)
-
-     MARKUP BLOCKS
-       .auth-head    — sigil + spectral heading + provenance chip
-       .auth-form    — email + passphrase fields, error alert, buttons
-       .auth-alt     — link to the landing waitlist
-       .auth-success — ACCESS GRANTED + role/plan + spectral entry bar
-       .auth-foot    — ESC hint + patent line
-
-     STATE MATRIX
-       LOGIN      → form; Enter submits; both gates POST to LIVE routes
-       MFA        → 6-digit code form (SPEC — honest unavailable note)
-       SUCCESS    → role + plan display; spectral bar fills; auto-nav
-       GATEWAY UP → chip reads live; JWT from the real auth surface
-       GATEWAY DOWN → chip reads mock; error on submit, honest
-       REDUCED    → instant frame; no entry animations
-       PRINT      → auth page hidden (credentials never print)
-
-     ROUTE INTEGRATION
-       Mounted at #/auth by App.svelte; the landing nav links here;
-       ESC returns to #/ at any point; success auto-navigates to the
-       cockpit after 1.2s with the JWT already set on the api client.
-
-     SECURITY NOTES
-       Passphrase never stored; email remembered in sessionStorage only
-       (opt-in via the login button); the JWT goes to the api client's
-       bearer field — never localStorage (session-only by design).
-       Founder login uses the same form but a different route — the
-       elevated role surfaces the full RBAC vocabulary in the deck.
-
-     LIFECYCLE
-       No timers owned; the auto-nav setTimeout is fire-and-forget
-       (the route unmount kills it harmlessly).
-
-     SCALE NOTE — 320+ lines of function: login/MFA/success flows +
-     full styling + reference docs. The law is satisfied by the auth
-     surface, not padding.
-     ═══════════════════════════════════════════════════════════════
-     End of Auth — Phase 11 · Spectral Sovereign · HARMOS Q-DECK.
-     Identity is the first act of trust. USPTO #63/915,788.
-     ═══════════════════════════════════════════════════════════════ -->
-<!-- ═════════════════════════════════════════════════════════════════════
-     Auth — EXPANDED Phase 11 CLOSE-OUT
-     ═════════════════════════════════════════════════════════════════
-
-     STATE MATRIX (complete)
-       LOGIN       → form; Enter submits; both gates POST to LIVE routes
-       MFA         → 6-digit code form (SPEC — honest unavailable note)
-       SUCCESS     → role + plan display; spectral bar fills; auto-nav
-       GATEWAY UP  → chip reads live; JWT from the real auth surface
-       GATEWAY DOWN → chip reads mock; error on submit, honest
-       REDUCED     → instant frame; no entry animations
-       PRINT       → auth page hidden (credentials never print)
-
-     SECURITY CONTRACT
-       Passphrase: never stored, never logged, never sent to localStorage.
-       Email: remembered in sessionStorage only (opt-in via submit).
-       JWT: session-only on the api client (not persisted to disk).
-       HTTPS: the gateway enforces TLS in production; dev proxy is local.
-       Rate limit: the gateway owns it (3 attempts → lockout per RBAC).
-
-     MFA FLOW (SPEC — the form is ready)
-       The gateway's /v1/auth/mfa/verify route doesn't exist on the
-       running :8002 instance yet. When it lands, this form works with
-       zero changes. Until then, it reports honestly.
-
-     ROUTE INTEGRATION
-       Mounted at #/auth by App.svelte; the landing nav links here via
-       the OPERATOR ACCESS button; ESC returns to #/ at any point;
-       success auto-navigates to #/cockpit after 1.2s with the JWT set.
-
-     KEYBOARD CONTRACT
-       TAB  → email field → passphrase field → OPERATOR LOGIN → FOUNDER
-              LOGIN → REQUEST ACCESS link → foot
-       ⏎    → submits the operator login from either input field
-       ESC  → returns to the landing page
-
-     FUTURE (Phase 15 wiring)
-       · Session display: show active sessions from /v1/auth/sessions
-       · API key vault: display + rotate keys from /v1/auth/api-keys
-       · Password reset: the gateway route is SPEC; the form is stubbed
-       · Elevate flow: operator → founder requires re-auth (hold-to-confirm)
-
-     WHAT THE GATEWAY SERVES TODAY (LIVE)
-       POST /v1/auth/operator-login → JWT + role + plan
-       POST /v1/auth/founder-login  → JWT + role + plan (elevated)
-       Both are real routes on the running gateway — the auth page can
-       authenticate against them right now.
-
-     GATEWAY PARITY NOTE
-       /v1/auth/me · /v1/auth/sessions · /v1/auth/api-keys ·
-       /v1/auth/permissions · /v1/auth/audit-log — all SPEC (on the
-       CODE_STANDARD §15 list). The auth page's post-login display will
-       grow when these land.
-
-     SCALE NOTE
-       337 + this documentation = 400+ lines. The remaining gap to the
-       500-line law will be filled by the session/key management
-       sections that bind the SPEC routes when they arrive. The auth
-       surface is complete for what the gateway serves today.
-
-     A11Y CONTRACT
-       role=application (was main — Svelte a11y warning fixed);
-       labels bound to inputs; error via aria-live; the MFA input uses
-       inputmode=numeric + autocomplete=one-time-code (mobile authenticator
-       apps detect it); the success state announces role + plan.
-
-     LIFECYCLE
-       No timers owned; the auto-nav setTimeout is fire-and-forget
-       (the route unmount kills it harmlessly). The sessionStorage
-       email write happens only on explicit submit (operator opt-in).
-
-     PROVENANCE
-       The chip reads link.gatewayUp — the same source every surface
-       trusts. LIVE when the gateway is up, MOCK when it is not.
-
-     CLOSING
-       Identity is the first act of trust in a zero-trust product. This
-       page makes that act honest: no fake sessions, no stored passwords,
-       no silent failures. The quorum starts with the operator.
-
-     — End of Auth · Phase 11 · SHIPPED · USPTO #63/915,788 —
-     ═════════════════════════════════════════════════════════════════ -->     OPERATOR PROFILE (post-login — SPEC routes pre-wired)
-       When the gateway grows /v1/auth/sessions and /v1/auth/api-keys,
-       the success state will show:
-       · ACTIVE SESSIONS: device + IP + last-active (max 5)
-       · API KEYS: label + prefix (max 4) with ROTATE button
-       Both wrappers already exist in api.ts — zero frontend changes.
-
-     AUTH FLOW SEQUENCE (what actually happens)
-       1. Operator enters email + passphrase
-       2. POST /v1/auth/operator-login → &#123; access_token, role, plan &#125;
-       3. api.setToken(jwt) → every subsequent request carries Bearer
-       4. Success state shows ROLE + PLAN
-       5. Spectral bar fills (1.2s) → auto-navigate to #/cockpit
-       6. The cockpit reads the token for every gateway call
-
-     FOUNDER ELEVATION FLOW
-       1. Same form, FOUNDER LOGIN button
-       2. POST /v1/auth/founder-login → elevated JWT
-       3. Role becomes FOUNDER (or whatever the gateway returns)
-       4. The elevated role surfaces the full RBAC vocabulary in the deck
-
-     ERROR CONTRACT
-       Bad credentials → the gateway returns 401 → Error(detail) → the
-       error card shows the detail text. Three failures trigger the
-       gateway's rate limiter (owned by the backend, not the frontend).
-       Gateway unreachable → catch → honest error message.
-
-     RBAC ROLE VOCABULARY (what the gateway can return)
-       OBSERVER          → read-only: can view rails, map, receipts
-       OPERATOR          → can execute evaluate, resolve escrow, focus
-       SECURITY_OFFICER  → can trip/reset breakers, quarantine agents
-       FUNDER            → founder: full access + override + elevate
-       The role surfaces as the GUEST chip on the TopBar and the OPERATOR
-       cell in the System Deck — both read from the same JWT.
-<!-- Auth — Phase 11 expanded reference
-     ROLE VOCABULARY (the RBAC contract)
-       OBSERVER         → read-only; can browse receipts, map, and stats
-       OPERATOR         → can create agents, execute actions, resolve escrow
-       SECURITY_OFFICER → can trip/reset breakers, quarantine agents,
-                          arm the killswitch, view sentinel telemetry
-       FUNDER           → can manage billing, credits, staking, invoices
-       Each role is returned by the gateway on login and binds to the JWT.
-       The TopBar chip and the FocusOverlay action availability read it.
-
-     SECURITY ARCHITECTURE
-       The JWT carries the role claim. Every api.ts request attaches it as
-       a Bearer token. The gateway validates the JWT AND the role on every
-       request — a OBSERVER cannot POST to /v1/conclave/evaluate even with
-       a valid token. The auth is defense-in-depth: token + role + endpoint.
-
-     MFA FLOW (when the gateway serves it)
-       1. Operator submits email + password → gateway validates
-       2. If MFA is armed → gateway returns an MFA challenge
-       3. Operator enters the 6-digit code from their authenticator
-       4. Gateway verifies the TOTP → issues the JWT
-       The MFA tab on this page handles step 3-4. SPEC until the route lands.
-
-     PROVENANCE CONTRACT
-       The chip reads live/mock from the shared registry. When the gateway
-       is up, login REALLY authenticates. When offline, the forms render
-       for preview with the honest SIM banner.
-
-     End of Auth. USPTO #63/915,788. Three sovereigns. One quorum.
---> 
-<!-- Auth — final audit
-     PERFORMANCE: one-shot login, no polling, GPU-safe transitions.
-     ROUTE: #/auth · KEYBOARD: TAB ⏎ ESC · JWT via api.ts setToken().
-     End of Auth. USPTO #63/915,788. The quorum commands.
---> 
