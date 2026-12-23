@@ -703,3 +703,376 @@ def merkle_root_r4(leaves):
         return merkle_root(leaves)
     finally:
         _sha = orig
+
+# ---------- KUN-FL install: pinned base-field legacy entry points ----------
+# Byte-identical to the pre-install implementations (the guard that routes to
+# the lifted path is removed). They exist so the base-field semantics and the
+# rust differentials stay reachable after kun_fl_install.ON is flipped True.
+def prove_legacy(evals: list[int], num_queries: int, _seed_builder=None, _index_fn=None) -> FriProof:
+    n0 = len(evals)
+    if n0 < 2 or n0 & (n0 - 1) != 0:
+        raise ValueError(f"eval count must be a power of two >= 2; got {n0}")
+    if num_queries < 1:
+        raise ValueError(f"num_queries must be >= 1; got {num_queries}")
+    for v in evals:
+        if not 0 <= v < FP:
+            raise ValueError(f"evaluation {v} outside field")
+
+    roots: list[bytes] = []
+    leaves_per_round: list[list[bytes]] = []
+    layers: list[list[int]] = []
+    cur = list(evals)
+
+    while len(cur) > 2:
+        leaves = [leaf_hash(v) for v in cur]
+        root = merkle_root(leaves)
+        round_i = len(roots)
+        alpha = fs_alpha(round_i, root)
+        half = len(cur) // 2
+        dom = domain(len(cur))
+        nxt = [
+            _fold(cur[j], cur[j + half], dom[j], alpha) for j in range(half)
+        ]
+        roots.append(root)
+        leaves_per_round.append(leaves)
+        layers.append(list(cur))
+        cur = nxt
+
+    final_values = [cur[0], cur[1]]
+
+    if _seed_builder is not None:
+        seed = _seed_builder(roots, final_values, n0, num_queries)
+    else:
+        seed = _query_seed(roots, final_values, n0, num_queries)
+    queries: list[list[QueryRound]] = []
+    for t in range(num_queries):
+        j = _index_fn(seed, t, n0) if _index_fn is not None else _query_index(seed, t, n0)
+        chain: list[QueryRound] = []
+        for i, leaves in enumerate(leaves_per_round):
+            ni = n0 >> i
+            half = ni // 2
+            idx2 = (j + half) % ni
+            chain.append(
+                QueryRound(
+                    idx=j,
+                    idx2=idx2,
+                    v1=layers[i][j],
+                    v2=layers[i][idx2],
+                    path1=merkle_path(leaves, j),
+                    path2=merkle_path(leaves, idx2),
+                )
+            )
+            j %= half
+        queries.append(chain)
+
+    return FriProof(n0=n0, roots=roots, final_values=final_values, queries=queries)
+
+
+def verify_legacy(proof: FriProof, min_queries: int | None = None, config=None) -> bool:
+    n0 = proof.n0
+    if config is not None:
+        try:
+            if getattr(config, "domain_size", None) != n0:
+                return False
+            if getattr(config, "num_queries", None) is None or len(proof.queries) != config.num_queries:
+                return False
+            if getattr(config, "degree_bound", 0) <= 0 or getattr(config, "blowup", 0) <= 0:
+                return False
+            if n0 < config.blowup * config.degree_bound:
+                return False
+            if getattr(config, "grinding_bits", 0) != 0:
+                return False
+        except Exception:
+            return False
+    if n0 < 2 or n0 & (n0 - 1) != 0:
+        return False
+    if len(proof.final_values) != 2:
+        return False
+    rounds = n0.bit_length() - 2
+    if len(proof.roots) != rounds:
+        return False
+    if not proof.queries:
+        return False
+    # Queue item 4: query count is a soundness parameter (each query buys
+    # log2(blowup) proximity bits). Without a floor, a prover shrinks the
+    # proof and silently collapses the margin. Optional enforcement keeps
+    # legacy callers green; security-critical callers pass the config floor.
+    if min_queries is not None and len(proof.queries) < min_queries:
+        return False
+    q = len(proof.queries)
+    for v in proof.final_values:
+        if not 0 <= v < FP:
+            return False
+
+    if rounds == 0:
+        # n0 = 2: no folding rounds, no queries — the final values ARE the
+        # commitment. Field-range is the only check.
+        return all(0 <= v < FP for v in proof.final_values)
+
+    if config is not None:
+        seed = _config_query_seed(proof.roots, proof.final_values, n0, q, config.degree_bound, config.blowup)
+    else:
+        seed = _query_seed(proof.roots, proof.final_values, n0, q)
+    for t, chain in enumerate(proof.queries):
+        if len(chain) != rounds:
+            return False
+        expected_idx = _unbiased_query_index(seed, t, n0) if config is not None else _query_index(seed, t, n0)
+        if chain[0].idx != expected_idx:
+            return False
+
+    for chain in proof.queries:
+        for i, qr in enumerate(chain):
+            ni = n0 >> i
+            half = ni // 2
+            if qr.idx >= ni or qr.idx2 != (qr.idx + half) % ni:
+                return False
+            if not (0 <= qr.v1 < FP and 0 <= qr.v2 < FP):
+                return False
+            if not merkle_verify(proof.roots[i], leaf_hash(qr.v1), qr.idx, qr.path1, ni):
+                return False
+            if not merkle_verify(proof.roots[i], leaf_hash(qr.v2), qr.idx2, qr.path2, ni):
+                return False
+            x = domain(ni)[qr.idx % half]
+            alpha = fs_alpha(i, proof.roots[i])
+            # Orientation: the prover folds (low, high) per pair. A query
+            # index >= half sits on the HIGH element of pair idx-half, so
+            # v1/v2 arrive swapped and must be restored before folding —
+            # otherwise the difference term flips sign.
+            first, second = (qr.v1, qr.v2) if qr.idx < half else (qr.v2, qr.v1)
+            predicted = _fold(first, second, x, alpha)
+            if i + 1 < len(chain):
+                nxt_qr = chain[i + 1]
+                if nxt_qr.idx != qr.idx % half:
+                    return False
+                if nxt_qr.v1 != predicted:
+                    return False
+            else:
+                if proof.final_values[qr.idx % half] != predicted:
+                    return False
+    return True
+
+
+def prove_deep_legacy(evals: list[int], num_queries: int, s: int = 16, statement_root: bytes | None = None) -> FriProof:
+    """DEEP-QIR: commit the LDE of the trace polynomial over the extended
+    domain E (size s*n0), fold E down to a degree-<s column of size s, and
+    sample query points z uniformly from E. The verifier reconstructs f
+    (degree < n0) from deep_evals, evaluates f(z), and checks the opening
+    against it AND against the committed leaf. Round-0 proximity rides the
+    extended-domain structure (rho^2 regime) instead of the plain fiber."""
+    n0 = len(evals)
+    if n0 < 2 or n0 & (n0 - 1) != 0:
+        raise ValueError(f"eval count must be a power of two >= 2; got {n0}")
+    if s < 2 or s & (s - 1) != 0:
+        raise ValueError(f"deep blowup s must be a power of two >= 2; got {s}")
+    if num_queries < 1:
+        raise ValueError("num_queries must be >= 1")
+    for v in evals:
+        if not 0 <= v < FP:
+            raise ValueError(f"evaluation {v} outside field")
+    if statement_root is not None:
+        if len(statement_root) != 192:
+            raise ValueError(f"statement_root must be 128 bytes; got {len(statement_root)}")
+        if deep_statement_commitment(evals) != statement_root:
+            raise ValueError("statement_root does not match deep_statement_commitment(evals)")
+    m = s * n0
+    coeffs = _lagrange_coeffs(evals, n0)
+    dom_e = domain(m)
+    lde = [_horner(coeffs, w) for w in dom_e]
+    leaves = [leaf_hash(v) for v in lde]
+    root0 = merkle_root(leaves)
+    roots = [root0]
+    leaves_per_round = [leaves]
+    layers = [list(lde)]
+    cur = list(lde)
+    # Fold E down to size s (degree-<s column), NOT to 2: the terminal
+    # column is real data, not a degenerate constant.
+    while len(cur) > s:
+        i = len(roots)
+        alpha = fs_alpha(i, roots[-1])
+        half = len(cur) // 2
+        dom = domain(len(cur))
+        nxt = [_fold(cur[j], cur[j + half], dom[j], alpha) for j in range(half)]
+        leaves = [leaf_hash(v) for v in nxt]
+        root = merkle_root(leaves)
+        roots.append(root)
+        leaves_per_round.append(leaves)
+        layers.append(list(nxt))
+        cur = nxt
+    # DEEP terminal: f restricted to D_s (size s), committed as its own
+    # Merkle root appended after the E fold chain. The fold chain over E
+    # is the proximity structure; the D_s column is the DEEP-QIR terminal
+    # that binds f to the commitment at the small domain.
+    dom_s = domain(s)
+    term_vals = [_horner(coeffs, w) for w in dom_s]
+    term_leaves = [leaf_hash(v) for v in term_vals]
+    term_root = merkle_root(term_leaves)
+    roots.append(term_root)
+    final_values = term_vals
+    folded_values = tuple(cur)
+    seed = _sha(
+        DEEP_SEED_PREFIX
+        + (statement_root or b"")
+        + b"".join(roots)
+        + b"".join(_be4(v) for v in final_values)
+        + _be4(n0)
+        + _be4(m)
+        + _be4(num_queries)
+    )
+    queries: list[list[QueryRound]] = []
+    for t in range(num_queries):
+        j = _unbiased_query_index(seed, t, m)
+        chain: list[QueryRound] = []
+        for i, leaves in enumerate(leaves_per_round):
+            ni = m >> i
+            half = ni // 2
+            idx2 = (j + half) % ni
+            chain.append(
+                QueryRound(
+                    idx=j,
+                    idx2=idx2,
+                    v1=layers[i][j],
+                    v2=layers[i][idx2],
+                    path1=merkle_path(leaves, j),
+                    path2=merkle_path(leaves, idx2),
+                )
+            )
+            j %= half
+        queries.append(chain)
+    return FriProof(
+        n0=n0,
+        roots=roots,
+        final_values=final_values,
+        queries=queries,
+        deep_s=s,
+        deep_evals=tuple(evals),
+        deep_statement=statement_root or b"",
+        folded_values=folded_values,
+    )
+
+
+def verify_deep_legacy(proof: FriProof, min_queries: int | None = None, statement_root: bytes | None = None) -> bool:
+    if proof.deep_s < 2 or proof.deep_s & (proof.deep_s - 1) != 0:
+        return False
+    s = proof.deep_s
+    n0 = proof.n0
+    m = s * n0
+    if n0 < 2 or n0 & (n0 - 1) != 0:
+        return False
+    if len(proof.deep_evals) != n0:
+        return False
+    if len(proof.final_values) != s:
+        return False
+    if proof.deep_s > 0 and len(proof.folded_values) != s:
+        return False
+    for v in proof.deep_evals:
+        if not 0 <= v < FP:
+            return False
+    for v in proof.final_values:
+        if not 0 <= v < FP:
+            return False
+    if statement_root is not None:
+        if len(statement_root) != 192 or proof.deep_statement != statement_root:
+            return False
+        if deep_statement_commitment(list(proof.deep_evals)) != statement_root:
+            return False
+    elif proof.deep_statement:
+        return False
+    # root-0 over E + (log2(m) - log2(s)) fold rounds down to the size-s column.
+    fold_rounds = m.bit_length() - s.bit_length() + 1
+    # fold_rounds E-roots + 1 terminal D_s root
+    if len(proof.roots) != fold_rounds + 1:
+        return False
+    q = len(proof.queries)
+    if q < 1:
+        return False
+    if min_queries is not None and q < min_queries:
+        return False
+    coeffs = _lagrange_coeffs(list(proof.deep_evals), n0)
+    dom_e = domain(m)
+    # DEEP terminal binding: f restricted to the folded domain of size s
+    # must equal the committed terminal column. Without this, tampering
+    # deep_evals shifts f by a Lagrange basis that vanishes on all queried
+    # E-points and the f(z) check passes vacuously.
+    dom_s = domain(s)
+    for k in range(s):
+        if _horner(coeffs, dom_s[k]) != proof.final_values[k]:
+            return False
+    # terminal Merkle root must match the committed D_s column
+    term_leaves = [leaf_hash(v) for v in proof.final_values]
+    if merkle_root(term_leaves) != proof.roots[-1]:
+        return False
+    # §14: full opening of the folded size-s column (roots[-2]). All s
+    # values must be equal — a paired check alone misses even
+    # nonconstant terminals (e.g. x^(2*n0) folds to z^2).
+    if any(v != proof.folded_values[0] for v in proof.folded_values):
+        return False
+    if merkle_root([leaf_hash(v) for v in proof.folded_values]) != proof.roots[-2]:
+        return False
+    seed = _sha(
+        DEEP_SEED_PREFIX
+        + (statement_root or b"")
+        + b"".join(proof.roots)
+        + b"".join(_be4(v) for v in proof.final_values)
+        + _be4(n0)
+        + _be4(m)
+        + _be4(q)
+    )
+    for t, chain in enumerate(proof.queries):
+        if len(chain) != fold_rounds:
+            return False
+        z = _unbiased_query_index(seed, t, m)
+        qr0 = chain[0]
+        if qr0.idx != z or qr0.idx2 != (z + m // 2) % m:
+            return False
+        # Round-0 leaf binding: opening must be the committed LDE leaf...
+        if not merkle_verify(proof.roots[0], leaf_hash(qr0.v1), z, qr0.path1, m):
+            return False
+        # ...AND equal f(z) for the unique degree-<n0 polynomial consistent
+        # with deep_evals. Both checks bind: leaf -> commit, f(z) -> DEEP.
+        if qr0.v1 != _horner(coeffs, dom_e[z]):
+            return False
+        if not merkle_verify(proof.roots[0], leaf_hash(qr0.v2), qr0.idx2, qr0.path2, m):
+            return False
+        # The paired opening is bound to the same interpolant as well.
+        if qr0.v2 != _horner(coeffs, dom_e[qr0.idx2]):
+            return False
+    fold_rounds = m.bit_length() - s.bit_length() + 1
+    for chain in proof.queries:
+        if len(chain) != fold_rounds:
+            return False
+        for i, qr in enumerate(chain):
+            ni = m >> i
+            half = ni // 2
+            if qr.idx >= ni or qr.idx2 != (qr.idx + half) % ni:
+                return False
+            if not (0 <= qr.v1 < FP and 0 <= qr.v2 < FP):
+                return False
+            if i > 0:
+                if not merkle_verify(proof.roots[i], leaf_hash(qr.v1), qr.idx, qr.path1, ni):
+                    return False
+                if not merkle_verify(proof.roots[i], leaf_hash(qr.v2), qr.idx2, qr.path2, ni):
+                    return False
+            x = domain(ni)[qr.idx % half]
+            # Prover sequencing: roots starts as [root0] and the fold loop
+            # runs i = len(roots) from 1, so fold round j uses
+            # fs_alpha(j+1, roots[j]) -- the round index is offset by one
+            # and the alpha derives from the INPUT column's root. DEEP_ALPHA
+            # is never used in the fold chain.
+            alpha = fs_alpha(i + 1, proof.roots[i])
+            first, second = (qr.v1, qr.v2) if qr.idx < half else (qr.v2, qr.v1)
+            predicted = _fold(first, second, x, alpha)
+            if i + 1 < len(chain):
+                if chain[i + 1].idx != qr.idx % half:
+                    return False
+                if chain[i + 1].v1 != predicted:
+                    return False
+            else:
+                # Terminal round: after log2(n0) folds the degree bound is
+                # < n0 / 2^log2(n0) = 1, so the size-s folded column is
+                # constant. The two openings must agree; this closes the
+                # previously discarded terminal fold. (final_values is f on
+                # D_s, a different object, and is bound separately above.)
+                if qr.v1 != qr.v2:
+                    return False
+    return True
+
