@@ -11,7 +11,7 @@
   import PasskeySignIn from "../components/PasskeySignIn.svelte";
   import IdentityEventLedger from "../components/IdentityEventLedger.svelte";
 
-  type Mode = "login" | "mfa" | "success";
+  type Mode = "login" | "mfa" | "forgot" | "reset" | "success";
 
   interface GlyphSpec {
     id: number;
@@ -63,6 +63,12 @@
   let error = $state("");
   let role = $state("");
   let plan = $state("");
+  let resetEmail = $state("");
+  let resetSent = $state(false);
+  let resetToken = $state("");
+  let newPassword = $state("");
+  let confirmPassword = $state("");
+  let resetDone = $state(false);
 
   const level = $derived(link.gatewayUp ? "live" : "mock");
   $effect(() => {
@@ -181,6 +187,50 @@
     }
   }
 
+
+  const passwordStrength = $derived.by(() => {
+    const p = newPassword;
+    if (!p) return { label: "NONE", score: 0 };
+    let s = 0;
+    if (p.length >= 10) s++;
+    if (/[A-Z]/.test(p) && /[a-z]/.test(p)) s++;
+    if (/\d/.test(p)) s++;
+    if (/[^A-Za-z0-9]/.test(p)) s++;
+    return { label: ["WEAK", "FAIR", "GOOD", "STRONG", "SEALED"][s] ?? "WEAK", score: s };
+  });
+  function extractAndStripResetToken(): string {
+    if (typeof window === "undefined") return "";
+    const h = window.location.hash || "";
+    const qIdx = h.indexOf("?");
+    if (qIdx >= 0) {
+      const sp = new URLSearchParams(h.slice(qIdx + 1));
+      const tok = (sp.get("token") || "").trim();
+      if (tok) {
+        sp.delete("token");
+        window.history.replaceState(null, "", h.slice(0, qIdx) + (sp.toString() ? "?" + sp.toString() : ""));
+        return tok;
+      }
+    }
+    return "";
+  }
+  async function requestPasswordReset(): Promise<void> {
+    busy = true; error = ""; resetSent = false;
+    try { await api.request("/v1/auth/password-reset/request", { method: "POST", body: JSON.stringify({ email: resetEmail.trim() }) }); }
+    catch {}
+    finally { resetSent = true; busy = false; }
+  }
+  async function confirmPasswordReset(): Promise<void> {
+    error = "";
+    if (!resetToken.trim()) { error = "Reset token missing. Open the reset link from your inbox."; return; }
+    if (newPassword !== confirmPassword) { error = "Passwords do not match."; return; }
+    busy = true;
+    try {
+      await api.request("/v1/auth/password-reset/confirm", { method: "POST", body: JSON.stringify({ token: resetToken.trim(), new_password: newPassword }) });
+      resetDone = true; resetToken = ""; newPassword = ""; confirmPassword = ""; mode = "login";
+    } catch (e) { error = e instanceof Error ? e.message : "Password reset failed."; }
+    finally { busy = false; }
+  }
+
   function signOutReset(): void {
     api.clearToken();
     gate.unlocked = false;
@@ -202,10 +252,10 @@
   onMount(() => {
     const savedEmail = sessionStorage.getItem("harmos_auth_email");
     if (savedEmail) email = savedEmail;
-    if (api.hasToken()) {
-      gate.unlocked = true;
-      mode = "success";
-    }
+    const tok = extractAndStripResetToken();
+    if (tok) { resetToken = tok; mode = "reset"; }
+    else if (typeof window !== "undefined" && window.location.hash.startsWith("#/reset-password")) { mode = "reset"; }
+    else if (api.hasToken()) { gate.unlocked = true; mode = "success"; }
   });
 
   function rememberEmail(): void {
@@ -392,15 +442,13 @@
             </div>
           </form>
 
+          {#if resetDone}<div class="auth-notice mono" role="status">Password updated. Sign in with your new passphrase.</div>{/if}
           <div class="auth-alt mono">
-            <span class="text-faint">Need credentials?</span>
-            <button data-nav type="button" class="alt-link mono" onclick={() => go("/waitlist")}>
-              JOIN WAITLIST →
-            </button>
+            <button type="button" class="alt-link mono" onclick={() => { mode = "forgot"; error = ""; resetSent = false; resetEmail = email; }}>FORGOT PASSWORD</button>
             <span class="text-faint">·</span>
-            <button data-nav type="button" class="alt-link mono" onclick={() => go("/verify")}>
-              VERIFY RECEIPT
-            </button>
+            <button type="button" class="alt-link mono" onclick={() => { mode = "reset"; error = ""; }}>HAVE A RESET TOKEN</button>
+            <span class="text-faint">·</span>
+            <button data-nav type="button" class="alt-link mono" onclick={() => go("/waitlist")}>JOIN WAITLIST →</button>
           </div>
         {:else if mode === "mfa"}
           <form
@@ -438,6 +486,29 @@
               <button class="btn-ghost btn-sm" type="button" onclick={() => { mode = "login"; error = ""; }}>
                 BACK
               </button>
+            </div>
+          </form>
+        {:else if mode === "forgot"}
+          <form class="auth-form" onsubmit={(e) => { e.preventDefault(); void requestPasswordReset(); }}>
+            <p class="mono text-dim mfa-copy">Request a time-bounded reset link. For privacy, the response does not reveal whether an account exists.</p>
+            <label class="micro">ACCOUNT EMAIL<input class="field mono" type="email" bind:value={resetEmail} placeholder="core@harmos.ai" required aria-label="Reset email" /></label>
+            {#if resetSent}<div class="auth-notice mono" role="status">If the account exists, check your inbox for reset instructions.</div>{/if}
+            <div class="auth-actions">
+              <button class="btn-primary" type="submit" disabled={busy}>{busy ? "SENDING…" : "SEND RESET REQUEST"}</button>
+              <button class="btn-ghost btn-sm" type="button" onclick={() => { mode = "login"; error = ""; }}>BACK TO SIGN IN</button>
+            </div>
+          </form>
+        {:else if mode === "reset"}
+          <form class="auth-form" onsubmit={(e) => { e.preventDefault(); void confirmPasswordReset(); }}>
+            <p class="mono text-dim mfa-copy">Tokens are stripped from the URL bar on load. Enter your new passphrase twice.</p>
+            <label class="micro">RESET TOKEN<input class="field mono" type="text" bind:value={resetToken} placeholder="Paste reset token" autocomplete="off" required aria-label="Reset token" /></label>
+            <label class="micro">NEW PASSPHRASE<input class="field mono" type="password" bind:value={newPassword} autocomplete="new-password" required aria-label="New password" /></label>
+            <div class="pw-meter mono" aria-live="polite">STRENGTH: <b>{passwordStrength.label}</b> ({passwordStrength.score}/4)</div>
+            <label class="micro">CONFIRM PASSPHRASE<input class="field mono" type="password" bind:value={confirmPassword} autocomplete="new-password" required aria-label="Confirm new password" /></label>
+            {#if error}<div class="auth-error mono" role="alert" aria-live="polite">{error}</div>{/if}
+            <div class="auth-actions">
+              <button class="btn-primary" type="submit" disabled={busy}>{busy ? "UPDATING…" : "RESET PASSWORD"}</button>
+              <button class="btn-ghost btn-sm" type="button" onclick={() => { mode = "login"; error = ""; }}>BACK TO SIGN IN</button>
             </div>
           </form>
         {:else}
@@ -1016,4 +1087,5 @@
   }
 
   @media print { .auth-page { display: none; } }
+.auth-notice{padding:9px 12px;font-size:10.5px;color:var(--intel);background:rgba(61,240,138,.08);border:1px solid rgba(61,240,138,.35);border-radius:var(--r-sm);text-align:center}.pw-meter{font-size:9.5px;letter-spacing:.14em;color:var(--ink-faint)}.pw-meter b{color:var(--proof)}
 </style>

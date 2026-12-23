@@ -2,7 +2,7 @@
   // A real WebAuthn ceremony, with every refusal named. No spinner that lies
   // about progress: the three steps light only when each one actually happens.
   import SealEvent from "./SealEvent.svelte";
-  import { signInWithPasskey, passkeysSupported, originIsUsable, type PasskeyResult } from "../lib/passkey";
+  import { signInWithPasskey, registerPasskey, passkeysSupported, originIsUsable, type PasskeyResult } from "../lib/passkey";
 
   let principal = $state("");
   let step = $state<"idle" | "challenge" | "touch" | "verify" | "done">("idle");
@@ -16,6 +16,13 @@
     source: "ceremony" as const,
   } : null);
   let busy = $state(false);
+  let enrollOpen = $state(false);
+  let regName = $state("");
+  let regPhone = $state("");
+  let regEmail = $state("");
+  let regBusy = $state(false);
+  let regMsg = $state("");
+  let regErr = $state("");
 
   const supported = $derived(passkeysSupported());
   const usable = $derived(originIsUsable());
@@ -26,6 +33,17 @@
     { key: "touch", label: "TOUCH" },
     { key: "verify", label: "VERIFY" },
   ] as const;
+
+  async function onEnroll(e: Event): Promise<void> {
+    e.preventDefault();
+    if (regBusy) return;
+    regBusy = true; regErr = ""; regMsg = "";
+    const r = await registerPasskey({ displayName: regName, phone: regPhone, email: regEmail });
+    if (r.ok) { regMsg = `Passkey enrolled for ${r.principalId || regEmail}.`; regName = ""; regPhone = ""; regEmail = ""; }
+    else { regErr = r.reason; }
+    regBusy = false;
+  }
+
   const rank = (k: string) => ["idle", "challenge", "touch", "verify", "done"].indexOf(k);
 
   async function run(): Promise<void> {
@@ -96,6 +114,22 @@
   {/if}
 
   {#if seal}<SealEvent event={seal} />{/if}
+
+  <div class="pk-enroll-wrap">
+    <button type="button" class="pk-enroll-toggle mono" onclick={() => (enrollOpen = !enrollOpen)}>
+      {enrollOpen ? "HIDE ADD PASSKEY" : "+ ADD A PASSKEY"}
+    </button>
+    {#if enrollOpen}
+      <form class="pk-enroll-form" onsubmit={onEnroll}>
+        <input class="pk-in mono" type="text" bind:value={regName} placeholder="Display name" required />
+        <input class="pk-in mono" type="tel" bind:value={regPhone} placeholder="+923001234567" required />
+        <input class="pk-in mono" type="email" bind:value={regEmail} placeholder="operator@harmos.ai" required />
+        <button type="submit" class="pk-go mono" disabled={regBusy || blocked}>{regBusy ? "ENROLLING…" : "REGISTER PASSKEY"}</button>
+        {#if regErr}<p class="pk-err mono" role="alert">{regErr}</p>{/if}
+        {#if regMsg}<p class="pk-ok mono" role="status">{regMsg}</p>{/if}
+      </form>
+    {/if}
+  </div>
 </section>
 
 <style>
@@ -144,4 +178,5 @@
     .pk-step.on .pk-dot { animation: none; }
     .pk-go:hover:not(:disabled) { transform: none; }
   }
+.pk-enroll-wrap{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.pk-enroll-toggle{background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--proof);font-size:9.5px;letter-spacing:.14em;padding:5px 10px;cursor:pointer}.pk-enroll-form{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pk-ok{margin:4px 0 0;font-size:10px;color:var(--intel)}
 </style>

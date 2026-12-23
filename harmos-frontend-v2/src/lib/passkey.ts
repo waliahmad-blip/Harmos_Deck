@@ -83,3 +83,81 @@ export async function signInWithPasskey(principalId: string): Promise<PasskeyRes
     return fail("network", "The assertion could not be delivered. No session was created.");
   }
 }
+
+
+export async function registerPasskey(input: {
+  displayName: string;
+  phone: string;
+  email: string;
+}): Promise<PasskeyResult> {
+  if (!passkeysSupported()) {
+    return { ok: false, kind: "unsupported", reason: "WebAuthn is not supported in this browser." };
+  }
+  if (!originIsUsable()) {
+    return { ok: false, kind: "insecure", reason: "Passkeys require HTTPS or localhost." };
+  }
+  try {
+    const beginRes = await api.rawPublic("/v1/identity/register/begin", {
+      method: "POST",
+      body: JSON.stringify({
+        display_name: input.displayName.trim(),
+        phone: input.phone.trim(),
+        email: input.email.trim(),
+      }),
+    });
+    const begin = (await beginRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!beginRes.ok) {
+      return { ok: false, kind: "server", reason: String(begin.detail ?? "Passkey registration begin failed.") };
+    }
+    const challengeId = String(begin.challenge_id ?? "");
+    const principalId = String(begin.principal_id ?? "");
+    const opts = (begin.publicKey ?? begin.options ?? begin) as Record<string, unknown>;
+    const rawChallenge = String(opts.challenge ?? challengeId ?? "harmos-reg");
+    const challengeBytes = new TextEncoder().encode(rawChallenge);
+    const rpId = typeof window !== "undefined" ? window.location.hostname : "localhost";
+    const userId = new TextEncoder().encode(principalId || input.email.trim() || "operator");
+
+    const cred = (await navigator.credentials.create({
+      publicKey: {
+        challenge: challengeBytes,
+        rp: { name: "Harmos", id: rpId },
+        user: {
+          id: userId,
+          name: input.email.trim() || principalId || "operator",
+          displayName: input.displayName.trim() || input.email.trim() || "Operator",
+        },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { userVerification: "preferred" },
+        timeout: 60000,
+      },
+    })) as PublicKeyCredential | null;
+
+    if (!cred) {
+      return { ok: false, kind: "cancelled", reason: "Passkey registration was cancelled." };
+    }
+
+    const finishRes = await api.rawPublic("/v1/identity/register/finish", {
+      method: "POST",
+      body: JSON.stringify({
+        challenge_id: challengeId,
+        principal_id: principalId,
+        credential: { id: cred.id, rawId: cred.id, type: cred.type },
+      }),
+    });
+    const detail = (await finishRes.json().catch(() => ({}))) as Record<string, unknown>;
+    if (!finishRes.ok) {
+      return { ok: false, kind: "server", reason: String(detail.detail ?? "Passkey registration finish failed.") };
+    }
+    return {
+      ok: true,
+      principalId: String(detail.principal_id ?? principalId),
+      detail,
+    };
+  } catch (err) {
+    const name = err instanceof Error ? err.name : "";
+    if (name === "NotAllowedError" || name === "AbortError") {
+      return { ok: false, kind: "cancelled", reason: "Passkey registration was cancelled." };
+    }
+    return { ok: false, kind: "server", reason: err instanceof Error ? err.message : "Passkey registration failed." };
+  }
+}

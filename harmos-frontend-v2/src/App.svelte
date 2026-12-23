@@ -29,6 +29,7 @@
     cockpit: () => import("./routes/Cockpit.svelte"),
     auth: () => import("./routes/Auth.svelte"),
     profile: () => import("./routes/OperatorProfile.svelte"),
+    resetPassword: () => import("./routes/Auth.svelte"),
     studio: () => import("./routes/Studio.svelte"),
     explorer: () => import("./routes/Explorer.svelte"),
     synod: () => import("./routes/SynodModule.svelte"),
@@ -182,6 +183,7 @@
       case "/waitlist": return "waitlist";
       case "/watchtower": return "watchtower";
       case "/profile":  return "profile";
+      case "/reset-password": return "resetPassword";
       case "/kun":      return "kun";
       default:          return "landing";
     }

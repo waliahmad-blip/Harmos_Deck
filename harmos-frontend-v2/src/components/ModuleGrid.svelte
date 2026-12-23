@@ -496,6 +496,7 @@
     { label: "Edit Profile", path: "/bazar/me/edit" },
     { label: "Settings", path: "/bazar/settings" },
     { label: "Sentinel Flags", path: "/bazar/sentinel/flags" },
+    { label: "Reset Password", path: "/reset-password" },
   ];
 
   let query = $state("");

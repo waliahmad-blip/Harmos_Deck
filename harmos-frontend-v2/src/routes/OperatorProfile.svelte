@@ -8,6 +8,7 @@
   import { onMount } from "svelte";
   import { gateway, api } from "../lib/api";
   import { go } from "../lib/router.svelte";
+  import { gate } from "../lib/gateState.svelte";
 
   type Any = Record<string, unknown>;
   interface Me { tenant_id: string; role: string; plan: string; clearance: string; mfa_enabled: boolean; is_active: boolean; auth_method: string; elevated_clearance?: string; elevation_expires_in_seconds?: number }
@@ -20,6 +21,15 @@
   let loading = $state(true);
   let err = $state("");
   let expired = $state(false);
+  let permissions = $state<string[]>([]);
+  let auditRows = $state<Record<string, unknown>[]>([]);
+  let oldPass = $state("");
+  let newPass = $state("");
+  let confirmPass = $state("");
+  let revokeOthersOnChange = $state(true);
+  let passMsg = $state("");
+  let passErr = $state("");
+  let passBusy = $state(false);
 
   let mfaSetup = $state<{ secret: string; otpauth_url: string; backup_codes: string[] } | null>(null);
   let mfaCode = $state("");
@@ -59,7 +69,29 @@
       else err = e instanceof Error ? e.message : "LOAD FAILED";
     } finally { loading = false; }
   }
-  onMount(() => { void loadAll(); });
+
+  async function loadExtras(): Promise<void> {
+    try { const p = await gateway.auth.permissions(); const r = (p as Record<string, unknown>).permissions; permissions = Array.isArray(r) ? r.map(String) : []; } catch { permissions = []; }
+    try { const a = await gateway.auth.auditLog(); const r = (a as Record<string, unknown>).events ?? (a as Record<string, unknown>).logs ?? []; auditRows = Array.isArray(r) ? (r as Record<string, unknown>[]).slice(0, 20) : []; } catch { auditRows = []; }
+  }
+  async function onChangePassword(e: Event): Promise<void> {
+    e.preventDefault(); passErr = ""; passMsg = "";
+    if (newPass !== confirmPass) { passErr = "New passwords do not match."; return; }
+    passBusy = true;
+    try {
+      await gateway.auth.changePassword({ old_password: oldPass, new_password: newPass });
+      oldPass = ""; newPass = ""; confirmPass = "";
+      passMsg = "Password updated.";
+      if (revokeOthersOnChange) { await gateway.auth.logoutAll({}).catch(() => undefined); passMsg += " All sessions revoked — sign in again."; }
+    } catch (ex) { passErr = ex instanceof Error ? ex.message : "Password change failed."; }
+    finally { passBusy = false; }
+  }
+  async function onSignOut(): Promise<void> {
+    await gateway.auth.logout({}).catch(() => undefined);
+    api.clearToken(); gate.unlocked = false; go("/auth");
+  }
+
+  onMount(() => { void loadExtras(); void loadAll(); });
 
   async function setupMfa(): Promise<void> {
     mfaBusy = true; mfaMsg = "";
@@ -276,7 +308,30 @@
     {/if}
 
     <div class="op-foot mono">USPTO #63/915,788 · HARMOS Q-DECK · FAIL-CLOSED ACCESS</div>
-  </div>
+  
+    <section class="op-section">
+      <h2 class="op-title mono">PERMISSIONS & SESSION</h2>
+      <div class="op-kv mono"><span>SCOPES</span><b>{permissions.length ? permissions.join(", ") : "none reported"}</b></div>
+      <button type="button" class="btn-ghost btn-sm" onclick={() => void onSignOut()}>SIGN OUT</button>
+    </section>
+    <section class="op-section">
+      <h2 class="op-title mono">CHANGE PASSWORD</h2>
+      <form class="op-form" onsubmit={onChangePassword}>
+        <input class="field mono" type="password" bind:value={oldPass} placeholder="Current password" autocomplete="current-password" required />
+        <input class="field mono" type="password" bind:value={newPass} placeholder="New password" autocomplete="new-password" required />
+        <input class="field mono" type="password" bind:value={confirmPass} placeholder="Confirm new password" autocomplete="new-password" required />
+        <label class="mono"><input type="checkbox" bind:checked={revokeOthersOnChange} /> Revoke sessions on change</label>
+        {#if passErr}<div class="op-err mono" role="alert">{passErr}</div>{/if}
+        {#if passMsg}<div class="op-ok mono" role="status">{passMsg}</div>{/if}
+        <button type="submit" class="btn-primary btn-sm" disabled={passBusy}>{passBusy ? "SAVING…" : "UPDATE PASSWORD"}</button>
+      </form>
+    </section>
+    <section class="op-section">
+      <h2 class="op-title mono">AUDIT LOG ({auditRows.length})</h2>
+      {#if auditRows.length === 0}<p class="mono text-faint">No audit entries returned.</p>
+      {:else}<ul class="op-audit mono">{#each auditRows as row, idx (idx)}<li>{String(row.action ?? row.event_type ?? "EVENT")} · {String(row.timestamp ?? row.created_at ?? "")}</li>{/each}</ul>{/if}
+    </section>
+</div>
 </main>
 
 
@@ -1219,4 +1274,5 @@
   input:focus-visible, textarea:focus-visible { outline: 2px solid var(--acc, #00e5ff); outline-offset: 1px; }
 
   .a11y-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.op-ok{color:var(--intel);font-size:11px}.op-audit{list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:10.5px}
 </style>
