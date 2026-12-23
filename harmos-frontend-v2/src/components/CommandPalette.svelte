@@ -66,7 +66,7 @@ import ActionRefusal from "./ActionRefusal.svelte";
       { kind: "page", label: "COCKPIT", hint: "The command deck root", keywords: "cockpit deck dashboard quantum deck", run: () => go("/cockpit") },
       { kind: "page", label: "THE CODEX", hint: "Operator's guide: seven chapters teach the whole deck", keywords: "codex guide help learn manual docs how to use harmos chapters", run: () => go("/codex") },
       { kind: "page", label: "DIRECTORY", hint: "Full menu table & animated module index", keywords: "directory modules menu table routes index jump search", run: () => go("/modules") },
-      { kind: "page", label: "KUN CLAIMS", hint: "Registry status: KUN-Q300-EXP NOT_CERTIFIABLE (736.0 figure)", keywords: "kun claim status q300 i300 736 512 withdrawn registry", run: () => go("/kun") },
+      { kind: "page", label: "KUN CLAIMS", hint: "Registry status: KUN-Q300-EXP NOT_CERTIFIABLE (claim withdrawn · live registry)", keywords: "kun claim status q300 i300 withdrawn registry ceiling", run: () => go("/kun") },
       { kind: "page", label: "RESET PASSWORD", hint: "Token-in-link password reset screen", keywords: "reset password token recovery", run: () => go("/reset-password") },
       { kind: "page", label: "SIGN IN", hint: "Canonical operator sign-in, MFA & passkey", keywords: "auth login sign in signin operator founder mfa passkey", run: () => go("/auth") },
       { kind: "page", label: "OPERATOR PROFILE", hint: "API keys, sessions, MFA & refresh", keywords: "profile account keys api sessions logout mfa", run: () => go("/profile") },

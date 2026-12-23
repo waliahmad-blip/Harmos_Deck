@@ -64,7 +64,7 @@
       access: "PUBLIC",
       rgb: "255, 77, 94",
       icon: "⟁",
-      desc: "Registry-computed status showing KUN-Q300-EXP NOT_CERTIFIABLE, 736.0 published figure, and open gates.",
+      desc: "Registry-computed status showing KUN-Q300-EXP NOT_CERTIFIABLE, claim withdrawn, live ceilings, and open gates.",
       featured: true,
     },
     {

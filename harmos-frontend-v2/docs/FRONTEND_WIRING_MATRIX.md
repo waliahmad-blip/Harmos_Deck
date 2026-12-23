@@ -25,7 +25,7 @@
 | `FleetModule` | live.svelte.ts, comp:SignInGate | `api.getFleetStatus`, `api.rawPublic`, `gateway.fleet.meshRebalance` | `/healthz`, `/v1/conclave/telemetry` (+3) | `L/E/R/P` | **WIRED** | — |
 | `GenesisModule` | live.svelte.ts, comp:SignInGate | `api.rawPublic`, `gateway.genesis.attest`, `gateway.genesis.benchmark` (+12) | `/healthz`, `/v1/conclave/telemetry` (+15) | `L/E/R/P` | **WIRED** | — |
 | `HeraldModule` | live.svelte.ts, comp:SignInGate | `api.rawPublic`, `gateway.herald.batchRetry`, `gateway.herald.broadcastReport` (+33) | `/healthz`, `/v1/conclave/telemetry` (+33) | `L/E/R/P` | **WIRED** | — |
-| `KunClaims` | — | `gateway.kun.claimStatus` | `/v1/kun/claim-status` | `L/E/R/P` | **WIRED** | 736.0 end-to-end, NOT_CERTIFIABLE + claim withdrawn, 512.0 ceiling; stale fallback if 404 |
+| `KunClaims` | — | `gateway.kun.claimStatus` | `/v1/kun/claim-status` | `L/E/R/P` | **WIRED** | figure via live registry / kunNumbers.ts LAST KNOWN, NOT_CERTIFIABLE + claim withdrawn, live measured ceiling; stale fallback if 404 |
 | `Landing` | live.svelte.ts | `api.rawPublic` | `/healthz`, `/v1/conclave/telemetry` (+1) | `-/E/-/P` | **WIRED** | entry portal shell; live.svelte.ts |
 | `MachinaModule` | live.svelte.ts, comp:SignInGate | `api.rawPublic`, `gateway.machina.agentTelemetry`, `gateway.machina.certificates` (+10) | `/healthz`, `/v1/conclave/telemetry` (+13) | `L/E/R/P` | **WIRED** | — |
 | `MarketplaceAdmin` | comp:ProvChip | `api.rawPublic`, `api.request` | `/healthz`, `/v1/conclave/telemetry` (+3) | `L/E/R/P` | **WIRED** | — |
@@ -753,7 +753,7 @@
 
 ## 5. BACKEND REQUESTS (Read-Only Findings)
 
-1. **Restart stale gateway on `:8002` (PID `2154`, started Dec 21):** `router.py` mounts `kun.router`, yet live `:8002/openapi.json` has `kun paths=[]` (`GET /v1/kun/claim-status` returns `404`). `KunClaims.svelte` renders the labelled `MOCK · backend not running / stale` fallback (`174caf84`: `736.0` end-to-end, `512.0` measured ceiling, `NOT_CERTIFIABLE`, `claim withdrawn`, three open items).
+1. **Restart stale gateway on `:8002` (PID `2154`, started Dec 21):** `router.py` mounts `kun.router`, yet live `:8002/openapi.json` has `kun paths=[]` (`GET /v1/kun/claim-status` returns `404`). `KunClaims.svelte` renders the labelled `MOCK · backend not running / stale` fallback (`LAST KNOWN` from `src/lib/kunNumbers.ts` at `174caf84`, `NOT_CERTIFIABLE`, `claim withdrawn`, three open items).
 2. **Contract defect (`scripts/plane-coverage-ledger.json`):** Plane name `review vote` contains a space in `docs/API_CONTRACT.md` / `src/lib/api-contract.ts` — fix at the generator source.
 3. **Unconsumed families:** `agent` (2), `mcp` (3), `escrow` (5), `verdicts` (5), plus partial coverage across `billing`, `citadel`, `conduit`, `fleet`, `oracle`, `sentinel`, `stamp`, `waitlist`, `ws`.
 
@@ -772,6 +772,6 @@ Historical sections above remain unchanged for audit continuity. Current fronten
 - **Copy, Boot & Voice:**
   - `BootSequence.svelte`: clean H logo, blue center pulse, `VERIFICATION CORE`, all 10 `BEATS` rewritten, `CORE TOOLS`.
   - `BootStatusPanel.svelte`, `ProofPanel.svelte`, `HarmosAgent.svelte`, `MerkleAscent.svelte`: plain-English labels.
-  - All `70/70` disk routes covered with plain-English subtitles (`Bazar` = people & community trading; `Agora` = AI agents; `KunClaims.svelte` invariants `736.0`, `512.0`, `NOT_CERTIFIABLE`, `claim withdrawn` strictly preserved). `PasskeySignIn.svelte` text left unchanged to preserve `interaction.test.mjs` test 35.
+  - All `70/70` disk routes covered with plain-English subtitles (`Bazar` = people & community trading; `Agora` = AI agents; `KunClaims.svelte` reads live registry ceilings with `src/lib/kunNumbers.ts` LAST KNOWN fallback; `NOT_CERTIFIABLE` and `claim withdrawn` strictly preserved). `PasskeySignIn.svelte` text left unchanged to preserve `interaction.test.mjs` test 35.
   - `src/lib/speechText.js`: TTS pronunciation normalization added for hyphenated standards, acronyms, and long hex digests.
 - **Deferred / External Items:** `/v1/verify/conservation` UI caller (requires verified POST request shape), 18 unwrapped `/v1/stamp/*` routes, backend `:8002` restart for `/v1/kun/claim-status`, backend presenter knowledge corpus updates, and interactive real-browser QA (mic/STT/TTS, visual layout).

@@ -125,14 +125,14 @@ Backend contract (already live, do not change):
   `status: "NOT_CERTIFIABLE"`, reason contains **"claim withdrawn"**,
   `verifier_gate: "batched_v4.batched_verify_v4"`.
 - ceilings: `v4_quantum_ceiling_bits` (assumed) and
-  `v4_measured_quantum_ceiling_bits` (now **512.0**), plus
+  `v4_measured_quantum_ceiling_bits` (read live from registry; LAST KNOWN fallback in `src/lib/kunNumbers.ts`), plus
   `q300_allowlist_blocker` (non-null string).
 
 **COPY RULES (non-negotiable):** the KUN panel must state, verbatim in
-substance: *"Figure published: 408.0 bits end-to-end. Claim withdrawn: the
+substance: *"Figure published: read from live registry (or `src/lib/kunNumbers.ts` LAST KNOWN fallback). Claim withdrawn: the
 capacity-2048 sponge margin, the v4 query-index derivation audit and the
 batched-layer proofs are open."* It must **never** render a certified-looking
-512-bit or 682-bit claim, and must never hide `NOT_CERTIFIABLE`.
+certified ceiling claim, and must never hide `NOT_CERTIFIABLE`.
 
 ## 7. THE PROMPT — COPY THIS TO THE FRONTEND AI
 
@@ -220,10 +220,10 @@ THREE SEPARATE AUTH/SESSION SURFACES — do not cross them:
    localStorage record into `askApi.setHeraldToken`
 
 The KUN screen must: read `GET /v1/kun/claim-status` through `api.ts` (not raw
-fetch), show `NOT_CERTIFIABLE` + "claim withdrawn", render the 408.0 figure and
-the 512.0 measured ceiling, and state the three open items (capacity-2048 sponge
+fetch), show `NOT_CERTIFIABLE` + "claim withdrawn", render the figure (live if exposed, else `src/lib/kunNumbers.ts` LAST KNOWN) and
+the live measured ceiling, and state the three open items (capacity-2048 sponge
 margin, v4 index-derivation audit, batched-layer proofs). It must not render any
-certified-looking 512/682 claim.
+certified-looking ceiling claim.
 
 If a `KunClaims.svelte` exists anywhere in the repo, reuse it; do not create a
 second component with the same purpose.
@@ -374,7 +374,7 @@ You never assume a result you have not seen.
 - No raw `fetch()` outside `src/lib/api.ts` / `src/lib/ask.api.ts`.
 - No new TODO/FIXME; every data screen has loading / empty / error + provenance chip.
 - The KUN screen reads `GET /v1/kun/claim-status` and renders: `NOT_CERTIFIABLE`,
-  "claim withdrawn", figure **408.0**, measured ceiling **512.0**, and the three
+  "claim withdrawn", figure via live registry / `src/lib/kunNumbers.ts` LAST KNOWN, measured ceiling via live registry, and the three
   open items (capacity-2048 sponge margin, v4 index-derivation audit,
   batched-layer proofs). It must not render a certified-looking claim.
 - `git status --porcelain` shows ONLY `harmos-frontend-v2/` paths.

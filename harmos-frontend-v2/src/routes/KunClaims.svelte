@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import ProvChip from "../components/ProvChip.svelte";
   import { gateway } from "../lib/api";
+  import { KUN_LAST_KNOWN } from "../lib/kunNumbers";
 
   interface KunProfileRow {
     profile: string;
@@ -24,25 +26,15 @@
 
   interface KunClaimStatusResponse {
     profiles: KunProfileRow[];
-    ceilings: Partial<KunCeilings>;
+    ceilings: KunCeilings;
     q300_allowlist_blocker: string | null;
     labels: string[];
     disclaimer: string;
+    live_figure_bits: number | null;
+    live_source_commit: string | null;
+    parameter_width: string | null;
+    root_bytes: number | null;
   }
-
-  // Last-known authoritative figures from backend commit 174caf84 (KUN-FL L6).
-  // Shown ONLY as a clearly labelled fallback when /v1/kun/claim-status 404s or
-  // is unreachable. Never labelled live and never presented as a certified claim.
-  const LAST_KNOWN = {
-    commit: "174caf84",
-    end_to_end_bits: 736.0,
-    deep_proximity_bits: 760.0,
-    deep_fs_bits: 1081.888725039747,
-    deep_eps_commit_bits: 736.0,
-    batched_v4_composed_bits: 736.0,
-    v4_measured_quantum_ceiling_bits: 512.0,
-    v4_measured_commit_phase_bits: 1052.3,
-  } as const;
 
   const endpointLabel = "/v1/kun/claim-status";
 
@@ -54,6 +46,10 @@
 
   function num(v: unknown): number | null {
     return typeof v === "number" && Number.isFinite(v) ? v : null;
+  }
+
+  function strOrNull(v: unknown): string | null {
+    return typeof v === "string" && v.trim().length > 0 ? v.trim() : null;
   }
 
   function fmtBits(v: number | null | undefined, digits = 1): string {
@@ -73,10 +69,7 @@
           ? item.allowlisted_statements.map((s) => String(s))
           : [],
         allowlist_size: typeof item.allowlist_size === "number" ? item.allowlist_size : 0,
-        verifier_gate:
-          typeof item.verifier_gate === "string" && item.verifier_gate.length > 0
-            ? item.verifier_gate
-            : null,
+        verifier_gate: strOrNull(item.verifier_gate),
       }))
       .filter((p) => p.profile.length > 0);
 
@@ -84,6 +77,22 @@
       rec.ceilings && typeof rec.ceilings === "object"
         ? (rec.ceilings as Record<string, unknown>)
         : {};
+    const rf =
+      rec.figure && typeof rec.figure === "object"
+        ? (rec.figure as Record<string, unknown>)
+        : {};
+
+    // Read figure from the registry if exposed (backend request filed for this field).
+    const liveFigureBits =
+      num(rec.end_to_end_bits) ??
+      num(rec.published_figure_bits) ??
+      num(rec.figure_bits) ??
+      num(rec.current_figure_bits) ??
+      num(rf.end_to_end_bits);
+
+    const rootBytes = num(rec.root_bytes) ?? num(rf.root_bytes);
+    const paramWidth = strOrNull(rec.parameter_width) ?? strOrNull(rf.parameter_width);
+    const liveCommit = strOrNull(rec.source_commit) ?? strOrNull(rec.commit) ?? strOrNull(rf.commit);
 
     return {
       profiles,
@@ -97,26 +106,70 @@
         v4_measured_quantum_ceiling_bits: num(rc.v4_measured_quantum_ceiling_bits),
         q300_quantum_target_bits: num(rc.q300_quantum_target_bits),
       },
-      q300_allowlist_blocker:
-        typeof rec.q300_allowlist_blocker === "string" && rec.q300_allowlist_blocker.length > 0
-          ? rec.q300_allowlist_blocker
-          : null,
+      q300_allowlist_blocker: strOrNull(rec.q300_allowlist_blocker),
       labels: Array.isArray(rec.labels) ? rec.labels.map((s) => String(s)) : [],
       disclaimer: typeof rec.disclaimer === "string" ? rec.disclaimer : "",
+      live_figure_bits: liveFigureBits,
+      live_source_commit: liveCommit,
+      parameter_width: paramWidth,
+      root_bytes: rootBytes,
     };
   }
 
   const q300Row = $derived(
     data?.profiles.find((p) => p.profile === "KUN-Q300-EXP") ?? null,
   );
+  const isLive = $derived(!loading && provenance === "live" && data !== null);
+  const isStaleFallback = $derived(!loading && provenance !== "live");
+  const hasAnyLiveCeiling = $derived(
+    data !== null &&
+      Object.values(data.ceilings).some((v) => typeof v === "number" && Number.isFinite(v)),
+  );
+  const isRegistryEmpty = $derived(
+    isLive && data !== null && data.profiles.length === 0 && !hasAnyLiveCeiling,
+  );
+
+  // Never mix stale fallback ceilings into a live response.
   const measuredQuantumCeiling = $derived(
-    data?.ceilings.v4_measured_quantum_ceiling_bits ?? LAST_KNOWN.v4_measured_quantum_ceiling_bits,
+    isLive
+      ? data?.ceilings.v4_measured_quantum_ceiling_bits ?? null
+      : KUN_LAST_KNOWN.v4_measured_quantum_ceiling_bits,
   );
   const measuredCommitPhase = $derived(
-    data?.ceilings.v4_measured_commit_phase_bits ?? LAST_KNOWN.v4_measured_commit_phase_bits,
+    isLive
+      ? data?.ceilings.v4_measured_commit_phase_bits ?? null
+      : KUN_LAST_KNOWN.v4_measured_commit_phase_bits,
   );
-  const assumedQuantumCeiling = $derived(data?.ceilings.v4_quantum_ceiling_bits ?? null);
-  const isStaleFallback = $derived(!loading && provenance !== "live");
+
+  const hasLiveFigure = $derived(isLive && data?.live_figure_bits !== null && data?.live_figure_bits !== undefined);
+  const displayedFigureBits = $derived(
+    hasLiveFigure && data ? data.live_figure_bits : KUN_LAST_KNOWN.end_to_end_bits,
+  );
+  const figureCurrencyTag = $derived(
+    hasLiveFigure
+      ? `LIVE${data?.live_source_commit ? ` · ${data.live_source_commit}` : ""}`
+      : isLive
+        ? `${KUN_LAST_KNOWN.currency_label} (${KUN_LAST_KNOWN.commit}) · not exposed by endpoint yet`
+        : `${KUN_LAST_KNOWN.currency_label} · backend not running`,
+  );
+
+  const chipSource = $derived<"live" | "sim" | "mock">(
+    loading ? "sim" : provenance === "live" ? "live" : "mock",
+  );
+  const chipTitle = $derived(
+    loading
+      ? `Checking ${endpointLabel}`
+      : provenance === "live"
+        ? `Live read from ${endpointLabel}`
+        : `MOCK · backend not running (${endpointLabel} unavailable)`,
+  );
+
+  const bannerStatus = $derived(q300Row?.status ?? "NOT_CERTIFIABLE");
+  const bannerWithdrawn = $derived(
+    !q300Row ||
+      q300Row.status !== "verified" ||
+      q300Row.reason.toLowerCase().includes("claim withdrawn"),
+  );
 
   async function load(): Promise<void> {
     loading = true;
@@ -132,7 +185,7 @@
       error =
         err instanceof Error && err.message
           ? err.message
-          : "Could not reach /v1/kun/claim-status";
+          : `Could not reach ${endpointLabel}`;
     } finally {
       loading = false;
     }
@@ -150,16 +203,17 @@
       <h1 class="kun-title">KUN Claim Status</h1>
     </div>
     <div class="kun-head-meta">
+      <ProvChip source={chipSource} title={chipTitle} />
       <span
         class="prov-chip mono"
-        class:is-live={provenance === "live"}
-        class:is-offline={provenance !== "live"}
-        data-prov={provenance}
+        class:is-live={isLive}
+        class:is-offline={!isLive && !loading}
+        data-prov={chipSource}
         aria-live="polite"
       >
         {#if loading}
-          CHECKING
-        {:else if provenance === "live"}
+          CHECKING · {endpointLabel}
+        {:else if isLive}
           LIVE · {endpointLabel}
         {:else}
           MOCK · backend not running / stale
@@ -175,24 +229,33 @@
       </button>
     </div>
   </header>
-<p class="harmos-plain-sub" data-plain-subtitle="1">Current audit standing with measured ceilings and open checks listed plainly.</p>
-
+  <p class="harmos-plain-sub" data-plain-subtitle="1">Current audit standing with measured ceilings and open checks listed plainly.</p>
 
   <section class="withdrawn-banner" aria-label="Withdrawn claim disclosure">
     <div class="banner-top">
-      <span class="status-pill status-not-cert mono">NOT_CERTIFIABLE</span>
-      <span class="banner-profile mono">KUN-Q300-EXP · claim withdrawn</span>
+      <span class="status-pill status-not-cert mono">{bannerStatus}</span>
+      <span class="banner-profile mono">
+        KUN-Q300-EXP{bannerWithdrawn ? " · claim withdrawn" : ""}
+      </span>
     </div>
     <p class="banner-lead">
-      Figure published: <strong>736.0 bits end-to-end</strong>. Claim withdrawn:
-      the capacity-2048 sponge margin, the v4 query-index derivation audit and the
-      batched-layer proofs are open.
+      {#if hasLiveFigure}
+        Registry figure: <strong>{fmtBits(displayedFigureBits)} end-to-end</strong> ({figureCurrencyTag}).
+      {:else}
+        Reference figure: <strong>{fmtBits(displayedFigureBits)} end-to-end</strong> —
+        <span class="mono">{figureCurrencyTag}</span>.
+      {/if}
+      {#if bannerWithdrawn}
+        Claim withdrawn — this figure is not certified and may move with active landings.
+      {/if}
     </p>
-    <ul class="open-items">
-      <li><strong>Open:</strong> capacity-2048 sponge margin</li>
-      <li><strong>Open:</strong> v4 query-index derivation audit</li>
-      <li><strong>Open:</strong> batched-layer proofs</li>
-    </ul>
+    {#if isStaleFallback || !q300Row}
+      <ul class="open-items">
+        {#each KUN_LAST_KNOWN.open_items as item (item)}
+          <li><strong>Open ({KUN_LAST_KNOWN.currency_label} {KUN_LAST_KNOWN.commit}):</strong> {item}</li>
+        {/each}
+      </ul>
+    {/if}
     {#if q300Row?.reason}
       <p class="banner-reason mono">{q300Row.reason}</p>
     {:else if data?.q300_allowlist_blocker}
@@ -201,18 +264,23 @@
   </section>
 
   {#if loading}
-    <section class="state-card mono" aria-busy="true">
+    <section class="state-card mono" aria-busy="true" role="status">
       Reading live claim status from {endpointLabel}…
     </section>
   {:else if error}
     <section class="state-card is-stale" role="alert">
-      <p class="state-head mono">backend not running / stale · {endpointLabel}</p>
+      <p class="state-head mono">MOCK · backend not running / stale · {endpointLabel}</p>
       <p class="state-detail mono">{error}</p>
       <p class="state-note">
-        Showing last-known figures from backend commit {LAST_KNOWN.commit} below so this screen
-        stays honest and readable. Live profile rows are withheld until the gateway serves
-        {endpointLabel}. KUN-Q300-EXP remains NOT_CERTIFIABLE (claim withdrawn).
+        Showing {KUN_LAST_KNOWN.currency_label} · backend not running fallback values from commit
+        {KUN_LAST_KNOWN.commit} ({KUN_LAST_KNOWN.landing}). Live profile rows and ceilings are withheld
+        until the gateway serves {endpointLabel}. KUN-Q300-EXP remains NOT_CERTIFIABLE (claim withdrawn).
       </p>
+    </section>
+  {:else if isRegistryEmpty}
+    <section class="state-card mono" role="status">
+      {endpointLabel} responded with no registered profiles and no ceiling values.
+      No claims are assumed or inferred. KUN-Q300-EXP remains treated as NOT_CERTIFIABLE (claim withdrawn).
     </section>
   {/if}
 
@@ -220,56 +288,51 @@
     <div class="section-head">
       <h2 class="section-title mono">FIGURE, DEEP LAYER & CEILINGS</h2>
       <span class="section-meta mono">
-        {#if provenance === "live" && asOf}
+        {#if isLive && asOf}
           LIVE READ AT {asOf}
         {:else if isStaleFallback}
-          LAST-KNOWN SNAPSHOT ({LAST_KNOWN.commit}) · STALE
+          {KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit})
         {:else}
-          LAST-KNOWN BASELINE ({LAST_KNOWN.commit})
+          CHECKING REGISTRY
         {/if}
       </span>
     </div>
 
     <div class="ceiling-grid">
       <div class="metric-card is-figure">
-        <span class="metric-label mono">PUBLISHED END-TO-END FIGURE</span>
-        <strong class="metric-val mono">{fmtBits(LAST_KNOWN.end_to_end_bits)}</strong>
-        <span class="metric-sub">Published figure; claim withdrawn, NOT certified.</span>
+        <span class="metric-label mono">
+          {hasLiveFigure ? "END-TO-END FIGURE (LIVE)" : `END-TO-END FIGURE (${KUN_LAST_KNOWN.currency_label})`}
+        </span>
+        <strong class="metric-val mono">{fmtBits(displayedFigureBits)}</strong>
+        <span class="metric-sub">{figureCurrencyTag}. Claim withdrawn, NOT certified.</span>
       </div>
       <div class="metric-card">
-        <span class="metric-label mono">V4 MEASURED QUANTUM CEILING</span>
+        <span class="metric-label mono">
+          V4 MEASURED QUANTUM CEILING{isLive ? "" : ` (${KUN_LAST_KNOWN.currency_label})`}
+        </span>
         <strong class="metric-val mono">{fmtBits(measuredQuantumCeiling)}</strong>
-        <span class="metric-sub">Measured quantum ceiling only — never the figure, not certified.</span>
+        <span class="metric-sub">
+          {isLive
+            ? "Live v4_measured_quantum_ceiling_bits — ceiling only, not certified."
+            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — ceiling only, not certified.`}
+        </span>
       </div>
       <div class="metric-card">
-        <span class="metric-label mono">V4 MEASURED COMMIT-PHASE</span>
+        <span class="metric-label mono">
+          V4 MEASURED COMMIT-PHASE{isLive ? "" : ` (${KUN_LAST_KNOWN.currency_label})`}
+        </span>
         <strong class="metric-val mono">{fmtBits(measuredCommitPhase)}</strong>
-        <span class="metric-sub">Measured commit-phase bound; uncertified.</span>
+        <span class="metric-sub">
+          {isLive
+            ? "Live v4_measured_commit_phase_bits — uncertified bound."
+            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — uncertified bound.`}
+        </span>
       </div>
-      <div class="metric-card">
-        <span class="metric-label mono">BATCHED_V4 COMPOSED</span>
-        <strong class="metric-val mono">{fmtBits(LAST_KNOWN.batched_v4_composed_bits)}</strong>
-        <span class="metric-sub">Last-known batched_v4 composed figure ({LAST_KNOWN.commit}).</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label mono">DEEP LAYER · PROXIMITY</span>
-        <strong class="metric-val mono">{fmtBits(LAST_KNOWN.deep_proximity_bits)}</strong>
-        <span class="metric-sub">Deep-layer proximity component ({LAST_KNOWN.commit}).</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label mono">DEEP LAYER · FS</span>
-        <strong class="metric-val mono">{LAST_KNOWN.deep_fs_bits} bits</strong>
-        <span class="metric-sub">Deep-layer Fiat-Shamir component ({LAST_KNOWN.commit}).</span>
-      </div>
-      <div class="metric-card">
-        <span class="metric-label mono">DEEP LAYER · EPS_COMMIT (BINDING)</span>
-        <strong class="metric-val mono">{fmtBits(LAST_KNOWN.deep_eps_commit_bits)}</strong>
-        <span class="metric-sub">Binding deep-layer term ({LAST_KNOWN.commit}).</span>
-      </div>
-      {#if data}
+
+      {#if isLive && data}
         <div class="metric-card">
           <span class="metric-label mono">V4 ASSUMED QUANTUM CEILING</span>
-          <strong class="metric-val mono">{fmtBits(assumedQuantumCeiling)}</strong>
+          <strong class="metric-val mono">{fmtBits(data.ceilings.v4_quantum_ceiling_bits)}</strong>
           <span class="metric-sub">Registry assumption ceiling (live).</span>
         </div>
         <div class="metric-card">
@@ -292,6 +355,36 @@
           <strong class="metric-val mono">{fmtBits(data.ceilings.d11_quantum_bits)}</strong>
           <span class="metric-sub">Baseline d11 quantum bound.</span>
         </div>
+        {#if data.parameter_width || data.root_bytes !== null}
+          <div class="metric-card">
+            <span class="metric-label mono">PARAMETER WIDTH / ROOT SIZE</span>
+            <strong class="metric-val mono">
+              {data.parameter_width ?? "not reported"} · {data.root_bytes !== null ? `${data.root_bytes}-byte` : "not reported"}
+            </strong>
+            <span class="metric-sub">Live registry metadata.</span>
+          </div>
+        {/if}
+      {:else}
+        <div class="metric-card">
+          <span class="metric-label mono">BATCHED_V4 COMPOSED ({KUN_LAST_KNOWN.currency_label})</span>
+          <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.batched_v4_composed_bits)}</strong>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label mono">DEEP LAYER · PROXIMITY ({KUN_LAST_KNOWN.currency_label})</span>
+          <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.deep_proximity_bits)}</strong>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label mono">DEEP LAYER · FS ({KUN_LAST_KNOWN.currency_label})</span>
+          <strong class="metric-val mono">{KUN_LAST_KNOWN.deep_fs_bits} bits</strong>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label mono">DEEP LAYER · EPS_COMMIT ({KUN_LAST_KNOWN.currency_label})</span>
+          <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.deep_eps_commit_bits)}</strong>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+        </div>
       {/if}
     </div>
 
@@ -303,7 +396,7 @@
     {/if}
   </section>
 
-  {#if data}
+  {#if isLive && data}
     <section class="section" aria-label="Registered profiles">
       <div class="section-head">
         <h2 class="section-title mono">REGISTERED PROFILES ({data.profiles.length})</h2>
