@@ -483,7 +483,7 @@
       class="jn-panel"
       role="dialog"
       aria-modal="true"
-      aria-label="Herald admission"
+      aria-label="Member admission"
       tabindex="-1"
       bind:this={panelEl}
     >

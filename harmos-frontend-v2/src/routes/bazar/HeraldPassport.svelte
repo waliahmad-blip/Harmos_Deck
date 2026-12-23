@@ -137,7 +137,7 @@
       {:else}
         <label class="bz-label" for="cs-note">NOTE — OPTIONAL, PUBLIC</label>
         <textarea id="cs-note" class="bz-textarea" maxlength="280"
-                  placeholder="Why do you stand behind this herald?"
+                  placeholder="Why do you vouch for this member?"
                   bind:value={vouchNote}></textarea>
         <button class="bz-btn bz-mt" onclick={stakeVouch} disabled={vouchBusy || vouchStamped}>
           {vouchBusy ? "STAKING…" : vouchStamped ? "YOUR STAMP IS ON THE PAGE" : "STAKE MY VERDICT"}

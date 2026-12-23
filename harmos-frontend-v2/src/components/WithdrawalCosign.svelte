@@ -186,7 +186,7 @@
       {:else if eligible.length === 0}
         <p class="wc-state warn mono">no registered cosign key distinct from requester</p>
       {:else}
-        <label class="wc-label mono" for="wc-signer">REGISTERED COSIGNER</label>
+        <label class="wc-label mono" for="wc-signer">REGISTERED CO-SIGNER</label>
         <select id="wc-signer" class="wc-select mono" bind:value={selected} onchange={() => chooseSigner(selected)}>
           <option value="">select signer</option>
           {#each eligible as c (c.signer_id)}

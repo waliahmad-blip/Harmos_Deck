@@ -536,7 +536,7 @@
   <!-- ══ FOOTER ══ -->
   <footer class="l-foot">
     <div class="foot-left mono">
-      <span class="foot-line">POST-QUANTUM · SECRETLESS VERIFICATION · ZERO CLOUD</span>
+      <span class="foot-line">POST-QUANTUM · NO ACCOUNT NEEDED VERIFICATION · ZERO CLOUD</span>
       <span class="foot-keys">KEYS [1–5] · ARROWS SLEW · ENTER LAUNCH</span>
     </div>
     <button class="foot-waitlist mono" data-nav onclick={() => go("/waitlist")} type="button">JOIN THE WAITLIST →</button>

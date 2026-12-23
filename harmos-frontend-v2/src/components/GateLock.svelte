@@ -198,7 +198,7 @@
 
   const UNLOCK_PATH = [
     "client inscribes four glyphs",
-    "sequence sent to sovereign core",
+    "sequence sent to Harmos service",
     "core compares Argon2id hash",
     "on match: signed device pass",
     "pass verified each launch",

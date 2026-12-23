@@ -756,3 +756,22 @@
 1. **Restart stale gateway on `:8002` (PID `2154`, started Dec 21):** `router.py` mounts `kun.router`, yet live `:8002/openapi.json` has `kun paths=[]` (`GET /v1/kun/claim-status` returns `404`). `KunClaims.svelte` renders the labelled `MOCK · backend not running / stale` fallback (`174caf84`: `736.0` end-to-end, `512.0` measured ceiling, `NOT_CERTIFIABLE`, `claim withdrawn`, three open items).
 2. **Contract defect (`scripts/plane-coverage-ledger.json`):** Plane name `review vote` contains a space in `docs/API_CONTRACT.md` / `src/lib/api-contract.ts` — fix at the generator source.
 3. **Unconsumed families:** `agent` (2), `mcp` (3), `escrow` (5), `verdicts` (5), plus partial coverage across `billing`, `citadel`, `conduit`, `fleet`, `oracle`, `sentinel`, `stamp`, `waitlist`, `ws`.
+
+---
+
+## Step 41 Verified Snapshot (2026-12-24, baseline `c3ee546f`)
+
+Historical sections above remain unchanged for audit continuity. Current frontend state on `harmos-frontend-v2`:
+
+- **Auth & Account:** Forgot/reset password (`#/reset-password`, URL token stripping), passkey registration (`PasskeySignIn.svelte` + `src/lib/passkey.ts`), `.core-logo` screen-blend (`src/styles/sovereign-tier.css`), unused `a:focus-visible` selector removed (`Auth.svelte`), scopes/sessions/API keys/password change + audit log (`OperatorProfile.svelte`).
+- **API Seam Coverage (zero raw `fetch()` outside `src/lib/api.ts` and `src/lib/ask.api.ts`; `CommandPalette.svelte:489` is a comment block):**
+  - `src/lib/api.ts`: `gateway.trees.*` (`list`, `consistency`, `proof`), `gateway.proof.summary`, `gateway.verify.*` (`conservation`, `revocationList`, `revocationStatus`), `gateway.presenter.*` (`health`, `ask`, `speak`, `transcribe`), `gateway.conclave.merkleStatus()`, `bazar` (`50/50` via `DISPUTE_API_PREFIX`), `agora` (`41/41`), `verdict` (`34/34`), `merkle` (`1/1`), `receipts` (`8/8`).
+  - `src/lib/ask.api.ts`: added `health()` (`/v1/ask/meta/health`), `policy()` (`/v1/ask/meta/policy`), and `evidence()` (`/v1/ask/query/{query_id}/evidence`) — `18/18` live routes wrapped.
+  - `src/lib/api-contract.ts`: added `/v1/trees/consistency` and `/v1/verify/revocation-status`.
+- **Core Proof/Tree Surfaces:** `TreesView.svelte`, `VerifyHome.svelte`, `ProofCheck.svelte`, `ProofForge.svelte`, and `ReceiptProof.svelte` wired with `ProvChip` and error/loading handling; `HarmosAgent.svelte` routed through `gateway.presenter.*` and `BootStatusPanel.svelte` through `gateway.trees.list()` / `gateway.verify.revocationList()`.
+- **Copy, Boot & Voice:**
+  - `BootSequence.svelte`: clean H logo, blue center pulse, `VERIFICATION CORE`, all 10 `BEATS` rewritten, `CORE TOOLS`.
+  - `BootStatusPanel.svelte`, `ProofPanel.svelte`, `HarmosAgent.svelte`, `MerkleAscent.svelte`: plain-English labels.
+  - All `70/70` disk routes covered with plain-English subtitles (`Bazar` = people & community trading; `Agora` = AI agents; `KunClaims.svelte` invariants `736.0`, `512.0`, `NOT_CERTIFIABLE`, `claim withdrawn` strictly preserved). `PasskeySignIn.svelte` text left unchanged to preserve `interaction.test.mjs` test 35.
+  - `src/lib/speechText.js`: TTS pronunciation normalization added for hyphenated standards, acronyms, and long hex digests.
+- **Deferred / External Items:** `/v1/verify/conservation` UI caller (requires verified POST request shape), 18 unwrapped `/v1/stamp/*` routes, backend `:8002` restart for `/v1/kun/claim-status`, backend presenter knowledge corpus updates, and interactive real-browser QA (mic/STT/TTS, visual layout).

@@ -119,7 +119,7 @@
       <i>LISTINGS</i>
     </span>
     <span class="st-sep" aria-hidden="true"></span>
-    <span class="st-cell" title="Herald passports minted">
+    <span class="st-cell" title="Member cards minted">
       {#if heralds === null}<b class="st-na">—</b>{:else}<b>{heralds.toLocaleString("en-US")}</b>{/if}
       <i>HERALDS</i>
     </span>

@@ -1043,7 +1043,6 @@
   }
 
   button:focus-visible,
-  a:focus-visible,
   input:focus-visible {
     outline: 2px solid var(--harmos);
     outline-offset: 2px;
