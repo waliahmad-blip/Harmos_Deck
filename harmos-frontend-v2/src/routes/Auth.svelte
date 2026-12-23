@@ -298,9 +298,7 @@
           </div>
 
           <div class="orb-core">
-            <svg viewBox="0 0 64 64" class="core-logo">
-              <path d="M16 10v44M48 10v44M16 32h32" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
-            </svg>
+            <img src="/harmos-logo.png" alt="Harmos" class="core-logo" />
           </div>
         </div>
 
@@ -762,6 +760,7 @@
     width: 82px;
     height: 82px;
     border-radius: 50%;
+    overflow: hidden;
     display: grid;
     place-items: center;
     color: rgb(var(--vault-rgb));
@@ -774,8 +773,12 @@
   }
 
   .core-logo {
-    width: 42px;
-    height: 42px;
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
+    border-radius: 50%;
+    -webkit-mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 1) 72%, transparent 100%);
+    mask-image: radial-gradient(closest-side, rgba(0, 0, 0, 1) 72%, transparent 100%);
     filter: drop-shadow(0 0 10px rgba(var(--vault-rgb), 0.6));
   }
 

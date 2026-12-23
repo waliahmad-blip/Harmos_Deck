@@ -151,22 +151,7 @@
         <div class="boot-inner" onclick={(e)=>e.stopPropagation()} role="presentation">
           <div class="b-stage">
             <div class="logo-zone b{beat}">
-                <svg class="alt-rays" viewBox="0 0 340 340" aria-hidden="true">
-                  {#each Array.from({ length: 48 }, (_, k) => k) as k}
-                    {@const a = (k / 48) * Math.PI * 2}
-                    {@const r2 = 128 + ((k * 37) % 5) * 8}
-                    <line class="ray-base" x1={170 + Math.cos(a) * 60} y1={170 + Math.sin(a) * 60} x2={170 + Math.cos(a) * r2} y2={170 + Math.sin(a) * r2} />
-                    <line class="ray c{k % 3}" style="--k:{k}" x1={170 + Math.cos(a) * 60} y1={170 + Math.sin(a) * 60} x2={170 + Math.cos(a) * r2} y2={170 + Math.sin(a) * r2} />
-                  {/each}
-                  <circle class="halo-ring" cx="170" cy="170" r="112" />
-                  <g class="orbit">
-                    {#each Array.from({ length: 12 }, (_, k) => k) as k}
-                      {@const a = (k / 12) * Math.PI * 2}
-                      <circle class="orbit-dot" cx={170 + Math.cos(a) * 142} cy={170 + Math.sin(a) * 142} r="1.6" />
-                    {/each}
-                  </g>
-                  <circle class="core" cx="170" cy="170" r="5" />
-                </svg>
+              <span class="logo-blue-pulse" aria-hidden="true"></span>
               <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
             </div>
           </div>
@@ -298,33 +283,42 @@
   .boot-inner { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px; min-height: 0; overflow-y: auto; }
   .b-stage { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; }
   .logo-zone { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }
+  .logo-blue-pulse {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 220px;
+    height: 220px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgb(var(--pal-00e5ff) / 0.58) 0%,
+      rgb(var(--pal-00e5ff) / 0.25) 36%,
+      rgb(var(--pal-00e5ff) / 0.06) 62%,
+      transparent 76%
+    );
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 1;
+    animation: logo-center-pulse 2.6s ease-in-out infinite;
+  }
   .lg-base { width: 250px; height: 250px; object-fit: contain; position: relative; z-index: 2; filter: none; box-shadow: none;
-    -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
-    mask-image: radial-gradient(closest-side, #000 72%, transparent 100%);
-    animation: logo-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
-  .alt-rays { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 1; }
-  .alt-rays .ray-base { stroke: rgb(var(--pal-00e5ff) / 0.08); stroke-width: 1; }
-  .alt-rays .ray { fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 34 600; stroke-dashoffset: 34; opacity: 0;
-    animation: ray-travel 3.2s cubic-bezier(0.3, 0.1, 0.3, 1) infinite; animation-delay: calc(1.4s + var(--k) * 55ms); }
-  .alt-rays .ray.c0 { stroke: rgb(var(--pal-00e5ff)); }
-  .alt-rays .ray.c1 { stroke: rgb(var(--pal-a855f7)); }
-  .alt-rays .ray.c2 { stroke: var(--amber); }
-  .alt-rays .halo-ring { fill: none; stroke: rgb(var(--pal-7aa0d2) / 0.22); stroke-width: 1; stroke-dasharray: 2 6;
-    transform-box: fill-box; transform-origin: center; animation: alt-spin 26s linear infinite; }
-  .alt-rays .orbit { transform-box: fill-box; transform-origin: center; animation: alt-spin 18s linear infinite reverse; }
-  .alt-rays .orbit-dot { fill: rgb(var(--pal-00e5ff)); opacity: 0.55; }
-  .alt-rays .core { fill: rgb(var(--pal-e6edf4)); transform-box: fill-box; transform-origin: center; animation: alt-core 2.4s ease-in-out infinite; }
-  @keyframes logo-rise { from { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
-  @keyframes ray-travel { 0% { stroke-dashoffset: 34; opacity: 0; } 12% { opacity: 1; } 80% { opacity: 0.8; } 100% { stroke-dashoffset: -170; opacity: 0; } }
-  @keyframes alt-spin { to { transform: rotate(360deg); } }
-  @keyframes alt-core { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.6); opacity: 1; } }
+    -webkit-mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
+    mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
+    animation: none; }
+  @keyframes logo-center-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.52; }
+    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+  }
   @media (max-width: 720px) {
     .logo-zone { width: 250px; height: 250px; }
+    .logo-blue-pulse { width: 164px; height: 164px; }
     .lg-base { width: 180px; height: 180px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .lg-base, .alt-rays .ray, .alt-rays .halo-ring, .alt-rays .orbit, .alt-rays .core { animation: none; }
-    .alt-rays .ray { opacity: 0.5; stroke-dashoffset: 0; }
+    .logo-blue-pulse { animation: none; opacity: 0.7; }
+    .lg-base { animation: none; }
   }
   .g-c { background: rgb(var(--pal-00e5ff)); animation: ghost-orb 5s ease-in-out infinite; top: 8px; left: 8px; }
   .g-v { background: rgb(var(--pal-a855f7)); animation: ghost-orb 5s ease-in-out 1.6s infinite; top: 8px; right: 8px; }
@@ -407,11 +401,8 @@
     .mseq-row.live .mseq-val { animation: none; }
     .pulse-cell.wait { animation: none; }
     .pulse-cell.sweep .pc-ring { animation: none; }
+    .logo-blue-pulse { animation: none; opacity: 0.7; }
     .lg-base { animation: none; }
-    .alt-rays .ray { animation: none; }
-    .alt-rays .halo-ring { animation: none; }
-    .alt-rays .orbit { animation: none; }
-    .alt-rays .core { animation: none; }
     .g-c { animation: none; }
     .g-v { animation: none; }
     .g-a { animation: none; }
