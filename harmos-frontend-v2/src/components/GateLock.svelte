@@ -189,7 +189,7 @@
     { label: "SIGNATURES", val: "ML-DSA-87 · FIPS 204", color: "#00e5ff" },
     { label: "KEY EXCHANGE", val: "ML-KEM-1024 · FIPS 203", color: "#00e5ff" },
     { label: "DIGESTS", val: "SHA-512 · FIPS 180-4", color: "#00e5ff" },
-    { label: "CHECKPOINTS", val: "ML-DSA + SLH-DSA · AND-POLICY", color: "#a855f7" },
+    { label: "CHECKPOINTS", val: "ML-DSA + SLH-DSA (IN BUILD) · AND-POLICY", color: "#a855f7" },
     { label: "PASSWORD KDF", val: "ARGON2id · RFC 9106", color: "#a855f7" },
     { label: "EVIDENCE LABELS", val: "MLDSA87 / EXTERNAL_RECORDED / NONE", color: "#7aa0d2" },
     { label: "EDGE TLS", val: "CLASSICAL · CONFIDENTIALITY ONLY", color: "#f59e0b" },

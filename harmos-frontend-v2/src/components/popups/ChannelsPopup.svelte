@@ -56,7 +56,7 @@ import ActionRefusal from "../ActionRefusal.svelte";
   ]);
   const showTopology = $derived(topology.length ? topology : [
     { label: "HUB", value: "COCKPIT", tone: "proof" },
-    { label: "SPOKES", value: "10 MODULES", tone: "intel" },
+    { label: "SPOKES", value: "CORE MODULES", tone: "intel" },
     { label: "MESH", value: "CONDUIT LINKED", tone: "proof" },
   ]);
   const showAlerts = $derived(alerts.length ? alerts : [

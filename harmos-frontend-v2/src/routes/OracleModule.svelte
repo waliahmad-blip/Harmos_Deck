@@ -32,7 +32,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     { id: "T0", name: "PUBLIC", desc: "Sanitized facts, zero PII, cacheable", policy: "egress allowed", sev: 0, color: "#22c55e", zeroCloud: true },
     { id: "T1", name: "INTERNAL", desc: "Aggregated telemetry, no identities", policy: "egress masked", sev: 1, color: "#00e5ff", zeroCloud: true },
     { id: "T2", name: "SENSITIVE", desc: "Operator metadata, pseudonymized", policy: "egress blocked", sev: 2, color: "#f59e0b", zeroCloud: true },
-    { id: "T3", name: "SOVEREIGN", desc: "Keys, quotes, PUF responses: never leaves silicon", policy: "zero egress", sev: 3, color: "#ef4444", zeroCloud: true },
+    { id: "T3", name: "SOVEREIGN", desc: "Keys, quotes, PUF responses (IN BUILD): software keys today", policy: "zero egress", sev: 3, color: "#ef4444", zeroCloud: true },
   ]);
   let tiersSrc = $state<Src>("SIM");
   let activeTier = $state(2);
@@ -144,7 +144,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     { text: "Parse: settlement window policy §4.2 applies to lane STAMP-DUB→SG", conf: 0.97 },
     { text: "Recall: last 30 settlement windows, 0 exceptions on this lane", conf: 0.93 },
     { text: "Check: FX lock ESC-7712 valid until T+47m: covers the window", conf: 0.88 },
-    { text: "Verify: PUF match 0.97 ≥ threshold 0.94 on both endpoints", conf: 0.95 },
+    { text: "Verify: PUF match (IN BUILD) 0.97 ≥ threshold 0.94 on both endpoints", conf: 0.95 },
     { text: "Counter: Sentinel flags medium anomaly collateral floor touch T+01:12 ago", conf: 0.71 },
     { text: "Resolve: anomaly within grace band; settle with escrow at 1.6×", conf: 0.84 },
   ];
@@ -209,14 +209,14 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   // ── 10 · pagerank ───────────────────────────────────────────────
   let pr = $state<{ label: string; score: number }[]>([
     { label: "settlement", score: 0.34 }, { label: "escrow", score: 0.22 }, { label: "sla", score: 0.14 },
-    { label: "fx-lock", score: 0.11 }, { label: "puf", score: 0.09 }, { label: "merkle", score: 0.06 },
+    { label: "fx-lock", score: 0.11 }, { label: "puf (IN BUILD)", score: 0.09 }, { label: "merkle", score: 0.06 },
   ]);
 
   // ── 12/13 · RAG pipeline + reranker ─────────────────────────────
   interface Chunk { id: string; doc: string; text: string; score: number }
   let chunks = $state<Chunk[]>([
-    { id: "CHK-201", doc: "constitution.md", text: "§4.2 settlement windows: lanes may settle inside declared windows when escrow collateral ≥ 1.5× and PUF ≥ 0.94.", score: 0.94 },
-    { id: "CHK-198", doc: "escrow-policy.md", text: "Escrow release conditions are evaluated by the Synod; time-locks never override PUF or SLA conditions.", score: 0.88 },
+    { id: "CHK-201", doc: "constitution.md", text: "§4.2 settlement windows: lanes may settle inside declared windows when escrow collateral ≥ 1.5× and PUF (IN BUILD) ≥ 0.94.", score: 0.94 },
+    { id: "CHK-198", doc: "escrow-policy.md", text: "Escrow release conditions are evaluated by the Synod; time-locks never override PUF (IN BUILD) or SLA conditions.", score: 0.88 },
     { id: "CHK-187", doc: "fx-lanes.md", text: "FX locks bind a rate for the lock duration; drifting beyond 2σ triggers an automatic re-quote.", score: 0.81 },
     { id: "CHK-172", doc: "sla-catalog.md", text: "SLA-33 uptime 99.95% monthly; breach verification runs within one Sentinel cycle.", score: 0.76 },
   ]);
@@ -315,7 +315,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   let embedPoints = $state<{ x: number; y: number; label: string; c: string }[]>([
     { x: 20, y: 30, label: "settle", c: "#22c55e" }, { x: 26, y: 38, label: "escrow", c: "#22c55e" },
     { x: 60, y: 22, label: "fx", c: "#00e5ff" }, { x: 66, y: 28, label: "lock", c: "#00e5ff" },
-    { x: 34, y: 66, label: "puf", c: "#f59e0b" }, { x: 40, y: 72, label: "quote", c: "#f59e0b" },
+    { x: 34, y: 66, label: "puf (IN BUILD)", c: "#f59e0b" }, { x: 40, y: 72, label: "quote", c: "#f59e0b" },
     { x: 74, y: 60, label: "sla", c: V }, { x: 80, y: 66, label: "breach", c: V },
     { x: 52, y: 48, label: "?", c: "#64748b" },
   ]);
@@ -323,7 +323,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
   // ── 20 · vector similarity ──────────────────────────────────────
   let simA = $state("settle escrow lane now");
-  let simB = $state("release escrow after puf check");
+  let simB = $state("release escrow after puf check (IN BUILD)");
   let simScore = $derived.by(() => {
     const set = (s: string) => new Set(s.toLowerCase().split(/\W+/).filter(Boolean));
     const A = set(simA), B = set(simB);
@@ -332,7 +332,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
   });
   const NEIGHBORS = [
     { label: "escrow release flow", d: 0.18 }, { label: "lane settlement sop", d: 0.24 },
-    { label: "puf gate policy", d: 0.39 }, { label: "fx lock expiry", d: 0.52 },
+    { label: "puf gate policy (IN BUILD)", d: 0.39 }, { label: "fx lock expiry", d: 0.52 },
   ];
 
   // ── 21 · cache status ───────────────────────────────────────────

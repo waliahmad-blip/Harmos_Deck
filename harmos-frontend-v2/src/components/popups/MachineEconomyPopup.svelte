@@ -48,8 +48,8 @@ import ActionRefusal from "../ActionRefusal.svelte";
   const showNetwork = $derived(network.length ? network : SIM_NETWORK);
   const showSlas = $derived(slas.length ? slas : SIM_SLAS);
   const showBook = $derived(book.length ? book : [
-    { label: "BID · wasm-infer", value: "12 cr / hr", tone: "intel" },
-    { label: "ASK · wasm-infer", value: "14 cr / hr", tone: "amber" },
+    { label: "BID · wasm-infer (IN BUILD)", value: "12 cr / hr", tone: "intel" },
+    { label: "ASK · wasm-infer (IN BUILD)", value: "14 cr / hr", tone: "amber" },
     { label: "SPREAD", value: "2 cr · TIGHT", tone: "proof" },
   ]);
   const showTrades = $derived(trades.length ? trades : [

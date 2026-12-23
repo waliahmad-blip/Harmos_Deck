@@ -121,7 +121,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     { kind: "agent", label: "ISOLATE AGENT", desc: "cut an agent from the mesh on suspicion", name: "AG-XX · suspect node", reason: "manual isolation — operator suspicion", risk: "high", icon: "&#9632;" },
     { kind: "certificate", label: "ISOLATE CERT", desc: "suspend a certificate pending review", name: "CRT-XXX · under review", reason: "manual isolation — pending review", risk: "medium", icon: "&#9670;" },
     { kind: "session", label: "KILL SESSION", desc: "terminate a noise session instantly", name: "noise session sXX", reason: "manual kill — operator override", risk: "low", icon: "&#10005;" },
-    { kind: "payload", label: "HOLD PAYLOAD", desc: "freeze a wasm blob before execution", name: "wasm blob pending", reason: "manual hold — pre-execution freeze", risk: "medium", icon: "&#9646;" },
+    { kind: "payload", label: "HOLD PAYLOAD", desc: "freeze a wasm blob before execution (IN BUILD)", name: "wasm blob pending", reason: "manual hold — pre-execution freeze", risk: "medium", icon: "&#9646;" },
   ];
 
   // ── Seed breakers ────────────────────────────────────────────────────
@@ -785,7 +785,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       <!-- SLASHING COURT + STAKING -->
       <section class="sn-panel">
         <div class="sn-panel-head"><span class="mono">SLASHING COURT · STAKING POOL</span>
-          <span class="mono sn-dim">MAJORITY OF 3 SOVEREIGNS · {fmt(stakedTotal)} HOS BONDED</span></div>
+          <span class="mono sn-dim">2-OF-3 COUNCIL QUORUM · {fmt(stakedTotal)} HOS BONDED</span></div>
         <div class="sn-slash-wrap">
           <div class="sn-slash-list">
             {#each slashCerts as c (c.id)}

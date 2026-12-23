@@ -399,7 +399,7 @@
         <span class="ha-orb" class:listening={recording} style="--lvl:{level.toFixed(3)}" aria-hidden="true">H</span>
         <div class="ha-titles">
           <h3>Harmos <b>· AI ASSISTANT</b></h3>
-          <span class="ha-sub mono">EIGHTEEN PLANES · ONE WITNESS</span>
+          <span class="ha-sub mono">CONNECTED PLANES · ONE WITNESS</span>
         </div>
         <span class="ha-live mono" class:live={status === "live"} class:off={status === "offline"}>
           <i></i><span class="ha-live-txt">{status === "live" ? "PRESENTER · LIVE" : status === "offline" ? "CORE OFFLINE" : "PROBING…"}</span>

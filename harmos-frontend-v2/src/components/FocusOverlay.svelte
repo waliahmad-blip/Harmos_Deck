@@ -43,7 +43,7 @@
       { label: "SPAWN SANDBOX", run: () => gateway.genesis.spawnSandbox({ pages: 64, mem_mb: 64 }) },
       { label: "SYSCALL AUDIT", run: () => gateway.genesis.syscallAudit({ depth: "full" }) },
       { label: "FUEL METER", run: () => gateway.genesis.fuelMeter({ window: "24h" }) },
-      { label: "WASM MANIFESTS", run: () => gateway.genesis.manifests() },
+      { label: "WASM MANIFESTS (IN BUILD)", run: () => gateway.genesis.manifests() },
       { label: "STUDIO AGENTS", run: () => gateway.studio.agents() },
       { label: "WORKFLOWS", run: () => gateway.studio.workflows() },
     ],
@@ -57,7 +57,7 @@
       { label: "VERIFY ATTESTATION", run: () => gateway.citadel.attestation() },
       { label: "PCR REGISTERS", run: () => gateway.citadel.pcr() },
       { label: "ROTATE PQ KEYS", run: () => gateway.citadel.rotateKeys() },
-      { label: "PUF CHALLENGE", run: () => gateway.citadel.pufChallenge() },
+      { label: "PUF CHALLENGE (IN BUILD)", run: () => gateway.citadel.pufChallenge() },
       { label: "ENTROPY POOL", run: () => gateway.citadel.entropy() },
     ],
     core: [

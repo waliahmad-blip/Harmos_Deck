@@ -460,7 +460,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "01",
         title: "CONSENSUS MATRIX",
-        what: "The three sovereigns' positions on the live question, side by side.",
+        what: "Harmos, Noorix, and Aegis positions on the live question, side by side.",
         see: "Cells breathe gently (cell-breathe) while deliberation is open; when a sovereign commits, its cell settles. The matrix is the quorum made visible — watch two of three align.",
         act: "Read-only during deliberation.",
         src: "Live deliberation feed · SIM when offline",
@@ -500,7 +500,7 @@ export const REFERENCE: ModuleRef[] = [
       {
         num: "10",
         title: "AGENT PROFILES",
-        what: "The three sovereigns: Harmos, Noorix, Aegis: their roles, weights, and dispositions.",
+        what: "Harmos, Noorix, and Aegis: their roles, weights, and dispositions.",
         see: "Profile cards per agent; the voting weight on each card is what the Arbiter's math uses.",
         act: "Read-only.",
         src: "Live · SIM",
@@ -1004,7 +1004,7 @@ export const REFERENCE: ModuleRef[] = [
     name: "FLEET",
     route: "/fleet",
     thesis:
-      "The orchestration layer. Twelve sovereign agents across six regions: task scheduling, canary rollouts, autoscaling, circuit breakers and an ops journal, all from one console.",
+      "The orchestration layer. Coordinated AI agents across regions: task scheduling, canary rollouts, autoscaling, circuit breakers and an ops journal, all from one console.",
     panels: [
       { num: "01", title: "HEADLINE STATS — AGENTS ONLINE · TASKS · LOAD · WORK", what: "The four numbers that summarize the fleet, plus block height, peers and TPS in the header.", see: "Stats update with the live feed; the header strip carries BLOCK / PEERS / TPS.", act: "Read-only.", src: "GET /v1/fleet/agents · live head stats" },
       { num: "02", title: "FLEET MAP", what: "The twelve agents across six regions, mapped.", see: "The map (f-map-svg) plots agents by region; a pulse (f-pulse) marks live activity; unhealthy agents color.", act: "Click an agent to focus it.", src: "GET /v1/fleet/agents" },

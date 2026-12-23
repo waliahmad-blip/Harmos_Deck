@@ -17,7 +17,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='rail-left']",
-    title: "LEFT RAIL — DEFENSE STACK (7 MODULES)",
+    title: "LEFT RAIL — DEFENSE STACK",
     body: "GENESIS (agent studio & sandboxing) · ORACLE (semantic intel, 4-tier risk router) · CITADEL (HW enclave, PQ key vault) · CORE (kernel + MLTA engine) · SENTINEL (threat defense & isolation) — plus the economy wing: VERDICT (dispute adjudication with evidence, timelines and precedent citations) and CUSTODIAN (treasury custody: wallets, holds, settlements, payouts). Click any card to open its full module page; FOCUS expands it wide.",
   },
   {
@@ -27,7 +27,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='dock']",
-    title: "MODULE DOCK — ALL 16 SURFACES",
+    title: "MODULE DOCK — ALL MODULES",
     body: "Every sovereign surface, one tap away: SYNOD · ORACLE · GENESIS · CITADEL · CORE · SENTINEL · STAMP · CHRONICLE · CONDUIT · REALM · MACHINA · FLEET · VERDICT · CUSTODIAN · HERALD · AGORA — plus REVIEW VOTE and the COMMAND DECK at center. Route-owning modules open their page; CORE, CHRONICLE and REALM open their focus view. The dot shows live data status.",
   },
   {
@@ -37,7 +37,7 @@ export const TOUR_STEPS: TourStep[] = [
   },
   {
     target: "[data-tour='rail-right']",
-    title: "RIGHT RAIL — PROTOCOL STACK (7 MODULES)",
+    title: "RIGHT RAIL — PROTOCOL STACK",
     body: "STAMP (twin missions) · SYNOD (live quorum votes) · CHRONICLE (Merkle audit trail) · CONDUIT (p2p mesh) · REALM (fleet telemetry) — plus the machine-economy pair: HERALD (notification plane: broadcasts, subscriptions, webhooks, templates, dead-letter queue) and AGORA (agent service marketplace: listings, orders, quotes, ratings, disputes). Same click-to-open contract as the left rail.",
   },
   {
@@ -58,7 +58,7 @@ export const TOUR_STEPS: TourStep[] = [
   {
     target: "[data-tour='codex']",
     title: "THE CODEX — EVERY PANEL, DOCUMENTED",
-    body: "The operator's reference: all sixteen modules, every panel explained — what it shows, what you can do, and where the data comes from. Search any term; deep links jump straight into the module you're reading about.",
+    body: "The operator's reference: every module and panel explained — what it shows, what you can do, and where the data comes from. Search any term; deep links jump straight into the module you're reading about.",
   },
   {
     target: "[data-tour='agent']",

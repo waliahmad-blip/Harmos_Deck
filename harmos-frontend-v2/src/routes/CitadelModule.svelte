@@ -482,11 +482,11 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 18/19 · PUF -->
       <section class="cit-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">18 · PUF CHALLENGE · 19 · PUF VERIFY</div><p class="sp-sub">GET /v1/citadel/puf/challenge · POST /v1/citadel/puf/verify — fuzzy identity decode</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">18 · PUF CHALLENGE · 19 · PUF VERIFY (IN BUILD)</div><p class="sp-sub">GET /v1/citadel/puf/challenge · POST /v1/citadel/puf/verify — fuzzy identity decode</p></div></div>
         <div class="puf-grid">
           <div class="puf-col">
             <div class="puf-nonce mono">nonce <b>{pufNonce}</b></div>
-            <div class="puf-resp mono">response <input type="range" min="0" max="1" step="0.01" bind:value={pufResp} aria-label="PUF response" /> {(pufResp * 100).toFixed(0)}%</div>
+            <div class="puf-resp mono">response <input type="range" min="0" max="1" step="0.01" bind:value={pufResp} aria-label="PUF response (IN BUILD)" /> {(pufResp * 100).toFixed(0)}%</div>
             <div class="puf-btns">
               <button class="pqc-btn mono" onclick={pufChallengeRun}>NEW CHALLENGE</button>
               <button class="pqc-btn mono" onclick={pufVerifyRun} disabled={!pufNonce}>VERIFY RESPONSE</button>
@@ -563,9 +563,9 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 20/21 · PUF FINGERPRINT + CALIBRATION -->
       <section class="cit-panel rail-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">20 · PUF FINGERPRINT · 21 · CALIBRATION</div></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">20 · PUF FINGERPRINT · 21 · CALIBRATION (IN BUILD)</div></div></div>
         <div class="fp-hash mono" title={pufFingerprint}>fp {pufFingerprint ? pufFingerprint.slice(0, 40) : "—"}</div>
-        <div class="fp-meta mono">PUF identity · challenge-response binding</div>
+        <div class="fp-meta mono">PUF identity · challenge-response binding (IN BUILD)</div>
         <div class="cal-bars mono">
           <div class="cal-row"><span>TEMP DRIFT</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.temp_drift ?? 0)) * 100)}%"></div></div><b>{pufCal?.temp_drift ?? "—"}</b></div>
           <div class="cal-row"><span>NOISE FLOOR</span><div class="cal-track"><div class="cal-fill" style="width:{Math.min(100, Math.abs(Number(pufCal?.noise_floor ?? 0)) * 100)}%"></div></div><b>{pufCal?.noise_floor ?? "—"}</b></div>

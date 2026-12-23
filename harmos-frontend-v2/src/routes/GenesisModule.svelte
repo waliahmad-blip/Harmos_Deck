@@ -213,7 +213,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
     <div class="gen-main">
       <!-- 01/02 · VALIDATOR + DEPLOY -->
       <section class="gen-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">01 · SANDBOX VALIDATOR · 02 · DEPLOY WASM</div><p class="sp-sub">POST /v1/genesis/validate-sandbox · /wasm/deploy</p></div></div>
+        <div class="sp-head"><div><div class="m-section-title mono">01 · SANDBOX VALIDATOR · 02 · DEPLOY WASM (IN BUILD)</div><p class="sp-sub">POST /v1/genesis/validate-sandbox · /wasm/deploy</p></div></div>
         <div class="val-row">
           <input class="gen-field mono" bind:value={wasmName} placeholder="module.wasm" />
           <button class="gen-btn mono" onclick={validateSandbox} disabled={valState === "VALIDATING"}>{valState === "VALIDATING" ? "VALIDATING…" : "VALIDATE"}</button>
@@ -273,7 +273,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 
       <!-- 03/04/05 · MANIFESTS -->
       <section class="gen-panel">
-        <div class="sp-head"><div><div class="m-section-title mono">03 · WASM MANIFESTS · 04 · DETAIL · 05 · BYTECODE</div><p class="sp-sub">GET /v1/genesis/wasm/manifests · /manifest/{'{id}'} · /bytecode/{'{id}'}</p></div>
+        <div class="sp-head"><div><div class="m-section-title mono">03 · WASM MANIFESTS (IN BUILD) · 04 · DETAIL · 05 · BYTECODE</div><p class="sp-sub">GET /v1/genesis/wasm/manifests · /manifest/{'{id}'} · /bytecode/{'{id}'}</p></div>
           <span class="src-chip mono" class:live={manSrc === "LIVE"}>{manSrc === "LIVE" ? "LIVE" : "SIM"}</span>
         </div>
         <div class="man-layout">

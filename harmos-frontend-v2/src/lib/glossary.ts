@@ -58,7 +58,7 @@ export const glossary = [
     definition:
       "A proof that a set of payments adds up to a stated total while revealing none of the individual amounts. The arithmetic runs in a proving system called halo2 over the BN254 curve, a 254-bit elliptic curve named for Barreto and Naehrig, with KZG commitments, Kate, Zaverucha and Goldberg, fixing the setup in advance so that anyone can check the result.",
     limit:
-      "The mathematics underneath is not post-quantum, and we say so wherever this proof is shown. It covers a two-input total at scale 2^8 today; the three-flow version that also subtracts fees is not built and is not claimed.",
+      "The mathematics underneath is not post-quantum, and we say so wherever this proof is shown. It covers a two-input total at scale 2^8 today; the three-flow version (IN BUILD) that also subtracts fees is not built and is not claimed.",
   },
   {
     term: "Pending confirmation",
