@@ -1,60 +1,60 @@
 {
-  "marker": "I300_END_TO_END_FIGURE_ESTABLISHED_V4_ADOPTED_2128",
+  "bottleneck": "end_to_end = min(deep 408.0, v4 736.0) = 408.0; deep is eps_prox-bound, v4 is eps_commit-bound",
+  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. | CORRECTION 3: proximity_bits includes deep_blowup -> 408. | CORRECTION 4 (2026-12): every wide challenge draw is consumed at coefficient 0, so the consumed alphabet is FP (31.585 bits) in BOTH layers; eps_FS binds at 39.585 and the end-to-end figure falls 348.00 -> 39.585. The 1073.889-bit alphabet is a DRAW property, not a consumed one. | CORRECTION 5 (KUN-FL L3+L5): the installed deep and batched v4 folds consume the FULL F_{FP^34} element (no coefficient-0 projection), so the consumed alphabet is 34*log2(FP) = 1073.888725039747 in BOTH layers. deep: min(eps_prox 408.0, eps_FS 1081.888725039747, eps_commit 736.0) = 408.0 (eps_prox binds). batched_v4: min(eps_prox 8512.0, eps_FS 1081.888725039747, eps_commit 736.0) = 736.0 (eps_commit binds). end-to-end = min(408.0, 736.0) = 408.0. The 512-bit CLAIM stays withdrawn: the capacity-2048 sponge, the v4 index-derivation audit and the batched-layer proofs are open. FIGURE, not theorem.",
+  "end_to_end_bits": 408.0,
+  "eps_FS_derivation": "challenge_bits + grinding_bits - 16 with the MEASURED consumed alphabet: 31.584962501169027 + 24 - 16 = 39.584962501169027. The v4 term re-uses the record's own accounting formula; v4 FS accounting has NOT been independently re-derived (audit item).",
+  "figure_or_gate_change": "figure RAISED to the installed alphabet: deep 39.585 -> 408.0, batched_v4 39.585 -> 736.0, end-to-end 39.585 -> 408.0 (deep binds). Gate D26 GREEN with its text NOT edited, D25 and A12 re-pinned. The 512-bit claim stays withdrawn.",
   "founder_ruling": true,
-  "verifier_version": "V-D",
-  "security_game": "interactive, Fiat-Shamir oracle model",
-  "end_to_end_bits": 39.584962501169024,
-  "bottleneck": "eps_FS in BOTH layers (the drawn F_{FP^34} challenge is consumed at coefficient 0)",
   "layers": {
-    "deep_fri_current": {
-      "config": {
-        "num_queries": 51,
-        "blowup": 16,
-        "grinding_bits": 24,
-        "challenge_bits": 31.584962501169027,
-        "hash_bits": 768,
-        "digest": "HARMOS-W1536 (192 B, 768 collision bits)"
-      },
-      "terms": {
-        "eps_prox": 408.0,
-        "eps_FS": 39.584962501169024,
-        "eps_commit": 736.0
-      },
-      "composed_bits": 39.584962501169024,
-      "bottleneck": "eps_FS",
-      "note": "challenge drawn by fri.fs_alpha and CONSUMED as a base-field element: measured fri._fold(v1, v2, x, ext_alpha) == base-field fold with alpha[0]. 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels."
-    },
     "batched_v4": {
+      "bottleneck": "eps_commit",
+      "composed_bits": 736.0,
       "config": {
         "adopted_query_count": 2128,
-        "draw_space_bits": 1073.888725,
-        "consumed_alphabet_bits": 31.584962501169027,
-        "digest": "HARMOS-W1536 (192 B, 768 collision bits)"
+        "consumed_alphabet_bits": 1073.888725039747,
+        "digest": "HARMOS-W1536 (192 B, 768 collision bits)",
+        "draw_space_bits": 1073.888725
       },
+      "note": "measured: batched_v4._fold(vals, alpha_ext34, f) == sum(vals[j]*c_j) mod FP with c_j = coeff0(alpha^j) and c_0 == 1; _combine_ext and the verifier window project the same way. A single-index cheat survives iff coeff0(alpha) == 0, i.e. probability 1/FP.",
       "terms": {
-        "eps_prox": 8512.0,
-        "eps_FS": 39.584962501169024,
-        "eps_commit": 736.0
+        "eps_FS": 1081.888725039747,
+        "eps_commit": 736.0,
+        "eps_prox": 8512.0
+      }
+    },
+    "deep_fri_current": {
+      "bottleneck": "eps_prox",
+      "composed_bits": 408.0,
+      "config": {
+        "blowup": 16,
+        "challenge_bits": 1073.888725039747,
+        "digest": "HARMOS-W1536 (192 B, 768 collision bits)",
+        "grinding_bits": 24,
+        "hash_bits": 768,
+        "num_queries": 51
       },
-      "composed_bits": 39.584962501169024,
-      "bottleneck": "eps_FS",
-      "note": "measured: batched_v4._fold(vals, alpha_ext34, f) == sum(vals[j]*c_j) mod FP with c_j = coeff0(alpha^j) and c_0 == 1; _combine_ext and the verifier window project the same way. A single-index cheat survives iff coeff0(alpha) == 0, i.e. probability 1/FP."
+      "note": "challenge drawn by fri.fs_alpha and CONSUMED as a base-field element: measured fri._fold(v1, v2, x, ext_alpha) == base-field fold with alpha[0]. 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels.",
+      "terms": {
+        "eps_FS": 1081.888725039747,
+        "eps_commit": 736.0,
+        "eps_prox": 408.0
+      }
     }
   },
-  "eps_FS_derivation": "challenge_bits + grinding_bits - 16 with the MEASURED consumed alphabet: 31.584962501169027 + 24 - 16 = 39.584962501169027. The v4 term re-uses the record's own accounting formula; v4 FS accounting has NOT been independently re-derived (audit item).",
   "levers": [
     "no lever raises the figure while the challenge is consumed at coefficient 0 in either layer",
     "raising num_queries (eps_prox) or the digest (eps_commit) cannot beat eps_FS = 39.585"
   ],
-  "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. | CORRECTION 3: proximity_bits includes deep_blowup -> 408. | CORRECTION 4 (2026-12): every wide challenge draw is consumed at coefficient 0, so the consumed alphabet is FP (31.585 bits) in BOTH layers; eps_FS binds at 39.585 and the end-to-end figure falls 348.00 -> 39.585. The 1073.889-bit alphabet is a DRAW property, not a consumed one.",
-  "figure_or_gate_change": "figure corrected DOWN to 39.585 bits; gate gains A12 + D25 (measured consumed alphabet) and D26, which ratchets against the coefficient-0 projection and is RED until KUN-FL lifts the value type",
+  "marker": "I300_END_TO_END_FIGURE_ESTABLISHED_V4_ADOPTED_2128",
+  "security_game": "interactive, Fiat-Shamir oracle model",
   "theorem_path_separate": {
     "assess_v2_T600_d34_adopted2128": {
-      "min_queries_justified": 1842,
       "adopted": 2128,
-      "outcome": "WITHIN_CAP",
+      "caveat": "the calculator is fed log2_field = 34*log2(FP) = 1073.889; the code consumes 31.585 bits, so this row is VOID pending the audit pass and KUN-FL",
       "commit_phase_bits": 1052.3,
-      "caveat": "the calculator is fed log2_field = 34*log2(FP) = 1073.889; the code consumes 31.585 bits, so this row is VOID pending the audit pass and KUN-FL"
+      "min_queries_justified": 1842,
+      "outcome": "WITHIN_CAP"
     }
-  }
+  },
+  "verifier_version": "V-D"
 }

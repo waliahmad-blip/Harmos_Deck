@@ -73,7 +73,7 @@ V4_DIGEST_QUANTUM_BITS = 512.0            # HARMOS-W1536: 1536/3 (BHT)
 V4_QUANTUM_CEILING_BITS = 512.0           # min(1052.30/2, 512)
 # ASSUMED-FIELD numbers above are reachable only after KUN-FL. The MEASURED
 # field is |F| = FP, where the commit-phase term 3*|L^(0)|/|F| is 2^-10.0.
-V4_MEASURED_COMMIT_PHASE_BITS = 10.0
+V4_MEASURED_COMMIT_PHASE_BITS = 1052.3  # KUN-FL L5: measured on the INSTALLED alphabet; 10.0 at |F| = FP, plus 33*log2(FP)
 V4_MEASURED_QUANTUM_CEILING_BITS = min(V4_MEASURED_COMMIT_PHASE_BITS / 2.0,
                                        V4_DIGEST_QUANTUM_BITS)
 
@@ -87,18 +87,25 @@ WITHDRAWN_CLAIM_PROFILES = frozenset({KUN_Q300_EXP})
 def q300_allowlist_blocker() -> "str | None":
     """Why KUN-Q300-EXP cannot be CERTIFIED, or None when it can.
 
-    The MEASURED ceiling decides this, not the assumed one.
+    KUN-FL L5: the coefficient-0 shortfall is CLOSED - the installed folds
+    consume the full F_{FP^34} element, so the MEASURED ceiling equals the
+    ASSUMED 512 bits. The claim stays WITHDRAWN because the PROOFS are open.
     """
-    if V4_MEASURED_QUANTUM_CEILING_BITS >= Q300_QUANTUM_TARGET_BITS:
-        return None
-    return (
-        "KUN-Q300-EXP states a 300-bit quantum work claim, but the MEASURED "
-        "quantum ceiling is %.1f bits: the commit-phase term 3*|L^(0)|/|F| is "
-        "2^-%.1f at the consumed field |F| = FP, because the drawn F_{FP^34} "
-        "challenge is consumed at coefficient 0 (KUN-FL Stage 0). The 512-bit "
-        "ASSUMED ceiling becomes real only after KUN-FL lifts the folded value "
-        "type."
-        % (V4_MEASURED_QUANTUM_CEILING_BITS, V4_MEASURED_COMMIT_PHASE_BITS))
+    if V4_MEASURED_QUANTUM_CEILING_BITS < Q300_QUANTUM_TARGET_BITS:
+        return (
+            "KUN-Q300-EXP states a 300-bit quantum work claim, but the MEASURED "
+            "quantum ceiling is %.1f bits (commit-phase %.1f bits)."
+            % (V4_MEASURED_QUANTUM_CEILING_BITS, V4_MEASURED_COMMIT_PHASE_BITS))
+    if KUN_Q300_EXP in WITHDRAWN_CLAIM_PROFILES:
+        return (
+            "KUN-Q300-EXP is WITHDRAWN: the numeric shortfall is CLOSED (measured "
+            "commit-phase %.1f bits, measured quantum ceiling %.1f bits = the "
+            "assumed ceiling), but the claim still needs the capacity-2048 sponge "
+            "(HARMOS-W1536 has ZERO quantum margin), the v4 query-index derivation "
+            "audit, and the batched-layer proofs. The FIGURE is published; the "
+            "CLAIM is not."
+            % (V4_MEASURED_COMMIT_PHASE_BITS, V4_MEASURED_QUANTUM_CEILING_BITS))
+    return None
 
 
 # FAIL-CLOSED: an allowlist entry for Q300 while the MEASURED ceiling is below

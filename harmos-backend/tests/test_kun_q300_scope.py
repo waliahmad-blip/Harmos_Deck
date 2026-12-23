@@ -18,15 +18,19 @@ def test_quantum_ceiling_is_below_the_q300_target():
 
 
 def test_q300_claim_is_withdrawn_while_authorization_is_retained():
-    # 2026-12 (KUN-FL Stage 0): the CONSUMED field is FP, so the measured
-    # quantum ceiling is 5.0 bits and the CLAIM is withdrawn. Authorization is
-    # deliberately kept: verify() still works for a caller that accepts Q300.
+    # 2026-12 (KUN-FL L5): the CONSUMED alphabet is the FULL F_{FP^34} element,
+    # so the measured commit-phase is 1052.3 bits and the measured quantum
+    # ceiling is 512.0 = the assumed one. The CLAIM is STILL withdrawn - now on
+    # the open PROOFS (capacity-2048 sponge, v4 index audit, batched proofs),
+    # not on a numeric shortfall. Authorization is deliberately kept: verify()
+    # still works for a caller that accepts Q300.
     assert pr.WITHDRAWN_CLAIM_PROFILES == frozenset({pr.KUN_Q300_EXP})
     assert pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]
     assert pr.q300_allowlist_blocker() is not None
-    assert pr.V4_MEASURED_QUANTUM_CEILING_BITS < pr.Q300_QUANTUM_TARGET_BITS
-    assert abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 10.0) < 0.01
-    assert pr.V4_MEASURED_QUANTUM_CEILING_BITS == min(10.0 / 2.0, pr.V4_DIGEST_QUANTUM_BITS)
+    assert pr.V4_MEASURED_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
+    assert abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 1052.3) < 0.01
+    assert pr.V4_MEASURED_QUANTUM_CEILING_BITS == min(pr.V4_MEASURED_COMMIT_PHASE_BITS / 2.0,
+                                                      pr.V4_DIGEST_QUANTUM_BITS)
     # the ASSUMED F_{FP^34} numbers stay recorded; they are simply not delivered
     assert pr.V4_DIGEST_QUANTUM_BITS == 512.0
     assert abs(pr.V4_COMMIT_PHASE_CEILING_BITS - 1052.30) < 0.01

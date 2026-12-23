@@ -151,12 +151,12 @@ chk("D7 registry ceiling constants match the calculator at d=11",
     % (pr.COMMIT_PHASE_CEILING_BITS_AT_D11, pr.QUANTUM_CEILING_BITS_AT_D11,
        _cpb, _cpb / 2.0))
 _blk = pr.q300_allowlist_blocker()
-chk("D8 KUN-Q300-EXP claim WITHDRAWN on the MEASURED ceiling; verifier ability retained",
+chk("D8 KUN-Q300-EXP claim WITHDRAWN on the PROOFS (numeric shortfall closed); verifier ability retained",
     pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES
     and len(pr.PROFILE_STATEMENT_ALLOWLIST[pr.KUN_Q300_EXP]) > 0
     and _blk is not None
-    and pr.V4_MEASURED_QUANTUM_CEILING_BITS < pr.Q300_QUANTUM_TARGET_BITS
-    and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 10.0) < 0.01
+    and pr.V4_MEASURED_QUANTUM_CEILING_BITS >= pr.Q300_QUANTUM_TARGET_BITS
+    and abs(pr.V4_MEASURED_COMMIT_PHASE_BITS - 1052.3) < 0.01
     and pr.V4_DIGEST_QUANTUM_BITS == 512.0,
     "withdrawn=%s entries=%d blocker=%s measured_ceiling=%s"
     % (pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,

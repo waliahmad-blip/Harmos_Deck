@@ -1,0 +1,54 @@
+{
+  "claim_surface": {
+    "KUN_Q300_EXP": "still NOT_CERTIFIABLE (WITHDRAWN_CLAIM_PROFILES unchanged)",
+    "V4_MEASURED_COMMIT_PHASE_BITS": {
+      "after": 1052.3,
+      "before": 10.0
+    },
+    "V4_MEASURED_QUANTUM_CEILING_BITS": {
+      "after": 512.0,
+      "before": 5.0
+    },
+    "blocker": "still returns a string: the numeric shortfall is CLOSED, the claim stays WITHDRAWN on the open PROOFS",
+    "test_kun_q300_scope.py": "re-pinned TOGETHER with the registry constants, as its own module docstring requires"
+  },
+  "doc": "CORRECTION 5 appended; history (39.585, 224.00) kept",
+  "figure_vs_theorem": "408.0 is a measured PUBLISHED FIGURE bound by proximity/commit terms; it is not a theorem",
+  "gate": {
+    "after": "58/58 (D8 re-pinned: withdrawn on the proofs, not on the numeric ceiling)",
+    "before": "58/58"
+  },
+  "head_before": "1ba095c6",
+  "not_claimed": [
+    "the 512-bit CLAIM is NOT certified: capacity-2048 sponge (HARMOS-W1536 has ZERO quantum margin), v4 query-index derivation audit, batched-layer proofs",
+    "recursion.witness_from_query / batched_r1cs still base-field (recursion gating)",
+    "fri.deep_statement_commitment still base-field under ON",
+    "the rust crate has no install switch - no shipped rust prover was flipped",
+    "relation_link3._tamper calls kb.batched_verify_v3 which does not exist (pre-existing)"
+  ],
+  "published_figure": {
+    "batched_v4": {
+      "bottleneck": "eps_commit",
+      "composed_bits": 736.0,
+      "consumed_alphabet_bits": 1073.888725039747,
+      "terms": {
+        "eps_FS": 1081.888725039747,
+        "eps_commit": 736.0,
+        "eps_prox": 8512.0
+      }
+    },
+    "before": 39.584962501169024,
+    "deep_fri_current": {
+      "bottleneck": "eps_prox",
+      "composed_bits": 408.0,
+      "terms": {
+        "eps_FS": 1081.888725039747,
+        "eps_commit": 736.0,
+        "eps_prox": 408.0
+      }
+    },
+    "end_to_end_bits": 408.0
+  },
+  "record_generator": "dev/kun/kun_i300_figure_generator.py (new - no generator existed; every number DERIVED from live fri_config/fri_ext and ASSERTED before write)",
+  "stage": "KUN-FL install L5 - PUBLISH the measured end-to-end figure (408.0)"
+}

@@ -401,3 +401,23 @@ Generated at commit time into `dev/kun/kun_field_lift_baseline.json`:
 The 512-bit quantum target requires KUN-FL: the folded VALUE type must live in F_{FP^34}.
 Gate D26 stays RED until the lift lands. Nothing here changes a figure or a pin.
 <!-- KUN-FL-STAGE0-BASELINE-END -->
+
+
+<!-- I300-FIGURE-CORRECTION-LIFT-BEGIN -->
+## CORRECTION 5 - the consumed alphabet is the FULL element: end-to-end = 408.0 bits
+
+KUN-FL L2b-2 + L2c lifted the DEEP layer (challenge_bits = 34*log2(FP)), and
+KUN-FL L3 (python, wire v5) + L4 (rust wire v5 parity) lifted the BATCHED v4
+layer (element-valued fold/combine, rho carried as a full element). The
+coefficient-0 consumption recorded in CORRECTION 4 is CLOSED: gate D26 is GREEN
+and its check text was never edited.
+
+    deep_fri_current   eps_prox 408.00 | eps_FS 1081.889 | eps_commit 736.00 -> 408.00 (eps_prox)
+    batched_v4         eps_prox 8512.0 | eps_FS 1081.889 | eps_commit 736.00 -> 736.00 (eps_commit)
+    end-to-end = min(408.00, 736.00) = 408.00 bits
+
+This is a published FIGURE, not a theorem. The 512-bit claim remains WITHDRAWN:
+the capacity-2048 sponge (HARMOS-W1536 has ZERO quantum margin), the v4
+query-index derivation audit, and the batched-layer proofs (1.5 transcript-order
+argument, Link-3 delta, Lever A, recursion gating) are open.
+<!-- I300-FIGURE-CORRECTION-LIFT-END -->
