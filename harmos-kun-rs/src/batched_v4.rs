@@ -4,7 +4,7 @@
 
 use crate::challenge_sites_ext34 as cs;
 use crate::ext_field34 as ef;
-use crate::wide_digest1536::hash1536;
+use crate::kun_digest::hash_digest;
 use std::collections::HashSet;
 
 pub const P: u64 = 3221225473;
@@ -20,7 +20,7 @@ fn h(parts: &[&[u8]]) -> Vec<u8> {
     for p in parts {
         data.extend_from_slice(p);
     }
-    hash1536(&data, HASH_DOMAIN).to_vec()
+    hash_digest(&data, HASH_DOMAIN).to_vec()
 }
 
 fn leaf0(payload: &[u64]) -> Vec<u8> {

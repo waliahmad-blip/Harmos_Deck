@@ -1,0 +1,30 @@
+{
+  "added": {
+    "harmos-backend/src/harmos/lib/kun/kun_digest.py": "single place naming the digest; currently an alias for HARMOS-W1536",
+    "harmos-kun-rs/src/kun_digest.rs": "same on the rust side (re-export + DIGEST_BYTES/ID)",
+    "tests/test_kun_kun_digest.py": "pins the alias is byte-identical AND that no kun module imports wide_digest1536 directly any more"
+  },
+  "figure": "UNCHANGED at 408.0; eps_commit still 736.0",
+  "head_before": "a7e5fa82",
+  "next": "S2c = the FLIP: point kun_digest at HARMOS-W2048, ROOT_BYTES 192 -> 256, regenerate every frozen vector, re-pin gate A4/D16/D19/D22/D23, hash_bits 768 -> 1024, eps_commit 736 -> 992",
+  "not_claimed": "the 512-bit claim is still withdrawn",
+  "python_call_sites_moved": [
+    "fri.py",
+    "fri_lifted.py",
+    "fri_lifted_deep.py",
+    "fri_ext.py",
+    "challenge_sites.py",
+    "batched_v4.py",
+    "batched_v4_lifted.py"
+  ],
+  "rust_call_sites_moved": [
+    "fri.rs",
+    "fri_lifted.rs",
+    "fri_lifted_deep.rs",
+    "fri_ext.rs",
+    "batched_v4.rs",
+    "batched_v4_lifted.rs"
+  ],
+  "stage": "KUN-FL S2b - digest INDIRECTION (pure alias, values UNCHANGED)",
+  "values": "UNCHANGED - every KAT, root and wire byte is identical (HARMOS-W1536 is still the digest)"
+}

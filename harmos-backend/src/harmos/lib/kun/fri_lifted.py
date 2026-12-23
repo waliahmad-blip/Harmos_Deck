@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 from harmos.lib.kun import ext_field34 as _ef
 from harmos.lib.kun import fri as _F
 from harmos.lib.kun import fri_ext as _X
-from harmos.lib.kun.wide_digest1536 import hash1536 as _hash1536
+from harmos.lib.kun.kun_digest import hash_digest as _hash_digest
 
 FP = _ef.FP
 DEG = _ef.DEG
@@ -52,7 +52,7 @@ def fs_alpha(round_index: int, root: bytes):
 
 def query_seed(roots, finals, n0: int, q: int) -> bytes:
     """FS seed over roots + BOTH FINAL ELEMENTS + n0 + q (binds the query count)."""
-    return _hash1536(
+    return _hash_digest(
         QUERY_PREFIX
         + b"".join(roots)
         + encode_elem(finals[0])
@@ -64,7 +64,7 @@ def query_seed(roots, finals, n0: int, q: int) -> bytes:
 
 
 def query_index(seed: bytes, t: int, n0: int) -> int:
-    return int.from_bytes(_hash1536(seed + _be4(t), DIGEST_DOMAIN), "big") % n0
+    return int.from_bytes(_hash_digest(seed + _be4(t), DIGEST_DOMAIN), "big") % n0
 
 
 def merkle_path(leaves, index: int):

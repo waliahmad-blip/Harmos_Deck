@@ -9,7 +9,7 @@
 use crate::ext_field34 as ef;
 use crate::fri_ext as X;
 use crate::fri_lifted as L;
-use crate::wide_digest1536::hash1536;
+use crate::kun_digest::hash_digest;
 
 pub const DEG: usize = ef::DEG;
 pub const P: u64 = ef::FP;
@@ -46,7 +46,7 @@ pub fn deep_statement_commitment_ext(evals: &[u64]) -> [u8; 192] {
     for v in evals {
         d.extend_from_slice(&leaf(&X::embed(*v)));
     }
-    hash1536(&d, DIGEST_DOMAIN)
+    hash_digest(&d, DIGEST_DOMAIN)
 }
 
 fn deep_seed(statement_root: &[u8], roots: &[[u8; 192]], finals: &[u64], n0: usize, m: usize,
@@ -63,13 +63,13 @@ fn deep_seed(statement_root: &[u8], roots: &[[u8; 192]], finals: &[u64], n0: usi
     d.extend_from_slice(&be4(n0));
     d.extend_from_slice(&be4(m));
     d.extend_from_slice(&be4(q));
-    hash1536(&d, DIGEST_DOMAIN)
+    hash_digest(&d, DIGEST_DOMAIN)
 }
 
 fn deep_index(seed: &[u8; 192], t: usize, m: usize) -> usize {
     let mut inp: Vec<u8> = seed.to_vec();
     inp.extend_from_slice(&be4(t));
-    let dig = hash1536(&inp, DIGEST_DOMAIN);
+    let dig = hash_digest(&inp, DIGEST_DOMAIN);
     let mm = m as u64;
     let mut r: u64 = 0;
     for b in dig.iter() {
@@ -356,7 +356,7 @@ pub fn fingerprint(pr: &DeepProofExt) -> [u8; 192] {
             d.extend_from_slice(&L::encode_elem(&qr.v2));
         }
     }
-    hash1536(&d, DIGEST_DOMAIN)
+    hash_digest(&d, DIGEST_DOMAIN)
 }
 
 #[cfg(test)]

@@ -28,7 +28,7 @@ from harmos.lib.kun import ext_field34 as _ef
 from harmos.lib.kun import fri as _F
 from harmos.lib.kun import fri_ext as _X
 from harmos.lib.kun import fri_lifted as _L
-from harmos.lib.kun.wide_digest1536 import hash1536 as _hash1536
+from harmos.lib.kun.kun_digest import hash_digest as _hash_digest
 
 FP = _ef.FP
 DEG = _ef.DEG
@@ -55,7 +55,7 @@ def _leaf(v) -> bytes:
 
 def deep_statement_commitment_ext(evals) -> bytes:
     """192-byte external statement commitment over the base-domain evals (v5)."""
-    return _hash1536(
+    return _hash_digest(
         DEEP_STATEMENT_PREFIX + b"".join(_leaf(int(v)) for v in evals),
         DIGEST_DOMAIN,
     )
@@ -92,7 +92,7 @@ def _merkle_ok(root: bytes, leaf: bytes, index: int, path, count: int) -> bool:
 
 
 def _seed(statement_root, roots, final_values, n0: int, m: int, q: int) -> bytes:
-    return _hash1536(
+    return _hash_digest(
         DEEP_SEED_PREFIX
         + (statement_root or b"")
         + b"".join(roots)
@@ -105,7 +105,7 @@ def _seed(statement_root, roots, final_values, n0: int, m: int, q: int) -> bytes
 
 
 def _index(seed: bytes, t: int, m: int) -> int:
-    return int.from_bytes(_hash1536(seed + _be4(t), DIGEST_DOMAIN), "big") % m
+    return int.from_bytes(_hash_digest(seed + _be4(t), DIGEST_DOMAIN), "big") % m
 
 
 def prove_deep_ext(evals, num_queries: int, s: int = 16,

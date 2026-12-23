@@ -88,7 +88,7 @@ pub fn leaf_payload(v: &ef::Elem) -> Vec<u8> {
 }
 
 pub fn leaf_hash(v: &ef::Elem) -> [u8; 192] {
-    crate::wide_digest1536::hash1536(&leaf_payload(v), DIGEST_DOMAIN)
+    crate::kun_digest::hash_digest(&leaf_payload(v), DIGEST_DOMAIN)
 }
 
 pub fn node_hash(left: &[u8; 192], right: &[u8; 192]) -> [u8; 192] {
@@ -96,7 +96,7 @@ pub fn node_hash(left: &[u8; 192], right: &[u8; 192]) -> [u8; 192] {
     buf.extend_from_slice(NODE_PREFIX);
     buf.extend_from_slice(left);
     buf.extend_from_slice(right);
-    crate::wide_digest1536::hash1536(&buf, DIGEST_DOMAIN)
+    crate::kun_digest::hash_digest(&buf, DIGEST_DOMAIN)
 }
 
 pub fn merkle_root(leaves: &[[u8; 192]]) -> [u8; 192] {

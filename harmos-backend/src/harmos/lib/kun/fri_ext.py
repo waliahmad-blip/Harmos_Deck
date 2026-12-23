@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from harmos.lib.kun import ext_field34 as _ef
 from harmos.lib.kun import challenge_sites as _cs
-from harmos.lib.kun.wide_digest1536 import hash1536 as _hash1536
+from harmos.lib.kun.kun_digest import hash_digest as _hash_digest
 
 DEG = _ef.DEG
 FP = _ef.FP
@@ -83,11 +83,11 @@ def leaf_payload(v) -> bytes:
 
 
 def leaf_hash(v) -> bytes:
-    return _hash1536(leaf_payload(v), DIGEST_DOMAIN)
+    return _hash_digest(leaf_payload(v), DIGEST_DOMAIN)
 
 
 def node_hash(left: bytes, right: bytes) -> bytes:
-    return _hash1536(NODE_PREFIX + left + right, DIGEST_DOMAIN)
+    return _hash_digest(NODE_PREFIX + left + right, DIGEST_DOMAIN)
 
 
 def merkle_root(leaves):

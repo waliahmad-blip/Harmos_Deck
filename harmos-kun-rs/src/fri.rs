@@ -21,7 +21,7 @@ const WIDE_B: &[u8] = b"KUN-FRI-WIDE-B-V1";
 /// internal domains. Collision resistance stays ~2^256 (SHA-512 birthday
 /// on the first component binds); roots are 1024 bits.
 fn wide_sha(b: &[u8]) -> [u8; 192] {
-    crate::wide_digest1536::hash1536(b, b"kun/fri/deep/v4")
+    crate::kun_digest::hash_digest(b, b"kun/fri/deep/v4")
 }
 
 pub const FP: u64 = 3_221_225_473;

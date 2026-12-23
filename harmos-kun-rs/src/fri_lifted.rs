@@ -7,7 +7,7 @@
 
 use crate::ext_field34 as ef;
 use crate::fri_ext as X;
-use crate::wide_digest1536::hash1536;
+use crate::kun_digest::hash_digest;
 
 pub const DEG: usize = ef::DEG;
 pub const QUERY_PREFIX: &[u8] = b"kun/fri/deep/query/v5";
@@ -43,13 +43,13 @@ pub fn query_seed(roots: &[[u8; 192]], finals: &[ef::Elem], n0: usize, q: usize)
     d.extend_from_slice(&encode_elem(&finals[1]));
     d.extend_from_slice(&be4(n0));
     d.extend_from_slice(&be4(q));
-    hash1536(&d, DIGEST_DOMAIN)
+    hash_digest(&d, DIGEST_DOMAIN)
 }
 
 pub fn query_index(seed: &[u8; 192], t: usize, n0: usize) -> usize {
     let mut inp: Vec<u8> = seed.to_vec();
     inp.extend_from_slice(&be4(t));
-    let dig = hash1536(&inp, DIGEST_DOMAIN);
+    let dig = hash_digest(&inp, DIGEST_DOMAIN);
     let m = n0 as u64;
     let mut r: u64 = 0;
     for b in dig.iter() {
@@ -232,7 +232,7 @@ pub fn fingerprint(pr: &FriProofExt) -> [u8; 192] {
             d.extend_from_slice(&encode_elem(&qr.v2));
         }
     }
-    hash1536(&d, DIGEST_DOMAIN)
+    hash_digest(&d, DIGEST_DOMAIN)
 }
 
 #[cfg(test)]

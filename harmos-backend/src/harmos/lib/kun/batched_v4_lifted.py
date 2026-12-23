@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 from harmos.lib.kun import challenge_sites as _cs
 from harmos.lib.kun import ext_field34 as _ef
-from harmos.lib.kun.wide_digest1536 import hash1536
+from harmos.lib.kun.kun_digest import hash_digest
 
 P = _ef.FP
 DEG = _ef.DEG
@@ -41,7 +41,7 @@ SIDE_L, SIDE_R, SIDE_P = 0, 1, 2
 
 
 def _h(*parts: bytes) -> bytes:
-    return hash1536(b"".join(parts), HASH_DOMAIN)
+    return hash_digest(b"".join(parts), HASH_DOMAIN)
 
 
 def _be4(v: int) -> bytes:

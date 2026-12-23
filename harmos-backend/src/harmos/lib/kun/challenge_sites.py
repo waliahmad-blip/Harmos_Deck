@@ -141,11 +141,11 @@ def _ext34_draw(tag: bytes, *parts: bytes) -> tuple:
     FP -- the same exact-uniform discipline as the width-11 sampler (R6), with
     the wide sponge as the chunk source.
     """
-    from harmos.lib.kun.wide_digest1536 import hash1536
+    from harmos.lib.kun.kun_digest import hash_digest
     coeffs = []
     blk = 0
     while len(coeffs) < _DEG34:
-        out = hash1536(b"".join(parts) + blk.to_bytes(4, "big"), tag)
+        out = hash_digest(b"".join(parts) + blk.to_bytes(4, "big"), tag)
         for j in range(3):
             v = int.from_bytes(out[64 * j:64 * j + 64], "big")
             if v < LIMIT_512_FP:

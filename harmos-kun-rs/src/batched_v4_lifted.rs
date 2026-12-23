@@ -9,7 +9,7 @@ use std::collections::HashSet;
 
 use crate::challenge_sites_ext34 as cs;
 use crate::ext_field34 as ef;
-use crate::wide_digest1536::hash1536;
+use crate::kun_digest::hash_digest;
 
 pub const P: u64 = ef::FP;
 pub const DEG: usize = ef::DEG;
@@ -28,7 +28,7 @@ pub fn h(parts: &[&[u8]]) -> [u8; 192] {
     for p in parts {
         d.extend_from_slice(p);
     }
-    hash1536(&d, HASH_DOMAIN)
+    hash_digest(&d, HASH_DOMAIN)
 }
 
 pub fn embed(v: u64) -> ef::Elem {
@@ -66,14 +66,14 @@ pub fn leaf0(payload: &[u64]) -> [u8; 192] {
     for v in payload {
         d.extend_from_slice(&((*v % P) as u32).to_be_bytes());
     }
-    hash1536(&d, HASH_DOMAIN)
+    hash_digest(&d, HASH_DOMAIN)
 }
 
 pub fn leafk(v: &ef::Elem) -> [u8; 192] {
     let mut d: Vec<u8> = Vec::with_capacity(TAG_LEAFK.len() + 4 * DEG);
     d.extend_from_slice(TAG_LEAFK);
     d.extend_from_slice(&encode_elem(v));
-    hash1536(&d, HASH_DOMAIN)
+    hash_digest(&d, HASH_DOMAIN)
 }
 
 pub fn merkle_levels(leaves: Vec<[u8; 192]>) -> Vec<Vec<[u8; 192]>> {
@@ -523,7 +523,7 @@ pub fn fingerprint(pr: &BatchedProofLifted) -> [u8; 192] {
             d.extend_from_slice(&encode_elem(e));
         }
     }
-    hash1536(&d, HASH_DOMAIN)
+    hash_digest(&d, HASH_DOMAIN)
 }
 
 #[cfg(test)]
