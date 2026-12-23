@@ -16,7 +16,7 @@
     "abc_domain_kat": "c2554602f6bbaad84647eabcd5a57ff83f28bc7a66b36eb5783e32df27bf5f3d99a262374b1a53c1cc344025a35eadd06231064fff89ae74f603c66f06257aa74365e4ca1f6160feb0a105d1eef025a4d09a9afd921fdf7873be210f1327f6b9f38d61456abef9210ed5d5c6ca0b8a3c5a546ee3419a80ba0abcc5bac972a28cf65cda6b0feee14912de25c587b224f7581afa3a454325060fd755fd85b1f16d562e74792e3c0a9ebfc28eaef177a1faf668b3d978a5263c98acf5af686c9fa0"
   },
   "figure_or_gate_change": "none",
-  "scope": "Python reference + KAT; not yet wired into fri.py / batched.py; Rust mirror pending",
+  "scope": "Python reference + KAT; WIRED (fri.py _sha and the batched/v4 leaf+node hashing); Rust mirror pending. NOTE: W1536 meets the 512-bit quantum target with ZERO margin (1536 // 3 = 512) - HARMOS-W2048 (capacity 2048, quantum 682) is the margin fix.",
   "speed_python": {
     "hashes_of_136_bytes": 200,
     "seconds": 0.053,

@@ -1,0 +1,33 @@
+{
+  "hash_id": "HARMOS-W2048-v1",
+  "state_bits": 2560,
+  "rate_bits": 512,
+  "capacity_bits": 2048,
+  "output_bits": 2048,
+  "rounds": 12,
+  "lane_diffusion": "rotation by 11 lanes",
+  "lane_shift": 11,
+  "lane_diffusion_is_bijection": true,
+  "lane_diffusion_order": 40,
+  "classical_collision_bits": 1024,
+  "quantum_collision_bits_bht": 682,
+  "classical_preimage_bits": 2048,
+  "grover_preimage_bits": 1024,
+  "target_quantum_bits": 512,
+  "meets_target": true,
+  "margin_bits": 170,
+  "kat": {
+    "empty_domain_kat": "8b52e9bdf3bece66658d448aedb6a4db41d96cc0d3f94c5591868a4eaea0ec20e58ccba4ddded291d43fa2eec87a498917b1515fb0b028f979097ff56754c8cad49a485fcc2154cdc5af9353ca25e35cfa03e934061c8a7da4c891dfd89f6bd84143472596d26d9dbfdd1a3681c0f3b66e3152f79b50e46b8644f6d2cb08f79aebc5a3a59974ceedb8873f49f91a5e4c686141733f835855375ceb66b42364d24ebb46cc75282fd28b2de19622a15abc94c8c6f80bc4febe575575f683bb2155fb0f6339cb5ee41f520db9cacc0815e3f06cf814de870a4fa1f1db537837d0606bb42e84b6596d02bbc0cf56bac7312a8ad0124fcaefa7e98e1dccaf1ce68331",
+    "abc_domain_kat": "00f19c8f2317a49a5ae9bda3c321fea42fb79628c643a824e714ee9e30facf524df56a239a5980d299de96a3d7eeb7448814f7fd52925dbcf359ebcdee7a4ef1af792bb478e1034b6c16af064b2ff5b46ad2695beee52014930d2aa1a2a88d8a03ba1cf73ef4cdbcaced88d41a9790654d087bf47a51b9f300b6b294ee997eff0ba3f12444a1b9bdb2f0936a649c94bf23835cac1f92f4eb37f79274a9d17363c751fddc648e6db7fea19ccee88e7a2057663496383d764c50c27cc533aa1b1090c7d64a06171907e85fcfa7f7765e8538c551f082ce4fbf334c1bdc944d3e9298e88d6508d06b68f61b8d9f2388c95d9ec2992937125db01e31114a5d296af6"
+  },
+  "figure_or_gate_change": "none",
+  "scope": "S1 Python reference + KAT; NOT yet wired into fri.py / batched_v4.py; figure table not re-opened; Rust mirror pending",
+  "speed_python": {
+    "hashes_of_136_bytes": 200,
+    "seconds": 0.0754,
+    "hashes_per_second": 2652.4,
+    "us_per_hash": 377.0
+  },
+  "measured_avalanche_bits": 954,
+  "measured_avalanche_of": 2048
+}

@@ -248,6 +248,22 @@ chk("D16 HARMOS-W1536: capacity 1536, quantum collision 512, KAT matches live co
     % (_w1536.CAPACITY_BITS, _w1536.OUT_BYTES * 8,
        _wlive["quantum_collision_bits_bht"], _wrec["kat"] == _wlive["kat"]))
 
+from harmos.lib.kun import wide_digest2048 as _w2048  # noqa: E402
+_w2048rec = json.loads((BACKEND / "dev" / "kun" / "wide_digest2048_record.json").read_text(encoding="utf-8"))
+_w2048live = _w2048.security_record()
+chk("D16b HARMOS-W2048: capacity 2048, quantum collision 682 (+170 margin over the 512 target), KAT matches live code",
+    _w2048.CAPACITY_BITS == 2048 and _w2048.OUT_BYTES == 256
+    and _w2048live["quantum_collision_bits_bht"] == 682
+    and _w2048live["classical_collision_bits"] == 1024
+    and _w2048live["margin_bits"] == 170
+    and _w2048live["lane_diffusion_is_bijection"] is True
+    and _w2048live["lane_diffusion_order"] >= _w2048.ROUNDS
+    and _w2048rec["kat"] == _w2048live["kat"],
+    "cap=%d out=%d q=%d margin=%s perm_order=%s kat_match=%s"
+    % (_w2048.CAPACITY_BITS, _w2048.OUT_BYTES * 8,
+       _w2048live["quantum_collision_bits_bht"], _w2048live["margin_bits"],
+       _w2048live["lane_diffusion_order"], _w2048rec["kat"] == _w2048live["kat"]))
+
 from harmos.lib.kun import challenge_sites as _cs  # noqa: E402
 _d34 = _cs.rho_base_ext34(bytes(range(64)))
 _d34b = _cs.alpha_ext34(bytes(range(64)), 2)

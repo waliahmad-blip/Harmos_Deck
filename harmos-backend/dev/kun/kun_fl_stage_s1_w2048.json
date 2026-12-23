@@ -1,0 +1,44 @@
+{
+  "added": [
+    "src/harmos/lib/kun/wide_digest2048.py",
+    "tests/test_kun_wide_digest2048.py",
+    "dev/kun/wide_digest2048_record_gen.py",
+    "dev/kun/wide_digest2048_record.json",
+    "gate D16b"
+  ],
+  "figure": "UNCHANGED at 408.0 - S1 is additive",
+  "head_before": "b4e2419b",
+  "hygiene": "wide_digest1536_record.json scope said 'not yet wired' (false since e88e6813) - corrected",
+  "lane_diffusion_finding": {
+    "first_attempt": "(j*7 + 3) mod 40 - coprime but AFFINE, order 4",
+    "fix": "rotation by 11 lanes, order 40; test_lane_diffusion_order pins order >= ROUNDS (and == 40)",
+    "measured_avalanche_with_mult_7": "481 / 2048 bits (23.5%)",
+    "note": "W1536 used modulus 32 where 5 has order 8 - that is why the affine map was fine there",
+    "why_any_multiplier_fails": "(Z/40)* has exponent 4, so j -> (m*j + c) mod 40 has order 4 for every unit m"
+  },
+  "not_claimed": [
+    "the 512-bit claim is still withdrawn",
+    "capacity-2048 sponge is now BUILT but not WIRED"
+  ],
+  "not_wired": [
+    "call sites (hash_domain / commitments still call hash1536)",
+    "figure table NOT re-opened (eps_commit stays 736.0 -> 992.0 is S2)",
+    "no Rust mirror yet"
+  ],
+  "primitive": {
+    "capacity_bits": 2048,
+    "classical_collision_bits": 1024,
+    "hash_id": "HARMOS-W2048-v1",
+    "lane_diffusion": "rotation by 11 lanes",
+    "lane_diffusion_order": 40,
+    "lanes": 40,
+    "margin_bits_over_512_target": 170,
+    "note": "HARMOS-W1536 meets 512 with ZERO margin (1536//3 = 512)",
+    "output_bits": 2048,
+    "quantum_collision_bits_bht": 682,
+    "rate_bits": 512,
+    "rounds": 12,
+    "state_bits": 2560
+  },
+  "stage": "KUN-FL S1 - HARMOS-W2048 primitive + KAT + gate D16b (ADDITIVE, NOT WIRED)"
+}
