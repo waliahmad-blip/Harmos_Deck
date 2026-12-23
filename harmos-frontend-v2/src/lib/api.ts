@@ -1423,6 +1423,57 @@ export const gateway = {
       api.requestAs<Baz>(`/v1/receipts/${encodeURIComponent(receiptId)}/verify`, null),
   },
 
+  // ── Trees, proof summary, verify & presenter (public seams) ─────────
+  trees: {
+    list: (epochDay?: string) => {
+      const q = epochDay ? `?${new URLSearchParams({ epoch_day: epochDay }).toString()}` : "";
+      return api.requestAs<Baz>(`/v1/trees${q}`, null);
+    },
+    consistency: (from: number, to: number, tree = "day") =>
+      api.requestAs<Baz>(`/v1/trees/consistency?${new URLSearchParams({ from: String(from), to: String(to), tree }).toString()}`, null),
+    proof: (receiptId: string) =>
+      api.requestAs<Baz>(`/v1/trees/proof/${encodeURIComponent(receiptId)}`, null),
+  },
+
+  proof: {
+    summary: () => api.requestAs<Baz>("/v1/proof/summary", null),
+  },
+
+  verify: {
+    conservation: (body: Record<string, unknown> = {}) =>
+      api.requestAs<Baz>("/v1/verify/conservation", null, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    revocationList: () => api.requestAs<Baz>("/v1/verify/revocation-list", null),
+    revocationStatus: (params?: Record<string, string>) => {
+      const q = params && Object.keys(params).length ? `?${new URLSearchParams(params).toString()}` : "";
+      return api.requestAs<Baz>(`/v1/verify/revocation-status${q}`, null);
+    },
+  },
+
+  presenter: {
+    health: (signal?: AbortSignal) => api.rawPublic("/v1/presenter/health", signal ? { signal } : {}),
+    ask: (body: string | Record<string, unknown>) =>
+      api.rawPublic("/v1/presenter/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    speak: (body: string | Record<string, unknown>) =>
+      api.rawPublic("/v1/presenter/speak", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+    transcribe: (body: string | Record<string, unknown>) =>
+      api.rawPublic("/v1/presenter/transcribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: typeof body === "string" ? body : JSON.stringify(body),
+      }),
+  },
+
   // ── KUN claim status (public, read-only, registry-derived) ──────────
   kun: {
     claimStatus: () => api.requestAs<Baz>("/v1/kun/claim-status", null),

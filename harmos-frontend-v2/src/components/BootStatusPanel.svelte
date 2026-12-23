@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { api } from "../lib/api";
+  import { api, gateway } from "../lib/api";
   import { feedBadge, treeBadge, signerBadge, revocationBadge, type Badge } from "../lib/bootStatus";
   type Card = { key: string; title: string; badge: Badge; live: boolean };
   let cards = $state<Card[]>([]);
@@ -10,7 +10,7 @@
   }
   async function refresh(): Promise<void> {
     const [trees, signers, news, rev] = await Promise.all([
-      pull("/v1/trees"), pull("/v1/bazar/signers"), pull("/v1/oracle/news/health"), pull("/v1/verify/revocation-list"),
+      gateway.trees.list().catch(() => null), pull("/v1/bazar/signers"), pull("/v1/oracle/news/health"), gateway.verify.revocationList().catch(() => null),
     ]);
     const day = (trees?.day ?? trees ?? {}) as Record<string, unknown>;
     cards = [

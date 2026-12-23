@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { gateway } from "../lib/api";
+  import ProvChip from "../components/ProvChip.svelte";
   import ConsistencyPanel from "../components/ConsistencyPanel.svelte";
   // FRONTEND_POLISH_TASK.md phase 2 — the Merkle tree view (ledger D158 §5).
   // Data: GET /v1/trees and /v1/trees/proof/{receipt_id} through the provenance
@@ -24,6 +26,38 @@
   let announce = $state("");
   let copied = $state<string | null>(null);
   const LEAF_PREVIEW = 8;
+  let auxLoading = $state(false);
+  let auxErr = $state("");
+  let auxSummary = $state<Record<string, unknown> | null>(null);
+  let auxMerkle = $state<Record<string, unknown> | null>(null);
+  let auxRev = $state<Record<string, unknown> | null>(null);
+
+  const treesChipSource = $derived<"live" | "sim" | "mock">(
+    busy && !trees ? "sim" : trees?.source === "live" ? "live" : trees?.source === "sample" ? "sim" : "mock"
+  );
+
+  async function loadRootStatus(): Promise<void> {
+    auxLoading = true;
+    auxErr = "";
+    try {
+      const [sRes, mRes, rRes] = await Promise.allSettled([
+        gateway.proof.summary(),
+        gateway.conclave.merkleStatus(),
+        gateway.verify.revocationStatus(),
+      ]);
+      auxSummary = sRes.status === "fulfilled" ? (sRes.value as Record<string, unknown>) : null;
+      auxMerkle = mRes.status === "fulfilled" ? (mRes.value as Record<string, unknown>) : null;
+      auxRev = rRes.status === "fulfilled" ? (rRes.value as Record<string, unknown>) : null;
+      const fails = [sRes, mRes, rRes].filter((x) => x.status === "rejected").length;
+      if (fails > 0) auxErr = `${fails}/3 status probes did not answer — showing only live fields.`;
+    } catch (e) {
+      auxErr = e instanceof Error ? e.message : "Could not load root status.";
+    } finally {
+      auxLoading = false;
+    }
+  }
+  onMount(() => { void loadRootStatus(); });
+
   const DRAW_LIMIT = 16;
 
   // Privacy opt-in. Never persisted, never read from storage: every visit starts
@@ -190,11 +224,22 @@
   <SignInGate />
   <header class="tr-head">
     <h1 id="trees-h" class="mono">THE RECEIPT TREES</h1>
+    <ProvChip source={treesChipSource} title={trees?.reason ?? (auxErr || undefined)} />
     {#if trees}
       <span class="tr-badge mono" data-source={trees.source} title={trees.reason ?? ""}>{badge(trees)}</span>
       <span class="tr-asof mono">as of {trees.asOf}</span>
     {/if}
   </header>
+  <div class="tr-aux mono" aria-live="polite">
+    {#if auxLoading}
+      <span>Checking live merkle, proof summary, and revocation status…</span>
+    {:else}
+      <span>MERKLE: {auxMerkle ? "LIVE" : "UNAVAILABLE"}</span>
+      <span> · SUMMARY: {auxSummary ? "LIVE" : "UNAVAILABLE"}</span>
+      <span> · REVOCATION: {auxRev ? "LIVE" : "UNAVAILABLE"}</span>
+      {#if auxErr}<span class="tr-aux-err"> · {auxErr}</span>{/if}
+    {/if}
+  </div>
   {#if trees?.source === "sample"}
     <div class="tr-sample" role="note">
       <span class="trs-hatch" aria-hidden="true"></span>
@@ -474,6 +519,8 @@
     background: color-mix(in oklch, var(--acc, #00e5ff) 10%, transparent);
     border: 1px solid color-mix(in oklch, var(--acc, #00e5ff) 45%, transparent); }
   .tr-prove:hover { background: color-mix(in oklch, var(--acc, #00e5ff) 20%, transparent); }
+  .tr-aux { margin: 8px 0 10px; font-size: 10px; letter-spacing: 0.08em; color: var(--ink-faint); display: flex; flex-wrap: wrap; gap: 6px; }
+  .tr-aux-err { color: var(--amber); }
 </style>
 
 <MerkleTutorial />

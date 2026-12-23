@@ -1,4 +1,5 @@
 <script lang="ts">
+  import ProvChip from "./ProvChip.svelte";
   // Prove this receipt is in the ledger, from the receipt itself. Both legs are
   // recomputed in this browser; a proof missing its audit path says INCOMPLETE.
   import { loadReceiptProof, verifyReceiptProof, type PartialProof } from "../lib/receiptProof";
@@ -21,14 +22,28 @@
 
   async function run(): Promise<void> {
     if (busy) return;
-    busy = true; ran = false; copied = false;
-    const r = await loadReceiptProof(receiptId);
-    live = r.source === "live"; why = r.reason ?? ""; proof = r.value;
-    if (live) {
-      const v = await verifyReceiptProof(r.value ?? {});
-      day = v.day; cp = v.checkpoint; leafOk = v.leafOk; anchor = v.anchor;
+    busy = true; ran = false; copied = false; why = "";
+    try {
+      const r = await loadReceiptProof(receiptId);
+      live = r.source === "live"; why = r.reason ?? ""; proof = r.value;
+      if (live) {
+        const v = await verifyReceiptProof(r.value ?? {});
+        day = v.day; cp = v.checkpoint; leafOk = v.leafOk; anchor = v.anchor;
+      } else {
+        day = { present: false, ok: false, reason: "", size: 0, hops: 0 };
+        cp = { present: false, ok: false, reason: "", size: 0, hops: 0 };
+        leafOk = null; anchor = "";
+      }
+    } catch (e) {
+      live = false;
+      proof = null;
+      day = { present: false, ok: false, reason: "", size: 0, hops: 0 };
+      cp = { present: false, ok: false, reason: "", size: 0, hops: 0 };
+      leafOk = null; anchor = "";
+      why = e instanceof Error ? e.message : "Could not check inclusion proof.";
+    } finally {
+      ran = true; busy = false;
     }
-    ran = true; busy = false;
     announce = `${verdict.label}. ${verdict.detail}`;
   }
 
@@ -43,6 +58,7 @@
 <section class="rp" aria-label="Inclusion proof for this receipt">
   <header class="rp-head">
     <h4 class="rp-title">INCLUSION PROOF</h4>
+    <ProvChip source={busy ? "sim" : !ran ? undefined : live ? "live" : "mock"} title={why || undefined} />
     {#if ran}<span class="rp-pill {verdict.kind}">{verdict.label}</span>{/if}
     <span class="rp-gap"></span>
     <button type="button" class="rp-run" onclick={run} disabled={busy}>

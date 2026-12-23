@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { gateway } from "../lib/api";
+  import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   // VERIFY — THE PROOF MONUMENT (v2). Architectural two-chamber public proof
   // entry: the 3D-faceted Obsidian Three-Rune Monolith (left) isolates
@@ -69,6 +71,38 @@
   let bundle = $state("");
   let navigating = $state(false);
   let err = $state("");
+  let statusSource = $state<"live" | "sim" | "mock">("sim");
+  let statusLoading = $state(true);
+  let statusErr = $state("");
+  let revSummary = $state("");
+
+  onMount(() => {
+    void (async () => {
+      statusLoading = true;
+      statusErr = "";
+      try {
+        const [pRes, rRes] = await Promise.allSettled([
+          gateway.proof.summary(),
+          gateway.verify.revocationStatus(),
+        ]);
+        const liveCount = (pRes.status === "fulfilled" ? 1 : 0) + (rRes.status === "fulfilled" ? 1 : 0);
+        if (liveCount > 0) {
+          statusSource = "live";
+          revSummary = rRes.status === "fulfilled" ? "revocation check live" : "proof summary live";
+          if (liveCount < 2) statusErr = "One public status check did not answer.";
+        } else {
+          statusSource = "mock";
+          statusErr = "Public proof and revocation checks could not reach the gateway.";
+        }
+      } catch (e) {
+        statusSource = "mock";
+        statusErr = e instanceof Error ? e.message : "Could not check gateway status.";
+      } finally {
+        statusLoading = false;
+      }
+    })();
+  });
+
   let mode = $state<"id" | "bundle">("id");
   let activeRune = $state<RuneIdx>(0);
   let dragging = $state(false);
@@ -242,7 +276,7 @@
       <span class="vh-brand font-display">HARMOS <span class="vh-accent">VERIFY</span></span>
       <span class="vh-subbrand mono">PORTAL 03 · PROOF MONUMENT</span>
     </div>
-    <span class="vh-tag mono"><ProvChip /> PUBLIC · NO SIGNUP</span>
+    <span class="vh-tag mono" title={statusErr || revSummary || undefined}><ProvChip source={statusSource} title={statusErr || revSummary || undefined} /> {statusLoading ? "CHECKING…" : statusErr ? "PARTIAL / OFFLINE" : "PUBLIC · NO SIGNUP"}</span>
   </header>
 
   <!-- ══ TWO-CHAMBER ARCHITECTURAL STAGE ══ -->

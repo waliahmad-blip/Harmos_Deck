@@ -1,43 +1,74 @@
 <script lang="ts">
+  import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   import VerifyPanel from "../components/VerifyPanel.svelte";
+  import { gateway } from "../lib/api";
   import { loadProof as loadReceiptProof } from "../lib/trees";
   import type { ProofPayload } from "../lib/verifyCopy";
 
+  let checkSource = $state<"live" | "sim" | "mock" | undefined>(undefined);
+  let checkBusy = $state(false);
+  let checkErr = $state("");
+  let revLine = $state("");
+
+  onMount(() => {
+    void (async () => {
+      try {
+        await gateway.verify.revocationStatus();
+        revLine = "Revocation status reachable.";
+      } catch {
+        revLine = "Revocation status unavailable.";
+      }
+    })();
+  });
+
   async function loadProof(receiptNumber: string): Promise<ProofPayload> {
-    const prov = await loadReceiptProof(receiptNumber);
-    const p = prov.value;
-    // The adapter substitutes a labelled SAMPLE proof when the backend fails.
-    // Sample data must never reach the chain: a Merkle path recomputed over a
-    // sample would render a confirmed Bitcoin anchor from a failed fetch.
-    // Anything not live is "could not check", never a verdict.
-    if (!p || prov.source !== "live") {
-      throw new Error(prov.reason || "The proof service did not answer.");
+    checkBusy = true;
+    checkErr = "";
+    checkSource = "sim";
+    try {
+      const prov = await loadReceiptProof(receiptNumber);
+      const p = prov.value;
+      // Sample data must never reach the chain: anything not live is "could not check".
+      if (!p || prov.source !== "live") {
+        checkSource = "mock";
+        checkErr = prov.reason || "The proof service did not answer.";
+        throw new Error(checkErr);
+      }
+      checkSource = "live";
+      return {
+        hasReceipt: true,
+        digest_algorithm: null,
+        signatureHex: null,
+        publicKeyHex: null,
+        signatureOk: null,
+        fingerprint: null,
+        receiptDigestHex: p.leaf?.digest ?? null,
+        pathHex: p.day?.path ?? null,
+        root: p.day?.root ?? null,
+        blockHeight: p.anchor?.block_height ?? null,
+      };
+    } catch (e) {
+      checkSource = "mock";
+      checkErr = e instanceof Error ? e.message : "Could not check this receipt.";
+      throw e;
+    } finally {
+      checkBusy = false;
     }
-    return {
-      hasReceipt: true,
-      digest_algorithm: null,
-      signatureHex: null,
-      publicKeyHex: null,
-      signatureOk: null,
-      fingerprint: null,
-      receiptDigestHex: p.leaf?.digest ?? null,
-      pathHex: p.day?.path ?? null,
-      root: p.day?.root ?? null,
-      blockHeight: p.anchor?.block_height ?? null,
-    };
   }
 </script>
 
 <section class="pc">
   <header class="pc-head">
-    <span class="pc-eyebrow mono">INDEPENDENT CHECK <ProvChip /></span>
+    <span class="pc-eyebrow mono">INDEPENDENT CHECK <ProvChip source={checkSource} title={checkErr || revLine || undefined} /></span>
     <h1 class="pc-title">Receipt proof</h1>
     <p class="pc-lede">
       Your browser recomputes the inclusion path itself. Steps this endpoint cannot supply stay
       unestablished — they are never reported as passed.
     </p>
   </header>
+
+  {#if checkBusy}<p class="pc-status mono" role="status">Fetching live proof…</p>{:else if checkErr}<p class="pc-status pc-err mono" role="alert">{checkErr}</p>{:else if revLine}<p class="pc-status mono">{revLine}</p>{/if}
 
   <div class="pc-panel">
     <VerifyPanel {loadProof} />
@@ -68,4 +99,6 @@
 
   /* Digits align in columns: a hash or a balance must not jitter as it updates. */
   .mono { font-variant-numeric: tabular-nums; }
+  .pc-status { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.08em; color: rgb(var(--pal-7aa0d2) / 0.85); }
+  .pc-err { color: var(--amber); }
 </style>

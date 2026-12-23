@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { gateway } from "../lib/api";
+  import ProvChip from "../components/ProvChip.svelte";
   import { onMount, onDestroy } from "svelte";
   import SignInGate from "../components/SignInGate.svelte";
   import {
@@ -20,6 +22,38 @@
   let selected = $state<number | null>(null);
   let proof = $state<ProofStep[] | null>(null);
   let proofResult = $state<"idle" | "pass" | "fail">("idle");
+  let forgeSource = $state<"live" | "sim" | "mock">("sim");
+  let forgeBusy = $state(false);
+  let forgeErr = $state("");
+  let liveTreeInfo = $state("");
+
+  onMount(() => {
+    void (async () => {
+      forgeBusy = true;
+      forgeErr = "";
+      try {
+        const [sRes, tRes] = await Promise.allSettled([
+          gateway.proof.summary(),
+          gateway.trees.list(),
+        ]);
+        const okCount = (sRes.status === "fulfilled" ? 1 : 0) + (tRes.status === "fulfilled" ? 1 : 0);
+        if (okCount > 0) {
+          forgeSource = "live";
+          liveTreeInfo = tRes.status === "fulfilled" ? "Live ledger trees reachable." : "Proof summary reachable.";
+          if (okCount < 2) forgeErr = "One live proof probe did not answer.";
+        } else {
+          forgeSource = "mock";
+          forgeErr = "Gateway unreachable — sandbox below stays local only.";
+        }
+      } catch (e) {
+        forgeSource = "mock";
+        forgeErr = e instanceof Error ? e.message : "Could not check live ledger status.";
+      } finally {
+        forgeBusy = false;
+      }
+    })();
+  });
+
   let forgeTimer: ReturnType<typeof setTimeout> | undefined;
   let toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -146,8 +180,9 @@
   <SignInGate />
   <header class="forge-head">
     <div>
-      <p class="forge-kicker mono">PUBLIC CRYPTOGRAPHIC PRIMITIVE · NO ACCOUNT · NO SECRETS</p>
+      <p class="forge-kicker mono">PUBLIC CRYPTOGRAPHIC PRIMITIVE · NO ACCOUNT · NO SECRETS <ProvChip source={forgeSource} title={forgeErr || liveTreeInfo || undefined} /></p>
       <h1 class="font-display">THE PROOF FORGE</h1>
+      <p class="forge-live mono" role="status">{forgeBusy ? "Checking live ledger status…" : forgeErr ? forgeErr : liveTreeInfo}</p>
       <p class="forge-sub">Generate exportable cryptographic proof bundles for auditors and customs. Every hex below is computed from the input you see, in your own browser.</p>
     </div>
     <nav class="forge-nav mono" aria-label="Proof Forge navigation">
@@ -1317,4 +1352,5 @@
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .forge-live { margin: 4px 0 6px; font-size: 10px; letter-spacing: 0.08em; color: var(--ink-faint); }
 </style>

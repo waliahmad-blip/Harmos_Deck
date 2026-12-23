@@ -754,6 +754,30 @@ export class AskApiClient {
       return false;   // silent — the user never hears about telemetry
     }
   }
+
+  /** Ask plane liveness probe. */
+  health(signal?: AbortSignal): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>("/v1/ask/meta/health", {
+      anonymous: true,
+      signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
+    });
+  }
+
+  /** Ask plane policy metadata. */
+  policy(signal?: AbortSignal): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>("/v1/ask/meta/policy", {
+      anonymous: true,
+      signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
+    });
+  }
+
+  /** Fetch supporting evidence records for one query. */
+  evidence(queryId: string, signal?: AbortSignal): Promise<Record<string, unknown>> {
+    return this.request<Record<string, unknown>>(
+      `/v1/ask/query/${encodeURIComponent(queryId)}/evidence`, {
+        signal: budgetSignal(ASK_TIMEOUTS.read_ms, signal),
+      });
+  }
 }
 
 // ─────────────────────────────────────────────────────────────────────

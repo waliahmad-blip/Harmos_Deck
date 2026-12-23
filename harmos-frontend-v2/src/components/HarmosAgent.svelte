@@ -18,7 +18,7 @@
   // never swallows its clicks — talking to Harmos IS the demo.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
-  import { api } from "../lib/api";
+  import { api, gateway } from "../lib/api";
   import { claimScreen, overlays } from "../lib/overlay.svelte";
   import { untrack } from "svelte";
   import { toAsrWav, toBase64 } from "../lib/voice_wav";
@@ -73,8 +73,6 @@
   const sessionId = Array.from(crypto.getRandomValues(new Uint8Array(12)),
     (b) => b.toString(16).padStart(2, "0")).join("");
 
-  const JSON_HEADERS = { "Content-Type": "application/json" };
-
   // Citation markers like [1] are developer references; visitors never see them.
   // Answers reach the visitor as plain paragraphs: no markdown signs, no developer references.
   const visible = (s: string): string => s
@@ -95,7 +93,7 @@
 
   async function probe(): Promise<void> {
     try {
-      const r = await api.rawPublic("/v1/presenter/health", { signal: AbortSignal.timeout(4000) });
+      const r = await gateway.presenter.health(AbortSignal.timeout(4000));
       status = r.ok ? "live" : "offline";
     } catch {
       status = "offline";
@@ -129,9 +127,7 @@
   // The speech is prepared before the text is shown, so words and voice start together.
   async function prepareSpeech(text: string): Promise<HTMLAudioElement | null> {
     try {
-      const data = await readReply(await api.rawPublic("/v1/presenter/speak", {
-        method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text: toSpeechText(text) }),
-      }));
+      const data = await readReply(await gateway.presenter.speak(JSON.stringify({ text: toSpeechText(text) })));
       const fmt = String(data.format ?? "mp3").toLowerCase();
       const mime = fmt === "wav" ? "audio/wav" : fmt === "ogg" ? "audio/ogg" : fmt === "flac" ? "audio/flac" : fmt === "aac" ? "audio/aac" : fmt === "webm" ? "audio/webm" : "audio/mpeg";
       const audio = new Audio(`data:${mime};base64,${String(data.audio_base64)}`);
@@ -164,11 +160,7 @@
     const idx = msgs.length - 1;
     scrollDown();
     try {
-      const data = await readReply(await api.rawPublic("/v1/presenter/ask", {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: asName || askerName }),
-      }));
+      const data = await readReply(await gateway.presenter.ask({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: asName || askerName }));
       const answer = String(data.answer ?? "").trim() || "…the core returned silence. Re-ask, or check presenter logs.";
       if (asName) askerName = asName;
       if (!askerName && NAME_PROMPT.test(answer)) awaitingName = { q, modality, aloud };
@@ -303,11 +295,7 @@
     busy = true;
     try {
       const wav = await toAsrWav(blob);
-      const data = await readReply(await api.rawPublic("/v1/presenter/transcribe", {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify({ audio_base64: toBase64(wav) }),
-      }));
+      const data = await readReply(await gateway.presenter.transcribe({ audio_base64: toBase64(wav) }));
       busy = false;
       const heard = String(data.text ?? "").trim();
       if (!heard) {
