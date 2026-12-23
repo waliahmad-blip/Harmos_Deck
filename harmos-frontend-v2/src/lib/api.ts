@@ -294,10 +294,6 @@ class HarmosApiClient {
     if (token) headers["Authorization"] = `Bearer ${token}`;
     const res = await fetch(`${this.baseUrl}${path}`, { ...options, headers });
     if (!res.ok) {
-      if (res.status === 401) {
-        this.token = null;
-        emitApiEvent("harmos-auth-required", { path });
-      }
       const err = await res.json().catch(() => null);
       throwApiError(res, err, path);
     }
@@ -305,7 +301,6 @@ class HarmosApiClient {
     if (!ct.includes("application/json")) {
       throw new Error(`non-JSON response from ${path} — gateway not present`);
     }
-    if (this.token) emitApiEvent("harmos-auth-ok", { path });
     const data = await res.json();
     inspectPayload(data, path);
     return data as T;
@@ -318,6 +313,38 @@ class HarmosApiClient {
                   bytes: Blob | File): Promise<void> {
     const res = await fetch(url, { method: "PUT", headers, body: bytes });
     if (!res.ok) throw new Error(`upload failed — HTTP ${res.status}`);
+  }
+
+  /** Raw Response fetch against the gateway base URL, attaching the deck bearer
+   *  when present (unless Authorization is explicitly supplied). Keeps HTTP
+   *  status, headers, and bodies untouched for callers owning protocol checks. */
+  async raw(path: string, options: RequestInit = {}): Promise<Response> {
+    const req: RequestInit = { cache: "no-store", ...options };
+    const headers = new Headers(options.headers);
+    if (this.token && !headers.has("authorization")) {
+      headers.set("Authorization", `Bearer ${this.token}`);
+    }
+    return fetch(`${this.baseUrl}${path}`, { ...req, headers });
+  }
+
+  /** Raw Response fetch against the gateway base URL WITHOUT attaching the deck
+   *  bearer token. Used for public probes, glyph unlock, presenter uplink,
+   *  and Bazar enrolment (separate session surface). */
+  async rawPublic(path: string, options: RequestInit = {}): Promise<Response> {
+    const req: RequestInit = { cache: "no-store", ...options };
+    return fetch(`${this.baseUrl}${path}`, req);
+  }
+
+  /** Same-origin raw fetch against location.origin (never prepends VITE_API_URL,
+   *  never attaches the deck token) — e.g. deployed index.html chunk checks. */
+  async fetchSameOrigin(path: string, options: RequestInit = {}): Promise<Response> {
+    return fetch(path, options);
+  }
+
+  /** External third-party fetch (never attaches any HARMOS token or base URL)
+   *  — e.g. reading the public Bitcoin network tip height from mempool.space. */
+  async fetchExternal(url: string, options: RequestInit = {}): Promise<Response> {
+    return fetch(url, options);
   }
 }
 
@@ -496,7 +523,7 @@ export function keyedRows<T>(payload: unknown, key: string): T[] | null {
  *  Shares the live layer's URL contract: VITE_API_URL wins, else same-host. */
 export function wsStream(path: string): WebSocket {
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/^http/, "ws") ?? `${proto}://${location.host}`;
+  const base = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/^http/, "ws") || `${proto}://${location.host}`;
   return new WebSocket(`${base}${path}`);
 }
 

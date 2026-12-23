@@ -1,7 +1,7 @@
 // trustGate — server-verified trusted-device pass. The sovereign sequence
 // lives ONLY on the server (Argon2id). The client holds a server-issued,
 // signed, expiring, revocable device pass — never the answer.
-import { AGENT_BASE } from "./api";
+import { api } from "./api";
 
 const TRUST_KEY = "harmos.trusted-device";
 const DEVICE_KEY = "harmos.device-id";
@@ -24,7 +24,7 @@ export async function checkTrust(): Promise<boolean> {
   try {
     const pass = localStorage.getItem(TRUST_KEY);
     if (!pass) return false;
-    const r = await fetch(`${AGENT_BASE}/v1/auth/glyph/check`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_pass: pass }) });
+    const r = await api.rawPublic("/v1/auth/glyph/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device_pass: pass }) });
     if (!r.ok) { clearTrust(); return false; }
     const d = (await r.json()) as { trusted?: boolean };
     if (d.trusted !== true) { clearTrust(); return false; }

@@ -18,7 +18,7 @@
   // never swallows its clicks — talking to Harmos IS the demo.
   // USPTO Patent #63/915,788 · Three sovereigns. One quorum.
   // ═════════════════════════════════════════════════════════════════════
-  import { AGENT_BASE } from "../lib/api";
+  import { api } from "../lib/api";
   import { claimScreen, overlays } from "../lib/overlay.svelte";
   import { untrack } from "svelte";
   import { toAsrWav, toBase64 } from "../lib/voice_wav";
@@ -95,7 +95,7 @@
 
   async function probe(): Promise<void> {
     try {
-      const r = await fetch(`${AGENT_BASE}/v1/presenter/health`, { signal: AbortSignal.timeout(4000) });
+      const r = await api.rawPublic("/v1/presenter/health", { signal: AbortSignal.timeout(4000) });
       status = r.ok ? "live" : "offline";
     } catch {
       status = "offline";
@@ -129,7 +129,7 @@
   // The speech is prepared before the text is shown, so words and voice start together.
   async function prepareSpeech(text: string): Promise<HTMLAudioElement | null> {
     try {
-      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/speak`, {
+      const data = await readReply(await api.rawPublic("/v1/presenter/speak", {
         method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ text: toSpeechText(text) }),
       }));
       const fmt = String(data.format ?? "mp3").toLowerCase();
@@ -164,7 +164,7 @@
     const idx = msgs.length - 1;
     scrollDown();
     try {
-      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/ask`, {
+      const data = await readReply(await api.rawPublic("/v1/presenter/ask", {
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({ question: q, modality, persona: "harmos", session_id: sessionId, asker_name: asName || askerName }),
@@ -303,7 +303,7 @@
     busy = true;
     try {
       const wav = await toAsrWav(blob);
-      const data = await readReply(await fetch(`${AGENT_BASE}/v1/presenter/transcribe`, {
+      const data = await readReply(await api.rawPublic("/v1/presenter/transcribe", {
         method: "POST",
         headers: JSON_HEADERS,
         body: JSON.stringify({ audio_base64: toBase64(wav) }),

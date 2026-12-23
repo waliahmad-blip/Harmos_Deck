@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { api } from "../lib/api";
   import { verifyConsistency } from "../lib/consistency";
 
   type Status =
@@ -35,7 +36,7 @@
     status = "fetching_size";
     detail = "";
     try {
-      const res = await fetch("/v1/trees");
+      const res = await api.raw("/v1/trees");
       if (res.status === 404) {
         status = "empty_log";
         detail = "Log is empty (no receipts yet). Cannot prove consistency.";
@@ -91,7 +92,7 @@
       encodeURIComponent(String(toSize));
     let res: Response;
     try {
-      res = await fetch(url);
+      res = await api.raw(url);
     } catch {
       status = "error";
       detail = "network failure: gateway unreachable";

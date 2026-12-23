@@ -32,7 +32,7 @@
 //   · USPTO Patent #63/915,788.
 // ═══════════════════════════════════════════════════════════════════════
 
-import { api } from "./api";
+import { api, wsStream } from "./api";
 import { offlineEvent, type FeedEvent } from "./feed";
 
 // ── §1 · STATE CONTRACTS ────────────────────────────────────────────────
@@ -210,8 +210,7 @@ export async function probeGateway(timeoutMs = 8000): Promise<boolean> {
     // api.harmos.ai), empty base = same-origin (dev → Vite proxy). A bare
     // "/healthz" on prod asks NETLIFY for a path only the gateway serves —
     // 404 spam and a false "gateway down" verdict while the agent works.
-    const probeBase = (import.meta.env.VITE_API_URL as string | undefined) ?? "";
-    const res = await fetch(`${probeBase}/healthz`, { signal: ctrl.signal });
+    const res = await api.rawPublic("/healthz", { signal: ctrl.signal });
     // The Vite dev server answers EVERY unknown path with 200 text/html
     // (SPA fallback) — a status check alone would declare the gateway up
     // and send WS + polls into the void. Only a JSON body counts as live.
@@ -275,11 +274,7 @@ function classifyFrame(data: Record<string, unknown>): FeedEvent {
 function openWs(): boolean {
   if (typeof WebSocket === "undefined") return false;
   try {
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    const url = import.meta.env.VITE_API_URL
-      ? import.meta.env.VITE_API_URL.replace(/^http/, "ws")
-      : `${proto}://${location.host}`;
-    ws = new WebSocket(`${url}/v1/ws/live`);
+    ws = wsStream("/v1/ws/live");
     ws.onopen = () => {
       link.conn = "live";
       connPhase.phase = "websocket";
@@ -422,7 +417,7 @@ function startPolling() {
       // wins (prod → api.harmos.ai), empty base = same-origin (dev → Vite
       // proxy). A bare "/v1" here asked NETLIFY for the telemetry route —
       // a 404 every 6s forever on the live site.
-      const res = await fetch(`${(import.meta.env.VITE_API_URL as string | undefined) ?? ""}/v1/conclave/telemetry`);
+      const res = await api.rawPublic("/v1/conclave/telemetry");
       if (res.ok) {
         recordLatency(Math.max(1, Math.round(performance.now() - t0)));
         link.latencyMs = latency.current;

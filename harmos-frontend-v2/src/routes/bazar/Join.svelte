@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { api } from "../../lib/api";
   import { route } from "../../lib/router.svelte";
   import { onMount, onDestroy } from "svelte";
   import { setBazarSession, subscribeBazarSession, type BazarHerald } from "../../lib/bazarSession";
@@ -118,7 +119,7 @@
 
   async function call<T>(path: string, body: unknown): Promise<{ ok: boolean; status: number; data: T | null; text: string }> {
     try {
-      const res = await fetch(path, {
+      const res = await api.rawPublic(path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

@@ -4,6 +4,8 @@
 // a height here must always be labelled as the network's tip. A failed read
 // renders as unavailable rather than as a stale number, and a height that moves
 // backwards is surfaced as a reorg instead of being quietly accepted.
+import { api } from './api';
+
 const ENDPOINT = 'https://mempool.space/api/blocks/tip/height';
 const POLL_MS = 60000;
 const TIMEOUT_MS = 8000;
@@ -27,7 +29,7 @@ async function readOnce(): Promise<number> {
   const controller = new AbortController();
   const deadline = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(ENDPOINT, {
+    const response = await api.fetchExternal(ENDPOINT, {
       signal: controller.signal,
       headers: { accept: 'text/plain' },
       cache: 'no-store',

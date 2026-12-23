@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import { gate } from "../lib/gateState.svelte";
   import { checkTrust, sealTrust, deviceId } from "../lib/trustGate";
-  import { AGENT_BASE } from "../lib/api";
+  import { api } from "../lib/api";
 
   const GLYPHS = [
     { id: 0,  name: "AETHER",   shape: "cross",     color: "#00e5ff", glow: "rgba(0,229,255,0.4)" },
@@ -103,7 +103,7 @@
   async function probe(): Promise<void> {
     const t0 = performance.now();
     try {
-      const r = await fetch(`${AGENT_BASE}/healthz`, { cache: "no-store" });
+      const r = await api.rawPublic("/healthz", { cache: "no-store" });
       const ms = Math.round(performance.now() - t0);
       probeCount++;
       gatewayUp = r.ok;
@@ -138,7 +138,7 @@
     statusMsg = "Verifying with the sovereign core…";
     const t = new Date().toLocaleTimeString([], { hour12: false });
     try {
-      const r = await fetch(`${AGENT_BASE}/v1/auth/glyph/verify`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequence: entered, device_id: deviceId() }) });
+      const r = await api.rawPublic("/v1/auth/glyph/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sequence: entered, device_id: deviceId() }) });
       const d = (await r.json().catch(() => ({}))) as { detail?: string; device_pass?: string; expires_in?: number };
       if (!r.ok || !d.device_pass) {
         attemptLog = [{ n: attempts, t, ok: false }, ...attemptLog].slice(0, 6);

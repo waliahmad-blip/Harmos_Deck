@@ -71,6 +71,7 @@
   }
   import { loadQuery } from "./lib/ask.svelte";
   import { gate } from "./lib/gateState.svelte";
+  import { api } from "./lib/api";
   import { route } from "./lib/router.svelte";
   import { skipBoot, publicFunnel } from "./lib/deepLink";
   import { checkTrust } from "./lib/trustGate";
@@ -139,7 +140,7 @@
     async function checkBuild(): Promise<void> {
       if (document.visibilityState !== "visible") return;
       try {
-        const html = await fetch("/", { cache: "no-store" }).then((r) => r.text());
+        const html = await api.fetchSameOrigin("/", { cache: "no-store" }).then((r) => r.text());
         const m = html.match(/\/assets\/index-[A-Za-z0-9_-]+\.js/);
         if (m && current && m[0] !== current) location.reload();
       } catch { /* offline — keep current */ }
