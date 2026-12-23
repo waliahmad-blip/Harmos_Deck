@@ -1,0 +1,18 @@
+{
+  "added": {
+    "harmos-kun-rs/Cargo.toml": "[[bin]] kun_wide_digest2048_benchmark",
+    "harmos-kun-rs/src/bin/kun_wide_digest2048_benchmark.rs": "kat | hash <domain_hex> <data_hex> | bench",
+    "harmos-kun-rs/src/lib.rs": "pub mod wide_digest2048;",
+    "harmos-kun-rs/src/wide_digest2048.rs": "byte-exact mirror; LANES 40, OUT_BYTES 256, CAPACITY 2048, LANE_SHIFT 11 (rotation), KAT interpolated from the Python record at edit time",
+    "tests/test_kun_wide_digest2048_rust_parity.py": "KAT + 12 random vectors + width, bin REQUIRED"
+  },
+  "head_before": "d555ea97",
+  "next": "S2b = the call-site swap (192->256 byte roots, records regenerated, gate A4/D16/D19/D22/D23 re-pinned, eps_commit 736 -> 992)",
+  "not_claimed": "the 512-bit claim is still withdrawn",
+  "not_wired": [
+    "no call site moved - hash1536 is still the digest everywhere",
+    "figure untouched at 408.0; eps_commit still 736.0 (992 in S2b)"
+  ],
+  "parity": "byte exact on KAT and random vectors",
+  "stage": "KUN-FL S2a - Rust mirror of HARMOS-W2048 + python<->rust byte parity (ADDITIVE)"
+}
