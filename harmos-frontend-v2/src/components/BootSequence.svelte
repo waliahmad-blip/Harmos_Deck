@@ -151,7 +151,7 @@
         <div class="boot-inner" onclick={(e)=>e.stopPropagation()} role="presentation">
           <div class="b-stage">
             <div class="logo-zone b{beat}">
-              <span class="logo-blue-pulse" aria-hidden="true"></span>
+              <span class="logo-core-dot" aria-hidden="true"></span>
               <img class="lg-base" src="/harmos-logo.png" alt="Harmos"/>
             </div>
           </div>
@@ -283,41 +283,35 @@
   .boot-inner { position: relative; z-index: 4; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 18px; min-height: 0; overflow-y: auto; }
   .b-stage { position: relative; width: 100%; display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; }
   .logo-zone { position: relative; width: 340px; height: 340px; display: flex; align-items: center; justify-content: center; }
-  .logo-blue-pulse {
+  .logo-core-dot {
     position: absolute;
     left: 50%;
     top: 50%;
-    width: 220px;
-    height: 220px;
-    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: radial-gradient(
-      circle,
-      rgb(var(--pal-00e5ff) / 0.58) 0%,
-      rgb(var(--pal-00e5ff) / 0.25) 36%,
-      rgb(var(--pal-00e5ff) / 0.06) 62%,
-      transparent 76%
-    );
-    filter: blur(18px);
+    transform: translate(-50%, -50%) scale(1);
+    background: rgb(var(--pal-00e5ff));
+    box-shadow: 0 0 8px 2px rgb(var(--pal-00e5ff) / 0.85), 0 0 18px 4px rgb(var(--pal-00e5ff) / 0.4);
     pointer-events: none;
     z-index: 1;
-    animation: logo-center-pulse 2.6s ease-in-out infinite;
+    animation: boot-core-blue-pulse 2.4s ease-in-out infinite;
   }
   .lg-base { width: 250px; height: 250px; object-fit: contain; position: relative; z-index: 2; filter: none; box-shadow: none;
     -webkit-mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
     mask-image: radial-gradient(closest-side, rgb(var(--pal-000000)) 72%, transparent 100%);
-    animation: none; }
-  @keyframes logo-center-pulse {
-    0%, 100% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.52; }
-    50% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    animation: logo-rise 1.6s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
+  @keyframes logo-rise { from { opacity: 0; transform: translateY(12px) scale(0.92); filter: blur(10px); } 60% { opacity: 1; filter: blur(0); } to { opacity: 1; transform: none; } }
+  @keyframes boot-core-blue-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.82; }
+    50% { transform: translate(-50%, -50%) scale(1.6); opacity: 1; }
   }
   @media (max-width: 720px) {
     .logo-zone { width: 250px; height: 250px; }
-    .logo-blue-pulse { width: 164px; height: 164px; }
     .lg-base { width: 180px; height: 180px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .logo-blue-pulse { animation: none; opacity: 0.7; }
+    .logo-core-dot { animation: none; opacity: 0.85; }
     .lg-base { animation: none; }
   }
   .g-c { background: rgb(var(--pal-00e5ff)); animation: ghost-orb 5s ease-in-out infinite; top: 8px; left: 8px; }
@@ -401,7 +395,7 @@
     .mseq-row.live .mseq-val { animation: none; }
     .pulse-cell.wait { animation: none; }
     .pulse-cell.sweep .pc-ring { animation: none; }
-    .logo-blue-pulse { animation: none; opacity: 0.7; }
+    .logo-core-dot { animation: none; opacity: 0.85; }
     .lg-base { animation: none; }
     .g-c { animation: none; }
     .g-v { animation: none; }
