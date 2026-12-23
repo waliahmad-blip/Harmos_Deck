@@ -98,6 +98,7 @@
       {@const s = status(item.id)}
       <button
         type="button"
+        data-nav
         class="dock-item"
         onclick={() => launch(item)}
         aria-label="{item.name} — {item.hasRoute ? 'open module page' : 'focus module surface'}"
