@@ -240,11 +240,21 @@
       ? data.ceilings.v4_digest_quantum_bits
       : KUN_LAST_KNOWN.v4_digest_quantum_bits,
   );
-  const measuredCommitPhase = $derived(
-    data && data.ceilings.v4_measured_commit_phase_bits !== null
-      ? data.ceilings.v4_measured_commit_phase_bits
-      : KUN_LAST_KNOWN.v4_measured_commit_phase_bits,
-  );
+  const measuredCommitPhaseField = $derived.by((): { value: number | null; missingField: string | null } => {
+    const cVal = data?.ceilings.v4_measured_commit_phase_bits ?? null;
+    if (typeof cVal === "number" && Number.isFinite(cVal)) {
+      return { value: cVal, missingField: null };
+    }
+    const fVal = data?.ceilings.v4_commit_phase_bits ?? null;
+    if (typeof fVal === "number" && Number.isFinite(fVal)) {
+      return { value: fVal, missingField: null };
+    }
+    return {
+      value: null,
+      missingField: data ? "ceilings.v4_measured_commit_phase_bits" : "claim-status payload (ceilings.v4_measured_commit_phase_bits)",
+    };
+  });
+  const measuredCommitPhase = $derived(measuredCommitPhaseField.value);
 
   const breakdownMin = $derived.by(() => {
     const terms = [displayedProximity, displayedFs, displayedCommit].filter(

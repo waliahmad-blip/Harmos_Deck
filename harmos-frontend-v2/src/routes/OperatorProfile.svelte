@@ -2531,10 +2531,10 @@
                 <div class="row-actions">
                   <ProvChip
                     source={kunLoading ? "sim" : kunProv === "error" ? "error" : kunIsLive ? "live" : "mock"}
-                    title={kunIsLive ? "Live GET /v1/kun/claim-status" : `Fallback snapshot from src/lib/kunNumbers.ts (${KUN_LAST_KNOWN.commit})`}
+                    title={kunIsLive ? "Live GET /v1/kun/claim-status" : `Fallback snapshot from src/lib/kunNumbers.ts (${"c8880cee"})`}
                   />
                   {#if !kunIsLive}
-                    <span class="kun-fb mono">FALLBACK · {KUN_LAST_KNOWN.commit}</span>
+                    <span class="kun-fb mono">FALLBACK · {"c8880cee"}</span>
                   {/if}
                   <button type="button" class="mini-btn mono" onclick={() => void loadKunStatus()}>RETRY</button>
                   <button data-nav type="button" class="mini-btn mono" onclick={() => go("/kun")}>OBSERVATORY ↗</button>
@@ -2543,7 +2543,7 @@
 
               {#if kunErr}
                 <div class="err-card mono" role="alert">
-                  <span>Live /v1/kun/claim-status unreachable ({kunErr}). Displaying clearly labelled offline fallback ({KUN_LAST_KNOWN.commit}).</span>
+                  <span>Live /v1/kun/claim-status unreachable ({kunErr}). Displaying clearly labelled offline fallback ({"c8880cee"}).</span>
                 </div>
               {/if}
 

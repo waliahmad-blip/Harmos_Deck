@@ -1,20 +1,21 @@
 // Single fallback constant module for last-known KUN figures.
 // FALLBACK ONLY: shown ONLY as a clearly labelled LAST KNOWN · backend not running
-// fallback when GET /v1/kun/claim-status is unreachable, 404s, or omits fields.
-// When the endpoint responds live, KunClaims.svelte and OperatorProfile.svelte
-// render the live `figure`, `ceilings`, and `profiles` fields directly without
-// mixing in fallback values.
+// fallback (with ProvChip source="sim") when GET /v1/kun/claim-status is
+// unreachable, 404s, or omits fields. When the endpoint responds live,
+// KunClaims.svelte and OperatorProfile.svelte read the live payload directly.
 //
-// Source commit: 7d1a54ab (HARMOS-W2048-v1, 256-byte roots, 1000.0 bits
-// end-to-end; commit = hash_bits - 2*log2(4096) = 1024 - 24 = 1000;
-// proximity 1040.0; FS 1081.8887; QUERY_CAP = 4096;
-// 40 lanes, capacity 2048, quantum 682; measured classical ceiling 526.15 bits;
-// digest quantum ceiling 682 bits; NOT_CERTIFIABLE; claim withdrawn).
+// Source commit: c8880cee (W2304 mirror) + frontend flip 8c3014ad
+// (HARMOS-W2304-v1, 256-byte roots, 1040.0 bits end-to-end; 1024-classical
+// line crossed +16; proximity 1040.0 [BINDING]; FS 1081.8887; commit 1128.0;
+// hash_bits 1152; QUERY_CAP = 4096; measured quantum ceiling 526.15 bits;
+// digest quantum ceiling 768.0 bits; NOT_CERTIFIABLE; claim withdrawn).
 // Keep KUN numeric constants strictly inside this file.
 
 export const QUERY_CAP = 4096;
-export const KUN_LANE_SUMMARY = "40 lanes, capacity 2048, quantum 682";
-export const KUN_DERIVATION = "commit = hash_bits - 2*log2(4096) = 1024 - 24 = 1000";
+export const KUN_LANE_SUMMARY =
+  "44 lanes (multiple of 4 - the quarter rounds act on groups of four), state 2816, capacity 2304, classical 1152, quantum 768 (BHT), 12 rounds, rotation by 13, output 256 B";
+export const KUN_DERIVATION =
+  "proximity 1040.0 | FS 1081.8887 | commit 1128.0 -> PROXIMITY binding";
 
 export interface KunLastKnownSnapshot {
   readonly commit: string;
@@ -43,30 +44,30 @@ export interface KunLastKnownSnapshot {
 }
 
 export const KUN_LAST_KNOWN: KunLastKnownSnapshot = {
-  commit: "7d1a54ab",
-  landing: "KUN-FL (W2048)",
+  commit: "c8880cee",
+  landing: "KUN-FL (W2304)",
   currency_label: "LAST KNOWN",
   reported_gate: "60/60",
   reported_tests: "2 029 passed / 0 failed",
-  end_to_end_bits: 1000.0,
+  end_to_end_bits: 1040.0,
   num_queries: 130,
   query_cap: QUERY_CAP,
   proximity_bits: 1040.0,
   fs_bits: 1081.8887,
-  commit_bits: 1000.0,
+  commit_bits: 1128.0,
   challenge_bits: 1073.888725,
-  hash_bits: 1024,
-  digest: "HARMOS-W2048-v1",
+  hash_bits: 1152,
+  digest: "HARMOS-W2304-v1",
   digest_bytes: 256,
-  source: "KUN-FL (7d1a54ab)",
+  source: "KUN-FL (c8880cee)",
   claim_withdrawn: true,
   v4_measured_quantum_ceiling_bits: 526.15,
-  v4_digest_quantum_bits: 682,
+  v4_digest_quantum_bits: 768.0,
   v4_measured_commit_phase_bits: null,
   lane_summary: KUN_LANE_SUMMARY,
   derivation: KUN_DERIVATION,
   open_items: [
-    "capacity-2048 sponge margin",
+    "capacity-2304 sponge margin",
     "v4 query-index derivation audit",
     "batched-layer proofs",
   ],
