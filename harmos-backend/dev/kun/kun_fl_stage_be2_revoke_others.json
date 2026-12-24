@@ -1,0 +1,16 @@
+{
+  "adds": "POST /v1/auth/sessions/revoke-others: revokes every OTHER active session for the tenant, keeps the caller's; 400 if the current session cannot be identified",
+  "head_before": "3ccea408",
+  "reuses": [
+    "SESSIONS_DB",
+    "token_registry.revoke_jti",
+    "identity_store.save_session"
+  ],
+  "stage": "backend #2 - POST /v1/auth/sessions/revoke-others",
+  "unchanged": [
+    "GET /auth/sessions",
+    "DELETE /auth/sessions/{id}",
+    "POST /auth/logout",
+    "POST /auth/logout-all"
+  ]
+}

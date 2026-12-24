@@ -1025,6 +1025,28 @@ async def revoke_specific_session(session_id: str, tenant: dict = Depends(requir
 
     return {"status": "success", "message": f"Session '{session_id}' terminated."}
 
+@router.post("/auth/sessions/revoke-others")
+async def revoke_other_sessions(request: Request, tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
+    """Terminates every OTHER active session for this account, keeping the caller's own."""
+    tenant_id = tenant["tenant_id"]
+    raw_token = extract_bearer_token(request)
+    payload = decode_token(raw_token) if raw_token else None
+    own_jti = (payload or {}).get("jti")
+    if not own_jti:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,
+                            detail="Cannot identify the current session.")
+    revoked = 0
+    for s in list(SESSIONS_DB.values()):
+        if s.tenant_id != tenant_id or s.is_revoked or s.jti == own_jti:
+            continue
+        s.is_revoked = True
+        token_registry.revoke_jti(s.jti, s.expires_at)
+        await identity_store.save_session(s)
+        revoked += 1
+    return {"status": "success",
+            "message": f"Revoked {revoked} other active session(s).",
+            "revoked": revoked}
+
 
 @router.get("/auth/permissions")
 async def get_my_permissions(tenant: dict = Depends(require_auth)) -> Dict[str, Any]:
