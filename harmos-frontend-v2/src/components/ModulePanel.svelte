@@ -337,8 +337,8 @@
     overflow: hidden;
   }
 
-  .foot { display: flex; align-items: center; justify-content: space-between; }
-  .foot .btn-ghost { font-size: 10px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 8px; min-width: 0; }
+  .foot .btn-ghost { font-size: 10px; flex: none; white-space: nowrap; padding-left: 8px; padding-right: 8px; }
   .foot .btn-ghost.engaged {
     border-color: var(--intel);
     color: var(--intel);
@@ -352,11 +352,15 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin: 0 8px;
+    margin: 0 4px;
+    min-width: 0;
+    flex: 0 1 auto;
   }
   .cycle-meter {
     display: inline-block;
-    width: 44px;
+    flex: 0 1 38px;
+    min-width: 20px;
+    width: 38px;
     height: 3px;
     border-radius: 2px;
     background: rgba(122, 160, 210, 0.12);
