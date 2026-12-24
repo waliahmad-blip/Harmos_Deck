@@ -1,0 +1,23 @@
+{
+  "arithmetic": {
+    "binding_term": "eps_commit",
+    "eps_FS": 1081.888725039747,
+    "eps_commit": 992.0,
+    "proximity": "130 * 8 = 1040.0",
+    "total_bits": 992.0
+  },
+  "config": {
+    "num_queries": {
+      "after": 130,
+      "before": 95
+    }
+  },
+  "head_before": "85b227e1",
+  "not_claimed": "the 512-bit claim is still withdrawn; 992 is 32 bits short of the 1024-classical line",
+  "published_figure": {
+    "after": 992.0,
+    "before": 760.0,
+    "ceiling_note": "992 = hash_bits(1024) - 32; above 992 needs the 32-bit accounting loss removed or a wider digest, and then FS 1081.9 binds"
+  },
+  "stage": "KUN-FL L7 - the 992 ladder: num_queries 95 -> 130"
+}

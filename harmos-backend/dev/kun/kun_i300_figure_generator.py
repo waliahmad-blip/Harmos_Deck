@@ -82,10 +82,10 @@ def build():
 
 
 rec = build()
-assert abs(rec["end_to_end_bits"] - 760.0) < 1e-6, rec["end_to_end_bits"]
-assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_prox"
-assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 760.0) < 1e-6
-assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_prox"] - 760.0) < 1e-6
+assert abs(rec["end_to_end_bits"] - 992.0) < 1e-6, rec["end_to_end_bits"]
+assert rec["layers"]["deep_fri_current"]["bottleneck"] == "eps_commit"
+assert abs(rec["layers"]["deep_fri_current"]["composed_bits"] - 992.0) < 1e-6
+assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_prox"] - 1040.0) < 1e-6
 assert abs(rec["layers"]["batched_v4"]["composed_bits"] - 992.0) < 1e-6
 assert rec["layers"]["batched_v4"]["bottleneck"] == "eps_commit"
 assert abs(rec["layers"]["deep_fri_current"]["terms"]["eps_FS"] - 1081.888725039747) < 1e-6

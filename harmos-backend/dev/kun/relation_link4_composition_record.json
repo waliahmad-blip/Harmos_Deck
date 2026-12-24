@@ -7,10 +7,10 @@
   "figure_or_gate_change": "none",
   "fri_config_found": true,
   "fri_config_source": "harmos.lib.kun.fri_config.CURRENT",
-  "fri_config_total_bits": 760.0,
+  "fri_config_total_bits": 992.0,
   "handoff_ok": {
     "accepted": true,
-    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-760.00   [union bound across classes; FS carried inside class terms]",
+    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-992.00   [union bound across classes; FS carried inside class terms]",
     "bound_terms": [
       [
         "structural",
@@ -22,12 +22,12 @@
       ],
       [
         "folding",
-        "2^-760.00"
+        "2^-992.00"
       ]
     ],
     "class_bounds": {
       "batching": "2^-248",
-      "folding": "2^-760.00",
+      "folding": "2^-992.00",
       "structural": "0"
     },
     "density_aggregation": {
@@ -45,7 +45,7 @@
   },
   "handoff_with_folding_failed": {
     "accepted": false,
-    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-760.00   [union bound across classes; FS carried inside class terms]",
+    "bound_expression": "eps_total <= 0 + 2^-248 + 2^-992.00   [union bound across classes; FS carried inside class terms]",
     "failed_classes": [
       "folding"
     ]

@@ -1,7 +1,7 @@
 {
-  "bottleneck": "end_to_end = min(deep 760.0, v4 992.0) = 760.0; deep is eps_prox-bound, v4 is eps_commit-bound",
+  "bottleneck": "end_to_end = min(deep 992.0, v4 992.0) = 992.0; deep is eps_commit-bound, v4 is eps_commit-bound",
   "corrections": "1081.89 used the 1536-bit width as hash_bits; 736 fixed the convention but left FriConfig CURRENT's 51 queries out. | CORRECTION 3: proximity_bits includes deep_blowup -> 408. | CORRECTION 4 (2026-12): every wide challenge draw is consumed at coefficient 0, so the consumed alphabet is FP (31.585 bits) in BOTH layers; eps_FS binds at 39.585 and the end-to-end figure falls 348.00 -> 39.585. The 1073.889-bit alphabet is a DRAW property, not a consumed one. | CORRECTION 5 (KUN-FL L3+L5): the installed deep and batched v4 folds consume the FULL F_{FP^34} element (no coefficient-0 projection), so the consumed alphabet is 34*log2(FP) = 1073.888725039747 in BOTH layers. deep: min(eps_prox 408.0, eps_FS 1081.888725039747, eps_commit 736.0) = 408.0 (eps_prox binds). batched_v4: min(eps_prox 8512.0, eps_FS 1081.888725039747, eps_commit 736.0) = 736.0 (eps_commit binds). end-to-end = min(408.0, 736.0) = 408.0. The 512-bit CLAIM stays withdrawn: the capacity-2048 sponge, the v4 index-derivation audit and the batched-layer proofs are open. FIGURE, not theorem. | CORRECTION 6 (R6 ladder): num_queries 51 -> 95. proximity 51*8=408 -> 95*8=760, so the deep binding term becomes the COMMIT term at 736.0: end-to-end 408.0 -> 736.0. NOTE a TIE at exactly 736 (q=92) would cost 1 bit (-log2(2*2^-736) = 735.0), which is why 95 was chosen.",
-  "end_to_end_bits": 760.0,
+  "end_to_end_bits": 992.0,
   "eps_FS_derivation": "challenge_bits + grinding_bits - 16 with the MEASURED consumed alphabet: 31.584962501169027 + 24 - 16 = 39.584962501169027. The v4 term re-uses the record's own accounting formula; v4 FS accounting has NOT been independently re-derived (audit item).",
   "figure_or_gate_change": "figure RAISED to the installed alphabet: deep 39.585 -> 408.0, batched_v4 39.585 -> 736.0, end-to-end 39.585 -> 408.0 (deep binds). Gate D26 GREEN with its text NOT edited, D25 and A12 re-pinned. The 512-bit claim stays withdrawn.",
   "founder_ruling": true,
@@ -23,21 +23,21 @@
       }
     },
     "deep_fri_current": {
-      "bottleneck": "eps_prox",
-      "composed_bits": 760.0,
+      "bottleneck": "eps_commit",
+      "composed_bits": 992.0,
       "config": {
         "blowup": 16,
         "challenge_bits": 1073.888725039747,
         "digest": "HARMOS-W2048 (256 B, 1024 collision bits)",
         "grinding_bits": 24,
         "hash_bits": 1024,
-        "num_queries": 95
+        "num_queries": 130
       },
       "note": "challenge drawn by fri.fs_alpha and CONSUMED as a base-field element: measured fri._fold(v1, v2, x, ext_alpha) == base-field fold with alpha[0]. 340 (batched F_{p^11}) and 1073.889 (F_{FP^34} draw space) were labels.",
       "terms": {
         "eps_FS": 1081.888725039747,
         "eps_commit": 992.0,
-        "eps_prox": 760.0
+        "eps_prox": 1040.0
       }
     }
   },

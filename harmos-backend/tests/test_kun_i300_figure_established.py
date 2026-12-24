@@ -34,15 +34,15 @@ def test_marker_and_game():
 def test_deep_layer_is_proximity_bound_at_the_installed_alphabet():
     r = _rec()
     deep = r["layers"]["deep_fri_current"]
-    assert deep["terms"]["eps_prox"] == 760.0
+    assert deep["terms"]["eps_prox"] == 1040.0
     assert deep["terms"]["eps_commit"] == 992.0
     assert abs(deep["config"]["challenge_bits"] - MEASURED_ALPHABET_BITS) < 1e-9
     assert abs(deep["terms"]["eps_FS"] - (MEASURED_ALPHABET_BITS + 24 - 16)) < 1e-9
     assert abs(deep["composed_bits"] - min(deep["terms"]["eps_prox"],
                                            deep["terms"]["eps_FS"],
                                            deep["terms"]["eps_commit"])) < 1e-6
-    assert deep["composed_bits"] == 760.0
-    assert "eps_prox" in deep["bottleneck"]
+    assert deep["composed_bits"] == 992.0
+    assert "eps_commit" in deep["bottleneck"]
     assert abs(r["end_to_end_bits"] - deep["composed_bits"]) < 1e-6
 
 
