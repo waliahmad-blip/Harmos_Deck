@@ -65,7 +65,24 @@
     if (!p) {
       p = SCREENS[name]();
       // A failed fetch (offline, deploy mid-session) must be retryable.
-      p.catch(() => loaded.delete(name));
+      // If a rebuild swapped out hashed chunks under an open tab, reload once.
+      p.catch((err: unknown) => {
+        loaded.delete(name);
+        const msg = err instanceof Error ? err.message : String(err ?? "");
+        if (
+          typeof window !== "undefined" &&
+          /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module/i.test(msg)
+        ) {
+          try {
+            const key = "harmos_chunk_reload_at";
+            const last = Number(sessionStorage.getItem(key) ?? "0");
+            if (!Number.isFinite(last) || Date.now() - last > 15_000) {
+              sessionStorage.setItem(key, String(Date.now()));
+              window.location.reload();
+            }
+          } catch { /* sessionStorage blocked — fall through to route-error */ }
+        }
+      });
       loaded.set(name, p);
     }
     return p;
