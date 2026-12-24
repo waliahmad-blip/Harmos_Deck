@@ -3,7 +3,6 @@
   import ProvChip from "../components/ProvChip.svelte";
   import { gateway } from "../lib/api";
   import { KUN_LAST_KNOWN } from "../lib/kunNumbers";
-  import { go } from "../lib/router.svelte";
 
   type KunTab = "overview" | "matrix" | "profiles" | "payload";
   type BarMode = "all" | "figure" | "ceilings";
@@ -526,9 +525,6 @@
         </button>
         <button type="button" class="k-btn k-btn-quiet mono" onclick={() => void copyPayload()}>
           {copyMsg ? "COPIED ✓" : "COPY JSON"}
-        </button>
-        <button data-nav type="button" class="k-btn k-btn-quiet mono" onclick={() => go("/cockpit")}>
-          ← Q-DECK
         </button>
       </div>
     </header>

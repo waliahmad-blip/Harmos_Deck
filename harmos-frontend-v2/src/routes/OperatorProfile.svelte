@@ -1092,7 +1092,6 @@
         <button type="button" class="pf-btn pf-btn-quiet mono" disabled={refreshing} onclick={() => void refreshAll()}>
           {refreshing ? "SYNCING…" : "REFRESH"}
         </button>
-        <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/cockpit")}>← Q-DECK</button>
         {#if me}
           <button type="button" class="pf-btn pf-btn-danger mono" onclick={() => void onSignOut()}>SIGN OUT</button>
         {:else if !loading}

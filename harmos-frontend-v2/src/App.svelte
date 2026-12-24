@@ -218,7 +218,6 @@
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
   {/key}
-  <DeckDock />
 {:else if page === "verify"}
   <!-- the public proof surface: an entry screen at /verify, the monument
        at /verify/:id — both clean by design, even on a first visit -->
@@ -239,7 +238,6 @@
         <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
   {/if}
-  <DeckDock />
 {:else if page === "forge"}
     <!-- THE PROOF FORGE — public cryptographic primitive hero -->
     {#await screen("forge")}
@@ -249,7 +247,6 @@
     {:catch err}
       <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
     {/await}
-    <DeckDock />
 {:else if page === "waitlist"}
   <!-- PUBLIC — early-access clearance: no gate, no boot wall -->
   {#await screen("waitlist")}
@@ -259,7 +256,6 @@
   {:catch err}
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
-  <DeckDock />
 {:else if page === "watchtower"}
   <!-- LANE 2 — standing Ask ledgers: the consumer's own watches and appeals,
        rendered outside the operator deck exactly like ask and verify. -->
@@ -270,7 +266,6 @@
   {:catch err}
     <p class="route-error mono" role="alert">This screen failed to load ({err?.message}). Reload to retry.</p>
   {/await}
-  <DeckDock />
     {:else if !gate.unlocked && gate.phase === "story"}
   <div class="boot-wrap">
     <BootSequence />
@@ -278,7 +273,6 @@
 {:else}
   <!-- svelte-ignore a11y_click_events_have_key_events a11y_no_static_element_interactions -->
   <div class="app-shell" class:observer={isObserver} onclickcapture={observerIntercept}>
-    <DeckDock />
     {#if page === "landing"}
       <Landing />
     {:else}
@@ -305,6 +299,10 @@
       <LockOverlay />
     {/if}
   {/if}
+{/if}
+
+{#if page !== "cockpit" && (gate.unlocked || gate.phase !== "story" || page === "ask" || page === "verify" || page === "forge" || page === "waitlist" || page === "watchtower")}
+  <DeckDock />
 {/if}
 
   <!-- ASK Harmos — sovereign agent dock. Mounted OUTSIDE .app-shell so

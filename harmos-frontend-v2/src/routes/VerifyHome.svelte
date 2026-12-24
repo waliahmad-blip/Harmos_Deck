@@ -353,7 +353,6 @@
 
   <!-- ══ TOP TELEMETRY BAR ══ -->
   <header class="vh-top">
-    <button class="vh-back mono" data-nav onclick={() => go("/")} type="button">← HOME</button>
     <div class="vh-brand-wrap">
       <span class="vh-brand font-display">HARMOS <span class="vh-accent">VERIFY</span></span>
       <span class="vh-subbrand mono">PUBLIC RECEIPT CHECKER</span>

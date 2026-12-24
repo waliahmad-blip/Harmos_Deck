@@ -221,7 +221,6 @@
 
   <!-- ══ TOP HUD BAR ══ -->
   <header class="ak-top">
-    <button class="ak-back mono" data-nav onclick={() => go("/")} type="button">← HOME</button>
     <div class="ak-brand-wrap">
       <span class="ak-brand font-display">Harmos <span class="ak-accent">ASK</span></span>
       <span class="ak-subbrand mono">PORTAL 02 · VERDICT ORACLE</span>

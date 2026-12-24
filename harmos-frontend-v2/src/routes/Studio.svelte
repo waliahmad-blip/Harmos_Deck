@@ -186,7 +186,6 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
       </div>
       <span class="chip chip-{level}">{level}</span>
       <a class="btn-ghost btn-sm" href="#/codex?ch=studio">LEARN →</a>
-      <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Design, test, and approve workflow rules before anything goes live.</p>
 

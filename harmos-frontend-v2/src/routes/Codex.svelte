@@ -226,7 +226,6 @@
         <button class="ms-btn" class:on={mode === "ref"} role="tab" aria-selected={mode === "ref"} onclick={() => (mode = "ref")}>THE REFERENCE</button>
       </div>
       <span class="chip chip-{level}">{level}</span>
-      <a class="btn-ghost btn-sm" href="#/cockpit">← COCKPIT</a>
     </header>
 <p class="harmos-plain-sub" data-plain-subtitle="1">Plain-English guide to every check, status badge, and technical term.</p>
 

@@ -276,7 +276,6 @@
   <div class="auth-shell">
     <header class="auth-topbar hud-in">
       <div class="top-left">
-        <button data-nav type="button" class="nav-pill mono" onclick={() => go("/")}>← PORTAL</button>
         <button data-nav type="button" class="nav-pill mono" onclick={() => go("/profile")}>◉ PROFILE · LABS</button>
       </div>
       <div class="top-right">

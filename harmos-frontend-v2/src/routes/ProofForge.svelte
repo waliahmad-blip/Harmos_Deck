@@ -186,7 +186,6 @@
       <p class="forge-sub">Generate exportable cryptographic proof bundles for auditors and customs. Every hex below is computed from the input you see, in your own browser.</p>
     </div>
     <nav class="forge-nav mono" aria-label="Proof Forge navigation">
-      <a href="#/cockpit" data-nav>BACK TO OVERVIEW ▸</a>
       <a href="#/ask" data-nav>ASK Harmos ▸</a>
     </nav>
   </header>

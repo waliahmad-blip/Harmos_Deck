@@ -238,7 +238,6 @@
       {:else}
         <button class="bz-chip enter" data-nav onclick={() => go("/bazar/enter")}>ENTER THE BAZAR</button>
       {/if}
-      <button class="bz-chip ghost" data-nav onclick={() => go("/cockpit")} title="Back to the deck">DECK</button>
     </div>
   </header>
 

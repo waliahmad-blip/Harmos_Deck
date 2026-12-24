@@ -39,8 +39,8 @@
   .deck-dock {
     position: fixed;
     left: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    top: calc(50% - 28px);
+    transform: none;
     z-index: 160;
     pointer-events: auto;
     display: inline-flex;
@@ -62,7 +62,7 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     box-shadow: 4px 0 18px rgba(168, 85, 247, 0.18);
-    transition: background 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: background 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .deck-dock:hover,
   .deck-dock:focus-visible {
@@ -70,6 +70,9 @@
     box-shadow: 4px 0 26px rgba(168, 85, 247, 0.35), inset 0 0 14px rgba(168, 85, 247, 0.1);
     border-color: rgba(168, 85, 247, 0.75);
     outline: none;
+  }
+  button.deck-dock:active {
+    transform: scale(0.98);
   }
 
   .dock-chev {
