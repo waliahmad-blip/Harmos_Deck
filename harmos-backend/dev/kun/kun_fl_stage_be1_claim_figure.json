@@ -1,0 +1,25 @@
+{
+  "added": {
+    "endpoint": {
+      "figure": [
+        "end_to_end_bits",
+        "num_queries",
+        "proximity_bits",
+        "fs_bits",
+        "commit_bits",
+        "challenge_bits",
+        "hash_bits",
+        "digest",
+        "digest_bytes",
+        "source",
+        "claim_withdrawn"
+      ]
+    }
+  },
+  "claim": "claim_withdrawn True; KUN-Q300-EXP NOT_CERTIFIABLE unchanged",
+  "computed_from": "fri_config.CURRENT.total_bits() \u2014 never hardcoded",
+  "figure_at_write": 992.0,
+  "frontend_request": "satisfies BACKEND REQUEST #1 (expose figure); source_commit not exposed (no git in API runtime)",
+  "head_before": "28dcd2d0",
+  "stage": "backend #1 - expose the live KUN figure on GET /v1/kun/claim-status"
+}

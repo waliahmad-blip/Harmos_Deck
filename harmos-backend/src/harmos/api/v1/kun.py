@@ -1,7 +1,7 @@
 """GET /v1/kun/claim-status -- the KUN claim board, straight from the registry.
 
 Every value is COMPUTED from harmos.lib.kun.profile_registry (allowlist, ceilings,
-blocker). Nothing is asserted here and no figure is invented. A UI must render
+blocker). Nothing is asserted here and no figure is invented: the figure block is computed live from fri_config.CURRENT. A UI must render
 this verbatim: a profile reads "verified" only when it is allowlisted AND has a
 live verifier gate; anything else reads "NOT_CERTIFIABLE" with the reason.
 """
@@ -10,6 +10,8 @@ from __future__ import annotations
 from fastapi import APIRouter
 
 from harmos.lib.kun import profile_registry as pr
+from harmos.lib.kun import fri_config as _fc
+from harmos.lib.kun import kun_digest as _kd
 
 router = APIRouter(prefix="/kun", tags=["KUN"])
 
@@ -51,6 +53,19 @@ def kun_claim_status() -> dict:
             "q300_quantum_target_bits": pr.Q300_QUANTUM_TARGET_BITS,
         },
         "q300_allowlist_blocker": pr.q300_allowlist_blocker(),
+        "figure": {
+            "end_to_end_bits": round(float(_fc.CURRENT.total_bits()), 6),
+            "num_queries": int(_fc.CURRENT.num_queries),
+            "proximity_bits": round(float(_fc.CURRENT.proximity_bits()), 6),
+            "fs_bits": round(float(_fc.CURRENT.fs_bits()), 6),
+            "commit_bits": round(float(_fc.CURRENT.commit_bits()), 6),
+            "challenge_bits": float(_fc.CURRENT.challenge_bits),
+            "hash_bits": int(_fc.CURRENT.hash_bits),
+            "digest": _kd.DIGEST_ID,
+            "digest_bytes": int(_kd.DIGEST_BYTES),
+            "source": "fri_config.CURRENT.total_bits() - computed live",
+            "claim_withdrawn": pr.KUN_Q300_EXP in pr.WITHDRAWN_CLAIM_PROFILES,
+        },
         "labels": ["verified", "NOT_CERTIFIABLE", "draft"],
         "disclaimer": (
             "Status is computed by harmos.lib.kun.profile_registry. 'verified' means "

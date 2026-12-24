@@ -45,3 +45,19 @@ def test_ceilings_and_blocker_come_from_the_registry():
 def test_route_is_mounted():
     paths = {r.path for r in router.routes}
     assert "/kun/claim-status" in paths
+
+
+def test_figure_block_is_computed_live_from_fri_config():
+    from harmos.lib.kun import fri_config as fc
+    from harmos.lib.kun import kun_digest as kd
+    f = kun_claim_status()["figure"]
+    assert abs(f["end_to_end_bits"] - fc.CURRENT.total_bits()) < 1e-6
+    assert f["num_queries"] == fc.CURRENT.num_queries
+    assert f["hash_bits"] == fc.CURRENT.hash_bits
+    assert abs(f["challenge_bits"] - fc.CURRENT.challenge_bits) < 1e-9
+    assert f["digest"] == kd.DIGEST_ID
+    assert f["digest_bytes"] == kd.DIGEST_BYTES
+    assert abs(f["proximity_bits"] - fc.CURRENT.proximity_bits()) < 1e-6
+    assert abs(f["fs_bits"] - fc.CURRENT.fs_bits()) < 1e-6
+    assert abs(f["commit_bits"] - fc.CURRENT.commit_bits()) < 1e-6
+    assert f["claim_withdrawn"] is True
