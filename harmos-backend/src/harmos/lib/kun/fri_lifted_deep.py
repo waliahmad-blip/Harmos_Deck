@@ -108,6 +108,32 @@ def _index(seed: bytes, t: int, m: int) -> int:
     return int.from_bytes(_hash_digest(seed + _be4(t), DIGEST_DOMAIN), "big") % m
 
 
+def _index_attempt(seed: bytes, t: int, m: int, attempt: int) -> int:
+    """Attempt `attempt` for query t. Attempt 0 is the bare draw (unchanged)."""
+    if attempt == 0:
+        return _index(seed, t, m)
+    return int.from_bytes(
+        _hash_digest(seed + _be4(t) + _be4(attempt), DIGEST_DOMAIN), "big") % m
+
+
+def _indices(seed: bytes, q: int, m: int) -> list:
+    """Deterministic DISTINCT sampling over the deep domain of size m."""
+    if q > m:
+        raise ValueError("q (%d) exceeds the deep domain size (%d)" % (q, m))
+    taken = set()
+    out = []
+    for t in range(q):
+        a = 0
+        while True:
+            j = _index_attempt(seed, t, m, a)
+            if j not in taken:
+                break
+            a += 1
+        taken.add(j)
+        out.append(j)
+    return out
+
+
 def prove_deep_ext(evals, num_queries: int, s: int = 16,
                    statement_root: bytes | None = None) -> DeepProofExt:
     n0 = len(evals)
@@ -154,8 +180,9 @@ def prove_deep_ext(evals, num_queries: int, s: int = 16,
 
     seed = _seed(statement_root, roots, final_values, n0, m, num_queries)
     queries = []
+    _idxs = _indices(seed, num_queries, m)
     for t in range(num_queries):
-        j = _index(seed, t, m)
+        j = _idxs[t]
         chain = []
         for i, lv in enumerate(leaves_per_round):
             ni = m >> i
@@ -230,10 +257,11 @@ def verify_deep_ext(proof: DeepProofExt, min_queries: int | None = None,
 
     seed = _seed(statement_root, proof.roots, proof.final_values, n0, m, q)
 
+    _idxs = _indices(seed, len(proof.queries), m)
     for t, chain in enumerate(proof.queries):
         if len(chain) != fold_rounds:
             return False
-        z = _index(seed, t, m)
+        z = _idxs[t]
         qr0 = chain[0]
         if qr0.idx != z or qr0.idx2 != (z + m // 2) % m:
             return False

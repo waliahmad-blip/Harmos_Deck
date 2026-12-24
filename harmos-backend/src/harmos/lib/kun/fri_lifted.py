@@ -67,6 +67,37 @@ def query_index(seed: bytes, t: int, n0: int) -> int:
     return int.from_bytes(_hash_digest(seed + _be4(t), DIGEST_DOMAIN), "big") % n0
 
 
+def query_index_attempt(seed: bytes, t: int, n0: int, attempt: int) -> int:
+    """Attempt `attempt` for query t. Attempt 0 is the bare draw (unchanged)."""
+    if attempt == 0:
+        return query_index(seed, t, n0)
+    return int.from_bytes(
+        _hash_digest(seed + _be4(t) + _be4(attempt), DIGEST_DOMAIN), "big") % n0
+
+
+def query_indices(seed: bytes, q: int, n0: int) -> list:
+    """Deterministic DISTINCT sampling: q pairwise-distinct indices from the seed.
+
+    Two queries on the same position are the same test, so a collision silently
+    reduces the number of independent openings and therefore the proximity term.
+    The first non-colliding attempt is taken; both sides compute the same list.
+    """
+    if q > n0:
+        raise ValueError("q (%d) exceeds the domain size (%d)" % (q, n0))
+    taken = set()
+    out = []
+    for t in range(q):
+        a = 0
+        while True:
+            j = query_index_attempt(seed, t, n0, a)
+            if j not in taken:
+                break
+            a += 1
+        taken.add(j)
+        out.append(j)
+    return out
+
+
 def merkle_path(leaves, index: int):
     level = list(leaves)
     path = []
@@ -139,8 +170,9 @@ def prove_ext(evals, num_queries: int) -> FriProofExt:
     seed = query_seed(roots, final_values, n0, num_queries)
 
     queries = []
+    _idxs = query_indices(seed, num_queries, n0)
     for t in range(num_queries):
-        j = query_index(seed, t, n0)
+        j = _idxs[t]
         chain = []
         for i, leaves in enumerate(leaves_per_round):
             ni = n0 >> i
@@ -175,10 +207,11 @@ def verify_ext(proof: FriProofExt, min_queries: int | None = None) -> bool:
     R = len(proof.roots)
     seed = query_seed(proof.roots, proof.final_values, n0, len(proof.queries))
 
+    _idxs = query_indices(seed, len(proof.queries), n0)
     for t, chain in enumerate(proof.queries):
         if len(chain) != R:
             return False
-        expected = query_index(seed, t, n0)
+        expected = _idxs[t]
         for i, qr in enumerate(chain):
             ni = n0 >> i
             half = ni // 2

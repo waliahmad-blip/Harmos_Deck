@@ -58,6 +58,36 @@ pub fn query_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, n0: u
     r as usize
 }
 
+pub fn query_index_attempt(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, n0: usize, attempt: usize) -> usize {
+    if attempt == 0 { return query_index(seed, t, n0); }
+    let mut inp: Vec<u8> = seed.to_vec();
+    inp.extend_from_slice(&be4(t));
+    inp.extend_from_slice(&be4(attempt));
+    let dig = hash_digest(&inp, DIGEST_DOMAIN);
+    let m = n0 as u64;
+    let mut r: u64 = 0;
+    for b in dig.iter() { r = (r * 256 + (*b as u64)) % m; }
+    r as usize
+}
+
+/// Deterministic DISTINCT sampling: q pairwise-distinct indices from the seed.
+/// Two queries on the same position are the same test, so a collision silently
+/// reduces the number of independent openings. Both sides compute the same list.
+pub fn query_indices(seed: &[u8; crate::kun_digest::DIGEST_BYTES], q: usize, n0: usize) -> Vec<usize> {
+    assert!(q <= n0, "q exceeds the domain size");
+    let mut taken: Vec<usize> = Vec::with_capacity(q);
+    let mut out: Vec<usize> = Vec::with_capacity(q);
+    for t in 0..q {
+        let mut a = 0usize;
+        loop {
+            let j = query_index_attempt(seed, t, n0, a);
+            if !taken.contains(&j) { taken.push(j); out.push(j); break; }
+            a += 1;
+        }
+    }
+    out
+}
+
 pub fn merkle_path(leaves: &[[u8; crate::kun_digest::DIGEST_BYTES]], index: usize) -> Vec<[u8; crate::kun_digest::DIGEST_BYTES]> {
     let mut level: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = leaves.to_vec();
     let mut path: Vec<[u8; crate::kun_digest::DIGEST_BYTES]> = Vec::new();
@@ -137,8 +167,9 @@ pub fn prove_ext(evals: &[u64], num_queries: usize) -> Result<FriProofExt, Strin
     let seed = query_seed(&roots, &final_values, n0, num_queries);
 
     let mut queries: Vec<Vec<QueryRoundExt>> = Vec::new();
+    let idxs = query_indices(&seed, num_queries, n0);
     for t in 0..num_queries {
-        let mut j = query_index(&seed, t, n0);
+        let mut j = idxs[t];
         let mut chain: Vec<QueryRoundExt> = Vec::new();
         for (i, lv) in leaves_per_round.iter().enumerate() {
             let ni = n0 >> i;
@@ -176,11 +207,12 @@ pub fn verify_ext(pr: &FriProofExt) -> bool {
     let r = pr.roots.len();
     let seed = query_seed(&pr.roots, &pr.final_values, n0, pr.queries.len());
 
+    let idxs = query_indices(&seed, pr.queries.len(), n0);
     for (t, chain) in pr.queries.iter().enumerate() {
         if chain.len() != r {
             return false;
         }
-        let mut expected = query_index(&seed, t, n0);
+        let mut expected = idxs[t];
         for (i, qr) in chain.iter().enumerate() {
             let ni = n0 >> i;
             let half = ni / 2;

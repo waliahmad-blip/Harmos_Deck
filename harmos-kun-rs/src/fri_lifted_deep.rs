@@ -78,6 +78,34 @@ fn deep_index(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, m: usize) 
     r as usize
 }
 
+fn deep_index_attempt(seed: &[u8; crate::kun_digest::DIGEST_BYTES], t: usize, m: usize, attempt: usize) -> usize {
+    if attempt == 0 { return deep_index(seed, t, m); }
+    let mut inp: Vec<u8> = seed.to_vec();
+    inp.extend_from_slice(&be4(t));
+    inp.extend_from_slice(&be4(attempt));
+    let dig = hash_digest(&inp, DIGEST_DOMAIN);
+    let mm = m as u64;
+    let mut r: u64 = 0;
+    for b in dig.iter() { r = (r * 256 + (*b as u64)) % mm; }
+    r as usize
+}
+
+/// Deterministic DISTINCT sampling over the deep domain of size m.
+fn deep_indices(seed: &[u8; crate::kun_digest::DIGEST_BYTES], q: usize, m: usize) -> Vec<usize> {
+    assert!(q <= m, "q exceeds the deep domain size");
+    let mut taken: Vec<usize> = Vec::with_capacity(q);
+    let mut out: Vec<usize> = Vec::with_capacity(q);
+    for t in 0..q {
+        let mut a = 0usize;
+        loop {
+            let j = deep_index_attempt(seed, t, m, a);
+            if !taken.contains(&j) { taken.push(j); out.push(j); break; }
+            a += 1;
+        }
+    }
+    out
+}
+
 pub struct DeepQueryRound {
     pub idx: usize,
     pub idx2: usize,
@@ -160,8 +188,9 @@ pub fn prove_deep_ext(evals: &[u64], num_queries: usize, s: usize,
     let seed = deep_seed(&stmt, &roots, &final_values, n0, m, num_queries);
 
     let mut queries: Vec<Vec<DeepQueryRound>> = Vec::new();
+    let idxs = deep_indices(&seed, num_queries, m);
     for t in 0..num_queries {
-        let mut j = deep_index(&seed, t, m);
+        let mut j = idxs[t];
         let mut chain: Vec<DeepQueryRound> = Vec::new();
         for (i, lv) in leaves_per_round.iter().enumerate() {
             let ni = m >> i;
@@ -270,11 +299,12 @@ pub fn verify_deep_ext(pr: &DeepProofExt, min_queries: Option<usize>,
 
     let seed = deep_seed(&pr.deep_statement, &pr.roots, &pr.final_values, n0, m, q);
 
+    let idxs = deep_indices(&seed, pr.queries.len(), m);
     for (t, chain) in pr.queries.iter().enumerate() {
         if chain.len() != fold_rounds {
             return false;
         }
-        let z = deep_index(&seed, t, m);
+        let z = idxs[t];
         let qr0 = &chain[0];
         if qr0.idx != z || qr0.idx2 != (z + m / 2) % m {
             return false;
