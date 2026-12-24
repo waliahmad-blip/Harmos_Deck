@@ -41,7 +41,8 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    z-index: 80;
+    z-index: 160;
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     gap: 0;
@@ -61,7 +62,7 @@
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     box-shadow: 4px 0 18px rgba(168, 85, 247, 0.18);
-    transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    transition: background 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .deck-dock:hover,
   .deck-dock:focus-visible {
@@ -118,6 +119,10 @@
     .dock-scan { animation: none; }
     .deck-dock, .dock-chev, .dock-label { transition: none; }
   }
+  :global(:root[data-reduced-motion="true"]) .dock-scan { animation: none; }
+  :global(:root[data-reduced-motion="true"]) .deck-dock,
+  :global(:root[data-reduced-motion="true"]) .dock-chev,
+  :global(:root[data-reduced-motion="true"]) .dock-label { transition: none; }
 
   /* A disabled control must read as unavailable, not as a quiet enabled one. */
   button:disabled { opacity: .45; cursor: not-allowed; filter: none; }

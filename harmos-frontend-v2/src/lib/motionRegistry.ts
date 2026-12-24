@@ -464,6 +464,78 @@ export const PROOF_MOTION: readonly MotionEntry[] = [
 ];
 
 /**
+ * Profile console micro-UI and transition entries (Step 65 / Patch 2).
+ */
+export const PROFILE_MOTION: readonly MotionEntry[] = [
+  {
+    id: "profile.entry.card",
+    kind: "entry",
+    keyframes: "pf-card-enter",
+    purpose: "Each Profile section card rises slightly and fades in on tab switch.",
+    rationale:
+      "Staggered 40ms vertical settle gives spatial continuity across tabs so dense operator panels read in order without jarring layout jumps.",
+    usedOn: ["profile/OperatorProfile"],
+    duration: "--d-4",
+    easing: "--ease-out",
+  },
+  {
+    id: "profile.state.toastIn",
+    kind: "state-change",
+    keyframes: "pf-toast-in",
+    purpose: "Toast notification rises from the bottom-right corner and fades in.",
+    rationale:
+      "Signals completion of multi-item actions like revoke or preference reset without blocking the workspace or stealing focus.",
+    usedOn: ["profile/OperatorProfile"],
+    duration: "--d-3",
+    easing: "--ease-out",
+  },
+  {
+    id: "profile.exit.toastOut",
+    kind: "exit",
+    keyframes: "pf-toast-out",
+    purpose: "Toast notification settles downward and fades out on dismiss.",
+    rationale:
+      "Gives a clean dismissal cue after auto-timeout or swipe so status feedback clears predictably rather than blinking away.",
+    usedOn: ["profile/OperatorProfile"],
+    duration: "--d-3",
+    easing: "--ease-out",
+  },
+  {
+    id: "profile.entry.dialog",
+    kind: "entry",
+    keyframes: "pf-dialog-in",
+    purpose: "Confirmation modal fades and scales into position when opened.",
+    rationale:
+      "Draws attention directly to destructive confirmation counts while preserving backdrop context and smooth focus handoff.",
+    usedOn: ["profile/ConfirmDialog"],
+    duration: "--d-4",
+    easing: "--ease-out",
+  },
+  {
+    id: "profile.progress.sparkline",
+    kind: "progress",
+    keyframes: "pf-spark-draw",
+    purpose: "Fourteen-day activity sparkline draws left to right when scrolled into view.",
+    rationale:
+      "Guides the eye along the real UTC day timeline from oldest to newest activity so sparse versus active days stand out immediately.",
+    usedOn: ["profile/ProfileSparkline"],
+    duration: "--d-6",
+    easing: "--ease-out",
+  },
+  {
+    id: "profile.state.copyMorph",
+    kind: "state-change",
+    keyframes: "pf-copy-morph",
+    purpose: "Copy chip icon morphs into a checkmark for 1200ms after clipboard copy.",
+    rationale:
+      "Confirms single-value copy directly beside the cursor so the operator gets instant feedback without spawning a toast notification.",
+    usedOn: ["profile/CopyChip"],
+    duration: "--d-3",
+    easing: "--ease-out",
+  },
+];
+
+/**
  * The complete registry.
  */
 export const MOTION_REGISTRY: readonly MotionEntry[] = [
@@ -472,6 +544,7 @@ export const MOTION_REGISTRY: readonly MotionEntry[] = [
   ...SCREEN_MOTION,
   ...POLISH_MOTION,
   ...PROOF_MOTION,
+  ...PROFILE_MOTION,
 ];
 
 /**
