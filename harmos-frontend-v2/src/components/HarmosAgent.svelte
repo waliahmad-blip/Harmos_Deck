@@ -34,8 +34,6 @@
   }
 
   // Ready-made questions — ten starting points covering how to USE the
-  // system and where to SEE results, in plain words. The revenue split is
-  // deliberately not a headline chip: it lives in Machina §23, not here.
   const CHIPS = [
     "How do I use Harmos?",
     "How do I export a receipt for an audit or customs?",

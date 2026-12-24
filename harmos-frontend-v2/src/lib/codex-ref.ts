@@ -635,14 +635,6 @@ export const REFERENCE: ModuleRef[] = [
         act: "Read-only.",
         src: "LIVE/SIM",
       },
-      {
-        num: "23",
-        title: "REVENUE SPLIT",
-        what: "How income divides among the parties of a settled contract.",
-        see: "The split ring fills segment by segment: each arc is one party's share.",
-        act: "Read-only.",
-        src: "LIVE/SIM",
-      },
     ],
   },
   {

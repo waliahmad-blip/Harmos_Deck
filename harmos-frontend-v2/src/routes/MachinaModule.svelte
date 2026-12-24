@@ -11,7 +11,6 @@
   // Charts: SVG + CSS keyframes only — zero animation libraries.
   // ═════════════════════════════════════════════════════════════════════
   import { onMount, onDestroy, untrack } from "svelte";
-  import RevenueSplitRing from "../components/RevenueSplitRing.svelte";
   import { gateway, keyedRows, api } from "../lib/api";
   import { probeGateway } from "../lib/live.svelte";
 import ActionRefusal from "../components/ActionRefusal.svelte";
@@ -766,19 +765,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
         </div>
           {#if certMsg}<div class="hx-refusal mono">{certMsg}</div>{/if}
       </section>
-
-      <!-- 23 · REVENUE SPLIT · 70 / 20 / 10 — the operator's blueprint
-           moat, given a hero surface. Shares from lib/revenue.ts (single
-           authority); labels marked PENDING until the original blueprint
-           wording lands. SPEC chip: static protocol rule, not live data. -->
-      <section class="mach-panel">
-        <div class="sp-head">
-          <div><div class="m-section-title mono">23 · REVENUE SPLIT · 70 / 20 / 10</div><p class="sp-sub">PROTOCOL-ENFORCED · ENFORCED BY CUSTODIAN AT SETTLEMENT · RECORDED BY CHRONICLE · AUDITED VIA EXPLORER</p></div>
-          <span class="src-chip mono">SPEC</span>
-        </div>
-        <RevenueSplitRing />
-      </section>
-    </div>
+</div>
   </div>
 
   <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · TELEMETRY PLANE</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>

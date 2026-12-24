@@ -20,7 +20,6 @@
   // ═════════════════════════════════════════════════════════════════════
   import { onMount } from "svelte";
   import { gateway, api } from "../lib/api";
-  import RevenueSplitRing from "./RevenueSplitRing.svelte";
   import { link, setProvenance } from "../lib/live.svelte";
   import type { Stat } from "../lib/mock";
   import { go } from "../lib/router.svelte";
@@ -127,12 +126,7 @@
       CREDIT FLOW OFFLINE
     </div>
   {/if}
-
-  <!-- the 70/20/10 echo — compact twin of the Machina §23 hero ring;
-       shares come from lib/revenue.ts so both surfaces stay in lockstep -->
-  <RevenueSplitRing compact />
-
-  <ul class="stats mono">
+<ul class="stats mono">
     {#each shown as s (s.label)}
       <li>
         <span class="k">{s.label}</span>
