@@ -241,7 +241,7 @@
       : KUN_LAST_KNOWN.v4_digest_quantum_bits,
   );
   const measuredCommitPhase = $derived(
-    isLive && data
+    data && data.ceilings.v4_measured_commit_phase_bits !== null
       ? data.ceilings.v4_measured_commit_phase_bits
       : KUN_LAST_KNOWN.v4_measured_commit_phase_bits,
   );
