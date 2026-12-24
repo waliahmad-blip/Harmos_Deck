@@ -768,7 +768,7 @@ import ActionRefusal from "../components/ActionRefusal.svelte";
 </div>
   </div>
 
-  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>23 PANELS · TELEMETRY PLANE</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
+  <div class="m-footer mono"><span>MACHINA v2.4.0</span><span class="m-sep">|</span><span>22 PANELS · TELEMETRY PLANE</span><span class="m-sep">|</span><span>HRC = HARMOS COMPUTE CREDIT</span></div>
   {/if}
 </div>
 

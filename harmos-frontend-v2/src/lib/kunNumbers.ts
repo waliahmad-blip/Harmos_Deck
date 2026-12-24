@@ -4,18 +4,19 @@
 // unreachable, 404s, or omits fields. When the endpoint responds live,
 // KunClaims.svelte and OperatorProfile.svelte read the live payload directly.
 //
-// Source commit: c8880cee (W2304 mirror) + frontend flip 8c3014ad
+// Source commit: 4cba99e9
 // (HARMOS-W2304-v1, 256-byte roots, 1040.0 bits end-to-end; 1024-classical
-// line crossed +16; proximity 1040.0 [BINDING]; FS 1081.8887; commit 1128.0;
+// line crossed +16; proximity 1040.0 [BINDING]; FS 1081.888725; commit 1128.0;
 // hash_bits 1152; QUERY_CAP = 4096; measured quantum ceiling 526.15 bits;
 // digest quantum ceiling 768.0 bits; NOT_CERTIFIABLE; claim withdrawn).
 // Keep KUN numeric constants strictly inside this file.
 
 export const QUERY_CAP = 4096;
-export const KUN_LANE_SUMMARY =
-  "44 lanes (multiple of 4 - the quarter rounds act on groups of four), state 2816, capacity 2304, classical 1152, quantum 768 (BHT), 12 rounds, rotation by 13, output 256 B";
+export const KUN_DIGEST_CARD =
+  "HARMOS-W2304 — 44 lanes, state 2816, capacity 2304, classical 1152, quantum 768 (BHT), 12 rounds, rotation by 13, output 256 B";
+export const KUN_LANE_SUMMARY = KUN_DIGEST_CARD;
 export const KUN_DERIVATION =
-  "proximity 1040.0 | FS 1081.8887 | commit 1128.0 -> PROXIMITY binding";
+  "proximity 1040.0 | FS 1081.888725 | commit 1128.0 -> PROXIMITY binding";
 
 export interface KunLastKnownSnapshot {
   readonly commit: string;
@@ -35,6 +36,7 @@ export interface KunLastKnownSnapshot {
   readonly digest_bytes: number;
   readonly source: string;
   readonly claim_withdrawn: boolean;
+  readonly v4_quantum_ceiling_bits: number;
   readonly v4_measured_quantum_ceiling_bits: number;
   readonly v4_digest_quantum_bits: number;
   readonly v4_measured_commit_phase_bits: number | null;
@@ -44,23 +46,24 @@ export interface KunLastKnownSnapshot {
 }
 
 export const KUN_LAST_KNOWN: KunLastKnownSnapshot = {
-  commit: "c8880cee",
+  commit: "4cba99e9",
   landing: "KUN-FL (W2304)",
   currency_label: "LAST KNOWN",
-  reported_gate: "60/60",
-  reported_tests: "2 029 passed / 0 failed",
+  reported_gate: "61/61",
+  reported_tests: "2 040 passed / 0 failed",
   end_to_end_bits: 1040.0,
   num_queries: 130,
   query_cap: QUERY_CAP,
   proximity_bits: 1040.0,
-  fs_bits: 1081.8887,
+  fs_bits: 1081.888725,
   commit_bits: 1128.0,
   challenge_bits: 1073.888725,
   hash_bits: 1152,
   digest: "HARMOS-W2304-v1",
   digest_bytes: 256,
-  source: "KUN-FL (c8880cee)",
+  source: "KUN-FL (4cba99e9)",
   claim_withdrawn: true,
+  v4_quantum_ceiling_bits: 526.15,
   v4_measured_quantum_ceiling_bits: 526.15,
   v4_digest_quantum_bits: 768.0,
   v4_measured_commit_phase_bits: null,

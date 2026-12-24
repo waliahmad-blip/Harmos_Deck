@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   import { gateway } from "../lib/api";
-  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION } from "../lib/kunNumbers";
+  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION, KUN_DIGEST_CARD } from "../lib/kunNumbers";
 
   type KunTab = "overview" | "matrix" | "profiles" | "payload";
   type BarMode = "all" | "figure" | "ceilings";
@@ -62,6 +62,7 @@
     role: string;
     detail: string;
     bottleneck?: boolean;
+    missingField?: string | null;
   }
 
   const endpointLabel = "/v1/kun/claim-status";
@@ -94,7 +95,7 @@
   let activeTab = $state<KunTab>("overview");
   let barMode = $state<BarMode>("all");
   let matrixFilter = $state<MatrixFilter>("all");
-  let selectedId = $state<string>("commit");
+  let selectedId = $state<string>("proximity");
   let profileQuery = $state("");
   let profileFilter = $state<"all" | "withdrawn" | "verified">("all");
   let copyMsg = $state("");
@@ -263,18 +264,30 @@
     return terms.length > 0 ? Math.min(...terms) : displayedFigureBits;
   });
 
+  const bindingTermId = $derived.by((): "proximity" | "fs" | "commit" => {
+    const terms: Array<["proximity" | "fs" | "commit", number | null]> = [
+      ["proximity", displayedProximity],
+      ["fs", displayedFs],
+      ["commit", displayedCommit],
+    ];
+    let bestId: "proximity" | "fs" | "commit" = "proximity";
+    let bestVal = Infinity;
+    for (const [id, v] of terms) {
+      if (typeof v === "number" && Number.isFinite(v) && v < bestVal) {
+        bestVal = v;
+        bestId = id;
+      }
+    }
+    return bestId;
+  });
+
+  const digestCardCopy = $derived(
+    displayedDigest === KUN_LAST_KNOWN.digest || !displayedDigest
+      ? KUN_DIGEST_CARD
+      : `${displayedDigest} — ${fmtBytes(displayedDigestBytes)}, classical ${fmtInt(displayedHashBits)}, quantum ${fmtBits(digestQuantumBits)}`,
+  );
+
   const allBars = $derived.by((): BarEntry[] => [
-    {
-      id: "commit",
-      label: "Commit Phase",
-      short: "COMMIT",
-      group: "figure",
-      value: displayedCommit,
-      accent: "var(--harmos)",
-      role: "Binding minimum term in end-to-end equation",
-      detail: "The lowest term among proximity, Fiat-Shamir, and commit bounds — directly caps the published end-to-end figure.",
-      bottleneck: true,
-    },
     {
       id: "proximity",
       label: "Proximity Bound",
@@ -282,8 +295,13 @@
       group: "figure",
       value: displayedProximity,
       accent: "var(--intel)",
-      role: "Query-phase soundness term",
-      detail: "Derived across the published query count (figure.num_queries).",
+      role: bindingTermId === "proximity"
+        ? "Binding minimum term in end-to-end equation"
+        : "Query-phase soundness term",
+      detail: bindingTermId === "proximity"
+        ? "Binding term among proximity, Fiat-Shamir, and commit bounds — directly caps the published end-to-end figure."
+        : "Derived across the published query count (figure.num_queries).",
+      bottleneck: bindingTermId === "proximity",
     },
     {
       id: "fs",
@@ -292,8 +310,26 @@
       group: "figure",
       value: displayedFs,
       accent: "var(--noorix)",
-      role: "Non-interactive transform bound",
+      role: bindingTermId === "fs"
+        ? "Binding minimum term in end-to-end equation"
+        : "Non-interactive transform bound",
       detail: "Transcript-hash binding bound for the non-interactive proof transform.",
+      bottleneck: bindingTermId === "fs",
+    },
+    {
+      id: "commit",
+      label: "Commit Phase",
+      short: "COMMIT",
+      group: "figure",
+      value: displayedCommit,
+      accent: "var(--harmos)",
+      role: bindingTermId === "commit"
+        ? "Binding minimum term in end-to-end equation"
+        : "Commitment-layer soundness term",
+      detail: bindingTermId === "commit"
+        ? "Binding term among proximity, Fiat-Shamir, and commit bounds — directly caps the published end-to-end figure."
+        : "Merkle commitment soundness bound (hash_bits - 2*log2(QUERY_CAP)).",
+      bottleneck: bindingTermId === "commit",
     },
     {
       id: "challenge",
@@ -342,8 +378,13 @@
       group: "ceilings",
       value: measuredCommitPhase,
       accent: "var(--amber)",
-      role: "Measured commit-phase ceiling",
-      detail: "Optional live registry bound; shows not reported when omitted.",
+      role: measuredCommitPhaseField.missingField
+        ? `Not reported — missing ${measuredCommitPhaseField.missingField}`
+        : "Measured commit-phase ceiling",
+      detail: measuredCommitPhaseField.missingField
+        ? `Missing payload field: ${measuredCommitPhaseField.missingField}. Displayed with ProvChip (sim) until the endpoint reports it.`
+        : "Live registry bound read from ceilings.v4_measured_commit_phase_bits (fallback ceilings.v4_commit_phase_bits).",
+      missingField: measuredCommitPhaseField.missingField,
     },
   ]);
 
@@ -584,14 +625,19 @@
         <div class="hero-equation mono">
           <span class="eq-k">BOUND</span>
           <span class="eq-v">
-            proximity <strong>{fmtCompact(displayedProximity, 2)}</strong>
-            · FS <strong>{fmtCompact(displayedFs, 2)}</strong>
-            · commit <strong>{fmtCompact(displayedCommit, 2)}</strong>
+            <span class:is-binding={bindingTermId === "proximity"}>proximity <strong>{fmtCompact(displayedProximity, 2)}</strong>{#if bindingTermId === "proximity"} <em>(BINDING)</em>{/if}</span>
+            · <span class:is-binding={bindingTermId === "fs"}>FS <strong>{fmtCompact(displayedFs, 4)}</strong>{#if bindingTermId === "fs"} <em>(BINDING)</em>{/if}</span>
+            · <span class:is-binding={bindingTermId === "commit"}>commit <strong>{fmtCompact(displayedCommit, 2)}</strong>{#if bindingTermId === "commit"} <em>(BINDING)</em>{/if}</span>
             → min = <strong>{fmtFixed1(breakdownMin)}</strong>;
-            up to digest_bytes <strong>{fmtInt(displayedDigestBytes)}</strong>,
+            digest_bytes <strong>{fmtInt(displayedDigestBytes)}</strong>,
             hash_bits <strong>{fmtInt(displayedHashBits)}</strong>,
             challenge_bits <strong>{fmtCompact(displayedChallengeBits, 2)}</strong>.
           </span>
+        </div>
+
+        <div class="hero-equation mono" aria-label="Active KUN digest specification">
+          <span class="eq-k">DIGEST</span>
+          <span class="eq-v">{digestCardCopy}</span>
         </div>
 
         <div class="hero-strip mono">
@@ -666,15 +712,17 @@
                 class="bar-row"
                 class:is-selected={selectedId === bar.id}
                 class:is-bottleneck={Boolean(bar.bottleneck)}
+                title={bar.missingField ? `Missing field: ${bar.missingField}` : undefined}
                 onclick={() => (selectedId = bar.id)}
                 onpointerenter={() => (selectedId = bar.id)}
               >
                 <div class="bar-meta mono">
                   <span class="bar-name">
                     {bar.short}
-                    {#if bar.bottleneck}<em class="min-tag">MIN</em>{/if}
+                    {#if bar.bottleneck}<em class="min-tag">BINDING</em>{/if}
+                    {#if bar.missingField}<ProvChip source="sim" />{/if}
                   </span>
-                  <span class="bar-val">{fmtBits(bar.value)}</span>
+                  <span class="bar-val" title={bar.missingField ? `Missing field: ${bar.missingField}` : undefined}>{fmtBits(bar.value)}</span>
                 </div>
                 <div class="bar-track" aria-hidden="true">
                   <div
@@ -693,7 +741,10 @@
             <span class="insp-grp" style="color: {selectedEntry.accent};">{selectedEntry.group.toUpperCase()}</span>
           </div>
           <h3 class="insp-title font-display">{selectedEntry.label}</h3>
-          <div class="insp-val mono" style="color: {selectedEntry.accent};">{fmtBits(selectedEntry.value)}</div>
+          <div class="insp-val mono" style="color: {selectedEntry.accent};" title={selectedEntry.missingField ? `Missing field: ${selectedEntry.missingField}` : undefined}>
+            {fmtBits(selectedEntry.value)}
+            {#if selectedEntry.missingField} <ProvChip source="sim" />{/if}
+          </div>
           <div class="insp-exact mono">Exact value: <strong>{fmtExact(selectedEntry.value)}</strong></div>
           <p class="insp-detail">{selectedEntry.detail}</p>
           <dl class="insp-dl mono">
@@ -1304,4 +1355,6 @@
   }
   .kun-params { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 14px; margin-bottom: 16px; border-radius: 8px; border: 1px solid rgba(103, 232, 249, 0.22); background: rgba(8, 14, 24, 0.72); font-size: 10.5px; color: var(--ink-dim); }
   .kun-params strong { color: var(--ink-hi, var(--ink)); }
+  .eq-v .is-binding { color: var(--intel); }
+  .eq-v .is-binding em { font-style: normal; opacity: 0.9; }
 </style>
