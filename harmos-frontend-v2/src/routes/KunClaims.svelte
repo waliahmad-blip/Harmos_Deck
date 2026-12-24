@@ -69,7 +69,7 @@
   const GAUGE_C = 2 * Math.PI * GAUGE_R;
 
   const AUDIT_DETAILS: Record<string, { area: string; summary: string; blocker: string }> = {
-    "capacity-2048 sponge margin": {
+    "capacity-2304 sponge margin": {
       area: "HASH & SPONGE LAYER",
       summary: "Evaluates whether the sponge capacity leaves an acceptable security margin under quantum adversaries.",
       blocker: "Open audit check — margin proof not yet closed in the registry.",
@@ -578,7 +578,7 @@
         </div>
 
         <p class="dossier-lead">
-          Figure published: <strong>{fmtFixed1(displayedFigureBits)} bits end-to-end</strong>. Claim withdrawn: the capacity-2048 sponge margin, the v4 query-index derivation audit and the batched-layer proofs are open.
+          Figure published: <strong>{fmtFixed1(displayedFigureBits)} bits end-to-end</strong>. Claim withdrawn: the capacity-2304 sponge margin, the v4 query-index derivation audit and the batched-layer proofs are open.
         </p>
 
         <div class="hero-equation mono">
