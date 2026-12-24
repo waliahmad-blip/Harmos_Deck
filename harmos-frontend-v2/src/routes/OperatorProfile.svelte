@@ -1022,32 +1022,8 @@
 </script>
 
 <main class="pf-shell" aria-label="Harmos user profile and Labs console">
-  <div class="pf-card hud-panel hud-in spectral-border wipe-in">
-    <!-- Optical L-corner reticle brackets -->
-    <span class="reticle r-tl" aria-hidden="true"></span>
-    <span class="reticle r-tr" aria-hidden="true"></span>
-    <span class="reticle r-bl" aria-hidden="true"></span>
-    <span class="reticle r-br" aria-hidden="true"></span>
-
-    <!-- Telemetry micro-bar -->
-    <div class="micro-bar mono">
-      <div class="mb-left">
-        <span class="presence-dot" class:is-online={Boolean(me)} aria-hidden="true"></span>
-        <span>{me ? "OPERATOR SESSION ACTIVE" : "GUEST OBSERVER MODE"}</span>
-        <span class="mb-sep" aria-hidden="true">/</span>
-        <span class="mb-dim">UTC {utcClock}</span>
-        <span class="mb-sep mb-hide-sm" aria-hidden="true">/</span>
-        <span class="mb-dim mb-hide-sm">SYNC {lastSynced}</span>
-      </div>
-      <div class="mb-right mb-hide-sm">
-        <span class="kbd-hint"><kbd>1–6</kbd> TAB</span>
-        <span class="kbd-hint"><kbd>R</kbd> REFRESH</span>
-        <span class="kbd-hint"><kbd>/</kbd> LABS</span>
-        <span class="kbd-hint"><kbd>A</kbd> ALL</span>
-      </div>
-    </div>
-
-    <!-- Hero Identity Console (pointer-reactive sheen) -->
+  <div class="pf-frame hud-in wipe-in">
+    <!-- Compact Editorial Hero Header (open surface, pointer-reactive sheen) -->
     <header class="pf-hero" onpointermove={trackSpot}>
       <div class="hero-id-block">
         <div class="avatar-ring-wrap">
@@ -1069,28 +1045,37 @@
         </div>
 
         <div class="hero-meta">
-          <div class="eyebrow-row">
-            <span class="pf-eyebrow mono">SOVEREIGN PROFILE & LABS</span>
-            <span class="grade-chip mono" style="--gc: {postureGrade.tone};">{postureGrade.label} · {postureScore}%</span>
+          <div class="eyebrow-row mono">
+            <span class="presence-dot" class:is-online={Boolean(me)} aria-hidden="true"></span>
+            <span class="pf-eyebrow">{me ? "OPERATOR SESSION" : "GUEST OBSERVER"}</span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="grade-txt" style="color: {postureGrade.tone};">{postureGrade.label} {postureScore}%</span>
+            <span class="meta-sep mb-hide-sm" aria-hidden="true">·</span>
+            <span class="mb-dim mb-hide-sm">UTC {utcClock}</span>
+            <span class="meta-sep mb-hide-md" aria-hidden="true">·</span>
+            <span class="mb-dim mb-hide-md">SYNC {lastSynced}</span>
           </div>
+
           <h1 class="pf-title font-display">{displayName}</h1>
+
           <div class="hero-subline mono">
             <button type="button" class="copy-chip" onclick={() => void copyText(handle, "Handle", "handle")}>
-              @{handle} {copiedKey === "handle" ? "✓" : ""}
+              @{handle}{copiedKey === "handle" ? " ✓" : ""}
             </button>
             {#if email !== "not reported"}
               <button type="button" class="copy-chip" onclick={() => void copyText(email, "Email", "email")}>
-                {email} {copiedKey === "email" ? "✓" : ""}
+                {email}{copiedKey === "email" ? " ✓" : ""}
               </button>
             {:else}
               <span class="pill-muted">email: not reported</span>
             {/if}
             {#if me}
               <button type="button" class="copy-chip is-accent" onclick={() => void copyText(me?.tenant_id ?? "", "Tenant ID", "tenant")}>
-                ID {me.tenant_id.slice(0, 8)}… {copiedKey === "tenant" ? "✓" : ""}
+                ID {me.tenant_id.slice(0, 8)}…{copiedKey === "tenant" ? " ✓" : ""}
               </button>
             {/if}
           </div>
+
           <div class="method-chips mono">
             {#each authChips as ch (ch.label)}
               <span class="m-chip" class:is-on={ch.active}>
@@ -1104,7 +1089,7 @@
 
       <div class="hero-actions">
         <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
-        <button type="button" class="pf-btn mono" disabled={refreshing} onclick={() => void refreshAll()}>
+        <button type="button" class="pf-btn pf-btn-quiet mono" disabled={refreshing} onclick={() => void refreshAll()}>
           {refreshing ? "SYNCING…" : "REFRESH"}
         </button>
         <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/cockpit")}>← Q-DECK</button>
@@ -1116,109 +1101,112 @@
       </div>
     </header>
 
-    <!-- Optical Hairline Rule -->
-    <div class="hairline-div mono" aria-hidden="true">
-      <span class="hl-line"></span>
-      <span class="hl-tag">TELEMETRY OVERVIEW</span>
-      <span class="hl-line"></span>
-    </div>
-
-    <!-- Live Telemetry KPI Strip -->
-    <div class="kpi-strip mono">
-      <button type="button" class="kpi" style="--kc: var(--intel);" onclick={() => selectSection("identity")}>
-        <span class="kpi-k">POSTURE</span>
-        <strong class="kpi-v tone-intel">{postureScore}%</strong>
-        <span class="kpi-sub">{postureDoneCount} of {postureChecks.length} checks ready</span>
-      </button>
-      <button type="button" class="kpi" style="--kc: var(--harmos);" onclick={() => selectSection("security")}>
-        <span class="kpi-k">SESSIONS</span>
-        <strong class="kpi-v">{sessions.length}</strong>
-        <span class="kpi-sub">{keys.length} API key{keys.length === 1 ? "" : "s"} active</span>
-      </button>
-      <button type="button" class="kpi" style="--kc: var(--noorix);" onclick={() => selectSection("activity")}>
-        <span class="kpi-k">ACTIVITY</span>
-        <strong class="kpi-v">{deals.length + orders.length}</strong>
-        <span class="kpi-sub">{deals.length} deals · {orders.length} Agora</span>
-      </button>
-      <button type="button" class="kpi" style="--kc: var(--ok);" onclick={() => selectSection("reputation")}>
-        <span class="kpi-k">RECEIPTS</span>
-        <strong class="kpi-v tone-ok">{verifiedReceiptsCount}</strong>
-        <span class="kpi-sub">{disputedCount} disputes recorded</span>
-      </button>
-      <button type="button" class="kpi" style="--kc: var(--amber);" onclick={() => selectSection("labs")}>
-        <span class="kpi-k">LABS CONSOLE</span>
-        <strong class="kpi-v tone-amber">{LAB_ITEMS.length}</strong>
-        <span class="kpi-sub">{liveLabsCount} live · {simLabsCount} beta/sim</span>
-      </button>
-    </div>
-
-    <!-- Main Layout: Sticky Rail + Active Workspace -->
-    <div class="pf-body">
-      <nav class="pf-rail mono" aria-label="Profile sections">
+    <!-- Full-Width Sticky Top Underline Tab Bar (matches Labs deck language) -->
+    <div class="top-tabs-bar mono">
+      <nav class="top-tabs" aria-label="Profile sections">
         {#each SECTION_META as sec (sec.id)}
+          {@const count =
+            sec.id === "security"
+              ? sessions.length + keys.length
+              : sec.id === "activity"
+                ? deals.length + orders.length + receipts.length + disputes.length
+                : sec.id === "labs"
+                  ? LAB_ITEMS.length
+                  : null}
           <button
             type="button"
-            class="rail-item"
+            class="top-tab"
             class:is-active={!showAllSections && activeSection === sec.id}
+            aria-current={!showAllSections && activeSection === sec.id ? "page" : undefined}
             onclick={() => selectSection(sec.id)}
           >
-            <span class="ri-icon" aria-hidden="true">{sec.icon}</span>
-            <span class="ri-label">{sec.label}</span>
-            <kbd class="ri-kbd">{sec.key}</kbd>
+            <span class="tt-icon" aria-hidden="true">{sec.icon}</span>
+            <span>{sec.label}</span>
+            {#if count !== null}<sup>{count}</sup>{/if}
           </button>
         {/each}
-        <button
-          type="button"
-          class="rail-item rail-toggle"
-          class:is-active={showAllSections}
-          onclick={() => (showAllSections = !showAllSections)}
-        >
-          <span class="ri-icon" aria-hidden="true">{showAllSections ? "−" : "+"}</span>
-          <span class="ri-label">{showAllSections ? "SINGLE TAB" : "SHOW ALL"}</span>
-          <kbd class="ri-kbd">A</kbd>
-        </button>
       </nav>
+      <button
+        type="button"
+        class="all-toggle mono"
+        class:is-active={showAllSections}
+        aria-pressed={showAllSections}
+        onclick={() => (showAllSections = !showAllSections)}
+      >
+        {showAllSections ? "SINGLE TAB" : "ALL SECTIONS"}
+        <kbd class="ri-kbd mb-hide-sm">A</kbd>
+      </button>
+    </div>
 
-      <div class="pf-workspace">
+    <!-- Open Hairline Telemetry Ribbon -->
+    <div class="ribbon mono" role="region" aria-label="Account telemetry overview">
+      <button type="button" class="rib-item" style="--rc: var(--intel);" onclick={() => selectSection("identity")}>
+        <span class="rib-k">POSTURE</span>
+        <strong class="rib-v tone-intel">{postureScore}%</strong>
+        <span class="rib-sub">{postureDoneCount}/{postureChecks.length} ready</span>
+      </button>
+      <button type="button" class="rib-item" style="--rc: var(--harmos);" onclick={() => selectSection("security")}>
+        <span class="rib-k">SESSIONS</span>
+        <strong class="rib-v">{sessions.length}</strong>
+        <span class="rib-sub">{keys.length} key{keys.length === 1 ? "" : "s"}</span>
+      </button>
+      <button type="button" class="rib-item" style="--rc: var(--noorix);" onclick={() => selectSection("activity")}>
+        <span class="rib-k">ACTIVITY</span>
+        <strong class="rib-v">{deals.length + orders.length}</strong>
+        <span class="rib-sub">{deals.length} deals · {orders.length} Agora</span>
+      </button>
+      <button type="button" class="rib-item" style="--rc: var(--ok);" onclick={() => selectSection("reputation")}>
+        <span class="rib-k">RECEIPTS</span>
+        <strong class="rib-v tone-ok">{verifiedReceiptsCount}</strong>
+        <span class="rib-sub">{disputedCount} disputes</span>
+      </button>
+      <button type="button" class="rib-item" style="--rc: var(--amber);" onclick={() => selectSection("labs")}>
+        <span class="rib-k">LABS</span>
+        <strong class="rib-v tone-amber">{LAB_ITEMS.length}</strong>
+        <span class="rib-sub">{liveLabsCount} live · {simLabsCount} sim</span>
+      </button>
+    </div>
+
+    <!-- Open Full-Width Workspace -->
+    <div class="pf-workspace">
         <!-- 1 · IDENTITY -->
         {#if showAllSections || activeSection === "identity"}
-          <section id="prof-identity" class="ws-sec" aria-label="Identity">
+          <section id="prof-identity" class="ws-sec op-sec" aria-label="Identity">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">01</span>
-                <h2 class="sec-title font-display">IDENTITY</h2>
+                <div>
+                  <h2 class="sec-title font-display">IDENTITY</h2>
+                  <span class="dim mono">Operator record, sign-in posture, and WebAuthn passkeys.</span>
+                </div>
               </div>
               <ProvChip source={loading ? "sim" : me ? "live" : bzProfileProv} />
             </div>
 
             {#if loading}
-              <div class="box">
+              <div class="band">
                 <div class="skel w-60"></div>
                 <div class="skel w-85"></div>
                 <div class="skel w-45"></div>
               </div>
             {:else if err}
-              <div class="box is-err mono" role="alert">{err}</div>
+              <div class="inline-banner is-err mono" role="alert">{err}</div>
             {/if}
 
-            <div class="two-col">
-              <div class="box">
-                <div class="box-head">
+            <div class="split-grid">
+              <div class="split-col">
+                <div class="band-head">
                   <h3 class="sub-t mono">ACCOUNT RECORD</h3>
-                  {#if me}
-                    <span class="badge is-ok mono">VERIFIED SESSION</span>
-                  {:else}
-                    <span class="badge mono">GUEST</span>
-                  {/if}
+                  <span class="state-tag mono" class:is-ok={Boolean(me)}>{me ? "VERIFIED SESSION" : "GUEST"}</span>
                 </div>
                 {#if expired || !me}
-                  <p class="dim mono">Not signed into an operator account yet. Preferences and Labs remain open below.</p>
+                  <p class="dim mono">Not signed into an operator account yet. Preferences and Labs remain open.</p>
                   <div class="row-actions">
                     <button data-nav type="button" class="pf-btn pf-btn-accent mono" onclick={() => go("/auth")}>SIGN IN</button>
-                    <button data-nav type="button" class="pf-btn mono" onclick={() => go("/reset-password")}>RESET PASSWORD</button>
+                    <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/reset-password")}>RESET PASSWORD</button>
                   </div>
                 {:else}
-                  <dl class="kv-grid mono">
+                  <dl class="kv-ledger mono">
                     <dt>DISPLAY NAME</dt><dd>{displayName}</dd>
                     <dt>HANDLE</dt>
                     <dd>
@@ -1241,19 +1229,19 @@
                 {/if}
               </div>
 
-              <div class="box">
-                <div class="box-head">
+              <div class="split-col split-sep">
+                <div class="band-head">
                   <h3 class="sub-t mono">SECURITY POSTURE</h3>
-                  <span class="badge mono" style="color: {postureGrade.tone}; border-color: {postureGrade.tone};">{postureGrade.label} · {postureScore}%</span>
+                  <span class="grade-txt mono" style="color: {postureGrade.tone};">{postureGrade.label} · {postureScore}%</span>
                 </div>
                 <div class="meter-4" aria-hidden="true">
                   {#each postureChecks as chk, i (chk.id)}
                     <span class="m-seg" class:is-on={i < postureDoneCount} style="--mc: {postureGrade.tone};"></span>
                   {/each}
                 </div>
-                <div class="posture-list">
+                <div class="row-list">
                   {#each postureChecks as chk (chk.id)}
-                    <div class="posture-row" class:is-done={chk.done}>
+                    <div class="row-line" class:is-done={chk.done}>
                       <span class="p-dot" aria-hidden="true">{chk.done ? "✓" : "○"}</span>
                       <span class="p-lbl">{chk.label}</span>
                       {#if !chk.done}
@@ -1273,8 +1261,8 @@
               </div>
             </div>
 
-            <div class="box">
-              <div class="box-head">
+            <div class="band band-top">
+              <div class="band-head">
                 <div>
                   <h3 class="sub-t mono">WEBAUTHN PASSKEY</h3>
                   <span class="dim mono">Hardware-bound or platform biometric credential</span>
@@ -1294,34 +1282,37 @@
 
         <!-- 2 · SECURITY -->
         {#if showAllSections || activeSection === "security"}
-          <section id="prof-security" class="ws-sec" aria-label="Security">
+          <section id="prof-security" class="ws-sec op-sec" aria-label="Security">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">02</span>
-                <h2 class="sec-title font-display">SECURITY</h2>
+                <div>
+                  <h2 class="sec-title font-display">SECURITY</h2>
+                  <span class="dim mono">Credentials, two-factor auth, active sessions, API keys, and audit log.</span>
+                </div>
               </div>
               <ProvChip source={loading ? "sim" : expired || err ? "mock" : "live"} />
             </div>
 
             {#if expired}
-              <div class="box">
+              <div class="band">
                 <p class="dim mono">Sign in to manage passwords, two-factor auth, sessions, API keys, and audit logs.</p>
                 <div class="row-actions">
                   <button data-nav type="button" class="pf-btn pf-btn-accent mono" onclick={() => go("/auth")}>SIGN IN</button>
-                  <button data-nav type="button" class="pf-btn mono" onclick={() => go("/reset-password")}>FORGOT / RESET PASSWORD</button>
+                  <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/reset-password")}>FORGOT / RESET PASSWORD</button>
                 </div>
               </div>
             {:else if loading}
-              <div class="box">
+              <div class="band">
                 <div class="skel w-85"></div>
                 <div class="skel w-60"></div>
               </div>
             {:else}
-              <div class="two-col">
-                <div class="box">
-                  <div class="box-head">
+              <div class="split-grid">
+                <div class="split-col">
+                  <div class="band-head">
                     <h3 class="sub-t mono">TWO-FACTOR · TOTP</h3>
-                    <span class="badge mono" class:is-ok={Boolean(me?.mfa_enabled)}>
+                    <span class="state-tag mono" class:is-ok={Boolean(me?.mfa_enabled)}>
                       {me?.mfa_enabled ? "ACTIVE" : "OFF"}
                     </span>
                   </div>
@@ -1344,7 +1335,7 @@
                       </button>
                     </div>
                     <div class="url-box mono">{mfaSetup.otpauth_url}</div>
-                    <div class="box-head">
+                    <div class="band-head">
                       <span class="tiny-lbl mono">RECOVERY CODES (SHOWN ONCE)</span>
                       <button type="button" class="mini-btn mono" onclick={() => void copyText((mfaSetup?.backup_codes ?? []).join("\n"), "Backup codes", "mfa-codes")}>
                         {copiedKey === "mfa-codes" ? "COPIED ✓" : "COPY ALL"}
@@ -1362,7 +1353,7 @@
                   {#if mfaMsg}<div class="inline-msg mono">{mfaMsg}</div>{/if}
                 </div>
 
-                <div class="box">
+                <div class="split-col split-sep">
                   <h3 class="sub-t mono">CHANGE PASSWORD</h3>
                   <form class="form-stack" onsubmit={onChangePassword}>
                     <div class="pw-input-wrap">
@@ -1401,21 +1392,21 @@
                     {#if passMsg}<div class="inline-ok mono" role="status">{passMsg}</div>{/if}
                     <div class="row-actions">
                       <button type="submit" class="pf-btn pf-btn-accent mono" disabled={passBusy}>{passBusy ? "SAVING…" : "UPDATE PASSWORD"}</button>
-                      <button data-nav type="button" class="pf-btn mono" onclick={() => go("/reset-password")}>RESET LINK</button>
+                      <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/reset-password")}>RESET LINK</button>
                     </div>
                   </form>
                 </div>
               </div>
 
-              <div class="box">
-                <div class="box-head">
+              <div class="band band-top">
+                <div class="band-head">
                   <div>
                     <h3 class="sub-t mono">ACTIVE SESSIONS · {sessions.length}</h3>
                     <span class="tiny-lbl mono">Individual revoke and logout-all are live; revoke-others awaits backend route.</span>
                   </div>
                   <div class="row-actions">
-                    <button type="button" class="pf-btn mono" onclick={refreshSession}>REFRESH TOKEN</button>
-                    <button type="button" class="pf-btn mono" disabled title="Awaiting backend route POST /v1/auth/sessions/revoke-others">REVOKE OTHERS (UNAVAILABLE)</button>
+                    <button type="button" class="pf-btn pf-btn-quiet mono" onclick={refreshSession}>REFRESH TOKEN</button>
+                    <button type="button" class="pf-btn pf-btn-quiet mono" disabled title="Awaiting backend route POST /v1/auth/sessions/revoke-others">REVOKE OTHERS (UNAVAILABLE)</button>
                     <button
                       type="button"
                       class="pf-btn pf-btn-danger mono"
@@ -1424,12 +1415,12 @@
                     >{confirmLogoutAll ? "CONFIRM LOG OUT ALL?" : "LOG OUT ALL"}</button>
                   </div>
                 </div>
-                <div class="list-stack">
+                <div class="row-list">
                   {#each sessions as s (s.session_id)}
-                    <div class="item-row mono">
-                      <span class="sess-client">{parseUA(s.user_agent)}</span>
+                    <div class="row-line mono">
+                      <span class="ir-main">{parseUA(s.user_agent)}</span>
                       <span class="ir-pill">{s.client_ip}</span>
-                      <span class="ir-sub" title={s.user_agent}>{s.user_agent.slice(0, 46)}</span>
+                      <span class="ir-sub" title={s.user_agent}>{s.user_agent.slice(0, 48)}</span>
                       <span class="ir-ts" title={fmtTs(s.last_active_at)}>{relAge(s.last_active_at)}</span>
                       <button type="button" class="mini-btn is-danger mono" onclick={() => revokeSession(s.session_id)}>REVOKE</button>
                     </div>
@@ -1439,8 +1430,8 @@
                 </div>
               </div>
 
-              <div class="box">
-                <div class="box-head">
+              <div class="band band-top">
+                <div class="band-head">
                   <h3 class="sub-t mono">API KEY VAULT · {keys.length}</h3>
                   <div class="filter-row mono">
                     <input type="search" class="field field-sm mono" bind:value={keyQuery} placeholder="Search label or fp…" aria-label="Search API keys" />
@@ -1466,10 +1457,10 @@
                   <button type="button" class="pf-btn pf-btn-accent mono" disabled={keyBusy} onclick={createKey}>{keyBusy ? "CREATING…" : "CREATE KEY"}</button>
                 </div>
                 {#if keyMsg}<div class="inline-msg mono">{keyMsg}</div>{/if}
-                <div class="list-stack">
+                <div class="row-list">
                   {#each filteredKeys as k (k.key_id)}
                     {@const exp = expiryBadge(k.expires_at)}
-                    <div class="item-row mono">
+                    <div class="row-line mono">
                       <span class="badge" class:is-amber={k.is_test} class:is-ok={!k.is_test}>{k.is_test ? "DEV" : "PROD"}</span>
                       <span class="ir-main">{k.label}</span>
                       <button type="button" class="kv-copy" onclick={() => void copyText(k.fingerprint, "Fingerprint", `fp-${k.key_id}`)}>
@@ -1493,9 +1484,9 @@
                 </div>
               </div>
 
-              <div class="box">
-                <div class="box-head">
-                  <h3 class="sub-t mono">AUDIT LOG ({filteredAudit.length})</h3>
+              <div class="band band-top">
+                <div class="band-head">
+                  <h3 class="sub-t mono">AUDIT LOG · {filteredAudit.length}</h3>
                   <div class="filter-row">
                     <input type="search" class="field field-sm mono" bind:value={auditQuery} placeholder="Filter events…" aria-label="Filter audit log" />
                     <ProvChip source={auditLoading ? "sim" : auditProv} />
@@ -1516,9 +1507,9 @@
                 {:else if filteredAudit.length === 0}
                   <p class="dim mono">No matching audit entries.</p>
                 {:else}
-                  <div class="list-stack">
+                  <div class="row-list">
                     {#each filteredAudit as row, idx (idx)}
-                      <div class="item-row mono">
+                      <div class="row-line mono">
                         <span class="event-dot" aria-hidden="true"></span>
                         <span class="ir-main">{strField(row, ["action", "event_type"]) || "EVENT"}</span>
                         <span class="ir-ts">{strField(row, ["timestamp", "created_at"]) || "not reported"}</span>
@@ -1528,18 +1519,20 @@
                 {/if}
               </div>
 
-              <details class="box">
+              <details class="band band-top pop-drawer">
                 <summary class="sub-t mono clickable">ADVANCED · AGENT PROOF OF POSSESSION (ML-DSA-87)</summary>
-                <p class="dim mono">Software key possession verification only; no hardware state is claimed.</p>
-                <div class="three-col">
-                  <input class="field mono" type="text" bind:value={popAgent} placeholder="agent id" aria-label="agent id" />
-                  <input class="field mono" type="text" bind:value={popEnclave} placeholder="enclave id" aria-label="enclave id" />
-                  <input class="field mono" type="text" bind:value={popNonce} placeholder="nonce" aria-label="nonce" />
+                <div class="pop-body">
+                  <p class="dim mono">Software key possession verification only; no hardware state is claimed.</p>
+                  <div class="three-col">
+                    <input class="field mono" type="text" bind:value={popAgent} placeholder="agent id" aria-label="agent id" />
+                    <input class="field mono" type="text" bind:value={popEnclave} placeholder="enclave id" aria-label="enclave id" />
+                    <input class="field mono" type="text" bind:value={popNonce} placeholder="nonce" aria-label="nonce" />
+                  </div>
+                  <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
+                  <textarea class="field mono" bind:value={popSig} placeholder="signature hex over agent:enclave:nonce" rows="2" aria-label="signature"></textarea>
+                  <button type="button" class="pf-btn pf-btn-accent mono" disabled={popBusy || popPubkey.length !== 5184} onclick={popAttest}>{popBusy ? "ATTESTING…" : "ATTEST AGENT"}</button>
+                  {#if popMsg}<div class="inline-msg mono">{popMsg}</div>{/if}
                 </div>
-                <textarea class="field mono" bind:value={popPubkey} placeholder="ML-DSA-87 public key: 5184 lowercase hex" rows="2" aria-label="public key"></textarea>
-                <textarea class="field mono" bind:value={popSig} placeholder="signature hex over agent:enclave:nonce" rows="2" aria-label="signature"></textarea>
-                <button type="button" class="pf-btn pf-btn-accent mono" disabled={popBusy || popPubkey.length !== 5184} onclick={popAttest}>{popBusy ? "ATTESTING…" : "ATTEST AGENT"}</button>
-                {#if popMsg}<div class="inline-msg mono">{popMsg}</div>{/if}
               </details>
             {/if}
           </section>
@@ -1547,34 +1540,36 @@
 
         <!-- 3 · ACTIVITY -->
         {#if showAllSections || activeSection === "activity"}
-          <section id="prof-activity" class="ws-sec" aria-label="Activity">
+          <section id="prof-activity" class="ws-sec op-sec" aria-label="Activity">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">03</span>
-                <h2 class="sec-title font-display">ACTIVITY</h2>
-              </div>
-              <div class="filter-row">
-                <input type="search" class="field field-sm mono" bind:value={activityQuery} placeholder="Search activity…" aria-label="Search activity" />
-                <div class="seg-group mono">
-                  <button type="button" class="seg-btn" class:is-active={activityTab === "all"} onclick={() => (activityTab = "all")}>ALL</button>
-                  <button type="button" class="seg-btn" class:is-active={activityTab === "deals"} onclick={() => (activityTab = "deals")}>DEALS ({deals.length})</button>
-                  <button type="button" class="seg-btn" class:is-active={activityTab === "orders"} onclick={() => (activityTab = "orders")}>AGORA ({orders.length})</button>
-                  <button type="button" class="seg-btn" class:is-active={activityTab === "receipts"} onclick={() => (activityTab = "receipts")}>RECEIPTS ({receipts.length})</button>
-                  <button type="button" class="seg-btn" class:is-active={activityTab === "disputes"} onclick={() => (activityTab = "disputes")}>DISPUTES ({disputes.length})</button>
+                <div>
+                  <h2 class="sec-title font-display">ACTIVITY</h2>
+                  <span class="dim mono">Your Bazar deals, Agora contracts, sealed receipts, and disputes.</span>
                 </div>
               </div>
+              <input type="search" class="field field-sm mono" bind:value={activityQuery} placeholder="Search activity…" aria-label="Search activity" />
             </div>
 
-            <div class="two-col">
+            <div class="sub-tabs mono" role="group" aria-label="Filter activity">
+              <button type="button" class="sub-tab" class:is-active={activityTab === "all"} onclick={() => (activityTab = "all")}>ALL</button>
+              <button type="button" class="sub-tab" class:is-active={activityTab === "deals"} onclick={() => (activityTab = "deals")}>DEALS <sup>{deals.length}</sup></button>
+              <button type="button" class="sub-tab" class:is-active={activityTab === "orders"} onclick={() => (activityTab = "orders")}>AGORA <sup>{orders.length}</sup></button>
+              <button type="button" class="sub-tab" class:is-active={activityTab === "receipts"} onclick={() => (activityTab = "receipts")}>RECEIPTS <sup>{receipts.length}</sup></button>
+              <button type="button" class="sub-tab" class:is-active={activityTab === "disputes"} onclick={() => (activityTab = "disputes")}>DISPUTES <sup>{disputes.length}</sup></button>
+            </div>
+
+            <div class="split-grid">
               {#if activityTab === "all" || activityTab === "deals"}
-                <div class="box">
-                  <div class="box-head">
+                <div class="split-col">
+                  <div class="band-head">
                     <h3 class="sub-t mono">⬡ BAZAR DEALS</h3>
                     <ProvChip source={dealsLoading ? "sim" : dealsProv} />
                   </div>
                   {#if !bzSignedIn}
                     <p class="dim mono">No Bazar session active.</p>
-                    <button data-nav type="button" class="pf-btn mono" onclick={() => go("/bazar")}>OPEN BAZAR</button>
+                    <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/bazar")}>OPEN BAZAR ↗</button>
                   {:else if dealsLoading}
                     <div class="skel w-70"></div>
                   {:else if dealsErr}
@@ -1582,10 +1577,10 @@
                   {:else if filteredDeals.length === 0}
                     <p class="dim mono">No matching deals.</p>
                   {:else}
-                    <div class="list-stack">
+                    <div class="row-list">
                       {#each filteredDeals as d, i (i)}
                         {@const did = strField(d, ["deal_id", "id"])}
-                        <div class="item-row mono">
+                        <div class="row-line mono">
                           <span class="ir-main">{strField(d, ["title", "listing_title", "deal_id", "id"]) || "Deal"}</span>
                           <span class="badge">{strField(d, ["state", "status"]) || "open"}</span>
                           {#if did}
@@ -1600,8 +1595,8 @@
               {/if}
 
               {#if activityTab === "all" || activityTab === "orders"}
-                <div class="box">
-                  <div class="box-head">
+                <div class="split-col">
+                  <div class="band-head">
                     <h3 class="sub-t mono">⬢ AGORA CONTRACTS</h3>
                     <ProvChip source={ordersLoading ? "sim" : ordersProv} />
                   </div>
@@ -1611,12 +1606,12 @@
                     <div class="inline-err mono" role="alert">{ordersErr}</div>
                   {:else if filteredOrders.length === 0}
                     <p class="dim mono">No matching contracts.</p>
-                    <button data-nav type="button" class="pf-btn mono" onclick={() => go("/agora")}>OPEN AGORA</button>
+                    <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/agora")}>OPEN AGORA ↗</button>
                   {:else}
-                    <div class="list-stack">
+                    <div class="row-list">
                       {#each filteredOrders as o, i (i)}
                         {@const oid = strField(o, ["order_id", "id"])}
-                        <div class="item-row mono">
+                        <div class="row-line mono">
                           <span class="ir-main">{strField(o, ["title", "order_id", "id"]) || "Order"}</span>
                           <span class="badge">{strField(o, ["status", "state"]) || "active"}</span>
                           {#if oid}
@@ -1631,8 +1626,8 @@
               {/if}
 
               {#if activityTab === "all" || activityTab === "receipts"}
-                <div class="box">
-                  <div class="box-head">
+                <div class="split-col">
+                  <div class="band-head">
                     <h3 class="sub-t mono">◈ RECEIPTS</h3>
                     <ProvChip source={receiptsLoading ? "sim" : receiptsProv} />
                   </div>
@@ -1642,12 +1637,12 @@
                     <div class="inline-err mono" role="alert">{receiptsErr}</div>
                   {:else if filteredReceipts.length === 0}
                     <p class="dim mono">No matching receipts.</p>
-                    <button data-nav type="button" class="pf-btn mono" onclick={() => go("/verify")}>OPEN VERIFY</button>
+                    <button data-nav type="button" class="pf-btn pf-btn-quiet mono" onclick={() => go("/verify")}>OPEN VERIFY ↗</button>
                   {:else}
-                    <div class="list-stack">
+                    <div class="row-list">
                       {#each filteredReceipts as rc, i (i)}
                         {@const rid = strField(rc, ["receipt_id", "id", "receipt_number"])}
-                        <div class="item-row mono">
+                        <div class="row-line mono">
                           <span class="ir-main">{rid || "Receipt"}</span>
                           <span class="badge">{strField(rc, ["verdict", "status"]) || "recorded"}</span>
                           {#if rid}
@@ -1662,8 +1657,8 @@
               {/if}
 
               {#if activityTab === "all" || activityTab === "disputes"}
-                <div class="box">
-                  <div class="box-head">
+                <div class="split-col">
+                  <div class="band-head">
                     <h3 class="sub-t mono">⚖ DISPUTES</h3>
                     <ProvChip source={disputesLoading ? "sim" : disputesProv} />
                   </div>
@@ -1674,9 +1669,9 @@
                   {:else if filteredDisputes.length === 0}
                     <p class="dim mono">No matching disputes.</p>
                   {:else}
-                    <div class="list-stack">
+                    <div class="row-list">
                       {#each filteredDisputes as dp, i (i)}
-                        <div class="item-row mono">
+                        <div class="row-line mono">
                           <span class="ir-main">{strField(dp, ["title", "dispute_id", "id"]) || "Dispute"}</span>
                           <span class="badge is-amber">{strField(dp, ["status", "state"]) || "open"}</span>
                           <button data-nav type="button" class="mini-btn mono" onclick={() => go("/verdict")}>OPEN ↗</button>
@@ -1692,26 +1687,29 @@
 
         <!-- 4 · REPUTATION -->
         {#if showAllSections || activeSection === "reputation"}
-          <section id="prof-reputation" class="ws-sec" aria-label="Reputation and standing">
+          <section id="prof-reputation" class="ws-sec op-sec" aria-label="Reputation and standing">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">04</span>
-                <h2 class="sec-title font-display">REPUTATION & STANDING</h2>
+                <div>
+                  <h2 class="sec-title font-display">REPUTATION & STANDING</h2>
+                  <span class="dim mono">Verified counts and live Merkle anchor status.</span>
+                </div>
               </div>
               <ProvChip source={merkleLoading ? "sim" : merkleProv === "live" || proofSummaryProv === "live" ? "live" : "mock"} />
             </div>
 
-            <div class="rep-grid mono">
-              <div class="rep-tile"><span>VERIFIED RECEIPTS</span><strong class:tone-ok={verifiedReceiptsNum !== null} class:is-dim={verifiedReceiptsNum === null}>{verifiedReceiptsCount}</strong></div>
-              <div class="rep-tile"><span>DISPUTES RECORDED</span><strong class:tone-amber={disputedNum !== null} class:is-dim={disputedNum === null}>{disputedCount}</strong></div>
-              <div class="rep-tile"><span>MERKLE TREE SIZE</span><strong>{strField(merkleInfo, ["tree_size", "size", "leaf_count", "leaves"]) || "not reported"}</strong></div>
-              <div class="rep-tile"><span>LEDGER ANCHOR</span><strong class="tone-intel">{strField(merkleInfo, ["anchor_status", "status", "anchored"]) || "not reported"}</strong></div>
+            <div class="rep-strip mono">
+              <div class="rep-col"><span>VERIFIED RECEIPTS</span><strong class:tone-ok={verifiedReceiptsNum !== null} class:is-dim={verifiedReceiptsNum === null}>{verifiedReceiptsCount}</strong></div>
+              <div class="rep-col"><span>DISPUTES RECORDED</span><strong class:tone-amber={disputedNum !== null} class:is-dim={disputedNum === null}>{disputedCount}</strong></div>
+              <div class="rep-col"><span>MERKLE TREE SIZE</span><strong>{strField(merkleInfo, ["tree_size", "size", "leaf_count", "leaves"]) || "not reported"}</strong></div>
+              <div class="rep-col"><span>LEDGER ANCHOR</span><strong class="tone-intel">{strField(merkleInfo, ["anchor_status", "status", "anchored"]) || "not reported"}</strong></div>
             </div>
 
-            <div class="box">
-              <div class="box-head">
+            <div class="band band-top">
+              <div class="band-head">
                 <h3 class="sub-t mono">CLEAN RECORD RATIO</h3>
-                <span class="badge mono">{standingRatioPct !== null ? `${standingRatioPct}% CLEAN` : "AWAITING LIVE COUNTS"}</span>
+                <span class="state-tag mono">{standingRatioPct !== null ? `${standingRatioPct}% CLEAN` : "AWAITING LIVE COUNTS"}</span>
               </div>
               <div class="ratio-track" aria-hidden="true">
                 <div class="ratio-fill" style="width: {standingRatioPct ?? 0}%;"></div>
@@ -1722,8 +1720,8 @@
             {#if merkleErr}<div class="inline-err mono" role="alert">Merkle status: {merkleErr}</div>{/if}
             {#if proofSummaryErr}<div class="inline-err mono" role="alert">Proof summary: {proofSummaryErr}</div>{/if}
 
-            <div class="box">
-              <div class="box-head">
+            <div class="band band-top">
+              <div class="band-head">
                 <h3 class="sub-t mono">LEDGER ROOT INSPECTOR</h3>
                 <div class="row-actions">
                   {#if currentRoot}
@@ -1751,68 +1749,69 @@
 
         <!-- 5 · PREFERENCES -->
         {#if showAllSections || activeSection === "preferences"}
-          <section id="prof-preferences" class="ws-sec" aria-label="Preferences">
+          <section id="prof-preferences" class="ws-sec op-sec" aria-label="Preferences">
             <div class="sec-head">
               <div class="sec-title-wrap">
                 <span class="sec-idx mono">05</span>
-                <h2 class="sec-title font-display">PREFERENCES</h2>
+                <div>
+                  <h2 class="sec-title font-display">PREFERENCES</h2>
+                  <span class="dim mono">{prefSummary}</span>
+                </div>
               </div>
-              <div class="filter-row">
-                <span class="ir-pill mono">{prefSummary}</span>
-                <ProvChip source="sim" title="Saved locally in this browser" />
-              </div>
+              <ProvChip source="sim" title="Saved locally in this browser" />
             </div>
 
-            <div class="two-col">
-              <div class="box">
-                <div class="pref-item">
-                  <div>
-                    <div class="pref-name">Notifications</div>
-                    <div class="pref-sub mono">In-browser alert badges</div>
-                  </div>
-                  <button type="button" class="switch" class:is-on={prefs.notifications} role="switch" aria-checked={prefs.notifications} aria-label="Toggle notifications" onclick={() => { prefs.notifications = !prefs.notifications; savePrefs(); }}>
-                    <span></span>
-                  </button>
+            <div class="prefs-col">
+              <div class="pref-row">
+                <div>
+                  <div class="pref-name">Notifications</div>
+                  <div class="pref-sub mono">In-browser alert badges</div>
                 </div>
-                <div class="pref-item">
-                  <div>
-                    <div class="pref-name">Voice Auto-Read</div>
-                    <div class="pref-sub mono">Presenter reads replies aloud</div>
-                  </div>
-                  <button type="button" class="switch" class:is-on={prefs.voiceAutoRead} role="switch" aria-checked={prefs.voiceAutoRead} aria-label="Toggle voice auto-read" onclick={() => { prefs.voiceAutoRead = !prefs.voiceAutoRead; savePrefs(); }}>
-                    <span></span>
-                  </button>
+                <button type="button" class="switch" class:is-on={prefs.notifications} role="switch" aria-checked={prefs.notifications} aria-label="Toggle notifications" onclick={() => { prefs.notifications = !prefs.notifications; savePrefs(); }}>
+                  <span></span>
+                </button>
+              </div>
+              <div class="pref-row">
+                <div>
+                  <div class="pref-name">Voice Auto-Read</div>
+                  <div class="pref-sub mono">Presenter reads replies aloud</div>
                 </div>
-                <div class="pref-item">
-                  <div>
-                    <div class="pref-name">Theme</div>
-                    <div class="pref-sub mono">Deck appearance</div>
-                  </div>
-                  <ThemeToggle />
+                <button type="button" class="switch" class:is-on={prefs.voiceAutoRead} role="switch" aria-checked={prefs.voiceAutoRead} aria-label="Toggle voice auto-read" onclick={() => { prefs.voiceAutoRead = !prefs.voiceAutoRead; savePrefs(); }}>
+                  <span></span>
+                </button>
+              </div>
+              <div class="pref-row">
+                <div>
+                  <div class="pref-name">Theme</div>
+                  <div class="pref-sub mono">Deck appearance</div>
+                </div>
+                <ThemeToggle />
+              </div>
+              <div class="pref-row">
+                <div>
+                  <div class="pref-name">Language</div>
+                  <div class="pref-sub mono">Interface locale</div>
+                </div>
+                <select class="field field-sm mono" bind:value={prefs.language} onchange={savePrefs} aria-label="Language">
+                  <option value="en">English (en)</option>
+                  <option value="ur">Urdu (ur — planned)</option>
+                  <option value="ar">Arabic (ar — planned)</option>
+                </select>
+              </div>
+              <div class="pref-row">
+                <div>
+                  <div class="pref-name">Speech Rate</div>
+                  <div class="pref-sub mono">Voice readout speed</div>
+                </div>
+                <div class="seg-group mono">
+                  {#each ["0.9", "1.0", "1.15", "1.3"] as rate (rate)}
+                    <button type="button" class="seg-btn" class:is-active={prefs.voiceRate === rate} onclick={() => { prefs.voiceRate = rate; savePrefs(); }}>{rate}×</button>
+                  {/each}
                 </div>
               </div>
-
-              <div class="box">
-                <label class="pref-stack">
-                  <span class="sub-t mono">LANGUAGE</span>
-                  <select class="field mono" bind:value={prefs.language} onchange={savePrefs}>
-                    <option value="en">English (en)</option>
-                    <option value="ur">Urdu (ur — planned)</option>
-                    <option value="ar">Arabic (ar — planned)</option>
-                  </select>
-                </label>
-                <div class="pref-stack">
-                  <span class="sub-t mono">SPEECH RATE</span>
-                  <div class="seg-group mono">
-                    {#each ["0.9", "1.0", "1.15", "1.3"] as rate (rate)}
-                      <button type="button" class="seg-btn" class:is-active={prefs.voiceRate === rate} onclick={() => { prefs.voiceRate = rate; savePrefs(); }}>{rate}×</button>
-                    {/each}
-                  </div>
-                </div>
-                <div class="row-actions">
-                  <button type="button" class="pf-btn pf-btn-quiet mono" onclick={resetPrefs}>RESET DEFAULTS</button>
-                  {#if prefsMsg}<span class="inline-ok mono" role="status">{prefsMsg}</span>{/if}
-                </div>
+              <div class="pref-foot">
+                <button type="button" class="pf-btn pf-btn-quiet mono" onclick={resetPrefs}>RESET DEFAULTS</button>
+                {#if prefsMsg}<span class="inline-ok mono" role="status">{prefsMsg}</span>{/if}
               </div>
             </div>
           </section>
@@ -1987,7 +1986,6 @@
             {/if}
           </section>
         {/if}
-      </div>
     </div>
 
     <footer class="pf-foot mono">
@@ -2006,12 +2004,11 @@
     position: relative;
     min-height: 100vh;
     width: 100%;
-    padding: clamp(16px, 2.6vh, 30px) clamp(12px, 3vw, 36px) 96px;
+    padding: clamp(20px, 3vh, 38px) clamp(16px, 4vw, 48px) 108px;
     color: var(--ink-hi, var(--ink));
     background:
-      radial-gradient(circle at 50% 24%, transparent 285px, rgba(103, 232, 249, 0.045) 286px, transparent 287px),
-      radial-gradient(circle at 50% 24%, transparent 435px, rgba(168, 85, 247, 0.035) 436px, transparent 437px),
-      linear-gradient(rgba(103, 232, 249, 0.025), rgba(103, 232, 249, 0.025)) 50% 0 / 1px 100% no-repeat;
+      radial-gradient(circle at 50% 20%, transparent 290px, rgba(103, 232, 249, 0.04) 291px, transparent 292px),
+      radial-gradient(circle at 50% 20%, transparent 450px, rgba(168, 85, 247, 0.03) 451px, transparent 452px);
     z-index: 0;
   }
   .pf-shell::before {
@@ -2022,118 +2019,40 @@
     pointer-events: none;
     filter: blur(95px);
     background:
-      radial-gradient(38% 30% at 18% 20%, rgba(0, 229, 255, 0.14), transparent 70%),
-      radial-gradient(34% 28% at 84% 24%, rgba(168, 85, 247, 0.12), transparent 70%),
-      radial-gradient(40% 32% at 50% 95%, rgba(34, 197, 94, 0.08), transparent 70%);
-  }
-  .pf-shell::after {
-    content: "";
-    position: fixed;
-    left: -20%;
-    right: -20%;
-    bottom: -6%;
-    height: 42vh;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px;
-    transform: perspective(500px) rotateX(62deg);
-    transform-origin: center bottom;
-    opacity: 0.42;
+      radial-gradient(38% 30% at 16% 18%, rgba(0, 229, 255, 0.12), transparent 70%),
+      radial-gradient(34% 28% at 86% 22%, rgba(168, 85, 247, 0.1), transparent 70%),
+      radial-gradient(40% 32% at 50% 96%, rgba(34, 197, 94, 0.07), transparent 70%);
   }
 
-  .pf-card {
+  .pf-frame {
     position: relative;
-    max-width: 1240px;
+    max-width: 1200px;
     margin: 0 auto;
-    padding: clamp(16px, 2.6vw, 28px);
-    border-radius: 14px;
-    background: linear-gradient(180deg, rgba(10, 14, 24, 0.89), rgba(6, 9, 16, 0.94));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 0;
+    min-width: 0;
   }
 
-  /* Optical L-corner reticle brackets */
-  .reticle {
-    position: absolute;
-    width: 12px;
-    height: 12px;
-    border-color: rgba(103, 232, 249, 0.45);
-    border-style: solid;
-    pointer-events: none;
-  }
-  .r-tl { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; border-top-left-radius: 4px; }
-  .r-tr { top: 6px; right: 6px; border-width: 1.5px 1.5px 0 0; border-top-right-radius: 4px; }
-  .r-bl { bottom: 6px; left: 6px; border-width: 0 0 1.5px 1.5px; border-bottom-left-radius: 4px; }
-  .r-br { bottom: 6px; right: 6px; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 4px; }
-
-  /* Telemetry micro-bar */
-  .micro-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 10px;
-    border-radius: 7px;
-    border: 1px solid rgba(122, 160, 210, 0.16);
-    background: rgba(4, 7, 13, 0.65);
-    font-size: 9px;
-    letter-spacing: 0.16em;
-    color: var(--ink-dim);
-  }
-  .mb-left, .mb-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .mb-sep { opacity: 0.35; }
-  .mb-dim { color: var(--ink-faint); }
-  .presence-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--amber);
-    box-shadow: 0 0 8px rgba(245, 158, 11, 0.55);
-  }
-  .presence-dot.is-online {
-    background: var(--ok);
-    box-shadow: 0 0 9px rgba(34, 197, 94, 0.7);
-  }
-  .kbd-hint { display: inline-flex; align-items: center; gap: 4px; font-size: 8.5px; color: var(--ink-faint); }
-  .kbd-hint kbd, .ri-kbd, .search-kbd {
-    font-family: inherit;
-    font-size: 8px;
-    padding: 1px 5px;
-    border-radius: 3px;
-    border: 1px solid var(--line-strong, var(--line));
-    background: rgba(122, 160, 210, 0.08);
-    color: var(--ink-dim);
-  }
-
-  /* Hero with pointer-reactive radial sheen */
+  /* Open Editorial Hero Header */
   .pf-hero {
-    --mx: 22%;
+    --mx: 18%;
     --my: 40%;
     position: relative;
-    overflow: hidden;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 16px 18px;
-    border-radius: 12px;
-    border: 1px solid rgba(103, 232, 249, 0.22);
-    background:
-      radial-gradient(360px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.1), transparent 70%),
-      linear-gradient(135deg, rgba(16, 22, 36, 0.72), rgba(9, 12, 22, 0.86));
+    gap: 20px;
+    padding: 8px 4px 26px;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.065), transparent 70%);
+    min-width: 0;
   }
-  .hero-id-block { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 260px; }
+  .hero-id-block { display: flex; align-items: center; gap: 20px; flex: 1 1 320px; min-width: 0; }
   .avatar-ring-wrap {
     position: relative;
-    width: 90px;
-    height: 90px;
+    width: 82px;
+    height: 82px;
     flex-shrink: 0;
     display: grid;
     place-items: center;
@@ -2141,34 +2060,33 @@
   }
   .avatar-ring-wrap:hover { transform: scale(1.03); }
   .avatar-ring { width: 100%; height: 100%; overflow: visible; }
-  .ar-ticks { fill: none; stroke: rgba(103, 232, 249, 0.28); stroke-width: 1; stroke-dasharray: 1.5 6.8; }
-  .ar-bg { fill: none; stroke: rgba(122, 160, 210, 0.2); stroke-width: 5; }
+  .ar-ticks { fill: none; stroke: rgba(103, 232, 249, 0.24); stroke-width: 1; stroke-dasharray: 1.5 6.8; }
+  .ar-bg { fill: none; stroke: rgba(122, 160, 210, 0.16); stroke-width: 4.5; }
   .ar-val {
     fill: none;
     stroke: var(--intel);
-    stroke-width: 5;
+    stroke-width: 4.5;
     stroke-linecap: round;
     transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.45));
+    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.42));
   }
   .avatar-core {
     position: absolute;
-    width: 62px;
-    height: 62px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     display: grid;
     place-items: center;
-    font-size: 20px;
-    background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(168, 85, 247, 0.24));
-    border: 1px solid rgba(103, 232, 249, 0.48);
-    box-shadow: inset 0 0 18px rgba(0, 229, 255, 0.14);
+    font-size: 18px;
+    background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(168, 85, 247, 0.22));
+    border: 1px solid rgba(103, 232, 249, 0.45);
   }
   .avatar-dot {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
-    width: 12px;
-    height: 12px;
+    right: 7px;
+    bottom: 7px;
+    width: 11px;
+    height: 11px;
     border-radius: 50%;
     background: var(--amber);
     border: 2px solid rgba(8, 12, 22, 0.96);
@@ -2176,267 +2094,366 @@
   .avatar-dot.is-online { background: var(--ok); }
 
   .hero-meta { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-  .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .pf-eyebrow { font-size: 9px; letter-spacing: 0.22em; color: var(--ink-faint); }
-  .grade-chip {
-    font-size: 8.5px;
-    letter-spacing: 0.15em;
-    padding: 2px 7px;
-    border-radius: 999px;
-    border: 1px solid var(--gc);
-    color: var(--gc);
-    background: rgba(122, 160, 210, 0.06);
-  }
-  .pf-title { margin: 0; font-size: clamp(20px, 2.8vw, 28px); letter-spacing: 0.06em; }
+  .eyebrow-row { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: 9px; letter-spacing: 0.18em; color: var(--ink-dim); }
+  .presence-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px rgba(245, 158, 11, 0.5); flex-shrink: 0; }
+  .presence-dot.is-online { background: var(--ok); box-shadow: 0 0 8px rgba(34, 197, 94, 0.68); }
+  .pf-eyebrow { color: var(--ink-dim); }
+  .meta-sep { opacity: 0.35; }
+  .grade-txt { font-size: 9px; letter-spacing: 0.16em; font-weight: 600; }
+  .mb-dim { color: var(--ink-faint); }
+  .pf-title { margin: 0; font-size: clamp(22px, 3vw, 32px); letter-spacing: 0.05em; line-height: 1.1; overflow-wrap: anywhere; }
   .hero-subline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 10.5px; }
   .copy-chip {
     font: inherit;
     font-size: 9.5px;
-    padding: 3px 8px;
-    border-radius: 5px;
-    border: 1px solid var(--line-strong, var(--line));
-    background: rgba(122, 160, 210, 0.08);
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(122, 160, 210, 0.22);
+    background: rgba(122, 160, 210, 0.05);
     color: var(--ink-dim);
     cursor: pointer;
     transition: border-color 0.16s ease, color 0.16s ease;
   }
   .copy-chip:hover { border-color: var(--acc); color: var(--ink-hi, var(--ink)); }
-  .copy-chip.is-accent { color: var(--acc-soft, var(--intel)); border-color: rgba(103, 232, 249, 0.35); }
+  .copy-chip.is-accent { color: var(--acc-soft, var(--intel)); border-color: rgba(103, 232, 249, 0.32); }
   .pill-muted { font-size: 9.5px; color: var(--ink-faint); font-style: italic; }
 
-  .method-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .m-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 8.5px;
-    letter-spacing: 0.13em;
-    padding: 2px 7px;
-    border-radius: 4px;
-    border: 1px solid rgba(122, 160, 210, 0.18);
-    color: var(--ink-faint);
-  }
-  .m-chip.is-on { color: var(--ink); border-color: rgba(34, 197, 94, 0.38); background: rgba(34, 197, 94, 0.07); }
-  .mc-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--ink-faint); display: inline-block; }
-  .m-chip.is-on .mc-dot { background: var(--ok); }
+  .method-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
+  .m-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 8.5px; letter-spacing: 0.14em; color: var(--ink-faint); }
+  .m-chip.is-on { color: var(--ink); }
+  .mc-dot { width: 5px; height: 5px; border-radius: 50%; background: rgba(122, 160, 210, 0.3); display: inline-block; }
+  .m-chip.is-on .mc-dot { background: var(--ok); box-shadow: 0 0 6px rgba(34, 197, 94, 0.55); }
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-  /* Optical Hairline Rule */
-  .hairline-div { display: flex; align-items: center; gap: 10px; opacity: 0.72; }
-  .hl-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.35), transparent); }
-  .hl-tag { font-size: 8px; letter-spacing: 0.24em; color: var(--ink-faint); }
+  /* Full-Width Sticky Top Underline Tab Bar */
+  .top-tabs-bar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 2px;
+    border-top: 1px solid rgba(122, 160, 210, 0.12);
+    border-bottom: 1px solid rgba(122, 160, 210, 0.16);
+    background: rgba(7, 10, 18, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    min-width: 0;
+  }
+  .top-tabs {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .top-tabs::-webkit-scrollbar { display: none; }
+  .top-tab {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font: inherit;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    padding: 14px 2px;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.18s ease;
+  }
+  .top-tab sup { font-size: 7.5px; opacity: 0.65; font-variant-numeric: tabular-nums; margin-left: -2px; }
+  .top-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .top-tab:hover { color: var(--ink); }
+  .top-tab.is-active { color: var(--ink-hi, var(--ink)); }
+  .top-tab.is-active::after { transform: scaleX(1); }
+  .tt-icon { font-size: 11px; color: var(--acc-soft, var(--intel)); opacity: 0.72; }
+  .top-tab.is-active .tt-icon { opacity: 1; }
 
-  /* KPI Strip */
-  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; }
-  .kpi {
+  .all-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 8.5px;
+    letter-spacing: 0.14em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(122, 160, 210, 0.2);
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+  }
+  .all-toggle:hover, .all-toggle.is-active { color: var(--ink-hi, var(--ink)); border-color: var(--acc); background: rgba(0, 229, 255, 0.1); }
+  .ri-kbd {
+    font-family: inherit;
+    font-size: 7.5px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong, var(--line));
+    color: var(--ink-dim);
+  }
+
+  /* Open Hairline Telemetry Ribbon */
+  .ribbon {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(122, 160, 210, 0.12);
+    margin-bottom: 28px;
+    min-width: 0;
+  }
+  .rib-item {
+    position: relative;
     text-align: left;
-    padding: 12px 14px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    border-top: 2px solid var(--kc);
-    background: linear-gradient(180deg, rgba(14, 20, 34, 0.65), rgba(8, 12, 22, 0.78));
+    padding: 16px 18px;
+    border: none;
+    border-left: 1px solid rgba(122, 160, 210, 0.1);
+    background: transparent;
     color: var(--ink);
     cursor: pointer;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    transition: border-color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+    min-width: 0;
+    transition: background 0.18s ease;
   }
-  .kpi:hover {
-    border-color: var(--kc);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  .rib-item:first-child { border-left: none; padding-left: 4px; }
+  .rib-item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: var(--rc);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .kpi-k { font-size: 8.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
-  .kpi-v { font-size: 20px; color: var(--ink-hi, var(--ink)); font-variant-numeric: tabular-nums; }
-  .kpi-sub { font-size: 9px; color: var(--ink-dim); }
+  .rib-item:hover { background: rgba(122, 160, 210, 0.04); }
+  .rib-item:hover::after { transform: scaleX(1); }
+  .rib-k { font-size: 8.5px; letter-spacing: 0.2em; color: var(--ink-faint); }
+  .rib-v { font-size: 20px; color: var(--ink-hi, var(--ink)); font-variant-numeric: tabular-nums; line-height: 1.2; overflow-wrap: anywhere; }
+  .rib-sub { font-size: 9px; color: var(--ink-dim); }
 
-  /* Layout */
-  .pf-body { display: grid; grid-template-columns: 206px minmax(0, 1fr); gap: 18px; align-items: start; }
-  .pf-rail {
-    position: sticky;
-    top: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    padding: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: rgba(8, 12, 22, 0.76);
-  }
-  .rail-item {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 9px 10px;
-    border-radius: 7px;
-    border: 1px solid transparent;
-    border-left: 2px solid transparent;
-    background: transparent;
-    color: var(--ink-dim);
-    font-size: 10px;
-    letter-spacing: 0.14em;
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-  }
-  .rail-item:hover { color: var(--ink-hi, var(--ink)); background: rgba(122, 160, 210, 0.08); }
-  .rail-item.is-active {
-    color: var(--ink-hi, var(--ink));
-    border-color: rgba(0, 229, 255, 0.3);
-    border-left-color: var(--acc);
-    background: rgba(0, 229, 255, 0.11);
-  }
-  .rail-toggle { margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; }
-  .ri-icon { width: 14px; text-align: center; color: var(--acc-soft, var(--intel)); }
-  .ri-label { flex: 1; }
-
-  .pf-workspace { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-width: 100%; }
-  .ws-sec { display: flex; flex-direction: column; gap: 14px; min-width: 0; max-width: 100%; }
-  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-  .sec-title-wrap { display: flex; align-items: center; gap: 10px; }
+  /* Full-Width Workspace */
+  .pf-workspace { display: flex; flex-direction: column; gap: 40px; min-width: 0; max-width: 100%; }
+  .ws-sec { display: flex; flex-direction: column; gap: 22px; min-width: 0; max-width: 100%; }
+  .op-sec { padding-bottom: 12px; }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(122, 160, 210, 0.14); }
+  .sec-title-wrap { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .sec-idx {
-    font-size: 10px;
-    padding: 3px 6px;
+    font-size: 9.5px;
+    padding: 3px 7px;
     border-radius: 4px;
-    border: 1px solid rgba(103, 232, 249, 0.35);
+    border: 1px solid rgba(103, 232, 249, 0.32);
     color: var(--acc-soft, var(--intel));
-    background: rgba(0, 229, 255, 0.07);
+    background: rgba(0, 229, 255, 0.06);
+    flex-shrink: 0;
   }
-  .sec-title { margin: 0; font-size: 16px; letter-spacing: 0.12em; }
-  .sub-t { margin: 0; font-size: 9.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
-  .tiny-lbl { font-size: 9.5px; color: var(--ink-faint); }
+  .sec-title { margin: 0; font-size: 17px; letter-spacing: 0.12em; }
+  .sub-t { margin: 0; font-size: 9.5px; letter-spacing: 0.2em; color: var(--ink-dim); }
+  .tiny-lbl { font-size: 9.5px; color: var(--ink-faint); line-height: 1.45; }
   .clickable { cursor: pointer; }
 
-  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-  .three-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+  /* Open Unboxed Split Grid & Hairline Bands */
+  .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 36px; align-items: start; }
+  .split-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .split-sep { border-left: 1px solid rgba(122, 160, 210, 0.12); padding-left: 36px; }
+  .band { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .band-top { padding-top: 22px; border-top: 1px solid rgba(122, 160, 210, 0.12); }
+  .band-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .three-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .inline-banner { padding: 10px 14px; border-left: 2px solid var(--alert); background: rgba(239, 68, 68, 0.06); color: var(--alert); font-size: 11px; }
+
+  /* Shared box class retained for Labs empty state */
   .box {
-    padding: 15px;
+    padding: 18px 20px;
     border-radius: 10px;
-    border: 1px solid var(--line);
-    background: rgba(10, 15, 26, 0.68);
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    background: rgba(10, 15, 26, 0.56);
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
   }
-  .box.is-err { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); }
-  .box-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .dim { margin: 0; font-size: 11px; color: var(--ink-dim); line-height: 1.5; }
   .is-dim { color: var(--ink-faint); font-style: italic; }
 
-  /* Subtle static skeleton bars (no new @keyframes) */
   .skel {
     height: 11px;
     border-radius: 5px;
-    background: linear-gradient(90deg, rgba(122, 160, 210, 0.1), rgba(122, 160, 210, 0.2), rgba(122, 160, 210, 0.1));
+    background: linear-gradient(90deg, rgba(122, 160, 210, 0.09), rgba(122, 160, 210, 0.18), rgba(122, 160, 210, 0.09));
   }
   .w-45 { width: 45%; }
   .w-60 { width: 60%; }
   .w-70 { width: 70%; }
   .w-85 { width: 85%; }
 
-  .kv-grid { margin: 0; display: grid; grid-template-columns: 124px 1fr; gap: 7px 10px; font-size: 11px; align-items: center; }
-  .kv-grid dt { color: var(--ink-faint); letter-spacing: 0.1em; font-size: 9.5px; }
-  .kv-grid dd { margin: 0; word-break: break-word; }
+  /* Open Hairline Key-Value Ledger */
+  .kv-ledger { margin: 0; display: grid; grid-template-columns: 126px minmax(0, 1fr); font-size: 11.5px; }
+  .kv-ledger dt, .kv-ledger dd {
+    margin: 0;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(122, 160, 210, 0.09);
+    min-width: 0;
+    word-break: break-word;
+  }
+  .kv-ledger dt { font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); padding-top: 11px; }
+  .kv-ledger dd { color: var(--ink-hi, var(--ink)); }
   .kv-copy {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font: inherit;
-    font-size: 10px;
+    font-size: 10.5px;
     color: var(--ink);
     background: transparent;
     border: 1px solid transparent;
     border-radius: 4px;
-    padding: 1px 5px;
+    padding: 1px 6px;
     cursor: pointer;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
   .kv-copy:hover { border-color: rgba(103, 232, 249, 0.45); background: rgba(0, 229, 255, 0.06); }
   .kv-copy-tag { font-size: 8px; letter-spacing: 0.12em; color: var(--acc-soft, var(--intel)); }
 
-  .meter-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-  .m-seg { height: 5px; border-radius: 999px; background: rgba(122, 160, 210, 0.16); transition: background 0.25s ease; }
-  .m-seg.is-on { background: var(--mc); box-shadow: 0 0 8px rgba(0, 229, 255, 0.22); }
+  .state-tag { font-size: 8.5px; letter-spacing: 0.15em; color: var(--ink-faint); }
+  .state-tag.is-ok { color: var(--ok); }
 
-  .posture-list { display: flex; flex-direction: column; gap: 7px; }
-  .posture-row {
+  .meter-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .m-seg { height: 4px; border-radius: 999px; background: rgba(122, 160, 210, 0.16); transition: background 0.25s ease; }
+  .m-seg.is-on { background: var(--mc); box-shadow: 0 0 8px rgba(0, 229, 255, 0.2); }
+
+  /* Borderless Hairline Rows */
+  .row-list { display: flex; flex-direction: column; min-width: 0; }
+  .row-line {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 9px;
-    padding: 8px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: rgba(122, 160, 210, 0.04);
-    font-size: 11.5px;
+    gap: 8px 12px;
+    padding: 11px 6px;
+    border-bottom: 1px solid rgba(122, 160, 210, 0.09);
+    font-size: 11px;
+    min-width: 0;
+    transition: background 0.15s ease;
   }
-  .posture-row.is-done { border-color: rgba(34, 197, 94, 0.35); background: rgba(34, 197, 94, 0.04); }
-  .p-dot { color: var(--amber); font-weight: 700; width: 16px; text-align: center; }
-  .posture-row.is-done .p-dot { color: var(--ok); }
-  .p-lbl { flex: 1; }
-  .done-tag { font-size: 9px; letter-spacing: 0.14em; color: var(--ok); }
-  .passkey-wrap { padding-top: 6px; border-top: 1px solid var(--line); }
+  .row-line:hover { background: rgba(122, 160, 210, 0.035); }
+  .row-line.is-done .p-dot { color: var(--ok); }
+  .p-dot { color: var(--amber); font-weight: 700; width: 16px; text-align: center; flex-shrink: 0; }
+  .p-lbl { flex: 1; min-width: 120px; }
+  .done-tag { font-size: 8.5px; letter-spacing: 0.14em; color: var(--ok); }
+  .passkey-wrap { padding-top: 8px; }
+
+  /* Activity Sub-tabs */
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 6px 20px; border-bottom: 1px solid rgba(122, 160, 210, 0.1); }
+  .sub-tab {
+    position: relative;
+    font: inherit;
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+    padding: 8px 2px 10px;
+    border: none;
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.16s ease;
+  }
+  .sub-tab sup { font-size: 7.5px; opacity: 0.65; margin-left: 2px; font-variant-numeric: tabular-nums; }
+  .sub-tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1.5px;
+    background: var(--acc);
+    transform: scaleX(0);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sub-tab:hover { color: var(--ink); }
+  .sub-tab.is-active { color: var(--ink-hi, var(--ink)); }
+  .sub-tab.is-active::after { transform: scaleX(1); }
 
   /* Controls */
   .pf-btn {
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0.15em;
     padding: 6px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--line-strong, var(--line));
-    background: rgba(122, 160, 210, 0.08);
+    border-radius: 999px;
+    border: 1px solid rgba(122, 160, 210, 0.25);
+    background: rgba(122, 160, 210, 0.06);
     color: var(--ink-hi, var(--ink));
     cursor: pointer;
     transition: border-color 0.18s ease, background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
   }
   .pf-btn:hover:not(:disabled) { border-color: var(--acc); transform: translateY(-1px); }
-  .pf-btn:active:not(:disabled) { transform: translateY(0); }
-  .pf-btn-accent { border-color: var(--acc); background: rgba(0, 229, 255, 0.16); }
-  .pf-btn-accent:hover:not(:disabled) { box-shadow: 0 0 16px rgba(0, 229, 255, 0.25); }
-  .pf-btn-danger { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); background: rgba(239, 68, 68, 0.08); }
+  .pf-btn-accent { border-color: var(--acc); background: rgba(0, 229, 255, 0.14); }
+  .pf-btn-accent:hover:not(:disabled) { box-shadow: 0 0 16px rgba(0, 229, 255, 0.22); }
+  .pf-btn-danger { border-color: rgba(239, 68, 68, 0.45); color: var(--alert); background: rgba(239, 68, 68, 0.06); }
   .pf-btn-danger.is-armed, .mini-btn.is-danger.is-armed {
-    background: rgba(239, 68, 68, 0.28);
+    background: rgba(239, 68, 68, 0.26);
     border-color: var(--alert);
     color: var(--ink-hi, var(--ink));
   }
-  .pf-btn-quiet { background: transparent; color: var(--ink-dim); }
+  .pf-btn-quiet { background: transparent; color: var(--ink-dim); border-color: rgba(122, 160, 210, 0.18); }
   .pf-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .mini-btn {
     font-size: 8.5px;
     letter-spacing: 0.13em;
-    padding: 4px 8px;
-    border-radius: 5px;
-    border: 1px solid rgba(103, 232, 249, 0.45);
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, 0.35);
     background: transparent;
     color: var(--acc-soft, var(--intel));
     cursor: pointer;
     flex-shrink: 0;
     transition: background 0.16s ease, border-color 0.16s ease;
   }
-  .mini-btn:hover:not(:disabled) { background: rgba(0, 229, 255, 0.12); }
-  .mini-btn.is-danger { border-color: rgba(239, 68, 68, 0.5); color: var(--alert); }
+  .mini-btn:hover:not(:disabled) { background: rgba(0, 229, 255, 0.1); border-color: var(--acc); }
+  .mini-btn.is-danger { border-color: rgba(239, 68, 68, 0.42); color: var(--alert); }
   .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   .field {
     width: 100%;
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--line-strong, var(--line));
-    background: rgba(4, 8, 15, 0.85);
+    padding: 9px 11px;
+    border-radius: 7px;
+    border: 1px solid rgba(122, 160, 210, 0.22);
+    background: rgba(4, 8, 15, 0.72);
     color: var(--ink-hi, var(--ink));
     font-size: 11.5px;
     transition: border-color 0.16s ease;
   }
   .field:focus { border-color: var(--acc); }
-  .field-sm { width: auto; min-width: 150px; padding: 5px 9px; font-size: 10.5px; }
+  .field-sm { width: auto; min-width: 150px; max-width: 100%; padding: 6px 10px; font-size: 10.5px; }
   .field-code { letter-spacing: 0.28em; text-align: center; font-size: 14px; }
-  .form-stack { display: flex; flex-direction: column; gap: 8px; }
+  .form-stack { display: flex; flex-direction: column; gap: 10px; }
   .row-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .row-inline .field { flex: 1; min-width: 150px; }
-  .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .check-row { display: inline-flex; gap: 6px; align-items: center; font-size: 10.5px; color: var(--ink-dim); cursor: pointer; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .check-row { display: inline-flex; gap: 7px; align-items: center; font-size: 10.5px; color: var(--ink-dim); cursor: pointer; }
   .filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; max-width: 100%; }
 
   .pw-input-wrap { position: relative; display: flex; align-items: center; }
@@ -2448,7 +2465,7 @@
     letter-spacing: 0.12em;
     padding: 3px 6px;
     border-radius: 4px;
-    border: 1px solid var(--line);
+    border: 1px solid rgba(122, 160, 210, 0.2);
     background: rgba(122, 160, 210, 0.08);
     color: var(--ink-dim);
     cursor: pointer;
@@ -2458,95 +2475,60 @@
   .pw-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 8px; font-size: 9.5px; color: var(--ink-faint); }
   .pw-rules .is-ok { color: var(--ok); }
 
-  .mfa-steps { display: flex; gap: 6px; font-size: 8.5px; letter-spacing: 0.12em; }
-  .mfa-steps span {
-    flex: 1;
-    text-align: center;
-    padding: 4px 6px;
-    border-radius: 4px;
-    border: 1px solid var(--line);
-    color: var(--ink-faint);
-  }
-  .mfa-steps .is-step-on { border-color: rgba(0, 229, 255, 0.45); color: var(--acc-soft, var(--intel)); background: rgba(0, 229, 255, 0.08); }
+  .mfa-steps { display: flex; gap: 8px; font-size: 8.5px; letter-spacing: 0.12em; }
+  .mfa-steps span { flex: 1; text-align: center; padding: 5px 6px; border-bottom: 2px solid rgba(122, 160, 210, 0.16); color: var(--ink-faint); }
+  .mfa-steps .is-step-on { border-bottom-color: var(--acc); color: var(--acc-soft, var(--intel)); }
   .copy-row { display: flex; gap: 8px; align-items: center; }
   .copy-row .secret-box { flex: 1; }
 
-  .seg-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; flex-shrink: 1; }
+  .seg-group { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: 1px solid rgba(122, 160, 210, 0.2); border-radius: 7px; overflow: hidden; flex-shrink: 1; }
   .seg-btn {
     font: inherit;
     font-size: 8.5px;
     letter-spacing: 0.11em;
-    padding: 5px 9px;
+    padding: 5px 10px;
     border: none;
     background: transparent;
     color: var(--ink-dim);
     cursor: pointer;
     transition: background 0.15s ease, color 0.15s ease;
   }
-  .seg-btn + .seg-btn { border-left: 1px solid var(--line); }
-  .seg-btn.is-active { background: rgba(0, 229, 255, 0.18); color: var(--ink-hi, var(--ink)); }
+  .seg-btn + .seg-btn { border-left: 1px solid rgba(122, 160, 210, 0.16); }
+  .seg-btn.is-active { background: rgba(0, 229, 255, 0.16); color: var(--ink-hi, var(--ink)); }
 
-  .list-stack { display: flex; flex-direction: column; gap: 6px; }
-  .item-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: rgba(122, 160, 210, 0.035);
-    font-size: 10.5px;
-    transition: border-color 0.15s ease;
-  }
-  .item-row:hover { border-color: rgba(103, 232, 249, 0.28); }
-  .sess-client { font-weight: 600; color: var(--ink-hi, var(--ink)); }
-  .ir-pill {
-    font-size: 9px;
-    padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid var(--line);
-    background: rgba(122, 160, 210, 0.07);
-    color: var(--ink-dim);
-  }
-  .ir-main { font-weight: 600; color: var(--ink-hi, var(--ink)); }
-  .ir-sub { flex: 1; color: var(--ink-dim); min-width: 110px; word-break: break-word; font-size: 10px; }
-  .ir-ts { color: var(--ink-faint); font-size: 9.5px; }
+  .ir-pill { font-size: 9px; padding: 2px 7px; border-radius: 999px; background: rgba(122, 160, 210, 0.08); color: var(--ink-dim); }
+  .ir-main { font-weight: 600; color: var(--ink-hi, var(--ink)); min-width: 0; overflow-wrap: anywhere; }
+  .ir-sub { flex: 1; color: var(--ink-dim); min-width: 100px; word-break: break-word; font-size: 10px; }
+  .ir-ts { color: var(--ink-faint); font-size: 9.5px; margin-left: auto; }
   .event-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--intel); flex-shrink: 0; }
-  .scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .scope-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pop-drawer .pop-body { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
 
-  .badge {
-    font-size: 8.5px;
-    letter-spacing: 0.13em;
-    padding: 2px 7px;
-    border-radius: 4px;
-    border: 1px solid var(--line-strong, var(--line));
-    color: var(--ink-dim);
-  }
-  .badge.is-ok { border-color: rgba(34, 197, 94, 0.5); color: var(--ok); }
-  .badge.is-amber { border-color: rgba(245, 158, 11, 0.5); color: var(--amber); }
-  .badge.is-alert { border-color: rgba(239, 68, 68, 0.55); color: var(--alert); }
+  .badge { font-size: 8px; letter-spacing: 0.13em; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(122, 160, 210, 0.24); color: var(--ink-dim); }
+  .badge.is-ok { border-color: rgba(34, 197, 94, 0.45); color: var(--ok); }
+  .badge.is-amber { border-color: rgba(245, 158, 11, 0.45); color: var(--amber); }
+  .badge.is-alert { border-color: rgba(239, 68, 68, 0.5); color: var(--alert); }
 
   .secret-box, .url-box, .root-line {
-    padding: 8px 10px;
-    border-radius: 6px;
-    border: 1px solid var(--line);
-    background: rgba(4, 7, 13, 0.85);
+    padding: 10px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(122, 160, 210, 0.16);
+    background: rgba(4, 7, 13, 0.65);
     font-size: 10.5px;
     word-break: break-all;
     color: var(--acc-soft, var(--intel));
   }
   .codes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; font-size: 10.5px; }
-  .codes-grid span { padding: 5px 8px; border-radius: 5px; border: 1px solid var(--line); text-align: center; }
+  .codes-grid span { padding: 5px 8px; border-radius: 5px; border: 1px solid rgba(122, 160, 210, 0.16); text-align: center; }
   .rawkey-box {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border-radius: 8px;
     border: 1px solid var(--amber);
-    background: rgba(245, 158, 11, 0.1);
+    background: rgba(245, 158, 11, 0.08);
     font-size: 11px;
   }
   .rawkey-box code { flex: 1; word-break: break-all; color: var(--ink-hi, var(--ink)); }
@@ -2555,37 +2537,31 @@
   .inline-ok { font-size: 10.5px; color: var(--ok); }
   .inline-msg { font-size: 10.5px; color: var(--intel); }
 
-  /* Reputation */
-  .rep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
-  .rep-tile {
-    padding: 14px;
-    border-radius: 9px;
-    border: 1px solid var(--line);
-    background: rgba(122, 160, 210, 0.045);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .rep-tile span { font-size: 8.5px; letter-spacing: 0.16em; color: var(--ink-faint); }
-  .rep-tile strong { font-size: 19px; word-break: break-word; font-variant-numeric: tabular-nums; }
-  .ratio-track { width: 100%; height: 8px; border-radius: 999px; background: rgba(122, 160, 210, 0.14); overflow: hidden; }
+  /* Reputation Open Numeric Strip */
+  .rep-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rep-col { padding: 10px 18px 14px; border-left: 1px solid rgba(122, 160, 210, 0.12); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .rep-col:first-child { border-left: none; padding-left: 0; }
+  .rep-col span { font-size: 8.5px; letter-spacing: 0.18em; color: var(--ink-faint); }
+  .rep-col strong { font-size: 22px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .ratio-track { width: 100%; height: 6px; border-radius: 999px; background: rgba(122, 160, 210, 0.12); overflow: hidden; }
   .ratio-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--intel), var(--ok)); transition: width 0.4s ease; }
-  .json-mini { margin: 0; padding: 10px; border-radius: 6px; background: rgba(4, 7, 13, 0.85); border: 1px solid var(--line); font-size: 10px; overflow-x: auto; max-height: 260px; color: var(--ink-dim); }
+  .json-mini { margin: 0; padding: 12px; border-radius: 7px; background: rgba(4, 7, 13, 0.72); border: 1px solid rgba(122, 160, 210, 0.14); font-size: 10px; overflow-x: auto; max-height: 260px; color: var(--ink-dim); }
 
-  /* Preferences */
-  .pref-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(122, 160, 210, 0.1); }
-  .pref-item:last-child { border-bottom: none; }
-  .pref-name { font-size: 12.5px; font-weight: 600; }
-  .pref-sub { font-size: 9.5px; color: var(--ink-faint); }
-  .pref-stack { display: flex; flex-direction: column; gap: 6px; }
+  /* Preferences Open Settings Ledger */
+  .prefs-col { max-width: 720px; display: flex; flex-direction: column; }
+  .pref-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; padding: 16px 0; border-bottom: 1px solid rgba(122, 160, 210, 0.1); }
+  .pref-name { font-size: 13px; font-weight: 600; color: var(--ink-hi, var(--ink)); }
+  .pref-sub { font-size: 9.5px; color: var(--ink-faint); margin-top: 2px; }
+  .pref-foot { display: flex; align-items: center; gap: 12px; padding-top: 18px; }
   .switch {
     position: relative;
     width: 44px;
     height: 24px;
     border-radius: 999px;
-    border: 1px solid var(--line-strong, var(--line));
-    background: rgba(122, 160, 210, 0.18);
+    border: 1px solid rgba(122, 160, 210, 0.3);
+    background: rgba(122, 160, 210, 0.14);
     cursor: pointer;
+    flex-shrink: 0;
     transition: background 0.2s ease, border-color 0.2s ease;
   }
   .switch span {
@@ -3030,21 +3006,31 @@
   }
 
   @media (max-width: 960px) {
-    .pf-body { grid-template-columns: 1fr; }
-    .pf-rail { position: static; flex-direction: row; flex-wrap: wrap; }
-    .rail-toggle { margin-top: 0; border-top: 1px solid transparent; border-radius: 7px; }
-    .ri-kbd { display: none; }
+    .mb-hide-md { display: none; }
+    .ribbon { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rib-item:nth-child(4) { border-left: none; padding-left: 4px; }
+    .split-grid { grid-template-columns: 1fr; gap: 24px; }
+    .split-sep { border-left: none; padding-left: 0; border-top: 1px solid rgba(122, 160, 210, 0.12); padding-top: 22px; }
+    .rep-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 0; }
+    .rep-col:nth-child(3) { border-left: none; padding-left: 0; }
+    .top-tabs { gap: 18px; }
   }
   @media (max-width: 640px) {
     .mb-hide-sm { display: none; }
-    .kv-grid { grid-template-columns: 1fr; gap: 3px; }
+    .ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .rib-item:nth-child(odd) { border-left: none; padding-left: 4px; }
+    .kv-ledger { grid-template-columns: 1fr; }
+    .kv-ledger dt { border-bottom: none; padding-bottom: 0; }
+    .kv-ledger dd { padding-top: 2px; }
+    .rep-strip { grid-template-columns: 1fr; }
+    .rep-col { border-left: none; padding-left: 0; border-bottom: 1px solid rgba(122, 160, 210, 0.09); }
     .pw-rules { grid-template-columns: 1fr; }
     .labs-wrap { grid-template-columns: 1fr; }
     .labs-wrap.is-list .lab-card { flex-direction: column; align-items: stretch; gap: 10px; }
     .labs-wrap.is-list .lc-foot { padding-top: 8px; border-top: 1px solid rgba(122, 160, 210, 0.1); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .avatar-ring-wrap, .ar-val, .kpi, .rail-item, .pf-btn, .mini-btn, .copy-chip, .kv-copy, .m-seg, .field, .seg-btn, .item-row, .ratio-fill, .switch, .switch span, .lab-tab, .lab-tab::after, .lab-card, .lc-sheen, .lc-beam, .lc-corner, .lc-orb, .lc-ring, .lc-glyph, .lc-badge, .lc-dot, .lc-name, .lc-route, .lc-launch, .lc-launch i {
+    .avatar-ring-wrap, .ar-val, .top-tab, .top-tab::after, .all-toggle, .rib-item, .rib-item::after, .sub-tab, .sub-tab::after, .row-line, .pf-btn, .mini-btn, .copy-chip, .kv-copy, .m-seg, .field, .seg-btn, .item-row, .ratio-fill, .switch, .switch span, .lab-tab, .lab-tab::after, .lab-card, .lc-sheen, .lc-beam, .lc-corner, .lc-orb, .lc-ring, .lc-glyph, .lc-badge, .lc-dot, .lc-name, .lc-route, .lc-launch, .lc-launch i {
       transition: none;
       animation: none;
     }
