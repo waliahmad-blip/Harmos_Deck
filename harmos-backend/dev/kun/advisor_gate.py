@@ -239,6 +239,15 @@ chk("D15 digest construction cap: width-only 341.33 vs construction-qualified 17
 
 _wrec = json.loads((BACKEND / "dev" / "kun" / "wide_digest1536_record.json").read_text(encoding="utf-8"))
 _wlive = _w1536.security_record()
+from harmos.lib.kun import fri_lifted as _QL  # noqa: E402
+from harmos.lib.kun import fri_lifted_deep as _QD  # noqa: E402
+_qi = _QL.query_indices(bytes(range(32)), 130, 4096)
+_qd = _QD._indices(bytes(range(32)), 130, 65536)
+chk("D27 distinct query sampling: q pairwise-distinct indices on both paths (H2b)",
+    len(_qi) == 130 and len(set(_qi)) == 130
+    and len(_qd) == 130 and len(set(_qd)) == 130
+    and _QL.query_index_attempt(bytes(range(32)), 0, 4096, 0) == _QL.query_index(bytes(range(32)), 0, 4096),
+    "shallow=%d/%d deep=%d/%d" % (len(set(_qi)), len(_qi), len(set(_qd)), len(_qd)))
 chk("D16 HARMOS-W1536: capacity 1536, quantum collision 512, KAT matches live code",
     _w1536.CAPACITY_BITS == 1536 and _w1536.OUT_BYTES == 192
     and _wlive["quantum_collision_bits_bht"] == 512
