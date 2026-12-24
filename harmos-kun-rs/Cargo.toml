@@ -62,3 +62,7 @@ path = "src/bin/kun_b4_wire.rs"
 [[bin]]
 name = "kun_wide_digest2048_benchmark"
 path = "src/bin/kun_wide_digest2048_benchmark.rs"
+
+[[bin]]
+name = "kun_wide_digest2304_benchmark"
+path = "src/bin/kun_wide_digest2304_benchmark.rs"
