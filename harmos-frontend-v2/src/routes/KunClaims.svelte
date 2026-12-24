@@ -150,7 +150,7 @@
       ? `LIVE${data?.live_source_commit ? ` · ${data.live_source_commit}` : ""}`
       : isLive
         ? `${KUN_LAST_KNOWN.currency_label} (${KUN_LAST_KNOWN.commit}) · not exposed by endpoint yet`
-        : `${KUN_LAST_KNOWN.currency_label} · backend not running`,
+        : `${KUN_LAST_KNOWN.currency_label} (${KUN_LAST_KNOWN.commit}) · backend not running`,
   );
 
   const chipSource = $derived<"live" | "sim" | "mock">(
@@ -252,7 +252,7 @@
     {#if isStaleFallback || !q300Row}
       <ul class="open-items">
         {#each KUN_LAST_KNOWN.open_items as item (item)}
-          <li><strong>Open ({KUN_LAST_KNOWN.currency_label} {KUN_LAST_KNOWN.commit}):</strong> {item}</li>
+          <li><strong>Open (pre-L7 {KUN_LAST_KNOWN.currency_label} — verify live):</strong> {item}</li>
         {/each}
       </ul>
     {/if}
@@ -274,7 +274,7 @@
       <p class="state-note">
         Showing {KUN_LAST_KNOWN.currency_label} · backend not running fallback values from commit
         {KUN_LAST_KNOWN.commit} ({KUN_LAST_KNOWN.landing}). Live profile rows and ceilings are withheld
-        until the gateway serves {endpointLabel}. KUN-Q300-EXP remains NOT_CERTIFIABLE (claim withdrawn).
+        until the gateway serves {endpointLabel}. Unconfirmed sub-fields show "not reported" until served live. KUN-Q300-EXP remains NOT_CERTIFIABLE (claim withdrawn).
       </p>
     </section>
   {:else if isRegistryEmpty}
@@ -314,7 +314,7 @@
         <span class="metric-sub">
           {isLive
             ? "Live v4_measured_quantum_ceiling_bits — ceiling only, not certified."
-            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — ceiling only, not certified.`}
+            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — awaiting live ceiling; not certified.`}
         </span>
       </div>
       <div class="metric-card">
@@ -325,7 +325,7 @@
         <span class="metric-sub">
           {isLive
             ? "Live v4_measured_commit_phase_bits — uncertified bound."
-            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — uncertified bound.`}
+            : `${KUN_LAST_KNOWN.currency_label} · backend not running (${KUN_LAST_KNOWN.commit}) — awaiting live bound.`}
         </span>
       </div>
 
@@ -368,22 +368,22 @@
         <div class="metric-card">
           <span class="metric-label mono">BATCHED_V4 COMPOSED ({KUN_LAST_KNOWN.currency_label})</span>
           <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.batched_v4_composed_bits)}</strong>
-          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}) — awaiting live registry.</span>
         </div>
         <div class="metric-card">
           <span class="metric-label mono">DEEP LAYER · PROXIMITY ({KUN_LAST_KNOWN.currency_label})</span>
           <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.deep_proximity_bits)}</strong>
-          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}) — awaiting live registry.</span>
         </div>
         <div class="metric-card">
           <span class="metric-label mono">DEEP LAYER · FS ({KUN_LAST_KNOWN.currency_label})</span>
-          <strong class="metric-val mono">{KUN_LAST_KNOWN.deep_fs_bits} bits</strong>
-          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+          <strong class="metric-val mono">{typeof KUN_LAST_KNOWN.deep_fs_bits === "number" ? `${KUN_LAST_KNOWN.deep_fs_bits} bits` : "not reported"}</strong>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}) — awaiting live registry.</span>
         </div>
         <div class="metric-card">
           <span class="metric-label mono">DEEP LAYER · EPS_COMMIT ({KUN_LAST_KNOWN.currency_label})</span>
           <strong class="metric-val mono">{fmtBits(KUN_LAST_KNOWN.deep_eps_commit_bits)}</strong>
-          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}).</span>
+          <span class="metric-sub">{KUN_LAST_KNOWN.currency_label} · backend not running ({KUN_LAST_KNOWN.commit}) — awaiting live registry.</span>
         </div>
       {/if}
     </div>

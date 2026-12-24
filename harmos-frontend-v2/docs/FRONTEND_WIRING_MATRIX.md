@@ -753,7 +753,7 @@
 
 ## 5. BACKEND REQUESTS (Read-Only Findings)
 
-1. **Restart stale gateway on `:8002` (PID `2154`, started Dec 21):** `router.py` mounts `kun.router`, yet live `:8002/openapi.json` has `kun paths=[]` (`GET /v1/kun/claim-status` returns `404`). `KunClaims.svelte` renders the labelled `MOCK · backend not running / stale` fallback (`LAST KNOWN` from `src/lib/kunNumbers.ts` at `174caf84`, `NOT_CERTIFIABLE`, `claim withdrawn`, three open items).
+1. **Restart stale gateway on `:8002` (PID `2154`, started Dec 21):** `router.py` mounts `kun.router`, yet live `:8002/openapi.json` has `kun paths=[]` (`GET /v1/kun/claim-status` returns `404`). `KunClaims.svelte` renders the labelled `MOCK · backend not running / stale` fallback (`LAST KNOWN` from `src/lib/kunNumbers.ts` at `28dcd2d0`, `NOT_CERTIFIABLE`, `claim withdrawn`; unconfirmed sub-fields `null` until served live).
 2. **Contract defect (`scripts/plane-coverage-ledger.json`):** Plane name `review vote` contains a space in `docs/API_CONTRACT.md` / `src/lib/api-contract.ts` — fix at the generator source.
 3. **Unconsumed families:** `agent` (2), `mcp` (3), `escrow` (5), `verdicts` (5), plus partial coverage across `billing`, `citadel`, `conduit`, `fleet`, `oracle`, `sentinel`, `stamp`, `waitlist`, `ws`.
 
@@ -775,3 +775,12 @@ Historical sections above remain unchanged for audit continuity. Current fronten
   - All `70/70` disk routes covered with plain-English subtitles (`Bazar` = people & community trading; `Agora` = AI agents; `KunClaims.svelte` reads live registry ceilings with `src/lib/kunNumbers.ts` LAST KNOWN fallback; `NOT_CERTIFIABLE` and `claim withdrawn` strictly preserved). `PasskeySignIn.svelte` text left unchanged to preserve `interaction.test.mjs` test 35.
   - `src/lib/speechText.js`: TTS pronunciation normalization added for hyphenated standards, acronyms, and long hex digests.
 - **Deferred / External Items:** `/v1/verify/conservation` UI caller (requires verified POST request shape), 18 unwrapped `/v1/stamp/*` routes, backend `:8002` restart for `/v1/kun/claim-status`, backend presenter knowledge corpus updates, and interactive real-browser QA (mic/STT/TTS, visual layout).
+
+---
+
+## Step 48 Verified Snapshot (2026-12-24, baseline `28dcd2d0`, KUN-FL L7 `28dcd2d0`)
+
+- **Step 43 (`c689dc40`):** Cleared retired hardware/TEE/WASM/PQ wording across 14 files (`retired-claim`: 12 → 0) and updated stale `Codex.svelte` council/inference copy.
+- **Step 45 (`4e9bffcb`):** Centralized KUN fallback constants in `src/lib/kunNumbers.ts`; refactored `src/routes/KunClaims.svelte` with `<ProvChip/>`, loading/empty/error states, live ceiling/profile reads (no stale fallback ceilings mixed into a live reply), and optional parsing for live figure/width/root/commit fields.
+- **Step 47 (`e9b52f6f`):** Cleared genuine user-visible `numeral-in-prose` (42 → 28; remaining mostly comments) and `missing-status` (94 → 72; remaining mostly TS identifiers/CSS/`wasMoved`) hits across 15 files (`plain-language-scan`: 138 → 102 errors).
+- **Step 48 (this commit):** Updated `src/lib/kunNumbers.ts` to landed commit `28dcd2d0` (`KUN-FL L7`, `end_to_end_bits: 992.0`, reported `gate 60/60`, `2 029 passed / 0 failed`). Unconfirmed ceiling/deep-layer/metadata sub-fields are `null` (`not reported`) so earlier L6 values are never attributed to `28dcd2d0`. `NOT_CERTIFIABLE`, `claim withdrawn`, and `MOCK · backend not running / stale` fallback remain intact; `KunClaims.svelte` null-guards `deep_fs_bits` and flags pre-L7 open items for live verification.
