@@ -8,7 +8,7 @@
   import ProfileSparkline from "../components/ProfileSparkline.svelte";
   import { gateway, api } from "../lib/api";
   import { askApi } from "../lib/ask.api";
-  import { KUN_LAST_KNOWN } from "../lib/kunNumbers";
+  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION } from "../lib/kunNumbers";
   import { walkPath } from "../lib/rfc6962";
   import {
     toEip55,
@@ -2516,7 +2516,7 @@
               <div class="band-head">
                 <div>
                   <div class="kun-kicker-row mono">
-                    <span class="sub-t">KUN CLAIM STATUS</span>
+                    <span class="sub-t">KUN CLAIM STATUS · figure {kunResolved.end_to_end_bits !== null ? kunResolved.end_to_end_bits.toFixed(1) : "—"}</span>
                     <span class="kun-flag is-warn">NOT_CERTIFIABLE</span>
                     {#if kunResolved.claim_withdrawn}
                       <span class="kun-flag is-alert">claim withdrawn</span>
@@ -2546,6 +2546,14 @@
                   <span>Live /v1/kun/claim-status unreachable ({kunErr}). Displaying clearly labelled offline fallback ({KUN_LAST_KNOWN.commit}).</span>
                 </div>
               {/if}
+
+              <div class="kun-derivation mono">
+                <span>{KUN_DERIVATION}</span>
+                <span class="kun-sep" aria-hidden="true">·</span>
+                <span title="the largest query count any verifier accepts">QUERY_CAP = <strong>{QUERY_CAP}</strong> (the largest query count any verifier accepts)</span>
+                <span class="kun-sep" aria-hidden="true">·</span>
+                <span class="kun-lane">{KUN_LANE_SUMMARY}</span>
+              </div>
 
               <div class="kun-headline mono">
                 <div class="kun-big-wrap" title="Minimum of proximity, Fiat-Shamir, and commit terms from GET /v1/kun/claim-status">
@@ -3317,6 +3325,10 @@
   .kun-fb { font-size: 8px; letter-spacing: 0.12em; padding: 2px 7px; border-radius: 999px; border: 1px dashed rgba(255, 176, 0, 0.6); color: var(--amber); }
   .kun-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 9.5px; color: var(--ink-dim); margin-top: 4px; }
   .kun-meta strong { color: var(--ink-hi, var(--ink)); }
+  .kun-derivation { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 10px; border-radius: 7px; border: 1px solid rgba(103, 232, 249, 0.16); background: rgba(6, 12, 22, 0.6); font-size: 9.5px; color: var(--ink-dim); }
+  .kun-derivation strong { color: var(--ink-hi, var(--ink)); }
+  .kun-sep { opacity: 0.4; }
+  .kun-lane { color: var(--acc-soft, var(--intel)); }
   .kun-headline { display: grid; grid-template-columns: minmax(170px, 0.8fr) minmax(0, 1.6fr); gap: 20px; align-items: center; }
   .kun-big-wrap { display: flex; flex-direction: column; gap: 4px; }
   .kun-big-lbl { font-size: 8px; letter-spacing: 0.18em; color: var(--ink-faint); }

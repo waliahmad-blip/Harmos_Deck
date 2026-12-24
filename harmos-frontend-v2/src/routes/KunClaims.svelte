@@ -2,7 +2,7 @@
   import { onMount } from "svelte";
   import ProvChip from "../components/ProvChip.svelte";
   import { gateway } from "../lib/api";
-  import { KUN_LAST_KNOWN } from "../lib/kunNumbers";
+  import { KUN_LAST_KNOWN, QUERY_CAP, KUN_LANE_SUMMARY, KUN_DERIVATION } from "../lib/kunNumbers";
 
   type KunTab = "overview" | "matrix" | "profiles" | "payload";
   type BarMode = "all" | "figure" | "ceilings";
@@ -528,6 +528,12 @@
         </button>
       </div>
     </header>
+    <div class="kun-params mono" aria-label="KUN parameters and derivation">
+      <span>figure <strong>{displayedFigureBits !== null ? displayedFigureBits.toFixed(1) : "—"}</strong></span>
+      <span>{KUN_DERIVATION}</span>
+      <span>QUERY_CAP = <strong>{QUERY_CAP}</strong> (the largest query count any verifier accepts)</span>
+      <span>{KUN_LANE_SUMMARY}</span>
+    </div>
 
     <!-- Hero Monument: Radial Gauge + Standing & Disclosure -->
     <section class="kun-hero" aria-label="Published figure and standing">
@@ -1286,4 +1292,6 @@
   @media (prefers-reduced-motion: reduce) {
     .gauge-ring-val, .bar-fill, .bar-row, .k-btn, .k-tab, .seg-btn, .audit-card { transition: none; animation: none; }
   }
+  .kun-params { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 10px 14px; margin-bottom: 16px; border-radius: 8px; border: 1px solid rgba(103, 232, 249, 0.22); background: rgba(8, 14, 24, 0.72); font-size: 10.5px; color: var(--ink-dim); }
+  .kun-params strong { color: var(--ink-hi, var(--ink)); }
 </style>
